@@ -1859,9 +1859,9 @@ CREATE INDEX IF NOT EXISTS InteractionsByContact ON Interactions (ContactPersonI
 
 -- Bills (Finances; modules redesign, December 15): commons 1.20.0 RecurringTransactions, the
 -- bills and subscriptions you pay, added by hand (no bank login). Amount is signed as commons
--- has it: money out is negative. Seymour's own until commons has them: BillType (Bill,
--- Subscription, Paycheck), Notes, NewAmount and NewAmountDate (a price change you were told
--- about), and Semiannually as a Frequency. Marking one paid moves NextDueDate on.
+-- has it: money out is negative. RecurringType, Notes, NewAmount/NewAmountDate (a price change
+-- you were told about, set together) and Semiannually are commons 1.21.0. Marking one paid moves
+-- NextDueDate on; the first payment on or after NewAmountDate takes the new amount.
 CREATE TABLE IF NOT EXISTS RecurringTransactions (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
@@ -1877,14 +1877,132 @@ CREATE TABLE IF NOT EXISTS RecurringTransactions (
   EndDate TEXT CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
   IsAutoPay INTEGER NOT NULL DEFAULT 0 CHECK (IsAutoPay IN (0, 1)),
   IsActive INTEGER NOT NULL DEFAULT 1 CHECK (IsActive IN (0, 1)),
-  BillType TEXT NOT NULL DEFAULT 'Bill' CHECK (BillType IN ('Bill', 'Subscription', 'Paycheck')),
+  RecurringType TEXT NOT NULL DEFAULT 'Bill' CHECK (RecurringType IN ('Bill', 'Subscription', 'Paycheck')),
   Notes TEXT,
   NewAmount REAL,
   NewAmountDate TEXT CHECK (NewAmountDate IS NULL OR NewAmountDate GLOB '[0-9][0-9][0-9][0-9]*'),
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (((PayeeOrganizationID IS NOT NULL) + (PayeePersonID IS NOT NULL)) <= 1)
+  CHECK (((PayeeOrganizationID IS NOT NULL) + (PayeePersonID IS NOT NULL)) <= 1),
+  CHECK ((NewAmount IS NULL) = (NewAmountDate IS NULL))
 ) STRICT;
 
-PRAGMA user_version = 13;
+-- Vehicles (Travel; modules redesign, December 15): commons 1.20.0 VehicleMakes, VehicleModels,
+-- Vehicles, OdometerReadings, ServiceRecords, ServiceReminders, FuelLogs and VehicleRegistrations.
+-- Makes and models are keyed by name ("make:<name>", "model:<make>:<name>"), so the same model
+-- named on two devices is one row. A vehicle's mileage is the highest odometer it has from a
+-- reading, a service or a fill-up; a reminder's next time is worked out from when it was last done.
+CREATE TABLE IF NOT EXISTS VehicleMakes (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS VehicleModels (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  VehicleMakeID INTEGER NOT NULL REFERENCES VehicleMakes (ID) ON DELETE CASCADE,
+  Name TEXT NOT NULL,
+  VehicleType TEXT NOT NULL CHECK (VehicleType IN ('Car', 'SUV', 'Truck', 'Van', 'Motorcycle', 'RV', 'Boat', 'Trailer', 'ATV', 'Other')),
+  FirstYear INTEGER,
+  LastYear INTEGER,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Vehicles (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  VehicleModelID INTEGER REFERENCES VehicleModels (ID) ON DELETE SET NULL,
+  ModelYear INTEGER CHECK (ModelYear IS NULL OR ModelYear BETWEEN 1885 AND 2100),
+  Trim TEXT,
+  Nickname TEXT,
+  VIN TEXT,
+  Color TEXT,
+  LicensePlate TEXT,
+  FuelType TEXT CHECK (FuelType IS NULL OR FuelType IN ('Gasoline', 'Diesel', 'Hybrid', 'Plug-in Hybrid', 'Electric', 'Hydrogen', 'Other')),
+  PurchaseDate TEXT CHECK (PurchaseDate IS NULL OR PurchaseDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  PurchaseMileage INTEGER CHECK (PurchaseMileage IS NULL OR PurchaseMileage >= 0),
+  Status TEXT NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Sold', 'Totaled', 'Stored')),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS OdometerReadings (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  VehicleID INTEGER NOT NULL REFERENCES Vehicles (ID) ON DELETE CASCADE,
+  ReadingDate TEXT NOT NULL CHECK (ReadingDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Odometer INTEGER NOT NULL CHECK (Odometer >= 0),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ServiceRecords (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  VehicleID INTEGER NOT NULL REFERENCES Vehicles (ID) ON DELETE CASCADE,
+  ServiceDate TEXT NOT NULL CHECK (ServiceDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Odometer INTEGER CHECK (Odometer IS NULL OR Odometer >= 0),
+  ServiceType TEXT NOT NULL CHECK (ServiceType IN ('Oil Change', 'Tire Rotation', 'Tires', 'Brakes', 'Battery', 'Inspection', 'Alignment', 'Fluids', 'Filter', 'Repair', 'Recall Repair', 'Detailing', 'Other')),
+  Description TEXT,
+  Cost REAL CHECK (Cost IS NULL OR Cost >= 0),
+  CurrencyCode TEXT,
+  NextDueMileage INTEGER,
+  NextDueDate TEXT CHECK (NextDueDate IS NULL OR NextDueDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ReceiptURL TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ServiceReminders (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  VehicleID INTEGER NOT NULL REFERENCES Vehicles (ID) ON DELETE CASCADE,
+  ServiceType TEXT NOT NULL,
+  IntervalMiles INTEGER CHECK (IntervalMiles IS NULL OR IntervalMiles > 0),
+  IntervalMonths INTEGER CHECK (IntervalMonths IS NULL OR IntervalMonths > 0),
+  LastDoneDate TEXT CHECK (LastDoneDate IS NULL OR LastDoneDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  LastDoneOdometer INTEGER,
+  IsActive INTEGER NOT NULL DEFAULT 1 CHECK (IsActive IN (0, 1)),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS FuelLogs (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  VehicleID INTEGER NOT NULL REFERENCES Vehicles (ID) ON DELETE CASCADE,
+  FilledAt INTEGER NOT NULL,
+  Odometer INTEGER CHECK (Odometer IS NULL OR Odometer >= 0),
+  Gallons REAL CHECK (Gallons IS NULL OR Gallons > 0),
+  EnergyKWh REAL CHECK (EnergyKWh IS NULL OR EnergyKWh > 0),
+  PricePerUnit REAL,
+  TotalCost REAL CHECK (TotalCost IS NULL OR TotalCost >= 0),
+  IsFullTank INTEGER NOT NULL DEFAULT 1 CHECK (IsFullTank IN (0, 1)),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS VehicleRegistrations (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  VehicleID INTEGER NOT NULL REFERENCES Vehicles (ID) ON DELETE CASCADE,
+  RegistrationType TEXT NOT NULL DEFAULT 'Registration' CHECK (RegistrationType IN ('Registration', 'Inspection', 'Emissions', 'Permit', 'Title')),
+  IssueDate TEXT CHECK (IssueDate IS NULL OR IssueDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ExpirationDate TEXT CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Cost REAL CHECK (Cost IS NULL OR Cost >= 0),
+  DocumentURL TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS OdometerByVehicle ON OdometerReadings (VehicleID, Odometer);
+CREATE INDEX IF NOT EXISTS ServiceByVehicle ON ServiceRecords (VehicleID, ServiceDate);
+CREATE INDEX IF NOT EXISTS FuelByVehicle ON FuelLogs (VehicleID, FilledAt);
+
+PRAGMA user_version = 14;

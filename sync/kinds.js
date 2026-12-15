@@ -9,7 +9,7 @@ const TABLES = {
   Projects: 'tasks', Tasks: 'tasks', TaskTags: 'tasks', TaskDependencies: 'tasks', TaskAmounts: 'tasks', TaskHabits: 'tasks', HabitDays: 'tasks', TaskEvents: 'tasks',
   ProjectOptions: 'tasks', TaskTemplates: 'tasks', TaskTemplateItems: 'tasks', Goals: 'tasks', ProjectGoals: 'tasks', ProjectTrips: 'tasks',
   JournalEntries: 'journal', JournalTags: 'journal', JournalLinks: 'journal', DayCheckIns: 'journal', PersonDocuments: 'journal', Lists: 'tasks', ListItems: 'tasks',
-  Organizations: 'journal', PersonOrganizations: 'journal', Skills: 'journal', PersonSkills: 'journal', PersonEducation: 'journal', Achievements: 'journal', Certifications: 'journal', PersonCertifications: 'journal', Courses: 'journal', PersonCourses: 'journal', Contacts: 'journal', Interactions: 'journal', RecurringTransactions: 'tasks',
+  Organizations: 'journal', PersonOrganizations: 'journal', Skills: 'journal', PersonSkills: 'journal', PersonEducation: 'journal', Achievements: 'journal', Certifications: 'journal', PersonCertifications: 'journal', Courses: 'journal', PersonCourses: 'journal', Contacts: 'journal', Interactions: 'journal', RecurringTransactions: 'tasks', VehicleMakes: 'tasks', VehicleModels: 'tasks', Vehicles: 'tasks', OdometerReadings: 'tasks', ServiceRecords: 'tasks', ServiceReminders: 'tasks', FuelLogs: 'tasks', VehicleRegistrations: 'tasks',
   Settings: 'settings', SavedPlaces: 'settings', Watches: 'settings', WatchHits: 'settings', JobBoards: 'settings', JobSearches: 'settings', JobApplications: 'tasks', Products: 'settings', Interests: 'settings',
   UpNext: 'reading', ItemRatings: 'reading', ItemViewings: 'reading',
 };

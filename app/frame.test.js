@@ -788,7 +788,7 @@ test('Modules: every module by group with its switch and About page; turning one
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-modgroupcard');
   assert.deepEqual(await page.locator('.fr-modgroupcard h2').evaluateAll((els) => els.map((e) => e.firstChild?.nextSibling?.textContent)),
-    ['Career', 'Education', 'Entertainment', 'Finances', 'Government', 'Local', 'News', 'Personal', 'Planning']);
+    ['Career', 'Education', 'Entertainment', 'Finances', 'Government', 'Local', 'News', 'Personal', 'Planning', 'Travel']);
   assert.equal(await page.locator('.fr-mod.is-coming').count(), 0, 'only modules that work are shown');
   assert.equal(await page.locator('.fr-panel .fr-g-local').count(), 0, 'no group until one of its modules is on');
   await page.locator('.fr-mod', { hasText: 'Weather' }).locator('input[role="switch"]').check();
@@ -3850,6 +3850,58 @@ test('Bills (December 15): off until turned on; a bill due this week marked paid
   await page.waitForSelector('.fr-empty:has-text("Nothing canceled")');
   await page.locator('.fr-modtabs a', { hasText: 'Upcoming' }).click();
   await page.waitForFunction(() => document.querySelectorAll('.fr-resume__row').length === 2);
+  assert.deepEqual(errors, []);
+});
+
+test('Vehicles (December 15): off until turned on; a car with mileage and an oil reminder, service done resets it, registration expiring soon, two full tanks give mpg, sold to past vehicles', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/vehicles');
+  await page.waitForSelector('.fr-empty:has-text("Vehicles is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No vehicles yet")');
+  const day = (/** @type {number} */ n) => page.evaluate((n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }, n);
+  await page.getByRole('button', { name: 'Add a vehicle' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a vehicle' });
+  await form.getByLabel('Year').fill('2019');
+  await form.getByLabel('Make').fill('Honda');
+  await form.getByLabel('Model').fill('CR-V');
+  await form.getByLabel('Trim (optional)').fill('EX');
+  await form.getByLabel('Mileage now').fill('37600');
+  await form.getByLabel(/Oil change, every 5,000 miles/).check();
+  await form.getByRole('button', { name: 'Add it' }).click();
+  const card = page.locator('.fr-vehicles__card', { hasText: '2019 Honda CR-V EX' });
+  await card.getByText('37,600 mi').waitFor();
+  await card.getByText('log the last one to start counting').waitFor();
+  await card.getByRole('button', { name: 'Log Oil change done' }).click();
+  form = page.getByRole('dialog', { name: 'Log service' });
+  assert.equal(await form.getByLabel('Odometer (optional)').inputValue(), '37600');
+  await form.getByLabel('Cost, $ (optional)').fill('89');
+  await form.getByRole('button', { name: 'Log it' }).click();
+  await card.getByText('at 42,600 mi (about 5,000 miles)').waitFor();
+  await card.getByRole('button', { name: 'Add the date' }).click();
+  form = page.getByRole('dialog', { name: 'Registration for 2019 Honda CR-V EX' });
+  await form.getByLabel('Expires').fill(await day(16));
+  await form.getByRole('button', { name: 'Save' }).click();
+  await card.locator('.fr-vehicles__warn', { hasText: 'in 16 days' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Fuel' }).click();
+  for (const [odo, gal] of [['37700', '12'], ['38000', '10']]) {
+    await page.getByRole('button', { name: 'Log fuel' }).click();
+    form = page.getByRole('dialog', { name: 'Log fuel' });
+    await form.getByLabel('Odometer (optional)').fill(odo);
+    await form.getByLabel('Gallons').fill(gal);
+    await form.getByLabel('Total, $').fill('35');
+    await form.getByRole('button', { name: 'Log it' }).click();
+    await page.waitForSelector(`.fr-resume__row:has-text("${gal} gal")`);
+  }
+  await page.waitForSelector('.fr-bills__stat:has-text("Fuel economy"):has-text("30 mpg")');
+  await page.locator('.fr-modtabs a', { hasText: 'Service' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Oil change"):has-text("$89.00")');
+  await page.locator('.fr-modtabs a', { hasText: 'Vehicles' }).first().click();
+  await card.getByText('38,000 mi').first().waitFor();
+  await page.getByRole('button', { name: 'Change 2019 Honda CR-V EX' }).click();
+  form = page.getByRole('dialog', { name: 'Change 2019 Honda CR-V EX' });
+  await form.getByRole('combobox', { name: /^Status/ }).selectOption('Sold');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.waitForSelector('.fr-vehicles__past summary:has-text("1 past vehicle")');
   assert.deepEqual(errors, []);
 });
 

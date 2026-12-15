@@ -56,7 +56,7 @@ const item = (/** @type {any} */ db, /** @type {number} */ id) => db.selectObjec
 
 test('version 2 loads, and says so', async () => {
   const db = await openLibrary();
-  assert.equal(db.selectValue('PRAGMA user_version'), 13);
+  assert.equal(db.selectValue('PRAGMA user_version'), 14);
 });
 
 // Every column of a synced table either has a sync rule or is listed here as this device's

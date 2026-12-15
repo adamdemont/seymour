@@ -446,12 +446,15 @@ export const QUERIES = {
         UNION ALL SELECT 'PersonCertifications', p.Key, c.Name, NULL, p.TrashedAt, 0 FROM PersonCertifications p JOIN Certifications c ON c.ID = p.CertificationID WHERE p.TrashedAt IS NOT NULL
         UNION ALL SELECT 'PersonCourses', p.Key, c.Name, NULL, p.TrashedAt, 0 FROM PersonCourses p JOIN Courses c ON c.ID = p.CourseID WHERE p.TrashedAt IS NOT NULL
         UNION ALL SELECT 'PersonEducation', p.Key, p.Credential || ', ' || o.Name, NULL, p.TrashedAt, 0 FROM PersonEducation p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Vehicles', v.Key, coalesce(v.Nickname, trim(coalesce(v.ModelYear, '') || ' ' || coalesce(md.Name, ''))), NULL, v.TrashedAt, 0 FROM Vehicles v LEFT JOIN VehicleModels md ON md.ID = v.VehicleModelID WHERE v.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'ServiceRecords', Key, ServiceType || ', ' || ServiceDate, NULL, TrashedAt, 0 FROM ServiceRecords WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'FuelLogs', Key, strftime('%Y-%m-%d', FilledAt / 1000, 'unixepoch'), NULL, TrashedAt, 0 FROM FuelLogs WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'RecurringTransactions', Key, PayeeName, NULL, TrashedAt, 0 FROM RecurringTransactions WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Contacts', c.Key, p.Name, NULL, c.TrashedAt, 0 FROM Contacts c JOIN People p ON p.ID = c.PersonID WHERE c.TrashedAt IS NOT NULL
         UNION ALL SELECT 'Interactions', i.Key, p.Name || ', ' || i.InteractionDate, NULL, i.TrashedAt, 0 FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID WHERE i.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
-      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions'],
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs'],
     bind: () => [],
     shape: 'rows',
   },
@@ -498,13 +501,19 @@ export const QUERIES = {
         UNION ALL SELECT 8, 'PersonEducation', Key FROM PersonEducation WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'Interactions', Key FROM Interactions WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'RecurringTransactions', Key FROM RecurringTransactions WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'ServiceRecords', Key FROM ServiceRecords WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'FuelLogs', Key FROM FuelLogs WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'OdometerReadings', Key FROM OdometerReadings WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'VehicleRegistrations', Key FROM VehicleRegistrations WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'ServiceReminders', Key FROM ServiceReminders WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Vehicles', Key FROM Vehicles WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Contacts', Key FROM Contacts WHERE TrashedAt < ?1
         UNION ALL SELECT 9, 'People', Key FROM People WHERE TrashedAt < ?1
         UNION ALL SELECT 10, 'Feeds', Key FROM Feeds WHERE TrashedAt < ?1
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'People', 'Feeds', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'People', 'Feeds', 'Tags', 'Categories'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -2684,11 +2693,60 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // Vehicles (redesign): each vehicle with its mileage (the highest odometer anywhere), the first
+  // and latest readings (for miles a month) and its registration.
+  'vehicles.list': {
+    sql: `SELECT v.Key AS key, v.ModelYear AS year, mk.Name AS make, md.Name AS model, md.VehicleType AS type, v.Trim AS trim, v.Nickname AS nickname,
+        v.FuelType AS fuel, v.LicensePlate AS plate, v.Color AS color, v.Status AS status,
+        nullif(max(coalesce(v.PurchaseMileage, 0),
+          coalesce((SELECT max(Odometer) FROM OdometerReadings r WHERE r.VehicleID = v.ID AND r.TrashedAt IS NULL), 0),
+          coalesce((SELECT max(Odometer) FROM ServiceRecords r WHERE r.VehicleID = v.ID AND r.TrashedAt IS NULL), 0),
+          coalesce((SELECT max(Odometer) FROM FuelLogs r WHERE r.VehicleID = v.ID AND r.TrashedAt IS NULL), 0)), 0) AS mileage,
+        (SELECT ReadingDate || ' ' || Odometer FROM OdometerReadings r WHERE r.VehicleID = v.ID AND r.TrashedAt IS NULL ORDER BY ReadingDate, Odometer LIMIT 1) AS firstReading,
+        (SELECT ReadingDate || ' ' || Odometer FROM OdometerReadings r WHERE r.VehicleID = v.ID AND r.TrashedAt IS NULL ORDER BY ReadingDate DESC, Odometer DESC LIMIT 1) AS lastReading,
+        (SELECT Key FROM VehicleRegistrations g WHERE g.VehicleID = v.ID AND g.TrashedAt IS NULL AND g.RegistrationType = 'Registration' ORDER BY ExpirationDate DESC LIMIT 1) AS regKey,
+        (SELECT ExpirationDate FROM VehicleRegistrations g WHERE g.VehicleID = v.ID AND g.TrashedAt IS NULL AND g.RegistrationType = 'Registration' ORDER BY ExpirationDate DESC LIMIT 1) AS regExpires,
+        (SELECT DocumentURL FROM VehicleRegistrations g WHERE g.VehicleID = v.ID AND g.TrashedAt IS NULL AND g.RegistrationType = 'Registration' ORDER BY ExpirationDate DESC LIMIT 1) AS regUrl
+      FROM Vehicles v LEFT JOIN VehicleModels md ON md.ID = v.VehicleModelID LEFT JOIN VehicleMakes mk ON mk.ID = md.VehicleMakeID
+      WHERE v.TrashedAt IS NULL ORDER BY v.Status <> 'Active', v.CreatedAt`,
+    tables: ['Vehicles', 'VehicleModels', 'VehicleMakes', 'OdometerReadings', 'ServiceRecords', 'FuelLogs', 'VehicleRegistrations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'vehicles.reminders': {
+    sql: `SELECT s.Key AS key, v.Key AS vehicleKey, s.ServiceType AS type, s.IntervalMiles AS miles, s.IntervalMonths AS months, s.LastDoneDate AS lastDate, s.LastDoneOdometer AS lastOdometer
+      FROM ServiceReminders s JOIN Vehicles v ON v.ID = s.VehicleID WHERE s.TrashedAt IS NULL AND s.IsActive = 1 AND v.TrashedAt IS NULL ORDER BY s.ServiceType`,
+    tables: ['ServiceReminders', 'Vehicles'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'vehicles.service': {
+    sql: `SELECT s.Key AS key, v.Key AS vehicleKey, s.ServiceDate AS date, s.Odometer AS odometer, s.ServiceType AS type, s.Description AS about, s.Cost AS cost
+      FROM ServiceRecords s JOIN Vehicles v ON v.ID = s.VehicleID WHERE s.TrashedAt IS NULL AND v.TrashedAt IS NULL ORDER BY s.ServiceDate DESC, s.CreatedAt DESC LIMIT 500`,
+    tables: ['ServiceRecords', 'Vehicles'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'vehicles.fuel': {
+    sql: `SELECT f.Key AS key, v.Key AS vehicleKey, f.FilledAt AS at, f.Odometer AS odometer, coalesce(f.Gallons, f.EnergyKWh) AS units, f.EnergyKWh IS NOT NULL AND f.Gallons IS NULL AS kwh,
+        f.TotalCost AS total, f.IsFullTank AS full
+      FROM FuelLogs f JOIN Vehicles v ON v.ID = f.VehicleID WHERE f.TrashedAt IS NULL AND v.TrashedAt IS NULL ORDER BY f.FilledAt DESC LIMIT 1000`,
+    tables: ['FuelLogs', 'Vehicles'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'vehicles.names': {
+    sql: `SELECT md.Key AS key, mk.Name AS make, md.Name AS model, md.VehicleType AS type FROM VehicleModels md JOIN VehicleMakes mk ON mk.ID = md.VehicleMakeID
+      WHERE md.TrashedAt IS NULL ORDER BY mk.Name, md.Name`,
+    tables: ['VehicleModels', 'VehicleMakes'],
+    bind: () => [],
+    shape: 'rows',
+  },
   // Bills (redesign): what you pay, soonest first.
   'bills.list': {
-    sql: `SELECT Key AS key, PayeeName AS payee, BillType AS type, Amount AS amount, IsVariableAmount AS variable, Frequency AS frequency, NextDueDate AS due,
+    sql: `SELECT Key AS key, PayeeName AS payee, RecurringType AS type, Amount AS amount, IsVariableAmount AS variable, Frequency AS frequency, NextDueDate AS due,
         IsAutoPay AS autopay, IsActive AS active, Notes AS notes, NewAmount AS newAmount, NewAmountDate AS newAmountDate
-      FROM RecurringTransactions WHERE TrashedAt IS NULL AND BillType <> 'Paycheck' ORDER BY NextDueDate, PayeeName COLLATE NOCASE`,
+      FROM RecurringTransactions WHERE TrashedAt IS NULL AND RecurringType <> 'Paycheck' ORDER BY NextDueDate, PayeeName COLLATE NOCASE`,
     tables: ['RecurringTransactions'],
     bind: () => [],
     shape: 'rows',

@@ -356,6 +356,31 @@ export interface FeedsRow {
   BackCatalogCursor: string | null;
 }
 
+/** FuelLogs. Fill-ups and charges. */
+export interface FuelLogsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Vehicles. */
+  VehicleID: number;
+  /** UTC milliseconds since 1970. */
+  FilledAt: number;
+  Odometer: number | null;
+  /** Or kWh for electric. */
+  Gallons: number | null;
+  EnergyKWh: number | null;
+  PricePerUnit: number | null;
+  TotalCost: number | null;
+  /** 0 or 1. */
+  IsFullTank: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Goals. */
 export interface GoalsRow {
   ID: number;
@@ -698,6 +723,24 @@ export interface MutedWordsRow {
   WholeWord: number;
   Sections: string | null;
   ExpiresAt: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** OdometerReadings. */
+export interface OdometerReadingsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Vehicles. */
+  VehicleID: number;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ReadingDate: string;
+  Odometer: number;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1242,7 +1285,7 @@ export interface RecurringTransactionsRow {
   Amount: number;
   /** 0 or 1. */
   IsVariableAmount: number;
-  /** Options: Weekly, Biweekly, Monthly, Quarterly, Annually. */
+  /** Options: Weekly, Biweekly, Monthly, Quarterly, Semiannually, Annually. */
   Frequency: string;
   /** Date: 1985, 1985-09 or 1985-09-09. */
   NextDueDate: string;
@@ -1252,9 +1295,13 @@ export interface RecurringTransactionsRow {
   IsAutoPay: number;
   /** 0 or 1. */
   IsActive: number;
-  BillType: string;
+  /** Options: Bill, Subscription, Paycheck. What kind it is; empty on rows from before this column. */
+  RecurringType: string;
+  /** e.g. how and where to pay. Account numbers: last four only. */
   Notes: string | null;
+  /** A price change coming, signed like Amount. The first payment on or after NewAmountDate uses it; then Amount takes the new value and both clear. */
   NewAmount: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
   NewAmountDate: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -1327,6 +1374,56 @@ export interface SavedViewsRow {
   IsDefault: number;
   SortOrder: number | null;
   Position: string;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** ServiceRecords. Maintenance and repairs. */
+export interface ServiceRecordsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Vehicles. */
+  VehicleID: number;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ServiceDate: string;
+  Odometer: number | null;
+  /** Options: Oil Change, Tire Rotation, Tires, Brakes, Battery, Inspection, Alignment, Fluids, Filter, Repair, Recall Repair, Detailing, Other. */
+  ServiceType: string;
+  Description: string | null;
+  Cost: number | null;
+  CurrencyCode: string | null;
+  NextDueMileage: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  NextDueDate: string | null;
+  ReceiptURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** ServiceReminders. */
+export interface ServiceRemindersRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Vehicles. */
+  VehicleID: number;
+  ServiceType: string;
+  IntervalMiles: number | null;
+  IntervalMonths: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  LastDoneDate: string | null;
+  LastDoneOdometer: number | null;
+  /** 0 or 1. */
+  IsActive: number;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1694,6 +1791,95 @@ export interface UpNextRow {
   CreatedAt: number;
 }
 
+/** VehicleMakes. */
+export interface VehicleMakesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Organizations. The manufacturer. */
+  OrganizationID: number | null;
+  /** e.g. Toyota. */
+  Name: string;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** VehicleModels. */
+export interface VehicleModelsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to VehicleMakes. */
+  VehicleMakeID: number;
+  /** e.g. Camry. */
+  Name: string;
+  /** Options: Car, SUV, Truck, Van, Motorcycle, RV, Boat, Trailer, ATV, Other. */
+  VehicleType: string;
+  FirstYear: number | null;
+  LastYear: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** VehicleRegistrations. Registration, tags, title and inspections. */
+export interface VehicleRegistrationsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Vehicles. */
+  VehicleID: number;
+  /** Options: Registration, Inspection, Emissions, Permit, Title. */
+  RegistrationType: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  IssueDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ExpirationDate: string | null;
+  Cost: number | null;
+  DocumentURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Vehicles. Only the last characters of a VIN or plate are needed; VIN is fine to store (not secret) if the app wants it. */
+export interface VehiclesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to VehicleModels. */
+  VehicleModelID: number | null;
+  ModelYear: number | null;
+  Trim: string | null;
+  Nickname: string | null;
+  VIN: string | null;
+  Color: string | null;
+  LicensePlate: string | null;
+  /** Options: Gasoline, Diesel, Hybrid, Plug-in Hybrid, Electric, Hydrogen, Other. */
+  FuelType: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  PurchaseDate: string | null;
+  PurchaseMileage: number | null;
+  /** Options: Active, Sold, Totaled, Stored. */
+  Status: string;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** VideoDetails. */
 export interface VideoDetailsRow {
   PostID: number;
@@ -1794,6 +1980,7 @@ export interface Tables {
   EventDetails: EventDetailsRow;
   FeedTags: FeedTagsRow;
   Feeds: FeedsRow;
+  FuelLogs: FuelLogsRow;
   Goals: GoalsRow;
   HabitDays: HabitDaysRow;
   HighlightCards: HighlightCardsRow;
@@ -1815,6 +2002,7 @@ export interface Tables {
   Lists: ListsRow;
   Logs: LogsRow;
   MutedWords: MutedWordsRow;
+  OdometerReadings: OdometerReadingsRow;
   OfflineCopies: OfflineCopiesRow;
   Organizations: OrganizationsRow;
   People: PeopleRow;
@@ -1842,6 +2030,8 @@ export interface Tables {
   Requests: RequestsRow;
   SavedPlaces: SavedPlacesRow;
   SavedViews: SavedViewsRow;
+  ServiceRecords: ServiceRecordsRow;
+  ServiceReminders: ServiceRemindersRow;
   Settings: SettingsRow;
   Skills: SkillsRow;
   SyncApplied: SyncAppliedRow;
@@ -1872,6 +2062,10 @@ export interface Tables {
   TotalsTag: TotalsTagRow;
   UndoRows: UndoRowsRow;
   UpNext: UpNextRow;
+  VehicleMakes: VehicleMakesRow;
+  VehicleModels: VehicleModelsRow;
+  VehicleRegistrations: VehicleRegistrationsRow;
+  Vehicles: VehiclesRow;
   VideoDetails: VideoDetailsRow;
   WatchHits: WatchHitsRow;
   Watches: WatchesRow;

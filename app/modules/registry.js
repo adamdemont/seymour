@@ -76,7 +76,7 @@ export const MODULES = [
   { id: 'myTech', group: 'technology', commons: ['SmartDevices', 'Belongings'] },
   { id: 'releases', group: 'technology', commons: ['Watches'] },
   { id: 'websites', group: 'technology', commons: ['Websites'] },
-  { id: 'carCare', group: 'travel', commons: ['Vehicles', 'ServiceRecords', 'FuelLogs', 'VehicleRegistrations'], needs: ['recalls'] },
+  { id: 'carCare', group: 'travel', section: 'vehicles', commons: ['Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations'] },
   { id: 'flights', group: 'travel', commons: ['FlightSegments', 'Airports'] },
   { id: 'trips', group: 'travel', commons: ['Trips', 'ItineraryItems', 'PackingItems', 'Airports'], needs: ['places'] },
 ];

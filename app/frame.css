@@ -1932,3 +1932,23 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-bills__late { color: var(--warn); font-weight: 600; }
 .fr-bills__up { margin-left: 8px; vertical-align: middle; }
 @media (max-width: 640px) { .fr-bills__amount { text-align: left; } }
+
+/* Vehicles (modules redesign, December 15) */
+.fr-vehicles__main { min-width: 0; }
+.fr-vehicles__facts { display: grid; gap: 6px; margin-top: 8px; }
+.fr-vehicles__k { color: var(--ink-2); font-size: 0.82rem; margin-right: 4px; }
+.fr-vehicles__warn { color: var(--warn); font-weight: 600; }
+.fr-vehicles__miles { display: flex; gap: 6px; align-items: center; max-width: 260px; }
+.fr-vehicles__miles .fr-input { min-width: 0; }
+.fr-vehicles__inline { padding: 2px 8px; min-height: 0; font-size: 0.85rem; margin-left: 4px; }
+.fr-vehicles__next { margin-top: 10px; }
+.fr-vehicles__due { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 8px; }
+.fr-vehicles__due li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; }
+.fr-vehicles__due .fr-lists__bar { grid-column: 1; max-width: 320px; }
+.fr-vehicles__due .fr-lists__bar .is-warn { background: var(--warn); }
+.fr-vehicles__due .fr-vehicles__inline { grid-column: 2; grid-row: 1 / span 2; }
+.fr-vehicles__past { margin-top: 14px; }
+.fr-vehicles__past summary { cursor: pointer; color: var(--ink-2); margin-bottom: 8px; }
+.fr-vehicles__starters { border: 0; padding: 0; margin: 8px 0 0; grid-column: 1 / -1; }
+.fr-vehicles__starters legend { font-weight: 600; font-size: 0.9rem; }
+.fr-vehicles__starters .fr-check { margin: 6px 0; }

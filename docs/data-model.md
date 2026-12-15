@@ -344,9 +344,16 @@ sync, so it clears everywhere.
   `PersonCourses.ProgressPercent` and `PersonCourses.NextStep`).
 - `RecurringTransactions` (commons, Bills) holds the bills and subscriptions you pay (`RecurringTransactions.PayeeName`,
   `RecurringTransactions.Amount` signed with money out negative, `RecurringTransactions.Frequency`,
-  `RecurringTransactions.NextDueDate`, `RecurringTransactions.IsAutoPay`, `RecurringTransactions.IsActive`), with Seymour's
-  own `RecurringTransactions.BillType`, `RecurringTransactions.Notes`, `RecurringTransactions.NewAmount` and
-  `RecurringTransactions.NewAmountDate` until commons has them. Marking one paid moves `NextDueDate` on.
+  `RecurringTransactions.NextDueDate`, `RecurringTransactions.IsAutoPay`, `RecurringTransactions.IsActive`), with
+  `RecurringTransactions.RecurringType`, `RecurringTransactions.Notes`, `RecurringTransactions.NewAmount` and
+  `RecurringTransactions.NewAmountDate` (set together). Marking one paid moves `NextDueDate` on.
+- Vehicles (commons): `VehicleMakes` and `VehicleModels` (`VehicleModels.VehicleType`), keyed by name; `Vehicles`
+  (`Vehicles.ModelYear`, `Vehicles.Trim`, `Vehicles.Nickname`, `Vehicles.FuelType`, `Vehicles.LicensePlate`, `Vehicles.Status`);
+  and, with each vehicle, `OdometerReadings` (`OdometerReadings.Odometer`), `ServiceRecords` (`ServiceRecords.ServiceType`,
+  `ServiceRecords.ServiceDate`, `ServiceRecords.Cost`), `ServiceReminders` (`ServiceReminders.IntervalMiles`,
+  `ServiceReminders.IntervalMonths`, `ServiceReminders.LastDoneDate`), `FuelLogs` (`FuelLogs.Gallons`, `FuelLogs.TotalCost`,
+  `FuelLogs.IsFullTank`) and `VehicleRegistrations` (`VehicleRegistrations.RegistrationType`,
+  `VehicleRegistrations.ExpirationDate`). Mileage and the next service are worked out, never stored.
 - `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
   `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).

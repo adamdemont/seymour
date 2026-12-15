@@ -47,7 +47,7 @@ function columns(b) {
   const newAmount = money(b.newAmount);
   const newAmountDate = newAmount === null ? null : day(b.newAmountDate);
   return {
-    PayeeName: cut(b.payee, 200) ?? '?', BillType: oneOf(BILL_TYPES, b.type, 'Bill'), Amount: -amount, IsVariableAmount: b.variable ? 1 : 0,
+    PayeeName: cut(b.payee, 200) ?? '?', RecurringType: oneOf(BILL_TYPES, b.type, 'Bill'), Amount: -amount, IsVariableAmount: b.variable ? 1 : 0,
     Frequency: oneOf(FREQUENCIES, b.frequency, 'Monthly'), NextDueDate: due, IsAutoPay: b.autopay ? 1 : 0, Notes: cut(b.notes, 2000),
     NewAmount: newAmountDate ? -/** @type {number} */ (newAmount) : null, NewAmountDate: newAmountDate,
   };

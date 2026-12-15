@@ -330,6 +330,47 @@ export const SPEC = {
     refs: { PersonID: 'People', ContactPersonID: 'People', OrganizationID: 'Organizations', JobApplicationID: 'JobApplications' },
     parents: ['ContactPersonID'],
   },
+  // Vehicles (commons): makes and models keyed by name; the rest go with their vehicle.
+  VehicleMakes: { key: 'Key', fixed: ['CreatedAt'], groups: { org: g('OrganizationID'), name: g('Name'), trash: g('TrashedAt') }, refs: { OrganizationID: 'Organizations' } },
+  VehicleModels: {
+    key: 'Key', fixed: ['VehicleMakeID', 'CreatedAt'], groups: { name: g('Name'), type: g('VehicleType'), years: g('FirstYear', 'LastYear'), trash: g('TrashedAt') },
+    refs: { VehicleMakeID: 'VehicleMakes' }, parents: ['VehicleMakeID'],
+  },
+  Vehicles: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: {
+      model: g('VehicleModelID', 'ModelYear', 'Trim'), name: g('Nickname'), ids: g('VIN', 'LicensePlate'), color: g('Color'), fuel: g('FuelType'),
+      bought: g('PurchaseDate', 'PurchaseMileage'), status: g('Status'), trash: g('TrashedAt'),
+    },
+    refs: { VehicleModelID: 'VehicleModels' },
+  },
+  OdometerReadings: {
+    key: 'Key', fixed: ['VehicleID', 'CreatedAt'], groups: { reading: g('ReadingDate', 'Odometer'), trash: g('TrashedAt') },
+    refs: { VehicleID: 'Vehicles' }, parents: ['VehicleID'],
+  },
+  ServiceRecords: {
+    key: 'Key', fixed: ['VehicleID', 'CreatedAt'],
+    groups: {
+      what: g('ServiceDate', 'Odometer', 'ServiceType', 'Description'), cost: g('Cost', 'CurrencyCode'), next: g('NextDueMileage', 'NextDueDate'),
+      receipt: g('ReceiptURL'), trash: g('TrashedAt'),
+    },
+    refs: { VehicleID: 'Vehicles' }, parents: ['VehicleID'],
+  },
+  ServiceReminders: {
+    key: 'Key', fixed: ['VehicleID', 'ServiceType', 'CreatedAt'],
+    groups: { interval: g('IntervalMiles', 'IntervalMonths'), last: g('LastDoneDate', 'LastDoneOdometer'), active: g('IsActive'), trash: g('TrashedAt') },
+    refs: { VehicleID: 'Vehicles' }, parents: ['VehicleID'],
+  },
+  FuelLogs: {
+    key: 'Key', fixed: ['VehicleID', 'CreatedAt'],
+    groups: { fill: g('FilledAt', 'Odometer', 'Gallons', 'EnergyKWh', 'PricePerUnit', 'TotalCost', 'IsFullTank'), trash: g('TrashedAt') },
+    refs: { VehicleID: 'Vehicles' }, parents: ['VehicleID'],
+  },
+  VehicleRegistrations: {
+    key: 'Key', fixed: ['VehicleID', 'CreatedAt'],
+    groups: { what: g('RegistrationType'), dates: g('IssueDate', 'ExpirationDate'), cost: g('Cost'), link: g('DocumentURL'), trash: g('TrashedAt') },
+    refs: { VehicleID: 'Vehicles' }, parents: ['VehicleID'],
+  },
   // Bills (commons RecurringTransactions): what you pay, and when next.
   RecurringTransactions: {
     key: 'Key',
@@ -337,7 +378,7 @@ export const SPEC = {
     groups: {
       payee: g('PayeeName', 'PayeeOrganizationID', 'PayeePersonID'), job: g('PersonOrganizationID'), category: g('CategoryID'),
       amount: g('Amount', 'IsVariableAmount'), schedule: g('Frequency', 'EndDate'), due: g('NextDueDate'), autopay: g('IsAutoPay'), active: g('IsActive'),
-      kind: g('BillType'), notes: g('Notes'), change: g('NewAmount', 'NewAmountDate'), trash: g('TrashedAt'),
+      kind: g('RecurringType'), notes: g('Notes'), change: g('NewAmount', 'NewAmountDate'), trash: g('TrashedAt'),
     },
     refs: { PayeeOrganizationID: 'Organizations', PayeePersonID: 'People', PersonOrganizationID: 'PersonOrganizations', CategoryID: 'Categories' },
   },
@@ -608,4 +649,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'ItemRatings', 'ItemViewings', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Conflicts'];

@@ -203,8 +203,8 @@ test('commons RecurringTransactions (Bills): a bill syncs signed as money out; P
   const [a, d] = await Promise.all([makeDevice(0), makeDevice(1)]);
   const tv = b.addBill({ payee: 'Streamline TV', type: 'Subscription', amount: 15.494, frequency: 'Monthly', due: '2026-12-28', autopay: true, newAmount: 17.99, newAmountDate: '2027-01-01' }, T);
   d.receive(a.make(tv.changes));
-  assert.deepEqual(d.db.selectObject('SELECT PayeeName, BillType, Amount, Frequency, NextDueDate, IsAutoPay, NewAmount, NewAmountDate FROM RecurringTransactions'),
-    { PayeeName: 'Streamline TV', BillType: 'Subscription', Amount: -15.49, Frequency: 'Monthly', NextDueDate: '2026-12-28', IsAutoPay: 1, NewAmount: -17.99, NewAmountDate: '2027-01-01' });
+  assert.deepEqual(d.db.selectObject('SELECT PayeeName, RecurringType, Amount, Frequency, NextDueDate, IsAutoPay, NewAmount, NewAmountDate FROM RecurringTransactions'),
+    { PayeeName: 'Streamline TV', RecurringType: 'Subscription', Amount: -15.49, Frequency: 'Monthly', NextDueDate: '2026-12-28', IsAutoPay: 1, NewAmount: -17.99, NewAmountDate: '2027-01-01' });
   const paid = b.markPaid({ key: tv.key, due: '2026-12-28', frequency: 'Monthly', amount: -15.49, newAmount: -17.99, newAmountDate: '2027-01-01' });
   d.receive(a.make(paid.changes));
   assert.deepEqual(d.db.selectObject('SELECT Amount, NextDueDate, NewAmount FROM RecurringTransactions'), { Amount: -17.99, NextDueDate: '2027-01-28', NewAmount: null });
@@ -214,4 +214,29 @@ test('commons RecurringTransactions (Bills): a bill syncs signed as money out; P
   assert.equal(b.nextDate('2026-12-28', 'Biweekly'), '2027-01-11');
   assert.deepEqual(b.costs(-642, 'Semiannually'), { month: 107, year: 1284 });
   assert.throws(() => b.addBill({ payee: 'X', type: 'Bill', amount: -5, frequency: 'Monthly', due: '2026-12-01' }, T), 'no negative amounts typed');
+});
+
+test('commons vehicle tables: the same make and model named on two devices is one row; service resets its reminder; mileage, what is due and mpg are worked out', async () => {
+  const c = await import('./store-vehicles.js');
+  const [a, d] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const crv = c.addVehicle({ year: 2019, make: { name: 'Honda', exists: false }, model: { name: 'CR-V', exists: false, type: 'SUV' }, trim: 'EX', fuel: 'Gasoline', plate: 'abc1234', mileage: 32000, reminders: ['Oil Change'] }, T, '2026-06-01');
+  const civic = c.addVehicle({ year: 2015, make: { name: ' honda ', exists: false }, model: { name: 'Civic', exists: false }, mileage: null }, T + 1, '2026-06-01');
+  d.receive(a.make([...crv.changes, ...civic.changes]));
+  assert.deepEqual([d.db.selectValue('SELECT count(*) FROM VehicleMakes'), d.db.selectValue('SELECT count(*) FROM VehicleModels'), d.db.selectValue('SELECT count(*) FROM Vehicles')], [1, 2, 2]);
+  assert.equal(d.db.selectValue('SELECT LicensePlate FROM Vehicles WHERE Key = ?', [crv.key]), 'ABC1234');
+  const oil = c.logService({ vehicleKey: crv.key, date: '2026-08-30', odometer: 32900, type: 'Oil Change', cost: 89, reminder: true }, T + 2);
+  const f1 = c.logFuel({ vehicleKey: crv.key, at: T + 3, odometer: 33000, gallons: 12, total: 40, full: true }, T + 3);
+  const f2 = c.logFuel({ vehicleKey: crv.key, at: T + 4, odometer: 33300, gallons: 10, total: 33.5, full: true }, T + 4);
+  d.receive(a.make([...oil.changes, ...f1.changes, ...f2.changes, ...c.logMileage(crv.key, 37600, '2026-12-15', T + 5)]));
+  assert.deepEqual(d.db.selectObject('SELECT LastDoneDate, LastDoneOdometer, IntervalMiles, IntervalMonths FROM ServiceReminders'), { LastDoneDate: '2026-08-30', LastDoneOdometer: 32900, IntervalMiles: 5000, IntervalMonths: 6 });
+  assert.equal(d.db.selectValue('SELECT PricePerUnit FROM FuelLogs WHERE Key = ?', [f2.key]), 3.35);
+  // changing the interval keeps when it was last done
+  d.receive(a.make(c.setReminder(crv.key, 'Oil Change', { miles: 7500 }, T + 6, true)));
+  assert.deepEqual(d.db.selectObject('SELECT LastDoneOdometer, IntervalMiles, IntervalMonths FROM ServiceReminders'), { LastDoneOdometer: 32900, IntervalMiles: 7500, IntervalMonths: null });
+  const due = c.reminderDue({ miles: 5000, months: 6, lastDate: '2026-08-30', lastOdometer: 32900 }, 37600, '2026-12-15');
+  assert.deepEqual(due && [due.milesLeft, due.dueMiles, due.dueDate], [300, 37900, '2027-02-28']);
+  assert.equal(c.reminderDue({ miles: 5000, months: null, lastDate: null, lastOdometer: null }, 37600, '2026-12-15'), null, 'nothing to count from');
+  assert.equal(c.milesPerUnit([{ odometer: 33000, units: 12, full: 1 }, { odometer: 33150, units: 5, full: 0 }, { odometer: 33300, units: 5, full: 1 }]), 30);
+  d.receive(a.make(c.trashRow('Vehicles', civic.key, T + 9)));
+  assert.equal(d.db.selectValue('SELECT count(*) FROM Vehicles WHERE TrashedAt IS NULL'), 1);
 });

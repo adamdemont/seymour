@@ -1,5 +1,5 @@
 {
-  "commons": "1.20.0",
+  "commons": "1.21.0",
   "defaults": {
     "keys": true,
     "trash": true,
@@ -89,6 +89,19 @@
         "UserID"
       ]
     },
+    "FuelLogs": {
+      "group": "vehicles",
+      "hash": "721236f11c46688c",
+      "omitted": [
+        "EstablishmentID",
+        "TransactionID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Goals": {
       "group": "productivity",
       "hash": "e8e597e2daf164ca",
@@ -165,6 +178,16 @@
       "group": "core",
       "hash": "b6ca1a566ea75f70",
       "omitted": []
+    },
+    "OdometerReadings": {
+      "group": "vehicles",
+      "hash": "c7ec8645f24fa0ce",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "Organizations": {
       "group": "business",
@@ -307,7 +330,7 @@
     },
     "RecurringTransactions": {
       "group": "finances",
-      "hash": "dffb8ec598f506fc",
+      "hash": "9f08ab81c9a0efe2",
       "omitted": [
         "AccountID"
       ],
@@ -332,6 +355,29 @@
       "omitted": [
         "UserID"
       ]
+    },
+    "ServiceRecords": {
+      "group": "vehicles",
+      "hash": "b50a1d2c0d6d0adf",
+      "omitted": [
+        "ProviderEstablishmentID",
+        "TransactionID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "ServiceReminders": {
+      "group": "vehicles",
+      "hash": "612078c990ff5486",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "Settings": {
       "group": "core",
@@ -375,6 +421,52 @@
         "UserID",
         "CategoryID"
       ]
+    },
+    "VehicleMakes": {
+      "group": "vehicles",
+      "hash": "e66b7d8a6d6585b7",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "VehicleModels": {
+      "group": "vehicles",
+      "hash": "f8ed20e30626eefe",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "VehicleRegistrations": {
+      "group": "vehicles",
+      "hash": "1d20793e1e973743",
+      "omitted": [
+        "StateID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Vehicles": {
+      "group": "vehicles",
+      "hash": "3e85af520510ca10",
+      "omitted": [
+        "UserID",
+        "PlateStateID",
+        "AssetID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "Watches": {
       "group": "productivity",
