@@ -3592,6 +3592,44 @@ test('Documents (December 15): off until turned on; a passport added with only i
   assert.deepEqual(errors, []);
 });
 
+test('Lists (December 15): off until turned on; a checklist made with items, checked, reordered, an item added and removed with Undo, copied unchecked to reuse, and the list removed to the Trash with Undo', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/lists');
+  await page.waitForSelector('.fr-empty:has-text("Lists is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-panel a[data-section="lists"]');
+  await page.waitForSelector('.fr-empty:has-text("No lists yet")');
+  await page.getByRole('button', { name: 'New list' }).first().click();
+  const form = page.getByRole('dialog', { name: 'New list' });
+  await form.getByLabel('List name').fill('Asheville packing');
+  await form.getByLabel('Kind').selectOption('Checklist');
+  await form.getByLabel('Items (optional)').fill('Warm jacket\nHiking boots\n\nGloves');
+  await form.getByRole('button', { name: 'Make it' }).click();
+  await page.waitForSelector('#fr-list-name:has-text("Asheville packing")');
+  assert.match(new URL(page.url()).pathname, /^\/lists\/.+/);
+  await page.getByRole('checkbox', { name: 'Warm jacket' }).check();
+  await page.waitForSelector('.fr-lists__open .fr-lists__meta:has-text("1 of 3 done")');
+  await page.getByRole('button', { name: 'Move Gloves up' }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.fr-lists__item')].map((x) => x.textContent?.trim()).join('|') === 'Warm jacket|Gloves|Hiking boots');
+  await page.getByLabel('Add an item').fill('Board game');
+  await page.getByLabel('Add an item').press('Enter');
+  await page.waitForSelector('.fr-lists__item:has-text("Board game")');
+  await page.getByRole('button', { name: 'Remove Board game' }).click();
+  await page.waitForSelector('.fr-lists__item:has-text("Board game")', { state: 'detached' });
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForSelector('.fr-lists__item:has-text("Board game")');
+  await page.getByRole('button', { name: 'Copy to reuse' }).click();
+  await page.waitForSelector('#fr-list-name:has-text("Asheville packing (copy)")');
+  await page.waitForSelector('.fr-lists__open .fr-lists__meta:has-text("0 of 4 done")');
+  const all = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('lists.all'));
+  assert.deepEqual(all.map((/** @type {any} */ l) => [l.name, l.n, l.done]).sort((/** @type {any} */ a, /** @type {any} */ b) => a[0].localeCompare(b[0])), [['Asheville packing', 4, 1], ['Asheville packing (copy)', 4, 0]]);
+  await page.getByRole('button', { name: 'Remove list' }).click();
+  await page.getByRole('button', { name: 'Remove it' }).click();
+  await page.waitForSelector('.fr-lists__pick:has-text("(copy)")', { state: 'detached' });
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForSelector('.fr-lists__pick:has-text("(copy)")');
+  assert.deepEqual(errors, []);
+});
+
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/watches');
   await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');

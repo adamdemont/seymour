@@ -68,7 +68,7 @@ export const MODULES = [
   { id: 'gifts', group: 'personal', commons: ['Occasions', 'GiftIdeas', 'Gifts'] },
   { id: 'journal', group: 'personal', section: 'journal', commons: ['JournalEntries', 'MoodLog'] },
   { id: 'events', group: 'planning', section: 'events', commons: ['Events', 'CalendarEvents'], needs: ['calendars'] },
-  { id: 'lists', group: 'planning', commons: ['Lists', 'ListItems'] },
+  { id: 'lists', group: 'planning', section: 'lists', commons: ['Lists', 'ListItems'] },
   { id: 'notes', group: 'planning', commons: ['Notes'] },
   { id: 'projects', group: 'planning', section: 'projects', commons: ['Projects', 'Goals'] },
   { id: 'saved', group: 'planning', section: 'saved', commons: ['Highlights', 'SavedViews'] },

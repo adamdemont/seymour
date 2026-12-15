@@ -31,6 +31,7 @@ export default {
   'frame.help.about.tasks': 'Everything you mean to do. Quick add at the top reads a day, a time, !priority, #tag, ~estimate, @project and repeats from one line.',
   'frame.help.about.task': 'One task: when it’s due, how it repeats, its reminders, project, tags, notes and steps, and what it came from.',
   'frame.help.about.watches': 'What Seymour is watching for you: new titles with words you pick, and weather warnings for your places. Each tells you once, while Seymour is open.',
+  'frame.help.about.lists': 'Any list you keep: a wishlist, packing, books to read, a checklist. Check things off, put them in order, and copy a list to use it again.',
   'frame.help.about.documents': 'Your IDs, licenses and records: who issued each, when it runs out and a note well before it does. Only the last four characters of a number are kept.',
   'frame.help.about.products': 'Prices of things you might buy: the price now, the lowest it’s been and a chart, checked four times a day, with a note when it reaches your price.',
   'frame.help.about.jobs': 'Open jobs at the companies you follow, searched by words, place and remote, and My applications: where each job you’re going for stands, with next steps and notes.',

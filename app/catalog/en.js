@@ -137,6 +137,7 @@ export default {
   'frame.section.jobs': 'Jobs',
   'frame.section.products': 'Shopping',
   'frame.section.documents': 'Documents',
+  'frame.section.lists': 'Lists',
   'frame.modtabs.about': 'About',
   'frame.section.articles': 'Articles',
   'frame.section.events': 'Calendar',

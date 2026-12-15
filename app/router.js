@@ -48,6 +48,8 @@ const PATTERNS = [
   ['/products', 'products'],
   ['/documents', 'documents'],
   ['/documents/:tab', 'documents'],
+  ['/lists', 'lists'],
+  ['/lists/:key', 'lists'],
   ['/cat/:cat', 'category'],
   ['/tag/:tag', 'tag'],
   ['/unfiled', 'unfiled'],
