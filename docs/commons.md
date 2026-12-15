@@ -39,8 +39,36 @@ npm run commons -- add MoodLog --dir db/commons   # commons' SQL, as commons wri
 
 Column and table names stay as commons spells them. A synced table also needs its entry in `db/v2/sync-spec.js`.
 
-`npm run commons -- diff` says when commons has improved a table Seymour copied (from `commons.json`); write
-Seymour's own change if we want it.
+## Commons tools
+
+`npx -y github:adamdemont/commons init` (run December 15, at commons 1.5.1) added the shared commons section to
+`CLAUDE.md` and three scripts: `commons`, `db:types` and `db:check`. Those tools read an app's tables from
+`migrations/`. Seymour has no migrations of its own (each device creates its tables from `db/v2/schema.sql`), so:
+
+- `migrations/0001_seymour_schema.sql` is a copy of `db/v2/schema.sql`, made by
+  `node scripts/commons-migrations.mjs`. A test fails when it's out of date, and nothing else goes in `migrations/`
+  (commons' own SQL goes to `db/commons/` with `--dir`).
+- `commons.json` records the tables copied from commons (`ProductPrices`, `ApplicationStatusHistory`) and the
+  Seymour tables that share a commons name (Tasks, Projects, People and so on), at the commons version last
+  reviewed. `npm run commons -- diff` then lists only what commons changed since. Commons has no command for
+  recording tables an app already had, so these entries were written by hand once; after this, only commons
+  changes the file (`upgrade` writes a migration we adapt by hand, as with `add`).
+- `npm run db:types` writes `db-types.ts`, a row type for every table.
+- `npm run db:check` reports about 230 errors, on purpose (December 15): Seymour's small cache and
+  link tables have no `ID`, and synced tables keep each column group's change stamp in the sync log instead of an
+  `UpdatedAt`. Adding the columns would break the rule that a table's columns never change once on devices. The
+  rules Seymour does share (PascalCase names, under 100 columns, no secrets) are checked by
+  `scripts/commons-migrations.test.js` in CI, where commons can't run.
+
+After changing `db/v2/schema.sql`: `node scripts/commons-migrations.mjs`, `npm run db:types`, `npm run db:check`.
+
+### December 15 review (commons 1.0.0 to 1.5.1)
+
+- DATE columns are now declared TEXT and may hold a year or a month (1985, 1985-09). Seymour's day columns were
+  already TEXT and hold whole days.
+- People gained BirthName, Description and Slug; finances and people gained Budgets, BudgetLines, SavingsGoals,
+  AccountBalances, Occupations and PersonOccupations. Seymour has no feature that needs them yet.
+- The Topics list is unchanged for Seymour: `core/topic-words.json` came out the same.
 
 ## Standard lists
 
@@ -123,3 +151,8 @@ For Adam to add to commons, since every local-first or multi-device app would ne
 7. Feeds: FeedTags, and post columns for podcast episodes, forum threads and social posts.
 8. Products: InStock and LowestPrice. Tasks: blockers, favorites and templates.
 9. SavedViews: a table's saved filters, sort and columns.
+10. Job stages: "Declined" (you turned down an offer) in JobApplications and ApplicationStatusHistory.
+11. Tools: `db:check` and `db:types` should skip a full-text index's own tables (`ItemSearch_data` and the like).
+12. Tools: a way to record tables an app already had (an "adopt" command), so `diff` can follow them. `diff` also
+    says "no commons.json" when the file is there but lists no tables.
+13. Tools: a way for `db:check` to skip a table that breaks a rule on purpose, with the reason.
