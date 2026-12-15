@@ -2600,12 +2600,12 @@ export const QUERIES = {
     shape: 'rows',
   },
   'jobs.tracked': {
-    sql: `SELECT Key AS key, Title AS title, Company AS company, Location AS location, Url AS url, Pay AS pay, BoardJob AS boardJob,
-        Stage AS stage, StageAt AS stageAt, AppliedAt AS appliedAt, History AS history, NextStep AS nextStep, NextAt AS nextAt,
+    sql: `SELECT Key AS key, JobTitle AS title, Company AS company, Location AS location, JobURL AS url, Pay AS pay, BoardJob AS boardJob,
+        Status AS stage, StatusAt AS stageAt, AppliedAt AS appliedAt, Priority AS priority, NextStep AS nextStep, NextAt AS nextAt,
         Contact AS contact, Notes AS notes, CreatedAt AS createdAt,
         (SELECT json_group_array(json_object('stage', x.Status, 'at', x.ChangedAt)) FROM (SELECT Status, ChangedAt FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID ORDER BY ChangedAt) x) AS statuses,
         (SELECT count(*) FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID) AS statusRows
-      FROM JobApplications a ORDER BY COALESCE(StageAt, CreatedAt) DESC`,
+      FROM JobApplications a ORDER BY COALESCE(StatusAt, CreatedAt) DESC`,
     tables: ['JobApplications', 'ApplicationStatusHistory'],
     bind: () => [],
     shape: 'rows',
@@ -2613,8 +2613,8 @@ export const QUERIES = {
 
   // Products (December 11): newest first.
   'products.list': {
-    sql: `SELECT Key AS key, Url AS url, Title AS title, Store AS store, ImageUrl AS image, Price AS price, Currency AS currency, InStock AS inStock,
-        Lowest AS lowest, LowestAt AS lowestAt, History AS history, Target AS target, TargetToldAt AS toldAt, CheckedAt AS checkedAt, Problem AS problem, CreatedAt AS createdAt,
+    sql: `SELECT Key AS key, ProductURL AS url, Name AS title, Store AS store, ImageURL AS image, Price AS price, CurrencyCode AS currency, InStock AS inStock,
+        LowestPrice AS lowest, LowestPriceAt AS lowestAt, TargetPrice AS target, Status AS status, Notes AS notes, TargetToldAt AS toldAt, CheckedAt AS checkedAt, Problem AS problem, CreatedAt AS createdAt,
         (SELECT json_group_array(json_object('at', x.CreatedAt, 'price', x.Price)) FROM (SELECT CreatedAt, Price FROM ProductPrices WHERE ProductID = p.ID ORDER BY CreatedAt) x) AS prices,
         (SELECT count(*) FROM ProductPrices WHERE ProductID = p.ID) AS priceRows
       FROM Products p ORDER BY Position DESC, CreatedAt DESC`,

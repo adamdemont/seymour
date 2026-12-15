@@ -793,22 +793,21 @@ CREATE TABLE IF NOT EXISTS JobSearches (
 ) STRICT;
 
 -- Job applications (December 11): the jobs you're tracking, from a board or typed in, and
--- where each one stands (Stage: Saved, Applied, Interviewing, Offer, Accepted, Declined,
--- Rejected, Withdrawn, checked in the app), with every stage change and when (History), your
--- next step and its date, notes and who you talked to. Removing one deletes it.
+-- where each one stands (Status, commons' options, checked in the app), every change in
+-- ApplicationStatusHistory, your next step and its date, notes and who you talked to. Removing one deletes it.
 CREATE TABLE IF NOT EXISTS JobApplications (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
-  Title TEXT NOT NULL,
+  JobTitle TEXT NOT NULL,
   Company TEXT,
   Location TEXT,
-  Url TEXT,
+  JobURL TEXT,
   Pay TEXT,
   BoardJob TEXT,                   -- "ats:org:id" when it came from a followed board, so the board shows it as tracked
-  Stage TEXT NOT NULL DEFAULT 'Saved',
-  StageAt INTEGER,                 -- when it reached its stage
+  Status TEXT NOT NULL DEFAULT 'Saved', -- commons' options: Saved, Applied, Interviewing, Offer, Accepted, Declined, Rejected, Withdrawn
+  Priority TEXT NOT NULL DEFAULT 'Medium', -- Low, Medium, High
+  StatusAt INTEGER,                -- when it reached its status
   AppliedAt INTEGER,
-  History TEXT CHECK (History IS NULL OR json_valid(History)), -- [{stage, at}], oldest first
   NextStep TEXT,
   NextAt INTEGER,
   Contact TEXT,
@@ -819,13 +818,12 @@ CREATE TABLE IF NOT EXISTS JobApplications (
 
 -- Each stage a tracked job reached, and when (December 15; commons' ApplicationStatusHistory,
 -- docs/commons.md): one row per change, written once, keyed "<application key> <when>" so a
--- copy made on two devices is one row. JobApplications.History (at most 50) is still
--- written for devices on the older version; the job's card reads this table.
+-- copy made on two devices is one row; the job's card reads this table.
 CREATE TABLE IF NOT EXISTS ApplicationStatusHistory (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- "<application key> <ChangedAt>"
   JobApplicationID INTEGER REFERENCES JobApplications (ID) ON DELETE CASCADE,
-  Status TEXT NOT NULL,            -- as JobApplications.Stage: Saved, Applied, Interviewing, Offer, Accepted, Declined, Rejected, Withdrawn
+  Status TEXT NOT NULL,            -- as JobApplications.Status: Saved, Applied, Interviewing, Offer, Accepted, Declined, Rejected, Withdrawn
   ChangedAt INTEGER NOT NULL,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
@@ -833,22 +831,24 @@ CREATE INDEX IF NOT EXISTS ApplicationStatusHistoryJob ON ApplicationStatusHisto
 
 -- Products (December 11; docs/modules/products.md): things you might buy, by their page
 -- (Url), with what the page last said (title, picture, price, currency, in stock), every
--- price it has said (History, [{at, price}], at most 200), the lowest seen, the price to tell
--- you under (Target), and when it was last checked or why it couldn't be. Removing one deletes it.
+-- price it has said (ProductPrices), the lowest seen, the price to tell
+-- you under (TargetPrice), and when it was last checked or why it couldn't be. Removing one deletes it.
 CREATE TABLE IF NOT EXISTS Products (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
-  Url TEXT NOT NULL,
-  Title TEXT NOT NULL,
+  Name TEXT NOT NULL,
+  ProductURL TEXT NOT NULL,
+  PurchaseType TEXT NOT NULL DEFAULT 'Regular', -- Regular, One-time
+  Status TEXT NOT NULL DEFAULT 'Watching',      -- Watching, Purchased, No Longer Needed
+  Notes TEXT,
   Store TEXT,
-  ImageUrl TEXT,
+  ImageURL TEXT,
   Price REAL,
-  Currency TEXT,
+  CurrencyCode TEXT,
   InStock INTEGER,                 -- 1 in stock, 0 out, empty when the page doesn't say
-  Lowest REAL,
-  LowestAt INTEGER,
-  History TEXT CHECK (History IS NULL OR json_valid(History)),
-  Target REAL,                     -- tell me when it's at or under this
+  LowestPrice REAL,
+  LowestPriceAt INTEGER,
+  TargetPrice REAL,                     -- tell me when it's at or under this
   TargetToldAt INTEGER,            -- when it last told you, so each drop under is told once
   CheckedAt INTEGER,
   Problem TEXT,                    -- why the last check found no price, if it didn't
@@ -859,14 +859,16 @@ CREATE TABLE IF NOT EXISTS Products (
 
 -- Each price a product's page gave (December 15; commons' ProductPrices, docs/commons.md): one
 -- row per price kept, written once, keyed "<product key> <when>" so the same price copied on
--- two devices is one row. Products.History (at most 200) is still written for devices on the
--- older version; lists read this table, which keeps every price.
+-- two devices is one row; lists read this table, which keeps every price.
 CREATE TABLE IF NOT EXISTS ProductPrices (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- "<product key> <CreatedAt>"
   ProductID INTEGER REFERENCES Products (ID) ON DELETE CASCADE,
   Price REAL NOT NULL,             -- as Products.Price
   CurrencyCode TEXT,               -- ISO 4217, when the page said
+  InStock INTEGER,                 -- as seen then; empty when the page didn't say
+  IsOnSale INTEGER NOT NULL DEFAULT 0,
+  SourceURL TEXT,
   PriceDate TEXT NOT NULL CHECK (PriceDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'), -- the day, UTC
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) -- when the page gave it
 ) STRICT;

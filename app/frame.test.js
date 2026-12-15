@@ -3451,7 +3451,7 @@ test('Jobs (December 11): off until turned on; follow a company by its board lin
   let [job] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.tracked'));
   assert.equal(job.stage, 'Interviewing');
   assert.ok(job.appliedAt, 'the day you applied is kept');
-  assert.deepEqual(JSON.parse(job.history).map((/** @type {any} */ h) => h.stage), ['Saved', 'Applied', 'Interviewing']);
+  assert.deepEqual(JSON.parse(job.statuses).map((/** @type {any} */ h) => h.stage), ['Saved', 'Applied', 'Interviewing']);
   assert.equal(job.notes, 'Ask about the team');
   assert.equal(job.boardJob, 'greenhouse:acme:2');
   // Add one found elsewhere, already applied.
@@ -3504,7 +3504,7 @@ test('Products (December 11): off until turned on; Amazon refused, a page withou
   await page.waitForSelector('.fr-products__price:has-text("At or under your price")');
   await page.waitForSelector('.fr-products__price:has-text("Down 12%")');
   const [p] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('products.list'));
-  assert.deepEqual([p.price, p.lowest, p.target, JSON.parse(p.history).map((/** @type {any} */ h) => h.price)], [44, 44, 45, [49.99, 44]]);
+  assert.deepEqual([p.price, p.lowest, p.target, JSON.parse(p.prices).map((/** @type {any} */ h) => h.price)], [44, 44, 45, [49.99, 44]]);
   assert.ok(p.toldAt, 'told once');
   assert.equal(await page.locator('.fr-products__chart').count(), 1);
   await page.getByRole('button', { name: 'Remove', exact: true }).click();

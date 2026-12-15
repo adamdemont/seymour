@@ -375,14 +375,10 @@ function TrackedCard({ j, open }) {
   const [contact, setContact] = useState(j.contact ?? '');
   const [notes, setNotes] = useState(j.notes ?? '');
   useEffect(() => { if (open && ref.current) { ref.current.open = true; ref.current.scrollIntoView({ block: 'start' }); } }, [open]);
-  const history = /** @type {{ stage: string, at: number }[]} */ (json(j.history, []));
-  // A job tracked before December 15: its History copied once into ApplicationStatusHistory (commons' table).
-  useEffect(() => { if (Array.isArray(history) && history.length > (j.statusRows ?? 0)) library.change(store.jobStatusesFrom(j.key, history)); }, [j.key, j.statusRows]);
-  const statuses = /** @type {{ stage: string, at: number }[]} */ (json(j.statuses, []));
-  const shown = statuses.length >= history.length ? statuses : history;
+  const shown = /** @type {{ stage: string, at: number }[]} */ (json(j.statuses, []));
   const move = (/** @type {string} */ s) => {
     if (!isStage(s) || s === j.stage) return;
-    library.change(store.jobStage(j.key, { stage: j.stage, history, appliedAt: j.appliedAt }, s, Date.now()));
+    library.change(store.jobStage(j.key, { appliedAt: j.appliedAt }, s, Date.now()));
     say(t('frame.jobs.moved', { title: j.title, stage: t(`frame.jobs.stage.${s}`) }));
   };
   const late = j.nextAt && ACTIVE.includes(j.stage) && j.nextAt < Date.now() - 86_400_000;

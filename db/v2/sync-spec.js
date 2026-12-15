@@ -244,7 +244,7 @@ export const SPEC = {
     key: 'Key',
     fixed: ['BoardJob', 'CreatedAt'],
     groups: {
-      job: g('Title', 'Company', 'Location', 'Url', 'Pay'), stage: g('Stage', 'StageAt', 'AppliedAt', 'History'),
+      job: g('JobTitle', 'Company', 'Location', 'JobURL', 'Pay'), status: g('Status', 'StatusAt', 'AppliedAt'), priority: g('Priority'),
       next: g('NextStep', 'NextAt'), contact: g('Contact'), notes: g('Notes'),
     },
   },
@@ -259,16 +259,16 @@ export const SPEC = {
   // Products (December 11): the page is fixed; what a check found travels together.
   Products: {
     key: 'Key',
-    fixed: ['Url', 'CreatedAt'],
+    fixed: ['ProductURL', 'CreatedAt'],
     groups: {
-      about: g('Title', 'Store', 'ImageUrl'), price: g('Price', 'Currency', 'InStock', 'Lowest', 'LowestAt', 'History', 'CheckedAt', 'Problem'),
-      target: g('Target', 'TargetToldAt'), position: g('Position'),
+      about: g('Name', 'Store', 'ImageURL', 'PurchaseType', 'Status', 'Notes'), price: g('Price', 'CurrencyCode', 'InStock', 'LowestPrice', 'LowestPriceAt', 'CheckedAt', 'Problem'),
+      target: g('TargetPrice', 'TargetToldAt'), position: g('Position'),
     },
   },
   // A product's prices (December 15; commons' ProductPrices): each written once.
   ProductPrices: {
     key: 'Key', // "<product key> <CreatedAt>"
-    fixed: ['ProductID', 'Price', 'CurrencyCode', 'PriceDate', 'CreatedAt'],
+    fixed: ['ProductID', 'Price', 'CurrencyCode', 'InStock', 'IsOnSale', 'SourceURL', 'PriceDate', 'CreatedAt'],
     groups: {},
     refs: { ProductID: 'Products' },
     parents: ['ProductID'],

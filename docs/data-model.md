@@ -278,30 +278,27 @@ sync, so it clears everywhere.
 - `JobSearches` holds "tell me about new jobs like these" (added December 11): its name
   (`JobSearches.Name`), the search (`JobSearches.Query`), and what it has told you about
   (`JobSearches.Seen`, `JobSearches.Hits`, `JobSearches.CheckedAt`).
-- `JobApplications` holds the jobs you're tracking (added December 11): the job
-  (`JobApplications.Title`, `JobApplications.Company`, `JobApplications.Location`,
-  `JobApplications.Url`, `JobApplications.Pay`), the board job it came from
-  (`JobApplications.BoardJob`), where it stands (`JobApplications.Stage`,
-  `JobApplications.StageAt`, `JobApplications.AppliedAt`, `JobApplications.History`), your
+- `JobApplications` holds the jobs you're tracking (added December 11; commons' shape since
+  December 15): the job (`JobApplications.JobTitle`, `JobApplications.Company`,
+  `JobApplications.Location`, `JobApplications.JobURL`, `JobApplications.Pay`), the board job
+  it came from (`JobApplications.BoardJob`), where it stands (`JobApplications.Status`,
+  `JobApplications.StatusAt`, `JobApplications.AppliedAt`, `JobApplications.Priority`), your
   next step (`JobApplications.NextStep`, `JobApplications.NextAt`), who you talked to
   (`JobApplications.Contact`) and notes (`JobApplications.Notes`).
-- `ApplicationStatusHistory` holds each stage a tracked job reached, one row each (added
-  December 15; commons' table, [commons.md](commons.md)): `ApplicationStatusHistory.Status` and
-  `ApplicationStatusHistory.ChangedAt`. Its key is the job's and the moment's, so an older
-  job's `JobApplications.History`, copied on each device, makes the same rows everywhere.
-  `JobApplications.History` is still written for devices on the older version.
-- `Products` holds the things you track prices for (added December 11): the page
-  (`Products.Url`), what it last said (`Products.Title`, `Products.Store`,
-  `Products.ImageUrl`, `Products.Price`, `Products.Currency`, `Products.InStock`), every
-  price it said (`Products.History`) and the lowest (`Products.Lowest`,
-  `Products.LowestAt`), the price to tell you under (`Products.Target`,
-  `Products.TargetToldAt`), and the last check (`Products.CheckedAt`, `Products.Problem`).
-- `ProductPrices` holds each price a product's page gave, one row each (added December 15;
-  commons' table, [commons.md](commons.md)): `ProductPrices.Price`, `ProductPrices.CurrencyCode`,
-  the day (`ProductPrices.PriceDate`) and the moment (`ProductPrices.CreatedAt`). Its key is the
-  product's and the moment's, so a product's older `Products.History`, copied on each device,
-  makes the same rows everywhere. `Products.History` is still written for devices on the
-  older version.
+- `ApplicationStatusHistory` holds each status a tracked job reached, one row each (commons'
+  table, [commons.md](commons.md)): `ApplicationStatusHistory.Status` and
+  `ApplicationStatusHistory.ChangedAt`, keyed by the job and the moment.
+- `Products` holds the things you track prices for (added December 11; commons' shape since
+  December 15): the page (`Products.ProductURL`), what it last said (`Products.Name`,
+  `Products.Store`, `Products.ImageURL`, `Products.Price`, `Products.CurrencyCode`,
+  `Products.InStock`), the lowest (`Products.LowestPrice`, `Products.LowestPriceAt`), the price
+  to tell you under (`Products.TargetPrice`, `Products.TargetToldAt`), commons'
+  `Products.PurchaseType`, `Products.Status` and `Products.Notes`, and the last check
+  (`Products.CheckedAt`, `Products.Problem`).
+- `ProductPrices` holds each price a product's page gave, one row each (commons' table,
+  [commons.md](commons.md)): `ProductPrices.Price`, `ProductPrices.CurrencyCode`,
+  `ProductPrices.InStock`, `ProductPrices.SourceURL`, the day (`ProductPrices.PriceDate`) and
+  the moment (`ProductPrices.CreatedAt`), keyed by the product and the moment.
 
 ### Projects and Tasks
 
