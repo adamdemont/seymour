@@ -149,7 +149,7 @@ export function FollowingScreen() {
       )}
       {none && (
         <Empty title={t('frame.following.none')} text={t('frame.following.noneText')}>
-          <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = {}; }}><Icon name="plus" />{t('frame.add.title')}</button>
+          <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = {}; }}><Icon name="plus" />{t('frame.add.anything')}</button>
           {' '}<button type="button" class="fr-btn" onClick={() => { addOpen.value = { mode: 'starters' }; }}>{t('frame.add.starters')}</button>
         </Empty>
       )}

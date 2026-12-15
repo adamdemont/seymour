@@ -444,7 +444,7 @@ export function Frame() {
         <p class="fr-header__title" aria-hidden="true">{r.screen === 'more' ? t('frame.brand') : name}</p>
         {r.screen !== 'search' && <a class="fr-iconbtn" href={href('/search')} aria-label={t('frame.section.search')}><Icon name="search" /></a>}
         {/* On a section's screen, its own Add, which the screen's head leaves to this one on a phone (polish pass, November 23). */}
-        <button type="button" class="fr-iconbtn" aria-label={t('frame.add.title')} onClick={() => { addOpen.value = r.screen === 'section' && r.params.section ? { section: r.params.section } : {}; }}><Icon name="plus" /></button>
+        <button type="button" class="fr-iconbtn" aria-label={t(r.screen === 'section' && r.params.section ? 'frame.add.title' : 'frame.add.anything')} onClick={() => { addOpen.value = r.screen === 'section' && r.params.section ? { section: r.params.section } : {}; }}><Icon name="plus" /></button>
         {/* Help with this screen, one tap away on every screen of a phone (Adam's review, December 3). */}
         <button type="button" class="fr-iconbtn fr-help" aria-label={t('frame.help.title')} onClick={() => { helpOpen.value = true; }}><span aria-hidden="true">?</span></button>
       </header>

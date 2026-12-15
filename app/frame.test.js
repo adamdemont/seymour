@@ -1335,13 +1335,13 @@ test('On a phone, a section\'s filters fold behind Filters, with a count of thos
 test('On a phone, the header\'s + is the section\'s own Add, and the screen\'s head leaves out its Add button', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/podcasts', { width: 390, height: 844 });
   assert.equal(await page.locator('.fr-head .fr-head-add').isVisible(), false);
-  await page.locator('.fr-header button[aria-label="Add"]').click();
+  await page.locator('.fr-header button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
   await page.waitForSelector('dialog[open] .fr-option:has-text("Follow a show")');
   await page.keyboard.press('Escape');
   await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
-  await page.locator('.fr-header button[aria-label="Add"]').click();
-  await page.waitForSelector('dialog[open] h2:has-text("Add")');
-  assert.equal(await page.locator('dialog[open] .fr-option').count(), 0, 'from Home, the main Add');
+  await page.locator('.fr-header button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
+  await page.waitForSelector('dialog[open] h2:has-text("Follow anything")');
+  assert.equal(await page.locator('dialog[open] .fr-option').count(), 0, 'from Today, the main Add: Follow anything');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -1493,7 +1493,7 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
 test('Add finds the feed a page names, follows it in its section and brings its items; checks keep it current and notice when it breaks', { skip, timeout: 90_000 }, async () => {
   Object.assign(site, { items: 3, broken: false });
   const { page, context, errors } = await open('/home');
-  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  await page.locator('.fr-panel button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
   const sheet = page.locator('dialog.fr-sheet[open]');
   await sheet.locator('input').fill(`${served.origin}/__site`);
   await sheet.locator('button', { hasText: 'Find' }).click();
@@ -1507,7 +1507,7 @@ test('Add finds the feed a page names, follows it in its section and brings its 
   await sheet.locator('button', { hasText: 'Done' }).click();
   await page.waitForSelector('.fr-panel a[data-section="articles"] .fr-count:has-text("3")');
   // The same address again: already followed.
-  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  await page.locator('.fr-panel button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
   await sheet.locator('input').fill(`${served.origin}/__feed.xml`);
   await sheet.locator('button', { hasText: 'Find' }).click();
   await sheet.locator('.fr-badge:has-text("Already following")').waitFor();
@@ -1636,7 +1636,7 @@ test('Starter sets: an empty Home welcomes you with interests to pick; what each
   await welcome.locator('.fr-start__row', { hasText: 'Budget Bytes' }).locator('input').uncheck();
   await welcome.locator('button', { hasText: 'Follow these 5' }).click();
   await page.waitForSelector('.fr-wgrid');
-  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  await page.locator('.fr-panel button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
   const sheet = page.locator('dialog[open]');
   await sheet.locator('button', { hasText: 'Browse starter sets' }).click();
   await sheet.locator('h2', { hasText: 'Starter sets' }).waitFor();
@@ -1727,12 +1727,15 @@ test('Getting started after Welcome: steps done by doing or skipping, tips once 
   assert.equal(await guide.count(), 0);
   assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('guide.hidden')), true);
   // A screen's own tip, the first time it opens; Turn off tips turns them off.
-  await page.locator('.fr-tabbar a', { hasText: 'Saved' }).click();
+  // Saved isn't in the bottom bar any more (design round 1, C4): through More.
+  await page.locator('.fr-tabbar a', { hasText: 'More' }).click();
+  await page.locator('.fr-more a[data-section="saved"]').click();
   await tip.waitFor({ timeout: 10_000 });
   assert.match(await tip.innerText(), /Everything you make a favorite lands here/);
   await tip.locator('button', { hasText: 'Turn off tips' }).click();
   assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('help.tips')), false);
-  await page.locator('.fr-tabbar a', { hasText: 'Tasks' }).click();
+  await page.locator('.fr-tabbar a', { hasText: 'More' }).click();
+  await page.locator('.fr-more a[data-section="tasks"]').click();
   await page.waitForTimeout(2500);
   assert.equal(await tip.count(), 0, 'no tips once they are off');
   // Help is one tap away on a phone; it finds answers without leaving the screen, and shows this screen's tip on request.
@@ -1881,7 +1884,7 @@ test('Go anywhere: Ctrl+K finds a source, a category, a setting and something to
   // Something to do.
   await go('add some');
   await page.keyboard.press('Enter');
-  await page.waitForSelector('dialog[open] :text("Add")');
+  await page.waitForSelector('dialog[open] :text("Follow anything")');
   await page.keyboard.press('Escape');
   // Anything else is a search of the library.
   await go('zzzz');
@@ -4214,7 +4217,7 @@ test('Add by name: a blog found by its name then its feed, a show by its name fo
   for (const host of ['https://api.stackexchange.com/**', 'https://hn.algolia.com/**', 'https://lemmy.world/**']) {
     await context.route(host, (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"items":[],"communities":[],"nbHits":0}' }));
   }
-  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  await page.locator('.fr-panel button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
   await page.fill('dialog[open] input.fr-input', 'nothing like it');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-error:has-text("Nothing by that name")');
@@ -4734,7 +4737,7 @@ test('The main Add by name says so when blogs, shows and channels aren\'t answer
   const { page, context } = await open('/home');
   // Seymour's server refusing the searches that use its keys (a pause, a limit, a missing key).
   await context.route(/\/api\/svc\/(marginalia|podcastIndex|youtube)\//, (/** @type {any} */ route) => route.fulfill({ status: 429, contentType: 'application/json', body: '{"error":"slow_down"}' }));
-  await page.locator('button[aria-label="Add"]:visible').first().click();
+  await page.locator('button:is([aria-label="Add"], [aria-label="Follow anything"]):visible').first().click();
   await page.fill('dialog[open] input.fr-input', 'parkside library');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] [role="alert"]:has-text("Blogs, shows and channels by name aren’t answering right now")');
@@ -4744,7 +4747,7 @@ test('The main Add by name says so when blogs, shows and channels aren\'t answer
 
 test('The main Add by name finds calendars too, with everything else, and a site with no feed is looked on for one', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/home');
-  await page.locator('button[aria-label="Add"]:visible').first().click();
+  await page.locator('button:is([aria-label="Add"], [aria-label="Follow anything"]):visible').first().click();
   await page.fill('dialog[open] input.fr-input', 'parkside library');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   // Sites, and the calendars found by that name, together.
@@ -5018,7 +5021,7 @@ test('Add for Forums: a forum from its home page, named and its platform found, 
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a forum' }).click();
   // The main Add finds forums by name too.
   await page.locator('dialog[open] button[aria-label="Close"]').click();
-  await page.locator('button[aria-label="Add"]:visible').first().click();
+  await page.locator('button:is([aria-label="Add"], [aria-label="Follow anything"]):visible').first().click();
   await page.fill('dialog[open] input.fr-input', 'server');
   await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('dialog[open] #fr-named-forums-main');
@@ -5248,7 +5251,7 @@ test('Social Add: a handle shown before following, a starter pack to tick, accou
   await page.locator('dialog[open] button[aria-label="Close"]').click().catch(() => 0);
   await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForFunction(() => !document.querySelector('dialog[open]'));
-  await page.locator('button.fr-iconbtn[aria-label="Add"]').first().click();
+  await page.locator('button.fr-iconbtn:is([aria-label="Add"], [aria-label="Follow anything"])').first().click();
   await page.waitForSelector('dialog[open] input.fr-input');
   await page.fill('dialog[open] input.fr-input', '@cy@masto.example');
   await page.locator('dialog[open] button[type="submit"]').click();
@@ -5257,7 +5260,7 @@ test('Social Add: a handle shown before following, a starter pack to tick, accou
   await page.locator('dialog[open] button[aria-label="Close"]').click();
   // From the main Add, a name finds social accounts too, each opened in Social's own Add.
   await page.waitForFunction(() => !document.querySelector('dialog[open]'));
-  await page.locator('button.fr-iconbtn[aria-label="Add"]').first().click();
+  await page.locator('button.fr-iconbtn:is([aria-label="Add"], [aria-label="Follow anything"])').first().click();
   await page.waitForSelector('dialog[open] input.fr-input');
   await page.fill('dialog[open] input.fr-input', 'river');
   await page.locator('dialog[open] button[type="submit"]').click();
@@ -6756,7 +6759,7 @@ test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episode
   await page.waitForSelector('.fr-pbar', { state: 'visible' });
   // Add's hint fits a phone.
   await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
-  await page.locator('.fr-header button[aria-label="Add"]').click();
+  await page.locator('.fr-header button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
   const hint = page.locator('dialog[open] input[aria-label]').first();
   assert.ok(await hint.evaluate((el) => {
     const i = /** @type {HTMLInputElement} */ (el);
@@ -8102,7 +8105,7 @@ test('Security: every main screen runs under the content security policy and Tru
     await page.waitForTimeout(400);
   }
   // Add and Help too, where most of the outside lookups start.
-  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  await page.locator('.fr-panel button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
   await page.waitForSelector('dialog[open]');
   await page.keyboard.press('Escape');
   await page.locator('.fr-panel button[aria-label="Help"]').click();
@@ -8119,7 +8122,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   const focused = () => page.evaluate(() => { const el = document.activeElement; return el ? `${el.tagName.toLowerCase()}${el.getAttribute('aria-label') ? `[${el.getAttribute('aria-label')}]` : ''}` : ''; });
   // Add and Help, from the panel: focus moves in, stays in, and comes back on Escape.
-  for (const label of ['Add', 'Help']) {
+  for (const label of ['Follow anything', 'Help']) {
     await page.locator(`.fr-panel button[aria-label="${label}"]`).focus();
     await page.keyboard.press('Enter');
     await page.waitForSelector('dialog[open]');
@@ -8413,7 +8416,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
         const h = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         assert.deepEqual(h.violations.map((/** @type {any} */ v) => `${scheme} ${width} Help: ${v.id}`), []);
         await page.keyboard.press('Escape');
-        await page.locator('button[aria-label="Add"]:visible').first().click();
+        await page.locator('button:is([aria-label="Add"], [aria-label="Follow anything"]):visible').first().click();
         await page.waitForSelector('dialog[open]');
         const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add: ${v.id}`), []);

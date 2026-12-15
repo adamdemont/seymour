@@ -376,7 +376,7 @@ export function AddSheet() {
     : mode === 'movie' ? t('frame.watch.add')
     : mode === 'starters' ? (section ? t('frame.add.startersIn', { section: t(`frame.section.${section}`) }) : t('frame.add.startersTitle'))
     : mode === 'feed' && fromArticles ? t('frame.addArticle.followHeading')
-    : mode === 'feed' && section === 'events' ? t('frame.addEvent.followHeading') : t('frame.add.title');
+    : mode === 'feed' && section === 'events' ? t('frame.addEvent.followHeading') : t(section ? 'frame.add.title' : 'frame.add.anything');
   const back = (picks && mode !== 'pick' && phase !== 'done') || (!picks && ['article', 'account', 'post', 'starters'].includes(mode))
     ? <button type="button" class="fr-btn fr-btn--quiet fr-back" onClick={() => setMode(picks ? 'pick' : 'feed')}><Icon name="back" />{picks ? t('frame.addArticle.allWays') : t('frame.addArticle.backToFind')}</button>
     : null;
