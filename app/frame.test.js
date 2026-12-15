@@ -7182,10 +7182,14 @@ test('A trip: a project given its days and where shows them day by day, with you
   await go(`/projects/${encodeURIComponent(trip.key)}`);
   await page.locator('#fr-project-trip').waitFor();
   await page.locator('label:has-text("A trip") input[type="checkbox"]').check();
-  await page.locator('input[aria-label="First day"]').fill(first);
-  await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('projects.item', { key: k })).tripStart != null, trip.key);
-  await page.locator('input[aria-label="Last day"]').fill(last);
+  // Where, being typed in as the first day's save lands (its field still focused): what's
+  // typed stays (it used to be wiped, which made this test fail now and then).
   await page.locator('input[aria-label="Where"]').fill('Denver, Colorado');
+  await page.locator('input[aria-label="First day"]').evaluate((el, v) => { /** @type {HTMLInputElement} */ (el).value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }, first);
+  await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('projects.item', { key: k })).tripStart != null, trip.key);
+  await page.waitForFunction((d) => /** @type {HTMLInputElement} */ (document.querySelector('input[aria-label="First day"]')).value === d && document.querySelector('.fr-trip'), first);
+  assert.equal(await page.locator('input[aria-label="Where"]').inputValue(), 'Denver, Colorado');
+  await page.locator('input[aria-label="Last day"]').fill(last);
   await page.locator('input[aria-label="Where"]').blur();
   const days = page.locator('.fr-trip__day');
   await page.waitForFunction(() => document.querySelectorAll('.fr-trip__day').length === 3);
@@ -9583,6 +9587,14 @@ test('Changed on two devices, for real (checkpoint 14): a task renamed on the ph
   await phone.context.setOffline(false);
   await synced(phone.page);
   await synced(computer.page);
+  // Each finds the clash itself, or has it from the other in a later sync: both sync until
+  // each holds it, so a slow round doesn't fail the test (and a failure names the device).
+  const clashed = (/** @type {any} */ page) => until(page, () => /** @type {any} */ (window).seymour.library.sync()
+    .then(() => /** @type {any} */ (window).seymour.library.query('conflicts.open', { now: Date.now() })).then((/** @type {any[]} */ r) => r.length > 0), null, { timeout: 45_000 });
+  for (const device of [computer, phone]) {
+    await clashed(device.page).catch((e) => { throw new Error(`${device === phone ? 'The phone' : 'The computer'} has no clash: ${e.message}`); });
+    await synced(device === phone ? computer.page : phone.page);
+  }
   for (const device of [computer, phone]) {
     await device.page.goto(served.origin + '/needs-attention', { waitUntil: 'networkidle' });
     await device.page.waitForSelector('.fr-clashrow');

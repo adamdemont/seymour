@@ -63,7 +63,9 @@ export function TripRow({ p }) {
   const ready = useWords('trip');
   const [place, setPlace] = useState(p.tripPlace ?? '');
   const [on, setOn] = useState(Boolean(p.tripStart));
-  useEffect(() => { setPlace(p.tripPlace ?? ''); setOn(Boolean(p.tripStart)); }, [p.key, p.tripPlace, p.tripStart]);
+  // Apart, so a day saved while "Where" is being typed in doesn't wipe what's typed.
+  useEffect(() => { setPlace(p.tripPlace ?? ''); }, [p.key, p.tripPlace]);
+  useEffect(() => { setOn(Boolean(p.tripStart)); }, [p.key, p.tripStart]);
   if (!ready) return null;
   const set = (/** @type {any} */ v) => saveTrip(p.key, v);
   const toggle = (/** @type {boolean} */ yes) => {
