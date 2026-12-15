@@ -26,7 +26,9 @@
     "types": "tsc -p jsconfig.json",
     "check": "npm test && npm run types && npm run build",
     "tokens": "node scripts/tokens.mjs",
-    "commons": "npx --yes github:adamdemont/commons"
+    "commons": "npx -y github:adamdemont/commons",
+    "db:types": "npm run commons -- types",
+    "db:check": "npm run commons -- check"
   },
   "devDependencies": {
     "@preact/preset-vite": "2.10.6",

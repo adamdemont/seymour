@@ -1,4 +1,75 @@
 {
-  "commons": "1.0.0",
-  "tables": {}
+  "commons": "1.5.1",
+  "tables": {
+    "ApplicationStatusHistory": {
+      "group": "career",
+      "hash": "413857472205308a",
+      "omitted": []
+    },
+    "Categories": {
+      "group": "taxonomy",
+      "hash": "7f42a9106971775d",
+      "omitted": []
+    },
+    "Goals": {
+      "group": "productivity",
+      "hash": "e8e597e2daf164ca",
+      "omitted": []
+    },
+    "JobApplications": {
+      "group": "career",
+      "hash": "8050fb5d0fc65228",
+      "omitted": []
+    },
+    "JobSearches": {
+      "group": "career",
+      "hash": "c013f7f46330f260",
+      "omitted": []
+    },
+    "JournalEntries": {
+      "group": "productivity",
+      "hash": "75871f84be8ef76d",
+      "omitted": []
+    },
+    "Logs": {
+      "group": "core",
+      "hash": "b6ca1a566ea75f70",
+      "omitted": []
+    },
+    "People": {
+      "group": "people",
+      "hash": "7bb9f7d3bbf9a7fb",
+      "omitted": []
+    },
+    "ProductPrices": {
+      "group": "finances",
+      "hash": "5486f3ad736e9bc5",
+      "omitted": []
+    },
+    "Products": {
+      "group": "finances",
+      "hash": "fb06b6aad3a54ed6",
+      "omitted": []
+    },
+    "Projects": {
+      "group": "productivity",
+      "hash": "d3d3c929c678a0e4",
+      "omitted": []
+    },
+    "Settings": {
+      "group": "core",
+      "hash": "5db23eeba84ef1bb",
+      "omitted": []
+    },
+    "Tags": {
+      "group": "taxonomy",
+      "hash": "154549d293779eb6",
+      "omitted": []
+    },
+    "Tasks": {
+      "group": "productivity",
+      "hash": "15e60fdadff5d496",
+      "omitted": []
+    }
+  }
 }
