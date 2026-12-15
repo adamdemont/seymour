@@ -197,6 +197,25 @@ export const SPEC = {
     fixed: ['TableName', 'CreatedAt'],
     groups: { name: g('Name'), definition: g('Filters', 'Sort', 'Columns'), isDefault: g('IsDefault'), position: g('Position', 'SortOrder'), trash: g('TrashedAt') },
   },
+  // Links and topics between any two records, by table and key (commons 1.16.0).
+  RecordLinks: {
+    key: 'Key',
+    fixed: ['FromEntityType', 'FromEntityID', 'FromEntityKey', 'ToEntityType', 'ToEntityID', 'ToEntityKey', 'RelationType', 'CreatedAt'],
+    groups: { note: g('Note'), trash: g('TrashedAt') },
+  },
+  RecordTopics: {
+    key: 'Key',
+    fixed: ['EntityType', 'EntityID', 'EntityKey', 'CategoryID', 'CreatedAt'],
+    groups: { primary: g('IsPrimary'), trash: g('TrashedAt') },
+    refs: { CategoryID: 'Categories' },
+    parents: ['CategoryID'],
+  },
+  Interests: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: { about: g('Name', 'Keywords', 'CategoryID'), following: g('IsFollowing'), order: g('SortOrder'), trash: g('TrashedAt') },
+    refs: { CategoryID: 'Categories' },
+  },
   MutedWords: {
     key: 'Key',
     fixed: ['CreatedAt'],
@@ -238,13 +257,13 @@ export const SPEC = {
   JobSearches: {
     key: 'Key',
     fixed: ['Query', 'CreatedAt'],
-    groups: { name: g('Name'), seen: g('Seen', 'Hits', 'CheckedAt') },
+    groups: { name: g('Name'), place: g('PlaceKey'), seen: g('Seen', 'Hits', 'CheckedAt') },
   },
   JobApplications: {
     key: 'Key',
     fixed: ['BoardJob', 'CreatedAt'],
     groups: {
-      job: g('JobTitle', 'Company', 'Location', 'JobURL', 'Pay'), status: g('Status', 'StatusAt', 'AppliedAt'), priority: g('Priority'),
+      job: g('JobTitle', 'Company', 'Location', 'PlaceKey', 'JobURL', 'Pay'), status: g('Status', 'StatusAt', 'AppliedAt'), priority: g('Priority'),
       next: g('NextStep', 'NextAt'), contact: g('Contact'), notes: g('Notes'),
     },
   },
@@ -444,4 +463,4 @@ export const SPEC = {
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'ItemRatings', 'ItemViewings', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
-  'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];
+  'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'Conflicts'];

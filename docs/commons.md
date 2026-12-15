@@ -102,6 +102,19 @@ Commons added all 13 things Seymour asked for. Seymour now uses each (library fo
   either command and has no D1. Its tables are made on each device from `db/v2/schema.sql`.
 - The cost rules are in CLAUDE.md.
 
+### December 15 review (commons 1.14.0 to 1.16.0)
+
+- PR 441 merged while commons was mid-update. `diff` afterward showed only 1.16.0 additions, so nothing was lost.
+- Added (library format 6): `RecordLinks`, `RecordTopics` and `Interests`, keyed by table and Key like every
+  Seymour row. RecordTopics and Interests use Seymour's Categories. The Topics standard list (2,097 rows) isn't
+  copied: `core/topic-words.json` already carries what Seymour uses from it. `PlaceKey` was added on
+  `JobSearches` and `JobApplications`. A words watch's `WatchType` is now commons' `Words` (was Search).
+- Not taken: Posts' MediaType, MediaSizeBytes, SeasonNumber, EpisodeNumber, ReplyCount, ParentExternalID and
+  AuthorHandle. Seymour keeps those in its section detail tables (EpisodeDetails, ThreadDetails, PostDetails).
+  Recalls and Legislators aren't needed until the modules that use them.
+- The screens that use these tables (job to company to feed, gathering, Civic, frost-aware tasks) come with the
+  redesign.
+
 ## Standard lists
 
 - **Topics** (IPTC Media Topics and the IAB Content Taxonomy): `core/topic-words.json`, made by

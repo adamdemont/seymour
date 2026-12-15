@@ -720,14 +720,14 @@ CREATE TABLE IF NOT EXISTS SavedPlaces (
 
 -- Watches (December 11; docs/modules/watches.md): commons' Watches and WatchHits (December 15).
 -- "Tell me when": WatchType Weather (warnings for a place: EntityType SavedPlaces, EntityKey
--- the place's key) or Search (new titles with the words in Query); Rule is the whole target
+-- the place's key) or Words (new titles with the words in Query); Rule is the whole target
 -- as JSON ({"place": key} or {"words": "...", "sections": [...]}). Checked while Seymour is
 -- open. Position is Seymour's own. Removing one deletes it, and what it found.
 CREATE TABLE IF NOT EXISTS Watches (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   Name TEXT NOT NULL,
-  WatchType TEXT NOT NULL CHECK (WatchType IN ('Weather', 'Search')),
+  WatchType TEXT NOT NULL CHECK (WatchType IN ('Weather', 'Words')), -- commons also has Recall, Status, Schedule
   EntityType TEXT,
   EntityID INTEGER,
   EntityKey TEXT,
@@ -788,6 +788,7 @@ CREATE TABLE IF NOT EXISTS JobSearches (
   Key TEXT NOT NULL UNIQUE,
   Name TEXT NOT NULL,
   Query TEXT NOT NULL CHECK (json_valid(Query)),
+  PlaceKey TEXT,                   -- where, as a data.adamdemont.com places key (commons 1.16.0)
   Seen TEXT CHECK (Seen IS NULL OR json_valid(Seen)),
   Hits TEXT CHECK (Hits IS NULL OR json_valid(Hits)),
   CheckedAt INTEGER,
@@ -804,6 +805,7 @@ CREATE TABLE IF NOT EXISTS JobApplications (
   JobTitle TEXT NOT NULL,
   Company TEXT,
   Location TEXT,
+  PlaceKey TEXT,                   -- where, as a data.adamdemont.com places key (commons 1.16.0)
   JobURL TEXT,
   Pay TEXT,
   BoardJob TEXT,                   -- "ats:org:id" when it came from a followed board, so the board shows it as tracked
@@ -1500,4 +1502,54 @@ CREATE TABLE IF NOT EXISTS SyncHeldIn (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS SyncHeldInKind ON SyncHeldIn (Kind, Stamp);
 
-PRAGMA user_version = 5;
+-- Links and topics between any two records (December 15; commons 1.16.0 RecordLinks, RecordTopics,
+-- Interests, docs/commons.md). Records are named by their table and Key (EntityKey), as everything
+-- in Seymour is; the ID columns stay empty because IDs differ from device to device.
+CREATE TABLE IF NOT EXISTS RecordLinks (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<from table> <from key> <relation> <to table> <to key>"
+  FromEntityType TEXT NOT NULL,    -- a table: Posts, Feeds, JobApplications...
+  FromEntityID INTEGER,
+  FromEntityKey TEXT,
+  ToEntityType TEXT NOT NULL,
+  ToEntityID INTEGER,
+  ToEntityKey TEXT,
+  RelationType TEXT NOT NULL,      -- Related, Part Of, About, From, At Company, Mentions, Same As, Other
+  Note TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (((FromEntityID IS NOT NULL) + (FromEntityKey IS NOT NULL)) = 1),
+  CHECK (((ToEntityID IS NOT NULL) + (ToEntityKey IS NOT NULL)) = 1)
+) STRICT;
+CREATE INDEX IF NOT EXISTS RecordLinksFrom ON RecordLinks (FromEntityType, FromEntityKey);
+CREATE INDEX IF NOT EXISTS RecordLinksTo ON RecordLinks (ToEntityType, ToEntityKey);
+CREATE TABLE IF NOT EXISTS RecordTopics (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<table> <record key> <category key>"
+  EntityType TEXT NOT NULL,
+  EntityID INTEGER,
+  EntityKey TEXT,
+  CategoryID INTEGER REFERENCES Categories (ID) ON DELETE CASCADE, -- Seymour's categories are its topics (no Topics table yet)
+  IsPrimary INTEGER NOT NULL DEFAULT 0 CHECK (IsPrimary IN (0, 1)),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (((EntityID IS NOT NULL) + (EntityKey IS NOT NULL)) = 1)
+) STRICT;
+CREATE INDEX IF NOT EXISTS RecordTopicsEntity ON RecordTopics (EntityType, EntityKey);
+CREATE INDEX IF NOT EXISTS RecordTopicsCategory ON RecordTopics (CategoryID);
+CREATE TABLE IF NOT EXISTS Interests (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL,
+  Keywords TEXT,                   -- comma-separated
+  IsFollowing INTEGER NOT NULL DEFAULT 1 CHECK (IsFollowing IN (0, 1)),
+  SortOrder INTEGER,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+PRAGMA user_version = 6;
