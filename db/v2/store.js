@@ -499,7 +499,7 @@ export function addCategory(c) {
 /** A saved view (2.3.4): a search, or a table's filters, kept by name. @param {{ section: string, name: string, definition: any, position?: string, now: number }} v */
 export function addView(v) {
   const key = randomKey();
-  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'SavedViews', k: key, v: { Section: v.section, Name: v.name.trim(), Definition: JSON.stringify(v.definition),
+  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'SavedViews', k: key, v: { TableName: v.section, Name: v.name.trim(), Filters: JSON.stringify(v.definition),
     Position: v.position ?? '', CreatedAt: v.now } })] };
 }
 /** A tag (0.5.2), shared by items, sources, tasks, moments and journal entries. */

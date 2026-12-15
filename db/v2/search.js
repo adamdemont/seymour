@@ -197,7 +197,7 @@ export function searchLibrary(db, text, { limit = 50, section = null } = {}) {
     ...db.selectObjects("SELECT 'Source' AS kind, ID AS id, Key AS key, Name AS name, Section AS section FROM Sources WHERE TrashedAt IS NULL AND Name LIKE ? ESCAPE '\\' LIMIT 8", [like]),
     ...db.selectObjects("SELECT 'Category' AS kind, ID AS id, Key AS key, Name AS name, NULL AS section FROM Categories WHERE TrashedAt IS NULL AND Name LIKE ? ESCAPE '\\' LIMIT 8", [like]),
     ...db.selectObjects("SELECT 'Tag' AS kind, ID AS id, Key AS key, Name AS name, NULL AS section FROM Tags WHERE TrashedAt IS NULL AND Name LIKE ? ESCAPE '\\' LIMIT 8", [like]),
-    ...db.selectObjects("SELECT 'View' AS kind, ID AS id, Key AS key, Name AS name, Section AS section FROM SavedViews WHERE TrashedAt IS NULL AND Name LIKE ? ESCAPE '\\' LIMIT 8", [like]),
+    ...db.selectObjects("SELECT 'View' AS kind, ID AS id, Key AS key, Name AS name, TableName AS section FROM SavedViews WHERE TrashedAt IS NULL AND Name LIKE ? ESCAPE '\\' LIMIT 8", [like]),
   ] : [];
   // Nothing at all for words typed: the nearest words the library holds (2.3.3).
   const didYouMean = !items.length && !notes.length && !tasks.length && q.words.length ? nearestWords(db, q.words) : null;

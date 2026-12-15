@@ -254,7 +254,7 @@ sync, so it clears everywhere.
 - `ItemViewings` holds each time you watched a movie or special again after the first
   (`Items.ReadAt`), on its day (`ItemViewings.WatchedAt`); removing one sets
   `ItemViewings.RemovedAt` (11.15, added November 26).
-- `SavedViews` holds a table's filters, sort, columns and layout under a name in its Views
+- `SavedViews` (commons) holds a table's filters, sort, columns and layout under a name in its Views
   menu (0.6).
 - `MutedWords` holds a phrase with its scope (`MutedWords.Sections`, empty for everywhere)
   and an optional expiry (0.12). Lists ask `db/v2/muted.js` which of the rows they show a
@@ -394,7 +394,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `JobApplications` | the job (title, company, where, page and pay together); stage (with when, applied and history); next step; contact; notes |
 | `ApplicationStatusHistory` | nothing: each is written once |
 | `MomentCards` | review (gap, due, answers and lapses together), stopped, switched on and off |
-| `SavedViews` | name, definition, position, trash |
+| `SavedViews` | name, definition (filters, sort and columns), default, position, trash |
 | `MutedWords` | phrase, scope, expiry, trash |
 | `Projects` | name, area, notes, status, due, color, sections, position, trash |
 | `Tasks` | title, notes, status, dates, priority, estimate, project, parent, position, repeat, reminders, links, trash |

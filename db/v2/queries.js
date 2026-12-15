@@ -1911,7 +1911,7 @@ export const QUERIES = {
   },
   // A section's saved views (Search's are searches), in your order.
   'views.list': {
-    sql: `SELECT Key AS key, Name AS name, Definition AS definition FROM SavedViews WHERE TrashedAt IS NULL AND Section = ?1 ORDER BY Position, Name COLLATE NOCASE`,
+    sql: `SELECT Key AS key, Name AS name, Filters AS definition FROM SavedViews WHERE TrashedAt IS NULL AND TableName = ?1 ORDER BY Position, Name COLLATE NOCASE`,
     tables: ['SavedViews'],
     bind: (p) => [p.section ?? ''],
     shape: 'rows',

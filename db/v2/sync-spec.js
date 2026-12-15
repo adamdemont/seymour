@@ -194,8 +194,8 @@ export const SPEC = {
   },
   SavedViews: {
     key: 'Key',
-    fixed: ['Section', 'CreatedAt'],
-    groups: { name: g('Name'), definition: g('Definition'), position: g('Position'), trash: g('TrashedAt') },
+    fixed: ['TableName', 'CreatedAt'],
+    groups: { name: g('Name'), definition: g('Filters', 'Sort', 'Columns'), isDefault: g('IsDefault'), position: g('Position', 'SortOrder'), trash: g('TrashedAt') },
   },
   MutedWords: {
     key: 'Key',

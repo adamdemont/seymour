@@ -650,19 +650,26 @@ CREATE TABLE IF NOT EXISTS UpNext (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT, WITHOUT ROWID;
 
--- A table's filters, sort, columns and layout saved under a name in its Views menu (0.6).
+-- A table's filters, sort, columns and layout saved under a name in its Views menu (0.6):
+-- commons' SavedViews (December 15). TableName is the list it belongs to (a section, Tasks,
+-- Projects, Saved, Search); Filters holds the whole view as Seymour's screens save it
+-- (filters, sort, columns, layout, grouping). Position is Seymour's own: a fractional index.
 CREATE TABLE IF NOT EXISTS SavedViews (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
-  Section TEXT NOT NULL,           -- the table it belongs to: a section, Tasks, Projects, Saved, Search
   Name TEXT NOT NULL,
-  Definition TEXT NOT NULL CHECK (json_valid(Definition)), -- filters, sort, columns, layout, grouping
+  TableName TEXT NOT NULL,
+  Filters TEXT CHECK (Filters IS NULL OR json_valid(Filters)),
+  Sort TEXT,
+  Columns TEXT CHECK (Columns IS NULL OR json_valid(Columns)),
+  IsDefault INTEGER NOT NULL DEFAULT 0 CHECK (IsDefault IN (0, 1)),
+  SortOrder INTEGER,
   Position TEXT NOT NULL DEFAULT '',
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
-CREATE INDEX IF NOT EXISTS SavedViewsSection ON SavedViews (Section, Position);
+CREATE INDEX IF NOT EXISTS SavedViewsTable ON SavedViews (TableName, Position);
 
 -- Words that fold matching items to one line, everywhere or in some sections, for good or
 -- until a date (0.12).
