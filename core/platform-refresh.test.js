@@ -28,7 +28,7 @@ test('what moved is updated, and nothing is sent for a video that stands as it w
   assert.deepEqual(refreshChanges([stored()], [{ id: 'v1', title: 'Old', description: 'Words', image: 'https://i.ytimg.com/a.jpg', duration: 60 }], clean), []);
   const [c] = refreshChanges([stored()], [{ id: 'v1', title: 'New', description: 'More', image: 'https://i.ytimg.com/b.jpg', duration: 61 }], clean);
   assert.deepEqual(c, { o: 'put', t: 'Posts', k: 'k1', again: true,
-    v: { Title: 'New', 'PostBodies.Summary': '<p>More</p>', 'PostBodies.ImageURL': 'https://i.ytimg.com/b.jpg', 'VideoDetails.DurationSeconds': 61 } });
+    v: { Name: 'New', 'PostBodies.Summary': '<p>More</p>', 'PostBodies.ImageURL': 'https://i.ytimg.com/b.jpg', 'VideoDetails.DurationSeconds': 61 } });
 });
 
 test('a video YouTube no longer has keeps its title, and loses its description, picture and length', () => {

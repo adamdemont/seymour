@@ -10232,7 +10232,7 @@ test('Switching from another app: the guides by kind, one app\'s steps and what 
 test('History from other apps: Overcast\'s shows with what you played and where you stopped, AntennaPod\'s queue as Up next, Inoreader\'s starred articles with their text (R15)', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/settings/io', { bypassCSP: true });
   const drop = (/** @type {string} */ name, /** @type {Buffer} */ buffer, type = 'application/octet-stream') => page.setInputFiles('.fr-drop input', { name, mimeType: type, buffer });
-  const items = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.request('dump', { tables: ['Posts'] }).then((/** @type {any} */ d) => d.Posts.map((/** @type {any} */ i) => ({ title: i.v.Title, read: i.v.ReadAt, progress: i.v.Progress, by: i.v.AddedBy }))));
+  const items = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.request('dump', { tables: ['Posts'] }).then((/** @type {any} */ d) => d.Posts.map((/** @type {any} */ i) => ({ title: i.v.Name, read: i.v.ReadAt, progress: i.v.Progress, by: i.v.AddedBy }))));
   // Overcast: The Quiet Hour's one episode, played; its audio's address matched past a token.
   const overcast = `<?xml version="1.0" encoding="utf-8"?><opml version="1.0"><head><title>Overcast Podcast Subscriptions</title></head><body><outline text="feeds">
     <outline type="rss" overcastId="1" title="The Quiet Hour" xmlUrl="${served.origin}/__pod.xml">

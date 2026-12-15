@@ -15,7 +15,7 @@ function item(/** @type {any} */ db, /** @type {Record<string, any>} */ v) {
 test('premieres and streams coming up are offered once, until made into events', async () => {
   const db = await openLibrary();
   const add = (/** @type {string} */ k, /** @type {string} */ kind, /** @type {number} */ startsAt) => {
-    const id = item(db, { Key: k, Section: 'Videos', Kind: kind, Title: k, PublishedAt: NOW });
+    const id = item(db, { Key: k, Section: 'Videos', Kind: kind, Name: k, PublishedAt: NOW });
     db.exec({ sql: "INSERT INTO VideoDetails (PostID, Platform, VideoID, StartsAt) VALUES (?, 'YouTube', ?, ?)", bind: [id, k, startsAt] });
     return id;
   };
@@ -24,7 +24,7 @@ test('premieres and streams coming up are offered once, until made into events',
   add('ordinary', 'Video', NOW + DAY);
   add('past', 'Premiere', NOW - DAY);
   assert.deepEqual(premieresToOffer(db, NOW).map((o) => o.title), ['premiere']);
-  item(db, { Key: 'ev', Section: 'Events', Kind: 'Occasion', Title: 'Premiere', PublishedAt: NOW, AddedBy: 'Occasion', OriginItemID: p });
+  item(db, { Key: 'ev', Section: 'Events', Kind: 'Occasion', Name: 'Premiere', PublishedAt: NOW, AddedBy: 'Occasion', OriginItemID: p });
   assert.deepEqual(premieresToOffer(db, NOW), []);
 });
 
@@ -32,9 +32,9 @@ test('a favorite\'s anniversary in your time zone, in the coming week, whole yea
   const db = await openLibrary();
   const ny = -300; // New York in November: UTC minus 5 hours
   // Saved at 11 PM New York time on November 13, 2024: November 14 in UTC.
-  item(db, { Key: 'a', Section: 'Events', Kind: 'Event', Title: 'Star party', PublishedAt: NOW, FavoritedAt: Date.UTC(2024, 10, 14, 4) });
-  item(db, { Key: 'b', Section: 'Articles', Kind: 'Post', Title: 'Too far off', PublishedAt: NOW, FavoritedAt: Date.UTC(2025, 0, 20) });
-  item(db, { Key: 'c', Section: 'Articles', Kind: 'Post', Title: 'Saved last week', PublishedAt: NOW, FavoritedAt: NOW - 7 * DAY });
+  item(db, { Key: 'a', Section: 'Events', Kind: 'Event', Name: 'Star party', PublishedAt: NOW, FavoritedAt: Date.UTC(2024, 10, 14, 4) });
+  item(db, { Key: 'b', Section: 'Articles', Kind: 'Post', Name: 'Too far off', PublishedAt: NOW, FavoritedAt: Date.UTC(2025, 0, 20) });
+  item(db, { Key: 'c', Section: 'Articles', Kind: 'Post', Name: 'Saved last week', PublishedAt: NOW, FavoritedAt: NOW - 7 * DAY });
   const offers = anniversariesToOffer(db, NOW, ny);
   assert.deepEqual(offers.map((o) => [o.title, o.years]), [['Star party', 2]]);
   assert.equal(new Date(offers[0].on + ny * 60_000).getUTCDate(), 13, 'the 13th where you are, not the 14th in UTC');

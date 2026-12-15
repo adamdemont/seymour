@@ -23,13 +23,13 @@ const plain = (/** @type {string | null} */ html) => (html ?? '').replace(/<[^>]
  * @param {{ limit?: number }} [options]
  */
 export function relatedFor(db, itemId, { limit = 3 } = {}) {
-  const me = db.selectObject("SELECT ID, Title, PublishedAt, StoryHash FROM Posts WHERE ID = ? AND Section = 'Articles'", [itemId]);
-  if (!me?.Title) return [];
-  const words = titleWords(me.Title);
+  const me = db.selectObject("SELECT ID, Name, PublishedAt, StoryHash FROM Posts WHERE ID = ? AND Section = 'Articles'", [itemId]);
+  if (!me?.Name) return [];
+  const words = titleWords(me.Name);
   if (!words.length) return [];
   const need = Math.min(2, words.length);
   const match = words.map((w) => `"${w}"`).join(' OR ');
-  const rows = db.selectObjects(`SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, s.Name AS sourceName,
+  const rows = db.selectObjects(`SELECT i.ID AS id, i.Key AS key, i.Name AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, s.Name AS sourceName,
       substr(b.Summary, 1, 2000) AS summary
     FROM (SELECT rowid, bm25(ItemSearch, 6.0, 0.5, 2.0, 1.0, 0.0) AS score FROM ItemSearch WHERE ItemSearch MATCH ? ORDER BY score LIMIT 60) m
     JOIN Posts i ON i.ID = m.rowid LEFT JOIN Feeds s ON s.ID = i.FeedID LEFT JOIN PostBodies b ON b.PostID = i.ID

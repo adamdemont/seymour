@@ -8,7 +8,7 @@ import { openLibrary } from '../db/testing.js';
 import { LibraryOps, syncError } from './library-ops.js';
 
 const source = (key) => ({ o: 'put', t: 'Feeds', k: key, v: { Section: 'Articles', SourceKind: 'Site', Name: 'Field Notes', FeedURL: 'https://fieldnotes.example/feed.xml', FeedFormat: 'RSS', CreatedAt: 1_700_000_000_000 } });
-const item = (key, sourceKey, n) => ({ o: 'put', t: 'Posts', k: key, v: { FeedID: sourceKey, Section: 'Articles', Kind: 'Post', Title: `Item ${n}`, PublishedAt: 1_700_000_000_000 + n,
+const item = (key, sourceKey, n) => ({ o: 'put', t: 'Posts', k: key, v: { FeedID: sourceKey, Section: 'Articles', Kind: 'Post', Name: `Item ${n}`, PublishedAt: 1_700_000_000_000 + n,
   'PostBodies.ExternalID': `e${n}`, 'PostBodies.Content': '<p>Hello</p>', CreatedAt: 1_700_000_000_000 } });
 const NOW = 1_800_000_000_000;
 
@@ -38,20 +38,20 @@ test('a put sent again carries the rest of the row as it stands, so it goes out 
   const ops = new LibraryOps(db);
   const video = { ...source('f1'), v: { ...source('f1').v, Section: 'Videos', SourceKind: 'Channel', Platform: 'YouTube' } };
   const short = { ...item('i1', 'f1', 1), v: { ...item('i1', 'f1', 1).v, Section: 'Videos', Kind: 'Short', 'VideoDetails.Platform': 'YouTube', 'VideoDetails.VideoID': 'aaaaaaaaaaa',
-    'VideoDetails.DurationSeconds': 61, 'PostBodies.ImageURL': 'https://i.ytimg.com/old.jpg', URL: 'https://www.youtube.com/shorts/aaaaaaaaaaa' } };
+    'VideoDetails.DurationSeconds': 61, 'PostBodies.ImageURL': 'https://i.ytimg.com/old.jpg', PostURL: 'https://www.youtube.com/shorts/aaaaaaaaaaa' } };
   ops.change('r1', [video, short]);
-  ops.change('r2', [{ o: 'set', t: 'Posts', k: 'i1', v: { ReadAt: 5 } }, { o: 'set', t: 'Posts', k: 'i1', v: { FavoritedAt: 6 } }, { o: 'set', t: 'Posts', k: 'i1', v: { Title: 'My name for it', Author: null } }]);
+  ops.change('r2', [{ o: 'set', t: 'Posts', k: 'i1', v: { ReadAt: 5 } }, { o: 'set', t: 'Posts', k: 'i1', v: { FavoritedAt: 6 } }, { o: 'set', t: 'Posts', k: 'i1', v: { Name: 'My name for it', AuthorName: null } }]);
   const before = db.selectValue('SELECT count(*) FROM SyncOutbox');
   const r = ops.change('r3', [
     { o: 'put', again: true, t: 'Posts', k: 'i1', v: { 'VideoDetails.DurationSeconds': 62, 'PostBodies.ImageURL': 'https://i.ytimg.com/new.jpg' } },
-    { o: 'put', again: true, t: 'Posts', k: 'gone-since', v: { Title: 'x' } },
+    { o: 'put', again: true, t: 'Posts', k: 'gone-since', v: { Name: 'x' } },
   ]);
   assert.equal(r.applied, true);
-  const one = db.selectObject(`SELECT i.Title, i.Kind, v.DurationSeconds, i.ReadAt, i.FavoritedAt, i.CreatedAt, b.ImageURL, i.URL, b.Content, b.ExternalID
+  const one = db.selectObject(`SELECT i.Name, i.Kind, v.DurationSeconds, i.ReadAt, i.FavoritedAt, i.CreatedAt, b.ImageURL, i.PostURL, b.Content, b.ExternalID
     FROM Posts i JOIN PostBodies b ON b.PostID = i.ID JOIN VideoDetails v ON v.PostID = i.ID WHERE i.Key = 'i1'`);
   assert.deepEqual(one, {
-    Title: 'My name for it', Kind: 'Short', DurationSeconds: 62, ReadAt: 5, FavoritedAt: 6, CreatedAt: 1_700_000_000_000,
-    ImageURL: 'https://i.ytimg.com/new.jpg', URL: 'https://www.youtube.com/shorts/aaaaaaaaaaa', Content: '<p>Hello</p>', ExternalID: 'e1',
+    Name: 'My name for it', Kind: 'Short', DurationSeconds: 62, ReadAt: 5, FavoritedAt: 6, CreatedAt: 1_700_000_000_000,
+    ImageURL: 'https://i.ytimg.com/new.jpg', PostURL: 'https://www.youtube.com/shorts/aaaaaaaaaaa', Content: '<p>Hello</p>', ExternalID: 'e1',
   });
   // One change went out, for the row that's here: a whole put, its source by key, as any device's put.
   const sent = db.selectValues('SELECT Change FROM SyncOutbox ORDER BY Seq').slice(before).map((c) => JSON.parse(c));
@@ -65,8 +65,8 @@ test('a put sent again carries the rest of the row as it stands, so it goes out 
   const db2 = await openLibrary();
   const other = new LibraryOps(db2);
   for (const c of db.selectValues('SELECT Change FROM SyncOutbox ORDER BY Seq').map((x) => JSON.parse(x))) other.merger.apply(c);
-  assert.deepEqual(db2.selectObject("SELECT i.Title, i.FavoritedAt, b.ImageURL FROM Posts i JOIN PostBodies b ON b.PostID = i.ID WHERE i.Key = 'i1'"),
-    { Title: 'My name for it', FavoritedAt: 6, ImageURL: 'https://i.ytimg.com/new.jpg' });
+  assert.deepEqual(db2.selectObject("SELECT i.Name, i.FavoritedAt, b.ImageURL FROM Posts i JOIN PostBodies b ON b.PostID = i.ID WHERE i.Key = 'i1'"),
+    { Name: 'My name for it', FavoritedAt: 6, ImageURL: 'https://i.ytimg.com/new.jpg' });
   assert.throws(() => ops.change('r4', [{ o: 'set', again: true, t: 'Posts', k: 'i1', v: { ReadAt: 1 } }]), /Only a put/);
   ops.close(); db.close(); other.close(); db2.close();
 });
@@ -139,7 +139,7 @@ test('every named query gives the same rows packed as JSON as read value by valu
   const { QUERIES } = await import('../db/v2/queries.js');
   const db = await openLibrary();
   buildLibrary(db, { items: 600, sources: 30 });
-  db.exec("UPDATE Posts SET Title = 'a title with \"quotes\" and ünïcode' WHERE ID % 11 = 0; UPDATE Feeds SET Health = 'Broken' WHERE ID % 7 = 0; UPDATE Posts SET TrashedAt = 5 WHERE ID % 13 = 0");
+  db.exec("UPDATE Posts SET Name = 'a title with \"quotes\" and ünïcode' WHERE ID % 11 = 0; UPDATE Feeds SET Health = 'Broken' WHERE ID % 7 = 0; UPDATE Posts SET TrashedAt = 5 WHERE ID % 13 = 0");
   const ops = new LibraryOps(db);
   const params = { now: Date.UTC(2026, 10, 11), todayEnd: Date.UTC(2026, 10, 12), key: 'src5', address: 'https://s5.example/feed', before: Date.UTC(2030, 0, 1), keys: ['i1', 'i2'] };
   for (const [name, q] of Object.entries(QUERIES)) {

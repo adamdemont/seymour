@@ -48,14 +48,14 @@ row('The panel: every section, source, category and tag count', time(() => [
   db.selectObjects('SELECT * FROM TotalsSection'), db.selectObjects('SELECT * FROM TotalsSource'),
   db.selectObjects('SELECT * FROM TotalsCategory'), db.selectObjects('SELECT * FROM TotalsTag')]).ms);
 for (const section of ['Articles', 'Events']) {
-  row(`${section}: newest 50 unread`, time(() => db.selectObjects('SELECT ID, Title, Author, PublishedAt FROM Posts WHERE Section = ? AND IsUnread ORDER BY PublishedAt DESC LIMIT 50', [section])).ms);
-  row(`${section}: newest 50, read or not`, time(() => db.selectObjects('SELECT ID, Title, Author, PublishedAt FROM Posts WHERE Section = ? AND NOT InTrash ORDER BY PublishedAt DESC LIMIT 50', [section])).ms);
+  row(`${section}: newest 50 unread`, time(() => db.selectObjects('SELECT ID, Name, AuthorName, PublishedAt FROM Posts WHERE Section = ? AND IsUnread ORDER BY PublishedAt DESC LIMIT 50', [section])).ms);
+  row(`${section}: newest 50, read or not`, time(() => db.selectObjects('SELECT ID, Name, AuthorName, PublishedAt FROM Posts WHERE Section = ? AND NOT InTrash ORDER BY PublishedAt DESC LIMIT 50', [section])).ms);
 }
-row('One source: newest 50', time(() => db.selectObjects('SELECT ID, Title FROM Posts WHERE FeedID = ? ORDER BY PublishedAt DESC LIMIT 50', [sources[3].id])).ms);
+row('One source: newest 50', time(() => db.selectObjects('SELECT ID, Name FROM Posts WHERE FeedID = ? ORDER BY PublishedAt DESC LIMIT 50', [sources[3].id])).ms);
 const sub = allSubs[0];
-row('A subcategory in Articles: newest 50', time(() => db.selectObjects("SELECT ID, Title FROM Posts WHERE CategoryShown = ? AND Section = 'Articles' AND NOT InTrash ORDER BY PublishedAt DESC LIMIT 50", [sub])).ms);
-row('Favorites, open, every section', time(() => db.selectObjects('SELECT ID, Title, Section FROM Posts WHERE IsFavorite AND DoneAt IS NULL ORDER BY FavoritedAt DESC LIMIT 50')).ms);
-row('A tag across sections: newest 50', time(() => db.selectObjects('SELECT i.ID, i.Title FROM PostTags t JOIN Posts i ON i.ID = t.PostID WHERE t.TagID = ? AND NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT 50', [tags[0]])).ms);
+row('A subcategory in Articles: newest 50', time(() => db.selectObjects("SELECT ID, Name FROM Posts WHERE CategoryShown = ? AND Section = 'Articles' AND NOT InTrash ORDER BY PublishedAt DESC LIMIT 50", [sub])).ms);
+row('Favorites, open, every section', time(() => db.selectObjects('SELECT ID, Name, Section FROM Posts WHERE IsFavorite AND DoneAt IS NULL ORDER BY FavoritedAt DESC LIMIT 50')).ms);
+row('A tag across sections: newest 50', time(() => db.selectObjects('SELECT i.ID, i.Name FROM PostTags t JOIN Posts i ON i.ID = t.PostID WHERE t.TagID = ? AND NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT 50', [tags[0]])).ms);
 row('Search: one word, newest 50', time(() => db.selectObjects("SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH 'telescope nebula' ORDER BY rowid DESC LIMIT 50")).ms);
 let k = 0;
 const ctx = time(() => contextFor(db, ids[(k += 1) % ids.length]), 39);

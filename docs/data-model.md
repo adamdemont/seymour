@@ -123,10 +123,10 @@ this device's own (`Feeds.Health`, `Feeds.NextFetchAt`).
 
 ### Items
 
-- **Who it's by.** `Posts.Author` is the byline, the account, the host, the person who
+- **Who it's by.** `Posts.AuthorName` is the byline, the account, the host, the person who
   started a thread or the channel's name; `Posts.AuthorKey` is the same in lowercase,
   for matching people.
-- **Mentions.** `Posts.URL` is the item's page and `Posts.URLKey` the same address
+- **Mentions.** `Posts.PostURL` is the item's page and `Posts.URLKey` the same address
   normalized (see Context). `Posts.StoryHash` marks the same story from two sources, or
   cross-posted, so it shows once with "also in" (0.11).
 - **Your choices.** Read, played or watched is `Posts.ReadAt`. `Posts.Progress` is seconds

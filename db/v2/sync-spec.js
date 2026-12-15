@@ -58,7 +58,7 @@ export const SPEC = {
   Posts: {
     key: 'Key',
     fixed: [
-      'FeedID', 'Section', 'Kind', 'URL', 'URLKey', 'PublishedAt', 'ChangedAt', 'StoryHash', 'IsSensitive', 'TrackersRemoved',
+      'FeedID', 'Section', 'Kind', 'PostURL', 'URLKey', 'PublishedAt', 'ChangedAt', 'StoryHash', 'IsSensitive', 'TrackersRemoved',
       'AddedBy', 'OriginItemID', 'CreatedAt',
       ...sent('PostBodies', 'ExternalID', 'Summary', 'Content', 'ImageURL', 'Media', 'Links', 'Language', 'CommentsURL'),
       ...sent('ArticleDetails', 'HasImages', 'CommentCount', 'IsPaywalled'),
@@ -73,7 +73,7 @@ export const SPEC = {
         'CanDownload'),
     ],
     groups: {
-      title: g('Title', 'Author'), // from the source; editable on items you added
+      title: g('Name', 'AuthorName'), // from the source; editable on items you added
       filing: g('CategoryID', 'FiledBy'),
       read: g('ReadAt'),
       progress: g('Progress', 'ProgressAt'),

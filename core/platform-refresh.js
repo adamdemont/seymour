@@ -51,7 +51,7 @@ export function refreshChanges(stored, answers, clean) {
       if (s.duration != null) v['VideoDetails.DurationSeconds'] = null;
     } else {
       const title = typeof a.title === 'string' && a.title.trim() ? a.title : null;
-      if (title && title !== s.title) v.Title = title;
+      if (title && title !== s.title) v.Name = title;
       // A description the answer left out is left as it is; one YouTube emptied goes.
       if (a.description !== undefined) {
         const summary = typeof a.description === 'string' && a.description.trim() ? clean(a.description) || null : null;

@@ -38,7 +38,7 @@ const parse = (/** @type {string} */ json) => { try { return /** @type {Record<s
 /** A version's values in words, as the group means them. @param {Clash} c @param {Record<string, any>} v @param {Map<string, string>} projects */
 export function valueWords(c, v, projects) {
   switch (c.groupName) {
-    case 'title': return v.Title ?? '';
+    case 'title': return v.Title ?? v.Name ?? '';
     case 'name': return v.Name ?? '';
     case 'body': return v.Body ?? '';
     case 'notes': return v.Notes ?? '';

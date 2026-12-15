@@ -13,7 +13,8 @@ Seymour uses it this way (decided December 15, 2026):
   and `npm run commons -- show <Table>`. Build an app-specific table only for something truly unique to Seymour.
 - **The feed core uses commons' names** (library format 4, December 15): Feeds (was Sources, with FeedURL and
   FeedFormat), Posts (was Items), PostTags (was ItemTags), PostBodies (was ItemBodies), FeedID and PostID
-  everywhere. Posts' own columns (Title, URL, Author for Name, PostURL, AuthorName) move next.
+  everywhere; Posts.Name, Posts.PostURL and Posts.AuthorName (library format 5). The rest of commons' Posts
+  columns (StartTime, MediaURL and so on) stay in Seymour's per-section detail tables.
 - **Never edit commons from here.** Something every app would need goes on the "Missing from commons" list at the
   end, for Adam to add there.
 

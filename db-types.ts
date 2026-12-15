@@ -566,9 +566,10 @@ export interface PostsRow {
   FeedID: number | null;
   Section: string;
   Kind: string;
-  Title: string;
-  Author: string | null;
-  URL: string | null;
+  /** Title. */
+  Name: string;
+  AuthorName: string | null;
+  PostURL: string | null;
   URLKey: string | null;
   /** UTC milliseconds since 1970. First-fetch time if the feed gives none. */
   PublishedAt: number;
@@ -1175,7 +1176,7 @@ export interface WatchesRow {
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
-  /** Options: Price, Page Change, Search, Feed, Availability, Other. */
+  /** Options: Price, Page Change, Search, Feed, Availability, Weather, Recall, Status, Schedule, Words, Other. Weather: a forecast or alert rule; Recall: recalls for things you own; Status: a service status page; Schedule: a date or timetable; Words: words appearing in feeds or pages. */
   WatchType: string;
   /** What's watched, when it's a record (e.g. Products). */
   EntityType: string | null;

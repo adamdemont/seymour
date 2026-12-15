@@ -13,7 +13,7 @@ function add(/** @type {any} */ db, /** @type {string} */ table, /** @type {Reco
 const DETAIL = { Articles: ['ArticleDetails', {}], Podcasts: ['EpisodeDetails', { AudioURL: 'a.mp3' }], Forums: ['ThreadDetails', {}] };
 let n = 0;
 function item(/** @type {any} */ db, /** @type {string} */ section, /** @type {Record<string, any>} */ v, /** @type {Record<string, any>} */ body = {}) {
-  const id = add(db, 'Posts', { Key: `i${(n += 1)}`, Section: section, Kind: 'Post', Title: 'x', PublishedAt: NOW - n * 1000, ...v });
+  const id = add(db, 'Posts', { Key: `i${(n += 1)}`, Section: section, Kind: 'Post', Name: 'x', PublishedAt: NOW - n * 1000, ...v });
   add(db, 'PostBodies', { PostID: id, ExternalID: `e${n}`, ...body });
   const [t, d] = DETAIL[section]; add(db, t, { PostID: id, ...d });
   return id;
@@ -29,10 +29,10 @@ test('the box: words, phrases, operators', () => {
 test('library search: grouped by section, newest first, context, filters, and your notes, tasks and things', async () => {
   const db = await openLibrary();
   const src = add(db, 'Feeds', { Key: 's', Section: 'Forums', SourceKind: 'Forum', Name: 'Self-Hosted Forum', FeedURL: 'https://f.example/rss', FeedFormat: 'RSS' });
-  const a = item(db, 'Articles', { Title: 'Backups that restore' }, { Content: '<p>Run a <b>restore</b> drill every month, or the backup isn’t one.</p>' });
-  const p = item(db, 'Podcasts', { Title: 'The backup that wasn’t' }, { Transcript: 'we never tested the restore and the café photos were gone' });
-  const f = item(db, 'Forums', { Title: 'What are you backing up to?', FeedID: src, ReadAt: NOW }, { Summary: 'restore questions' });
-  item(db, 'Articles', { Title: 'Restore in the Trash', TrashedAt: NOW }, { Content: 'restore' });
+  const a = item(db, 'Articles', { Name: 'Backups that restore' }, { Content: '<p>Run a <b>restore</b> drill every month, or the backup isn’t one.</p>' });
+  const p = item(db, 'Podcasts', { Name: 'The backup that wasn’t' }, { Transcript: 'we never tested the restore and the café photos were gone' });
+  const f = item(db, 'Forums', { Name: 'What are you backing up to?', FeedID: src, ReadAt: NOW }, { Summary: 'restore questions' });
+  item(db, 'Articles', { Name: 'Restore in the Trash', TrashedAt: NOW }, { Content: 'restore' });
   const tag = add(db, 'Tags', { Key: 't', Name: 'backups' });
   add(db, 'PostTags', { PostID: p, TagID: tag });
   add(db, 'Highlights', { Key: 'm', Kind: 'Highlight', PostID: a, Quote: 'Run a restore drill every month' });
@@ -89,7 +89,7 @@ test('dates in words: today, last week, a month by name, and in the box', () => 
 
 test('a hit in a transcript: the line it\'s in, and its time', async () => {
   const db = await openLibrary();
-  item(db, 'Podcasts', { Title: 'Episode 12' }, { Transcript: '0|Ana|Welcome back\n74.6|Ana|we tested the restore last night\n90|Ben|and it worked' });
+  item(db, 'Podcasts', { Name: 'Episode 12' }, { Transcript: '0|Ana|Welcome back\n74.6|Ana|we tested the restore last night\n90|Ben|and it worked' });
   const r = searchLibrary(db, 'restore');
   assert.equal(r.items[0].at, 74);
   assert.equal(r.items[0].context, 'we tested the restore last night');
@@ -98,8 +98,8 @@ test('a hit in a transcript: the line it\'s in, and its time', async () => {
 
 test('did you mean: the nearest words the library holds', async () => {
   const db = await openLibrary();
-  item(db, 'Articles', { Title: 'Seeing the Ring Nebula' }, { Content: '<p>The nebula is a shell of gas around a dying star.</p>' });
-  item(db, 'Articles', { Title: 'Telescopes for beginners' }, { Content: '<p>A small telescope shows the nebula too.</p>' });
+  item(db, 'Articles', { Name: 'Seeing the Ring Nebula' }, { Content: '<p>The nebula is a shell of gas around a dying star.</p>' });
+  item(db, 'Articles', { Name: 'Telescopes for beginners' }, { Content: '<p>A small telescope shows the nebula too.</p>' });
   const r = searchLibrary(db, 'nebual telscope');
   assert.equal(r.items.length, 0);
   assert.equal(r.didYouMean, 'nebula telescope');

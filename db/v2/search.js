@@ -129,10 +129,10 @@ function groupOnly(db, q, fts) {
   const k = q.moment ? [q.moment] : [];
   const notes = q.group !== 'notes' ? [] : fts
     ? db.selectObjects(`SELECT m.ID AS id, m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.PostID AS itemId, m.AtSeconds AS atSeconds,
-        i.Key AS itemKey, i.Title AS itemTitle, lower(i.Section) AS section FROM HighlightSearch s JOIN Highlights m ON m.ID = s.rowid LEFT JOIN Posts i ON i.ID = m.PostID
+        i.Key AS itemKey, i.Name AS itemTitle, lower(i.Section) AS section FROM HighlightSearch s JOIN Highlights m ON m.ID = s.rowid LEFT JOIN Posts i ON i.ID = m.PostID
       WHERE HighlightSearch MATCH ? AND m.TrashedAt IS NULL AND (i.ID IS NULL OR NOT i.InTrash)${kind} ORDER BY m.CreatedAt DESC LIMIT 50`, [fts, ...k])
     : db.selectObjects(`SELECT m.ID AS id, m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.PostID AS itemId, m.AtSeconds AS atSeconds,
-        i.Key AS itemKey, i.Title AS itemTitle, lower(i.Section) AS section FROM Highlights m LEFT JOIN Posts i ON i.ID = m.PostID
+        i.Key AS itemKey, i.Name AS itemTitle, lower(i.Section) AS section FROM Highlights m LEFT JOIN Posts i ON i.ID = m.PostID
       WHERE m.TrashedAt IS NULL AND (i.ID IS NULL OR NOT i.InTrash)${kind} ORDER BY m.CreatedAt DESC LIMIT 50`, k);
   const tasks = q.group === 'tasks' && fts ? db.selectObjects(`SELECT t.ID AS id, t.Key AS key, t.Title AS title, t.Status AS status, t.DueAt AS dueAt FROM TaskSearch s JOIN Tasks t ON t.ID = s.rowid
     WHERE TaskSearch MATCH ? AND t.TrashedAt IS NULL ORDER BY t.Status IN ('Done', 'Dropped'), coalesce(t.DueAt, 9e15) LIMIT 50`, [fts]) : [];
@@ -167,7 +167,7 @@ export function searchLibrary(db, text, { limit = 50, section = null } = {}) {
   const base = `FROM Posts i WHERE ${where.join(' AND ')}`;
   const counts = Object.fromEntries(db.selectArrays(`SELECT i.Section, count(*) ${base} GROUP BY 1`, bind));
   const only = section ?? q.section;
-  const items = db.selectObjects(`SELECT i.ID AS id, i.Key AS key, i.Section AS section, i.Kind AS kind, i.Title AS title, i.Author AS author, i.PublishedAt AS publishedAt,
+  const items = db.selectObjects(`SELECT i.ID AS id, i.Key AS key, i.Section AS section, i.Kind AS kind, i.Name AS title, i.AuthorName AS author, i.PublishedAt AS publishedAt,
       i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, (SELECT s.Name FROM Feeds s WHERE s.ID = i.FeedID) AS sourceName,
       b.Summary AS summary, coalesce(b.FullContent, b.Content) AS content, b.Transcript AS transcript
     ${base.replace('FROM Posts i', 'FROM Posts i JOIN PostBodies b ON b.PostID = i.ID')}${only ? ' AND i.Section = ?' : ''}
@@ -183,7 +183,7 @@ export function searchLibrary(db, text, { limit = 50, section = null } = {}) {
     });
   // Your notes and tasks, by their own indexes.
   const notes = fts ? db.selectObjects(`SELECT m.ID AS id, m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.PostID AS itemId, m.AtSeconds AS atSeconds,
-      i.Key AS itemKey, i.Title AS itemTitle, lower(i.Section) AS section FROM HighlightSearch s JOIN Highlights m ON m.ID = s.rowid LEFT JOIN Posts i ON i.ID = m.PostID
+      i.Key AS itemKey, i.Name AS itemTitle, lower(i.Section) AS section FROM HighlightSearch s JOIN Highlights m ON m.ID = s.rowid LEFT JOIN Posts i ON i.ID = m.PostID
     WHERE HighlightSearch MATCH ? AND m.TrashedAt IS NULL ORDER BY m.CreatedAt DESC LIMIT 20`, [fts]) : [];
   const tasks = fts ? db.selectObjects(`SELECT t.ID AS id, t.Key AS key, t.Title AS title, t.Status AS status, t.DueAt AS dueAt FROM TaskSearch s JOIN Tasks t ON t.ID = s.rowid
     WHERE TaskSearch MATCH ? AND t.TrashedAt IS NULL ORDER BY t.Status IN ('Done', 'Dropped'), coalesce(t.DueAt, 9e15) LIMIT 20`, [fts]) : [];

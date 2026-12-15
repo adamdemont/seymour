@@ -9,7 +9,7 @@
 // earlier group already showed, so an item appears once.
 
 const SECTIONS = ['Articles', 'Events', 'Forums', 'Social', 'Podcasts', 'Videos'];
-const COLS = 'ID AS id, Key AS key, Section AS section, Kind AS kind, Title AS title, Author AS author, PublishedAt AS publishedAt, FeedID AS sourceId, CategoryShown AS categoryId';
+const COLS = 'ID AS id, Key AS key, Section AS section, Kind AS kind, Name AS title, AuthorName AS author, PublishedAt AS publishedAt, FeedID AS sourceId, CategoryShown AS categoryId';
 const ICOLS = COLS.replace(/(\w+) AS/g, 'i.$1 AS');
 
 // The items a person's confirmed identities point to (ItemPeople, one person at a time):
@@ -19,8 +19,8 @@ function itemsOfPerson(/** @type {any} */ db, /** @type {number} */ personId, /*
   for (const x of db.selectObjects("SELECT Kind, Value, FeedID FROM PersonIdentities WHERE PersonID = ? AND Answer = 'Yes'", [personId])) {
     const found = x.Kind === 'Account' ? db.selectValues('SELECT PostID FROM PostDetails WHERE lower(Account) = ?', [x.Value])
       : x.Kind === 'Guest' || x.Kind === 'Host' ? db.selectValues('SELECT PostID FROM EpisodePeople WHERE NameKey = ?', [x.Value])
-      : x.FeedID == null ? db.selectValues('SELECT ID FROM Posts WHERE AuthorKey = ? AND Author IS NOT NULL', [x.Value])
-      : db.selectValues('SELECT ID FROM Posts WHERE AuthorKey = ? AND Author IS NOT NULL AND FeedID = ?', [x.Value, x.FeedID]);
+      : x.FeedID == null ? db.selectValues('SELECT ID FROM Posts WHERE AuthorKey = ? AND AuthorName IS NOT NULL', [x.Value])
+      : db.selectValues('SELECT ID FROM Posts WHERE AuthorKey = ? AND AuthorName IS NOT NULL AND FeedID = ?', [x.Value, x.FeedID]);
     for (const id of found) if (id !== exceptId) ids.add(id);
   }
   if (!ids.size) return { bySection: {}, newest: [] };
@@ -118,7 +118,7 @@ export function contextFor(db, itemId, { perGroup = 3 } = {}) {
 
   const count = people.reduce((/** @type {number} */ k, /** @type {any} */ p) => k + p.items.length, 0) + suggested.reduce((/** @type {number} */ k, /** @type {any} */ s) => k + s.items.length, 0)
     + linksOut.length + linksIn.length + alsoIn.length + sameSubject.length + tasks.length + (moments ? 1 : 0) + journal.length;
-  const title = db.selectValue('SELECT Title FROM Posts WHERE ID = ?', [itemId]);
+  const title = db.selectValue('SELECT Name FROM Posts WHERE ID = ?', [itemId]);
   return { title, count, people, suggested, mentions: { out: linksOut, in: linksIn }, alsoIn, sameSubject, yours: { tasks, moments, journal } };
 }
 
@@ -133,7 +133,7 @@ export function alsoByThem(db, sourceId) {
   const people = db.selectObjects(`SELECT DISTINCT p.ID AS id, p.Name AS name, p.FollowedAt AS followedAt FROM People p
     WHERE p.TrashedAt IS NULL AND p.ID IN (
       SELECT x.PersonID FROM PersonIdentities x WHERE x.Answer = 'Yes' AND x.FeedID = ?1
-      UNION SELECT x.PersonID FROM PersonIdentities x JOIN Posts i ON i.AuthorKey = x.Value AND i.Author IS NOT NULL
+      UNION SELECT x.PersonID FROM PersonIdentities x JOIN Posts i ON i.AuthorKey = x.Value AND i.AuthorName IS NOT NULL
         WHERE x.Answer = 'Yes' AND x.FeedID IS NULL AND x.Kind IN ('Byline', 'Channel') AND i.FeedID = ?1
       UNION SELECT x.PersonID FROM PersonIdentities x JOIN EpisodePeople e ON e.NameKey = x.Value JOIN Posts i ON i.ID = e.PostID
         WHERE x.Answer = 'Yes' AND x.Kind IN ('Guest', 'Host') AND i.FeedID = ?1
@@ -161,8 +161,8 @@ function itemsOfPersonAll(/** @type {any} */ db, /** @type {number} */ personId)
   for (const x of db.selectObjects("SELECT Kind, Value, FeedID FROM PersonIdentities WHERE PersonID = ? AND Answer = 'Yes'", [personId])) {
     out.push(...(x.Kind === 'Account' ? db.selectValues('SELECT PostID FROM PostDetails WHERE lower(Account) = ?', [x.Value])
       : x.Kind === 'Guest' || x.Kind === 'Host' ? db.selectValues('SELECT PostID FROM EpisodePeople WHERE NameKey = ?', [x.Value])
-      : x.FeedID == null ? db.selectValues('SELECT ID FROM Posts WHERE AuthorKey = ? AND Author IS NOT NULL', [x.Value])
-      : db.selectValues('SELECT ID FROM Posts WHERE AuthorKey = ? AND Author IS NOT NULL AND FeedID = ?', [x.Value, x.FeedID])));
+      : x.FeedID == null ? db.selectValues('SELECT ID FROM Posts WHERE AuthorKey = ? AND AuthorName IS NOT NULL', [x.Value])
+      : db.selectValues('SELECT ID FROM Posts WHERE AuthorKey = ? AND AuthorName IS NOT NULL AND FeedID = ?', [x.Value, x.FeedID])));
   }
   return out;
 }

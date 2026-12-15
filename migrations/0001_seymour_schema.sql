@@ -150,10 +150,10 @@ CREATE TABLE IF NOT EXISTS Posts (
   FeedID INTEGER REFERENCES Feeds (ID) ON DELETE SET NULL, -- empty for items you added by hand and for occasions; emptying the Trash deletes a source's items itself, except favorites (0.9.2)
   Section TEXT NOT NULL,           -- Articles, Events, Forums, Social, Podcasts, Videos
   Kind TEXT NOT NULL,              -- the section's kinds: Post, Newsletter issue, Liveblog, Paywalled; Event, Occasion; Thread; Post, Boost, Reply, Quote, Poll, Photo, Video, Link; Full, Trailer, Bonus; Video, Short, Live, Premiere, Upcoming
-  Title TEXT NOT NULL,             -- posts get one made from their text
-  Author TEXT,                     -- the byline, the account, the host, the started-by, the channel's name
-  URL TEXT,                        -- its page
-  URLKey TEXT,                     -- URL normalized (db/v2/links.js): what other items' links are matched against (Mentions)
+  Name TEXT NOT NULL,              -- posts get one made from their text
+  AuthorName TEXT,                 -- the byline, the account, the host, the started-by, the channel's name
+  PostURL TEXT,                    -- its page
+  URLKey TEXT,                     -- PostURL normalized (db/v2/links.js): what other items' links are matched against (Mentions)
   PublishedAt INTEGER NOT NULL,    -- events: when it was announced; their date is in EventDetails
   ChangedAt INTEGER,               -- the source's own updated time, for "updated since you read"
   StoryHash INTEGER,               -- the same story from two sources, or cross-posted, shares this (Also in, 0.11)
@@ -179,7 +179,7 @@ CREATE TABLE IF NOT EXISTS Posts (
                                    -- CategoryID would end different from one that got the changes in another order
   -- Worked out from the columns above:
   CategoryShown INTEGER GENERATED ALWAYS AS (coalesce(CategoryID, SourceCategoryID)) VIRTUAL, -- where it's listed and counted
-  AuthorKey TEXT GENERATED ALWAYS AS (lower(trim(Author))) VIRTUAL, -- for People and Also by them
+  AuthorKey TEXT GENERATED ALWAYS AS (lower(trim(AuthorName))) VIRTUAL, -- for People and Also by them
   InTrash INTEGER GENERATED ALWAYS AS (TrashedAt IS NOT NULL OR (SourceTrashed AND FavoritedAt IS NULL)) VIRTUAL, -- favorites outlive an unfollow (0.9.2)
   IsUnread INTEGER GENERATED ALWAYS AS (ReadAt IS NULL AND MutedAt IS NULL AND TrashedAt IS NULL AND NOT (SourceTrashed AND FavoritedAt IS NULL)) VIRTUAL,
   IsFavorite INTEGER GENERATED ALWAYS AS (FavoritedAt IS NOT NULL) VIRTUAL,
@@ -201,9 +201,9 @@ CREATE INDEX IF NOT EXISTS ItemsFavorites ON Posts (Section, FavoritedAt) WHERE 
 CREATE INDEX IF NOT EXISTS ItemsTrash ON Posts (TrashedAt) WHERE TrashedAt IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsStory ON Posts (StoryHash) WHERE StoryHash IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsURL ON Posts (URLKey) WHERE URLKey IS NOT NULL;
-CREATE INDEX IF NOT EXISTS ItemsAuthor ON Posts (AuthorKey) WHERE Author IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ItemsAuthor ON Posts (AuthorKey) WHERE AuthorName IS NOT NULL;
 -- Same person? suggestions (people.candidates): each byline's sources and sections without reading the items (review, November 20).
-CREATE INDEX IF NOT EXISTS ItemsAuthorPlaces ON Posts (AuthorKey, FeedID, Section) WHERE Author IS NOT NULL AND NOT InTrash;
+CREATE INDEX IF NOT EXISTS ItemsAuthorPlaces ON Posts (AuthorKey, FeedID, Section) WHERE AuthorName IS NOT NULL AND NOT InTrash;
 CREATE INDEX IF NOT EXISTS ItemsOrigin ON Posts (OriginItemID) WHERE OriginItemID IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsInProgress ON Posts (ProgressAt) WHERE Progress IS NOT NULL AND ReadAt IS NULL;
 -- Movies and shows (R13; Quality step 2): their own few items, without reading the rest.
@@ -265,19 +265,19 @@ CREATE VIRTUAL TABLE IF NOT EXISTS ItemSearch USING fts5 (
 CREATE VIRTUAL TABLE IF NOT EXISTS ItemSearchVocab USING fts5vocab('ItemSearch', 'row');
 CREATE TRIGGER IF NOT EXISTS ItemSearchInsert AFTER INSERT ON PostBodies BEGIN
   INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
-    SELECT i.ID, i.Title, i.Author, plain_text(new.Summary), plain_text(coalesce(new.FullContent, new.Content)), new.Transcript
+    SELECT i.ID, i.Name, i.AuthorName, plain_text(new.Summary), plain_text(coalesce(new.FullContent, new.Content)), new.Transcript
     FROM Posts i WHERE i.ID = new.PostID;
 END;
 CREATE TRIGGER IF NOT EXISTS ItemSearchUpdateBody AFTER UPDATE OF Summary, Content, FullContent, Transcript ON PostBodies BEGIN
   DELETE FROM ItemSearch WHERE rowid = new.PostID;
   INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
-    SELECT i.ID, i.Title, i.Author, plain_text(new.Summary), plain_text(coalesce(new.FullContent, new.Content)), new.Transcript
+    SELECT i.ID, i.Name, i.AuthorName, plain_text(new.Summary), plain_text(coalesce(new.FullContent, new.Content)), new.Transcript
     FROM Posts i WHERE i.ID = new.PostID;
 END;
-CREATE TRIGGER IF NOT EXISTS ItemSearchUpdateTitle AFTER UPDATE OF Title, Author ON Posts BEGIN
+CREATE TRIGGER IF NOT EXISTS ItemSearchUpdateTitle AFTER UPDATE OF Name, AuthorName ON Posts BEGIN
   DELETE FROM ItemSearch WHERE rowid = new.ID;
   INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
-    SELECT new.ID, new.Title, new.Author, plain_text(b.Summary), plain_text(coalesce(b.FullContent, b.Content)), b.Transcript
+    SELECT new.ID, new.Name, new.AuthorName, plain_text(b.Summary), plain_text(coalesce(b.FullContent, b.Content)), b.Transcript
     FROM PostBodies b WHERE b.PostID = new.ID;
 END;
 CREATE TRIGGER IF NOT EXISTS ItemSearchDelete AFTER DELETE ON PostBodies BEGIN
@@ -516,7 +516,7 @@ CREATE TABLE IF NOT EXISTS PersonIdentities (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
-  Kind TEXT NOT NULL,              -- Byline (Posts.Author), Account (PostDetails.Account), Guest or Host (EpisodeDetails.People), Channel (a source), TMDB (a person's number there)
+  Kind TEXT NOT NULL,              -- Byline (Posts.AuthorName), Account (PostDetails.Account), Guest or Host (EpisodeDetails.People), Channel (a source), TMDB (a person's number there)
   Value TEXT NOT NULL,             -- lowercase and trimmed, as Posts.AuthorKey and the others are matched
   FeedID INTEGER REFERENCES Feeds (ID) ON DELETE CASCADE, -- a byline at one source; empty = anywhere
   Answer TEXT NOT NULL,            -- Yes (the same person), No (not them: never suggested again)
@@ -549,7 +549,7 @@ CREATE VIEW IF NOT EXISTS PersonSuggestions AS
     UNION SELECT PersonID, Value FROM PersonIdentities WHERE Answer = 'Yes' AND PersonID IS NOT NULL AND Kind IN ('Byline', 'Guest', 'Host', 'Channel')
   ), seen AS (
     SELECT DISTINCT n.PersonID, 'Byline' AS Kind, n.Value, i.FeedID
-      FROM names n JOIN Posts i ON i.AuthorKey = n.Value AND i.Author IS NOT NULL WHERE i.TrashedAt IS NULL
+      FROM names n JOIN Posts i ON i.AuthorKey = n.Value AND i.AuthorName IS NOT NULL WHERE i.TrashedAt IS NULL
     UNION SELECT DISTINCT n.PersonID, 'Guest', n.Value, i.FeedID
       FROM names n JOIN EpisodePeople e ON e.NameKey = n.Value JOIN Posts i ON i.ID = e.PostID
   )
@@ -1500,4 +1500,4 @@ CREATE TABLE IF NOT EXISTS SyncHeldIn (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS SyncHeldInKind ON SyncHeldIn (Kind, Stamp);
 
-PRAGMA user_version = 4;
+PRAGMA user_version = 5;

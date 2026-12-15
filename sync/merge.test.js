@@ -300,16 +300,16 @@ test('an item\'s source filing is worked out on each device; the filing you give
 
 test('a source that changes an item it already sent sends it again, without undoing your changes', async () => {
   const [a, b] = await devices(2);
-  const event = (/** @type {number} */ starts, status = 'Confirmed') => item('S', 1, { Section: 'Events', Kind: 'Event', Title: 'Star party', 'EventDetails.StartsAt': starts, 'EventDetails.Status': status });
+  const event = (/** @type {number} */ starts, status = 'Confirmed') => item('S', 1, { Section: 'Events', Kind: 'Event', Name: 'Star party', 'EventDetails.StartsAt': starts, 'EventDetails.Status': status });
   const setup = [a.put('Feeds', 'S', source('https://cal.example/events.ics', { Section: 'Events', SourceKind: 'Calendar', FeedFormat: 'iCal' })), a.put('Posts', 'P', event(100))];
   b.receive(setup);
-  const renamed = b.set('Posts', 'P', { Title: 'Star party (bring the scope)', Author: null });
+  const renamed = b.set('Posts', 'P', { Name: 'Star party (bring the scope)', AuthorName: null });
   const going = b.set('Posts', 'P', { 'EventDetails.Going': 'Going', 'EventDetails.GoingNote': null });
   const moved = a.put('Posts', 'P', event(900, 'Rescheduled'));
   a.receive([renamed, going]); b.receive([moved]);
   same(a, b);
   const r = one(b, 'Posts', 'P');
-  assert.deepEqual([r['EventDetails.StartsAt'], r['EventDetails.Status'], r.Title, r['EventDetails.Going']], [900, 'Rescheduled', 'Star party (bring the scope)', 'Going']);
+  assert.deepEqual([r['EventDetails.StartsAt'], r['EventDetails.Status'], r.Name, r['EventDetails.Going']], [900, 'Rescheduled', 'Star party (bring the scope)', 'Going']);
 });
 
 test('tasks sync with their tags, and the item a task came from, deleted elsewhere, reads as empty', async () => {
