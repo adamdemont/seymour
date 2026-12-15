@@ -39,6 +39,7 @@ const FILES = {
     documents: () => import('./catalog/en-documents.js'),
     lists: () => import('./catalog/en-lists.js'),
     resume: () => import('./catalog/en-resume.js'),
+    schools: () => import('./catalog/en-schools.js'),
     expire: () => import('./catalog/en-expire.js'),
     brief: () => import('./catalog/en-brief.js'),
     rate: () => import('./catalog/en-rate.js'),

@@ -39,6 +39,7 @@ import { useChangedCount } from './changed.js';
 const FollowingScreen = lazyScreen(() => import('./screens/Following.jsx').then((m) => m.FollowingScreen));
 const NeedsAttentionScreen = lazyScreen(() => import('./screens/NeedsAttention.jsx').then((m) => m.NeedsAttentionScreen));
 const DocumentsScreen = lazyScreen(() => import('./screens/Documents.jsx').then((m) => m.DocumentsScreen), ['documents']);
+const SchoolsScreen = lazyScreen(() => import('./screens/Schools.jsx').then((m) => m.SchoolsScreen), ['schools']);
 const ResumeScreen = lazyScreen(() => import('./screens/Resume.jsx').then((m) => m.ResumeScreen), ['resume']);
 const ListsScreen = lazyScreen(() => import('./screens/Lists.jsx').then((m) => m.ListsScreen), ['lists']);
 const ProductsScreen = lazyScreen(() => import('./screens/Products.jsx').then((m) => m.ProductsScreen), ['products']);
@@ -301,6 +302,7 @@ function Screen() {
     case 'products': return <ProductsScreen />;
     case 'lists': return <ListsScreen />;
     case 'resume': return <ResumeScreen />;
+    case 'schools': return <SchoolsScreen />;
     case 'documents': return <DocumentsScreen key={route.value.params.tab ?? ''} />;
     case 'journalEntry': return <JournalEntryScreen key={route.value.params.id} />;
     case 'watch': return <WatchScreen />;

@@ -2658,6 +2658,15 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  'career.schools': {
+    sql: `SELECT p.Key AS key, o.Name AS school, o.WebsiteURL AS website, p.Credential AS credential, p.StartDate AS start, p.EndDate AS end, p.ExpectedEndDate AS expected,
+        p.Honors AS honors, p.Description AS about, p.Location AS location, p.PlaceKey AS placeKey
+      FROM PersonEducation p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL
+      ORDER BY p.EndDate IS NOT NULL, coalesce(p.EndDate, p.ExpectedEndDate) DESC, p.StartDate DESC`,
+    tables: ['PersonEducation', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
   'career.orgs': {
     sql: 'SELECT Key AS key, Name AS name FROM Organizations WHERE TrashedAt IS NULL ORDER BY Name',
     tables: ['Organizations'],

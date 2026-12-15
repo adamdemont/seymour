@@ -338,7 +338,7 @@ sync, so it clears everywhere.
   job or school), `Certifications` and `PersonCertifications` (`PersonCertifications.Status`,
   `PersonCertifications.IssueDate`, `PersonCertifications.ExpirationDate`; a renewal is a new row), and schools in
   `PersonEducation` (`PersonEducation.Credential`, `PersonEducation.OrganizationID`, `PersonEducation.StartDate`,
-  `PersonEducation.EndDate`). They sync with the journal kind.
+  `PersonEducation.EndDate`, and Seymour's own `PersonEducation.Location` and `PersonEducation.PlaceKey`). They sync with the journal kind.
 
 ### Projects and Tasks
 

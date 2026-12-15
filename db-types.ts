@@ -796,6 +796,8 @@ export interface PersonEducationRow {
   GPAScale: number | null;
   Honors: string | null;
   Description: string | null;
+  Location: string | null;
+  PlaceKey: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */

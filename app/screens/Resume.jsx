@@ -4,7 +4,8 @@
 // (Location)" (Adam, round 2). Copy as text makes a plain résumé to paste anywhere.
 
 import { useState } from 'preact/hooks';
-import { t, getFormatLocale } from '@core/catalog.js';
+import { t } from '@core/catalog.js';
+import { when, span } from '../partial-dates.js';
 import * as career from '@db/v2/store-career.js';
 import { library, useQuery } from '../library.js';
 import { ScreenHead, Empty, ConfirmButton } from '../ui.jsx';
@@ -26,23 +27,20 @@ const TABS = /** @type {const} */ (['experience', 'skills', 'achievements', 'tit
 const val = (/** @type {Event} */ e) => /** @type {HTMLInputElement} */ (e.currentTarget).value;
 const LEVEL_BARS = /** @type {Record<string, number>} */ ({ Beginner: 1, Intermediate: 2, Advanced: 3, Expert: 4 });
 
-/** A partial date in words: 2022, Mar 2022 or Mar 2, 2022. @param {string} d */
-export function when(d) {
-  const [y, m, day] = d.split('-').map(Number);
-  if (!m) return String(y);
-  return new Intl.DateTimeFormat(getFormatLocale(), { year: 'numeric', month: 'short', day: day ? 'numeric' : undefined }).format(new Date(y, m - 1, day || 1));
-}
-/** "Mar 2022 to now", "2017 to May 2019". @param {string | null} start @param {string | null} end */
-export const span = (start, end) => (start ? t('frame.resume.span', { from: when(start), to: end ? when(end) : t('frame.resume.now') }) : end ? when(end) : '');
 /** Adam's format: Job title, Organization (Location). @param {Pick<Job, 'title' | 'org' | 'location'>} j */
 export const jobName = (j) => `${j.title ? `${j.title}, ` : ''}${j.org}${j.location ? ` (${j.location})` : ''}`;
 
-/** A plain-text résumé from what's here. @param {Job[]} jobs @param {Skill[]} skills @param {Achievement[]} achievements @param {Cert[]} certs */
-export function resumeText(jobs, skills, achievements, certs) {
+/** A plain-text résumé from what's here. @param {Job[]} jobs @param {Skill[]} skills @param {Achievement[]} achievements @param {Cert[]} certs @param {{ school: string, location: string | null, credential: string, start: string | null, end: string | null, expected: string | null, honors: string | null }[]} [schools] */
+export function resumeText(jobs, skills, achievements, certs, schools = []) {
   const out = [];
   if (jobs.length) {
     out.push(t('frame.resume.tab.experience').toUpperCase());
-    for (const j of jobs) out.push('', jobName(j), span(j.start, j.end), ...(j.about ? j.about.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => (l.startsWith('-') || l.startsWith('•') ? l : `• ${l}`)) : []));
+    for (const j of jobs) out.push('', jobName(j), ...[span(j.start, j.end)].filter(Boolean), ...(j.about ? j.about.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => (l.startsWith('-') || l.startsWith('•') ? l : `• ${l}`)) : []));
+    out.push('');
+  }
+  if (schools.length) {
+    out.push(t('frame.resume.education').toUpperCase());
+    for (const e of schools) out.push('', `${e.credential}, ${e.school}${e.location ? ` (${e.location})` : ''}`, ...[!e.end && e.expected ? t('frame.resume.expected', { date: when(e.expected) }) : span(e.start, e.end), e.honors].filter(Boolean));
     out.push('');
   }
   const mine = skills.filter((s) => !s.trashed);
@@ -58,6 +56,7 @@ export function ResumeScreen() {
   const skills = /** @type {Skill[] | null} */ (useQuery('career.skills').result.value ?? null);
   const achievements = /** @type {Achievement[] | null} */ (useQuery('career.achievements').result.value ?? null);
   const certs = /** @type {Cert[] | null} */ (useQuery('career.certs').result.value ?? null);
+  const schools = /** @type {any[]} */ (useQuery('career.schools').result.value ?? []);
   const [adding, setAdding] = useState(/** @type {'' | 'job' | 'skill' | 'achievement' | 'cert'} */ (''));
   const [editing, setEditing] = useState(/** @type {Job | null} */ (null));
   const tab = TABS.find((x) => x === route.value.params.tab) ?? 'experience';
@@ -65,7 +64,7 @@ export function ResumeScreen() {
   const mySkills = skills.filter((s) => !s.trashed);
   const titles = titlesOf(jobs);
   const copy = async () => {
-    try { await navigator.clipboard.writeText(resumeText(jobs, skills, achievements, certs)); say(t('frame.resume.copied')); } catch { say(t('frame.resume.copyFailed')); }
+    try { await navigator.clipboard.writeText(resumeText(jobs, skills, achievements, certs, schools)); say(t('frame.resume.copied')); } catch { say(t('frame.resume.copyFailed')); }
   };
   const addLabel = { experience: 'addJob', skills: 'addSkill', achievements: 'addAchievement', titles: 'addJob' }[tab];
   return (

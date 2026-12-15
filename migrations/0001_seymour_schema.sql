@@ -1728,6 +1728,8 @@ CREATE TABLE IF NOT EXISTS PersonEducation (
   GPAScale REAL,
   Honors TEXT,
   Description TEXT,
+  Location TEXT,                   -- Seymour's own until commons has it, as on PersonOrganizations
+  PlaceKey TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -1788,4 +1790,4 @@ CREATE TABLE IF NOT EXISTS PersonCertifications (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
-PRAGMA user_version = 9;
+PRAGMA user_version = 10;

@@ -27,6 +27,7 @@ export const PARTS = /** @type {const} */ ({
   documents: 'frame.docs.',
   lists: 'frame.lists.',
   resume: 'frame.resume.',
+  schools: 'frame.schools.',
   expire: 'frame.expire.',
   brief: 'frame.brief.',
   rows: 'frame.rows.',

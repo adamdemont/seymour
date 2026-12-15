@@ -788,7 +788,7 @@ test('Modules: every module by group with its switch and About page; turning one
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-modgroupcard');
   assert.deepEqual(await page.locator('.fr-modgroupcard h2').evaluateAll((els) => els.map((e) => e.firstChild?.nextSibling?.textContent)),
-    ['Career', 'Entertainment', 'Finances', 'Government', 'Local', 'News', 'Personal', 'Planning']);
+    ['Career', 'Education', 'Entertainment', 'Finances', 'Government', 'Local', 'News', 'Personal', 'Planning']);
   assert.equal(await page.locator('.fr-mod.is-coming').count(), 0, 'only modules that work are shown');
   assert.equal(await page.locator('.fr-panel .fr-g-local').count(), 0, 'no group until one of its modules is on');
   await page.locator('.fr-mod', { hasText: 'Weather' }).locator('input[role="switch"]').check();
@@ -3685,6 +3685,45 @@ test('Résumé (December 15): off until turned on; a job as "Job title, Organiza
   const text = await page.evaluate(() => navigator.clipboard.readText());
   assert.match(text, /^EXPERIENCE\n\nSupport Engineer, Brightline \(Tampa, FL\)\nMar 2022 to now\n• Kept 40 clinics online/);
   assert.match(text, /SKILLS\nSQL/);
+  assert.deepEqual(errors, []);
+});
+
+test('Schools (December 15): off until turned on; a finished school and one in progress as "School (Location)", changed, and in Résumé\'s Copy as text', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/schools');
+  await page.waitForSelector('.fr-empty:has-text("Schools is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No schools yet")');
+  const add = async (/** @type {string} */ school, /** @type {string} */ cred, /** @type {string} */ where, /** @type {string} */ start, /** @type {string} */ end, /** @type {string} */ expected) => {
+    await page.getByRole('button', { name: 'Add a school' }).click();
+    const form = page.getByRole('dialog', { name: 'Add a school' });
+    await form.getByLabel('School', { exact: true }).fill(school);
+    await form.getByLabel('Degree, diploma or certificate').fill(cred);
+    await form.getByLabel('Location').fill(where);
+    await form.getByLabel('Started').fill(start);
+    if (end) await form.getByLabel('Finished').fill(end);
+    if (expected) await form.getByLabel('Expected to finish (optional)').fill(expected);
+    await form.getByRole('button', { name: 'Add it' }).click();
+  };
+  await add('University of South Florida', 'B.S. Information Technology', 'Tampa, FL', '2013-08', '2017-05', '');
+  await page.waitForSelector('.fr-resume__row:has-text("University of South Florida (Tampa, FL)"):has-text("Aug 2013 to May 2017")');
+  await add('Western Governors University', 'M.S. Cloud Computing', 'Remote', '2025-01', '', '2027-06');
+  await page.waitForSelector('.fr-resume__row:has-text("Western Governors University (Remote)"):has-text("expected Jun 2027")');
+  await page.locator('.fr-resume__row', { hasText: 'South Florida' }).getByRole('button', { name: 'Change' }).click();
+  await page.getByRole('dialog', { name: 'Change this school' }).getByLabel('Honors (optional)').fill('Cum laude');
+  await page.getByRole('dialog', { name: 'Change this school' }).getByRole('button', { name: 'Save' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Cum laude")');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('sections.on', ['schools', 'resume']));
+  await page.goto(new URL('/resume', page.url()).href);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Add a job' }).waitFor();
+  await page.getByRole('button', { name: 'Add a job' }).click();
+  const form = page.getByRole('dialog', { name: 'Add a job' });
+  await form.getByLabel('Job title').fill('Support Engineer');
+  await form.getByLabel('Organization').fill('Brightline');
+  await form.getByRole('button', { name: 'Add it' }).click();
+  await page.getByRole('button', { name: 'Copy as text' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Copied your résumé")');
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^EXPERIENCE\n\nSupport Engineer, Brightline\n\nEDUCATION\n\nM\.S\. Cloud Computing, Western Governors University \(Remote\)\nExpected Jun 2027\n\nB\.S\. Information Technology, University of South Florida \(Tampa, FL\)\nAug 2013 to May 2017\nCum laude/);
   assert.deepEqual(errors, []);
 });
 

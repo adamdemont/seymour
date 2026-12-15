@@ -261,7 +261,7 @@ export const SPEC = {
     fixed: ['CreatedAt'],
     groups: {
       person: g('PersonID'), org: g('OrganizationID'), credential: g('Credential'), dates: g('StartDate', 'EndDate', 'ExpectedEndDate'),
-      grades: g('GPA', 'GPAScale', 'Honors'), about: g('Description'), trash: g('TrashedAt'),
+      grades: g('GPA', 'GPAScale', 'Honors'), about: g('Description'), where: g('Location', 'PlaceKey'), trash: g('TrashedAt'),
     },
     refs: { PersonID: 'People', OrganizationID: 'Organizations' },
     parents: ['PersonID', 'OrganizationID'],

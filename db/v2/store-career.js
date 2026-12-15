@@ -102,14 +102,24 @@ export function addCertification(c, now) {
 /** @param {string} issuerKey @param {string} name */
 export const certificationKey = (issuerKey, name) => `cert:${issuerKey.slice(4)}:${norm(name)}`;
 
-/** @param {{ school: { name: string, exists: boolean }, credential: string, start?: string | null, end?: string | null, expected?: string | null, honors?: string | null, about?: string | null }} e @param {number} now */
+/** @typedef {{ school: { name: string, exists: boolean, website?: string | null }, credential: string, start?: string | null, end?: string | null, expected?: string | null, honors?: string | null, about?: string | null, location?: string | null, placeKey?: string | null }} Schooling */
+
+/** A school you went to (Schools). @param {Schooling} e @param {number} now */
 export function addEducation(e, now) {
   const school = organization({ ...e.school, type: 'School' }, now);
   const key = randomKey();
   return { key, changes: /** @type {Change[]} */ ([...school.changes, { o: 'put', t: 'PersonEducation', k: key, v: {
     PersonID: null, OrganizationID: school.key, Credential: cut(e.credential, 200) ?? 'Coursework', StartDate: date(e.start), EndDate: date(e.end),
-    ExpectedEndDate: date(e.expected), Honors: cut(e.honors, 200), Description: cut(e.about, 4000), CreatedAt: now,
+    ExpectedEndDate: date(e.expected), Honors: cut(e.honors, 200), Description: cut(e.about, 4000), Location: cut(e.location, 200), PlaceKey: cut(e.placeKey, 80), CreatedAt: now,
   } }]) };
+}
+/** Changes to a school entry. @param {string} key @param {Schooling} e @param {number} now */
+export function editEducation(key, e, now) {
+  const school = organization({ ...e.school, type: 'School' }, now);
+  return /** @type {Change[]} */ ([...school.changes, { o: 'set', t: 'PersonEducation', k: key, v: {
+    OrganizationID: school.key, Credential: cut(e.credential, 200) ?? 'Coursework', StartDate: date(e.start), EndDate: date(e.end), ExpectedEndDate: date(e.expected),
+    Honors: cut(e.honors, 200), Description: cut(e.about, 4000), Location: cut(e.location, 200), PlaceKey: cut(e.placeKey, 80),
+  } }]);
 }
 
 /** Any of these rows to the Trash. @param {'PersonOrganizations' | 'PersonSkills' | 'Achievements' | 'PersonCertifications' | 'PersonEducation'} table @param {string} key @param {number} now */
