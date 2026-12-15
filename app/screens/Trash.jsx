@@ -17,7 +17,7 @@ function meta(r) {
   if (r.section) parts.push(t(`frame.section.${r.section}`));
   if (r.alongside) {
     const n = r.alongside;
-    parts.push(r.kind === 'Sources' ? t('frame.trash.withItems', { n }) : r.kind === 'Projects' ? t('frame.trash.withTasks', { n }) : t('frame.trash.withSubs', { n }));
+    parts.push(r.kind === 'Feeds' ? t('frame.trash.withItems', { n }) : r.kind === 'Projects' ? t('frame.trash.withTasks', { n }) : t('frame.trash.withSubs', { n }));
   }
   return parts.join(' · ');
 }

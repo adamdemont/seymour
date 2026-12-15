@@ -81,8 +81,8 @@ export function clashPath(c) {
     case 'JournalEntries': return `/journal/${k}`;
     case 'Categories': return `/cat/${k}`;
     case 'Tags': return `/tag/${k}`;
-    case 'Sources': return `/${c.section}/source/${k}`;
-    case 'Items': return `/${c.section}/item/${k}`;
+    case 'Feeds': return `/${c.section}/source/${k}`;
+    case 'Posts': return `/${c.section}/item/${k}`;
     case 'People': return `/people/${k}`;
     case 'Highlights': return '/saved/notes';
     default: return null;

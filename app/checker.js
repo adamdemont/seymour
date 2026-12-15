@@ -211,7 +211,7 @@ export async function storeNew(source, feed, now = Date.now(), { again = false }
   // Its rule: a task from each new item (5.2.6), off unless you turn it on.
   if (!again && /** @type {any} */ (source).taskEach && fresh.length) {
     const { taskFor } = await import('./tasks.js');
-    const made = fresh.filter((c) => c.o === 'put' && c.t === 'Items').flatMap((c) => {
+    const made = fresh.filter((c) => c.o === 'put' && c.t === 'Posts').flatMap((c) => {
       const v = /** @type {any} */ (c.v);
       const base = taskFor({ title: v.Title, section: String(v.Section).toLowerCase(), words: v['ArticleDetails.WordCount'] ?? null,
         seconds: v['EpisodeDetails.DurationSeconds'] ?? v['VideoDetails.DurationSeconds'] ?? null, startsAt: v['EventDetails.StartsAt'] ?? null });
@@ -226,7 +226,7 @@ export async function storeNew(source, feed, now = Date.now(), { again = false }
   if (!again && !first && queueOn && fresh.length) {
     // A stream or premiere waits until it's playable; a Short only when Shorts show (11.12).
     const shorts = pref('videos.shorts') === 'show';
-    const arrived = fresh.filter((c) => c.o === 'put' && c.t === 'Items').map((c) => ({ key: String(c.k), at: Number(/** @type {any} */ (c.v)?.PublishedAt) || now, kind: /** @type {any} */ (c.v)?.Kind }))
+    const arrived = fresh.filter((c) => c.o === 'put' && c.t === 'Posts').map((c) => ({ key: String(c.k), at: Number(/** @type {any} */ (c.v)?.PublishedAt) || now, kind: /** @type {any} */ (c.v)?.Kind }))
       .filter((x) => x.at >= now - WEEK && x.kind !== 'Live' && x.kind !== 'Premiere' && (shorts || x.kind !== 'Short')).sort((a, b) => a.at - b.at);
     if (arrived.length) {
       const list = /** @type {{ position: string }[]} */ (await library.query('upnext.list'));
@@ -338,7 +338,7 @@ export async function checkSource(s) {
     const r = /** @type {any} */ (s.kind === 'Series' ? await m.checkShow(s) : { ok: true, added: 0 });
     if (!r.ok) {
       const errors = s.errors + 1;
-      await library.deviceWrite([{ table: 'Sources', key: s.key, values: { LastFetchedAt: now, ErrorCount: errors, Health: errors >= BROKEN_AFTER ? 'Broken' : s.health, NextFetchAt: now + Math.min(24 * 60, 30 * 2 ** Math.min(errors, 5)) * MINUTE } }]);
+      await library.deviceWrite([{ table: 'Feeds', key: s.key, values: { LastFetchedAt: now, ErrorCount: errors, Health: errors >= BROKEN_AFTER ? 'Broken' : s.health, NextFetchAt: now + Math.min(24 * 60, 30 * 2 ** Math.min(errors, 5)) * MINUTE } }]);
       return { ok: false, code: r.code, added: 0 };
     }
     await noteChecked(s.key, {}, now, s, (s.checkEvery ?? 720) * MINUTE);
@@ -350,7 +350,7 @@ export async function checkSource(s) {
   if (r0 && !online.value) return { ok: false, code: 'app.offline', added: 0 };
   if (r0) {
     const errors = s.errors + 1;
-    await library.deviceWrite([{ table: 'Sources', key: s.key, values: { LastFetchedAt: now, ErrorCount: errors, Health: errors >= BROKEN_AFTER ? 'Broken' : s.health, NextFetchAt: now + Math.min(24 * 60, 15 * 2 ** Math.min(errors, 7)) * MINUTE } }]);
+    await library.deviceWrite([{ table: 'Feeds', key: s.key, values: { LastFetchedAt: now, ErrorCount: errors, Health: errors >= BROKEN_AFTER ? 'Broken' : s.health, NextFetchAt: now + Math.min(24 * 60, 15 * 2 ** Math.min(errors, 7)) * MINUTE } }]);
     return r0;
   }
   // A social account read through its network where it can be, its feed where it can't (9.1).
@@ -363,7 +363,7 @@ export async function checkSource(s) {
     const errors = s.errors + 1;
     // A source that keeps failing waits longer each time, up to a day.
     const wait = Math.min(24 * 60, 15 * 2 ** Math.min(errors, 7)) * MINUTE;
-    await library.deviceWrite([{ table: 'Sources', key: s.key, values: { LastFetchedAt: now, ErrorCount: errors, Health: errors >= BROKEN_AFTER ? 'Broken' : s.health, NextFetchAt: now + wait } }]);
+    await library.deviceWrite([{ table: 'Feeds', key: s.key, values: { LastFetchedAt: now, ErrorCount: errors, Health: errors >= BROKEN_AFTER ? 'Broken' : s.health, NextFetchAt: now + wait } }]);
     return { ok: false, code: r.code, added: 0 };
   }
   const added = r.status === 304 ? 0 : await storeNew(s, r.feed, now);
@@ -374,7 +374,7 @@ export async function checkSource(s) {
 
 /** A check that worked: fine, when, and the site's caching headers for next time. @param {string} key @param {any} r @param {Partial<Due>} [was] @param {number} [every] until the next check */
 export function noteChecked(key, r, now = Date.now(), was = {}, every = usual()) {
-  return library.deviceWrite([{ table: 'Sources', key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, Health: 'Fine', NextFetchAt: now + every,
+  return library.deviceWrite([{ table: 'Feeds', key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, Health: 'Fine', NextFetchAt: now + every,
     HttpETag: r.etag ?? was.etag ?? null, HttpLastModified: r.modified ?? was.modified ?? null } }]);
 }
 

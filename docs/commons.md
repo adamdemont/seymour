@@ -11,8 +11,9 @@ Seymour uses it this way (decided December 15, 2026):
   older format stops with "newer version" until it's cleared.
 - **New tables start from commons.** Before writing a new table, look for it: `npm run commons -- list <word>`
   and `npm run commons -- show <Table>`. Build an app-specific table only for something truly unique to Seymour.
-- **The feed core keeps its names for now.** Sources and Items (commons' Feeds and Posts) are big enough to move
-  in a change of their own; the table below records every commons match.
+- **The feed core uses commons' names** (library format 4, December 15): Feeds (was Sources, with FeedURL and
+  FeedFormat), Posts (was Items), PostTags (was ItemTags), PostBodies (was ItemBodies), FeedID and PostID
+  everywhere. Posts' own columns (Title, URL, Author for Name, PostURL, AuthorName) move next.
 - **Never edit commons from here.** Something every app would need goes on the "Missing from commons" list at the
   end, for Adam to add there.
 
@@ -115,12 +116,12 @@ Commons added all 13 things Seymour asked for. Seymour now uses each (library fo
 | Settings | Settings (Core) | Close: labels and defaults live in the app; values are JSON |
 | Categories | Categories (Taxonomy) | Close: plus Color, Position, Trash |
 | Tags | Tags (Taxonomy) | Close: plus Color, Note, Position |
-| Sources | Feeds (Feeds) | Close: Section and SourceKind for FeedType; plus Platform, Options, Rules, fetch health |
-| Items, ItemBodies | Posts (Feeds) | Close: split in two so lists stay fast |
+| Feeds | Feeds (Feeds) | Close: Section and SourceKind for FeedType; plus Platform, Options, Rules, fetch health |
+| Posts, PostBodies | Posts (Feeds) | Close: split in two so lists stay fast |
 | ArticleDetails, EventDetails, ThreadDetails, PostDetails, EpisodeDetails, VideoDetails | Posts | Partial: most section columns aren't in commons |
-| ItemTags | PostTags (Feeds) | Same |
+| PostTags | PostTags (Feeds) | Same |
 | FeedTags | FeedTags (Feeds) | From commons |
-| Sources.Rules, MutedWords | FeedRules (Feeds) | Close |
+| Feeds.Rules, MutedWords | FeedRules (Feeds) | Close |
 | UpNext, TagItemOrder | Lists, ListItems (Content) | Close |
 | SavedViews | SavedViews (App Platform) | From commons (Filters holds the whole view) |
 | People | People (People) | Close |

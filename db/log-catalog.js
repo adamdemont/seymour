@@ -31,7 +31,7 @@
 
 export const LEVELS = ['Normal', 'Debug', 'Warning', 'Error'];
 export const LEVEL_COLORS = { Normal: '#2F9E44', Debug: '#FCFF42', Warning: '#E17F0E', Error: '#D11515' };
-export const AREAS = ['Feeds', 'Items', 'Organize', 'Offline and storage', 'Sync', 'Downloads', 'Connections', 'Data', 'App'];
+export const AREAS = ['Feeds', 'Posts', 'Organize', 'Offline and storage', 'Sync', 'Downloads', 'Connections', 'Data', 'App'];
 
 const DAY = 24 * 60;
 
@@ -134,39 +134,39 @@ export const CATALOG = {
     resolved: 'Finished fetching older items for {feed}',
   },
 
-  /* ------------------------------------------------------------ Items */
-  'item.added-by-hand': { area: 'Items', level: 'Normal', message: 'Saved "{item}"' },
-  'items.marked': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Marked {count:item} as {state}' },
-  'items.deleted': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Moved {count:item} to the Trash' },
-  'items.cleaned-up': { area: 'Items', level: 'Normal', message: 'Deleted {count:item} older than {age} for good, as set in Storage settings' },
-  'items.refreshed': { area: 'Items', level: 'Normal', message: 'Fetched {platform}\'s details again for {count:item}, as its rules ask every 30 days[; {gone:item} no longer on {platform} kept only your own marks and notes]' },
-  'items.type-changed': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Changed {count:item} to {to}' },
-  'trash.restored': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Restored {count:thing} from the Trash' },
-  'trash.deleted': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Deleted {count:thing} from the Trash for good' },
-  'trash.emptied': { area: 'Items', level: 'Normal', message: 'Emptied the Trash: {count:thing} deleted for good[, freeing {size:size}]' },
+  /* ------------------------------------------------------------ Posts */
+  'item.added-by-hand': { area: 'Posts', level: 'Normal', message: 'Saved "{item}"' },
+  'items.marked': { area: 'Posts', level: 'Normal', fold: 10, adds: ['count'], message: 'Marked {count:item} as {state}' },
+  'items.deleted': { area: 'Posts', level: 'Normal', fold: 10, adds: ['count'], message: 'Moved {count:item} to the Trash' },
+  'items.cleaned-up': { area: 'Posts', level: 'Normal', message: 'Deleted {count:item} older than {age} for good, as set in Storage settings' },
+  'items.refreshed': { area: 'Posts', level: 'Normal', message: 'Fetched {platform}\'s details again for {count:item}, as its rules ask every 30 days[; {gone:item} no longer on {platform} kept only your own marks and notes]' },
+  'items.type-changed': { area: 'Posts', level: 'Normal', fold: 10, adds: ['count'], message: 'Changed {count:item} to {to}' },
+  'trash.restored': { area: 'Posts', level: 'Normal', fold: 10, adds: ['count'], message: 'Restored {count:thing} from the Trash' },
+  'trash.deleted': { area: 'Posts', level: 'Normal', fold: 10, adds: ['count'], message: 'Deleted {count:thing} from the Trash for good' },
+  'trash.emptied': { area: 'Posts', level: 'Normal', message: 'Emptied the Trash: {count:thing} deleted for good[, freeing {size:size}]' },
   'item.full-text-failed': {
-    area: 'Items', level: 'Warning', subject: 'site', clears: 'site-full-text-ok',
+    area: 'Posts', level: 'Warning', subject: 'site', clears: 'site-full-text-ok',
     message: 'Whole articles from {site} couldn\'t be fetched, so its items show the feed\'s summary',
     tip: 'The site blocks this or needs you to sign in. Opening an item\'s original always works; if it keeps happening, turn off whole articles for that feed.',
     fixes: [['open-original', 'Open the original'], ['feed-settings', 'Feed settings']],
     resolved: 'Whole articles from {site} can be fetched again',
   },
   'episode.unplayable': {
-    area: 'Items', level: 'Warning', subject: 'item', clears: 'episode-played',
+    area: 'Posts', level: 'Warning', subject: 'item', clears: 'episode-played',
     message: '"{item}" couldn\'t play: {reason}',
     tip: 'The podcast\'s server didn\'t send the audio, or this browser can\'t play its format. Plain-http episodes already go through Seymour\'s server; the episode\'s own page may have another way to listen.',
     fixes: [['open-original', 'Open the original']],
     resolved: '"{item}" plays again',
   },
   'video.unplayable': {
-    area: 'Items', level: 'Warning', subject: 'item', clears: 'video-played',
+    area: 'Posts', level: 'Warning', subject: 'item', clears: 'video-played',
     message: '"{item}" can\'t play inside Seymour: {reason}',
     tip: 'Some videos only play on YouTube itself: their owners turn off playing elsewhere, or they\'re removed, private or limited by age or country. It may still play there.',
     fixes: [['open-original', 'Open on YouTube']],
     resolved: '"{item}" plays again',
   },
   'item.link-dead': {
-    area: 'Items', level: 'Warning', subject: 'item', clears: 'item-link-ok',
+    area: 'Posts', level: 'Warning', subject: 'item', clears: 'item-link-ok',
     message: 'The link for "{item}" no longer works ({status})',
     tip: 'The page was moved or removed. The Wayback Machine may have a saved copy.',
     fixes: [['open-archived', 'Open a saved copy']],

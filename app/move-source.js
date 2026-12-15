@@ -2,7 +2,7 @@
 // Articles by mistake). The source takes the new section, and its feed is read again and
 // stored in that section under the same keys, so what you did with its items (read,
 // favorites, positions, notes, tags) stays with them (sync/merge.js: a newer put changes
-// the fixed columns, a deliberate change is kept). Items the feed no longer lists can't be
+// the fixed columns, a deliberate change is kept). Posts the feed no longer lists can't be
 // made into the new section's kind (an old post has no audio), so the ones that are yours
 // stay where they are, and the rest go to the Trash (restorable for 30 days).
 
@@ -24,10 +24,10 @@ export async function moveSource(s, to) {
   const r = await fetchFeed({ url: s.address });
   if (!r.ok) return { ok: false, code: r.code ?? 'unreachable' };
   const now = Date.now();
-  await library.change([{ o: 'put', t: 'Sources', k: s.key, v: { Section: SECTION[to], SourceKind: KIND[to] }, again: true }]);
+  await library.change([{ o: 'put', t: 'Feeds', k: s.key, v: { Section: SECTION[to], SourceKind: KIND[to] }, again: true }]);
   const moved = await storeNew({ key: s.key, section: to, kind: KIND[to], name: s.name, address: s.address, platform: s.platform ?? null, platformId: s.platformId ?? null }, r.feed, now, { again: true });
   const left = /** @type {{ key: string, yours: number }[]} */ (await library.query('source.left', { key: s.key, section: SECTION[to] }));
   const goes = left.filter((x) => !x.yours);
-  if (goes.length) await library.change(goes.flatMap((x) => store.trash('Items', x.key, now)));
+  if (goes.length) await library.change(goes.flatMap((x) => store.trash('Posts', x.key, now)));
   return { ok: true, moved, kept: left.length - goes.length, trashed: goes.length };
 }

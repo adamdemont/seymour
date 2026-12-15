@@ -5,9 +5,9 @@
 // on every device. Slice R2 wires it to the worker; the tests run it through two devices.
 //
 // What's worked out on the way in, so it never has to be worked out per query: the page
-// address as Mentions matches it (Items.URLKey), the links in the text (ItemBodies.Links),
-// the same story from another source (Items.StoryHash). The source's filing isn't sent:
-// each device works it out from the source (Items.SourceCategoryID), so devices that get
+// address as Mentions matches it (Posts.URLKey), the links in the text (PostBodies.Links),
+// the same story from another source (Posts.StoryHash). The source's filing isn't sent:
+// each device works it out from the source (Posts.SourceCategoryID), so devices that get
 // changes in different orders still agree.
 
 import { keyFor, randomKey, storyHash } from '../keys.js';
@@ -52,8 +52,8 @@ export async function followSource(s) {
   const key = await keyFor.feed(s.address);
   return {
     key,
-    changes: [{ o: 'put', t: 'Sources', k: key, v: {
-      Section: s.section, SourceKind: s.kind, Name: s.name, Address: s.address, Format: s.format, WebsiteURL: s.website ?? null,
+    changes: [{ o: 'put', t: 'Feeds', k: key, v: {
+      Section: s.section, SourceKind: s.kind, Name: s.name, FeedURL: s.address, FeedFormat: s.format, WebsiteURL: s.website ?? null,
       Platform: s.platform ?? null, PlatformID: s.platformId ?? null, ImageURL: s.imageUrl ?? null, CategoryID: s.categoryKey ?? null,
       FetchScope: s.fetchScope ?? 'Only new', FetchLatest: s.fetchLatest ?? null, CreatedAt: s.now,
     } }],
@@ -62,10 +62,10 @@ export async function followSource(s) {
 
 /** Following, Paused (kept, not checked) or Muted (kept, left out of counts) (0.4.6). */
 export const sourceStatus = (/** @type {string | string[]} */ keys, /** @type {'Following' | 'Paused' | 'Muted'} */ status) =>
-  [/** @type {Change} */ ({ o: 'set', t: 'Sources', ...many(keys), v: { Status: status } })];
+  [/** @type {Change} */ ({ o: 'set', t: 'Feeds', ...many(keys), v: { Status: status } })];
 
 /** Unfollowing: the source goes to the Trash with its items, except favorites (0.9.2). */
-export const unfollow = (/** @type {string} */ sourceKey, /** @type {number} */ now) => /** @type {Change[]} */ ([{ o: 'set', t: 'Sources', k: sourceKey, v: { TrashedAt: now, TrashedWith: null } }]);
+export const unfollow = (/** @type {string} */ sourceKey, /** @type {number} */ now) => /** @type {Change[]} */ ([{ o: 'set', t: 'Feeds', k: sourceKey, v: { TrashedAt: now, TrashedWith: null } }]);
 
 /** Filing a source files its items, except those you filed yourself (a trigger on each device). */
 /**
@@ -81,10 +81,10 @@ export function editSource(sourceKey, v) {
   if (v.checkEvery !== undefined) out.CheckEveryMinutes = v.checkEvery;
   if (v.options !== undefined) out.Options = v.options && Object.keys(v.options).length ? JSON.stringify(v.options) : null;
   if (v.rules !== undefined) out.Rules = v.rules && Object.keys(v.rules).length ? JSON.stringify(v.rules) : null;
-  return /** @type {Change[]} */ ([{ o: 'set', t: 'Sources', k: sourceKey, v: out }]);
+  return /** @type {Change[]} */ ([{ o: 'set', t: 'Feeds', k: sourceKey, v: out }]);
 }
 
-export const fileSource = (/** @type {string} */ sourceKey, /** @type {string | null} */ categoryKey) => [{ o: 'set', t: 'Sources', k: sourceKey, v: { CategoryID: categoryKey } }];
+export const fileSource = (/** @type {string} */ sourceKey, /** @type {string | null} */ categoryKey) => [{ o: 'set', t: 'Feeds', k: sourceKey, v: { CategoryID: categoryKey } }];
 
 /* ------------------------------------------------------------------ items from a source */
 
@@ -111,14 +111,14 @@ export async function storeFetched(source, f, now) {
   const table = DETAIL_TABLE[source.section];
   /** @type {Record<string, any>} */
   const v = {
-    SourceID: source.key, Section: source.section, Kind: f.kind ?? DEFAULT_KIND[source.section], Title: f.title, Author: f.author ?? null,
+    FeedID: source.key, Section: source.section, Kind: f.kind ?? DEFAULT_KIND[source.section], Title: f.title, Author: f.author ?? null,
     URL: f.url ?? null, URLKey: page, PublishedAt: f.publishedAt, ChangedAt: f.changedAt ?? null,
     StoryHash: page ? await storyHash(page) : null, IsSensitive: bool(f.sensitive), TrackersRemoved: f.trackersRemoved ?? 0,
     AddedBy: 'Source', OriginItemID: null, CreatedAt: now,
-    'ItemBodies.ExternalID': f.externalId, 'ItemBodies.Summary': f.summary ?? null, 'ItemBodies.Content': f.content ?? null,
-    'ItemBodies.ImageURL': f.imageUrl ?? null, 'ItemBodies.Media': json(f.media), 'ItemBodies.Language': f.language ?? null,
-    'ItemBodies.CommentsURL': f.commentsUrl ?? null,
-    'ItemBodies.Links': JSON.stringify(linksIn(`${f.summary ?? ''}${f.content ?? ''}`, f.url ?? null)),
+    'PostBodies.ExternalID': f.externalId, 'PostBodies.Summary': f.summary ?? null, 'PostBodies.Content': f.content ?? null,
+    'PostBodies.ImageURL': f.imageUrl ?? null, 'PostBodies.Media': json(f.media), 'PostBodies.Language': f.language ?? null,
+    'PostBodies.CommentsURL': f.commentsUrl ?? null,
+    'PostBodies.Links': JSON.stringify(linksIn(`${f.summary ?? ''}${f.content ?? ''}`, f.url ?? null)),
   };
   // A column the source didn't send is left out: the put then carries the schema's default
   // for it (0 for a flag), the same on every device.
@@ -131,7 +131,7 @@ export async function storeFetched(source, f, now) {
   if (source.section === 'Podcasts' && !v['EpisodeDetails.AudioURL']) throw new Error('An episode needs AudioURL');
   if (source.section === 'Videos' && !(v['VideoDetails.Platform'] && v['VideoDetails.VideoID'])) throw new Error('A video needs Platform and VideoID');
   if (source.section === 'Social' && !(v['PostDetails.Network'] && v['PostDetails.Account'])) throw new Error('A post needs Network and Account');
-  return { key, change: { o: 'put', t: 'Items', k: key, v } };
+  return { key, change: { o: 'put', t: 'Posts', k: key, v } };
 }
 
 /**
@@ -147,11 +147,11 @@ export async function addArticle(a) {
   const page = urlKey(a.url);
   const html = a.html ?? null;
   /** @type {Change[]} */
-  const changes = [{ o: 'put', t: 'Items', k: key, v: {
-    SourceID: null, Section: 'Articles', Kind: 'Post', Title: a.title, Author: a.author ?? null, URL: a.url, URLKey: page,
+  const changes = [{ o: 'put', t: 'Posts', k: key, v: {
+    FeedID: null, Section: 'Articles', Kind: 'Post', Title: a.title, Author: a.author ?? null, URL: a.url, URLKey: page,
     PublishedAt: a.publishedAt ?? a.now, StoryHash: page ? await storyHash(page) : null, AddedBy: 'You', OriginItemID: null, CreatedAt: a.now,
-    'ItemBodies.ExternalID': a.url, 'ItemBodies.Summary': a.excerpt ?? null, 'ItemBodies.Content': html, 'ItemBodies.ImageURL': a.imageUrl ?? null,
-    'ItemBodies.Links': JSON.stringify(linksIn(html ?? '', a.url)),
+    'PostBodies.ExternalID': a.url, 'PostBodies.Summary': a.excerpt ?? null, 'PostBodies.Content': html, 'PostBodies.ImageURL': a.imageUrl ?? null,
+    'PostBodies.Links': JSON.stringify(linksIn(html ?? '', a.url)),
     'ArticleDetails.WordCount': a.words || null, 'ArticleDetails.HasImages': /<img\b/i.test(html ?? '') || !!a.imageUrl ? 1 : 0,
   } }];
   if (a.favorite) changes.push(...favorite(key, a.now));
@@ -168,7 +168,7 @@ export async function addArticle(a) {
  */
 export async function addPost(f, now) {
   const { key, change } = await storeFetched({ key: 'you:social', section: 'Social' }, f, now);
-  /** @type {any} */ (change).v = { .../** @type {any} */ (change).v, SourceID: null, AddedBy: 'You' };
+  /** @type {any} */ (change).v = { .../** @type {any} */ (change).v, FeedID: null, AddedBy: 'You' };
   return { key, changes: [change] };
 }
 
@@ -180,7 +180,7 @@ export async function addPost(f, now) {
  */
 export async function addKept(section, f, now) {
   const { key, change } = await storeFetched({ key: `you:${section.toLowerCase()}`, section }, f, now);
-  /** @type {any} */ (change).v = { .../** @type {any} */ (change).v, SourceID: null, AddedBy: 'You' };
+  /** @type {any} */ (change).v = { .../** @type {any} */ (change).v, FeedID: null, AddedBy: 'You' };
   return { key, changes: [change] };
 }
 
@@ -197,10 +197,10 @@ export async function addThread(x) {
   const page = urlKey(x.url);
   const html = x.html ?? null;
   /** @type {Change[]} */
-  const changes = [{ o: 'put', t: 'Items', k: key, v: {
-    SourceID: null, Section: 'Forums', Kind: 'Thread', Title: x.title, Author: x.author ?? null, URL: x.url, URLKey: page,
+  const changes = [{ o: 'put', t: 'Posts', k: key, v: {
+    FeedID: null, Section: 'Forums', Kind: 'Thread', Title: x.title, Author: x.author ?? null, URL: x.url, URLKey: page,
     PublishedAt: x.publishedAt ?? x.now, StoryHash: page ? await storyHash(page) : null, AddedBy: 'You', OriginItemID: null, CreatedAt: x.now,
-    'ItemBodies.ExternalID': x.url, 'ItemBodies.Content': html, 'ItemBodies.Links': JSON.stringify(linksIn(html ?? '', x.url)),
+    'PostBodies.ExternalID': x.url, 'PostBodies.Content': html, 'PostBodies.Links': JSON.stringify(linksIn(html ?? '', x.url)),
     'ThreadDetails.Forum': x.forum ?? null, 'ThreadDetails.Board': x.board ?? null, 'ThreadDetails.Replies': x.replies ?? 0,
     'ThreadDetails.LastActivityAt': x.lastActivityAt ?? x.publishedAt ?? x.now, 'ThreadDetails.IsSolved': x.solution ? 1 : 0,
     ...(x.solution ? { 'ThreadDetails.AnswerPostID': x.solution } : {}),
@@ -231,11 +231,11 @@ export const removeMutedWord = (/** @type {string} */ key) => /** @type {Change[
 export async function addEpisode(e) {
   const key = randomKey();
   const page = urlKey(e.pageUrl ?? e.audioUrl);
-  return { key, changes: [{ o: 'put', t: 'Items', k: key, v: {
-    SourceID: null, Section: 'Podcasts', Kind: 'Full', Title: e.title, Author: e.author ?? null, URL: e.pageUrl ?? null, URLKey: page,
+  return { key, changes: [{ o: 'put', t: 'Posts', k: key, v: {
+    FeedID: null, Section: 'Podcasts', Kind: 'Full', Title: e.title, Author: e.author ?? null, URL: e.pageUrl ?? null, URLKey: page,
     PublishedAt: e.publishedAt ?? e.now, StoryHash: page ? await storyHash(page) : null, AddedBy: 'You', OriginItemID: null, CreatedAt: e.now,
-    'ItemBodies.ExternalID': e.audioUrl, 'ItemBodies.Summary': null, 'ItemBodies.Content': e.html ?? null, 'ItemBodies.ImageURL': e.imageUrl ?? null,
-    'ItemBodies.Links': JSON.stringify(linksIn(e.html ?? '', e.pageUrl ?? null)),
+    'PostBodies.ExternalID': e.audioUrl, 'PostBodies.Summary': null, 'PostBodies.Content': e.html ?? null, 'PostBodies.ImageURL': e.imageUrl ?? null,
+    'PostBodies.Links': JSON.stringify(linksIn(e.html ?? '', e.pageUrl ?? null)),
     'EpisodeDetails.AudioURL': e.audioUrl, 'EpisodeDetails.AudioType': e.audioType ?? null, 'EpisodeDetails.DurationSeconds': e.duration ?? null,
   } }] };
 }
@@ -253,28 +253,28 @@ export async function addEvent(e) {
   const key = randomKey();
   const page = urlKey(e.url ?? null);
   /** @type {Record<string, any>} */ const v = {
-    SourceID: null, Section: 'Events', Kind: 'Event', Title: e.title, URL: e.url ?? null, URLKey: page, PublishedAt: e.now,
+    FeedID: null, Section: 'Events', Kind: 'Event', Title: e.title, URL: e.url ?? null, URLKey: page, PublishedAt: e.now,
     StoryHash: page ? await storyHash(page) : null, AddedBy: 'You', OriginItemID: null, CreatedAt: e.now,
-    'ItemBodies.ExternalID': e.uid ?? e.url ?? `event:${key}`, 'ItemBodies.Summary': e.summary ?? null, 'ItemBodies.ImageURL': e.imageUrl ?? null,
+    'PostBodies.ExternalID': e.uid ?? e.url ?? `event:${key}`, 'PostBodies.Summary': e.summary ?? null, 'PostBodies.ImageURL': e.imageUrl ?? null,
     'EventDetails.StartsAt': e.startsAt, 'EventDetails.EndsAt': e.endsAt ?? null, 'EventDetails.IsAllDay': e.allDay ? 1 : 0,
   };
   const optional = { TimeZone: e.zone, Place: e.place, Address: e.address, OnlineURL: e.onlineUrl, Organizer: e.organizer, Cost: e.cost, Status: e.status, Recurrence: e.recurrence };
   for (const [col, value] of Object.entries(optional)) if (value != null) v[`EventDetails.${col}`] = value;
-  return { key, changes: [{ o: 'put', t: 'Items', k: key, v }] };
+  return { key, changes: [{ o: 'put', t: 'Posts', k: key, v }] };
 }
 
 /**
  * An event you added, changed (Edit on its page): its title, when, where, notes and repeat.
- * A put, as a checked source's item is written again, since its notes (ItemBodies) are only
+ * A put, as a checked source's item is written again, since its notes (PostBodies) are only
  * ever written whole; what you said about it (Going, a favorite, reminders) is in columns
  * it leaves alone, and its key, link and when it was added stay as they were.
  * @param {string} key
  * @param {{ title: string, startsAt: number, endsAt: number | null, allDay: boolean, zone: string | null, place: string | null, summary: string | null, recurrence: string | null }} e
  * @param {{ createdAt: number, publishedAt: number, externalId: string, url: string | null }} was what it was added with, kept
  */
-export const editEvent = (key, e, was) => /** @type {Change[]} */ ([{ o: 'put', t: 'Items', k: key, v: {
-  SourceID: null, Section: 'Events', Kind: 'Event', Title: e.title, URL: was.url, AddedBy: 'You', PublishedAt: was.publishedAt, CreatedAt: was.createdAt,
-  'ItemBodies.ExternalID': was.externalId, 'ItemBodies.Summary': e.summary,
+export const editEvent = (key, e, was) => /** @type {Change[]} */ ([{ o: 'put', t: 'Posts', k: key, v: {
+  FeedID: null, Section: 'Events', Kind: 'Event', Title: e.title, URL: was.url, AddedBy: 'You', PublishedAt: was.publishedAt, CreatedAt: was.createdAt,
+  'PostBodies.ExternalID': was.externalId, 'PostBodies.Summary': e.summary,
   'EventDetails.StartsAt': e.startsAt, 'EventDetails.EndsAt': e.endsAt, 'EventDetails.IsAllDay': e.allDay ? 1 : 0,
   'EventDetails.TimeZone': e.zone, 'EventDetails.Place': e.place, 'EventDetails.Recurrence': e.recurrence,
 } }]);
@@ -288,9 +288,9 @@ export const editEvent = (key, e, was) => /** @type {Change[]} */ ([{ o: 'put', 
 export function occasion(o) {
   // One made for you by a switch has a key from where it came from, so every device makes the same one.
   const key = o.key ?? randomKey();
-  return { key, change: /** @type {Change} */ ({ o: 'put', t: 'Items', k: key, v: {
-    SourceID: null, Section: 'Events', Kind: 'Occasion', Title: o.title, PublishedAt: o.now, AddedBy: 'Occasion', OriginItemID: o.originKey, CreatedAt: o.now,
-    'ItemBodies.ExternalID': o.externalId ?? `occasion:${key}`, 'EventDetails.StartsAt': o.startsAt, 'EventDetails.EndsAt': o.endsAt ?? null,
+  return { key, change: /** @type {Change} */ ({ o: 'put', t: 'Posts', k: key, v: {
+    FeedID: null, Section: 'Events', Kind: 'Occasion', Title: o.title, PublishedAt: o.now, AddedBy: 'Occasion', OriginItemID: o.originKey, CreatedAt: o.now,
+    'PostBodies.ExternalID': o.externalId ?? `occasion:${key}`, 'EventDetails.StartsAt': o.startsAt, 'EventDetails.EndsAt': o.endsAt ?? null,
     'EventDetails.IsAllDay': o.allDay ? 1 : 0, 'EventDetails.Place': o.place ?? null, 'EventDetails.OnlineURL': o.onlineUrl ?? null,
   } }) };
 }
@@ -301,7 +301,7 @@ export const occasionKey = (kind, originKey) => keyFor.item(`occasion:${kind}`, 
 /* ------------------------------------------------------------------ what you do with items */
 
 const many = (/** @type {string | string[]} */ keys) => (Array.isArray(keys) ? (keys.length === 1 ? { k: keys[0] } : { ks: keys }) : { k: keys });
-const setItems = (/** @type {string | string[]} */ keys, /** @type {Record<string, any>} */ v) => [{ o: /** @type {const} */ ('set'), t: 'Items', ...many(keys), v }];
+const setItems = (/** @type {string | string[]} */ keys, /** @type {Record<string, any>} */ v) => [{ o: /** @type {const} */ ('set'), t: 'Posts', ...many(keys), v }];
 
 /** Read, played or watched; at = null for unread. One change however many items. */
 export const markRead = (/** @type {string | string[]} */ keys, /** @type {number | null} */ at) => setItems(keys, { ReadAt: at });
@@ -350,7 +350,7 @@ export const threadsRead = (threads, at) => threads.flatMap((x) => setItems(x.ke
 export function threadCounted(stored, c) {
   const { Key: key, ...v } = stored;
   for (const k of Object.keys(v)) if (v[k] === null) delete v[k];
-  return { o: 'put', t: 'Items', k: key, v: { ...v, 'ThreadDetails.Replies': c.replies, 'ThreadDetails.IsSolved': c.solution ? 1 : 0,
+  return { o: 'put', t: 'Posts', k: key, v: { ...v, 'ThreadDetails.Replies': c.replies, 'ThreadDetails.IsSolved': c.solution ? 1 : 0,
     ...(c.solution ? { 'ThreadDetails.AnswerPostID': c.solution } : {}), ...(c.lastActivityAt ? { 'ThreadDetails.LastActivityAt': c.lastActivityAt } : {}) } };
 }
 
@@ -363,7 +363,7 @@ const toggle = (/** @type {string} */ t, /** @type {string} */ k, /** @type {boo
   // device that had the row switched off with the old values (the random runs found it).
   ? [{ o: 'put', t, k, v: { CreatedAt: now, ...extra } }, { o: 'set', t, k, v: { present: true } }, ...(Object.keys(extra).length ? [{ o: 'set', t, k, v: extra }] : [])]
   : [{ o: 'set', t, k, v: { present: false } }]);
-export const tagItem = (/** @type {string} */ itemKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('ItemTags', `${itemKey} ${tagKey}`, on, now);
+export const tagItem = (/** @type {string} */ itemKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('PostTags', `${itemKey} ${tagKey}`, on, now);
 export const tagSource = (/** @type {string} */ sourceKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('FeedTags', `${sourceKey} ${tagKey}`, on, now);
 /** A favorite's place in your order for a tag (its page's Mixed view). @param {string} tagKey @param {string} itemKey @param {string} position @param {boolean} exists */
 export const orderInTag = (tagKey, itemKey, position, exists, now = Date.now()) => (exists
@@ -390,7 +390,7 @@ export function rate(itemKey, stars, exists, now) {
 /** Watched again (ItemViewings, 11.15): a movie or special on another day. @param {string} itemKey @param {number} at @param {number} now */
 export function watchedAgain(itemKey, at, now) {
   const key = randomKey();
-  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'ItemViewings', k: key, v: { ItemID: itemKey, WatchedAt: at, RemovedAt: null, CreatedAt: now } }]) };
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'ItemViewings', k: key, v: { PostID: itemKey, WatchedAt: at, RemovedAt: null, CreatedAt: now } }]) };
 }
 /** A time watched again taken off, or put back (at null). @param {string} key @param {number | null} at */
 export const removeViewing = (key, at) => /** @type {Change[]} */ ([{ o: 'set', t: 'ItemViewings', k: key, v: { RemovedAt: at } }]);
@@ -416,9 +416,9 @@ export function trash(/** @type {string} */ table, /** @type {string} */ key, /*
   }
   return out;
 }
-const TRASHED_WITH = new Set(['Categories', 'Sources', 'Items', 'Tasks']);
+const TRASHED_WITH = new Set(['Categories', 'Feeds', 'Posts', 'Tasks']);
 /** Several items into the Trash at once, each on its own (the most kept from a source, 12.15). @param {string[]} keys @param {number} now */
-export const trashItems = (keys, now) => (keys.length ? /** @type {Change[]} */ ([{ o: 'set', t: 'Items', ...many(keys), v: { TrashedAt: now, TrashedWith: null } }]) : []);
+export const trashItems = (keys, now) => (keys.length ? /** @type {Change[]} */ ([{ o: 'set', t: 'Posts', ...many(keys), v: { TrashedAt: now, TrashedWith: null } }]) : []);
 /** Restoring and emptying, from what db/v2/trash.js changed on this device: sets and deletes for the rest. */
 export const restored = (/** @type {Record<string, string[]>} */ byTable) => Object.entries(byTable).map(([t, keys]) =>
   /** @type {Change} */ ({ o: 'set', t, ...many(keys), v: TRASHED_WITH.has(t) ? { TrashedAt: null, TrashedWith: null } : { TrashedAt: null } }));
@@ -448,7 +448,7 @@ export async function answerPerson(a) {
   const value = identityValue(a.value);
   const sourceKey = a.kind === 'Byline' || a.kind === 'Channel' ? a.sourceKey ?? null : null;
   const k = await identityKey(a.kind, value, sourceKey);
-  changes.push({ o: 'put', t: 'PersonIdentities', k, v: { Kind: a.kind, Value: value, SourceID: sourceKey, PersonID: personKey, Answer: a.answer, CreatedAt: a.now } },
+  changes.push({ o: 'put', t: 'PersonIdentities', k, v: { Kind: a.kind, Value: value, FeedID: sourceKey, PersonID: personKey, Answer: a.answer, CreatedAt: a.now } },
     // A changed mind on another device is newer than the put: the answer is its own group.
     { o: 'set', t: 'PersonIdentities', k, v: { PersonID: personKey, Answer: a.answer } });
   return { personKey, changes };
@@ -527,7 +527,7 @@ export function editTaxonomy(/** @type {'Categories' | 'Tags'} */ table, /** @ty
 export function addMoment(m) {
   const key = randomKey();
   return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'Highlights', k: key, v: {
-    Kind: m.kind, ItemID: m.itemKey ?? null, SourceID: m.sourceKey ?? null, Quote: m.quote ?? null, Note: m.note ?? null,
+    Kind: m.kind, PostID: m.itemKey ?? null, FeedID: m.sourceKey ?? null, Quote: m.quote ?? null, Note: m.note ?? null,
     Anchor: json(m.anchor), AtSeconds: m.atSeconds ?? null, Color: m.color ?? null, CreatedAt: m.now,
   } })] };
 }
@@ -843,7 +843,7 @@ export const watched = (keys, at, listed = true) => [...markRead(keys, at), ...(
 
 /* ------------------------------------------------------------------ journal */
 
-const JOURNAL_TARGETS = ['Items', 'People', 'Tasks', 'Projects', 'Sources'];
+const JOURNAL_TARGETS = ['Posts', 'People', 'Tasks', 'Projects', 'Feeds'];
 const day = (/** @type {string} */ d) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error(`Not a day: ${d}`); return d; };
 
 /**
@@ -887,7 +887,7 @@ export const tagJournal = (/** @type {string} */ entryKey, /** @type {string} */
  * @param {{ itemKey: string, title: string, quote?: string | null, date: string, now: number }} w
  */
 export const writeAbout = (w) => addJournalEntry({ date: w.date, title: null, status: 'Draft', now: w.now,
-  body: w.quote ? `> ${w.quote.replace(/\n/g, '\n> ')}\n\n` : '', links: [{ table: 'Items', key: w.itemKey }] });
+  body: w.quote ? `> ${w.quote.replace(/\n/g, '\n> ')}\n\n` : '', links: [{ table: 'Posts', key: w.itemKey }] });
 
 /* ------------------------------------------------------------------ changed on two devices (R16) */
 

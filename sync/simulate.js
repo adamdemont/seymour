@@ -48,11 +48,11 @@ const next = (k) => `${k}+`;
 // An item as its source sends it (db/v2/store.js storeFetched). The source sometimes
 // changes it later (version): sent again as a newer put.
 function fetched(d, s, n, version = 0) {
-  const section = d.db.selectValue('SELECT Section FROM Sources WHERE Key = ?', [s]);
+  const section = d.db.selectValue('SELECT Section FROM Feeds WHERE Key = ?', [s]);
   const kind = SECTIONS.find((x) => x[0] === section)?.[2] ?? 'Post';
   return {
-    SourceID: s, Section: section, Kind: kind, Title: `Item ${n} of ${s}`, PublishedAt: 1_000_000 + n,
-    'ItemBodies.ExternalID': `guid-${n}`, 'ItemBodies.Content': `<p>Text of item ${n} cafe${version ? ` version ${version}` : ''}</p>`,
+    FeedID: s, Section: section, Kind: kind, Title: `Item ${n} of ${s}`, PublishedAt: 1_000_000 + n,
+    'PostBodies.ExternalID': `guid-${n}`, 'PostBodies.Content': `<p>Text of item ${n} cafe${version ? ` version ${version}` : ''}</p>`,
     ...(section === 'Forums' ? { 'ThreadDetails.Replies': version } : { 'ArticleDetails.CommentCount': version }),
   };
 }
@@ -61,8 +61,8 @@ const trash = (on, withKey = null) => ({ TrashedAt: on ? 4_000 : null, TrashedWi
 // One random change on device d, of the kinds the app makes, on rows d can see. Also
 // drives syncer.test.js's devices, which sync through a folder instead.
 export function act(d, r, stats) {
-  const sources = keys(d, 'SELECT Key FROM Sources');
-  const items = keys(d, 'SELECT Key FROM Items');
+  const sources = keys(d, 'SELECT Key FROM Feeds');
+  const items = keys(d, 'SELECT Key FROM Posts');
   const cats = keys(d, 'SELECT Key FROM Categories WHERE ParentID IS NULL');
   const allCats = keys(d, 'SELECT Key FROM Categories');
   const tags = keys(d, 'SELECT Key FROM Tags');
@@ -73,12 +73,12 @@ export function act(d, r, stats) {
   if (roll < 8 || !sources.length) {
     // Following: the key comes from the address, so two devices that follow it make one source.
     const i = r.int(URLS.length);
-    if (d.db.selectValue('SELECT count(*) FROM Sources WHERE Address = ?', [URLS[i]])) return;
+    if (d.db.selectValue('SELECT count(*) FROM Feeds WHERE FeedURL = ?', [URLS[i]])) return;
     let k = `S${i}`;
-    while (dead(d, 'Sources', k)) k = next(k);
-    if (known(d, 'Sources', k)) return;
+    while (dead(d, 'Feeds', k)) k = next(k);
+    if (known(d, 'Feeds', k)) return;
     const [section, kind] = SECTIONS[i % 2];
-    d.put('Sources', k, { Section: section, SourceKind: kind, Name: `Source ${i}`, Address: URLS[i], Format: 'RSS', CategoryID: allCats.length && r.chance(0.5) ? r.pick(allCats) : null });
+    d.put('Feeds', k, { Section: section, SourceKind: kind, Name: `Source ${i}`, FeedURL: URLS[i], FeedFormat: 'RSS', CategoryID: allCats.length && r.chance(0.5) ? r.pick(allCats) : null });
     did('follow');
   } else if (roll < 26) {
     // Fetching: items get the same key on every device, so two devices often add the same one.
@@ -86,31 +86,31 @@ export function act(d, r, stats) {
     for (let m = 1 + r.int(4); m > 0; m -= 1) {
       const n = r.int(20);
       const k = `${s}.${n}`;
-      if (dead(d, 'Items', k)) { did('fetched but deleted'); continue; }
-      if (known(d, 'Items', k) || exists(d, 'Items', k) || held(d, 'Items', k)) {
-        if (r.chance(0.15)) { d.put('Items', k, fetched(d, s, n, 1 + r.int(3))); did('source changed an item'); }
+      if (dead(d, 'Posts', k)) { did('fetched but deleted'); continue; }
+      if (known(d, 'Posts', k) || exists(d, 'Posts', k) || held(d, 'Posts', k)) {
+        if (r.chance(0.15)) { d.put('Posts', k, fetched(d, s, n, 1 + r.int(3))); did('source changed an item'); }
         continue;
       }
-      d.put('Items', k, fetched(d, s, n));
+      d.put('Posts', k, fetched(d, s, n));
       did('fetch');
     }
   } else if (roll < 34 && items.length) {
-    d.set('Items', r.pick(items), { ReadAt: r.chance(0.7) ? 1_000 + r.int(1000) : null }); did('read');
+    d.set('Posts', r.pick(items), { ReadAt: r.chance(0.7) ? 1_000 + r.int(1000) : null }); did('read');
   } else if (roll < 37 && sources.length) {
-    const ks = keys(d, 'SELECT i.Key FROM Items i JOIN Sources s ON s.ID = i.SourceID WHERE s.Key = ? AND i.ReadAt IS NULL', [r.pick(sources)]);
-    if (ks.length) { d.set('Items', ks, { ReadAt: 5_000 }); did('mark many read'); }
+    const ks = keys(d, 'SELECT i.Key FROM Posts i JOIN Feeds s ON s.ID = i.FeedID WHERE s.Key = ? AND i.ReadAt IS NULL', [r.pick(sources)]);
+    if (ks.length) { d.set('Posts', ks, { ReadAt: 5_000 }); did('mark many read'); }
   } else if (roll < 42 && items.length) {
     const k = r.pick(items);
     const which = r.int(6);
-    if (which === 0) d.set('Items', k, { FavoritedAt: r.chance(0.5) ? 7 : null });
-    else if (which === 1) d.set('Items', k, { DoneAt: r.chance(0.5) ? 8 : null });
-    else if (which === 2) for (let n = 1 + r.int(4); n > 0; n -= 1) d.set('Items', k, { Progress: r.int(3000), ProgressAt: 9 + n }); // listening
-    else if (which === 3) d.set('Items', k, { MutedAt: r.chance(0.5) ? 10 : null });
-    else if (which === 4) d.set('Items', k, { 'ItemBodies.FullContent': `<p>Whole article ${r.id()}</p>`, 'ArticleDetails.WordCount': r.int(4000) });
-    else d.set('Items', k, { Title: `Retitled ${r.id()}`, Author: 'Someone' });
+    if (which === 0) d.set('Posts', k, { FavoritedAt: r.chance(0.5) ? 7 : null });
+    else if (which === 1) d.set('Posts', k, { DoneAt: r.chance(0.5) ? 8 : null });
+    else if (which === 2) for (let n = 1 + r.int(4); n > 0; n -= 1) d.set('Posts', k, { Progress: r.int(3000), ProgressAt: 9 + n }); // listening
+    else if (which === 3) d.set('Posts', k, { MutedAt: r.chance(0.5) ? 10 : null });
+    else if (which === 4) d.set('Posts', k, { 'PostBodies.FullContent': `<p>Whole article ${r.id()}</p>`, 'ArticleDetails.WordCount': r.int(4000) });
+    else d.set('Posts', k, { Title: `Retitled ${r.id()}`, Author: 'Someone' });
     did('item change');
   } else if (roll < 48 && items.length) {
-    d.set('Items', r.pick(items), { CategoryID: allCats.length && r.chance(0.8) ? r.pick(allCats) : null, FiledBy: 'You' }); did('file');
+    d.set('Posts', r.pick(items), { CategoryID: allCats.length && r.chance(0.8) ? r.pick(allCats) : null, FiledBy: 'You' }); did('file');
   } else if (roll < 53) {
     // Categories: keys from parent and name, so two devices making the same one merge.
     if (r.chance(0.5) || !cats.length) {
@@ -146,9 +146,9 @@ export function act(d, r, stats) {
     const on = r.chance(0.6);
     d.set('Categories', k, trash(on));
     const filed = on
-      ? keys(d, 'SELECT i.Key FROM Items i JOIN Categories c ON c.ID = i.CategoryID WHERE c.Key = ? AND i.TrashedAt IS NULL', [k])
-      : keys(d, 'SELECT Key FROM Items WHERE TrashedWith = ?', [k]);
-    if (filed.length && r.chance(0.5)) d.set('Items', filed, trash(on, k));
+      ? keys(d, 'SELECT i.Key FROM Posts i JOIN Categories c ON c.ID = i.CategoryID WHERE c.Key = ? AND i.TrashedAt IS NULL', [k])
+      : keys(d, 'SELECT Key FROM Posts WHERE TrashedWith = ?', [k]);
+    if (filed.length && r.chance(0.5)) d.set('Posts', filed, trash(on, k));
     did('category to the Trash or back');
   } else if (roll < 59 && allCats.length) {
     d.del('Categories', r.pick(allCats)); did('delete category');
@@ -164,8 +164,8 @@ export function act(d, r, stats) {
   } else if (roll < 70 && items.length && tags.length) {
     // Tagging: created once, then switched on and off.
     const k = `${r.pick(items)} ${r.pick(tags)}`;
-    if (known(d, 'ItemTags', k) || exists(d, 'ItemTags', k) || held(d, 'ItemTags', k)) d.set('ItemTags', k, { present: r.chance(0.5) });
-    else d.put('ItemTags', k, {});
+    if (known(d, 'PostTags', k) || exists(d, 'PostTags', k) || held(d, 'PostTags', k)) d.set('PostTags', k, { present: r.chance(0.5) });
+    else d.put('PostTags', k, {});
     did('tag an item');
   } else if (roll < 72 && sources.length && tags.length) {
     const k = `${r.pick(sources)} ${r.pick(tags)}`;
@@ -179,34 +179,34 @@ export function act(d, r, stats) {
     } else d.put('UpNext', k, { Position: r.id() });
     did('up next');
   } else if (roll < 77 && items.length) {
-    d.set('Items', r.pick(items), trash(r.chance(0.7))); did('item to the Trash or back');
+    d.set('Posts', r.pick(items), trash(r.chance(0.7))); did('item to the Trash or back');
   } else if (roll < 79 && items.length) {
-    d.del('Items', r.pick(items)); did('delete item');
+    d.del('Posts', r.pick(items)); did('delete item');
   } else if (roll < 80 && sources.length) {
-    d.del('Sources', r.pick(sources)); did('delete source');
+    d.del('Feeds', r.pick(sources)); did('delete source');
   } else if (roll < 82 && sources.length) {
-    d.set('Sources', r.pick(sources), trash(r.chance(0.6))); did('unfollow or follow again');
+    d.set('Feeds', r.pick(sources), trash(r.chance(0.6))); did('unfollow or follow again');
   } else if (roll < 83) {
     // Emptying the Trash: items you deleted, and a deleted source's items except favorites.
-    const gone = keys(d, `SELECT Key FROM Items WHERE TrashedAt IS NOT NULL
-      OR (FavoritedAt IS NULL AND SourceID IN (SELECT ID FROM Sources WHERE TrashedAt IS NOT NULL))`);
-    const sourcesGone = keys(d, 'SELECT Key FROM Sources WHERE TrashedAt IS NOT NULL');
-    if (gone.length) d.del('Items', gone);
-    for (const s of sourcesGone) d.del('Sources', s);
+    const gone = keys(d, `SELECT Key FROM Posts WHERE TrashedAt IS NOT NULL
+      OR (FavoritedAt IS NULL AND FeedID IN (SELECT ID FROM Feeds WHERE TrashedAt IS NOT NULL))`);
+    const sourcesGone = keys(d, 'SELECT Key FROM Feeds WHERE TrashedAt IS NOT NULL');
+    if (gone.length) d.del('Posts', gone);
+    for (const s of sourcesGone) d.del('Feeds', s);
     did('empty the Trash');
   } else if (roll < 93 && sources.length) {
     const k = r.pick(sources);
     const which = r.int(4);
-    if (which === 0) d.set('Sources', k, { Status: r.pick(['Following', 'Paused', 'Muted']) });
-    else if (which === 1) d.set('Sources', k, { Name: `Source ${r.id()}` });
-    else if (which === 2) d.set('Sources', k, { CategoryID: allCats.length && r.chance(0.8) ? r.pick(allCats) : null });
-    else d.set('Sources', k, { CheckEveryMinutes: r.pick([null, 15, 60]) });
+    if (which === 0) d.set('Feeds', k, { Status: r.pick(['Following', 'Paused', 'Muted']) });
+    else if (which === 1) d.set('Feeds', k, { Name: `Source ${r.id()}` });
+    else if (which === 2) d.set('Feeds', k, { CategoryID: allCats.length && r.chance(0.8) ? r.pick(allCats) : null });
+    else d.set('Feeds', k, { CheckEveryMinutes: r.pick([null, 15, 60]) });
     did('source change');
   } else if (roll < 96) {
-    const hand = keys(d, 'SELECT Key FROM Items WHERE SourceID IS NULL');
-    if (hand.length && r.chance(0.5)) d.set('Items', r.pick(hand), { Title: `Edited ${r.id()}`, Author: 'Me' });
-    else d.put('Items', `H${r.id()}`, { SourceID: null, Section: 'Articles', Kind: 'Post', Title: 'Saved by hand', PublishedAt: 2_000_000, AddedBy: 'You',
-      'ItemBodies.ExternalID': 'https://saved.example/page', FavoritedAt: 9 });
+    const hand = keys(d, 'SELECT Key FROM Posts WHERE FeedID IS NULL');
+    if (hand.length && r.chance(0.5)) d.set('Posts', r.pick(hand), { Title: `Edited ${r.id()}`, Author: 'Me' });
+    else d.put('Posts', `H${r.id()}`, { FeedID: null, Section: 'Articles', Kind: 'Post', Title: 'Saved by hand', PublishedAt: 2_000_000, AddedBy: 'You',
+      'PostBodies.ExternalID': 'https://saved.example/page', FavoritedAt: 9 });
     did('item by hand');
   } else if (roll < 98) {
     const k = r.pick(['panel.showCounts', 'trash.emptyAfterDays', 'panel.sectionOrder']);
@@ -249,7 +249,7 @@ async function joinFromCopy(source, n, now) {
     INSERT INTO ItemSearch (ItemSearch) VALUES ('delete-all');
     INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
       SELECT i.ID, i.Title, i.Author, plain_text(b.Summary), plain_text(coalesce(b.FullContent, b.Content)), b.Transcript
-      FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID;`);
+      FROM Posts i JOIN PostBodies b ON b.PostID = i.ID;`);
   rebuildTotals(db);
   const d = await makeDevice(n, { now, db, clockState: source.clock.state() });
   d.applied = new Map(source.applied);
@@ -359,17 +359,17 @@ export async function run(seed, { steps = 400 } = {}) {
     const totals = totalsMismatches(d.db);
     if (totals.length) problems.push(`device ${d.n}: ${totals.length} running totals wrong${process.env.DEBUG ? `: ${JSON.stringify(totals.slice(0, 4))}` : ''}`);
     const searchRows = d.db.selectValue('SELECT count(*) FROM ItemSearch');
-    const items = d.db.selectValue('SELECT count(*) FROM Items');
+    const items = d.db.selectValue('SELECT count(*) FROM Posts');
     if (searchRows !== items) problems.push(`device ${d.n}: search index has ${searchRows} rows for ${items} items`);
     if (d.db.selectValues('PRAGMA foreign_key_check').length) problems.push(`device ${d.n}: broken links`);
     const waiting = d.db.selectValue('SELECT count(*) FROM SyncWaiting') + d.db.selectValue("SELECT count(*) FROM SyncHeld WHERE Reason = 'parent'");
     if (waiting) problems.push(`device ${d.n}: ${waiting} rows still waiting`);
     // Worked out on each device, never synced: each item's source filing and whether its source is in the Trash.
-    const offTrack = d.db.selectValue(`SELECT count(*) FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
+    const offTrack = d.db.selectValue(`SELECT count(*) FROM Posts i LEFT JOIN Feeds s ON s.ID = i.FeedID
       WHERE i.SourceCategoryID IS NOT s.CategoryID OR i.SourceTrashed IS NOT coalesce(s.TrashedAt IS NOT NULL, 0)`);
     if (offTrack) problems.push(`device ${d.n}: ${offTrack} items with the wrong source filing or Trash state`);
-    const details = d.db.selectValue(`SELECT count(*) FROM Items i WHERE (i.Section = 'Articles') IS NOT EXISTS (SELECT 1 FROM ArticleDetails a WHERE a.ItemID = i.ID)
-      OR (i.Section = 'Forums') IS NOT EXISTS (SELECT 1 FROM ThreadDetails t WHERE t.ItemID = i.ID)`);
+    const details = d.db.selectValue(`SELECT count(*) FROM Posts i WHERE (i.Section = 'Articles') IS NOT EXISTS (SELECT 1 FROM ArticleDetails a WHERE a.PostID = i.ID)
+      OR (i.Section = 'Forums') IS NOT EXISTS (SELECT 1 FROM ThreadDetails t WHERE t.PostID = i.ID)`);
     if (details) problems.push(`device ${d.n}: ${details} items without their section's detail row, or with another's`);
   }
   // What Seymour promises: deleted items and sources never come back, an item's source is
@@ -377,22 +377,22 @@ export async function run(seed, { steps = 400 } = {}) {
   const allChanges = devices.flatMap((d) => d.log);
   const deleted = (t) => new Set(allChanges.filter((c) => c.t === t && c.o === 'del').flatMap((c) => c.ks ?? [c.k]));
   const lib = freshDump;
-  const items = new Set(lib.Items.map((p) => p.key));
-  const sourcesNow = new Set(lib.Sources.map((f) => f.key));
-  const deletedItems = deleted('Items');
-  const deletedSources = deleted('Sources');
-  for (const p of lib.Items) {
+  const items = new Set(lib.Posts.map((p) => p.key));
+  const sourcesNow = new Set(lib.Feeds.map((f) => f.key));
+  const deletedItems = deleted('Posts');
+  const deletedSources = deleted('Feeds');
+  for (const p of lib.Posts) {
     if (deletedItems.has(p.key)) problems.push(`deleted item ${p.key} came back`);
-    if (p.SourceID != null && (!sourcesNow.has(p.SourceID) || deletedSources.has(p.SourceID))) problems.push(`item ${p.key} links to a deleted source ${p.SourceID}`);
+    if (p.FeedID != null && (!sourcesNow.has(p.FeedID) || deletedSources.has(p.FeedID))) problems.push(`item ${p.key} links to a deleted source ${p.FeedID}`);
   }
-  for (const f of lib.Sources) if (deletedSources.has(f.key)) problems.push(`deleted source ${f.key} came back`);
-  for (const pt of lib.ItemTags) if (!items.has(pt.key.split(' ')[0])) problems.push(`tag on missing item ${pt.key}`);
+  for (const f of lib.Feeds) if (deletedSources.has(f.key)) problems.push(`deleted source ${f.key} came back`);
+  for (const pt of lib.PostTags) if (!items.has(pt.key.split(' ')[0])) problems.push(`tag on missing item ${pt.key}`);
   const rules = {};
   for (const d of [...devices, fresh]) for (const [k, v] of Object.entries(d.merger.stats)) rules[k] = (rules[k] ?? 0) + v;
   const summary = {
     seed, devices: devices.length, ...stats, rules,
-    items: fresh.db.selectValue('SELECT count(*) FROM Items'), categories: fresh.db.selectValue('SELECT count(*) FROM Categories'),
-    tagged: fresh.db.selectValue('SELECT count(*) FROM ItemTags'), trashed: fresh.db.selectValue('SELECT count(*) FROM Items WHERE InTrash'),
+    items: fresh.db.selectValue('SELECT count(*) FROM Posts'), categories: fresh.db.selectValue('SELECT count(*) FROM Categories'),
+    tagged: fresh.db.selectValue('SELECT count(*) FROM PostTags'), trashed: fresh.db.selectValue('SELECT count(*) FROM Posts WHERE InTrash'),
     tasks: fresh.db.selectValue('SELECT count(*) FROM Tasks'),
   };
   for (const d of [...devices, fresh]) d.close();

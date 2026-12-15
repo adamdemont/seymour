@@ -13,9 +13,9 @@ function add(/** @type {any} */ db, /** @type {string} */ table, /** @type {Reco
 const DETAIL = { Articles: ['ArticleDetails', {}], Podcasts: ['EpisodeDetails', { AudioURL: 'a.mp3' }], Forums: ['ThreadDetails', {}] };
 let n = 0;
 function item(/** @type {any} */ db, /** @type {string} */ section, /** @type {Record<string, any>} */ v, /** @type {Record<string, any>} */ body = {}) {
-  const id = add(db, 'Items', { Key: `i${(n += 1)}`, Section: section, Kind: 'Post', Title: 'x', PublishedAt: NOW - n * 1000, ...v });
-  add(db, 'ItemBodies', { ItemID: id, ExternalID: `e${n}`, ...body });
-  const [t, d] = DETAIL[section]; add(db, t, { ItemID: id, ...d });
+  const id = add(db, 'Posts', { Key: `i${(n += 1)}`, Section: section, Kind: 'Post', Title: 'x', PublishedAt: NOW - n * 1000, ...v });
+  add(db, 'PostBodies', { PostID: id, ExternalID: `e${n}`, ...body });
+  const [t, d] = DETAIL[section]; add(db, t, { PostID: id, ...d });
   return id;
 }
 
@@ -28,14 +28,14 @@ test('the box: words, phrases, operators', () => {
 
 test('library search: grouped by section, newest first, context, filters, and your notes, tasks and things', async () => {
   const db = await openLibrary();
-  const src = add(db, 'Sources', { Key: 's', Section: 'Forums', SourceKind: 'Forum', Name: 'Self-Hosted Forum', Address: 'https://f.example/rss', Format: 'RSS' });
+  const src = add(db, 'Feeds', { Key: 's', Section: 'Forums', SourceKind: 'Forum', Name: 'Self-Hosted Forum', FeedURL: 'https://f.example/rss', FeedFormat: 'RSS' });
   const a = item(db, 'Articles', { Title: 'Backups that restore' }, { Content: '<p>Run a <b>restore</b> drill every month, or the backup isn’t one.</p>' });
   const p = item(db, 'Podcasts', { Title: 'The backup that wasn’t' }, { Transcript: 'we never tested the restore and the café photos were gone' });
-  const f = item(db, 'Forums', { Title: 'What are you backing up to?', SourceID: src, ReadAt: NOW }, { Summary: 'restore questions' });
+  const f = item(db, 'Forums', { Title: 'What are you backing up to?', FeedID: src, ReadAt: NOW }, { Summary: 'restore questions' });
   item(db, 'Articles', { Title: 'Restore in the Trash', TrashedAt: NOW }, { Content: 'restore' });
   const tag = add(db, 'Tags', { Key: 't', Name: 'backups' });
-  add(db, 'ItemTags', { ItemID: p, TagID: tag });
-  add(db, 'Highlights', { Key: 'm', Kind: 'Highlight', ItemID: a, Quote: 'Run a restore drill every month' });
+  add(db, 'PostTags', { PostID: p, TagID: tag });
+  add(db, 'Highlights', { Key: 'm', Kind: 'Highlight', PostID: a, Quote: 'Run a restore drill every month' });
   add(db, 'Tasks', { Key: 'k', Title: 'Set up a restore test' });
   add(db, 'Categories', { Key: 'c', Name: 'Restore projects' });
 
@@ -56,8 +56,8 @@ test('library search: grouped by section, newest first, context, filters, and yo
   assert.deepEqual(searchLibrary(db, 'in:podcasts restore').items.map((x) => x.id), [p]);
   assert.deepEqual(searchLibrary(db, '').items, [], 'nothing typed, nothing found');
   // in:notes, in:tasks, in:journal: that group alone; is:highlight and the other kinds of note, with words or without.
-  add(db, 'Highlights', { Key: 'n', Kind: 'Note', ItemID: p, Note: 'Ask about restore costs' });
-  add(db, 'Highlights', { Key: 'b', Kind: 'Bookmark', ItemID: p, AtSeconds: 90 });
+  add(db, 'Highlights', { Key: 'n', Kind: 'Note', PostID: p, Note: 'Ask about restore costs' });
+  add(db, 'Highlights', { Key: 'b', Kind: 'Bookmark', PostID: p, AtSeconds: 90 });
   const notesOnly = searchLibrary(db, 'in:notes restore');
   assert.deepEqual([notesOnly.items, notesOnly.tasks, notesOnly.journal, notesOnly.things], [[], [], [], []], 'only notes');
   assert.deepEqual(notesOnly.notes.map((m) => m.key).sort(), ['m', 'n']);

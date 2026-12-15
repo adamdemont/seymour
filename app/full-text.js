@@ -93,6 +93,6 @@ export async function fetchFullText(item) {
     await library.logProblem('item.full-text-failed', { site }, { about: site, detail: got.reason });
     return 0;
   }
-  await library.change([{ o: 'set', t: 'Items', k: item.key, v: { 'ItemBodies.FullContent': got.html, 'ArticleDetails.WordCount': got.words || null } }]);
+  await library.change([{ o: 'set', t: 'Posts', k: item.key, v: { 'PostBodies.FullContent': got.html, 'ArticleDetails.WordCount': got.words || null } }]);
   return got.words;
 }

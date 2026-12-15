@@ -218,10 +218,10 @@ export async function syncDevice(n, { now = () => Date.now(), keys = undefined }
 }
 
 // Typical rows, with links as keys.
-export const source = (url, extra = {}) => ({ Section: 'Articles', SourceKind: 'Site', Name: url, Address: url, Format: 'RSS', ...extra });
+export const source = (url, extra = {}) => ({ Section: 'Articles', SourceKind: 'Site', Name: url, FeedURL: url, FeedFormat: 'RSS', ...extra });
 export const item = (sourceKey, n, extra = {}) => ({
-  SourceID: sourceKey, Section: 'Articles', Kind: 'Post', Title: `Item ${n}`, PublishedAt: 1_000_000 + n, 'ItemBodies.ExternalID': `item-${n}`,
-  'ItemBodies.Content': `<p>Words for item ${n}</p>`, ...extra,
+  FeedID: sourceKey, Section: 'Articles', Kind: 'Post', Title: `Item ${n}`, PublishedAt: 1_000_000 + n, 'PostBodies.ExternalID': `item-${n}`,
+  'PostBodies.Content': `<p>Words for item ${n}</p>`, ...extra,
 });
 export const category = (name, extra = {}) => ({ Name: name, Position: 'a', ...extra });
 export const tag = (name) => ({ Name: name, Position: 'a' });

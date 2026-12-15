@@ -3,7 +3,7 @@
 // channel you follow starts with its newest 50 from the relay's list route (Seymour's
 // key, 2 units a page, shared for 15 minutes), and its page can load older videos, 50 at a
 // time, back to the first. Where the paging got to is this device's own
-// (Sources.BackCatalogCursor): a page token, or END once there's nothing older.
+// (Feeds.BackCatalogCursor): a page token, or END once there's nothing older.
 
 import { library } from './library.js';
 import { storeNew, SHORT_SECONDS } from './checker.js';
@@ -68,7 +68,7 @@ export async function loadYouTubeVideos(source, { older = false, now = Date.now(
     const entries = entriesFrom(Array.isArray(body.videos) ? body.videos : [], now);
     added += await storeNew({ key: source.key, section: 'videos', kind: 'Channel', name: source.name, address: source.address, platform: 'YouTube' }, { items: entries, link: null }, now);
     const next = typeof body.next === 'string' && body.next ? body.next : null;
-    await library.deviceWrite([{ table: 'Sources', key: source.key, values: { BackCatalogCursor: next ?? END } }]);
+    await library.deviceWrite([{ table: 'Feeds', key: source.key, values: { BackCatalogCursor: next ?? END } }]);
     if (!older || added > 0 || !next) return { ok: true, added, more: Boolean(next) };
     page = next;
   }

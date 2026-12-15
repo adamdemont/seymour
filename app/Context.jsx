@@ -26,7 +26,7 @@ function useContext(key) {
     run();
     let soon = 0;
     const off = library.onChange((tables) => {
-      if (['People', 'PersonIdentities', 'Tasks', 'Highlights', 'ItemTags', 'Items', 'JournalEntries', 'JournalLinks'].some((x) => tables.includes(x))) { clearTimeout(soon); soon = window.setTimeout(run, 400); }
+      if (['People', 'PersonIdentities', 'Tasks', 'Highlights', 'PostTags', 'Posts', 'JournalEntries', 'JournalLinks'].some((x) => tables.includes(x))) { clearTimeout(soon); soon = window.setTimeout(run, 400); }
     });
     return () => { alive = false; off(); clearTimeout(soon); };
   }, [key]);

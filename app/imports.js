@@ -53,8 +53,8 @@ async function opmlPlan(text, name) {
   if (!r.sources) return null;
   const head = text.slice(0, 2000);
   const app = OPML_APPS.find((a) => head.toLowerCase().includes(lower(a))) ?? '';
-  const sources = r.changes.filter((c) => c.t === 'Sources' && c.o === 'put');
-  const here = await existing('Sources', sources.map((c) => c.k));
+  const sources = r.changes.filter((c) => c.t === 'Feeds' && c.o === 'put');
+  const here = await existing('Feeds', sources.map((c) => c.k));
   const categories = r.changes.filter((c) => c.t === 'Categories' && c.o === 'put');
   const bySection = /** @type {Record<string, number>} */ ({});
   for (const c of sources) if (!here.has(c.k)) bySection[c.v.Section] = (bySection[c.v.Section] ?? 0) + 1;
@@ -69,7 +69,7 @@ async function opmlPlan(text, name) {
     sample: sources.slice(0, 4).map((c) => ({ title: String(c.v.Name ?? ''), meta: t(`frame.section.${String(c.v.Section).toLowerCase()}`) })),
     build: async () => {
       // A source you follow already stays as it is: nothing about it changes.
-      const keep = r.changes.filter((c) => !(c.k && here.has(c.k) && (c.t === 'Sources' || c.t === 'FeedTags')));
+      const keep = r.changes.filter((c) => !(c.k && here.has(c.k) && (c.t === 'Feeds' || c.t === 'FeedTags')));
       const n = sources.length - here.size;
       return { changes: keep, what: t('frame.imp.what.sources', { n }) };
     },
@@ -309,7 +309,7 @@ async function historyChanges(shows) {
   const now = Date.now();
   /** @type {any[]} */ const changes = [];
   const counts = { shows: 0, played: 0, going: 0, queued: 0 };
-  const here = await existing('Sources', await Promise.all(shows.map(async (s) => (await store.followSource({ section: 'Podcasts', kind: 'Show', name: s.title, address: s.feed, format: 'RSS', now })).key)));
+  const here = await existing('Feeds', await Promise.all(shows.map(async (s) => (await store.followSource({ section: 'Podcasts', kind: 'Show', name: s.title, address: s.feed, format: 'RSS', now })).key)));
   const queued = /** @type {any[]} */ (await library.query('upnext.list'));
   let position = queued.at(-1)?.position ?? null;
   /** @type {{ key: string, at: number }[]} */ const queue = [];
@@ -345,7 +345,7 @@ async function historyChanges(shows) {
 async function historyPlan(app, shows) {
   const now = Date.now();
   const keys = await Promise.all(shows.map(async (s) => (await store.followSource({ section: 'Podcasts', kind: 'Show', name: s.title, address: s.feed, format: 'RSS', now })).key));
-  const here = await existing('Sources', keys);
+  const here = await existing('Feeds', keys);
   const eps = shows.flatMap((s) => s.episodes.map((e) => ({ ...e, show: s.title })));
   const played = eps.filter((e) => e.played).length;
   const going = eps.filter((e) => !e.played && e.progress).length;
@@ -374,7 +374,7 @@ async function starredPlan(found) {
   const r = await linksChanges(found.links);
   const feeds = [...new Map(found.links.filter((l) => l.feed).map((l) => [l.feed, l])).values()];
   const feedKeys = await Promise.all(feeds.map(async (l) => (await store.followSource({ section: 'Articles', kind: 'Site', name: l.feedTitle || l.feed || '', address: /** @type {string} */ (l.feed), format: 'RSS', now })).key));
-  const followed = await existing('Sources', feedKeys);
+  const followed = await existing('Feeds', feedKeys);
   const offered = feeds.filter((_, i) => !followed.has(feedKeys[i]));
   const app = found.app === 'inoreader' ? 'Inoreader' : 'Feedbin';
   return {

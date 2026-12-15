@@ -65,7 +65,7 @@ export async function syncOccasions(now = Date.now()) {
         added.push(key);
       }
     } else {
-      for (const m of made) if (m.originSection === 'Videos' && !fromScreen(m) && !kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
+      for (const m of made) if (m.originSection === 'Videos' && !fromScreen(m) && !kept(m)) changes.push(...store.emptied({ Posts: [m.key] }));
     }
     // Air dates and releases from Movies and shows.
     const screen = made.filter(fromScreen);
@@ -88,9 +88,9 @@ export async function syncOccasions(now = Date.now()) {
         added.push(key);
       }
       // One no longer coming (a show unfollowed, a movie watched) leaves, unless you answered it.
-      for (const m of screen) if (!wanted.has(m.key) && m.startsAt >= utcDay(today) && !kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
+      for (const m of screen) if (!wanted.has(m.key) && m.startsAt >= utcDay(today) && !kept(m)) changes.push(...store.emptied({ Posts: [m.key] }));
     } else {
-      for (const m of screen) if (!kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
+      for (const m of screen) if (!kept(m)) changes.push(...store.emptied({ Posts: [m.key] }));
     }
     // Anniversaries of favorites.
     if (pref('events.occasions.anniversaries')) {
@@ -103,7 +103,7 @@ export async function syncOccasions(now = Date.now()) {
         added.push(key);
       }
     } else {
-      for (const m of made) if (m.originSection && m.originSection !== 'Videos' && !kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
+      for (const m of made) if (m.originSection && m.originSection !== 'Videos' && !kept(m)) changes.push(...store.emptied({ Posts: [m.key] }));
     }
     // Public holidays (7.8): the coming three months', as Settings, Sections, Events says.
     const country_ = String(pref('events.holidays') ?? 'off');
@@ -125,9 +125,9 @@ export async function syncOccasions(now = Date.now()) {
         added.push(key);
       }
       // Another country's, chosen before, leave (those you answered stay).
-      for (const m of holidays) if (!wanted.has(m.externalId) && m.startsAt >= utcDay(today) && !kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
+      for (const m of holidays) if (!wanted.has(m.externalId) && m.startsAt >= utcDay(today) && !kept(m)) changes.push(...store.emptied({ Posts: [m.key] }));
     } else {
-      for (const m of holidays) if (!kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
+      for (const m of holidays) if (!kept(m)) changes.push(...store.emptied({ Posts: [m.key] }));
     }
     if (changes.length) await library.change(changes);
     if (added.length) await refreshEventDates(added);

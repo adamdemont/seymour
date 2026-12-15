@@ -8,7 +8,7 @@
 //                  Section is fixed, so it never needs another. Changes to the other
 //                  sections' columns are ignored.
 //
-// Device-only columns (Sources.Health, Items.SourceTrashed...) and tables (ThreadPosts,
+// Device-only columns (Feeds.Health, Posts.SourceTrashed...) and tables (ThreadPosts,
 // EventDates, ItemOutLinks, OfflineCopies, logs, totals) are simply not listed.
 
 const g = (/** @type {string[]} */ ...columns) => columns;
@@ -39,13 +39,13 @@ export const SPEC = {
       position: g('Position'), trash: g('TrashedAt'),
     },
   },
-  Sources: {
+  Feeds: {
     key: 'Key',
     fixed: ['Section', 'SourceKind', 'CreatedAt'],
     groups: {
       name: g('Name'),
       about: g('Description', 'WebsiteURL', 'ImageURL'),
-      address: g('Address', 'PreviousAddresses', 'Format', 'Platform', 'PlatformID'),
+      address: g('FeedURL', 'PreviousAddresses', 'FeedFormat', 'Platform', 'PlatformID'),
       filing: g('CategoryID'),
       status: g('Status'),
       fetch: g('FetchScope', 'FetchLatest', 'CheckEveryMinutes'),
@@ -55,12 +55,12 @@ export const SPEC = {
     },
     refs: { CategoryID: 'Categories' },
   },
-  Items: {
+  Posts: {
     key: 'Key',
     fixed: [
-      'SourceID', 'Section', 'Kind', 'URL', 'URLKey', 'PublishedAt', 'ChangedAt', 'StoryHash', 'IsSensitive', 'TrackersRemoved',
+      'FeedID', 'Section', 'Kind', 'URL', 'URLKey', 'PublishedAt', 'ChangedAt', 'StoryHash', 'IsSensitive', 'TrackersRemoved',
       'AddedBy', 'OriginItemID', 'CreatedAt',
-      ...sent('ItemBodies', 'ExternalID', 'Summary', 'Content', 'ImageURL', 'Media', 'Links', 'Language', 'CommentsURL'),
+      ...sent('PostBodies', 'ExternalID', 'Summary', 'Content', 'ImageURL', 'Media', 'Links', 'Language', 'CommentsURL'),
       ...sent('ArticleDetails', 'HasImages', 'CommentCount', 'IsPaywalled'),
       ...sent('EventDetails', 'StartsAt', 'EndsAt', 'IsAllDay', 'TimeZone', 'Place', 'Address', 'Latitude', 'Longitude', 'OnlineURL',
         'Cost', 'Organizer', 'Status', 'PreviousStartsAt', 'Recurrence', 'SeriesKey'),
@@ -80,9 +80,9 @@ export const SPEC = {
       favorite: g('FavoritedAt'),
       done: g('DoneAt'),
       mute: g('MutedAt'),
-      fullText: g('ItemBodies.FullContent', 'ArticleDetails.WordCount'),
+      fullText: g('PostBodies.FullContent', 'ArticleDetails.WordCount'),
       fullTextChoice: g('ArticleDetails.FullTextChoice'),
-      transcript: g('ItemBodies.Transcript'),
+      transcript: g('PostBodies.Transcript'),
       going: g('EventDetails.Going', 'EventDetails.GoingNote'),
       ticket: g('EventDetails.Ticket'),
       reminders: g('EventDetails.Reminders'),
@@ -94,27 +94,27 @@ export const SPEC = {
     },
     // Not a parent: favorites outlive their source (0.9.2), so an item whose source is
     // deleted for good keeps itself with the link empty.
-    refs: { SourceID: 'Sources', CategoryID: 'Categories', OriginItemID: 'Items' },
-    parts: Object.fromEntries(['ItemBodies', ...Object.keys(DETAILS)].map((t) => [t, 'ItemID'])),
+    refs: { FeedID: 'Feeds', CategoryID: 'Categories', OriginItemID: 'Posts' },
+    parts: Object.fromEntries(['PostBodies', ...Object.keys(DETAILS)].map((t) => [t, 'PostID'])),
     optionalParts: Object.fromEntries(Object.entries(DETAILS).map(([t, section]) => [t, ['Section', section]])),
     coalesce: ['progress'], // changes every few seconds while playing or reading: only the newest unsent one goes
   },
-  ItemTags: {
+  PostTags: {
     key: 'Key', // "<item key> <tag key>"
-    linkKey: ['ItemID', 'TagID'],
+    linkKey: ['PostID', 'TagID'],
     fixed: ['CreatedAt'],
     groups: {},
-    refs: { ItemID: 'Items', TagID: 'Tags' },
-    parents: ['ItemID', 'TagID'],
+    refs: { PostID: 'Posts', TagID: 'Tags' },
+    parents: ['PostID', 'TagID'],
     toggle: true,
   },
   TagItemOrder: {
     key: 'Key', // "<tag key> <item key>"
-    linkKey: ['TagID', 'ItemID'],
+    linkKey: ['TagID', 'PostID'],
     fixed: ['CreatedAt'],
     groups: { position: g('Position') },
-    refs: { TagID: 'Tags', ItemID: 'Items' },
-    parents: ['TagID', 'ItemID'],
+    refs: { TagID: 'Tags', PostID: 'Posts' },
+    parents: ['TagID', 'PostID'],
     toggle: true,
   },
   FeedTags: {
@@ -122,35 +122,35 @@ export const SPEC = {
     linkKey: ['FeedID', 'TagID'],
     fixed: ['CreatedAt'],
     groups: { trash: g('TrashedAt') },
-    refs: { FeedID: 'Sources', TagID: 'Tags' },
+    refs: { FeedID: 'Feeds', TagID: 'Tags' },
     parents: ['FeedID', 'TagID'],
     toggle: true,
   },
   UpNext: {
     key: 'Key', // "<item key>"
-    linkKey: ['ItemID'],
+    linkKey: ['PostID'],
     fixed: ['CreatedAt'],
     groups: { position: g('Position') },
-    refs: { ItemID: 'Items' },
-    parents: ['ItemID'],
+    refs: { PostID: 'Posts' },
+    parents: ['PostID'],
     toggle: true,
   },
   // A movie or special watched again (11.15, added November 26): when is fixed; removed is set.
   ItemViewings: {
     key: 'Key',
-    fixed: ['ItemID', 'WatchedAt', 'CreatedAt'],
+    fixed: ['PostID', 'WatchedAt', 'CreatedAt'],
     groups: { removed: g('RemovedAt') },
-    refs: { ItemID: 'Items' },
-    parents: ['ItemID'],
+    refs: { PostID: 'Posts' },
+    parents: ['PostID'],
   },
   // Your rating of a movie or special (11.14, added November 26).
   ItemRatings: {
     key: 'Key', // "<item key>"
-    linkKey: ['ItemID'],
+    linkKey: ['PostID'],
     fixed: ['CreatedAt'],
     groups: { rating: g('Stars') },
-    refs: { ItemID: 'Items' },
-    parents: ['ItemID'],
+    refs: { PostID: 'Posts' },
+    parents: ['PostID'],
     toggle: true,
   },
   People: {
@@ -160,17 +160,17 @@ export const SPEC = {
   },
   PersonIdentities: {
     key: 'Key', // derived from Kind, Value and the source's key (db/v2/people.js)
-    fixed: ['Kind', 'Value', 'SourceID', 'CreatedAt'],
+    fixed: ['Kind', 'Value', 'FeedID', 'CreatedAt'],
     groups: { person: g('PersonID'), answer: g('Answer') },
-    refs: { PersonID: 'People', SourceID: 'Sources' },
-    parents: ['PersonID', 'SourceID'],
+    refs: { PersonID: 'People', FeedID: 'Feeds' },
+    parents: ['PersonID', 'FeedID'],
   },
   Highlights: {
     key: 'Key',
-    fixed: ['Kind', 'ItemID', 'SourceID', 'CreatedAt'],
+    fixed: ['Kind', 'PostID', 'FeedID', 'CreatedAt'],
     groups: { text: g('Quote', 'Note'), anchor: g('Anchor', 'AtSeconds'), color: g('Color'), trash: g('TrashedAt') },
-    refs: { ItemID: 'Items', SourceID: 'Sources' },
-    parents: ['ItemID', 'SourceID'],
+    refs: { PostID: 'Posts', FeedID: 'Feeds' },
+    parents: ['PostID', 'FeedID'],
   },
   // A highlight or note you're remembering (3.5.4, added November 26): an answer changes the
   // review fields together; stopping is its own.
@@ -300,7 +300,7 @@ export const SPEC = {
       links: g('WebLinks'),
       trash: g('TrashedAt', 'TrashedWith'),
     },
-    refs: { ProjectID: 'Projects', ParentTaskID: 'Tasks', FromItemID: 'Items', FromHighlightID: 'Highlights', FromSourceID: 'Sources' },
+    refs: { ProjectID: 'Projects', ParentTaskID: 'Tasks', FromItemID: 'Posts', FromHighlightID: 'Highlights', FromSourceID: 'Feeds' },
     parents: ['ParentTaskID'], // a subtask goes with its task
   },
   TaskTags: {
@@ -442,6 +442,6 @@ export const SPEC = {
 
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
-export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'FeedTags',
+export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'ItemRatings', 'ItemViewings', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

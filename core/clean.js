@@ -1,5 +1,5 @@
 // The page's sanitizer (security/sanitize.js) made once, with DOMPurify on this window.
-// Items are cleaned here when they arrive, so the library holds sanitized HTML with the
+// Posts are cleaned here when they arrive, so the library holds sanitized HTML with the
 // original image addresses, and cleaned again by ItemText when shown (the backstop, and
 // where the image proxy is applied).
 

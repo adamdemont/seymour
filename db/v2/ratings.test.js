@@ -13,7 +13,7 @@ test('a rating: made, changed on two devices at once, both end the same; cleared
   const movie = await store.addTitle({ id: 603, name: 'Quiet Water', special: false, runtime: 104, overview: null, poster: null, releaseDay: null, watchlist: false, watchedAt: NOW, now: NOW });
   const key = movie.key;
   b.receive(a.make([...movie.changes, ...store.rate(key, 8, false, NOW)]));
-  const stars = (/** @type {any} */ d) => d.db.selectValue('SELECT r.Stars FROM ItemRatings r JOIN Items i ON i.ID = r.ItemID WHERE i.Key = ?', [key]);
+  const stars = (/** @type {any} */ d) => d.db.selectValue('SELECT r.Stars FROM ItemRatings r JOIN Posts i ON i.ID = r.PostID WHERE i.Key = ?', [key]);
   assert.equal(stars(b), 8);
   const fromA = a.make(store.rate(key, 7, true, NOW));
   const fromB = b.make(store.rate(key, 10, true, NOW));

@@ -199,7 +199,7 @@ export async function demoChanges(now, picture) {
   }
 
   // A little history, so the library looks lived in: a few read, one saved.
-  const read = changes.filter((c) => c.t === 'Items' && c.v.Section === 'Articles' && c.v.PublishedAt < now - 20 * HOUR).map((c) => c.k);
+  const read = changes.filter((c) => c.t === 'Posts' && c.v.Section === 'Articles' && c.v.PublishedAt < now - 20 * HOUR).map((c) => c.k);
   changes.push(...store.markRead(read, now - HOUR));
   // Half-way through an episode and a video (Continue), two more lined up (Up next), and an
   // evening out you said yes to.

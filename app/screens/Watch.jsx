@@ -269,11 +269,11 @@ export function ShowScreen() {
   const openSeason = nextCode?.season ?? d?.next?.season ?? seasons[seasons.length - 1]?.n;
   const unfollow = async () => {
     await library.change(store.unfollow(show.key, Date.now()));
-    say(t('frame.watch.unfollowed', { name: show.name }), () => restoreRow('Sources', show.key));
+    say(t('frame.watch.unfollowed', { name: show.name }), () => restoreRow('Feeds', show.key));
     navigate('/videos/watch');
   };
   const write = async () => {
-    const made = store.addJournalEntry({ date: today(), status: 'Draft', title: null, links: [{ table: 'Sources', key: show.key }], now: Date.now() });
+    const made = store.addJournalEntry({ date: today(), status: 'Draft', title: null, links: [{ table: 'Feeds', key: show.key }], now: Date.now() });
     await library.change(made.changes);
     navigate(`/journal/${encodeURIComponent(made.key)}`);
   };
@@ -408,8 +408,8 @@ export function TitleScreen() {
   if (x === undefined) return <div class="fr-screen" aria-busy="true" />;
   if (!x || x.inTrash) return <div class="fr-screen"><h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{t('frame.watch.gone')}</h1><Empty title={t('frame.watch.gone')}><a class="fr-btn" href={href('/videos/watch')}>{t('frame.watch.title')}</a></Empty></div>;
   const remove = async () => {
-    await library.change(store.trash('Items', x.key, Date.now()));
-    say(t('frame.watch.removed', { name: x.title }), () => restoreRow('Items', x.key));
+    await library.change(store.trash('Posts', x.key, Date.now()));
+    say(t('frame.watch.removed', { name: x.title }), () => restoreRow('Posts', x.key));
     navigate('/videos/watch');
   };
   return (

@@ -12,16 +12,16 @@ function add(/** @type {any} */ db, /** @type {string} */ table, /** @type {Reco
 
 test('a source page\'s Also by them: the people behind it, their other sources, and cross-posting', async () => {
   const db = await openLibrary();
-  const src = (/** @type {string} */ k, /** @type {string} */ section, extra = {}) => add(db, 'Sources', { Key: k, Section: section, SourceKind: 'Site', Name: k, Address: `https://${k}.example`, Format: 'RSS', ...extra });
+  const src = (/** @type {string} */ k, /** @type {string} */ section, extra = {}) => add(db, 'Feeds', { Key: k, Section: section, SourceKind: 'Site', Name: k, FeedURL: `https://${k}.example`, FeedFormat: 'RSS', ...extra });
   const blog = src('byte', 'Articles');
   const show = src('srs', 'Podcasts');
   const gone = src('oldblog', 'Articles', { TrashedAt: NOW });
   const mirror = src('mirror', 'Articles');
   let n = 0;
-  const item = (/** @type {number} */ s, /** @type {string} */ section, v = {}) => add(db, 'Items', { Key: `i${(n += 1)}`, SourceID: s, Section: section, Kind: 'Post', Title: `t${n}`, PublishedAt: NOW - n, ...v });
+  const item = (/** @type {number} */ s, /** @type {string} */ section, v = {}) => add(db, 'Posts', { Key: `i${(n += 1)}`, FeedID: s, Section: section, Kind: 'Post', Title: `t${n}`, PublishedAt: NOW - n, ...v });
   item(blog, 'Articles', { Author: 'Priya N.', StoryHash: 7 });
   const ep = item(show, 'Podcasts');
-  add(db, 'EpisodeDetails', { ItemID: ep, AudioURL: 'a.mp3', People: JSON.stringify([{ name: 'Priya Nair', role: 'guest' }]) });
+  add(db, 'EpisodeDetails', { PostID: ep, AudioURL: 'a.mp3', People: JSON.stringify([{ name: 'Priya Nair', role: 'guest' }]) });
   item(gone, 'Articles', { Author: 'Priya N.' });
   item(mirror, 'Articles', { StoryHash: 7 });
   const priya = add(db, 'People', { Key: 'p', Name: 'Priya Nair' });

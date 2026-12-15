@@ -386,7 +386,7 @@ export class FakeOneDrive extends Fake {
     if (u.pathname === '/v1.0/me') return json({ displayName: 'Test Person', mail: 'test@example.com' });
     const skip = Number(u.searchParams.get('skip') || 0);
     if (u.pathname === `${APPROOT}/children`) return this.page(this.children(''), skip, u.href);
-    // Items are addressed as approot:/<path>: (the item) or approot:/<path>:/<action>.
+    // Posts are addressed as approot:/<path>: (the item) or approot:/<path>:/<action>.
     const tail = decodeURIComponent(u.pathname.slice(`${APPROOT}:`.length));
     const at = /^\/(.+?)(?::(\/[a-zA-Z]+)?)?$/.exec(tail);
     if (!at) throw new Error(`fake OneDrive: unexpected address ${u.href}`);

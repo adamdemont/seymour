@@ -139,7 +139,7 @@ Every column of a synced table is one of these, set out in
   out for itself (an item's type, whether its feed is in the Trash) aren't listed, so they
   never sync.
 
-An item's text (`ItemBodies`) travels with the item as part of the same row.
+An item's text (`PostBodies`) travels with the item as part of the same row.
 
 ## Merging
 

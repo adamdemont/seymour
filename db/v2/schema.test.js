@@ -29,8 +29,8 @@ function insert(/** @type {any} */ db, /** @type {string} */ table, /** @type {R
 
 const SOURCE_DEFAULTS = { Articles: 'Site', Events: 'Calendar', Forums: 'Forum', Social: 'Account', Podcasts: 'Show', Videos: 'Channel' };
 function addSource(/** @type {any} */ db, section = 'Articles', fields = {}) {
-  return insert(db, 'Sources', { Key: key('src'), Section: section, SourceKind: SOURCE_DEFAULTS[section], Name: `A ${section} source`,
-    Address: `https://example.com/${next}/feed`, Format: 'RSS', ...fields });
+  return insert(db, 'Feeds', { Key: key('src'), Section: section, SourceKind: SOURCE_DEFAULTS[section], Name: `A ${section} source`,
+    FeedURL: `https://example.com/${next}/feed`, FeedFormat: 'RSS', ...fields });
 }
 
 const KINDS = { Articles: 'Post', Events: 'Event', Forums: 'Thread', Social: 'Post', Podcasts: 'Full', Videos: 'Video' };
@@ -44,27 +44,26 @@ const DETAIL = {
 };
 function addItem(/** @type {any} */ db, { section = 'Articles', body = {}, detail = {}, ...fields } = /** @type {any} */ ({})) {
   const k = key('item');
-  const id = insert(db, 'Items', { Key: k, Section: section, Kind: KINDS[section], Title: 'An item', PublishedAt: T0 + next, ...fields });
-  insert(db, 'ItemBodies', { ItemID: id, ExternalID: k, ...body });
+  const id = insert(db, 'Posts', { Key: k, Section: section, Kind: KINDS[section], Title: 'An item', PublishedAt: T0 + next, ...fields });
+  insert(db, 'PostBodies', { PostID: id, ExternalID: k, ...body });
   const [table, values] = DETAIL[section];
-  insert(db, table, { ItemID: id, ...values, ...detail });
+  insert(db, table, { PostID: id, ...values, ...detail });
   return id;
 }
-const item = (/** @type {any} */ db, /** @type {number} */ id) => db.selectObject('SELECT * FROM Items WHERE ID = ?', [id]);
+const item = (/** @type {any} */ db, /** @type {number} */ id) => db.selectObject('SELECT * FROM Posts WHERE ID = ?', [id]);
 
 /* ------------------------------------------------------------------ the schema */
 
 test('version 2 loads, and says so', async () => {
   const db = await openLibrary();
-  assert.equal(db.selectValue('PRAGMA user_version'), 3);
-  assert.equal(db.selectValue("SELECT count(*) FROM sqlite_schema WHERE type = 'table' AND name = 'Feeds'"), 0, 'nothing from version 1');
+  assert.equal(db.selectValue('PRAGMA user_version'), 4);
 });
 
 // Every column of a synced table either has a sync rule or is listed here as this device's
 // own, so a column added later can't be forgotten by sync.
 const DEVICE_ONLY = {
-  Sources: ['ID', 'Health', 'LastFetchedAt', 'LastSuccessAt', 'ErrorCount', 'NextFetchAt', 'HttpETag', 'HttpLastModified', 'BackCatalogCursor', 'UpdatedAt'],
-  Items: ['ID', 'SourceTrashed', 'SourceCategoryID', 'CategoryShown', 'AuthorKey', 'InTrash', 'IsUnread', 'IsFavorite', 'IsOpenFavorite'],
+  Feeds: ['ID', 'Health', 'LastFetchedAt', 'LastSuccessAt', 'ErrorCount', 'NextFetchAt', 'HttpETag', 'HttpLastModified', 'BackCatalogCursor', 'UpdatedAt'],
+  Posts: ['ID', 'SourceTrashed', 'SourceCategoryID', 'CategoryShown', 'AuthorKey', 'InTrash', 'IsUnread', 'IsFavorite', 'IsOpenFavorite'],
 };
 test('every column of every synced table has a sync rule or is this device\'s own', async () => {
   const db = await openLibrary();
@@ -116,17 +115,17 @@ test('items show their source\'s filing; yours comes first and re-filing the sou
   const a = insert(db, 'Categories', { Key: key('c'), Name: 'A' });
   const b = insert(db, 'Categories', { Key: key('c'), Name: 'B' });
   const s = addSource(db, 'Articles', { CategoryID: a });
-  const fromSource = addItem(db, { SourceID: s });
-  const yours = addItem(db, { SourceID: s });
-  db.exec({ sql: "UPDATE Items SET CategoryID = ?, FiledBy = 'You' WHERE ID = ?", bind: [b, yours] });
+  const fromSource = addItem(db, { FeedID: s });
+  const yours = addItem(db, { FeedID: s });
+  db.exec({ sql: "UPDATE Posts SET CategoryID = ?, FiledBy = 'You' WHERE ID = ?", bind: [b, yours] });
   // The source's filing is shown, never written into the synced column.
   assert.deepEqual([item(db, fromSource).CategoryShown, item(db, fromSource).CategoryID, item(db, fromSource).FiledBy], [a, null, null]);
-  db.exec({ sql: 'UPDATE Sources SET CategoryID = ? WHERE ID = ?', bind: [b, s] });
+  db.exec({ sql: 'UPDATE Feeds SET CategoryID = ? WHERE ID = ?', bind: [b, s] });
   assert.equal(item(db, fromSource).CategoryShown, b);
-  db.exec({ sql: 'UPDATE Sources SET CategoryID = ? WHERE ID = ?', bind: [a, s] });
+  db.exec({ sql: 'UPDATE Feeds SET CategoryID = ? WHERE ID = ?', bind: [a, s] });
   assert.equal(item(db, fromSource).CategoryShown, a);
   assert.deepEqual([item(db, yours).CategoryShown, item(db, yours).FiledBy], [b, 'You']);
-  db.exec({ sql: "UPDATE Items SET CategoryID = NULL, FiledBy = NULL WHERE ID = ?", bind: [yours] });
+  db.exec({ sql: "UPDATE Posts SET CategoryID = NULL, FiledBy = NULL WHERE ID = ?", bind: [yours] });
   assert.equal(item(db, yours).CategoryShown, a, 'back to following its source');
   assert.deepEqual(totalsMismatches(db), []);
 });
@@ -134,16 +133,16 @@ test('items show their source\'s filing; yours comes first and re-filing the sou
 test('unfollowing puts a source\'s items in the Trash except favorites, which stay when it\'s deleted for good', async () => {
   const db = await openLibrary();
   const s = addSource(db);
-  const plain = addItem(db, { SourceID: s });
-  const fav = addItem(db, { SourceID: s, FavoritedAt: T0 });
-  db.exec({ sql: 'UPDATE Sources SET TrashedAt = ? WHERE ID = ?', bind: [T0, s] });
+  const plain = addItem(db, { FeedID: s });
+  const fav = addItem(db, { FeedID: s, FavoritedAt: T0 });
+  db.exec({ sql: 'UPDATE Feeds SET TrashedAt = ? WHERE ID = ?', bind: [T0, s] });
   assert.equal(item(db, plain).InTrash, 1);
   assert.equal(item(db, fav).InTrash, 0);
   // Emptying the Trash: the source's other items go first, then the source.
-  db.exec({ sql: 'DELETE FROM Items WHERE SourceID = ? AND FavoritedAt IS NULL', bind: [s] });
-  db.exec({ sql: 'DELETE FROM Sources WHERE ID = ?', bind: [s] });
+  db.exec({ sql: 'DELETE FROM Posts WHERE FeedID = ? AND FavoritedAt IS NULL', bind: [s] });
+  db.exec({ sql: 'DELETE FROM Feeds WHERE ID = ?', bind: [s] });
   assert.equal(item(db, plain), undefined);
-  assert.equal(item(db, fav).SourceID, null);
+  assert.equal(item(db, fav).FeedID, null);
   assert.equal(item(db, fav).InTrash, 0);
   assert.deepEqual(totalsMismatches(db), []);
 });
@@ -162,20 +161,20 @@ test('the running totals stay exact through every kind of change', async () => {
   const items = [];
   for (let n = 0; n < 300; n += 1) {
     const sec = rand(6);
-    items.push(addItem(db, { section: sections[sec], SourceID: rand(8) ? sources[sec] : null }));
+    items.push(addItem(db, { section: sections[sec], FeedID: rand(8) ? sources[sec] : null }));
   }
   const steps = [
-    (/** @type {number} */ i) => db.exec({ sql: 'UPDATE Items SET ReadAt = CASE WHEN ReadAt IS NULL THEN 1 END WHERE ID = ?', bind: [i] }),
-    (/** @type {number} */ i) => db.exec({ sql: 'UPDATE Items SET FavoritedAt = CASE WHEN FavoritedAt IS NULL THEN 1 END WHERE ID = ?', bind: [i] }),
-    (/** @type {number} */ i) => db.exec({ sql: 'UPDATE Items SET DoneAt = CASE WHEN DoneAt IS NULL THEN 1 END WHERE ID = ?', bind: [i] }),
-    (/** @type {number} */ i) => db.exec({ sql: 'UPDATE Items SET MutedAt = CASE WHEN MutedAt IS NULL THEN 1 END WHERE ID = ?', bind: [i] }),
-    (/** @type {number} */ i) => db.exec({ sql: 'UPDATE Items SET TrashedAt = CASE WHEN TrashedAt IS NULL THEN 1 END WHERE ID = ?', bind: [i] }),
-    (/** @type {number} */ i) => db.exec({ sql: "UPDATE Items SET CategoryID = ?, FiledBy = 'You' WHERE ID = ?", bind: [rand(3) ? cats[rand(2)] : null, i] }),
-    (/** @type {number} */ i) => db.exec({ sql: 'INSERT OR IGNORE INTO ItemTags (ItemID, TagID) VALUES (?, ?)', bind: [i, tags[rand(3)]] }),
-    (/** @type {number} */ i) => db.exec({ sql: 'DELETE FROM ItemTags WHERE ItemID = ? AND TagID = ?', bind: [i, tags[rand(3)]] }),
-    () => db.exec({ sql: 'UPDATE Sources SET TrashedAt = CASE WHEN TrashedAt IS NULL THEN 1 END WHERE ID = ?', bind: [sources[rand(6)]] }),
-    () => db.exec({ sql: 'UPDATE Sources SET CategoryID = ? WHERE ID = ?', bind: [rand(3) ? cats[rand(2)] : null, sources[rand(6)]] }),
-    (/** @type {number} */ i) => { db.exec({ sql: 'DELETE FROM Items WHERE ID = ?', bind: [i] }); items.splice(items.indexOf(i), 1); },
+    (/** @type {number} */ i) => db.exec({ sql: 'UPDATE Posts SET ReadAt = CASE WHEN ReadAt IS NULL THEN 1 END WHERE ID = ?', bind: [i] }),
+    (/** @type {number} */ i) => db.exec({ sql: 'UPDATE Posts SET FavoritedAt = CASE WHEN FavoritedAt IS NULL THEN 1 END WHERE ID = ?', bind: [i] }),
+    (/** @type {number} */ i) => db.exec({ sql: 'UPDATE Posts SET DoneAt = CASE WHEN DoneAt IS NULL THEN 1 END WHERE ID = ?', bind: [i] }),
+    (/** @type {number} */ i) => db.exec({ sql: 'UPDATE Posts SET MutedAt = CASE WHEN MutedAt IS NULL THEN 1 END WHERE ID = ?', bind: [i] }),
+    (/** @type {number} */ i) => db.exec({ sql: 'UPDATE Posts SET TrashedAt = CASE WHEN TrashedAt IS NULL THEN 1 END WHERE ID = ?', bind: [i] }),
+    (/** @type {number} */ i) => db.exec({ sql: "UPDATE Posts SET CategoryID = ?, FiledBy = 'You' WHERE ID = ?", bind: [rand(3) ? cats[rand(2)] : null, i] }),
+    (/** @type {number} */ i) => db.exec({ sql: 'INSERT OR IGNORE INTO PostTags (PostID, TagID) VALUES (?, ?)', bind: [i, tags[rand(3)]] }),
+    (/** @type {number} */ i) => db.exec({ sql: 'DELETE FROM PostTags WHERE PostID = ? AND TagID = ?', bind: [i, tags[rand(3)]] }),
+    () => db.exec({ sql: 'UPDATE Feeds SET TrashedAt = CASE WHEN TrashedAt IS NULL THEN 1 END WHERE ID = ?', bind: [sources[rand(6)]] }),
+    () => db.exec({ sql: 'UPDATE Feeds SET CategoryID = ? WHERE ID = ?', bind: [rand(3) ? cats[rand(2)] : null, sources[rand(6)]] }),
+    (/** @type {number} */ i) => { db.exec({ sql: 'DELETE FROM Posts WHERE ID = ?', bind: [i] }); items.splice(items.indexOf(i), 1); },
   ];
   for (let n = 0; n < 2000; n += 1) steps[rand(steps.length)](items[rand(items.length)]);
   assert.deepEqual(totalsMismatches(db), []);
@@ -183,7 +182,7 @@ test('the running totals stay exact through every kind of change', async () => {
   db.exec({ sql: 'DELETE FROM Tags WHERE ID = ?', bind: [tags[0]] });
   assert.deepEqual(totalsMismatches(db), []);
   // A bulk change with the triggers paused, then a recount.
-  db.exec('BEGIN; INSERT INTO TotalsPaused VALUES (1); UPDATE Items SET ReadAt = 2; DELETE FROM TotalsPaused;');
+  db.exec('BEGIN; INSERT INTO TotalsPaused VALUES (1); UPDATE Posts SET ReadAt = 2; DELETE FROM TotalsPaused;');
   rebuildTotals(db);
   db.exec('COMMIT');
   assert.deepEqual(totalsMismatches(db), []);
@@ -200,9 +199,9 @@ test('search finds items by title, author, text and transcript, and notes and ta
   assert.deepEqual(hits('restore'), [a]);
   assert.deepEqual(hits('hale'), [a]);
   assert.deepEqual(hits('cafe'), [e], 'accents are ignored');
-  db.exec({ sql: "UPDATE Items SET Title = 'Snapshots are not backups' WHERE ID = ?", bind: [a] });
+  db.exec({ sql: "UPDATE Posts SET Title = 'Snapshots are not backups' WHERE ID = ?", bind: [a] });
   assert.deepEqual(hits('snapshots'), [a]);
-  const m = insert(db, 'Highlights', { Key: key('m'), Kind: 'Highlight', ItemID: a, Quote: 'Test the restore monthly', Note: 'Do this' });
+  const m = insert(db, 'Highlights', { Key: key('m'), Kind: 'Highlight', PostID: a, Quote: 'Test the restore monthly', Note: 'Do this' });
   assert.deepEqual(db.selectValues("SELECT rowid FROM HighlightSearch WHERE HighlightSearch MATCH 'monthly'"), [m]);
   const t = insert(db, 'Tasks', { Key: key('t'), Title: 'Set up a restore test', FromItemID: a });
   assert.deepEqual(db.selectValues("SELECT rowid FROM TaskSearch WHERE TaskSearch MATCH 'restore'"), [t]);
@@ -233,10 +232,10 @@ test('mentions are found both ways, whichever item arrived first', async () => {
   const ctx = contextFor(db, thread);
   assert.deepEqual(ctx.mentions.out.map((r) => r.id), [video]);
   assert.deepEqual(contextFor(db, video).mentions.in.map((r) => r.id), [thread]);
-  db.exec({ sql: 'UPDATE Items SET TrashedAt = 1 WHERE ID = ?', bind: [video] });
+  db.exec({ sql: 'UPDATE Posts SET TrashedAt = 1 WHERE ID = ?', bind: [video] });
   assert.deepEqual(contextFor(db, thread).mentions.out, [], 'the Trash is left out');
-  db.exec({ sql: "UPDATE ItemBodies SET Links = '[]' WHERE ItemID = ?", bind: [thread] });
-  assert.equal(db.selectValue('SELECT count(*) FROM ItemOutLinks WHERE ItemID = ?', [thread]), 0);
+  db.exec({ sql: "UPDATE PostBodies SET Links = '[]' WHERE PostID = ?", bind: [thread] });
+  assert.equal(db.selectValue('SELECT count(*) FROM ItemOutLinks WHERE PostID = ?', [thread]), 0);
 });
 
 test('people: suggested until you answer, then their work across sections, and No is never asked again', async () => {
@@ -245,10 +244,10 @@ test('people: suggested until you answer, then their work across sections, and N
   const show = addSource(db, 'Podcasts');
   const forum = addSource(db, 'Forums');
   const priya = insert(db, 'People', { Key: key('p'), Name: 'Priya Nair' });
-  const article = addItem(db, { SourceID: blog, Author: 'Priya Nair', Title: 'Storm recovery' });
-  const episode = addItem(db, { section: 'Podcasts', SourceID: show, Title: 'Certificate expiry',
+  const article = addItem(db, { FeedID: blog, Author: 'Priya Nair', Title: 'Storm recovery' });
+  const episode = addItem(db, { section: 'Podcasts', FeedID: show, Title: 'Certificate expiry',
     detail: { People: JSON.stringify([{ name: 'Priya Nair', role: 'guest' }, { name: 'Nell Okafor', role: 'host' }]) } });
-  const thread = addItem(db, { section: 'Forums', SourceID: forum, Author: 'pbx', Title: 'Reverse proxy showdown' });
+  const thread = addItem(db, { section: 'Forums', FeedID: forum, Author: 'pbx', Title: 'Reverse proxy showdown' });
 
   // Nothing confirmed: the byline and the guest are suggestions; pbx isn't (no name to match).
   let ctx = contextFor(db, article);
@@ -257,10 +256,10 @@ test('people: suggested until you answer, then their work across sections, and N
   assert.deepEqual(contextFor(db, episode).suggested.map((s) => s.kind), ['Guest']);
 
   // Yes to the byline at this blog and to the guest, and you link pbx yourself.
-  const blogKey = db.selectValue('SELECT Key FROM Sources WHERE ID = ?', [blog]);
-  insert(db, 'PersonIdentities', { Key: await identityKey('Byline', 'priya nair', blogKey), PersonID: priya, Kind: 'Byline', Value: identityValue('Priya Nair'), SourceID: blog, Answer: 'Yes' });
+  const blogKey = db.selectValue('SELECT Key FROM Feeds WHERE ID = ?', [blog]);
+  insert(db, 'PersonIdentities', { Key: await identityKey('Byline', 'priya nair', blogKey), PersonID: priya, Kind: 'Byline', Value: identityValue('Priya Nair'), FeedID: blog, Answer: 'Yes' });
   insert(db, 'PersonIdentities', { Key: await identityKey('Guest', 'priya nair'), PersonID: priya, Kind: 'Guest', Value: 'priya nair', Answer: 'Yes' });
-  insert(db, 'PersonIdentities', { Key: await identityKey('Byline', 'pbx'), PersonID: priya, Kind: 'Byline', Value: 'pbx', SourceID: forum, Answer: 'Yes' });
+  insert(db, 'PersonIdentities', { Key: await identityKey('Byline', 'pbx'), PersonID: priya, Kind: 'Byline', Value: 'pbx', FeedID: forum, Answer: 'Yes' });
   ctx = contextFor(db, article);
   assert.deepEqual(ctx.suggested, []);
   assert.equal(ctx.people.length, 1);
@@ -269,10 +268,10 @@ test('people: suggested until you answer, then their work across sections, and N
 
   // A byline matching her name at another site is suggested; No keeps it from coming back.
   const other = addSource(db, 'Articles');
-  const elsewhere = addItem(db, { SourceID: other, Author: 'priya nair ' });
+  const elsewhere = addItem(db, { FeedID: other, Author: 'priya nair ' });
   assert.equal(contextFor(db, elsewhere).suggested.length, 1);
-  const otherKey = db.selectValue('SELECT Key FROM Sources WHERE ID = ?', [other]);
-  insert(db, 'PersonIdentities', { Key: await identityKey('Byline', 'priya nair', otherKey), PersonID: priya, Kind: 'Byline', Value: 'priya nair', SourceID: other, Answer: 'No' });
+  const otherKey = db.selectValue('SELECT Key FROM Feeds WHERE ID = ?', [other]);
+  insert(db, 'PersonIdentities', { Key: await identityKey('Byline', 'priya nair', otherKey), PersonID: priya, Kind: 'Byline', Value: 'priya nair', FeedID: other, Answer: 'No' });
   assert.deepEqual(contextFor(db, elsewhere).suggested, []);
   assert.deepEqual(contextFor(db, elsewhere).people, []);
   assert.equal(await identityKey('Byline', 'priya nair', otherKey), await identityKey('Byline', 'priya nair', otherKey), 'two devices answering write one row');
@@ -309,10 +308,10 @@ test('context: the same story, the same subject in other sections, your tasks an
   const sameSection = addItem(db, { section: 'Forums', Title: 'Another thread', CategoryID: homelab });
   const elsewhere = addItem(db, { section: 'Events', Title: 'Story time', CategoryID: local });
   const tagged = addItem(db, { section: 'Articles', Title: 'Restore drills', CategoryID: local });
-  insert(db, 'ItemTags', { ItemID: me, TagID: backups });
-  insert(db, 'ItemTags', { ItemID: tagged, TagID: backups });
+  insert(db, 'PostTags', { PostID: me, TagID: backups });
+  insert(db, 'PostTags', { PostID: tagged, TagID: backups });
   insert(db, 'Tasks', { Key: key('t'), Title: 'Price a UPS', FromItemID: me });
-  insert(db, 'Highlights', { Key: key('m'), Kind: 'Note', ItemID: me, Note: 'Ask about runtime' });
+  insert(db, 'Highlights', { Key: key('m'), Kind: 'Note', PostID: me, Note: 'Ask about runtime' });
 
   const ctx = contextFor(db, me, { perGroup: 3 });
   assert.deepEqual(ctx.alsoIn.map((r) => r.id), [crossPost]);
@@ -334,20 +333,20 @@ test('two devices merge version 2: details only for the item\'s own section, you
   const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
   const setup = [
     a.put('Categories', 'C', { Name: 'Local' }),
-    a.put('Sources', 'S', { Section: 'Events', SourceKind: 'Calendar', Name: 'Library events', Address: 'https://lib.example/cal.ics', Format: 'iCal', CategoryID: 'C' }),
+    a.put('Feeds', 'S', { Section: 'Events', SourceKind: 'Calendar', Name: 'Library events', FeedURL: 'https://lib.example/cal.ics', FeedFormat: 'iCal', CategoryID: 'C' }),
   ];
-  const ev = a.put('Items', 'E', { SourceID: 'S', Section: 'Events', Kind: 'Event', Title: 'Story time', PublishedAt: T0,
-    'ItemBodies.ExternalID': 'uid-1', 'EventDetails.StartsAt': T0 + 3600000, 'EventDetails.Place': 'Parkside Library' });
-  const going = a.set('Items', 'E', { 'EventDetails.Going': 'Going' });
-  const fav = b.put('Items', 'E', { SourceID: 'S', Section: 'Events', Kind: 'Event', Title: 'Story time', PublishedAt: T0,
-    'ItemBodies.ExternalID': 'uid-1', 'EventDetails.StartsAt': T0 + 3600000, 'EventDetails.Place': 'Parkside Library' });
+  const ev = a.put('Posts', 'E', { FeedID: 'S', Section: 'Events', Kind: 'Event', Title: 'Story time', PublishedAt: T0,
+    'PostBodies.ExternalID': 'uid-1', 'EventDetails.StartsAt': T0 + 3600000, 'EventDetails.Place': 'Parkside Library' });
+  const going = a.set('Posts', 'E', { 'EventDetails.Going': 'Going' });
+  const fav = b.put('Posts', 'E', { FeedID: 'S', Section: 'Events', Kind: 'Event', Title: 'Story time', PublishedAt: T0,
+    'PostBodies.ExternalID': 'uid-1', 'EventDetails.StartsAt': T0 + 3600000, 'EventDetails.Place': 'Parkside Library' });
   // B fetched the same event before it had the source: the item waits for its link.
-  const favSet = b.set('Items', 'E', { FavoritedAt: 5 });
+  const favSet = b.set('Posts', 'E', { FavoritedAt: 5 });
   b.receive([...setup, ev, going]);
   a.receive([fav, favSet]);
   assert.equal(JSON.stringify(a.dump()), JSON.stringify(b.dump()));
   for (const d of [a, b]) {
-    const row = d.db.selectObject('SELECT i.*, e.Going, e.Place FROM Items i JOIN EventDetails e ON e.ItemID = i.ID');
+    const row = d.db.selectObject('SELECT i.*, e.Going, e.Place FROM Posts i JOIN EventDetails e ON e.PostID = i.ID');
     assert.deepEqual([row.Going, row.Place, row.FavoritedAt], ['Going', 'Parkside Library', 5]);
     assert.equal(row.CategoryShown, d.db.selectValue("SELECT ID FROM Categories WHERE Key = 'C'"), 'the source\'s filing applies');
     assert.equal(row.CategoryID, null, 'and isn\'t written into the synced column');
@@ -357,8 +356,8 @@ test('two devices merge version 2: details only for the item\'s own section, you
     assert.deepEqual(totalsMismatches(d.db), []);
   }
   // A thread's read point and follow sync; its posts don't.
-  const t = a.put('Items', 'T', { Section: 'Forums', Kind: 'Thread', Title: 'UPS?', PublishedAt: T0, 'ItemBodies.ExternalID': 't1', 'ThreadDetails.Replies': 42 });
-  const readTo = a.set('Items', 'T', { 'ThreadDetails.RepliesRead': 35, 'ThreadDetails.LastReadPostID': 'p35' });
+  const t = a.put('Posts', 'T', { Section: 'Forums', Kind: 'Thread', Title: 'UPS?', PublishedAt: T0, 'PostBodies.ExternalID': 't1', 'ThreadDetails.Replies': 42 });
+  const readTo = a.set('Posts', 'T', { 'ThreadDetails.RepliesRead': 35, 'ThreadDetails.LastReadPostID': 'p35' });
   b.receive([t, readTo]);
   assert.deepEqual(b.db.selectObject('SELECT Replies, RepliesRead, LastReadPostID FROM ThreadDetails'), { Replies: 42, RepliesRead: 35, LastReadPostID: 'p35' });
   // A person and your answer about a byline, and a task from the event, blocked by another.
@@ -395,23 +394,23 @@ test('emptying the Trash keeps favorites of an unfollowed source; restoring brin
   const db = await openLibrary();
   const cat = insert(db, 'Categories', { Key: 'cat-home', Name: 'Home lab' });
   const s = addSource(db, 'Forums', { CategoryID: cat });
-  const plain = addItem(db, { section: 'Forums', SourceID: s });
-  const fav = addItem(db, { section: 'Forums', SourceID: s, FavoritedAt: T0 });
+  const plain = addItem(db, { section: 'Forums', FeedID: s });
+  const fav = addItem(db, { section: 'Forums', FeedID: s, FavoritedAt: T0 });
   const mine = addItem(db, { Title: 'Deleted by hand', TrashedAt: T0 });
   const recent = addItem(db, { Title: 'Deleted just now', TrashedAt: T0 + 40 * 86400000 });
   // Deleting the category takes the source with it, remembered by TrashedWith.
   db.exec({ sql: 'UPDATE Categories SET TrashedAt = ? WHERE ID = ?', bind: [T0, cat] });
-  db.exec({ sql: "UPDATE Sources SET TrashedAt = ?, TrashedWith = 'cat-home' WHERE ID = ?", bind: [T0, s] });
-  const sKey = db.selectValue('SELECT Key FROM Sources WHERE ID = ?', [s]);
-  assert.deepEqual(restore(db, 'Categories', 'cat-home'), { Categories: ['cat-home'], Sources: [sKey] });
+  db.exec({ sql: "UPDATE Feeds SET TrashedAt = ?, TrashedWith = 'cat-home' WHERE ID = ?", bind: [T0, s] });
+  const sKey = db.selectValue('SELECT Key FROM Feeds WHERE ID = ?', [s]);
+  assert.deepEqual(restore(db, 'Categories', 'cat-home'), { Categories: ['cat-home'], Feeds: [sKey] });
   assert.equal(item(db, plain).InTrash, 0, 'restoring the category restored the source and its items');
-  db.exec({ sql: 'UPDATE Sources SET TrashedAt = ? WHERE ID = ?', bind: [T0, s] });
+  db.exec({ sql: 'UPDATE Feeds SET TrashedAt = ? WHERE ID = ?', bind: [T0, s] });
   const gone = emptyTrash(db, T0 + 30 * 86400000);
-  assert.deepEqual(Object.keys(gone).sort(), ['Items', 'Sources']);
-  assert.equal(gone.Items.length, 2);
+  assert.deepEqual(Object.keys(gone).sort(), ['Feeds', 'Posts']);
+  assert.equal(gone.Posts.length, 2);
   assert.equal(item(db, plain), undefined);
   assert.equal(item(db, mine), undefined);
-  assert.equal(item(db, fav).SourceID, null, 'the favorite stays, its source gone');
+  assert.equal(item(db, fav).FeedID, null, 'the favorite stays, its source gone');
   assert.equal(item(db, recent).InTrash, 1, 'not yet 30 days in the Trash');
   assert.deepEqual(totalsMismatches(db), []);
 });

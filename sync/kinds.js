@@ -23,7 +23,7 @@ const READING = new Set(['ReadAt', 'Progress', 'ProgressAt', 'FavoritedAt', 'Don
 export function kindOf(change) {
   const kind = TABLES[change.t];
   if (kind) return kind;
-  if (change.t === 'Items' && change.o === 'set' && change.v) {
+  if (change.t === 'Posts' && change.o === 'set' && change.v) {
     const cols = Object.keys(change.v);
     if (cols.length && cols.every((c) => READING.has(c))) return 'reading';
   }

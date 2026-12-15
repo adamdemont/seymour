@@ -17,11 +17,11 @@ export function journalTimeline(db, { before = null, limit = 30 } = {}) {
 export function linksOf(/** @type {any} */ db, /** @type {number} */ entryId) {
   return db.selectObjects(`SELECT l.TargetTable AS kind, l.TargetKey AS key,
       CASE l.TargetTable
-        WHEN 'Items' THEN (SELECT Title FROM Items WHERE Key = l.TargetKey)
+        WHEN 'Posts' THEN (SELECT Title FROM Posts WHERE Key = l.TargetKey)
         WHEN 'People' THEN (SELECT Name FROM People WHERE Key = l.TargetKey)
         WHEN 'Tasks' THEN (SELECT Title FROM Tasks WHERE Key = l.TargetKey)
         WHEN 'Projects' THEN (SELECT Name FROM Projects WHERE Key = l.TargetKey)
-        WHEN 'Sources' THEN (SELECT Name FROM Sources WHERE Key = l.TargetKey) END AS name
+        WHEN 'Feeds' THEN (SELECT Name FROM Feeds WHERE Key = l.TargetKey) END AS name
     FROM JournalLinks l WHERE l.EntryID = ? AND l.LinkedAt IS NOT NULL ORDER BY l.CreatedAt`, [entryId]);
 }
 

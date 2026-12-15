@@ -78,20 +78,20 @@ async function run(/** @type {number} */ seed, steps = 120) {
     () => keys.items.length ? store.queue(pick(keys.items).key, r.next() < 0.6 ? `a${Math.floor(r.next() * 9)}` : null, NOW) : [],
     () => { const e = keys.items.filter((i) => i.section === 'Events'); return e.length ? store.going(pick(e).key, pick(['Going', 'Maybe', null])) : []; },
     () => { const t = keys.items.filter((i) => i.section === 'Forums'); return t.length ? store.readThreadTo(pick(t).key, Math.floor(r.next() * 20), 'p') : []; },
-    () => keys.items.length ? store.trash('Items', pick(keys.items).key, NOW) : [],
-    () => keys.items.length ? store.restored({ Items: [pick(keys.items).key] }) : [],
+    () => keys.items.length ? store.trash('Posts', pick(keys.items).key, NOW) : [],
+    () => keys.items.length ? store.restored({ Posts: [pick(keys.items).key] }) : [],
     () => store.unfollow(pick(keys.sources).key, NOW),
-    () => store.restored({ Sources: [pick(keys.sources).key] }),
-    () => keys.items.length ? [{ o: 'del', t: 'Items', k: pick(keys.items).key }] : [], // emptied from the Trash on some device
+    () => store.restored({ Feeds: [pick(keys.sources).key] }),
+    () => keys.items.length ? [{ o: 'del', t: 'Posts', k: pick(keys.items).key }] : [], // emptied from the Trash on some device
     () => r.next() < 0.3 ? [{ o: 'del', t: 'Categories', k: pick(cats) }] : [],
     async () => (await store.answerPerson({ personKey: 'priya', newPersonName: undefined, kind: 'Guest', value: 'Priya Nair', answer: r.next() < 0.7 ? 'Yes' : 'No', now: NOW })).changes,
     () => [{ o: 'put', t: 'People', k: 'priya', v: { Name: 'Priya Nair', CreatedAt: NOW } }],
     () => { if (!keys.items.length) return []; const t = store.addTask({ title: 'A task', fromItemKey: pick(keys.items).key, now: NOW }); keys.tasks.push(t.key); return t.changes; },
     () => keys.tasks.length ? store.taskStatus(pick(keys.tasks), pick(['Open', 'Done', 'Waiting']), NOW) : [],
     () => keys.tasks.length > 1 ? (() => { const a = pick(keys.tasks); const b = pick(keys.tasks); return a === b ? [] : store.blockTask(a, b, r.next() < 0.7, NOW); })() : [],
-    () => { const e = store.addJournalEntry({ date: `2026-11-${10 + Math.floor(r.next() * 5)}`, body: 'Notes', links: keys.items.length ? [{ table: 'Items', key: pick(keys.items).key }] : [], now: NOW }); keys.journal.push(e.key); return e.changes; },
+    () => { const e = store.addJournalEntry({ date: `2026-11-${10 + Math.floor(r.next() * 5)}`, body: 'Notes', links: keys.items.length ? [{ table: 'Posts', key: pick(keys.items).key }] : [], now: NOW }); keys.journal.push(e.key); return e.changes; },
     () => keys.journal.length ? store.editJournalEntry(pick(keys.journal), { body: `Edited ${version}`, status: pick(['Draft', 'Final']) }) : [],
-    () => keys.journal.length && keys.items.length ? store.linkJournal(pick(keys.journal), 'Items', pick(keys.items).key, r.next() < 0.6, NOW) : [],
+    () => keys.journal.length && keys.items.length ? store.linkJournal(pick(keys.journal), 'Posts', pick(keys.items).key, r.next() < 0.6, NOW) : [],
     () => keys.journal.length ? (r.next() < 0.5 ? store.trash('JournalEntries', pick(keys.journal), NOW) : store.restored({ JournalEntries: [pick(keys.journal)] })) : [],
     // Projects and Tasks.
     () => { const p = store.addProject({ name: `Project ${version}`, color: pick(['#3366aa', null]), dueAt: r.next() < 0.5 ? NOW + 86_400_000 : null, now: NOW }); keys.projects.push(p.key); return p.changes; },
@@ -153,13 +153,13 @@ async function run(/** @type {number} */ seed, steps = 120) {
     assert.ok(JSON.stringify(d.dump()) === first, `seed ${seed}: device ${d.n} differs: ${difference(d.dump(), all[0].dump())}`);
     assert.deepEqual(totalsMismatches(d.db), [], `seed ${seed}: device ${d.n} totals`);
     for (const [section, table] of Object.entries(DETAIL_TABLE)) {
-      const items = d.db.selectValue('SELECT count(*) FROM Items WHERE Section = ?', [section]);
-      const rows = d.db.selectValue(`SELECT count(*) FROM ${table} x JOIN Items i ON i.ID = x.ItemID WHERE i.Section = ?`, [section]);
-      const strays = d.db.selectValue(`SELECT count(*) FROM ${table} x JOIN Items i ON i.ID = x.ItemID WHERE i.Section <> ?`, [section]);
+      const items = d.db.selectValue('SELECT count(*) FROM Posts WHERE Section = ?', [section]);
+      const rows = d.db.selectValue(`SELECT count(*) FROM ${table} x JOIN Posts i ON i.ID = x.PostID WHERE i.Section = ?`, [section]);
+      const strays = d.db.selectValue(`SELECT count(*) FROM ${table} x JOIN Posts i ON i.ID = x.PostID WHERE i.Section <> ?`, [section]);
       assert.equal(rows, items, `seed ${seed}: device ${d.n}: every ${section} item has its details`);
       assert.equal(strays, 0, `seed ${seed}: device ${d.n}: no ${table} rows for other sections`);
     }
-    assert.equal(d.db.selectValue(`SELECT count(*) FROM Items i JOIN Sources s ON s.ID = i.SourceID
+    assert.equal(d.db.selectValue(`SELECT count(*) FROM Posts i JOIN Feeds s ON s.ID = i.FeedID
       WHERE i.SourceTrashed <> (s.TrashedAt IS NOT NULL)`), 0, `seed ${seed}: device ${d.n}: items know their source's Trash`);
     assert.equal(d.db.selectValue("SELECT count(*) FROM ItemSearch WHERE ItemSearch MATCH 'v1 OR v2 OR v3'") >= 0, true);
   }

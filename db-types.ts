@@ -23,7 +23,7 @@ export interface AppliedRequestsRow {
 
 /** ArticleDetails. */
 export interface ArticleDetailsRow {
-  ItemID: number;
+  PostID: number;
   WordCount: number | null;
   HasImages: number;
   CommentCount: number | null;
@@ -97,7 +97,7 @@ export interface DeviceSettingsRow {
 
 /** EpisodeDetails. */
 export interface EpisodeDetailsRow {
-  ItemID: number;
+  PostID: number;
   DurationSeconds: number | null;
   Season: number | null;
   Number: number | null;
@@ -112,21 +112,21 @@ export interface EpisodeDetailsRow {
 
 /** EpisodePeople. */
 export interface EpisodePeopleRow {
-  ItemID: number;
+  PostID: number;
   NameKey: string;
   Role: string;
 }
 
 /** EventDates. */
 export interface EventDatesRow {
-  ItemID: number;
+  PostID: number;
   StartsAt: number;
   EndsAt: number | null;
 }
 
 /** EventDetails. */
 export interface EventDetailsRow {
-  ItemID: number;
+  PostID: number;
   StartsAt: number;
   EndsAt: number | null;
   IsAllDay: number;
@@ -152,7 +152,9 @@ export interface EventDetailsRow {
 /** FeedTags. */
 export interface FeedTagsRow {
   ID: number;
+  /** Links to Feeds. */
   FeedID: number;
+  /** Links to Tags. */
   TagID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string | null;
@@ -162,6 +164,52 @@ export interface FeedTagsRow {
   CreatedAt: number;
   /** UTC milliseconds since 1970. */
   UpdatedAt: number;
+}
+
+/** Feeds. Each feed is stored and fetched once; users subscribe to it. Fetch errors go to Logs with Source "Feeds". */
+export interface FeedsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Section: string;
+  SourceKind: string;
+  Name: string;
+  Description: string | null;
+  /** The page a person visits. */
+  WebsiteURL: string | null;
+  /** What the app fetches; private URLs often contain a secret token. */
+  FeedURL: string;
+  PreviousAddresses: string | null;
+  /** Options: RSS, Atom, JSON Feed, iCal, API. */
+  FeedFormat: string;
+  Platform: string | null;
+  PlatformID: string | null;
+  ImageURL: string | null;
+  CategoryID: number | null;
+  /** Options: Active, Paused, Error. Colors: Active green, Paused gray, Error red. */
+  Status: string;
+  FetchScope: string;
+  FetchLatest: number | null;
+  CheckEveryMinutes: number | null;
+  Options: string | null;
+  Rules: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  TrashedWith: string | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+  Health: string;
+  /** UTC milliseconds since 1970. */
+  LastFetchedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  LastSuccessAt: number | null;
+  ErrorCount: number;
+  NextFetchAt: number | null;
+  HttpETag: string | null;
+  HttpLastModified: string | null;
+  BackCatalogCursor: string | null;
 }
 
 /** Goals. */
@@ -217,18 +265,22 @@ export interface HighlightTagsRow {
   CreatedAt: number;
 }
 
-/** Highlights. */
+/** Highlights. A saved quote from a text, or a moment in audio or video, with an optional note. */
 export interface HighlightsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Kind: string;
-  ItemID: number | null;
-  SourceID: number | null;
+  PostID: number | null;
+  FeedID: number | null;
+  /** The highlighted text. */
   Quote: string | null;
   Note: string | null;
+  /** Where in the text: a text fragment (#:~:text=...), a CSS/XPath selector or character offsets. */
   Anchor: string | null;
+  /** Where in audio or video. */
   AtSeconds: number | null;
+  /** Options: Yellow, Green, Blue, Pink, Purple. */
   Color: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -249,39 +301,16 @@ export interface ImportsRow {
   UndoneAt: number | null;
 }
 
-/** ItemBodies. */
-export interface ItemBodiesRow {
-  ItemID: number;
-  ExternalID: string;
-  Summary: string | null;
-  Content: string | null;
-  FullContent: string | null;
-  ImageURL: string | null;
-  Media: string | null;
-  Links: string | null;
-  Language: string | null;
-  Transcript: string | null;
-  CommentsURL: string | null;
-}
-
 /** ItemOutLinks. */
 export interface ItemOutLinksRow {
-  ItemID: number;
+  PostID: number;
   URLKey: string;
 }
 
 /** ItemRatings. */
 export interface ItemRatingsRow {
-  ItemID: number;
+  PostID: number;
   Stars: number | null;
-  /** UTC milliseconds since 1970. */
-  CreatedAt: number;
-}
-
-/** ItemTags. */
-export interface ItemTagsRow {
-  ItemID: number;
-  TagID: number;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
 }
@@ -291,47 +320,11 @@ export interface ItemViewingsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
-  ItemID: number | null;
+  PostID: number | null;
   WatchedAt: number;
   RemovedAt: number | null;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
-}
-
-/** Items. */
-export interface ItemsRow {
-  ID: number;
-  /** Stable ID across devices and copies (UUIDv7 or ULID). */
-  Key: string;
-  SourceID: number | null;
-  Section: string;
-  Kind: string;
-  Title: string;
-  Author: string | null;
-  URL: string | null;
-  URLKey: string | null;
-  PublishedAt: number;
-  ChangedAt: number | null;
-  StoryHash: number | null;
-  IsSensitive: number;
-  TrackersRemoved: number;
-  AddedBy: string;
-  OriginItemID: number | null;
-  CategoryID: number | null;
-  FiledBy: string | null;
-  ReadAt: number | null;
-  Progress: number | null;
-  ProgressAt: number | null;
-  FavoritedAt: number | null;
-  DoneAt: number | null;
-  MutedAt: number | null;
-  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
-  TrashedAt: number | null;
-  TrashedWith: string | null;
-  /** UTC milliseconds since 1970. */
-  CreatedAt: number;
-  SourceTrashed: number;
-  SourceCategoryID: number | null;
 }
 
 /** JobApplications. */
@@ -449,8 +442,8 @@ export interface LogsRow {
   Params: string | null;
   Detail: string | null;
   DurationMs: number | null;
-  SourceID: number | null;
-  ItemID: number | null;
+  FeedID: number | null;
+  PostID: number | null;
   ProblemID: number | null;
 }
 
@@ -474,7 +467,7 @@ export interface MutedWordsRow {
 /** OfflineCopies. */
 export interface OfflineCopiesRow {
   ID: number;
-  ItemID: number;
+  PostID: number;
   Kind: string;
   Reason: string;
   Status: string;
@@ -515,7 +508,7 @@ export interface PersonIdentitiesRow {
   PersonID: number | null;
   Kind: string;
   Value: string;
-  SourceID: number | null;
+  FeedID: number | null;
   Answer: string;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
@@ -523,9 +516,24 @@ export interface PersonIdentitiesRow {
   UpdatedAt: number;
 }
 
+/** PostBodies. */
+export interface PostBodiesRow {
+  PostID: number;
+  ExternalID: string;
+  Summary: string | null;
+  Content: string | null;
+  FullContent: string | null;
+  ImageURL: string | null;
+  Media: string | null;
+  Links: string | null;
+  Language: string | null;
+  Transcript: string | null;
+  CommentsURL: string | null;
+}
+
 /** PostDetails. */
 export interface PostDetailsRow {
-  ItemID: number;
+  PostID: number;
   Network: string;
   Account: string;
   BoostedBy: string | null;
@@ -539,6 +547,54 @@ export interface PostDetailsRow {
   MentionsYou: number;
 }
 
+/** PostTags. */
+export interface PostTagsRow {
+  /** Links to Posts. */
+  PostID: number;
+  /** Links to Tags. e.g. How-To, News, Opinion. */
+  TagID: number;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+}
+
+/** Posts. Refreshes never duplicate: FeedID + ExternalID is unique. */
+export interface PostsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Feeds. */
+  FeedID: number | null;
+  Section: string;
+  Kind: string;
+  Title: string;
+  Author: string | null;
+  URL: string | null;
+  URLKey: string | null;
+  /** UTC milliseconds since 1970. First-fetch time if the feed gives none. */
+  PublishedAt: number;
+  ChangedAt: number | null;
+  StoryHash: number | null;
+  IsSensitive: number;
+  TrackersRemoved: number;
+  AddedBy: string;
+  OriginItemID: number | null;
+  CategoryID: number | null;
+  FiledBy: string | null;
+  ReadAt: number | null;
+  Progress: number | null;
+  ProgressAt: number | null;
+  FavoritedAt: number | null;
+  DoneAt: number | null;
+  MutedAt: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  TrashedWith: string | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  SourceTrashed: number;
+  SourceCategoryID: number | null;
+}
+
 /** Problems. */
 export interface ProblemsRow {
   ID: number;
@@ -546,8 +602,8 @@ export interface ProblemsRow {
   Subject: string;
   Source: string;
   LogLevel: string;
-  SourceID: number | null;
-  ItemID: number | null;
+  FeedID: number | null;
+  PostID: number | null;
   Params: string | null;
   Detail: string | null;
   Trail: string | null;
@@ -672,23 +728,28 @@ export interface RequestsRow {
   Failure: string | null;
   Ms: number;
   Bytes: number | null;
-  SourceID: number | null;
-  ItemID: number | null;
+  FeedID: number | null;
+  PostID: number | null;
   Note: string | null;
 }
 
-/** SavedPlaces. */
+/** SavedPlaces. A person's named spots (Home, Work, Mom's) for weather, travel and local features. */
 export interface SavedPlacesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
+  /** A places key from data.adamdemont.com, e.g. locality:gn4174757 or postal:33602. */
   PlaceKey: string | null;
+  /** Round to 3 decimals (about 100 m) unless the feature needs the exact spot. */
   Latitude: number;
   Longitude: number;
+  /** IANA. */
   TimeZone: string | null;
+  /** e.g. home, work, star. */
   Icon: string | null;
   SortOrder: number;
+  /** 0 or 1. The one to use when none is chosen (one per user). */
   IsDefault: number;
   Label: string | null;
   Country: string | null;
@@ -700,16 +761,21 @@ export interface SavedPlacesRow {
   UpdatedAt: number;
 }
 
-/** SavedViews. */
+/** SavedViews. A list's saved filter, sort and columns (e.g. Unread podcasts, newest first). */
 export interface SavedViewsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
+  /** The list it applies to, e.g. Posts. */
   TableName: string;
+  /** JSON, e.g. {"IsRead": 0, "MediaType": "audio/*"}. */
   Filters: string | null;
+  /** e.g. PublishedAt DESC. */
   Sort: string | null;
+  /** JSON array of the columns to show, in order. */
   Columns: string | null;
+  /** 0 or 1. */
   IsDefault: number;
   SortOrder: number | null;
   Position: string;
@@ -732,46 +798,6 @@ export interface SettingsRow {
   CreatedAt: number;
   /** UTC milliseconds since 1970. */
   UpdatedAt: number;
-}
-
-/** Sources. */
-export interface SourcesRow {
-  ID: number;
-  /** Stable ID across devices and copies (UUIDv7 or ULID). */
-  Key: string;
-  Section: string;
-  SourceKind: string;
-  Name: string;
-  Description: string | null;
-  WebsiteURL: string | null;
-  Address: string;
-  PreviousAddresses: string | null;
-  Format: string;
-  Platform: string | null;
-  PlatformID: string | null;
-  ImageURL: string | null;
-  CategoryID: number | null;
-  Status: string;
-  FetchScope: string;
-  FetchLatest: number | null;
-  CheckEveryMinutes: number | null;
-  Options: string | null;
-  Rules: string | null;
-  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
-  TrashedAt: number | null;
-  TrashedWith: string | null;
-  /** UTC milliseconds since 1970. */
-  CreatedAt: number;
-  /** UTC milliseconds since 1970. */
-  UpdatedAt: number;
-  Health: string;
-  LastFetchedAt: number | null;
-  LastSuccessAt: number | null;
-  ErrorCount: number;
-  NextFetchAt: number | null;
-  HttpETag: string | null;
-  HttpLastModified: string | null;
-  BackCatalogCursor: string | null;
 }
 
 /** SyncApplied. */
@@ -840,7 +866,7 @@ export interface SyncWaitingRow {
 /** TagItemOrder. */
 export interface TagItemOrderRow {
   TagID: number;
-  ItemID: number;
+  PostID: number;
   Position: string;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
@@ -874,10 +900,12 @@ export interface TaskAmountsRow {
   CreatedAt: number;
 }
 
-/** TaskDependencies. */
+/** TaskDependencies. A task that can't start until another is done. */
 export interface TaskDependenciesRow {
   ID: number;
+  /** Links to Tasks. */
   TaskID: number;
+  /** Links to Tasks. */
   BlockedByTaskID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string | null;
@@ -925,11 +953,15 @@ export interface TaskTemplateItemsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Links to TaskTemplates. */
   TaskTemplateID: number;
+  /** Links to TaskTemplateItems. Subtask of. */
   ParentItemID: number | null;
   Name: string;
   Description: string | null;
+  /** Options: Low, Medium, High. */
   Priority: string;
+  /** Due this many days after the template is used; empty = no due date. */
   DueOffsetDays: number | null;
   SortOrder: number;
   Section: string | null;
@@ -941,13 +973,14 @@ export interface TaskTemplateItemsRow {
   UpdatedAt: number;
 }
 
-/** TaskTemplates. */
+/** TaskTemplates. Reusable checklists (e.g. Move out, Onboarding) that create tasks. */
 export interface TaskTemplatesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
   Description: string | null;
+  /** 0 or 1. */
   IsActive: number;
   Sections: string;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -1004,7 +1037,7 @@ export interface TasksRow {
 
 /** ThreadDetails. */
 export interface ThreadDetailsRow {
-  ItemID: number;
+  PostID: number;
   Forum: string | null;
   Board: string | null;
   Replies: number;
@@ -1019,8 +1052,8 @@ export interface ThreadDetailsRow {
 
 /** ThreadPosts. */
 export interface ThreadPostsRow {
-  ItemID: number;
-  PostID: string;
+  PostID: number;
+  ForumPostID: string;
   ParentPostID: string | null;
   Author: string | null;
   PostedAt: number;
@@ -1043,7 +1076,7 @@ export interface TitleCacheRow {
 export interface TotalsCategoryRow {
   CategoryID: number;
   Section: string;
-  Items: number;
+  Posts: number;
   Unread: number;
   Favorites: number;
 }
@@ -1056,7 +1089,7 @@ export interface TotalsPausedRow {
 /** TotalsSection. */
 export interface TotalsSectionRow {
   Section: string;
-  Items: number;
+  Posts: number;
   Unread: number;
   Favorites: number;
   OpenFavorites: number;
@@ -1064,8 +1097,8 @@ export interface TotalsSectionRow {
 
 /** TotalsSource. */
 export interface TotalsSourceRow {
-  SourceID: number;
-  Items: number;
+  FeedID: number;
+  Posts: number;
   Unread: number;
 }
 
@@ -1073,7 +1106,7 @@ export interface TotalsSourceRow {
 export interface TotalsTagRow {
   TagID: number;
   Section: string;
-  Items: number;
+  Posts: number;
   Unread: number;
   Favorites: number;
 }
@@ -1088,7 +1121,7 @@ export interface UndoRowsRow {
 
 /** UpNext. */
 export interface UpNextRow {
-  ItemID: number;
+  PostID: number;
   Position: string;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
@@ -1096,7 +1129,7 @@ export interface UpNextRow {
 
 /** VideoDetails. */
 export interface VideoDetailsRow {
-  ItemID: number;
+  PostID: number;
   Platform: string;
   VideoID: string;
   DurationSeconds: number | null;
@@ -1108,18 +1141,25 @@ export interface VideoDetailsRow {
   CanDownload: number;
 }
 
-/** WatchHits. */
+/** WatchHits. What a watch found; DedupeKey keeps the same find from being reported twice. */
 export interface WatchHitsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Links to Watches. */
   WatchID: number;
+  /** UTC milliseconds since 1970. */
   FoundAt: number;
+  /** e.g. Price dropped to $42. */
   Summary: string;
   URL: string | null;
+  /** e.g. 42.00 */
   Value: string | null;
+  /** e.g. the item's ID or URL plus the value. */
   DedupeKey: string;
+  /** UTC milliseconds since 1970. Empty = not sent yet. */
   NotifiedAt: number | null;
+  /** 0 or 1. */
   IsDismissed: number;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -1129,24 +1169,34 @@ export interface WatchHitsRow {
   UpdatedAt: number;
 }
 
-/** Watches. */
+/** Watches. "Tell me when": a rule checked on a schedule (a price drops, a page changes, a new job matches). */
 export interface WatchesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
+  /** Options: Price, Page Change, Search, Feed, Availability, Other. */
   WatchType: string;
+  /** What's watched, when it's a record (e.g. Products). */
   EntityType: string | null;
   EntityID: number | null;
+  /** For records with text keys. */
   EntityKey: string | null;
+  /** Or a page or search URL. */
   TargetURL: string | null;
+  /** Search words, for Search watches. */
   Query: string | null;
+  /** JSON condition, e.g. {"below": 50} or {"matches": "remote"}. */
   Rule: string | null;
   CheckIntervalMinutes: number;
+  /** UTC milliseconds since 1970. */
   LastCheckedAt: number | null;
+  /** UTC milliseconds since 1970. */
   NextCheckAt: number | null;
+  /** What the last check saw, to tell when it changes. */
   LastValue: string | null;
   LastError: string | null;
+  /** 0 or 1. */
   IsActive: number;
   Position: number;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -1171,18 +1221,16 @@ export interface Tables {
   EventDates: EventDatesRow;
   EventDetails: EventDetailsRow;
   FeedTags: FeedTagsRow;
+  Feeds: FeedsRow;
   Goals: GoalsRow;
   HabitDays: HabitDaysRow;
   HighlightCards: HighlightCardsRow;
   HighlightTags: HighlightTagsRow;
   Highlights: HighlightsRow;
   Imports: ImportsRow;
-  ItemBodies: ItemBodiesRow;
   ItemOutLinks: ItemOutLinksRow;
   ItemRatings: ItemRatingsRow;
-  ItemTags: ItemTagsRow;
   ItemViewings: ItemViewingsRow;
-  Items: ItemsRow;
   JobApplications: JobApplicationsRow;
   JobBoards: JobBoardsRow;
   JobSearches: JobSearchesRow;
@@ -1194,7 +1242,10 @@ export interface Tables {
   OfflineCopies: OfflineCopiesRow;
   People: PeopleRow;
   PersonIdentities: PersonIdentitiesRow;
+  PostBodies: PostBodiesRow;
   PostDetails: PostDetailsRow;
+  PostTags: PostTagsRow;
+  Posts: PostsRow;
   Problems: ProblemsRow;
   ProductPrices: ProductPricesRow;
   Products: ProductsRow;
@@ -1206,7 +1257,6 @@ export interface Tables {
   SavedPlaces: SavedPlacesRow;
   SavedViews: SavedViewsRow;
   Settings: SettingsRow;
-  Sources: SourcesRow;
   SyncApplied: SyncAppliedRow;
   SyncClock: SyncClockRow;
   SyncHeld: SyncHeldRow;

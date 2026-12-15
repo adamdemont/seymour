@@ -38,10 +38,10 @@ async function plainDb() {
   const sqlite3 = await sqlite3InitModule();
   const db = new sqlite3.oo1.DB(':memory:');
   db.exec(`CREATE TABLE Logs (ID INTEGER PRIMARY KEY AUTOINCREMENT, Timestamp INTEGER NOT NULL, Source TEXT NOT NULL, LogLevel TEXT NOT NULL,
-      Description TEXT NOT NULL, Detail TEXT, DurationMs INTEGER, FeedID INTEGER, ItemID INTEGER) STRICT;
+      Description TEXT NOT NULL, Detail TEXT, DurationMs INTEGER, FeedID INTEGER, PostID INTEGER) STRICT;
     CREATE INDEX LogsTime ON Logs (Timestamp);
     CREATE INDEX LogsProblems ON Logs (Timestamp) WHERE LogLevel IN ('Warning', 'Error');`);
-  const stmt = db.prepare('INSERT INTO Logs (Timestamp, Source, LogLevel, Description, Detail, DurationMs, FeedID, ItemID) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+  const stmt = db.prepare('INSERT INTO Logs (Timestamp, Source, LogLevel, Description, Detail, DurationMs, FeedID, PostID) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
   return {
     db,
     write: (t, source, level, text, detail, ms = null, feedId = null, itemId = null) => stmt.bind([t, source, level, text, detail, ms, feedId, itemId]).stepReset(),
@@ -106,14 +106,14 @@ async function simulate() {
         t = dayStart + hour * HOUR + m * 60_000 + 30_000;
         request({ url: 'https://content.dropboxapi.com/2/files/list_folder', purpose: 'Sync', ms: 150 + int(300), status: 200, bytes: 400 });
         if (rand() < 0.12) event('sync.synced', { provider: 'Dropbox', sent: 1 + int(20), received: int(10) }, { durationMs: 300 + int(900) }, 'Sync');
-        if (rand() < 0.04) event('items.marked', { count: 1 + int(40), state: 'read' }, {}, 'Items');
+        if (rand() < 0.04) event('items.marked', { count: 1 + int(40), state: 'read' }, {}, 'Posts');
         if (rand() < 0.1) {
           const itemId = 100_000 + int(900_000);
           const site = `news${int(50)}.example.org`;
           const ok = site !== 'news7.example.org' && rand() > 0.02; // one site blocks it; others fail now and then
           request({ url: `https://${site}/2026/story-${itemId}`, purpose: 'Full text', status: ok ? 200 : 403, ms: 400 + int(2000), bytes: ok ? 80_000 : 300, itemId });
           if (ok) clear('site-full-text-ok', { about: site });
-          else problem('item.full-text-failed', { site }, { about: site, itemId, detail: 'HTTP 403 Forbidden' }, 'Items');
+          else problem('item.full-text-failed', { site }, { about: site, itemId, detail: 'HTTP 403 Forbidden' }, 'Posts');
         }
         if (rand() < 0.06) request({ url: 'https://www.googleapis.com/youtube/v3/videos?id=abc&part=contentDetails', purpose: 'Lookup', status: 200, ms: 120 + int(200), bytes: 2000 });
         if (rand() < 0.04) event('app.debug', { text: 'Detected a feed type: podcast, audio enclosures in 20 of 20 items' }, {}, 'Feeds', 'Debug');
@@ -202,10 +202,10 @@ const queries = [
     UNION ALL SELECT * FROM (SELECT ID, Timestamp, 'request' FROM Requests ORDER BY ID DESC LIMIT 200) ORDER BY Timestamp DESC LIMIT 200`],
   ['Errors only, the whole year', "SELECT * FROM Logs WHERE LogLevel = 'Error' ORDER BY Timestamp DESC LIMIT 200"],
   ['Sync area, last 30 days', `SELECT * FROM Logs WHERE Source = 'Sync' AND Timestamp >= ${now - 30 * DAY} ORDER BY Timestamp DESC LIMIT 200`],
-  ['One feed: its problems, entries and requests', `SELECT (SELECT count(*) FROM Problems WHERE SourceID = 3 AND ResolvedAt IS NULL),
-    (SELECT count(*) FROM (SELECT * FROM Logs WHERE SourceID = 3 ORDER BY Timestamp DESC LIMIT 50)),
-    (SELECT count(*) FROM (SELECT * FROM Requests WHERE SourceID = 3 ORDER BY ID DESC LIMIT 50))`],
-  ['Needs attention per source (open problems per source)', 'SELECT SourceID, max(LogLevel) FROM Problems WHERE ResolvedAt IS NULL AND SourceID IS NOT NULL GROUP BY SourceID'],
+  ['One feed: its problems, entries and requests', `SELECT (SELECT count(*) FROM Problems WHERE FeedID = 3 AND ResolvedAt IS NULL),
+    (SELECT count(*) FROM (SELECT * FROM Logs WHERE FeedID = 3 ORDER BY Timestamp DESC LIMIT 50)),
+    (SELECT count(*) FROM (SELECT * FROM Requests WHERE FeedID = 3 ORDER BY ID DESC LIMIT 50))`],
+  ['Needs attention per source (open problems per source)', 'SELECT FeedID, max(LogLevel) FROM Problems WHERE ResolvedAt IS NULL AND FeedID IS NOT NULL GROUP BY FeedID'],
 ];
 console.log('Logs tab, after a year');
 for (const [label, sql] of queries) {

@@ -1,6 +1,6 @@
 // Addresses as Mentions compares them (docs/data-model.md, "Context"). An item's page
-// address is stored normalized in Items.URLKey and the addresses its text links to in
-// ItemBodies.Links, so "this forum reply links to that video" is a join, not a search.
+// address is stored normalized in Posts.URLKey and the addresses its text links to in
+// PostBodies.Links, so "this forum reply links to that video" is a join, not a search.
 //
 // Normalizing keeps what names the page and drops what doesn't: the scheme (http and
 // https are the same page), "www.", a default port, the #fragment, tracking parameters,

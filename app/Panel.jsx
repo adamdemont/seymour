@@ -1,5 +1,5 @@
 // The navigation panel (docs/screens.md, The navigation panel; prototype round 1): three
-// tabs, Sections, Taxonomy and Sources, with gray counts; the status line at its foot. On
+// tabs, Sections, Taxonomy and Feeds, with gray counts; the status line at its foot. On
 // a phone the same tabs fill the More screen (MoreScreen). Every list is A to Z until you
 // drag it into your own order; the content sections can be dragged, or moved with Alt and
 // an arrow key.
@@ -318,7 +318,7 @@ function TaxonomyTab() {
   );
 }
 
-/* ------------------------------------------------------------------ Sources */
+/* ------------------------------------------------------------------ Feeds */
 
 /** A source's health, as its dot and the words read out for it. @param {{ status: string, health: string }} s */
 function health(s) {

@@ -1,7 +1,7 @@
 // A feed's older posts, a page at a time, for Articles and Podcasts (ported from the Node
 // build's "Fetch older posts"): the archive the feed names first (RFC 5005), otherwise its
 // pages by whichever style the site answers. Where it got to is this device's own
-// (Sources.BackCatalogCursor; core/feed-history.js).
+// (Feeds.BackCatalogCursor; core/feed-history.js).
 
 import { pagedGuesses, readCursor, entryIds, isOlderPage } from '@core/feed-history.js';
 import { fetchFeed, storeNew } from './checker.js';
@@ -43,7 +43,7 @@ export async function loadOlderPosts(s) {
         if (r.ok && isOlderPage(newest, entryIds(r.feed))) { feed = r.feed; next = `page:${n + 1}:${style}`; break; }
       }
       if (!feed) {
-        await library.deviceWrite([{ table: 'Sources', key: s.key, values: { BackCatalogCursor: 'end' } }]);
+        await library.deviceWrite([{ table: 'Feeds', key: s.key, values: { BackCatalogCursor: 'end' } }]);
         return { ok: true, added: 0, more: false };
       }
     }
@@ -51,6 +51,6 @@ export async function loadOlderPosts(s) {
   const added = await storeNew({ key: s.key, section: s.section, kind: s.kind ?? '', name: s.name, address: s.address, platform: s.platform, platformId: s.platformId ?? null }, feed);
   // A site that sends its last page for every page after it: nothing new, so that's the end.
   if (!added && next?.startsWith('page:')) next = 'end';
-  await library.deviceWrite([{ table: 'Sources', key: s.key, values: { BackCatalogCursor: next } }]);
+  await library.deviceWrite([{ table: 'Feeds', key: s.key, values: { BackCatalogCursor: next } }]);
   return { ok: true, added, more: next !== 'end' };
 }

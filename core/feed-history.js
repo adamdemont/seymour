@@ -1,5 +1,5 @@
 // A feed's older entries, beyond the newest few it lists (ported from the Node build's
-// backfill, 4.3.0). Where it got to is this device's own (Sources.BackCatalogCursor):
+// backfill, 4.3.0). Where it got to is this device's own (Feeds.BackCatalogCursor):
 //   url:<address>      the next archive or page the feed itself names (RFC 5005)
 //   page:<n>:<style>   the next page by a paging style that worked (?paged=, ?page=, /n/)
 //   end                nothing older

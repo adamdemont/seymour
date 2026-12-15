@@ -5,7 +5,7 @@
 
 import { derivedKey } from '../keys.js';
 
-/** How a name or handle is compared: as Items.AuthorKey is. */
+/** How a name or handle is compared: as Posts.AuthorKey is. */
 export const identityValue = (/** @type {string} */ text) => text.trim().toLowerCase();
 
 /**

@@ -1,6 +1,6 @@
 // A forum's whole history (8.3.2), where its platform gives one (Discourse, Lemmy): older
 // threads a page at a time, named as its feed names them so none comes in twice; where it
-// got to is this device's (Sources.BackCatalogCursor), END once there's nothing older.
+// got to is this device's (Feeds.BackCatalogCursor), END once there's nothing older.
 
 import { historyAddress, historyItems } from '@core/forum-platform.js';
 import { fetchText, storeNew } from './checker.js';
@@ -24,6 +24,6 @@ export async function loadOlderThreads(s) {
   try { json = JSON.parse(r.text); } catch { return { ok: false, added: 0, more: true }; }
   const { items, more } = historyItems(s.platform, json, s.address);
   const added = await storeNew({ key: s.key, section: 'forums', kind: 'Forum', name: s.name, address: s.address, platform: s.platform, boards: s.boards ?? null }, { items, link: new URL(s.address).origin });
-  await library.deviceWrite([{ table: 'Sources', key: s.key, values: { BackCatalogCursor: more ? String(page + 1) : END } }]);
+  await library.deviceWrite([{ table: 'Feeds', key: s.key, values: { BackCatalogCursor: more ? String(page + 1) : END } }]);
   return { ok: true, added, more };
 }

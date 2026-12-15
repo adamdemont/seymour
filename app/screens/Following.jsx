@@ -1,5 +1,5 @@
 // Following (/following; prototype round 1, "Manage all sources"): every source in one
-// table with its health, so the panel's Sources tab can stay short. Search, a section and
+// table with its health, so the panel's Feeds tab can stay short. Search, a section and
 // health filter, three quick filters, and Pause, Mute or Unfollow for the ones you tick.
 
 import { useState } from 'preact/hooks';
@@ -56,7 +56,7 @@ function BusySources() {
   };
   const drop = async (/** @type {any} */ s) => {
     await library.change(store.unfollow(s.key, Date.now()));
-    say(t('frame.following.busy.unfollowed', { name: s.name }), () => library.change(store.restored({ Sources: [s.key] })), t('frame.undo'));
+    say(t('frame.following.busy.unfollowed', { name: s.name }), () => library.change(store.restored({ Feeds: [s.key] })), t('frame.undo'));
   };
   const fine = (/** @type {any} */ s) => setPref('following.busyOk', { ...Object.fromEntries(Object.entries(ok).filter(([, until]) => until > now)), [s.key]: now + 60 * DAY });
   return (
