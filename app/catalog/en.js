@@ -136,6 +136,8 @@ export default {
   'frame.section.weather': 'Weather',
   'frame.section.jobs': 'Jobs',
   'frame.section.products': 'Shopping',
+  'frame.section.documents': 'Documents',
+  'frame.modtabs.about': 'About',
   'frame.section.articles': 'Articles',
   'frame.section.events': 'Calendar',
   'frame.section.forums': 'Forums',

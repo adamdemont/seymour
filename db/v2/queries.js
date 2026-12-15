@@ -2611,6 +2611,18 @@ export const QUERIES = {
     shape: 'rows',
   },
 
+  // Documents (Government; December 15, commons PersonDocuments): the soonest to expire first,
+  // then those that don't expire, by name.
+  'documents.list': {
+    sql: `SELECT Key AS key, Category AS category, DocumentType AS type, Name AS name, IssuingPlaceKey AS place, DocumentLastFour AS last,
+        IssueDate AS issued, ExpirationDate AS expires, RenewalLeadDays AS lead, RenewalURL AS url, KeptAt AS keptAt, Status AS status, Notes AS notes
+      FROM PersonDocuments WHERE TrashedAt IS NULL
+      ORDER BY ExpirationDate IS NULL, ExpirationDate, COALESCE(Name, DocumentType)`,
+    tables: ['PersonDocuments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
   // Products (December 11): newest first.
   'products.list': {
     sql: `SELECT Key AS key, ProductURL AS url, Name AS title, Store AS store, ImageURL AS image, Price AS price, CurrencyCode AS currency, InStock AS inStock,

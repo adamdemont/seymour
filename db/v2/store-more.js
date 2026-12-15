@@ -198,6 +198,12 @@ export const removeInterest = (/** @type {string} */ key) => /** @type {Change[]
  * The issuing place is a places-API key (state:US-FL).
  */
 export const DOC_CATEGORIES = /** @type {const} */ (['ID', 'License or Permit', 'Record']);
+/** The kinds of document in each category, in commons' words (PersonDocuments.DocumentType). */
+export const DOC_TYPES = /** @type {Record<typeof DOC_CATEGORIES[number], string[]>} */ ({
+  ID: ['Passport', 'Passport Card', "Driver's License", 'State ID', 'REAL ID', 'Trusted Traveler', 'Visa', 'Residence Permit', 'Other'],
+  'License or Permit': ['Hunting License', 'Fishing License', 'Boating License', 'Pilot License', 'Professional License', 'Firearm Permit', 'Business License', 'Voter Registration', 'Other'],
+  Record: ['Birth Certificate', 'Social Security Card', 'Marriage Certificate', 'Divorce Decree', 'Death Certificate', 'Adoption Record', 'Naturalization Certificate', 'Military Record (DD-214)', 'Vehicle Title', 'Property Deed', 'Will', 'Power of Attorney', 'Other'],
+});
 export const DOC_STATUSES = /** @type {const} */ (['Active', 'Expired', 'Renewing', 'Lost', 'Replaced', 'Surrendered']);
 const lastFour = (/** @type {string | null | undefined} */ n) => { const s = String(n ?? '').replace(/[\s-]/g, ''); return s ? s.slice(-4) : null; };
 const docDate = (/** @type {string | null | undefined} */ d) => (d && /^\d{4}(-\d{2}(-\d{2})?)?$/.test(d) ? d : null);

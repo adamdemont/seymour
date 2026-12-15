@@ -788,7 +788,7 @@ test('Modules: every module by group with its switch and About page; turning one
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-modgroupcard');
   assert.deepEqual(await page.locator('.fr-modgroupcard h2').evaluateAll((els) => els.map((e) => e.firstChild?.nextSibling?.textContent)),
-    ['Career', 'Entertainment', 'Finances', 'Local', 'News', 'Personal', 'Planning']);
+    ['Career', 'Entertainment', 'Finances', 'Government', 'Local', 'News', 'Personal', 'Planning']);
   assert.equal(await page.locator('.fr-mod.is-coming').count(), 0, 'only modules that work are shown');
   assert.equal(await page.locator('.fr-panel .fr-g-local').count(), 0, 'no group until one of its modules is on');
   await page.locator('.fr-mod', { hasText: 'Weather' }).locator('input[role="switch"]').check();
@@ -3532,6 +3532,49 @@ test('Products (December 11): off until turned on; Amazon refused, a page withou
   await page.getByRole('button', { name: 'Remove', exact: true }).click();
   await page.getByRole('button', { name: 'Stop tracking Copper Kettle?' }).click();
   await page.waitForSelector('.fr-empty:has-text("Track a price")');
+  assert.deepEqual(errors, []);
+});
+
+test('Documents (December 15): off until turned on; a passport added with only its last four kept, listed under Renew soon, renewed with a new date; a record with no expiry on its own tab; removed', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/documents');
+  await page.waitForSelector('.fr-empty:has-text("Documents is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-panel a[data-section="documents"]');
+  await page.waitForSelector('.fr-empty:has-text("No IDs yet")');
+  const soon = new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
+  await page.getByRole('button', { name: 'Add a document' }).click();
+  await page.getByLabel('What it is').selectOption('Passport');
+  await page.getByLabel('Issued by').selectOption('country:US');
+  await page.getByLabel('Expires (leave empty if it doesn’t)').fill(soon);
+  await page.getByLabel('Last four characters of the number (optional)').fill('A12345678');
+  await page.getByLabel('Where the paper is kept (optional)').fill('Fire safe');
+  await page.getByRole('dialog').getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added Passport.")');
+  await page.waitForSelector('.fr-docs__row:has-text("Ends in …5678")');
+  await page.waitForSelector('.fr-docs__row:has-text("United States")');
+  await page.waitForSelector('.fr-docs__soon:has-text("Renew soon: Passport")');
+  const [d] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('documents.list'));
+  assert.deepEqual([d.last, d.place, d.expires, d.category], ['5678', 'country:US', soon, 'ID']);
+  assert.ok(!JSON.stringify(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('documents.list'))).includes('A1234'), 'the whole number is never kept');
+  const later = new Date(Date.now() + 3650 * 86_400_000).toISOString().slice(0, 10);
+  await page.locator('.fr-docs__row').getByRole('button', { name: 'Renewed' }).click();
+  await page.getByLabel('New expiry date').fill(later);
+  await page.locator('.fr-docs__row').getByRole('button', { name: 'Save' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Passport now expires")');
+  await page.waitForSelector('.fr-docs__soon', { state: 'detached' });
+  await page.locator('.fr-modtabs a', { hasText: 'Records' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No records yet")');
+  await page.getByRole('button', { name: 'Add a document' }).click();
+  await page.getByLabel('What it is').selectOption('Birth Certificate');
+  await page.getByLabel('Issued by').selectOption('state:US-FL');
+  await page.getByRole('dialog').getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-docs__row:has-text("Birth certificate")');
+  await page.waitForSelector('.fr-docs__row:has-text("Doesn’t expire")');
+  await page.waitForSelector('.fr-docs__row:has-text("Florida")');
+  assert.equal(new URL(page.url()).pathname, '/documents/records');
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await page.getByRole('button', { name: 'Remove it' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No records yet")');
   assert.deepEqual(errors, []);
 });
 

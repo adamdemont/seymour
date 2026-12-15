@@ -24,6 +24,7 @@ export const PARTS = /** @type {const} */ ({
   watches: 'frame.watches.',
   jobs: 'frame.jobs.',
   products: 'frame.products.',
+  documents: 'frame.docs.',
   expire: 'frame.expire.',
   brief: 'frame.brief.',
   rows: 'frame.rows.',

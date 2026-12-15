@@ -1817,3 +1817,19 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-group--mod .fr-entry__name { flex: 1; }
 .fr-group--mod::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--g); flex: none; margin-right: 4px; }
 .fr--collapsed .fr-group--mod .fr-entry__name, .fr--collapsed .fr-group--mod .fr-twisty, .fr--collapsed .fr-group--mod .fr-group__n { display: none; }
+
+/* A module's tabs (app/ModuleTabs.jsx; prototype, December 15): nouns, the current one underlined in its group's hue. */
+.fr-modtabs { display: flex; gap: 4px; border-bottom: 1px solid var(--rule); margin: 4px 0 16px; overflow-x: auto; scrollbar-width: none; }
+.fr-modtabs__tab { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; min-height: 44px; color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.fr-modtabs__tab:hover { color: var(--ink); }
+.fr-modtabs__tab.is-on { color: var(--ink); font-weight: 600; border-bottom-color: var(--g, var(--accent)); }
+.fr-modtabs__n { font-size: 0.75rem; color: var(--muted); }
+.fr-docs__soon { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius); background: color-mix(in srgb, var(--g) 12%, var(--surface)); margin-bottom: 14px; }
+.fr-docs__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fr-docs__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.fr-docs__name { font-weight: 600; }
+.fr-docs__meta { color: var(--ink-2); font-size: 0.88rem; }
+.fr-docs__when { text-align: right; font-size: 0.88rem; }
+.fr-docs__when b { display: block; font-size: 0.95rem; }
+.fr-docs__acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.fr-docs__soonish { color: var(--warn, #9a5410); } .fr-docs__late { color: var(--danger, #a2372b); }
