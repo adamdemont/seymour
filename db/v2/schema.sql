@@ -703,24 +703,53 @@ CREATE TABLE IF NOT EXISTS SavedPlaces (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
--- Watches (December 11; docs/modules/watches.md): "tell me when". A kind, what it watches
--- (Target: {"place": key} for Weather's warnings, {"words": "...", "sections": [...]} for new
--- titles with those words), and what it has already told you about, so each thing is told
--- once on every device. Checked while Seymour is open. Removing one deletes it.
+-- Watches (December 11; docs/modules/watches.md): commons' Watches and WatchHits (December 15).
+-- "Tell me when": WatchType Weather (warnings for a place: EntityType SavedPlaces, EntityKey
+-- the place's key) or Search (new titles with the words in Query); Rule is the whole target
+-- as JSON ({"place": key} or {"words": "...", "sections": [...]}). Checked while Seymour is
+-- open. Position is Seymour's own. Removing one deletes it, and what it found.
 CREATE TABLE IF NOT EXISTS Watches (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
-  Kind TEXT NOT NULL CHECK (Kind IN ('Weather', 'Words')),
   Name TEXT NOT NULL,
-  Target TEXT NOT NULL CHECK (json_valid(Target)),
-  PausedAt INTEGER,                -- paused: not checked; empty = on
-  Seen TEXT CHECK (Seen IS NULL OR json_valid(Seen)), -- the ids it has told you about, newest last, at most 200
-  Hits TEXT CHECK (Hits IS NULL OR json_valid(Hits)), -- what it found lately, newest first, at most 20: [{at, title, path}]
-  CheckedAt INTEGER,               -- when any device last checked it
+  WatchType TEXT NOT NULL CHECK (WatchType IN ('Weather', 'Search')),
+  EntityType TEXT,
+  EntityID INTEGER,
+  EntityKey TEXT,
+  TargetURL TEXT,
+  Query TEXT,
+  Rule TEXT CHECK (Rule IS NULL OR json_valid(Rule)),
+  CheckIntervalMinutes INTEGER NOT NULL DEFAULT 5,
+  LastCheckedAt INTEGER,           -- when any device last checked it
+  NextCheckAt INTEGER,
+  LastValue TEXT,
+  LastError TEXT,
+  IsActive INTEGER NOT NULL DEFAULT 1 CHECK (IsActive IN (0, 1)), -- 0: paused, not checked
   Position REAL NOT NULL DEFAULT 0,
+  TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
+-- What a watch found, each told once on every device: DedupeKey is the thing's own id (an
+-- item's key, a warning's id), and Key "<watch key> <DedupeKey>", so two devices that find it
+-- make one row.
+CREATE TABLE IF NOT EXISTS WatchHits (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  WatchID INTEGER NOT NULL REFERENCES Watches (ID) ON DELETE CASCADE,
+  FoundAt INTEGER NOT NULL,
+  Summary TEXT NOT NULL,           -- what it found: a title, a warning's name
+  URL TEXT,                        -- where it opens in Seymour: /items/..., /weather/...
+  Value TEXT,
+  DedupeKey TEXT NOT NULL,
+  NotifiedAt INTEGER,
+  IsDismissed INTEGER NOT NULL DEFAULT 0 CHECK (IsDismissed IN (0, 1)),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (WatchID, DedupeKey)
+) STRICT;
+CREATE INDEX IF NOT EXISTS WatchHitsFound ON WatchHits (WatchID, FoundAt);
 
 -- Job boards (December 11; docs/modules/jobs.md): the companies whose open jobs you follow,
 -- by the public board they publish (Ats: greenhouse, lever or ashby, checked in the app so a

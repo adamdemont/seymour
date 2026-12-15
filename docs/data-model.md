@@ -267,10 +267,11 @@ sync, so it clears everywhere.
   (`SavedPlaces.Country`), which decides whether Weather asks the US National Weather Service
   for warnings, and its key in commons' places data (`SavedPlaces.PlaceKey`:
   `locality:gn4155995` for a town, `postal:US-33901` for a ZIP code). Removing one deletes it.
-- `Watches` holds "tell me when" (added December 11): its kind (`Watches.Kind`: Weather's
-  warnings for a place, or new titles with some words), what it watches (`Watches.Target`),
-  paused (`Watches.PausedAt`), and what it has told you about (`Watches.Seen`, `Watches.Hits`,
-  `Watches.CheckedAt`), so each thing is told once on every device.
+- `Watches` and `WatchHits` (commons, December 15) hold "tell me when": its type
+  (`Watches.WatchType`: Weather's warnings for a place, or Search for new titles with some
+  words), what it watches (`Watches.EntityKey`, `Watches.Query`, `Watches.Rule`), on or paused
+  (`Watches.IsActive`), when it last looked (`Watches.LastCheckedAt`), and one `WatchHits` row
+  for each thing it found (`WatchHits.DedupeKey`), so each thing is told once on every device.
 - `JobBoards` holds the companies whose open jobs you follow in Jobs (added December 11):
   the company's name (`JobBoards.Company`), its public board's kind (`JobBoards.Ats`:
   greenhouse, lever or ashby) and its name there (`JobBoards.Org`).
@@ -384,7 +385,8 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `PersonIdentities` | person, answer |
 | `Moments` | text, anchor, color, trash |
 | `SavedPlaces` | name; where (label, coordinates, country and time zone together); places key; icon; position; default; trash |
-| `Watches` | name; target; paused; what it told you (seen, hits and when, together); position (its kind is fixed) |
+| `Watches` | name; target; how often; last check; on or paused; position; trash (its type is fixed) |
+| `WatchHits` | notified; dismissed; trash (what it found is fixed) |
 | `JobBoards` | company; position (which board is fixed) |
 | `Products` | about (title, store, picture); price (with stock, lowest, history, when checked and any problem, together); target; position (its page is fixed) |
 | `ProductPrices` | nothing: each is written once |

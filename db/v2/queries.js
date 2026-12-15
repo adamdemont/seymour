@@ -2625,9 +2625,14 @@ export const QUERIES = {
 
   // Watches (December 11): in your order.
   'watches.list': {
-    sql: `SELECT Key AS key, Kind AS kind, Name AS name, Target AS target, PausedAt AS pausedAt, Seen AS seen, Hits AS hits, CheckedAt AS checkedAt, CreatedAt AS createdAt
-      FROM Watches ORDER BY Position, CreatedAt`,
-    tables: ['Watches'],
+    // seen: what each has told, by DedupeKey; hits: the latest 20, newest first.
+    sql: `SELECT w.Key AS key, CASE w.WatchType WHEN 'Search' THEN 'Words' ELSE 'Weather' END AS kind, w.Name AS name, w.Rule AS target,
+        CASE WHEN w.IsActive = 0 THEN 1 END AS pausedAt, w.LastCheckedAt AS checkedAt, w.CreatedAt AS createdAt,
+        (SELECT json_group_array(h.DedupeKey) FROM WatchHits h WHERE h.WatchID = w.ID) AS seen,
+        (SELECT json_group_array(json_object('at', x.FoundAt, 'title', x.Summary, 'path', x.URL))
+          FROM (SELECT * FROM WatchHits h WHERE h.WatchID = w.ID AND h.TrashedAt IS NULL ORDER BY h.FoundAt DESC, h.ID DESC LIMIT 20) x) AS hits
+      FROM Watches w WHERE w.TrashedAt IS NULL ORDER BY w.Position, w.CreatedAt`,
+    tables: ['Watches', 'WatchHits'],
     bind: () => [],
     shape: 'rows',
   },
