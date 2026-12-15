@@ -191,3 +191,30 @@ export function addInterest(i) {
 }
 export const followInterest = (/** @type {string} */ key, /** @type {boolean} */ on) => /** @type {Change[]} */ ([{ o: 'set', t: 'Interests', k: key, v: { IsFollowing: on ? 1 : 0 } }]);
 export const removeInterest = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'Interests', k: key }]);
+
+/**
+ * Government-issued documents (commons 1.17.0 PersonDocuments; docs/commons.md): IDs, licenses and
+ * permits, records. Only the last four characters of a number are kept, whatever is typed.
+ * The issuing place is a places-API key (state:US-FL).
+ */
+export const DOC_CATEGORIES = /** @type {const} */ (['ID', 'License or Permit', 'Record']);
+export const DOC_STATUSES = /** @type {const} */ (['Active', 'Expired', 'Renewing', 'Lost', 'Replaced', 'Surrendered']);
+const lastFour = (/** @type {string | null | undefined} */ n) => { const s = String(n ?? '').replace(/[\s-]/g, ''); return s ? s.slice(-4) : null; };
+const docDate = (/** @type {string | null | undefined} */ d) => (d && /^\d{4}(-\d{2}(-\d{2})?)?$/.test(d) ? d : null);
+/** @param {{ category: string, type: string, name?: string | null, placeKey?: string | null, number?: string | null, issued?: string | null, expires?: string | null, leadDays?: number | null, renewalUrl?: string | null, keptAt?: string | null, notes?: string | null, personKey?: string | null, now: number, key?: string }} d */
+export function addDocument(d) {
+  const category = DOC_CATEGORIES.includes(/** @type {any} */ (d.category)) ? d.category : 'Record';
+  const key = d.key ?? randomKey();
+  const url = d.renewalUrl && /^https:\/\//i.test(d.renewalUrl) ? cut(d.renewalUrl, 2000) : null;
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'PersonDocuments', k: key, v: {
+    PersonID: d.personKey ?? null, Category: category, DocumentType: cut(d.type, 80) || 'Other', Name: cut(d.name ?? null, 200),
+    IssuingPlaceKey: cut(d.placeKey ?? null, 80), DocumentLastFour: lastFour(d.number), IssueDate: docDate(d.issued), ExpirationDate: docDate(d.expires),
+    RenewalLeadDays: Number.isInteger(d.leadDays) && /** @type {number} */ (d.leadDays) >= 0 ? d.leadDays : null, RenewalURL: url,
+    KeptAt: cut(d.keptAt ?? null, 200), Status: 'Active', Notes: cut(d.notes ?? null, 2000), CreatedAt: d.now,
+  } }]) };
+}
+/** @param {string} key @param {string} status */
+export const documentStatus = (key, status) => /** @type {Change[]} */ ([{ o: 'set', t: 'PersonDocuments', k: key, v: { Status: DOC_STATUSES.includes(/** @type {any} */ (status)) ? status : 'Active' } }]);
+/** @param {string} key @param {string} expires */
+export const renewDocument = (key, expires) => /** @type {Change[]} */ ([{ o: 'set', t: 'PersonDocuments', k: key, v: { ExpirationDate: docDate(expires), Status: 'Active' } }]);
+export const removeDocument = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'PersonDocuments', k: key }]);

@@ -1,5 +1,5 @@
 {
-  "commons": "1.16.0",
+  "commons": "1.17.0",
   "defaults": {
     "keys": true,
     "trash": true,
@@ -82,6 +82,22 @@
       "group": "people",
       "hash": "7bb9f7d3bbf9a7fb",
       "omitted": []
+    },
+    "PersonDocuments": {
+      "group": "documents",
+      "hash": "7014c96e918b973a",
+      "omitted": [
+        "UserID",
+        "IssuingCountryID",
+        "IssuingStateID",
+        "IssuerOrganizationID",
+        "StorageLocationID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "Posts": {
       "group": "feeds",

@@ -174,3 +174,12 @@ For Adam to add to commons. The first 13 were added in commons 1.12.1 (December 
    the app.
 2. Tools: the `defaults` (keys, trash, ms-times) can only be set by an `add`; an app with nothing new to add has to
    write them into commons.json by hand. `upgrade` and `adopt` could take the flags too.
+
+### December 15: PersonDocuments (commons 1.17.0)
+
+Adam added `PersonDocuments` to commons for the Documents module (Government group). Seymour's copy keeps
+commons' columns except the optional links commons leaves out until their tables exist (UserID,
+IssuingCountryID, IssuingStateID, IssuerOrganizationID, StorageLocationID). The issuing place is
+`IssuingPlaceKey` (a places-API key such as `state:US-FL`). `PersonID` may be empty, meaning the library's owner.
+`DocumentLastFour` holds at most four characters (a CHECK, and `addDocument` keeps only the last four of whatever
+is typed). It syncs with the journal kind, so it can stay on one device. Library format 7.

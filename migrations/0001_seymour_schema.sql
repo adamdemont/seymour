@@ -1552,4 +1552,29 @@ CREATE TABLE IF NOT EXISTS Interests (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
-PRAGMA user_version = 6;
+-- Government-issued documents: IDs, licenses and permits, records (December 15; commons 1.17.0
+-- PersonDocuments, docs/commons.md). Never a full number: the last four characters at most.
+-- IssuingPlaceKey is a places-API key (state:US-FL, country:US), as Seymour names every place.
+CREATE TABLE IF NOT EXISTS PersonDocuments (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE, -- empty = you (one library belongs to one person)
+  Category TEXT NOT NULL CHECK (Category IN ('ID', 'License or Permit', 'Record')),
+  DocumentType TEXT NOT NULL,      -- commons' list: Passport, Driver's License, Fishing License, Birth Certificate...
+  Name TEXT,
+  IssuingPlaceKey TEXT,
+  DocumentLastFour TEXT CHECK (DocumentLastFour IS NULL OR length(DocumentLastFour) <= 4),
+  IssueDate TEXT CHECK (IssueDate IS NULL OR IssueDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ExpirationDate TEXT CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  RenewalLeadDays INTEGER CHECK (RenewalLeadDays IS NULL OR RenewalLeadDays >= 0),
+  RenewalURL TEXT,
+  KeptAt TEXT,                     -- where the paper is (StorageLocations isn't in Seymour)
+  Status TEXT CHECK (Status IS NULL OR Status IN ('Active', 'Expired', 'Renewing', 'Lost', 'Replaced', 'Surrendered')),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS PersonDocumentsExpiring ON PersonDocuments (ExpirationDate) WHERE TrashedAt IS NULL;
+
+PRAGMA user_version = 7;

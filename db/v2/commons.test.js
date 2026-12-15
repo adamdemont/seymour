@@ -89,3 +89,19 @@ test('commons 1.16.0: a record link, a record topic and an interest sync; the sa
   b.receive(a.make(removeInterest(i.key)));
   assert.equal(b.db.selectValue('SELECT count(*) FROM Interests'), 0);
 });
+
+test('commons 1.17.0: a document keeps only the last four characters, syncs, renews and goes with its person', async () => {
+  const { addDocument, renewDocument, documentStatus, removeDocument } = await import('./store-more.js');
+  const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const pass = addDocument({ category: 'ID', type: 'Passport', name: 'U.S. passport', placeKey: 'country:US', number: '58 123 4821', expires: '2027-06-14', leadDays: 42, renewalUrl: 'https://travel.state.gov/renew', keptAt: 'Fire safe', now: T });
+  const bad = addDocument({ category: 'Nonsense', type: 'Fishing License', placeKey: 'state:US-FL', expires: 'June', renewalUrl: 'javascript:alert(1)', now: T });
+  b.receive(a.make([...pass.changes, ...bad.changes]));
+  assert.deepEqual(b.db.selectObject('SELECT Category, DocumentLastFour, IssuingPlaceKey, ExpirationDate, RenewalLeadDays, Status FROM PersonDocuments WHERE Key = ?', [pass.key]),
+    { Category: 'ID', DocumentLastFour: '4821', IssuingPlaceKey: 'country:US', ExpirationDate: '2027-06-14', RenewalLeadDays: 42, Status: 'Active' });
+  assert.deepEqual(b.db.selectObject('SELECT Category, ExpirationDate, RenewalURL FROM PersonDocuments WHERE Key = ?', [bad.key]), { Category: 'Record', ExpirationDate: null, RenewalURL: null });
+  b.receive(a.make([...documentStatus(pass.key, 'Renewing'), ...renewDocument(pass.key, '2037-06-01')]));
+  assert.deepEqual(b.db.selectObject('SELECT ExpirationDate, Status FROM PersonDocuments WHERE Key = ?', [pass.key]), { ExpirationDate: '2037-06-01', Status: 'Active' });
+  assert.throws(() => b.db.exec("UPDATE PersonDocuments SET DocumentLastFour = '123456789'"), /CHECK/);
+  b.receive(a.make(removeDocument(bad.key)));
+  assert.equal(b.db.selectValue('SELECT count(*) FROM PersonDocuments'), 1);
+});

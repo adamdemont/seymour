@@ -210,6 +210,17 @@ export const SPEC = {
     refs: { CategoryID: 'Categories' },
     parents: ['CategoryID'],
   },
+  // Government-issued documents (commons 1.17.0). Never a full number.
+  PersonDocuments: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: {
+      person: g('PersonID'), kind: g('Category', 'DocumentType'), name: g('Name'), issuer: g('IssuingPlaceKey'), number: g('DocumentLastFour'),
+      dates: g('IssueDate', 'ExpirationDate'), renewal: g('RenewalLeadDays', 'RenewalURL'), kept: g('KeptAt'), status: g('Status'), notes: g('Notes'), trash: g('TrashedAt'),
+    },
+    refs: { PersonID: 'People' },
+    parents: ['PersonID'],
+  },
   Interests: {
     key: 'Key',
     fixed: ['CreatedAt'],
@@ -463,4 +474,4 @@ export const SPEC = {
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'ItemRatings', 'ItemViewings', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
-  'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'Conflicts'];
+  'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Conflicts'];

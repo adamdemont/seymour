@@ -525,6 +525,44 @@ export interface PeopleRow {
   UpdatedAt: number;
 }
 
+/** PersonDocuments. A person's IDs, licenses, permits and vital records. Type, dates and where it is kept; never the full number. Scans go in Attachments; a trip can point here through RecordLinks (TravelDocuments stays for travel). */
+export interface PersonDocumentsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** Options: ID, License or Permit, Record. */
+  Category: string;
+  /** Options: Passport, Passport Card, Driver's License, State ID, REAL ID, Trusted Traveler, Visa, Residence Permit, Hunting License, Fishing License, Boating License, Pilot License, Professional License, Firearm Permit, Business License, Voter Registration, Birth Certificate, Social Security Card, Marriage Certificate, Divorce Decree, Death Certificate, Adoption Record, Naturalization Certificate, Military Record (DD-214), Vehicle Title, Property Deed, Will, Power of Attorney, Other. */
+  DocumentType: string;
+  /** What the person calls it, e.g. "Florida saltwater fishing license". */
+  Name: string | null;
+  /** The issuing state or country as a data.adamdemont.com places key (e.g. state:US-FL, country:US), for apps that use the places API instead of copying Countries and States. */
+  IssuingPlaceKey: string | null;
+  /** Last four characters only. Never the full number. */
+  DocumentLastFour: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  IssueDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. Empty for documents that don't expire. */
+  ExpirationDate: string | null;
+  /** How early to start renewing (e.g. 42 for a passport by mail). */
+  RenewalLeadDays: number | null;
+  /** The issuer's official renewal page. */
+  RenewalURL: string | null;
+  /** Free text when there's no StorageLocations row. */
+  KeptAt: string | null;
+  /** Options: Active, Expired, Renewing, Lost, Replaced, Surrendered. Colors: Active green, Expired red, Renewing blue, Lost orange, Replaced gray, Surrendered gray. */
+  Status: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** PersonIdentities. */
 export interface PersonIdentitiesRow {
   ID: number;
@@ -1315,6 +1353,7 @@ export interface Tables {
   MutedWords: MutedWordsRow;
   OfflineCopies: OfflineCopiesRow;
   People: PeopleRow;
+  PersonDocuments: PersonDocumentsRow;
   PersonIdentities: PersonIdentitiesRow;
   PostBodies: PostBodiesRow;
   PostDetails: PostDetailsRow;

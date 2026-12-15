@@ -308,6 +308,14 @@ sync, so it clears everywhere.
   `RecordTopics.EntityKey`, `RecordTopics.CategoryID` and `RecordTopics.IsPrimary`.
 - `Interests` holds what you want gathered (commons 1.16.0): `Interests.Name`, `Interests.Keywords`
   (comma-separated), `Interests.CategoryID`, `Interests.IsFollowing` and `Interests.SortOrder`.
+- `PersonDocuments` holds government-issued documents (commons 1.17.0): `PersonDocuments.Category` (ID,
+  License or Permit, Record), `PersonDocuments.DocumentType`, `PersonDocuments.Name`, the issuing place as a
+  places-API key (`PersonDocuments.IssuingPlaceKey`, such as `state:US-FL`), `PersonDocuments.DocumentLastFour`
+  (never more than four characters), `PersonDocuments.IssueDate`, `PersonDocuments.ExpirationDate`,
+  `PersonDocuments.RenewalLeadDays`, `PersonDocuments.RenewalURL`, where the paper is kept
+  (`PersonDocuments.KeptAt`), `PersonDocuments.Status` and `PersonDocuments.Notes`. An empty
+  `PersonDocuments.PersonID` means the library's owner. Scans would go in commons' Attachments (not in Seymour
+  yet); a trip links to a document with `RecordLinks`. It syncs with the journal kind, so it can stay on one device.
 
 ### Projects and Tasks
 
