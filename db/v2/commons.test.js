@@ -15,16 +15,15 @@ test('a place found in commons keeps its key on every device; an older place get
   const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
   const found = addPlace({ name: 'Home', label: 'Fort Myers, Florida, US', lat: 26.62, lon: -81.84, country: 'US', ref: 'locality:gn4155995', now: T });
   const older = addPlace({ name: 'Work', label: 'Tampa, Florida, US', lat: 27.95, lon: -82.46, country: 'US', now: T + 1 });
-  assert.equal(older.changes.length, 1, 'no key, no PlaceKeys row');
+  assert.equal(older.changes.length, 1);
   b.receive(a.make([...found.changes, ...older.changes]));
   let list = rows(b, 'places.list');
   assert.deepEqual(list.map((p) => [p.name, p.ref, p.hasRefRow]), [['Home', 'locality:gn4155995', 1], ['Work', null, 0]]);
-  b.receive(a.make(placeKey(older.key, 'locality:gn4174757', false, T + 2)));
+  b.receive(a.make(placeKey(older.key, 'locality:gn4174757')));
   list = rows(b, 'places.list');
   assert.equal(list[1].ref, 'locality:gn4174757');
   b.receive(a.make(removePlace(found.key)));
   assert.deepEqual(rows(b, 'places.list').map((p) => p.name), ['Work']);
-  assert.equal(b.db.selectValue('SELECT count(*) FROM PlaceKeys'), 1, 'its key went with it');
   assert.equal(placeRef('postal:US-33901'), 'postal:US-33901');
   assert.equal(placeRef('javascript:alert(1)'), null);
   assert.equal(placeRef(42), null);

@@ -261,14 +261,12 @@ sync, so it clears everywhere.
   word folds (title, author and summary, ignoring case and accents, whole words unless
   you ask otherwise), so nothing is stored per item and a word you add or remove applies
   at once.
-- `Places` holds My places (added December 11): what you call one (`Places.Name`), where
-  the search found it (`Places.Label`), its coordinates to two decimals, about a kilometer
-  (`Places.Lat`, `Places.Lon`), and its country (`Places.Country`), which decides whether
-  Weather asks the US National Weather Service for warnings. Weather reads them now; Jobs
-  and Places will later. Removing one deletes it.
-- `PlaceKeys` holds a place's key in commons' places data (added December 15;
-  [commons.md](commons.md)): `locality:gn4155995` for a town, `postal:US-33901` for a ZIP code
-  (`PlaceKeys.PlaceKey`), so other sections can ask the places API about it.
+- `SavedPlaces` (commons, December 15) holds My places: what you call one (`SavedPlaces.Name`),
+  where the search found it (`SavedPlaces.Label`), its coordinates to two decimals, about a
+  kilometer (`SavedPlaces.Latitude`, `SavedPlaces.Longitude`), its country
+  (`SavedPlaces.Country`), which decides whether Weather asks the US National Weather Service
+  for warnings, and its key in commons' places data (`SavedPlaces.PlaceKey`:
+  `locality:gn4155995` for a town, `postal:US-33901` for a ZIP code). Removing one deletes it.
 - `Watches` holds "tell me when" (added December 11): its kind (`Watches.Kind`: Weather's
   warnings for a place, or new titles with some words), what it watches (`Watches.Target`),
   paused (`Watches.PausedAt`), and what it has told you about (`Watches.Seen`, `Watches.Hits`,
@@ -385,8 +383,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `People` | name, note, follow, trash |
 | `PersonIdentities` | person, answer |
 | `Moments` | text, anchor, color, trash |
-| `Places` | name; where (label, coordinates and country together); position |
-| `PlaceKeys` | key, switched on and off |
+| `SavedPlaces` | name; where (label, coordinates, country and time zone together); places key; icon; position; default; trash |
 | `Watches` | name; target; paused; what it told you (seen, hits and when, together); position (its kind is fixed) |
 | `JobBoards` | company; position (which board is fixed) |
 | `Products` | about (title, store, picture); price (with stock, lowest, history, when checked and any problem, together); target; position (its page is fixed) |

@@ -7,7 +7,7 @@ holds it once turned on) and is offered in Getting started's last step.
 
 ## My places
 
-- Stored in the synced `Places` table ([data-model.md](../data-model.md)), sync kind
+- Stored in the synced `SavedPlaces` table ([data-model.md](../data-model.md)), sync kind
   Settings: a name you choose, the label the search found, coordinates to two decimals
   (about a kilometer) and the country. `PlaceKeys` keeps its key in commons' places data
   (locality:gn…, postal:US-…), from the search, or filled in the first time Weather shows an

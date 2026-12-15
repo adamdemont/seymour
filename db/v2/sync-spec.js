@@ -202,21 +202,15 @@ export const SPEC = {
     fixed: ['CreatedAt'],
     groups: { phrase: g('Phrase', 'WholeWord'), scope: g('Sections'), expiry: g('ExpiresAt'), trash: g('TrashedAt') },
   },
-  // My places (December 11): the name, where it is (moved together), and the order.
-  Places: {
+  // My places (December 11; commons' SavedPlaces): the name, where it is (moved together),
+  // its key in the places data, and the order.
+  SavedPlaces: {
     key: 'Key',
     fixed: ['CreatedAt'],
-    groups: { name: g('Name'), where: g('Label', 'Lat', 'Lon', 'Country'), position: g('Position') },
-  },
-  // A place's key in commons' places data (December 15), beside the place.
-  PlaceKeys: {
-    key: 'Key', // "<place key>"
-    linkKey: ['PlaceID'],
-    fixed: ['CreatedAt'],
-    groups: { key: g('PlaceKey') },
-    refs: { PlaceID: 'Places' },
-    parents: ['PlaceID'],
-    toggle: true,
+    groups: {
+      name: g('Name'), where: g('Label', 'Latitude', 'Longitude', 'Country', 'TimeZone'), placeKey: g('PlaceKey'), icon: g('Icon'),
+      position: g('SortOrder'), isDefault: g('IsDefault'), trash: g('TrashedAt'),
+    },
   },
   // Watches (December 11): what it watches, paused, and what it told you about (with when it last looked) together.
   Watches: {
@@ -438,5 +432,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'FeedTags',
-  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'PlaceKeys', 'Watches', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

@@ -13,28 +13,22 @@ import { randomKey } from '../keys.js';
  */
 export function addPlace(p) {
   const key = randomKey();
-  const put = /** @type {Change} */ ({ o: 'put', t: 'Places', k: key, v: { Name: p.name.trim().slice(0, 80) || (p.label ?? '').slice(0, 80), ...placeWhere(p), Position: p.position ?? p.now, CreatedAt: p.now } });
-  const ref = placeRef(p.ref);
-  return { key, changes: /** @type {Change[]} */ ([put, ...(ref ? placeKey(key, ref, false, p.now) : [])]) };
+  const put = /** @type {Change} */ ({ o: 'put', t: 'SavedPlaces', k: key, v: {
+    Name: p.name.trim().slice(0, 80) || (p.label ?? '').slice(0, 80), ...placeWhere(p), PlaceKey: placeRef(p.ref), SortOrder: Math.round(p.position ?? p.now), CreatedAt: p.now,
+  } });
+  return { key, changes: /** @type {Change[]} */ ([put]) };
 }
 /** A key from commons' places data, or null: locality:gn4155995, postal:US-33901. @param {unknown} ref */
 export const placeRef = (ref) => (typeof ref === 'string' && /^[a-z]+:[A-Za-z0-9._-]{1,60}$/.test(ref) ? ref : null);
-/**
- * A place's key in commons' places data (PlaceKeys, December 15): set once its row exists,
- * made the first time.
- * @param {string} placeKey @param {string} ref @param {boolean} exists @param {number} now
- */
-export function placeKey(placeKey, ref, exists, now) {
-  if (exists) return /** @type {Change[]} */ ([{ o: 'set', t: 'PlaceKeys', k: placeKey, v: { PlaceKey: ref } }]);
-  return /** @type {Change[]} */ ([{ o: 'put', t: 'PlaceKeys', k: placeKey, v: { CreatedAt: now, PlaceKey: ref } }, { o: 'set', t: 'PlaceKeys', k: placeKey, v: { present: true } }, { o: 'set', t: 'PlaceKeys', k: placeKey, v: { PlaceKey: ref } }]);
-}
+/** A place's key in commons' places data (SavedPlaces.PlaceKey), found later. @param {string} key @param {string} ref */
+export const placeKey = (key, ref) => /** @type {Change[]} */ ([{ o: 'set', t: 'SavedPlaces', k: key, v: { PlaceKey: ref } }]);
 /** Where a place is, rounded. @param {{ label?: string | null, lat: number, lon: number, country?: string | null }} p */
-const placeWhere = (p) => ({ Label: p.label?.trim().slice(0, 200) || null, Lat: Math.round(p.lat * 100) / 100, Lon: Math.round(p.lon * 100) / 100,
+const placeWhere = (p) => ({ Label: p.label?.trim().slice(0, 200) || null, Latitude: Math.round(p.lat * 100) / 100, Longitude: Math.round(p.lon * 100) / 100,
   Country: typeof p.country === 'string' && /^[a-z]{2}$/i.test(p.country) ? p.country.toUpperCase() : null });
-export const renamePlace = (/** @type {string} */ key, /** @type {string} */ name) => /** @type {Change[]} */ ([{ o: 'set', t: 'Places', k: key, v: { Name: name.trim().slice(0, 80) } }]);
-export const movePlace = (/** @type {string} */ key, /** @type {{ label?: string | null, lat: number, lon: number, country?: string | null }} */ p) => /** @type {Change[]} */ ([{ o: 'set', t: 'Places', k: key, v: placeWhere(p) }]);
-export const placePosition = (/** @type {string} */ key, /** @type {number} */ position) => /** @type {Change[]} */ ([{ o: 'set', t: 'Places', k: key, v: { Position: position } }]);
-export const removePlace = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'Places', k: key }]);
+export const renamePlace = (/** @type {string} */ key, /** @type {string} */ name) => /** @type {Change[]} */ ([{ o: 'set', t: 'SavedPlaces', k: key, v: { Name: name.trim().slice(0, 80) } }]);
+export const movePlace = (/** @type {string} */ key, /** @type {{ label?: string | null, lat: number, lon: number, country?: string | null }} */ p) => /** @type {Change[]} */ ([{ o: 'set', t: 'SavedPlaces', k: key, v: placeWhere(p) }]);
+export const placePosition = (/** @type {string} */ key, /** @type {number} */ position) => /** @type {Change[]} */ ([{ o: 'set', t: 'SavedPlaces', k: key, v: { SortOrder: Math.round(position) } }]);
+export const removePlace = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'SavedPlaces', k: key }]);
 
 /**
  * A watch (Watches, December 11): Weather's warnings for a place, or new titles with some
