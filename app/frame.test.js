@@ -8379,7 +8379,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
         }
       }
       await page.waitForSelector('[data-section="articles"] .fr-count', { state: 'attached' });
-      const tabs = path === '/home' || path === '/more' ? ['Sections', 'Categories', 'Feeds'] : ['Sections'];
+      const tabs = path === '/home' || path === '/more' ? ['Sections', 'Categories', 'Sources'] : ['Sections'];
       for (const tab of tabs) {
         if (width !== 760 && tabs.length > 1) await page.locator('[role="tab"]:visible', { hasText: tab }).click();
         await page.waitForTimeout(150);
