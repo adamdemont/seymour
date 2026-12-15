@@ -1833,3 +1833,7 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-docs__when b { display: block; font-size: 0.95rem; }
 .fr-docs__acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
 .fr-docs__soonish { color: var(--warn, #9a5410); } .fr-docs__late { color: var(--danger, #a2372b); }
+.fr-docs__about { margin-top: 4px; font-size: 0.88rem; }
+.fr-docs__about > summary { cursor: pointer; color: var(--ink-2); width: max-content; }
+.fr-docs__rule { font-size: 0.88rem; line-height: 1.45; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--g, #566b1f) 8%, transparent); }
+.fr-docs__rule a { white-space: nowrap; }

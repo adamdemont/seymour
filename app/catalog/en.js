@@ -469,6 +469,8 @@ export default {
   'frame.trash.kind.Highlights': 'Note',
   'frame.trash.kind.People': 'Person',
   'frame.trash.kind.Goals': 'Goal',
+  'frame.trash.kind.PersonDocuments': 'Document',
+  'frame.trash.kind.Lists': 'List',
   'frame.trash.withItems': { one: 'with its {n} item', other: 'with its {n} items' },
   'frame.trash.withTasks': { one: 'with {n} task', other: 'with {n} tasks' },
   'frame.trash.withSubs': { one: 'with {n} subcategory', other: 'with {n} subcategories' },

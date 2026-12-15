@@ -8,7 +8,7 @@ export const KINDS = /** @type {const} */ (['reading', 'tasks', 'journal', 'sett
 const TABLES = {
   Projects: 'tasks', Tasks: 'tasks', TaskTags: 'tasks', TaskDependencies: 'tasks', TaskAmounts: 'tasks', TaskHabits: 'tasks', HabitDays: 'tasks', TaskEvents: 'tasks',
   ProjectOptions: 'tasks', TaskTemplates: 'tasks', TaskTemplateItems: 'tasks', Goals: 'tasks', ProjectGoals: 'tasks', ProjectTrips: 'tasks',
-  JournalEntries: 'journal', JournalTags: 'journal', JournalLinks: 'journal', DayCheckIns: 'journal', PersonDocuments: 'journal',
+  JournalEntries: 'journal', JournalTags: 'journal', JournalLinks: 'journal', DayCheckIns: 'journal', PersonDocuments: 'journal', Lists: 'tasks', ListItems: 'tasks',
   Settings: 'settings', SavedPlaces: 'settings', Watches: 'settings', WatchHits: 'settings', JobBoards: 'settings', JobSearches: 'settings', JobApplications: 'tasks', Products: 'settings', Interests: 'settings',
   UpNext: 'reading', ItemRatings: 'reading', ItemViewings: 'reading',
 };

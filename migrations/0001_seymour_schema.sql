@@ -1552,6 +1552,39 @@ CREATE TABLE IF NOT EXISTS Interests (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
+-- How long a document lasts and how to renew it (commons 1.18.1 DocumentRenewalRules, a
+-- standard list): per type, issuer and program, each row from the issuer's own page. The same
+-- rows on every device, so it never syncs; row IDs never change, so PersonDocuments.RenewalRuleID
+-- means the same rule everywhere. Empty means the source doesn't say: never a guess.
+CREATE TABLE IF NOT EXISTS DocumentRenewalRules (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  DocumentType TEXT NOT NULL,
+  IssuingPlaceKey TEXT NOT NULL,
+  Variant TEXT NOT NULL DEFAULT 'Standard',
+  ValidYears INTEGER,
+  RenewEarliestMonths INTEGER,
+  SuggestedLeadDays INTEGER,
+  CanRenewOnline INTEGER CHECK (CanRenewOnline IN (0, 1)),
+  RenewalURL TEXT,
+  SourceURL TEXT NOT NULL,
+  CheckedAt TEXT NOT NULL,
+  Notes TEXT,
+  Key TEXT UNIQUE,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (DocumentType, IssuingPlaceKey, Variant)
+) STRICT;
+INSERT OR IGNORE INTO DocumentRenewalRules (ID, DocumentType, IssuingPlaceKey, Variant, ValidYears, RenewEarliestMonths, SuggestedLeadDays, CanRenewOnline, RenewalURL, SourceURL, CheckedAt, Notes) VALUES (1, 'Passport', 'country:US', 'Standard', 10, NULL, 56, 1, 'https://travel.state.gov/content/travel/en/passports/have-passport/renew.html', 'https://travel.state.gov/content/travel/en/passports/have-passport/renew.html', '2026-12-15', 'Adult passports (issued at 16 or older) are valid 10 years. Renew online (routine service) or by mail if issued within the last 15 years. No earliest renewal date is stated. SuggestedLeadDays = routine processing (up to 6 weeks) + mail to the State Department (up to 2 weeks), per travel.state.gov/content/travel/en/passports/how-apply/processing-times.html; it doesn''t include return mail.');
+INSERT OR IGNORE INTO DocumentRenewalRules (ID, DocumentType, IssuingPlaceKey, Variant, ValidYears, RenewEarliestMonths, SuggestedLeadDays, CanRenewOnline, RenewalURL, SourceURL, CheckedAt, Notes) VALUES (2, 'Trusted Traveler', 'country:US', 'Global Entry', 5, 12, NULL, 1, 'https://ttp.dhs.gov', 'https://www.cbp.gov/travel/trusted-traveler-programs/frequently-asked-questions', '2026-12-15', 'Five-year membership (CBP). Renew on the Trusted Traveler Programs website. If you renew before it expires, benefits continue while the renewal is processed.');
+INSERT OR IGNORE INTO DocumentRenewalRules (ID, DocumentType, IssuingPlaceKey, Variant, ValidYears, RenewEarliestMonths, SuggestedLeadDays, CanRenewOnline, RenewalURL, SourceURL, CheckedAt, Notes) VALUES (3, 'Trusted Traveler', 'country:US', 'NEXUS', 5, 12, NULL, 1, 'https://ttp.dhs.gov', 'https://www.cbp.gov/travel/trusted-traveler-programs/nexus/apply-renew', '2026-12-15', NULL);
+INSERT OR IGNORE INTO DocumentRenewalRules (ID, DocumentType, IssuingPlaceKey, Variant, ValidYears, RenewEarliestMonths, SuggestedLeadDays, CanRenewOnline, RenewalURL, SourceURL, CheckedAt, Notes) VALUES (4, 'Trusted Traveler', 'country:US', 'SENTRI', 5, 12, NULL, 1, 'https://ttp.dhs.gov', 'https://www.cbp.gov/travel/trusted-traveler-programs/sentri/sentri-renewal', '2026-12-15', 'Early renewal doesn''t shorten membership: the new period starts the day after the old one ends (CBP).');
+INSERT OR IGNORE INTO DocumentRenewalRules (ID, DocumentType, IssuingPlaceKey, Variant, ValidYears, RenewEarliestMonths, SuggestedLeadDays, CanRenewOnline, RenewalURL, SourceURL, CheckedAt, Notes) VALUES (5, 'Trusted Traveler', 'country:US', 'FAST', 5, 12, NULL, 1, 'https://ttp.dhs.gov', 'https://www.cbp.gov/travel/trusted-traveler-programs/fast/fast-driver-program/fast-renewal', '2026-12-15', 'For commercial truck drivers. Early renewal doesn''t shorten membership (CBP).');
+INSERT OR IGNORE INTO DocumentRenewalRules (ID, DocumentType, IssuingPlaceKey, Variant, ValidYears, RenewEarliestMonths, SuggestedLeadDays, CanRenewOnline, RenewalURL, SourceURL, CheckedAt, Notes) VALUES (6, 'Trusted Traveler', 'country:US', 'TSA PreCheck', 5, 6, NULL, 1, 'https://www.tsa.gov/precheck/renew', 'https://tsa.gov/travel/frequently-asked-questions/how-do-i-renew-my-tsa-precheckr-membership', '2026-12-15', 'Renew online through an enrollment provider; the new period begins when the current one ends, so renewing early loses nothing (TSA). Global Entry, NEXUS and SENTRI include PreCheck.');
+INSERT OR IGNORE INTO DocumentRenewalRules (ID, DocumentType, IssuingPlaceKey, Variant, ValidYears, RenewEarliestMonths, SuggestedLeadDays, CanRenewOnline, RenewalURL, SourceURL, CheckedAt, Notes) VALUES (7, 'Driver''s License', 'state:US-FL', 'Standard', 8, 18, NULL, 1, 'https://www.flhsmv.gov/ddl/replace.html', 'https://www.flhsmv.gov/ddl/replace.html', '2026-12-15', 'Class E. Valid 6 years at age 80 and over (flhsmv.gov). Online renewal (MyDMV Portal) is allowed every other renewal; the next one must be in an office.');
+INSERT OR IGNORE INTO DocumentRenewalRules (ID, DocumentType, IssuingPlaceKey, Variant, ValidYears, RenewEarliestMonths, SuggestedLeadDays, CanRenewOnline, RenewalURL, SourceURL, CheckedAt, Notes) VALUES (8, 'State ID', 'state:US-FL', 'Standard', 8, 12, NULL, 1, 'https://www.flhsmv.gov/ddl/replace.html', 'https://www.flhsmv.gov/ddl/replace.html', '2026-12-15', 'ID cards issued after age 14. Online renewal (MyDMV Portal) is allowed every other renewal.');
+
+
 -- Government-issued documents: IDs, licenses and permits, records (December 15; commons 1.17.0
 -- PersonDocuments, docs/commons.md). Never a full number: the last four characters at most.
 -- IssuingPlaceKey is a places-API key (state:US-FL, country:US), as Seymour names every place.
@@ -1568,6 +1601,7 @@ CREATE TABLE IF NOT EXISTS PersonDocuments (
   ExpirationDate TEXT CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*'),
   RenewalLeadDays INTEGER CHECK (RenewalLeadDays IS NULL OR RenewalLeadDays >= 0),
   RenewalURL TEXT,
+  RenewalRuleID INTEGER REFERENCES DocumentRenewalRules (ID), -- the rule it was matched to (commons 1.18.1)
   KeptAt TEXT,                     -- where the paper is (StorageLocations isn't in Seymour)
   Status TEXT CHECK (Status IS NULL OR Status IN ('Active', 'Expired', 'Renewing', 'Lost', 'Replaced', 'Surrendered')),
   Notes TEXT,
@@ -1577,4 +1611,39 @@ CREATE TABLE IF NOT EXISTS PersonDocuments (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS PersonDocumentsExpiring ON PersonDocuments (ExpirationDate) WHERE TrashedAt IS NULL;
 
-PRAGMA user_version = 7;
+-- Lists (redesign, December 15): commons' Lists and ListItems. Any list you keep: a wishlist,
+-- packing, picks, a checklist you reuse (copy it). Visibility stays Private: nothing is shared
+-- from Seymour yet. An item is plain Text, or points at a row (EntityType + EntityKey, as
+-- RecordLinks does) with Text as its label.
+CREATE TABLE IF NOT EXISTS Lists (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Description TEXT,
+  ListType TEXT CHECK (ListType IS NULL OR ListType IN ('Favorites', 'Wishlist', 'Watchlist', 'Reading List', 'Checklist', 'Ranking', 'Other')),
+  Visibility TEXT NOT NULL DEFAULT 'Private' CHECK (Visibility IN ('Private', 'Shared', 'Public')),
+  IsOrdered INTEGER NOT NULL DEFAULT 0 CHECK (IsOrdered IN (0, 1)),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ListItems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  ListID INTEGER NOT NULL REFERENCES Lists (ID) ON DELETE CASCADE,
+  EntityType TEXT,                 -- empty for a plain item
+  EntityID INTEGER,                -- unused in Seymour: rows are matched by key across devices
+  EntityKey TEXT,
+  Text TEXT,
+  SortOrder INTEGER,
+  IsChecked INTEGER NOT NULL DEFAULT 0 CHECK (IsChecked IN (0, 1)),
+  Notes TEXT,
+  TrashedAt INTEGER,               -- commons' column; Seymour removes an item outright (Undo puts it back)
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (((EntityID IS NOT NULL) + (Text IS NOT NULL)) <= 1),
+  CHECK (((EntityID IS NOT NULL) + (EntityKey IS NOT NULL)) <= 1)
+) STRICT;
+CREATE INDEX IF NOT EXISTS ListItemsByList ON ListItems (ListID, SortOrder);
+
+PRAGMA user_version = 8;

@@ -210,16 +210,30 @@ export const SPEC = {
     refs: { CategoryID: 'Categories' },
     parents: ['CategoryID'],
   },
-  // Government-issued documents (commons 1.17.0). Never a full number.
+  // Government-issued documents (commons 1.17.0). Never a full number. RenewalRuleID is sent as
+  // it is: DocumentRenewalRules is a standard list whose row IDs are the same on every device.
   PersonDocuments: {
     key: 'Key',
     fixed: ['CreatedAt'],
     groups: {
       person: g('PersonID'), kind: g('Category', 'DocumentType'), name: g('Name'), issuer: g('IssuingPlaceKey'), number: g('DocumentLastFour'),
-      dates: g('IssueDate', 'ExpirationDate'), renewal: g('RenewalLeadDays', 'RenewalURL'), kept: g('KeptAt'), status: g('Status'), notes: g('Notes'), trash: g('TrashedAt'),
+      dates: g('IssueDate', 'ExpirationDate'), renewal: g('RenewalLeadDays', 'RenewalURL', 'RenewalRuleID'), kept: g('KeptAt'), status: g('Status'), notes: g('Notes'), trash: g('TrashedAt'),
     },
     refs: { PersonID: 'People' },
     parents: ['PersonID'],
+  },
+  // Lists (redesign, commons Lists/ListItems): items go with their list.
+  Lists: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: { name: g('Name'), about: g('Description'), type: g('ListType'), visibility: g('Visibility'), ordered: g('IsOrdered'), trash: g('TrashedAt') },
+  },
+  ListItems: {
+    key: 'Key',
+    fixed: ['ListID', 'EntityType', 'EntityID', 'EntityKey', 'CreatedAt'],
+    groups: { text: g('Text'), order: g('SortOrder'), checked: g('IsChecked'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { ListID: 'Lists' },
+    parents: ['ListID'],
   },
   Interests: {
     key: 'Key',
@@ -474,4 +488,4 @@ export const SPEC = {
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'ItemRatings', 'ItemViewings', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
-  'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Conflicts'];
+  'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems', 'Conflicts'];

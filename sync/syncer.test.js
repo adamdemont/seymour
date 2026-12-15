@@ -708,7 +708,7 @@ test('a snapshot is checked before it\'s used: one with anything Seymour\'s sche
   await e.ops.syncConnect(e.place, { provider: 'Test folder' });
   r = await e.ops.sync(e.place);
   assert.equal(r.loaded, true);
-  assert.equal(e.db.selectValue('PRAGMA user_version'), 7);
+  assert.equal(e.db.selectValue('PRAGMA user_version'), 8);
   assert.equal(e.db.selectValue("SELECT count(*) FROM sqlite_schema WHERE name IN ('MutedWords', 'CategoryTree')"), 2);
   same(b, e);
   for (const x of [a, b, d, e]) x.close();

@@ -316,6 +316,18 @@ sync, so it clears everywhere.
   (`PersonDocuments.KeptAt`), `PersonDocuments.Status` and `PersonDocuments.Notes`. An empty
   `PersonDocuments.PersonID` means the library's owner. Scans would go in commons' Attachments (not in Seymour
   yet); a trip links to a document with `RecordLinks`. It syncs with the journal kind, so it can stay on one device.
+  `PersonDocuments.RenewalRuleID` is the commons rule it was matched to, when there is one.
+- `DocumentRenewalRules` is commons' standard list (1.18.1) of how long a document lasts and how to renew it, per
+  `DocumentRenewalRules.DocumentType`, `DocumentRenewalRules.IssuingPlaceKey` and `DocumentRenewalRules.Variant`
+  (the Trusted Traveler program): `DocumentRenewalRules.SuggestedLeadDays`, `DocumentRenewalRules.RenewEarliestMonths`,
+  `DocumentRenewalRules.RenewalURL`, `DocumentRenewalRules.Notes` and when its official source
+  (`DocumentRenewalRules.SourceURL`) was last confirmed (`DocumentRenewalRules.CheckedAt`). Its rows are seeded in
+  the schema, identical on every device, so it never syncs and its IDs mean the same rule everywhere. Empty means
+  the source doesn't say; Seymour never fills in a guess.
+- `Lists` and `ListItems` are commons' lists (Lists module): `Lists.Name`, `Lists.ListType` (Checklist, Wishlist,
+  Reading List and the rest) and `Lists.IsOrdered` for a ranking; each item is plain `ListItems.Text`, or points at
+  a row by `ListItems.EntityType` and `ListItems.EntityKey`, with `ListItems.SortOrder` and `ListItems.IsChecked`.
+  A list goes to the Trash with its items; they sync with the tasks kind.
 
 ### Projects and Tasks
 

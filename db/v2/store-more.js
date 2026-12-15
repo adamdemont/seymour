@@ -207,7 +207,7 @@ export const DOC_TYPES = /** @type {Record<typeof DOC_CATEGORIES[number], string
 export const DOC_STATUSES = /** @type {const} */ (['Active', 'Expired', 'Renewing', 'Lost', 'Replaced', 'Surrendered']);
 const lastFour = (/** @type {string | null | undefined} */ n) => { const s = String(n ?? '').replace(/[\s-]/g, ''); return s ? s.slice(-4) : null; };
 const docDate = (/** @type {string | null | undefined} */ d) => (d && /^\d{4}(-\d{2}(-\d{2})?)?$/.test(d) ? d : null);
-/** @param {{ category: string, type: string, name?: string | null, placeKey?: string | null, number?: string | null, issued?: string | null, expires?: string | null, leadDays?: number | null, renewalUrl?: string | null, keptAt?: string | null, notes?: string | null, personKey?: string | null, now: number, key?: string }} d */
+/** @param {{ category: string, type: string, name?: string | null, placeKey?: string | null, number?: string | null, issued?: string | null, expires?: string | null, leadDays?: number | null, renewalUrl?: string | null, ruleId?: number | null, keptAt?: string | null, notes?: string | null, personKey?: string | null, now: number, key?: string }} d */
 export function addDocument(d) {
   const category = DOC_CATEGORIES.includes(/** @type {any} */ (d.category)) ? d.category : 'Record';
   const key = d.key ?? randomKey();
@@ -215,7 +215,7 @@ export function addDocument(d) {
   return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'PersonDocuments', k: key, v: {
     PersonID: d.personKey ?? null, Category: category, DocumentType: cut(d.type, 80) || 'Other', Name: cut(d.name ?? null, 200),
     IssuingPlaceKey: cut(d.placeKey ?? null, 80), DocumentLastFour: lastFour(d.number), IssueDate: docDate(d.issued), ExpirationDate: docDate(d.expires),
-    RenewalLeadDays: Number.isInteger(d.leadDays) && /** @type {number} */ (d.leadDays) >= 0 ? d.leadDays : null, RenewalURL: url,
+    RenewalLeadDays: Number.isInteger(d.leadDays) && /** @type {number} */ (d.leadDays) >= 0 ? d.leadDays : null, RenewalURL: url, RenewalRuleID: Number.isInteger(d.ruleId) ? d.ruleId : null,
     KeptAt: cut(d.keptAt ?? null, 200), Status: 'Active', Notes: cut(d.notes ?? null, 2000), CreatedAt: d.now,
   } }]) };
 }
@@ -223,4 +223,45 @@ export function addDocument(d) {
 export const documentStatus = (key, status) => /** @type {Change[]} */ ([{ o: 'set', t: 'PersonDocuments', k: key, v: { Status: DOC_STATUSES.includes(/** @type {any} */ (status)) ? status : 'Active' } }]);
 /** @param {string} key @param {string} expires */
 export const renewDocument = (key, expires) => /** @type {Change[]} */ ([{ o: 'set', t: 'PersonDocuments', k: key, v: { ExpirationDate: docDate(expires), Status: 'Active' } }]);
-export const removeDocument = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'PersonDocuments', k: key }]);
+/** A document to the Trash (restored from there or with Undo). @param {string} key @param {number} now */
+export const removeDocument = (key, now) => /** @type {Change[]} */ ([{ o: 'set', t: 'PersonDocuments', k: key, v: { TrashedAt: now } }]);
+
+/* ------------------------------------------------------------------ lists (commons Lists, ListItems) */
+
+export const LIST_TYPES = /** @type {const} */ (['Checklist', 'Wishlist', 'Reading List', 'Watchlist', 'Favorites', 'Ranking', 'Other']);
+const listType = (/** @type {unknown} */ v) => (LIST_TYPES.includes(/** @type {any} */ (v)) ? /** @type {string} */ (v) : 'Checklist');
+/** A new list, with its first items if any. @param {{ name: string, type?: string, about?: string | null, items?: string[], now: number, key?: string }} l */
+export function addList(l) {
+  const key = l.key ?? randomKey();
+  /** @type {Change[]} */ const changes = [{ o: 'put', t: 'Lists', k: key, v: { Name: cut(l.name, 200) ?? 'List', Description: cut(l.about ?? null, 2000), ListType: listType(l.type), Visibility: 'Private', IsOrdered: l.type === 'Ranking' ? 1 : 0, CreatedAt: l.now } }];
+  (l.items ?? []).forEach((text, i) => changes.push(...addListItem(key, text, i, l.now).changes));
+  return { key, changes };
+}
+/** @param {string} key @param {{ name?: string, type?: string, about?: string | null }} v */
+export function editList(key, v) {
+  /** @type {Record<string, any>} */ const out = {};
+  if (v.name !== undefined) out.Name = cut(v.name, 200) ?? 'List';
+  if (v.type !== undefined) { out.ListType = listType(v.type); out.IsOrdered = v.type === 'Ranking' ? 1 : 0; }
+  if (v.about !== undefined) out.Description = cut(v.about, 2000);
+  return /** @type {Change[]} */ ([{ o: 'set', t: 'Lists', k: key, v: out }]);
+}
+/** A list to the Trash, items and all. @param {string} key @param {number} now */
+export const removeList = (key, now) => /** @type {Change[]} */ ([{ o: 'set', t: 'Lists', k: key, v: { TrashedAt: now } }]);
+/** A copy of a list to start from (packing for the next trip): same items, none checked. @param {{ name: string, type?: string | null, about?: string | null }} l @param {string[]} items @param {string} name @param {number} now */
+export const copyList = (l, items, name, now) => addList({ name, type: l.type ?? 'Checklist', about: l.about ?? null, items, now });
+/** One item: plain text, or a link to a row with its text as the label. @param {string} listKey @param {string} text @param {number} sort @param {number} now @param {{ type: string, key: string }} [entity] */
+export function addListItem(listKey, text, sort, now, entity) {
+  const key = randomKey();
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'ListItems', k: key, v: {
+    ListID: listKey, Text: cut(text, 500), SortOrder: sort, IsChecked: 0, EntityType: entity ? cut(entity.type, 80) : null, EntityKey: entity ? cut(entity.key, 200) : null, CreatedAt: now,
+  } }]) };
+}
+/** @param {string} key @param {boolean} checked */
+export const checkListItem = (key, checked) => /** @type {Change[]} */ ([{ o: 'set', t: 'ListItems', k: key, v: { IsChecked: checked ? 1 : 0 } }]);
+/** @param {string} key @param {string} text */
+export const editListItem = (key, text) => /** @type {Change[]} */ ([{ o: 'set', t: 'ListItems', k: key, v: { Text: cut(text, 500) } }]);
+export const removeListItem = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'ListItems', k: key }]);
+/** The items in a new order: each gets its place. @param {string[]} keys */
+export const orderListItems = (keys) => /** @type {Change[]} */ (keys.map((k, i) => ({ o: 'set', t: 'ListItems', k, v: { SortOrder: i } })));
+/** Every checked item unchecked, to use a list again. @param {string[]} keys */
+export const uncheckAll = (keys) => /** @type {Change[]} */ (keys.map((k) => ({ o: 'set', t: 'ListItems', k, v: { IsChecked: 0 } })));

@@ -102,6 +102,37 @@ test('commons 1.17.0: a document keeps only the last four characters, syncs, ren
   b.receive(a.make([...documentStatus(pass.key, 'Renewing'), ...renewDocument(pass.key, '2037-06-01')]));
   assert.deepEqual(b.db.selectObject('SELECT ExpirationDate, Status FROM PersonDocuments WHERE Key = ?', [pass.key]), { ExpirationDate: '2037-06-01', Status: 'Active' });
   assert.throws(() => b.db.exec("UPDATE PersonDocuments SET DocumentLastFour = '123456789'"), /CHECK/);
-  b.receive(a.make(removeDocument(bad.key)));
-  assert.equal(b.db.selectValue('SELECT count(*) FROM PersonDocuments'), 1);
+  b.receive(a.make(removeDocument(bad.key, T + 1)));
+  assert.equal(b.db.selectValue('SELECT count(*) FROM PersonDocuments WHERE TrashedAt IS NULL'), 1, 'removed goes to the Trash');
+});
+
+test('commons 1.18.1: renewal rules are seeded on every device, and a document keeps the rule it was matched to', async () => {
+  const { addDocument } = await import('./store-more.js');
+  const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  for (const d of [a, b]) assert.equal(d.db.selectValue('SELECT count(*) FROM DocumentRenewalRules'), 8);
+  const id = a.db.selectValue("SELECT ID FROM DocumentRenewalRules WHERE DocumentType = 'Trusted Traveler' AND Variant = 'TSA PreCheck'");
+  assert.equal(id, b.db.selectValue("SELECT ID FROM DocumentRenewalRules WHERE DocumentType = 'Trusted Traveler' AND Variant = 'TSA PreCheck'"), 'the same ID everywhere');
+  for (const url of a.db.selectValues('SELECT SourceURL FROM DocumentRenewalRules')) assert.match(url, /^https:\/\/[^/]+\.gov\//);
+  const doc = addDocument({ category: 'ID', type: 'Trusted Traveler', name: 'TSA PreCheck', placeKey: 'country:US', expires: '2029-03-01', leadDays: 183, ruleId: id, now: T });
+  b.receive(a.make(doc.changes));
+  assert.deepEqual(b.db.selectObject('SELECT RenewalRuleID, RenewalLeadDays FROM PersonDocuments WHERE Key = ?', [doc.key]), { RenewalRuleID: id, RenewalLeadDays: 183 });
+});
+
+test('commons Lists: a list and its items sync, check, reorder, copy unchecked, and go to the Trash together', async () => {
+  const { addList, addListItem, checkListItem, orderListItems, copyList, removeList, editList } = await import('./store-more.js');
+  const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const pack = addList({ name: 'Asheville packing', type: 'Checklist', items: ['Warm jacket', 'Gloves'], now: T });
+  const wrong = addList({ name: '  ', type: 'Nonsense', now: T });
+  b.receive(a.make([...pack.changes, ...wrong.changes]));
+  assert.deepEqual(b.db.selectObject('SELECT Name, ListType, Visibility FROM Lists WHERE Key = ?', [wrong.key]), { Name: 'List', ListType: 'Checklist', Visibility: 'Private' });
+  const boots = addListItem(pack.key, 'Hiking boots', 2, T + 1);
+  const [jacket, gloves] = b.db.selectValues("SELECT i.Key FROM ListItems i JOIN Lists l ON l.ID = i.ListID WHERE l.Key = ? ORDER BY SortOrder", [pack.key]);
+  b.receive(a.make([...boots.changes, ...checkListItem(jacket, true), ...orderListItems([boots.key, jacket, gloves]), ...editList(pack.key, { type: 'Ranking' })]));
+  assert.deepEqual(b.db.selectValues("SELECT Text || ':' || IsChecked FROM ListItems i JOIN Lists l ON l.ID = i.ListID WHERE l.Key = ? ORDER BY SortOrder", [pack.key]), ['Hiking boots:0', 'Warm jacket:1', 'Gloves:0']);
+  assert.equal(b.db.selectValue('SELECT IsOrdered FROM Lists WHERE Key = ?', [pack.key]), 1);
+  const copy = copyList({ name: 'x', type: 'Checklist' }, ['Hiking boots', 'Warm jacket', 'Gloves'], 'Boston packing', T + 2);
+  b.receive(a.make([...copy.changes, ...removeList(pack.key, T + 3)]));
+  assert.equal(b.db.selectValue("SELECT sum(IsChecked) FROM ListItems i JOIN Lists l ON l.ID = i.ListID WHERE l.Key = ?", [copy.key]), 0, 'a copy starts unchecked');
+  assert.deepEqual(b.db.selectValues('SELECT Name FROM Lists WHERE TrashedAt IS NULL ORDER BY Name'), ['Boston packing', 'List']);
+  assert.equal(b.db.selectValue('SELECT count(*) FROM ListItems'), 6, 'a trashed list keeps its items until the Trash is emptied');
 });

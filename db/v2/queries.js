@@ -438,8 +438,10 @@ export const QUERIES = {
         UNION ALL SELECT 'Highlights', Key, substr(coalesce(Note, Quote, ''), 1, 120), NULL, TrashedAt, 0 FROM Highlights WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'People', Key, Name, NULL, TrashedAt, 0 FROM People WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Goals', Key, Name, NULL, TrashedAt, 0 FROM Goals WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonDocuments', Key, coalesce(Name, DocumentType), NULL, TrashedAt, 0 FROM PersonDocuments WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Lists', Key, Name, NULL, TrashedAt, (SELECT count(*) FROM ListItems x WHERE x.ListID = l.ID) FROM Lists l WHERE TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
-    tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals'],
+    tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems'],
     bind: () => [],
     shape: 'rows',
   },
@@ -476,12 +478,14 @@ export const QUERIES = {
         UNION ALL SELECT 6, 'MutedWords', Key FROM MutedWords WHERE TrashedAt < ?1
         UNION ALL SELECT 7, 'Projects', Key FROM Projects WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Goals', Key FROM Goals WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'PersonDocuments', Key FROM PersonDocuments WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Lists', Key FROM Lists WHERE TrashedAt < ?1
         UNION ALL SELECT 9, 'People', Key FROM People WHERE TrashedAt < ?1
         UNION ALL SELECT 10, 'Feeds', Key FROM Feeds WHERE TrashedAt < ?1
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'People', 'Feeds', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'People', 'Feeds', 'Tags', 'Categories'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -2615,11 +2619,39 @@ export const QUERIES = {
   // then those that don't expire, by name.
   'documents.list': {
     sql: `SELECT Key AS key, Category AS category, DocumentType AS type, Name AS name, IssuingPlaceKey AS place, DocumentLastFour AS last,
-        IssueDate AS issued, ExpirationDate AS expires, RenewalLeadDays AS lead, RenewalURL AS url, KeptAt AS keptAt, Status AS status, Notes AS notes
+        IssueDate AS issued, ExpirationDate AS expires, RenewalLeadDays AS lead, RenewalURL AS url, RenewalRuleID AS ruleId, KeptAt AS keptAt, Status AS status, Notes AS notes
       FROM PersonDocuments WHERE TrashedAt IS NULL
       ORDER BY ExpirationDate IS NULL, ExpirationDate, COALESCE(Name, DocumentType)`,
     tables: ['PersonDocuments'],
     bind: () => [],
+    shape: 'rows',
+  },
+
+  // Commons' renewal rules (a standard list, the same on every device), for Documents.
+  'documents.rules': {
+    sql: `SELECT ID AS id, DocumentType AS type, IssuingPlaceKey AS place, Variant AS variant, ValidYears AS years, RenewEarliestMonths AS earliestMonths,
+        SuggestedLeadDays AS leadDays, CanRenewOnline AS online, RenewalURL AS url, SourceURL AS source, CheckedAt AS checked, Notes AS notes
+      FROM DocumentRenewalRules WHERE TrashedAt IS NULL ORDER BY ID`,
+    tables: ['DocumentRenewalRules'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
+  // Lists (redesign): every list with how many items and how many are checked; newest first.
+  'lists.all': {
+    sql: `SELECT l.Key AS key, l.Name AS name, l.Description AS about, l.ListType AS type, l.IsOrdered AS ordered, l.CreatedAt AS createdAt,
+        (SELECT count(*) FROM ListItems i WHERE i.ListID = l.ID) AS n, (SELECT count(*) FROM ListItems i WHERE i.ListID = l.ID AND i.IsChecked = 1) AS done
+      FROM Lists l WHERE l.TrashedAt IS NULL ORDER BY l.CreatedAt DESC`,
+    tables: ['Lists', 'ListItems'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // One list's items, in their order (then when added).
+  'lists.items': {
+    sql: `SELECT i.Key AS key, i.Text AS text, i.IsChecked AS checked, i.SortOrder AS sort, i.Notes AS notes, i.EntityType AS entityType, i.EntityKey AS entityKey
+      FROM ListItems i JOIN Lists l ON l.ID = i.ListID WHERE l.Key = ?1 ORDER BY i.SortOrder IS NULL, i.SortOrder, i.CreatedAt`,
+    tables: ['Lists', 'ListItems'],
+    bind: (p) => [p.key],
     shape: 'rows',
   },
 

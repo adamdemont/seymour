@@ -95,6 +95,41 @@ export interface DeviceSettingsRow {
   UpdatedAt: number;
 }
 
+/** DocumentRenewalRules. Standard list: how long a document lasts and how to renew it, per document type, issuer and program. Starter rows from official pages only (each row names its source); unknown stays empty. */
+export interface DocumentRenewalRulesRow {
+  ID: number;
+  /** Same values as PersonDocuments.DocumentType. */
+  DocumentType: string;
+  /** country:US for federal documents, state:US-FL for state ones. */
+  IssuingPlaceKey: string;
+  /** The program or kind, when one document type has several with different rules (Global Entry, NEXUS, SENTRI, FAST, TSA PreCheck); Standard otherwise. */
+  Variant: string;
+  /** Usual validity for an adult. Empty when it varies or the source doesn't say. */
+  ValidYears: number | null;
+  /** How early renewal is allowed, in months, as the issuer states it. Empty when the issuer sets no limit. */
+  RenewEarliestMonths: number | null;
+  /** When to start: the issuer's published processing time (plus stated mailing time). Empty when no time is published. */
+  SuggestedLeadDays: number | null;
+  /** 0 or 1. */
+  CanRenewOnline: number | null;
+  /** The issuer's official renewal page. */
+  RenewalURL: string | null;
+  /** The official page these facts came from. */
+  SourceURL: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. When the source was last read and still said this. */
+  CheckedAt: string;
+  /** Exceptions and conditions from the source (age limits, every-other-renewal rules). */
+  Notes: string | null;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** EpisodeDetails. */
 export interface EpisodeDetailsRow {
   PostID: number;
@@ -452,6 +487,53 @@ export interface JournalTagsRow {
   CreatedAt: number;
 }
 
+/** ListItems. */
+export interface ListItemsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Lists. */
+  ListID: number;
+  /** Empty for a plain text item. */
+  EntityType: string | null;
+  EntityID: number | null;
+  /** The row's text key, for tables keyed by text (e.g. a Key or slug); use instead of EntityID. */
+  EntityKey: string | null;
+  /** For plain items, or a label. */
+  Text: string | null;
+  SortOrder: number | null;
+  /** 0 or 1. */
+  IsChecked: number;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Lists. Saved lists of anything: watchlists, wishlists, favorites, reading lists. */
+export interface ListsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  Description: string | null;
+  /** Options: Favorites, Wishlist, Watchlist, Reading List, Checklist, Ranking, Other. */
+  ListType: string | null;
+  /** Options: Private, Shared, Public. */
+  Visibility: string;
+  /** 0 or 1. */
+  IsOrdered: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Logs. Application events and errors. Cleanup skips rows whose Action is "Fix Required" or "Escalate". */
 export interface LogsRow {
   ID: number;
@@ -550,6 +632,8 @@ export interface PersonDocumentsRow {
   RenewalLeadDays: number | null;
   /** The issuer's official renewal page. */
   RenewalURL: string | null;
+  /** Links to DocumentRenewalRules. The standard renewal rule that applies (fills RenewalLeadDays and RenewalURL; the person can still change them). */
+  RenewalRuleID: number | null;
   /** Free text when there's no StorageLocations row. */
   KeptAt: string | null;
   /** Options: Active, Expired, Renewing, Lost, Replaced, Surrendered. Colors: Active green, Expired red, Renewing blue, Lost orange, Replaced gray, Surrendered gray. */
@@ -1327,6 +1411,7 @@ export interface Tables {
   Conflicts: ConflictsRow;
   DayCheckIns: DayCheckInsRow;
   DeviceSettings: DeviceSettingsRow;
+  DocumentRenewalRules: DocumentRenewalRulesRow;
   EpisodeDetails: EpisodeDetailsRow;
   EpisodePeople: EpisodePeopleRow;
   EventDates: EventDatesRow;
@@ -1349,6 +1434,8 @@ export interface Tables {
   JournalEntries: JournalEntriesRow;
   JournalLinks: JournalLinksRow;
   JournalTags: JournalTagsRow;
+  ListItems: ListItemsRow;
+  Lists: ListsRow;
   Logs: LogsRow;
   MutedWords: MutedWordsRow;
   OfflineCopies: OfflineCopiesRow;

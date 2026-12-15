@@ -11,13 +11,15 @@ import { library, useQuery } from '../library.js';
 import { ScreenHead, Empty, ConfirmButton } from '../ui.jsx';
 import { FormSheet, Field } from '../FormSheet.jsx';
 import { say } from '../toast.jsx';
+import { restoreRow } from '../trash.js';
 import { Icon } from '../Icon.jsx';
 import { useWords } from '../words.js';
 import { route } from '../router.js';
 import { ModuleTabs } from '../ModuleTabs.jsx';
 import { ISSUERS, issuerName } from '../us-places.js';
+import { ruleFor, leadFor, variantsOf, SHOW_SOON_DAYS } from '@core/renewal.js';
 
-/** @typedef {{ key: string, category: string, type: string, name: string | null, place: string | null, last: string | null, issued: string | null, expires: string | null, lead: number | null, url: string | null, keptAt: string | null, status: string | null, notes: string | null }} Doc */
+/** @typedef {{ key: string, category: string, type: string, name: string | null, place: string | null, last: string | null, issued: string | null, expires: string | null, lead: number | null, url: string | null, ruleId: number | null, keptAt: string | null, status: string | null, notes: string | null }} Doc */
 
 const DAY = 86_400_000;
 const val = (/** @type {Event} */ e) => /** @type {HTMLInputElement} */ (e.currentTarget).value;
@@ -33,8 +35,23 @@ const dateWords = (/** @type {string} */ d) => {
   return new Intl.DateTimeFormat(getFormatLocale(), { year: 'numeric', month: 'short', day: day ? 'numeric' : undefined }).format(new Date(y, (m || 1) - 1, day || 1));
 };
 const nameOf = (/** @type {Doc} */ d) => d.name || t(`frame.docs.types.${d.type}`);
-/** Whether it's time to start renewing: inside its own lead time, or 200 days (passports need months). @param {Doc} d */
-const dueSoon = (d) => d.expires != null && (d.lead ?? 200) >= daysTo(d.expires);
+/** Whether it's time to start renewing: inside its lead time, or six months when none is known. @param {Doc} d */
+const dueSoon = (d) => d.expires != null && (d.lead ?? SHOW_SOON_DAYS) >= daysTo(d.expires);
+/** @typedef {import('@core/renewal.js').RenewalRule} Rule */
+const useRules = () => /** @type {Rule[]} */ (useQuery('documents.rules').result.value ?? []);
+const dayWords = (/** @type {string} */ d) => dateWords(d);
+
+/** What commons' rule says about renewing it: online or not, its notes, and when its source was last confirmed. @param {{ rule: Rule }} props */
+function RuleNote({ rule }) {
+  return (
+    <div class="fr-docs__rule">
+      {rule.online === 1 && <b>{t('frame.docs.rule.online')} </b>}
+      {rule.years != null && <span>{t('frame.docs.rule.years', { n: rule.years })} </span>}
+      {rule.notes && <span>{rule.notes} </span>}
+      <span class="fr-docs__meta">{t('frame.docs.rule.confirmed', { date: dayWords(rule.checked) })} <a href={rule.source} target="_blank" rel="noopener noreferrer">{t('frame.docs.rule.source')}<Icon name="ext" /></a></span>
+    </div>
+  );
+}
 
 /** Each kind's address under /documents: plain words, not the stored category. */
 const SLUG = /** @type {Record<typeof store.DOC_CATEGORIES[number], string>} */ ({ ID: 'ids', 'License or Permit': 'licenses', Record: 'records' });
@@ -77,6 +94,7 @@ const inDays = (/** @type {string} */ d) => {
 
 /** One document. @param {{ d: Doc }} props */
 function DocRow({ d }) {
+  const rule = useRules().find((r) => r.id === d.ruleId) ?? null;
   const [renewing, setRenewing] = useState(false);
   const [date, setDate] = useState('');
   const n = d.expires ? daysTo(d.expires) : null;
@@ -93,6 +111,7 @@ function DocRow({ d }) {
       <div>
         <div class="fr-docs__name">{nameOf(d)}</div>
         <div class="fr-docs__meta">{[issuerName(d.place), d.last ? t('frame.docs.endsIn', { last: d.last }) : '', d.keptAt ? t('frame.docs.kept', { where: d.keptAt }) : ''].filter(Boolean).join(' · ')}</div>
+        {rule && <details class="fr-docs__about"><summary>{t('frame.docs.rule.about')}</summary><RuleNote rule={rule} /></details>}
       </div>
       <div class={`fr-docs__when ${cls}`}>
         {d.expires ? <><b>{dateWords(d.expires)}</b>{n != null && n < 0 ? t('frame.docs.expired') : inDays(d.expires)}</> : t('frame.docs.noExpiry')}
@@ -101,7 +120,7 @@ function DocRow({ d }) {
         {d.expires && <button type="button" class="fr-btn" aria-expanded={renewing} onClick={() => setRenewing(!renewing)}>{t('frame.docs.renewed')}</button>}
         {d.url && <a class="fr-btn" href={d.url} target="_blank" rel="noopener noreferrer">{t('frame.docs.renewLink')}<Icon name="ext" /></a>}
         <ConfirmButton label={t('frame.docs.remove')} confirm={t('frame.docs.removeConfirm')}
-          onConfirm={() => { library.change(store.removeDocument(d.key)); say(t('frame.docs.removed', { name: nameOf(d) })); }} />
+          onConfirm={() => { library.change(store.removeDocument(d.key, Date.now())); say(t('frame.docs.removed', { name: nameOf(d) }), () => restoreRow('PersonDocuments', d.key), t('frame.undo')); }} />
         {renewing && (
           <form class="fr-toolbar" onSubmit={renew}>
             <label>{t('frame.docs.newDate')} <input type="date" class="fr-input" required value={date} onInput={(e) => setDate(val(e))} /></label>
@@ -122,11 +141,21 @@ function AddDocument({ open, category, onClose }) {
   const [number, setNumber] = useState('');
   const [expires, setExpires] = useState('');
   const [keptAt, setKeptAt] = useState('');
-  const [url, setUrl] = useState('');
-  const reset = () => { setCat(category); setType(store.DOC_TYPES[category][0]); setName(''); setNumber(''); setExpires(''); setKeptAt(''); setUrl(''); };
+  const [ownUrl, setUrl] = useState(/** @type {string | null} */ (null));
+  const [ownLead, setLead] = useState(/** @type {string | null} */ (null));
+  const [variant, setVariant] = useState('');
+  const rules = useRules();
+  const variants = variantsOf(rules, type, place);
+  const rule = ruleFor(rules, type, place, variant);
+  // A matched rule fills in the renewal page and lead time until you type your own.
+  const url = ownUrl ?? rule?.url ?? '';
+  const lead = ownLead ?? String(leadFor(rule) ?? '');
+  const reset = () => { setCat(category); setType(store.DOC_TYPES[category][0]); setName(''); setNumber(''); setExpires(''); setKeptAt(''); setUrl(null); setLead(null); setVariant(''); };
   const add = () => {
-    library.change(store.addDocument({ category: cat, type, name, placeKey: place, number, expires: expires || null, keptAt, renewalUrl: url, now: Date.now() }).changes);
-    say(t('frame.docs.added', { name: name.trim() || t(`frame.docs.types.${type}`) }));
+    const days = /^\d+$/.test(lead.trim()) ? Number(lead.trim()) : null;
+    const named = name.trim() || (variants.length ? variant : '');
+    library.change(store.addDocument({ category: cat, type, name: named, placeKey: place, number, expires: expires || null, keptAt, renewalUrl: url, leadDays: days, ruleId: rule?.id ?? null, now: Date.now() }).changes);
+    say(t('frame.docs.added', { name: named || t(`frame.docs.types.${type}`) }));
     reset();
     onClose();
   };
@@ -142,14 +171,23 @@ function AddDocument({ open, category, onClose }) {
           {store.DOC_TYPES[cat].map((x) => <option key={x} value={x}>{t(`frame.docs.types.${x}`)}</option>)}
         </select>
       </Field>
+      {variants.length > 0 && (
+        <Field label={t('frame.docs.program')}>
+          <select class="fr-select" value={variant} onChange={(e) => setVariant(val(e))}>
+            <option value="">{t('frame.docs.programPick')}</option>
+            {variants.map((v) => <option key={v} value={v}>{v}</option>)}
+          </select>
+        </Field>
+      )}
       <Field label={t('frame.docs.name')} wide>
-        <input class="fr-input" type="text" value={name} maxLength={200} autoComplete="off" placeholder={t('frame.docs.namePlaceholder')} onInput={(e) => setName(val(e))} />
+        <input class="fr-input" type="text" value={name} maxLength={200} autoComplete="off" placeholder={t(`frame.docs.namePlaceholder.${cat}`)} onInput={(e) => setName(val(e))} />
       </Field>
       <Field label={t('frame.docs.issuer')}>
         <select class="fr-select" value={place} onChange={(e) => setPlace(val(e))}>
           {ISSUERS.map((p) => <option key={p.key} value={p.key}>{p.name}</option>)}
         </select>
       </Field>
+      {rule && <div class="fr-formfield is-wide"><RuleNote rule={rule} /></div>}
       <Field label={t('frame.docs.expires')}>
         <input class="fr-input" type="date" value={expires} onInput={(e) => setExpires(val(e))} />
       </Field>
@@ -161,6 +199,9 @@ function AddDocument({ open, category, onClose }) {
       </Field>
       <Field label={t('frame.docs.renewal')} wide>
         <input class="fr-input" type="url" value={url} placeholder="https://" onInput={(e) => setUrl(val(e))} />
+      </Field>
+      <Field label={t('frame.docs.lead')} hint={rule ? '' : t('frame.docs.leadHelp')}>
+        <input class="fr-input" type="number" inputMode="numeric" min="0" max="3650" value={lead} onInput={(e) => setLead(val(e))} />
       </Field>
     </FormSheet>
   );

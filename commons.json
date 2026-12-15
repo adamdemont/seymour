@@ -1,5 +1,5 @@
 {
-  "commons": "1.17.0",
+  "commons": "1.18.1",
   "defaults": {
     "keys": true,
     "trash": true,
@@ -15,6 +15,18 @@
       "group": "taxonomy",
       "hash": "7f42a9106971775d",
       "omitted": []
+    },
+    "DocumentRenewalRules": {
+      "group": "documents",
+      "hash": "fa76684f5c12d051",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      },
+      "seeded": true,
+      "seedHash": "7cbfdffa1b937435"
     },
     "Feeds": {
       "group": "feeds",
@@ -73,6 +85,28 @@
       "hash": "75871f84be8ef76d",
       "omitted": []
     },
+    "ListItems": {
+      "group": "content",
+      "hash": "b7c28429035676c1",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Lists": {
+      "group": "content",
+      "hash": "5c2a19ba47796921",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Logs": {
       "group": "core",
       "hash": "b6ca1a566ea75f70",
@@ -85,7 +119,7 @@
     },
     "PersonDocuments": {
       "group": "documents",
-      "hash": "7014c96e918b973a",
+      "hash": "fc147364dcf0ccbc",
       "omitted": [
         "UserID",
         "IssuingCountryID",
