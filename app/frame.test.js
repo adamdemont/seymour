@@ -788,13 +788,14 @@ test('Modules: every module by group with its switch and About page; turning one
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-modgroupcard');
   assert.deepEqual(await page.locator('.fr-modgroupcard h2').evaluateAll((els) => els.map((e) => e.firstChild?.nextSibling?.textContent)),
-    ['Read and watch', 'Plan', 'Work and learning', 'Places and travel', 'Money and paperwork', 'Home and things', 'People and me']);
+    ['Read and watch', 'Plan', 'Work and learning', 'Places and travel', 'Money and paperwork', 'People and me']);
+  assert.equal(await page.locator('.fr-mod.is-coming').count(), 0, 'only modules that work are shown');
   assert.equal(await page.locator('.fr-panel .fr-g-places').count(), 0, 'no group until one of its modules is on');
   await page.locator('.fr-mod', { hasText: 'Weather' }).locator('input[role="switch"]').check();
   await page.waitForSelector('.fr-panel a[data-section="weather"]');
-  await page.locator('.fr-mod a', { hasText: 'Recalls' }).click();
+  await page.locator('.fr-mod a', { hasText: 'Products' }).click();
   await page.waitForSelector('.fr-module__about');
-  assert.match(await page.locator('.fr-module__about').innerText(), /NHTSA and CPSC/);
+  assert.match(await page.locator('.fr-module__about').innerText(), /at most four times a day/);
   await page.locator('.fr-panel a[data-section="changed"]').click();
   await page.waitForSelector('.fr-changed .fr-empty');
   assert.deepEqual(errors, []);

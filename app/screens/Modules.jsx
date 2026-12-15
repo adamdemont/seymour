@@ -5,7 +5,7 @@
 // The list is the registry (app/modules/registry.js): a new module shows here by itself.
 
 import { useState } from 'preact/hooks';
-import { t, num } from '@core/catalog.js';
+import { t } from '@core/catalog.js';
 import { href, route } from '../router.js';
 import { pref } from '../prefs.js';
 import { ScreenHead, Empty } from '../ui.jsx';
@@ -58,11 +58,11 @@ export function ModulesScreen() {
   const f = q.trim().toLowerCase();
   const hit = (/** @type {Module} */ m) => !f || nameOf(m).toLowerCase().includes(f) || whatOf(m).toLowerCase().includes(f);
   const on = MODULES.filter((m) => isBuilt(m) && isOn(/** @type {string} */ (m.section))).length;
-  const coming = MODULES.filter((m) => !isBuilt(m)).length;
-  const groups = GROUPS.map((g) => ({ g, list: inGroup(g).filter(hit) })).filter((x) => x.list.length);
+  // Only modules that work are shown (Adam, December 15: no shells); the registry keeps the rest for planning.
+  const groups = GROUPS.map((g) => ({ g, list: inGroup(g).filter(isBuilt).filter(hit) })).filter((x) => x.list.length);
   return (
     <div class="fr-screen fr-modules">
-      <ScreenHead title={t('frame.screen.modules')} sub={`${t('frame.mod.sub')} ${t('frame.mod.count', { n: on })}, ${t('frame.mod.comingCount', { n: coming })}.`} />
+      <ScreenHead title={t('frame.screen.modules')} sub={`${t('frame.mod.sub')} ${t('frame.mod.count', { n: on })}.`} />
       <label class="fr-filter fr-modules__filter">
         <Icon name="search" />
         <input type="search" value={q} placeholder={t('frame.mod.filter')} aria-label={t('frame.mod.filter')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
@@ -72,7 +72,7 @@ export function ModulesScreen() {
         {groups.map(({ g, list }) => (
           <section key={g} class={`fr-setcard fr-modgroupcard fr-g-${g}`} aria-labelledby={`modgroup-${g}`}>
             <h2 class="fr-setcard__title" id={`modgroup-${g}`}><span class="fr-modgroupcard__dot" aria-hidden="true" />{t(`frame.group.${g}`)}
-              <span class="fr-hint">{num(list.filter(isBuilt).length)}/{num(list.length)}</span></h2>
+</h2>
             <ul class="fr-mods">{list.map((m) => <ModRow key={m.id} m={m} />)}</ul>
           </section>
         ))}
@@ -87,7 +87,7 @@ export function ModuleScreen() {
   pref('sections.off'); pref('sections.on');
   if (!ready) return <div class="fr-screen fr-module" aria-busy="true" />;
   const m = MODULE[route.value.params.id];
-  if (!m) {
+  if (!m || !isBuilt(m)) {
     return (
       <div class="fr-screen">
         <ScreenHead title={t('frame.screen.module')} />

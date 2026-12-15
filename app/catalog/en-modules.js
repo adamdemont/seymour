@@ -15,7 +15,6 @@ export default {
   'frame.mod.open': 'Open',
   'frame.mod.about': 'About {name}',
   'frame.mod.count': { one: '{n} module on', other: '{n} modules on' },
-  'frame.mod.comingCount': { one: '{n} coming', other: '{n} coming' },
   'frame.mod.filter': 'Find a module',
   'frame.mod.noMatch': 'No module matches “{q}”.',
   // About this module
