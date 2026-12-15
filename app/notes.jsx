@@ -10,7 +10,7 @@ import { Icon } from './Icon.jsx';
 import { TaskFromMoment } from './AddTask.jsx';
 import { writeAbout } from './journal.js';
 
-/** The kinds a Moment can be, as the Kind filter lists them (Moments.Kind). */
+/** The kinds a Moment can be, as the Kind filter lists them (Highlights.Kind). */
 export const MOMENT_KINDS = ['Highlight', 'Bookmark', 'Note', 'Why I saved it', 'Account note'];
 /** A kind's catalog name. @param {string} kind */
 export const kindWord = (kind) => t(`frame.notes.kind.${kind.replaceAll(' ', '')}`);

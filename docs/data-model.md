@@ -52,7 +52,7 @@ and how counts stay fast. Written in slice R1 (November 11, 2026) for the new di
   Social, Podcasts or Videos, fixed when the item is made; `Items.Kind` is the section's own
   kind (a liveblog, a reply, a trailer, a premiere).
 - **Cross-section records belong to the core**, never to a section: `People` and
-  `PersonIdentities`, `Moments`, `UpNext`, `SavedViews`, `MutedWords`, favorites with Done,
+  `PersonIdentities`, `Highlights`, `UpNext`, `SavedViews`, `MutedWords`, favorites with Done,
   and the links between items.
 - **Nothing is removed unless you remove it.** Read items are kept for good (decided
   November 11). Deleting moves things to the Trash, which empties after 30 days or when
@@ -75,7 +75,7 @@ erDiagram
   Items ||--o| EpisodeDetails : "episode"
   Items ||--o| VideoDetails : "video"
   Items ||--o{ ItemOutLinks : "links to"
-  Items ||--o{ Moments : "notes on"
+  Items ||--o{ Highlights : "notes on"
   Items ||--o{ Tasks : "became"
   Items ||--o| UpNext : "queued"
   People ||--o{ PersonIdentities : "appears as"
@@ -104,7 +104,7 @@ in a circle, and a merge must take both (the randomized sync runs found it on No
 when a refusing trigger stopped the sync). The view `CategoryTree` reads the tree the same
 way on every device: a category shows under its parent only when that parent has none of
 its own, and otherwise at the top. `Tags` are shared by items, sources, tasks and moments
-(`ItemTags`, `SourceTags`, `TaskTags`, `MomentTags`); a tag can carry a note and a date for
+(`ItemTags`, `FeedTags`, `TaskTags`, `HighlightTags`); a tag can carry a note and a date for
 its page and a clear-after-Done rule (`Tags.ClearAfterDoneDays`, which takes the tag off
 favorites Done that long ago and keeps them favorites). `TagItemOrder` (added in R9) holds
 your own order for a tag's favorites, for its page's Mixed view. Hashtags are not tags:
@@ -203,14 +203,14 @@ say yes (decided November 11):
   their confirmed identities, somewhere you haven't answered about. Suggestions are worked
   out on each device and never stored, so they never conflict.
 
-### Moments
+### Highlights (moments)
 
 A highlight, a timestamped bookmark, an item note, an event note, an account note and a
-"Why I saved it" are one record in `Moments` (0.9.4): one Notes table, one search
-(`MomentSearch`), one export, and a task can link to any of them (`Tasks.FromMomentID`).
-`MomentCards` holds the ones you're remembering (3.5.4, added November 26): when each
-comes back in Look again (`MomentCards.DueAt`), its gap, and how often it was answered and
-forgotten; stopping one sets `MomentCards.PausedAt`.
+"Why I saved it" are one record in `Highlights` (commons, 0.9.4): one Notes table, one search
+(`HighlightSearch`), one export, and a task can link to any of them (`Tasks.FromHighlightID`).
+`HighlightCards` holds the ones you're remembering (3.5.4, added November 26): when each
+comes back in Look again (`HighlightCards.DueAt`), its gap, and how often it was answered and
+forgotten; stopping one sets `HighlightCards.PausedAt`.
 
 ### Journal
 
@@ -254,55 +254,51 @@ sync, so it clears everywhere.
 - `ItemViewings` holds each time you watched a movie or special again after the first
   (`Items.ReadAt`), on its day (`ItemViewings.WatchedAt`); removing one sets
   `ItemViewings.RemovedAt` (11.15, added November 26).
-- `SavedViews` holds a table's filters, sort, columns and layout under a name in its Views
+- `SavedViews` (commons) holds a table's filters, sort, columns and layout under a name in its Views
   menu (0.6).
 - `MutedWords` holds a phrase with its scope (`MutedWords.Sections`, empty for everywhere)
   and an optional expiry (0.12). Lists ask `db/v2/muted.js` which of the rows they show a
   word folds (title, author and summary, ignoring case and accents, whole words unless
   you ask otherwise), so nothing is stored per item and a word you add or remove applies
   at once.
-- `Places` holds My places (added December 11): what you call one (`Places.Name`), where
-  the search found it (`Places.Label`), its coordinates to two decimals, about a kilometer
-  (`Places.Lat`, `Places.Lon`), and its country (`Places.Country`), which decides whether
-  Weather asks the US National Weather Service for warnings. Weather reads them now; Jobs
-  and Places will later. Removing one deletes it.
-- `PlaceKeys` holds a place's key in commons' places data (added December 15;
-  [commons.md](commons.md)): `locality:gn4155995` for a town, `postal:US-33901` for a ZIP code
-  (`PlaceKeys.PlaceKey`), so other sections can ask the places API about it.
-- `Watches` holds "tell me when" (added December 11): its kind (`Watches.Kind`: Weather's
-  warnings for a place, or new titles with some words), what it watches (`Watches.Target`),
-  paused (`Watches.PausedAt`), and what it has told you about (`Watches.Seen`, `Watches.Hits`,
-  `Watches.CheckedAt`), so each thing is told once on every device.
+- `SavedPlaces` (commons, December 15) holds My places: what you call one (`SavedPlaces.Name`),
+  where the search found it (`SavedPlaces.Label`), its coordinates to two decimals, about a
+  kilometer (`SavedPlaces.Latitude`, `SavedPlaces.Longitude`), its country
+  (`SavedPlaces.Country`), which decides whether Weather asks the US National Weather Service
+  for warnings, and its key in commons' places data (`SavedPlaces.PlaceKey`:
+  `locality:gn4155995` for a town, `postal:US-33901` for a ZIP code). Removing one deletes it.
+- `Watches` and `WatchHits` (commons, December 15) hold "tell me when": its type
+  (`Watches.WatchType`: Weather's warnings for a place, or Search for new titles with some
+  words), what it watches (`Watches.EntityKey`, `Watches.Query`, `Watches.Rule`), on or paused
+  (`Watches.IsActive`), when it last looked (`Watches.LastCheckedAt`), and one `WatchHits` row
+  for each thing it found (`WatchHits.DedupeKey`), so each thing is told once on every device.
 - `JobBoards` holds the companies whose open jobs you follow in Jobs (added December 11):
   the company's name (`JobBoards.Company`), its public board's kind (`JobBoards.Ats`:
   greenhouse, lever or ashby) and its name there (`JobBoards.Org`).
 - `JobSearches` holds "tell me about new jobs like these" (added December 11): its name
   (`JobSearches.Name`), the search (`JobSearches.Query`), and what it has told you about
   (`JobSearches.Seen`, `JobSearches.Hits`, `JobSearches.CheckedAt`).
-- `JobApplications` holds the jobs you're tracking (added December 11): the job
-  (`JobApplications.Title`, `JobApplications.Company`, `JobApplications.Location`,
-  `JobApplications.Url`, `JobApplications.Pay`), the board job it came from
-  (`JobApplications.BoardJob`), where it stands (`JobApplications.Stage`,
-  `JobApplications.StageAt`, `JobApplications.AppliedAt`, `JobApplications.History`), your
+- `JobApplications` holds the jobs you're tracking (added December 11; commons' shape since
+  December 15): the job (`JobApplications.JobTitle`, `JobApplications.Company`,
+  `JobApplications.Location`, `JobApplications.JobURL`, `JobApplications.Pay`), the board job
+  it came from (`JobApplications.BoardJob`), where it stands (`JobApplications.Status`,
+  `JobApplications.StatusAt`, `JobApplications.AppliedAt`, `JobApplications.Priority`), your
   next step (`JobApplications.NextStep`, `JobApplications.NextAt`), who you talked to
   (`JobApplications.Contact`) and notes (`JobApplications.Notes`).
-- `ApplicationStatusHistory` holds each stage a tracked job reached, one row each (added
-  December 15; commons' table, [commons.md](commons.md)): `ApplicationStatusHistory.Status` and
-  `ApplicationStatusHistory.ChangedAt`. Its key is the job's and the moment's, so an older
-  job's `JobApplications.History`, copied on each device, makes the same rows everywhere.
-  `JobApplications.History` is still written for devices on the older version.
-- `Products` holds the things you track prices for (added December 11): the page
-  (`Products.Url`), what it last said (`Products.Title`, `Products.Store`,
-  `Products.ImageUrl`, `Products.Price`, `Products.Currency`, `Products.InStock`), every
-  price it said (`Products.History`) and the lowest (`Products.Lowest`,
-  `Products.LowestAt`), the price to tell you under (`Products.Target`,
-  `Products.TargetToldAt`), and the last check (`Products.CheckedAt`, `Products.Problem`).
-- `ProductPrices` holds each price a product's page gave, one row each (added December 15;
-  commons' table, [commons.md](commons.md)): `ProductPrices.Price`, `ProductPrices.CurrencyCode`,
-  the day (`ProductPrices.PriceDate`) and the moment (`ProductPrices.CreatedAt`). Its key is the
-  product's and the moment's, so a product's older `Products.History`, copied on each device,
-  makes the same rows everywhere. `Products.History` is still written for devices on the
-  older version.
+- `ApplicationStatusHistory` holds each status a tracked job reached, one row each (commons'
+  table, [commons.md](commons.md)): `ApplicationStatusHistory.Status` and
+  `ApplicationStatusHistory.ChangedAt`, keyed by the job and the moment.
+- `Products` holds the things you track prices for (added December 11; commons' shape since
+  December 15): the page (`Products.ProductURL`), what it last said (`Products.Name`,
+  `Products.Store`, `Products.ImageURL`, `Products.Price`, `Products.CurrencyCode`,
+  `Products.InStock`), the lowest (`Products.LowestPrice`, `Products.LowestPriceAt`), the price
+  to tell you under (`Products.TargetPrice`, `Products.TargetToldAt`), commons'
+  `Products.PurchaseType`, `Products.Status` and `Products.Notes`, and the last check
+  (`Products.CheckedAt`, `Products.Problem`).
+- `ProductPrices` holds each price a product's page gave, one row each (commons' table,
+  [commons.md](commons.md)): `ProductPrices.Price`, `ProductPrices.CurrencyCode`,
+  `ProductPrices.InStock`, `ProductPrices.SourceURL`, the day (`ProductPrices.PriceDate`) and
+  the moment (`ProductPrices.CreatedAt`), keyed by the product and the moment.
 
 ### Projects and Tasks
 
@@ -312,14 +308,14 @@ sync, so it clears everywhere.
   date, someday, priority, estimate, project and project section, repeat rule, reminders,
   and web links.
 - **Subtasks.** These are tasks with `Tasks.ParentTaskID`.
-- **Where it came from.** `Tasks.FromItemID`, `Tasks.FromMomentID` and
+- **Where it came from.** `Tasks.FromItemID`, `Tasks.FromHighlightID` and
   `Tasks.FromSourceID` link back to the post, the moment or the source rule that made it,
   so the post can show the task's status (5.2.1).
-- **Blocked by.** `TaskBlockers` holds which tasks block which (5.1.2).
+- **Blocked by.** `TaskDependencies` (commons) holds which tasks block which (5.1.2).
 - **Search.** `TaskSearch` covers titles and notes.
 - **Projects inside projects, defaults and templates (added in R8).** `ProjectOptions` holds
   the project a project sits inside and the defaults its new tasks start with;
-  `ProjectTemplates` holds templates, their tasks dated from the day one is used.
+  `TaskTemplates` and `TaskTemplateItems` (commons) hold templates, their tasks dated from the day one is used.
 - **Goals (added November 26).** `Goals` holds what your projects add up to: a name, why,
   an area, by when, and Active, Paused or Done. `ProjectGoals` holds the goal a project is
   under, one at most. A goal's progress is counted from its projects' tasks, never stored.
@@ -336,7 +332,7 @@ sync, so it clears everywhere.
   weeks count from there); `HabitDays` holds each
   day marked Done, Skip or Rest, keyed by the task and the day (`HabitDays.Day`,
   `HabitDays.Kind`). How it's going is worked out from them, never stored.
-- **Favorites and history (added in R8).** `TaskFavorites` holds the tasks you favorited.
+- **Favorites and history (added in R8).** `Tasks.IsFavorite` and `FavoritedAt` (commons, December 15) mark the tasks you favorited.
   `TaskEvents` records what happened to each task (made, done, reopened, dropped,
   waiting, doing, a repeat completed, time logged), each event written once, for its
   history and the Done log.
@@ -374,7 +370,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Tags` | name, color, note, clear after Done, position, trash |
 | `Sources` | name, about, address, filing, status, fetch, options, rules, trash |
 | `Items` | title, filing, read, progress (coalesced: one per sync), favorite, done, mute, full text, full text choice, transcript, going, ticket, reminders, calendar, read point, follow, you're in, trash |
-| `ItemTags`, `SourceTags`, `MomentTags`, `TaskTags`, `TaskBlockers`, `TaskFavorites` | switched on and off |
+| `ItemTags`, `FeedTags`, `HighlightTags`, `TaskTags`, `TaskDependencies` | switched on and off |
 | `TaskAmounts` | amount and currency together, switched on and off |
 | `TaskHabits` | times a week; on a break and back together; switched on and off |
 | `HabitDays` | Done, Skip or Rest (its day is fixed) |
@@ -384,18 +380,18 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `ItemViewings` | removed (when it was is fixed) |
 | `People` | name, note, follow, trash |
 | `PersonIdentities` | person, answer |
-| `Moments` | text, anchor, color, trash |
-| `Places` | name; where (label, coordinates and country together); position |
-| `PlaceKeys` | key, switched on and off |
-| `Watches` | name; target; paused; what it told you (seen, hits and when, together); position (its kind is fixed) |
+| `Highlights` | text, anchor, color, trash |
+| `SavedPlaces` | name; where (label, coordinates, country and time zone together); places key; icon; position; default; trash |
+| `Watches` | name; target; how often; last check; on or paused; position; trash (its type is fixed) |
+| `WatchHits` | notified; dismissed; trash (what it found is fixed) |
 | `JobBoards` | company; position (which board is fixed) |
 | `Products` | about (title, store, picture); price (with stock, lowest, history, when checked and any problem, together); target; position (its page is fixed) |
 | `ProductPrices` | nothing: each is written once |
 | `JobSearches` | name; what it told you (seen, hits and when, together) (its search is fixed) |
 | `JobApplications` | the job (title, company, where, page and pay together); stage (with when, applied and history); next step; contact; notes |
 | `ApplicationStatusHistory` | nothing: each is written once |
-| `MomentCards` | review (gap, due, answers and lapses together), stopped, switched on and off |
-| `SavedViews` | name, definition, position, trash |
+| `HighlightCards` | review (gap, due, answers and lapses together), stopped, switched on and off |
+| `SavedViews` | name, definition (filters, sort and columns), default, position, trash |
 | `MutedWords` | phrase, scope, expiry, trash |
 | `Projects` | name, area, notes, status, due, color, sections, position, trash |
 | `Tasks` | title, notes, status, dates, priority, estimate, project, parent, position, repeat, reminders, links, trash |
@@ -405,7 +401,8 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `JournalTags` | switched on and off |
 | `TaskEvents` | none: each event is written once |
 | `ProjectOptions` | parent, defaults, switched on and off |
-| `ProjectTemplates` | name, body, trash |
+| `TaskTemplates` | name, about, active, sections, trash |
+| `TaskTemplateItems` | task, order, trash |
 | `Goals` | name, why, area, due, status, position, trash |
 | `ProjectGoals` | goal, switched on and off |
 | `ProjectTrips` | days (first and last together), place, switched on and off |
@@ -490,7 +487,7 @@ a full recount.
 
 `ItemSearch` covers titles, authors, summaries, text and transcripts, ignoring accents; it
 holds only the words. `ItemSearchVocab` (added in R10) lists those words, for Search's Did
-you mean. `MomentSearch` covers notes and quotes, `TaskSearch` task titles and
+you mean. `HighlightSearch` covers notes and quotes, `TaskSearch` task titles and
 notes, and `JournalSearch` journal entries. Search runs all four (`searchLibrary` in `db/v2/search.js`): items newest
 first with counts per section and a line of context, the operators `source:`, `tag:`,
 `in:`, `before:`, `after:`, `is:unread`, `is:saved` and quoted phrases, the last word

@@ -60,14 +60,12 @@ export async function checkWatches(now = Date.now()) {
     try { found = await findFor(w, now); } catch { continue; }
     if (!found.length) {
       // Words watches move their starting point on; a weather watch's warnings are its own.
-      if (w.kind === 'Words' && now - (w.checkedAt ?? 0) > EVERY) library.change(store.watchChecked(w.key, json(w.seen, []), json(w.hits, []), now));
+      if (w.kind === 'Words' && now - (w.checkedAt ?? 0) > EVERY) library.change(store.watchChecked(w.key, [], now));
       continue;
     }
     // In quiet hours, nothing is told yet: the next check after them finds it again.
     if (quiet && permission() === 'granted') continue;
-    const seen = [...json(w.seen, []), ...found.map((f) => f.id)];
-    const hits = [...found.slice().reverse().map(({ at, title, path }) => ({ at, title, path })), ...json(w.hits, [])];
-    library.change(store.watchChecked(w.key, seen, hits, now));
+    library.change(store.watchChecked(w.key, found, now));
     if (permission() === 'granted') {
       await wordsFor('watches');
       try {

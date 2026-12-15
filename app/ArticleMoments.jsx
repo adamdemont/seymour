@@ -99,8 +99,8 @@ function MomentRow({ m, a, focus, onFocused }) {
   useEffect(() => { setNote(m.note ?? ''); }, [m.note]);
   const save = () => { if ((note.trim() || null) !== (m.note ?? null)) library.change(store.noteMoment(m.key, m.quote, note)); };
   const remove = async () => {
-    await library.change(store.trash('Moments', m.key, Date.now()));
-    say(t('frame.moments.removed'), () => library.change(store.restored({ Moments: [m.key] })));
+    await library.change(store.trash('Highlights', m.key, Date.now()));
+    say(t('frame.moments.removed'), () => library.change(store.restored({ Highlights: [m.key] })));
   };
   return (
     <li class="fr-moment">

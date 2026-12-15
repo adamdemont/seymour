@@ -3451,7 +3451,7 @@ test('Jobs (December 11): off until turned on; follow a company by its board lin
   let [job] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.tracked'));
   assert.equal(job.stage, 'Interviewing');
   assert.ok(job.appliedAt, 'the day you applied is kept');
-  assert.deepEqual(JSON.parse(job.history).map((/** @type {any} */ h) => h.stage), ['Saved', 'Applied', 'Interviewing']);
+  assert.deepEqual(JSON.parse(job.statuses).map((/** @type {any} */ h) => h.stage), ['Saved', 'Applied', 'Interviewing']);
   assert.equal(job.notes, 'Ask about the team');
   assert.equal(job.boardJob, 'greenhouse:acme:2');
   // Add one found elsewhere, already applied.
@@ -3504,7 +3504,7 @@ test('Products (December 11): off until turned on; Amazon refused, a page withou
   await page.waitForSelector('.fr-products__price:has-text("At or under your price")');
   await page.waitForSelector('.fr-products__price:has-text("Down 12%")');
   const [p] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('products.list'));
-  assert.deepEqual([p.price, p.lowest, p.target, JSON.parse(p.history).map((/** @type {any} */ h) => h.price)], [44, 44, 45, [49.99, 44]]);
+  assert.deepEqual([p.price, p.lowest, p.target, JSON.parse(p.prices).map((/** @type {any} */ h) => h.price)], [44, 44, 45, [49.99, 44]]);
   assert.ok(p.toldAt, 'told once');
   assert.equal(await page.locator('.fr-products__chart').count(), 1);
   await page.getByRole('button', { name: 'Remove', exact: true }).click();
@@ -3523,7 +3523,7 @@ test('Watches (December 11): words watched in Articles find a new title once and
   await page.waitForSelector('.fr-watches li:has-text("New titles with “ring nebula” in Articles")');
   // Something arrives with the words; the watch finds it once.
   const [w] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('watches.list'));
-  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Watches', k, v: { CheckedAt: 0 } }]), w.key);
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Watches', k, v: { LastCheckedAt: 0 } }]), w.key);
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   await page.evaluate(() => /** @type {any} */ (window).seymour.checkWatches());
@@ -3542,7 +3542,7 @@ test('Watches (December 11): words watched in Articles find a new title once and
   await page.evaluate(() => {
     const s = /** @type {any} */ (window).seymour;
     s.setPref('sections.on', ['weather']);
-    s.library.change([{ o: 'put', t: 'Places', k: 'fm', v: { Name: 'Fort Myers', Label: 'Fort Myers, Florida, US', Lat: 26.64, Lon: -81.87, Country: 'US', Position: 1, CreatedAt: Date.now() } }]);
+    s.library.change([{ o: 'put', t: 'SavedPlaces', k: 'fm', v: { Name: 'Fort Myers', Label: 'Fort Myers, Florida, US', Latitude: 26.64, Longitude: -81.87, Country: 'US', SortOrder: 1, CreatedAt: Date.now() } }]);
     history.pushState(null, '', '/weather/fm'); dispatchEvent(new PopStateEvent('popstate'));
   });
   await page.getByRole('button', { name: 'Tell me about new warnings here' }).click();

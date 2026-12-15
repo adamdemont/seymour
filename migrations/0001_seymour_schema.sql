@@ -325,13 +325,19 @@ CREATE TABLE IF NOT EXISTS TagItemOrder (
   PRIMARY KEY (TagID, ItemID)
 ) STRICT, WITHOUT ROWID;
 
-CREATE TABLE IF NOT EXISTS SourceTags (
-  SourceID INTEGER NOT NULL REFERENCES Sources (ID) ON DELETE CASCADE,
+-- A source's tags: commons' FeedTags (December 15), with FeedID linking to Sources (Seymour's
+-- feeds). Synced by the source's and tag's keys; Key stays empty.
+CREATE TABLE IF NOT EXISTS FeedTags (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  FeedID INTEGER NOT NULL REFERENCES Sources (ID) ON DELETE CASCADE,
   TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,
+  Key TEXT UNIQUE,
+  TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  PRIMARY KEY (SourceID, TagID)
-) STRICT, WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS SourceTagsTag ON SourceTags (TagID, SourceID);
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (FeedID, TagID)
+) STRICT;
+CREATE INDEX IF NOT EXISTS FeedTagsTag ON FeedTags (TagID, FeedID);
 
 -------------------------------------------------------------------------------- Section details
 
@@ -553,16 +559,21 @@ CREATE VIEW IF NOT EXISTS PersonSuggestions AS
     WHERE x.Kind = s.Kind AND x.Value = s.Value AND (x.SourceID IS NULL OR x.SourceID IS s.SourceID)
   );
 
--------------------------------------------------------------------------------- Moments
+-------------------------------------------------------------------------------- Highlights
 
 -- A highlight, a timestamped bookmark, an item note, an event note, an account note or a
--- "Why I saved it": one record, one Notes table, one search, one export (0.9.4).
-CREATE TABLE IF NOT EXISTS Moments (
+-- "Why I saved it": one record, one Notes table, one search, one export (0.9.4). Commons'
+-- Highlights (December 15); EntityType and EntityID are worked out from Seymour's own links
+-- (ItemID, SourceID), which sync and go with what they're on. Kind is Seymour's own; a note
+-- may have neither a quote nor a moment.
+CREATE TABLE IF NOT EXISTS Highlights (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   Kind TEXT NOT NULL,              -- Highlight, Bookmark, Note, Event note, Account note, Why I saved it
   ItemID INTEGER REFERENCES Items (ID) ON DELETE CASCADE, -- what it's on; empty for an account note
   SourceID INTEGER REFERENCES Sources (ID) ON DELETE CASCADE, -- account notes
+  EntityType TEXT GENERATED ALWAYS AS (CASE WHEN ItemID IS NOT NULL THEN 'Items' WHEN SourceID IS NOT NULL THEN 'Sources' END) VIRTUAL,
+  EntityID INTEGER GENERATED ALWAYS AS (coalesce(ItemID, SourceID)) VIRTUAL,
   Quote TEXT,                      -- the words highlighted, or the transcript line
   Note TEXT,                       -- yours: plain text with Markdown
   Anchor TEXT CHECK (Anchor IS NULL OR json_valid(Anchor)), -- where in the text: a quote selector with prefix and suffix
@@ -572,16 +583,16 @@ CREATE TABLE IF NOT EXISTS Moments (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
-CREATE INDEX IF NOT EXISTS MomentsItem ON Moments (ItemID) WHERE ItemID IS NOT NULL;
-CREATE INDEX IF NOT EXISTS MomentsSource ON Moments (SourceID) WHERE SourceID IS NOT NULL;
-CREATE INDEX IF NOT EXISTS MomentsCreated ON Moments (CreatedAt) WHERE TrashedAt IS NULL;
+CREATE INDEX IF NOT EXISTS HighlightsItem ON Highlights (ItemID) WHERE ItemID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS HighlightsSource ON Highlights (SourceID) WHERE SourceID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS HighlightsCreated ON Highlights (CreatedAt) WHERE TrashedAt IS NULL;
 
 -- A highlight or note you're remembering (3.5.4; the module research, Knowledge top idea 8,
 -- added November 26): when it comes back in Look again (core/recall.js), the gap it was
 -- given, how many times you've answered it and forgotten it. Stopped, it's kept with
 -- PausedAt, so it stays stopped on every device. No due count is ever shown.
-CREATE TABLE IF NOT EXISTS MomentCards (
-  MomentID INTEGER PRIMARY KEY REFERENCES Moments (ID) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS HighlightCards (
+  HighlightID INTEGER PRIMARY KEY REFERENCES Highlights (ID) ON DELETE CASCADE,
   GapDays INTEGER NOT NULL DEFAULT 0,
   DueAt INTEGER,                   -- the start of the day it comes back, here
   Reps INTEGER NOT NULL DEFAULT 0,
@@ -590,30 +601,30 @@ CREATE TABLE IF NOT EXISTS MomentCards (
   PausedAt INTEGER,                -- stopped; empty = remembering
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT, WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS MomentCardsDue ON MomentCards (DueAt) WHERE PausedAt IS NULL;
+CREATE INDEX IF NOT EXISTS HighlightCardsDue ON HighlightCards (DueAt) WHERE PausedAt IS NULL;
 
-CREATE TABLE IF NOT EXISTS MomentTags (
-  MomentID INTEGER NOT NULL REFERENCES Moments (ID) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS HighlightTags (
+  HighlightID INTEGER NOT NULL REFERENCES Highlights (ID) ON DELETE CASCADE,
   TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  PRIMARY KEY (MomentID, TagID)
+  PRIMARY KEY (HighlightID, TagID)
 ) STRICT, WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS MomentTagsTag ON MomentTags (TagID, MomentID);
+CREATE INDEX IF NOT EXISTS HighlightTagsTag ON HighlightTags (TagID, HighlightID);
 
-CREATE VIRTUAL TABLE IF NOT EXISTS MomentSearch USING fts5 (
+CREATE VIRTUAL TABLE IF NOT EXISTS HighlightSearch USING fts5 (
   Quote, Note,
-  content = 'Moments', content_rowid = 'ID',
+  content = 'Highlights', content_rowid = 'ID',
   tokenize = 'unicode61 remove_diacritics 2'
 );
-CREATE TRIGGER IF NOT EXISTS MomentSearchInsert AFTER INSERT ON Moments BEGIN
-  INSERT INTO MomentSearch (rowid, Quote, Note) VALUES (new.ID, new.Quote, new.Note);
+CREATE TRIGGER IF NOT EXISTS HighlightSearchInsert AFTER INSERT ON Highlights BEGIN
+  INSERT INTO HighlightSearch (rowid, Quote, Note) VALUES (new.ID, new.Quote, new.Note);
 END;
-CREATE TRIGGER IF NOT EXISTS MomentSearchUpdate AFTER UPDATE OF Quote, Note ON Moments BEGIN
-  INSERT INTO MomentSearch (MomentSearch, rowid, Quote, Note) VALUES ('delete', old.ID, old.Quote, old.Note);
-  INSERT INTO MomentSearch (rowid, Quote, Note) VALUES (new.ID, new.Quote, new.Note);
+CREATE TRIGGER IF NOT EXISTS HighlightSearchUpdate AFTER UPDATE OF Quote, Note ON Highlights BEGIN
+  INSERT INTO HighlightSearch (HighlightSearch, rowid, Quote, Note) VALUES ('delete', old.ID, old.Quote, old.Note);
+  INSERT INTO HighlightSearch (rowid, Quote, Note) VALUES (new.ID, new.Quote, new.Note);
 END;
-CREATE TRIGGER IF NOT EXISTS MomentSearchDelete AFTER DELETE ON Moments BEGIN
-  INSERT INTO MomentSearch (MomentSearch, rowid, Quote, Note) VALUES ('delete', old.ID, old.Quote, old.Note);
+CREATE TRIGGER IF NOT EXISTS HighlightSearchDelete AFTER DELETE ON Highlights BEGIN
+  INSERT INTO HighlightSearch (HighlightSearch, rowid, Quote, Note) VALUES ('delete', old.ID, old.Quote, old.Note);
 END;
 
 -------------------------------------------------------------------------------- Lists and rules
@@ -647,19 +658,26 @@ CREATE TABLE IF NOT EXISTS UpNext (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT, WITHOUT ROWID;
 
--- A table's filters, sort, columns and layout saved under a name in its Views menu (0.6).
+-- A table's filters, sort, columns and layout saved under a name in its Views menu (0.6):
+-- commons' SavedViews (December 15). TableName is the list it belongs to (a section, Tasks,
+-- Projects, Saved, Search); Filters holds the whole view as Seymour's screens save it
+-- (filters, sort, columns, layout, grouping). Position is Seymour's own: a fractional index.
 CREATE TABLE IF NOT EXISTS SavedViews (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
-  Section TEXT NOT NULL,           -- the table it belongs to: a section, Tasks, Projects, Saved, Search
   Name TEXT NOT NULL,
-  Definition TEXT NOT NULL CHECK (json_valid(Definition)), -- filters, sort, columns, layout, grouping
+  TableName TEXT NOT NULL,
+  Filters TEXT CHECK (Filters IS NULL OR json_valid(Filters)),
+  Sort TEXT,
+  Columns TEXT CHECK (Columns IS NULL OR json_valid(Columns)),
+  IsDefault INTEGER NOT NULL DEFAULT 0 CHECK (IsDefault IN (0, 1)),
+  SortOrder INTEGER,
   Position TEXT NOT NULL DEFAULT '',
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
-CREATE INDEX IF NOT EXISTS SavedViewsSection ON SavedViews (Section, Position);
+CREATE INDEX IF NOT EXISTS SavedViewsTable ON SavedViews (TableName, Position);
 
 -- Words that fold matching items to one line, everywhere or in some sections, for good or
 -- until a date (0.12).
@@ -675,52 +693,78 @@ CREATE TABLE IF NOT EXISTS MutedWords (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
--- My places (December 11; docs/modules/weather.md): somewhere you care about, found by a
--- city, town or ZIP search or "Use my location", for Weather and, later, Jobs and Places.
--- Coordinates are kept to two decimals (about a kilometer), never closer. Removing one
--- deletes it. Which is first is the weather.place setting.
-CREATE TABLE IF NOT EXISTS Places (
+-- My places (December 11; docs/modules/weather.md): commons' SavedPlaces (December 15). Somewhere
+-- you care about, found by a city, town or ZIP search or "Use my location", for Weather and,
+-- later, Jobs and Events. PlaceKey is its key in commons' places data (locality:gn4155995,
+-- postal:US-33901), from the search that found it; a place without one gets it the next time
+-- Weather shows it. Coordinates are kept to two decimals (about a kilometer), never closer.
+-- Label and Country are Seymour's own. Removing one deletes it. Which is first is the
+-- weather.place setting.
+CREATE TABLE IF NOT EXISTS SavedPlaces (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   Name TEXT NOT NULL,              -- what you call it: Home, Work, Mom's
+  PlaceKey TEXT,
+  Latitude REAL NOT NULL CHECK (Latitude BETWEEN -90 AND 90),
+  Longitude REAL NOT NULL CHECK (Longitude BETWEEN -180 AND 180),
+  TimeZone TEXT,                   -- IANA
+  Icon TEXT,
+  SortOrder INTEGER NOT NULL DEFAULT 0,
+  IsDefault INTEGER NOT NULL DEFAULT 0 CHECK (IsDefault IN (0, 1)),
   Label TEXT,                      -- where it is, as the search found it: "Fort Myers, Florida, US"
-  Lat REAL NOT NULL CHECK (Lat BETWEEN -90 AND 90),
-  Lon REAL NOT NULL CHECK (Lon BETWEEN -180 AND 180),
   Country TEXT,                    -- two letters, upper case, when known: US gets the National Weather Service's warnings
-  Position REAL NOT NULL DEFAULT 0,
+  TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
--- A place's key in commons' places data (December 15; docs/commons.md): locality:gn4155995
--- for a town, postal:US-33901 for a ZIP code, from the search that found it, so Weather, Jobs
--- and Events can ask the places API about it. Kept beside Places, since a table's columns
--- never change once it's on devices. A place found before December 15 gets its key the next
--- time Weather shows it.
-CREATE TABLE IF NOT EXISTS PlaceKeys (
-  PlaceID INTEGER PRIMARY KEY REFERENCES Places (ID) ON DELETE CASCADE,
-  PlaceKey TEXT,                   -- empty = cleared
-  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
-) STRICT, WITHOUT ROWID;
-
--- Watches (December 11; docs/modules/watches.md): "tell me when". A kind, what it watches
--- (Target: {"place": key} for Weather's warnings, {"words": "...", "sections": [...]} for new
--- titles with those words), and what it has already told you about, so each thing is told
--- once on every device. Checked while Seymour is open. Removing one deletes it.
+-- Watches (December 11; docs/modules/watches.md): commons' Watches and WatchHits (December 15).
+-- "Tell me when": WatchType Weather (warnings for a place: EntityType SavedPlaces, EntityKey
+-- the place's key) or Search (new titles with the words in Query); Rule is the whole target
+-- as JSON ({"place": key} or {"words": "...", "sections": [...]}). Checked while Seymour is
+-- open. Position is Seymour's own. Removing one deletes it, and what it found.
 CREATE TABLE IF NOT EXISTS Watches (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
-  Kind TEXT NOT NULL CHECK (Kind IN ('Weather', 'Words')),
   Name TEXT NOT NULL,
-  Target TEXT NOT NULL CHECK (json_valid(Target)),
-  PausedAt INTEGER,                -- paused: not checked; empty = on
-  Seen TEXT CHECK (Seen IS NULL OR json_valid(Seen)), -- the ids it has told you about, newest last, at most 200
-  Hits TEXT CHECK (Hits IS NULL OR json_valid(Hits)), -- what it found lately, newest first, at most 20: [{at, title, path}]
-  CheckedAt INTEGER,               -- when any device last checked it
+  WatchType TEXT NOT NULL CHECK (WatchType IN ('Weather', 'Search')),
+  EntityType TEXT,
+  EntityID INTEGER,
+  EntityKey TEXT,
+  TargetURL TEXT,
+  Query TEXT,
+  Rule TEXT CHECK (Rule IS NULL OR json_valid(Rule)),
+  CheckIntervalMinutes INTEGER NOT NULL DEFAULT 5,
+  LastCheckedAt INTEGER,           -- when any device last checked it
+  NextCheckAt INTEGER,
+  LastValue TEXT,
+  LastError TEXT,
+  IsActive INTEGER NOT NULL DEFAULT 1 CHECK (IsActive IN (0, 1)), -- 0: paused, not checked
   Position REAL NOT NULL DEFAULT 0,
+  TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
+-- What a watch found, each told once on every device: DedupeKey is the thing's own id (an
+-- item's key, a warning's id), and Key "<watch key> <DedupeKey>", so two devices that find it
+-- make one row.
+CREATE TABLE IF NOT EXISTS WatchHits (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  WatchID INTEGER NOT NULL REFERENCES Watches (ID) ON DELETE CASCADE,
+  FoundAt INTEGER NOT NULL,
+  Summary TEXT NOT NULL,           -- what it found: a title, a warning's name
+  URL TEXT,                        -- where it opens in Seymour: /items/..., /weather/...
+  Value TEXT,
+  DedupeKey TEXT NOT NULL,
+  NotifiedAt INTEGER,
+  IsDismissed INTEGER NOT NULL DEFAULT 0 CHECK (IsDismissed IN (0, 1)),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (WatchID, DedupeKey)
+) STRICT;
+CREATE INDEX IF NOT EXISTS WatchHitsFound ON WatchHits (WatchID, FoundAt);
 
 -- Job boards (December 11; docs/modules/jobs.md): the companies whose open jobs you follow,
 -- by the public board they publish (Ats: greenhouse, lever or ashby, checked in the app so a
@@ -752,22 +796,21 @@ CREATE TABLE IF NOT EXISTS JobSearches (
 ) STRICT;
 
 -- Job applications (December 11): the jobs you're tracking, from a board or typed in, and
--- where each one stands (Stage: Saved, Applied, Interviewing, Offer, Accepted, Declined,
--- Rejected, Withdrawn, checked in the app), with every stage change and when (History), your
--- next step and its date, notes and who you talked to. Removing one deletes it.
+-- where each one stands (Status, commons' options, checked in the app), every change in
+-- ApplicationStatusHistory, your next step and its date, notes and who you talked to. Removing one deletes it.
 CREATE TABLE IF NOT EXISTS JobApplications (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
-  Title TEXT NOT NULL,
+  JobTitle TEXT NOT NULL,
   Company TEXT,
   Location TEXT,
-  Url TEXT,
+  JobURL TEXT,
   Pay TEXT,
   BoardJob TEXT,                   -- "ats:org:id" when it came from a followed board, so the board shows it as tracked
-  Stage TEXT NOT NULL DEFAULT 'Saved',
-  StageAt INTEGER,                 -- when it reached its stage
+  Status TEXT NOT NULL DEFAULT 'Saved', -- commons' options: Saved, Applied, Interviewing, Offer, Accepted, Declined, Rejected, Withdrawn
+  Priority TEXT NOT NULL DEFAULT 'Medium', -- Low, Medium, High
+  StatusAt INTEGER,                -- when it reached its status
   AppliedAt INTEGER,
-  History TEXT CHECK (History IS NULL OR json_valid(History)), -- [{stage, at}], oldest first
   NextStep TEXT,
   NextAt INTEGER,
   Contact TEXT,
@@ -778,13 +821,12 @@ CREATE TABLE IF NOT EXISTS JobApplications (
 
 -- Each stage a tracked job reached, and when (December 15; commons' ApplicationStatusHistory,
 -- docs/commons.md): one row per change, written once, keyed "<application key> <when>" so a
--- copy made on two devices is one row. JobApplications.History (at most 50) is still
--- written for devices on the older version; the job's card reads this table.
+-- copy made on two devices is one row; the job's card reads this table.
 CREATE TABLE IF NOT EXISTS ApplicationStatusHistory (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- "<application key> <ChangedAt>"
   JobApplicationID INTEGER REFERENCES JobApplications (ID) ON DELETE CASCADE,
-  Status TEXT NOT NULL,            -- as JobApplications.Stage: Saved, Applied, Interviewing, Offer, Accepted, Declined, Rejected, Withdrawn
+  Status TEXT NOT NULL,            -- as JobApplications.Status: Saved, Applied, Interviewing, Offer, Accepted, Declined, Rejected, Withdrawn
   ChangedAt INTEGER NOT NULL,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
@@ -792,22 +834,24 @@ CREATE INDEX IF NOT EXISTS ApplicationStatusHistoryJob ON ApplicationStatusHisto
 
 -- Products (December 11; docs/modules/products.md): things you might buy, by their page
 -- (Url), with what the page last said (title, picture, price, currency, in stock), every
--- price it has said (History, [{at, price}], at most 200), the lowest seen, the price to tell
--- you under (Target), and when it was last checked or why it couldn't be. Removing one deletes it.
+-- price it has said (ProductPrices), the lowest seen, the price to tell
+-- you under (TargetPrice), and when it was last checked or why it couldn't be. Removing one deletes it.
 CREATE TABLE IF NOT EXISTS Products (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
-  Url TEXT NOT NULL,
-  Title TEXT NOT NULL,
+  Name TEXT NOT NULL,
+  ProductURL TEXT NOT NULL,
+  PurchaseType TEXT NOT NULL DEFAULT 'Regular', -- Regular, One-time
+  Status TEXT NOT NULL DEFAULT 'Watching',      -- Watching, Purchased, No Longer Needed
+  Notes TEXT,
   Store TEXT,
-  ImageUrl TEXT,
+  ImageURL TEXT,
   Price REAL,
-  Currency TEXT,
+  CurrencyCode TEXT,
   InStock INTEGER,                 -- 1 in stock, 0 out, empty when the page doesn't say
-  Lowest REAL,
-  LowestAt INTEGER,
-  History TEXT CHECK (History IS NULL OR json_valid(History)),
-  Target REAL,                     -- tell me when it's at or under this
+  LowestPrice REAL,
+  LowestPriceAt INTEGER,
+  TargetPrice REAL,                     -- tell me when it's at or under this
   TargetToldAt INTEGER,            -- when it last told you, so each drop under is told once
   CheckedAt INTEGER,
   Problem TEXT,                    -- why the last check found no price, if it didn't
@@ -818,14 +862,16 @@ CREATE TABLE IF NOT EXISTS Products (
 
 -- Each price a product's page gave (December 15; commons' ProductPrices, docs/commons.md): one
 -- row per price kept, written once, keyed "<product key> <when>" so the same price copied on
--- two devices is one row. Products.History (at most 200) is still written for devices on the
--- older version; lists read this table, which keeps every price.
+-- two devices is one row; lists read this table, which keeps every price.
 CREATE TABLE IF NOT EXISTS ProductPrices (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- "<product key> <CreatedAt>"
   ProductID INTEGER REFERENCES Products (ID) ON DELETE CASCADE,
   Price REAL NOT NULL,             -- as Products.Price
   CurrencyCode TEXT,               -- ISO 4217, when the page said
+  InStock INTEGER,                 -- as seen then; empty when the page didn't say
+  IsOnSale INTEGER NOT NULL DEFAULT 0,
+  SourceURL TEXT,
   PriceDate TEXT NOT NULL CHECK (PriceDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'), -- the day, UTC
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) -- when the page gave it
 ) STRICT;
@@ -872,11 +918,13 @@ CREATE TABLE IF NOT EXISTS Tasks (
   Reminders TEXT CHECK (Reminders IS NULL OR json_valid(Reminders)), -- [{at | minutesBefore}] (5.3.2)
   WebLinks TEXT CHECK (WebLinks IS NULL OR json_valid(WebLinks)), -- links and attachments: [{title, url}]
   FromItemID INTEGER REFERENCES Items (ID) ON DELETE SET NULL, -- the post, event or episode it came from (5.2.1)
-  FromMomentID INTEGER REFERENCES Moments (ID) ON DELETE SET NULL, -- the highlight, line or timestamp (5.2.4)
+  FromHighlightID INTEGER REFERENCES Highlights (ID) ON DELETE SET NULL, -- the highlight, line or timestamp (5.2.4)
   FromSourceID INTEGER REFERENCES Sources (ID) ON DELETE SET NULL, -- made by a source's rule (5.2.6)
   SnoozedFrom INTEGER,             -- the original due, kept when snoozed (5.3.3)
   CompletedAt INTEGER,
   TrashedAt INTEGER,
+  IsFavorite INTEGER NOT NULL DEFAULT 0 CHECK (IsFavorite IN (0, 1)), -- commons' Tasks.IsFavorite: the Favorites list
+  FavoritedAt INTEGER,             -- when it was made a favorite: the newest first
   TrashedWith TEXT,                -- the Key of the project or parent task deleted with it
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -895,15 +943,20 @@ CREATE TABLE IF NOT EXISTS TaskTags (
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS TaskTagsTag ON TaskTags (TagID, TaskID);
 
--- Blocked by (5.1.2): TaskID can't start until BlockedByID is done.
-CREATE TABLE IF NOT EXISTS TaskBlockers (
+-- Blocked by (5.1.2), commons' TaskDependencies (December 15): TaskID can't start until
+-- BlockedByTaskID is done. Synced by its two tasks' keys; Key stays empty.
+CREATE TABLE IF NOT EXISTS TaskDependencies (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
   TaskID INTEGER NOT NULL REFERENCES Tasks (ID) ON DELETE CASCADE,
-  BlockedByID INTEGER NOT NULL REFERENCES Tasks (ID) ON DELETE CASCADE,
+  BlockedByTaskID INTEGER NOT NULL REFERENCES Tasks (ID) ON DELETE CASCADE,
+  Key TEXT UNIQUE,
+  TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  PRIMARY KEY (TaskID, BlockedByID),
-  CHECK (TaskID <> BlockedByID)
-) STRICT, WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS TaskBlockersBy ON TaskBlockers (BlockedByID);
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (TaskID, BlockedByTaskID),
+  CHECK (TaskID <> BlockedByTaskID)
+) STRICT;
+CREATE INDEX IF NOT EXISTS TaskDependenciesBy ON TaskDependencies (BlockedByTaskID);
 
 -- What a project holds that Projects doesn't (R8, docs/r8-plan.md; the table's columns can't
 -- change once it's on devices): the project it sits inside (4.1), and the defaults its new
@@ -955,23 +1008,36 @@ CREATE INDEX IF NOT EXISTS ProjectGoalsGoal ON ProjectGoals (GoalID) WHERE GoalI
 
 -- A project's template (4.3): its tasks, each a day before or after the day it's used, with
 -- {placeholders} asked for when it's used ("Trip to {where}"). Added in R8.
-CREATE TABLE IF NOT EXISTS ProjectTemplates (
+-- A project template (4.3): commons' TaskTemplates and TaskTemplateItems (December 15). Sections
+-- is Seymour's own: the project's sections, as a JSON array. Each item is a task, due
+-- DueOffsetDays after the day the template is used; Section is the section it goes in.
+CREATE TABLE IF NOT EXISTS TaskTemplates (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   Name TEXT NOT NULL,
-  Body TEXT NOT NULL CHECK (json_valid(Body)), -- {sections: [...], tasks: [{title, days, priority, section}]}
+  Description TEXT,
+  IsActive INTEGER NOT NULL DEFAULT 1 CHECK (IsActive IN (0, 1)),
+  Sections TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(Sections)),
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
-
--- A task you favorited (R8, docs/r8-plan.md): Favorite is Seymour's one verb, so the
--- prototype's Starred list is Favorites. Added in R8: a table's columns can't change once
--- it's on devices, so what Tasks doesn't hold comes in tables of its own.
-CREATE TABLE IF NOT EXISTS TaskFavorites (
-  TaskID INTEGER PRIMARY KEY REFERENCES Tasks (ID) ON DELETE CASCADE,
-  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
-) STRICT, WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS TaskTemplateItems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<template key> <n>"
+  TaskTemplateID INTEGER NOT NULL REFERENCES TaskTemplates (ID) ON DELETE CASCADE,
+  ParentItemID INTEGER REFERENCES TaskTemplateItems (ID) ON DELETE CASCADE,
+  Name TEXT NOT NULL,
+  Description TEXT,
+  Priority TEXT NOT NULL DEFAULT 'None', -- None, Low, Medium, High, Urgent (a task's 0 to 4)
+  DueOffsetDays INTEGER,
+  SortOrder INTEGER NOT NULL DEFAULT 0,
+  Section TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS TaskTemplateItemsTemplate ON TaskTemplateItems (TaskTemplateID, SortOrder);
 
 -- A habit (5.3.6; the module research, Journal and routines top idea 14, added November
 -- 26): a task you mean to do so many times a week, not every day. Its days are HabitDays.
@@ -1434,4 +1500,4 @@ CREATE TABLE IF NOT EXISTS SyncHeldIn (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS SyncHeldInKind ON SyncHeldIn (Kind, Stamp);
 
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;

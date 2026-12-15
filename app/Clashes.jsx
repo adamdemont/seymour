@@ -84,7 +84,7 @@ export function clashPath(c) {
     case 'Sources': return `/${c.section}/source/${k}`;
     case 'Items': return `/${c.section}/item/${k}`;
     case 'People': return `/people/${k}`;
-    case 'Moments': return '/saved/notes';
+    case 'Highlights': return '/saved/notes';
     default: return null;
   }
 }

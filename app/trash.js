@@ -8,7 +8,7 @@ import { library } from './library.js';
 import { pref, loaded } from './prefs.js';
 
 const DAY = 86_400_000;
-const ORDER = ['JournalEntries', 'Moments', 'Tasks', 'Items', 'SavedViews', 'MutedWords', 'Projects', 'People', 'Sources', 'Tags', 'Categories'];
+const ORDER = ['JournalEntries', 'Highlights', 'Tasks', 'Items', 'SavedViews', 'MutedWords', 'Projects', 'People', 'Sources', 'Tags', 'Categories'];
 
 /** Keys by table, in the order deletes can be applied. @param {{ t: string, key: string }[]} rows */
 function byTable(rows) {

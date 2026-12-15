@@ -38,7 +38,7 @@ const json = (/** @type {string | null} */ s, /** @type {any} */ fallback) => { 
 /** One product checked now: its price kept, and told if it reached the target. @param {ProductRow} p @param {number} now */
 export async function checkProduct(p, now = Date.now()) {
   const found = await readProduct(p.url);
-  library.change(store.productChecked(p.key, { price: p.price, lowest: p.lowest, lowestAt: p.lowestAt, history: json(p.history, []) }, found, now));
+  library.change(store.productChecked(p.key, { price: p.price, lowest: p.lowest, lowestAt: p.lowestAt, last: pricesOf(p).at(-1) ?? null }, found, now));
   if ('problem' in found || p.target == null) return found;
   if (found.price > p.target) { if (p.toldAt) library.change(store.productTold(p.key, null)); return found; }
   if (p.toldAt) return found;
@@ -53,23 +53,10 @@ export async function checkProduct(p, now = Date.now()) {
   return found;
 }
 
-/**
- * A product tracked before December 15 keeps its prices in History; they're copied once
- * into ProductPrices (commons' table), the same rows on every device.
- * @param {ProductRow} p
- */
-export function copyPrices(p) {
-  const history = json(p.history, []);
-  if (!Array.isArray(history) || history.length <= (p.priceRows ?? 0)) return;
-  const changes = store.productPricesFrom(p.key, history, p.currency);
-  if (changes.length) library.change(changes);
-}
-
-/** A product's prices, oldest first: ProductPrices, or History while it isn't copied yet. @param {ProductRow} p @returns {{ at: number, price: number }[]} */
+/** A product's prices (ProductPrices), oldest first. @param {ProductRow} p @returns {{ at: number, price: number }[]} */
 export function pricesOf(p) {
   const rows = json(p.prices, []);
-  const history = json(p.history, []);
-  return Array.isArray(rows) && rows.length >= (Array.isArray(history) ? history.length : 0) ? rows : Array.isArray(history) ? history : [];
+  return Array.isArray(rows) ? rows : [];
 }
 
 /** Every product not checked in six hours, one at a time. @param {number} [now] */
@@ -77,7 +64,6 @@ export async function checkProducts(now = Date.now()) {
   if (!isOn('products') || library.state.value.open !== true || library.state.value.role !== 'leader') return;
   const rows = /** @type {ProductRow[]} */ (await library.query('products.list'));
   for (const p of rows) {
-    copyPrices(p);
     if (now - (p.checkedAt ?? 0) < EVERY) continue;
     try { await checkProduct(p, now); } catch (e) { console.warn('Products', e); }
   }

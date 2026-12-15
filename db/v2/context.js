@@ -110,7 +110,7 @@ export function contextFor(db, itemId, { perGroup = 3 } = {}) {
 
   const tasks = db.selectObjects(`SELECT ID AS id, Key AS key, Title AS title, Status AS status, DueAt AS dueAt FROM Tasks
     WHERE FromItemID = ? AND TrashedAt IS NULL ORDER BY Status IN ('Done', 'Dropped'), coalesce(DueAt, 9e15)`, [itemId]);
-  const moments = db.selectValue('SELECT count(*) FROM Moments WHERE ItemID = ? AND TrashedAt IS NULL', [itemId]);
+  const moments = db.selectValue('SELECT count(*) FROM Highlights WHERE ItemID = ? AND TrashedAt IS NULL', [itemId]);
   // Journal entries that link to it (added November 14), newest day first.
   const journal = db.selectObjects(`SELECT j.ID AS id, j.Key AS key, j.Title AS title, j.EntryDate AS date, j.Status AS status, substr(j.Body, 1, 200) AS excerpt
     FROM Items i JOIN JournalLinks l ON l.TargetTable = 'Items' AND l.TargetKey = i.Key AND l.LinkedAt IS NOT NULL

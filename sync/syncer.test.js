@@ -258,7 +258,7 @@ test('a change from a newer version stops that device\'s log there, whole, and n
   await write(`devices/${x}.json`, { kind: 'device' }, { device: x, name: 'Galaxy S21', version: '9.0', applied: {} });
   await write(`logs/${x}-0000000001-0000000002.seylog`, { kind: 'log', first: 1, last: 2 }, [
     { h: stamp(1), o: 'put', t: 'Sources', k: 'F', v: { ...source('https://f.example/feed'), CreatedAt: 1 } }, // fine on its own
-    { h: stamp(2), o: 'put', t: 'Highlights', k: 'H', v: { Text: 'a table this version does not know' } },
+    { h: stamp(2), o: 'put', t: 'Holograms', k: 'H', v: { Text: 'a table this version does not know' } },
   ]);
   await write(`logs/${x}-0000000003-0000000003.seylog`, { kind: 'log', first: 3, last: 3 }, [
     { h: stamp(3), o: 'put', t: 'Sources', k: 'G', v: { ...source('https://g.example/feed'), CreatedAt: 1 } },
@@ -708,7 +708,7 @@ test('a snapshot is checked before it\'s used: one with anything Seymour\'s sche
   await e.ops.syncConnect(e.place, { provider: 'Test folder' });
   r = await e.ops.sync(e.place);
   assert.equal(r.loaded, true);
-  assert.equal(e.db.selectValue('PRAGMA user_version'), 2);
+  assert.equal(e.db.selectValue('PRAGMA user_version'), 3);
   assert.equal(e.db.selectValue("SELECT count(*) FROM sqlite_schema WHERE name IN ('MutedWords', 'CategoryTree')"), 2);
   same(b, e);
   for (const x of [a, b, d, e]) x.close();

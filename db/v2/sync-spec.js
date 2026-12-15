@@ -117,13 +117,13 @@ export const SPEC = {
     parents: ['TagID', 'ItemID'],
     toggle: true,
   },
-  SourceTags: {
+  FeedTags: {
     key: 'Key', // "<source key> <tag key>"
-    linkKey: ['SourceID', 'TagID'],
+    linkKey: ['FeedID', 'TagID'],
     fixed: ['CreatedAt'],
-    groups: {},
-    refs: { SourceID: 'Sources', TagID: 'Tags' },
-    parents: ['SourceID', 'TagID'],
+    groups: { trash: g('TrashedAt') },
+    refs: { FeedID: 'Sources', TagID: 'Tags' },
+    parents: ['FeedID', 'TagID'],
     toggle: true,
   },
   UpNext: {
@@ -165,7 +165,7 @@ export const SPEC = {
     refs: { PersonID: 'People', SourceID: 'Sources' },
     parents: ['PersonID', 'SourceID'],
   },
-  Moments: {
+  Highlights: {
     key: 'Key',
     fixed: ['Kind', 'ItemID', 'SourceID', 'CreatedAt'],
     groups: { text: g('Quote', 'Note'), anchor: g('Anchor', 'AtSeconds'), color: g('Color'), trash: g('TrashedAt') },
@@ -174,55 +174,60 @@ export const SPEC = {
   },
   // A highlight or note you're remembering (3.5.4, added November 26): an answer changes the
   // review fields together; stopping is its own.
-  MomentCards: {
+  HighlightCards: {
     key: 'Key', // "<moment key>"
-    linkKey: ['MomentID'],
+    linkKey: ['HighlightID'],
     fixed: ['CreatedAt'],
     groups: { review: g('GapDays', 'DueAt', 'Reps', 'Lapses', 'LastAt'), paused: g('PausedAt') },
-    refs: { MomentID: 'Moments' },
-    parents: ['MomentID'],
+    refs: { HighlightID: 'Highlights' },
+    parents: ['HighlightID'],
     toggle: true,
   },
-  MomentTags: {
+  HighlightTags: {
     key: 'Key', // "<moment key> <tag key>"
-    linkKey: ['MomentID', 'TagID'],
+    linkKey: ['HighlightID', 'TagID'],
     fixed: ['CreatedAt'],
     groups: {},
-    refs: { MomentID: 'Moments', TagID: 'Tags' },
-    parents: ['MomentID', 'TagID'],
+    refs: { HighlightID: 'Highlights', TagID: 'Tags' },
+    parents: ['HighlightID', 'TagID'],
     toggle: true,
   },
   SavedViews: {
     key: 'Key',
-    fixed: ['Section', 'CreatedAt'],
-    groups: { name: g('Name'), definition: g('Definition'), position: g('Position'), trash: g('TrashedAt') },
+    fixed: ['TableName', 'CreatedAt'],
+    groups: { name: g('Name'), definition: g('Filters', 'Sort', 'Columns'), isDefault: g('IsDefault'), position: g('Position', 'SortOrder'), trash: g('TrashedAt') },
   },
   MutedWords: {
     key: 'Key',
     fixed: ['CreatedAt'],
     groups: { phrase: g('Phrase', 'WholeWord'), scope: g('Sections'), expiry: g('ExpiresAt'), trash: g('TrashedAt') },
   },
-  // My places (December 11): the name, where it is (moved together), and the order.
-  Places: {
+  // My places (December 11; commons' SavedPlaces): the name, where it is (moved together),
+  // its key in the places data, and the order.
+  SavedPlaces: {
     key: 'Key',
     fixed: ['CreatedAt'],
-    groups: { name: g('Name'), where: g('Label', 'Lat', 'Lon', 'Country'), position: g('Position') },
-  },
-  // A place's key in commons' places data (December 15), beside the place.
-  PlaceKeys: {
-    key: 'Key', // "<place key>"
-    linkKey: ['PlaceID'],
-    fixed: ['CreatedAt'],
-    groups: { key: g('PlaceKey') },
-    refs: { PlaceID: 'Places' },
-    parents: ['PlaceID'],
-    toggle: true,
+    groups: {
+      name: g('Name'), where: g('Label', 'Latitude', 'Longitude', 'Country', 'TimeZone'), placeKey: g('PlaceKey'), icon: g('Icon'),
+      position: g('SortOrder'), isDefault: g('IsDefault'), trash: g('TrashedAt'),
+    },
   },
   // Watches (December 11): what it watches, paused, and what it told you about (with when it last looked) together.
   Watches: {
     key: 'Key',
-    fixed: ['Kind', 'CreatedAt'],
-    groups: { name: g('Name'), target: g('Target'), paused: g('PausedAt'), seen: g('Seen', 'Hits', 'CheckedAt'), position: g('Position') },
+    fixed: ['WatchType', 'CreatedAt'],
+    groups: {
+      name: g('Name'), target: g('EntityType', 'EntityID', 'EntityKey', 'TargetURL', 'Query', 'Rule'), every: g('CheckIntervalMinutes', 'NextCheckAt'),
+      checked: g('LastCheckedAt', 'LastValue', 'LastError'), active: g('IsActive'), position: g('Position'), trash: g('TrashedAt'),
+    },
+  },
+  // What a watch found: written once, by whichever device found it first; dismissed apart.
+  WatchHits: {
+    key: 'Key', // "<watch key> <DedupeKey>"
+    fixed: ['WatchID', 'FoundAt', 'Summary', 'URL', 'Value', 'DedupeKey', 'CreatedAt'],
+    groups: { notified: g('NotifiedAt'), dismissed: g('IsDismissed'), trash: g('TrashedAt') },
+    refs: { WatchID: 'Watches' },
+    parents: ['WatchID'],
   },
   // Jobs (December 11): which board is fixed; a job's stage, when and its history together.
   JobBoards: {
@@ -239,7 +244,7 @@ export const SPEC = {
     key: 'Key',
     fixed: ['BoardJob', 'CreatedAt'],
     groups: {
-      job: g('Title', 'Company', 'Location', 'Url', 'Pay'), stage: g('Stage', 'StageAt', 'AppliedAt', 'History'),
+      job: g('JobTitle', 'Company', 'Location', 'JobURL', 'Pay'), status: g('Status', 'StatusAt', 'AppliedAt'), priority: g('Priority'),
       next: g('NextStep', 'NextAt'), contact: g('Contact'), notes: g('Notes'),
     },
   },
@@ -254,16 +259,16 @@ export const SPEC = {
   // Products (December 11): the page is fixed; what a check found travels together.
   Products: {
     key: 'Key',
-    fixed: ['Url', 'CreatedAt'],
+    fixed: ['ProductURL', 'CreatedAt'],
     groups: {
-      about: g('Title', 'Store', 'ImageUrl'), price: g('Price', 'Currency', 'InStock', 'Lowest', 'LowestAt', 'History', 'CheckedAt', 'Problem'),
-      target: g('Target', 'TargetToldAt'), position: g('Position'),
+      about: g('Name', 'Store', 'ImageURL', 'PurchaseType', 'Status', 'Notes'), price: g('Price', 'CurrencyCode', 'InStock', 'LowestPrice', 'LowestPriceAt', 'CheckedAt', 'Problem'),
+      target: g('TargetPrice', 'TargetToldAt'), position: g('Position'),
     },
   },
   // A product's prices (December 15; commons' ProductPrices): each written once.
   ProductPrices: {
     key: 'Key', // "<product key> <CreatedAt>"
-    fixed: ['ProductID', 'Price', 'CurrencyCode', 'PriceDate', 'CreatedAt'],
+    fixed: ['ProductID', 'Price', 'CurrencyCode', 'InStock', 'IsOnSale', 'SourceURL', 'PriceDate', 'CreatedAt'],
     groups: {},
     refs: { ProductID: 'Products' },
     parents: ['ProductID'],
@@ -278,13 +283,14 @@ export const SPEC = {
   },
   Tasks: {
     key: 'Key',
-    fixed: ['FromItemID', 'FromMomentID', 'FromSourceID', 'CreatedAt'],
+    fixed: ['FromItemID', 'FromHighlightID', 'FromSourceID', 'CreatedAt'],
     groups: {
       title: g('Title'),
       notes: g('Notes'),
       status: g('Status', 'WaitingOn', 'CompletedAt'),
       dates: g('DueAt', 'DueHasTime', 'StartAt', 'IsSomeday', 'SnoozedFrom'),
       priority: g('Priority'),
+      favorite: g('IsFavorite', 'FavoritedAt'),
       estimate: g('EstimateMinutes'),
       project: g('ProjectID', 'ProjectSection'),
       parent: g('ParentTaskID'),
@@ -294,7 +300,7 @@ export const SPEC = {
       links: g('WebLinks'),
       trash: g('TrashedAt', 'TrashedWith'),
     },
-    refs: { ProjectID: 'Projects', ParentTaskID: 'Tasks', FromItemID: 'Items', FromMomentID: 'Moments', FromSourceID: 'Sources' },
+    refs: { ProjectID: 'Projects', ParentTaskID: 'Tasks', FromItemID: 'Items', FromHighlightID: 'Highlights', FromSourceID: 'Sources' },
     parents: ['ParentTaskID'], // a subtask goes with its task
   },
   TaskTags: {
@@ -343,10 +349,18 @@ export const SPEC = {
     parents: ['ProjectID'],
     toggle: true,
   },
-  ProjectTemplates: {
+  TaskTemplates: {
     key: 'Key',
     fixed: ['CreatedAt'],
-    groups: { name: g('Name'), body: g('Body'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), about: g('Description'), active: g('IsActive'), sections: g('Sections'), trash: g('TrashedAt') },
+  },
+  // A template's tasks: made with it, and gone with it.
+  TaskTemplateItems: {
+    key: 'Key', // "<template key> <n>"
+    fixed: ['TaskTemplateID', 'ParentItemID', 'CreatedAt'],
+    groups: { task: g('Name', 'Description', 'Priority', 'DueOffsetDays', 'Section'), order: g('SortOrder'), trash: g('TrashedAt') },
+    refs: { TaskTemplateID: 'TaskTemplates', ParentItemID: 'TaskTemplateItems' },
+    parents: ['TaskTemplateID'],
   },
   // Goals (4.6, added November 26): each field its own group, as a project's.
   Goals: {
@@ -371,15 +385,6 @@ export const SPEC = {
     groups: { goal: g('GoalID') },
     refs: { ProjectID: 'Projects', GoalID: 'Goals' },
     parents: ['ProjectID'],
-    toggle: true,
-  },
-  TaskFavorites: {
-    key: 'Key', // "<task key>"
-    linkKey: ['TaskID'],
-    fixed: ['CreatedAt'],
-    groups: {},
-    refs: { TaskID: 'Tasks' },
-    parents: ['TaskID'],
     toggle: true,
   },
   // A habit (5.3.6, added November 26): how many a week, and on a break.
@@ -424,19 +429,19 @@ export const SPEC = {
     fixed: ['TableName', 'RowKey', 'GroupName', 'KeptStamp', 'KeptValues', 'OtherStamp', 'OtherValues', 'FoundAt', 'CreatedAt'],
     groups: { resolved: g('Resolution', 'ResolvedAt') },
   },
-  TaskBlockers: {
+  TaskDependencies: {
     key: 'Key', // "<task key> <blocking task key>"
-    linkKey: ['TaskID', 'BlockedByID'],
+    linkKey: ['TaskID', 'BlockedByTaskID'],
     fixed: ['CreatedAt'],
-    groups: {},
-    refs: { TaskID: 'Tasks', BlockedByID: 'Tasks' },
-    parents: ['TaskID', 'BlockedByID'],
+    groups: { trash: g('TrashedAt') },
+    refs: { TaskID: 'Tasks', BlockedByTaskID: 'Tasks' },
+    parents: ['TaskID', 'BlockedByTaskID'],
     toggle: true,
   },
 };
 
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
-export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'PlaceKeys', 'Watches', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
+export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'FeedTags',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

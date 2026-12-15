@@ -251,7 +251,7 @@ test('reading extras: an article’s highlights and notes, and reading stats', a
   d.change([...h.changes, ...n.changes, ...store.noteMoment(n.key, null, '  Look again in spring. '), ...store.markRead(a1.key, NOW), ...store.markRead(a2.key, NOW - 30 * DAY)]);
   d.change([{ o: 'set', t: 'Items', k: a1.key, v: { 'ArticleDetails.WordCount': 460 } }]);
   assert.deepEqual(d.ops.query('articles.moments', { key: a1.key }).map((m) => [m.kind, m.quote, m.note]), [['Highlight', 'the ring', null], ['Note', null, 'Look again in spring.']]);
-  d.change(store.trash('Moments', h.key, NOW));
+  d.change(store.trash('Highlights', h.key, NOW));
   assert.equal(d.ops.query('articles.moments', { key: a1.key }).length, 1, 'a removed one leaves the list');
   assert.deepEqual(d.ops.query('articles.stats', { since: NOW - DAY }), { readSince: 1, wordsSince: 460, unread: 1, highlighted: 1 });
   const bySource = d.ops.query('articles.statsBySource');

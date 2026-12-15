@@ -161,7 +161,7 @@ export const TASK_LISTS = /** @type {Record<string, string>} */ ({
   waiting: "t.Status = 'Waiting'",
   doing: "t.Status = 'Doing'",
   fromposts: `${OPEN_T} AND t.FromItemID IS NOT NULL`,
-  favorites: `${OPEN_T} AND EXISTS (SELECT 1 FROM TaskFavorites f WHERE f.TaskID = t.ID)`,
+  favorites: `${OPEN_T} AND t.IsFavorite = 1`,
   // Bills (5.3.4): open tasks with an amount.
   bills: `${OPEN_T} AND EXISTS (SELECT 1 FROM TaskAmounts ta WHERE ta.TaskID = t.ID AND ta.Amount IS NOT NULL)`,
   // Habits (5.3.6): open tasks that are habits.
@@ -190,14 +190,14 @@ const TASK_ROW = `t.Key AS key, t.Title AS title, t.Status AS status, t.WaitingO
     p.Key AS projectKey, p.Name AS project, p.Color AS projectColor, t.ProjectSection AS section,
     (SELECT count(*) FROM Tasks s WHERE s.ParentTaskID = t.ID AND s.TrashedAt IS NULL) AS subs,
     (SELECT count(*) FROM Tasks s WHERE s.ParentTaskID = t.ID AND s.TrashedAt IS NULL AND s.Status = 'Done') AS subsDone,
-    EXISTS (SELECT 1 FROM TaskFavorites f WHERE f.TaskID = t.ID) AS favorite,
+    t.IsFavorite AS favorite,
     (SELECT ta.Amount FROM TaskAmounts ta WHERE ta.TaskID = t.ID) AS amount, (SELECT ta.Currency FROM TaskAmounts ta WHERE ta.TaskID = t.ID AND ta.Amount IS NOT NULL) AS currency,
     EXISTS (SELECT 1 FROM TaskAmounts ta WHERE ta.TaskID = t.ID) AS hasAmount,
     (SELECT h.PerWeek FROM TaskHabits h WHERE h.TaskID = t.ID) AS perWeek, EXISTS (SELECT 1 FROM TaskHabits h WHERE h.TaskID = t.ID) AS hasHabit,
-    EXISTS (SELECT 1 FROM TaskBlockers b JOIN Tasks x ON x.ID = b.BlockedByID WHERE b.TaskID = t.ID AND x.TrashedAt IS NULL AND x.Status NOT IN ('Done', 'Dropped')) AS blocked,
+    EXISTS (SELECT 1 FROM TaskDependencies b JOIN Tasks x ON x.ID = b.BlockedByTaskID WHERE b.TaskID = t.ID AND x.TrashedAt IS NULL AND x.Status NOT IN ('Done', 'Dropped')) AS blocked,
     i.Key AS fromKey, i.Title AS fromTitle, lower(i.Section) AS fromSection,
     (SELECT group_concat(g.Name, ', ') FROM TaskTags tt JOIN Tags g ON g.ID = tt.TagID WHERE tt.TaskID = t.ID AND g.TrashedAt IS NULL) AS tags`;
-const TASK_TABLES = ['Tasks', 'Projects', 'Items', 'TaskTags', 'Tags', 'TaskFavorites', 'TaskBlockers', 'TaskAmounts', 'TaskHabits'];
+const TASK_TABLES = ['Tasks', 'Projects', 'Items', 'TaskTags', 'Tags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits'];
 
 /** A Home widget's filter (1.2.4), as ?1: a category (with its subcategories), a tag or a source; empty = all. */
 const WIDGET_FILTER = `(?1 IS NULL
@@ -220,9 +220,9 @@ const NOT_PRIVATE = (a) => `(${a}.CategoryShown IS NULL OR ${a}.CategoryShown NO
 const SAVED_COLS = `(i.CategoryShown IN ${PRIVATE_IDS}) AS private, i.Key AS key, i.Title AS title, lower(i.Section) AS section, i.URL AS url, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.ReadAt AS readAt,
     s.Name AS sourceName,
     (SELECT group_concat(g.Name, ', ') FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE it.ItemID = i.ID AND g.TrashedAt IS NULL) AS tags,
-    (SELECT m.Note FROM Moments m WHERE m.ItemID = i.ID AND m.Kind = 'Why I saved it' AND m.TrashedAt IS NULL ORDER BY m.CreatedAt DESC LIMIT 1) AS why`;
+    (SELECT m.Note FROM Highlights m WHERE m.ItemID = i.ID AND m.Kind = 'Why I saved it' AND m.TrashedAt IS NULL ORDER BY m.CreatedAt DESC LIMIT 1) AS why`;
 const SAVED_ROW = `SELECT ${SAVED_COLS} FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID`;
-const SAVED_TABLES = ['Items', 'Sources', 'ItemTags', 'Tags', 'Moments', 'Settings', 'Categories'];
+const SAVED_TABLES = ['Items', 'Sources', 'ItemTags', 'Tags', 'Highlights', 'Settings', 'Categories'];
 
 // A clash, with what its row is called and where it is (R16, conflicts.open). A stamp ends
 // with the device that made it, whose name the sync folder's device list gives.
@@ -244,7 +244,7 @@ const CONFLICT_ROW = `SELECT * FROM (SELECT f.Key AS key, f.TableName AS tableNa
         WHEN 'Sources' THEN (SELECT Name FROM Sources WHERE Key = f.RowKey AND TrashedAt IS NULL)
         WHEN 'Items' THEN (SELECT Title FROM Items WHERE Key = f.RowKey AND NOT InTrash)
         WHEN 'People' THEN (SELECT Name FROM People WHERE Key = f.RowKey AND TrashedAt IS NULL)
-        WHEN 'Moments' THEN (SELECT substr(coalesce(nullif(Note, ''), Quote, ''), 1, 80) FROM Moments WHERE Key = f.RowKey AND TrashedAt IS NULL)
+        WHEN 'Highlights' THEN (SELECT substr(coalesce(nullif(Note, ''), Quote, ''), 1, 80) FROM Highlights WHERE Key = f.RowKey AND TrashedAt IS NULL)
         WHEN 'SavedViews' THEN (SELECT Name FROM SavedViews WHERE Key = f.RowKey AND TrashedAt IS NULL)
       END AS name,
       CASE f.TableName WHEN 'Sources' THEN (SELECT lower(Section) FROM Sources WHERE Key = f.RowKey)
@@ -435,11 +435,11 @@ export const QUERIES = {
         UNION ALL SELECT 'Projects', Key, Name, NULL, TrashedAt, (SELECT count(*) FROM Tasks x WHERE x.TrashedWith = p.Key) FROM Projects p WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Tasks', Key, Title, NULL, TrashedAt, 0 FROM Tasks WHERE TrashedAt IS NOT NULL AND TrashedWith IS NULL
         UNION ALL SELECT 'JournalEntries', Key, coalesce(Title, EntryDate), NULL, TrashedAt, 0 FROM JournalEntries WHERE TrashedAt IS NOT NULL
-        UNION ALL SELECT 'Moments', Key, substr(coalesce(Note, Quote, ''), 1, 120), NULL, TrashedAt, 0 FROM Moments WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Highlights', Key, substr(coalesce(Note, Quote, ''), 1, 120), NULL, TrashedAt, 0 FROM Highlights WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'People', Key, Name, NULL, TrashedAt, 0 FROM People WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Goals', Key, Name, NULL, TrashedAt, 0 FROM Goals WHERE TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
-    tables: ['Sources', 'Items', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Moments', 'People', 'Goals'],
+    tables: ['Sources', 'Items', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals'],
     bind: () => [],
     shape: 'rows',
   },
@@ -468,7 +468,7 @@ export const QUERIES = {
   'frame.trashDue': {
     sql: `SELECT t, key FROM (
         SELECT 1 AS o, 'JournalEntries' AS t, Key AS key FROM JournalEntries WHERE TrashedAt < ?1
-        UNION ALL SELECT 2, 'Moments', Key FROM Moments WHERE TrashedAt < ?1
+        UNION ALL SELECT 2, 'Highlights', Key FROM Highlights WHERE TrashedAt < ?1
         UNION ALL SELECT 3, 'Tasks', Key FROM Tasks WHERE TrashedAt < ?1
         UNION ALL SELECT 4, 'Items', Key FROM Items WHERE TrashedAt < ?1
           OR (FavoritedAt IS NULL AND SourceID IN (SELECT ID FROM Sources WHERE TrashedAt < ?1))
@@ -481,7 +481,7 @@ export const QUERIES = {
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Moments', 'Tasks', 'Items', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'People', 'Sources', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Items', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'People', 'Sources', 'Tags', 'Categories'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -514,12 +514,12 @@ export const QUERIES = {
       SELECT i.Key AS key FROM Items i, src, cut
       WHERE i.SourceID = src.ID AND NOT i.InTrash AND i.PublishedAt < cut.at AND i.ReadAt IS NOT NULL AND i.FavoritedAt IS NULL
         AND NOT EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID)
-        AND NOT EXISTS (SELECT 1 FROM Moments m WHERE m.ItemID = i.ID AND m.TrashedAt IS NULL)
+        AND NOT EXISTS (SELECT 1 FROM Highlights m WHERE m.ItemID = i.ID AND m.TrashedAt IS NULL)
         AND NOT EXISTS (SELECT 1 FROM ItemTags g WHERE g.ItemID = i.ID)
         AND NOT EXISTS (SELECT 1 FROM Tasks t WHERE t.FromItemID = i.ID)
         AND NOT EXISTS (SELECT 1 FROM JournalLinks j WHERE j.TargetTable = 'Items' AND j.TargetKey = i.Key AND j.LinkedAt IS NOT NULL)
       ORDER BY i.PublishedAt LIMIT 2000`,
-    tables: ['Items', 'Sources', 'UpNext', 'Moments', 'ItemTags', 'Tasks', 'JournalLinks'],
+    tables: ['Items', 'Sources', 'UpNext', 'Highlights', 'ItemTags', 'Tasks', 'JournalLinks'],
     bind: (p) => [p.key ?? null, Math.max(1, Math.floor(Number(p.keep)) || 1)],
     shape: 'rows',
   },
@@ -550,10 +550,10 @@ export const QUERIES = {
   // A source's items still in another section after it moved (its feed no longer lists
   // them): which are yours (a favorite, a note, a highlight, a tag, a task), and stay.
   'source.left': {
-    sql: `SELECT i.Key AS key, (i.FavoritedAt IS NOT NULL OR EXISTS (SELECT 1 FROM Moments m WHERE m.ItemID = i.ID)
+    sql: `SELECT i.Key AS key, (i.FavoritedAt IS NOT NULL OR EXISTS (SELECT 1 FROM Highlights m WHERE m.ItemID = i.ID)
         OR EXISTS (SELECT 1 FROM ItemTags it WHERE it.ItemID = i.ID) OR EXISTS (SELECT 1 FROM Tasks t WHERE t.FromItemID = i.ID AND t.TrashedAt IS NULL)) AS yours
       FROM Items i WHERE i.SourceID = (SELECT ID FROM Sources WHERE Key = ?1) AND i.Section <> ?2 AND NOT i.InTrash`,
-    tables: ['Items', 'Moments', 'ItemTags', 'Tasks', 'Sources'],
+    tables: ['Items', 'Highlights', 'ItemTags', 'Tasks', 'Sources'],
     bind: (p) => [p.key, p.section],
     shape: 'rows',
   },
@@ -619,7 +619,7 @@ export const QUERIES = {
   // called and where it is now. A clash about something since deleted isn't shown.
   'conflicts.open': {
     sql: `${CONFLICT_ROW} WHERE f.ResolvedAt IS NULL AND f.FoundAt > ?1 AND (?2 IS NULL OR (f.TableName = ?2 AND f.RowKey = ?3))) WHERE name IS NOT NULL ORDER BY foundAt DESC, key`,
-    tables: ['Conflicts', 'SyncState', 'Tasks', 'Projects', 'JournalEntries', 'Categories', 'Tags', 'Sources', 'Items', 'People', 'Moments', 'SavedViews'],
+    tables: ['Conflicts', 'SyncState', 'Tasks', 'Projects', 'JournalEntries', 'Categories', 'Tags', 'Sources', 'Items', 'People', 'Highlights', 'SavedViews'],
     bind: (p) => [Number(p.now ?? Date.now()) - 30 * 86_400_000, p.table ?? null, p.key ?? null],
     shape: 'rows',
   },
@@ -1115,7 +1115,7 @@ export const QUERIES = {
   'tasks.counts': {
     sql: () => `SELECT ${Object.entries(TASK_LISTS).filter(([k]) => k !== 'board' && k !== 'dated').map(([k, w]) => `coalesce(sum(CASE WHEN ${w} THEN 1 ELSE 0 END), 0) AS ${k}`).join(', ')}
       FROM Tasks t WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL`,
-    tables: ['Tasks', 'TaskFavorites', 'TaskAmounts', 'TaskHabits'],
+    tables: ['Tasks', 'TaskAmounts', 'TaskHabits'],
     bind: (p) => [p.today ?? 0, p.tomorrow ?? 0, p.now ?? Date.now()],
     shape: 'row',
   },
@@ -1169,9 +1169,9 @@ export const QUERIES = {
     sql: `SELECT ${TASK_ROW}, t.Notes AS notes, t.Reminders AS reminders, t.WebLinks AS webLinks, t.TrashedAt AS trashedAt,
         par.Key AS parentKey, par.Title AS parentTitle, m.Key AS momentKey, m.Quote AS momentQuote, m.AtSeconds AS momentAt, src.Key AS sourceKey, src.Name AS sourceName
       FROM Tasks t LEFT JOIN Projects p ON p.ID = t.ProjectID LEFT JOIN Items i ON i.ID = t.FromItemID LEFT JOIN Tasks par ON par.ID = t.ParentTaskID
-        LEFT JOIN Moments m ON m.ID = t.FromMomentID LEFT JOIN Sources src ON src.ID = t.FromSourceID
+        LEFT JOIN Highlights m ON m.ID = t.FromHighlightID LEFT JOIN Sources src ON src.ID = t.FromSourceID
       WHERE t.Key = ?`,
-    tables: [...TASK_TABLES, 'Moments', 'Sources'],
+    tables: [...TASK_TABLES, 'Highlights', 'Sources'],
     bind: (p) => [p.key ?? ''],
     shape: 'row',
   },
@@ -1185,11 +1185,11 @@ export const QUERIES = {
   },
   // What a task waits on (Blocked by, 5.1.2), and what waits on it.
   'tasks.blockers': {
-    sql: `SELECT 'by' AS way, x.Key AS key, x.Title AS title, x.Status AS status FROM TaskBlockers b JOIN Tasks x ON x.ID = b.BlockedByID
+    sql: `SELECT 'by' AS way, x.Key AS key, x.Title AS title, x.Status AS status FROM TaskDependencies b JOIN Tasks x ON x.ID = b.BlockedByTaskID
         WHERE b.TaskID = (SELECT ID FROM Tasks WHERE Key = ?1) AND x.TrashedAt IS NULL
-      UNION ALL SELECT 'of', x.Key, x.Title, x.Status FROM TaskBlockers b JOIN Tasks x ON x.ID = b.TaskID
-        WHERE b.BlockedByID = (SELECT ID FROM Tasks WHERE Key = ?1) AND x.TrashedAt IS NULL`,
-    tables: ['TaskBlockers', 'Tasks'],
+      UNION ALL SELECT 'of', x.Key, x.Title, x.Status FROM TaskDependencies b JOIN Tasks x ON x.ID = b.TaskID
+        WHERE b.BlockedByTaskID = (SELECT ID FROM Tasks WHERE Key = ?1) AND x.TrashedAt IS NULL`,
+    tables: ['TaskDependencies', 'Tasks'],
     bind: (p) => [p.key ?? ''],
     shape: 'rows',
   },
@@ -1220,10 +1220,10 @@ export const QUERIES = {
     shape: 'rows',
   },
   'saved.tasks': {
-    sql: `SELECT count(*) AS n, (SELECT t2.Title FROM TaskFavorites f2 JOIN Tasks t2 ON t2.ID = f2.TaskID WHERE t2.TrashedAt IS NULL AND t2.Status NOT IN ('Done', 'Dropped')
-        ORDER BY f2.CreatedAt DESC LIMIT 1) AS newest
-      FROM TaskFavorites f JOIN Tasks t ON t.ID = f.TaskID WHERE t.TrashedAt IS NULL AND t.Status NOT IN ('Done', 'Dropped')`,
-    tables: ['TaskFavorites', 'Tasks'],
+    sql: `SELECT count(*) AS n, (SELECT t2.Title FROM Tasks t2 WHERE t2.IsFavorite = 1 AND t2.TrashedAt IS NULL AND t2.Status NOT IN ('Done', 'Dropped')
+        ORDER BY t2.FavoritedAt DESC LIMIT 1) AS newest
+      FROM Tasks t WHERE t.IsFavorite = 1 AND t.TrashedAt IS NULL AND t.Status NOT IN ('Done', 'Dropped')`,
+    tables: ['Tasks'],
     bind: () => [],
     shape: 'row',
   },
@@ -1468,8 +1468,8 @@ export const QUERIES = {
         coalesce(sum(CASE WHEN NOT i.IsUnread THEN length(CAST(b.FullContent AS BLOB)) END), 0) AS articleBytes
       FROM ItemBodies b JOIN Items i ON i.ID = b.ItemID
       WHERE (b.Transcript IS NOT NULL OR b.FullContent IS NOT NULL) AND NOT i.IsFavorite
-        AND NOT EXISTS (SELECT 1 FROM Moments m WHERE m.ItemID = i.ID AND m.TrashedAt IS NULL)`,
-    tables: ['ItemBodies', 'Items', 'Moments'],
+        AND NOT EXISTS (SELECT 1 FROM Highlights m WHERE m.ItemID = i.ID AND m.TrashedAt IS NULL)`,
+    tables: ['ItemBodies', 'Items', 'Highlights'],
     bind: () => [],
     shape: 'row',
   },
@@ -1911,7 +1911,7 @@ export const QUERIES = {
   },
   // A section's saved views (Search's are searches), in your order.
   'views.list': {
-    sql: `SELECT Key AS key, Name AS name, Definition AS definition FROM SavedViews WHERE TrashedAt IS NULL AND Section = ?1 ORDER BY Position, Name COLLATE NOCASE`,
+    sql: `SELECT Key AS key, Name AS name, Filters AS definition FROM SavedViews WHERE TrashedAt IS NULL AND TableName = ?1 ORDER BY Position, Name COLLATE NOCASE`,
     tables: ['SavedViews'],
     bind: (p) => [p.section ?? ''],
     shape: 'rows',
@@ -1923,14 +1923,14 @@ export const QUERIES = {
     sql: `SELECT (i.CategoryShown IN ${PRIVATE_IDS}) AS private, m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.AtSeconds AS atSeconds, m.CreatedAt AS createdAt,
         i.Key AS itemKey, i.Title AS itemTitle, lower(coalesce(i.Section, s.Section)) AS section, i.URL AS url,
         s.Key AS sourceKey, coalesce(s.Name, (SELECT s2.Name FROM Sources s2 WHERE s2.ID = i.SourceID)) AS sourceName,
-        (SELECT group_concat(g.Name, ', ') FROM MomentTags mt JOIN Tags g ON g.ID = mt.TagID WHERE mt.MomentID = m.ID AND g.TrashedAt IS NULL) AS tags,
+        (SELECT group_concat(g.Name, ', ') FROM HighlightTags mt JOIN Tags g ON g.ID = mt.TagID WHERE mt.HighlightID = m.ID AND g.TrashedAt IS NULL) AS tags,
         count(*) OVER () AS shown
-      FROM Moments m LEFT JOIN Items i ON i.ID = m.ItemID LEFT JOIN Sources s ON s.ID = m.SourceID
+      FROM Highlights m LEFT JOIN Items i ON i.ID = m.ItemID LEFT JOIN Sources s ON s.ID = m.SourceID
       WHERE m.TrashedAt IS NULL AND (i.ID IS NULL OR NOT i.InTrash)
         AND (?1 IS NULL OR lower(coalesce(i.Section, s.Section)) = ?1) AND (?2 IS NULL OR m.Kind = ?2)
-        AND (?3 IS NULL OR m.ID IN (SELECT rowid FROM MomentSearch WHERE MomentSearch MATCH ?3) OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?3))
+        AND (?3 IS NULL OR m.ID IN (SELECT rowid FROM HighlightSearch WHERE HighlightSearch MATCH ?3) OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?3))
       ORDER BY m.CreatedAt DESC, m.ID DESC LIMIT ?4`,
-    tables: ['Moments', 'Items', 'Sources', 'MomentTags', 'Tags', 'Settings', 'Categories'],
+    tables: ['Highlights', 'Items', 'Sources', 'HighlightTags', 'Tags', 'Settings', 'Categories'],
     bind: (p) => [p.section || null, p.kind || null, p.fts || null, p.limit ?? 200],
     shape: 'rows',
   },
@@ -1943,14 +1943,14 @@ export const QUERIES = {
     sql: `SELECT m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.AtSeconds AS atSeconds, m.CreatedAt AS createdAt,
         i.Key AS itemKey, i.Title AS itemTitle, lower(coalesce(i.Section, s.Section)) AS section,
         s.Key AS sourceKey, coalesce(s.Name, (SELECT s2.Name FROM Sources s2 WHERE s2.ID = i.SourceID)) AS sourceName
-      FROM (SELECT mm.*, (mm.ID * 7919 + ?1 * 104729) % 2147483647 AS x FROM Moments mm
+      FROM (SELECT mm.*, (mm.ID * 7919 + ?1 * 104729) % 2147483647 AS x FROM Highlights mm
           WHERE mm.TrashedAt IS NULL AND mm.CreatedAt < ?2 AND (coalesce(mm.Quote, '') <> '' OR coalesce(mm.Note, '') <> '')
             -- Ones you're remembering come back on their own day (cards.due), not at random.
-            AND NOT EXISTS (SELECT 1 FROM MomentCards c WHERE c.MomentID = mm.ID AND c.PausedAt IS NULL)) m
+            AND NOT EXISTS (SELECT 1 FROM HighlightCards c WHERE c.HighlightID = mm.ID AND c.PausedAt IS NULL)) m
         LEFT JOIN Items i ON i.ID = m.ItemID LEFT JOIN Sources s ON s.ID = m.SourceID
       WHERE (i.ID IS NULL OR NOT i.InTrash) AND ${NOT_PRIVATE('i')} AND (s.ID IS NULL OR s.TrashedAt IS NULL)
       ORDER BY (m.x * m.x % 2147483647) * 48271 % 2147483647, m.ID LIMIT ?3`,
-    tables: ['Moments', 'Items', 'Sources', 'Settings', 'Categories', 'MomentCards'],
+    tables: ['Highlights', 'Items', 'Sources', 'Settings', 'Categories', 'HighlightCards'],
     bind: (p) => [p.seed ?? 0, p.before ?? 0, p.limit ?? 5],
     shape: 'rows',
   },
@@ -1961,10 +1961,10 @@ export const QUERIES = {
         i.Key AS itemKey, i.Title AS itemTitle, lower(coalesce(i.Section, s.Section)) AS section,
         s.Key AS sourceKey, coalesce(s.Name, (SELECT s2.Name FROM Sources s2 WHERE s2.ID = i.SourceID)) AS sourceName,
         c.GapDays AS gapDays, c.Reps AS reps, c.Lapses AS lapses, c.DueAt AS dueAt, 1 AS card
-      FROM MomentCards c JOIN Moments m ON m.ID = c.MomentID LEFT JOIN Items i ON i.ID = m.ItemID LEFT JOIN Sources s ON s.ID = m.SourceID
+      FROM HighlightCards c JOIN Highlights m ON m.ID = c.HighlightID LEFT JOIN Items i ON i.ID = m.ItemID LEFT JOIN Sources s ON s.ID = m.SourceID
       WHERE c.PausedAt IS NULL AND c.DueAt < ?1 AND m.TrashedAt IS NULL AND (i.ID IS NULL OR NOT i.InTrash) AND ${NOT_PRIVATE('i')}
       ORDER BY c.DueAt, m.ID LIMIT ?2`,
-    tables: ['MomentCards', 'Moments', 'Items', 'Sources', 'Settings', 'Categories'],
+    tables: ['HighlightCards', 'Highlights', 'Items', 'Sources', 'Settings', 'Categories'],
     bind: (p) => [p.before ?? 0, p.limit ?? 10],
     shape: 'rows',
   },
@@ -1978,9 +1978,9 @@ export const QUERIES = {
     shape: 'rows',
   },
   'items.why': {
-    sql: `SELECT m.Key AS key, m.Note AS note FROM Moments m WHERE m.ItemID = (SELECT ID FROM Items WHERE Key = ?) AND m.Kind = 'Why I saved it' AND m.TrashedAt IS NULL
+    sql: `SELECT m.Key AS key, m.Note AS note FROM Highlights m WHERE m.ItemID = (SELECT ID FROM Items WHERE Key = ?) AND m.Kind = 'Why I saved it' AND m.TrashedAt IS NULL
       ORDER BY m.CreatedAt DESC LIMIT 1`,
-    tables: ['Moments', 'Items'],
+    tables: ['Highlights', 'Items'],
     bind: (p) => [p.key ?? ''],
     shape: 'row',
   },
@@ -2008,7 +2008,7 @@ export const QUERIES = {
   // Take it all out (R15 step 5): how much of each part there is, for its sheet.
   'takeout.counts': {
     sql: `SELECT (SELECT count(*) FROM Sources WHERE TrashedAt IS NULL) AS sources,
-        (SELECT count(*) FROM Moments m LEFT JOIN Items i ON i.ID = m.ItemID WHERE m.TrashedAt IS NULL AND (i.ID IS NULL OR NOT i.InTrash)) AS notes,
+        (SELECT count(*) FROM Highlights m LEFT JOIN Items i ON i.ID = m.ItemID WHERE m.TrashedAt IS NULL AND (i.ID IS NULL OR NOT i.InTrash)) AS notes,
         (SELECT count(*) FROM JournalEntries WHERE TrashedAt IS NULL) AS journal,
         (SELECT count(*) FROM Tasks WHERE TrashedAt IS NULL) AS tasks,
         (SELECT count(*) FROM Items i JOIN EventDetails e ON e.ItemID = i.ID WHERE i.Section = 'Events' AND NOT i.InTrash AND e.Going IN ('Going', 'Maybe')) AS events,
@@ -2016,7 +2016,7 @@ export const QUERIES = {
         (SELECT count(*) FROM Items WHERE ReadAt IS NOT NULL AND NOT InTrash) AS history,
         (SELECT count(*) FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID WHERE o.Kind = 'Audio' AND o.Status = 'Done' AND o.Path IS NOT NULL AND NOT i.InTrash) AS audio,
         (SELECT coalesce(sum(o.Bytes), 0) FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID WHERE o.Kind = 'Audio' AND o.Status = 'Done' AND o.Path IS NOT NULL AND NOT i.InTrash) AS audioBytes`,
-    tables: ['Sources', 'Moments', 'Items', 'JournalEntries', 'Tasks', 'EventDates', 'EventDetails', 'OfflineCopies'],
+    tables: ['Sources', 'Highlights', 'Items', 'JournalEntries', 'Tasks', 'EventDates', 'EventDetails', 'OfflineCopies'],
     bind: () => [],
     shape: 'row',
   },
@@ -2205,8 +2205,13 @@ export const QUERIES = {
     shape: 'rows',
   },
   'projects.templates': {
-    sql: 'SELECT Key AS key, Name AS name, Body AS body FROM ProjectTemplates WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
-    tables: ['ProjectTemplates'],
+    // body as the template's form reads it: {sections, tasks: [{title, days, priority, section}]}
+    sql: `SELECT t.Key AS key, t.Name AS name, json_object('sections', json(t.Sections), 'tasks', json((
+        SELECT json_group_array(json_object('title', i.Name, 'days', i.DueOffsetDays,
+          'priority', CASE i.Priority WHEN 'Low' THEN 1 WHEN 'Medium' THEN 2 WHEN 'High' THEN 3 WHEN 'Urgent' THEN 4 ELSE 0 END, 'section', i.Section))
+        FROM (SELECT * FROM TaskTemplateItems WHERE TaskTemplateID = t.ID AND TrashedAt IS NULL ORDER BY SortOrder) i))) AS body
+      FROM TaskTemplates t WHERE t.TrashedAt IS NULL AND t.IsActive = 1 ORDER BY t.Name COLLATE NOCASE`,
+    tables: ['TaskTemplates', 'TaskTemplateItems'],
     bind: () => [],
     shape: 'rows',
   },
@@ -2307,11 +2312,11 @@ export const QUERIES = {
     bind: (p) => [p.key ?? ''],
     shape: 'row',
   },
-  // An episode's or a video's bookmarks: a time and a note (Moments with AtSeconds).
+  // An episode's or a video's bookmarks: a time and a note (Highlights with AtSeconds).
   'player.bookmarks': {
-    sql: `SELECT m.Key AS key, m.AtSeconds AS at, m.Note AS note, m.Quote AS quote FROM Moments m JOIN Items i ON i.ID = m.ItemID
+    sql: `SELECT m.Key AS key, m.AtSeconds AS at, m.Note AS note, m.Quote AS quote FROM Highlights m JOIN Items i ON i.ID = m.ItemID
       WHERE i.Key = ?1 AND m.TrashedAt IS NULL AND m.AtSeconds IS NOT NULL ORDER BY m.AtSeconds`,
-    tables: ['Moments', 'Items'],
+    tables: ['Highlights', 'Items'],
     bind: (p) => [p.key ?? ''],
     shape: 'rows',
   },
@@ -2524,8 +2529,8 @@ export const QUERIES = {
   // Your highlights and notes on one article, in the order you made them.
   'articles.moments': {
     sql: `SELECT m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.Anchor AS anchor, m.CreatedAt AS createdAt
-      FROM Moments m JOIN Items i ON i.ID = m.ItemID WHERE i.Key = ?1 AND m.TrashedAt IS NULL ORDER BY m.CreatedAt, m.ID`,
-    tables: ['Moments', 'Items'],
+      FROM Highlights m JOIN Items i ON i.ID = m.ItemID WHERE i.Key = ?1 AND m.TrashedAt IS NULL ORDER BY m.CreatedAt, m.ID`,
+    tables: ['Highlights', 'Items'],
     bind: (p) => [p.key ?? ''],
     shape: 'rows',
   },
@@ -2535,8 +2540,8 @@ export const QUERIES = {
     sql: `SELECT (SELECT count(*) FROM Items WHERE Section = 'Articles' AND ReadAt >= ?1) AS readSince,
         (SELECT coalesce(sum(a.WordCount), 0) FROM Items i JOIN ArticleDetails a ON a.ItemID = i.ID WHERE i.Section = 'Articles' AND i.ReadAt >= ?1) AS wordsSince,
         (SELECT coalesce(sum(Unread), 0) FROM TotalsSection WHERE Section = 'Articles') AS unread,
-        (SELECT count(DISTINCT m.ItemID) FROM Moments m JOIN Items i ON i.ID = m.ItemID WHERE i.Section = 'Articles' AND m.TrashedAt IS NULL) AS highlighted`,
-    tables: ['Items', 'ArticleDetails', 'TotalsSection', 'Moments'],
+        (SELECT count(DISTINCT m.ItemID) FROM Highlights m JOIN Items i ON i.ID = m.ItemID WHERE i.Section = 'Articles' AND m.TrashedAt IS NULL) AS highlighted`,
+    tables: ['Items', 'ArticleDetails', 'TotalsSection', 'Highlights'],
     bind: (p) => [p.since ?? 0],
     shape: 'row',
   },
@@ -2573,10 +2578,10 @@ export const QUERIES = {
 
   // My places (December 11): in your order.
   'places.list': {
-    sql: `SELECT p.Key AS key, p.Name AS name, p.Label AS label, p.Lat AS lat, p.Lon AS lon, p.Country AS country, p.Position AS position,
-        k.PlaceKey AS ref, k.PlaceID IS NOT NULL AS hasRefRow
-      FROM Places p LEFT JOIN PlaceKeys k ON k.PlaceID = p.ID ORDER BY p.Position, p.CreatedAt`,
-    tables: ['Places', 'PlaceKeys'],
+    sql: `SELECT p.Key AS key, p.Name AS name, p.Label AS label, p.Latitude AS lat, p.Longitude AS lon, p.Country AS country, p.SortOrder AS position,
+        p.PlaceKey AS ref, p.PlaceKey IS NOT NULL AS hasRefRow
+      FROM SavedPlaces p WHERE p.TrashedAt IS NULL ORDER BY p.SortOrder, p.CreatedAt`,
+    tables: ['SavedPlaces'],
     bind: () => [],
     shape: 'rows',
   },
@@ -2595,12 +2600,12 @@ export const QUERIES = {
     shape: 'rows',
   },
   'jobs.tracked': {
-    sql: `SELECT Key AS key, Title AS title, Company AS company, Location AS location, Url AS url, Pay AS pay, BoardJob AS boardJob,
-        Stage AS stage, StageAt AS stageAt, AppliedAt AS appliedAt, History AS history, NextStep AS nextStep, NextAt AS nextAt,
+    sql: `SELECT Key AS key, JobTitle AS title, Company AS company, Location AS location, JobURL AS url, Pay AS pay, BoardJob AS boardJob,
+        Status AS stage, StatusAt AS stageAt, AppliedAt AS appliedAt, Priority AS priority, NextStep AS nextStep, NextAt AS nextAt,
         Contact AS contact, Notes AS notes, CreatedAt AS createdAt,
         (SELECT json_group_array(json_object('stage', x.Status, 'at', x.ChangedAt)) FROM (SELECT Status, ChangedAt FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID ORDER BY ChangedAt) x) AS statuses,
         (SELECT count(*) FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID) AS statusRows
-      FROM JobApplications a ORDER BY COALESCE(StageAt, CreatedAt) DESC`,
+      FROM JobApplications a ORDER BY COALESCE(StatusAt, CreatedAt) DESC`,
     tables: ['JobApplications', 'ApplicationStatusHistory'],
     bind: () => [],
     shape: 'rows',
@@ -2608,8 +2613,8 @@ export const QUERIES = {
 
   // Products (December 11): newest first.
   'products.list': {
-    sql: `SELECT Key AS key, Url AS url, Title AS title, Store AS store, ImageUrl AS image, Price AS price, Currency AS currency, InStock AS inStock,
-        Lowest AS lowest, LowestAt AS lowestAt, History AS history, Target AS target, TargetToldAt AS toldAt, CheckedAt AS checkedAt, Problem AS problem, CreatedAt AS createdAt,
+    sql: `SELECT Key AS key, ProductURL AS url, Name AS title, Store AS store, ImageURL AS image, Price AS price, CurrencyCode AS currency, InStock AS inStock,
+        LowestPrice AS lowest, LowestPriceAt AS lowestAt, TargetPrice AS target, Status AS status, Notes AS notes, TargetToldAt AS toldAt, CheckedAt AS checkedAt, Problem AS problem, CreatedAt AS createdAt,
         (SELECT json_group_array(json_object('at', x.CreatedAt, 'price', x.Price)) FROM (SELECT CreatedAt, Price FROM ProductPrices WHERE ProductID = p.ID ORDER BY CreatedAt) x) AS prices,
         (SELECT count(*) FROM ProductPrices WHERE ProductID = p.ID) AS priceRows
       FROM Products p ORDER BY Position DESC, CreatedAt DESC`,
@@ -2620,9 +2625,14 @@ export const QUERIES = {
 
   // Watches (December 11): in your order.
   'watches.list': {
-    sql: `SELECT Key AS key, Kind AS kind, Name AS name, Target AS target, PausedAt AS pausedAt, Seen AS seen, Hits AS hits, CheckedAt AS checkedAt, CreatedAt AS createdAt
-      FROM Watches ORDER BY Position, CreatedAt`,
-    tables: ['Watches'],
+    // seen: what each has told, by DedupeKey; hits: the latest 20, newest first.
+    sql: `SELECT w.Key AS key, CASE w.WatchType WHEN 'Search' THEN 'Words' ELSE 'Weather' END AS kind, w.Name AS name, w.Rule AS target,
+        CASE WHEN w.IsActive = 0 THEN 1 END AS pausedAt, w.LastCheckedAt AS checkedAt, w.CreatedAt AS createdAt,
+        (SELECT json_group_array(h.DedupeKey) FROM WatchHits h WHERE h.WatchID = w.ID) AS seen,
+        (SELECT json_group_array(json_object('at', x.FoundAt, 'title', x.Summary, 'path', x.URL))
+          FROM (SELECT * FROM WatchHits h WHERE h.WatchID = w.ID AND h.TrashedAt IS NULL ORDER BY h.FoundAt DESC, h.ID DESC LIMIT 20) x) AS hits
+      FROM Watches w WHERE w.TrashedAt IS NULL ORDER BY w.Position, w.CreatedAt`,
+    tables: ['Watches', 'WatchHits'],
     bind: () => [],
     shape: 'rows',
   },
@@ -2676,12 +2686,12 @@ export const QUERIES = {
     sql: `SELECT m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.AtSeconds AS atSeconds, m.CreatedAt AS createdAt,
         i.Key AS itemKey, i.Title AS itemTitle, lower(coalesce(i.Section, s.Section)) AS section, s.Key AS sourceKey,
         coalesce(s.Name, (SELECT s2.Name FROM Sources s2 WHERE s2.ID = i.SourceID)) AS sourceName, json_extract(r.value, '$[2]') AS yearsAgo
-      FROM json_each(?1) r JOIN Moments m ON m.TrashedAt IS NULL AND m.CreatedAt >= json_extract(r.value, '$[0]') AND m.CreatedAt < json_extract(r.value, '$[1]')
+      FROM json_each(?1) r JOIN Highlights m ON m.TrashedAt IS NULL AND m.CreatedAt >= json_extract(r.value, '$[0]') AND m.CreatedAt < json_extract(r.value, '$[1]')
         LEFT JOIN Items i ON i.ID = m.ItemID LEFT JOIN Sources s ON s.ID = m.SourceID
       WHERE (coalesce(m.Quote, '') <> '' OR coalesce(m.Note, '') <> '')
         AND (i.ID IS NULL OR NOT i.InTrash) AND ${NOT_PRIVATE('i')} AND (s.ID IS NULL OR s.TrashedAt IS NULL)
       ORDER BY yearsAgo, m.CreatedAt, m.ID LIMIT ?2`,
-    tables: ['Moments', 'Items', 'Sources', 'Settings', 'Categories'],
+    tables: ['Highlights', 'Items', 'Sources', 'Settings', 'Categories'],
     bind: (p) => [JSON.stringify(p.days ?? []), p.limit ?? 5],
     shape: 'rows',
   },
@@ -2721,14 +2731,14 @@ export const QUERIES = {
   'journal.fromDay': {
     sql: `SELECT * FROM (SELECT 'Items' AS tbl, i.Key AS key, i.Title AS name, lower(i.Section) AS section,
           CASE WHEN i.FavoritedAt >= ?1 AND i.FavoritedAt < ?2 THEN 'favorite'
-            WHEN EXISTS (SELECT 1 FROM Moments m WHERE m.ItemID = i.ID AND m.TrashedAt IS NULL AND m.CreatedAt >= ?1 AND m.CreatedAt < ?2) THEN 'noted'
+            WHEN EXISTS (SELECT 1 FROM Highlights m WHERE m.ItemID = i.ID AND m.TrashedAt IS NULL AND m.CreatedAt >= ?1 AND m.CreatedAt < ?2) THEN 'noted'
             WHEN i.ReadAt >= ?1 AND i.ReadAt < ?2 THEN 'finished' ELSE 'partway' END AS why,
           max(coalesce(i.ReadAt, 0), coalesce(i.ProgressAt, 0), coalesce(i.FavoritedAt, 0)) AS at
         FROM Items i
         WHERE NOT i.InTrash AND i.Section <> 'Events' AND ${NOT_PRIVATE('i')}
           AND ((i.Progress > 0 AND ((i.ReadAt >= ?1 AND i.ReadAt < ?2) OR (i.ProgressAt >= ?1 AND i.ProgressAt < ?2)))
             OR (i.FavoritedAt >= ?1 AND i.FavoritedAt < ?2)
-            OR i.ID IN (SELECT m.ItemID FROM Moments m WHERE m.ItemID IS NOT NULL AND m.TrashedAt IS NULL AND m.CreatedAt >= ?1 AND m.CreatedAt < ?2))
+            OR i.ID IN (SELECT m.ItemID FROM Highlights m WHERE m.ItemID IS NOT NULL AND m.TrashedAt IS NULL AND m.CreatedAt >= ?1 AND m.CreatedAt < ?2))
           AND NOT EXISTS (SELECT 1 FROM JournalLinks l JOIN JournalEntries j ON j.ID = l.EntryID WHERE j.Key = ?3 AND l.TargetTable = 'Items' AND l.TargetKey = i.Key AND l.LinkedAt IS NOT NULL)
         ORDER BY at DESC LIMIT 16)
       UNION ALL SELECT * FROM (SELECT 'Items', i.Key, i.Title, 'events', 'going', e.StartsAt AS at
@@ -2743,7 +2753,7 @@ export const QUERIES = {
         WHERE t.TrashedAt IS NULL AND t.Status = 'Done' AND t.CompletedAt >= ?1 AND t.CompletedAt < ?2
           AND NOT EXISTS (SELECT 1 FROM JournalLinks l JOIN JournalEntries j ON j.ID = l.EntryID WHERE j.Key = ?3 AND l.TargetTable = 'Tasks' AND l.TargetKey = t.Key AND l.LinkedAt IS NOT NULL)
         ORDER BY t.CompletedAt DESC LIMIT 10)`,
-    tables: ['Items', 'Moments', 'EventDetails', 'EventDates', 'Tasks', 'JournalLinks', 'JournalEntries', 'Settings', 'Categories'],
+    tables: ['Items', 'Highlights', 'EventDetails', 'EventDates', 'Tasks', 'JournalLinks', 'JournalEntries', 'Settings', 'Categories'],
     bind: (p) => [p.start ?? 0, p.end ?? 0, p.key ?? '', allDayOf(p.start ?? 0), (allDayOf(p.start ?? 0) ?? 0) + 86_400_000],
     shape: 'rows',
   },

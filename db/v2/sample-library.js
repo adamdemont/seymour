@@ -75,7 +75,7 @@ export function buildLibrary(db, { items: ITEMS = 1000, sources: SOURCES = Math.
     else if (src.section === 'Videos') db.exec({ sql: 'INSERT INTO VideoDetails (ItemID, Platform, VideoID) VALUES (?, ?, ?)', bind: [id, 'YouTube', `v${n}`] });
     else db.exec({ sql: 'INSERT INTO ArticleDetails (ItemID, WordCount) VALUES (?, ?)', bind: [id, 900] });
     if (rand() < 0.2) db.exec({ sql: 'INSERT OR IGNORE INTO ItemTags (ItemID, TagID) VALUES (?, ?)', bind: [id, pick(tags)] });
-    if (rand() < 0.03) db.exec({ sql: 'INSERT INTO Moments (Key, Kind, ItemID, Quote) VALUES (?, ?, ?, ?)', bind: [`m${n}`, 'Highlight', id, words(12)] });
+    if (rand() < 0.03) db.exec({ sql: 'INSERT INTO Highlights (Key, Kind, ItemID, Quote) VALUES (?, ?, ?, ?)', bind: [`m${n}`, 'Highlight', id, words(12)] });
     if (rand() < 0.02) db.exec({ sql: 'INSERT INTO Tasks (Key, Title, FromItemID, DueAt) VALUES (?, ?, ?, ?)', bind: [`t${n}`, words(4), id, NOW + Math.floor(rand() * 30) * DAY] });
     if (n % 50 === 0) urls.push(url);
   }

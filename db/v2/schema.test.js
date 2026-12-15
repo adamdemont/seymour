@@ -56,7 +56,7 @@ const item = (/** @type {any} */ db, /** @type {number} */ id) => db.selectObjec
 
 test('version 2 loads, and says so', async () => {
   const db = await openLibrary();
-  assert.equal(db.selectValue('PRAGMA user_version'), 2);
+  assert.equal(db.selectValue('PRAGMA user_version'), 3);
   assert.equal(db.selectValue("SELECT count(*) FROM sqlite_schema WHERE type = 'table' AND name = 'Feeds'"), 0, 'nothing from version 1');
 });
 
@@ -202,8 +202,8 @@ test('search finds items by title, author, text and transcript, and notes and ta
   assert.deepEqual(hits('cafe'), [e], 'accents are ignored');
   db.exec({ sql: "UPDATE Items SET Title = 'Snapshots are not backups' WHERE ID = ?", bind: [a] });
   assert.deepEqual(hits('snapshots'), [a]);
-  const m = insert(db, 'Moments', { Key: key('m'), Kind: 'Highlight', ItemID: a, Quote: 'Test the restore monthly', Note: 'Do this' });
-  assert.deepEqual(db.selectValues("SELECT rowid FROM MomentSearch WHERE MomentSearch MATCH 'monthly'"), [m]);
+  const m = insert(db, 'Highlights', { Key: key('m'), Kind: 'Highlight', ItemID: a, Quote: 'Test the restore monthly', Note: 'Do this' });
+  assert.deepEqual(db.selectValues("SELECT rowid FROM HighlightSearch WHERE HighlightSearch MATCH 'monthly'"), [m]);
   const t = insert(db, 'Tasks', { Key: key('t'), Title: 'Set up a restore test', FromItemID: a });
   assert.deepEqual(db.selectValues("SELECT rowid FROM TaskSearch WHERE TaskSearch MATCH 'restore'"), [t]);
   db.exec({ sql: "UPDATE Tasks SET Title = 'Pick a drive' WHERE ID = ?", bind: [t] });
@@ -312,7 +312,7 @@ test('context: the same story, the same subject in other sections, your tasks an
   insert(db, 'ItemTags', { ItemID: me, TagID: backups });
   insert(db, 'ItemTags', { ItemID: tagged, TagID: backups });
   insert(db, 'Tasks', { Key: key('t'), Title: 'Price a UPS', FromItemID: me });
-  insert(db, 'Moments', { Key: key('m'), Kind: 'Note', ItemID: me, Note: 'Ask about runtime' });
+  insert(db, 'Highlights', { Key: key('m'), Kind: 'Note', ItemID: me, Note: 'Ask about runtime' });
 
   const ctx = contextFor(db, me, { perGroup: 3 });
   assert.deepEqual(ctx.alsoIn.map((r) => r.id), [crossPost]);
@@ -365,10 +365,10 @@ test('two devices merge version 2: details only for the item\'s own section, you
   const pk = await identityKey('Byline', 'r. hale');
   const people = [a.put('People', 'P', { Name: 'Rowan Hale' }), a.put('PersonIdentities', pk, { PersonID: 'P', Kind: 'Byline', Value: 'r. hale', Answer: 'Yes' })];
   const tasks = [a.put('Tasks', 'K1', { Title: 'Bring the kids', FromItemID: 'E' }), a.put('Tasks', 'K2', { Title: 'Check the time' }),
-    a.put('TaskBlockers', 'K1 K2', {})];
+    a.put('TaskDependencies', 'K1 K2', {})];
   b.receive([...people, ...tasks]);
   assert.equal(JSON.stringify(a.dump()), JSON.stringify(b.dump()));
-  assert.equal(b.db.selectValue('SELECT count(*) FROM TaskBlockers'), 1);
+  assert.equal(b.db.selectValue('SELECT count(*) FROM TaskDependencies'), 1);
 });
 
 /* ------------------------------------------------------------------ the doc */
@@ -384,7 +384,7 @@ test('docs/data-model.md names only tables and columns that exist, and describes
     return !tables.has(table) || !db.selectValues('SELECT name FROM pragma_table_xinfo(?)', [table]).includes(column);
   });
   assert.deepEqual(missing, []);
-  const undocumented = [...tables].filter((t) => !t.startsWith('sqlite') && !/^(Item|Moment|Task|Journal)Search_/.test(t) && !doc.includes(`\`${t}\``));
+  const undocumented = [...tables].filter((t) => !t.startsWith('sqlite') && !/^(Item|Highlight|Task|Journal)Search_/.test(t) && !doc.includes(`\`${t}\``));
   assert.deepEqual(undocumented, []);
 });
 

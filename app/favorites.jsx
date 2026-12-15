@@ -107,7 +107,7 @@ function WhyNote({ itemKey }) {
     if (note === saved.current) return;
     saved.current = note;
     const now = Date.now();
-    if (!note && why) library.change(store.trash('Moments', why.key, now));
+    if (!note && why) library.change(store.trash('Highlights', why.key, now));
     else if (why) library.change(store.noteMoment(why.key, null, note));
     else if (note) library.change(store.addMoment({ kind: WHY, itemKey, note, now }).changes);
   };

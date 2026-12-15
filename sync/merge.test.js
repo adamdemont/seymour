@@ -95,7 +95,7 @@ test('a source deleted for good while another device fetches it leaves its items
   const p1 = a.put('Items', 'P1', item('S', 1));
   b.receive([s, p1]);
   const t = b.put('Tags', 'T', tag('News'));
-  const tagged = b.put('SourceTags', 'S T', {});
+  const tagged = b.put('FeedTags', 'S T', {});
   const gone = a.del('Sources', 'S');
   const p2 = b.put('Items', 'P2', item('S', 2)); // fetched after the delete, before hearing of it
   a.receive([t, tagged, p2]);
@@ -105,7 +105,7 @@ test('a source deleted for good while another device fetches it leaves its items
   // Emptying the Trash deletes a source's items itself (db/v2/trash.js); a delete of the
   // source alone leaves them, as favorites must be.
   assert.deepEqual(rows(a, 'Items').map((r) => [r.key, r.SourceID]), [['P1', null], ['P2', null]]);
-  assert.equal(rows(a, 'SourceTags').length, 0, 'what needs the source goes with it');
+  assert.equal(rows(a, 'FeedTags').length, 0, 'what needs the source goes with it');
   assert.equal(rows(a, 'Tags').length, 1, 'the tag itself stays');
 });
 
@@ -329,7 +329,7 @@ test('tasks sync with their tags, and the item a task came from, deleted elsewhe
 
 test('a change for a table this version doesn\'t know is refused, not half-applied', async () => {
   const [a] = await devices(1);
-  assert.throws(() => a.receive([{ h: 'x', o: 'put', t: 'Highlights', k: 'H', v: {} }]), /newer version/);
+  assert.throws(() => a.receive([{ h: 'x', o: 'put', t: 'Holograms', k: 'H', v: {} }]), /newer version/);
   assert.throws(() => a.receive([{ h: 'x', o: 'set', t: 'Items', k: 'P', v: { Mystery: 1 } }]), /isn't in a group/);
 });
 

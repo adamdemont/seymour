@@ -4,12 +4,15 @@
 standard lists (topics, languages, currencies) and the live places data at `https://data.adamdemont.com`.
 Seymour uses it this way (decided December 15, 2026):
 
+- **Fully commons, no backward compatibility** (Adam, December 15). Only Adam uses Seymour so far, so a table
+  becomes commons' table outright, renamed and reshaped, and an update may start every library afresh.
+  The library format number (`PRAGMA user_version` in `db/v2/schema.sql`) goes up with such a change; a device
+  opening an older library deletes it and starts empty (`workers/library-host.js`). A sync folder written by an
+  older format stops with "newer version" until it's cleared.
 - **New tables start from commons.** Before writing a new table, look for it: `npm run commons -- list <word>`
   and `npm run commons -- show <Table>`. Build an app-specific table only for something truly unique to Seymour.
-- **The young See More tables move onto commons by adding commons tables beside them** (Places, Products,
-  Jobs). See "How young tables move" below.
-- **The established tables keep their names.** The feed core, Categories and Tags, Projects and Tasks, People,
-  Moments and every device-only table stay as they are; the table below records their commons match.
+- **The feed core keeps its names for now.** Sources and Items (commons' Feeds and Posts) are big enough to move
+  in a change of their own; the table below records every commons match.
 - **Never edit commons from here.** Something every app would need goes on the "Missing from commons" list at the
   end, for Adam to add there.
 
@@ -50,15 +53,19 @@ Column and table names stay as commons spells them. A synced table also needs it
   (commons' own SQL goes to `db/commons/` with `--dir`).
 - `commons.json` records the tables copied from commons (`ProductPrices`, `ApplicationStatusHistory`) and the
   Seymour tables that share a commons name (Tasks, Projects, People and so on), at the commons version last
-  reviewed. `npm run commons -- diff` then lists only what commons changed since. Commons has no command for
-  recording tables an app already had, so these entries were written by hand once; after this, only commons
-  changes the file (`upgrade` writes a migration we adapt by hand, as with `add`).
+  reviewed. `npm run commons -- diff` then lists only what commons changed since. `upgrade --dir db/commons`
+  records a review: its migration is kept in `db/commons/` for reference and adapted by hand, never applied.
+  `defaults` (keys, trash, ms-times: Seymour is offline-first and multi-device) makes every later `add` write
+  Seymour-shaped tables.
 - `npm run db:types` writes `db-types.ts`, a row type for every table.
-- `npm run db:check` reports about 230 errors, on purpose (December 15): Seymour's small cache and
-  link tables have no `ID`, and synced tables keep each column group's change stamp in the sync log instead of an
-  `UpdatedAt`. Adding the columns would break the rule that a table's columns never change once on devices. The
-  rules Seymour does share (PascalCase names, under 100 columns, no secrets) are checked by
-  `scripts/commons-migrations.test.js` in CI, where commons can't run.
+- `npm run db:check` passes with 131 allowed exceptions, each listed in `commons.json` with its reason (Adam,
+  December 15): Seymour's link, detail, cache and sync tables have no `ID` of their own, and synced tables keep
+  each column group's change stamp in the sync log instead of an `UpdatedAt`. Adding the columns would break the
+  rule that a table's columns never change once on devices. CI runs `check --ci` (it fails on any break not in
+  the list) when the `COMMONS_TOKEN` secret is set, and `scripts/commons-migrations.test.js` checks the shared
+  rules (PascalCase names, under 100 columns, no secrets) on every run.
+- `rebuild` and `switch` aren't needed: each device creates its tables from `db/v2/schema.sql`, so a table
+  is changed there and the library format goes up.
 
 After changing `db/v2/schema.sql`: `node scripts/commons-migrations.mjs`, `npm run db:types`, `npm run db:check`.
 
@@ -70,6 +77,22 @@ After changing `db/v2/schema.sql`: `node scripts/commons-migrations.mjs`, `npm r
   AccountBalances, Occupations and PersonOccupations. Seymour has no feature that needs them yet.
 - The Topics list is unchanged for Seymour: `core/topic-words.json` came out the same.
 
+### December 15 review (commons 1.5.1 to 1.12.1)
+
+Commons added all 13 things Seymour asked for. Seymour now uses each (library format 3, December 15):
+
+- Key, Trash and integer milliseconds: set as `defaults` for later adds.
+- Copied from commons, replacing Seymour's own: `Watches` and `WatchHits` (what a watch found is a row each),
+  `SavedPlaces` (replaces Places and PlaceKeys; `PlaceKey` holds the places data key), `Highlights`,
+  `HighlightTags` and `HighlightCards` (were Moments), `FeedTags` (was SourceTags), `TaskDependencies` (was
+  TaskBlockers), `Tasks.IsFavorite` and `Tasks.FavoritedAt` (was TaskFavorites), `TaskTemplates` and
+  `TaskTemplateItems` (was ProjectTemplates), `SavedViews` (TableName, Filters, Sort, Columns).
+- `Products`, `ProductPrices` and `JobApplications` take commons' column names (Name, ProductURL, ImageURL,
+  CurrencyCode, LowestPrice, TargetPrice; JobTitle, JobURL, Status, Priority). Their JSON `History` columns are
+  gone: `ProductPrices` and `ApplicationStatusHistory` are the only history.
+- "Declined" is a job status. Posts' MediaURL, MediaType and MediaSizeBytes: `EpisodeDetails.AudioURL`,
+  `AudioType` and `AudioBytes` until Items moves to Posts.
+
 ## Standard lists
 
 - **Topics** (IPTC Media Topics and the IAB Content Taxonomy): `core/topic-words.json`, made by
@@ -77,24 +100,6 @@ After changing `db/v2/schema.sql`: `node scripts/commons-migrations.mjs`, `npm r
   topic with the same name as each of your categories (December 15). It's loaded only on a source's page.
 - **Languages and currencies**: not copied. The browser's `Intl.DisplayNames` and `Intl.NumberFormat` already
   name every language and currency in the reader's own language.
-
-## How young tables move onto commons
-
-Each library is a SQLite file on each device, and devices sync changes by table and column name, so
-renaming a table or a column on devices that update at different times would break sync. Seymour
-moves onto commons by adding instead (December 15):
-
-1. The commons table is added under its commons name, beside the Seymour table it improves on
-   (`ProductPrices` beside `Products`, `ApplicationStatusHistory` beside `JobApplications`,
-   `PlaceKeys` for a place's key in the places data).
-2. New data is written to it from then on.
-3. Older data is copied in by the app when it first shows it, with keys built from the original
-   row and moment, so every device that copies makes the same rows and nothing is doubled.
-4. The older column (a JSON `History`) is still written for one more release, so a device that
-   hasn't updated yet keeps working; it can stop once every device has updated.
-
-Nothing is renamed and nothing is deleted. `DayCheckIns` already has commons' `MoodLog` columns
-(a day, mood and energy, 1 to 5), so it keeps its name.
 
 ## Seymour's tables and their commons match
 
@@ -107,25 +112,26 @@ Nothing is renamed and nothing is deleted. `DayCheckIns` already has commons' `M
 | Items, ItemBodies | Posts (Feeds) | Close: split in two so lists stay fast |
 | ArticleDetails, EventDetails, ThreadDetails, PostDetails, EpisodeDetails, VideoDetails | Posts | Partial: most section columns aren't in commons |
 | ItemTags | PostTags (Feeds) | Same |
-| SourceTags | none | Not in commons |
+| FeedTags | FeedTags (Feeds) | From commons |
 | Sources.Rules, MutedWords | FeedRules (Feeds) | Close |
 | UpNext, TagItemOrder | Lists, ListItems (Content) | Close |
-| SavedViews | none | Not in commons |
+| SavedViews | SavedViews (App Platform) | From commons (Filters holds the whole view) |
 | People | People (People) | Close |
 | PersonIdentities | none | Not in commons |
-| Moments, MomentTags | Notes (Content) | Close: highlights need Quote, Anchor, AtSeconds |
-| MomentCards | none | Not in commons |
+| Highlights, HighlightTags | Highlights (Content) | From commons, plus Seymour's notes and kinds |
+| HighlightCards | none | Not in commons |
 | ItemRatings, ItemViewings | Reviews (Content), PersonWorks (Entertainment) | Close |
-| Places, PlaceKeys | Localities (Geography, through the places API) | Places API since December 15; `PlaceKeys` holds each place's key |
-| Watches | none | Not in commons |
+| SavedPlaces | SavedPlaces (Geography; places API) | From commons |
+| Watches, WatchHits | Watches, WatchHits (Productivity) | From commons |
 | JobBoards | Organizations (Business), Feeds | Close: a company and its public jobs board |
 | JobSearches | JobSearches (Career) | Close: commons' Keywords and WorkArrangement are in `JobSearches.Query` |
-| JobApplications, ApplicationStatusHistory | JobApplications, ApplicationStatusHistory (Career) | `ApplicationStatusHistory` from commons since December 15; `JobApplications` close (Title, Url, Stage for JobTitle, JobURL, Status) |
-| Products, ProductPrices | Products, ProductPrices (Finances) | `ProductPrices` from commons since December 15; `Products` close (Url, Title, Target for ProductURL, Name, TargetPrice) |
+| JobApplications, ApplicationStatusHistory | JobApplications, ApplicationStatusHistory (Career) | From commons; Company and Location stay text (no Organizations table) |
+| Products, ProductPrices | Products, ProductPrices (Finances) | From commons, plus the last check (Price, Store, CheckedAt, Problem) |
 | Projects, ProjectOptions, ProjectGoals | Projects (Productivity) | Close |
 | Goals | Goals (Productivity) | Same |
 | Tasks, TaskEvents | Tasks, TaskCompletions, Reminders (Productivity) | Close |
-| TaskTags, TaskBlockers, TaskFavorites, ProjectTemplates | none | Not in commons |
+| TaskDependencies, TaskTemplates, TaskTemplateItems | same (Productivity) | From commons |
+| TaskTags | none | Not in commons |
 | ProjectTrips | Trips (Travel) | Close |
 | TaskHabits, HabitDays | Habits, HabitCheckIns (Habits) | Close |
 | TaskAmounts | RecurringTransactions (Finances) | Close |
@@ -140,19 +146,9 @@ the search indexes.
 
 ## Missing from commons
 
-For Adam to add to commons, since every local-first or multi-device app would need them:
+For Adam to add to commons. The first 13 were added in commons 1.12.1 (December 15). Open:
 
-1. A stable `Key` on every table, so rows match across devices and imports.
-2. Trash columns (`TrashedAt`) as a standard option.
-3. An option for integer UTC times (milliseconds).
-4. Watches: a saved "tell me when" rule and what it already told you.
-5. Saved places: a person's named spots (Home, Work) linked to a Locality.
-6. Highlights in Notes: Quote, Anchor and AtSeconds.
-7. Feeds: FeedTags, and post columns for podcast episodes, forum threads and social posts.
-8. Products: InStock and LowestPrice. Tasks: blockers, favorites and templates.
-9. SavedViews: a table's saved filters, sort and columns.
-10. Job stages: "Declined" (you turned down an offer) in JobApplications and ApplicationStatusHistory.
-11. Tools: `db:check` and `db:types` should skip a full-text index's own tables (`ItemSearch_data` and the like).
-12. Tools: a way to record tables an app already had (an "adopt" command), so `diff` can follow them. `diff` also
-    says "no commons.json" when the file is there but lists no tables.
-13. Tools: a way for `db:check` to skip a table that breaks a rule on purpose, with the reason.
+1. Tools: `upgrade` writes `ALTER TABLE Products ADD COLUMN InStock` though `diff` says the column is already in
+   the app.
+2. Tools: the `defaults` (keys, trash, ms-times) can only be set by an `add`; an app with nothing new to add has to
+   write them into commons.json by hand. `upgrade` and `adopt` could take the flags too.

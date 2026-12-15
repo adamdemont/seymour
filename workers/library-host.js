@@ -22,6 +22,8 @@ import { LocalFolder, rememberedFolder } from '../sync/folder.js';
 import { openSecrets } from '../security/secrets.js';
 
 /** @type {string} */ let SCHEMA = '';
+/** The library format this schema makes (its PRAGMA user_version). */
+let FORMAT = 0;
 /** @type {string} */ let POOL = 'seymour';
 /** @type {import('./library-ops.js').SchemaProfile | undefined} */ let PROFILE;
 // The library, its write-ahead log, and a snapshot going out and one coming in, with room.
@@ -49,6 +51,16 @@ async function retrying(fn, tries = 8) {
   throw error;
 }
 
+/** The library's file, hardened, in its locking and journal modes. @param {string} library */
+function openFile(library) {
+  const file = new pool.OpfsSAHPoolDb(`/${library}.db`);
+  harden(sqlite3, file);
+  file.exec('PRAGMA locking_mode = EXCLUSIVE');
+  file.selectValue('PRAGMA journal_mode = WAL');
+  file.exec('PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON');
+  return file;
+}
+
 /** @param {{ library?: string, record?: string }} args */
 async function open({ library = 'default', record = 'Normal' } = {}) {
   const t0 = performance.now();
@@ -57,14 +69,19 @@ async function open({ library = 'default', record = 'Normal' } = {}) {
   let attempts = 0;
   pool = await retrying(() => { attempts += 1; return sqlite3.installOpfsSAHPoolVfs({ name: POOL, initialCapacity: 8, ...SAFE_RETRIES }); });
   await pool.reserveMinimumCapacity(POOL_FILES);
-  db = new pool.OpfsSAHPoolDb(`/${library}.db`);
-  harden(sqlite3, db);
-  db.exec('PRAGMA locking_mode = EXCLUSIVE');
-  db.selectValue('PRAGMA journal_mode = WAL');
-  db.exec('PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON');
+  db = openFile(library);
+  // A library in an older format starts afresh (format 3, December 15: Seymour's tables moved
+  // onto commons, and Seymour has one tester, so there's no migration; docs/commons.md). Read
+  // after the locking mode: a WAL library can't be read without it in this VFS.
+  const was = Number(db.selectValue('PRAGMA user_version'));
+  if (was > 0 && was < FORMAT) {
+    db.close();
+    for (const end of ['', '-wal', '-journal']) pool.unlink(`/${library}.db${end}`);
+    db = openFile(library);
+  }
   registerPlainText(db);
-  // The schema is all CREATE IF NOT EXISTS, so running it brings any older library up to
-  // date; numbered migrations go here as they're needed (docs/data-model.md).
+  // The schema is all CREATE IF NOT EXISTS, so running it brings a library of this format up
+  // to date (docs/data-model.md).
   db.transaction(() => { db.exec(SCHEMA); });
   // The planner's statistics (Quality step 2): without them it can read every item for a
   // list an index answers in a moment. Brief, and only where they've gone stale.
@@ -242,6 +259,7 @@ async function wipe() {
  */
 export function hostLibrary({ schema, pool: poolName, profile }) {
   SCHEMA = schema;
+  FORMAT = Number(/PRAGMA user_version = (\d+)/.exec(schema)?.[1] ?? 0);
   POOL = poolName;
   PROFILE = profile;
   self.onmessage = onMessage;

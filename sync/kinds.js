@@ -6,10 +6,10 @@ export const KINDS = /** @type {const} */ (['reading', 'tasks', 'journal', 'sett
 
 /** @type {Record<string, string>} */
 const TABLES = {
-  Projects: 'tasks', Tasks: 'tasks', TaskTags: 'tasks', TaskBlockers: 'tasks', TaskFavorites: 'tasks', TaskAmounts: 'tasks', TaskHabits: 'tasks', HabitDays: 'tasks', TaskEvents: 'tasks',
-  ProjectOptions: 'tasks', ProjectTemplates: 'tasks', Goals: 'tasks', ProjectGoals: 'tasks', ProjectTrips: 'tasks',
+  Projects: 'tasks', Tasks: 'tasks', TaskTags: 'tasks', TaskDependencies: 'tasks', TaskAmounts: 'tasks', TaskHabits: 'tasks', HabitDays: 'tasks', TaskEvents: 'tasks',
+  ProjectOptions: 'tasks', TaskTemplates: 'tasks', TaskTemplateItems: 'tasks', Goals: 'tasks', ProjectGoals: 'tasks', ProjectTrips: 'tasks',
   JournalEntries: 'journal', JournalTags: 'journal', JournalLinks: 'journal', DayCheckIns: 'journal',
-  Settings: 'settings', Places: 'settings', Watches: 'settings', JobBoards: 'settings', JobSearches: 'settings', JobApplications: 'tasks', Products: 'settings',
+  Settings: 'settings', SavedPlaces: 'settings', Watches: 'settings', WatchHits: 'settings', JobBoards: 'settings', JobSearches: 'settings', JobApplications: 'tasks', Products: 'settings',
   UpNext: 'reading', ItemRatings: 'reading', ItemViewings: 'reading',
 };
 /** Your reading: what's read, played or watched, favorites and Done, and where you are. */

@@ -364,7 +364,7 @@ const toggle = (/** @type {string} */ t, /** @type {string} */ k, /** @type {boo
   ? [{ o: 'put', t, k, v: { CreatedAt: now, ...extra } }, { o: 'set', t, k, v: { present: true } }, ...(Object.keys(extra).length ? [{ o: 'set', t, k, v: extra }] : [])]
   : [{ o: 'set', t, k, v: { present: false } }]);
 export const tagItem = (/** @type {string} */ itemKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('ItemTags', `${itemKey} ${tagKey}`, on, now);
-export const tagSource = (/** @type {string} */ sourceKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('SourceTags', `${sourceKey} ${tagKey}`, on, now);
+export const tagSource = (/** @type {string} */ sourceKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('FeedTags', `${sourceKey} ${tagKey}`, on, now);
 /** A favorite's place in your order for a tag (its page's Mixed view). @param {string} tagKey @param {string} itemKey @param {string} position @param {boolean} exists */
 export const orderInTag = (tagKey, itemKey, position, exists, now = Date.now()) => (exists
   ? /** @type {Change[]} */ ([{ o: 'set', t: 'TagItemOrder', k: `${tagKey} ${itemKey}`, v: { Position: position } }])
@@ -396,11 +396,11 @@ export function watchedAgain(itemKey, at, now) {
 export const removeViewing = (key, at) => /** @type {Change[]} */ ([{ o: 'set', t: 'ItemViewings', k: key, v: { RemovedAt: at } }]);
 /* Remember this (3.5.4; added November 26). */
 /** A highlight or note to remember, first back on `dueAt` (tomorrow, here). @param {string} momentKey @param {number} dueAt @param {number} now */
-export const rememberMoment = (momentKey, dueAt, now) => toggle('MomentCards', momentKey, true, now, { GapDays: 0, DueAt: dueAt, Reps: 0, Lapses: 0, LastAt: null, PausedAt: null });
+export const rememberMoment = (momentKey, dueAt, now) => toggle('HighlightCards', momentKey, true, now, { GapDays: 0, DueAt: dueAt, Reps: 0, Lapses: 0, LastAt: null, PausedAt: null });
 /** An answer: the card as core/recall.js nextReview leaves it. @param {string} momentKey @param {{ gapDays: number, dueAt: number, reps: number, lapses: number, lastAt: number }} r */
-export const reviewMoment = (momentKey, r) => /** @type {Change[]} */ ([{ o: 'set', t: 'MomentCards', k: momentKey, v: { GapDays: r.gapDays, DueAt: r.dueAt, Reps: r.reps, Lapses: r.lapses, LastAt: r.lastAt } }]);
+export const reviewMoment = (momentKey, r) => /** @type {Change[]} */ ([{ o: 'set', t: 'HighlightCards', k: momentKey, v: { GapDays: r.gapDays, DueAt: r.dueAt, Reps: r.reps, Lapses: r.lapses, LastAt: r.lastAt } }]);
 /** Stop remembering it, or go on (at null). @param {string} momentKey @param {number | null} at */
-export const pauseMoment = (momentKey, at) => /** @type {Change[]} */ ([{ o: 'set', t: 'MomentCards', k: momentKey, v: { PausedAt: at } }]);
+export const pauseMoment = (momentKey, at) => /** @type {Change[]} */ ([{ o: 'set', t: 'HighlightCards', k: momentKey, v: { PausedAt: at } }]);
 /** Up next: position is a fractional index (between its neighbors). */
 export const queue = (/** @type {string} */ itemKey, /** @type {string | null} */ position, now = Date.now()) =>
   position == null ? toggle('UpNext', itemKey, false, now) : toggle('UpNext', itemKey, true, now, { Position: position });
@@ -499,7 +499,7 @@ export function addCategory(c) {
 /** A saved view (2.3.4): a search, or a table's filters, kept by name. @param {{ section: string, name: string, definition: any, position?: string, now: number }} v */
 export function addView(v) {
   const key = randomKey();
-  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'SavedViews', k: key, v: { Section: v.section, Name: v.name.trim(), Definition: JSON.stringify(v.definition),
+  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'SavedViews', k: key, v: { TableName: v.section, Name: v.name.trim(), Filters: JSON.stringify(v.definition),
     Position: v.position ?? '', CreatedAt: v.now } })] };
 }
 /** A tag (0.5.2), shared by items, sources, tasks, moments and journal entries. */
@@ -526,7 +526,7 @@ export function editTaxonomy(/** @type {'Categories' | 'Tags'} */ table, /** @ty
  */
 export function addMoment(m) {
   const key = randomKey();
-  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'Moments', k: key, v: {
+  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'Highlights', k: key, v: {
     Kind: m.kind, ItemID: m.itemKey ?? null, SourceID: m.sourceKey ?? null, Quote: m.quote ?? null, Note: m.note ?? null,
     Anchor: json(m.anchor), AtSeconds: m.atSeconds ?? null, Color: m.color ?? null, CreatedAt: m.now,
   } })] };
@@ -534,7 +534,7 @@ export function addMoment(m) {
 
 /** Your note on a moment changed (its quote stays as it was). */
 export const noteMoment = (/** @type {string} */ key, /** @type {string | null} */ quote, /** @type {string | null} */ note) =>
-  /** @type {Change[]} */ ([{ o: 'set', t: 'Moments', k: key, v: { Quote: quote, Note: note?.trim() || null } }]);
+  /** @type {Change[]} */ ([{ o: 'set', t: 'Highlights', k: key, v: { Quote: quote, Note: note?.trim() || null } }]);
 
 /**
  * A task (5.1): typed, or made from a post, a moment or a source's rule. Its history starts
@@ -549,7 +549,7 @@ export function addTask(t) {
     Title: t.title, Notes: t.notes ?? null, Status: t.status ?? 'Open', DueAt: t.dueAt ?? null, DueHasTime: bool(t.dueHasTime), StartAt: t.startAt ?? null,
     IsSomeday: bool(t.someday), Priority: t.priority ?? 0,
     EstimateMinutes: t.estimateMinutes ?? null, ProjectID: t.projectKey ?? null, ParentTaskID: t.parentKey ?? null, Position: t.position ?? '',
-    FromItemID: t.fromItemKey ?? null, FromMomentID: t.fromMomentKey ?? null, FromSourceID: t.fromSourceKey ?? null, CreatedAt: t.now,
+    FromItemID: t.fromItemKey ?? null, FromHighlightID: t.fromMomentKey ?? null, FromSourceID: t.fromSourceKey ?? null, CreatedAt: t.now,
   } }), ...taskEvent(key, 'Created', t.now)] };
 }
 /**
@@ -684,11 +684,17 @@ export function projectTrip(projectKey, v, exists, now) {
 }
 /** A project to the Trash, with its tasks (and theirs), so restoring it brings them back. @param {string} key @param {string[]} taskKeys @param {number} now */
 export const trashProject = (key, taskKeys, now) => trash('Projects', key, now, { Tasks: taskKeys });
+/** A task's priority, 0 to 4, as commons' TaskTemplateItems.Priority names it. */
+export const PRIORITY_NAMES = ['None', 'Low', 'Medium', 'High', 'Urgent'];
 /** A template made from a project: its sections and tasks, dated from today. @param {{ name: string, sections: string[], tasks: { title: string, dueAt?: number | null, priority?: number, section?: string | null }[] }} p @param {number} today @param {number} now */
 export function addTemplate(p, today, now) {
   const key = randomKey();
-  const body = { sections: p.sections, tasks: p.tasks.map((x) => ({ title: x.title, days: x.dueAt != null ? Math.round((x.dueAt - today) / 86_400_000) : null, priority: x.priority ?? 0, section: x.section ?? null })) };
-  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'ProjectTemplates', k: key, v: { Name: p.name, Body: JSON.stringify(body), CreatedAt: now } })] };
+  /** @type {Change[]} */ const changes = [{ o: 'put', t: 'TaskTemplates', k: key, v: { Name: p.name, Sections: JSON.stringify(p.sections), CreatedAt: now } }];
+  p.tasks.forEach((x, i) => changes.push({ o: 'put', t: 'TaskTemplateItems', k: `${key} ${i}`, v: {
+    TaskTemplateID: key, Name: x.title, Priority: PRIORITY_NAMES[x.priority ?? 0] ?? 'None', SortOrder: i, Section: x.section ?? null,
+    DueOffsetDays: x.dueAt != null ? Math.round((x.dueAt - today) / 86_400_000) : null, CreatedAt: now,
+  } }));
+  return { key, changes };
 }
 /**
  * A project from a template (4.3): its placeholders filled ("Trip to {where}"), each task
@@ -765,12 +771,12 @@ export function markHabit(taskKey, day, kind, exists, now) {
   const k = `${taskKey} ${day}`;
   return /** @type {Change[]} */ (exists ? [{ o: 'set', t: 'HabitDays', k, v: { Kind: kind } }] : [{ o: 'put', t: 'HabitDays', k, v: { TaskID: taskKey, Day: day, Kind: kind, CreatedAt: now } }]);
 }
-/** Favorite on a task (TaskFavorites, added in R8): the Favorites list. */
-export const favoriteTask = (/** @type {string} */ key, on = true, now = Date.now()) => toggle('TaskFavorites', key, on, now);
+/** Favorite on a task (commons' Tasks.IsFavorite): the Favorites list, newest first. */
+export const favoriteTask = (/** @type {string} */ key, on = true, now = Date.now()) => /** @type {Change[]} */ ([{ o: 'set', t: 'Tasks', k: key, v: { IsFavorite: on ? 1 : 0, FavoritedAt: on ? now : null } }]);
 /** Blocked by (5.1.2): `key` can't start until `blockerKey` is done. */
 export const blockTask = (/** @type {string} */ key, /** @type {string} */ blockerKey, on = true, now = Date.now()) => {
   if (key === blockerKey) throw new Error('A task can\'t block itself');
-  return toggle('TaskBlockers', `${key} ${blockerKey}`, on, now);
+  return toggle('TaskDependencies', `${key} ${blockerKey}`, on, now);
 };
 
 /* ------------------------------------------------------------------ movies and shows (R13) */

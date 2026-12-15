@@ -41,7 +41,7 @@ async function fillPlaceKey(place) {
   try {
     const r = await svc(`/api/svc/places/find?lat=${place.lat}&lon=${place.lon}`);
     const ref = store.placeRef(r?.results?.[0]?.ref);
-    if (ref) library.change(store.placeKey(place.key, ref, false, Date.now()));
+    if (ref) library.change(store.placeKey(place.key, ref));
   } catch { /* asked again the next time the app starts */ }
 }
 

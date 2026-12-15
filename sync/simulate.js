@@ -169,8 +169,8 @@ export function act(d, r, stats) {
     did('tag an item');
   } else if (roll < 72 && sources.length && tags.length) {
     const k = `${r.pick(sources)} ${r.pick(tags)}`;
-    if (known(d, 'SourceTags', k) || exists(d, 'SourceTags', k) || held(d, 'SourceTags', k)) d.set('SourceTags', k, { present: r.chance(0.5) });
-    else d.put('SourceTags', k, {});
+    if (known(d, 'FeedTags', k) || exists(d, 'FeedTags', k) || held(d, 'FeedTags', k)) d.set('FeedTags', k, { present: r.chance(0.5) });
+    else d.put('FeedTags', k, {});
     did('tag a source');
   } else if (roll < 75 && items.length) {
     const k = r.pick(items);

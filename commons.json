@@ -1,9 +1,14 @@
 {
-  "commons": "1.5.1",
+  "commons": "1.12.1",
+  "defaults": {
+    "keys": true,
+    "trash": true,
+    "msTimes": true
+  },
   "tables": {
     "ApplicationStatusHistory": {
       "group": "career",
-      "hash": "413857472205308a",
+      "hash": "ed5f947a6b366571",
       "omitted": []
     },
     "Categories": {
@@ -11,14 +16,28 @@
       "hash": "7f42a9106971775d",
       "omitted": []
     },
+    "FeedTags": {
+      "group": "feeds",
+      "hash": "fb8347fb12bc356d",
+      "omitted": [
+        "UserID"
+      ]
+    },
     "Goals": {
       "group": "productivity",
       "hash": "e8e597e2daf164ca",
       "omitted": []
     },
+    "Highlights": {
+      "group": "content",
+      "hash": "1411aec203886725",
+      "omitted": [
+        "UserID"
+      ]
+    },
     "JobApplications": {
       "group": "career",
-      "hash": "8050fb5d0fc65228",
+      "hash": "0b50866b012e5621",
       "omitted": []
     },
     "JobSearches": {
@@ -43,18 +62,34 @@
     },
     "ProductPrices": {
       "group": "finances",
-      "hash": "5486f3ad736e9bc5",
+      "hash": "da71867a631562b8",
       "omitted": []
     },
     "Products": {
       "group": "finances",
-      "hash": "fb06b6aad3a54ed6",
+      "hash": "0c37a80707606424",
       "omitted": []
     },
     "Projects": {
       "group": "productivity",
       "hash": "d3d3c929c678a0e4",
       "omitted": []
+    },
+    "SavedPlaces": {
+      "group": "geography",
+      "hash": "886c3c50b3251737",
+      "omitted": [
+        "UserID",
+        "LocalityID",
+        "AddressID"
+      ]
+    },
+    "SavedViews": {
+      "group": "app-platform",
+      "hash": "66734c696dd91be3",
+      "omitted": [
+        "UserID"
+      ]
     },
     "Settings": {
       "group": "core",
@@ -66,10 +101,649 @@
       "hash": "154549d293779eb6",
       "omitted": []
     },
+    "TaskDependencies": {
+      "group": "productivity",
+      "hash": "3ff670a77abfcb10",
+      "omitted": []
+    },
     "Tasks": {
       "group": "productivity",
-      "hash": "15e60fdadff5d496",
+      "hash": "91a87207edeaa441",
       "omitted": []
+    },
+    "TaskTemplateItems": {
+      "group": "productivity",
+      "hash": "e1a1abded8f05a57",
+      "omitted": []
+    },
+    "TaskTemplates": {
+      "group": "productivity",
+      "hash": "1f2aaa85857c5338",
+      "omitted": [
+        "UserID",
+        "CategoryID"
+      ]
+    },
+    "Watches": {
+      "group": "productivity",
+      "hash": "0faf53f2d9eb9e42",
+      "omitted": [
+        "UserID"
+      ]
+    },
+    "WatchHits": {
+      "group": "productivity",
+      "hash": "629e3e16dacf01df",
+      "omitted": [
+        "NotificationID"
+      ]
     }
-  }
+  },
+  "exceptions": [
+    {
+      "table": "ApplicationStatusHistory",
+      "rule": "updated-at",
+      "reason": "Sync keeps when each column group last changed in its log, so this table has no UpdatedAt; history rows are written once."
+    },
+    {
+      "table": "AppliedRequests",
+      "rule": "id",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "AppliedRequests",
+      "rule": "created-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "AppliedRequests",
+      "rule": "updated-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "ArticleDetails",
+      "rule": "id",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "ArticleDetails",
+      "rule": "created-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "ArticleDetails",
+      "rule": "updated-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "Conflicts",
+      "rule": "updated-at",
+      "reason": "Sync keeps when each column group last changed in its log, so this table has no UpdatedAt; history rows are written once."
+    },
+    {
+      "table": "EpisodeDetails",
+      "rule": "id",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "EpisodeDetails",
+      "rule": "created-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "EpisodeDetails",
+      "rule": "updated-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "EpisodePeople",
+      "rule": "id",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "EpisodePeople",
+      "rule": "created-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "EpisodePeople",
+      "rule": "updated-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "EventDates",
+      "rule": "id",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "EventDates",
+      "rule": "created-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "EventDates",
+      "rule": "updated-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "EventDetails",
+      "rule": "id",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "EventDetails",
+      "rule": "created-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "EventDetails",
+      "rule": "updated-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "HabitDays",
+      "rule": "updated-at",
+      "reason": "Sync keeps when each column group last changed in its log, so this table has no UpdatedAt; history rows are written once."
+    },
+    {
+      "table": "Imports",
+      "rule": "created-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "Imports",
+      "rule": "updated-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "ItemBodies",
+      "rule": "id",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "ItemBodies",
+      "rule": "created-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "ItemBodies",
+      "rule": "updated-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "ItemOutLinks",
+      "rule": "id",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "ItemOutLinks",
+      "rule": "created-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "ItemOutLinks",
+      "rule": "updated-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "ItemRatings",
+      "rule": "id",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "ItemRatings",
+      "rule": "updated-at",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "ItemTags",
+      "rule": "id",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "ItemTags",
+      "rule": "updated-at",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "ItemViewings",
+      "rule": "updated-at",
+      "reason": "Sync keeps when each column group last changed in its log, so this table has no UpdatedAt; history rows are written once."
+    },
+    {
+      "table": "Items",
+      "rule": "updated-at",
+      "reason": "Sync keeps when each column group last changed in its log, so this table has no UpdatedAt; history rows are written once."
+    },
+    {
+      "table": "JournalLinks",
+      "rule": "updated-at",
+      "reason": "Sync keeps when each column group last changed in its log, so this table has no UpdatedAt; history rows are written once."
+    },
+    {
+      "table": "JournalTags",
+      "rule": "id",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "JournalTags",
+      "rule": "updated-at",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "Logs",
+      "rule": "created-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "Logs",
+      "rule": "updated-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "HighlightCards",
+      "rule": "id",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "HighlightCards",
+      "rule": "updated-at",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "HighlightTags",
+      "rule": "id",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "HighlightTags",
+      "rule": "updated-at",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "PostDetails",
+      "rule": "id",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "PostDetails",
+      "rule": "created-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "PostDetails",
+      "rule": "updated-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "Problems",
+      "rule": "created-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "Problems",
+      "rule": "updated-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "ProductPrices",
+      "rule": "updated-at",
+      "reason": "Sync keeps when each column group last changed in its log, so this table has no UpdatedAt; history rows are written once."
+    },
+    {
+      "table": "ProjectGoals",
+      "rule": "id",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "ProjectGoals",
+      "rule": "updated-at",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "ProjectOptions",
+      "rule": "id",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "ProjectOptions",
+      "rule": "updated-at",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "ProjectTrips",
+      "rule": "id",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "ProjectTrips",
+      "rule": "updated-at",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "Requests",
+      "rule": "created-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "Requests",
+      "rule": "updated-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "SyncApplied",
+      "rule": "id",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncApplied",
+      "rule": "created-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncApplied",
+      "rule": "updated-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncClock",
+      "rule": "id",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncClock",
+      "rule": "created-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncClock",
+      "rule": "updated-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncHeld",
+      "rule": "id",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncHeld",
+      "rule": "created-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncHeld",
+      "rule": "updated-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncHeldIn",
+      "rule": "created-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncHeldIn",
+      "rule": "updated-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncOutbox",
+      "rule": "id",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncOutbox",
+      "rule": "created-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncOutbox",
+      "rule": "updated-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncSeen",
+      "rule": "id",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncSeen",
+      "rule": "created-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncSeen",
+      "rule": "updated-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncState",
+      "rule": "id",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncState",
+      "rule": "created-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncState",
+      "rule": "updated-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncWaiting",
+      "rule": "id",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncWaiting",
+      "rule": "created-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "SyncWaiting",
+      "rule": "updated-at",
+      "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
+    },
+    {
+      "table": "TagItemOrder",
+      "rule": "id",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "TagItemOrder",
+      "rule": "updated-at",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "TaskAmounts",
+      "rule": "id",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "TaskAmounts",
+      "rule": "updated-at",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "TaskEvents",
+      "rule": "updated-at",
+      "reason": "Sync keeps when each column group last changed in its log, so this table has no UpdatedAt; history rows are written once."
+    },
+    {
+      "table": "TaskHabits",
+      "rule": "id",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "TaskHabits",
+      "rule": "updated-at",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "TaskTags",
+      "rule": "id",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "TaskTags",
+      "rule": "updated-at",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "ThreadDetails",
+      "rule": "id",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "ThreadDetails",
+      "rule": "created-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "ThreadDetails",
+      "rule": "updated-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "ThreadPosts",
+      "rule": "id",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "ThreadPosts",
+      "rule": "created-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "ThreadPosts",
+      "rule": "updated-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "TitleCache",
+      "rule": "id",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "TitleCache",
+      "rule": "created-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "TitleCache",
+      "rule": "updated-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "TotalsCategory",
+      "rule": "id",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "TotalsCategory",
+      "rule": "created-at",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "TotalsCategory",
+      "rule": "updated-at",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "TotalsPaused",
+      "rule": "id",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "TotalsPaused",
+      "rule": "created-at",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "TotalsPaused",
+      "rule": "updated-at",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "TotalsSection",
+      "rule": "id",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "TotalsSection",
+      "rule": "created-at",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "TotalsSection",
+      "rule": "updated-at",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "TotalsSource",
+      "rule": "id",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "TotalsSource",
+      "rule": "created-at",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "TotalsSource",
+      "rule": "updated-at",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "TotalsTag",
+      "rule": "id",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "TotalsTag",
+      "rule": "created-at",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "TotalsTag",
+      "rule": "updated-at",
+      "reason": "Counts kept current by triggers, keyed by what they count; rebuilt from the library, never synced."
+    },
+    {
+      "table": "UndoRows",
+      "rule": "created-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "UndoRows",
+      "rule": "updated-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "UpNext",
+      "rule": "id",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "UpNext",
+      "rule": "updated-at",
+      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
+    },
+    {
+      "table": "VideoDetails",
+      "rule": "id",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "VideoDetails",
+      "rule": "created-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "VideoDetails",
+      "rule": "updated-at",
+      "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    }
+  ]
 }

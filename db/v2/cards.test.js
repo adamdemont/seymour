@@ -42,7 +42,7 @@ test('remembered on two devices: an answer on each, the review fields from one a
   const fromB = b.make(store.reviewMoment(m.key, nextReview({}, 'forgot', NOW + 1000)));
   a.receive(fromB);
   b.receive(fromA);
-  const row = (/** @type {any} */ d) => ({ ...d.db.selectObject('SELECT GapDays AS gap, Lapses AS lapses FROM MomentCards') });
+  const row = (/** @type {any} */ d) => ({ ...d.db.selectObject('SELECT GapDays AS gap, Lapses AS lapses FROM HighlightCards') });
   assert.deepEqual(row(a), row(b));
   assert.ok([JSON.stringify({ gap: 7, lapses: 0 }), JSON.stringify({ gap: 1, lapses: 1 })].includes(JSON.stringify(row(a))));
   assert.equal(JSON.stringify(a.dump()), JSON.stringify(b.dump()));
