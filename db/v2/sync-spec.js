@@ -371,6 +371,28 @@ export const SPEC = {
     groups: { what: g('RegistrationType'), dates: g('IssueDate', 'ExpirationDate'), cost: g('Cost'), link: g('DocumentURL'), trash: g('TrashedAt') },
     refs: { VehicleID: 'Vehicles' }, parents: ['VehicleID'],
   },
+  // Maintenance (commons): a home, its appliances, recurring jobs and the work done.
+  Homes: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), about: g('HomeType', 'Ownership', 'YearBuilt', 'SquareFeet', 'Bedrooms', 'Bathrooms'), dates: g('MoveInDate', 'MoveOutDate'), place: g('PlaceKey'), trash: g('TrashedAt') },
+  },
+  Appliances: {
+    key: 'Key', fixed: ['HomeID', 'CreatedAt'],
+    groups: { what: g('ApplianceType', 'ModelNumber', 'SerialNumber', 'InstalledDate'), manual: g('ManualURL'), filter: g('FilterSize'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { HomeID: 'Homes' }, parents: ['HomeID'],
+  },
+  MaintenanceSchedules: {
+    key: 'Key', fixed: ['HomeID', 'CreatedAt'],
+    groups: { what: g('Name', 'Instructions'), appliance: g('ApplianceID'), interval: g('IntervalDays', 'DueMonth', 'DueDay'), done: g('LastDoneDate', 'NextDueDate'), active: g('IsActive'), trash: g('TrashedAt') },
+    refs: { HomeID: 'Homes', ApplianceID: 'Appliances' }, parents: ['HomeID'],
+  },
+  MaintenanceLogs: {
+    key: 'Key', fixed: ['HomeID', 'CreatedAt'],
+    groups: {
+      what: g('Description', 'DoneDate', 'MaintenanceScheduleID', 'ApplianceID'), who: g('ProviderOrganizationID'), cost: g('Cost', 'CurrencyCode'), notes: g('Notes'), trash: g('TrashedAt'),
+    },
+    refs: { HomeID: 'Homes', ApplianceID: 'Appliances', MaintenanceScheduleID: 'MaintenanceSchedules', ProviderOrganizationID: 'Organizations' }, parents: ['HomeID'],
+  },
   // Bills (commons RecurringTransactions): what you pay, and when next.
   RecurringTransactions: {
     key: 'Key',
@@ -649,4 +671,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'ItemRatings', 'ItemViewings', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Homes', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Conflicts'];

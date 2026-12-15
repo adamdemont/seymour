@@ -240,3 +240,33 @@ test('commons vehicle tables: the same make and model named on two devices is on
   d.receive(a.make(c.trashRow('Vehicles', civic.key, T + 9)));
   assert.equal(d.db.selectValue('SELECT count(*) FROM Vehicles WHERE TrashedAt IS NULL'), 1);
 });
+
+test('commons home tables: a home with starter jobs; Done logs it and sets the next date (undo puts it back); an older log never moves a newer date back; a pro is an organization', async () => {
+  const h = await import('./store-home.js');
+  const [a, d] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const house = h.addHome({ name: 'Home', type: 'House', ownership: 'Own', yearBuilt: 1987, jobs: ['Replace the HVAC filter', 'Clean the gutters'] }, T);
+  const hvac = h.addAppliance({ homeKey: house.key, type: 'HVAC', filter: '16x25x1', installed: '2019-05' }, T);
+  d.receive(a.make([...house.changes, ...hvac.changes]));
+  assert.deepEqual(d.db.selectValues('SELECT Name FROM MaintenanceSchedules ORDER BY Name'), ['Clean the gutters', 'Replace the HVAC filter']);
+  const filterJob = d.db.selectObject("SELECT Key, IntervalDays, NextDueDate FROM MaintenanceSchedules WHERE Name LIKE 'Replace%'");
+  assert.deepEqual([filterJob.IntervalDays, filterJob.NextDueDate], [90, null]);
+  const job = { key: String(filterJob.Key), days: 90, lastDate: null, nextDate: null };
+  const done = h.logWork({ homeKey: house.key, description: 'Replace the HVAC filter', date: '2026-12-15', job, applianceKey: hvac.key, pro: { name: 'Cool Air Co', exists: false }, cost: 24.5 }, T + 1);
+  d.receive(a.make(done.changes));
+  assert.deepEqual(d.db.selectObject('SELECT LastDoneDate, NextDueDate FROM MaintenanceSchedules WHERE Key = ?', [job.key]), { LastDoneDate: '2026-12-15', NextDueDate: '2027-03-15' });
+  assert.deepEqual(d.db.selectObject('SELECT l.Cost, o.Name, a.FilterSize FROM MaintenanceLogs l JOIN Organizations o ON o.ID = l.ProviderOrganizationID JOIN Appliances a ON a.ID = l.ApplianceID'), { Cost: 24.5, Name: 'Cool Air Co', FilterSize: '16x25x1' });
+  const older = h.logWork({ homeKey: house.key, description: 'Replace the HVAC filter', date: '2026-09-01', job: { ...job, lastDate: '2026-12-15', nextDate: '2027-03-15' } }, T + 2);
+  d.receive(a.make(older.changes));
+  assert.equal(d.db.selectValue('SELECT NextDueDate FROM MaintenanceSchedules WHERE Key = ?', [job.key]), '2027-03-15');
+  d.receive(a.make(done.undo));
+  assert.deepEqual(d.db.selectObject('SELECT LastDoneDate, NextDueDate FROM MaintenanceSchedules WHERE Key = ?', [job.key]), { LastDoneDate: null, NextDueDate: null });
+  assert.equal(d.db.selectValue('SELECT count(*) FROM MaintenanceLogs WHERE TrashedAt IS NULL'), 1, 'the undone log is in the Trash');
+  // commons 1.22.0: a yearly job pinned to June 1 is due then, and done two days late it's due June 1 again, not a year later
+  const kit = h.addJob({ homeKey: house.key, name: 'Hurricane kit check', days: 365, month: 6, dueDay: 1 }, T + 3, '2026-12-15');
+  d.receive(a.make(kit.changes));
+  assert.deepEqual(d.db.selectObject('SELECT DueMonth, DueDay, NextDueDate FROM MaintenanceSchedules WHERE Key = ?', [kit.key]), { DueMonth: 6, DueDay: 1, NextDueDate: '2027-06-01' });
+  const late = h.logWork({ homeKey: house.key, description: 'Hurricane kit check', date: '2027-06-03', job: { key: kit.key, days: 365, month: 6, dueDay: 1, lastDate: null, nextDate: '2027-06-01' } }, T + 4);
+  d.receive(a.make(late.changes));
+  assert.equal(d.db.selectValue('SELECT NextDueDate FROM MaintenanceSchedules WHERE Key = ?', [kit.key]), '2028-06-01');
+  assert.equal(h.nextDue('2027-01-10', 365, 2, 30, 0), '2027-02-28', 'past the month end is its last day');
+});

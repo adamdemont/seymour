@@ -1,5 +1,5 @@
 {
-  "commons": "1.21.0",
+  "commons": "1.22.0",
   "defaults": {
     "keys": true,
     "trash": true,
@@ -10,6 +10,20 @@
       "group": "career",
       "hash": "740ca9ace4d13d6d",
       "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Appliances": {
+      "group": "home",
+      "hash": "26737f76cea69f2f",
+      "omitted": [
+        "RoomID",
+        "BelongingID",
+        "BrandID"
+      ],
       "options": {
         "keys": true,
         "trash": true,
@@ -114,6 +128,20 @@
         "UserID"
       ]
     },
+    "Homes": {
+      "group": "home",
+      "hash": "ba4ac987698ffc6d",
+      "omitted": [
+        "UserID",
+        "AddressID",
+        "AssetID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Interactions": {
       "group": "career",
       "hash": "aca564962acfce02",
@@ -178,6 +206,28 @@
       "group": "core",
       "hash": "b6ca1a566ea75f70",
       "omitted": []
+    },
+    "MaintenanceLogs": {
+      "group": "home",
+      "hash": "c82107a2f628c77d",
+      "omitted": [
+        "TransactionID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "MaintenanceSchedules": {
+      "group": "home",
+      "hash": "ac132f56d6a50cb4",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "OdometerReadings": {
       "group": "vehicles",

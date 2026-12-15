@@ -31,6 +31,7 @@ export default {
   'frame.help.about.tasks': 'Everything you mean to do. Quick add at the top reads a day, a time, !priority, #tag, ~estimate, @project and repeats from one line.',
   'frame.help.about.task': 'One task: when it’s due, how it repeats, its reminders, project, tags, notes and steps, and what it came from.',
   'frame.help.about.watches': 'What Seymour is watching for you: new titles with words you pick, and weather warnings for your places. Each tells you once, while Seymour is open.',
+  'frame.help.about.maintenance': 'Upkeep for your home: what’s due next, what was done and what it cost, and your appliances with their filter sizes and manuals.',
   'frame.help.about.vehicles': 'Your cars and other vehicles: mileage, service coming up, registration, and fuel economy from your fill-ups.',
   'frame.help.about.bills': 'The bills and subscriptions you pay: what’s due this week, what each costs a month and a year, and price changes coming.',
   'frame.help.about.contacts': 'The people you keep in touch with: when you last talked, and who to reach out to this week.',

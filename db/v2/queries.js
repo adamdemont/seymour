@@ -449,12 +449,16 @@ export const QUERIES = {
         UNION ALL SELECT 'Vehicles', v.Key, coalesce(v.Nickname, trim(coalesce(v.ModelYear, '') || ' ' || coalesce(md.Name, ''))), NULL, v.TrashedAt, 0 FROM Vehicles v LEFT JOIN VehicleModels md ON md.ID = v.VehicleModelID WHERE v.TrashedAt IS NOT NULL
         UNION ALL SELECT 'ServiceRecords', Key, ServiceType || ', ' || ServiceDate, NULL, TrashedAt, 0 FROM ServiceRecords WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'FuelLogs', Key, strftime('%Y-%m-%d', FilledAt / 1000, 'unixepoch'), NULL, TrashedAt, 0 FROM FuelLogs WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Homes', Key, Name, NULL, TrashedAt, 0 FROM Homes WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Appliances', Key, ApplianceType, NULL, TrashedAt, 0 FROM Appliances WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'MaintenanceSchedules', Key, Name, NULL, TrashedAt, 0 FROM MaintenanceSchedules WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'MaintenanceLogs', Key, Description || ', ' || DoneDate, NULL, TrashedAt, 0 FROM MaintenanceLogs WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'RecurringTransactions', Key, PayeeName, NULL, TrashedAt, 0 FROM RecurringTransactions WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Contacts', c.Key, p.Name, NULL, c.TrashedAt, 0 FROM Contacts c JOIN People p ON p.ID = c.PersonID WHERE c.TrashedAt IS NOT NULL
         UNION ALL SELECT 'Interactions', i.Key, p.Name || ', ' || i.InteractionDate, NULL, i.TrashedAt, 0 FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID WHERE i.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
-      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs'],
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs'],
     bind: () => [],
     shape: 'rows',
   },
@@ -507,13 +511,17 @@ export const QUERIES = {
         UNION ALL SELECT 6, 'VehicleRegistrations', Key FROM VehicleRegistrations WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'ServiceReminders', Key FROM ServiceReminders WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Vehicles', Key FROM Vehicles WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'MaintenanceLogs', Key FROM MaintenanceLogs WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'MaintenanceSchedules', Key FROM MaintenanceSchedules WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'Appliances', Key FROM Appliances WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Homes', Key FROM Homes WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Contacts', Key FROM Contacts WHERE TrashedAt < ?1
         UNION ALL SELECT 9, 'People', Key FROM People WHERE TrashedAt < ?1
         UNION ALL SELECT 10, 'Feeds', Key FROM Feeds WHERE TrashedAt < ?1
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'People', 'Feeds', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Homes', 'People', 'Feeds', 'Tags', 'Categories'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -2739,6 +2747,38 @@ export const QUERIES = {
     sql: `SELECT md.Key AS key, mk.Name AS make, md.Name AS model, md.VehicleType AS type FROM VehicleModels md JOIN VehicleMakes mk ON mk.ID = md.VehicleMakeID
       WHERE md.TrashedAt IS NULL ORDER BY mk.Name, md.Name`,
     tables: ['VehicleModels', 'VehicleMakes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Maintenance (redesign): homes, appliances, recurring jobs soonest first, and the work done.
+  'home.homes': {
+    sql: `SELECT Key AS key, Name AS name, HomeType AS type, Ownership AS ownership, YearBuilt AS yearBuilt, PlaceKey AS placeKey FROM Homes WHERE TrashedAt IS NULL ORDER BY CreatedAt`,
+    tables: ['Homes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'home.appliances': {
+    sql: `SELECT a.Key AS key, h.Key AS homeKey, a.ApplianceType AS type, a.ModelNumber AS model, a.InstalledDate AS installed, a.FilterSize AS filter, a.ManualURL AS manual, a.Notes AS notes,
+        (SELECT max(DoneDate) FROM MaintenanceLogs l WHERE l.ApplianceID = a.ID AND l.TrashedAt IS NULL) AS lastWork
+      FROM Appliances a JOIN Homes h ON h.ID = a.HomeID WHERE a.TrashedAt IS NULL AND h.TrashedAt IS NULL ORDER BY a.ApplianceType`,
+    tables: ['Appliances', 'Homes', 'MaintenanceLogs'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'home.jobs': {
+    sql: `SELECT j.Key AS key, h.Key AS homeKey, j.Name AS name, j.IntervalDays AS days, j.LastDoneDate AS lastDate, j.NextDueDate AS nextDate, j.Instructions AS instructions,
+        j.IsActive AS active, j.DueMonth AS month, j.DueDay AS dueDay, a.Key AS applianceKey, a.ApplianceType AS applianceType, a.FilterSize AS filter
+      FROM MaintenanceSchedules j JOIN Homes h ON h.ID = j.HomeID LEFT JOIN Appliances a ON a.ID = j.ApplianceID AND a.TrashedAt IS NULL
+      WHERE j.TrashedAt IS NULL AND h.TrashedAt IS NULL ORDER BY j.IsActive DESC, j.NextDueDate IS NULL, j.NextDueDate, j.Name COLLATE NOCASE`,
+    tables: ['MaintenanceSchedules', 'Homes', 'Appliances'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'home.logs': {
+    sql: `SELECT l.Key AS key, h.Key AS homeKey, l.Description AS description, l.DoneDate AS date, l.Cost AS cost, l.Notes AS notes, o.Name AS pro, a.ApplianceType AS applianceType
+      FROM MaintenanceLogs l JOIN Homes h ON h.ID = l.HomeID LEFT JOIN Organizations o ON o.ID = l.ProviderOrganizationID LEFT JOIN Appliances a ON a.ID = l.ApplianceID
+      WHERE l.TrashedAt IS NULL AND h.TrashedAt IS NULL ORDER BY l.DoneDate DESC, l.CreatedAt DESC LIMIT 500`,
+    tables: ['MaintenanceLogs', 'Homes', 'Organizations', 'Appliances'],
     bind: () => [],
     shape: 'rows',
   },

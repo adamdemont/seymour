@@ -347,6 +347,11 @@ sync, so it clears everywhere.
   `RecurringTransactions.NextDueDate`, `RecurringTransactions.IsAutoPay`, `RecurringTransactions.IsActive`), with
   `RecurringTransactions.RecurringType`, `RecurringTransactions.Notes`, `RecurringTransactions.NewAmount` and
   `RecurringTransactions.NewAmountDate` (set together). Marking one paid moves `NextDueDate` on.
+- Maintenance (commons): `Homes` (`Homes.Name`, `Homes.HomeType`, `Homes.Ownership`, `Homes.YearBuilt`, `Homes.PlaceKey`), `Appliances`
+  (`Appliances.ApplianceType`, `Appliances.FilterSize`, `Appliances.ManualURL`), `MaintenanceSchedules` (`MaintenanceSchedules.Name`,
+  `MaintenanceSchedules.IntervalDays`, `MaintenanceSchedules.DueMonth`, `MaintenanceSchedules.DueDay`, `MaintenanceSchedules.LastDoneDate`, `MaintenanceSchedules.NextDueDate`) and
+  `MaintenanceLogs` (`MaintenanceLogs.Description`, `MaintenanceLogs.DoneDate`, `MaintenanceLogs.Cost`,
+  `MaintenanceLogs.ProviderOrganizationID`). Doing a job logs it and sets its next due date.
 - Vehicles (commons): `VehicleMakes` and `VehicleModels` (`VehicleModels.VehicleType`), keyed by name; `Vehicles`
   (`Vehicles.ModelYear`, `Vehicles.Trim`, `Vehicles.Nickname`, `Vehicles.FuelType`, `Vehicles.LicensePlate`, `Vehicles.Status`);
   and, with each vehicle, `OdometerReadings` (`OdometerReadings.Odometer`), `ServiceRecords` (`ServiceRecords.ServiceType`,

@@ -26,6 +26,31 @@ export interface AchievementsRow {
   UpdatedAt: number;
 }
 
+/** Appliances. Major appliances and systems (HVAC, water heater). */
+export interface AppliancesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Homes. */
+  HomeID: number;
+  /** Options: Refrigerator, Dishwasher, Washer, Dryer, Oven, Microwave, HVAC, Furnace, Water Heater, Water Softener, Garage Door Opener, Generator, Pool Equipment, Other. */
+  ApplianceType: string;
+  ModelNumber: string | null;
+  SerialNumber: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  InstalledDate: string | null;
+  ManualURL: string | null;
+  /** e.g. 16x25x1. */
+  FilterSize: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** ApplicationStatusHistory. Every status change. */
 export interface ApplicationStatusHistoryRow {
   ID: number;
@@ -459,6 +484,34 @@ export interface HighlightsRow {
   UpdatedAt: number;
 }
 
+/** Homes. */
+export interface HomesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** e.g. Main House. */
+  Name: string;
+  /** Options: House, Apartment, Condo, Townhouse, Mobile Home, Other. */
+  HomeType: string | null;
+  /** Options: Own, Rent, Other. */
+  Ownership: string | null;
+  YearBuilt: number | null;
+  SquareFeet: number | null;
+  Bedrooms: number | null;
+  Bathrooms: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  MoveInDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  MoveOutDate: string | null;
+  PlaceKey: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Imports. */
 export interface ImportsRow {
   ID: number;
@@ -712,6 +765,61 @@ export interface LogsRow {
   FeedID: number | null;
   PostID: number | null;
   ProblemID: number | null;
+}
+
+/** MaintenanceLogs. Work done (by you or a pro). */
+export interface MaintenanceLogsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Homes. */
+  HomeID: number;
+  /** Links to Appliances. */
+  ApplianceID: number | null;
+  /** Links to MaintenanceSchedules. */
+  MaintenanceScheduleID: number | null;
+  Description: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  DoneDate: string;
+  /** Links to Organizations. */
+  ProviderOrganizationID: number | null;
+  Cost: number | null;
+  CurrencyCode: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** MaintenanceSchedules. Recurring upkeep (change HVAC filter every 90 days). */
+export interface MaintenanceSchedulesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Homes. */
+  HomeID: number;
+  /** Links to Appliances. */
+  ApplianceID: number | null;
+  Name: string;
+  IntervalDays: number;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  LastDoneDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  NextDueDate: string | null;
+  Instructions: string | null;
+  /** 0 or 1. */
+  IsActive: number;
+  DueMonth: number | null;
+  DueDay: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
 }
 
 /** MutedWords. */
@@ -1963,6 +2071,7 @@ export interface WatchesRow {
 /** Every table, by name. */
 export interface Tables {
   Achievements: AchievementsRow;
+  Appliances: AppliancesRow;
   ApplicationStatusHistory: ApplicationStatusHistoryRow;
   AppliedRequests: AppliedRequestsRow;
   ArticleDetails: ArticleDetailsRow;
@@ -1986,6 +2095,7 @@ export interface Tables {
   HighlightCards: HighlightCardsRow;
   HighlightTags: HighlightTagsRow;
   Highlights: HighlightsRow;
+  Homes: HomesRow;
   Imports: ImportsRow;
   Interactions: InteractionsRow;
   Interests: InterestsRow;
@@ -2001,6 +2111,8 @@ export interface Tables {
   ListItems: ListItemsRow;
   Lists: ListsRow;
   Logs: LogsRow;
+  MaintenanceLogs: MaintenanceLogsRow;
+  MaintenanceSchedules: MaintenanceSchedulesRow;
   MutedWords: MutedWordsRow;
   OdometerReadings: OdometerReadingsRow;
   OfflineCopies: OfflineCopiesRow;

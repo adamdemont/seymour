@@ -788,7 +788,7 @@ test('Modules: every module by group with its switch and About page; turning one
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-modgroupcard');
   assert.deepEqual(await page.locator('.fr-modgroupcard h2').evaluateAll((els) => els.map((e) => e.firstChild?.nextSibling?.textContent)),
-    ['Career', 'Education', 'Entertainment', 'Finances', 'Government', 'Local', 'News', 'Personal', 'Planning', 'Travel']);
+    ['Career', 'Education', 'Entertainment', 'Finances', 'Government', 'Home', 'Local', 'News', 'Personal', 'Planning', 'Travel']);
   assert.equal(await page.locator('.fr-mod.is-coming').count(), 0, 'only modules that work are shown');
   assert.equal(await page.locator('.fr-panel .fr-g-local').count(), 0, 'no group until one of its modules is on');
   await page.locator('.fr-mod', { hasText: 'Weather' }).locator('input[role="switch"]').check();
@@ -3902,6 +3902,41 @@ test('Vehicles (December 15): off until turned on; a car with mileage and an oil
   await form.getByRole('combobox', { name: /^Status/ }).selectOption('Sold');
   await form.getByRole('button', { name: 'Save' }).click();
   await page.waitForSelector('.fr-vehicles__past summary:has-text("1 past vehicle")');
+  assert.deepEqual(errors, []);
+});
+
+test('Maintenance (December 15): off until turned on; a home with a starter job, Done sets the next date (Undo puts it back), an appliance with its filter, a repair by a pro in History', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/maintenance');
+  await page.waitForSelector('.fr-empty:has-text("Maintenance is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("Start with your home")');
+  await page.getByRole('button', { name: 'Add your home' }).click();
+  let form = page.getByRole('dialog', { name: 'Add your home' });
+  await form.getByLabel('Year built (optional)').fill('1987');
+  await form.getByLabel(/Replace the HVAC filter, every 3 months/).check();
+  await form.getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Replace the HVAC filter"):has-text("Not started")');
+  await page.getByText('Home, house, built 1987. Nothing due this week.').waitFor();
+  await page.getByRole('button', { name: 'Mark Replace the HVAC filter done today' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Logged Replace the HVAC filter. Next due")');
+  await page.waitForSelector('.fr-resume__row:has-text("Replace the HVAC filter"):has-text("In 90 days")');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Replace the HVAC filter"):has-text("Not started")');
+  await page.locator('.fr-modtabs a', { hasText: 'Appliances' }).click();
+  await page.getByRole('button', { name: 'Add an appliance' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add an appliance' });
+  await form.getByLabel('Filter size (optional)').fill('16x25x1');
+  await form.getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Air conditioning (HVAC)"):has-text("Filter 16x25x1")');
+  await page.locator('.fr-modtabs a', { hasText: 'History' }).click();
+  await page.waitForSelector('.fr-empty:has-text("Nothing logged yet")');
+  await page.getByRole('button', { name: 'Log work done' }).click();
+  form = page.getByRole('dialog', { name: 'Log work done' });
+  await form.getByLabel('What was done').fill('Fixed the kitchen faucet');
+  await form.getByLabel('Who did it (optional)').fill('Ace Plumbing');
+  await form.getByLabel('Cost, $ (optional)').fill('140');
+  await form.getByRole('button', { name: 'Log it' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Fixed the kitchen faucet"):has-text("by Ace Plumbing"):has-text("$140.00")');
   assert.deepEqual(errors, []);
 });
 

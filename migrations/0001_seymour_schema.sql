@@ -2005,4 +2005,76 @@ CREATE INDEX IF NOT EXISTS OdometerByVehicle ON OdometerReadings (VehicleID, Odo
 CREATE INDEX IF NOT EXISTS ServiceByVehicle ON ServiceRecords (VehicleID, ServiceDate);
 CREATE INDEX IF NOT EXISTS FuelByVehicle ON FuelLogs (VehicleID, FilledAt);
 
-PRAGMA user_version = 14;
+-- Maintenance (Home; modules redesign, December 15): commons 1.21.0 Homes, Appliances,
+-- MaintenanceSchedules and MaintenanceLogs (PlaceKey, DueMonth and DueDay from 1.22.0). A job's
+-- NextDueDate is set when you do it (done date + IntervalDays, or the next DueMonth/DueDay) or when
+-- you pick one; empty means not started. A pro is an Organization.
+CREATE TABLE IF NOT EXISTS Homes (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  HomeType TEXT CHECK (HomeType IS NULL OR HomeType IN ('House', 'Apartment', 'Condo', 'Townhouse', 'Mobile Home', 'Other')),
+  Ownership TEXT CHECK (Ownership IS NULL OR Ownership IN ('Own', 'Rent', 'Other')),
+  YearBuilt INTEGER CHECK (YearBuilt IS NULL OR YearBuilt BETWEEN 1600 AND 2100),
+  SquareFeet INTEGER CHECK (SquareFeet IS NULL OR SquareFeet > 0),
+  Bedrooms REAL,
+  Bathrooms REAL,
+  MoveInDate TEXT CHECK (MoveInDate IS NULL OR MoveInDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  MoveOutDate TEXT CHECK (MoveOutDate IS NULL OR MoveOutDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  PlaceKey TEXT,                   -- commons 1.22.0: the town or county as a places key, never the street address
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Appliances (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  HomeID INTEGER NOT NULL REFERENCES Homes (ID) ON DELETE CASCADE,
+  ApplianceType TEXT NOT NULL CHECK (ApplianceType IN ('Refrigerator', 'Dishwasher', 'Washer', 'Dryer', 'Oven', 'Microwave', 'HVAC', 'Furnace', 'Water Heater', 'Water Softener', 'Garage Door Opener', 'Generator', 'Pool Equipment', 'Other')),
+  ModelNumber TEXT,
+  SerialNumber TEXT,
+  InstalledDate TEXT CHECK (InstalledDate IS NULL OR InstalledDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ManualURL TEXT,
+  FilterSize TEXT,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS MaintenanceSchedules (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  HomeID INTEGER NOT NULL REFERENCES Homes (ID) ON DELETE CASCADE,
+  ApplianceID INTEGER REFERENCES Appliances (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  IntervalDays INTEGER NOT NULL CHECK (IntervalDays BETWEEN 1 AND 3650),
+  LastDoneDate TEXT CHECK (LastDoneDate IS NULL OR LastDoneDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  NextDueDate TEXT CHECK (NextDueDate IS NULL OR NextDueDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Instructions TEXT,
+  IsActive INTEGER NOT NULL DEFAULT 1 CHECK (IsActive IN (0, 1)),
+  DueMonth INTEGER CHECK (DueMonth IS NULL OR DueMonth BETWEEN 1 AND 12), -- commons 1.22.0: pinned to a time of year
+  DueDay INTEGER CHECK (DueDay IS NULL OR DueDay BETWEEN 1 AND 31),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (DueDay IS NULL OR DueMonth IS NOT NULL)
+) STRICT;
+CREATE TABLE IF NOT EXISTS MaintenanceLogs (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  HomeID INTEGER NOT NULL REFERENCES Homes (ID) ON DELETE CASCADE,
+  ApplianceID INTEGER REFERENCES Appliances (ID) ON DELETE SET NULL,
+  MaintenanceScheduleID INTEGER REFERENCES MaintenanceSchedules (ID) ON DELETE SET NULL,
+  Description TEXT NOT NULL,
+  DoneDate TEXT NOT NULL CHECK (DoneDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ProviderOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  Cost REAL CHECK (Cost IS NULL OR Cost >= 0),
+  CurrencyCode TEXT,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS MaintenanceLogsByDate ON MaintenanceLogs (DoneDate);
+
+PRAGMA user_version = 15;
