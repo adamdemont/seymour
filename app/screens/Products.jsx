@@ -14,11 +14,10 @@ import { Icon } from '../Icon.jsx';
 import { useWords } from '../words.js';
 import { permission, allow } from '../notify.js';
 import { money, storeOf, priceNumber } from '../product-price.js';
-import { readProduct, checkProduct } from '../products.js';
+import { readProduct, checkProduct, pricesOf } from '../products.js';
 import '../jobs.css';
 
 /** @typedef {import('../products.js').ProductRow} ProductRow */
-const json = (/** @type {string | null} */ s, /** @type {any} */ fallback) => { try { return s ? JSON.parse(s) : fallback; } catch { return fallback; } };
 const val = (/** @type {Event} */ e) => /** @type {HTMLInputElement} */ (e.currentTarget).value;
 const dayOf = (/** @type {number | null} */ at) => (at ? new Intl.DateTimeFormat(getFormatLocale(), { month: 'short', day: 'numeric' }).format(new Date(at)) : '');
 
@@ -108,7 +107,7 @@ function ProductCard({ p }) {
   const [busy, setBusy] = useState(false);
   // A target changed on another device shows here too.
   useEffect(() => { setTarget(p.target != null ? String(p.target) : ''); }, [p.target]);
-  const history = /** @type {{ at: number, price: number }[]} */ (json(p.history, []));
+  const history = pricesOf(p);
   const first = history[0]?.price ?? p.price;
   const m = (/** @type {number} */ n) => money(n, p.currency, locale);
   const change = p.price != null && first != null && first > 0 ? Math.round((p.price - first) / first * 100) : 0;

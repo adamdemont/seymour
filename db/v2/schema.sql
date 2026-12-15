@@ -799,6 +799,21 @@ CREATE TABLE IF NOT EXISTS Products (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
+-- Each price a product's page gave (December 15; commons' ProductPrices, docs/commons.md): one
+-- row per price kept, written once, keyed "<product key> <when>" so the same price copied on
+-- two devices is one row. Products.History (at most 200) is still written for devices on the
+-- older version; lists read this table, which keeps every price.
+CREATE TABLE IF NOT EXISTS ProductPrices (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<product key> <CreatedAt>"
+  ProductID INTEGER REFERENCES Products (ID) ON DELETE CASCADE,
+  Price REAL NOT NULL,             -- as Products.Price
+  CurrencyCode TEXT,               -- ISO 4217, when the page said
+  PriceDate TEXT NOT NULL CHECK (PriceDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'), -- the day, UTC
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) -- when the page gave it
+) STRICT;
+CREATE INDEX IF NOT EXISTS ProductPricesProduct ON ProductPrices (ProductID, CreatedAt);
+
 -------------------------------------------------------------------------------- Projects and Tasks
 
 CREATE TABLE IF NOT EXISTS Projects (

@@ -292,6 +292,12 @@ sync, so it clears everywhere.
   price it said (`Products.History`) and the lowest (`Products.Lowest`,
   `Products.LowestAt`), the price to tell you under (`Products.Target`,
   `Products.TargetToldAt`), and the last check (`Products.CheckedAt`, `Products.Problem`).
+- `ProductPrices` holds each price a product's page gave, one row each (added December 15;
+  commons' table, [commons.md](commons.md)): `ProductPrices.Price`, `ProductPrices.CurrencyCode`,
+  the day (`ProductPrices.PriceDate`) and the moment (`ProductPrices.CreatedAt`). Its key is the
+  product's and the moment's, so a product's older `Products.History`, copied on each device,
+  makes the same rows everywhere. `Products.History` is still written for devices on the
+  older version.
 
 ### Projects and Tasks
 
@@ -379,6 +385,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Watches` | name; target; paused; what it told you (seen, hits and when, together); position (its kind is fixed) |
 | `JobBoards` | company; position (which board is fixed) |
 | `Products` | about (title, store, picture); price (with stock, lowest, history, when checked and any problem, together); target; position (its page is fixed) |
+| `ProductPrices` | nothing: each is written once |
 | `JobSearches` | name; what it told you (seen, hits and when, together) (its search is fixed) |
 | `JobApplications` | the job (title, company, where, page and pay together); stage (with when, applied and history); next step; contact; notes |
 | `MomentCards` | review (gap, due, answers and lapses together), stopped, switched on and off |

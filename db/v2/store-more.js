@@ -109,8 +109,25 @@ export function addProduct(p) {
     Url: p.url, Title: cut(p.title, 300) ?? p.url, Store: cut(p.store, 120), ImageUrl: cut(p.image, 2000), Price: p.price, Currency: cut(p.currency, 3),
     InStock: p.inStock == null ? null : p.inStock ? 1 : 0, Lowest: p.price, LowestAt: p.now, History: JSON.stringify([{ at: p.now, price: p.price }]),
     Target: p.target ?? null, CheckedAt: p.now, Position: p.now, CreatedAt: p.now,
-  } }]) };
+  } }, productPrice(key, p.now, p.price, p.currency)]) };
 }
+/**
+ * One price a product's page gave (ProductPrices, December 15; commons' table), written
+ * once. Its key is the product's and the moment's, so a copy made on two devices is one row.
+ * @param {string} productKey @param {number} at @param {number} price @param {string | null | undefined} currency
+ */
+export const productPrice = (productKey, at, price, currency) => /** @type {Change} */ ({ o: 'put', t: 'ProductPrices', k: `${productKey} ${at}`, v: {
+  ProductID: productKey, Price: price, CurrencyCode: typeof currency === 'string' && /^[A-Za-z]{3}$/.test(currency) ? currency.toUpperCase() : null,
+  PriceDate: new Date(at).toISOString().slice(0, 10), CreatedAt: at,
+} });
+/**
+ * A product's History (December 11) as ProductPrices rows, for one made before December 15;
+ * every device makes the same rows, so it's safe to run on each.
+ * @param {string} productKey @param {{ at: number, price: number }[]} history @param {string | null} currency
+ */
+export const productPricesFrom = (productKey, history, currency) => /** @type {Change[]} */ (history
+  .filter((x) => Number.isFinite(x?.at) && Number.isFinite(x?.price))
+  .map((x) => productPrice(productKey, x.at, x.price, currency)));
 /**
  * What a check found: the price added to the history when it changed (or a day passed),
  * the lowest kept; or why there was no price.
@@ -127,7 +144,7 @@ export function productChecked(key, was, found, now) {
   return /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: {
     Price: found.price, Currency: cut(found.currency, 3), InStock: found.inStock == null ? null : found.inStock ? 1 : 0,
     Lowest: lower ? found.price : was.lowest, LowestAt: lower ? now : was.lowestAt, History: JSON.stringify(history), CheckedAt: now, Problem: null,
-  } }]);
+  } }, ...(history === was.history ? [] : [productPrice(key, now, found.price, found.currency)])]);
 }
 export const productTarget = (/** @type {string} */ key, /** @type {number | null} */ target) => /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: { Target: target, TargetToldAt: null } }]);
 export const productTold = (/** @type {string} */ key, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: { TargetToldAt: at } }]);

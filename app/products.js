@@ -17,7 +17,7 @@ import { productOf, refused, money } from './product-price.js';
 /** Four times a day. */
 export const EVERY = 6 * 3600_000;
 /** @typedef {{ key: string, url: string, title: string, store: string | null, image: string | null, price: number | null, currency: string | null, inStock: number | null,
- *   lowest: number | null, lowestAt: number | null, history: string | null, target: number | null, toldAt: number | null, checkedAt: number | null, problem: string | null, createdAt: number }} ProductRow */
+ *   lowest: number | null, lowestAt: number | null, history: string | null, target: number | null, toldAt: number | null, checkedAt: number | null, problem: string | null, createdAt: number, prices: string | null, priceRows: number }} ProductRow */
 
 /**
  * A page's product and price, or why there isn't one: refused (a store Seymour doesn't
@@ -53,11 +53,31 @@ export async function checkProduct(p, now = Date.now()) {
   return found;
 }
 
+/**
+ * A product tracked before December 15 keeps its prices in History; they're copied once
+ * into ProductPrices (commons' table), the same rows on every device.
+ * @param {ProductRow} p
+ */
+export function copyPrices(p) {
+  const history = json(p.history, []);
+  if (!Array.isArray(history) || history.length <= (p.priceRows ?? 0)) return;
+  const changes = store.productPricesFrom(p.key, history, p.currency);
+  if (changes.length) library.change(changes);
+}
+
+/** A product's prices, oldest first: ProductPrices, or History while it isn't copied yet. @param {ProductRow} p @returns {{ at: number, price: number }[]} */
+export function pricesOf(p) {
+  const rows = json(p.prices, []);
+  const history = json(p.history, []);
+  return Array.isArray(rows) && rows.length >= (Array.isArray(history) ? history.length : 0) ? rows : Array.isArray(history) ? history : [];
+}
+
 /** Every product not checked in six hours, one at a time. @param {number} [now] */
 export async function checkProducts(now = Date.now()) {
   if (!isOn('products') || library.state.value.open !== true || library.state.value.role !== 'leader') return;
   const rows = /** @type {ProductRow[]} */ (await library.query('products.list'));
   for (const p of rows) {
+    copyPrices(p);
     if (now - (p.checkedAt ?? 0) < EVERY) continue;
     try { await checkProduct(p, now); } catch (e) { console.warn('Products', e); }
   }

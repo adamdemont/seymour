@@ -12,8 +12,9 @@ Added December 11, 2026 (the "See More" plan). A section you turn on (`OPT_IN` i
 - Amazon (amazon.*, amzn.*, a.co) is refused before anything is asked: its terms forbid
   automated reads (Adam, December 11: no Amazon). Never affiliate links or ads.
 - Checked every 6 hours (four times a day) while Seymour is open, by the leader tab, from
-  `app/watches.js`'s five-minute loop. A price is added to `History` when it changes or a
-  day has passed; `Lowest` keeps the lowest. A check that finds no price keeps the last
+  `app/watches.js`'s five-minute loop. A price is kept when it changes or a day has passed,
+  as a `ProductPrices` row (commons' table, December 15) and in `History` (for devices on the
+  older version; a product's older `History` is copied to `ProductPrices` once); `Lowest` keeps the lowest. A check that finds no price keeps the last
   price and notes `Problem` (refused, unreachable, no-price).
 - Target: "Tell me when it's at or under". Told once (`TargetToldAt`), again only after the
   price went back over.

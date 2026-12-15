@@ -252,6 +252,14 @@ export const SPEC = {
       target: g('Target', 'TargetToldAt'), position: g('Position'),
     },
   },
+  // A product's prices (December 15; commons' ProductPrices): each written once.
+  ProductPrices: {
+    key: 'Key', // "<product key> <CreatedAt>"
+    fixed: ['ProductID', 'Price', 'CurrencyCode', 'PriceDate', 'CreatedAt'],
+    groups: {},
+    refs: { ProductID: 'Products' },
+    parents: ['ProductID'],
+  },
   Projects: {
     key: 'Key',
     fixed: ['CreatedAt'],
@@ -422,5 +430,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'PlaceKeys', 'Watches', 'JobBoards', 'JobSearches', 'JobApplications', 'Products', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'PlaceKeys', 'Watches', 'JobBoards', 'JobSearches', 'JobApplications', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

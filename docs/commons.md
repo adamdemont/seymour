@@ -30,7 +30,7 @@ npm run commons -- add MoodLog --dir db/commons   # commons' SQL, as commons wri
 | `DATETIME` text (UTC) | `INTEGER` milliseconds since 1970 (UTC), as every Seymour table |
 | `DATE` | `TEXT` `YYYY-MM-DD` with a `GLOB` check |
 | `BOOLEAN` | `INTEGER` 0 or 1 with a `CHECK` |
-| `DECIMAL(12,2)` money | `INTEGER` in the currency's smallest unit (cents) |
+| `DECIMAL(12,2)` money | the type of the Seymour column it sits beside: `REAL` for product prices (as `Products.Price`), cents for task amounts |
 | `ID` only | `ID` plus `Key TEXT NOT NULL UNIQUE` on every synced table (the same on every device) |
 | `UserID` | left out: one library belongs to one person |
 | deletes | `TrashedAt` where things go to the Trash |
@@ -76,7 +76,7 @@ Each library is a SQLite file on each device, and devices sync changes by table 
 | JobBoards | Organizations (Business), Feeds | Moving |
 | JobSearches | JobSearches (Career) | Moving |
 | JobApplications | JobApplications, ApplicationStatusHistory (Career) | Moving |
-| Products | Products, ProductPrices (Finances) | Moving |
+| Products, ProductPrices | Products, ProductPrices (Finances) | `ProductPrices` from commons since December 15; `Products` close (Url, Title, Target for ProductURL, Name, TargetPrice) |
 | Projects, ProjectOptions, ProjectGoals | Projects (Productivity) | Close |
 | Goals | Goals (Productivity) | Same |
 | Tasks, TaskEvents | Tasks, TaskCompletions, Reminders (Productivity) | Close |

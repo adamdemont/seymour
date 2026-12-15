@@ -2607,9 +2607,11 @@ export const QUERIES = {
   // Products (December 11): newest first.
   'products.list': {
     sql: `SELECT Key AS key, Url AS url, Title AS title, Store AS store, ImageUrl AS image, Price AS price, Currency AS currency, InStock AS inStock,
-        Lowest AS lowest, LowestAt AS lowestAt, History AS history, Target AS target, TargetToldAt AS toldAt, CheckedAt AS checkedAt, Problem AS problem, CreatedAt AS createdAt
-      FROM Products ORDER BY Position DESC, CreatedAt DESC`,
-    tables: ['Products'],
+        Lowest AS lowest, LowestAt AS lowestAt, History AS history, Target AS target, TargetToldAt AS toldAt, CheckedAt AS checkedAt, Problem AS problem, CreatedAt AS createdAt,
+        (SELECT json_group_array(json_object('at', x.CreatedAt, 'price', x.Price)) FROM (SELECT CreatedAt, Price FROM ProductPrices WHERE ProductID = p.ID ORDER BY CreatedAt) x) AS prices,
+        (SELECT count(*) FROM ProductPrices WHERE ProductID = p.ID) AS priceRows
+      FROM Products p ORDER BY Position DESC, CreatedAt DESC`,
+    tables: ['Products', 'ProductPrices'],
     bind: () => [],
     shape: 'rows',
   },
