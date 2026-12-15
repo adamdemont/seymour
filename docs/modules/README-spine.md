@@ -12,8 +12,9 @@ December 15; design round 1, choices C1 to C7).
 - **The registry** is app/modules/registry.js: one entry per module with its module group,
   its section (when it's built), its commons tables and the outside services it reads. Its
   words are in app/catalog/en-modules.js (`frame.mod.<id>.name`, `.what`; `frame.mod.need.<id>`).
-- **Module groups** (Read and watch, Plan, Work and learning, Places and travel, Money and
-  paperwork, Home and things, People and me) sort the panel, What changed and the Modules
+- **Module groups** (Career, Education, Entertainment, Finances, Food, Government, Health, Home,
+  Local, News, Personal, Planning, Technology, Travel: one word each, alphabetical; Adam, December 15)
+  sort the panel, What changed and the Modules
   screen. Each has a hue (`.fr-g-<group>` in app/frame.css), always shown with its name.
 
 ## Adding a module

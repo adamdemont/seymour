@@ -24,11 +24,11 @@ import '../modules.css';
 
 /** What a watch of each kind belongs to: its group, icon and module name. */
 const KIND = /** @type {Record<string, { group: string, icon: string, module: string }>} */ ({
-  Weather: { group: 'places', icon: 'weather', module: 'frame.section.weather' },
-  Words: { group: 'read', icon: 'bell', module: 'frame.screen.watches' },
-  Recall: { group: 'home', icon: 'warn', module: 'frame.mod.recalls.name' },
-  Status: { group: 'read', icon: 'bell', module: 'frame.mod.releases.name' },
-  Schedule: { group: 'plan', icon: 'events', module: 'frame.section.events' },
+  Weather: { group: 'local', icon: 'weather', module: 'frame.section.weather' },
+  Words: { group: 'news', icon: 'bell', module: 'frame.screen.watches' },
+  Recall: { group: 'government', icon: 'warn', module: 'frame.mod.recalls.name' },
+  Status: { group: 'technology', icon: 'bell', module: 'frame.mod.releases.name' },
+  Schedule: { group: 'planning', icon: 'events', module: 'frame.section.events' },
 });
 
 /** Everything since `since`, as one list, newest first. @param {number} since */
@@ -42,16 +42,16 @@ export function useChanges(since) {
       return { key: `hit:${h.key}`, at: h.at, group: k.group, icon: k.icon, module: t(k.module), title: h.title, meta: t('frame.mod.changed.watch', { name: h.watch }), to: h.path ?? '', open: t('frame.mod.open') };
     }),
     ...prices.map((p) => ({
-      key: `price:${p.key}`, at: p.at, group: 'money', icon: 'products', module: t('frame.section.products'),
+      key: `price:${p.key}`, at: p.at, group: 'finances', icon: 'products', module: t('frame.section.products'),
       title: t('frame.mod.changed.price', { title: p.title, price: money(p.price, p.currency, getFormatLocale()) }),
       meta: [p.store, p.target != null && p.price <= p.target ? t('frame.mod.changed.under') : ''].filter(Boolean).join(' · '), to: '/products', open: t('frame.mod.open'),
     })),
     ...jobs.map((j) => ({
-      key: `job:${j.key}`, at: j.at, group: 'work', icon: 'jobs', module: t('frame.section.jobs'),
+      key: `job:${j.key}`, at: j.at, group: 'career', icon: 'jobs', module: t('frame.section.jobs'),
       title: t('frame.mod.changed.job', { title: j.title, company: j.company || '…', stage: t(`frame.jobs.stage.${j.stage}`) }), meta: '', to: `/jobs/${j.key}`, open: t('frame.mod.open'),
     })),
     ...posts.map((p) => ({
-      key: `posts:${p.section}`, at: p.at, group: moduleOfSection(p.section)?.group ?? 'read', icon: p.section, module: t(`frame.section.${p.section}`),
+      key: `posts:${p.section}`, at: p.at, group: moduleOfSection(p.section)?.group ?? 'news', icon: p.section, module: t(`frame.section.${p.section}`),
       title: t('frame.mod.changed.posts', { n: p.n, section: t(`frame.section.${p.section}`) }), meta: '', to: `/${p.section}`, open: t('frame.mod.open'),
     })),
   ];

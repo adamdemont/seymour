@@ -788,12 +788,12 @@ test('Modules: every module by group with its switch and About page; turning one
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-modgroupcard');
   assert.deepEqual(await page.locator('.fr-modgroupcard h2').evaluateAll((els) => els.map((e) => e.firstChild?.nextSibling?.textContent)),
-    ['Read and watch', 'Plan', 'Work and learning', 'Places and travel', 'Money and paperwork', 'People and me']);
+    ['Career', 'Entertainment', 'Finances', 'Local', 'News', 'Personal', 'Planning']);
   assert.equal(await page.locator('.fr-mod.is-coming').count(), 0, 'only modules that work are shown');
-  assert.equal(await page.locator('.fr-panel .fr-g-places').count(), 0, 'no group until one of its modules is on');
+  assert.equal(await page.locator('.fr-panel .fr-g-local').count(), 0, 'no group until one of its modules is on');
   await page.locator('.fr-mod', { hasText: 'Weather' }).locator('input[role="switch"]').check();
   await page.waitForSelector('.fr-panel a[data-section="weather"]');
-  await page.locator('.fr-mod a', { hasText: 'Products' }).click();
+  await page.locator('.fr-mod a', { hasText: 'Shopping' }).click();
   await page.waitForSelector('.fr-module__about');
   assert.match(await page.locator('.fr-module__about').innerText(), /at most four times a day/);
   await page.locator('.fr-panel a[data-section="changed"]').click();
@@ -3598,7 +3598,7 @@ test('Sections you use (the module manager): a section switched off from its men
   assert.deepEqual(await off(), []);
   // Settings, Sections: Events off, then Undo.
   await page.evaluate(() => { history.pushState(null, '', '/settings/sections'); dispatchEvent(new PopStateEvent('popstate')); });
-  const events = page.locator('.fr-sections-on label', { hasText: 'Events' }).locator('input');
+  const events = page.locator('.fr-sections-on label', { hasText: 'Calendar' }).locator('input');
   await events.waitFor();
   assert.equal(await events.isChecked(), true);
   await events.uncheck();
@@ -4206,8 +4206,8 @@ test('Videos’ depth: chapters from a description, a sponsor read skipped when 
   for (const func of ['pauseVideo', 'seekTo', 'setPlaybackRate', 'loadModule']) assert.ok(sent.includes(func), func);
   // A premiere: Add to Events makes an occasion there.
   await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[2].key)}`, { waitUntil: 'networkidle' });
-  await page.locator('button', { hasText: 'Add to Events' }).click();
-  await page.waitForSelector('.fr-toast:has-text("Added to Events")');
+  await page.locator('button', { hasText: 'Add to Calendar' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added to Calendar")');
   assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('panel.sectionCounts', { now: Date.now(), todayEnd: Date.now() + 86_400_000 }).then((r) => r.find((x) => x.section === 'events')?.count)), 1);
   assert.deepEqual(errors, []);
   await context.close();
@@ -4581,7 +4581,7 @@ test('Add for Events: a public Google Calendar by its ID, the same events from t
   await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Harbor Jazz Night")');
   assert.match(await page.locator('dialog[open] .fr-rows__meta').innerText(), /The Pier Hall · \$15/);
   assert.match(await page.locator('dialog[open] .fr-setrow').innerText(), /Also follow Harbor Astronomy Club/);
-  await page.locator('dialog[open] button', { hasText: 'Add to Events' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Add to Calendar' }).click();
   await page.waitForSelector('dialog[open] :text("Added Harbor Jazz Night to Events.")');
   await page.locator('dialog[open] button', { hasText: 'Open it' }).click();
   await page.waitForSelector('h1#fr-title:has-text("Harbor Jazz Night")');
@@ -5195,8 +5195,8 @@ test('Social: a post\'s page with its conversation, earlier versions, link card 
   await page.locator('button', { hasText: 'Show earlier versions' }).click();
   await page.waitForFunction(() => document.querySelectorAll('.fr-post-page__versions li').length === 2);
   // A date in it, to Events.
-  await page.locator('.fr-reader__note button', { hasText: 'Add to Events' }).click();
-  await page.waitForSelector('[role="status"]:has-text("Added to Events")');
+  await page.locator('.fr-reader__note button', { hasText: 'Add to Calendar' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Added to Calendar")');
   // Its link, to Articles.
   await page.locator('button', { hasText: 'Also add to Articles' }).click();
   await page.waitForSelector('[role="status"]:has-text("Added to Articles")');
@@ -6166,7 +6166,7 @@ test('Saved: a tile per section opening its Favorites, Recent favorites with Don
   await page.waitForFunction(() => document.querySelectorAll('#fr-saved-recent + .fr-rows li').length === 4);
   const tile = (/** @type {string} */ name) => page.locator('.fr-tile', { hasText: name }).first().innerText();
   assert.match(await tile('Articles'), /3/);
-  assert.match(await tile('Events'), /1\s*Star party/);
+  assert.match(await tile('Calendar'), /1\s*Star party/);
   assert.match(await tile('Tasks'), /1\s*Clean the telescope/);
   assert.match(await page.locator('.fr-head__sub').innerText(), /^4 favorites across 2 sections · 0 done/);
   // Recent favorites, newest first.
