@@ -1674,8 +1674,8 @@ CREATE TABLE IF NOT EXISTS Organizations (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (ParentOrganizationID IS NULL OR ParentOrganizationID <> ID)
 ) STRICT;
--- A job or role you held (the Experience tab). Location and PlaceKey are Seymour's own until
--- commons has them (Adam: every job reads "Job title, Organization (Location)").
+-- A job or role you held (the Experience tab); every job reads "Job title, Organization (Location)"
+-- (Adam). Location, PlaceKey and WorkArrangement are commons 1.19.0; remote work keeps PlaceKey empty.
 CREATE TABLE IF NOT EXISTS PersonOrganizations (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
@@ -1687,7 +1687,8 @@ CREATE TABLE IF NOT EXISTS PersonOrganizations (
   StartDate TEXT CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
   EndDate TEXT CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
   Location TEXT,                   -- as you'd write it on a résumé: Tampa, FL or Remote
-  PlaceKey TEXT,                   -- the same place as a data.adamdemont.com key, when picked
+  PlaceKey TEXT,                   -- the same place as a data.adamdemont.com key, when picked; empty for remote work
+  WorkArrangement TEXT CHECK (WorkArrangement IS NULL OR WorkArrangement IN ('On-site', 'Hybrid', 'Remote')),
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -1728,8 +1729,9 @@ CREATE TABLE IF NOT EXISTS PersonEducation (
   GPAScale REAL,
   Honors TEXT,
   Description TEXT,
-  Location TEXT,                   -- Seymour's own until commons has it, as on PersonOrganizations
+  Location TEXT,                   -- as on PersonOrganizations (commons 1.19.0)
   PlaceKey TEXT,
+  WorkArrangement TEXT CHECK (WorkArrangement IS NULL OR WorkArrangement IN ('On-site', 'Hybrid', 'Remote')),
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -1824,4 +1826,35 @@ CREATE TABLE IF NOT EXISTS PersonCourses (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
-PRAGMA user_version = 11;
+-- Contacts (Personal; modules redesign, December 15): commons 1.18.1 Contacts and Interactions.
+-- A contact is a People row you keep in touch with; its key is "contact:<person key>", one
+-- per person. ReachOutEveryDays is Seymour's own (how often you'd like to be in touch) until
+-- commons has it. An interaction's PersonID empty = you.
+CREATE TABLE IF NOT EXISTS Contacts (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER NOT NULL REFERENCES People (ID) ON DELETE CASCADE,
+  Relationship TEXT NOT NULL CHECK (Relationship IN ('Friend', 'Family', 'Coworker', 'Client', 'Other')),
+  ReachOutEveryDays INTEGER CHECK (ReachOutEveryDays IS NULL OR ReachOutEveryDays BETWEEN 1 AND 3650),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Interactions (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  ContactPersonID INTEGER NOT NULL REFERENCES People (ID) ON DELETE CASCADE,
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  JobApplicationID INTEGER REFERENCES JobApplications (ID) ON DELETE SET NULL,
+  InteractionType TEXT CHECK (InteractionType IS NULL OR InteractionType IN ('Call', 'Email', 'Message', 'Meeting', 'Coffee', 'Event', 'Other')),
+  InteractionDate TEXT NOT NULL CHECK (InteractionDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (PersonID IS NULL OR PersonID <> ContactPersonID)
+) STRICT;
+CREATE INDEX IF NOT EXISTS InteractionsByContact ON Interactions (ContactPersonID, InteractionDate) WHERE TrashedAt IS NULL;
+
+PRAGMA user_version = 12;

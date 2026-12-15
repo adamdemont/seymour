@@ -332,16 +332,19 @@ sync, so it clears everywhere.
   `Organizations` (any organization, keyed by its name, `Organizations.Name`, with `Organizations.WebsiteURL` and the
   rest of commons' columns), jobs held in `PersonOrganizations` (`PersonOrganizations.JobTitle`,
   `PersonOrganizations.OrganizationID`, `PersonOrganizations.EmploymentType`, `PersonOrganizations.StartDate`,
-  `PersonOrganizations.EndDate`, `PersonOrganizations.Description`, and Seymour's own `PersonOrganizations.Location`
-  and `PersonOrganizations.PlaceKey` until commons has them), `Skills` and `PersonSkills` (`PersonSkills.Proficiency`,
+  `PersonOrganizations.EndDate`, `PersonOrganizations.Description`, `PersonOrganizations.Location`,
+  `PersonOrganizations.PlaceKey` and `PersonOrganizations.WorkArrangement`; remote work keeps PlaceKey empty), `Skills` and `PersonSkills` (`PersonSkills.Proficiency`,
   `PersonSkills.YearsOfExperience`), `Achievements` (`Achievements.AchievementType`, `Achievements.Name`, linked to a
   job or school), `Certifications` and `PersonCertifications` (`PersonCertifications.Status`,
   `PersonCertifications.IssueDate`, `PersonCertifications.ExpirationDate`; a renewal is a new row), and schools in
   `PersonEducation` (`PersonEducation.Credential`, `PersonEducation.OrganizationID`, `PersonEducation.StartDate`,
-  `PersonEducation.EndDate`, and Seymour's own `PersonEducation.Location` and `PersonEducation.PlaceKey`). They sync with the journal kind.
+  `PersonEducation.EndDate`, `PersonEducation.Location`, `PersonEducation.PlaceKey`, `PersonEducation.WorkArrangement`). They sync with the journal kind.
 - `Courses` (commons, offered by an organization: `Courses.Name`, `Courses.CourseURL`, `Courses.DurationHours`) and the
   ones you take in `PersonCourses` (`PersonCourses.Status`, `PersonCourses.StartDate`, `PersonCourses.CompletedDate`,
   and Seymour's own `PersonCourses.ProgressPercent` and `PersonCourses.NextStep`).
+- `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and Seymour's own
+  `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
+  `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).
 
 ### Projects and Tasks
 

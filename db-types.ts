@@ -136,6 +136,24 @@ export interface ConflictsRow {
   CreatedAt: number;
 }
 
+/** Contacts. People the user keeps in their address book. */
+export interface ContactsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number;
+  /** Options: Friend, Family, Coworker, Client, Other. */
+  Relationship: string;
+  ReachOutEveryDays: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Courses. */
 export interface CoursesRow {
   ID: number;
@@ -424,6 +442,32 @@ export interface ImportsRow {
   MadeAt: number;
   Made: string;
   UndoneAt: number | null;
+}
+
+/** Interactions. Networking log. */
+export interface InteractionsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** Links to People. */
+  ContactPersonID: number;
+  /** Links to Organizations. */
+  OrganizationID: number | null;
+  /** Links to JobApplications. */
+  JobApplicationID: number | null;
+  /** Options: Call, Email, Message, Meeting, Coffee, Event, Other. */
+  InteractionType: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  InteractionDate: string;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
 }
 
 /** Interests. Subjects a person follows (Gardening, Home repair, AI jobs), each tied to a topic or category and words to match. */
@@ -846,8 +890,12 @@ export interface PersonEducationRow {
   GPAScale: number | null;
   Honors: string | null;
   Description: string | null;
+  /** The place as written on a résumé, e.g. Tampa, FL or Online. */
   Location: string | null;
+  /** The same place as a data.adamdemont.com places key (locality:gn4174757, state:US-FL). Empty for online study or when unknown. */
   PlaceKey: string | null;
+  /** Options: On-site, Hybrid, Remote. How the study was attended; Remote for online programs. */
+  WorkArrangement: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -891,8 +939,12 @@ export interface PersonOrganizationsRow {
   StartDate: string | null;
   /** Date: 1985, 1985-09 or 1985-09-09. Empty while still there. */
   EndDate: string | null;
+  /** The place as written on a résumé, e.g. Tampa, FL or Remote. */
   Location: string | null;
+  /** The same place as a data.adamdemont.com places key (locality:gn4174757, state:US-FL). Empty for remote work or when unknown. */
   PlaceKey: string | null;
+  /** Options: On-site, Hybrid, Remote. */
+  WorkArrangement: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1688,6 +1740,7 @@ export interface Tables {
   Categories: CategoriesRow;
   Certifications: CertificationsRow;
   Conflicts: ConflictsRow;
+  Contacts: ContactsRow;
   Courses: CoursesRow;
   DayCheckIns: DayCheckInsRow;
   DeviceSettings: DeviceSettingsRow;
@@ -1704,6 +1757,7 @@ export interface Tables {
   HighlightTags: HighlightTagsRow;
   Highlights: HighlightsRow;
   Imports: ImportsRow;
+  Interactions: InteractionsRow;
   Interests: InterestsRow;
   ItemOutLinks: ItemOutLinksRow;
   ItemRatings: ItemRatingsRow;

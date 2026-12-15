@@ -238,7 +238,7 @@ export const SPEC = {
     fixed: ['CreatedAt'],
     groups: {
       person: g('PersonID'), org: g('OrganizationID'), title: g('JobTitle', 'EmploymentType'), about: g('Description'), dates: g('StartDate', 'EndDate'),
-      where: g('Location', 'PlaceKey'), trash: g('TrashedAt'),
+      where: g('Location', 'PlaceKey', 'WorkArrangement'), trash: g('TrashedAt'),
     },
     refs: { PersonID: 'People', OrganizationID: 'Organizations' },
     parents: ['PersonID', 'OrganizationID'],
@@ -261,7 +261,7 @@ export const SPEC = {
     fixed: ['CreatedAt'],
     groups: {
       person: g('PersonID'), org: g('OrganizationID'), credential: g('Credential'), dates: g('StartDate', 'EndDate', 'ExpectedEndDate'),
-      grades: g('GPA', 'GPAScale', 'Honors'), about: g('Description'), where: g('Location', 'PlaceKey'), trash: g('TrashedAt'),
+      grades: g('GPA', 'GPAScale', 'Honors'), about: g('Description'), where: g('Location', 'PlaceKey', 'WorkArrangement'), trash: g('TrashedAt'),
     },
     refs: { PersonID: 'People', OrganizationID: 'Organizations' },
     parents: ['PersonID', 'OrganizationID'],
@@ -311,6 +311,24 @@ export const SPEC = {
     },
     refs: { PersonID: 'People', CourseID: 'Courses' },
     parents: ['PersonID', 'CourseID'],
+  },
+  // Contacts (commons Contacts + Interactions): a contact is "contact:<person key>".
+  Contacts: {
+    key: 'Key',
+    fixed: ['PersonID', 'CreatedAt'],
+    groups: { relationship: g('Relationship'), cadence: g('ReachOutEveryDays'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People' },
+    parents: ['PersonID'],
+  },
+  Interactions: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: {
+      person: g('PersonID'), contact: g('ContactPersonID'), org: g('OrganizationID'), application: g('JobApplicationID'),
+      what: g('InteractionType', 'InteractionDate'), notes: g('Notes'), trash: g('TrashedAt'),
+    },
+    refs: { PersonID: 'People', ContactPersonID: 'People', OrganizationID: 'Organizations', JobApplicationID: 'JobApplications' },
+    parents: ['ContactPersonID'],
   },
   // Lists (redesign, commons Lists/ListItems): items go with their list.
   Lists: {
@@ -579,4 +597,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'ItemRatings', 'ItemViewings', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'Conflicts'];

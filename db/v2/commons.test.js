@@ -141,7 +141,7 @@ test('commons career tables: a job, a skill, an achievement and a certification 
   const c = await import('./store-career.js');
   const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
   const job = c.addJob({ title: 'Support Engineer', org: { name: 'Brightline', exists: false }, type: 'Full-time', start: '2022-03', location: 'Tampa, FL', placeKey: 'locality:gn4174757', about: 'Kept 40 clinics online.' }, T);
-  const job2 = c.addJob({ title: 'Help Desk Analyst', org: { name: '  brightline ', exists: true }, start: '2017', end: '2019-05', placeKey: null }, T + 1);
+  const job2 = c.addJob({ title: 'Help Desk Analyst', org: { name: '  brightline ', exists: true }, start: '2017', end: '2019-05', placeKey: 'locality:gn4174757', arrangement: 'Remote' }, T + 1);
   const skill = c.addSkill({ name: 'SQL', exists: false, level: 'Advanced', years: 4.25, have: false }, T);
   const ach = c.addAchievement({ type: 'Award', name: 'Support hero of the year', date: '2024-12', jobKey: job.key, url: 'javascript:x' }, T);
   const cert = c.addCertification({ name: 'A+', abbreviation: 'A+', issuer: { name: 'CompTIA', exists: false }, certExists: false, status: 'Earned', issued: '2024-03-02', expires: '2027-03-02' }, T);
@@ -149,6 +149,8 @@ test('commons career tables: a job, a skill, an achievement and a certification 
   assert.equal(b.db.selectValue('SELECT count(*) FROM Organizations'), 2, 'Brightline once, CompTIA once');
   assert.deepEqual(b.db.selectObject('SELECT p.JobTitle, o.Name, p.Location, p.PlaceKey, p.StartDate FROM PersonOrganizations p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.Key = ?', [job.key]),
     { JobTitle: 'Support Engineer', Name: 'Brightline', Location: 'Tampa, FL', PlaceKey: 'locality:gn4174757', StartDate: '2022-03' });
+  // commons 1.19.0: remote work keeps no place key and reads "Remote" when no location was typed
+  assert.deepEqual(b.db.selectObject('SELECT Location, PlaceKey, WorkArrangement FROM PersonOrganizations WHERE Key = ?', [job2.key]), { Location: 'Remote', PlaceKey: null, WorkArrangement: 'Remote' });
   assert.deepEqual(b.db.selectObject('SELECT Proficiency, YearsOfExperience FROM PersonSkills WHERE Key = ?', [skill.key]), { Proficiency: 'Advanced', YearsOfExperience: 4.3 });
   assert.deepEqual(b.db.selectObject('SELECT a.URL, p.JobTitle FROM Achievements a JOIN PersonOrganizations p ON p.ID = a.PersonOrganizationID WHERE a.Key = ?', [ach.key]), { URL: null, JobTitle: 'Support Engineer' });
   assert.equal(b.db.selectValue('SELECT ExpirationDate FROM PersonCertifications WHERE Key = ?', [cert.key]), '2027-03-02');

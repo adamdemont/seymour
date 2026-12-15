@@ -1,5 +1,5 @@
 {
-  "commons": "1.18.1",
+  "commons": "1.19.0",
   "defaults": {
     "keys": true,
     "trash": true,
@@ -30,6 +30,18 @@
       "group": "education",
       "hash": "435410c7fa2a36aa",
       "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Contacts": {
+      "group": "people",
+      "hash": "f56f06d4d82ecb9a",
+      "omitted": [
+        "UserID"
+      ],
       "options": {
         "keys": true,
         "trash": true,
@@ -88,6 +100,16 @@
       "omitted": [
         "UserID"
       ]
+    },
+    "Interactions": {
+      "group": "career",
+      "hash": "aca564962acfce02",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "Interests": {
       "group": "taxonomy",
@@ -199,7 +221,7 @@
     },
     "PersonEducation": {
       "group": "education",
-      "hash": "7f604cf258935109",
+      "hash": "e113524ae4e4e8b1",
       "omitted": [],
       "options": {
         "keys": true,
@@ -209,7 +231,7 @@
     },
     "PersonOrganizations": {
       "group": "people",
-      "hash": "3d555f8abf2a8daf",
+      "hash": "235b498d760e846d",
       "omitted": [
         "EstablishmentID",
         "DepartmentID"

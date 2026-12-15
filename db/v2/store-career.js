@@ -18,6 +18,14 @@ export const orgKey = (name) => `org:${norm(name)}`;
 /** A skill's key from its name. @param {string} name */
 export const skillKey = (name) => `skill:${norm(name)}`;
 
+export const WORK_ARRANGEMENTS = /** @type {const} */ (['On-site', 'Hybrid', 'Remote']);
+/** Where the work (or school) happens: remote keeps no place key, and says so when no location was typed.
+ * @param {{ location?: string | null, placeKey?: string | null, arrangement?: string | null }} x @param {string} remoteWord */
+function where(x, remoteWord) {
+  const WorkArrangement = oneOf(WORK_ARRANGEMENTS, x.arrangement, null);
+  const remote = WorkArrangement === 'Remote';
+  return { Location: cut(x.location, 200) ?? (remote ? remoteWord : null), PlaceKey: remote ? null : cut(x.placeKey, 80), WorkArrangement };
+}
 export const EMPLOYMENT_TYPES = /** @type {const} */ (['Full-time', 'Part-time', 'Contract', 'Internship', 'Freelance', 'Volunteer']);
 export const PROFICIENCIES = /** @type {const} */ (['Beginner', 'Intermediate', 'Advanced', 'Expert']);
 export const ACHIEVEMENT_TYPES = /** @type {const} */ (['Accomplishment', 'Award', 'Project', 'Publication', 'Patent']);
@@ -36,7 +44,7 @@ export function organization(o, now) {
   return { key, changes: o.exists ? [] : [{ o: 'put', t: 'Organizations', k: key, v: { Name: name, OrganizationType: cut(o.type, 60), WebsiteURL: https(o.website), CreatedAt: now } }] };
 }
 
-/** @typedef {{ title: string, org: { name: string, exists: boolean }, type?: string | null, start?: string | null, end?: string | null, location?: string | null, placeKey?: string | null, about?: string | null }} Job */
+/** @typedef {{ title: string, org: { name: string, exists: boolean }, type?: string | null, start?: string | null, end?: string | null, location?: string | null, placeKey?: string | null, arrangement?: string | null, about?: string | null }} Job */
 
 /** A job or role you held (Experience). @param {Job} j @param {number} now */
 export function addJob(j, now) {
@@ -44,7 +52,7 @@ export function addJob(j, now) {
   const key = randomKey();
   return { key, changes: /** @type {Change[]} */ ([...org.changes, { o: 'put', t: 'PersonOrganizations', k: key, v: {
     PersonID: null, OrganizationID: org.key, JobTitle: cut(j.title, 200), EmploymentType: oneOf(EMPLOYMENT_TYPES, j.type, null), Description: cut(j.about, 4000),
-    StartDate: date(j.start), EndDate: date(j.end), Location: cut(j.location, 200), PlaceKey: cut(j.placeKey, 80), CreatedAt: now,
+    StartDate: date(j.start), EndDate: date(j.end), ...where(j, 'Remote'), CreatedAt: now,
   } }]) };
 }
 /** Changes to a job; an organization named anew is made too. @param {string} key @param {Job} j @param {number} now */
@@ -52,7 +60,7 @@ export function editJob(key, j, now) {
   const org = organization(j.org, now);
   return /** @type {Change[]} */ ([...org.changes, { o: 'set', t: 'PersonOrganizations', k: key, v: {
     OrganizationID: org.key, JobTitle: cut(j.title, 200), EmploymentType: oneOf(EMPLOYMENT_TYPES, j.type, null), Description: cut(j.about, 4000),
-    StartDate: date(j.start), EndDate: date(j.end), Location: cut(j.location, 200), PlaceKey: cut(j.placeKey, 80),
+    StartDate: date(j.start), EndDate: date(j.end), ...where(j, 'Remote'),
   } }]);
 }
 
@@ -102,7 +110,7 @@ export function addCertification(c, now) {
 /** @param {string} issuerKey @param {string} name */
 export const certificationKey = (issuerKey, name) => `cert:${issuerKey.slice(4)}:${norm(name)}`;
 
-/** @typedef {{ school: { name: string, exists: boolean, website?: string | null }, credential: string, start?: string | null, end?: string | null, expected?: string | null, honors?: string | null, about?: string | null, location?: string | null, placeKey?: string | null }} Schooling */
+/** @typedef {{ school: { name: string, exists: boolean, website?: string | null }, credential: string, start?: string | null, end?: string | null, expected?: string | null, honors?: string | null, about?: string | null, location?: string | null, placeKey?: string | null, arrangement?: string | null }} Schooling */
 
 /** A school you went to (Schools). @param {Schooling} e @param {number} now */
 export function addEducation(e, now) {
@@ -110,7 +118,7 @@ export function addEducation(e, now) {
   const key = randomKey();
   return { key, changes: /** @type {Change[]} */ ([...school.changes, { o: 'put', t: 'PersonEducation', k: key, v: {
     PersonID: null, OrganizationID: school.key, Credential: cut(e.credential, 200) ?? 'Coursework', StartDate: date(e.start), EndDate: date(e.end),
-    ExpectedEndDate: date(e.expected), Honors: cut(e.honors, 200), Description: cut(e.about, 4000), Location: cut(e.location, 200), PlaceKey: cut(e.placeKey, 80), CreatedAt: now,
+    ExpectedEndDate: date(e.expected), Honors: cut(e.honors, 200), Description: cut(e.about, 4000), ...where(e, 'Online'), CreatedAt: now,
   } }]) };
 }
 /** Changes to a school entry. @param {string} key @param {Schooling} e @param {number} now */
@@ -118,7 +126,7 @@ export function editEducation(key, e, now) {
   const school = organization({ ...e.school, type: 'School' }, now);
   return /** @type {Change[]} */ ([...school.changes, { o: 'set', t: 'PersonEducation', k: key, v: {
     OrganizationID: school.key, Credential: cut(e.credential, 200) ?? 'Coursework', StartDate: date(e.start), EndDate: date(e.end), ExpectedEndDate: date(e.expected),
-    Honors: cut(e.honors, 200), Description: cut(e.about, 4000), Location: cut(e.location, 200), PlaceKey: cut(e.placeKey, 80),
+    Honors: cut(e.honors, 200), Description: cut(e.about, 4000), ...where(e, 'Online'),
   } }]);
 }
 

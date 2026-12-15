@@ -17,7 +17,7 @@ import { useWords } from '../words.js';
 import { ModuleTabs } from '../ModuleTabs.jsx';
 import { span, when } from '../partial-dates.js';
 
-/** @typedef {{ key: string, school: string, website: string | null, credential: string, start: string | null, end: string | null, expected: string | null, honors: string | null, about: string | null, location: string | null, placeKey: string | null }} School */
+/** @typedef {{ key: string, school: string, website: string | null, credential: string, start: string | null, end: string | null, expected: string | null, honors: string | null, about: string | null, location: string | null, placeKey: string | null, arrangement: string | null }} School */
 
 const val = (/** @type {Event} */ e) => /** @type {HTMLInputElement} */ (e.currentTarget).value;
 /** "University of South Florida (Tampa, FL)". @param {Pick<School, 'school' | 'location'>} s */
@@ -69,18 +69,19 @@ function SchoolForm({ open, entry, onClose }) {
   const [credential, setCredential] = useState(entry?.credential ?? '');
   const [location, setLocation] = useState(entry?.location ?? '');
   const [placeKey, setPlaceKey] = useState(entry?.placeKey ?? null);
+  const [arrangement, setArrangement] = useState(entry?.arrangement ?? '');
   const [start, setStart] = useState(entry?.start?.slice(0, 7) ?? '');
   const [end, setEnd] = useState(entry?.end?.slice(0, 7) ?? '');
   const [expected, setExpected] = useState(entry?.expected?.slice(0, 7) ?? '');
   const [honors, setHonors] = useState(entry?.honors ?? '');
   const [website, setWebsite] = useState('');
-  const reset = () => { setSchool(''); setCredential(''); setLocation(''); setPlaceKey(null); setStart(''); setEnd(''); setExpected(''); setHonors(''); setWebsite(''); };
+  const reset = () => { setSchool(''); setCredential(''); setLocation(''); setPlaceKey(null); setArrangement(''); setStart(''); setEnd(''); setExpected(''); setHonors(''); setWebsite(''); };
   const save = () => {
     const exists = orgs.some((o) => o.key === career.orgKey(school));
-    const e = { school: { name: school, exists, website }, credential, location, placeKey, start: start || null, end: end || null, expected: end ? null : expected || null, honors, about: entry?.about ?? null };
+    const e = { school: { name: school, exists, website }, credential, location, placeKey, arrangement: arrangement || null, start: start || null, end: end || null, expected: end ? null : expected || null, honors, about: entry?.about ?? null };
     const now = Date.now();
     library.change(entry ? career.editEducation(entry.key, e, now) : career.addEducation(e, now).changes);
-    say(t(entry ? 'frame.schools.saved' : 'frame.schools.added', { name: schoolName({ school: school.trim(), location: location.trim() }) }));
+    say(t(entry ? 'frame.schools.saved' : 'frame.schools.added', { name: schoolName({ school: school.trim(), location: location.trim() || (arrangement === 'Remote' ? 'Online' : '') }) }));
     if (!entry) reset();
     onClose();
   };
@@ -93,6 +94,12 @@ function SchoolForm({ open, entry, onClose }) {
       </Field>
       <Field label={t('frame.schools.credential')} wide>
         <input class="fr-input" type="text" value={credential} maxLength={200} required autoComplete="off" placeholder={t('frame.schools.credentialPlaceholder')} onInput={(e) => setCredential(val(e))} />
+      </Field>
+      <Field label={t('frame.schools.arrangement')}>
+        <select class="fr-select" value={arrangement} onChange={(e) => setArrangement(val(e))}>
+          <option value="">{t('frame.schools.arrangementNone')}</option>
+          {career.WORK_ARRANGEMENTS.map((x) => <option key={x} value={x}>{t(`frame.schools.arrangements.${x}`)}</option>)}
+        </select>
       </Field>
       <PlaceField id="fr-school-where" label={t('frame.schools.location')} value={location} placeKey={placeKey} onChange={(l, k) => { setLocation(l); setPlaceKey(k); }} />
       <Field label={t('frame.schools.start')}><input class="fr-input" type="month" value={start} onInput={(e) => setStart(val(e))} /></Field>

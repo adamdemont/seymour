@@ -18,7 +18,7 @@ import { useWords } from '../words.js';
 import { route } from '../router.js';
 import { ModuleTabs } from '../ModuleTabs.jsx';
 
-/** @typedef {{ key: string, title: string | null, org: string, orgKey: string, type: string | null, about: string | null, start: string | null, end: string | null, location: string | null, placeKey: string | null }} Job */
+/** @typedef {{ key: string, title: string | null, org: string, orgKey: string, type: string | null, about: string | null, start: string | null, end: string | null, location: string | null, placeKey: string | null, arrangement: string | null }} Job */
 /** @typedef {{ key: string, name: string, level: string | null, years: number | null, trashed: number }} Skill */
 /** @typedef {{ key: string, type: string, name: string, about: string | null, date: string | null, url: string | null, jobTitle: string | null, jobOrg: string | null }} Achievement */
 /** @typedef {{ key: string, certKey: string, name: string, abbr: string | null, issuer: string, status: string, credentialId: string | null, issued: string | null, expires: string | null, url: string | null }} Cert */
@@ -206,13 +206,14 @@ function JobForm({ open, job, onClose }) {
   const [end, setEnd] = useState(job?.end?.slice(0, 7) ?? '');
   const [location, setLocation] = useState(job?.location ?? '');
   const [placeKey, setPlaceKey] = useState(job?.placeKey ?? null);
+  const [arrangement, setArrangement] = useState(job?.arrangement ?? '');
   const [about, setAbout] = useState(job?.about ?? '');
-  const reset = () => { setTitle(''); setOrg(''); setType('Full-time'); setStart(''); setEnd(''); setLocation(''); setPlaceKey(null); setAbout(''); };
+  const reset = () => { setTitle(''); setOrg(''); setType('Full-time'); setStart(''); setEnd(''); setLocation(''); setPlaceKey(null); setArrangement(''); setAbout(''); };
   const save = () => {
-    const j = { title, org: { name: org, exists: has(org) }, type, start: start || null, end: end || null, location, placeKey, about };
+    const j = { title, org: { name: org, exists: has(org) }, type, start: start || null, end: end || null, location, placeKey, arrangement: arrangement || null, about };
     const now = Date.now();
     library.change(job ? career.editJob(job.key, j, now) : career.addJob(j, now).changes);
-    say(t(job ? 'frame.resume.saved' : 'frame.resume.added', { name: jobName({ title, org: org.trim(), location: location.trim() }) }));
+    say(t(job ? 'frame.resume.saved' : 'frame.resume.added', { name: jobName({ title, org: org.trim(), location: location.trim() || (arrangement === 'Remote' ? 'Remote' : '') }) }));
     if (!job) reset();
     onClose();
   };
@@ -223,6 +224,12 @@ function JobForm({ open, job, onClose }) {
       <Field label={t('frame.resume.org')}>
         <input class="fr-input" type="text" value={org} maxLength={200} required autoComplete="off" list="fr-orgs" onInput={(e) => setOrg(val(e))} />
         <datalist id="fr-orgs">{orgs.map((o) => <option key={o.key} value={o.name} />)}</datalist>
+      </Field>
+      <Field label={t('frame.resume.arrangement')}>
+        <select class="fr-select" value={arrangement} onChange={(e) => setArrangement(val(e))}>
+          <option value="">{t('frame.resume.arrangementNone')}</option>
+          {career.WORK_ARRANGEMENTS.map((x) => <option key={x} value={x}>{t(`frame.resume.arrangements.${x}`)}</option>)}
+        </select>
       </Field>
       <PlaceField id="fr-job-where" label={t('frame.resume.location')} value={location} placeKey={placeKey} onChange={(l, k) => { setLocation(l); setPlaceKey(k); }} />
       <Field label={t('frame.resume.type')}>

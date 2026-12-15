@@ -2653,7 +2653,7 @@ export const QUERIES = {
   // Résumé (redesign): jobs, current first, then newest; "Job title, Organization (Location)".
   'career.jobs': {
     sql: `SELECT p.Key AS key, p.JobTitle AS title, o.Name AS org, o.Key AS orgKey, p.EmploymentType AS type, p.Description AS about, p.StartDate AS start, p.EndDate AS end,
-        p.Location AS location, p.PlaceKey AS placeKey
+        p.Location AS location, p.PlaceKey AS placeKey, p.WorkArrangement AS arrangement
       FROM PersonOrganizations p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL
       ORDER BY p.EndDate IS NOT NULL, p.EndDate DESC, p.StartDate DESC`,
     tables: ['PersonOrganizations', 'Organizations'],
@@ -2662,7 +2662,7 @@ export const QUERIES = {
   },
   'career.schools': {
     sql: `SELECT p.Key AS key, o.Name AS school, o.WebsiteURL AS website, p.Credential AS credential, p.StartDate AS start, p.EndDate AS end, p.ExpectedEndDate AS expected,
-        p.Honors AS honors, p.Description AS about, p.Location AS location, p.PlaceKey AS placeKey
+        p.Honors AS honors, p.Description AS about, p.Location AS location, p.PlaceKey AS placeKey, p.WorkArrangement AS arrangement
       FROM PersonEducation p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL
       ORDER BY p.EndDate IS NOT NULL, coalesce(p.EndDate, p.ExpectedEndDate) DESC, p.StartDate DESC`,
     tables: ['PersonEducation', 'Organizations'],

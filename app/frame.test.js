@@ -3641,7 +3641,8 @@ test('Résumé (December 15): off until turned on; a job as "Job title, Organiza
     const form = page.getByRole('dialog', { name: 'Add a job' });
     await form.getByLabel('Job title').fill(title);
     await form.getByLabel('Organization').fill(org);
-    await form.getByLabel('Location').fill(where);
+    if (where === 'Remote') await form.getByRole('combobox', { name: /^Where you work/ }).selectOption('Remote'); // commons 1.19.0: Location reads "Remote", no place key
+    else await form.getByLabel('Location').fill(where);
     await form.getByLabel('Started').fill(start);
     if (end) await form.getByLabel('Ended').fill(end);
     await form.getByLabel('What you did').fill('Kept 40 clinics online\nWrote the help center');
@@ -3698,7 +3699,8 @@ test('Schools (December 15): off until turned on; a finished school and one in p
     const form = page.getByRole('dialog', { name: 'Add a school' });
     await form.getByLabel('School', { exact: true }).fill(school);
     await form.getByLabel('Degree, diploma or certificate').fill(cred);
-    await form.getByLabel('Location').fill(where);
+    if (where === 'Online') await form.getByRole('combobox', { name: /^How you attend/ }).selectOption('Remote');
+    else await form.getByLabel('Location').fill(where);
     await form.getByLabel('Started').fill(start);
     if (end) await form.getByLabel('Finished').fill(end);
     if (expected) await form.getByLabel('Expected to finish (optional)').fill(expected);
@@ -3706,8 +3708,8 @@ test('Schools (December 15): off until turned on; a finished school and one in p
   };
   await add('University of South Florida', 'B.S. Information Technology', 'Tampa, FL', '2013-08', '2017-05', '');
   await page.waitForSelector('.fr-resume__row:has-text("University of South Florida (Tampa, FL)"):has-text("Aug 2013 to May 2017")');
-  await add('Western Governors University', 'M.S. Cloud Computing', 'Remote', '2025-01', '', '2027-06');
-  await page.waitForSelector('.fr-resume__row:has-text("Western Governors University (Remote)"):has-text("expected Jun 2027")');
+  await add('Western Governors University', 'M.S. Cloud Computing', 'Online', '2025-01', '', '2027-06');
+  await page.waitForSelector('.fr-resume__row:has-text("Western Governors University (Online)"):has-text("expected Jun 2027")');
   await page.locator('.fr-resume__row', { hasText: 'South Florida' }).getByRole('button', { name: 'Change' }).click();
   await page.getByRole('dialog', { name: 'Change this school' }).getByLabel('Honors (optional)').fill('Cum laude');
   await page.getByRole('dialog', { name: 'Change this school' }).getByRole('button', { name: 'Save' }).click();
@@ -3723,7 +3725,7 @@ test('Schools (December 15): off until turned on; a finished school and one in p
   await form.getByRole('button', { name: 'Add it' }).click();
   await page.getByRole('button', { name: 'Copy as text' }).click();
   await page.waitForSelector('.fr-toast:has-text("Copied your résumé")');
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^EXPERIENCE\n\nSupport Engineer, Brightline\n\nEDUCATION\n\nM\.S\. Cloud Computing, Western Governors University \(Remote\)\nExpected Jun 2027\n\nB\.S\. Information Technology, University of South Florida \(Tampa, FL\)\nAug 2013 to May 2017\nCum laude/);
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^EXPERIENCE\n\nSupport Engineer, Brightline\n\nEDUCATION\n\nM\.S\. Cloud Computing, Western Governors University \(Online\)\nExpected Jun 2027\n\nB\.S\. Information Technology, University of South Florida \(Tampa, FL\)\nAug 2013 to May 2017\nCum laude/);
   assert.deepEqual(errors, []);
 });
 
