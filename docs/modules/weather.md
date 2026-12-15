@@ -9,9 +9,12 @@ holds it once turned on) and is offered in Getting started's last step.
 
 - Stored in the synced `Places` table ([data-model.md](../data-model.md)), sync kind
   Settings: a name you choose, the label the search found, coordinates to two decimals
-  (about a kilometer) and the country.
+  (about a kilometer) and the country. `PlaceKeys` keeps its key in commons' places data
+  (locality:gn…, postal:US-…), from the search, or filled in the first time Weather shows an
+  older place (December 15; [commons.md](../commons.md)).
 - Found by city, town or five-digit US ZIP code, or the town at "Use my location", through
-  the relay's `/api/svc/places/find` (OpenStreetMap Nominatim; cached a month). The device
+  the relay's `/api/svc/places/find` (commons' places data at data.adamdemont.com first,
+  OpenStreetMap Nominatim when it can't answer; cached a month). The device
   rounds its location before sending it; the browser is asked only when the button is tapped.
 - The first place is the `weather.place` setting, else the first by position.
 - Jobs (distance), Places (local news and events) and the daily briefing will read the

@@ -2573,9 +2573,10 @@ export const QUERIES = {
 
   // My places (December 11): in your order.
   'places.list': {
-    sql: `SELECT Key AS key, Name AS name, Label AS label, Lat AS lat, Lon AS lon, Country AS country, Position AS position
-      FROM Places ORDER BY Position, CreatedAt`,
-    tables: ['Places'],
+    sql: `SELECT p.Key AS key, p.Name AS name, p.Label AS label, p.Lat AS lat, p.Lon AS lon, p.Country AS country, p.Position AS position,
+        k.PlaceKey AS ref, k.PlaceID IS NOT NULL AS hasRefRow
+      FROM Places p LEFT JOIN PlaceKeys k ON k.PlaceID = p.ID ORDER BY p.Position, p.CreatedAt`,
+    tables: ['Places', 'PlaceKeys'],
     bind: () => [],
     shape: 'rows',
   },

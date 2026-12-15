@@ -689,6 +689,17 @@ CREATE TABLE IF NOT EXISTS Places (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
+-- A place's key in commons' places data (December 15; docs/commons.md): locality:gn4155995
+-- for a town, postal:US-33901 for a ZIP code, from the search that found it, so Weather, Jobs
+-- and Events can ask the places API about it. Kept beside Places, since a table's columns
+-- never change once it's on devices. A place found before December 15 gets its key the next
+-- time Weather shows it.
+CREATE TABLE IF NOT EXISTS PlaceKeys (
+  PlaceID INTEGER PRIMARY KEY REFERENCES Places (ID) ON DELETE CASCADE,
+  PlaceKey TEXT,                   -- empty = cleared
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT, WITHOUT ROWID;
+
 -- Watches (December 11; docs/modules/watches.md): "tell me when". A kind, what it watches
 -- (Target: {"place": key} for Weather's warnings, {"words": "...", "sections": [...]} for new
 -- titles with those words), and what it has already told you about, so each thing is told

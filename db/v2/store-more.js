@@ -8,11 +8,25 @@ import { randomKey } from '../keys.js';
 /**
  * A place of yours (My places, December 11): what you call it and where it is, kept to two
  * decimals (about a kilometer). Removing one deletes it.
- * @param {{ name: string, label?: string | null, lat: number, lon: number, country?: string | null, position?: number, now: number }} p
+ * Its key in commons' places data (ref) comes along when the search gave one.
+ * @param {{ name: string, label?: string | null, lat: number, lon: number, country?: string | null, ref?: string | null, position?: number, now: number }} p
  */
 export function addPlace(p) {
   const key = randomKey();
-  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'Places', k: key, v: { Name: p.name.trim().slice(0, 80) || (p.label ?? '').slice(0, 80), ...placeWhere(p), Position: p.position ?? p.now, CreatedAt: p.now } }]) };
+  const put = /** @type {Change} */ ({ o: 'put', t: 'Places', k: key, v: { Name: p.name.trim().slice(0, 80) || (p.label ?? '').slice(0, 80), ...placeWhere(p), Position: p.position ?? p.now, CreatedAt: p.now } });
+  const ref = placeRef(p.ref);
+  return { key, changes: /** @type {Change[]} */ ([put, ...(ref ? placeKey(key, ref, false, p.now) : [])]) };
+}
+/** A key from commons' places data, or null: locality:gn4155995, postal:US-33901. @param {unknown} ref */
+export const placeRef = (ref) => (typeof ref === 'string' && /^[a-z]+:[A-Za-z0-9._-]{1,60}$/.test(ref) ? ref : null);
+/**
+ * A place's key in commons' places data (PlaceKeys, December 15): set once its row exists,
+ * made the first time.
+ * @param {string} placeKey @param {string} ref @param {boolean} exists @param {number} now
+ */
+export function placeKey(placeKey, ref, exists, now) {
+  if (exists) return /** @type {Change[]} */ ([{ o: 'set', t: 'PlaceKeys', k: placeKey, v: { PlaceKey: ref } }]);
+  return /** @type {Change[]} */ ([{ o: 'put', t: 'PlaceKeys', k: placeKey, v: { CreatedAt: now, PlaceKey: ref } }, { o: 'set', t: 'PlaceKeys', k: placeKey, v: { present: true } }, { o: 'set', t: 'PlaceKeys', k: placeKey, v: { PlaceKey: ref } }]);
 }
 /** Where a place is, rounded. @param {{ label?: string | null, lat: number, lon: number, country?: string | null }} p */
 const placeWhere = (p) => ({ Label: p.label?.trim().slice(0, 200) || null, Lat: Math.round(p.lat * 100) / 100, Lon: Math.round(p.lon * 100) / 100,

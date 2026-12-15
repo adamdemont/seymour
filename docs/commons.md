@@ -71,7 +71,7 @@ Each library is a SQLite file on each device, and devices sync changes by table 
 | Moments, MomentTags | Notes (Content) | Close: highlights need Quote, Anchor, AtSeconds |
 | MomentCards | none | Not in commons |
 | ItemRatings, ItemViewings | Reviews (Content), PersonWorks (Entertainment) | Close |
-| Places | Localities (Geography, through the places API) | Moving |
+| Places, PlaceKeys | Localities (Geography, through the places API) | Places API since December 15; `PlaceKeys` holds each place's key |
 | Watches | none | Not in commons |
 | JobBoards | Organizations (Business), Feeds | Moving |
 | JobSearches | JobSearches (Career) | Moving |
