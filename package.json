@@ -25,7 +25,8 @@
     "screenshots": "node scripts/screenshots.mjs",
     "types": "tsc -p jsconfig.json",
     "check": "npm test && npm run types && npm run build",
-    "tokens": "node scripts/tokens.mjs"
+    "tokens": "node scripts/tokens.mjs",
+    "commons": "npx --yes github:adamdemont/commons"
   },
   "devDependencies": {
     "@preact/preset-vite": "2.10.6",

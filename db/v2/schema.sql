@@ -689,6 +689,17 @@ CREATE TABLE IF NOT EXISTS Places (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
+-- A place's key in commons' places data (December 15; docs/commons.md): locality:gn4155995
+-- for a town, postal:US-33901 for a ZIP code, from the search that found it, so Weather, Jobs
+-- and Events can ask the places API about it. Kept beside Places, since a table's columns
+-- never change once it's on devices. A place found before December 15 gets its key the next
+-- time Weather shows it.
+CREATE TABLE IF NOT EXISTS PlaceKeys (
+  PlaceID INTEGER PRIMARY KEY REFERENCES Places (ID) ON DELETE CASCADE,
+  PlaceKey TEXT,                   -- empty = cleared
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT, WITHOUT ROWID;
+
 -- Watches (December 11; docs/modules/watches.md): "tell me when". A kind, what it watches
 -- (Target: {"place": key} for Weather's warnings, {"words": "...", "sections": [...]} for new
 -- titles with those words), and what it has already told you about, so each thing is told
@@ -762,6 +773,20 @@ CREATE TABLE IF NOT EXISTS JobApplications (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
+-- Each stage a tracked job reached, and when (December 15; commons' ApplicationStatusHistory,
+-- docs/commons.md): one row per change, written once, keyed "<application key> <when>" so a
+-- copy made on two devices is one row. JobApplications.History (at most 50) is still
+-- written for devices on the older version; the job's card reads this table.
+CREATE TABLE IF NOT EXISTS ApplicationStatusHistory (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<application key> <ChangedAt>"
+  JobApplicationID INTEGER REFERENCES JobApplications (ID) ON DELETE CASCADE,
+  Status TEXT NOT NULL,            -- as JobApplications.Stage: Saved, Applied, Interviewing, Offer, Accepted, Declined, Rejected, Withdrawn
+  ChangedAt INTEGER NOT NULL,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS ApplicationStatusHistoryJob ON ApplicationStatusHistory (JobApplicationID, ChangedAt);
+
 -- Products (December 11; docs/modules/products.md): things you might buy, by their page
 -- (Url), with what the page last said (title, picture, price, currency, in stock), every
 -- price it has said (History, [{at, price}], at most 200), the lowest seen, the price to tell
@@ -787,6 +812,21 @@ CREATE TABLE IF NOT EXISTS Products (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
+
+-- Each price a product's page gave (December 15; commons' ProductPrices, docs/commons.md): one
+-- row per price kept, written once, keyed "<product key> <when>" so the same price copied on
+-- two devices is one row. Products.History (at most 200) is still written for devices on the
+-- older version; lists read this table, which keeps every price.
+CREATE TABLE IF NOT EXISTS ProductPrices (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<product key> <CreatedAt>"
+  ProductID INTEGER REFERENCES Products (ID) ON DELETE CASCADE,
+  Price REAL NOT NULL,             -- as Products.Price
+  CurrencyCode TEXT,               -- ISO 4217, when the page said
+  PriceDate TEXT NOT NULL CHECK (PriceDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'), -- the day, UTC
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) -- when the page gave it
+) STRICT;
+CREATE INDEX IF NOT EXISTS ProductPricesProduct ON ProductPrices (ProductID, CreatedAt);
 
 -------------------------------------------------------------------------------- Projects and Tasks
 

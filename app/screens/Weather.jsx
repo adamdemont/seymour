@@ -19,8 +19,8 @@ import { allow, permission } from '../notify.js';
 import { skyOf, tempIn, windIn, rainIn, offsetFor, daysOf, hoursOf, compass } from '../weather-math.js';
 import '../weather.css';
 
-/** @typedef {{ key: string, name: string, label: string | null, lat: number, lon: number, country: string | null, position: number }} Place */
-/** @typedef {{ name: string, label: string, lat: number, lon: number, country: string | null }} Found */
+/** @typedef {{ key: string, name: string, label: string | null, lat: number, lon: number, country: string | null, position: number, ref: string | null, hasRefRow: number }} Place */
+/** @typedef {{ name: string, label: string, lat: number, lon: number, country: string | null, ref?: string | null }} Found */
 /** @typedef {import('../weather-math.js').FullPoint} FullPoint */
 /** @typedef {{ id: string, event: string, severity: string, urgency: string | null, headline: string | null, description: string | null, instruction: string | null, area: string | null, sender: string | null, onset: number | null, ends: number | null }} Alert */
 
@@ -29,6 +29,20 @@ async function svc(path) {
   const r = await fetch(path, { credentials: 'omit', headers: { accept: 'application/json', 'x-seymour-device': library.info?.deviceId ?? '' } });
   if (!r.ok) throw new Error(String(r.status));
   return r.json();
+}
+
+// Places found before December 15 have no key in commons' places data: the town nearest
+// them is asked once, when Weather first shows them on this device.
+const askedForKey = new Set();
+/** @param {Place} place */
+async function fillPlaceKey(place) {
+  if (place.hasRefRow || askedForKey.has(place.key) || !navigator.onLine) return;
+  askedForKey.add(place.key);
+  try {
+    const r = await svc(`/api/svc/places/find?lat=${place.lat}&lon=${place.lon}`);
+    const ref = store.placeRef(r?.results?.[0]?.ref);
+    if (ref) library.change(store.placeKey(place.key, ref, false, Date.now()));
+  } catch { /* asked again the next time the app starts */ }
 }
 
 /** Whether to show °F, mph and inches (the default) or °C, km/h and mm. */
@@ -87,10 +101,11 @@ function FindPlace({ count, onDone, onCancel }) {
   const [found, setFound] = useState(/** @type {Found[] | null} */ (null));
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [credit, setCredit] = useState('');
   const input = useRef(/** @type {HTMLInputElement | null} */ (null));
   useEffect(() => { input.current?.focus(); }, []);
   const add = (/** @type {Found} */ f, name = f.name) => {
-    const { key, changes } = store.addPlace({ name, label: f.label, lat: f.lat, lon: f.lon, country: f.country, position: count, now: Date.now() });
+    const { key, changes } = store.addPlace({ name, label: f.label, lat: f.lat, lon: f.lon, country: f.country, ref: f.ref ?? null, position: count, now: Date.now() });
     library.change(changes);
     say(t('frame.wx.added', { place: name }));
     onDone(key);
@@ -104,6 +119,7 @@ function FindPlace({ count, onDone, onCancel }) {
       const r = await svc(`/api/svc/places/find?q=${encodeURIComponent(words)}`);
       const list = /** @type {Found[]} */ (Array.isArray(r?.results) ? r.results : []);
       setFound(list);
+      setCredit(typeof r?.credit === 'string' ? r.credit : '');
       if (!list.length) setNote(t('frame.wx.find.none', { q: words }));
     } catch { setNote(t('frame.wx.find.failed')); }
     setBusy(false);
@@ -145,7 +161,7 @@ function FindPlace({ count, onDone, onCancel }) {
               </li>
             ))}
           </ul>
-          <p class="fr-hint">{t('frame.wx.find.credit')}</p>
+          {credit && <p class="fr-hint">{t('frame.wx.find.credit', { credit })}</p>}
         </>
       )}
     </section>
@@ -213,6 +229,7 @@ function once(path, ms) {
 
 /** One place's weather. @param {{ place: Place }} props */
 function Forecast({ place }) {
+  useEffect(() => { fillPlaceKey(place); }, [place.key]);
   const [series, setSeries] = useState(/** @type {FullPoint[] | null} */ (null));
   const [alerts, setAlerts] = useState(/** @type {Alert[] | null} */ (null));
   const [failed, setFailed] = useState(false);

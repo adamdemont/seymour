@@ -266,6 +266,9 @@ sync, so it clears everywhere.
   (`Places.Lat`, `Places.Lon`), and its country (`Places.Country`), which decides whether
   Weather asks the US National Weather Service for warnings. Weather reads them now; Jobs
   and Places will later. Removing one deletes it.
+- `PlaceKeys` holds a place's key in commons' places data (added December 15;
+  [commons.md](commons.md)): `locality:gn4155995` for a town, `postal:US-33901` for a ZIP code
+  (`PlaceKeys.PlaceKey`), so other sections can ask the places API about it.
 - `Watches` holds "tell me when" (added December 11): its kind (`Watches.Kind`: Weather's
   warnings for a place, or new titles with some words), what it watches (`Watches.Target`),
   paused (`Watches.PausedAt`), and what it has told you about (`Watches.Seen`, `Watches.Hits`,
@@ -283,12 +286,23 @@ sync, so it clears everywhere.
   `JobApplications.StageAt`, `JobApplications.AppliedAt`, `JobApplications.History`), your
   next step (`JobApplications.NextStep`, `JobApplications.NextAt`), who you talked to
   (`JobApplications.Contact`) and notes (`JobApplications.Notes`).
+- `ApplicationStatusHistory` holds each stage a tracked job reached, one row each (added
+  December 15; commons' table, [commons.md](commons.md)): `ApplicationStatusHistory.Status` and
+  `ApplicationStatusHistory.ChangedAt`. Its key is the job's and the moment's, so an older
+  job's `JobApplications.History`, copied on each device, makes the same rows everywhere.
+  `JobApplications.History` is still written for devices on the older version.
 - `Products` holds the things you track prices for (added December 11): the page
   (`Products.Url`), what it last said (`Products.Title`, `Products.Store`,
   `Products.ImageUrl`, `Products.Price`, `Products.Currency`, `Products.InStock`), every
   price it said (`Products.History`) and the lowest (`Products.Lowest`,
   `Products.LowestAt`), the price to tell you under (`Products.Target`,
   `Products.TargetToldAt`), and the last check (`Products.CheckedAt`, `Products.Problem`).
+- `ProductPrices` holds each price a product's page gave, one row each (added December 15;
+  commons' table, [commons.md](commons.md)): `ProductPrices.Price`, `ProductPrices.CurrencyCode`,
+  the day (`ProductPrices.PriceDate`) and the moment (`ProductPrices.CreatedAt`). Its key is the
+  product's and the moment's, so a product's older `Products.History`, copied on each device,
+  makes the same rows everywhere. `Products.History` is still written for devices on the
+  older version.
 
 ### Projects and Tasks
 
@@ -372,11 +386,14 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `PersonIdentities` | person, answer |
 | `Moments` | text, anchor, color, trash |
 | `Places` | name; where (label, coordinates and country together); position |
+| `PlaceKeys` | key, switched on and off |
 | `Watches` | name; target; paused; what it told you (seen, hits and when, together); position (its kind is fixed) |
 | `JobBoards` | company; position (which board is fixed) |
 | `Products` | about (title, store, picture); price (with stock, lowest, history, when checked and any problem, together); target; position (its page is fixed) |
+| `ProductPrices` | nothing: each is written once |
 | `JobSearches` | name; what it told you (seen, hits and when, together) (its search is fixed) |
 | `JobApplications` | the job (title, company, where, page and pay together); stage (with when, applied and history); next step; contact; notes |
+| `ApplicationStatusHistory` | nothing: each is written once |
 | `MomentCards` | review (gap, due, answers and lapses together), stopped, switched on and off |
 | `SavedViews` | name, definition, position, trash |
 | `MutedWords` | phrase, scope, expiry, trash |

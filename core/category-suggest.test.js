@@ -36,3 +36,13 @@ test('nothing offered when nothing is clear, or nothing is filed', () => {
   // A category in the Trash (left out of the list) isn't offered.
   assert.equal(suggestCategory({ name: 'Telescope Tuesday', titles: 'Nebula filters' }, filed, cats.filter((c) => c.key !== 'astro')), null);
 });
+
+test('with commons\' topic words (December 15), a new library is offered a category from its standard topic', async () => {
+  const { default: topics } = await import('./topic-words.json', { with: { type: 'json' } });
+  const mine = [{ key: 'ent', name: 'Entertainment' }, { key: 'movies', name: 'Entertainment › Movies', plain: 'Movies' }, { key: 'tech', name: 'Technology' }, { key: 'fin', name: 'Finances' }];
+  const cartoon = { name: 'Toon Tuesday', titles: 'The best cartoon of the year\nHow animation studios work' };
+  assert.equal(suggestCategory(cartoon, [], mine), null, 'names alone know nothing of cartoons');
+  assert.equal(suggestCategory(cartoon, [], mine, topics.words)?.key, 'movies');
+  assert.equal(suggestCategory({ name: 'Byte Size', titles: 'Robotics kits for kids\nNetworking basics\nWhich software to pick' }, [], mine, topics.words)?.key, 'tech');
+  assert.equal(suggestCategory({ name: 'Random Thoughts', titles: 'On things' }, [], mine, topics.words), null, 'still nothing when nothing is clear');
+});

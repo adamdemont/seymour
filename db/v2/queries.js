@@ -2573,9 +2573,10 @@ export const QUERIES = {
 
   // My places (December 11): in your order.
   'places.list': {
-    sql: `SELECT Key AS key, Name AS name, Label AS label, Lat AS lat, Lon AS lon, Country AS country, Position AS position
-      FROM Places ORDER BY Position, CreatedAt`,
-    tables: ['Places'],
+    sql: `SELECT p.Key AS key, p.Name AS name, p.Label AS label, p.Lat AS lat, p.Lon AS lon, p.Country AS country, p.Position AS position,
+        k.PlaceKey AS ref, k.PlaceID IS NOT NULL AS hasRefRow
+      FROM Places p LEFT JOIN PlaceKeys k ON k.PlaceID = p.ID ORDER BY p.Position, p.CreatedAt`,
+    tables: ['Places', 'PlaceKeys'],
     bind: () => [],
     shape: 'rows',
   },
@@ -2596,9 +2597,11 @@ export const QUERIES = {
   'jobs.tracked': {
     sql: `SELECT Key AS key, Title AS title, Company AS company, Location AS location, Url AS url, Pay AS pay, BoardJob AS boardJob,
         Stage AS stage, StageAt AS stageAt, AppliedAt AS appliedAt, History AS history, NextStep AS nextStep, NextAt AS nextAt,
-        Contact AS contact, Notes AS notes, CreatedAt AS createdAt
-      FROM JobApplications ORDER BY COALESCE(StageAt, CreatedAt) DESC`,
-    tables: ['JobApplications'],
+        Contact AS contact, Notes AS notes, CreatedAt AS createdAt,
+        (SELECT json_group_array(json_object('stage', x.Status, 'at', x.ChangedAt)) FROM (SELECT Status, ChangedAt FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID ORDER BY ChangedAt) x) AS statuses,
+        (SELECT count(*) FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID) AS statusRows
+      FROM JobApplications a ORDER BY COALESCE(StageAt, CreatedAt) DESC`,
+    tables: ['JobApplications', 'ApplicationStatusHistory'],
     bind: () => [],
     shape: 'rows',
   },
@@ -2606,9 +2609,11 @@ export const QUERIES = {
   // Products (December 11): newest first.
   'products.list': {
     sql: `SELECT Key AS key, Url AS url, Title AS title, Store AS store, ImageUrl AS image, Price AS price, Currency AS currency, InStock AS inStock,
-        Lowest AS lowest, LowestAt AS lowestAt, History AS history, Target AS target, TargetToldAt AS toldAt, CheckedAt AS checkedAt, Problem AS problem, CreatedAt AS createdAt
-      FROM Products ORDER BY Position DESC, CreatedAt DESC`,
-    tables: ['Products'],
+        Lowest AS lowest, LowestAt AS lowestAt, History AS history, Target AS target, TargetToldAt AS toldAt, CheckedAt AS checkedAt, Problem AS problem, CreatedAt AS createdAt,
+        (SELECT json_group_array(json_object('at', x.CreatedAt, 'price', x.Price)) FROM (SELECT CreatedAt, Price FROM ProductPrices WHERE ProductID = p.ID ORDER BY CreatedAt) x) AS prices,
+        (SELECT count(*) FROM ProductPrices WHERE ProductID = p.ID) AS priceRows
+      FROM Products p ORDER BY Position DESC, CreatedAt DESC`,
+    tables: ['Products', 'ProductPrices'],
     bind: () => [],
     shape: 'rows',
   },

@@ -6,7 +6,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
 import { WEATHER, MET_CREDIT, trimmedForecast } from '../src/weather.js';
-import { PLACES, OSM_CREDIT } from '../src/places.js';
+import { PLACES, OSM_CREDIT, COMMONS_PLACES, GEONAMES_CREDIT } from '../src/places.js';
 
 const O = 'https://seymourfeeds.com';
 const env = { ASSETS: { fetch: async () => new Response('asset 404', { status: 404 }) } };
@@ -93,8 +93,10 @@ test('weather warnings (December 11): the Weather Service asked for the point to
 
 test('My places (December 11): a city or a ZIP by name, or the town at a point, each to two decimals with its country', async () => {
   globalThis.fetch = async (url, init) => {
-    seen.push({ url: String(url), h: new Headers(init?.headers) });
     const u = new URL(String(url));
+    // commons' places data is down here, so OpenStreetMap answers.
+    if (u.hostname === 'data.adamdemont.com') return new Response('down', { status: 503 });
+    seen.push({ url: String(url), h: new Headers(init?.headers) });
     if (u.pathname === '/reverse') return Response.json({ lat: '26.6406', lon: '-81.8723', name: 'Fort Myers', address: { city: 'Fort Myers', state: 'Florida', country: 'United States', country_code: 'us' } });
     return Response.json([
       { lat: '26.6406', lon: '-81.8723', name: 'Fort Myers', address: { city: 'Fort Myers', state: 'Florida', country: 'United States', country_code: 'us' } },
@@ -117,4 +119,46 @@ test('My places (December 11): a city or a ZIP by name, or the town at a point, 
   const asked = new URL(seen[2].url);
   assert.deepEqual([asked.searchParams.get('lat'), asked.searchParams.get('lon')], ['26.61', '-81.85'], 'the point leaves Seymour rounded');
   assert.equal((await get('/api/svc/places/find')).status, 400);
+});
+
+test('My places from commons (December 15): towns and ZIP codes with their keys, resolved in one batch, the point rounded', async () => {
+  const fortMyers = { key: 'locality:gn4155995', type: 'Locality', place: { Name: 'Fort Myers', Latitude: 26.62168, Longitude: -81.84059 },
+    parents: { country: { Code: 'US', Name: 'United States' }, state: { Name: 'Florida' }, locality: null } };
+  const london = { key: 'locality:gn2643743', type: 'Locality', place: { Name: 'London', Latitude: 51.50853, Longitude: -0.12574 },
+    parents: { country: { Code: 'GB', Name: 'United Kingdom' }, state: { Name: 'England' }, locality: null } };
+  const zip = { key: 'postal:US-33901', type: 'PostalCode', place: { Code: '33901', Latitude: 26.6201, Longitude: -81.8725 },
+    parents: { country: { Code: 'US', Name: 'United States' }, state: { Name: 'Florida' }, locality: { Name: 'Fort Myers' } } };
+  const all = { [fortMyers.key]: fortMyers, [london.key]: london, [zip.key]: zip };
+  globalThis.fetch = async (url, init) => {
+    seen.push({ url: String(url), h: new Headers(init?.headers), body: init?.body ? JSON.parse(String(init.body)) : null });
+    const u = new URL(String(url));
+    assert.equal(u.origin, COMMONS_PLACES.api, 'OpenStreetMap is not asked when commons answers');
+    if (u.pathname === '/places/search') return Response.json(u.searchParams.get('q') === '33901' ? [{ key: zip.key }] : [{ key: fortMyers.key }, { key: london.key }, { name: 'no key' }]);
+    if (u.pathname === '/places/near') return Response.json([{ key: fortMyers.key, miles: 1.2 }]);
+    if (u.pathname === '/places/resolve') return Response.json(Object.fromEntries(JSON.parse(String(init?.body)).refs.map((r) => [r, all[r] ?? null])));
+    return new Response('?', { status: 404 });
+  };
+  const byName = await (await get('/api/svc/places/find?q=Fort%20Myers')).json();
+  assert.deepEqual(byName, { credit: GEONAMES_CREDIT, results: [
+    { name: 'Fort Myers', label: 'Fort Myers, Florida, US', lat: 26.62, lon: -81.84, country: 'US', ref: 'locality:gn4155995' },
+    { name: 'London', label: 'London, England, United Kingdom', lat: 51.51, lon: -0.13, country: 'GB', ref: 'locality:gn2643743' },
+  ] });
+  const search = new URL(seen[0].url);
+  assert.equal(search.searchParams.get('types'), 'Locality,PostalCode');
+  assert.match(seen[0].h.get('user-agent') ?? '', /^Seymour\//);
+  assert.deepEqual(seen[1].body, { refs: ['locality:gn4155995', 'locality:gn2643743'] }, 'one batch for every result');
+  assert.equal(seen[0].h.get('authorization'), null, 'no key unless one is set');
+
+  const byZip = await (await get('/api/svc/places/find?q=33901')).json();
+  assert.deepEqual(byZip.results, [{ name: 'Fort Myers', label: '33901 · Fort Myers, Florida, US', lat: 26.62, lon: -81.87, country: 'US', ref: 'postal:US-33901' }]);
+
+  seen = [];
+  const here = await (await get('/api/svc/places/find?lat=26.612345&lon=-81.854321')).json();
+  assert.deepEqual(here.results, [{ name: 'Fort Myers', label: 'Fort Myers, Florida, US', lat: 26.61, lon: -81.85, country: 'US', ref: 'locality:gn4155995' }]);
+  const asked = new URL(seen[0].url);
+  assert.deepEqual([asked.pathname, asked.searchParams.get('lat'), asked.searchParams.get('lon')], ['/places/near', '26.61', '-81.85'], 'the point leaves Seymour rounded');
+
+  seen = [];
+  await worker.fetch(new Request(`${O}/api/svc/places/find?q=Tampa`, { headers: app }), { ...env, PLACES_DATA_KEY: 's3cret' }, { waitUntil() {} });
+  assert.equal(seen[0].h.get('authorization'), 'Bearer s3cret', 'a key, when the API asks for one, is sent from the relay only');
 });

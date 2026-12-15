@@ -9,6 +9,9 @@ const STOP = new Set(('the a an and or of to in on for with from by at as is are
   + 'how what why when who new news blog feed rss podcast podcasts show episode episodes video videos channel official daily weekly com www org net '
   + 'http https html index page home about more all not but can will just one two get has have had into over out up').split(' '));
 
+/** A category's name as topic-words.json keys it. @param {string} name */
+export const topicName = (name) => name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
+
 /** A text's words worth comparing: lowercased, letters and digits, three letters or more. @param {string | null | undefined} text */
 export function wordsOf(text) {
   return String(text ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
@@ -29,10 +32,13 @@ export function sourceWords(s) {
  * of its rarer words, when it clearly beats the next.
  * @param {{ name?: string | null, description?: string | null, address?: string | null, titles?: string | null }} source
  * @param {{ categoryKey: string, name?: string | null, description?: string | null, address?: string | null, titles?: string | null }[]} filed
- * @param {{ key: string, name: string }[]} categories the ones that can be offered (not in the Trash)
+ * @param {{ key: string, name: string, plain?: string }[]} categories the ones that can be offered (not in the Trash); plain is
+ *   the category's own name when name is a label ("Entertainment › Movies")
+ * @param {Record<string, string[]>} [topicWords] core/topic-words.json's words: what commons' standard topics of the
+ *   same name cover, lent to a category as its name is, so a new library gets useful suggestions
  * @returns {{ key: string, name: string, score: number } | null}
  */
-export function suggestCategory(source, filed, categories) {
+export function suggestCategory(source, filed, categories, topicWords = {}) {
   const names = new Map(categories.map((c) => [c.key, c.name]));
   /** @type {Map<string, Map<string, number>>} word → category → count */
   const by = new Map();
@@ -45,8 +51,8 @@ export function suggestCategory(source, filed, categories) {
     }
   };
   for (const f of filed) if (names.has(f.categoryKey)) lend(f.categoryKey, sourceWords(f));
-  // A category's own name is a word it owns.
-  for (const c of categories) lend(c.key, wordsOf(c.name));
+  // A category's own name is a word it owns, and so are the words of the standard topic of that name.
+  for (const c of categories) lend(c.key, [...wordsOf(c.name), ...(topicWords[topicName(c.plain ?? c.name)] ?? [])]);
   const cats = names.size;
   if (!cats) return null;
   /** @type {Map<string, number>} */ const score = new Map();

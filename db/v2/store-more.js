@@ -8,11 +8,25 @@ import { randomKey } from '../keys.js';
 /**
  * A place of yours (My places, December 11): what you call it and where it is, kept to two
  * decimals (about a kilometer). Removing one deletes it.
- * @param {{ name: string, label?: string | null, lat: number, lon: number, country?: string | null, position?: number, now: number }} p
+ * Its key in commons' places data (ref) comes along when the search gave one.
+ * @param {{ name: string, label?: string | null, lat: number, lon: number, country?: string | null, ref?: string | null, position?: number, now: number }} p
  */
 export function addPlace(p) {
   const key = randomKey();
-  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'Places', k: key, v: { Name: p.name.trim().slice(0, 80) || (p.label ?? '').slice(0, 80), ...placeWhere(p), Position: p.position ?? p.now, CreatedAt: p.now } }]) };
+  const put = /** @type {Change} */ ({ o: 'put', t: 'Places', k: key, v: { Name: p.name.trim().slice(0, 80) || (p.label ?? '').slice(0, 80), ...placeWhere(p), Position: p.position ?? p.now, CreatedAt: p.now } });
+  const ref = placeRef(p.ref);
+  return { key, changes: /** @type {Change[]} */ ([put, ...(ref ? placeKey(key, ref, false, p.now) : [])]) };
+}
+/** A key from commons' places data, or null: locality:gn4155995, postal:US-33901. @param {unknown} ref */
+export const placeRef = (ref) => (typeof ref === 'string' && /^[a-z]+:[A-Za-z0-9._-]{1,60}$/.test(ref) ? ref : null);
+/**
+ * A place's key in commons' places data (PlaceKeys, December 15): set once its row exists,
+ * made the first time.
+ * @param {string} placeKey @param {string} ref @param {boolean} exists @param {number} now
+ */
+export function placeKey(placeKey, ref, exists, now) {
+  if (exists) return /** @type {Change[]} */ ([{ o: 'set', t: 'PlaceKeys', k: placeKey, v: { PlaceKey: ref } }]);
+  return /** @type {Change[]} */ ([{ o: 'put', t: 'PlaceKeys', k: placeKey, v: { CreatedAt: now, PlaceKey: ref } }, { o: 'set', t: 'PlaceKeys', k: placeKey, v: { present: true } }, { o: 'set', t: 'PlaceKeys', k: placeKey, v: { PlaceKey: ref } }]);
 }
 /** Where a place is, rounded. @param {{ label?: string | null, lat: number, lon: number, country?: string | null }} p */
 const placeWhere = (p) => ({ Label: p.label?.trim().slice(0, 200) || null, Lat: Math.round(p.lat * 100) / 100, Lon: Math.round(p.lon * 100) / 100,
@@ -68,8 +82,24 @@ export function addJobApplication(j) {
   return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'JobApplications', k: key, v: {
     ...jobOf(j), BoardJob: j.boardJob ?? null, Stage: stage, StageAt: j.now, AppliedAt: stage === 'Saved' ? null : j.now,
     History: JSON.stringify([{ stage, at: j.now }]), CreatedAt: j.now,
-  } }]) };
+  } }, jobStatus(key, stage, j.now)]) };
 }
+/**
+ * A stage a tracked job reached (ApplicationStatusHistory, December 15; commons' table),
+ * written once, keyed by the job and the moment.
+ * @param {string} applicationKey @param {string} status @param {number} at
+ */
+export const jobStatus = (applicationKey, status, at) => /** @type {Change} */ ({ o: 'put', t: 'ApplicationStatusHistory', k: `${applicationKey} ${at}`, v: {
+  JobApplicationID: applicationKey, Status: String(status).slice(0, 40), ChangedAt: at, CreatedAt: at,
+} });
+/**
+ * A job's History (December 11) as ApplicationStatusHistory rows, for one tracked before
+ * December 15; every device makes the same rows.
+ * @param {string} applicationKey @param {{ stage: string, at: number }[]} history
+ */
+export const jobStatusesFrom = (applicationKey, history) => /** @type {Change[]} */ (history
+  .filter((h) => Number.isFinite(h?.at) && typeof h?.stage === 'string')
+  .map((h) => jobStatus(applicationKey, h.stage, h.at)));
 export const editJobApplication = (/** @type {string} */ key, /** @type {Parameters<typeof jobOf>[0]} */ j) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: jobOf(j) }]);
 /**
  * A job moves to a stage: when, added to its history, and the day you applied the first
@@ -78,7 +108,7 @@ export const editJobApplication = (/** @type {string} */ key, /** @type {Paramet
  */
 export const jobStage = (key, was, stage, now) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: {
   Stage: stage, StageAt: now, AppliedAt: was.appliedAt ?? (stage === 'Saved' ? null : now), History: JSON.stringify([...was.history, { stage, at: now }].slice(-50)),
-} }]);
+} }, jobStatus(key, stage, now)]);
 export const jobNext = (/** @type {string} */ key, /** @type {string | null} */ step, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: { NextStep: cut(step, 300), NextAt: at } }]);
 export const jobNotes = (/** @type {string} */ key, /** @type {string | null} */ contact, /** @type {string | null} */ notes) => /** @type {Change[]} */ ([
   { o: 'set', t: 'JobApplications', k: key, v: { Contact: cut(contact, 300), Notes: cut(notes, 10000) } }]);
@@ -95,8 +125,25 @@ export function addProduct(p) {
     Url: p.url, Title: cut(p.title, 300) ?? p.url, Store: cut(p.store, 120), ImageUrl: cut(p.image, 2000), Price: p.price, Currency: cut(p.currency, 3),
     InStock: p.inStock == null ? null : p.inStock ? 1 : 0, Lowest: p.price, LowestAt: p.now, History: JSON.stringify([{ at: p.now, price: p.price }]),
     Target: p.target ?? null, CheckedAt: p.now, Position: p.now, CreatedAt: p.now,
-  } }]) };
+  } }, productPrice(key, p.now, p.price, p.currency)]) };
 }
+/**
+ * One price a product's page gave (ProductPrices, December 15; commons' table), written
+ * once. Its key is the product's and the moment's, so a copy made on two devices is one row.
+ * @param {string} productKey @param {number} at @param {number} price @param {string | null | undefined} currency
+ */
+export const productPrice = (productKey, at, price, currency) => /** @type {Change} */ ({ o: 'put', t: 'ProductPrices', k: `${productKey} ${at}`, v: {
+  ProductID: productKey, Price: price, CurrencyCode: typeof currency === 'string' && /^[A-Za-z]{3}$/.test(currency) ? currency.toUpperCase() : null,
+  PriceDate: new Date(at).toISOString().slice(0, 10), CreatedAt: at,
+} });
+/**
+ * A product's History (December 11) as ProductPrices rows, for one made before December 15;
+ * every device makes the same rows, so it's safe to run on each.
+ * @param {string} productKey @param {{ at: number, price: number }[]} history @param {string | null} currency
+ */
+export const productPricesFrom = (productKey, history, currency) => /** @type {Change[]} */ (history
+  .filter((x) => Number.isFinite(x?.at) && Number.isFinite(x?.price))
+  .map((x) => productPrice(productKey, x.at, x.price, currency)));
 /**
  * What a check found: the price added to the history when it changed (or a day passed),
  * the lowest kept; or why there was no price.
@@ -113,7 +160,7 @@ export function productChecked(key, was, found, now) {
   return /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: {
     Price: found.price, Currency: cut(found.currency, 3), InStock: found.inStock == null ? null : found.inStock ? 1 : 0,
     Lowest: lower ? found.price : was.lowest, LowestAt: lower ? now : was.lowestAt, History: JSON.stringify(history), CheckedAt: now, Problem: null,
-  } }]);
+  } }, ...(history === was.history ? [] : [productPrice(key, now, found.price, found.currency)])]);
 }
 export const productTarget = (/** @type {string} */ key, /** @type {number | null} */ target) => /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: { Target: target, TargetToldAt: null } }]);
 export const productTold = (/** @type {string} */ key, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: { TargetToldAt: at } }]);

@@ -144,8 +144,9 @@ export async function placesSearch(request, env, ctx, url) {
  * A place for My places (December 11): a city, town or ZIP code by name, with where it is
  * to two decimals and its country; or, for "Use my location", the town at a point (sent
  * to two decimals, about a kilometer). Five-digit numbers are US ZIP codes. Kept a month.
+ * commons' places data answers first (with each place's key as ref); OpenStreetMap when it can't.
  *
- *   GET /api/svc/places/find?q=words  →  { results: [{ name, label, lat, lon, country }], credit }
+ *   GET /api/svc/places/find?q=words  →  { results: [{ name, label, lat, lon, country, ref? }], credit }
  *   GET /api/svc/places/find?lat=..&lon=..  →  the same, one result at most
  */
 export function trimmedTowns(data) {
@@ -170,6 +171,55 @@ export function trimmedTowns(data) {
   return out.slice(0, 6);
 }
 
+// commons' places data (docs/commons.md): GeoNames' towns and ZIP codes with stable keys
+// (locality:gn4174757, postal:US-33901), served by Adam's own API. Asked first for My places;
+// OpenStreetMap's search answers when it can't. PLACES_DATA_KEY, a secret, is sent if the
+// API ever asks for one.
+export const COMMONS_PLACES = { api: 'https://data.adamdemont.com', timeoutMs: 6_000, limit: 6 };
+export const GEONAMES_CREDIT = 'GeoNames (CC BY 4.0)';
+
+/** @param {any} env @param {string} path @param {RequestInit} [init] */
+async function commonsAsk(env, path, init = {}) {
+  const headers = { accept: 'application/json', 'user-agent': USER_AGENT, ...(init.body ? { 'content-type': 'application/json' } : {}) };
+  if (env?.PLACES_DATA_KEY) headers.authorization = `Bearer ${env.PLACES_DATA_KEY}`;
+  const r = await fetch(`${env?.PLACES_DATA_URL || COMMONS_PLACES.api}${path}`, { ...init, headers, signal: AbortSignal.timeout(COMMONS_PLACES.timeoutMs) });
+  if (!r.ok) { r.body?.cancel(); throw new Error(`places data: ${r.status}`); }
+  return r.json();
+}
+
+/**
+ * My places from commons: the search's towns and ZIP codes (or the town nearest a point),
+ * each resolved in one batch for its state and country. Returns null when the API can't
+ * answer, so OpenStreetMap is asked instead; [] when it answered with nothing.
+ * @param {any} env @param {{ q?: string, lat?: number, lon?: number }} ask
+ */
+export async function commonsTowns(env, ask) {
+  try {
+    const near = ask.q ? null : await commonsAsk(env, `/places/near?lat=${ask.lat}&lon=${ask.lon}&limit=1`);
+    const hits = near ?? await commonsAsk(env, `/places/search?q=${encodeURIComponent(/** @type {string} */ (ask.q))}&types=Locality,PostalCode&limit=${COMMONS_PLACES.limit}`);
+    if (!Array.isArray(hits)) return null;
+    const refs = hits.map((h) => (typeof h?.key === 'string' ? h.key : null)).filter(Boolean).slice(0, COMMONS_PLACES.limit);
+    if (!refs.length) return [];
+    const full = await commonsAsk(env, '/places/resolve', { method: 'POST', body: JSON.stringify({ refs }) });
+    const out = [];
+    for (const ref of refs) {
+      const r = full?.[/** @type {string} */ (ref)];
+      const p = r?.place ?? {};
+      const lat = Number(p.Latitude);
+      const lon = Number(p.Longitude);
+      if (!r || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+      const code = str(r.parents?.country?.Code, 2);
+      const country = code && /^[A-Z]{2}$/i.test(code) ? code.toUpperCase() : null;
+      const zip = r.type === 'PostalCode' ? str(p.Code, 20) : null;
+      const name = zip ? (str(r.parents?.locality?.Name, 80) ?? zip) : (str(p.Name, 80) ?? str(p.DisplayName, 80));
+      if (!name) continue;
+      const where = [name, str(r.parents?.state?.Name, 80), country === 'US' ? 'US' : str(r.parents?.country?.Name, 80)].filter(Boolean).join(', ');
+      out.push({ name, label: zip ? `${zip} · ${where}` : where, lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100, country, ref });
+    }
+    return out;
+  } catch { return null; }
+}
+
 export async function placesFind(request, env, ctx, url) {
   const q = (url.searchParams.get('q') || '').replace(/\s+/g, ' ').trim().slice(0, 120);
   const rawLat = url.searchParams.get('lat');
@@ -179,9 +229,17 @@ export async function placesFind(request, env, ctx, url) {
   const near = !q && lat !== null && lon !== null && Number.isFinite(lat) && Number.isFinite(lon);
   if (!q && !near) return answer({ error: 'invalid_request', error_description: 'Send a city, town or ZIP code as q, or lat and lon.' }, 400);
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const key = new Request(`${url.origin}/api/svc/places/find?v=1&${near ? `lat=${lat}&lon=${lon}` : `q=${encodeURIComponent(q.toLowerCase())}`}`);
+  const key = new Request(`${url.origin}/api/svc/places/find?v=2&${near ? `lat=${lat}&lon=${lon}` : `q=${encodeURIComponent(q.toLowerCase())}`}`);
   const kept = cache ? await cache.match(key) : null;
   if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
+  const fromCommons = await commonsTowns(env, near ? { lat: /** @type {number} */ (lat), lon: /** @type {number} */ (lon) } : { q });
+  if (fromCommons?.length) {
+    // A point stays the point you're at, not the town's middle.
+    const results = near ? fromCommons.slice(0, 1).map((r) => ({ ...r, lat, lon })) : fromCommons;
+    const body = { results, credit: GEONAMES_CREDIT };
+    if (cache) ctx?.waitUntil?.(cache.put(key, answer(body, 200, `public, max-age=${30 * 86_400}`)));
+    return answer(body);
+  }
   const zip = /^\d{5}$/.test(q);
   const ask = near
     ? `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&zoom=10&format=jsonv2&addressdetails=1`

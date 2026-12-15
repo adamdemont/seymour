@@ -11,7 +11,7 @@ export default {
   'frame.wx.find.go': 'Find',
   'frame.wx.find.none': 'No town or ZIP code matches “{q}”. Try the town’s name with its state or country.',
   'frame.wx.find.failed': 'The place search didn’t answer. Try again in a minute.',
-  'frame.wx.find.credit': 'Places from © OpenStreetMap contributors',
+  'frame.wx.find.credit': 'Places from {credit}',
   'frame.wx.find.add': 'Add {place}',
   'frame.wx.here': 'Use my location',
   'frame.wx.here.help': 'Asked only now, and kept to about a kilometer.',

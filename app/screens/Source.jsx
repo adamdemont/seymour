@@ -384,16 +384,24 @@ function SourceScreenHere() {
   );
 }
 
+/** @type {Record<string, string[]> | null} */
+let topicWordsLoaded = null;
+const loadTopicWords = async () => (topicWordsLoaded ??= (await import('@core/topic-words.json')).default.words);
+
 /**
  * Category suggestions (0.21): for a source not filed yet, the category its words share most
- * with the sources you filed, learned on this device (core/category-suggest.js).
+ * with the sources you filed, learned on this device, and, since December 15, with commons'
+ * standard topics of the same name, so a new library gets suggestions too (core/category-suggest.js).
  * @param {{ sourceKey: string, cats: { key: string, parentKey: string | null, name: string }[], file: (key: string) => void }} props
  */
 function SuggestedCategory({ sourceKey, cats, file }) {
   const me = /** @type {any} */ (useQuery('source.words', { key: sourceKey }).result.value ?? null);
   const filed = /** @type {any[]} */ (useQuery('categories.filedWords', { key: sourceKey }).result.value ?? []);
-  const named = cats.map((c) => ({ key: c.key, name: c.parentKey ? t('frame.addArticle.sub', { parent: cats.find((x) => x.key === c.parentKey)?.name ?? '', name: c.name }) : c.name }));
-  const got = useMemo(() => (me ? suggestCategory(me, filed, named) : null), [me, filed, cats]);
+  const named = cats.map((c) => ({ key: c.key, plain: c.name, name: c.parentKey ? t('frame.addArticle.sub', { parent: cats.find((x) => x.key === c.parentKey)?.name ?? '', name: c.name }) : c.name }));
+  // commons' standard topics (December 15): loaded only here, kept for the session.
+  const [topics, setTopics] = useState(/** @type {Record<string, string[]> | null} */ (topicWordsLoaded));
+  useEffect(() => { if (!topics) loadTopicWords().then(setTopics, () => setTopics({})); }, []);
+  const got = useMemo(() => (me && topics ? suggestCategory(me, filed, named, topics) : null), [me, filed, cats, topics]);
   if (!got) return null;
   return (
     <p class="fr-setrow__help fr-source__suggest">
