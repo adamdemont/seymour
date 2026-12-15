@@ -33,6 +33,8 @@ jobs:
     # 30: the tests took 19 of the 20 minutes by November 24, and a run that passes all
     # its tests shouldn't be cut off at the end.
     timeout-minutes: 30
+    env:
+      HAS_COMMONS_TOKEN: ${{ secrets.COMMONS_TOKEN != '' }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -42,6 +44,20 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Commons' conventions check (docs/commons.md, "Commons tools"): fails on a rule break
+      # that isn't one of commons.json's exceptions. Commons is private, so it's checked out
+      # with the read-only COMMONS_TOKEN secret; without the secret (a fork) it's skipped.
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        if: env.HAS_COMMONS_TOKEN == 'true'
+        with:
+          repository: adamdemont/commons
+          token: ${{ secrets.COMMONS_TOKEN }}
+          path: .commons
+          persist-credentials: false
+      - name: Commons conventions
+        if: env.HAS_COMMONS_TOKEN == 'true'
+        # Removed after, so the repository's own tests (spelling, rules) don't read commons' files.
+        run: node .commons/bin/commons.js check --ci && rm -rf .commons
       - name: Chromium for the browser tests
         run: |
           npx playwright-core install chromium
