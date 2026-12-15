@@ -1701,7 +1701,8 @@ test('Getting started after Welcome: steps done by doing or skipping, tips once 
   await page.locator('.fr-start__go button').click();
   const guide = page.locator('.fr-guide');
   await guide.waitFor();
-  assert.match(await guide.locator('.fr-guide__progress').innerText(), /1 of 5 done/);
+  // The step counts once the library has the new sources, a moment after the guide shows.
+  await guide.locator('.fr-guide__progress', { hasText: '1 of 5 done' }).waitFor({ timeout: 10_000 });
   assert.match(await guide.locator('.fr-guide__step.is-open').innerText(), /Open something/);
   // The first tip says where help is, once the toast has gone; Got it puts it away.
   const tip = page.locator('.fr-tip');
