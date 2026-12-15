@@ -82,8 +82,24 @@ export function addJobApplication(j) {
   return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'JobApplications', k: key, v: {
     ...jobOf(j), BoardJob: j.boardJob ?? null, Stage: stage, StageAt: j.now, AppliedAt: stage === 'Saved' ? null : j.now,
     History: JSON.stringify([{ stage, at: j.now }]), CreatedAt: j.now,
-  } }]) };
+  } }, jobStatus(key, stage, j.now)]) };
 }
+/**
+ * A stage a tracked job reached (ApplicationStatusHistory, December 15; commons' table),
+ * written once, keyed by the job and the moment.
+ * @param {string} applicationKey @param {string} status @param {number} at
+ */
+export const jobStatus = (applicationKey, status, at) => /** @type {Change} */ ({ o: 'put', t: 'ApplicationStatusHistory', k: `${applicationKey} ${at}`, v: {
+  JobApplicationID: applicationKey, Status: String(status).slice(0, 40), ChangedAt: at, CreatedAt: at,
+} });
+/**
+ * A job's History (December 11) as ApplicationStatusHistory rows, for one tracked before
+ * December 15; every device makes the same rows.
+ * @param {string} applicationKey @param {{ stage: string, at: number }[]} history
+ */
+export const jobStatusesFrom = (applicationKey, history) => /** @type {Change[]} */ (history
+  .filter((h) => Number.isFinite(h?.at) && typeof h?.stage === 'string')
+  .map((h) => jobStatus(applicationKey, h.stage, h.at)));
 export const editJobApplication = (/** @type {string} */ key, /** @type {Parameters<typeof jobOf>[0]} */ j) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: jobOf(j) }]);
 /**
  * A job moves to a stage: when, added to its history, and the day you applied the first
@@ -92,7 +108,7 @@ export const editJobApplication = (/** @type {string} */ key, /** @type {Paramet
  */
 export const jobStage = (key, was, stage, now) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: {
   Stage: stage, StageAt: now, AppliedAt: was.appliedAt ?? (stage === 'Saved' ? null : now), History: JSON.stringify([...was.history, { stage, at: now }].slice(-50)),
-} }]);
+} }, jobStatus(key, stage, now)]);
 export const jobNext = (/** @type {string} */ key, /** @type {string | null} */ step, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: { NextStep: cut(step, 300), NextAt: at } }]);
 export const jobNotes = (/** @type {string} */ key, /** @type {string | null} */ contact, /** @type {string | null} */ notes) => /** @type {Change[]} */ ([
   { o: 'set', t: 'JobApplications', k: key, v: { Contact: cut(contact, 300), Notes: cut(notes, 10000) } }]);

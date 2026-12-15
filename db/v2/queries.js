@@ -2597,9 +2597,11 @@ export const QUERIES = {
   'jobs.tracked': {
     sql: `SELECT Key AS key, Title AS title, Company AS company, Location AS location, Url AS url, Pay AS pay, BoardJob AS boardJob,
         Stage AS stage, StageAt AS stageAt, AppliedAt AS appliedAt, History AS history, NextStep AS nextStep, NextAt AS nextAt,
-        Contact AS contact, Notes AS notes, CreatedAt AS createdAt
-      FROM JobApplications ORDER BY COALESCE(StageAt, CreatedAt) DESC`,
-    tables: ['JobApplications'],
+        Contact AS contact, Notes AS notes, CreatedAt AS createdAt,
+        (SELECT json_group_array(json_object('stage', x.Status, 'at', x.ChangedAt)) FROM (SELECT Status, ChangedAt FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID ORDER BY ChangedAt) x) AS statuses,
+        (SELECT count(*) FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID) AS statusRows
+      FROM JobApplications a ORDER BY COALESCE(StageAt, CreatedAt) DESC`,
+    tables: ['JobApplications', 'ApplicationStatusHistory'],
     bind: () => [],
     shape: 'rows',
   },

@@ -6,8 +6,8 @@ Seymour uses it this way (decided December 15, 2026):
 
 - **New tables start from commons.** Before writing a new table, look for it: `npm run commons -- list <word>`
   and `npm run commons -- show <Table>`. Build an app-specific table only for something truly unique to Seymour.
-- **The young See More tables move onto commons shapes** (Places, Products, Jobs, day check-ins), one step at a
-  time. See "Moving" below.
+- **The young See More tables move onto commons by adding commons tables beside them** (Places, Products,
+  Jobs). See "How young tables move" below.
 - **The established tables keep their names.** The feed core, Categories and Tags, Projects and Tasks, People,
   Moments and every device-only table stay as they are; the table below records their commons match.
 - **Never edit commons from here.** Something every app would need goes on the "Missing from commons" list at the
@@ -42,14 +42,23 @@ Column and table names stay as commons spells them. A synced table also needs it
 `npm run commons -- diff` says when commons has improved a table Seymour copied (from `commons.json`); write
 Seymour's own change if we want it.
 
-## Moving a young table onto commons
+## How young tables move onto commons
 
-Each library is a SQLite file on each device, and devices sync changes by table and column name. So a move:
+Each library is a SQLite file on each device, and devices sync changes by table and column name, so
+renaming a table or a column on devices that update at different times would break sync. Seymour
+moves onto commons by adding instead (December 15):
 
-1. Adds the commons-shaped table (a new name where commons' differs).
-2. Copies the old rows on each device in one transaction when it opens the new version, keeping every value.
-3. Translates changes still arriving from a device on the old version (`sync/`), until every device has updated.
-4. Keeps the old rows until the copy is checked; nothing is deleted in the same release.
+1. The commons table is added under its commons name, beside the Seymour table it improves on
+   (`ProductPrices` beside `Products`, `ApplicationStatusHistory` beside `JobApplications`,
+   `PlaceKeys` for a place's key in the places data).
+2. New data is written to it from then on.
+3. Older data is copied in by the app when it first shows it, with keys built from the original
+   row and moment, so every device that copies makes the same rows and nothing is doubled.
+4. The older column (a JSON `History`) is still written for one more release, so a device that
+   hasn't updated yet keeps working; it can stop once every device has updated.
+
+Nothing is renamed and nothing is deleted. `DayCheckIns` already has commons' `MoodLog` columns
+(a day, mood and energy, 1 to 5), so it keeps its name.
 
 ## Seymour's tables and their commons match
 
@@ -73,9 +82,9 @@ Each library is a SQLite file on each device, and devices sync changes by table 
 | ItemRatings, ItemViewings | Reviews (Content), PersonWorks (Entertainment) | Close |
 | Places, PlaceKeys | Localities (Geography, through the places API) | Places API since December 15; `PlaceKeys` holds each place's key |
 | Watches | none | Not in commons |
-| JobBoards | Organizations (Business), Feeds | Moving |
-| JobSearches | JobSearches (Career) | Moving |
-| JobApplications | JobApplications, ApplicationStatusHistory (Career) | Moving |
+| JobBoards | Organizations (Business), Feeds | Close: a company and its public jobs board |
+| JobSearches | JobSearches (Career) | Close: commons' Keywords and WorkArrangement are in `JobSearches.Query` |
+| JobApplications, ApplicationStatusHistory | JobApplications, ApplicationStatusHistory (Career) | `ApplicationStatusHistory` from commons since December 15; `JobApplications` close (Title, Url, Stage for JobTitle, JobURL, Status) |
 | Products, ProductPrices | Products, ProductPrices (Finances) | `ProductPrices` from commons since December 15; `Products` close (Url, Title, Target for ProductURL, Name, TargetPrice) |
 | Projects, ProjectOptions, ProjectGoals | Projects (Productivity) | Close |
 | Goals | Goals (Productivity) | Same |
@@ -86,7 +95,7 @@ Each library is a SQLite file on each device, and devices sync changes by table 
 | TaskAmounts | RecurringTransactions (Finances) | Close |
 | JournalEntries, JournalTags | JournalEntries, JournalEntryCategories (Productivity) | Same |
 | JournalLinks | none | Not in commons |
-| DayCheckIns | MoodLog (Health) | Moving |
+| DayCheckIns | MoodLog (Health) | Same columns (day, mood, energy) |
 | Logs, Problems | Logs (Core) | Close: plus message codes and counts |
 
 App-specific, this device only: DeviceSettings, Conflicts, the Sync tables, AppliedRequests, the Totals tables,

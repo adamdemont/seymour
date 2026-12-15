@@ -243,6 +243,14 @@ export const SPEC = {
       next: g('NextStep', 'NextAt'), contact: g('Contact'), notes: g('Notes'),
     },
   },
+  // A tracked job's stages (December 15; commons' ApplicationStatusHistory): each written once.
+  ApplicationStatusHistory: {
+    key: 'Key', // "<application key> <ChangedAt>"
+    fixed: ['JobApplicationID', 'Status', 'ChangedAt', 'CreatedAt'],
+    groups: {},
+    refs: { JobApplicationID: 'JobApplications' },
+    parents: ['JobApplicationID'],
+  },
   // Products (December 11): the page is fixed; what a check found travels together.
   Products: {
     key: 'Key',
@@ -430,5 +438,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'PlaceKeys', 'Watches', 'JobBoards', 'JobSearches', 'JobApplications', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'PlaceKeys', 'Watches', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

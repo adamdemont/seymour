@@ -773,6 +773,20 @@ CREATE TABLE IF NOT EXISTS JobApplications (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
+-- Each stage a tracked job reached, and when (December 15; commons' ApplicationStatusHistory,
+-- docs/commons.md): one row per change, written once, keyed "<application key> <when>" so a
+-- copy made on two devices is one row. JobApplications.History (at most 50) is still
+-- written for devices on the older version; the job's card reads this table.
+CREATE TABLE IF NOT EXISTS ApplicationStatusHistory (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<application key> <ChangedAt>"
+  JobApplicationID INTEGER REFERENCES JobApplications (ID) ON DELETE CASCADE,
+  Status TEXT NOT NULL,            -- as JobApplications.Stage: Saved, Applied, Interviewing, Offer, Accepted, Declined, Rejected, Withdrawn
+  ChangedAt INTEGER NOT NULL,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS ApplicationStatusHistoryJob ON ApplicationStatusHistory (JobApplicationID, ChangedAt);
+
 -- Products (December 11; docs/modules/products.md): things you might buy, by their page
 -- (Url), with what the page last said (title, picture, price, currency, in stock), every
 -- price it has said (History, [{at, price}], at most 200), the lowest seen, the price to tell

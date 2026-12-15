@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeDevice } from './testing.js';
 import { QUERIES } from './queries.js';
-import { addPlace, placeKey, placeRef, removePlace, addProduct, productChecked, productPricesFrom, removeProduct } from './store-more.js';
+import { addPlace, placeKey, placeRef, removePlace, addProduct, productChecked, productPricesFrom, removeProduct, addJobApplication, jobStage, jobStatusesFrom, removeJobApplication } from './store-more.js';
 
 const rows = (/** @type {any} */ d, /** @type {string} */ name) => { const q = /** @type {any} */ (QUERIES)[name]; return d.db.selectObjects(q.sql, q.bind({})); };
 const T = 1_800_000_000_000;
@@ -60,4 +60,30 @@ test('a product\'s prices are rows: one per price kept, and an older product\'s 
   }
   b.receive(a.make(removeProduct(p.key)));
   assert.equal(b.db.selectValue('SELECT count(*) FROM ProductPrices'), 2, 'a product\'s prices go with it');
+});
+
+test('a tracked job\'s stages are rows; an older job\'s History copies to the same rows anywhere', async () => {
+  const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const job = addJobApplication({ title: 'Engineer', company: 'Acme', now: T });
+  b.receive(a.make(job.changes));
+  let [j] = rows(b, 'jobs.tracked');
+  b.receive(a.make(jobStage(job.key, { stage: 'Saved', history: JSON.parse(j.history), appliedAt: null }, 'Applied', T + 10)));
+  [j] = rows(b, 'jobs.tracked');
+  assert.deepEqual(JSON.parse(j.statuses), [{ stage: 'Saved', at: T }, { stage: 'Applied', at: T + 10 }]);
+  assert.equal(JSON.parse(j.history).length, 2, 'History is still kept for devices on the older version');
+
+  const old = a.make([{ o: 'put', t: 'JobApplications', k: 'OLDJOB', v: { Title: 'Writer', Stage: 'Interviewing', StageAt: T + 2, History: JSON.stringify([{ stage: 'Saved', at: T }, { stage: 'Interviewing', at: T + 2 }]), CreatedAt: T } }]);
+  b.receive(old);
+  const history = [{ stage: 'Saved', at: T }, { stage: 'Interviewing', at: T + 2 }];
+  const fromA = a.make(jobStatusesFrom('OLDJOB', history));
+  const fromB = b.make(jobStatusesFrom('OLDJOB', [...history, /** @type {any} */ ({ stage: 7 })]));
+  a.receive(fromB);
+  b.receive(fromA);
+  for (const d of [a, b]) {
+    const o = rows(d, 'jobs.tracked').find((x) => x.key === 'OLDJOB');
+    assert.deepEqual(JSON.parse(o.statuses), history);
+    assert.equal(o.statusRows, 2);
+  }
+  b.receive(a.make(removeJobApplication(job.key)));
+  assert.equal(b.db.selectValue('SELECT count(*) FROM ApplicationStatusHistory'), 2, 'a job\'s stages go with it');
 });

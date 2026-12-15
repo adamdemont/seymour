@@ -286,6 +286,11 @@ sync, so it clears everywhere.
   `JobApplications.StageAt`, `JobApplications.AppliedAt`, `JobApplications.History`), your
   next step (`JobApplications.NextStep`, `JobApplications.NextAt`), who you talked to
   (`JobApplications.Contact`) and notes (`JobApplications.Notes`).
+- `ApplicationStatusHistory` holds each stage a tracked job reached, one row each (added
+  December 15; commons' table, [commons.md](commons.md)): `ApplicationStatusHistory.Status` and
+  `ApplicationStatusHistory.ChangedAt`. Its key is the job's and the moment's, so an older
+  job's `JobApplications.History`, copied on each device, makes the same rows everywhere.
+  `JobApplications.History` is still written for devices on the older version.
 - `Products` holds the things you track prices for (added December 11): the page
   (`Products.Url`), what it last said (`Products.Title`, `Products.Store`,
   `Products.ImageUrl`, `Products.Price`, `Products.Currency`, `Products.InStock`), every
@@ -388,6 +393,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `ProductPrices` | nothing: each is written once |
 | `JobSearches` | name; what it told you (seen, hits and when, together) (its search is fixed) |
 | `JobApplications` | the job (title, company, where, page and pay together); stage (with when, applied and history); next step; contact; notes |
+| `ApplicationStatusHistory` | nothing: each is written once |
 | `MomentCards` | review (gap, due, answers and lapses together), stopped, switched on and off |
 | `SavedViews` | name, definition, position, trash |
 | `MutedWords` | phrase, scope, expiry, trash |

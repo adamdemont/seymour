@@ -24,7 +24,7 @@ import '../jobs.css';
 /** @typedef {import('../jobs-math.js').Job} Job */
 /** @typedef {import('../job-watch.js').SearchRow} Search */
 /** @typedef {{ key: string, title: string, company: string | null, location: string | null, url: string | null, pay: string | null, boardJob: string | null, stage: string,
- *   stageAt: number | null, appliedAt: number | null, history: string | null, nextStep: string | null, nextAt: number | null, contact: string | null, notes: string | null, createdAt: number }} Tracked */
+ *   stageAt: number | null, appliedAt: number | null, history: string | null, nextStep: string | null, nextAt: number | null, contact: string | null, notes: string | null, createdAt: number, statuses: string | null, statusRows: number }} Tracked */
 
 const json = (/** @type {string | null} */ s, /** @type {any} */ fallback) => { try { return s ? JSON.parse(s) : fallback; } catch { return fallback; } };
 const dayOf = (/** @type {number | null} */ at) => (at ? new Intl.DateTimeFormat(getFormatLocale(), { month: 'short', day: 'numeric', year: new Date(at).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }).format(new Date(at)) : '');
@@ -376,6 +376,10 @@ function TrackedCard({ j, open }) {
   const [notes, setNotes] = useState(j.notes ?? '');
   useEffect(() => { if (open && ref.current) { ref.current.open = true; ref.current.scrollIntoView({ block: 'start' }); } }, [open]);
   const history = /** @type {{ stage: string, at: number }[]} */ (json(j.history, []));
+  // A job tracked before December 15: its History copied once into ApplicationStatusHistory (commons' table).
+  useEffect(() => { if (Array.isArray(history) && history.length > (j.statusRows ?? 0)) library.change(store.jobStatusesFrom(j.key, history)); }, [j.key, j.statusRows]);
+  const statuses = /** @type {{ stage: string, at: number }[]} */ (json(j.statuses, []));
+  const shown = statuses.length >= history.length ? statuses : history;
   const move = (/** @type {string} */ s) => {
     if (!isStage(s) || s === j.stage) return;
     library.change(store.jobStage(j.key, { stage: j.stage, history, appliedAt: j.appliedAt }, s, Date.now()));
@@ -425,9 +429,9 @@ function TrackedCard({ j, open }) {
           </div>
         </form>
         {editing && <AddJob was={j} onDone={() => setEditing(false)} />}
-        {history.length > 0 && (
+        {shown.length > 0 && (
           <ol class="fr-jobs__history" aria-label={t('frame.jobs.history')}>
-            {history.map((h, i) => <li key={i}>{t('frame.jobs.historyLine', { stage: t(`frame.jobs.stage.${isStage(h.stage) ? h.stage : 'Saved'}`), day: dayOf(h.at) })}</li>)}
+            {shown.map((h, i) => <li key={i}>{t('frame.jobs.historyLine', { stage: t(`frame.jobs.stage.${isStage(h.stage) ? h.stage : 'Saved'}`), day: dayOf(h.at) })}</li>)}
           </ol>
         )}
       </details>

@@ -15,7 +15,8 @@ Added December 11, 2026 (the "See More" plan). A section you turn on (`OPT_IN` i
   Jobs newer than your last visit on this device say New.
 - **My applications.** Track a board job or one typed in. Stages: Saved, Applied,
   Interviewing, Offer, Accepted, Declined, Rejected (shown as "Not selected"), Withdrawn.
-  Each move is kept in `History`; the first move past Saved sets `AppliedAt`. Next step and
+  Each move is kept as an `ApplicationStatusHistory` row (commons' table, December 15) and in
+  `History` (for devices on the older version; an older job's `History` is copied once); the first move past Saved sets `AppliedAt`. Next step and
   date, contact and notes. Coming up lists next steps by date. CSV export (`csvOf`).
 - **Saved searches** ("Tell me about new jobs like these"). Saves the search (words, place,
   remote only, company) with the ids (`ats:org:id`) of the jobs it matches now.
