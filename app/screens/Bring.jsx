@@ -5,7 +5,7 @@
 // social follows come with the steps that read them, and say so.
 
 import { t } from '@core/catalog.js';
-import { addOpen } from '../Add.jsx';
+import { addOpen } from '../add-open.js';
 import { href } from '../router.js';
 import { ScreenHead } from '../ui.jsx';
 import { DropZone } from '../ImportSheet.jsx';

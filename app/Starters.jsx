@@ -16,7 +16,7 @@ import { checkDue } from './checker.js';
 import { useWords, wordsFor } from './words.js';
 import { say } from './toast.jsx';
 import { setPref } from './prefs.js';
-import { addOpen } from './Add.jsx';
+import { addOpen } from './add-open.js';
 import { navigate } from './router.js';
 import { Icon } from './Icon.jsx';
 import { Brand, brandOf } from './Brand.jsx';

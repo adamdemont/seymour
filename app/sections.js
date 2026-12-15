@@ -26,8 +26,8 @@ export const SECTIONS = [
 export const BY_ID = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
 export const FIXED = SECTIONS.filter((s) => !s.content && s.id !== 'settings').map((s) => s.id);
 export const CONTENT = SECTIONS.filter((s) => s.content).map((s) => s.id);
-/** The phone's bottom bar (screens.md, At a glance). */
-export const TAB_BAR = ['home', 'search', 'saved', 'tasks'];
+/** The phone's bottom bar: Today, Search, What changed and Modules, then More (design round 1, C4; December 15). */
+export const TAB_BAR = ['home', 'search', 'changed', 'modules'];
 
 /** The content sections in your order: any you dragged, then the rest in the default order. */
 export function contentOrder(/** @type {unknown} */ saved) {

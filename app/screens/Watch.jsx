@@ -14,7 +14,7 @@ import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
 import { restoreRow } from '../trash.js';
-import { addOpen } from '../Add.jsx';
+import { addOpen } from '../add-open.js';
 import { Poster } from '../Poster.jsx';
 import { WatchSwitch } from './WatchSwitch.jsx';
 import { AddTaskButton } from '../AddTask.jsx';

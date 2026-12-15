@@ -18,10 +18,12 @@ import { useAttention } from './attention.js';
 import { useSync, placeName, syncing } from './sync.js';
 import { online } from './app-shell.js';
 import { when } from '@core/time.js';
-import { addOpen } from './Add.jsx';
+import { addOpen } from './add-open.js';
 import { helpOpen } from './Help.jsx';
 import { route, href } from './router.js';
-import { SECTIONS, contentOrder, moved } from './sections.js';
+import { SECTIONS, CONTENT, contentOrder, moved } from './sections.js';
+import { MODULES, GROUPS } from './modules/registry.js';
+import { useChangedCount } from './changed.js';
 import { myContent, myFixed } from './sections-on.js';
 import { menuOf } from './panel-menu.js';
 
@@ -140,64 +142,125 @@ function LibraryEntries() {
   );
 }
 
+/** Today, What changed and Search, Modules: the spine's own entries (modules redesign, December 15). @param {{ id: string, n?: number }} props */
+function SpineEntry({ id, n = 0 }) {
+  const to = `/${id}`;
+  const name = t(`frame.section.${id}`);
+  const what = n ? t(`frame.count.${id}`) : '';
+  return (
+    <div class="fr-row">
+      <a class="fr-entry" href={href(to)} aria-current={isCurrent(to) ? 'page' : inSection(to) ? 'true' : undefined} data-section={id}
+        title={pref('panel.collapsed') && n ? `${name} · ${n} ${what}` : undefined}>
+        <Icon name={id} />
+        <span class="fr-entry__name">{name}</span>
+        <Count n={n} what={what} />
+      </a>
+    </div>
+  );
+}
+
+/** A module group's heading, which folds it (the panel shows groups, not every module). @param {{ id: string, open: boolean, n: number }} props */
+function GroupHead({ id, open, n }) {
+  const name = t(`frame.group.${id}`);
+  return (
+    <button type="button" class={`fr-group fr-group--mod fr-g-${id}`} aria-expanded={open} onClick={() => setFold(`group:${id}`, open)}
+      title={pref('panel.collapsed') ? name : undefined}>
+      <span class="fr-entry__name">{name}</span>
+      {!open && n > 0 && pref('panel.showCounts') ? <span class="fr-group__n">{num(n)}</span> : null}
+      <span class={`fr-twisty ${open ? 'is-open' : ''}`} aria-hidden="true"><Icon name="chev" /></span>
+    </button>
+  );
+}
+
 function SectionsTab() {
   const { now, todayEnd } = clock();
   const countRows = /** @type {any[]} */ (useQuery('panel.sectionCounts', { now, todayEnd }).result.value ?? []);
   const cats = /** @type {any[]} */ (useQuery('panel.sectionCategories').result.value ?? []);
   /** @type {Record<string, number>} */ const counts = Object.fromEntries(countRows.map((r) => [r.section, r.count]));
+  const changed = useChangedCount();
   // The sections switched off aren't shown, but keep their place in your order (sections-on.js).
-  const order = myContent();
+  const content = myContent();
+  const fixed = myFixed();
   const [dragging, setDragging] = useState(/** @type {string | null} */ (null));
   const [over, setOver] = useState(/** @type {string | null} */ (null));
   const move = (/** @type {string} */ id, /** @type {string} */ to) => { if (id !== to) setPref('panel.sectionOrder', moved(contentOrder(pref('panel.sectionOrder')), id, to)); };
+  /** A group's modules that are on: content sections in your order, then the rest in the registry's. @param {import('./modules/registry.js').Group} g */
+  const onIn = (g) => {
+    const mine = MODULES.filter((m) => m.group === g && m.section).map((m) => /** @type {string} */ (m.section));
+    return [...content.filter((id) => mine.includes(id)), ...mine.filter((id) => !CONTENT.includes(id) && fixed.includes(id))];
+  };
+  /** A content section's entry, which drags (and moves with Alt and an arrow) within its group. @param {string} id @param {string[]} order */
+  const contentEntry = (id, order) => {
+    const i = order.indexOf(id);
+    const inside = ordered(`section:${id}`, cats.filter((c) => c.section === id));
+    // A section's categories start folded, so the panel stays short; opening one is remembered (UX review, November 29).
+    const open = inside.length > 0 && !folded(`section:${id}`, true);
+    const drag = {
+      draggable: true,
+      'aria-describedby': 'fr-reorder-hint',
+      class: `${dragging === id ? 'is-dragging' : ''} ${over === id ? 'is-over' : ''}`,
+      onDragStart: (/** @type {DragEvent} */ e) => { setDragging(id); e.dataTransfer?.setData('text/plain', id); if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'; },
+      onDragOver: (/** @type {DragEvent} */ e) => { if (dragging && order.includes(dragging)) { e.preventDefault(); setOver(id); } },
+      onDragLeave: () => setOver(null),
+      onDrop: (/** @type {DragEvent} */ e) => { e.preventDefault(); if (dragging && order.includes(dragging)) move(dragging, id); setDragging(null); setOver(null); },
+      onDragEnd: () => { setDragging(null); setOver(null); },
+      onKeyDown: (/** @type {KeyboardEvent} */ e) => {
+        if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+        e.preventDefault();
+        const to = order[i + (e.key === 'ArrowUp' ? -1 : 1)];
+        if (to) { move(id, to); requestAnimationFrame(() => /** @type {HTMLElement | null} */ (document.querySelector(`.fr-panel [data-section="${id}"], .fr-more [data-section="${id}"]`))?.focus()); }
+      },
+    };
+    return (
+      <Fragment key={id}>
+        <SectionEntry id={id} counts={counts} drag={drag}
+          fold={inside.length ? <Twisty open={open} name={t(`frame.section.${id}`)} onToggle={() => setFold(`section:${id}`, open)} /> : null} />
+        {open && inside.map((c) => {
+          const to = `/${id}?cat=${encodeURIComponent(c.key)}`;
+          return (
+            <a key={`${id}:${c.key}`} class="fr-entry fr-entry--sub" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined} {...menuOf({ kind: 'category', key: c.key })}
+              title={t('frame.categoryIn', { name: c.name, section: t(`frame.section.${id}`) })}>
+              <span class="fr-swatch" style={c.color ? { background: c.color } : undefined} />
+              <span class="fr-entry__name">{c.name}</span>
+              <Count n={c.unread} what={unreadWord(id)} section={id} />
+            </a>
+          );
+        })}
+      </Fragment>
+    );
+  };
+  const libraryOpen = !folded('group:library', true);
   return (
     <div class="fr-list">
-      {myFixed().map((id) => <SectionEntry key={id} id={id} counts={counts} />)}
-      <div class="fr-rule" role="presentation" />
-      {order.map((id, i) => {
-        const inside = ordered(`section:${id}`, cats.filter((c) => c.section === id));
-        // A section's categories start folded, so the panel stays short; opening one is remembered (UX review, November 29).
-        const open = inside.length > 0 && !folded(`section:${id}`, true);
-        const drag = {
-          draggable: true,
-          'aria-describedby': 'fr-reorder-hint',
-          class: `${dragging === id ? 'is-dragging' : ''} ${over === id ? 'is-over' : ''}`,
-          onDragStart: (/** @type {DragEvent} */ e) => { setDragging(id); e.dataTransfer?.setData('text/plain', id); if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'; },
-          onDragOver: (/** @type {DragEvent} */ e) => { if (dragging) { e.preventDefault(); setOver(id); } },
-          onDragLeave: () => setOver(null),
-          onDrop: (/** @type {DragEvent} */ e) => { e.preventDefault(); if (dragging) move(dragging, id); setDragging(null); setOver(null); },
-          onDragEnd: () => { setDragging(null); setOver(null); },
-          onKeyDown: (/** @type {KeyboardEvent} */ e) => {
-            if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
-            e.preventDefault();
-            const to = order[i + (e.key === 'ArrowUp' ? -1 : 1)];
-            if (to) { move(id, to); requestAnimationFrame(() => /** @type {HTMLElement | null} */ (document.querySelector(`.fr-panel [data-section="${id}"], .fr-more [data-section="${id}"]`))?.focus()); }
-          },
-        };
+      {/* The spine: Today, What changed, Search (design round 1, C2). */}
+      <SectionEntry id="home" counts={counts} />
+      <SpineEntry id="changed" n={changed} />
+      <SectionEntry id="search" counts={counts} />
+      {/* Then the module groups, each with the modules that are on; a group shows once one of its modules is. */}
+      {GROUPS.map((g) => {
+        const ids = onIn(g);
+        if (!ids.length) return null;
+        const open = !folded(`group:${g}`, false);
+        const order = ids.filter((id) => CONTENT.includes(id));
+        const n = ids.reduce((a, id) => a + (quietCount(id) ? 0 : counts[id] ?? 0), 0);
         return (
-          <Fragment key={id}>
-            <SectionEntry id={id} counts={counts} drag={drag}
-              fold={inside.length ? <Twisty open={open} name={t(`frame.section.${id}`)} onToggle={() => setFold(`section:${id}`, open)} /> : null} />
-            {open && inside.map((c) => {
-              const to = `/${id}?cat=${encodeURIComponent(c.key)}`;
-              return (
-                <a key={`${id}:${c.key}`} class="fr-entry fr-entry--sub" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined} {...menuOf({ kind: 'category', key: c.key })}
-                  title={t('frame.categoryIn', { name: c.name, section: t(`frame.section.${id}`) })}>
-                  <span class="fr-swatch" style={c.color ? { background: c.color } : undefined} />
-                  <span class="fr-entry__name">{c.name}</span>
-                  <Count n={c.unread} what={unreadWord(id)} section={id} />
-                </a>
-              );
+          <div key={g} class={`fr-modgroup fr-g-${g}`} role="group" aria-label={t(`frame.group.${g}`)}>
+            <GroupHead id={g} open={open} n={n} />
+            {open && ids.map((id) => {
+              if (CONTENT.includes(id)) return contentEntry(id, order);
+              return <SectionEntry key={id} id={id} counts={counts} />;
             })}
-          </Fragment>
+          </div>
         );
       })}
       <div class="fr-rule" role="presentation" />
-      {/* Your library's own screens, then Settings and Help, at the foot, the same on a
-          computer and in a phone's More (site reorganization, December 10; Adam's review: People
-          and the screens that were only under Settings come here). */}
-      <LibraryEntries />
+      {/* Your library's own screens, folded: looking after the library, not reading it (C3). */}
+      <div class="fr-modgroup" role="group" aria-label={t('frame.group.library')}>
+        <GroupHead id="library" open={libraryOpen} n={0} />
+        {libraryOpen && <LibraryEntries />}
+      </div>
       <div class="fr-rule" role="presentation" />
+      <SpineEntry id="modules" />
       <SectionEntry id="settings" counts={counts} />
       <button type="button" class="fr-entry fr-entry--btn" onClick={() => { helpOpen.value = true; }} aria-haspopup="dialog">
         <Icon name="help" /><span class="fr-entry__name">{t('frame.help.entry')}</span>

@@ -17,7 +17,7 @@ import { useMenuDismiss } from '../ui.jsx';
 import { say } from '../toast.jsx';
 import { clock as nowClock } from '../Panel.jsx';
 import { useAttention } from '../attention.js';
-import { addOpen } from '../Add.jsx';
+import { addOpen } from '../add-open.js';
 import { play, clock, current, playing, toggle, skip, next, time, length } from '../player.js';
 import { today, entryTitle, entryPath, excerptOf } from '../journal.js';
 import { playSpeed, minutesLeftAt } from '../speed-time.js';
@@ -35,6 +35,7 @@ import { lookOpen, lookDay, LOOK_COUNT } from '../look.js';
 import { CheckIn } from '../CheckIn.jsx';
 import { BillsDue } from '../TaskAmount.jsx';
 import { Briefing } from '../Briefing.jsx';
+import { ChangedCard } from './Changed.jsx';
 
 const DAY = 86_400_000;
 const CONTENT = ['articles', 'events', 'forums', 'social', 'podcasts', 'videos'];
@@ -937,6 +938,8 @@ export function HomeScreen() {
       {newcomer && <Welcome />}
       {/* Getting started (app/Guide.jsx): after Welcome, until its steps are done or it's hidden. */}
       {!newcomer && <Guide />}
+      {/* What changed, first on Today (modules redesign, December 15; design round 1, screen 1). */}
+      {!newcomer && <ChangedCard />}
       {quiet && !newcomer && <p class="fr-caughtup"><Icon name="check" /> <span><b>{t('frame.home.nothingNew')}</b> {t('frame.home.nothingNewText')}</span></p>}
       {!newcomer && <div class="fr-wgrid" ref={grid}>
         {shown.map((w, i) => (

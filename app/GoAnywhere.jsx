@@ -11,7 +11,7 @@ import { SECTIONS } from './sections.js';
 import { GROUPS, SETTINGS, PARTS } from './settings-list.js';
 import { useWords } from './words.js';
 import { goOpen } from './go.js';
-import { addOpen } from './Add.jsx';
+import { addOpen } from './add-open.js';
 import { helpOpen } from './Help.jsx';
 import { feedbackOpen } from './feedback-open.js';
 import { checkDue } from './checker.js';
@@ -43,6 +43,7 @@ function focusWhenThere(id, tries = 40) {
 function places({ sources, categories, tags, settingWords }) {
   /** @type {Place[]} */ const out = [];
   for (const s of SECTIONS) out.push({ group: 'screens', name: t(`frame.section.${s.id}`), hint: s.id === 'search' ? '/' : `g ${s.key}`, path: `/${s.id}` });
+  for (const id of ['changed', 'modules']) out.push({ group: 'screens', name: t(`frame.section.${id}`), hint: '', path: `/${id}` });
   for (const [id, path] of MORE_SCREENS) out.push({ group: 'screens', name: t(`frame.screen.${id}`), path });
   out.push(
     { group: 'do', name: t('frame.go.add'), hint: 'a', run: () => { addOpen.value = {}; } },

@@ -37,6 +37,8 @@ export const DEFAULTS = {
   'sections.off': [],
   // Sections that start off, turned on (Weather, December 11; app/sections.js OPT_IN): on every device.
   'sections.on': [],
+  // What changed (modules redesign, December 15; app/changed.js): when you last marked it all seen, on any device; 0 = the last seven days.
+  'changed.seen': 0,
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {

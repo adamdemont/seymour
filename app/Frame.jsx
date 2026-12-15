@@ -17,7 +17,7 @@ import { lazyScreen } from './lazy.js';
 import { ConnectSocialScreen } from './SocialAccounts.jsx';
 import { PlayerBar } from './PlayerBar.jsx';
 import { Toast } from './toast.jsx';
-import { AddSheet, addOpen } from './Add.jsx';
+import { addOpen } from './add-open.js';
 import { viewing } from './pictures.js';
 import { rowMenu, picked } from './rows.js';
 import { panelMenu, naming } from './panel-menu.js';
@@ -33,6 +33,7 @@ import { lookOpen } from './look.js';
 import { AddForms } from './AddForms.jsx';
 import { online, updateReady, reloadNow, storageFull, warnAt } from './app-shell.js';
 import { locked } from './lock.js';
+import { useChangedCount } from './changed.js';
 
 // Each screen loads when it's first opened, so the first download stays small (R10 step 0).
 const FollowingScreen = lazyScreen(() => import('./screens/Following.jsx').then((m) => m.FollowingScreen));
@@ -65,7 +66,10 @@ const SavedScreen = lazyScreen(() => import('./screens/Saved.jsx').then((m) => m
 const SavedGroupScreen = lazyScreen(() => import('./screens/SavedGroup.jsx').then((m) => m.SavedGroupScreen));
 const NotesScreen = lazyScreen(() => import('./screens/Notes.jsx').then((m) => m.NotesScreen));
 const ShareScreen = lazyScreen(() => import('./screens/Share.jsx').then((m) => m.ShareScreen));
-const HomeScreen = lazyScreen(() => import('./screens/Home.jsx').then((m) => m.HomeScreen));
+const ChangedScreen = lazyScreen(() => import('./screens/Changed.jsx').then((m) => m.ChangedScreen), ['modules', 'watches', 'jobs']);
+const ModulesScreen = lazyScreen(() => import('./screens/Modules.jsx').then((m) => m.ModulesScreen), ['modules']);
+const ModuleScreen = lazyScreen(() => import('./screens/Modules.jsx').then((m) => m.ModuleScreen), ['modules']);
+const HomeScreen = lazyScreen(() => import('./screens/Home.jsx').then((m) => m.HomeScreen), ['modules', 'jobs']);
 const CarScreen = lazyScreen(() => import('./screens/Home.jsx').then((m) => m.CarScreen));
 const JournalScreen = lazyScreen(() => import('./screens/Journal.jsx').then((m) => m.JournalScreen), ['imports', 'switching']);
 const JournalEntryScreen = lazyScreen(() => import('./screens/JournalEntry.jsx').then((m) => m.JournalEntryScreen));
@@ -152,6 +156,15 @@ function GoMount() {
   useEffect(() => {
     if (goOpen.value && !Sheet) import('./GoAnywhere.jsx').then((m) => setSheet(() => m.GoSheet)).catch((e) => { console.warn('Go anywhere:', e?.message ?? String(e)); goOpen.value = false; });
   }, [goOpen.value]);
+  return Sheet ? <Sheet /> : null;
+}
+
+/** Add (Follow anything): the sheet and its finders load the first time it opens, so they stay out of the first download (modules redesign, December 15). */
+function AddMount() {
+  const [Sheet, setSheet] = useState(/** @type {any} */ (null));
+  useEffect(() => {
+    if (addOpen.value && !Sheet) import('./Add.jsx').then((m) => setSheet(() => m.AddSheet)).catch((e) => { console.warn('Add:', e?.message ?? String(e)); addOpen.value = null; });
+  }, [addOpen.value]);
   return Sheet ? <Sheet /> : null;
 }
 
@@ -267,6 +280,9 @@ function Screen() {
     case 'needsAttention': return <NeedsAttentionScreen />;
     case 'trash': return <TrashScreen />;
     case 'watches': return <WatchesScreen />;
+    case 'changed': return <ChangedScreen />;
+    case 'modules': return <ModulesScreen />;
+    case 'module': return <ModuleScreen key={route.value.params.id} />;
     case 'settings': return <SettingsScreen />;
     case 'bring': return <BringScreen />;
     case 'connectSocial': return <ConnectSocialScreen />;
@@ -316,20 +332,21 @@ export function tabOf(path, tabs) {
   return tabs.find((id) => id === first) ?? null;
 }
 
-/** The phone's bottom bar: Home, Search, Saved, Tasks and More (screens.md, At a glance). */
+/** The phone's bottom bar: Today, Search, What changed, Modules and More (design round 1, C4). */
 function TabBar() {
   const { now, todayEnd } = clock();
   const counts = Object.fromEntries(/** @type {any[]} */ (useQuery('panel.sectionCounts', { now, todayEnd }).result.value ?? []).map((r) => [r.section, r.count]));
   const here = route.value.screen;
   // The tab you're under: a task or a tag in Saved lights Tasks or Saved, not More (December 10).
   const under = tabOf(route.value.path, myTabBar());
+  const changed = useChangedCount();
   return (
     <nav class="fr-tabbar" aria-label={t('frame.tabbar.label')}>
       {myTabBar().map((id) => (
         <a key={id} href={href(`/${id}`)} aria-current={here === id ? 'page' : under === id ? 'true' : undefined}>
           <Icon name={id} />
           <span>{t(`frame.section.${id}`)}</span>
-          <Count n={counts[id] ?? 0} what={t(`frame.count.${id}`)} />
+          <Count n={id === 'changed' ? changed : counts[id] ?? 0} what={t(`frame.count.${id}`)} />
         </a>
       ))}
       <a href={href('/more')} aria-current={here === 'more' ? 'page' : !under ? 'true' : undefined}>
@@ -437,7 +454,7 @@ export function Frame() {
       </main>
       <PlayerBar />
       <TabBar />
-      <AddSheet />
+      <AddMount />
       <HelpSheet />
       <ClashSheet />
       <GoMount />

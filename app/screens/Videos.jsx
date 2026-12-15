@@ -28,7 +28,7 @@ import { ScreenHead, Empty, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { rowOf } from '../rows.js';
 import { FavoriteBar, offerDone, ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
-import { addOpen } from '../Add.jsx';
+import { addOpen } from '../add-open.js';
 import { say } from '../toast.jsx';
 import { refreshEventDates } from '../event-dates.js';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';

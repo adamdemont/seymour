@@ -16,7 +16,7 @@ import { useSourceLink } from '../source-link.js';
 import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
-import { addOpen } from '../Add.jsx';
+import { addOpen } from '../add-open.js';
 import { DAY, dayOf, dayWords, timeWords, whenWords, ownZoneWords, countdown, rangeOf, partOfDay, dateKey, clashesIn, periodOf, freeThisWeekend } from '../events.js';
 import { WeekView, MonthView, CardsView, YearView, FreeWeekend } from '../EventViews.jsx';
 import { formatDate } from '@core/time.js';

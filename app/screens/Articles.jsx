@@ -20,7 +20,7 @@ import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { rowOf } from '../rows.js';
 import { ShowDone, DoneMark, useFromSaved } from '../favorites.jsx';
-import { addOpen } from '../Add.jsx';
+import { addOpen } from '../add-open.js';
 import { say } from '../toast.jsx';
 import { ArticleStats, statsOpen } from '../ArticleStats.jsx';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';

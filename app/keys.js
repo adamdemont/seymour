@@ -11,7 +11,7 @@ import { SECTIONS } from './sections.js';
 import { myContent, myFixed } from './sections-on.js';
 import { pref } from './prefs.js';
 import { helpOpen } from './Help.jsx';
-import { addOpen } from './Add.jsx';
+import { addOpen } from './add-open.js';
 import { checkDue } from './checker.js';
 import { goOpen } from './go.js';
 import { singleKeys } from './rows.js';

@@ -2623,6 +2623,39 @@ export const QUERIES = {
     shape: 'rows',
   },
 
+  // What changed (modules redesign, December 15): everything your modules noticed since ?1,
+  // newest first. Watch hits (words, weather warnings and the kinds to come), new lowest
+  // prices, job applications that moved, and new posts counted by section (never a private category's).
+  'changed.hits': {
+    sql: `SELECT h.Key AS key, h.FoundAt AS at, h.Summary AS title, h.URL AS path, w.Name AS watch, w.WatchType AS kind
+      FROM WatchHits h JOIN Watches w ON w.ID = h.WatchID
+      WHERE h.TrashedAt IS NULL AND w.TrashedAt IS NULL AND h.FoundAt >= ?1 ORDER BY h.FoundAt DESC LIMIT 100`,
+    tables: ['Watches', 'WatchHits'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  'changed.prices': {
+    sql: `SELECT Key AS key, Name AS title, Store AS store, Price AS price, CurrencyCode AS currency, TargetPrice AS target, LowestPriceAt AS at
+      FROM Products WHERE Status = 'Watching' AND LowestPriceAt >= ?1 AND Price IS NOT NULL AND Price <= LowestPrice ORDER BY LowestPriceAt DESC LIMIT 50`,
+    tables: ['Products'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  'changed.jobs': {
+    sql: `SELECT Key AS key, JobTitle AS title, Company AS company, Status AS stage, StatusAt AS at
+      FROM JobApplications WHERE StatusAt >= ?1 ORDER BY StatusAt DESC LIMIT 50`,
+    tables: ['JobApplications'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  'changed.posts': {
+    sql: `SELECT lower(p.Section) AS section, count(*) AS n, max(p.CreatedAt) AS at FROM Posts p
+      WHERE p.IsUnread AND p.CreatedAt >= ?1 AND ${NOT_PRIVATE('p')} GROUP BY p.Section ORDER BY at DESC`,
+    tables: ['Posts'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+
   // Watches (December 11): in your order.
   'watches.list': {
     // seen: what each has told, by DedupeKey; hits: the latest 20, newest first.

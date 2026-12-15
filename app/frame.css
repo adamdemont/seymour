@@ -1807,3 +1807,13 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-helpsearch__list .fr-link { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; }
 .fr-helpsearch__list .fr-icon, .fr-btn .fr-icon[data-ext] { width: 14px; height: 14px; }
 .fr-setpart { scroll-margin-top: 64px; }
+
+/* Module groups (modules redesign, December 15; design round 1, C6): each group has a hue,
+   always shown with its name; boxes mix it with the theme's surface so every theme reads. */
+.fr-g-read { --g: #2a5bb0; } .fr-g-plan { --g: #24753a; } .fr-g-work { --g: #9a5410; } .fr-g-places { --g: #11706c; }
+.fr-g-money { --g: #a03267; } .fr-g-home { --g: #6743b8; } .fr-g-people { --g: #a2372b; } .fr-g-library { --g: var(--muted); }
+.fr-modgroup { margin-top: 6px; }
+.fr-group--mod { justify-content: flex-start; padding: 8px 10px 4px; }
+.fr-group--mod .fr-entry__name { flex: 1; }
+.fr-group--mod::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--g); flex: none; margin-right: 4px; }
+.fr--collapsed .fr-group--mod .fr-entry__name, .fr--collapsed .fr-group--mod .fr-twisty, .fr--collapsed .fr-group--mod .fr-group__n { display: none; }

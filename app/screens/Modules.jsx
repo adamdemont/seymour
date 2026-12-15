@@ -1,0 +1,117 @@
+// Modules (modules redesign, December 15; design round 1, screens 3 and 4): every module
+// Seymour has or will have, by module group, each with a switch to turn it on or off on every
+// device (app/sections-on.js) and its About page: what it does, where it keeps your data
+// (its commons tables), what it reads outside Seymour, and what it costs (C7).
+// The list is the registry (app/modules/registry.js): a new module shows here by itself.
+
+import { useState } from 'preact/hooks';
+import { t, num } from '@core/catalog.js';
+import { href, route } from '../router.js';
+import { pref } from '../prefs.js';
+import { ScreenHead, Empty } from '../ui.jsx';
+import { Icon } from '../Icon.jsx';
+import { SWITCHABLE } from '../sections.js';
+import { isOn, switchOff } from '../sections-on.js';
+import { GROUPS, MODULES, MODULE, inGroup, isBuilt } from '../modules/registry.js';
+import { useWords } from '../words.js';
+import '../modules.css';
+
+/** @typedef {import('../modules/registry.js').Module} Module */
+
+const nameOf = (/** @type {Module} */ m) => t(`frame.mod.${m.id}.name`);
+const whatOf = (/** @type {Module} */ m) => t(`frame.mod.${m.id}.what`);
+
+/** A built module's switch, or its state in a word when it can't be switched. @param {{ m: Module }} props */
+function ModSwitch({ m }) {
+  const section = /** @type {string} */ (m.section);
+  if (!SWITCHABLE.includes(section)) return <span class="fr-chip fr-chip--static">{t('frame.mod.always')}</span>;
+  const on = isOn(section);
+  return (
+    <label class="fr-mod__switch">
+      <span class="sy-visually-hidden">{nameOf(m)}</span>
+      <input type="checkbox" role="switch" class="fr-switch" checked={on} onChange={(e) => switchOff(section, /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
+      <span aria-hidden="true">{t(on ? 'frame.mod.on' : 'frame.mod.off')}</span>
+    </label>
+  );
+}
+
+/** One module on the Modules screen. @param {{ m: Module }} props */
+function ModRow({ m }) {
+  const built = isBuilt(m);
+  return (
+    <li class={`fr-mod ${built ? '' : 'is-coming'}`}>
+      <span class={`fr-modbox fr-g-${m.group}`} aria-hidden="true"><Icon name={built ? /** @type {string} */ (m.section) : 'modules'} /></span>
+      <div class="fr-mod__text">
+        <a class="fr-mod__name" href={href(`/modules/${m.id}`)} aria-label={t('frame.mod.about', { name: nameOf(m) })}>{nameOf(m)}</a>
+        <p class="fr-mod__what">{whatOf(m)}</p>
+      </div>
+      {built ? <ModSwitch m={m} /> : <span class="fr-chip fr-chip--static">{t('frame.mod.coming')}</span>}
+    </li>
+  );
+}
+
+export function ModulesScreen() {
+  const ready = useWords('modules');
+  pref('sections.off'); pref('sections.on'); // read, so the switches redraw when either changes
+  const [q, setQ] = useState('');
+  if (!ready) return <div class="fr-screen fr-modules" aria-busy="true" />;
+  const f = q.trim().toLowerCase();
+  const hit = (/** @type {Module} */ m) => !f || nameOf(m).toLowerCase().includes(f) || whatOf(m).toLowerCase().includes(f);
+  const on = MODULES.filter((m) => isBuilt(m) && isOn(/** @type {string} */ (m.section))).length;
+  const coming = MODULES.filter((m) => !isBuilt(m)).length;
+  const groups = GROUPS.map((g) => ({ g, list: inGroup(g).filter(hit) })).filter((x) => x.list.length);
+  return (
+    <div class="fr-screen fr-modules">
+      <ScreenHead title={t('frame.screen.modules')} sub={`${t('frame.mod.sub')} ${t('frame.mod.count', { n: on })}, ${t('frame.mod.comingCount', { n: coming })}.`} />
+      <label class="fr-filter fr-modules__filter">
+        <Icon name="search" />
+        <input type="search" value={q} placeholder={t('frame.mod.filter')} aria-label={t('frame.mod.filter')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+      </label>
+      {!groups.length && <p class="fr-hint">{t('frame.mod.noMatch', { q: q.trim() })}</p>}
+      <div class="fr-modules__groups">
+        {groups.map(({ g, list }) => (
+          <section key={g} class={`fr-setcard fr-modgroupcard fr-g-${g}`} aria-labelledby={`modgroup-${g}`}>
+            <h2 class="fr-setcard__title" id={`modgroup-${g}`}><span class="fr-modgroupcard__dot" aria-hidden="true" />{t(`frame.group.${g}`)}
+              <span class="fr-hint">{num(list.filter(isBuilt).length)}/{num(list.length)}</span></h2>
+            <ul class="fr-mods">{list.map((m) => <ModRow key={m.id} m={m} />)}</ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** About this module (C7): what it does, its data, what it reads, what it costs. */
+export function ModuleScreen() {
+  const ready = useWords('modules');
+  pref('sections.off'); pref('sections.on');
+  if (!ready) return <div class="fr-screen fr-module" aria-busy="true" />;
+  const m = MODULE[route.value.params.id];
+  if (!m) {
+    return (
+      <div class="fr-screen">
+        <ScreenHead title={t('frame.screen.module')} />
+        <Empty title={t('frame.mod.unknown')}><a class="fr-btn" href={href('/modules')}>{t('frame.mod.back')}</a></Empty>
+      </div>
+    );
+  }
+  const built = isBuilt(m);
+  const on = built && isOn(/** @type {string} */ (m.section));
+  const tables = m.commons ?? [];
+  return (
+    <div class="fr-screen fr-module">
+      <p class="fr-module__crumb"><a href={href('/modules')}>{t('frame.mod.back')}</a> · <span class={`fr-g-${m.group} fr-module__group`}>{t(`frame.group.${m.group}`)}</span></p>
+      <ScreenHead title={nameOf(m)} sub={whatOf(m)}
+        actions={built ? <>{on && <a class="fr-btn fr-btn--primary" href={href(`/${m.section}`)}>{t('frame.mod.open')}</a>}<ModSwitch m={m} /></> : <span class="fr-chip fr-chip--static">{t('frame.mod.coming')}</span>} />
+      <dl class="fr-setcard fr-module__about">
+        {!built && <><dt>{t('frame.mod.status')}</dt><dd>{t('frame.mod.statusComing')}</dd></>}
+        <dt>{t('frame.mod.keeps')}</dt>
+        <dd>{tables.length ? t('frame.mod.keepsText', { tables: tables.join(', ') }) : t('frame.mod.keepsNone')}</dd>
+        <dt>{t('frame.mod.reads')}</dt>
+        <dd>{m.needs?.length ? <ul>{m.needs.map((n) => <li key={n}>{t(`frame.mod.need.${n}`)}</li>)}</ul> : t('frame.mod.readsNone')}</dd>
+        <dt>{t('frame.mod.cost')}</dt>
+        <dd>{t('frame.mod.costFree')}</dd>
+      </dl>
+    </div>
+  );
+}

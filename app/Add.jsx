@@ -4,7 +4,6 @@
 // section's own Add (which starts it in that section). Social handles, channel names and
 // podcast search come with their sections' slices.
 
-import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { when } from '@core/time.js';
@@ -36,9 +35,8 @@ import { socialAddress, accountsNamed } from './social-finder.js';
 const AddWatch = lazyScreen(() => import('./AddWatch.jsx').then((m) => m.AddWatch));
 const StarterSheet = lazyScreen(() => import('./Starters.jsx').then((m) => m.StarterSheet));
 
-/** Open with the section it was opened from, if any; null when closed. */
-/** Add open: from a section, and with words or an address to find at once (Search's Follow). */
-export const addOpen = signal(/** @type {null | { section?: string, text?: string, mode?: 'movie' | 'starters' }} */ (null));
+import { addOpen } from './add-open.js';
+export { addOpen };
 
 /** The ways into a section's Add, when it has more than one: mode, icon, words. */
 const PICKS = /** @type {Record<string, ['feed' | 'article' | 'topic' | 'page' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie', string, string][]>} */ ({

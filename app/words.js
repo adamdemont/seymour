@@ -47,6 +47,7 @@ const FILES = {
     social: () => import('./catalog/en-social.js'),
     feedback: () => import('./catalog/en-feedback.js'),
     guide: () => import('./catalog/en-guide.js'),
+    modules: () => import('./catalog/en-modules.js'),
   },
 };
 

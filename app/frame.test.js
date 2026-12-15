@@ -665,13 +665,13 @@ async function axeFinds(page, label) {
 
 const entries = (/** @type {any} */ page, /** @type {string} */ sel) => page.locator(sel).evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.replace(/\s+/g, ' ').trim()));
 
-test('the frame opens at Home with the thirteen sections, Journal after Tasks, under the policy', { skip }, async () => {
+test('the frame opens at Today with the spine, the module groups and Settings, under the policy', { skip }, async () => {
   const { page, context, outside, errors } = await open('/');
   assert.equal(new URL(page.url()).pathname, '/home');
   assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
-    ['home', 'search', 'saved', 'projects', 'tasks', 'journal', 'articles', 'events', 'forums', 'social', 'podcasts', 'videos', 'settings']);
+    ['home', 'changed', 'search', 'articles', 'forums', 'social', 'podcasts', 'videos', 'events', 'tasks', 'projects', 'saved', 'journal', 'modules', 'settings']);
   assert.equal(await page.locator('.fr-panel a[aria-current="page"]').getAttribute('data-section'), 'home');
-  assert.equal(await page.title(), 'Home · Seymour');
+  assert.equal(await page.title(), 'Today · Seymour');
   // Seymour's own fonts, from its own address.
   await page.waitForFunction(() => document.fonts.check('600 20px Fraunces') && document.fonts.check('15px "Atkinson Hyperlegible Next"'));
   // A link moves without a reload, and a reload stays.
@@ -765,11 +765,11 @@ test('A category, a tag and Unfiled: everything filed there from every section, 
   await context.close();
 });
 
-test('the content sections move by keyboard and stay moved; the panel collapses and stays collapsed', { skip }, async () => {
+test('the content sections move by keyboard within their group and stay moved; the panel collapses and stays collapsed', { skip }, async () => {
   const { page, context, errors } = await open('/home');
   await page.locator('.fr-panel a[data-section="articles"]').focus();
   await page.keyboard.press('Alt+ArrowDown');
-  await page.waitForFunction(() => document.querySelectorAll('.fr-panel [data-section]')[6]?.getAttribute('data-section') === 'events');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-panel [data-section]')[3]?.getAttribute('data-section') === 'forums');
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-section')), 'articles', 'focus stays on what moved');
   await page.locator('.fr-panel button[aria-label="Collapse the panel"]').click();
   await page.waitForSelector('.fr.fr--collapsed');
@@ -777,9 +777,26 @@ test('the content sections move by keyboard and stay moved; the panel collapses 
   await page.waitForTimeout(300);
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector('.fr.fr--collapsed');
-  assert.deepEqual((await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section')))).slice(6, 8), ['events', 'articles']);
+  assert.deepEqual((await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section')))).slice(3, 5), ['forums', 'articles']);
   const panel = await page.locator('.fr-panel').boundingBox();
   assert.equal(Math.round(panel?.width ?? 0), 64);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Modules: every module by group with its switch and About page; turning one on adds its group to the panel; What changed starts empty', { skip }, async () => {
+  const { page, context, errors } = await open('/modules');
+  await page.waitForSelector('.fr-modgroupcard');
+  assert.deepEqual(await page.locator('.fr-modgroupcard h2').evaluateAll((els) => els.map((e) => e.firstChild?.nextSibling?.textContent)),
+    ['Read and watch', 'Plan', 'Work and learning', 'Places and travel', 'Money and paperwork', 'Home and things', 'People and me']);
+  assert.equal(await page.locator('.fr-panel .fr-g-places').count(), 0, 'no group until one of its modules is on');
+  await page.locator('.fr-mod', { hasText: 'Weather' }).locator('input[role="switch"]').check();
+  await page.waitForSelector('.fr-panel a[data-section="weather"]');
+  await page.locator('.fr-mod a', { hasText: 'Recalls' }).click();
+  await page.waitForSelector('.fr-module__about');
+  assert.match(await page.locator('.fr-module__about').innerText(), /NHTSA and CPSC/);
+  await page.locator('.fr-panel a[data-section="changed"]').click();
+  await page.waitForSelector('.fr-changed .fr-empty');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -787,7 +804,7 @@ test('the content sections move by keyboard and stay moved; the panel collapses 
 test('on a phone: a header, the bottom bar, and More with the panel\'s tabs; nothing scrolls sideways', { skip }, async () => {
   const { page, context, errors } = await open('/home', { width: 390, height: 844 });
   assert.equal(await page.locator('.fr-panel').isVisible(), false);
-  assert.deepEqual(await entries(page, '.fr-tabbar a'), ['Home', 'Search', 'Saved', 'Tasks', 'More']);
+  assert.deepEqual(await entries(page, '.fr-tabbar a'), ['Today', 'Search', 'What changed', 'Modules', 'More']);
   await page.locator('.fr-tabbar a', { hasText: 'More' }).click();
   assert.equal(new URL(page.url()).pathname, '/more');
   assert.equal(await page.locator('.fr-more [role="tab"][aria-selected="true"]').textContent(), 'Sections');
@@ -795,9 +812,9 @@ test('on a phone: a header, the bottom bar, and More with the panel\'s tabs; not
   assert.equal(await page.locator('.fr-header__title').textContent(), 'Podcasts');
   // Podcasts lives under More: More is lit, as the place you're in, not as this page.
   assert.equal(await page.locator('.fr-tabbar a[aria-current="true"]').textContent(), 'More');
-  // A task lights Tasks (December 10), not More.
-  await page.evaluate(() => { history.pushState(null, '', '/tasks/x'); dispatchEvent(new PopStateEvent('popstate')); });
-  assert.equal(await page.locator('.fr-tabbar a[aria-current]').textContent(), 'Tasks');
+  // Modules lights Modules (design round 1, C4).
+  await page.evaluate(() => { history.pushState(null, '', '/modules/recalls'); dispatchEvent(new PopStateEvent('popstate')); });
+  assert.equal(await page.locator('.fr-tabbar a[aria-current]').textContent(), 'Modules');
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(width <= 390, `the page is ${width} pixels wide`);
   assert.deepEqual(errors, []);
@@ -1834,8 +1851,8 @@ test('Go anywhere: Ctrl+K finds a source, a category, a setting and something to
   const options = () => page.locator('.fr-go__item .fr-go__name').allInnerTexts();
   // Opened with nothing typed: the screens first.
   await go('');
-  assert.deepEqual((await options()).slice(0, 3), ['Home', 'Search', 'Saved']);
-  assert.equal(await page.locator('.fr-go__item[aria-selected="true"] .fr-go__name').innerText(), 'Home');
+  assert.deepEqual((await options()).slice(0, 3), ['Today', 'Search', 'Saved']);
+  assert.equal(await page.locator('.fr-go__item[aria-selected="true"] .fr-go__name').innerText(), 'Today');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
@@ -1921,7 +1938,7 @@ test('New since you were last here: leaving Articles notes the time; what arrive
   await page.waitForSelector('.fr-art-table tbody tr');
   assert.equal(await page.locator('.is-new').count(), 0, 'a first visit marks nothing');
   // Leave, two articles arrive, come back.
-  await page.locator('.fr-panel a', { hasText: 'Home' }).first().click();
+  await page.locator('.fr-panel a', { hasText: 'Today' }).first().click();
   await page.waitForFunction(() => location.pathname === '/home');
   await page.waitForTimeout(300);
   const later = Date.now() + 5;
@@ -3589,7 +3606,7 @@ test('Sections you use (the module manager): a section switched off from its men
   await events.page().locator('.fr-sections-on label', { hasText: 'Tasks' }).locator('input').uncheck();
   await page.setViewportSize({ width: 400, height: 800 });
   await page.waitForSelector('.fr-tabbar');
-  assert.deepEqual(await page.locator('.fr-tabbar a span:not(.fr-count)').allInnerTexts(), ['Home', 'Search', 'Saved', 'More']);
+  assert.deepEqual(await page.locator('.fr-tabbar a span:not(.fr-count)').allInnerTexts(), ['Today', 'Search', 'What changed', 'Modules', 'More']);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -6756,7 +6773,7 @@ test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episode
   assert.ok(inside, 'the Import button fits its card');
   // An address that leads nowhere has a way Home.
   await page.evaluate(() => { history.pushState(null, '', '/no-such-place'); dispatchEvent(new PopStateEvent('popstate')); });
-  await page.locator('a', { hasText: 'Go to Home' }).click();
+  await page.locator('a', { hasText: 'Go to Today' }).click();
   await page.waitForFunction(() => location.pathname === '/home');
   // Events' Week and Month: two different pictures. (Events here has nothing yet, so its views
   // are put away once it knows that: the pictures are read whether they show or not.)

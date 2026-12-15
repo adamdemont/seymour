@@ -33,4 +33,5 @@ export const PARTS = /** @type {const} */ ({
   social: 'frame.social.',
   feedback: 'frame.fb.',
   guide: 'frame.guide.',
+  modules: 'frame.mod.',
 });

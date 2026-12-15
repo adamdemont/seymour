@@ -12,7 +12,7 @@ import { library } from './library.js';
 import { navigate } from './router.js';
 import { say } from './toast.jsx';
 import { useWords, wordsFor } from './words.js';
-import { addOpen } from './Add.jsx';
+import { addOpen } from './add-open.js';
 import { pileOpen } from './pile-open.js';
 import { checkDue, checkFromPage } from './checker.js';
 import { restoreRow } from './trash.js';

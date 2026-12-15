@@ -10,7 +10,7 @@ import { SourceMark } from '../Brand.jsx';
 import { href } from '../router.js';
 import { CONTENT } from '../sections.js';
 import { ScreenHead, Empty } from '../ui.jsx';
-import { addOpen } from '../Add.jsx';
+import { addOpen } from '../add-open.js';
 import { pref, setPref } from '../prefs.js';
 import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
