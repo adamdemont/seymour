@@ -16,10 +16,24 @@
       "hash": "7f42a9106971775d",
       "omitted": []
     },
+    "FeedTags": {
+      "group": "feeds",
+      "hash": "fb8347fb12bc356d",
+      "omitted": [
+        "UserID"
+      ]
+    },
     "Goals": {
       "group": "productivity",
       "hash": "e8e597e2daf164ca",
       "omitted": []
+    },
+    "Highlights": {
+      "group": "content",
+      "hash": "1411aec203886725",
+      "omitted": [
+        "UserID"
+      ]
     },
     "JobApplications": {
       "group": "career",
@@ -61,6 +75,22 @@
       "hash": "d3d3c929c678a0e4",
       "omitted": []
     },
+    "SavedPlaces": {
+      "group": "geography",
+      "hash": "886c3c50b3251737",
+      "omitted": [
+        "UserID",
+        "LocalityID",
+        "AddressID"
+      ]
+    },
+    "SavedViews": {
+      "group": "app-platform",
+      "hash": "66734c696dd91be3",
+      "omitted": [
+        "UserID"
+      ]
+    },
     "Settings": {
       "group": "core",
       "hash": "5db23eeba84ef1bb",
@@ -71,10 +101,42 @@
       "hash": "154549d293779eb6",
       "omitted": []
     },
+    "TaskDependencies": {
+      "group": "productivity",
+      "hash": "3ff670a77abfcb10",
+      "omitted": []
+    },
     "Tasks": {
       "group": "productivity",
       "hash": "91a87207edeaa441",
       "omitted": []
+    },
+    "TaskTemplateItems": {
+      "group": "productivity",
+      "hash": "e1a1abded8f05a57",
+      "omitted": []
+    },
+    "TaskTemplates": {
+      "group": "productivity",
+      "hash": "1f2aaa85857c5338",
+      "omitted": [
+        "UserID",
+        "CategoryID"
+      ]
+    },
+    "Watches": {
+      "group": "productivity",
+      "hash": "0faf53f2d9eb9e42",
+      "omitted": [
+        "UserID"
+      ]
+    },
+    "WatchHits": {
+      "group": "productivity",
+      "hash": "629e3e16dacf01df",
+      "omitted": [
+        "NotificationID"
+      ]
     }
   },
   "exceptions": [
@@ -279,32 +341,22 @@
       "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
     },
     {
-      "table": "MomentCards",
+      "table": "HighlightCards",
       "rule": "id",
       "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
     },
     {
-      "table": "MomentCards",
+      "table": "HighlightCards",
       "rule": "updated-at",
       "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
     },
     {
-      "table": "MomentTags",
+      "table": "HighlightTags",
       "rule": "id",
       "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
     },
     {
-      "table": "MomentTags",
-      "rule": "updated-at",
-      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
-    },
-    {
-      "table": "PlaceKeys",
-      "rule": "id",
-      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
-    },
-    {
-      "table": "PlaceKeys",
+      "table": "HighlightTags",
       "rule": "updated-at",
       "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
     },
@@ -379,16 +431,6 @@
       "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
     },
     {
-      "table": "SourceTags",
-      "rule": "id",
-      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
-    },
-    {
-      "table": "SourceTags",
-      "rule": "updated-at",
-      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
-    },
-    {
       "table": "SyncApplied",
       "rule": "id",
       "reason": "The sync engine's own bookkeeping on this device, keyed by device or change stamp; never synced or shown."
@@ -520,16 +562,6 @@
     },
     {
       "table": "TaskAmounts",
-      "rule": "updated-at",
-      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
-    },
-    {
-      "table": "TaskBlockers",
-      "rule": "id",
-      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
-    },
-    {
-      "table": "TaskBlockers",
       "rule": "updated-at",
       "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
     },
@@ -539,16 +571,6 @@
       "reason": "Sync keeps when each column group last changed in its log, so this table has no UpdatedAt; history rows are written once."
     },
     {
-      "table": "TaskFavorites",
-      "rule": "id",
-      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
-    },
-    {
-      "table": "TaskFavorites",
-      "rule": "updated-at",
-      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
-    },
-    {
       "table": "TaskHabits",
       "rule": "id",
       "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
@@ -722,16 +744,6 @@
       "table": "VideoDetails",
       "rule": "updated-at",
       "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
-    },
-    {
-      "table": "SavedViews",
-      "rule": "commons-name",
-      "reason": "Seymour's own table, older than the commons one; mapped in docs/commons.md rather than switched, since devices sync it by name."
-    },
-    {
-      "table": "Watches",
-      "rule": "commons-name",
-      "reason": "Seymour's own table, older than the commons one; mapped in docs/commons.md rather than switched, since devices sync it by name."
     }
   ]
 }

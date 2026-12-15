@@ -51,6 +51,16 @@ async function retrying(fn, tries = 8) {
   throw error;
 }
 
+/** The library's file, hardened, in its locking and journal modes. @param {string} library */
+function openFile(library) {
+  const file = new pool.OpfsSAHPoolDb(`/${library}.db`);
+  harden(sqlite3, file);
+  file.exec('PRAGMA locking_mode = EXCLUSIVE');
+  file.selectValue('PRAGMA journal_mode = WAL');
+  file.exec('PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON');
+  return file;
+}
+
 /** @param {{ library?: string, record?: string }} args */
 async function open({ library = 'default', record = 'Normal' } = {}) {
   const t0 = performance.now();
@@ -59,19 +69,16 @@ async function open({ library = 'default', record = 'Normal' } = {}) {
   let attempts = 0;
   pool = await retrying(() => { attempts += 1; return sqlite3.installOpfsSAHPoolVfs({ name: POOL, initialCapacity: 8, ...SAFE_RETRIES }); });
   await pool.reserveMinimumCapacity(POOL_FILES);
-  db = new pool.OpfsSAHPoolDb(`/${library}.db`);
+  db = openFile(library);
   // A library in an older format starts afresh (format 3, December 15: Seymour's tables moved
-  // onto commons, and Seymour has one tester, so there's no migration; docs/data-model.md).
+  // onto commons, and Seymour has one tester, so there's no migration; docs/commons.md). Read
+  // after the locking mode: a WAL library can't be read without it in this VFS.
   const was = Number(db.selectValue('PRAGMA user_version'));
   if (was > 0 && was < FORMAT) {
     db.close();
-    pool.unlink(`/${library}.db`);
-    db = new pool.OpfsSAHPoolDb(`/${library}.db`);
+    for (const end of ['', '-wal', '-journal']) pool.unlink(`/${library}.db${end}`);
+    db = openFile(library);
   }
-  harden(sqlite3, db);
-  db.exec('PRAGMA locking_mode = EXCLUSIVE');
-  db.selectValue('PRAGMA journal_mode = WAL');
-  db.exec('PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON');
   registerPlainText(db);
   // The schema is all CREATE IF NOT EXISTS, so running it brings a library of this format up
   // to date (docs/data-model.md).

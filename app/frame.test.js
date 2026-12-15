@@ -3523,7 +3523,7 @@ test('Watches (December 11): words watched in Articles find a new title once and
   await page.waitForSelector('.fr-watches li:has-text("New titles with “ring nebula” in Articles")');
   // Something arrives with the words; the watch finds it once.
   const [w] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('watches.list'));
-  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Watches', k, v: { CheckedAt: 0 } }]), w.key);
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Watches', k, v: { LastCheckedAt: 0 } }]), w.key);
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   await page.evaluate(() => /** @type {any} */ (window).seymour.checkWatches());
@@ -3542,7 +3542,7 @@ test('Watches (December 11): words watched in Articles find a new title once and
   await page.evaluate(() => {
     const s = /** @type {any} */ (window).seymour;
     s.setPref('sections.on', ['weather']);
-    s.library.change([{ o: 'put', t: 'Places', k: 'fm', v: { Name: 'Fort Myers', Label: 'Fort Myers, Florida, US', Lat: 26.64, Lon: -81.87, Country: 'US', Position: 1, CreatedAt: Date.now() } }]);
+    s.library.change([{ o: 'put', t: 'SavedPlaces', k: 'fm', v: { Name: 'Fort Myers', Label: 'Fort Myers, Florida, US', Latitude: 26.64, Longitude: -81.87, Country: 'US', SortOrder: 1, CreatedAt: Date.now() } }]);
     history.pushState(null, '', '/weather/fm'); dispatchEvent(new PopStateEvent('popstate'));
   });
   await page.getByRole('button', { name: 'Tell me about new warnings here' }).click();

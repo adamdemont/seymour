@@ -35,8 +35,9 @@ dependencies, because CI and Cloudflare builds can't fetch the private repo).
 ## Seymour
 
 Seymour has no server database: each device keeps its library in SQLite, created from `db/v2/schema.sql`, and
-devices sync changes by table and column name. So a table's columns never change once on devices; new data goes
-in new tables beside the old ones, and commons' `rebuild`, `switch` and `merge-date` are never used here (an older
-device would stop syncing). How commons fits that (adapting `add`, the `migrations/` copy, `commons.json`
+devices sync changes by table and column name. Adam is the only user so far (December 15), so tables change
+freely to match commons, with no backward compatibility: change `db/v2/schema.sql` and raise its
+`PRAGMA user_version` (the library format), and every device starts a fresh library on update.
+How commons fits that (adapting `add`, the `migrations/` copy, `commons.json`
 and the `db:check` exceptions): [docs/commons.md](docs/commons.md). The rest of the project's rules are in
 `docs/` (start with `docs/data-model.md`).

@@ -59,3 +59,12 @@ test('a tracked job\'s stages are rows', async () => {
   b.receive(a.make(removeJobApplication(job.key)));
   assert.equal(b.db.selectValue('SELECT count(*) FROM ApplicationStatusHistory'), 0, 'a job\'s stages go with it');
 });
+
+test('a template from commons\' TaskTemplates and TaskTemplateItems reads back as the form wants it', async () => {
+  const { addTemplate } = await import('./store.js');
+  const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const t = addTemplate({ name: 'Trip to {where}', sections: ['Before'], tasks: [{ title: 'Pack', priority: 2, section: 'Before', dueAt: T + 86_400_000 }, { title: 'Go' }] }, T, T);
+  b.receive(a.make(t.changes));
+  const [r] = rows(b, 'projects.templates');
+  assert.deepEqual(JSON.parse(r.body), { sections: ['Before'], tasks: [{ title: 'Pack', days: 1, priority: 2, section: 'Before' }, { title: 'Go', days: null, priority: 0, section: null }] });
+});

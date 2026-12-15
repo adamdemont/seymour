@@ -2206,10 +2206,10 @@ export const QUERIES = {
   },
   'projects.templates': {
     // body as the template's form reads it: {sections, tasks: [{title, days, priority, section}]}
-    sql: `SELECT t.Key AS key, t.Name AS name, json_object('sections', json(t.Sections), 'tasks', (
+    sql: `SELECT t.Key AS key, t.Name AS name, json_object('sections', json(t.Sections), 'tasks', json((
         SELECT json_group_array(json_object('title', i.Name, 'days', i.DueOffsetDays,
           'priority', CASE i.Priority WHEN 'Low' THEN 1 WHEN 'Medium' THEN 2 WHEN 'High' THEN 3 WHEN 'Urgent' THEN 4 ELSE 0 END, 'section', i.Section))
-        FROM (SELECT * FROM TaskTemplateItems WHERE TaskTemplateID = t.ID AND TrashedAt IS NULL ORDER BY SortOrder) i)) AS body
+        FROM (SELECT * FROM TaskTemplateItems WHERE TaskTemplateID = t.ID AND TrashedAt IS NULL ORDER BY SortOrder) i))) AS body
       FROM TaskTemplates t WHERE t.TrashedAt IS NULL AND t.IsActive = 1 ORDER BY t.Name COLLATE NOCASE`,
     tables: ['TaskTemplates', 'TaskTemplateItems'],
     bind: () => [],

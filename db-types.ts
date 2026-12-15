@@ -149,6 +149,21 @@ export interface EventDetailsRow {
   AddedToCalendarAt: number | null;
 }
 
+/** FeedTags. */
+export interface FeedTagsRow {
+  ID: number;
+  FeedID: number;
+  TagID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Goals. */
 export interface GoalsRow {
   ID: number;
@@ -179,6 +194,48 @@ export interface HabitDaysRow {
   Kind: string | null;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
+}
+
+/** HighlightCards. */
+export interface HighlightCardsRow {
+  HighlightID: number;
+  GapDays: number;
+  DueAt: number | null;
+  Reps: number;
+  Lapses: number;
+  LastAt: number | null;
+  PausedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+}
+
+/** HighlightTags. */
+export interface HighlightTagsRow {
+  HighlightID: number;
+  TagID: number;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+}
+
+/** Highlights. */
+export interface HighlightsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Kind: string;
+  ItemID: number | null;
+  SourceID: number | null;
+  Quote: string | null;
+  Note: string | null;
+  Anchor: string | null;
+  AtSeconds: number | null;
+  Color: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
 }
 
 /** Imports. */
@@ -282,16 +339,19 @@ export interface JobApplicationsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
-  Title: string;
+  /** As posted. */
+  JobTitle: string;
   Company: string | null;
   Location: string | null;
-  Url: string | null;
+  JobURL: string | null;
   Pay: string | null;
   BoardJob: string | null;
-  Stage: string;
-  StageAt: number | null;
+  /** Options: Saved, Applied, Interviewing, Offer, Accepted, Declined, Rejected, Withdrawn. Declined = you turned down their offer; Rejected = they said no. Colors: gray, blue, yellow, orange, green, gray, red, gray. */
+  Status: string;
+  /** Options: Low, Medium, High. */
+  Priority: string;
+  StatusAt: number | null;
   AppliedAt: number | null;
-  History: string | null;
   NextStep: string | null;
   NextAt: number | null;
   Contact: string | null;
@@ -394,48 +454,6 @@ export interface LogsRow {
   ProblemID: number | null;
 }
 
-/** MomentCards. */
-export interface MomentCardsRow {
-  MomentID: number;
-  GapDays: number;
-  DueAt: number | null;
-  Reps: number;
-  Lapses: number;
-  LastAt: number | null;
-  PausedAt: number | null;
-  /** UTC milliseconds since 1970. */
-  CreatedAt: number;
-}
-
-/** MomentTags. */
-export interface MomentTagsRow {
-  MomentID: number;
-  TagID: number;
-  /** UTC milliseconds since 1970. */
-  CreatedAt: number;
-}
-
-/** Moments. */
-export interface MomentsRow {
-  ID: number;
-  /** Stable ID across devices and copies (UUIDv7 or ULID). */
-  Key: string;
-  Kind: string;
-  ItemID: number | null;
-  SourceID: number | null;
-  Quote: string | null;
-  Note: string | null;
-  Anchor: string | null;
-  AtSeconds: number | null;
-  Color: string | null;
-  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
-  TrashedAt: number | null;
-  /** UTC milliseconds since 1970. */
-  CreatedAt: number;
-  /** UTC milliseconds since 1970. */
-  UpdatedAt: number;
-}
-
 /** MutedWords. */
 export interface MutedWordsRow {
   ID: number;
@@ -505,31 +523,6 @@ export interface PersonIdentitiesRow {
   UpdatedAt: number;
 }
 
-/** PlaceKeys. */
-export interface PlaceKeysRow {
-  PlaceID: number;
-  PlaceKey: string | null;
-  /** UTC milliseconds since 1970. */
-  CreatedAt: number;
-}
-
-/** Places. */
-export interface PlacesRow {
-  ID: number;
-  /** Stable ID across devices and copies (UUIDv7 or ULID). */
-  Key: string;
-  Name: string;
-  Label: string | null;
-  Lat: number;
-  Lon: number;
-  Country: string | null;
-  Position: number;
-  /** UTC milliseconds since 1970. */
-  CreatedAt: number;
-  /** UTC milliseconds since 1970. */
-  UpdatedAt: number;
-}
-
 /** PostDetails. */
 export interface PostDetailsRow {
   ItemID: number;
@@ -575,6 +568,11 @@ export interface ProductPricesRow {
   ProductID: number | null;
   Price: number;
   CurrencyCode: string | null;
+  /** 0 or 1. As seen at PriceDate; empty = not known. */
+  InStock: number | null;
+  /** 0 or 1. */
+  IsOnSale: number;
+  SourceURL: string | null;
   PriceDate: string;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
@@ -585,18 +583,24 @@ export interface ProductsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
-  Url: string;
-  Title: string;
+  Name: string;
+  ProductURL: string;
+  /** Options: Regular, One-time. */
+  PurchaseType: string;
+  /** Options: Watching, Purchased, No Longer Needed. */
+  Status: string;
+  Notes: string | null;
   Store: string | null;
-  ImageUrl: string | null;
+  ImageURL: string | null;
   Price: number | null;
-  Currency: string | null;
+  CurrencyCode: string | null;
   /** 0 or 1. Last known; empty = not known. */
   InStock: number | null;
-  Lowest: number | null;
-  LowestAt: number | null;
-  History: string | null;
-  Target: number | null;
+  /** Lowest price seen (ProductPrices has the history). */
+  LowestPrice: number | null;
+  /** UTC milliseconds since 1970. */
+  LowestPriceAt: number | null;
+  TargetPrice: number | null;
   TargetToldAt: number | null;
   CheckedAt: number | null;
   Problem: string | null;
@@ -622,21 +626,6 @@ export interface ProjectOptionsRow {
   Defaults: string | null;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
-}
-
-/** ProjectTemplates. */
-export interface ProjectTemplatesRow {
-  ID: number;
-  /** Stable ID across devices and copies (UUIDv7 or ULID). */
-  Key: string;
-  Name: string;
-  Body: string;
-  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
-  TrashedAt: number | null;
-  /** UTC milliseconds since 1970. */
-  CreatedAt: number;
-  /** UTC milliseconds since 1970. */
-  UpdatedAt: number;
 }
 
 /** ProjectTrips. */
@@ -688,14 +677,41 @@ export interface RequestsRow {
   Note: string | null;
 }
 
+/** SavedPlaces. */
+export interface SavedPlacesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  PlaceKey: string | null;
+  Latitude: number;
+  Longitude: number;
+  TimeZone: string | null;
+  Icon: string | null;
+  SortOrder: number;
+  IsDefault: number;
+  Label: string | null;
+  Country: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** SavedViews. */
 export interface SavedViewsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
-  Section: string;
   Name: string;
-  Definition: string;
+  TableName: string;
+  Filters: string | null;
+  Sort: string | null;
+  Columns: string | null;
+  IsDefault: number;
+  SortOrder: number | null;
   Position: string;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -716,14 +732,6 @@ export interface SettingsRow {
   CreatedAt: number;
   /** UTC milliseconds since 1970. */
   UpdatedAt: number;
-}
-
-/** SourceTags. */
-export interface SourceTagsRow {
-  SourceID: number;
-  TagID: number;
-  /** UTC milliseconds since 1970. */
-  CreatedAt: number;
 }
 
 /** Sources. */
@@ -866,12 +874,19 @@ export interface TaskAmountsRow {
   CreatedAt: number;
 }
 
-/** TaskBlockers. */
-export interface TaskBlockersRow {
+/** TaskDependencies. */
+export interface TaskDependenciesRow {
+  ID: number;
   TaskID: number;
-  BlockedByID: number;
+  BlockedByTaskID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
 }
 
 /** TaskEvents. */
@@ -883,13 +898,6 @@ export interface TaskEventsRow {
   Kind: string;
   At: number;
   Detail: string | null;
-  /** UTC milliseconds since 1970. */
-  CreatedAt: number;
-}
-
-/** TaskFavorites. */
-export interface TaskFavoritesRow {
-  TaskID: number;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
 }
@@ -910,6 +918,44 @@ export interface TaskTagsRow {
   TagID: number;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
+}
+
+/** TaskTemplateItems. */
+export interface TaskTemplateItemsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  TaskTemplateID: number;
+  ParentItemID: number | null;
+  Name: string;
+  Description: string | null;
+  Priority: string;
+  DueOffsetDays: number | null;
+  SortOrder: number;
+  Section: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** TaskTemplates. */
+export interface TaskTemplatesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  Description: string | null;
+  IsActive: number;
+  Sections: string;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
 }
 
 /** Tasks. One-time and recurring tasks. A recurring task stays open; each completion adds a TaskCompletions row and moves DueDate forward by Frequency. */
@@ -939,13 +985,16 @@ export interface TasksRow {
   Reminders: string | null;
   WebLinks: string | null;
   FromItemID: number | null;
-  FromMomentID: number | null;
+  FromHighlightID: number | null;
   FromSourceID: number | null;
   SnoozedFrom: number | null;
   /** UTC milliseconds since 1970. One-time tasks only. */
   CompletedAt: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
+  /** 0 or 1. */
+  IsFavorite: number;
+  FavoritedAt: number | null;
   TrashedWith: string | null;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
@@ -1059,19 +1108,49 @@ export interface VideoDetailsRow {
   CanDownload: number;
 }
 
+/** WatchHits. */
+export interface WatchHitsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  WatchID: number;
+  FoundAt: number;
+  Summary: string;
+  URL: string | null;
+  Value: string | null;
+  DedupeKey: string;
+  NotifiedAt: number | null;
+  IsDismissed: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Watches. */
 export interface WatchesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
-  Kind: string;
   Name: string;
-  Target: string;
-  PausedAt: number | null;
-  Seen: string | null;
-  Hits: string | null;
-  CheckedAt: number | null;
+  WatchType: string;
+  EntityType: string | null;
+  EntityID: number | null;
+  EntityKey: string | null;
+  TargetURL: string | null;
+  Query: string | null;
+  Rule: string | null;
+  CheckIntervalMinutes: number;
+  LastCheckedAt: number | null;
+  NextCheckAt: number | null;
+  LastValue: string | null;
+  LastError: string | null;
+  IsActive: number;
   Position: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
   /** UTC milliseconds since 1970. */
@@ -1091,8 +1170,12 @@ export interface Tables {
   EpisodePeople: EpisodePeopleRow;
   EventDates: EventDatesRow;
   EventDetails: EventDetailsRow;
+  FeedTags: FeedTagsRow;
   Goals: GoalsRow;
   HabitDays: HabitDaysRow;
+  HighlightCards: HighlightCardsRow;
+  HighlightTags: HighlightTagsRow;
+  Highlights: HighlightsRow;
   Imports: ImportsRow;
   ItemBodies: ItemBodiesRow;
   ItemOutLinks: ItemOutLinksRow;
@@ -1107,28 +1190,22 @@ export interface Tables {
   JournalLinks: JournalLinksRow;
   JournalTags: JournalTagsRow;
   Logs: LogsRow;
-  MomentCards: MomentCardsRow;
-  MomentTags: MomentTagsRow;
-  Moments: MomentsRow;
   MutedWords: MutedWordsRow;
   OfflineCopies: OfflineCopiesRow;
   People: PeopleRow;
   PersonIdentities: PersonIdentitiesRow;
-  PlaceKeys: PlaceKeysRow;
-  Places: PlacesRow;
   PostDetails: PostDetailsRow;
   Problems: ProblemsRow;
   ProductPrices: ProductPricesRow;
   Products: ProductsRow;
   ProjectGoals: ProjectGoalsRow;
   ProjectOptions: ProjectOptionsRow;
-  ProjectTemplates: ProjectTemplatesRow;
   ProjectTrips: ProjectTripsRow;
   Projects: ProjectsRow;
   Requests: RequestsRow;
+  SavedPlaces: SavedPlacesRow;
   SavedViews: SavedViewsRow;
   Settings: SettingsRow;
-  SourceTags: SourceTagsRow;
   Sources: SourcesRow;
   SyncApplied: SyncAppliedRow;
   SyncClock: SyncClockRow;
@@ -1141,11 +1218,12 @@ export interface Tables {
   TagItemOrder: TagItemOrderRow;
   Tags: TagsRow;
   TaskAmounts: TaskAmountsRow;
-  TaskBlockers: TaskBlockersRow;
+  TaskDependencies: TaskDependenciesRow;
   TaskEvents: TaskEventsRow;
-  TaskFavorites: TaskFavoritesRow;
   TaskHabits: TaskHabitsRow;
   TaskTags: TaskTagsRow;
+  TaskTemplateItems: TaskTemplateItemsRow;
+  TaskTemplates: TaskTemplatesRow;
   Tasks: TasksRow;
   ThreadDetails: ThreadDetailsRow;
   ThreadPosts: ThreadPostsRow;
@@ -1158,5 +1236,6 @@ export interface Tables {
   UndoRows: UndoRowsRow;
   UpNext: UpNextRow;
   VideoDetails: VideoDetailsRow;
+  WatchHits: WatchHitsRow;
   Watches: WatchesRow;
 }

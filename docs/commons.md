@@ -4,12 +4,15 @@
 standard lists (topics, languages, currencies) and the live places data at `https://data.adamdemont.com`.
 Seymour uses it this way (decided December 15, 2026):
 
+- **Fully commons, no backward compatibility** (Adam, December 15). Only Adam uses Seymour so far, so a table
+  becomes commons' table outright, renamed and reshaped, and an update may start every library afresh.
+  The library format number (`PRAGMA user_version` in `db/v2/schema.sql`) goes up with such a change; a device
+  opening an older library deletes it and starts empty (`workers/library-host.js`). A sync folder written by an
+  older format stops with "newer version" until it's cleared.
 - **New tables start from commons.** Before writing a new table, look for it: `npm run commons -- list <word>`
   and `npm run commons -- show <Table>`. Build an app-specific table only for something truly unique to Seymour.
-- **The young See More tables move onto commons by adding commons tables beside them** (Places, Products,
-  Jobs). See "How young tables move" below.
-- **The established tables keep their names.** The feed core, Categories and Tags, Projects and Tasks, People,
-  Moments and every device-only table stay as they are; the table below records their commons match.
+- **The feed core keeps its names for now.** Sources and Items (commons' Feeds and Posts) are big enough to move
+  in a change of their own; the table below records every commons match.
 - **Never edit commons from here.** Something every app would need goes on the "Missing from commons" list at the
   end, for Adam to add there.
 
@@ -61,8 +64,8 @@ Column and table names stay as commons spells them. A synced table also needs it
   rule that a table's columns never change once on devices. CI runs `check --ci` (it fails on any break not in
   the list) when the `COMMONS_TOKEN` secret is set, and `scripts/commons-migrations.test.js` checks the shared
   rules (PascalCase names, under 100 columns, no secrets) on every run.
-- **No `rebuild` or `switch`.** They rewrite tables in place, which a device can't do with a table it syncs by
-  name: an older device would stop syncing. New data goes in new tables beside the old ones.
+- `rebuild` and `switch` aren't needed: each device creates its tables from `db/v2/schema.sql`, so a table
+  is changed there and the library format goes up.
 
 After changing `db/v2/schema.sql`: `node scripts/commons-migrations.mjs`, `npm run db:types`, `npm run db:check`.
 
@@ -76,17 +79,19 @@ After changing `db/v2/schema.sql`: `node scripts/commons-migrations.mjs`, `npm r
 
 ### December 15 review (commons 1.5.1 to 1.12.1)
 
-Commons added all 13 things Seymour asked for. What Seymour does with each (Adam, December 15: map, don't copy):
+Commons added all 13 things Seymour asked for. Seymour now uses each (library format 3, December 15):
 
-- Key, Trash and integer milliseconds: Seymour's tables already have them; set as `defaults` for later adds.
-- Watches and WatchHits: Seymour's own `Watches` (what it found is `Watches.Hits`); mapped. Moving `Hits` into
-  a WatchHits table, as ProductPrices did for price history, is for the next time watches change.
-- SavedPlaces: `Places` plus `PlaceKeys`. Highlights: `Moments` (Kind Highlight; Quote, Anchor, AtSeconds, Color).
-  FeedTags: `SourceTags`. TaskDependencies: `TaskBlockers`. TaskTemplates and TaskTemplateItems:
-  `ProjectTemplates`. Tasks.IsFavorite: `TaskFavorites`. SavedViews: Seymour's own `SavedViews` (`Definition`
-  holds filters, sort and columns). All mapped, none copied: Seymour already has every one of these features.
-- "Declined": already a Seymour stage. Products.InStock: already there. Products.LowestPrice: worked out from
-  ProductPrices. Posts' MediaURL, MediaType and MediaSizeBytes: `EpisodeDetails.AudioURL`, `AudioType` and `AudioBytes`.
+- Key, Trash and integer milliseconds: set as `defaults` for later adds.
+- Copied from commons, replacing Seymour's own: `Watches` and `WatchHits` (what a watch found is a row each),
+  `SavedPlaces` (replaces Places and PlaceKeys; `PlaceKey` holds the places data key), `Highlights`,
+  `HighlightTags` and `HighlightCards` (were Moments), `FeedTags` (was SourceTags), `TaskDependencies` (was
+  TaskBlockers), `Tasks.IsFavorite` and `Tasks.FavoritedAt` (was TaskFavorites), `TaskTemplates` and
+  `TaskTemplateItems` (was ProjectTemplates), `SavedViews` (TableName, Filters, Sort, Columns).
+- `Products`, `ProductPrices` and `JobApplications` take commons' column names (Name, ProductURL, ImageURL,
+  CurrencyCode, LowestPrice, TargetPrice; JobTitle, JobURL, Status, Priority). Their JSON `History` columns are
+  gone: `ProductPrices` and `ApplicationStatusHistory` are the only history.
+- "Declined" is a job status. Posts' MediaURL, MediaType and MediaSizeBytes: `EpisodeDetails.AudioURL`,
+  `AudioType` and `AudioBytes` until Items moves to Posts.
 
 ## Standard lists
 
@@ -95,24 +100,6 @@ Commons added all 13 things Seymour asked for. What Seymour does with each (Adam
   topic with the same name as each of your categories (December 15). It's loaded only on a source's page.
 - **Languages and currencies**: not copied. The browser's `Intl.DisplayNames` and `Intl.NumberFormat` already
   name every language and currency in the reader's own language.
-
-## How young tables move onto commons
-
-Each library is a SQLite file on each device, and devices sync changes by table and column name, so
-renaming a table or a column on devices that update at different times would break sync. Seymour
-moves onto commons by adding instead (December 15):
-
-1. The commons table is added under its commons name, beside the Seymour table it improves on
-   (`ProductPrices` beside `Products`, `ApplicationStatusHistory` beside `JobApplications`,
-   `PlaceKeys` for a place's key in the places data).
-2. New data is written to it from then on.
-3. Older data is copied in by the app when it first shows it, with keys built from the original
-   row and moment, so every device that copies makes the same rows and nothing is doubled.
-4. The older column (a JSON `History`) is still written for one more release, so a device that
-   hasn't updated yet keeps working; it can stop once every device has updated.
-
-Nothing is renamed and nothing is deleted. `DayCheckIns` already has commons' `MoodLog` columns
-(a day, mood and energy, 1 to 5), so it keeps its name.
 
 ## Seymour's tables and their commons match
 
@@ -125,25 +112,25 @@ Nothing is renamed and nothing is deleted. `DayCheckIns` already has commons' `M
 | Items, ItemBodies | Posts (Feeds) | Close: split in two so lists stay fast |
 | ArticleDetails, EventDetails, ThreadDetails, PostDetails, EpisodeDetails, VideoDetails | Posts | Partial: most section columns aren't in commons |
 | ItemTags | PostTags (Feeds) | Same |
-| SourceTags | FeedTags (Feeds) | Same (mapped) |
+| FeedTags | FeedTags (Feeds) | From commons |
 | Sources.Rules, MutedWords | FeedRules (Feeds) | Close |
 | UpNext, TagItemOrder | Lists, ListItems (Content) | Close |
-| SavedViews | SavedViews (App Platform) | Close: `Section` and one JSON `Definition` for TableName, Filters, Sort, Columns (mapped) |
+| SavedViews | SavedViews (App Platform) | From commons (Filters holds the whole view) |
 | People | People (People) | Close |
 | PersonIdentities | none | Not in commons |
-| Moments, MomentTags | Highlights, Notes (Content) | Close: Kind Highlight has Quote, Anchor, AtSeconds, Color (mapped) |
-| MomentCards | none | Not in commons |
+| Highlights, HighlightTags | Highlights (Content) | From commons, plus Seymour's notes and kinds |
+| HighlightCards | none | Not in commons |
 | ItemRatings, ItemViewings | Reviews (Content), PersonWorks (Entertainment) | Close |
-| Places, PlaceKeys | SavedPlaces, Localities (Geography, through the places API) | Close (mapped); places API since December 15; `PlaceKeys` holds each place's key |
-| Watches | Watches, WatchHits (Productivity) | Close: what it found is a JSON `Hits` column (mapped) |
+| SavedPlaces | SavedPlaces (Geography; places API) | From commons |
+| Watches, WatchHits | Watches, WatchHits (Productivity) | From commons |
 | JobBoards | Organizations (Business), Feeds | Close: a company and its public jobs board |
 | JobSearches | JobSearches (Career) | Close: commons' Keywords and WorkArrangement are in `JobSearches.Query` |
-| JobApplications, ApplicationStatusHistory | JobApplications, ApplicationStatusHistory (Career) | `ApplicationStatusHistory` from commons since December 15; `JobApplications` close (Title, Url, Stage for JobTitle, JobURL, Status) |
-| Products, ProductPrices | Products, ProductPrices (Finances) | `ProductPrices` from commons since December 15; `Products` close (Url, Title, Target for ProductURL, Name, TargetPrice) |
+| JobApplications, ApplicationStatusHistory | JobApplications, ApplicationStatusHistory (Career) | From commons; Company and Location stay text (no Organizations table) |
+| Products, ProductPrices | Products, ProductPrices (Finances) | From commons, plus the last check (Price, Store, CheckedAt, Problem) |
 | Projects, ProjectOptions, ProjectGoals | Projects (Productivity) | Close |
 | Goals | Goals (Productivity) | Same |
 | Tasks, TaskEvents | Tasks, TaskCompletions, Reminders (Productivity) | Close |
-| TaskBlockers, TaskFavorites, ProjectTemplates | TaskDependencies, Tasks.IsFavorite, TaskTemplates (Productivity) | Close (mapped) |
+| TaskDependencies, TaskTemplates, TaskTemplateItems | same (Productivity) | From commons |
 | TaskTags | none | Not in commons |
 | ProjectTrips | Trips (Travel) | Close |
 | TaskHabits, HabitDays | Habits, HabitCheckIns (Habits) | Close |
