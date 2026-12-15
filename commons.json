@@ -6,6 +6,16 @@
     "msTimes": true
   },
   "tables": {
+    "Achievements": {
+      "group": "career",
+      "hash": "740ca9ace4d13d6d",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "ApplicationStatusHistory": {
       "group": "career",
       "hash": "ed5f947a6b366571",
@@ -15,6 +25,16 @@
       "group": "taxonomy",
       "hash": "7f42a9106971775d",
       "omitted": []
+    },
+    "Certifications": {
+      "group": "education",
+      "hash": "435410c7fa2a36aa",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "DocumentRenewalRules": {
       "group": "documents",
@@ -33,9 +53,9 @@
       "hash": "f36d3105e2d8762e",
       "omitted": [
         "UserID",
-        "OrganizationID",
         "PersonID",
-        "LocalityID"
+        "LocalityID",
+        "OrganizationID"
       ]
     },
     "FeedTags": {
@@ -112,10 +132,32 @@
       "hash": "b6ca1a566ea75f70",
       "omitted": []
     },
+    "Organizations": {
+      "group": "business",
+      "hash": "ff6042b6851ea271",
+      "omitted": [
+        "IndustryID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "People": {
       "group": "people",
       "hash": "7bb9f7d3bbf9a7fb",
       "omitted": []
+    },
+    "PersonCertifications": {
+      "group": "education",
+      "hash": "c825110736b5bed7",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "PersonDocuments": {
       "group": "documents",
@@ -124,9 +166,42 @@
         "UserID",
         "IssuingCountryID",
         "IssuingStateID",
-        "IssuerOrganizationID",
-        "StorageLocationID"
+        "StorageLocationID",
+        "IssuerOrganizationID"
       ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonEducation": {
+      "group": "education",
+      "hash": "7f604cf258935109",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonOrganizations": {
+      "group": "people",
+      "hash": "3d555f8abf2a8daf",
+      "omitted": [
+        "EstablishmentID",
+        "DepartmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonSkills": {
+      "group": "education",
+      "hash": "b75b45bc6325ba07",
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -206,6 +281,16 @@
       "group": "core",
       "hash": "5db23eeba84ef1bb",
       "omitted": []
+    },
+    "Skills": {
+      "group": "education",
+      "hash": "0949473d51d081c5",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "Tags": {
       "group": "taxonomy",

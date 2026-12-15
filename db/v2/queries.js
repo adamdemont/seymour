@@ -440,8 +440,14 @@ export const QUERIES = {
         UNION ALL SELECT 'Goals', Key, Name, NULL, TrashedAt, 0 FROM Goals WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'PersonDocuments', Key, coalesce(Name, DocumentType), NULL, TrashedAt, 0 FROM PersonDocuments WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Lists', Key, Name, NULL, TrashedAt, (SELECT count(*) FROM ListItems x WHERE x.ListID = l.ID) FROM Lists l WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonOrganizations', p.Key, coalesce(p.JobTitle, o.Name), NULL, p.TrashedAt, 0 FROM PersonOrganizations p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonSkills', p.Key, s.Name, NULL, p.TrashedAt, 0 FROM PersonSkills p JOIN Skills s ON s.ID = p.SkillID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Achievements', Key, Name, NULL, TrashedAt, 0 FROM Achievements WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonCertifications', p.Key, c.Name, NULL, p.TrashedAt, 0 FROM PersonCertifications p JOIN Certifications c ON c.ID = p.CertificationID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonEducation', p.Key, p.Credential || ', ' || o.Name, NULL, p.TrashedAt, 0 FROM PersonEducation p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
-    tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems'],
+    tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation'],
     bind: () => [],
     shape: 'rows',
   },
@@ -480,12 +486,17 @@ export const QUERIES = {
         UNION ALL SELECT 8, 'Goals', Key FROM Goals WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'PersonDocuments', Key FROM PersonDocuments WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Lists', Key FROM Lists WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'Achievements', Key FROM Achievements WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'PersonSkills', Key FROM PersonSkills WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'PersonCertifications', Key FROM PersonCertifications WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'PersonOrganizations', Key FROM PersonOrganizations WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'PersonEducation', Key FROM PersonEducation WHERE TrashedAt < ?1
         UNION ALL SELECT 9, 'People', Key FROM People WHERE TrashedAt < ?1
         UNION ALL SELECT 10, 'Feeds', Key FROM Feeds WHERE TrashedAt < ?1
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'People', 'Feeds', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonOrganizations', 'PersonEducation', 'People', 'Feeds', 'Tags', 'Categories'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -2633,6 +2644,61 @@ export const QUERIES = {
         SuggestedLeadDays AS leadDays, CanRenewOnline AS online, RenewalURL AS url, SourceURL AS source, CheckedAt AS checked, Notes AS notes
       FROM DocumentRenewalRules WHERE TrashedAt IS NULL ORDER BY ID`,
     tables: ['DocumentRenewalRules'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
+  // Résumé (redesign): jobs, current first, then newest; "Job title, Organization (Location)".
+  'career.jobs': {
+    sql: `SELECT p.Key AS key, p.JobTitle AS title, o.Name AS org, o.Key AS orgKey, p.EmploymentType AS type, p.Description AS about, p.StartDate AS start, p.EndDate AS end,
+        p.Location AS location, p.PlaceKey AS placeKey
+      FROM PersonOrganizations p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL
+      ORDER BY p.EndDate IS NOT NULL, p.EndDate DESC, p.StartDate DESC`,
+    tables: ['PersonOrganizations', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'career.orgs': {
+    sql: 'SELECT Key AS key, Name AS name FROM Organizations WHERE TrashedAt IS NULL ORDER BY Name',
+    tables: ['Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'career.skills': {
+    sql: `SELECT p.Key AS key, s.Name AS name, p.Proficiency AS level, p.YearsOfExperience AS years, p.TrashedAt IS NOT NULL AS trashed
+      FROM PersonSkills p JOIN Skills s ON s.ID = p.SkillID WHERE p.PersonID IS NULL
+      ORDER BY CASE p.Proficiency WHEN 'Expert' THEN 0 WHEN 'Advanced' THEN 1 WHEN 'Intermediate' THEN 2 WHEN 'Beginner' THEN 3 ELSE 4 END, s.Name`,
+    tables: ['PersonSkills', 'Skills'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'career.skillNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM Skills WHERE TrashedAt IS NULL ORDER BY Name',
+    tables: ['Skills'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'career.achievements': {
+    sql: `SELECT a.Key AS key, a.AchievementType AS type, a.Name AS name, a.Description AS about, a.AchievedDate AS date, a.URL AS url,
+        p.JobTitle AS jobTitle, o.Name AS jobOrg
+      FROM Achievements a LEFT JOIN PersonOrganizations p ON p.ID = a.PersonOrganizationID LEFT JOIN Organizations o ON o.ID = p.OrganizationID
+      WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL ORDER BY a.AchievedDate IS NULL, a.AchievedDate DESC, a.CreatedAt DESC`,
+    tables: ['Achievements', 'PersonOrganizations', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'career.certs': {
+    sql: `SELECT p.Key AS key, c.Key AS certKey, c.Name AS name, c.Abbreviation AS abbr, o.Name AS issuer, p.Status AS status, p.CredentialID AS credentialId,
+        p.IssueDate AS issued, p.ExpirationDate AS expires, p.CredentialURL AS url
+      FROM PersonCertifications p JOIN Certifications c ON c.ID = p.CertificationID JOIN Organizations o ON o.ID = c.IssuingOrganizationID
+      WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL ORDER BY p.Status = 'Expired', p.IssueDate DESC`,
+    tables: ['PersonCertifications', 'Certifications', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'career.certNames': {
+    sql: 'SELECT Key AS key FROM Certifications WHERE TrashedAt IS NULL',
+    tables: ['Certifications'],
     bind: () => [],
     shape: 'rows',
   },

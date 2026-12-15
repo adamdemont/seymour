@@ -222,6 +222,79 @@ export const SPEC = {
     refs: { PersonID: 'People' },
     parents: ['PersonID'],
   },
+  // Career and education (commons 1.18.1; Résumé and Schools). Organizations and Skills you
+  // type are keyed by name, so the same one added on two devices is one row.
+  Organizations: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: {
+      name: g('Name'), parent: g('ParentOrganizationID'), type: g('OrganizationType'), ids: g('WikidataID', 'WikipediaSlug', 'LinkedInSlug', 'StockTicker', 'Slug'),
+      facts: g('YearFounded', 'EmployeeCount', 'EmployeeCountYear'), links: g('WebsiteURL', 'CareersURL', 'SupportURL', 'LogoImageURL'), trash: g('TrashedAt'),
+    },
+    refs: { ParentOrganizationID: 'Organizations' },
+  },
+  PersonOrganizations: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: {
+      person: g('PersonID'), org: g('OrganizationID'), title: g('JobTitle', 'EmploymentType'), about: g('Description'), dates: g('StartDate', 'EndDate'),
+      where: g('Location', 'PlaceKey'), trash: g('TrashedAt'),
+    },
+    refs: { PersonID: 'People', OrganizationID: 'Organizations' },
+    parents: ['PersonID', 'OrganizationID'],
+  },
+  Skills: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: { name: g('Name', 'SkillType'), parent: g('ParentID'), about: g('Description'), trash: g('TrashedAt') },
+    refs: { ParentID: 'Skills' },
+  },
+  PersonSkills: {
+    key: 'Key',
+    fixed: ['SkillID', 'CreatedAt'],
+    groups: { person: g('PersonID'), level: g('Proficiency', 'YearsOfExperience'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', SkillID: 'Skills' },
+    parents: ['PersonID', 'SkillID'],
+  },
+  PersonEducation: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: {
+      person: g('PersonID'), org: g('OrganizationID'), credential: g('Credential'), dates: g('StartDate', 'EndDate', 'ExpectedEndDate'),
+      grades: g('GPA', 'GPAScale', 'Honors'), about: g('Description'), trash: g('TrashedAt'),
+    },
+    refs: { PersonID: 'People', OrganizationID: 'Organizations' },
+    parents: ['PersonID', 'OrganizationID'],
+  },
+  Achievements: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: {
+      person: g('PersonID'), job: g('PersonOrganizationID'), school: g('PersonEducationID'), what: g('AchievementType', 'Name'), about: g('Description'),
+      when: g('AchievedDate'), url: g('URL'), trash: g('TrashedAt'),
+    },
+    refs: { PersonID: 'People', PersonOrganizationID: 'PersonOrganizations', PersonEducationID: 'PersonEducation' },
+    parents: ['PersonID'],
+  },
+  Certifications: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: {
+      issuer: g('IssuingOrganizationID'), name: g('Name', 'Abbreviation', 'Level'), about: g('Description', 'RenewalPolicy'), validity: g('ValidityMonths'),
+      url: g('CertificationURL'), status: g('Status', 'RetiresOn', 'ReplacedByCertificationID'), facts: g('IsVendorNeutral', 'ExamCount', 'Cost', 'CurrencyCode'), trash: g('TrashedAt'),
+    },
+    refs: { IssuingOrganizationID: 'Organizations', ReplacedByCertificationID: 'Certifications' },
+    parents: ['IssuingOrganizationID'],
+  },
+  PersonCertifications: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: {
+      person: g('PersonID'), cert: g('CertificationID'), status: g('Status'), credential: g('CredentialID', 'CredentialURL'), dates: g('IssueDate', 'ExpirationDate'), trash: g('TrashedAt'),
+    },
+    refs: { PersonID: 'People', CertificationID: 'Certifications' },
+    parents: ['PersonID', 'CertificationID'],
+  },
   // Lists (redesign, commons Lists/ListItems): items go with their list.
   Lists: {
     key: 'Key',
@@ -488,4 +561,5 @@ export const SPEC = {
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'ItemRatings', 'ItemViewings', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
-  'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems', 'Conflicts'];
+  'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Conflicts'];

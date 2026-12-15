@@ -17,6 +17,7 @@ export const SECTIONS = [
   { id: 'products', key: 'r' },
   { id: 'documents', key: 'i' },
   { id: 'lists', key: 'k' },
+  { id: 'resume', key: 'u' },
   { id: 'articles', key: 'a', content: true, v2: 'Articles' },
   { id: 'events', key: 'e', content: true, v2: 'Events' },
   { id: 'forums', key: 'f', content: true, v2: 'Forums' },
@@ -50,13 +51,13 @@ export function moved(/** @type {string[]} */ order, /** @type {string} */ id, /
  * Runbook, decided November 29): every one but Home, Search, Saved and Settings, which the
  * rest lean on. Off means hidden and quiet; what's in it is kept until you delete it.
  */
-export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', ...CONTENT];
+export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', ...CONTENT];
 
 /**
  * Sections that start off and are turned on (Weather, December 11: new sections never just
  * appear for people already using Seymour). The synced sections.on list holds the ones turned on.
  */
-export const OPT_IN = ['weather', 'jobs', 'products', 'documents', 'lists'];
+export const OPT_IN = ['weather', 'jobs', 'products', 'documents', 'lists', 'resume'];
 
 /** The ids in `ids` that are on, given the synced lists of those switched off and of those turned on. @param {string[]} ids @param {unknown} off @param {unknown} [on] */
 export function onOnly(ids, off, on = []) {
@@ -76,6 +77,7 @@ export function sectionOfScreen(screen, params) {
   if (screen === 'products') return 'products';
   if (screen === 'documents') return 'documents';
   if (screen === 'lists') return 'lists';
+  if (screen === 'resume') return 'resume';
   if (['watch', 'show', 'title', 'tmdb', 'tmdbPerson'].includes(screen)) return 'videos';
   return null;
 }

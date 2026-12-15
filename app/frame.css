@@ -1871,3 +1871,32 @@ span.fr-map-pin { display: block; cursor: default; }
   .fr-lists.is-open .fr-lists__all, .fr-lists.is-open .fr-modtabs, .fr-lists.is-open .fr-head__sub, .fr-lists:not(.is-open) .fr-lists__split > .fr-lists__hint { display: none; }
   .fr-lists__back { display: inline-flex; gap: 4px; align-items: center; margin-bottom: 8px; }
 }
+.fr-placefield__row { display: flex; gap: 8px; }
+.fr-placefield__row .fr-input { flex: 1; }
+.fr-placefield__found { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Résumé (modules redesign, December 15). */
+.fr-resume__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fr-resume__row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 12px; align-items: start; padding: 12px 14px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.fr-resume__name { font-weight: 600; }
+.fr-resume__meta { color: var(--ink-2); font-size: 0.88rem; }
+.fr-resume__points { margin: 6px 0 0; padding-left: 1.2em; line-height: 1.5; }
+.fr-resume__about { margin: 6px 0 0; }
+.fr-resume__acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.fr-resume__soon { align-self: center; font-size: 0.82rem; font-weight: 600; color: var(--warn, #9a5410); }
+.fr-resume__group + .fr-resume__group { margin-top: 22px; }
+.fr-resume__grouphead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.fr-resume__grouphead h2 { margin: 0; font-size: 1.05rem; }
+.fr-resume__hint { color: var(--ink-2); }
+.fr-resume__skills { list-style: none; margin: 0; padding: 6px 14px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.fr-resume__skill { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(120px, 160px) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.fr-resume__skill:last-child { border-bottom: 0; }
+.fr-resume__level { display: flex; gap: 3px; }
+.fr-resume__level span { width: 18px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--g) 16%, var(--surface)); }
+.fr-resume__level span.is-on { background: var(--g); }
+@media (max-width: 599px) {
+  .fr-resume__row { grid-template-columns: minmax(0, 1fr); }
+  .fr-resume__acts { justify-content: flex-start; }
+  .fr-resume__skill { grid-template-columns: minmax(0, 1fr) auto; }
+  .fr-resume__level { display: none; }
+}

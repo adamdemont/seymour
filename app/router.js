@@ -50,6 +50,8 @@ const PATTERNS = [
   ['/documents/:tab', 'documents'],
   ['/lists', 'lists'],
   ['/lists/:key', 'lists'],
+  ['/resume', 'resume'],
+  ['/resume/:tab', 'resume'],
   ['/cat/:cat', 'category'],
   ['/tag/:tag', 'tag'],
   ['/unfiled', 'unfiled'],

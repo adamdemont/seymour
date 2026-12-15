@@ -328,6 +328,17 @@ sync, so it clears everywhere.
   Reading List and the rest) and `Lists.IsOrdered` for a ranking; each item is plain `ListItems.Text`, or points at
   a row by `ListItems.EntityType` and `ListItems.EntityKey`, with `ListItems.SortOrder` and `ListItems.IsChecked`.
   A list goes to the Trash with its items; they sync with the tasks kind.
+- Career and education (Résumé and Schools) use commons 1.18.1's tables, with an empty `PersonID` meaning you:
+  `Organizations` (any organization, keyed by its name, `Organizations.Name`, with `Organizations.WebsiteURL` and the
+  rest of commons' columns), jobs held in `PersonOrganizations` (`PersonOrganizations.JobTitle`,
+  `PersonOrganizations.OrganizationID`, `PersonOrganizations.EmploymentType`, `PersonOrganizations.StartDate`,
+  `PersonOrganizations.EndDate`, `PersonOrganizations.Description`, and Seymour's own `PersonOrganizations.Location`
+  and `PersonOrganizations.PlaceKey` until commons has them), `Skills` and `PersonSkills` (`PersonSkills.Proficiency`,
+  `PersonSkills.YearsOfExperience`), `Achievements` (`Achievements.AchievementType`, `Achievements.Name`, linked to a
+  job or school), `Certifications` and `PersonCertifications` (`PersonCertifications.Status`,
+  `PersonCertifications.IssueDate`, `PersonCertifications.ExpirationDate`; a renewal is a new row), and schools in
+  `PersonEducation` (`PersonEducation.Credential`, `PersonEducation.OrganizationID`, `PersonEducation.StartDate`,
+  `PersonEducation.EndDate`). They sync with the journal kind.
 
 ### Projects and Tasks
 

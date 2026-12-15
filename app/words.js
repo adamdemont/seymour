@@ -38,6 +38,7 @@ const FILES = {
     products: () => import('./catalog/en-products.js'),
     documents: () => import('./catalog/en-documents.js'),
     lists: () => import('./catalog/en-lists.js'),
+    resume: () => import('./catalog/en-resume.js'),
     expire: () => import('./catalog/en-expire.js'),
     brief: () => import('./catalog/en-brief.js'),
     rate: () => import('./catalog/en-rate.js'),

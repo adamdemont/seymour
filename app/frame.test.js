@@ -3630,6 +3630,64 @@ test('Lists (December 15): off until turned on; a checklist made with items, che
   assert.deepEqual(errors, []);
 });
 
+test('Résumé (December 15): off until turned on; a job as "Job title, Organization (Location)", a skill with its level, an achievement at that job, a certification, titles from Experience, and Copy as text', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/resume');
+  await page.waitForSelector('.fr-empty:has-text("Résumé is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-panel a[data-section="resume"]');
+  await page.waitForSelector('.fr-empty:has-text("No jobs yet")');
+  const add = async (/** @type {string} */ title, /** @type {string} */ org, /** @type {string} */ where, /** @type {string} */ start, /** @type {string} */ end) => {
+    await page.getByRole('button', { name: 'Add a job' }).click();
+    const form = page.getByRole('dialog', { name: 'Add a job' });
+    await form.getByLabel('Job title').fill(title);
+    await form.getByLabel('Organization').fill(org);
+    await form.getByLabel('Location').fill(where);
+    await form.getByLabel('Started').fill(start);
+    if (end) await form.getByLabel('Ended').fill(end);
+    await form.getByLabel('What you did').fill('Kept 40 clinics online\nWrote the help center');
+    await form.getByRole('button', { name: 'Add it' }).click();
+  };
+  await add('Support Engineer', 'Brightline', 'Tampa, FL', '2022-03', '');
+  await page.waitForSelector('.fr-resume__name:has-text("Support Engineer, Brightline (Tampa, FL)")');
+  await add('Help Desk Analyst', 'Brightline', 'Remote', '2017-01', '2019-05');
+  await page.waitForSelector('.fr-resume__name:has-text("Help Desk Analyst, Brightline (Remote)")');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('career.orgs').then((r) => r.length)), 1, 'one Brightline');
+  assert.equal(await page.locator('.fr-resume__points li').count(), 4);
+  await page.locator('.fr-modtabs a', { hasText: 'Skills' }).click();
+  await page.getByRole('button', { name: 'Add a skill' }).click();
+  await page.getByRole('dialog', { name: 'Add a skill' }).getByLabel('Skill').fill('SQL');
+  await page.getByRole('dialog', { name: 'Add a skill' }).getByLabel('How well').selectOption('Advanced');
+  await page.getByRole('dialog', { name: 'Add a skill' }).getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-resume__skill:has-text("SQL")');
+  await page.getByLabel('How well you know SQL').selectOption('Expert');
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('career.skills').then((r) => r[0]?.level === 'Expert'));
+  await page.locator('.fr-modtabs a', { hasText: 'Achievements' }).click();
+  await page.getByRole('button', { name: 'Add an achievement' }).click();
+  const ach = page.getByRole('dialog', { name: 'Add an achievement' });
+  await ach.getByLabel('What you achieved').fill('Support hero of the year');
+  await ach.getByLabel('Kind').selectOption('Award');
+  await ach.getByRole('combobox', { name: /^Job/ }).selectOption({ label: 'Support Engineer, Brightline (Tampa, FL)' });
+  await ach.getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Support hero of the year"):has-text("Support Engineer, Brightline")');
+  await page.getByRole('button', { name: 'Add a certification' }).click();
+  const cert = page.getByRole('dialog', { name: 'Add a certification' });
+  await cert.getByLabel('Certification').fill('CompTIA A+');
+  await cert.getByLabel('Issued by').fill('CompTIA');
+  await cert.getByLabel('Expires (optional)').fill(new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10));
+  await cert.getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("CompTIA A+") .fr-resume__soon');
+  await page.locator('.fr-modtabs a', { hasText: 'Titles' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Help Desk Analyst"):has-text("2017 to 2019")');
+  await page.waitForSelector('.fr-resume__row:has-text("Support Engineer"):has-text("2022 to now")');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Copy as text' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Copied your résumé")');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(text, /^EXPERIENCE\n\nSupport Engineer, Brightline \(Tampa, FL\)\nMar 2022 to now\n• Kept 40 clinics online/);
+  assert.match(text, /SKILLS\nSQL/);
+  assert.deepEqual(errors, []);
+});
+
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/watches');
   await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');

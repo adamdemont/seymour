@@ -1643,4 +1643,146 @@ CREATE TABLE IF NOT EXISTS ListItems (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS ListItemsByList ON ListItems (ListID, SortOrder);
 
-PRAGMA user_version = 8;
+-- Career and education (Résumé and Schools; modules redesign, December 15): commons 1.18.1
+-- Organizations, PersonOrganizations, Skills, PersonSkills, Achievements, Certifications,
+-- PersonCertifications and PersonEducation. PersonID empty = you, as in PersonDocuments.
+-- Organizations and Skills you type get keys from their names ("org:<name>", "skill:<name>"),
+-- so two devices adding the same one write the same row.
+CREATE TABLE IF NOT EXISTS Organizations (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  WikidataID TEXT,
+  ParentOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  YearFounded INTEGER,
+  StockTicker TEXT,
+  EmployeeCount INTEGER,
+  EmployeeCountYear INTEGER,
+  WikipediaSlug TEXT,
+  WebsiteURL TEXT,
+  CareersURL TEXT,
+  SupportURL TEXT,
+  LinkedInSlug TEXT,
+  LogoImageURL TEXT,
+  OrganizationType TEXT,
+  Slug TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (ParentOrganizationID IS NULL OR ParentOrganizationID <> ID)
+) STRICT;
+-- A job or role you held (the Experience tab). Location and PlaceKey are Seymour's own until
+-- commons has them (Adam: every job reads "Job title, Organization (Location)").
+CREATE TABLE IF NOT EXISTS PersonOrganizations (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
+  JobTitle TEXT,
+  EmploymentType TEXT CHECK (EmploymentType IS NULL OR EmploymentType IN ('Full-time', 'Part-time', 'Contract', 'Internship', 'Freelance', 'Volunteer')),
+  Description TEXT,
+  StartDate TEXT CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  EndDate TEXT CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Location TEXT,                   -- as you'd write it on a résumé: Tampa, FL or Remote
+  PlaceKey TEXT,                   -- the same place as a data.adamdemont.com key, when picked
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Skills (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  ParentID INTEGER REFERENCES Skills (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  SkillType TEXT CHECK (SkillType IS NULL OR SkillType IN ('Hard', 'Soft')),
+  Description TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS PersonSkills (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<skill key>": one row per skill
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  SkillID INTEGER NOT NULL REFERENCES Skills (ID) ON DELETE CASCADE,
+  Proficiency TEXT CHECK (Proficiency IS NULL OR Proficiency IN ('Beginner', 'Intermediate', 'Advanced', 'Expert')),
+  YearsOfExperience REAL CHECK (YearsOfExperience IS NULL OR YearsOfExperience >= 0),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (PersonID, SkillID)
+) STRICT;
+CREATE TABLE IF NOT EXISTS PersonEducation (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
+  Credential TEXT NOT NULL,
+  StartDate TEXT CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  EndDate TEXT CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ExpectedEndDate TEXT CHECK (ExpectedEndDate IS NULL OR ExpectedEndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  GPA REAL,
+  GPAScale REAL,
+  Honors TEXT,
+  Description TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (GPA IS NULL OR GPAScale IS NOT NULL)
+) STRICT;
+CREATE TABLE IF NOT EXISTS Achievements (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  PersonOrganizationID INTEGER REFERENCES PersonOrganizations (ID) ON DELETE SET NULL,
+  PersonEducationID INTEGER REFERENCES PersonEducation (ID) ON DELETE SET NULL,
+  AchievementType TEXT NOT NULL CHECK (AchievementType IN ('Accomplishment', 'Award', 'Project', 'Publication', 'Patent')),
+  Name TEXT NOT NULL,
+  Description TEXT,
+  AchievedDate TEXT CHECK (AchievedDate IS NULL OR AchievedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  URL TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Certifications (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  IssuingOrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
+  Name TEXT NOT NULL,
+  Description TEXT,
+  ValidityMonths INTEGER,
+  CertificationURL TEXT,
+  Abbreviation TEXT,
+  Level TEXT CHECK (Level IS NULL OR Level IN ('Foundational', 'Associate', 'Professional', 'Expert')),
+  Status TEXT NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Retiring', 'Retired')),
+  RetiresOn TEXT CHECK (RetiresOn IS NULL OR RetiresOn GLOB '[0-9][0-9][0-9][0-9]*'),
+  ReplacedByCertificationID INTEGER REFERENCES Certifications (ID) ON DELETE SET NULL,
+  IsVendorNeutral INTEGER CHECK (IsVendorNeutral IN (0, 1)),
+  ExamCount INTEGER,
+  Cost REAL,
+  CurrencyCode TEXT,
+  RenewalPolicy TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (IssuingOrganizationID, Name),
+  CHECK (ReplacedByCertificationID IS NULL OR ReplacedByCertificationID <> ID)
+) STRICT;
+-- A certification you earned or are working on. A renewal is a new row (commons).
+CREATE TABLE IF NOT EXISTS PersonCertifications (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  CertificationID INTEGER NOT NULL REFERENCES Certifications (ID) ON DELETE CASCADE,
+  Status TEXT NOT NULL DEFAULT 'In Progress' CHECK (Status IN ('In Progress', 'Earned', 'Expired')),
+  CredentialID TEXT,
+  IssueDate TEXT CHECK (IssueDate IS NULL OR IssueDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ExpirationDate TEXT CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CredentialURL TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+PRAGMA user_version = 9;
