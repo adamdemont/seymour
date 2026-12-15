@@ -92,7 +92,7 @@ export default {
   'frame.source.olderPosts.all': "That's everything this feed keeps.",
   'frame.source.olderPosts.none': 'Nothing older than what is here.',
   'frame.source.olderPosts.error': "The site isn't answering. Try again in a minute.",
-  'frame.source.suggested': 'Like the sources you filed there:',
+  'frame.source.suggested': 'Suggested from its words:',
   'frame.source.fileUnder': 'File under {name}',
   'frame.source.speed': 'Speed for this show',
   'frame.source.speedHelp': 'Applies to this show’s episodes only; Settings, Playback sets it for the rest.',

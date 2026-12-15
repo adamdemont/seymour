@@ -42,6 +42,14 @@ Column and table names stay as commons spells them. A synced table also needs it
 `npm run commons -- diff` says when commons has improved a table Seymour copied (from `commons.json`); write
 Seymour's own change if we want it.
 
+## Standard lists
+
+- **Topics** (IPTC Media Topics and the IAB Content Taxonomy): `core/topic-words.json`, made by
+  `node scripts/topic-words.mjs <commons checkout>`, gives category suggestions the words of the standard
+  topic with the same name as each of your categories (December 15). It's loaded only on a source's page.
+- **Languages and currencies**: not copied. The browser's `Intl.DisplayNames` and `Intl.NumberFormat` already
+  name every language and currency in the reader's own language.
+
 ## How young tables move onto commons
 
 Each library is a SQLite file on each device, and devices sync changes by table and column name, so
