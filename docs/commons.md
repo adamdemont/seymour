@@ -93,6 +93,13 @@ Commons added all 13 things Seymour asked for. Seymour now uses each (library fo
 - "Declined" is a job status. Posts' MediaURL, MediaType and MediaSizeBytes: `EpisodeDetails.AudioURL`,
   `AudioType` and `AudioBytes` until Items moves to Posts.
 
+### December 15 review (commons 1.12.1 to 1.14.0)
+
+- `diff` and `upgrade`: nothing changed in the tables Seymour copied.
+- The 1.14.0 `rebuild`/`switch` fix (rows in linked tables could be deleted) doesn't touch Seymour: it never ran
+  either command and has no D1. Its tables are made on each device from `db/v2/schema.sql`.
+- The cost rules are in CLAUDE.md.
+
 ## Standard lists
 
 - **Topics** (IPTC Media Topics and the IAB Content Taxonomy): `core/topic-words.json`, made by
