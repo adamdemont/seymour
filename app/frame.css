@@ -1900,3 +1900,8 @@ span.fr-map-pin { display: block; cursor: default; }
   .fr-resume__skill { grid-template-columns: minmax(0, 1fr) auto; }
   .fr-resume__level { display: none; }
 }
+.fr-courses__progress { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 6px; font-size: 0.88rem; color: var(--ink-2); }
+.fr-courses__progress label { display: inline-flex; gap: 6px; align-items: center; }
+.fr-courses__pct { width: 5.5em; }
+.fr-courses__next { flex: 1; min-width: 220px; }
+.fr-courses__next .fr-input { flex: 1; }

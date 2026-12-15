@@ -295,6 +295,23 @@ export const SPEC = {
     refs: { PersonID: 'People', CertificationID: 'Certifications' },
     parents: ['PersonID', 'CertificationID'],
   },
+  Courses: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: { org: g('OrganizationID'), name: g('Name', 'Level'), about: g('Description'), size: g('DurationHours'), cost: g('Cost', 'CurrencyCode'), url: g('CourseURL'), trash: g('TrashedAt') },
+    refs: { OrganizationID: 'Organizations' },
+    parents: ['OrganizationID'],
+  },
+  PersonCourses: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: {
+      person: g('PersonID'), course: g('CourseID'), status: g('Status', 'CompletedDate'), start: g('StartDate'), cert: g('CertificateURL'),
+      progress: g('ProgressPercent'), next: g('NextStep'), trash: g('TrashedAt'),
+    },
+    refs: { PersonID: 'People', CourseID: 'Courses' },
+    parents: ['PersonID', 'CourseID'],
+  },
   // Lists (redesign, commons Lists/ListItems): items go with their list.
   Lists: {
     key: 'Key',
@@ -562,4 +579,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'ItemRatings', 'ItemViewings', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Conflicts'];

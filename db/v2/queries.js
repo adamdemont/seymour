@@ -444,10 +444,11 @@ export const QUERIES = {
         UNION ALL SELECT 'PersonSkills', p.Key, s.Name, NULL, p.TrashedAt, 0 FROM PersonSkills p JOIN Skills s ON s.ID = p.SkillID WHERE p.TrashedAt IS NOT NULL
         UNION ALL SELECT 'Achievements', Key, Name, NULL, TrashedAt, 0 FROM Achievements WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'PersonCertifications', p.Key, c.Name, NULL, p.TrashedAt, 0 FROM PersonCertifications p JOIN Certifications c ON c.ID = p.CertificationID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonCourses', p.Key, c.Name, NULL, p.TrashedAt, 0 FROM PersonCourses p JOIN Courses c ON c.ID = p.CourseID WHERE p.TrashedAt IS NOT NULL
         UNION ALL SELECT 'PersonEducation', p.Key, p.Credential || ', ' || o.Name, NULL, p.TrashedAt, 0 FROM PersonEducation p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
-      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation'],
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses'],
     bind: () => [],
     shape: 'rows',
   },
@@ -489,6 +490,7 @@ export const QUERIES = {
         UNION ALL SELECT 7, 'Achievements', Key FROM Achievements WHERE TrashedAt < ?1
         UNION ALL SELECT 7, 'PersonSkills', Key FROM PersonSkills WHERE TrashedAt < ?1
         UNION ALL SELECT 7, 'PersonCertifications', Key FROM PersonCertifications WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'PersonCourses', Key FROM PersonCourses WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'PersonOrganizations', Key FROM PersonOrganizations WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'PersonEducation', Key FROM PersonEducation WHERE TrashedAt < ?1
         UNION ALL SELECT 9, 'People', Key FROM People WHERE TrashedAt < ?1
@@ -496,7 +498,7 @@ export const QUERIES = {
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonOrganizations', 'PersonEducation', 'People', 'Feeds', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'People', 'Feeds', 'Tags', 'Categories'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -2664,6 +2666,21 @@ export const QUERIES = {
       FROM PersonEducation p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL
       ORDER BY p.EndDate IS NOT NULL, coalesce(p.EndDate, p.ExpectedEndDate) DESC, p.StartDate DESC`,
     tables: ['PersonEducation', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'career.courses': {
+    sql: `SELECT p.Key AS key, c.Key AS courseKey, c.Name AS name, o.Name AS provider, c.CourseURL AS url, c.DurationHours AS hours, p.Status AS status,
+        p.StartDate AS start, p.CompletedDate AS done, p.ProgressPercent AS percent, p.NextStep AS next, p.CertificateURL AS cert
+      FROM PersonCourses p JOIN Courses c ON c.ID = p.CourseID JOIN Organizations o ON o.ID = c.OrganizationID
+      WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL ORDER BY p.CompletedDate DESC, p.UpdatedAt DESC`,
+    tables: ['PersonCourses', 'Courses', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'career.courseNames': {
+    sql: 'SELECT Key AS key FROM Courses WHERE TrashedAt IS NULL',
+    tables: ['Courses'],
     bind: () => [],
     shape: 'rows',
   },

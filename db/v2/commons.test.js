@@ -159,3 +159,16 @@ test('commons career tables: a job, a skill, an achievement and a certification 
   a.receive(a.make(c.trashRow('PersonOrganizations', job2.key, T + 9)));
   assert.equal(a.db.selectValue('SELECT count(*) FROM PersonOrganizations WHERE TrashedAt IS NULL'), 1);
 });
+
+test('commons Courses: a course you take syncs with its provider, moves along, and taking it again is a new row of the same course', async () => {
+  const c = await import('./store-career.js');
+  const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const k8s = c.addCourse({ name: 'Kubernetes basics', provider: { name: 'Linux Foundation', exists: false }, courseExists: false, url: 'https://training.linuxfoundation.org/x', hours: 6, status: 'In Progress', next: 'Lesson 2: Pods' }, T);
+  b.receive(a.make([...k8s.changes, ...c.courseProgress(k8s.key, { percent: 140 })]));
+  assert.deepEqual(b.db.selectObject('SELECT Status, ProgressPercent, NextStep FROM PersonCourses WHERE Key = ?', [k8s.key]), { Status: 'In Progress', ProgressPercent: 100, NextStep: 'Lesson 2: Pods' });
+  b.receive(a.make(c.courseStatus(k8s.key, 'Completed', '2026-12-15', null)));
+  assert.deepEqual(b.db.selectObject('SELECT Status, CompletedDate FROM PersonCourses WHERE Key = ?', [k8s.key]), { Status: 'Completed', CompletedDate: '2026-12-15' });
+  const again = c.addCourse({ name: 'kubernetes  basics', provider: { name: 'Linux Foundation', exists: true }, courseExists: true, status: 'Planned' }, T + 1);
+  b.receive(a.make(again.changes));
+  assert.deepEqual([b.db.selectValue('SELECT count(*) FROM Courses'), b.db.selectValue('SELECT count(*) FROM PersonCourses')], [1, 2]);
+});

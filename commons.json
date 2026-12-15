@@ -36,6 +36,18 @@
         "msTimes": true
       }
     },
+    "Courses": {
+      "group": "education",
+      "hash": "7424bd0415d90e9e",
+      "omitted": [
+        "SubjectID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "DocumentRenewalRules": {
       "group": "documents",
       "hash": "fa76684f5c12d051",
@@ -152,6 +164,16 @@
     "PersonCertifications": {
       "group": "education",
       "hash": "c825110736b5bed7",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonCourses": {
+      "group": "education",
+      "hash": "b4a22c25722a8b59",
       "omitted": [],
       "options": {
         "keys": true,

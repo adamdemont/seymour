@@ -1790,4 +1790,38 @@ CREATE TABLE IF NOT EXISTS PersonCertifications (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
-PRAGMA user_version = 10;
+-- Courses (Education; modules redesign, December 15): commons 1.18.1 Courses and PersonCourses.
+-- A course belongs to the school or platform that offers it (Organizations), keyed by both
+-- names. ProgressPercent and NextStep are Seymour's own until commons has them.
+CREATE TABLE IF NOT EXISTS Courses (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
+  Name TEXT NOT NULL,
+  Description TEXT,
+  Level TEXT CHECK (Level IS NULL OR Level IN ('Beginner', 'Intermediate', 'Advanced')),
+  DurationHours REAL,
+  Cost REAL,
+  CurrencyCode TEXT,
+  CourseURL TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS PersonCourses (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  CourseID INTEGER NOT NULL REFERENCES Courses (ID) ON DELETE CASCADE,
+  Status TEXT NOT NULL DEFAULT 'Planned' CHECK (Status IN ('Planned', 'In Progress', 'Completed', 'Dropped')),
+  StartDate TEXT CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CompletedDate TEXT CHECK (CompletedDate IS NULL OR CompletedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CertificateURL TEXT,
+  ProgressPercent INTEGER CHECK (ProgressPercent IS NULL OR ProgressPercent BETWEEN 0 AND 100),
+  NextStep TEXT,                   -- what's next: "Module 3: Load balancers"
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+PRAGMA user_version = 11;

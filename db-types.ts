@@ -136,6 +136,30 @@ export interface ConflictsRow {
   CreatedAt: number;
 }
 
+/** Courses. */
+export interface CoursesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Organizations. School or platform. */
+  OrganizationID: number;
+  Name: string;
+  Description: string | null;
+  /** Options: Beginner, Intermediate, Advanced. */
+  Level: string | null;
+  DurationHours: number | null;
+  Cost: number | null;
+  /** Required with Cost. */
+  CurrencyCode: string | null;
+  CourseURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** DayCheckIns. */
 export interface DayCheckInsRow {
   ID: number;
@@ -726,6 +750,32 @@ export interface PersonCertificationsRow {
   /** Date: 1985, 1985-09 or 1985-09-09. IssueDate + ValidityMonths. */
   ExpirationDate: string | null;
   CredentialURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** PersonCourses. Retakes allowed, so no uniqueness rule. */
+export interface PersonCoursesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** Links to Courses. */
+  CourseID: number;
+  /** Options: Planned, In Progress, Completed, Dropped. Colors: gray, blue, green, red. */
+  Status: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  StartDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  CompletedDate: string | null;
+  CertificateURL: string | null;
+  ProgressPercent: number | null;
+  NextStep: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1638,6 +1688,7 @@ export interface Tables {
   Categories: CategoriesRow;
   Certifications: CertificationsRow;
   Conflicts: ConflictsRow;
+  Courses: CoursesRow;
   DayCheckIns: DayCheckInsRow;
   DeviceSettings: DeviceSettingsRow;
   DocumentRenewalRules: DocumentRenewalRulesRow;
@@ -1671,6 +1722,7 @@ export interface Tables {
   Organizations: OrganizationsRow;
   People: PeopleRow;
   PersonCertifications: PersonCertificationsRow;
+  PersonCourses: PersonCoursesRow;
   PersonDocuments: PersonDocumentsRow;
   PersonEducation: PersonEducationRow;
   PersonIdentities: PersonIdentitiesRow;

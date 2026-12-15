@@ -122,5 +122,40 @@ export function editEducation(key, e, now) {
   } }]);
 }
 
-/** Any of these rows to the Trash. @param {'PersonOrganizations' | 'PersonSkills' | 'Achievements' | 'PersonCertifications' | 'PersonEducation'} table @param {string} key @param {number} now */
+/** Any of these rows to the Trash. @param {'PersonOrganizations' | 'PersonSkills' | 'Achievements' | 'PersonCertifications' | 'PersonEducation' | 'PersonCourses'} table @param {string} key @param {number} now */
 export const trashRow = (table, key, now) => /** @type {Change[]} */ ([{ o: 'set', t: table, k: key, v: { TrashedAt: now } }]);
+
+export const COURSE_STATUSES = /** @type {const} */ (['In Progress', 'Planned', 'Completed', 'Dropped']);
+/** @param {string} orgK @param {string} name */
+export const courseKey = (orgK, name) => `course:${orgK.slice(4)}:${norm(name)}`;
+/**
+ * A course you're taking or plan to: the course itself (by provider and name) is made when it
+ * isn't there; taking it again is a new row (commons allows retakes).
+ * @param {{ name: string, provider: { name: string, exists: boolean }, courseExists: boolean, url?: string | null, hours?: number | null, status?: string | null, start?: string | null, next?: string | null }} c @param {number} now
+ */
+export function addCourse(c, now) {
+  const name = cut(c.name, 200);
+  if (!name) throw new Error('A course needs a name');
+  const provider = organization(c.provider, now);
+  const ck = courseKey(provider.key, name);
+  const key = randomKey();
+  /** @type {Change[]} */ const changes = [...provider.changes];
+  if (!c.courseExists) changes.push({ o: 'put', t: 'Courses', k: ck, v: { OrganizationID: provider.key, Name: name, CourseURL: https(c.url), DurationHours: typeof c.hours === 'number' && c.hours > 0 ? Math.round(c.hours * 10) / 10 : null, CreatedAt: now } });
+  changes.push({ o: 'put', t: 'PersonCourses', k: key, v: { PersonID: null, CourseID: ck, Status: oneOf(COURSE_STATUSES, c.status, 'Planned'), StartDate: date(c.start), NextStep: cut(c.next, 200), ProgressPercent: c.status === 'In Progress' ? 0 : null, CreatedAt: now } });
+  return { key, changes };
+}
+/** Where you are in a course: a percent and what's next. @param {string} key @param {{ percent?: number | null, next?: string | null }} p */
+export function courseProgress(key, p) {
+  /** @type {Record<string, any>} */ const v = {};
+  if (p.percent !== undefined) v.ProgressPercent = p.percent == null ? null : Math.max(0, Math.min(100, Math.round(p.percent)));
+  if (p.next !== undefined) v.NextStep = cut(p.next, 200);
+  return /** @type {Change[]} */ ([{ o: 'set', t: 'PersonCourses', k: key, v }]);
+}
+/** A course's status; finishing dates it today, starting dates it if it wasn't. @param {string} key @param {string} status @param {string} today YYYY-MM-DD @param {string | null} started */
+export function courseStatus(key, status, today, started) {
+  const s = oneOf(COURSE_STATUSES, status, 'Planned');
+  /** @type {Record<string, any>} */ const v = { Status: s, CompletedDate: s === 'Completed' ? today : null };
+  if (s === 'In Progress' && !started) v.StartDate = today;
+  if (s === 'Completed') v.ProgressPercent = 100;
+  return /** @type {Change[]} */ ([{ o: 'set', t: 'PersonCourses', k: key, v }]);
+}

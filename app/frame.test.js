@@ -3727,6 +3727,39 @@ test('Schools (December 15): off until turned on; a finished school and one in p
   assert.deepEqual(errors, []);
 });
 
+test('Courses (December 15): off until turned on; a course added in progress with what\'s next, its percent set, finished and dated; a planned course started', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/courses');
+  await page.waitForSelector('.fr-empty:has-text("Courses is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("Nothing in progress")');
+  await page.getByRole('button', { name: 'Add a course' }).click();
+  const form = page.getByRole('dialog', { name: 'Add a course' });
+  await form.getByLabel('Course', { exact: true }).fill('Kubernetes basics');
+  await form.getByLabel('Offered by').fill('Linux Foundation');
+  await form.getByRole('combobox', { name: /^Status/ }).selectOption('In Progress');
+  await form.getByLabel('Next').fill('Lesson 2: Pods');
+  await form.getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Kubernetes basics"):has-text("Linux Foundation")');
+  await page.getByLabel('Done, %').fill('40');
+  await page.getByLabel('Done, %').press('Tab');
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('career.courses').then((r) => r[0]?.percent === 40 && r[0]?.next === 'Lesson 2: Pods'));
+  await page.getByRole('button', { name: 'Finished' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Finished Kubernetes basics")');
+  await page.locator('.fr-modtabs a', { hasText: 'Completed' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Kubernetes basics"):has-text("finished")');
+  await page.locator('.fr-modtabs a', { hasText: 'Planned' }).click();
+  await page.getByRole('button', { name: 'Add a course' }).click();
+  await form.getByLabel('Course', { exact: true }).fill('Linux command line basics');
+  await form.getByLabel('Offered by').fill('Linux Foundation');
+  await form.getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Linux command line basics")');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.locator('.fr-modtabs a', { hasText: 'In progress' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Linux command line basics"):has-text("started")');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('career.orgs').then((r) => r.length)), 1, 'one Linux Foundation');
+  assert.deepEqual(errors, []);
+});
+
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/watches');
   await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');

@@ -53,6 +53,8 @@ const PATTERNS = [
   ['/resume', 'resume'],
   ['/resume/:tab', 'resume'],
   ['/schools', 'schools'],
+  ['/courses', 'courses'],
+  ['/courses/:tab', 'courses'],
   ['/cat/:cat', 'category'],
   ['/tag/:tag', 'tag'],
   ['/unfiled', 'unfiled'],

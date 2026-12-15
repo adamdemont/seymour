@@ -34,7 +34,7 @@ export const GROUPS = /** @type {const} */ (['career', 'education', 'entertainme
 export const MODULES = [
   { id: 'jobs', group: 'career', section: 'jobs', commons: ['JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Organizations'], needs: ['jobBoards'] },
   { id: 'career', group: 'career', section: 'resume', commons: ['ResumeItems', 'PersonSkills', 'Achievements', 'PersonCertifications', 'JobTitles'] },
-  { id: 'learning', group: 'education', commons: ['Courses', 'PersonCourses', 'Subjects'] },
+  { id: 'learning', group: 'education', section: 'courses', commons: ['Courses', 'PersonCourses', 'Subjects'] },
   { id: 'schools', group: 'education', section: 'schools', commons: ['PersonEducation', 'Organizations'], needs: ['feeds'] },
   { id: 'books', group: 'entertainment', commons: ['Works', 'BookDetails'], needs: ['openLibrary'] },
   { id: 'games', group: 'entertainment', commons: ['Works', 'VideoGameDetails'] },
