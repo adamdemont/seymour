@@ -1,7 +1,7 @@
 // Places (Local; the prototype Adam approved, December 16): a page for each of your places
 // (My places, shared with Weather). Each page gathers its weather, its climate and seasons,
 // who represents it in Congress, the holidays ahead, what else in Seymour is there, and what
-// it is (ZIP, county, metro area, time zone). Everything but the weather comes from commons'
+// it is (ZIP, county, metro area, time zone), and its sun and moon (worked out on the device). Everything but the weather comes from commons'
 // places data through the relay, asked with only the place's key and kept on this device a
 // week. What the data doesn't know stays off the page: nothing is guessed.
 
@@ -16,6 +16,7 @@ import { useWords } from '../words.js';
 import { FindPlace, Forecast, svc } from './Weather.jsx';
 import { MemberCard } from './Civic.jsx';
 import { startAdd, takeStart } from '../start-add.js';
+import { SunMoon } from '../SunMoon.jsx';
 
 /** @typedef {import('./Weather.jsx').Place} Place */
 /**
@@ -132,6 +133,7 @@ function PlacePage({ place }) {
           {!place.ref && <p class="fr-setcard fr-hint" role="note">{t('frame.places.noRef')}</p>}
           {place.ref && !a && <p class="fr-setcard fr-hint" role="status">{about.busy ? t('frame.places.loading') : about.failed ? <>{t('frame.places.failed')} <button type="button" class="fr-btn fr-btn--quiet" onClick={about.retry}>{t('frame.wx.retry')}</button></> : ''}</p>}
           {a?.climate && <Climate c={a.climate} tz={a.timeZone} />}
+          <SunMoon lat={place.lat} lon={place.lon} tz={a?.timeZone ?? null} />
           {a && a.country === 'US' && a.state && <Represented about={a} />}
           {a && a.holidays.length > 0 && <Holidays list={a.holidays} />}
           <Linked rows={linked} />

@@ -38,6 +38,8 @@ done, then here.
   up strengths** fills a medicine's dose and form from RxNorm, the National Library of
   Medicine's free list (only the name you typed is sent).
 - **Home**: Garden finds your USDA hardiness zone from a ZIP code (the 2023 map).
+- **Local**: Places and Weather show sunrise, sunset, the day's length (and how it changed since
+  yesterday), the moon's phase and the next full and new moons, worked out on your device.
 - **Personal**: Contacts imports the contacts file (.vcf) your phone, Google or Outlook exports.
   Each person is added once, their birthdays and anniversaries go to Gifts, and phone numbers,
   addresses and email addresses are never kept.

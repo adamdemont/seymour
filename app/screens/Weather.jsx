@@ -18,6 +18,7 @@ import { Icon } from '../Icon.jsx';
 import { useWords } from '../words.js';
 import { allow, permission } from '../notify.js';
 import { skyOf, tempIn, windIn, rainIn, offsetFor, daysOf, hoursOf, compass } from '../weather-math.js';
+import { SunMoon } from '../SunMoon.jsx';
 import '../weather.css';
 
 /** @typedef {{ key: string, name: string, label: string | null, lat: number, lon: number, country: string | null, position: number, ref: string | null, hasRefRow: number }} Place */
@@ -98,6 +99,7 @@ export function WeatherScreen() {
       {managing && <ManagePlaces places={places} first={first?.key ?? null} />}
       {onAlerts && <AllAlerts places={places} />}
       {!onAlerts && place && <Forecast key={place.key} place={place} />}
+      {!onAlerts && place && <div class="fr-wx__sun"><SunMoon lat={place.lat} lon={place.lon} /></div>}
     </div>
   );
 }

@@ -3623,6 +3623,10 @@ test('Weather (December 11): off until turned on; a place found by name goes int
   await page.waitForSelector('.fr-wx__alert:has-text("Coastal Flood Advisory")');
   await page.locator('.fr-wx__alert summary').click();
   await page.waitForSelector('.fr-wx__do:has-text("Move valuables to higher ground.")');
+  // Sun and moon, worked out on the device (December 16).
+  const sun = page.getByRole('region', { name: 'Sun and moon' });
+  await sun.getByText('Sunrise').waitFor();
+  assert.match(await sun.innerText(), /Sunrise\s+\d{1,2}:\d{2}\s?AM[\s\S]*Sunset\s+\d{1,2}:\d{2}\s?PM[\s\S]*Daylight\s+\d+ h \d+ min[\s\S]*Moon\s+\S[\s\S]*Next (full|new) moon/);
   // Units: °C everywhere on the page.
   await page.getByRole('button', { name: 'Manage places' }).click();
   await page.locator('.fr-wx__units label', { hasText: '°C' }).click();
