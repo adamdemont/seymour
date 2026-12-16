@@ -214,3 +214,11 @@ for a month and a day (and a year, when known), so a birthday without a year sti
 'Plain Text' (Seymour shows them as written; Markdown would need a sanitizer for no gain yet); `Notes.EntityType`
 and `Notes.EntityKey` name the row a note is about (`EntityID` isn't used: IDs differ by device). The module is
 called Notebook because Saved already has Notes (the moments you keep from what you read). Library format 25.
+
+### December 16: Books and Games (commons 1.22.1)
+
+WorkCredits and BookEditions, adapted as usual, beside the Works and PersonWorks Watchlist already has. A credit
+holds only `CreditedAs` (the author's name as the book gives it): a `People` row per author would fill the
+people pickers of Gifts and Contacts with strangers. `PersonWorks.Platform` (where you play a game) is Seymour's own
+column until commons has one (asked of the commons thread, December 16). Book details come from Open Library's
+search, from the device (it allows any site), never stored beyond the fields the person keeps. Library format 26.

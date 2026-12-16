@@ -9,7 +9,8 @@
 // Words, under frame.MODULE: tab.TAB, add.TAB, edit.TAB, empty.TAB.title and .text, f.COLUMN
 // (and f.COLUMN.hint), and o.COLUMN.OPTION for options with words.
 
-import { useState } from 'preact/hooks';
+import { Fragment } from 'preact';
+import { useState, useRef } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { TABLES, addRecord, editRecord, trashRecord, cleanValue } from '@db/v2/records.js';
 import { library, useQuery } from './library.js';
@@ -74,10 +75,25 @@ import { when as partialWhen } from './partial-dates.js';
  *   actions?: QuickAction[], stats?: (rows: any[], all: { [tab: string]: any[] }) => { label: string, value: string | number, note?: string, bad?: boolean, spark?: number[] }[],
  *   noTable?: boolean, addable?: boolean, icon?: string, tools?: TabTool[],
  *   toForm?: (row: any) => { [col: string]: any }, meter?: (r: any) => { value: number, max: number, tone?: 'bad' | 'warn' | 'ok' | null, label: string } | null,
+ *   lookup?: Lookup,
  * }} RecordTab
  * toForm: a row's values as its form shows them, where they differ from what's stored (an amount
  * spent, shown without the minus a bank file gives it). meter: how far along a row is, as a bar
- * with its words (spent of a month's plan).
+ * with its words (spent of a month's plan). lookup: a search of a free public catalog, from this
+ * device, that fills the form in (a book's author and pages from Open Library).
+ */
+/**
+ * A search that fills a form in: shown under the field `after`, it searches for what `query` takes
+ * from the form, and a match picked sets its values (and `_from`, the match itself, for the tab's
+ * `before` and `first`: its id makes the row's key). Words: frame.<module>.lookup (the button) and
+ * frame.<module>.lookupFailed.
+ * @typedef {{ after: string, query: (v: { [col: string]: any }) => string, find: LookupFind }} Lookup
+ * @typedef {{ id: string, name: string, detail: string, values: { [col: string]: any } }} LookupHit
+ */
+/**
+ * @callback LookupFind
+ * @param {string} q @param {AbortSignal} signal
+ * @returns {Promise<LookupHit[]>}
  */
 /**
  * @typedef {{ id: string, group: string, icon: string, tabs: RecordTab[], sub: (all: { [tab: string]: any[] }) => string, picks?: string[],
@@ -322,9 +338,59 @@ function RecordForm({ m, tab, row, rows, picks, onClose }) {
   return (
     <FormSheet open onClose={onClose} id={id} title={t(`frame.${m.id}.${row ? 'edit' : 'add'}.${tab.id}`)} onSubmit={save}
       onClear={() => { setV(row ? start() : {}); setBad([]); }} submit={row ? t('frame.records.save') : t(`frame.${m.id}.add.${tab.id}`)} canSubmit={!missing}>
-      {shown.map((f) => <RecordField key={f.col} m={m} f={f} spec={f.virtual ?? spec.fields[f.col]} value={v[f.col]} bad={bad.includes(f.col)} picks={picks} onChange={(x) => set(f.col, x)} />)}
+      {shown.map((f) => (
+        <Fragment key={f.col}>
+          <RecordField m={m} f={f} spec={f.virtual ?? spec.fields[f.col]} value={v[f.col]} bad={bad.includes(f.col)} picks={picks} onChange={(x) => set(f.col, x)} />
+          {tab.lookup?.after === f.col && <LookupPanel m={m} lookup={tab.lookup} v={v} onPick={(hit) => { setV((was) => ({ ...was, ...hit.values, _from: hit })); setBad([]); }} />}
+        </Fragment>
+      ))}
       {bad.length > 0 && <p class="fr-hint fr-records__error" role="alert">{t('frame.records.check', { fields: bad.map((c) => t(`frame.${m.id}.f.${c}`)).join(', ') })}</p>}
     </FormSheet>
+  );
+}
+
+/**
+ * A catalog search under a field: what it found, each a button that fills the form in. Its
+ * status line is read out as it changes (searching, how many it found, or that it couldn't).
+ * @param {{ m: RecordModule, lookup: Lookup, v: { [col: string]: any }, onPick: (hit: LookupHit) => void }} props
+ */
+function LookupPanel({ m, lookup, v, onPick }) {
+  const [state, setState] = useState(/** @type {{ busy: boolean, hits: LookupHit[] | null, failed: boolean, picked: string | null }} */ ({ busy: false, hits: null, failed: false, picked: null }));
+  const q = lookup.query(v).trim();
+  const button = useRef(/** @type {HTMLButtonElement | null} */ (null));
+  const run = async () => {
+    if (!navigator.onLine) { setState({ busy: false, hits: null, failed: true, picked: null }); return; }
+    setState({ busy: true, hits: null, failed: false, picked: null });
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 12_000);
+    try {
+      const hits = await lookup.find(q, stop.signal);
+      setState({ busy: false, hits, failed: false, picked: null });
+    } catch {
+      setState({ busy: false, hits: null, failed: true, picked: null });
+    } finally { clearTimeout(timer); }
+  };
+  const status = state.busy ? t('frame.records.looking') : state.failed ? t(`frame.${m.id}.lookupFailed`)
+    : state.picked ? t('frame.records.lookupUsed', { name: state.picked }) : state.hits ? t('frame.records.lookupFound', { n: state.hits.length }) : '';
+  return (
+    <div class="fr-formfield is-wide fr-records__lookup">
+      <p class="fr-records__lookupbar">
+        <button ref={button} type="button" class="fr-btn" disabled={!q || state.busy} onClick={run}><Icon name="search" />{t(`frame.${m.id}.lookup`)}</button>
+        <span class="fr-hint" role="status">{status}</span>
+      </p>
+      {state.hits && state.hits.length > 0 && (
+        <ul class="fr-records__hits">
+          {state.hits.map((h) => (
+            <li key={h.id}>
+              <button type="button" class="fr-records__hit" onClick={() => { onPick(h); setState({ busy: false, hits: null, failed: false, picked: h.name }); button.current?.focus(); }}>
+                <span class="fr-records__hitname">{h.name}</span>
+                {h.detail && <span class="fr-hint">{h.detail}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

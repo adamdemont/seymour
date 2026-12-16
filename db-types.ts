@@ -178,6 +178,37 @@ export interface BelongingsRow {
   UpdatedAt: number;
 }
 
+/** BookEditions. Several per book. */
+export interface BookEditionsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Works. */
+  WorkID: number;
+  /** Options: Hardcover, Paperback, Mass Market, Ebook, Audiobook. */
+  Format: string;
+  ISBN13: string | null;
+  /** Links to Organizations. */
+  PublisherOrganizationID: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  PublicationDate: string | null;
+  Edition: string | null;
+  LanguageCode: string | null;
+  /** Links to People. */
+  TranslatorPersonID: number | null;
+  /** Links to People. */
+  NarratorPersonID: number | null;
+  PageCount: number | null;
+  AudioDurationMinutes: number | null;
+  ImageURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Brands. Brands an organization owns; change OrganizationID when a brand is sold. */
 export interface BrandsRow {
   ID: number;
@@ -1845,6 +1876,7 @@ export interface PersonWorksRow {
   IsFavorite: number;
   /** Options: Physical, Digital. */
   OwnedFormat: string | null;
+  Platform: string | null;
   Review: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -3318,6 +3350,30 @@ export interface WorkCacheRow {
   FetchedAt: number;
 }
 
+/** WorkCredits. */
+export interface WorkCreditsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Works. */
+  WorkID: number;
+  /** Links to People. */
+  PersonID: number | null;
+  /** Links to Organizations. */
+  OrganizationID: number | null;
+  /** Options: Actor, Voice Actor, Director, Writer, Producer, Executive Producer, Creator, Showrunner, Cinematographer, Editor, Composer, Author, Illustrator, Translator, Narrator, Primary Artist, Featured Artist, Songwriter, Music Producer, Host, Guest, Comedian, Poet, Game Designer, Other. */
+  CreditRole: string;
+  BillingOrder: number | null;
+  /** The name the credit shows, when it differs from the person's. */
+  CreditedAs: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** WorkParts. Allowed pairs: Series → Season, Season → Episode, Book Series → Book, Comic Series → Comic Issue, Magazine → Magazine Issue, Album → Song, Podcast Series → Podcast Episode, Poetry Collection → Poem. */
 export interface WorkPartsRow {
   ID: number;
@@ -3440,6 +3496,7 @@ export interface Tables {
   Appointments: AppointmentsRow;
   ArticleDetails: ArticleDetailsRow;
   Belongings: BelongingsRow;
+  BookEditions: BookEditionsRow;
   Brands: BrandsRow;
   BudgetLines: BudgetLinesRow;
   Budgets: BudgetsRow;
@@ -3589,6 +3646,7 @@ export interface Tables {
   Websites: WebsitesRow;
   WorkAvailability: WorkAvailabilityRow;
   WorkCache: WorkCacheRow;
+  WorkCredits: WorkCreditsRow;
   WorkParts: WorkPartsRow;
   WorkReleases: WorkReleasesRow;
   Workouts: WorkoutsRow;

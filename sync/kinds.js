@@ -17,7 +17,7 @@ const TABLES = {
   HardwareModels: 'tasks', HardwareItems: 'tasks', OnlineAccounts: 'tasks', Domains: 'tasks', Websites: 'tasks',
   Occasions: 'tasks', GiftIdeas: 'tasks', Gifts: 'tasks', Notes: 'journal',
   Medications: 'journal', PersonMedications: 'journal', MedicationDoses: 'journal', MedicalConditions: 'journal', HealthMeasurements: 'journal', Workouts: 'journal', SleepLog: 'journal',
-  Works: 'reading', WorkParts: 'reading', PersonWorks: 'reading', MovieDetails: 'reading', TVSeriesDetails: 'reading', TVEpisodeDetails: 'reading', WorkReleases: 'reading', WorkAvailability: 'reading',
+  Works: 'reading', WorkParts: 'reading', PersonWorks: 'reading', MovieDetails: 'reading', TVSeriesDetails: 'reading', TVEpisodeDetails: 'reading', WorkReleases: 'reading', WorkAvailability: 'reading', WorkCredits: 'reading', BookEditions: 'reading',
   Settings: 'settings', SavedPlaces: 'settings', Watches: 'settings', WatchHits: 'settings', JobBoards: 'settings', JobSearches: 'settings', JobApplications: 'tasks', Products: 'settings', Interests: 'settings',
   UpNext: 'reading',
 };

@@ -624,7 +624,7 @@ export const SPEC = {
     key: 'Key', fixed: ['PersonID', 'WorkID', 'CreatedAt'],
     groups: {
       status: g('Status', 'StartedDate', 'FinishedDate', 'TimesCompleted'), progress: g('ProgressWorkID', 'ProgressValue'), rating: g('Rating'), favorite: g('IsFavorite'),
-      owned: g('OwnedFormat'), review: g('Review'), trash: g('TrashedAt'),
+      owned: g('OwnedFormat'), platform: g('Platform'), review: g('Review'), trash: g('TrashedAt'),
     },
     refs: { PersonID: 'People', WorkID: 'Works', ProgressWorkID: 'Works' }, parents: ['WorkID'],
   },
@@ -651,6 +651,20 @@ export const SPEC = {
     key: 'Key', fixed: ['WorkID', 'CreatedAt'],
     groups: { where: g('OrganizationID', 'AvailabilityType', 'URL'), price: g('Price', 'CurrencyCode'), dates: g('StartDate', 'EndDate'), trash: g('TrashedAt') },
     refs: { WorkID: 'Works', OrganizationID: 'Organizations' }, parents: ['WorkID'],
+  },
+  // Books: who wrote one (the name as the book gives it) and the copy you have.
+  WorkCredits: {
+    key: 'Key', fixed: ['WorkID', 'CreatedAt'],
+    groups: { who: g('PersonID', 'OrganizationID', 'CreditedAs'), role: g('CreditRole', 'BillingOrder'), trash: g('TrashedAt') },
+    refs: { WorkID: 'Works', PersonID: 'People', OrganizationID: 'Organizations' }, parents: ['WorkID'],
+  },
+  BookEditions: {
+    key: 'Key', fixed: ['WorkID', 'CreatedAt'],
+    groups: {
+      format: g('Format', 'Edition', 'LanguageCode'), isbn: g('ISBN13'), publisher: g('PublisherOrganizationID', 'PublicationDate'), people: g('TranslatorPersonID', 'NarratorPersonID'),
+      length: g('PageCount', 'AudioDurationMinutes'), image: g('ImageURL'), trash: g('TrashedAt'),
+    },
+    refs: { WorkID: 'Works', PublisherOrganizationID: 'Organizations', TranslatorPersonID: 'People', NarratorPersonID: 'People' }, parents: ['WorkID'],
   },
   // Bills (commons RecurringTransactions): what you pay, and when next.
   RecurringTransactions: {
@@ -930,4 +944,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Conflicts'];

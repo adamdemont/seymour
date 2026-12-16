@@ -2112,6 +2112,7 @@ CREATE TABLE IF NOT EXISTS PersonWorks (
   TimesCompleted INTEGER NOT NULL DEFAULT 0 CHECK (TimesCompleted >= 0),
   IsFavorite INTEGER NOT NULL DEFAULT 0 CHECK (IsFavorite IN (0, 1)),
   OwnedFormat TEXT CHECK (OwnedFormat IS NULL OR OwnedFormat IN ('Physical', 'Digital')),
+  Platform TEXT,                   -- Seymour's own: where you play a game (PC, Nintendo Switch)
   Review TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -2198,6 +2199,50 @@ CREATE TABLE IF NOT EXISTS WorkAvailability (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 CREATE INDEX IF NOT EXISTS WorkAvailabilityByWork ON WorkAvailability (WorkID);
+
+-- Books and Games (December 16): who wrote a book (commons WorkCredits; the name as the book
+-- gives it, CreditedAs, with no People row, so authors never mix with your contacts) and the
+-- copy you have (BookEditions: its format and pages). Games are Works too; where you play one
+-- is PersonWorks.Platform, Seymour's own column until commons has one.
+CREATE TABLE IF NOT EXISTS WorkCredits (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  WorkID INTEGER NOT NULL REFERENCES Works (ID) ON DELETE CASCADE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  CreditRole TEXT NOT NULL CHECK (CreditRole IN ('Actor', 'Voice Actor', 'Director', 'Writer', 'Producer', 'Executive Producer', 'Creator', 'Showrunner', 'Cinematographer', 'Editor', 'Composer', 'Author', 'Illustrator', 'Translator', 'Narrator', 'Primary Artist', 'Featured Artist', 'Songwriter', 'Music Producer', 'Host', 'Guest', 'Comedian', 'Poet', 'Game Designer', 'Other')),
+  BillingOrder INTEGER,
+  CreditedAs TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS WorkCreditsByWork ON WorkCredits (WorkID);
+CREATE INDEX IF NOT EXISTS WorkCreditsByPerson ON WorkCredits (PersonID);
+CREATE INDEX IF NOT EXISTS WorkCreditsByOrganization ON WorkCredits (OrganizationID);
+CREATE TABLE IF NOT EXISTS BookEditions (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  WorkID INTEGER NOT NULL REFERENCES Works (ID) ON DELETE CASCADE,
+  Format TEXT NOT NULL CHECK (Format IN ('Hardcover', 'Paperback', 'Mass Market', 'Ebook', 'Audiobook')),
+  ISBN13 TEXT,
+  PublisherOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  PublicationDate TEXT CHECK (PublicationDate IS NULL OR PublicationDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Edition TEXT,
+  LanguageCode TEXT,
+  TranslatorPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  NarratorPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  PageCount INTEGER,
+  AudioDurationMinutes INTEGER,
+  ImageURL TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS BookEditionsByWork ON BookEditions (WorkID);
+CREATE INDEX IF NOT EXISTS BookEditionsByPublisherOrganization ON BookEditions (PublisherOrganizationID);
+CREATE INDEX IF NOT EXISTS BookEditionsByTranslatorPerson ON BookEditions (TranslatorPersonID);
+CREATE INDEX IF NOT EXISTS BookEditionsByNarratorPerson ON BookEditions (NarratorPersonID);
 
 -- What TVmaze and Wikidata sent about a show or a movie (this device only, never synced): a
 -- show's whole episode list for Upcoming and "next episode", fetched again when a day old.
@@ -3005,4 +3050,4 @@ CREATE TABLE IF NOT EXISTS Notes (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS NotesByEntity ON Notes (EntityType, EntityKey) WHERE EntityKey IS NOT NULL;
 
-PRAGMA user_version = 25;
+PRAGMA user_version = 26;

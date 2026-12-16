@@ -417,6 +417,12 @@ sync, so it clears everywhere.
   (`Gifts.Direction`, `Gifts.Description`, `Gifts.ThankYouSentAt`); an idea given becomes the gift keyed `<idea key>@given`.
   Notebook: `Notes` (commons; `Notes.Content` as plain text, `Notes.IsPinned`, `Notes.IsArchived`), each maybe about one row named by
   `Notes.EntityType` (its table) and `Notes.EntityKey` (its Key).
+  Books and Games (commons): a book or game is a `Works` row (`Works.WorkType` 'Book' or 'Video Game'; a book found on Open
+  Library is keyed `book:ol-<work id>`, else by its title and first author), and you and it a `PersonWorks` row
+  (`PersonWorks.Status`, `PersonWorks.ProgressValue` as the page you're on or minutes played, `PersonWorks.Rating` 1-10 shown
+  as five stars, `PersonWorks.Platform`, Seymour's own column). A book's authors are `WorkCredits` with only `WorkCredits.CreditedAs`
+  (no `People` row, so authors never mix with your contacts), and your copy is one `BookEditions` row keyed `<work key>>copy`
+  (`BookEditions.Format`, `BookEditions.PageCount`).
 - `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
   `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).

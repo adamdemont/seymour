@@ -73,6 +73,16 @@
         "msTimes": true
       }
     },
+    "BookEditions": {
+      "group": "entertainment",
+      "hash": "ec64443c3a27a2f3",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Brands": {
       "group": "business",
       "hash": "f5df6261e9382988",
@@ -1091,6 +1101,16 @@
       "omitted": [
         "CountryID"
       ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "WorkCredits": {
+      "group": "entertainment",
+      "hash": "47cf557dd08947a0",
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,

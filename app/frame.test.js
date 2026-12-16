@@ -4810,6 +4810,96 @@ test('Devices and Websites (December 16): a model said once for two devices, a d
   assert.deepEqual(errors.filter((e) => !/Failed to load resource/.test(e)), []);
 });
 
+test('Books and Games (December 16): a book looked up on Open Library, its page and Finished it with stars; a wishlist game not out yet, a game played with hours', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/books', { bypassCSP: true }); // bypassed only so axe can run
+  let lookups = 0, down = false;
+  await page.route(/^https:\/\/openlibrary\.org\/search\.json/, (r) => {
+    lookups += 1;
+    if (down) return r.abort('connectionrefused');
+    const q = new URL(r.request().url()).searchParams.get('q');
+    assert.equal(q, 'Klara and the Sun', 'only the typed title goes to Open Library');
+    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ docs: [
+      { key: '/works/OL20922427W', title: 'Klara and the Sun', author_name: ['Kazuo Ishiguro'], first_publish_year: 2021, number_of_pages_median: 303 },
+      { key: '/works/OL1W', title: 'Klara and the Sun: Study Guide', author_name: ['A. Reader'], first_publish_year: 2022 },
+      { key: 'javascript:alert(1)', title: 'Not a work' },
+    ] }) });
+  });
+  await page.waitForSelector('.fr-empty:has-text("Books is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a book' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a book' });
+  const find = form.getByRole('button', { name: 'Look up on Open Library' });
+  assert.equal(await find.isDisabled(), true, 'nothing to look up yet');
+  await form.getByLabel(/^Title/).fill('Klara and the Sun');
+  await find.click();
+  await form.getByText('2 matches. Pick one to fill the form in.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Books, Add a book with matches'), []);
+  await form.getByRole('button', { name: /^Klara and the Sun Kazuo Ishiguro · 2021 · 303 pages$/ }).click();
+  await form.getByText('Filled in from “Klara and the Sun”. Check it, then save.').waitFor();
+  assert.equal(await form.getByLabel(/^Author/).inputValue(), 'Kazuo Ishiguro');
+  assert.equal(await form.getByLabel(/^Pages/).inputValue(), '303');
+  assert.equal(await form.getByLabel(/^First published/).inputValue(), '2021');
+  await form.getByLabel(/^Page you’re on/).fill('100');
+  await form.getByRole('button', { name: 'Add a book' }).click();
+  const klara = page.locator('.fr-records__card', { hasText: 'Klara and the Sun' });
+  await klara.filter({ hasText: 'Kazuo Ishiguro · 2021 · Paperback' }).getByRole('img', { name: 'Page 100 of 303' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('books.list').then((/** @type {any[]} */ r) => r[0].WorkID)), 'book:ol-ol20922427w', 'the Open Library id makes the key');
+  await klara.getByRole('button', { name: 'Finished it' }).click();
+  await page.getByText('Finished Klara and the Sun.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Finished' }).click();
+  await klara.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change book' });
+  await form.getByLabel(/^Your stars/).selectOption({ label: '4 stars' });
+  await form.getByRole('button', { name: 'Save' }).click();
+  await klara.filter({ hasText: 'Rated 4 of 5' }).filter({ hasText: /Finished [A-Z][a-z]{2} \d{1,2}, 20\d\d/ }).waitFor();
+  const year = String(new Date().getFullYear());
+  await page.locator('.fr-stat', { hasText: `Pages in ${year}` }).filter({ hasText: '303' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Books, Finished'), []);
+  // A book typed by hand, and a lookup that can't reach Open Library.
+  await page.locator('.fr-modtabs a', { hasText: 'To read' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a book' }).click();
+  form = page.getByRole('dialog', { name: 'Add a book' });
+  await form.getByLabel(/^Title/).fill('Deep Work');
+  down = true;
+  await form.getByRole('button', { name: 'Look up on Open Library' }).click();
+  await form.getByText('Couldn’t reach Open Library. Type the details yourself, or try again later.').waitFor();
+  await form.getByLabel(/^Author/).fill('Cal Newport');
+  await form.getByRole('button', { name: 'Add a book' }).click();
+  const deep = page.locator('.fr-records__card', { hasText: 'Deep Work' });
+  await deep.filter({ hasText: 'Cal Newport' }).getByRole('button', { name: 'Start reading' }).click();
+  await page.getByText('Started Deep Work.').waitFor();
+  await deep.waitFor({ state: 'detached' });
+  assert.equal(lookups, 2);
+
+  // Games: a wishlist game not out yet, then one played.
+  await page.goto(`${served.origin}/games`);
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.locator('.fr-modtabs a', { hasText: 'Wishlist' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a game' }).click();
+  form = page.getByRole('dialog', { name: 'Add a game' });
+  await form.getByLabel(/^Title/).fill('Mosswood');
+  await form.getByLabel(/^Platform/).fill('PC');
+  await form.getByLabel(/^Release date/).fill(String(Number(year) + 1));
+  await form.getByRole('button', { name: 'Add a game' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Mosswood' }).filter({ hasText: `PC · Out ${Number(year) + 1}` }).locator('.fr-records__badge--going', { hasText: 'Not out yet' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Playing' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a game' }).click();
+  form = page.getByRole('dialog', { name: 'Add a game' });
+  await form.getByLabel(/^Title/).fill('Stardew Valley');
+  await form.getByLabel(/^Platform/).fill('Nintendo Switch');
+  await form.getByLabel(/^Hours played/).fill('64');
+  await form.getByRole('button', { name: 'Add a game' }).click();
+  const stardew = page.locator('.fr-records__card', { hasText: 'Stardew Valley' });
+  await stardew.filter({ hasText: 'Nintendo Switch · 64 hours' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Games, Playing'), []);
+  await stardew.getByRole('button', { name: 'Finished it' }).click();
+  await page.getByText('Finished Stardew Valley.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Played' }).click();
+  await page.locator('.fr-stat', { hasText: 'Hours played' }).filter({ hasText: '64' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('watch.list').then((/** @type {any[]} */ r) => r.length).catch(() => 0)), 0, 'books and games never show in Watchlist');
+  assert.deepEqual(errors.filter((e) => !/Failed to load resource/.test(e)), []);
+});
+
 test('Gifts and Notebook (December 16): a birthday with who turns what, an idea bought and given, a thank-you to send; a note about a person, pinned and archived', { skip, timeout: 180_000 }, async () => {
   const { page, errors } = await open('/gifts', { bypassCSP: true }); // bypassed only so axe can run
   const soon = await page.evaluate(() => { const x = new Date(); x.setDate(x.getDate() + 5); return { m: String(x.getMonth() + 1).padStart(2, '0'), d: x.getDate(), y: x.getFullYear() }; });
@@ -9330,7 +9420,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -9759,7 +9849,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];

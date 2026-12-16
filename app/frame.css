@@ -2100,6 +2100,12 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-records__spark polyline { fill: none; stroke: var(--accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
 .fr-records__tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
 .fr-records__more { margin: 12px 0; text-align: center; }
+.fr-records__lookupbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
+.fr-records__hits { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.fr-records__hit { display: grid; gap: 2px; width: 100%; min-height: 44px; padding: 8px 12px; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--rule-strong); border-radius: var(--radius-md); cursor: pointer; }
+.fr-records__hit:hover { background: var(--surface-2); }
+.fr-records__hit:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fr-records__hitname { font-weight: 600; }
 .fr-records__meter { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; max-width: 520px; }
 .fr-records__bar { flex: 1; height: 8px; border-radius: 4px; background: var(--rule); overflow: hidden; }
 .fr-records__bar > span { display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.4s ease; }

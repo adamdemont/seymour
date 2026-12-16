@@ -589,13 +589,15 @@ export const QUERIES = {
         UNION ALL SELECT 6, 'PersonWorks', Key FROM PersonWorks WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'WorkReleases', Key FROM WorkReleases WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'WorkAvailability', Key FROM WorkAvailability WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'WorkCredits', Key FROM WorkCredits WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'BookEditions', Key FROM BookEditions WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Contacts', Key FROM Contacts WHERE TrashedAt < ?1
         UNION ALL SELECT 9, 'People', Key FROM People WHERE TrashedAt < ?1
         UNION ALL SELECT 10, 'Feeds', Key FROM Feeds WHERE TrashedAt < ?1
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'RecipeIngredients', 'PlannedMeals', 'FoodLog', 'Recipes', 'PantryItems', 'ShoppingListItems', 'People', 'Feeds', 'Tags', 'Categories', 'Transactions', 'TaxDocuments', 'TaxReturns', 'BudgetLines', 'Accounts', 'HardwareItems', 'OnlineAccounts', 'Websites', 'Domains', 'Gifts', 'GiftIdeas', 'Occasions', 'Notes'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'RecipeIngredients', 'PlannedMeals', 'FoodLog', 'Recipes', 'PantryItems', 'ShoppingListItems', 'People', 'Feeds', 'Tags', 'Categories', 'Transactions', 'TaxDocuments', 'TaxReturns', 'BudgetLines', 'Accounts', 'HardwareItems', 'OnlineAccounts', 'Websites', 'Domains', 'Gifts', 'GiftIdeas', 'Occasions', 'Notes'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -3226,6 +3228,35 @@ export const QUERIES = {
     shape: 'rows',
   },
   // Gifts (Personal): ideas for people, the occasions coming up, and gifts given and received.
+  // Books and Games (Entertainment): you and each book or game, with its title, authors, copy
+  // and release date. PersonID empty means you.
+  'books.list': {
+    sql: `SELECT pw.Key AS key, w.Key AS WorkID, w.Name AS Title, w.ReleaseYear AS Year, w.WebsiteURL AS Link,
+        (SELECT group_concat(CreditedAs, ', ') FROM (SELECT c.CreditedAs FROM WorkCredits c WHERE c.WorkID = w.ID AND c.CreditRole = 'Author' AND c.TrashedAt IS NULL ORDER BY c.BillingOrder, c.ID)) AS Author,
+        e.Format, e.PageCount AS Pages, pw.Status, pw.Rating, pw.ProgressValue, pw.StartedDate, pw.FinishedDate, pw.TimesCompleted, pw.Review, pw.UpdatedAt
+      FROM PersonWorks pw JOIN Works w ON w.ID = pw.WorkID LEFT JOIN BookEditions e ON e.Key = w.Key || '>copy' AND e.TrashedAt IS NULL
+      WHERE w.WorkType = 'Book' AND pw.PersonID IS NULL AND pw.TrashedAt IS NULL
+      ORDER BY coalesce(pw.FinishedDate, '') DESC, pw.UpdatedAt DESC LIMIT 5000`,
+    tables: ['PersonWorks', 'Works', 'WorkCredits', 'BookEditions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'games.list': {
+    sql: `SELECT pw.Key AS key, w.Key AS WorkID, w.Name AS Title, w.ReleaseDate AS Release, pw.Platform, pw.Status, pw.Rating, pw.ProgressValue,
+        pw.StartedDate, pw.FinishedDate, pw.TimesCompleted, pw.Review, pw.UpdatedAt
+      FROM PersonWorks pw JOIN Works w ON w.ID = pw.WorkID
+      WHERE w.WorkType = 'Video Game' AND pw.PersonID IS NULL AND pw.TrashedAt IS NULL
+      ORDER BY coalesce(pw.FinishedDate, '') DESC, pw.UpdatedAt DESC LIMIT 5000`,
+    tables: ['PersonWorks', 'Works'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'games.platforms': {
+    sql: `SELECT DISTINCT Platform AS key, Platform AS name FROM PersonWorks WHERE Platform IS NOT NULL AND TrashedAt IS NULL ORDER BY Platform COLLATE NOCASE LIMIT 200`,
+    tables: ['PersonWorks'],
+    bind: () => [],
+    shape: 'rows',
+  },
   'gifts.ideas': {
     sql: `SELECT i.Key AS key, p.Key AS ForPersonID, p.Name AS PersonName, i.Name, i.URL, i.EstimatedPrice, i.Priority, i.Status, i.Notes, i.CreatedAt
       FROM GiftIdeas i LEFT JOIN People p ON p.ID = i.ForPersonID WHERE i.TrashedAt IS NULL

@@ -160,4 +160,11 @@ export const TABLES = {
   Notes: { name: 'Name', fields: {
     EntityType: T(60), EntityKey: T(200), Name: T(200), Content: { ...L(20000), required: true }, Format: C(['Plain Text', 'Markdown', 'HTML'], { required: true }), IsPinned: B, IsArchived: B,
   } },
+  // Books and Games (Entertainment): you and a work (its title, authors and copy are written by
+  // the screen beside the row). Rating is commons' 1-10, shown as five stars; ProgressValue is
+  // the page you're on, or minutes played. Platform is Seymour's own column.
+  PersonWorks: { name: 'Status', fields: {
+    WorkID: R('Works', { required: true }), Status: C(['Want To', 'In Progress', 'On Hold', 'Completed', 'Dropped'], { required: true }), Rating: W(1, 10),
+    ProgressValue: N(0, 1000000), StartedDate: P, FinishedDate: P, TimesCompleted: W(0, 1000), IsFavorite: B, OwnedFormat: C(['Physical', 'Digital']), Platform: T(60), Review: L(5000),
+  } },
 };
