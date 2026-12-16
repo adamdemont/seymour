@@ -1994,6 +1994,8 @@ CREATE TABLE IF NOT EXISTS Appliances (
   Key TEXT NOT NULL UNIQUE,
   HomeID INTEGER NOT NULL REFERENCES Homes (ID) ON DELETE CASCADE,
   ApplianceType TEXT NOT NULL CHECK (ApplianceType IN ('Refrigerator', 'Dishwasher', 'Washer', 'Dryer', 'Oven', 'Microwave', 'HVAC', 'Furnace', 'Water Heater', 'Water Softener', 'Garage Door Opener', 'Generator', 'Pool Equipment', 'Other')),
+  BrandID INTEGER REFERENCES Brands (ID),          -- commons 1.22.1 link (Recalls, December 16): who made it, so it can be checked for recalls
+  BelongingID INTEGER REFERENCES Belongings (ID),  -- commons 1.22.1 link; unused so far
   ModelNumber TEXT,
   SerialNumber TEXT,
   InstalledDate TEXT CHECK (InstalledDate IS NULL OR InstalledDate GLOB '[0-9][0-9][0-9][0-9]*'),
@@ -2203,4 +2205,66 @@ CREATE TABLE IF NOT EXISTS WorkCache (
   PRIMARY KEY (Source, ExternalID)
 ) STRICT, WITHOUT ROWID;
 
-PRAGMA user_version = 17;
+-- Recalls (Government; modules redesign, December 16): commons 1.22.1 Belongings, Brands and
+-- Recalls. Things you own (a brand and model number to check), your vehicles, and the recalls
+-- that match: NHTSA's for a vehicle by make, model and year, found for you; CPSC's for a thing,
+-- offered when its brand and model match and kept only once you say it's yours (or that it
+-- isn't, so it's never offered again). A brand belongs to an Organization of the same name.
+CREATE TABLE IF NOT EXISTS Brands (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,                        -- brand:<name, lowercased>
+  WikidataID TEXT,
+  OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID),
+  Name TEXT NOT NULL,
+  WebsiteURL TEXT,
+  LogoImageURL TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Belongings (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  HomeID INTEGER REFERENCES Homes (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  Category TEXT CHECK (Category IS NULL OR Category IN ('Furniture', 'Electronics', 'Appliance', 'Jewelry', 'Clothing', 'Kitchenware', 'Tools', 'Art', 'Sports', 'Other')),
+  BrandID INTEGER REFERENCES Brands (ID),
+  ModelNumber TEXT,
+  SerialNumber TEXT,
+  PurchaseDate TEXT CHECK (PurchaseDate IS NULL OR PurchaseDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  PurchasePrice REAL,
+  EstimatedValue REAL,
+  CurrencyCode TEXT,
+  WarrantyEndDate TEXT CHECK (WarrantyEndDate IS NULL OR WarrantyEndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  PhotoURL TEXT,
+  ReceiptURL TEXT,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Recalls (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,                        -- recall:<source>:<campaign>:<the vehicle's or thing's key>
+  VehicleModelID INTEGER REFERENCES VehicleModels (ID),
+  VehicleID INTEGER REFERENCES Vehicles (ID) ON DELETE CASCADE,
+  CampaignNumber TEXT,
+  Component TEXT,
+  Summary TEXT,
+  IssuedDate TEXT CHECK (IssuedDate IS NULL OR IssuedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Status TEXT NOT NULL DEFAULT 'Open' CHECK (Status IN ('Open', 'Scheduled', 'Repaired', 'Not Applicable')),
+  RepairedDate TEXT CHECK (RepairedDate IS NULL OR RepairedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  BelongingID INTEGER REFERENCES Belongings (ID) ON DELETE CASCADE,
+  ProductID INTEGER REFERENCES Products (ID),
+  Source TEXT CHECK (Source IS NULL OR Source IN ('NHTSA', 'CPSC', 'FDA', 'USDA', 'Other')),
+  URL TEXT,
+  Hazard TEXT,
+  Remedy TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS RecallsByVehicle ON Recalls (VehicleID);
+CREATE INDEX IF NOT EXISTS RecallsByBelonging ON Recalls (BelongingID);
+
+PRAGMA user_version = 18;

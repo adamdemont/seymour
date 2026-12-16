@@ -46,6 +46,7 @@ const FILES = {
     vehicles: () => import('./catalog/en-vehicles.js'),
     maintenance: () => import('./catalog/en-maintenance.js'),
     watchlist: () => import('./catalog/en-watchlist.js'),
+    recalls: () => import('./catalog/en-recalls.js'),
     expire: () => import('./catalog/en-expire.js'),
     brief: () => import('./catalog/en-brief.js'),
     trip: () => import('./catalog/en-trip.js'),

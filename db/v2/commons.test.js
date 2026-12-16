@@ -323,3 +323,39 @@ test('commons Works (Watchlist): a show added on two devices is one row; watchin
   d.receive(a.make(w.remove(m.key, T + 6)));
   assert.equal(rows(d, 'watch.list').length, 1, 'removed to the Trash');
 });
+
+test('commons Recalls: a vehicle keeps its NHTSA recalls once; a thing gets a CPSC recall only once you say; a brand is one row on every device', async () => {
+  const r = await import('./store-recalls.js');
+  const c = await import('./store-vehicles.js');
+  const [a, d] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const car = c.addVehicle({ year: 2019, make: { name: 'Example', exists: false }, model: { name: 'Wagon', exists: false }, mileage: null }, T, '2026-06-01');
+  const heater = r.addBelonging({ name: 'Space heater', brand: { name: 'Hearthwell', exists: false }, model: 'HW-1500C', category: 'Appliance', purchased: '2025-11' }, T + 1);
+  const kettle = r.addBelonging({ name: 'Kettle', brand: { name: ' hearthwell ', exists: true }, model: null }, T + 2);
+  d.receive(a.make([...car.changes, ...heater.changes, ...kettle.changes]));
+  assert.equal(d.db.selectValue('SELECT count(*) FROM Brands'), 1, 'keyed by name');
+  assert.equal(d.db.selectValue("SELECT o.Name FROM Brands b JOIN Organizations o ON o.ID = b.OrganizationID"), 'Hearthwell');
+  const found = [{ campaign: '21V123000', date: '2021-02-15', component: 'ELECTRICAL', summary: 'A wire may chafe.', consequence: 'A fire may start.', remedy: 'Free cover.', parkOutside: true, url: 'https://www.nhtsa.gov/recalls?nhtsaId=21V123000' }];
+  const known = new Set();
+  const first = r.vehicleRecalls(car.key, found, known, T + 3);
+  assert.equal(first.length, 1);
+  assert.equal(r.vehicleRecalls(car.key, found, known, T + 4).length, 0, 'a recall already kept is not added again');
+  d.receive(a.make(first));
+  let list = rows(d, 'recalls.list');
+  assert.deepEqual([list[0].vehicleKey, list[0].status, list[0].source, list[0].issued], [car.key, 'Open', 'NHTSA', '2021-02-15']);
+  assert.match(list[0].hazard, /^PARK OUTSIDE/);
+  const recall = { id: 9001, number: '27041', date: '2026-12-15', title: 'Hearthwell Recalls Ceramic Space Heaters Due to Fire Hazard', description: 'Models HW-1500C and HW-1500D.', url: 'https://www.cpsc.gov/Recalls/2027/x',
+    products: [{ name: 'Hearthwell ceramic space heater', model: 'HW-1500C, HW-1500D', units: 'About 210,000' }], makers: ['Hearthwell Inc.'], hazard: 'Can overheat.', remedy: 'Free repair kit.' };
+  assert.equal(r.matchLevel({ name: 'Space heater', brand: 'Hearthwell', model: 'HW-1500C' }, recall), 'model');
+  assert.equal(r.matchLevel({ name: 'Bedroom heater', brand: 'Hearthwell', model: null }, recall), 'kind', '"heater" names the kind of thing');
+  assert.equal(r.matchLevel({ name: 'Kettle', brand: 'Hearthwell', model: null }, recall), null);
+  assert.equal(r.matchLevel({ name: 'Space heater', brand: 'Hearth', model: 'HW-1500C' }, recall), null, 'a brand must be a whole word');
+  assert.equal(r.matchLevel({ name: 'Space heater', brand: 'Hearthwell', model: 'HW-1500' }, recall), 'kind', 'a shorter model is not the same model');
+  d.receive(a.make([...r.keepProductRecall(heater.key, recall, 'Open', T + 5), ...r.keepProductRecall(kettle.key, recall, 'Not Applicable', T + 5)]));
+  list = rows(d, 'recalls.list');
+  assert.deepEqual(list.map((x) => [x.source, x.status]), [['CPSC', 'Open'], ['NHTSA', 'Open'], ['CPSC', 'Not Applicable']]);
+  assert.equal(rows(d, 'recalls.things').find((x) => x.name === 'Space heater').open, 1);
+  d.receive(a.make(r.setRecallStatus(r.recallKey('nhtsa', '21V123000', car.key), 'Repaired', '2026-12-16')));
+  assert.equal(d.db.selectValue("SELECT RepairedDate FROM Recalls WHERE Source = 'NHTSA'"), '2026-12-16');
+  d.receive(a.make([{ o: 'set', t: 'Belongings', k: heater.key, v: { TrashedAt: T + 6 } }]));
+  assert.equal(rows(d, 'recalls.list').filter((x) => x.thingKey === heater.key).length, 0, "a deleted thing's recalls leave the list");
+});

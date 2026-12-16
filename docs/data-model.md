@@ -362,6 +362,13 @@ sync, so it clears everywhere.
   `ServiceReminders.IntervalMonths`, `ServiceReminders.LastDoneDate`), `FuelLogs` (`FuelLogs.Gallons`, `FuelLogs.TotalCost`,
   `FuelLogs.IsFullTank`) and `VehicleRegistrations` (`VehicleRegistrations.RegistrationType`,
   `VehicleRegistrations.ExpirationDate`). Mileage and the next service are worked out, never stored.
+- Recalls (commons): `Brands` (`Brands.Name`, `Brands.OrganizationID`), keyed by name (`brand:<name>`); `Belongings`
+  (`Belongings.Name`, `Belongings.Category`, `Belongings.BrandID`, `Belongings.ModelNumber`, `Belongings.PurchaseDate`), the things
+  you own to check (no serial number is asked for); and `Recalls` (`Recalls.Source`, `Recalls.CampaignNumber`, `Recalls.Component`,
+  `Recalls.Summary`, `Recalls.IssuedDate`, `Recalls.Hazard`, `Recalls.Remedy`, `Recalls.URL`, `Recalls.Status`, `Recalls.RepairedDate`)
+  for a vehicle (`Recalls.VehicleID`, from NHTSA, kept as found) or a thing (`Recalls.BelongingID`, from CPSC, kept only once you say
+  whether it's yours), keyed `recall:<source>:<campaign>:<vehicle or thing key>`. `Appliances.BrandID` and `Appliances.BelongingID`
+  are commons links not used yet. What CPSC offers for a brand is kept on each device only, until the next day's check.
 - `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
   `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).

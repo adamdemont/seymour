@@ -42,7 +42,7 @@ function focusWhenThere(id, tries = 40) {
 /** Every place and action, in the order they're offered. @param {{ sources: any[], categories: any[], tags: any[], settingWords: boolean }} lib @returns {Place[]} */
 function places({ sources, categories, tags, settingWords }) {
   /** @type {Place[]} */ const out = [];
-  for (const s of SECTIONS) out.push({ group: 'screens', name: t(`frame.section.${s.id}`), hint: s.id === 'search' ? '/' : `g ${s.key}`, path: `/${s.id}` });
+  for (const s of SECTIONS) out.push({ group: 'screens', name: t(`frame.section.${s.id}`), hint: s.id === 'search' ? '/' : s.key ? `g ${s.key}` : '', path: `/${s.id}` });
   for (const id of ['changed', 'modules']) out.push({ group: 'screens', name: t(`frame.section.${id}`), hint: '', path: `/${id}` });
   for (const [id, path] of MORE_SCREENS) out.push({ group: 'screens', name: t(`frame.screen.${id}`), path });
   out.push(

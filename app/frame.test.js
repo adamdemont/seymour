@@ -132,6 +132,23 @@ function serveDist() {
       res.end(JSON.stringify(answers[q] ?? {}));
       return;
     }
+    // Recalls (December 16): NHTSA's and CPSC's answers, as the relay trims them.
+    if (url.pathname.startsWith('/api/svc/recalls/')) {
+      const q = url.pathname.slice('/api/svc/recalls/'.length);
+      site.recallsAsked = [...(site.recallsAsked ?? []), `${q}?${url.searchParams}`];
+      const heater = { id: 9001, number: '27041', date: '2026-12-10', title: 'Hearthwell Recalls Ceramic Space Heaters Due to Fire Hazard', description: 'This recall involves ceramic space heaters.',
+        url: 'https://www.cpsc.gov/Recalls/2027/Hearthwell-Recalls-Heaters', products: [{ name: 'Hearthwell ceramic space heater', model: 'HW-1500C and HW-1500D', units: 'About 210,000' }],
+        makers: ['Hearthwell Inc.'], sellers: [], hazard: 'The heater can overheat, posing a fire hazard.', remedy: 'Stop using it and contact Hearthwell for a free repair kit.', options: ['Repair'] };
+      const answers = /** @type {Record<string, any>} */ ({
+        vehicle: { recalls: url.searchParams.get('make') === 'Example' ? [{ campaign: '21V123000', date: '2021-02-15', component: 'ELECTRICAL SYSTEM', summary: 'A wire under the seat may chafe.', consequence: 'A fire may start.',
+          remedy: 'Dealers will add a cover, free of charge.', parkIt: false, parkOutside: true, url: 'https://www.nhtsa.gov/recalls?nhtsaId=21V123000' }] : [] },
+        products: { recalls: /hearthwell/i.test(url.searchParams.get('brand') ?? '') ? [heater] : [], partial: false },
+        recent: { recalls: [{ ...heater, id: 9002, number: '27050', title: 'Ridgeway Recalls Children’s Bike Helmets', url: 'https://www.cpsc.gov/Recalls/2027/Ridgeway' }], partial: false },
+      });
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(answers[q] ?? {}));
+      return;
+    }
     // A YouTube channel's feed, and the relay's answer about its videos' lengths.
     if (url.pathname === '/__watch.html') {
       // A page with no feed (6.10), that changes when the test says.
@@ -4029,6 +4046,51 @@ test('Watchlist (December 15): off until turned on; a show from TVmaze picks up 
   await page.locator('.fr-watch__coming', { hasText: 'Quiet Water comes out' }).waitFor();
   await page.locator('.fr-watch__coming', { hasText: 'The Lighthouse Keepers, S2 E3 Fog Signal' }).waitFor();
   await page.getByText('1 series in progress, 1 movie to see, 1 new this week.').waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('Recalls (December 16): off until turned on; a thing added by brand and model is offered a matching CPSC recall, said to be yours it is open with what to do, a task, and fixed into Resolved; a vehicle\'s NHTSA recall is kept as found; nothing but brand, make, model and year is asked', { skip, timeout: 120_000 }, async () => {
+  site.recallsAsked = [];
+  const { page, errors } = await open('/recalls', { bypassCSP: true }); // bypassed only so axe can run at the end
+  await page.waitForSelector('.fr-empty:has-text("Recalls is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("Nothing to check yet")');
+  assert.deepEqual(site.recallsAsked, [], 'nothing is asked with nothing to check');
+  await page.getByRole('button', { name: 'Add something you own' }).first().click();
+  const form = page.getByRole('dialog', { name: 'Add something you own' });
+  await form.getByLabel('What it is').fill('Space heater');
+  await form.getByLabel('Brand').fill('Hearthwell');
+  await form.getByLabel('Model number').fill('HW-1500C');
+  await form.getByLabel('Kind of thing').selectOption({ label: 'Appliance' });
+  await form.getByRole('button', { name: 'Add it' }).click();
+  const offer = page.locator('.fr-recalls__card--maybe', { hasText: 'Hearthwell Recalls Ceramic Space Heaters' });
+  await offer.filter({ hasText: 'model HW-1500C matches your Space heater' }).waitFor();
+  await page.locator('.fr-recalls__recent', { hasText: 'Ridgeway Recalls Children’s Bike Helmets' }).waitFor();
+  await offer.getByRole('button', { name: 'It’s mine' }).click();
+  const card = page.locator('.fr-recalls__card:not(.fr-recalls__card--maybe)', { hasText: 'Space heater' });
+  await card.filter({ hasText: 'What to do' }).filter({ hasText: 'free repair kit' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Open recalls' }).filter({ hasText: '1' }).waitFor();
+  await card.getByRole('button', { name: 'Make a task' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Task added for your Space heater.")');
+  // A vehicle (added in Vehicles) is checked by its make, model and year.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.library.change([
+    { o: 'put', t: 'VehicleMakes', k: 'make:example', v: { Name: 'Example', CreatedAt: Date.now() } },
+    { o: 'put', t: 'VehicleModels', k: 'model:example:wagon', v: { VehicleMakeID: 'make:example', Name: 'Wagon', VehicleType: 'Car', CreatedAt: Date.now() } },
+    { o: 'put', t: 'Vehicles', k: 'car-1', v: { VehicleModelID: 'model:example:wagon', ModelYear: 2019, Status: 'Active', CreatedAt: Date.now() } },
+  ]));
+  const carCard = page.locator('.fr-recalls__card--urgent', { hasText: '2019 Example Wagon' });
+  await carCard.filter({ hasText: 'PARK OUTSIDE' }).filter({ hasText: 'NHTSA 21V123000' }).waitFor();
+  await carCard.getByRole('button', { name: 'Mark fixed' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Marked fixed for your 2019 Example Wagon.")');
+  await page.locator('.fr-modtabs a', { hasText: 'Resolved' }).click();
+  await page.locator('.fr-resume__row', { hasText: '2019 Example Wagon: ELECTRICAL SYSTEM' }).filter({ hasText: /Fixed / }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Belongings' }).click();
+  await page.locator('.fr-resume__row', { hasText: 'Space heater' }).filter({ hasText: 'Recall' }).filter({ hasText: 'Hearthwell · model HW-1500C · Appliance' }).waitFor();
+  const asked = site.recallsAsked.join(' ');
+  assert.match(asked, /products\?brand=hearthwell/);
+  assert.match(asked, /vehicle\?make=Example&model=Wagon&year=2019/);
+  assert.ok(!/HW-1500C|serial|vin/i.test(asked), 'no model number, serial or VIN is asked about');
+  assert.deepEqual(await axeFinds(page, 'Recalls'), []);
   assert.deepEqual(errors, []);
 });
 

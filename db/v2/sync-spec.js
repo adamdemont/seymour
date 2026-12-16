@@ -361,8 +361,27 @@ export const SPEC = {
   },
   Appliances: {
     key: 'Key', fixed: ['HomeID', 'CreatedAt'],
-    groups: { what: g('ApplianceType', 'ModelNumber', 'SerialNumber', 'InstalledDate'), manual: g('ManualURL'), filter: g('FilterSize'), notes: g('Notes'), trash: g('TrashedAt') },
-    refs: { HomeID: 'Homes' }, parents: ['HomeID'],
+    groups: { what: g('ApplianceType', 'BrandID', 'ModelNumber', 'SerialNumber', 'InstalledDate'), belonging: g('BelongingID'), manual: g('ManualURL'), filter: g('FilterSize'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { HomeID: 'Homes', BrandID: 'Brands', BelongingID: 'Belongings' }, parents: ['HomeID'],
+  },
+  // Recalls (December 16): brands, things you own, and the recalls that match them or your vehicles.
+  Brands: {
+    key: 'Key', fixed: ['OrganizationID', 'CreatedAt'],
+    groups: { name: g('Name'), about: g('WikidataID', 'WebsiteURL', 'LogoImageURL'), trash: g('TrashedAt') },
+    refs: { OrganizationID: 'Organizations' }, parents: ['OrganizationID'],
+  },
+  Belongings: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: {
+      what: g('Name', 'Category', 'BrandID', 'ModelNumber', 'SerialNumber'), bought: g('PurchaseDate', 'PurchasePrice', 'EstimatedValue', 'CurrencyCode', 'WarrantyEndDate'),
+      files: g('PhotoURL', 'ReceiptURL'), home: g('HomeID'), notes: g('Notes'), trash: g('TrashedAt'),
+    },
+    refs: { HomeID: 'Homes', BrandID: 'Brands' },
+  },
+  Recalls: {
+    key: 'Key', fixed: ['VehicleID', 'BelongingID', 'VehicleModelID', 'ProductID', 'Source', 'CampaignNumber', 'Component', 'Summary', 'IssuedDate', 'URL', 'Hazard', 'Remedy', 'CreatedAt'],
+    groups: { status: g('Status', 'RepairedDate'), trash: g('TrashedAt') },
+    refs: { VehicleID: 'Vehicles', BelongingID: 'Belongings', VehicleModelID: 'VehicleModels', ProductID: 'Products' }, parents: ['VehicleID', 'BelongingID'],
   },
   MaintenanceSchedules: {
     key: 'Key', fixed: ['HomeID', 'CreatedAt'],
@@ -698,4 +717,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Homes', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Recalls', 'Conflicts'];

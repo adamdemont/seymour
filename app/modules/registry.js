@@ -52,7 +52,7 @@ export const MODULES = [
   { id: 'recipes', group: 'food', commons: ['Recipes', 'MealPlans'] },
   { id: 'civic', group: 'government', needs: ['places'] },
   { id: 'expirations', group: 'government', section: 'documents', commons: ['PersonDocuments'] },
-  { id: 'recalls', group: 'government', commons: ['Recalls', 'Belongings', 'Vehicles'], needs: ['recalls'] },
+  { id: 'recalls', group: 'government', section: 'recalls', commons: ['Recalls', 'Belongings', 'Brands', 'Vehicles'], needs: ['recalls'] },
   { id: 'fitness', group: 'health', commons: ['Workouts', 'SleepLog'] },
   { id: 'health', group: 'health', commons: ['HealthMeasurements', 'PersonMedications'] },
   { id: 'collections', group: 'home', commons: ['Collections'] },

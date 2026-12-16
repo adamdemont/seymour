@@ -7,6 +7,7 @@ import { placesSearch, placesLocate, placesFind } from './places.js';
 import { weatherForecast, weatherAlerts } from './weather.js';
 import { jobsBoard } from './jobs.js';
 import { titles, titlesRoute } from './titles.js';
+import { recalls, recallsRoute } from './recalls.js';
 import { pausedServices } from './paused.js';
 import { sendFeedback, countUsage, feedbackReady, usageReady } from './feedback.js';
 import { headers as appHeaders, HTTPS_ONLY } from '../../security/csp.js';
@@ -100,6 +101,8 @@ function publicConfig(env) {
     youtube: { ready: youtubeReady(env) },
     // Movies and television (TVmaze and Wikidata) need no key either (Watchlist, December 15).
     titles: { ready: true },
+    // Recalls from NHTSA and CPSC need no key either (Recalls, December 16).
+    recalls: { ready: true },
     // Services paused for everyone (0.11.3): those the owner named in PAUSED_SERVICES, and
     // YouTube while this copy of the Worker knows Seymour's units are used up for the day.
     paused: pausedNow(env),
@@ -344,6 +347,15 @@ async function api(request, env, ctx, url) {
       if (paused) return paused;
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'titles'))) return slowDown();
       return titles(request, env, ctx, url, tq);
+    }
+    // Recalls: NHTSA (vehicles) and CPSC (products), no key, each device's own allowance.
+    const rq = recallsRoute(url.pathname);
+    if (rq) {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'recalls', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'recalls'))) return slowDown();
+      return recalls(request, env, ctx, url, rq);
     }
     const yt = youtubeRoute(url.pathname);
     if (yt) {

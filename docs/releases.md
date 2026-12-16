@@ -8,7 +8,7 @@ done, then here.
 
 - **Modules**, in one-word groups from Career to Travel: turn on only the ones you want in
   Modules. New ones: Documents, Lists, Résumé, Schools, Courses, Contacts, Bills, Vehicles,
-  Maintenance and Watchlist. Each keeps its rows on your devices and syncs them like
+  Maintenance, Watchlist and Recalls. Each keeps its rows on your devices and syncs them like
   everything else.
 - **Watchlist** replaces Movies and shows: series and their episodes come from TVmaze and
   movies and their release dates from Wikidata, with no key and no pictures loaded from
@@ -16,8 +16,13 @@ done, then here.
   see what's coming in Upcoming. Bringing in a Letterboxd, IMDb or Trakt history, Next to
   watch and Coming soon on Home, and TMDB went with the old pages. See
   [Watchlist](../app/public/help/watchlist.html).
-- **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance and
-  Watchlist have a Table view beside their tabs. Click values to change them, then click
+- **Recalls**: add the things you own by brand and model, and Seymour checks them and your
+  vehicles against NHTSA's and CPSC's recall lists once a day. A vehicle's recalls arrive as
+  found; a product recall that names your brand is offered so you can say whether it's yours.
+  Each open recall says what to do, and makes a task with one tap. Only a brand, or a make,
+  model and year, is ever asked about. See [Recalls](../app/public/help/recalls.html).
+- **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance,
+  Watchlist and Recalls' Belongings have a Table view beside their tabs. Click values to change them, then click
   anywhere outside the table to save them all, with Undo. See
   [Getting around](../app/public/help/getting-around.html#change-many-at-once).
 - **Documents can be changed** after they're added, with the same form, and a number typed

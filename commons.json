@@ -20,9 +20,7 @@
       "group": "home",
       "hash": "26737f76cea69f2f",
       "omitted": [
-        "RoomID",
-        "BelongingID",
-        "BrandID"
+        "RoomID"
       ],
       "options": {
         "keys": true,
@@ -34,6 +32,29 @@
       "group": "career",
       "hash": "ed5f947a6b366571",
       "omitted": []
+    },
+    "Belongings": {
+      "group": "home",
+      "hash": "050e681d8730f122",
+      "omitted": [
+        "RoomID",
+        "AssetID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Brands": {
+      "group": "business",
+      "hash": "f5df6261e9382988",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "Categories": {
       "group": "taxonomy",
@@ -375,6 +396,16 @@
       "group": "productivity",
       "hash": "d3d3c929c678a0e4",
       "omitted": []
+    },
+    "Recalls": {
+      "group": "vehicles",
+      "hash": "da997c478341c282",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "RecordLinks": {
       "group": "content",

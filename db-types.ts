@@ -35,6 +35,10 @@ export interface AppliancesRow {
   HomeID: number;
   /** Options: Refrigerator, Dishwasher, Washer, Dryer, Oven, Microwave, HVAC, Furnace, Water Heater, Water Softener, Garage Door Opener, Generator, Pool Equipment, Other. */
   ApplianceType: string;
+  /** Links to Brands. */
+  BrandID: number | null;
+  /** Links to Belongings. */
+  BelongingID: number | null;
   ModelNumber: string | null;
   SerialNumber: string | null;
   /** Date: 1985, 1985-09 or 1985-09-09. */
@@ -80,6 +84,58 @@ export interface ArticleDetailsRow {
   CommentCount: number | null;
   IsPaywalled: number;
   FullTextChoice: string | null;
+}
+
+/** Belongings. Home inventory for insurance and moving. */
+export interface BelongingsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Homes. */
+  HomeID: number | null;
+  Name: string;
+  /** Options: Furniture, Electronics, Appliance, Jewelry, Clothing, Kitchenware, Tools, Art, Sports, Other. */
+  Category: string | null;
+  /** Links to Brands. */
+  BrandID: number | null;
+  ModelNumber: string | null;
+  SerialNumber: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  PurchaseDate: string | null;
+  PurchasePrice: number | null;
+  EstimatedValue: number | null;
+  CurrencyCode: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  WarrantyEndDate: string | null;
+  PhotoURL: string | null;
+  ReceiptURL: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Brands. Brands an organization owns; change OrganizationID when a brand is sold. */
+export interface BrandsRow {
+  ID: number;
+  /** Stable identity shared across apps (e.g. a commons key); never changes once set. */
+  Key: string;
+  /** Wikidata item, e.g. Q42. */
+  WikidataID: string | null;
+  /** Links to Organizations. The owner. */
+  OrganizationID: number;
+  Name: string;
+  WebsiteURL: string | null;
+  LogoImageURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
 }
 
 /** Categories. One tree for filing things: CategoryLevel "Category" at the top, "Subcategory" under it, "Topic" under that. Defaults (IsDefault true) are offered during account setup. */
@@ -1368,6 +1424,45 @@ export interface ProjectsRow {
   UpdatedAt: number;
 }
 
+/** Recalls. */
+export interface RecallsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to VehicleModels. */
+  VehicleModelID: number | null;
+  /** Links to Vehicles. */
+  VehicleID: number | null;
+  /** The recall's number from its source, e.g. NHTSA 24V-123 or CPSC 25-123. */
+  CampaignNumber: string | null;
+  Component: string | null;
+  Summary: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  IssuedDate: string | null;
+  /** Options: Open, Scheduled, Repaired, Not Applicable. */
+  Status: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  RepairedDate: string | null;
+  /** Links to Belongings. A recalled thing you own (not a vehicle). */
+  BelongingID: number | null;
+  /** Links to Products. The recalled product. */
+  ProductID: number | null;
+  /** Options: NHTSA, CPSC, FDA, USDA, Other. NHTSA: vehicles, tires, car seats; CPSC: consumer products; FDA: food, drugs, devices; USDA: meat, poultry, eggs. */
+  Source: string | null;
+  /** The recall notice. */
+  URL: string | null;
+  /** What can go wrong, as the notice says. */
+  Hazard: string | null;
+  /** What the maker offers: repair, replacement, refund. */
+  Remedy: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** RecordLinks. Links between any two records in an app (a job at a company, a feed for that company, an article about a place). WorkRelations and ArticleRelations stay for links inside their own tables. */
 export interface RecordLinksRow {
   ID: number;
@@ -2272,6 +2367,8 @@ export interface Tables {
   ApplicationStatusHistory: ApplicationStatusHistoryRow;
   AppliedRequests: AppliedRequestsRow;
   ArticleDetails: ArticleDetailsRow;
+  Belongings: BelongingsRow;
+  Brands: BrandsRow;
   Categories: CategoriesRow;
   Certifications: CertificationsRow;
   Conflicts: ConflictsRow;
@@ -2333,6 +2430,7 @@ export interface Tables {
   ProjectOptions: ProjectOptionsRow;
   ProjectTrips: ProjectTripsRow;
   Projects: ProjectsRow;
+  Recalls: RecallsRow;
   RecordLinks: RecordLinksRow;
   RecordTopics: RecordTopicsRow;
   RecurringTransactions: RecurringTransactionsRow;
