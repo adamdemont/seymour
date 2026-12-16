@@ -2,7 +2,8 @@
 // whether they answer, and when their domains renew. Commons Websites and Domains. Live sites
 // are checked from this device while this screen is open (app/site-checks.js): nothing runs on
 // a server, so it costs nothing, and the results stay on this device. A browser can't read a
-// site's certificate, so certificate dates aren't shown.
+// site's certificate, so certificate dates aren't shown. A domain's dates and registrar can be
+// filled in from RDAP, the public registry lookup (app/rdap.js; December 16).
 
 import { useEffect, useRef } from 'preact/hooks';
 import { t } from '@core/catalog.js';
@@ -13,6 +14,7 @@ import { useWords } from '../words.js';
 import { route } from '../router.js';
 import { Icon } from '../Icon.jsx';
 import { checks, checking, checkAll, checkable, summary, lastAt, EVERY } from '../site-checks.js';
+import { findDomain } from '../rdap.js';
 
 /** @typedef {import('../RecordsScreen.jsx').RecordModule} RecordModule */
 /** @typedef {import('@db/v2/store.js').Change} Change */
@@ -120,12 +122,14 @@ export const WEBSITES = {
     {
       id: 'domains', table: 'Domains', query: 'websites.domains', icon: 'link',
       fields: [
-        { col: 'Name', hint: true }, { col: 'ExpirationDate', hint: true }, { col: 'IsAutoRenew', hint: true },
+        { col: 'Name', as: 'DomainName', hint: true }, { col: 'ExpirationDate', hint: true }, { col: 'IsAutoRenew', hint: true },
         { col: 'RegistrarOrganizationID', pick: 'career.orgs', hint: true, create: { table: 'Organizations', col: 'Name', prefix: 'org', key: orgKey } },
         { col: 'DNSProviderOrganizationID', pick: 'career.orgs', hint: true, create: { table: 'Organizations', col: 'Name', prefix: 'org', key: orgKey }, table: false },
         { col: 'RegisteredDate', table: false }, { col: 'Notes', table: false },
       ],
       defaults: () => ({ IsAutoRenew: 1 }),
+      // RDAP, the public registry lookup, fills in its dates and registrar (app/rdap.js).
+      lookup: { after: 'Name', query: (v) => bareDomain(v.Name) ?? '', find: (q, signal) => findDomain(q, signal, (d) => [d.registrar, d.expires ? t('frame.websites.lookupExpires', { date: day(d.expires) }) : null].filter(Boolean).join(' · ')) },
       before: (v) => ({ ...v, Name: bareDomain(v.Name) }),
       title: (r) => r.Name,
       meta: (r) => [renewWords(r.ExpirationDate, r.IsAutoRenew), r.RegistrarName ? t('frame.websites.at', { where: r.RegistrarName }) : null, r.Sites ? t('frame.websites.nSites', { n: r.Sites }) : null],

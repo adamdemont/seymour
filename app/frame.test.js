@@ -5537,6 +5537,19 @@ test('Devices and Websites (December 16): a model said once for two devices, a d
   await page.getByText(/^up\.example now expires/).waitFor();
   await dom.filter({ hasNotText: 'Expires soon' }).waitFor();
   assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('websites.domains').then((/** @type {any[]} */ r) => r[0].ExpirationDate)), `${+soon.slice(0, 4) + 1}${soon.slice(4)}`);
+  // A domain added by looking it up in RDAP (December 16): its dates and registrar filled in.
+  await page.route(/^https:\/\/rdap\.org\/domain\//, (r) => r.fulfill({ status: 200, contentType: 'application/rdap+json', headers: { 'access-control-allow-origin': '*' },
+    body: JSON.stringify({ objectClassName: 'domain', ldhName: 'PLANTS.EXAMPLE', events: [{ eventAction: 'registration', eventDate: '2014-03-02T18:11:00Z' }, { eventAction: 'expiration', eventDate: '2031-03-02T18:11:00Z' }],
+      entities: [{ objectClassName: 'entity', roles: ['registrar'], vcardArray: ['vcard', [['version', {}, 'text', '4.0'], ['fn', {}, 'text', 'Example Registrar, LLC']]] }] }) }));
+  await page.getByRole('button', { name: 'Add a domain' }).click();
+  form = page.getByRole('dialog', { name: 'Add a domain' });
+  await form.getByLabel(/^Domain/).fill('https://Plants.Example/shop');
+  await form.getByRole('button', { name: 'Look it up' }).click();
+  await form.getByRole('button', { name: /plants\.example/ }).click();
+  assert.equal(await form.getByLabel(/^Expires/).inputValue(), '2031-03-02');
+  assert.equal(await form.getByLabel(/^Registrar/).inputValue(), 'Example Registrar, LLC');
+  await form.getByRole('button', { name: 'Add a domain' }).click();
+  await page.locator('.fr-records__card', { hasText: 'plants.example' }).filter({ hasText: 'Example Registrar, LLC' }).waitFor();
   assert.deepEqual(await axeFinds(page, 'Websites, Domains'), []);
   assert.deepEqual(errors.filter((e) => !/Failed to load resource/.test(e)), []);
 });
