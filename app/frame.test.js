@@ -4881,6 +4881,25 @@ test('Follow anything (December 16): a birthday typed in Add goes to Gifts with 
   assert.deepEqual(errors, []);
 });
 
+test('Starting points (December 16): Welcome turns on a few modules at once, with Undo; private ones bring a passcode suggestion on Modules until one is set', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/home', { bypassCSP: true }); // bypassed only so axe can run
+  const welcome = page.locator('.fr-welcome');
+  await welcome.getByRole('heading', { name: 'What should Seymour help with?' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Home, Welcome with starting points'), []);
+  await welcome.getByRole('button', { name: /Money and documents/ }).click();
+  await page.getByText('5 modules are on: Bills, Budget, Taxes, Documents, Recalls.').waitFor();
+  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('sections.on')), ['bills', 'budget', 'taxes', 'documents', 'recalls']);
+  await welcome.waitFor({ state: 'detached' }); // a module on: Home shows its widgets
+  await page.locator('.fr-wgrid').waitFor();
+  await page.goto(page.url().replace('/home', '/modules'));
+  const note = page.locator('.fr-modules__lock');
+  await note.filter({ hasText: 'Budget, Taxes, Documents keep health, money or identity details. Set a passcode so Seymour locks when you step away' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Modules with the passcode note'), []);
+  await note.getByRole('link', { name: 'Set a passcode' }).click();
+  await page.waitForURL(/\/settings\/privacy$/);
+  assert.deepEqual(errors, []);
+});
+
 test('Books and Games (December 16): a book looked up on Open Library, its page and Finished it with stars; a wishlist game not out yet, a game played with hours', { skip, timeout: 180_000 }, async () => {
   const { page, errors } = await open('/books', { bypassCSP: true }); // bypassed only so axe can run
   let lookups = 0, down = false;

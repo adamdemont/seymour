@@ -12,6 +12,8 @@
 // - commons: the commons tables it keeps its data in, shown in About this module.
 // - needs: outside services it reads, and what they cost Seymour (all free so far).
 // - plus: the income plan's flag (M15); every module is free.
+// - private: it keeps health, money or identity details; while one is on and no passcode is
+//   set, Modules suggests one (Settings, Privacy) so Seymour locks when you step away.
 
 /**
  * The module groups, one plain word each, in alphabetical order (Adam, December 15: no "X and Y"
@@ -21,7 +23,7 @@ export const GROUPS = /** @type {const} */ (['career', 'education', 'entertainme
 
 /** @typedef {typeof GROUPS[number]} Group */
 /**
- * @typedef {{ id: string, group: Group, section?: string, commons?: string[], needs?: string[], plus?: boolean }} Module
+ * @typedef {{ id: string, group: Group, section?: string, commons?: string[], needs?: string[], plus?: boolean, private?: boolean }} Module
  */
 
 /**
@@ -44,17 +46,17 @@ export const MODULES = [
   { id: 'sports', group: 'entertainment', commons: ['SportsTeams', 'SportsSeasons'], needs: ['calendars'] },
   { id: 'watchlist', group: 'entertainment', section: 'watchlist', commons: ['Works', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability'], needs: ['tvmaze', 'wikidata'] },
   { id: 'bills', group: 'finances', section: 'bills', commons: ['ServiceSubscriptions', 'RecurringTransactions'] },
-  { id: 'money', group: 'finances', section: 'budget', commons: ['Accounts', 'Transactions', 'Budgets', 'BudgetLines'] },
+  { id: 'money', group: 'finances', section: 'budget', private: true, commons: ['Accounts', 'Transactions', 'Budgets', 'BudgetLines'] },
   { id: 'products', group: 'finances', section: 'products', commons: ['Products', 'ProductPrices', 'Orders', 'OrderItems'], needs: ['storePages'] },
-  { id: 'taxes', group: 'finances', section: 'taxes', commons: ['TaxDocuments', 'TaxReturns'] },
+  { id: 'taxes', group: 'finances', section: 'taxes', private: true, commons: ['TaxDocuments', 'TaxReturns'] },
   { id: 'pantry', group: 'food', section: 'groceries', commons: ['ShoppingLists', 'ShoppingListItems', 'PantryItems'] },
   { id: 'food', group: 'food', section: 'meals', commons: ['FoodLog'] },
   { id: 'recipes', group: 'food', section: 'recipes', commons: ['Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals'] },
   { id: 'civic', group: 'government', section: 'civic', needs: ['places'] },
-  { id: 'expirations', group: 'government', section: 'documents', commons: ['PersonDocuments'] },
+  { id: 'expirations', group: 'government', section: 'documents', private: true, commons: ['PersonDocuments'] },
   { id: 'recalls', group: 'government', section: 'recalls', commons: ['Recalls', 'Belongings', 'Brands', 'Vehicles'], needs: ['recalls'] },
   { id: 'fitness', group: 'health', section: 'fitness', commons: ['Workouts', 'SleepLog'] },
-  { id: 'health', group: 'health', section: 'medical', commons: ['Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'Appointments', 'HealthMeasurements'] },
+  { id: 'health', group: 'health', section: 'medical', private: true, commons: ['Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'Appointments', 'HealthMeasurements'] },
   { id: 'collections', group: 'home', section: 'collections', commons: ['Collections', 'CollectibleItems'] },
   { id: 'garden', group: 'home', section: 'garden', commons: ['Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs'] },
   { id: 'homeCare', group: 'home', section: 'maintenance', commons: ['Homes', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs'] },

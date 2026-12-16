@@ -14,6 +14,7 @@ import { SWITCHABLE } from '../sections.js';
 import { isOn, switchOff } from '../sections-on.js';
 import { GROUPS, MODULES, MODULE, inGroup, isBuilt } from '../modules/registry.js';
 import { useWords } from '../words.js';
+import { lockRecord, lockSet } from '../lock.js';
 import '../modules.css';
 
 /** @typedef {import('../modules/registry.js').Module} Module */
@@ -50,6 +51,24 @@ function ModRow({ m }) {
   );
 }
 
+/**
+ * A private module on (Medical, Budget, Taxes, Documents) and no passcode on this device: a
+ * passcode is suggested, so Seymour locks when you step away (data protection, December 16).
+ */
+function LockNote() {
+  lockSet.value; // read, so the note goes once a passcode is set
+  const on = MODULES.filter((m) => m.private && m.section && isOn(m.section));
+  if (!on.length || lockRecord()) return null;
+  const names = on.map(nameOf).join(', ');
+  return (
+    <p class="fr-modules__lock" role="note">
+      <Icon name="shield" />
+      <span>{t(on.length === 1 ? 'frame.mod.lockNoteOne' : 'frame.mod.lockNote', { names })}</span>
+      <a class="fr-btn" href={href('/settings/privacy')}>{t('frame.mod.lockSet')}</a>
+    </p>
+  );
+}
+
 export function ModulesScreen() {
   const ready = useWords('modules');
   pref('sections.off'); pref('sections.on'); // read, so the switches redraw when either changes
@@ -67,6 +86,7 @@ export function ModulesScreen() {
         <Icon name="search" />
         <input type="search" value={q} placeholder={t('frame.mod.filter')} aria-label={t('frame.mod.filter')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
       </label>
+      <LockNote />
       {!groups.length && <p class="fr-hint">{t('frame.mod.noMatch', { q: q.trim() })}</p>}
       <div class="fr-modules__groups">
         {groups.map(({ g, list }) => (
@@ -103,6 +123,7 @@ export function ModuleScreen() {
       <p class="fr-module__crumb"><a href={href('/modules')}>{t('frame.mod.back')}</a> · <span class={`fr-g-${m.group} fr-module__group`}>{t(`frame.group.${m.group}`)}</span></p>
       <ScreenHead title={nameOf(m)} sub={whatOf(m)}
         actions={built ? <>{on && <a class="fr-btn fr-btn--primary" href={href(`/${m.section}`)}>{t('frame.mod.open')}</a>}<ModSwitch m={m} /></> : <span class="fr-chip fr-chip--static">{t('frame.mod.coming')}</span>} />
+      {m.private && on && <LockNote />}
       <dl class="fr-setcard fr-module__about">
         {!built && <><dt>{t('frame.mod.status')}</dt><dd>{t('frame.mod.statusComing')}</dd></>}
         <dt>{t('frame.mod.keeps')}</dt>

@@ -5,6 +5,8 @@
 .fr-modbox .fr-icon { width: 18px; height: 18px; }
 
 .fr-modules__filter { max-width: 360px; margin: 0 0 14px; }
+.fr-modules__lock { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin: 0 0 14px; padding: 10px 14px; border-radius: var(--radius-lg); background: var(--warn-soft); color: var(--ink); max-width: 980px; }
+.fr-modules__lock > span { flex: 1 1 280px; }
 .fr-modules__groups { columns: 2 380px; column-gap: 16px; }
 .fr-modgroupcard { break-inside: avoid; margin: 0 0 16px; }
 .fr-modgroupcard .fr-setcard__title { display: flex; align-items: center; gap: 8px; }

@@ -1384,6 +1384,9 @@ tr.fr-since-line > td { padding: 6px 0; border: 0; }
 .fr-welcome__title { margin: 0; font: 600 1.5rem/1.2 var(--font-display); }
 .fr-welcome__lead { margin: 0 0 8px; color: var(--ink-2); max-width: 62ch; }
 .fr-welcome__legal { margin: 12px 0 0; }
+.fr-welcome__step { margin: 10px 0 0; font-size: 1rem; font-weight: 700; }
+.fr-welcome__presets { list-style: none; margin: 6px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.fr-welcome__presets .fr-option { height: 100%; }
 .fr-start { display: flex; flex-direction: column; gap: 10px; }
 .fr-start__chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .fr-start__chips .fr-chip { cursor: pointer; font-size: 0.9rem; min-height: 36px; padding: 6px 14px; }

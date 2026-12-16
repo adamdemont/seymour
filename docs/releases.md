@@ -89,6 +89,10 @@ done, then here.
   Updates, a ZIP code to Weather, an ISBN to Books, and more. Worked out on your device as you
   type; choosing one opens that module's form. See
   [Getting around](../app/public/help/getting-around.html#add-something).
+- **Starting points**: Welcome asks what Seymour should help with, and Home and family, Money
+  and documents, or Finding a new job turns on a few modules at once. With Medical, Budget,
+  Taxes or Documents on and no passcode set, Modules suggests one, so Seymour locks when you
+  step away.
 - **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance,
   Watchlist and Recalls' Belongings have a Table view beside their tabs. Click values to change them, then click
   anywhere outside the table to save them all, with Undo. See

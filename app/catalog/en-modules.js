@@ -15,6 +15,10 @@ export default {
   'frame.mod.open': 'Open',
   'frame.mod.about': 'About {name}',
   'frame.mod.count': { one: '{n} module on', other: '{n} modules on' },
+  'frame.mod.private': 'Keeps private details',
+  'frame.mod.lockNote': '{names} keep health, money or identity details. Set a passcode so Seymour locks when you step away, and leaves nothing showing on this device.',
+  'frame.mod.lockNoteOne': '{names} keeps health, money or identity details. Set a passcode so Seymour locks when you step away, and leaves nothing showing on this device.',
+  'frame.mod.lockSet': 'Set a passcode',
   'frame.mod.filter': 'Find a module',
   'frame.mod.noMatch': 'No module matches “{q}”.',
   // About this module
