@@ -435,7 +435,7 @@ Imports use aliases for the folders (`@core/catalog.js`, `@db/keys.js`), set in
 
 | Check | How | Target |
 | --- | --- | --- |
-| Tests | `npm test` on every pull request and daily on main; the Phase 1 spikes' browser tests (`npm run test:spikes`) weekly | All pass |
+| Tests | `npm test` on every pull request and daily on main, in four parts on four machines at once (`scripts/test-ci.mjs`: the unit tests, and the browser tests split by name); the Phase 1 spikes' browser tests (`npm run test:spikes`) weekly | All pass |
 | Types | `tsc --noEmit` over the JavaScript | No errors |
 | First download | The build report | 250 KB or less of compressed JavaScript |
 | Security rules | Playwright with the real headers | No refusals and no outside requests |
