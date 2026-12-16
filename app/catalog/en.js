@@ -153,6 +153,7 @@ export default {
   'frame.section.network': 'Network',
   'frame.section.insurance': 'Insurance',
   'frame.section.investments': 'Investments',
+  'frame.section.restaurants': 'Restaurants',
   'frame.section.flights': 'Flights',
   'frame.section.trips': 'Trips',
   'frame.section.music': 'Music',

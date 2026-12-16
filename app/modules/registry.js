@@ -42,6 +42,7 @@ export const MODULES = [
   { id: 'network', group: 'career', section: 'network', commons: ['Contacts', 'Interactions', 'WorkReferences', 'PersonEmails', 'PersonPhones'] },
   { id: 'insurance', group: 'finances', section: 'insurance', private: true, commons: ['InsurancePolicies', 'InsuredPeople', 'InsuredPets', 'InsuredAssets'] },
   { id: 'investments', group: 'finances', section: 'investments', private: true, commons: ['Investments', 'Assets', 'AssetValuations', 'AccountBalances', 'SavingsGoals'] },
+  { id: 'restaurants', group: 'food', section: 'restaurants', commons: ['Establishments', 'Cuisines', 'EstablishmentCuisines', 'Reviews'] },
   { id: 'learning', group: 'education', section: 'courses', commons: ['Courses', 'PersonCourses', 'Subjects'] },
   { id: 'schools', group: 'education', section: 'schools', commons: ['PersonEducation', 'Organizations'], needs: ['feeds'] },
   { id: 'books', group: 'entertainment', section: 'books', commons: ['Works', 'WorkCredits', 'BookEditions', 'PersonWorks'], needs: ['openLibrary'] },

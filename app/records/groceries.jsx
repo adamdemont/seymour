@@ -8,6 +8,54 @@ import { daysBetween, today } from '@db/v2/records.js';
 import { RecordsScreen, day } from '../RecordsScreen.jsx';
 import { useWords } from '../words.js';
 import { LIST, listRow, toList } from './shopping.js';
+import { orgKey } from '@db/v2/store-career.js';
+import { brandKey } from '@db/v2/store-recalls.js';
+import { findFoods, factName, factPage } from '../food-facts.js';
+
+/** @typedef {import('../food-facts.js').FoodFact} FoodFact */
+/** A looked-up product's key. @param {string} code */
+const foodKey = (code) => `food:${code}`;
+/** A product's grades in words: "Nutri-Score B, NOVA group 4". @param {FoodFact} f */
+const grades = (f) => [f.nutriscore ? t('frame.groceries.nutriscore', { grade: f.nutriscore }) : null, f.nova ? t('frame.groceries.nova', { n: f.nova }) : null].filter(Boolean).join(', ');
+/**
+ * Look up a packaged food on Open Food Facts by its barcode or name, from this device; the match
+ * picked names the row and makes its Foods row (with its brand) on saving.
+ * @type {import('../RecordsScreen.jsx').Lookup}
+ */
+const FOOD_LOOKUP = {
+  after: 'Name', words: 'frame.groceries.lookup', credit: 'frame.groceries.offCredit',
+  query: (v) => String(v.Name ?? ''),
+  find: async (q, signal) => (await findFoods(q, signal)).map((f) => ({
+    id: f.code, name: factName(f), detail: [f.quantity, grades(f), f.code].filter(Boolean).join(' · '), values: { Name: factName(f) }, fact: f,
+  })),
+};
+/**
+ * The rows a looked-up food needs, made only when they aren't there yet: the brand's company, the
+ * brand, and the food with its size and grades.
+ * @param {any} v @param {{ [q: string]: { key: string }[] }} picks
+ * @returns {Change[]}
+ */
+function foodRows(v, picks) {
+  /** @type {FoodFact | undefined} */ const f = v._from?.fact;
+  if (!f) return [];
+  const have = new Set((picks['food.known'] ?? []).map((p) => p.key));
+  const at = Date.now();
+  /** @type {Change[]} */ const out = [];
+  if (f.brand) {
+    if (!have.has(orgKey(f.brand))) out.push({ o: 'put', t: 'Organizations', k: orgKey(f.brand), v: { Name: f.brand, TrashedAt: null, CreatedAt: at } });
+    if (!have.has(brandKey(f.brand))) out.push({ o: 'put', t: 'Brands', k: brandKey(f.brand), v: { Name: f.brand, OrganizationID: orgKey(f.brand), TrashedAt: null, CreatedAt: at } });
+  }
+  if (!have.has(foodKey(f.code))) {
+    out.push({ o: 'put', t: 'Foods', k: foodKey(f.code), v: { Name: f.name, FoodType: f.beverage ? 'Beverage' : 'Food', BrandID: f.brand ? brandKey(f.brand) : null, UPC: f.code,
+      ServingDescription: f.quantity, ImageURL: f.image, Description: grades(f) || null, TrashedAt: null, CreatedAt: at } });
+  }
+  return out;
+}
+/** A looked-up food's key for the row, or the row's own. @param {any} v */
+const withFood = (v) => (v._from?.fact ? { ...v, FoodID: foodKey(v._from.fact.code) } : v);
+/** What a looked-up food says on a card, and its page. @param {any} r */
+const foodMeta = (r) => [r.Size, r.FoodFacts];
+const foodLink = (/** @type {any} */ r) => (r.UPC ? { href: factPage(r.UPC), text: t('frame.groceries.offPage'), icon: 'ext' } : null);
 
 /** @typedef {import('../RecordsScreen.jsx').RecordModule} RecordModule */
 /** @typedef {import('@db/v2/store.js').Change} Change */
@@ -33,7 +81,7 @@ const added = new Map();
 
 /** @type {RecordModule} */
 export const GROCERIES = {
-  id: 'groceries', group: 'food', icon: 'basket', picks: ['pantry.aisles'],
+  id: 'groceries', group: 'food', icon: 'basket', picks: ['pantry.aisles', 'food.known'],
   sub: (all) => {
     if (!all.list.length && !all.pantry.length) return t('frame.groceries.subEmpty');
     const toBuy = all.list.filter((i) => !i.IsChecked).length;
@@ -44,11 +92,13 @@ export const GROCERIES = {
     {
       id: 'list', table: 'ShoppingListItems', query: 'pantry.list', icon: 'cart',
       fields: [{ col: 'Name' }, { col: 'Quantity' }, { col: 'Unit', hint: true }, { col: 'Aisle', hint: true, pick: 'pantry.aisles' }],
-      before: (v, row) => (row ? v : { ...v, ShoppingListID: LIST, IsChecked: 0 }),
-      first: (v, row) => (row ? [] : [listRow(Date.now())]),
+      lookup: FOOD_LOOKUP,
+      before: (v, row) => withFood(row ? v : { ...v, ShoppingListID: LIST, IsChecked: 0 }),
+      first: (v, row, picks) => [...(row ? [] : [listRow(Date.now())]), ...foodRows(v, picks)],
       title: (r) => r.Name,
       badges: (r) => [r.IsChecked ? { text: t('frame.groceries.inCart'), tone: /** @type {const} */ ('ok') } : null],
-      meta: (r) => [amount(r), r.Aisle],
+      meta: (r) => [amount(r), r.Aisle, ...foodMeta(r)],
+      links: (r) => [foodLink(r)],
       stats: (rows) => [
         { label: t('frame.groceries.stat.toBuy'), value: rows.filter((i) => !i.IsChecked).length },
         { label: t('frame.groceries.stat.inCart'), value: rows.filter((i) => i.IsChecked).length },
@@ -73,7 +123,7 @@ export const GROCERIES = {
           run: (rows) => {
             const now = Date.now(), on = today();
             return rows.filter((i) => i.IsChecked).flatMap((i) => [
-              { o: 'put', t: 'PantryItems', k: `${i.key}@pantry`, v: { Name: i.Name, Quantity: i.Quantity, Unit: i.Unit, Location: 'Pantry', PurchasedDate: on, TrashedAt: null, CreatedAt: now } },
+              { o: 'put', t: 'PantryItems', k: `${i.key}@pantry`, v: { Name: i.Name, FoodID: i.FoodID ?? null, Quantity: i.Quantity, Unit: i.Unit, Location: 'Pantry', PurchasedDate: on, TrashedAt: null, CreatedAt: now } },
               { o: 'set', t: 'PantryItems', k: `${i.key}@pantry`, v: { TrashedAt: null } },
               { o: 'set', t: 'ShoppingListItems', k: i.key, v: { TrashedAt: now } },
             ]);
@@ -97,6 +147,10 @@ export const GROCERIES = {
       fields: [{ col: 'Name' }, { col: 'Quantity' }, { col: 'Unit' }, { col: 'Location', words: true }, { col: 'ExpirationDate', hint: true },
         { col: 'LowStockThreshold', hint: true, table: false }, { col: 'PurchasedDate', table: false }],
       defaults: () => ({ Location: 'Pantry' }),
+      lookup: FOOD_LOOKUP,
+      before: (v) => withFood(v),
+      first: (v, _row, picks) => foodRows(v, picks),
+      links: (r) => [foodLink(r)],
       title: (r) => r.Name,
       badges: (r) => {
         const u = useBy(r.ExpirationDate, today());
@@ -111,6 +165,7 @@ export const GROCERIES = {
         amount(r), r.Location ? t(`frame.groceries.o.Location.${r.Location}`) : null,
         r.ExpirationDate && !useBy(r.ExpirationDate, today()) ? t('frame.groceries.useByLater', { date: day(r.ExpirationDate) }) : null,
         r.PurchasedDate ? t('frame.groceries.bought', { date: day(r.PurchasedDate) }) : null,
+        ...foodMeta(r),
       ],
       stats: (rows) => [
         { label: t('frame.groceries.stat.items'), value: rows.length },

@@ -85,6 +85,13 @@ done, then here.
 - **Budget, Income and Credit**: Income shows what came in this year by where it came from.
   Credit shows how much of each card's limit you use, what interest costs a month, and the
   official free credit reports and credit freezes.
+- **Restaurants**: places you love or want to try, each with its cuisine, every visit with
+  what you had and a star rating, and Want to try, Been there and Favorites. Cuisines shows
+  each cuisine's restaurants, visits and the recipes that share it (Recipes has a Cuisine field
+  now), with a map search for one nearby.
+- **Groceries, Open Food Facts**: type a food's name or barcode on the list or in the pantry
+  and Find it on Open Food Facts fills in the product, its size, Nutri-Score and NOVA group,
+  with a link to its page. Only what you typed is sent.
 - **One Add, one place**: every module page and tab has one Add button in the same spot (top
   right on a computer, the right end of its own row on a phone), saying what it adds: "Add a
   task", "Add a show", "Add an event". A page you can't add to directly adds to its module's

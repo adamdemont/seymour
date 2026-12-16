@@ -523,8 +523,8 @@ export const SPEC = {
   },
   MedicalConditions: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { personID: g('PersonID'), petID: g('PetID'), name: g('Name'), conditionType: g('ConditionType'), medicationID: g('MedicationID'), status: g('Status'), severity: g('Severity'), reaction: g('Reaction'), diagnosedDate: g('DiagnosedDate'), resolvedDate: g('ResolvedDate'), notes: g('Notes'), diagnosedBy: g('DiagnosedByDoctorID'), trash: g('TrashedAt') },
-    refs: { PersonID: 'People', PetID: 'Pets', MedicationID: 'Medications', DiagnosedByDoctorID: 'Doctors' },
+    groups: { personID: g('PersonID'), petID: g('PetID'), name: g('Name'), conditionType: g('ConditionType'), medicationID: g('MedicationID'), status: g('Status'), severity: g('Severity'), reaction: g('Reaction'), diagnosedDate: g('DiagnosedDate'), resolvedDate: g('ResolvedDate'), notes: g('Notes'), diagnosedBy: g('DiagnosedByDoctorID'), food: g('FoodID'), trash: g('TrashedAt') },
+    refs: { FoodID: 'Foods', PersonID: 'People', PetID: 'Pets', MedicationID: 'Medications', DiagnosedByDoctorID: 'Doctors' },
   },
   // Doctors and places of care (Round 2): an establishment is "place:<slug>" or "npi:<number>"; a doctor "doctor:<person key>".
   Establishments: {
@@ -561,12 +561,13 @@ export const SPEC = {
   // Recipes, Groceries and Meals (December 16).
   Recipes: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { name: g('Name'), description: g('Description'), mealType: g('MealType'), servings: g('Servings'), prepMinutes: g('PrepMinutes'), cookMinutes: g('CookMinutes'), instructions: g('Instructions'), sourceURL: g('SourceURL'), imageURL: g('ImageURL'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), description: g('Description'), mealType: g('MealType'), servings: g('Servings'), prepMinutes: g('PrepMinutes'), cookMinutes: g('CookMinutes'), instructions: g('Instructions'), sourceURL: g('SourceURL'), imageURL: g('ImageURL'), cuisine: g('CuisineID'), trash: g('TrashedAt') },
+    refs: { CuisineID: 'Cuisines' },
   },
   RecipeIngredients: {
     key: 'Key', fixed: ['RecipeID', 'CreatedAt'],
-    groups: { name: g('Name'), quantity: g('Quantity'), unit: g('Unit'), notes: g('Notes'), sortOrder: g('SortOrder'), trash: g('TrashedAt') },
-    refs: { RecipeID: 'Recipes' }, parents: ['RecipeID'],
+    groups: { name: g('Name'), quantity: g('Quantity'), unit: g('Unit'), notes: g('Notes'), sortOrder: g('SortOrder'), food: g('FoodID'), trash: g('TrashedAt') },
+    refs: { FoodID: 'Foods', RecipeID: 'Recipes' }, parents: ['RecipeID'],
   },
   MealPlans: {
     key: 'Key', fixed: ['CreatedAt'],
@@ -574,12 +575,13 @@ export const SPEC = {
   },
   PlannedMeals: {
     key: 'Key', fixed: ['MealPlanID', 'CreatedAt'],
-    groups: { mealDate: g('MealDate'), mealType: g('MealType'), recipeID: g('RecipeID'), name: g('Name'), servings: g('Servings'), notes: g('Notes'), trash: g('TrashedAt') },
-    refs: { MealPlanID: 'MealPlans', RecipeID: 'Recipes' }, parents: ['MealPlanID'],
+    groups: { mealDate: g('MealDate'), mealType: g('MealType'), recipeID: g('RecipeID'), name: g('Name'), servings: g('Servings'), notes: g('Notes'), food: g('FoodID'), trash: g('TrashedAt') },
+    refs: { FoodID: 'Foods', MealPlanID: 'MealPlans', RecipeID: 'Recipes' }, parents: ['MealPlanID'],
   },
   PantryItems: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { name: g('Name'), quantity: g('Quantity'), unit: g('Unit'), location: g('Location'), purchasedDate: g('PurchasedDate'), expirationDate: g('ExpirationDate'), lowStockThreshold: g('LowStockThreshold'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), quantity: g('Quantity'), unit: g('Unit'), location: g('Location'), purchasedDate: g('PurchasedDate'), expirationDate: g('ExpirationDate'), lowStockThreshold: g('LowStockThreshold'), food: g('FoodID'), trash: g('TrashedAt') },
+    refs: { FoodID: 'Foods' },
   },
   ShoppingLists: {
     key: 'Key', fixed: ['CreatedAt'],
@@ -588,13 +590,13 @@ export const SPEC = {
   },
   ShoppingListItems: {
     key: 'Key', fixed: ['ShoppingListID', 'CreatedAt'],
-    groups: { name: g('Name'), quantity: g('Quantity'), unit: g('Unit'), aisle: g('Aisle'), isChecked: g('IsChecked'), estimatedPrice: g('EstimatedPrice'), sortOrder: g('SortOrder'), trash: g('TrashedAt') },
-    refs: { ShoppingListID: 'ShoppingLists' }, parents: ['ShoppingListID'],
+    groups: { name: g('Name'), quantity: g('Quantity'), unit: g('Unit'), aisle: g('Aisle'), isChecked: g('IsChecked'), estimatedPrice: g('EstimatedPrice'), sortOrder: g('SortOrder'), food: g('FoodID'), trash: g('TrashedAt') },
+    refs: { FoodID: 'Foods', ShoppingListID: 'ShoppingLists' }, parents: ['ShoppingListID'],
   },
   FoodLog: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { personID: g('PersonID'), recipeID: g('RecipeID'), name: g('Name'), mealType: g('MealType'), eatenAt: g('EatenAt'), servings: g('Servings'), calories: g('Calories'), notes: g('Notes'), trash: g('TrashedAt') },
-    refs: { PersonID: 'People', RecipeID: 'Recipes' },
+    groups: { personID: g('PersonID'), recipeID: g('RecipeID'), name: g('Name'), mealType: g('MealType'), eatenAt: g('EatenAt'), servings: g('Servings'), calories: g('Calories'), notes: g('Notes'), food: g('FoodID'), trash: g('TrashedAt') },
+    refs: { FoodID: 'Foods', PersonID: 'People', RecipeID: 'Recipes' },
   },
   // Budget and Taxes (December 16): accounts, transactions, the monthly plan's lines, and tax years.
   Accounts: {
@@ -657,6 +659,24 @@ export const SPEC = {
     key: 'Key', fixed: ['CreatedAt'],
     groups: { name: g('Name'), account: g('AccountID'), target: g('TargetAmount', 'CurrencyCode', 'TargetDate'), start: g('StartingAmount'), status: g('Status'), notes: g('Notes'), trash: g('TrashedAt') },
     refs: { AccountID: 'Accounts' },
+  },
+  // Foods, cuisines and restaurant visits (Round 2, December 16).
+  Foods: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name', 'FoodType'), brand: g('BrandID'), serving: g('ServingSize', 'ServingUnit', 'ServingDescription'), upc: g('UPC'), image: g('ImageURL'), about: g('Description'), trash: g('TrashedAt') },
+    refs: { BrandID: 'Brands' },
+  },
+  Cuisines: {
+    key: 'Key', fixed: ['CreatedAt'], groups: { name: g('Name'), parent: g('ParentID'), trash: g('TrashedAt') },
+    refs: { ParentID: 'Cuisines' },
+  },
+  EstablishmentCuisines: {
+    key: 'Key', fixed: ['EstablishmentID', 'CuisineID', 'CreatedAt'], groups: { trash: g('TrashedAt') },
+    refs: { EstablishmentID: 'Establishments', CuisineID: 'Cuisines' }, parents: ['EstablishmentID', 'CuisineID'],
+  },
+  Reviews: {
+    key: 'Key', fixed: ['EntityType', 'EntityID', 'EntityKey', 'CreatedAt'],
+    groups: { rating: g('Rating'), words: g('Title', 'Body'), when: g('ReviewedAt'), verified: g('IsVerified'), trash: g('TrashedAt') },
   },
   TaxReturns: {
     key: 'Key', fixed: ['CreatedAt'],
@@ -1139,4 +1159,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'Assets', 'AssetValuations', 'Investments', 'AccountBalances', 'SavingsGoals', 'InsurancePolicies', 'InsuredPeople', 'InsuredAssets', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Recalls', 'Pets', 'InsuredPets', 'Establishments', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts'];
+  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'Assets', 'AssetValuations', 'Investments', 'AccountBalances', 'SavingsGoals', 'InsurancePolicies', 'InsuredPeople', 'InsuredAssets', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Foods', 'Cuisines', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Recalls', 'Pets', 'InsuredPets', 'Establishments', 'EstablishmentCuisines', 'Reviews', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts'];

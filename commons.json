@@ -240,6 +240,16 @@
         "msTimes": true
       }
     },
+    "Cuisines": {
+      "group": "food",
+      "hash": "6de2471b72a26024",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Doctors": {
       "group": "health",
       "hash": "fdbdfe2012da2d8e",
@@ -268,6 +278,16 @@
       "omitted": [
         "UserID"
       ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "EstablishmentCuisines": {
+      "group": "food",
+      "hash": "683682da9fef175c",
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -323,9 +343,18 @@
       "hash": "2ed6e87c133cc8d3",
       "omitted": [
         "UserID",
-        "FoodID",
         "EstablishmentID"
       ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Foods": {
+      "group": "food",
+      "hash": "09be4c1c7b372185",
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -676,8 +705,7 @@
       "hash": "e69fef4bd6a8d26c",
       "omitted": [
         "UserID",
-        "AnatomyID",
-        "FoodID"
+        "AnatomyID"
       ],
       "options": {
         "keys": true,
@@ -796,8 +824,7 @@
       "group": "meal-planning",
       "hash": "7a5a50a936c4186f",
       "omitted": [
-        "UserID",
-        "FoodID"
+        "UserID"
       ],
       "options": {
         "keys": true,
@@ -950,9 +977,7 @@
     "PlannedMeals": {
       "group": "meal-planning",
       "hash": "fc20a5c2f7cd48d2",
-      "omitted": [
-        "FoodID"
-      ],
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -1045,9 +1070,7 @@
     "RecipeIngredients": {
       "group": "food",
       "hash": "bff423d55ba5e9aa",
-      "omitted": [
-        "FoodID"
-      ],
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -1058,8 +1081,7 @@
       "group": "food",
       "hash": "10536568ef2c74b0",
       "omitted": [
-        "UserID",
-        "CuisineID"
+        "UserID"
       ],
       "options": {
         "keys": true,
@@ -1136,6 +1158,18 @@
         "msTimes": true
       }
     },
+    "Reviews": {
+      "group": "content",
+      "hash": "52d30ba17de8ec72",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "SavedPlaces": {
       "group": "geography",
       "hash": "886c3c50b3251737",
@@ -1194,9 +1228,7 @@
     "ShoppingListItems": {
       "group": "meal-planning",
       "hash": "666e0ba83f5be7d0",
-      "omitted": [
-        "FoodID"
-      ],
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,

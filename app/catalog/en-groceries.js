@@ -56,4 +56,10 @@ export default {
   'frame.groceries.stat.items': 'In the pantry',
   'frame.groceries.stat.soon': 'Use up soon',
   'frame.groceries.stat.low': 'Running low',
+  'frame.groceries.lookup': 'Find it on Open Food Facts',
+  'frame.groceries.lookupFailed': 'Open Food Facts didn’t answer. Try again in a minute, or just type it in.',
+  'frame.groceries.nutriscore': 'Nutri-Score {grade}',
+  'frame.groceries.nova': 'NOVA group {n}',
+  'frame.groceries.offPage': 'On Open Food Facts',
+  'frame.groceries.offCredit': 'From Open Food Facts, a free database anyone can add to (Open Database License). Only what you typed was sent.',
 };

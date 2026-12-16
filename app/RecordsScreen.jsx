@@ -63,7 +63,7 @@ import { when as partialWhen } from './partial-dates.js';
  * https://example.com), where the browser's own address check would refuse it.
  * @typedef {{ col: string, wide?: boolean, hint?: boolean, words?: boolean, table?: boolean, pick?: string, show?: (v: { [col: string]: any }) => boolean, placeholder?: string, options?: readonly string[],
  *   create?: { table: string, col: string, prefix: string, key?: (name: string, picks: { [query: string]: { key: string, name: string }[] }) => string, extra?: { [col: string]: unknown } | ((name: string, picks: { [query: string]: { key: string, name: string }[] }) => { [col: string]: unknown }), also?: (name: string, picks: { [query: string]: { key: string, name: string }[] }, now: number) => Change[], values?: (name: string) => { key: string, values: { [col: string]: unknown } } | null },
- *   suggest?: (typed: string) => { value: string, label: string }[], as?: string, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean, place?: string,
+ *   suggest?: (typed: string, picks: { [query: string]: { key: string, name: string }[] }) => { value: string, label: string }[], as?: string, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean, place?: string,
  *   typeMax?: number, loose?: boolean, label?: (p: any) => string, aka?: string[], importOnly?: boolean, sheet?: (cell: string) => string | null | undefined }} FormField
  * sheet: what an import reads a cell as, where another app's export writes it its own way (Goodreads'
  * "to-read" shelf is Want To; a rating of 0 is none): a value, null for empty, or undefined to read it as usual.
@@ -124,7 +124,8 @@ import { when as partialWhen } from './partial-dates.js';
  * from the form, and a match picked sets its values (and `_from`, the match itself, for the tab's
  * `before` and `first`: its id makes the row's key). Words: frame.<module>.lookup (the button) and
  * frame.<module>.lookupFailed, or a tab's own (words: that key, and the same key ending Failed), where a module has more than one lookup.
- * @typedef {{ after: string, query: (v: { [col: string]: any }) => string, find: LookupFind, words?: string }} Lookup
+ * credit: words naming the catalog and its license, shown under what it found, where its license asks for credit.
+ * @typedef {{ after: string, query: (v: { [col: string]: any }) => string, find: LookupFind, words?: string, credit?: string }} Lookup
  * @typedef {{ id: string, name: string, detail: string, values: { [col: string]: any } }} LookupHit
  */
 /**
@@ -497,6 +498,7 @@ function LookupPanel({ m, lookup, v, onPick }) {
           ))}
         </ul>
       )}
+      {lookup.credit && Boolean(state.hits?.length) && <p class="fr-hint">{t(lookup.credit)}</p>}
     </div>
   );
 }
@@ -547,7 +549,7 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
     input = (
       <>
         <input class="fr-input" type="text" value={s} autoComplete="off" list={list} maxLength={spec.type === 'text' ? spec.max : 120} placeholder={f.placeholder} onInput={(e) => onChange(val(e))} {...common} />
-        <datalist id={list}>{f.suggest ? f.suggest(s).map((o) => <option key={o.value} value={o.value} label={o.label} />) : (picks[f.pick ?? ''] ?? []).map((p) => <option key={p.key} value={p.name} />)}</datalist>
+        <datalist id={list}>{f.suggest ? f.suggest(s, picks).map((o) => <option key={o.value} value={o.value} label={o.label} />) : (picks[f.pick ?? ''] ?? []).map((p) => <option key={p.key} value={p.name} />)}</datalist>
       </>
     );
   } else if (spec.type === 'choice' || spec.type === 'ref') {

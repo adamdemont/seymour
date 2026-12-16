@@ -17,6 +17,8 @@ export default {
   'frame.recipes.empty.recipes.title': 'No recipes yet',
   'frame.recipes.empty.recipes.text': 'Add recipes you trust with their ingredients, one per line, so they can go on the shopping list.',
   'frame.recipes.f.MealDate': 'Day',
+  'frame.recipes.f.Cuisine': 'Cuisine',
+  'frame.recipes.f.Cuisine.hint': 'Optional. Pick one or type your own; Restaurants shares them.',
   'frame.recipes.f.MealType': 'Meal',
   'frame.recipes.f.RecipeID': 'Recipe',
   'frame.recipes.f.RecipeID.hint': 'Pick one of your recipes or type a new one. Leave it empty for a meal without one.',

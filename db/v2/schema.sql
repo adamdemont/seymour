@@ -2819,6 +2819,7 @@ CREATE TABLE IF NOT EXISTS MedicalConditions (
   ResolvedDate TEXT CHECK (ResolvedDate IS NULL OR ResolvedDate GLOB '[0-9][0-9][0-9][0-9]*'),
   Notes TEXT,
   DiagnosedByDoctorID INTEGER REFERENCES Doctors (ID) ON DELETE SET NULL, -- Round 2
+  FoodID INTEGER REFERENCES Foods (ID) ON DELETE SET NULL, -- a food allergy's food
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -2949,6 +2950,7 @@ CREATE TABLE IF NOT EXISTS Recipes (
   Instructions TEXT,
   SourceURL TEXT,
   ImageURL TEXT,
+  CuisineID INTEGER REFERENCES Cuisines (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -2962,6 +2964,7 @@ CREATE TABLE IF NOT EXISTS RecipeIngredients (
   Unit TEXT,
   Notes TEXT,
   SortOrder INTEGER NOT NULL,
+  FoodID INTEGER REFERENCES Foods (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -2986,6 +2989,7 @@ CREATE TABLE IF NOT EXISTS PlannedMeals (
   Name TEXT,
   Servings REAL,
   Notes TEXT,
+  FoodID INTEGER REFERENCES Foods (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -3000,6 +3004,7 @@ CREATE TABLE IF NOT EXISTS PantryItems (
   PurchasedDate TEXT CHECK (PurchasedDate IS NULL OR PurchasedDate GLOB '[0-9][0-9][0-9][0-9]*'),
   ExpirationDate TEXT CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*'),
   LowStockThreshold REAL,
+  FoodID INTEGER REFERENCES Foods (ID) ON DELETE SET NULL, -- the product, when looked up
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -3025,6 +3030,7 @@ CREATE TABLE IF NOT EXISTS ShoppingListItems (
   IsChecked INTEGER NOT NULL DEFAULT 0 CHECK (IsChecked IN (0, 1)),
   EstimatedPrice REAL,
   SortOrder INTEGER,
+  FoodID INTEGER REFERENCES Foods (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -3040,6 +3046,7 @@ CREATE TABLE IF NOT EXISTS FoodLog (
   Servings REAL NOT NULL DEFAULT 1,
   Calories INTEGER,
   Notes TEXT,
+  FoodID INTEGER REFERENCES Foods (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -3048,6 +3055,67 @@ CREATE INDEX IF NOT EXISTS RecipeIngredientsByRecipe ON RecipeIngredients (Recip
 CREATE INDEX IF NOT EXISTS PlannedMealsByDate ON PlannedMeals (MealDate);
 CREATE INDEX IF NOT EXISTS ShoppingListItemsByList ON ShoppingListItems (ShoppingListID);
 CREATE INDEX IF NOT EXISTS FoodLogByEaten ON FoodLog (EatenAt);
+
+-- Foods, cuisines and restaurants (Round 2, December 16; commons 1.24.0 Foods, Cuisines,
+-- EstablishmentCuisines, Reviews). A food is a product looked up by barcode or name on Open
+-- Food Facts (keyed food:<barcode>), or typed (food:<name>); pantry, list, log, meal-plan and
+-- recipe rows point to it. A restaurant is an Establishments row of type Restaurant (shared with
+-- Medical's places and Jobs' offices) with its cuisines; each visit is a Reviews row about it
+-- (EntityType 'Establishments', EntityKey its key) with a 1-5 rating and what you had.
+CREATE TABLE IF NOT EXISTS Foods (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  FoodType TEXT NOT NULL DEFAULT 'Food' CHECK (FoodType IN ('Food', 'Beverage')),
+  BrandID INTEGER REFERENCES Brands (ID) ON DELETE SET NULL,
+  ServingSize REAL CHECK (ServingSize IS NULL OR ServingSize > 0),
+  ServingUnit TEXT,
+  ServingDescription TEXT,
+  UPC TEXT CHECK (UPC IS NULL OR UPC GLOB '[0-9]*'),
+  ImageURL TEXT,
+  Description TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE UNIQUE INDEX IF NOT EXISTS FoodsUPC ON Foods (UPC) WHERE UPC IS NOT NULL;
+CREATE TABLE IF NOT EXISTS Cuisines (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- cuisine:<name>
+  ParentID INTEGER REFERENCES Cuisines (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS EstablishmentCuisines (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- <place key>><cuisine key>
+  EstablishmentID INTEGER NOT NULL REFERENCES Establishments (ID) ON DELETE CASCADE,
+  CuisineID INTEGER NOT NULL REFERENCES Cuisines (ID) ON DELETE CASCADE,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (EstablishmentID, CuisineID)
+) STRICT;
+CREATE INDEX IF NOT EXISTS EstablishmentCuisinesByCuisine ON EstablishmentCuisines (CuisineID);
+CREATE TABLE IF NOT EXISTS Reviews (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  EntityType TEXT NOT NULL,
+  EntityID INTEGER,
+  EntityKey TEXT,
+  Rating INTEGER NOT NULL CHECK (Rating BETWEEN 1 AND 5),
+  Title TEXT,
+  Body TEXT,
+  ReviewedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  IsVerified INTEGER NOT NULL DEFAULT 0 CHECK (IsVerified IN (0, 1)),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (((EntityID IS NOT NULL) + (EntityKey IS NOT NULL)) = 1)
+) STRICT;
+CREATE INDEX IF NOT EXISTS ReviewsByEntity ON Reviews (EntityType, EntityKey, ReviewedAt);
 
 -------------------------------------------------------------------------------- Budget and Taxes (Finances)
 
@@ -3646,4 +3714,4 @@ CREATE INDEX IF NOT EXISTS FlightSegmentsByDeparture ON FlightSegments (Departur
 CREATE INDEX IF NOT EXISTS FlightSegmentsByArrival ON FlightSegments (ArrivalAirportID);
 CREATE INDEX IF NOT EXISTS FlightSegmentsByDepartureAt ON FlightSegments (DepartureAt);
 
-PRAGMA user_version = 34;
+PRAGMA user_version = 35;

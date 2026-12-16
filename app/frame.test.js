@@ -805,7 +805,7 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
   assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
     // The prototype's panel (December 16): the spine, then the 14 groups A to Z (Career to Travel), each with every module A to Z.
     ['home', 'changed', 'search', 'follow', 'jobs', 'network', 'resume', 'courses', 'schools', 'books', 'games', 'music', 'podcasts', 'sports', 'watchlist', 'bills', 'budget', 'insurance', 'investments', 'products', 'taxes',
-      'groceries', 'meals', 'recipes', 'civic', 'documents', 'recalls', 'fitness', 'medical', 'collections', 'garden', 'maintenance', 'pets', 'places', 'weather', 'feeds', 'contacts', 'gifts',
+      'groceries', 'meals', 'recipes', 'restaurants', 'civic', 'documents', 'recalls', 'fitness', 'medical', 'collections', 'garden', 'maintenance', 'pets', 'places', 'weather', 'feeds', 'contacts', 'gifts',
       'journal', 'events', 'lists', 'notebook', 'tasks', 'devices', 'updates', 'websites', 'flights', 'trips', 'vehicles', 'modules', 'settings']);
   assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
     ['CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'HOME', 'LOCAL', 'NEWS', 'PERSONAL', 'PLANNING', 'TECHNOLOGY', 'TRAVEL']);
@@ -918,15 +918,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 45 of 45 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 46 of 46 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^45 of 45 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 45);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^46 of 46 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 46);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Feeds']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^44 of 45 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^45 of 46 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').check();
@@ -10976,9 +10976,92 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
   await context.close();
 });
 
+test('Food, Round 2 (December 16): a grocery found on Open Food Facts, a restaurant to try, a visit with what you had, and a cuisine shared with a recipe', { skip, timeout: 240_000 }, async () => {
+  const { page, context, errors } = await open('/groceries', { bypassCSP: true }); // bypassed only so axe can run
+  const origin = new URL(page.url()).origin;
+  /** @type {string[]} */ const asked = [];
+  await page.route('https://world.openfoodfacts.org/**', (r) => {
+    asked.push(r.request().url());
+    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ products: [
+      { code: '7394376616228', product_name: 'Oat Drink', brands: 'Oatly', quantity: '1 l', nutriscore_grade: 'b', nova_group: 3, categories_tags: ['en:plant-based-foods', 'en:beverages'] },
+    ] }) });
+  });
+  // Oat milk on the list, from Open Food Facts.
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add to the list' }).click();
+  let form = page.getByRole('dialog', { name: 'Add to the list' });
+  await form.getByLabel('Name').fill('oat milk');
+  assert.deepEqual(asked, [], 'nothing asked before the button');
+  await form.getByRole('button', { name: 'Find it on Open Food Facts' }).click();
+  await form.getByRole('button', { name: /Oatly Oat Drink/ }).click();
+  assert.equal(await form.getByLabel('Name').inputValue(), 'Oatly Oat Drink');
+  assert.match(asked[0], /search_terms=oat%20milk/);
+  await form.getByRole('button', { name: 'Add to the list' }).click();
+  const milk = page.locator('.fr-records__card', { hasText: 'Oatly Oat Drink' });
+  await milk.getByText('Nutri-Score B, NOVA group 3').waitFor();
+  assert.equal(await milk.getByRole('link', { name: 'On Open Food Facts' }).getAttribute('href'), 'https://world.openfoodfacts.org/product/7394376616228');
+  const food = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('pantry.list'))[0]);
+  assert.equal(food.FoodID, 'food:7394376616228');
+  assert.equal(food.Size, '1 l');
+  assert.deepEqual(await axeFinds(page, 'Groceries, a food from Open Food Facts'), []);
+  // A Thai place to try.
+  await page.goto(`${origin}/restaurants`);
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a restaurant' }).click();
+  form = page.getByRole('dialog', { name: 'Add a restaurant' });
+  await form.getByLabel(/^Restaurant/).fill('Thai Basil (Main St)');
+  await form.getByLabel(/^Cuisine/).fill('Thai');
+  await form.getByLabel(/^Address/).fill('12 Main St, Springfield');
+  assert.deepEqual(await axeFinds(page, 'Restaurants, Add a restaurant'), []);
+  await form.getByRole('button', { name: 'Add a restaurant' }).click();
+  const thai = page.locator('.fr-records__card', { hasText: 'Thai Basil (Main St)' });
+  await thai.getByText('Want to try').waitFor();
+  await thai.getByText('Thai', { exact: true }).waitFor();
+  assert.match(String(await thai.getByRole('link', { name: 'Map, menu and hours' }).getAttribute('href')), /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Thai%20Basil/);
+  // Went: five stars, and what was good.
+  await thai.getByRole('button', { name: 'Log a visit' }).click();
+  form = page.getByRole('dialog', { name: 'Add a visit' });
+  assert.equal(await form.getByLabel(/^Restaurant/).inputValue(), 'Thai Basil (Main St)');
+  await form.getByLabel(/^How was it/).selectOption('5');
+  await form.getByLabel(/^What you had/).fill('Pad see ew');
+  await form.getByRole('button', { name: 'Add a visit' }).click();
+  await thai.getByText('Last had: Pad see ew').waitFor();
+  await thai.getByText('★ 5').waitFor();
+  // A visit to a place not added yet adds it.
+  await page.locator('.fr-modtabs a', { hasText: 'Visits' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Thai Basil (Main St)' }).filter({ hasText: /(^|· )Had: Pad see ew/ }).waitFor();
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a visit' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a visit' });
+  await form.getByLabel(/^Restaurant/).fill('Taco Town');
+  await form.getByLabel(/^How was it/).selectOption('3');
+  await form.getByRole('button', { name: 'Add a visit' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Taco Town' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Places' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Taco Town' }).getByText('Been once', { exact: false }).waitFor();
+  await page.getByRole('button', { name: /^Favorites/ }).click();
+  await thai.waitFor();
+  assert.equal(await page.locator('.fr-records__card', { hasText: 'Taco Town' }).count(), 0);
+  // A Thai recipe shares the cuisine.
+  await page.goto(`${origin}/recipes/recipes`);
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a recipe' }).click();
+  form = page.getByRole('dialog', { name: 'Add a recipe' });
+  await form.getByLabel('Name', { exact: true }).fill('Green curry');
+  await form.getByLabel(/^Cuisine/).fill('Thai');
+  await form.getByRole('button', { name: 'Add a recipe' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Green curry' }).getByText('Thai').waitFor();
+  await page.goto(`${origin}/restaurants/cuisines`);
+  const cuisine = page.locator('.fr-records__summary li', { hasText: 'Thai' });
+  await cuisine.getByText('1 restaurant').waitFor();
+  assert.match(await cuisine.innerText(), /1 visit/);
+  assert.match(await cuisine.innerText(), /Recipe: Green curry/);
+  assert.deepEqual(await axeFinds(page, 'Restaurants, Cuisines'), []);
+  const cuisines = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('restaurants.cuisines')).map((/** @type {any} */ c) => c.key));
+  assert.deepEqual(cuisines, ['cuisine:thai']);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/feeds', '/feeds/sources', '/follow', '/modules', '/sports', '/places', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/jobs', '/resume', '/schools', '/courses', '/courses/find', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/feeds', '/feeds/sources', '/follow', '/modules', '/sports', '/places', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/jobs', '/resume', '/schools', '/courses', '/courses/find', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/restaurants', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -11428,7 +11511,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/restaurants', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];

@@ -7,6 +7,7 @@ import { t } from '@core/catalog.js';
 import { daysBetween, addDays, today } from '@db/v2/records.js';
 import { RecordsScreen, day } from '../RecordsScreen.jsx';
 import { useWords } from '../words.js';
+import { cuisineSuggest } from '../cuisines.js';
 import { toList, lines } from './shopping.js';
 import { recipeOf } from '@core/recipe-page.js';
 import { fetchPage } from '../checker.js';
@@ -56,7 +57,7 @@ const unshop = (id) => (shopped.get(id) ?? []).map((k) => /** @type {Change} */ 
 
 /** @type {RecordModule} */
 export const RECIPES = {
-  id: 'recipes', group: 'food', icon: 'chef-hat', picks: ['recipes.names'],
+  id: 'recipes', group: 'food', icon: 'chef-hat', picks: ['recipes.names', 'restaurants.cuisines'],
   sub: (all) => {
     if (!all.recipes.length && !all.plan.length) return t('frame.recipes.subEmpty');
     const week = all.plan.filter((p) => 7 > daysBetween(today(), p.MealDate));
@@ -121,6 +122,7 @@ export const RECIPES = {
       id: 'recipes', table: 'Recipes', query: 'recipes.list', icon: 'chef-hat',
       fields: [
         { col: 'SourceURL', hint: true, table: false, wide: true }, { col: 'Name' }, { col: 'MealType', words: true },
+        { col: 'CuisineID', as: 'Cuisine', pick: 'restaurants.cuisines', create: { table: 'Cuisines', col: 'Name', prefix: 'cuisine' }, suggest: cuisineSuggest, hint: true, aka: ['Cuisine'] },
         { col: 'Ingredients', virtual: { type: 'long', max: 10000 }, hint: true, table: false },
         { col: 'Instructions', table: false }, { col: 'PrepMinutes' }, { col: 'CookMinutes' }, { col: 'Servings' },
         { col: 'Description', table: false },
@@ -152,7 +154,7 @@ export const RECIPES = {
       },
       title: (r) => r.Name,
       meta: (r) => [
-        r.MealType ? t(`frame.recipes.o.MealType.${r.MealType}`) : null, minutes(r),
+        r.MealType ? t(`frame.recipes.o.MealType.${r.MealType}`) : null, r.CuisineName, minutes(r),
         r.Servings ? t('frame.recipes.serves', { n: r.Servings }) : null,
         r.Ingredients ? t('frame.recipes.nIngredients', { n: lines(r.Ingredients).length }) : null,
         r.Made ? t('frame.recipes.made', { n: r.Made, date: day(today(new Date(r.LastMadeAt))) }) : null,

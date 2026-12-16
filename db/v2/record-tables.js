@@ -174,7 +174,7 @@ export const TABLES = {
   // Recipes, Groceries and Meals (Food)
   Recipes: { name: 'Name', fields: {
     Name: T(200, { required: true }), Description: L(2000), MealType: C(['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Side', 'Dessert', 'Beverage']), Servings: N(0, 1000),
-    PrepMinutes: W(0, 10000), CookMinutes: W(0, 10000), Instructions: L(20000), SourceURL: U,
+    PrepMinutes: W(0, 10000), CookMinutes: W(0, 10000), Instructions: L(20000), SourceURL: U, CuisineID: R('Cuisines'),
   } },
   RecipeIngredients: { name: 'Name', fields: {
     RecipeID: R('Recipes', { required: true }), Name: T(200, { required: true }), SortOrder: { ...W(0, 10000), required: true },
@@ -188,13 +188,13 @@ export const TABLES = {
   } },
   PantryItems: { name: 'Name', fields: {
     Name: T(200, { required: true }), Quantity: N(0, 100000), Unit: T(40), Location: C(['Pantry', 'Fridge', 'Freezer', 'Spice Rack', 'Other']),
-    PurchasedDate: P, ExpirationDate: D, LowStockThreshold: N(0, 100000),
+    PurchasedDate: P, ExpirationDate: D, LowStockThreshold: N(0, 100000), FoodID: R('Foods'),
   } },
   ShoppingLists: { name: 'Name', fields: {
     Name: T(200, { required: true }), Status: C(['Active', 'Completed', 'Archived'], { required: true }),
   } },
   ShoppingListItems: { name: 'Name', fields: {
-    ShoppingListID: R('ShoppingLists', { required: true }), Name: T(200, { required: true }), Quantity: N(0, 100000), Unit: T(40), Aisle: T(60), IsChecked: B, SortOrder: W(0, 1000000),
+    ShoppingListID: R('ShoppingLists', { required: true }), Name: T(200, { required: true }), Quantity: N(0, 100000), Unit: T(40), Aisle: T(60), IsChecked: B, SortOrder: W(0, 1000000), FoodID: R('Foods'),
   } },
   FoodLog: { name: 'Name', fields: {
     RecipeID: R('Recipes'), Name: T(200, { required: true }), MealType: C(['Breakfast', 'Lunch', 'Dinner', 'Snack']), EatenAt: { ...DT, required: true },
@@ -214,6 +214,12 @@ export const TABLES = {
   Transactions: { name: 'PayeeName', fields: {
     AccountID: R('Accounts', { required: true }), TransactionDate: { ...D, required: true }, PostedDate: D, Amount: { ...M, min: -1e8, required: true }, PayeeName: T(200),
     BudgetLineID: R('BudgetLines'), Status: C(['Pending', 'Cleared', 'Reconciled'], { required: true }), ExternalID: T(120), IsTaxDeductible: B, ReceiptURL: U, Notes: L(1000),
+  } },
+  // Cuisines (Food, Round 2): shared by Restaurants and Recipes.
+  Cuisines: { name: 'Name', fields: { Name: T(80, { required: true }) } },
+  // Restaurant visits (Food, Round 2): a review of a row, here a restaurant (Establishments).
+  Reviews: { name: 'Title', fields: {
+    EntityType: T(60, { required: true }), EntityKey: T(200), Rating: { ...W(1, 5), required: true }, Title: T(200), Body: L(2000), ReviewedAt: { ...DT, required: true }, IsVerified: B,
   } },
   // Insurance and Investments (Finances, Round 2)
   InsurancePolicies: { name: 'Name', fields: {

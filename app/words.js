@@ -53,6 +53,7 @@ const FILES = {
     network: () => import('./catalog/en-network.js'),
     insurance: () => import('./catalog/en-insurance.js'),
     investments: () => import('./catalog/en-investments.js'),
+    restaurants: () => import('./catalog/en-restaurants.js'),
     flights: () => import('./catalog/en-flights.js'),
     trips: () => import('./catalog/en-trips.js'),
     music: () => import('./catalog/en-music.js'),

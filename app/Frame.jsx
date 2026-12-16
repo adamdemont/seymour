@@ -67,6 +67,7 @@ const GamesScreen = lazyScreen(() => import('./records/games.jsx').then((m) => m
 const MusicScreen = lazyScreen(() => import('./records/music.jsx').then((m) => m.MusicScreen), ['music']);
 const TripsScreen = lazyScreen(() => import('./records/trips.jsx').then((m) => m.TripsScreen), ['trips']);
 const FlightsScreen = lazyScreen(() => import('./records/flights.jsx').then((m) => m.FlightsScreen), ['flights']);
+const RestaurantsScreen = lazyScreen(() => import('./records/restaurants.jsx').then((m) => m.RestaurantsScreen), ['restaurants']);
 const InvestmentsScreen = lazyScreen(() => import('./records/investments.jsx').then((m) => m.InvestmentsScreen), ['investments']);
 const InsuranceScreen = lazyScreen(() => import('./records/insurance.jsx').then((m) => m.InsuranceScreen), ['insurance']);
 const NetworkScreen = lazyScreen(() => import('./records/network.jsx').then((m) => m.NetworkScreen), ['network']);
@@ -357,6 +358,7 @@ function Screen() {
     case 'network': return <NetworkScreen />;
     case 'insurance': return <InsuranceScreen />;
     case 'investments': return <InvestmentsScreen />;
+    case 'restaurants': return <RestaurantsScreen />;
     case 'flights': return <FlightsScreen />;
     case 'trips': return <TripsScreen />;
     case 'music': return <MusicScreen />;

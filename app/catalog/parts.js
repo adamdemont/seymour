@@ -40,6 +40,7 @@ export const PARTS = /** @type {const} */ ({
   network: 'frame.network.',
   insurance: 'frame.insurance.',
   investments: 'frame.investments.',
+  restaurants: 'frame.restaurants.',
   flights: 'frame.flights.',
   trips: 'frame.trips.',
   music: 'frame.music.',

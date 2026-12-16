@@ -3320,12 +3320,13 @@ export const QUERIES = {
   // Recipes, Groceries and Meals (redesign). A recipe's ingredients come as its lines of text.
   'recipes.list': {
     sql: `SELECT r.Key AS key, r.Name, r.Description, r.MealType, r.Servings, r.PrepMinutes, r.CookMinutes, r.Instructions, r.SourceURL,
+        (SELECT c.Key FROM Cuisines c WHERE c.ID = r.CuisineID) AS CuisineID, (SELECT c.Name FROM Cuisines c WHERE c.ID = r.CuisineID) AS CuisineName,
         (SELECT group_concat(Name, char(10)) FROM (SELECT Name FROM RecipeIngredients i WHERE i.RecipeID = r.ID AND i.TrashedAt IS NULL ORDER BY i.SortOrder)) AS Ingredients,
         (SELECT count(*) FROM RecipeIngredients i WHERE i.RecipeID = r.ID) AS IngredientRows,
         (SELECT count(*) FROM FoodLog f WHERE f.RecipeID = r.ID AND f.TrashedAt IS NULL) AS Made,
         (SELECT max(f.EatenAt) FROM FoodLog f WHERE f.RecipeID = r.ID AND f.TrashedAt IS NULL) AS LastMadeAt
       FROM Recipes r WHERE r.TrashedAt IS NULL ORDER BY r.Name COLLATE NOCASE LIMIT 2000`,
-    tables: ['Recipes', 'RecipeIngredients', 'FoodLog'],
+    tables: ['Recipes', 'RecipeIngredients', 'FoodLog', 'Cuisines'],
     bind: () => [],
     shape: 'rows',
   },
@@ -3346,10 +3347,63 @@ export const QUERIES = {
     shape: 'rows',
   },
   'pantry.list': {
-    sql: `SELECT i.Key AS key, i.Name, i.Quantity, i.Unit, i.Aisle, i.IsChecked, i.SortOrder, i.CreatedAt
-      FROM ShoppingListItems i JOIN ShoppingLists l ON l.ID = i.ShoppingListID
+    sql: `SELECT i.Key AS key, i.Name, i.Quantity, i.Unit, i.Aisle, i.IsChecked, i.SortOrder, i.CreatedAt,
+        f.Key AS FoodID, f.UPC, f.Description AS FoodFacts, f.ServingDescription AS Size
+      FROM ShoppingListItems i JOIN ShoppingLists l ON l.ID = i.ShoppingListID LEFT JOIN Foods f ON f.ID = i.FoodID AND f.TrashedAt IS NULL
       WHERE i.TrashedAt IS NULL AND l.Key = 'shopping:list' ORDER BY i.IsChecked, i.Aisle IS NULL, i.Aisle COLLATE NOCASE, i.Name COLLATE NOCASE LIMIT 2000`,
-    tables: ['ShoppingListItems', 'ShoppingLists'],
+    tables: ['ShoppingListItems', 'ShoppingLists', 'Foods'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Restaurants (Food, Round 2): each restaurant with its cuisine and visits (Reviews about it),
+  // each visit with its restaurant, and each cuisine with its restaurants and recipes.
+  'restaurants.places': {
+    sql: `SELECT e.Key AS key, e.Name, e.Address, e.Phone, e.WebsiteURL, e.PlaceKey,
+        (SELECT c.Name FROM EstablishmentCuisines x JOIN Cuisines c ON c.ID = x.CuisineID WHERE x.EstablishmentID = e.ID AND x.TrashedAt IS NULL ORDER BY x.ID LIMIT 1) AS Cuisine,
+        (SELECT c.Key FROM EstablishmentCuisines x JOIN Cuisines c ON c.ID = x.CuisineID WHERE x.EstablishmentID = e.ID AND x.TrashedAt IS NULL ORDER BY x.ID LIMIT 1) AS CuisineKey,
+        (SELECT count(*) FROM Reviews v WHERE v.EntityType = 'Establishments' AND v.EntityKey = e.Key AND v.TrashedAt IS NULL) AS Visits,
+        (SELECT max(v.ReviewedAt) FROM Reviews v WHERE v.EntityType = 'Establishments' AND v.EntityKey = e.Key AND v.TrashedAt IS NULL) AS LastVisit,
+        (SELECT round(avg(v.Rating), 1) FROM Reviews v WHERE v.EntityType = 'Establishments' AND v.EntityKey = e.Key AND v.TrashedAt IS NULL) AS Stars,
+        (SELECT v.Title FROM Reviews v WHERE v.EntityType = 'Establishments' AND v.EntityKey = e.Key AND v.TrashedAt IS NULL AND v.Title IS NOT NULL ORDER BY v.ReviewedAt DESC LIMIT 1) AS LastHad
+      FROM Establishments e WHERE e.TrashedAt IS NULL AND e.EstablishmentType = 'Restaurant' ORDER BY e.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Establishments', 'EstablishmentCuisines', 'Cuisines', 'Reviews'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'restaurants.names': {
+    sql: `SELECT Key AS key, Name AS name FROM Establishments WHERE TrashedAt IS NULL AND EstablishmentType = 'Restaurant' ORDER BY Name COLLATE NOCASE`,
+    tables: ['Establishments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'restaurants.visits': {
+    sql: `SELECT v.Key AS key, v.EntityKey AS Restaurant, e.Name AS PlaceName, v.Rating, v.Title, v.Body, v.ReviewedAt,
+        (SELECT c.Name FROM EstablishmentCuisines x JOIN Cuisines c ON c.ID = x.CuisineID WHERE x.EstablishmentID = e.ID AND x.TrashedAt IS NULL ORDER BY x.ID LIMIT 1) AS Cuisine
+      FROM Reviews v JOIN Establishments e ON e.Key = v.EntityKey
+      WHERE v.TrashedAt IS NULL AND v.EntityType = 'Establishments' AND e.EstablishmentType = 'Restaurant' ORDER BY v.ReviewedAt DESC LIMIT 5000`,
+    tables: ['Reviews', 'Establishments', 'EstablishmentCuisines', 'Cuisines'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'restaurants.cuisines': {
+    sql: `SELECT c.Key AS key, c.Name AS name,
+        (SELECT count(*) FROM EstablishmentCuisines x JOIN Establishments e ON e.ID = x.EstablishmentID WHERE x.CuisineID = c.ID AND x.TrashedAt IS NULL AND e.TrashedAt IS NULL) AS Places,
+        (SELECT count(*) FROM Recipes r WHERE r.CuisineID = c.ID AND r.TrashedAt IS NULL) AS Recipes,
+        (SELECT group_concat(r.Name, ', ') FROM (SELECT r.Name FROM Recipes r WHERE r.CuisineID = c.ID AND r.TrashedAt IS NULL ORDER BY r.Name LIMIT 4) r) AS RecipeNames,
+        (SELECT count(*) FROM Reviews v JOIN Establishments e ON e.Key = v.EntityKey JOIN EstablishmentCuisines x ON x.EstablishmentID = e.ID AND x.CuisineID = c.ID AND x.TrashedAt IS NULL
+          WHERE v.EntityType = 'Establishments' AND v.TrashedAt IS NULL) AS Visits
+      FROM Cuisines c WHERE c.TrashedAt IS NULL ORDER BY c.Name COLLATE NOCASE`,
+    tables: ['Cuisines', 'EstablishmentCuisines', 'Establishments', 'Recipes', 'Reviews'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Rows a looked-up food needs (its brand, the brand's company, the food), by key, so a lookup
+  // makes only the ones that aren't there yet.
+  'food.known': {
+    sql: `SELECT Key AS key, Name AS name FROM Foods WHERE TrashedAt IS NULL
+      UNION ALL SELECT Key, Name FROM Brands WHERE TrashedAt IS NULL
+      UNION ALL SELECT Key, Name FROM Organizations WHERE TrashedAt IS NULL`,
+    tables: ['Foods', 'Brands', 'Organizations'],
     bind: () => [],
     shape: 'rows',
   },
@@ -3360,9 +3414,11 @@ export const QUERIES = {
     shape: 'rows',
   },
   'pantry.items': {
-    sql: `SELECT Key AS key, Name, Quantity, Unit, Location, PurchasedDate, ExpirationDate, LowStockThreshold
-      FROM PantryItems WHERE TrashedAt IS NULL ORDER BY ExpirationDate IS NULL, ExpirationDate, Name COLLATE NOCASE LIMIT 2000`,
-    tables: ['PantryItems'],
+    sql: `SELECT p.Key AS key, p.Name, p.Quantity, p.Unit, p.Location, p.PurchasedDate, p.ExpirationDate, p.LowStockThreshold,
+        f.Key AS FoodID, f.UPC, f.Description AS FoodFacts, f.ServingDescription AS Size
+      FROM PantryItems p LEFT JOIN Foods f ON f.ID = p.FoodID AND f.TrashedAt IS NULL
+      WHERE p.TrashedAt IS NULL ORDER BY p.ExpirationDate IS NULL, p.ExpirationDate, p.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['PantryItems', 'Foods'],
     bind: () => [],
     shape: 'rows',
   },

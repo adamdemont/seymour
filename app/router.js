@@ -66,6 +66,8 @@ const PATTERNS = [
   ['/insurance/:tab', 'insurance'],
   ['/investments', 'investments'],
   ['/investments/:tab', 'investments'],
+  ['/restaurants', 'restaurants'],
+  ['/restaurants/:tab', 'restaurants'],
   ['/products', 'products'],
   ['/products/:tab', 'products'],
   ['/documents', 'documents'],

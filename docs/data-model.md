@@ -442,6 +442,15 @@ sync, so it clears everywhere.
   `ShoppingListItems` (`ShoppingListItems.IsChecked`, `ShoppingListItems.Aisle`); checked items put away become `PantryItems`
   (`PantryItems.ExpirationDate`, `PantryItems.LowStockThreshold`). `FoodLog` (`FoodLog.Name`, `FoodLog.EatenAt`, `FoodLog.RecipeID`)
   is what you ate; a planned meal eaten is keyed `<planned meal key>@ate`.
+  Foods, Cuisines and Restaurants (commons, Round 2, library format 35): `Foods` (`Foods.Name`, `Foods.FoodType` Food or Beverage,
+  `Foods.BrandID`, `Foods.UPC`, `Foods.ServingDescription`, `Foods.Description` for its Nutri-Score and NOVA group) are packaged foods
+  looked up on Open Food Facts, keyed `food:<barcode>`, with their `Brands` (keyed `brand:<name>`, run by an `Organizations` row);
+  `ShoppingListItems.FoodID`, `PantryItems.FoodID`, `FoodLog.FoodID`, `PlannedMeals.FoodID`, `RecipeIngredients.FoodID` and
+  `MedicalConditions.FoodID` (a food allergy) point to one. `Cuisines` (`Cuisines.Name`, `Cuisines.ParentID`, keyed `cuisine:<name>`)
+  are shared by `Recipes.CuisineID` and restaurants: a restaurant is an `Establishments` row whose `Establishments.EstablishmentType`
+  is Restaurant (keyed `place:<name>`), its cuisine an `EstablishmentCuisines` row keyed `<place key>><cuisine key>`. A visit is a
+  `Reviews` row (`Reviews.EntityType` Establishments, `Reviews.EntityKey` the restaurant's key, `Reviews.Rating` one to five,
+  `Reviews.Title` what you had, `Reviews.Body`, `Reviews.ReviewedAt`); `Reviews.EntityID` and `Reviews.IsVerified` wait for other uses.
   Budget and Taxes (commons): `Accounts` (`Accounts.AccountType`, `Accounts.LastFour`, never a whole number;
   `Accounts.OpeningBalance`) hold `Transactions` (`Transactions.TransactionDate`, `Transactions.Amount`, negative for spending as a
   bank shows it; `Transactions.PayeeName`, `Transactions.IsTaxDeductible`). A bank file's rows are keyed
