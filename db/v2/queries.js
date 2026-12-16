@@ -3802,7 +3802,7 @@ export const QUERIES = {
         (SELECT json_group_array(w.Key) FROM ApplicationReferences ar JOIN WorkReferences w ON w.ID = ar.WorkReferenceID WHERE ar.JobApplicationID = a.ID AND ar.TrashedAt IS NULL AND w.TrashedAt IS NULL) AS References_,
         (SELECT group_concat(p.Name, ', ') FROM ApplicationReferences ar JOIN WorkReferences w ON w.ID = ar.WorkReferenceID JOIN People p ON p.ID = w.ReferencePersonID WHERE ar.JobApplicationID = a.ID AND ar.TrashedAt IS NULL AND w.TrashedAt IS NULL) AS ReferenceNames,
         (SELECT min(i.ScheduledAt) FROM Interviews i WHERE i.JobApplicationID = a.ID AND i.TrashedAt IS NULL AND i.Status IN ('Scheduled', 'Rescheduled') AND i.ScheduledAt >= CAST(unixepoch('subsec') * 1000 AS INTEGER) - 3600000) AS NextInterviewAt,
-        (SELECT count(*) FROM Interviews i WHERE i.JobApplicationID = a.ID AND i.TrashedAt IS NULL AND i.Status <> 'Cancelled') AS Interviews,
+        (SELECT count(*) FROM Interviews i WHERE i.JobApplicationID = a.ID AND i.TrashedAt IS NULL AND i.Status <> 'Cancelled') AS Interviews, -- (its API's spelling)
         (SELECT json_group_array(json_object('stage', x.Status, 'at', x.ChangedAt)) FROM (SELECT Status, ChangedAt FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID ORDER BY ChangedAt) x) AS Statuses
       FROM JobApplications a JOIN Organizations o ON o.ID = a.OrganizationID LEFT JOIN Resumes r ON r.ID = a.ResumeID AND r.TrashedAt IS NULL LEFT JOIN CoverLetters c ON c.ID = a.CoverLetterID AND c.TrashedAt IS NULL
       WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL

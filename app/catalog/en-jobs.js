@@ -209,7 +209,7 @@ export default {
   'frame.jobs.o.Status.Withdrawn': 'Withdrawn',
   'frame.jobs.o.Status.Scheduled': 'Scheduled',
   'frame.jobs.o.Status.Completed': 'Done',
-  'frame.jobs.o.Status.Cancelled': 'Canceled',
+  'frame.jobs.o.Status.Cancelled': 'Canceled', // commons' option (its API's spelling)
   'frame.jobs.o.Status.Rescheduled': 'Rescheduled',
   'frame.jobs.o.Priority.Low': 'Low',
   'frame.jobs.o.Priority.Medium': 'Medium',

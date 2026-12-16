@@ -10170,304 +10170,303 @@ test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen 
   assert.deepEqual(found, []);
 });
 
-test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 420_000 }, async () => {
+// One test per scheme: each audits about sixty pages, and both together outgrew one test's time on GitHub's runners.
+for (const scheme of ['light', 'dark']) test(`the frame passes the accessibility checks, ${scheme}, on a computer and a phone`, { skip, timeout: 420_000 }, async () => {
   const seed = await seedChanges();
-  for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/feeds'], [390, '/feeds'], [1280, '/feeds/sources'], [1280, '/follow'], [390, '/follow'], [1280, '/modules'], [390, '/modules'], [1280, '/sports'], [1280, '/places'], [1280, '/settings'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [1280, '/settings/sync'], [390, '/settings/sync'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, '/search?q=nebula'], [390, '/search?q=nebula'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [1280, '/people'], [390, '/people'], [1280, '/journal'], [390, '/journal'], [1280, '/videos/watch'], [390, '/videos/watch'], [1280, '/videos/tmdb/movie/603'], [390, '/videos/tmdb/tv/7']]) {
-      const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true, serviceWorkers: 'block' });
-      const page = await context.newPage();
-      await page.goto(served.origin + path, { waitUntil: 'networkidle' });
-      await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
-      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
-      await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Feeds', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
-      if (path.endsWith('trash')) await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.unfollow(seed.keys.blog, NOW));
-      if (path === '/social') {
-        const ada = await store.followSource({ section: 'Social', kind: 'Account', name: 'Ada', address: served.origin + '/@ada.rss', format: 'RSS', platform: 'Mastodon', now: NOW });
-        const posts = await Promise.all([
-          ['s1', 'Tiles at dawn #lisbon', 'Photo', null, [{ url: `${served.origin}/__tile.png?a`, alt: 'Blue tiles' }, { url: `${served.origin}/__tile.png?b`, alt: null }]],
-          ['s2', 'Election talk', 'Post', 'Politics', null],
-          ['s3', 'Which day?', 'Poll', null, [{ kind: 'poll', options: [{ title: 'Saturday', votes: 3 }, { title: 'Sunday', votes: 1 }], votes: 4, closes: NOW + 86_400_000 }]],
-        ].map(([id, title, kind, cw, media], i) => store.storeFetched({ key: ada.key, section: 'Social' }, { externalId: String(id), title: String(title), kind: String(kind), content: `<p>${title}</p>`,
-          media, publishedAt: NOW - i * 3600_000, details: { Network: 'Mastodon', Account: '@ada@social.example', ContentWarning: cw, Hashtags: i ? null : ['lisbon'], Boosts: 2, Likes: 5, Replies: 1 } }, NOW)));
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ada.changes, ...posts.map((x) => x.change)]);
-        await page.waitForSelector(width === 1280 ? '.fr-social-table' : '.fr-post-cardrow');
-        if (width === 1280) {
-          await page.addScriptTag({ content: AXE });
-          for (const v of ['Timeline', 'Media', 'By account', 'Conversations']) {
-            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
-            await page.waitForTimeout(200);
-            await settled(page);
-            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Social ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          }
-          await page.locator('.fr-art-views [role="radio"][aria-label="Table"]').click();
-          await page.waitForSelector('.fr-social-table');
-          // A post's page and its account's page.
-          for (const [where, wait] of [[`/social/item/${encodeURIComponent(posts[2].key)}`, '.fr-post-poll'], [`/social/source/${encodeURIComponent(ada.key)}`, '.fr-account']]) {
-            await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, where);
-            await page.waitForSelector(wait);
-            await page.waitForTimeout(300);
-            await settled(page);
-            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          }
-        }
-      }
-      if (path === '/journal') {
-        // An entry today, linked and tagged, and one a year ago for On this day.
-        const d = new Date(); const day = (/** @type {number} */ y) => `${y}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const a = store.addJournalEntry({ date: day(d.getFullYear()), title: 'Story time', body: '> Free, all ages\n\nThe kids loved it.', status: 'Draft', links: [{ table: 'Posts', key: seed.keys.a1 }], now: NOW });
-        const b = store.addJournalEntry({ date: day(d.getFullYear() - 1), title: 'Star party', body: 'Cold, worth it.', now: NOW });
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...a.changes, ...b.changes]);
-        await page.waitForSelector('.fr-jotd');
-        if (width === 1280) {
-          // An entry's page, and Link to….
-          await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/journal/${encodeURIComponent(a.key)}`);
-          await page.waitForSelector('.fr-jpage .fr-jlink');
-          await page.locator('.fr-jpage button', { hasText: 'Link' }).click();
-          await page.waitForSelector('dialog.fr-sheet[open] .fr-jpick__row');
-          await page.addScriptTag({ content: AXE });
+  for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/feeds'], [390, '/feeds'], [1280, '/feeds/sources'], [1280, '/follow'], [390, '/follow'], [1280, '/modules'], [390, '/modules'], [1280, '/sports'], [1280, '/places'], [1280, '/settings'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [1280, '/settings/sync'], [390, '/settings/sync'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, '/search?q=nebula'], [390, '/search?q=nebula'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [1280, '/people'], [390, '/people'], [1280, '/journal'], [390, '/journal'], [1280, '/videos/watch'], [390, '/videos/watch'], [1280, '/videos/tmdb/movie/603'], [390, '/videos/tmdb/tv/7']]) {
+    const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true, serviceWorkers: 'block' });
+    const page = await context.newPage();
+    await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+    await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+    await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Feeds', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
+    if (path.endsWith('trash')) await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.unfollow(seed.keys.blog, NOW));
+    if (path === '/social') {
+      const ada = await store.followSource({ section: 'Social', kind: 'Account', name: 'Ada', address: served.origin + '/@ada.rss', format: 'RSS', platform: 'Mastodon', now: NOW });
+      const posts = await Promise.all([
+        ['s1', 'Tiles at dawn #lisbon', 'Photo', null, [{ url: `${served.origin}/__tile.png?a`, alt: 'Blue tiles' }, { url: `${served.origin}/__tile.png?b`, alt: null }]],
+        ['s2', 'Election talk', 'Post', 'Politics', null],
+        ['s3', 'Which day?', 'Poll', null, [{ kind: 'poll', options: [{ title: 'Saturday', votes: 3 }, { title: 'Sunday', votes: 1 }], votes: 4, closes: NOW + 86_400_000 }]],
+      ].map(([id, title, kind, cw, media], i) => store.storeFetched({ key: ada.key, section: 'Social' }, { externalId: String(id), title: String(title), kind: String(kind), content: `<p>${title}</p>`,
+        media, publishedAt: NOW - i * 3600_000, details: { Network: 'Mastodon', Account: '@ada@social.example', ContentWarning: cw, Hashtags: i ? null : ['lisbon'], Boosts: 2, Likes: 5, Replies: 1 } }, NOW)));
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ada.changes, ...posts.map((x) => x.change)]);
+      await page.waitForSelector(width === 1280 ? '.fr-social-table' : '.fr-post-cardrow');
+      if (width === 1280) {
+        await page.addScriptTag({ content: AXE });
+        for (const v of ['Timeline', 'Media', 'By account', 'Conversations']) {
+          await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+          await page.waitForTimeout(200);
           await settled(page);
           const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} journal entry: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          await page.keyboard.press('Escape');
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Social ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
         }
-      }
-      if (path === '/people') {
-        // A person you have, and a name in two places to ask about.
-        const person = await store.answerPerson({ newPersonName: 'Rowan Hale', kind: 'Byline', value: 'Rowan Hale', answer: 'Yes', now: NOW });
-        const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: 'https://night.example/rss', format: 'RSS', now: NOW });
-        const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'n1', title: 'Listening for owls', publishedAt: NOW - DAY,
-          details: { AudioURL: 'https://night.example/1.mp3', People: [{ name: 'Priya Nair', role: 'guest' }] } }, NOW);
-        const essay = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'pn', title: 'Owls of the marsh', author: 'Priya Nair', publishedAt: NOW - DAY }, NOW);
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...person.changes, ...show.changes, ep.change, essay.change]);
-        await page.waitForSelector('.fr-people__ask');
-        await page.waitForSelector('.fr-person-card');
-      }
-      if (path === '/saved/notes') {
-        const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', note: 'Look for it in June', now: NOW });
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), mark.changes);
-        await page.waitForSelector('.fr-note');
-      }
-      if (path.startsWith('/share')) await page.waitForSelector('.fr-share .fr-setcard');
-      if (path === '/saved') {
-        const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', now: NOW });
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...store.favorite([seed.keys.a1, seed.keys.e1], NOW), ...store.done(seed.keys.e1, NOW), ...mark.changes]);
-        await page.waitForSelector('.fr-saved-row');
-        await page.locator('.fr-head button', { hasText: 'Bring and take' }).click();
-        await page.waitForSelector('.fr-saved-more');
-      }
-      if (path === '/projects') {
-        const lab = store.addProject({ name: 'Home lab', now: NOW });
-        const nas = store.addProject({ name: 'NAS rebuild', now: NOW });
-        const tasks = [store.addTask({ title: 'Test a restore', projectKey: lab.key, dueAt: NOW - 86_400_000, now: NOW }), store.addTask({ title: 'Order drives', projectKey: nas.key, now: NOW })];
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...lab.changes, ...nas.changes, ...store.editProject(lab.key, { sections: ['Backups'], color: '#3b7dd8' }),
-          ...store.projectOptions(nas.key, { parentKey: lab.key }, false, NOW), ...tasks.flatMap((x) => x.changes)]);
-        await page.waitForSelector(width === 1280 ? '.fr-projects-table tr.is-inner' : '.fr-projects-table, .fr-project-cards');
-        if (width === 1280) {
-          await page.addScriptTag({ content: AXE });
-          for (const v of ['Cards', 'Table']) {
-            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
-            await page.waitForTimeout(200);
-            await settled(page);
-            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Projects ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          }
-          for (const [where, board] of [[`/projects/${encodeURIComponent(lab.key)}`, false], [`/projects/${encodeURIComponent(lab.key)}`, true], ['/tasks', 'board'], ['/tasks', 'calendar']]) {
-            await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, where);
-            if (board === true) await page.locator('.fr-project-page button', { hasText: 'Board' }).click();
-            if (board === 'board' || board === 'calendar') await page.locator(`.fr-art-views [role="radio"][aria-label="${board === 'board' ? 'Board' : 'Calendar'}"]`).click();
-            await page.waitForTimeout(300);
-            await settled(page);
-            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where} ${board}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          }
-          await page.locator('.fr-art-views [role="radio"][aria-label="Table"]').click();
-          await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
-          await page.waitForSelector('.fr-projects-table');
-        }
-      }
-      if (path === '/tasks') {
-        const made = [store.addTask({ title: 'Order whetstones', dueAt: NOW - 86_400_000, priority: 3, estimateMinutes: 30, now: NOW }), store.addTask({ title: 'Plan the trip', now: NOW }),
-          store.addTask({ title: 'Call the plumber', dueAt: NOW + 3600_000, dueHasTime: true, now: NOW })];
-        const sub = store.addTask({ title: 'Measure the bench', parentKey: made[0].key, now: NOW });
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...made.flatMap((m) => m.changes), ...sub.changes, ...store.blockTask(made[0].key, made[1].key, true, NOW), ...store.favoriteTask(made[1].key, true, NOW)]);
-        await page.waitForSelector(width === 1280 ? '.fr-tasks-table tbody tr:nth-child(3)' : '.fr-task-list .fr-rows__row');
-        if (width === 1280) {
-          await page.addScriptTag({ content: AXE });
-          for (const v of ['List', 'Timeline', 'Focus', 'Table']) {
-            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
-            await page.waitForTimeout(200);
-            await settled(page);
-            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Tasks ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          }
-          await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/tasks/${encodeURIComponent(made[0].key)}`);
-          await page.waitForSelector('.fr-task-subs li');
-          await page.locator('.fr-task-history summary').click();
+        await page.locator('.fr-art-views [role="radio"][aria-label="Table"]').click();
+        await page.waitForSelector('.fr-social-table');
+        // A post's page and its account's page.
+        for (const [where, wait] of [[`/social/item/${encodeURIComponent(posts[2].key)}`, '.fr-post-poll'], [`/social/source/${encodeURIComponent(ada.key)}`, '.fr-account']]) {
+          await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, where);
+          await page.waitForSelector(wait);
+          await page.waitForTimeout(300);
           await settled(page);
           const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a task's page: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
-          await page.waitForSelector('.fr-tasks-table');
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
         }
       }
-      if (path === '/forums') {
-        const forum = await store.followSource({ section: 'Forums', kind: 'Forum', name: 'Self-Hosted Forum', address: served.origin + '/__forum/latest.rss', format: 'RSS', platform: 'Discourse', now: NOW });
-        const threads = await Promise.all([['t1', 'What are you backing up to?', 'Backups', 40], ['t2', 'Is a UPS worth it?', 'Hardware', 12]].map(([id, title, board, n], i) => store.storeFetched({ key: forum.key, section: 'Forums' },
-          { externalId: String(id), title: String(title), author: 'mara_k', url: `${served.origin}/t/topic-${i + 1}/${i + 1}`, publishedAt: NOW - (i + 1) * 3600_000, details: { Forum: 'Self-Hosted Forum', Board: board, Replies: n, LastActivityAt: NOW - i * 3600_000 } }, NOW)));
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...forum.changes, ...threads.map((x) => x.change), ...store.followThread(threads[1].key, NOW), ...store.threadsRead([{ key: threads[0].key, replies: 35 }], NOW)]);
-        await page.waitForSelector(width === 1280 ? '.fr-forums-table' : '.fr-thread-list');
-        if (width === 1280) {
-          await page.addScriptTag({ content: AXE });
-          for (const v of ['List', 'By forum']) {
-            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
-            await page.waitForTimeout(200);
-            await settled(page);
-            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Forums ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          }
-          // A thread's page, read from the forum: new replies, an accepted answer, a folded quote.
-          site.upsMore = 0;
-          await page.goto(served.origin + `/forums/item/${encodeURIComponent(threads[1].key)}`, { waitUntil: 'networkidle' });
-          await page.waitForSelector('.fr-thread__solution');
-          await page.addScriptTag({ content: AXE });
-          await settled(page);
-          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a thread: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          await page.goto(served.origin + '/forums', { waitUntil: 'networkidle' });
-          await page.waitForSelector('.fr-forums');
-        }
-      }
-      if (path === '/videos') {
-        await page.route('https://www.youtube-nocookie.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', body: FAKE_EMBED }));
-        await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
-        const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Astronomy', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
-        const vids = await Promise.all([['vid00000001', 'Finding Andromeda', 100], ['vid00000003', 'Quick tip', 45]].map(([id, title, d], n) => store.storeFetched({ key: ch.key, section: 'Videos' },
-          { externalId: `yt:video:${id}`, title: String(title), publishedAt: NOW - n * 3600_000, kind: n ? 'Short' : 'Video', summary: '<p>About it.</p>', details: { Platform: 'YouTube', VideoID: id, DurationSeconds: d } }, NOW)));
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, ...vids.map((v) => v.change)]);
-        await page.waitForSelector('.fr-vcard');
-        if (width === 1280) {
-          await page.addScriptTag({ content: AXE });
-          for (const v of ['Table', 'List', 'By channel']) {
-            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
-            await page.waitForTimeout(200);
-            await settled(page);
-            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Videos ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          }
-          await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[0].key)}`, { waitUntil: 'networkidle' });
-          await page.waitForSelector('.fr-video iframe');
-          await page.addScriptTag({ content: AXE });
-          await settled(page);
-          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a video: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          await page.goto(served.origin + '/videos', { waitUntil: 'networkidle' });
-          await page.waitForSelector('.fr-vcard, .fr-ep-table, .fr-vlist, .fr-ep-shows');
-        }
-      }
-      if (path === '/podcasts') {
-        // A show with an episode playing, so the bar is checked too.
-        const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
-        const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'a11y', title: 'A quiet episode', publishedAt: NOW, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30, ChaptersURL: `${served.origin}/__chapters.json`, TranscriptURL: `${served.origin}/__transcript.vtt` } }, NOW);
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, ep.change]);
-        await page.locator('button[aria-label="Play A quiet episode"]').click();
-        await page.waitForSelector('.fr-pbar');
-        if (width === 1280) {
-          // The full player, with its chapters and transcript.
-          await page.locator('.fr-pbar__text').click();
-          await page.waitForSelector('.fr-transcript__list li');
-          await page.addScriptTag({ content: AXE });
-          await settled(page);
-          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} the player: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          await page.goBack();
-          // Podcasts' Add: its two ways in, then following a show.
-          await page.locator('.fr-head button', { hasText: 'Add' }).click();
-          await page.waitForSelector('dialog[open] .fr-option');
-          await settled(page);
-          const a = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(a.violations.map((/** @type {any} */ v) => `${scheme} Podcasts' Add: ${v.id}`), []);
-          await page.locator('dialog[open] .fr-option', { hasText: 'Follow a show' }).click();
-          await page.fill('input[aria-label="Show name or link"]', 'night sky');
-          await page.locator('dialog[open] button', { hasText: 'Find' }).click();
-          await page.waitForSelector('dialog[open] .fr-rows__title');
-          await settled(page);
-          const b = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(b.violations.map((/** @type {any} */ v) => `${scheme} Follow a show: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ') + ' ' + n.failureSummary).join(', ')}`), []);
-          await page.keyboard.press('Escape');
-        }
-      }
-      await page.waitForSelector('[data-section="feeds"] .fr-count', { state: 'attached' });
-      const tabs = ['the panel'];
-      for (const tab of tabs) {
-        await page.waitForTimeout(150);
+    }
+    if (path === '/journal') {
+      // An entry today, linked and tagged, and one a year ago for On this day.
+      const d = new Date(); const day = (/** @type {number} */ y) => `${y}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const a = store.addJournalEntry({ date: day(d.getFullYear()), title: 'Story time', body: '> Free, all ages\n\nThe kids loved it.', status: 'Draft', links: [{ table: 'Posts', key: seed.keys.a1 }], now: NOW });
+      const b = store.addJournalEntry({ date: day(d.getFullYear() - 1), title: 'Star party', body: 'Cold, worth it.', now: NOW });
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...a.changes, ...b.changes]);
+      await page.waitForSelector('.fr-jotd');
+      if (width === 1280) {
+        // An entry's page, and Link to….
+        await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/journal/${encodeURIComponent(a.key)}`);
+        await page.waitForSelector('.fr-jpage .fr-jlink');
+        await page.locator('.fr-jpage button', { hasText: 'Link' }).click();
+        await page.waitForSelector('dialog.fr-sheet[open] .fr-jpick__row');
         await page.addScriptTag({ content: AXE });
         await settled(page);
         const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-        const found = r.violations.map((/** @type {any} */ v) => `${scheme} ${width} ${path} ${tab}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
-        assert.deepEqual(found, []);
-        if (width === 760) break;
+        assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} journal entry: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        await page.keyboard.press('Escape');
       }
-      // The help sheet and the Add sheet, open over the frame.
-      if (path === '/home' && width !== 760) {
-        await page.locator('.fr-panel button[aria-label="Help"], .fr-more button:has-text("Help")').locator('visible=true').first().click();
-        await page.waitForSelector('dialog[open]');
-        await settled(page);
-        const h = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-        assert.deepEqual(h.violations.map((/** @type {any} */ v) => `${scheme} ${width} Help: ${v.id}`), []);
-        await page.keyboard.press('Escape');
-        await page.locator('button:is([aria-label="Add"], [aria-label="Follow anything"]):visible').first().click();
-        await page.waitForSelector('dialog[open]');
-        await settled(page);
-        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-        assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add: ${v.id}`), []);
-        await page.fill('dialog[open] input.fr-input', 'field notes');
-        await page.locator('dialog[open] button', { hasText: 'Find' }).click();
-        await page.waitForSelector('dialog[open] .fr-named');
-        await settled(page);
-        const n = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-        assert.deepEqual(n.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add by name: ${v.id}`), []);
-      }
-      // Articles' other views, then its Add: two ways in, then the one-article form.
-      if (path === '/articles' && width === 1280) {
-        await page.locator('button[aria-label="Reading stats"]').click();
-        await page.waitForSelector('dialog[open] .fr-stat');
-        await settled(page);
-        const st = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-        assert.deepEqual(st.violations.map((/** @type {any} */ x) => `${scheme} Reading stats: ${x.id}`), []);
-        await page.keyboard.press('Escape');
-        await page.locator('summary', { hasText: 'I have…' }).click();
-        await page.locator('button', { hasText: 'More filters' }).click();
-        await page.locator('.fr-menu summary', { hasText: 'Columns' }).click();
-        await settled(page);
-        const open_ = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-        assert.deepEqual(open_.violations.map((/** @type {any} */ x) => `${scheme} Articles filters and columns: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-        await page.keyboard.press('Escape');
-        for (const v of ['Cards', 'Reader', 'Magazine', 'Digest', 'Table']) {
+    }
+    if (path === '/people') {
+      // A person you have, and a name in two places to ask about.
+      const person = await store.answerPerson({ newPersonName: 'Rowan Hale', kind: 'Byline', value: 'Rowan Hale', answer: 'Yes', now: NOW });
+      const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: 'https://night.example/rss', format: 'RSS', now: NOW });
+      const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'n1', title: 'Listening for owls', publishedAt: NOW - DAY,
+        details: { AudioURL: 'https://night.example/1.mp3', People: [{ name: 'Priya Nair', role: 'guest' }] } }, NOW);
+      const essay = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'pn', title: 'Owls of the marsh', author: 'Priya Nair', publishedAt: NOW - DAY }, NOW);
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...person.changes, ...show.changes, ep.change, essay.change]);
+      await page.waitForSelector('.fr-people__ask');
+      await page.waitForSelector('.fr-person-card');
+    }
+    if (path === '/saved/notes') {
+      const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', note: 'Look for it in June', now: NOW });
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), mark.changes);
+      await page.waitForSelector('.fr-note');
+    }
+    if (path.startsWith('/share')) await page.waitForSelector('.fr-share .fr-setcard');
+    if (path === '/saved') {
+      const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', now: NOW });
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...store.favorite([seed.keys.a1, seed.keys.e1], NOW), ...store.done(seed.keys.e1, NOW), ...mark.changes]);
+      await page.waitForSelector('.fr-saved-row');
+      await page.locator('.fr-head button', { hasText: 'Bring and take' }).click();
+      await page.waitForSelector('.fr-saved-more');
+    }
+    if (path === '/projects') {
+      const lab = store.addProject({ name: 'Home lab', now: NOW });
+      const nas = store.addProject({ name: 'NAS rebuild', now: NOW });
+      const tasks = [store.addTask({ title: 'Test a restore', projectKey: lab.key, dueAt: NOW - 86_400_000, now: NOW }), store.addTask({ title: 'Order drives', projectKey: nas.key, now: NOW })];
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...lab.changes, ...nas.changes, ...store.editProject(lab.key, { sections: ['Backups'], color: '#3b7dd8' }),
+        ...store.projectOptions(nas.key, { parentKey: lab.key }, false, NOW), ...tasks.flatMap((x) => x.changes)]);
+      await page.waitForSelector(width === 1280 ? '.fr-projects-table tr.is-inner' : '.fr-projects-table, .fr-project-cards');
+      if (width === 1280) {
+        await page.addScriptTag({ content: AXE });
+        for (const v of ['Cards', 'Table']) {
           await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
-          await page.waitForTimeout(250);
+          await page.waitForTimeout(200);
           await settled(page);
           const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Articles ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Projects ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
         }
-        const dialog = async (/** @type {string} */ what) => {
+        for (const [where, board] of [[`/projects/${encodeURIComponent(lab.key)}`, false], [`/projects/${encodeURIComponent(lab.key)}`, true], ['/tasks', 'board'], ['/tasks', 'calendar']]) {
+          await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, where);
+          if (board === true) await page.locator('.fr-project-page button', { hasText: 'Board' }).click();
+          if (board === 'board' || board === 'calendar') await page.locator(`.fr-art-views [role="radio"][aria-label="${board === 'board' ? 'Board' : 'Calendar'}"]`).click();
+          await page.waitForTimeout(300);
           await settled(page);
-          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${what}: ${v.id}`), []);
-        };
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where} ${board}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        }
+        await page.locator('.fr-art-views [role="radio"][aria-label="Table"]').click();
+        await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
+        await page.waitForSelector('.fr-projects-table');
+      }
+    }
+    if (path === '/tasks') {
+      const made = [store.addTask({ title: 'Order whetstones', dueAt: NOW - 86_400_000, priority: 3, estimateMinutes: 30, now: NOW }), store.addTask({ title: 'Plan the trip', now: NOW }),
+        store.addTask({ title: 'Call the plumber', dueAt: NOW + 3600_000, dueHasTime: true, now: NOW })];
+      const sub = store.addTask({ title: 'Measure the bench', parentKey: made[0].key, now: NOW });
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...made.flatMap((m) => m.changes), ...sub.changes, ...store.blockTask(made[0].key, made[1].key, true, NOW), ...store.favoriteTask(made[1].key, true, NOW)]);
+      await page.waitForSelector(width === 1280 ? '.fr-tasks-table tbody tr:nth-child(3)' : '.fr-task-list .fr-rows__row');
+      if (width === 1280) {
+        await page.addScriptTag({ content: AXE });
+        for (const v of ['List', 'Timeline', 'Focus', 'Table']) {
+          await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+          await page.waitForTimeout(200);
+          await settled(page);
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Tasks ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        }
+        await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/tasks/${encodeURIComponent(made[0].key)}`);
+        await page.waitForSelector('.fr-task-subs li');
+        await page.locator('.fr-task-history summary').click();
+        await settled(page);
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a task's page: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+        await page.waitForSelector('.fr-tasks-table');
+      }
+    }
+    if (path === '/forums') {
+      const forum = await store.followSource({ section: 'Forums', kind: 'Forum', name: 'Self-Hosted Forum', address: served.origin + '/__forum/latest.rss', format: 'RSS', platform: 'Discourse', now: NOW });
+      const threads = await Promise.all([['t1', 'What are you backing up to?', 'Backups', 40], ['t2', 'Is a UPS worth it?', 'Hardware', 12]].map(([id, title, board, n], i) => store.storeFetched({ key: forum.key, section: 'Forums' },
+        { externalId: String(id), title: String(title), author: 'mara_k', url: `${served.origin}/t/topic-${i + 1}/${i + 1}`, publishedAt: NOW - (i + 1) * 3600_000, details: { Forum: 'Self-Hosted Forum', Board: board, Replies: n, LastActivityAt: NOW - i * 3600_000 } }, NOW)));
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...forum.changes, ...threads.map((x) => x.change), ...store.followThread(threads[1].key, NOW), ...store.threadsRead([{ key: threads[0].key, replies: 35 }], NOW)]);
+      await page.waitForSelector(width === 1280 ? '.fr-forums-table' : '.fr-thread-list');
+      if (width === 1280) {
+        await page.addScriptTag({ content: AXE });
+        for (const v of ['List', 'By forum']) {
+          await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+          await page.waitForTimeout(200);
+          await settled(page);
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Forums ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        }
+        // A thread's page, read from the forum: new replies, an accepted answer, a folded quote.
+        site.upsMore = 0;
+        await page.goto(served.origin + `/forums/item/${encodeURIComponent(threads[1].key)}`, { waitUntil: 'networkidle' });
+        await page.waitForSelector('.fr-thread__solution');
+        await page.addScriptTag({ content: AXE });
+        await settled(page);
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a thread: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        await page.goto(served.origin + '/forums', { waitUntil: 'networkidle' });
+        await page.waitForSelector('.fr-forums');
+      }
+    }
+    if (path === '/videos') {
+      await page.route('https://www.youtube-nocookie.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', body: FAKE_EMBED }));
+      await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
+      const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Astronomy', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
+      const vids = await Promise.all([['vid00000001', 'Finding Andromeda', 100], ['vid00000003', 'Quick tip', 45]].map(([id, title, d], n) => store.storeFetched({ key: ch.key, section: 'Videos' },
+        { externalId: `yt:video:${id}`, title: String(title), publishedAt: NOW - n * 3600_000, kind: n ? 'Short' : 'Video', summary: '<p>About it.</p>', details: { Platform: 'YouTube', VideoID: id, DurationSeconds: d } }, NOW)));
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, ...vids.map((v) => v.change)]);
+      await page.waitForSelector('.fr-vcard');
+      if (width === 1280) {
+        await page.addScriptTag({ content: AXE });
+        for (const v of ['Table', 'List', 'By channel']) {
+          await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+          await page.waitForTimeout(200);
+          await settled(page);
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Videos ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        }
+        await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[0].key)}`, { waitUntil: 'networkidle' });
+        await page.waitForSelector('.fr-video iframe');
+        await page.addScriptTag({ content: AXE });
+        await settled(page);
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a video: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        await page.goto(served.origin + '/videos', { waitUntil: 'networkidle' });
+        await page.waitForSelector('.fr-vcard, .fr-ep-table, .fr-vlist, .fr-ep-shows');
+      }
+    }
+    if (path === '/podcasts') {
+      // A show with an episode playing, so the bar is checked too.
+      const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+      const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'a11y', title: 'A quiet episode', publishedAt: NOW, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30, ChaptersURL: `${served.origin}/__chapters.json`, TranscriptURL: `${served.origin}/__transcript.vtt` } }, NOW);
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, ep.change]);
+      await page.locator('button[aria-label="Play A quiet episode"]').click();
+      await page.waitForSelector('.fr-pbar');
+      if (width === 1280) {
+        // The full player, with its chapters and transcript.
+        await page.locator('.fr-pbar__text').click();
+        await page.waitForSelector('.fr-transcript__list li');
+        await page.addScriptTag({ content: AXE });
+        await settled(page);
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} the player: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        await page.goBack();
+        // Podcasts' Add: its two ways in, then following a show.
         await page.locator('.fr-head button', { hasText: 'Add' }).click();
         await page.waitForSelector('dialog[open] .fr-option');
-        await dialog('Add to Articles');
-        await page.locator('dialog[open] .fr-option', { hasText: 'Add one article' }).click();
-        await page.fill('input[aria-label="The article’s address"]', served.origin + '/__post');
-        await page.locator('dialog[open] button', { hasText: 'Fetch' }).click();
-        await page.waitForSelector('dialog[open] .fr-found');
-        await dialog('Add one article');
+        await settled(page);
+        const a = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(a.violations.map((/** @type {any} */ v) => `${scheme} Podcasts' Add: ${v.id}`), []);
+        await page.locator('dialog[open] .fr-option', { hasText: 'Follow a show' }).click();
+        await page.fill('input[aria-label="Show name or link"]', 'night sky');
+        await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+        await page.waitForSelector('dialog[open] .fr-rows__title');
+        await settled(page);
+        const b = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(b.violations.map((/** @type {any} */ v) => `${scheme} Follow a show: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ') + ' ' + n.failureSummary).join(', ')}`), []);
         await page.keyboard.press('Escape');
       }
-      await context.close();
     }
+    await page.waitForSelector('[data-section="feeds"] .fr-count', { state: 'attached' });
+    const tabs = ['the panel'];
+    for (const tab of tabs) {
+      await page.waitForTimeout(150);
+      await page.addScriptTag({ content: AXE });
+      await settled(page);
+      const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      const found = r.violations.map((/** @type {any} */ v) => `${scheme} ${width} ${path} ${tab}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
+      assert.deepEqual(found, []);
+      if (width === 760) break;
+    }
+    // The help sheet and the Add sheet, open over the frame.
+    if (path === '/home' && width !== 760) {
+      await page.locator('.fr-panel button[aria-label="Help"], .fr-more button:has-text("Help")').locator('visible=true').first().click();
+      await page.waitForSelector('dialog[open]');
+      await settled(page);
+      const h = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      assert.deepEqual(h.violations.map((/** @type {any} */ v) => `${scheme} ${width} Help: ${v.id}`), []);
+      await page.keyboard.press('Escape');
+      await page.locator('button:is([aria-label="Add"], [aria-label="Follow anything"]):visible').first().click();
+      await page.waitForSelector('dialog[open]');
+      await settled(page);
+      const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add: ${v.id}`), []);
+      await page.fill('dialog[open] input.fr-input', 'field notes');
+      await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+      await page.waitForSelector('dialog[open] .fr-named');
+      await settled(page);
+      const n = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      assert.deepEqual(n.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add by name: ${v.id}`), []);
+    }
+    // Articles' other views, then its Add: two ways in, then the one-article form.
+    if (path === '/articles' && width === 1280) {
+      await page.locator('button[aria-label="Reading stats"]').click();
+      await page.waitForSelector('dialog[open] .fr-stat');
+      await settled(page);
+      const st = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      assert.deepEqual(st.violations.map((/** @type {any} */ x) => `${scheme} Reading stats: ${x.id}`), []);
+      await page.keyboard.press('Escape');
+      await page.locator('summary', { hasText: 'I have…' }).click();
+      await page.locator('button', { hasText: 'More filters' }).click();
+      await page.locator('.fr-menu summary', { hasText: 'Columns' }).click();
+      await settled(page);
+      const open_ = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      assert.deepEqual(open_.violations.map((/** @type {any} */ x) => `${scheme} Articles filters and columns: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+      await page.keyboard.press('Escape');
+      for (const v of ['Cards', 'Reader', 'Magazine', 'Digest', 'Table']) {
+        await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+        await page.waitForTimeout(250);
+        await settled(page);
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Articles ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+      }
+      const dialog = async (/** @type {string} */ what) => {
+        await settled(page);
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${what}: ${v.id}`), []);
+      };
+      await page.locator('.fr-head button', { hasText: 'Add' }).click();
+      await page.waitForSelector('dialog[open] .fr-option');
+      await dialog('Add to Articles');
+      await page.locator('dialog[open] .fr-option', { hasText: 'Add one article' }).click();
+      await page.fill('input[aria-label="The article’s address"]', served.origin + '/__post');
+      await page.locator('dialog[open] button', { hasText: 'Fetch' }).click();
+      await page.waitForSelector('dialog[open] .fr-found');
+      await dialog('Add one article');
+      await page.keyboard.press('Escape');
+    }
+    await context.close();
   }
 });
 
