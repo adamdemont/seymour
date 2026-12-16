@@ -1,18 +1,18 @@
 // Seymour's words, English (US): Budget (Finances; modules redesign, December 16), loaded with its
-// screen (app/words.js). Commons Accounts, Transactions, Budgets and BudgetLines; a bank's CSV file.
+// screen (app/words.js). Commons Accounts, Transactions, Budgets and BudgetLines; a bank's Quicken or CSV file.
 
 /** @type {Record<string, import('../../core/catalog.js').Entry>} */
 export default {
   'frame.budget.sub': '{month} so far: {spent} spent of a {plan} plan.',
   'frame.budget.subNoPlan': '{month} so far: {spent} spent. Add spending lines to plan each month.',
-  'frame.budget.subEmpty': 'See where your money goes against a simple monthly plan. Import your bank’s CSV file: Seymour never signs in to a bank.',
+  'frame.budget.subEmpty': 'See where your money goes against a simple monthly plan. Import your bank’s file (Quicken or CSV): Seymour never signs in to a bank.',
   'frame.budget.note': 'Seymour keeps only an account number’s last four digits, on your devices. To keep this from someone who picks up your device, lock Seymour in Settings, Privacy.',
   'frame.budget.tab.spending': 'Spending',
   'frame.budget.tab.categories': 'Categories',
   'frame.budget.add.spending': 'Add a transaction',
   'frame.budget.edit.spending': 'Change transaction',
   'frame.budget.empty.spending.title': 'Nothing spent yet',
-  'frame.budget.empty.spending.text': 'Import your bank’s CSV file or add a transaction, and this month’s spending shows here by category, with what’s left in your plan.',
+  'frame.budget.empty.spending.text': 'Import your bank’s file (Quicken or CSV) or add a transaction, and this month’s spending shows here by category, with what’s left in your plan.',
   'frame.budget.byLine': 'Spending by category this month',
   'frame.budget.nothingThisMonth': 'Nothing spent yet this month.',
   'frame.budget.spentAmount': '{amount} spent',
@@ -31,7 +31,7 @@ export default {
   'frame.budget.empty.categories.title': 'No plan yet',
   'frame.budget.empty.categories.text': 'Add a line for each kind of spending you want to keep an eye on, such as Groceries or Dining out, with what a month should take.',
   'frame.budget.empty.tx.title': 'No transactions yet',
-  'frame.budget.empty.tx.text': 'Download a CSV file from your bank’s site and import it here, or add a transaction yourself. Seymour reads the file on this device.',
+  'frame.budget.empty.tx.text': 'Download a Quicken (QFX or OFX) or CSV file from your bank’s site and import it here, or add a transaction yourself. Seymour reads the file on this device.',
   'frame.budget.empty.accounts.title': 'No accounts yet',
   'frame.budget.empty.accounts.text': 'Add your checking, savings and card accounts, or import a bank file and name its account then.',
   'frame.budget.f.Name': 'Name',

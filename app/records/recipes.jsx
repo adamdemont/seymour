@@ -120,7 +120,7 @@ export const RECIPES = {
     {
       id: 'recipes', table: 'Recipes', query: 'recipes.list', icon: 'chef-hat',
       fields: [
-        { col: 'SourceURL', hint: true, table: false }, { col: 'Name' }, { col: 'MealType', words: true },
+        { col: 'SourceURL', hint: true, table: false, wide: true }, { col: 'Name' }, { col: 'MealType', words: true },
         { col: 'Ingredients', virtual: { type: 'long', max: 10000 }, hint: true, table: false },
         { col: 'Instructions', table: false }, { col: 'PrepMinutes' }, { col: 'CookMinutes' }, { col: 'Servings' },
         { col: 'Description', table: false },

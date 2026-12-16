@@ -122,7 +122,7 @@ export const WEBSITES = {
     {
       id: 'domains', table: 'Domains', query: 'websites.domains', icon: 'link',
       fields: [
-        { col: 'Name', as: 'DomainName', hint: true }, { col: 'ExpirationDate', hint: true }, { col: 'IsAutoRenew', hint: true },
+        { col: 'Name', as: 'DomainName', hint: true, wide: true }, { col: 'ExpirationDate', hint: true }, { col: 'IsAutoRenew', hint: true },
         { col: 'RegistrarOrganizationID', pick: 'career.orgs', hint: true, create: { table: 'Organizations', col: 'Name', prefix: 'org', key: orgKey } },
         { col: 'DNSProviderOrganizationID', pick: 'career.orgs', hint: true, create: { table: 'Organizations', col: 'Name', prefix: 'org', key: orgKey }, table: false },
         { col: 'RegisteredDate', table: false }, { col: 'Notes', table: false },
