@@ -4887,7 +4887,8 @@ test('Follow anything (December 16): a birthday typed in Add goes to Gifts with 
   await sheet.getByLabel('What to add').fill('33901');
   await sheet.locator('.fr-add__keep').getByRole('button', { name: /Add it as a place in Weather/ }).click();
   await page.waitForURL(/\/weather$/);
-  assert.equal(await page.locator('#wx-q').inputValue(), '33901');
+  // The place search opens empty for a moment, then with what was typed (a slower machine shows the gap).
+  await page.waitForFunction(() => /** @type {HTMLInputElement | null} */ (document.querySelector('#wx-q'))?.value === '33901');
   assert.deepEqual(errors, []);
 });
 
@@ -6775,6 +6776,21 @@ test('Keeping threads current: a board\'s feed of posts grouped back into its th
   await page.locator('a[href="/forums"]').first().click();
   await page.locator('.fr-forums-table a', { hasText: 'Reverse proxy showdown' }).click();
   await page.waitForSelector('.fr-thread .fr-toolbar button:has-text("Mark unread")');
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await context.close();
+});
+
+test('A page keeps what it says when the minute turns (December 16): a forum\'s older threads loaded just after the clock passes a minute still say what was added', { skip, timeout: 60_000 }, async () => {
+  site.forumMore = 0;
+  const { page, context, errors } = await open('/forums');
+  await followForumFromAdd(page, served.origin + '/__forum/latest.rss');
+  await page.locator('.fr-forums-table a', { hasText: 'Self-Hosted Forum' }).first().click();
+  await page.waitForSelector('button:has-text("Load older threads")');
+  // Pages ask for their rows as of the current minute; the next minute used to empty the page for a moment and lose the status.
+  await page.clock.install();
+  await page.clock.fastForward(61_000);
+  await page.locator('button', { hasText: 'Load older threads' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Added 1 older thread.")');
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
   await context.close();
 });
