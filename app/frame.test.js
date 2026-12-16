@@ -295,6 +295,34 @@ function serveDist() {
       res.end(`<!doctype html><html><head><title>Owls at dusk</title><meta property="og:site_name" content="Night Walks"><meta name="author" content="Kit Marsh"><link rel="alternate" type="application/rss+xml" title="Night Walks" href="/__blog.xml"></head><body><article><h1>Owls at dusk</h1>${paras}</article></body></html>`);
       return;
     }
+    // Updates (December 16): a status page's incident history (Statuspage's form) and a project's releases.
+    if (url.pathname === '/history.atom') {
+      const here = `http://${req.headers.host}`;
+      const iso = (/** @type {number} */ ago) => new Date(Date.now() - ago).toISOString();
+      const open = site.statusResolved
+        ? '&lt;p&gt;&lt;small&gt;Dec 16&lt;/small&gt;&lt;br&gt;&lt;strong&gt;Resolved&lt;/strong&gt; - Sync is back to normal.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Identified&lt;/strong&gt; - A storage cluster is overloaded.&lt;/p&gt;'
+        : '&lt;p&gt;&lt;small&gt;Dec 16&lt;/small&gt;&lt;br&gt;&lt;strong&gt;Identified&lt;/strong&gt; - A storage cluster is overloaded. Fix in progress.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Investigating&lt;/strong&gt; - Some users see delays syncing files.&lt;/p&gt;';
+      res.writeHead(200, { 'content-type': 'application/atom+xml; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><id>tag:status.example,2005:/history</id><link rel="alternate" type="text/html" href="${here}/__status"/><title>Example Cloud Status - Incident History</title><updated>${iso(0)}</updated>`
+        + `<entry><id>tag:status.example,2005:Incident/2</id><published>${iso(3_600_000)}</published><updated>${iso(site.statusResolved ? 0 : 1_800_000)}</updated><link rel="alternate" type="text/html" href="${here}/__status/incidents/2"/><title>Delays syncing files</title><content type="html">${open}</content></entry>`
+        + `<entry><id>tag:status.example,2005:Incident/1</id><published>${iso(5 * DAY)}</published><updated>${iso(5 * DAY)}</updated><link rel="alternate" type="text/html" href="${here}/__status/incidents/1"/><title>Slow sign-in</title><content type="html">&lt;p&gt;&lt;strong&gt;Resolved&lt;/strong&gt; - Fixed.&lt;/p&gt;</content></entry></feed>`);
+      return;
+    }
+    if (url.pathname === '/__status') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('<!doctype html><html><head><title>Example Cloud Status</title></head><body>All systems operational</body></html>');
+      return;
+    }
+    if (url.pathname === '/__releases.atom') {
+      const here = `http://${req.headers.host}`;
+      const iso = (/** @type {number} */ ago) => new Date(Date.now() - ago).toISOString();
+      res.writeHead(200, { 'content-type': 'application/atom+xml; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><id>tag:code.example,2008:/acme/widget/releases</id><link rel="alternate" type="text/html" href="${here}/__widget/releases"/><title>Release notes from widget</title><updated>${iso(0)}</updated>`
+        + `<entry><id>tag:code.example,2008:Release/3</id><updated>${iso(2 * DAY)}</updated><link rel="alternate" type="text/html" href="${here}/__widget/releases/v2.4.1"/><title>v2.4.1</title><content type="html">&lt;h2&gt;Fixes&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Fixes CVE-2026-40001 in the upload page&lt;/li&gt;&lt;li&gt;Faster start&lt;/li&gt;&lt;/ul&gt;</content></entry>`
+        + `<entry><id>tag:code.example,2008:Release/2</id><updated>${iso(20 * DAY)}</updated><link rel="alternate" type="text/html" href="${here}/__widget/releases/v2.4.0"/><title>v2.4.0</title><content type="html">&lt;p&gt;New dashboard.&lt;/p&gt;</content></entry>`
+        + `<entry><id>tag:code.example,2008:Release/1</id><updated>${iso(40 * DAY)}</updated><link rel="alternate" type="text/html" href="${here}/__widget/releases/v2.3.0"/><title>v2.3.0</title><content type="html">&lt;p&gt;Smaller.&lt;/p&gt;</content></entry></feed>`);
+      return;
+    }
     if (url.pathname === '/__civic') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       res.end('<!doctype html><html><head><title>Redmond, WA - Official Website</title></head><body><a href="/__civic/news">News</a></body></html>');
@@ -811,7 +839,7 @@ test('Modules: every module by group with its switch and About page; turning one
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-modgroupcard');
   assert.deepEqual(await page.locator('.fr-modgroupcard h2').evaluateAll((els) => els.map((e) => e.firstChild?.nextSibling?.textContent)),
-    ['Career', 'Education', 'Entertainment', 'Finances', 'Government', 'Home', 'Local', 'News', 'Personal', 'Planning', 'Travel']);
+    ['Career', 'Education', 'Entertainment', 'Finances', 'Government', 'Home', 'Local', 'News', 'Personal', 'Planning', 'Technology', 'Travel']);
   assert.equal(await page.locator('.fr-mod.is-coming').count(), 0, 'only modules that work are shown');
   assert.equal(await page.locator('.fr-panel .fr-g-local').count(), 0, 'no group until one of its modules is on');
   await page.locator('.fr-mod', { hasText: 'Weather' }).locator('input[role="switch"]').check();
@@ -4136,6 +4164,59 @@ test('Civic (December 16): off until turned on; a state and district set once sh
   await page.getByText('The places data has no district FL-99.').waitFor();
   assert.deepEqual(site.civicAsked, ['state=FL&district=14', 'state=FL&district=99']);
   assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('civic.where')), { state: 'FL', district: '99' });
+  assert.deepEqual(errors, []);
+});
+
+test('Updates (December 16): off until turned on; a status page found from its address shows an open incident as a problem, and its update as resolved; a releases feed shows its newest version as a security fix with the ones before', { skip, timeout: 120_000 }, async () => {
+  site.statusResolved = false;
+  const { page, errors } = await open('/updates', { bypassCSP: true }); // bypassed only so axe can run at the end
+  await page.waitForSelector('.fr-empty:has-text("Updates is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No services watched yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Watch a service or project' }).click();
+  let form = page.getByRole('dialog', { name: 'Watch a service or project' });
+  await form.getByLabel('Status page address').fill(`${served.origin}/__status`);
+  await form.getByRole('button', { name: 'Watch', exact: true }).click();
+  await page.getByText('Watching Example Cloud.').waitFor();
+  const card = page.locator('.fr-updates__card', { hasText: 'Example Cloud' });
+  await card.filter({ hasText: 'Problem now' }).filter({ hasText: 'Identified: Delays syncing files' }).waitFor();
+  await card.getByText('A storage cluster is overloaded. Fix in progress.', { exact: true }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Problems now' }).filter({ hasText: 'Example Cloud' }).waitFor();
+  await page.getByText('1 service and no projects. One service has a problem right now.').waitFor();
+  assert.equal(await card.getByRole('link', { name: 'Status page' }).getAttribute('target'), '_blank');
+  // Checked every 30 minutes, kept in Articles with its own kind.
+  const src = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('updates.list'));
+  assert.equal(src[0].kind, 'Status page');
+  assert.equal(src[0].address.endsWith('/history.atom'), true, 'its incident history feed');
+  // The page updates the incident: stored again, and the card says so.
+  site.statusResolved = true;
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await card.filter({ hasText: 'No open incidents' }).filter({ hasText: 'Resolved: Delays syncing files' }).waitFor();
+  await page.getByText('1 service and no projects.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Updates, Status'), []);
+  // A project's releases.
+  await page.locator('.fr-modtabs a', { hasText: 'Releases' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No projects watched yet")');
+  await page.locator('.fr-head').getByRole('button', { name: 'Watch a service or project' }).click();
+  form = page.getByRole('dialog', { name: 'Watch a service or project' });
+  assert.equal(await form.getByLabel('A software project’s releases').isChecked(), true, 'starts on releases from the Releases tab');
+  await form.getByLabel('Project or feed').fill(`${served.origin}/__releases.atom`);
+  await form.getByLabel('Name (optional)').fill('Widget');
+  await form.getByRole('button', { name: 'Watch', exact: true }).click();
+  await page.getByText('Watching Widget.').waitFor();
+  const rel = page.locator('.fr-updates__card', { hasText: 'Widget' });
+  await rel.filter({ hasText: 'Security' }).filter({ hasText: 'v2.4.1' }).waitFor();
+  await rel.getByText(/Earlier: v2\.4\.0 \(.+\), v2\.3\.0/).waitFor();
+  await rel.getByText('Fixes · Fixes CVE-2026-40001 in the upload page · Faster start').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Updates, Releases'), []);
+  // Read it opens the notes in the reader.
+  await rel.getByRole('link', { name: 'Read it' }).click();
+  await page.waitForURL(/\/articles\/item\//);
+  await page.goBack();
+  // Stop watching, with Undo.
+  await page.locator('.fr-updates__card', { hasText: 'Widget' }).getByRole('button', { name: 'Stop watching' }).click();
+  await page.locator('.fr-updates__card', { hasText: 'Widget' }).locator('.fr-confirm').getByRole('button', { name: 'Stop watching' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No projects watched yet")');
   assert.deepEqual(errors, []);
 });
 
@@ -8580,7 +8661,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -9009,7 +9090,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];

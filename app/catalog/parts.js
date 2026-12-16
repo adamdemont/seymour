@@ -35,6 +35,7 @@ export const PARTS = /** @type {const} */ ({
   watchlist: 'frame.watchlist.',
   recalls: 'frame.recalls.',
   civic: 'frame.civic.',
+  updates: 'frame.updates.',
   expire: 'frame.expire.',
   brief: 'frame.brief.',
   rows: 'frame.rows.',

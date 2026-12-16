@@ -2060,3 +2060,19 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-civic__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
 .fr-civic__card { border-left: 4px solid var(--g, var(--rule)); padding-left: 12px; }
 .fr-civic__vote { margin-top: 8px; }
+/* Updates (redesign): a card's edge says its state; badges carry the same in words. */
+.fr-updates__card .fr-resume__name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.fr-updates__card .fr-resume__name > .fr-icon { color: var(--g); width: 18px; height: 18px; }
+.fr-updates__card--problem, .fr-updates__card--security { border-left-color: var(--danger); }
+.fr-updates__card--planned, .fr-updates__card--prerelease { border-left-color: var(--warn); }
+.fr-updates__card--fine { border-left-color: var(--ok, var(--g)); }
+.fr-updates__card--quiet, .fr-updates__card--notice { border-left-style: dashed; }
+.fr-updates__state--problem, .fr-updates__kind--security { color: var(--ink); background: color-mix(in srgb, var(--danger) 24%, var(--surface)); }
+.fr-updates__state--planned, .fr-updates__kind--prerelease { color: var(--ink); background: color-mix(in srgb, var(--warn) 24%, var(--surface)); }
+.fr-updates__state--fine { background: var(--ok-soft); color: var(--ink); }
+.fr-updates__stats { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); max-width: 660px; }
+.fr-updates__dd { font-size: 1.05rem !important; }
+.fr-updates__who { display: block; font: 400 0.8rem/1.3 var(--font-ui); color: var(--muted); margin-top: 2px; }
+.fr-updates__what { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.fr-updates__what legend { padding: 0; margin-bottom: 4px; }
+.fr-updates__error { grid-column: 1 / -1; color: var(--danger); }

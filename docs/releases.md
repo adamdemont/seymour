@@ -8,7 +8,7 @@ done, then here.
 
 - **Modules**, in one-word groups from Career to Travel: turn on only the ones you want in
   Modules. New ones: Documents, Lists, Résumé, Schools, Courses, Contacts, Bills, Vehicles,
-  Maintenance, Watchlist, Recalls and Civic. Each keeps its rows on your devices and syncs them like
+  Maintenance, Watchlist, Recalls, Civic and Updates. Each keeps its rows on your devices and syncs them like
   everything else.
 - **Watchlist** replaces Movies and shows: series and their episodes come from TVmaze and
   movies and their release dates from Wikidata, with no key and no pictures loaded from
@@ -25,6 +25,12 @@ done, then here.
   and your representative, with their contact form, phone and website, and their news to
   follow in Articles. Only a state and a district number are asked about. See
   [Civic](../app/public/help/civic.html).
+- **Updates**: watch the status pages of services you rely on and the releases of software
+  you use. Status says which service has a problem right now (checked every 30 minutes while
+  Seymour is open) and shows the newest update of its incident; when the page updates it,
+  Seymour does too. Releases shows each project's newest version, marked Security or
+  Pre-release when its notes say so. Type a GitHub project as owner/name, or paste any
+  releases feed. See [Updates](../app/public/help/updates.html).
 - **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance,
   Watchlist and Recalls' Belongings have a Table view beside their tabs. Click values to change them, then click
   anywhere outside the table to save them all, with Undo. See

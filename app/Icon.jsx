@@ -22,6 +22,7 @@ const PATHS = {
   journal: <><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v16H6.5A1.5 1.5 0 0 0 5 20.5z" /><path d="M5 20.5A1.5 1.5 0 0 0 6.5 22H19v-3" /><path d="M9 7h6M9 11h4" /></>,
   watchlist: <><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 21h8" /><path d="m10 9 4 2-4 2z" /></>,
   civic: <><path d="M3 21h18" /><path d="M5 21V10" /><path d="M9.5 21V10" /><path d="M14.5 21V10" /><path d="M19 21V10" /><path d="M2 10 12 3l10 7z" /></>,
+  updates: <><circle cx="12" cy="12" r="10" /><path d="m16 12-4-4-4 4" /><path d="M12 16V8" /></>,
   recalls: <><path d="M10.3 4.2 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z" /><path d="M12 9v4" /><path d="M12 17h.01" /></>,
   maintenance: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="m10 15 2-2 3 3-2 2z" /></>,
   vehicles: <><path d="M5 16V11l2-5h10l2 5v5" /><path d="M3 16h18v3H3z" /><circle cx="7.5" cy="16" r="1.6" /><circle cx="16.5" cy="16" r="1.6" /><path d="M5 11h14" /></>,

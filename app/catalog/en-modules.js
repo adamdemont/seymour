@@ -74,7 +74,7 @@ export default {
   'frame.mod.videos.name': 'Videos', 'frame.mod.videos.what': 'Channels, shows and movies you follow, with the same player.',
   'frame.mod.watchlist.name': 'Watchlist', 'frame.mod.watchlist.what': 'Movies and television: what you are watching, want to see and finished, and when new episodes land.',
   'frame.mod.sports.name': 'Sports', 'frame.mod.sports.what': 'Your teams’ schedules and scores, on your calendar, with a spoiler shield.',
-  'frame.mod.releases.name': 'Updates', 'frame.mod.releases.what': 'New versions of the software you use and outages on status pages you rely on.',
+  'frame.mod.releases.name': 'Updates', 'frame.mod.releases.what': 'New versions of the software you use, and problems on the status pages of services you rely on.',
   'frame.mod.books.name': 'Books', 'frame.mod.books.what': 'Books to read, what you’re reading, and new books from authors you like.',
   'frame.mod.music.name': 'Music', 'frame.mod.music.what': 'New albums and nearby concerts from the artists you follow.',
   'frame.mod.games.name': 'Games', 'frame.mod.games.what': 'Games you want, play and finish, and their release dates.',

@@ -74,7 +74,7 @@ export const MODULES = [
   { id: 'saved', group: 'planning', section: 'saved', commons: ['Highlights', 'SavedViews'] },
   { id: 'tasks', group: 'planning', section: 'tasks', commons: ['Tasks', 'TaskTemplates', 'Habits'] },
   { id: 'myTech', group: 'technology', commons: ['SmartDevices', 'Belongings'] },
-  { id: 'releases', group: 'technology', commons: ['Watches'] },
+  { id: 'releases', group: 'technology', section: 'updates', commons: ['Feeds', 'Posts'], needs: ['feeds'] },
   { id: 'websites', group: 'technology', commons: ['Websites'] },
   { id: 'carCare', group: 'travel', section: 'vehicles', commons: ['Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations'] },
   { id: 'flights', group: 'travel', commons: ['FlightSegments', 'Airports'] },

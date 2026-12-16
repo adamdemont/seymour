@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS Feeds (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- derived from the address it was first added with (db/keys.js)
   Section TEXT NOT NULL,           -- Articles, Events, Forums, Social, Podcasts, Videos
-  SourceKind TEXT NOT NULL,        -- Site, Newsletter, Calendar, Venue, Forum, Board, Thread, Account, List, Custom feed, Show, Channel, Playlist
+  SourceKind TEXT NOT NULL,        -- Site, Newsletter, Calendar, Venue, Forum, Board, Thread, Account, List, Custom feed, Show, Channel, Playlist, Releases, Status page (Updates)
   Name TEXT NOT NULL,
   Description TEXT,
   WebsiteURL TEXT,

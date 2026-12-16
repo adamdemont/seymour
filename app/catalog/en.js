@@ -148,6 +148,7 @@ export default {
   'frame.section.watchlist': 'Watchlist',
   'frame.section.recalls': 'Recalls',
   'frame.section.civic': 'Civic',
+  'frame.section.updates': 'Updates',
   'frame.modtabs.about': 'About',
   'frame.section.articles': 'Articles',
   'frame.section.events': 'Calendar',

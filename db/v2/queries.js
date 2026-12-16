@@ -2291,6 +2291,15 @@ export const QUERIES = {
     bind: (p) => [p.key],
     shape: 'rows',
   },
+  // A status page's incidents as stored, to store one again when the page updates it.
+  'checker.knownIncidents': {
+    sql: `SELECT b.ExternalID AS id, i.Key AS key, i.ChangedAt AS changedAt, i.ReadAt AS readAt, b.Content AS content, b.Summary AS summary
+      FROM Posts i JOIN PostBodies b ON b.PostID = i.ID
+      WHERE i.FeedID = (SELECT ID FROM Feeds WHERE Key = ?) AND i.TrashedAt IS NULL ORDER BY i.PublishedAt DESC LIMIT 100`,
+    tables: ['Posts', 'PostBodies'],
+    bind: (p) => [p.key],
+    shape: 'rows',
+  },
   'checker.knownThreads': {
     sql: `SELECT b.ExternalID AS id, i.Key AS key, t.Replies AS replies, t.LastActivityAt AS lastActivityAt, t.RepliesRead AS repliesRead,
         t.IsSolved AS solved, i.ReadAt AS readAt, i.Name AS title
@@ -2753,6 +2762,22 @@ export const QUERIES = {
     sql: `SELECT md.Key AS key, mk.Name AS make, md.Name AS model, md.VehicleType AS type FROM VehicleModels md JOIN VehicleMakes mk ON mk.ID = md.VehicleMakeID
       WHERE md.TrashedAt IS NULL ORDER BY mk.Name, md.Name`,
     tables: ['VehicleModels', 'VehicleMakes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Updates (redesign): the software projects and status pages you follow (feeds of kind
+  // Releases or Status page), each with its newest three posts and the start of their text.
+  'updates.list': {
+    sql: `SELECT f.Key AS key, f.Name AS name, f.SourceKind AS kind, f.WebsiteURL AS website, f.FeedURL AS address, f.Status AS status, f.Health AS health,
+        f.LastSuccessAt AS checkedAt, p.Key AS post, p.Name AS title, p.PostURL AS url, p.PublishedAt AS at, p.IsUnread AS unread,
+        substr(coalesce(b.Content, b.Summary, ''), 1, 3000) AS body
+      FROM Feeds f
+      LEFT JOIN (SELECT ID, Key, Name, PostURL, PublishedAt, IsUnread, FeedID, row_number() OVER (PARTITION BY FeedID ORDER BY PublishedAt DESC, ID DESC) AS n
+        FROM Posts WHERE TrashedAt IS NULL AND FeedID IN (SELECT ID FROM Feeds WHERE SourceKind IN ('Releases', 'Status page') AND TrashedAt IS NULL)) p ON p.FeedID = f.ID AND p.n <= 3
+      LEFT JOIN PostBodies b ON b.PostID = p.ID
+      WHERE f.TrashedAt IS NULL AND f.SourceKind IN ('Releases', 'Status page')
+      ORDER BY f.Name COLLATE NOCASE, f.Key, p.PublishedAt DESC`,
+    tables: ['Feeds', 'Posts', 'PostBodies'],
     bind: () => [],
     shape: 'rows',
   },

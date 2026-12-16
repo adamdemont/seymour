@@ -49,7 +49,7 @@ const PICKS = /** @type {Record<string, ['feed' | 'article' | 'topic' | 'page' |
 const KIND = { articles: 'Site', events: 'Calendar', forums: 'Forum', social: 'Account', podcasts: 'Show', videos: 'Channel' };
 const WELL_KNOWN = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/index.xml', '/feed.json'];
 
-/** @typedef {{ url: string, feed: any, result: any, section: string, platform: string | null, following: { key: string, section: string } | null, name?: string }} Found */
+/** @typedef {{ url: string, feed: any, result: any, section: string, platform: string | null, following: { key: string, section: string } | null, name?: string, kind?: string }} Found */
 /** @typedef {Awaited<ReturnType<typeof searchByName>> & { forums: import('./forum-finder.js').NamedForum[], people: Awaited<ReturnType<typeof accountsNamed>> }} Named */
 
 /** Watch a page for changes (6.10; app/AddPageWatch.jsx), loaded when it's chosen. @param {{ onClose: () => void, start?: string }} props */
@@ -76,7 +76,7 @@ function guessByAddressThenContent(url, feed) {
 }
 
 /** The feeds at what was pasted: the address itself, the feeds a page names, then the usual places. @param {string} raw @param {string | null} [section] */
-async function find(raw, section = null) {
+export async function find(raw, section = null) {
   // A YouTube handle on its own ("@name") is its channel's page.
   const handle = /^@[\w.-]{3,}$/.test(raw.trim()) ? `https://www.youtube.com/${raw.trim()}` : null;
   // A calendar as people paste it: webcal, Google Calendar, Meetup; Facebook and Eventbrite say why not.
@@ -131,10 +131,10 @@ export async function followFound(f) {
   const now = Date.now();
   const name = f.name ?? (f.section === 'forums' ? forumName(f.feed.title) || new URL(f.url).hostname.replace(/^www\./, '') : f.feed.title || new URL(f.url).hostname);
   const s = await store.followSource({ section: /** @type {any} */ ({ articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' })[f.section],
-    kind: /** @type {any} */ (KIND)[f.section], name, address: f.url, format: f.feed.format === 'RSS 1.0' ? 'RSS' : f.feed.format, website: f.feed.link ?? undefined,
+    kind: f.kind ?? /** @type {any} */ (KIND)[f.section], name, address: f.url, format: f.feed.format === 'RSS 1.0' ? 'RSS' : f.feed.format, website: f.feed.link ?? undefined,
     platform: f.platform ?? undefined, imageUrl: f.feed.image ?? undefined, now });
   await library.change(s.changes);
-  let added = await storeNew({ key: s.key, section: f.section, kind: /** @type {any} */ (KIND)[f.section], name, address: f.url, platform: f.platform }, f.feed, now);
+  let added = await storeNew({ key: s.key, section: f.section, kind: f.kind ?? /** @type {any} */ (KIND)[f.section], name, address: f.url, platform: f.platform }, f.feed, now);
   await noteChecked(s.key, f.result, now);
   if (f.section === 'events') await refreshEventDates().catch(() => 0);
   // A YouTube channel starts with its newest 50, not only the feed's 15 (best effort).

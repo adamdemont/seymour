@@ -158,6 +158,8 @@ export async function storeNew(source, feed, now = Date.now(), { again = false }
   // An event the calendar changed is stored again: moved, canceled or moved online (7.2.4).
   // A post whose counts or words moved while it's new (9.2).
   const posts = section === 'Social' ? new Map(/** @type {any[]} */ (await library.query('checker.knownPosts', { key: source.key })).map((r) => [r.id, r])) : null;
+  // A status page's incident is stored again when the page updates it, and is unread again (Updates).
+  const incidents = source.kind === 'Status page' ? new Map(/** @type {any[]} */ (await library.query('checker.knownIncidents', { key: source.key })).map((r) => [r.id, r])) : null;
   const events = section === 'Events' ? new Map(/** @type {any[]} */ (await library.query('checker.knownEvents', { key: source.key })).map((r) => [r.id, r])) : null;
   // A forum followed for some of its boards brings only their threads.
   const boards = section === 'Forums' ? boardsOf(source.boards) : null;
@@ -188,6 +190,16 @@ export async function storeNew(source, feed, now = Date.now(), { again = false }
     if (post) {
       const f = postMoved(post, from(item, { now, clean, ...about }), now);
       if (f) try { changes.push((await store.storeFetched({ key: source.key, section }, f, now)).change); } catch (e) { console.warn('Skipped a post', e); }
+      continue;
+    }
+    const incident = item.externalId ? incidents?.get(item.externalId) : null;
+    if (incident) {
+      const f = from(item, { now, clean, ...about });
+      const moved = f && (f.changedAt ? f.changedAt > (incident.changedAt ?? 0) : (f.content ?? null) !== incident.content || (f.summary ?? null) !== incident.summary);
+      if (f && moved) {
+        try { changes.push((await store.storeFetched({ key: source.key, section }, f, now)).change); } catch (e) { console.warn('Skipped an incident', e); }
+        if (incident.readAt) changes.push(...store.markRead(incident.key, null));
+      }
       continue;
     }
     const was = item.externalId ? events?.get(item.externalId) : null;
