@@ -2439,4 +2439,131 @@ CREATE TABLE IF NOT EXISTS PlantCareLogs (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS PlantCareLogsByPlanting ON PlantCareLogs (PlantingID, DoneAt);
 
-PRAGMA user_version = 20;
+-------------------------------------------------------------------------------- Medical and Fitness (Health)
+
+-- Medical (December 16): your medicines, conditions and allergies, measurements, and (in
+-- Appointments, above) your own appointments, with no PetID (commons 1.22.1 Medications,
+-- PersonMedications, MedicationDoses, MedicalConditions, HealthMeasurements). Rows with no
+-- PersonID and no PetID are yours: Seymour's one person has no People row. A medicine named in
+-- a form is made then, keyed by its name. NextRefillDate is Seymour's own until commons has it.
+CREATE TABLE IF NOT EXISTS Medications (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- medicine:<name>
+  Name TEXT NOT NULL,
+  GenericName TEXT,
+  MedicationType TEXT NOT NULL DEFAULT 'Prescription' CHECK (MedicationType IN ('Prescription', 'Over-the-counter', 'Supplement')),
+  Form TEXT CHECK (Form IS NULL OR Form IN ('Tablet', 'Capsule', 'Liquid', 'Injection', 'Topical', 'Inhaler', 'Drops', 'Other')),
+  Strength TEXT,
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  Description TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS PersonMedications (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  PetID INTEGER REFERENCES Pets (ID) ON DELETE SET NULL,
+  MedicationID INTEGER NOT NULL REFERENCES Medications (ID) ON DELETE CASCADE,
+  Dosage TEXT,
+  Frequency TEXT CHECK (Frequency IS NULL OR Frequency IN ('As Needed', 'Daily', 'Twice Daily', 'Three Times Daily', 'Weekly', 'Monthly', 'Other')),
+  Instructions TEXT,
+  StartDate TEXT CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  EndDate TEXT CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  RefillsRemaining INTEGER,
+  Status TEXT NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Paused', 'Stopped')),
+  NextRefillDate TEXT CHECK (NextRefillDate IS NULL OR NextRefillDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS PersonMedicationsByMedication ON PersonMedications (MedicationID);
+CREATE TABLE IF NOT EXISTS MedicationDoses (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonMedicationID INTEGER NOT NULL REFERENCES PersonMedications (ID) ON DELETE CASCADE,
+  ScheduledAt INTEGER,             -- UTC milliseconds
+  TakenAt INTEGER,                 -- UTC milliseconds
+  Status TEXT NOT NULL DEFAULT 'Taken' CHECK (Status IN ('Taken', 'Missed', 'Skipped')),
+  Amount TEXT,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS MedicationDosesByPersonMedication ON MedicationDoses (PersonMedicationID, TakenAt);
+CREATE TABLE IF NOT EXISTS MedicalConditions (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  PetID INTEGER REFERENCES Pets (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  ConditionType TEXT NOT NULL CHECK (ConditionType IN ('Chronic', 'Acute', 'Allergy', 'Injury', 'Mental Health', 'Other')),
+  MedicationID INTEGER REFERENCES Medications (ID) ON DELETE SET NULL,
+  Status TEXT NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Managed', 'Resolved')),
+  Severity TEXT CHECK (Severity IS NULL OR Severity IN ('Mild', 'Moderate', 'Severe')),
+  Reaction TEXT,
+  DiagnosedDate TEXT CHECK (DiagnosedDate IS NULL OR DiagnosedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ResolvedDate TEXT CHECK (ResolvedDate IS NULL OR ResolvedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+-- A blood pressure reading is two rows: the systolic one, and the diastolic one keyed
+-- <systolic key>:dia, measured at the same moment.
+CREATE TABLE IF NOT EXISTS HealthMeasurements (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  PetID INTEGER REFERENCES Pets (ID) ON DELETE SET NULL,
+  MeasurementType TEXT NOT NULL CHECK (MeasurementType IN ('Weight', 'Height', 'Body Fat', 'Blood Pressure Systolic', 'Blood Pressure Diastolic', 'Heart Rate', 'Temperature', 'Blood Glucose', 'Cholesterol', 'Oxygen Saturation', 'Other')),
+  Name TEXT,                       -- for Other
+  Value REAL NOT NULL,
+  Unit TEXT NOT NULL,
+  ReferenceLow REAL,
+  ReferenceHigh REAL,
+  MeasuredAt INTEGER NOT NULL,     -- UTC milliseconds
+  AppointmentID INTEGER REFERENCES Appointments (ID) ON DELETE SET NULL,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS HealthMeasurementsByType ON HealthMeasurements (MeasurementType, MeasuredAt);
+
+-- Fitness (December 16): workouts and sleep (commons 1.22.1 Workouts and SleepLog). Commons
+-- wants a PersonID; with none, the row is yours, as above.
+CREATE TABLE IF NOT EXISTS Workouts (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  Name TEXT,
+  WorkoutType TEXT NOT NULL CHECK (WorkoutType IN ('Running', 'Walking', 'Cycling', 'Swimming', 'Strength', 'Yoga', 'HIIT', 'Sports', 'Other')),
+  StartedAt INTEGER NOT NULL,      -- UTC milliseconds
+  DurationMinutes INTEGER,
+  DistanceMiles REAL,
+  CaloriesBurned INTEGER,
+  AvgHeartRate INTEGER,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS WorkoutsByStart ON Workouts (StartedAt);
+CREATE TABLE IF NOT EXISTS SleepLog (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  SleepStart INTEGER,              -- UTC milliseconds
+  SleepEnd INTEGER NOT NULL,       -- UTC milliseconds
+  Quality INTEGER CHECK (Quality IS NULL OR Quality BETWEEN 1 AND 5),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS SleepLogByEnd ON SleepLog (SleepEnd);
+
+PRAGMA user_version = 21;

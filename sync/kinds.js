@@ -12,6 +12,7 @@ const TABLES = {
   Organizations: 'journal', PersonOrganizations: 'journal', Skills: 'journal', PersonSkills: 'journal', PersonEducation: 'journal', Achievements: 'journal', Certifications: 'journal', PersonCertifications: 'journal', Courses: 'journal', PersonCourses: 'journal', Contacts: 'journal', Interactions: 'journal', RecurringTransactions: 'tasks', VehicleMakes: 'tasks', VehicleModels: 'tasks', Vehicles: 'tasks', OdometerReadings: 'tasks', ServiceRecords: 'tasks', ServiceReminders: 'tasks', FuelLogs: 'tasks', VehicleRegistrations: 'tasks', Homes: 'tasks', Appliances: 'tasks', Brands: 'tasks', Belongings: 'tasks', Recalls: 'tasks', MaintenanceSchedules: 'tasks', MaintenanceLogs: 'tasks',
   Pets: 'journal', Appointments: 'journal', Vaccinations: 'journal',
   Collections: 'tasks', CollectibleItems: 'tasks', Gardens: 'tasks', PlantSpecies: 'tasks', Plantings: 'tasks', PlantCareSchedules: 'tasks', PlantCareLogs: 'tasks',
+  Medications: 'journal', PersonMedications: 'journal', MedicationDoses: 'journal', MedicalConditions: 'journal', HealthMeasurements: 'journal', Workouts: 'journal', SleepLog: 'journal',
   Works: 'reading', WorkParts: 'reading', PersonWorks: 'reading', MovieDetails: 'reading', TVSeriesDetails: 'reading', TVEpisodeDetails: 'reading', WorkReleases: 'reading', WorkAvailability: 'reading',
   Settings: 'settings', SavedPlaces: 'settings', Watches: 'settings', WatchHits: 'settings', JobBoards: 'settings', JobSearches: 'settings', JobApplications: 'tasks', Products: 'settings', Interests: 'settings',
   UpNext: 'reading',

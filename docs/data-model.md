@@ -381,6 +381,14 @@ sync, so it clears everywhere.
   `PlantSpecies` row (keyed `species:<common name>`), both fixed once added; `PlantCareSchedules` (`PlantCareSchedules.IntervalDays`,
   `PlantCareSchedules.NextDueDate`) and `PlantCareLogs` (`PlantCareLogs.DoneAt`; a job done from its schedule is keyed
   `<schedule key>@<day>`) belong to a planting. Typing a new name for a ref makes that row (`create` in `app/RecordsScreen.jsx`).
+  Medical (commons): `PersonMedications` (`PersonMedications.Dosage`, `PersonMedications.Frequency`, `PersonMedications.Status`,
+  Seymour's own `PersonMedications.NextRefillDate` until commons has it) name a `Medications` row (`Medications.Name`,
+  `Medications.MedicationType`, keyed `medicine:<name>`); `MedicationDoses` (`MedicationDoses.TakenAt`, keyed `<medicine key>@<ms>`)
+  log what was taken; `MedicalConditions` (`MedicalConditions.ConditionType`, allergies included) and `HealthMeasurements`
+  (`HealthMeasurements.MeasurementType`, `HealthMeasurements.Value`, `HealthMeasurements.Unit`, `HealthMeasurements.MeasuredAt`; a
+  blood pressure reading's diastolic row is keyed `<systolic key>:dia`). Your own appointments are `Appointments` with no pet.
+  Fitness (commons): `Workouts` (`Workouts.WorkoutType`, `Workouts.StartedAt`, `Workouts.DurationMinutes`, `Workouts.DistanceMiles`)
+  and `SleepLog` (`SleepLog.SleepStart`, `SleepLog.SleepEnd`, `SleepLog.Quality`). Rows with no `PersonID` (and no `PetID`) are yours.
 - `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
   `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).

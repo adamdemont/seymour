@@ -4,7 +4,7 @@
 
 import { F } from './record-fields.js';
 
-const { T, L, C, D, DT, P, W, M, B, U, R } = F;
+const { T, L, C, D, DT, P, W, N, M, B, U, R } = F;
 
 /** @type {Record<string, import('./records.js').TableSpec>} */
 export const TABLES = {
@@ -47,6 +47,35 @@ export const TABLES = {
   } },
   PlantCareLogs: { name: 'CareType', fields: {
     PlantingID: R('Plantings', { required: true }), CareType: C(['Water', 'Fertilize', 'Prune', 'Repot', 'Mist', 'Rotate', 'Spray', 'Observation'], { required: true }), DoneAt: { ...DT, required: true }, Notes: L(), PhotoURL: U,
+  } },
+  // Medical (Health)
+  Medications: { name: 'Name', fields: {
+    Name: T(200, { required: true }), GenericName: T(200), MedicationType: C(['Prescription', 'Over-the-counter', 'Supplement'], { required: true }),
+    Form: C(['Tablet', 'Capsule', 'Liquid', 'Injection', 'Topical', 'Inhaler', 'Drops', 'Other']), Strength: T(80), Description: L(),
+  } },
+  PersonMedications: { name: 'Dosage', fields: {
+    MedicationID: R('Medications', { required: true }), Dosage: T(120), Frequency: C(['As Needed', 'Daily', 'Twice Daily', 'Three Times Daily', 'Weekly', 'Monthly', 'Other']),
+    Instructions: L(1000), StartDate: P, EndDate: P, RefillsRemaining: W(0, 99), Status: C(['Active', 'Paused', 'Stopped'], { required: true }), NextRefillDate: D,
+  } },
+  MedicationDoses: { name: 'Status', fields: {
+    PersonMedicationID: R('PersonMedications', { required: true }), ScheduledAt: DT, TakenAt: DT, Status: C(['Taken', 'Missed', 'Skipped'], { required: true }), Amount: T(120), Notes: L(1000),
+  } },
+  MedicalConditions: { name: 'Name', fields: {
+    Name: T(200, { required: true }), ConditionType: C(['Chronic', 'Acute', 'Allergy', 'Injury', 'Mental Health', 'Other'], { required: true }),
+    Status: C(['Active', 'Managed', 'Resolved'], { required: true }), Severity: C(['Mild', 'Moderate', 'Severe']), Reaction: T(200), DiagnosedDate: P, ResolvedDate: P, Notes: L(),
+  } },
+  HealthMeasurements: { name: 'MeasurementType', fields: {
+    MeasurementType: C(['Weight', 'Height', 'Body Fat', 'Blood Pressure Systolic', 'Blood Pressure Diastolic', 'Heart Rate', 'Temperature', 'Blood Glucose', 'Cholesterol', 'Oxygen Saturation', 'Other'], { required: true }),
+    Name: T(120), Value: { ...N(0, 100000), required: true }, Unit: T(20, { required: true }), ReferenceLow: N(0, 100000), ReferenceHigh: N(0, 100000),
+    MeasuredAt: { ...DT, required: true }, Notes: L(1000),
+  } },
+  // Fitness (Health)
+  Workouts: { name: 'Name', fields: {
+    Name: T(120), WorkoutType: C(['Running', 'Walking', 'Cycling', 'Swimming', 'Strength', 'Yoga', 'HIIT', 'Sports', 'Other'], { required: true }), StartedAt: { ...DT, required: true },
+    DurationMinutes: W(1, 1440), DistanceMiles: N(0, 1000), CaloriesBurned: W(0, 20000), AvgHeartRate: W(20, 250), Notes: L(1000),
+  } },
+  SleepLog: { name: 'SleepEnd', fields: {
+    SleepStart: DT, SleepEnd: { ...DT, required: true }, Quality: W(1, 5), Notes: L(1000),
   } },
 };
 

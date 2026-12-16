@@ -462,6 +462,11 @@ export const QUERIES = {
         UNION ALL SELECT 'Plantings', p.Key, coalesce(p.Nickname, s.CommonName), NULL, p.TrashedAt, 0 FROM Plantings p JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID WHERE p.TrashedAt IS NOT NULL
         UNION ALL SELECT 'PlantCareSchedules', c.Key, c.CareType || ', ' || coalesce(p.Nickname, s.CommonName), NULL, c.TrashedAt, 0 FROM PlantCareSchedules c JOIN Plantings p ON p.ID = c.PlantingID JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID WHERE c.TrashedAt IS NOT NULL
         UNION ALL SELECT 'PlantCareLogs', l.Key, l.CareType || ', ' || coalesce(p.Nickname, s.CommonName), NULL, l.TrashedAt, 0 FROM PlantCareLogs l JOIN Plantings p ON p.ID = l.PlantingID JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID WHERE l.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonMedications', pm.Key, m.Name, NULL, pm.TrashedAt, 0 FROM PersonMedications pm JOIN Medications m ON m.ID = pm.MedicationID WHERE pm.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'MedicalConditions', Key, Name, NULL, TrashedAt, 0 FROM MedicalConditions WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'HealthMeasurements', Key, coalesce(Name, MeasurementType) || ', ' || Value || ' ' || Unit, NULL, TrashedAt, 0 FROM HealthMeasurements WHERE TrashedAt IS NOT NULL AND NOT Key GLOB '*:dia'
+        UNION ALL SELECT 'Workouts', Key, coalesce(Name, WorkoutType), NULL, TrashedAt, 0 FROM Workouts WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'SleepLog', Key, date(SleepEnd / 1000, 'unixepoch'), NULL, TrashedAt, 0 FROM SleepLog WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceSchedules', Key, Name, NULL, TrashedAt, 0 FROM MaintenanceSchedules WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceLogs', Key, Description || ', ' || DoneDate, NULL, TrashedAt, 0 FROM MaintenanceLogs WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'RecurringTransactions', Key, PayeeName, NULL, TrashedAt, 0 FROM RecurringTransactions WHERE TrashedAt IS NOT NULL
@@ -470,7 +475,7 @@ export const QUERIES = {
         UNION ALL SELECT 'Interactions', i.Key, p.Name || ', ' || i.InteractionDate, NULL, i.TrashedAt, 0 FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID WHERE i.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
-      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs'],
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'PersonMedications', 'Medications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog'],
     bind: () => [],
     shape: 'rows',
   },
@@ -537,6 +542,12 @@ export const QUERIES = {
         UNION ALL SELECT 6, 'Plantings', Key FROM Plantings WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'PlantSpecies', Key FROM PlantSpecies WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Gardens', Key FROM Gardens WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'MedicationDoses', Key FROM MedicationDoses WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'PersonMedications', Key FROM PersonMedications WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'MedicalConditions', Key FROM MedicalConditions WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'HealthMeasurements', Key FROM HealthMeasurements WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Workouts', Key FROM Workouts WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'SleepLog', Key FROM SleepLog WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Homes', Key FROM Homes WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'PersonWorks', Key FROM PersonWorks WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'WorkReleases', Key FROM WorkReleases WHERE TrashedAt < ?1
@@ -547,7 +558,7 @@ export const QUERIES = {
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'People', 'Feeds', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'People', 'Feeds', 'Tags', 'Categories'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -2911,6 +2922,64 @@ export const QUERIES = {
   'garden.gardenNames': {
     sql: 'SELECT Key AS key, Name AS name FROM Gardens WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
     tables: ['Gardens'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Medical (redesign): your own medicines (with when you last took each), conditions,
+  // appointments and measurements: rows with no PersonID and no PetID. A blood pressure reading's
+  // diastolic row (<key>:dia) comes with its systolic one.
+  'medical.medicines': {
+    sql: `SELECT pm.Key AS key, m.Key AS MedicationID, m.Name AS MedicineName, m.GenericName, m.MedicationType, m.Strength,
+        pm.Dosage, pm.Frequency, pm.Instructions, pm.StartDate, pm.EndDate, pm.RefillsRemaining, pm.Status, pm.NextRefillDate,
+        (SELECT max(d.TakenAt) FROM MedicationDoses d WHERE d.PersonMedicationID = pm.ID AND d.Status = 'Taken' AND d.TrashedAt IS NULL) AS LastTakenAt
+      FROM PersonMedications pm JOIN Medications m ON m.ID = pm.MedicationID
+      WHERE pm.TrashedAt IS NULL AND m.TrashedAt IS NULL AND pm.PersonID IS NULL AND pm.PetID IS NULL
+      ORDER BY pm.Status = 'Stopped', m.Name COLLATE NOCASE LIMIT 1000`,
+    tables: ['PersonMedications', 'Medications', 'MedicationDoses'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.medicineNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM Medications WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Medications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.conditions': {
+    sql: `SELECT Key AS key, Name, ConditionType, Status, Severity, Reaction, DiagnosedDate, ResolvedDate, Notes
+      FROM MedicalConditions WHERE TrashedAt IS NULL AND PersonID IS NULL AND PetID IS NULL
+      ORDER BY Status = 'Resolved', ConditionType <> 'Allergy', Name COLLATE NOCASE LIMIT 1000`,
+    tables: ['MedicalConditions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.appointments': {
+    sql: `SELECT Key AS key, AppointmentType, Status, ScheduledAt, DurationMinutes, Reason, Notes
+      FROM Appointments WHERE TrashedAt IS NULL AND PersonID IS NULL AND PetID IS NULL ORDER BY ScheduledAt DESC LIMIT 1000`,
+    tables: ['Appointments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.measurements': {
+    sql: `SELECT m.Key AS key, m.MeasurementType, m.Name, m.Value, m.Unit, m.ReferenceLow, m.ReferenceHigh, m.MeasuredAt, m.Notes, d.Value AS Diastolic
+      FROM HealthMeasurements m LEFT JOIN HealthMeasurements d ON d.Key = m.Key || ':dia' AND d.TrashedAt IS NULL
+      WHERE m.TrashedAt IS NULL AND m.PersonID IS NULL AND m.PetID IS NULL AND NOT (m.MeasurementType = 'Blood Pressure Diastolic' AND m.Key GLOB '*:dia')
+      ORDER BY m.MeasuredAt DESC LIMIT 2000`,
+    tables: ['HealthMeasurements'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Fitness (redesign): your workouts and nights of sleep, newest first.
+  'fitness.workouts': {
+    sql: `SELECT Key AS key, Name, WorkoutType, StartedAt, DurationMinutes, DistanceMiles, CaloriesBurned, AvgHeartRate, Notes
+      FROM Workouts WHERE TrashedAt IS NULL AND PersonID IS NULL ORDER BY StartedAt DESC LIMIT 2000`,
+    tables: ['Workouts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'fitness.sleep': {
+    sql: `SELECT Key AS key, SleepStart, SleepEnd, Quality, Notes FROM SleepLog WHERE TrashedAt IS NULL AND PersonID IS NULL ORDER BY SleepEnd DESC LIMIT 2000`,
+    tables: ['SleepLog'],
     bind: () => [],
     shape: 'rows',
   },

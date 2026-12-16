@@ -414,6 +414,43 @@ export const SPEC = {
     groups: { careType: g('CareType'), doneAt: g('DoneAt'), notes: g('Notes'), photoURL: g('PhotoURL'), trash: g('TrashedAt') },
     refs: { PlantingID: 'Plantings' }, parents: ['PlantingID'],
   },
+  // Medical (December 16): medicines, doses, conditions and measurements; your own rows have no PersonID or PetID.
+  Medications: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), genericName: g('GenericName'), medicationType: g('MedicationType'), form: g('Form'), strength: g('Strength'), organizationID: g('OrganizationID'), description: g('Description'), trash: g('TrashedAt') },
+    refs: { OrganizationID: 'Organizations' },
+  },
+  PersonMedications: {
+    key: 'Key', fixed: ['MedicationID', 'CreatedAt'],
+    groups: { personID: g('PersonID'), petID: g('PetID'), dosage: g('Dosage'), frequency: g('Frequency'), instructions: g('Instructions'), startDate: g('StartDate'), endDate: g('EndDate'), refillsRemaining: g('RefillsRemaining'), status: g('Status'), nextRefillDate: g('NextRefillDate'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', PetID: 'Pets', MedicationID: 'Medications' }, parents: ['MedicationID'],
+  },
+  MedicationDoses: {
+    key: 'Key', fixed: ['PersonMedicationID', 'CreatedAt'],
+    groups: { scheduledAt: g('ScheduledAt'), takenAt: g('TakenAt'), status: g('Status'), amount: g('Amount'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { PersonMedicationID: 'PersonMedications' }, parents: ['PersonMedicationID'],
+  },
+  MedicalConditions: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { personID: g('PersonID'), petID: g('PetID'), name: g('Name'), conditionType: g('ConditionType'), medicationID: g('MedicationID'), status: g('Status'), severity: g('Severity'), reaction: g('Reaction'), diagnosedDate: g('DiagnosedDate'), resolvedDate: g('ResolvedDate'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', PetID: 'Pets', MedicationID: 'Medications' },
+  },
+  HealthMeasurements: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { personID: g('PersonID'), petID: g('PetID'), measurementType: g('MeasurementType'), name: g('Name'), value: g('Value'), unit: g('Unit'), reference: g('ReferenceLow', 'ReferenceHigh'), measuredAt: g('MeasuredAt'), appointmentID: g('AppointmentID'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', PetID: 'Pets', AppointmentID: 'Appointments' },
+  },
+  // Fitness (December 16): workouts and sleep; your own rows have no PersonID.
+  Workouts: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { personID: g('PersonID'), name: g('Name'), workoutType: g('WorkoutType'), startedAt: g('StartedAt'), durationMinutes: g('DurationMinutes'), distanceMiles: g('DistanceMiles'), caloriesBurned: g('CaloriesBurned'), avgHeartRate: g('AvgHeartRate'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People' },
+  },
+  SleepLog: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { personID: g('PersonID'), sleep: g('SleepStart', 'SleepEnd'), quality: g('Quality'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People' },
+  },
   // Recalls (December 16): brands, things you own, and the recalls that match them or your vehicles.
   Brands: {
     key: 'Key', fixed: ['OrganizationID', 'CreatedAt'],
@@ -767,4 +804,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Conflicts'];

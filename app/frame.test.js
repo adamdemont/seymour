@@ -4413,6 +4413,110 @@ test('Garden (December 16): a plant makes its species and garden, care done move
   assert.deepEqual(errors, []);
 });
 
+test('Medical (December 16): a medicine typed by name with its kind, a refill coming due, Took it with Undo; an allergy; a blood pressure reading as two numbers', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/medical', { bypassCSP: true }); // bypassed only so axe can run at the end
+  const iso = (/** @type {number} */ days) => page.evaluate((d) => { const x = new Date(); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
+  await page.waitForSelector('.fr-empty:has-text("Medical is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a medicine' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a medicine' });
+  await form.getByLabel(/^Medicine/).fill('Cetirizine');
+  await form.getByLabel(/^Kind/).selectOption({ label: 'Over the counter' });
+  await form.getByLabel(/^Dose/).fill('10 mg');
+  await form.getByLabel(/^Refill by/).fill(await iso(3));
+  await form.getByRole('button', { name: 'Add a medicine' }).click();
+  await page.getByText('Added Cetirizine, 10 mg.').waitFor();
+  const med = page.locator('.fr-records__card', { hasText: 'Cetirizine, 10 mg' });
+  await med.filter({ hasText: 'Over the counter · Daily' }).locator('.fr-records__badge--warn', { hasText: 'Refill by' }).waitFor();
+  const [m] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('medical.medicines'));
+  assert.equal(m.MedicationID, 'medicine:cetirizine');
+  assert.equal(m.MedicationType, 'Over-the-counter', 'the kind is kept on the medicine');
+  await page.locator('.fr-stat', { hasText: 'Refills due' }).filter({ hasText: 'Cetirizine' }).waitFor();
+  await page.locator('.fr-recalls__note', { hasText: 'Lock Seymour' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Medical'), []);
+  // Took it, then Undo; then again.
+  await med.getByRole('button', { name: 'Took it' }).click();
+  await page.getByText('Logged Cetirizine.').waitFor();
+  await med.filter({ hasText: 'Last taken' }).waitFor();
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await med.filter({ hasText: 'Last taken' }).waitFor({ state: 'detached' });
+  await med.getByRole('button', { name: 'Took it' }).click();
+  await med.filter({ hasText: 'Last taken' }).waitFor();
+  // An allergy, severe.
+  await page.locator('.fr-modtabs a', { hasText: 'Conditions' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a condition' }).click();
+  form = page.getByRole('dialog', { name: 'Add a condition' });
+  await form.getByLabel(/^Name/).fill('Penicillin');
+  await form.getByLabel('Severity').selectOption({ label: 'Severe' });
+  await form.getByLabel(/^Reaction/).fill('Hives');
+  await form.getByRole('button', { name: 'Add a condition' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Penicillin' }).filter({ hasText: 'Reaction: Hives' }).locator('.fr-records__badge--bad', { hasText: 'Severe allergy' }).waitFor();
+  // Blood pressure: both numbers in one form; the second is its own row, shown with the first.
+  await page.locator('.fr-modtabs a', { hasText: 'Measurements' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a measurement' }).click();
+  form = page.getByRole('dialog', { name: 'Add a measurement' });
+  assert.equal(await form.getByLabel('Measurement').inputValue(), 'Blood Pressure Systolic');
+  await form.getByLabel(/^Reading/).fill('122');
+  assert.equal(await form.getByRole('button', { name: 'Add a measurement' }).isDisabled(), true, 'both numbers');
+  await form.getByLabel(/^Bottom number/).fill('79');
+  await form.getByRole('button', { name: 'Add a measurement' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Blood pressure: 122/79 mmHg' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Blood pressure' }).filter({ hasText: '122/79' }).waitFor();
+  const rows = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('medical.measurements'));
+  assert.equal(rows.length, 1);
+  // A weight, in pounds, without a unit typed.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a measurement' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a measurement' });
+  await form.getByLabel('Measurement').selectOption({ label: 'Weight' });
+  assert.equal(await form.getByLabel(/^Bottom number/).count(), 0, 'one number for a weight');
+  await form.getByLabel(/^Reading/).fill('171.4');
+  await form.getByRole('button', { name: 'Add a measurement' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Weight: 171.4 lb' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Medical, Measurements'), []);
+  // Changing the blood pressure reading changes both numbers.
+  await page.locator('.fr-records__card', { hasText: 'Blood pressure' }).getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change measurement' });
+  assert.equal(await form.getByLabel(/^Bottom number/).inputValue(), '79');
+  await form.getByLabel(/^Bottom number/).fill('77');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Blood pressure: 122/77 mmHg' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('Fitness (December 16): a run with its pace, Again with Undo, a night of sleep from last night', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/fitness', { bypassCSP: true }); // bypassed only so axe can run at the end
+  await page.waitForSelector('.fr-empty:has-text("Fitness is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a workout' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a workout' });
+  await form.getByLabel('Kind').selectOption({ label: 'Run' });
+  await form.getByLabel(/^Name/).fill('River loop');
+  await form.getByLabel('How long (minutes)').fill('32');
+  await form.getByLabel('Distance (miles)').fill('3.2');
+  await form.getByRole('button', { name: 'Add a workout' }).click();
+  const run = page.locator('.fr-records__card', { hasText: 'River loop' });
+  await run.filter({ hasText: 'Run' }).filter({ hasText: '32 min · 3.2 miles · 10:00 per mile' }).waitFor();
+  await page.getByText('1 workout in the last 7 days, 32 min.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Fitness'), []);
+  await run.first().getByRole('button', { name: 'Again' }).click();
+  await page.getByText('Logged River loop again, now.').waitFor();
+  await page.getByText('2 workouts in the last 7 days, 1 h 4 min.').waitFor();
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.getByText('1 workout in the last 7 days, 32 min.').waitFor();
+  // Sleep: last night is filled in.
+  await page.locator('.fr-modtabs a', { hasText: 'Sleep' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a night' }).click();
+  form = page.getByRole('dialog', { name: 'Add a night' });
+  assert.match(await form.getByLabel('Went to sleep').inputValue(), /T23:00$/);
+  assert.match(await form.getByLabel('Woke up').inputValue(), /T07:00$/);
+  await form.getByLabel(/^How well/).fill('4');
+  await form.getByRole('button', { name: 'Add a night' }).click();
+  await page.locator('.fr-records__card', { hasText: '8 h,' }).filter({ hasText: 'Slept 4 of 5' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Average night' }).filter({ hasText: '8 h' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Fitness, Sleep'), []);
+  assert.deepEqual(errors, []);
+});
+
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/watches');
   await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');
@@ -8854,7 +8958,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -9283,7 +9387,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];

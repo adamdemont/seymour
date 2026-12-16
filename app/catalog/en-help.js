@@ -35,6 +35,8 @@ export default {
   'frame.help.about.recalls': 'Safety recalls for your vehicles and the things you own, checked against NHTSA and CPSC once a day, with what to do in plain words.',
   'frame.help.about.collections': 'What you collect and where each item is kept, with what you sold or gave away.',
   'frame.help.about.garden': 'What you grow, its care schedule, and when it should be ready.',
+  'frame.help.about.medical': 'Your medicines, allergies, appointments and measurements, ready for your next doctor visit.',
+  'frame.help.about.fitness': 'Your workouts and sleep, over weeks, not just today.',
   'frame.help.about.pets': 'Your pets, their vaccines with what’s due next, and their vet visits.',
   'frame.help.about.updates': 'New versions of the software you use, and incidents on the status pages of services you rely on.',
   'frame.help.about.civic': 'Who represents you in Congress: your two senators and your representative, with how to reach each and their news to follow.',

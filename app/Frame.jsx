@@ -43,6 +43,8 @@ const MaintenanceScreen = lazyScreen(() => import('./screens/Maintenance.jsx').t
 const WatchlistScreen = lazyScreen(() => import('./screens/Watchlist.jsx').then((m) => m.WatchlistScreen), ['watchlist']);
 const CollectionsScreen = lazyScreen(() => import('./records/collections.jsx').then((m) => m.CollectionsScreen), ['collections']);
 const GardenScreen = lazyScreen(() => import('./records/garden.jsx').then((m) => m.GardenScreen), ['garden']);
+const MedicalScreen = lazyScreen(() => import('./records/medical.jsx').then((m) => m.MedicalScreen), ['medical']);
+const FitnessScreen = lazyScreen(() => import('./records/fitness.jsx').then((m) => m.FitnessScreen), ['fitness']);
 const PetsScreen = lazyScreen(() => import('./records/pets.jsx').then((m) => m.PetsScreen), ['pets']);
 const UpdatesScreen = lazyScreen(() => import('./screens/Updates.jsx').then((m) => m.UpdatesScreen), ['updates']);
 const CivicScreen = lazyScreen(() => import('./screens/Civic.jsx').then((m) => m.CivicScreen), ['civic']);
@@ -320,6 +322,8 @@ function Screen() {
     case 'civic': return <CivicScreen />;
     case 'updates': return <UpdatesScreen />;
     case 'pets': return <PetsScreen />;
+    case 'fitness': return <FitnessScreen />;
+    case 'medical': return <MedicalScreen />;
     case 'garden': return <GardenScreen />;
     case 'collections': return <CollectionsScreen />;
     case 'documents': return <DocumentsScreen key={route.value.params.tab ?? ''} />;

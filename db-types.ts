@@ -590,6 +590,36 @@ export interface HabitDaysRow {
   CreatedAt: number;
 }
 
+/** HealthMeasurements. Vitals and lab values, each with its own unit. */
+export interface HealthMeasurementsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** Links to Pets. */
+  PetID: number | null;
+  /** Options: Weight, Height, Body Fat, Blood Pressure Systolic, Blood Pressure Diastolic, Heart Rate, Temperature, Blood Glucose, Cholesterol, Oxygen Saturation, Other. */
+  MeasurementType: string;
+  /** For Other. */
+  Name: string | null;
+  Value: number;
+  Unit: string;
+  ReferenceLow: number | null;
+  ReferenceHigh: number | null;
+  /** UTC milliseconds since 1970. */
+  MeasuredAt: number;
+  /** Links to Appointments. */
+  AppointmentID: number | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** HighlightCards. */
 export interface HighlightCardsRow {
   HighlightID: number;
@@ -958,6 +988,85 @@ export interface MaintenanceSchedulesRow {
   UpdatedAt: number;
 }
 
+/** MedicalConditions. Including allergies and injuries. */
+export interface MedicalConditionsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** Links to Pets. */
+  PetID: number | null;
+  Name: string;
+  /** Options: Chronic, Acute, Allergy, Injury, Mental Health, Other. */
+  ConditionType: string;
+  /** Links to Medications. Allergen. */
+  MedicationID: number | null;
+  /** Options: Active, Managed, Resolved. */
+  Status: string;
+  /** Options: Mild, Moderate, Severe. */
+  Severity: string | null;
+  Reaction: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  DiagnosedDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ResolvedDate: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** MedicationDoses. Doses taken or missed, for adherence tracking. */
+export interface MedicationDosesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to PersonMedications. */
+  PersonMedicationID: number;
+  /** UTC milliseconds since 1970. */
+  ScheduledAt: number | null;
+  /** UTC milliseconds since 1970. */
+  TakenAt: number | null;
+  /** Options: Taken, Missed, Skipped. */
+  Status: string;
+  /** If different from the usual dosage. */
+  Amount: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Medications. Catalog. */
+export interface MedicationsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  GenericName: string | null;
+  /** Options: Prescription, Over-the-counter, Supplement. */
+  MedicationType: string;
+  /** Options: Tablet, Capsule, Liquid, Injection, Topical, Inhaler, Drops, Other. */
+  Form: string | null;
+  Strength: string | null;
+  /** Links to Organizations. Manufacturer. */
+  OrganizationID: number | null;
+  Description: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** MovieDetails. */
 export interface MovieDetailsRow {
   ID: number;
@@ -1225,6 +1334,37 @@ export interface PersonIdentitiesRow {
   Value: string;
   FeedID: number | null;
   Answer: string;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** PersonMedications. Reminders for doses and refills are Tasks. */
+export interface PersonMedicationsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** Links to Pets. */
+  PetID: number | null;
+  /** Links to Medications. */
+  MedicationID: number;
+  Dosage: string | null;
+  /** Options: As Needed, Daily, Twice Daily, Three Times Daily, Weekly, Monthly, Other. */
+  Frequency: string | null;
+  Instructions: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  StartDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  EndDate: string | null;
+  RefillsRemaining: number | null;
+  /** Options: Active, Paused, Stopped. */
+  Status: string;
+  NextRefillDate: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
   /** UTC milliseconds since 1970. */
@@ -1933,6 +2073,28 @@ export interface SkillsRow {
   UpdatedAt: number;
 }
 
+/** SleepLog. */
+export interface SleepLogRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** UTC milliseconds since 1970. */
+  SleepStart: number | null;
+  /** UTC milliseconds since 1970. */
+  SleepEnd: number;
+  /** 1–5. */
+  Quality: number | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** SyncApplied. */
 export interface SyncAppliedRow {
   DeviceID: string;
@@ -2579,6 +2741,31 @@ export interface WorkReleasesRow {
   UpdatedAt: number;
 }
 
+/** Workouts. Miles and pounds, shown per the unit_system setting. */
+export interface WorkoutsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  Name: string | null;
+  /** Options: Running, Walking, Cycling, Swimming, Strength, Yoga, HIIT, Sports, Other. */
+  WorkoutType: string;
+  /** UTC milliseconds since 1970. */
+  StartedAt: number;
+  DurationMinutes: number | null;
+  DistanceMiles: number | null;
+  CaloriesBurned: number | null;
+  AvgHeartRate: number | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Works. One row per work; its medium's detail table holds the rest (the app keeps the detail table matching WorkType). */
 export interface WorksRow {
   ID: number;
@@ -2642,6 +2829,7 @@ export interface Tables {
   Gardens: GardensRow;
   Goals: GoalsRow;
   HabitDays: HabitDaysRow;
+  HealthMeasurements: HealthMeasurementsRow;
   HighlightCards: HighlightCardsRow;
   HighlightTags: HighlightTagsRow;
   Highlights: HighlightsRow;
@@ -2661,6 +2849,9 @@ export interface Tables {
   Logs: LogsRow;
   MaintenanceLogs: MaintenanceLogsRow;
   MaintenanceSchedules: MaintenanceSchedulesRow;
+  MedicalConditions: MedicalConditionsRow;
+  MedicationDoses: MedicationDosesRow;
+  Medications: MedicationsRow;
   MovieDetails: MovieDetailsRow;
   MutedWords: MutedWordsRow;
   OdometerReadings: OdometerReadingsRow;
@@ -2672,6 +2863,7 @@ export interface Tables {
   PersonDocuments: PersonDocumentsRow;
   PersonEducation: PersonEducationRow;
   PersonIdentities: PersonIdentitiesRow;
+  PersonMedications: PersonMedicationsRow;
   PersonOrganizations: PersonOrganizationsRow;
   PersonSkills: PersonSkillsRow;
   PersonWorks: PersonWorksRow;
@@ -2702,6 +2894,7 @@ export interface Tables {
   ServiceReminders: ServiceRemindersRow;
   Settings: SettingsRow;
   Skills: SkillsRow;
+  SleepLog: SleepLogRow;
   SyncApplied: SyncAppliedRow;
   SyncClock: SyncClockRow;
   SyncHeld: SyncHeldRow;
@@ -2743,5 +2936,6 @@ export interface Tables {
   WorkCache: WorkCacheRow;
   WorkParts: WorkPartsRow;
   WorkReleases: WorkReleasesRow;
+  Workouts: WorkoutsRow;
   Works: WorksRow;
 }

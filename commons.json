@@ -196,6 +196,18 @@
       "hash": "e8e597e2daf164ca",
       "omitted": []
     },
+    "HealthMeasurements": {
+      "group": "health",
+      "hash": "2d82ac50318e8fbf",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Highlights": {
       "group": "content",
       "hash": "1411aec203886725",
@@ -304,6 +316,41 @@
         "msTimes": true
       }
     },
+    "MedicalConditions": {
+      "group": "health",
+      "hash": "e69fef4bd6a8d26c",
+      "omitted": [
+        "UserID",
+        "AnatomyID",
+        "FoodID",
+        "DiagnosedByDoctorID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "MedicationDoses": {
+      "group": "health",
+      "hash": "ef2d161664cf0328",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Medications": {
+      "group": "health",
+      "hash": "54d76f0b7ede4334",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "MovieDetails": {
       "group": "entertainment",
       "hash": "60209507e16dcb7b",
@@ -381,6 +428,20 @@
       "group": "education",
       "hash": "e113524ae4e4e8b1",
       "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonMedications": {
+      "group": "health",
+      "hash": "b9496276139b3219",
+      "omitted": [
+        "UserID",
+        "PrescribedByDoctorID",
+        "PharmacyEstablishmentID"
+      ],
       "options": {
         "keys": true,
         "trash": true,
@@ -603,6 +664,18 @@
         "msTimes": true
       }
     },
+    "SleepLog": {
+      "group": "health",
+      "hash": "d6d4e8814273d3de",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Tags": {
       "group": "taxonomy",
       "hash": "154549d293779eb6",
@@ -729,6 +802,19 @@
       "hash": "8c4c44b84907c3ac",
       "omitted": [
         "CountryID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Workouts": {
+      "group": "health",
+      "hash": "39638191d8ab85bc",
+      "omitted": [
+        "UserID",
+        "EstablishmentID"
       ],
       "options": {
         "keys": true,

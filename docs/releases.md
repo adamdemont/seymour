@@ -8,7 +8,7 @@ done, then here.
 
 - **Modules**, in one-word groups from Career to Travel: turn on only the ones you want in
   Modules. New ones: Documents, Lists, Résumé, Schools, Courses, Contacts, Bills, Vehicles,
-  Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections and Garden. Each keeps its rows on your devices and syncs them like
+  Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections, Garden, Medical and Fitness. Each keeps its rows on your devices and syncs them like
   everything else.
 - **Watchlist** replaces Movies and shows: series and their episodes come from TVmaze and
   movies and their release dates from Wikidata, with no key and no pictures loaded from
@@ -40,6 +40,11 @@ done, then here.
 - **Garden**: what you grow and when it needs water, food or pruning. **Done** logs the care
   and sets the next date; plants show when they should be ready and whether they're toxic to
   pets. See [Garden](../app/public/help/garden.html).
+- **Medical**: your medicines and refills, allergies and conditions, appointments, and
+  readings like blood pressure and weight with a line of recent ones. **Took it** logs a dose.
+  Seymour shows what you wrote and never rates a reading. See [Medical](../app/public/help/medical.html).
+- **Fitness**: workouts with pace per mile, and sleep with your average night. **Again** logs
+  a routine workout in a tap. See [Fitness](../app/public/help/fitness.html).
 - **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance,
   Watchlist and Recalls' Belongings have a Table view beside their tabs. Click values to change them, then click
   anywhere outside the table to save them all, with Undo. See
