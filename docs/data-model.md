@@ -369,6 +369,13 @@ sync, so it clears everywhere.
   for a vehicle (`Recalls.VehicleID`, from NHTSA, kept as found) or a thing (`Recalls.BelongingID`, from CPSC, kept only once you say
   whether it's yours), keyed `recall:<source>:<campaign>:<vehicle or thing key>`. `Appliances.BrandID` and `Appliances.BelongingID`
   are commons links not used yet. What CPSC offers for a brand is kept on each device only, until the next day's check.
+- Records modules (December 16) write their tables through one checked layer (`db/v2/records.js`, fields listed in
+  `db/v2/record-tables.js`) and share one screen (`app/RecordsScreen.jsx`). Pets (commons): `Pets` (`Pets.Name`,
+  `Pets.Species`, `Pets.Breed`, `Pets.Birthdate`, `Pets.DeathDate`, `Pets.MicrochipID`); `Vaccinations` (`Vaccinations.VaccineName`,
+  `Vaccinations.DateGiven`, `Vaccinations.NextDueDate`) and `Appointments` (`Appointments.AppointmentType`, `Appointments.Status`,
+  `Appointments.ScheduledAt`) belong to a pet (`Vaccinations.PetID`, `Appointments.PetID`), a person (`Vaccinations.PersonID`), or,
+  with neither, to you (commons wants exactly one; Seymour's one person has no `People` row). A vaccine's next due date is its
+  latest dose's.
 - `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
   `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).

@@ -93,12 +93,16 @@ const PATHS = {
   image: <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5-9 9" /></>,
 };
 
+/** Sections drawn with a Lucide icon: the section's name, and the icon's (records modules, December 16). */
+export const SECTION_ICONS = /** @type {Record<string, string>} */ ({ pets: 'paw' });
+
 /** @param {{ name: string, class?: string }} props */
 export function Icon({ name, class: cls = '' }) {
   const own = PATHS[name];
+  const lucide = LUCIDE[name] ?? LUCIDE[SECTION_ICONS[name] ?? ''];
   return (
     <svg class={`fr-icon ${cls}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      {own ?? (LUCIDE[name] ?? []).map(([tag, attrs], i) => h(tag, { key: i, ...attrs }))}
+      {own ?? (lucide ?? []).map(([tag, attrs], i) => h(tag, { key: i, ...attrs }))}
     </svg>
   );
 }

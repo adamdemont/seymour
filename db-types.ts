@@ -76,6 +76,32 @@ export interface AppliedRequestsRow {
   At: number;
 }
 
+/** Appointments. */
+export interface AppointmentsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** Links to Pets. */
+  PetID: number | null;
+  /** Options: Checkup, Dental Cleaning, Eye Exam, Specialist, Urgent Care, Emergency, Telehealth, Therapy, Lab Work, Vaccination, Vet Visit, Grooming, Other. */
+  AppointmentType: string;
+  /** Options: Scheduled, Completed, Cancelled, Rescheduled, No-show. */
+  Status: string;
+  /** UTC milliseconds since 1970. */
+  ScheduledAt: number;
+  DurationMinutes: number | null;
+  Reason: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** ArticleDetails. */
 export interface ArticleDetailsRow {
   PostID: number;
@@ -1223,6 +1249,36 @@ export interface PersonWorksRow {
   UpdatedAt: number;
 }
 
+/** Pets. Household pets (used by Health and pet insurance). */
+export interface PetsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  /** Options: Dog, Cat, Bird, Fish, Rabbit, Reptile, Horse, Other. */
+  Species: string;
+  Breed: string | null;
+  /** Options: Male, Female, Unknown. */
+  Sex: string | null;
+  /** 0 or 1. */
+  IsSpayedNeutered: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  Birthdate: string | null;
+  /** Older form: new apps put a year-only date in Birthdate (e.g. 1985). */
+  BirthYear: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  DeathDate: string | null;
+  MicrochipID: string | null;
+  PhotoImageURL: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** PostBodies. */
 export interface PostBodiesRow {
   PostID: number;
@@ -2070,6 +2126,32 @@ export interface UpNextRow {
   CreatedAt: number;
 }
 
+/** Vaccinations. */
+export interface VaccinationsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** Links to Pets. */
+  PetID: number | null;
+  VaccineName: string;
+  DoseNumber: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  DateGiven: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  NextDueDate: string | null;
+  /** Links to Appointments. */
+  AppointmentID: number | null;
+  LotNumber: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** VehicleMakes. */
 export interface VehicleMakesRow {
   ID: number;
@@ -2366,6 +2448,7 @@ export interface Tables {
   Appliances: AppliancesRow;
   ApplicationStatusHistory: ApplicationStatusHistoryRow;
   AppliedRequests: AppliedRequestsRow;
+  Appointments: AppointmentsRow;
   ArticleDetails: ArticleDetailsRow;
   Belongings: BelongingsRow;
   Brands: BrandsRow;
@@ -2419,6 +2502,7 @@ export interface Tables {
   PersonOrganizations: PersonOrganizationsRow;
   PersonSkills: PersonSkillsRow;
   PersonWorks: PersonWorksRow;
+  Pets: PetsRow;
   PostBodies: PostBodiesRow;
   PostDetails: PostDetailsRow;
   PostTags: PostTagsRow;
@@ -2470,6 +2554,7 @@ export interface Tables {
   TotalsTag: TotalsTagRow;
   UndoRows: UndoRowsRow;
   UpNext: UpNextRow;
+  Vaccinations: VaccinationsRow;
   VehicleMakes: VehicleMakesRow;
   VehicleModels: VehicleModelsRow;
   VehicleRegistrations: VehicleRegistrationsRow;

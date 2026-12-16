@@ -2076,3 +2076,17 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-updates__what { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .fr-updates__what legend { padding: 0; margin-bottom: 4px; }
 .fr-updates__error { grid-column: 1 / -1; color: var(--danger); }
+/* Records modules (app/RecordsScreen.jsx): a card's edge and badges say its state. */
+.fr-records__name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.fr-records__card--bad { border-left-color: var(--danger); }
+.fr-records__card--warn { border-left-color: var(--warn); }
+.fr-records__card--ok { border-left-color: var(--ok, var(--g)); }
+.fr-records__badge--bad { color: var(--ink); background: color-mix(in srgb, var(--danger) 24%, var(--surface)); }
+.fr-records__badge--warn { color: var(--ink); background: color-mix(in srgb, var(--warn) 24%, var(--surface)); }
+.fr-records__badge--ok { background: var(--ok-soft); color: var(--ink); }
+.fr-records__badge--going { color: var(--accent-text); }
+.fr-records__stats { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); max-width: 680px; }
+.fr-records__note { display: block; font: 400 0.8rem/1.3 var(--font-ui); color: var(--muted); margin-top: 2px; }
+.fr-records__text { white-space: pre-line; }
+.fr-records__long { min-height: 4.5em; resize: vertical; }
+.fr-records__error { grid-column: 1 / -1; color: var(--danger); }

@@ -70,6 +70,8 @@ const PATTERNS = [
   ['/civic', 'civic'],
   ['/updates', 'updates'],
   ['/updates/:tab', 'updates'],
+  ['/pets', 'pets'],
+  ['/pets/:tab', 'pets'],
   ['/cat/:cat', 'category'],
   ['/tag/:tag', 'tag'],
   ['/unfiled', 'unfiled'],

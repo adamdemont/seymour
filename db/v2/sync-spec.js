@@ -364,6 +364,21 @@ export const SPEC = {
     groups: { what: g('ApplianceType', 'BrandID', 'ModelNumber', 'SerialNumber', 'InstalledDate'), belonging: g('BelongingID'), manual: g('ManualURL'), filter: g('FilterSize'), notes: g('Notes'), trash: g('TrashedAt') },
     refs: { HomeID: 'Homes', BrandID: 'Brands', BelongingID: 'Belongings' }, parents: ['HomeID'],
   },
+  // Pets (December 16): pets, and vaccines and visits (a pet's, a person's, or yours).
+  Pets: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), about: g('Species', 'Breed', 'Sex', 'IsSpayedNeutered'), dates: g('Birthdate', 'BirthYear', 'DeathDate'), chip: g('MicrochipID'), photo: g('PhotoImageURL'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  Appointments: {
+    key: 'Key', fixed: ['PersonID', 'PetID', 'CreatedAt'],
+    groups: { what: g('AppointmentType', 'Reason'), status: g('Status'), when: g('ScheduledAt', 'DurationMinutes'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', PetID: 'Pets' }, parents: ['PetID'],
+  },
+  Vaccinations: {
+    key: 'Key', fixed: ['PersonID', 'PetID', 'CreatedAt'],
+    groups: { what: g('VaccineName', 'DoseNumber', 'LotNumber'), given: g('DateGiven'), due: g('NextDueDate'), visit: g('AppointmentID'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', PetID: 'Pets', AppointmentID: 'Appointments' }, parents: ['PetID'],
+  },
   // Recalls (December 16): brands, things you own, and the recalls that match them or your vehicles.
   Brands: {
     key: 'Key', fixed: ['OrganizationID', 'CreatedAt'],
@@ -717,4 +732,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Recalls', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Conflicts'];

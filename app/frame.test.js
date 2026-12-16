@@ -4220,6 +4220,88 @@ test('Updates (December 16): off until turned on; a status page found from its a
   assert.deepEqual(errors, []);
 });
 
+test('Pets (December 16): a pet, a vaccine coming due that is given again on its interval, a visit marked done; a table edit; delete with Undo', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/pets', { bypassCSP: true }); // bypassed only so axe can run at the end
+  const iso = (/** @type {number} */ days) => page.evaluate((d) => { const x = new Date(); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
+  await page.waitForSelector('.fr-empty:has-text("Pets is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No pets yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a pet' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a pet' });
+  assert.equal(await form.getByRole('button', { name: 'Add a pet' }).isDisabled(), true, 'a name first');
+  await form.getByLabel('Name').fill('Biscuit');
+  await form.getByLabel('Born').fill('2021-04');
+  await form.getByRole('button', { name: 'Add a pet' }).click();
+  await page.getByText('Added Biscuit.').waitFor();
+  await page.locator('.fr-records__card', { hasText: 'Biscuit' }).filter({ hasText: /Dog · \d+ years old/ }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Pets'), []);
+  // A vaccine given a year ago, due in 20 days.
+  await page.locator('.fr-modtabs a', { hasText: 'Vaccines' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a vaccine' }).click();
+  form = page.getByRole('dialog', { name: 'Add a vaccine' });
+  await form.locator('select').first().selectOption({ label: 'Biscuit' });
+  await form.getByLabel(/^Vaccine/).fill('Rabies');
+  await form.getByLabel('Given').fill(await iso(-345));
+  await form.getByLabel('Next due').fill(await iso(20));
+  await form.getByRole('button', { name: 'Add a vaccine' }).click();
+  const rabies = page.locator('.fr-records__card', { hasText: 'Rabies, Biscuit' });
+  await rabies.filter({ has: page.locator('.fr-records__badge--warn') }).waitFor();
+  await page.getByText('Your 1 pet. One vaccine is due soon or overdue.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Pets' }).first().click();
+  await page.locator('.fr-records__card', { hasText: 'Biscuit' }).locator('.fr-records__badge--warn').waitFor();
+  await page.locator('.fr-stat', { hasText: 'Vaccines due soon' }).filter({ hasText: 'Biscuit' }).waitFor();
+  // Given today: the next dose, due the same 365 days on; the earlier one is marked so.
+  await page.locator('.fr-modtabs a', { hasText: 'Vaccines' }).click();
+  await rabies.getByRole('button', { name: 'Given today' }).click();
+  await page.getByText('Logged Rabies for Biscuit today.').waitFor();
+  const next = await iso(365);
+  const rows = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('pets.vaccines'));
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].NextDueDate, next, 'due a year on, as before');
+  assert.equal(rows[0].IsLatest, 1);
+  await page.locator('.fr-records__card', { hasText: 'Earlier dose' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Pets, Vaccines'), []);
+  // A visit today, marked done.
+  await page.locator('.fr-modtabs a', { hasText: 'Visits' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a visit' }).click();
+  form = page.getByRole('dialog', { name: 'Add a visit' });
+  await form.locator('select').first().selectOption({ label: 'Biscuit' });
+  await form.getByLabel('When').fill(`${await iso(0)}T23:30`);
+  await form.getByLabel('Reason').fill('Yearly checkup');
+  await form.getByRole('button', { name: 'Add a visit' }).click();
+  const visit = page.locator('.fr-records__card', { hasText: 'Vet visit, Biscuit' });
+  await visit.filter({ hasText: 'Upcoming' }).filter({ hasText: 'Yearly checkup' }).waitFor();
+  await visit.getByRole('button', { name: 'Mark done' }).click();
+  await visit.filter({ hasText: 'Done' }).waitFor();
+  // The Pets table: a breed typed in place, saved by a click outside.
+  await page.locator('.fr-modtabs a', { hasText: 'Pets' }).first().click();
+  await page.getByRole('group', { name: 'Show as' }).getByRole('button', { name: 'Table' }).click();
+  const table = page.getByRole('table', { name: /Pets, as a table/ });
+  await table.getByRole('button', { name: /^Breed for Biscuit/ }).click();
+  await table.getByRole('textbox', { name: 'Breed for Biscuit' }).fill('Beagle');
+  await page.locator('.fr-screen h1').click();
+  await page.waitForSelector('.fr-toast:has-text("Saved 1 change.")');
+  assert.deepEqual(await axeFinds(page, 'Pets table'), []);
+  await page.getByRole('group', { name: 'Show as' }).getByRole('button', { name: 'List' }).click();
+  const card = page.locator('.fr-records__card', { hasText: 'Biscuit' });
+  await card.filter({ hasText: 'Dog, Beagle' }).waitFor();
+  // Change opens the same form, filled in.
+  await card.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change pet' });
+  assert.equal(await form.getByLabel('Breed').inputValue(), 'Beagle');
+  await form.getByLabel('Notes').fill('Loves the beach.');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await card.filter({ hasText: 'Loves the beach.' }).waitFor();
+  // Delete, with Undo.
+  await card.getByRole('button', { name: 'Delete' }).click();
+  await card.locator('.fr-confirm').getByRole('button', { name: 'Delete' }).click();
+  await page.getByText('Biscuit went to the Trash.').waitFor();
+  await page.waitForSelector('.fr-empty:has-text("No pets yet")');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Biscuit' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/watches');
   await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');
@@ -8661,7 +8743,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -9090,7 +9172,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];

@@ -8,7 +8,7 @@ done, then here.
 
 - **Modules**, in one-word groups from Career to Travel: turn on only the ones you want in
   Modules. New ones: Documents, Lists, Résumé, Schools, Courses, Contacts, Bills, Vehicles,
-  Maintenance, Watchlist, Recalls, Civic and Updates. Each keeps its rows on your devices and syncs them like
+  Maintenance, Watchlist, Recalls, Civic, Updates and Pets. Each keeps its rows on your devices and syncs them like
   everything else.
 - **Watchlist** replaces Movies and shows: series and their episodes come from TVmaze and
   movies and their release dates from Wikidata, with no key and no pictures loaded from
@@ -31,6 +31,9 @@ done, then here.
   Seymour does too. Releases shows each project's newest version, marked Security or
   Pre-release when its notes say so. Type a GitHub project as owner/name, or paste any
   releases feed. See [Updates](../app/public/help/updates.html).
+- **Pets**: your pets, their vaccines and their vet visits. A vaccine due in the next 30 days
+  or overdue is marked on the pet's card; **Given today** logs the next dose and sets its next
+  date the same time ahead as before. See [Pets](../app/public/help/pets.html).
 - **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance,
   Watchlist and Recalls' Belongings have a Table view beside their tabs. Click values to change them, then click
   anywhere outside the table to save them all, with Undo. See

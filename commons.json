@@ -33,6 +33,22 @@
       "hash": "ed5f947a6b366571",
       "omitted": []
     },
+    "Appointments": {
+      "group": "health",
+      "hash": "e3805b2f3ee60f94",
+      "omitted": [
+        "UserID",
+        "DoctorID",
+        "EstablishmentID",
+        "InsurancePolicyID",
+        "TransactionID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Belongings": {
       "group": "home",
       "hash": "050e681d8730f122",
@@ -366,6 +382,18 @@
         "msTimes": true
       }
     },
+    "Pets": {
+      "group": "people",
+      "hash": "999bf6c11c117b69",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Posts": {
       "group": "feeds",
       "hash": "c62fea8525dc5b9d",
@@ -537,6 +565,19 @@
       "group": "entertainment",
       "hash": "8f489f95a26d59e1",
       "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Vaccinations": {
+      "group": "health",
+      "hash": "0d25cd392bc140db",
+      "omitted": [
+        "UserID",
+        "EstablishmentID"
+      ],
       "options": {
         "keys": true,
         "trash": true,

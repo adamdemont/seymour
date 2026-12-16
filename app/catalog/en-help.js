@@ -33,6 +33,7 @@ export default {
   'frame.help.about.watches': 'What Seymour is watching for you: new titles with words you pick, and weather warnings for your places. Each tells you once, while Seymour is open.',
   'frame.help.about.watchlist': 'Movies and television in one list: what you’re watching, what you want to see, where you are in each show, and new episodes and release dates coming up.',
   'frame.help.about.recalls': 'Safety recalls for your vehicles and the things you own, checked against NHTSA and CPSC once a day, with what to do in plain words.',
+  'frame.help.about.pets': 'Your pets, their vaccines with what’s due next, and their vet visits.',
   'frame.help.about.updates': 'New versions of the software you use, and incidents on the status pages of services you rely on.',
   'frame.help.about.civic': 'Who represents you in Congress: your two senators and your representative, with how to reach each and their news to follow.',
   'frame.help.about.maintenance': 'Upkeep for your home: what’s due next, what was done and what it cost, and your appliances with their filter sizes and manuals.',

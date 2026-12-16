@@ -452,6 +452,9 @@ export const QUERIES = {
         UNION ALL SELECT 'Homes', Key, Name, NULL, TrashedAt, 0 FROM Homes WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Appliances', Key, ApplianceType, NULL, TrashedAt, 0 FROM Appliances WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Belongings', Key, Name, NULL, TrashedAt, 0 FROM Belongings WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Pets', Key, Name, NULL, TrashedAt, 0 FROM Pets WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Vaccinations', v.Key, v.VaccineName || coalesce(', ' || p.Name, ''), NULL, v.TrashedAt, 0 FROM Vaccinations v LEFT JOIN Pets p ON p.ID = v.PetID WHERE v.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Appointments', a.Key, a.AppointmentType || coalesce(', ' || p.Name, ''), NULL, a.TrashedAt, 0 FROM Appointments a LEFT JOIN Pets p ON p.ID = a.PetID WHERE a.TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceSchedules', Key, Name, NULL, TrashedAt, 0 FROM MaintenanceSchedules WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceLogs', Key, Description || ', ' || DoneDate, NULL, TrashedAt, 0 FROM MaintenanceLogs WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'RecurringTransactions', Key, PayeeName, NULL, TrashedAt, 0 FROM RecurringTransactions WHERE TrashedAt IS NOT NULL
@@ -460,7 +463,7 @@ export const QUERIES = {
         UNION ALL SELECT 'Interactions', i.Key, p.Name || ', ' || i.InteractionDate, NULL, i.TrashedAt, 0 FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID WHERE i.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
-      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works'],
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Pets', 'Vaccinations', 'Appointments'],
     bind: () => [],
     shape: 'rows',
   },
@@ -517,6 +520,9 @@ export const QUERIES = {
         UNION ALL SELECT 7, 'MaintenanceSchedules', Key FROM MaintenanceSchedules WHERE TrashedAt < ?1
         UNION ALL SELECT 7, 'Appliances', Key FROM Appliances WHERE TrashedAt < ?1
         UNION ALL SELECT 7, 'Belongings', Key FROM Belongings WHERE TrashedAt < ?1
+        UNION ALL SELECT 5, 'Vaccinations', Key FROM Vaccinations WHERE TrashedAt < ?1
+        UNION ALL SELECT 5, 'Appointments', Key FROM Appointments WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Pets', Key FROM Pets WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Homes', Key FROM Homes WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'PersonWorks', Key FROM PersonWorks WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'WorkReleases', Key FROM WorkReleases WHERE TrashedAt < ?1
@@ -527,7 +533,7 @@ export const QUERIES = {
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'People', 'Feeds', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'Vaccinations', 'Appointments', 'Pets', 'People', 'Feeds', 'Tags', 'Categories'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -2762,6 +2768,43 @@ export const QUERIES = {
     sql: `SELECT md.Key AS key, mk.Name AS make, md.Name AS model, md.VehicleType AS type FROM VehicleModels md JOIN VehicleMakes mk ON mk.ID = md.VehicleMakeID
       WHERE md.TrashedAt IS NULL ORDER BY mk.Name, md.Name`,
     tables: ['VehicleModels', 'VehicleMakes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Pets (redesign): your pets with their next vaccine due (from each vaccine's latest dose)
+  // and next visit; their vaccines, the latest dose of each first; their visits.
+  'pets.list': {
+    sql: `SELECT p.Key AS key, p.Name, p.Species, p.Breed, p.Sex, p.IsSpayedNeutered, p.Birthdate, p.DeathDate, p.MicrochipID, p.Notes,
+        (SELECT min(v.NextDueDate) FROM Vaccinations v WHERE v.PetID = p.ID AND v.TrashedAt IS NULL AND v.NextDueDate IS NOT NULL
+          AND v.DateGiven = (SELECT max(w.DateGiven) FROM Vaccinations w WHERE w.PetID = v.PetID AND lower(w.VaccineName) = lower(v.VaccineName) AND w.TrashedAt IS NULL)) AS NextVaccineDue,
+        (SELECT min(a.ScheduledAt) FROM Appointments a WHERE a.PetID = p.ID AND a.TrashedAt IS NULL AND a.Status IN ('Scheduled', 'Rescheduled')
+          AND a.ScheduledAt >= CAST(unixepoch('subsec') * 1000 AS INTEGER) - 86400000) AS NextVisitAt
+      FROM Pets p WHERE p.TrashedAt IS NULL ORDER BY p.DeathDate IS NOT NULL, p.Name COLLATE NOCASE`,
+    tables: ['Pets', 'Vaccinations', 'Appointments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'pets.names': {
+    sql: 'SELECT Key AS key, Name AS name FROM Pets WHERE TrashedAt IS NULL ORDER BY DeathDate IS NOT NULL, Name COLLATE NOCASE',
+    tables: ['Pets'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'pets.vaccines': {
+    sql: `SELECT v.Key AS key, p.Key AS PetID, p.Name AS PetName, v.VaccineName, v.DoseNumber, v.DateGiven, v.NextDueDate, v.LotNumber,
+        v.DateGiven = (SELECT max(w.DateGiven) FROM Vaccinations w WHERE w.PetID = v.PetID AND lower(w.VaccineName) = lower(v.VaccineName) AND w.TrashedAt IS NULL) AS IsLatest
+      FROM Vaccinations v JOIN Pets p ON p.ID = v.PetID
+      WHERE v.TrashedAt IS NULL AND p.TrashedAt IS NULL AND p.DeathDate IS NULL
+      ORDER BY IsLatest DESC, v.NextDueDate IS NULL, v.NextDueDate, v.DateGiven DESC LIMIT 1000`,
+    tables: ['Vaccinations', 'Pets'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'pets.visits': {
+    sql: `SELECT a.Key AS key, p.Key AS PetID, p.Name AS PetName, a.AppointmentType, a.Status, a.ScheduledAt, a.DurationMinutes, a.Reason, a.Notes
+      FROM Appointments a JOIN Pets p ON p.ID = a.PetID
+      WHERE a.TrashedAt IS NULL AND p.TrashedAt IS NULL ORDER BY a.ScheduledAt DESC LIMIT 1000`,
+    tables: ['Appointments', 'Pets'],
     bind: () => [],
     shape: 'rows',
   },

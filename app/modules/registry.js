@@ -58,7 +58,7 @@ export const MODULES = [
   { id: 'collections', group: 'home', commons: ['Collections'] },
   { id: 'garden', group: 'home', commons: ['Plantings', 'PlantSpecies', 'PlantCareSchedules'], needs: ['places'] },
   { id: 'homeCare', group: 'home', section: 'maintenance', commons: ['Homes', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs'] },
-  { id: 'pets', group: 'home', commons: ['Pets'] },
+  { id: 'pets', group: 'home', section: 'pets', commons: ['Pets', 'Vaccinations', 'Appointments'] },
   { id: 'placePages', group: 'local', commons: ['SavedPlaces'], needs: ['places'] },
   { id: 'weather', group: 'local', section: 'weather', commons: ['SavedPlaces', 'WeatherForecasts', 'WeatherAlerts'], needs: ['metNorway', 'nws'] },
   { id: 'articles', group: 'news', section: 'articles', commons: ['Feeds', 'Posts'], needs: ['feeds'] },

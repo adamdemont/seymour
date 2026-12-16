@@ -2264,4 +2264,63 @@ CREATE TABLE IF NOT EXISTS Recalls (
 CREATE INDEX IF NOT EXISTS RecallsByVehicle ON Recalls (VehicleID);
 CREATE INDEX IF NOT EXISTS RecallsByBelonging ON Recalls (BelongingID);
 
-PRAGMA user_version = 18;
+-------------------------------------------------------------------------------- Pets (Home)
+
+-- Pets (December 16): your pets, their vaccines and their vet visits (commons 1.22.1 Pets,
+-- Vaccinations, Appointments). Vaccinations and Appointments are shared with Medical: a row is
+-- a pet's when PetID is set, a person's when PersonID is, and yours when neither is (commons
+-- asks for exactly one; Seymour's one person has no People row of their own).
+CREATE TABLE IF NOT EXISTS Pets (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Species TEXT NOT NULL CHECK (Species IN ('Dog', 'Cat', 'Bird', 'Fish', 'Rabbit', 'Reptile', 'Horse', 'Other')),
+  Breed TEXT,
+  Sex TEXT CHECK (Sex IS NULL OR Sex IN ('Male', 'Female', 'Unknown')),
+  IsSpayedNeutered INTEGER CHECK (IsSpayedNeutered IS NULL OR IsSpayedNeutered IN (0, 1)),
+  Birthdate TEXT CHECK (Birthdate IS NULL OR Birthdate GLOB '[0-9][0-9][0-9][0-9]*'),
+  BirthYear INTEGER,
+  DeathDate TEXT CHECK (DeathDate IS NULL OR DeathDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  MicrochipID TEXT,
+  PhotoImageURL TEXT,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Appointments (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  PetID INTEGER REFERENCES Pets (ID) ON DELETE CASCADE,
+  AppointmentType TEXT NOT NULL CHECK (AppointmentType IN ('Checkup', 'Dental Cleaning', 'Eye Exam', 'Specialist', 'Urgent Care', 'Emergency', 'Telehealth', 'Therapy', 'Lab Work', 'Vaccination', 'Vet Visit', 'Grooming', 'Other')),
+  Status TEXT NOT NULL DEFAULT 'Scheduled' CHECK (Status IN ('Scheduled', 'Completed', 'Cancelled', 'Rescheduled', 'No-show')),
+  ScheduledAt INTEGER NOT NULL,    -- UTC milliseconds
+  DurationMinutes INTEGER,
+  Reason TEXT,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (PersonID IS NULL OR PetID IS NULL)
+) STRICT;
+CREATE INDEX IF NOT EXISTS AppointmentsByPet ON Appointments (PetID);
+CREATE TABLE IF NOT EXISTS Vaccinations (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  PetID INTEGER REFERENCES Pets (ID) ON DELETE CASCADE,
+  VaccineName TEXT NOT NULL,
+  DoseNumber INTEGER,
+  DateGiven TEXT NOT NULL CHECK (DateGiven GLOB '[0-9][0-9][0-9][0-9]*'),
+  NextDueDate TEXT CHECK (NextDueDate IS NULL OR NextDueDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  AppointmentID INTEGER REFERENCES Appointments (ID) ON DELETE SET NULL,
+  LotNumber TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (PersonID IS NULL OR PetID IS NULL)
+) STRICT;
+CREATE INDEX IF NOT EXISTS VaccinationsByPet ON Vaccinations (PetID);
+
+PRAGMA user_version = 19;

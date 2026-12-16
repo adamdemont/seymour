@@ -108,7 +108,7 @@ export default {
   'frame.mod.journal.name': 'Journal', 'frame.mod.journal.what': 'Entries and a daily check-in, private by default.',
   'frame.mod.gifts.name': 'Gifts', 'frame.mod.gifts.what': 'Occasions, gift ideas with prices, and what you gave before.',
   'frame.mod.keepInTouch.name': 'Contacts', 'frame.mod.keepInTouch.what': 'Family, friends and work, with a nudge when it’s been a while.',
-  'frame.mod.pets.name': 'Pets', 'frame.mod.pets.what': 'Vet visits, medicines and food for each pet.',
+  'frame.mod.pets.name': 'Pets', 'frame.mod.pets.what': 'Your pets, their vaccines with what’s due next, and their vet visits.',
   'frame.mod.health.name': 'Medical', 'frame.mod.health.what': 'Medications, appointments and measurements, kept private.',
   'frame.mod.fitness.name': 'Fitness', 'frame.mod.fitness.what': 'Activity and sleep, over weeks, not just today.',
   'frame.mod.food.name': 'Meals', 'frame.mod.food.what': 'A quick meal log and the patterns in it.',

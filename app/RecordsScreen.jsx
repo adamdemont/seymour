@@ -1,0 +1,266 @@
+// A records module's screen (modules redesign, December 16): the shared screen for modules
+// whose rows are plain records (Pets, Collections, Garden, Medical...). A module describes its
+// tabs (each a commons table, or part of one), the fields its form shows, and how a row reads
+// as a card; this screen does the rest the same way everywhere: tabs with counts, a stats row,
+// cards with their own quick actions, Change in an overlay form, Delete to the Trash with
+// Undo, a Table view whose values change in place, and empty states that say what to add.
+// Every value is checked by db/v2/records.js before it's written.
+//
+// Words, under frame.MODULE: tab.TAB, add.TAB, edit.TAB, empty.TAB.title and .text, f.COLUMN
+// (and f.COLUMN.hint), and o.COLUMN.OPTION for options with words.
+
+import { useState } from 'preact/hooks';
+import { t } from '@core/catalog.js';
+import { TABLES, addRecord, editRecord, trashRecord } from '@db/v2/records.js';
+import { library, useQuery } from './library.js';
+import { ScreenHead, Empty, ConfirmButton } from './ui.jsx';
+import { FormSheet, Field } from './FormSheet.jsx';
+import { say } from './toast.jsx';
+import { restoreRow } from './trash.js';
+import { Icon } from './Icon.jsx';
+import { useWords } from './words.js';
+import { route } from './router.js';
+import { ModuleTabs } from './ModuleTabs.jsx';
+import { EditTable, useView } from './EditTable.jsx';
+import { when as partialWhen } from './partial-dates.js';
+
+/** @typedef {import('@db/v2/store.js').Change} Change */
+/**
+ * A field in a tab's form (and, unless table is false, a column of its Table view).
+ * col: the column; wide: the form's whole width; hint: it has a hint (.f.<col>.hint);
+ * words: its options have words (.o.<col>.<option>); pick: for a ref, the query listing the
+ * rows to pick ({ key, name }); show: whether it's in the form, from the values so far.
+ * @typedef {{ col: string, wide?: boolean, hint?: boolean, words?: boolean, table?: boolean, pick?: string, show?: (v: { [col: string]: any }) => boolean, placeholder?: string, options?: readonly string[] }} FormField
+ */
+/**
+ * A quick action on a card: the changes it makes and what it says after (with Undo when undo is
+ * given), on the cards it's for (when). label is its words' key.
+ * @typedef {{ id: string, icon: string, label: string, run: (r: any) => Change[], said: (r: any) => string, undo?: (r: any) => Change[], primary?: boolean, when?: (r: any) => boolean }} QuickAction
+ */
+/**
+ * One tab: a table's rows (from a query, with key and the table's columns; a ref column holds
+ * its row's key), maybe filtered and sorted.
+ * @typedef {{
+ *   id: string, table: string, query: string, filter?: (r: any) => boolean, sort?: (a: any, b: any) => number,
+ *   fields: FormField[], defaults?: (rows: any[]) => { [col: string]: any }, before?: (v: { [col: string]: any }, row: any | null) => { [col: string]: any },
+ *   after?: (key: string, v: { [col: string]: any }, row: any | null) => Change[],
+ *   title: (r: any) => string, meta?: (r: any) => (string | null | false | undefined)[], text?: (r: any) => string | null | undefined,
+ *   badges?: (r: any) => ({ text: string, tone?: 'bad' | 'warn' | 'ok' | 'going' } | null | false)[], tone?: (r: any) => 'bad' | 'warn' | 'ok' | null,
+ *   actions?: QuickAction[], stats?: (rows: any[], all: { [tab: string]: any[] }) => { label: string, value: string | number, note?: string, bad?: boolean }[],
+ *   noTable?: boolean, addable?: boolean, icon?: string,
+ * }} RecordTab
+ */
+/**
+ * @typedef {{ id: string, group: string, icon: string, tabs: RecordTab[], sub: (all: { [tab: string]: any[] }) => string, picks?: string[],
+ *   intro?: (all: { [tab: string]: any[] }) => import('preact').ComponentChildren, note?: string }} RecordModule
+ */
+
+/** Whether a query hasn't answered yet. @param {unknown} x */
+const isNull = (x) => x === null;
+const val = (/** @type {Event} */ e) => /** @type {HTMLInputElement} */ (e.currentTarget).value;
+
+/** A date in words: "Mar 2, 2026", "Mar 2026" or "2026". @param {unknown} d */
+export const day = (d) => (typeof d === 'string' && /^\d{4}(-\d{2}){0,2}$/.test(d) ? partialWhen(d) : '');
+/** Dollars: "$1,204.50". @param {unknown} n */
+export const dollars = (n) => (typeof n === 'number' ? n.toLocaleString(undefined, { style: 'currency', currency: 'USD' }) : '');
+
+/** A moment as a datetime-local input's value, in this device's time. @param {number} ms */
+const localInput = (ms) => {
+  const d = new Date(ms);
+  const p2 = (/** @type {number} */ n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+};
+/** "Tue, Mar 2, 3:30 PM", with the year when it isn't this one. @param {unknown} ms */
+export const moment = (ms) => (typeof ms === 'number' ? new Date(ms).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+  year: new Date(ms).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) : '');
+
+/** An option's words. @param {RecordModule} m @param {FormField} f @param {string} o */
+const optionWord = (m, f, o) => (f.words ? t(`frame.${m.id}.o.${f.col}.${o}`) : o);
+
+/** @param {{ m: RecordModule }} props */
+export function RecordsScreen({ m }) {
+  const ready = useWords(/** @type {any} */ (m.id));
+  // Every tab's rows (their counts show on the tabs), and the rows a ref can pick from.
+  const results = m.tabs.map((x) => /** @type {any[] | null} */ (useQuery(x.query).result.value ?? null));
+  const pickRows = (m.picks ?? []).map((q) => /** @type {{ key: string, name: string }[] | null} */ (useQuery(q).result.value ?? null));
+  const [view, setView] = useView(m.id);
+  const [form, setForm] = useState(/** @type {{ tab: RecordTab, row: any | null } | null} */ (null));
+  const tab = m.tabs.find((x) => x.id === route.value.params.tab) ?? m.tabs[0];
+  const loading = !ready || results.some(isNull) || pickRows.some(isNull);
+  if (loading) return <div class={`fr-screen fr-resume fr-g-${m.group}`} />;
+  /** @type {{ [tab: string]: any[] }} */ const all = {};
+  m.tabs.forEach((x, i) => { all[x.id] = rowsOf(x, /** @type {any[]} */ (results[i])); });
+  /** @type {{ [query: string]: { key: string, name: string }[] }} */ const picks = Object.fromEntries((m.picks ?? []).map((q, i) => [q, /** @type {any[]} */ (pickRows[i])]));
+  const rows = all[tab.id];
+  const canTable = !tab.noTable && rows.length > 0;
+  const addable = tab.addable !== false;
+  return (
+    <div class={`fr-screen fr-resume fr-g-${m.group}`}>
+      <ScreenHead title={t(`frame.section.${m.id}`)} sub={m.sub(all)}
+        actions={addable && <button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm({ tab, row: null })}><Icon name="plus" />{t(`frame.${m.id}.add.${tab.id}`)}</button>} />
+      <ModuleTabs base={`/${m.id}`} module={m.id} label={t(`frame.section.${m.id}`)} current={tab.id}
+        tabs={m.tabs.map((x) => ({ id: x.id, label: t(`frame.${m.id}.tab.${x.id}`), n: all[x.id].length }))}
+        view={canTable ? { value: view, onChange: setView } : undefined} />
+      {m.intro?.(all)}
+      {form && <RecordForm m={m} tab={form.tab} row={form.row} rows={all[form.tab.id]} picks={picks} onClose={() => setForm(null)} />}
+      {tab.stats && rows.length > 0 && (
+        <dl class="fr-stats fr-recalls__stats fr-records__stats">
+          {tab.stats(rows, all).map((s) => (
+            <div key={s.label} class="fr-stat"><dt>{s.label}</dt><dd class={`fr-num ${s.bad ? 'fr-recalls__bad' : ''}`}>{s.value}{s.note && <span class="fr-records__note">{s.note}</span>}</dd></div>
+          ))}
+        </dl>
+      )}
+      {!rows.length && (
+        <Empty title={t(`frame.${m.id}.empty.${tab.id}.title`)} text={t(`frame.${m.id}.empty.${tab.id}.text`)}>
+          {addable && <p class="fr-empty__actions"><button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm({ tab, row: null })}><Icon name={tab.icon ?? 'plus'} />{t(`frame.${m.id}.add.${tab.id}`)}</button></p>}
+        </Empty>
+      )}
+      {rows.length > 0 && canTable && view === 'table' && <RecordTable m={m} tab={tab} rows={rows} picks={picks} />}
+      {rows.length > 0 && !(canTable && view === 'table') && (
+        <ul class="fr-resume__list">{rows.map((r) => <RecordCard key={r.key} m={m} tab={tab} r={r} onEdit={() => setForm({ tab, row: r })} />)}</ul>
+      )}
+      {m.note && rows.length > 0 && <p class="fr-recalls__note"><Icon name="lock" />{t(m.note)}</p>}
+    </div>
+  );
+}
+
+/** A tab's rows, filtered and sorted. @param {RecordTab} x @param {any[]} rows */
+function rowsOf(x, rows) {
+  const kept = x.filter ? rows.filter(x.filter) : rows.slice();
+  return x.sort ? kept.sort(x.sort) : kept;
+}
+
+/** @param {{ m: RecordModule, tab: RecordTab, r: any, onEdit: () => void }} props */
+function RecordCard({ m, tab, r, onEdit }) {
+  const title = tab.title(r);
+  const meta = (tab.meta?.(r) ?? []).filter(Boolean);
+  const text = tab.text?.(r);
+  const badges = /** @type {{ text: string, tone?: string }[]} */ ((tab.badges?.(r) ?? []).filter(Boolean));
+  const tone = tab.tone?.(r) ?? null;
+  return (
+    <li class={`fr-resume__row fr-recalls__card fr-records__card ${tone ? `fr-records__card--${tone}` : ''}`}>
+      <div class="fr-recalls__main">
+        <div class="fr-resume__name fr-records__name">
+          {title}
+          {badges.map((b) => <span key={b.text} class={`fr-badge fr-recalls__badge fr-records__badge--${b.tone ?? 'plain'}`}>{b.text}</span>)}
+        </div>
+        {meta.length > 0 && <div class="fr-resume__meta">{meta.join(' · ')}</div>}
+        {text && <p class="fr-recalls__p fr-records__text">{text}</p>}
+        <div class="fr-resume__actions">
+          {(tab.actions ?? []).filter((a) => !a.when || a.when(r)).map((a) => (
+            <button key={a.id} type="button" class={`fr-btn ${a.primary ? 'fr-btn--primary' : ''}`} onClick={async () => {
+              await library.change(a.run(r));
+              say(a.said(r), a.undo ? () => library.change(/** @type {(r: any) => Change[]} */ (a.undo)(r)) : undefined, a.undo ? t('frame.undo') : undefined);
+            }}><Icon name={a.icon} />{t(a.label)}</button>
+          ))}
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={onEdit}><Icon name="edit" />{t('frame.records.change')}</button>
+          <ConfirmButton icon="trash" class="fr-btn--quiet" label={t('frame.records.remove')} confirm={t('frame.records.removeConfirm')} onConfirm={async () => {
+            await library.change(trashRecord(tab.table, r.key, Date.now()));
+            say(t('frame.records.removed', { name: title }), () => restoreRow(tab.table, r.key), t('frame.undo'));
+          }} />
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/** A tab's rows as a table whose values change in place. @param {{ m: RecordModule, tab: RecordTab, rows: any[], picks: { [query: string]: { key: string, name: string }[] } }} props */
+function RecordTable({ m, tab, rows, picks }) {
+  const spec = TABLES[tab.table];
+  /** @type {import('./EditTable.jsx').Column<any>[]} */
+  const columns = tab.fields.filter((f) => f.table !== false).map((f) => {
+    const s = spec.fields[f.col];
+    const base = { id: f.col, label: t(`frame.${m.id}.f.${f.col}`), get: (/** @type {any} */ r) => r[f.col], required: s.required };
+    switch (s.type) {
+      case 'choice': return { ...base, type: /** @type {const} */ ('select'), options: [...(s.required ? [] : [/** @type {[string, string]} */ (['', t('frame.records.none')])]), ...(f.options ?? s.options ?? []).map((o) => /** @type {[string, string]} */ ([o, optionWord(m, f, o)]))],
+        show: (/** @type {any} */ _, /** @type {unknown} */ v) => (typeof v === 'string' && v ? optionWord(m, f, v) : '') };
+      case 'ref': {
+        const list = picks[f.pick ?? ''] ?? [];
+        return { ...base, type: /** @type {const} */ ('select'), options: [...(s.required ? [] : [/** @type {[string, string]} */ (['', t('frame.records.none')])]), ...list.map((p) => /** @type {[string, string]} */ ([p.key, p.name]))],
+          show: (/** @type {any} */ _, /** @type {unknown} */ v) => list.find((p) => p.key === v)?.name ?? '' };
+      }
+      case 'date': return { ...base, type: /** @type {const} */ ('date'), show: (/** @type {any} */ _, /** @type {unknown} */ v) => day(v) };
+      case 'partial': return { ...base, type: /** @type {const} */ ('text'), valid: (/** @type {string} */ x) => /^\d{4}(-\d{2}(-\d{2})?)?$/.test(x), show: (/** @type {any} */ _, /** @type {unknown} */ v) => day(v) };
+      case 'whole': case 'number': return { ...base, type: /** @type {const} */ ('number'), min: s.min, max: s.max, step: s.type === 'whole' ? 1 : undefined, num: true };
+      case 'money': return { ...base, type: /** @type {const} */ ('money'), min: 0, num: true, show: (/** @type {any} */ _, /** @type {unknown} */ v) => dollars(v) };
+      case 'check': return { ...base, type: /** @type {const} */ ('check') };
+      case 'datetime': return { ...base, type: /** @type {const} */ ('text'), readOnly: () => true, show: (/** @type {any} */ _, /** @type {unknown} */ v) => moment(v) };
+      case 'url': return { ...base, type: /** @type {const} */ ('text'), valid: (/** @type {string} */ x) => /^https:\/\/\S+$/i.test(x) };
+      default: return { ...base, type: /** @type {const} */ ('text'), maxLength: s.max };
+    }
+  });
+  return <EditTable label={t(`frame.${m.id}.tab.${tab.id}`)} rows={rows} rowKey={(r) => r.key} rowName={(r) => tab.title(r)} columns={columns}
+    save={(r, patch) => editRecord(tab.table, r.key, /** @type {{ [col: string]: unknown }} */ (patch)).changes} />;
+}
+
+/** Add or change one row, in an overlay. @param {{ m: RecordModule, tab: RecordTab, row: any | null, rows: any[], picks: { [query: string]: { key: string, name: string }[] }, onClose: () => void }} props */
+function RecordForm({ m, tab, row, rows, picks, onClose }) {
+  const spec = TABLES[tab.table];
+  const start = () => (row ? Object.fromEntries(tab.fields.map((f) => [f.col, row[f.col] ?? null])) : { ...(tab.defaults?.(rows) ?? {}) });
+  const [v, setV] = useState(/** @type {{ [col: string]: any }} */ (start));
+  const [bad, setBad] = useState(/** @type {string[]} */ ([]));
+  const set = (/** @type {string} */ col, /** @type {any} */ x) => { setV((was) => ({ ...was, [col]: x })); setBad((b) => b.filter((c) => c !== col)); };
+  const shown = tab.fields.filter((f) => !f.show || f.show(v));
+  const missing = shown.some((f) => spec.fields[f.col]?.required && (v[f.col] == null || String(v[f.col]).trim() === ''));
+  const save = async () => {
+    const values = tab.before ? tab.before({ ...v }, row) : { ...v };
+    // Fields the form hides are cleared, so a hidden value never stays behind.
+    for (const f of tab.fields) if (f.show && !f.show(v)) values[f.col] = null;
+    const now = Date.now();
+    const r = row ? { key: row.key, ...editRecord(tab.table, row.key, values) } : addRecord(tab.table, values, now);
+    if (r.bad.length) { setBad(r.bad); return; }
+    const extra = tab.after?.(r.key, values, row) ?? [];
+    await library.change([...r.changes, ...extra]);
+    const name = tab.title({ ...(row ?? {}), ...values, key: r.key });
+    say(t(row ? 'frame.records.saved' : 'frame.records.added', { name }));
+    onClose();
+  };
+  const id = `fr-rec-${m.id}-${tab.id}`;
+  return (
+    <FormSheet open onClose={onClose} id={id} title={t(`frame.${m.id}.${row ? 'edit' : 'add'}.${tab.id}`)} onSubmit={save}
+      onClear={() => { setV(row ? start() : {}); setBad([]); }} submit={row ? t('frame.records.save') : t(`frame.${m.id}.add.${tab.id}`)} canSubmit={!missing}>
+      {shown.map((f) => <RecordField key={f.col} m={m} f={f} spec={spec.fields[f.col]} value={v[f.col]} bad={bad.includes(f.col)} picks={picks} onChange={(x) => set(f.col, x)} />)}
+      {bad.length > 0 && <p class="fr-hint fr-records__error" role="alert">{t('frame.records.check', { fields: bad.map((c) => t(`frame.${m.id}.f.${c}`)).join(', ') })}</p>}
+    </FormSheet>
+  );
+}
+
+/**
+ * One field of the form, by its kind.
+ * @param {{ m: RecordModule, f: FormField, spec: import('@db/v2/records.js').FieldSpec, value: any, bad: boolean, picks: { [query: string]: { key: string, name: string }[] }, onChange: (v: any) => void }} props
+ */
+function RecordField({ m, f, spec, value, bad, picks, onChange }) {
+  const label = t(`frame.${m.id}.f.${f.col}`);
+  const hint = f.hint ? t(`frame.${m.id}.f.${f.col}.hint`) : spec.type === 'partial' ? t('frame.records.partialHint') : undefined;
+  const common = { 'aria-invalid': bad ? /** @type {const} */ ('true') : undefined, required: spec.required };
+  const s = value == null ? '' : spec.type === 'datetime' && typeof value === 'number' ? localInput(value) : String(value);
+  if (spec.type === 'check') {
+    return (
+      <label class={`fr-check fr-formfield ${f.wide ? 'is-wide' : ''}`}>
+        <input type="checkbox" checked={value === 1 || value === true} onChange={(e) => onChange(/** @type {HTMLInputElement} */ (e.currentTarget).checked ? 1 : 0)} /> {label}
+      </label>
+    );
+  }
+  /** @type {import('preact').ComponentChildren} */ let input;
+  if (spec.type === 'choice' || spec.type === 'ref') {
+    const options = spec.type === 'ref' ? (picks[f.pick ?? ''] ?? []).map((p) => /** @type {[string, string]} */ ([p.key, p.name])) : (f.options ?? spec.options ?? []).map((o) => /** @type {[string, string]} */ ([o, optionWord(m, f, o)]));
+    input = (
+      <select class="fr-select" value={s} onChange={(e) => onChange(val(e) || null)} {...common}>
+        <option value="">{spec.required ? t('frame.records.pick') : t('frame.records.none')}</option>
+        {options.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+      </select>
+    );
+  } else if (spec.type === 'long') {
+    input = <textarea class="fr-input fr-records__long" rows={3} maxLength={spec.max} value={s} onInput={(e) => onChange(val(e))} {...common} />;
+  } else {
+    const kind = { date: 'date', datetime: 'datetime-local', time: 'time', month: 'month', url: 'url', whole: 'number', number: 'number', money: 'text' }[/** @type {string} */ (spec.type)] ?? 'text';
+    input = (
+      <input class="fr-input" type={/** @type {any} */ (kind)} value={s} autoComplete="off" placeholder={f.placeholder}
+        inputMode={spec.type === 'money' ? 'decimal' : spec.type === 'partial' ? 'numeric' : undefined}
+        min={spec.type === 'whole' || spec.type === 'number' ? spec.min : undefined} max={spec.type === 'whole' || spec.type === 'number' ? spec.max : undefined}
+        step={spec.type === 'number' ? 'any' : undefined} maxLength={spec.type === 'text' ? spec.max : undefined}
+        onInput={(e) => onChange(val(e))} {...common} />
+    );
+  }
+  return <Field label={label} hint={hint} wide={f.wide || spec.type === 'long'}>{input}</Field>;
+}
