@@ -14,6 +14,26 @@ import { when } from '../partial-dates.js';
 import { loadSubjects, findSubjects, subjectWords } from '../subjects.js';
 import { subjectRow, subjectField } from './schools.jsx';
 import { LEARNING_SITES, learnSearch } from '../learning-sites.js';
+import { findBooks } from '../open-library.js';
+import { workKey, workChanges, creditChanges, names } from './works.js';
+
+/**
+ * An ISBN as printed (with or without dashes), as its 13 digits: an ISBN-10 (which may end in X)
+ * becomes the ISBN-13 printed beside it (978, its first nine digits, and a new check digit).
+ * @param {unknown} x
+ */
+export const isbnOf = (x) => {
+  const d = String(x ?? '').toUpperCase().replace(/[^0-9X]/g, '');
+  if (/^97[89]\d{10}$/.test(d)) return d;
+  if (!/^\d{9}[\dX]$/.test(d)) return null;
+  const body = `978${d.slice(0, 9)}`;
+  const sum = [...body].reduce((n, c, i) => n + Number(c) * (i % 2 ? 3 : 1), 0);
+  return `${body}${(10 - (sum % 10)) % 10}`;
+};
+/** Days from today to a date, where you are. @param {string} d */
+const daysUntil = (d) => { const [y, m, x] = d.split('-').map(Number); const n = new Date(); return Math.round((new Date(y, m - 1, x).getTime() - new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime()) / 86_400_000); };
+/** Dollars and cents. @param {number} n */
+const money = (n) => n.toLocaleString(undefined, { style: 'currency', currency: 'USD' });
 
 /** @typedef {import('@db/v2/store.js').Change} Change */
 
@@ -186,6 +206,71 @@ export const COURSES = {
       actions: [
         { id: 'passed', icon: 'done', label: 'frame.courses.act.passed', primary: true, when: (r) => r.Status === 'Scheduled', open: (r) => ({ tab: 'exams', row: r.key, values: { Status: 'Passed' } }) },
         { id: 'retake', icon: 'repeat', label: 'frame.courses.act.retake', when: (r) => r.Status === 'Failed', open: (r) => ({ tab: 'exams', values: { ExamName: r.ExamName, ExamCode: r.ExamCode, Provider: r.Provider, LeadsTo: r.LeadsTo, Status: 'Scheduled' } }) },
+      ],
+    },
+    {
+      // Textbooks (Round 2): a course's books, looked up by ISBN or title on Open Library, with free
+      // places to borrow or compare prices (links only; nothing is sent until you open one).
+      id: 'textbooks', table: 'CourseBooks', query: 'education.textbooks', icon: 'book-open',
+      fields: [
+        { col: 'CourseID', pick: 'education.courseNames', addOnly: true, hint: true, aka: ['Course', 'Class'] },
+        { col: 'ISBN13', hint: true, aka: ['ISBN', 'ISBN-13', 'ISBN13'] },
+        { col: 'Title', virtual: { type: 'text', max: 300, required: true }, wide: true, aka: ['Book', 'Textbook'] },
+        { col: 'Author', virtual: { type: 'text', max: 300 }, hint: true, table: false, aka: ['Authors'] },
+        { col: 'Requirement', words: true },
+        { col: 'HaveStatus', words: true, aka: ['Status'] },
+        { col: 'Price', hint: true, show: (v) => v.HaveStatus !== 'Need' },
+        { col: 'ReturnBy', show: (v) => v.HaveStatus === 'Rented', aka: ['Return By', 'Due Back'] },
+        { col: 'Notes', table: false },
+      ],
+      lookup: {
+        after: 'Title', words: 'frame.courses.lookupBook', credit: 'frame.courses.lookupBookCredit',
+        query: (v) => { const isbn = isbnOf(v.ISBN13); return isbn ? `isbn:${isbn}` : [v.Title, v.Author].filter(Boolean).join(' '); },
+        find: findBooks,
+      },
+      defaults: () => ({ Requirement: 'Required', HaveStatus: 'Need' }),
+      toForm: (row) => ({ Title: row.Title, Author: row.Author }),
+      keyOf: (v) => (v.CourseID && clean(v.Title) ? `${v.CourseID}>${workKey('book', v, `${clean(v.Title)} ${names(v.Author)[0] ?? ''}`)}` : null),
+      before: (v, row) => ({
+        ...v, ISBN13: isbnOf(v.ISBN13),
+        WorkID: row?.WorkID ?? workKey('book', v, `${clean(v.Title)} ${names(v.Author)[0] ?? ''}`),
+        ReturnBy: v.HaveStatus === 'Rented' ? v.ReturnBy ?? null : null,
+      }),
+      first: (v, row) => {
+        const work = row?.WorkID ?? workKey('book', v, `${clean(v.Title)} ${names(v.Author)[0] ?? ''}`);
+        return [
+          ...workChanges(work, 'Book', { Name: clean(v.Title), ...(v._from ? { WebsiteURL: v._from.values.Link, ReleaseYear: v._from.values.Year ?? null } : {}) }),
+          ...creditChanges(work, 'Author', names(v.Author), names(row?.Author)),
+        ];
+      },
+      title: (r, typed) => r.Title ?? typed?.Title ?? '',
+      badges: (r) => {
+        const back = r.HaveStatus === 'Rented' && r.ReturnBy ? daysUntil(r.ReturnBy) : null;
+        return [
+          { text: t(`frame.courses.o.Requirement.${r.Requirement}`), tone: r.Requirement === 'Required' && r.HaveStatus === 'Need' ? /** @type {const} */ ('warn') : undefined },
+          r.HaveStatus !== 'Need' && { text: t(`frame.courses.o.HaveStatus.${r.HaveStatus}`), tone: r.HaveStatus === 'Have' ? /** @type {const} */ ('ok') : undefined },
+          back != null && 14 >= back && { text: back >= 0 ? t('frame.courses.returnIn', { n: back }) : t('frame.courses.returnLate'), tone: back >= 0 ? /** @type {const} */ ('warn') : /** @type {const} */ ('bad') },
+        ];
+      },
+      meta: (r) => [r.CourseName, r.Author, r.ISBN13 ? t('frame.courses.isbn', { isbn: r.ISBN13 }) : null, r.Price != null ? money(r.Price) : null],
+      text: (r) => r.Notes,
+      links: (r) => (r.ISBN13 ? [
+        { href: `https://openlibrary.org/isbn/${r.ISBN13}`, text: t('frame.courses.atOpenLibrary'), icon: 'book-open' },
+        { href: `https://search.worldcat.org/search?q=bn%3A${r.ISBN13}`, text: t('frame.courses.atLibrary'), icon: 'building' },
+        { href: `https://www.bookfinder.com/search/?isbn=${r.ISBN13}&mode=isbn&st=sr&ac=qr`, text: t('frame.courses.comparePrices'), icon: 'search' },
+      ] : [r.Link && { href: r.Link, text: t('frame.courses.atOpenLibrary'), icon: 'book-open' }]),
+      actions: [
+        { id: 'got', icon: 'done', label: 'frame.courses.act.gotBook', primary: true, when: (r) => r.HaveStatus === 'Need' || r.HaveStatus === 'Ordered',
+          open: (r) => ({ tab: 'textbooks', row: r.key, values: { HaveStatus: 'Have' } }) },
+        { id: 'returned', icon: 'undo', label: 'frame.courses.act.returned', when: (r) => r.HaveStatus === 'Rented',
+          run: (r) => [{ o: 'set', t: 'CourseBooks', k: r.key, v: { HaveStatus: 'Returned', ReturnBy: null } }],
+          said: (r) => t('frame.courses.returnedSaid', { title: r.Title }),
+          undo: (r) => [{ o: 'set', t: 'CourseBooks', k: r.key, v: { HaveStatus: 'Rented', ReturnBy: r.ReturnBy } }] },
+      ],
+      chips: [{ id: 'all', test: () => true }, { id: 'need', test: (r) => r.HaveStatus === 'Need' || r.HaveStatus === 'Ordered' }, { id: 'have', test: (r) => r.HaveStatus === 'Have' || r.HaveStatus === 'Rented' }],
+      stats: (rows) => [
+        { label: t('frame.courses.stat.toGet'), value: rows.filter((r) => r.HaveStatus === 'Need' && r.Requirement === 'Required').length, bad: rows.some((r) => r.HaveStatus === 'Need' && r.Requirement === 'Required' && r.CourseStatus === 'In Progress') },
+        { label: t('frame.courses.stat.spent'), value: money(rows.reduce((n, r) => n + (r.Price ?? 0), 0)) },
       ],
     },
     {

@@ -215,6 +215,12 @@ export const TABLES = {
     AccountID: R('Accounts', { required: true }), TransactionDate: { ...D, required: true }, PostedDate: D, Amount: { ...M, min: -1e8, required: true }, PayeeName: T(200),
     BudgetLineID: R('BudgetLines'), Status: C(['Pending', 'Cleared', 'Reconciled'], { required: true }), ExternalID: T(120), IsTaxDeductible: B, ReceiptURL: U, Notes: L(1000),
   } },
+  // Textbooks (Education, Round 2): Seymour's own CourseBooks.
+  CourseBooks: { name: 'ISBN13', fields: {
+    CourseID: R('Courses', { required: true }), WorkID: R('Works', { required: true }),
+    Requirement: C(['Required', 'Recommended', 'Optional'], { required: true }), HaveStatus: C(['Need', 'Ordered', 'Have', 'Rented', 'Returned', 'Sold'], { required: true }),
+    ISBN13: T(13), Price: M, ReturnBy: D, Notes: L(1000),
+  } },
   // Goals (Planning, Round 2): Seymour's own Goals, counting their projects' tasks or what other modules keep.
   Goals: { name: 'Name', fields: {
     Name: T(200, { required: true }), Why: L(2000), Area: T(60), DueAt: DT, Status: C(['Active', 'Paused', 'Done'], { required: true }),

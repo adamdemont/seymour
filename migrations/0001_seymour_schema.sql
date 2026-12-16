@@ -2506,6 +2506,27 @@ CREATE INDEX IF NOT EXISTS BookEditionsByWork ON BookEditions (WorkID);
 CREATE INDEX IF NOT EXISTS BookEditionsByPublisherOrganization ON BookEditions (PublisherOrganizationID);
 CREATE INDEX IF NOT EXISTS BookEditionsByTranslatorPerson ON BookEditions (TranslatorPersonID);
 CREATE INDEX IF NOT EXISTS BookEditionsByNarratorPerson ON BookEditions (NarratorPersonID);
+-- Textbooks (Education, Round 2, December 16; Seymour's own until commons has one): a book a
+-- course asks for, whether it's required, whether you have it yet, what it cost, and when a
+-- rented one goes back. The book itself is a Works row (as in Books), keyed by its Open Library
+-- id when looked up; only the ISBN printed on it is kept here, never a price from a store.
+CREATE TABLE IF NOT EXISTS CourseBooks (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- <course key>><book key>
+  CourseID INTEGER NOT NULL REFERENCES Courses (ID) ON DELETE CASCADE,
+  WorkID INTEGER NOT NULL REFERENCES Works (ID) ON DELETE CASCADE,
+  Requirement TEXT NOT NULL DEFAULT 'Required' CHECK (Requirement IN ('Required', 'Recommended', 'Optional')),
+  HaveStatus TEXT NOT NULL DEFAULT 'Need' CHECK (HaveStatus IN ('Need', 'Ordered', 'Have', 'Rented', 'Returned', 'Sold')),
+  ISBN13 TEXT CHECK (ISBN13 IS NULL OR (length(ISBN13) IN (10, 13) AND ISBN13 GLOB '[0-9]*')),
+  Price REAL CHECK (Price IS NULL OR Price >= 0),
+  ReturnBy TEXT CHECK (ReturnBy IS NULL OR ReturnBy GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (CourseID, WorkID)
+) STRICT;
+CREATE INDEX IF NOT EXISTS CourseBooksByWork ON CourseBooks (WorkID);
 
 -- What TVmaze and Wikidata sent about a show or a movie (this device only, never synced): a
 -- show's whole episode list for Upcoming and "next episode", fetched again when a day old.
@@ -3726,4 +3747,4 @@ CREATE INDEX IF NOT EXISTS FlightSegmentsByDeparture ON FlightSegments (Departur
 CREATE INDEX IF NOT EXISTS FlightSegmentsByArrival ON FlightSegments (ArrivalAirportID);
 CREATE INDEX IF NOT EXISTS FlightSegmentsByDepartureAt ON FlightSegments (DepartureAt);
 
-PRAGMA user_version = 36;
+PRAGMA user_version = 37;

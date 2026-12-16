@@ -11118,6 +11118,52 @@ test('Goals (Planning, Round 2, December 16): a miles goal counted from Fitness 
   await context.close();
 });
 
+test('Courses, Textbooks (Round 2, December 16): a rented book found on Open Library by its ISBN-10, kept as 13 digits, with library and price links, due back soon, and returned with Undo', { skip, timeout: 150_000 }, async () => {
+  const { page, context, errors } = await open('/courses', { bypassCSP: true }); // bypassed only so axe can run
+  const iso = (/** @type {number} */ days) => page.evaluate((n) => { const x = new Date(Date.now() + n * 86_400_000); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
+  /** @type {string[]} */ const asked = [];
+  await page.route('https://openlibrary.org/**', (r) => {
+    asked.push(r.request().url());
+    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ docs: [
+      { key: '/works/OL123W', title: 'Introduction to Statistics', author_name: ['A. Example'], first_publish_year: 2019, number_of_pages_median: 640 },
+    ] }) });
+  });
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a course' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a course' });
+  await form.getByLabel('Course', { exact: true }).fill('Statistics 101');
+  await form.getByLabel(/^Offered by/).fill('Springfield College');
+  await form.getByLabel('Status').selectOption('In Progress');
+  await form.getByRole('button', { name: 'Add a course' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Statistics 101' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Textbooks' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a textbook' }).click();
+  form = page.getByRole('dialog', { name: 'Add a textbook' });
+  await form.getByLabel(/^Course/).selectOption({ label: 'Statistics 101 (Springfield College)' });
+  await form.getByLabel(/^ISBN/).fill('0-306-40615-2');
+  await form.getByRole('button', { name: 'Find it on Open Library' }).click();
+  await form.getByRole('button', { name: /Introduction to Statistics/ }).click();
+  assert.match(asked[0], /q=isbn%3A9780306406157/);
+  assert.equal(await form.getByLabel('Title').inputValue(), 'Introduction to Statistics');
+  await form.getByLabel(/^Do you have it/).selectOption('Rented');
+  await form.getByLabel(/^What it cost/).fill('45');
+  await form.getByLabel('Return by').fill(await iso(10));
+  assert.deepEqual(await axeFinds(page, 'Courses, Add a textbook'), []);
+  await form.getByRole('button', { name: 'Add a textbook' }).click();
+  const book = page.locator('.fr-records__card', { hasText: 'Introduction to Statistics' });
+  await book.getByText('ISBN 9780306406157', { exact: false }).waitFor();
+  await book.locator('.fr-badge', { hasText: 'Return in 10 days' }).waitFor();
+  assert.equal(await book.getByRole('link', { name: 'Find it in a library' }).getAttribute('href'), 'https://search.worldcat.org/search?q=bn%3A9780306406157');
+  assert.match(String(await book.getByRole('link', { name: 'Compare prices' }).getAttribute('href')), /^https:\/\/www\.bookfinder\.com\/search\/\?isbn=9780306406157/);
+  await page.locator('.fr-stat', { hasText: 'Spent on books' }).getByText('$45.00').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Courses, Textbooks'), []);
+  await book.getByRole('button', { name: 'Returned' }).click();
+  await page.getByText('Introduction to Statistics is returned.').waitFor();
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await book.locator('.fr-badge', { hasText: 'Return in 10 days' }).waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
   const paths = ['/home', '/feeds', '/feeds/sources', '/follow', '/modules', '/sports', '/places', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/jobs', '/resume', '/schools', '/courses', '/courses/find', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/restaurants', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights', '/events', '/forums', '/social', '/tasks', '/projects',

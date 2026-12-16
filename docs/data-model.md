@@ -433,6 +433,10 @@ sync, so it clears everywhere.
   `AccountBalances` (`AccountBalances.BalanceDate`, `AccountBalances.Balance`, keyed `<account key>@<date>`) are statement balances, and
   `SavingsGoals` (`SavingsGoals.TargetAmount`, `SavingsGoals.AccountID`) follow an account. `Appointments.InsurancePolicyID` is the plan a
   visit was billed to; `Transactions.InvestmentID` waits for buy and sell rows.
+  Textbooks (Seymour's own, Round 2, library format 37): `CourseBooks` puts a book (`CourseBooks.WorkID`, a `Works` row as in
+  Books) on a course (`CourseBooks.CourseID`), keyed `<course key>><book key>`, with `CourseBooks.Requirement`,
+  `CourseBooks.HaveStatus`, `CourseBooks.ISBN13` (always 13 digits), `CourseBooks.Price`, `CourseBooks.ReturnBy` for a rental, and
+  `CourseBooks.Notes`.
   Fitness (commons): `Workouts` (`Workouts.WorkoutType`, `Workouts.StartedAt`, `Workouts.DurationMinutes`, `Workouts.DistanceMiles`)
   and `SleepLog` (`SleepLog.SleepStart`, `SleepLog.SleepEnd`, `SleepLog.Quality`). Rows with no `PersonID` (and no `PetID`) are yours.
   Recipes, Groceries and Meals (commons): `Recipes` (`Recipes.Name`, `Recipes.Instructions`) keep their ingredients as

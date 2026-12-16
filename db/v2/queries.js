@@ -3003,6 +3003,18 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // Textbooks (Round 2): each course's books with their authors, and the course they're for.
+  'education.textbooks': {
+    sql: `SELECT b.Key AS key, c.Key AS CourseID, c.Name AS CourseName, w.Key AS WorkID, w.Name AS Title, w.WebsiteURL AS Link,
+        (SELECT group_concat(CreditedAs, ', ') FROM (SELECT x.CreditedAs FROM WorkCredits x WHERE x.WorkID = w.ID AND x.CreditRole = 'Author' AND x.TrashedAt IS NULL ORDER BY x.BillingOrder, x.ID)) AS Author,
+        b.Requirement, b.HaveStatus, b.ISBN13, b.Price, b.ReturnBy, b.Notes,
+        (SELECT p.Status FROM PersonCourses p WHERE p.CourseID = c.ID AND p.PersonID IS NULL AND p.TrashedAt IS NULL ORDER BY p.UpdatedAt DESC LIMIT 1) AS CourseStatus
+      FROM CourseBooks b JOIN Courses c ON c.ID = b.CourseID JOIN Works w ON w.ID = b.WorkID
+      WHERE b.TrashedAt IS NULL ORDER BY b.HaveStatus <> 'Need', c.Name COLLATE NOCASE, w.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['CourseBooks', 'Courses', 'Works', 'WorkCredits', 'PersonCourses'],
+    bind: () => [],
+    shape: 'rows',
+  },
   // An exam sitting with the exam's own name, code and scores, who runs it and the
   // certification it leads to. Cancelled is commons' option (its API's spelling).
   'education.exams': {

@@ -85,6 +85,9 @@ done, then here.
 - **Budget, Income and Credit**: Income shows what came in this year by where it came from.
   Credit shows how much of each card's limit you use, what interest costs a month, and the
   official free credit reports and credit freezes.
+- **Courses, Textbooks**: each course's books, found on Open Library by ISBN or title,
+  required or not, whether you have them yet, and when a rented one goes back, with links to
+  find each in a library (WorldCat) or compare prices (BookFinder).
 - **Goals**: a module of its own in Planning. A goal counts its projects' tasks, or what
   other modules keep: books finished, workouts, miles, days written in the journal, courses
   completed or new restaurants tried, from the day it starts. With a date, it says On track
