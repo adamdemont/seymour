@@ -332,18 +332,6 @@ export function checkFromPage(s) {
 /** Checks one source now: reads it, stores what's new, and notes how it went. @param {Due} s */
 export async function checkSource(s) {
   const now = Date.now();
-  // A show you follow (R13): TMDB's details and the episodes aired since (app/screen-reader.js).
-  if (s.platform === 'TMDB') {
-    const m = await import('./screen-reader.js');
-    const r = /** @type {any} */ (s.kind === 'Series' ? await m.checkShow(s) : { ok: true, added: 0 });
-    if (!r.ok) {
-      const errors = s.errors + 1;
-      await library.deviceWrite([{ table: 'Feeds', key: s.key, values: { LastFetchedAt: now, ErrorCount: errors, Health: errors >= BROKEN_AFTER ? 'Broken' : s.health, NextFetchAt: now + Math.min(24 * 60, 30 * 2 ** Math.min(errors, 5)) * MINUTE } }]);
-      return { ok: false, code: r.code, added: 0 };
-    }
-    await noteChecked(s.key, {}, now, s, (s.checkEvery ?? 720) * MINUTE);
-    return { ok: true, added: r.added };
-  }
   // A page watched for changes (6.10): read whole each time, an item when it changed.
   const r0 = s.watchPage ? await import('./page-watch.js').then((m) => m.checkWatchedPage(s, s.checkEvery ? s.checkEvery * MINUTE : usual(), now)) : null;
   if (r0?.ok) return r0;
@@ -399,10 +387,7 @@ export async function checkDue({ all = false } = {}) {
     const next = async () => { while (i < due.length) { const s = due[(i += 1) - 1]; await checkSource(s).catch((e) => console.error('Checking', s.address, e)); } };
     await Promise.all(Array.from({ length: Math.min(AT_ONCE, due.length) }, next));
     // New premieres and streams become events, when that switch is on.
-    if (due.some((d) => d.section === 'videos')) {
-      await import('./screen-reader.js').then((m) => m.refreshPeople()).catch((e) => console.warn('TMDB people', e));
-      await syncOccasions().catch((e) => console.warn('Occasions', e));
-    }
+    if (due.some((d) => d.section === 'videos')) await syncOccasions().catch((e) => console.warn('Occasions', e));
     // The threads you follow, read whole where their platform allows (8.3).
     await import('./thread-reader.js').then((m) => m.keepThreadsCurrent()).catch((e) => console.warn('Threads', e));
     // YouTube's details fetched again within 30 days, as its rules ask (core/platform-refresh.js).

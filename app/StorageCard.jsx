@@ -12,7 +12,7 @@ import { library as lib, useQuery } from './library.js';
 import { checkStorage, warnAt } from './app-shell.js';
 import { sizeWords } from './sizes.js';
 
-const PARTS = ['text', 'search', 'lists', 'tmdb', 'sync'];
+const PARTS = ['text', 'search', 'lists', 'titles', 'sync'];
 /** Kinds of download, as OfflineCopies names them. */
 const KINDS = ['Audio', 'Images', 'Text'];
 const MB = 1_048_576;

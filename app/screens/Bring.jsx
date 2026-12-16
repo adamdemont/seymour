@@ -28,11 +28,6 @@ export function BringScreen() {
           <p class="fr-card__text">{t('frame.bring.calendarText')}</p>
           <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'events' }; }}>{t('frame.bring.paste')}</button>
         </li>
-        <li class="fr-card">
-          <h2 class="fr-card__title">{t('frame.bring.movies')}</h2>
-          <p class="fr-card__text">{t('frame.bring.moviesText')}</p>
-          <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'videos', mode: 'movie' }; }}>{t('frame.bring.moviesGo')}</button>
-        </li>
         {LATER.map((id) => (
           <li key={id} class="fr-card is-later">
             <h2 class="fr-card__title">{t(`frame.bring.${id}`)}</h2>

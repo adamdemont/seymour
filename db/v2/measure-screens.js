@@ -50,7 +50,6 @@ const base = {
 };
 /** What a few queries need that would narrow the others' lists (a kind, a tag, a name). */
 const own = /** @type {Record<string, any>} */ ({
-  'tmdb.cached': { kind: 'tv', id: '1' }, 'people.byName': { name: 'Person 10' }, 'people.byTmdb': { id: '21' },
   // Unfiled holds most of a library: the hardest case for a category's or tag's page.
   'taxonomy.items': { kind: 'unfiled' }, 'taxonomy.sections': { kind: 'unfiled' },
   // A back catalog is offered in Podcasts and Videos only.

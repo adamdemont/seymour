@@ -319,6 +319,10 @@ export class LibraryOps {
         if (!stands) continue; // deleted since: nothing to send again
         v = { ...stands, ...c.v };
       }
+      // A set naming only some of a group's columns goes out with the whole group, the rest
+      // as they stand here: each group shows its newest set (docs/sync.md, rule 2), so a part
+      // of one would leave other devices with their own values for the rest.
+      if (c.o === 'set' && c.k && !c.ks && v) v = this.wholeGroups(c.t, c.k, v);
       const change = { h: this.clock.tick(), o: c.o, t: c.t, ...(c.ks ? { ks: c.ks } : { k: c.k }), ...(v ? { v } : {}) };
       // The same check other devices make (applyLog), so this version never sends a
       // change it would refuse itself.
@@ -354,6 +358,44 @@ export class LibraryOps {
     for (const col of spec.fixed) {
       const dot = col.indexOf('.');
       let value = dot > 0 ? parts[col.slice(0, dot)]?.[col.slice(dot + 1)] : row[col];
+      const ref = spec.refs?.[col];
+      if (ref && value != null) value = this.db.selectValue(`SELECT Key FROM ${ref} WHERE ID = ?`, [value]) ?? null;
+      out[col] = value ?? null;
+    }
+    return out;
+  }
+
+  /**
+   * A set's values with every group it touches made whole from the row as it stands here
+   * (links as keys); unchanged when the row isn't here or the groups are whole already.
+   * @param {string} t @param {string} k @param {Record<string, unknown>} v
+   * @returns {Record<string, unknown>}
+   */
+  wholeGroups(t, k, v) {
+    const spec = this.profile.spec[t];
+    if (spec.linkKey) return v;
+    const columns = columnsOf(t, this.profile.spec);
+    const missing = new Set();
+    for (const col of Object.keys(v)) {
+      const group = columns.get(col);
+      if (!group || group === 'present') continue;
+      for (const other of spec.groups[group] ?? []) if (!(other in v)) missing.add(other);
+    }
+    if (!missing.size) return v;
+    const row = this.db.selectObject(`SELECT * FROM ${t} WHERE ${spec.key} = ?`, [k]);
+    if (!row) return v;
+    /** @type {Record<string, any>} */ const parts = {};
+    /** @type {Record<string, unknown>} */ const out = { ...v };
+    for (const col of missing) {
+      const dot = col.indexOf('.');
+      let value;
+      if (dot > 0) {
+        const table = col.slice(0, dot);
+        const fk = spec.parts?.[table];
+        if (!fk) continue;
+        parts[table] ??= this.db.selectObject(`SELECT * FROM ${table} WHERE ${fk} = ?`, [row.ID]) ?? {};
+        value = parts[table][col.slice(dot + 1)];
+      } else value = row[col];
       const ref = spec.refs?.[col];
       if (ref && value != null) value = this.db.selectValue(`SELECT Key FROM ${ref} WHERE ID = ?`, [value]) ?? null;
       out[col] = value ?? null;
@@ -622,31 +664,6 @@ export class LibraryOps {
         }
       }
       return { applied: true, tables: ['EventDates'] };
-    });
-  }
-
-  /* ------------------------------------------------------------------ what TMDB knows (R13) */
-
-  /**
-   * Keeps what TMDB sent about a movie, show, season or person on this device (TitleCache),
-   * which never syncs. Each write replaces one entry; entries older than six months go, as
-   * TMDB's terms ask.
-   * @param {string} requestId
-   * @param {{ kind: string, id: string, country?: string, body: unknown }[]} writes
-   */
-  titleCache(requestId, writes) {
-    return this.tx(() => {
-      this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
-      if (this.db.changes() === 0) return { applied: false, tables: [] };
-      const now = this.now();
-      for (const w of writes.slice(0, 200)) {
-        if (!['movie', 'tv', 'season', 'person'].includes(w.kind) || !/^\d{1,10}(\/\d{1,3})?$/.test(String(w.id))) continue;
-        this.db.exec({ sql: `INSERT INTO TitleCache (Kind, TmdbID, Country, Body, FetchedAt) VALUES (?, ?, ?, ?, ?)
-          ON CONFLICT (Kind, TmdbID, Country) DO UPDATE SET Body = excluded.Body, FetchedAt = excluded.FetchedAt`,
-        bind: [w.kind, String(w.id), w.country ?? '', JSON.stringify(w.body ?? null), now] });
-      }
-      this.db.exec({ sql: 'DELETE FROM TitleCache WHERE FetchedAt < ?', bind: [now - 182 * 86_400_000] });
-      return { applied: true, tables: ['TitleCache'] };
     });
   }
 

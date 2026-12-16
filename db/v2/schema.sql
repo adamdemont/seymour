@@ -486,7 +486,6 @@ CREATE TABLE IF NOT EXISTS VideoDetails (
   CanDownload INTEGER NOT NULL DEFAULT 0 CHECK (CanDownload IN (0, 1)) -- the platform and uploader allow it
 ) STRICT;
 CREATE INDEX IF NOT EXISTS VideoDetailsStarts ON VideoDetails (StartsAt) WHERE StartsAt IS NOT NULL;
-CREATE INDEX IF NOT EXISTS VideoDetailsTmdb ON VideoDetails (VideoID) WHERE Platform = 'TMDB';
 
 -------------------------------------------------------------------------------- People
 
@@ -626,27 +625,6 @@ END;
 
 -------------------------------------------------------------------------------- Lists and rules
 
--- Your rating of a movie or special (11.14; the module research, Library top idea 11, added
--- November 26): half stars, so 1 to 10 (7 is three and a half), as Letterboxd and IMDb
--- give them. Kept beside Posts, as UpNext is.
-CREATE TABLE IF NOT EXISTS ItemRatings (
-  PostID INTEGER PRIMARY KEY REFERENCES Posts (ID) ON DELETE CASCADE,
-  Stars INTEGER CHECK (Stars BETWEEN 1 AND 10), -- half stars; none = cleared
-  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
-) STRICT, WITHOUT ROWID;
-
--- A movie or special watched again (11.15, added November 26): each time after the first
--- (Posts.ReadAt), on its day, for a diary that counts rewatches. Removing one keeps the
--- row, so it stays removed on every device.
-CREATE TABLE IF NOT EXISTS ItemViewings (
-  ID INTEGER PRIMARY KEY AUTOINCREMENT,
-  Key TEXT NOT NULL UNIQUE,        -- random
-  PostID INTEGER REFERENCES Posts (ID) ON DELETE CASCADE,
-  WatchedAt INTEGER NOT NULL,
-  RemovedAt INTEGER,               -- empty = kept
-  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
-) STRICT;
-CREATE INDEX IF NOT EXISTS ItemViewingsItem ON ItemViewings (PostID, WatchedAt) WHERE RemovedAt IS NULL;
 
 -- The one queue the player plays from; each section's queue view is a slice of it (0.8).
 CREATE TABLE IF NOT EXISTS UpNext (
@@ -1197,21 +1175,6 @@ CREATE TABLE IF NOT EXISTS Conflicts (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 CREATE INDEX IF NOT EXISTS ConflictsOpen ON Conflicts (TableName, RowKey) WHERE ResolvedAt IS NULL;
-
--------------------------------------------------------------------------------- What TMDB knows (this device only)
-
--- Movies and shows (R13): what TMDB sent about a movie, a show, a season or a person, as
--- the relay trimmed it, kept on this device and fetched again when it's old. Never synced:
--- each device asks for itself, and nothing from TMDB is kept longer than its terms allow.
-CREATE TABLE IF NOT EXISTS TitleCache (
-  Kind TEXT NOT NULL,              -- movie, tv, season, person
-  TmdbID TEXT NOT NULL,            -- TMDB's number; a season is "<show>/<season>"
-  Country TEXT NOT NULL DEFAULT '', -- where to watch is for one country; '' when it doesn't matter
-  Body TEXT NOT NULL CHECK (json_valid(Body)),
-  FetchedAt INTEGER NOT NULL,
-  PRIMARY KEY (Kind, TmdbID, Country)
-) STRICT, WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS TitleCacheFetched ON TitleCache (FetchedAt);
 
 -------------------------------------------------------------------------------- Offline and storage (this device only)
 
@@ -2237,4 +2200,4 @@ CREATE TABLE IF NOT EXISTS WorkCache (
   PRIMARY KEY (Source, ExternalID)
 ) STRICT, WITHOUT ROWID;
 
-PRAGMA user_version = 16;
+PRAGMA user_version = 17;

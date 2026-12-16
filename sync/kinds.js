@@ -12,7 +12,7 @@ const TABLES = {
   Organizations: 'journal', PersonOrganizations: 'journal', Skills: 'journal', PersonSkills: 'journal', PersonEducation: 'journal', Achievements: 'journal', Certifications: 'journal', PersonCertifications: 'journal', Courses: 'journal', PersonCourses: 'journal', Contacts: 'journal', Interactions: 'journal', RecurringTransactions: 'tasks', VehicleMakes: 'tasks', VehicleModels: 'tasks', Vehicles: 'tasks', OdometerReadings: 'tasks', ServiceRecords: 'tasks', ServiceReminders: 'tasks', FuelLogs: 'tasks', VehicleRegistrations: 'tasks', Homes: 'tasks', Appliances: 'tasks', MaintenanceSchedules: 'tasks', MaintenanceLogs: 'tasks',
   Works: 'reading', WorkParts: 'reading', PersonWorks: 'reading', MovieDetails: 'reading', TVSeriesDetails: 'reading', TVEpisodeDetails: 'reading', WorkReleases: 'reading', WorkAvailability: 'reading',
   Settings: 'settings', SavedPlaces: 'settings', Watches: 'settings', WatchHits: 'settings', JobBoards: 'settings', JobSearches: 'settings', JobApplications: 'tasks', Products: 'settings', Interests: 'settings',
-  UpNext: 'reading', ItemRatings: 'reading', ItemViewings: 'reading',
+  UpNext: 'reading',
 };
 /** Your reading: what's read, played or watched, favorites and Done, and where you are. */
 const READING = new Set(['ReadAt', 'Progress', 'ProgressAt', 'FavoritedAt', 'DoneAt']);

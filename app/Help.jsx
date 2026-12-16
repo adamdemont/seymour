@@ -32,7 +32,7 @@ export const shortcuts = () => [
  * the rest, which still said they were being built); an address that isn't a screen says so. */
 const ABOUT = new Set(['following', 'needsAttention', 'trash', 'settings', 'bring', 'more', 'articles', 'reader', 'podcasts', 'player', 'queue', 'source', 'videos', 'video',
   'home', 'car', 'search', 'saved', 'savedGroup', 'savedNotes', 'share', 'projects', 'project', 'tasks', 'task', 'journal', 'journalDay', 'journalEntry', 'weather', 'watches', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'maintenance', 'watchlist',
-  'category', 'tag', 'unfiled', 'people', 'person', 'events', 'event', 'forums', 'thread', 'social', 'post', 'watch', 'show', 'title', 'tmdb', 'tmdbPerson',
+  'category', 'tag', 'unfiled', 'people', 'person', 'events', 'event', 'forums', 'thread', 'social', 'post',
   'connectSocial', 'connectDone']);
 
 /** A content section's list keys (round 15; app/rows.js), as set. */
@@ -57,9 +57,9 @@ const SCREEN_KEYS = /** @type {Record<string, () => string[][]>} */ ({
 const PAGE = /** @type {Record<string, string>} */ ({
   home: 'home-and-search', search: 'home-and-search', saved: 'saved', savedNotes: 'saved', projects: 'tasks', project: 'tasks', tasks: 'tasks', task: 'tasks',
   journal: 'journal', journalDay: 'journal', journalEntry: 'journal', weather: 'weather', watches: 'watches', jobs: 'jobs', products: 'products', documents: 'documents', lists: 'lists', resume: 'resume', schools: 'resume', courses: 'resume', contacts: 'contacts', bills: 'bills', vehicles: 'vehicles', maintenance: 'maintenance', watchlist: 'watchlist', articles: 'articles', reader: 'articles', events: 'events', forums: 'forums', social: 'social',
-  podcasts: 'podcasts', player: 'podcasts', queue: 'podcasts', videos: 'videos', video: 'videos', watch: 'videos', show: 'videos', title: 'videos', tmdb: 'videos',
+  podcasts: 'podcasts', player: 'podcasts', queue: 'podcasts', videos: 'videos', video: 'videos',
   people: 'people', person: 'people', following: 'following', needsAttention: 'questions', trash: 'following', source: 'following', bring: 'bring-and-take',
-  event: 'events', thread: 'forums', post: 'social', car: 'podcasts', savedGroup: 'saved', share: 'saved', tmdbPerson: 'videos',
+  event: 'events', thread: 'forums', post: 'social', car: 'podcasts', savedGroup: 'saved', share: 'saved',
   category: 'getting-around', tag: 'getting-around', unfiled: 'getting-around', connectSocial: 'social', connectDone: 'sync', settings: '',
 });
 

@@ -17,7 +17,6 @@ import { pref, setPref } from '../prefs.js';
 import { colHead } from '../col-menu.js';
 import { route, href, navigate } from '../router.js';
 import { useSourceLink } from '../source-link.js';
-import { WatchSwitch } from './WatchSwitch.jsx';
 import { enqueue, dequeue, clock } from '../player.js';
 import { VideoSeries } from '../VideoSeries.jsx';
 import { ItemText } from '../components/ItemText.jsx';
@@ -283,7 +282,6 @@ export function VideosScreen() {
       <CategoryChip section="videos" name={cat.name} />
       {!f.source && !cat.key && <BacklogNote section="videos" />}
       <SinceNote section="videos" rows={rows} arrived={arrived} />
-      <WatchSwitch on="channels" />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />
@@ -363,12 +361,7 @@ export function VideoScreen() {
   const key = route.value.params.id;
   const v = /** @type {any} */ (useQuery('player.item', { key }).result.value);
   const queue = /** @type {any[]} */ (useQuery('upnext.list').result.value ?? []);
-  // An episode of a show you follow, a movie or a special (R13) has its own page.
-  useEffect(() => {
-    if (v?.platform !== 'TMDB') return;
-    navigate(v.kind === 'Episode' ? `/videos/show/${encodeURIComponent(v.sourceKey)}` : `/videos/title/${encodeURIComponent(v.key)}`, { replace: true });
-  }, [v?.key, v?.platform]);
-  if (v === undefined || v?.platform === 'TMDB') return <div class="fr-screen" aria-busy="true" />;
+  if (v === undefined) return <div class="fr-screen" aria-busy="true" />;
   if (v === null || v.inTrash) {
     return (
       <div class="fr-screen">

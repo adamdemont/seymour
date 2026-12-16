@@ -24,10 +24,8 @@ import { playSpeed, minutesLeftAt } from '../speed-time.js';
 import { openEntryForm } from '../AddForms.jsx';
 import { days, dueWords, minutesWords, isDone, toggleDone, taskPath } from '../tasks.js';
 import { WORDS_A_MINUTE } from '../articles.js';
-import { codeOf, comingWords, comingPath, seasonAndNumber } from '@core/screen.js';
 import { dayOf as eventDay, countdown } from '../events.js';
 import { online } from '../app-shell.js';
-import { country } from '../tmdb.js';
 import { Welcome } from '../Starters.jsx';
 import { Guide } from '../Guide.jsx';
 import { singleKeys } from '../rows.js';
@@ -52,8 +50,6 @@ export const WIDGETS = [
   { type: 'upnext', on: true, size: 1 },
   { type: 'tasks', on: true, size: 1 },
   { type: 'coming', on: true, size: 1 },
-  { type: 'nextwatch', on: true, size: 1 },
-  { type: 'comingsoon', on: true, size: 1 },
   { type: 'counts', on: true, size: 3 },
   { type: 'newest', on: true, size: 2, filterable: true },
   { type: 'saved', on: true, size: 1 },
@@ -96,7 +92,7 @@ export function layout() {
 export function widgetPath(w) {
   if (w.type.startsWith('section-')) return `/${w.type.slice(8)}`;
   return ({
-    attention: '/needs-attention', continue: '/podcasts', picks: '/home', nextwatch: '/videos/watch/next', comingsoon: '/videos/watch/coming', upnext: '/queue', tasks: '/tasks', coming: '/events', counts: '/home', newest: '/articles',
+    attention: '/needs-attention', continue: '/podcasts', picks: '/home', upnext: '/queue', tasks: '/tasks', coming: '/events', counts: '/home', newest: '/articles',
     saved: '/saved', bytag: '/saved', people: '/people', onthisday: '/journal', journal: '/journal', notes: '/saved/notes', bycat: '/home', stats: '/articles', quickadd: '/home', minutes: '/home', car: '/car',
     countdown: '/events', bills: '/tasks', briefing: '/home',
   })[w.type] ?? '/home';
@@ -192,58 +188,6 @@ function UpNext() {
       <ul class="fr-wlist">{rows.slice(0, 5).map((x) => <Row key={x.key} x={x} now={Date.now()} extra={timeWords(x)} />)}</ul>
       <div class="fr-wfoot"><button type="button" class="fr-btn fr-btn--primary" onClick={() => play(rows[0].key)}><Icon name="play" />{t('frame.home.playAll')}</button></div>
     </>
-  );
-}
-
-/** Next to watch (R13): each show's next episode, Watched to tick it; then movies from your watchlist that are out. */
-function NextWatch() {
-  // A paused show (the module research, Library quick win 4) waits out of it.
-  const shows = /** @type {any[]} */ (useQuery('screen.shows').result.value ?? []).filter((x) => x.nextKey && x.status !== 'Paused');
-  const now = Date.now();
-  const list = /** @type {any[]} */ (useQuery('screen.titles', { which: 'watchlist' }).result.value ?? []).filter((x) => !x.readAt && !(x.releaseAt > now)).slice(0, 2);
-  if (!shows.length && !list.length) return <p class="fr-wempty">{t('frame.home.nextwatch.empty')}</p>;
-  return (
-    <ul class="fr-wlist">
-      {shows.slice(0, 5).map((x) => {
-        const code = codeOf(seasonAndNumber(x.nextVideoId));
-        return (
-          <li key={x.key} class="fr-wrow fr-wrow--split">
-            <a href={href(`/videos/show/${encodeURIComponent(x.key)}`)}>
-              <span class="fr-wrow__title">{x.name}</span>
-              <span class="fr-rows__meta">{[code, x.nextTitle, x.nextDuration ? minutesWords(Math.round(x.nextDuration / 60)) : ''].filter(Boolean).join(' · ')}</span>
-            </a>
-            <button type="button" class="fr-iconbtn" aria-label={t('frame.home.nextwatch.watched', { name: x.name, code })} onClick={() => library.change(store.markRead(x.nextKey, Date.now()))}><Icon name="check" /></button>
-          </li>
-        );
-      })}
-      {list.map((x) => (
-        <li key={x.key} class="fr-wrow">
-          <a href={href(`/videos/title/${encodeURIComponent(x.key)}`)}>
-            <span class="fr-wrow__title">{x.title}</span>
-            <span class="fr-rows__meta">{[t('frame.home.nextwatch.fromList'), x.duration ? minutesWords(Math.round(x.duration / 60)) : ''].filter(Boolean).join(' · ')}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Coming soon (R13): the next episodes and new seasons of the shows you follow, and movies on your watchlist still to come out. */
-function ComingSoon() {
-  const day = localDay();
-  const rows = /** @type {any[]} */ (useQuery('screen.coming', { country: country(), today: day, now: Date.parse(day) }).result.value ?? []);
-  if (!rows.length) return <p class="fr-wempty">{t('frame.home.comingsoon.empty')}</p>;
-  return (
-    <ul class="fr-wlist">
-      {rows.slice(0, 6).map((c) => (
-        <li key={`${c.what}-${c.key}`} class="fr-wrow">
-          <a href={href(comingPath(c))}>
-            <span class="fr-wrow__title">{c.name}</span>
-            <span class="fr-rows__meta">{comingWords(c)}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -665,8 +609,6 @@ export function WidgetBody({ w, lastLooked }) {
     case 'upnext': return <UpNext />;
     case 'tasks': return <Tasks />;
     case 'coming': return <Coming />;
-    case 'nextwatch': return <NextWatch />;
-    case 'comingsoon': return <ComingSoon />;
     case 'counts': return <Counts />;
     case 'newest': return <Newest w={w} lastLooked={lastLooked} />;
     case 'picks': return <Picks />;
@@ -698,7 +640,7 @@ export function widgetName(w, filterName) {
 /** The section a widget shows, so it hides while that section is switched off (Settings, Sections); Home for the rest. @param {Placed} w */
 function sectionOfWidget(w) {
   if (w.type.startsWith('section-')) return w.type.slice(8);
-  return /** @type {Record<string, string>} */ ({ tasks: 'tasks', bills: 'tasks', journal: 'journal', coming: 'events', nextwatch: 'videos', comingsoon: 'videos' })[w.type] ?? 'home';
+  return /** @type {Record<string, string>} */ ({ tasks: 'tasks', bills: 'tasks', journal: 'journal', coming: 'events' })[w.type] ?? 'home';
 }
 
 function useHidden() {

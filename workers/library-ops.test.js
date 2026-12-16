@@ -315,6 +315,22 @@ test('what TVmaze and Wikidata sent (Watchlist): kept on this device, replaced w
   assert.deepEqual(db.selectValues('SELECT ExternalID FROM WorkCache'), ['8'], 'older than six months, gone');
 });
 
+test('a set naming part of a group goes out with the whole group as it stands here, links as keys (December 16)', async () => {
+  const db = await openLibrary();
+  const ops = new LibraryOps(db);
+  ops.change('g1', [
+    { o: 'put', t: 'Works', k: 'tvmaze:7', v: { WorkType: 'TV Series', Name: 'Keepers', CreatedAt: NOW } },
+    { o: 'put', t: 'Works', k: 'tvmaze-ep:71', v: { WorkType: 'TV Episode', Name: 'Pilot', CreatedAt: NOW } },
+    { o: 'put', t: 'PersonWorks', k: 'watch:tvmaze:7', v: { WorkID: 'tvmaze:7', Status: 'In Progress', StartedDate: '2026-11-01', TimesCompleted: 0, ProgressWorkID: 'tvmaze-ep:71', CreatedAt: NOW } },
+  ]);
+  ops.change('g2', [{ o: 'set', t: 'PersonWorks', k: 'watch:tvmaze:7', v: { Status: 'On Hold' } }, { o: 'set', t: 'PersonWorks', k: 'watch:tvmaze:7', v: { ProgressValue: 2 } }]);
+  const sent = db.selectValues('SELECT Change FROM SyncOutbox ORDER BY Seq').map((c) => JSON.parse(c)).slice(-2);
+  assert.deepEqual(sent[0].v, { Status: 'On Hold', StartedDate: '2026-11-01', FinishedDate: null, TimesCompleted: 0 });
+  assert.deepEqual(sent[1].v, { ProgressValue: 2, ProgressWorkID: 'tvmaze-ep:71' }, 'a link goes as its row\'s key');
+  ops.change('g3', [{ o: 'set', t: 'PersonWorks', k: 'watch:nothing', v: { Status: 'Dropped' } }]);
+  assert.deepEqual(JSON.parse(db.selectValues('SELECT Change FROM SyncOutbox ORDER BY Seq').at(-1)).v, { Status: 'Dropped' }, 'a row not here: as given');
+});
+
 test('a sync stopped by this device\'s own library says so, not that the cloud couldn\'t be reached (November 23)', () => {
   assert.equal(syncError(new Error('SQLITE_CONSTRAINT_NOTNULL: sqlite3 result code 1299: NOT NULL constraint failed: EpisodeDetails.AudioURL')).code, 'local');
   assert.equal(syncError(Object.assign(new Error('Google Drive answered 400'), { status: 503 })).code, 'unreachable');

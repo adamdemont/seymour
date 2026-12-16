@@ -542,7 +542,7 @@ export const QUERIES = {
       FROM Feeds WHERE TrashedAt IS NULL AND Status = 'Following' AND coalesce(NextFetchAt, 0) <= ?
         -- A social account only its network reads (Nostr, a Bluesky feed or list: app/social-reader.js) is checked too,
         -- and a page you watch for changes (6.10; app/page-watch.js).
-        AND (FeedFormat NOT IN ('API', 'Web page') OR (FeedFormat = 'API' AND (Section = 'Social' OR Platform = 'TMDB'))
+        AND (FeedFormat NOT IN ('API', 'Web page') OR (FeedFormat = 'API' AND Section = 'Social')
           OR (FeedFormat = 'Web page' AND json_extract(Options, '$.watchPage') = 1))
       ORDER BY coalesce(NextFetchAt, 0)`,
     tables: ['Feeds'],
@@ -1475,7 +1475,7 @@ export const QUERIES = {
   // Settings, Storage (Quality step 2): the library file's parts, by what they hold.
   'storage.parts': {
     sql: `SELECT CASE WHEN name = 'PostBodies' THEN 'text' WHEN name LIKE 'ItemSearch%' OR name LIKE '%Search%' THEN 'search'
-          WHEN name = 'TitleCache' THEN 'tmdb' WHEN name LIKE 'Sync%' OR name IN ('Logs', 'Problems') THEN 'sync' ELSE 'lists' END AS part,
+          WHEN name = 'WorkCache' THEN 'titles' WHEN name LIKE 'Sync%' OR name IN ('Logs', 'Problems') THEN 'sync' ELSE 'lists' END AS part,
         sum(pgsize) AS bytes
       FROM dbstat WHERE aggregate = 1 GROUP BY part ORDER BY bytes DESC`,
     tables: [],
@@ -2326,7 +2326,7 @@ export const QUERIES = {
     shape: 'row',
   },
   'videos.channels': {
-    sql: "SELECT Key AS key, Name AS name FROM Feeds WHERE Section = 'Videos' AND TrashedAt IS NULL AND coalesce(Platform, '') <> 'TMDB' ORDER BY Name COLLATE NOCASE",
+    sql: "SELECT Key AS key, Name AS name FROM Feeds WHERE Section = 'Videos' AND TrashedAt IS NULL ORDER BY Name COLLATE NOCASE",
     tables: ['Feeds'],
     bind: () => [],
     shape: 'rows',
@@ -3188,138 +3188,6 @@ export const QUERIES = {
       UNION ALL SELECT * FROM (SELECT 'Feeds', s.Key, s.Name, lower(s.Section), s.CreatedAt FROM Feeds s WHERE s.TrashedAt IS NULL AND (?2 IS NULL OR s.Name LIKE ?2) ORDER BY s.Name LIMIT 3)`,
     tables: ['Posts', 'People', 'Tasks', 'Projects', 'Feeds'],
     bind: (p) => [p.fts || null, p.like || null],
-    shape: 'rows',
-  },
-
-  // ------------------------------------------------------------------ Movies and shows (R13)
-  // The shows you follow, each with its next episode to watch (the oldest unwatched that has
-  // aired), how many are left, and when you last watched one; the most recently watched first.
-  'screen.shows': {
-    // Each show's episodes counted once, and its next one by a window, rather than a search per show.
-    sql: `WITH eps AS (SELECT i.ID, i.FeedID, i.ReadAt, i.PublishedAt FROM Posts i
-        WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND NOT i.InTrash AND i.Kind = 'Episode'),
-      per AS (SELECT FeedID, sum(ReadAt IS NULL) AS left, count(*) AS episodes, max(ReadAt) AS lastWatchedAt FROM eps GROUP BY FeedID),
-      nxt AS (SELECT FeedID, ID FROM (SELECT FeedID, ID, row_number() OVER (PARTITION BY FeedID ORDER BY PublishedAt, ID) AS r FROM eps WHERE ReadAt IS NULL) WHERE r = 1)
-      SELECT s.Key AS key, s.Name AS name, s.ImageURL AS imageUrl, s.PlatformID AS platformId, s.Description AS overview, s.Status AS status,
-        coalesce(per.left, 0) AS left, coalesce(per.episodes, 0) AS episodes, per.lastWatchedAt AS lastWatchedAt,
-        n.Key AS nextKey, n.Name AS nextTitle, v.VideoID AS nextVideoId, v.DurationSeconds AS nextDuration, n.PublishedAt AS nextAiredAt
-      FROM Feeds s LEFT JOIN per ON per.FeedID = s.ID LEFT JOIN nxt ON nxt.FeedID = s.ID
-        LEFT JOIN Posts n ON n.ID = nxt.ID LEFT JOIN VideoDetails v ON v.PostID = n.ID
-      WHERE s.Platform = 'TMDB' AND s.SourceKind = 'Series' AND s.TrashedAt IS NULL
-      ORDER BY n.Key IS NULL, coalesce(per.lastWatchedAt, s.CreatedAt) DESC`,
-    tables: ['Posts', 'VideoDetails', 'Feeds'],
-    bind: () => [],
-    shape: 'rows',
-  },
-  // One show you follow, by its source's key.
-  'screen.show': {
-    sql: `SELECT s.Key AS key, s.Name AS name, s.ImageURL AS imageUrl, s.PlatformID AS platformId, s.Description AS overview, s.TrashedAt AS trashedAt,
-        s.CategoryID AS categoryId, s.Status AS status FROM Feeds s WHERE s.Key = ?1 AND s.Platform = 'TMDB'`,
-    tables: ['Feeds'],
-    bind: (p) => [p.key ?? ''],
-    shape: 'row',
-  },
-  // A show's episodes you have, in order, watched or not.
-  'screen.episodes': {
-    sql: `SELECT i.Key AS key, i.Name AS title, i.ReadAt AS readAt, i.PublishedAt AS airedAt, i.FavoritedAt AS favoritedAt, v.VideoID AS videoId, v.DurationSeconds AS duration
-      FROM Posts i JOIN VideoDetails v ON v.PostID = i.ID
-      WHERE i.FeedID = (SELECT ID FROM Feeds WHERE Key = ?1) AND i.Kind = 'Episode' AND NOT i.InTrash ORDER BY i.PublishedAt`,
-    tables: ['Posts', 'VideoDetails', 'Feeds'],
-    bind: (p) => [p.key ?? ''],
-    shape: 'rows',
-  },
-  // Movies and specials: your watchlist (favorites not watched), watched, or all.
-  'screen.titles': {
-    sql: `SELECT i.Key AS key, i.Name AS title, i.Kind AS kind, b.ImageURL AS imageUrl, v.VideoID AS videoId, v.DurationSeconds AS duration,
-        v.StartsAt AS releaseAt, i.PublishedAt AS publishedAt, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt, i.DoneAt AS doneAt, i.CreatedAt AS createdAt,
-        r.Stars AS stars, r.PostID IS NOT NULL AS rated,
-        (SELECT json_group_array(x.WatchedAt) FROM (SELECT WatchedAt FROM ItemViewings WHERE PostID = i.ID AND RemovedAt IS NULL ORDER BY WatchedAt) x) AS again
-      FROM Posts i JOIN VideoDetails v ON v.PostID = i.ID LEFT JOIN PostBodies b ON b.PostID = i.ID LEFT JOIN ItemRatings r ON r.PostID = i.ID
-      WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND NOT i.InTrash AND i.Kind IN ('Movie', 'Special')
-        AND (?1 = 'all' OR (?1 = 'watchlist' AND i.FavoritedAt IS NOT NULL AND i.ReadAt IS NULL) OR (?1 = 'watched' AND i.ReadAt IS NOT NULL))
-      ORDER BY CASE WHEN ?1 = 'watched' THEN -i.ReadAt WHEN ?1 = 'watchlist' THEN -i.FavoritedAt ELSE -i.CreatedAt END LIMIT ?2`,
-    tables: ['Posts', 'VideoDetails', 'PostBodies', 'ItemRatings', 'ItemViewings'],
-    bind: (p) => [p.which ?? 'all', p.limit ?? 300],
-    shape: 'rows',
-  },
-  // One movie or special, by its item's key or by TMDB's number.
-  'screen.title': {
-    sql: `SELECT i.Key AS key, i.Name AS title, i.Kind AS kind, b.ImageURL AS imageUrl, b.Summary AS overview, v.VideoID AS videoId, v.DurationSeconds AS duration,
-        v.StartsAt AS releaseAt, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt, i.DoneAt AS doneAt, i.InTrash AS inTrash, r.Stars AS stars, r.PostID IS NOT NULL AS rated,
-        (SELECT json_group_array(json_object('key', x.Key, 'at', x.WatchedAt)) FROM (SELECT Key, WatchedAt FROM ItemViewings WHERE PostID = i.ID AND RemovedAt IS NULL ORDER BY WatchedAt DESC) x) AS again
-      FROM Posts i JOIN VideoDetails v ON v.PostID = i.ID LEFT JOIN PostBodies b ON b.PostID = i.ID LEFT JOIN ItemRatings r ON r.PostID = i.ID
-      WHERE i.ID = coalesce((SELECT ID FROM Posts WHERE Key = ?1), (SELECT PostID FROM VideoDetails WHERE Platform = 'TMDB' AND VideoID = ?2)) AND i.Kind IN ('Movie', 'Special')`,
-    tables: ['Posts', 'VideoDetails', 'PostBodies', 'ItemRatings', 'ItemViewings'],
-    bind: (p) => [p.key ?? '', p.videoId ?? ''],
-    shape: 'row',
-  },
-  // Watched lately: episodes and movies, newest first.
-  'screen.watched': {
-    sql: `SELECT i.Key AS key, i.Name AS title, i.Kind AS kind, i.ReadAt AS readAt, v.VideoID AS videoId, s.Key AS sourceKey, s.Name AS show, b.ImageURL AS imageUrl, r.Stars AS stars,
-        (SELECT count(*) FROM ItemViewings x WHERE x.PostID = i.ID AND x.RemovedAt IS NULL) AS again
-      FROM Posts i JOIN VideoDetails v ON v.PostID = i.ID LEFT JOIN Feeds s ON s.ID = i.FeedID LEFT JOIN PostBodies b ON b.PostID = i.ID LEFT JOIN ItemRatings r ON r.PostID = i.ID
-      WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND i.ReadAt IS NOT NULL AND NOT i.InTrash ORDER BY i.ReadAt DESC LIMIT ?1`,
-    tables: ['Posts', 'VideoDetails', 'Feeds', 'PostBodies', 'ItemRatings', 'ItemViewings'],
-    bind: (p) => [p.limit ?? 100],
-    shape: 'rows',
-  },
-  // Coming soon: the next episode of each show you follow, as TMDB told this device, and the
-  // movies on your watchlist still to come out.
-  'screen.coming': {
-    sql: `SELECT 'episode' AS what, s.Key AS key, s.Name AS name, s.ImageURL AS imageUrl, json_extract(c.Body, '$.next.season') AS season,
-          json_extract(c.Body, '$.next.episode') AS episode, json_extract(c.Body, '$.next.title') AS title, json_extract(c.Body, '$.next.airDate') AS day,
-          json_extract(c.Body, '$.network') AS network, json_extract(c.Body, '$.providers.stream[0]') AS provider
-        FROM Feeds s JOIN TitleCache c ON c.Kind = 'tv' AND c.TmdbID = substr(s.PlatformID, 4) AND c.Country = ?1
-        WHERE s.Platform = 'TMDB' AND s.SourceKind = 'Series' AND s.TrashedAt IS NULL AND json_extract(c.Body, '$.next.airDate') >= ?2
-      UNION ALL
-      SELECT i.Kind, i.Key, i.Name, b.ImageURL, NULL, NULL, NULL, strftime('%Y-%m-%d', v.StartsAt / 1000, 'unixepoch'), NULL, NULL
-        FROM Posts i JOIN VideoDetails v ON v.PostID = i.ID LEFT JOIN PostBodies b ON b.PostID = i.ID
-        WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND NOT i.InTrash AND i.Kind IN ('Movie', 'Special') AND i.ReadAt IS NULL AND v.StartsAt >= ?3
-      UNION ALL
-      SELECT 'credit', (j.value ->> 'type') || '/' || (j.value ->> 'id'), j.value ->> 'name', j.value ->> 'poster', NULL, NULL, min(p.Name), j.value ->> 'day', NULL, NULL
-        FROM People p JOIN PersonIdentities x ON x.PersonID = p.ID AND x.Kind = 'TMDB' AND x.Answer = 'Yes'
-          JOIN TitleCache c ON c.Kind = 'person' AND c.TmdbID = x.Value AND c.Country = '', json_each(c.Body, '$.credits') j
-        WHERE p.FollowedAt IS NOT NULL AND p.TrashedAt IS NULL AND j.value ->> 'day' >= ?2
-          AND NOT EXISTS (SELECT 1 FROM VideoDetails v JOIN Posts i ON i.ID = v.PostID WHERE v.Platform = 'TMDB' AND v.VideoID = (j.value ->> 'type') || '/' || (j.value ->> 'id') AND NOT i.InTrash)
-          AND NOT EXISTS (SELECT 1 FROM Feeds s WHERE s.Platform = 'TMDB' AND s.PlatformID = (j.value ->> 'type') || '/' || (j.value ->> 'id') AND s.TrashedAt IS NULL)
-        GROUP BY j.value ->> 'type', j.value ->> 'id'
-      ORDER BY day, name`,
-    tables: ['Feeds', 'TitleCache', 'Posts', 'VideoDetails', 'PostBodies', 'People', 'PersonIdentities'],
-    bind: (p) => [p.country ?? 'US', p.today ?? '', p.now ?? 0],
-    shape: 'rows',
-  },
-
-  // ------------------------------------------------------------------ what TMDB knows (R13)
-  // One entry this device keeps (TitleCache): a movie, a show, a season or a person.
-  'tmdb.cached': {
-    sql: `SELECT Body AS body, FetchedAt AS fetchedAt FROM TitleCache WHERE Kind = ?1 AND TmdbID = ?2 AND Country = ?3`,
-    tables: ['TitleCache'],
-    bind: (p) => [p.kind ?? '', String(p.id ?? ''), p.country ?? ''],
-    shape: 'row',
-  },
-
-  // The person in People who is this TMDB person, if you've said so.
-  'people.byTmdb': {
-    sql: `SELECT p.Key AS key, p.Name AS name, p.FollowedAt AS followedAt FROM PersonIdentities x JOIN People p ON p.ID = x.PersonID
-      WHERE x.Kind = 'TMDB' AND x.Value = ?1 AND x.Answer = 'Yes' AND p.TrashedAt IS NULL LIMIT 1`,
-    tables: ['People', 'PersonIdentities'],
-    bind: (p) => [String(p.id ?? '')],
-    shape: 'row',
-  },
-  // Someone in People with this name and no TMDB person yet: Same person?
-  'people.byName': {
-    sql: `SELECT p.Key AS key, p.Name AS name FROM People p WHERE lower(trim(p.Name)) = lower(trim(?1)) AND p.TrashedAt IS NULL
-        AND NOT EXISTS (SELECT 1 FROM PersonIdentities x WHERE x.PersonID = p.ID AND x.Kind = 'TMDB' AND x.Answer = 'Yes') LIMIT 1`,
-    tables: ['People', 'PersonIdentities'],
-    bind: (p) => [p.name ?? ''],
-    shape: 'row',
-  },
-  // TMDB's people you follow, whose credits this device keeps current.
-  'people.tmdbFollowed': {
-    sql: `SELECT DISTINCT x.Value AS id FROM PersonIdentities x JOIN People p ON p.ID = x.PersonID
-      WHERE x.Kind = 'TMDB' AND x.Answer = 'Yes' AND p.FollowedAt IS NOT NULL AND p.TrashedAt IS NULL`,
-    tables: ['People', 'PersonIdentities'],
-    bind: () => [],
     shape: 'rows',
   },
 

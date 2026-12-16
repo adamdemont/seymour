@@ -4,6 +4,21 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Modules: pick what Seymour keeps for you (December 16, 2026)
+
+- **Modules**, in one-word groups from Career to Travel: turn on only the ones you want in
+  Modules. New ones: Documents, Lists, Résumé, Schools, Courses, Contacts, Bills, Vehicles,
+  Maintenance and Watchlist. Each keeps its rows on your devices and syncs them like
+  everything else.
+- **Watchlist** replaces Movies and shows: series and their episodes come from TVmaze and
+  movies and their release dates from Wikidata, with no key and no pictures loaded from
+  them. Pick up a show where you left off, mark episodes and movies watched with Undo, and
+  see what's coming in Upcoming. Bringing in a Letterboxd, IMDb or Trakt history, Next to
+  watch and Coming soon on Home, and TMDB went with the old pages. See
+  [Watchlist](../app/public/help/watchlist.html).
+- **A fresh library**: this update starts a new library on each device, because the way
+  it's kept changed.
+
 ## Jobs: new jobs like these (December 11, 2026)
 
 - **Tell me about new jobs like these**: in Jobs, save a search and Seymour checks the

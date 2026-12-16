@@ -4,4 +4,4 @@
 import { signal } from '@preact/signals';
 
 /** Open with the section it was opened from, if any; null when closed. Words or an address to find at once (Search's Follow). */
-export const addOpen = signal(/** @type {null | { section?: string, text?: string, mode?: 'movie' | 'starters' }} */ (null));
+export const addOpen = signal(/** @type {null | { section?: string, text?: string, mode?: 'starters' }} */ (null));

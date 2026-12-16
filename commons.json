@@ -764,16 +764,6 @@
       "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
     },
     {
-      "table": "ItemRatings",
-      "rule": "id",
-      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
-    },
-    {
-      "table": "ItemRatings",
-      "rule": "updated-at",
-      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
-    },
-    {
       "table": "PostTags",
       "rule": "id",
       "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
@@ -782,11 +772,6 @@
       "table": "PostTags",
       "rule": "updated-at",
       "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
-    },
-    {
-      "table": "ItemViewings",
-      "rule": "updated-at",
-      "reason": "Sync keeps when each column group last changed in its log, so this table has no UpdatedAt; history rows are written once."
     },
     {
       "table": "Posts",
@@ -1099,28 +1084,13 @@
       "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
     },
     {
-      "table": "TitleCache",
-      "rule": "id",
-      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
-    },
-    {
       "table": "WorkCache",
       "rule": "id",
       "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
     },
     {
-      "table": "TitleCache",
-      "rule": "created-at",
-      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
-    },
-    {
       "table": "WorkCache",
       "rule": "created-at",
-      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
-    },
-    {
-      "table": "TitleCache",
-      "rule": "updated-at",
       "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
     },
     {

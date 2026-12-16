@@ -58,11 +58,6 @@ export default {
   'frame.help.about.thread': 'The whole conversation. It opens where your new replies start; replies you’ve read fold away, and an accepted answer comes first.',
   'frame.help.about.social': 'Posts from the accounts, hashtags and feeds you follow on the open networks. Switch to Timeline, Media, By account or Conversations.',
   'frame.help.about.post': 'One post with its conversation as a tree, its pictures with their descriptions, and its earlier versions.',
-  'frame.help.about.watch': 'Movies and shows: Next to watch, your Watchlist (your favorites), Coming soon and Watched. Follow a show from where you are.',
-  'frame.help.about.show': 'One show: its seasons and episodes, what’s next and coming, the cast, and where to watch.',
-  'frame.help.about.title': 'One movie or special: the cast, where to watch, and Watched.',
-  'frame.help.about.tmdb': 'A movie or show found on TMDB. Add it, or follow a show, to keep it in your library.',
-  'frame.help.about.tmdbPerson': 'A person from TMDB: what they’ve made and what they have coming. Follow them to see it in Coming soon.',
   'frame.help.about.connectSocial': 'Connecting your Mastodon or Bluesky account, so you can like, boost, reply and follow from Seymour. The sign-in stays on this device.',
   'frame.help.about.connectDone': 'Back from signing in to your cloud. Seymour finishes connecting, then takes you to Sync and devices.',
 };

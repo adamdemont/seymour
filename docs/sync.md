@@ -134,7 +134,10 @@ Every column of a synced table is one of these, set out in
   `filing` (category and who filed it), `read`, `favorite`, `saved`, `playback`, `mark`,
   `type` (a type you gave it), `trash` (when it went to the Trash, and with what),
   `notes`, `fullText` (the whole article and its word count) and `transcript`. Grouping
-  means a merge can never take one change's category and another's filer.
+  means a merge can never take one change's category and another's filer. A set made on this
+  device that names only some of a group's columns goes out with the rest of the group as
+  it stands here (`wholeGroups` in workers/library-ops.js, December 16), so no device keeps
+  its own value for the columns it left out.
 - **Device-only** columns (when a feed was last checked...) and columns each device works
   out for itself (an item's type, whether its feed is in the Trash) aren't listed, so they
   never sync.
@@ -417,7 +420,7 @@ kinds of data to itself, both ways, and nothing is lost when it stops.
   (sync/kinds.js says which change is which):
   - **Your reading:** what's read, played or watched, favorites and Done, where you are in
     an episode or video (a change to Items that sets only those columns), `UpNext`,
-    `ItemRatings` and `ItemViewings`.
+    and Watchlist (`Works`, `PersonWorks` and their details).
   - **Tasks and projects:** `Projects`, `Tasks`, `TaskTags`, `TaskDependencies`,
     `TaskAmounts`, `TaskHabits`, `HabitDays`, `TaskEvents`, `ProjectOptions`, `TaskTemplates`, `TaskTemplateItems`, `Goals`,
     `ProjectGoals`, `ProjectTrips`, and the jobs you're tracking (`JobApplications`).

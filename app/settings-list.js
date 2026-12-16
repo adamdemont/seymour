@@ -184,10 +184,6 @@ export const SETTINGS = [
   { key: 'journal.checkIn', group: 'sections', kind: 'switch', fallback: true },
   { key: 'journal.opensAt', group: 'sections', kind: 'select', fallback: 'newest', options: ['newest', 'today'] },
   // Movies and shows (R13): where to watch is for this country; 'auto' is your browser's region.
-  { key: 'movies.country', group: 'sections', kind: 'select', fallback: 'auto', options: ['auto', 'US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'DE', 'FR', 'ES', 'IT', 'NL', 'MX', 'BR', 'IN', 'JP'] },
-  { key: 'movies.inEvents', group: 'sections', kind: 'switch', fallback: true },
-  { key: 'movies.spoilers', group: 'sections', kind: 'switch', fallback: true },
-  { key: 'movies.newSeasons', group: 'sections', kind: 'select', fallback: 'notify', options: ['notify', 'appear'] },
   // Sync and devices (R14): this device never syncs, even with a cloud connected.
   { key: 'sync.deviceOnly', group: 'sync', kind: 'switch', fallback: false, device: true },
   // On mobile data, where the browser can tell (0.2.3, 12.9; app/mobile-data.js): sync as usual, or wait for Wi-Fi.

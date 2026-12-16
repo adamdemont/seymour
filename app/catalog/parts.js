@@ -17,7 +17,6 @@ export const PARTS = /** @type {const} */ ({
   goals: 'frame.goals.',
   checkin: 'frame.checkin.',
   money: 'frame.money.',
-  rate: 'frame.rate.',
   trip: 'frame.trip.',
   habit: 'frame.habit.',
   weather: 'frame.wx.',

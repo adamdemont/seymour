@@ -92,6 +92,5 @@ export function sectionOfScreen(screen, params) {
   if (screen === 'vehicles') return 'vehicles';
   if (screen === 'maintenance') return 'maintenance';
   if (screen === 'watchlist') return 'watchlist';
-  if (['watch', 'show', 'title', 'tmdb', 'tmdbPerson'].includes(screen)) return 'videos';
   return null;
 }

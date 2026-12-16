@@ -31,7 +31,7 @@ test('a screen\'s section: content screens by their section, Tasks, Projects and
   assert.equal(sectionOfScreen('task', {}), 'tasks');
   assert.equal(sectionOfScreen('project', {}), 'projects');
   assert.equal(sectionOfScreen('journalEntry', {}), 'journal');
-  assert.equal(sectionOfScreen('tmdbPerson', {}), 'videos');
+  assert.equal(sectionOfScreen('watchlist', {}), 'watchlist');
   assert.equal(sectionOfScreen('home', {}), null);
   assert.equal(sectionOfScreen('settings', {}), null);
 });

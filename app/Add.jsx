@@ -31,21 +31,19 @@ import { FollowSocial, AddSocialPost, ImportFollows } from './AddSocial.jsx';
 import { lazyScreen } from './lazy.js';
 import { socialAddress, accountsNamed } from './social-finder.js';
 
-/** Adding a movie or show (R13), loaded when it's first chosen. */
-const AddWatch = lazyScreen(() => import('./AddWatch.jsx').then((m) => m.AddWatch));
 const StarterSheet = lazyScreen(() => import('./Starters.jsx').then((m) => m.StarterSheet));
 
 import { addOpen } from './add-open.js';
 export { addOpen };
 
 /** The ways into a section's Add, when it has more than one: mode, icon, words. */
-const PICKS = /** @type {Record<string, ['feed' | 'article' | 'topic' | 'page' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie', string, string][]>} */ ({
+const PICKS = /** @type {Record<string, ['feed' | 'article' | 'topic' | 'page' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import', string, string][]>} */ ({
   social: [['account', 'social', 'frame.addSocial.pick.account'], ['post', 'ext', 'frame.addSocial.pick.post'], ['import', 'people', 'frame.addSocial.pick.import']],
   forums: [['forum', 'forums', 'frame.addForum.pick.forum'], ['thread', 'ext', 'frame.addForum.pick.thread']],
   events: [['feed', 'events', 'frame.addEvent.pick.calendar'], ['event', 'ext', 'frame.addEvent.pick.event']],
   articles: [['feed', 'articles', 'frame.addArticle.pick.feed'], ['article', 'ext', 'frame.addArticle.pick.article'], ['topic', 'search', 'frame.addArticle.pick.topic'], ['page', 'eye', 'frame.addArticle.pick.page']],
   podcasts: [['show', 'podcasts', 'frame.addPodcast.pick.show'], ['episode', 'ext', 'frame.addPodcast.pick.episode']],
-  videos: [['feed', 'videos', 'frame.addVideo.pick.channel'], ['movie', 'events', 'frame.addVideo.pick.movie']],
+  videos: [['feed', 'videos', 'frame.addVideo.pick.channel']],
 });
 
 const KIND = { articles: 'Site', events: 'Calendar', forums: 'Forum', social: 'Account', podcasts: 'Show', videos: 'Channel' };
@@ -246,7 +244,7 @@ export function AddSheet() {
   const [done, setDone] = useState(/** @type {{ name: string, added: number, key: string, section: string, items?: number } | null} */ (null));
   // A section with more than one way in asks first (prototype round 1): Articles (a blog, or
   // one article from a link), Podcasts (a show, or one episode from a link).
-  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'topic' | 'page' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie' | 'starters'} */ ('feed'));
+  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'topic' | 'page' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'starters'} */ ('feed'));
   const [threadStart, setThreadStart] = useState('');
   const [pageStart, setPageStart] = useState('');
   const [socialStart, setSocialStart] = useState('');
@@ -373,7 +371,6 @@ export function AddSheet() {
   const title = mode === 'article' ? t('frame.addArticle.heading') : mode === 'topic' ? t('frame.addTopic.heading') : mode === 'page' ? t('frame.watchPage.heading') : mode === 'show' ? t('frame.addPodcast.showHeading') : mode === 'episode' ? t('frame.addPodcast.episodeHeading')
     : mode === 'event' ? t('frame.addEvent.heading') : mode === 'forum' ? t('frame.addForum.heading') : mode === 'thread' ? t('frame.addForum.threadHeading')
     : mode === 'account' ? t('frame.addSocial.heading') : mode === 'post' ? t('frame.addSocial.postHeading') : mode === 'import' ? t('frame.addSocial.importHeading')
-    : mode === 'movie' ? t('frame.watch.add')
     : mode === 'starters' ? (section ? t('frame.add.startersIn', { section: t(`frame.section.${section}`) }) : t('frame.add.startersTitle'))
     : mode === 'feed' && fromArticles ? t('frame.addArticle.followHeading')
     : mode === 'feed' && section === 'events' ? t('frame.addEvent.followHeading') : t(section ? 'frame.add.title' : 'frame.add.anything');
@@ -413,7 +410,6 @@ export function AddSheet() {
       )}
       {mode === 'account' && <FollowSocial onClose={close} start={socialStart} onPost={(url) => { setSocialStart(url); setMode('post'); }} />}
       {mode === 'post' && <AddSocialPost onClose={close} start={socialStart} />}
-      {mode === 'movie' && <AddWatch onClose={close} start={text} />}
       {mode === 'starters' && <StarterSheet onClose={close} section={section || null} />}
       {mode === 'import' && <ImportFollows onClose={close} />}
       {mode === 'forum' && <FollowForum onClose={close} onThread={(address) => { setThreadStart(address); setMode('thread'); }} />}

@@ -378,22 +378,6 @@ export function tagPage(/** @type {string} */ key, /** @type {{ note?: string | 
   return /** @type {Change[]} */ ([{ o: 'set', t: 'Tags', k: key, v: out }]);
 }
 export const tagTask = (/** @type {string} */ taskKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('TaskTags', `${taskKey} ${tagKey}`, on, now);
-/**
- * Your rating of a movie or special (ItemRatings, 11.14): half stars, 1 to 10, or null to
- * clear it. The first time, its row is made.
- * @param {string} itemKey @param {number | null} stars @param {boolean} exists @param {number} now
- */
-export function rate(itemKey, stars, exists, now) {
-  if (stars != null && !(Number.isInteger(stars) && stars >= 1 && stars <= 10)) throw new Error(`A rating is 1 to 10 half stars: ${stars}`);
-  return exists ? /** @type {Change[]} */ ([{ o: 'set', t: 'ItemRatings', k: itemKey, v: { Stars: stars } }]) : toggle('ItemRatings', itemKey, true, now, { Stars: stars });
-}
-/** Watched again (ItemViewings, 11.15): a movie or special on another day. @param {string} itemKey @param {number} at @param {number} now */
-export function watchedAgain(itemKey, at, now) {
-  const key = randomKey();
-  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'ItemViewings', k: key, v: { PostID: itemKey, WatchedAt: at, RemovedAt: null, CreatedAt: now } }]) };
-}
-/** A time watched again taken off, or put back (at null). @param {string} key @param {number | null} at */
-export const removeViewing = (key, at) => /** @type {Change[]} */ ([{ o: 'set', t: 'ItemViewings', k: key, v: { RemovedAt: at } }]);
 /* Remember this (3.5.4; added November 26). */
 /** A highlight or note to remember, first back on `dueAt` (tomorrow, here). @param {string} momentKey @param {number} dueAt @param {number} now */
 export const rememberMoment = (momentKey, dueAt, now) => toggle('HighlightCards', momentKey, true, now, { GapDays: 0, DueAt: dueAt, Reps: 0, Lapses: 0, LastAt: null, PausedAt: null });
@@ -430,7 +414,7 @@ export const emptied = (/** @type {Record<string, string[]>} */ byTable) => Obje
  * Your answer to "Is this the same person?" (decided November 11). Yes links the byline,
  * account or guest to the person; No is remembered so it's never suggested again. A new
  * person can be made in the same answer.
- * @param {{ personKey?: string, newPersonName?: string, kind: 'Byline' | 'Account' | 'Guest' | 'Host' | 'Channel' | 'TMDB', value: string,
+ * @param {{ personKey?: string, newPersonName?: string, kind: 'Byline' | 'Account' | 'Guest' | 'Host' | 'Channel', value: string,
  *   sourceKey?: string | null, answer: 'Yes' | 'No', now: number }} a
  * @returns {Promise<{ personKey: string | null, changes: Change[] }>}
  */
@@ -778,68 +762,6 @@ export const blockTask = (/** @type {string} */ key, /** @type {string} */ block
   if (key === blockerKey) throw new Error('A task can\'t block itself');
   return toggle('TaskDependencies', `${key} ${blockerKey}`, on, now);
 };
-
-/* ------------------------------------------------------------------ movies and shows (R13) */
-
-// A show you follow is a source (kind Series); its episodes, movies and stand-up specials
-// are items in Videos, told apart by their kind. TMDB's numbers make their keys, so two
-// devices following or adding the same one make one.
-export const SCREEN_KINDS = ['Episode', 'Movie', 'Special'];
-const tmdbPage = (/** @type {string} */ path) => `https://www.themoviedb.org/${path}`;
-
-/** A day TMDB writes (YYYY-MM-DD) as a time: its noon, UTC, plus minutes to keep a day's episodes in order. @param {string | null | undefined} day @param {number} [order] */
-export function airTime(day, order = 0) {
-  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
-  const [y, m, d] = day.split('-').map(Number);
-  return Date.UTC(y, m - 1, d, 12) + order * 60_000;
-}
-
-/**
- * Following a show: a source in Videos, checked twice a day for new episodes.
- * @param {{ id: number, name: string, imageUrl?: string | null, overview?: string | null, now: number }} t
- */
-export async function followShow(t) {
-  const f = await followSource({ section: 'Videos', kind: 'Series', name: t.name, address: tmdbPage(`tv/${t.id}`), website: tmdbPage(`tv/${t.id}`), format: 'API',
-    platform: 'TMDB', platformId: `tv/${t.id}`, imageUrl: t.imageUrl ?? null, now: t.now });
-  Object.assign(/** @type {any} */ (f.changes[0]).v, { Description: t.overview ?? null, CheckEveryMinutes: 720 });
-  return f;
-}
-
-/**
- * One episode of a show you follow, once it has aired.
- * @param {{ key: string, id: number, name: string }} show
- * @param {{ season: number, n: number, title?: string | null, airDate: string, runtime?: number | null, overview?: string | null, still?: string | null }} e
- * @param {number} now
- */
-export function storeEpisode(show, e, now) {
-  return storeFetched({ key: show.key, section: 'Videos' }, {
-    externalId: `s${e.season}e${e.n}`, kind: 'Episode', title: e.title || `Episode ${e.n}`, author: show.name,
-    url: tmdbPage(`tv/${show.id}/season/${e.season}/episode/${e.n}`), publishedAt: /** @type {number} */ (airTime(e.airDate, e.n)),
-    summary: e.overview ?? null, imageUrl: e.still ?? null,
-    details: { Platform: 'TMDB', VideoID: `tv/${show.id}/${e.season}/${e.n}`, DurationSeconds: e.runtime ? e.runtime * 60 : null, Playlist: `Season ${e.season}` },
-  }, now);
-}
-
-/**
- * A movie or a stand-up special you added: on your watchlist (a favorite), watched (read,
- * and Done when it was a favorite), or neither. Its key comes from TMDB's number.
- * @param {{ id: number, name: string, special?: boolean, runtime?: number | null, overview?: string | null, poster?: string | null, releaseDay?: string | null,
- *   watchlist?: boolean, watchedAt?: number | null, now: number }} t
- */
-export async function addTitle(t) {
-  const release = airTime(t.releaseDay ?? null);
-  const { key, changes } = await addKept('Videos', {
-    externalId: `tmdb:movie/${t.id}`, kind: t.special ? 'Special' : 'Movie', title: t.name, url: tmdbPage(`movie/${t.id}`),
-    publishedAt: release ?? t.now, summary: t.overview ?? null, imageUrl: t.poster ?? null,
-    details: { Platform: 'TMDB', VideoID: `movie/${t.id}`, DurationSeconds: t.runtime ? t.runtime * 60 : null, StartsAt: release && release > t.now ? release : null },
-  }, t.now);
-  if (t.watchlist) changes.push(...favorite(key, t.now));
-  if (t.watchedAt) changes.push(...watched(key, t.watchedAt, Boolean(t.watchlist)));
-  return { key, changes };
-}
-
-/** Watched (or not): read, and Done when it's on your watchlist. @param {string | string[]} keys @param {number | null} at @param {boolean} [listed] */
-export const watched = (keys, at, listed = true) => [...markRead(keys, at), ...(listed ? done(keys, at) : [])];
 
 /* ------------------------------------------------------------------ journal */
 

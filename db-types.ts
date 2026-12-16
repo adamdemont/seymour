@@ -577,26 +577,6 @@ export interface ItemOutLinksRow {
   URLKey: string;
 }
 
-/** ItemRatings. */
-export interface ItemRatingsRow {
-  PostID: number;
-  Stars: number | null;
-  /** UTC milliseconds since 1970. */
-  CreatedAt: number;
-}
-
-/** ItemViewings. */
-export interface ItemViewingsRow {
-  ID: number;
-  /** Stable ID across devices and copies (UUIDv7 or ULID). */
-  Key: string;
-  PostID: number | null;
-  WatchedAt: number;
-  RemovedAt: number | null;
-  /** UTC milliseconds since 1970. */
-  CreatedAt: number;
-}
-
 /** JobApplications. */
 export interface JobApplicationsRow {
   ID: number;
@@ -1940,15 +1920,6 @@ export interface ThreadPostsRow {
   Position: number;
 }
 
-/** TitleCache. */
-export interface TitleCacheRow {
-  Kind: string;
-  TmdbID: string;
-  Country: string;
-  Body: string;
-  FetchedAt: number;
-}
-
 /** TotalsCategory. */
 export interface TotalsCategoryRow {
   CategoryID: number;
@@ -2326,8 +2297,6 @@ export interface Tables {
   Interactions: InteractionsRow;
   Interests: InterestsRow;
   ItemOutLinks: ItemOutLinksRow;
-  ItemRatings: ItemRatingsRow;
-  ItemViewings: ItemViewingsRow;
   JobApplications: JobApplicationsRow;
   JobBoards: JobBoardsRow;
   JobSearches: JobSearchesRow;
@@ -2396,7 +2365,6 @@ export interface Tables {
   Tasks: TasksRow;
   ThreadDetails: ThreadDetailsRow;
   ThreadPosts: ThreadPostsRow;
-  TitleCache: TitleCacheRow;
   TotalsCategory: TotalsCategoryRow;
   TotalsPaused: TotalsPausedRow;
   TotalsSection: TotalsSectionRow;

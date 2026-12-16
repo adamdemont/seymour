@@ -249,11 +249,6 @@ sync, so it clears everywhere.
 
 - `UpNext` is the one queue the player plays from; each section's queue view is a slice of
   it (0.8).
-- `ItemRatings` holds your rating of a movie or special in half stars, 1 to 10 (11.14,
-  added November 26).
-- `ItemViewings` holds each time you watched a movie or special again after the first
-  (`Posts.ReadAt`), on its day (`ItemViewings.WatchedAt`); removing one sets
-  `ItemViewings.RemovedAt` (11.15, added November 26).
 - `SavedViews` (commons) holds a table's filters, sort, columns and layout under a name in its Views
   menu (0.6).
 - `MutedWords` holds a phrase with its scope (`MutedWords.Sections`, empty for everywhere)
@@ -447,8 +442,6 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `HabitDays` | Done, Skip or Rest (its day is fixed) |
 | `TagItemOrder` | position, switched on and off |
 | `UpNext` | position, switched on and off |
-| `ItemRatings` | rating, switched on and off |
-| `ItemViewings` | removed (when it was is fixed) |
 | `People` | name, note, follow, trash |
 | `PersonIdentities` | person, answer |
 | `Highlights` | text, anchor, color, trash |
@@ -480,7 +473,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Conflicts` | resolved (its versions are fixed) |
 
 Not synced: `DeviceSettings`, `ThreadPosts`, `EventDates`, `ItemOutLinks`, `EpisodePeople`,
-`OfflineCopies`, `TitleCache`, `WorkCache`, the logs, the running totals, and the sync bookkeeping tables
+`OfflineCopies`, `WorkCache`, the logs, the running totals, and the sync bookkeeping tables
 (`SyncClock`, `SyncHeld`, `SyncWaiting`, `SyncApplied`, `SyncSeen`, `SyncOutbox`, `SyncState`,
 `SyncHeldIn`, which keeps what other devices sent to a kind this device keeps to itself), which
 work as [sync.md](sync.md) describes. A test checks that every column of a synced table

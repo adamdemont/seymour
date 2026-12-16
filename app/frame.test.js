@@ -33,7 +33,7 @@ const notIn = (engine, why) => (ENGINE === engine ? `${why} (Playwright's ${engi
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
-const site = { productPrice: 49.99, watchV: 0, linksV: 0, items: 3, showMore: 0, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, tmdbDown: false, tmdbAsked: 0, swBump: 0 };
+const site = { productPrice: 49.99, watchV: 0, linksV: 0, items: 3, showMore: 0, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, swBump: 0 };
 /** Follows a forum from Forums' Add, every board. @param {any} page @param {string} address */
 async function followForumFromAdd(page, address) {
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
@@ -130,33 +130,6 @@ function serveDist() {
       site.titlesAsked = (site.titlesAsked ?? 0) + 1;
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       res.end(JSON.stringify(answers[q] ?? {}));
-      return;
-    }
-    // Movies and shows (R13): TMDB's answers, as the relay trims them, around today.
-    if (url.pathname.startsWith('/api/svc/tmdb/')) {
-      const q = url.pathname.slice('/api/svc/tmdb/'.length);
-      const day = (/** @type {number} */ n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
-      const ep = (/** @type {number} */ n, /** @type {string} */ title, /** @type {number} */ ago) => ({ n, title, airDate: day(-ago), runtime: 50, overview: `${title}, the episode.`, still: null });
-      const keepers = { type: 'tv', id: 7, imdb: 'tt0000007', name: 'The Lighthouse Keepers', year: '2023', lastYear: null, network: 'PBS', status: 'Returning Series', genres: ['Drama'], runtime: 50,
-        overview: 'Three families keep one light on a rock.', poster: null, seasons: [{ n: 1, episodes: 3, airDate: day(-400) }, { n: 2, episodes: 3, airDate: day(-14) }],
-        next: { season: 2, episode: 3, title: 'Fog Signal', airDate: day(3), runtime: 50 }, last: { season: 2, episode: 2, title: 'Salt', airDate: day(-7) },
-        crew: [{ id: 11, name: 'Ruth Calloway', role: 'Creator' }], cast: [{ id: 21, name: 'Mae Okafor', role: 'June' }],
-        providers: { link: 'https://tmdb.example/w', stream: ['PBS Passport', 'Prime Video'], free: [], ads: [], rent: [], buy: ['Apple TV'] } };
-      const quiet = { type: 'movie', id: 603, imdb: 'tt0000603', name: 'Quiet Water', year: '2024', runtime: 104, genres: ['Drama'], overview: 'A ferry pilot’s last season.', poster: null, special: false,
-        releaseDay: '2024-05-02', crew: [{ id: 31, name: 'Ana Ruiz', role: 'Director' }], cast: [{ id: 21, name: 'Mae Okafor', role: 'Rosa' }], providers: { stream: ['Max'], free: [], ads: [], rent: [], buy: [] } };
-      const talk = { ...quiet, id: 606, imdb: 'tt0000606', name: 'Mae Okafor: Small Talk', year: String(new Date().getFullYear()), runtime: 62, genres: ['Comedy'], special: true, releaseDay: day(10), overview: 'An hour on ferries.', providers: null };
-      const answers = /** @type {Record<string, any>} */ ({
-        search: { results: /keep/i.test(url.searchParams.get('q') ?? '') ? [{ type: 'tv', id: 7, name: 'The Lighthouse Keepers', year: '2023', overview: keepers.overview, poster: null }]
-          : /quiet/i.test(url.searchParams.get('q') ?? '') ? [{ type: 'movie', id: 603, name: 'Quiet Water', year: '2024', overview: quiet.overview, poster: null }, { type: 'person', id: 21, name: 'Mae Okafor', known: ['Quiet Water'] }] : [] },
-        find: { results: [{ type: 'movie', id: 603, name: 'Quiet Water', year: '2024', overview: quiet.overview, poster: null }] },
-        title: url.searchParams.get('type') === 'tv' ? keepers : url.searchParams.get('id') === '606' ? talk : quiet,
-        season: url.searchParams.get('n') === '1' ? { n: 1, episodes: [ep(1, 'The Long Night', 400), ep(2, 'Low Tide', 393), ep(3, 'What the Keeper Saw', 386)] }
-          : { n: 2, episodes: [ep(1, 'Northbound', 14), ep(2, 'Salt', 7), { n: 3, title: 'Fog Signal', airDate: day(3), runtime: 50, overview: null, still: null }] },
-        person: { id: 21, name: 'Mae Okafor', known: 'Acting', image: null, credits: [{ type: 'movie', id: 606, name: 'Mae Okafor: Small Talk', day: day(10), poster: null, roles: ['Herself'] }, { type: 'tv', id: 7, name: 'The Lighthouse Keepers', day: '2023-01-04', poster: null, roles: ['June'] }, { type: 'movie', id: 603, name: 'Quiet Water', day: '2024-05-02', poster: null, roles: ['Rosa'] }] },
-      });
-      site.tmdbAsked = (site.tmdbAsked ?? 0) + 1;
-      res.writeHead(site.tmdbDown ? 503 : 200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-      res.end(JSON.stringify(site.tmdbDown ? { error: 'not_configured' } : answers[q] ?? {}));
       return;
     }
     // A YouTube channel's feed, and the relay's answer about its videos' lengths.
@@ -8182,153 +8155,6 @@ test('Journal everywhere: Write about this from the reader with a quote, the ent
   await context.close();
 });
 
-test('Save for Letterboxd: watched films with their day and rating as Letterboxd\'s import file; the watchlist left out', { skip, timeout: 90_000 }, async () => {
-  const { page, context, errors } = await open('/videos/watch');
-  const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
-  const at = await page.evaluate(() => new Date(2026, 10, 20, 12).getTime());
-  const seen = await store.addTitle({ id: 603, name: 'Quiet Water', special: false, runtime: 104, overview: null, poster: null, releaseDay: '2024-03-01', watchlist: false, watchedAt: at, now: NOW });
-  const listed = await store.addTitle({ id: 605, name: 'Harbor Lights', special: false, runtime: 98, overview: null, poster: null, releaseDay: '2025-01-01', watchlist: true, watchedAt: null, now: NOW });
-  await lib('change', [...seen.changes, ...listed.changes, ...store.rate(seen.key, 9, false, NOW)]);
-  await page.locator('.fr-head button', { hasText: 'Add a movie or show' }).click();
-  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('dialog[open] button', { hasText: 'Save for Letterboxd' }).click()]);
-  assert.equal(file.suggestedFilename(), 'seymour-for-letterboxd.csv');
-  const text = (await import('node:fs')).readFileSync(/** @type {string} */ (await file.path()), 'utf8');
-  assert.equal(text, 'tmdbID,Title,Year,WatchedDate,Rating10,Rewatch\n603,Quiet Water,2024,2026-11-20,9,\n');
-  await page.waitForSelector('.fr-toast:has-text("Saved 1 film for Letterboxd")');
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
-test('Movies and shows: a show found as you type and followed from where you are, Next to watch, its seasons, Coming soon; a movie on the watchlist and watched; an IMDb link; a person; Channels without them', { skip, timeout: 150_000 }, async () => {
-  const { page, context, errors } = await open('/videos/watch');
-  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
-  await page.waitForSelector('.fr-empty:has-text("No movies or shows yet")');
-  await page.locator('.fr-empty button', { hasText: 'Add a movie or show' }).click();
-  await page.locator('dialog[open] input[aria-label="Search movies and shows"]').fill('keepers');
-  await page.locator('dialog[open] .fr-watch-row', { hasText: 'The Lighthouse Keepers' }).locator('button', { hasText: 'Follow' }).click();
-  // Where you are: watched up to season 1, episode 3.
-  await page.waitForSelector('.fr-watch-follow');
-  await page.locator('.fr-watch-choice', { hasText: 'Watched up to an episode' }).locator('input').check();
-  await page.selectOption('select[aria-label="Season"]', '1');
-  await page.selectOption('select[aria-label="Episode"]', '3');
-  await page.locator('.fr-watch-follow button', { hasText: 'Follow' }).click();
-  await page.waitForSelector('.fr-toast:has-text("Following The Lighthouse Keepers")');
-  // The show's page: next is S2 E1, where to watch, the season still airing, cast and crew.
-  await page.waitForSelector('.fr-watch-next:has-text("S2 E1 · Northbound")');
-  await page.waitForSelector('.fr-watch-where .fr-watch-prov:has-text("PBS Passport")');
-  await page.waitForSelector('.fr-watch-coming:has-text("S2 E3 airs")');
-  await page.waitForSelector('.fr-watch-season[open] .fr-watch-ep.is-future:has-text("Airs")');
-  await page.waitForSelector('.fr-watch-people a:has-text("Mae Okafor")');
-  assert.equal(await page.locator('.fr-watch-season:has-text("Season 1") input:checked').count(), 3, 'season 1 counted as watched');
-  // Later episodes' titles stay hidden until you get there.
-  assert.equal(await page.locator('.fr-watch-season[open] .fr-watch-ep__title').nth(1).innerText(), 'Episode 2');
-  await page.locator('.fr-watch-next button', { hasText: 'Watched' }).click();
-  await page.waitForSelector('.fr-watch-next:has-text("S2 E2 · Salt")');
-  // Paused (Library quick win 4): out of Next to watch, still followed; then resumed.
-  const showUrl = await page.evaluate(() => location.pathname);
-  await page.locator('.fr-toolbar button', { hasText: 'Pause' }).click();
-  await page.waitForSelector('.fr-toast:has-text("Paused The Lighthouse Keepers")');
-  await go('/videos/watch/next');
-  await page.waitForSelector('.fr-watch-views');
-  await page.waitForSelector('.fr-empty .fr-empty__title:text-is("All caught up")');
-  assert.equal(await page.locator('.fr-watch > .fr-watch-list .fr-watch-row:has-text("The Lighthouse Keepers")').count(), 0);
-  await go(showUrl);
-  await page.locator('.fr-toolbar button[aria-pressed="true"]', { hasText: 'Resume' }).click();
-  await page.waitForSelector('.fr-toast:has-text("Resumed The Lighthouse Keepers")');
-  // Movies and shows: Next to watch, and Coming soon.
-  await go('/videos/watch/next');
-  await page.waitForSelector('.fr-watch-row:has-text("The Lighthouse Keepers"):has-text("S2 E2")');
-  await page.locator('[role="radio"]', { hasText: 'Coming soon' }).click();
-  await page.waitForSelector('.fr-watch-row:has-text("S2 E3 airs")');
-  // Home has both, and Events has the air date as an all-day occasion.
-  await go('/home');
-  await page.waitForSelector('.fr-widget:has-text("Next to watch") .fr-wrow:has-text("The Lighthouse Keepers"):has-text("S2 E2")');
-  await page.waitForSelector('.fr-widget:has-text("Coming soon") .fr-wrow:has-text("S2 E3 airs")');
-  await go('/events');
-  await page.waitForSelector('text=The Lighthouse Keepers: S2 E3');
-  await go('/videos/watch/coming');
-  // A movie: on the watchlist from Add, then watched on its page.
-  await page.locator('.fr-head button', { hasText: 'Add a movie or show' }).click();
-  await page.locator('dialog[open] input[aria-label="Search movies and shows"]').fill('quiet');
-  await page.locator('dialog[open] button[aria-label="Add Quiet Water to your watchlist"]').click();
-  await page.waitForSelector('.fr-toast:has-text("Quiet Water is on your watchlist")');
-  await page.locator('dialog[open] input[aria-label="Search movies and shows"]').fill('https://www.imdb.com/title/tt0000603/');
-  await page.waitForSelector('dialog[open] .fr-hint:has-text("Found by its IMDb link.")');
-  await page.waitForSelector('dialog[open] .fr-watch-row:has-text("Quiet Water") .fr-badge:has-text("In your library")');
-  await page.locator('dialog[open] button[aria-label="Close"]').click();
-  await page.locator('[role="radio"]', { hasText: 'Watchlist' }).click();
-  await page.locator('.fr-watch-card a', { hasText: 'Quiet Water' }).click();
-  await page.waitForSelector('h1:has-text("Quiet Water")');
-  await page.waitForSelector('.fr-watch-where .fr-watch-prov:has-text("Max")');
-  await page.locator('.fr-watch-page button', { hasText: /^Watched$/ }).click();
-  await page.waitForSelector('.fr-watch-page button[aria-pressed="true"]:has-text("Watched")');
-  // When you watched it: today, changed to three days ago (kept at noon there); never after today.
-  const onDay = page.locator('.fr-watch-on input[type="date"]');
-  const [todayIs, threeAgo] = await page.evaluate(() => { const f = (/** @type {Date} */ d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; const d = new Date(); return [f(d), f(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 3))]; });
-  assert.equal(await onDay.inputValue(), todayIs);
-  assert.equal(await onDay.getAttribute('max'), todayIs);
-  await onDay.fill(threeAgo);
-  await page.waitForFunction((day) => /** @type {any} */ (window).seymour.library.query('screen.watched', { limit: 10 }).then((/** @type {any[]} */ r) => r.some((w) => {
-    const d = new Date(w.readAt ?? w.at ?? 0);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` === day && d.getHours() === 12;
-  })), threeAgo);
-  assert.equal(await onDay.inputValue(), threeAgo);
-  // Your rating (11.14): a star whole, the same star again half, then none; arrows by half.
-  const stars = page.locator('.fr-stars');
-  await stars.locator('.fr-stars__words:text-is("Not rated")').waitFor();
-  await stars.locator('button[aria-label="4 stars"]').click();
-  await stars.locator('.fr-stars__words:text-is("4 stars")').waitFor();
-  assert.equal(await stars.locator('button[aria-pressed="true"]').count(), 4);
-  await stars.locator('button[aria-label="4 stars"]').click();
-  await stars.locator('.fr-stars__words:text-is("3½ stars")').waitFor();
-  await stars.locator('button[aria-label="4 stars"]').press('ArrowRight');
-  await stars.locator('.fr-stars__words:text-is("4 stars")').waitFor();
-  await stars.locator('button[aria-label="5 stars"]').click();
-  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('screen.watched', { limit: 10 }).then((/** @type {any[]} */ r) => r.some((w) => w.title === 'Quiet Water' && w.stars === 10)));
-  await stars.locator('button[aria-label="5 stars"]').click();
-  await stars.locator('button[aria-label="5 stars"]').click();
-  await stars.locator('.fr-stars__words:text-is("Not rated")').waitFor();
-  await stars.locator('button[aria-label="4 stars"]').click();
-  await stars.locator('.fr-stars__words:text-is("4 stars")').waitFor();
-  // Watched again (11.15): today, counted; taken off with Undo.
-  await page.locator('.fr-again button', { hasText: 'Watched again' }).click();
-  await page.waitForSelector('.fr-toast:has-text("Watched again today")');
-  await page.locator('.fr-again .fr-hint:text-is("Watched 2 times")').waitFor();
-  await page.locator('.fr-again__list button[aria-label^="Take off"]').click();
-  await page.waitForFunction(() => !document.querySelector('.fr-again__list'));
-  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
-  await page.locator('.fr-again .fr-hint:text-is("Watched 2 times")').waitFor();
-  // A person: their movies and shows, those here marked.
-  await page.locator('.fr-watch-people a', { hasText: 'Mae Okafor' }).click();
-  await page.waitForSelector('h1:has-text("Mae Okafor")');
-  await page.waitForSelector('.fr-watch-row:has-text("Quiet Water") .fr-badge:has-text("In your library")');
-  await page.waitForSelector('.fr-watch-row:has-text("The Lighthouse Keepers") .fr-badge:has-text("In your library")');
-  // Following her: someone in People already has her name, so Same person? first.
-  await page.evaluate(() => /** @type {any} */ (window).seymour.library.change([{ o: 'put', t: 'People', k: 'maeokaforpeoplekey0001', v: { Name: 'Mae Okafor', CreatedAt: Date.now() } }]));
-  await page.locator('.fr-watch-page button', { hasText: /^Follow$/ }).click();
-  await page.locator('.fr-watch-same button', { hasText: 'Same person' }).click();
-  await page.waitForSelector('.fr-toast:has-text("Following Mae Okafor")');
-  await page.waitForSelector('.fr-watch-page button[aria-pressed="true"]:has-text("Following")');
-  await page.locator('.fr-watch-page a', { hasText: 'In People' }).click();
-  await page.waitForFunction(() => location.pathname === '/people/maeokaforpeoplekey0001');
-  await page.waitForSelector('.fr-person a:has-text("Movies and shows")');
-  // Her special, still to come out, is in Coming soon.
-  await go('/videos/watch/coming');
-  await page.waitForSelector('.fr-watch-row:has-text("Mae Okafor: Small Talk"):has-text("with Mae Okafor")');
-  // Watched: the movie and the episodes.
-  await go('/videos/watch/watched');
-  await page.waitForSelector('.fr-watch-row:has-text("Quiet Water")');
-  // Channels leave them out; an episode's item page opens its show.
-  await go('/videos');
-  await page.waitForSelector('.fr-watch-switch a[aria-current="page"]:has-text("Channels")');
-  assert.ok(!(await page.content()).includes('Northbound'));
-  const key = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('screen.shows', {}))[0].nextKey);
-  await go(`/videos/item/${encodeURIComponent(key)}`);
-  await page.waitForSelector('h1:has-text("The Lighthouse Keepers")');
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
 test('Settings, Storage: the room used, the library\'s parts and sections, Keep it; transcripts and read articles\' whole text cleared; nearly full warns on every screen, at the share set', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/settings/storage');
   const seed = await seedChanges();
@@ -8436,44 +8262,6 @@ test('Seymour opens without a connection, says so, and a new version waits for R
   await context.close();
 });
 
-test('Movies and shows: a Letterboxd history brought in, watched films with their days and the watchlist', { skip, timeout: 90_000 }, async () => {
-  const { page, context, errors } = await open('/videos/watch');
-  await page.locator('.fr-empty button', { hasText: 'Add a movie or show' }).click();
-  await page.locator('dialog[open] .fr-watch-bring input[type="file"]').setInputFiles([
-    { name: 'diary.csv', mimeType: 'text/csv', buffer: Buffer.from('Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2024-06-02,Quiet Water,2024,https://boxd.it/a,4,,,2024-06-01\n') },
-    { name: 'watchlist.csv', mimeType: 'text/csv', buffer: Buffer.from('Date,Name,Year,Letterboxd URI\n2024-06-03,The Lighthouse Keepers,2023,https://boxd.it/b\n') },
-  ]);
-  await page.waitForSelector('dialog[open] .fr-watch-bring .fr-done:has-text("From Letterboxd: 1 movie watched, 1 on your watchlist")');
-  await page.locator('dialog[open] .fr-watch-bring button', { hasText: 'Bring them in' }).click();
-  // The second is a show by that name, not a movie: not found as one.
-  await page.waitForSelector('.fr-toast:has-text("History brought in: 1 added, 0 already here, 1 not found on TMDB")');
-  await page.locator('dialog[open] button[aria-label="Close"]').click();
-  await page.locator('[role="radio"]', { hasText: 'Watched' }).click();
-  await page.waitForSelector('.fr-watch-row:has-text("Quiet Water")');
-  const at = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('screen.titles', { which: 'watched' }))[0].readAt);
-  assert.equal(new Date(at).toISOString().slice(0, 10), '2024-06-01');
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
-test('Movies and shows when the relay has no TMDB key: Add and a preview say so, and nothing breaks', { skip, timeout: 90_000 }, async () => {
-  site.tmdbDown = true;
-  try {
-    const { page, context, errors } = await open('/videos/watch');
-    await page.locator('.fr-empty button', { hasText: 'Add a movie or show' }).click();
-    await page.locator('dialog[open] input[aria-label="Search movies and shows"]').fill('keepers');
-    await page.waitForSelector('dialog[open] [role="alert"]:has-text("aren’t set up on Seymour’s relay yet")');
-    await page.locator('dialog[open] button[aria-label="Close"]').click();
-    await page.evaluate(() => { history.pushState(null, '', '/videos/tmdb/movie/603'); dispatchEvent(new PopStateEvent('popstate')); });
-    await page.waitForSelector('.fr-empty:has-text("aren’t set up on Seymour’s relay yet")');
-    // The browser notes each 503 itself; nothing else may go wrong.
-    assert.deepEqual(errors.filter((e) => !/status of 503/.test(e)), []);
-    await context.close();
-  } finally {
-    site.tmdbDown = false;
-  }
-});
-
 /**
  * What axe can't see (Quality step 3, WCAG 2.2 AA): a page's problems, by kind. Reflow:
  * nothing wider than the screen. Focus: each of the first stops Tab reaches shows a focus
@@ -8564,7 +8352,7 @@ test('Security: every main screen runs under the content security policy and Tru
   assert.ok(await page.evaluate(() => Boolean(/** @type {any} */ (window).trustedTypes?.getPolicyNames?.().length ?? true)), 'Trusted Types are in force');
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/videos/watch', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/settings/about', '/bring'];
   for (const path of paths) {
     await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
@@ -8625,7 +8413,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/videos/watch', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -9025,7 +8813,7 @@ test('Settings, the third look (12.2, 12.5, 12.8, 12.14): a 24-hour clock and th
   const card = page.locator('.fr-setcard', { hasText: 'What else Seymour reaches' });
   await card.waitFor();
   const text = await card.innerText();
-  for (const name of ['Seymour’s relay', 'The open podcast index', 'YouTube', 'TMDB', 'OpenStreetMap', 'OpenFreeMap', 'MET Norway', 'SponsorBlock', 'Translate and Summarize']) assert.ok(text.includes(name), name);
+  for (const name of ['Seymour’s relay', 'The open podcast index', 'YouTube', 'TVmaze and Wikidata', 'OpenStreetMap', 'OpenFreeMap', 'MET Norway', 'SponsorBlock', 'Translate and Summarize']) assert.ok(text.includes(name), name);
   // SponsorBlock's and DeArrow's data is CC BY-NC-SA 4.0: credited by name, author and license, as the terms say.
   for (const name of ['SponsorBlock', 'DeArrow']) assert.match(await card.locator('.fr-setrow', { hasText: name }).innerText(), /by Ajay Ramachandran and its contributors, under CC BY-NC-SA 4\.0/);
   assert.equal(await card.locator('.fr-setrow', { hasText: 'OpenFreeMap' }).locator('a').innerText(), 'When you tap Show the map');
@@ -9054,7 +8842,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/videos/watch',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];

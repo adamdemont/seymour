@@ -12,7 +12,7 @@ const SERVICES = /** @type {{ id: string, setting?: string, where?: string }[]} 
   { id: 'relay' },
   { id: 'podcastIndex' },
   { id: 'youtube' },
-  { id: 'tmdb' },
+  { id: 'titles' },
   { id: 'osm' },
   { id: 'maps', setting: 'events.map', where: '/settings/sections' },
   { id: 'weather', setting: 'events.weather', where: '/settings/sections' },

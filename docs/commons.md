@@ -142,7 +142,7 @@ Commons added all 13 things Seymour asked for. Seymour now uses each (library fo
 | PersonIdentities | none | Not in commons |
 | Highlights, HighlightTags | Highlights (Content) | From commons, plus Seymour's notes and kinds |
 | HighlightCards | none | Not in commons |
-| ItemRatings, ItemViewings | Reviews (Content), PersonWorks (Entertainment) | Close |
+| ItemRatings, ItemViewings | Reviews (Content), PersonWorks (Entertainment) | Removed December 15: Watchlist uses PersonWorks |
 | SavedPlaces | SavedPlaces (Geography; places API) | From commons |
 | Watches, WatchHits | Watches, WatchHits (Productivity) | From commons |
 | JobBoards | Organizations (Business), Feeds | Close: a company and its public jobs board |
