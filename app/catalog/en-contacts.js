@@ -21,6 +21,8 @@ export default {
   'frame.contacts.rel.Friend': 'Friend',
   'frame.contacts.rel.Coworker': 'Coworker',
   'frame.contacts.rel.Client': 'Client',
+  'frame.contacts.rel.Mentor': 'Mentor',
+  'frame.contacts.rel.Recruiter': 'Recruiter',
   'frame.contacts.rel.Other': 'Other',
   'frame.contacts.often': 'Keep in touch',
   'frame.contacts.oftenHelp': 'Seymour lists them under Reach out this week when it’s been that long.',

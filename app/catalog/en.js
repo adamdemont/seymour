@@ -150,6 +150,7 @@ export default {
   'frame.section.civic': 'Civic',
   'frame.section.updates': 'Updates',
   'frame.section.pets': 'Pets',
+  'frame.section.network': 'Network',
   'frame.section.flights': 'Flights',
   'frame.section.trips': 'Trips',
   'frame.section.music': 'Music',

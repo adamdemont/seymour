@@ -99,7 +99,7 @@ import { when as partialWhen } from './partial-dates.js';
  *   actions?: QuickAction[], stats?: (rows: any[], all: { [tab: string]: any[] }) => { label: string, value: string | number, note?: string, bad?: boolean, spark?: number[] }[],
  *   noTable?: boolean, addable?: boolean, icon?: string, tools?: TabTool[],
  *   toForm?: (row: any) => { [col: string]: any }, meter?: (r: any) => { value: number, max: number, tone?: 'bad' | 'warn' | 'ok' | null, label: string } | null,
- *   lookup?: Lookup, keyOf?: (v: { [col: string]: any }) => string | null,
+ *   lookup?: Lookup, keyOf?: (v: { [col: string]: any }, picks: { [query: string]: { key: string, name: string }[] }) => string | null,
  *   view?: (rows: any[], all: { [tab: string]: any[] }) => import('preact').ComponentChildren,
  *   count?: (rows: any[]) => number | null, addTo?: string, always?: boolean,
  *   chips?: { id: string, test: (r: any) => boolean }[], links?: (r: any) => ({ href: string, text: string, icon?: string } | null | false | undefined)[], noImport?: boolean,

@@ -72,7 +72,7 @@ export function recordChanges(tab, v, row, picks, now, made = new Map()) {
   if (wrong.length) return { ...none, bad: wrong };
   // A picked ref's name, for the title in the message (the row's own query isn't read yet).
   for (const f of tab.fields) if (f.pick && !f.create && spec.fields[f.col]?.type === 'ref' && values[f.col] != null) typed[f.col] = (picks[f.pick] ?? []).find((p) => p.key === values[f.col])?.name ?? '';
-  const r = row ? { key: row.key, ...editRecord(tab.table, row.key, values) } : addRecord(tab.table, values, now, tab.keyOf?.(v) ?? null);
+  const r = row ? { key: row.key, ...editRecord(tab.table, row.key, values) } : addRecord(tab.table, values, now, tab.keyOf?.(v, picks) ?? null);
   if (r.bad.length) return { ...none, bad: r.bad };
   const also = tab.after?.(r.key, { ...values, ...extra }, row, picks) ?? [];
   const first = tab.first?.({ ...values, ...extra }, row, picks) ?? [];

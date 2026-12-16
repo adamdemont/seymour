@@ -60,3 +60,48 @@ export function onResumes(col, entry, now, was, at) {
   return out;
 }
 
+
+/**
+ * How to reach someone, kept on the person (a reference, someone in your network): one email,
+ * one phone and their LinkedIn, each brought back when typed again and sent to the Trash when
+ * cleared. Values left out of the form (undefined) are left as they are.
+ * @param {string} p the person's key @param {{ Email?: unknown, Phone?: unknown, LinkedIn?: unknown }} v
+ * @param {{ Email?: string | null, Phone?: string | null } | null} row what the form showed @param {number} now
+ */
+export function reachRows(p, v, row, now) {
+  /** @type {Change[]} */ const out = [];
+  const email = typeof v.Email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.Email.trim()) ? v.Email.trim().toLowerCase() : null;
+  if (email) out.push({ o: 'put', t: 'PersonEmails', k: `${p}>email`, v: { PersonID: p, Email: email, EmailType: 'Other', IsPrimary: 1, CreatedAt: now } }, { o: 'set', t: 'PersonEmails', k: `${p}>email`, v: { TrashedAt: null } });
+  else if (row?.Email && v.Email == null) out.push({ o: 'set', t: 'PersonEmails', k: `${p}>email`, v: { TrashedAt: now } });
+  const phone = typeof v.Phone === 'string' && /\d{3}/.test(v.Phone) ? v.Phone.trim() : null;
+  if (phone) out.push({ o: 'put', t: 'PersonPhones', k: `${p}>phone`, v: { PersonID: p, Phone: phone, PhoneType: 'Other', IsPrimary: 1, CreatedAt: now } }, { o: 'set', t: 'PersonPhones', k: `${p}>phone`, v: { TrashedAt: null } });
+  else if (row?.Phone && v.Phone == null) out.push({ o: 'set', t: 'PersonPhones', k: `${p}>phone`, v: { TrashedAt: now } });
+  if (v.LinkedIn !== undefined) out.push({ o: 'set', t: 'People', k: p, v: { LinkedInSlug: slugOf(v.LinkedIn, 'in') } });
+  return out;
+}
+
+/**
+ * Where someone in your network works now: one PersonOrganizations row per person
+ * ("work:<person key>"), on an organization picked by name or made from it, so Jobs can say
+ * who you know at a company. Clearing the organization sends the row to the Trash.
+ * @param {string} p the person's key @param {unknown} org the organization's name as typed @param {unknown} title
+ * @param {{ OrgName?: string | null } | null} row @param {{ key: string, name: string }[]} orgs organizations you have
+ * @param {(name: string) => string} keyOfOrg @param {number} now
+ */
+export function workRows(p, org, title, row, orgs, keyOfOrg, now) {
+  /** @type {Change[]} */ const out = [];
+  const k = `work:${p}`;
+  const name = typeof org === 'string' ? org.trim().replace(/\s+/g, ' ').slice(0, 200) : '';
+  if (!name) {
+    if (row?.OrgName) out.push({ o: 'set', t: 'PersonOrganizations', k, v: { TrashedAt: now } });
+    return out;
+  }
+  let ok = orgs.find((o) => o.name.toLowerCase() === name.toLowerCase())?.key;
+  if (!ok) {
+    ok = keyOfOrg(name);
+    if (!orgs.some((o) => o.key === ok)) out.push({ o: 'put', t: 'Organizations', k: ok, v: { Name: name, OrganizationType: 'Company', CreatedAt: now } }, { o: 'set', t: 'Organizations', k: ok, v: { TrashedAt: null } });
+  }
+  const job = typeof title === 'string' && title.trim() ? title.trim().replace(/\s+/g, ' ').slice(0, 200) : null;
+  out.push({ o: 'put', t: 'PersonOrganizations', k, v: { PersonID: p, OrganizationID: ok, JobTitle: job, CreatedAt: now } }, { o: 'set', t: 'PersonOrganizations', k, v: { TrashedAt: null } });
+  return out;
+}

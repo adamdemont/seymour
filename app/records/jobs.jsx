@@ -3,9 +3,9 @@
 // stands, the résumé, cover letter and references sent, the next step), Openings (the open jobs
 // of companies you follow), Interviews (who, when, the questions asked, the thank-you note),
 // Questions (a bank of questions to practice and to ask), Organizations (industry from NAICS,
-// size, careers page, LinkedIn), References (who'll speak for you and how to reach them) and
-// Searches (watched searches, and any search on the big job sites). Every stage an application
-// reaches is kept (ApplicationStatusHistory).
+// size, careers page, LinkedIn, who you know there) and Searches (watched searches, and any
+// search on the big job sites). Every stage an application reaches is kept
+// (ApplicationStatusHistory). References moved to Network (Round 2, December 16).
 
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
@@ -51,7 +51,6 @@ export function payLine(r) {
   return r.SalaryPeriod ? t(`frame.jobs.per.${r.SalaryPeriod}`, { pay: range }) : range;
 }
 
-const PERSON = { table: 'People', col: 'Name', prefix: 'person' };
 const ORG = { table: 'Organizations', col: 'Name', prefix: 'org', key: orgKey };
 const SKILL = { table: 'Skills', col: 'Name', prefix: 'skill' };
 /** An industry's row, from the NAICS list, the first time an organization uses it. @param {string} typed */
@@ -180,10 +179,12 @@ export const JOBS = {
         r.Interviews ? t('frame.jobs.nInterviews', { n: r.Interviews }) : null,
         r.ResumeName ? t('frame.jobs.sentResume', { name: r.ResumeName }) : null,
         r.ReferenceNames ? t('frame.jobs.refsLine', { names: r.ReferenceNames }) : null,
+        r.KnownHere ? t('frame.jobs.knownHere', { names: r.KnownHere }) : null,
+        r.Talks ? t('frame.jobs.nTalks', { n: r.Talks }) : null,
       ],
       text: (r) => r.Notes,
       tone: (r) => (ACTIVE.includes(r.Status) && r.NextAt && Date.now() - DAY > r.NextAt ? 'bad' : r.Status === 'Offer' ? 'ok' : null),
-      links: (r) => [r.JobURL && { href: r.JobURL, text: t('frame.jobs.posting') }, r.OrgCareers && { href: r.OrgCareers, text: t('frame.jobs.careers') }],
+      links: (r) => [r.JobURL && { href: r.JobURL, text: t('frame.jobs.posting') }, r.OrgCareers && { href: r.OrgCareers, text: t('frame.jobs.careers') }, (r.KnownHere || r.Talks) && { href: '/network/log', text: t('frame.jobs.toNetwork') }],
       actions: [
         { id: 'applied', icon: 'done', label: 'frame.jobs.act.applied', primary: true, when: (r) => r.Status === 'Saved',
           run: (r) => jobStage(r.key, { appliedDate: r.AppliedDate }, 'Applied', Date.now()), said: (r) => t('frame.jobs.moved', { title: r.JobTitle, stage: t('frame.jobs.stage.Applied') }),
@@ -317,46 +318,11 @@ export const JOBS = {
         r.IndustryName, r.OrganizationType && r.OrganizationType !== 'Company' && t(`frame.jobs.o.OrganizationType.${r.OrganizationType}`),
         r.EmployeeCount ? t('frame.jobs.employees', { n: r.EmployeeCount }) : r.EmployeeCountRange && t('frame.jobs.employeesRange', { range: r.EmployeeCountRange }), r.YearFounded && t('frame.jobs.founded', { year: String(r.YearFounded) }),
         r.Applications ? t('frame.jobs.nApplications', { n: r.Applications }) : null, r.JobsHeld ? t('frame.jobs.nJobsHeld', { n: r.JobsHeld }) : null,
+        r.Known ? t('frame.jobs.nKnown', { n: r.Known }) : null,
       ],
       links: (r) => [r.CareersURL && { href: r.CareersURL, text: t('frame.jobs.careers') }, r.WebsiteURL && { href: r.WebsiteURL, text: t('frame.jobs.website') },
         r.LinkedInSlug && { href: `https://www.linkedin.com/company/${encodeURIComponent(r.LinkedInSlug)}`, text: 'LinkedIn' }],
       actions: [{ id: 'apply', icon: 'plus', label: 'frame.jobs.act.apply', open: (r) => ({ tab: 'applications', values: { OrganizationID: r.Name, Status: 'Saved', Priority: 'Medium' } }) }],
-    },
-    {
-      id: 'references', table: 'WorkReferences', query: 'jobs.references', icon: 'users',
-      fields: [
-        { col: 'ReferencePersonID', pick: 'people.names', create: PERSON, addOnly: true, aka: ['Full Name', 'Name', 'Reference'] },
-        { col: 'Relationship', words: true },
-        { col: 'PersonOrganizationID', pick: 'resume.jobNames', hint: true, aka: ['Where'] },
-        { col: 'Email', virtual: { type: 'text', max: 254 }, aka: ['Email Address', 'E-mail'] },
-        { col: 'Phone', virtual: { type: 'text', max: 40 }, aka: ['Phone Number', 'Mobile'] },
-        { col: 'LinkedIn', virtual: { type: 'text', max: 200 }, hint: true, aka: ['LinkedIn URL'] },
-        { col: 'PermissionDate', hint: true }, { col: 'IsActive' },
-      ],
-      defaults: () => ({ IsActive: 1 }),
-      toForm: (row) => ({ Email: row.Email, Phone: row.Phone, LinkedIn: row.LinkedInSlug }),
-      after: (_, v, row) => {
-        const now = Date.now(), p = v.ReferencePersonID ?? row?.ReferencePersonID;
-        if (!p) return [];
-        /** @type {Change[]} */ const out = [];
-        const email = typeof v.Email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.Email) ? v.Email.toLowerCase() : null;
-        if (email) out.push({ o: 'put', t: 'PersonEmails', k: `${p}>email`, v: { PersonID: p, Email: email, EmailType: 'Other', IsPrimary: 1, CreatedAt: now } }, { o: 'set', t: 'PersonEmails', k: `${p}>email`, v: { TrashedAt: null } });
-        else if (row?.Email && v.Email == null) out.push({ o: 'set', t: 'PersonEmails', k: `${p}>email`, v: { TrashedAt: now } });
-        const phone = typeof v.Phone === 'string' && /\d{3}/.test(v.Phone) ? v.Phone.trim() : null;
-        if (phone) out.push({ o: 'put', t: 'PersonPhones', k: `${p}>phone`, v: { PersonID: p, Phone: phone, PhoneType: 'Other', IsPrimary: 1, CreatedAt: now } }, { o: 'set', t: 'PersonPhones', k: `${p}>phone`, v: { TrashedAt: null } });
-        else if (row?.Phone && v.Phone == null) out.push({ o: 'set', t: 'PersonPhones', k: `${p}>phone`, v: { TrashedAt: now } });
-        if (v.LinkedIn !== undefined) out.push({ o: 'set', t: 'People', k: p, v: { LinkedInSlug: slugOf(v.LinkedIn, 'in') } });
-        return out;
-      },
-      title: (r, typed) => r.PersonName ?? typed?.ReferencePersonID ?? '',
-      chips: [{ id: 'active', test: (r) => r.IsActive === 1 }, { id: 'all', test: () => true }],
-      badges: (r) => [!r.IsActive && { text: t('frame.jobs.notAsking') }, r.Used > 0 && { text: t('frame.jobs.usedN', { n: r.Used }) }],
-      meta: (r) => [
-        r.Relationship && t(`frame.jobs.o.Relationship.${r.Relationship}`) + (r.JobOrg ? ` · ${[r.JobTitle, r.JobOrg].filter(Boolean).join(', ')}` : ''),
-        r.Email, r.Phone, r.PermissionDate && t('frame.jobs.okd', { date: day(r.PermissionDate) }),
-      ],
-      links: (r) => [r.Email && { href: `mailto:${r.Email}`, text: t('frame.jobs.email') }, r.Phone && { href: `tel:${String(r.Phone).replace(/[^\d+]/g, '')}`, text: t('frame.jobs.call') },
-        r.LinkedInSlug && { href: `https://www.linkedin.com/in/${encodeURIComponent(r.LinkedInSlug)}`, text: 'LinkedIn' }],
     },
     {
       id: 'searches', table: 'JobSearches', query: 'jobs.searches', icon: 'search', always: true, noTable: true, noImport: true, addable: false,

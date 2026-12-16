@@ -51,6 +51,7 @@ export default {
   'frame.help.about.music': 'Artists you follow and their new and coming albums, from MusicBrainz, and the albums you want to hear and have heard, with your stars.',
   'frame.help.about.trips': 'Where you’re going and when: plans for each day, what’s booked, what to pack, and your next trip day by day.',
   'frame.help.about.flights': 'Your flights, each in its airports’ own time, with your seat and the trip it’s part of.',
+  'frame.help.about.network': 'The people you know through work: coworkers, mentors, recruiters and references, with when you last talked and who you know at each company.',
   'frame.help.about.pets': 'Your pets, their vaccines with what’s due next, and their vet visits.',
   'frame.help.about.updates': 'New versions of the software you use, and incidents on the status pages of services you rely on.',
   'frame.help.about.civic': 'Who represents you in Congress: your two senators and your representative, with how to reach each and their news to follow.',

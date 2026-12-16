@@ -8,7 +8,8 @@ import { makeDevice } from './testing.js';
 import { QUERIES } from './queries.js';
 import { addJobApplication } from './store-more.js';
 import { orgKey, skillKey, certificationKey, lastFour } from './store-career.js';
-import { linkRows, onResumes, personKey, readPay, slugOf, namesIn } from '../../app/records/career.js';
+import { linkRows, onResumes, personKey, readPay, slugOf, namesIn, reachRows, workRows } from '../../app/records/career.js';
+import { contactKey } from './store-contacts.js';
 import { fillLetter } from '../../app/records/letters.js';
 
 const rows = (/** @type {any} */ d, /** @type {string} */ name, /** @type {any} */ p = {}) => { const q = /** @type {any} */ (QUERIES)[name]; return d.db.selectObjects(q.sql, q.bind(p)); };
@@ -57,6 +58,42 @@ test('a reference with email and phone, given on an application', async () => {
   const [app] = rows(b, 'jobs.applications');
   assert.deepEqual([JSON.parse(app.References_), app.ReferenceNames], [['ref1'], 'Ana Diaz']);
   assert.deepEqual(rows(b, 'jobs.referenceNames').map((x) => x.name), ['Ana Diaz']);
+});
+
+test('Network: a coworker at a company you apply to, a recruiter, and talks about a job', async () => {
+  const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const job = addJobApplication({ title: 'Analyst', company: 'Globex', now: T, stage: 'Applied' });
+  const jo = personKey('Jordan Lee'), rae = personKey('Rae Kim'), mom = personKey('Pat Doe');
+  const orgs = [{ key: orgKey('Globex'), name: 'Globex' }];
+  b.receive(a.make([
+    ...job.changes,
+    { o: 'put', t: 'People', k: jo, v: { Name: 'Jordan Lee', CreatedAt: T } },
+    { o: 'put', t: 'Contacts', k: contactKey(jo), v: { PersonID: jo, Relationship: 'Mentor', ReachOutEveryDays: 30, CreatedAt: T } },
+    ...reachRows(jo, { Email: ' Jordan@Example.com ', Phone: '555-0101', LinkedIn: 'linkedin.com/in/jordanlee' }, null, T),
+    ...workRows(jo, 'globex', 'Data Lead', null, orgs, orgKey, T),
+    { o: 'put', t: 'People', k: rae, v: { Name: 'Rae Kim', CreatedAt: T } },
+    { o: 'put', t: 'Contacts', k: contactKey(rae), v: { PersonID: rae, Relationship: 'Recruiter', CreatedAt: T } },
+    ...workRows(rae, 'Talent Bridge', null, null, orgs, orgKey, T),
+    { o: 'put', t: 'Interactions', k: 'i1', v: { ContactPersonID: rae, InteractionType: 'Call', InteractionDate: '2026-12-10', JobApplicationID: job.key, CreatedAt: T } },
+    { o: 'put', t: 'Interactions', k: 'i2', v: { ContactPersonID: rae, InteractionType: 'Email', InteractionDate: '2026-12-12', JobApplicationID: job.key, CreatedAt: T + 1 } },
+    { o: 'put', t: 'People', k: mom, v: { Name: 'Pat Doe', CreatedAt: T } },
+    { o: 'put', t: 'Contacts', k: contactKey(mom), v: { PersonID: mom, Relationship: 'Family', CreatedAt: T } },
+    { o: 'put', t: 'Interactions', k: 'i3', v: { ContactPersonID: mom, InteractionType: 'Call', InteractionDate: '2026-12-13', CreatedAt: T } },
+  ]));
+  const [p] = rows(b, 'network.people');
+  assert.deepEqual([p.PersonName, p.Relationship, p.OrgName, p.JobTitle, p.Email, p.Phone, p.LinkedInSlug, p.ReachOutEveryDays, p.Talks],
+    ['Jordan Lee', 'Mentor', 'Globex', 'Data Lead', 'jordan@example.com', '555-0101', 'jordanlee', 30, 0], 'a typed company matches the one you have');
+  const [r] = rows(b, 'network.recruiters');
+  assert.deepEqual([r.PersonName, r.OrgName, r.Talks, r.Jobs, r.LastDate, r.LastType], ['Rae Kim', 'Talent Bridge', 2, 1, '2026-12-12', 'Email'], 'a new agency is made');
+  assert.deepEqual(rows(b, 'network.log').map((x) => x.key), ['i2', 'i1'], 'talks with family stay out of the work log');
+  const [app] = rows(b, 'jobs.applications');
+  assert.deepEqual([app.KnownHere, app.Talks], ['Jordan Lee', 2]);
+  assert.equal(rows(b, 'jobs.orgs').find((o) => o.Name === 'Globex').Known, 1);
+  // Leaving the company, and clearing how to reach them, sends those rows to the Trash.
+  b.receive(a.make([...workRows(jo, '', null, { OrgName: 'Globex' }, orgs, orgKey, T + 2), ...reachRows(jo, { Email: null, Phone: null }, { Email: 'x', Phone: 'y' }, T + 2)]));
+  const [after] = rows(b, 'network.people');
+  assert.deepEqual([after.OrgName, after.Email, after.Phone], [null, null, null]);
+  assert.equal(rows(b, 'jobs.applications')[0].KnownHere, null);
 });
 
 test('a résumé version holds the entries put on it, and an organization takes an industry', async () => {

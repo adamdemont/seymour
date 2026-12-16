@@ -24,7 +24,7 @@ import { Avatar } from './People.jsx';
 
 /** @typedef {{ key: string, personKey: string, name: string, relationship: string, every: number | null, lastDate: string | null, lastType: string | null, times: number }} Contact */
 
-const TABS = /** @type {const} */ ({ everyone: null, family: ['Family'], friends: ['Friend'], work: ['Coworker', 'Client'] });
+const TABS = /** @type {const} */ ({ everyone: null, family: ['Family'], friends: ['Friend'], work: ['Coworker', 'Client', 'Mentor', 'Recruiter'] });
 /** The relationship a new contact starts with on each tab. */
 const START = /** @type {const} */ ({ everyone: 'Friend', family: 'Family', friends: 'Friend', work: 'Coworker' });
 const val = (/** @type {Event} */ e) => /** @type {HTMLInputElement} */ (e.currentTarget).value;

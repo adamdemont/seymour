@@ -270,3 +270,10 @@ or minor, or a course, picks one; a subject the list doesn't have is a row keyed
 minor are PersonEducationSubjects rows keyed `<entry>><subject>><type>`. `PersonEducation.Credential` keeps commons'
 options as a CHECK. `PersonExams.AddressID` is left out (Seymour has no addresses for test centers). Library format 31.
 
+
+### December 16: Career's Network (Round 2)
+
+No new tables: Network shows Contacts, Interactions and WorkReferences, already copied. `Contacts.Relationship` takes
+two options of Seymour's own, Mentor and Recruiter, asked of commons; the CHECK lists them. Where someone in your
+network works now is a `PersonOrganizations` row for that person (`PersonOrganizations.PersonID` set), keyed
+`work:<person key>`, so Jobs can say who you know at a company. Library format 32.

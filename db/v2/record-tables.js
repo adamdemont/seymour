@@ -39,6 +39,15 @@ export const TABLES = {
     ReferencePersonID: R('People', { required: true }), Relationship: C(['Manager', 'Coworker', 'Direct Report', 'Client', 'Professor', 'Other']),
     PersonOrganizationID: R('PersonOrganizations'), PermissionDate: P, IsActive: B,
   } },
+  // Network (Career, Round 2): the people you know through work, and each time you were in
+  // touch. A contact is one per person (key contact:<person key>), shared with Personal's Contacts.
+  Contacts: { name: 'Relationship', fields: {
+    PersonID: R('People', { required: true }), Relationship: C(['Friend', 'Family', 'Coworker', 'Client', 'Mentor', 'Recruiter', 'Other'], { required: true }), ReachOutEveryDays: W(1, 3650),
+  } },
+  Interactions: { name: 'InteractionType', fields: {
+    ContactPersonID: R('People', { required: true }), InteractionType: C(['Call', 'Email', 'Message', 'Meeting', 'Coffee', 'Event', 'Other']),
+    InteractionDate: { ...P, required: true }, OrganizationID: R('Organizations'), JobApplicationID: R('JobApplications'), Notes: L(2000),
+  } },
   PersonOrganizations: { name: 'JobTitle', fields: {
     JobTitle: T(200, { required: true }), OrganizationID: R('Organizations', { required: true }), EmploymentType: C(['Full-time', 'Part-time', 'Contract', 'Internship', 'Freelance', 'Volunteer']),
     WorkArrangement: C(['On-site', 'Hybrid', 'Remote']), Location: T(120), PlaceKey: T(200), StartDate: P, EndDate: P, Description: L(10000), SupervisorPersonID: R('People'), ReasonForLeaving: T(300),

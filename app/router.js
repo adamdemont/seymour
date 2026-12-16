@@ -60,6 +60,8 @@ const PATTERNS = [
   ['/weather/:id', 'weather'],
   ['/jobs', 'jobs'],
   ['/jobs/:tab', 'jobs'],
+  ['/network', 'network'],
+  ['/network/:tab', 'network'],
   ['/products', 'products'],
   ['/products/:tab', 'products'],
   ['/documents', 'documents'],

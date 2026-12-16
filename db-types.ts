@@ -666,8 +666,11 @@ export interface ExamsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Links to Organizations. Who runs it. */
   OrganizationID: number;
+  /** Links to Certifications. The certification it leads to. */
   CertificationID: number | null;
+  /** e.g. SAA-C03. */
   Code: string | null;
   Name: string;
   MaxScore: number | null;
@@ -2083,8 +2086,11 @@ export interface PersonEducationSubjectsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Links to PersonEducation. */
   PersonEducationID: number;
+  /** Links to Subjects. */
   SubjectID: number;
+  /** Options: Major, Minor, Concentration. */
   SubjectType: string;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -2115,14 +2121,18 @@ export interface PersonEmailsRow {
   UpdatedAt: number;
 }
 
-/** PersonExams. */
+/** PersonExams. A retake is a new row. */
 export interface PersonExamsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Links to People. */
   PersonID: number | null;
+  /** Links to Exams. */
   ExamID: number;
+  /** Options: Scheduled, Passed, Failed, Cancelled. */
   Status: string;
+  /** UTC milliseconds since 1970. */
   ScheduledAt: number | null;
   Score: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -3146,13 +3156,16 @@ export interface SleepLogRow {
   UpdatedAt: number;
 }
 
-/** Subjects. */
+/** Subjects. Fields of study (CIP codes where they exist). */
 export interface SubjectsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Links to Subjects. */
   ParentID: number | null;
+  /** CIP, e.g. 11.0701. */
   Code: string | null;
+  /** Unique among same-parent subjects. */
   Name: string;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;

@@ -186,7 +186,7 @@ export function StarterSheet({ onClose, section = null }) {
 export const PRESETS = /** @type {const} */ ({
   home: ['lists', 'gifts', 'contacts', 'pets', 'maintenance', 'recipes', 'groceries', 'meals'],
   money: ['bills', 'budget', 'taxes', 'documents', 'recalls'],
-  job: ['jobs', 'resume', 'courses', 'schools', 'contacts', 'notebook'],
+  job: ['jobs', 'resume', 'network', 'courses', 'schools', 'contacts', 'notebook'],
 });
 
 /** Turns a starting point's modules on, with Undo. @param {keyof typeof PRESETS} id */

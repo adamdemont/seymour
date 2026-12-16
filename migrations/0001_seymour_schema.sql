@@ -2041,11 +2041,13 @@ CREATE TABLE IF NOT EXISTS PersonExams (
 -- A contact is a People row you keep in touch with; its key is "contact:<person key>", one
 -- per person. ReachOutEveryDays (commons 1.20.0) is how often you'd like to be in touch.
 -- An interaction's PersonID empty = you.
+-- Mentor and Recruiter are Seymour's own Relationship options (Network, Round 2, December 16;
+-- asked of commons): the people of Career's Network module.
 CREATE TABLE IF NOT EXISTS Contacts (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   PersonID INTEGER NOT NULL REFERENCES People (ID) ON DELETE CASCADE,
-  Relationship TEXT NOT NULL CHECK (Relationship IN ('Friend', 'Family', 'Coworker', 'Client', 'Other')),
+  Relationship TEXT NOT NULL CHECK (Relationship IN ('Friend', 'Family', 'Coworker', 'Client', 'Mentor', 'Recruiter', 'Other')),
   ReachOutEveryDays INTEGER CHECK (ReachOutEveryDays IS NULL OR ReachOutEveryDays BETWEEN 1 AND 3650),
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -3437,4 +3439,4 @@ CREATE INDEX IF NOT EXISTS FlightSegmentsByDeparture ON FlightSegments (Departur
 CREATE INDEX IF NOT EXISTS FlightSegmentsByArrival ON FlightSegments (ArrivalAirportID);
 CREATE INDEX IF NOT EXISTS FlightSegmentsByDepartureAt ON FlightSegments (DepartureAt);
 
-PRAGMA user_version = 31;
+PRAGMA user_version = 32;

@@ -8,7 +8,7 @@ import { randomKey } from '../keys.js';
 
 /** @typedef {import('./store.js').Change} Change */
 
-export const RELATIONSHIPS = /** @type {const} */ (['Family', 'Friend', 'Coworker', 'Client', 'Other']);
+export const RELATIONSHIPS = /** @type {const} */ (['Family', 'Friend', 'Coworker', 'Client', 'Mentor', 'Recruiter', 'Other']);
 export const INTERACTION_TYPES = /** @type {const} */ (['Call', 'Message', 'Email', 'Coffee', 'Meeting', 'Event', 'Other']);
 /** How often, in days, offered in the form (empty = no reminder). */
 export const CADENCES = /** @type {const} */ ([7, 14, 30, 91, 182, 365]);

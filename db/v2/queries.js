@@ -3883,11 +3883,13 @@ export const QUERIES = {
         (SELECT group_concat(p.Name, ', ') FROM ApplicationReferences ar JOIN WorkReferences w ON w.ID = ar.WorkReferenceID JOIN People p ON p.ID = w.ReferencePersonID WHERE ar.JobApplicationID = a.ID AND ar.TrashedAt IS NULL AND w.TrashedAt IS NULL) AS ReferenceNames,
         (SELECT min(i.ScheduledAt) FROM Interviews i WHERE i.JobApplicationID = a.ID AND i.TrashedAt IS NULL AND i.Status IN ('Scheduled', 'Rescheduled') AND i.ScheduledAt >= CAST(unixepoch('subsec') * 1000 AS INTEGER) - 3600000) AS NextInterviewAt,
         (SELECT count(*) FROM Interviews i WHERE i.JobApplicationID = a.ID AND i.TrashedAt IS NULL AND i.Status <> 'Cancelled') AS Interviews, -- (its API's spelling)
-        (SELECT json_group_array(json_object('stage', x.Status, 'at', x.ChangedAt)) FROM (SELECT Status, ChangedAt FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID ORDER BY ChangedAt) x) AS Statuses
+        (SELECT json_group_array(json_object('stage', x.Status, 'at', x.ChangedAt)) FROM (SELECT Status, ChangedAt FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID ORDER BY ChangedAt) x) AS Statuses,
+        (SELECT group_concat(k.Name, ', ') FROM (SELECT p.Name FROM PersonOrganizations w JOIN People p ON p.ID = w.PersonID WHERE w.OrganizationID = a.OrganizationID AND w.PersonID IS NOT NULL AND w.TrashedAt IS NULL AND w.EndDate IS NULL AND p.TrashedAt IS NULL ORDER BY p.Name COLLATE NOCASE) k) AS KnownHere,
+        (SELECT count(*) FROM Interactions i WHERE i.JobApplicationID = a.ID AND i.TrashedAt IS NULL) AS Talks
       FROM JobApplications a JOIN Organizations o ON o.ID = a.OrganizationID LEFT JOIN Resumes r ON r.ID = a.ResumeID AND r.TrashedAt IS NULL LEFT JOIN CoverLetters c ON c.ID = a.CoverLetterID AND c.TrashedAt IS NULL
       WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL
       ORDER BY a.Status IN ('Accepted', 'Declined', 'Rejected', 'Withdrawn'), COALESCE(a.StatusAt, a.CreatedAt) DESC LIMIT 5000`,
-    tables: ['JobApplications', 'Organizations', 'Resumes', 'CoverLetters', 'ApplicationReferences', 'WorkReferences', 'People', 'Interviews', 'ApplicationStatusHistory'],
+    tables: ['JobApplications', 'Organizations', 'Resumes', 'CoverLetters', 'ApplicationReferences', 'WorkReferences', 'People', 'Interviews', 'ApplicationStatusHistory', 'PersonOrganizations', 'Interactions'],
     bind: () => [],
     shape: 'rows',
   },
@@ -3930,13 +3932,14 @@ export const QUERIES = {
         (SELECT count(*) FROM JobApplications a WHERE a.OrganizationID = o.ID AND a.TrashedAt IS NULL) AS Applications,
         (SELECT count(*) FROM JobApplications a WHERE a.OrganizationID = o.ID AND a.TrashedAt IS NULL AND a.Status IN ('Saved', 'Applied', 'Interviewing', 'Offer')) AS Active,
         (SELECT count(*) FROM PersonOrganizations p WHERE p.OrganizationID = o.ID AND p.TrashedAt IS NULL AND p.PersonID IS NULL) AS JobsHeld,
-        (SELECT b.Key FROM JobBoards b WHERE lower(b.Company) = lower(o.Name) LIMIT 1) AS Board
+        (SELECT b.Key FROM JobBoards b WHERE lower(b.Company) = lower(o.Name) LIMIT 1) AS Board,
+        (SELECT count(*) FROM PersonOrganizations w JOIN People p ON p.ID = w.PersonID WHERE w.OrganizationID = o.ID AND w.PersonID IS NOT NULL AND w.TrashedAt IS NULL AND w.EndDate IS NULL AND p.TrashedAt IS NULL) AS Known
       FROM Organizations o LEFT JOIN Industries n ON n.ID = o.IndustryID
       WHERE o.TrashedAt IS NULL AND (o.OrganizationType IN ('Company', 'Nonprofit', 'Government Agency')
         OR EXISTS (SELECT 1 FROM JobApplications a WHERE a.OrganizationID = o.ID AND a.TrashedAt IS NULL)
-        OR EXISTS (SELECT 1 FROM PersonOrganizations p WHERE p.OrganizationID = o.ID AND p.TrashedAt IS NULL AND p.PersonID IS NULL))
+        OR EXISTS (SELECT 1 FROM PersonOrganizations p WHERE p.OrganizationID = o.ID AND p.TrashedAt IS NULL))
       ORDER BY Active > 0 DESC, o.Name COLLATE NOCASE LIMIT 5000`,
-    tables: ['Organizations', 'Industries', 'JobApplications', 'PersonOrganizations', 'JobBoards'],
+    tables: ['Organizations', 'Industries', 'JobApplications', 'PersonOrganizations', 'JobBoards', 'People'],
     bind: () => [],
     shape: 'rows',
   },
@@ -3955,6 +3958,57 @@ export const QUERIES = {
       FROM WorkReferences w JOIN People p ON p.ID = w.ReferencePersonID LEFT JOIN PersonOrganizations j ON j.ID = w.PersonOrganizationID AND j.TrashedAt IS NULL LEFT JOIN Organizations jo ON jo.ID = j.OrganizationID
       WHERE w.TrashedAt IS NULL AND w.PersonID IS NULL ORDER BY w.IsActive DESC, p.Name COLLATE NOCASE LIMIT 5000`,
     tables: ['WorkReferences', 'People', 'PersonEmails', 'PersonPhones', 'PersonOrganizations', 'Organizations', 'ApplicationReferences', 'JobApplications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Network (Career, Round 2, December 16; app/records/network.jsx): the people you know
+  // through work (Contacts with a work relationship), recruiters, and every talk that wasn't
+  // with family or a friend. Where someone works now is their "work:<person key>" row.
+  'network.people': {
+    sql: `SELECT c.Key AS key, p.Key AS PersonID, p.Name AS PersonName, p.LinkedInSlug, p.Note,
+        (SELECT e.Email FROM PersonEmails e WHERE e.PersonID = p.ID AND e.TrashedAt IS NULL ORDER BY e.IsPrimary DESC LIMIT 1) AS Email,
+        (SELECT f.Phone FROM PersonPhones f WHERE f.PersonID = p.ID AND f.TrashedAt IS NULL ORDER BY f.IsPrimary DESC LIMIT 1) AS Phone,
+        c.Relationship, c.ReachOutEveryDays, o.Key AS OrganizationID, o.Name AS OrgName, w.JobTitle,
+        (SELECT i.InteractionDate FROM Interactions i WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 1) AS LastDate,
+        (SELECT i.InteractionType FROM Interactions i WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 1) AS LastType,
+        (SELECT count(*) FROM Interactions i WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL) AS Talks,
+        (SELECT count(DISTINCT i.JobApplicationID) FROM Interactions i JOIN JobApplications a ON a.ID = i.JobApplicationID AND a.TrashedAt IS NULL WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL) AS Jobs,
+        (SELECT r.Key FROM WorkReferences r WHERE r.ReferencePersonID = p.ID AND r.TrashedAt IS NULL AND r.PersonID IS NULL LIMIT 1) AS ReferenceKey
+      FROM Contacts c JOIN People p ON p.ID = c.PersonID
+        LEFT JOIN PersonOrganizations w ON w.Key = 'work:' || p.Key AND w.TrashedAt IS NULL LEFT JOIN Organizations o ON o.ID = w.OrganizationID AND o.TrashedAt IS NULL
+      WHERE c.TrashedAt IS NULL AND p.TrashedAt IS NULL AND c.Relationship IN ('Coworker', 'Client', 'Mentor')
+      ORDER BY p.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Contacts', 'People', 'PersonEmails', 'PersonPhones', 'PersonOrganizations', 'Organizations', 'Interactions', 'JobApplications', 'WorkReferences'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'network.recruiters': {
+    sql: `SELECT c.Key AS key, p.Key AS PersonID, p.Name AS PersonName, p.LinkedInSlug, p.Note,
+        (SELECT e.Email FROM PersonEmails e WHERE e.PersonID = p.ID AND e.TrashedAt IS NULL ORDER BY e.IsPrimary DESC LIMIT 1) AS Email,
+        (SELECT f.Phone FROM PersonPhones f WHERE f.PersonID = p.ID AND f.TrashedAt IS NULL ORDER BY f.IsPrimary DESC LIMIT 1) AS Phone,
+        c.Relationship, c.ReachOutEveryDays, o.Key AS OrganizationID, o.Name AS OrgName, w.JobTitle,
+        (SELECT i.InteractionDate FROM Interactions i WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 1) AS LastDate,
+        (SELECT i.InteractionType FROM Interactions i WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 1) AS LastType,
+        (SELECT count(*) FROM Interactions i WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL) AS Talks,
+        (SELECT count(DISTINCT i.JobApplicationID) FROM Interactions i JOIN JobApplications a ON a.ID = i.JobApplicationID AND a.TrashedAt IS NULL WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL) AS Jobs,
+        (SELECT r.Key FROM WorkReferences r WHERE r.ReferencePersonID = p.ID AND r.TrashedAt IS NULL AND r.PersonID IS NULL LIMIT 1) AS ReferenceKey
+      FROM Contacts c JOIN People p ON p.ID = c.PersonID
+        LEFT JOIN PersonOrganizations w ON w.Key = 'work:' || p.Key AND w.TrashedAt IS NULL LEFT JOIN Organizations o ON o.ID = w.OrganizationID AND o.TrashedAt IS NULL
+      WHERE c.TrashedAt IS NULL AND p.TrashedAt IS NULL AND c.Relationship = 'Recruiter'
+      ORDER BY p.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Contacts', 'People', 'PersonEmails', 'PersonPhones', 'PersonOrganizations', 'Organizations', 'Interactions', 'JobApplications', 'WorkReferences'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'network.log': {
+    sql: `SELECT i.Key AS key, p.Key AS ContactPersonID, p.Name AS PersonName, i.InteractionType, i.InteractionDate, o.Key AS OrganizationID, o.Name AS OrgName,
+        a.Key AS JobApplicationID, a.JobTitle, ao.Name AS JobOrg, i.Notes, i.CreatedAt
+      FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID LEFT JOIN Organizations o ON o.ID = i.OrganizationID AND o.TrashedAt IS NULL
+        LEFT JOIN JobApplications a ON a.ID = i.JobApplicationID AND a.TrashedAt IS NULL LEFT JOIN Organizations ao ON ao.ID = a.OrganizationID
+      WHERE i.TrashedAt IS NULL AND i.PersonID IS NULL AND p.TrashedAt IS NULL
+        AND NOT EXISTS (SELECT 1 FROM Contacts c WHERE c.PersonID = p.ID AND c.TrashedAt IS NULL AND c.Relationship IN ('Family', 'Friend'))
+      ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 5000`,
+    tables: ['Interactions', 'People', 'Organizations', 'JobApplications', 'Contacts'],
     bind: () => [],
     shape: 'rows',
   },

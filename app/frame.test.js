@@ -887,15 +887,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 42 of 42 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 43 of 43 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^42 of 42 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 42);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^43 of 43 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 43);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Feeds']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^41 of 42 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^42 of 43 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').check();
@@ -3738,8 +3738,9 @@ test('Jobs (December 16): an application by hand, moved along with Undo; a compa
   const [iv] = await lib('jobs.interviews');
   assert.equal(iv.Status, 'Completed');
 
-  // A reference: a new person with an email, given for the application.
-  await page.locator('.fr-modtabs a', { hasText: 'References' }).click();
+  // A reference (kept in Network since Round 2): a new person with an email, given for the application.
+  const goTo = (/** @type {string} */ path) => page.evaluate((to) => { history.pushState(null, '', to); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  await goTo('/network/references');
   await page.locator('.fr-empty').getByRole('button', { name: 'Add a reference' }).click();
   form = page.getByRole('dialog', { name: 'Add a reference' });
   await form.getByLabel('Name', { exact: true }).fill('Jordan Lee');
@@ -3747,7 +3748,7 @@ test('Jobs (December 16): an application by hand, moved along with Undo; a compa
   await form.getByLabel('Email', { exact: true }).fill('Jordan@Example.com');
   await form.getByRole('button', { name: 'Add a reference' }).click();
   await page.locator('.fr-records__card', { hasText: 'Jordan Lee' }).filter({ hasText: 'jordan@example.com' }).waitFor();
-  await page.locator('.fr-modtabs a', { hasText: 'Applications' }).click();
+  await goTo('/jobs/applications');
   await analyst.getByRole('button', { name: 'Change', exact: true }).click();
   form = page.getByRole('dialog', { name: /^Change/ });
   await form.getByLabel('Jordan Lee').check();
@@ -4821,6 +4822,80 @@ test('Updates (December 16): off until turned on; a status page found from its a
   await page.locator('.fr-updates__card', { hasText: 'Widget' }).getByRole('button', { name: 'Stop watching' }).click();
   await page.locator('.fr-updates__card', { hasText: 'Widget' }).locator('.fr-confirm').getByRole('button', { name: 'Stop watching' }).click();
   await page.waitForSelector('.fr-empty:has-text("No projects watched yet")');
+  assert.deepEqual(errors, []);
+});
+
+test('Network (Round 2, December 16): a mentor at a company, a talk logged from the card, a recruiter, a reference asked; Jobs says who you know there; Contacts shows them once', { skip, timeout: 150_000 }, async () => {
+  const { page, errors } = await open('/network', { bypassCSP: true }); // bypassed only so axe can run
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  const goTo = (/** @type {string} */ path) => page.evaluate((to) => { history.pushState(null, '', to); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  await page.waitForSelector('.fr-panel a[data-section="network"]');
+  await page.waitForSelector('.fr-empty:has-text("No one here yet")');
+  await page.locator('.fr-head').getByRole('button', { name: 'Add a person' }).waitFor();
+  // A mentor, with where they work, an email, and once a month: no talk yet, so it's time.
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a person' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a person' });
+  await form.getByLabel('Name', { exact: true }).fill('Jordan Lee');
+  await form.getByLabel('How you know them').selectOption('Mentor');
+  await form.getByLabel('Works at').fill('Harbor Health');
+  await form.getByLabel('Job title').fill('Data Lead');
+  await form.getByLabel('Email', { exact: true }).fill('Jordan@Example.com');
+  await form.getByLabel(/^Get in touch every/).fill('30');
+  await form.getByRole('button', { name: 'Add a person' }).click();
+  await page.getByText('Added Jordan Lee.').waitFor();
+  const jordan = page.locator('.fr-records__card', { hasText: 'Jordan Lee' });
+  await jordan.filter({ hasText: 'Data Lead at Harbor Health' }).filter({ hasText: 'Mentor' }).filter({ hasText: 'no talks logged yet' }).waitFor();
+  await jordan.locator('.fr-records__badge--warn', { hasText: 'Get in touch' }).waitFor();
+  assert.equal(await jordan.getByRole('link', { name: 'Email' }).getAttribute('href'), 'mailto:jordan@example.com');
+  await page.getByText('1 person in your network. 1 to get in touch with now.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Network'), []);
+  // Log a talk from the card: the form opens filled in with who and where.
+  await jordan.getByRole('button', { name: 'Log a talk' }).click();
+  form = page.getByRole('dialog', { name: 'Add a talk' });
+  assert.equal(await form.getByLabel('With', { exact: true }).inputValue(), 'Jordan Lee');
+  assert.equal(await form.getByLabel(/^Company/).inputValue(), 'Harbor Health');
+  await form.getByLabel(/^How/).selectOption('Coffee');
+  await form.getByLabel('What was said').fill('Their team is hiring an analyst in January.');
+  await form.getByRole('button', { name: 'Add a talk' }).click();
+  await jordan.filter({ hasText: /last in touch \w{3} \d+, \d{4} Coffee/ }).waitFor();
+  assert.equal(await jordan.locator('.fr-records__badge--warn').count(), 0, 'in touch now');
+  await page.getByText('1 person in your network.', { exact: true }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Log' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Their team is hiring an analyst in January.' }).filter({ hasText: 'Coffee' }).filter({ hasText: 'Harbor Health' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Network, Log'), []);
+  // A recruiter at an agency typed by name.
+  await page.locator('.fr-modtabs a', { hasText: 'Recruiters' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a recruiter' }).click();
+  form = page.getByRole('dialog', { name: 'Add a recruiter' });
+  await form.getByLabel('Name', { exact: true }).fill('Rae Kim');
+  await form.getByLabel('Agency or company').fill('Talent Bridge');
+  await form.getByRole('button', { name: 'Add a recruiter' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Rae Kim' }).filter({ hasText: 'at Talent Bridge' }).waitFor();
+  const [rae] = await lib('network.recruiters');
+  assert.equal(rae.Relationship, 'Recruiter');
+  // Ask to be a reference: the References form opens with their name.
+  await page.locator('.fr-modtabs a', { hasText: 'People' }).click();
+  await jordan.getByRole('button', { name: 'Ask to be a reference' }).click();
+  form = page.getByRole('dialog', { name: 'Add a reference' });
+  assert.equal(await form.getByLabel('Name', { exact: true }).inputValue(), 'Jordan Lee');
+  await form.getByRole('button', { name: 'Add a reference' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Jordan Lee' }).filter({ hasText: 'jordan@example.com' }).waitFor();
+  assert.equal((await lib('people.names')).filter((/** @type {any} */ p) => p.name === 'Jordan Lee').length, 1, 'one person, not two');
+  await page.locator('.fr-modtabs a', { hasText: 'People' }).click();
+  await jordan.locator('.fr-badge', { hasText: 'Reference' }).waitFor();
+  // Jobs: an application at Harbor Health says who you know there.
+  await goTo('/jobs/applications');
+  await page.locator('.fr-head').getByRole('button', { name: 'Add an application' }).click();
+  form = page.getByRole('dialog', { name: 'Add an application' });
+  await form.getByLabel('Job title').fill('Data Analyst');
+  await form.getByLabel('Organization', { exact: true }).fill('Harbor Health');
+  await form.getByRole('button', { name: 'Add an application' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Data Analyst, Harbor Health' }).filter({ hasText: 'you know Jordan Lee here' }).waitFor();
+  assert.equal((await lib('career.orgs')).filter((/** @type {any} */ o) => o.name === 'Harbor Health').length, 1, 'the company typed twice is one organization');
+  // Contacts' Work tab shows the same people.
+  await goTo('/contacts/work');
+  await page.locator('.fr-screen', { hasText: 'Jordan Lee' }).waitFor();
+  await page.locator('.fr-screen', { hasText: 'Rae Kim' }).waitFor();
   assert.deepEqual(errors, []);
 });
 

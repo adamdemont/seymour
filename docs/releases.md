@@ -44,6 +44,12 @@ done, then here.
   from RDAP, the public registry lookup (only the domain's name is sent).
 - **Travel**: Car care fills a new vehicle's year, make, model, trim, kind and fuel from its VIN
   (NHTSA's free decoder; the VIN isn't kept).
+- **Network, new in Career**: the people you know through work. People keeps coworkers,
+  clients and mentors with where they work now and how to reach them; Recruiters keeps each
+  recruiter and their agency; References moved here from Jobs; Log keeps each call, coffee or
+  message, tied to the company or application it was about. Set how often to get in touch and
+  a card says when it's time. Jobs reads it back: an application says "you know Jordan Lee
+  here" and how many talks it took. Anyone you add also shows in Contacts, kept once.
 - **One Add, one place**: every module page and tab has one Add button in the same spot (top
   right on a computer, the right end of its own row on a phone), saying what it adds: "Add a
   task", "Add a show", "Add an event". A page you can't add to directly adds to its module's

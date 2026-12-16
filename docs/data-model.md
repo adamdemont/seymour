@@ -463,7 +463,11 @@ sync, so it clears everywhere.
   `core/airports.json` the first time a flight uses it, with its `Airports.TimeZone`.
 - `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
-  `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).
+  `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`). Career's Network (Round 2) shows
+  the contacts whose `Contacts.Relationship` is Coworker, Client, Mentor or Recruiter (the last two Seymour's own options),
+  each talk's `Interactions.OrganizationID` and `Interactions.JobApplicationID`, and the references (`WorkReferences`). Where
+  someone works now is their `PersonOrganizations` row keyed `work:<person key>` (`PersonOrganizations.PersonID` set, never
+  you), which Jobs counts as the people you know at an organization.
 
 ### Projects and Tasks
 
