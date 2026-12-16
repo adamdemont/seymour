@@ -4,7 +4,8 @@
 // the last four characters of its number and where the paper is kept. Never a whole number:
 // the store keeps the last four of whatever is typed. Synced table PersonDocuments (commons 1.17.0).
 
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
+import { startAdd, takeStart } from '../start-add.js';
 import { t, getFormatLocale } from '@core/catalog.js';
 import * as store from '@db/v2/store-more.js';
 import { library, useQuery } from '../library.js';
@@ -64,6 +65,12 @@ export function DocumentsScreen() {
   const [adding, setAdding] = useState(false);
   const [view, setView] = useView('documents');
   const tab = CATEGORY_OF[route.value.params.tab ?? ''] ?? 'ID';
+  // Follow anything (app/start-add.js): a document named in Add opens the form on its tab.
+  const asked = startAdd.value;
+  useEffect(() => {
+    if (!ready || rows === null || asked?.module !== 'documents') return;
+    if (takeStart('documents')) setAdding(true);
+  }, [ready, rows === null, asked]);
   if (!ready || rows === null) return <div class="fr-screen fr-docs fr-g-government" />;
   const shown = rows.filter((d) => d.category === tab);
   const soon = rows.filter(dueSoon);

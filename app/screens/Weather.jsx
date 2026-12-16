@@ -6,6 +6,7 @@
 // (relay/src/places.js), and kept in the synced Places table. Units: weather.units.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { startAdd, takeStart } from '../start-add.js';
 import { t, getFormatLocale } from '@core/catalog.js';
 import * as store from '@db/v2/store-more.js';
 import { library, useQuery } from '../library.js';
@@ -52,8 +53,16 @@ export function WeatherScreen() {
   const places = /** @type {Place[] | null} */ (useQuery('places.list').result.value ?? null);
   const [adding, setAdding] = useState(false);
   const [managing, setManaging] = useState(false);
+  const [typed, setTyped] = useState('');
   const ready = useWords('weather');
   const watchWords = useWords('watches');
+  // Follow anything (app/start-add.js): a ZIP code or a city typed in Add.
+  const asked = startAdd.value;
+  useEffect(() => {
+    if (places === null || !ready || asked?.module !== 'weather') return;
+    const s = takeStart('weather');
+    if (s) { setTyped(String(s.values.q ?? '')); setAdding(true); }
+  }, [places === null, ready, asked]);
   if (places === null || !ready || !watchWords) return <div class="fr-screen fr-wx" />;
   const first = places.find((p) => p.key === pref('weather.place')) ?? places[0];
   const wanted = route.value.params.id;
@@ -64,7 +73,7 @@ export function WeatherScreen() {
       <div class="fr-screen fr-wx">
         <ScreenHead title={title} />
         <Empty title={t('frame.wx.empty.title')} text={t('frame.wx.empty.text')} />
-        <FindPlace count={0} onDone={(key) => navigate(`/weather/${key}`)} />
+        <FindPlace key={typed} count={0} start={typed} onDone={(key) => navigate(`/weather/${key}`)} />
       </div>
     );
   }
@@ -84,7 +93,7 @@ export function WeatherScreen() {
           ))}
         </nav>
       )}
-      {adding && <FindPlace count={places.length} onDone={(key) => { setAdding(false); navigate(`/weather/${key}`); }} onCancel={() => setAdding(false)} />}
+      {adding && <FindPlace key={typed} count={places.length} start={typed} onDone={(key) => { setAdding(false); setTyped(''); navigate(`/weather/${key}`); }} onCancel={() => { setAdding(false); setTyped(''); }} />}
       {managing && <ManagePlaces places={places} first={first?.key ?? null} />}
       {place && <Forecast key={place.key} place={place} />}
     </div>
@@ -94,10 +103,10 @@ export function WeatherScreen() {
 /**
  * Finding a place: words or a ZIP code, or this device's location when asked; the one
  * picked goes into My places under its town's name.
- * @param {{ count: number, onDone: (key: string) => void, onCancel?: () => void }} props
+ * @param {{ count: number, start?: string, onDone: (key: string) => void, onCancel?: () => void }} props
  */
-function FindPlace({ count, onDone, onCancel }) {
-  const [q, setQ] = useState('');
+function FindPlace({ count, start = '', onDone, onCancel }) {
+  const [q, setQ] = useState(start);
   const [found, setFound] = useState(/** @type {Found[] | null} */ (null));
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);

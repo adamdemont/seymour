@@ -84,6 +84,11 @@ done, then here.
   harvests, game releases and birthdays, each a month ahead (a document inside its own lead
   time). Something late stays a month, marked Late. It's on for everyone. See
   [Home](../app/public/help/home-and-search.html#dates-ahead).
+- **Follow anything**: the main Add also offers the module that could keep what you type: a
+  birthday goes to Gifts with its date filled in, a passport to Documents, owner/name to
+  Updates, a ZIP code to Weather, an ISBN to Books, and more. Worked out on your device as you
+  type; choosing one opens that module's form. See
+  [Getting around](../app/public/help/getting-around.html#add-something).
 - **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance,
   Watchlist and Recalls' Belongings have a Table view beside their tabs. Click values to change them, then click
   anywhere outside the table to save them all, with Undo. See

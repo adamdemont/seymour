@@ -4844,6 +4844,43 @@ test('Dates ahead on Home (December 16): a late vaccine, a pet visit, a domain a
   assert.deepEqual(errors, []);
 });
 
+test('Follow anything (December 16): a birthday typed in Add goes to Gifts with its date filled in, turning Gifts on; a GitHub project to Updates, a ZIP code to Weather', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/home', { bypassCSP: true }); // bypassed only so axe can run
+  await page.getByRole('button', { name: 'Follow anything' }).first().click();
+  let sheet = page.getByRole('dialog', { name: 'Follow anything' });
+  await sheet.getByLabel('What to add').fill('Mom’s birthday Jan 9');
+  const keep = sheet.locator('.fr-add__keep');
+  await keep.getByRole('button', { name: /Remember it in Gifts/ }).filter({ hasText: 'gift ideas. Gifts is switched off. Choosing this turns it on.' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Add, Follow anything with a module offered'), []);
+  await keep.getByRole('button', { name: /Remember it in Gifts/ }).click();
+  await page.waitForURL(/\/gifts\/occasions$/);
+  const form = page.getByRole('dialog', { name: 'Add an occasion' });
+  assert.equal(await form.getByLabel(/^Name/).inputValue(), 'Mom’s birthday');
+  assert.equal(await form.getByLabel(/^Month/).inputValue(), '01');
+  assert.equal(await form.getByLabel(/^Day/).inputValue(), '9');
+  await form.getByRole('button', { name: 'Add an occasion' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Mom’s birthday' }).waitFor();
+  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('sections.on')), ['gifts']);
+  // A project's releases: Updates opens its form with the project typed in.
+  await page.getByRole('button', { name: 'Follow anything' }).first().click();
+  sheet = page.getByRole('dialog', { name: 'Follow anything' });
+  await sheet.getByLabel('What to add').fill('nodejs/node');
+  await sheet.locator('.fr-add__keep').getByRole('button', { name: /Watch its releases in Updates/ }).click();
+  await page.waitForURL(/\/updates\/releases$/);
+  const watch = page.getByRole('dialog', { name: 'Watch a service or project' });
+  assert.equal(await watch.locator('input[type="text"]').first().inputValue(), 'nodejs/node');
+  await page.keyboard.press('Escape');
+  await watch.waitFor({ state: 'detached' });
+  // A ZIP code: Weather's place search with it typed in.
+  await page.getByRole('button', { name: 'Follow anything' }).first().click();
+  sheet = page.getByRole('dialog', { name: 'Follow anything' });
+  await sheet.getByLabel('What to add').fill('33901');
+  await sheet.locator('.fr-add__keep').getByRole('button', { name: /Add it as a place in Weather/ }).click();
+  await page.waitForURL(/\/weather$/);
+  assert.equal(await page.locator('#wx-q').inputValue(), '33901');
+  assert.deepEqual(errors, []);
+});
+
 test('Books and Games (December 16): a book looked up on Open Library, its page and Finished it with stars; a wishlist game not out yet, a game played with hours', { skip, timeout: 180_000 }, async () => {
   const { page, errors } = await open('/books', { bypassCSP: true }); // bypassed only so axe can run
   let lookups = 0, down = false;

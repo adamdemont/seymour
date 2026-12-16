@@ -10,7 +10,8 @@
 // (and f.COLUMN.hint), and o.COLUMN.OPTION for options with words.
 
 import { Fragment } from 'preact';
-import { useState, useRef } from 'preact/hooks';
+import { useState, useRef, useEffect } from 'preact/hooks';
+import { startAdd, takeStart } from './start-add.js';
 import { t } from '@core/catalog.js';
 import { TABLES, addRecord, editRecord, trashRecord, cleanValue } from '@db/v2/records.js';
 import { library, useQuery } from './library.js';
@@ -133,10 +134,17 @@ export function RecordsScreen({ m }) {
   const results = m.tabs.map((x) => /** @type {any[] | null} */ (useQuery(x.query).result.value ?? null));
   const pickRows = (m.picks ?? []).map((q) => /** @type {{ key: string, name: string }[] | null} */ (useQuery(q).result.value ?? null));
   const [view, setView] = useView(m.id);
-  const [form, setForm] = useState(/** @type {{ tab: RecordTab, row: any | null } | null} */ (null));
+  const [form, setForm] = useState(/** @type {{ tab: RecordTab, row: any | null, prefill?: { [col: string]: any } } | null} */ (null));
   const [shownN, setShownN] = useState(PAGE);
   const tab = m.tabs.find((x) => x.id === route.value.params.tab) ?? m.tabs[0];
   const loading = !ready || results.some(isNull) || pickRows.some(isNull);
+  // Follow anything (app/start-add.js): Add asked this module to add what was typed.
+  const asked = startAdd.value;
+  useEffect(() => {
+    if (loading || asked?.module !== m.id) return;
+    const s = takeStart(m.id);
+    if (s) setForm({ tab: m.tabs.find((x) => x.id === s.tab) ?? tab, row: null, prefill: s.values });
+  }, [loading, asked]);
   if (loading) return <div class={`fr-screen fr-resume fr-g-${m.group}`} />;
   /** @type {{ [tab: string]: any[] }} */ const all = {};
   m.tabs.forEach((x, i) => { all[x.id] = rowsOf(x, /** @type {any[]} */ (results[i])); });
@@ -154,7 +162,7 @@ export function RecordsScreen({ m }) {
         tabs={m.tabs.map((x) => ({ id: x.id, label: t(`frame.${m.id}.tab.${x.id}`), n: all[x.id].length }))}
         view={canTable ? { value: view, onChange: setView } : undefined} />
       {m.intro?.(all)}
-      {form && <RecordForm m={m} tab={form.tab} row={form.row} rows={all[form.tab.id]} picks={picks} onClose={() => setForm(null)} />}
+      {form && <RecordForm m={m} tab={form.tab} row={form.row} prefill={form.prefill} rows={all[form.tab.id]} picks={picks} onClose={() => setForm(null)} />}
       {tab.stats && rows.length > 0 && (
         <dl class="fr-stats fr-recalls__stats fr-records__stats">
           {tab.stats(rows, all).map((s) => (
@@ -281,11 +289,11 @@ function RecordTable({ m, tab, rows, picks }) {
     save={(r, patch) => editRecord(tab.table, r.key, /** @type {{ [col: string]: unknown }} */ (patch)).changes} />;
 }
 
-/** Add or change one row, in an overlay. @param {{ m: RecordModule, tab: RecordTab, row: any | null, rows: any[], picks: { [query: string]: { key: string, name: string }[] }, onClose: () => void }} props */
-function RecordForm({ m, tab, row, rows, picks, onClose }) {
+/** Add or change one row, in an overlay. @param {{ m: RecordModule, tab: RecordTab, row: any | null, prefill?: { [col: string]: any }, rows: any[], picks: { [query: string]: { key: string, name: string }[] }, onClose: () => void }} props */
+function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
   const spec = TABLES[tab.table];
   const named = (/** @type {FormField} */ f, /** @type {unknown} */ k) => (f.create ? (picks[f.pick ?? ''] ?? []).find((p) => p.key === k)?.name ?? null : k);
-  const start = () => (row ? { ...Object.fromEntries(tab.fields.map((f) => [f.col, named(f, row[f.col] ?? null)])), ...(tab.toForm?.(row) ?? {}) } : { ...(tab.defaults?.(rows, picks) ?? {}) });
+  const start = () => (row ? { ...Object.fromEntries(tab.fields.map((f) => [f.col, named(f, row[f.col] ?? null)])), ...(tab.toForm?.(row) ?? {}) } : { ...(tab.defaults?.(rows, picks) ?? {}), ...(prefill ?? {}) });
   const [v, setV] = useState(/** @type {{ [col: string]: any }} */ (start));
   const [bad, setBad] = useState(/** @type {string[]} */ ([]));
   const set = (/** @type {string} */ col, /** @type {any} */ x) => { setV((was) => ({ ...was, [col]: x })); setBad((b) => b.filter((c) => c !== col)); };

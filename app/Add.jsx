@@ -34,7 +34,43 @@ import { socialAddress, accountsNamed } from './social-finder.js';
 const StarterSheet = lazyScreen(() => import('./Starters.jsx').then((m) => m.StarterSheet));
 
 import { addOpen } from './add-open.js';
+import { hintsFor } from './module-hints.js';
+import { startAdd } from './start-add.js';
+import { isOn, switchOff } from './sections-on.js';
 export { addOpen };
+
+/** Modules whose screen opens its own add form with what was typed (app/start-add.js). */
+const TAKES = new Set(['gifts', 'books', 'pets', 'medical', 'devices', 'websites', 'updates', 'weather', 'documents']);
+
+/**
+ * Follow anything (December 16): the modules that could keep what's typed, offered as you
+ * type (app/module-hints.js), worked out on this device. Choosing one turns its module on
+ * when it's off and opens its add form with what you typed.
+ * @param {{ text: string, onPick: (h: import('./module-hints.js').Hint) => void }} props
+ */
+function ModuleHints({ text, onPick }) {
+  const hints = hintsFor(text);
+  if (!hints.length) return null;
+  return (
+    <div class="fr-add__keep">
+      <h3 class="fr-add__keephead" id="fr-add-keep">{t('frame.add.keepIn')}</h3>
+      <ul class="fr-options" aria-labelledby="fr-add-keep">
+        {hints.map((h) => (
+          <li key={`${h.module}:${h.tab}`}>
+            <button type="button" class="fr-option" onClick={() => onPick(h)}>
+              <Icon name={h.module} />
+              <span class="fr-option__text">
+                <span class="fr-option__title">{t(`frame.add.hint.${h.why}`)}</span>
+                <span class="fr-hint">{t(`frame.add.hint.${h.why}.text`)}{isOn(h.module) ? '' : `. ${t('frame.add.turnsOn', { module: t(`frame.section.${h.module}`) })}`}</span>
+              </span>
+              <Icon name="chev" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** The ways into a section's Add, when it has more than one: mode, icon, words. */
 const PICKS = /** @type {Record<string, ['feed' | 'article' | 'topic' | 'page' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import', string, string][]>} */ ({
@@ -329,6 +365,13 @@ export function AddSheet() {
     setError(r.error);
     setPhase(r.found.length ? 'found' : 'idle');
   };
+  /** Follow anything: hands what was typed to a module, switched on if it was off. @param {import('./module-hints.js').Hint} h */
+  const keepIn = (h) => {
+    if (!isOn(h.module)) switchOff(h.module, true);
+    if (TAKES.has(h.module)) startAdd.value = { module: h.module, tab: h.tab, values: h.values ?? {} };
+    close();
+    navigate(h.tab ? `/${h.module}/${h.tab}` : `/${h.module}`);
+  };
   /** A community found by name, looked on for its forum's feed: shown to follow, or why not. @param {string} site */
   const lookForForum = async (site) => {
     setBusy(site);
@@ -440,6 +483,7 @@ export function AddSheet() {
             <button type="submit" class="fr-btn fr-btn--primary" disabled={phase === 'finding'}>{phase === 'finding' ? t('frame.add.finding') : t('frame.add.find')}</button>
           </form>
           {error && <p class="fr-error" id="fr-add-error" role="alert">{t(`frame.add.error.${error}`)}</p>}
+          {!section && !found.length && phase !== 'finding' && <ModuleHints text={text} onPick={keepIn} />}
           {!section && !text.trim() && !named && !found.length && (
             <p class="fr-add__starters"><span class="fr-hint">{t('frame.add.notSure')}</span> <button type="button" class="fr-link" onClick={() => setMode('starters')}>{t('frame.add.starters')}</button></p>
           )}

@@ -5,7 +5,8 @@
 // your reading, What changed and search too; this screen reads them as states and versions.
 // Status pages are checked every 30 minutes while Seymour is open.
 
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
+import { startAdd, takeStart } from '../start-add.js';
 import { t } from '@core/catalog.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
@@ -53,7 +54,15 @@ export function UpdatesScreen() {
   const ready = useWords('updates');
   const rows = /** @type {any[] | null} */ (useQuery('updates.list').result.value ?? null);
   const [adding, setAdding] = useState(/** @type {null | 'Status page' | 'Releases'} */ (null));
+  const [typed, setTyped] = useState('');
   const tab = /** @type {typeof TABS[number]} */ (TABS.find((x) => x === route.value.params.tab) ?? 'status');
+  // Follow anything (app/start-add.js): a project or a status page typed in Add.
+  const asked = startAdd.value;
+  useEffect(() => {
+    if (!ready || !rows || asked?.module !== 'updates') return;
+    const s = takeStart('updates');
+    if (s) { setTyped(String(s.values.address ?? '')); setAdding(s.tab === 'releases' ? 'Releases' : 'Status page'); }
+  }, [ready, Boolean(rows), asked]);
   if (!ready || !rows) return <div class="fr-screen fr-resume fr-g-technology" />;
   const all = grouped(rows);
   const services = all.filter((w) => w.kind === 'Status page').map((w) => ({ w, s: stateOf(w) }))
@@ -68,7 +77,7 @@ export function UpdatesScreen() {
         actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(tab === 'releases' ? 'Releases' : 'Status page')}><Icon name="plus" />{t('frame.updates.add')}</button>} />
       <ModuleTabs base="/updates" module="updates" label={t('frame.section.updates')} current={tab}
         tabs={[{ id: 'status', label: t('frame.updates.tab.status'), n: services.length }, { id: 'releases', label: t('frame.updates.tab.releases'), n: projects.length }]} />
-      {adding && <WatchForm kind={adding} onClose={() => setAdding(null)} />}
+      {adding && <WatchForm kind={adding} start={typed} onClose={() => { setAdding(null); setTyped(''); }} />}
       {tab === 'status' && <StatusTab services={services} problems={problems.map((x) => x.w.name)} onAdd={() => setAdding('Status page')} />}
       {tab === 'releases' && <ReleasesTab projects={projects} onAdd={() => setAdding('Releases')} />}
       {all.length > 0 && <p class="fr-recalls__note"><Icon name="lock" />{t('frame.updates.privacy')}</p>}
@@ -179,10 +188,10 @@ function Unwatch({ w }) {
   );
 }
 
-/** Watch a status page or a project's releases: find its feed, and follow it into Articles with its kind. @param {{ kind: 'Status page' | 'Releases', onClose: () => void }} props */
-function WatchForm({ kind: start, onClose }) {
-  const [kind, setKind] = useState(start);
-  const [address, setAddress] = useState('');
+/** Watch a status page or a project's releases: find its feed, and follow it into Articles with its kind. @param {{ kind: 'Status page' | 'Releases', start?: string, onClose: () => void }} props */
+function WatchForm({ kind: first, start = '', onClose }) {
+  const [kind, setKind] = useState(first);
+  const [address, setAddress] = useState(start);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
