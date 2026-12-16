@@ -6,6 +6,7 @@ import { marginaliaSearch, marginaliaReady } from './marginalia.js';
 import { placesSearch, placesLocate, placesFind, placesOfficials, placesAbout } from './places.js';
 import { weatherForecast, weatherAlerts } from './weather.js';
 import { jobsBoard } from './jobs.js';
+import { remoteJobs } from './remote-jobs.js';
 import { titles, titlesRoute } from './titles.js';
 import { recalls, recallsRoute } from './recalls.js';
 import { pausedServices } from './paused.js';
@@ -96,7 +97,7 @@ function publicConfig(env) {
     places: { ready: true },
     // MET Norway's forecasts need no key either (7.2.8).
     weather: { ready: true },
-    // Company job boards (Greenhouse, Lever, Ashby) need no key either (Jobs, December 11).
+    // Company job boards (Greenhouse, Lever, Ashby) and remote job boards (Remotive, Remote OK, Jobicy, Himalayas, Arbeitnow) need no key either (Jobs, December 11 and 16).
     jobs: { ready: true },
     youtube: { ready: youtubeReady(env) },
     // Movies and television (TVmaze and Wikidata) need no key either (Watchlist, December 15).
@@ -339,6 +340,14 @@ async function api(request, env, ctx, url) {
       if (paused) return paused;
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'jobs'))) return slowDown();
       return jobsBoard(request, env, ctx, url);
+    }
+    // Remote job boards with free public lists (Round 2, December 16): Remotive, Remote OK, Jobicy, Himalayas and Arbeitnow, each kept as its rules ask.
+    if (url.pathname === '/api/svc/jobs/remote') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'jobs', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'jobs'))) return slowDown();
+      return remoteJobs(request, env, ctx, url);
     }
     // US warnings for the Weather section (December 11): the National Weather Service; the same allowance as forecasts.
     if (url.pathname === '/api/svc/weather/alerts') {

@@ -50,6 +50,10 @@ done, then here.
   message, tied to the company or application it was about. Set how often to get in touch and
   a card says when it's time. Jobs reads it back: an application says "you know Jordan Lee
   here" and how many talks it took. Anyone you add also shows in Contacts, kept once.
+- **Jobs, remote job boards**: Openings searches Remotive, Remote OK, Jobicy, Himalayas and
+  Arbeitnow at once, free and with no sign-up. Say where you live and jobs not open to you are
+  hidden; a job on two boards shows once; each says which board it came from. Track adds it to
+  Applications as a remote job from a job board.
 - **One Add, one place**: every module page and tab has one Add button in the same spot (top
   right on a computer, the right end of its own row on a phone), saying what it adds: "Add a
   task", "Add a show", "Add an event". A page you can't add to directly adds to its module's

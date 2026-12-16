@@ -15,6 +15,8 @@ import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
 import { boardOf, nameOf, matching } from '../jobs-math.js';
 import { boardJobs, boardJobId } from '../job-boards.js';
+import { searchRemote } from '../remote-jobs.js';
+import { openTo } from '../jobs-math.js';
 import { permission, allow } from '../notify.js';
 import { JOB_SITES, siteSearch } from '../job-sites.js';
 import { useWords } from '../words.js';
@@ -39,7 +41,76 @@ export function Openings({ tracked }) {
   useWords('jobs');
   const boards = /** @type {Board[] | null} */ (useQuery('jobs.boards').result.value ?? null);
   if (!boards) return <div aria-busy="true" />;
-  return <Find boards={boards} tracked={tracked} />;
+  return (
+    <>
+      <RemoteFind tracked={tracked} />
+      <h2 class="fr-jobs__section">{t('frame.jobs.companiesTitle')}</h2>
+      <Find boards={boards} tracked={tracked} />
+    </>
+  );
+}
+
+/** Where you last said you live, for remote jobs open only to some countries. */
+const WHERE = 'seymour.jobs.remoteWhere';
+
+/**
+ * Remote job boards (Round 2): one search on Remotive, Remote OK, Jobicy, Himalayas and
+ * Arbeitnow, merged, narrowed to jobs open to people where you live; Track one to add it.
+ * @param {{ tracked: Tracked[] }} props
+ */
+function RemoteFind({ tracked }) {
+  const [q, setQ] = useState('');
+  const [where, setWhere] = useState(() => { try { return localStorage.getItem(WHERE) ?? ''; } catch { return ''; } });
+  const [asked, setAsked] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [found, setFound] = useState(/** @type {import('../jobs-math.js').RemoteJob[] | null} */ (null));
+  const [failed, setFailed] = useState(/** @type {string[]} */ ([]));
+  const [shown, setShown] = useState(25);
+  const search = async (/** @type {Event} */ e) => {
+    e.preventDefault();
+    const words = q.trim();
+    if (!words) return;
+    try { localStorage.setItem(WHERE, where.trim()); } catch { /* private mode */ }
+    setBusy(true); setAsked(words); setShown(25);
+    const r = await searchRemote(words);
+    setFound(r.jobs); setFailed(r.failed); setBusy(false);
+  };
+  const byJob = new Map(tracked.filter((j) => j.BoardJob).map((j) => [j.BoardJob, j]));
+  const open = found ? found.filter((j) => openTo(j, where)) : [];
+  return (
+    <section class="fr-setcard fr-jobs__remoteboards" aria-labelledby="jobs-remote">
+      <h2 class="fr-setcard__title" id="jobs-remote">{t('frame.jobs.remote.title')}</h2>
+      <p class="fr-setrow__help">{t('frame.jobs.remote.help')}</p>
+      <form class="fr-jobs__filters" role="search" aria-labelledby="jobs-remote" onSubmit={search}>
+        <div class="fr-jobs__row">
+          <label class="fr-jobs__field">
+            <span class="fr-jobs__label">{t('frame.jobs.remote.q')}</span>
+            <input class="fr-input" type="search" value={q} maxLength={80} placeholder={t('frame.jobs.remote.qPlaceholder')} onInput={(e) => setQ(val(e))} />
+          </label>
+          <label class="fr-jobs__field">
+            <span class="fr-jobs__label">{t('frame.jobs.remote.where')}</span>
+            <input class="fr-input" type="search" value={where} maxLength={60} placeholder={t('frame.jobs.remote.wherePlaceholder')} onInput={(e) => setWhere(val(e))} />
+          </label>
+          <button type="submit" class="fr-btn fr-btn--primary fr-jobs__go" disabled={busy || !q.trim()}><Icon name="search" />{t('frame.jobs.remote.go')}</button>
+        </div>
+      </form>
+      {busy && <p class="fr-hint" role="status">{t('frame.jobs.remote.loading')}</p>}
+      {!busy && found && (
+        <>
+          <p class="fr-hint" role="status">{where.trim() ? t('frame.jobs.remote.countWhere', { n: open.length, all: found.length, q: asked, where: where.trim() }) : t('frame.jobs.remote.count', { n: open.length, q: asked })}</p>
+          {failed.length > 0 && <p class="fr-hint">{t('frame.jobs.remote.failed', { boards: failed.map((f) => t(`frame.jobs.remote.board.${f}`)).join(', ') })}</p>}
+          <ul class="fr-jobs__list">
+            {open.slice(0, shown).map((j) => {
+              const bj = `remote:${j.source}:${j.id}`;
+              return <JobRow key={bj} j={j} boardJob={bj} mine={byJob.get(bj) ?? null} isNew={false} via={{ name: j.via, url: j.viaUrl }} />;
+            })}
+          </ul>
+          {shown < open.length && <button type="button" class="fr-btn" onClick={() => setShown(shown + 25)}>{t('frame.jobs.more', { n: Math.min(25, open.length - shown) })}</button>}
+          {open.length === 0 && <p class="fr-hint">{t('frame.jobs.remote.none')}</p>}
+        </>
+      )}
+    </section>
+  );
 }
 
 /**
@@ -210,7 +281,7 @@ function Find({ boards, tracked }) {
       {jobs === null ? <p class="fr-hint" role="status">{t('frame.jobs.loading')}</p> : (
         <>
           <p class="fr-hint" role="status">{t('frame.jobs.count', { n: found.length, all: jobs.length })}</p>
-          <ul class="fr-jobs__list">
+          <ul class="fr-jobs__list fr-jobs__list--boards">
             {found.slice(0, shown).map((j) => {
               const b = boards.find((x) => x.key === j.board);
               const bj = b ? `${b.ats}:${b.org}:${j.id}` : '';
@@ -253,10 +324,15 @@ function Searches({ searches, onApply, sites = false }) {
   );
 }
 
-/** One open job: its page, company, where, remote, team, pay and when; Track it. @param {{ j: Job, boardJob: string, mine: Tracked | null, isNew: boolean }} props */
-function JobRow({ j, boardJob, mine, isNew }) {
+/**
+ * One open job: its page, company, where, remote, team, pay and when; Track it. A job from a
+ * remote job board names the board it came from (via), with a link to it.
+ * @param {{ j: Job, boardJob: string, mine: Tracked | null, isNew: boolean, via?: { name: string, url: string } }} props
+ */
+function JobRow({ j, boardJob, mine, isNew, via }) {
   const track = () => {
-    const { changes } = store.addJobApplication({ title: j.title, company: j.company ?? null, location: j.where, url: j.url, pay: j.pay ?? null, boardJob, now: Date.now() });
+    const { changes } = store.addJobApplication({ title: j.title, company: j.company ?? null, location: via ? (j.where ? t('frame.jobs.remote.location', { where: j.where }) : t('frame.jobs.kind.remote')) : j.where, url: j.url, pay: j.pay ?? null, boardJob,
+      source: via ? 'Job Board' : undefined, arrangement: via && j.kind === 'remote' ? 'Remote' : undefined, now: Date.now() });
     library.change(changes);
     say(t('frame.jobs.tracked', { title: j.title }));
   };
@@ -269,7 +345,8 @@ function JobRow({ j, boardJob, mine, isNew }) {
           {isNew && <span class="fr-chip fr-chip--static fr-jobs__new">{t('frame.jobs.new')}</span>}
           {j.kind && <span class="fr-chip fr-chip--static">{t(`frame.jobs.kind.${j.kind}`)}</span>}
         </h3>
-        <p class="fr-setrow__help">{bits.join(' · ')}{j.posted ? ` · ${t('frame.jobs.postedOn', { day: dayOf(j.posted) })}` : ''}</p>
+        <p class="fr-setrow__help">{bits.join(' · ')}{j.posted ? ` · ${t('frame.jobs.postedOn', { day: dayOf(j.posted) })}` : ''}
+          {via && <>{' · '}<a href={via.url} target="_blank" rel="noopener noreferrer">{t('frame.jobs.remote.via', { board: via.name })}</a></>}</p>
       </div>
       {mine ? <a class="fr-chip fr-chip--static" href={href('/jobs/applications')}>{t(`frame.jobs.stage.${mine.Status}`)}</a>
         : <button type="button" class="fr-btn" onClick={track} aria-label={t('frame.jobs.trackLabel', { title: j.title })}><Icon name="plus" />{t('frame.jobs.track')}</button>}

@@ -71,6 +71,7 @@ export default {
   'frame.mod.need.musicBrainz': 'MusicBrainz, for new releases (free)',
   'frame.mod.need.calendars': 'The calendars you follow (iCalendar)',
   'frame.mod.need.jobBoards': 'Company job boards (Greenhouse, Lever, Ashby, SmartRecruiters, Workable)',
+  'frame.mod.need.remoteBoards': 'Remote job boards (Remotive, Remote OK, Jobicy, Himalayas, Arbeitnow)',
   'frame.mod.need.metNorway': 'MET Norway forecasts (free)',
   'frame.mod.need.nws': 'US National Weather Service warnings (free)',
   'frame.mod.need.places': 'Seymour’s places data: cities, ZIP codes, holidays, freeze dates (free)',

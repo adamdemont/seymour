@@ -547,6 +547,24 @@ function serveDist() {
       ] }));
       return;
     }
+    // Remote job boards (Round 2): each board answers for "analyst"; Jobicy is down.
+    if (url.pathname === '/api/svc/jobs/remote') {
+      const source = url.searchParams.get('source') ?? '';
+      if (source === 'jobicy') { res.writeHead(502, { 'content-type': 'application/json' }); res.end('{"error":"unavailable"}'); return; }
+      const names = { remotive: ['Remotive', 'https://remotive.com'], remoteok: ['Remote OK', 'https://remoteok.com'], himalayas: ['Himalayas', 'https://himalayas.app'], arbeitnow: ['Arbeitnow', 'https://www.arbeitnow.com'] };
+      const now = Date.now();
+      const jobs = /** @type {Record<string, any[]>} */ ({
+        remotive: [{ id: 'r1', title: 'Data Analyst', company: 'Northwind', where: 'USA', kind: 'remote', team: 'Data', pay: '$80k - $95k', type: 'full-time', posted: now - 86_400_000, url: 'https://remotive.com/remote-jobs/data/r1' }],
+        remoteok: [{ id: 'o1', title: 'Data Analyst', company: 'Northwind', where: 'Worldwide', kind: 'remote', team: null, pay: null, type: null, posted: now - 3 * 86_400_000, url: 'https://remoteok.com/remote-jobs/o1' }],
+        himalayas: [{ id: 'h1', title: 'Senior Analyst', company: 'Umbrella', where: 'Europe', kind: 'remote', team: null, pay: null, type: 'Full Time', posted: now - 2 * 3600_000, url: 'https://himalayas.app/companies/umbrella/jobs/h1' }],
+        arbeitnow: [{ id: 'a1', title: 'Marketing Analyst', company: 'Hooli', where: 'Anywhere', kind: 'remote', team: null, pay: null, type: null, posted: now - 5 * 3600_000, url: 'https://www.arbeitnow.com/jobs/a1' }],
+      })[source] ?? [];
+      const q = (url.searchParams.get('q') ?? '').toLowerCase();
+      const found = jobs.filter((j) => q.split(' ').every((w) => j.title.toLowerCase().includes(w)));
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ jobs: found, total: found.length, credit: { name: names[/** @type {keyof typeof names} */ (source)][0], url: names[/** @type {keyof typeof names} */ (source)][1] } }));
+      return;
+    }
     if (url.pathname === '/api/svc/places/search') {
       const here = `http://${req.headers.host}`;
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -3758,13 +3776,29 @@ test('Jobs (December 16): an application by hand, moved along with Undo; a compa
   // Openings: a link that isn't a board, then Acme's board; track a job, and it's an application.
   await page.locator('.fr-modtabs a', { hasText: 'Openings' }).click();
   await page.waitForSelector('.fr-empty:has-text("Follow a company to see its open jobs")');
+  // Remote job boards: one search on five boards, the same job once, open to people in the USA, a board down; Track one.
+  const remote = page.getByRole('region', { name: 'Remote job boards' });
+  await remote.getByLabel('Search remote jobs for').fill('analyst');
+  await remote.getByLabel('Open to people in').fill('USA');
+  await remote.getByRole('button', { name: 'Search' }).click();
+  await remote.getByText('2 of 3 remote jobs for “analyst” are open to people in USA, newest first.').waitFor();
+  await remote.getByText('Didn’t answer just now: Jobicy.').waitFor();
+  const northwind = remote.locator('.fr-jobs__job', { hasText: 'Data Analyst' });
+  assert.equal(await northwind.count(), 1, 'the job on Remotive and Remote OK is shown once');
+  assert.equal(await northwind.getByRole('link', { name: 'via Remote OK' }).getAttribute('href'), 'https://remoteok.com');
+  assert.equal(await remote.locator('.fr-jobs__job', { hasText: 'Senior Analyst' }).count(), 0, 'open only in Europe');
+  assert.deepEqual(await axeFinds(page, 'Jobs, remote job boards'), []);
+  await northwind.getByRole('button', { name: 'Track Data Analyst' }).click();
+  await northwind.getByRole('link', { name: 'Saved' }).waitFor();
+  const remoteApp = (await lib('jobs.applications')).find((/** @type {any} */ a) => a.OrgName === 'Northwind');
+  assert.deepEqual([remoteApp.JobTitle, remoteApp.Location, remoteApp.WorkArrangement, remoteApp.Source, remoteApp.JobURL], ['Data Analyst', 'Remote (Worldwide)', 'Remote', 'Job Board', 'https://remoteok.com/remote-jobs/o1']);
   await page.fill('#jobs-link', 'https://example.com/careers');
   await page.getByRole('button', { name: 'Follow', exact: true }).click();
   await page.waitForSelector('.fr-wx__note:has-text("isn’t a Greenhouse, Lever, Ashby, SmartRecruiters or Workable jobs page")');
   await page.fill('#jobs-link', 'https://job-boards.greenhouse.io/acme/jobs/2');
   await page.getByRole('button', { name: 'Follow', exact: true }).click();
   await page.waitForSelector('.fr-jobs__job:has-text("Senior Engineer")');
-  assert.equal(await page.locator('.fr-jobs__list > li').count(), 3);
+  assert.equal(await page.locator('.fr-jobs__list--boards > li').count(), 3);
   await page.getByLabel('Job title or words').fill('engineer');
   await page.waitForSelector('.fr-hint:has-text("2 of 3 open jobs")');
   await page.getByLabel('Remote only').check();
@@ -3816,7 +3850,7 @@ test('Jobs (December 16): an application by hand, moved along with Undo; a compa
   const support = page.locator('.fr-records__card', { hasText: 'Support Engineer, Brightline' });
   await support.filter({ hasText: '$25–$30 an hour' }).filter({ hasText: 'applied Mar 5, 2026' }).waitFor();
   const orgs = await lib('career.orgs');
-  assert.deepEqual(orgs.map((/** @type {any} */ o) => o.name).sort(), ['Acme Rockets', 'Brightline', 'Harbor Health'], 'Harbor Health once');
+  assert.deepEqual(orgs.map((/** @type {any} */ o) => o.name).sort(), ['Acme Rockets', 'Brightline', 'Harbor Health', 'Northwind'], 'Harbor Health once');
   await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
   await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('jobs.applications').then((r) => r.length === 2));
   assert.equal(await support.count(), 0);
@@ -3826,7 +3860,7 @@ test('Jobs (December 16): an application by hand, moved along with Undo; a compa
   const csv = readFileSync(/** @type {string} */ (await file.path()), 'utf8');
   assert.match(csv, /Data Analyst/);
   assert.deepEqual(await axeFinds(page, 'Jobs'), []);
-  assert.deepEqual(errors, []);
+  assert.deepEqual(errors.filter((e) => !/status of (404|502)/.test(e)), [], 'a board that is down (Jobicy, 502) and a board that is not one (404) are said on the page');
 });
 
 test('Products (December 11): off until turned on; Amazon refused, a page without a price says so; a product tracked with its price, a target set, and a drop under it found by Check now', { skip, timeout: 120_000 }, async () => {

@@ -89,7 +89,8 @@ const CLOSES = /** @type {Record<string, string>} */ ({ Accepted: 'Accepted', De
 /**
  * A job to track (December 16, commons JobApplications): from a board you follow or typed in.
  * Its organization is the one of that name (made if it's new, keyed by its name).
- * @param {{ title: string, company: string | null, location?: string | null, url?: string | null, pay?: string | null, boardJob?: string | null, stage?: string, now: number }} j
+ * A job from a remote job board gives its source (Job Board) and arrangement (Remote).
+ * @param {{ title: string, company: string | null, location?: string | null, url?: string | null, pay?: string | null, boardJob?: string | null, source?: 'Job Board' | 'Company Website' | null, arrangement?: 'Remote' | 'Hybrid' | 'On-site' | null, stage?: string, now: number }} j
  */
 export function addJobApplication(j) {
   const key = randomKey();
@@ -100,7 +101,7 @@ export function addJobApplication(j) {
     { o: 'put', t: 'Organizations', k: org, v: { Name: company, TrashedAt: null, CreatedAt: j.now } },
     { o: 'put', t: 'JobApplications', k: key, v: {
       JobTitle: cut(j.title, 200) ?? 'A job', OrganizationID: org, Location: cut(j.location, 120), JobURL: cut(j.url, 2000)?.startsWith('https://') ? cut(j.url, 2000) : null,
-      BoardJob: j.boardJob ?? null, Source: j.boardJob ? 'Company Website' : null, Notes: j.pay ? `Pay: ${cut(j.pay, 200)}` : null, Status: stage, StatusAt: j.now, AppliedDate: stage === 'Saved' ? null : dayOf(j.now), Priority: 'Medium', CreatedAt: j.now,
+      BoardJob: j.boardJob ?? null, Source: j.source ?? (j.boardJob ? 'Company Website' : null), WorkArrangement: j.arrangement ?? null, Notes: j.pay ? `Pay: ${cut(j.pay, 200)}` : null, Status: stage, StatusAt: j.now, AppliedDate: stage === 'Saved' ? null : dayOf(j.now), Priority: 'Medium', CreatedAt: j.now,
     } }, jobStatus(key, stage, j.now)]) };
 }
 /**
