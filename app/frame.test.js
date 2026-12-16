@@ -4340,6 +4340,37 @@ test('Bills (December 15): off until turned on; a bill due this week marked paid
   assert.deepEqual(errors, []);
 });
 
+test('Bills from your bank files (December 16): repeating payments in Budget\'s transactions offered; one added as a subscription, one set aside as not a bill', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/bills', { bypassCSP: true }); // bypassed only so axe can run
+  await page.waitForSelector('.fr-empty:has-text("No bills yet")');
+  await page.evaluate(() => {
+    const iso = (/** @type {number} */ n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const now = Date.now();
+    /** @type {any[]} */ const c = [{ o: 'put', t: 'Accounts', k: 'acct:everyday', v: { Name: 'Everyday', AccountType: 'Checking', TrashedAt: null, CreatedAt: now } }];
+    const tx = (/** @type {string} */ payee, /** @type {number} */ ago, /** @type {number} */ amount) => c.push({ o: 'put', t: 'Transactions', k: `tx:test:${payee}:${ago}`, v: { AccountID: 'acct:everyday', TransactionDate: iso(ago), Amount: amount, PayeeName: payee, Status: 'Cleared', IsTaxDeductible: 0, TrashedAt: null, CreatedAt: now } });
+    for (const ago of [70, 40, 10]) tx('Streambox', ago, -15.99);
+    for (const ago of [64, 34, 4]) tx('Corner Newsstand', ago, -4.25);
+    tx('Green Grocer', 12, -40);
+    return /** @type {any} */ (window).seymour.library.change(c);
+  });
+  const found = page.locator('.fr-bills__found');
+  await found.getByRole('heading', { name: '2 repeating payments in your bank files' }).waitFor();
+  assert.equal(await found.getByText('Green Grocer').count(), 0, 'a one-off is not offered');
+  await found.locator('li', { hasText: 'Streambox' }).filter({ hasText: '$15.99' }).filter({ hasText: 'a month' }).filter({ hasText: /Paid 3 times, last [A-Z][a-z]{2} \d{1,2}/ }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Bills, repeating payments found'), []);
+  await found.getByRole('button', { name: 'Add as a subscription: Streambox' }).click();
+  await page.getByText('Added Streambox. Check its next due date.').waitFor();
+  await page.locator('.fr-resume__list > li', { hasText: 'Streambox' }).filter({ hasText: 'In ' }).first().waitFor();
+  await found.getByRole('heading', { name: '1 repeating payment in your bank files' }).waitFor();
+  await found.getByRole('button', { name: 'Not a bill: Corner Newsstand' }).click();
+  await page.getByText('Won’t offer Corner Newsstand again.').waitFor();
+  await found.waitFor({ state: 'detached' });
+  // It's on Subscriptions.
+  await page.goto(`${served.origin}/bills/subscriptions`);
+  await page.locator('.fr-resume__list > li', { hasText: 'Streambox' }).first().waitFor();
+  assert.deepEqual(errors, []);
+});
+
 test('A table you edit in place (December 16): Bills as a table; two values changed by clicking into them, saved together by a click outside, with Undo; Escape puts one back; a value that doesn\'t fit isn\'t saved; the choice is kept', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/bills', { bypassCSP: true }); // bypassed only so axe can run at the end
   await page.waitForSelector('.fr-panel a[data-section="bills"]'); // on from the start (December 16)
@@ -5176,7 +5207,7 @@ test('Budget and Taxes (December 16): a plan line, a bank file imported twice, p
   form = page.getByRole('dialog', { name: 'Import a bank file' });
   await form.getByLabel(/^Account/).fill('Everyday Checking');
   await form.getByLabel('Kind of account').waitFor();
-  await form.getByLabel(/^CSV file/).setInputFiles({ name: 'activity.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await form.getByLabel(/^CSV, OFX or QFX file/).setInputFiles({ name: 'activity.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
   await form.getByText(/^5 transactions,/).waitFor();
   await form.getByText('1 row isn’t a transaction and is left out.').waitFor();
   await form.getByRole('cell', { name: 'Spent $64.20' }).waitFor();
@@ -5202,7 +5233,7 @@ test('Budget and Taxes (December 16): a plan line, a bank file imported twice, p
   // The same file again adds nothing; the account and columns are remembered.
   await page.getByRole('button', { name: 'Import a bank file' }).first().click();
   form = page.getByRole('dialog', { name: 'Import a bank file' });
-  await form.getByLabel(/^CSV file/).setInputFiles({ name: 'activity.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await form.getByLabel(/^CSV, OFX or QFX file/).setInputFiles({ name: 'activity.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
   await form.getByText(/^5 transactions,/).waitFor();
   assert.equal(await form.getByLabel(/^Account/).inputValue(), 'Everyday Checking');
   await form.getByRole('button', { name: 'Import 5 transactions' }).click();
@@ -5231,6 +5262,23 @@ test('Budget and Taxes (December 16): a plan line, a bank file imported twice, p
   await acct.filter({ hasText: 'Ending 6789' }).waitFor();
   assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('budget.accounts').then((/** @type {any[]} */ r) => r[0].LastFour)), '6789');
   assert.deepEqual(await axeFinds(page, 'Budget, Accounts'), []);
+  // A card's QFX file: nothing to pick; the account named from the file with only its last four.
+  const qfx = '<?xml version="1.0"?><?OFX OFXHEADER="200" VERSION="220"?><OFX><SIGNONMSGSRSV1><SONRS><FI><ORG>Brightline Card</ORG></FI></SONRS></SIGNONMSGSRSV1>'
+    + '<CREDITCARDMSGSRSV1><CCSTMTTRNRS><CCSTMTRS><CCACCTFROM><ACCTID>4111111111111111</ACCTID></CCACCTFROM><BANKTRANLIST>'
+    + `<STMTTRN><TRNTYPE>DEBIT</TRNTYPE><DTPOSTED>${new Date().getFullYear()}0101</DTPOSTED><TRNAMT>-9.99</TRNAMT><FITID>A1</FITID><NAME>STREAMBOX</NAME></STMTTRN>`
+    + '</BANKTRANLIST></CCSTMTRS></CCSTMTTRNRS></CREDITCARDMSGSRSV1></OFX>';
+  await page.locator('.fr-modtabs a', { hasText: 'Transactions' }).click();
+  await page.getByRole('button', { name: 'Import a bank file' }).first().click();
+  form = page.getByRole('dialog', { name: 'Import a bank file' });
+  await form.getByLabel(/^CSV, OFX or QFX file/).setInputFiles({ name: 'card.qfx', mimeType: 'application/x-ofx', buffer: Buffer.from(qfx) });
+  await form.getByText(/^Read as a Quicken \(OFX\) file/).waitFor();
+  assert.equal(await form.getByLabel(/^Account/).inputValue(), 'Brightline Card ending 1111');
+  assert.equal(await form.getByLabel('Kind of account').inputValue(), 'Credit Card');
+  assert.equal(await form.getByLabel(/^Date/).count(), 0, 'no columns to pick');
+  await form.getByRole('cell', { name: 'Spent $9.99' }).waitFor();
+  await form.getByRole('button', { name: 'Import 1 transaction' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Streambox' }).or(page.locator('.fr-records__card', { hasText: 'STREAMBOX' })).first().waitFor();
+  assert.ok(!JSON.stringify(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('budget.accounts'))).includes('41111111'), 'never the whole card number');
 
   // Taxes: a document expected and arrived, a deduction, and a return filed.
   await page.goto(`${served.origin}/taxes`);

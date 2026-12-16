@@ -29,6 +29,9 @@ done, then here.
   or watchlist, or your Letterboxd export: the file is read on your device, each title is found
   on TVmaze or Wikidata by its IMDb id (or a movie's name and year), and your stars and the day
   you watched it come along; titles it can't find are listed, and one Undo takes it all back.
+- **Finances, deeper**: Budget reads Quicken files (OFX, QFX and QBO) as well as CSV, with
+  nothing to pick and only an account number's last four kept. Bills finds payees you pay on a
+  steady beat in those transactions and adds them as bills or subscriptions with a tap.
 - **Import and Export on every tab** of the newer modules: pick an Excel workbook or a .csv
   file, or paste rows from a spreadsheet; columns match by name, you see the first rows before
   anything is added, and one Undo takes it all back. Export gives a .csv of what's shown.

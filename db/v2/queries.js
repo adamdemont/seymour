@@ -3766,6 +3766,15 @@ export const QUERIES = {
     shape: 'rows',
   },
   // Bills (redesign): what you pay, soonest first.
+  // Bills (December 16): money out in the last 14 months, for repeating payments (core/repeating.js).
+  'bills.repeating': {
+    sql: `SELECT t.PayeeName AS payee, t.TransactionDate AS date, t.Amount AS amount FROM Transactions t JOIN Accounts a ON a.ID = t.AccountID
+      WHERE t.TrashedAt IS NULL AND a.TrashedAt IS NULL AND t.Amount < 0 AND t.PayeeName IS NOT NULL AND t.TransactionDate >= date('now', '-14 months')
+      ORDER BY t.TransactionDate LIMIT 20000`,
+    tables: ['Transactions', 'Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
   'bills.list': {
     sql: `SELECT Key AS key, PayeeName AS payee, RecurringType AS type, Amount AS amount, IsVariableAmount AS variable, Frequency AS frequency, NextDueDate AS due,
         IsAutoPay AS autopay, IsActive AS active, Notes AS notes, NewAmount AS newAmount, NewAmountDate AS newAmountDate

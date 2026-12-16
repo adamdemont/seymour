@@ -7,6 +7,7 @@
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { parseCsv, headerRow, guessColumns, guessSpendingPositive, readRows, importChanges } from '@core/bank-csv.js';
+import { isOfx, readOfx } from '@core/bank-ofx.js';
 import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { FormSheet, Field } from '../FormSheet.jsx';
@@ -15,7 +16,7 @@ import { day, dollars, createdKey } from '../RecordsScreen.jsx';
 import { useWords } from '../words.js';
 
 /** @typedef {import('@core/bank-csv.js').Columns} Columns */
-/** @typedef {{ name: string, header: string[], body: string[][], c: Columns, spendingPositive: boolean }} Loaded */
+/** @typedef {{ name: string, header: string[], body: string[][], c: Columns, spendingPositive: boolean, ofx?: boolean }} Loaded */
 
 /** The biggest file read: years of transactions fit well under it. */
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -40,7 +41,21 @@ export function BankImport({ onClose }) {
     setProblem(''); setFile(null);
     if (!f) return;
     if (f.size > MAX_BYTES) { setProblem(t('frame.budget.imp.tooBig')); return; }
-    const rows = parseCsv(await f.text());
+    const text = await f.text();
+    // An OFX, QFX or QBO file says which is which, so there's nothing to pick.
+    if (isOfx(text)) {
+      const o = readOfx(text);
+      if (!o.rows.length) { setProblem(t('frame.budget.imp.notCsv')); return; }
+      setFile({ name: f.name, header: ['Date', 'Payee', 'Amount', 'ID'], body: o.rows.map((r) => [r.date, r.payee, r.amount, r.id]),
+        c: { date: 0, payee: 1, amount: 2, id: 3, debit: -1, credit: -1 }, spendingPositive: false, ofx: true });
+      if (!account && o.lastFour) {
+        const suggested = o.bank ? t('frame.budget.imp.ofxName', { bank: o.bank, four: o.lastFour }) : t('frame.budget.imp.ofxNameNoBank', { four: o.lastFour });
+        setAccount(accounts.find((a) => a.name.toLowerCase().endsWith(o.lastFour.toLowerCase()))?.name ?? suggested);
+      }
+      if (o.type) setType(o.type);
+      return;
+    }
+    const rows = parseCsv(text);
     const h = headerRow(rows);
     const header = rows[h] ?? [];
     const body = rows.slice(h + 1);
@@ -66,9 +81,11 @@ export function BankImport({ onClose }) {
     const known = /** @type {any[]} */ (await library.query('budget.known'));
     const r = importChanges(parsed.rows, key, known, now);
     await library.change([...first, ...r.changes]);
-    const files = /** @type {Record<string, unknown>} */ ({ ...(pref('budget.files') ?? {}) });
-    files[layoutOf(file.header)] = { c: file.c, spendingPositive: file.spendingPositive, account: key };
-    await setPref('budget.files', Object.fromEntries(Object.entries(files).slice(-20)));
+    if (!file.ofx) {
+      const files = /** @type {Record<string, unknown>} */ ({ ...(pref('budget.files') ?? {}) });
+      files[layoutOf(file.header)] = { c: file.c, spendingPositive: file.spendingPositive, account: key };
+      await setPref('budget.files', Object.fromEntries(Object.entries(files).slice(-20)));
+    }
     const added = r.added.slice();
     say(t('frame.budget.imp.said', { n: added.length, sorted: r.sorted, same: r.same }),
       added.length ? () => library.change(added.map((k) => ({ o: 'set', t: 'Transactions', k, v: { TrashedAt: Date.now() } }))) : undefined,
@@ -94,7 +111,7 @@ export function BankImport({ onClose }) {
       submit={n ? t('frame.budget.imp.go', { n }) : t('frame.budget.import')} canSubmit={n > 0 && Boolean(name)}>
       <p class="fr-hint is-wide fr-budget__how">{t('frame.budget.imp.how')}</p>
       <Field label={t('frame.budget.imp.file')} hint={t('frame.budget.imp.fileHint')} wide>
-        <input class="fr-input" type="file" accept=".csv,.txt,text/csv,text/plain" onChange={read} />
+        <input class="fr-input" type="file" accept=".csv,.txt,.ofx,.qfx,.qbo,text/csv,text/plain,application/x-ofx" onChange={read} />
       </Field>
       {problem && <p class="fr-hint fr-records__error" role="alert">{problem}</p>}
       <Field label={t('frame.budget.imp.account')} hint={found || !name ? t('frame.budget.imp.accountHint') : t('frame.budget.imp.newAccount')}>
@@ -108,14 +125,15 @@ export function BankImport({ onClose }) {
           </select>
         </Field>
       )}
+      {file?.ofx && <p class="fr-hint is-wide">{t('frame.budget.imp.ofxRead')}</p>}
       {file && (
         <>
-          {colPick('date', t('frame.budget.imp.date'))}
-          {colPick('payee', t('frame.budget.imp.payee'))}
-          {colPick('amount', t('frame.budget.imp.amount'))}
+          {!file.ofx && colPick('date', t('frame.budget.imp.date'))}
+          {!file.ofx && colPick('payee', t('frame.budget.imp.payee'))}
+          {!file.ofx && colPick('amount', t('frame.budget.imp.amount'))}
           {0 > file.c.amount && colPick('debit', t('frame.budget.imp.debit'))}
           {0 > file.c.amount && colPick('credit', t('frame.budget.imp.credit'))}
-          {file.c.amount >= 0 && (
+          {!file.ofx && file.c.amount >= 0 && (
             <label class="fr-check fr-formfield is-wide">
               <input type="checkbox" checked={file.spendingPositive} onChange={(e) => setFile({ ...file, spendingPositive: /** @type {HTMLInputElement} */ (e.currentTarget).checked })} />
               <span>{t('frame.budget.imp.positive')}<span class="fr-hint fr-records__checkhint">{t('frame.budget.imp.positiveHint')}</span></span>

@@ -18,6 +18,8 @@ import { useWords } from '../words.js';
 import { route } from '../router.js';
 import { ModuleTabs } from '../ModuleTabs.jsx';
 import { EditTable, useView } from '../EditTable.jsx';
+import { repeating } from '@core/repeating.js';
+import { pref, setPref } from '../prefs.js';
 
 /** @typedef {{ key: string, payee: string, type: string, amount: number, variable: number, frequency: string, due: string, autopay: number, active: number, notes: string | null, newAmount: number | null, newAmountDate: string | null }} Bill */
 
@@ -61,12 +63,66 @@ export function BillsScreen() {
       {view === 'table' && (tab === 'upcoming' ? active : tab === 'subscriptions' ? subs : canceled).length > 0
         ? <BillsTable rows={tab === 'upcoming' ? active : tab === 'subscriptions' ? subs : canceled} label={t(`frame.bills.tab.${tab}`)} />
         : <>
+          {tab !== 'canceled' && <Found have={rows} type={tab === 'subscriptions' ? 'Subscription' : null} />}
           {tab === 'upcoming' && <Upcoming rows={active} monthly={monthly} />}
           {tab === 'subscriptions' && <Subscriptions rows={subs} />}
         </>}
       {tab === 'canceled' && view !== 'table' && (canceled.length ? <ul class="fr-resume__list">{canceled.map((b) => <BillRow key={b.key} b={b} />)}</ul>
         : <Empty title={t('frame.bills.empty.canceled.title')} text={t('frame.bills.empty.canceled.text')} />)}
     </div>
+  );
+}
+
+/**
+ * Repeating payments in the bank files Budget imported that aren't bills yet (core/repeating.js):
+ * each one added with a tap (with Undo), or set aside for good with Not a bill.
+ * @param {{ have: Bill[], type: string | null }} props
+ */
+function Found({ have, type }) {
+  const txs = /** @type {{ payee: string, date: string, amount: number }[] | null} */ (useQuery('bills.repeating').result.value ?? null);
+  const [open, setOpen] = useState(true);
+  if (!txs?.length) return null;
+  const notBills = /** @type {string[]} */ (pref('bills.notBills') ?? []);
+  const found = repeating(txs, have, notBills, today()).filter((r) => !type || type !== 'Subscription' || !r.variable);
+  if (!found.length) return null;
+  const add = (/** @type {import('@core/repeating.js').Repeating} */ r, /** @type {string} */ as) => {
+    const made = bills.addBill({ payee: r.payee, type: as, amount: r.amount, variable: r.variable, frequency: r.frequency, due: r.due, autopay: false }, Date.now());
+    library.change(made.changes);
+    say(t('frame.bills.found.added', { name: r.payee }), () => library.change(bills.trashBill(made.key, Date.now())), t('frame.undo'));
+  };
+  const no = (/** @type {import('@core/repeating.js').Repeating} */ r) => {
+    setPref('bills.notBills', [...notBills, r.key].slice(-300));
+    say(t('frame.bills.found.dismissed', { name: r.payee }), () => setPref('bills.notBills', notBills), t('frame.undo'));
+  };
+  return (
+    <section class="fr-bills__found" aria-labelledby="fr-bills-found">
+      <div class="fr-bills__foundHead">
+        <h2 id="fr-bills-found" class="fr-bills__foundTitle"><Icon name="search" />{t('frame.bills.found.title', { n: found.length })}</h2>
+        <button type="button" class="fr-btn fr-btn--quiet" aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? 'frame.bills.found.hide' : 'frame.bills.found.show')}</button>
+      </div>
+      {open && <p class="fr-hint">{t('frame.bills.found.how')}</p>}
+      {open && (
+        <ul class="fr-resume__list">
+          {found.slice(0, 12).map((r) => (
+            <li key={r.key} class="fr-resume__row">
+              <div>
+                <div class="fr-resume__name">{r.payee}</div>
+                <div class="fr-resume__meta">{t('frame.bills.found.meta', { n: r.times, last: shortDate(r.last), next: shortDate(r.due) })}</div>
+              </div>
+              <div class="fr-bills__amount">
+                <b class="fr-num">{r.variable ? t('frame.bills.about', { amount: cash(r.amount) }) : cash(r.amount)}</b>
+                <div class="fr-resume__meta">{t(`frame.bills.each.${r.frequency}`)}</div>
+              </div>
+              <div class="fr-resume__acts">
+                <button type="button" class="fr-btn fr-btn--primary" onClick={() => add(r, type ?? 'Bill')} aria-label={t(type ? 'frame.bills.found.addSubLabel' : 'frame.bills.found.addLabel', { name: r.payee })}><Icon name="plus" />{t(type ? 'frame.bills.found.addSub' : 'frame.bills.found.add')}</button>
+                {!type && <button type="button" class="fr-btn" onClick={() => add(r, 'Subscription')} aria-label={t('frame.bills.found.addSubLabel', { name: r.payee })}>{t('frame.bills.found.addSub')}</button>}
+                <button type="button" class="fr-btn fr-btn--quiet" onClick={() => no(r)} aria-label={t('frame.bills.found.noLabel', { name: r.payee })}>{t('frame.bills.found.no')}</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

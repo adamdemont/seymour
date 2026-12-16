@@ -50,6 +50,8 @@ export const DEFAULTS = {
   // Budget (December 16; app/records/BankImport.jsx): for each bank file layout (its header), the columns
   // chosen, whether it shows spending as positive, and the account it was for, so the next file is one click.
   'budget.files': {},
+  // Bills (December 16; app/screens/Bills.jsx): payees you said aren't bills, so their repeating payments aren't offered again.
+  'bills.notBills': [],
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {
