@@ -1025,7 +1025,7 @@ button.fr-link { min-height: 24px; }
 .fr-stat__l { font-size: 0.8rem; color: var(--ink-2); }
 .fr-quickadd { display: flex; gap: 8px; }
 .fr-quickadd .fr-input { flex: 1; min-width: 0; }
-.fr-badge--warn { background: var(--warn-soft, #fde8c8); color: var(--warn-ink, #6b4400); }
+.fr-badge--warn { background: var(--warn-soft); color: var(--ink); }
 .fr-wtimes { margin-left: 4px; }
 .fr-car { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; padding-top: 24px; }
 .fr-car__title { font: 600 1.6rem/1.25 var(--font-display); margin: 0; }

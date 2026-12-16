@@ -1834,6 +1834,51 @@ export const QUERIES = {
     bind: (p) => [p.until ?? 0, p.now ?? 0],
     shape: 'rows',
   },
+  // Dates ahead (December 16): what's coming up in your modules, from the dates they keep:
+  // renewals, refills, vaccines, visits, warranties, domains, upkeep, harvests, releases and
+  // occasions. ?1 the earliest date (a month back, for what's overdue), ?2 the latest,
+  // ?3 and ?4 the same as UTC milliseconds. app/dates-ahead.js keeps each row's own window.
+  'home.dates': {
+    sql: `SELECT 'documents' AS module, CASE Category WHEN 'ID' THEN 'ids' WHEN 'Record' THEN 'records' ELSE 'licenses' END AS tab, 'expires' AS kind,
+          Key AS key, coalesce(Name, DocumentType) AS name, NULL AS whose, ExpirationDate AS due, NULL AS at, NULL AS md, RenewalLeadDays AS ahead
+        FROM PersonDocuments WHERE TrashedAt IS NULL AND (Status IS NULL OR Status IN ('Active', 'Renewing')) AND ExpirationDate BETWEEN ?1 AND ?2
+      UNION ALL SELECT 'vehicles', '', lower(g.RegistrationType), g.Key, coalesce(v.Nickname, trim(coalesce(v.ModelYear || ' ', '') || coalesce(md.Name, ''))), NULL, g.ExpirationDate, NULL, NULL, NULL
+        FROM VehicleRegistrations g JOIN Vehicles v ON v.ID = g.VehicleID LEFT JOIN VehicleModels md ON md.ID = v.VehicleModelID
+        WHERE g.TrashedAt IS NULL AND v.TrashedAt IS NULL AND coalesce(v.Status, 'Active') = 'Active' AND g.RegistrationType <> 'Title' AND g.ExpirationDate BETWEEN ?1 AND ?2
+          AND g.ExpirationDate = (SELECT max(h.ExpirationDate) FROM VehicleRegistrations h WHERE h.VehicleID = g.VehicleID AND h.RegistrationType = g.RegistrationType AND h.TrashedAt IS NULL)
+      UNION ALL SELECT 'pets', 'vaccines', 'vaccine', x.Key, x.VaccineName, p.Name, x.NextDueDate, NULL, NULL, NULL
+        FROM Vaccinations x JOIN Pets p ON p.ID = x.PetID
+        WHERE x.TrashedAt IS NULL AND p.TrashedAt IS NULL AND p.DeathDate IS NULL AND x.NextDueDate BETWEEN ?1 AND ?2
+          AND x.DateGiven = (SELECT max(y.DateGiven) FROM Vaccinations y WHERE y.PetID = x.PetID AND lower(y.VaccineName) = lower(x.VaccineName) AND y.TrashedAt IS NULL)
+      UNION ALL SELECT CASE WHEN a.PetID IS NULL THEN 'medical' ELSE 'pets' END, CASE WHEN a.PetID IS NULL THEN 'appointments' ELSE 'visits' END, 'visit',
+          a.Key, coalesce(a.Reason, a.AppointmentType), p.Name, NULL, a.ScheduledAt, NULL, NULL
+        FROM Appointments a LEFT JOIN Pets p ON p.ID = a.PetID
+        WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL AND a.Status = 'Scheduled' AND a.ScheduledAt BETWEEN ?3 AND ?4 AND (a.PetID IS NULL OR p.TrashedAt IS NULL)
+      UNION ALL SELECT 'medical', 'medicines', 'refill', pm.Key, m.Name, NULL, pm.NextRefillDate, NULL, NULL, NULL
+        FROM PersonMedications pm JOIN Medications m ON m.ID = pm.MedicationID
+        WHERE pm.TrashedAt IS NULL AND pm.PersonID IS NULL AND pm.PetID IS NULL AND pm.Status = 'Active' AND pm.NextRefillDate BETWEEN ?1 AND ?2
+      UNION ALL SELECT 'devices', 'devices', 'warranty', h.Key, coalesce(h.Name, hm.Name), NULL, h.WarrantyEndDate, NULL, NULL, NULL
+        FROM HardwareItems h LEFT JOIN HardwareModels hm ON hm.ID = h.HardwareModelID
+        WHERE h.TrashedAt IS NULL AND h.Status IN ('In Use', 'In Storage', 'In Repair') AND h.WarrantyEndDate BETWEEN ?1 AND ?2
+      UNION ALL SELECT 'websites', 'domains', 'domain', Key, Name, NULL, ExpirationDate, NULL, NULL, NULL
+        FROM Domains WHERE TrashedAt IS NULL AND coalesce(IsAutoRenew, 0) = 0 AND ExpirationDate BETWEEN ?1 AND ?2
+      UNION ALL SELECT 'maintenance', 'schedule', 'upkeep', Key, Name, NULL, NextDueDate, NULL, NULL, NULL
+        FROM MaintenanceSchedules WHERE TrashedAt IS NULL AND IsActive = 1 AND NextDueDate BETWEEN ?1 AND ?2
+      UNION ALL SELECT 'garden', 'plants', 'harvest', pl.Key, coalesce(pl.Nickname, trim(coalesce(sp.CommonName, '') || coalesce(' (' || pl.Variety || ')', ''))), NULL, pl.ExpectedHarvestDate, NULL, NULL, NULL
+        FROM Plantings pl LEFT JOIN PlantSpecies sp ON sp.ID = pl.PlantSpeciesID
+        WHERE pl.TrashedAt IS NULL AND pl.Status IN ('Planned', 'Germinating', 'Growing') AND pl.ExpectedHarvestDate BETWEEN ?1 AND ?2
+      UNION ALL SELECT 'games', 'wishlist', 'release', pw.Key, w.Name, NULL, w.ReleaseDate, NULL, NULL, NULL
+        FROM PersonWorks pw JOIN Works w ON w.ID = pw.WorkID
+        WHERE pw.TrashedAt IS NULL AND pw.PersonID IS NULL AND pw.Status = 'Want To' AND w.WorkType = 'Video Game' AND w.ReleaseDate BETWEEN ?1 AND ?2
+      UNION ALL SELECT 'gifts', 'occasions', 'occasion', o.Key, o.Name, p.Name, o.OccasionDate, NULL, o.MonthDay, o.RemindDaysBefore
+        FROM Occasions o LEFT JOIN People p ON p.ID = o.PersonID
+        WHERE o.TrashedAt IS NULL AND (o.MonthDay IS NOT NULL OR o.OccasionDate BETWEEN ?1 AND ?2)
+      LIMIT 500`,
+    tables: ['PersonDocuments', 'VehicleRegistrations', 'Vehicles', 'VehicleModels', 'Vaccinations', 'Pets', 'Appointments', 'PersonMedications', 'Medications', 'HardwareItems', 'HardwareModels',
+      'Domains', 'MaintenanceSchedules', 'Plantings', 'PlantSpecies', 'PersonWorks', 'Works', 'Occasions', 'People'],
+    bind: (p) => [p.lo ?? '', p.hi ?? '', p.loMs ?? 0, p.hiMs ?? 0],
+    shape: 'rows',
+  },
   // By category (1.1.10): unread in each top category, everywhere.
   'home.byCategory': {
     sql: `SELECT top.Key AS key, top.Name AS name, top.Color AS color, sum(t.Unread) AS unread

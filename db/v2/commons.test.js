@@ -432,3 +432,39 @@ test('commons Gifts and Notes: an occasion keeps its month and day; an idea give
   assert.deepEqual([n.AboutName, n.About, n.IsPinned], ['Sam Rivera', 'People|person:sam', 1]);
   assert.ok(rows(b, 'notebook.things').some((x) => x.key === 'People|person:sam' && x.kind === 'person'));
 });
+
+test('Dates ahead: every module’s dates in one list, each in its own window, late ones kept only where there’s still something to do', async () => {
+  const { datesAhead, windowOf } = await import('../../app/dates-ahead.js');
+  const a = await makeDevice(0);
+  const today = '2027-03-01';
+  const at = (/** @type {string} */ d, h = 15) => Date.parse(`${d}T${String(h).padStart(2, '0')}:00:00`);
+  a.make([
+    { o: 'put', t: 'PersonDocuments', k: 'doc1', v: { Category: 'ID', DocumentType: 'Passport', Name: 'Passport', ExpirationDate: '2027-07-01', Status: 'Active', CreatedAt: T } },
+    { o: 'put', t: 'PersonDocuments', k: 'doc2', v: { Category: 'License or Permit', DocumentType: 'Fishing License', ExpirationDate: '2027-12-01', RenewalLeadDays: 30, CreatedAt: T } },
+    { o: 'put', t: 'Pets', k: 'pet1', v: { Name: 'Biscuit', Species: 'Dog', CreatedAt: T } },
+    { o: 'put', t: 'Vaccinations', k: 'vac1', v: { PetID: 'pet1', VaccineName: 'Rabies', DateGiven: '2024-02-20', NextDueDate: '2027-02-20', CreatedAt: T } },
+    { o: 'put', t: 'Vaccinations', k: 'vac0', v: { PetID: 'pet1', VaccineName: 'Rabies', DateGiven: '2021-02-20', NextDueDate: '2024-02-20', CreatedAt: T } },
+    { o: 'put', t: 'Appointments', k: 'ap1', v: { PetID: 'pet1', AppointmentType: 'Checkup', Status: 'Scheduled', ScheduledAt: at('2027-03-04'), CreatedAt: T } },
+    { o: 'put', t: 'Appointments', k: 'ap2', v: { AppointmentType: 'Dental Cleaning', Status: 'Scheduled', ScheduledAt: at('2027-03-10', 9), CreatedAt: T } },
+    { o: 'put', t: 'Appointments', k: 'ap3', v: { AppointmentType: 'Eye Exam', Status: 'Completed', ScheduledAt: at('2027-03-05'), CreatedAt: T } },
+    { o: 'put', t: 'Domains', k: 'domain:example.com', v: { Name: 'example.com', ExpirationDate: '2027-03-20', IsAutoRenew: 0, CreatedAt: T } },
+    { o: 'put', t: 'Domains', k: 'domain:auto.example', v: { Name: 'auto.example', ExpirationDate: '2027-03-21', IsAutoRenew: 1, CreatedAt: T } },
+    { o: 'put', t: 'Works', k: 'game:1', v: { WorkType: 'Video Game', Name: 'Star Garden', ReleaseDate: '2027-03-15', CreatedAt: T } },
+    { o: 'put', t: 'PersonWorks', k: 'game:1>me', v: { WorkID: 'game:1', Status: 'Want To', CreatedAt: T } },
+    { o: 'put', t: 'People', k: 'person:sam', v: { Name: 'Sam Rivera', CreatedAt: T } },
+    { o: 'put', t: 'Occasions', k: 'oc1', v: { PersonID: 'person:sam', Name: 'Sam’s birthday', OccasionType: 'Birthday', OccasionDate: '1986-03-14', MonthDay: '03-14', RemindDaysBefore: 14, CreatedAt: T } },
+    { o: 'put', t: 'Occasions', k: 'oc2', v: { Name: 'Anniversary', OccasionType: 'Anniversary', MonthDay: '02-26', RemindDaysBefore: 14, CreatedAt: T } },
+  ]);
+  const q = /** @type {any} */ (QUERIES)['home.dates'];
+  const got = a.db.selectObjects(q.sql, q.bind(windowOf(today)));
+  const list = datesAhead(got, today, at(today, 8));
+  assert.deepEqual(list.map((r) => [r.module, r.tab, r.kind, r.name, r.whose, r.date, r.days, r.late]), [
+    ['pets', 'vaccines', 'vaccine', 'Rabies', 'Biscuit', '2027-02-20', -9, true],
+    ['pets', 'visits', 'visit', 'Checkup', 'Biscuit', '2027-03-04', 3, false],
+    ['medical', 'appointments', 'visit', 'Dental Cleaning', null, '2027-03-10', 9, false],
+    ['gifts', 'occasions', 'occasion', 'Sam’s birthday', 'Sam Rivera', '2027-03-14', 13, false],
+    ['games', 'wishlist', 'release', 'Star Garden', null, '2027-03-15', 14, false],
+    ['websites', 'domains', 'domain', 'example.com', null, '2027-03-20', 19, false],
+    ['documents', 'ids', 'expires', 'Passport', null, '2027-07-01', 122, false],
+  ], 'the fishing license is outside its own 30 days; the anniversary has passed; an auto-renewing domain and a finished visit are left out');
+});

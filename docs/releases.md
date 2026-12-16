@@ -79,6 +79,11 @@ done, then here.
   your device. Games keeps what you're playing, a wishlist in release-date order, and what
   you've played with your hours. See [Books](../app/public/help/books.html) and
   [Games](../app/public/help/games.html).
+- **Dates ahead on Home**: one list of what's coming up across your modules, from the dates
+  they already keep: renewals, refills, vaccines, visits, warranties, domains, upkeep,
+  harvests, game releases and birthdays, each a month ahead (a document inside its own lead
+  time). Something late stays a month, marked Late. It's on for everyone. See
+  [Home](../app/public/help/home-and-search.html#dates-ahead).
 - **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance,
   Watchlist and Recalls' Belongings have a Table view beside their tabs. Click values to change them, then click
   anywhere outside the table to save them all, with Undo. See

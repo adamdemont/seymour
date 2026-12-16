@@ -34,6 +34,7 @@ import { CheckIn } from '../CheckIn.jsx';
 import { BillsDue } from '../TaskAmount.jsx';
 import { Briefing } from '../Briefing.jsx';
 import { ChangedCard } from './Changed.jsx';
+import { datesAhead, windowOf, DATE_MODULES } from '../dates-ahead.js';
 
 const DAY = 86_400_000;
 const CONTENT = ['articles', 'events', 'forums', 'social', 'podcasts', 'videos'];
@@ -45,6 +46,7 @@ const CONTENT = ['articles', 'events', 'forums', 'social', 'podcasts', 'videos']
  */
 export const WIDGETS = [
   { type: 'attention', on: true, size: 3 },
+  { type: 'dates', on: true, size: 3 },
   { type: 'continue', on: true, size: 3 },
   { type: 'picks', on: true, size: 2 },
   { type: 'upnext', on: true, size: 1 },
@@ -74,6 +76,8 @@ export const WIDGETS = [
   { type: 'briefing', on: false, size: 2 },
 ];
 export const WIDGET = Object.fromEntries(WIDGETS.map((w) => [w.type, w]));
+/** Widgets that join a saved layout switched on: new kinds of thing you'd want to see at once. */
+const JOIN_ON = new Set(['dates']);
 
 /** @typedef {{ id: string, type: string, on: boolean, size: number, filter?: string | null }} Placed */
 
@@ -81,9 +85,14 @@ export const WIDGET = Object.fromEntries(WIDGETS.map((w) => [w.type, w]));
 export function layout() {
   const mine = /** @type {Placed[] | null} */ (pref('home.layout'));
   if (Array.isArray(mine) && mine.length) {
-    // A widget added to Seymour since the layout was saved joins it, off.
+    // A widget added to Seymour since the layout was saved joins it, off (Dates ahead, on).
     const have = new Set(mine.map((w) => w.type));
-    return [...mine.filter((w) => WIDGET[w.type]), ...WIDGETS.filter((w) => !have.has(w.type)).map((w) => ({ id: w.type, type: w.type, on: false, size: w.size }))];
+    const kept = mine.filter((w) => WIDGET[w.type]);
+    const added = WIDGETS.filter((w) => !have.has(w.type)).map((w) => ({ id: w.type, type: w.type, on: JOIN_ON.has(w.type), size: w.size }));
+    // One that joins on goes near the top, after Needs attention, where it'll be seen.
+    const top = added.filter((w) => w.on), rest = added.filter((w) => !w.on);
+    const at = kept.findIndex((w) => w.type === 'attention') + 1;
+    return [...kept.slice(0, at), ...top, ...kept.slice(at), ...rest];
   }
   return WIDGETS.map((w) => ({ id: w.type, type: w.type, on: w.on, size: w.size }));
 }
@@ -92,7 +101,7 @@ export function layout() {
 export function widgetPath(w) {
   if (w.type.startsWith('section-')) return `/${w.type.slice(8)}`;
   return ({
-    attention: '/needs-attention', continue: '/podcasts', picks: '/home', upnext: '/queue', tasks: '/tasks', coming: '/events', counts: '/home', newest: '/articles',
+    attention: '/needs-attention', continue: '/podcasts', picks: '/home', upnext: '/queue', tasks: '/tasks', coming: '/events', dates: '/modules', counts: '/home', newest: '/articles',
     saved: '/saved', bytag: '/saved', people: '/people', onthisday: '/journal', journal: '/journal', notes: '/saved/notes', bycat: '/home', stats: '/articles', quickadd: '/home', minutes: '/home', car: '/car',
     countdown: '/events', bills: '/tasks', briefing: '/home',
   })[w.type] ?? '/home';
@@ -280,6 +289,48 @@ function Coming() {
           </ul>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** At most this many rows in Dates ahead; the rest are counted. */
+const DATES_SHOWN = 8;
+
+/**
+ * Dates ahead (December 16): what's coming up in your modules, from the dates they keep
+ * (app/dates-ahead.js): renewals, refills, vaccines, visits, warranties, domains, upkeep,
+ * harvests, releases and occasions. A switched-off module's dates stay off Home.
+ */
+function DatesAhead() {
+  const day = today();
+  const win = windowOf(day);
+  const rows = /** @type {any[]} */ (useQuery('home.dates', win).result.value ?? []);
+  const list = datesAhead(rows, day, Date.now()).filter((r) => isOn(r.module));
+  if (!list.length) return <p class="fr-wempty">{t('frame.home.dates.empty')}</p>;
+  const more = list.length - DATES_SHOWN;
+  /** @param {number} n */
+  const away = (n) => (n === 0 ? t('frame.home.today') : n === 1 ? t('frame.home.tomorrow') : n < 0 ? t('frame.home.dates.late', { n: -n }) : t('frame.home.dates.in', { n }));
+  return (
+    <div>
+      <ul class="fr-wlist">
+        {list.slice(0, DATES_SHOWN).map((r) => (
+          <li key={`${r.module}:${r.key}`} class="fr-wrow">
+            <a href={href(r.tab ? `/${r.module}/${r.tab}` : `/${r.module}`)}>
+              <span class="fr-wrow__title">
+                {r.late ? <><span class="fr-badge fr-badge--warn">{t('frame.home.dates.lateBadge')}</span>{' '}</> : null}
+                {r.whose ? t('frame.home.dates.whose', { name: r.name ?? '', whose: r.whose }) : r.name}
+              </span>
+              <span class="fr-rows__meta">
+                {t(`frame.home.dates.kind.${r.kind}`)} · {away(r.days)}{' · '}
+                {r.at != null ? formatDate({ weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }, new Date(r.at))
+                  : formatDate({ weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }, new Date(`${r.date}T00:00:00Z`))}
+                {' · '}{t(`frame.section.${r.module}`)}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {more > 0 ? <p class="fr-wsub">{t('frame.home.dates.more', { n: more })}</p> : null}
     </div>
   );
 }
@@ -609,6 +660,7 @@ export function WidgetBody({ w, lastLooked }) {
     case 'upnext': return <UpNext />;
     case 'tasks': return <Tasks />;
     case 'coming': return <Coming />;
+    case 'dates': return <DatesAhead />;
     case 'counts': return <Counts />;
     case 'newest': return <Newest w={w} lastLooked={lastLooked} />;
     case 'picks': return <Picks />;
@@ -653,7 +705,9 @@ function useHidden() {
   const otd = /** @type {any[]} */ (useQuery('journal.onThisDay', { today: day }).result.value ?? []);
   const otdNotes = /** @type {any[]} */ (useQuery('notes.onThisDay', { days: sameDayBefore(day), limit: 5 }).result.value ?? []);
   return (/** @type {Placed} */ w) => !isOn(sectionOfWidget(w)) || (w.type === 'attention' && !a.count) || (w.type === 'people' && !people.length)
-    || (w.type === 'onthisday' && ((!otd.length && !otdNotes.length) || pref('journal.onThisDay') === false));
+    || (w.type === 'onthisday' && ((!otd.length && !otdNotes.length) || pref('journal.onThisDay') === false))
+    // Dates ahead: only once a module it gathers from is on.
+    || (w.type === 'dates' && !DATE_MODULES.some(isOn));
 }
 
 /** Saves this device's layout. @param {Placed[]} next */
@@ -792,8 +846,10 @@ export function HomeScreen() {
   const cats = /** @type {any[]} */ (useQuery('panel.categories').result.value ?? []);
   const tags = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
   const srcs = /** @type {any[]} */ (useQuery('panel.sources').result.value ?? []);
-  // Nothing in the library at all yet, and Welcome not put away: Welcome in place of the empty widgets.
-  const newcomer = useQuery('home.empty').result.value === 1 && !pref('start.dismissed');
+  // Nothing in the library at all yet, and Welcome not put away: Welcome in place of the empty
+  // widgets. Switching a module on counts as starting: its dates belong on Home at once.
+  const started = /** @type {string[] | null} */ (pref('sections.on'));
+  const newcomer = useQuery('home.empty').result.value === 1 && !pref('start.dismissed') && !(Array.isArray(started) && started.length);
   const shared = /** @type {any} */ (pref('home.sharedLayout'));
   const list = layout();
   const hour = new Date().getHours();

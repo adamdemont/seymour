@@ -4810,6 +4810,40 @@ test('Devices and Websites (December 16): a model said once for two devices, a d
   assert.deepEqual(errors.filter((e) => !/Failed to load resource/.test(e)), []);
 });
 
+test('Dates ahead on Home (December 16): a late vaccine, a pet visit, a domain and a birthday from their modules, soonest first; a switched-off module stays off', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/home', { bypassCSP: true }); // bypassed only so axe can run
+  const T = Date.now();
+  const day = (/** @type {number} */ n) => { const x = new Date(); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const visit = new Date(); visit.setDate(visit.getDate() + 3); visit.setHours(15, 0, 0, 0);
+  // A layout saved before Dates ahead came: it joins on, near the top.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('home.layout', [{ id: 'attention', type: 'attention', on: true, size: 3 }, { id: 'continue', type: 'continue', on: true, size: 3 }, { id: 'tasks', type: 'tasks', on: true, size: 1 }]));
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('sections.on', ['pets', 'gifts', 'websites']));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'Pets', k: 'pet1', v: { Name: 'Biscuit', Species: 'Dog', CreatedAt: T } },
+    { o: 'put', t: 'Vaccinations', k: 'vac1', v: { PetID: 'pet1', VaccineName: 'Rabies', DateGiven: day(-1100), NextDueDate: day(-4), CreatedAt: T } },
+    { o: 'put', t: 'Appointments', k: 'ap1', v: { PetID: 'pet1', AppointmentType: 'Vet Visit', Status: 'Scheduled', ScheduledAt: visit.getTime(), CreatedAt: T } },
+    { o: 'put', t: 'Domains', k: 'domain:example.com', v: { Name: 'example.com', ExpirationDate: day(20), IsAutoRenew: 0, CreatedAt: T } },
+    { o: 'put', t: 'People', k: 'person:sam', v: { Name: 'Sam Rivera', CreatedAt: T } },
+    { o: 'put', t: 'Occasions', k: 'oc1', v: { PersonID: 'person:sam', Name: 'Sam’s birthday', OccasionType: 'Birthday', MonthDay: day(10).slice(5), RemindDaysBefore: 14, CreatedAt: T } },
+    { o: 'put', t: 'Medications', k: 'med:x', v: { Name: 'Allergy pills', CreatedAt: T } },
+    { o: 'put', t: 'PersonMedications', k: 'pm1', v: { MedicationID: 'med:x', Status: 'Active', NextRefillDate: day(2), CreatedAt: T } },
+  ]);
+  const widget = page.locator('.fr-widget', { has: page.getByRole('heading', { name: 'Dates ahead' }) });
+  await widget.locator('.fr-wrow').nth(3).waitFor();
+  assert.deepEqual((await widget.locator('.fr-wrow .fr-wrow__title').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim()), ['Late Rabies (Biscuit)', 'Vet Visit (Biscuit)', 'Sam’s birthday (Sam Rivera)', 'example.com'],
+    'Medical is switched off, so the refill stays off Home');
+  await widget.locator('.fr-wrow').first().locator('.fr-badge--warn', { hasText: 'Late' }).waitFor();
+  assert.deepEqual((await page.locator('.fr-wgrid .fr-widget__head h2').allInnerTexts()).slice(0, 2), ['Dates ahead', 'Continue']);
+  const first = await widget.locator('.fr-wrow .fr-rows__meta').first().innerText();
+  assert.match(first, /^Vaccine due · 4 days late · .+ · Pets$/);
+  assert.match(await widget.locator('.fr-wrow .fr-rows__meta').nth(1).innerText(), /^Appointment · in 3 days · .+3:00.PM · Pets$/);
+  assert.equal(await widget.locator('.fr-wrow a').first().getAttribute('href'), '/pets/vaccines');
+  assert.deepEqual(await axeFinds(page, 'Home, Dates ahead'), []);
+  await widget.locator('.fr-wrow a', { hasText: 'example.com' }).click();
+  await page.waitForURL(/\/websites\/domains$/);
+  assert.deepEqual(errors, []);
+});
+
 test('Books and Games (December 16): a book looked up on Open Library, its page and Finished it with stars; a wishlist game not out yet, a game played with hours', { skip, timeout: 180_000 }, async () => {
   const { page, errors } = await open('/books', { bypassCSP: true }); // bypassed only so axe can run
   let lookups = 0, down = false;
