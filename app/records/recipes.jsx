@@ -8,6 +8,8 @@ import { daysBetween, addDays, today } from '@db/v2/records.js';
 import { RecordsScreen, day } from '../RecordsScreen.jsx';
 import { useWords } from '../words.js';
 import { toList, lines } from './shopping.js';
+import { recipeOf } from '@core/recipe-page.js';
+import { fetchPage } from '../checker.js';
 
 /** @typedef {import('../RecordsScreen.jsx').RecordModule} RecordModule */
 /** @typedef {import('@db/v2/store.js').Change} Change */
@@ -118,11 +120,23 @@ export const RECIPES = {
     {
       id: 'recipes', table: 'Recipes', query: 'recipes.list', icon: 'chef-hat',
       fields: [
-        { col: 'Name' }, { col: 'MealType', words: true },
+        { col: 'SourceURL', hint: true, table: false }, { col: 'Name' }, { col: 'MealType', words: true },
         { col: 'Ingredients', virtual: { type: 'long', max: 10000 }, hint: true, table: false },
         { col: 'Instructions', table: false }, { col: 'PrepMinutes' }, { col: 'CookMinutes' }, { col: 'Servings' },
-        { col: 'SourceURL', hint: true, table: false }, { col: 'Description', table: false },
+        { col: 'Description', table: false },
       ],
+      // A recipe's link fills the form in from the page's own description of it (core/recipe-page.js).
+      lookup: {
+        after: 'SourceURL', query: (v) => (/^https?:\/\/\S+\.\S+/i.test(String(v.SourceURL ?? '').trim()) ? String(v.SourceURL).trim() : ''),
+        find: async (url) => {
+          const page = await fetchPage({ url });
+          if (!page?.ok || !page.html) throw new Error('unreachable');
+          const r = recipeOf(page.html, page.finalUrl ?? url);
+          if (!r) throw new Error('no-recipe');
+          const values = Object.fromEntries(Object.entries(r).filter(([, x]) => x != null));
+          return [{ id: r.SourceURL, name: r.Name, detail: [r.Ingredients ? t('frame.recipes.nIngredients', { n: lines(r.Ingredients).length }) : null, minutes(r), r.Servings ? t('frame.recipes.serves', { n: r.Servings }) : null].filter(Boolean).join(' · '), values }];
+        },
+      },
       // Each line of ingredients is a row, keyed by its line; lines taken out go to the Trash.
       after: (key, v, row) => {
         const now = Date.now();

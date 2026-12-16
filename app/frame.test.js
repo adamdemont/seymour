@@ -566,6 +566,12 @@ function serveDist() {
       res.end(`<!doctype html><html><head><title>Kettle</title><script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: 'Copper Kettle', offers: { '@type': 'Offer', price: String(site.productPrice ?? 49.99), priceCurrency: 'USD', availability: 'https://schema.org/InStock' } })}</script></head><body><h1>Copper Kettle</h1></body></html>`);
       return;
     }
+    // Recipes (December 16): a recipe page describing itself in schema.org's Recipe.
+    if (url.pathname === '/__recipe') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<!doctype html><html><head><title>Lentil soup</title><script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'Recipe', name: 'Red lentil soup', recipeYield: '6 servings', prepTime: 'PT10M', cookTime: 'PT35M', recipeCategory: 'Dinner', recipeIngredient: ['1 cup red lentils', '1 onion', '4 cups broth'], recipeInstructions: [{ '@type': 'HowToStep', text: 'Soften the onion.' }, { '@type': 'HowToStep', text: 'Simmer with lentils and broth.' }] }] })}</script></head><body><h1>Red lentil soup</h1></body></html>`);
+      return;
+    }
     if (url.pathname === '/__noprice') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       res.end('<!doctype html><html><head><title>Kettles</title></head><body><h1>All kettles</h1></body></html>');
@@ -5182,6 +5188,31 @@ test('Recipes, Groceries and Meals (December 16): a recipe with ingredients plan
   await page.getByRole('heading', { name: 'What you ate most this month' }).waitFor();
   await trend.filter({ hasText: 'Black bean tacos' }).filter({ hasText: '2 times' }).waitFor();
   assert.deepEqual(await axeFinds(page, 'Meals, Trends'), []);
+  assert.deepEqual(errors, []);
+});
+
+test('Recipes from a link (December 16): a recipe page\'s own description fills the form in; a page with no recipe says so', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/recipes/recipes', { bypassCSP: true }); // bypassed only so axe can run
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a recipe' }).click();
+  const form = page.getByRole('dialog', { name: 'Add a recipe' });
+  const fill = form.getByRole('button', { name: 'Fill in from the page' });
+  assert.equal(await fill.isDisabled(), true, 'nothing to read yet');
+  await form.getByLabel(/^Recipe link/).fill(`${served.origin}/__noprice`);
+  await fill.click();
+  await form.getByText('Couldn’t find a recipe on that page. Check the link, or type the recipe in yourself.').waitFor();
+  await form.getByLabel(/^Recipe link/).fill(`${served.origin}/__recipe`);
+  await fill.click();
+  await form.getByRole('button', { name: /^Red lentil soup 3 ingredients · 45 min · Serves 6$/ }).click();
+  await form.getByText('Filled in from “Red lentil soup”. Check it, then save.').waitFor();
+  assert.equal(await form.getByLabel('Name', { exact: true }).inputValue(), 'Red lentil soup');
+  assert.equal(await form.getByLabel(/^Ingredients/).inputValue(), '1 cup red lentils\n1 onion\n4 cups broth');
+  assert.match(await form.getByLabel(/^Instructions|^How to make it|^Steps/).inputValue(), /^1\. Soften the onion\.\n2\. Simmer with lentils and broth\.$/);
+  assert.deepEqual(await axeFinds(page, 'Recipes, Add a recipe from a link'), []);
+  assert.equal(await form.getByRole('combobox', { name: /^Meal/ }).inputValue(), 'Dinner');
+  // (The test site is plain http, which a saved link may not be; a real recipe's is https.)
+  await form.getByLabel(/^Recipe link/).fill('https://plant.example/red-lentil-soup');
+  await form.getByRole('button', { name: 'Add a recipe' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Red lentil soup' }).filter({ hasText: '45 min' }).filter({ hasText: '3 ingredients' }).filter({ hasText: 'From plant.example' }).waitFor();
   assert.deepEqual(errors, []);
 });
 

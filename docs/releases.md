@@ -32,6 +32,8 @@ done, then here.
 - **Finances, deeper**: Budget reads Quicken files (OFX, QFX and QBO) as well as CSV, with
   nothing to pick and only an account number's last four kept. Bills finds payees you pay on a
   steady beat in those transactions and adds them as bills or subscriptions with a tap.
+- **Food, deeper**: paste a recipe's link and Recipes fills in its ingredients, steps, times,
+  servings and meal from the page's own description (schema.org Recipe), ready to plan and shop.
 - **Import and Export on every tab** of the newer modules: pick an Excel workbook or a .csv
   file, or paste rows from a spreadsheet; columns match by name, you see the first rows before
   anything is added, and one Undo takes it all back. Export gives a .csv of what's shown.
