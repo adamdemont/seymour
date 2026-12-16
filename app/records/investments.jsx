@@ -21,8 +21,9 @@ import { accountWorth, assetWorth, netWorth, worthByMonth, perMonth, gain, guess
 /** @typedef {import('@db/v2/store.js').Change} Change */
 /** @typedef {{ [query: string]: { key: string, name: string }[] }} Picks */
 
-const whole = (/** @type {number} */ n) => n.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-const signed = (/** @type {number} */ n) => (0 > n ? '-' : '') + whole(Math.abs(n));
+// Rounded first, and never "-$0" (nothing owed is -0, and so is -$0.40 rounded).
+const whole = (/** @type {number} */ n) => (Math.round(n) || 0).toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const signed = (/** @type {number} */ n) => { const r = Math.round(n) || 0; return (0 > r ? '-' : '') + whole(Math.abs(r)); };
 const plus = (/** @type {number} */ n) => (n > 0 ? '+' : 0 > n ? '-' : '') + dollars(Math.abs(n));
 const DEBTS = ['Credit Card', 'Loan', 'Mortgage'];
 /** An account's key from what the form says: picked or typed. @param {string} name @param {Picks} picks */

@@ -6037,6 +6037,10 @@ test('Travel, Round 2 (December 16): a flight leaving tomorrow shows the FAA del
 test('Finances, Round 2 (December 16): a card’s limit used in Credit, crypto priced from public rates, a home as an asset, net worth from all three, and a homeowners policy that covers the home', { skip, timeout: 240_000 }, async () => {
   const { page, errors } = await open('/budget/accounts', { bypassCSP: true }); // bypassed only so axe can run
   const origin = new URL(page.url()).origin;
+  // Nothing yet: nothing owed reads $0, never -$0.
+  await page.goto(`${origin}/investments`);
+  await page.locator('.fr-stat', { hasText: 'You owe' }).getByText('$0', { exact: true }).waitFor();
+  await page.goto(`${origin}/budget/accounts`);
   const day = (/** @type {number} */ n) => page.evaluate((k) => { const x = new Date(); x.setDate(x.getDate() + k); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, n);
   /** @type {string[]} */ const rates = [];
   await page.route('https://api.coinbase.com/**', (r) => { rates.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ data: { currency: 'USD', rates: { BTC: '0.00002', ETH: '0.0004' } } }) }); });
