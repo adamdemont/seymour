@@ -111,7 +111,7 @@ export function sectionOfScreen(screen, params) {
   if (screen === 'products') return 'products';
   if (screen === 'documents') return 'documents';
   if (screen === 'lists') return 'lists';
-  if (screen === 'resume') return 'resume';
+  if (screen === 'resume' || screen === 'resumePrint') return 'resume';
   if (screen === 'schools') return 'schools';
   if (screen === 'courses') return 'courses';
   if (screen === 'contacts') return 'contacts';

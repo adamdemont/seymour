@@ -53,6 +53,16 @@
         "msTimes": true
       }
     },
+    "ApplicationReferences": {
+      "group": "career",
+      "hash": "7725e10fafb1930b",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "ApplicationStatusHistory": {
       "group": "career",
       "hash": "ed5f947a6b366571",
@@ -186,6 +196,16 @@
       "omitted": [
         "SubjectID"
       ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "CoverLetters": {
+      "group": "career",
+      "hash": "728113504836ab54",
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -379,6 +399,18 @@
         "msTimes": true
       }
     },
+    "Industries": {
+      "group": "business",
+      "hash": "dfb12ff046469281",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      },
+      "seeded": true,
+      "seedHash": "c71f752b5b25eca6"
+    },
     "Interactions": {
       "group": "career",
       "hash": "aca564962acfce02",
@@ -395,6 +427,50 @@
       "omitted": [
         "UserID",
         "TopicID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "InterviewParticipants": {
+      "group": "career",
+      "hash": "cb77793066e5548b",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "InterviewQuestions": {
+      "group": "career",
+      "hash": "d0553b963505f0d0",
+      "omitted": [
+        "JobTitleID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "InterviewQuestionsAsked": {
+      "group": "career",
+      "hash": "fc27415ca7e1d7b7",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Interviews": {
+      "group": "career",
+      "hash": "ddc93f64b0f77e6d",
+      "omitted": [
+        "AddressID"
       ],
       "options": {
         "keys": true,
@@ -584,9 +660,7 @@
     "Organizations": {
       "group": "business",
       "hash": "ff6042b6851ea271",
-      "omitted": [
-        "IndustryID"
-      ],
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -667,6 +741,16 @@
         "msTimes": true
       }
     },
+    "PersonEmails": {
+      "group": "people",
+      "hash": "df4ea3e78605d920",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "PersonMedications": {
       "group": "health",
       "hash": "3e0562c902baaf66",
@@ -688,6 +772,16 @@
         "EstablishmentID",
         "DepartmentID"
       ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonPhones": {
+      "group": "people",
+      "hash": "9e17283f911c0f67",
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -886,6 +980,30 @@
       "omitted": [
         "UserID",
         "EstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "ResumeItems": {
+      "group": "career",
+      "hash": "aaf3b808d65ccea0",
+      "omitted": [
+        "PersonLanguageID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Resumes": {
+      "group": "career",
+      "hash": "28b33c831bfb9c67",
+      "omitted": [
+        "TargetJobTitleID"
       ],
       "options": {
         "keys": true,
@@ -1206,6 +1324,16 @@
     "WorkParts": {
       "group": "entertainment",
       "hash": "822fd6b710bb26ad",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "WorkReferences": {
+      "group": "career",
+      "hash": "a7204b593cf977a2",
       "omitted": [],
       "options": {
         "keys": true,

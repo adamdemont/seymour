@@ -3,6 +3,7 @@
 // store.js, doesn't carry them: only those sections' screens and checks load this.
 
 import { randomKey } from '../keys.js';
+import { orgKey } from './store-career.js';
 
 /** @typedef {import('./store.js').Change} Change */
 /**
@@ -80,17 +81,27 @@ export const removeJobBoard = (/** @type {string} */ key) => /** @type {Change[]
 
 const bit = (/** @type {boolean | null | undefined} */ v) => (v == null ? null : v ? 1 : 0);
 const cut = (/** @type {unknown} */ v, /** @type {number} */ max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
-/** The job itself, cut to size. @param {{ title?: string, company?: string | null, location?: string | null, url?: string | null, pay?: string | null }} j */
-const jobOf = (j) => ({ JobTitle: cut(j.title, 200) ?? 'A job', Company: cut(j.company, 120), Location: cut(j.location, 200), JobURL: cut(j.url, 2000), Pay: cut(j.pay, 120) });
+/** Today on this device, YYYY-MM-DD. @param {number} now */
+const dayOf = (now) => { const d = new Date(now); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+/** Stages that close an application, and the reason each gives (commons' ClosedReason). */
+const CLOSES = /** @type {Record<string, string>} */ ({ Accepted: 'Accepted', Declined: 'Declined', Rejected: 'Rejected', Withdrawn: 'Withdrew' });
+
 /**
- * @param {{ title: string, company?: string | null, location?: string | null, url?: string | null, pay?: string | null, boardJob?: string | null, stage?: string, now: number }} j
+ * A job to track (December 16, commons JobApplications): from a board you follow or typed in.
+ * Its organization is the one of that name (made if it's new, keyed by its name).
+ * @param {{ title: string, company: string | null, location?: string | null, url?: string | null, pay?: string | null, boardJob?: string | null, stage?: string, now: number }} j
  */
 export function addJobApplication(j) {
   const key = randomKey();
   const stage = j.stage ?? 'Saved';
-  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'JobApplications', k: key, v: {
-    ...jobOf(j), BoardJob: j.boardJob ?? null, Status: stage, StatusAt: j.now, AppliedAt: stage === 'Saved' ? null : j.now, CreatedAt: j.now,
-  } }, jobStatus(key, stage, j.now)]) };
+  const company = cut(j.company, 200) ?? 'An organization';
+  const org = orgKey(company);
+  return { key, org, changes: /** @type {Change[]} */ ([
+    { o: 'put', t: 'Organizations', k: org, v: { Name: company, TrashedAt: null, CreatedAt: j.now } },
+    { o: 'put', t: 'JobApplications', k: key, v: {
+      JobTitle: cut(j.title, 200) ?? 'A job', OrganizationID: org, Location: cut(j.location, 120), JobURL: cut(j.url, 2000)?.startsWith('https://') ? cut(j.url, 2000) : null,
+      BoardJob: j.boardJob ?? null, Source: j.boardJob ? 'Company Website' : null, Notes: j.pay ? `Pay: ${cut(j.pay, 200)}` : null, Status: stage, StatusAt: j.now, AppliedDate: stage === 'Saved' ? null : dayOf(j.now), Priority: 'Medium', CreatedAt: j.now,
+    } }, jobStatus(key, stage, j.now)]) };
 }
 /**
  * A stage a tracked job reached (ApplicationStatusHistory, December 15; commons' table),
@@ -100,19 +111,16 @@ export function addJobApplication(j) {
 export const jobStatus = (applicationKey, status, at) => /** @type {Change} */ ({ o: 'put', t: 'ApplicationStatusHistory', k: `${applicationKey} ${at}`, v: {
   JobApplicationID: applicationKey, Status: String(status).slice(0, 40), ChangedAt: at, CreatedAt: at,
 } });
-export const editJobApplication = (/** @type {string} */ key, /** @type {Parameters<typeof jobOf>[0]} */ j) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: jobOf(j) }]);
 /**
- * A job moves to a stage: when, a row in ApplicationStatusHistory, and the day you applied
- * the first time it leaves Saved.
- * @param {string} key @param {{ appliedAt: number | null }} was @param {string} stage @param {number} now
+ * A job moves to a stage: when, a row in ApplicationStatusHistory, the day you applied the
+ * first time it leaves Saved, and the day and reason it closed when it does (cleared if it
+ * opens again).
+ * @param {string} key @param {{ appliedDate: string | null }} was @param {string} stage @param {number} now
  */
 export const jobStage = (key, was, stage, now) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: {
-  Status: stage, StatusAt: now, AppliedAt: was.appliedAt ?? (stage === 'Saved' ? null : now),
+  Status: stage, StatusAt: now, AppliedDate: was.appliedDate ?? (stage === 'Saved' ? null : dayOf(now)),
+  ClosedDate: CLOSES[stage] ? dayOf(now) : null, ClosedReason: CLOSES[stage] ?? null,
 } }, jobStatus(key, stage, now)]);
-export const jobNext = (/** @type {string} */ key, /** @type {string | null} */ step, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: { NextStep: cut(step, 300), NextAt: at } }]);
-export const jobNotes = (/** @type {string} */ key, /** @type {string | null} */ contact, /** @type {string | null} */ notes) => /** @type {Change[]} */ ([
-  { o: 'set', t: 'JobApplications', k: key, v: { Contact: cut(contact, 300), Notes: cut(notes, 10000) } }]);
-export const removeJobApplication = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'JobApplications', k: key }]);
 
 /**
  * Products (December 11; docs/modules/products.md): a page whose price you track, and what

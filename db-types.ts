@@ -115,6 +115,25 @@ export interface AppliancesRow {
   UpdatedAt: number;
 }
 
+/** ApplicationReferences. */
+export interface ApplicationReferencesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to JobApplications. */
+  JobApplicationID: number;
+  /** Links to WorkReferences. */
+  WorkReferenceID: number;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ContactedDate: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** ApplicationStatusHistory. Every status change. */
 export interface ApplicationStatusHistoryRow {
   ID: number;
@@ -474,6 +493,24 @@ export interface CoursesRow {
   /** Required with Cost. */
   CurrencyCode: string | null;
   CourseURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** CoverLetters. */
+export interface CoverLettersRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  Name: string;
+  Content: string | null;
+  FileURL: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1075,6 +1112,26 @@ export interface ImportsRow {
   UndoneAt: number | null;
 }
 
+/** Industries. NAICS industries, nested (e.g. 311 Food Manufacturing under 31-33 Manufacturing). */
+export interface IndustriesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Industries. */
+  ParentID: number | null;
+  /** NAICS code; text because some are ranges like 31-33. */
+  Code: string;
+  /** Not unique: a 6-digit industry often shares its 5-digit parent's title. */
+  Name: string;
+  WikipediaSlug: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Interactions. Networking log. */
 export interface InteractionsRow {
   ID: number;
@@ -1114,6 +1171,95 @@ export interface InterestsRow {
   /** 0 or 1. Off = kept but paused. */
   IsFollowing: number;
   SortOrder: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** InterviewParticipants. */
+export interface InterviewParticipantsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Interviews. */
+  InterviewID: number;
+  /** Links to People. */
+  PersonID: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** InterviewQuestions. A personal question bank. */
+export interface InterviewQuestionsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** Options: General, Behavioral, Situational, Technical, Company-specific. */
+  QuestionType: string | null;
+  AskedBy: string;
+  Question: string;
+  PreparedAnswer: string | null;
+  /** Links to Skills. */
+  SkillID: number | null;
+  /** Links to Organizations. */
+  OrganizationID: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** InterviewQuestionsAsked. */
+export interface InterviewQuestionsAskedRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Interviews. */
+  InterviewID: number;
+  /** Links to InterviewQuestions. */
+  InterviewQuestionID: number;
+  /** 1–5. */
+  AnswerRating: number | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Interviews. A new time is a new row (the old one is Rescheduled). */
+export interface InterviewsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to JobApplications. */
+  JobApplicationID: number;
+  /** Options: Phone Screen, Video, On-site, Technical, Panel, Final. */
+  InterviewType: string | null;
+  /** Options: Scheduled, Completed, Cancelled, Rescheduled. */
+  Status: string;
+  /** UTC milliseconds since 1970. */
+  ScheduledAt: number;
+  DurationMinutes: number | null;
+  MeetingURL: string | null;
+  /** UTC milliseconds since 1970. */
+  ThankYouSentAt: number | null;
+  /** 1–5. */
+  SelfRating: number | null;
+  Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1163,25 +1309,58 @@ export interface JobApplicationsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** Links to Organizations. Employer. */
+  OrganizationID: number;
+  /** Links to JobSearches. */
+  JobSearchID: number | null;
   /** As posted. */
   JobTitle: string;
-  Company: string | null;
-  Location: string | null;
-  /** Where the job is: a places key from data.adamdemont.com (e.g. locality:gn4174757, postal:33602), for apps that use the places API instead of copying the places tables. */
-  PlaceKey: string | null;
+  /** Saved copy. */
+  JobDescription: string | null;
   JobURL: string | null;
-  Pay: string | null;
-  BoardJob: string | null;
-  /** Options: Saved, Applied, Interviewing, Offer, Accepted, Declined, Rejected, Withdrawn. Declined = you turned down their offer; Rejected = they said no. Colors: gray, blue, yellow, orange, green, gray, red, gray. */
-  Status: string;
+  /** Options: Full-time, Part-time, Contract, Internship, Freelance. */
+  EmploymentType: string | null;
+  /** Options: On-site, Hybrid, Remote. */
+  WorkArrangement: string | null;
+  ExperienceLevel: string | null;
+  Schedule: string | null;
+  SalaryMin: number | null;
+  SalaryMax: number | null;
+  /** Options: Hourly, Annual. Required with salary. */
+  SalaryPeriod: string | null;
+  CurrencyCode: string | null;
+  /** Options: Job Board, Company Website, Referral, Recruiter, Networking, Other. */
+  Source: string | null;
+  /** Links to Organizations. */
+  SourceOrganizationID: number | null;
+  /** Links to Resumes. */
+  ResumeID: number | null;
+  /** Links to CoverLetters. */
+  CoverLetterID: number | null;
   /** Options: Low, Medium, High. */
   Priority: string;
+  /** Options: Saved, Applied, Interviewing, Offer, Accepted, Declined, Rejected, Withdrawn. Declined = you turned down their offer; Rejected = they said no. Colors: gray, blue, yellow, orange, green, gray, red, gray. */
+  Status: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ApplicationDeadline: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  AppliedDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ClosedDate: string | null;
+  /** Options: Accepted, Declined, Rejected, Position Filled, No Response, Withdrew. */
+  ClosedReason: string | null;
+  /** Where the job is: a places key from data.adamdemont.com (e.g. locality:gn4174757, postal:33602), for apps that use the places API instead of copying the places tables. */
+  PlaceKey: string | null;
+  Location: string | null;
+  BoardJob: string | null;
   StatusAt: number | null;
-  AppliedAt: number | null;
   NextStep: string | null;
   NextAt: number | null;
-  Contact: string | null;
   Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
   /** UTC milliseconds since 1970. */
@@ -1648,6 +1827,8 @@ export interface OrganizationsRow {
   Key: string;
   /** Wikidata item, e.g. Q42. */
   WikidataID: string | null;
+  /** Links to Industries. Primary industry; optional so payees and vendors can be added quickly. */
+  IndustryID: number | null;
   /** Links to Organizations. Can't point to itself or form a loop. */
   ParentOrganizationID: number | null;
   /** Not unique. */
@@ -1731,6 +1912,8 @@ export interface PeopleRow {
   Key: string;
   Name: string;
   Note: string | null;
+  /** e.g. janedoe from linkedin.com/in/janedoe. */
+  LinkedInSlug: string | null;
   FollowedAt: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -1869,6 +2052,27 @@ export interface PersonEducationRow {
   UpdatedAt: number;
 }
 
+/** PersonEmails. */
+export interface PersonEmailsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number;
+  /** Lowercase. */
+  Email: string;
+  /** Options: Personal, Work, Other. */
+  EmailType: string;
+  /** 0 or 1. */
+  IsPrimary: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** PersonIdentities. */
 export interface PersonIdentitiesRow {
   ID: number;
@@ -1946,6 +2150,29 @@ export interface PersonOrganizationsRow {
   PlaceKey: string | null;
   /** Options: On-site, Hybrid, Remote. */
   WorkArrangement: string | null;
+  SupervisorPersonID: number | null;
+  ReasonForLeaving: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** PersonPhones. */
+export interface PersonPhonesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number;
+  /** International format. */
+  Phone: string;
+  /** Options: Mobile, Home, Work, Other. */
+  PhoneType: string;
+  /** 0 or 1. */
+  IsPrimary: number;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -2596,6 +2823,58 @@ export interface ReservationsRow {
   BookingURL: string | null;
   DocumentURL: string | null;
   Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** ResumeItems. Exactly one entry per row; each entry once per resume. */
+export interface ResumeItemsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Resumes. */
+  ResumeID: number;
+  /** Links to PersonOrganizations. */
+  PersonOrganizationID: number | null;
+  /** Links to PersonEducation. */
+  PersonEducationID: number | null;
+  /** Links to PersonCertifications. */
+  PersonCertificationID: number | null;
+  /** Links to PersonSkills. */
+  PersonSkillID: number | null;
+  /** Links to Achievements. */
+  AchievementID: number | null;
+  SortOrder: number;
+  /** Per-resume wording; empty = the entry's own description. */
+  CustomText: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Resumes. */
+export interface ResumesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  Name: string;
+  Summary: string | null;
+  /** Links to PersonEmails. Empty = primary. */
+  PersonEmailID: number | null;
+  /** Links to PersonPhones. */
+  PersonPhoneID: number | null;
+  /** 0 or 1. One per person. */
+  IsDefault: number;
+  FileURL: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -3592,6 +3871,31 @@ export interface WorkPartsRow {
   UpdatedAt: number;
 }
 
+/** WorkReferences. */
+export interface WorkReferencesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** Links to People. */
+  ReferencePersonID: number;
+  /** Links to PersonOrganizations. The job you worked together. */
+  PersonOrganizationID: number | null;
+  /** Options: Manager, Coworker, Direct Report, Client, Professor, Other. */
+  Relationship: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  PermissionDate: string | null;
+  /** 0 or 1. */
+  IsActive: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** WorkReleases. Every dated release of a work, by country and type, each with its source. Works.ReleaseDate stays the headline date. */
 export interface WorkReleasesRow {
   ID: number;
@@ -3689,6 +3993,7 @@ export interface Tables {
   Achievements: AchievementsRow;
   Airports: AirportsRow;
   Appliances: AppliancesRow;
+  ApplicationReferences: ApplicationReferencesRow;
   ApplicationStatusHistory: ApplicationStatusHistoryRow;
   AppliedRequests: AppliedRequestsRow;
   Appointments: AppointmentsRow;
@@ -3705,6 +4010,7 @@ export interface Tables {
   Conflicts: ConflictsRow;
   Contacts: ContactsRow;
   Courses: CoursesRow;
+  CoverLetters: CoverLettersRow;
   DayCheckIns: DayCheckInsRow;
   DeviceSettings: DeviceSettingsRow;
   DocumentRenewalRules: DocumentRenewalRulesRow;
@@ -3732,8 +4038,13 @@ export interface Tables {
   Highlights: HighlightsRow;
   Homes: HomesRow;
   Imports: ImportsRow;
+  Industries: IndustriesRow;
   Interactions: InteractionsRow;
   Interests: InterestsRow;
+  InterviewParticipants: InterviewParticipantsRow;
+  InterviewQuestions: InterviewQuestionsRow;
+  InterviewQuestionsAsked: InterviewQuestionsAskedRow;
+  Interviews: InterviewsRow;
   ItemOutLinks: ItemOutLinksRow;
   ItineraryItems: ItineraryItemsRow;
   JobApplications: JobApplicationsRow;
@@ -3766,9 +4077,11 @@ export interface Tables {
   PersonCourses: PersonCoursesRow;
   PersonDocuments: PersonDocumentsRow;
   PersonEducation: PersonEducationRow;
+  PersonEmails: PersonEmailsRow;
   PersonIdentities: PersonIdentitiesRow;
   PersonMedications: PersonMedicationsRow;
   PersonOrganizations: PersonOrganizationsRow;
+  PersonPhones: PersonPhonesRow;
   PersonSkills: PersonSkillsRow;
   PersonWorks: PersonWorksRow;
   Pets: PetsRow;
@@ -3796,6 +4109,8 @@ export interface Tables {
   RecurringTransactions: RecurringTransactionsRow;
   Requests: RequestsRow;
   Reservations: ReservationsRow;
+  ResumeItems: ResumeItemsRow;
+  Resumes: ResumesRow;
   SavedPlaces: SavedPlacesRow;
   SavedViews: SavedViewsRow;
   ServiceRecords: ServiceRecordsRow;
@@ -3851,6 +4166,7 @@ export interface Tables {
   WorkCache: WorkCacheRow;
   WorkCredits: WorkCreditsRow;
   WorkParts: WorkPartsRow;
+  WorkReferences: WorkReferencesRow;
   WorkReleases: WorkReleasesRow;
   Workouts: WorkoutsRow;
   Works: WorksRow;

@@ -13,13 +13,17 @@ import { Fragment } from 'preact';
 import { useState, useRef, useEffect } from 'preact/hooks';
 import { startAdd, takeStart } from './start-add.js';
 import { t } from '@core/catalog.js';
-import { TABLES, addRecord, editRecord, trashRecord, cleanValue } from '@db/v2/records.js';
+import { TABLES, trashRecord, editRecord } from '@db/v2/records.js';
+import { createdKey, recordChanges } from './record-save.js';
+import { ImportPanel, csvOfRows } from './ImportPanel.jsx';
+import { download } from './reading.js';
 import { library, useQuery } from './library.js';
 import { ScreenHead, Empty, ConfirmButton } from './ui.jsx';
 import { FormSheet, Field } from './FormSheet.jsx';
 import { say } from './toast.jsx';
 import { restoreRow } from './trash.js';
 import { Icon } from './Icon.jsx';
+import { PlaceField } from './PlaceField.jsx';
 import { addTaskFromRecord } from './AddTask.jsx';
 import { useWords } from './words.js';
 import { route } from './router.js';
@@ -37,6 +41,8 @@ import { when as partialWhen } from './partial-dates.js';
  * goes to `after` (a blood pressure reading's second number, a medicine's kind).
  * optional: may be left empty in the form though the table needs it, because the tab's `before`
  * fills it in (a meal's name from its recipe).
+ * place: a place typed as you'd write it, with Find to match it to commons' places; the key
+ * found goes in this column (PlaceKey), so the Places page can show the row.
  * addOnly: set when a row is added, never changed (a plant's garden and species, which sync keeps
  * fixed); not in the Table view.
  * create: for a ref, typing a name that isn't there yet makes that row (a plant species, a
@@ -57,13 +63,19 @@ import { when as partialWhen } from './partial-dates.js';
  * https://example.com), where the browser's own address check would refuse it.
  * @typedef {{ col: string, wide?: boolean, hint?: boolean, words?: boolean, table?: boolean, pick?: string, show?: (v: { [col: string]: any }) => boolean, placeholder?: string, options?: readonly string[],
  *   create?: { table: string, col: string, prefix: string, key?: (name: string) => string, extra?: { [col: string]: unknown }, values?: (name: string) => { key: string, values: { [col: string]: unknown } } | null },
- *   suggest?: (typed: string) => { value: string, label: string }[], as?: string, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean,
- *   typeMax?: number, loose?: boolean, label?: (p: any) => string }} FormField
+ *   suggest?: (typed: string) => { value: string, label: string }[], as?: string, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean, place?: string,
+ *   typeMax?: number, loose?: boolean, label?: (p: any) => string, aka?: string[], importOnly?: boolean }} FormField
+ * importOnly: a value only an import gives, never in the form (a posting's pay as written, read into a range by `before`).
+ * aka: other names a spreadsheet's column for it may have (a LinkedIn export's "Company Name"), for an import's matching.
  */
 /**
  * A quick action on a card: the changes it makes and what it says after (with Undo when undo is
  * given), on the cards it's for (when). label is its words' key.
- * @typedef {{ id: string, icon: string, label: string, run: (r: any) => Change[], said: (r: any) => string, undo?: (r: any) => Change[], primary?: boolean, when?: (r: any) => boolean }} QuickAction
+ * An action with open instead opens a tab's form, maybe filled in (a bullet for this job); run
+ * may be async (copying a letter to the clipboard).
+ * @typedef {Promise<Change[]>} LaterChanges
+ * @typedef {{ id: string, icon: string, label: string, run?: (r: any) => LaterChanges | Change[], said?: (r: any) => string, undo?: (r: any) => Change[], primary?: boolean, when?: (r: any) => boolean,
+ *   open?: (r: any) => { tab: string, values?: { [col: string]: any }, row?: string } }} QuickAction
  */
 /**
  * A button above a tab's rows that acts on many of them (clear what's checked, shop for the
@@ -78,7 +90,7 @@ import { when as partialWhen } from './partial-dates.js';
  *   id: string, table: string, query: string, filter?: (r: any) => boolean, sort?: (a: any, b: any) => number,
  *   fields: FormField[], defaults?: (rows: any[], picks: { [query: string]: { key: string, name: string }[] }) => { [col: string]: any },
  *   before?: (v: { [col: string]: any }, row: any | null, picks: { [query: string]: { key: string, name: string }[] }) => { [col: string]: any },
- *   first?: (v: { [col: string]: any }, row: any | null, picks: { [query: string]: { key: string, name: string }[] }) => Change[], after?: (key: string, v: { [col: string]: any }, row: any | null) => Change[],
+ *   first?: (v: { [col: string]: any }, row: any | null, picks: { [query: string]: { key: string, name: string }[] }) => Change[], after?: (key: string, v: { [col: string]: any }, row: any | null, picks: { [query: string]: { key: string, name: string }[] }) => Change[],
  *   title: (r: any, typed?: { [col: string]: string }) => string, meta?: (r: any) => (string | null | false | undefined)[], text?: (r: any) => string | null | undefined,
  *   badges?: (r: any) => ({ text: string, tone?: 'bad' | 'warn' | 'ok' | 'going' } | null | false)[], tone?: (r: any) => 'bad' | 'warn' | 'ok' | null,
  *   actions?: QuickAction[], stats?: (rows: any[], all: { [tab: string]: any[] }) => { label: string, value: string | number, note?: string, bad?: boolean, spark?: number[] }[],
@@ -86,8 +98,14 @@ import { when as partialWhen } from './partial-dates.js';
  *   toForm?: (row: any) => { [col: string]: any }, meter?: (r: any) => { value: number, max: number, tone?: 'bad' | 'warn' | 'ok' | null, label: string } | null,
  *   lookup?: Lookup, keyOf?: (v: { [col: string]: any }) => string | null,
  *   view?: (rows: any[], all: { [tab: string]: any[] }) => import('preact').ComponentChildren,
- *   count?: (rows: any[]) => number, addTo?: string, always?: boolean,
+ *   count?: (rows: any[]) => number | null, addTo?: string, always?: boolean,
+ *   chips?: { id: string, test: (r: any) => boolean }[], links?: (r: any) => ({ href: string, text: string, icon?: string } | null | false | undefined)[], noImport?: boolean,
+ *   head?: (rows: any[], all: { [tab: string]: any[] }) => import('preact').ComponentChildren,
  * }} RecordTab
+ * chips: ways to narrow the tab's cards (Active, Closed), the first shown at first; words
+ * frame.(module).chip.(tab).(id). links: pages a card opens in a new tab (the posting, the meeting);
+ * a link to one of Seymour's own pages (starting with /) opens in place.
+ * head: something the tab shows above its cards (Questions' practice round).
  * view: a tab that sums up the module's rows (Authors, Trends, Spending, Deadlines) instead of
  * listing them as cards; it has no Table, count says what its tab's number counts (authors, not
  * books), addTo names the tab whose Add its button opens (Add a book, from Authors), and always
@@ -114,12 +132,12 @@ import { when as partialWhen } from './partial-dates.js';
 /**
  * @typedef {{ id: string, group: string, icon: string, tabs: RecordTab[], sub: (all: { [tab: string]: any[] }) => string, picks?: string[],
  *   intro?: (all: { [tab: string]: any[] }) => import('preact').ComponentChildren, note?: string,
- *   links?: { id: string, to: string }[] }} RecordModule
+ *   links?: { id: string, to: string }[], about?: string }} RecordModule
+ * about: the module's id in Modules, when it isn't the module's own (Résumé is "career").
  * links: tabs that open another screen (Notes' Highlights is Saved's), after the module's own.
  */
 
-/** The key of a row made from a typed name: the same name gives the same key on every device. @param {string} prefix @param {string} name */
-export const createdKey = (prefix, name) => `${prefix}:${name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'unnamed'}`;
+export { createdKey };
 /** Cards shown at first, and how many more each Show more adds: a long log stays quick. */
 const PAGE = 100;
 /** Whether a query hasn't answered yet. @param {unknown} x */
@@ -153,6 +171,8 @@ export function RecordsScreen({ m }) {
   const [view, setView] = useView(m.id);
   const [form, setForm] = useState(/** @type {{ tab: RecordTab, row: any | null, prefill?: { [col: string]: any } } | null} */ (null));
   const [shownN, setShownN] = useState(PAGE);
+  const [chosen, setChosen] = useState(/** @type {{ [tab: string]: string }} */ ({}));
+  const [importing, setImporting] = useState(/** @type {RecordTab | null} */ (null));
   const tab = m.tabs.find((x) => x.id === route.value.params.tab) ?? m.tabs[0];
   const loading = !ready || results.some(isNull) || pickRows.some(isNull);
   // Follow anything (app/start-add.js): Add asked this module to add what was typed.
@@ -166,8 +186,14 @@ export function RecordsScreen({ m }) {
   /** @type {{ [tab: string]: any[] }} */ const all = {};
   m.tabs.forEach((x, i) => { all[x.id] = rowsOf(x, /** @type {any[]} */ (results[i])); });
   /** @type {{ [query: string]: { key: string, name: string }[] }} */ const picks = Object.fromEntries((m.picks ?? []).map((q, i) => [q, /** @type {any[]} */ (pickRows[i])]));
-  const rows = all[tab.id];
+  const chip = tab.chips?.find((c) => c.id === chosen[tab.id]) ?? tab.chips?.[0] ?? null;
+  const rows = chip ? all[tab.id].filter(chip.test) : all[tab.id];
   const has = rows.length > 0 || Boolean(tab.view && tab.always);
+  const canImport = !tab.view && !tab.noImport && tab.addable !== false;
+  const openForm = (/** @type {{ tab: string, values?: { [col: string]: any }, row?: string }} */ o) => {
+    const to = m.tabs.find((x) => x.id === o.tab) ?? tab;
+    setForm({ tab: to, row: o.row ? all[to.id].find((r) => r.key === o.row) ?? null : null, prefill: o.values });
+  };
   const canTable = !tab.noTable && !tab.view && rows.length > 0;
   const addTab = (tab.addTo && m.tabs.find((x) => x.id === tab.addTo)) || tab;
   const addable = addTab.addable !== false;
@@ -176,11 +202,31 @@ export function RecordsScreen({ m }) {
   return (
     <div class={`fr-screen fr-resume fr-g-${m.group}`}>
       <ScreenHead title={t(`frame.section.${m.id}`)} sub={m.sub(all)}
-        actions={addable && <button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm({ tab: addTab, row: null })}><Icon name="plus" />{t(`frame.${m.id}.add.${addTab.id}`)}</button>} />
-      <ModuleTabs base={`/${m.id}`} module={m.id} label={t(`frame.section.${m.id}`)} current={tab.id}
-        tabs={[...m.tabs.map((x) => ({ id: x.id, label: t(`frame.${m.id}.tab.${x.id}`), n: x.count ? x.count(all[x.id]) : all[x.id].length })), ...(m.links ?? []).map((l) => ({ id: l.id, label: t(`frame.${m.id}.tab.${l.id}`), to: l.to }))]}
+        actions={addable && (
+          <>
+            {canImport && <button type="button" class="fr-btn" onClick={() => setImporting(tab)}><Icon name="upload" />{t('frame.records.import')}</button>}
+            {canImport && rows.length > 0 && <button type="button" class="fr-btn" onClick={() => {
+              const d = new Date();
+              download(`seymour-${m.id}-${tab.id}-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.csv`, csvOfRows(m, tab, rows, picks), 'text/csv');
+            }}><Icon name="download" />{t('frame.records.export')}</button>}
+            <button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm({ tab: addTab, row: null })}><Icon name="plus" />{t(`frame.${m.id}.add.${addTab.id}`)}</button>
+          </>
+        )} />
+      <ModuleTabs base={`/${m.id}`} module={m.about ?? m.id} label={t(`frame.section.${m.id}`)} current={tab.id}
+        tabs={[...m.tabs.map((x) => ({ id: x.id, label: t(`frame.${m.id}.tab.${x.id}`), n: x.count ? x.count(all[x.id]) ?? undefined : all[x.id].length })), ...(m.links ?? []).map((l) => ({ id: l.id, label: t(`frame.${m.id}.tab.${l.id}`), to: l.to }))]}
         view={canTable ? { value: view, onChange: setView } : undefined} />
       {m.intro?.(all)}
+      {tab.head?.(rows, all)}
+      {importing && <ImportPanel m={m} tab={importing} rows={all[importing.id]} picks={picks} onClose={() => setImporting(null)} />}
+      {tab.chips && all[tab.id].length > 0 && (
+        <div class="fr-chips fr-records__chips" role="group" aria-label={t('frame.records.show')}>
+          {tab.chips.map((c) => (
+            <button key={c.id} type="button" class="fr-chip" aria-pressed={chip?.id === c.id} onClick={() => { setChosen((was) => ({ ...was, [tab.id]: c.id })); setShownN(PAGE); }}>
+              {t(`frame.${m.id}.chip.${tab.id}.${c.id}`)} <span class="fr-chip__n">{all[tab.id].filter(c.test).length}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {form && <RecordForm m={m} tab={form.tab} row={form.row} prefill={form.prefill} rows={all[form.tab.id]} picks={picks} onClose={() => setForm(null)} />}
       {tab.stats && has && (
         <dl class="fr-stats fr-recalls__stats fr-records__stats">
@@ -201,15 +247,21 @@ export function RecordsScreen({ m }) {
           ))}
         </p>
       )}
-      {!has && (
+      {!has && chip && all[tab.id].length > 0 && <p class="fr-hint fr-records__none" role="status">{t('frame.records.noneHere')}</p>}
+      {!has && !(chip && all[tab.id].length > 0) && (
         <Empty title={t(`frame.${m.id}.empty.${tab.id}.title`)} text={t(`frame.${m.id}.empty.${tab.id}.text`)}>
-          {addable && <p class="fr-empty__actions"><button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm({ tab: addTab, row: null })}><Icon name={addTab.icon ?? 'plus'} />{t(`frame.${m.id}.add.${addTab.id}`)}</button></p>}
+          {addable && (
+            <p class="fr-empty__actions">
+              <button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm({ tab: addTab, row: null })}><Icon name={addTab.icon ?? 'plus'} />{t(`frame.${m.id}.add.${addTab.id}`)}</button>
+              {canImport && <button type="button" class="fr-btn" onClick={() => setImporting(tab)}><Icon name="upload" />{t('frame.records.importFrom')}</button>}
+            </p>
+          )}
         </Empty>
       )}
       {rows.length > 0 && canTable && view === 'table' && <RecordTable m={m} tab={tab} rows={page} picks={picks} />}
       {has && tab.view && tab.view(rows, all)}
       {rows.length > 0 && !tab.view && !(canTable && view === 'table') && (
-        <ul class="fr-resume__list">{page.map((r) => <RecordCard key={r.key} m={m} tab={tab} r={r} onEdit={() => setForm({ tab, row: r })} />)}</ul>
+        <ul class="fr-resume__list">{page.map((r) => <RecordCard key={r.key} m={m} tab={tab} r={r} onEdit={() => setForm({ tab, row: r })} onOpen={openForm} />)}</ul>
       )}
       {!tab.view && page.length !== rows.length && (
         <p class="fr-records__more">
@@ -239,8 +291,9 @@ function rowsOf(x, rows) {
   return x.sort ? kept.sort(x.sort) : kept;
 }
 
-/** @param {{ m: RecordModule, tab: RecordTab, r: any, onEdit: () => void }} props */
-function RecordCard({ m, tab, r, onEdit }) {
+/** @param {{ m: RecordModule, tab: RecordTab, r: any, onEdit: () => void, onOpen: (o: { tab: string, values?: { [col: string]: any }, row?: string }) => void }} props */
+function RecordCard({ m, tab, r, onEdit, onOpen }) {
+  const links = /** @type {{ href: string, text: string, icon?: string }[]} */ ((tab.links?.(r) ?? []).filter(Boolean));
   const title = tab.title(r);
   const meta = (tab.meta?.(r) ?? []).filter(Boolean);
   const text = tab.text?.(r);
@@ -265,10 +318,15 @@ function RecordCard({ m, tab, r, onEdit }) {
         <div class="fr-resume__actions">
           {(tab.actions ?? []).filter((a) => !a.when || a.when(r)).map((a) => (
             <button key={a.id} type="button" class={`fr-btn ${a.primary ? 'fr-btn--primary' : ''}`} onClick={async () => {
-              await library.change(a.run(r));
-              say(a.said(r), a.undo ? () => library.change(/** @type {(r: any) => Change[]} */ (a.undo)(r)) : undefined, a.undo ? t('frame.undo') : undefined);
+              if (a.open) { onOpen(a.open(r)); return; }
+              const changes = (await a.run?.(r)) ?? [];
+              if (changes.length) await library.change(changes);
+              if (a.said) say(a.said(r), a.undo ? () => library.change(/** @type {(r: any) => Change[]} */ (a.undo)(r)) : undefined, a.undo ? t('frame.undo') : undefined);
             }}><Icon name={a.icon} />{t(a.label)}</button>
           ))}
+          {links.map((l) => (l.href.startsWith('/')
+            ? <a key={l.href} class="fr-btn fr-btn--quiet" href={l.href}><Icon name={l.icon ?? 'arrow-right'} />{l.text}</a>
+            : <a key={l.href} class="fr-btn fr-btn--quiet" href={l.href} target="_blank" rel="noopener noreferrer"><Icon name="ext" />{l.text}</a>))}
           <button type="button" class="fr-btn fr-btn--quiet" onClick={onEdit}><Icon name="edit" />{t('frame.records.change')}</button>
           <button type="button" class="fr-btn fr-btn--quiet" onClick={() => addTaskFromRecord({ table: tab.table, key: r.key, title, path: `/${m.id}/${tab.id}` })}><Icon name="tasks" />{t('frame.thread.addTask')}</button>
           <ConfirmButton icon="trash" class="fr-btn--quiet" label={t('frame.records.remove')} confirm={t('frame.records.removeConfirm')} onConfirm={async () => {
@@ -347,68 +405,32 @@ function RecordTable({ m, tab, rows, picks }) {
     }
   });
   return <EditTable label={t(`frame.${m.id}.tab.${tab.id}`)} rows={rows} rowKey={(r) => r.key} rowName={(r) => tab.title(r)} columns={columns}
-    save={(r, patch) => editRecord(tab.table, r.key, /** @type {{ [col: string]: unknown }} */ (patch)).changes} />;
+    save={(r, patch) => {
+      // A place typed again in the table no longer matches the key Find gave it.
+      /** @type {{ [col: string]: unknown }} */ const p = { ...patch };
+      for (const f of tab.fields) if (f.place && f.col in p) p[f.place] = null;
+      return editRecord(tab.table, r.key, p).changes;
+    }} />;
 }
 
 /** Add or change one row, in an overlay. @param {{ m: RecordModule, tab: RecordTab, row: any | null, prefill?: { [col: string]: any }, rows: any[], picks: { [query: string]: { key: string, name: string }[] }, onClose: () => void }} props */
 function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
   const spec = TABLES[tab.table];
   const named = (/** @type {FormField} */ f, /** @type {unknown} */ k) => (f.create ? (picks[f.pick ?? ''] ?? []).find((p) => p.key === k)?.name ?? null : k);
-  const start = () => (row ? { ...Object.fromEntries(tab.fields.map((f) => [f.col, named(f, row[f.col] ?? null)])), ...(tab.toForm?.(row) ?? {}) } : { ...(tab.defaults?.(rows, picks) ?? {}), ...(prefill ?? {}) });
+  const multi = (/** @type {unknown} */ x) => { if (Array.isArray(x)) return x; try { const v = JSON.parse(String(x ?? '[]')); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const start = () => (row ? { ...Object.fromEntries(tab.fields.map((f) => [f.col, f.virtual?.type === 'multi' ? multi(row[f.col]) : named(f, row[f.col] ?? null)])),
+    ...Object.fromEntries(tab.fields.filter((f) => f.place).map((f) => [/** @type {string} */ (f.place), row[/** @type {string} */ (f.place)] ?? null])), ...(tab.toForm?.(row) ?? {}) }
+    : { ...(tab.defaults?.(rows, picks) ?? {}), ...(prefill ?? {}) });
   const [v, setV] = useState(/** @type {{ [col: string]: any }} */ (start));
   const [bad, setBad] = useState(/** @type {string[]} */ ([]));
   const set = (/** @type {string} */ col, /** @type {any} */ x) => { setV((was) => ({ ...was, [col]: x })); setBad((b) => b.filter((c) => c !== col)); };
-  const shown = tab.fields.filter((f) => (!f.show || f.show(v)) && !(row && f.addOnly));
+  const shown = tab.fields.filter((f) => (!f.show || f.show(v)) && !(row && f.addOnly) && !f.importOnly);
   const missing = shown.some((f) => !f.optional && (f.virtual ?? spec.fields[f.col])?.required && (v[f.col] == null || String(v[f.col]).trim() === ''));
   const save = async () => {
-    // Fields the form hides are cleared, so a hidden value never stays behind; then the tab
-    // fills in what it works out (a measurement's unit from its kind).
-    /** @type {{ [col: string]: any }} */ let values = { ...v };
-    for (const f of tab.fields) if (f.show && !f.show(v)) values[f.col] = null;
-    if (tab.before) values = tab.before(values, row, picks);
-    for (const f of tab.fields) if (row && f.addOnly) delete values[f.col];
-    // Values that aren't the table's columns: checked, then kept for `after`.
-    /** @type {{ [col: string]: any }} */ const extra = {};
-    /** @type {string[]} */ const wrong = [];
-    for (const f of tab.fields) {
-      if (!f.virtual) continue;
-      const c = f.show && !f.show(v) ? { ok: true, value: null } : cleanValue(f.virtual, values[f.col]);
-      if (!c.ok) wrong.push(f.col);
-      extra[f.col] = c.value;
-      delete values[f.col];
-    }
-    if (wrong.length) { setBad(wrong); return; }
-    const now = Date.now();
-    // A name typed for a ref: the row of that name, or a new one.
-    /** @type {Change[]} */ const made = [];
-    /** @type {{ [col: string]: string }} */ const typed = {};
-    for (const f of tab.fields) {
-      if (!f.create || values[f.col] == null) continue;
-      const name = String(values[f.col]).trim().replace(/\s+/g, ' ').slice(0, 120);
-      if (!name) { values[f.col] = null; continue; }
-      typed[f.col] = name;
-      const found = (picks[f.pick ?? ''] ?? []).find((p) => p.name.toLowerCase() === name.toLowerCase());
-      if (!found && f.create.values) {
-        // A row from a list: what's typed must be on it.
-        const listed = f.create.values(name);
-        if (!listed) { wrong.push(f.col); continue; }
-        if (!(picks[f.pick ?? ''] ?? []).some((p) => p.key === listed.key) && !made.some((c) => c.k === listed.key)) made.push({ o: 'put', t: f.create.table, k: listed.key, v: { ...listed.values, TrashedAt: null, CreatedAt: now } });
-        values[f.col] = listed.key;
-        continue;
-      }
-      const key = found?.key ?? (f.create.key ? f.create.key(name) : createdKey(f.create.prefix, name));
-      if (!found) made.push({ o: 'put', t: f.create.table, k: key, v: { ...(f.create.extra ?? {}), [f.create.col]: name, TrashedAt: null, CreatedAt: now } });
-      values[f.col] = key;
-    }
-    if (wrong.length) { setBad(wrong); return; }
-    // A picked ref's name, for the title in the message (the row's own query isn't read yet).
-    for (const f of tab.fields) if (f.pick && !f.create && values[f.col] != null) typed[f.col] = (picks[f.pick] ?? []).find((p) => p.key === values[f.col])?.name ?? '';
-    const r = row ? { key: row.key, ...editRecord(tab.table, row.key, values) } : addRecord(tab.table, values, now, tab.keyOf?.(v) ?? null);
+    const r = recordChanges(tab, v, row, picks, Date.now());
     if (r.bad.length) { setBad(r.bad); return; }
-    const also = tab.after?.(r.key, { ...values, ...extra }, row) ?? [];
-    const first = tab.first?.({ ...values, ...extra }, row, picks) ?? [];
-    await library.change([...first, ...made, ...r.changes, ...also]);
-    const name = tab.title({ ...(row ?? {}), ...values, key: r.key }, typed);
+    await library.change(r.changes);
+    const name = tab.title({ ...(row ?? {}), ...v, ...r.values, key: r.key }, r.typed);
     say(t(row ? 'frame.records.saved' : 'frame.records.added', { name }));
     onClose();
   };
@@ -418,7 +440,10 @@ function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
       onClear={() => { setV(row ? start() : {}); setBad([]); }} submit={row ? t('frame.records.save') : t(`frame.${m.id}.add.${tab.id}`)} canSubmit={!missing}>
       {shown.map((f) => (
         <Fragment key={f.col}>
-          <RecordField m={m} f={f} spec={f.virtual ?? spec.fields[f.col]} value={v[f.col]} bad={bad.includes(f.col)} picks={picks} onChange={(x) => set(f.col, x)} />
+          {f.place
+            ? <PlaceField id={`${id}-${f.col}`} label={t(`frame.${m.id}.f.${f.as ?? f.col}`)} value={v[f.col] ?? ''} placeKey={v[/** @type {string} */ (f.place)] ?? null}
+              onChange={(label, key) => { setV((was) => ({ ...was, [f.col]: label || null, [/** @type {string} */ (f.place)]: key })); setBad((b) => b.filter((c) => c !== f.col)); }} />
+            : <RecordField m={m} f={f} spec={f.virtual ?? spec.fields[f.col]} value={v[f.col]} bad={bad.includes(f.col)} picks={picks} onChange={(x) => set(f.col, x)} />}
           {tab.lookup?.after === f.col && <LookupPanel m={m} lookup={tab.lookup} v={v} onPick={(hit) => { setV((was) => ({ ...was, ...hit.values, _from: hit })); setBad([]); }} />}
         </Fragment>
       ))}
@@ -481,6 +506,29 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
   const hint = f.hint ? t(`frame.${m.id}.f.${f.as ?? f.col}.hint`) : spec.type === 'partial' ? t('frame.records.partialHint') : undefined;
   const common = { 'aria-invalid': bad ? /** @type {const} */ ('true') : undefined, required: spec.required && !f.optional };
   const s = value == null ? '' : spec.type === 'datetime' && typeof value === 'number' ? localInput(value) : String(value);
+  if (spec.type === 'multi') {
+    const list = picks[f.pick ?? ''] ?? [];
+    const on = new Set(Array.isArray(value) ? value : []);
+    return (
+      <fieldset class={`fr-formfield fr-records__multi ${f.wide !== false ? 'is-wide' : ''}`}>
+        <legend class="fr-label">{label}</legend>
+        {hint && <p class="fr-hint">{hint}</p>}
+        {list.length === 0 && <p class="fr-hint">{t(`frame.${m.id}.f.${f.as ?? f.col}.none`)}</p>}
+        <div class="fr-records__multilist">
+          {list.map((p) => (
+            <label key={p.key} class="fr-check">
+              <input type="checkbox" checked={on.has(p.key)} onChange={(e) => {
+                const next = new Set(on);
+                if (/** @type {HTMLInputElement} */ (e.currentTarget).checked) next.add(p.key); else next.delete(p.key);
+                onChange([...next]);
+              }} />
+              <span>{p.name}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
   if (spec.type === 'check') {
     return (
       <label class={`fr-check fr-formfield ${f.wide ? 'is-wide' : ''}`}>

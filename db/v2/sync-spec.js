@@ -139,7 +139,7 @@ export const SPEC = {
   People: {
     key: 'Key',
     fixed: ['CreatedAt'],
-    groups: { name: g('Name'), note: g('Note'), follow: g('FollowedAt'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), note: g('Note'), linkedin: g('LinkedInSlug'), follow: g('FollowedAt'), trash: g('TrashedAt') },
   },
   PersonIdentities: {
     key: 'Key', // derived from Kind, Value and the source's key (db/v2/people.js)
@@ -212,18 +212,25 @@ export const SPEC = {
     fixed: ['CreatedAt'],
     groups: {
       name: g('Name'), parent: g('ParentOrganizationID'), type: g('OrganizationType'), ids: g('WikidataID', 'WikipediaSlug', 'LinkedInSlug', 'StockTicker', 'Slug'),
-      facts: g('YearFounded', 'EmployeeCount', 'EmployeeCountYear'), links: g('WebsiteURL', 'CareersURL', 'SupportURL', 'LogoImageURL'), trash: g('TrashedAt'),
+      facts: g('YearFounded', 'EmployeeCount', 'EmployeeCountYear'), links: g('WebsiteURL', 'CareersURL', 'SupportURL', 'LogoImageURL'), industry: g('IndustryID'), trash: g('TrashedAt'),
     },
-    refs: { ParentOrganizationID: 'Organizations' },
+    refs: { ParentOrganizationID: 'Organizations', IndustryID: 'Industries' },
+  },
+  // NAICS industries (a commons standard list), each made the first time it's picked: industry:<code>.
+  Industries: {
+    key: 'Key',
+    fixed: ['Code', 'CreatedAt'],
+    groups: { name: g('Name', 'WikipediaSlug'), parent: g('ParentID'), trash: g('TrashedAt') },
+    refs: { ParentID: 'Industries' },
   },
   PersonOrganizations: {
     key: 'Key',
     fixed: ['CreatedAt'],
     groups: {
       person: g('PersonID'), org: g('OrganizationID'), title: g('JobTitle', 'EmploymentType'), about: g('Description'), dates: g('StartDate', 'EndDate'),
-      where: g('Location', 'PlaceKey', 'WorkArrangement'), trash: g('TrashedAt'),
+      where: g('Location', 'PlaceKey', 'WorkArrangement'), supervisor: g('SupervisorPersonID'), leaving: g('ReasonForLeaving'), trash: g('TrashedAt'),
     },
-    refs: { PersonID: 'People', OrganizationID: 'Organizations' },
+    refs: { PersonID: 'People', OrganizationID: 'Organizations', SupervisorPersonID: 'People' },
     parents: ['PersonID', 'OrganizationID'],
   },
   Skills: {
@@ -277,6 +284,59 @@ export const SPEC = {
     },
     refs: { PersonID: 'People', CertificationID: 'Certifications' },
     parents: ['PersonID', 'CertificationID'],
+  },
+  // Career, deeper (December 16; commons): interviews, a question bank, references, résumé
+  // versions and cover letters, and people's emails and phones. A link row's key is its two
+  // rows' keys joined by ">", so the same link made on two devices is one row.
+  Interviews: {
+    key: 'Key', fixed: ['JobApplicationID', 'CreatedAt'],
+    groups: { what: g('InterviewType'), status: g('Status'), when: g('ScheduledAt', 'DurationMinutes'), where: g('MeetingURL'), thanks: g('ThankYouSentAt'), rating: g('SelfRating'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { JobApplicationID: 'JobApplications' }, parents: ['JobApplicationID'],
+  },
+  InterviewParticipants: {
+    key: 'Key', fixed: ['InterviewID', 'PersonID', 'CreatedAt'], groups: { trash: g('TrashedAt') },
+    refs: { InterviewID: 'Interviews', PersonID: 'People' }, parents: ['InterviewID', 'PersonID'],
+  },
+  InterviewQuestions: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { person: g('PersonID'), what: g('QuestionType', 'AskedBy', 'Question'), answer: g('PreparedAnswer'), skill: g('SkillID'), org: g('OrganizationID'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', SkillID: 'Skills', OrganizationID: 'Organizations' },
+  },
+  InterviewQuestionsAsked: {
+    key: 'Key', fixed: ['InterviewID', 'InterviewQuestionID', 'CreatedAt'], groups: { rating: g('AnswerRating'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { InterviewID: 'Interviews', InterviewQuestionID: 'InterviewQuestions' }, parents: ['InterviewID', 'InterviewQuestionID'],
+  },
+  WorkReferences: {
+    key: 'Key', fixed: ['ReferencePersonID', 'CreatedAt'],
+    groups: { person: g('PersonID'), job: g('PersonOrganizationID'), relationship: g('Relationship'), permission: g('PermissionDate'), active: g('IsActive'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', ReferencePersonID: 'People', PersonOrganizationID: 'PersonOrganizations' }, parents: ['ReferencePersonID'],
+  },
+  ApplicationReferences: {
+    key: 'Key', fixed: ['JobApplicationID', 'WorkReferenceID', 'CreatedAt'], groups: { contacted: g('ContactedDate'), trash: g('TrashedAt') },
+    refs: { JobApplicationID: 'JobApplications', WorkReferenceID: 'WorkReferences' }, parents: ['JobApplicationID', 'WorkReferenceID'],
+  },
+  PersonEmails: {
+    key: 'Key', fixed: ['PersonID', 'CreatedAt'], groups: { email: g('Email', 'EmailType'), primary: g('IsPrimary'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People' }, parents: ['PersonID'],
+  },
+  PersonPhones: {
+    key: 'Key', fixed: ['PersonID', 'CreatedAt'], groups: { phone: g('Phone', 'PhoneType'), primary: g('IsPrimary'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People' }, parents: ['PersonID'],
+  },
+  Resumes: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { person: g('PersonID'), name: g('Name'), summary: g('Summary'), contact: g('PersonEmailID', 'PersonPhoneID'), default: g('IsDefault'), file: g('FileURL'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', PersonEmailID: 'PersonEmails', PersonPhoneID: 'PersonPhones' },
+  },
+  ResumeItems: {
+    key: 'Key', fixed: ['ResumeID', 'PersonOrganizationID', 'PersonEducationID', 'PersonCertificationID', 'PersonSkillID', 'AchievementID', 'CreatedAt'],
+    groups: { order: g('SortOrder'), text: g('CustomText'), trash: g('TrashedAt') },
+    refs: { ResumeID: 'Resumes', PersonOrganizationID: 'PersonOrganizations', PersonEducationID: 'PersonEducation', PersonCertificationID: 'PersonCertifications', PersonSkillID: 'PersonSkills', AchievementID: 'Achievements' },
+    parents: ['ResumeID'],
+  },
+  CoverLetters: {
+    key: 'Key', fixed: ['CreatedAt'], groups: { person: g('PersonID'), name: g('Name'), content: g('Content'), file: g('FileURL'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People' },
   },
   Courses: {
     key: 'Key',
@@ -785,9 +845,13 @@ export const SPEC = {
     key: 'Key',
     fixed: ['BoardJob', 'CreatedAt'],
     groups: {
-      job: g('JobTitle', 'Company', 'Location', 'PlaceKey', 'JobURL', 'Pay'), status: g('Status', 'StatusAt', 'AppliedAt'), priority: g('Priority'),
-      next: g('NextStep', 'NextAt'), contact: g('Contact'), notes: g('Notes'),
+      person: g('PersonID'), org: g('OrganizationID'), search: g('JobSearchID'), job: g('JobTitle', 'JobURL', 'EmploymentType', 'WorkArrangement', 'ExperienceLevel', 'Schedule'),
+      about: g('JobDescription'), where: g('Location', 'PlaceKey'), pay: g('SalaryMin', 'SalaryMax', 'SalaryPeriod', 'CurrencyCode'), source: g('Source', 'SourceOrganizationID'),
+      sent: g('ResumeID', 'CoverLetterID'), status: g('Status', 'StatusAt', 'AppliedDate', 'ClosedDate', 'ClosedReason'), deadline: g('ApplicationDeadline'), priority: g('Priority'),
+      next: g('NextStep', 'NextAt'), notes: g('Notes'), trash: g('TrashedAt'),
     },
+    refs: { PersonID: 'People', OrganizationID: 'Organizations', JobSearchID: 'JobSearches', SourceOrganizationID: 'Organizations', ResumeID: 'Resumes', CoverLetterID: 'CoverLetters' },
+    parents: ['OrganizationID'],
   },
   // A tracked job's stages (December 15; commons' ApplicationStatusHistory): each written once.
   ApplicationStatusHistory: {
@@ -984,6 +1048,6 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
-  'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
+  'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts'];
+  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts'];

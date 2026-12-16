@@ -16,13 +16,15 @@ import { randomKey } from '../keys.js';
  * moment, as UTC milliseconds (a form's local date and time is read as local); partial:
  * 1985, 1985-09 or 1985-09-09; month: YYYY-MM; time: HH:MM; whole: an integer; number: any
  * number; money: dollars and cents; check: yes or no (1 or 0); url: https only; ref: the key of
- * a row in another table (sync turns it into that row's ID).
- * @typedef {{ type: 'text' | 'long' | 'choice' | 'date' | 'datetime' | 'partial' | 'month' | 'time' | 'whole' | 'number' | 'money' | 'check' | 'url' | 'ref',
+ * a row in another table (sync turns it into that row's ID); multi: keys of several rows (a form's
+ * own value, never a column: which résumés an entry is on, which references an application used).
+ * @typedef {{ type: 'text' | 'long' | 'choice' | 'date' | 'datetime' | 'partial' | 'month' | 'time' | 'whole' | 'number' | 'money' | 'check' | 'url' | 'ref' | 'multi',
  *   max?: number, min?: number, options?: readonly string[], required?: boolean, ref?: string, last4?: boolean }} FieldSpec
  * @typedef {{ name: string, fields: Record<string, FieldSpec> }} TableSpec
  */
 
 import { TABLES } from './record-tables.js';
+import { SPEC } from './sync-spec.js';
 
 export { TABLES };
 
@@ -59,6 +61,10 @@ export function cleanValue(f, v) {
     case 'time': return out(typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s) ? s : null);
     case 'url': return out(typeof s === 'string' && /^https:\/\/[^\s/$.?#][^\s]*$/i.test(s) ? s.slice(0, 2000) : null);
     case 'ref': return out(typeof s === 'string' && s.length <= 200 ? s : null);
+    case 'multi': {
+      const list = Array.isArray(v) ? v : typeof v === 'string' ? (() => { try { return JSON.parse(v); } catch { return null; } })() : null;
+      return { ok: Array.isArray(list), value: /** @type {any} */ (Array.isArray(list) ? [...new Set(list.filter((x) => typeof x === 'string' && x && x.length <= 200))] : null) };
+    }
     case 'whole': case 'number': case 'money': {
       const n = typeof s === 'number' ? s : Number(String(s).replace(/[$,\s]/g, ''));
       if (!Number.isFinite(n)) return out(null);
@@ -105,7 +111,11 @@ export function addRecord(table, values, now, own = null) {
   /** @type {Change[]} */ const changes = [{ o: 'put', t: table, k: key, v: { ...sent, CreatedAt: now } }];
   // A key of its own (the same artist followed on two devices is one row): the row may be there
   // already, or in the Trash, so it's also given these values and brought back.
-  if (own) changes.push({ o: 'set', t: table, k: key, v: { ...sent, TrashedAt: null } });
+  // Columns only a put writes (the skill a PersonSkills row is for) aren't set again.
+  if (own) {
+    const fixed = new Set(/** @type {{ fixed?: string[] } | undefined} */ (/** @type {any} */ (SPEC)[table])?.fixed ?? []);
+    changes.push({ o: 'set', t: table, k: key, v: { ...Object.fromEntries(Object.entries(sent).filter(([c]) => !fixed.has(c))), TrashedAt: null } });
+  }
   return { key, changes, bad };
 }
 

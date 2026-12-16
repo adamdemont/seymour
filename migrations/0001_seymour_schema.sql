@@ -501,6 +501,7 @@ CREATE TABLE IF NOT EXISTS People (
   Key TEXT NOT NULL UNIQUE,
   Name TEXT NOT NULL,
   Note TEXT,                       -- yours
+  LinkedInSlug TEXT,               -- commons: janedoe from linkedin.com/in/janedoe
   FollowedAt INTEGER,              -- Follow: their new work lands in Home wherever it appears
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -774,30 +775,52 @@ CREATE TABLE IF NOT EXISTS JobSearches (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
--- Job applications (December 11): the jobs you're tracking, from a board or typed in, and
--- where each one stands (Status, commons' options, checked in the app), every change in
--- ApplicationStatusHistory, your next step and its date, notes and who you talked to. Removing one deletes it.
+-- Job applications (December 11; commons JobApplications since December 16): the jobs you're
+-- tracking, from a board or typed in, "Job title, Organization (Location)", and where each one
+-- stands (Status, commons' options), every change in ApplicationStatusHistory, the résumé and
+-- cover letter you sent, your references (ApplicationReferences), interviews (Interviews), your
+-- next step and its date. Seymour's own columns: Location (as the posting says it), BoardJob,
+-- StatusAt, ExperienceLevel and Schedule (Adam's workbook; asked of commons), NextStep, NextAt, Notes.
 CREATE TABLE IF NOT EXISTS JobApplications (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE, -- empty = you
+  OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
+  JobSearchID INTEGER REFERENCES JobSearches (ID) ON DELETE SET NULL,
   JobTitle TEXT NOT NULL,
-  Company TEXT,
-  Location TEXT,
-  PlaceKey TEXT,                   -- where, as a data.adamdemont.com places key (commons 1.16.0)
+  JobDescription TEXT,
   JobURL TEXT,
-  Pay TEXT,
+  EmploymentType TEXT CHECK (EmploymentType IS NULL OR EmploymentType IN ('Full-time', 'Part-time', 'Contract', 'Internship', 'Freelance')),
+  WorkArrangement TEXT CHECK (WorkArrangement IS NULL OR WorkArrangement IN ('On-site', 'Hybrid', 'Remote')),
+  ExperienceLevel TEXT CHECK (ExperienceLevel IS NULL OR ExperienceLevel IN ('Internship', 'Entry level', 'Associate', 'Mid-Senior level', 'Director', 'Executive')),
+  Schedule TEXT,
+  SalaryMin REAL CHECK (SalaryMin IS NULL OR SalaryMin >= 0),
+  SalaryMax REAL CHECK (SalaryMax IS NULL OR SalaryMax >= 0),
+  SalaryPeriod TEXT CHECK (SalaryPeriod IS NULL OR SalaryPeriod IN ('Hourly', 'Annual')),
+  CurrencyCode TEXT,
+  Source TEXT CHECK (Source IS NULL OR Source IN ('Job Board', 'Company Website', 'Referral', 'Recruiter', 'Networking', 'Other')),
+  SourceOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  ResumeID INTEGER REFERENCES Resumes (ID) ON DELETE SET NULL,
+  CoverLetterID INTEGER REFERENCES CoverLetters (ID) ON DELETE SET NULL,
+  Priority TEXT NOT NULL DEFAULT 'Medium' CHECK (Priority IN ('Low', 'Medium', 'High')),
+  Status TEXT NOT NULL DEFAULT 'Saved' CHECK (Status IN ('Saved', 'Applied', 'Interviewing', 'Offer', 'Accepted', 'Declined', 'Rejected', 'Withdrawn')),
+  ApplicationDeadline TEXT CHECK (ApplicationDeadline IS NULL OR ApplicationDeadline GLOB '[0-9][0-9][0-9][0-9]*'),
+  AppliedDate TEXT CHECK (AppliedDate IS NULL OR AppliedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ClosedDate TEXT CHECK (ClosedDate IS NULL OR ClosedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ClosedReason TEXT CHECK (ClosedReason IS NULL OR ClosedReason IN ('Accepted', 'Declined', 'Rejected', 'Position Filled', 'No Response', 'Withdrew')),
+  PlaceKey TEXT,                   -- where, as a data.adamdemont.com places key (commons 1.16.0)
+  Location TEXT,                   -- as the posting says it: Tampa, FL or Remote
   BoardJob TEXT,                   -- "ats:org:id" when it came from a followed board, so the board shows it as tracked
-  Status TEXT NOT NULL DEFAULT 'Saved', -- commons' options: Saved, Applied, Interviewing, Offer, Accepted, Declined, Rejected, Withdrawn
-  Priority TEXT NOT NULL DEFAULT 'Medium', -- Low, Medium, High
   StatusAt INTEGER,                -- when it reached its status
-  AppliedAt INTEGER,
   NextStep TEXT,
   NextAt INTEGER,
-  Contact TEXT,
   Notes TEXT,
+  TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (SalaryMin IS NULL OR SalaryMax IS NULL OR SalaryMax >= SalaryMin)
 ) STRICT;
+CREATE INDEX IF NOT EXISTS JobApplicationsOrganization ON JobApplications (OrganizationID);
 
 -- Each stage a tracked job reached, and when (December 15; commons' ApplicationStatusHistory,
 -- docs/commons.md): one row per change, written once, keyed "<application key> <when>" so a
@@ -1618,6 +1641,7 @@ CREATE TABLE IF NOT EXISTS Organizations (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   WikidataID TEXT,
+  IndustryID INTEGER REFERENCES Industries (ID) ON DELETE SET NULL, -- commons; a NAICS industry, made the first time it's picked
   ParentOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
   Name TEXT NOT NULL,
   YearFounded INTEGER,
@@ -1630,7 +1654,7 @@ CREATE TABLE IF NOT EXISTS Organizations (
   SupportURL TEXT,
   LinkedInSlug TEXT,
   LogoImageURL TEXT,
-  OrganizationType TEXT,
+  OrganizationType TEXT,             -- commons' kinds (no CHECK there): 'Company', 'Studio', 'Production Company', 'TV Network', 'Streaming Service', 'Record Label', 'Band', 'Publisher', 'Sports Team', 'Sports League', 'School', 'University', 'Government Agency', 'Nonprofit', 'Other'
   Slug TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -1652,6 +1676,8 @@ CREATE TABLE IF NOT EXISTS PersonOrganizations (
   Location TEXT,                   -- as you'd write it on a résumé: Tampa, FL or Remote
   PlaceKey TEXT,                   -- the same place as a data.adamdemont.com key, when picked; empty for remote work
   WorkArrangement TEXT CHECK (WorkArrangement IS NULL OR WorkArrangement IN ('On-site', 'Hybrid', 'Remote')),
+  SupervisorPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL, -- Seymour's own (Adam's workbook; asked of commons)
+  ReasonForLeaving TEXT,           -- Seymour's own, as above: for job applications that ask
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -1750,6 +1776,169 @@ CREATE TABLE IF NOT EXISTS PersonCertifications (
   IssueDate TEXT CHECK (IssueDate IS NULL OR IssueDate GLOB '[0-9][0-9][0-9][0-9]*'),
   ExpirationDate TEXT CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CredentialURL TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- Career, deeper (December 16; commons 1.23.0, Adam's career workbook): interviews and who was
+-- in them, a question bank you practice from (AskedBy is Seymour's own: questions they ask you,
+-- or yours to ask them), the questions an interview asked, your work references and which
+-- applications you gave them to, résumé versions and what each includes, cover letters, and
+-- people's emails and phones. PersonID empty = you, as everywhere in Seymour. NAICS industries
+-- (a commons standard list) are rows made the first time one is picked, keyed industry:<code>.
+CREATE TABLE IF NOT EXISTS Industries (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- industry:<NAICS code>
+  ParentID INTEGER REFERENCES Industries (ID) ON DELETE SET NULL,
+  Code TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  WikipediaSlug TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Interviews (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  JobApplicationID INTEGER NOT NULL REFERENCES JobApplications (ID) ON DELETE CASCADE,
+  InterviewType TEXT CHECK (InterviewType IS NULL OR InterviewType IN ('Phone Screen', 'Video', 'On-site', 'Technical', 'Panel', 'Final')),
+  Status TEXT NOT NULL DEFAULT 'Scheduled' CHECK (Status IN ('Scheduled', 'Completed', 'Cancelled', 'Rescheduled')),
+  ScheduledAt INTEGER NOT NULL,
+  DurationMinutes INTEGER CHECK (DurationMinutes IS NULL OR DurationMinutes BETWEEN 1 AND 1440),
+  MeetingURL TEXT,
+  ThankYouSentAt INTEGER,
+  SelfRating INTEGER CHECK (SelfRating IS NULL OR SelfRating BETWEEN 1 AND 5),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS InterviewsByApplication ON Interviews (JobApplicationID, ScheduledAt);
+CREATE TABLE IF NOT EXISTS InterviewParticipants (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<interview key>><person key>"
+  InterviewID INTEGER NOT NULL REFERENCES Interviews (ID) ON DELETE CASCADE,
+  PersonID INTEGER NOT NULL REFERENCES People (ID) ON DELETE CASCADE,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS InterviewParticipantsByInterview ON InterviewParticipants (InterviewID);
+CREATE TABLE IF NOT EXISTS InterviewQuestions (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  QuestionType TEXT CHECK (QuestionType IS NULL OR QuestionType IN ('General', 'Behavioral', 'Situational', 'Technical', 'Company-specific')),
+  AskedBy TEXT NOT NULL DEFAULT 'Interviewer' CHECK (AskedBy IN ('Interviewer', 'Me')), -- Seymour's own (asked of commons)
+  Question TEXT NOT NULL,
+  PreparedAnswer TEXT,
+  SkillID INTEGER REFERENCES Skills (ID) ON DELETE SET NULL,
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS InterviewQuestionsAsked (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<interview key>><question key>"
+  InterviewID INTEGER NOT NULL REFERENCES Interviews (ID) ON DELETE CASCADE,
+  InterviewQuestionID INTEGER NOT NULL REFERENCES InterviewQuestions (ID) ON DELETE CASCADE,
+  AnswerRating INTEGER CHECK (AnswerRating IS NULL OR AnswerRating BETWEEN 1 AND 5),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS InterviewQuestionsAskedByInterview ON InterviewQuestionsAsked (InterviewID);
+CREATE TABLE IF NOT EXISTS WorkReferences (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "reference:<person key>": one row per person
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  ReferencePersonID INTEGER NOT NULL REFERENCES People (ID) ON DELETE CASCADE,
+  PersonOrganizationID INTEGER REFERENCES PersonOrganizations (ID) ON DELETE SET NULL, -- the job you worked together
+  Relationship TEXT CHECK (Relationship IS NULL OR Relationship IN ('Manager', 'Coworker', 'Direct Report', 'Client', 'Professor', 'Other')),
+  PermissionDate TEXT CHECK (PermissionDate IS NULL OR PermissionDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  IsActive INTEGER NOT NULL DEFAULT 1 CHECK (IsActive IN (0, 1)),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ApplicationReferences (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<application key>><reference key>"
+  JobApplicationID INTEGER NOT NULL REFERENCES JobApplications (ID) ON DELETE CASCADE,
+  WorkReferenceID INTEGER NOT NULL REFERENCES WorkReferences (ID) ON DELETE CASCADE,
+  ContactedDate TEXT CHECK (ContactedDate IS NULL OR ContactedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS ApplicationReferencesByApplication ON ApplicationReferences (JobApplicationID);
+CREATE TABLE IF NOT EXISTS PersonEmails (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<person key>>email"
+  PersonID INTEGER NOT NULL REFERENCES People (ID) ON DELETE CASCADE,
+  Email TEXT NOT NULL,             -- lowercase
+  EmailType TEXT NOT NULL CHECK (EmailType IN ('Personal', 'Work', 'Other')),
+  IsPrimary INTEGER NOT NULL DEFAULT 0 CHECK (IsPrimary IN (0, 1)),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS PersonEmailsByPerson ON PersonEmails (PersonID);
+CREATE TABLE IF NOT EXISTS PersonPhones (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<person key>>phone"
+  PersonID INTEGER NOT NULL REFERENCES People (ID) ON DELETE CASCADE,
+  Phone TEXT NOT NULL,
+  PhoneType TEXT NOT NULL CHECK (PhoneType IN ('Mobile', 'Home', 'Work', 'Other')),
+  IsPrimary INTEGER NOT NULL DEFAULT 0 CHECK (IsPrimary IN (0, 1)),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS PersonPhonesByPerson ON PersonPhones (PersonID);
+-- A résumé version (Adam keeps five, one per kind of job): its name, summary and which of your
+-- entries it includes (ResumeItems, each with its own wording if you want it changed).
+CREATE TABLE IF NOT EXISTS Resumes (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  Name TEXT NOT NULL,
+  Summary TEXT,
+  PersonEmailID INTEGER REFERENCES PersonEmails (ID) ON DELETE SET NULL,
+  PersonPhoneID INTEGER REFERENCES PersonPhones (ID) ON DELETE SET NULL,
+  IsDefault INTEGER NOT NULL DEFAULT 0 CHECK (IsDefault IN (0, 1)),
+  FileURL TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ResumeItems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<résumé key>><entry key>"
+  ResumeID INTEGER NOT NULL REFERENCES Resumes (ID) ON DELETE CASCADE,
+  PersonOrganizationID INTEGER REFERENCES PersonOrganizations (ID) ON DELETE CASCADE,
+  PersonEducationID INTEGER REFERENCES PersonEducation (ID) ON DELETE CASCADE,
+  PersonCertificationID INTEGER REFERENCES PersonCertifications (ID) ON DELETE CASCADE,
+  PersonSkillID INTEGER REFERENCES PersonSkills (ID) ON DELETE CASCADE,
+  AchievementID INTEGER REFERENCES Achievements (ID) ON DELETE CASCADE,
+  SortOrder INTEGER NOT NULL DEFAULT 0,
+  CustomText TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (((PersonOrganizationID IS NOT NULL) + (PersonEducationID IS NOT NULL) + (PersonCertificationID IS NOT NULL) + (PersonSkillID IS NOT NULL) + (AchievementID IS NOT NULL)) = 1)
+) STRICT;
+CREATE INDEX IF NOT EXISTS ResumeItemsByResume ON ResumeItems (ResumeID);
+CREATE TABLE IF NOT EXISTS CoverLetters (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  Name TEXT NOT NULL,
+  Content TEXT,                    -- may hold {Organization}, {Job title}, {Hiring manager}, {Today}, {My name}
+  FileURL TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -3189,4 +3378,4 @@ CREATE INDEX IF NOT EXISTS FlightSegmentsByDeparture ON FlightSegments (Departur
 CREATE INDEX IF NOT EXISTS FlightSegmentsByArrival ON FlightSegments (ArrivalAirportID);
 CREATE INDEX IF NOT EXISTS FlightSegmentsByDepartureAt ON FlightSegments (DepartureAt);
 
-PRAGMA user_version = 28;
+PRAGMA user_version = 29;

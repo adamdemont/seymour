@@ -237,7 +237,7 @@ export function setWhere(work, w, now) {
   const name = cut(w.name, 200);
   if (!name) return w.exists ? /** @type {Change[]} */ ([{ o: 'set', t: 'WorkAvailability', k: key, v: { TrashedAt: now } }]) : [];
   const org = orgKey(name);
-  /** @type {Change[]} */ const changes = w.orgExists ? [] : [{ o: 'put', t: 'Organizations', k: org, v: { Name: name, OrganizationType: 'Service', CreatedAt: now } }];
+  /** @type {Change[]} */ const changes = w.orgExists ? [] : [{ o: 'put', t: 'Organizations', k: org, v: { Name: name, OrganizationType: 'Streaming Service', CreatedAt: now } }];
   const v = { OrganizationID: org, AvailabilityType: oneOf(WHERE_TYPES, w.type, 'Subscription') };
   changes.push(w.exists ? { o: 'set', t: 'WorkAvailability', k: key, v: { ...v, TrashedAt: null } } : { o: 'put', t: 'WorkAvailability', k: key, v: { WorkID: work, ...v, CreatedAt: now } });
   return changes;

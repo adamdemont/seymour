@@ -43,6 +43,8 @@ export const DEFAULTS = {
   'sections.on': [],
   // What changed (modules redesign, December 15; app/changed.js): when you last marked it all seen, on any device; 0 = the last seven days.
   'changed.seen': 0,
+  // Résumé (December 16; app/records/resume.jsx): the name and ways to reach you at the top of each résumé, and a cover letter's {My name}: { name, email, phone, location, linkedin }.
+  'resume.contact': null,
   // Civic (December 16; app/screens/Civic.jsx): your state and congressional district, { state: 'FL', district: '14' | 'AL' | '' }.
   'civic.where': null,
   // Budget (December 16; app/records/BankImport.jsx): for each bank file layout (its header), the columns

@@ -273,13 +273,34 @@ sync, so it clears everywhere.
 - `JobSearches` holds "tell me about new jobs like these" (added December 11): its name
   (`JobSearches.Name`), the search (`JobSearches.Query`), and what it has told you about
   (`JobSearches.Seen`, `JobSearches.Hits`, `JobSearches.CheckedAt`).
-- `JobApplications` holds the jobs you're tracking (added December 11; commons' shape since
-  December 15): the job (`JobApplications.JobTitle`, `JobApplications.Company`,
-  `JobApplications.Location`, `JobApplications.PlaceKey`, `JobApplications.JobURL`, `JobApplications.Pay`), the board job
-  it came from (`JobApplications.BoardJob`), where it stands (`JobApplications.Status`,
-  `JobApplications.StatusAt`, `JobApplications.AppliedAt`, `JobApplications.Priority`), your
-  next step (`JobApplications.NextStep`, `JobApplications.NextAt`), who you talked to
-  (`JobApplications.Contact`) and notes (`JobApplications.Notes`).
+- `JobApplications` holds the jobs you're going for (added December 11; commons' shape since
+  December 15, all of commons' columns December 16): the job (`JobApplications.JobTitle`, its
+  organization `JobApplications.OrganizationID`, `JobApplications.Location`, `JobApplications.WorkArrangement`,
+  `JobApplications.EmploymentType`, `JobApplications.JobURL`, `JobApplications.JobDescription`), Seymour's own
+  `JobApplications.ExperienceLevel` and `JobApplications.Schedule` (from Adam's postings sheet; asked of commons),
+  pay as a range (`JobApplications.SalaryMin`, `JobApplications.SalaryMax`, `JobApplications.SalaryPeriod`), where you
+  found it (`JobApplications.Source`, the board job `JobApplications.BoardJob`), what you sent
+  (`JobApplications.ResumeID`, `JobApplications.CoverLetterID`), where it stands (`JobApplications.Status`,
+  `JobApplications.StatusAt`, `JobApplications.Priority`, `JobApplications.ApplicationDeadline`,
+  `JobApplications.AppliedDate`, `JobApplications.ClosedDate`, `JobApplications.ClosedReason`), your next step
+  (`JobApplications.NextStep`, `JobApplications.NextAt`) and notes (`JobApplications.Notes`). The references you gave
+  are `ApplicationReferences` (`ApplicationReferences.WorkReferenceID`, keyed "<application>><reference>").
+- Interviews (commons, December 16): `Interviews` (`Interviews.JobApplicationID`, `Interviews.InterviewType`,
+  `Interviews.Status`, `Interviews.ScheduledAt`, `Interviews.DurationMinutes`, `Interviews.MeetingURL`,
+  `Interviews.ThankYouSentAt`, `Interviews.SelfRating`), who was there in `InterviewParticipants`
+  (`InterviewParticipants.PersonID`), the question bank `InterviewQuestions` (`InterviewQuestions.Question`,
+  `InterviewQuestions.QuestionType`, `InterviewQuestions.PreparedAnswer`, Seymour's own `InterviewQuestions.AskedBy`:
+  an interviewer, or you) and which were asked in `InterviewQuestionsAsked`. References are `WorkReferences`
+  (`WorkReferences.ReferencePersonID`, `WorkReferences.Relationship`, `WorkReferences.PermissionDate`,
+  `WorkReferences.IsActive`), reached by `PersonEmails` (`PersonEmails.Email`) and `PersonPhones`
+  (`PersonPhones.Phone`). `Industries` is commons' NAICS list (`Industries.Code`, `Industries.Name`); a row is made
+  the first time an organization picks it (`Organizations.IndustryID`), from core/industries.json.
+- Résumé versions (commons, December 16): `Resumes` (`Resumes.Name`, `Resumes.Summary`, `Resumes.IsDefault`), the
+  entries on each in `ResumeItems` (one of `ResumeItems.PersonOrganizationID`, `ResumeItems.AchievementID`,
+  `ResumeItems.PersonSkillID`, `ResumeItems.PersonCertificationID`, `ResumeItems.PersonEducationID`; keyed
+  "<résumé>><entry>"), and `CoverLetters` (`CoverLetters.Name`, `CoverLetters.Content` with blanks each application
+  fills in). A job also keeps Seymour's own `PersonOrganizations.SupervisorPersonID` and
+  `PersonOrganizations.ReasonForLeaving`, and a person `People.LinkedInSlug`.
 - `ApplicationStatusHistory` holds each status a tracked job reached, one row each (commons'
   table, [commons.md](commons.md)): `ApplicationStatusHistory.Status` and
   `ApplicationStatusHistory.ChangedAt`, keyed by the job and the moment.

@@ -2332,3 +2332,59 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-taskmods__meta { color: var(--ink-2); font-size: 0.88rem; }
 .fr-taskmods__row input[type="checkbox"] { width: 24px; height: 24px; margin: 0; }
 @media (max-width: 520px) { .fr-taskmods__row { grid-template-columns: auto minmax(0, 1fr); } .fr-taskmods__row > .fr-btn { grid-column: 2; justify-self: start; } }
+/* Pressed chips (records tabs' Active / Closed) and the spreadsheet import (app/ImportPanel.jsx). */
+.fr-chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; font-weight: 600; }
+.fr-chip__n { font-variant-numeric: tabular-nums; }
+.fr-records__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.fr-records__multi { border: 0; padding: 0; margin: 0; min-width: 0; }
+.fr-records__multilist { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.fr-records__multilist .fr-check { min-height: 44px; }
+.fr-imp__intro { display: flex; align-items: center; gap: 8px; margin: 0; }
+.fr-imp__paste { min-height: 7em; font: 0.85rem/1.4 var(--font-mono); resize: vertical; }
+.fr-imp__match { border: 0; padding: 0; margin: 0; min-width: 0; }
+.fr-imp__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px 16px; margin-top: 8px; }
+.fr-imp__pair { display: grid; gap: 4px; }
+.fr-imp__field { font: 600 0.85rem/1.3 var(--font-ui); display: flex; gap: 6px; align-items: baseline; }
+.fr-imp__need { font-weight: 400; font-size: 0.75rem; color: var(--muted); }
+.fr-imp__preview .fr-table { min-width: 0; font-size: 0.85rem; }
+.fr-imp__preview .fr-table td { max-width: 16em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-imp__bad th, .fr-imp__bad td { color: var(--danger); }
+.fr-imp__dup th, .fr-imp__dup td { color: var(--muted); text-decoration: line-through; }
+.fr-imp__unread { color: var(--danger); font-style: normal; }
+.fr-imp__sum p { margin: 4px 0; }
+.fr-imp__ready { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.fr-imp__skipped summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.fr-imp__skipped ul { margin: 4px 0 0; padding-left: 20px; font-size: 0.85rem; }
+/* A résumé version as a page (app/records/ResumePrint.jsx): on screen a sheet of paper; printed, only the sheet. */
+.fr-cv__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.fr-cv__grow { flex: 1; }
+.fr-cv__note { margin: 0 0 12px; }
+.fr-cv__contact { margin-bottom: 16px; }
+.fr-cv__fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px 16px; }
+.fr-cv__page { max-width: 8.5in; margin: 0 auto 32px; padding: 0.6in 0.7in; background: #fff; color: #1a1a1a; border: 1px solid var(--rule); border-radius: var(--radius-md); box-shadow: 0 2px 14px rgb(0 0 0 / 0.08); font: 400 10.5pt/1.45 Georgia, 'Times New Roman', serif; }
+.fr-cv__head { text-align: center; border-bottom: 1.5px solid #1a1a1a; padding-bottom: 8px; margin-bottom: 10px; }
+.fr-cv__name { font: 700 20pt/1.15 Georgia, serif; margin: 0; letter-spacing: 0.02em; color: #1a1a1a; }
+.fr-cv__reach { margin: 4px 0 0; font-size: 9.5pt; color: #333; }
+.fr-cv__summary { margin: 0 0 8px; }
+.fr-cv__part h2 { font: 700 10.5pt/1.2 Georgia, serif; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid #999; padding-bottom: 2px; margin: 14px 0 6px; color: #1a1a1a; }
+.fr-cv__entry { margin: 0 0 8px; break-inside: avoid; }
+.fr-cv__line { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.fr-cv__line span { color: #444; white-space: nowrap; }
+.fr-cv__about { margin: 2px 0; white-space: pre-line; }
+.fr-cv__page ul { margin: 2px 0 0; padding-left: 18px; }
+.fr-cv__page li { margin: 1px 0; }
+.fr-cv__skills { margin: 2px 0; }
+@media (max-width: 640px) { .fr-cv__page { padding: 20px 16px; font-size: 10pt; } }
+@media print {
+  .fr-cv__bar, .fr-cv__note, .fr-cv__contact, .fr-modtabs, .fr-head { display: none !important; }
+  .fr-cv__page { border: 0; box-shadow: none; padding: 0; margin: 0; max-width: none; }
+  @page { margin: 0.6in 0.7in; }
+}
+.fr-resume__blanks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
+.fr-jobs__sites { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 10px 0 0; }
+.fr-jobs__sitesmore summary { cursor: pointer; min-height: 32px; display: inline-flex; align-items: center; color: var(--accent-text); }
+.fr-jobs__practice { margin-bottom: 16px; }
+.fr-jobs__question { font: 600 1.1rem/1.4 var(--font-ui); margin: 4px 0 6px; }
+.fr-jobs__answer { border-left: 3px solid var(--accent); padding-left: 10px; }
+.fr-li__steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.fr-li__found { margin: 0; padding-left: 20px; display: grid; gap: 6px; }

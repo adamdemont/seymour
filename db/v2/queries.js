@@ -15,6 +15,8 @@ export const SECTION_ORDER = ['home', 'search', 'saved', 'projects', 'tasks', 'j
 /** The six that hold items, as version 2 names them. */
 export const CONTENT = ['Articles', 'Events', 'Forums', 'Social', 'Podcasts', 'Videos'];
 
+/** The résumé versions a career entry is on (its row is x), as a JSON list of their keys. @param {string} col ResumeItems' column for the entry */
+const RES = (col) => `(SELECT json_group_array(r.Key) FROM ResumeItems ri JOIN Resumes r ON r.ID = ri.ResumeID WHERE ri.${col} = x.ID AND ri.TrashedAt IS NULL AND r.TrashedAt IS NULL) AS Resumes`;
 const OPEN_TASK = "TrashedAt IS NULL AND Status NOT IN ('Done', 'Dropped')";
 /** A source that needs you (0.4.6): it can't be read, its service paused it, or it moved. */
 export const NEEDS_YOU = "('Broken', 'Paused by its service', 'Moved')";
@@ -2850,7 +2852,7 @@ export const QUERIES = {
   // own and its town's), as kind, key, name and a line: jobs, job searches, work, schools, homes.
   'places.linked': {
     sql: `SELECT * FROM (
-        SELECT 'job' AS kind, a.Key AS key, a.JobTitle || coalesce(', ' || a.Company, '') AS name, a.Status AS line, a.UpdatedAt AS at FROM JobApplications a WHERE a.PlaceKey IN (SELECT value FROM json_each(?1))
+        SELECT 'job' AS kind, a.Key AS key, a.JobTitle || coalesce(', ' || (SELECT o.Name FROM Organizations o WHERE o.ID = a.OrganizationID), '') AS name, a.Status AS line, a.UpdatedAt AS at FROM JobApplications a WHERE a.TrashedAt IS NULL AND a.PlaceKey IN (SELECT value FROM json_each(?1))
         UNION ALL SELECT 'search', s.Key, s.Name, s.Query, s.UpdatedAt FROM JobSearches s WHERE s.PlaceKey IN (SELECT value FROM json_each(?1))
         UNION ALL SELECT 'work', po.Key, coalesce(po.JobTitle || ', ', '') || o.Name, po.StartDate, po.UpdatedAt FROM PersonOrganizations po JOIN Organizations o ON o.ID = po.OrganizationID
           WHERE po.TrashedAt IS NULL AND po.PlaceKey IN (SELECT value FROM json_each(?1))
@@ -2885,14 +2887,13 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // The jobs you track, for Today's job card and the openings already tracked (Openings).
   'jobs.tracked': {
-    sql: `SELECT Key AS key, JobTitle AS title, Company AS company, Location AS location, JobURL AS url, Pay AS pay, BoardJob AS boardJob,
-        Status AS stage, StatusAt AS stageAt, AppliedAt AS appliedAt, Priority AS priority, NextStep AS nextStep, NextAt AS nextAt,
-        Contact AS contact, Notes AS notes, CreatedAt AS createdAt,
-        (SELECT json_group_array(json_object('stage', x.Status, 'at', x.ChangedAt)) FROM (SELECT Status, ChangedAt FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID ORDER BY ChangedAt) x) AS statuses,
-        (SELECT count(*) FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID) AS statusRows
-      FROM JobApplications a ORDER BY COALESCE(StatusAt, CreatedAt) DESC`,
-    tables: ['JobApplications', 'ApplicationStatusHistory'],
+    sql: `SELECT a.Key AS key, a.JobTitle AS title, o.Name AS company, a.Location AS location, a.JobURL AS url, a.BoardJob AS boardJob,
+        a.Status AS stage, a.StatusAt AS stageAt, a.AppliedDate AS appliedDate, a.Priority AS priority, a.NextStep AS nextStep, a.NextAt AS nextAt, a.CreatedAt AS createdAt,
+        (SELECT min(i.ScheduledAt) FROM Interviews i WHERE i.JobApplicationID = a.ID AND i.TrashedAt IS NULL AND i.Status IN ('Scheduled', 'Rescheduled')) AS interviewAt
+      FROM JobApplications a JOIN Organizations o ON o.ID = a.OrganizationID WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL ORDER BY COALESCE(a.StatusAt, a.CreatedAt) DESC`,
+    tables: ['JobApplications', 'Organizations', 'Interviews'],
     bind: () => [],
     shape: 'rows',
   },
@@ -3792,6 +3793,215 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // Career, deeper (December 16): Jobs' and Résumé's records tabs (app/records/jobs.jsx and
+  // resume.jsx). A ref column holds its row's key; "Resumes" is the résumé versions an entry is on.
+  'jobs.applications': {
+    sql: `SELECT a.Key AS key, a.JobTitle, o.Key AS OrganizationID, o.Name AS OrgName, o.CareersURL AS OrgCareers, a.Location, a.PlaceKey, a.WorkArrangement, a.EmploymentType, a.ExperienceLevel, a.Schedule,
+        a.SalaryMin, a.SalaryMax, a.SalaryPeriod, a.JobURL, a.JobDescription, a.Source, r.Key AS ResumeID, r.Name AS ResumeName, c.Key AS CoverLetterID, c.Name AS LetterName, c.Content AS LetterContent,
+        a.Priority, a.Status, a.StatusAt, a.ApplicationDeadline, a.AppliedDate, a.ClosedDate, a.ClosedReason, a.NextStep, a.NextAt, a.Notes, a.BoardJob, a.CreatedAt,
+        (SELECT json_group_array(w.Key) FROM ApplicationReferences ar JOIN WorkReferences w ON w.ID = ar.WorkReferenceID WHERE ar.JobApplicationID = a.ID AND ar.TrashedAt IS NULL AND w.TrashedAt IS NULL) AS References_,
+        (SELECT group_concat(p.Name, ', ') FROM ApplicationReferences ar JOIN WorkReferences w ON w.ID = ar.WorkReferenceID JOIN People p ON p.ID = w.ReferencePersonID WHERE ar.JobApplicationID = a.ID AND ar.TrashedAt IS NULL AND w.TrashedAt IS NULL) AS ReferenceNames,
+        (SELECT min(i.ScheduledAt) FROM Interviews i WHERE i.JobApplicationID = a.ID AND i.TrashedAt IS NULL AND i.Status IN ('Scheduled', 'Rescheduled') AND i.ScheduledAt >= CAST(unixepoch('subsec') * 1000 AS INTEGER) - 3600000) AS NextInterviewAt,
+        (SELECT count(*) FROM Interviews i WHERE i.JobApplicationID = a.ID AND i.TrashedAt IS NULL AND i.Status <> 'Cancelled') AS Interviews,
+        (SELECT json_group_array(json_object('stage', x.Status, 'at', x.ChangedAt)) FROM (SELECT Status, ChangedAt FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID ORDER BY ChangedAt) x) AS Statuses
+      FROM JobApplications a JOIN Organizations o ON o.ID = a.OrganizationID LEFT JOIN Resumes r ON r.ID = a.ResumeID AND r.TrashedAt IS NULL LEFT JOIN CoverLetters c ON c.ID = a.CoverLetterID AND c.TrashedAt IS NULL
+      WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL
+      ORDER BY a.Status IN ('Accepted', 'Declined', 'Rejected', 'Withdrawn'), COALESCE(a.StatusAt, a.CreatedAt) DESC LIMIT 5000`,
+    tables: ['JobApplications', 'Organizations', 'Resumes', 'CoverLetters', 'ApplicationReferences', 'WorkReferences', 'People', 'Interviews', 'ApplicationStatusHistory'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.applicationNames': {
+    sql: `SELECT a.Key AS key, a.JobTitle || ', ' || o.Name AS name FROM JobApplications a JOIN Organizations o ON o.ID = a.OrganizationID
+      WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL ORDER BY a.Status IN ('Accepted', 'Declined', 'Rejected', 'Withdrawn'), COALESCE(a.StatusAt, a.CreatedAt) DESC`,
+    tables: ['JobApplications', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.interviews': {
+    sql: `SELECT i.Key AS key, a.Key AS JobApplicationID, a.JobTitle, o.Name AS OrgName, a.Location, i.InterviewType, i.Status, i.ScheduledAt, i.DurationMinutes, i.MeetingURL, i.ThankYouSentAt, i.SelfRating, i.Notes,
+        (SELECT group_concat(p.Name, ', ') FROM InterviewParticipants ip JOIN People p ON p.ID = ip.PersonID WHERE ip.InterviewID = i.ID AND ip.TrashedAt IS NULL) AS Interviewers,
+        (SELECT json_group_array(q.Key) FROM InterviewQuestionsAsked qa JOIN InterviewQuestions q ON q.ID = qa.InterviewQuestionID WHERE qa.InterviewID = i.ID AND qa.TrashedAt IS NULL AND q.TrashedAt IS NULL) AS Asked
+      FROM Interviews i JOIN JobApplications a ON a.ID = i.JobApplicationID JOIN Organizations o ON o.ID = a.OrganizationID
+      WHERE i.TrashedAt IS NULL AND a.TrashedAt IS NULL ORDER BY i.ScheduledAt DESC LIMIT 5000`,
+    tables: ['Interviews', 'JobApplications', 'Organizations', 'InterviewParticipants', 'People', 'InterviewQuestionsAsked', 'InterviewQuestions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.questions': {
+    sql: `SELECT q.Key AS key, q.QuestionType, q.AskedBy, q.Question, q.PreparedAnswer, s.Key AS SkillID, s.Name AS SkillName, o.Key AS OrganizationID, o.Name AS OrgName,
+        (SELECT count(*) FROM InterviewQuestionsAsked qa WHERE qa.InterviewQuestionID = q.ID AND qa.TrashedAt IS NULL) AS TimesAsked
+      FROM InterviewQuestions q LEFT JOIN Skills s ON s.ID = q.SkillID LEFT JOIN Organizations o ON o.ID = q.OrganizationID
+      WHERE q.TrashedAt IS NULL AND q.PersonID IS NULL ORDER BY q.AskedBy, q.QuestionType IS NULL, q.QuestionType, q.CreatedAt LIMIT 5000`,
+    tables: ['InterviewQuestions', 'Skills', 'Organizations', 'InterviewQuestionsAsked'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.questionNames': {
+    sql: `SELECT Key AS key, Question AS name FROM InterviewQuestions WHERE TrashedAt IS NULL AND PersonID IS NULL AND AskedBy = 'Interviewer' ORDER BY Question COLLATE NOCASE`,
+    tables: ['InterviewQuestions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Organizations for your career: any you've applied to, worked at or added from Jobs (a
+  // company or other employer kind), with its industry, how many applications and jobs.
+  'jobs.orgs': {
+    sql: `SELECT o.Key AS key, o.Name, o.OrganizationType, n.Key AS IndustryID, n.Name AS IndustryName, n.Code AS IndustryCode, o.EmployeeCount, o.YearFounded, o.WebsiteURL, o.CareersURL, o.LinkedInSlug,
+        (SELECT count(*) FROM JobApplications a WHERE a.OrganizationID = o.ID AND a.TrashedAt IS NULL) AS Applications,
+        (SELECT count(*) FROM JobApplications a WHERE a.OrganizationID = o.ID AND a.TrashedAt IS NULL AND a.Status IN ('Saved', 'Applied', 'Interviewing', 'Offer')) AS Active,
+        (SELECT count(*) FROM PersonOrganizations p WHERE p.OrganizationID = o.ID AND p.TrashedAt IS NULL AND p.PersonID IS NULL) AS JobsHeld,
+        (SELECT b.Key FROM JobBoards b WHERE lower(b.Company) = lower(o.Name) LIMIT 1) AS Board
+      FROM Organizations o LEFT JOIN Industries n ON n.ID = o.IndustryID
+      WHERE o.TrashedAt IS NULL AND (o.OrganizationType IN ('Company', 'Nonprofit', 'Government Agency')
+        OR EXISTS (SELECT 1 FROM JobApplications a WHERE a.OrganizationID = o.ID AND a.TrashedAt IS NULL)
+        OR EXISTS (SELECT 1 FROM PersonOrganizations p WHERE p.OrganizationID = o.ID AND p.TrashedAt IS NULL AND p.PersonID IS NULL))
+      ORDER BY Active > 0 DESC, o.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Organizations', 'Industries', 'JobApplications', 'PersonOrganizations', 'JobBoards'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.industries': {
+    sql: 'SELECT Key AS key, Name AS name FROM Industries WHERE TrashedAt IS NULL ORDER BY Name',
+    tables: ['Industries'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.references': {
+    sql: `SELECT w.Key AS key, p.Key AS ReferencePersonID, p.Name AS PersonName, p.LinkedInSlug,
+        (SELECT e.Email FROM PersonEmails e WHERE e.PersonID = p.ID AND e.TrashedAt IS NULL ORDER BY e.IsPrimary DESC LIMIT 1) AS Email,
+        (SELECT f.Phone FROM PersonPhones f WHERE f.PersonID = p.ID AND f.TrashedAt IS NULL ORDER BY f.IsPrimary DESC LIMIT 1) AS Phone,
+        w.Relationship, j.Key AS PersonOrganizationID, j.JobTitle, jo.Name AS JobOrg, w.PermissionDate, w.IsActive,
+        (SELECT count(*) FROM ApplicationReferences ar JOIN JobApplications a ON a.ID = ar.JobApplicationID WHERE ar.WorkReferenceID = w.ID AND ar.TrashedAt IS NULL AND a.TrashedAt IS NULL) AS Used
+      FROM WorkReferences w JOIN People p ON p.ID = w.ReferencePersonID LEFT JOIN PersonOrganizations j ON j.ID = w.PersonOrganizationID AND j.TrashedAt IS NULL LEFT JOIN Organizations jo ON jo.ID = j.OrganizationID
+      WHERE w.TrashedAt IS NULL AND w.PersonID IS NULL ORDER BY w.IsActive DESC, p.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['WorkReferences', 'People', 'PersonEmails', 'PersonPhones', 'PersonOrganizations', 'Organizations', 'ApplicationReferences', 'JobApplications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.referenceNames': {
+    sql: `SELECT w.Key AS key, p.Name AS name FROM WorkReferences w JOIN People p ON p.ID = w.ReferencePersonID WHERE w.TrashedAt IS NULL AND w.PersonID IS NULL AND w.IsActive = 1 ORDER BY p.Name COLLATE NOCASE`,
+    tables: ['WorkReferences', 'People'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'people.names': {
+    sql: 'SELECT Key AS key, Name AS name FROM People WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 20000',
+    tables: ['People'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.jobNames': {
+    sql: `SELECT p.Key AS key, coalesce(p.JobTitle || ', ', '') || o.Name || CASE WHEN p.Location IS NOT NULL THEN ' (' || p.Location || ')' WHEN p.WorkArrangement = 'Remote' THEN ' (Remote)' ELSE '' END AS name
+      FROM PersonOrganizations p JOIN Organizations o ON o.ID = p.OrganizationID
+      WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL ORDER BY p.EndDate IS NOT NULL, p.EndDate DESC, p.StartDate DESC`,
+    tables: ['PersonOrganizations', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.jobs': {
+    sql: `SELECT x.Key AS key, x.JobTitle, o.Key AS OrganizationID, o.Name AS OrgName, x.EmploymentType, x.WorkArrangement, x.Location, x.PlaceKey, x.StartDate, x.EndDate, x.Description,
+        s.Key AS SupervisorPersonID, s.Name AS SupervisorName, x.ReasonForLeaving,
+        (SELECT json_group_array(json_object('key', b.Key, 'name', b.Name)) FROM (SELECT Key, Name FROM Achievements b WHERE b.PersonOrganizationID = x.ID AND b.TrashedAt IS NULL AND b.AchievementType = 'Accomplishment' ORDER BY b.AchievedDate, b.CreatedAt) b) AS Bullets,
+        ${RES('PersonOrganizationID')}
+      FROM PersonOrganizations x JOIN Organizations o ON o.ID = x.OrganizationID LEFT JOIN People s ON s.ID = x.SupervisorPersonID
+      WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL ORDER BY x.EndDate IS NOT NULL, x.EndDate DESC, x.StartDate DESC`,
+    tables: ['PersonOrganizations', 'Organizations', 'People', 'Achievements', 'ResumeItems', 'Resumes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.skills': {
+    sql: `SELECT x.Key AS key, s.Key AS SkillID, s.Name AS SkillName, c.Name AS Category, x.Proficiency, x.YearsOfExperience, ${RES('PersonSkillID')}
+      FROM PersonSkills x JOIN Skills s ON s.ID = x.SkillID LEFT JOIN Skills c ON c.ID = s.ParentID
+      WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL
+      ORDER BY c.Name IS NULL, c.Name COLLATE NOCASE, CASE x.Proficiency WHEN 'Expert' THEN 0 WHEN 'Advanced' THEN 1 WHEN 'Intermediate' THEN 2 WHEN 'Beginner' THEN 3 ELSE 4 END, s.Name COLLATE NOCASE`,
+    tables: ['PersonSkills', 'Skills', 'ResumeItems', 'Resumes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.skillNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM Skills WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Skills'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.achievements': {
+    sql: `SELECT x.Key AS key, x.AchievementType, x.Name, x.Description, j.Key AS PersonOrganizationID, j.JobTitle, o.Name AS JobOrg, x.AchievedDate, x.URL, ${RES('AchievementID')}
+      FROM Achievements x LEFT JOIN PersonOrganizations j ON j.ID = x.PersonOrganizationID AND j.TrashedAt IS NULL LEFT JOIN Organizations o ON o.ID = j.OrganizationID
+      WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL ORDER BY x.AchievementType <> 'Accomplishment', j.StartDate DESC, x.AchievedDate IS NULL, x.AchievedDate DESC, x.CreatedAt LIMIT 5000`,
+    tables: ['Achievements', 'PersonOrganizations', 'Organizations', 'ResumeItems', 'Resumes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.certs': {
+    sql: `SELECT x.Key AS key, c.Key AS CertificationID, c.Name AS CertName, c.Abbreviation, o.Name AS Issuer, o.Key AS IssuerKey, x.Status, x.CredentialID, x.IssueDate, x.ExpirationDate, x.CredentialURL, ${RES('PersonCertificationID')}
+      FROM PersonCertifications x JOIN Certifications c ON c.ID = x.CertificationID JOIN Organizations o ON o.ID = c.IssuingOrganizationID
+      WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL ORDER BY x.Status = 'Expired', x.Status = 'In Progress', x.IssueDate DESC`,
+    tables: ['PersonCertifications', 'Certifications', 'Organizations', 'ResumeItems', 'Resumes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.certNames': {
+    sql: `SELECT c.Key AS key, c.Name || ' (' || o.Name || ')' AS name, c.Name AS cert, o.Name AS issuer FROM Certifications c JOIN Organizations o ON o.ID = c.IssuingOrganizationID WHERE c.TrashedAt IS NULL ORDER BY c.Name COLLATE NOCASE`,
+    tables: ['Certifications', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.resumes': {
+    sql: `SELECT x.Key AS key, x.Name, x.Summary, x.IsDefault, x.CreatedAt,
+        (SELECT count(*) FROM ResumeItems i WHERE i.ResumeID = x.ID AND i.TrashedAt IS NULL AND i.PersonOrganizationID IS NOT NULL) AS Jobs,
+        (SELECT count(*) FROM ResumeItems i WHERE i.ResumeID = x.ID AND i.TrashedAt IS NULL AND i.AchievementID IS NOT NULL) AS Achievements,
+        (SELECT count(*) FROM ResumeItems i WHERE i.ResumeID = x.ID AND i.TrashedAt IS NULL AND i.PersonSkillID IS NOT NULL) AS Skills,
+        (SELECT count(*) FROM ResumeItems i WHERE i.ResumeID = x.ID AND i.TrashedAt IS NULL AND i.PersonCertificationID IS NOT NULL) AS Certs,
+        (SELECT count(*) FROM ResumeItems i WHERE i.ResumeID = x.ID AND i.TrashedAt IS NULL AND i.PersonEducationID IS NOT NULL) AS Schools,
+        (SELECT count(*) FROM JobApplications a WHERE a.ResumeID = x.ID AND a.TrashedAt IS NULL) AS Sent
+      FROM Resumes x WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL ORDER BY x.IsDefault DESC, x.Name COLLATE NOCASE`,
+    tables: ['Resumes', 'ResumeItems', 'JobApplications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.names': {
+    sql: 'SELECT Key AS key, Name AS name FROM Resumes WHERE TrashedAt IS NULL AND PersonID IS NULL ORDER BY IsDefault DESC, Name COLLATE NOCASE',
+    tables: ['Resumes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.letters': {
+    sql: `SELECT x.Key AS key, x.Name, x.Content, x.CreatedAt, (SELECT count(*) FROM JobApplications a WHERE a.CoverLetterID = x.ID AND a.TrashedAt IS NULL) AS Sent
+      FROM CoverLetters x WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL ORDER BY x.Name COLLATE NOCASE`,
+    tables: ['CoverLetters', 'JobApplications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.letterNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM CoverLetters WHERE TrashedAt IS NULL AND PersonID IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['CoverLetters'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // A résumé version's entries, for its page: each with its kind and what it says.
+  // Every entry a résumé can hold, for "Start with everything": kind and key.
+  'resume.entries': {
+    sql: `SELECT 'PersonOrganizationID' AS name, Key AS key FROM PersonOrganizations WHERE TrashedAt IS NULL AND PersonID IS NULL
+      UNION ALL SELECT 'PersonSkillID', Key FROM PersonSkills WHERE TrashedAt IS NULL AND PersonID IS NULL
+      UNION ALL SELECT 'AchievementID', Key FROM Achievements WHERE TrashedAt IS NULL AND PersonID IS NULL
+      UNION ALL SELECT 'PersonCertificationID', Key FROM PersonCertifications WHERE TrashedAt IS NULL AND PersonID IS NULL AND Status <> 'Expired'
+      UNION ALL SELECT 'PersonEducationID', Key FROM PersonEducation WHERE TrashedAt IS NULL AND PersonID IS NULL`,
+    tables: ['PersonOrganizations', 'PersonSkills', 'Achievements', 'PersonCertifications', 'PersonEducation'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.items': {
+    sql: `SELECT i.Key AS key, i.SortOrder, i.CustomText,
+        j.Key AS jobKey, a.Key AS achievementKey, k.Key AS skillKey, c.Key AS certKey, e.Key AS schoolKey
+      FROM ResumeItems i JOIN Resumes r ON r.ID = i.ResumeID
+        LEFT JOIN PersonOrganizations j ON j.ID = i.PersonOrganizationID AND j.TrashedAt IS NULL LEFT JOIN Achievements a ON a.ID = i.AchievementID AND a.TrashedAt IS NULL
+        LEFT JOIN PersonSkills k ON k.ID = i.PersonSkillID AND k.TrashedAt IS NULL LEFT JOIN PersonCertifications c ON c.ID = i.PersonCertificationID AND c.TrashedAt IS NULL
+        LEFT JOIN PersonEducation e ON e.ID = i.PersonEducationID AND e.TrashedAt IS NULL
+      WHERE r.Key = ?1 AND i.TrashedAt IS NULL ORDER BY i.SortOrder, i.CreatedAt`,
+    tables: ['ResumeItems', 'Resumes', 'PersonOrganizations', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonEducation'],
+    bind: (/** @type {{ resume: string }} */ p) => [p.resume],
+    shape: 'rows',
+  },
   'career.certNames': {
     sql: 'SELECT Key AS key FROM Certifications WHERE TrashedAt IS NULL',
     tables: ['Certifications'],
@@ -3878,9 +4088,9 @@ export const QUERIES = {
     shape: 'rows',
   },
   'changed.jobs': {
-    sql: `SELECT Key AS key, JobTitle AS title, Company AS company, Status AS stage, StatusAt AS at
-      FROM JobApplications WHERE StatusAt >= ?1 ORDER BY StatusAt DESC LIMIT 50`,
-    tables: ['JobApplications'],
+    sql: `SELECT a.Key AS key, a.JobTitle AS title, o.Name AS company, a.Status AS stage, a.StatusAt AS at
+      FROM JobApplications a JOIN Organizations o ON o.ID = a.OrganizationID WHERE a.TrashedAt IS NULL AND a.StatusAt >= ?1 ORDER BY a.StatusAt DESC LIMIT 50`,
+    tables: ['JobApplications', 'Organizations'],
     bind: (p) => [p.since ?? 0],
     shape: 'rows',
   },

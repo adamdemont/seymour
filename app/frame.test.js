@@ -3640,101 +3640,170 @@ test('Weather (December 11): off until turned on; a place found by name goes int
   assert.deepEqual(errors, []);
 });
 
-test('Jobs (December 11): off until turned on; follow a company by its board link, search its jobs, track one and move it along with a next step; add one by hand; export; stop following', { skip, timeout: 120_000 }, async () => {
-  const { page, errors } = await open('/jobs');
-  // Every module is on from the start (December 16).
+test('Jobs (December 16): an application by hand, moved along with Undo; a company followed and a job tracked from Openings; a watched search and the job sites; an interview with its people and questions; Practice; a reference; rows pasted in and undone; export', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/jobs', { bypassCSP: true }); // bypassed only so axe can run
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  // Every module is on from the start (December 16); Jobs opens on Applications.
   await page.waitForSelector('.fr-panel a[data-section="jobs"]');
+  await page.waitForSelector('.fr-empty:has-text("No applications yet")');
+  // By hand: the organization typed by name is made once, pay is a range.
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an application' }).click();
+  let form = page.getByRole('dialog', { name: 'Add an application' });
+  await form.getByLabel('Job title').fill('Data Analyst');
+  await form.getByLabel('Organization', { exact: true }).fill('Harbor Health');
+  await form.getByLabel('Location', { exact: true }).fill('Tampa, FL');
+  await form.getByLabel('Pay from').fill('60000');
+  await form.getByLabel('Pay up to').fill('70000');
+  await form.getByLabel('Pay is').selectOption('Annual');
+  await form.getByRole('button', { name: 'Add an application' }).click();
+  await page.getByText('Added Data Analyst, Harbor Health (Tampa, FL).').waitFor();
+  const analyst = page.locator('.fr-records__card', { hasText: 'Data Analyst, Harbor Health (Tampa, FL)' });
+  await analyst.filter({ hasText: '$60,000–$70,000 a year' }).filter({ hasText: 'Saved' }).waitFor();
+  // I applied: Applied today, with Undo putting it back.
+  await analyst.getByRole('button', { name: 'I applied' }).click();
+  await analyst.filter({ hasText: /applied \w{3} \d+, \d{4}/ }).waitFor();
+  let [app] = await lib('jobs.applications');
+  assert.equal(app.Status, 'Applied');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('jobs.applications').then((r) => r[0].Status === 'Saved'));
+  await analyst.getByRole('button', { name: 'I applied' }).click();
+  await analyst.getByRole('button', { name: 'Next stage' }).click();
+  await analyst.filter({ hasText: 'Interviewing' }).waitFor();
+  [app] = await lib('jobs.applications');
+  assert.deepEqual(app.Status, 'Interviewing');
+  assert.ok(app.AppliedDate, 'the day you applied is kept');
+
+  // Questions: one they ask with an answer, one without; Practice shows one at a time.
+  await page.locator('.fr-modtabs a', { hasText: 'Questions' }).click();
+  for (const [q, a] of [['Tell me about a time you fixed a hard problem.', 'At Brightline I cut the queue in half.'], ['Why this job?', '']]) {
+    await page.getByRole('button', { name: 'Add a question' }).first().click();
+    form = page.getByRole('dialog', { name: 'Add a question' });
+    await form.getByLabel('Question', { exact: true }).fill(q);
+    if (a) await form.getByLabel('Your answer').fill(a);
+    await form.getByRole('button', { name: 'Add a question' }).click();
+    await page.locator('.fr-records__card', { hasText: q }).waitFor();
+  }
+  await page.locator('.fr-records__card', { hasText: 'Why this job?' }).filter({ hasText: 'No answer yet' }).waitFor();
+  await page.getByRole('button', { name: 'Practice' }).click();
+  const practice = page.getByRole('region', { name: 'Practice' });
+  await practice.locator('.fr-jobs__question').waitFor();
+  await practice.getByRole('button', { name: 'Show my answer' }).click();
+  await practice.locator('.fr-jobs__answer').waitFor();
+  await practice.getByRole('button', { name: 'Stop' }).click();
+
+  // An interview: two people typed by name, a question picked; done, then the thank-you.
+  await page.locator('.fr-modtabs a', { hasText: 'Applications' }).click();
+  await analyst.getByRole('button', { name: 'Add an interview' }).click();
+  form = page.getByRole('dialog', { name: 'Add an interview' });
+  const soon = await page.evaluate(() => { const d = new Date(Date.now() - 30 * 60_000); const p = (/** @type {number} */ n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; });
+  await form.getByLabel('When', { exact: true }).fill(soon);
+  await form.getByLabel('Kind of interview').selectOption('Video');
+  await form.getByLabel(/^Interviewers/).fill('Dana Reyes, Sam Okafor');
+  await form.getByLabel('Link to join').fill('meet.example.com/abc');
+  await form.getByLabel('Why this job?').check();
+  await form.getByRole('button', { name: 'Add an interview' }).click();
+  await page.getByText('Added Data Analyst, Harbor Health.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Interviews' }).click();
+  const interview = page.locator('.fr-records__card', { hasText: 'Data Analyst, Harbor Health' });
+  await interview.filter({ hasText: 'with Dana Reyes, Sam Okafor' }).filter({ hasText: '1 question asked' }).waitFor();
+  assert.equal(await interview.getByRole('link', { name: 'Join' }).getAttribute('href'), 'https://meet.example.com/abc');
+  assert.equal(await interview.getByRole('link', { name: 'Join' }).getAttribute('rel'), 'noopener noreferrer');
+  await interview.getByRole('button', { name: 'It’s done' }).click();
+  await interview.getByRole('button', { name: 'Thank-you sent' }).click();
+  await interview.filter({ hasText: /thank-you sent/i }).waitFor();
+  const people = await lib('people.names');
+  assert.deepEqual(people.map((/** @type {any} */ p) => p.name).sort(), ['Dana Reyes', 'Sam Okafor']);
+  const [iv] = await lib('jobs.interviews');
+  assert.equal(iv.Status, 'Completed');
+
+  // A reference: a new person with an email, given for the application.
+  await page.locator('.fr-modtabs a', { hasText: 'References' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a reference' }).click();
+  form = page.getByRole('dialog', { name: 'Add a reference' });
+  await form.getByLabel('Name', { exact: true }).fill('Jordan Lee');
+  await form.getByLabel('How you know them').selectOption('Manager');
+  await form.getByLabel('Email', { exact: true }).fill('Jordan@Example.com');
+  await form.getByRole('button', { name: 'Add a reference' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Jordan Lee' }).filter({ hasText: 'jordan@example.com' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Applications' }).click();
+  await analyst.getByRole('button', { name: 'Change', exact: true }).click();
+  form = page.getByRole('dialog', { name: /^Change/ });
+  await form.getByLabel('Jordan Lee').check();
+  await form.getByRole('button', { name: 'Save' }).click();
+  await analyst.filter({ hasText: 'references: Jordan Lee' }).waitFor();
+
+  // Openings: a link that isn't a board, then Acme's board; track a job, and it's an application.
+  await page.locator('.fr-modtabs a', { hasText: 'Openings' }).click();
   await page.waitForSelector('.fr-empty:has-text("Follow a company to see its open jobs")');
-  // Links that aren't a board, and a board that isn't there, say so.
   await page.fill('#jobs-link', 'https://example.com/careers');
   await page.getByRole('button', { name: 'Follow', exact: true }).click();
   await page.waitForSelector('.fr-wx__note:has-text("isn’t a Greenhouse, Lever, Ashby, SmartRecruiters or Workable jobs page")');
-  await page.fill('#jobs-link', 'https://job-boards.greenhouse.io/nobody');
-  await page.getByRole('button', { name: 'Follow', exact: true }).click();
-  await page.waitForSelector('.fr-wx__note:has-text("doesn’t exist")');
   await page.fill('#jobs-link', 'https://job-boards.greenhouse.io/acme/jobs/2');
   await page.getByRole('button', { name: 'Follow', exact: true }).click();
   await page.waitForSelector('.fr-jobs__job:has-text("Senior Engineer")');
-  const boards = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.boards'));
-  assert.deepEqual(boards.map((/** @type {any} */ b) => [b.company, b.ats, b.org]), [['Acme Rockets', 'greenhouse', 'acme']]);
   assert.equal(await page.locator('.fr-jobs__list > li').count(), 3);
-  // Search: words, a place (remote jobs count), remote only, posted within.
   await page.getByLabel('Job title or words').fill('engineer');
-  await page.waitForSelector('.fr-hint:has-text("2 of 3 open jobs")');
-  await page.getByLabel('Where').fill('austin');
   await page.waitForSelector('.fr-hint:has-text("2 of 3 open jobs")');
   await page.getByLabel('Remote only').check();
-  await page.waitForSelector('.fr-hint:has-text("0 of 3 open jobs")');
-  await page.getByLabel('Where').fill('');
   await page.waitForSelector('.fr-hint:has-text("1 of 3 open jobs")');
   await page.getByLabel('Remote only').uncheck();
-  await page.getByLabel('Job title or words').fill('');
-  await page.getByLabel('Posted').selectOption('7');
-  await page.waitForSelector('.fr-hint:has-text("2 of 3 open jobs")');
   assert.equal(await page.locator('.fr-jobs__title a[target="_blank"]').first().getAttribute('rel'), 'noopener noreferrer');
-  // Watch a search: the jobs there now are already seen; a new one is told once, and kept on it.
-  await page.getByLabel('Posted').selectOption('0');
-  await page.getByLabel('Job title or words').fill('engineer');
-  await page.waitForSelector('.fr-hint:has-text("2 of 3 open jobs")');
   await page.getByRole('button', { name: 'Tell me about new jobs like these' }).click();
-  await page.waitForSelector('.fr-jobs__watch:has-text("You’ll hear about new jobs like these.")');
-  await page.waitForSelector('.fr-jobs__searches li:has-text("engineer"):has-text("Nothing new yet")');
-  await page.evaluate(() => /** @type {any} */ (window).seymour.checkJobSearches());
-  await page.waitForSelector('.fr-jobs__searches li:has-text("Nothing new yet")');
-  site.moreJobs = true;
-  await page.evaluate(() => /** @type {any} */ (window).seymour.checkJobSearches());
-  await page.waitForSelector('.fr-jobs__searches li:has-text("1 new since you saved it")');
-  await page.waitForSelector('.fr-jobs__hits a[target="_blank"]:has-text("Staff Engineer")');
-  await page.evaluate(() => /** @type {any} */ (window).seymour.checkJobSearches());
-  const [search] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.searches'));
-  assert.equal(JSON.parse(search.hits).length, 1, 'told once');
-  assert.deepEqual(JSON.parse(search.query), { q: 'engineer', where: '', remote: false, board: null });
-  site.moreJobs = false;
-  // Searches, its own tab: choosing one opens Openings with it filled in.
-  await page.locator('.fr-modtabs a', { hasText: 'Searches' }).click();
-  await page.locator('.fr-jobs__searches li', { hasText: '1 new since you saved it' }).getByRole('button', { name: 'engineer' }).click();
-  await page.waitForURL(/\/jobs$/);
-  assert.equal(await page.getByLabel('Job title or words').inputValue(), 'engineer');
-  await page.getByLabel('Job title or words').fill('');
-  // Track one: it shows its stage there, and in Applications.
+  await page.waitForSelector('.fr-toast:has-text("Seymour will tell you about new jobs for “engineer”")');
   await page.getByRole('button', { name: 'Track Senior Engineer' }).click();
   await page.waitForSelector('.fr-jobs__job:has-text("Senior Engineer") a.fr-chip:has-text("Saved")');
   await page.locator('.fr-modtabs a', { hasText: 'Applications' }).click();
-  await page.waitForSelector('.fr-jobs__mine:has-text("Senior Engineer")');
-  await page.getByLabel('Where “Senior Engineer” stands').selectOption('Applied');
-  await page.waitForSelector('.fr-jobs__mine .fr-setrow__help:has-text("applied")');
-  await page.getByLabel('Where “Senior Engineer” stands').selectOption('Interviewing');
-  await page.locator('.fr-jobs__mine summary').click();
-  await page.locator('.fr-jobs__mine').getByLabel('Next step', { exact: true }).fill('Phone screen');
-  await page.locator('.fr-jobs__mine').getByLabel('On', { exact: true }).fill('2030-01-05');
-  await page.locator('.fr-jobs__mine').getByLabel('Notes').fill('Ask about the team');
-  await page.locator('.fr-jobs__mine').getByRole('button', { name: 'Save', exact: true }).click();
-  await page.waitForSelector('.fr-jobs__next:has-text("Phone screen")');
-  await page.waitForSelector('.fr-jobs__history li:has-text("Interviewing")');
-  let [job] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.tracked'));
-  assert.equal(job.stage, 'Interviewing');
-  assert.ok(job.appliedAt, 'the day you applied is kept');
-  assert.deepEqual(JSON.parse(job.statuses).map((/** @type {any} */ h) => h.stage), ['Saved', 'Applied', 'Interviewing']);
-  assert.equal(job.notes, 'Ask about the team');
-  assert.equal(job.boardJob, 'greenhouse:acme:2');
-  // Add one found elsewhere, already applied.
-  await page.getByRole('button', { name: 'Add a job' }).click();
-  await page.getByLabel('Job title').fill('Data Analyst');
-  await page.getByLabel('Company', { exact: true }).fill('Harbor Health');
-  await page.getByLabel('Where it stands').selectOption('Applied');
-  await page.getByRole('button', { name: 'Add job' }).click();
-  await page.waitForSelector('.fr-jobs__mine:has-text("Data Analyst")');
-  assert.equal((await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.tracked'))).length, 2);
-  // Export.
-  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export as spreadsheet (CSV)' }).click()]);
-  assert.match(file.suggestedFilename(), /^seymour-jobs-\d{4}-\d{2}-\d{2}\.csv$/);
-  // Stop following: tracked jobs stay.
-  await page.locator('.fr-modtabs a', { hasText: 'Organizations' }).click();
-  await page.getByRole('button', { name: 'Stop following' }).click();
-  await page.getByRole('button', { name: /^Stop following Acme Rockets/ }).click();
-  await page.waitForSelector('.fr-empty:has-text("Follow a company to see its open jobs")');
-  assert.equal((await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.tracked'))).length, 2);
-  assert.deepEqual(errors.filter((e) => !/^Failed to load resource.*404/.test(e)), [], 'only the board that isn’t there');
+  await page.locator('.fr-records__card', { hasText: 'Senior Engineer, Acme Rockets' }).filter({ hasText: '$150K – $180K' }).waitFor();
+  // Its place matched with Find, so the Places page can show it.
+  await page.locator('.fr-records__card', { hasText: 'Senior Engineer, Acme Rockets' }).getByRole('button', { name: 'Change', exact: true }).click();
+  form = page.getByRole('dialog', { name: /^Change/ });
+  await form.getByLabel('Location', { exact: true }).fill('Asheville');
+  await form.getByRole('button', { name: 'Find' }).click();
+  await form.getByRole('group', { name: 'Places that match' }).getByRole('button', { name: 'Asheville, North Carolina, US' }).click();
+  await form.getByRole('button', { name: 'Matched' }).waitFor();
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Senior Engineer, Acme Rockets (Asheville, North Carolina, US)' }).waitFor();
+  assert.equal((await lib('jobs.applications')).find((/** @type {any} */ a) => a.JobTitle === 'Senior Engineer').PlaceKey, 'locality:gn4453066');
+
+  // Searches: the watched search, and any search on the big job sites, in new tabs.
+  await page.locator('.fr-modtabs a', { hasText: 'Searches' }).click();
+  await page.waitForSelector('.fr-jobs__searches li:has-text("engineer"):has-text("Nothing new yet")');
+  site.moreJobs = true;
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkJobSearches());
+  await page.waitForSelector('.fr-jobs__searches li:has-text("1 new since you saved it")');
+  site.moreJobs = false;
+  const sites = page.getByRole('search', { name: 'Search the job sites' });
+  await sites.getByLabel('Job title or words').fill('data analyst');
+  await sites.getByLabel('Where').fill('Tampa, FL');
+  const indeed = sites.getByRole('link', { name: 'Indeed' });
+  assert.equal(await indeed.getAttribute('href'), 'https://www.indeed.com/jobs?q=data%20analyst&l=Tampa%2C%20FL');
+  assert.equal(await indeed.getAttribute('rel'), 'noopener noreferrer');
+  assert.ok(await sites.locator('a[target="_blank"]').count() >= 15, 'every job site');
+
+  // Rows pasted from a spreadsheet: columns matched by name, one row with no title skipped; Undo takes them out.
+  await page.locator('.fr-modtabs a', { hasText: 'Applications' }).click();
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  form = page.getByRole('dialog', { name: 'Import into Applications' });
+  await form.getByLabel('Or paste rows').fill('Job Title\tCompany\tDate Applied\tJob Compensation\tStatus\nSupport Engineer\tBrightline\t3/5/2026\t$25 - $30 an hour\tApplied\nQA Tester\tHarbor Health\t2026-04-01\t\tInterviewing\n\tNobody\t2026-04-02\t\tApplied');
+  await form.getByRole('button', { name: 'Read these rows' }).click();
+  await form.getByText('2 rows are ready to add.').waitFor();
+  await form.getByText('1 row will be skipped. See why').waitFor();
+  await form.getByRole('button', { name: 'Add 2 rows' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added 2 rows to Applications.")');
+  const support = page.locator('.fr-records__card', { hasText: 'Support Engineer, Brightline' });
+  await support.filter({ hasText: '$25–$30 an hour' }).filter({ hasText: 'applied Mar 5, 2026' }).waitFor();
+  const orgs = await lib('career.orgs');
+  assert.deepEqual(orgs.map((/** @type {any} */ o) => o.name).sort(), ['Acme Rockets', 'Brightline', 'Harbor Health'], 'Harbor Health once');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('jobs.applications').then((r) => r.length === 2));
+  assert.equal(await support.count(), 0);
+  // Export: a spreadsheet of what's shown.
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export', exact: true }).click()]);
+  assert.match(file.suggestedFilename(), /^seymour-jobs-applications-\d{4}-\d{2}-\d{2}\.csv$/);
+  const csv = readFileSync(/** @type {string} */ (await file.path()), 'utf8');
+  assert.match(csv, /Data Analyst/);
+  assert.deepEqual(await axeFinds(page, 'Jobs'), []);
+  assert.deepEqual(errors, []);
 });
 
 test('Products (December 11): off until turned on; Amazon refused, a page without a price says so; a product tracked with its price, a target set, and a drop under it found by Check now', { skip, timeout: 120_000 }, async () => {
@@ -3891,65 +3960,119 @@ test('Lists (December 15): off until turned on; a checklist made with items, che
   assert.deepEqual(errors, []);
 });
 
-test('Résumé (December 15): off until turned on; a job as "Job title, Organization (Location)", a skill with its level, an achievement at that job, a certification, titles from Experience, and Copy as text', { skip, timeout: 120_000 }, async () => {
-  const { page, errors } = await open('/resume');
+test('Résumé (December 16): jobs as "Job title, Organization (Location)", a bullet at a job, a skill in a category, a certification kept to its last four, titles; a résumé with everything, printed and copied as text; a cover letter; a LinkedIn export brought in and undone', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/resume', { bypassCSP: true }); // bypassed only so axe can run
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
   // Every module is on from the start (December 16).
   await page.waitForSelector('.fr-panel a[data-section="resume"]');
   await page.waitForSelector('.fr-empty:has-text("No jobs yet")');
   const add = async (/** @type {string} */ title, /** @type {string} */ org, /** @type {string} */ where, /** @type {string} */ start, /** @type {string} */ end) => {
-    await page.getByRole('button', { name: 'Add a job' }).click();
+    await page.getByRole('button', { name: 'Add a job' }).first().click();
     const form = page.getByRole('dialog', { name: 'Add a job' });
     await form.getByLabel('Job title').fill(title);
-    await form.getByLabel('Organization').fill(org);
-    if (where === 'Remote') await form.getByRole('combobox', { name: /^Where you work/ }).selectOption('Remote'); // commons 1.19.0: Location reads "Remote", no place key
-    else await form.getByLabel('Location').fill(where);
+    await form.getByLabel('Organization', { exact: true }).fill(org);
+    if (where === 'Remote') await form.getByLabel('Where you worked').selectOption('Remote');
+    else await form.getByLabel('Location', { exact: true }).fill(where);
     await form.getByLabel('Started').fill(start);
-    if (end) await form.getByLabel('Ended').fill(end);
-    await form.getByLabel('What you did').fill('Kept 40 clinics online\nWrote the help center');
-    await form.getByRole('button', { name: 'Add it' }).click();
+    if (end) await form.getByLabel(/^Ended/).fill(end);
+    await form.getByRole('button', { name: 'Add a job' }).click();
   };
   await add('Support Engineer', 'Brightline', 'Tampa, FL', '2022-03', '');
-  await page.waitForSelector('.fr-resume__name:has-text("Support Engineer, Brightline (Tampa, FL)")');
+  const support = page.locator('.fr-records__card', { hasText: 'Support Engineer, Brightline (Tampa, FL)' });
+  await support.filter({ hasText: 'Now' }).waitFor();
   await add('Help Desk Analyst', 'Brightline', 'Remote', '2017-01', '2019-05');
-  await page.waitForSelector('.fr-resume__name:has-text("Help Desk Analyst, Brightline (Remote)")');
-  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('career.orgs').then((r) => r.length)), 1, 'one Brightline');
-  assert.equal(await page.locator('.fr-resume__points li').count(), 4);
+  await page.locator('.fr-records__card', { hasText: 'Help Desk Analyst, Brightline (Remote)' }).waitFor();
+  assert.equal((await lib('career.orgs')).length, 1, 'one Brightline');
+  // A bullet at a job, from the job's card.
+  await support.getByRole('button', { name: 'Add a bullet' }).click();
+  let form = page.getByRole('dialog', { name: 'Add an achievement' });
+  await form.getByLabel('What you did').fill('Kept 40 clinics online');
+  await form.getByRole('button', { name: 'Add an achievement' }).click();
+  await page.getByText('Added Kept 40 clinics online.').waitFor();
+  // A skill in a category.
   await page.locator('.fr-modtabs a', { hasText: 'Skills' }).click();
-  await page.getByRole('button', { name: 'Add a skill' }).click();
-  await page.getByRole('dialog', { name: 'Add a skill' }).getByLabel('Skill').fill('SQL');
-  await page.getByRole('dialog', { name: 'Add a skill' }).getByLabel('How well').selectOption('Advanced');
-  await page.getByRole('dialog', { name: 'Add a skill' }).getByRole('button', { name: 'Add it' }).click();
-  await page.waitForSelector('.fr-resume__skill:has-text("SQL")');
-  await page.getByLabel('How well you know SQL').selectOption('Expert');
-  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('career.skills').then((r) => r[0]?.level === 'Expert'));
-  await page.locator('.fr-modtabs a', { hasText: 'Achievements' }).click();
-  await page.getByRole('button', { name: 'Add an achievement' }).click();
-  const ach = page.getByRole('dialog', { name: 'Add an achievement' });
-  await ach.getByLabel('What you achieved').fill('Support hero of the year');
-  await ach.getByLabel('Kind').selectOption('Award');
-  await ach.getByRole('combobox', { name: /^Job/ }).selectOption({ label: 'Support Engineer, Brightline (Tampa, FL)' });
-  await ach.getByRole('button', { name: 'Add it' }).click();
-  await page.waitForSelector('.fr-resume__row:has-text("Support hero of the year"):has-text("Support Engineer, Brightline")');
-  await page.getByRole('button', { name: 'Add a certification' }).click();
-  const cert = page.getByRole('dialog', { name: 'Add a certification' });
-  await cert.getByLabel('Certification').fill('CompTIA A+');
-  await cert.getByLabel('Issued by').fill('CompTIA');
-  await cert.getByLabel('Expires (optional)').fill(new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10));
-  await cert.getByRole('button', { name: 'Add it' }).click();
-  await page.waitForSelector('.fr-resume__row:has-text("CompTIA A+") .fr-resume__soon');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a skill' }).click();
+  form = page.getByRole('dialog', { name: 'Add a skill' });
+  await form.getByLabel('Skill', { exact: true }).fill('SQL');
+  await form.getByLabel(/^Category/).fill('Data');
+  await form.getByLabel('Level').selectOption('Advanced');
+  await form.getByRole('button', { name: 'Add a skill' }).click();
+  await page.locator('.fr-records__card', { hasText: 'SQL' }).filter({ hasText: 'Data' }).waitFor();
+  // A certification: its full credential ID is never kept, only the last four.
+  await page.locator('.fr-modtabs a', { hasText: 'Certifications' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a certification' }).click();
+  form = page.getByRole('dialog', { name: 'Add a certification' });
+  await form.getByLabel('Certification', { exact: true }).fill('CompTIA A+');
+  await form.getByLabel(/^Issued by/).fill('CompTIA');
+  await form.getByLabel('Expires').fill(await page.evaluate(() => { const d = new Date(Date.now() + 60 * 86_400_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }));
+  await form.getByLabel(/^Credential ID/).fill('COMP001234567');
+  await form.getByRole('button', { name: 'Add a certification' }).click();
+  const cert = page.locator('.fr-records__card', { hasText: 'CompTIA A+' });
+  await cert.filter({ hasText: 'ID ending 4567' }).filter({ hasText: /Renew by/ }).waitFor();
+  const [c] = await lib('resume.certs');
+  assert.equal(c.CredentialID, '4567');
+  // Titles, from Experience.
   await page.locator('.fr-modtabs a', { hasText: 'Titles' }).click();
-  await page.waitForSelector('.fr-resume__row:has-text("Help Desk Analyst"):has-text("2017 to 2019")');
-  await page.waitForSelector('.fr-resume__row:has-text("Support Engineer"):has-text("2022 to now")');
+  await page.getByText('Help Desk Analyst').waitFor();
+  // A résumé with everything on it: printed, its contact kept, copied as text.
+  await page.locator('.fr-modtabs a', { hasText: 'Résumés' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a résumé' }).click();
+  form = page.getByRole('dialog', { name: 'Add a résumé' });
+  await form.getByLabel(/^Name/).fill('IT support');
+  assert.equal(await form.getByLabel(/^Start with everything on it/).isChecked(), true);
+  await form.getByRole('button', { name: 'Add a résumé' }).click();
+  const resume = page.locator('.fr-records__card', { hasText: 'IT support' });
+  await resume.filter({ hasText: '2 jobs, 1 achievement, 1 skill, 1 certification' }).filter({ hasText: 'Default' }).waitFor();
+  await resume.getByRole('link', { name: 'Open to print' }).click();
+  await page.waitForURL(/\/resume\/print\//);
+  await page.getByRole('heading', { name: 'Your name' }).waitFor();
+  await page.getByRole('button', { name: 'Your name and contact' }).click();
+  await page.getByLabel('Name', { exact: true }).fill('Alex Rivera');
+  await page.getByLabel('City and state').fill('Tampa, FL');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('heading', { name: 'Alex Rivera' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Résumé to print'), []);
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.getByRole('button', { name: 'Copy as text' }).click();
   await page.waitForSelector('.fr-toast:has-text("Copied your résumé")');
   const text = await page.evaluate(() => navigator.clipboard.readText());
-  assert.match(text, /^EXPERIENCE\n\nSupport Engineer, Brightline \(Tampa, FL\)\nMar 2022 to now\n• Kept 40 clinics online/);
-  assert.match(text, /SKILLS\nSQL/);
+  assert.match(text, /^Alex Rivera\nTampa, FL\n\nEXPERIENCE\n\nSupport Engineer, Brightline \(Tampa, FL\)\nMar 2022 to now\n• Kept 40 clinics online\n\nHelp Desk Analyst, Brightline \(Remote\)\nJan 2017 to May 2019\n/);
+  assert.match(text, /CERTIFICATIONS\nCompTIA A\+, CompTIA/);
+  assert.match(text, /SKILLS\nData: SQL\n$/);
+  // A cover letter, copied.
+  await page.goto(new URL('/resume/letters', page.url()).href);
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a cover letter' }).click();
+  form = page.getByRole('dialog', { name: 'Add a cover letter' });
+  await form.getByLabel('Name', { exact: true }).fill('Support roles');
+  await form.getByLabel(/^Letter/).fill('Dear hiring manager, I would love to be your {title} at {org}.');
+  await form.getByRole('button', { name: 'Add a cover letter' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Support roles' }).getByRole('button', { name: 'Copy' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Copied the letter.")');
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /your \{title\} at \{org\}/);
+  // LinkedIn's export: a job already here is skipped, a new one, a skill and a certification come in; Undo takes them out.
+  await page.locator('.fr-modtabs a', { hasText: 'Experience' }).click();
+  await page.getByRole('button', { name: 'Bring in LinkedIn' }).click();
+  form = page.getByRole('dialog', { name: 'Bring in your LinkedIn data' });
+  const zip = zipOf({
+    'Basic_LinkedInDataExport_12-16-2026/Positions.csv': 'Company Name,Title,Description,Location,Started On,Finished On\nBrightline,Support Engineer,,"Tampa, FL",Mar 2022,\nCoastal Clinic,IT Intern,Imaged laptops,"Sarasota, FL",Jun 2016,Dec 2016\n',
+    'Basic_LinkedInDataExport_12-16-2026/Skills.csv': 'Name\nSQL\nPowerShell\n',
+    'Basic_LinkedInDataExport_12-16-2026/Certifications.csv': 'Name,Url,Authority,Started On,Finished On,License Number\nNetwork+,https://verify.example/n,CompTIA,Jan 2024,,NP0009876\n',
+  });
+  await form.locator('input[type=file]').setInputFiles({ name: 'export.zip', mimeType: 'application/zip', buffer: Buffer.from(zip) });
+  await form.getByText('(1 here already)').first().waitFor();
+  await form.getByRole('button', { name: 'Add 3' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Brought in 3 entries from LinkedIn.")');
+  await page.locator('.fr-records__card', { hasText: 'IT Intern, Coastal Clinic (Sarasota, FL)' }).filter({ hasText: 'Imaged laptops' }).waitFor();
+  const certs = await lib('resume.certs');
+  assert.deepEqual(certs.map((/** @type {any} */ x) => [x.CertName, x.CredentialID]).sort(), [['CompTIA A+', '4567'], ['Network+', '9876']]);
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('resume.jobs').then((r) => r.length === 2));
+  assert.equal((await lib('resume.certs')).length, 1);
+  assert.deepEqual(await axeFinds(page, 'Résumé'), []);
   assert.deepEqual(errors, []);
 });
 
-test('Schools (December 15): off until turned on; a finished school and one in progress as "School (Location)", changed, and in Résumé\'s Copy as text', { skip, timeout: 120_000 }, async () => {
+test('Schools (December 15): a finished school and one in progress as "School (Location)", changed, and on a résumé copied as text', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/schools');
   // Every module is on from the start (December 16).
   await page.waitForSelector('.fr-panel a[data-section="schools"]');
@@ -3992,15 +4115,19 @@ test('Schools (December 15): off until turned on; a finished school and one in p
   await page.locator('.fr-modtabs a', { hasText: 'Events' }).click();
   await page.locator('.fr-records__card', { hasText: 'Alumni tech mixer' }).filter({ hasText: 'USF Events' }).waitFor();
   await page.locator('.fr-modtabs a', { hasText: 'Schools' }).click();
-  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('sections.on', ['schools', 'resume']));
   await page.goto(new URL('/resume', page.url()).href);
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.getByRole('button', { name: 'Add a job' }).waitFor();
-  await page.getByRole('button', { name: 'Add a job' }).click();
-  const form = page.getByRole('dialog', { name: 'Add a job' });
+  await page.getByRole('button', { name: 'Add a job' }).first().click();
+  let form = page.getByRole('dialog', { name: 'Add a job' });
   await form.getByLabel('Job title').fill('Support Engineer');
-  await form.getByLabel('Organization').fill('Brightline');
-  await form.getByRole('button', { name: 'Add it' }).click();
+  await form.getByLabel('Organization', { exact: true }).fill('Brightline');
+  await form.getByRole('button', { name: 'Add a job' }).click();
+  await page.locator('.fr-modtabs a', { hasText: 'Résumés' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a résumé' }).click();
+  form = page.getByRole('dialog', { name: 'Add a résumé' });
+  await form.getByLabel(/^Name/).fill('Everything');
+  await form.getByRole('button', { name: 'Add a résumé' }).click();
+  await page.getByRole('link', { name: 'Open to print' }).click();
   await page.getByRole('button', { name: 'Copy as text' }).click();
   await page.waitForSelector('.fr-toast:has-text("Copied your résumé")');
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^EXPERIENCE\n\nSupport Engineer, Brightline\n\nEDUCATION\n\nM\.S\. Cloud Computing, Western Governors University \(Online\)\nExpected Jun 2027\n\nB\.S\. Information Technology, University of South Florida \(Tampa, FL\)\nAug 2013 to May 2017\nCum laude/);

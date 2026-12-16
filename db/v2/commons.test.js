@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeDevice } from './testing.js';
 import { QUERIES } from './queries.js';
-import { addPlace, placeKey, placeRef, removePlace, addProduct, productChecked, removeProduct, addJobApplication, jobStage, removeJobApplication } from './store-more.js';
+import { addPlace, placeKey, placeRef, removePlace, addProduct, productChecked, removeProduct, addJobApplication, jobStage } from './store-more.js';
 
 const rows = (/** @type {any} */ d, /** @type {string} */ name) => { const q = /** @type {any} */ (QUERIES)[name]; return d.db.selectObjects(q.sql, q.bind({})); };
 const T = 1_800_000_000_000;
@@ -51,13 +51,11 @@ test('a tracked job\'s stages are rows', async () => {
   const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
   const job = addJobApplication({ title: 'Engineer', company: 'Acme', now: T });
   b.receive(a.make(job.changes));
-  let [j] = rows(b, 'jobs.tracked');
-  b.receive(a.make(jobStage(job.key, { appliedAt: null }, 'Applied', T + 10)));
-  [j] = rows(b, 'jobs.tracked');
-  assert.deepEqual(JSON.parse(j.statuses), [{ stage: 'Saved', at: T }, { stage: 'Applied', at: T + 10 }]);
-
-  b.receive(a.make(removeJobApplication(job.key)));
-  assert.equal(b.db.selectValue('SELECT count(*) FROM ApplicationStatusHistory'), 0, 'a job\'s stages go with it');
+  b.receive(a.make(jobStage(job.key, { appliedDate: null }, 'Applied', T + 10)));
+  const [j] = rows(b, 'jobs.applications');
+  assert.deepEqual(JSON.parse(j.Statuses), [{ stage: 'Saved', at: T }, { stage: 'Applied', at: T + 10 }]);
+  b.receive(a.make([{ o: 'del', t: 'JobApplications', k: job.key }]));
+  assert.equal(b.db.selectValue('SELECT count(*) FROM ApplicationStatusHistory'), 0, 'a job\'s stages go with it when it\'s deleted');
 });
 
 test('a template from commons\' TaskTemplates and TaskTemplateItems reads back as the form wants it', async () => {

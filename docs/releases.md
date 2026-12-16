@@ -6,6 +6,21 @@ done, then here.
 
 ## Modules: pick what Seymour keeps for you (December 16, 2026)
 
+- **Career, deeper**: Jobs has seven tabs. Applications follows each job from saved to offer
+  (I applied, Next stage, Not selected, all with Undo), with pay as a range, the résumé,
+  cover letter and references you sent, and the next step. Interviews keeps who, when, the
+  link to join, the questions they asked and the thank-you note. Questions is your bank of
+  answers, with Practice one question at a time. Organizations has the industry from the
+  standard list, size and careers page. References keeps who'll speak for you and how to reach
+  them. Openings and Searches keep the company boards you follow, and Searches also opens the
+  same search on sixteen job sites, from LinkedIn and Indeed to USAJOBS.
+- **Résumé, deeper**: Experience, Skills (with categories), Achievements, Certifications (last
+  four characters of an ID only), Titles, Résumés and Cover letters. Make a résumé for each
+  kind of job, then print it, save it as a PDF or copy it as text, with your name and contact
+  at the top. **Bring in LinkedIn** reads the data file LinkedIn emails you, on your device.
+- **Import and Export on every tab** of the newer modules: pick an Excel workbook or a .csv
+  file, or paste rows from a spreadsheet; columns match by name, you see the first rows before
+  anything is added, and one Undo takes it all back. Export gives a .csv of what's shown.
 - **A new way around**: the panel starts with Today, What changed, Search and Follow anything,
   then every module in its group, Career to Travel, A to Z. Every module starts on; Modules
   shows how many are on, with All, On and Off. A new library opens a short Setup (skip it any

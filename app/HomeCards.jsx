@@ -119,25 +119,30 @@ export function JobsCard() {
   const tracked = /** @type {any[] | undefined} */ (useQuery('jobs.tracked').result.value);
   if (!tracked) return null;
   const active = tracked.filter((j) => ACTIVE.includes(j.stage));
-  if (!active.length) return <p class="fr-wempty">{t('frame.home.card.noJobs')} <a href={href('/jobs')}>{t('frame.home.card.findJobs')}</a></p>;
+  if (!active.length) return <p class="fr-wempty">{t('frame.home.card.noJobs')} <a href={href('/jobs/openings')}>{t('frame.home.card.findJobs')}</a></p>;
   const now = Date.now();
   const job = (/** @type {any} */ j) => (j.location ? t('frame.home.card.jobAt', { title: j.title, org: j.company, where: j.location }) : t('frame.home.card.jobAtRemote', { title: j.title, org: j.company }));
-  const coming = active.filter((j) => j.nextAt && j.nextAt >= midnight(now)).sort((a, b) => a.nextAt - b.nextAt).slice(0, 2);
-  const waiting = active.filter((j) => j.stage === 'Applied' && j.appliedAt && now - j.appliedAt >= 7 * DAY && !coming.includes(j)).sort((a, b) => a.appliedAt - b.appliedAt).slice(0, 2);
+  // An interview, or a next step you set, still ahead today or later; then applications with no
+  // reply after a week.
+  const soonest = (/** @type {any} */ j) => Math.min(...[j.interviewAt, j.nextAt].filter((x) => x && x >= midnight(now)), Infinity);
+  const coming = active.filter((j) => soonest(j) !== Infinity).sort((a, b) => soonest(a) - soonest(b)).slice(0, 2);
+  const appliedMs = (/** @type {any} */ j) => (j.appliedDate && /^\d{4}-\d{2}-\d{2}$/.test(j.appliedDate) ? new Date(`${j.appliedDate}T09:00`).getTime() : null);
+  const waiting = active.filter((j) => j.stage === 'Applied' && appliedMs(j) && now - /** @type {number} */ (appliedMs(j)) >= 7 * DAY && !coming.includes(j))
+    .sort((a, b) => /** @type {number} */ (appliedMs(a)) - /** @type {number} */ (appliedMs(b))).slice(0, 2);
   const time = (/** @type {number} */ at) => new Intl.DateTimeFormat(getFormatLocale(), { hour: 'numeric', minute: '2-digit' }).format(new Date(at));
   return (
     <>
       <ul class="fr-wlist">
         {coming.map((j) => (
-          <li key={j.key} class="fr-wrow"><a href={href('/jobs/tracker')}>
+          <li key={j.key} class="fr-wrow"><a href={href(soonest(j) === j.interviewAt ? '/jobs/interviews' : '/jobs/applications')}>
             <span class="fr-wrow__title">{job(j)}</span>
-            <span class="fr-rows__meta">{`${j.nextStep || t(`frame.home.card.stage.${j.stage}`)} · ${dayWords(j.nextAt, now)} ${time(j.nextAt)}`}</span>
+            <span class="fr-rows__meta">{`${soonest(j) === j.interviewAt ? t('frame.home.card.interview') : j.nextStep || t(`frame.home.card.stage.${j.stage}`)} · ${dayWords(soonest(j), now)} ${time(soonest(j))}`}</span>
           </a></li>
         ))}
         {waiting.map((j) => (
-          <li key={j.key} class="fr-wrow"><a href={href('/jobs/tracker')}>
+          <li key={j.key} class="fr-wrow"><a href={href('/jobs/applications')}>
             <span class="fr-wrow__title">{job(j)}</span>
-            <span class="fr-rows__meta">{t('frame.home.card.noReply', { n: String(Math.floor((now - j.appliedAt) / DAY)) })}</span>
+            <span class="fr-rows__meta">{t('frame.home.card.noReply', { n: String(Math.floor((now - /** @type {number} */ (appliedMs(j))) / DAY)) })}</span>
           </a></li>
         ))}
       </ul>

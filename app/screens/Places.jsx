@@ -211,7 +211,7 @@ function Holidays({ list }) {
   );
 }
 
-const LINK = /** @type {Record<string, (key: string) => string>} */ ({ job: (k) => `/jobs/${k}`, search: () => '/jobs', work: () => '/resume/experience', school: () => '/schools', home: () => '/maintenance' });
+const LINK = /** @type {Record<string, (key: string) => string>} */ ({ job: () => '/jobs/applications', search: () => '/jobs/searches', work: () => '/resume/experience', school: () => '/schools', home: () => '/maintenance' });
 
 /** @param {{ rows: { kind: string, key: string, name: string, line: string | null }[] }} props */
 function Linked({ rows }) {

@@ -107,7 +107,7 @@ export function layout() {
 export function widgetPath(w) {
   if (w.type.startsWith('section-')) return `/${w.type.slice(8)}`;
   return ({
-    attention: '/needs-attention', continue: '/podcasts', trip: '/trips', forecast: '/weather', jobs: '/jobs/tracker', money: '/bills', picks: '/home', upnext: '/queue', tasks: '/tasks', coming: '/events', dates: '/modules', counts: '/home', newest: '/articles',
+    attention: '/needs-attention', continue: '/podcasts', trip: '/trips', forecast: '/weather', jobs: '/jobs/applications', money: '/bills', picks: '/home', upnext: '/queue', tasks: '/tasks', coming: '/events', dates: '/modules', counts: '/home', newest: '/articles',
     saved: '/saved', bytag: '/saved', people: '/people', onthisday: '/journal', journal: '/journal', notes: '/saved/notes', bycat: '/home', stats: '/articles', quickadd: '/home', minutes: '/home', car: '/car',
     countdown: '/events', bills: '/tasks', briefing: '/home',
   })[w.type] ?? '/home';

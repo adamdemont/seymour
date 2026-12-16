@@ -11,6 +11,8 @@ import { randomKey } from '../keys.js';
 const cut = (/** @type {unknown} */ v, /** @type {number} */ max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
 const date = (/** @type {unknown} */ d) => (typeof d === 'string' && /^\d{4}(-\d{2}(-\d{2})?)?$/.test(d) ? d : null);
 const https = (/** @type {unknown} */ u) => (typeof u === 'string' && /^https:\/\/\S+$/i.test(u.trim()) ? u.trim().slice(0, 2000) : null);
+/** A credential ID's last four characters only: the rest is never kept (CLAUDE.md, no secrets). @param {unknown} v */
+export const lastFour = (v) => (typeof v === 'string' && v.replace(/\s/g, '') ? v.replace(/\s/g, '').slice(-4) : null);
 const norm = (/** @type {string} */ s) => s.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
 
 /** An organization's key from its name: the same name on two devices is one row. @param {string} name */
@@ -102,7 +104,7 @@ export function addCertification(c, now) {
   /** @type {Change[]} */ const changes = [...issuer.changes];
   if (!c.certExists) changes.push({ o: 'put', t: 'Certifications', k: certKey, v: { IssuingOrganizationID: issuer.key, Name: name, Abbreviation: cut(c.abbreviation, 30), Status: 'Active', CreatedAt: now } });
   changes.push({ o: 'put', t: 'PersonCertifications', k: key, v: {
-    PersonID: null, CertificationID: certKey, Status: oneOf(CERT_STATUSES, c.status, 'Earned'), CredentialID: cut(c.credentialId, 120),
+    PersonID: null, CertificationID: certKey, Status: oneOf(CERT_STATUSES, c.status, 'Earned'), CredentialID: lastFour(c.credentialId),
     IssueDate: date(c.issued), ExpirationDate: date(c.expires), CredentialURL: https(c.url), CreatedAt: now,
   } });
   return { key, changes };

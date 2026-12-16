@@ -76,10 +76,11 @@ const BillsScreen = lazyScreen(() => import('./screens/Bills.jsx').then((m) => m
 const ContactsScreen = lazyScreen(() => import('./screens/Contacts.jsx').then((m) => m.ContactsScreen), ['contacts']);
 const CoursesScreen = lazyScreen(() => import('./screens/Courses.jsx').then((m) => m.CoursesScreen), ['courses']);
 const SchoolsScreen = lazyScreen(() => import('./screens/Schools.jsx').then((m) => m.SchoolsScreen), ['schools']);
-const ResumeScreen = lazyScreen(() => import('./screens/Resume.jsx').then((m) => m.ResumeScreen), ['resume']);
+const ResumeScreen = lazyScreen(() => import('./records/resume.jsx').then((m) => m.ResumeScreen), ['resume']);
+const ResumePrintScreen = lazyScreen(() => import('./records/ResumePrint.jsx').then((m) => m.ResumePrintScreen), ['resume']);
 const ListsScreen = lazyScreen(() => import('./screens/Lists.jsx').then((m) => m.ListsScreen), ['lists']);
 const ProductsScreen = lazyScreen(() => import('./screens/Products.jsx').then((m) => m.ProductsScreen), ['products']);
-const JobsScreen = lazyScreen(() => import('./screens/Jobs.jsx').then((m) => m.JobsScreen), ['jobs']);
+const JobsScreen = lazyScreen(() => import('./records/jobs.jsx').then((m) => m.JobsScreen), ['jobs', 'resume']);
 const WeatherScreen = lazyScreen(() => import('./screens/Weather.jsx').then((m) => m.WeatherScreen), ['weather', 'watches']);
 const WatchesScreen = lazyScreen(() => import('./screens/Watches.jsx').then((m) => m.WatchesScreen), ['watches']);
 const TrashScreen = lazyScreen(() => import('./screens/Trash.jsx').then((m) => m.TrashScreen));
@@ -338,6 +339,7 @@ function Screen() {
     case 'products': return <ProductsScreen />;
     case 'lists': return <ListsScreen />;
     case 'resume': return <ResumeScreen />;
+    case 'resumePrint': return <ResumePrintScreen />;
     case 'schools': return <SchoolsScreen />;
     case 'courses': return <CoursesScreen />;
     case 'contacts': return <ContactsScreen />;

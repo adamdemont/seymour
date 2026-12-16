@@ -245,3 +245,15 @@ no Refill by, the form works out Refill by), and the new rules as CHECKs, since 
 columns now, so none of Seymour's tables has a column of its own beside commons'. Workouts and SleepLog already let
 `PersonID` be empty. `GamingPlatformID` is left out until GamingPlatforms is copied, and PostalCodeDistricts isn't
 copied: Places reads districts from the places API.
+
+### December 16: Career (Jobs and Résumé, commons 1.23.0)
+
+Interviews, InterviewParticipants, InterviewQuestions, InterviewQuestionsAsked, WorkReferences,
+ApplicationReferences, Resumes, ResumeItems, CoverLetters, Industries, PersonEmails and PersonPhones, adapted as
+usual. Industries isn't seeded into every library: the NAICS list ships as a static file (`core/industries.json`,
+made by `scripts/industries.mjs` from commons' seed) and a row keyed `industry:<code>` is made the first time an
+organization picks one. `PersonCertifications.CredentialID` keeps its last four characters only. Seymour's own
+columns, asked of commons: `JobApplications.ExperienceLevel` and `Schedule` (the posting's), `InterviewQuestions.AskedBy`
+(a question they ask you, or one you ask them), `PersonOrganizations.SupervisorPersonID` and `ReasonForLeaving`
+(asked on applications). Also asked: an organization size range (LinkedIn's bands, such as 51-200) and a CHECK on
+`Organizations.OrganizationType`. Library format 29.

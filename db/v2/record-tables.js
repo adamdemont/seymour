@@ -8,6 +8,58 @@ const { T, L, C, D, DT, P, W, N, M, B, U, R } = F;
 
 /** @type {Record<string, import('./records.js').TableSpec>} */
 export const TABLES = {
+  // Jobs and Résumé (Career; December 16, commons 1.23.0 and Adam's career workbook). A job reads
+  // "Job title, Organization (Location)". Pay is a range with its period; a credential ID keeps
+  // its last four characters only. ExperienceLevel, Schedule, AskedBy, SupervisorPersonID and
+  // ReasonForLeaving are Seymour's own columns (asked of commons).
+  JobApplications: { name: 'JobTitle', fields: {
+    JobTitle: T(200, { required: true }), OrganizationID: R('Organizations', { required: true }), Location: T(120), PlaceKey: T(200), WorkArrangement: C(['On-site', 'Hybrid', 'Remote']),
+    EmploymentType: C(['Full-time', 'Part-time', 'Contract', 'Internship', 'Freelance']), ExperienceLevel: C(['Internship', 'Entry level', 'Associate', 'Mid-Senior level', 'Director', 'Executive']),
+    Schedule: T(120), SalaryMin: M, SalaryMax: M, SalaryPeriod: C(['Hourly', 'Annual']), JobURL: U, JobDescription: L(20000),
+    Source: C(['Job Board', 'Company Website', 'Referral', 'Recruiter', 'Networking', 'Other']), ResumeID: R('Resumes'), CoverLetterID: R('CoverLetters'),
+    Priority: C(['Low', 'Medium', 'High'], { required: true }), Status: C(['Saved', 'Applied', 'Interviewing', 'Offer', 'Accepted', 'Declined', 'Rejected', 'Withdrawn'], { required: true }),
+    ApplicationDeadline: D, AppliedDate: D, ClosedDate: D, ClosedReason: C(['Accepted', 'Declined', 'Rejected', 'Position Filled', 'No Response', 'Withdrew']),
+    NextStep: T(300), NextAt: DT, Notes: L(10000),
+  } },
+  Interviews: { name: 'InterviewType', fields: {
+    JobApplicationID: R('JobApplications', { required: true }), InterviewType: C(['Phone Screen', 'Video', 'On-site', 'Technical', 'Panel', 'Final']),
+    // commons' Cancelled (its API's spelling), shown as Canceled
+    Status: C(['Scheduled', 'Completed', 'Cancelled', 'Rescheduled'], { required: true }), ScheduledAt: { ...DT, required: true }, DurationMinutes: W(1, 1440), // (its API's spelling)
+    MeetingURL: U, ThankYouSentAt: DT, SelfRating: W(1, 5), Notes: L(10000),
+  } },
+  InterviewQuestions: { name: 'Question', fields: {
+    QuestionType: C(['General', 'Behavioral', 'Situational', 'Technical', 'Company-specific']), AskedBy: C(['Interviewer', 'Me'], { required: true }),
+    Question: T(500, { required: true }), PreparedAnswer: L(10000), SkillID: R('Skills'), OrganizationID: R('Organizations'),
+  } },
+  Organizations: { name: 'Name', fields: {
+    Name: T(200, { required: true }), OrganizationType: C(['Company', 'Nonprofit', 'Government Agency', 'School', 'University', 'Other']), IndustryID: R('Industries'),
+    EmployeeCount: W(1, 10_000_000), YearFounded: W(1000, 2200), WebsiteURL: U, CareersURL: U, LinkedInSlug: T(100),
+  } },
+  WorkReferences: { name: 'Relationship', fields: {
+    ReferencePersonID: R('People', { required: true }), Relationship: C(['Manager', 'Coworker', 'Direct Report', 'Client', 'Professor', 'Other']),
+    PersonOrganizationID: R('PersonOrganizations'), PermissionDate: P, IsActive: B,
+  } },
+  PersonOrganizations: { name: 'JobTitle', fields: {
+    JobTitle: T(200, { required: true }), OrganizationID: R('Organizations', { required: true }), EmploymentType: C(['Full-time', 'Part-time', 'Contract', 'Internship', 'Freelance', 'Volunteer']),
+    WorkArrangement: C(['On-site', 'Hybrid', 'Remote']), Location: T(120), PlaceKey: T(200), StartDate: P, EndDate: P, Description: L(10000), SupervisorPersonID: R('People'), ReasonForLeaving: T(300),
+  } },
+  PersonSkills: { name: 'SkillID', fields: {
+    SkillID: R('Skills', { required: true }), Proficiency: C(['Beginner', 'Intermediate', 'Advanced', 'Expert']), YearsOfExperience: N(0, 80),
+  } },
+  Achievements: { name: 'Name', fields: {
+    AchievementType: C(['Accomplishment', 'Award', 'Project', 'Publication', 'Patent'], { required: true }), Name: T(500, { required: true }), Description: L(4000),
+    PersonOrganizationID: R('PersonOrganizations'), AchievedDate: P, URL: U,
+  } },
+  PersonCertifications: { name: 'CertificationID', fields: {
+    CertificationID: R('Certifications', { required: true }), Status: C(['In Progress', 'Earned', 'Expired'], { required: true }),
+    CredentialID: T(4, { last4: true }), IssueDate: P, ExpirationDate: D, CredentialURL: U,
+  } },
+  Resumes: { name: 'Name', fields: {
+    Name: T(120, { required: true }), Summary: L(2000), IsDefault: B,
+  } },
+  CoverLetters: { name: 'Name', fields: {
+    Name: T(120, { required: true }), Content: L(20000),
+  } },
   // Pets (Home)
   Pets: { name: 'Name', fields: {
     Name: T(100, { required: true }), Species: C(['Dog', 'Cat', 'Bird', 'Fish', 'Rabbit', 'Reptile', 'Horse', 'Other'], { required: true }), Breed: T(100),

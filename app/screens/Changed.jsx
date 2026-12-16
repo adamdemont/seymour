@@ -48,7 +48,7 @@ export function useChanges(since) {
     })),
     ...jobs.map((j) => ({
       key: `job:${j.key}`, at: j.at, group: 'career', icon: 'jobs', module: t('frame.section.jobs'),
-      title: t('frame.mod.changed.job', { title: j.title, company: j.company || '…', stage: t(`frame.jobs.stage.${j.stage}`) }), meta: '', to: `/jobs/${j.key}`, open: t('frame.mod.open'),
+      title: t('frame.mod.changed.job', { title: j.title, company: j.company || '…', stage: t(`frame.jobs.stage.${j.stage}`) }), meta: '', to: '/jobs/applications', open: t('frame.mod.open'),
     })),
     ...posts.map((p) => ({
       key: `posts:${p.section}`, at: p.at, group: moduleOfSection(p.section)?.group ?? 'news', icon: p.section, module: t(`frame.section.${p.section}`),
