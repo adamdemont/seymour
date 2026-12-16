@@ -58,6 +58,34 @@ export interface AchievementsRow {
   UpdatedAt: number;
 }
 
+/** Airports. */
+export interface AirportsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** IATA, e.g. JFK. */
+  Code: string;
+  ICAOCode: string | null;
+  Name: string;
+  /** IANA. */
+  TimeZone: string;
+  Latitude: number | null;
+  Longitude: number | null;
+  /** ISO 3166-1 alpha-2. */
+  CountryCode: string | null;
+  /** State or province name. */
+  Region: string | null;
+  /** City served, as text (LocalityID links it when the app has places). */
+  City: string | null;
+  ElevationFeet: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Appliances. Major appliances and systems (HVAC, water heater). */
 export interface AppliancesRow {
   ID: number;
@@ -657,6 +685,41 @@ export interface FeedsRow {
   BackCatalogCursor: string | null;
 }
 
+/** FlightSegments. Each leg of a flight reservation. */
+export interface FlightSegmentsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Reservations. */
+  ReservationID: number;
+  SortOrder: number;
+  /** Links to Organizations. */
+  AirlineOrganizationID: number | null;
+  /** e.g. UA 123. */
+  FlightNumber: string | null;
+  /** Links to Airports. */
+  DepartureAirportID: number;
+  /** Links to Airports. */
+  ArrivalAirportID: number;
+  /** UTC milliseconds since 1970. */
+  DepartureAt: number;
+  /** UTC milliseconds since 1970. */
+  ArrivalAt: number;
+  DepartureTerminal: string | null;
+  /** Options: Economy, Premium Economy, Business, First. */
+  CabinClass: string | null;
+  /** e.g. 12A, 12B. */
+  Seats: string | null;
+  /** Options: Scheduled, Delayed, Departed, Arrived, Cancelled. */
+  Status: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** FoodLog. Nutrition = the food's nutrients × Servings. */
 export interface FoodLogRow {
   ID: number;
@@ -1061,6 +1124,36 @@ export interface InterestsRow {
 export interface ItemOutLinksRow {
   PostID: number;
   URLKey: string;
+}
+
+/** ItineraryItems. */
+export interface ItineraryItemsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Trips. */
+  TripID: number;
+  /** Links to Reservations. */
+  ReservationID: number | null;
+  Name: string;
+  /** Options: Activity, Sightseeing, Meal, Transport, Meeting, Free Time, Other. */
+  ItemType: string | null;
+  /** UTC milliseconds since 1970. */
+  StartAt: number | null;
+  /** UTC milliseconds since 1970. */
+  EndAt: number | null;
+  TimeZone: string | null;
+  Cost: number | null;
+  CurrencyCode: string | null;
+  URL: string | null;
+  SortOrder: number | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
 }
 
 /** JobApplications. */
@@ -1574,6 +1667,30 @@ export interface OrganizationsRow {
   OrganizationType: string | null;
   /** Page address. Never changes once published. */
   Slug: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** PackingItems. */
+export interface PackingItemsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Trips. */
+  TripID: number;
+  /** Links to People. Whose bag. */
+  PersonID: number | null;
+  Name: string;
+  /** Options: Clothing, Toiletries, Electronics, Documents, Medication, Other. */
+  Category: string | null;
+  Quantity: number;
+  /** 0 or 1. */
+  IsPacked: number;
+  SortOrder: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -2436,6 +2553,49 @@ export interface RequestsRow {
   Note: string | null;
 }
 
+/** Reservations. Confirmation codes are private to the trip's user. */
+export interface ReservationsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Trips. */
+  TripID: number | null;
+  /** Options: Flight, Lodging, Car Rental, Train, Bus, Ferry, Cruise, Tour, Restaurant, Event, Other. */
+  ReservationType: string;
+  Name: string;
+  /** Links to Organizations. */
+  ProviderOrganizationID: number | null;
+  /** Links to Organizations. */
+  BookedViaOrganizationID: number | null;
+  ConfirmationCode: string | null;
+  /** Options: Pending, Confirmed, Cancelled, Completed. */
+  Status: string;
+  /** UTC milliseconds since 1970. */
+  StartAt: number | null;
+  StartTimeZone: string | null;
+  /** UTC milliseconds since 1970. */
+  EndAt: number | null;
+  EndTimeZone: string | null;
+  PartySize: number | null;
+  /** Room type, car class, cabin. */
+  Details: string | null;
+  Cost: number | null;
+  CurrencyCode: string | null;
+  /** 0 or 1. */
+  IsPaid: number;
+  /** UTC milliseconds since 1970. */
+  CancellationDeadline: number | null;
+  BookingURL: string | null;
+  DocumentURL: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** SavedPlaces. A person's named spots (Home, Work, Mom's) for weather, travel and local features. */
 export interface SavedPlacesRow {
   ID: number;
@@ -3083,6 +3243,34 @@ export interface TransactionsRow {
   UpdatedAt: number;
 }
 
+/** Trips. Deleting a trip deletes its travelers, destinations, itinerary and packing items. */
+export interface TripsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** e.g. Italy 2027. */
+  Name: string;
+  Description: string | null;
+  /** Options: Leisure, Business, Family, Event, Other. */
+  Purpose: string | null;
+  /** Options: Planning, Booked, In Progress, Completed, Cancelled. */
+  Status: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  StartDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  EndDate: string | null;
+  EstimatedCost: number | null;
+  CurrencyCode: string | null;
+  CoverImageURL: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** UndoRows. */
 export interface UndoRowsRow {
   ID: number;
@@ -3490,6 +3678,7 @@ export interface WorksRow {
 export interface Tables {
   Accounts: AccountsRow;
   Achievements: AchievementsRow;
+  Airports: AirportsRow;
   Appliances: AppliancesRow;
   ApplicationStatusHistory: ApplicationStatusHistoryRow;
   AppliedRequests: AppliedRequestsRow;
@@ -3517,6 +3706,7 @@ export interface Tables {
   EventDetails: EventDetailsRow;
   FeedTags: FeedTagsRow;
   Feeds: FeedsRow;
+  FlightSegments: FlightSegmentsRow;
   FoodLog: FoodLogRow;
   FuelLogs: FuelLogsRow;
   Gardens: GardensRow;
@@ -3536,6 +3726,7 @@ export interface Tables {
   Interactions: InteractionsRow;
   Interests: InterestsRow;
   ItemOutLinks: ItemOutLinksRow;
+  ItineraryItems: ItineraryItemsRow;
   JobApplications: JobApplicationsRow;
   JobBoards: JobBoardsRow;
   JobSearches: JobSearchesRow;
@@ -3559,6 +3750,7 @@ export interface Tables {
   OfflineCopies: OfflineCopiesRow;
   OnlineAccounts: OnlineAccountsRow;
   Organizations: OrganizationsRow;
+  PackingItems: PackingItemsRow;
   PantryItems: PantryItemsRow;
   People: PeopleRow;
   PersonCertifications: PersonCertificationsRow;
@@ -3594,6 +3786,7 @@ export interface Tables {
   RecordTopics: RecordTopicsRow;
   RecurringTransactions: RecurringTransactionsRow;
   Requests: RequestsRow;
+  Reservations: ReservationsRow;
   SavedPlaces: SavedPlacesRow;
   SavedViews: SavedViewsRow;
   ServiceRecords: ServiceRecordsRow;
@@ -3633,6 +3826,7 @@ export interface Tables {
   TotalsSource: TotalsSourceRow;
   TotalsTag: TotalsTagRow;
   Transactions: TransactionsRow;
+  Trips: TripsRow;
   UndoRows: UndoRowsRow;
   UpNext: UpNextRow;
   Vaccinations: VaccinationsRow;

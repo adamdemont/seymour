@@ -428,6 +428,12 @@ sync, so it clears everywhere.
   `album:mb-<release group id>`) with `Works.ReleaseDate`, its artists as `WorkCredits` (role Primary Artist, `CreditedAs` only), and
   you and it a `PersonWorks` row (Want to hear is `Status` 'Want To', Heard is 'Completed'). The artists' album lists from
   MusicBrainz aren't stored in the library: each device keeps them a day in localStorage (`seymour.music`).
+  Trips and Flights (commons): a `Trips` row with `Trips.StartDate` and `Trips.EndDate` (whole days) and `Trips.Status`; its
+  plans are `ItineraryItems`, its bookings `Reservations` (`Reservations.ConfirmationCode` keeps the last four characters only,
+  `Reservations.CancellationDeadline` shows in Dates ahead), and what to pack `PackingItems` (`PackingItems.IsPacked`). A flight is
+  a `Reservations` row of type Flight with one `FlightSegments` row per leg; `FlightSegments.DepartureAt` and `ArrivalAt` are UTC
+  milliseconds worked out from the airports' own clocks, each airport an `Airports` row keyed `airport:<IATA code>`, made from
+  `core/airports.json` the first time a flight uses it, with its `Airports.TimeZone`.
 - `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
   `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).

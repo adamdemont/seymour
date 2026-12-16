@@ -490,11 +490,17 @@ export const QUERIES = {
         UNION ALL SELECT 'RecurringTransactions', Key, PayeeName, NULL, TrashedAt, 0 FROM RecurringTransactions WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'PersonWorks', w.Key, k.Name, NULL, w.TrashedAt, 0 FROM PersonWorks w JOIN Works k ON k.ID = w.WorkID WHERE w.TrashedAt IS NOT NULL
         UNION ALL SELECT 'Interests', Key, Name, NULL, TrashedAt, 0 FROM Interests WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Trips', Key, Name, NULL, TrashedAt, 0 FROM Trips WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'ItineraryItems', Key, Name, NULL, TrashedAt, 0 FROM ItineraryItems WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Reservations', Key, Name, NULL, TrashedAt, 0 FROM Reservations WHERE TrashedAt IS NOT NULL AND ReservationType <> 'Flight'
+        UNION ALL SELECT 'PackingItems', Key, Name, NULL, TrashedAt, 0 FROM PackingItems WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'FlightSegments', f.Key, trim(coalesce(f.FlightNumber || ' ', '') || d.Code || ' to ' || a.Code), NULL, f.TrashedAt, 0
+          FROM FlightSegments f JOIN Airports d ON d.ID = f.DepartureAirportID JOIN Airports a ON a.ID = f.ArrivalAirportID WHERE f.TrashedAt IS NOT NULL
         UNION ALL SELECT 'Contacts', c.Key, p.Name, NULL, c.TrashedAt, 0 FROM Contacts c JOIN People p ON p.ID = c.PersonID WHERE c.TrashedAt IS NOT NULL
         UNION ALL SELECT 'Interactions', i.Key, p.Name || ', ' || i.InteractionDate, NULL, i.TrashedAt, 0 FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID WHERE i.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
-      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Interests', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'PersonMedications', 'Medications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'PlannedMeals', 'PantryItems', 'ShoppingListItems', 'FoodLog', 'Accounts', 'BudgetLines', 'Transactions', 'TaxReturns', 'TaxDocuments', 'HardwareItems', 'HardwareModels', 'OnlineAccounts', 'Websites', 'Domains', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes'],
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Interests', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'PersonMedications', 'Medications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'PlannedMeals', 'PantryItems', 'ShoppingListItems', 'FoodLog', 'Accounts', 'BudgetLines', 'Transactions', 'TaxReturns', 'TaxDocuments', 'HardwareItems', 'HardwareModels', 'OnlineAccounts', 'Websites', 'Domains', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'ItineraryItems', 'Reservations', 'PackingItems', 'FlightSegments', 'Airports'],
     bind: () => [],
     shape: 'rows',
   },
@@ -589,6 +595,11 @@ export const QUERIES = {
         UNION ALL SELECT 8, 'Homes', Key FROM Homes WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'PersonWorks', Key FROM PersonWorks WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'Interests', Key FROM Interests WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'ItineraryItems', Key FROM ItineraryItems WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'PackingItems', Key FROM PackingItems WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'FlightSegments', Key FROM FlightSegments WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'Reservations', Key FROM Reservations WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Trips', Key FROM Trips WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'WorkReleases', Key FROM WorkReleases WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'WorkAvailability', Key FROM WorkAvailability WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'WorkCredits', Key FROM WorkCredits WHERE TrashedAt < ?1
@@ -599,7 +610,7 @@ export const QUERIES = {
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Interests', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'RecipeIngredients', 'PlannedMeals', 'FoodLog', 'Recipes', 'PantryItems', 'ShoppingListItems', 'People', 'Feeds', 'Tags', 'Categories', 'Transactions', 'TaxDocuments', 'TaxReturns', 'BudgetLines', 'Accounts', 'HardwareItems', 'OnlineAccounts', 'Websites', 'Domains', 'Gifts', 'GiftIdeas', 'Occasions', 'Notes'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Interests', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'RecipeIngredients', 'PlannedMeals', 'FoodLog', 'Recipes', 'PantryItems', 'ShoppingListItems', 'People', 'Feeds', 'Tags', 'Categories', 'Transactions', 'TaxDocuments', 'TaxReturns', 'BudgetLines', 'Accounts', 'HardwareItems', 'OnlineAccounts', 'Websites', 'Domains', 'Gifts', 'GiftIdeas', 'Occasions', 'Notes', 'ItineraryItems', 'PackingItems', 'FlightSegments', 'Reservations', 'Trips'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -1875,9 +1886,16 @@ export const QUERIES = {
       UNION ALL SELECT 'gifts', 'occasions', 'occasion', o.Key, o.Name, p.Name, o.OccasionDate, NULL, o.MonthDay, o.RemindDaysBefore
         FROM Occasions o LEFT JOIN People p ON p.ID = o.PersonID
         WHERE o.TrashedAt IS NULL AND (o.MonthDay IS NOT NULL OR o.OccasionDate BETWEEN ?1 AND ?2)
+      UNION ALL SELECT 'trips', 'upcoming', 'trip', Key, Name, NULL, StartDate, NULL, NULL, NULL
+        FROM Trips WHERE TrashedAt IS NULL AND Status IN ('Planning', 'Booked') AND StartDate BETWEEN ?1 AND ?2 AND length(StartDate) = 10
+      UNION ALL SELECT 'flights', 'upcoming', 'flight', f.Key, trim(coalesce(f.FlightNumber || ' ', '') || d.Code || ' to ' || a.Code), NULL, NULL, f.DepartureAt, NULL, NULL
+        FROM FlightSegments f JOIN Reservations r ON r.ID = f.ReservationID JOIN Airports d ON d.ID = f.DepartureAirportID JOIN Airports a ON a.ID = f.ArrivalAirportID
+        WHERE f.TrashedAt IS NULL AND r.TrashedAt IS NULL AND coalesce(f.Status, 'Scheduled') <> 'Cancelled' AND f.DepartureAt BETWEEN ?3 AND ?4 -- (its API's spelling)
+      UNION ALL SELECT 'trips', 'bookings', 'cancelBy', Key, Name, NULL, NULL, CancellationDeadline, NULL, NULL
+        FROM Reservations WHERE TrashedAt IS NULL AND Status IN ('Pending', 'Confirmed') AND CancellationDeadline BETWEEN ?3 AND ?4
       LIMIT 500`,
     tables: ['PersonDocuments', 'VehicleRegistrations', 'Vehicles', 'VehicleModels', 'Vaccinations', 'Pets', 'Appointments', 'PersonMedications', 'Medications', 'HardwareItems', 'HardwareModels',
-      'Domains', 'MaintenanceSchedules', 'Plantings', 'PlantSpecies', 'PersonWorks', 'Works', 'Occasions', 'People'],
+      'Domains', 'MaintenanceSchedules', 'Plantings', 'PlantSpecies', 'PersonWorks', 'Works', 'Occasions', 'People', 'Trips', 'FlightSegments', 'Reservations', 'Airports'],
     bind: (p) => [p.lo ?? '', p.hi ?? '', p.loMs ?? 0, p.hiMs ?? 0],
     shape: 'rows',
   },
@@ -3348,6 +3366,88 @@ export const QUERIES = {
       WHERE g.TrashedAt IS NULL ORDER BY g.GiftDate IS NULL, g.GiftDate DESC, g.ID DESC LIMIT 2000`,
     tables: ['Gifts', 'People', 'Occasions', 'GiftIdeas'],
     bind: () => [],
+    shape: 'rows',
+  },
+  // Trips and Flights (December 16). A trip's bookings count its flights too (a flight is a
+  // Reservation of type Flight with its legs); what's booked adds up their costs.
+  'travel.trips': {
+    sql: `SELECT t.Key AS key, t.Name, t.Description, t.Purpose, t.Status, t.StartDate, t.EndDate, t.EstimatedCost, t.Notes, t.CreatedAt,
+        (SELECT count(*) FROM Reservations r WHERE r.TripID = t.ID AND r.TrashedAt IS NULL AND r.ReservationType <> 'Flight') AS Bookings,
+        (SELECT count(*) FROM FlightSegments f JOIN Reservations r ON r.ID = f.ReservationID WHERE r.TripID = t.ID AND f.TrashedAt IS NULL AND r.TrashedAt IS NULL) AS Flights,
+        (SELECT sum(r.Cost) FROM Reservations r WHERE r.TripID = t.ID AND r.TrashedAt IS NULL AND r.Status <> 'Cancelled' -- (its API's spelling)
+          AND (r.ReservationType <> 'Flight' OR EXISTS (SELECT 1 FROM FlightSegments f WHERE f.ReservationID = r.ID AND f.TrashedAt IS NULL))) AS Booked,
+        (SELECT count(*) FROM ItineraryItems i WHERE i.TripID = t.ID AND i.TrashedAt IS NULL) AS Plans,
+        (SELECT count(*) FROM PackingItems k WHERE k.TripID = t.ID AND k.TrashedAt IS NULL) AS Packing,
+        (SELECT count(*) FROM PackingItems k WHERE k.TripID = t.ID AND k.TrashedAt IS NULL AND k.IsPacked = 1) AS Packed
+      FROM Trips t WHERE t.TrashedAt IS NULL ORDER BY t.StartDate IS NULL, t.StartDate, t.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['Trips', 'Reservations', 'FlightSegments', 'ItineraryItems', 'PackingItems'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Trips to pick, the coming ones first.
+  'travel.tripNames': {
+    sql: `SELECT Key AS key, Name AS name, StartDate AS start, EndDate AS end, Status AS status FROM Trips WHERE TrashedAt IS NULL
+      ORDER BY Status IN ('Completed', 'Cancelled'), coalesce(EndDate, StartDate, '9999') < date('now'), StartDate IS NULL, StartDate, Name COLLATE NOCASE LIMIT 2000 -- (its API's spelling)`,
+    tables: ['Trips'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'travel.plans': {
+    sql: `SELECT i.Key AS key, t.Key AS TripID, t.Name AS TripName, t.StartDate AS TripStart, t.EndDate AS TripEnd, t.Status AS TripStatus,
+        i.Name, i.ItemType, i.StartAt, i.EndAt, i.Cost, i.URL, i.Notes, i.CreatedAt
+      FROM ItineraryItems i JOIN Trips t ON t.ID = i.TripID WHERE i.TrashedAt IS NULL AND t.TrashedAt IS NULL
+      ORDER BY t.StartDate IS NULL, t.StartDate, i.StartAt IS NULL, i.StartAt, i.SortOrder, i.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['ItineraryItems', 'Trips'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Bookings other than flights (Flights shows those).
+  'travel.bookings': {
+    sql: `SELECT r.Key AS key, t.Key AS TripID, t.Name AS TripName, t.StartDate AS TripStart, t.EndDate AS TripEnd, t.Status AS TripStatus,
+        r.ReservationType, r.Name, r.ConfirmationCode, r.Status, r.StartAt, r.EndAt, r.PartySize, r.Details, r.Cost, r.IsPaid, r.CancellationDeadline, r.BookingURL, r.Notes, r.CreatedAt
+      FROM Reservations r LEFT JOIN Trips t ON t.ID = r.TripID AND t.TrashedAt IS NULL
+      WHERE r.TrashedAt IS NULL AND r.ReservationType <> 'Flight'
+      ORDER BY r.StartAt IS NULL, r.StartAt, r.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['Reservations', 'Trips'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'travel.packing': {
+    sql: `SELECT k.Key AS key, t.Key AS TripID, t.Name AS TripName, t.StartDate AS TripStart, t.EndDate AS TripEnd, t.Status AS TripStatus,
+        k.Name, k.Category, k.Quantity, k.IsPacked, k.SortOrder, k.CreatedAt
+      FROM PackingItems k JOIN Trips t ON t.ID = k.TripID WHERE k.TrashedAt IS NULL AND t.TrashedAt IS NULL
+      ORDER BY t.StartDate IS NULL, t.StartDate, t.Name COLLATE NOCASE, k.IsPacked, k.Category IS NULL, k.Category, k.SortOrder, k.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['PackingItems', 'Trips'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Each leg of a flight, with its airports' codes, cities and time zones, and its trip.
+  'travel.flights': {
+    sql: `SELECT f.Key AS key, r.Key AS ReservationID, t.Key AS TripID, t.Name AS TripName, r.ConfirmationCode, r.Cost,
+        f.FlightNumber, d.Key AS DepartureAirportID, a.Key AS ArrivalAirportID, d.Code AS DepCode, d.City AS DepCity, d.Name AS DepName, d.TimeZone AS DepZone,
+        a.Code AS ArrCode, a.City AS ArrCity, a.Name AS ArrName, a.TimeZone AS ArrZone,
+        f.DepartureAt, f.ArrivalAt, f.DepartureTerminal, f.CabinClass, f.Seats, f.Status, f.CreatedAt
+      FROM FlightSegments f JOIN Reservations r ON r.ID = f.ReservationID JOIN Airports d ON d.ID = f.DepartureAirportID JOIN Airports a ON a.ID = f.ArrivalAirportID
+        LEFT JOIN Trips t ON t.ID = r.TripID AND t.TrashedAt IS NULL
+      WHERE f.TrashedAt IS NULL AND r.TrashedAt IS NULL ORDER BY f.DepartureAt LIMIT 5000`,
+    tables: ['FlightSegments', 'Reservations', 'Airports', 'Trips'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Airports this library knows (each made the first time a flight used it).
+  'travel.airports': {
+    sql: `SELECT Key AS key, Code AS name, TimeZone AS zone, City AS city FROM Airports WHERE TrashedAt IS NULL ORDER BY Code LIMIT 5000`,
+    tables: ['Airports'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Your IDs that run out by a day: checked against a trip's last day.
+  'travel.ids': {
+    sql: `SELECT Key AS key, DocumentType AS type, Name AS name, ExpirationDate AS expires FROM PersonDocuments
+      WHERE TrashedAt IS NULL AND PersonID IS NULL AND Category = 'ID' AND ExpirationDate IS NOT NULL AND length(ExpirationDate) = 10
+        AND coalesce(Status, 'Active') IN ('Active', 'Renewing') AND ExpirationDate <= ?1 ORDER BY ExpirationDate LIMIT 20`,
+    tables: ['PersonDocuments'],
+    bind: (p) => [p.by ?? ''],
     shape: 'rows',
   },
   'gifts.occasionNames': {

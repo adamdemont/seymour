@@ -40,7 +40,7 @@ import { isOn, switchOff } from './sections-on.js';
 export { addOpen };
 
 /** Modules whose screen opens its own add form with what was typed (app/start-add.js). */
-const TAKES = new Set(['gifts', 'books', 'pets', 'medical', 'devices', 'websites', 'updates', 'weather', 'documents']);
+const TAKES = new Set(['gifts', 'books', 'pets', 'medical', 'devices', 'websites', 'updates', 'weather', 'documents', 'trips', 'flights']);
 
 /**
  * Follow anything (December 16): the modules that could keep what's typed, offered as you

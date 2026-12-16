@@ -3047,4 +3047,138 @@ CREATE TABLE IF NOT EXISTS Notes (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS NotesByEntity ON Notes (EntityType, EntityKey) WHERE EntityKey IS NOT NULL;
 
-PRAGMA user_version = 26;
+-- Trips and Flights (Travel, December 16): commons Trips, Reservations, ItineraryItems,
+-- PackingItems, Airports and FlightSegments. A trip's dates are whole days; a booking or a
+-- plan's times are UTC milliseconds. A flight is a Reservation (type Flight) with one
+-- FlightSegment per leg; its times are the airports' own, kept as UTC milliseconds with the
+-- airport's IANA time zone on Airports. Airports aren't loaded as a list: a row is made the
+-- first time a flight uses its code, from the static airports file (commons' airportsdata
+-- list), keyed airport:<IATA code>, and syncs like any other row. A confirmation code keeps
+-- its last four characters only.
+CREATE TABLE IF NOT EXISTS Trips (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Description TEXT,
+  Purpose TEXT CHECK (Purpose IS NULL OR Purpose IN ('Leisure', 'Business', 'Family', 'Event', 'Other')),
+  Status TEXT NOT NULL DEFAULT 'Planning' CHECK (Status IN ('Planning', 'Booked', 'In Progress', 'Completed', 'Cancelled')),
+  StartDate TEXT CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  EndDate TEXT CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  EstimatedCost REAL CHECK (EstimatedCost IS NULL OR EstimatedCost >= 0),
+  CurrencyCode TEXT,
+  CoverImageURL TEXT,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Reservations (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  TripID INTEGER REFERENCES Trips (ID) ON DELETE SET NULL,
+  ReservationType TEXT NOT NULL CHECK (ReservationType IN ('Flight', 'Lodging', 'Car Rental', 'Train', 'Bus', 'Ferry', 'Cruise', 'Tour', 'Restaurant', 'Event', 'Other')),
+  Name TEXT NOT NULL,
+  ProviderOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  BookedViaOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  ConfirmationCode TEXT CHECK (ConfirmationCode IS NULL OR length(ConfirmationCode) <= 4),
+  Status TEXT NOT NULL DEFAULT 'Confirmed' CHECK (Status IN ('Pending', 'Confirmed', 'Cancelled', 'Completed')),
+  StartAt INTEGER,
+  StartTimeZone TEXT,
+  EndAt INTEGER,
+  EndTimeZone TEXT,
+  PartySize INTEGER CHECK (PartySize IS NULL OR PartySize > 0),
+  Details TEXT,
+  Cost REAL CHECK (Cost IS NULL OR Cost >= 0),
+  CurrencyCode TEXT,
+  IsPaid INTEGER NOT NULL DEFAULT 0 CHECK (IsPaid IN (0, 1)),
+  CancellationDeadline INTEGER,
+  BookingURL TEXT,
+  DocumentURL TEXT,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS ReservationsByTrip ON Reservations (TripID);
+CREATE INDEX IF NOT EXISTS ReservationsByProvider ON Reservations (ProviderOrganizationID);
+CREATE INDEX IF NOT EXISTS ReservationsByBookedVia ON Reservations (BookedViaOrganizationID);
+CREATE TABLE IF NOT EXISTS ItineraryItems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  TripID INTEGER NOT NULL REFERENCES Trips (ID) ON DELETE CASCADE,
+  ReservationID INTEGER REFERENCES Reservations (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  ItemType TEXT CHECK (ItemType IS NULL OR ItemType IN ('Activity', 'Sightseeing', 'Meal', 'Transport', 'Meeting', 'Free Time', 'Other')),
+  StartAt INTEGER,
+  EndAt INTEGER,
+  TimeZone TEXT,
+  Cost REAL CHECK (Cost IS NULL OR Cost >= 0),
+  CurrencyCode TEXT,
+  URL TEXT,
+  SortOrder INTEGER,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS ItineraryItemsByTrip ON ItineraryItems (TripID);
+CREATE INDEX IF NOT EXISTS ItineraryItemsByReservation ON ItineraryItems (ReservationID);
+CREATE TABLE IF NOT EXISTS PackingItems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  TripID INTEGER NOT NULL REFERENCES Trips (ID) ON DELETE CASCADE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  Category TEXT CHECK (Category IS NULL OR Category IN ('Clothing', 'Toiletries', 'Electronics', 'Documents', 'Medication', 'Other')),
+  Quantity INTEGER NOT NULL DEFAULT 1 CHECK (Quantity > 0),
+  IsPacked INTEGER NOT NULL DEFAULT 0 CHECK (IsPacked IN (0, 1)),
+  SortOrder INTEGER,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS PackingItemsByTrip ON PackingItems (TripID);
+CREATE INDEX IF NOT EXISTS PackingItemsByPerson ON PackingItems (PersonID);
+CREATE TABLE IF NOT EXISTS Airports (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Code TEXT NOT NULL UNIQUE,
+  ICAOCode TEXT UNIQUE,
+  Name TEXT NOT NULL,
+  TimeZone TEXT NOT NULL,
+  Latitude REAL,
+  Longitude REAL,
+  CountryCode TEXT,
+  Region TEXT,
+  City TEXT,
+  ElevationFeet INTEGER,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS FlightSegments (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  ReservationID INTEGER NOT NULL REFERENCES Reservations (ID) ON DELETE CASCADE,
+  SortOrder INTEGER NOT NULL DEFAULT 0,
+  AirlineOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  FlightNumber TEXT,
+  DepartureAirportID INTEGER NOT NULL REFERENCES Airports (ID),
+  ArrivalAirportID INTEGER NOT NULL REFERENCES Airports (ID),
+  DepartureAt INTEGER NOT NULL,
+  ArrivalAt INTEGER NOT NULL,
+  DepartureTerminal TEXT,
+  CabinClass TEXT CHECK (CabinClass IS NULL OR CabinClass IN ('Economy', 'Premium Economy', 'Business', 'First')),
+  Seats TEXT,
+  Status TEXT CHECK (Status IS NULL OR Status IN ('Scheduled', 'Delayed', 'Departed', 'Arrived', 'Cancelled')),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS FlightSegmentsByReservation ON FlightSegments (ReservationID);
+CREATE INDEX IF NOT EXISTS FlightSegmentsByAirline ON FlightSegments (AirlineOrganizationID);
+CREATE INDEX IF NOT EXISTS FlightSegmentsByDeparture ON FlightSegments (DepartureAirportID);
+CREATE INDEX IF NOT EXISTS FlightSegmentsByArrival ON FlightSegments (ArrivalAirportID);
+CREATE INDEX IF NOT EXISTS FlightSegmentsByDepartureAt ON FlightSegments (DepartureAt);
+
+PRAGMA user_version = 27;

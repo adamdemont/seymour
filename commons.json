@@ -28,6 +28,19 @@
         "msTimes": true
       }
     },
+    "Airports": {
+      "group": "travel",
+      "hash": "9830da94f5ee8282",
+      "omitted": [
+        "LocalityID",
+        "EstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Appliances": {
       "group": "home",
       "hash": "26737f76cea69f2f",
@@ -220,6 +233,16 @@
         "UserID"
       ]
     },
+    "FlightSegments": {
+      "group": "travel",
+      "hash": "1f36381ebc0783eb",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "FoodLog": {
       "group": "health",
       "hash": "2ed6e87c133cc8d3",
@@ -372,6 +395,19 @@
       "omitted": [
         "UserID",
         "TopicID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "ItineraryItems": {
+      "group": "travel",
+      "hash": "5e87d5d447544078",
+      "omitted": [
+        "EstablishmentID",
+        "AddressID"
       ],
       "options": {
         "keys": true,
@@ -551,6 +587,16 @@
       "omitted": [
         "IndustryID"
       ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PackingItems": {
+      "group": "travel",
+      "hash": "143a3f828017768f",
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -832,6 +878,19 @@
         "msTimes": true
       }
     },
+    "Reservations": {
+      "group": "travel",
+      "hash": "a338c6451ea121fb",
+      "omitted": [
+        "UserID",
+        "EstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "SavedPlaces": {
       "group": "geography",
       "hash": "886c3c50b3251737",
@@ -981,6 +1040,18 @@
       "omitted": [
         "EstablishmentID",
         "InvestmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Trips": {
+      "group": "travel",
+      "hash": "4fd3a0ee2ab913a0",
+      "omitted": [
+        "UserID"
       ],
       "options": {
         "keys": true,

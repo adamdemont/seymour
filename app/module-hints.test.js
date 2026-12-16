@@ -46,3 +46,15 @@ test('month and day, and ISBN check digits', () => {
   assert.equal(isbnOf('9780306406157'), '9780306406157');
   assert.equal(isbnOf('9780306406158'), null);
 });
+
+test('Follow anything: a trip, a flight number and something to pack', () => {
+  const trip = hintsFor('Trip to Asheville, NC');
+  assert.deepEqual(trip[0], { module: 'trips', tab: 'upcoming', why: 'trip', values: { Name: 'Asheville, NC' } });
+  assert.equal(hintsFor('hotel in Savannah')[0].tab, 'bookings');
+  assert.deepEqual(hintsFor('g4 1215').find((h) => h.module === 'flights')?.values, { FlightNumber: 'G4 1215' });
+  assert.deepEqual(hintsFor('flight UA123').find((h) => h.module === 'flights')?.values, { FlightNumber: 'UA 123' });
+  assert.equal(hintsFor('12345').some((h) => h.module === 'flights'), false, 'a ZIP code is not a flight');
+  assert.equal(hintsFor('1215').some((h) => h.module === 'flights'), false, 'a number alone is not a flight');
+  assert.deepEqual(hintsFor('pack hiking boots').find((h) => h.module === 'trips')?.values, { Name: 'Hiking boots' });
+  assert.equal(hintsFor('package tracking').some((h) => h.tab === 'packing'), false);
+});

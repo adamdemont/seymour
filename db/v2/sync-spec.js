@@ -577,6 +577,48 @@ export const SPEC = {
     key: 'Key', fixed: ['CreatedAt'],
     groups: { about: g('EntityType', 'EntityID', 'EntityKey'), name: g('Name'), content: g('Content', 'Format'), pinned: g('IsPinned'), archived: g('IsArchived'), trash: g('TrashedAt') },
   },
+  // Trips and Flights (December 16). An airport is made the first time a flight uses it, from
+  // the static airports file, and never changes after.
+  Trips: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: {
+      name: g('Name', 'Description'), purpose: g('Purpose'), status: g('Status'), dates: g('StartDate', 'EndDate'), cost: g('EstimatedCost', 'CurrencyCode'),
+      cover: g('CoverImageURL'), notes: g('Notes'), trash: g('TrashedAt'),
+    },
+  },
+  Reservations: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: {
+      trip: g('TripID'), kind: g('ReservationType'), name: g('Name', 'Details'), who: g('ProviderOrganizationID', 'BookedViaOrganizationID'), code: g('ConfirmationCode'), status: g('Status'),
+      times: g('StartAt', 'StartTimeZone', 'EndAt', 'EndTimeZone'), party: g('PartySize'), cost: g('Cost', 'CurrencyCode', 'IsPaid'), cancel: g('CancellationDeadline'),
+      links: g('BookingURL', 'DocumentURL'), notes: g('Notes'), trash: g('TrashedAt'),
+    },
+    refs: { TripID: 'Trips', ProviderOrganizationID: 'Organizations', BookedViaOrganizationID: 'Organizations' },
+  },
+  ItineraryItems: {
+    key: 'Key', fixed: ['TripID', 'CreatedAt'],
+    groups: {
+      booking: g('ReservationID'), name: g('Name', 'ItemType'), times: g('StartAt', 'EndAt', 'TimeZone'), cost: g('Cost', 'CurrencyCode'), url: g('URL'), order: g('SortOrder'), notes: g('Notes'), trash: g('TrashedAt'),
+    },
+    refs: { TripID: 'Trips', ReservationID: 'Reservations' }, parents: ['TripID'],
+  },
+  PackingItems: {
+    key: 'Key', fixed: ['TripID', 'CreatedAt'],
+    groups: { person: g('PersonID'), name: g('Name', 'Category', 'Quantity'), packed: g('IsPacked'), order: g('SortOrder'), trash: g('TrashedAt') },
+    refs: { TripID: 'Trips', PersonID: 'People' }, parents: ['TripID'],
+  },
+  Airports: {
+    key: 'Key', fixed: ['Code', 'ICAOCode', 'Name', 'TimeZone', 'Latitude', 'Longitude', 'CountryCode', 'Region', 'City', 'ElevationFeet', 'CreatedAt'],
+    groups: { trash: g('TrashedAt') },
+  },
+  FlightSegments: {
+    key: 'Key', fixed: ['ReservationID', 'CreatedAt'],
+    groups: {
+      order: g('SortOrder'), flight: g('AirlineOrganizationID', 'FlightNumber'), route: g('DepartureAirportID', 'ArrivalAirportID'), times: g('DepartureAt', 'ArrivalAt'),
+      seat: g('DepartureTerminal', 'CabinClass', 'Seats'), status: g('Status'), trash: g('TrashedAt'),
+    },
+    refs: { ReservationID: 'Reservations', AirlineOrganizationID: 'Organizations', DepartureAirportID: 'Airports', ArrivalAirportID: 'Airports' }, parents: ['ReservationID'],
+  },
   // Recalls (December 16): brands, things you own, and the recalls that match them or your vehicles.
   Brands: {
     key: 'Key', fixed: ['OrganizationID', 'CreatedAt'],
@@ -944,4 +986,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts'];

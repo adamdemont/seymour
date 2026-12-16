@@ -45,6 +45,10 @@ const MEDICINE = /\b(refill|prescription|rx|\d+(?:\.\d+)?\s?(?:mg|mcg|ml))\b/i;
 const RECALL = /\brecalls?\b|\bcar seat\b|\bcrib\b|\bstroller\b/i;
 const VEHICLE = /\b(oil change|tire rotation|tag renewal|car registration|smog check|emissions test)\b/i;
 const DEVICE = /\b(warranty|serial number|firmware)\b/i;
+const TRIP = /^(?:(?:a|my|our)\s+)?(?:trip|vacation|getaway|weekend)\s+(?:to|in)\s+(.{2,80})$/i;
+const TRAVEL = /\b(trip|vacation|itinerary|hotel|airbnb|rental car|check-?in)\b/i;
+const FLIGHT = /^(?:flight\s+)?([a-z\d]{2})\s?(\d{1,4})$/i;
+const PACK = /\bpack(?:ing)?\b/i;
 
 /**
  * The modules that could keep what was typed, best first. Empty when nothing fits: Add's feed
@@ -66,7 +70,7 @@ export function hintsFor(raw) {
   const gh = s.match(GITHUB);
   if (gh && !/\s/.test(s) && !/^\d+\/\d+/.test(s)) out.push({ module: 'updates', tab: 'releases', why: 'releases', values: { address: s } });
   if (STATUS.test(s) && !/\s/.test(s)) out.push({ module: 'updates', tab: 'status', why: 'status', values: { address: s } });
-  if (ZIP.test(s) || CITY.test(s)) out.push({ module: 'weather', tab: null, why: 'place', values: { q: s } });
+  if (ZIP.test(s) || (CITY.test(s) && !TRIP.test(s))) out.push({ module: 'weather', tab: null, why: 'place', values: { q: s } });
   const isbn = isbnOf(s);
   if (isbn) out.push({ module: 'books', tab: 'toread', why: 'book', values: { Title: isbn } });
   const vaccine = s.match(VACCINE);
@@ -78,6 +82,14 @@ export function hintsFor(raw) {
   if (RECALL.test(s)) out.push({ module: 'recalls', tab: null, why: 'recall' });
   if (VEHICLE.test(s)) out.push({ module: 'vehicles', tab: null, why: 'vehicle' });
   if (DEVICE.test(s)) out.push({ module: 'devices', tab: 'devices', why: 'device' });
+  // "Trip to Asheville": a trip of that name. A flight number ("G4 1215", "flight UA 123"): a flight.
+  const trip = s.match(TRIP);
+  if (trip) out.push({ module: 'trips', tab: 'upcoming', why: 'trip', values: { Name: trip[1].trim() } });
+  else if (TRAVEL.test(s)) out.push({ module: 'trips', tab: /hotel|airbnb|rental car|check-?in/i.test(s) ? 'bookings' : 'upcoming', why: 'trip' });
+  const flight = s.match(FLIGHT);
+  if (flight && /[a-z]/i.test(flight[1]) && !ZIP.test(s)) out.push({ module: 'flights', tab: 'upcoming', why: 'flight', values: { FlightNumber: `${flight[1].toUpperCase()} ${flight[2]}` } });
+  else if (/\b(flight|airport|boarding pass)\b/i.test(s)) out.push({ module: 'flights', tab: 'upcoming', why: 'flight' });
+  if (PACK.test(s) && !/\bpackage\b/i.test(s)) out.push({ module: 'trips', tab: 'packing', why: 'pack', values: { Name: s.replace(/^pack(?:ing)?\s+/i, '').replace(/^\w/, (c) => c.toUpperCase()) } });
   // A bare domain ("example.com"): its feed is looked for as always; keeping its renewal is offered too.
   if (BARE_DOMAIN.test(s) && !STATUS.test(s)) out.push({ module: 'websites', tab: 'domains', why: 'domain', values: { Name: s.toLowerCase() } });
   const seen = new Set();

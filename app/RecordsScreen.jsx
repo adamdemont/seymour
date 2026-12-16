@@ -42,14 +42,21 @@ import { when as partialWhen } from './partial-dates.js';
  * garden): its table, its name column, and its key's prefix (the same name gives the same key on
  * every device), with the key's own form when the table already has one (key) and other values the
  * new row needs (extra).
+ * create.values: for a row that comes from a list rather than from what's typed (an airport from
+ * its code): its key and values, or null when what's typed isn't on the list (the field is
+ * then marked to check). suggest: what's typed, as the list to pick from under the field
+ * (each a value and its words), when the names to pick from aren't rows yet.
  * typeMax: how much may be typed when the tab's `before` cuts it down (an account number, of which
  * only the last four digits are kept: a pasted whole number mustn't be cut to its first four).
+ * as: the words' name, when two tabs' columns share a name but not their words (a trip's Name is
+ * "Trip", a booking's "Booking"): its label and hint are under .f.(as) instead.
  * label: how a picked row reads in the list, when its name alone isn't enough (a note's subject:
  * "Sam Rivera, a person").
  * loose: an address typed as plain text, because the tab's `before` tidies it (example.com becomes
  * https://example.com), where the browser's own address check would refuse it.
  * @typedef {{ col: string, wide?: boolean, hint?: boolean, words?: boolean, table?: boolean, pick?: string, show?: (v: { [col: string]: any }) => boolean, placeholder?: string, options?: readonly string[],
- *   create?: { table: string, col: string, prefix: string, key?: (name: string) => string, extra?: { [col: string]: unknown } }, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean,
+ *   create?: { table: string, col: string, prefix: string, key?: (name: string) => string, extra?: { [col: string]: unknown }, values?: (name: string) => { key: string, values: { [col: string]: unknown } } | null },
+ *   suggest?: (typed: string) => { value: string, label: string }[], as?: string, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean,
  *   typeMax?: number, loose?: boolean, label?: (p: any) => string }} FormField
  */
 /**
@@ -267,7 +274,7 @@ function RecordTable({ m, tab, rows, picks }) {
   /** @type {import('./EditTable.jsx').Column<any>[]} */
   const columns = tab.fields.filter((f) => f.table !== false && !f.addOnly && !f.virtual).map((f) => {
     const s = spec.fields[f.col];
-    const base = { id: f.col, label: t(`frame.${m.id}.f.${f.col}`), get: (/** @type {any} */ r) => r[f.col], required: s.required };
+    const base = { id: f.col, label: t(`frame.${m.id}.f.${f.as ?? f.col}`), get: (/** @type {any} */ r) => r[f.col], required: s.required };
     switch (s.type) {
       case 'choice': return { ...base, type: /** @type {const} */ ('select'), options: [...(s.required ? [] : [/** @type {[string, string]} */ (['', t('frame.records.none')])]), ...(f.options ?? s.options ?? []).map((o) => /** @type {[string, string]} */ ([o, optionWord(m, f, o)]))],
         show: (/** @type {any} */ _, /** @type {unknown} */ v) => (typeof v === 'string' && v ? optionWord(m, f, v) : '') };
@@ -328,10 +335,19 @@ function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
       if (!name) { values[f.col] = null; continue; }
       typed[f.col] = name;
       const found = (picks[f.pick ?? ''] ?? []).find((p) => p.name.toLowerCase() === name.toLowerCase());
+      if (!found && f.create.values) {
+        // A row from a list: what's typed must be on it.
+        const listed = f.create.values(name);
+        if (!listed) { wrong.push(f.col); continue; }
+        if (!(picks[f.pick ?? ''] ?? []).some((p) => p.key === listed.key) && !made.some((c) => c.k === listed.key)) made.push({ o: 'put', t: f.create.table, k: listed.key, v: { ...listed.values, TrashedAt: null, CreatedAt: now } });
+        values[f.col] = listed.key;
+        continue;
+      }
       const key = found?.key ?? (f.create.key ? f.create.key(name) : createdKey(f.create.prefix, name));
       if (!found) made.push({ o: 'put', t: f.create.table, k: key, v: { ...(f.create.extra ?? {}), [f.create.col]: name, TrashedAt: null, CreatedAt: now } });
       values[f.col] = key;
     }
+    if (wrong.length) { setBad(wrong); return; }
     // A picked ref's name, for the title in the message (the row's own query isn't read yet).
     for (const f of tab.fields) if (f.pick && !f.create && values[f.col] != null) typed[f.col] = (picks[f.pick] ?? []).find((p) => p.key === values[f.col])?.name ?? '';
     const r = row ? { key: row.key, ...editRecord(tab.table, row.key, values) } : addRecord(tab.table, values, now, tab.keyOf?.(v) ?? null);
@@ -353,7 +369,7 @@ function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
           {tab.lookup?.after === f.col && <LookupPanel m={m} lookup={tab.lookup} v={v} onPick={(hit) => { setV((was) => ({ ...was, ...hit.values, _from: hit })); setBad([]); }} />}
         </Fragment>
       ))}
-      {bad.length > 0 && <p class="fr-hint fr-records__error" role="alert">{t('frame.records.check', { fields: bad.map((c) => t(`frame.${m.id}.f.${c}`)).join(', ') })}</p>}
+      {bad.length > 0 && <p class="fr-hint fr-records__error" role="alert">{t('frame.records.check', { fields: bad.map((c) => t(`frame.${m.id}.f.${tab.fields.find((f) => f.col === c)?.as ?? c}`)).join(', ') })}</p>}
     </FormSheet>
   );
 }
@@ -408,8 +424,8 @@ function LookupPanel({ m, lookup, v, onPick }) {
  * @param {{ m: RecordModule, f: FormField, spec: import('@db/v2/records.js').FieldSpec, value: any, bad: boolean, picks: { [query: string]: { key: string, name: string }[] }, onChange: (v: any) => void }} props
  */
 function RecordField({ m, f, spec, value, bad, picks, onChange }) {
-  const label = t(`frame.${m.id}.f.${f.col}`);
-  const hint = f.hint ? t(`frame.${m.id}.f.${f.col}.hint`) : spec.type === 'partial' ? t('frame.records.partialHint') : undefined;
+  const label = t(`frame.${m.id}.f.${f.as ?? f.col}`);
+  const hint = f.hint ? t(`frame.${m.id}.f.${f.as ?? f.col}.hint`) : spec.type === 'partial' ? t('frame.records.partialHint') : undefined;
   const common = { 'aria-invalid': bad ? /** @type {const} */ ('true') : undefined, required: spec.required && !f.optional };
   const s = value == null ? '' : spec.type === 'datetime' && typeof value === 'number' ? localInput(value) : String(value);
   if (spec.type === 'check') {
@@ -426,7 +442,7 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
     input = (
       <>
         <input class="fr-input" type="text" value={s} autoComplete="off" list={list} maxLength={spec.type === 'text' ? spec.max : 120} placeholder={f.placeholder} onInput={(e) => onChange(val(e))} {...common} />
-        <datalist id={list}>{(picks[f.pick ?? ''] ?? []).map((p) => <option key={p.key} value={p.name} />)}</datalist>
+        <datalist id={list}>{f.suggest ? f.suggest(s).map((o) => <option key={o.value} value={o.value} label={o.label} />) : (picks[f.pick ?? ''] ?? []).map((p) => <option key={p.key} value={p.name} />)}</datalist>
       </>
     );
   } else if (spec.type === 'choice' || spec.type === 'ref') {

@@ -172,4 +172,29 @@ export const TABLES = {
     WorkID: R('Works', { required: true }), Status: C(['Want To', 'In Progress', 'On Hold', 'Completed', 'Dropped'], { required: true }), Rating: W(1, 10),
     ProgressValue: N(0, 1000000), StartedDate: P, FinishedDate: P, TimesCompleted: W(0, 1000), IsFavorite: B, OwnedFormat: C(['Physical', 'Digital']), Platform: T(60), Review: L(5000),
   } },
+  // Trips and Flights (Travel). Commons spells Cancelled (its API's spelling); screens say
+  // Canceled. A confirmation code keeps its last four characters only. A flight's times are
+  // worked out by the screen from the airports' own time zones (app/records/travel.jsx).
+  Trips: { name: 'Name', fields: {
+    Name: T(120, { required: true }), Description: L(2000), Purpose: C(['Leisure', 'Business', 'Family', 'Event', 'Other']),
+    Status: C(['Planning', 'Booked', 'In Progress', 'Completed', 'Cancelled'], { required: true }), StartDate: D, EndDate: D, EstimatedCost: M, Notes: L(), // (its API's spelling)
+  } },
+  Reservations: { name: 'Name', fields: {
+    TripID: R('Trips'), ReservationType: C(['Flight', 'Lodging', 'Car Rental', 'Train', 'Bus', 'Ferry', 'Cruise', 'Tour', 'Restaurant', 'Event', 'Other'], { required: true }),
+    Name: T(160, { required: true }), ConfirmationCode: T(4, { last4: true }), Status: C(['Pending', 'Confirmed', 'Cancelled', 'Completed'], { required: true }), // (its API's spelling)
+    StartAt: DT, StartTimeZone: T(60), EndAt: DT, EndTimeZone: T(60), PartySize: W(1, 500), Details: T(200), Cost: M, IsPaid: B, CancellationDeadline: DT, BookingURL: U, Notes: L(),
+  } },
+  ItineraryItems: { name: 'Name', fields: {
+    TripID: R('Trips', { required: true }), Name: T(160, { required: true }), ItemType: C(['Activity', 'Sightseeing', 'Meal', 'Transport', 'Meeting', 'Free Time', 'Other']),
+    StartAt: DT, EndAt: DT, Cost: M, URL: U, Notes: L(),
+  } },
+  PackingItems: { name: 'Name', fields: {
+    TripID: R('Trips', { required: true }), Name: T(120, { required: true }), Category: C(['Clothing', 'Toiletries', 'Electronics', 'Documents', 'Medication', 'Other']),
+    Quantity: { ...W(1, 1000), required: true }, IsPacked: B,
+  } },
+  FlightSegments: { name: 'FlightNumber', fields: {
+    ReservationID: R('Reservations', { required: true }), FlightNumber: T(12), DepartureAirportID: R('Airports', { required: true }), ArrivalAirportID: R('Airports', { required: true }),
+    DepartureAt: { ...DT, required: true }, ArrivalAt: { ...DT, required: true }, DepartureTerminal: T(20), CabinClass: C(['Economy', 'Premium Economy', 'Business', 'First']), Seats: T(40),
+    Status: C(['Scheduled', 'Delayed', 'Departed', 'Arrived', 'Cancelled']), // (its API's spelling)
+  } },
 };

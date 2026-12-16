@@ -8,7 +8,7 @@ done, then here.
 
 - **Modules**, in one-word groups from Career to Travel: turn on only the ones you want in
   Modules. New ones: Documents, Lists, Résumé, Schools, Courses, Contacts, Bills, Vehicles,
-  Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections, Garden, Medical, Fitness, Recipes, Groceries, Meals, Budget, Taxes, Devices, Websites, Gifts, Notebook, Books, Games and Music. Each keeps its rows on your devices and syncs them like
+  Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections, Garden, Medical, Fitness, Recipes, Groceries, Meals, Budget, Taxes, Devices, Websites, Gifts, Notebook, Books, Games, Music, Trips and Flights. Each keeps its rows on your devices and syncs them like
   everything else.
 - **Watchlist** replaces Movies and shows: series and their episodes come from TVmaze and
   movies and their release dates from Wikidata, with no key and no pictures loaded from
@@ -83,9 +83,17 @@ done, then here.
   four months and those dated ahead in New and coming, and keep albums you want to hear and have
   heard, with stars. MusicBrainz is asked from your device, at most once a day per artist. See
   [Music](../app/public/help/music.html).
+- **Trips and Flights**: a trip with its days, plans, bookings (with the date free
+  cancellation ends, and only a confirmation code's last four characters) and packing. The
+  next trip shows day by day with its flights, check-ins, plans and calendar events, and
+  says when an ID in Documents expires before you're back. Flights keep each time in its
+  airport's own clock, from an airport list that comes with Seymour (nothing is looked up),
+  with a link to the flight's status page. Trips, flights and cancellation deadlines show in
+  Dates ahead on Home. See [Trips](../app/public/help/trips.html) and
+  [Flights](../app/public/help/flights.html).
 - **Dates ahead on Home**: one list of what's coming up across your modules, from the dates
   they already keep: renewals, refills, vaccines, visits, warranties, domains, upkeep,
-  harvests, game releases and birthdays, each a month ahead (a document inside its own lead
+  harvests, releases, trips, flights, free cancellation deadlines and birthdays, each a month ahead (a document inside its own lead
   time). Something late stays a month, marked Late. It's on for everyone. See
   [Home](../app/public/help/home-and-search.html#dates-ahead).
 - **Follow anything**: the main Add also offers the module that could keep what you type: a

@@ -79,8 +79,8 @@ export const MODULES = [
   { id: 'releases', group: 'technology', section: 'updates', commons: ['Feeds', 'Posts'], needs: ['feeds'] },
   { id: 'websites', group: 'technology', section: 'websites', commons: ['Websites', 'Domains'] },
   { id: 'carCare', group: 'travel', section: 'vehicles', commons: ['Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations'] },
-  { id: 'flights', group: 'travel', commons: ['FlightSegments', 'Airports'] },
-  { id: 'trips', group: 'travel', commons: ['Trips', 'ItineraryItems', 'PackingItems', 'Airports'], needs: ['places'] },
+  { id: 'flights', group: 'travel', section: 'flights', commons: ['Reservations', 'FlightSegments', 'Airports'] },
+  { id: 'trips', group: 'travel', section: 'trips', commons: ['Trips', 'ItineraryItems', 'Reservations', 'PackingItems'] },
 ];
 
 export const MODULE = Object.fromEntries(MODULES.map((m) => [m.id, m]));

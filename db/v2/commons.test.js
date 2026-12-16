@@ -468,3 +468,59 @@ test('Dates ahead: every module’s dates in one list, each in its own window, l
     ['documents', 'ids', 'expires', 'Passport', null, '2027-07-01', 122, false],
   ], 'the fishing license is outside its own 30 days; the anniversary has passed; an auto-renewing domain and a finished visit are left out');
 });
+
+test('commons Trips and Flights: a trip counts its bookings, flights, plans and packing; an airport is one row on every device; flights, trips and cancellation deadlines show in Dates ahead; the Trash empties children first', async () => {
+  const { datesAhead, windowOf } = await import('../../app/dates-ahead.js');
+  const a = await makeDevice(0);
+  const today = '2026-12-15';
+  const at = (/** @type {string} */ iso) => Date.parse(iso);
+  const tpa = { Code: 'TPA', ICAOCode: 'KTPA', Name: 'Tampa International Airport', TimeZone: 'America/New_York', City: 'Tampa', TrashedAt: null, CreatedAt: T };
+  a.make([
+    { o: 'put', t: 'Trips', k: 'trip1', v: { Name: 'Asheville, NC', Status: 'Booked', StartDate: '2026-12-24', EndDate: '2026-12-27', EstimatedCost: 1150, CreatedAt: T } },
+    { o: 'put', t: 'Reservations', k: 'stay1', v: { TripID: 'trip1', ReservationType: 'Lodging', Name: 'River Arts cabin', Status: 'Confirmed', Cost: 294, ConfirmationCode: 'Q7R2',
+      StartAt: at('2026-12-24T20:00:00Z'), EndAt: at('2026-12-27T16:00:00Z'), CancellationDeadline: at('2026-12-18T05:00:00Z'), CreatedAt: T } },
+    { o: 'put', t: 'Reservations', k: 'fl1', v: { TripID: 'trip1', ReservationType: 'Flight', Name: 'G4 1215 · TPA to AVL', Status: 'Confirmed', Cost: 318, CreatedAt: T } },
+    { o: 'put', t: 'Airports', k: 'airport:TPA', v: tpa },
+    { o: 'put', t: 'Airports', k: 'airport:AVL', v: { ...tpa, Code: 'AVL', ICAOCode: 'KAVL', Name: 'Asheville Regional Airport', City: 'Asheville' } },
+    { o: 'put', t: 'FlightSegments', k: 'leg1', v: { ReservationID: 'fl1', SortOrder: 0, FlightNumber: 'G4 1215', DepartureAirportID: 'airport:TPA', ArrivalAirportID: 'airport:AVL',
+      DepartureAt: at('2026-12-24T15:05:00Z'), ArrivalAt: at('2026-12-24T16:32:00Z'), CreatedAt: T } },
+    { o: 'put', t: 'ItineraryItems', k: 'plan1', v: { TripID: 'trip1', Name: 'Lanterns show', StartAt: at('2026-12-27T01:00:00Z'), CreatedAt: T } },
+    { o: 'put', t: 'PackingItems', k: 'pack1', v: { TripID: 'trip1', Name: 'Gloves', Quantity: 1, IsPacked: 1, CreatedAt: T } },
+    { o: 'put', t: 'PackingItems', k: 'pack2', v: { TripID: 'trip1', Name: 'Warm jacket', Quantity: 1, IsPacked: 0, CreatedAt: T } },
+  ]);
+  // The same airport made on another device is the same row: its put changes nothing.
+  a.make([{ o: 'put', t: 'Airports', k: 'airport:TPA', v: tpa }]);
+  assert.equal(a.db.selectValue('SELECT count(*) FROM Airports'), 2);
+  const run = (/** @type {string} */ name, /** @type {any} */ p = {}) => { const q = /** @type {any} */ (QUERIES)[name]; return a.db.selectObjects(q.sql, q.bind(p)); };
+  const [trip] = run('travel.trips');
+  assert.deepEqual([trip.Bookings, trip.Flights, trip.Booked, trip.Plans, trip.Packing, trip.Packed], [1, 1, 612, 1, 2, 1]);
+  assert.deepEqual(run('travel.bookings').map((r) => r.Name), ['River Arts cabin'], 'flights stay in Flights');
+  const [leg] = run('travel.flights');
+  assert.deepEqual([leg.DepCode, leg.ArrCode, leg.DepZone, leg.TripID, leg.TripName], ['TPA', 'AVL', 'America/New_York', 'trip1', 'Asheville, NC']);
+  assert.deepEqual(run('travel.airports').map((r) => r.name), ['AVL', 'TPA']);
+  const dates = datesAhead(run('home.dates', windowOf(today)), today, at('2026-12-15T13:00:00Z'));
+  assert.deepEqual(dates.map((r) => [r.module, r.tab, r.kind, r.name]), [
+    ['trips', 'bookings', 'cancelBy', 'River Arts cabin'],
+    ['trips', 'upcoming', 'trip', 'Asheville, NC'],
+    ['flights', 'upcoming', 'flight', 'G4 1215 TPA to AVL'],
+  ], 'on the trip’s first day, the trip, then its flight');
+  // An ID that runs out before the trip is over.
+  a.make([{ o: 'put', t: 'PersonDocuments', k: 'pass', v: { Category: 'ID', DocumentType: 'Passport', ExpirationDate: '2026-12-26', Status: 'Active', CreatedAt: T } }]);
+  assert.deepEqual(run('travel.ids', { by: '2026-12-27' }).map((r) => r.type), ['Passport']);
+  assert.deepEqual(run('travel.ids', { by: '2026-12-20' }), []);
+  // To the Trash and emptied: the leg, then its booking, then the trip, with nothing left behind.
+  a.make([
+    { o: 'set', t: 'FlightSegments', k: 'leg1', v: { TrashedAt: T } }, { o: 'set', t: 'PackingItems', k: 'pack1', v: { TrashedAt: T } },
+    { o: 'set', t: 'Trips', k: 'trip1', v: { TrashedAt: T } },
+  ]);
+  assert.equal(run('travel.trips').length, 0);
+  assert.equal(run('travel.flights').length, 0);
+  const kinds = run('frame.trash').map((r) => r.kind).sort();
+  assert.ok(kinds.includes('Trips') && kinds.includes('FlightSegments') && kinds.includes('PackingItems'), kinds.join());
+  const { emptyTrash } = await import('./trash.js');
+  const gone = emptyTrash(a.db, T + 1);
+  assert.deepEqual([gone.PackingItems, gone.FlightSegments, gone.Trips], [['pack1'], ['leg1'], ['trip1']]);
+  assert.equal(a.db.selectValue('SELECT count(*) FROM PackingItems'), 0, 'a trip’s packing goes with it');
+  assert.equal(a.db.selectValue('SELECT count(*) FROM ItineraryItems'), 0, 'and its plans');
+  assert.equal(a.db.selectValue('SELECT TripID FROM Reservations WHERE Key = ?', ['stay1']), null, 'a booking stays, on no trip');
+});

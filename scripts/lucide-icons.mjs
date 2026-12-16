@@ -44,6 +44,7 @@ export const WANT = /** @type {Record<string, string>} */ ({
   ruler: 'ruler', weight: 'weight', bed: 'bed', 'chef-hat': 'chef-hat', apple: 'apple', fridge: 'refrigerator', basket: 'shopping-basket',
   pie: 'chart-pie', calculator: 'calculator', laptop: 'laptop', link: 'link', note: 'sticky-note', pushpin: 'pin',
   disc: 'disc-3', music: 'headphones', medal: 'medal', ticket: 'ticket', luggage: 'luggage', takeoff: 'plane-takeoff',
+  landing: 'plane-landing', backpack: 'backpack', booking: 'tickets-plane',
 });
 
 /** The module's text. @param {Record<string, [string, Record<string, string>][]>} nodes @param {string} license */

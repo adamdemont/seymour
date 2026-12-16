@@ -636,9 +636,9 @@ function steady(page) {
   return page;
 }
 
-async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false, guide = false } = {}) {
+async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false, guide = false, timezoneId = /** @type {string | undefined} */ (undefined) } = {}) {
   // The service worker answers requests the tests' fakes need to see, so it's off unless a test is about it.
-  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP, serviceWorkers: worker ? 'allow' : 'block', hasTouch: touch });
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP, serviceWorkers: worker ? 'allow' : 'block', hasTouch: touch, ...(timezoneId ? { timezoneId } : {}) });
   // Getting started and the tips stay away unless a test is about them (app/guide-watch.js, quietGuide).
   if (!guide) await context.addInitScript(() => { try { localStorage.setItem('seymour.quiet', '1'); } catch { /* a page without storage */ } });
   const outside = /** @type {string[]} */ ([]);
@@ -4958,6 +4958,104 @@ test('Music (December 16): an artist followed from MusicBrainz, their new and co
   await page.reload();
   await page.locator('.fr-music__new .fr-rows__row', { hasText: 'Paper Moons' }).waitFor();
   assert.equal(browsed, 1, 'kept for a day');
+  assert.deepEqual(errors, []);
+});
+
+test('Trips and Flights (December 16): a trip with a booking and packing, a flight in its airports’ own time from a device in another zone, the next trip day by day', { skip, timeout: 240_000 }, async () => {
+  // A device in Los Angeles; the flight leaves Tampa and lands in Asheville, both on Eastern time.
+  const { page, errors } = await open('/trips', { bypassCSP: true, timezoneId: 'America/Los_Angeles' }); // bypassed only so axe can run
+  const { zonedMs } = await import('./airports.js');
+  const day = (/** @type {number} */ n) => page.evaluate((k) => { const x = new Date(); x.setDate(x.getDate() + k); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, n);
+  const [start, end, cancel] = [await day(9), await day(12), await day(3)];
+  await page.waitForSelector('.fr-empty:has-text("Trips is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a trip' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a trip' });
+  await form.getByLabel(/^Trip/).fill('Asheville, NC');
+  await form.getByLabel('First day').fill(start);
+  await form.getByLabel('Last day').fill(end);
+  assert.deepEqual(await axeFinds(page, 'Trips, Add a trip'), []);
+  await form.getByRole('button', { name: 'Add a trip' }).click();
+  const tripCard = page.locator('.fr-records__card', { hasText: 'Asheville, NC' });
+  await tripCard.locator('.fr-badge', { hasText: 'In 9 days' }).waitFor();
+  assert.match(await tripCard.innerText(), /\(4 days\)/);
+  await tripCard.getByRole('button', { name: 'Booked' }).click();
+  await page.getByText('Asheville, NC is booked.').waitFor();
+  const next = page.locator('.fr-trips__next');
+  await next.getByRole('heading', { name: 'Next trip: Asheville, NC' }).waitFor();
+  assert.equal(await next.locator('.fr-trips__day').count(), 4);
+  // A booking: only the confirmation code's last four are kept; free cancellation ends in 3 days.
+  await page.locator('.fr-modtabs a', { hasText: 'Bookings' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a booking' }).click();
+  form = page.getByRole('dialog', { name: 'Add a booking' });
+  await form.getByLabel(/^Booking(?! link)/).fill('River Arts cabin');
+  assert.equal(await form.getByLabel('Kind').inputValue(), 'Lodging');
+  assert.equal(await form.getByLabel('Trip').locator('option:checked').innerText(), `Asheville, NC (${await page.evaluate((d) => new Date(`${d}T12:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: d.slice(0, 4) === String(new Date().getFullYear()) ? undefined : 'numeric' }), start)})`);
+  await form.getByLabel(/^Starts/).fill(`${start}T15:00`);
+  await form.getByLabel('Ends', { exact: true }).fill(`${end}T11:00`);
+  await form.getByLabel(/^Confirmation code/).fill('ABCDQ7R2');
+  await form.getByLabel('Cost', { exact: true }).fill('294');
+  await form.getByLabel(/^Free cancellation ends/).fill(`${cancel}T23:59`);
+  assert.deepEqual(await axeFinds(page, 'Trips, Add a booking'), []);
+  await form.getByRole('button', { name: 'Add a booking' }).click();
+  const booking = page.locator('.fr-records__card', { hasText: 'River Arts cabin' });
+  await booking.locator('.fr-badge', { hasText: 'Free cancellation ends in 3 days' }).waitFor();
+  assert.match(await booking.innerText(), /Confirmation ends in Q7R2/);
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('travel.bookings').then((/** @type {any[]} */ r) => r[0].ConfirmationCode)), 'Q7R2', 'never the whole code');
+  // Packing, with Undo.
+  await page.locator('.fr-modtabs a', { hasText: 'Packing' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add something to pack' }).click();
+  form = page.getByRole('dialog', { name: 'Add something to pack' });
+  await form.getByLabel(/^What to pack/).fill('Warm jacket');
+  await form.getByRole('button', { name: 'Add something to pack' }).click();
+  const jacket = page.locator('.fr-records__card', { hasText: 'Warm jacket' });
+  await jacket.getByRole('button', { name: 'Packed' }).click();
+  await page.getByText('Warm jacket is packed.').waitFor();
+  await jacket.locator('.fr-badge', { hasText: 'Packed' }).waitFor();
+  // A flight: an airport typed wrong is marked; the times are the airports’ clocks, not this device's.
+  await page.goto(`${new URL(page.url()).origin}/flights`);
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a flight' }).click();
+  form = page.getByRole('dialog', { name: 'Add a flight' });
+  await form.getByLabel(/^Flight/).fill('g4 1215');
+  await form.getByLabel(/^From/).fill('XQZ');
+  await form.getByLabel(/^Leaves/).fill(`${start}T10:05`);
+  await form.getByLabel(/^To/).fill('avl');
+  await form.getByLabel(/^Lands/).fill(`${start}T11:32`);
+  assert.equal(await form.getByLabel('Trip').locator('option:checked').innerText().then((x) => x.startsWith('Asheville, NC')), true, 'the next trip is picked');
+  await form.getByLabel(/^Confirmation code/).fill('XYZQ7R2');
+  await form.getByRole('button', { name: 'Add a flight' }).click();
+  await form.getByRole('alert').getByText(/From/).waitFor();
+  await form.getByLabel(/^From/).fill('Tampa');
+  await form.locator('datalist option[value="TPA"]').first().waitFor({ state: 'attached' });
+  assert.match(String(await form.locator('datalist option[value="TPA"]').getAttribute('label')), /Tampa International Airport, Tampa, Florida/, 'typing a city lists its airport');
+  await form.getByLabel(/^From/).fill('TPA');
+  assert.deepEqual(await axeFinds(page, 'Flights, Add a flight'), []);
+  await form.getByRole('button', { name: 'Add a flight' }).click();
+  const flight = page.locator('.fr-records__card', { hasText: 'G4 1215 · TPA to AVL' });
+  await flight.waitFor();
+  assert.match(await flight.innerText(), /10:05 AM Tampa to 11:32 AM Asheville/);
+  const stored = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('travel.flights').then((/** @type {any[]} */ r) => [r[0].DepartureAt, r[0].ArrivalAt, r[0].ConfirmationCode, r[0].TripName]));
+  assert.deepEqual(stored, [zonedMs(`${start}T10:05`, 'America/New_York'), zonedMs(`${start}T11:32`, 'America/New_York'), 'Q7R2', 'Asheville, NC']);
+  const big = page.locator('.fr-flights__next');
+  await big.getByText('TPA', { exact: true }).waitFor();
+  assert.equal(await big.getByRole('link', { name: 'Flight status on FlightAware for G4 1215 (opens in a new tab)' }).getAttribute('href'), 'https://www.flightaware.com/live/flight/G41215');
+  assert.equal(await big.getByRole('link', { name: /FlightAware/ }).getAttribute('rel'), 'noopener noreferrer');
+  assert.deepEqual(await axeFinds(page, 'Flights'), []);
+  // Changing it shows the airport's own clock again.
+  await flight.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change flight' });
+  assert.equal(await form.getByLabel(/^Leaves/).inputValue(), `${start}T10:05`);
+  assert.equal(await form.getByLabel(/^From/).inputValue(), 'TPA');
+  await form.getByRole('button', { name: 'Close' }).first().click().catch(() => page.keyboard.press('Escape'));
+  // The trip, day by day: the flight at Tampa's time, check-in at this device's.
+  await page.goto(`${new URL(page.url()).origin}/trips`);
+  const first = page.locator('.fr-trips__day').first();
+  await first.getByText('G4 1215 TPA to AVL, leaves 10:05 AM, lands 11:32 AM').waitFor();
+  await first.getByText('Check in at River Arts cabin, 3:00 PM').waitFor();
+  await page.locator('.fr-trips__facts').getByText('1 flight').waitFor();
+  await page.locator('.fr-trips__facts').getByText('Packed 1 of 1').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Trips'), []);
   assert.deepEqual(errors, []);
 });
 
@@ -9571,7 +9669,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -10000,7 +10098,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];

@@ -120,6 +120,10 @@ Commons added all 13 things Seymour asked for. Seymour now uses each (library fo
 - **Topics** (IPTC Media Topics and the IAB Content Taxonomy): `core/topic-words.json`, made by
   `node scripts/topic-words.mjs <commons checkout>`, gives category suggestions the words of the standard
   topic with the same name as each of your categories (December 15). It's loaded only on a source's page.
+- **Airports** (airportsdata, MIT): `core/airports.json`, made by `node scripts/airports.mjs <commons checkout>` from
+  commons' travel seed, lists every airport with an IATA code, its city, region, country and time zone (December 16). It's
+  loaded only while Flights is open; the library gets an `Airports` row (keyed `airport:<code>`, synced like any row) only
+  for the airports your flights use, never the whole list of 7,964.
 - **Languages and currencies**: not copied. The browser's `Intl.DisplayNames` and `Intl.NumberFormat` already
   name every language and currency in the reader's own language.
 
@@ -222,3 +226,12 @@ holds only `CreditedAs` (the author's name as the book gives it): a `People` row
 people pickers of Gifts and Contacts with strangers. `PersonWorks.Platform` (where you play a game) is Seymour's own
 column until commons has one (asked of the commons thread, December 16). Book details come from Open Library's
 search, from the device (it allows any site), never stored beyond the fields the person keeps. Library format 26.
+
+### December 16: Trips and Flights (commons 1.22.1)
+
+Trips, Reservations, ItineraryItems, PackingItems, Airports and FlightSegments, adapted as usual (STRICT, Key, TrashedAt,
+millisecond times). `Reservations.ConfirmationCode` is checked to four characters at most (the last four only, as every
+number Seymour keeps). Airports has a `Key` (`airport:<code>`) and syncs its rows, which are made from the static airports
+file when a flight first uses them, instead of loading the standard list into every library. Trip destinations
+(TripDestinations, with Localities) and travelers aren't copied yet: a trip's name says where. Library format 27.
+
