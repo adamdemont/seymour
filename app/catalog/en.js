@@ -154,6 +154,7 @@ export default {
   'frame.section.insurance': 'Insurance',
   'frame.section.investments': 'Investments',
   'frame.section.restaurants': 'Restaurants',
+  'frame.section.goals': 'Goals',
   'frame.section.flights': 'Flights',
   'frame.section.trips': 'Trips',
   'frame.section.music': 'Music',

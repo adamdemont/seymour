@@ -516,6 +516,12 @@ sync, so it clears everywhere.
 - **Goals (added November 26).** `Goals` holds what your projects add up to: a name, why,
   an area, by when, and Active, Paused or Done. `ProjectGoals` holds the goal a project is
   under, one at most. A goal's progress is counted from its projects' tasks, never stored.
+  Since the Goals module (Round 2, December 16, library format 36), `Goals.Measure` says what a
+  goal counts instead: Tasks (its projects'), Books finished, Workouts, Miles, Journal days,
+  Courses completed or Restaurants tried for the first time, from `Goals.StartsOn` (the day,
+  for rows dated as written) and `Goals.StartsAt` (that day's start where you are, for rows
+  timed in milliseconds) up to `Goals.Target`; `Goals.CompletedAt` is when it was marked Done.
+  The count is worked out from those modules' rows, never stored.
 - **Trips (added November 26).** `ProjectTrips` makes a project a trip: its first and last
   day (`ProjectTrips.StartsOn`, `ProjectTrips.EndsOn`) and where (`ProjectTrips.Place`).
   The trip's day-by-day view is worked out from events, tasks, journal entries and
@@ -598,7 +604,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `ProjectOptions` | parent, defaults, switched on and off |
 | `TaskTemplates` | name, about, active, sections, trash |
 | `TaskTemplateItems` | task, order, trash |
-| `Goals` | name, why, area, due, status, position, trash |
+| `Goals` | name, why, area, due, status (with completed), position, trash, measure (measure, target, starts) |
 | `ProjectGoals` | goal, switched on and off |
 | `ProjectTrips` | days (first and last together), place, switched on and off |
 | `Conflicts` | resolved (its versions are fixed) |

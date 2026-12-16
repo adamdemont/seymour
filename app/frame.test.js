@@ -806,7 +806,7 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
     // The prototype's panel (December 16): the spine, then the 14 groups A to Z (Career to Travel), each with every module A to Z.
     ['home', 'changed', 'search', 'follow', 'jobs', 'network', 'resume', 'courses', 'schools', 'books', 'games', 'music', 'podcasts', 'sports', 'watchlist', 'bills', 'budget', 'insurance', 'investments', 'products', 'taxes',
       'groceries', 'meals', 'recipes', 'restaurants', 'civic', 'documents', 'recalls', 'fitness', 'medical', 'collections', 'garden', 'maintenance', 'pets', 'places', 'weather', 'feeds', 'contacts', 'gifts',
-      'journal', 'events', 'lists', 'notebook', 'tasks', 'devices', 'updates', 'websites', 'flights', 'trips', 'vehicles', 'modules', 'settings']);
+      'journal', 'events', 'goals', 'lists', 'notebook', 'tasks', 'devices', 'updates', 'websites', 'flights', 'trips', 'vehicles', 'modules', 'settings']);
   assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
     ['CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'HOME', 'LOCAL', 'NEWS', 'PERSONAL', 'PLANNING', 'TECHNOLOGY', 'TRAVEL']);
   assert.equal(await page.locator('.fr-panel a[aria-current="page"]').getAttribute('data-section'), 'home');
@@ -918,15 +918,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 46 of 46 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 47 of 47 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^46 of 46 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 46);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^47 of 47 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 47);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Feeds']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^45 of 46 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^46 of 47 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').check();
@@ -11055,6 +11055,65 @@ test('Food, Round 2 (December 16): a grocery found on Open Food Facts, a restaur
   assert.deepEqual(await axeFinds(page, 'Restaurants, Cuisines'), []);
   const cuisines = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('restaurants.cuisines')).map((/** @type {any} */ c) => c.key));
   assert.deepEqual(cuisines, ['cuisine:thai']);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Goals (Planning, Round 2, December 16): a miles goal counted from Fitness and on track, one behind with the pace it needs, Done with Undo, and money goals from Investments', { skip, timeout: 180_000 }, async () => {
+  const { page, context, errors } = await open('/goals', { bypassCSP: true }); // bypassed only so axe can run
+  const at = (/** @type {number} */ days) => page.evaluate((n) => Date.now() + n * 86_400_000, days);
+  const iso = (/** @type {number} */ days) => page.evaluate((n) => { const x = new Date(Date.now() + n * 86_400_000); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
+  // Two runs this month, one before the goal starts, and a savings goal half there.
+  const run = async (/** @type {string} */ k, /** @type {number} */ days, /** @type {number} */ miles) => ({ o: 'put', t: 'Workouts', k, v: { WorkoutType: 'Running', StartedAt: await at(days), DistanceMiles: miles, TrashedAt: null, CreatedAt: await at(days) } });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    await run('run:1', -3, 6), await run('run:2', -1, 4), await run('run:old', -40, 13),
+    { o: 'put', t: 'SavingsGoals', k: 'saving:trip', v: { Name: 'Trip fund', TargetAmount: 2000, StartingAmount: 1000, Status: 'Active', TrashedAt: null, CreatedAt: Date.now() } },
+  ]);
+  // Run 16 miles over the ten days from five days ago: 10 so far, half the way at half the time.
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a goal' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a goal' });
+  await form.getByLabel(/^Goal/).fill('Run 16 miles');
+  await form.getByLabel(/^Count it by/).selectOption('Miles');
+  await form.getByLabel(/^How many/).fill('16');
+  await form.getByLabel(/^Counting from/).fill(await iso(-5));
+  await form.getByLabel(/^By/).fill(await iso(4));
+  await form.getByLabel(/^Area of life/).fill('Health');
+  assert.deepEqual(await axeFinds(page, 'Goals, Add a goal'), []);
+  await form.getByRole('button', { name: 'Add a goal' }).click();
+  const miles = page.locator('.fr-records__card', { hasText: 'Run 16 miles' });
+  await miles.getByText('10 of 16 miles').waitFor();
+  await miles.locator('.fr-badge', { hasText: 'On track' }).waitFor();
+  assert.equal(await miles.getByRole('link', { name: 'Fitness' }).getAttribute('href'), '/fitness');
+  // Read 12 books by the end of the month with none finished: behind, with the pace it needs.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a goal' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a goal' });
+  await form.getByLabel(/^Goal/).fill('Read 12 books');
+  await form.getByLabel(/^Count it by/).selectOption('Books');
+  await form.getByLabel(/^How many/).fill('12');
+  await form.getByLabel(/^Counting from/).fill(await iso(-20));
+  await form.getByLabel(/^By/).fill(await iso(20));
+  await form.getByRole('button', { name: 'Add a goal' }).click();
+  const books = page.locator('.fr-records__card', { hasText: 'Read 12 books' });
+  await books.getByText('0 of 12 books').waitFor();
+  await books.locator('.fr-badge', { hasText: 'Behind' }).waitFor();
+  await books.getByText(/About 4\.\d books a week from here/).waitFor();
+  await page.getByText('2 goals going. 1 is behind.').waitFor();
+  await page.getByRole('button', { name: /^Behind/ }).click();
+  assert.equal(await page.locator('.fr-records__card', { hasText: 'Run 16 miles' }).count(), 0);
+  await page.getByRole('button', { name: /^Going/ }).click();
+  // Done, then Undo.
+  await miles.getByRole('button', { name: 'Done' }).click();
+  await page.getByText('Run 16 miles is done. Well done.').waitFor();
+  await page.waitForFunction(() => !document.querySelector('.fr-records__card') || ![...document.querySelectorAll('.fr-records__card')].some((c) => c.textContent?.includes('Run 16 miles')));
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await miles.locator('.fr-badge', { hasText: 'On track' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Goals'), []);
+  // Money goals from Investments.
+  await page.locator('.fr-modtabs a', { hasText: 'Money' }).click();
+  const trip = page.locator('.fr-records__summary li', { hasText: 'Trip fund' });
+  await trip.getByText('$1,000 of $2,000').waitFor();
+  await trip.getByRole('button', { name: 'Open in Investments' }).click();
+  await page.waitForURL(/\/investments\/goals$/);
   assert.deepEqual(errors, []);
   await context.close();
 });

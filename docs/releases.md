@@ -85,6 +85,11 @@ done, then here.
 - **Budget, Income and Credit**: Income shows what came in this year by where it came from.
   Credit shows how much of each card's limit you use, what interest costs a month, and the
   official free credit reports and credit freezes.
+- **Goals**: a module of its own in Planning. A goal counts its projects' tasks, or what
+  other modules keep: books finished, workouts, miles, days written in the journal, courses
+  completed or new restaurants tried, from the day it starts. With a date, it says On track
+  or Behind and about how many a week it takes from here. Money goals from Investments show
+  on its Money tab.
 - **Restaurants**: places you love or want to try, each with its cuisine, every visit with
   what you had and a star rating, and Want to try, Been there and Favorites. Cuisines shows
   each cuisine's restaurants, visits and the recipes that share it (Recipes has a Cuisine field

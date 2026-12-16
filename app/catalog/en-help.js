@@ -51,6 +51,7 @@ export default {
   'frame.help.about.music': 'Artists you follow and their new and coming albums, from MusicBrainz, and the albums you want to hear and have heard, with your stars.',
   'frame.help.about.trips': 'Where you’re going and when: plans for each day, what’s booked, what to pack, and your next trip day by day.',
   'frame.help.about.flights': 'Your flights, each in its airports’ own time, with your seat and the trip it’s part of.',
+  'frame.help.about.goals': 'What you’re working toward, counted from your projects, books, workouts, journal, courses and restaurants, with whether you’re on track.',
   'frame.help.about.restaurants': 'Places to eat you love or want to try, every visit with what you had and how it was, and your cuisines.',
   'frame.help.about.investments': 'Your net worth: holdings, what you own, statement balances and savings goals, with crypto prices on request and your brokerage’s positions file.',
   'frame.help.about.insurance': 'Every policy you have, what it costs a year, when it renews, and who and what it covers, with what has no policy yet.',

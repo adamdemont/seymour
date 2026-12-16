@@ -215,6 +215,12 @@ export const TABLES = {
     AccountID: R('Accounts', { required: true }), TransactionDate: { ...D, required: true }, PostedDate: D, Amount: { ...M, min: -1e8, required: true }, PayeeName: T(200),
     BudgetLineID: R('BudgetLines'), Status: C(['Pending', 'Cleared', 'Reconciled'], { required: true }), ExternalID: T(120), IsTaxDeductible: B, ReceiptURL: U, Notes: L(1000),
   } },
+  // Goals (Planning, Round 2): Seymour's own Goals, counting their projects' tasks or what other modules keep.
+  Goals: { name: 'Name', fields: {
+    Name: T(200, { required: true }), Why: L(2000), Area: T(60), DueAt: DT, Status: C(['Active', 'Paused', 'Done'], { required: true }),
+    Measure: C(['Tasks', 'Books', 'Workouts', 'Miles', 'Journal', 'Courses', 'Restaurants'], { required: true }), Target: N(0, 10000000),
+    StartsOn: D, StartsAt: DT, CompletedAt: DT,
+  } },
   // Cuisines (Food, Round 2): shared by Restaurants and Recipes.
   Cuisines: { name: 'Name', fields: { Name: T(80, { required: true }) } },
   // Restaurant visits (Food, Round 2): a review of a row, here a restaurant (Establishments).

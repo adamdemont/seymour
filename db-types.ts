@@ -601,6 +601,23 @@ export interface CoverLettersRow {
   UpdatedAt: number;
 }
 
+/** Cuisines. e.g. Japanese under Asian. */
+export interface CuisinesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Cuisines. */
+  ParentID: number | null;
+  /** Unique among same-parent cuisines. */
+  Name: string;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** DayCheckIns. */
 export interface DayCheckInsRow {
   ID: number;
@@ -729,6 +746,23 @@ export interface EpisodePeopleRow {
   PostID: number;
   NameKey: string;
   Role: string;
+}
+
+/** EstablishmentCuisines. What a restaurant serves. */
+export interface EstablishmentCuisinesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Establishments. */
+  EstablishmentID: number;
+  /** Links to Cuisines. */
+  CuisineID: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
 }
 
 /** Establishments. Physical locations: offices, stores, restaurants, venues, medical facilities, airports, hotels. */
@@ -932,6 +966,34 @@ export interface FoodLogRow {
   /** When nothing is linked. */
   Calories: number | null;
   Notes: string | null;
+  /** Links to Foods. */
+  FoodID: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Foods. Foods and beverages (FoodType "Beverage"). */
+export interface FoodsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  /** Options: Food, Beverage. */
+  FoodType: string;
+  /** Links to Brands. Packaged foods. */
+  BrandID: number | null;
+  ServingSize: number | null;
+  /** g, ml, cup, piece. */
+  ServingUnit: string | null;
+  /** e.g. 1 medium apple. */
+  ServingDescription: string | null;
+  UPC: string | null;
+  ImageURL: string | null;
+  Description: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1049,6 +1111,12 @@ export interface GoalsRow {
   /** Options: Not Started, In Progress, On Hold, Completed, Cancelled. Colors: gray, blue, yellow, green, red. */
   Status: string;
   Position: string;
+  Measure: string;
+  Target: number | null;
+  StartsOn: string | null;
+  StartsAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CompletedAt: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1891,6 +1959,8 @@ export interface MedicalConditionsRow {
   Notes: string | null;
   /** Links to Doctors. */
   DiagnosedByDoctorID: number | null;
+  /** Links to Foods. Allergen. */
+  FoodID: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -2200,6 +2270,8 @@ export interface PantryItemsRow {
   /** Date: 1985, 1985-09 or 1985-09-09. */
   ExpirationDate: string | null;
   LowStockThreshold: number | null;
+  /** Links to Foods. */
+  FoodID: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -2635,6 +2707,8 @@ export interface PlannedMealsRow {
   Name: string | null;
   Servings: number | null;
   Notes: string | null;
+  /** Links to Foods. */
+  FoodID: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -2997,6 +3071,8 @@ export interface RecipeIngredientsRow {
   /** e.g. finely chopped. */
   Notes: string | null;
   SortOrder: number;
+  /** Links to Foods. Enables nutrition totals. */
+  FoodID: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -3020,6 +3096,8 @@ export interface RecipesRow {
   Instructions: string | null;
   SourceURL: string | null;
   ImageURL: string | null;
+  /** Links to Cuisines. */
+  CuisineID: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -3233,6 +3311,31 @@ export interface ResumesRow {
   UpdatedAt: number;
 }
 
+/** Reviews. Star ratings and reviews of any record (a product, place, work or service). */
+export interface ReviewsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  EntityType: string;
+  EntityID: number | null;
+  /** The row's text key, for tables keyed by text (e.g. a Key or slug); use instead of EntityID. */
+  EntityKey: string | null;
+  /** 1–5. */
+  Rating: number;
+  Title: string | null;
+  Body: string | null;
+  /** UTC milliseconds since 1970. */
+  ReviewedAt: number;
+  /** 0 or 1. e.g. a verified purchase. */
+  IsVerified: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** SavedPlaces. A person's named spots (Home, Work, Mom's) for weather, travel and local features. */
 export interface SavedPlacesRow {
   ID: number;
@@ -3392,6 +3495,8 @@ export interface ShoppingListItemsRow {
   IsChecked: number;
   EstimatedPrice: number | null;
   SortOrder: number | null;
+  /** Links to Foods. */
+  FoodID: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -4412,6 +4517,7 @@ export interface Tables {
   Contacts: ContactsRow;
   Courses: CoursesRow;
   CoverLetters: CoverLettersRow;
+  Cuisines: CuisinesRow;
   DayCheckIns: DayCheckInsRow;
   DeviceSettings: DeviceSettingsRow;
   Doctors: DoctorsRow;
@@ -4419,6 +4525,7 @@ export interface Tables {
   Domains: DomainsRow;
   EpisodeDetails: EpisodeDetailsRow;
   EpisodePeople: EpisodePeopleRow;
+  EstablishmentCuisines: EstablishmentCuisinesRow;
   Establishments: EstablishmentsRow;
   EventDates: EventDatesRow;
   EventDetails: EventDetailsRow;
@@ -4427,6 +4534,7 @@ export interface Tables {
   Feeds: FeedsRow;
   FlightSegments: FlightSegmentsRow;
   FoodLog: FoodLogRow;
+  Foods: FoodsRow;
   FuelLogs: FuelLogsRow;
   Gardens: GardensRow;
   GiftIdeas: GiftIdeasRow;
@@ -4523,6 +4631,7 @@ export interface Tables {
   Reservations: ReservationsRow;
   ResumeItems: ResumeItemsRow;
   Resumes: ResumesRow;
+  Reviews: ReviewsRow;
   SavedPlaces: SavedPlacesRow;
   SavedViews: SavedViewsRow;
   SavingsGoals: SavingsGoalsRow;

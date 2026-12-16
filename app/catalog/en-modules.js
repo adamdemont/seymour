@@ -118,6 +118,7 @@ export default {
   'frame.mod.insurance.name': 'Insurance', 'frame.mod.insurance.what': 'Every policy you have, what it costs a year, when it renews, and who and what it covers, with what has no policy yet.',
   'frame.mod.investments.name': 'Investments', 'frame.mod.investments.what': 'Your net worth: holdings, what you own, statement balances and savings goals, with crypto prices on request and your brokerage’s positions file.',
   'frame.mod.restaurants.name': 'Restaurants', 'frame.mod.restaurants.what': 'Places to eat you love or want to try, every visit with what you had and how it was, and your cuisines.',
+  'frame.mod.goals.name': 'Goals', 'frame.mod.goals.what': 'What you’re working toward, counted from your projects, books, workouts, journal, courses and restaurants, with whether you’re on track.',
   'frame.mod.jobs.name': 'Jobs', 'frame.mod.jobs.what': 'Find openings on the job boards you follow, and track every application from saved to offer.',
   'frame.mod.career.name': 'Résumé', 'frame.mod.career.what': 'Keep your experience, skills, achievements and titles current so applying takes minutes.',
   'frame.mod.learning.name': 'Courses', 'frame.mod.learning.what': 'Make steady progress on courses, with your next step and how far along you are.',

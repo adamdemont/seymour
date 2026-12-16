@@ -15,7 +15,7 @@ import { library, useQuery } from '../library.js';
 import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
 import { useWords } from '../words.js';
-import { accountWorth, assetWorth, netWorth, worthByMonth, perMonth, gain, guessType, cryptoPrices, points } from '../net-worth.js';
+import { accountWorth, assetWorth, netWorth, worthByMonth, perMonth, gain, guessType, cryptoPrices, points, saved } from '../net-worth.js';
 
 /** @typedef {import('../RecordsScreen.jsx').RecordModule} RecordModule */
 /** @typedef {import('@db/v2/store.js').Change} Change */
@@ -137,12 +137,6 @@ function Worth({ rows, all }) {
   );
 }
 
-/** A goal's progress: its account's newest figure, else what's saved so far. @param {any} r */
-const saved = (r) => {
-  if (!r.AccountID) return r.StartingAmount ?? 0;
-  return accountWorth({ key: r.AccountID, name: '', type: '', computed: r.AccountBalance ?? 0, lastTx: r.LastDate, txCount: r.LastDate ? 1 : 0,
-    statements: r.StatementDate ? [{ d: r.StatementDate, v: r.StatementBalance }] : [], holdings: null, pricedAt: null }).value;
-};
 
 /** @type {RecordModule} */
 export const INVESTMENTS = {

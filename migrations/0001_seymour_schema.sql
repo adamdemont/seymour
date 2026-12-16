@@ -982,8 +982,17 @@ CREATE TABLE IF NOT EXISTS Goals (
   Why TEXT,                        -- yours: what it's for
   Area TEXT,                       -- a grouping, as a project's (Home, Work...)
   DueAt INTEGER,                   -- by when, if it has a when
-  Status TEXT NOT NULL DEFAULT 'Active', -- Active, Paused, Done
+  Status TEXT NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Paused', 'Done')),
   Position TEXT NOT NULL DEFAULT '',
+  -- What a goal counts (Goals module, Round 2, December 16): its projects' tasks, or something
+  -- other modules keep (books finished, workouts, miles, journal days, courses completed,
+  -- restaurants tried), counted from StartsOn (a day, as written) and StartsAt (that day's
+  -- start where you are, for rows timed in milliseconds) up to Target.
+  Measure TEXT NOT NULL DEFAULT 'Tasks' CHECK (Measure IN ('Tasks', 'Books', 'Workouts', 'Miles', 'Journal', 'Courses', 'Restaurants')),
+  Target REAL CHECK (Target IS NULL OR Target > 0),
+  StartsOn TEXT CHECK (StartsOn IS NULL OR StartsOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  StartsAt INTEGER,
+  CompletedAt INTEGER,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -3717,4 +3726,4 @@ CREATE INDEX IF NOT EXISTS FlightSegmentsByDeparture ON FlightSegments (Departur
 CREATE INDEX IF NOT EXISTS FlightSegmentsByArrival ON FlightSegments (ArrivalAirportID);
 CREATE INDEX IF NOT EXISTS FlightSegmentsByDepartureAt ON FlightSegments (DepartureAt);
 
-PRAGMA user_version = 35;
+PRAGMA user_version = 36;

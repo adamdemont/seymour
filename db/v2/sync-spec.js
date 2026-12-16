@@ -1080,7 +1080,8 @@ export const SPEC = {
   Goals: {
     key: 'Key',
     fixed: ['CreatedAt'],
-    groups: { name: g('Name'), why: g('Why'), area: g('Area'), due: g('DueAt'), status: g('Status'), position: g('Position'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), why: g('Why'), area: g('Area'), due: g('DueAt'), status: g('Status', 'CompletedAt'), position: g('Position'), trash: g('TrashedAt'),
+      measure: g('Measure', 'Target', 'StartsOn', 'StartsAt') },
   },
   // A project that's a trip (4.7, added November 26): its days change together.
   ProjectTrips: {

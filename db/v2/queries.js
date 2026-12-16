@@ -3397,6 +3397,49 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // Goals (Planning, Round 2): each goal with how far along it is: its projects' tasks done (as
+  // goals.list counts them), or what it measures in other modules since it started: books
+  // finished, workouts and their miles, days written in the journal, courses completed, and
+  // restaurants visited for the first time.
+  'goals.records': {
+    sql: `WITH linked AS (
+        SELECT pg.GoalID AS gid, p.ID AS pid FROM ProjectGoals pg JOIN Projects p ON p.ID = pg.ProjectID AND p.TrashedAt IS NULL WHERE pg.GoalID IS NOT NULL
+      ), covered AS (
+        SELECT gid, pid FROM linked
+        UNION SELECT l.gid, o.ProjectID FROM linked l JOIN ProjectOptions o ON o.ParentID = l.pid JOIN Projects k ON k.ID = o.ProjectID AND k.TrashedAt IS NULL
+      ), counts AS (
+        SELECT c.gid, count(t.ID) AS total, coalesce(sum(t.Status IN ('Done', 'Dropped')), 0) AS done
+        FROM covered c JOIN Tasks t ON t.ProjectID = c.pid AND t.TrashedAt IS NULL AND t.ParentTaskID IS NULL GROUP BY c.gid
+      ), firsts AS (
+        SELECT v.EntityKey AS place, min(v.ReviewedAt) AS first FROM Reviews v WHERE v.EntityType = 'Establishments' AND v.TrashedAt IS NULL GROUP BY v.EntityKey
+      )
+      SELECT g.Key AS key, g.Name, g.Why, g.Area, g.DueAt, g.Status, g.Measure, g.Target, g.StartsOn, g.StartsAt, g.CompletedAt, g.CreatedAt,
+        coalesce(n.total, 0) AS Tasks, coalesce(n.done, 0) AS TasksDone,
+        (SELECT count(*) FROM linked l WHERE l.gid = g.ID) AS Projects,
+        CASE g.Measure
+          WHEN 'Tasks' THEN coalesce(n.done, 0)
+          WHEN 'Books' THEN (SELECT count(*) FROM PersonWorks pw JOIN Works w ON w.ID = pw.WorkID WHERE w.WorkType = 'Book' AND pw.PersonID IS NULL AND pw.TrashedAt IS NULL
+            AND pw.Status = 'Completed' AND pw.FinishedDate IS NOT NULL AND pw.FinishedDate >= substr(coalesce(g.StartsOn, '0000'), 1, length(pw.FinishedDate)))
+          WHEN 'Workouts' THEN (SELECT count(*) FROM Workouts x WHERE x.PersonID IS NULL AND x.TrashedAt IS NULL AND x.StartedAt >= coalesce(g.StartsAt, 0))
+          WHEN 'Miles' THEN (SELECT round(coalesce(sum(x.DistanceMiles), 0), 1) FROM Workouts x WHERE x.PersonID IS NULL AND x.TrashedAt IS NULL AND x.StartedAt >= coalesce(g.StartsAt, 0))
+          WHEN 'Journal' THEN (SELECT count(DISTINCT j.EntryDate) FROM JournalEntries j WHERE j.TrashedAt IS NULL AND j.EntryDate >= coalesce(g.StartsOn, '0000'))
+          WHEN 'Courses' THEN (SELECT count(*) FROM PersonCourses pc WHERE pc.PersonID IS NULL AND pc.TrashedAt IS NULL AND pc.Status = 'Completed'
+            AND coalesce(pc.CompletedDate, '9999') >= substr(coalesce(g.StartsOn, '0000'), 1, length(coalesce(pc.CompletedDate, '9999'))))
+          WHEN 'Restaurants' THEN (SELECT count(*) FROM firsts f JOIN Establishments e ON e.Key = f.place AND e.TrashedAt IS NULL WHERE f.first >= coalesce(g.StartsAt, 0))
+        END AS Value
+      FROM Goals g LEFT JOIN counts n ON n.gid = g.ID
+      WHERE g.TrashedAt IS NULL
+      ORDER BY g.Status = 'Done', g.Status = 'Paused', g.DueAt IS NULL, g.DueAt, g.Name COLLATE NOCASE LIMIT 1000`,
+    tables: ['Goals', 'ProjectGoals', 'Projects', 'ProjectOptions', 'Tasks', 'PersonWorks', 'Works', 'Workouts', 'JournalEntries', 'PersonCourses', 'Reviews', 'Establishments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'goals.areas': {
+    sql: `SELECT DISTINCT Area AS key, Area AS name FROM Goals WHERE Area IS NOT NULL AND TrashedAt IS NULL ORDER BY Area COLLATE NOCASE`,
+    tables: ['Goals'],
+    bind: () => [],
+    shape: 'rows',
+  },
   // Rows a looked-up food needs (its brand, the brand's company, the food), by key, so a lookup
   // makes only the ones that aren't there yet.
   'food.known': {

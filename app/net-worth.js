@@ -147,3 +147,10 @@ export function pricesFrom(body, symbols) {
   }
   return out;
 }
+
+/** A savings goal's progress: its account's newest figure, else what's saved so far. @param {any} r */
+export const saved = (r) => {
+  if (!r.AccountID) return r.StartingAmount ?? 0;
+  return accountWorth({ key: r.AccountID, name: '', type: '', computed: r.AccountBalance ?? 0, lastTx: r.LastDate, txCount: r.LastDate ? 1 : 0,
+    statements: r.StatementDate ? [{ d: r.StatementDate, v: r.StatementBalance }] : [], holdings: null, pricedAt: null }).value;
+};
