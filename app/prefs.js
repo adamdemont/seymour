@@ -39,6 +39,8 @@ export const DEFAULTS = {
   'sections.on': [],
   // What changed (modules redesign, December 15; app/changed.js): when you last marked it all seen, on any device; 0 = the last seven days.
   'changed.seen': 0,
+  // Civic (December 16; app/screens/Civic.jsx): your state and congressional district, { state: 'FL', district: '14' | 'AL' | '' }.
+  'civic.where': null,
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {

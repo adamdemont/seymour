@@ -132,6 +132,17 @@ function serveDist() {
       res.end(JSON.stringify(answers[q] ?? {}));
       return;
     }
+    // Civic (December 16): members of Congress for a state and district, as the relay trims them.
+    if (url.pathname === '/api/svc/places/officials') {
+      site.civicAsked = [...(site.civicAsked ?? []), String(url.searchParams)];
+      const m = (/** @type {string} */ name, /** @type {any} */ more) => ({ name, party: 'Independent', termEnd: '2029-01-03', website: 'https://example.senate.gov/', pressFeed: `http://${req.headers.host}/__feed.xml`, contactForm: 'https://example.senate.gov/contact', phone: '202-224-0000', office: '1 Senate Office Building', ...more });
+      const fourteen = url.searchParams.get('district') === '14';
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ state: 'Florida', senators: [m('Ana Whitcomb', { title: 'Senator', chamber: 'Senate', rank: 'senior' }), m('Miles Okafor', { title: 'Senator', chamber: 'Senate', rank: 'junior', termEnd: '2031-01-03' })],
+        district: url.searchParams.get('district') ? { asked: `FL-${url.searchParams.get('district')}`, name: fourteen ? "Florida's 14th Congressional District" : null, found: fourteen, representative: fourteen ? m('Dana Ruiz', { title: 'Representative', chamber: 'House', termEnd: '2027-01-03', pressFeed: null }) : null } : null,
+        delegates: [], credit: 'x' }));
+      return;
+    }
     // Recalls (December 16): NHTSA's and CPSC's answers, as the relay trims them.
     if (url.pathname.startsWith('/api/svc/recalls/')) {
       const q = url.pathname.slice('/api/svc/recalls/'.length);
@@ -668,6 +679,8 @@ async function until(page, fn, arg = null, { timeout = 15_000 } = {}) {
 
 /** The page's accessibility problems, if any, named for where they were found. @param {any} page @param {string} label */
 async function axeFinds(page, label) {
+  // Colors are checked as they settle: a row still fading in would read as low contrast.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
   await page.addScriptTag({ content: AXE });
   const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
   return r.violations.map((/** @type {any} */ v) => `${label}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
@@ -4091,6 +4104,38 @@ test('Recalls (December 16): off until turned on; a thing added by brand and mod
   assert.match(asked, /vehicle\?make=Example&model=Wagon&year=2019/);
   assert.ok(!/HW-1500C|serial|vin/i.test(asked), 'no model number, serial or VIN is asked about');
   assert.deepEqual(await axeFinds(page, 'Recalls'), []);
+  assert.deepEqual(errors, []);
+});
+
+test('Civic (December 16): off until turned on; a state and district set once show two senators and the representative with how to reach them; a district the data lacks is said so; only a state and number are asked', { skip, timeout: 120_000 }, async () => {
+  site.civicAsked = [];
+  const { page, errors } = await open('/civic', { bypassCSP: true }); // bypassed only so axe can run at the end
+  await page.waitForSelector('.fr-empty:has-text("Civic is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("Where do you vote?")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Set your state and district' }).click();
+  let form = page.getByRole('dialog', { name: 'Your state and district' });
+  await form.locator('select').selectOption({ label: 'Florida' });
+  await form.getByLabel('Congressional district').fill('14');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.getByText('Who represents Florida, district FL-14 in Congress.').waitFor();
+  const ana = page.locator('.fr-civic__card', { hasText: 'Ana Whitcomb' });
+  await ana.filter({ hasText: /Senior senator · Independent · term ends January 3, 2029/ }).waitFor();
+  assert.equal(await ana.getByRole('link', { name: 'Contact' }).getAttribute('target'), '_blank');
+  assert.equal(await ana.getByRole('link', { name: 'Call 202-224-0000' }).getAttribute('href'), 'tel:2022240000');
+  await page.locator('.fr-civic__card', { hasText: 'Dana Ruiz' }).filter({ hasText: 'Representative' }).waitFor();
+  assert.equal(await page.locator('.fr-civic__card', { hasText: 'Dana Ruiz' }).getByRole('button', { name: 'Follow their news' }).count(), 0, 'no feed, no button');
+  assert.deepEqual(await axeFinds(page, 'Civic'), []);
+  await ana.getByRole('button', { name: 'Follow their news' }).click();
+  await page.getByRole('dialog').first().waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.fr-head').getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Your state and district' });
+  await form.getByLabel('Congressional district').fill('99');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.getByText('The places data has no district FL-99.').waitFor();
+  assert.deepEqual(site.civicAsked, ['state=FL&district=14', 'state=FL&district=99']);
+  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('civic.where')), { state: 'FL', district: '99' });
   assert.deepEqual(errors, []);
 });
 
@@ -8535,7 +8580,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -8964,7 +9009,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];

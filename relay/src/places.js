@@ -262,3 +262,68 @@ export async function placesFind(request, env, ctx, url) {
   if (cache) ctx?.waitUntil?.(cache.put(key, answer(body, 200, `public, max-age=${30 * 86_400}`)));
   return answer(body);
 }
+
+// Civic (modules redesign, December 16): who represents a place in Congress, from commons'
+// places data (members of Congress from @unitedstates congress-legislators, CC0): a state's
+// two senators and, for a congressional district, its representative. The question carries a
+// state and a district number only. A day in the edge cache, since members change rarely.
+const https = (/** @type {unknown} */ v) => (typeof v === 'string' && /^https:\/\/[^\s"<>]{1,490}$/.test(v) ? v : null);
+
+/** A member of Congress as Civic shows them. @param {any} m */
+export function trimMember(m) {
+  const phone = typeof m?.phone === 'string' && /^[\d\s().+-]{7,24}$/.test(m.phone) ? m.phone.trim() : null;
+  return {
+    name: str(m?.name, 120), title: str(m?.title, 80), chamber: m?.chamber === 'Senate' || m?.chamber === 'House' ? m.chamber : null, party: str(m?.party, 40),
+    termEnd: typeof m?.termEnd === 'string' && /^\d{4}-\d{2}-\d{2}/.test(m.termEnd) ? m.termEnd.slice(0, 10) : null, rank: m?.stateRank === 'senior' || m?.stateRank === 'junior' ? m.stateRank : null,
+    website: https(m?.website), pressFeed: https(m?.pressFeed), contactForm: https(m?.contactForm), phone, office: str(m?.office, 200),
+  };
+}
+
+/** What to ask for, or a refusal. @param {URL} url */
+export function officialsRequest(url) {
+  const state = (url.searchParams.get('state') || '').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(state)) return { refuse: 'Send a US state as state, like FL.' };
+  const raw = (url.searchParams.get('district') || '').toUpperCase();
+  const district = raw === 'AL' ? 'AL' : /^\d{1,3}$/.test(raw) && Number(raw) > 0 && Number(raw) < 100 ? String(Number(raw)) : raw ? null : '';
+  if (district === null) return { refuse: 'Send the district as a number, or AL for at-large.' };
+  return { state, district };
+}
+
+export async function placesOfficials(request, env, ctx, url) {
+  const ask = officialsRequest(url);
+  if (ask.refuse) return answer({ error: 'invalid_request', error_description: ask.refuse }, 400);
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const key = new Request(`${url.origin}/api/svc/places/officials?v=1&state=${ask.state}&district=${ask.district}`);
+  const kept = cache ? await cache.match(key) : null;
+  if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
+  try {
+    const stateKey = `state:US-${ask.state}`;
+    const refs = [stateKey];
+    let districtKey = null;
+    let districtName = null;
+    if (ask.district) {
+      const hits = await commonsAsk(env, `/places/search?q=${encodeURIComponent(`${ask.state}-${ask.district}`)}&types=District&state=US-${ask.state}&limit=5`);
+      // "Florida's 14th Congressional District", or "…'s At-large Congressional District": the number must match, never a near one.
+      const n = Number(ask.district);
+      const nth = n % 100 >= 11 && n % 100 <= 13 ? `${n}th` : `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] ?? 'th'}`;
+      const want = ask.district === 'AL' ? /at-large|delegate district/i : new RegExp(`(^|\\s)${nth}\\s`, 'i');
+      const hit = (Array.isArray(hits) ? hits : []).find((h) => typeof h?.key === 'string' && h.key.startsWith('district:cd') && typeof h.name === 'string' && want.test(h.name));
+      if (hit) { districtKey = hit.key; refs.push(hit.key); }
+    }
+    const full = await commonsAsk(env, '/places/resolve', { method: 'POST', body: JSON.stringify({ refs }) });
+    const st = full?.[stateKey];
+    if (!st) return answer({ error: 'not_found', error_description: 'No US state by that code.' }, 404);
+    const d = districtKey ? full?.[districtKey] : null;
+    districtName = str(d?.place?.Name ?? d?.place?.DisplayName, 120);
+    const body = {
+      state: str(st.place?.Name, 80), senators: (Array.isArray(st.senators) ? st.senators : []).map(trimMember).filter((m) => m.name).slice(0, 2),
+      district: ask.district ? { asked: `${ask.state}-${ask.district}`, name: districtName, found: Boolean(d), representative: d?.representative ? trimMember(d.representative) : null } : null,
+      delegates: (Array.isArray(st.representatives) ? st.representatives : []).map(trimMember).filter((m) => m.name).slice(0, 2),
+      credit: 'Members of Congress from the @unitedstates project (CC0), through commons places data',
+    };
+    if (cache) ctx?.waitUntil?.(cache.put(key, answer(body, 200, 'public, max-age=86400')));
+    return answer(body);
+  } catch {
+    return answer({ error: 'unavailable', error_description: "The places data didn't answer." }, 502);
+  }
+}

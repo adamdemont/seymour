@@ -8,7 +8,7 @@ done, then here.
 
 - **Modules**, in one-word groups from Career to Travel: turn on only the ones you want in
   Modules. New ones: Documents, Lists, Résumé, Schools, Courses, Contacts, Bills, Vehicles,
-  Maintenance, Watchlist and Recalls. Each keeps its rows on your devices and syncs them like
+  Maintenance, Watchlist, Recalls and Civic. Each keeps its rows on your devices and syncs them like
   everything else.
 - **Watchlist** replaces Movies and shows: series and their episodes come from TVmaze and
   movies and their release dates from Wikidata, with no key and no pictures loaded from
@@ -21,6 +21,10 @@ done, then here.
   found; a product recall that names your brand is offered so you can say whether it's yours.
   Each open recall says what to do, and makes a task with one tap. Only a brand, or a make,
   model and year, is ever asked about. See [Recalls](../app/public/help/recalls.html).
+- **Civic**: set your state and congressional district once, and see your two senators
+  and your representative, with their contact form, phone and website, and their news to
+  follow in Articles. Only a state and a district number are asked about. See
+  [Civic](../app/public/help/civic.html).
 - **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance,
   Watchlist and Recalls' Belongings have a Table view beside their tabs. Click values to change them, then click
   anywhere outside the table to save them all, with Undo. See

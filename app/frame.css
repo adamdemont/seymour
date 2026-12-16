@@ -2055,3 +2055,8 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-recalls__credit { margin-top: 18px; }
 .fr-recalls__formnote { display: flex; align-items: center; gap: 6px; grid-column: 1 / -1; }
 .fr-recalls__badge--bad { color: var(--ink); background: color-mix(in srgb, var(--danger) 24%, var(--surface)); }
+
+/* Civic (December 16): members of Congress side by side on a computer, stacked on a phone. */
+.fr-civic__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.fr-civic__card { border-left: 4px solid var(--g, var(--rule)); padding-left: 12px; }
+.fr-civic__vote { margin-top: 8px; }

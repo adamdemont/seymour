@@ -67,6 +67,7 @@ const PATTERNS = [
   ['/watchlist/:tab', 'watchlist'],
   ['/recalls', 'recalls'],
   ['/recalls/:tab', 'recalls'],
+  ['/civic', 'civic'],
   ['/cat/:cat', 'category'],
   ['/tag/:tag', 'tag'],
   ['/unfiled', 'unfiled'],

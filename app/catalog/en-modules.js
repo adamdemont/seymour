@@ -89,7 +89,7 @@ export default {
   'frame.mod.weather.name': 'Weather', 'frame.mod.weather.what': 'Forecasts and US warnings for each of your places.',
   'frame.mod.placePages.name': 'Places', 'frame.mod.placePages.what': 'One page for each place you care about: weather, holidays, freeze dates and what is near.',
   'frame.mod.trips.name': 'Trips', 'frame.mod.trips.what': 'Trip pages that fill in forecasts, holidays, events and packing.',
-  'frame.mod.civic.name': 'Civic', 'frame.mod.civic.what': 'Your officials, elections and local meetings, for each of your places.',
+  'frame.mod.civic.name': 'Civic', 'frame.mod.civic.what': 'Who represents you in Congress, how to reach them, and their news.',
   'frame.mod.flights.name': 'Flights', 'frame.mod.flights.what': 'Your flights and airports, on your calendar.',
   'frame.mod.products.name': 'Shopping', 'frame.mod.products.what': 'Prices you watch, your wishlist, and purchases with their return and warranty dates.',
   'frame.mod.bills.name': 'Bills', 'frame.mod.bills.what': 'What you pay every month or year, and when it renews.',
