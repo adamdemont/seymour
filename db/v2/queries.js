@@ -489,11 +489,12 @@ export const QUERIES = {
         UNION ALL SELECT 'MaintenanceLogs', Key, Description || ', ' || DoneDate, NULL, TrashedAt, 0 FROM MaintenanceLogs WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'RecurringTransactions', Key, PayeeName, NULL, TrashedAt, 0 FROM RecurringTransactions WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'PersonWorks', w.Key, k.Name, NULL, w.TrashedAt, 0 FROM PersonWorks w JOIN Works k ON k.ID = w.WorkID WHERE w.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Interests', Key, Name, NULL, TrashedAt, 0 FROM Interests WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Contacts', c.Key, p.Name, NULL, c.TrashedAt, 0 FROM Contacts c JOIN People p ON p.ID = c.PersonID WHERE c.TrashedAt IS NOT NULL
         UNION ALL SELECT 'Interactions', i.Key, p.Name || ', ' || i.InteractionDate, NULL, i.TrashedAt, 0 FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID WHERE i.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
-      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'PersonMedications', 'Medications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'PlannedMeals', 'PantryItems', 'ShoppingListItems', 'FoodLog', 'Accounts', 'BudgetLines', 'Transactions', 'TaxReturns', 'TaxDocuments', 'HardwareItems', 'HardwareModels', 'OnlineAccounts', 'Websites', 'Domains', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes'],
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Interests', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'PersonMedications', 'Medications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'PlannedMeals', 'PantryItems', 'ShoppingListItems', 'FoodLog', 'Accounts', 'BudgetLines', 'Transactions', 'TaxReturns', 'TaxDocuments', 'HardwareItems', 'HardwareModels', 'OnlineAccounts', 'Websites', 'Domains', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes'],
     bind: () => [],
     shape: 'rows',
   },
@@ -587,6 +588,7 @@ export const QUERIES = {
         UNION ALL SELECT 8, 'ShoppingListItems', Key FROM ShoppingListItems WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Homes', Key FROM Homes WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'PersonWorks', Key FROM PersonWorks WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'Interests', Key FROM Interests WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'WorkReleases', Key FROM WorkReleases WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'WorkAvailability', Key FROM WorkAvailability WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'WorkCredits', Key FROM WorkCredits WHERE TrashedAt < ?1
@@ -597,7 +599,7 @@ export const QUERIES = {
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'RecipeIngredients', 'PlannedMeals', 'FoodLog', 'Recipes', 'PantryItems', 'ShoppingListItems', 'People', 'Feeds', 'Tags', 'Categories', 'Transactions', 'TaxDocuments', 'TaxReturns', 'BudgetLines', 'Accounts', 'HardwareItems', 'OnlineAccounts', 'Websites', 'Domains', 'Gifts', 'GiftIdeas', 'Occasions', 'Notes'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Interests', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'RecipeIngredients', 'PlannedMeals', 'FoodLog', 'Recipes', 'PantryItems', 'ShoppingListItems', 'People', 'Feeds', 'Tags', 'Categories', 'Transactions', 'TaxDocuments', 'TaxReturns', 'BudgetLines', 'Accounts', 'HardwareItems', 'OnlineAccounts', 'Websites', 'Domains', 'Gifts', 'GiftIdeas', 'Occasions', 'Notes'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -1867,9 +1869,9 @@ export const QUERIES = {
       UNION ALL SELECT 'garden', 'plants', 'harvest', pl.Key, coalesce(pl.Nickname, trim(coalesce(sp.CommonName, '') || coalesce(' (' || pl.Variety || ')', ''))), NULL, pl.ExpectedHarvestDate, NULL, NULL, NULL
         FROM Plantings pl LEFT JOIN PlantSpecies sp ON sp.ID = pl.PlantSpeciesID
         WHERE pl.TrashedAt IS NULL AND pl.Status IN ('Planned', 'Germinating', 'Growing') AND pl.ExpectedHarvestDate BETWEEN ?1 AND ?2
-      UNION ALL SELECT 'games', 'wishlist', 'release', pw.Key, w.Name, NULL, w.ReleaseDate, NULL, NULL, NULL
+      UNION ALL SELECT CASE w.WorkType WHEN 'Album' THEN 'music' ELSE 'games' END, CASE w.WorkType WHEN 'Album' THEN 'albums' ELSE 'wishlist' END, 'release', pw.Key, w.Name, NULL, w.ReleaseDate, NULL, NULL, NULL
         FROM PersonWorks pw JOIN Works w ON w.ID = pw.WorkID
-        WHERE pw.TrashedAt IS NULL AND pw.PersonID IS NULL AND pw.Status = 'Want To' AND w.WorkType = 'Video Game' AND w.ReleaseDate BETWEEN ?1 AND ?2
+        WHERE pw.TrashedAt IS NULL AND pw.PersonID IS NULL AND pw.Status = 'Want To' AND w.WorkType IN ('Video Game', 'Album') AND w.ReleaseDate BETWEEN ?1 AND ?2
       UNION ALL SELECT 'gifts', 'occasions', 'occasion', o.Key, o.Name, p.Name, o.OccasionDate, NULL, o.MonthDay, o.RemindDaysBefore
         FROM Occasions o LEFT JOIN People p ON p.ID = o.PersonID
         WHERE o.TrashedAt IS NULL AND (o.MonthDay IS NOT NULL OR o.OccasionDate BETWEEN ?1 AND ?2)
@@ -3283,6 +3285,26 @@ export const QUERIES = {
       WHERE w.WorkType = 'Book' AND pw.PersonID IS NULL AND pw.TrashedAt IS NULL
       ORDER BY coalesce(pw.FinishedDate, '') DESC, pw.UpdatedAt DESC LIMIT 5000`,
     tables: ['PersonWorks', 'Works', 'WorkCredits', 'BookEditions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Music (December 16): artists you follow (Interests keyed artist:), and albums you want to
+  // hear or have heard, with their artists' credits.
+  'music.artists': {
+    sql: `SELECT Key AS key, Name, Keywords, IsFollowing, CreatedAt FROM Interests
+      WHERE Key LIKE 'artist:%' AND TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['Interests'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'music.albums': {
+    sql: `SELECT pw.Key AS key, w.Key AS WorkID, w.Name AS Title, w.ReleaseDate AS Release, w.WebsiteURL AS Link,
+        (SELECT group_concat(CreditedAs, ', ') FROM (SELECT c.CreditedAs FROM WorkCredits c WHERE c.WorkID = w.ID AND c.CreditRole = 'Primary Artist' AND c.TrashedAt IS NULL ORDER BY c.BillingOrder, c.ID)) AS Artist,
+        pw.Status, pw.Rating, pw.StartedDate, pw.FinishedDate, pw.TimesCompleted, pw.Review, pw.UpdatedAt
+      FROM PersonWorks pw JOIN Works w ON w.ID = pw.WorkID
+      WHERE w.WorkType = 'Album' AND pw.PersonID IS NULL AND pw.TrashedAt IS NULL
+      ORDER BY coalesce(pw.FinishedDate, '') DESC, pw.UpdatedAt DESC LIMIT 5000`,
+    tables: ['PersonWorks', 'Works', 'WorkCredits'],
     bind: () => [],
     shape: 'rows',
   },

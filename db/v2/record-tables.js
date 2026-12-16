@@ -163,6 +163,11 @@ export const TABLES = {
   // Books and Games (Entertainment): you and a work (its title, authors and copy are written by
   // the screen beside the row). Rating is commons' 1-10, shown as five stars; ProgressValue is
   // the page you're on, or minutes played. Platform is Seymour's own column.
+  // Music (Entertainment): an artist you follow is an interest (commons Interests), its key
+  // artist:mb-<MusicBrainz id> when found there; Keywords hold its name, for words to match.
+  Interests: { name: 'Name', fields: {
+    Name: T(120, { required: true }), Keywords: T(500), IsFollowing: B,
+  } },
   PersonWorks: { name: 'Status', fields: {
     WorkID: R('Works', { required: true }), Status: C(['Want To', 'In Progress', 'On Hold', 'Completed', 'Dropped'], { required: true }), Rating: W(1, 10),
     ProgressValue: N(0, 1000000), StartedDate: P, FinishedDate: P, TimesCompleted: W(0, 1000), IsFavorite: B, OwnedFormat: C(['Physical', 'Digital']), Platform: T(60), Review: L(5000),

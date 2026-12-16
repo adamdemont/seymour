@@ -8,7 +8,7 @@ done, then here.
 
 - **Modules**, in one-word groups from Career to Travel: turn on only the ones you want in
   Modules. New ones: Documents, Lists, Résumé, Schools, Courses, Contacts, Bills, Vehicles,
-  Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections, Garden, Medical, Fitness, Recipes, Groceries, Meals, Budget, Taxes, Devices, Websites, Gifts, Notebook, Books and Games. Each keeps its rows on your devices and syncs them like
+  Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections, Garden, Medical, Fitness, Recipes, Groceries, Meals, Budget, Taxes, Devices, Websites, Gifts, Notebook, Books, Games and Music. Each keeps its rows on your devices and syncs them like
   everything else.
 - **Watchlist** replaces Movies and shows: series and their episodes come from TVmaze and
   movies and their release dates from Wikidata, with no key and no pictures loaded from
@@ -79,6 +79,10 @@ done, then here.
   your device. Games keeps what you're playing, a wishlist in release-date order, and what
   you've played with your hours. See [Books](../app/public/help/books.html) and
   [Games](../app/public/help/games.html).
+- **Music**: follow artists (looked up on MusicBrainz), see their albums and EPs from the last
+  four months and those dated ahead in New and coming, and keep albums you want to hear and have
+  heard, with stars. MusicBrainz is asked from your device, at most once a day per artist. See
+  [Music](../app/public/help/music.html).
 - **Dates ahead on Home**: one list of what's coming up across your modules, from the dates
   they already keep: renewals, refills, vaccines, visits, warranties, domains, upkeep,
   harvests, game releases and birthdays, each a month ahead (a document inside its own lead

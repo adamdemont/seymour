@@ -2133,3 +2133,7 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-websites__checks > span { flex: 1 1 16rem; }
 .fr-websites__checks .fr-icon { flex: none; }
 .fr-websites__checks .fr-btn { min-height: 44px; }
+
+/* Music (December 16): New and coming. */
+.fr-music__new .fr-setcard__title { display: flex; align-items: center; gap: 8px; }
+.fr-music__new .fr-rows__row { gap: 8px; flex-wrap: wrap; }

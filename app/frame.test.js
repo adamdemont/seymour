@@ -4900,6 +4900,67 @@ test('Starting points (December 16): Welcome turns on a few modules at once, wit
   assert.deepEqual(errors, []);
 });
 
+test('Music (December 16): an artist followed from MusicBrainz, their new and coming albums checked once, one wanted, then heard', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/music', { bypassCSP: true }); // bypassed only so axe can run
+  const ART = '5b11f4ce-a62d-471e-81fc-a69a8278c7da';
+  const day = (/** @type {number} */ n) => { const x = new Date(); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  let browsed = 0;
+  const json = (/** @type {any} */ body) => ({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  await page.route(/^https:\/\/musicbrainz\.org\/ws\/2\//, (r) => {
+    const url = new URL(r.request().url());
+    assert.equal(r.request().headers().cookie, undefined, 'no cookies go to MusicBrainz');
+    if (url.pathname === '/ws/2/artist') {
+      assert.equal(url.searchParams.get('query'), 'Lantern Choir', 'only the typed name goes');
+      return r.fulfill(json({ artists: [
+        { id: ART, name: 'Lantern Choir', type: 'Group', country: 'US', 'life-span': { begin: '2011' }, disambiguation: 'indie band from Ohio' },
+        { id: 'f27ec8db-af05-4f36-916e-3d57f91ecf5e', name: 'Lantern Choir', type: 'Person', country: 'GB' },
+      ] }));
+    }
+    if (url.pathname === '/ws/2/release-group' && url.searchParams.get('artist') === ART) {
+      browsed += 1;
+      return r.fulfill(json({ 'release-group-count': 3, 'release-groups': [
+        { id: '11111111-1111-4111-8111-111111111111', title: 'Paper Moons', 'primary-type': 'Album', 'first-release-date': day(-20), 'secondary-types': [] },
+        { id: '22222222-2222-4222-8222-222222222222', title: 'Night Ferry', 'primary-type': 'EP', 'first-release-date': day(25), 'secondary-types': [] },
+        { id: '33333333-3333-4333-8333-333333333333', title: 'First Light', 'primary-type': 'Album', 'first-release-date': '2013-04-02', 'secondary-types': [] },
+      ] }));
+    }
+    return r.fulfill({ status: 404, body: '' });
+  });
+  await page.waitForSelector('.fr-empty:has-text("Music is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.locator('.fr-music__new').getByText('Follow artists, and their new and coming albums show here.').waitFor();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Follow an artist' }).click();
+  const form = page.getByRole('dialog', { name: 'Follow an artist' });
+  await form.getByLabel(/^Artist/).fill('Lantern Choir');
+  await form.getByRole('button', { name: 'Look up on MusicBrainz' }).click();
+  await form.getByRole('button', { name: /Lantern Choir.*Group · US · 2011 · indie band from Ohio/ }).click();
+  assert.deepEqual(await axeFinds(page, 'Music, Follow an artist'), []);
+  await form.getByRole('button', { name: 'Follow an artist' }).click();
+  const fresh = page.locator('.fr-music__new');
+  await fresh.locator('.fr-rows__row', { hasText: 'Night Ferry' }).filter({ hasText: 'Coming' }).waitFor();
+  assert.deepEqual(await fresh.locator('.fr-rows__title').allInnerTexts().then((x) => x.map((s) => s.replace(/\s+/g, ' ').trim())), ['Coming Night Ferry', 'Paper Moons'], 'coming first; the 2013 album is too old');
+  assert.match(await fresh.locator('.fr-rows__row', { hasText: 'Paper Moons' }).locator('.fr-rows__meta').innerText(), /^Lantern Choir · Album · Out since /);
+  assert.equal(await fresh.getByRole('link', { name: 'Paper Moons on MusicBrainz (opens in a new tab)' }).getAttribute('rel'), 'noopener noreferrer');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('music.artists').then((/** @type {any[]} */ r) => r[0].key)), `artist:mb-${ART}`);
+  assert.equal(browsed, 1);
+  // Want to hear: on Albums, and in Dates ahead as it comes up.
+  await fresh.locator('.fr-rows__row', { hasText: 'Night Ferry' }).getByRole('button', { name: 'Want to hear' }).click();
+  await page.getByText('Night Ferry is on your list to hear.').waitFor();
+  await fresh.locator('.fr-rows__row', { hasText: 'Night Ferry' }).getByText('On your list').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Albums' }).click();
+  const card = page.locator('.fr-records__card', { hasText: 'Night Ferry' });
+  await card.filter({ hasText: 'Lantern Choir' }).locator('.fr-badge', { hasText: 'To hear' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Music, Albums'), []);
+  await card.getByRole('button', { name: 'Heard it' }).click();
+  await page.getByText('Heard Night Ferry.').waitFor();
+  await card.filter({ hasText: /Heard [A-Z][a-z]{2} \d/ }).waitFor();
+  // Opened again the same day: MusicBrainz isn't asked again.
+  await page.reload();
+  await page.locator('.fr-music__new .fr-rows__row', { hasText: 'Paper Moons' }).waitFor();
+  assert.equal(browsed, 1, 'kept for a day');
+  assert.deepEqual(errors, []);
+});
+
 test('Books and Games (December 16): a book looked up on Open Library, its page and Finished it with stars; a wishlist game not out yet, a game played with hours', { skip, timeout: 180_000 }, async () => {
   const { page, errors } = await open('/books', { bypassCSP: true }); // bypassed only so axe can run
   let lookups = 0, down = false;
@@ -9510,7 +9571,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -9939,7 +10000,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];

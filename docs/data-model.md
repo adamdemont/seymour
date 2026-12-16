@@ -423,6 +423,11 @@ sync, so it clears everywhere.
   as five stars, `PersonWorks.Platform`, Seymour's own column). A book's authors are `WorkCredits` with only `WorkCredits.CreditedAs`
   (no `People` row, so authors never mix with your contacts), and your copy is one `BookEditions` row keyed `<work key>>copy`
   (`BookEditions.Format`, `BookEditions.PageCount`).
+  Music (commons): an artist you follow is an `Interests` row keyed `artist:mb-<MusicBrainz id>` (else by its name), with
+  `Interests.Name` and its name again in `Interests.Keywords`; an album is a `Works` row (`Works.WorkType` 'Album', keyed
+  `album:mb-<release group id>`) with `Works.ReleaseDate`, its artists as `WorkCredits` (role Primary Artist, `CreditedAs` only), and
+  you and it a `PersonWorks` row (Want to hear is `Status` 'Want To', Heard is 'Completed'). The artists' album lists from
+  MusicBrainz aren't stored in the library: each device keeps them a day in localStorage (`seymour.music`).
 - `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
   `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).

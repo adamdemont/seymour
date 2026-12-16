@@ -50,6 +50,7 @@ const FILES = {
     civic: () => import('./catalog/en-civic.js'),
     updates: () => import('./catalog/en-updates.js'),
     pets: () => import('./catalog/en-pets.js'),
+    music: () => import('./catalog/en-music.js'),
     games: () => import('./catalog/en-games.js'),
     books: () => import('./catalog/en-books.js'),
     notebook: () => import('./catalog/en-notebook.js'),

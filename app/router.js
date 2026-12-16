@@ -102,6 +102,8 @@ const PATTERNS = [
   ['/books/:tab', 'books'],
   ['/games', 'games'],
   ['/games/:tab', 'games'],
+  ['/music', 'music'],
+  ['/music/:tab', 'music'],
   ['/cat/:cat', 'category'],
   ['/tag/:tag', 'tag'],
   ['/unfiled', 'unfiled'],

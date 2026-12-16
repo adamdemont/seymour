@@ -80,7 +80,7 @@ export default {
   'frame.mod.sports.name': 'Sports', 'frame.mod.sports.what': 'Your teams’ schedules and scores, on your calendar, with a spoiler shield.',
   'frame.mod.releases.name': 'Updates', 'frame.mod.releases.what': 'New versions of the software you use, and problems on the status pages of services you rely on.',
   'frame.mod.books.name': 'Books', 'frame.mod.books.what': 'The books you’re reading, want to read and have finished, with your page and your stars.',
-  'frame.mod.music.name': 'Music', 'frame.mod.music.what': 'New albums and nearby concerts from the artists you follow.',
+  'frame.mod.music.name': 'Music', 'frame.mod.music.what': 'Artists you follow and their new and coming albums, from MusicBrainz, and the albums you want to hear and have heard, with your stars.',
   'frame.mod.games.name': 'Games', 'frame.mod.games.what': 'The games you’re playing, your wishlist with release dates, and what you’ve played.',
   'frame.mod.tasks.name': 'Tasks', 'frame.mod.tasks.what': 'Tasks, habits and repeating chores, with due dates and reminders.',
   'frame.mod.projects.name': 'Projects', 'frame.mod.projects.what': 'Bigger goals broken into tasks, with progress.',

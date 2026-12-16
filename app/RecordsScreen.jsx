@@ -76,12 +76,13 @@ import { when as partialWhen } from './partial-dates.js';
  *   actions?: QuickAction[], stats?: (rows: any[], all: { [tab: string]: any[] }) => { label: string, value: string | number, note?: string, bad?: boolean, spark?: number[] }[],
  *   noTable?: boolean, addable?: boolean, icon?: string, tools?: TabTool[],
  *   toForm?: (row: any) => { [col: string]: any }, meter?: (r: any) => { value: number, max: number, tone?: 'bad' | 'warn' | 'ok' | null, label: string } | null,
- *   lookup?: Lookup,
+ *   lookup?: Lookup, keyOf?: (v: { [col: string]: any }) => string | null,
  * }} RecordTab
  * toForm: a row's values as its form shows them, where they differ from what's stored (an amount
  * spent, shown without the minus a bank file gives it). meter: how far along a row is, as a bar
  * with its words (spent of a month's plan). lookup: a search of a free public catalog, from this
- * device, that fills the form in (a book's author and pages from Open Library).
+ * device, that fills the form in (a book's author and pages from Open Library). keyOf: a new
+ * row's own key, from what the form says (an artist's MusicBrainz id), instead of a random one.
  */
 /**
  * A search that fills a form in: shown under the field `after`, it searches for what `query` takes
@@ -333,7 +334,7 @@ function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
     }
     // A picked ref's name, for the title in the message (the row's own query isn't read yet).
     for (const f of tab.fields) if (f.pick && !f.create && values[f.col] != null) typed[f.col] = (picks[f.pick] ?? []).find((p) => p.key === values[f.col])?.name ?? '';
-    const r = row ? { key: row.key, ...editRecord(tab.table, row.key, values) } : addRecord(tab.table, values, now);
+    const r = row ? { key: row.key, ...editRecord(tab.table, row.key, values) } : addRecord(tab.table, values, now, tab.keyOf?.(v) ?? null);
     if (r.bad.length) { setBad(r.bad); return; }
     const also = tab.after?.(r.key, { ...values, ...extra }, row) ?? [];
     const first = tab.first?.({ ...values, ...extra }, row, picks) ?? [];

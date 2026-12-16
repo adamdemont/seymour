@@ -93,16 +93,20 @@ export function cleanRow(table, values, { partial = false } = {}) {
 
 /**
  * A new row: its key and the change, or the fields that didn't pass.
- * @param {string} table @param {Record<string, unknown>} values @param {number} now
+ * @param {string} table @param {Record<string, unknown>} values @param {number} now @param {string | null} [own] a key of its own, else a random one
  * @returns {{ key: string, changes: Change[], bad: string[] }}
  */
-export function addRecord(table, values, now) {
+export function addRecord(table, values, now, own = null) {
   const { v, bad } = cleanRow(table, values);
-  const key = randomKey();
+  const key = own ?? randomKey();
   if (bad.length) return { key, changes: [], bad };
   // Empty columns aren't sent: a put of a new row needs only what it has.
   const sent = Object.fromEntries(Object.entries(v).filter(([, x]) => x != null));
-  return { key, changes: [{ o: 'put', t: table, k: key, v: { ...sent, CreatedAt: now } }], bad };
+  /** @type {Change[]} */ const changes = [{ o: 'put', t: table, k: key, v: { ...sent, CreatedAt: now } }];
+  // A key of its own (the same artist followed on two devices is one row): the row may be there
+  // already, or in the Trash, so it's also given these values and brought back.
+  if (own) changes.push({ o: 'set', t: table, k: key, v: { ...sent, TrashedAt: null } });
+  return { key, changes, bad };
 }
 
 /**

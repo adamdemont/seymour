@@ -40,7 +40,7 @@ export const MODULES = [
   { id: 'schools', group: 'education', section: 'schools', commons: ['PersonEducation', 'Organizations'], needs: ['feeds'] },
   { id: 'books', group: 'entertainment', section: 'books', commons: ['Works', 'WorkCredits', 'BookEditions', 'PersonWorks'], needs: ['openLibrary'] },
   { id: 'games', group: 'entertainment', section: 'games', commons: ['Works', 'PersonWorks'] },
-  { id: 'music', group: 'entertainment', commons: ['Works', 'AlbumDetails'], needs: ['musicBrainz'] },
+  { id: 'music', group: 'entertainment', section: 'music', commons: ['Interests', 'Works', 'WorkCredits', 'PersonWorks'], needs: ['musicBrainz'] },
   { id: 'podcasts', group: 'entertainment', section: 'podcasts', commons: ['Feeds', 'Posts', 'PodcastEpisodeDetails'], needs: ['podcastIndex'] },
   { id: 'videos', group: 'entertainment', section: 'videos', commons: ['Feeds', 'Posts'], needs: ['youtube'] },
   { id: 'sports', group: 'entertainment', commons: ['SportsTeams', 'SportsSeasons'], needs: ['calendars'] },

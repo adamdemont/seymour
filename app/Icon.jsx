@@ -94,7 +94,7 @@ const PATHS = {
 };
 
 /** Sections drawn with a Lucide icon: the section's name, and the icon's (records modules, December 16). */
-export const SECTION_ICONS = /** @type {Record<string, string>} */ ({ games: 'game', books: 'book-open', notebook: 'notebook', gifts: 'gift', websites: 'globe', devices: 'laptop', taxes: 'taxes', budget: 'wallet', meals: 'apple', groceries: 'basket', recipes: 'chef-hat', fitness: 'dumbbell', medical: 'heart-pulse', garden: 'sprout', collections: 'collections', pets: 'paw' });
+export const SECTION_ICONS = /** @type {Record<string, string>} */ ({ music: 'music', games: 'game', books: 'book-open', notebook: 'notebook', gifts: 'gift', websites: 'globe', devices: 'laptop', taxes: 'taxes', budget: 'wallet', meals: 'apple', groceries: 'basket', recipes: 'chef-hat', fitness: 'dumbbell', medical: 'heart-pulse', garden: 'sprout', collections: 'collections', pets: 'paw' });
 
 /** @param {{ name: string, class?: string }} props */
 export function Icon({ name, class: cls = '' }) {
