@@ -94,7 +94,7 @@ export const TABLES = {
     PetID: R('Pets'), AppointmentType: C(['Checkup', 'Dental Cleaning', 'Eye Exam', 'Specialist', 'Urgent Care', 'Emergency', 'Telehealth', 'Therapy', 'Lab Work', 'Vaccination', 'Vet Visit', 'Grooming', 'Other'], { required: true }),
     // commons' Cancelled (its API's spelling), shown as Canceled
     Status: C(['Scheduled', 'Completed', 'Cancelled', 'Rescheduled', 'No-show'], { required: true }), ScheduledAt: { ...DT, required: true }, DurationMinutes: W(1, 1440), // (its API's spelling)
-    Reason: T(200), Notes: L(), DoctorID: R('Doctors'), EstablishmentID: R('Establishments'),
+    Reason: T(200), Notes: L(), DoctorID: R('Doctors'), EstablishmentID: R('Establishments'), InsurancePolicyID: R('InsurancePolicies'),
   } },
   Vaccinations: { name: 'VaccineName', fields: {
     PetID: R('Pets'), VaccineName: T(120, { required: true }), DoseNumber: W(1, 20), DateGiven: { ...P, required: true }, NextDueDate: D, LotNumber: T(40),
@@ -214,6 +214,29 @@ export const TABLES = {
   Transactions: { name: 'PayeeName', fields: {
     AccountID: R('Accounts', { required: true }), TransactionDate: { ...D, required: true }, PostedDate: D, Amount: { ...M, min: -1e8, required: true }, PayeeName: T(200),
     BudgetLineID: R('BudgetLines'), Status: C(['Pending', 'Cleared', 'Reconciled'], { required: true }), ExternalID: T(120), IsTaxDeductible: B, ReceiptURL: U, Notes: L(1000),
+  } },
+  // Insurance and Investments (Finances, Round 2)
+  InsurancePolicies: { name: 'Name', fields: {
+    ProviderOrganizationID: R('Organizations', { required: true }),
+    PolicyType: C(['Health', 'Dental', 'Vision', 'Auto', 'Renters', 'Homeowners', 'Life', 'Disability', 'Pet', 'Travel', 'Other'], { required: true }),
+    Name: T(120), LastFour: T(4), Status: C(['Pending', 'Active', 'Lapsed', 'Cancelled'], { required: true }), // (its API's spelling)
+    Premium: M, PremiumFrequency: C(['Monthly', 'Quarterly', 'Semiannually', 'Annually']), Deductible: M, OutOfPocketMax: M, CoverageAmount: M,
+    StartDate: P, RenewalDate: D, EndDate: P, DocumentURL: U, Notes: L(1000),
+  } },
+  Assets: { name: 'Name', fields: {
+    Name: T(120, { required: true }), AssetType: C(['Real Estate', 'Vehicle', 'Electronics', 'Jewelry', 'Collectible', 'Furniture', 'Other'], { required: true }),
+    Identifier: T(60), LoanAccountID: R('Accounts'), PurchaseDate: P, PurchasePrice: M, IsSold: B, SoldDate: P, SalePrice: M, Notes: L(1000),
+  } },
+  Investments: { name: 'Name', fields: {
+    AccountID: R('Accounts', { required: true }), InvestmentType: C(['Stock', 'ETF', 'Mutual Fund', 'Bond', 'Crypto', 'CD', 'Other'], { required: true }),
+    Symbol: T(20), Name: T(200, { required: true }), Quantity: { ...N(0, 1e12), required: true }, CostBasis: { ...M, min: -1e8 }, CurrentPrice: N(0, 1e9), PriceAsOf: DT,
+  } },
+  AccountBalances: { name: 'BalanceDate', fields: {
+    AccountID: R('Accounts', { required: true }), BalanceDate: { ...D, required: true }, Balance: { ...M, min: -1e9, required: true }, Source: C(['Statement', 'Manual', 'Import']),
+  } },
+  SavingsGoals: { name: 'Name', fields: {
+    Name: T(120, { required: true }), AccountID: R('Accounts'), TargetAmount: { ...M, required: true }, TargetDate: P, StartingAmount: M,
+    Status: C(['Active', 'Reached', 'Paused', 'Cancelled'], { required: true }), Notes: L(1000), // (its API's spelling)
   } },
   TaxReturns: { name: 'TaxYear', fields: {
     TaxYear: { ...W(1900, 2200), required: true }, Jurisdiction: C(['Federal', 'State', 'Local'], { required: true }),

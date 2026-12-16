@@ -152,7 +152,7 @@ const PLACE_FIELDS = [
 
 /** @type {RecordModule} */
 export const MEDICAL = {
-  id: 'medical', group: 'health', icon: 'heart-pulse', picks: ['medical.medicineNames', 'people.names', 'career.orgs', 'medical.doctorNames', 'medical.placeNames', 'medical.pharmacyNames'], note: 'frame.medical.note',
+  id: 'medical', group: 'health', icon: 'heart-pulse', picks: ['medical.medicineNames', 'people.names', 'career.orgs', 'medical.doctorNames', 'medical.placeNames', 'medical.pharmacyNames', 'insurance.healthNames'], note: 'frame.medical.note',
   sub: (all) => {
     const active = all.medicines.filter((m) => m.Status === 'Active');
     const next = all.appointments.filter((a) => a.ScheduledAt >= Date.now() && a.Status === 'Scheduled').sort((a, b) => a.ScheduledAt - b.ScheduledAt)[0];
@@ -254,6 +254,7 @@ export const MEDICAL = {
       fields: [{ col: 'AppointmentType', words: true, options: VISIT_TYPES }, { col: 'ScheduledAt' }, { col: 'Status', words: true },
         { col: 'DoctorID', pick: 'medical.doctorNames', create: DOCTOR, hint: true, aka: ['Doctor', 'Provider'] },
         { col: 'EstablishmentID', as: 'Place', pick: 'medical.placeNames', create: PLACE, hint: true, aka: ['Place', 'Location', 'Clinic'] },
+        { col: 'InsurancePolicyID', pick: 'insurance.healthNames', hint: true, table: false },
         { col: 'Reason', wide: true }, { col: 'DurationMinutes', table: false }, { col: 'Notes', table: false }],
       defaults: () => ({ AppointmentType: 'Checkup', Status: 'Scheduled' }),
       // A visit with a doctor is at their office unless you say otherwise.
@@ -276,7 +277,8 @@ export const MEDICAL = {
         r.Status !== 'Scheduled' && { text: t(`frame.medical.o.AStatus.${r.Status}`), tone: r.Status === 'Completed' ? /** @type {const} */ ('ok') : undefined },
       ],
       meta: (r) => [moment(r.ScheduledAt), r.DurationMinutes ? t('frame.medical.minutes', { n: r.DurationMinutes }) : null,
-        r.DoctorName ? t('frame.medical.with', { name: r.DoctorName }) : null, r.PlaceName ? t('frame.medical.at', { name: r.PlaceName }) : null, r.Reason],
+        r.DoctorName ? t('frame.medical.with', { name: r.DoctorName }) : null, r.PlaceName ? t('frame.medical.at', { name: r.PlaceName }) : null, r.Reason,
+        r.PolicyName ? t('frame.medical.billedTo', { name: r.PolicyName }) : null],
       text: (r) => r.Notes,
       links: (r) => {
         const up = r.ScheduledAt >= Date.now() - 86_400_000 && (r.Status === 'Scheduled' || r.Status === 'Rescheduled');

@@ -6,6 +6,16 @@
     "msTimes": true
   },
   "tables": {
+    "AccountBalances": {
+      "group": "finances",
+      "hash": "b6fdf955a2dc23b0",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Accounts": {
       "group": "finances",
       "hash": "4fb058d99bd39275",
@@ -72,9 +82,31 @@
       "group": "health",
       "hash": "e3805b2f3ee60f94",
       "omitted": [
-        "UserID",
-        "InsurancePolicyID"
+        "UserID"
       ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Assets": {
+      "group": "finances",
+      "hash": "10759b44cb6495e9",
+      "omitted": [
+        "UserID",
+        "AddressID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "AssetValuations": {
+      "group": "finances",
+      "hash": "8280fbfdd3b9a946",
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -85,8 +117,7 @@
       "group": "home",
       "hash": "050e681d8730f122",
       "omitted": [
-        "RoomID",
-        "AssetID"
+        "RoomID"
       ],
       "options": {
         "keys": true,
@@ -155,8 +186,7 @@
       "group": "collections",
       "hash": "5f38418b82528063",
       "omitted": [
-        "UserID",
-        "AssetID"
+        "UserID"
       ],
       "options": {
         "keys": true,
@@ -261,13 +291,6 @@
       "hash": "eeca45fe557dfcfe",
       "omitted": []
     },
-    "FeedTags": {
-      "group": "feeds",
-      "hash": "fb8347fb12bc356d",
-      "omitted": [
-        "UserID"
-      ]
-    },
     "Feeds": {
       "group": "feeds",
       "hash": "f36d3105e2d8762e",
@@ -276,6 +299,13 @@
         "PersonID",
         "LocalityID",
         "OrganizationID"
+      ]
+    },
+    "FeedTags": {
+      "group": "feeds",
+      "hash": "fb8347fb12bc356d",
+      "omitted": [
+        "UserID"
       ]
     },
     "FlightSegments": {
@@ -415,8 +445,7 @@
       "hash": "ba4ac987698ffc6d",
       "omitted": [
         "UserID",
-        "AddressID",
-        "AssetID"
+        "AddressID"
       ],
       "options": {
         "keys": true,
@@ -435,6 +464,48 @@
       },
       "seeded": true,
       "seedHash": "c71f752b5b25eca6"
+    },
+    "InsurancePolicies": {
+      "group": "finances",
+      "hash": "65eb6b80b32dba72",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "InsuredAssets": {
+      "group": "finances",
+      "hash": "f5ef8e62a0b25ed3",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "InsuredPeople": {
+      "group": "finances",
+      "hash": "2ccb7de2afc0934a",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "InsuredPets": {
+      "group": "finances",
+      "hash": "83ae7460d9b59ed3",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "Interactions": {
       "group": "career",
@@ -497,6 +568,16 @@
       "omitted": [
         "AddressID"
       ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Investments": {
+      "group": "finances",
+      "hash": "88dfd287a42dd13d",
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -898,16 +979,6 @@
         "msTimes": true
       }
     },
-    "PlantSpecies": {
-      "group": "garden",
-      "hash": "e8cd1239005725d2",
-      "omitted": [],
-      "options": {
-        "keys": true,
-        "trash": true,
-        "msTimes": true
-      }
-    },
     "Plantings": {
       "group": "garden",
       "hash": "3e1a3b82724bd9b0",
@@ -920,12 +991,15 @@
         "msTimes": true
       }
     },
-    "PostTags": {
-      "group": "feeds",
-      "hash": "fc37c96adcf9884e",
-      "omitted": [
-        "UserID"
-      ]
+    "PlantSpecies": {
+      "group": "garden",
+      "hash": "e8cd1239005725d2",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "Posts": {
       "group": "feeds",
@@ -934,6 +1008,13 @@
         "AuthorPersonID",
         "LocalityID",
         "OrganizationID"
+      ]
+    },
+    "PostTags": {
+      "group": "feeds",
+      "hash": "fc37c96adcf9884e",
+      "omitted": [
+        "UserID"
       ]
     },
     "ProductPrices": {
@@ -1071,6 +1152,18 @@
         "UserID"
       ]
     },
+    "SavingsGoals": {
+      "group": "finances",
+      "hash": "500b9f41dcb3eb19",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "ServiceRecords": {
       "group": "vehicles",
       "hash": "b50a1d2c0d6d0adf",
@@ -1150,26 +1243,6 @@
       "hash": "57cb318634c98758",
       "omitted": []
     },
-    "TVEpisodeDetails": {
-      "group": "entertainment",
-      "hash": "82bd118ef69f71b2",
-      "omitted": [],
-      "options": {
-        "keys": true,
-        "trash": true,
-        "msTimes": true
-      }
-    },
-    "TVSeriesDetails": {
-      "group": "entertainment",
-      "hash": "8f489f95a26d59e1",
-      "omitted": [],
-      "options": {
-        "keys": true,
-        "trash": true,
-        "msTimes": true
-      }
-    },
     "Tags": {
       "group": "taxonomy",
       "hash": "154549d293779eb6",
@@ -1178,6 +1251,11 @@
     "TaskDependencies": {
       "group": "productivity",
       "hash": "3ff670a77abfcb10",
+      "omitted": []
+    },
+    "Tasks": {
+      "group": "productivity",
+      "hash": "91a87207edeaa441",
       "omitted": []
     },
     "TaskTemplateItems": {
@@ -1192,11 +1270,6 @@
         "UserID",
         "CategoryID"
       ]
-    },
-    "Tasks": {
-      "group": "productivity",
-      "hash": "91a87207edeaa441",
-      "omitted": []
     },
     "TaxDocuments": {
       "group": "finances",
@@ -1227,8 +1300,7 @@
       "group": "finances",
       "hash": "f6a3751004f4eddf",
       "omitted": [
-        "EstablishmentID",
-        "InvestmentID"
+        "EstablishmentID"
       ],
       "options": {
         "keys": true,
@@ -1242,6 +1314,26 @@
       "omitted": [
         "UserID"
       ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "TVEpisodeDetails": {
+      "group": "entertainment",
+      "hash": "82bd118ef69f71b2",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "TVSeriesDetails": {
+      "group": "entertainment",
+      "hash": "8f489f95a26d59e1",
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -1298,8 +1390,7 @@
       "hash": "3e85af520510ca10",
       "omitted": [
         "UserID",
-        "PlateStateID",
-        "AssetID"
+        "PlateStateID"
       ],
       "options": {
         "keys": true,
@@ -1307,18 +1398,18 @@
         "msTimes": true
       }
     },
-    "WatchHits": {
-      "group": "productivity",
-      "hash": "629e3e16dacf01df",
-      "omitted": [
-        "NotificationID"
-      ]
-    },
     "Watches": {
       "group": "productivity",
       "hash": "9caba17c58d7f075",
       "omitted": [
         "UserID"
+      ]
+    },
+    "WatchHits": {
+      "group": "productivity",
+      "hash": "629e3e16dacf01df",
+      "omitted": [
+        "NotificationID"
       ]
     },
     "Websites": {
@@ -1357,6 +1448,19 @@
         "msTimes": true
       }
     },
+    "Workouts": {
+      "group": "health",
+      "hash": "b0f08f5b3b4ad475",
+      "omitted": [
+        "UserID",
+        "EstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "WorkParts": {
       "group": "entertainment",
       "hash": "822fd6b710bb26ad",
@@ -1381,19 +1485,6 @@
       "group": "entertainment",
       "hash": "30996e85eb12e461",
       "omitted": [],
-      "options": {
-        "keys": true,
-        "trash": true,
-        "msTimes": true
-      }
-    },
-    "Workouts": {
-      "group": "health",
-      "hash": "b0f08f5b3b4ad475",
-      "omitted": [
-        "UserID",
-        "EstablishmentID"
-      ],
       "options": {
         "keys": true,
         "trash": true,

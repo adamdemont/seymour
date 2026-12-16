@@ -40,6 +40,8 @@ export const MODULES = [
   { id: 'jobs', group: 'career', section: 'jobs', commons: ['JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Organizations'], needs: ['jobBoards', 'remoteBoards'] },
   { id: 'career', group: 'career', section: 'resume', commons: ['ResumeItems', 'PersonSkills', 'Achievements', 'PersonCertifications', 'JobTitles'] },
   { id: 'network', group: 'career', section: 'network', commons: ['Contacts', 'Interactions', 'WorkReferences', 'PersonEmails', 'PersonPhones'] },
+  { id: 'insurance', group: 'finances', section: 'insurance', private: true, commons: ['InsurancePolicies', 'InsuredPeople', 'InsuredPets', 'InsuredAssets'] },
+  { id: 'investments', group: 'finances', section: 'investments', private: true, commons: ['Investments', 'Assets', 'AssetValuations', 'AccountBalances', 'SavingsGoals'] },
   { id: 'learning', group: 'education', section: 'courses', commons: ['Courses', 'PersonCourses', 'Subjects'] },
   { id: 'schools', group: 'education', section: 'schools', commons: ['PersonEducation', 'Organizations'], needs: ['feeds'] },
   { id: 'books', group: 'entertainment', section: 'books', commons: ['Works', 'WorkCredits', 'BookEditions', 'PersonWorks'], needs: ['openLibrary'] },

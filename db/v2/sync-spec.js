@@ -413,9 +413,9 @@ export const SPEC = {
     key: 'Key', fixed: ['CreatedAt'],
     groups: {
       model: g('VehicleModelID', 'ModelYear', 'Trim'), name: g('Nickname'), ids: g('VIN', 'LicensePlate'), color: g('Color'), fuel: g('FuelType'),
-      bought: g('PurchaseDate', 'PurchaseMileage'), status: g('Status'), trash: g('TrashedAt'),
+      bought: g('PurchaseDate', 'PurchaseMileage'), status: g('Status'), asset: g('AssetID'), trash: g('TrashedAt'),
     },
-    refs: { VehicleModelID: 'VehicleModels' },
+    refs: { VehicleModelID: 'VehicleModels', AssetID: 'Assets' },
   },
   OdometerReadings: {
     key: 'Key', fixed: ['VehicleID', 'CreatedAt'], groups: { reading: g('ReadingDate', 'Odometer'), trash: g('TrashedAt') },
@@ -447,7 +447,8 @@ export const SPEC = {
   // Maintenance (commons): a home, its appliances, recurring jobs and the work done.
   Homes: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { name: g('Name'), about: g('HomeType', 'Ownership', 'YearBuilt', 'SquareFeet', 'Bedrooms', 'Bathrooms'), dates: g('MoveInDate', 'MoveOutDate'), place: g('PlaceKey'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), about: g('HomeType', 'Ownership', 'YearBuilt', 'SquareFeet', 'Bedrooms', 'Bathrooms'), dates: g('MoveInDate', 'MoveOutDate'), place: g('PlaceKey'), asset: g('AssetID'), trash: g('TrashedAt') },
+    refs: { AssetID: 'Assets' },
   },
   Appliances: {
     key: 'Key', fixed: ['HomeID', 'CreatedAt'],
@@ -461,8 +462,8 @@ export const SPEC = {
   },
   Appointments: {
     key: 'Key', fixed: ['PersonID', 'PetID', 'CreatedAt'],
-    groups: { what: g('AppointmentType', 'Reason'), status: g('Status'), when: g('ScheduledAt', 'DurationMinutes'), notes: g('Notes'), transaction: g('TransactionID'), doctor: g('DoctorID'), place: g('EstablishmentID'), trash: g('TrashedAt') },
-    refs: { TransactionID: 'Transactions', PersonID: 'People', PetID: 'Pets', DoctorID: 'Doctors', EstablishmentID: 'Establishments' }, parents: ['PetID'],
+    groups: { what: g('AppointmentType', 'Reason'), status: g('Status'), when: g('ScheduledAt', 'DurationMinutes'), notes: g('Notes'), transaction: g('TransactionID'), doctor: g('DoctorID'), place: g('EstablishmentID'), insurance: g('InsurancePolicyID'), trash: g('TrashedAt') },
+    refs: { TransactionID: 'Transactions', PersonID: 'People', PetID: 'Pets', DoctorID: 'Doctors', EstablishmentID: 'Establishments', InsurancePolicyID: 'InsurancePolicies' }, parents: ['PetID'],
   },
   Vaccinations: {
     key: 'Key', fixed: ['PersonID', 'PetID', 'CreatedAt'],
@@ -477,8 +478,8 @@ export const SPEC = {
   CollectibleItems: {
     key: 'Key', fixed: ['CreatedAt'],
     groups: { collectionID: g('CollectionID'), name: g('Name'), category: g('Category'), brandID: g('BrandID'), year: g('Year'), edition: g('Edition'), identifier: g('Identifier'), condition: g('Condition'),
-      grade: g('Grade', 'GradingCompany'), quantity: g('Quantity'), storageLocation: g('StorageLocation'), status: g('Status'), photoURL: g('PhotoURL'), notes: g('Notes'), trash: g('TrashedAt') },
-    refs: { CollectionID: 'Collections', BrandID: 'Brands' },
+      grade: g('Grade', 'GradingCompany'), quantity: g('Quantity'), storageLocation: g('StorageLocation'), status: g('Status'), photoURL: g('PhotoURL'), notes: g('Notes'), asset: g('AssetID'), trash: g('TrashedAt') },
+    refs: { CollectionID: 'Collections', BrandID: 'Brands', AssetID: 'Assets' },
   },
   Gardens: {
     key: 'Key', fixed: ['CreatedAt'],
@@ -612,8 +613,50 @@ export const SPEC = {
   },
   Transactions: {
     key: 'Key', fixed: ['AccountID', 'CreatedAt'],
-    groups: { transactionDate: g('TransactionDate'), postedDate: g('PostedDate'), amount: g('Amount'), payee: g('PayeeName', 'PayeeOrganizationID', 'PayeePersonID'), categoryID: g('CategoryID'), budgetLineID: g('BudgetLineID'), personOrganizationID: g('PersonOrganizationID'), recurringTransactionID: g('RecurringTransactionID'), transferTransactionID: g('TransferTransactionID'), units: g('Quantity', 'UnitPrice'), status: g('Status'), externalID: g('ExternalID'), isTaxDeductible: g('IsTaxDeductible'), receiptURL: g('ReceiptURL'), notes: g('Notes'), trash: g('TrashedAt') },
-    refs: { AccountID: 'Accounts', PayeeOrganizationID: 'Organizations', PayeePersonID: 'People', CategoryID: 'Categories', BudgetLineID: 'BudgetLines', PersonOrganizationID: 'PersonOrganizations', RecurringTransactionID: 'RecurringTransactions', TransferTransactionID: 'Transactions' }, parents: ['AccountID'],
+    groups: { transactionDate: g('TransactionDate'), postedDate: g('PostedDate'), amount: g('Amount'), payee: g('PayeeName', 'PayeeOrganizationID', 'PayeePersonID'), categoryID: g('CategoryID'), budgetLineID: g('BudgetLineID'), personOrganizationID: g('PersonOrganizationID'), recurringTransactionID: g('RecurringTransactionID'), transferTransactionID: g('TransferTransactionID'), units: g('Quantity', 'UnitPrice'), status: g('Status'), externalID: g('ExternalID'), isTaxDeductible: g('IsTaxDeductible'), receiptURL: g('ReceiptURL'), notes: g('Notes'), investmentID: g('InvestmentID'), trash: g('TrashedAt') },
+    refs: { InvestmentID: 'Investments', AccountID: 'Accounts', PayeeOrganizationID: 'Organizations', PayeePersonID: 'People', CategoryID: 'Categories', BudgetLineID: 'BudgetLines', PersonOrganizationID: 'PersonOrganizations', RecurringTransactionID: 'RecurringTransactions', TransferTransactionID: 'Transactions' }, parents: ['AccountID'],
+  },
+  // Insurance, Investments and Net worth (Round 2, December 16). What a policy covers is a row
+  // per person, pet or asset, made once and kept (its policy and what it covers never change).
+  InsurancePolicies: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { provider: g('ProviderOrganizationID'), what: g('PolicyType', 'Name'), lastFour: g('LastFour'), status: g('Status'), cost: g('Premium', 'PremiumFrequency', 'CurrencyCode'), limits: g('Deductible', 'OutOfPocketMax', 'CoverageAmount'), dates: g('StartDate', 'RenewalDate', 'EndDate'), document: g('DocumentURL'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { ProviderOrganizationID: 'Organizations' },
+  },
+  InsuredPeople: {
+    key: 'Key', fixed: ['PolicyID', 'PersonID', 'Role', 'CreatedAt'], groups: { trash: g('TrashedAt') },
+    refs: { PolicyID: 'InsurancePolicies', PersonID: 'People' }, parents: ['PolicyID', 'PersonID'],
+  },
+  InsuredAssets: {
+    key: 'Key', fixed: ['PolicyID', 'AssetID', 'CreatedAt'], groups: { trash: g('TrashedAt') },
+    refs: { PolicyID: 'InsurancePolicies', AssetID: 'Assets' }, parents: ['PolicyID', 'AssetID'],
+  },
+  InsuredPets: {
+    key: 'Key', fixed: ['PolicyID', 'PetID', 'CreatedAt'], groups: { trash: g('TrashedAt') },
+    refs: { PolicyID: 'InsurancePolicies', PetID: 'Pets' }, parents: ['PolicyID', 'PetID'],
+  },
+  Assets: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), type: g('AssetType'), identifier: g('Identifier'), loan: g('LoanAccountID'), bought: g('PurchaseDate', 'PurchasePrice', 'CurrencyCode'), sold: g('IsSold', 'SoldDate', 'SalePrice'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { LoanAccountID: 'Accounts' },
+  },
+  AssetValuations: {
+    key: 'Key', fixed: ['AssetID', 'CreatedAt'], groups: { value: g('ValuationDate', 'Value', 'Source'), trash: g('TrashedAt') },
+    refs: { AssetID: 'Assets' }, parents: ['AssetID'],
+  },
+  Investments: {
+    key: 'Key', fixed: ['AccountID', 'CreatedAt'],
+    groups: { what: g('InvestmentType', 'Symbol', 'Name'), issuer: g('OrganizationID'), quantity: g('Quantity'), cost: g('CostBasis'), price: g('CurrentPrice', 'PriceAsOf'), currency: g('CurrencyCode'), trash: g('TrashedAt') },
+    refs: { AccountID: 'Accounts', OrganizationID: 'Organizations' }, parents: ['AccountID'],
+  },
+  AccountBalances: {
+    key: 'Key', fixed: ['AccountID', 'BalanceDate', 'CreatedAt'], groups: { balance: g('Balance', 'Source'), trash: g('TrashedAt') },
+    refs: { AccountID: 'Accounts' }, parents: ['AccountID'],
+  },
+  SavingsGoals: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), account: g('AccountID'), target: g('TargetAmount', 'CurrencyCode', 'TargetDate'), start: g('StartingAmount'), status: g('Status'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { AccountID: 'Accounts' },
   },
   TaxReturns: {
     key: 'Key', fixed: ['CreatedAt'],
@@ -735,9 +778,9 @@ export const SPEC = {
     key: 'Key', fixed: ['CreatedAt'],
     groups: {
       what: g('Name', 'Category', 'BrandID', 'ModelNumber', 'SerialNumber'), bought: g('PurchaseDate', 'PurchasePrice', 'EstimatedValue', 'CurrencyCode', 'WarrantyEndDate'),
-      files: g('PhotoURL', 'ReceiptURL'), home: g('HomeID'), notes: g('Notes'), trash: g('TrashedAt'),
+      files: g('PhotoURL', 'ReceiptURL'), home: g('HomeID'), notes: g('Notes'), asset: g('AssetID'), trash: g('TrashedAt'),
     },
-    refs: { HomeID: 'Homes', BrandID: 'Brands' },
+    refs: { HomeID: 'Homes', BrandID: 'Brands', AssetID: 'Assets' },
   },
   Recalls: {
     key: 'Key', fixed: ['VehicleID', 'BelongingID', 'VehicleModelID', 'ProductID', 'Source', 'CampaignNumber', 'Component', 'Summary', 'IssuedDate', 'URL', 'Hazard', 'Remedy', 'CreatedAt'],
@@ -1096,4 +1139,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Recalls', 'Pets', 'Establishments', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts'];
+  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'Assets', 'AssetValuations', 'Investments', 'AccountBalances', 'SavingsGoals', 'InsurancePolicies', 'InsuredPeople', 'InsuredAssets', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Recalls', 'Pets', 'InsuredPets', 'Establishments', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts'];

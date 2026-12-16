@@ -151,6 +151,8 @@ export default {
   'frame.section.updates': 'Updates',
   'frame.section.pets': 'Pets',
   'frame.section.network': 'Network',
+  'frame.section.insurance': 'Insurance',
+  'frame.section.investments': 'Investments',
   'frame.section.flights': 'Flights',
   'frame.section.trips': 'Trips',
   'frame.section.music': 'Music',

@@ -422,6 +422,17 @@ sync, so it clears everywhere.
   `Appointments.EstablishmentID`, `PersonMedications.PrescribedByDoctorID`, `PersonMedications.PharmacyEstablishmentID` and
   `MedicalConditions.DiagnosedByDoctorID` tie your records to them. Names, numbers and addresses come from the public provider
   registry (NPPES) only when you look one up.
+  Insurance and Investments (commons, Round 2, library format 34): `InsurancePolicies` (`InsurancePolicies.PolicyType`,
+  `InsurancePolicies.ProviderOrganizationID`, `InsurancePolicies.Premium`, `InsurancePolicies.PremiumFrequency`, `InsurancePolicies.RenewalDate`,
+  only `InsurancePolicies.LastFour` of a policy number) cover people (`InsuredPeople`, family from Contacts), pets (`InsuredPets`) and
+  `Assets` (`InsuredAssets`), each keyed `<policy key>><what it covers>`. `Assets` (`Assets.AssetType`, `Assets.PurchasePrice`,
+  `Assets.LoanAccountID`) are worth their newest `AssetValuations` row (`AssetValuations.Value`, keyed `<asset key>@<date>`); a vehicle,
+  home, belonging or collectible points to its asset (`Vehicles.AssetID`, `Homes.AssetID`, `Belongings.AssetID`,
+  `CollectibleItems.AssetID`, the asset keyed `asset:<its key>`). `Investments` (`Investments.Symbol`, `Investments.Quantity`,
+  `Investments.CostBasis`, `Investments.CurrentPrice`, `Investments.PriceAsOf`, keyed `<account key>><symbol>`) sit in `Accounts`;
+  `AccountBalances` (`AccountBalances.BalanceDate`, `AccountBalances.Balance`, keyed `<account key>@<date>`) are statement balances, and
+  `SavingsGoals` (`SavingsGoals.TargetAmount`, `SavingsGoals.AccountID`) follow an account. `Appointments.InsurancePolicyID` is the plan a
+  visit was billed to; `Transactions.InvestmentID` waits for buy and sell rows.
   Fitness (commons): `Workouts` (`Workouts.WorkoutType`, `Workouts.StartedAt`, `Workouts.DurationMinutes`, `Workouts.DistanceMiles`)
   and `SleepLog` (`SleepLog.SleepStart`, `SleepLog.SleepEnd`, `SleepLog.Quality`). Rows with no `PersonID` (and no `PetID`) are yours.
   Recipes, Groceries and Meals (commons): `Recipes` (`Recipes.Name`, `Recipes.Instructions`) keep their ingredients as

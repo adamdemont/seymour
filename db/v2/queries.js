@@ -3234,11 +3234,13 @@ export const QUERIES = {
   },
   'medical.appointments': {
     sql: `SELECT a.Key AS key, a.AppointmentType, a.Status, a.ScheduledAt, a.DurationMinutes, a.Reason, a.Notes,
-        dr.Key AS DoctorID, dp.Name AS DoctorName, e.Key AS EstablishmentID, e.Name AS PlaceName, e.Address AS PlaceAddress, e.Phone AS PlacePhone
+        dr.Key AS DoctorID, dp.Name AS DoctorName, e.Key AS EstablishmentID, e.Name AS PlaceName, e.Address AS PlaceAddress, e.Phone AS PlacePhone,
+        ip.Key AS InsurancePolicyID, coalesce(ip.Name, io.Name) AS PolicyName
       FROM Appointments a LEFT JOIN Doctors dr ON dr.ID = a.DoctorID AND dr.TrashedAt IS NULL LEFT JOIN People dp ON dp.ID = dr.PersonID
         LEFT JOIN Establishments e ON e.ID = a.EstablishmentID AND e.TrashedAt IS NULL
+        LEFT JOIN InsurancePolicies ip ON ip.ID = a.InsurancePolicyID AND ip.TrashedAt IS NULL LEFT JOIN Organizations io ON io.ID = ip.ProviderOrganizationID
       WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL AND a.PetID IS NULL ORDER BY a.ScheduledAt DESC LIMIT 1000`,
-    tables: ['Appointments', 'Doctors', 'People', 'Establishments'],
+    tables: ['Appointments', 'Doctors', 'People', 'Establishments', 'InsurancePolicies', 'Organizations'],
     bind: () => [],
     shape: 'rows',
   },
@@ -3424,7 +3426,171 @@ export const QUERIES = {
     tables: ['Transactions', 'BudgetLines'],
     bind: () => [],
     shape: 'rows',
+  },  // Insurance (Round 2): each policy with its provider and what it covers (people, pets, assets:
+  // keys for the form, names for the card), and the visits billed to it.
+  'insurance.policies': {
+    sql: `SELECT p.Key AS key, o.Key AS ProviderOrganizationID, o.Name AS Provider, o.WebsiteURL AS ProviderSite, p.PolicyType, p.Name, p.LastFour, p.Status, p.Premium, p.PremiumFrequency,
+        p.Deductible, p.OutOfPocketMax, p.CoverageAmount, p.StartDate, p.RenewalDate, p.EndDate, p.DocumentURL, p.Notes,
+        (SELECT json_group_array(pe.Key) FROM InsuredPeople i JOIN People pe ON pe.ID = i.PersonID WHERE i.PolicyID = p.ID AND i.TrashedAt IS NULL) AS People_,
+        (SELECT group_concat(pe.Name, ', ') FROM InsuredPeople i JOIN People pe ON pe.ID = i.PersonID WHERE i.PolicyID = p.ID AND i.TrashedAt IS NULL) AS PeopleNames,
+        (SELECT json_group_array(x.Key) FROM InsuredPets i JOIN Pets x ON x.ID = i.PetID WHERE i.PolicyID = p.ID AND i.TrashedAt IS NULL) AS Pets_,
+        (SELECT group_concat(x.Name, ', ') FROM InsuredPets i JOIN Pets x ON x.ID = i.PetID WHERE i.PolicyID = p.ID AND i.TrashedAt IS NULL) AS PetNames,
+        (SELECT json_group_array(x.Key) FROM InsuredAssets i JOIN Assets x ON x.ID = i.AssetID WHERE i.PolicyID = p.ID AND i.TrashedAt IS NULL) AS Assets_,
+        (SELECT group_concat(x.Name, ', ') FROM InsuredAssets i JOIN Assets x ON x.ID = i.AssetID WHERE i.PolicyID = p.ID AND i.TrashedAt IS NULL) AS AssetNames,
+        (SELECT count(*) FROM Appointments a WHERE a.InsurancePolicyID = p.ID AND a.TrashedAt IS NULL) AS Visits
+      FROM InsurancePolicies p JOIN Organizations o ON o.ID = p.ProviderOrganizationID
+      WHERE p.TrashedAt IS NULL ORDER BY p.Status IN ('Lapsed', 'Cancelled'), p.RenewalDate IS NULL, p.RenewalDate, p.PolicyType`, // (its API's spelling)
+    tables: ['InsurancePolicies', 'Organizations', 'InsuredPeople', 'People', 'InsuredPets', 'Pets', 'InsuredAssets', 'Assets', 'Appointments'],
+    bind: () => [],
+    shape: 'rows',
   },
+  // What a policy can cover: your assets, and vehicles and homes you own that aren't assets yet
+  // (their asset's key-to-be; picking one makes it: src and srcKey say from what).
+  'insurance.assetPicks': {
+    sql: `SELECT * FROM (
+        SELECT a.Key AS key, a.Name AS name, NULL AS src, NULL AS srcKey, a.AssetType AS type FROM Assets a WHERE a.TrashedAt IS NULL AND NOT a.IsSold
+        UNION ALL SELECT 'asset:' || v.Key, coalesce(v.Nickname, trim(coalesce(v.ModelYear || ' ', '') || coalesce(mk.Name || ' ', '') || coalesce(md.Name, ''))), 'Vehicles', v.Key, 'Vehicle'
+          FROM Vehicles v LEFT JOIN VehicleModels md ON md.ID = v.VehicleModelID LEFT JOIN VehicleMakes mk ON mk.ID = md.VehicleMakeID
+          WHERE v.TrashedAt IS NULL AND v.AssetID IS NULL AND v.Status IN ('Active', 'Stored')
+        UNION ALL SELECT 'asset:' || h.Key, h.Name, 'Homes', h.Key, 'Real Estate' FROM Homes h
+          WHERE h.TrashedAt IS NULL AND h.AssetID IS NULL AND h.MoveOutDate IS NULL AND coalesce(h.Ownership, 'Own') = 'Own'
+      ) ORDER BY name COLLATE NOCASE`,
+    tables: ['Assets', 'Vehicles', 'VehicleModels', 'VehicleMakes', 'Homes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // The people a policy can cover: family in Contacts, and anyone a policy already covers.
+  'insurance.people': {
+    sql: `SELECT p.Key AS key, p.Name AS name FROM People p WHERE p.TrashedAt IS NULL AND (
+        EXISTS (SELECT 1 FROM Contacts c WHERE c.PersonID = p.ID AND c.Relationship = 'Family' AND c.TrashedAt IS NULL)
+        OR EXISTS (SELECT 1 FROM InsuredPeople i WHERE i.PersonID = p.ID AND i.TrashedAt IS NULL))
+      ORDER BY p.Name COLLATE NOCASE`,
+    tables: ['People', 'Contacts', 'InsuredPeople'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Health, dental and vision policies, for a visit's Insurance.
+  'insurance.healthNames': {
+    sql: `SELECT p.Key AS key, coalesce(p.Name, o.Name || ' (' || p.PolicyType || ')') AS name FROM InsurancePolicies p JOIN Organizations o ON o.ID = p.ProviderOrganizationID
+      WHERE p.TrashedAt IS NULL AND p.PolicyType IN ('Health', 'Dental', 'Vision', 'Pet') AND p.Status IN ('Active', 'Pending') ORDER BY name COLLATE NOCASE`,
+    tables: ['InsurancePolicies', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // What should have a policy, and the policies it has: vehicles on the road (auto), homes you
+  // own (homeowners) or rent (renters), and pets (pet insurance, which is a choice, not a gap).
+  'insurance.things': {
+    sql: `SELECT * FROM (
+        SELECT 'vehicle' AS kind, v.Key AS key, coalesce(v.Nickname, trim(coalesce(v.ModelYear || ' ', '') || coalesce(mk.Name || ' ', '') || coalesce(md.Name, ''))) AS name,
+          coalesce((SELECT s.Key FROM Assets s WHERE s.ID = v.AssetID), 'asset:' || v.Key) AS asset,
+          (SELECT group_concat(coalesce(p.Name, o.Name), ', ') FROM InsuredAssets i JOIN InsurancePolicies p ON p.ID = i.PolicyID JOIN Organizations o ON o.ID = p.ProviderOrganizationID
+            WHERE i.AssetID = v.AssetID AND i.TrashedAt IS NULL AND p.TrashedAt IS NULL AND p.Status IN ('Active', 'Pending')) AS policies
+          FROM Vehicles v LEFT JOIN VehicleModels md ON md.ID = v.VehicleModelID LEFT JOIN VehicleMakes mk ON mk.ID = md.VehicleMakeID
+          WHERE v.TrashedAt IS NULL AND v.Status = 'Active'
+        UNION ALL SELECT CASE WHEN coalesce(h.Ownership, 'Own') = 'Rent' THEN 'rental' ELSE 'home' END, h.Key, h.Name,
+          CASE WHEN coalesce(h.Ownership, 'Own') = 'Rent' THEN NULL ELSE coalesce((SELECT s.Key FROM Assets s WHERE s.ID = h.AssetID), 'asset:' || h.Key) END,
+          CASE WHEN coalesce(h.Ownership, 'Own') = 'Rent' THEN
+            (SELECT group_concat(coalesce(p.Name, o.Name), ', ') FROM InsurancePolicies p JOIN Organizations o ON o.ID = p.ProviderOrganizationID
+              WHERE p.TrashedAt IS NULL AND p.PolicyType = 'Renters' AND p.Status IN ('Active', 'Pending'))
+          ELSE (SELECT group_concat(coalesce(p.Name, o.Name), ', ') FROM InsuredAssets i JOIN InsurancePolicies p ON p.ID = i.PolicyID JOIN Organizations o ON o.ID = p.ProviderOrganizationID
+            WHERE i.AssetID = h.AssetID AND i.TrashedAt IS NULL AND p.TrashedAt IS NULL AND p.Status IN ('Active', 'Pending')) END
+          FROM Homes h WHERE h.TrashedAt IS NULL AND h.MoveOutDate IS NULL AND coalesce(h.Ownership, 'Own') IN ('Own', 'Rent')
+        UNION ALL SELECT 'pet', x.Key, x.Name, NULL,
+          (SELECT group_concat(coalesce(p.Name, o.Name), ', ') FROM InsuredPets i JOIN InsurancePolicies p ON p.ID = i.PolicyID JOIN Organizations o ON o.ID = p.ProviderOrganizationID
+            WHERE i.PetID = x.ID AND i.TrashedAt IS NULL AND p.TrashedAt IS NULL AND p.Status IN ('Active', 'Pending'))
+          FROM Pets x WHERE x.TrashedAt IS NULL AND x.DeathDate IS NULL
+      ) ORDER BY policies IS NOT NULL, kind, name COLLATE NOCASE`,
+    tables: ['Vehicles', 'VehicleModels', 'VehicleMakes', 'Homes', 'Pets', 'InsuredAssets', 'InsuredPets', 'InsurancePolicies', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Investments and Net worth (Round 2): holdings with their account; statement balances with
+  // the one before; assets with their newest value and their loan; savings goals with their
+  // account's balance.
+  'worth.holdings': {
+    sql: `SELECT i.Key AS key, a.Key AS AccountID, a.Name AS AccountName, i.InvestmentType, i.Symbol, i.Name, i.Quantity, i.CostBasis, i.CurrentPrice, i.PriceAsOf, i.CurrencyCode,
+        CASE WHEN i.CurrentPrice IS NOT NULL THEN round(i.Quantity * i.CurrentPrice, 2) END AS Value
+      FROM Investments i JOIN Accounts a ON a.ID = i.AccountID WHERE i.TrashedAt IS NULL AND a.TrashedAt IS NULL AND i.Quantity > 0
+      ORDER BY a.Name COLLATE NOCASE, coalesce(i.Quantity * i.CurrentPrice, i.CostBasis, 0) DESC`,
+    tables: ['Investments', 'Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'worth.balances': {
+    sql: `SELECT b.Key AS key, a.Key AS AccountID, a.Name AS AccountName, a.AccountType, b.BalanceDate, b.Balance, b.Source,
+        (SELECT p.Balance FROM AccountBalances p WHERE p.AccountID = b.AccountID AND p.TrashedAt IS NULL AND p.BalanceDate < b.BalanceDate ORDER BY p.BalanceDate DESC LIMIT 1) AS Before
+      FROM AccountBalances b JOIN Accounts a ON a.ID = b.AccountID WHERE b.TrashedAt IS NULL AND a.TrashedAt IS NULL
+      ORDER BY b.BalanceDate DESC, a.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['AccountBalances', 'Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'worth.assets': {
+    sql: `SELECT s.Key AS key, s.Name, s.AssetType, s.Identifier, l.Key AS LoanAccountID, l.Name AS LoanName, s.PurchaseDate, s.PurchasePrice, s.IsSold, s.SoldDate, s.SalePrice, s.Notes,
+        v.Value AS Value_, v.ValuationDate AS ValueDate, v.Source AS ValueSource,
+        CASE WHEN l.ID IS NOT NULL THEN round(l.OpeningBalance + coalesce((SELECT sum(t.Amount) FROM Transactions t WHERE t.AccountID = l.ID AND t.TrashedAt IS NULL), 0), 2) END AS LoanBalance,
+        (SELECT json_group_array(json_object('d', x.ValuationDate, 'v', x.Value)) FROM (SELECT ValuationDate, Value FROM AssetValuations WHERE AssetID = s.ID AND TrashedAt IS NULL ORDER BY ValuationDate) x) AS History,
+        (SELECT group_concat(coalesce(p.Name, o.Name), ', ') FROM InsuredAssets i JOIN InsurancePolicies p ON p.ID = i.PolicyID JOIN Organizations o ON o.ID = p.ProviderOrganizationID
+          WHERE i.AssetID = s.ID AND i.TrashedAt IS NULL AND p.TrashedAt IS NULL AND p.Status IN ('Active', 'Pending')) AS InsuredBy
+      FROM Assets s LEFT JOIN Accounts l ON l.ID = s.LoanAccountID AND l.TrashedAt IS NULL
+      LEFT JOIN AssetValuations v ON v.ID = (SELECT ID FROM AssetValuations WHERE AssetID = s.ID AND TrashedAt IS NULL ORDER BY ValuationDate DESC, ID DESC LIMIT 1)
+      WHERE s.TrashedAt IS NULL ORDER BY s.IsSold, coalesce(v.Value, s.PurchasePrice, 0) DESC`,
+    tables: ['Assets', 'AssetValuations', 'Accounts', 'Transactions', 'InsuredAssets', 'InsurancePolicies', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Things in other modules that are worth something and aren't assets yet: vehicles on the
+  // road, homes you own, and belongings with a price or a value.
+  'worth.unlinked': {
+    sql: `SELECT * FROM (
+        SELECT 'Vehicles' AS src, v.Key AS key, coalesce(v.Nickname, trim(coalesce(v.ModelYear || ' ', '') || coalesce(mk.Name || ' ', '') || coalesce(md.Name, ''))) AS name, 'Vehicle' AS type,
+          v.PurchaseDate AS bought, NULL AS price, NULL AS value, v.VIN AS identifier
+          FROM Vehicles v LEFT JOIN VehicleModels md ON md.ID = v.VehicleModelID LEFT JOIN VehicleMakes mk ON mk.ID = md.VehicleMakeID
+          WHERE v.TrashedAt IS NULL AND v.AssetID IS NULL AND v.Status IN ('Active', 'Stored')
+        UNION ALL SELECT 'Homes', h.Key, h.Name, 'Real Estate', h.MoveInDate, NULL, NULL, NULL FROM Homes h
+          WHERE h.TrashedAt IS NULL AND h.AssetID IS NULL AND h.MoveOutDate IS NULL AND coalesce(h.Ownership, 'Own') = 'Own'
+        UNION ALL SELECT 'Belongings', b.Key, b.Name, CASE b.Category WHEN 'Electronics' THEN 'Electronics' WHEN 'Jewelry' THEN 'Jewelry' WHEN 'Furniture' THEN 'Furniture' ELSE 'Other' END,
+          b.PurchaseDate, b.PurchasePrice, b.EstimatedValue, b.SerialNumber FROM Belongings b
+          WHERE b.TrashedAt IS NULL AND b.AssetID IS NULL AND coalesce(b.EstimatedValue, b.PurchasePrice) >= 100
+      ) ORDER BY src, name COLLATE NOCASE`,
+    tables: ['Vehicles', 'VehicleModels', 'VehicleMakes', 'Homes', 'Belongings'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'worth.goals': {
+    sql: `SELECT g.Key AS key, g.Name, a.Key AS AccountID, a.Name AS AccountName, g.TargetAmount, g.CurrencyCode, g.TargetDate, g.StartingAmount, g.Status, g.Notes,
+        CASE WHEN a.ID IS NOT NULL THEN round(a.OpeningBalance + coalesce((SELECT sum(t.Amount) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL), 0), 2) END AS AccountBalance,
+        (SELECT b.Balance FROM AccountBalances b WHERE b.AccountID = a.ID AND b.TrashedAt IS NULL ORDER BY b.BalanceDate DESC LIMIT 1) AS StatementBalance,
+        (SELECT b.BalanceDate FROM AccountBalances b WHERE b.AccountID = a.ID AND b.TrashedAt IS NULL ORDER BY b.BalanceDate DESC LIMIT 1) AS StatementDate,
+        (SELECT max(t.TransactionDate) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL) AS LastDate
+      FROM SavingsGoals g LEFT JOIN Accounts a ON a.ID = g.AccountID AND a.TrashedAt IS NULL
+      WHERE g.TrashedAt IS NULL ORDER BY g.Status <> 'Active', g.TargetDate IS NULL, g.TargetDate, g.Name COLLATE NOCASE`,
+    tables: ['SavingsGoals', 'Accounts', 'Transactions', 'AccountBalances'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Every open account with what it holds, for net worth: its balance worked out from
+  // transactions, its newest statement balance, and its holdings' value.
+  'worth.accounts': {
+    sql: `SELECT a.Key AS key, a.Name AS name, a.AccountType AS type, a.CreditLimit AS creditLimit, a.InterestRate AS rate,
+        round(a.OpeningBalance + coalesce((SELECT sum(t.Amount) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL), 0), 2) AS computed,
+        (SELECT max(t.TransactionDate) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL) AS lastTx,
+        (SELECT count(*) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL) AS txCount,
+        (SELECT json_group_array(json_object('d', b.BalanceDate, 'v', b.Balance)) FROM (SELECT BalanceDate, Balance FROM AccountBalances WHERE AccountID = a.ID AND TrashedAt IS NULL ORDER BY BalanceDate) b) AS statements,
+        (SELECT round(sum(i.Quantity * coalesce(i.CurrentPrice, i.CostBasis / nullif(i.Quantity, 0), 0)), 2) FROM Investments i WHERE i.AccountID = a.ID AND i.TrashedAt IS NULL) AS holdings,
+        (SELECT max(i.PriceAsOf) FROM Investments i WHERE i.AccountID = a.ID AND i.TrashedAt IS NULL) AS pricedAt
+      FROM Accounts a WHERE a.TrashedAt IS NULL AND NOT a.IsClosed ORDER BY a.Name COLLATE NOCASE`,
+    tables: ['Accounts', 'Transactions', 'AccountBalances', 'Investments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'worth.loanNames': {
+    sql: `SELECT Key AS key, Name AS name FROM Accounts WHERE TrashedAt IS NULL AND NOT IsClosed AND AccountType IN ('Loan', 'Mortgage', 'Credit Card', 'Other') ORDER BY Name COLLATE NOCASE`,
+    tables: ['Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
   // Taxes (Finances): each year's documents and returns, and the transactions marked deductible.
   'taxes.docs': {
     sql: `SELECT d.Key AS key, d.TaxYear, d.DocumentType, o.Key AS IssuerOrganizationID, o.Name AS IssuerName, d.Amount, d.ReceivedDate, d.FileURL, r.Key AS TaxReturnID

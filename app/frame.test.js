@@ -804,7 +804,7 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
   assert.equal(new URL(page.url()).pathname, '/home');
   assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
     // The prototype's panel (December 16): the spine, then the 14 groups A to Z (Career to Travel), each with every module A to Z.
-    ['home', 'changed', 'search', 'follow', 'jobs', 'resume', 'courses', 'schools', 'books', 'games', 'music', 'podcasts', 'sports', 'watchlist', 'bills', 'budget', 'products', 'taxes',
+    ['home', 'changed', 'search', 'follow', 'jobs', 'network', 'resume', 'courses', 'schools', 'books', 'games', 'music', 'podcasts', 'sports', 'watchlist', 'bills', 'budget', 'insurance', 'investments', 'products', 'taxes',
       'groceries', 'meals', 'recipes', 'civic', 'documents', 'recalls', 'fitness', 'medical', 'collections', 'garden', 'maintenance', 'pets', 'places', 'weather', 'feeds', 'contacts', 'gifts',
       'journal', 'events', 'lists', 'notebook', 'tasks', 'devices', 'updates', 'websites', 'flights', 'trips', 'vehicles', 'modules', 'settings']);
   assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
@@ -918,15 +918,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 43 of 43 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 45 of 45 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^43 of 43 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 43);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^45 of 45 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 45);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Feeds']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^42 of 43 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^44 of 45 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').check();
@@ -6031,6 +6031,92 @@ test('Travel, Round 2 (December 16): a flight leaving tomorrow shows the FAA del
   await page.getByText('Travel advisories for the countries your trips fly to, from the').waitFor();
   assert.deepEqual(await axeFinds(page, 'Trips with an advisory'), []);
   assert.deepEqual([...new Set(asked)].sort(), ['/api/svc/travel/advisories', '/api/svc/travel/delays']);
+  assert.deepEqual(errors, []);
+});
+
+test('Finances, Round 2 (December 16): a card’s limit used in Credit, crypto priced from public rates, a home as an asset, net worth from all three, and a homeowners policy that covers the home', { skip, timeout: 240_000 }, async () => {
+  const { page, errors } = await open('/budget/accounts', { bypassCSP: true }); // bypassed only so axe can run
+  const origin = new URL(page.url()).origin;
+  const day = (/** @type {number} */ n) => page.evaluate((k) => { const x = new Date(); x.setDate(x.getDate() + k); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, n);
+  /** @type {string[]} */ const rates = [];
+  await page.route('https://api.coinbase.com/**', (r) => { rates.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ data: { currency: 'USD', rates: { BTC: '0.00002', ETH: '0.0004' } } }) }); });
+  // A credit card owing $1,500 of a $5,000 limit at 24 percent.
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an account' }).click();
+  let form = page.getByRole('dialog', { name: 'Add an account' });
+  await form.getByLabel('Name', { exact: true }).fill('Visa');
+  await form.getByLabel('Kind of account').selectOption('Credit Card');
+  await form.getByLabel(/^Starting balance/).fill('-1500');
+  await form.getByLabel('Credit limit').fill('5000');
+  await form.getByLabel(/^Interest rate/).fill('24');
+  await form.getByRole('button', { name: 'Add an account' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Visa' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Credit' }).click();
+  const card = page.locator('.fr-records__summary li', { hasText: 'Visa' });
+  await card.getByText('30% of $5,000.00 used').waitFor();
+  assert.match(await card.innerText(), /about \$30\.00 interest a month/);
+  await page.getByRole('link', { name: 'Open' }).first().waitFor();
+  assert.equal(await page.getByRole('link', { name: 'Open' }).first().getAttribute('href'), 'https://www.annualcreditreport.com/');
+  assert.equal(await page.getByRole('link', { name: 'Open' }).first().getAttribute('rel'), 'noopener noreferrer');
+  assert.deepEqual(await axeFinds(page, 'Budget, Credit'), []);
+  // Half a bitcoin in a new account, priced from Coinbase's rates only when asked.
+  await page.goto(`${origin}/investments/holdings`);
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a holding' }).click();
+  form = page.getByRole('dialog', { name: 'Add a holding' });
+  await form.getByLabel(/^Account/).fill('Coinbase');
+  await form.getByLabel('Kind').selectOption('Crypto');
+  await form.getByLabel(/^Symbol/).fill('btc');
+  await form.getByLabel('Name', { exact: true }).fill('Bitcoin');
+  await form.getByLabel('Shares or units').fill('0.5');
+  await form.getByLabel(/^What it cost in all/).fill('10000');
+  assert.deepEqual(await axeFinds(page, 'Investments, Add a holding'), []);
+  await form.getByRole('button', { name: 'Add a holding' }).click();
+  const coin = page.locator('.fr-records__card', { hasText: 'BTC · Bitcoin' });
+  await coin.getByText('no price yet').waitFor();
+  assert.deepEqual(rates, [], 'nothing asked before the button');
+  await page.getByRole('button', { name: 'Update crypto prices' }).click();
+  await page.getByText('1 price updated.').waitFor();
+  await coin.getByText('worth $25,000.00').waitFor();
+  assert.match(await coin.innerText(), /\+\$15,000\.00 \+150%/);
+  assert.equal(rates.length, 1);
+  // A home worth more than it cost.
+  await page.locator('.fr-modtabs a', { hasText: 'Assets' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an asset' }).click();
+  form = page.getByRole('dialog', { name: 'Add an asset' });
+  await form.getByLabel('Name', { exact: true }).fill('Home');
+  await form.getByLabel('Kind').selectOption('Real Estate');
+  await form.getByLabel(/^Worth now/).fill('320000');
+  await form.getByLabel('Bought for').fill('250000');
+  await form.getByRole('button', { name: 'Add an asset' }).click();
+  const home = page.locator('.fr-records__card', { hasText: 'Home' });
+  await home.getByText('up $70,000').waitFor();
+  // Net worth: $25,000 + $320,000 - $1,500.
+  await page.locator('.fr-modtabs a', { hasText: 'Net worth' }).click();
+  await page.locator('.fr-stat', { hasText: 'Net worth' }).getByText('$343,500').waitFor();
+  await page.getByRole('heading', { name: 'What you owe' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Investments, Net worth'), []);
+  // A homeowners policy renewing in 20 days covers the home.
+  await page.goto(`${origin}/insurance`);
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a policy' }).click();
+  form = page.getByRole('dialog', { name: 'Add a policy' });
+  await form.getByLabel('Kind of insurance').selectOption('Homeowners');
+  await form.getByLabel(/^Insurance company/).fill('Acme Mutual');
+  await form.getByLabel(/^Premium/).fill('1200');
+  await form.getByLabel('Paid').selectOption('Annually');
+  await form.getByLabel(/^Renews on/).fill(await day(20));
+  await form.getByRole('group', { name: 'What it covers' }).getByLabel('Home').check();
+  await form.getByLabel(/^Policy number, last four/).fill('HO-55512345678');
+  assert.deepEqual(await axeFinds(page, 'Insurance, Add a policy'), []);
+  await form.getByRole('button', { name: 'Add a policy' }).click();
+  const policy = page.locator('.fr-records__card', { hasText: 'Homeowners insurance from Acme Mutual' });
+  await policy.locator('.fr-badge', { hasText: 'Renews in 20 days' }).waitFor();
+  assert.match(await policy.innerText(), /covers Home/);
+  assert.match(await policy.innerText(), /number ending 5678/);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /1 policy, \$1,200 a year\./);
+  await page.locator('.fr-modtabs a', { hasText: 'Coverage' }).click();
+  await page.getByRole('heading', { name: 'Free ways to check and compare' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Insurance, Coverage'), []);
+  await page.goto(`${origin}/investments/assets`);
+  await page.locator('.fr-records__card', { hasText: 'Home' }).getByText('insured by Acme Mutual').waitFor();
   assert.deepEqual(errors, []);
 });
 

@@ -71,6 +71,20 @@ done, then here.
   flight that leaves or lands at a U.S. airport in the next two days shows the FAA's live
   airport delays that affect it: a ground stop for where you're going, departure delays where
   you leave, arrival delays where you land, or a closed airport.
+- **Insurance**: every policy (health, dental, vision, auto, homeowners, renters, life,
+  disability, pet, travel) with what it costs a year, the deductible, when it renews (from 45
+  days before, with Renewed to move it on) and who and what it covers: family from Contacts,
+  pets, vehicles and homes. Coverage shows what has no policy yet, with a button that starts
+  the right one, and links to free tools to check an insurer or compare plans. A Medical visit
+  says which plan it was billed to. Only a policy number's last four characters are kept.
+- **Investments**: net worth from your Budget accounts, holdings and assets, with a year's line
+  once statements or values have dates. Holdings come from your brokerage's positions file or
+  are typed; crypto prices come from Coinbase's public rates when you ask. Assets keep each
+  value you give them; vehicles, homes and valuable belongings from other modules join with
+  one button. Balances keep statement balances; Goals say what to put aside each month.
+- **Budget, Income and Credit**: Income shows what came in this year by where it came from.
+  Credit shows how much of each card's limit you use, what interest costs a month, and the
+  official free credit reports and credit freezes.
 - **One Add, one place**: every module page and tab has one Add button in the same spot (top
   right on a computer, the right end of its own row on a phone), saying what it adds: "Add a
   task", "Add a show", "Add an event". A page you can't add to directly adds to its module's

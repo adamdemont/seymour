@@ -115,6 +115,8 @@ export default {
   'frame.mod.saved.name': 'Saved', 'frame.mod.saved.what': 'Favorites, highlights and notes from everything you read.',
   'frame.mod.notes.name': 'Notes', 'frame.mod.notes.what': 'Write things down once and link them to the people, places and things they are about.',
   'frame.mod.network.name': 'Network', 'frame.mod.network.what': 'The people you know through work: coworkers, mentors, recruiters and references, with when you last talked and who you know at each company.',
+  'frame.mod.insurance.name': 'Insurance', 'frame.mod.insurance.what': 'Every policy you have, what it costs a year, when it renews, and who and what it covers, with what has no policy yet.',
+  'frame.mod.investments.name': 'Investments', 'frame.mod.investments.what': 'Your net worth: holdings, what you own, statement balances and savings goals, with crypto prices on request and your brokerage’s positions file.',
   'frame.mod.jobs.name': 'Jobs', 'frame.mod.jobs.what': 'Find openings on the job boards you follow, and track every application from saved to offer.',
   'frame.mod.career.name': 'Résumé', 'frame.mod.career.what': 'Keep your experience, skills, achievements and titles current so applying takes minutes.',
   'frame.mod.learning.name': 'Courses', 'frame.mod.learning.what': 'Make steady progress on courses, with your next step and how far along you are.',

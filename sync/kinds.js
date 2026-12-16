@@ -15,7 +15,7 @@ const TABLES = {
   PersonEmails: 'journal', PersonPhones: 'journal', Resumes: 'journal', ResumeItems: 'journal', CoverLetters: 'journal',
   Collections: 'tasks', CollectibleItems: 'tasks', Gardens: 'tasks', PlantSpecies: 'tasks', Plantings: 'tasks', PlantCareSchedules: 'tasks', PlantCareLogs: 'tasks',
   Recipes: 'tasks', RecipeIngredients: 'tasks', MealPlans: 'tasks', PlannedMeals: 'tasks', PantryItems: 'tasks', ShoppingLists: 'tasks', ShoppingListItems: 'tasks', FoodLog: 'journal',
-  Accounts: 'tasks', Budgets: 'tasks', BudgetLines: 'tasks', Transactions: 'tasks', TaxReturns: 'tasks', TaxDocuments: 'tasks',
+  Accounts: 'tasks', Budgets: 'tasks', BudgetLines: 'tasks', Transactions: 'tasks', TaxReturns: 'tasks', TaxDocuments: 'tasks', InsurancePolicies: 'tasks', InsuredPeople: 'tasks', InsuredAssets: 'tasks', InsuredPets: 'tasks', Assets: 'tasks', AssetValuations: 'tasks', Investments: 'tasks', AccountBalances: 'tasks', SavingsGoals: 'tasks',
   HardwareModels: 'tasks', HardwareItems: 'tasks', OnlineAccounts: 'tasks', Domains: 'tasks', Websites: 'tasks',
   Occasions: 'tasks', GiftIdeas: 'tasks', Gifts: 'tasks', Notes: 'journal',
   Trips: 'tasks', Reservations: 'tasks', ItineraryItems: 'tasks', PackingItems: 'tasks', Airports: 'tasks', FlightSegments: 'tasks',

@@ -51,6 +51,8 @@ export default {
   'frame.help.about.music': 'Artists you follow and their new and coming albums, from MusicBrainz, and the albums you want to hear and have heard, with your stars.',
   'frame.help.about.trips': 'Where you’re going and when: plans for each day, what’s booked, what to pack, and your next trip day by day.',
   'frame.help.about.flights': 'Your flights, each in its airports’ own time, with your seat and the trip it’s part of.',
+  'frame.help.about.investments': 'Your net worth: holdings, what you own, statement balances and savings goals, with crypto prices on request and your brokerage’s positions file.',
+  'frame.help.about.insurance': 'Every policy you have, what it costs a year, when it renews, and who and what it covers, with what has no policy yet.',
   'frame.help.about.network': 'The people you know through work: coworkers, mentors, recruiters and references, with when you last talked and who you know at each company.',
   'frame.help.about.pets': 'Your pets, their vaccines with what’s due next, and their vet visits.',
   'frame.help.about.updates': 'New versions of the software you use, and incidents on the status pages of services you rely on.',

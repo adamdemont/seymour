@@ -24,6 +24,9 @@ export const WANT = /** @type {Record<string, string>} */ ({
   // Money
   card: 'credit-card', wallet: 'wallet', cash: 'banknote', receipt: 'receipt', bank: 'landmark', piggy: 'piggy-bank', dollar: 'badge-dollar-sign',
   taxes: 'receipt-text', 'file-check': 'file-check', sheet: 'file-spreadsheet', scale: 'scale',
+  trend: 'trending-up', coins: 'coins', gem: 'gem', target: 'target', 'chart-pie': 'chart-pie', 'hand-coins': 'hand-coins',
+  // Food, planning and entertainment (Round 2)
+  store: 'store', barcode: 'scan-barcode', goal: 'goal', flag: 'flag', radio: 'radio', drama: 'drama',
   // Home and things
   house: 'house', zap: 'zap', droplet: 'droplet', flame: 'flame', wifi: 'wifi', phone: 'smartphone', shield: 'shield', 'shield-check': 'shield-check',
   wrench: 'wrench', hammer: 'hammer', thermometer: 'thermometer', snowflake: 'snowflake', leaf: 'leaf', box: 'package', truck: 'truck',

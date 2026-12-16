@@ -13,6 +13,7 @@ import { orgKey } from '@db/v2/store-career.js';
 import { RecordsScreen, SummaryList, day, dollars } from '../RecordsScreen.jsx';
 import { useWords } from '../words.js';
 import { BankImport } from './BankImport.jsx';
+import { utilization, monthlyInterest } from '../net-worth.js';
 
 /** @typedef {import('../RecordsScreen.jsx').RecordModule} RecordModule */
 /** @typedef {import('@db/v2/store.js').Change} Change */
@@ -185,6 +186,112 @@ const SPENDING = {
   },
 };
 
+/** Money in that isn't a transfer between your own accounts (its payee says Transfer). @param {any} r */
+const isIncome = (r) => r.Amount > 0 && !/\btransfer\b/i.test(r.PayeeName ?? '');
+/**
+ * Income (Round 2): what came in this year by where it came from, with the months it came in
+ * and a month's average, from the same transactions as Spending.
+ * @type {import('../RecordsScreen.jsx').RecordTab}
+ */
+const INCOME = {
+  ...TX, id: 'income', addTo: 'tx', count: () => /** @type {any} */ (undefined), actions: [], tools: [], always: true,
+  defaults: () => ({ TransactionDate: today(), Direction: 'in' }),
+  stats: (rows) => {
+    const m = thisMonth();
+    const back = monthsBefore(m, 12);
+    const inMonth = (/** @type {string} */ mm) => rows.filter((r) => r.TransactionDate.startsWith(mm) && isIncome(r)).reduce((s, r) => s + r.Amount, 0);
+    const year = m.slice(0, 4);
+    const ytd = rows.filter((r) => r.TransactionDate.startsWith(year) && isIncome(r)).reduce((s, r) => s + r.Amount, 0);
+    const twelve = back.map(inMonth);
+    const months = twelve.filter((x) => x > 0).length;
+    return [
+      { label: t('frame.budget.stat.incomeYear', { year }), value: whole(ytd), spark: [...back.slice().reverse(), m].map(inMonth) },
+      ...(months ? [{ label: t('frame.budget.stat.incomeAvg'), value: whole(twelve.reduce((s, x) => s + x, 0) / months), note: t('frame.budget.stat.overMonths', { n: months }) }] : []),
+      { label: t('frame.budget.stat.incomeLast'), value: whole(inMonth(back[0])), note: new Date(`${back[0]}-15T12:00`).toLocaleDateString(undefined, { month: 'long' }) },
+    ];
+  },
+  view: (rows) => {
+    const year = thisMonth().slice(0, 4);
+    /** @type {Map<string, { name: string, total: number, n: number, months: Set<string>, last: string }>} */ const by = new Map();
+    for (const r of rows) {
+      if (!r.TransactionDate.startsWith(year) || !isIncome(r)) continue;
+      const k = payeeKey(r.PayeeName ?? '') || '-';
+      const x = by.get(k) ?? { name: r.PayeeName || t('frame.budget.moneyIn'), total: 0, n: 0, months: new Set(), last: r.TransactionDate };
+      x.total += r.Amount; x.n += 1; x.months.add(r.TransactionDate.slice(0, 7)); if (r.TransactionDate > x.last) x.last = r.TransactionDate;
+      by.set(k, x);
+    }
+    const list = [...by.entries()].sort((a, b) => b[1].total - a[1].total);
+    if (!list.length) return <p class="fr-hint fr-records__none">{t('frame.budget.noIncome', { year })}</p>;
+    const top = list[0][1].total;
+    return (
+      <>
+        <h2 class="fr-records__h">{t('frame.budget.bySource', { year })}</h2>
+        <SummaryList label={t('frame.budget.bySource', { year })} items={list.map(([k, x]) => ({
+          key: k, title: x.name,
+          meta: [t('frame.budget.nPayments', { n: x.n }), t('frame.budget.aMonth', { amount: usd(x.total / x.months.size) }), t('frame.budget.lastIn', { date: day(x.last) })],
+          meter: { value: x.total, max: top, label: usd(x.total), tone: 'ok' },
+        }))} />
+        <p class="fr-hint">{t('frame.budget.incomeHint')}</p>
+      </>
+    );
+  },
+};
+
+const CARDS = ['Credit Card'];
+const LOANS = ['Loan', 'Mortgage'];
+/** Free credit reports and freezes: the official places, no sign-in through Seymour. */
+const CREDIT_LINKS = [
+  { id: 'reports', href: 'https://www.annualcreditreport.com/' },
+  { id: 'equifax', href: 'https://www.equifax.com/personal/credit-report-services/credit-freeze/' },
+  { id: 'experian', href: 'https://www.experian.com/freeze/center.html' },
+  { id: 'transunion', href: 'https://www.transunion.com/credit-freeze' },
+  { id: 'theft', href: 'https://www.identitytheft.gov/' },
+];
+/**
+ * Credit (Round 2): your cards with how much of each limit is used, your loans with a month's
+ * interest, then free credit reports and freezes. From your Accounts; nothing is sent anywhere.
+ * @type {import('../RecordsScreen.jsx').RecordTab}
+ */
+const CREDIT = {
+  id: 'credit', table: 'Accounts', query: 'budget.accounts', icon: 'card', fields: [], title: (r) => r.Name,
+  filter: (r) => r.IsClosed !== 1 && [...CARDS, ...LOANS].includes(r.AccountType),
+  addTo: 'accounts', always: true, count: () => /** @type {any} */ (undefined),
+  stats: (rows) => {
+    const cards = rows.filter((r) => CARDS.includes(r.AccountType));
+    const limits = cards.reduce((s, r) => s + (r.CreditLimit ?? 0), 0);
+    const owedCards = cards.filter((r) => r.CreditLimit).reduce((s, r) => s + Math.min(0, r.Balance), 0);
+    const use = utilization(owedCards, limits);
+    const owed = rows.reduce((s, r) => s + Math.min(0, r.Balance), 0);
+    const interest = rows.reduce((s, r) => s + monthlyInterest(r.Balance, r.InterestRate), 0);
+    return [
+      ...(use !== null ? [{ label: t('frame.budget.stat.used'), value: `${use}%`, bad: use > 30, note: t('frame.budget.stat.ofLimits', { amount: whole(limits) }) }] : []),
+      { label: t('frame.budget.stat.owed'), value: whole(owed) },
+      ...(interest ? [{ label: t('frame.budget.stat.interest'), value: whole(interest), bad: true, note: t('frame.budget.stat.aMonth') }] : []),
+    ];
+  },
+  view: (rows) => (
+    <>
+      {rows.length === 0 && <p class="fr-hint fr-records__none">{t('frame.budget.noCredit')}</p>}
+      {rows.length > 0 && <h2 class="fr-records__h">{t('frame.budget.cardsAndLoans')}</h2>}
+      {rows.length > 0 && <SummaryList label={t('frame.budget.cardsAndLoans')} items={rows.map((r) => {
+        const use = CARDS.includes(r.AccountType) ? utilization(r.Balance, r.CreditLimit) : null;
+        const interest = monthlyInterest(r.Balance, r.InterestRate);
+        return {
+          key: r.key, title: r.Name, tone: use !== null && use > 50 ? 'bad' : null,
+          meta: [t(`frame.budget.o.AccountType.${r.AccountType}`), 0 > r.Balance ? t('frame.budget.owed', { amount: usd(r.Balance) }) : t('frame.budget.nothingOwed'),
+            r.InterestRate ? t('frame.budget.apr', { rate: String(r.InterestRate) }) : null, interest ? t('frame.budget.interestMonth', { amount: usd(interest) }) : null,
+            CARDS.includes(r.AccountType) && !r.CreditLimit ? t('frame.budget.addLimit') : null],
+          meter: use !== null ? { value: use, max: 100, tone: use > 50 ? 'bad' : use > 30 ? 'warn' : 'ok', label: t('frame.budget.usedOf', { pct: String(use), limit: usd(r.CreditLimit) }) } : null,
+        };
+      })} />}
+      <h2 class="fr-records__h">{t('frame.budget.freeCredit')}</h2>
+      <SummaryList label={t('frame.budget.freeCredit')} items={CREDIT_LINKS.map((x) => ({
+        key: x.id, title: t(`frame.budget.credit.${x.id}`), meta: [t(`frame.budget.credit.${x.id}.what`)], link: { href: x.href, text: t('frame.budget.credit.open') },
+      }))} />
+    </>
+  ),
+};
+
 /** @type {RecordModule} */
 export const BUDGET = {
   id: 'budget', group: 'finances', icon: 'wallet', picks: ['budget.lineNames', 'budget.accountNames', 'career.orgs'], note: 'frame.budget.note',
@@ -198,6 +305,7 @@ export const BUDGET = {
   },
   tabs: [
     SPENDING,
+    INCOME,
     {
       id: 'categories', table: 'BudgetLines', query: 'budget.lines', icon: 'piggy',
       fields: [{ col: 'Name', hint: true }, { col: 'PlannedAmount', hint: true }, { col: 'RollsOver', hint: true, table: false }, { col: 'AlertPercent', hint: true, table: false }],
@@ -267,6 +375,7 @@ export const BUDGET = {
         ];
       },
     },
+    CREDIT,
   ],
 };
 

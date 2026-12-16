@@ -2142,6 +2142,7 @@ CREATE TABLE IF NOT EXISTS Vehicles (
   PurchaseDate TEXT CHECK (PurchaseDate IS NULL OR PurchaseDate GLOB '[0-9][0-9][0-9][0-9]*'),
   PurchaseMileage INTEGER CHECK (PurchaseMileage IS NULL OR PurchaseMileage >= 0),
   Status TEXT NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Sold', 'Totaled', 'Stored')),
+  AssetID INTEGER REFERENCES Assets (ID) ON DELETE SET NULL, -- its place in net worth and insurance
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -2238,6 +2239,7 @@ CREATE TABLE IF NOT EXISTS Homes (
   MoveInDate TEXT CHECK (MoveInDate IS NULL OR MoveInDate GLOB '[0-9][0-9][0-9][0-9]*'),
   MoveOutDate TEXT CHECK (MoveOutDate IS NULL OR MoveOutDate GLOB '[0-9][0-9][0-9][0-9]*'),
   PlaceKey TEXT,                   -- commons 1.22.0: the town or county as a places key, never the street address
+  AssetID INTEGER REFERENCES Assets (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -2540,6 +2542,7 @@ CREATE TABLE IF NOT EXISTS Belongings (
   PhotoURL TEXT,
   ReceiptURL TEXT,
   Notes TEXT,
+  AssetID INTEGER REFERENCES Assets (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -2606,6 +2609,7 @@ CREATE TABLE IF NOT EXISTS Appointments (
   TransactionID INTEGER REFERENCES Transactions (ID) ON DELETE SET NULL,
   DoctorID INTEGER REFERENCES Doctors (ID) ON DELETE SET NULL,             -- Round 2: who you're seeing
   EstablishmentID INTEGER REFERENCES Establishments (ID) ON DELETE SET NULL, -- where; empty for telehealth
+  InsurancePolicyID INTEGER REFERENCES InsurancePolicies (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -2663,6 +2667,7 @@ CREATE TABLE IF NOT EXISTS CollectibleItems (
   Status TEXT NOT NULL DEFAULT 'Keeping' CHECK (Status IN ('Keeping', 'For Sale', 'Listed', 'Sold', 'Gifted', 'Lost', 'Wanted')),
   PhotoURL TEXT,
   Notes TEXT,
+  AssetID INTEGER REFERENCES Assets (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -3128,6 +3133,7 @@ CREATE TABLE IF NOT EXISTS Transactions (
   IsTaxDeductible INTEGER NOT NULL DEFAULT 0 CHECK (IsTaxDeductible IN (0, 1)),
   ReceiptURL TEXT,
   Notes TEXT,
+  InvestmentID INTEGER REFERENCES Investments (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -3170,6 +3176,153 @@ CREATE INDEX IF NOT EXISTS TransactionsByBudgetLine ON Transactions (BudgetLineI
 CREATE INDEX IF NOT EXISTS BudgetLinesByBudget ON BudgetLines (BudgetID);
 CREATE INDEX IF NOT EXISTS TaxDocumentsByYear ON TaxDocuments (TaxYear);
 
+
+-------------------------------------------------------------------------------- Insurance and Investments (Finances)
+
+-- Insurance, Investments and Net worth (Round 2, December 16; commons 1.24.0 InsurancePolicies,
+-- InsuredPeople, InsuredAssets, InsuredPets, Assets, AssetValuations, Investments,
+-- AccountBalances, SavingsGoals). A policy keeps only its number's last four characters. What a
+-- policy covers is a row per person, pet or asset. Assets are what you own that's worth something
+-- (a home, a vehicle, valuables): Vehicles, Homes, Belongings and CollectibleItems point to theirs
+-- (AssetID), so a car is one asset whether Vehicles, Insurance or Net worth shows it. An asset's
+-- value is its newest valuation, else what it cost. A holding's price is typed, read from a
+-- brokerage's positions file, or, for crypto, Coinbase's public rates; nothing signs in to a
+-- brokerage. Balances are statement balances, for net worth over time.
+CREATE TABLE IF NOT EXISTS InsurancePolicies (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- policy:<random>
+  ProviderOrganizationID INTEGER NOT NULL REFERENCES Organizations (ID),
+  PolicyType TEXT NOT NULL CHECK (PolicyType IN ('Health', 'Dental', 'Vision', 'Auto', 'Renters', 'Homeowners', 'Life', 'Disability', 'Pet', 'Travel', 'Other')),
+  Name TEXT,
+  LastFour TEXT CHECK (LastFour IS NULL OR length(LastFour) <= 4), -- never the whole policy number
+  Status TEXT NOT NULL DEFAULT 'Active' CHECK (Status IN ('Pending', 'Active', 'Lapsed', 'Cancelled')), -- (its API's spelling)
+  Premium REAL CHECK (Premium IS NULL OR Premium >= 0),
+  PremiumFrequency TEXT CHECK (PremiumFrequency IS NULL OR PremiumFrequency IN ('Monthly', 'Quarterly', 'Semiannually', 'Annually')),
+  Deductible REAL CHECK (Deductible IS NULL OR Deductible >= 0),
+  OutOfPocketMax REAL CHECK (OutOfPocketMax IS NULL OR OutOfPocketMax >= 0),
+  CoverageAmount REAL CHECK (CoverageAmount IS NULL OR CoverageAmount >= 0),
+  CurrencyCode TEXT,
+  StartDate TEXT CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  RenewalDate TEXT CHECK (RenewalDate IS NULL OR RenewalDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  EndDate TEXT CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  DocumentURL TEXT,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS InsurancePoliciesByProvider ON InsurancePolicies (ProviderOrganizationID);
+CREATE TABLE IF NOT EXISTS InsuredPeople (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- <policy key>>person:<person key>
+  PolicyID INTEGER NOT NULL REFERENCES InsurancePolicies (ID) ON DELETE CASCADE,
+  PersonID INTEGER NOT NULL REFERENCES People (ID) ON DELETE CASCADE,
+  Role TEXT NOT NULL CHECK (Role IN ('Policyholder', 'Insured', 'Dependent', 'Beneficiary')),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (PolicyID, PersonID, Role)
+) STRICT;
+CREATE INDEX IF NOT EXISTS InsuredPeopleByPerson ON InsuredPeople (PersonID);
+CREATE TABLE IF NOT EXISTS Assets (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- asset:<name>, or asset:<vehicle, home or item key>
+  Name TEXT NOT NULL,
+  AssetType TEXT NOT NULL CHECK (AssetType IN ('Real Estate', 'Vehicle', 'Electronics', 'Jewelry', 'Collectible', 'Furniture', 'Other')),
+  Identifier TEXT,                 -- a serial number or VIN, never a secret
+  LoanAccountID INTEGER REFERENCES Accounts (ID) ON DELETE SET NULL,
+  PurchaseDate TEXT CHECK (PurchaseDate IS NULL OR PurchaseDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  PurchasePrice REAL CHECK (PurchasePrice IS NULL OR PurchasePrice >= 0),
+  CurrencyCode TEXT,
+  IsSold INTEGER NOT NULL DEFAULT 0 CHECK (IsSold IN (0, 1)),
+  SoldDate TEXT CHECK (SoldDate IS NULL OR SoldDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  SalePrice REAL CHECK (SalePrice IS NULL OR SalePrice >= 0),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS AssetsByLoan ON Assets (LoanAccountID);
+CREATE TABLE IF NOT EXISTS InsuredAssets (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- <policy key>><asset key>
+  PolicyID INTEGER NOT NULL REFERENCES InsurancePolicies (ID) ON DELETE CASCADE,
+  AssetID INTEGER NOT NULL REFERENCES Assets (ID) ON DELETE CASCADE,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (PolicyID, AssetID)
+) STRICT;
+CREATE INDEX IF NOT EXISTS InsuredAssetsByAsset ON InsuredAssets (AssetID);
+CREATE TABLE IF NOT EXISTS InsuredPets (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- <policy key>><pet key>
+  PolicyID INTEGER NOT NULL REFERENCES InsurancePolicies (ID) ON DELETE CASCADE,
+  PetID INTEGER NOT NULL REFERENCES Pets (ID) ON DELETE CASCADE,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (PolicyID, PetID)
+) STRICT;
+CREATE INDEX IF NOT EXISTS InsuredPetsByPet ON InsuredPets (PetID);
+CREATE TABLE IF NOT EXISTS AssetValuations (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- <asset key>@<date>
+  AssetID INTEGER NOT NULL REFERENCES Assets (ID) ON DELETE CASCADE,
+  ValuationDate TEXT NOT NULL CHECK (ValuationDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Value REAL NOT NULL CHECK (Value >= 0),
+  Source TEXT CHECK (Source IS NULL OR Source IN ('Purchase', 'Appraisal', 'Estimate', 'Market')),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS AssetValuationsByAsset ON AssetValuations (AssetID, ValuationDate);
+CREATE TABLE IF NOT EXISTS Investments (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- <account key>><symbol>, or <account key>>holding:<name>
+  AccountID INTEGER NOT NULL REFERENCES Accounts (ID) ON DELETE CASCADE,
+  InvestmentType TEXT NOT NULL CHECK (InvestmentType IN ('Stock', 'ETF', 'Mutual Fund', 'Bond', 'Crypto', 'CD', 'Other')),
+  Symbol TEXT,
+  Name TEXT NOT NULL,
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  Quantity REAL NOT NULL DEFAULT 0 CHECK (Quantity >= 0),
+  CostBasis REAL,
+  CurrentPrice REAL CHECK (CurrentPrice IS NULL OR CurrentPrice >= 0),
+  PriceAsOf INTEGER,               -- UTC milliseconds
+  CurrencyCode TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE UNIQUE INDEX IF NOT EXISTS InvestmentsAccountSymbol ON Investments (AccountID, Symbol) WHERE Symbol IS NOT NULL;
+CREATE TABLE IF NOT EXISTS AccountBalances (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- <account key>@<date>
+  AccountID INTEGER NOT NULL REFERENCES Accounts (ID) ON DELETE CASCADE,
+  BalanceDate TEXT NOT NULL CHECK (BalanceDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Balance REAL NOT NULL,           -- what you owe is negative, as a statement shows it
+  Source TEXT CHECK (Source IS NULL OR Source IN ('Statement', 'Manual', 'Import')),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (AccountID, BalanceDate)
+) STRICT;
+CREATE TABLE IF NOT EXISTS SavingsGoals (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- goal:<random>
+  Name TEXT NOT NULL,
+  AccountID INTEGER REFERENCES Accounts (ID) ON DELETE SET NULL,
+  TargetAmount REAL NOT NULL CHECK (TargetAmount > 0),
+  CurrencyCode TEXT NOT NULL DEFAULT 'USD',
+  TargetDate TEXT CHECK (TargetDate IS NULL OR TargetDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  StartingAmount REAL NOT NULL DEFAULT 0,
+  Status TEXT NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Reached', 'Paused', 'Cancelled')), -- (its API's spelling)
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS SavingsGoalsByAccount ON SavingsGoals (AccountID);
 -- Devices and Websites (Technology; modules redesign, December 16): commons 1.22.1
 -- HardwareCategories, HardwareModels, HardwareItems, OnlineAccounts, Domains and Websites.
 -- HardwareCategories is a short standard list: the same rows on every device, so it never syncs
@@ -3496,4 +3649,4 @@ CREATE INDEX IF NOT EXISTS FlightSegmentsByDeparture ON FlightSegments (Departur
 CREATE INDEX IF NOT EXISTS FlightSegmentsByArrival ON FlightSegments (ArrivalAirportID);
 CREATE INDEX IF NOT EXISTS FlightSegmentsByDepartureAt ON FlightSegments (DepartureAt);
 
-PRAGMA user_version = 33;
+PRAGMA user_version = 34;
