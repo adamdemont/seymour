@@ -30,9 +30,9 @@ jobs:
   checks:
     # Pinned: ubuntu-latest moved to 26.04 on November 16, which Playwright's Chromium doesn't support yet.
     runs-on: ubuntu-24.04
-    # 30: the tests took 19 of the 20 minutes by November 24, and a run that passes all
-    # its tests shouldn't be cut off at the end.
-    timeout-minutes: 30
+    # 45: the tests took 19 of the 20 minutes by November 24, and about 31 once the redesign's
+    # modules came in (December 16); a run that passes all its tests shouldn't be cut off at the end.
+    timeout-minutes: 45
     env:
       HAS_COMMONS_TOKEN: ${{ secrets.COMMONS_TOKEN != '' }}
     steps:

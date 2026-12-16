@@ -705,8 +705,14 @@ async function until(page, fn, arg = null, { timeout = 15_000 } = {}) {
   }
 }
 
-/** Waits for what's moving to settle: colors are checked as they end, since a row or a sheet still fading in would read as low contrast. @param {any} page */
-const settled = (page) => page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
+/** Waits for what's moving to settle: colors are checked as they end, since a row or a sheet still fading in would read as low contrast. Only short running ones, and two seconds at most: a paused or long animation (a progress bar, a slow fade) would hold the wait for minutes. @param {any} page */
+const settled = (page) => page.evaluate(() => Promise.race([
+  Promise.all(document.getAnimations().filter((a) => {
+    const timing = a.effect?.getComputedTiming();
+    return a.playState === 'running' && timing?.iterations !== Infinity && Number(timing?.endTime ?? 0) <= 2000;
+  }).map((a) => a.finished.catch(() => null))),
+  new Promise((r) => setTimeout(r, 2000)),
+]));
 
 /** The page's accessibility problems, if any, named for where they were found. @param {any} page @param {string} label */
 async function axeFinds(page, label) {
@@ -3010,7 +3016,8 @@ test('Paper and Sepia, each also with more contrast, pass the color checks on a 
       }, [seed.changes, theme, contrast]);
       await page.waitForFunction((th) => document.documentElement.dataset.theme === th, theme);
       for (const path of ['/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/settings/accessibility']) {
-        await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+        await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, path);
+        await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
         await page.waitForTimeout(600);
         if (!(await page.evaluate(() => Boolean(/** @type {any} */ (window).axe)))) await page.addScriptTag({ content: AXE });
         await settled(page);
@@ -3123,7 +3130,8 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
     await page.waitForFunction((a) => document.documentElement.dataset.accent === a, accentName);
     assert.notEqual(await accent(), '#267937', `${theme} ${accentName} isn't the default green`);
     for (const path of ['/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/settings/appearance']) {
-      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, path);
+      await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
       await page.waitForTimeout(500);
       if (!(await page.evaluate(() => Boolean(/** @type {any} */ (window).axe)))) await page.addScriptTag({ content: AXE });
       await settled(page);
@@ -9713,7 +9721,8 @@ test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen 
     await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
     // The other screens at a phone's 320 pixels and on a computer, each with fewer Tab stops: the frame's own are the same on every screen.
     for (const path of width === 640 ? paths : [...paths, ...more]) {
-      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, path);
+      await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
       await page.waitForTimeout(500);
       for (const problem of await auditPage(page, { tabs: paths.includes(path) ? 40 : 25 })) found.push(`${zoom} ${path}: ${problem}`);
     }
@@ -10158,7 +10167,8 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), changes);
     await page.addScriptTag({ content: AXE });
     for (const path of list) {
-      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+      // Two frames first, so the screen before has gone: otherwise its heading answers the wait while the next screen's code is still loading.
+      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, path);
       await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
       await page.waitForTimeout(400); // the screen's queries answer
       await settled(page);
