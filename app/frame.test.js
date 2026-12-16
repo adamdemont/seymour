@@ -705,11 +705,14 @@ async function until(page, fn, arg = null, { timeout = 15_000 } = {}) {
   }
 }
 
+/** Waits for what's moving to settle: colors are checked as they end, since a row or a sheet still fading in would read as low contrast. @param {any} page */
+const settled = (page) => page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
+
 /** The page's accessibility problems, if any, named for where they were found. @param {any} page @param {string} label */
 async function axeFinds(page, label) {
-  // Colors are checked as they settle: a row still fading in would read as low contrast.
-  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
+  await settled(page);
   await page.addScriptTag({ content: AXE });
+  await settled(page);
   const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
   return r.violations.map((/** @type {any} */ v) => `${label}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
 }
@@ -720,7 +723,8 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
   const { page, context, outside, errors } = await open('/');
   assert.equal(new URL(page.url()).pathname, '/home');
   assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
-    ['home', 'changed', 'search', 'articles', 'forums', 'social', 'podcasts', 'videos', 'events', 'tasks', 'projects', 'saved', 'journal', 'modules', 'settings']);
+    // Groups go alphabetically (Entertainment, News, Personal, Planning), and so do the sections inside each (Adam, December 15).
+    ['home', 'changed', 'search', 'podcasts', 'videos', 'articles', 'forums', 'social', 'journal', 'events', 'projects', 'saved', 'tasks', 'modules', 'settings']);
   assert.equal(await page.locator('.fr-panel a[aria-current="page"]').getAttribute('data-section'), 'home');
   assert.equal(await page.title(), 'Today · Seymour');
   // Seymour's own fonts, from its own address.
@@ -742,11 +746,11 @@ test('the panel counts and lists what the library holds, in all three tabs', { s
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   // Sections: counts, and the categories inside a section (a subcategory rolls up).
   await page.waitForSelector('.fr-panel a[data-section="articles"] .fr-count');
-  assert.deepEqual(await entries(page, '.fr-panel a[data-section="articles"], .fr-panel a[data-section="events"]'), ['Articles 3 unread', 'Events 1 coming up this week']);
+  assert.deepEqual(await entries(page, '.fr-panel a[data-section="articles"], .fr-panel a[data-section="events"]'), ['Articles 3 unread', 'Calendar 1 coming up this week']);
   // A section's categories start folded, so the panel stays short; Expand opens them (UX review, November 29).
   assert.deepEqual(await entries(page, '.fr-panel .fr-entry--sub'), []);
   await page.locator('.fr-panel button[aria-label="Expand Articles"]').click();
-  await page.locator('.fr-panel button[aria-label="Expand Events"]').click();
+  await page.locator('.fr-panel button[aria-label="Expand Calendar"]').click();
   assert.deepEqual(await entries(page, '.fr-panel .fr-entry--sub'), ['Hobbies 2 unread', 'Local 1 unread']);
   await page.locator('.fr-panel button[aria-label="Collapse Articles"]').click();
   await page.waitForSelector('.fr-panel button[aria-label="Expand Articles"]');
@@ -759,7 +763,7 @@ test('the panel counts and lists what the library holds, in all three tabs', { s
   await page.locator('.fr-panel button[aria-label="Expand Astronomy"]').click();
   assert.deepEqual((await entries(page, '.fr-panel .fr-tabpanel .fr-entry')).slice(0, 3), ['Hobbies 2 unread', 'Astronomy 2 unread', 'Articles 2 unread']);
   await page.fill('.fr-panel input[type="search"]', 'loc');
-  assert.deepEqual(await entries(page, '.fr-panel .fr-tabpanel .fr-entry'), ['Local 1 unread', 'Events 1 unread']);
+  assert.deepEqual(await entries(page, '.fr-panel .fr-tabpanel .fr-entry'), ['Local 1 unread', 'Calendar 1 unread']);
   // Feeds: by section, with health; a broken one shows in Needs attention.
   await page.locator('.fr-panel [role="tab"]', { hasText: 'Sources' }).click();
   await page.waitForSelector('.fr-panel .fr-entry--source');
@@ -820,7 +824,7 @@ test('the content sections move by keyboard within their group and stay moved; t
   const { page, context, errors } = await open('/home');
   await page.locator('.fr-panel a[data-section="articles"]').focus();
   await page.keyboard.press('Alt+ArrowDown');
-  await page.waitForFunction(() => document.querySelectorAll('.fr-panel [data-section]')[3]?.getAttribute('data-section') === 'forums');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-panel [data-section]')[5]?.getAttribute('data-section') === 'forums');
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-section')), 'articles', 'focus stays on what moved');
   await page.locator('.fr-panel button[aria-label="Collapse the panel"]').click();
   await page.waitForSelector('.fr.fr--collapsed');
@@ -828,7 +832,7 @@ test('the content sections move by keyboard within their group and stay moved; t
   await page.waitForTimeout(300);
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector('.fr.fr--collapsed');
-  assert.deepEqual((await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section')))).slice(3, 5), ['forums', 'articles']);
+  assert.deepEqual((await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section')))).slice(5, 7), ['forums', 'articles']);
   const panel = await page.locator('.fr-panel').boundingBox();
   assert.equal(Math.round(panel?.width ?? 0), 64);
   assert.deepEqual(errors, []);
@@ -2811,6 +2815,7 @@ test('Pictures on a phone: a tap on a post\'s picture, swipe to the next and bac
   await viewer.waitFor();
   assert.equal(await viewer.locator('.fr-viewer__count').innerText(), '2 of 3');
   await page.addScriptTag({ content: AXE });
+  await settled(page);
   const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog.fr-viewer'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
   assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
   await slide(page, -150, 0);
@@ -2929,6 +2934,7 @@ test('Lists on a phone: a long press opens a row\'s menu, Select, then taps sele
     el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], changedTouches: [touch] }));
   }, sel(seed.keys.a2));
   await page.addScriptTag({ content: AXE });
+  await settled(page);
   const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('.fr-rowmenu'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
   assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
   await page.locator('.fr-rowmenu [role="menuitem"]', { hasText: 'Select' }).tap();
@@ -2936,6 +2942,7 @@ test('Lists on a phone: a long press opens a row\'s menu, Select, then taps sele
   await page.locator(sel(seed.keys.a3)).tap();
   await page.waitForSelector('.fr-picked:has-text("2 selected")');
   assert.equal(new URL(page.url()).pathname, '/articles');
+  await settled(page);
   const r2 = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('.fr-picked'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
   assert.deepEqual(r2.violations.map((/** @type {any} */ x) => `${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
   await page.locator('.fr-picked button', { hasText: 'Mark read' }).tap();
@@ -3006,6 +3013,7 @@ test('Paper and Sepia, each also with more contrast, pass the color checks on a 
         await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
         await page.waitForTimeout(600);
         if (!(await page.evaluate(() => Boolean(/** @type {any} */ (window).axe)))) await page.addScriptTag({ content: AXE });
+        await settled(page);
         const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['color-contrast'] }));
         assert.deepEqual(r.violations.flatMap((/** @type {any} */ x) => x.nodes.slice(0, 4).map((/** @type {any} */ n) => `${theme} ${contrast} ${path}: ${n.target.join(' ')}: ${n.any?.[0]?.message ?? ''}`)), []);
       }
@@ -3118,6 +3126,7 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
       await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
       await page.waitForTimeout(500);
       if (!(await page.evaluate(() => Boolean(/** @type {any} */ (window).axe)))) await page.addScriptTag({ content: AXE });
+      await settled(page);
       const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['color-contrast'] }));
       assert.deepEqual(r.violations.flatMap((/** @type {any} */ x) => x.nodes.slice(0, 4).map((/** @type {any} */ n) => `${theme} ${accentName} ${path}: ${n.target.join(' ')}: ${n.any?.[0]?.message ?? ''}`)), []);
     }
@@ -3148,6 +3157,7 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
   await page.evaluate((k) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, seed.keys.a1);
   await page.waitForSelector('.fr-reader__bar .fr-iconbtn');
   assert.match(await page.locator('.fr-reader__bar .fr-iconbtn').first().evaluate((b) => getComputedStyle(b, '::after').content), /^"Previous/);
+  await settled(page);
   const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['color-contrast', 'button-name', 'target-size'] }));
   assert.deepEqual(r.violations.map((/** @type {any} */ x) => `labels on: ${x.id}`), []);
   // Off again, the buttons are round icons.
@@ -3550,7 +3560,7 @@ test('Jobs (December 11): off until turned on; follow a company by its board lin
 
 test('Products (December 11): off until turned on; Amazon refused, a page without a price says so; a product tracked with its price, a target set, and a drop under it found by Check now', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/products');
-  await page.waitForSelector('.fr-empty:has-text("Products is switched off")');
+  await page.waitForSelector('.fr-empty:has-text("Shopping is switched off")');
   await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
   await page.waitForSelector('.fr-panel a[data-section="products"]');
   await page.waitForSelector('.fr-empty:has-text("Track a price")');
@@ -6275,7 +6285,7 @@ test('Add for Events: a public Google Calendar by its ID, the same events from t
   assert.match(await page.locator('dialog[open] .fr-rows__meta').innerText(), /The Pier Hall · \$15/);
   assert.match(await page.locator('dialog[open] .fr-setrow').innerText(), /Also follow Harbor Astronomy Club/);
   await page.locator('dialog[open] button', { hasText: 'Add to Calendar' }).click();
-  await page.waitForSelector('dialog[open] :text("Added Harbor Jazz Night to Events.")');
+  await page.waitForSelector('dialog[open] :text("Added Harbor Jazz Night to Calendar.")');
   await page.locator('dialog[open] button', { hasText: 'Open it' }).click();
   await page.waitForSelector('h1#fr-title:has-text("Harbor Jazz Night")');
   assert.match(await page.locator('.fr-event-facts').innerText(), /The Pier Hall[\s\S]*1 Pier Rd[\s\S]*\$15[\s\S]*Harbor Arts/);
@@ -6287,7 +6297,7 @@ test('Add for Events: a public Google Calendar by its ID, the same events from t
   const ics = `BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:fb-1\r\nSUMMARY:Pottery night\r\nDTSTART:${day(6)}T230000Z\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:fb-2\r\nSUMMARY:Garden swap\r\nDTSTART;VALUE=DATE:${day(9)}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
   await page.locator('dialog[open] input[type="file"]').setInputFiles({ name: 'event.ics', mimeType: 'text/calendar', buffer: Buffer.from(ics) });
   await page.locator('dialog[open] button', { hasText: 'Add 2 events' }).click();
-  await page.waitForSelector('dialog[open] :text("Added 2 events to Events.")');
+  await page.waitForSelector('dialog[open] :text("Added 2 events to Calendar.")');
   await page.locator('dialog[open] button', { hasText: 'Done' }).click();
   await page.waitForSelector('.fr-events-table tbody th a:has-text("Garden swap")');
   // A calendar's page: what it publishes and its coming dates.
@@ -6311,10 +6321,10 @@ test('Events\' depth: Settings, Sections has Events\' settings; the occasion swi
   const old = await store.storeFetched({ key: blog.key, section: 'Articles' }, { externalId: 'old1', title: 'My first telescope', publishedAt: saved.getTime() }, NOW);
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, premiere.change, ...blog.changes, old.change, ...store.favorite(old.key, saved.getTime())]);
   await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
-  for (const name of ['Events: Add to calendar uses', 'Events: remind me']) await page.waitForSelector(`label:has-text("${name}")`);
+  for (const name of ['Calendar: Add to calendar uses', 'Calendar: remind me']) await page.waitForSelector(`label:has-text("${name}")`);
   assert.equal(await page.locator('label:has-text("Quiet hours")').count(), 0, 'quiet hours are under Notifications now, for every notice and reminder');
-  const premieres = page.getByRole('switch', { name: 'Events: premieres and streams' });
-  const anniversaries = page.getByRole('switch', { name: 'Events: anniversaries of favorites' });
+  const premieres = page.getByRole('switch', { name: 'Calendar: premieres and streams' });
+  const anniversaries = page.getByRole('switch', { name: 'Calendar: anniversaries of favorites' });
   assert.equal(await premieres.isChecked(), true);
   assert.equal(await anniversaries.isChecked(), false);
   // Anniversaries on: both kinds come in.
@@ -6324,8 +6334,8 @@ test('Events\' depth: Settings, Sections has Events\' settings; the occasion swi
   await page.waitForSelector('.fr-events-table tbody th a:has-text("2 years since you saved “My first telescope”")');
   // Both off: both go again.
   await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
-  await page.getByRole('switch', { name: 'Events: premieres and streams' }).uncheck();
-  await page.getByRole('switch', { name: 'Events: anniversaries of favorites' }).uncheck();
+  await page.getByRole('switch', { name: 'Calendar: premieres and streams' }).uncheck();
+  await page.getByRole('switch', { name: 'Calendar: anniversaries of favorites' }).uncheck();
   await page.goto(served.origin + '/events', { waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-empty__title:has-text("No events yet"), .fr-empty__title:has-text("Nothing coming up")');
   assert.equal(await page.locator('.fr-events-table').count(), 0);
@@ -6369,7 +6379,7 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await page.waitForSelector('dialog[open] .fr-rows__meta:has-text("from Parkside Branch · Harbor City")');
   assert.match(await page.locator('dialog[open] .fr-named-cal').innerText(), /OpenStreetMap/);
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'from Parkside Branch' }).filter({ hasText: 'Harbor Astronomy Club' }).locator('button', { hasText: 'Follow' }).click();
-  await page.waitForSelector('dialog[open] :text("Following Harbor Astronomy Club in Events.")');
+  await page.waitForSelector('dialog[open] :text("Following Harbor Astronomy Club in Calendar.")');
   // "Harbor City events": the city on the map, its event calendar page, the Trumba calendar it embeds.
   const calendar = await (await fetch(served.origin + '/__calendar.ics')).text();
   await context.route('https://www.trumba.com/calendars/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/calendar', headers: { 'access-control-allow-origin': '*' }, body: calendar.replace('Harbor Astronomy Club', 'Harbor City-Wide') }));
@@ -6379,7 +6389,7 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Harbor City-Wide"):has-text("from Harbor City")');
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'Harbor City-Wide' }).locator('button', { hasText: 'Follow' }).click();
-  await page.waitForSelector('dialog[open] :text("Following Harbor City-Wide in Events.")');
+  await page.waitForSelector('dialog[open] :text("Following Harbor City-Wide in Calendar.")');
   // A CivicPlus city: no calendar link on its first page, but its calendar RSS where CivicPlus keeps it.
   await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
@@ -6387,7 +6397,7 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Redmond, WA - Calendar"):has-text("from Redmond")');
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'Redmond, WA - Calendar' }).locator('button', { hasText: 'Follow' }).click();
-  await page.waitForSelector('dialog[open] :text("Following Redmond, WA - Calendar in Events.")');
+  await page.waitForSelector('dialog[open] :text("Following Redmond, WA - Calendar in Calendar.")');
   // Venues: a stadium's events feed, its days written without a year; an arena's iCal in place of its dateless RSS.
   await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
@@ -6395,21 +6405,21 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Harbor Coliseum Events"):has-text("from Harbor Coliseum")');
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'Harbor Coliseum Events' }).locator('button', { hasText: 'Follow' }).click();
-  await page.waitForSelector('dialog[open] :text("Following Harbor Coliseum Events in Events.")');
+  await page.waitForSelector('dialog[open] :text("Following Harbor Coliseum Events in Calendar.")');
   await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
   await page.fill('dialog[open] input.fr-input', 'Harbor Arena');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Harbor Arena"):has-text("from Harbor Arena")');
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'from Harbor Arena' }).locator('button', { hasText: 'Follow' }).click();
-  await page.waitForSelector('dialog[open] :text("Following Harbor Arena in Events.")');
+  await page.waitForSelector('dialog[open] :text("Following Harbor Arena in Calendar.")');
   await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
   await page.fill('dialog[open] input.fr-input', 'Harbor Hall');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Harbor Hall Events"):has-text("from Harbor Hall")');
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'Harbor Hall Events' }).locator('button', { hasText: 'Follow' }).click();
-  await page.waitForSelector('dialog[open] :text("Following Harbor Hall Events in Events.")');
+  await page.waitForSelector('dialog[open] :text("Following Harbor Hall Events in Calendar.")');
   await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
   await page.fill('dialog[open] input.fr-input', served.origin + '/__events.rss');
@@ -6933,6 +6943,7 @@ test('Social Add: a handle shown before following, a starter pack to tick, accou
   await page.waitForSelector('dialog[open] .fr-social-found .fr-account__bio:has-text("Paddling and pictures")');
   assert.match(await page.locator('dialog[open] .fr-social-found .fr-hint').first().innerText(), /@cy@masto\.example · Mastodon · Account · 40 followers · about 3 posts a week/);
   await page.addScriptTag({ content: AXE });
+  await settled(page);
   const axe = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));
   assert.deepEqual(axe.violations.map((/** @type {any} */ x) => `Social Add: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
   await page.locator('dialog[open] .fr-setrow', { hasText: 'Show its boosts' }).locator('input').click();
@@ -7048,6 +7059,7 @@ test('Social accounts: Mastodon signed in on its server, Bluesky with an app pas
   // Connect both.
   await page.waitForSelector('h2:has-text("Your social accounts")');
   await page.addScriptTag({ content: AXE });
+  await settled(page);
   const axe = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('.fr-settings__content'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));
   assert.deepEqual(axe.violations.map((/** @type {any} */ x) => `Connections: ${x.id}`), []);
   await page.fill('input[aria-label="Your Mastodon server"]', '@me@home.example');
@@ -7868,7 +7880,7 @@ test('Saved: a tile per section opening its Favorites, Recent favorites with Don
   // By tag, with its mix of sections; By category, rolled up to the top.
   assert.match(await page.locator('[data-tag-tile]').innerText(), /#weekend\s*1\s*Articles/);
   assert.match(await page.locator('#fr-saved-cats + .fr-tiles').innerText(), /Hobbies\s*2\s*Articles/);
-  assert.match(await page.locator('#fr-saved-cats + .fr-tiles').innerText(), /Local\s*1\s*Events/);
+  assert.match(await page.locator('#fr-saved-cats + .fr-tiles').innerText(), /Local\s*1\s*Calendar/);
   // The latest notes.
   assert.match(await page.locator('.fr-note').innerText(), /The ring is a shell of gas\s*Highlight on Seeing the Ring Nebula · Articles/);
   // Done in one tap: out of the list until Show done.
@@ -7917,7 +7929,7 @@ test('A tag\'s favorites: by section and Mixed in your order, its note, date, op
   await page.waitForSelector('.fr-head__sub:has-text("3 favorites across 2 sections · 1 open task with this tag")');
   await page.waitForSelector('#fr-tag-tasks');
   // By section: Articles, then Events.
-  assert.deepEqual(await entries(page, '.fr-saved-group h2.fr-label'), ['ARTICLES 2', 'EVENTS 1', 'TASKS TAGGED #WEEKEND']);
+  assert.deepEqual(await entries(page, '.fr-saved-group h2.fr-label'), ['ARTICLES 2', 'CALENDAR 1', 'TASKS TAGGED #WEEKEND']);
   assert.match(await page.locator('#fr-tag-tasks + .fr-rows').innerText(), /Pack the red flashlight/);
   // Its note and date, kept.
   await page.fill('.fr-tagcard textarea', 'Camping, first week of March');
@@ -8412,6 +8424,7 @@ test('Listening stats: this week and month from how far into each episode you go
   assert.match(recent[1], /Played$/);
   // It passes the accessibility checks, then a recent one opens its episode.
   await page.addScriptTag({ content: AXE });
+  await settled(page);
   const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
   assert.deepEqual(r.violations.map((/** @type {any} */ v) => `Listening stats: ${v.id}`), []);
   await page.locator('dialog[open] a', { hasText: 'Owls at dusk' }).click();
@@ -9720,6 +9733,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
           for (const v of ['Timeline', 'Media', 'By account', 'Conversations']) {
             await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
             await page.waitForTimeout(200);
+            await settled(page);
             const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
             assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Social ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           }
@@ -9730,6 +9744,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
             await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, where);
             await page.waitForSelector(wait);
             await page.waitForTimeout(300);
+            await settled(page);
             const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
             assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           }
@@ -9749,6 +9764,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
           await page.locator('.fr-jpage button', { hasText: 'Link' }).click();
           await page.waitForSelector('dialog.fr-sheet[open] .fr-jpick__row');
           await page.addScriptTag({ content: AXE });
+          await settled(page);
           const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
           assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} journal entry: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           await page.keyboard.press('Escape');
@@ -9790,6 +9806,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
           for (const v of ['Cards', 'Table']) {
             await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
             await page.waitForTimeout(200);
+            await settled(page);
             const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
             assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Projects ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           }
@@ -9798,6 +9815,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
             if (board === true) await page.locator('.fr-project-page button', { hasText: 'Board' }).click();
             if (board === 'board' || board === 'calendar') await page.locator(`.fr-art-views [role="radio"][aria-label="${board === 'board' ? 'Board' : 'Calendar'}"]`).click();
             await page.waitForTimeout(300);
+            await settled(page);
             const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
             assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where} ${board}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           }
@@ -9817,12 +9835,14 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
           for (const v of ['List', 'Timeline', 'Focus', 'Table']) {
             await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
             await page.waitForTimeout(200);
+            await settled(page);
             const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
             assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Tasks ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           }
           await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/tasks/${encodeURIComponent(made[0].key)}`);
           await page.waitForSelector('.fr-task-subs li');
           await page.locator('.fr-task-history summary').click();
+          await settled(page);
           const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
           assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a task's page: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
@@ -9840,6 +9860,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
           for (const v of ['List', 'By forum']) {
             await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
             await page.waitForTimeout(200);
+            await settled(page);
             const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
             assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Forums ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           }
@@ -9848,6 +9869,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
           await page.goto(served.origin + `/forums/item/${encodeURIComponent(threads[1].key)}`, { waitUntil: 'networkidle' });
           await page.waitForSelector('.fr-thread__solution');
           await page.addScriptTag({ content: AXE });
+          await settled(page);
           const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
           assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a thread: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           await page.goto(served.origin + '/forums', { waitUntil: 'networkidle' });
@@ -9867,12 +9889,14 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
           for (const v of ['Table', 'List', 'By channel']) {
             await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
             await page.waitForTimeout(200);
+            await settled(page);
             const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
             assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Videos ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           }
           await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[0].key)}`, { waitUntil: 'networkidle' });
           await page.waitForSelector('.fr-video iframe');
           await page.addScriptTag({ content: AXE });
+          await settled(page);
           const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
           assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a video: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           await page.goto(served.origin + '/videos', { waitUntil: 'networkidle' });
@@ -9891,18 +9915,21 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
           await page.locator('.fr-pbar__text').click();
           await page.waitForSelector('.fr-transcript__list li');
           await page.addScriptTag({ content: AXE });
+          await settled(page);
           const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
           assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} the player: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           await page.goBack();
           // Podcasts' Add: its two ways in, then following a show.
           await page.locator('.fr-head button', { hasText: 'Add' }).click();
           await page.waitForSelector('dialog[open] .fr-option');
+          await settled(page);
           const a = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
           assert.deepEqual(a.violations.map((/** @type {any} */ v) => `${scheme} Podcasts' Add: ${v.id}`), []);
           await page.locator('dialog[open] .fr-option', { hasText: 'Follow a show' }).click();
           await page.fill('input[aria-label="Show name or link"]', 'night sky');
           await page.locator('dialog[open] button', { hasText: 'Find' }).click();
           await page.waitForSelector('dialog[open] .fr-rows__title');
+          await settled(page);
           const b = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
           assert.deepEqual(b.violations.map((/** @type {any} */ v) => `${scheme} Follow a show: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ') + ' ' + n.failureSummary).join(', ')}`), []);
           await page.keyboard.press('Escape');
@@ -9914,6 +9941,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
         if (width !== 760 && tabs.length > 1) await page.locator('[role="tab"]:visible', { hasText: tab }).click();
         await page.waitForTimeout(150);
         await page.addScriptTag({ content: AXE });
+        await settled(page);
         const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         const found = r.violations.map((/** @type {any} */ v) => `${scheme} ${width} ${path} ${tab}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
         assert.deepEqual(found, []);
@@ -9923,16 +9951,19 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
       if (path === '/home' && width !== 760) {
         await page.locator('.fr-panel button[aria-label="Help"], .fr-more button:has-text("Help")').locator('visible=true').first().click();
         await page.waitForSelector('dialog[open]');
+        await settled(page);
         const h = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         assert.deepEqual(h.violations.map((/** @type {any} */ v) => `${scheme} ${width} Help: ${v.id}`), []);
         await page.keyboard.press('Escape');
         await page.locator('button:is([aria-label="Add"], [aria-label="Follow anything"]):visible').first().click();
         await page.waitForSelector('dialog[open]');
+        await settled(page);
         const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add: ${v.id}`), []);
         await page.fill('dialog[open] input.fr-input', 'field notes');
         await page.locator('dialog[open] button', { hasText: 'Find' }).click();
         await page.waitForSelector('dialog[open] .fr-named');
+        await settled(page);
         const n = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         assert.deepEqual(n.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add by name: ${v.id}`), []);
       }
@@ -9940,22 +9971,26 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
       if (path === '/articles' && width === 1280) {
         await page.locator('button[aria-label="Reading stats"]').click();
         await page.waitForSelector('dialog[open] .fr-stat');
+        await settled(page);
         const st = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         assert.deepEqual(st.violations.map((/** @type {any} */ x) => `${scheme} Reading stats: ${x.id}`), []);
         await page.keyboard.press('Escape');
         await page.locator('summary', { hasText: 'I have…' }).click();
         await page.locator('button', { hasText: 'More filters' }).click();
         await page.locator('.fr-menu summary', { hasText: 'Columns' }).click();
+        await settled(page);
         const open_ = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         assert.deepEqual(open_.violations.map((/** @type {any} */ x) => `${scheme} Articles filters and columns: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
         await page.keyboard.press('Escape');
         for (const v of ['Cards', 'Reader', 'Magazine', 'Digest', 'Table']) {
           await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
           await page.waitForTimeout(250);
+          await settled(page);
           const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
           assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Articles ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
         }
         const dialog = async (/** @type {string} */ what) => {
+          await settled(page);
           const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
           assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${what}: ${v.id}`), []);
         };
@@ -10110,12 +10145,14 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
       await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
       await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
       await page.waitForTimeout(400); // the screen's queries answer
+      await settled(page);
       const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
       for (const v of r.violations) found.push(`${scheme} ${width}px ${path}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
     }
     // Sheets over a screen: the keys (?), the reader's Aa (v), and the player with an episode playing.
     if (width > 600) {
       const check = async (/** @type {string} */ what) => {
+        await settled(page);
         const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         for (const v of r.violations) found.push(`${scheme} ${width}px ${what}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
       };
@@ -10946,7 +10983,7 @@ test('A category under a section keeps the list to it, subcategories included, w
   assert.equal(new URL(page.url()).search, '');
   // Events: the library's calendar is filed under Local.
   await page.goto(`${served.origin}/events?cat=${encodeURIComponent(seed.keys.hobbies)}`);
-  await page.waitForSelector('.fr-head__title:has-text("Events · Hobbies")');
+  await page.waitForSelector('.fr-head__title:has-text("Calendar · Hobbies")');
   assert.equal(await page.locator('text=Star party').count(), 0, 'not filed under Hobbies');
   assert.deepEqual(errors, []);
   await context.close();
@@ -11001,6 +11038,7 @@ test('The new task form: every detail at once over the list; a click outside kee
     await page.locator('.fr-head button, .fr-empty button', { hasText: button }).first().click();
     await page.waitForSelector('dialog[open] .fr-formsheet__foot');
     await page.addScriptTag({ content: AXE });
+    await settled(page);
     const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }));
     assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${button}: ${v.id} ${v.nodes.slice(0, 2).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
     await page.keyboard.press('Escape');
@@ -11789,7 +11827,9 @@ test('Switching from another app: the guides by kind, one app\'s steps and what 
   // Switching from…: the list, Any.do's guide with what it can't export, then Trello's file to the preview.
   await page.locator('button', { hasText: 'Switching from another app…' }).click();
   await page.waitForSelector('dialog[open] h2:has-text("Switching from another app")');
-  assert.match(await page.locator('dialog[open]').innerText(), /Feed readers[\s\S]*Podcasts[\s\S]*Tasks and projects[\s\S]*Journals[\s\S]*Read later and bookmarks[\s\S]*Movies and shows/);
+  assert.match(await page.locator('dialog[open]').innerText(), /Feed readers[\s\S]*Podcasts[\s\S]*Tasks and projects[\s\S]*Journals[\s\S]*Read later and bookmarks/);
+  // Movies and shows left with TMDB (December 16), so its guides went with it.
+  assert.doesNotMatch(await page.locator('dialog[open]').innerText(), /Movies and shows/);
   assert.deepEqual(await axeFinds(page, 'the Switching from list'), []);
   await page.locator('dialog[open] .fr-sw-apps button', { hasText: 'Any.do' }).click();
   await page.waitForSelector('dialog[open] h2:has-text("Switching from Any.do")');

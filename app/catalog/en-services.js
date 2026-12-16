@@ -29,7 +29,7 @@ export default {
   'frame.services.osm.what': 'Finds a venue, library or city by name, and an event’s address on the map, through the relay.',
   'frame.services.osm.when': 'When you search for a place or a map needs one',
   'frame.services.maps.name': 'OpenFreeMap',
-  'frame.services.maps.what': 'The map pictures, straight from this device: Events’ Map view, and the map on an event’s page.',
+  'frame.services.maps.what': 'The map pictures, straight from this device: Calendar’s Map view, and the map on an event’s page.',
   'frame.services.weather.name': 'MET Norway',
   'frame.services.weather.what': 'The weather line on an in-person event’s page, through the relay.',
   'frame.services.sponsorBlock.name': 'SponsorBlock',

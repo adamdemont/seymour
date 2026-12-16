@@ -44,7 +44,7 @@ export default {
   'frame.expire.leads.6m': 'Six months before',
   'frame.expire.leads.9m': 'Nine months before',
   'frame.expire.passportHint': 'A US passport takes weeks to renew, and many countries want six months left on it.',
-  'frame.expire.inEvents': 'Put the day it expires in Events too',
+  'frame.expire.inEvents': 'Put the day it expires in Calendar too',
   'frame.expire.how': 'Seymour makes a task, due when you said to start. Seymour can’t remind you while it’s closed, so to have your phone’s calendar remind you too, use Tasks, More, Export, As iCalendar.',
   'frame.expire.task.renew': 'Renew {name}',
   'frame.expire.task.insurance': 'Compare prices before {name} renews',
