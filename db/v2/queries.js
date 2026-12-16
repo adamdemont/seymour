@@ -3846,7 +3846,7 @@ export const QUERIES = {
   // Organizations for your career: any you've applied to, worked at or added from Jobs (a
   // company or other employer kind), with its industry, how many applications and jobs.
   'jobs.orgs': {
-    sql: `SELECT o.Key AS key, o.Name, o.OrganizationType, n.Key AS IndustryID, n.Name AS IndustryName, n.Code AS IndustryCode, o.EmployeeCount, o.YearFounded, o.WebsiteURL, o.CareersURL, o.LinkedInSlug,
+    sql: `SELECT o.Key AS key, o.Name, o.OrganizationType, n.Key AS IndustryID, n.Name AS IndustryName, n.Code AS IndustryCode, o.EmployeeCount, o.EmployeeCountRange, o.YearFounded, o.WebsiteURL, o.CareersURL, o.LinkedInSlug,
         (SELECT count(*) FROM JobApplications a WHERE a.OrganizationID = o.ID AND a.TrashedAt IS NULL) AS Applications,
         (SELECT count(*) FROM JobApplications a WHERE a.OrganizationID = o.ID AND a.TrashedAt IS NULL AND a.Status IN ('Saved', 'Applied', 'Interviewing', 'Offer')) AS Active,
         (SELECT count(*) FROM PersonOrganizations p WHERE p.OrganizationID = o.ID AND p.TrashedAt IS NULL AND p.PersonID IS NULL) AS JobsHeld,

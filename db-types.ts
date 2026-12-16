@@ -1205,6 +1205,7 @@ export interface InterviewQuestionsRow {
   PersonID: number | null;
   /** Options: General, Behavioral, Situational, Technical, Company-specific. */
   QuestionType: string | null;
+  /** Options: Interviewer, Me. Me = a question you ask them. */
   AskedBy: string;
   Question: string;
   PreparedAnswer: string | null;
@@ -1324,7 +1325,9 @@ export interface JobApplicationsRow {
   EmploymentType: string | null;
   /** Options: On-site, Hybrid, Remote. */
   WorkArrangement: string | null;
+  /** Options: Internship, Entry level, Associate, Mid-Senior level, Director, Executive. As the posting states it (LinkedIn's levels). */
   ExperienceLevel: string | null;
+  /** As the posting says, e.g. Mon-Fri 9-5, Weekends. Up to 120 characters. */
   Schedule: string | null;
   SalaryMin: number | null;
   SalaryMax: number | null;
@@ -1838,6 +1841,8 @@ export interface OrganizationsRow {
   StockTicker: string | null;
   EmployeeCount: number | null;
   EmployeeCountYear: number | null;
+  /** Options: 1, 2-10, 11-50, 51-200, 201-500, 501-1000, 1001-5000, 5001-10000, 10001+. Size band as LinkedIn shows it, when the exact count isn't known. */
+  EmployeeCountRange: string | null;
   WikipediaSlug: string | null;
   WebsiteURL: string | null;
   CareersURL: string | null;
@@ -2150,7 +2155,9 @@ export interface PersonOrganizationsRow {
   PlaceKey: string | null;
   /** Options: On-site, Hybrid, Remote. */
   WorkArrangement: string | null;
+  /** Links to People. Your manager there (job applications ask for one). */
   SupervisorPersonID: number | null;
+  /** As you'd put it on an application. Up to 300 characters. */
   ReasonForLeaving: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;

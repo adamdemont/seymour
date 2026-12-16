@@ -289,7 +289,7 @@ sync, so it clears everywhere.
   `Interviews.Status`, `Interviews.ScheduledAt`, `Interviews.DurationMinutes`, `Interviews.MeetingURL`,
   `Interviews.ThankYouSentAt`, `Interviews.SelfRating`), who was there in `InterviewParticipants`
   (`InterviewParticipants.PersonID`), the question bank `InterviewQuestions` (`InterviewQuestions.Question`,
-  `InterviewQuestions.QuestionType`, `InterviewQuestions.PreparedAnswer`, Seymour's own `InterviewQuestions.AskedBy`:
+  `InterviewQuestions.QuestionType`, `InterviewQuestions.PreparedAnswer`, `InterviewQuestions.AskedBy` (commons 1.24.0):
   an interviewer, or you) and which were asked in `InterviewQuestionsAsked`. References are `WorkReferences`
   (`WorkReferences.ReferencePersonID`, `WorkReferences.Relationship`, `WorkReferences.PermissionDate`,
   `WorkReferences.IsActive`), reached by `PersonEmails` (`PersonEmails.Email`) and `PersonPhones`
@@ -299,7 +299,7 @@ sync, so it clears everywhere.
   entries on each in `ResumeItems` (one of `ResumeItems.PersonOrganizationID`, `ResumeItems.AchievementID`,
   `ResumeItems.PersonSkillID`, `ResumeItems.PersonCertificationID`, `ResumeItems.PersonEducationID`; keyed
   "<résumé>><entry>"), and `CoverLetters` (`CoverLetters.Name`, `CoverLetters.Content` with blanks each application
-  fills in). A job also keeps Seymour's own `PersonOrganizations.SupervisorPersonID` and
+  fills in). A job also keeps (commons 1.24.0) `PersonOrganizations.SupervisorPersonID` and
   `PersonOrganizations.ReasonForLeaving`, and a person `People.LinkedInSlug`.
 - `ApplicationStatusHistory` holds each status a tracked job reached, one row each (commons'
   table, [commons.md](commons.md)): `ApplicationStatusHistory.Status` and

@@ -777,7 +777,7 @@ CREATE TABLE IF NOT EXISTS JobSearches (
 -- stands (Status, commons' options), every change in ApplicationStatusHistory, the résumé and
 -- cover letter you sent, your references (ApplicationReferences), interviews (Interviews), your
 -- next step and its date. Seymour's own columns: Location (as the posting says it), BoardJob,
--- StatusAt, ExperienceLevel and Schedule (Adam's workbook; asked of commons), NextStep, NextAt, Notes.
+-- StatusAt, ExperienceLevel and Schedule (commons 1.24.0, from Adam's workbook), NextStep, NextAt, Notes.
 CREATE TABLE IF NOT EXISTS JobApplications (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
@@ -790,7 +790,7 @@ CREATE TABLE IF NOT EXISTS JobApplications (
   EmploymentType TEXT CHECK (EmploymentType IS NULL OR EmploymentType IN ('Full-time', 'Part-time', 'Contract', 'Internship', 'Freelance')),
   WorkArrangement TEXT CHECK (WorkArrangement IS NULL OR WorkArrangement IN ('On-site', 'Hybrid', 'Remote')),
   ExperienceLevel TEXT CHECK (ExperienceLevel IS NULL OR ExperienceLevel IN ('Internship', 'Entry level', 'Associate', 'Mid-Senior level', 'Director', 'Executive')),
-  Schedule TEXT,
+  Schedule TEXT CHECK (Schedule IS NULL OR length(Schedule) <= 120), -- commons 1.24.0
   SalaryMin REAL CHECK (SalaryMin IS NULL OR SalaryMin >= 0),
   SalaryMax REAL CHECK (SalaryMax IS NULL OR SalaryMax >= 0),
   SalaryPeriod TEXT CHECK (SalaryPeriod IS NULL OR SalaryPeriod IN ('Hourly', 'Annual')),
@@ -1645,6 +1645,7 @@ CREATE TABLE IF NOT EXISTS Organizations (
   StockTicker TEXT,
   EmployeeCount INTEGER,
   EmployeeCountYear INTEGER,
+  EmployeeCountRange TEXT CHECK (EmployeeCountRange IS NULL OR EmployeeCountRange IN ('1', '2-10', '11-50', '51-200', '201-500', '501-1000', '1001-5000', '5001-10000', '10001+')), -- commons 1.24.0: LinkedIn's size bands
   WikipediaSlug TEXT,
   WebsiteURL TEXT,
   CareersURL TEXT,
@@ -1673,11 +1674,12 @@ CREATE TABLE IF NOT EXISTS PersonOrganizations (
   Location TEXT,                   -- as you'd write it on a résumé: Tampa, FL or Remote
   PlaceKey TEXT,                   -- the same place as a data.adamdemont.com key, when picked; empty for remote work
   WorkArrangement TEXT CHECK (WorkArrangement IS NULL OR WorkArrangement IN ('On-site', 'Hybrid', 'Remote')),
-  SupervisorPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL, -- Seymour's own (Adam's workbook; asked of commons)
-  ReasonForLeaving TEXT,           -- Seymour's own, as above: for job applications that ask
+  SupervisorPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL, -- commons 1.24.0 (ON DELETE SET NULL is Seymour's)
+  ReasonForLeaving TEXT CHECK (ReasonForLeaving IS NULL OR length(ReasonForLeaving) <= 300), -- commons 1.24.0: asked on job applications
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (SupervisorPersonID IS NULL OR SupervisorPersonID <> PersonID)
 ) STRICT;
 CREATE TABLE IF NOT EXISTS Skills (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1779,7 +1781,7 @@ CREATE TABLE IF NOT EXISTS PersonCertifications (
 ) STRICT;
 
 -- Career, deeper (December 16; commons 1.23.0, Adam's career workbook): interviews and who was
--- in them, a question bank you practice from (AskedBy is Seymour's own: questions they ask you,
+-- in them, a question bank you practice from (AskedBy, commons 1.24.0: questions they ask you,
 -- or yours to ask them), the questions an interview asked, your work references and which
 -- applications you gave them to, résumé versions and what each includes, cover letters, and
 -- people's emails and phones. PersonID empty = you, as everywhere in Seymour. NAICS industries
@@ -1827,7 +1829,7 @@ CREATE TABLE IF NOT EXISTS InterviewQuestions (
   Key TEXT NOT NULL UNIQUE,
   PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
   QuestionType TEXT CHECK (QuestionType IS NULL OR QuestionType IN ('General', 'Behavioral', 'Situational', 'Technical', 'Company-specific')),
-  AskedBy TEXT NOT NULL DEFAULT 'Interviewer' CHECK (AskedBy IN ('Interviewer', 'Me')), -- Seymour's own (asked of commons)
+  AskedBy TEXT NOT NULL DEFAULT 'Interviewer' CHECK (AskedBy IN ('Interviewer', 'Me')), -- commons 1.24.0 (the CHECK is Seymour's)
   Question TEXT NOT NULL,
   PreparedAnswer TEXT,
   SkillID INTEGER REFERENCES Skills (ID) ON DELETE SET NULL,
@@ -3375,4 +3377,4 @@ CREATE INDEX IF NOT EXISTS FlightSegmentsByDeparture ON FlightSegments (Departur
 CREATE INDEX IF NOT EXISTS FlightSegmentsByArrival ON FlightSegments (ArrivalAirportID);
 CREATE INDEX IF NOT EXISTS FlightSegmentsByDepartureAt ON FlightSegments (DepartureAt);
 
-PRAGMA user_version = 29;
+PRAGMA user_version = 30;

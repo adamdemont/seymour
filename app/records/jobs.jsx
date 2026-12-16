@@ -300,7 +300,7 @@ export const JOBS = {
         { col: 'Name', aka: ['Org Name', 'Org. Name', 'Company', 'Company Name', 'Organization'] },
         { col: 'OrganizationType', words: true },
         { col: 'IndustryID', pick: 'jobs.industries', create: INDUSTRY, suggest: (s) => findIndustries(s).map((x) => ({ value: x.name, label: `${x.code} · ${x.name}` })), hint: true, aka: ['Industry', 'Industry Name'] },
-        { col: 'EmployeeCount', hint: true, aka: ['Employees', 'Size'] }, { col: 'YearFounded', aka: ['Founded'] },
+        { col: 'EmployeeCountRange', aka: ['Size', 'Company Size', 'Org. Size', 'Org Size'] }, { col: 'EmployeeCount', hint: true, aka: ['Employees'] }, { col: 'YearFounded', aka: ['Founded'] },
         { col: 'WebsiteURL', loose: true, aka: ['Website', 'Website URL'] }, { col: 'CareersURL', loose: true, aka: ['Careers', 'Careers URL', 'Careers Page'] },
         { col: 'LinkedInSlug', hint: true, aka: ['LinkedIn', 'LinkedIn Org. Slug', 'LinkedIn Slug', 'LinkedIn URL'] },
       ],
@@ -315,7 +315,7 @@ export const JOBS = {
       badges: (r) => [r.Active > 0 && { text: t('frame.jobs.nActive', { n: r.Active }), tone: 'going' }, r.Board && { text: t('frame.jobs.boardFollowed') }],
       meta: (r) => [
         r.IndustryName, r.OrganizationType && r.OrganizationType !== 'Company' && t(`frame.jobs.o.OrganizationType.${r.OrganizationType}`),
-        r.EmployeeCount && t('frame.jobs.employees', { n: r.EmployeeCount }), r.YearFounded && t('frame.jobs.founded', { year: String(r.YearFounded) }),
+        r.EmployeeCount ? t('frame.jobs.employees', { n: r.EmployeeCount }) : r.EmployeeCountRange && t('frame.jobs.employeesRange', { range: r.EmployeeCountRange }), r.YearFounded && t('frame.jobs.founded', { year: String(r.YearFounded) }),
         r.Applications ? t('frame.jobs.nApplications', { n: r.Applications }) : null, r.JobsHeld ? t('frame.jobs.nJobsHeld', { n: r.JobsHeld }) : null,
       ],
       links: (r) => [r.CareersURL && { href: r.CareersURL, text: t('frame.jobs.careers') }, r.WebsiteURL && { href: r.WebsiteURL, text: t('frame.jobs.website') },

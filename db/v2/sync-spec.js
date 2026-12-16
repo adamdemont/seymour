@@ -212,7 +212,7 @@ export const SPEC = {
     fixed: ['CreatedAt'],
     groups: {
       name: g('Name'), parent: g('ParentOrganizationID'), type: g('OrganizationType'), ids: g('WikidataID', 'WikipediaSlug', 'LinkedInSlug', 'StockTicker', 'Slug'),
-      facts: g('YearFounded', 'EmployeeCount', 'EmployeeCountYear'), links: g('WebsiteURL', 'CareersURL', 'SupportURL', 'LogoImageURL'), industry: g('IndustryID'), trash: g('TrashedAt'),
+      facts: g('YearFounded', 'EmployeeCount', 'EmployeeCountYear', 'EmployeeCountRange'), links: g('WebsiteURL', 'CareersURL', 'SupportURL', 'LogoImageURL'), industry: g('IndustryID'), trash: g('TrashedAt'),
     },
     refs: { ParentOrganizationID: 'Organizations', IndustryID: 'Industries' },
   },

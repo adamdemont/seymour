@@ -33,7 +33,7 @@ export const TABLES = {
   } },
   Organizations: { name: 'Name', fields: {
     Name: T(200, { required: true }), OrganizationType: C(['Company', 'Nonprofit', 'Government Agency', 'School', 'University', 'Other']), IndustryID: R('Industries'),
-    EmployeeCount: W(1, 10_000_000), YearFounded: W(1000, 2200), WebsiteURL: U, CareersURL: U, LinkedInSlug: T(100),
+    EmployeeCount: W(1, 10_000_000), EmployeeCountRange: C(['1', '2-10', '11-50', '51-200', '201-500', '501-1000', '1001-5000', '5001-10000', '10001+']), YearFounded: W(1000, 2200), WebsiteURL: U, CareersURL: U, LinkedInSlug: T(100),
   } },
   WorkReferences: { name: 'Relationship', fields: {
     ReferencePersonID: R('People', { required: true }), Relationship: C(['Manager', 'Coworker', 'Direct Report', 'Client', 'Professor', 'Other']),

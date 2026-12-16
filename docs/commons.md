@@ -252,8 +252,8 @@ Interviews, InterviewParticipants, InterviewQuestions, InterviewQuestionsAsked, 
 ApplicationReferences, Resumes, ResumeItems, CoverLetters, Industries, PersonEmails and PersonPhones, adapted as
 usual. Industries isn't seeded into every library: the NAICS list ships as a static file (`core/industries.json`,
 made by `scripts/industries.mjs` from commons' seed) and a row keyed `industry:<code>` is made the first time an
-organization picks one. `PersonCertifications.CredentialID` keeps its last four characters only. Seymour's own
-columns, asked of commons: `JobApplications.ExperienceLevel` and `Schedule` (the posting's), `InterviewQuestions.AskedBy`
-(a question they ask you, or one you ask them), `PersonOrganizations.SupervisorPersonID` and `ReasonForLeaving`
-(asked on applications). Also asked: an organization size range (LinkedIn's bands, such as 51-200) and a CHECK on
-`Organizations.OrganizationType`. Library format 29.
+organization picks one. `PersonCertifications.CredentialID` keeps its last four characters only. Commons 1.24.0
+added the columns Seymour asked for: `JobApplications.ExperienceLevel` and `Schedule`, `InterviewQuestions.AskedBy`,
+`PersonOrganizations.SupervisorPersonID` and `ReasonForLeaving`, and `Organizations.EmployeeCountRange` (LinkedIn's
+size bands). Seymour keeps their option lists as CHECKs, its length rules and "a supervisor isn't the person" as
+CHECKs, and `ON DELETE SET NULL` on the supervisor; `OrganizationType` stays unchecked, as in commons. Library format 30.
