@@ -269,7 +269,8 @@ function TipsMount() {
     const timer = setTimeout(() => import('./Tips.jsx').then((m) => setTips(() => m.Tips), (e) => console.warn('Tips:', e?.message ?? String(e))), tipAsked.value ? 0 : 1500);
     return () => clearTimeout(timer);
   }, [wanted]);
-  return Tips ? <Tips /> : null;
+  // Setup is its own first run: no tips over it (they come after).
+  return Tips && route.value.screen !== 'setup' ? <Tips /> : null;
 }
 
 function MoreScreen() {

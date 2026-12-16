@@ -797,8 +797,14 @@ export function HomeScreen() {
   const srcs = /** @type {any[]} */ (useQuery('panel.sources').result.value ?? []);
   // A new library goes to first-run setup once (the prototype Adam approved, December 16):
   // Today itself is always the dashboard, never replaced by a welcome.
-  const empty = useQuery('home.empty').result.value === 1;
-  useEffect(() => { if (empty && prefsLoaded.value && !pref('setup.done') && !pref('start.dismissed') && !quietGuide()) navigate('/setup', { replace: true }); }, [empty, prefsLoaded.value]);
+  const emptyNow = useQuery('home.empty').result.value;
+  const empty = emptyNow === 1;
+  const setupDue = !quietGuide() && (!prefsLoaded.value || (!pref('setup.done') && !pref('start.dismissed')));
+  useEffect(() => { if (empty && prefsLoaded.value && setupDue) navigate('/setup', { replace: true }); }, [empty, prefsLoaded.value]);
+  // Until it's known whether a new library goes to Setup, Today waits, so it never flashes first.
+  const [patient, setPatient] = useState(true); // at most a few seconds: a library that's slow or can't open still gets Today
+  useEffect(() => { const id = setTimeout(() => setPatient(false), 4000); return () => clearTimeout(id); }, []);
+  const waiting = patient && setupDue && (emptyNow === undefined || empty);
   const shared = /** @type {any} */ (pref('home.sharedLayout'));
   const list = layout();
   const hour = new Date().getHours();
@@ -859,6 +865,7 @@ export function HomeScreen() {
     queue.length ? t('frame.home.queuedLine', { time: minutesWords(queue.reduce((a, x) => a + leftAt(x).min, 0)) || t('frame.home.aMinute') }) : ''].filter(Boolean).join(', ');
   const offline = !online.value;
   const offer = shared && shared.at > Number(pref('home.sharedSeen')) && JSON.stringify(shared.layout) !== JSON.stringify(list);
+  if (waiting) return <div class="fr-screen fr-home" aria-busy="true" />;
   return (
     <div class="fr-screen fr-home">
       <div class="fr-head">

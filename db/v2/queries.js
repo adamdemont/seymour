@@ -1660,9 +1660,9 @@ export const QUERIES = {
     shape: 'value',
   },
   'home.new': {
-    sql: `SELECT Key AS key, lower(Section) AS section FROM Posts WHERE IsUnread AND Section <> 'Events' AND CreatedAt >= ?1`,
+    sql: `SELECT Key AS key, lower(Section) AS section FROM Posts WHERE IsUnread AND Section <> 'Events' AND CreatedAt >= ?1 AND PublishedAt >= ?2 - ${14 * DAY}`,
     tables: ['Posts'],
-    bind: (p) => [p.since ?? 0],
+    bind: (p) => [p.since ?? 0, p.now ?? Date.now()], // recent ones only: a back catalog isn't news (changed.posts)
     shape: 'rows',
   },
   // Continue (1.1.2, 0.8.4): whatever you're partway through, with the time left. Episodes and
@@ -3886,9 +3886,10 @@ export const QUERIES = {
   },
   'changed.posts': {
     sql: `SELECT lower(p.Section) AS section, count(*) AS n, max(p.CreatedAt) AS at FROM Posts p
-      WHERE p.IsUnread AND p.CreatedAt >= ?1 AND ${NOT_PRIVATE('p')} GROUP BY p.Section ORDER BY at DESC`,
+      WHERE p.IsUnread AND p.CreatedAt >= ?1 AND p.PublishedAt >= ?2 - ${14 * DAY} AND ${NOT_PRIVATE('p')} GROUP BY p.Section ORDER BY at DESC`,
     tables: ['Posts'],
-    bind: (p) => [p.since ?? 0],
+    // News is what's new and recent: a show's back catalog, brought in when it's followed, isn't (Podcasts offers to tidy it).
+    bind: (p) => [p.since ?? 0, p.now ?? Date.now()],
     shape: 'rows',
   },
 

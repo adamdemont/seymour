@@ -21,7 +21,11 @@ export function FormSheet({ open, onClose, title, id, onSubmit, onClear, submit,
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      d.showModal();
+      // Straight to the first field, not the close button (the browser's first focusable).
+      /** @type {HTMLElement | null} */ (d.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])'))?.focus();
+    }
     if (!open && d.open) d.close();
   }, [open]);
   // A click on the backdrop (outside the form's box) closes it; what's typed stays.
