@@ -2112,7 +2112,8 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-records__badge--going { color: var(--accent-text); }
 .fr-records__stats { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); max-width: 680px; }
 .fr-records__stats dd { overflow-wrap: anywhere; }
-.fr-records__note { display: block; font: 400 0.8rem/1.3 var(--font-ui); color: var(--muted); margin-top: 2px; }
+.fr-records__note { display: block; font: 400 0.8rem/1.3 var(--font-ui); color: var(--muted); margin-top: 2px; white-space: normal; text-align: left; }
+.fr-records__stats .fr-stat { min-width: 0; }
 .fr-records__text { white-space: pre-line; }
 .fr-records__long { min-height: 4.5em; resize: vertical; }
 .fr-records__error { grid-column: 1 / -1; color: var(--danger); }

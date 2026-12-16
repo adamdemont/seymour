@@ -293,7 +293,7 @@ export default {
   'frame.jobs.stat.active': 'In progress',
   'frame.jobs.stat.month': 'Applied this month',
   'frame.jobs.stat.heard': 'Heard back',
-  'frame.jobs.stat.heardNote': '{n} of {of} you applied to',
+  'frame.jobs.stat.heardNote': '{n} of {of} applied',
   'frame.jobs.stat.next': 'Next interview',
   'frame.jobs.stat.none': 'None set',
   'frame.jobs.soon': 'Soon',
