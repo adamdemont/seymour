@@ -4481,13 +4481,30 @@ test('A table you edit in place (December 16): Bills as a table; two values chan
 });
 
 test('Vehicles (December 15): off until turned on; a car with mileage and an oil reminder, service done resets it, registration expiring soon, two full tanks give mpg, sold to past vehicles', { skip, timeout: 120_000 }, async () => {
-  const { page, errors } = await open('/vehicles');
+  const { page, errors } = await open('/vehicles', { bypassCSP: true }); // bypassed only so axe can run
   // Every module is on from the start (December 16).
   await page.waitForSelector('.fr-panel a[data-section="vehicles"]');
   await page.waitForSelector('.fr-empty:has-text("No vehicles yet")');
   const day = (/** @type {number} */ n) => page.evaluate((n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }, n);
   await page.getByRole('button', { name: 'Add a vehicle' }).click();
   let form = page.getByRole('dialog', { name: 'Add a vehicle' });
+  // A VIN fills the form in from NHTSA's decoder (December 16); the VIN isn't kept.
+  /** @type {string[]} */
+  const vins = [];
+  await page.route(/^https:\/\/vpic\.nhtsa\.dot\.gov\/api\/vehicles\/DecodeVinValues\//, (r) => {
+    vins.push(new URL(r.request().url()).pathname.split('/').pop() ?? '');
+    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ Results: [{ ModelYear: '2019', Make: 'HONDA', Model: 'CR-V', Trim: 'EX', BodyClass: 'Sport Utility Vehicle (SUV)/Multi-Purpose Vehicle (MPV)', VehicleType: 'MULTIPURPOSE PASSENGER VEHICLE (MPV)', FuelTypePrimary: 'Gasoline' }] }) });
+  });
+  await form.getByLabel(/^VIN/).fill('5j6rw2h5 0kl000000');
+  await form.getByRole('button', { name: 'Fill in' }).click();
+  await form.getByText('Filled in: 2019 Honda CR-V EX. Check it before you add it.').waitFor();
+  assert.deepEqual(vins, ['5J6RW2H50KL000000']);
+  assert.equal(await form.getByLabel('Make').inputValue(), 'Honda');
+  assert.equal(await form.getByRole('combobox', { name: /^Kind/ }).inputValue(), 'SUV');
+  await form.getByLabel(/^VIN/).fill('123');
+  await form.getByRole('button', { name: 'Fill in' }).click();
+  await form.getByText(/^A VIN is 17 letters and numbers/).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Vehicles, VIN'), []);
   await form.getByLabel('Year').fill('2019');
   await form.getByLabel('Make').fill('Honda');
   await form.getByLabel('Model').fill('CR-V');

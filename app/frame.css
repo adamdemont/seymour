@@ -1954,6 +1954,10 @@ span.fr-map-pin { display: block; cursor: default; }
 @media (max-width: 640px) { .fr-bills__amount { text-align: left; } }
 
 /* Vehicles (modules redesign, December 15) */
+.fr-vehicles__vin { display: flex; gap: 8px; align-items: center; }
+.fr-vehicles__vin > .fr-input { flex: 1; min-width: 0; text-transform: uppercase; }
+.fr-vehicles__vinsaid { grid-column: 1 / -1; margin: -4px 0 4px; }
+.fr-vehicles__vinsaid:empty { display: none; }
 .fr-vehicles__main { min-width: 0; }
 .fr-vehicles__facts { display: grid; gap: 6px; margin-top: 8px; }
 .fr-vehicles__k { color: var(--ink-2); font-size: 0.82rem; margin-right: 4px; }

@@ -3,6 +3,7 @@
 // service coming up), Service (what was done, when and what it cost) and Fuel (fill-ups and
 // miles per gallon). Mileage, what's due and fuel economy are worked out from what you log.
 
+import { cleanVin, decodeVin } from '../vin.js';
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import * as cars from '@db/v2/store-vehicles.js';
@@ -284,7 +285,25 @@ function VehicleForm({ open, vehicle, onClose }) {
   const [status, setStatus] = useState(vehicle?.status ?? 'Active');
   const [mileage, setMileage] = useState('');
   const [starters, setStarters] = useState(/** @type {string[]} */ ([]));
+  const [vin, setVin] = useState('');
+  const [vinSaid, setVinSaid] = useState(/** @type {{ busy?: boolean, text: string, bad?: boolean }} */ ({ text: '' }));
   const makes = [...new Set(names.map((n) => n.make))];
+  // A VIN fills the form in from NHTSA's decoder (app/vin.js); the VIN isn't kept.
+  const fromVin = async () => {
+    const clean = cleanVin(vin);
+    if (!clean) { setVinSaid({ text: t('frame.vehicles.vinBad'), bad: true }); return; }
+    setVinSaid({ busy: true, text: t('frame.vehicles.vinLooking') });
+    try {
+      const got = await decodeVin(clean);
+      if (!got) { setVinSaid({ text: t('frame.vehicles.vinNone'), bad: true }); return; }
+      if (got.year) setYear(String(got.year));
+      setMake(got.make); setModel(got.model);
+      if (got.trim) setTrim(got.trim);
+      if (got.type) setType(got.type);
+      if (got.fuel) setFuel(got.fuel);
+      setVinSaid({ text: t('frame.vehicles.vinFound', { name: [got.year, got.make, got.model, got.trim].filter(Boolean).join(' ') }) });
+    } catch { setVinSaid({ text: t('frame.vehicles.vinFailed'), bad: true }); }
+  };
   const save = () => {
     const mk = { name: make, exists: names.some((n) => cars.makeKey(n.make) === cars.makeKey(make)) };
     const md = { name: model, exists: names.some((n) => n.key === cars.modelKey(make, model)), type };
@@ -295,11 +314,21 @@ function VehicleForm({ open, vehicle, onClose }) {
     say(t(vehicle ? 'frame.vehicles.saved' : 'frame.vehicles.added', { name: nickname.trim() || [year, make.trim(), model.trim()].filter(Boolean).join(' ') }));
     onClose();
   };
-  const reset = () => { setYear(''); setMake(''); setModel(''); setTrim(''); setNickname(''); setPlate(''); setMileage(''); setStarters([]); };
+  const reset = () => { setYear(''); setMake(''); setModel(''); setTrim(''); setNickname(''); setPlate(''); setMileage(''); setStarters([]); setVin(''); setVinSaid({ text: '' }); };
   const toggle = (/** @type {string} */ x, /** @type {boolean} */ on) => setStarters(on ? [...starters, x] : starters.filter((s) => s !== x));
   return (
     <FormSheet open={open} onClose={onClose} id={vehicle ? `fr-vehicle-${vehicle.key}` : 'fr-vehicleform'} title={vehicle ? t('frame.vehicles.changeTitle', { name: vehicleName(vehicle) }) : t('frame.vehicles.add')}
       onSubmit={save} onClear={reset} submit={t(vehicle ? 'frame.vehicles.save' : 'frame.vehicles.addIt')} canSubmit={!!make.trim() && !!model.trim()}>
+      {!vehicle && (
+        <Field label={t('frame.vehicles.vin')} hint={t('frame.vehicles.vinHelp')} wide>
+          <span class="fr-vehicles__vin">
+            <input class="fr-input" type="text" value={vin} maxLength={20} autoComplete="off" autoCapitalize="characters" spellcheck={false}
+              onInput={(e) => setVin(val(e))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); fromVin(); } }} />
+            <button type="button" class="fr-btn" disabled={!vin.trim() || !!vinSaid.busy} onClick={fromVin}><Icon name="search" />{t('frame.vehicles.vinGo')}</button>
+          </span>
+        </Field>
+      )}
+      {!vehicle && <p class={`fr-hint fr-vehicles__vinsaid${vinSaid.bad ? ' fr-records__error' : ''}`} role="status">{vinSaid.text}</p>}
       <Field label={t('frame.vehicles.year')}><input class="fr-input" type="number" inputMode="numeric" min="1885" max="2100" value={year} onInput={(e) => setYear(val(e))} /></Field>
       <Field label={t('frame.vehicles.make')}>
         <input class="fr-input" type="text" value={make} maxLength={100} required autoComplete="off" list="fr-makes" placeholder="Honda" onInput={(e) => setMake(val(e))} />

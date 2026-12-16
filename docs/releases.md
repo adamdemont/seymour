@@ -42,6 +42,8 @@ done, then here.
   yesterday), the moon's phase and the next full and new moons, worked out on your device.
 - **Technology**: Websites fills in a domain's registration and expiration dates and its registrar
   from RDAP, the public registry lookup (only the domain's name is sent).
+- **Travel**: Car care fills a new vehicle's year, make, model, trim, kind and fuel from its VIN
+  (NHTSA's free decoder; the VIN isn't kept).
 - **Personal**: Contacts imports the contacts file (.vcf) your phone, Google or Outlook exports.
   Each person is added once, their birthdays and anniversaries go to Gifts, and phone numbers,
   addresses and email addresses are never kept.
