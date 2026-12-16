@@ -44,8 +44,13 @@ export async function findMedicines(q, signal) {
 export function medicinesFrom(body) {
   const groups = Array.isArray(body?.drugGroup?.conceptGroup) ? body.drugGroup.conceptGroup : [];
   /** @type {import('./RecordsScreen.jsx').LookupHit[]} */ const out = [];
+  // Within each kind: the single medicine before combinations, then by form, then lowest strength first.
+  const first = (/** @type {string} */ n) => Number((/([\d.]+)\s*(MG|MCG|ML|UNT|%)/i.exec(n) ?? [])[1] ?? Infinity);
+  const order = (/** @type {any} */ a, /** @type {any} */ b) => (String(a.name).includes(' / ') ? 1 : 0) - (String(b.name).includes(' / ') ? 1 : 0)
+    || String(a.name).replace(/^.*?\d[\d.]*\s*\S+\s*/, '').localeCompare(String(b.name).replace(/^.*?\d[\d.]*\s*\S+\s*/, ''))
+    || first(String(a.name)) - first(String(b.name));
   for (const tty of ['SCD', 'SBD']) {
-    const list = groups.filter((/** @type {any} */ g) => g?.tty === tty).flatMap((/** @type {any} */ g) => (Array.isArray(g.conceptProperties) ? g.conceptProperties : []));
+    const list = groups.filter((/** @type {any} */ g) => g?.tty === tty).flatMap((/** @type {any} */ g) => (Array.isArray(g.conceptProperties) ? g.conceptProperties : [])).filter((/** @type {any} */ c) => typeof c?.name === 'string').sort(order);
     for (const c of list) {
       if (typeof c?.name !== 'string' || !/^\d{1,10}$/.test(String(c.rxcui ?? ''))) continue;
       const m = medicineOf(c.name.slice(0, 300));

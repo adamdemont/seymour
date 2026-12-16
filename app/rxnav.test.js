@@ -24,3 +24,10 @@ test("RxNav's answer: generics first, then brands, odd rows left out", () => {
   ]);
   assert.deepEqual(medicinesFrom(null), []);
 });
+
+test('single medicines come first, by form, lowest strength first', () => {
+  const body = { drugGroup: { conceptGroup: [{ tty: 'SCD', conceptProperties: [
+    { rxcui: '1', name: 'lisinopril 40 MG Oral Tablet' }, { rxcui: '2', name: 'hydrochlorothiazide 12.5 MG / lisinopril 10 MG Oral Tablet' },
+    { rxcui: '3', name: 'lisinopril 2.5 MG Oral Tablet' }, { rxcui: '4', name: 'lisinopril 10 MG Oral Tablet' }] }] } };
+  assert.deepEqual(medicinesFrom(body).map((x) => x.id), ['3', '4', '1', '2']);
+});
