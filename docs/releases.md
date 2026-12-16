@@ -37,6 +37,7 @@ done, then here.
 - **Government and Health**: Civic opens vote.gov's page for your own state. Medical's **Look
   up strengths** fills a medicine's dose and form from RxNorm, the National Library of
   Medicine's free list (only the name you typed is sent).
+- **Home**: Garden finds your USDA hardiness zone from a ZIP code (the 2023 map).
 - **Import and Export on every tab** of the newer modules: pick an Excel workbook or a .csv
   file, or paste rows from a spreadsheet; columns match by name, you see the first rows before
   anything is added, and one Undo takes it all back. Export gives a .csv of what's shown.

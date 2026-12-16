@@ -8,6 +8,7 @@ import { t } from '@core/catalog.js';
 import { daysBetween, addDays, today } from '@db/v2/records.js';
 import { RecordsScreen, day, moment } from '../RecordsScreen.jsx';
 import { useWords } from '../words.js';
+import { findZone } from '../hardiness.js';
 
 /** @typedef {import('../RecordsScreen.jsx').RecordModule} RecordModule */
 
@@ -175,6 +176,11 @@ export const GARDEN = {
     {
       id: 'gardens', table: 'Gardens', query: 'garden.gardens', icon: 'leaf',
       fields: [{ col: 'Name' }, { col: 'GardenType', words: true }, { col: 'HardinessZone', hint: true }, { col: 'Notes', table: false }],
+      // A ZIP code typed in the zone's box finds the zone (app/hardiness.js).
+      lookup: {
+        after: 'HardinessZone', query: (v) => (/^\s*\d{5}\s*$/.test(String(v.HardinessZone ?? '')) ? String(v.HardinessZone).trim() : ''),
+        find: (zip, signal) => findZone(zip, signal, (range) => (range ? t('frame.garden.zoneRange', { range }) : t('frame.garden.zoneFor', { zip }))),
+      },
       title: (r) => r.Name,
       meta: (r) => [r.GardenType ? t(`frame.garden.o.GardenType.${r.GardenType}`) : null, r.HardinessZone ? t('frame.garden.zone', { zone: r.HardinessZone }) : null, t('frame.garden.nGrowing', { n: r.Growing })],
       text: (r) => r.Notes,

@@ -4988,6 +4988,23 @@ test('Garden (December 16): a plant makes its species and garden, care done move
   // The garden the plant made.
   await page.locator('.fr-modtabs a', { hasText: 'Gardens' }).click();
   await page.locator('.fr-records__card', { hasText: 'Back bed' }).filter({ hasText: '1 growing' }).waitFor();
+  // Its zone from a ZIP code: only the ZIP code goes.
+  /** @type {string[]} */ const zips = [];
+  await page.route(/^https:\/\/phzmapi\.org\//, (r) => {
+    zips.push(new URL(r.request().url()).pathname);
+    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ zone: '10b', temperature_range: '35 to 40', coordinates: { lat: '26.6', lon: '-81.9' } }) });
+  });
+  await page.locator('.fr-records__card', { hasText: 'Back bed' }).getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: /^Change/ });
+  const zoneButton = form.getByRole('button', { name: 'Find my zone' });
+  assert.equal(await zoneButton.isDisabled(), true, 'only a ZIP code is looked up');
+  await form.getByLabel(/^Hardiness zone/).fill('33901');
+  await zoneButton.click();
+  await form.getByRole('button', { name: /^10b Coldest winter nights 35 to 40 °F/ }).click();
+  assert.equal(await form.getByLabel(/^Hardiness zone/).inputValue(), '10b');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Back bed' }).filter({ hasText: 'Zone 10b' }).waitFor();
+  assert.deepEqual(zips, ['/33901.json']);
   assert.deepEqual(errors, []);
 });
 
