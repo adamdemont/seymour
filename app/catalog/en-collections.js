@@ -14,6 +14,7 @@ export default {
   'frame.collections.add.items': 'Add an item',
   'frame.collections.add.collections': 'Add a collection',
   'frame.collections.add.gone': 'Add an item',
+  'frame.collections.add.wanted': 'Add something you want',
   'frame.collections.edit.items': 'Change item',
   'frame.collections.edit.collections': 'Change collection',
   'frame.collections.edit.gone': 'Change item',

@@ -8,7 +8,7 @@ export default {
   'frame.recipes.nRecipes': { zero: 'No recipes', one: '1 recipe', other: '{n} recipes' },
   'frame.recipes.tab.plan': 'Meal plan',
   'frame.recipes.tab.recipes': 'Recipes',
-  'frame.recipes.add.plan': 'Plan a meal',
+  'frame.recipes.add.plan': 'Add a meal to the plan',
   'frame.recipes.add.recipes': 'Add a recipe',
   'frame.recipes.edit.plan': 'Change planned meal',
   'frame.recipes.edit.recipes': 'Change recipe',

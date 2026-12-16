@@ -54,10 +54,9 @@ export function ContactsScreen() {
     .sort((a, b) => /** @type {number} */ (a.d) - /** @type {number} */ (b.d));
   return (
     <div class="fr-screen fr-resume fr-g-personal">
-      <ScreenHead title={t('frame.section.contacts')} sub={t('frame.contacts.sub', { n: rows.length })}
+      <ScreenHead add={{ label: t('frame.contacts.add'), onClick: () => setAdding(true) }} title={t('frame.section.contacts')} sub={t('frame.contacts.sub', { n: rows.length })}
         actions={<>
           <button type="button" class="fr-btn" onClick={() => setImporting(true)}><Icon name="upload" />{t('frame.contacts.imp.open')}</button>
-          <button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}><Icon name="plus" />{t('frame.contacts.add')}</button>
         </>} />
       <ModuleTabs base="/contacts" module="keepInTouch" label={t('frame.section.contacts')} current={tab}
         tabs={Object.keys(TABS).map((id) => ({ id, label: t(`frame.contacts.tab.${id}`), n: inTab(/** @type {keyof typeof TABS} */ (id)).length }))}

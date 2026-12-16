@@ -231,14 +231,13 @@ export function PodcastsScreen() {
   return (
     <div class={`fr-screen${totals?.items === 0 ? ' is-blank' : ''}`}>
       <PodcastStats />
-      <ScreenHead title={titleWith('podcasts', cat.name)} sub={sub} actions={<>
+      <ScreenHead add={{ label: t('frame.podcasts.addOne'), onClick: () => { addOpen.value = { section: 'podcasts' }; } }} title={titleWith('podcasts', cat.name)} sub={sub} actions={<>
         {/* Sort the new ones (Pile.jsx), whenever there's something new. */}
         <HeadMore>
           {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'podcasts'; }}>{t('frame.pileSort')}</button>}
           {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.podcasts.markAll')}</button>}
         </HeadMore>
         <a class="fr-btn" href={href('/queue')}>{t('frame.upnext.title')}</a>
-        <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
         {Boolean(totals?.items) && <button type="button" class="fr-iconbtn" aria-label={t('frame.listen.title')} title={t('frame.listen.title')} onClick={() => { listenStatsOpen.value = true; }}><Icon name="stats" /></button>}
       </>} />
       <CategoryChip section="podcasts" name={cat.name} />
@@ -274,7 +273,7 @@ export function PodcastsScreen() {
       {totals && totals.items === 0 && (
         <Empty title={t('frame.podcasts.none')} text={t('frame.podcasts.noneText')}>
           <span class="fr-toolbar fr-empty__actions">
-            <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+            <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.podcasts.addOne')}</button>
             <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'podcasts', mode: 'starters' }; }}>{t('frame.add.starters')}</button>
           </span>
         </Empty>

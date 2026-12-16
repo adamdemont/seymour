@@ -32,7 +32,7 @@ export function ListsScreen() {
   return (
     <div class={`fr-screen fr-lists fr-g-planning ${open ? 'is-open' : ''}`}>
       <ScreenHead title={t('frame.section.lists')} sub={t('frame.lists.sub', { n: lists.length })}
-        actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => setMaking(true)}><Icon name="plus" />{t('frame.lists.new')}</button>} />
+        add={{ label: t('frame.lists.new'), onClick: () => setMaking(true) }} />
       <ModuleTabs base="/lists" module="lists" label={t('frame.section.lists')} current="all" tabs={[{ id: 'all', label: t('frame.lists.tab'), n: lists.length }]} />
       <NewList open={making} onClose={() => setMaking(false)} />
       {lists.length === 0 ? (

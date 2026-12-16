@@ -116,11 +116,10 @@ export function WatchlistScreen() {
   const filters = FILTERS.filter((f) => tab !== 'movies' || f !== 'In Progress');
   return (
     <div class="fr-screen fr-resume fr-g-entertainment">
-      <ScreenHead title={t('frame.section.watchlist')}
+      <ScreenHead add={{ label: t('frame.watchlist.add'), onClick: () => setAdding(true) }} title={t('frame.section.watchlist')}
         sub={rows.length ? t('frame.watchlist.sub', { shows: t('frame.watchlist.subShows', { n: tv.filter((r) => r.status === 'In Progress').length }), movies: t('frame.watchlist.subMovies', { n: movies.filter((r) => r.status === 'Want To').length }), soon: t('frame.watchlist.subSoon', { n: upcoming.filter((u) => !(u.date > inDays(7))).length }) }) : t('frame.watchlist.subEmpty')}
         actions={<>
           <button type="button" class="fr-btn" onClick={() => setImporting(true)}><Icon name="upload" />{t('frame.watchlist.import')}</button>
-          <button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}><Icon name="plus" />{t('frame.watchlist.add')}</button>
         </>} />
       <ModuleTabs base="/watchlist" module="watchlist" label={t('frame.section.watchlist')} current={tab}
         tabs={[{ id: 'movies', label: t('frame.watchlist.tab.movies'), n: movies.length }, { id: 'television', label: t('frame.watchlist.tab.television'), n: tv.length }, { id: 'upcoming', label: t('frame.watchlist.tab.upcoming'), n: upcoming.length }]}

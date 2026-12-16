@@ -77,7 +77,7 @@ export function DocumentsScreen() {
   return (
     <div class="fr-screen fr-docs fr-g-government">
       <ScreenHead title={t('frame.section.documents')} sub={t('frame.docs.sub')}
-        actions={<button type="button" class="fr-btn fr-btn--primary" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name="plus" />{t('frame.docs.add')}</button>} />
+        add={{ label: t('frame.docs.add'), expanded: adding, onClick: () => setAdding(!adding) }} />
       <ModuleTabs base="/documents" module="expirations" label={t('frame.section.documents')} current={SLUG[tab]}
         tabs={store.DOC_CATEGORIES.map((c) => ({ id: SLUG[c], label: t(`frame.docs.tab.${c}`), n: rows.filter((d) => d.category === c).length }))}
         view={{ value: view, onChange: setView }} />

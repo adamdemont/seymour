@@ -104,7 +104,7 @@ export default {
   'frame.maintenance.logDetails': 'Log details',
   'frame.maintenance.logLabel': 'Log {name} with details',
   'frame.maintenance.logTitle': 'Log {name}',
-  'frame.maintenance.logWork': 'Log work done',
+  'frame.maintenance.logWork': 'Add work done',
   'frame.maintenance.logIt': 'Log it',
   'frame.maintenance.logged': 'Logged {name}.',
   'frame.maintenance.whatDone': 'What was done',

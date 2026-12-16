@@ -270,14 +270,13 @@ export function VideosScreen() {
   const sub = totals?.items ? [t('frame.videos.sub', { n: shown, of: totals.items }), left ? t(more ? 'frame.videos.toWatchSome' : 'frame.videos.toWatch', { time: clock(left), n: rows.length }) : '', !shorts && totals.shorts ? t('frame.videos.shortsHidden', { n: totals.shorts }) : ''].filter(Boolean).join(' · ') : '';
   return (
     <div class={`fr-screen fr-videos${totals?.items === 0 ? ' is-blank' : ''}`}>
-      <ScreenHead title={titleWith('videos', cat.name)} sub={sub} actions={<>
+      <ScreenHead add={{ label: t('frame.videos.addOne'), onClick: () => { addOpen.value = { section: 'videos' }; } }} title={titleWith('videos', cat.name)} sub={sub} actions={<>
         {/* Sort the new ones (Pile.jsx), whenever there's something new. */}
         <HeadMore>
           {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'videos'; }}>{t('frame.pileSort')}</button>}
           {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.videos.markAll')}</button>}
         </HeadMore>
         <a class="fr-btn" href={href('/queue')}>{t('frame.upnext.title')}</a>
-        <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={() => { addOpen.value = { section: 'videos' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
       <CategoryChip section="videos" name={cat.name} />
       {!f.source && !cat.key && <BacklogNote section="videos" />}
@@ -313,7 +312,7 @@ export function VideosScreen() {
       {totals && totals.items === 0 && (
         <Empty title={t('frame.videos.none')} text={t('frame.videos.noneText')}>
           <span class="fr-toolbar fr-empty__actions">
-            <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'videos' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+            <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'videos' }; }}><Icon name="plus" />{t('frame.videos.addOne')}</button>
             <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'videos', mode: 'starters' }; }}>{t('frame.add.starters')}</button>
           </span>
         </Empty>

@@ -16,8 +16,29 @@ function groupHere() {
   return topOfSection(id)?.group ?? null;
 }
 
-/** A screen's head; a hub's view also gets its module's tabs under it (app/hub-tabs.jsx). @param {{ title: string, sub?: string, actions?: import('preact').ComponentChildren }} props */
-export function ScreenHead({ title, sub, actions }) {
+/**
+ * The one Add of a page (Round 2, December 16): every module's pages put it in the same spot,
+ * last in the head's actions (on the right on a computer), primary, with a plus and words that
+ * say what it adds ("Add a task"). Its empty state shows the same button. scripts/add-spots.test
+ * and the browser walk "every page has one Add" hold every page to this.
+ * @typedef {{ label: string, onClick: () => void, icon?: string, expanded?: boolean, disabled?: boolean, controls?: string }} Add
+ */
+
+/** The page's Add, as the head and an empty state show it. @param {Add} props */
+export function AddButton({ label, onClick, icon = 'plus', expanded, disabled, controls }) {
+  return (
+    <button type="button" class="fr-btn fr-btn--primary fr-add" data-add="" aria-expanded={expanded} aria-controls={controls} disabled={disabled} onClick={onClick}>
+      <Icon name={icon} />{label}
+    </button>
+  );
+}
+
+/**
+ * A screen's head; a hub's view also gets its module's tabs under it (app/hub-tabs.jsx).
+ * actions: the page's other buttons (Import, Export, Manage...), before its Add.
+ * @param {{ title: string, sub?: string, actions?: import('preact').ComponentChildren, add?: Add | null }} props
+ */
+export function ScreenHead({ title, sub, actions, add }) {
   const g = groupHere();
   return (<>
     <div class={`fr-head ${g ? `fr-g-${g}` : ''}`}>
@@ -26,7 +47,7 @@ export function ScreenHead({ title, sub, actions }) {
         <h1 class="fr-head__title" id="fr-title" tabIndex={-1}>{title}</h1>
         {sub && <p class="fr-head__sub">{sub}</p>}
       </div>
-      {actions && <div class="fr-toolbar">{actions}</div>}
+      {(actions || add) && <div class="fr-toolbar">{actions}{add && <AddButton {...add} />}</div>}
     </div>
     <HubTabs path={route.value.path} />
   </>);

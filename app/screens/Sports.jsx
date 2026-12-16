@@ -56,10 +56,9 @@ export function SportsScreen() {
   const sub = teams.length ? t('frame.sports.sub', { n: teams.length, games: num(games) }) : t('frame.sports.subEmpty');
   return (
     <div class="fr-screen fr-sports fr-g-entertainment">
-      <ScreenHead title={t('frame.section.sports')} sub={sub} actions={<>
+      <ScreenHead add={{ label: t('frame.sports.addOne'), expanded: adding, onClick: () => setAdding(!adding) }} title={t('frame.section.sports')} sub={sub} actions={<>
         <button type="button" class={`fr-btn ${shield ? 'is-on' : ''}`} aria-pressed={shield} onClick={() => { setPref('sports.shield', !shield); say(t(shield ? 'frame.sports.shieldOff' : 'frame.sports.shieldOn')); }}>
           <Icon name="shield" />{t(shield ? 'frame.sports.shieldIsOn' : 'frame.sports.shieldIsOff')}</button>
-        <button type="button" class="fr-btn fr-btn--primary" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name="plus" />{t('frame.sports.follow')}</button>
       </>} />
       <ModuleTabs base="/sports" module="sports" label={t('frame.section.sports')} current={tab}
         tabs={[{ id: 'teams', label: t('frame.sports.tab.teams'), n: teams.length }, { id: 'schedule', label: t('frame.sports.tab.schedule') }]} />

@@ -66,7 +66,7 @@ export function VehiclesScreen() {
   return (
     <div class="fr-screen fr-resume fr-g-travel">
       <ScreenHead title={t('frame.section.vehicles')} sub={rows.length ? t('frame.vehicles.sub', { n: active.length }) : t('frame.vehicles.subEmpty')}
-        actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}><Icon name="plus" />{t('frame.vehicles.add')}</button>} />
+        add={{ label: t('frame.vehicles.add'), onClick: () => setAdding(true) }} />
       <ModuleTabs base="/vehicles" module="carCare" label={t('frame.section.vehicles')} current={tab} tabs={TABS.map((id) => ({ id, label: t(`frame.vehicles.tab.${id}`) }))} />
       {adding && <VehicleForm open vehicle={null} onClose={() => setAdding(false)} />}
       {!rows.length ? <Empty title={t('frame.vehicles.empty.title')} text={t('frame.vehicles.empty.text')} />

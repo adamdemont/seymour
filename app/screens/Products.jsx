@@ -42,7 +42,7 @@ export function ProductsScreen() {
   if (tab === 'wishlist' || tab === 'purchases') {
     return (
       <div class="fr-screen fr-jobs fr-products">
-        <ScreenHead title={t('frame.section.products')} sub={t(`frame.products.${tab}.sub`)} />
+        <ScreenHead title={t('frame.section.products')} sub={t(`frame.products.${tab}.sub`)} add={{ label: t('frame.products.add'), onClick: () => { setAdding(true); navigate('/products'); } }} />
         {tab === 'wishlist' ? <Wishlist watched={all} onWatch={(link) => { setTyped(link); setAdding(true); navigate('/products'); }} /> : <Purchases products={all} />}
       </div>
     );
@@ -52,7 +52,7 @@ export function ProductsScreen() {
   return (
     <div class="fr-screen fr-jobs fr-products">
       <ScreenHead title={t('frame.section.products')} sub={t('frame.products.sub')}
-        actions={rows.length ? <button type="button" class="fr-btn" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name="plus" />{t('frame.products.add')}</button> : undefined} />
+        add={{ label: t('frame.products.add'), expanded: adding || !rows.length, onClick: () => { if (rows.length) setAdding(!adding); else /** @type {HTMLInputElement | null} */ (document.querySelector('.fr-products input'))?.focus(); } }} />
       {(adding || !rows.length) && (
         <>
           {!rows.length && <Empty title={t('frame.products.empty.title')} text={t('frame.products.empty.text')} />}

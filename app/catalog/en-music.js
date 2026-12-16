@@ -35,7 +35,7 @@ export default {
   'frame.music.lookupFailed': 'Couldn’t reach MusicBrainz. Type the details yourself, or try again later.',
   'frame.music.tab.artists': 'Artists',
   'frame.music.tab.albums': 'Releases',
-  'frame.music.add.artists': 'Follow an artist',
+  'frame.music.add.artists': 'Add an artist',
   'frame.music.add.albums': 'Add an album',
   'frame.music.edit.artists': 'Change artist',
   'frame.music.edit.albums': 'Change album',

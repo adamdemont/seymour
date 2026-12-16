@@ -6,7 +6,7 @@ export default {
   'frame.lists.sub': { one: 'One list. Wishlists, packing, picks and checklists you use again.', other: '{n} lists. Wishlists, packing, picks and checklists you use again.' },
   'frame.lists.tab': 'Lists',
   'frame.lists.all': 'Your lists',
-  'frame.lists.new': 'New list',
+  'frame.lists.new': 'Add a list',
   'frame.lists.make': 'Make it',
   'frame.lists.made': 'Made {name}.',
   'frame.lists.untitled': 'the list',

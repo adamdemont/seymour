@@ -486,7 +486,7 @@ export function ArticlesScreen() {
   return (
     <div class={`fr-screen${totals?.items === 0 ? ' is-blank' : ''}`}>
       <ArticleStats />
-      <ScreenHead
+      <ScreenHead add={{ label: t('frame.feeds.add'), onClick: () => { addOpen.value = { section: 'articles' }; } }}
         title={titleWith('articles', cat.name)}
         sub={sub}
         actions={<>
@@ -497,7 +497,6 @@ export function ArticlesScreen() {
             {phone.value && Boolean(totals?.items) && <button type="button" class="fr-btn" onClick={() => { statsOpen.value = true; }}><Icon name="stats" />{t('frame.stats.title')}</button>}
           </HeadMore>
           {anyUnread && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.articles.markAll')}</button>}
-          <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={() => { addOpen.value = { section: 'articles' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
           {!phone.value && Boolean(totals?.items) && <button type="button" class="fr-iconbtn" aria-label={t('frame.stats.title')} title={t('frame.stats.title')} onClick={() => { statsOpen.value = true; }}><Icon name="stats" /></button>}
         </>}
       />
@@ -556,7 +555,7 @@ export function ArticlesScreen() {
       {totals && totals.items === 0 && (
         <Empty title={t('frame.articles.none')} text={t('frame.articles.noneText')}>
           <span class="fr-toolbar fr-empty__actions">
-            <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'articles' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+            <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'articles' }; }}><Icon name="plus" />{t('frame.feeds.add')}</button>
             <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'articles', mode: 'starters' }; }}>{t('frame.add.starters')}</button>
           </span>
         </Empty>

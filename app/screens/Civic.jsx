@@ -9,7 +9,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { library } from '../library.js';
 import { pref, setPref } from '../prefs.js';
-import { ScreenHead, Empty } from '../ui.jsx';
+import { ScreenHead, AddButton, Empty } from '../ui.jsx';
 import { FormSheet, Field } from '../FormSheet.jsx';
 import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
@@ -88,12 +88,13 @@ export function CivicScreen() {
   return (
     <div class="fr-screen fr-resume fr-g-government">
       <ScreenHead title={t('frame.section.civic')} sub={where ? t('frame.civic.sub', { place }) : t('frame.civic.subEmpty')}
-        actions={<button type="button" class={`fr-btn ${where ? '' : 'fr-btn--primary'}`} onClick={() => setEditing(true)}><Icon name={where ? 'edit' : 'pin'} />{where ? t('frame.civic.change') : t('frame.civic.set')}</button>} />
+        actions={where && <button type="button" class="fr-btn" onClick={() => setEditing(true)}><Icon name="edit" />{t('frame.civic.change')}</button>}
+        add={where ? null : { label: t('frame.civic.set'), icon: 'pin', onClick: () => setEditing(true) }} />
       <ModuleTabs base="/civic" module="civic" label={t('frame.section.civic')} current="officials" tabs={[{ id: 'officials', label: t('frame.civic.tab.officials') }]} />
       {editing && <WhereForm where={where} onClose={() => setEditing(false)} />}
       {!where && (
         <Empty title={t('frame.civic.empty.title')} text={t('frame.civic.empty.text')}>
-          <p class="fr-empty__actions"><button type="button" class="fr-btn fr-btn--primary" onClick={() => setEditing(true)}><Icon name="pin" />{t('frame.civic.set')}</button></p>
+          <p class="fr-empty__actions"><AddButton label={t('frame.civic.set')} icon="pin" onClick={() => setEditing(true)} /></p>
         </Empty>
       )}
       {where && !found && <p class="fr-resume__meta" role="status">{busy ? t('frame.civic.loading') : failed ? t('frame.civic.failed') : ''}</p>}

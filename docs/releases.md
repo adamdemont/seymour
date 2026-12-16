@@ -44,6 +44,10 @@ done, then here.
   from RDAP, the public registry lookup (only the domain's name is sent).
 - **Travel**: Car care fills a new vehicle's year, make, model, trim, kind and fuel from its VIN
   (NHTSA's free decoder; the VIN isn't kept).
+- **One Add, one place**: every module page and tab has one Add button in the same spot (top
+  right on a computer, the right end of its own row on a phone), saying what it adds: "Add a
+  task", "Add a show", "Add an event". A page you can't add to directly adds to its module's
+  main list.
 - **Weather, Plans**: a new tab that reads the next nine days against your plans: outdoor tasks
   due on a wet day (with Move to the next dry day), freezing days at any of your places (with Add
   a task), and the good days to be outside.

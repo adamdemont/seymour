@@ -76,7 +76,7 @@ export function WeatherScreen() {
   if (!places.length) {
     return (
       <div class="fr-screen fr-wx">
-        <ScreenHead title={title} />
+        <ScreenHead title={title} add={{ label: t('frame.wx.add'), expanded: true, onClick: () => /** @type {HTMLInputElement | null} */ (document.getElementById('wx-q'))?.focus() }} />
         <Empty title={t('frame.wx.empty.title')} text={t('frame.wx.empty.text')} />
         <FindPlace key={typed} count={0} start={typed} onDone={(key) => navigate(`/weather/${key}`)} />
       </div>
@@ -84,13 +84,12 @@ export function WeatherScreen() {
   }
   const actions = (
     <>
-      <button type="button" class="fr-btn" aria-expanded={adding} onClick={() => { setAdding(!adding); setManaging(false); }}><Icon name="plus" />{t('frame.wx.add')}</button>
       <button type="button" class="fr-btn" aria-expanded={managing} onClick={() => { setManaging(!managing); setAdding(false); }}>{t('frame.wx.manage')}</button>
     </>
   );
   return (
     <div class="fr-screen fr-wx">
-      <ScreenHead title={title} sub={onAlerts ? t('frame.wx.allAlertsSub') : onPlans ? t('frame.wx.plansSub') : place?.label ?? undefined} actions={actions} />
+      <ScreenHead title={title} sub={onAlerts ? t('frame.wx.allAlertsSub') : onPlans ? t('frame.wx.plansSub') : place?.label ?? undefined} actions={actions} add={{ label: t('frame.wx.add'), expanded: adding, onClick: () => { setAdding(!adding); setManaging(false); } }} />
       {!onAlerts && !onPlans && places.length > 1 && (
         <nav class="fr-toolbar fr-chips fr-wx__places" aria-label={t('frame.wx.places')}>
           {places.map((p) => (

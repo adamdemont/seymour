@@ -56,7 +56,7 @@ export function BillsScreen() {
   return (
     <div class="fr-screen fr-resume fr-g-finances">
       <ScreenHead title={t('frame.section.bills')} sub={active.length ? t('frame.bills.sub', { amount: cash(monthly) }) : t('frame.bills.subEmpty')}
-        actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}><Icon name="plus" />{t('frame.bills.add')}</button>} />
+        add={{ label: t('frame.bills.add'), onClick: () => setAdding(true) }} />
       <ModuleTabs base="/bills" module="bills" label={t('frame.section.bills')} current={tab}
         tabs={TABS.map((id) => ({ id, label: t(`frame.bills.tab.${id}`), n: counts[id] }))} view={{ value: view, onChange: setView }} />
       <BillForm key={tab} open={adding} bill={null} type={tab === 'subscriptions' ? 'Subscription' : 'Bill'} onClose={() => setAdding(false)} />

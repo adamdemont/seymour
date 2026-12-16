@@ -354,14 +354,13 @@ export function TasksScreen() {
   );
   return (
     <div class="fr-screen fr-tasks">
-      <ScreenHead title={t('frame.section.tasks')} sub={sub}
+      <ScreenHead add={{ label: t('frame.tasks.addOne'), onClick: () => { addForm.value = 'task'; } }} title={t('frame.section.tasks')} sub={sub}
         actions={<>
           <HeadMore>
             <button type="button" class={phone.value ? 'fr-btn' : 'fr-iconbtn'} aria-label={t('frame.taskStats.title')} title={t('frame.taskStats.title')} onClick={() => { taskStatsOpen.value = true; }}><Icon name="stats" />{phone.value && t('frame.taskStats.title')}</button>
             <AddTrial quiet />
             <AddExpiring quiet />
           </HeadMore>
-          <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addForm.value = 'task'; }}><Icon name="plus" />{t('frame.form.newTask')}</button>
         </>} />
       <TaskStats />
       <TimerPill />

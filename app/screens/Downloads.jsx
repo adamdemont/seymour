@@ -2,6 +2,7 @@
 // device keeps, and those on their way, newest first. A favorite episode's audio is kept when
 // Settings says so (app/offline.js); the copy stays on this device only and is never synced.
 
+import { addOpen } from '../add-open.js';
 import { t, getFormatLocale } from '@core/catalog.js';
 import { useQuery } from '../library.js';
 import { href } from '../router.js';
@@ -22,7 +23,7 @@ export function DownloadsScreen() {
   const locale = getFormatLocale();
   return (
     <div class="fr-screen fr-downloads">
-      <ScreenHead title={t('frame.section.podcasts')} sub={t('frame.downloads.sub')} />
+      <ScreenHead title={t('frame.section.podcasts')} sub={t('frame.downloads.sub')} add={{ label: t('frame.podcasts.addOne'), onClick: () => { addOpen.value = { section: 'podcasts' }; } }} />
       {!on && (
         <p class="fr-setcard fr-toolbar">
           <span>{t('frame.downloads.off')}</span>

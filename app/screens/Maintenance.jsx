@@ -56,7 +56,7 @@ export function MaintenanceScreen() {
   if (!homes.length) {
     return (
       <div class="fr-screen fr-resume fr-g-home">
-        <ScreenHead title={t('frame.section.maintenance')} sub={t('frame.maintenance.subEmpty')} />
+        <ScreenHead title={t('frame.section.maintenance')} sub={t('frame.maintenance.subEmpty')} add={{ label: t('frame.maintenance.addHome'), icon: 'house', onClick: () => setForm('home') }} />
         <Empty title={t('frame.maintenance.empty.title')} text={t('frame.maintenance.empty.text')}>
           <button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm('home')}><Icon name="plus" />{t('frame.maintenance.addHome')}</button>
         </Empty>
@@ -70,10 +70,8 @@ export function MaintenanceScreen() {
   return (
     <div class="fr-screen fr-resume fr-g-home">
       <ScreenHead title={t('frame.section.maintenance')} sub={t('frame.maintenance.sub', { home: homes.map((h) => homeLine(h)).join('; '), n: due })}
-        actions={<>
-          <button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm(/** @type {'job' | 'work' | 'appliance'} */ (add[0]))}><Icon name="plus" />{t(add[1])}</button>
-          <button type="button" class="fr-btn" onClick={() => setForm('home')}><Icon name="house" />{t('frame.maintenance.homeDetails')}</button>
-        </>} />
+        actions={<button type="button" class="fr-btn" onClick={() => setForm('home')}><Icon name="house" />{t('frame.maintenance.homeDetails')}</button>}
+        add={{ label: t(add[1]), onClick: () => setForm(/** @type {'job' | 'work' | 'appliance'} */ (add[0])) }} />
       <ModuleTabs base="/maintenance" module="homeCare" label={t('frame.section.maintenance')} current={tab}
         tabs={TABS.map((id) => ({ id, label: t(`frame.maintenance.tab.${id}`), n: id === 'schedule' ? active.length : id === 'appliances' ? appliances.length : undefined }))}
         view={tab === 'history' || tab === 'seasonal' ? undefined : { value: view, onChange: setView }} />

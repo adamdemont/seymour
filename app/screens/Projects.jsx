@@ -65,7 +65,7 @@ export function ProjectsScreen() {
   return (
     <div class="fr-screen fr-projects">
       <ScreenHead title={t('frame.section.projects')} sub={sub}
-        actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => { addForm.value = 'project'; }}><Icon name="plus" />{t('frame.form.newProject')}</button>} />
+        add={{ label: t('frame.projects.addOne'), onClick: () => { addForm.value = 'project'; } }} />
       <GoalsPanel />
       {/* No projects at all: no search or view to show over nothing (December 10, empty-state pass). */}
       {searchable && <div class="fr-toolbar" role="search">

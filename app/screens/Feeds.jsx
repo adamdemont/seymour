@@ -26,8 +26,7 @@ export function FeedsScreen() {
   const sub = totals ? t('frame.feeds.sub', { sources: num(totals.sources), unread: num(totals.unread) }) : '';
   return (
     <div class="fr-screen fr-feeds fr-g-news">
-      <ScreenHead title={t('frame.section.feeds')} sub={sub} actions={<>
-        <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'articles' }; }}><Icon name="plus" />{t('frame.feeds.add')}</button>
+      <ScreenHead add={{ label: t('frame.feeds.add'), onClick: () => { addOpen.value = { section: 'articles' }; } }} title={t('frame.section.feeds')} sub={sub} actions={<>
       </>} />
       {tab === 'sources' ? <Sources /> : <Latest empty={totals ? totals.sources === 0 : false} />}
     </div>

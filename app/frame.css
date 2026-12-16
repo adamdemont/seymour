@@ -1530,11 +1530,6 @@ img.is-broken { visibility: hidden; }
 .fr-backlog { margin: 0 0 12px; gap: 4px; }
 .fr-backlog__keep { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; }
 
-/* Polish pass (November 23): on a phone the header's + is a section's Add, so the screen's
-   own Add button gives its room to the rest of the head. */
-@media (max-width: 599px) {
-  .fr-head-add { display: none; }
-}
 
 /* Pictures (round 14; app/pictures.js): a description as a caption, a picture held until
    tapped, and one seen whole. */
@@ -1784,7 +1779,10 @@ span.fr-map-pin { display: block; cursor: default; }
 /* On a phone the page title lives in the top bar; with no line under it, the head's actions
    start at the left like every other row, instead of hanging off the right. */
 @media (max-width: 599px) {
-  .fr-head > div:first-child:has(> .fr-head__title):not(:has(.fr-head__sub)) { position: absolute; }
+  .fr-head > div:first-child:has(> .fr-head__title):not(:has(.fr-head__sub, .fr-crumb)) { position: absolute; }
+  /* The head's actions get their own row, ending with the page's Add at the right edge, on
+     every page alike (Round 2: one Add in one spot). */
+  .fr-head > .fr-toolbar { flex: 1 1 100%; justify-content: flex-end; }
   /* A search box in a head takes the phone's full width, like every other search box. */
   .fr-head > .fr-toolbar:has(> .fr-field) { flex: 1 1 100%; }
   .fr-head > .fr-toolbar > .fr-field { flex: 1 1 100%; max-width: none; }

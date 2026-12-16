@@ -7,7 +7,7 @@ export default {
   'frame.civic.subEmpty': 'Who represents you in Congress, and how to reach them.',
   'frame.civic.whereDistrict': '{state}, district {code}',
   'frame.civic.whereAtLarge': '{state} (at-large)',
-  'frame.civic.set': 'Set your state and district',
+  'frame.civic.set': 'Add your state and district',
   'frame.civic.change': 'Change',
   'frame.civic.tab.officials': 'Officials',
   'frame.civic.empty.title': 'Where do you vote?',

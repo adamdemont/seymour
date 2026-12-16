@@ -74,7 +74,7 @@ export function UpdatesScreen() {
     <div class="fr-screen fr-resume fr-g-technology">
       <ScreenHead title={t('frame.section.updates')}
         sub={all.length ? (problems.length ? t('frame.updates.subProblem', { ...counts, n: problems.length }) : t('frame.updates.sub', counts)) : t('frame.updates.subEmpty')}
-        actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(tab === 'releases' ? 'Releases' : 'Status page')}><Icon name="plus" />{t('frame.updates.add')}</button>} />
+        add={{ label: t('frame.updates.add'), onClick: () => setAdding(tab === 'releases' ? 'Releases' : 'Status page') }} />
       <ModuleTabs base="/updates" module="updates" label={t('frame.section.updates')} current={tab}
         tabs={[{ id: 'status', label: t('frame.updates.tab.status'), n: services.length }, { id: 'releases', label: t('frame.updates.tab.releases'), n: projects.length }]} />
       {adding && <WatchForm kind={adding} start={typed} onClose={() => { setAdding(null); setTyped(''); }} />}

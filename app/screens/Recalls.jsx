@@ -80,13 +80,12 @@ export function RecallsScreen() {
   };
   return (
     <div class="fr-screen fr-resume fr-g-government">
-      <ScreenHead title={t('frame.section.recalls')}
+      <ScreenHead add={{ label: t('frame.recalls.add'), onClick: () => setAdding(true) }} title={t('frame.section.recalls')}
         sub={things.length || cars.length ? t('frame.recalls.sub', { things: t('frame.recalls.nThings', { n: things.length }), vehicles: t('frame.recalls.nVehicles', { n: cars.length }) }) : t('frame.recalls.subEmpty')}
         actions={<>
           <button type="button" class="fr-btn" disabled={checking.value || !(things.length || cars.length)} aria-busy={checking.value ? 'true' : undefined} onClick={() => check(true)}>
             <Icon name="refresh" />{checking.value ? t('frame.recalls.checking') : t('frame.recalls.checkNow')}
           </button>
-          <button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}><Icon name="plus" />{t('frame.recalls.add')}</button>
         </>} />
       <ModuleTabs base="/recalls" module="recalls" label={t('frame.section.recalls')} current={tab}
         tabs={[{ id: 'open', label: t('frame.recalls.tab.open'), n: open.length + offers.length }, { id: 'belongings', label: t('frame.recalls.tab.belongings'), n: things.length }, { id: 'resolved', label: t('frame.recalls.tab.resolved'), n: resolved.length }]}

@@ -18,7 +18,7 @@ import { createdKey, recordChanges } from './record-save.js';
 import { ImportPanel, csvOfRows } from './ImportPanel.jsx';
 import { download } from './reading.js';
 import { library, useQuery } from './library.js';
-import { ScreenHead, Empty, ConfirmButton } from './ui.jsx';
+import { ScreenHead, Empty, ConfirmButton, AddButton } from './ui.jsx';
 import { FormSheet, Field } from './FormSheet.jsx';
 import { say } from './toast.jsx';
 import { restoreRow } from './trash.js';
@@ -198,23 +198,24 @@ export function RecordsScreen({ m }) {
     setForm({ tab: to, row: o.row ? all[to.id].find((r) => r.key === o.row) ?? null : null, prefill: o.values });
   };
   const canTable = !tab.noTable && !tab.view && rows.length > 0;
-  const addTab = (tab.addTo && m.tabs.find((x) => x.id === tab.addTo)) || tab;
+  // A tab you don't add to (Past, Gone, a view) still has the page's Add: its module's first table you do (Round 2: one Add on every page).
+  const addTab = (tab.addTo && m.tabs.find((x) => x.id === tab.addTo)) || (tab.addable === false || tab.view ? m.tabs.find((x) => x.addable !== false && !x.view && !x.addTo) : null) || tab;
   const addable = addTab.addable !== false;
   const tools = (tab.tools ?? []).filter((x) => (x.open || rows.length > 0) && x.when(rows));
   const page = rows.slice(0, shownN);
   return (
     <div class={`fr-screen fr-resume fr-g-${m.group}`}>
       <ScreenHead title={t(`frame.section.${m.id}`)} sub={m.sub(all)}
-        actions={addable && (
+        actions={canImport && (
           <>
-            {canImport && <button type="button" class="fr-btn" onClick={() => setImporting(tab)}><Icon name="upload" />{t('frame.records.import')}</button>}
-            {canImport && rows.length > 0 && <button type="button" class="fr-btn" onClick={() => {
+            <button type="button" class="fr-btn" onClick={() => setImporting(tab)}><Icon name="upload" />{t('frame.records.import')}</button>
+            {rows.length > 0 && <button type="button" class="fr-btn" onClick={() => {
               const d = new Date();
               download(`seymour-${m.id}-${tab.id}-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.csv`, csvOfRows(m, tab, rows, picks), 'text/csv');
             }}><Icon name="download" />{t('frame.records.export')}</button>}
-            <button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm({ tab: addTab, row: null })}><Icon name="plus" />{t(`frame.${m.id}.add.${addTab.id}`)}</button>
           </>
-        )} />
+        )}
+        add={addable ? { label: t(`frame.${m.id}.add.${addTab.id}`), onClick: () => setForm({ tab: addTab, row: null }) } : null} />
       <ModuleTabs base={`/${m.id}`} module={m.about ?? m.id} label={t(`frame.section.${m.id}`)} current={tab.id}
         tabs={[...m.tabs.map((x) => ({ id: x.id, label: t(`frame.${m.id}.tab.${x.id}`), n: x.count ? x.count(all[x.id]) ?? undefined : all[x.id].length })), ...(m.links ?? []).map((l) => ({ id: l.id, label: t(`frame.${m.id}.tab.${l.id}`), to: l.to }))]}
         view={canTable ? { value: view, onChange: setView } : undefined} />
@@ -255,7 +256,7 @@ export function RecordsScreen({ m }) {
         <Empty title={t(`frame.${m.id}.empty.${tab.id}.title`)} text={t(`frame.${m.id}.empty.${tab.id}.text`)}>
           {addable && (
             <p class="fr-empty__actions">
-              <button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm({ tab: addTab, row: null })}><Icon name={addTab.icon ?? 'plus'} />{t(`frame.${m.id}.add.${addTab.id}`)}</button>
+              <AddButton label={t(`frame.${m.id}.add.${addTab.id}`)} icon={addTab.icon ?? 'plus'} onClick={() => setForm({ tab: addTab, row: null })} />
               {canImport && <button type="button" class="fr-btn" onClick={() => setImporting(tab)}><Icon name="upload" />{t('frame.records.importFrom')}</button>}
             </p>
           )}

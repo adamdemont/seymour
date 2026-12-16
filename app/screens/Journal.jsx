@@ -321,7 +321,8 @@ export function JournalScreen() {
   if (path === '/journal/write' || path === '/journal/mood') {
     return (
       <div class="fr-screen fr-journal">
-        <ScreenHead title={t('frame.section.journal')} sub={path === '/journal/write' ? t('frame.journal.writeSub') : t('frame.journal.mood.sub')} />
+        <ScreenHead title={t('frame.section.journal')} sub={path === '/journal/write' ? t('frame.journal.writeSub') : t('frame.journal.mood.sub')}
+          add={{ label: t('frame.journal.new'), onClick: () => openEntryForm(undefined) }} />
         {path === '/journal/write' ? <WritePage /> : <MoodPage />}
       </div>
     );
@@ -359,10 +360,8 @@ function JournalEntries() {
       <ScreenHead title={day ? dayWords(day) : t('frame.section.journal')} sub={sub} actions={(
         <>
           {0 < total && <ExportMenu shown={narrowed && rows.length ? rows.map((e) => e.key) : null} />}
-          {/* With nothing written, the empty page's own button is the one (design review, November 29). */}
-          {0 < total && <button type="button" class="fr-btn fr-btn--primary" onClick={() => openEntryForm(day ?? undefined)}><Icon name="plus" />{t('frame.journal.new')}</button>}
         </>
-      )} />
+      )} add={{ label: t('frame.journal.new'), onClick: () => openEntryForm(day ?? undefined) }} />
       {day && <p class="fr-hint"><a class="fr-link" href={href('/journal')}><Icon name="back" />{t('frame.section.journal')}</a></p>}
       {day && <CheckIn day={day} today={day === today()} />}
       {(0 < total || day) && (

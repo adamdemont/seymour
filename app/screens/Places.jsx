@@ -84,7 +84,7 @@ export function PlacesScreen() {
   return (
     <div class="fr-screen fr-places">
       <ScreenHead title={t('frame.section.places')} sub={places.length ? t('frame.places.sub', { n: places.length }) : t('frame.places.subEmpty')}
-        actions={<button type="button" class="fr-btn fr-btn--primary" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name="plus" />{t('frame.wx.add')}</button>} />
+        add={{ label: t('frame.wx.add'), expanded: adding, onClick: () => setAdding(!adding) }} />
       {(adding || !places.length) && <FindPlace key={typed} start={typed} count={places.length} nameAs={places.length ? '' : t('frame.places.homeName')} onDone={() => setAdding(false)} onCancel={places.length ? () => setAdding(false) : undefined} />}
       {!places.length && <Empty title={t('frame.places.empty.title')} text={t('frame.places.empty.text')} />}
       {places.length > 0 && (

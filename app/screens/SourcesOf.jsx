@@ -18,7 +18,7 @@ export function SourcesOfScreen() {
   return (
     <div class="fr-screen">
       <ScreenHead title={t(o.title)} sub={t(o.sub)}
-        actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: o.section }; }}><Icon name="plus" />{t(o.add)}</button>} />
+        add={{ label: t(o.add), onClick: () => { addOpen.value = { section: o.section }; } }} />
       <section class="fr-setcard"><SourcesTab only={o.only} /></section>
     </div>
   );

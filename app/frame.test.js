@@ -1590,9 +1590,9 @@ test('On a phone, a section\'s filters fold behind Filters, with a count of thos
   await context.close();
 });
 
-test('On a phone, the header\'s + is the section\'s own Add, and the screen\'s head leaves out its Add button', { skip, timeout: 60_000 }, async () => {
+test('On a phone, the header\'s + is the section\'s own Add, and the page\'s Add stays in its usual spot (Round 2: one Add on every page)', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/podcasts', { width: 390, height: 844 });
-  assert.equal(await page.locator('.fr-head .fr-head-add').isVisible(), false);
+  assert.equal(await page.locator('.fr-head [data-add]').isVisible(), true);
   await page.locator('.fr-header button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
   await page.waitForSelector('dialog[open] .fr-option:has-text("Follow a show")');
   await page.keyboard.press('Escape');
@@ -3950,8 +3950,8 @@ test('Lists (December 15): off until turned on; a checklist made with items, che
   // Every module is on from the start (December 16).
   await page.waitForSelector('.fr-panel a[data-section="lists"]');
   await page.waitForSelector('.fr-empty:has-text("No lists yet")');
-  await page.getByRole('button', { name: 'New list' }).first().click();
-  const form = page.getByRole('dialog', { name: 'New list' });
+  await page.getByRole('button', { name: 'Add a list' }).first().click();
+  const form = page.getByRole('dialog', { name: 'Add a list' });
   await form.getByLabel('List name').fill('Asheville packing');
   await form.getByLabel('Kind').selectOption('Checklist');
   await form.getByLabel('Items (optional)').fill('Warm jacket\nHiking boots\n\nGloves');
@@ -4554,7 +4554,7 @@ test('Maintenance (December 15): off until turned on; a home with a starter job,
   // Every module is on from the start (December 16).
   await page.waitForSelector('.fr-panel a[data-section="maintenance"]');
   await page.waitForSelector('.fr-empty:has-text("Start with your home")');
-  await page.getByRole('button', { name: 'Add your home' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add your home' }).click();
   let form = page.getByRole('dialog', { name: 'Add your home' });
   await form.getByLabel('Year built (optional)').fill('1987');
   await form.getByLabel(/Replace the HVAC filter, every 3 months/).check();
@@ -4588,8 +4588,8 @@ test('Maintenance (December 15): off until turned on; a home with a starter job,
   await page.waitForSelector('.fr-resume__row:has-text("Air conditioning (HVAC)"):has-text("Filter 16x25x1")');
   await page.locator('.fr-modtabs a', { hasText: 'History' }).click();
   await page.waitForSelector('.fr-resume__row:has-text("Replace the HVAC filter")'); // marked done above
-  await page.getByRole('button', { name: 'Log work done' }).click();
-  form = page.getByRole('dialog', { name: 'Log work done' });
+  await page.getByRole('button', { name: 'Add work done' }).click();
+  form = page.getByRole('dialog', { name: 'Add work done' });
   await form.getByLabel('What was done').fill('Fixed the kitchen faucet');
   await form.getByLabel('Who did it (optional)').fill('Ace Plumbing');
   await form.getByLabel('Cost, $ (optional)').fill('140');
@@ -4736,7 +4736,7 @@ test('Civic (December 16): off until turned on; a state and district set once sh
   // Every module is on from the start (December 16).
   await page.waitForSelector('.fr-panel a[data-section="civic"]');
   await page.waitForSelector('.fr-empty:has-text("Where do you vote?")');
-  await page.locator('.fr-empty').getByRole('button', { name: 'Set your state and district' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add your state and district' }).click();
   let form = page.getByRole('dialog', { name: 'Your state and district' });
   // A ZIP code finds the districts it reaches, most of its people first; the other is a tap away.
   await form.getByLabel(/^Your ZIP code/).fill('33548');
@@ -4777,8 +4777,8 @@ test('Updates (December 16): off until turned on; a status page found from its a
   // Every module is on from the start (December 16).
   await page.waitForSelector('.fr-panel a[data-section="updates"]');
   await page.waitForSelector('.fr-empty:has-text("No services watched yet")');
-  await page.locator('.fr-empty').getByRole('button', { name: 'Watch a service or project' }).click();
-  let form = page.getByRole('dialog', { name: 'Watch a service or project' });
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a service or project' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a service or project' });
   await form.getByLabel('Status page address').fill(`${served.origin}/__status`);
   await form.getByRole('button', { name: 'Watch', exact: true }).click();
   await page.getByText('Watching Example Cloud.').waitFor();
@@ -4801,8 +4801,8 @@ test('Updates (December 16): off until turned on; a status page found from its a
   // A project's releases.
   await page.locator('.fr-modtabs a', { hasText: 'Releases' }).click();
   await page.waitForSelector('.fr-empty:has-text("No projects watched yet")');
-  await page.locator('.fr-head').getByRole('button', { name: 'Watch a service or project' }).click();
-  form = page.getByRole('dialog', { name: 'Watch a service or project' });
+  await page.locator('.fr-head').getByRole('button', { name: 'Add a service or project' }).click();
+  form = page.getByRole('dialog', { name: 'Add a service or project' });
   assert.equal(await form.getByLabel('A software project’s releases').isChecked(), true, 'starts on releases from the Releases tab');
   await form.getByLabel('Project or feed').fill(`${served.origin}/__releases.atom`);
   await form.getByLabel('Name (optional)').fill('Widget');
@@ -5222,11 +5222,11 @@ test('Recipes, Groceries and Meals (December 16): a recipe with ingredients plan
   const tonight = page.locator('.fr-records__card', { hasText: 'Black bean tacos' });
   await tonight.locator('.fr-records__badge--going', { hasText: 'Today' }).waitFor();
   // A meal planned by name for tomorrow; the form starts on the next day without a dinner.
-  await page.locator('.fr-screen').getByRole('button', { name: 'Plan a meal' }).first().click();
-  form = page.getByRole('dialog', { name: 'Plan a meal' });
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a meal to the plan' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a meal to the plan' });
   assert.equal(await form.getByLabel('Day').inputValue(), await iso(1));
   await form.getByLabel(/^Name/).fill('Leftovers');
-  await form.getByRole('button', { name: 'Plan a meal' }).click();
+  await form.getByRole('button', { name: 'Add a meal to the plan' }).click();
   await page.locator('.fr-records__card', { hasText: 'Leftovers' }).filter({ hasText: 'Tomorrow · Dinner' }).waitFor();
   await page.locator('.fr-stat', { hasText: 'Dinners planned' }).filter({ hasText: '2 of 7' }).waitFor();
   // Shop for the week: the ingredients go on the list once, with Undo.
@@ -5271,10 +5271,10 @@ test('Recipes, Groceries and Meals (December 16): a recipe with ingredients plan
   await page.waitForSelector('.fr-panel a[data-section="meals"]'); // on from the start (December 16)
   await page.locator('.fr-records__card', { hasText: 'Black bean tacos' }).filter({ hasText: 'Dinner' }).filter({ hasText: 'From your recipes' }).waitFor();
   // A meal from a recipe with no name typed takes the recipe's.
-  await page.locator('.fr-screen').getByRole('button', { name: 'Log a meal' }).first().click();
-  form = page.getByRole('dialog', { name: 'Log a meal' });
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a meal' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a meal' });
   await form.getByLabel(/^From a recipe/).selectOption({ label: 'Black bean tacos' });
-  await form.getByRole('button', { name: 'Log a meal' }).click();
+  await form.getByRole('button', { name: 'Add a meal' }).click();
   await page.locator('.fr-stat', { hasText: 'From your recipes' }).filter({ hasText: '2 of 2' }).waitFor();
   assert.equal(await page.locator('.fr-records__card', { hasText: 'Black bean tacos' }).count(), 2);
   assert.deepEqual(await axeFinds(page, 'Meals'), []);
@@ -5630,7 +5630,7 @@ test('Follow anything (December 16): a birthday typed in Add goes to Gifts with 
   await sheet.getByLabel('What to add').fill('nodejs/node');
   await sheet.locator('.fr-add__keep').getByRole('button', { name: /Watch its releases in Updates/ }).click();
   await page.waitForURL(/\/updates\/releases$/);
-  const watch = page.getByRole('dialog', { name: 'Watch a service or project' });
+  const watch = page.getByRole('dialog', { name: 'Add a service or project' });
   assert.equal(await watch.locator('input[type="text"]').first().inputValue(), 'nodejs/node');
   await page.keyboard.press('Escape');
   await watch.waitFor({ state: 'detached' });
@@ -5674,13 +5674,13 @@ test('Music (December 16): an artist followed from MusicBrainz, their new and co
   // Every module is on from the start (December 16).
   await page.waitForSelector('.fr-panel a[data-section="music"]');
   await page.locator('.fr-music__new').getByText('Follow artists, and their new and coming albums show here.').waitFor();
-  await page.locator('.fr-empty').getByRole('button', { name: 'Follow an artist' }).click();
-  const form = page.getByRole('dialog', { name: 'Follow an artist' });
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an artist' }).click();
+  const form = page.getByRole('dialog', { name: 'Add an artist' });
   await form.getByLabel(/^Artist/).fill('Lantern Choir');
   await form.getByRole('button', { name: 'Look up on MusicBrainz' }).click();
   await form.getByRole('button', { name: /Lantern Choir.*Group · US · 2011 · indie band from Ohio/ }).click();
   assert.deepEqual(await axeFinds(page, 'Music, Follow an artist'), []);
-  await form.getByRole('button', { name: 'Follow an artist' }).click();
+  await form.getByRole('button', { name: 'Add an artist' }).click();
   const fresh = page.locator('.fr-music__new');
   await fresh.locator('.fr-rows__row', { hasText: 'Night Ferry' }).filter({ hasText: 'Coming' }).waitFor();
   assert.deepEqual(await fresh.locator('.fr-rows__title').allInnerTexts().then((x) => x.map((s) => s.replace(/\s+/g, ' ').trim())), ['Coming Night Ferry', 'Paper Moons'], 'coming first; the 2013 album is too old');
@@ -5961,18 +5961,18 @@ test('Gifts and Notebook (December 16): a birthday with who turns what, an idea 
   // Notebook: a note about Sam, pinned, then archived and back.
   await page.goto(`${served.origin}/notebook`);
   await page.waitForSelector('.fr-panel a[data-section="notebook"]'); // on from the start (December 16)
-  await page.locator('.fr-empty').getByRole('button', { name: 'Write a note' }).click();
-  form = page.getByRole('dialog', { name: 'Write a note' });
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a note' }).click();
+  form = page.getByRole('dialog', { name: 'Add a note' });
   await form.getByLabel(/^Note/).fill('Sizes\nScarf: one size. Shirt: M.');
   await form.getByLabel(/^About/).selectOption({ label: 'Sam Rivera (person)' });
-  await form.getByRole('button', { name: 'Write a note' }).click();
+  await form.getByRole('button', { name: 'Add a note' }).click();
   const note = page.locator('.fr-records__card', { hasText: 'Sizes' });
   await note.filter({ hasText: 'About Sam Rivera' }).filter({ hasText: 'Shirt: M.' }).waitFor();
-  await page.getByRole('button', { name: 'Write a note' }).first().click();
-  form = page.getByRole('dialog', { name: 'Write a note' });
+  await page.getByRole('button', { name: 'Add a note' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a note' });
   await form.getByLabel(/^Title/).fill('Wi-Fi');
   await form.getByLabel(/^Note/).fill('Router in the hall closet.');
-  await form.getByRole('button', { name: 'Write a note' }).click();
+  await form.getByRole('button', { name: 'Add a note' }).click();
   await page.locator('.fr-records__card').first().filter({ hasText: 'Wi-Fi' }).waitFor();
   await note.getByRole('button', { name: 'Pin' }).click();
   await page.locator('.fr-records__card').first().filter({ hasText: 'Sizes' }).locator('.fr-records__badge--going', { hasText: 'Pinned' }).waitFor();
@@ -5982,6 +5982,42 @@ test('Gifts and Notebook (December 16): a birthday with who turns what, an idea 
   await page.locator('.fr-modtabs a', { hasText: 'Archive' }).click();
   await note.getByRole('button', { name: 'Back to notes' }).click();
   await note.waitFor({ state: 'detached' });
+  assert.deepEqual(errors, []);
+});
+
+test('Every page has one Add (Round 2, December 16): on every module page and tab, one primary "Add a…" button, last in the head', { skip, timeout: 420_000 }, async () => {
+  const { page, errors } = await open('/', { guide: true });
+  await page.waitForURL(/\/setup$/);
+  await page.getByRole('button', { name: 'Skip setup, show me around' }).click();
+  await page.waitForSelector('.fr-panel a[data-section]');
+  // Pages with nothing to add: the spine, and pages whose things arrive from elsewhere (saved from a feed, queued from a show).
+  const NONE = new Set(['/home', '/changed', '/search', '/follow', '/settings', '/modules', '/queue', '/saved', '/saved/notes']);
+  const go = async (/** @type {string} */ p) => {
+    await page.evaluate((to) => { history.pushState(null, '', to); dispatchEvent(new PopStateEvent('popstate')); }, p);
+    await page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+    await page.waitForSelector('.fr-head__title, .fr-screen__title', { timeout: 15_000 });
+    await page.waitForTimeout(250);
+  };
+  const start = await page.evaluate(() => [...new Set([...document.querySelectorAll('.fr-panel a[data-section]')].map((a) => /** @type {string} */ (a.getAttribute('href'))))]);
+  const seen = new Set(); const bad = [];
+  const queue = [...start];
+  while (queue.length) {
+    const p = /** @type {string} */ (queue.shift());
+    if (seen.has(p) || p.startsWith('/modules/')) continue;
+    seen.add(p);
+    await go(p);
+    const r = await page.evaluate(() => {
+      const bar = document.querySelector('main .fr-head .fr-toolbar');
+      const adds = [...document.querySelectorAll('main .fr-head [data-add]')];
+      return { tabs: [...document.querySelectorAll('.fr-modtabs a')].map((a) => a.getAttribute('href') ?? ''), n: adds.length,
+        last: Boolean(bar && adds[0] && bar.lastElementChild === adds[0]), primary: Boolean(adds[0]?.classList.contains('fr-btn--primary')), text: adds[0]?.textContent?.trim() ?? '' };
+    });
+    for (const tab of r.tabs) if (tab && !tab.includes('/about') && !seen.has(tab)) queue.push(tab);
+    if (NONE.has(p)) { if (r.n) bad.push(`${p}: an Add where there's nothing to add`); continue; }
+    if (r.n !== 1 || !r.last || !r.primary || !/^Add /.test(r.text)) bad.push(`${p}: ${r.n} Add, last ${r.last}, primary ${r.primary}, "${r.text}"`);
+  }
+  assert.ok(seen.size > 120, `walked ${seen.size} pages`);
+  assert.deepEqual(bad, []);
   assert.deepEqual(errors, []);
 });
 
@@ -8288,7 +8324,7 @@ test('Tasks quick add, repeats and reminders: plain words to chips, a custom rep
 test('Projects: added, its page with sections, defaults, a parent, progress rolled up; the Board and Calendar; a template with its question; Convert to project; Delete with Undo', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/projects');
   await page.waitForSelector('.fr-empty__title:has-text("No projects yet")');
-  await page.locator('.fr-head button', { hasText: 'New project' }).click();
+  await page.locator('.fr-head button', { hasText: 'Add a project' }).click();
   await page.fill('dialog[open] label:has-text("The project’s name") input', 'Home lab');
   await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('.fr-project-page .fr-task-page__title');
@@ -8318,7 +8354,7 @@ test('Projects: added, its page with sections, defaults, a parent, progress roll
   // A project inside it: its progress rolls up.
   const homeLab = await page.evaluate(() => decodeURIComponent(location.pathname.split('/').pop() ?? ''));
   await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
-  await page.locator('.fr-head button', { hasText: 'New project' }).click();
+  await page.locator('.fr-head button', { hasText: 'Add a project' }).click();
   await page.fill('dialog[open] label:has-text("The project’s name") input', 'NAS rebuild');
   await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('.fr-project-page input[value="NAS rebuild"], .fr-project-page .fr-task-page__title');
@@ -8343,7 +8379,7 @@ test('Projects: added, its page with sections, defaults, a parent, progress roll
   await page.locator('button', { hasText: 'Save as a template' }).click();
   await page.waitForSelector('[role="status"]:has-text("as a template")');
   await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
-  await page.locator('.fr-head button', { hasText: 'New project' }).click();
+  await page.locator('.fr-head button', { hasText: 'Add a project' }).click();
   await page.locator('dialog[open] label:has-text("From a template") select').selectOption({ label: 'From the template Lab at {place}' });
   await page.fill('dialog[open] label:has-text("place") input', 'the cabin');
   await page.locator('dialog[open] button[type="submit"]').click();
@@ -9944,11 +9980,11 @@ test('Journal: a first entry written, linked and tagged, in the timeline with On
   await page.waitForFunction(() => document.querySelector('.fr-jtable tbody tr th')?.textContent === 'Seed swap');
   await page.locator('[role="radio"]', { hasText: 'Timeline' }).click();
   // A new entry closed by a click outside keeps what was typed, and makes nothing; Clear empties it.
-  await page.locator('.fr-head button', { hasText: 'New entry' }).click();
+  await page.locator('.fr-head button', { hasText: 'Add an entry' }).click();
   await page.fill('dialog[open] label:has-text("Title (optional)") input', 'Half a thought');
   await page.mouse.click(5, 5);
   await page.waitForFunction(() => !document.querySelector('dialog[open]'));
-  await page.locator('.fr-head button', { hasText: 'New entry' }).click();
+  await page.locator('.fr-head button', { hasText: 'Add an entry' }).click();
   assert.equal(await page.inputValue('dialog[open] label:has-text("Title (optional)") input'), 'Half a thought');
   await page.locator('dialog[open] button', { hasText: 'Clear' }).click();
   assert.equal(await page.inputValue('dialog[open] label:has-text("Title (optional)") input'), '');
@@ -11842,7 +11878,7 @@ test('The new task form: every detail at once over the list; a click outside kee
   const hobbies = store.addCategory({ name: 'Hobbies', now: NOW });
   const lab = store.addProject({ name: 'Home lab', now: NOW });
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...hobbies.changes, ...lab.changes]);
-  await page.locator('.fr-head button', { hasText: 'New task' }).click();
+  await page.locator('.fr-head button', { hasText: 'Add a task' }).click();
   const field = (/** @type {string} */ label, el = 'input') => page.locator(`dialog[open] label:has-text("${label}") ${el}`).first();
   await field('Title').fill('Replace the UPS battery');
   await field('Project', 'select').selectOption({ label: 'Home lab' });
@@ -11852,7 +11888,7 @@ test('The new task form: every detail at once over the list; a click outside kee
   await page.waitForFunction(() => !document.querySelector('dialog[open]'));
   assert.equal(await page.locator('.fr-rows a, .fr-task-table tbody tr', { hasText: 'Replace the UPS battery' }).count(), 0, 'nothing added');
   await page.reload({ waitUntil: 'networkidle' });
-  await page.locator('.fr-head button', { hasText: 'New task' }).click();
+  await page.locator('.fr-head button', { hasText: 'Add a task' }).click();
   assert.equal(await field('Title').inputValue(), 'Replace the UPS battery', 'kept through a reload too');
   const d = new Date(Date.now() + 3 * 86_400_000);
   await field('Due', 'input[type="date"]').fill(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
@@ -11880,7 +11916,7 @@ test('The new task form: every detail at once over the list; a click outside kee
   assert.equal(await field('Title').inputValue(), '');
   await page.keyboard.press('Escape');
   // Each form passes the accessibility checks.
-  for (const [path, button] of [['/tasks', 'New task'], ['/projects', 'New project'], ['/journal', 'Write your first entry']]) {
+  for (const [path, button] of [['/tasks', 'Add a task'], ['/projects', 'Add a project'], ['/journal', 'Write your first entry']]) {
     await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
     // An empty Journal offers its first entry from the empty state, not a second New entry.
     await page.locator('.fr-head button, .fr-empty button', { hasText: button }).first().click();
