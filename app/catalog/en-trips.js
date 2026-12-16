@@ -170,4 +170,11 @@ export default {
   'frame.trips.day.start.Other': '{name}, {at}',
   'frame.trips.day.plan': '{name}, {at}',
   'frame.trips.day.event': '{name}, {at}',
+  // Round 2: travel advisories
+  'frame.trips.advisory': '{country}: Level {level}, {words}',
+  'frame.trips.noAdvisory': '{country}: check the State Department’s advisory',
+  'frame.trips.levelIn': 'Level {level} in {country}',
+  'frame.trips.readAdvisory': '{country} travel advisory',
+  'frame.trips.advisoryCredit': 'Travel advisories for the countries your trips fly to, from the',
+  'frame.trips.stateDept': 'U.S. Department of State',
 };

@@ -7,6 +7,7 @@
 // check a flight's status (that takes a paid service): Status is yours to set, and the next
 // flight links to a status page you open yourself.
 
+import { signal } from '@preact/signals';
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { today, daysBetween } from '@db/v2/records.js';
@@ -15,6 +16,8 @@ import { RecordsScreen, dollars } from '../RecordsScreen.jsx';
 import { route } from '../router.js';
 import { Icon } from '../Icon.jsx';
 import { useWords } from '../words.js';
+import { library } from '../library.js';
+import { delaysAt, delaysMatter, reasonWords, travelFeed } from '../travel-status.js';
 import { loadAirports, airportOf, findAirports, airportWords, zonedMs, localIn, clockIn, dateIn, dayIn } from '../airports.js';
 
 /** @typedef {import('../RecordsScreen.jsx').RecordModule} RecordModule */
@@ -85,6 +88,44 @@ const FIELDS = /** @type {FormField[]} */ ([
   { col: 'Status', words: true, hint: true },
 ]);
 
+/** The FAA's airport delays, once asked for (only when a U.S. flight leaves or lands within two days). @type {import('@preact/signals').Signal<{ delays: import('../travel-status.js').Delay[], updated: number } | null>} */
+const DELAYS = signal(null);
+/**
+ * What the FAA says now about a flight's airports: a ground stop or ground delay program for
+ * its destination holds it before it leaves; departure delays where it leaves; arrival delays
+ * where it lands; a closure at either.
+ * @param {any} r
+ */
+function delaysFor(r) {
+  if (!DELAYS.value || !delaysMatter(r, Date.now())) return [];
+  const from = delaysAt(r.DepCode, DELAYS.value.delays), to = delaysAt(r.ArrCode, DELAYS.value.delays);
+  return [
+    ...[...from, ...to].filter((d) => d.kind === 'closed'),
+    ...to.filter((d) => d.kind === 'groundStop' || d.kind === 'groundDelay'),
+    ...from.filter((d) => d.kind === 'departures'),
+    ...to.filter((d) => d.kind === 'arrivals'),
+  ];
+}
+/** A delay in words: "Ground stop for JFK until 5:30 pm EST", "Departures from LGA 15 to 29 minutes late". @param {import('../travel-status.js').Delay} d */
+const delayWords = (d) => t(`frame.flights.delay.${d.kind}${(d.kind === 'groundStop' || d.kind === 'closed') && !d.until ? 'Open' : ''}`, { airport: d.airport, avg: d.avg ?? '', min: d.min ?? '', max: d.max ?? '', until: d.until ?? '' })
+  + (reasonWords(d.reason) ? ` (${t(`frame.flights.reason.${reasonWords(d.reason)}`)})` : '');
+
+/** Upcoming flights' head: asks the FAA when a U.S. flight is near, and says when it answered. @param {{ rows: any[] }} props */
+function Delays({ rows }) {
+  const near = rows.some((r) => delaysMatter(r, Date.now()) && (r.DepCountry === 'US' || r.ArrCountry === 'US'));
+  useEffect(() => {
+    if (!near) return;
+    travelFeed('delays', library.info?.deviceId ?? '').then((a) => { DELAYS.value = { delays: Array.isArray(a?.delays) ? a.delays : [], updated: Number(a?.updated) || Date.now() }; }, () => { /* the cards say nothing then */ });
+  }, [near]);
+  if (!near || !DELAYS.value) return null;
+  return (
+    <p class="fr-hint fr-trips__credit">
+      {t('frame.flights.delayCredit', { time: new Date(DELAYS.value.updated).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) })}{' '}
+      <a href="https://nasstatus.faa.gov/" target="_blank" rel="noopener noreferrer">{t('frame.flights.faa')}</a>
+    </p>
+  );
+}
+
 /** @type {RecordTab} */
 const UPCOMING = {
   id: 'upcoming', table: 'FlightSegments', query: 'travel.flights', icon: 'plane', filter: (r) => !done(r),
@@ -113,6 +154,7 @@ const UPCOMING = {
     return [{ o: 'put', t: 'Reservations', k: v.ReservationID, v: { ReservationType: 'Flight', Status: 'Confirmed', IsPaid: 0, ...values, TrashedAt: null, CreatedAt: Date.now() } }];
   },
   sort: (a, b) => a.DepartureAt - b.DepartureAt,
+  head: (rows) => <Delays rows={rows} />,
   title: titleOf,
   meta: (r) => [
     timesOf(r),
@@ -128,6 +170,7 @@ const UPCOMING = {
     return [
       r.Status === 'Cancelled' && { text: t('frame.flights.o.Status.Cancelled'), tone: /** @type {const} */ ('bad') },
       r.Status === 'Delayed' && { text: t('frame.flights.o.Status.Delayed'), tone: /** @type {const} */ ('warn') },
+      ...delaysFor(r).slice(0, 2).map((d) => ({ text: delayWords(d), tone: d.kind === 'closed' || d.kind === 'groundStop' ? /** @type {const} */ ('bad') : /** @type {const} */ ('warn') })),
       r.Status !== 'Cancelled' && (left ? { text: t('frame.flights.inAir'), tone: /** @type {const} */ ('going') }
         : n === 0 ? { text: t('frame.flights.today'), tone: /** @type {const} */ ('going') }
           : n === 1 ? { text: t('frame.flights.tomorrow'), tone: /** @type {const} */ ('going') }
@@ -148,7 +191,7 @@ const UPCOMING = {
 
 /** @type {RecordTab} */
 const PAST = {
-  ...UPCOMING, id: 'past', icon: 'landing', addable: false, filter: done,
+  ...UPCOMING, id: 'past', icon: 'landing', addable: false, filter: done, head: undefined,
   sort: (a, b) => b.DepartureAt - a.DepartureAt,
   badges: (r) => [r.Status === 'Cancelled' && { text: t('frame.flights.o.Status.Cancelled'), tone: /** @type {const} */ ('bad') }],
   stats: (rows) => {

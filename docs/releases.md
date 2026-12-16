@@ -66,6 +66,11 @@ done, then here.
   your sites had a data breach, in red when it came after your last password change (Have I
   Been Pwned's public list, matched on your device), and checks whether a password is in known
   leaks without it ever leaving your device.
+- **Trips and Flights, before you go**: a trip that flies abroad shows the State Department's
+  travel advisory for each country (level 2 and up as a badge, with a link to the advisory). A
+  flight that leaves or lands at a U.S. airport in the next two days shows the FAA's live
+  airport delays that affect it: a ground stop for where you're going, departure delays where
+  you leave, arrival delays where you land, or a closed airport.
 - **One Add, one place**: every module page and tab has one Add button in the same spot (top
   right on a computer, the right end of its own row on a phone), saying what it adds: "Add a
   task", "Add a show", "Add an event". A page you can't add to directly adds to its module's

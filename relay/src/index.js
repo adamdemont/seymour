@@ -7,6 +7,7 @@ import { placesSearch, placesLocate, placesFind, placesOfficials, placesAbout } 
 import { weatherForecast, weatherAlerts } from './weather.js';
 import { jobsBoard } from './jobs.js';
 import { remoteJobs } from './remote-jobs.js';
+import { travelStatus } from './travel-status.js';
 import { titles, titlesRoute } from './titles.js';
 import { recalls, recallsRoute } from './recalls.js';
 import { pausedServices } from './paused.js';
@@ -348,6 +349,14 @@ async function api(request, env, ctx, url) {
       if (paused) return paused;
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'jobs'))) return slowDown();
       return remoteJobs(request, env, ctx, url);
+    }
+    // Travel (Round 2, December 16): the State Department's advisories and the FAA's airport delays, read once for everyone and cached.
+    if (url.pathname === '/api/svc/travel/advisories' || url.pathname === '/api/svc/travel/delays') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'travel', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'travel'))) return slowDown();
+      return travelStatus(request, env, ctx, url);
     }
     // US warnings for the Weather section (December 11): the National Weather Service; the same allowance as forecasts.
     if (url.pathname === '/api/svc/weather/alerts') {

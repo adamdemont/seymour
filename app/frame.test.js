@@ -547,6 +547,19 @@ function serveDist() {
       ] }));
       return;
     }
+    // Travel (Round 2): the State Department's advisories and the FAA's delays, as the relay answers them.
+    if (url.pathname === '/api/svc/travel/advisories') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'private, max-age=3600' });
+      res.end(JSON.stringify({ advisories: [{ country: 'Oman', level: 3, words: 'Reconsider Travel', updated: '2026-12-10', link: 'https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.omn.html' },
+        { country: 'Bermuda', level: 1, words: 'Exercise Normal Precautions', updated: '2026-11-30', link: null }], credit: { name: 'U.S. Department of State', url: 'https://travel.state.gov/' } }));
+      return;
+    }
+    if (url.pathname === '/api/svc/travel/delays') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'private, max-age=120' });
+      res.end(JSON.stringify({ delays: [{ airport: 'JFK', kind: 'departures', reason: 'TM Initiatives:SWAP:WX', min: '15 minutes', max: '29 minutes', trend: 'Increasing' },
+        { airport: 'JFK', kind: 'groundDelay', reason: 'wind', avg: '1 hour', max: '2 hours' }, { airport: 'SNA', kind: 'closed', reason: null, until: 'Dec 18 at 14:15 UTC.' }], updated: Date.now(), credit: { name: 'FAA', url: 'https://nasstatus.faa.gov/' } }));
+      return;
+    }
     // Remote job boards (Round 2): each board answers for "analyst"; Jobicy is down.
     if (url.pathname === '/api/svc/jobs/remote') {
       const source = url.searchParams.get('source') ?? '';
@@ -5979,6 +5992,45 @@ test('Music (December 16): an artist followed from MusicBrainz, their new and co
   await page.reload();
   await page.locator('.fr-music__new .fr-rows__row', { hasText: 'Paper Moons' }).waitFor();
   assert.equal(browsed, 1, 'kept for a day');
+  assert.deepEqual(errors, []);
+});
+
+test('Travel, Round 2 (December 16): a flight leaving tomorrow shows the FAA delays where it leaves, not the ones that only hold flights to there; its trip abroad shows the State Department advisory', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/trips', { bypassCSP: true }); // bypassed only so axe can run
+  const day = (/** @type {number} */ n) => page.evaluate((k) => { const x = new Date(); x.setDate(x.getDate() + k); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, n);
+  /** @type {string[]} */ const asked = [];
+  page.on('request', (r) => { if (r.url().includes('/api/svc/travel/')) asked.push(new URL(r.url()).pathname); });
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a trip' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a trip' });
+  await form.getByLabel(/^Trip/).fill('Muscat');
+  await form.getByLabel('First day').fill(await day(1));
+  await form.getByLabel('Last day').fill(await day(6));
+  await form.getByRole('button', { name: 'Add a trip' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Muscat' }).waitFor();
+  assert.deepEqual(asked, [], 'no flights abroad yet: nothing asked');
+  await page.goto(`${new URL(page.url()).origin}/flights`);
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a flight' }).click();
+  form = page.getByRole('dialog', { name: 'Add a flight' });
+  await form.getByLabel(/^Flight/).fill('XY 100');
+  await form.getByLabel(/^From/).fill('JFK');
+  await form.getByLabel(/^Leaves/).fill(`${await day(1)}T18:00`);
+  await form.getByLabel(/^To/).fill('MCT');
+  await form.getByLabel(/^Lands/).fill(`${await day(2)}T19:30`);
+  await form.getByRole('button', { name: 'Add a flight' }).click();
+  const flight = page.locator('.fr-records__card', { hasText: 'XY 100 · JFK to MCT' });
+  await flight.locator('.fr-badge', { hasText: 'Departures from JFK 15 minutes to 29 minutes late (weather)' }).waitFor();
+  assert.equal(await flight.locator('.fr-badge', { hasText: 'held' }).count(), 0, "JFK's ground delay holds flights to JFK, not this one");
+  await page.getByText(/Airport delays for flights in the next two days, as of/).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Flights with FAA delays'), []);
+  // The trip flies to Oman: its advisory, level 3, with the State Department's page.
+  await page.goto(`${new URL(page.url()).origin}/trips`);
+  const trip = page.locator('.fr-records__card', { hasText: 'Muscat' });
+  await trip.locator('.fr-records__badge--bad', { hasText: 'Level 3 in Oman' }).waitFor();
+  await trip.filter({ hasText: 'Oman: Level 3, Reconsider Travel' }).waitFor();
+  assert.equal(await trip.getByRole('link', { name: 'Oman travel advisory' }).getAttribute('href'), 'https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.omn.html');
+  await page.getByText('Travel advisories for the countries your trips fly to, from the').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Trips with an advisory'), []);
+  assert.deepEqual([...new Set(asked)].sort(), ['/api/svc/travel/advisories', '/api/svc/travel/delays']);
   assert.deepEqual(errors, []);
 });
 

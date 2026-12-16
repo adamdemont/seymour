@@ -2443,3 +2443,5 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-devices__pwform .fr-formfield { flex: 1 1 220px; }
 .fr-devices__checks .fr-hint { margin: 0; }
 .fr-devices__checks .fr-hint[role="status"]:empty { display: none; }
+/* Trips and Flights (Round 2): where advisories and airport delays come from, under the tabs. */
+.fr-trips__credit { margin: 0 0 10px; }

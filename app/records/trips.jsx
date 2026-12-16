@@ -5,11 +5,13 @@
 // that runs out before you're back, and the trip day by day with your plans, bookings, flights
 // and the calendar's events those days. A confirmation code keeps its last four characters only.
 
+import { signal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { today, daysBetween } from '@db/v2/records.js';
 import { RecordsScreen, day, dollars, moment } from '../RecordsScreen.jsx';
-import { useQuery } from '../library.js';
+import { library, useQuery } from '../library.js';
+import { travelFeed, tripAdvisories } from '../travel-status.js';
 import { href, route } from '../router.js';
 import { Icon } from '../Icon.jsx';
 import { useWords } from '../words.js';
@@ -59,6 +61,24 @@ const nextTripKey = (picks) => {
 };
 const TRIP = /** @type {FormField} */ ({ col: 'TripID', pick: 'travel.tripNames', label: tripLabel });
 
+/** The State Department's advisories, once asked for (only when a trip flies abroad). @type {import('@preact/signals').Signal<import('../travel-status.js').Advisory[] | null>} */
+const ADVISORIES = signal(null);
+const STATE_DEPT = 'https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html';
+/** An upcoming trip's countries with their advisories, highest level first (none until the list is here). @param {any} r */
+const advisoriesOf = (r) => (ADVISORIES.value && r.Countries && tripState(r, today()).state !== 'over' ? tripAdvisories(r.Countries, ADVISORIES.value) : []);
+const levelTone = (/** @type {number} */ n) => (n >= 3 ? bad : n === 2 ? soon : undefined);
+
+/** Upcoming trips' head: asks for the advisories when a trip flies abroad, and credits them. @param {{ rows: any[] }} props */
+function Advisories({ rows }) {
+  const abroad = rows.some((r) => r.Countries);
+  useEffect(() => {
+    if (!abroad || ADVISORIES.value) return;
+    travelFeed('advisories', library.info?.deviceId ?? '').then((a) => { ADVISORIES.value = Array.isArray(a?.advisories) ? a.advisories : []; }, () => { /* the cards say nothing then */ });
+  }, [abroad]);
+  if (!abroad || !ADVISORIES.value) return null;
+  return <p class="fr-hint fr-trips__credit">{t('frame.trips.advisoryCredit')} <a href={STATE_DEPT} target="_blank" rel="noopener noreferrer">{t('frame.trips.stateDept')}</a></p>;
+}
+
 /** @type {RecordTab} */
 const UPCOMING = {
   id: 'upcoming', table: 'Trips', query: 'travel.trips', icon: 'luggage', filter: (r) => !isPast(r, today()),
@@ -80,7 +100,11 @@ const UPCOMING = {
     r.Plans ? t('frame.trips.nPlans', { n: r.Plans }) : null,
     r.Booked != null && r.EstimatedCost != null ? t('frame.trips.bookedOf', { booked: dollars(r.Booked), of: dollars(r.EstimatedCost) })
       : r.Booked != null ? t('frame.trips.booked', { amount: dollars(r.Booked) }) : r.EstimatedCost != null ? t('frame.trips.planned', { amount: dollars(r.EstimatedCost) }) : null,
+    ...advisoriesOf(r).map((c) => (c.a ? t('frame.trips.advisory', { country: c.name, level: c.a.level, words: c.a.words }) : t('frame.trips.noAdvisory', { country: c.name }))),
   ],
+  head: (rows) => <Advisories rows={rows} />,
+  // Each country's advisory on the State Department's site.
+  links: (r) => advisoriesOf(r).map((c) => ({ href: c.a?.link ?? STATE_DEPT, text: t('frame.trips.readAdvisory', { country: c.name }), icon: 'shield' })),
   badges: (r) => {
     const s = tripState(r, today());
     const words = stateWords(r);
@@ -88,6 +112,7 @@ const UPCOMING = {
       words ? { text: words, tone: s.state === 'on' ? yes : 14 >= s.n ? going : undefined } : null,
       r.Status === 'Booked' && { text: t('frame.trips.o.Status.Booked'), tone: yes },
       r.Status === 'Planning' && { text: t('frame.trips.o.Status.Planning') },
+      ...advisoriesOf(r).filter((c) => (c.a?.level ?? 0) >= 2).slice(0, 1).map((c) => ({ text: t('frame.trips.levelIn', { level: c.a?.level ?? 0, country: c.name }), tone: levelTone(c.a?.level ?? 0) })),
     ];
   },
   meter: (r) => (r.Packing ? { value: r.Packed, max: r.Packing, tone: r.Packed === r.Packing ? yes : null, label: t('frame.trips.packedOf', { n: r.Packed, of: r.Packing }) } : null),
@@ -231,7 +256,7 @@ const PACKING = {
 
 /** @type {RecordTab} */
 const PAST = {
-  ...UPCOMING, id: 'past', icon: 'history', addable: false, filter: (r) => isPast(r, today()), actions: [], stats: undefined, meter: undefined,
+  ...UPCOMING, id: 'past', icon: 'history', addable: false, filter: (r) => isPast(r, today()), actions: [], stats: undefined, meter: undefined, head: undefined, links: undefined,
   sort: (a, b) => String(daysOf(b).start ?? '').localeCompare(String(daysOf(a).start ?? '')),
   badges: (r) => [r.Status === 'Cancelled' && { text: t('frame.trips.o.Status.Cancelled'), tone: bad }],
   meta: (r) => [

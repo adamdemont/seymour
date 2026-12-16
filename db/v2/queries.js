@@ -3606,7 +3606,10 @@ export const QUERIES = {
           AND (r.ReservationType <> 'Flight' OR EXISTS (SELECT 1 FROM FlightSegments f WHERE f.ReservationID = r.ID AND f.TrashedAt IS NULL))) AS Booked,
         (SELECT count(*) FROM ItineraryItems i WHERE i.TripID = t.ID AND i.TrashedAt IS NULL) AS Plans,
         (SELECT count(*) FROM PackingItems k WHERE k.TripID = t.ID AND k.TrashedAt IS NULL) AS Packing,
-        (SELECT count(*) FROM PackingItems k WHERE k.TripID = t.ID AND k.TrashedAt IS NULL AND k.IsPacked = 1) AS Packed
+        (SELECT count(*) FROM PackingItems k WHERE k.TripID = t.ID AND k.TrashedAt IS NULL AND k.IsPacked = 1) AS Packed,
+        -- The countries the trip flies to (outside the United States), for their travel advisories.
+        (SELECT group_concat(DISTINCT a.CountryCode) FROM FlightSegments f JOIN Reservations r ON r.ID = f.ReservationID JOIN Airports a ON a.ID = f.ArrivalAirportID
+          WHERE r.TripID = t.ID AND f.TrashedAt IS NULL AND r.TrashedAt IS NULL AND a.CountryCode IS NOT NULL AND a.CountryCode <> 'US') AS Countries
       FROM Trips t WHERE t.TrashedAt IS NULL ORDER BY t.StartDate IS NULL, t.StartDate, t.Name COLLATE NOCASE LIMIT 2000`,
     tables: ['Trips', 'Reservations', 'FlightSegments', 'ItineraryItems', 'PackingItems'],
     bind: () => [],
@@ -3653,7 +3656,7 @@ export const QUERIES = {
   'travel.flights': {
     sql: `SELECT f.Key AS key, r.Key AS ReservationID, t.Key AS TripID, t.Name AS TripName, r.ConfirmationCode, r.Cost,
         f.FlightNumber, d.Key AS DepartureAirportID, a.Key AS ArrivalAirportID, d.Code AS DepCode, d.City AS DepCity, d.Name AS DepName, d.TimeZone AS DepZone,
-        a.Code AS ArrCode, a.City AS ArrCity, a.Name AS ArrName, a.TimeZone AS ArrZone,
+        a.Code AS ArrCode, a.City AS ArrCity, a.Name AS ArrName, a.TimeZone AS ArrZone, d.CountryCode AS DepCountry, a.CountryCode AS ArrCountry,
         f.DepartureAt, f.ArrivalAt, f.DepartureTerminal, f.CabinClass, f.Seats, f.Status, f.CreatedAt
       FROM FlightSegments f JOIN Reservations r ON r.ID = f.ReservationID JOIN Airports d ON d.ID = f.DepartureAirportID JOIN Airports a ON a.ID = f.ArrivalAirportID
         LEFT JOIN Trips t ON t.ID = r.TripID AND t.TrashedAt IS NULL
