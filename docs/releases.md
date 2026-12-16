@@ -68,6 +68,12 @@ done, then here.
   thank-yous to send. Notebook keeps notes of your own, each maybe about a person, an
   organization, a place, a pet or a device. See [Gifts](../app/public/help/gifts.html) and
   [Notebook](../app/public/help/notebook.html).
+- **Lock Seymour when no one's using it**: with a passcode set, Seymour also locks while on
+  screen when nothing has been pressed, typed or scrolled for 15 minutes (choose 5, 30, an hour
+  or never in Settings, Privacy), for a computer left open.
+- **Backups you can lock**: Back up now can protect the file with a passphrase of its own. The
+  file is encrypted (Argon2id and AES-256-GCM), only that passphrase opens it, on any device,
+  and Restore asks for it.
 - **Books and Games**: what you're reading, want to read and have finished, with the page you're
   on and your stars; Look up on Open Library fills in a book's authors, year and pages, from
   your device. Games keeps what you're playing, a wishlist in release-date order, and what

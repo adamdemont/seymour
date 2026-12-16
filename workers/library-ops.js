@@ -16,7 +16,7 @@ import { COUNTED, conflictKey, differs, clash } from '../db/v2/conflicts.js';
 
 import { Clock, newDeviceId, encode } from '../sync/hlc.js';
 import { Logbook } from '../db/logbook.js';
-import { DamagedFile, NewerVersion, WrongPassphrase, lockLibrary, unlockLibrary, changePassphrase, decodeFile, removalProof, checkRemovalProof, encodeStream, decodeStream } from '../sync/codec.js';
+import { DamagedFile, NewerVersion, WrongPassphrase, lockLibrary, unlockLibrary, changePassphrase, decodeFile, removalProof, checkRemovalProof, encodeStream, decodeStream, fileKey } from '../sync/codec.js';
 import { Syncer, newProgress, openLibraryFolder, readLibraryFile, checkLibrary, writeLibraryFile, LibraryRefused, takeOverLibrary } from '../sync/syncer.js';
 import { checkAndUpgrade } from '../db/file-check.js';
 import { writeInPieces } from '../sync/folder.js';
@@ -1548,16 +1548,19 @@ export class LibraryOps {
    * sign-ins never being in the library at all), with everything made here whether it has
    * synced or not, in Seymour's file format, compressed and not encrypted. Its header says
    * when and where it was made and what's in it, so Restore can show that first.
-   * @param {{ device?: string }} [about] this device's name, for the header
+   * With a passphrase (December 16), the file is encrypted with a key made from it alone
+   * (sync/codec.js fileKey), so it opens on any device with that passphrase and nothing else.
+   * @param {{ device?: string, passphrase?: string }} [about] this device's name, for the header
    */
-  async backupOut({ device = '' } = {}) {
+  async backupOut({ device = '', passphrase = '' } = {}) {
+    const locked = passphrase ? await fileKey(passphrase) : null;
     const s = this.snapshotOut({ backup: true });
     if (!s) return { applied: false, tables: [], error: { code: 'not-here', detail: 'backups can\'t be made here' } };
     const made = this.now();
     /** @type {Uint8Array[]} */ const parts = [];
     try {
-      const header = { kind: 'backup', app: 'Seymour', made, device: String(device).slice(0, 80), version: this.version, schema: s.schema, counts: s.counts };
-      for await (const p of encodeStream(header, s.pages(), null)) parts.push(p);
+      const header = { kind: 'backup', app: 'Seymour', made, device: String(device).slice(0, 80), version: this.version, schema: s.schema, counts: s.counts, ...(locked ? { kdf: locked.kdf } : {}) };
+      for await (const p of encodeStream(header, s.pages(), locked?.key ?? null)) parts.push(p);
     } finally { s.close(); }
     this.ensureOpen();
     this.tx(() => {
@@ -1565,7 +1568,7 @@ export class LibraryOps {
       this.setState('lastBackupFile', made); // a file kept elsewhere, which outlives the cloud folder (syncDeleteFolder)
       this.log.event('backup.made', { size: parts.reduce((n, p) => n + p.length, 0) });
     });
-    return { applied: true, tables: ['SyncState', 'Logs'], made, counts: s.counts, blob: new Blob(/** @type {BlobPart[]} */ (parts), { type: 'application/octet-stream' }) };
+    return { applied: true, tables: ['SyncState', 'Logs'], made, counts: s.counts, locked: Boolean(locked), blob: new Blob(/** @type {BlobPart[]} */ (parts), { type: 'application/octet-stream' }) };
   }
 
   /**
@@ -1580,7 +1583,7 @@ export class LibraryOps {
       if (header.kind !== 'backup' || header.app !== 'Seymour') return { backup: null, error: { code: 'not-backup', detail: String(header.kind) } };
       if (Number(header.schema) > this.schema()) return { backup: null, error: { code: 'newer-backup', detail: String(header.version ?? '') } };
       const c = header.counts ?? {};
-      return { backup: { made: Number(header.made) || 0, device: String(header.device ?? '').slice(0, 80), counts: { sources: Number(c.sources) || 0, items: Number(c.items) || 0, favorites: Number(c.favorites) || 0, tasks: Number(c.tasks) || 0, journal: Number(c.journal) || 0 } } };
+      return { backup: { made: Number(header.made) || 0, device: String(header.device ?? '').slice(0, 80), locked: Boolean(header.kdf), counts: { sources: Number(c.sources) || 0, items: Number(c.items) || 0, favorites: Number(c.favorites) || 0, tasks: Number(c.tasks) || 0, journal: Number(c.journal) || 0 } } };
     } catch (e) {
       return { backup: null, error: { code: 'not-backup', detail: String(/** @type {any} */ (e)?.message ?? e).slice(0, 200) } };
     }
@@ -1595,28 +1598,34 @@ export class LibraryOps {
    * from the restored one, or joins one already there. On one that syncs, the place is
    * needed: the cloud's library becomes the restored one, on every device (restoreHere).
    * @param {Blob} file @param {import('../sync/folder.js').Place | null} [place] where the library syncs, if it does
+   * @param {string} [passphrase] for a file locked with its own passphrase
    */
-  async restoreBackup(file, place = null) {
+  async restoreBackup(file, place = null, passphrase = '') {
     const config = this.syncConfig();
     if (config) {
       if (!place) return { applied: false, tables: [], error: { code: 'connected', detail: '' } };
-      return this.withLibrary(place, (folder, info) => this.restoreHere(file, { folder, info, config }));
+      return this.withLibrary(place, (folder, info) => this.restoreHere(file, { folder, info, config }, passphrase));
     }
-    return this.restoreHere(file);
+    return this.restoreHere(file, undefined, passphrase);
   }
 
   /**
    * Restore's work: the file checked and put in place; then, for a library that syncs, the
    * cloud's library becomes the restored one, one epoch on (sync/syncer.js takeOverLibrary),
    * and every other device starts again from it at its next sync.
-   * @param {Blob} file @param {{ folder: import('../sync/folder.js').LibraryFolder, info: any, config: any }} [cloud]
+   * @param {Blob} file @param {{ folder: import('../sync/folder.js').LibraryFolder, info: any, config: any }} [cloud] @param {string} [passphrase]
    */
-  async restoreHere(file, cloud) {
+  async restoreHere(file, cloud, passphrase = '') {
+    let ownLock = false;
     try {
       const { header, bytes } = await decodeStream(chunksOf(file));
       if (header.kind !== 'backup' || header.app !== 'Seymour') throw new DamagedFile('not a Seymour backup');
-      // An automatic backup of a library with a passphrase is locked with its key (cloudBackups).
-      const key = header.encryption === 'aes-256-gcm-stream' ? await this.keys.get(String(header.library ?? cloud?.info.id ?? '')) : null;
+      // A file locked with its own passphrase (Back up now); an automatic backup of a library
+      // with a passphrase is locked with the library's key (cloudBackups).
+      ownLock = Boolean(header.kdf);
+      if (ownLock && !passphrase) return { applied: false, tables: [], error: { code: 'needs-passphrase', detail: '' } };
+      const key = ownLock ? (await fileKey(passphrase, header.kdf)).key
+        : header.encryption === 'aes-256-gcm-stream' ? await this.keys.get(String(header.library ?? cloud?.info.id ?? '')) : null;
       const name = await this.snapshotIn(bytes(key));
       this.ensureOpen();
       this.replaceLibrary(name, { fresh: true });
@@ -1634,7 +1643,9 @@ export class LibraryOps {
     } catch (e) {
       if (this.closed) return { applied: false, tables: [] };
       const err = /** @type {any} */ (e);
-      const code = err?.name === 'NewerVersion' ? 'newer-backup' : err?.name === 'DamagedFile' || err?.name === 'WrongPassphrase' ? 'damaged-backup' : 'unreadable';
+      // A wrong passphrase and a damaged file look the same to the cipher: said as either.
+      const code = err?.name === 'NewerVersion' ? 'newer-backup' : ownLock && (err?.name === 'DamagedFile' || err?.name === 'WrongPassphrase') ? 'wrong-passphrase'
+        : err?.name === 'DamagedFile' || err?.name === 'WrongPassphrase' ? 'damaged-backup' : 'unreadable';
       return { applied: false, tables: [], error: { code, detail: String(err?.message ?? err).slice(0, 300) } };
     }
   }

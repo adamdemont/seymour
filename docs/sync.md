@@ -492,7 +492,16 @@ library as one file, made whether it has synced or not. Restoring one on a devic
 doesn't sync replaces its library, and the device starts again as one that never synced.
 On a device that syncs it replaces the library on every device, since a restore can't be
 merged in as changes: a row deleted since the backup can never be put back under its key
-(rule 1 of [Merging](#merging)). So the library starts a new **epoch**:
+(rule 1 of [Merging](#merging)). So the library starts a new **epoch** (below).
+
+A downloaded backup can be **locked with a passphrase of its own** (December 16): the file's
+key is Argon2id of that passphrase with a random salt, whose settings and salt are in the
+file's header (authenticated with every piece, as for any streamed file), and the pieces are
+AES-256-GCM as a locked library's are. Nothing else opens it: not the library's key, not
+Seymour. Restore asks for the passphrase; a wrong one and a damaged file are the same to the
+cipher, so both are refused whole and said as either.
+
+The new epoch:
 
 - **The device that restores** checks the file and puts it in place first (nothing in the
   cloud changes if that fails). Then `library.json` gets `epoch` one higher and

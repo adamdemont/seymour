@@ -10402,6 +10402,35 @@ test('Lock Seymour (0.19): a passcode set in Settings, Privacy is asked for when
   await context.close();
 });
 
+test('Lock Seymour, unused (December 16): on screen with nothing pressed for the time chosen, it locks; using it keeps it open; Never turns that off', { skip, timeout: 90_000 }, async () => {
+  const { context, errors } = await open('/');
+  const { makeRecord } = await import('../core/passcode.js');
+  const record = { ...(await makeRecord('2468', 60, 1000)), idle: 5 };
+  const page = await context.newPage();
+  await page.clock.install();
+  await page.addInitScript((r) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('seymour.lock', r); sessionStorage.setItem('seeded', '1'); } }, JSON.stringify(record));
+  await page.goto(`${served.origin}/settings/privacy`);
+  const unlock = async () => {
+    await page.locator('#fr-lock input[type="password"]').fill('2468');
+    await page.keyboard.press('Enter');
+    await page.locator('#fr-lock').waitFor({ state: 'detached' });
+  };
+  await unlock();
+  assert.equal(await page.locator('#fr-lock-idle').inputValue(), '5');
+  // Used now and then: it stays open.
+  for (let i = 0; i < 3; i += 1) { await page.clock.runFor(3 * 60_000); await page.mouse.wheel(0, 40); }
+  assert.equal(await page.locator('#fr-lock').count(), 0, 'used every 3 minutes: still open');
+  // Left alone for 5 minutes: locked.
+  await page.clock.runFor(5 * 60_000 + 30_000);
+  await page.locator('#fr-lock').waitFor();
+  await unlock();
+  await page.selectOption('#fr-lock-idle', '0');
+  await page.clock.runFor(90 * 60_000);
+  assert.equal(await page.locator('#fr-lock').count(), 0, 'Never: it stays open');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Rebinding keys (0.15.3): Settings, Keyboard changes a key; one already used or kept for something else is refused; Esc keeps it; the list and the ? sheet follow; every key as it comes again', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/settings/keyboard');
   const seed = await seedChanges();
@@ -11160,6 +11189,47 @@ test('Backup: Back up now shows what the file holds and downloads it; Last backu
   assert.deepEqual(await axeFinds(page, 'Restore'), []);
   await page.locator('dialog[open] button', { hasText: 'Replace this library' }).click();
   await page.waitForSelector('text=Library restored from the backup');
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => Boolean(r)), seed.keys.a1);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Backup with a passphrase (December 16): Back up now, protected, downloads an encrypted file; Restore asks for its passphrase, refuses a wrong one, and puts the library back', { skip, timeout: 150_000 }, async () => {
+  const { page, context, errors } = await open('/settings/io', { bypassCSP: true });
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.locator('button', { hasText: 'Back up now' }).click();
+  await page.waitForSelector('dialog[open] .fr-sync-there:has-text("Seymour backup")');
+  const sheet = page.locator('dialog[open]');
+  await sheet.getByLabel('Protect it with a passphrase').check();
+  await sheet.getByText(/only it opens the file/).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Back up now, protected'), []);
+  await sheet.getByLabel('Passphrase', { exact: true }).fill('short');
+  await sheet.getByLabel('The same again').fill('short');
+  await sheet.getByRole('button', { name: 'Download' }).click();
+  await sheet.locator('[role="alert"]', { hasText: 'At least 10 characters, please.' }).waitFor();
+  await sheet.getByLabel('Passphrase', { exact: true }).fill('lantern harbor 42');
+  await sheet.getByLabel('The same again').fill('lantern harbor 42');
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), sheet.getByRole('button', { name: 'Download' }).click()]);
+  const saved = join(tmpdir(), `seymour-locked-${Date.now()}.seymour`);
+  await file.saveAs(saved);
+  await page.waitForSelector('text=Encrypted backup saved to your downloads');
+  const head = readFileSync(saved).subarray(0, 700).toString('utf8');
+  assert.ok(head.includes('aes-256-gcm-stream') && head.includes('argon2id') && !head.includes('lantern'), 'encrypted, and the passphrase isn’t in it');
+
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'del', t: 'Posts', k }]), seed.keys.a1);
+  await page.locator('button', { hasText: 'Restore…' }).click();
+  await page.locator('dialog[open] input[type="file"]').setInputFiles(saved);
+  await page.waitForSelector('dialog[open] h2:has-text("Restore this backup?")');
+  const replace = page.locator('dialog[open] button', { hasText: 'Replace this library' });
+  assert.equal(await replace.isDisabled(), true, 'no passphrase yet');
+  await page.locator('dialog[open]').getByLabel('This backup’s passphrase').fill('lantern harbor 41');
+  await replace.click();
+  await page.locator('dialog[open] [role="alert"]', { hasText: 'That passphrase doesn’t open this backup' }).waitFor({ timeout: 60_000 });
+  assert.deepEqual(await axeFinds(page, 'Restore, protected'), []);
+  await page.locator('dialog[open]').getByLabel('This backup’s passphrase').fill('lantern harbor 42');
+  await replace.click();
+  await page.waitForSelector('text=Library restored from the backup', { timeout: 60_000 });
   await until(page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => Boolean(r)), seed.keys.a1);
   assert.deepEqual(errors, []);
   await context.close();
