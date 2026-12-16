@@ -515,6 +515,32 @@ export interface FeedsRow {
   BackCatalogCursor: string | null;
 }
 
+/** FoodLog. Nutrition = the food's nutrients × Servings. */
+export interface FoodLogRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** Links to Recipes. */
+  RecipeID: number | null;
+  Name: string;
+  /** Options: Breakfast, Lunch, Dinner, Snack. */
+  MealType: string | null;
+  /** UTC milliseconds since 1970. */
+  EatenAt: number;
+  Servings: number;
+  /** When nothing is linked. */
+  Calories: number | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** FuelLogs. Fill-ups and charges. */
 export interface FuelLogsRow {
   ID: number;
@@ -988,6 +1014,25 @@ export interface MaintenanceSchedulesRow {
   UpdatedAt: number;
 }
 
+/** MealPlans. */
+export interface MealPlansRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** e.g. Week of Jan 5. */
+  Name: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  StartDate: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  EndDate: string;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** MedicalConditions. Including allergies and injuries. */
 export interface MedicalConditionsRow {
   ID: number;
@@ -1171,6 +1216,29 @@ export interface OrganizationsRow {
   OrganizationType: string | null;
   /** Page address. Never changes once published. */
   Slug: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** PantryItems. What's on hand. */
+export interface PantryItemsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  Quantity: number | null;
+  Unit: string | null;
+  /** Options: Pantry, Fridge, Freezer, Spice Rack, Other. */
+  Location: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  PurchasedDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ExpirationDate: string | null;
+  LowStockThreshold: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1480,6 +1548,31 @@ export interface PetsRow {
   DeathDate: string | null;
   MicrochipID: string | null;
   PhotoImageURL: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** PlannedMeals. */
+export interface PlannedMealsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to MealPlans. */
+  MealPlanID: number;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  MealDate: string;
+  /** Options: Breakfast, Lunch, Dinner, Snack. */
+  MealType: string;
+  /** Links to Recipes. */
+  RecipeID: number | null;
+  /** Free text, e.g. "Leftovers". */
+  Name: string | null;
+  Servings: number | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -1829,6 +1922,51 @@ export interface RecallsRow {
   UpdatedAt: number;
 }
 
+/** RecipeIngredients. Deleted with the recipe. */
+export interface RecipeIngredientsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Recipes. */
+  RecipeID: number;
+  /** As written. */
+  Name: string;
+  Quantity: number | null;
+  Unit: string | null;
+  /** e.g. finely chopped. */
+  Notes: string | null;
+  SortOrder: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Recipes. */
+export interface RecipesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  Description: string | null;
+  /** Options: Breakfast, Lunch, Dinner, Snack, Side, Dessert, Beverage. */
+  MealType: string | null;
+  Servings: number | null;
+  PrepMinutes: number | null;
+  CookMinutes: number | null;
+  Instructions: string | null;
+  SourceURL: string | null;
+  ImageURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** RecordLinks. Links between any two records in an app (a job at a company, a feed for that company, an article about a place). WorkRelations and ArticleRelations stay for links inside their own tables. */
 export interface RecordLinksRow {
   ID: number;
@@ -2048,6 +2186,47 @@ export interface SettingsRow {
   SettingKey: string;
   /** Converted by DataType. */
   SettingValue: string;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** ShoppingListItems. */
+export interface ShoppingListItemsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to ShoppingLists. */
+  ShoppingListID: number;
+  Name: string;
+  Quantity: number | null;
+  Unit: string | null;
+  Aisle: string | null;
+  /** 0 or 1. */
+  IsChecked: number;
+  EstimatedPrice: number | null;
+  SortOrder: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** ShoppingLists. */
+export interface ShoppingListsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  /** Links to MealPlans. */
+  MealPlanID: number | null;
+  /** Options: Active, Completed, Archived. */
+  Status: string;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
   /** UTC milliseconds since 1970. */
@@ -2825,6 +3004,7 @@ export interface Tables {
   EventDetails: EventDetailsRow;
   FeedTags: FeedTagsRow;
   Feeds: FeedsRow;
+  FoodLog: FoodLogRow;
   FuelLogs: FuelLogsRow;
   Gardens: GardensRow;
   Goals: GoalsRow;
@@ -2849,6 +3029,7 @@ export interface Tables {
   Logs: LogsRow;
   MaintenanceLogs: MaintenanceLogsRow;
   MaintenanceSchedules: MaintenanceSchedulesRow;
+  MealPlans: MealPlansRow;
   MedicalConditions: MedicalConditionsRow;
   MedicationDoses: MedicationDosesRow;
   Medications: MedicationsRow;
@@ -2857,6 +3038,7 @@ export interface Tables {
   OdometerReadings: OdometerReadingsRow;
   OfflineCopies: OfflineCopiesRow;
   Organizations: OrganizationsRow;
+  PantryItems: PantryItemsRow;
   People: PeopleRow;
   PersonCertifications: PersonCertificationsRow;
   PersonCourses: PersonCoursesRow;
@@ -2868,6 +3050,7 @@ export interface Tables {
   PersonSkills: PersonSkillsRow;
   PersonWorks: PersonWorksRow;
   Pets: PetsRow;
+  PlannedMeals: PlannedMealsRow;
   PlantCareLogs: PlantCareLogsRow;
   PlantCareSchedules: PlantCareSchedulesRow;
   PlantSpecies: PlantSpeciesRow;
@@ -2884,6 +3067,8 @@ export interface Tables {
   ProjectTrips: ProjectTripsRow;
   Projects: ProjectsRow;
   Recalls: RecallsRow;
+  RecipeIngredients: RecipeIngredientsRow;
+  Recipes: RecipesRow;
   RecordLinks: RecordLinksRow;
   RecordTopics: RecordTopicsRow;
   RecurringTransactions: RecurringTransactionsRow;
@@ -2893,6 +3078,8 @@ export interface Tables {
   ServiceRecords: ServiceRecordsRow;
   ServiceReminders: ServiceRemindersRow;
   Settings: SettingsRow;
+  ShoppingListItems: ShoppingListItemsRow;
+  ShoppingLists: ShoppingListsRow;
   Skills: SkillsRow;
   SleepLog: SleepLogRow;
   SyncApplied: SyncAppliedRow;

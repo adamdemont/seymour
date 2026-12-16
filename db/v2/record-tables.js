@@ -77,5 +77,34 @@ export const TABLES = {
   SleepLog: { name: 'SleepEnd', fields: {
     SleepStart: DT, SleepEnd: { ...DT, required: true }, Quality: W(1, 5), Notes: L(1000),
   } },
+  // Recipes, Groceries and Meals (Food)
+  Recipes: { name: 'Name', fields: {
+    Name: T(200, { required: true }), Description: L(2000), MealType: C(['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Side', 'Dessert', 'Beverage']), Servings: N(0, 1000),
+    PrepMinutes: W(0, 10000), CookMinutes: W(0, 10000), Instructions: L(20000), SourceURL: U,
+  } },
+  RecipeIngredients: { name: 'Name', fields: {
+    RecipeID: R('Recipes', { required: true }), Name: T(200, { required: true }), SortOrder: { ...W(0, 10000), required: true },
+  } },
+  MealPlans: { name: 'Name', fields: {
+    Name: T(200, { required: true }), StartDate: { ...P, required: true }, EndDate: { ...P, required: true },
+  } },
+  PlannedMeals: { name: 'Name', fields: {
+    MealPlanID: R('MealPlans', { required: true }), MealDate: { ...D, required: true }, MealType: C(['Breakfast', 'Lunch', 'Dinner', 'Snack'], { required: true }),
+    RecipeID: R('Recipes'), Name: T(200), Servings: N(0, 1000), Notes: L(1000),
+  } },
+  PantryItems: { name: 'Name', fields: {
+    Name: T(200, { required: true }), Quantity: N(0, 100000), Unit: T(40), Location: C(['Pantry', 'Fridge', 'Freezer', 'Spice Rack', 'Other']),
+    PurchasedDate: P, ExpirationDate: D, LowStockThreshold: N(0, 100000),
+  } },
+  ShoppingLists: { name: 'Name', fields: {
+    Name: T(200, { required: true }), Status: C(['Active', 'Completed', 'Archived'], { required: true }),
+  } },
+  ShoppingListItems: { name: 'Name', fields: {
+    ShoppingListID: R('ShoppingLists', { required: true }), Name: T(200, { required: true }), Quantity: N(0, 100000), Unit: T(40), Aisle: T(60), IsChecked: B, SortOrder: W(0, 1000000),
+  } },
+  FoodLog: { name: 'Name', fields: {
+    RecipeID: R('Recipes'), Name: T(200, { required: true }), MealType: C(['Breakfast', 'Lunch', 'Dinner', 'Snack']), EatenAt: { ...DT, required: true },
+    Servings: { ...N(0, 100), required: true }, Calories: W(0, 20000), Notes: L(1000),
+  } },
 };
 

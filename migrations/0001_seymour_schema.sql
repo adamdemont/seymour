@@ -2566,4 +2566,123 @@ CREATE TABLE IF NOT EXISTS SleepLog (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS SleepLogByEnd ON SleepLog (SleepEnd);
 
-PRAGMA user_version = 21;
+-------------------------------------------------------------------------------- Recipes, Groceries and Meals (Food)
+
+-- Recipes, Groceries and Meals (December 16): recipes with their ingredients (one row a line, as
+-- written), meals planned by day, what's on hand, one shopping list, and what you ate (commons
+-- 1.22.1 Recipes, RecipeIngredients, MealPlans, PlannedMeals, PantryItems, ShoppingLists,
+-- ShoppingListItems, FoodLog). Planned meals sit in a plan for their year, made as needed. A
+-- recipe named in a form is made then, keyed by its name. FoodLog rows with no PersonID are yours.
+CREATE TABLE IF NOT EXISTS Recipes (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- recipe:<name>
+  Name TEXT NOT NULL,
+  Description TEXT,
+  MealType TEXT CHECK (MealType IS NULL OR MealType IN ('Breakfast', 'Lunch', 'Dinner', 'Snack', 'Side', 'Dessert', 'Beverage')),
+  Servings REAL,
+  PrepMinutes INTEGER,
+  CookMinutes INTEGER,
+  Instructions TEXT,
+  SourceURL TEXT,
+  ImageURL TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS RecipeIngredients (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- <recipe key>#<line>
+  RecipeID INTEGER NOT NULL REFERENCES Recipes (ID) ON DELETE CASCADE,
+  Name TEXT NOT NULL,
+  Quantity REAL,
+  Unit TEXT,
+  Notes TEXT,
+  SortOrder INTEGER NOT NULL,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS MealPlans (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- mealplan:<year>
+  Name TEXT NOT NULL,
+  StartDate TEXT NOT NULL CHECK (StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  EndDate TEXT NOT NULL CHECK (EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS PlannedMeals (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  MealPlanID INTEGER NOT NULL REFERENCES MealPlans (ID) ON DELETE CASCADE,
+  MealDate TEXT NOT NULL CHECK (MealDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  MealType TEXT NOT NULL CHECK (MealType IN ('Breakfast', 'Lunch', 'Dinner', 'Snack')),
+  RecipeID INTEGER REFERENCES Recipes (ID) ON DELETE SET NULL,
+  Name TEXT,
+  Servings REAL,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS PantryItems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Quantity REAL,
+  Unit TEXT,
+  Location TEXT CHECK (Location IS NULL OR Location IN ('Pantry', 'Fridge', 'Freezer', 'Spice Rack', 'Other')),
+  PurchasedDate TEXT CHECK (PurchasedDate IS NULL OR PurchasedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ExpirationDate TEXT CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  LowStockThreshold REAL,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ShoppingLists (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- shopping:list, the one list
+  Name TEXT NOT NULL,
+  MealPlanID INTEGER REFERENCES MealPlans (ID) ON DELETE SET NULL,
+  Status TEXT NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Completed', 'Archived')),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ShoppingListItems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  ShoppingListID INTEGER NOT NULL REFERENCES ShoppingLists (ID) ON DELETE CASCADE,
+  Name TEXT NOT NULL,
+  Quantity REAL,
+  Unit TEXT,
+  Aisle TEXT,
+  IsChecked INTEGER NOT NULL DEFAULT 0 CHECK (IsChecked IN (0, 1)),
+  EstimatedPrice REAL,
+  SortOrder INTEGER,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS FoodLog (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  RecipeID INTEGER REFERENCES Recipes (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  MealType TEXT CHECK (MealType IS NULL OR MealType IN ('Breakfast', 'Lunch', 'Dinner', 'Snack')),
+  EatenAt INTEGER NOT NULL,        -- UTC milliseconds
+  Servings REAL NOT NULL DEFAULT 1,
+  Calories INTEGER,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS RecipeIngredientsByRecipe ON RecipeIngredients (RecipeID, SortOrder);
+CREATE INDEX IF NOT EXISTS PlannedMealsByDate ON PlannedMeals (MealDate);
+CREATE INDEX IF NOT EXISTS ShoppingListItemsByList ON ShoppingListItems (ShoppingListID);
+CREATE INDEX IF NOT EXISTS FoodLogByEaten ON FoodLog (EatenAt);
+
+PRAGMA user_version = 22;

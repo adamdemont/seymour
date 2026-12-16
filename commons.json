@@ -165,6 +165,20 @@
         "UserID"
       ]
     },
+    "FoodLog": {
+      "group": "health",
+      "hash": "2ed6e87c133cc8d3",
+      "omitted": [
+        "UserID",
+        "FoodID",
+        "EstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "FuelLogs": {
       "group": "vehicles",
       "hash": "721236f11c46688c",
@@ -316,6 +330,18 @@
         "msTimes": true
       }
     },
+    "MealPlans": {
+      "group": "meal-planning",
+      "hash": "0237a5236060ab4f",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "MedicalConditions": {
       "group": "health",
       "hash": "e69fef4bd6a8d26c",
@@ -376,6 +402,19 @@
       "hash": "ff6042b6851ea271",
       "omitted": [
         "IndustryID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PantryItems": {
+      "group": "meal-planning",
+      "hash": "7a5a50a936c4186f",
+      "omitted": [
+        "UserID",
+        "FoodID"
       ],
       "options": {
         "keys": true,
@@ -493,6 +532,18 @@
         "msTimes": true
       }
     },
+    "PlannedMeals": {
+      "group": "meal-planning",
+      "hash": "fc20a5c2f7cd48d2",
+      "omitted": [
+        "FoodID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "PlantCareLogs": {
       "group": "garden",
       "hash": "1813e45d1b7b92a9",
@@ -576,6 +627,31 @@
         "msTimes": true
       }
     },
+    "RecipeIngredients": {
+      "group": "food",
+      "hash": "bff423d55ba5e9aa",
+      "omitted": [
+        "FoodID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Recipes": {
+      "group": "food",
+      "hash": "10536568ef2c74b0",
+      "omitted": [
+        "UserID",
+        "CuisineID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "RecordLinks": {
       "group": "content",
       "hash": "6cf60c72220aaa6d",
@@ -653,6 +729,31 @@
       "group": "core",
       "hash": "5db23eeba84ef1bb",
       "omitted": []
+    },
+    "ShoppingListItems": {
+      "group": "meal-planning",
+      "hash": "666e0ba83f5be7d0",
+      "omitted": [
+        "FoodID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "ShoppingLists": {
+      "group": "meal-planning",
+      "hash": "7630f65d1ae5571a",
+      "omitted": [
+        "UserID",
+        "EstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "Skills": {
       "group": "education",

@@ -389,6 +389,13 @@ sync, so it clears everywhere.
   blood pressure reading's diastolic row is keyed `<systolic key>:dia`). Your own appointments are `Appointments` with no pet.
   Fitness (commons): `Workouts` (`Workouts.WorkoutType`, `Workouts.StartedAt`, `Workouts.DurationMinutes`, `Workouts.DistanceMiles`)
   and `SleepLog` (`SleepLog.SleepStart`, `SleepLog.SleepEnd`, `SleepLog.Quality`). Rows with no `PersonID` (and no `PetID`) are yours.
+  Recipes, Groceries and Meals (commons): `Recipes` (`Recipes.Name`, `Recipes.Instructions`) keep their ingredients as
+  `RecipeIngredients`, one row a line as written (`RecipeIngredients.Name`, `RecipeIngredients.SortOrder`, keyed `<recipe key>#<line>`);
+  `PlannedMeals` (`PlannedMeals.MealDate`, `PlannedMeals.MealType`, `PlannedMeals.RecipeID` or `PlannedMeals.Name`) sit in a
+  `MealPlans` row for their year (keyed `mealplan:<year>`). One `ShoppingLists` row (keyed `shopping:list`) holds
+  `ShoppingListItems` (`ShoppingListItems.IsChecked`, `ShoppingListItems.Aisle`); checked items put away become `PantryItems`
+  (`PantryItems.ExpirationDate`, `PantryItems.LowStockThreshold`). `FoodLog` (`FoodLog.Name`, `FoodLog.EatenAt`, `FoodLog.RecipeID`)
+  is what you ate; a planned meal eaten is keyed `<planned meal key>@ate`.
 - `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
   `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).

@@ -8,7 +8,7 @@ done, then here.
 
 - **Modules**, in one-word groups from Career to Travel: turn on only the ones you want in
   Modules. New ones: Documents, Lists, Résumé, Schools, Courses, Contacts, Bills, Vehicles,
-  Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections, Garden, Medical and Fitness. Each keeps its rows on your devices and syncs them like
+  Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections, Garden, Medical, Fitness, Recipes, Groceries and Meals. Each keeps its rows on your devices and syncs them like
   everything else.
 - **Watchlist** replaces Movies and shows: series and their episodes come from TVmaze and
   movies and their release dates from Wikidata, with no key and no pictures loaded from
@@ -45,6 +45,12 @@ done, then here.
   Seymour shows what you wrote and never rates a reading. See [Medical](../app/public/help/medical.html).
 - **Fitness**: workouts with pace per mile, and sleep with your average night. **Again** logs
   a routine workout in a tap. See [Fitness](../app/public/help/fitness.html).
+- **Recipes, Groceries and Meals**: keep recipes with their ingredients, plan meals by day,
+  and put a meal's or the whole week's ingredients on one shopping list. Check things off in the
+  store, then put the cart away in the pantry in one tap; the pantry marks what to use up soon
+  and what's running low. Log what you ate, from a recipe or in a few words. See
+  [Recipes](../app/public/help/recipes.html), [Groceries](../app/public/help/groceries.html) and
+  [Meals](../app/public/help/meals.html).
 - **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance,
   Watchlist and Recalls' Belongings have a Table view beside their tabs. Click values to change them, then click
   anywhere outside the table to save them all, with Undo. See

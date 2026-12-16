@@ -45,6 +45,9 @@ const CollectionsScreen = lazyScreen(() => import('./records/collections.jsx').t
 const GardenScreen = lazyScreen(() => import('./records/garden.jsx').then((m) => m.GardenScreen), ['garden']);
 const MedicalScreen = lazyScreen(() => import('./records/medical.jsx').then((m) => m.MedicalScreen), ['medical']);
 const FitnessScreen = lazyScreen(() => import('./records/fitness.jsx').then((m) => m.FitnessScreen), ['fitness']);
+const RecipesScreen = lazyScreen(() => import('./records/recipes.jsx').then((m) => m.RecipesScreen), ['recipes']);
+const GroceriesScreen = lazyScreen(() => import('./records/groceries.jsx').then((m) => m.GroceriesScreen), ['groceries']);
+const MealsScreen = lazyScreen(() => import('./records/meals.jsx').then((m) => m.MealsScreen), ['meals']);
 const PetsScreen = lazyScreen(() => import('./records/pets.jsx').then((m) => m.PetsScreen), ['pets']);
 const UpdatesScreen = lazyScreen(() => import('./screens/Updates.jsx').then((m) => m.UpdatesScreen), ['updates']);
 const CivicScreen = lazyScreen(() => import('./screens/Civic.jsx').then((m) => m.CivicScreen), ['civic']);
@@ -285,7 +288,9 @@ function SectionOff({ id }) {
 
 function Screen() {
   const off = sectionOfScreen(route.value.screen, route.value.params);
-  if (off && !isOn(off)) return <SectionOff id={off} />;
+  // Until the library's settings are read, a section that starts off can't be told apart from one you turned on:
+  // wait (a blank moment) rather than say "switched off", whose Switch it on would then write a list missing the others.
+  if (off && !isOn(off)) return loaded.value ? <SectionOff id={off} /> : <div class="fr-screen" aria-busy="true" />;
   switch (route.value.screen) {
     case 'feedback': return <FeedbackRoute />;
     case 'more': return <MoreScreen />;
@@ -322,6 +327,9 @@ function Screen() {
     case 'civic': return <CivicScreen />;
     case 'updates': return <UpdatesScreen />;
     case 'pets': return <PetsScreen />;
+    case 'meals': return <MealsScreen />;
+    case 'groceries': return <GroceriesScreen />;
+    case 'recipes': return <RecipesScreen />;
     case 'fitness': return <FitnessScreen />;
     case 'medical': return <MedicalScreen />;
     case 'garden': return <GardenScreen />;

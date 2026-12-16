@@ -34,6 +34,9 @@ export const SECTIONS = [
   { id: 'garden', key: '' },
   { id: 'medical', key: '' },
   { id: 'fitness', key: '' },
+  { id: 'recipes', key: '' },
+  { id: 'groceries', key: '' },
+  { id: 'meals', key: '' },
   { id: 'articles', key: 'a', content: true, v2: 'Articles' },
   { id: 'events', key: 'e', content: true, v2: 'Events' },
   { id: 'forums', key: 'f', content: true, v2: 'Forums' },
@@ -67,13 +70,13 @@ export function moved(/** @type {string[]} */ order, /** @type {string} */ id, /
  * Runbook, decided November 29): every one but Home, Search, Saved and Settings, which the
  * rest lean on. Off means hidden and quiet; what's in it is kept until you delete it.
  */
-export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'maintenance', 'watchlist', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', ...CONTENT];
+export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'maintenance', 'watchlist', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', ...CONTENT];
 
 /**
  * Sections that start off and are turned on (Weather, December 11: new sections never just
  * appear for people already using Seymour). The synced sections.on list holds the ones turned on.
  */
-export const OPT_IN = ['weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'maintenance', 'watchlist', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness'];
+export const OPT_IN = ['weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'maintenance', 'watchlist', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals'];
 
 /** The ids in `ids` that are on, given the synced lists of those switched off and of those turned on. @param {string[]} ids @param {unknown} off @param {unknown} [on] */
 export function onOnly(ids, off, on = []) {
@@ -109,5 +112,8 @@ export function sectionOfScreen(screen, params) {
   if (screen === 'garden') return 'garden';
   if (screen === 'medical') return 'medical';
   if (screen === 'fitness') return 'fitness';
+  if (screen === 'recipes') return 'recipes';
+  if (screen === 'groceries') return 'groceries';
+  if (screen === 'meals') return 'meals';
   return null;
 }

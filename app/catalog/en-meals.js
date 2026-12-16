@@ -1,0 +1,38 @@
+// Seymour's words, English (US): Meals (Food; modules redesign, December 16), loaded with its
+// screen (app/words.js). Commons FoodLog.
+
+/** @type {Record<string, import('../../core/catalog.js').Entry>} */
+export default {
+  'frame.meals.sub': { zero: 'Nothing logged today yet.', one: '1 meal logged today.', other: '{n} meals logged today.' },
+  'frame.meals.subEmpty': 'A simple log of what you eat, to notice patterns. No counting unless you want it.',
+  'frame.meals.tab.log': 'Log',
+  'frame.meals.add.log': 'Log a meal',
+  'frame.meals.edit.log': 'Change meal',
+  'frame.meals.empty.log.title': 'Nothing logged yet',
+  'frame.meals.empty.log.text': 'Log what you eat in a few words, or pick one of your recipes. “Ate it” in Recipes logs a planned meal here.',
+  'frame.meals.f.Name': 'What you ate',
+  'frame.meals.f.Name.hint': 'A few words, such as Oatmeal and a banana. Or pick a recipe below.',
+  'frame.meals.f.RecipeID': 'From a recipe',
+  'frame.meals.f.RecipeID.hint': 'If it was one of your recipes.',
+  'frame.meals.f.MealType': 'Meal',
+  'frame.meals.f.EatenAt': 'When',
+  'frame.meals.f.Servings': 'Servings',
+  'frame.meals.f.Servings.hint': 'How much of the recipe, if it was one.',
+  'frame.meals.f.Calories': 'Calories',
+  'frame.meals.f.Calories.hint': 'Only if you want to count them.',
+  'frame.meals.f.Notes': 'Notes',
+  'frame.meals.o.MealType.Breakfast': 'Breakfast',
+  'frame.meals.o.MealType.Lunch': 'Lunch',
+  'frame.meals.o.MealType.Dinner': 'Dinner',
+  'frame.meals.o.MealType.Snack': 'Snack',
+  'frame.meals.servings': '{n} servings',
+  'frame.meals.calories': '{n} calories',
+  'frame.meals.fromRecipe': 'From your recipes',
+  'frame.meals.again': 'Again',
+  'frame.meals.againSaid': 'Logged {name} again, now.',
+  'frame.meals.stat.today': 'Today',
+  'frame.meals.stat.week': 'Last 7 days',
+  'frame.meals.stat.recipes': 'From your recipes',
+  'frame.meals.stat.of': '{n} of {of}',
+  'frame.meals.stat.weekNote': 'Last 7 days',
+};

@@ -467,6 +467,11 @@ export const QUERIES = {
         UNION ALL SELECT 'HealthMeasurements', Key, coalesce(Name, MeasurementType) || ', ' || Value || ' ' || Unit, NULL, TrashedAt, 0 FROM HealthMeasurements WHERE TrashedAt IS NOT NULL AND NOT Key GLOB '*:dia'
         UNION ALL SELECT 'Workouts', Key, coalesce(Name, WorkoutType), NULL, TrashedAt, 0 FROM Workouts WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'SleepLog', Key, date(SleepEnd / 1000, 'unixepoch'), NULL, TrashedAt, 0 FROM SleepLog WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Recipes', Key, Name, NULL, TrashedAt, 0 FROM Recipes WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PlannedMeals', p.Key, coalesce(p.Name, r.Name, p.MealType) || ', ' || p.MealDate, NULL, p.TrashedAt, 0 FROM PlannedMeals p LEFT JOIN Recipes r ON r.ID = p.RecipeID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PantryItems', Key, Name, NULL, TrashedAt, 0 FROM PantryItems WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'ShoppingListItems', Key, Name, NULL, TrashedAt, 0 FROM ShoppingListItems WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'FoodLog', Key, Name, NULL, TrashedAt, 0 FROM FoodLog WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceSchedules', Key, Name, NULL, TrashedAt, 0 FROM MaintenanceSchedules WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceLogs', Key, Description || ', ' || DoneDate, NULL, TrashedAt, 0 FROM MaintenanceLogs WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'RecurringTransactions', Key, PayeeName, NULL, TrashedAt, 0 FROM RecurringTransactions WHERE TrashedAt IS NOT NULL
@@ -475,7 +480,7 @@ export const QUERIES = {
         UNION ALL SELECT 'Interactions', i.Key, p.Name || ', ' || i.InteractionDate, NULL, i.TrashedAt, 0 FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID WHERE i.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
-      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'PersonMedications', 'Medications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog'],
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'PersonMedications', 'Medications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'PlannedMeals', 'PantryItems', 'ShoppingListItems', 'FoodLog'],
     bind: () => [],
     shape: 'rows',
   },
@@ -548,6 +553,12 @@ export const QUERIES = {
         UNION ALL SELECT 8, 'HealthMeasurements', Key FROM HealthMeasurements WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Workouts', Key FROM Workouts WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'SleepLog', Key FROM SleepLog WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'RecipeIngredients', Key FROM RecipeIngredients WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'PlannedMeals', Key FROM PlannedMeals WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'FoodLog', Key FROM FoodLog WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'Recipes', Key FROM Recipes WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'PantryItems', Key FROM PantryItems WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'ShoppingListItems', Key FROM ShoppingListItems WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Homes', Key FROM Homes WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'PersonWorks', Key FROM PersonWorks WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'WorkReleases', Key FROM WorkReleases WHERE TrashedAt < ?1
@@ -558,7 +569,7 @@ export const QUERIES = {
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'People', 'Feeds', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'RecipeIngredients', 'PlannedMeals', 'FoodLog', 'Recipes', 'PantryItems', 'ShoppingListItems', 'People', 'Feeds', 'Tags', 'Categories'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -2980,6 +2991,63 @@ export const QUERIES = {
   'fitness.sleep': {
     sql: `SELECT Key AS key, SleepStart, SleepEnd, Quality, Notes FROM SleepLog WHERE TrashedAt IS NULL AND PersonID IS NULL ORDER BY SleepEnd DESC LIMIT 2000`,
     tables: ['SleepLog'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Recipes, Groceries and Meals (redesign). A recipe's ingredients come as its lines of text.
+  'recipes.list': {
+    sql: `SELECT r.Key AS key, r.Name, r.Description, r.MealType, r.Servings, r.PrepMinutes, r.CookMinutes, r.Instructions, r.SourceURL,
+        (SELECT group_concat(Name, char(10)) FROM (SELECT Name FROM RecipeIngredients i WHERE i.RecipeID = r.ID AND i.TrashedAt IS NULL ORDER BY i.SortOrder)) AS Ingredients,
+        (SELECT count(*) FROM RecipeIngredients i WHERE i.RecipeID = r.ID) AS IngredientRows,
+        (SELECT count(*) FROM FoodLog f WHERE f.RecipeID = r.ID AND f.TrashedAt IS NULL) AS Made,
+        (SELECT max(f.EatenAt) FROM FoodLog f WHERE f.RecipeID = r.ID AND f.TrashedAt IS NULL) AS LastMadeAt
+      FROM Recipes r WHERE r.TrashedAt IS NULL ORDER BY r.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['Recipes', 'RecipeIngredients', 'FoodLog'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'recipes.names': {
+    sql: 'SELECT Key AS key, Name AS name FROM Recipes WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Recipes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'recipes.plan': {
+    sql: `SELECT pm.Key AS key, r.Key AS RecipeID, r.Name AS RecipeName, pm.MealDate, pm.MealType, pm.Name, pm.Servings, pm.Notes,
+        (SELECT group_concat(Name, char(10)) FROM (SELECT Name FROM RecipeIngredients i WHERE i.RecipeID = r.ID AND i.TrashedAt IS NULL ORDER BY i.SortOrder)) AS Ingredients,
+        (SELECT count(*) FROM FoodLog f WHERE f.Key = pm.Key || '@ate' AND f.TrashedAt IS NULL) AS Eaten
+      FROM PlannedMeals pm LEFT JOIN Recipes r ON r.ID = pm.RecipeID AND r.TrashedAt IS NULL
+      WHERE pm.TrashedAt IS NULL ORDER BY pm.MealDate DESC, CASE pm.MealType WHEN 'Breakfast' THEN 1 WHEN 'Lunch' THEN 2 WHEN 'Dinner' THEN 3 ELSE 4 END LIMIT 500`,
+    tables: ['PlannedMeals', 'Recipes', 'RecipeIngredients', 'FoodLog'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'pantry.list': {
+    sql: `SELECT i.Key AS key, i.Name, i.Quantity, i.Unit, i.Aisle, i.IsChecked, i.SortOrder, i.CreatedAt
+      FROM ShoppingListItems i JOIN ShoppingLists l ON l.ID = i.ShoppingListID
+      WHERE i.TrashedAt IS NULL AND l.Key = 'shopping:list' ORDER BY i.IsChecked, i.Aisle IS NULL, i.Aisle COLLATE NOCASE, i.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['ShoppingListItems', 'ShoppingLists'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'pantry.aisles': {
+    sql: `SELECT DISTINCT Aisle AS key, Aisle AS name FROM ShoppingListItems WHERE Aisle IS NOT NULL AND TrashedAt IS NULL ORDER BY Aisle COLLATE NOCASE`,
+    tables: ['ShoppingListItems'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'pantry.items': {
+    sql: `SELECT Key AS key, Name, Quantity, Unit, Location, PurchasedDate, ExpirationDate, LowStockThreshold
+      FROM PantryItems WHERE TrashedAt IS NULL ORDER BY ExpirationDate IS NULL, ExpirationDate, Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['PantryItems'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'food.log': {
+    sql: `SELECT f.Key AS key, r.Key AS RecipeID, r.Name AS RecipeName, f.Name, f.MealType, f.EatenAt, f.Servings, f.Calories, f.Notes
+      FROM FoodLog f LEFT JOIN Recipes r ON r.ID = f.RecipeID AND r.TrashedAt IS NULL
+      WHERE f.TrashedAt IS NULL AND f.PersonID IS NULL ORDER BY f.EatenAt DESC LIMIT 2000`,
+    tables: ['FoodLog', 'Recipes'],
     bind: () => [],
     shape: 'rows',
   },

@@ -4517,6 +4517,95 @@ test('Fitness (December 16): a run with its pace, Again with Undo, a night of sl
   assert.deepEqual(errors, []);
 });
 
+test('Recipes, Groceries and Meals (December 16): a recipe with ingredients planned for tonight, shopped for, checked off, put away in the pantry, eaten and logged', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/recipes', { bypassCSP: true }); // bypassed only so axe can run at the end
+  const iso = (/** @type {number} */ days) => page.evaluate((d) => { const x = new Date(); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
+  await page.waitForSelector('.fr-empty:has-text("Recipes is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("Nothing planned")');
+  await page.locator('.fr-modtabs a', { hasText: 'Recipes' }).last().click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a recipe' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a recipe' });
+  await form.getByLabel('Name', { exact: true }).fill('Black bean tacos');
+  await form.getByLabel(/^Ingredients/).fill('2 cans black beans\n8 tortillas\n1 lime\n\nCilantro');
+  await form.getByLabel('Cooking (minutes)').fill('20');
+  await form.getByRole('button', { name: 'Add a recipe' }).click();
+  const tacos = page.locator('.fr-records__card', { hasText: 'Black bean tacos' });
+  await tacos.filter({ hasText: '20 min · 4 ingredients' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Recipes'), []);
+  // A line taken out goes; the rest keep their order.
+  await tacos.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change recipe' });
+  assert.equal(await form.getByLabel(/^Ingredients/).inputValue(), '2 cans black beans\n8 tortillas\n1 lime\nCilantro');
+  await form.getByLabel(/^Ingredients/).fill('2 cans black beans\n8 tortillas\n1 lime');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await tacos.filter({ hasText: '3 ingredients' }).waitFor();
+  // Make tonight: on the plan for today.
+  await tacos.getByRole('button', { name: 'Make tonight' }).click();
+  await page.getByText('Planned Black bean tacos for dinner tonight.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Meal plan' }).click();
+  const tonight = page.locator('.fr-records__card', { hasText: 'Black bean tacos' });
+  await tonight.locator('.fr-records__badge--going', { hasText: 'Today' }).waitFor();
+  // A meal planned by name for tomorrow; the form starts on the next day without a dinner.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Plan a meal' }).first().click();
+  form = page.getByRole('dialog', { name: 'Plan a meal' });
+  assert.equal(await form.getByLabel('Day').inputValue(), await iso(1));
+  await form.getByLabel(/^Name/).fill('Leftovers');
+  await form.getByRole('button', { name: 'Plan a meal' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Leftovers' }).filter({ hasText: 'Tomorrow · Dinner' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Dinners planned' }).filter({ hasText: '2 of 7' }).waitFor();
+  // Shop for the week: the ingredients go on the list once, with Undo.
+  await page.getByRole('button', { name: 'Shop for the next 7 days' }).click();
+  await page.getByText('Put 3 things on the shopping list.').waitFor();
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForFunction(async () => (await /** @type {any} */ (window).seymour.library.query('pantry.list')).length === 0);
+  await page.getByRole('button', { name: 'Shop for the next 7 days' }).click();
+  await page.getByText('Put 3 things on the shopping list.').waitFor();
+  // Groceries: check two off, put them away.
+  await page.goto(`${served.origin}/groceries`);
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  const limes = page.locator('.fr-records__card', { hasText: '1 lime' });
+  await limes.waitFor();
+  await page.getByText('3 things to buy.').waitFor();
+  await limes.getByRole('button', { name: 'Got it' }).click();
+  await limes.locator('.fr-records__badge--ok', { hasText: 'In the cart' }).waitFor();
+  await page.locator('.fr-records__card', { hasText: '8 tortillas' }).getByRole('button', { name: 'Got it' }).click();
+  assert.deepEqual(await axeFinds(page, 'Groceries'), []);
+  await page.getByRole('button', { name: 'Put the cart away in the pantry' }).click();
+  await page.getByText('Put 2 things away in the pantry.').waitFor();
+  await page.getByText('1 thing to buy.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Pantry' }).click();
+  await page.locator('.fr-records__card', { hasText: '1 lime' }).filter({ hasText: 'Pantry · Bought' }).waitFor();
+  // A pantry item past its use-by date, and one running low.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add to the pantry' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add to the pantry' });
+  await form.getByLabel('Name').fill('Milk');
+  await form.getByLabel('Kept in').selectOption({ label: 'Fridge' });
+  await form.getByLabel(/^Use by/).fill(await iso(-1));
+  await form.getByRole('button', { name: 'Add to the pantry' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Milk' }).locator('.fr-records__badge--bad', { hasText: 'Past its use-by date' }).waitFor();
+  await page.locator('.fr-records__card', { hasText: 'Milk' }).getByRole('button', { name: 'Used up' }).click();
+  await page.getByText('Milk is used up.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Groceries, Pantry'), []);
+  // Ate it: logged in Meals, from the recipe.
+  await page.goto(`${served.origin}/recipes/plan`);
+  await page.locator('.fr-records__card', { hasText: 'Black bean tacos' }).getByRole('button', { name: 'Ate it' }).click();
+  await page.getByText('Logged Black bean tacos in Meals.').waitFor();
+  await page.locator('.fr-records__card', { hasText: 'Black bean tacos' }).locator('.fr-records__badge--ok', { hasText: 'Eaten' }).waitFor();
+  await page.goto(`${served.origin}/meals`);
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Black bean tacos' }).filter({ hasText: 'Dinner' }).filter({ hasText: 'From your recipes' }).waitFor();
+  // A meal from a recipe with no name typed takes the recipe's.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Log a meal' }).first().click();
+  form = page.getByRole('dialog', { name: 'Log a meal' });
+  await form.getByLabel(/^From a recipe/).selectOption({ label: 'Black bean tacos' });
+  await form.getByRole('button', { name: 'Log a meal' }).click();
+  await page.locator('.fr-stat', { hasText: 'From your recipes' }).filter({ hasText: '2 of 2' }).waitFor();
+  assert.equal(await page.locator('.fr-records__card', { hasText: 'Black bean tacos' }).count(), 2);
+  assert.deepEqual(await axeFinds(page, 'Meals'), []);
+  assert.deepEqual(errors, []);
+});
+
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/watches');
   await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');
@@ -8958,7 +9047,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -9387,7 +9476,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];

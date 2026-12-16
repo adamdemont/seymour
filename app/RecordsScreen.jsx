@@ -29,16 +29,18 @@ import { when as partialWhen } from './partial-dates.js';
  * A field in a tab's form (and, unless table is false, a column of its Table view).
  * col: the column; wide: the form's whole width; hint: it has a hint (.f.<col>.hint);
  * words: its options have words (.o.<col>.<option>); pick: for a ref, the query listing the
- * rows to pick ({ key, name }); show: whether it's in the form, from the values so far.
+ * rows to pick ({ key, name }), and for text, names to suggest; show: whether it's in the form, from the values so far.
  * virtual: a value the form asks for that isn't a column of the tab's table, with its kind; it
  * goes to `after` (a blood pressure reading's second number, a medicine's kind).
+ * optional: may be left empty in the form though the table needs it, because the tab's `before`
+ * fills it in (a meal's name from its recipe).
  * addOnly: set when a row is added, never changed (a plant's garden and species, which sync keeps
  * fixed); not in the Table view.
  * create: for a ref, typing a name that isn't there yet makes that row (a plant species, a
  * garden): its table, its name column, and its key's prefix (the same name gives the same key on
  * every device).
  * @typedef {{ col: string, wide?: boolean, hint?: boolean, words?: boolean, table?: boolean, pick?: string, show?: (v: { [col: string]: any }) => boolean, placeholder?: string, options?: readonly string[],
- *   create?: { table: string, col: string, prefix: string }, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec }} FormField
+ *   create?: { table: string, col: string, prefix: string }, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean }} FormField
  */
 /**
  * A quick action on a card: the changes it makes and what it says after (with Undo when undo is
@@ -46,16 +48,22 @@ import { when as partialWhen } from './partial-dates.js';
  * @typedef {{ id: string, icon: string, label: string, run: (r: any) => Change[], said: (r: any) => string, undo?: (r: any) => Change[], primary?: boolean, when?: (r: any) => boolean }} QuickAction
  */
 /**
+ * A button above a tab's rows that acts on many of them (clear what's checked, shop for the
+ * week), shown when it has something to do. Undo, if given, takes the rows it ran on.
+ * @typedef {{ id: string, icon: string, label: string, when: (rows: any[]) => boolean, run: (rows: any[]) => Change[], said: (rows: any[]) => string, undo?: (rows: any[]) => Change[] }} TabTool
+ */
+/**
  * One tab: a table's rows (from a query, with key and the table's columns; a ref column holds
  * its row's key), maybe filtered and sorted.
  * @typedef {{
  *   id: string, table: string, query: string, filter?: (r: any) => boolean, sort?: (a: any, b: any) => number,
- *   fields: FormField[], defaults?: (rows: any[], picks: { [query: string]: { key: string, name: string }[] }) => { [col: string]: any }, before?: (v: { [col: string]: any }, row: any | null) => { [col: string]: any },
- *   after?: (key: string, v: { [col: string]: any }, row: any | null) => Change[],
+ *   fields: FormField[], defaults?: (rows: any[], picks: { [query: string]: { key: string, name: string }[] }) => { [col: string]: any },
+ *   before?: (v: { [col: string]: any }, row: any | null, picks: { [query: string]: { key: string, name: string }[] }) => { [col: string]: any },
+ *   first?: (v: { [col: string]: any }, row: any | null) => Change[], after?: (key: string, v: { [col: string]: any }, row: any | null) => Change[],
  *   title: (r: any, typed?: { [col: string]: string }) => string, meta?: (r: any) => (string | null | false | undefined)[], text?: (r: any) => string | null | undefined,
  *   badges?: (r: any) => ({ text: string, tone?: 'bad' | 'warn' | 'ok' | 'going' } | null | false)[], tone?: (r: any) => 'bad' | 'warn' | 'ok' | null,
  *   actions?: QuickAction[], stats?: (rows: any[], all: { [tab: string]: any[] }) => { label: string, value: string | number, note?: string, bad?: boolean, spark?: number[] }[],
- *   noTable?: boolean, addable?: boolean, icon?: string,
+ *   noTable?: boolean, addable?: boolean, icon?: string, tools?: TabTool[],
  * }} RecordTab
  */
 /**
@@ -104,6 +112,7 @@ export function RecordsScreen({ m }) {
   const rows = all[tab.id];
   const canTable = !tab.noTable && rows.length > 0;
   const addable = tab.addable !== false;
+  const tools = rows.length ? (tab.tools ?? []).filter((x) => x.when(rows)) : [];
   return (
     <div class={`fr-screen fr-resume fr-g-${m.group}`}>
       <ScreenHead title={t(`frame.section.${m.id}`)} sub={m.sub(all)}
@@ -119,6 +128,17 @@ export function RecordsScreen({ m }) {
             <div key={s.label} class="fr-stat"><dt>{s.label}</dt><dd class={`fr-num ${s.bad ? 'fr-recalls__bad' : ''}`}>{s.value}{s.spark && <Spark values={s.spark} />}{s.note && <span class="fr-records__note">{s.note}</span>}</dd></div>
           ))}
         </dl>
+      )}
+      {tools.length > 0 && (
+        <p class="fr-records__tools">
+          {tools.map((x) => (
+            <button key={x.id} type="button" class="fr-btn" onClick={async () => {
+              const was = rows.slice();
+              await library.change(x.run(was));
+              say(x.said(was), x.undo ? () => library.change(/** @type {(r: any[]) => Change[]} */ (x.undo)(was)) : undefined, x.undo ? t('frame.undo') : undefined);
+            }}><Icon name={x.icon} />{t(x.label)}</button>
+          ))}
+        </p>
       )}
       {!rows.length && (
         <Empty title={t(`frame.${m.id}.empty.${tab.id}.title`)} text={t(`frame.${m.id}.empty.${tab.id}.text`)}>
@@ -224,13 +244,13 @@ function RecordForm({ m, tab, row, rows, picks, onClose }) {
   const [bad, setBad] = useState(/** @type {string[]} */ ([]));
   const set = (/** @type {string} */ col, /** @type {any} */ x) => { setV((was) => ({ ...was, [col]: x })); setBad((b) => b.filter((c) => c !== col)); };
   const shown = tab.fields.filter((f) => (!f.show || f.show(v)) && !(row && f.addOnly));
-  const missing = shown.some((f) => (f.virtual ?? spec.fields[f.col])?.required && (v[f.col] == null || String(v[f.col]).trim() === ''));
+  const missing = shown.some((f) => !f.optional && (f.virtual ?? spec.fields[f.col])?.required && (v[f.col] == null || String(v[f.col]).trim() === ''));
   const save = async () => {
     // Fields the form hides are cleared, so a hidden value never stays behind; then the tab
     // fills in what it works out (a measurement's unit from its kind).
     /** @type {{ [col: string]: any }} */ let values = { ...v };
     for (const f of tab.fields) if (f.show && !f.show(v)) values[f.col] = null;
-    if (tab.before) values = tab.before(values, row);
+    if (tab.before) values = tab.before(values, row, picks);
     for (const f of tab.fields) if (row && f.addOnly) delete values[f.col];
     // Values that aren't the table's columns: checked, then kept for `after`.
     /** @type {{ [col: string]: any }} */ const extra = {};
@@ -262,7 +282,8 @@ function RecordForm({ m, tab, row, rows, picks, onClose }) {
     const r = row ? { key: row.key, ...editRecord(tab.table, row.key, values) } : addRecord(tab.table, values, now);
     if (r.bad.length) { setBad(r.bad); return; }
     const also = tab.after?.(r.key, { ...values, ...extra }, row) ?? [];
-    await library.change([...made, ...r.changes, ...also]);
+    const first = tab.first?.({ ...values, ...extra }, row) ?? [];
+    await library.change([...made, ...first, ...r.changes, ...also]);
     const name = tab.title({ ...(row ?? {}), ...values, key: r.key }, typed);
     say(t(row ? 'frame.records.saved' : 'frame.records.added', { name }));
     onClose();
@@ -284,7 +305,7 @@ function RecordForm({ m, tab, row, rows, picks, onClose }) {
 function RecordField({ m, f, spec, value, bad, picks, onChange }) {
   const label = t(`frame.${m.id}.f.${f.col}`);
   const hint = f.hint ? t(`frame.${m.id}.f.${f.col}.hint`) : spec.type === 'partial' ? t('frame.records.partialHint') : undefined;
-  const common = { 'aria-invalid': bad ? /** @type {const} */ ('true') : undefined, required: spec.required };
+  const common = { 'aria-invalid': bad ? /** @type {const} */ ('true') : undefined, required: spec.required && !f.optional };
   const s = value == null ? '' : spec.type === 'datetime' && typeof value === 'number' ? localInput(value) : String(value);
   if (spec.type === 'check') {
     return (
@@ -295,11 +316,11 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
     );
   }
   /** @type {import('preact').ComponentChildren} */ let input;
-  if (spec.type === 'ref' && f.create) {
+  if ((spec.type === 'ref' && f.create) || (spec.type === 'text' && f.pick)) {
     const list = `fr-rec-list-${m.id}-${f.col}`;
     input = (
       <>
-        <input class="fr-input" type="text" value={s} autoComplete="off" list={list} maxLength={120} placeholder={f.placeholder} onInput={(e) => onChange(val(e))} {...common} />
+        <input class="fr-input" type="text" value={s} autoComplete="off" list={list} maxLength={spec.type === 'text' ? spec.max : 120} placeholder={f.placeholder} onInput={(e) => onChange(val(e))} {...common} />
         <datalist id={list}>{(picks[f.pick ?? ''] ?? []).map((p) => <option key={p.key} value={p.name} />)}</datalist>
       </>
     );
