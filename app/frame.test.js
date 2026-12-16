@@ -4810,6 +4810,85 @@ test('Devices and Websites (December 16): a model said once for two devices, a d
   assert.deepEqual(errors.filter((e) => !/Failed to load resource/.test(e)), []);
 });
 
+test('Gifts and Notebook (December 16): a birthday with who turns what, an idea bought and given, a thank-you to send; a note about a person, pinned and archived', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/gifts', { bypassCSP: true }); // bypassed only so axe can run
+  const soon = await page.evaluate(() => { const x = new Date(); x.setDate(x.getDate() + 5); return { m: String(x.getMonth() + 1).padStart(2, '0'), d: x.getDate(), y: x.getFullYear() }; });
+  await page.waitForSelector('.fr-empty:has-text("Gifts is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an occasion' }).click();
+  let form = page.getByRole('dialog', { name: 'Add an occasion' });
+  await form.getByLabel(/^Name/).fill('Sam’s birthday');
+  await form.getByLabel(/^Person/).fill('Sam Rivera');
+  await form.getByLabel(/^Month/).selectOption(soon.m);
+  await form.getByLabel(/^Day/).fill(String(soon.d));
+  await form.getByLabel(/^Year/).fill(String(soon.y - 40));
+  assert.deepEqual(await axeFinds(page, 'Gifts, Add an occasion'), []);
+  await form.getByRole('button', { name: 'Add an occasion' }).click();
+  const bday = page.locator('.fr-records__card', { hasText: 'Sam’s birthday' });
+  await bday.filter({ hasText: '(in 5 days)' }).filter({ hasText: 'Turns 40' }).filter({ hasText: 'No gift ideas yet' }).locator('.fr-records__badge--warn', { hasText: 'in 5 days' }).waitFor();
+  await page.getByText(/^Next: Sam’s birthday, .+ \(in 5 days\)\.$/).waitFor();
+  // An idea for Sam: bought, then given.
+  await page.locator('.fr-modtabs a', { hasText: 'Ideas' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a gift idea' }).click();
+  form = page.getByRole('dialog', { name: 'Add a gift idea' });
+  await form.getByLabel(/^Name/).fill('Wool scarf');
+  await form.getByLabel(/^For/).fill('Sam Rivera');
+  await form.getByLabel(/^About/).fill('40');
+  await form.getByRole('button', { name: 'Add a gift idea' }).click();
+  const scarf = page.locator('.fr-records__card', { hasText: 'Wool scarf' });
+  await scarf.filter({ hasText: 'For Sam Rivera' }).filter({ hasText: '$40.00' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('contacts.people').then((/** @type {any[]} */ r) => r.length)), 1, 'Sam is one person');
+  await scarf.getByRole('button', { name: 'Bought it' }).click();
+  await scarf.locator('.fr-records__badge--ok', { hasText: 'Bought' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Occasions' }).click();
+  await bday.filter({ hasText: '1 gift bought' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Ideas' }).click();
+  await scarf.getByRole('button', { name: 'Gave it' }).click();
+  await page.getByText('Wool scarf moved to Gifts, given today.').waitFor();
+  await scarf.waitFor({ state: 'detached' });
+  assert.deepEqual(await axeFinds(page, 'Gifts, Ideas'), []);
+  await page.locator('.fr-modtabs a', { hasText: 'Gifts' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Wool scarf' }).filter({ hasText: 'To Sam Rivera' }).waitFor();
+  // A gift received waits for a thank-you.
+  await page.getByRole('button', { name: 'Add a gift' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a gift' });
+  await form.getByLabel(/^Given or received/).selectOption({ label: 'Received' });
+  await form.getByLabel(/^What/).fill('Coffee mug');
+  await form.getByLabel(/^Person/).fill('Sam Rivera');
+  await form.getByRole('button', { name: 'Add a gift' }).click();
+  const mug = page.locator('.fr-records__card', { hasText: 'Coffee mug' });
+  await mug.filter({ hasText: 'From Sam Rivera' }).filter({ hasText: 'Say thank you' }).waitFor();
+  await mug.getByRole('button', { name: 'Thank-you sent' }).click();
+  await mug.filter({ hasNotText: 'Say thank you' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Gifts, Gifts'), []);
+
+  // Notebook: a note about Sam, pinned, then archived and back.
+  await page.goto(`${served.origin}/notebook`);
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Write a note' }).click();
+  form = page.getByRole('dialog', { name: 'Write a note' });
+  await form.getByLabel(/^Note/).fill('Sizes\nScarf: one size. Shirt: M.');
+  await form.getByLabel(/^About/).selectOption({ label: 'Sam Rivera (person)' });
+  await form.getByRole('button', { name: 'Write a note' }).click();
+  const note = page.locator('.fr-records__card', { hasText: 'Sizes' });
+  await note.filter({ hasText: 'About Sam Rivera' }).filter({ hasText: 'Shirt: M.' }).waitFor();
+  await page.getByRole('button', { name: 'Write a note' }).first().click();
+  form = page.getByRole('dialog', { name: 'Write a note' });
+  await form.getByLabel(/^Title/).fill('Wi-Fi');
+  await form.getByLabel(/^Note/).fill('Router in the hall closet.');
+  await form.getByRole('button', { name: 'Write a note' }).click();
+  await page.locator('.fr-records__card').first().filter({ hasText: 'Wi-Fi' }).waitFor();
+  await note.getByRole('button', { name: 'Pin' }).click();
+  await page.locator('.fr-records__card').first().filter({ hasText: 'Sizes' }).locator('.fr-records__badge--going', { hasText: 'Pinned' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Notebook'), []);
+  await note.getByRole('button', { name: 'Archive' }).click();
+  await page.getByText('Sizes moved to Archive.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Archive' }).click();
+  await note.getByRole('button', { name: 'Back to notes' }).click();
+  await note.waitFor({ state: 'detached' });
+  assert.deepEqual(errors, []);
+});
+
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/watches');
   await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');
@@ -9251,7 +9330,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -9680,7 +9759,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];

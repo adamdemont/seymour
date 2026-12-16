@@ -15,6 +15,7 @@ const TABLES = {
   Recipes: 'tasks', RecipeIngredients: 'tasks', MealPlans: 'tasks', PlannedMeals: 'tasks', PantryItems: 'tasks', ShoppingLists: 'tasks', ShoppingListItems: 'tasks', FoodLog: 'journal',
   Accounts: 'tasks', Budgets: 'tasks', BudgetLines: 'tasks', Transactions: 'tasks', TaxReturns: 'tasks', TaxDocuments: 'tasks',
   HardwareModels: 'tasks', HardwareItems: 'tasks', OnlineAccounts: 'tasks', Domains: 'tasks', Websites: 'tasks',
+  Occasions: 'tasks', GiftIdeas: 'tasks', Gifts: 'tasks', Notes: 'journal',
   Medications: 'journal', PersonMedications: 'journal', MedicationDoses: 'journal', MedicalConditions: 'journal', HealthMeasurements: 'journal', Workouts: 'journal', SleepLog: 'journal',
   Works: 'reading', WorkParts: 'reading', PersonWorks: 'reading', MovieDetails: 'reading', TVSeriesDetails: 'reading', TVEpisodeDetails: 'reading', WorkReleases: 'reading', WorkAvailability: 'reading',
   Settings: 'settings', SavedPlaces: 'settings', Watches: 'settings', WatchHits: 'settings', JobBoards: 'settings', JobSearches: 'settings', JobApplications: 'tasks', Products: 'settings', Interests: 'settings',

@@ -206,3 +206,11 @@ corrected. `Websites.URL` and `Domains.Name` aren't UNIQUE in Seymour (rows matc
 could stop sync when two devices add the same site). A device's release feed is a RecordLinks row (HardwareItems to
 Feeds, Related). Site checks are kept on the device that ran them (localStorage, a week), not in the library: commons
 has no uptime table, and none is needed. Library format 24.
+
+### December 16: Gifts and Notebook (commons 1.22.1)
+
+Occasions, GiftIdeas, Gifts and Notes, adapted as usual. `Occasions.MonthDay` has a CHECK (MM-DD) and the form asks
+for a month and a day (and a year, when known), so a birthday without a year still repeats. Notes are stored as
+'Plain Text' (Seymour shows them as written; Markdown would need a sanitizer for no gain yet); `Notes.EntityType`
+and `Notes.EntityKey` name the row a note is about (`EntityID` isn't used: IDs differ by device). The module is
+called Notebook because Saved already has Notes (the moments you keep from what you read). Library format 25.

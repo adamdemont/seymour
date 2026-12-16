@@ -2933,4 +2933,73 @@ CREATE TABLE IF NOT EXISTS Websites (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS WebsitesByDomain ON Websites (DomainID);
 
-PRAGMA user_version = 24;
+-- Gifts and Notebook (Personal and Planning; modules redesign, December 16): commons 1.22.1
+-- Occasions, GiftIdeas, Gifts and Notes. A yearly occasion keeps its MonthDay (MM-DD); the next
+-- date is worked out, never stored. A note may be about one record (EntityType and EntityKey: a
+-- table and its row's Key), or about nothing.
+CREATE TABLE IF NOT EXISTS Occasions (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  OccasionType TEXT NOT NULL CHECK (OccasionType IN ('Birthday', 'Anniversary', 'Holiday', 'Graduation', 'Wedding', 'Baby', 'Memorial', 'Other')),
+  OccasionDate TEXT CHECK (OccasionDate IS NULL OR OccasionDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  MonthDay TEXT CHECK (MonthDay IS NULL OR MonthDay GLOB '[01][0-9]-[0-3][0-9]'),
+  RemindDaysBefore INTEGER CHECK (RemindDaysBefore IS NULL OR RemindDaysBefore BETWEEN 0 AND 365),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS OccasionsByPerson ON Occasions (PersonID);
+CREATE TABLE IF NOT EXISTS GiftIdeas (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  ForPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  URL TEXT,
+  EstimatedPrice REAL,
+  CurrencyCode TEXT,
+  Priority TEXT CHECK (Priority IS NULL OR Priority IN ('Low', 'Medium', 'High')),
+  Status TEXT NOT NULL DEFAULT 'Idea' CHECK (Status IN ('Idea', 'Purchased', 'Given', 'Dropped')),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS GiftIdeasByPerson ON GiftIdeas (ForPersonID);
+CREATE TABLE IF NOT EXISTS Gifts (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Direction TEXT NOT NULL CHECK (Direction IN ('Given', 'Received')),
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  OccasionID INTEGER REFERENCES Occasions (ID) ON DELETE SET NULL,
+  GiftIdeaID INTEGER REFERENCES GiftIdeas (ID) ON DELETE SET NULL,
+  Description TEXT NOT NULL,
+  GiftDate TEXT CHECK (GiftDate IS NULL OR GiftDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Cost REAL,
+  CurrencyCode TEXT,
+  ThankYouSentAt INTEGER,          -- UTC milliseconds
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS GiftsByPerson ON Gifts (PersonID);
+CREATE INDEX IF NOT EXISTS GiftsByDate ON Gifts (GiftDate);
+CREATE TABLE IF NOT EXISTS Notes (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  EntityType TEXT,                 -- a table, when the note is about one of its rows
+  EntityID INTEGER,
+  EntityKey TEXT,                  -- that row's Key
+  Name TEXT,
+  Content TEXT NOT NULL,
+  Format TEXT NOT NULL DEFAULT 'Plain Text' CHECK (Format IN ('Plain Text', 'Markdown', 'HTML')),
+  IsPinned INTEGER NOT NULL DEFAULT 0 CHECK (IsPinned IN (0, 1)),
+  IsArchived INTEGER NOT NULL DEFAULT 0 CHECK (IsArchived IN (0, 1)),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS NotesByEntity ON Notes (EntityType, EntityKey) WHERE EntityKey IS NOT NULL;
+
+PRAGMA user_version = 25;

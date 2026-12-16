@@ -697,6 +697,58 @@ export interface GardensRow {
   UpdatedAt: number;
 }
 
+/** GiftIdeas. */
+export interface GiftIdeasRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  ForPersonID: number | null;
+  Name: string;
+  URL: string | null;
+  EstimatedPrice: number | null;
+  CurrencyCode: string | null;
+  /** Options: Low, Medium, High. */
+  Priority: string | null;
+  /** Options: Idea, Purchased, Given, Dropped. */
+  Status: string;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Gifts. Given and received. */
+export interface GiftsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Options: Given, Received. */
+  Direction: string;
+  /** Links to People. The giver or recipient. */
+  PersonID: number | null;
+  /** Links to Occasions. */
+  OccasionID: number | null;
+  /** Links to GiftIdeas. */
+  GiftIdeaID: number | null;
+  Description: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  GiftDate: string | null;
+  Cost: number | null;
+  CurrencyCode: string | null;
+  /** UTC milliseconds since 1970. */
+  ThankYouSentAt: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Goals. */
 export interface GoalsRow {
   ID: number;
@@ -1339,6 +1391,56 @@ export interface MutedWordsRow {
   WholeWord: number;
   Sections: string | null;
   ExpiresAt: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Notes. Free-form notes on any record, or standalone. */
+export interface NotesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Table name, e.g. Contacts; empty for a standalone note. */
+  EntityType: string | null;
+  EntityID: number | null;
+  /** The row's text key, for tables keyed by text (e.g. a Key or slug); use instead of EntityID. */
+  EntityKey: string | null;
+  Name: string | null;
+  Content: string;
+  /** Options: Plain Text, Markdown, HTML. */
+  Format: string;
+  /** 0 or 1. */
+  IsPinned: number;
+  /** 0 or 1. */
+  IsArchived: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Occasions. Recurring dates worth remembering. */
+export interface OccasionsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** e.g. Mom's birthday. */
+  Name: string;
+  /** Options: Birthday, Anniversary, Holiday, Graduation, Wedding, Baby, Memorial, Other. */
+  OccasionType: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. The next or original date. */
+  OccasionDate: string | null;
+  /** MM-DD for yearly occasions. */
+  MonthDay: string | null;
+  RemindDaysBefore: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -3361,6 +3463,8 @@ export interface Tables {
   FoodLog: FoodLogRow;
   FuelLogs: FuelLogsRow;
   Gardens: GardensRow;
+  GiftIdeas: GiftIdeasRow;
+  Gifts: GiftsRow;
   Goals: GoalsRow;
   HabitDays: HabitDaysRow;
   HardwareCategories: HardwareCategoriesRow;
@@ -3392,6 +3496,8 @@ export interface Tables {
   Medications: MedicationsRow;
   MovieDetails: MovieDetailsRow;
   MutedWords: MutedWordsRow;
+  Notes: NotesRow;
+  Occasions: OccasionsRow;
   OdometerReadings: OdometerReadingsRow;
   OfflineCopies: OfflineCopiesRow;
   OnlineAccounts: OnlineAccountsRow;

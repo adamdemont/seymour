@@ -44,6 +44,8 @@ export default {
   'frame.help.about.taxes': 'Gather each tax year’s documents as they arrive, keep deductible expenses together, and see the federal dates.',
   'frame.help.about.devices': 'Your devices, when their updates end and their warranties, and which online accounts have 2-step sign-in.',
   'frame.help.about.websites': 'Whether the sites you run answer, checked from your device, and when their domains renew.',
+  'frame.help.about.gifts': 'Birthdays and other occasions coming up, gift ideas for each person, and what you gave and received.',
+  'frame.help.about.notebook': 'Notes of your own, each one maybe about a person, organization, place, pet or device in Seymour.',
   'frame.help.about.pets': 'Your pets, their vaccines with what’s due next, and their vet visits.',
   'frame.help.about.updates': 'New versions of the software you use, and incidents on the status pages of services you rely on.',
   'frame.help.about.civic': 'Who represents you in Congress: your two senators and your representative, with how to reach each and their news to follow.',

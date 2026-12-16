@@ -249,6 +249,30 @@
         "msTimes": true
       }
     },
+    "GiftIdeas": {
+      "group": "gifts-and-mail",
+      "hash": "d71a31b914cb4525",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Gifts": {
+      "group": "gifts-and-mail",
+      "hash": "04fc2cfb1156e865",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Goals": {
       "group": "productivity",
       "hash": "e8e597e2daf164ca",
@@ -458,6 +482,30 @@
       "group": "entertainment",
       "hash": "60209507e16dcb7b",
       "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Notes": {
+      "group": "content",
+      "hash": "ee46b4d8ae2829d9",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Occasions": {
+      "group": "gifts-and-mail",
+      "hash": "3b77d1e2f5c26e78",
+      "omitted": [
+        "UserID"
+      ],
       "options": {
         "keys": true,
         "trash": true,

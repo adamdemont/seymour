@@ -8,7 +8,7 @@ done, then here.
 
 - **Modules**, in one-word groups from Career to Travel: turn on only the ones you want in
   Modules. New ones: Documents, Lists, Résumé, Schools, Courses, Contacts, Bills, Vehicles,
-  Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections, Garden, Medical, Fitness, Recipes, Groceries, Meals, Budget, Taxes, Devices and Websites. Each keeps its rows on your devices and syncs them like
+  Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections, Garden, Medical, Fitness, Recipes, Groceries, Meals, Budget, Taxes, Devices, Websites, Gifts and Notebook. Each keeps its rows on your devices and syncs them like
   everything else.
 - **Watchlist** replaces Movies and shows: series and their episodes come from TVmaze and
   movies and their release dates from Wikidata, with no key and no pictures loaded from
@@ -63,6 +63,11 @@ done, then here.
   your live sites answer, from your own device while the screen is open, and keeps domain
   renewals in view. See [Devices](../app/public/help/devices.html) and
   [Websites](../app/public/help/websites.html).
+- **Gifts and Notebook**: occasions coming up with how far off each is (and who turns what),
+  gift ideas for each person with Bought it and Gave it, and gifts given and received with
+  thank-yous to send. Notebook keeps notes of your own, each maybe about a person, an
+  organization, a place, a pet or a device. See [Gifts](../app/public/help/gifts.html) and
+  [Notebook](../app/public/help/notebook.html).
 - **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance,
   Watchlist and Recalls' Belongings have a Table view beside their tabs. Click values to change them, then click
   anywhere outside the table to save them all, with Undo. See

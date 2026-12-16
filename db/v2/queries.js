@@ -481,6 +481,10 @@ export const QUERIES = {
         UNION ALL SELECT 'OnlineAccounts', a.Key, o.Name, NULL, a.TrashedAt, 0 FROM OnlineAccounts a JOIN Organizations o ON o.ID = a.OrganizationID WHERE a.TrashedAt IS NOT NULL
         UNION ALL SELECT 'Websites', Key, Name, NULL, TrashedAt, 0 FROM Websites WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Domains', Key, Name, NULL, TrashedAt, 0 FROM Domains WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Occasions', Key, Name, NULL, TrashedAt, 0 FROM Occasions WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'GiftIdeas', Key, Name, NULL, TrashedAt, 0 FROM GiftIdeas WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Gifts', Key, Description, NULL, TrashedAt, 0 FROM Gifts WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Notes', Key, coalesce(Name, substr(Content, 1, 80)), NULL, TrashedAt, 0 FROM Notes WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceSchedules', Key, Name, NULL, TrashedAt, 0 FROM MaintenanceSchedules WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceLogs', Key, Description || ', ' || DoneDate, NULL, TrashedAt, 0 FROM MaintenanceLogs WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'RecurringTransactions', Key, PayeeName, NULL, TrashedAt, 0 FROM RecurringTransactions WHERE TrashedAt IS NOT NULL
@@ -489,7 +493,7 @@ export const QUERIES = {
         UNION ALL SELECT 'Interactions', i.Key, p.Name || ', ' || i.InteractionDate, NULL, i.TrashedAt, 0 FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID WHERE i.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
-      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'PersonMedications', 'Medications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'PlannedMeals', 'PantryItems', 'ShoppingListItems', 'FoodLog', 'Accounts', 'BudgetLines', 'Transactions', 'TaxReturns', 'TaxDocuments', 'HardwareItems', 'HardwareModels', 'OnlineAccounts', 'Websites', 'Domains'],
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'PersonMedications', 'Medications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'PlannedMeals', 'PantryItems', 'ShoppingListItems', 'FoodLog', 'Accounts', 'BudgetLines', 'Transactions', 'TaxReturns', 'TaxDocuments', 'HardwareItems', 'HardwareModels', 'OnlineAccounts', 'Websites', 'Domains', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes'],
     bind: () => [],
     shape: 'rows',
   },
@@ -572,6 +576,10 @@ export const QUERIES = {
         UNION ALL SELECT 6, 'OnlineAccounts', Key FROM OnlineAccounts WHERE TrashedAt < ?1
         UNION ALL SELECT 4, 'Websites', Key FROM Websites WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'Domains', Key FROM Domains WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'Gifts', Key FROM Gifts WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'GiftIdeas', Key FROM GiftIdeas WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'Occasions', Key FROM Occasions WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'Notes', Key FROM Notes WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'BudgetLines', Key FROM BudgetLines WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Accounts', Key FROM Accounts WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'Recipes', Key FROM Recipes WHERE TrashedAt < ?1
@@ -587,7 +595,7 @@ export const QUERIES = {
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'RecipeIngredients', 'PlannedMeals', 'FoodLog', 'Recipes', 'PantryItems', 'ShoppingListItems', 'People', 'Feeds', 'Tags', 'Categories', 'Transactions', 'TaxDocuments', 'TaxReturns', 'BudgetLines', 'Accounts', 'HardwareItems', 'OnlineAccounts', 'Websites', 'Domains'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'RecipeIngredients', 'PlannedMeals', 'FoodLog', 'Recipes', 'PantryItems', 'ShoppingListItems', 'People', 'Feeds', 'Tags', 'Categories', 'Transactions', 'TaxDocuments', 'TaxReturns', 'BudgetLines', 'Accounts', 'HardwareItems', 'OnlineAccounts', 'Websites', 'Domains', 'Gifts', 'GiftIdeas', 'Occasions', 'Notes'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -3214,6 +3222,68 @@ export const QUERIES = {
   'websites.domainNames': {
     sql: 'SELECT Key AS key, Name AS name FROM Domains WHERE TrashedAt IS NULL ORDER BY Name',
     tables: ['Domains'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Gifts (Personal): ideas for people, the occasions coming up, and gifts given and received.
+  'gifts.ideas': {
+    sql: `SELECT i.Key AS key, p.Key AS ForPersonID, p.Name AS PersonName, i.Name, i.URL, i.EstimatedPrice, i.Priority, i.Status, i.Notes, i.CreatedAt
+      FROM GiftIdeas i LEFT JOIN People p ON p.ID = i.ForPersonID WHERE i.TrashedAt IS NULL
+      ORDER BY CASE i.Status WHEN 'Purchased' THEN 0 WHEN 'Idea' THEN 1 ELSE 2 END, CASE i.Priority WHEN 'High' THEN 0 WHEN 'Medium' THEN 1 ELSE 2 END, p.Name COLLATE NOCASE, i.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['GiftIdeas', 'People'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'gifts.occasions': {
+    sql: `SELECT o.Key AS key, p.Key AS PersonID, p.Name AS PersonName, o.Name, o.OccasionType, o.OccasionDate, o.MonthDay, o.RemindDaysBefore,
+        (SELECT count(*) FROM GiftIdeas i WHERE i.ForPersonID = o.PersonID AND i.TrashedAt IS NULL AND i.Status IN ('Idea', 'Purchased')) AS Ideas,
+        (SELECT count(*) FROM GiftIdeas i WHERE i.ForPersonID = o.PersonID AND i.TrashedAt IS NULL AND i.Status = 'Purchased') AS Bought
+      FROM Occasions o LEFT JOIN People p ON p.ID = o.PersonID WHERE o.TrashedAt IS NULL ORDER BY o.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['Occasions', 'People', 'GiftIdeas'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'gifts.given': {
+    sql: `SELECT g.Key AS key, g.Direction, p.Key AS PersonID, p.Name AS PersonName, o.Key AS OccasionID, o.Name AS OccasionName, gi.Key AS GiftIdeaID,
+        g.Description, g.GiftDate, g.Cost, g.ThankYouSentAt
+      FROM Gifts g LEFT JOIN People p ON p.ID = g.PersonID LEFT JOIN Occasions o ON o.ID = g.OccasionID AND o.TrashedAt IS NULL LEFT JOIN GiftIdeas gi ON gi.ID = g.GiftIdeaID
+      WHERE g.TrashedAt IS NULL ORDER BY g.GiftDate IS NULL, g.GiftDate DESC, g.ID DESC LIMIT 2000`,
+    tables: ['Gifts', 'People', 'Occasions', 'GiftIdeas'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'gifts.occasionNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM Occasions WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Occasions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Notebook (Planning): your notes, pinned first, each with the name of what it's about.
+  'notebook.notes': {
+    sql: `SELECT n.Key AS key, n.Name, n.Content, n.IsPinned, n.IsArchived, n.EntityType, n.EntityKey, n.CreatedAt, n.UpdatedAt,
+        CASE WHEN n.EntityKey IS NULL THEN NULL ELSE n.EntityType || '|' || n.EntityKey END AS About,
+        CASE n.EntityType
+          WHEN 'People' THEN (SELECT Name FROM People WHERE Key = n.EntityKey AND TrashedAt IS NULL)
+          WHEN 'Organizations' THEN (SELECT Name FROM Organizations WHERE Key = n.EntityKey AND TrashedAt IS NULL)
+          WHEN 'SavedPlaces' THEN (SELECT Name FROM SavedPlaces WHERE Key = n.EntityKey AND TrashedAt IS NULL)
+          WHEN 'Pets' THEN (SELECT Name FROM Pets WHERE Key = n.EntityKey AND TrashedAt IS NULL)
+          WHEN 'HardwareItems' THEN (SELECT coalesce(i.Name, m.Name) FROM HardwareItems i JOIN HardwareModels m ON m.ID = i.HardwareModelID WHERE i.Key = n.EntityKey AND i.TrashedAt IS NULL)
+        END AS AboutName
+      FROM Notes n WHERE n.TrashedAt IS NULL ORDER BY n.IsPinned DESC, n.UpdatedAt DESC, n.ID DESC LIMIT 5000`,
+    tables: ['Notes', 'People', 'Organizations', 'SavedPlaces', 'Pets', 'HardwareItems', 'HardwareModels'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // What a note can be about: people, organizations, your places, pets and devices.
+  'notebook.things': {
+    sql: `SELECT * FROM (
+        SELECT 'People|' || Key AS key, Name AS name, 'person' AS kind FROM People WHERE TrashedAt IS NULL
+        UNION ALL SELECT 'Organizations|' || Key, Name, 'organization' FROM Organizations WHERE TrashedAt IS NULL
+        UNION ALL SELECT 'SavedPlaces|' || Key, Name, 'place' FROM SavedPlaces WHERE TrashedAt IS NULL
+        UNION ALL SELECT 'Pets|' || Key, Name, 'pet' FROM Pets WHERE TrashedAt IS NULL
+        UNION ALL SELECT 'HardwareItems|' || i.Key, coalesce(i.Name, m.Name), 'device' FROM HardwareItems i JOIN HardwareModels m ON m.ID = i.HardwareModelID WHERE i.TrashedAt IS NULL
+      ) ORDER BY name COLLATE NOCASE LIMIT 3000`,
+    tables: ['People', 'Organizations', 'SavedPlaces', 'Pets', 'HardwareItems', 'HardwareModels'],
     bind: () => [],
     shape: 'rows',
   },

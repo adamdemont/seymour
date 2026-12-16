@@ -42,11 +42,13 @@ import { when as partialWhen } from './partial-dates.js';
  * new row needs (extra).
  * typeMax: how much may be typed when the tab's `before` cuts it down (an account number, of which
  * only the last four digits are kept: a pasted whole number mustn't be cut to its first four).
+ * label: how a picked row reads in the list, when its name alone isn't enough (a note's subject:
+ * "Sam Rivera, a person").
  * loose: an address typed as plain text, because the tab's `before` tidies it (example.com becomes
  * https://example.com), where the browser's own address check would refuse it.
  * @typedef {{ col: string, wide?: boolean, hint?: boolean, words?: boolean, table?: boolean, pick?: string, show?: (v: { [col: string]: any }) => boolean, placeholder?: string, options?: readonly string[],
  *   create?: { table: string, col: string, prefix: string, key?: (name: string) => string, extra?: { [col: string]: unknown } }, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean,
- *   typeMax?: number, loose?: boolean }} FormField
+ *   typeMax?: number, loose?: boolean, label?: (p: any) => string }} FormField
  */
 /**
  * A quick action on a card: the changes it makes and what it says after (with Undo when undo is
@@ -353,7 +355,7 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
       </>
     );
   } else if (spec.type === 'choice' || spec.type === 'ref') {
-    const options = spec.type === 'ref' ? (picks[f.pick ?? ''] ?? []).map((p) => /** @type {[string, string]} */ ([p.key, p.name])) : (f.options ?? spec.options ?? []).map((o) => /** @type {[string, string]} */ ([o, optionWord(m, f, o)]));
+    const options = spec.type === 'ref' ? (picks[f.pick ?? ''] ?? []).map((p) => /** @type {[string, string]} */ ([p.key, f.label ? f.label(p) : p.name])) : (f.options ?? spec.options ?? []).map((o) => /** @type {[string, string]} */ ([o, optionWord(m, f, o)]));
     input = (
       <select class="fr-select" value={s} onChange={(e) => onChange(val(e) || null)} {...common}>
         <option value="">{spec.required ? t('frame.records.pick') : t('frame.records.none')}</option>

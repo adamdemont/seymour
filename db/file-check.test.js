@@ -56,7 +56,7 @@ test('a file carrying anything Seymour didn\'t put there is refused, and its add
       db.exec(sql.replace(/BEGIN/, "BEGIN SELECT 'changed';"));
     },
     'an extra view': (db) => db.exec('CREATE VIEW Everything AS SELECT * FROM Posts'),
-    'an extra table': (db) => db.exec('CREATE TABLE Notes (x)'),
+    'an extra table': (db) => db.exec('CREATE TABLE Scribbles (x)'),
     'a changed table': (db) => db.exec('ALTER TABLE Tags ADD COLUMN Extra TEXT'),
     'a missing index': (db) => db.exec(`DROP INDEX ${db.selectValue("SELECT name FROM sqlite_schema WHERE type = 'index' AND sql IS NOT NULL LIMIT 1")}`),
   };

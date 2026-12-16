@@ -42,7 +42,7 @@ export const WANT = /** @type {Record<string, string>} */ ({
   // Records modules (December 16)
   collections: 'gem', sprout: 'sprout', flower: 'flower', history: 'clock-fading', scissors: 'scissors', pill: 'pill', 'heart-pulse': 'heart-pulse',
   ruler: 'ruler', weight: 'weight', bed: 'bed', 'chef-hat': 'chef-hat', apple: 'apple', fridge: 'refrigerator', basket: 'shopping-basket',
-  pie: 'chart-pie', calculator: 'calculator', laptop: 'laptop', link: 'link', note: 'sticky-note',
+  pie: 'chart-pie', calculator: 'calculator', laptop: 'laptop', link: 'link', note: 'sticky-note', pushpin: 'pin',
   disc: 'disc-3', medal: 'medal', ticket: 'ticket', luggage: 'luggage', takeoff: 'plane-takeoff',
 });
 

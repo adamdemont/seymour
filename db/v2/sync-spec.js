@@ -553,6 +553,30 @@ export const SPEC = {
     groups: { name: g('Name'), url: g('URL'), domain: g('DomainID'), status: g('Status'), launched: g('LaunchedDate'), notes: g('Notes'), trash: g('TrashedAt') },
     refs: { DomainID: 'Domains' },
   },
+  // Gifts and Notebook (December 16).
+  Occasions: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { person: g('PersonID'), name: g('Name'), kind: g('OccasionType'), date: g('OccasionDate', 'MonthDay'), remind: g('RemindDaysBefore'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People' },
+  },
+  GiftIdeas: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { person: g('ForPersonID'), name: g('Name'), url: g('URL'), price: g('EstimatedPrice', 'CurrencyCode'), priority: g('Priority'), status: g('Status'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { ForPersonID: 'People' },
+  },
+  Gifts: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: {
+      direction: g('Direction'), person: g('PersonID'), occasion: g('OccasionID'), idea: g('GiftIdeaID'), description: g('Description'), date: g('GiftDate'),
+      cost: g('Cost', 'CurrencyCode'), thanks: g('ThankYouSentAt'), trash: g('TrashedAt'),
+    },
+    refs: { PersonID: 'People', OccasionID: 'Occasions', GiftIdeaID: 'GiftIdeas' },
+  },
+  // A note's subject is its table and Key, sent as they are (EntityID is this device's own).
+  Notes: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { about: g('EntityType', 'EntityID', 'EntityKey'), name: g('Name'), content: g('Content', 'Format'), pinned: g('IsPinned'), archived: g('IsArchived'), trash: g('TrashedAt') },
+  },
   // Recalls (December 16): brands, things you own, and the recalls that match them or your vehicles.
   Brands: {
     key: 'Key', fixed: ['OrganizationID', 'CreatedAt'],
@@ -906,4 +930,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Conflicts'];

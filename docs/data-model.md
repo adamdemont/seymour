@@ -412,6 +412,11 @@ sync, so it clears everywhere.
   feed is a `RecordLinks` row to a `Feeds` row. `OnlineAccounts` (`OnlineAccounts.MFAEnabled`, `OnlineAccounts.PasswordManagerEntry`)
   never hold a password. `Websites` (`Websites.URL`, `Websites.Status`) and `Domains` (`Domains.ExpirationDate`,
   `Domains.IsAutoRenew`); whether a site answers is kept on the device that asked, not in the library.
+  Gifts (commons): `Occasions` (`Occasions.OccasionType`, `Occasions.MonthDay` for a yearly one, `Occasions.OccasionDate` when it
+  began, `Occasions.PersonID`); `GiftIdeas` (`GiftIdeas.ForPersonID`, `GiftIdeas.EstimatedPrice`, `GiftIdeas.Status`); `Gifts`
+  (`Gifts.Direction`, `Gifts.Description`, `Gifts.ThankYouSentAt`); an idea given becomes the gift keyed `<idea key>@given`.
+  Notebook: `Notes` (commons; `Notes.Content` as plain text, `Notes.IsPinned`, `Notes.IsArchived`), each maybe about one row named by
+  `Notes.EntityType` (its table) and `Notes.EntityKey` (its Key).
 - `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
   `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).

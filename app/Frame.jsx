@@ -52,6 +52,8 @@ const BudgetScreen = lazyScreen(() => import('./records/budget.jsx').then((m) =>
 const TaxesScreen = lazyScreen(() => import('./records/taxes.jsx').then((m) => m.TaxesScreen), ['taxes']);
 const DevicesScreen = lazyScreen(() => import('./records/devices.jsx').then((m) => m.DevicesScreen), ['devices']);
 const WebsitesScreen = lazyScreen(() => import('./records/websites.jsx').then((m) => m.WebsitesScreen), ['websites']);
+const GiftsScreen = lazyScreen(() => import('./records/gifts.jsx').then((m) => m.GiftsScreen), ['gifts']);
+const NotebookScreen = lazyScreen(() => import('./records/notebook.jsx').then((m) => m.NotebookScreen), ['notebook']);
 const PetsScreen = lazyScreen(() => import('./records/pets.jsx').then((m) => m.PetsScreen), ['pets']);
 const UpdatesScreen = lazyScreen(() => import('./screens/Updates.jsx').then((m) => m.UpdatesScreen), ['updates']);
 const CivicScreen = lazyScreen(() => import('./screens/Civic.jsx').then((m) => m.CivicScreen), ['civic']);
@@ -331,6 +333,8 @@ function Screen() {
     case 'civic': return <CivicScreen />;
     case 'updates': return <UpdatesScreen />;
     case 'pets': return <PetsScreen />;
+    case 'notebook': return <NotebookScreen />;
+    case 'gifts': return <GiftsScreen />;
     case 'websites': return <WebsitesScreen />;
     case 'devices': return <DevicesScreen />;
     case 'taxes': return <TaxesScreen />;

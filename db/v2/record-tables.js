@@ -146,4 +146,18 @@ export const TABLES = {
   Websites: { name: 'Name', fields: {
     Name: T(120, { required: true }), URL: { ...U, required: true }, DomainID: R('Domains'), Status: C(['Planned', 'In Development', 'Live', 'Paused', 'Retired'], { required: true }), LaunchedDate: P, Notes: L(1000),
   } },
+  // Gifts (Personal) and Notebook (Planning).
+  Occasions: { name: 'Name', fields: {
+    PersonID: R('People'), Name: T(200, { required: true }), OccasionType: C(['Birthday', 'Anniversary', 'Holiday', 'Graduation', 'Wedding', 'Baby', 'Memorial', 'Other'], { required: true }),
+    OccasionDate: P, MonthDay: T(5), RemindDaysBefore: W(0, 365),
+  } },
+  GiftIdeas: { name: 'Name', fields: {
+    ForPersonID: R('People'), Name: T(200, { required: true }), URL: U, EstimatedPrice: M, Priority: C(['Low', 'Medium', 'High']), Status: C(['Idea', 'Purchased', 'Given', 'Dropped'], { required: true }), Notes: L(1000),
+  } },
+  Gifts: { name: 'Description', fields: {
+    Direction: C(['Given', 'Received'], { required: true }), PersonID: R('People'), OccasionID: R('Occasions'), GiftIdeaID: R('GiftIdeas'), Description: T(300, { required: true }), GiftDate: P, Cost: M, ThankYouSentAt: DT,
+  } },
+  Notes: { name: 'Name', fields: {
+    EntityType: T(60), EntityKey: T(200), Name: T(200), Content: { ...L(20000), required: true }, Format: C(['Plain Text', 'Markdown', 'HTML'], { required: true }), IsPinned: B, IsArchived: B,
+  } },
 };

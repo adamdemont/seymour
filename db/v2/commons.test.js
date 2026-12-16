@@ -411,3 +411,24 @@ test('commons Devices and Websites: device kinds are seeded the same everywhere;
   b.receive(a.make([{ o: 'set', t: 'Domains', k: 'domain:example.com', v: { ExpirationDate: '2028-02-09' } }]));
   assert.deepEqual(rows(b, 'websites.domains').map((r) => [r.Name, r.ExpirationDate, r.Sites]), [['example.com', '2028-02-09', 1]]);
 });
+
+test('commons Gifts and Notes: an occasion keeps its month and day; an idea given becomes a gift; a note names what it is about by table and Key', async () => {
+  const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  b.receive(a.make([
+    { o: 'put', t: 'People', k: 'person:sam', v: { Name: 'Sam Rivera', CreatedAt: T } },
+    { o: 'put', t: 'Occasions', k: 'oc1', v: { PersonID: 'person:sam', Name: 'Sam’s birthday', OccasionType: 'Birthday', OccasionDate: '1986-03-14', MonthDay: '03-14', RemindDaysBefore: 14, CreatedAt: T } },
+    { o: 'put', t: 'GiftIdeas', k: 'idea1', v: { ForPersonID: 'person:sam', Name: 'Wool scarf', EstimatedPrice: 40, Status: 'Idea', CreatedAt: T } },
+  ]));
+  assert.deepEqual(rows(b, 'gifts.occasions').map((r) => [r.Name, r.PersonName, r.MonthDay, r.Ideas]), [['Sam’s birthday', 'Sam Rivera', '03-14', 1]]);
+  assert.throws(() => b.db.exec("UPDATE Occasions SET MonthDay = 'March 14'"), /CHECK/);
+  b.receive(a.make([
+    { o: 'set', t: 'GiftIdeas', k: 'idea1', v: { Status: 'Given' } },
+    { o: 'put', t: 'Gifts', k: 'idea1@given', v: { Direction: 'Given', PersonID: 'person:sam', GiftIdeaID: 'idea1', Description: 'Wool scarf', GiftDate: '2027-03-14', Cost: 40, CreatedAt: T } },
+  ]));
+  assert.deepEqual(rows(b, 'gifts.given').map((r) => [r.Description, r.PersonName, r.GiftIdeaID, r.Cost]), [['Wool scarf', 'Sam Rivera', 'idea1', 40]]);
+  assert.equal(rows(b, 'gifts.occasions')[0].Ideas, 0, 'a given idea is no longer waiting');
+  b.receive(a.make([{ o: 'put', t: 'Notes', k: 'n1', v: { Content: 'Likes green.\nSize M.', Format: 'Plain Text', EntityType: 'People', EntityKey: 'person:sam', IsPinned: 1, CreatedAt: T } }]));
+  const [n] = rows(b, 'notebook.notes');
+  assert.deepEqual([n.AboutName, n.About, n.IsPinned], ['Sam Rivera', 'People|person:sam', 1]);
+  assert.ok(rows(b, 'notebook.things').some((x) => x.key === 'People|person:sam' && x.kind === 'person'));
+});
