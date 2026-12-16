@@ -6,8 +6,17 @@
 // linked to it (RecordLinks), and its newest release shows on the card. An account never holds
 // a password: only the name of its entry in your password manager.
 
+// Round 2 (December 16): Look up end of updates (endoflife.date) while adding a device; on
+// Accounts, which sites had a data breach (after your last password change, or before it), from
+// Have I Been Pwned's public list, and a private check of whether a password is in known leaks
+// (app/tech-checks.js: only 5 characters of its hash leave the device).
+
+import { signal } from '@preact/signals';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { today, daysBetween } from '@db/v2/records.js';
+import { Icon } from '../Icon.jsx';
+import { breaches, breachesOf, findEndOfUpdates, timesLeaked } from '../tech-checks.js';
 import { orgKey } from '@db/v2/store-career.js';
 import { linkRecords } from '@db/v2/store-more.js';
 import { KINDS, kindID, updatesState } from '@db/v2/devices.js';
@@ -30,6 +39,64 @@ const daysTo = (d) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? daysBetween(today(),
 const name = (/** @type {any} */ r) => r.Name || [r.Maker, r.Model].filter(Boolean).join(' ');
 /** Release dates in Posts are milliseconds. @param {number} ms */
 const released = (ms) => new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: new Date(ms).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+
+/** The breach list, once loaded (Accounts asks for it when it opens). @type {import('@preact/signals').Signal<import('../tech-checks.js').Breach[] | null>} */
+const BREACHES = signal(null);
+
+/** An account's site's breaches, newest first, each marked when it came after your last password change. @param {any} r */
+function breachesFor(r) {
+  if (!BREACHES.value) return [];
+  return breachesOf({ OrgName: r.OrgName, OrgWebsite: r.website }, BREACHES.value)
+    .map((b) => ({ ...b, after: !r.LastPasswordChangeDate || b.date > String(r.LastPasswordChangeDate) }));
+}
+/** A breach's month and year: "Oct 2013". @param {string} d */
+const monthOf = (d) => new Date(`${d.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+
+/**
+ * Accounts' head: loads the breach list (at most once a week) and checks a password against known
+ * leaks without keeping it. The field is cleared as soon as it's checked.
+ */
+/** @param {{ any: boolean }} props any: whether you have accounts (with none, the list isn't asked for) */
+function AccountChecks({ any }) {
+  const [state, setState] = useState(/** @type {{ busy: boolean, n: number | null, failed: boolean }} */ ({ busy: false, n: null, failed: false }));
+  const [list, setList] = useState(/** @type {'loading' | 'failed' | 'ok'} */ ('loading'));
+  const input = useRef(/** @type {HTMLInputElement | null} */ (null));
+  useEffect(() => {
+    if (!any) return undefined;
+    const stop = new AbortController();
+    breaches(stop.signal).then((b) => { BREACHES.value = b; setList('ok'); }, () => { if (!stop.signal.aborted) setList('failed'); });
+    return () => stop.abort();
+  }, [any]);
+  const check = async (/** @type {Event} */ e) => {
+    e.preventDefault();
+    const el = input.current;
+    if (!el?.value) return;
+    const pw = el.value;
+    el.value = '';
+    setState({ busy: true, n: null, failed: false });
+    try { setState({ busy: false, n: await timesLeaked(pw), failed: false }); } catch { setState({ busy: false, n: null, failed: true }); }
+  };
+  const status = state.busy ? t('frame.devices.pw.checking') : state.failed ? t('frame.devices.pw.failed')
+    : state.n == null ? '' : state.n > 0 ? t('frame.devices.pw.found', { n: state.n.toLocaleString() }) : t('frame.devices.pw.clean');
+  return (
+    <section class="fr-setcard fr-devices__checks" aria-labelledby="fr-pwcheck">
+      <h2 class="fr-setcard__title" id="fr-pwcheck">{t('frame.devices.pw.title')}</h2>
+      <form class="fr-devices__pwform" onSubmit={check}>
+        <label class="fr-formfield">
+          <span class="fr-label">{t('frame.devices.pw.label')}</span>
+          <input ref={input} class="fr-input" type="password" autoComplete="off" autoCapitalize="off" spellcheck={false} maxLength={256} />
+        </label>
+        <button type="submit" class="fr-btn" disabled={state.busy}><Icon name="shield-check" />{t('frame.devices.pw.check')}</button>
+      </form>
+      <p class={`fr-hint ${state.n ? 'fr-recalls__bad' : ''}`} role="status">{status}</p>
+      <p class="fr-hint">{t('frame.devices.pw.how')}</p>
+      <p class="fr-hint">
+        {list === 'failed' ? t('frame.devices.breach.failed') : t('frame.devices.breach.credit')}{' '}
+        <a href="https://haveibeenpwned.com/" target="_blank" rel="noopener noreferrer">{t('frame.devices.breach.source')}</a>
+      </p>
+    </section>
+  );
+}
 
 /** @param {any} r */
 function deviceMeta(r) {
@@ -61,6 +128,13 @@ const DEVICE_FIELDS = /** @type {FormField[]} */ ([
 const DEVICES_TAB = {
   id: 'devices', table: 'HardwareItems', query: 'devices.items', icon: 'laptop', filter: has,
   fields: DEVICE_FIELDS,
+  // When it stops getting updates, from endoflife.date: a phone, tablet, watch or computer, or Windows or macOS.
+  lookup: {
+    after: 'Model', words: 'frame.devices.lookupEnd',
+    query: (v) => [v.Maker, v.Model].filter((x) => typeof x === 'string').join(' ').trim(),
+    find: async (q, stop) => (await findEndOfUpdates(q, stop)).map((h) => ({ ...h,
+      detail: h.detail === 'eol:none' ? t('frame.devices.endNone') : h.detail === 'eol:past' ? t('frame.devices.endPast') : t(0 > (daysTo(h.detail.slice(4)) ?? 0) ? 'frame.devices.endedOn' : 'frame.devices.endOn', { date: day(h.detail.slice(4)) }) })),
+  },
   defaults: () => ({ Status: 'In Use' }),
   toForm: (r) => ({ Maker: r.Maker, Model: r.Model, Kind: r.Kind, UpdatesEnd: r.UpdatesEnd, Updates: r.Updates }),
   before: (v) => {
@@ -137,23 +211,39 @@ export const DEVICES = {
       id: 'accounts', table: 'OnlineAccounts', query: 'devices.accounts', icon: 'key',
       fields: [
         { col: 'OrganizationID', pick: 'career.orgs', hint: true, create: { table: 'Organizations', col: 'Name', prefix: 'org', key: orgKey } },
+        { col: 'Website', virtual: { type: 'url' }, loose: true, hint: true, table: false, aka: ['URL', 'Site'] },
         { col: 'Username' }, { col: 'LoginEmail' },
         { col: 'MFAEnabled', hint: true }, { col: 'MFAMethod', words: true, show: (v) => v.MFAEnabled === 1 || v.MFAEnabled === true },
         { col: 'PasswordManagerEntry', hint: true, table: false }, { col: 'RecoveryEmail', table: false },
         { col: 'LastPasswordChangeDate', hint: true }, { col: 'Status', words: true }, { col: 'Notes', hint: true, table: false },
       ],
       defaults: () => ({ Status: 'Active', MFAEnabled: 0 }),
+      head: (rows) => <AccountChecks any={rows.length > 0} />,
+      // The site's address is kept with its organization, where its breaches are matched.
+      before: (v) => ({ ...v, Website: typeof v.Website === 'string' && v.Website.trim() && !/^https?:\/\//i.test(v.Website.trim()) ? `https://${v.Website.trim()}` : v.Website }),
+      toForm: (r) => ({ Website: r.website }),
+      after: (_, v, row) => {
+        const org = /** @type {string | null} */ (v.OrganizationID ?? row?.OrganizationID ?? null);
+        return org && v.Website !== undefined && (v.Website || row?.website) ? [{ o: 'set', t: 'Organizations', k: org, v: { WebsiteURL: v.Website ?? null } }] : [];
+      },
       title: (r, typed) => r.OrgName || typed?.OrganizationID || '',
       meta: (r) => [
         r.Username || r.LoginEmail,
         r.MFAEnabled ? (r.MFAMethod ? t('frame.devices.twoStepBy', { how: t(`frame.devices.o.MFAMethod.${r.MFAMethod}`) }) : t('frame.devices.twoStep')) : null,
         r.PasswordManagerEntry ? t('frame.devices.inManager', { entry: r.PasswordManagerEntry }) : null,
         r.LastPasswordChangeDate ? t('frame.devices.changed', { date: day(r.LastPasswordChangeDate) }) : null,
+        ...breachesFor(r).slice(0, 2).map((b) => t(b.passwords ? 'frame.devices.breach.withPasswords' : 'frame.devices.breach.what', { name: b.title, when: monthOf(b.date) })),
       ],
-      badges: (r) => [
-        r.Status === 'Closed' && { text: t('frame.devices.o.Status.Closed') },
-        r.Status === 'Active' && !r.MFAEnabled && { text: t('frame.devices.no2'), tone: /** @type {const} */ ('warn') },
-      ],
+      links: (r) => [r.website && { href: r.website, text: t('frame.devices.site'), icon: 'globe' }],
+      badges: (r) => {
+        const b = r.Status === 'Active' ? breachesFor(r)[0] : null;
+        return [
+          r.Status === 'Closed' && { text: t('frame.devices.o.Status.Closed') },
+          r.Status === 'Active' && !r.MFAEnabled && { text: t('frame.devices.no2'), tone: /** @type {const} */ ('warn') },
+          b && { text: t(b.after ? 'frame.devices.breach.change' : 'frame.devices.breach.was', { when: monthOf(b.date) }), tone: b.after ? /** @type {const} */ ('bad') : undefined },
+        ];
+      },
+      tone: (r) => (r.Status === 'Active' && breachesFor(r)[0]?.after ? 'bad' : null),
       text: (r) => r.Notes,
       stats: (rows) => {
         const open = rows.filter((r) => r.Status === 'Active');
@@ -161,6 +251,7 @@ export const DEVICES = {
           { label: t('frame.devices.stat.accounts'), value: open.length },
           { label: t('frame.devices.stat.twoStep'), value: open.filter((r) => r.MFAEnabled).length },
           { label: t('frame.devices.stat.no2'), value: open.filter((r) => !r.MFAEnabled).length, bad: open.some((r) => !r.MFAEnabled) },
+          ...(BREACHES.value ? [{ label: t('frame.devices.stat.breached'), value: open.filter((r) => breachesFor(r)[0]?.after).length, bad: open.some((r) => breachesFor(r)[0]?.after) }] : []),
         ];
       },
       actions: [{

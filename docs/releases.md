@@ -61,6 +61,11 @@ done, then here.
   conditions now name the doctor and place they're with: a doctor's card shows your next
   visit and what they prescribed, an appointment has Directions and Call, and a medicine
   has Call the pharmacy for refills.
+- **Devices, safer accounts**: Look up end of updates fills in when a phone, tablet, watch,
+  computer, or Windows or macOS stops getting updates (endoflife.date). Accounts says which of
+  your sites had a data breach, in red when it came after your last password change (Have I
+  Been Pwned's public list, matched on your device), and checks whether a password is in known
+  leaks without it ever leaving your device.
 - **One Add, one place**: every module page and tab has one Add button in the same spot (top
   right on a computer, the right end of its own row on a phone), saying what it adds: "Add a
   task", "Add a show", "Add an event". A page you can't add to directly adds to its module's

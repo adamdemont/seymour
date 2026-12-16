@@ -2437,3 +2437,9 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-bills__foundHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .fr-bills__foundTitle { display: flex; align-items: center; gap: 8px; font-size: 1rem; margin: 0; }
 .fr-bills__found .fr-hint { margin: 6px 0 4px; }
+/* Devices, Accounts (Round 2): the password check, one row on a computer, stacked on a phone. */
+.fr-devices__checks { margin-bottom: 12px; gap: 6px; }
+.fr-devices__pwform { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
+.fr-devices__pwform .fr-formfield { flex: 1 1 220px; }
+.fr-devices__checks .fr-hint { margin: 0; }
+.fr-devices__checks .fr-hint[role="status"]:empty { display: none; }

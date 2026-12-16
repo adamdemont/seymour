@@ -5661,6 +5661,80 @@ test('Budget and Taxes (December 16): a plan line, a bank file imported twice, p
   assert.deepEqual(errors, []);
 });
 
+test('Devices, Round 2 (December 16): end of updates looked up on endoflife.date; a breach after the last password change marked on an account; a password checked by 5 characters of its hash, never sent', { skip, timeout: 150_000 }, async () => {
+  const { page, errors } = await open('/devices', { bypassCSP: true }); // bypassed only so axe can run
+  const { createHash } = await import('node:crypto');
+  /** @type {string[]} */ const asked = [];
+  const json = (/** @type {any} */ r, /** @type {unknown} */ body) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  await page.route(/^https:\/\/endoflife\.date\/api\/v1\/products/, (r) => {
+    const u = new URL(r.request().url());
+    asked.push(u.pathname);
+    if (u.pathname.endsWith('/products')) return json(r, { result: [{ name: 'iphone', label: 'Apple iPhone', category: 'device', tags: ['apple', 'device', 'mobile-phone'] }, { name: 'python', label: 'Python', category: 'lang', tags: [] }] });
+    return json(r, { result: { name: 'iphone', label: 'Apple iPhone', releases: [
+      { name: '16', label: '16', isEol: false, eolFrom: null }, { name: 'x', label: 'X', isEol: true, eolFrom: '2023-09-18' }, { name: 'xr', label: 'XR', isEol: true, eolFrom: '2024-09-16' },
+    ] } });
+  });
+  await page.route('https://haveibeenpwned.com/api/v3/breaches', (r) => json(r, [
+    { Name: 'ExampleShop', Title: 'Example Shop', Domain: 'shop.example', BreachDate: '2024-05-01', IsVerified: true, DataClasses: ['Email addresses', 'Passwords'] },
+    { Name: 'OldForum', Title: 'Old Forum', Domain: 'forum.example', BreachDate: '2015-02-01', IsVerified: true, DataClasses: ['Email addresses'] },
+  ]));
+  const secret = 'correct horse battery staple';
+  const hash = createHash('sha1').update(secret).digest('hex').toUpperCase();
+  await page.route(/^https:\/\/api\.pwnedpasswords\.com\/range\//, (r) => {
+    asked.push(r.request().url());
+    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'text/plain' }, body: `0018A45C4D1DEF81644B54AB7F969B88D65:1\r\n${hash.slice(5)}:3\r\n` });
+  });
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a device' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a device' });
+  await form.getByLabel(/^Maker/).fill('apple');
+  await form.getByLabel(/^Model/).fill('iphone x');
+  await form.getByRole('button', { name: 'Look up end of updates' }).click();
+  await form.getByRole('button', { name: /^Apple iPhone X\b/ }).first().waitFor();
+  assert.deepEqual(await axeFinds(page, 'Devices, Look up end of updates'), []);
+  await form.getByRole('button', { name: /^Apple iPhone X Updates ended/ }).click();
+  assert.equal(await form.getByLabel(/^Maker/).inputValue(), 'Apple');
+  assert.equal(await form.getByLabel(/^Model/).inputValue(), 'iPhone X');
+  assert.equal(await form.getByLabel(/^Kind/).inputValue(), 'Phone');
+  assert.equal(await form.getByLabel(/^Updates end/).inputValue(), '2023-09-18');
+  await form.getByRole('button', { name: 'Add a device' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Apple iPhone X' }).locator('.fr-badge', { hasText: 'No more updates' }).waitFor();
+  assert.deepEqual(asked, ['/api/v1/products', '/api/v1/products/iphone'], 'only the iPhone product asked for: the maker and model typed, nothing else');
+  // Accounts: a breach after the last password change is marked; one before it is said quietly.
+  await page.locator('.fr-modtabs a', { hasText: 'Accounts' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an account' }).click();
+  form = page.getByRole('dialog', { name: 'Add an account' });
+  await form.getByLabel(/^Service/).fill('Example Shop');
+  await form.getByLabel(/^Website/).fill('shop.example');
+  await form.getByLabel(/^Password last changed/).fill('2023-01-10');
+  await form.getByRole('button', { name: 'Add an account' }).click();
+  const shop = page.locator('.fr-records__card', { hasText: 'Example Shop' });
+  await shop.locator('.fr-badge', { hasText: 'Breach May 2024: change this password' }).waitFor();
+  await page.getByText('Breaches of your accounts’ sites, from the public list kept by').waitFor();
+  await shop.filter({ hasText: 'Example Shop had a data breach in May 2024, passwords included' }).waitFor();
+  assert.equal(await shop.getByRole('link', { name: 'Open the site' }).getAttribute('href'), 'https://shop.example');
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add an account' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add an account' });
+  await form.getByLabel(/^Service/).fill('Old Forum');
+  await form.getByLabel(/^Website/).fill('https://www.forum.example/login');
+  await form.getByLabel(/^Password last changed/).fill('2016-03-01');
+  await form.getByRole('button', { name: 'Add an account' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Old Forum' }).locator('.fr-badge', { hasText: 'Breach Feb 2015, before your last change' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Change after a breach' }).filter({ hasText: '1' }).waitFor();
+  // A password checked: 5 characters of its hash leave, never the password; the field clears.
+  const pw = page.getByLabel('Password to check');
+  await pw.fill(secret);
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
+  await page.getByText('Found 3 times in known leaks.', { exact: false }).waitFor();
+  assert.equal(await pw.inputValue(), '');
+  const ranges = asked.filter((u) => u.includes('pwnedpasswords'));
+  assert.deepEqual(ranges, [`https://api.pwnedpasswords.com/range/${hash.slice(0, 5)}`]);
+  assert.ok(!ranges.some((u) => u.includes(encodeURIComponent(secret)) || u.includes(hash.slice(5))));
+  const kept = await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(/** @type {any} */ (window).seymour.library.query('devices.accounts')));
+  assert.ok(!kept.includes(secret), 'the password is kept nowhere');
+  assert.deepEqual(await axeFinds(page, 'Devices, Accounts with breaches'), []);
+  assert.deepEqual(errors, []);
+});
+
 test('Devices and Websites (December 16): a model said once for two devices, a device retired, an account without 2-step; sites checked from the device, a domain renewed', { skip, timeout: 180_000 }, async () => {
   const { page, errors } = await open('/devices', { bypassCSP: true }); // bypassed only so axe can run
   const inDays = (/** @type {number} */ n) => page.evaluate((k) => { const x = new Date(); x.setDate(x.getDate() + k); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, n);
