@@ -483,6 +483,32 @@ export interface DocumentRenewalRulesRow {
   UpdatedAt: number;
 }
 
+/** Domains. */
+export interface DomainsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Lowercase. */
+  Name: string;
+  /** Links to Organizations. */
+  RegistrarOrganizationID: number | null;
+  /** Links to Organizations. */
+  DNSProviderOrganizationID: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  RegisteredDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ExpirationDate: string | null;
+  /** 0 or 1. */
+  IsAutoRenew: number;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** EpisodeDetails. */
 export interface EpisodeDetailsRow {
   PostID: number;
@@ -701,6 +727,88 @@ export interface HabitDaysRow {
   Kind: string | null;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
+}
+
+/** HardwareCategories. */
+export interface HardwareCategoriesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to HardwareCategories. */
+  ParentID: number | null;
+  Name: string;
+  Description: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** HardwareItems. The devices you have. */
+export interface HardwareItemsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to HardwareModels. */
+  HardwareModelID: number;
+  /** Links to HardwareItems. Installed in. */
+  ParentItemID: number | null;
+  Name: string | null;
+  SerialNumber: string | null;
+  AssetTag: string | null;
+  /** Options: In Use, In Storage, In Repair, Retired, Lost, Sold. */
+  Status: string;
+  /** Links to People. */
+  AssignedPersonID: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  PurchaseDate: string | null;
+  PurchasePrice: number | null;
+  CurrencyCode: string | null;
+  /** Links to Organizations. */
+  VendorOrganizationID: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  WarrantyEndDate: string | null;
+  Hostname: string | null;
+  IPAddress: string | null;
+  MACAddress: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** HardwareModels. */
+export interface HardwareModelsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Organizations. */
+  ManufacturerOrganizationID: number;
+  /** Links to Brands. */
+  BrandID: number | null;
+  /** Links to HardwareCategories. */
+  HardwareCategoryID: number;
+  Name: string;
+  ModelNumber: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ReleaseDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  EndOfSupportDate: string | null;
+  ProductURL: string | null;
+  ManualURL: string | null;
+  ImageURL: string | null;
+  Description: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
 }
 
 /** HealthMeasurements. Vitals and lab values, each with its own unit. */
@@ -1275,6 +1383,34 @@ export interface OfflineCopiesRow {
   /** UTC milliseconds since 1970. */
   UpdatedAt: number;
   CompletedAt: number | null;
+}
+
+/** OnlineAccounts. Never passwords: only a reference to the password-manager entry. */
+export interface OnlineAccountsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Organizations. */
+  OrganizationID: number;
+  Username: string | null;
+  LoginEmail: string | null;
+  /** 0 or 1. */
+  MFAEnabled: number;
+  /** Options: App, SMS, Email, Security Key, Passkey. */
+  MFAMethod: string | null;
+  PasswordManagerEntry: string | null;
+  RecoveryEmail: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  LastPasswordChangeDate: string | null;
+  /** Options: Active, Closed. */
+  Status: string;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
 }
 
 /** Organizations. Any organization: companies, schools, government bodies, parties, studios, bands, leagues, teams, banks, airlines. Founders and leaders are People rows linked through PersonOrganizations. */
@@ -3024,6 +3160,28 @@ export interface WatchesRow {
   UpdatedAt: number;
 }
 
+/** Websites. Sites you run: where each is hosted, its code and its status. */
+export interface WebsitesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  URL: string;
+  /** Links to Domains. */
+  DomainID: number | null;
+  /** Options: Planned, In Development, Live, Paused, Retired. */
+  Status: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  LaunchedDate: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** WorkAvailability. Where to watch, read or listen. */
 export interface WorkAvailabilityRow {
   ID: number;
@@ -3193,6 +3351,7 @@ export interface Tables {
   DayCheckIns: DayCheckInsRow;
   DeviceSettings: DeviceSettingsRow;
   DocumentRenewalRules: DocumentRenewalRulesRow;
+  Domains: DomainsRow;
   EpisodeDetails: EpisodeDetailsRow;
   EpisodePeople: EpisodePeopleRow;
   EventDates: EventDatesRow;
@@ -3204,6 +3363,9 @@ export interface Tables {
   Gardens: GardensRow;
   Goals: GoalsRow;
   HabitDays: HabitDaysRow;
+  HardwareCategories: HardwareCategoriesRow;
+  HardwareItems: HardwareItemsRow;
+  HardwareModels: HardwareModelsRow;
   HealthMeasurements: HealthMeasurementsRow;
   HighlightCards: HighlightCardsRow;
   HighlightTags: HighlightTagsRow;
@@ -3232,6 +3394,7 @@ export interface Tables {
   MutedWords: MutedWordsRow;
   OdometerReadings: OdometerReadingsRow;
   OfflineCopies: OfflineCopiesRow;
+  OnlineAccounts: OnlineAccountsRow;
   Organizations: OrganizationsRow;
   PantryItems: PantryItemsRow;
   People: PeopleRow;
@@ -3317,6 +3480,7 @@ export interface Tables {
   VideoDetails: VideoDetailsRow;
   WatchHits: WatchHitsRow;
   Watches: WatchesRow;
+  Websites: WebsitesRow;
   WorkAvailability: WorkAvailabilityRow;
   WorkCache: WorkCacheRow;
   WorkParts: WorkPartsRow;

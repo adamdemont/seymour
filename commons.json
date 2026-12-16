@@ -181,6 +181,18 @@
       "seeded": true,
       "seedHash": "7cbfdffa1b937435"
     },
+    "Domains": {
+      "group": "technology",
+      "hash": "208fc59549cdb538",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Feeds": {
       "group": "feeds",
       "hash": "f36d3105e2d8762e",
@@ -241,6 +253,41 @@
       "group": "productivity",
       "hash": "e8e597e2daf164ca",
       "omitted": []
+    },
+    "HardwareCategories": {
+      "group": "technology",
+      "hash": "0b4d8f4bd1cd3aab",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "HardwareItems": {
+      "group": "technology",
+      "hash": "b75adc89a147d47d",
+      "omitted": [
+        "UserID",
+        "NetworkID",
+        "EstablishmentID",
+        "AddressID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "HardwareModels": {
+      "group": "technology",
+      "hash": "8a2fba2e44b75c98",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "HealthMeasurements": {
       "group": "health",
@@ -421,6 +468,19 @@
       "group": "vehicles",
       "hash": "c7ec8645f24fa0ce",
       "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "OnlineAccounts": {
+      "group": "technology",
+      "hash": "325c89754bd962d5",
+      "omitted": [
+        "UserID",
+        "ITServiceID"
+      ],
       "options": {
         "keys": true,
         "trash": true,
@@ -962,6 +1022,20 @@
       "omitted": [
         "NotificationID"
       ]
+    },
+    "Websites": {
+      "group": "technology",
+      "hash": "c19d6f9e15c2b417",
+      "omitted": [
+        "UserID",
+        "HostingSubscriptionID",
+        "RepositoryID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "WorkAvailability": {
       "group": "entertainment",

@@ -2813,4 +2813,127 @@ CREATE INDEX IF NOT EXISTS TransactionsByBudgetLine ON Transactions (BudgetLineI
 CREATE INDEX IF NOT EXISTS BudgetLinesByBudget ON BudgetLines (BudgetID);
 CREATE INDEX IF NOT EXISTS TaxDocumentsByYear ON TaxDocuments (TaxYear);
 
-PRAGMA user_version = 23;
+-- Devices and Websites (Technology; modules redesign, December 16): commons 1.22.1
+-- HardwareCategories, HardwareModels, HardwareItems, OnlineAccounts, Domains and Websites.
+-- HardwareCategories is a short standard list: the same rows on every device, so it never syncs
+-- and HardwareModels.HardwareCategoryID means the same kind everywhere. A model is keyed by its
+-- maker and name ("model:<maker>:<model>"), so two devices typing the same phone share one row,
+-- and its EndOfSupportDate (when updates stop) is said once for every device of that model.
+-- OnlineAccounts never hold a password: only the name of the password manager's entry.
+CREATE TABLE IF NOT EXISTS HardwareCategories (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  ParentID INTEGER REFERENCES HardwareCategories (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  Description TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (1, 'hwkind:laptop', 'Laptop');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (2, 'hwkind:desktop', 'Desktop');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (3, 'hwkind:phone', 'Phone');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (4, 'hwkind:tablet', 'Tablet');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (5, 'hwkind:watch', 'Watch');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (6, 'hwkind:headphones', 'Headphones');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (7, 'hwkind:speaker', 'Speaker');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (8, 'hwkind:router', 'Router');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (9, 'hwkind:smart-home', 'Smart home');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (10, 'hwkind:tv', 'TV');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (11, 'hwkind:streaming-device', 'Streaming device');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (12, 'hwkind:game-console', 'Game console');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (13, 'hwkind:printer', 'Printer');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (14, 'hwkind:camera', 'Camera');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (15, 'hwkind:storage', 'Storage');
+INSERT OR IGNORE INTO HardwareCategories (ID, Key, Name) VALUES (16, 'hwkind:other', 'Other');
+CREATE TABLE IF NOT EXISTS HardwareModels (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  ManufacturerOrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
+  BrandID INTEGER REFERENCES Brands (ID) ON DELETE SET NULL,
+  HardwareCategoryID INTEGER NOT NULL REFERENCES HardwareCategories (ID),
+  Name TEXT NOT NULL,
+  ModelNumber TEXT,
+  ReleaseDate TEXT CHECK (ReleaseDate IS NULL OR ReleaseDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  EndOfSupportDate TEXT CHECK (EndOfSupportDate IS NULL OR EndOfSupportDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ProductURL TEXT,
+  ManualURL TEXT,
+  ImageURL TEXT,
+  Description TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS HardwareModelsByMaker ON HardwareModels (ManufacturerOrganizationID);
+CREATE TABLE IF NOT EXISTS HardwareItems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  HardwareModelID INTEGER NOT NULL REFERENCES HardwareModels (ID) ON DELETE CASCADE,
+  ParentItemID INTEGER REFERENCES HardwareItems (ID) ON DELETE SET NULL,
+  Name TEXT,
+  SerialNumber TEXT,
+  AssetTag TEXT,
+  Status TEXT NOT NULL DEFAULT 'In Use' CHECK (Status IN ('In Use', 'In Storage', 'In Repair', 'Retired', 'Lost', 'Sold')),
+  AssignedPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  PurchaseDate TEXT CHECK (PurchaseDate IS NULL OR PurchaseDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  PurchasePrice REAL,
+  CurrencyCode TEXT,
+  VendorOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  WarrantyEndDate TEXT CHECK (WarrantyEndDate IS NULL OR WarrantyEndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Hostname TEXT,
+  IPAddress TEXT,
+  MACAddress TEXT,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS HardwareItemsByModel ON HardwareItems (HardwareModelID);
+CREATE TABLE IF NOT EXISTS OnlineAccounts (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
+  Username TEXT,
+  LoginEmail TEXT,
+  MFAEnabled INTEGER NOT NULL DEFAULT 0 CHECK (MFAEnabled IN (0, 1)),
+  MFAMethod TEXT CHECK (MFAMethod IS NULL OR MFAMethod IN ('App', 'SMS', 'Email', 'Security Key', 'Passkey')),
+  PasswordManagerEntry TEXT,       -- the entry's name in a password manager, never the password
+  RecoveryEmail TEXT,
+  LastPasswordChangeDate TEXT CHECK (LastPasswordChangeDate IS NULL OR LastPasswordChangeDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Status TEXT NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Closed')),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS OnlineAccountsByOrganization ON OnlineAccounts (OrganizationID);
+CREATE TABLE IF NOT EXISTS Domains (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "domain:<name>"
+  Name TEXT NOT NULL,              -- lowercase
+  RegistrarOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  DNSProviderOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  RegisteredDate TEXT CHECK (RegisteredDate IS NULL OR RegisteredDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ExpirationDate TEXT CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  IsAutoRenew INTEGER NOT NULL DEFAULT 1 CHECK (IsAutoRenew IN (0, 1)),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Websites (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  URL TEXT NOT NULL,
+  DomainID INTEGER REFERENCES Domains (ID) ON DELETE SET NULL,
+  Status TEXT NOT NULL DEFAULT 'In Development' CHECK (Status IN ('Planned', 'In Development', 'Live', 'Paused', 'Retired')),
+  LaunchedDate TEXT CHECK (LaunchedDate IS NULL OR LaunchedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS WebsitesByDomain ON Websites (DomainID);
+
+PRAGMA user_version = 24;

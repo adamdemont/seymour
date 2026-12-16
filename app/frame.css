@@ -2115,3 +2115,9 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-budget__table th, .fr-budget__table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .fr-budget__table td:last-child, .fr-budget__table th:last-child { text-align: right; white-space: nowrap; }
 .fr-budget__table td:nth-child(2) { overflow-wrap: anywhere; }
+
+/* Websites (December 16): when the sites were last checked, with Check now beside it. */
+.fr-websites__checks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 14px; color: var(--muted); font-size: 0.9rem; }
+.fr-websites__checks > span { flex: 1 1 16rem; }
+.fr-websites__checks .fr-icon { flex: none; }
+.fr-websites__checks .fr-btn { min-height: 44px; }

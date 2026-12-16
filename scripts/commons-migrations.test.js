@@ -22,6 +22,8 @@ test('every table keeps the commons rules Seymour shares: PascalCase names, unde
     .filter((n) => !virtual.includes(n) && !virtual.some((v) => n.startsWith(`${v}_`)));
   assert.ok(tables.length > 50);
   const secret = /(password|passwd|passphrase|secret|apikey|api_key|accesstoken|refreshtoken|privatekey|ssn|socialsecurity|cardnumber|cvv|accountnumber|routingnumber|licensenumber|passportnumber|recoverycode)/i;
+  // Columns whose names mention a password but hold none (commons OnlineAccounts).
+  const named = new Set(['OnlineAccounts.PasswordManagerEntry', /* the entry's name in a password manager */ 'OnlineAccounts.LastPasswordChangeDate' /* a date */]);
   const problems = [];
   for (const t of tables) {
     if (!/^[A-Z][A-Za-z0-9]*$/.test(t)) problems.push(`${t}: table names are PascalCase`);
@@ -29,7 +31,7 @@ test('every table keeps the commons rules Seymour shares: PascalCase names, unde
     if (cols.length >= 100) problems.push(`${t}: ${cols.length} columns`);
     for (const c of cols) {
       if (!/^[A-Z][A-Za-z0-9]*$/.test(c)) problems.push(`${t}.${c}: column names are PascalCase`);
-      if (secret.test(c) && !/(lastfour|last4|hint)/i.test(c)) problems.push(`${t}.${c}: looks like a secret`);
+      if (secret.test(c) && !/(lastfour|last4|hint)/i.test(c) && !named.has(`${t}.${c}`)) problems.push(`${t}.${c}: looks like a secret`);
     }
   }
   assert.deepEqual(problems, []);

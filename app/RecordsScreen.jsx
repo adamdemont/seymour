@@ -42,9 +42,11 @@ import { when as partialWhen } from './partial-dates.js';
  * new row needs (extra).
  * typeMax: how much may be typed when the tab's `before` cuts it down (an account number, of which
  * only the last four digits are kept: a pasted whole number mustn't be cut to its first four).
+ * loose: an address typed as plain text, because the tab's `before` tidies it (example.com becomes
+ * https://example.com), where the browser's own address check would refuse it.
  * @typedef {{ col: string, wide?: boolean, hint?: boolean, words?: boolean, table?: boolean, pick?: string, show?: (v: { [col: string]: any }) => boolean, placeholder?: string, options?: readonly string[],
  *   create?: { table: string, col: string, prefix: string, key?: (name: string) => string, extra?: { [col: string]: unknown } }, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean,
- *   typeMax?: number }} FormField
+ *   typeMax?: number, loose?: boolean }} FormField
  */
 /**
  * A quick action on a card: the changes it makes and what it says after (with Undo when undo is
@@ -361,10 +363,11 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
   } else if (spec.type === 'long') {
     input = <textarea class="fr-input fr-records__long" rows={3} maxLength={spec.max} value={s} onInput={(e) => onChange(val(e))} {...common} />;
   } else {
-    const kind = { date: 'date', datetime: 'datetime-local', time: 'time', month: 'month', url: 'url', whole: 'number', number: 'number', money: 'text' }[/** @type {string} */ (spec.type)] ?? 'text';
+    const kind = f.loose ? 'text' : { date: 'date', datetime: 'datetime-local', time: 'time', month: 'month', url: 'url', whole: 'number', number: 'number', money: 'text' }[/** @type {string} */ (spec.type)] ?? 'text';
     input = (
       <input class="fr-input" type={/** @type {any} */ (kind)} value={s} autoComplete="off" placeholder={f.placeholder}
-        inputMode={spec.type === 'money' ? 'decimal' : spec.type === 'partial' ? 'numeric' : undefined}
+        inputMode={spec.type === 'money' ? 'decimal' : spec.type === 'partial' ? 'numeric' : spec.type === 'url' ? 'url' : undefined}
+        autoCapitalize={spec.type === 'url' ? 'off' : undefined} spellcheck={spec.type === 'url' ? false : undefined}
         min={spec.type === 'whole' || spec.type === 'number' ? spec.min : undefined} max={spec.type === 'whole' || spec.type === 'number' ? spec.max : undefined}
         step={spec.type === 'number' ? 'any' : undefined} maxLength={spec.type === 'text' ? f.typeMax ?? spec.max : undefined}
         onInput={(e) => onChange(val(e))} {...common} />

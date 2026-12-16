@@ -477,6 +477,10 @@ export const QUERIES = {
         UNION ALL SELECT 'Transactions', Key, coalesce(PayeeName, printf('%.2f', Amount)) || ', ' || TransactionDate, NULL, TrashedAt, 0 FROM Transactions WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'TaxReturns', Key, TaxYear || ' ' || Jurisdiction, NULL, TrashedAt, 0 FROM TaxReturns WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'TaxDocuments', Key, DocumentType || ', ' || TaxYear, NULL, TrashedAt, 0 FROM TaxDocuments WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'HardwareItems', i.Key, coalesce(i.Name, m.Name), NULL, i.TrashedAt, 0 FROM HardwareItems i JOIN HardwareModels m ON m.ID = i.HardwareModelID WHERE i.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'OnlineAccounts', a.Key, o.Name, NULL, a.TrashedAt, 0 FROM OnlineAccounts a JOIN Organizations o ON o.ID = a.OrganizationID WHERE a.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Websites', Key, Name, NULL, TrashedAt, 0 FROM Websites WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Domains', Key, Name, NULL, TrashedAt, 0 FROM Domains WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceSchedules', Key, Name, NULL, TrashedAt, 0 FROM MaintenanceSchedules WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceLogs', Key, Description || ', ' || DoneDate, NULL, TrashedAt, 0 FROM MaintenanceLogs WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'RecurringTransactions', Key, PayeeName, NULL, TrashedAt, 0 FROM RecurringTransactions WHERE TrashedAt IS NOT NULL
@@ -485,7 +489,7 @@ export const QUERIES = {
         UNION ALL SELECT 'Interactions', i.Key, p.Name || ', ' || i.InteractionDate, NULL, i.TrashedAt, 0 FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID WHERE i.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
-      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'PersonMedications', 'Medications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'PlannedMeals', 'PantryItems', 'ShoppingListItems', 'FoodLog', 'Accounts', 'BudgetLines', 'Transactions', 'TaxReturns', 'TaxDocuments'],
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'PersonMedications', 'Medications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'PlannedMeals', 'PantryItems', 'ShoppingListItems', 'FoodLog', 'Accounts', 'BudgetLines', 'Transactions', 'TaxReturns', 'TaxDocuments', 'HardwareItems', 'HardwareModels', 'OnlineAccounts', 'Websites', 'Domains'],
     bind: () => [],
     shape: 'rows',
   },
@@ -564,6 +568,10 @@ export const QUERIES = {
         UNION ALL SELECT 4, 'Transactions', Key FROM Transactions WHERE TrashedAt < ?1
         UNION ALL SELECT 4, 'TaxDocuments', Key FROM TaxDocuments WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'TaxReturns', Key FROM TaxReturns WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'HardwareItems', Key FROM HardwareItems WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'OnlineAccounts', Key FROM OnlineAccounts WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'Websites', Key FROM Websites WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'Domains', Key FROM Domains WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'BudgetLines', Key FROM BudgetLines WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Accounts', Key FROM Accounts WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'Recipes', Key FROM Recipes WHERE TrashedAt < ?1
@@ -579,7 +587,7 @@ export const QUERIES = {
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'RecipeIngredients', 'PlannedMeals', 'FoodLog', 'Recipes', 'PantryItems', 'ShoppingListItems', 'People', 'Feeds', 'Tags', 'Categories', 'Transactions', 'TaxDocuments', 'TaxReturns', 'BudgetLines', 'Accounts'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'RecipeIngredients', 'PlannedMeals', 'FoodLog', 'Recipes', 'PantryItems', 'ShoppingListItems', 'People', 'Feeds', 'Tags', 'Categories', 'Transactions', 'TaxDocuments', 'TaxReturns', 'BudgetLines', 'Accounts', 'HardwareItems', 'OnlineAccounts', 'Websites', 'Domains'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -3144,6 +3152,68 @@ export const QUERIES = {
       FROM Transactions t JOIN Accounts a ON a.ID = t.AccountID LEFT JOIN BudgetLines l ON l.ID = t.BudgetLineID AND l.TrashedAt IS NULL
       WHERE t.TrashedAt IS NULL AND t.IsTaxDeductible ORDER BY t.TransactionDate DESC, t.ID DESC LIMIT 5000`,
     tables: ['Transactions', 'Accounts', 'BudgetLines'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Devices (Technology): each device with its model, maker and kind, when its updates end, and
+  // the release feed linked to it (RecordLinks) with that feed's newest release.
+  'devices.items': {
+    sql: `SELECT i.Key AS key, i.Name, i.SerialNumber, i.Status, i.PurchaseDate, i.PurchasePrice, v.Key AS VendorOrganizationID, v.Name AS VendorName, i.WarrantyEndDate, i.Notes,
+        m.Key AS HardwareModelID, m.Name AS Model, o.Name AS Maker, c.Name AS Kind, m.EndOfSupportDate AS UpdatesEnd,
+        f.Key AS Updates, f.Name AS FeedName,
+        (SELECT p.Name FROM Posts p WHERE p.FeedID = f.ID AND p.TrashedAt IS NULL ORDER BY p.PublishedAt DESC, p.ID DESC LIMIT 1) AS Release,
+        (SELECT p.PublishedAt FROM Posts p WHERE p.FeedID = f.ID AND p.TrashedAt IS NULL ORDER BY p.PublishedAt DESC, p.ID DESC LIMIT 1) AS ReleaseAt
+      FROM HardwareItems i JOIN HardwareModels m ON m.ID = i.HardwareModelID JOIN Organizations o ON o.ID = m.ManufacturerOrganizationID
+      LEFT JOIN HardwareCategories c ON c.ID = m.HardwareCategoryID LEFT JOIN Organizations v ON v.ID = i.VendorOrganizationID
+      LEFT JOIN Feeds f ON f.TrashedAt IS NULL AND f.Key = (SELECT l.ToEntityKey FROM RecordLinks l WHERE l.FromEntityType = 'HardwareItems' AND l.FromEntityKey = i.Key
+        AND l.ToEntityType = 'Feeds' AND l.TrashedAt IS NULL ORDER BY l.CreatedAt DESC LIMIT 1)
+      WHERE i.TrashedAt IS NULL ORDER BY coalesce(i.Name, o.Name || ' ' || m.Name) COLLATE NOCASE LIMIT 2000`,
+    tables: ['HardwareItems', 'HardwareModels', 'Organizations', 'HardwareCategories', 'Feeds', 'Posts', 'RecordLinks'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'devices.models': {
+    sql: `SELECT m.Key AS key, m.Name AS name, o.Name AS maker, c.Name AS kind, m.EndOfSupportDate AS updatesEnd FROM HardwareModels m JOIN Organizations o ON o.ID = m.ManufacturerOrganizationID
+      LEFT JOIN HardwareCategories c ON c.ID = m.HardwareCategoryID WHERE m.TrashedAt IS NULL ORDER BY m.Name COLLATE NOCASE`,
+    tables: ['HardwareModels', 'Organizations', 'HardwareCategories'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'devices.feeds': {
+    sql: `SELECT Key AS key, Name AS name FROM Feeds WHERE TrashedAt IS NULL AND SourceKind = 'Releases' ORDER BY Name COLLATE NOCASE`,
+    tables: ['Feeds'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'devices.accounts': {
+    sql: `SELECT a.Key AS key, o.Key AS OrganizationID, o.Name AS OrgName, o.WebsiteURL AS website, a.Username, a.LoginEmail, a.MFAEnabled, a.MFAMethod, a.PasswordManagerEntry,
+        a.RecoveryEmail, a.LastPasswordChangeDate, a.Status, a.Notes
+      FROM OnlineAccounts a JOIN Organizations o ON o.ID = a.OrganizationID WHERE a.TrashedAt IS NULL ORDER BY a.Status, a.MFAEnabled, o.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['OnlineAccounts', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Websites (Technology): the sites you run with their domain's renewal, and the domains.
+  'websites.sites': {
+    sql: `SELECT w.Key AS key, w.Name, w.URL, d.Key AS DomainID, d.Name AS DomainName, d.ExpirationDate AS DomainEnds, d.IsAutoRenew AS DomainAuto, w.Status, w.LaunchedDate, w.Notes
+      FROM Websites w LEFT JOIN Domains d ON d.ID = w.DomainID AND d.TrashedAt IS NULL WHERE w.TrashedAt IS NULL
+      ORDER BY CASE w.Status WHEN 'Live' THEN 0 WHEN 'In Development' THEN 1 WHEN 'Paused' THEN 2 WHEN 'Planned' THEN 3 ELSE 4 END, w.Name COLLATE NOCASE LIMIT 500`,
+    tables: ['Websites', 'Domains'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'websites.domains': {
+    sql: `SELECT d.Key AS key, d.Name, r.Key AS RegistrarOrganizationID, r.Name AS RegistrarName, n.Key AS DNSProviderOrganizationID, n.Name AS DNSName,
+        d.RegisteredDate, d.ExpirationDate, d.IsAutoRenew, d.Notes, (SELECT count(*) FROM Websites w WHERE w.DomainID = d.ID AND w.TrashedAt IS NULL) AS Sites
+      FROM Domains d LEFT JOIN Organizations r ON r.ID = d.RegistrarOrganizationID LEFT JOIN Organizations n ON n.ID = d.DNSProviderOrganizationID
+      WHERE d.TrashedAt IS NULL ORDER BY d.ExpirationDate IS NULL, d.ExpirationDate, d.Name LIMIT 1000`,
+    tables: ['Domains', 'Organizations', 'Websites'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'websites.domainNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM Domains WHERE TrashedAt IS NULL ORDER BY Name',
+    tables: ['Domains'],
     bind: () => [],
     shape: 'rows',
   },

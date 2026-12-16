@@ -519,6 +519,40 @@ export const SPEC = {
     groups: { personID: g('PersonID'), taxReturnID: g('TaxReturnID'), taxYear: g('TaxYear'), documentType: g('DocumentType'), issuerOrganizationID: g('IssuerOrganizationID'), amount: g('Amount'), receivedDate: g('ReceivedDate'), fileURL: g('FileURL'), trash: g('TrashedAt') },
     refs: { PersonID: 'People', TaxReturnID: 'TaxReturns', IssuerOrganizationID: 'Organizations' },
   },
+  // Devices and Websites (December 16). HardwareCategories is a standard list on every device,
+  // so a model's HardwareCategoryID is sent as it is. A device can move to another model (its
+  // maker or model was mistyped), so HardwareModelID is a group, not fixed.
+  HardwareModels: {
+    key: 'Key', fixed: ['ManufacturerOrganizationID', 'CreatedAt'],
+    groups: { kind: g('HardwareCategoryID'), brand: g('BrandID'), name: g('Name'), number: g('ModelNumber'), dates: g('ReleaseDate'), support: g('EndOfSupportDate'), about: g('ProductURL', 'ManualURL', 'ImageURL', 'Description'), trash: g('TrashedAt') },
+    refs: { ManufacturerOrganizationID: 'Organizations', BrandID: 'Brands' }, parents: ['ManufacturerOrganizationID'],
+  },
+  HardwareItems: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: {
+      model: g('HardwareModelID'), parent: g('ParentItemID'), name: g('Name'), serial: g('SerialNumber', 'AssetTag'), status: g('Status'), person: g('AssignedPersonID'),
+      bought: g('PurchaseDate', 'PurchasePrice', 'CurrencyCode', 'VendorOrganizationID'), warranty: g('WarrantyEndDate'), network: g('Hostname', 'IPAddress', 'MACAddress'), notes: g('Notes'), trash: g('TrashedAt'),
+    },
+    refs: { HardwareModelID: 'HardwareModels', ParentItemID: 'HardwareItems', AssignedPersonID: 'People', VendorOrganizationID: 'Organizations' }, parents: ['HardwareModelID'],
+  },
+  OnlineAccounts: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: {
+      org: g('OrganizationID'), login: g('Username', 'LoginEmail'), mfa: g('MFAEnabled', 'MFAMethod'), manager: g('PasswordManagerEntry'), recovery: g('RecoveryEmail'),
+      changed: g('LastPasswordChangeDate'), status: g('Status'), notes: g('Notes'), trash: g('TrashedAt'),
+    },
+    refs: { OrganizationID: 'Organizations' }, parents: ['OrganizationID'],
+  },
+  Domains: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), registrar: g('RegistrarOrganizationID'), dns: g('DNSProviderOrganizationID'), dates: g('RegisteredDate', 'ExpirationDate'), renew: g('IsAutoRenew'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { RegistrarOrganizationID: 'Organizations', DNSProviderOrganizationID: 'Organizations' },
+  },
+  Websites: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), url: g('URL'), domain: g('DomainID'), status: g('Status'), launched: g('LaunchedDate'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { DomainID: 'Domains' },
+  },
   // Recalls (December 16): brands, things you own, and the recalls that match them or your vehicles.
   Brands: {
     key: 'Key', fixed: ['OrganizationID', 'CreatedAt'],
@@ -872,4 +906,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Conflicts'];

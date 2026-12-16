@@ -194,3 +194,15 @@ budget lines by `CategoryID`, but Seymour's Categories file what you follow, so 
 link columns commons adds when these tables arrive (`RecurringTransactions.AccountID`, and `TransactionID` on
 Appointments, FuelLogs, MaintenanceLogs and ServiceRecords) are in the schema, unused by screens so far. Asked of
 commons: a way to file transactions under budget lines without Categories. Library format 23.
+
+### December 16: Devices and Websites (commons 1.22.1)
+
+HardwareCategories, HardwareModels, HardwareItems, OnlineAccounts, Domains and Websites, adapted as usual.
+HardwareCategories is seeded in schema.sql with stable IDs (Laptop to Other, db/v2/devices.js) and never syncs, like
+DocumentRenewalRules, so `HardwareModels.HardwareCategoryID` is sent as it is. A model is keyed
+`model:<maker>:<model>`, so the same model typed on two devices is one row and its `EndOfSupportDate` holds for every
+device of it. `HardwareItems.HardwareModelID` is a sync group rather than fixed, so a mistyped model can be
+corrected. `Websites.URL` and `Domains.Name` aren't UNIQUE in Seymour (rows match by Key; a UNIQUE on another column
+could stop sync when two devices add the same site). A device's release feed is a RecordLinks row (HardwareItems to
+Feeds, Related). Site checks are kept on the device that ran them (localStorage, a week), not in the library: commons
+has no uptime table, and none is needed. Library format 24.

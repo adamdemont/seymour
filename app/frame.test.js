@@ -839,7 +839,7 @@ test('Modules: every module by group with its switch and About page; turning one
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-modgroupcard');
   assert.deepEqual(await page.locator('.fr-modgroupcard h2').evaluateAll((els) => els.map((e) => e.firstChild?.nextSibling?.textContent)),
-    ['Career', 'Education', 'Entertainment', 'Finances', 'Government', 'Home', 'Local', 'News', 'Personal', 'Planning', 'Technology', 'Travel']);
+    ['Career', 'Education', 'Entertainment', 'Finances', 'Food', 'Government', 'Health', 'Home', 'Local', 'News', 'Personal', 'Planning', 'Technology', 'Travel']);
   assert.equal(await page.locator('.fr-mod.is-coming').count(), 0, 'only modules that work are shown');
   assert.equal(await page.locator('.fr-panel .fr-g-local').count(), 0, 'no group until one of its modules is on');
   await page.locator('.fr-mod', { hasText: 'Weather' }).locator('input[role="switch"]').check();
@@ -4712,6 +4712,102 @@ test('Budget and Taxes (December 16): a plan line, a bank file imported twice, p
   await page.goto(`${served.origin}/budget/tx`);
   await page.locator('.fr-records__card', { hasText: 'Red Cross' }).locator('.fr-records__badge--going', { hasText: 'Tax deductible' }).waitFor();
   assert.deepEqual(errors, []);
+});
+
+test('Devices and Websites (December 16): a model said once for two devices, a device retired, an account without 2-step; sites checked from the device, a domain renewed', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/devices', { bypassCSP: true }); // bypassed only so axe can run
+  const inDays = (/** @type {number} */ n) => page.evaluate((k) => { const x = new Date(); x.setDate(x.getDate() + k); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, n);
+  await page.waitForSelector('.fr-empty:has-text("Devices is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No devices yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a device' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a device' });
+  await form.getByLabel(/^Maker/).fill('Acme');
+  await form.getByLabel(/^Model/).fill('Fone 5');
+  await form.getByLabel(/^Kind/).selectOption({ label: 'Phone' });
+  await form.getByLabel(/^Updates end/).fill('2020');
+  await form.getByLabel('Warranty ends').fill(await inDays(30));
+  assert.deepEqual(await axeFinds(page, 'Devices, Add a device'), []);
+  await form.getByRole('button', { name: 'Add a device' }).click();
+  const fone = page.locator('.fr-records__card', { hasText: 'Acme Fone 5' }).filter({ hasNotText: 'Work phone' });
+  await fone.filter({ hasText: 'No more updates' }).filter({ hasText: 'Updates ended 2020' }).filter({ hasText: 'Warranty ends soon' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'No more updates' }).filter({ hasText: '1' }).waitFor();
+  // The same model typed again: one model, so its end of updates is said once for both.
+  await page.getByRole('button', { name: 'Add a device' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a device' });
+  await form.getByLabel(/^Maker/).fill('acme');
+  await form.getByLabel(/^Model/).fill('Fone 5');
+  await form.getByLabel(/^Kind/).selectOption({ label: 'Phone' });
+  await form.getByLabel(/^Your name for it/).fill('Work phone');
+  await form.getByLabel(/^Updates end/).fill('2031');
+  await form.getByRole('button', { name: 'Add a device' }).click();
+  const work = page.locator('.fr-records__card', { hasText: 'Work phone' });
+  await work.filter({ hasText: 'Updates until 2031' }).waitFor();
+  await fone.filter({ hasText: 'Updates until 2031' }).filter({ hasNotText: 'No more updates' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('devices.models').then((/** @type {any[]} */ r) => r.length)), 1);
+  assert.deepEqual(await axeFinds(page, 'Devices'), []);
+  await work.getByRole('button', { name: 'Retire' }).click();
+  await page.getByText('Work phone moved to Past.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Past' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Work phone' }).filter({ hasText: 'Retired' }).waitFor();
+  // An account: no 2-step until it's said to be on, and never a password.
+  await page.locator('.fr-modtabs a', { hasText: 'Accounts' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an account' }).click();
+  form = page.getByRole('dialog', { name: 'Add an account' });
+  assert.equal(await form.getByLabel(/password$/i).count(), 0, 'no field for a password');
+  await form.getByLabel(/^Service/).fill('Example Mail');
+  await form.getByLabel('Username').fill('pat');
+  await form.getByRole('button', { name: 'Add an account' }).click();
+  const mail = page.locator('.fr-records__card', { hasText: 'Example Mail' });
+  await mail.filter({ hasText: 'No 2-step' }).waitFor();
+  await mail.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change account' });
+  await form.getByLabel(/^2-step sign-in is on/).check();
+  await form.getByLabel('2-step by').selectOption({ label: 'Passkey' });
+  await form.getByRole('button', { name: 'Save' }).click();
+  await mail.filter({ hasText: '2-step by Passkey' }).filter({ hasNotText: 'No 2-step' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Devices, Accounts'), []);
+
+  // Websites: one site answers, one doesn't; checked from this page, nowhere else.
+  /** @type {string[]} */ const asked = [];
+  await page.route('https://up.example/**', (/** @type {any} */ r) => { asked.push(r.request().url()); return r.fulfill({ status: 200, body: 'ok' }); });
+  await page.route('https://down.example/**', (/** @type {any} */ r) => { asked.push(r.request().url()); return r.abort('connectionrefused'); });
+  await page.goto(`${served.origin}/websites`);
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a site' }).click();
+  form = page.getByRole('dialog', { name: 'Add a site' });
+  await form.getByLabel(/^Address/).fill('up.example');
+  await form.getByLabel(/^Domain/).fill('Up.Example');
+  await form.getByRole('button', { name: 'Add a site' }).click();
+  const up = page.locator('.fr-records__card', { hasText: 'up.example' });
+  await up.filter({ hasText: /Answered in \d+ ms at/ }).waitFor();
+  await page.getByRole('button', { name: 'Add a site' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a site' });
+  await form.getByLabel(/^Address/).fill('https://down.example');
+  await form.getByLabel(/^Name/).fill('Old shop');
+  await form.getByRole('button', { name: 'Add a site' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Old shop' }).filter({ hasText: 'Not answering' }).filter({ hasText: /Didn’t answer at/ }).waitFor();
+  await page.getByRole('button', { name: 'Check now' }).click();
+  await up.filter({ hasText: 'Answered 100% of 2 checks this week' }).waitFor();
+  assert.ok(asked.every((u) => /^https:\/\/(up|down)\.example\/$/.test(u)), asked.join());
+  assert.deepEqual(await axeFinds(page, 'Websites'), []);
+  // The domain made from the site: it expires soon, then is renewed a year on.
+  await page.locator('.fr-modtabs a', { hasText: 'Domains' }).click();
+  const dom = page.locator('.fr-records__card', { hasText: 'up.example' });
+  await dom.filter({ hasText: '1 site' }).waitFor();
+  await dom.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change domain' });
+  const soon = await inDays(10);
+  await form.getByLabel(/^Expires/).fill(soon);
+  await form.getByLabel(/^Renews automatically/).uncheck();
+  await form.getByRole('button', { name: 'Save' }).click();
+  await dom.filter({ hasText: 'Expires soon' }).waitFor();
+  await dom.getByRole('button', { name: 'Renewed a year' }).click();
+  await page.getByText(/^up\.example now expires/).waitFor();
+  await dom.filter({ hasNotText: 'Expires soon' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('websites.domains').then((/** @type {any[]} */ r) => r[0].ExpirationDate)), `${+soon.slice(0, 4) + 1}${soon.slice(4)}`);
+  assert.deepEqual(await axeFinds(page, 'Websites, Domains'), []);
+  assert.deepEqual(errors.filter((e) => !/Failed to load resource/.test(e)), []);
 });
 
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
@@ -9155,7 +9251,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -9584,7 +9680,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];

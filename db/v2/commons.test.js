@@ -359,3 +359,55 @@ test('commons Recalls: a vehicle keeps its NHTSA recalls once; a thing gets a CP
   d.receive(a.make([{ o: 'set', t: 'Belongings', k: heater.key, v: { TrashedAt: T + 6 } }]));
   assert.equal(rows(d, 'recalls.list').filter((x) => x.thingKey === heater.key).length, 0, "a deleted thing's recalls leave the list");
 });
+
+test('commons Devices and Websites: device kinds are seeded the same everywhere; a model typed on two devices is one row; a device can move to another model; a domain renews', async () => {
+  const { KINDS, kindID, updatesState, lastDay } = await import('./devices.js');
+  const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  for (const d of [a, b]) assert.deepEqual(d.db.selectValues('SELECT Name FROM HardwareCategories ORDER BY ID'), [...KINDS]);
+  assert.equal(kindID('Phone'), 3);
+  assert.equal(kindID('Toaster'), KINDS.length, 'anything else is Other');
+  const model = (/** @type {string} */ k, /** @type {string} */ name, /** @type {string | null} */ end) => ({ o: 'put', t: 'HardwareModels', k, v: { ManufacturerOrganizationID: 'org:acme', HardwareCategoryID: kindID('Phone'), Name: name, EndOfSupportDate: end, CreatedAt: T } });
+  const org = { o: 'put', t: 'Organizations', k: 'org:acme', v: { Name: 'Acme', CreatedAt: T } };
+  // Each device typed the same phone: one model row, one maker.
+  const mine = [org, model('model:acme:fone-5', 'Fone 5', '2027'), { o: 'put', t: 'HardwareItems', k: 'dev1', v: { HardwareModelID: 'model:acme:fone-5', Status: 'In Use', CreatedAt: T } }];
+  const theirs = [org, model('model:acme:fone-5', 'Fone 5', null), { o: 'put', t: 'HardwareItems', k: 'dev2', v: { HardwareModelID: 'model:acme:fone-5', Status: 'In Use', CreatedAt: T } }];
+  a.receive(b.make(theirs));
+  b.receive(a.make(mine));
+  for (const d of [a, b]) {
+    assert.equal(d.db.selectValue('SELECT count(*) FROM HardwareModels'), 1);
+    assert.equal(d.db.selectValue('SELECT count(*) FROM HardwareItems'), 2);
+    const [r] = rows(d, 'devices.items');
+    assert.deepEqual([r.Maker, r.Model, r.Kind], ['Acme', 'Fone 5', 'Phone']);
+  }
+  // A mistyped model: the device moves to the right one.
+  b.receive(a.make([model('model:acme:fone-6', 'Fone 6', '2029-10'), { o: 'set', t: 'HardwareItems', k: 'dev1', v: { HardwareModelID: 'model:acme:fone-6' } }]));
+  assert.equal(rows(b, 'devices.items').find((r) => r.key === 'dev1').Model, 'Fone 6');
+  // A release feed linked to it shows its newest release.
+  const store = await import('./store.js');
+  const { linkRecords } = await import('./store-more.js');
+  const feed = await store.followSource({ section: 'Articles', kind: 'Releases', name: 'Fone firmware', address: 'https://fone.example/releases.atom', format: 'Atom', now: T });
+  a.make(feed.changes);
+  const rel = await store.storeFetched({ key: feed.key, section: 'Articles' }, { externalId: 'r1', title: 'Firmware 1.4.2', publishedAt: T + 5 }, T + 5);
+  a.make([rel.change, ...linkRecords({ table: 'HardwareItems', key: 'dev1' }, 'Related', { table: 'Feeds', key: feed.key }, T).changes]);
+  assert.deepEqual(rows(a, 'devices.feeds').map((f) => f.name), ['Fone firmware']);
+  const linked = rows(a, 'devices.items').find((r) => r.key === 'dev1');
+  assert.deepEqual([linked.Updates, linked.Release, linked.ReleaseAt], [feed.key, 'Firmware 1.4.2', T + 5]);
+  assert.equal(updatesState('2026', '2027-01-01'), 'ended');
+  assert.equal(updatesState('2027-03', '2027-01-01'), 'soon');
+  assert.equal(updatesState('2030', '2027-01-01'), 'fine');
+  assert.equal(updatesState(null), null, 'an unknown end is never guessed');
+  assert.equal(lastDay('2028-02'), '2028-02-29');
+  // An account never has a place for a password.
+  const cols = a.db.selectValues("SELECT name FROM pragma_table_info('OnlineAccounts')");
+  assert.ok(!cols.some((c) => /password$|secret|token/i.test(c)), cols.join());
+  b.receive(a.make([{ o: 'put', t: 'OnlineAccounts', k: 'acct1', v: { OrganizationID: 'org:acme', Username: 'pat', MFAEnabled: 1, MFAMethod: 'Passkey', Status: 'Active', CreatedAt: T } }]));
+  assert.deepEqual(rows(b, 'devices.accounts').map((r) => [r.OrgName, r.MFAMethod]), [['Acme', 'Passkey']]);
+  // A site and its domain; the domain renews a year on.
+  b.receive(a.make([
+    { o: 'put', t: 'Domains', k: 'domain:example.com', v: { Name: 'example.com', ExpirationDate: '2027-02-09', IsAutoRenew: 0, CreatedAt: T } },
+    { o: 'put', t: 'Websites', k: 'w1', v: { Name: 'Example', URL: 'https://example.com', DomainID: 'domain:example.com', Status: 'Live', CreatedAt: T } },
+  ]));
+  assert.deepEqual(rows(b, 'websites.sites').map((r) => [r.Name, r.DomainName, r.DomainEnds, r.DomainAuto]), [['Example', 'example.com', '2027-02-09', 0]]);
+  b.receive(a.make([{ o: 'set', t: 'Domains', k: 'domain:example.com', v: { ExpirationDate: '2028-02-09' } }]));
+  assert.deepEqual(rows(b, 'websites.domains').map((r) => [r.Name, r.ExpirationDate, r.Sites]), [['example.com', '2028-02-09', 1]]);
+});

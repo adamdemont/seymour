@@ -405,6 +405,13 @@ sync, so it clears everywhere.
   under one (Seymour's `Categories` file what you follow). `TaxDocuments` (`TaxDocuments.TaxYear`, `TaxDocuments.DocumentType`,
   `TaxDocuments.IssuerOrganizationID`, `TaxDocuments.ReceivedDate`) and `TaxReturns` (`TaxReturns.Jurisdiction`,
   `TaxReturns.Status`, `TaxReturns.RefundOrAmountOwed`) with no `PersonID` are yours.
+  Devices and Websites (commons): `HardwareItems` (`HardwareItems.Status`, `HardwareItems.WarrantyEndDate`,
+  `HardwareItems.SerialNumber`) are your devices, each on a `HardwareModels` row keyed `model:<maker>:<model>`
+  (`HardwareModels.ManufacturerOrganizationID`, `HardwareModels.EndOfSupportDate`, when updates stop, said once for every device
+  of that model). `HardwareCategories` is a standard list seeded the same on every device, so it never syncs. A device's release
+  feed is a `RecordLinks` row to a `Feeds` row. `OnlineAccounts` (`OnlineAccounts.MFAEnabled`, `OnlineAccounts.PasswordManagerEntry`)
+  never hold a password. `Websites` (`Websites.URL`, `Websites.Status`) and `Domains` (`Domains.ExpirationDate`,
+  `Domains.IsAutoRenew`); whether a site answers is kept on the device that asked, not in the library.
 - `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
   `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).

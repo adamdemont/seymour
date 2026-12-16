@@ -130,5 +130,20 @@ export const TABLES = {
     TaxReturnID: R('TaxReturns'), TaxYear: { ...W(1900, 2200), required: true }, DocumentType: C(['W-2', '1099-NEC', '1099-MISC', '1099-INT', '1099-DIV', '1099-B', '1098', '1095', 'Other'], { required: true }),
     IssuerOrganizationID: R('Organizations'), Amount: { ...M, min: -1e8 }, ReceivedDate: P, FileURL: U,
   } },
+  // Devices and Websites (Technology). A device's maker, model and kind are its model's (the
+  // tab writes HardwareModels itself); an account never holds a password.
+  HardwareItems: { name: 'Name', fields: {
+    HardwareModelID: R('HardwareModels', { required: true }), Name: T(120), SerialNumber: T(100), Status: C(['In Use', 'In Storage', 'In Repair', 'Retired', 'Lost', 'Sold'], { required: true }),
+    PurchaseDate: P, PurchasePrice: M, VendorOrganizationID: R('Organizations'), WarrantyEndDate: D, Notes: L(1000),
+  } },
+  OnlineAccounts: { name: 'Username', fields: {
+    OrganizationID: R('Organizations', { required: true }), Username: T(200), LoginEmail: T(254), MFAEnabled: B, MFAMethod: C(['App', 'SMS', 'Email', 'Security Key', 'Passkey']),
+    PasswordManagerEntry: T(200), RecoveryEmail: T(254), LastPasswordChangeDate: P, Status: C(['Active', 'Closed'], { required: true }), Notes: L(1000),
+  } },
+  Domains: { name: 'Name', fields: {
+    Name: T(253, { required: true }), RegistrarOrganizationID: R('Organizations'), DNSProviderOrganizationID: R('Organizations'), RegisteredDate: P, ExpirationDate: D, IsAutoRenew: B, Notes: L(1000),
+  } },
+  Websites: { name: 'Name', fields: {
+    Name: T(120, { required: true }), URL: { ...U, required: true }, DomainID: R('Domains'), Status: C(['Planned', 'In Development', 'Live', 'Paused', 'Retired'], { required: true }), LaunchedDate: P, Notes: L(1000),
+  } },
 };
-
