@@ -3,8 +3,11 @@
 // Friends and Work (coworkers and clients). "Reach out this week" lists whoever is due, from
 // how often you'd like to be in touch and the last time you were; one tap logs a call or a
 // message. A contact is a People row, so their page (birthdays, notes) is one tap away.
+// Import (December 16) reads a phone's or mail app's contacts file (vCard) on the device:
+// names become contacts, and birthdays and anniversaries become Occasions in Gifts.
 
 import { useState } from 'preact/hooks';
+import { readVcards, isVcard } from '@core/vcard.js';
 import { t } from '@core/catalog.js';
 import * as contacts from '@db/v2/store-contacts.js';
 import { library, useQuery } from '../library.js';
@@ -40,6 +43,7 @@ export function ContactsScreen() {
   const ready = useWords('contacts');
   const rows = /** @type {Contact[] | null} */ (useQuery('contacts.list').result.value ?? null);
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [view, setView] = useView('contacts');
   const tab = /** @type {keyof typeof TABS} */ (Object.keys(TABS).find((x) => x === route.value.params.tab) ?? 'everyone');
   if (!ready || rows === null) return <div class="fr-screen fr-resume fr-g-personal" />;
@@ -51,11 +55,15 @@ export function ContactsScreen() {
   return (
     <div class="fr-screen fr-resume fr-g-personal">
       <ScreenHead title={t('frame.section.contacts')} sub={t('frame.contacts.sub', { n: rows.length })}
-        actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}><Icon name="plus" />{t('frame.contacts.add')}</button>} />
+        actions={<>
+          <button type="button" class="fr-btn" onClick={() => setImporting(true)}><Icon name="upload" />{t('frame.contacts.imp.open')}</button>
+          <button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}><Icon name="plus" />{t('frame.contacts.add')}</button>
+        </>} />
       <ModuleTabs base="/contacts" module="keepInTouch" label={t('frame.section.contacts')} current={tab}
         tabs={Object.keys(TABS).map((id) => ({ id, label: t(`frame.contacts.tab.${id}`), n: inTab(/** @type {keyof typeof TABS} */ (id)).length }))}
         view={{ value: view, onChange: setView }} />
       <ContactForm key={tab} open={adding} contact={null} start={START[tab]} onClose={() => setAdding(false)} />
+      {importing && <ImportSheet start={START[tab]} onClose={() => setImporting(false)} />}
       {due.length > 0 && (
         <section class="fr-contacts__due" aria-labelledby="fr-contacts-due">
           <h2 id="fr-contacts-due" class="fr-contacts__dueTitle">{t('frame.contacts.due.title')}</h2>
@@ -63,7 +71,11 @@ export function ContactsScreen() {
         </section>
       )}
       {shown.length ? view === 'table' ? <ContactsTable rows={shown} label={t(`frame.contacts.tab.${tab}`)} /> : <ul class="fr-resume__list">{shown.map((c) => <ContactRow key={c.key} c={c} />)}</ul>
-        : <Empty title={t(`frame.contacts.empty.${tab}.title`)} text={t(`frame.contacts.empty.${tab}.text`)} />}
+        : (
+          <Empty title={t(`frame.contacts.empty.${tab}.title`)} text={t(`frame.contacts.empty.${tab}.text`)}>
+            {tab === 'everyone' && <button type="button" class="fr-btn" onClick={() => setImporting(true)}><Icon name="upload" />{t('frame.contacts.imp.fromFile')}</button>}
+          </Empty>
+        )}
     </div>
   );
 }
@@ -234,3 +246,75 @@ function ContactForm({ open, contact, start, onClose }) {
     </FormSheet>
   );
 }
+
+/** Days ahead a birthday is marked, as Gifts' own form starts with. */
+const REMIND = 14;
+
+/**
+ * Import: a contacts file (.vcf) read on the device. Shows how many people and dates it found
+ * and how many you have already, then adds the rest in one go, with Undo.
+ * @param {{ start: string, onClose: () => void }} props
+ */
+function ImportSheet({ start, onClose }) {
+  const known = /** @type {{ key: string, name: string, contact: number, birthday: number, anniversary: number }[] | null} */ (useQuery('contacts.known').result.value ?? null);
+  const [read, setRead] = useState(/** @type {null | ReturnType<typeof readVcards>} */ (null));
+  const [failed, setFailed] = useState('');
+  const [relationship, setRelationship] = useState(start);
+  const [dates, setDates] = useState(true);
+  const plan = read && known ? contacts.importContacts(read.cards, known, { relationship, dates, remind: REMIND, words: WORDS }, 0) : null;
+  const pick = async (/** @type {Event} */ e) => {
+    const file = /** @type {HTMLInputElement} */ (e.currentTarget).files?.[0];
+    setRead(null); setFailed('');
+    if (!file) return;
+    try {
+      const text = await file.text();
+      if (!isVcard(text)) { setFailed(t('frame.contacts.imp.notVcard')); return; }
+      const got = readVcards(text);
+      if (!got.cards.length) setFailed(t('frame.contacts.imp.nothing'));
+      else setRead(got);
+    } catch { setFailed(t('frame.contacts.imp.failed')); }
+  };
+  const go = async () => {
+    if (!read || !known) return;
+    const made = contacts.importContacts(read.cards, known, { relationship, dates, remind: REMIND, words: WORDS }, Date.now());
+    if (made.changes.length) await library.change(made.changes);
+    say(t('frame.contacts.imp.done', { n: made.added, dates: t('frame.contacts.imp.datesN', { n: made.dates }) }),
+      made.made.length ? () => library.change(contacts.unimport(made.made, Date.now())) : undefined, t('frame.undo'));
+    onClose();
+  };
+  const people = read?.cards.length ?? 0;
+  const withDates = read ? read.cards.filter((c) => c.birthday || c.anniversary).length : 0;
+  return (
+    <FormSheet open onClose={onClose} id="fr-contactimport" title={t('frame.contacts.imp.title')} onSubmit={go}
+      onClear={() => { setRead(null); setFailed(''); }} submit={plan ? t('frame.contacts.imp.go', { n: plan.added }) : t('frame.contacts.imp.go', { n: 0 })}
+      canSubmit={!!plan && (plan.added > 0 || plan.dates > 0)}>
+      <p class="fr-hint fr-contacts__impnote">{t('frame.contacts.imp.how')}</p>
+      <Field label={t('frame.contacts.imp.file')} wide>
+        <input class="fr-input" type="file" accept=".vcf,.vcard,text/vcard,text/x-vcard" onChange={pick} />
+      </Field>
+      {failed && <p class="fr-hint fr-contacts__impnote" role="alert">{failed}</p>}
+      {read && plan && (
+        <>
+          <p class="fr-contacts__impnote" role="status">
+            {t('frame.contacts.imp.found', { n: people, dates: t('frame.contacts.imp.withDates', { n: withDates }) })}
+            {' '}{people - plan.added ? t('frame.contacts.imp.have', { n: people - plan.added }) : ''}
+          </p>
+          <Field label={t('frame.contacts.imp.as')}>
+            <select class="fr-select" value={relationship} onChange={(e) => setRelationship(val(e))}>{contacts.RELATIONSHIPS.map((x) => <option key={x} value={x}>{t(`frame.contacts.rel.${x}`)}</option>)}</select>
+          </Field>
+          {withDates > 0 && (
+            <label class="fr-check">
+              <input type="checkbox" checked={dates} onChange={(e) => setDates(/** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
+              <span>{t('frame.contacts.imp.dates', { n: plan.dates })}</span>
+            </label>
+          )}
+        </>
+      )}
+    </FormSheet>
+  );
+}
+
+const WORDS = {
+  birthday: (/** @type {string} */ name) => t('frame.contacts.imp.birthday', { name }),
+  anniversary: (/** @type {string} */ name) => t('frame.contacts.imp.anniversary', { name }),
+};

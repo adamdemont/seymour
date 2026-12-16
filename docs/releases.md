@@ -38,6 +38,9 @@ done, then here.
   up strengths** fills a medicine's dose and form from RxNorm, the National Library of
   Medicine's free list (only the name you typed is sent).
 - **Home**: Garden finds your USDA hardiness zone from a ZIP code (the 2023 map).
+- **Personal**: Contacts imports the contacts file (.vcf) your phone, Google or Outlook exports.
+  Each person is added once, their birthdays and anniversaries go to Gifts, and phone numbers,
+  addresses and email addresses are never kept.
 - **Import and Export on every tab** of the newer modules: pick an Excel workbook or a .csv
   file, or paste rows from a spreadsheet; columns match by name, you see the first rows before
   anything is added, and one Undo takes it all back. Export gives a .csv of what's shown.

@@ -69,3 +69,52 @@ export function dueIn(last, everyDays, today) {
   if (!last || !/^\d{4}-\d{2}-\d{2}/.test(last)) return 0;
   return dayNumber(last) + everyDays - dayNumber(today);
 }
+
+/**
+ * People from a contacts file (core/vcard.js) as contacts, with their birthdays and
+ * anniversaries as yearly Occasions (Gifts). Someone you already have by name is not made
+ * twice: they become a contact if they aren't one, and get a date only if they have none of
+ * that kind. Returns every row it made, so Undo can put them all in the Trash.
+ * @param {{ name: string, birthday: { year: number | null, md: string } | null, anniversary: { year: number | null, md: string } | null }[]} cards
+ * @param {{ key: string, name: string, contact: number, birthday: number, anniversary: number }[]} known people you have, by name
+ * @param {{ relationship: string, dates: boolean, remind: number, words: { birthday: (name: string) => string, anniversary: (name: string) => string } }} o
+ * @param {number} now
+ */
+export function importContacts(cards, known, o, now) {
+  /** @type {Change[]} */
+  const changes = [];
+  /** @type {{ t: string, k: string }[]} */
+  const made = [];
+  const byName = new Map(known.map((p) => [p.name.trim().replace(/\s+/g, ' ').toLowerCase(), p]));
+  let added = 0, dates = 0;
+  for (const c of cards) {
+    const had = byName.get(c.name.toLowerCase());
+    let personKey = had?.key ?? null;
+    if (!personKey) {
+      personKey = randomKey();
+      changes.push({ o: 'put', t: 'People', k: personKey, v: { Name: c.name, CreatedAt: now } });
+      made.push({ t: 'People', k: personKey });
+    }
+    if (!had?.contact) {
+      const key = contactKey(personKey);
+      changes.push({ o: 'put', t: 'Contacts', k: key, v: { PersonID: personKey, Relationship: oneOf(RELATIONSHIPS, o.relationship, 'Other'), ReachOutEveryDays: null, TrashedAt: null, CreatedAt: now } });
+      made.push({ t: 'Contacts', k: key });
+      added++;
+    }
+    if (!o.dates) continue;
+    for (const [kind, d] of /** @type {const} */ ([['Birthday', c.birthday], ['Anniversary', c.anniversary]])) {
+      if (!d || (kind === 'Birthday' ? had?.birthday : had?.anniversary)) continue;
+      const key = randomKey();
+      changes.push({ o: 'put', t: 'Occasions', k: key, v: {
+        PersonID: personKey, Name: (kind === 'Birthday' ? o.words.birthday : o.words.anniversary)(c.name).slice(0, 200), OccasionType: kind,
+        OccasionDate: d.year ? `${d.year}-${d.md}` : null, MonthDay: d.md, RemindDaysBefore: o.remind, CreatedAt: now,
+      } });
+      made.push({ t: 'Occasions', k: key });
+      dates++;
+    }
+  }
+  return { changes, made, added, dates };
+}
+
+/** Undo an import: everything it made goes to the Trash. @param {{ t: string, k: string }[]} made @param {number} now */
+export const unimport = (made, now) => /** @type {Change[]} */ (made.map((m) => ({ o: 'set', t: m.t, k: m.k, v: { TrashedAt: now } })));

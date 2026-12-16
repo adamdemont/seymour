@@ -3808,6 +3808,18 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // Contacts, Import: everyone you have, whether they're a contact yet, and whether they have
+  // a birthday or anniversary in Gifts, so a contacts file adds nobody twice.
+  'contacts.known': {
+    sql: `SELECT p.Key AS key, p.Name AS name,
+        EXISTS (SELECT 1 FROM Contacts c WHERE c.PersonID = p.ID AND c.TrashedAt IS NULL) AS contact,
+        EXISTS (SELECT 1 FROM Occasions o WHERE o.PersonID = p.ID AND o.TrashedAt IS NULL AND o.OccasionType = 'Birthday') AS birthday,
+        EXISTS (SELECT 1 FROM Occasions o WHERE o.PersonID = p.ID AND o.TrashedAt IS NULL AND o.OccasionType = 'Anniversary') AS anniversary
+      FROM People p WHERE p.TrashedAt IS NULL`,
+    tables: ['People', 'Contacts', 'Occasions'],
+    bind: () => [],
+    shape: 'rows',
+  },
   'career.courseNames': {
     sql: 'SELECT Key AS key FROM Courses WHERE TrashedAt IS NULL',
     tables: ['Courses'],

@@ -1927,6 +1927,7 @@ span.fr-map-pin { display: block; cursor: default; }
 
 /* Contacts (modules redesign, December 15) */
 .fr-contacts__due { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--g, var(--rule)); border-radius: var(--radius); background: var(--surface); }
+.fr-contacts__impnote { margin: 0 0 12px; }
 .fr-contacts__dueTitle { margin: 0 0 8px; font-size: 1rem; color: var(--g, inherit); }
 .fr-contacts__dueList { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .fr-contacts__dueRow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }

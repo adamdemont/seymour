@@ -4299,6 +4299,45 @@ test('Contacts (December 15): off until turned on; a friend to call every 2 week
   assert.deepEqual(errors, []);
 });
 
+test('Contacts import (December 16): a contacts file adds people once, birthdays go to Gifts, Undo takes it all back', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/contacts');
+  await page.waitForSelector('.fr-empty:has-text("No contacts yet")');
+  // Synthetic people only.
+  const vcf = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:Sam Rivera', 'TEL:+1 555 0100', 'BDAY:1990-11-25', 'END:VCARD',
+    'BEGIN:VCARD', 'VERSION:4.0', 'FN:Ana Ruiz', 'BDAY:--0314', 'ANNIVERSARY:20120609', 'END:VCARD',
+    'BEGIN:VCARD', 'VERSION:3.0', 'FN:Kim Lee', 'EMAIL:kim@example.com', 'END:VCARD'].join('\r\n');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Import from your phone or email' }).click();
+  const form = page.getByRole('dialog', { name: 'Import contacts' });
+  await form.getByLabel(/^Contacts file/).setInputFiles({ name: 'contacts.vcf', mimeType: 'text/vcard', buffer: Buffer.from(vcf) });
+  await form.getByText('3 people in the file, 2 with a birthday or anniversary.').waitFor();
+  await form.getByRole('combobox', { name: /^Add them as/ }).selectOption('Family');
+  await form.getByText('Add their birthdays and anniversaries to Gifts (3 new dates)').waitFor();
+  await form.getByRole('button', { name: 'Add 3 contacts' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added 3 contacts; 3 dates in Gifts.")');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-resume__row').length === 3);
+  await page.waitForSelector('.fr-resume__row:has-text("Ana Ruiz"):has-text("Family")');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No contacts yet")');
+  // Again, then a second time: nobody twice.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Import', exact: true }).click();
+  const again = page.getByRole('dialog', { name: 'Import contacts' });
+  await again.getByLabel(/^Contacts file/).setInputFiles({ name: 'contacts.vcf', mimeType: 'text/vcard', buffer: Buffer.from(vcf) });
+  await again.getByRole('button', { name: 'Add 3 contacts' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-resume__row').length === 3);
+  await page.locator('.fr-screen').getByRole('button', { name: 'Import', exact: true }).click();
+  const twice = page.getByRole('dialog', { name: 'Import contacts' });
+  await twice.getByLabel(/^Contacts file/).setInputFiles({ name: 'contacts.vcf', mimeType: 'text/vcard', buffer: Buffer.from(vcf) });
+  await twice.getByText('You already have 3 of them as contacts.').waitFor();
+  assert.ok(await twice.getByRole('button', { name: 'Add the dates' }).isDisabled(), 'nothing new to add');
+  await twice.getByRole('button', { name: /^Close/ }).first().click();
+  await page.evaluate(() => { history.pushState(null, '', '/gifts/occasions'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('text=Ana Ruiz’s anniversary');
+  await page.waitForSelector('text=Sam Rivera’s birthday');
+  const text = await page.locator('body').innerText();
+  assert.ok(!text.includes('555') && !text.includes('kim@example.com'), 'phone numbers and email addresses are never kept');
+  assert.deepEqual(errors, []);
+});
+
 test('Bills (December 15): off until turned on; a bill due this week marked paid moves a month on (and back with Undo); a subscription with a price change, totals, a decide task, canceled and started again', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/bills');
   // Every module is on from the start (December 16).
