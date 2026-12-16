@@ -62,7 +62,7 @@ import { when as partialWhen } from './partial-dates.js';
  * loose: an address typed as plain text, because the tab's `before` tidies it (example.com becomes
  * https://example.com), where the browser's own address check would refuse it.
  * @typedef {{ col: string, wide?: boolean, hint?: boolean, words?: boolean, table?: boolean, pick?: string, show?: (v: { [col: string]: any }) => boolean, placeholder?: string, options?: readonly string[],
- *   create?: { table: string, col: string, prefix: string, key?: (name: string) => string, extra?: { [col: string]: unknown }, values?: (name: string) => { key: string, values: { [col: string]: unknown } } | null },
+ *   create?: { table: string, col: string, prefix: string, key?: (name: string, picks: { [query: string]: { key: string, name: string }[] }) => string, extra?: { [col: string]: unknown } | ((name: string, picks: { [query: string]: { key: string, name: string }[] }) => { [col: string]: unknown }), also?: (name: string, picks: { [query: string]: { key: string, name: string }[] }, now: number) => Change[], values?: (name: string) => { key: string, values: { [col: string]: unknown } } | null },
  *   suggest?: (typed: string) => { value: string, label: string }[], as?: string, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean, place?: string,
  *   typeMax?: number, loose?: boolean, label?: (p: any) => string, aka?: string[], importOnly?: boolean, sheet?: (cell: string) => string | null | undefined }} FormField
  * sheet: what an import reads a cell as, where another app's export writes it its own way (Goodreads'
@@ -123,8 +123,8 @@ import { when as partialWhen } from './partial-dates.js';
  * A search that fills a form in: shown under the field `after`, it searches for what `query` takes
  * from the form, and a match picked sets its values (and `_from`, the match itself, for the tab's
  * `before` and `first`: its id makes the row's key). Words: frame.<module>.lookup (the button) and
- * frame.<module>.lookupFailed.
- * @typedef {{ after: string, query: (v: { [col: string]: any }) => string, find: LookupFind }} Lookup
+ * frame.<module>.lookupFailed, or a tab's own (words: that key, and the same key ending Failed), where a module has more than one lookup.
+ * @typedef {{ after: string, query: (v: { [col: string]: any }) => string, find: LookupFind, words?: string }} Lookup
  * @typedef {{ id: string, name: string, detail: string, values: { [col: string]: any } }} LookupHit
  */
 /**
@@ -477,12 +477,12 @@ function LookupPanel({ m, lookup, v, onPick }) {
       setState({ busy: false, hits: null, failed: true, picked: null });
     } finally { clearTimeout(timer); }
   };
-  const status = state.busy ? t('frame.records.looking') : state.failed ? t(`frame.${m.id}.lookupFailed`)
+  const status = state.busy ? t('frame.records.looking') : state.failed ? t(lookup.words ? `${lookup.words}Failed` : `frame.${m.id}.lookupFailed`)
     : state.picked ? t('frame.records.lookupUsed', { name: state.picked }) : state.hits ? t('frame.records.lookupFound', { n: state.hits.length }) : '';
   return (
     <div class="fr-formfield is-wide fr-records__lookup">
       <p class="fr-records__lookupbar">
-        <button ref={button} type="button" class="fr-btn" disabled={!q || state.busy} onClick={run}><Icon name="search" />{t(`frame.${m.id}.lookup`)}</button>
+        <button ref={button} type="button" class="fr-btn" disabled={!q || state.busy} onClick={run}><Icon name="search" />{t(lookup.words ?? `frame.${m.id}.lookup`)}</button>
         <span class="fr-hint" role="status">{status}</span>
       </p>
       {state.hits && state.hits.length > 0 && (
@@ -564,7 +564,7 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
     const kind = f.loose ? 'text' : { date: 'date', datetime: 'datetime-local', time: 'time', month: 'month', url: 'url', whole: 'number', number: 'number', money: 'text' }[/** @type {string} */ (spec.type)] ?? 'text';
     input = (
       <input class="fr-input" type={/** @type {any} */ (kind)} value={s} autoComplete="off" placeholder={f.placeholder}
-        inputMode={spec.type === 'money' ? 'decimal' : spec.type === 'partial' ? 'numeric' : spec.type === 'url' ? 'url' : undefined}
+        inputMode={spec.type === 'money' ? 'decimal' : spec.type === 'partial' || spec.digits ? 'numeric' : spec.type === 'url' ? 'url' : undefined}
         autoCapitalize={spec.type === 'url' ? 'off' : undefined} spellcheck={spec.type === 'url' ? false : undefined}
         min={spec.type === 'whole' || spec.type === 'number' ? spec.min : undefined} max={spec.type === 'whole' || spec.type === 'number' ? spec.max : undefined}
         step={spec.type === 'number' ? 'any' : undefined} maxLength={spec.type === 'text' ? f.typeMax ?? spec.max : undefined}

@@ -414,6 +414,14 @@ sync, so it clears everywhere.
   log what was taken; `MedicalConditions` (`MedicalConditions.ConditionType`, allergies included) and `HealthMeasurements`
   (`HealthMeasurements.MeasurementType`, `HealthMeasurements.Value`, `HealthMeasurements.Unit`, `HealthMeasurements.MeasuredAt`; a
   blood pressure reading's diastolic row is keyed `<systolic key>:dia`). Your own appointments are `Appointments` with no pet.
+  Doctors and places of care (commons, Round 2, library format 33): `Doctors` (`Doctors.PersonID`, `Doctors.Specialty`, `Doctors.NPI`,
+  keyed `doctor:<person key>`) work at an `Establishments` row (`Establishments.Name`, Seymour's own `Establishments.Address` until
+  commons has it, `Establishments.Phone`, keyed `place:<name>`), run by an `Organizations` row (`Establishments.OrganizationID`; an
+  office known only by its address is keyed `office:<street>` and isn't offered as a company). `MedicalFacilities`
+  (`MedicalFacilities.FacilityType`, keyed `<place key>>care`) makes a place a place of care. `Appointments.DoctorID`,
+  `Appointments.EstablishmentID`, `PersonMedications.PrescribedByDoctorID`, `PersonMedications.PharmacyEstablishmentID` and
+  `MedicalConditions.DiagnosedByDoctorID` tie your records to them. Names, numbers and addresses come from the public provider
+  registry (NPPES) only when you look one up.
   Fitness (commons): `Workouts` (`Workouts.WorkoutType`, `Workouts.StartedAt`, `Workouts.DurationMinutes`, `Workouts.DistanceMiles`)
   and `SleepLog` (`SleepLog.SleepStart`, `SleepLog.SleepEnd`, `SleepLog.Quality`). Rows with no `PersonID` (and no `PetID`) are yours.
   Recipes, Groceries and Meals (commons): `Recipes` (`Recipes.Name`, `Recipes.Instructions`) keep their ingredients as

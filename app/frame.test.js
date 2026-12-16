@@ -5267,6 +5267,99 @@ test('Medical (December 16): a medicine typed by name with its kind, a refill co
   assert.deepEqual(errors, []);
 });
 
+test('Medical doctors and places of care (Round 2, December 16): a dentist from the provider registry, a visit added from the card at their office, a pharmacy looked up, a medicine tied to both; a doctor typed on a medicine joins Doctors', { skip, timeout: 150_000 }, async () => {
+  const { page, errors } = await open('/medical/doctors', { bypassCSP: true }); // bypassed only so axe can run
+  const iso = (/** @type {number} */ days) => page.evaluate((d) => { const x = new Date(); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
+  /** @type {string[]} */ const asked = [];
+  // The registry search (Clinical Tables), answered with synthetic listings: only the typed words go.
+  await page.route(/^https:\/\/clinicaltables\.nlm\.nih\.gov\/api\/npi_(idv|org)\/v3\/search/, (r) => {
+    const u = new URL(r.request().url());
+    asked.push(`${u.pathname.includes('npi_idv') ? 'person' : 'place'}: ${u.searchParams.get('terms')}`);
+    const body = u.pathname.includes('npi_idv')
+      ? [1, ['1234567893'], { 'name.full': ['DOE, JANE'], provider_type: ['Dentist'], 'addr_practice.full': ['100 MAIN ST, SPRINGFIELD, IL 62701'], 'addr_practice.phone': ['(555) 555-0100'] }, []]
+      : [2, ['1999999999', '1888888888'], { 'name.full': ['EXAMPLE DRUG CO', 'EXAMPLE DRUG CO'], provider_type: ['Pharmacy', 'Pharmacy'], 'addr_practice.full': ['5 ELM RD, SPRINGFIELD, IL 62701', '9 OAK AVE, SPRINGFIELD, IL 62702'], 'addr_practice.phone': ['(555) 555-0199', null] }, []];
+    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  });
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a doctor' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a doctor' });
+  await form.getByLabel(/^Name/).fill('jane doe springfield');
+  await form.getByRole('button', { name: 'Look up in the provider registry' }).click();
+  await form.getByText('1 match. Pick it to fill the form in.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Medical, Doctors, Look up'), []);
+  await form.getByRole('button', { name: /^Jane Doe/ }).click();
+  assert.equal(await form.getByLabel(/^Name/).inputValue(), 'Jane Doe');
+  assert.equal(await form.getByLabel(/^Specialty/).inputValue(), 'Dentist');
+  assert.equal(await form.getByLabel(/^NPI number/).inputValue(), '1234567893');
+  assert.equal(await form.getByLabel(/^Phone/).inputValue(), '(555) 555-0100');
+  assert.equal(await form.getByLabel(/^Office address/).inputValue(), '100 Main St, Springfield, IL 62701');
+  await form.getByRole('button', { name: 'Add a doctor' }).click();
+  const doc = page.locator('.fr-records__card', { hasText: 'Jane Doe' });
+  await doc.locator('.fr-badge', { hasText: 'Dentist' }).waitFor();
+  await doc.filter({ hasText: '100 Main St, Springfield' }).waitFor();
+  assert.equal(await doc.getByRole('link', { name: 'Call' }).getAttribute('href'), 'tel:5555550100');
+  assert.equal(await doc.getByRole('link', { name: 'Registry listing' }).getAttribute('href'), 'https://npiregistry.cms.hhs.gov/provider-view/1234567893');
+  assert.match(String(await doc.getByRole('link', { name: 'Directions' }).getAttribute('href')), /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=100%20Main%20St/);
+  const [d] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('medical.doctors'));
+  assert.equal(d.key, 'doctor:person:jane-doe');
+  assert.equal(d.EstablishmentID, 'place:100-main-st-springfield', 'an office known by its address is named by its street');
+  const [office] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('medical.places'));
+  assert.equal(office.FacilityType, 'Dental Office', "a dentist's office is a dental office");
+  const orgs = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('career.orgs'));
+  assert.deepEqual(orgs, [], "an office's address isn't a company to pick in Jobs");
+  // Add a visit from the card: with her, at her office.
+  await doc.getByRole('button', { name: 'Add a visit' }).click();
+  form = page.getByRole('dialog', { name: 'Add an appointment' });
+  assert.equal(await form.getByLabel(/^Doctor/).inputValue(), 'Jane Doe');
+  assert.equal(await form.getByLabel(/^Place/).inputValue(), '100 Main St, Springfield');
+  assert.equal(await form.getByLabel(/^Kind of appointment/).inputValue(), 'Dental Cleaning');
+  await form.getByLabel('When').fill(`${await iso(5)}T09:30`);
+  await form.getByRole('button', { name: 'Add an appointment' }).click();
+  await page.getByText('Added Dental cleaning.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Appointments' }).click();
+  const visit = page.locator('.fr-records__card', { hasText: 'Dental cleaning' });
+  await visit.filter({ hasText: 'With Jane Doe' }).filter({ hasText: 'At 100 Main St, Springfield' }).waitFor();
+  await visit.getByRole('link', { name: 'Directions' }).waitFor();
+  // A pharmacy from the registry: a chain's places told apart by their street.
+  await page.locator('.fr-modtabs a', { hasText: 'Places of care' }).click();
+  await page.locator('.fr-records__card', { hasText: '100 Main St, Springfield' }).waitFor();
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a place of care' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a place of care' });
+  await form.getByLabel(/^Name/).fill('example drug springfield');
+  await form.getByRole('button', { name: 'Look up in the provider registry' }).click();
+  await form.getByRole('button', { name: /^Example Drug Co \(9 Oak Ave\)/ }).waitFor();
+  await form.getByRole('button', { name: /^Example Drug Co \(5 Elm Rd\)/ }).click();
+  assert.equal(await form.getByLabel(/^Kind of place/).inputValue(), 'Pharmacy');
+  await form.getByRole('button', { name: 'Add a place of care' }).click();
+  const pharmacy = page.locator('.fr-records__card', { hasText: 'Example Drug Co (5 Elm Rd)' });
+  await pharmacy.filter({ hasText: '5 Elm Rd, Springfield, IL 62701' }).locator('.fr-badge', { hasText: 'Pharmacy' }).waitFor();
+  await page.getByRole('button', { name: 'Pharmacies' }).click();
+  assert.equal(await page.locator('.fr-records__card').count(), 1);
+  assert.deepEqual(await axeFinds(page, 'Medical, Places of care'), []);
+  // A medicine tied to both: prescribed by her, filled at the pharmacy, with its number for refills.
+  await page.locator('.fr-modtabs a', { hasText: 'Medications' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a medicine' }).click();
+  form = page.getByRole('dialog', { name: 'Add a medicine' });
+  await form.getByLabel(/^Medicine/).fill('Amoxicillin');
+  await form.getByLabel(/^Prescribed by/).fill('Jane Doe');
+  await form.getByLabel(/^Pharmacy/).fill('Example Drug Co (5 Elm Rd)');
+  await form.getByRole('button', { name: 'Add a medicine' }).click();
+  const med = page.locator('.fr-records__card', { hasText: 'Amoxicillin' });
+  await med.filter({ hasText: 'Prescribed by Jane Doe' }).filter({ hasText: 'Filled at Example Drug Co (5 Elm Rd)' }).waitFor();
+  assert.equal(await med.getByRole('link', { name: 'Call the pharmacy' }).getAttribute('href'), 'tel:5555550199');
+  // A doctor first named on a medicine joins Doctors.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a medicine' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a medicine' });
+  await form.getByLabel(/^Medicine/).fill('Ibuprofen');
+  await form.getByLabel(/^Prescribed by/).fill('Sam Rivera');
+  await form.getByRole('button', { name: 'Add a medicine' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Ibuprofen' }).filter({ hasText: 'Prescribed by Sam Rivera' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Doctors' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Sam Rivera' }).waitFor();
+  await doc.filter({ hasText: 'Prescribed 1 of your medicines' }).locator('.fr-badge', { hasText: 'Next visit' }).waitFor();
+  assert.deepEqual(asked, ['person: jane doe springfield', 'place: example drug springfield']);
+  assert.deepEqual(errors, []);
+});
+
 test('Fitness (December 16): a run with its pace, Again with Undo, a night of sleep from last night', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/fitness', { bypassCSP: true }); // bypassed only so axe can run at the end
   // Every module is on from the start (December 16).

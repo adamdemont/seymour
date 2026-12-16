@@ -461,8 +461,8 @@ export const SPEC = {
   },
   Appointments: {
     key: 'Key', fixed: ['PersonID', 'PetID', 'CreatedAt'],
-    groups: { what: g('AppointmentType', 'Reason'), status: g('Status'), when: g('ScheduledAt', 'DurationMinutes'), notes: g('Notes'), transaction: g('TransactionID'), trash: g('TrashedAt') },
-    refs: { TransactionID: 'Transactions', PersonID: 'People', PetID: 'Pets' }, parents: ['PetID'],
+    groups: { what: g('AppointmentType', 'Reason'), status: g('Status'), when: g('ScheduledAt', 'DurationMinutes'), notes: g('Notes'), transaction: g('TransactionID'), doctor: g('DoctorID'), place: g('EstablishmentID'), trash: g('TrashedAt') },
+    refs: { TransactionID: 'Transactions', PersonID: 'People', PetID: 'Pets', DoctorID: 'Doctors', EstablishmentID: 'Establishments' }, parents: ['PetID'],
   },
   Vaccinations: {
     key: 'Key', fixed: ['PersonID', 'PetID', 'CreatedAt'],
@@ -512,8 +512,8 @@ export const SPEC = {
   },
   PersonMedications: {
     key: 'Key', fixed: ['MedicationID', 'CreatedAt'],
-    groups: { personID: g('PersonID'), petID: g('PetID'), dosage: g('Dosage'), frequency: g('Frequency'), instructions: g('Instructions'), startDate: g('StartDate'), endDate: g('EndDate'), refillsRemaining: g('RefillsRemaining'), status: g('Status'), lastFilledDate: g('LastFilledDate'), daysSupply: g('DaysSupply'), nextRefillDate: g('NextRefillDate'), trash: g('TrashedAt') },
-    refs: { PersonID: 'People', PetID: 'Pets', MedicationID: 'Medications' }, parents: ['MedicationID'],
+    groups: { personID: g('PersonID'), petID: g('PetID'), dosage: g('Dosage'), frequency: g('Frequency'), instructions: g('Instructions'), startDate: g('StartDate'), endDate: g('EndDate'), refillsRemaining: g('RefillsRemaining'), status: g('Status'), lastFilledDate: g('LastFilledDate'), daysSupply: g('DaysSupply'), nextRefillDate: g('NextRefillDate'), prescribedBy: g('PrescribedByDoctorID'), pharmacy: g('PharmacyEstablishmentID'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', PetID: 'Pets', MedicationID: 'Medications', PrescribedByDoctorID: 'Doctors', PharmacyEstablishmentID: 'Establishments' }, parents: ['MedicationID'],
   },
   MedicationDoses: {
     key: 'Key', fixed: ['PersonMedicationID', 'CreatedAt'],
@@ -522,8 +522,24 @@ export const SPEC = {
   },
   MedicalConditions: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { personID: g('PersonID'), petID: g('PetID'), name: g('Name'), conditionType: g('ConditionType'), medicationID: g('MedicationID'), status: g('Status'), severity: g('Severity'), reaction: g('Reaction'), diagnosedDate: g('DiagnosedDate'), resolvedDate: g('ResolvedDate'), notes: g('Notes'), trash: g('TrashedAt') },
-    refs: { PersonID: 'People', PetID: 'Pets', MedicationID: 'Medications' },
+    groups: { personID: g('PersonID'), petID: g('PetID'), name: g('Name'), conditionType: g('ConditionType'), medicationID: g('MedicationID'), status: g('Status'), severity: g('Severity'), reaction: g('Reaction'), diagnosedDate: g('DiagnosedDate'), resolvedDate: g('ResolvedDate'), notes: g('Notes'), diagnosedBy: g('DiagnosedByDoctorID'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', PetID: 'Pets', MedicationID: 'Medications', DiagnosedByDoctorID: 'Doctors' },
+  },
+  // Doctors and places of care (Round 2): an establishment is "place:<slug>" or "npi:<number>"; a doctor "doctor:<person key>".
+  Establishments: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { org: g('OrganizationID'), brand: g('BrandID'), name: g('Name', 'EstablishmentType'), hq: g('IsHeadquarters'), contact: g('Phone', 'WebsiteURL'), where: g('PlaceKey', 'Address'), wikidata: g('WikidataID'), trash: g('TrashedAt') },
+    refs: { OrganizationID: 'Organizations', BrandID: 'Brands' },
+  },
+  Doctors: {
+    key: 'Key', fixed: ['PersonID', 'CreatedAt'],
+    groups: { specialty: g('Specialty'), npi: g('NPI'), place: g('EstablishmentID'), accepting: g('AcceptingNewPatients'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', EstablishmentID: 'Establishments' }, parents: ['PersonID'],
+  },
+  MedicalFacilities: {
+    key: 'Key', fixed: ['EstablishmentID', 'CreatedAt'],
+    groups: { type: g('FacilityType'), walkIns: g('AcceptsWalkIns'), emergency: g('HasEmergencyServices'), trash: g('TrashedAt') },
+    refs: { EstablishmentID: 'Establishments' }, parents: ['EstablishmentID'],
   },
   HealthMeasurements: {
     key: 'Key', fixed: ['CreatedAt'],
@@ -1080,4 +1096,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts'];
+  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Recalls', 'Pets', 'Establishments', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts'];

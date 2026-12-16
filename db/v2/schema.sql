@@ -2601,12 +2601,15 @@ CREATE TABLE IF NOT EXISTS Appointments (
   Reason TEXT,
   Notes TEXT,
   TransactionID INTEGER REFERENCES Transactions (ID) ON DELETE SET NULL,
+  DoctorID INTEGER REFERENCES Doctors (ID) ON DELETE SET NULL,             -- Round 2: who you're seeing
+  EstablishmentID INTEGER REFERENCES Establishments (ID) ON DELETE SET NULL, -- where; empty for telehealth
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (PersonID IS NULL OR PetID IS NULL)
 ) STRICT;
 CREATE INDEX IF NOT EXISTS AppointmentsByPet ON Appointments (PetID);
+CREATE INDEX IF NOT EXISTS AppointmentsByDoctor ON Appointments (DoctorID);
 CREATE TABLE IF NOT EXISTS Vaccinations (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
@@ -2775,6 +2778,8 @@ CREATE TABLE IF NOT EXISTS PersonMedications (
   LastFilledDate TEXT CHECK (LastFilledDate IS NULL OR LastFilledDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
   DaysSupply INTEGER CHECK (DaysSupply IS NULL OR DaysSupply BETWEEN 1 AND 1000),
   NextRefillDate TEXT CHECK (NextRefillDate IS NULL OR NextRefillDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  PrescribedByDoctorID INTEGER REFERENCES Doctors (ID) ON DELETE SET NULL,          -- Round 2
+  PharmacyEstablishmentID INTEGER REFERENCES Establishments (ID) ON DELETE SET NULL, -- Round 2: where it's filled
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -2808,6 +2813,58 @@ CREATE TABLE IF NOT EXISTS MedicalConditions (
   DiagnosedDate TEXT CHECK (DiagnosedDate IS NULL OR DiagnosedDate GLOB '[0-9][0-9][0-9][0-9]*'),
   ResolvedDate TEXT CHECK (ResolvedDate IS NULL OR ResolvedDate GLOB '[0-9][0-9][0-9][0-9]*'),
   Notes TEXT,
+  DiagnosedByDoctorID INTEGER REFERENCES Doctors (ID) ON DELETE SET NULL, -- Round 2
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- Doctors and places of care (Health, Round 2, December 16): commons 1.24.0 Establishments,
+-- Doctors and MedicalFacilities. A doctor is a People row's profile (key "doctor:<person key>",
+-- one per person); an establishment is a place you go (key "place:<slug>" from its name, or
+-- "npi:<number>" when it came from the national provider registry), run by an organization
+-- (made from its name when it's new). Address is Seymour's own column, the street address as
+-- written, since Seymour reads places from the places API instead of copying Addresses (asked of
+-- commons). NPI numbers are public registry identifiers, not secrets.
+CREATE TABLE IF NOT EXISTS Establishments (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  WikidataID TEXT,
+  OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
+  BrandID INTEGER REFERENCES Brands (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  EstablishmentType TEXT NOT NULL CHECK (EstablishmentType IN ('Office', 'Store', 'Restaurant', 'Warehouse', 'Factory', 'Medical Facility', 'Gym', 'Government Office', 'Venue', 'Lodging', 'Airport', 'School', 'Place of Worship', 'Other')),
+  IsHeadquarters INTEGER NOT NULL DEFAULT 0 CHECK (IsHeadquarters IN (0, 1)),
+  Phone TEXT,
+  WebsiteURL TEXT,
+  PlaceKey TEXT,
+  Address TEXT CHECK (Address IS NULL OR length(Address) <= 300), -- Seymour's own
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS EstablishmentsByOrganization ON Establishments (OrganizationID);
+CREATE TABLE IF NOT EXISTS Doctors (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER NOT NULL UNIQUE REFERENCES People (ID) ON DELETE CASCADE,
+  Specialty TEXT NOT NULL CHECK (Specialty IN ('Primary Care', 'Pediatrics', 'Dentist', 'Orthodontist', 'Optometrist', 'Ophthalmologist', 'Dermatologist', 'Cardiologist', 'Orthopedist', 'Psychiatrist', 'Therapist', 'Physical Therapist', 'Veterinarian', 'Other')),
+  NPI TEXT CHECK (NPI IS NULL OR NPI GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+  EstablishmentID INTEGER REFERENCES Establishments (ID) ON DELETE SET NULL,
+  AcceptingNewPatients INTEGER CHECK (AcceptingNewPatients IS NULL OR AcceptingNewPatients IN (0, 1)),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE UNIQUE INDEX IF NOT EXISTS DoctorsNPI ON Doctors (NPI) WHERE NPI IS NOT NULL;
+CREATE INDEX IF NOT EXISTS DoctorsByEstablishment ON Doctors (EstablishmentID);
+CREATE TABLE IF NOT EXISTS MedicalFacilities (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  EstablishmentID INTEGER NOT NULL UNIQUE REFERENCES Establishments (ID) ON DELETE CASCADE,
+  FacilityType TEXT NOT NULL CHECK (FacilityType IN ('Clinic', 'Hospital', 'Urgent Care', 'Pharmacy', 'Laboratory', 'Imaging Center', 'Dental Office', 'Eye Care', 'Veterinary Clinic', 'Other')),
+  AcceptsWalkIns INTEGER CHECK (AcceptsWalkIns IS NULL OR AcceptsWalkIns IN (0, 1)),
+  HasEmergencyServices INTEGER CHECK (HasEmergencyServices IS NULL OR HasEmergencyServices IN (0, 1)),
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -3436,4 +3493,4 @@ CREATE INDEX IF NOT EXISTS FlightSegmentsByDeparture ON FlightSegments (Departur
 CREATE INDEX IF NOT EXISTS FlightSegmentsByArrival ON FlightSegments (ArrivalAirportID);
 CREATE INDEX IF NOT EXISTS FlightSegmentsByDepartureAt ON FlightSegments (DepartureAt);
 
-PRAGMA user_version = 32;
+PRAGMA user_version = 33;

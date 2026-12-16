@@ -73,8 +73,6 @@
       "hash": "e3805b2f3ee60f94",
       "omitted": [
         "UserID",
-        "DoctorID",
-        "EstablishmentID",
         "InsurancePolicyID"
       ],
       "options": {
@@ -212,6 +210,16 @@
         "msTimes": true
       }
     },
+    "Doctors": {
+      "group": "health",
+      "hash": "fdbdfe2012da2d8e",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "DocumentRenewalRules": {
       "group": "documents",
       "hash": "fa76684f5c12d051",
@@ -236,10 +244,29 @@
         "msTimes": true
       }
     },
+    "Establishments": {
+      "group": "business",
+      "hash": "c61fef66fbde29d1",
+      "omitted": [
+        "AddressID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Exams": {
       "group": "education",
       "hash": "eeca45fe557dfcfe",
       "omitted": []
+    },
+    "FeedTags": {
+      "group": "feeds",
+      "hash": "fb8347fb12bc356d",
+      "omitted": [
+        "UserID"
+      ]
     },
     "Feeds": {
       "group": "feeds",
@@ -249,13 +276,6 @@
         "PersonID",
         "LocalityID",
         "OrganizationID"
-      ]
-    },
-    "FeedTags": {
-      "group": "feeds",
-      "hash": "fb8347fb12bc356d",
-      "omitted": [
-        "UserID"
       ]
     },
     "FlightSegments": {
@@ -576,9 +596,18 @@
       "omitted": [
         "UserID",
         "AnatomyID",
-        "FoodID",
-        "DiagnosedByDoctorID"
+        "FoodID"
       ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "MedicalFacilities": {
+      "group": "health",
+      "hash": "eff6dd0f4c8d94bf",
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -772,9 +801,7 @@
       "group": "health",
       "hash": "3e0562c902baaf66",
       "omitted": [
-        "UserID",
-        "PrescribedByDoctorID",
-        "PharmacyEstablishmentID"
+        "UserID"
       ],
       "options": {
         "keys": true,
@@ -871,6 +898,16 @@
         "msTimes": true
       }
     },
+    "PlantSpecies": {
+      "group": "garden",
+      "hash": "e8cd1239005725d2",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Plantings": {
       "group": "garden",
       "hash": "3e1a3b82724bd9b0",
@@ -883,15 +920,12 @@
         "msTimes": true
       }
     },
-    "PlantSpecies": {
-      "group": "garden",
-      "hash": "e8cd1239005725d2",
-      "omitted": [],
-      "options": {
-        "keys": true,
-        "trash": true,
-        "msTimes": true
-      }
+    "PostTags": {
+      "group": "feeds",
+      "hash": "fc37c96adcf9884e",
+      "omitted": [
+        "UserID"
+      ]
     },
     "Posts": {
       "group": "feeds",
@@ -900,13 +934,6 @@
         "AuthorPersonID",
         "LocalityID",
         "OrganizationID"
-      ]
-    },
-    "PostTags": {
-      "group": "feeds",
-      "hash": "fc37c96adcf9884e",
-      "omitted": [
-        "UserID"
       ]
     },
     "ProductPrices": {
@@ -1123,6 +1150,26 @@
       "hash": "57cb318634c98758",
       "omitted": []
     },
+    "TVEpisodeDetails": {
+      "group": "entertainment",
+      "hash": "82bd118ef69f71b2",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "TVSeriesDetails": {
+      "group": "entertainment",
+      "hash": "8f489f95a26d59e1",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Tags": {
       "group": "taxonomy",
       "hash": "154549d293779eb6",
@@ -1131,11 +1178,6 @@
     "TaskDependencies": {
       "group": "productivity",
       "hash": "3ff670a77abfcb10",
-      "omitted": []
-    },
-    "Tasks": {
-      "group": "productivity",
-      "hash": "91a87207edeaa441",
       "omitted": []
     },
     "TaskTemplateItems": {
@@ -1150,6 +1192,11 @@
         "UserID",
         "CategoryID"
       ]
+    },
+    "Tasks": {
+      "group": "productivity",
+      "hash": "91a87207edeaa441",
+      "omitted": []
     },
     "TaxDocuments": {
       "group": "finances",
@@ -1195,26 +1242,6 @@
       "omitted": [
         "UserID"
       ],
-      "options": {
-        "keys": true,
-        "trash": true,
-        "msTimes": true
-      }
-    },
-    "TVEpisodeDetails": {
-      "group": "entertainment",
-      "hash": "82bd118ef69f71b2",
-      "omitted": [],
-      "options": {
-        "keys": true,
-        "trash": true,
-        "msTimes": true
-      }
-    },
-    "TVSeriesDetails": {
-      "group": "entertainment",
-      "hash": "8f489f95a26d59e1",
-      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -1280,18 +1307,18 @@
         "msTimes": true
       }
     },
-    "Watches": {
-      "group": "productivity",
-      "hash": "9caba17c58d7f075",
-      "omitted": [
-        "UserID"
-      ]
-    },
     "WatchHits": {
       "group": "productivity",
       "hash": "629e3e16dacf01df",
       "omitted": [
         "NotificationID"
+      ]
+    },
+    "Watches": {
+      "group": "productivity",
+      "hash": "9caba17c58d7f075",
+      "omitted": [
+        "UserID"
       ]
     },
     "Websites": {
@@ -1330,19 +1357,6 @@
         "msTimes": true
       }
     },
-    "Workouts": {
-      "group": "health",
-      "hash": "b0f08f5b3b4ad475",
-      "omitted": [
-        "UserID",
-        "EstablishmentID"
-      ],
-      "options": {
-        "keys": true,
-        "trash": true,
-        "msTimes": true
-      }
-    },
     "WorkParts": {
       "group": "entertainment",
       "hash": "822fd6b710bb26ad",
@@ -1367,6 +1381,19 @@
       "group": "entertainment",
       "hash": "30996e85eb12e461",
       "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Workouts": {
+      "group": "health",
+      "hash": "b0f08f5b3b4ad475",
+      "omitted": [
+        "UserID",
+        "EstablishmentID"
+      ],
       "options": {
         "keys": true,
         "trash": true,

@@ -3205,11 +3205,14 @@ export const QUERIES = {
   'medical.medicines': {
     sql: `SELECT pm.Key AS key, m.Key AS MedicationID, m.Name AS MedicineName, m.GenericName, m.MedicationType, m.Strength,
         pm.Dosage, pm.Frequency, pm.Instructions, pm.StartDate, pm.EndDate, pm.RefillsRemaining, pm.Status, pm.LastFilledDate, pm.DaysSupply, pm.NextRefillDate,
-        (SELECT max(d.TakenAt) FROM MedicationDoses d WHERE d.PersonMedicationID = pm.ID AND d.Status = 'Taken' AND d.TrashedAt IS NULL) AS LastTakenAt
+        (SELECT max(d.TakenAt) FROM MedicationDoses d WHERE d.PersonMedicationID = pm.ID AND d.Status = 'Taken' AND d.TrashedAt IS NULL) AS LastTakenAt,
+        dr.Key AS PrescribedByDoctorID, dp.Name AS PrescriberName, ph.Key AS PharmacyEstablishmentID, ph.Name AS PharmacyName, ph.Phone AS PharmacyPhone
       FROM PersonMedications pm JOIN Medications m ON m.ID = pm.MedicationID
+        LEFT JOIN Doctors dr ON dr.ID = pm.PrescribedByDoctorID AND dr.TrashedAt IS NULL LEFT JOIN People dp ON dp.ID = dr.PersonID
+        LEFT JOIN Establishments ph ON ph.ID = pm.PharmacyEstablishmentID AND ph.TrashedAt IS NULL
       WHERE pm.TrashedAt IS NULL AND m.TrashedAt IS NULL AND pm.PersonID IS NULL AND pm.PetID IS NULL
       ORDER BY pm.Status = 'Stopped', m.Name COLLATE NOCASE LIMIT 1000`,
-    tables: ['PersonMedications', 'Medications', 'MedicationDoses'],
+    tables: ['PersonMedications', 'Medications', 'MedicationDoses', 'Doctors', 'People', 'Establishments'],
     bind: () => [],
     shape: 'rows',
   },
@@ -3220,17 +3223,72 @@ export const QUERIES = {
     shape: 'rows',
   },
   'medical.conditions': {
-    sql: `SELECT Key AS key, Name, ConditionType, Status, Severity, Reaction, DiagnosedDate, ResolvedDate, Notes
-      FROM MedicalConditions WHERE TrashedAt IS NULL AND PersonID IS NULL AND PetID IS NULL
-      ORDER BY Status = 'Resolved', ConditionType <> 'Allergy', Name COLLATE NOCASE LIMIT 1000`,
-    tables: ['MedicalConditions'],
+    sql: `SELECT c.Key AS key, c.Name, c.ConditionType, c.Status, c.Severity, c.Reaction, c.DiagnosedDate, c.ResolvedDate, c.Notes,
+        dr.Key AS DiagnosedByDoctorID, dp.Name AS DiagnosedByName
+      FROM MedicalConditions c LEFT JOIN Doctors dr ON dr.ID = c.DiagnosedByDoctorID AND dr.TrashedAt IS NULL LEFT JOIN People dp ON dp.ID = dr.PersonID
+      WHERE c.TrashedAt IS NULL AND c.PersonID IS NULL AND c.PetID IS NULL
+      ORDER BY c.Status = 'Resolved', c.ConditionType <> 'Allergy', c.Name COLLATE NOCASE LIMIT 1000`,
+    tables: ['MedicalConditions', 'Doctors', 'People'],
     bind: () => [],
     shape: 'rows',
   },
   'medical.appointments': {
-    sql: `SELECT Key AS key, AppointmentType, Status, ScheduledAt, DurationMinutes, Reason, Notes
-      FROM Appointments WHERE TrashedAt IS NULL AND PersonID IS NULL AND PetID IS NULL ORDER BY ScheduledAt DESC LIMIT 1000`,
-    tables: ['Appointments'],
+    sql: `SELECT a.Key AS key, a.AppointmentType, a.Status, a.ScheduledAt, a.DurationMinutes, a.Reason, a.Notes,
+        dr.Key AS DoctorID, dp.Name AS DoctorName, e.Key AS EstablishmentID, e.Name AS PlaceName, e.Address AS PlaceAddress, e.Phone AS PlacePhone
+      FROM Appointments a LEFT JOIN Doctors dr ON dr.ID = a.DoctorID AND dr.TrashedAt IS NULL LEFT JOIN People dp ON dp.ID = dr.PersonID
+        LEFT JOIN Establishments e ON e.ID = a.EstablishmentID AND e.TrashedAt IS NULL
+      WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL AND a.PetID IS NULL ORDER BY a.ScheduledAt DESC LIMIT 1000`,
+    tables: ['Appointments', 'Doctors', 'People', 'Establishments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Doctors and places of care (Round 2): who looks after you and where, each with the visits,
+  // medicines and diagnoses tied to them. A doctor's phone is their person's; a place's is its own.
+  'medical.doctors': {
+    sql: `SELECT d.Key AS key, p.Key AS PersonID, p.Name AS PersonName, p.Note, d.Specialty, d.NPI, d.AcceptingNewPatients,
+        e.Key AS EstablishmentID, e.Name AS PlaceName, e.Address AS PlaceAddress, coalesce(ph.Phone, e.Phone) AS Phone, ph.Phone AS OwnPhone,
+        (SELECT min(a.ScheduledAt) FROM Appointments a WHERE a.DoctorID = d.ID AND a.TrashedAt IS NULL AND a.Status IN ('Scheduled', 'Rescheduled') AND a.ScheduledAt >= CAST(unixepoch('subsec') * 1000 AS INTEGER)) AS NextVisit,
+        (SELECT max(a.ScheduledAt) FROM Appointments a WHERE a.DoctorID = d.ID AND a.TrashedAt IS NULL AND a.Status = 'Completed') AS LastVisit,
+        (SELECT count(*) FROM PersonMedications m WHERE m.PrescribedByDoctorID = d.ID AND m.TrashedAt IS NULL AND m.Status = 'Active') AS Medicines,
+        (SELECT count(*) FROM MedicalConditions c WHERE c.DiagnosedByDoctorID = d.ID AND c.TrashedAt IS NULL AND c.Status <> 'Resolved') AS Conditions
+      FROM Doctors d JOIN People p ON p.ID = d.PersonID
+        LEFT JOIN Establishments e ON e.ID = d.EstablishmentID AND e.TrashedAt IS NULL
+        LEFT JOIN PersonPhones ph ON ph.Key = p.Key || '>phone' AND ph.TrashedAt IS NULL
+      WHERE d.TrashedAt IS NULL AND p.TrashedAt IS NULL ORDER BY d.Specialty <> 'Primary Care', p.Name COLLATE NOCASE LIMIT 1000`,
+    tables: ['Doctors', 'People', 'Establishments', 'PersonPhones', 'Appointments', 'PersonMedications', 'MedicalConditions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.places': {
+    sql: `SELECT f.Key AS key, e.Key AS EstablishmentID, e.Name, f.FacilityType, e.Address, e.Phone, e.WebsiteURL, f.AcceptsWalkIns, f.HasEmergencyServices,
+        (SELECT group_concat(p.Name, ', ') FROM Doctors d JOIN People p ON p.ID = d.PersonID WHERE d.EstablishmentID = e.ID AND d.TrashedAt IS NULL) AS DoctorNames,
+        (SELECT min(a.ScheduledAt) FROM Appointments a WHERE a.EstablishmentID = e.ID AND a.TrashedAt IS NULL AND a.Status IN ('Scheduled', 'Rescheduled') AND a.ScheduledAt >= CAST(unixepoch('subsec') * 1000 AS INTEGER)) AS NextVisit,
+        (SELECT count(*) FROM PersonMedications m WHERE m.PharmacyEstablishmentID = e.ID AND m.TrashedAt IS NULL AND m.Status = 'Active') AS Medicines
+      FROM MedicalFacilities f JOIN Establishments e ON e.ID = f.EstablishmentID
+      WHERE f.TrashedAt IS NULL AND e.TrashedAt IS NULL ORDER BY e.Name COLLATE NOCASE LIMIT 1000`,
+    tables: ['MedicalFacilities', 'Establishments', 'Doctors', 'People', 'Appointments', 'PersonMedications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.doctorNames': {
+    sql: `SELECT d.Key AS key, p.Name AS name, e.Key AS office FROM Doctors d JOIN People p ON p.ID = d.PersonID
+        LEFT JOIN Establishments e ON e.ID = d.EstablishmentID AND e.TrashedAt IS NULL
+      WHERE d.TrashedAt IS NULL AND p.TrashedAt IS NULL ORDER BY p.Name COLLATE NOCASE`,
+    tables: ['Doctors', 'People', 'Establishments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.placeNames': {
+    sql: `SELECT e.Key AS key, e.Name AS name FROM MedicalFacilities f JOIN Establishments e ON e.ID = f.EstablishmentID
+      WHERE f.TrashedAt IS NULL AND e.TrashedAt IS NULL ORDER BY e.Name COLLATE NOCASE`,
+    tables: ['MedicalFacilities', 'Establishments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.pharmacyNames': {
+    sql: `SELECT e.Key AS key, e.Name AS name FROM MedicalFacilities f JOIN Establishments e ON e.ID = f.EstablishmentID
+      WHERE f.FacilityType = 'Pharmacy' AND f.TrashedAt IS NULL AND e.TrashedAt IS NULL ORDER BY e.Name COLLATE NOCASE`,
+    tables: ['MedicalFacilities', 'Establishments'],
     bind: () => [],
     shape: 'rows',
   },
@@ -3835,8 +3893,9 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // (An office Medical knows only by its address is keyed office:, and isn't a company to pick.)
   'career.orgs': {
-    sql: 'SELECT Key AS key, Name AS name FROM Organizations WHERE TrashedAt IS NULL ORDER BY Name',
+    sql: "SELECT Key AS key, Name AS name FROM Organizations WHERE TrashedAt IS NULL AND Key NOT GLOB 'office:*' ORDER BY Name",
     tables: ['Organizations'],
     bind: () => [],
     shape: 'rows',

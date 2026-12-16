@@ -54,6 +54,13 @@ done, then here.
   Arbeitnow at once, free and with no sign-up. Say where you live and jobs not open to you are
   hidden; a job on two boards shows once; each says which board it came from. Track adds it to
   Applications as a remote job from a job board.
+- **Medical, doctors and places of care**: Doctors keeps your doctor, dentist, eye doctor
+  and therapist; type a name (and a city or ZIP code) and Look up fills in their specialty,
+  NPI number, office address and phone from the national provider registry. Places of care
+  keeps your pharmacy, urgent care and hospital the same way. Appointments, medicines and
+  conditions now name the doctor and place they're with: a doctor's card shows your next
+  visit and what they prescribed, an appointment has Directions and Call, and a medicine
+  has Call the pharmacy for refills.
 - **One Add, one place**: every module page and tab has one Add button in the same spot (top
   right on a computer, the right end of its own row on a phone), saying what it adds: "Add a
   task", "Add a show", "Add an event". A page you can't add to directly adds to its module's

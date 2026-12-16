@@ -277,3 +277,12 @@ No new tables: Network shows Contacts, Interactions and WorkReferences, already 
 two options of Seymour's own, Mentor and Recruiter, asked of commons; the CHECK lists them. Where someone in your
 network works now is a `PersonOrganizations` row for that person (`PersonOrganizations.PersonID` set), keyed
 `work:<person key>`, so Jobs can say who you know at a company. Library format 32.
+
+### December 16: Medical's Doctors and Places of care (Round 2)
+
+`commons add Doctors MedicalFacilities` brought `Establishments` with them; Appointments, PersonMedications and
+MedicalConditions take back the doctor and place columns they had left out (`DoctorID`, `EstablishmentID`,
+`PrescribedByDoctorID`, `PharmacyEstablishmentID`, `DiagnosedByDoctorID`). `Establishments.AddressID` is left out (Seymour
+reads places from the places API and never copies `Addresses`); `Establishments.Address`, the street address as written,
+is Seymour's own column until commons has one (asked). `PatientDoctors` isn't copied: its CHECK wants a person or a pet,
+and in Seymour your own rows name neither. Library format 33.

@@ -94,7 +94,7 @@ export const TABLES = {
     PetID: R('Pets'), AppointmentType: C(['Checkup', 'Dental Cleaning', 'Eye Exam', 'Specialist', 'Urgent Care', 'Emergency', 'Telehealth', 'Therapy', 'Lab Work', 'Vaccination', 'Vet Visit', 'Grooming', 'Other'], { required: true }),
     // commons' Cancelled (its API's spelling), shown as Canceled
     Status: C(['Scheduled', 'Completed', 'Cancelled', 'Rescheduled', 'No-show'], { required: true }), ScheduledAt: { ...DT, required: true }, DurationMinutes: W(1, 1440), // (its API's spelling)
-    Reason: T(200), Notes: L(),
+    Reason: T(200), Notes: L(), DoctorID: R('Doctors'), EstablishmentID: R('Establishments'),
   } },
   Vaccinations: { name: 'VaccineName', fields: {
     PetID: R('Pets'), VaccineName: T(120, { required: true }), DoseNumber: W(1, 20), DateGiven: { ...P, required: true }, NextDueDate: D, LotNumber: T(40),
@@ -133,6 +133,7 @@ export const TABLES = {
   PersonMedications: { name: 'Dosage', fields: {
     MedicationID: R('Medications', { required: true }), Dosage: T(120), Frequency: C(['As Needed', 'Daily', 'Twice Daily', 'Three Times Daily', 'Weekly', 'Monthly', 'Other']),
     Instructions: L(1000), StartDate: P, EndDate: P, RefillsRemaining: W(0, 99), Status: C(['Active', 'Paused', 'Stopped'], { required: true }), LastFilledDate: D, DaysSupply: W(1, 1000), NextRefillDate: D,
+    PrescribedByDoctorID: R('Doctors'), PharmacyEstablishmentID: R('Establishments'),
   } },
   MedicationDoses: { name: 'Status', fields: {
     PersonMedicationID: R('PersonMedications', { required: true }), ScheduledAt: DT, TakenAt: DT, Status: C(['Taken', 'Missed', 'Skipped'], { required: true }), Amount: T(120), Notes: L(1000),
@@ -140,6 +141,22 @@ export const TABLES = {
   MedicalConditions: { name: 'Name', fields: {
     Name: T(200, { required: true }), ConditionType: C(['Chronic', 'Acute', 'Allergy', 'Injury', 'Mental Health', 'Other'], { required: true }),
     Status: C(['Active', 'Managed', 'Resolved'], { required: true }), Severity: C(['Mild', 'Moderate', 'Severe']), Reaction: T(200), DiagnosedDate: P, ResolvedDate: P, Notes: L(),
+    DiagnosedByDoctorID: R('Doctors'),
+  } },
+  // Doctors and places of care (Medical, Round 2): a doctor is a person with a specialty and an
+  // office; a place of care is an establishment (run by an organization) with its kind of care.
+  Doctors: { name: 'Specialty', fields: {
+    PersonID: R('People', { required: true }), Specialty: C(['Primary Care', 'Pediatrics', 'Dentist', 'Orthodontist', 'Optometrist', 'Ophthalmologist', 'Dermatologist', 'Cardiologist', 'Orthopedist', 'Psychiatrist', 'Therapist', 'Physical Therapist', 'Veterinarian', 'Other'], { required: true }),
+    NPI: T(10, { digits: 10 }), EstablishmentID: R('Establishments'), AcceptingNewPatients: B,
+  } },
+  Establishments: { name: 'Name', fields: {
+    OrganizationID: R('Organizations', { required: true }), Name: T(200, { required: true }),
+    EstablishmentType: C(['Office', 'Store', 'Restaurant', 'Warehouse', 'Factory', 'Medical Facility', 'Gym', 'Government Office', 'Venue', 'Lodging', 'Airport', 'School', 'Place of Worship', 'Other'], { required: true }),
+    Phone: T(40), WebsiteURL: U, PlaceKey: T(200), Address: T(300),
+  } },
+  MedicalFacilities: { name: 'FacilityType', fields: {
+    EstablishmentID: R('Establishments', { required: true }), FacilityType: C(['Clinic', 'Hospital', 'Urgent Care', 'Pharmacy', 'Laboratory', 'Imaging Center', 'Dental Office', 'Eye Care', 'Veterinary Clinic', 'Other'], { required: true }),
+    AcceptsWalkIns: B, HasEmergencyServices: B,
   } },
   HealthMeasurements: { name: 'MeasurementType', fields: {
     MeasurementType: C(['Weight', 'Height', 'Body Fat', 'Blood Pressure Systolic', 'Blood Pressure Diastolic', 'Heart Rate', 'Temperature', 'Blood Glucose', 'Cholesterol', 'Oxygen Saturation', 'Other'], { required: true }),

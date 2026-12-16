@@ -175,6 +175,10 @@ export interface AppointmentsRow {
   Notes: string | null;
   /** Links to Transactions. */
   TransactionID: number | null;
+  /** Links to Doctors. */
+  DoctorID: number | null;
+  /** Links to Establishments. Empty for telehealth. */
+  EstablishmentID: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -546,6 +550,28 @@ export interface DeviceSettingsRow {
   UpdatedAt: number;
 }
 
+/** Doctors. Profile for a People row. */
+export interface DoctorsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number;
+  /** Options: Primary Care, Pediatrics, Dentist, Orthodontist, Optometrist, Ophthalmologist, Dermatologist, Cardiologist, Orthopedist, Psychiatrist, Therapist, Physical Therapist, Veterinarian, Other. */
+  Specialty: string;
+  NPI: string | null;
+  /** Links to Establishments. Main practice. */
+  EstablishmentID: number | null;
+  /** 0 or 1. */
+  AcceptingNewPatients: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** DocumentRenewalRules. Standard list: how long a document lasts and how to renew it, per document type, issuer and program. Starter rows from official pages only (each row names its source); unknown stays empty. */
 export interface DocumentRenewalRulesRow {
   ID: number;
@@ -627,6 +653,37 @@ export interface EpisodePeopleRow {
   PostID: number;
   NameKey: string;
   Role: string;
+}
+
+/** Establishments. Physical locations: offices, stores, restaurants, venues, medical facilities, airports, hotels. */
+export interface EstablishmentsRow {
+  ID: number;
+  /** Stable identity shared across apps (e.g. a commons key); never changes once set. */
+  Key: string;
+  /** Wikidata item, e.g. Q42. */
+  WikidataID: string | null;
+  /** Links to Organizations. The operator. */
+  OrganizationID: number;
+  /** Links to Brands. For franchises the brand's owner can differ from the operator. */
+  BrandID: number | null;
+  Name: string;
+  /** Options: Office, Store, Restaurant, Warehouse, Factory, Medical Facility, Gym, Government Office, Venue, Lodging, Airport, School, Place of Worship, Other. */
+  EstablishmentType: string;
+  /** 0 or 1. One per organization. */
+  IsHeadquarters: number;
+  /** International format, e.g. +12125551234. */
+  Phone: string | null;
+  /** The location's own page. */
+  WebsiteURL: string | null;
+  /** The city or ZIP, when there is no address record: a places key from data.adamdemont.com (e.g. locality:gn4174757, postal:33602), for apps that use the places API instead of copying the places tables. */
+  PlaceKey: string | null;
+  Address: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
 }
 
 /** EventDates. */
@@ -1638,6 +1695,29 @@ export interface MedicalConditionsRow {
   /** Date: 1985, 1985-09 or 1985-09-09. */
   ResolvedDate: string | null;
   Notes: string | null;
+  /** Links to Doctors. */
+  DiagnosedByDoctorID: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** MedicalFacilities. Profile for an Establishments row. */
+export interface MedicalFacilitiesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Establishments. */
+  EstablishmentID: number;
+  /** Options: Clinic, Hospital, Urgent Care, Pharmacy, Laboratory, Imaging Center, Dental Office, Eye Care, Veterinary Clinic, Other. */
+  FacilityType: string;
+  /** 0 or 1. */
+  AcceptsWalkIns: number | null;
+  /** 0 or 1. */
+  HasEmergencyServices: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -2187,6 +2267,10 @@ export interface PersonMedicationsRow {
   DaysSupply: number | null;
   /** Date: 1985, 1985-09 or 1985-09-09. Refill by this date. When LastFilledDate and DaysSupply are set, it's LastFilledDate + DaysSupply. */
   NextRefillDate: string | null;
+  /** Links to Doctors. */
+  PrescribedByDoctorID: number | null;
+  /** Links to Establishments. */
+  PharmacyEstablishmentID: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -4104,10 +4188,12 @@ export interface Tables {
   CoverLetters: CoverLettersRow;
   DayCheckIns: DayCheckInsRow;
   DeviceSettings: DeviceSettingsRow;
+  Doctors: DoctorsRow;
   DocumentRenewalRules: DocumentRenewalRulesRow;
   Domains: DomainsRow;
   EpisodeDetails: EpisodeDetailsRow;
   EpisodePeople: EpisodePeopleRow;
+  Establishments: EstablishmentsRow;
   EventDates: EventDatesRow;
   EventDetails: EventDetailsRow;
   Exams: ExamsRow;
@@ -4152,6 +4238,7 @@ export interface Tables {
   MaintenanceSchedules: MaintenanceSchedulesRow;
   MealPlans: MealPlansRow;
   MedicalConditions: MedicalConditionsRow;
+  MedicalFacilities: MedicalFacilitiesRow;
   MedicationDoses: MedicationDosesRow;
   Medications: MedicationsRow;
   MovieDetails: MovieDetailsRow;

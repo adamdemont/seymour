@@ -19,7 +19,8 @@ import { randomKey } from '../keys.js';
  * a row in another table (sync turns it into that row's ID); multi: keys of several rows (a form's
  * own value, never a column: which résumés an entry is on, which references an application used).
  * @typedef {{ type: 'text' | 'long' | 'choice' | 'date' | 'datetime' | 'partial' | 'month' | 'time' | 'whole' | 'number' | 'money' | 'check' | 'url' | 'ref' | 'multi',
- *   max?: number, min?: number, options?: readonly string[], required?: boolean, ref?: string, last4?: boolean }} FieldSpec
+ *   max?: number, min?: number, options?: readonly string[], required?: boolean, ref?: string, last4?: boolean, digits?: number }} FieldSpec
+ * digits: a number written with exactly so many digits (a provider's NPI), spaces and dashes taken out.
  * @typedef {{ name: string, fields: Record<string, FieldSpec> }} TableSpec
  */
 
@@ -46,6 +47,7 @@ export function cleanValue(f, v) {
     case 'text': {
       if (typeof s !== 'string' && typeof s !== 'number') return out(null);
       const text = String(s).replace(/\s+/g, ' ');
+      if (f.digits) { const d = text.replace(/[\s-]/g, ''); return out(d.length === f.digits && /^\d+$/.test(d) ? d : null); }
       return out(f.last4 ? text.replace(/\s/g, '').slice(-4) : text.slice(0, f.max ?? 200));
     }
     case 'long': return out(typeof s === 'string' ? s.replace(/\r\n?/g, '\n').slice(0, f.max ?? 4000) : null);

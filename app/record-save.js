@@ -59,10 +59,13 @@ export function recordChanges(tab, v, row, picks, now, made = new Map()) {
       key = listed.key;
       put = list.some((p) => p.key === key) ? null : listed.values;
     } else {
-      key = f.create.key ? f.create.key(name) : createdKey(f.create.prefix, name);
-      put = list.some((p) => p.key === key) ? null : { ...(f.create.extra ?? {}), [f.create.col]: name };
+      key = f.create.key ? f.create.key(name, picks) : createdKey(f.create.prefix, name);
+      const extra = typeof f.create.extra === 'function' ? f.create.extra(name, picks) : f.create.extra ?? {};
+      put = list.some((p) => p.key === key) ? null : { ...extra, ...(f.create.col ? { [f.create.col]: name } : {}) };
     }
     if (put && ![...made.values()].includes(key)) {
+      // The rows a new one needs first (a doctor's person, a place's organization).
+      changes.push(...(f.create.also?.(name, picks, now) ?? []));
       changes.push({ o: 'put', t: f.create.table, k: key, v: { ...put, TrashedAt: null, CreatedAt: now } });
       created.push(`${f.create.table} ${key}`);
     }
