@@ -5985,6 +5985,58 @@ test('Gifts and Notebook (December 16): a birthday with who turns what, an idea 
   assert.deepEqual(errors, []);
 });
 
+test('Weather Plans (December 16): an outdoor task on a wet day moves to the next dry day with Undo; a hard freeze adds a task; good days to be outside', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/weather', { timezoneId: 'America/New_York', bypassCSP: true });
+  // Nine days in the device's own days: rain all of tomorrow and the day after, a hard freeze early on day 4.
+  const plan = await page.evaluate(() => {
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    const dayAt = (/** @type {number} */ n, /** @type {number} */ hour) => { const d = new Date(start); d.setDate(d.getDate() + n); d.setHours(hour); return d.getTime(); };
+    const now = Math.floor(Date.now() / 3600_000) * 3600_000;
+    const series = Array.from({ length: 240 }, (_, i) => {
+      const at = now + i * 3600_000;
+      const d = new Date(at); const s = new Date(d); s.setHours(0, 0, 0, 0);
+      const n = Math.round((s.getTime() - start.getTime()) / 86_400_000);
+      const wet = n === 1 || n === 2;
+      return { at, temp: n === 4 && d.getHours() < 8 ? -4 : 20, symbol: wet ? 'rain' : 'partlycloudy_day', rain: wet ? 1.5 : 0 };
+    });
+    const name = (/** @type {number} */ n) => new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(new Date(dayAt(n, 12)));
+    return { series, mow: dayAt(1, 9), call: dayAt(1, 10), day3: name(3), day3At: dayAt(3, 9) };
+  });
+  await page.route(/\/api\/svc\/weather\?/, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'cache-control': 'no-store' }, body: JSON.stringify({ updated: Date.now(), credit: 'MET Norway (CC BY 4.0)', series: plan.series }) }));
+  await page.waitForSelector('.fr-empty:has-text("Add a place to see its weather")');
+  await page.fill('#wx-q', 'Fort Myers');
+  await page.click('.fr-wx__find button[type="submit"]');
+  await page.getByRole('button', { name: 'Add Fort Myers, Florida, US' }).click();
+  await page.waitForSelector('.fr-wx__temp');
+  const mow = store.addTask({ title: 'Mow the lawn', dueAt: plan.mow, now: Date.now() });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...mow.changes, ...store.addTask({ title: 'Call the bank', dueAt: plan.call, now: Date.now() }).changes]);
+  await page.locator('.fr-modtabs a', { hasText: 'Plans' }).click();
+  await page.waitForURL(/\/weather\/plans$/);
+  const rain = page.locator('.fr-wx__plan', { hasText: 'Mow the lawn is due tomorrow' });
+  await rain.waitFor();
+  assert.match(await rain.innerText(), /1\.42 in of rain is coming[\s\S]*looks dry/);
+  assert.equal(await page.locator('.fr-wx__plan', { hasText: 'Call the bank' }).count(), 0, 'an indoor task is left alone');
+  await page.locator('.fr-wx__plan', { hasText: 'Fort Myers: hard freeze' }).getByText('Low 25°F').waitFor();
+  await page.locator('.fr-wx__plan', { hasText: 'Good days to be outside at Fort Myers' }).waitFor();
+  await settled(page);
+  assert.deepEqual(await axeFinds(page, 'Weather Plans'), []);
+  // Move it to the next dry day, then Undo puts it back.
+  await rain.getByRole('button', { name: `Move to ${plan.day3}` }).click();
+  await page.waitForSelector(`.fr-toast:has-text("Mow the lawn moved to ${plan.day3}.")`);
+  await page.locator('.fr-wx__plan', { hasText: 'Mow the lawn' }).waitFor({ state: 'detached' });
+  const dueOf = () => page.evaluate(async (k) => (await /** @type {any} */ (window).seymour.library.query('weather.tasks', { from: 0, until: 9e15 })).find((/** @type {any} */ x) => x.key === k)?.dueAt, mow.key);
+  assert.equal(await dueOf(), plan.day3At);
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.locator('.fr-wx__plan', { hasText: 'Mow the lawn is due tomorrow' }).waitFor();
+  assert.equal(await dueOf(), plan.mow);
+  // Getting ready for the freeze: a task the day before.
+  await page.locator('.fr-wx__plan', { hasText: 'hard freeze' }).getByRole('button', { name: 'Add a task' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added to Tasks for")');
+  const ready = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('weather.tasks', { from: 0, until: 9e15 })).find((/** @type {any} */ x) => x.title === 'Get ready for the freeze at Fort Myers'));
+  assert.ok(ready, 'the freeze task is in Tasks');
+  assert.deepEqual(errors, []);
+});
+
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/watches');
   await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');

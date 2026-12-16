@@ -55,8 +55,9 @@ export const HUBS = {
   ],
   // Modules of one screen: their tab, and About.
   weather: [
-    { id: 'forecast', to: '/weather', label: () => t('frame.hub.forecast'), also: /^\/weather\/(?!alerts$)[^/]+$/ },
+    { id: 'forecast', to: '/weather', label: () => t('frame.hub.forecast'), also: /^\/weather\/(?!alerts$|plans$)[^/]+$/ },
     { id: 'alerts', to: '/weather/alerts', label: () => t('frame.hub.alerts') },
+    { id: 'plans', to: '/weather/plans', label: () => t('frame.hub.plans') },
   ],
   products: [
     { id: 'watching', to: '/products', label: () => t('frame.hub.watching') },

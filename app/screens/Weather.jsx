@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { startAdd, takeStart } from '../start-add.js';
 import { t, getFormatLocale } from '@core/catalog.js';
 import * as store from '@db/v2/store-more.js';
+import * as tasks from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { route, navigate, href } from '../router.js';
 import { pref, setPref } from '../prefs.js';
@@ -19,6 +20,7 @@ import { useWords } from '../words.js';
 import { allow, permission } from '../notify.js';
 import { skyOf, tempIn, windIn, rainIn, offsetFor, daysOf, hoursOf, compass } from '../weather-math.js';
 import { SunMoon } from '../SunMoon.jsx';
+import { plansFrom, movedDue, localDay, GOOD_LOW_C, GOOD_HIGH_C } from '../weather-plans.js';
 import '../weather.css';
 
 /** @typedef {{ key: string, name: string, label: string | null, lat: number, lon: number, country: string | null, position: number, ref: string | null, hasRefRow: number }} Place */
@@ -67,6 +69,7 @@ export function WeatherScreen() {
   if (places === null || !ready || !watchWords) return <div class="fr-screen fr-wx" />;
   const first = places.find((p) => p.key === pref('weather.place')) ?? places[0];
   const onAlerts = route.value.path === '/weather/alerts';
+  const onPlans = route.value.path === '/weather/plans';
   const wanted = route.value.params.id;
   const place = (wanted && places.find((p) => p.key === wanted)) || first;
   const title = t('frame.section.weather');
@@ -87,8 +90,8 @@ export function WeatherScreen() {
   );
   return (
     <div class="fr-screen fr-wx">
-      <ScreenHead title={title} sub={onAlerts ? t('frame.wx.allAlertsSub') : place?.label ?? undefined} actions={actions} />
-      {!onAlerts && places.length > 1 && (
+      <ScreenHead title={title} sub={onAlerts ? t('frame.wx.allAlertsSub') : onPlans ? t('frame.wx.plansSub') : place?.label ?? undefined} actions={actions} />
+      {!onAlerts && !onPlans && places.length > 1 && (
         <nav class="fr-toolbar fr-chips fr-wx__places" aria-label={t('frame.wx.places')}>
           {places.map((p) => (
             <a key={p.key} class={`fr-chip ${p.key === place?.key ? 'is-on' : ''}`} href={href(`/weather/${p.key}`)} aria-current={p.key === place?.key ? 'page' : undefined}>{p.name}</a>
@@ -98,8 +101,9 @@ export function WeatherScreen() {
       {adding && <FindPlace key={typed} count={places.length} start={typed} onDone={(key) => { setAdding(false); setTyped(''); navigate(`/weather/${key}`); }} onCancel={() => { setAdding(false); setTyped(''); }} />}
       {managing && <ManagePlaces places={places} first={first?.key ?? null} />}
       {onAlerts && <AllAlerts places={places} />}
-      {!onAlerts && place && <Forecast key={place.key} place={place} />}
-      {!onAlerts && place && <div class="fr-wx__sun"><SunMoon lat={place.lat} lon={place.lon} /></div>}
+      {onPlans && <Plans places={places} first={first ?? null} />}
+      {!onAlerts && !onPlans && place && <Forecast key={place.key} place={place} />}
+      {!onAlerts && !onPlans && place && <div class="fr-wx__sun"><SunMoon lat={place.lat} lon={place.lon} /></div>}
     </div>
   );
 }
@@ -153,6 +157,112 @@ function AllAlerts({ places }) {
     </div>
   );
 }
+
+/**
+ * Plans (the prototype's Weather, Plans; app/weather-plans.js): the next nine days against
+ * what you have planned. Outdoor tasks on a wet day at your first place, with Move to the next
+ * dry day; a freezing night at any place, with Add a task; and the good days to be outside.
+ * The forecasts are the ones the Forecast tab asks for (kept half an hour), so this asks
+ * nothing new.
+ * @param {{ places: Place[], first: Place | null }} props
+ */
+function Plans({ places, first }) {
+  const [got, setGot] = useState(/** @type {Record<string, FullPoint[] | 'failed'>} */ ({}));
+  const [tries, setTries] = useState(0);
+  useEffect(() => {
+    let live = true;
+    for (const p of places) {
+      once(`/api/svc/weather?lat=${p.lat.toFixed(2)}&lon=${p.lon.toFixed(2)}`, 30 * 60_000)
+        .then((/** @type {any} */ r) => { if (live) setGot((g) => ({ ...g, [p.key]: Array.isArray(r?.series) ? r.series : [] })); })
+        .catch(() => { if (live) setGot((g) => ({ ...g, [p.key]: 'failed' })); });
+    }
+    return () => { live = false; };
+  }, [places.map((p) => p.key).join(' '), tries]);
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const until = new Date(start); until.setDate(until.getDate() + 9);
+  const due = /** @type {{ key: string, title: string, dueAt: number }[] | undefined} */ (useQuery('weather.tasks', { from: start.getTime(), until: until.getTime() }).result.value);
+  const us = usUnits();
+  const locale = getFormatLocale();
+  const deg = (/** @type {number} */ c) => t(us ? 'frame.weather.f' : 'frame.weather.c', { n: tempIn(c, us) });
+  const today = localDay(Date.now());
+  const next = new Date(start); next.setDate(next.getDate() + 1);
+  const tomorrow = localDay(next.getTime());
+  const dayName = (/** @type {string} */ day) => (day === today ? t('frame.wx.today').toLowerCase() : day === tomorrow ? t('frame.wx.tomorrow').toLowerCase()
+    : new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`)));
+  const loading = places.some((p) => !(p.key in got)) || !due;
+  const failed = places.filter((p) => got[p.key] === 'failed');
+  const daysAt = (/** @type {Place} */ p) => { const s = got[p.key]; return Array.isArray(s) ? daysOf(s, offsetFor(p.lon)).slice(0, 9) : null; };
+  const placeDays = places.map((p) => ({ key: p.key, name: p.name, days: daysAt(p) })).filter((p) => p.days !== null);
+  const home = first ? placeDays.find((p) => p.key === first.key) ?? null : null;
+  const plans = loading ? [] : plansFrom({
+    home: /** @type {any} */ (home), places: /** @type {any} */ (placeDays),
+    tasks: (due ?? []).map((x) => ({ key: x.key, title: x.title, day: localDay(x.dueAt) })),
+  });
+  const dueAt = new Map((due ?? []).map((x) => [x.key, x.dueAt]));
+  const move = (/** @type {{ key: string, title: string, day: string }} */ task, /** @type {string} */ to) => {
+    const was = dueAt.get(task.key);
+    if (was == null) return;
+    library.change(tasks.editTask(task.key, { dueAt: movedDue(was, task.day, to) }));
+    say(t('frame.wx.plans.moved', { task: task.title, day: dayName(to) }), () => library.change(tasks.editTask(task.key, { dueAt: was })), t('frame.undo'));
+  };
+  const freezeTask = (/** @type {string} */ place, /** @type {string} */ day) => {
+    const at = new Date(`${day}T00:00:00`); at.setDate(at.getDate() - (day > today ? 1 : 0));
+    const made = tasks.addTask({ title: t('frame.wx.plans.freezeTask', { place }), dueAt: at.getTime(), now: Date.now() });
+    library.change(made.changes);
+    say(t('frame.wx.plans.taskAdded', { day: dayName(localDay(at.getTime())) }), () => library.change(tasks.trash('Tasks', made.key, Date.now())), t('frame.undo'));
+  };
+  return (
+    <div class="fr-wx__body fr-wx__plans">
+      {loading && <p class="fr-muted" role="status">{t('frame.wx.plans.loading')}</p>}
+      {!loading && !plans.length && !failed.length && <Empty title={t('frame.wx.plans.none.title')} text={t('frame.wx.plans.none.text')} />}
+      {plans.length > 0 && (
+        <ul class="fr-wx__planlist">
+          {plans.map((p) => {
+            if (p.kind === 'rain') {
+              return (
+                <li key={`r-${p.task.key}`} class="fr-wx__plan">
+                  <span class="fr-wx__planicon"><Icon name="droplet" /></span>
+                  <span class="fr-wx__plantext">
+                    <strong>{t('frame.wx.plans.rain', { task: p.task.title, day: dayName(p.task.day), rain: `${rainIn(p.rain, us)} ${t(us ? 'frame.wx.in' : 'frame.wx.mm')}` })}</strong>
+                    <span class="fr-hint">{p.to ? t('frame.wx.plans.rainTo', { day: capital(dayName(p.to)) }) : t('frame.wx.plans.rainNoDry')}</span>
+                  </span>
+                  {p.to && <button type="button" class="fr-btn" onClick={() => move(p.task, /** @type {string} */ (p.to))}>{t('frame.wx.plans.move', { day: dayName(p.to) })}</button>}
+                </li>
+              );
+            }
+            if (p.kind === 'freeze') {
+              return (
+                <li key={`f-${p.place.key}`} class="fr-wx__plan">
+                  <span class="fr-wx__planicon fr-wx__planicon--cold"><Icon name="snowflake" /></span>
+                  <span class="fr-wx__plantext">
+                    <strong>{t(p.hard ? 'frame.wx.plans.hardFreeze' : 'frame.wx.plans.freeze', { place: p.place.name, day: dayName(p.day) })}</strong>
+                    <span class="fr-hint">{t('frame.wx.plans.low', { low: deg(p.lo) })}</span>
+                  </span>
+                  <button type="button" class="fr-btn" onClick={() => freezeTask(p.place.name, p.day)}>{t('frame.wx.plans.addTask')}</button>
+                </li>
+              );
+            }
+            return (
+              <li key="good" class="fr-wx__plan">
+                <span class="fr-wx__planicon fr-wx__planicon--good"><Icon name="sprout" /></span>
+                <span class="fr-wx__plantext">
+                  <strong>{t('frame.wx.plans.good', { n: p.days.length, place: p.place.name })}</strong>
+                  <span class="fr-hint">{t('frame.wx.plans.goodDays', { days: p.days.map((d) => capital(dayName(d))).join(', '), from: deg(GOOD_LOW_C), to: deg(GOOD_HIGH_C) })}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {failed.length > 0 && (
+        <p class="fr-wx__note" role="status">{t('frame.wx.plans.failed', { places: failed.map((p) => p.name).join(', ') })}{' '}
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { failed.forEach((p) => kept.delete(`/api/svc/weather?lat=${p.lat.toFixed(2)}&lon=${p.lon.toFixed(2)}`)); setGot({}); setTries(tries + 1); }}>{t('frame.wx.retry')}</button></p>
+      )}
+      <p class="fr-hint">{t('frame.wx.plans.how')}</p>
+    </div>
+  );
+}
+const capital = (/** @type {string} */ s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * Finding a place: words or a ZIP code, or this device's location when asked; the one

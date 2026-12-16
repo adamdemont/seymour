@@ -1246,6 +1246,15 @@ export const QUERIES = {
     shape: 'rows',
   },
   // How many tasks each smart list holds, for its chip and the screen's line.
+  // Weather's Plans tab (December 16): open tasks due from ?1 to before ?2, by their due time.
+  'weather.tasks': {
+    sql: () => `SELECT t.Key AS key, t.Title AS title, t.DueAt AS dueAt FROM Tasks t
+      WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL AND ${OPEN_T} AND NOT t.IsSomeday AND t.DueAt >= ?1 AND t.DueAt < ?2
+      ORDER BY t.DueAt LIMIT 300`,
+    tables: ['Tasks'],
+    bind: (p) => [p.from ?? 0, p.until ?? 0],
+    shape: 'rows',
+  },
   'tasks.counts': {
     sql: () => `SELECT ${Object.entries(TASK_LISTS).filter(([k]) => k !== 'board' && k !== 'dated').map(([k, w]) => `coalesce(sum(CASE WHEN ${w} THEN 1 ELSE 0 END), 0) AS ${k}`).join(', ')}
       FROM Tasks t WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL`,

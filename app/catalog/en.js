@@ -342,6 +342,7 @@ export default {
   'frame.hub.changes': 'Changes',
   'frame.hub.forecast': 'Forecast',
   'frame.hub.alerts': 'Alerts',
+  'frame.hub.plans': 'Plans',
   'frame.hub.write': 'Write',
   'frame.hub.mood': 'Mood',
   'frame.hub.watching': 'Watching',

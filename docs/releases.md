@@ -44,6 +44,9 @@ done, then here.
   from RDAP, the public registry lookup (only the domain's name is sent).
 - **Travel**: Car care fills a new vehicle's year, make, model, trim, kind and fuel from its VIN
   (NHTSA's free decoder; the VIN isn't kept).
+- **Weather, Plans**: a new tab that reads the next nine days against your plans: outdoor tasks
+  due on a wet day (with Move to the next dry day), freezing days at any of your places (with Add
+  a task), and the good days to be outside.
 - **No blank wait**: while a page opens for the first time, a quiet outline of it shows instead
   of an empty space.
 - **Personal**: Contacts imports the contacts file (.vcf) your phone, Google or Outlook exports.
