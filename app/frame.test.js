@@ -4690,6 +4690,7 @@ test('Civic (December 16): off until turned on; a state and district set once sh
   assert.equal(await form.getByRole('button', { name: 'Florida’s 14th (70%)' }).getAttribute('aria-pressed'), 'true');
   await form.getByRole('button', { name: 'Save' }).click();
   await page.getByText('Who represents Florida, district FL-14 in Congress.').waitFor();
+  assert.equal(await page.getByRole('link', { name: 'Register or check your registration in Florida (vote.gov)' }).getAttribute('href'), 'https://vote.gov/register/florida');
   const ana = page.locator('.fr-civic__card', { hasText: 'Ana Whitcomb' });
   await ana.filter({ hasText: /Senior senator · Independent · term ends January 3, 2029/ }).waitFor();
   assert.equal(await ana.getByRole('link', { name: 'Contact' }).getAttribute('target'), '_blank');

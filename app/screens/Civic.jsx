@@ -34,6 +34,11 @@ const longDate = (d) => new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 
 /** @param {unknown} w @returns {Where | null} */
 const whereOf = (w) => (w && typeof w === 'object' && typeof (/** @type {any} */ (w).state) === 'string' && /^[A-Z]{2}$/.test(/** @type {any} */ (w).state) ? { state: /** @type {any} */ (w).state, district: String(/** @type {any} */ (w).district ?? '') } : null);
 const stateName = (/** @type {string} */ code) => STATES.find((s) => s.code === code)?.name ?? code;
+/** A state's or territory's page on vote.gov: its name in lowercase, dots dropped, spaces as hyphens (vote.gov/register/new-york, /us-virgin-islands). @param {string} code */
+export const voteGovPage = (code) => {
+  const name = STATES.find((s) => s.code === code)?.name;
+  return name ? `https://vote.gov/register/${name.toLowerCase().replace(/\./g, '').replace(/\s+/g, '-')}` : 'https://vote.gov/';
+};
 
 /** What the relay answered for a place, kept on this device for a day. @param {Where} w @returns {{ at: number, body: Officials } | null} */
 function kept(w) {
@@ -103,7 +108,7 @@ export function CivicScreen() {
           <section class="fr-civic__vote" aria-labelledby="fr-civic-vote">
             <h2 class="fr-recalls__h" id="fr-civic-vote">{t('frame.civic.voting')}</h2>
             <p class="fr-resume__meta">{t('frame.civic.votingText')}</p>
-            <p><a class="fr-btn" href="https://vote.gov/" target="_blank" rel="noopener noreferrer"><Icon name="vote" />{t('frame.civic.voteGov')}</a></p>
+            <p><a class="fr-btn" href={voteGovPage(where.state)} target="_blank" rel="noopener noreferrer"><Icon name="vote" />{t('frame.civic.voteGovState', { state: stateName(where.state) })}</a></p>
           </section>
           <p class="fr-recalls__note"><Icon name="lock" />{t('frame.civic.privacy')}</p>
           <p class="fr-resume__meta fr-recalls__credit">{t('frame.civic.credit')}</p>
