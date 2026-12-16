@@ -335,9 +335,9 @@ export const SPEC = {
     key: 'Key', fixed: ['VehicleID', 'CreatedAt'],
     groups: {
       what: g('ServiceDate', 'Odometer', 'ServiceType', 'Description'), cost: g('Cost', 'CurrencyCode'), next: g('NextDueMileage', 'NextDueDate'),
-      receipt: g('ReceiptURL'), trash: g('TrashedAt'),
+      receipt: g('ReceiptURL'), transaction: g('TransactionID'), trash: g('TrashedAt'),
     },
-    refs: { VehicleID: 'Vehicles' }, parents: ['VehicleID'],
+    refs: { TransactionID: 'Transactions', VehicleID: 'Vehicles' }, parents: ['VehicleID'],
   },
   ServiceReminders: {
     key: 'Key', fixed: ['VehicleID', 'ServiceType', 'CreatedAt'],
@@ -346,8 +346,8 @@ export const SPEC = {
   },
   FuelLogs: {
     key: 'Key', fixed: ['VehicleID', 'CreatedAt'],
-    groups: { fill: g('FilledAt', 'Odometer', 'Gallons', 'EnergyKWh', 'PricePerUnit', 'TotalCost', 'IsFullTank'), trash: g('TrashedAt') },
-    refs: { VehicleID: 'Vehicles' }, parents: ['VehicleID'],
+    groups: { fill: g('FilledAt', 'Odometer', 'Gallons', 'EnergyKWh', 'PricePerUnit', 'TotalCost', 'IsFullTank'), transaction: g('TransactionID'), trash: g('TrashedAt') },
+    refs: { TransactionID: 'Transactions', VehicleID: 'Vehicles' }, parents: ['VehicleID'],
   },
   VehicleRegistrations: {
     key: 'Key', fixed: ['VehicleID', 'CreatedAt'],
@@ -371,8 +371,8 @@ export const SPEC = {
   },
   Appointments: {
     key: 'Key', fixed: ['PersonID', 'PetID', 'CreatedAt'],
-    groups: { what: g('AppointmentType', 'Reason'), status: g('Status'), when: g('ScheduledAt', 'DurationMinutes'), notes: g('Notes'), trash: g('TrashedAt') },
-    refs: { PersonID: 'People', PetID: 'Pets' }, parents: ['PetID'],
+    groups: { what: g('AppointmentType', 'Reason'), status: g('Status'), when: g('ScheduledAt', 'DurationMinutes'), notes: g('Notes'), transaction: g('TransactionID'), trash: g('TrashedAt') },
+    refs: { TransactionID: 'Transactions', PersonID: 'People', PetID: 'Pets' }, parents: ['PetID'],
   },
   Vaccinations: {
     key: 'Key', fixed: ['PersonID', 'PetID', 'CreatedAt'],
@@ -489,6 +489,36 @@ export const SPEC = {
     groups: { personID: g('PersonID'), recipeID: g('RecipeID'), name: g('Name'), mealType: g('MealType'), eatenAt: g('EatenAt'), servings: g('Servings'), calories: g('Calories'), notes: g('Notes'), trash: g('TrashedAt') },
     refs: { PersonID: 'People', RecipeID: 'Recipes' },
   },
+  // Budget and Taxes (December 16): accounts, transactions, the monthly plan's lines, and tax years.
+  Accounts: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { organizationID: g('OrganizationID'), name: g('Name'), accountType: g('AccountType'), lastFour: g('LastFour'), currencyCode: g('CurrencyCode'), opening: g('OpeningBalance', 'OpeningDate'), creditLimit: g('CreditLimit'), interestRate: g('InterestRate'), closed: g('IsClosed', 'ClosedDate'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { OrganizationID: 'Organizations' },
+  },
+  Budgets: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), period: g('PeriodType', 'StartDate', 'EndDate'), currencyCode: g('CurrencyCode'), isActive: g('IsActive'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  BudgetLines: {
+    key: 'Key', fixed: ['BudgetID', 'CreatedAt'],
+    groups: { categoryID: g('CategoryID'), accountID: g('AccountID'), name: g('Name'), plannedAmount: g('PlannedAmount'), rollsOver: g('RollsOver'), alertPercent: g('AlertPercent'), sortOrder: g('SortOrder'), trash: g('TrashedAt') },
+    refs: { BudgetID: 'Budgets', CategoryID: 'Categories', AccountID: 'Accounts' }, parents: ['BudgetID'],
+  },
+  Transactions: {
+    key: 'Key', fixed: ['AccountID', 'CreatedAt'],
+    groups: { transactionDate: g('TransactionDate'), postedDate: g('PostedDate'), amount: g('Amount'), payee: g('PayeeName', 'PayeeOrganizationID', 'PayeePersonID'), categoryID: g('CategoryID'), budgetLineID: g('BudgetLineID'), personOrganizationID: g('PersonOrganizationID'), recurringTransactionID: g('RecurringTransactionID'), transferTransactionID: g('TransferTransactionID'), units: g('Quantity', 'UnitPrice'), status: g('Status'), externalID: g('ExternalID'), isTaxDeductible: g('IsTaxDeductible'), receiptURL: g('ReceiptURL'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { AccountID: 'Accounts', PayeeOrganizationID: 'Organizations', PayeePersonID: 'People', CategoryID: 'Categories', BudgetLineID: 'BudgetLines', PersonOrganizationID: 'PersonOrganizations', RecurringTransactionID: 'RecurringTransactions', TransferTransactionID: 'Transactions' }, parents: ['AccountID'],
+  },
+  TaxReturns: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { personID: g('PersonID'), spousePersonID: g('SpousePersonID'), taxYear: g('TaxYear'), jurisdiction: g('Jurisdiction'), filingStatus: g('FilingStatus'), status: g('Status'), filedDate: g('FiledDate'), refundOrAmountOwed: g('RefundOrAmountOwed'), fileURL: g('FileURL'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', SpousePersonID: 'People' },
+  },
+  TaxDocuments: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { personID: g('PersonID'), taxReturnID: g('TaxReturnID'), taxYear: g('TaxYear'), documentType: g('DocumentType'), issuerOrganizationID: g('IssuerOrganizationID'), amount: g('Amount'), receivedDate: g('ReceivedDate'), fileURL: g('FileURL'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', TaxReturnID: 'TaxReturns', IssuerOrganizationID: 'Organizations' },
+  },
   // Recalls (December 16): brands, things you own, and the recalls that match them or your vehicles.
   Brands: {
     key: 'Key', fixed: ['OrganizationID', 'CreatedAt'],
@@ -516,9 +546,9 @@ export const SPEC = {
   MaintenanceLogs: {
     key: 'Key', fixed: ['HomeID', 'CreatedAt'],
     groups: {
-      what: g('Description', 'DoneDate', 'MaintenanceScheduleID', 'ApplianceID'), who: g('ProviderOrganizationID'), cost: g('Cost', 'CurrencyCode'), notes: g('Notes'), trash: g('TrashedAt'),
+      what: g('Description', 'DoneDate', 'MaintenanceScheduleID', 'ApplianceID'), who: g('ProviderOrganizationID'), cost: g('Cost', 'CurrencyCode'), notes: g('Notes'), transaction: g('TransactionID'), trash: g('TrashedAt'),
     },
-    refs: { HomeID: 'Homes', ApplianceID: 'Appliances', MaintenanceScheduleID: 'MaintenanceSchedules', ProviderOrganizationID: 'Organizations' }, parents: ['HomeID'],
+    refs: { TransactionID: 'Transactions', HomeID: 'Homes', ApplianceID: 'Appliances', MaintenanceScheduleID: 'MaintenanceSchedules', ProviderOrganizationID: 'Organizations' }, parents: ['HomeID'],
   },
   // Watchlist (commons Works tables): movies and television, and how far you've got.
   Works: {
@@ -571,9 +601,9 @@ export const SPEC = {
     groups: {
       payee: g('PayeeName', 'PayeeOrganizationID', 'PayeePersonID'), job: g('PersonOrganizationID'), category: g('CategoryID'),
       amount: g('Amount', 'IsVariableAmount'), schedule: g('Frequency', 'EndDate'), due: g('NextDueDate'), autopay: g('IsAutoPay'), active: g('IsActive'),
-      kind: g('RecurringType'), notes: g('Notes'), change: g('NewAmount', 'NewAmountDate'), trash: g('TrashedAt'),
+      kind: g('RecurringType'), notes: g('Notes'), change: g('NewAmount', 'NewAmountDate'), account: g('AccountID'), trash: g('TrashedAt'),
     },
-    refs: { PayeeOrganizationID: 'Organizations', PayeePersonID: 'People', PersonOrganizationID: 'PersonOrganizations', CategoryID: 'Categories' },
+    refs: { AccountID: 'Accounts', PayeeOrganizationID: 'Organizations', PayeePersonID: 'People', PersonOrganizationID: 'PersonOrganizations', CategoryID: 'Categories' },
   },
   // Lists (redesign, commons Lists/ListItems): items go with their list.
   Lists: {
@@ -842,4 +872,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'Conflicts'];

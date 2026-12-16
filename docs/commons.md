@@ -183,3 +183,14 @@ IssuingCountryID, IssuingStateID, IssuerOrganizationID, StorageLocationID). The 
 `IssuingPlaceKey` (a places-API key such as `state:US-FL`). `PersonID` may be empty, meaning the library's owner.
 `DocumentLastFour` holds at most four characters (a CHECK, and `addDocument` keeps only the last four of whatever
 is typed). It syncs with the journal kind, so it can stay on one device. Library format 7.
+
+### December 16: Budget and Taxes (commons 1.22.1)
+
+Accounts, Transactions, Budgets, BudgetLines, TaxReturns and TaxDocuments, adapted as usual (Key, TrashedAt,
+millisecond times, STRICT). `Accounts.LastFour` holds at most four characters (a CHECK, and the form keeps only the
+last four digits of whatever is typed). `PersonID` on the tax tables may be empty, meaning the library's owner.
+Seymour's own `Transactions.BudgetLineID` files a transaction under a spending line: commons matches spending to
+budget lines by `CategoryID`, but Seymour's Categories file what you follow, so spending can't share them. The
+link columns commons adds when these tables arrive (`RecurringTransactions.AccountID`, and `TransactionID` on
+Appointments, FuelLogs, MaintenanceLogs and ServiceRecords) are in the schema, unused by screens so far. Asked of
+commons: a way to file transactions under budget lines without Categories. Library format 23.

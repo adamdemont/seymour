@@ -4606,6 +4606,114 @@ test('Recipes, Groceries and Meals (December 16): a recipe with ingredients plan
   assert.deepEqual(errors, []);
 });
 
+test('Budget and Taxes (December 16): a plan line, a bank file imported twice, payees sorted, an account with only its last four; tax documents, a deduction and a return', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/budget', { bypassCSP: true }); // bypassed only so axe can run
+  const us = await page.evaluate(() => { const x = new Date(); return `${String(x.getMonth() + 1).padStart(2, '0')}/${String(x.getDate()).padStart(2, '0')}/${x.getFullYear()}`; });
+  await page.waitForSelector('.fr-empty:has-text("Budget is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No plan yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a spending line' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a spending line' });
+  await form.getByLabel(/^Name/).fill('Groceries');
+  await form.getByLabel(/^Each month/).fill('450');
+  await form.getByRole('button', { name: 'Add a spending line' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Groceries' }).filter({ hasText: '$450.00 a month' }).waitFor();
+  // A bank file: lines above its header, quoted commas, twins, spending negative.
+  const csv = `Account: Everyday Checking\n"Posting Date","Description","Amount","Balance"\n${us},"POS DEBIT GREEN MARKET #1234 FORT MYERS FL","-64.20",""\n${us},"PAYROLL, ACME CO","2,000.00",""\n${us},"COFFEE CORNER",-5.00,\n${us},"COFFEE CORNER",-5.00,\n${us},"GREEN MARKET #88 FORT MYERS",-30.00,\nTotal,,,\n`;
+  await page.locator('.fr-modtabs a', { hasText: 'Transactions' }).click();
+  await page.getByRole('button', { name: 'Import a bank file' }).first().click();
+  form = page.getByRole('dialog', { name: 'Import a bank file' });
+  await form.getByLabel(/^Account/).fill('Everyday Checking');
+  await form.getByLabel('Kind of account').waitFor();
+  await form.getByLabel(/^CSV file/).setInputFiles({ name: 'activity.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await form.getByText(/^5 transactions,/).waitFor();
+  await form.getByText('1 row isn’t a transaction and is left out.').waitFor();
+  await form.getByRole('cell', { name: 'Spent $64.20' }).waitFor();
+  assert.equal(await form.getByLabel('This file shows spending as positive numbers').isChecked(), false);
+  assert.deepEqual(await axeFinds(page, 'Budget, Import a bank file'), []);
+  await form.getByRole('button', { name: 'Import 5 transactions' }).click();
+  await page.getByText('Imported 5 transactions (0 sorted by payee).').waitFor();
+  const market = page.locator('.fr-records__card', { hasText: 'Pos Debit Green Market #1234 Fort Myers FL' });
+  await market.filter({ hasText: 'Spent $64.20' }).filter({ hasText: 'Not sorted' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Not sorted' }).filter({ hasText: '4' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Came in' }).filter({ hasText: '$2,000' }).waitFor();
+  // Sorted once, a payee sorts the rest.
+  await market.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change transaction' });
+  assert.equal(await form.getByLabel('Amount', { exact: true }).inputValue(), '64.2');
+  await form.getByLabel(/^Spending line/).fill('Groceries');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await market.filter({ hasNotText: 'Not sorted' }).filter({ hasText: 'Groceries' }).waitFor();
+  await page.getByRole('button', { name: 'Sort by payees sorted before' }).click();
+  await page.getByText('Sorted 1 transaction by its payee.').waitFor();
+  await page.locator('.fr-records__card', { hasText: 'Green Market #88' }).filter({ hasText: 'Groceries' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Budget, Transactions'), []);
+  // The same file again adds nothing; the account and columns are remembered.
+  await page.getByRole('button', { name: 'Import a bank file' }).first().click();
+  form = page.getByRole('dialog', { name: 'Import a bank file' });
+  await form.getByLabel(/^CSV file/).setInputFiles({ name: 'activity.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await form.getByText(/^5 transactions,/).waitFor();
+  assert.equal(await form.getByLabel(/^Account/).inputValue(), 'Everyday Checking');
+  await form.getByRole('button', { name: 'Import 5 transactions' }).click();
+  await page.getByText('Nothing new in that file: 5 already here.').waitFor();
+  assert.equal(await page.locator('.fr-records__card').count(), 5);
+  // The plan's bar.
+  await page.locator('.fr-modtabs a', { hasText: 'Spending' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Groceries' }).getByRole('img', { name: '$94.20 of $450.00 spent this month' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Budget, Spending'), []);
+  // Only an account number's last four digits are kept.
+  await page.locator('.fr-modtabs a', { hasText: 'Accounts' }).click();
+  const acct = page.locator('.fr-records__card', { hasText: 'Everyday Checking' });
+  await acct.filter({ hasText: 'Balance $1,895.80' }).waitFor();
+  await acct.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change account' });
+  await form.getByLabel(/^Last four digits/).fill('0012 3456 789');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await acct.filter({ hasText: 'Ending 6789' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('budget.accounts').then((/** @type {any[]} */ r) => r[0].LastFour)), '6789');
+  assert.deepEqual(await axeFinds(page, 'Budget, Accounts'), []);
+
+  // Taxes: a document expected and arrived, a deduction, and a return filed.
+  await page.goto(`${served.origin}/taxes`);
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No documents yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a document' }).click();
+  form = page.getByRole('dialog', { name: 'Add a document' });
+  await form.getByLabel(/^From/).fill('Acme Co');
+  await form.getByRole('button', { name: 'Add a document' }).click();
+  const w2 = page.locator('.fr-records__card', { hasText: 'W-2 (wages) from Acme Co' });
+  await w2.filter({ hasText: 'Waiting' }).waitFor();
+  await w2.getByRole('button', { name: 'Got it' }).click();
+  await w2.locator('.fr-records__badge--ok', { hasText: 'In' }).waitFor();
+  await page.locator('.fr-stat', { hasText: /^In for/ }).filter({ hasText: '1 of 1' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Taxes'), []);
+  await page.locator('.fr-modtabs a', { hasText: 'Deductions' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a deductible expense' }).click();
+  form = page.getByRole('dialog', { name: 'Add a deductible expense' });
+  await form.getByLabel('Paid to').fill('Red Cross');
+  await form.getByLabel('Amount', { exact: true }).fill('50');
+  await form.getByLabel(/^Account/).fill('Everyday Checking');
+  await form.getByRole('button', { name: 'Add a deductible expense' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Red Cross' }).filter({ hasText: 'Spent $50.00' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Deductions' }).first().filter({ hasText: '$50.00' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Returns' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a return' }).click();
+  form = page.getByRole('dialog', { name: 'Add a return' });
+  await form.getByLabel('Result').selectOption({ label: 'Refund' });
+  await form.getByLabel(/^Amount/).fill('1204');
+  await form.getByRole('button', { name: 'Add a return' }).click();
+  const ret = page.locator('.fr-records__card', { hasText: /\d{4} federal return/ });
+  await ret.filter({ hasText: 'Refund $1,204.00' }).filter({ hasText: '1 of 1 documents in' }).waitFor();
+  await ret.getByRole('button', { name: 'Filed it' }).click();
+  await page.getByText(/Marked the \d{4} federal return as filed\./).waitFor();
+  await ret.filter({ hasText: 'Filed' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Taxes, Returns'), []);
+  // The deduction is Budget's transaction too.
+  await page.goto(`${served.origin}/budget/tx`);
+  await page.locator('.fr-records__card', { hasText: 'Red Cross' }).locator('.fr-records__badge--going', { hasText: 'Tax deductible' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/watches');
   await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');
@@ -9047,7 +9155,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -9476,7 +9584,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];

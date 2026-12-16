@@ -106,5 +106,29 @@ export const TABLES = {
     RecipeID: R('Recipes'), Name: T(200, { required: true }), MealType: C(['Breakfast', 'Lunch', 'Dinner', 'Snack']), EatenAt: { ...DT, required: true },
     Servings: { ...N(0, 100), required: true }, Calories: W(0, 20000), Notes: L(1000),
   } },
+  // Budget and Taxes (Finances): spending is negative, like a bank shows it.
+  Accounts: { name: 'Name', fields: {
+    OrganizationID: R('Organizations'), Name: T(120, { required: true }), AccountType: C(['Checking', 'Savings', 'Credit Card', 'Loan', 'Mortgage', 'Investment', 'Retirement', 'Cash', 'Crypto Wallet', 'Other'], { required: true }),
+    LastFour: T(4), OpeningBalance: { ...M, min: -1e8 }, OpeningDate: P, CreditLimit: M, InterestRate: N(0, 100), IsClosed: B, ClosedDate: P, Notes: L(1000),
+  } },
+  Budgets: { name: 'Name', fields: {
+    Name: T(120, { required: true }), PeriodType: C(['Weekly', 'Monthly', 'Quarterly', 'Annually', 'Custom'], { required: true }), StartDate: { ...P, required: true }, EndDate: P, IsActive: B, Notes: L(1000),
+  } },
+  BudgetLines: { name: 'Name', fields: {
+    BudgetID: R('Budgets', { required: true }), AccountID: R('Accounts'), Name: T(120, { required: true }), PlannedAmount: { ...M, min: -1e8, required: true }, RollsOver: B, AlertPercent: N(1, 100), SortOrder: W(0, 1000000),
+  } },
+  Transactions: { name: 'PayeeName', fields: {
+    AccountID: R('Accounts', { required: true }), TransactionDate: { ...D, required: true }, PostedDate: D, Amount: { ...M, min: -1e8, required: true }, PayeeName: T(200),
+    BudgetLineID: R('BudgetLines'), Status: C(['Pending', 'Cleared', 'Reconciled'], { required: true }), ExternalID: T(120), IsTaxDeductible: B, ReceiptURL: U, Notes: L(1000),
+  } },
+  TaxReturns: { name: 'TaxYear', fields: {
+    TaxYear: { ...W(1900, 2200), required: true }, Jurisdiction: C(['Federal', 'State', 'Local'], { required: true }),
+    FilingStatus: C(['Single', 'Married Filing Jointly', 'Married Filing Separately', 'Head of Household', 'Qualifying Surviving Spouse']),
+    Status: C(['Not Started', 'In Progress', 'Filed', 'Accepted', 'Rejected'], { required: true }), FiledDate: P, RefundOrAmountOwed: { ...M, min: -1e8 }, FileURL: U,
+  } },
+  TaxDocuments: { name: 'DocumentType', fields: {
+    TaxReturnID: R('TaxReturns'), TaxYear: { ...W(1900, 2200), required: true }, DocumentType: C(['W-2', '1099-NEC', '1099-MISC', '1099-INT', '1099-DIV', '1099-B', '1098', '1095', 'Other'], { required: true }),
+    IssuerOrganizationID: R('Organizations'), Amount: { ...M, min: -1e8 }, ReceivedDate: P, FileURL: U,
+  } },
 };
 

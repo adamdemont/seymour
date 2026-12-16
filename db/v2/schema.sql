@@ -1841,6 +1841,7 @@ CREATE TABLE IF NOT EXISTS RecurringTransactions (
   Notes TEXT,
   NewAmount REAL,
   NewAmountDate TEXT CHECK (NewAmountDate IS NULL OR NewAmountDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  AccountID INTEGER REFERENCES Accounts (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -1915,6 +1916,7 @@ CREATE TABLE IF NOT EXISTS ServiceRecords (
   NextDueMileage INTEGER,
   NextDueDate TEXT CHECK (NextDueDate IS NULL OR NextDueDate GLOB '[0-9][0-9][0-9][0-9]*'),
   ReceiptURL TEXT,
+  TransactionID INTEGER REFERENCES Transactions (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -1944,6 +1946,7 @@ CREATE TABLE IF NOT EXISTS FuelLogs (
   PricePerUnit REAL,
   TotalCost REAL CHECK (TotalCost IS NULL OR TotalCost >= 0),
   IsFullTank INTEGER NOT NULL DEFAULT 1 CHECK (IsFullTank IN (0, 1)),
+  TransactionID INTEGER REFERENCES Transactions (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -2033,6 +2036,7 @@ CREATE TABLE IF NOT EXISTS MaintenanceLogs (
   Cost REAL CHECK (Cost IS NULL OR Cost >= 0),
   CurrencyCode TEXT,
   Notes TEXT,
+  TransactionID INTEGER REFERENCES Transactions (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -2299,6 +2303,7 @@ CREATE TABLE IF NOT EXISTS Appointments (
   DurationMinutes INTEGER,
   Reason TEXT,
   Notes TEXT,
+  TransactionID INTEGER REFERENCES Transactions (ID) ON DELETE SET NULL,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -2682,4 +2687,127 @@ CREATE INDEX IF NOT EXISTS PlannedMealsByDate ON PlannedMeals (MealDate);
 CREATE INDEX IF NOT EXISTS ShoppingListItemsByList ON ShoppingListItems (ShoppingListID);
 CREATE INDEX IF NOT EXISTS FoodLogByEaten ON FoodLog (EatenAt);
 
-PRAGMA user_version = 22;
+-------------------------------------------------------------------------------- Budget and Taxes (Finances)
+
+-- Budget and Taxes (December 16): your accounts (last four only, never a full number), what
+-- came in and went out (typed, or from a bank's CSV file: Seymour never signs in to a bank), a
+-- monthly plan by spending line, and each tax year's documents and returns (commons 1.22.1
+-- Accounts, Transactions, Budgets, BudgetLines, TaxReturns, TaxDocuments). Spending is negative,
+-- like a bank shows it, in Transactions and BudgetLines both. One budget, budget:monthly, repeats
+-- every month. Seymour's own Transactions.BudgetLineID files a transaction under a spending line:
+-- Seymour's Categories file what you follow, so spending can't share them. Tax rows with no
+-- PersonID are yours.
+CREATE TABLE IF NOT EXISTS Accounts (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- acct:<name>
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  AccountType TEXT NOT NULL CHECK (AccountType IN ('Checking', 'Savings', 'Credit Card', 'Loan', 'Mortgage', 'Investment', 'Retirement', 'Cash', 'Crypto Wallet', 'Other')),
+  LastFour TEXT CHECK (LastFour IS NULL OR length(LastFour) <= 4), -- never the whole number
+  CurrencyCode TEXT NOT NULL DEFAULT 'USD',
+  OpeningBalance REAL NOT NULL DEFAULT 0,
+  OpeningDate TEXT CHECK (OpeningDate IS NULL OR OpeningDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CreditLimit REAL,
+  InterestRate REAL,
+  IsClosed INTEGER NOT NULL DEFAULT 0 CHECK (IsClosed IN (0, 1)),
+  ClosedDate TEXT CHECK (ClosedDate IS NULL OR ClosedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Budgets (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- budget:monthly
+  Name TEXT NOT NULL,
+  PeriodType TEXT NOT NULL DEFAULT 'Monthly' CHECK (PeriodType IN ('Weekly', 'Monthly', 'Quarterly', 'Annually', 'Custom')),
+  StartDate TEXT NOT NULL CHECK (StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  EndDate TEXT CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CurrencyCode TEXT NOT NULL DEFAULT 'USD',
+  IsActive INTEGER NOT NULL DEFAULT 1 CHECK (IsActive IN (0, 1)),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (EndDate IS NULL OR EndDate >= StartDate)
+) STRICT;
+CREATE TABLE IF NOT EXISTS BudgetLines (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- line:<name>
+  BudgetID INTEGER NOT NULL REFERENCES Budgets (ID) ON DELETE CASCADE,
+  CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL,
+  AccountID INTEGER REFERENCES Accounts (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  PlannedAmount REAL NOT NULL,     -- a month's plan; spending is negative
+  RollsOver INTEGER NOT NULL DEFAULT 0 CHECK (RollsOver IN (0, 1)),
+  AlertPercent REAL,
+  SortOrder INTEGER,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Transactions (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- tx:<account>:<date>:<cents>:<payee>:<n> from a bank file; tx:<random> typed
+  AccountID INTEGER NOT NULL REFERENCES Accounts (ID) ON DELETE CASCADE,
+  TransactionDate TEXT NOT NULL CHECK (TransactionDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  PostedDate TEXT CHECK (PostedDate IS NULL OR PostedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Amount REAL NOT NULL,            -- spending is negative
+  PayeeName TEXT,
+  PayeeOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  PayeePersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL,
+  BudgetLineID INTEGER REFERENCES BudgetLines (ID) ON DELETE SET NULL, -- Seymour's own: the spending line it's filed under
+  PersonOrganizationID INTEGER REFERENCES PersonOrganizations (ID) ON DELETE SET NULL,
+  RecurringTransactionID INTEGER REFERENCES RecurringTransactions (ID) ON DELETE SET NULL,
+  TransferTransactionID INTEGER REFERENCES Transactions (ID) ON DELETE SET NULL,
+  Quantity REAL,
+  UnitPrice REAL,
+  Status TEXT NOT NULL DEFAULT 'Pending' CHECK (Status IN ('Pending', 'Cleared', 'Reconciled')),
+  ExternalID TEXT,
+  IsTaxDeductible INTEGER NOT NULL DEFAULT 0 CHECK (IsTaxDeductible IN (0, 1)),
+  ReceiptURL TEXT,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (((PayeeOrganizationID IS NOT NULL) + (PayeePersonID IS NOT NULL)) <= 1)
+) STRICT;
+CREATE TABLE IF NOT EXISTS TaxReturns (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- taxreturn:<year>:<jurisdiction>
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  SpousePersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  TaxYear INTEGER NOT NULL,
+  Jurisdiction TEXT NOT NULL DEFAULT 'Federal' CHECK (Jurisdiction IN ('Federal', 'State', 'Local')),
+  FilingStatus TEXT CHECK (FilingStatus IS NULL OR FilingStatus IN ('Single', 'Married Filing Jointly', 'Married Filing Separately', 'Head of Household', 'Qualifying Surviving Spouse')),
+  Status TEXT NOT NULL DEFAULT 'Not Started' CHECK (Status IN ('Not Started', 'In Progress', 'Filed', 'Accepted', 'Rejected')),
+  FiledDate TEXT CHECK (FiledDate IS NULL OR FiledDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  RefundOrAmountOwed REAL,         -- positive = refund
+  FileURL TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS TaxDocuments (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  TaxReturnID INTEGER REFERENCES TaxReturns (ID) ON DELETE SET NULL,
+  TaxYear INTEGER NOT NULL,
+  DocumentType TEXT NOT NULL CHECK (DocumentType IN ('W-2', '1099-NEC', '1099-MISC', '1099-INT', '1099-DIV', '1099-B', '1098', '1095', 'Other')),
+  IssuerOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  Amount REAL,
+  ReceivedDate TEXT CHECK (ReceivedDate IS NULL OR ReceivedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  FileURL TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS TransactionsByAccount ON Transactions (AccountID, TransactionDate);
+CREATE INDEX IF NOT EXISTS TransactionsByDate ON Transactions (TransactionDate);
+CREATE INDEX IF NOT EXISTS TransactionsByBudgetLine ON Transactions (BudgetLineID, TransactionDate);
+CREATE INDEX IF NOT EXISTS BudgetLinesByBudget ON BudgetLines (BudgetID);
+CREATE INDEX IF NOT EXISTS TaxDocumentsByYear ON TaxDocuments (TaxYear);
+
+PRAGMA user_version = 23;

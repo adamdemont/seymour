@@ -6,6 +6,18 @@
     "msTimes": true
   },
   "tables": {
+    "Accounts": {
+      "group": "finances",
+      "hash": "37dd4568d36e8147",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Achievements": {
       "group": "career",
       "hash": "740ca9ace4d13d6d",
@@ -40,8 +52,7 @@
         "UserID",
         "DoctorID",
         "EstablishmentID",
-        "InsurancePolicyID",
-        "TransactionID"
+        "InsurancePolicyID"
       ],
       "options": {
         "keys": true,
@@ -66,6 +77,28 @@
       "group": "business",
       "hash": "f5df6261e9382988",
       "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "BudgetLines": {
+      "group": "finances",
+      "hash": "02aed1646324945a",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Budgets": {
+      "group": "finances",
+      "hash": "8136f869c169af30",
+      "omitted": [
+        "UserID"
+      ],
       "options": {
         "keys": true,
         "trash": true,
@@ -183,8 +216,7 @@
       "group": "vehicles",
       "hash": "721236f11c46688c",
       "omitted": [
-        "EstablishmentID",
-        "TransactionID"
+        "EstablishmentID"
       ],
       "options": {
         "keys": true,
@@ -311,9 +343,7 @@
     "MaintenanceLogs": {
       "group": "home",
       "hash": "c82107a2f628c77d",
-      "omitted": [
-        "TransactionID"
-      ],
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -677,9 +707,7 @@
     "RecurringTransactions": {
       "group": "finances",
       "hash": "9f08ab81c9a0efe2",
-      "omitted": [
-        "AccountID"
-      ],
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,
@@ -706,8 +734,7 @@
       "group": "vehicles",
       "hash": "b50a1d2c0d6d0adf",
       "omitted": [
-        "ProviderEstablishmentID",
-        "TransactionID"
+        "ProviderEstablishmentID"
       ],
       "options": {
         "keys": true,
@@ -804,6 +831,44 @@
         "UserID",
         "CategoryID"
       ]
+    },
+    "TaxDocuments": {
+      "group": "finances",
+      "hash": "9cbc7e4415304788",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "TaxReturns": {
+      "group": "finances",
+      "hash": "3d4f343eac7ddec4",
+      "omitted": [
+        "UserID",
+        "StateID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Transactions": {
+      "group": "finances",
+      "hash": "0f0a7c06026cc11a",
+      "omitted": [
+        "EstablishmentID",
+        "InvestmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "TVEpisodeDetails": {
       "group": "entertainment",

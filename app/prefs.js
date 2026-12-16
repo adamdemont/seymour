@@ -41,6 +41,9 @@ export const DEFAULTS = {
   'changed.seen': 0,
   // Civic (December 16; app/screens/Civic.jsx): your state and congressional district, { state: 'FL', district: '14' | 'AL' | '' }.
   'civic.where': null,
+  // Budget (December 16; app/records/BankImport.jsx): for each bank file layout (its header), the columns
+  // chosen, whether it shows spending as positive, and the account it was for, so the next file is one click.
+  'budget.files': {},
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {

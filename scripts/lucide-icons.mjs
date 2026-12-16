@@ -23,6 +23,7 @@ export const WANT = /** @type {Record<string, string>} */ ({
   clock: 'clock', calendar: 'calendar', 'calendar-clock': 'calendar-clock', alarm: 'alarm-clock', hourglass: 'hourglass', repeat: 'repeat',
   // Money
   card: 'credit-card', wallet: 'wallet', cash: 'banknote', receipt: 'receipt', bank: 'landmark', piggy: 'piggy-bank', dollar: 'badge-dollar-sign',
+  taxes: 'receipt-text', 'file-check': 'file-check', sheet: 'file-spreadsheet', scale: 'scale',
   // Home and things
   house: 'house', zap: 'zap', droplet: 'droplet', flame: 'flame', wifi: 'wifi', phone: 'smartphone', shield: 'shield', 'shield-check': 'shield-check',
   wrench: 'wrench', hammer: 'hammer', thermometer: 'thermometer', snowflake: 'snowflake', leaf: 'leaf', box: 'package', truck: 'truck',

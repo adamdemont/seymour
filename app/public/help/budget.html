@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget · Seymour</title>
+<meta name="description" content="Where your money goes against a simple monthly plan, from your bank’s own CSV files.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/legal.css">
+</head>
+<body>
+<a class="skip" href="#help">Skip to the page</a>
+<header>
+  <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
+  <nav aria-label="Seymour's help and policies">
+    <a href="/help/">Help</a>
+    <a href="/privacy">Privacy policy</a>
+    <a href="/terms">Terms of use</a>
+    <a href="/about">About</a>
+  </nav>
+</header>
+<main id="help">
+<p class="crumb"><a href="/help/">Help</a></p>
+<h1>Budget</h1>
+<p class="updated">Last updated December 16, 2026</p>
+
+<p class="short">Budget shows where your money goes against a simple monthly plan. Transactions come from the CSV files your bank's site lets you download, or you type them; Seymour never signs in to your bank. It starts off: turn it on in Settings, Sections.</p>
+
+<h2 id="how-do-i">How do I…</h2>
+<h3 id="import">Import a bank file</h3>
+<p>On your bank's site, open an account's activity and look for <strong>Download</strong> or <strong>Export</strong>; choose <strong>CSV</strong>. In Budget, choose <strong>Import a bank file</strong>, pick the file and say which account it's for (a new name adds the account). Seymour guesses which column holds the date, the payee and the amount, and shows the first rows as it reads them. If spending reads as <em>Came in</em>, tick <strong>This file shows spending as positive numbers</strong>, as most card files do. Your choices are kept for that bank's files, so the next one is one click.</p>
+<p>The file is read on your device. Importing the same file again adds only what's new, and <strong>Undo</strong> sends what an import added to the Trash.</p>
+<h3 id="plan">Make a monthly plan</h3>
+<p>On <strong>Spending</strong>, add a line for each kind of spending you want to watch, such as Groceries or Dining out, with what a month should take. Each line shows a bar of this month's spending: it turns yellow at 90 percent (or the percent you choose) and red when it goes over. Tick <strong>Carry over what's left</strong> for a line whose unspent money should add to next month, like an envelope.</p>
+<h3 id="sort">Sort transactions</h3>
+<p>Give a transaction its <strong>Spending line</strong> in its form, or in the Table view, where you can sort many quickly. Once a payee is sorted, the next import sorts that payee the same way, and <strong>Sort by payees sorted before</strong> sorts the rest already here.</p>
+<h3 id="accounts">Keep accounts</h3>
+<p>On <strong>Accounts</strong>, each account shows its balance: its starting balance plus its transactions. For a card or loan, give the starting balance as a negative number, what you owed. Only an account number's <strong>last four digits</strong> are kept; if more is typed, Seymour keeps the last four.</p>
+<h3 id="taxes">Mark tax deductible expenses</h3>
+<p>Tick <strong>Tax deductible</strong> on a transaction and it shows in Taxes, under Deductions.</p>
+<h3 id="table">Change many at once</h3>
+<p>Each tab has a Table view: click values to change them, then click outside the table to save, with Undo. See <a href="/help/getting-around#change-many-at-once">Getting around</a>.</p>
+
+<h2 id="privacy">What's shared</h2>
+<p>Your bank files are read on your device and aren't sent anywhere. What you keep here leaves your devices only through your own sync. To keep it from someone who picks up your device, lock Seymour in Settings, Privacy. See <a href="/privacy">the privacy policy</a>.</p>
+
+</main>
+<footer>
+  <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
+  <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>
+</footer>
+</body>
+</html>

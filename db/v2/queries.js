@@ -472,6 +472,11 @@ export const QUERIES = {
         UNION ALL SELECT 'PantryItems', Key, Name, NULL, TrashedAt, 0 FROM PantryItems WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'ShoppingListItems', Key, Name, NULL, TrashedAt, 0 FROM ShoppingListItems WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'FoodLog', Key, Name, NULL, TrashedAt, 0 FROM FoodLog WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Accounts', Key, Name, NULL, TrashedAt, 0 FROM Accounts WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'BudgetLines', Key, Name, NULL, TrashedAt, 0 FROM BudgetLines WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Transactions', Key, coalesce(PayeeName, printf('%.2f', Amount)) || ', ' || TransactionDate, NULL, TrashedAt, 0 FROM Transactions WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'TaxReturns', Key, TaxYear || ' ' || Jurisdiction, NULL, TrashedAt, 0 FROM TaxReturns WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'TaxDocuments', Key, DocumentType || ', ' || TaxYear, NULL, TrashedAt, 0 FROM TaxDocuments WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceSchedules', Key, Name, NULL, TrashedAt, 0 FROM MaintenanceSchedules WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceLogs', Key, Description || ', ' || DoneDate, NULL, TrashedAt, 0 FROM MaintenanceLogs WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'RecurringTransactions', Key, PayeeName, NULL, TrashedAt, 0 FROM RecurringTransactions WHERE TrashedAt IS NOT NULL
@@ -480,7 +485,7 @@ export const QUERIES = {
         UNION ALL SELECT 'Interactions', i.Key, p.Name || ', ' || i.InteractionDate, NULL, i.TrashedAt, 0 FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID WHERE i.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
-      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'PersonMedications', 'Medications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'PlannedMeals', 'PantryItems', 'ShoppingListItems', 'FoodLog'],
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'PersonMedications', 'Medications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'PlannedMeals', 'PantryItems', 'ShoppingListItems', 'FoodLog', 'Accounts', 'BudgetLines', 'Transactions', 'TaxReturns', 'TaxDocuments'],
     bind: () => [],
     shape: 'rows',
   },
@@ -556,6 +561,11 @@ export const QUERIES = {
         UNION ALL SELECT 4, 'RecipeIngredients', Key FROM RecipeIngredients WHERE TrashedAt < ?1
         UNION ALL SELECT 4, 'PlannedMeals', Key FROM PlannedMeals WHERE TrashedAt < ?1
         UNION ALL SELECT 4, 'FoodLog', Key FROM FoodLog WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'Transactions', Key FROM Transactions WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'TaxDocuments', Key FROM TaxDocuments WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'TaxReturns', Key FROM TaxReturns WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'BudgetLines', Key FROM BudgetLines WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Accounts', Key FROM Accounts WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'Recipes', Key FROM Recipes WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'PantryItems', Key FROM PantryItems WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'ShoppingListItems', Key FROM ShoppingListItems WHERE TrashedAt < ?1
@@ -569,7 +579,7 @@ export const QUERIES = {
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'RecipeIngredients', 'PlannedMeals', 'FoodLog', 'Recipes', 'PantryItems', 'ShoppingListItems', 'People', 'Feeds', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'RecipeIngredients', 'PlannedMeals', 'FoodLog', 'Recipes', 'PantryItems', 'ShoppingListItems', 'People', 'Feeds', 'Tags', 'Categories', 'Transactions', 'TaxDocuments', 'TaxReturns', 'BudgetLines', 'Accounts'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -3048,6 +3058,92 @@ export const QUERIES = {
       FROM FoodLog f LEFT JOIN Recipes r ON r.ID = f.RecipeID AND r.TrashedAt IS NULL
       WHERE f.TrashedAt IS NULL AND f.PersonID IS NULL ORDER BY f.EatenAt DESC LIMIT 2000`,
     tables: ['FoodLog', 'Recipes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Budget (Finances): transactions of the last 25 months, newest first, with their account and
+  // spending line; the plan's lines with what each spent by month; accounts with their balance.
+  'budget.tx': {
+    sql: `SELECT t.Key AS key, a.Key AS AccountID, a.Name AS AccountName, t.TransactionDate, t.Amount, t.PayeeName, l.Key AS BudgetLineID, l.Name AS LineName,
+        t.Status, t.IsTaxDeductible, t.ReceiptURL, t.Notes
+      FROM Transactions t JOIN Accounts a ON a.ID = t.AccountID LEFT JOIN BudgetLines l ON l.ID = t.BudgetLineID AND l.TrashedAt IS NULL
+      WHERE t.TrashedAt IS NULL AND a.TrashedAt IS NULL AND t.TransactionDate >= date('now', '-25 months')
+      ORDER BY t.TransactionDate DESC, t.ID DESC LIMIT 20000`,
+    tables: ['Transactions', 'Accounts', 'BudgetLines'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'budget.lines': {
+    sql: `SELECT l.Key AS key, l.Name, l.PlannedAmount, l.RollsOver, l.AlertPercent, l.SortOrder, l.CreatedAt, a.Key AS AccountID,
+        (SELECT json_group_object(m, s) FROM (SELECT substr(t.TransactionDate, 1, 7) AS m, round(sum(t.Amount), 2) AS s FROM Transactions t
+          WHERE t.BudgetLineID = l.ID AND t.TrashedAt IS NULL AND t.TransactionDate >= date('now', '-13 months') GROUP BY m)) AS Months
+      FROM BudgetLines l JOIN Budgets b ON b.ID = l.BudgetID LEFT JOIN Accounts a ON a.ID = l.AccountID AND a.TrashedAt IS NULL
+      WHERE l.TrashedAt IS NULL AND b.Key = 'budget:monthly' ORDER BY l.SortOrder IS NULL, l.SortOrder, l.Name COLLATE NOCASE`,
+    tables: ['BudgetLines', 'Budgets', 'Transactions', 'Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'budget.lineNames': {
+    sql: `SELECT l.Key AS key, l.Name AS name FROM BudgetLines l JOIN Budgets b ON b.ID = l.BudgetID WHERE l.TrashedAt IS NULL AND b.Key = 'budget:monthly' ORDER BY l.Name COLLATE NOCASE`,
+    tables: ['BudgetLines', 'Budgets'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'budget.accounts': {
+    sql: `SELECT a.Key AS key, a.Name, a.AccountType, a.LastFour, a.OpeningBalance, a.OpeningDate, a.CreditLimit, a.InterestRate, a.IsClosed, a.ClosedDate, a.Notes,
+        round(a.OpeningBalance + coalesce((SELECT sum(t.Amount) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL), 0), 2) AS Balance,
+        (SELECT count(*) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL) AS TxCount,
+        (SELECT max(t.TransactionDate) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL) AS LastDate
+      FROM Accounts a WHERE a.TrashedAt IS NULL ORDER BY a.IsClosed, a.Name COLLATE NOCASE`,
+    tables: ['Accounts', 'Transactions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'budget.accountNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM Accounts WHERE TrashedAt IS NULL AND NOT IsClosed ORDER BY Name COLLATE NOCASE',
+    tables: ['Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // A bank file's import: every transaction's key (in the Trash too, which an import brings back),
+  // and the payee and line of each sorted one, so a payee sorted once is sorted the same way again.
+  'budget.known': {
+    sql: `SELECT t.Key AS key, t.PayeeName AS payee, l.Key AS line, t.TrashedAt IS NOT NULL AS trashed, t.TransactionDate AS date
+      FROM Transactions t LEFT JOIN BudgetLines l ON l.ID = t.BudgetLineID AND l.TrashedAt IS NULL ORDER BY t.TransactionDate`,
+    tables: ['Transactions', 'BudgetLines'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Taxes (Finances): each year's documents and returns, and the transactions marked deductible.
+  'taxes.docs': {
+    sql: `SELECT d.Key AS key, d.TaxYear, d.DocumentType, o.Key AS IssuerOrganizationID, o.Name AS IssuerName, d.Amount, d.ReceivedDate, d.FileURL, r.Key AS TaxReturnID
+      FROM TaxDocuments d LEFT JOIN Organizations o ON o.ID = d.IssuerOrganizationID LEFT JOIN TaxReturns r ON r.ID = d.TaxReturnID AND r.TrashedAt IS NULL
+      WHERE d.TrashedAt IS NULL AND d.PersonID IS NULL ORDER BY d.TaxYear DESC, d.ReceivedDate IS NOT NULL, d.DocumentType, o.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['TaxDocuments', 'Organizations', 'TaxReturns'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'taxes.returns': {
+    sql: `SELECT r.Key AS key, r.TaxYear, r.Jurisdiction, r.FilingStatus, r.Status, r.FiledDate, r.RefundOrAmountOwed, r.FileURL,
+        (SELECT count(*) FROM TaxDocuments d WHERE d.TaxYear = r.TaxYear AND d.TrashedAt IS NULL AND d.PersonID IS NULL) AS Docs,
+        (SELECT count(*) FROM TaxDocuments d WHERE d.TaxYear = r.TaxYear AND d.TrashedAt IS NULL AND d.PersonID IS NULL AND d.ReceivedDate IS NOT NULL) AS DocsIn
+      FROM TaxReturns r WHERE r.TrashedAt IS NULL AND r.PersonID IS NULL ORDER BY r.TaxYear DESC, CASE r.Jurisdiction WHEN 'Federal' THEN 1 WHEN 'State' THEN 2 ELSE 3 END LIMIT 500`,
+    tables: ['TaxReturns', 'TaxDocuments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'taxes.returnNames': {
+    sql: `SELECT Key AS key, TaxYear || ' ' || Jurisdiction AS name FROM TaxReturns WHERE TrashedAt IS NULL AND PersonID IS NULL ORDER BY TaxYear DESC, Jurisdiction`,
+    tables: ['TaxReturns'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'taxes.deductions': {
+    sql: `SELECT t.Key AS key, a.Key AS AccountID, a.Name AS AccountName, t.TransactionDate, t.Amount, t.PayeeName, l.Key AS BudgetLineID, l.Name AS LineName,
+        t.Status, t.IsTaxDeductible, t.ReceiptURL, t.Notes
+      FROM Transactions t JOIN Accounts a ON a.ID = t.AccountID LEFT JOIN BudgetLines l ON l.ID = t.BudgetLineID AND l.TrashedAt IS NULL
+      WHERE t.TrashedAt IS NULL AND t.IsTaxDeductible ORDER BY t.TransactionDate DESC, t.ID DESC LIMIT 5000`,
+    tables: ['Transactions', 'Accounts', 'BudgetLines'],
     bind: () => [],
     shape: 'rows',
   },

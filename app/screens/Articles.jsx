@@ -167,10 +167,10 @@ function BudgetMenu() {
   const pick = (/** @type {number} */ m) => { budget.value = m; if (ref.current) ref.current.open = false; };
   return (
     <details class="fr-menu" ref={ref}>
-      <summary class={`fr-btn ${budget.value ? 'is-on' : ''}`}><Icon name="eye" />{budget.value ? t('frame.budget.on', { time: minutesWords(budget.value) }) : t('frame.budget.button')}</summary>
-      <div class="fr-menu__body" role="group" aria-label={t('frame.budget.label')}>
+      <summary class={`fr-btn ${budget.value ? 'is-on' : ''}`}><Icon name="eye" />{budget.value ? t('frame.readTime.on', { time: minutesWords(budget.value) }) : t('frame.readTime.button')}</summary>
+      <div class="fr-menu__body" role="group" aria-label={t('frame.readTime.label')}>
         {BUDGETS.map((m) => <button key={m} type="button" class="fr-menu__item" aria-pressed={budget.value === m} onClick={() => pick(m)}>{minutesWords(m)}</button>)}
-        {Boolean(budget.value) && <button type="button" class="fr-menu__item" onClick={() => pick(0)}>{t('frame.budget.off')}</button>}
+        {Boolean(budget.value) && <button type="button" class="fr-menu__item" onClick={() => pick(0)}>{t('frame.readTime.off')}</button>}
       </div>
     </details>
   );
@@ -570,8 +570,8 @@ export function ArticlesScreen() {
         ))}
       {Boolean(budget.value) && (
         <p class="fr-reader__note" role="status">
-          {shownRows.length ? t('frame.budget.fits', { n: shownRows.length, time: minutesWords(shownRows.reduce((n, a) => n + (readMinutes(a.words) ?? 0), 0)) }) : t('frame.budget.none')}
-          <button type="button" class="fr-link fr-budget__off" onClick={() => { budget.value = 0; }}>{t('frame.budget.off')}</button>
+          {shownRows.length ? t('frame.readTime.fits', { n: shownRows.length, time: minutesWords(shownRows.reduce((n, a) => n + (readMinutes(a.words) ?? 0), 0)) }) : t('frame.readTime.none')}
+          <button type="button" class="fr-link fr-budget__off" onClick={() => { budget.value = 0; }}>{t('frame.readTime.off')}</button>
         </p>
       )}
       {shownRows.length > 0 && <View view={view} rows={shownRows} now={now} line={f.sort === 'published' && !f.asc ? lineAt('articles', shownRows, arrived) : -1} />}

@@ -40,6 +40,8 @@ export default {
   'frame.help.about.recipes': 'Recipes you trust and the meals you plan with them, so shopping is one list.',
   'frame.help.about.groceries': 'What to buy, what you have, and what to use up soon.',
   'frame.help.about.meals': 'A simple log of what you eat, to notice patterns. No counting unless you want it.',
+  'frame.help.about.budget': 'See where your money goes against a simple monthly plan, from your bank’s own CSV files. Seymour never signs in to a bank.',
+  'frame.help.about.taxes': 'Gather each tax year’s documents as they arrive, keep deductible expenses together, and see the federal dates.',
   'frame.help.about.pets': 'Your pets, their vaccines with what’s due next, and their vet visits.',
   'frame.help.about.updates': 'New versions of the software you use, and incidents on the status pages of services you rely on.',
   'frame.help.about.civic': 'Who represents you in Congress: your two senators and your representative, with how to reach each and their news to follow.',

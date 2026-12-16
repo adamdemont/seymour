@@ -396,6 +396,15 @@ sync, so it clears everywhere.
   `ShoppingListItems` (`ShoppingListItems.IsChecked`, `ShoppingListItems.Aisle`); checked items put away become `PantryItems`
   (`PantryItems.ExpirationDate`, `PantryItems.LowStockThreshold`). `FoodLog` (`FoodLog.Name`, `FoodLog.EatenAt`, `FoodLog.RecipeID`)
   is what you ate; a planned meal eaten is keyed `<planned meal key>@ate`.
+  Budget and Taxes (commons): `Accounts` (`Accounts.AccountType`, `Accounts.LastFour`, never a whole number;
+  `Accounts.OpeningBalance`) hold `Transactions` (`Transactions.TransactionDate`, `Transactions.Amount`, negative for spending as a
+  bank shows it; `Transactions.PayeeName`, `Transactions.IsTaxDeductible`). A bank file's rows are keyed
+  `tx:<account>:<date>:<cents>:<payee>:<n>` (or by the bank's `Transactions.ExternalID`), so importing a file twice adds only what's new.
+  One `Budgets` row, keyed `budget:monthly`, repeats every month; its `BudgetLines` (`BudgetLines.Name`, `BudgetLines.PlannedAmount`,
+  negative, `BudgetLines.RollsOver`) are the spending lines, and Seymour's own `Transactions.BudgetLineID` files a transaction
+  under one (Seymour's `Categories` file what you follow). `TaxDocuments` (`TaxDocuments.TaxYear`, `TaxDocuments.DocumentType`,
+  `TaxDocuments.IssuerOrganizationID`, `TaxDocuments.ReceivedDate`) and `TaxReturns` (`TaxReturns.Jurisdiction`,
+  `TaxReturns.Status`, `TaxReturns.RefundOrAmountOwed`) with no `PersonID` are yours.
 - `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
   `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).

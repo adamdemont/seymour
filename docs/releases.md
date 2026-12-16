@@ -8,7 +8,7 @@ done, then here.
 
 - **Modules**, in one-word groups from Career to Travel: turn on only the ones you want in
   Modules. New ones: Documents, Lists, Résumé, Schools, Courses, Contacts, Bills, Vehicles,
-  Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections, Garden, Medical, Fitness, Recipes, Groceries and Meals. Each keeps its rows on your devices and syncs them like
+  Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections, Garden, Medical, Fitness, Recipes, Groceries, Meals, Budget and Taxes. Each keeps its rows on your devices and syncs them like
   everything else.
 - **Watchlist** replaces Movies and shows: series and their episodes come from TVmaze and
   movies and their release dates from Wikidata, with no key and no pictures loaded from
@@ -51,6 +51,12 @@ done, then here.
   and what's running low. Log what you ate, from a recipe or in a few words. See
   [Recipes](../app/public/help/recipes.html), [Groceries](../app/public/help/groceries.html) and
   [Meals](../app/public/help/meals.html).
+- **Budget and Taxes**: import the CSV file your bank's site gives you (Seymour never signs in
+  to a bank), see each spending line's month as a bar against your plan, and let payees you've
+  sorted once sort themselves next time. Only an account number's last four digits are kept.
+  Taxes gathers each year's documents as they arrive, keeps deductible expenses together, and
+  shows the federal dates, moved past weekends and holidays as the IRS moves them. See
+  [Budget](../app/public/help/budget.html) and [Taxes](../app/public/help/taxes.html).
 - **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance,
   Watchlist and Recalls' Belongings have a Table view beside their tabs. Click values to change them, then click
   anywhere outside the table to save them all, with Undo. See
