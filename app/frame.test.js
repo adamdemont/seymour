@@ -4302,6 +4302,117 @@ test('Pets (December 16): a pet, a vaccine coming due that is given again on its
   assert.deepEqual(errors, []);
 });
 
+test('Collections (December 16): an item makes its collection, the next item goes in it, sold moves it to Gone and back', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/collections', { bypassCSP: true }); // bypassed only so axe can run at the end
+  await page.waitForSelector('.fr-empty:has-text("Collections is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an item' }).click();
+  let form = page.getByRole('dialog', { name: 'Add an item' });
+  await form.getByLabel('Name', { exact: true }).fill('1952 Topps Mickey Mantle');
+  await form.getByLabel(/^Collection/).fill('Baseball cards');
+  await form.getByLabel('Year').fill('1952');
+  await form.getByLabel(/^Grade(?!d)/).fill('3');
+  await form.getByLabel(/^Graded by/).fill('PSA');
+  await form.getByLabel(/^Kept where/).fill('Safe');
+  await form.getByRole('button', { name: 'Add an item' }).click();
+  await page.getByText('Added 1952 Topps Mickey Mantle.').waitFor();
+  const mantle = page.locator('.fr-records__card', { hasText: 'Mickey Mantle' });
+  await mantle.filter({ hasText: 'Baseball cards · 1952 · PSA 3' }).filter({ hasText: 'In Safe' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Collections'), []);
+  // The next item starts in the same collection, which the first one made.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add an item' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add an item' });
+  assert.equal(await form.getByLabel(/^Collection/).inputValue(), 'Baseball cards');
+  await form.getByLabel('Name', { exact: true }).fill('1989 Upper Deck Ken Griffey Jr.');
+  await form.getByLabel('How many').fill('3');
+  await form.getByLabel('Status').selectOption({ label: 'For sale' });
+  await form.getByRole('button', { name: 'Add an item' }).click();
+  const griffey = page.locator('.fr-records__card', { hasText: 'Griffey' });
+  await griffey.filter({ hasText: 'For sale' }).filter({ hasText: '3 of them' }).waitFor();
+  await page.getByText('4 items in 1 collection.').waitFor();
+  const cols = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('collections.list'));
+  assert.deepEqual(cols.map((/** @type {any} */ c) => [c.key, c.Name, c.Items]), [['collection:baseball-cards', 'Baseball cards', 4]]);
+  // Sold, with Undo; it moves to Gone, and back.
+  await griffey.getByRole('button', { name: 'Sold' }).click();
+  await page.getByText('Marked 1989 Upper Deck Ken Griffey Jr. sold. It’s in Gone.').waitFor();
+  await griffey.waitFor({ state: 'detached' });
+  await page.locator('.fr-modtabs a', { hasText: 'Gone' }).click();
+  const gone = page.locator('.fr-records__card', { hasText: 'Griffey' });
+  await gone.filter({ hasText: 'Sold' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Collections, Gone'), []);
+  await gone.getByRole('button', { name: 'Have it again' }).click();
+  await gone.waitFor({ state: 'detached' });
+  await page.locator('.fr-modtabs a', { hasText: 'Collections' }).first().click();
+  await page.locator('.fr-records__card', { hasText: 'Baseball cards' }).filter({ hasText: '4 items' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('Garden (December 16): a plant makes its species and garden, care done moves on by its interval and is logged, toxic to pets, ready about', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/garden', { bypassCSP: true }); // bypassed only so axe can run at the end
+  const iso = (/** @type {number} */ days) => page.evaluate((d) => { const x = new Date(); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
+  await page.waitForSelector('.fr-empty:has-text("Garden is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a plant' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a plant' });
+  assert.equal(await form.getByLabel(/^Where it grows/).inputValue(), 'My garden', 'a first garden has a name ready');
+  await form.getByLabel(/^Kind of plant/).fill('Tomato');
+  await form.getByLabel(/^Variety/).fill('Cherokee Purple');
+  await form.getByLabel(/^Where it grows/).fill('Back bed');
+  await form.getByLabel('Planted').fill(await iso(-10));
+  await form.getByRole('button', { name: 'Add a plant' }).click();
+  await page.getByText('Added Tomato, Cherokee Purple.').waitFor();
+  const tomato = page.locator('.fr-records__card', { hasText: 'Tomato, Cherokee Purple' });
+  await tomato.filter({ hasText: 'Back bed' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Garden'), []);
+  // The species gets its days to maturity and is toxic to pets; the plant shows both.
+  await page.locator('.fr-modtabs a', { hasText: 'Species' }).click();
+  const species = page.locator('.fr-records__card', { hasText: 'Tomato' });
+  await species.filter({ hasText: '1 growing' }).waitFor();
+  await species.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change species' });
+  await form.getByLabel(/^Days to maturity/).fill('80');
+  await form.getByLabel(/^Toxic to pets/).check();
+  await form.getByRole('button', { name: 'Save' }).click();
+  await species.locator('.fr-records__badge--bad', { hasText: 'Toxic to pets' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Plants' }).click();
+  await tomato.locator('.fr-records__badge--bad', { hasText: 'Toxic to pets' }).waitFor();
+  await tomato.filter({ hasText: 'Ready about' }).waitFor();
+  // Water every 3 days, due today; Done moves it on 3 days and logs it.
+  await page.locator('.fr-modtabs a', { hasText: 'Care' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a care job' }).click();
+  form = page.getByRole('dialog', { name: 'Add a care job' });
+  await form.locator('select').first().selectOption({ label: 'Tomato, Cherokee Purple, Back bed' });
+  await form.getByLabel(/^Every how many days/).fill('3');
+  await form.getByRole('button', { name: 'Add a care job' }).click();
+  const water = page.locator('.fr-records__card', { hasText: 'Water, Tomato' });
+  await water.locator('.fr-records__badge--warn', { hasText: 'Due today' }).waitFor();
+  await page.getByText('1 plant growing. One care job is due.').waitFor();
+  await water.getByRole('button', { name: 'Done' }).click();
+  await page.getByText(/^Logged Water for Tomato, Cherokee Purple\. Next is /).waitFor();
+  const [job] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('garden.care'));
+  assert.equal(job.NextDueDate, await iso(3));
+  assert.ok(job.LastDoneAt > Date.now() - 60_000);
+  assert.deepEqual(await axeFinds(page, 'Garden, Care'), []);
+  // Undo puts the date back and takes the log away.
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await water.locator('.fr-records__badge--warn', { hasText: 'Due today' }).waitFor();
+  assert.equal((await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('garden.log'))).length, 0);
+  await water.getByRole('button', { name: 'Done' }).click();
+  await page.locator('.fr-modtabs a', { hasText: 'History' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Water, Tomato' }).waitFor();
+  // A note of what you saw.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a note' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a note' });
+  await form.locator('select').first().selectOption({ label: 'Tomato, Cherokee Purple, Back bed' });
+  await form.getByLabel('Notes').fill('First flowers.');
+  await form.getByRole('button', { name: 'Add a note' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Note, Tomato' }).filter({ hasText: 'First flowers.' }).waitFor();
+  // The garden the plant made.
+  await page.locator('.fr-modtabs a', { hasText: 'Gardens' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Back bed' }).filter({ hasText: '1 growing' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/watches');
   await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');
@@ -8743,7 +8854,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -9172,7 +9283,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];

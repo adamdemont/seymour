@@ -82,7 +82,7 @@ export const PETS = {
       id: 'vaccines', table: 'Vaccinations', query: 'pets.vaccines', icon: 'shield-check',
       fields: [{ col: 'PetID', pick: 'pets.names' }, { col: 'VaccineName', hint: true }, { col: 'DateGiven' }, { col: 'NextDueDate', hint: true }, { col: 'DoseNumber' }, { col: 'LotNumber', table: false }],
       defaults: () => ({ DateGiven: today() }),
-      title: (r) => `${r.VaccineName}, ${r.PetName}`,
+      title: (r, typed) => [r.VaccineName, r.PetName ?? typed?.PetID].filter(Boolean).join(', '),
       badges: (r) => [r.IsLatest ? dueBadge(r.NextDueDate, today()) : { text: t('frame.pets.earlierDose') }],
       tone: (r) => (!r.IsLatest ? null : dueState(r.NextDueDate, today()) === 'overdue' ? 'bad' : dueState(r.NextDueDate, today()) === 'soon' ? 'warn' : 'ok'),
       meta: (r) => [
@@ -97,10 +97,14 @@ export const PETS = {
           const now = today();
           const gap = r.NextDueDate && /^\d{4}-\d{2}-\d{2}$/.test(r.DateGiven) ? daysBetween(r.DateGiven, r.NextDueDate) : null;
           return [{ o: 'put', t: 'Vaccinations', k: againKey(r.key, now), v: { PetID: r.PetID, VaccineName: r.VaccineName, DoseNumber: r.DoseNumber ? r.DoseNumber + 1 : null,
-            DateGiven: now, NextDueDate: gap && gap > 0 ? addDays(now, gap) : null, CreatedAt: Date.now() } }];
+            DateGiven: now, NextDueDate: gap && gap > 0 ? addDays(now, gap) : null, TrashedAt: null, CreatedAt: Date.now() } },
+            // Out of the Trash if it was undone earlier today (a put keeps a set's TrashedAt).
+            { o: 'set', t: 'Vaccinations', k: againKey(r.key, now), v: { TrashedAt: null } }];
         },
         said: (r) => t('frame.pets.givenSaid', { name: r.VaccineName, pet: r.PetName }),
-        undo: (r) => [{ o: 'del', t: 'Vaccinations', k: againKey(r.key, today()) }],
+        // To the Trash, not deleted: a deleted key can never be used again, and pressing it again
+        // the same day puts the same key back.
+        undo: (r) => [{ o: 'set', t: 'Vaccinations', k: againKey(r.key, today()), v: { TrashedAt: Date.now() } }],
       }],
     },
     {
@@ -114,7 +118,7 @@ export const PETS = {
         if (up(a) !== up(b)) return up(a) ? -1 : 1;
         return up(a) ? a.ScheduledAt - b.ScheduledAt : b.ScheduledAt - a.ScheduledAt;
       },
-      title: (r) => `${t(`frame.pets.o.AppointmentType.${r.AppointmentType}`)}, ${r.PetName}`,
+      title: (r, typed) => [t(`frame.pets.o.AppointmentType.${r.AppointmentType}`), r.PetName ?? typed?.PetID].filter(Boolean).join(', '),
       badges: (r) => [
         (r.Status === 'Scheduled' || r.Status === 'Rescheduled') && r.ScheduledAt >= Date.now() && { text: t('frame.pets.upcoming'), tone: /** @type {const} */ ('going') },
         r.Status !== 'Scheduled' && { text: t(`frame.pets.o.Status.${r.Status}`), tone: r.Status === 'Completed' ? /** @type {const} */ ('ok') : undefined },

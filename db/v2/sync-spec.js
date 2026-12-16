@@ -379,6 +379,41 @@ export const SPEC = {
     groups: { what: g('VaccineName', 'DoseNumber', 'LotNumber'), given: g('DateGiven'), due: g('NextDueDate'), visit: g('AppointmentID'), trash: g('TrashedAt') },
     refs: { PersonID: 'People', PetID: 'Pets', AppointmentID: 'Appointments' }, parents: ['PetID'],
   },
+  // Collections and Garden (December 16).
+  Collections: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), collectionType: g('CollectionType'), description: g('Description'), trash: g('TrashedAt') },
+  },
+  CollectibleItems: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { collectionID: g('CollectionID'), name: g('Name'), category: g('Category'), brandID: g('BrandID'), year: g('Year'), edition: g('Edition'), identifier: g('Identifier'), condition: g('Condition'),
+      grade: g('Grade', 'GradingCompany'), quantity: g('Quantity'), storageLocation: g('StorageLocation'), status: g('Status'), photoURL: g('PhotoURL'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { CollectionID: 'Collections', BrandID: 'Brands' },
+  },
+  Gardens: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), gardenType: g('GardenType'), hardinessZone: g('HardinessZone'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  PlantSpecies: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { commonName: g('CommonName'), scientificName: g('ScientificName'), plantType: g('PlantType'), sunlight: g('Sunlight'), waterNeeds: g('WaterNeeds'), hardinessZones: g('HardinessZones'),
+      daysToMaturity: g('DaysToMaturity'), isPerennial: g('IsPerennial'), isToxicToPets: g('IsToxicToPets'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  Plantings: {
+    key: 'Key', fixed: ['GardenID', 'PlantSpeciesID', 'CreatedAt'],
+    groups: { variety: g('Variety'), quantity: g('Quantity'), startMethod: g('StartMethod'), plantedDate: g('PlantedDate'), expectedHarvestDate: g('ExpectedHarvestDate'), status: g('Status'), nickname: g('Nickname'), trash: g('TrashedAt') },
+    refs: { GardenID: 'Gardens', PlantSpeciesID: 'PlantSpecies' }, parents: ['GardenID', 'PlantSpeciesID'],
+  },
+  PlantCareSchedules: {
+    key: 'Key', fixed: ['PlantingID', 'CreatedAt'],
+    groups: { careType: g('CareType'), intervalDays: g('IntervalDays'), nextDueDate: g('NextDueDate'), trash: g('TrashedAt') },
+    refs: { PlantingID: 'Plantings' }, parents: ['PlantingID'],
+  },
+  PlantCareLogs: {
+    key: 'Key', fixed: ['PlantingID', 'CreatedAt'],
+    groups: { careType: g('CareType'), doneAt: g('DoneAt'), notes: g('Notes'), photoURL: g('PhotoURL'), trash: g('TrashedAt') },
+    refs: { PlantingID: 'Plantings' }, parents: ['PlantingID'],
+  },
   // Recalls (December 16): brands, things you own, and the recalls that match them or your vehicles.
   Brands: {
     key: 'Key', fixed: ['OrganizationID', 'CreatedAt'],
@@ -732,4 +767,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Conflicts'];

@@ -2326,4 +2326,117 @@ CREATE TABLE IF NOT EXISTS Vaccinations (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS VaccinationsByPet ON Vaccinations (PetID);
 
-PRAGMA user_version = 19;
+-------------------------------------------------------------------------------- Collections and Garden (Home)
+
+-- Collections (December 16): what you collect, item by item (commons 1.22.1 Collections and
+-- CollectibleItems). A collection named in an item's form is made then, keyed by its name.
+CREATE TABLE IF NOT EXISTS Collections (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- collection:<name>
+  Name TEXT NOT NULL,
+  CollectionType TEXT CHECK (CollectionType IS NULL OR CollectionType IN ('Trading Cards', 'Coins', 'Stamps', 'Comics', 'Records', 'Books', 'Toys', 'Antiques', 'Art', 'Memorabilia', 'Other')),
+  Description TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS CollectibleItems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  CollectionID INTEGER REFERENCES Collections (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  Category TEXT,
+  BrandID INTEGER REFERENCES Brands (ID) ON DELETE SET NULL,
+  Year INTEGER,
+  Edition TEXT,
+  Identifier TEXT,                 -- a catalog, set or serial number
+  Condition TEXT CHECK (Condition IS NULL OR Condition IN ('New', 'Like New', 'Very Good', 'Good', 'Fair', 'Poor', 'For Parts')),
+  Grade TEXT,
+  GradingCompany TEXT,
+  Quantity INTEGER NOT NULL DEFAULT 1,
+  StorageLocation TEXT,
+  Status TEXT NOT NULL DEFAULT 'Keeping' CHECK (Status IN ('Keeping', 'For Sale', 'Listed', 'Sold', 'Gifted', 'Lost')),
+  PhotoURL TEXT,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS CollectibleItemsByCollection ON CollectibleItems (CollectionID);
+
+-- Garden (December 16): your gardens, what grows in them, the care each plant needs and what was
+-- done (commons 1.22.1 Gardens, PlantSpecies, Plantings, PlantCareSchedules, PlantCareLogs). A
+-- garden or a plant species named in a plant's form is made then, keyed by its name.
+CREATE TABLE IF NOT EXISTS Gardens (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- garden:<name>
+  Name TEXT NOT NULL,
+  GardenType TEXT CHECK (GardenType IS NULL OR GardenType IN ('In-Ground', 'Raised Beds', 'Container', 'Greenhouse', 'Indoor', 'Community Plot')),
+  HardinessZone TEXT,
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS PlantSpecies (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- species:<common name>
+  CommonName TEXT NOT NULL,
+  ScientificName TEXT,
+  PlantType TEXT CHECK (PlantType IS NULL OR PlantType IN ('Vegetable', 'Fruit', 'Herb', 'Flower', 'Tree', 'Shrub', 'Succulent', 'Houseplant', 'Grass', 'Other')),
+  Sunlight TEXT CHECK (Sunlight IS NULL OR Sunlight IN ('Full Sun', 'Part Sun', 'Part Shade', 'Full Shade')),
+  WaterNeeds TEXT CHECK (WaterNeeds IS NULL OR WaterNeeds IN ('Low', 'Medium', 'High')),
+  HardinessZones TEXT,
+  DaysToMaturity INTEGER,
+  IsPerennial INTEGER CHECK (IsPerennial IS NULL OR IsPerennial IN (0, 1)),
+  IsToxicToPets INTEGER CHECK (IsToxicToPets IS NULL OR IsToxicToPets IN (0, 1)),
+  Notes TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Plantings (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  GardenID INTEGER NOT NULL REFERENCES Gardens (ID) ON DELETE CASCADE,
+  PlantSpeciesID INTEGER NOT NULL REFERENCES PlantSpecies (ID) ON DELETE CASCADE,
+  Variety TEXT,
+  Quantity INTEGER NOT NULL DEFAULT 1,
+  StartMethod TEXT CHECK (StartMethod IS NULL OR StartMethod IN ('Seed', 'Seedling', 'Cutting', 'Transplant', 'Bulb')),
+  PlantedDate TEXT CHECK (PlantedDate IS NULL OR PlantedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ExpectedHarvestDate TEXT CHECK (ExpectedHarvestDate IS NULL OR ExpectedHarvestDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Status TEXT NOT NULL DEFAULT 'Growing' CHECK (Status IN ('Planned', 'Germinating', 'Growing', 'Harvesting', 'Done', 'Died')),
+  Nickname TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS PlantingsByGarden ON Plantings (GardenID);
+CREATE INDEX IF NOT EXISTS PlantingsBySpecies ON Plantings (PlantSpeciesID);
+CREATE TABLE IF NOT EXISTS PlantCareSchedules (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PlantingID INTEGER NOT NULL REFERENCES Plantings (ID) ON DELETE CASCADE,
+  CareType TEXT NOT NULL CHECK (CareType IN ('Water', 'Fertilize', 'Prune', 'Repot', 'Mist', 'Rotate', 'Spray')),
+  IntervalDays INTEGER NOT NULL,
+  NextDueDate TEXT CHECK (NextDueDate IS NULL OR NextDueDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS PlantCareSchedulesByPlanting ON PlantCareSchedules (PlantingID);
+CREATE TABLE IF NOT EXISTS PlantCareLogs (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PlantingID INTEGER NOT NULL REFERENCES Plantings (ID) ON DELETE CASCADE,
+  CareType TEXT NOT NULL CHECK (CareType IN ('Water', 'Fertilize', 'Prune', 'Repot', 'Mist', 'Rotate', 'Spray', 'Observation')),
+  DoneAt INTEGER NOT NULL,         -- UTC milliseconds
+  Notes TEXT,
+  PhotoURL TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS PlantCareLogsByPlanting ON PlantCareLogs (PlantingID, DoneAt);
+
+PRAGMA user_version = 20;

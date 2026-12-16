@@ -375,7 +375,12 @@ sync, so it clears everywhere.
   `Vaccinations.DateGiven`, `Vaccinations.NextDueDate`) and `Appointments` (`Appointments.AppointmentType`, `Appointments.Status`,
   `Appointments.ScheduledAt`) belong to a pet (`Vaccinations.PetID`, `Appointments.PetID`), a person (`Vaccinations.PersonID`), or,
   with neither, to you (commons wants exactly one; Seymour's one person has no `People` row). A vaccine's next due date is its
-  latest dose's.
+  latest dose's. Collections (commons): `Collections` (`Collections.Name`, keyed `collection:<name>`) hold `CollectibleItems`
+  (`CollectibleItems.CollectionID`, `CollectibleItems.Status`: Keeping, For Sale, Listed, or gone as Sold, Gifted, Lost;
+  `CollectibleItems.BrandID` is not used yet). Garden (commons): `Plantings` join a `Gardens` row (keyed `garden:<name>`) and a
+  `PlantSpecies` row (keyed `species:<common name>`), both fixed once added; `PlantCareSchedules` (`PlantCareSchedules.IntervalDays`,
+  `PlantCareSchedules.NextDueDate`) and `PlantCareLogs` (`PlantCareLogs.DoneAt`; a job done from its schedule is keyed
+  `<schedule key>@<day>`) belong to a planting. Typing a new name for a ref makes that row (`create` in `app/RecordsScreen.jsx`).
 - `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
   `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).

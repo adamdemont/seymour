@@ -455,6 +455,13 @@ export const QUERIES = {
         UNION ALL SELECT 'Pets', Key, Name, NULL, TrashedAt, 0 FROM Pets WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Vaccinations', v.Key, v.VaccineName || coalesce(', ' || p.Name, ''), NULL, v.TrashedAt, 0 FROM Vaccinations v LEFT JOIN Pets p ON p.ID = v.PetID WHERE v.TrashedAt IS NOT NULL
         UNION ALL SELECT 'Appointments', a.Key, a.AppointmentType || coalesce(', ' || p.Name, ''), NULL, a.TrashedAt, 0 FROM Appointments a LEFT JOIN Pets p ON p.ID = a.PetID WHERE a.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Collections', Key, Name, NULL, TrashedAt, 0 FROM Collections WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CollectibleItems', Key, Name, NULL, TrashedAt, 0 FROM CollectibleItems WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Gardens', Key, Name, NULL, TrashedAt, 0 FROM Gardens WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PlantSpecies', Key, CommonName, NULL, TrashedAt, 0 FROM PlantSpecies WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Plantings', p.Key, coalesce(p.Nickname, s.CommonName), NULL, p.TrashedAt, 0 FROM Plantings p JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PlantCareSchedules', c.Key, c.CareType || ', ' || coalesce(p.Nickname, s.CommonName), NULL, c.TrashedAt, 0 FROM PlantCareSchedules c JOIN Plantings p ON p.ID = c.PlantingID JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID WHERE c.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PlantCareLogs', l.Key, l.CareType || ', ' || coalesce(p.Nickname, s.CommonName), NULL, l.TrashedAt, 0 FROM PlantCareLogs l JOIN Plantings p ON p.ID = l.PlantingID JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID WHERE l.TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceSchedules', Key, Name, NULL, TrashedAt, 0 FROM MaintenanceSchedules WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceLogs', Key, Description || ', ' || DoneDate, NULL, TrashedAt, 0 FROM MaintenanceLogs WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'RecurringTransactions', Key, PayeeName, NULL, TrashedAt, 0 FROM RecurringTransactions WHERE TrashedAt IS NOT NULL
@@ -463,7 +470,7 @@ export const QUERIES = {
         UNION ALL SELECT 'Interactions', i.Key, p.Name || ', ' || i.InteractionDate, NULL, i.TrashedAt, 0 FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID WHERE i.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
-      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Pets', 'Vaccinations', 'Appointments'],
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs'],
     bind: () => [],
     shape: 'rows',
   },
@@ -523,6 +530,13 @@ export const QUERIES = {
         UNION ALL SELECT 5, 'Vaccinations', Key FROM Vaccinations WHERE TrashedAt < ?1
         UNION ALL SELECT 5, 'Appointments', Key FROM Appointments WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Pets', Key FROM Pets WHERE TrashedAt < ?1
+        UNION ALL SELECT 5, 'CollectibleItems', Key FROM CollectibleItems WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Collections', Key FROM Collections WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'PlantCareLogs', Key FROM PlantCareLogs WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'PlantCareSchedules', Key FROM PlantCareSchedules WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'Plantings', Key FROM Plantings WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'PlantSpecies', Key FROM PlantSpecies WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Gardens', Key FROM Gardens WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Homes', Key FROM Homes WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'PersonWorks', Key FROM PersonWorks WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'WorkReleases', Key FROM WorkReleases WHERE TrashedAt < ?1
@@ -533,7 +547,7 @@ export const QUERIES = {
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'Vaccinations', 'Appointments', 'Pets', 'People', 'Feeds', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'People', 'Feeds', 'Tags', 'Categories'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -2805,6 +2819,98 @@ export const QUERIES = {
       FROM Appointments a JOIN Pets p ON p.ID = a.PetID
       WHERE a.TrashedAt IS NULL AND p.TrashedAt IS NULL ORDER BY a.ScheduledAt DESC LIMIT 1000`,
     tables: ['Appointments', 'Pets'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Collections (redesign): items with their collection's name; collections with their counts.
+  'collections.items': {
+    sql: `SELECT i.Key AS key, c.Key AS CollectionID, c.Name AS CollectionName, i.Name, i.Category, i.Year, i.Edition, i.Identifier, i.Condition, i.Grade, i.GradingCompany,
+        i.Quantity, i.StorageLocation, i.Status, i.PhotoURL, i.Notes
+      FROM CollectibleItems i LEFT JOIN Collections c ON c.ID = i.CollectionID AND c.TrashedAt IS NULL
+      WHERE i.TrashedAt IS NULL ORDER BY c.Name COLLATE NOCASE, i.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['CollectibleItems', 'Collections'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'collections.list': {
+    sql: `SELECT c.Key AS key, c.Name, c.CollectionType, c.Description,
+        (SELECT coalesce(sum(i.Quantity), 0) FROM CollectibleItems i WHERE i.CollectionID = c.ID AND i.TrashedAt IS NULL AND i.Status IN ('Keeping', 'For Sale', 'Listed')) AS Items
+      FROM Collections c WHERE c.TrashedAt IS NULL ORDER BY c.Name COLLATE NOCASE`,
+    tables: ['Collections', 'CollectibleItems'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'collections.names': {
+    sql: 'SELECT Key AS key, Name AS name FROM Collections WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Collections'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Garden (redesign): plants with their species, garden and next care; care by due date; what
+  // was done; species and gardens with how many plants each.
+  'garden.plants': {
+    sql: `SELECT p.Key AS key, g.Key AS GardenID, g.Name AS GardenName, s.Key AS PlantSpeciesID, s.CommonName, s.PlantType, s.IsToxicToPets, s.DaysToMaturity,
+        p.Variety, p.Quantity, p.StartMethod, p.PlantedDate, p.ExpectedHarvestDate, p.Status, p.Nickname,
+        (SELECT min(c.NextDueDate) FROM PlantCareSchedules c WHERE c.PlantingID = p.ID AND c.TrashedAt IS NULL) AS NextCareDate
+      FROM Plantings p JOIN Gardens g ON g.ID = p.GardenID JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID
+      WHERE p.TrashedAt IS NULL AND g.TrashedAt IS NULL AND s.TrashedAt IS NULL
+      ORDER BY p.Status IN ('Done', 'Died'), g.Name COLLATE NOCASE, coalesce(p.Nickname, s.CommonName) COLLATE NOCASE LIMIT 5000`,
+    tables: ['Plantings', 'Gardens', 'PlantSpecies', 'PlantCareSchedules'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'garden.plantNames': {
+    sql: `SELECT p.Key AS key, coalesce(p.Nickname || ' (' || s.CommonName || ')', s.CommonName || coalesce(', ' || p.Variety, '')) || ', ' || g.Name AS name
+      FROM Plantings p JOIN Gardens g ON g.ID = p.GardenID JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID
+      WHERE p.TrashedAt IS NULL AND g.TrashedAt IS NULL AND s.TrashedAt IS NULL AND p.Status NOT IN ('Done', 'Died') ORDER BY name COLLATE NOCASE`,
+    tables: ['Plantings', 'Gardens', 'PlantSpecies'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'garden.care': {
+    sql: `SELECT c.Key AS key, p.Key AS PlantingID, coalesce(p.Nickname, s.CommonName || coalesce(', ' || p.Variety, '')) AS PlantName, g.Name AS GardenName,
+        c.CareType, c.IntervalDays, c.NextDueDate,
+        (SELECT max(l.DoneAt) FROM PlantCareLogs l WHERE l.PlantingID = p.ID AND l.CareType = c.CareType AND l.TrashedAt IS NULL) AS LastDoneAt
+      FROM PlantCareSchedules c JOIN Plantings p ON p.ID = c.PlantingID JOIN Gardens g ON g.ID = p.GardenID JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID
+      WHERE c.TrashedAt IS NULL AND p.TrashedAt IS NULL AND g.TrashedAt IS NULL AND s.TrashedAt IS NULL AND p.Status NOT IN ('Done', 'Died')
+      ORDER BY c.NextDueDate IS NULL, c.NextDueDate, PlantName COLLATE NOCASE LIMIT 5000`,
+    tables: ['PlantCareSchedules', 'PlantCareLogs', 'Plantings', 'Gardens', 'PlantSpecies'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'garden.log': {
+    sql: `SELECT l.Key AS key, p.Key AS PlantingID, coalesce(p.Nickname, s.CommonName || coalesce(', ' || p.Variety, '')) AS PlantName, l.CareType, l.DoneAt, l.Notes, l.PhotoURL
+      FROM PlantCareLogs l JOIN Plantings p ON p.ID = l.PlantingID JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID
+      WHERE l.TrashedAt IS NULL AND p.TrashedAt IS NULL ORDER BY l.DoneAt DESC LIMIT 1000`,
+    tables: ['PlantCareLogs', 'Plantings', 'PlantSpecies'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'garden.species': {
+    sql: `SELECT s.Key AS key, s.CommonName, s.ScientificName, s.PlantType, s.Sunlight, s.WaterNeeds, s.HardinessZones, s.DaysToMaturity, s.IsPerennial, s.IsToxicToPets, s.Notes,
+        (SELECT count(*) FROM Plantings p WHERE p.PlantSpeciesID = s.ID AND p.TrashedAt IS NULL AND p.Status NOT IN ('Done', 'Died')) AS Growing
+      FROM PlantSpecies s WHERE s.TrashedAt IS NULL ORDER BY s.CommonName COLLATE NOCASE`,
+    tables: ['PlantSpecies', 'Plantings'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'garden.speciesNames': {
+    sql: 'SELECT Key AS key, CommonName AS name FROM PlantSpecies WHERE TrashedAt IS NULL ORDER BY CommonName COLLATE NOCASE',
+    tables: ['PlantSpecies'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'garden.gardens': {
+    sql: `SELECT g.Key AS key, g.Name, g.GardenType, g.HardinessZone, g.Notes,
+        (SELECT count(*) FROM Plantings p WHERE p.GardenID = g.ID AND p.TrashedAt IS NULL AND p.Status NOT IN ('Done', 'Died')) AS Growing
+      FROM Gardens g WHERE g.TrashedAt IS NULL ORDER BY g.Name COLLATE NOCASE`,
+    tables: ['Gardens', 'Plantings'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'garden.gardenNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM Gardens WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Gardens'],
     bind: () => [],
     shape: 'rows',
   },

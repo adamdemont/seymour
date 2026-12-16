@@ -8,7 +8,7 @@ done, then here.
 
 - **Modules**, in one-word groups from Career to Travel: turn on only the ones you want in
   Modules. New ones: Documents, Lists, Résumé, Schools, Courses, Contacts, Bills, Vehicles,
-  Maintenance, Watchlist, Recalls, Civic, Updates and Pets. Each keeps its rows on your devices and syncs them like
+  Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections and Garden. Each keeps its rows on your devices and syncs them like
   everything else.
 - **Watchlist** replaces Movies and shows: series and their episodes come from TVmaze and
   movies and their release dates from Wikidata, with no key and no pictures loaded from
@@ -34,6 +34,12 @@ done, then here.
 - **Pets**: your pets, their vaccines and their vet visits. A vaccine due in the next 30 days
   or overdue is marked on the pet's card; **Given today** logs the next dose and sets its next
   date the same time ahead as before. See [Pets](../app/public/help/pets.html).
+- **Collections**: what you collect, with its condition, grade and where it's kept. Type a
+  collection's name on an item and it's made for you. Sold, given away and lost items move to
+  Gone. See [Collections](../app/public/help/collections.html).
+- **Garden**: what you grow and when it needs water, food or pruning. **Done** logs the care
+  and sets the next date; plants show when they should be ready and whether they're toxic to
+  pets. See [Garden](../app/public/help/garden.html).
 - **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance,
   Watchlist and Recalls' Belongings have a Table view beside their tabs. Click values to change them, then click
   anywhere outside the table to save them all, with Undo. See

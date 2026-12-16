@@ -87,6 +87,31 @@
         "msTimes": true
       }
     },
+    "CollectibleItems": {
+      "group": "collections",
+      "hash": "22eb6b479ef412d0",
+      "omitted": [
+        "UserID",
+        "AssetID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Collections": {
+      "group": "collections",
+      "hash": "828057465d0b65cc",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Contacts": {
       "group": "people",
       "hash": "a9e5071765014a87",
@@ -146,6 +171,19 @@
       "omitted": [
         "EstablishmentID",
         "TransactionID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Gardens": {
+      "group": "garden",
+      "hash": "a7a1fab011df5b1d",
+      "omitted": [
+        "UserID",
+        "AddressID"
       ],
       "options": {
         "keys": true,
@@ -388,6 +426,48 @@
       "omitted": [
         "UserID"
       ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PlantCareLogs": {
+      "group": "garden",
+      "hash": "1813e45d1b7b92a9",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PlantCareSchedules": {
+      "group": "garden",
+      "hash": "01d52be1e9167926",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Plantings": {
+      "group": "garden",
+      "hash": "3e1a3b82724bd9b0",
+      "omitted": [
+        "GardenBedID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PlantSpecies": {
+      "group": "garden",
+      "hash": "e8cd1239005725d2",
+      "omitted": [],
       "options": {
         "keys": true,
         "trash": true,

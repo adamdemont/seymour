@@ -38,6 +38,11 @@ export const WANT = /** @type {Record<string, string>} */ ({
   film: 'film', trophy: 'trophy', game: 'gamepad-2', 'music-list': 'list-music', newspaper: 'newspaper', mic: 'mic', video: 'video',
   paw: 'paw-print', stethoscope: 'stethoscope', dumbbell: 'dumbbell', utensils: 'utensils', cart: 'shopping-cart', pot: 'cooking-pot',
   lock: 'lock-keyhole', key: 'key-round', 'bell-off': 'bell-off', tags: 'tags', folder: 'folder',
+  // Records modules (December 16)
+  collections: 'gem', sprout: 'sprout', flower: 'flower', history: 'clock-fading', scissors: 'scissors', pill: 'pill', 'heart-pulse': 'heart-pulse',
+  ruler: 'ruler', weight: 'weight', bed: 'bed', 'chef-hat': 'chef-hat', apple: 'apple', fridge: 'refrigerator', basket: 'shopping-basket',
+  pie: 'chart-pie', calculator: 'calculator', laptop: 'laptop', link: 'link', note: 'sticky-note',
+  disc: 'disc-3', medal: 'medal', ticket: 'ticket', luggage: 'luggage', takeoff: 'plane-takeoff',
 });
 
 /** The module's text. @param {Record<string, [string, Record<string, string>][]>} nodes @param {string} license */

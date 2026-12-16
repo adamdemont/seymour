@@ -2090,3 +2090,4 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-records__text { white-space: pre-line; }
 .fr-records__long { min-height: 4.5em; resize: vertical; }
 .fr-records__error { grid-column: 1 / -1; color: var(--danger); }
+.fr-records__checkhint { display: block; margin-top: 2px; }

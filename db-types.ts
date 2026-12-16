@@ -224,6 +224,58 @@ export interface CertificationsRow {
   UpdatedAt: number;
 }
 
+/** CollectibleItems. */
+export interface CollectibleItemsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Collections. */
+  CollectionID: number | null;
+  Name: string;
+  Category: string | null;
+  /** Links to Brands. */
+  BrandID: number | null;
+  Year: number | null;
+  Edition: string | null;
+  /** Catalog, set or serial number. */
+  Identifier: string | null;
+  /** Options: New, Like New, Very Good, Good, Fair, Poor, For Parts. */
+  Condition: string | null;
+  /** e.g. PSA 9. */
+  Grade: string | null;
+  GradingCompany: string | null;
+  Quantity: number;
+  StorageLocation: string | null;
+  /** Options: Keeping, For Sale, Listed, Sold, Gifted, Lost. */
+  Status: string;
+  PhotoURL: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Collections. */
+export interface CollectionsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** e.g. Vinyl Records. */
+  Name: string;
+  /** Options: Trading Cards, Coins, Stamps, Comics, Records, Books, Toys, Antiques, Art, Memorabilia, Other. */
+  CollectionType: string | null;
+  Description: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Conflicts. */
 export interface ConflictsRow {
   ID: number;
@@ -480,6 +532,24 @@ export interface FuelLogsRow {
   TotalCost: number | null;
   /** 0 or 1. */
   IsFullTank: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Gardens. A garden, greenhouse or indoor collection. */
+export interface GardensRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  /** Options: In-Ground, Raised Beds, Container, Greenhouse, Indoor, Community Plot. */
+  GardenType: string | null;
+  HardinessZone: string | null;
+  Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1271,6 +1341,106 @@ export interface PetsRow {
   MicrochipID: string | null;
   PhotoImageURL: string | null;
   Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** PlantCareLogs. */
+export interface PlantCareLogsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Plantings. */
+  PlantingID: number;
+  /** Options: Water, Fertilize, Prune, Repot, Mist, Rotate, Spray, Observation. */
+  CareType: string;
+  /** UTC milliseconds since 1970. */
+  DoneAt: number;
+  Notes: string | null;
+  PhotoURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** PlantCareSchedules. */
+export interface PlantCareSchedulesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Plantings. */
+  PlantingID: number;
+  /** Options: Water, Fertilize, Prune, Repot, Mist, Rotate, Spray. */
+  CareType: string;
+  IntervalDays: number;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  NextDueDate: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** PlantSpecies. */
+export interface PlantSpeciesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  CommonName: string;
+  ScientificName: string | null;
+  /** Options: Vegetable, Fruit, Herb, Flower, Tree, Shrub, Succulent, Houseplant, Grass, Other. */
+  PlantType: string | null;
+  /** Options: Full Sun, Part Sun, Part Shade, Full Shade. */
+  Sunlight: string | null;
+  /** Options: Low, Medium, High. */
+  WaterNeeds: string | null;
+  /** USDA zones, e.g. 8-11. */
+  HardinessZones: string | null;
+  DaysToMaturity: number | null;
+  /** 0 or 1. */
+  IsPerennial: number | null;
+  /** 0 or 1. */
+  IsToxicToPets: number | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Plantings. One plant or a row/batch. */
+export interface PlantingsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Gardens. */
+  GardenID: number;
+  /** Links to PlantSpecies. */
+  PlantSpeciesID: number;
+  /** e.g. Cherokee Purple. */
+  Variety: string | null;
+  Quantity: number;
+  /** Options: Seed, Seedling, Cutting, Transplant, Bulb. */
+  StartMethod: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  PlantedDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ExpectedHarvestDate: string | null;
+  /** Options: Planned, Germinating, Growing, Harvesting, Done, Died. */
+  Status: string;
+  /** For houseplants. */
+  Nickname: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -2454,6 +2624,8 @@ export interface Tables {
   Brands: BrandsRow;
   Categories: CategoriesRow;
   Certifications: CertificationsRow;
+  CollectibleItems: CollectibleItemsRow;
+  Collections: CollectionsRow;
   Conflicts: ConflictsRow;
   Contacts: ContactsRow;
   Courses: CoursesRow;
@@ -2467,6 +2639,7 @@ export interface Tables {
   FeedTags: FeedTagsRow;
   Feeds: FeedsRow;
   FuelLogs: FuelLogsRow;
+  Gardens: GardensRow;
   Goals: GoalsRow;
   HabitDays: HabitDaysRow;
   HighlightCards: HighlightCardsRow;
@@ -2503,6 +2676,10 @@ export interface Tables {
   PersonSkills: PersonSkillsRow;
   PersonWorks: PersonWorksRow;
   Pets: PetsRow;
+  PlantCareLogs: PlantCareLogsRow;
+  PlantCareSchedules: PlantCareSchedulesRow;
+  PlantSpecies: PlantSpeciesRow;
+  Plantings: PlantingsRow;
   PostBodies: PostBodiesRow;
   PostDetails: PostDetailsRow;
   PostTags: PostTagsRow;

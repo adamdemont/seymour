@@ -30,7 +30,13 @@ import { when as partialWhen } from './partial-dates.js';
  * col: the column; wide: the form's whole width; hint: it has a hint (.f.<col>.hint);
  * words: its options have words (.o.<col>.<option>); pick: for a ref, the query listing the
  * rows to pick ({ key, name }); show: whether it's in the form, from the values so far.
- * @typedef {{ col: string, wide?: boolean, hint?: boolean, words?: boolean, table?: boolean, pick?: string, show?: (v: { [col: string]: any }) => boolean, placeholder?: string, options?: readonly string[] }} FormField
+ * addOnly: set when a row is added, never changed (a plant's garden and species, which sync keeps
+ * fixed); not in the Table view.
+ * create: for a ref, typing a name that isn't there yet makes that row (a plant species, a
+ * garden): its table, its name column, and its key's prefix (the same name gives the same key on
+ * every device).
+ * @typedef {{ col: string, wide?: boolean, hint?: boolean, words?: boolean, table?: boolean, pick?: string, show?: (v: { [col: string]: any }) => boolean, placeholder?: string, options?: readonly string[],
+ *   create?: { table: string, col: string, prefix: string }, addOnly?: boolean }} FormField
  */
 /**
  * A quick action on a card: the changes it makes and what it says after (with Undo when undo is
@@ -42,9 +48,9 @@ import { when as partialWhen } from './partial-dates.js';
  * its row's key), maybe filtered and sorted.
  * @typedef {{
  *   id: string, table: string, query: string, filter?: (r: any) => boolean, sort?: (a: any, b: any) => number,
- *   fields: FormField[], defaults?: (rows: any[]) => { [col: string]: any }, before?: (v: { [col: string]: any }, row: any | null) => { [col: string]: any },
+ *   fields: FormField[], defaults?: (rows: any[], picks: { [query: string]: { key: string, name: string }[] }) => { [col: string]: any }, before?: (v: { [col: string]: any }, row: any | null) => { [col: string]: any },
  *   after?: (key: string, v: { [col: string]: any }, row: any | null) => Change[],
- *   title: (r: any) => string, meta?: (r: any) => (string | null | false | undefined)[], text?: (r: any) => string | null | undefined,
+ *   title: (r: any, typed?: { [col: string]: string }) => string, meta?: (r: any) => (string | null | false | undefined)[], text?: (r: any) => string | null | undefined,
  *   badges?: (r: any) => ({ text: string, tone?: 'bad' | 'warn' | 'ok' | 'going' } | null | false)[], tone?: (r: any) => 'bad' | 'warn' | 'ok' | null,
  *   actions?: QuickAction[], stats?: (rows: any[], all: { [tab: string]: any[] }) => { label: string, value: string | number, note?: string, bad?: boolean }[],
  *   noTable?: boolean, addable?: boolean, icon?: string,
@@ -55,6 +61,8 @@ import { when as partialWhen } from './partial-dates.js';
  *   intro?: (all: { [tab: string]: any[] }) => import('preact').ComponentChildren, note?: string }} RecordModule
  */
 
+/** The key of a row made from a typed name: the same name gives the same key on every device. @param {string} prefix @param {string} name */
+export const createdKey = (prefix, name) => `${prefix}:${name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'unnamed'}`;
 /** Whether a query hasn't answered yet. @param {unknown} x */
 const isNull = (x) => x === null;
 const val = (/** @type {Event} */ e) => /** @type {HTMLInputElement} */ (e.currentTarget).value;
@@ -168,7 +176,7 @@ function RecordCard({ m, tab, r, onEdit }) {
 function RecordTable({ m, tab, rows, picks }) {
   const spec = TABLES[tab.table];
   /** @type {import('./EditTable.jsx').Column<any>[]} */
-  const columns = tab.fields.filter((f) => f.table !== false).map((f) => {
+  const columns = tab.fields.filter((f) => f.table !== false && !f.addOnly).map((f) => {
     const s = spec.fields[f.col];
     const base = { id: f.col, label: t(`frame.${m.id}.f.${f.col}`), get: (/** @type {any} */ r) => r[f.col], required: s.required };
     switch (s.type) {
@@ -196,22 +204,39 @@ function RecordTable({ m, tab, rows, picks }) {
 /** Add or change one row, in an overlay. @param {{ m: RecordModule, tab: RecordTab, row: any | null, rows: any[], picks: { [query: string]: { key: string, name: string }[] }, onClose: () => void }} props */
 function RecordForm({ m, tab, row, rows, picks, onClose }) {
   const spec = TABLES[tab.table];
-  const start = () => (row ? Object.fromEntries(tab.fields.map((f) => [f.col, row[f.col] ?? null])) : { ...(tab.defaults?.(rows) ?? {}) });
+  const named = (/** @type {FormField} */ f, /** @type {unknown} */ k) => (f.create ? (picks[f.pick ?? ''] ?? []).find((p) => p.key === k)?.name ?? null : k);
+  const start = () => (row ? Object.fromEntries(tab.fields.map((f) => [f.col, named(f, row[f.col] ?? null)])) : { ...(tab.defaults?.(rows, picks) ?? {}) });
   const [v, setV] = useState(/** @type {{ [col: string]: any }} */ (start));
   const [bad, setBad] = useState(/** @type {string[]} */ ([]));
   const set = (/** @type {string} */ col, /** @type {any} */ x) => { setV((was) => ({ ...was, [col]: x })); setBad((b) => b.filter((c) => c !== col)); };
-  const shown = tab.fields.filter((f) => !f.show || f.show(v));
+  const shown = tab.fields.filter((f) => (!f.show || f.show(v)) && !(row && f.addOnly));
   const missing = shown.some((f) => spec.fields[f.col]?.required && (v[f.col] == null || String(v[f.col]).trim() === ''));
   const save = async () => {
     const values = tab.before ? tab.before({ ...v }, row) : { ...v };
     // Fields the form hides are cleared, so a hidden value never stays behind.
     for (const f of tab.fields) if (f.show && !f.show(v)) values[f.col] = null;
+    for (const f of tab.fields) if (row && f.addOnly) delete values[f.col];
     const now = Date.now();
+    // A name typed for a ref: the row of that name, or a new one.
+    /** @type {Change[]} */ const made = [];
+    /** @type {{ [col: string]: string }} */ const typed = {};
+    for (const f of tab.fields) {
+      if (!f.create || values[f.col] == null) continue;
+      const name = String(values[f.col]).trim().replace(/\s+/g, ' ').slice(0, 120);
+      if (!name) { values[f.col] = null; continue; }
+      typed[f.col] = name;
+      const found = (picks[f.pick ?? ''] ?? []).find((p) => p.name.toLowerCase() === name.toLowerCase());
+      const key = found?.key ?? createdKey(f.create.prefix, name);
+      if (!found) made.push({ o: 'put', t: f.create.table, k: key, v: { [f.create.col]: name, TrashedAt: null, CreatedAt: now } });
+      values[f.col] = key;
+    }
+    // A picked ref's name, for the title in the message (the row's own query isn't read yet).
+    for (const f of tab.fields) if (f.pick && !f.create && values[f.col] != null) typed[f.col] = (picks[f.pick] ?? []).find((p) => p.key === values[f.col])?.name ?? '';
     const r = row ? { key: row.key, ...editRecord(tab.table, row.key, values) } : addRecord(tab.table, values, now);
     if (r.bad.length) { setBad(r.bad); return; }
     const extra = tab.after?.(r.key, values, row) ?? [];
-    await library.change([...r.changes, ...extra]);
-    const name = tab.title({ ...(row ?? {}), ...values, key: r.key });
+    await library.change([...made, ...r.changes, ...extra]);
+    const name = tab.title({ ...(row ?? {}), ...values, key: r.key }, typed);
     say(t(row ? 'frame.records.saved' : 'frame.records.added', { name }));
     onClose();
   };
@@ -237,12 +262,21 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
   if (spec.type === 'check') {
     return (
       <label class={`fr-check fr-formfield ${f.wide ? 'is-wide' : ''}`}>
-        <input type="checkbox" checked={value === 1 || value === true} onChange={(e) => onChange(/** @type {HTMLInputElement} */ (e.currentTarget).checked ? 1 : 0)} /> {label}
+        <input type="checkbox" checked={value === 1 || value === true} onChange={(e) => onChange(/** @type {HTMLInputElement} */ (e.currentTarget).checked ? 1 : 0)} />
+        <span>{label}{f.hint && <span class="fr-hint fr-records__checkhint">{hint}</span>}</span>
       </label>
     );
   }
   /** @type {import('preact').ComponentChildren} */ let input;
-  if (spec.type === 'choice' || spec.type === 'ref') {
+  if (spec.type === 'ref' && f.create) {
+    const list = `fr-rec-list-${m.id}-${f.col}`;
+    input = (
+      <>
+        <input class="fr-input" type="text" value={s} autoComplete="off" list={list} maxLength={120} placeholder={f.placeholder} onInput={(e) => onChange(val(e))} {...common} />
+        <datalist id={list}>{(picks[f.pick ?? ''] ?? []).map((p) => <option key={p.key} value={p.name} />)}</datalist>
+      </>
+    );
+  } else if (spec.type === 'choice' || spec.type === 'ref') {
     const options = spec.type === 'ref' ? (picks[f.pick ?? ''] ?? []).map((p) => /** @type {[string, string]} */ ([p.key, p.name])) : (f.options ?? spec.options ?? []).map((o) => /** @type {[string, string]} */ ([o, optionWord(m, f, o)]));
     input = (
       <select class="fr-select" value={s} onChange={(e) => onChange(val(e) || null)} {...common}>
