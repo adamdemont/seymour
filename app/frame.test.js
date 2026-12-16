@@ -5012,6 +5012,26 @@ test('Medical (December 16): a medicine typed by name with its kind, a refill co
   await page.locator('.fr-stat', { hasText: 'Refills due' }).filter({ hasText: 'Cetirizine' }).waitFor();
   await page.locator('.fr-recalls__note', { hasText: 'Lock Seymour' }).waitFor();
   assert.deepEqual(await axeFinds(page, 'Medical'), []);
+  // A second medicine's strength and form from the National Library of Medicine's list: only the typed name goes.
+  /** @type {string[]} */ const asked = [];
+  await page.route(/^https:\/\/rxnav\.nlm\.nih\.gov\/REST\/drugs\.json/, (r) => {
+    asked.push(new URL(r.request().url()).searchParams.get('name') ?? '');
+    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ drugGroup: { conceptGroup: [
+      { tty: 'SCD', conceptProperties: [{ rxcui: '314076', name: 'lisinopril 10 MG Oral Tablet' }, { rxcui: '314077', name: 'lisinopril 20 MG Oral Tablet' }] },
+      { tty: 'SBD', conceptProperties: [{ rxcui: '206765', name: 'lisinopril 10 MG Oral Tablet [Zestril]' }] },
+    ] } }) });
+  });
+  await page.getByRole('button', { name: 'Add a medicine' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a medicine' });
+  await form.getByLabel(/^Medicine/).fill('lisinopril');
+  await form.getByRole('button', { name: 'Look up strengths' }).click();
+  await form.getByText('3 matches. Pick one to fill the form in.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Medical, Look up strengths'), []);
+  await form.getByRole('button', { name: /^Lisinopril 20 mg oral tablet$/ }).click();
+  assert.equal(await form.getByLabel(/^Dose/).inputValue(), '20 mg oral tablet');
+  await form.getByRole('button', { name: 'Add a medicine' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Lisinopril, 20 mg oral tablet' }).waitFor();
+  assert.deepEqual(asked, ['lisinopril']);
   // Took it, then Undo; then again.
   await med.getByRole('button', { name: 'Took it' }).click();
   await page.getByText('Logged Cetirizine.').waitFor();

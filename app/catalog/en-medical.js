@@ -153,4 +153,6 @@ export default {
   'frame.medical.stat.bp': 'Blood pressure',
   'frame.medical.stat.weight': 'Weight',
   'frame.medical.stat.heart': 'Heart rate',
+  'frame.medical.lookup': 'Look up strengths',
+  'frame.medical.lookupFailed': 'Couldn’t reach the National Library of Medicine. Type the dosage yourself, or try again later.',
 };

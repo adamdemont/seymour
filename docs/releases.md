@@ -34,6 +34,9 @@ done, then here.
   steady beat in those transactions and adds them as bills or subscriptions with a tap.
 - **Food, deeper**: paste a recipe's link and Recipes fills in its ingredients, steps, times,
   servings and meal from the page's own description (schema.org Recipe), ready to plan and shop.
+- **Government and Health**: Civic opens vote.gov's page for your own state. Medical's **Look
+  up strengths** fills a medicine's dose and form from RxNorm, the National Library of
+  Medicine's free list (only the name you typed is sent).
 - **Import and Export on every tab** of the newer modules: pick an Excel workbook or a .csv
   file, or paste rows from a spreadsheet; columns match by name, you see the first rows before
   anything is added, and one Undo takes it all back. Export gives a .csv of what's shown.

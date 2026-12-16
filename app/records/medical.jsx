@@ -4,6 +4,7 @@
 // HealthMeasurements, your own rows (no person or pet named). Seymour reads numbers back to you
 // as you gave them: it never rates a reading or suggests a dose.
 
+import { findMedicines } from '../rxnav.js';
 import { t } from '@core/catalog.js';
 import { daysBetween, today } from '@db/v2/records.js';
 import { RecordsScreen, day, moment } from '../RecordsScreen.jsx';
@@ -85,6 +86,8 @@ export const MEDICAL = {
         { col: 'Dosage', hint: true }, { col: 'Frequency', words: true }, { col: 'Instructions', hint: true, table: false },
         { col: 'LastFilledDate', hint: true, table: false }, { col: 'DaysSupply', hint: true, table: false }, { col: 'NextRefillDate', hint: true }, { col: 'RefillsRemaining', hint: true }, { col: 'StartDate', table: false }, { col: 'EndDate', table: false }, { col: 'Status', words: true },
       ],
+      // A medicine's strengths and forms from RxNorm, the U.S. National Library of Medicine's list (app/rxnav.js).
+      lookup: { after: 'MedicationID', query: (v) => (typeof v.MedicationID === 'string' && !v.MedicationID.includes(':') ? v.MedicationID : ''), find: findMedicines },
       defaults: () => ({ MedicationType: 'Prescription', Frequency: 'Daily', Status: 'Active' }),
       // Filled on a day with so many days' supply: the refill is due when it runs out, unless you set its day yourself.
       before: (v) => (!v.NextRefillDate && v.LastFilledDate && v.DaysSupply ? { ...v, NextRefillDate: refillFrom(String(v.LastFilledDate), Number(v.DaysSupply)) } : v),
