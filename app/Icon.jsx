@@ -94,11 +94,11 @@ const PATHS = {
 };
 
 /** Sections drawn with a Lucide icon: the section's name, and the icon's (records modules, December 16). */
-export const SECTION_ICONS = /** @type {Record<string, string>} */ ({ flights: 'plane', trips: 'luggage', music: 'music', games: 'game', books: 'book-open', notebook: 'notebook', gifts: 'gift', websites: 'globe', devices: 'laptop', taxes: 'taxes', budget: 'wallet', meals: 'apple', groceries: 'basket', recipes: 'chef-hat', fitness: 'dumbbell', medical: 'heart-pulse', garden: 'sprout', collections: 'collections', pets: 'paw' });
+export const SECTION_ICONS = /** @type {Record<string, string>} */ ({ feeds: 'rss', sports: 'trophy', places: 'pin', follow: 'plus', flights: 'plane', trips: 'luggage', music: 'music', games: 'game', books: 'book-open', notebook: 'notebook', gifts: 'gift', websites: 'globe', devices: 'laptop', taxes: 'taxes', budget: 'wallet', meals: 'apple', groceries: 'basket', recipes: 'chef-hat', fitness: 'dumbbell', medical: 'heart-pulse', garden: 'sprout', collections: 'collections', pets: 'paw' });
 
 /** @param {{ name: string, class?: string }} props */
 export function Icon({ name, class: cls = '' }) {
-  const own = PATHS[name];
+  const own = PATHS[name] ?? PATHS[SECTION_ICONS[name] ?? ""];
   const lucide = LUCIDE[name] ?? LUCIDE[SECTION_ICONS[name] ?? ''];
   return (
     <svg class={`fr-icon ${cls}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">

@@ -16,8 +16,12 @@ test('a date to remember, a document, a project, a place, a book: each offered t
   assert.deepEqual(short('home-assistant/core'), ['updates/releases']);
   assert.deepEqual(short('https://github.com/nodejs/node'), ['updates/releases']);
   assert.deepEqual(short('status.example.com'), ['updates/status']);
-  assert.deepEqual(short('33901'), ['weather/']);
-  assert.deepEqual(short('Asheville, NC'), ['weather/']);
+  assert.deepEqual(short('33901'), ['places/']);
+  assert.deepEqual(short('Asheville, NC'), ['places/']);
+  assert.deepEqual(short('https://store.example/skillet'), ['products/']);
+  assert.deepEqual(short('https://shop.example.com/products/cast-iron-skillet'), ['products/']);
+  assert.deepEqual(short('https://example.com/blog/post'), []);
+  assert.deepEqual(hintsFor('Tampa Bay Lightning NHL'), [{ module: 'sports', tab: null, why: 'team', values: { name: 'Tampa Bay Lightning' } }]);
   assert.deepEqual(hintsFor('978-0-593-31817-1'), [{ module: 'books', tab: 'toread', why: 'book', values: { Title: '9780593318171' } }]);
   assert.deepEqual(short('rabies booster for Biscuit'), ['pets/vaccines']);
   assert.deepEqual(hintsFor('rabies booster for Biscuit')[0].values, { VaccineName: 'Rabies' });

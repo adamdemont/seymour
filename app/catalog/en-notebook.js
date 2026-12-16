@@ -8,6 +8,7 @@ export default {
   'frame.notebook.note': 'Your notes stay in your library. Archived notes stay until you delete them.',
   'frame.notebook.tab.notes': 'Notes',
   'frame.notebook.tab.archive': 'Archive',
+  'frame.notebook.tab.highlights': 'Highlights',
   'frame.notebook.add.notes': 'Write a note',
   'frame.notebook.add.archive': 'Write a note',
   'frame.notebook.edit.notes': 'Change note',

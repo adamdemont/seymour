@@ -22,6 +22,7 @@ import { openEntryForm } from '../AddForms.jsx';
 import { ImportSheet, importing } from '../ImportSheet.jsx';
 import { useWords } from '../words.js';
 import { CheckIn, moodWord } from '../CheckIn.jsx';
+import { TodayEntry } from '../TodayEntry.jsx';
 
 const VIEWS = ['timeline', 'calendar', 'table'];
 
@@ -233,7 +234,102 @@ function Table({ rows }) {
   );
 }
 
+/** The n days before a day and the day itself, oldest first. @param {string} day @param {number} n */
+export function daysUpTo(day, n) {
+  return Array.from({ length: n }, (_, i) => { const d = new Date(`${day}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - (n - 1 - i)); return d.toISOString().slice(0, 10); });
+}
+
+/**
+ * Write (prototype Journal, Write): how today's going, a line for today's entry, and what you've
+ * written today, the same as Home's One line for today; then the last few days you wrote.
+ */
+function WritePage() {
+  const ready = useWords('checkin');
+  const day = today();
+  const recent = /** @type {any[]} */ (useQuery('journal.list', { limit: 4 }).result.value ?? []).filter((e) => e.date !== day && !e.private);
+  if (!ready) return null;
+  return (
+    <>
+      <section class="fr-setcard fr-jwrite" aria-labelledby="fr-jwrite">
+        <h2 class="fr-setcard__title" id="fr-jwrite">{dayWords(day)}</h2>
+        <TodayEntry />
+      </section>
+      {recent.length > 0 && (
+        <section class="fr-jwrite__recent" aria-labelledby="fr-jrecent">
+          <h2 class="fr-records__h" id="fr-jrecent">{t('frame.journal.recently')}</h2>
+          {recent.slice(0, 3).map((e) => <EntryCard key={e.key} e={e} />)}
+        </section>
+      )}
+    </>
+  );
+}
+
+/**
+ * Mood (prototype Journal, Mood): the last 30 days' check-ins as a chart, a day with none left
+ * blank (nothing is counted against you), with how many days have one, the usual mood, and
+ * energy beside it. Off, like the check-in, when Settings turns check-ins off.
+ */
+function MoodPage() {
+  const ready = useWords('checkin');
+  const day = today();
+  const days = daysUpTo(day, 30);
+  const rows = /** @type {{ day: string, mood: number | null, energy: number | null }[] | undefined} */ (useQuery('checkins.range', { from: days[0], to: day }).result.value);
+  if (!ready || !rows) return null;
+  if (pref('journal.checkIn') === false) return <Empty title={t('frame.journal.mood.off.title')} text={t('frame.journal.mood.off.text')} />;
+  const by = new Map(rows.map((r) => [r.day, r]));
+  const moods = rows.map((r) => r.mood).filter((x) => x != null);
+  const energies = rows.map((r) => r.energy).filter((x) => x != null);
+  const avg = (/** @type {any[]} */ xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0);
+  const usual = moods.length ? Math.round(avg(moods)) : 0;
+  const locale = getFormatLocale();
+  const label = (/** @type {string} */ d) => new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+  return (
+    <>
+      <CheckIn day={day} today />
+      {!moods.length ? (
+        <Empty title={t('frame.journal.mood.empty.title')} text={t('frame.journal.mood.empty.text')} />
+      ) : (
+        <>
+          <dl class="fr-stats fr-records__stats">
+            <div class="fr-stat"><dt>{t('frame.journal.mood.days')}</dt><dd class="fr-num">{t('frame.journal.mood.daysOf', { n: String(moods.length) })}</dd></div>
+            <div class="fr-stat"><dt>{t('frame.journal.mood.usual')}</dt><dd class="fr-num">{moodWord(usual)}</dd></div>
+            {energies.length > 0 && <div class="fr-stat"><dt>{t('frame.journal.mood.energy')}</dt><dd class="fr-num">{t(`frame.checkin.energy.${Math.round(avg(energies))}`)}</dd></div>}
+          </dl>
+          <section class="fr-setcard fr-jmood" aria-labelledby="fr-jmood">
+            <h2 class="fr-setcard__title" id="fr-jmood">{t('frame.journal.mood.title')}</h2>
+            <ol class="fr-jmood__bars">
+              {days.map((d) => {
+                const m = by.get(d)?.mood ?? null;
+                const words = m ? t('frame.checkin.dayMood', { day: label(d), mood: moodWord(m) }) : t('frame.journal.mood.none', { day: label(d) });
+                return (
+                  <li key={d} class={`fr-jmood__day ${m ? `fr-mood is-${m}` : 'is-none'} ${d === day ? 'is-today' : ''}`} title={words}>
+                    <a href={href(`/journal/day/${d}`)} aria-label={words}><span class="fr-jmood__bar" style={{ height: `${m ? m * 20 : 4}%` }} /></a>
+                  </li>
+                );
+              })}
+            </ol>
+            <p class="fr-jmood__axis fr-hint" aria-hidden="true"><span>{label(days[0])}</span><span>{t('frame.journal.mood.today')}</span></p>
+          </section>
+        </>
+      )}
+    </>
+  );
+}
+
 export function JournalScreen() {
+  const path = route.value.path;
+  if (path === '/journal/write' || path === '/journal/mood') {
+    return (
+      <div class="fr-screen fr-journal">
+        <ScreenHead title={t('frame.section.journal')} sub={path === '/journal/write' ? t('frame.journal.writeSub') : t('frame.journal.mood.sub')} />
+        {path === '/journal/write' ? <WritePage /> : <MoodPage />}
+      </div>
+    );
+  }
+  return <JournalEntries />;
+}
+
+function JournalEntries() {
   const day = route.value.screen === 'journalDay' ? route.value.params.day : null;
   const [typed, setTyped] = useState('');
   const [q, setQ] = useState('');

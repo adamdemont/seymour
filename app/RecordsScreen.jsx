@@ -20,6 +20,7 @@ import { FormSheet, Field } from './FormSheet.jsx';
 import { say } from './toast.jsx';
 import { restoreRow } from './trash.js';
 import { Icon } from './Icon.jsx';
+import { addTaskFromRecord } from './AddTask.jsx';
 import { useWords } from './words.js';
 import { route } from './router.js';
 import { ModuleTabs } from './ModuleTabs.jsx';
@@ -84,7 +85,13 @@ import { when as partialWhen } from './partial-dates.js';
  *   noTable?: boolean, addable?: boolean, icon?: string, tools?: TabTool[],
  *   toForm?: (row: any) => { [col: string]: any }, meter?: (r: any) => { value: number, max: number, tone?: 'bad' | 'warn' | 'ok' | null, label: string } | null,
  *   lookup?: Lookup, keyOf?: (v: { [col: string]: any }) => string | null,
+ *   view?: (rows: any[], all: { [tab: string]: any[] }) => import('preact').ComponentChildren,
+ *   count?: (rows: any[]) => number, addTo?: string, always?: boolean,
  * }} RecordTab
+ * view: a tab that sums up the module's rows (Authors, Trends, Spending, Deadlines) instead of
+ * listing them as cards; it has no Table, count says what its tab's number counts (authors, not
+ * books), addTo names the tab whose Add its button opens (Add a book, from Authors), and always
+ * shows it with no rows of its own (Deadlines are worked out, not kept).
  * toForm: a row's values as its form shows them, where they differ from what's stored (an amount
  * spent, shown without the minus a bank file gives it). meter: how far along a row is, as a bar
  * with its words (spent of a month's plan). lookup: a search of a free public catalog, from this
@@ -106,7 +113,9 @@ import { when as partialWhen } from './partial-dates.js';
  */
 /**
  * @typedef {{ id: string, group: string, icon: string, tabs: RecordTab[], sub: (all: { [tab: string]: any[] }) => string, picks?: string[],
- *   intro?: (all: { [tab: string]: any[] }) => import('preact').ComponentChildren, note?: string }} RecordModule
+ *   intro?: (all: { [tab: string]: any[] }) => import('preact').ComponentChildren, note?: string,
+ *   links?: { id: string, to: string }[] }} RecordModule
+ * links: tabs that open another screen (Notes' Highlights is Saved's), after the module's own.
  */
 
 /** The key of a row made from a typed name: the same name gives the same key on every device. @param {string} prefix @param {string} name */
@@ -158,20 +167,22 @@ export function RecordsScreen({ m }) {
   m.tabs.forEach((x, i) => { all[x.id] = rowsOf(x, /** @type {any[]} */ (results[i])); });
   /** @type {{ [query: string]: { key: string, name: string }[] }} */ const picks = Object.fromEntries((m.picks ?? []).map((q, i) => [q, /** @type {any[]} */ (pickRows[i])]));
   const rows = all[tab.id];
-  const canTable = !tab.noTable && rows.length > 0;
-  const addable = tab.addable !== false;
+  const has = rows.length > 0 || Boolean(tab.view && tab.always);
+  const canTable = !tab.noTable && !tab.view && rows.length > 0;
+  const addTab = (tab.addTo && m.tabs.find((x) => x.id === tab.addTo)) || tab;
+  const addable = addTab.addable !== false;
   const tools = (tab.tools ?? []).filter((x) => (x.open || rows.length > 0) && x.when(rows));
   const page = rows.slice(0, shownN);
   return (
     <div class={`fr-screen fr-resume fr-g-${m.group}`}>
       <ScreenHead title={t(`frame.section.${m.id}`)} sub={m.sub(all)}
-        actions={addable && <button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm({ tab, row: null })}><Icon name="plus" />{t(`frame.${m.id}.add.${tab.id}`)}</button>} />
+        actions={addable && <button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm({ tab: addTab, row: null })}><Icon name="plus" />{t(`frame.${m.id}.add.${addTab.id}`)}</button>} />
       <ModuleTabs base={`/${m.id}`} module={m.id} label={t(`frame.section.${m.id}`)} current={tab.id}
-        tabs={m.tabs.map((x) => ({ id: x.id, label: t(`frame.${m.id}.tab.${x.id}`), n: all[x.id].length }))}
+        tabs={[...m.tabs.map((x) => ({ id: x.id, label: t(`frame.${m.id}.tab.${x.id}`), n: x.count ? x.count(all[x.id]) : all[x.id].length })), ...(m.links ?? []).map((l) => ({ id: l.id, label: t(`frame.${m.id}.tab.${l.id}`), to: l.to }))]}
         view={canTable ? { value: view, onChange: setView } : undefined} />
       {m.intro?.(all)}
       {form && <RecordForm m={m} tab={form.tab} row={form.row} prefill={form.prefill} rows={all[form.tab.id]} picks={picks} onClose={() => setForm(null)} />}
-      {tab.stats && rows.length > 0 && (
+      {tab.stats && has && (
         <dl class="fr-stats fr-recalls__stats fr-records__stats">
           {tab.stats(rows, all).map((s) => (
             <div key={s.label} class="fr-stat"><dt>{s.label}</dt><dd class={`fr-num ${s.bad ? 'fr-recalls__bad' : ''}`}>{s.value}{s.spark && <Spark values={s.spark} />}{s.note && <span class="fr-records__note">{s.note}</span>}</dd></div>
@@ -190,16 +201,17 @@ export function RecordsScreen({ m }) {
           ))}
         </p>
       )}
-      {!rows.length && (
+      {!has && (
         <Empty title={t(`frame.${m.id}.empty.${tab.id}.title`)} text={t(`frame.${m.id}.empty.${tab.id}.text`)}>
-          {addable && <p class="fr-empty__actions"><button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm({ tab, row: null })}><Icon name={tab.icon ?? 'plus'} />{t(`frame.${m.id}.add.${tab.id}`)}</button></p>}
+          {addable && <p class="fr-empty__actions"><button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm({ tab: addTab, row: null })}><Icon name={addTab.icon ?? 'plus'} />{t(`frame.${m.id}.add.${addTab.id}`)}</button></p>}
         </Empty>
       )}
       {rows.length > 0 && canTable && view === 'table' && <RecordTable m={m} tab={tab} rows={page} picks={picks} />}
-      {rows.length > 0 && !(canTable && view === 'table') && (
+      {has && tab.view && tab.view(rows, all)}
+      {rows.length > 0 && !tab.view && !(canTable && view === 'table') && (
         <ul class="fr-resume__list">{page.map((r) => <RecordCard key={r.key} m={m} tab={tab} r={r} onEdit={() => setForm({ tab, row: r })} />)}</ul>
       )}
-      {page.length !== rows.length && (
+      {!tab.view && page.length !== rows.length && (
         <p class="fr-records__more">
           <button type="button" class="fr-btn" onClick={() => setShownN((n) => n + PAGE)}>{t('frame.records.more', { n: Math.min(PAGE, rows.length - page.length), left: rows.length - page.length })}</button>
         </p>
@@ -258,6 +270,7 @@ function RecordCard({ m, tab, r, onEdit }) {
             }}><Icon name={a.icon} />{t(a.label)}</button>
           ))}
           <button type="button" class="fr-btn fr-btn--quiet" onClick={onEdit}><Icon name="edit" />{t('frame.records.change')}</button>
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => addTaskFromRecord({ table: tab.table, key: r.key, title, path: `/${m.id}/${tab.id}` })}><Icon name="tasks" />{t('frame.thread.addTask')}</button>
           <ConfirmButton icon="trash" class="fr-btn--quiet" label={t('frame.records.remove')} confirm={t('frame.records.removeConfirm')} onConfirm={async () => {
             await library.change(trashRecord(tab.table, r.key, Date.now()));
             say(t('frame.records.removed', { name: title }), () => restoreRow(tab.table, r.key), t('frame.undo'));
@@ -265,6 +278,46 @@ function RecordCard({ m, tab, r, onEdit }) {
         </div>
       </div>
     </li>
+  );
+}
+
+/**
+ * A summing-up tab's list (a view: Authors, Trends, Spending, Deadlines): one card a line, each
+ * with its name, what's known about it, a badge or a bar, and maybe a link or a button.
+ * @param {{ label?: string, items: { key: string, title: string, meta?: (string | null | false | undefined)[], badge?: { text: string, tone?: string } | null,
+ *   meter?: { value: number, max: number, tone?: string | null, label: string } | null, link?: { href: string, text: string } | null,
+ *   action?: { text: string, icon: string, run: () => void } | null, tone?: string | null }[] }} props
+ */
+export function SummaryList({ label, items }) {
+  return (
+    <ul class="fr-resume__list fr-records__summary" aria-label={label}>
+      {items.map((x) => {
+        const meta = (x.meta ?? []).filter(Boolean);
+        return (
+          <li key={x.key} class={`fr-resume__row fr-recalls__card fr-records__card ${x.tone ? `fr-records__card--${x.tone}` : ''}`}>
+            <div class="fr-recalls__main">
+              <div class="fr-resume__name fr-records__name">
+                {x.title}
+                {x.badge && <span class={`fr-badge fr-recalls__badge fr-records__badge--${x.badge.tone ?? 'plain'}`}>{x.badge.text}</span>}
+              </div>
+              {meta.length > 0 && <div class="fr-resume__meta">{meta.join(' · ')}</div>}
+              {x.meter && (
+                <div class={`fr-records__meter ${x.meter.tone ? `fr-records__meter--${x.meter.tone}` : ''}`}>
+                  <span class="fr-records__bar" role="img" aria-label={x.meter.label}><span style={{ width: `${Math.max(0, Math.min(100, x.meter.max > 0 ? (x.meter.value / x.meter.max) * 100 : 0))}%` }} /></span>
+                  <span class="fr-records__metertext" aria-hidden="true">{x.meter.label}</span>
+                </div>
+              )}
+              {(x.link || x.action) && (
+                <div class="fr-resume__actions">
+                  {x.action && <button type="button" class="fr-btn" onClick={x.action.run}><Icon name={x.action.icon} />{x.action.text}</button>}
+                  {x.link && <a class="fr-btn fr-btn--quiet" href={x.link.href} target="_blank" rel="noopener noreferrer"><Icon name="ext" />{x.link.text}</a>}
+                </div>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

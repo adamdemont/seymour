@@ -24,7 +24,7 @@ import { EditTable, useView } from '../EditTable.jsx';
  * @typedef {{ key: string, homeKey: string, type: string, model: string | null, installed: string | null, filter: string | null, manual: string | null, notes: string | null, lastWork: string | null }} Appliance
  */
 
-const TABS = /** @type {const} */ (['schedule', 'history', 'appliances']);
+const TABS = /** @type {const} */ (['schedule', 'seasonal', 'history', 'appliances']);
 const val = (/** @type {Event} */ e) => /** @type {HTMLInputElement} */ (e.currentTarget).value;
 const checked = (/** @type {Event} */ e) => /** @type {HTMLInputElement} */ (e.currentTarget).checked;
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -66,7 +66,7 @@ export function MaintenanceScreen() {
   }
   const active = jobs.filter((j) => j.active);
   const due = active.filter((j) => j.nextDate && thisWeek(daysTo(j.nextDate))).length;
-  const add = { schedule: ['job', 'frame.maintenance.addJob'], history: ['work', 'frame.maintenance.logWork'], appliances: ['appliance', 'frame.maintenance.addAppliance'] }[tab];
+  const add = { schedule: ['job', 'frame.maintenance.addJob'], seasonal: ['job', 'frame.maintenance.addJob'], history: ['work', 'frame.maintenance.logWork'], appliances: ['appliance', 'frame.maintenance.addAppliance'] }[tab];
   return (
     <div class="fr-screen fr-resume fr-g-home">
       <ScreenHead title={t('frame.section.maintenance')} sub={t('frame.maintenance.sub', { home: homes.map((h) => homeLine(h)).join('; '), n: due })}
@@ -76,7 +76,7 @@ export function MaintenanceScreen() {
         </>} />
       <ModuleTabs base="/maintenance" module="homeCare" label={t('frame.section.maintenance')} current={tab}
         tabs={TABS.map((id) => ({ id, label: t(`frame.maintenance.tab.${id}`), n: id === 'schedule' ? active.length : id === 'appliances' ? appliances.length : undefined }))}
-        view={tab === 'history' ? undefined : { value: view, onChange: setView }} />
+        view={tab === 'history' || tab === 'seasonal' ? undefined : { value: view, onChange: setView }} />
       {form === 'home' && <HomeForm open h={homes[0]} onClose={() => setForm(null)} />}
       {form === 'job' && <JobForm open homes={homes} appliances={appliances} job={null} onClose={() => setForm(null)} />}
       {form === 'appliance' && <ApplianceForm open homes={homes} a={null} onClose={() => setForm(null)} />}
@@ -84,11 +84,51 @@ export function MaintenanceScreen() {
       {tab === 'schedule' && (jobs.length
         ? view === 'table' ? <JobsTable jobs={jobs} /> : <ul class="fr-resume__list">{jobs.map((j) => <JobRow key={j.key} j={j} homes={homes} appliances={appliances} />)}</ul>
         : <Empty title={t('frame.maintenance.empty.schedule.title')} text={t('frame.maintenance.empty.schedule.text')} />)}
+      {tab === 'seasonal' && <Seasonal jobs={active} homes={homes} appliances={appliances} />}
       {tab === 'history' && <History />}
       {tab === 'appliances' && (appliances.length
         ? view === 'table' ? <AppliancesTable appliances={appliances} /> : <ul class="fr-resume__list">{appliances.map((a) => <ApplianceRow key={a.key} a={a} homes={homes} />)}</ul>
         : <Empty title={t('frame.maintenance.empty.appliances.title')} text={t('frame.maintenance.empty.appliances.text')} />)}
     </div>
+  );
+}
+
+/** The season a month (1 to 12) is in. @param {number} m */
+export const seasonOf = (m) => (m === 12 || m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'fall');
+const SEASONS = /** @type {const} */ (['winter', 'spring', 'summer', 'fall']);
+
+/**
+ * Seasonal (the prototype's): the jobs that come every three months or less often, by the season
+ * they're next due in over the coming year, starting with this one.
+ * @param {{ jobs: Job[], homes: Home[], appliances: Appliance[] }} props
+ */
+function Seasonal({ jobs, homes, appliances }) {
+  const now = seasonOf(new Date().getMonth() + 1);
+  const order = [...SEASONS.slice(SEASONS.indexOf(now)), ...SEASONS.slice(0, SEASONS.indexOf(now))];
+  const long = jobs.filter((j) => j.days >= 90 && j.nextDate && 365 >= daysTo(j.nextDate));
+  if (!long.length) return <Empty title={t('frame.maintenance.empty.seasonal.title')} text={t('frame.maintenance.empty.seasonal.text')} />;
+  const by = (/** @type {string} */ s) => long.filter((j) => seasonOf(Number(String(j.nextDate).slice(5, 7))) === s)
+    .sort((a, b) => String(a.nextDate).localeCompare(String(b.nextDate)));
+  return (
+    <>
+      <p class="fr-hint">{t('frame.maintenance.seasonalNote')}</p>
+      {order.map((s) => {
+        const list = by(s);
+        const name = t(`frame.maintenance.season.${s}`);
+        if (!list.length && s !== now) return null;
+        return (
+          <section key={s} class="fr-resume__group" aria-labelledby={`season-${s}`}>
+            <div class="fr-resume__grouphead">
+              <h2 id={`season-${s}`} class="fr-records__h">{s === now ? t('frame.maintenance.season.now', { season: name }) : name}</h2>
+              <span class="fr-resume__meta">{t(`frame.maintenance.months.${s}`)}</span>
+            </div>
+            {list.length
+              ? <ul class="fr-resume__list">{list.map((j) => <JobRow key={j.key} j={j} homes={homes} appliances={appliances} />)}</ul>
+              : <p class="fr-resume__meta">{t('frame.maintenance.season.none')}</p>}
+          </section>
+        );
+      })}
+    </>
   );
 }
 

@@ -3,7 +3,7 @@ import { podcastIndexSearch, podcastIndexReady, ownSignature } from './podcast-i
 import { youtube, youtubeReady, youtubeRoute, youtubeQuotaUntil } from './youtube.js';
 import { ajay, ajayRoute } from './ajay.js';
 import { marginaliaSearch, marginaliaReady } from './marginalia.js';
-import { placesSearch, placesLocate, placesFind, placesOfficials } from './places.js';
+import { placesSearch, placesLocate, placesFind, placesOfficials, placesAbout } from './places.js';
 import { weatherForecast, weatherAlerts } from './weather.js';
 import { jobsBoard } from './jobs.js';
 import { titles, titlesRoute } from './titles.js';
@@ -323,6 +323,14 @@ async function api(request, env, ctx, url) {
       if (paused) return paused;
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'places'))) return slowDown();
       return placesOfficials(request, env, ctx, url);
+    }
+    // Places (December 16): a place's county, metro, climate, districts and holidays, from commons' places data.
+    if (url.pathname === '/api/svc/places/about') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'places', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'places'))) return slowDown();
+      return placesAbout(request, env, ctx, url);
     }
     // A company's open jobs, for the Jobs section (December 11): the board it publishes, an hour at a time.
     if (url.pathname === '/api/svc/jobs/board') {

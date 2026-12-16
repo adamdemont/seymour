@@ -10,7 +10,7 @@ import { t } from '@core/catalog.js';
 import { payeeKey } from '@core/bank-csv.js';
 import { today } from '@db/v2/records.js';
 import { orgKey } from '@db/v2/store-career.js';
-import { RecordsScreen, day, dollars } from '../RecordsScreen.jsx';
+import { RecordsScreen, SummaryList, day, dollars } from '../RecordsScreen.jsx';
 import { useWords } from '../words.js';
 import { BankImport } from './BankImport.jsx';
 
@@ -81,20 +81,125 @@ function budgetRow(picks, line) {
   return [/** @type {Change} */ ({ o: 'put', t: 'Budgets', k: BUDGET_KEY, v: { Name: 'Monthly', PeriodType: 'Monthly', StartDate: thisMonth(), IsActive: 1, TrashedAt: null, CreatedAt: Date.now() } })];
 }
 
+/** Transactions: what was spent and what came in, typed or from a bank's file. @type {import('../RecordsScreen.jsx').RecordTab} */
+const TX = {
+    id: 'tx', table: 'Transactions', query: 'budget.tx', icon: 'receipt',
+    fields: [
+      { col: 'TransactionDate' }, { col: 'Direction', virtual: { type: 'choice', options: ['out', 'in'], required: true }, words: true, table: false },
+      { col: 'Amount' }, { col: 'PayeeName' },
+      { col: 'BudgetLineID', pick: 'budget.lineNames', hint: true, create: { table: 'BudgetLines', col: 'Name', prefix: 'line', extra: { BudgetID: BUDGET_KEY, PlannedAmount: 0 } } },
+      { col: 'AccountID', pick: 'budget.accountNames', hint: true, addOnly: true, create: { table: 'Accounts', col: 'Name', prefix: 'acct', extra: { AccountType: 'Other' } } },
+      { col: 'IsTaxDeductible', hint: true }, { col: 'Notes', table: false }, { col: 'ReceiptURL', hint: true, table: false },
+    ],
+    defaults: (rows) => ({ TransactionDate: today(), Direction: 'out', AccountID: rows[0]?.AccountName ?? null }),
+    toForm: (row) => ({ Direction: 0 > row.Amount ? 'out' : 'in', Amount: Math.abs(row.Amount) }),
+    before: (v, row) => {
+      const a = num(v.Amount);
+      return { ...v, Amount: typeof a === 'number' ? (v.Direction === 'in' ? Math.abs(a) : -Math.abs(a)) : a, ...(row ? {} : { Status: 'Cleared' }) };
+    },
+    first: (v, row, picks) => budgetRow(picks, v.BudgetLineID ?? null),
+    title: (r, typed) => r.PayeeName || typed?.PayeeName || t(0 > r.Amount ? 'frame.budget.moneyOut' : 'frame.budget.moneyIn'),
+    meta: (r) => [amountWords(r.Amount), day(r.TransactionDate), r.AccountName, r.LineName],
+    badges: (r) => [
+      !r.BudgetLineID && 0 > r.Amount && { text: t('frame.budget.unsorted') },
+      r.IsTaxDeductible === 1 && { text: t('frame.budget.deductible'), tone: /** @type {const} */ ('going') },
+    ],
+    text: (r) => r.Notes,
+    stats: (rows) => {
+      const m = thisMonth();
+      const now = rows.filter((r) => r.TransactionDate.startsWith(m));
+      return [
+        { label: t('frame.budget.stat.spent'), value: whole(now.filter((r) => 0 > r.Amount).reduce((s, r) => s + r.Amount, 0)), note: t('frame.budget.stat.thisMonth') },
+        { label: t('frame.budget.stat.in'), value: whole(now.filter((r) => r.Amount > 0).reduce((s, r) => s + r.Amount, 0)), note: t('frame.budget.stat.thisMonth') },
+        { label: t('frame.budget.stat.unsorted'), value: rows.filter((r) => !r.BudgetLineID && 0 > r.Amount).length },
+      ];
+    },
+    tools: [
+      { id: 'import', icon: 'upload', label: 'frame.budget.import', when: () => true, open: () => { importOpen.value = true; } },
+      {
+        id: 'sort', icon: 'sort', label: 'frame.budget.sortByPayee', when: (rows) => sortable(rows).length > 0,
+        run: (rows) => {
+          const s = sortable(rows);
+          lastSorted = s.map((x) => x.r.key);
+          return s.map(({ r, line }) => /** @type {Change} */ ({ o: 'set', t: 'Transactions', k: r.key, v: { BudgetLineID: line } }));
+        },
+        said: () => t('frame.budget.sortedSaid', { n: lastSorted.length }),
+        undo: () => lastSorted.map((k) => /** @type {Change} */ ({ o: 'set', t: 'Transactions', k, v: { BudgetLineID: null } })),
+      },
+    ],
+  };
+
+/** The months of this year so far, January first. */
+const yearMonths = () => { const m = thisMonth(); return [...monthsBefore(m, Number(m.slice(5)) - 1).reverse(), m]; };
+
+/**
+ * Spending (prototype "Spending"): this month at a glance, what's spent, what's left in the plan
+ * and what this year has saved, then each spending line's share of the month, biggest first.
+ * @type {import('../RecordsScreen.jsx').RecordTab}
+ */
+const SPENDING = {
+  ...TX, id: 'spending', addTo: 'tx', count: () => /** @type {any} */ (undefined), actions: [],
+  tools: [{ id: 'import', icon: 'upload', label: 'frame.budget.import', when: () => true, open: () => { importOpen.value = true; } }],
+  stats: (rows, all) => {
+    const m = thisMonth();
+    const total = (/** @type {string} */ mm) => -rows.filter((r) => r.TransactionDate.startsWith(mm) && 0 > r.Amount).reduce((s, r) => s + r.Amount, 0);
+    const plan = (all.categories ?? []).reduce((s, r) => s + lineMonth(r).budget, 0);
+    const spent = total(m);
+    const year = m.slice(0, 4);
+    const mine = rows.filter((r) => r.TransactionDate.startsWith(year));
+    const came = mine.filter((r) => r.Amount > 0).reduce((s, r) => s + r.Amount, 0);
+    const out = -mine.filter((r) => 0 > r.Amount).reduce((s, r) => s + r.Amount, 0);
+    const now = new Date(`${m}-15T12:00`);
+    const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    return [
+      { label: t('frame.budget.stat.spentIn', { month: now.toLocaleDateString(undefined, { month: 'long' }) }), value: whole(spent), note: t('frame.budget.stat.dayOf', { day: String(new Date().getDate()), days: String(days) }), spark: yearMonths().slice(-6).map(total) },
+      ...(plan > 0 ? [{ label: t('frame.budget.stat.left'), value: plan - spent >= 0 ? whole(plan - spent) : t('frame.budget.stat.overBy', { amount: whole(plan - spent) }), bad: spent > plan, note: t('frame.budget.stat.ofPlan', { amount: whole(plan) }) }] : []),
+      ...(came > 0 ? [{ label: t('frame.budget.stat.saved', { year }), value: (out > came ? '-' : '') + whole(came - out), bad: out > came, note: t('frame.budget.stat.ofIncome', { n: String(Math.round(((came - out) / came) * 100)) }) }] : []),
+    ];
+  },
+  view: (rows, all) => {
+    const m = thisMonth();
+    /** @type {Map<string, { name: string, spent: number, n: number, plan: number }>} */ const by = new Map();
+    const lines = new Map((all.categories ?? []).map((r) => [r.key, r]));
+    for (const r of rows) {
+      if (!r.TransactionDate.startsWith(m) || r.Amount >= 0) continue;
+      const k = r.BudgetLineID ?? '';
+      const x = by.get(k) ?? { name: r.LineName ?? t('frame.budget.unsorted'), spent: 0, n: 0, plan: k && lines.has(k) ? lineMonth(lines.get(k)).budget : 0 };
+      x.spent += -r.Amount; x.n += 1;
+      by.set(k, x);
+    }
+    const list = [...by.entries()].sort((a, b) => b[1].spent - a[1].spent);
+    const top = list[0]?.[1].spent ?? 0;
+    if (!list.length) return <p class="fr-hint fr-records__none">{t('frame.budget.nothingThisMonth')}</p>;
+    return (
+      <>
+        <h2 class="fr-records__h">{t('frame.budget.byLine')}</h2>
+        <SummaryList label={t('frame.budget.byLine')} items={list.map(([k, x]) => ({
+          key: k || '-', title: x.name, tone: x.plan > 0 && x.spent > x.plan ? 'bad' : null,
+          meta: [t('frame.budget.nTx', { n: x.n }), x.plan > 0 ? t('frame.budget.stat.ofPlan', { amount: usd(x.plan) }) : null],
+          meter: { value: x.spent, max: top, label: t('frame.budget.spentAmount', { amount: usd(x.spent) }), tone: x.plan > 0 && x.spent > x.plan ? 'bad' : null },
+          badge: x.plan > 0 && x.spent > x.plan ? { text: t('frame.budget.over'), tone: 'bad' } : null,
+        }))} />
+      </>
+    );
+  },
+};
+
 /** @type {RecordModule} */
 export const BUDGET = {
   id: 'budget', group: 'finances', icon: 'wallet', picks: ['budget.lineNames', 'budget.accountNames', 'career.orgs'], note: 'frame.budget.note',
   sub: (all) => {
-    if (!all.tx.length && !all.spending.length) return t('frame.budget.subEmpty');
+    if (!all.tx.length && !all.categories.length) return t('frame.budget.subEmpty');
     const m = thisMonth();
     const spent = -all.tx.filter((r) => r.TransactionDate.startsWith(m) && 0 > r.Amount).reduce((s, r) => s + r.Amount, 0);
-    const plan = all.spending.reduce((s, r) => s + lineMonth(r).budget, 0);
+    const plan = all.categories.reduce((s, r) => s + lineMonth(r).budget, 0);
     const month = new Date(`${m}-15T12:00`).toLocaleDateString(undefined, { month: 'long' });
     return plan > 0 ? t('frame.budget.sub', { month, spent: usd(spent), plan: usd(plan) }) : t('frame.budget.subNoPlan', { month, spent: usd(spent) });
   },
   tabs: [
+    SPENDING,
     {
-      id: 'spending', table: 'BudgetLines', query: 'budget.lines', icon: 'piggy',
+      id: 'categories', table: 'BudgetLines', query: 'budget.lines', icon: 'piggy',
       fields: [{ col: 'Name', hint: true }, { col: 'PlannedAmount', hint: true }, { col: 'RollsOver', hint: true, table: false }, { col: 'AlertPercent', hint: true, table: false }],
       toForm: (row) => ({ PlannedAmount: Math.abs(row.PlannedAmount ?? 0) }),
       before: (v, row) => {
@@ -130,52 +235,7 @@ export const BUDGET = {
         ];
       },
     },
-    {
-      id: 'tx', table: 'Transactions', query: 'budget.tx', icon: 'receipt',
-      fields: [
-        { col: 'TransactionDate' }, { col: 'Direction', virtual: { type: 'choice', options: ['out', 'in'], required: true }, words: true, table: false },
-        { col: 'Amount' }, { col: 'PayeeName' },
-        { col: 'BudgetLineID', pick: 'budget.lineNames', hint: true, create: { table: 'BudgetLines', col: 'Name', prefix: 'line', extra: { BudgetID: BUDGET_KEY, PlannedAmount: 0 } } },
-        { col: 'AccountID', pick: 'budget.accountNames', hint: true, addOnly: true, create: { table: 'Accounts', col: 'Name', prefix: 'acct', extra: { AccountType: 'Other' } } },
-        { col: 'IsTaxDeductible', hint: true }, { col: 'Notes', table: false }, { col: 'ReceiptURL', hint: true, table: false },
-      ],
-      defaults: (rows) => ({ TransactionDate: today(), Direction: 'out', AccountID: rows[0]?.AccountName ?? null }),
-      toForm: (row) => ({ Direction: 0 > row.Amount ? 'out' : 'in', Amount: Math.abs(row.Amount) }),
-      before: (v, row) => {
-        const a = num(v.Amount);
-        return { ...v, Amount: typeof a === 'number' ? (v.Direction === 'in' ? Math.abs(a) : -Math.abs(a)) : a, ...(row ? {} : { Status: 'Cleared' }) };
-      },
-      first: (v, row, picks) => budgetRow(picks, v.BudgetLineID ?? null),
-      title: (r, typed) => r.PayeeName || typed?.PayeeName || t(0 > r.Amount ? 'frame.budget.moneyOut' : 'frame.budget.moneyIn'),
-      meta: (r) => [amountWords(r.Amount), day(r.TransactionDate), r.AccountName, r.LineName],
-      badges: (r) => [
-        !r.BudgetLineID && 0 > r.Amount && { text: t('frame.budget.unsorted') },
-        r.IsTaxDeductible === 1 && { text: t('frame.budget.deductible'), tone: /** @type {const} */ ('going') },
-      ],
-      text: (r) => r.Notes,
-      stats: (rows) => {
-        const m = thisMonth();
-        const now = rows.filter((r) => r.TransactionDate.startsWith(m));
-        return [
-          { label: t('frame.budget.stat.spent'), value: whole(now.filter((r) => 0 > r.Amount).reduce((s, r) => s + r.Amount, 0)), note: t('frame.budget.stat.thisMonth') },
-          { label: t('frame.budget.stat.in'), value: whole(now.filter((r) => r.Amount > 0).reduce((s, r) => s + r.Amount, 0)), note: t('frame.budget.stat.thisMonth') },
-          { label: t('frame.budget.stat.unsorted'), value: rows.filter((r) => !r.BudgetLineID && 0 > r.Amount).length },
-        ];
-      },
-      tools: [
-        { id: 'import', icon: 'upload', label: 'frame.budget.import', when: () => true, open: () => { importOpen.value = true; } },
-        {
-          id: 'sort', icon: 'sort', label: 'frame.budget.sortByPayee', when: (rows) => sortable(rows).length > 0,
-          run: (rows) => {
-            const s = sortable(rows);
-            lastSorted = s.map((x) => x.r.key);
-            return s.map(({ r, line }) => /** @type {Change} */ ({ o: 'set', t: 'Transactions', k: r.key, v: { BudgetLineID: line } }));
-          },
-          said: () => t('frame.budget.sortedSaid', { n: lastSorted.length }),
-          undo: () => lastSorted.map((k) => /** @type {Change} */ ({ o: 'set', t: 'Transactions', k, v: { BudgetLineID: null } })),
-        },
-      ],
-    },
+    TX,
     {
       id: 'accounts', table: 'Accounts', query: 'budget.accounts', icon: 'bank',
       fields: [

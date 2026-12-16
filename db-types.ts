@@ -283,7 +283,7 @@ export interface BudgetLinesRow {
   UpdatedAt: number;
 }
 
-/** Budgets. A spending plan for a period. Actual spending = Transactions in the same categories and dates. */
+/** Budgets. A spending plan for a period. Actual spending = Transactions in the same categories (or with the line's BudgetLineID) and dates. */
 export interface BudgetsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
@@ -390,7 +390,7 @@ export interface CollectibleItemsRow {
   GradingCompany: string | null;
   Quantity: number;
   StorageLocation: string | null;
-  /** Options: Keeping, For Sale, Listed, Sold, Gifted, Lost. */
+  /** Options: Keeping, Wanted, For Sale, Listed, Sold, Gifted, Lost. Wanted: on the want list, not owned yet. */
   Status: string;
   PhotoURL: string | null;
   Notes: string | null;
@@ -978,6 +978,8 @@ export interface HealthMeasurementsRow {
   MeasuredAt: number;
   /** Links to Appointments. */
   AppointmentID: number | null;
+  /** Ties measurements taken together, e.g. the Systolic and Diastolic rows of one blood pressure reading share a value (any unique text, such as the first row's Key). */
+  ReadingGroupKey: string | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -1905,6 +1907,11 @@ export interface PersonMedicationsRow {
   RefillsRemaining: number | null;
   /** Options: Active, Paused, Stopped. */
   Status: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  LastFilledDate: string | null;
+  /** Days one fill lasts (e.g. 30, 90). */
+  DaysSupply: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. Refill by this date. When LastFilledDate and DaysSupply are set, it's LastFilledDate + DaysSupply. */
   NextRefillDate: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -1993,6 +2000,7 @@ export interface PersonWorksRow {
   IsFavorite: number;
   /** Options: Physical, Digital. */
   OwnedFormat: string | null;
+  /** The same as free text (e.g. Nintendo Switch, Steam Deck), for apps that keep no GamingPlatforms rows. Up to 60 characters. */
   Platform: string | null;
   Review: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -2780,7 +2788,7 @@ export interface SleepLogRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
-  /** Links to People. */
+  /** Links to People. Empty means the app's own user (single-user apps have no People row for "me"). */
   PersonID: number | null;
   /** UTC milliseconds since 1970. */
   SleepStart: number | null;
@@ -3218,6 +3226,7 @@ export interface TransactionsRow {
   PayeePersonID: number | null;
   /** Links to Categories. Empty when split. */
   CategoryID: number | null;
+  /** Links to BudgetLines. For apps whose Categories file something else (feeds, notes): matches the spending to a budget line directly. When set, it wins over CategoryID for budgets. */
   BudgetLineID: number | null;
   /** Links to PersonOrganizations. Income's job. */
   PersonOrganizationID: number | null;
@@ -3538,7 +3547,7 @@ export interface WorkCacheRow {
   FetchedAt: number;
 }
 
-/** WorkCredits. */
+/** WorkCredits. PersonID and OrganizationID are optional: CreditedAs alone names the credit when the app keeps no People or Organizations row for it. */
 export interface WorkCreditsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
@@ -3552,7 +3561,7 @@ export interface WorkCreditsRow {
   /** Options: Actor, Voice Actor, Director, Writer, Producer, Executive Producer, Creator, Showrunner, Cinematographer, Editor, Composer, Author, Illustrator, Translator, Narrator, Primary Artist, Featured Artist, Songwriter, Music Producer, Host, Guest, Comedian, Poet, Game Designer, Other. */
   CreditRole: string;
   BillingOrder: number | null;
-  /** The name the credit shows, when it differs from the person's. */
+  /** The name the credit shows, when it differs from the person's, or the only name when neither ID is set. */
   CreditedAs: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -3621,7 +3630,7 @@ export interface WorkoutsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
-  /** Links to People. */
+  /** Links to People. Empty means the app's own user (single-user apps have no People row for "me"). */
   PersonID: number | null;
   Name: string | null;
   /** Options: Running, Walking, Cycling, Swimming, Strength, Yoga, HIIT, Sports, Other. */

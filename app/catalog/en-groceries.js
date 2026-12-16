@@ -6,7 +6,7 @@ export default {
   'frame.groceries.subEmpty': 'What to buy, what you have, and what to use up soon.',
   'frame.groceries.nToBuy': { zero: 'Nothing to buy.', one: '1 thing to buy.', other: '{n} things to buy.' },
   'frame.groceries.nSoon': { one: '1 to use up soon.', other: '{n} to use up soon.' },
-  'frame.groceries.tab.list': 'Shopping list',
+  'frame.groceries.tab.list': 'List',
   'frame.groceries.tab.pantry': 'Pantry',
   'frame.groceries.add.list': 'Add to the list',
   'frame.groceries.add.pantry': 'Add to the pantry',

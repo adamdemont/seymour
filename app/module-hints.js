@@ -49,6 +49,9 @@ const TRIP = /^(?:(?:a|my|our)\s+)?(?:trip|vacation|getaway|weekend)\s+(?:to|in)
 const TRAVEL = /\b(trip|vacation|itinerary|hotel|airbnb|rental car|check-?in)\b/i;
 const FLIGHT = /^(?:flight\s+)?([a-z\d]{2})\s?(\d{1,4})$/i;
 const PACK = /\bpack(?:ing)?\b/i;
+const PRODUCT = /^(?:https?:\/\/)?[\w.-]+\.[a-z]{2,}\/(?:.*\/)?(?:dp|gp\/product|products?|p|ip|item|itm|shop|buy|sku)(?:[\/.-]|$)|^(?:https?:\/\/)?(?:store|shop)\.[\w.-]+\/\S+/i;
+const TEAM = /\b(nfl|nba|mlb|nhl|mls|wnba|nwsl|team|game schedule|season schedule)\b/i;
+const TEAM_WORDS = /\b(nfl|nba|mlb|nhl|mls|wnba|nwsl|team|(?:game |season )?schedule)\b/gi;
 
 /**
  * The modules that could keep what was typed, best first. Empty when nothing fits: Add's feed
@@ -70,7 +73,9 @@ export function hintsFor(raw) {
   const gh = s.match(GITHUB);
   if (gh && !/\s/.test(s) && !/^\d+\/\d+/.test(s)) out.push({ module: 'updates', tab: 'releases', why: 'releases', values: { address: s } });
   if (STATUS.test(s) && !/\s/.test(s)) out.push({ module: 'updates', tab: 'status', why: 'status', values: { address: s } });
-  if (ZIP.test(s) || (CITY.test(s) && !TRIP.test(s))) out.push({ module: 'weather', tab: null, why: 'place', values: { q: s } });
+  if (ZIP.test(s) || (CITY.test(s) && !TRIP.test(s))) out.push({ module: 'places', tab: null, why: 'place', values: { q: s } });
+  if (PRODUCT.test(s) && !/\s/.test(s)) out.push({ module: 'products', tab: null, why: 'product', values: { link: s } });
+  if (TEAM.test(s)) out.push({ module: 'sports', tab: null, why: 'team', values: { name: s.replace(TEAM_WORDS, '').replace(/\s{2,}/g, ' ').trim() } });
   const isbn = isbnOf(s);
   if (isbn) out.push({ module: 'books', tab: 'toread', why: 'book', values: { Title: isbn } });
   const vaccine = s.match(VACCINE);

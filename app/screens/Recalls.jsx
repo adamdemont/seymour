@@ -9,6 +9,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import * as recalls from '@db/v2/store-recalls.js';
 import * as store from '@db/v2/store.js';
+import { linkRecords } from '@db/v2/store-more.js';
 import { library, useQuery } from '../library.js';
 import { ScreenHead, Empty, ConfirmButton } from '../ui.jsx';
 import { FormSheet, Field } from '../FormSheet.jsx';
@@ -182,7 +183,9 @@ function RecallCard({ r, owner }) {
   const task = () => {
     const what = r.component ?? r.summary ?? t('frame.recalls.aRecall');
     const notes = [r.remedy, r.url].filter(Boolean).join('\n\n');
-    library.change(store.addTask({ title: t('frame.recalls.taskTitle', { name: owner, what: what.length > 80 ? `${what.slice(0, 79)}…` : what }), notes: notes || null, now: Date.now() }).changes);
+    const made = store.addTask({ title: t('frame.recalls.taskTitle', { name: owner, what: what.length > 80 ? `${what.slice(0, 79)}…` : what }), notes: notes || null, now: Date.now() });
+    // Linked back, for Tasks > Modules.
+    library.change([...made.changes, ...linkRecords({ table: 'Tasks', key: made.key }, 'From', { table: 'Recalls', key: r.key }, Date.now(), '/recalls/open').changes]);
     say(t('frame.recalls.taskAdded', { name: owner }));
   };
   const park = r.hazard?.startsWith('PARK');

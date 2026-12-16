@@ -161,6 +161,9 @@ export const TASK_LISTS = /** @type {Record<string, string>} */ ({
   waiting: "t.Status = 'Waiting'",
   doing: "t.Status = 'Doing'",
   fromposts: `${OPEN_T} AND t.FromItemID IS NOT NULL`,
+  // From modules (the prototype's Tasks > Modules): made from a post, a highlight, a source's rule or a module's row (RecordLinks From).
+  modules: `${OPEN_T} AND (t.FromItemID IS NOT NULL OR t.FromHighlightID IS NOT NULL OR t.FromSourceID IS NOT NULL
+    OR EXISTS (SELECT 1 FROM RecordLinks l WHERE l.FromEntityType = 'Tasks' AND l.FromEntityKey = t.Key AND l.RelationType = 'From' AND l.TrashedAt IS NULL))`,
   favorites: `${OPEN_T} AND t.IsFavorite = 1`,
   // Bills (5.3.4): open tasks with an amount.
   bills: `${OPEN_T} AND EXISTS (SELECT 1 FROM TaskAmounts ta WHERE ta.TaskID = t.ID AND ta.Amount IS NOT NULL)`,
@@ -197,7 +200,7 @@ const TASK_ROW = `t.Key AS key, t.Title AS title, t.Status AS status, t.WaitingO
     EXISTS (SELECT 1 FROM TaskDependencies b JOIN Tasks x ON x.ID = b.BlockedByTaskID WHERE b.TaskID = t.ID AND x.TrashedAt IS NULL AND x.Status NOT IN ('Done', 'Dropped')) AS blocked,
     i.Key AS fromKey, i.Name AS fromTitle, lower(i.Section) AS fromSection,
     (SELECT group_concat(g.Name, ', ') FROM TaskTags tt JOIN Tags g ON g.ID = tt.TagID WHERE tt.TaskID = t.ID AND g.TrashedAt IS NULL) AS tags`;
-const TASK_TABLES = ['Tasks', 'Projects', 'Posts', 'TaskTags', 'Tags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits'];
+const TASK_TABLES = ['Tasks', 'Projects', 'Posts', 'TaskTags', 'Tags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'RecordLinks'];
 
 /** A Home widget's filter (1.2.4), as ?1: a category (with its subcategories), a tag or a source; empty = all. */
 const WIDGET_FILTER = `(?1 IS NULL
@@ -1244,9 +1247,24 @@ export const QUERIES = {
   'tasks.counts': {
     sql: () => `SELECT ${Object.entries(TASK_LISTS).filter(([k]) => k !== 'board' && k !== 'dated').map(([k, w]) => `coalesce(sum(CASE WHEN ${w} THEN 1 ELSE 0 END), 0) AS ${k}`).join(', ')}
       FROM Tasks t WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL`,
-    tables: ['Tasks', 'TaskAmounts', 'TaskHabits'],
+    tables: ['Tasks', 'TaskAmounts', 'TaskHabits', 'RecordLinks'],
     bind: (p) => [p.today ?? 0, p.tomorrow ?? 0, p.now ?? Date.now()],
     shape: 'row',
+  },
+  // Tasks > Modules: each open task made from something, with where it came from and the page to go back to
+  // (a row's link keeps its module page in Note: app/AddTask.jsx addTaskFromRecord).
+  'tasks.fromModules': {
+    sql: `SELECT t.Key AS key, t.Title AS title, t.DueAt AS dueAt, t.DueHasTime AS dueHasTime, t.Status AS status, t.RepeatRule AS repeat,
+        l.Note AS linkPath, lower(i.Section) AS itemSection, i.Key AS itemKey, h.ID IS NOT NULL AS fromHighlight, f.Key AS feedKey,
+        coalesce(i.Name, f.Name) AS fromName
+      FROM Tasks t LEFT JOIN Posts i ON i.ID = t.FromItemID LEFT JOIN Highlights h ON h.ID = t.FromHighlightID LEFT JOIN Feeds f ON f.ID = t.FromSourceID
+        LEFT JOIN (SELECT FromEntityKey AS TaskKey, max(Note) AS Note FROM RecordLinks
+          WHERE FromEntityType = 'Tasks' AND RelationType = 'From' AND TrashedAt IS NULL GROUP BY FromEntityKey) l ON l.TaskKey = t.Key
+      WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL AND ${TASK_LISTS.modules}
+      ORDER BY t.DueAt IS NULL, t.DueAt, t.CreatedAt LIMIT 500`,
+    tables: ['Tasks', 'Posts', 'Highlights', 'Feeds', 'RecordLinks'],
+    bind: () => [],
+    shape: 'rows',
   },
   // Bills due (1.1.17; 5.3.4): open tasks with an amount, due before ?1, and the ones that
   // repeat (for what they come to a month), soonest first.
@@ -1571,6 +1589,16 @@ export const QUERIES = {
   'storage.sections': {
     sql: `SELECT lower(Section) AS section, sum(Posts) AS items FROM TotalsSection GROUP BY Section ORDER BY Section`,
     tables: ['TotalsSection'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Podcasts, Downloads (December 16): episodes whose audio this device keeps or is getting,
+  // newest first. A favorite's audio is kept when Settings says so (app/offline.js).
+  'podcasts.downloads': {
+    sql: `SELECT i.Key AS key, i.Name AS title, s.Name AS show, o.Status AS status, o.Bytes AS bytes, o.TotalBytes AS total, o.CompletedAt AS at, o.Error AS error
+      FROM OfflineCopies o JOIN Posts i ON i.ID = o.PostID LEFT JOIN Feeds s ON s.ID = i.FeedID
+      WHERE o.Kind = 'Audio' AND NOT i.InTrash ORDER BY coalesce(o.CompletedAt, o.UpdatedAt) DESC LIMIT 500`,
+    tables: ['OfflineCopies', 'Posts', 'Feeds'],
     bind: () => [],
     shape: 'rows',
   },
@@ -2666,6 +2694,33 @@ export const QUERIES = {
     bind: articleBind,
     shape: 'rows',
   },
+  // Feeds (prototype, December 16): Articles, Forums and Social in one list, newest first.
+  'feeds.totals': {
+    sql: `SELECT (SELECT count(*) FROM Feeds WHERE Section IN ('Articles', 'Forums', 'Social') AND TrashedAt IS NULL) AS sources,
+        (SELECT coalesce(sum(Unread), 0) FROM TotalsSection WHERE Section IN ('Articles', 'Forums', 'Social')) AS unread,
+        (SELECT coalesce(sum(Posts), 0) FROM TotalsSection WHERE Section IN ('Articles', 'Forums', 'Social')) AS posts`,
+    tables: ['Feeds', 'TotalsSection'],
+    bind: () => [],
+    shape: 'row',
+  },
+  'feeds.latest': {
+    sql: `SELECT p.Key AS key, p.Section AS section, p.Name AS title, p.PublishedAt AS at, p.ReadAt AS readAt, p.FavoritedAt AS favoritedAt,
+        s.Name AS source, s.Key AS sourceKey, a.WordCount AS words
+      FROM Posts p LEFT JOIN Feeds s ON s.ID = p.FeedID LEFT JOIN ArticleDetails a ON a.PostID = p.ID
+      WHERE p.Section IN ('Articles', 'Forums', 'Social') AND NOT p.InTrash AND p.MutedAt IS NULL
+        AND (?1 = 0 OR p.IsUnread) AND (?2 IS NULL OR s.Key = ?2)
+      ORDER BY p.PublishedAt DESC LIMIT ?3`,
+    tables: ['Posts', 'Feeds', 'ArticleDetails'],
+    bind: (p) => [p.unread ? 1 : 0, p.source ?? null, Math.min(Number(p.limit) || 100, 500)],
+    shape: 'rows',
+  },
+  'feeds.unreadKeys': {
+    sql: `SELECT p.Key AS key FROM Posts p LEFT JOIN Feeds s ON s.ID = p.FeedID
+      WHERE p.Section IN ('Articles', 'Forums', 'Social') AND p.IsUnread AND (?1 IS NULL OR s.Key = ?1)`,
+    tables: ['Posts', 'Feeds'],
+    bind: (p) => [p.source ?? null],
+    shape: 'rows',
+  },
   // One article for the reader: what it is, its text in all three forms, its source's
   // name and full text choice, and yours for this article.
   'articles.item': {
@@ -2766,6 +2821,47 @@ export const QUERIES = {
     shape: 'rows',
   },
 
+  // Sports (December 16): the teams you follow are calendars (Events sources of the kind Team),
+  // so their games are on your calendar too. Each team with its next and last game.
+  'sports.teams': {
+    sql: `SELECT s.Key AS key, s.Name AS name, s.FeedURL AS url, s.Health AS health, json_extract(s.Options, '$.league') AS league,
+        (SELECT json_object('key', i.Key, 'title', i.Name, 'at', d.StartsAt, 'place', e.Place, 'status', e.Status) FROM EventDates d JOIN Posts i ON i.ID = d.PostID JOIN EventDetails e ON e.PostID = i.ID
+          WHERE i.FeedID = s.ID AND NOT i.InTrash AND d.StartsAt >= ?1 ORDER BY d.StartsAt LIMIT 1) AS next,
+        (SELECT json_object('key', i.Key, 'title', i.Name, 'at', d.StartsAt, 'place', e.Place, 'status', e.Status, 'summary', b.Summary) FROM EventDates d JOIN Posts i ON i.ID = d.PostID
+          JOIN EventDetails e ON e.PostID = i.ID JOIN PostBodies b ON b.PostID = i.ID
+          WHERE i.FeedID = s.ID AND NOT i.InTrash AND d.StartsAt < ?1 ORDER BY d.StartsAt DESC LIMIT 1) AS last,
+        (SELECT count(*) FROM EventDates d JOIN Posts i ON i.ID = d.PostID WHERE i.FeedID = s.ID AND NOT i.InTrash AND d.StartsAt >= ?1 AND d.StartsAt < ?1 + 604800000) AS week
+      FROM Feeds s WHERE s.Section = 'Events' AND s.SourceKind = 'Team' AND s.TrashedAt IS NULL ORDER BY s.Name COLLATE NOCASE`,
+    tables: ['Feeds', 'Posts', 'EventDates', 'EventDetails', 'PostBodies'],
+    bind: (p) => [Number(p.now) || 0],
+    shape: 'rows',
+  },
+  'sports.games': {
+    sql: `SELECT i.Key AS key, i.Name AS title, d.StartsAt AS at, e.IsAllDay AS allDay, e.Place AS place, e.Status AS status, b.Summary AS summary, s.Key AS teamKey, s.Name AS team
+      FROM EventDates d JOIN Posts i ON i.ID = d.PostID JOIN EventDetails e ON e.PostID = i.ID JOIN PostBodies b ON b.PostID = i.ID JOIN Feeds s ON s.ID = i.FeedID
+      WHERE i.Section = 'Events' AND NOT i.InTrash AND s.SourceKind = 'Team' AND s.TrashedAt IS NULL
+        AND (CASE WHEN ?2 THEN d.StartsAt < ?1 AND d.StartsAt >= ?1 - 5184000000 ELSE d.StartsAt >= ?1 END)
+      ORDER BY CASE WHEN ?2 THEN -d.StartsAt ELSE d.StartsAt END LIMIT 200`,
+    tables: ['Feeds', 'Posts', 'EventDates', 'EventDetails', 'PostBodies'],
+    bind: (p) => [Number(p.now) || 0, p.past ? 1 : 0],
+    shape: 'rows',
+  },
+  // Places (December 16): what else in Seymour is at a place, by its places keys (the place's
+  // own and its town's), as kind, key, name and a line: jobs, job searches, work, schools, homes.
+  'places.linked': {
+    sql: `SELECT * FROM (
+        SELECT 'job' AS kind, a.Key AS key, a.JobTitle || coalesce(', ' || a.Company, '') AS name, a.Status AS line, a.UpdatedAt AS at FROM JobApplications a WHERE a.PlaceKey IN (SELECT value FROM json_each(?1))
+        UNION ALL SELECT 'search', s.Key, s.Name, s.Query, s.UpdatedAt FROM JobSearches s WHERE s.PlaceKey IN (SELECT value FROM json_each(?1))
+        UNION ALL SELECT 'work', po.Key, coalesce(po.JobTitle || ', ', '') || o.Name, po.StartDate, po.UpdatedAt FROM PersonOrganizations po JOIN Organizations o ON o.ID = po.OrganizationID
+          WHERE po.TrashedAt IS NULL AND po.PlaceKey IN (SELECT value FROM json_each(?1))
+        UNION ALL SELECT 'school', pe.Key, o.Name, pe.Credential, pe.UpdatedAt FROM PersonEducation pe JOIN Organizations o ON o.ID = pe.OrganizationID
+          WHERE pe.TrashedAt IS NULL AND pe.PlaceKey IN (SELECT value FROM json_each(?1))
+        UNION ALL SELECT 'home', h.Key, h.Name, h.HomeType, h.UpdatedAt FROM Homes h WHERE h.TrashedAt IS NULL AND h.PlaceKey IN (SELECT value FROM json_each(?1))
+      ) ORDER BY at DESC LIMIT 40`,
+    tables: ['JobApplications', 'JobSearches', 'PersonOrganizations', 'PersonEducation', 'Organizations', 'Homes'],
+    bind: (p) => [JSON.stringify((Array.isArray(p.refs) ? p.refs : []).filter((/** @type {unknown} */ r) => typeof r === 'string').slice(0, 4))],
+    shape: 'rows',
+  },
   // My places (December 11): in your order.
   'places.list': {
     sql: `SELECT p.Key AS key, p.Name AS name, p.Label AS label, p.Latitude AS lat, p.Longitude AS lon, p.Country AS country, p.SortOrder AS position,
@@ -2840,6 +2936,20 @@ export const QUERIES = {
       ORDER BY p.EndDate IS NOT NULL, coalesce(p.EndDate, p.ExpectedEndDate) DESC, p.StartDate DESC`,
     tables: ['PersonEducation', 'Organizations'],
     bind: () => [],
+    shape: 'rows',
+  },
+  // Schools, News and Events (December 16): articles, and events not past (?2), from the feeds
+  // you follow on your schools' own sites; ?1 is a JSON list of their hosts ("usf.edu").
+  'schools.posts': {
+    sql: `SELECT DISTINCT i.Key AS key, i.Name AS title, lower(i.Section) AS section, i.PublishedAt AS at, s.Name AS source, h.value AS host,
+        e.StartsAt AS startsAt, e.IsAllDay AS allDay, e.Place AS place
+      FROM json_each(?1) h JOIN Feeds s ON s.TrashedAt IS NULL AND s.Section IN ('Articles', 'Events')
+        AND (instr(lower(coalesce(s.WebsiteURL, '') || ' ' || s.FeedURL), '//' || h.value) > 0 OR instr(lower(coalesce(s.WebsiteURL, '') || ' ' || s.FeedURL), '.' || h.value) > 0)
+      JOIN Posts i ON i.FeedID = s.ID AND NOT i.InTrash LEFT JOIN EventDetails e ON e.PostID = i.ID
+      WHERE i.Section = 'Articles' OR (i.Section = 'Events' AND e.StartsAt >= ?2)
+      ORDER BY i.Section = 'Events', CASE WHEN i.Section = 'Events' THEN e.StartsAt ELSE -i.PublishedAt END LIMIT 300`,
+    tables: ['Feeds', 'Posts', 'EventDetails'],
+    bind: (p) => [JSON.stringify(Array.isArray(p.hosts) ? p.hosts : []), p.since ?? 0],
     shape: 'rows',
   },
   'career.courses': {
@@ -3034,7 +3144,7 @@ export const QUERIES = {
   // diastolic row (<key>:dia) comes with its systolic one.
   'medical.medicines': {
     sql: `SELECT pm.Key AS key, m.Key AS MedicationID, m.Name AS MedicineName, m.GenericName, m.MedicationType, m.Strength,
-        pm.Dosage, pm.Frequency, pm.Instructions, pm.StartDate, pm.EndDate, pm.RefillsRemaining, pm.Status, pm.NextRefillDate,
+        pm.Dosage, pm.Frequency, pm.Instructions, pm.StartDate, pm.EndDate, pm.RefillsRemaining, pm.Status, pm.LastFilledDate, pm.DaysSupply, pm.NextRefillDate,
         (SELECT max(d.TakenAt) FROM MedicationDoses d WHERE d.PersonMedicationID = pm.ID AND d.Status = 'Taken' AND d.TrashedAt IS NULL) AS LastTakenAt
       FROM PersonMedications pm JOIN Medications m ON m.ID = pm.MedicationID
       WHERE pm.TrashedAt IS NULL AND m.TrashedAt IS NULL AND pm.PersonID IS NULL AND pm.PetID IS NULL
@@ -3715,6 +3825,36 @@ export const QUERIES = {
         (SELECT count(*) FROM ProductPrices WHERE ProductID = p.ID) AS priceRows
       FROM Products p ORDER BY Position DESC, CreatedAt DESC`,
     tables: ['Products', 'ProductPrices'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
+  // Shopping, Wishlist (December 16): what's on your Wishlist lists and not yet checked off, and
+  // gift ideas not bought yet, with whom each is for.
+  'products.wishlist': {
+    sql: `SELECT 'list' AS kind, i.Key AS key, i.Text AS name, l.Name AS list, NULL AS person, NULL AS url, NULL AS price, i.Notes AS notes, i.CreatedAt AS createdAt
+      FROM ListItems i JOIN Lists l ON l.ID = i.ListID
+      WHERE l.TrashedAt IS NULL AND l.ListType = 'Wishlist' AND i.TrashedAt IS NULL AND i.IsChecked = 0 AND i.Text IS NOT NULL
+      UNION ALL
+      SELECT 'gift', g.Key, g.Name, NULL, p.Name, g.URL, g.EstimatedPrice, g.Notes, g.CreatedAt
+      FROM GiftIdeas g LEFT JOIN People p ON p.ID = g.ForPersonID WHERE g.TrashedAt IS NULL AND g.Status = 'Idea'
+      ORDER BY createdAt DESC LIMIT 500`,
+    tables: ['Lists', 'ListItems', 'GiftIdeas', 'People'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Shopping, Purchases (December 16): things you own with a purchase date or a warranty (a
+  // bought product becomes one), and your devices, newest bought first.
+  'products.purchases': {
+    sql: `SELECT * FROM (SELECT 'thing' AS kind, g.Key AS key, g.Name AS name, g.PurchaseDate AS purchased, g.PurchasePrice AS price, g.CurrencyCode AS currency, g.WarrantyEndDate AS warranty, NULL AS store
+      FROM Belongings g WHERE g.TrashedAt IS NULL AND (g.PurchaseDate IS NOT NULL OR g.WarrantyEndDate IS NOT NULL)
+      UNION ALL
+      SELECT 'device', i.Key, coalesce(i.Name, o.Name || ' ' || m.Name), i.PurchaseDate, i.PurchasePrice, i.CurrencyCode, i.WarrantyEndDate, v.Name
+      FROM HardwareItems i JOIN HardwareModels m ON m.ID = i.HardwareModelID JOIN Organizations o ON o.ID = m.ManufacturerOrganizationID
+      LEFT JOIN Organizations v ON v.ID = i.VendorOrganizationID
+      WHERE i.TrashedAt IS NULL AND i.Status NOT IN ('Sold', 'Lost') AND (i.PurchaseDate IS NOT NULL OR i.WarrantyEndDate IS NOT NULL)
+      ) ORDER BY purchased IS NULL, purchased DESC, name COLLATE NOCASE LIMIT 500`,
+    tables: ['Belongings', 'HardwareItems', 'HardwareModels', 'Organizations'],
     bind: () => [],
     shape: 'rows',
   },

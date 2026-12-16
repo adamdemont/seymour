@@ -327,3 +327,77 @@ export async function placesOfficials(request, env, ctx, url) {
     return answer({ error: 'unavailable', error_description: "The places data didn't answer." }, 502);
   }
 }
+
+// Places (modules redesign, December 16; prototype "Places"): what commons' places data knows
+// about one of your places, by its places key (postal:US-33901, locality:gn4155995): its
+// county, state, metro area and time zone, its climate (NOAA normals: freeze dates, highs and
+// lows), the congressional districts its ZIP code reaches (commons 1.23.0), and the holidays
+// ahead. The question carries only the place's key. A week in the edge cache: places change
+// with releases, not by the hour. Unknown stays empty.
+const num = (/** @type {unknown} */ v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const mmdd = (/** @type {unknown} */ v) => (typeof v === 'string' && /^\d{2}-\d{2}$/.test(v) ? v : null);
+const placeKeyOk = (/** @type {string} */ k) => /^[a-z]+:[A-Za-z0-9._-]{1,60}$/.test(k);
+
+/** A place's climate from its statistics profile, or null when it has none. @param {any} p */
+export function climateOf(p) {
+  if (!p || typeof p !== 'object') return null;
+  const c = {
+    avgHigh: num(p.AvgHighF), avgLow: num(p.AvgLowF), summerHigh: num(p.SummerHighF), winterLow: num(p.WinterLowF), rain: num(p.AnnualPrecipIn), snow: num(p.AnnualSnowIn),
+    lastFreeze: mmdd(p.LastSpringFreeze), firstFreeze: mmdd(p.FirstFallFreeze), freezeFree: num(p.FreezeFreeDays), from: str(p.ClimateFrom, 120), period: str(p.ClimatePeriod, 20),
+  };
+  return Object.entries(c).some(([k, v]) => v !== null && k !== 'period' && k !== 'from') ? c : null;
+}
+
+/** The answer for a place from its resolve answers (the place, then its ZIP's, its town's), and holidays. @param {any} r @param {any} zipR @param {any} townR @param {any[]} hols @param {number} now */
+export function aboutOf(r, zipR, townR, hols, now) {
+  const p = r?.place ?? {};
+  const parents = r?.parents ?? {};
+  const stateCode = str(parents.state?.Abbreviation, 4) ?? (typeof parents.state?.Code === 'string' ? parents.state.Code.replace(/^[A-Z]{2}-/, '').slice(0, 4) : null);
+  const zip = r?.type === 'PostalCode' ? str(p.Code, 10) : str(r?.defaultPostalCode, 10);
+  const districts = (zipR ?? r)?.congressionalDistricts;
+  const today = new Date(now).toISOString().slice(0, 10);
+  const until = new Date(now + 366 * 86_400_000).toISOString().slice(0, 10);
+  return {
+    ref: str(r?.key, 80), type: str(r?.type, 20), name: str(p.Name ?? p.DisplayName ?? p.Code, 120), zip,
+    town: r?.type === 'Locality' ? str(p.Name, 120) : str(parents.locality?.Name, 120), townKey: r?.type === 'Locality' ? str(r.key, 80) : str(parents.locality?.Key, 80),
+    county: str(parents.county?.FullName ?? parents.county?.Name, 120), state: stateCode ? { code: stateCode, name: str(parents.state?.Name, 80) } : null,
+    country: str(parents.country?.Code, 2), metro: str(r?.metroArea?.Name ?? r?.metroArea?.DisplayName, 160), timeZone: str(r?.timeZone, 60),
+    climate: climateOf(r?.profile) ?? climateOf(townR?.profile),
+    districts: (Array.isArray(districts) ? districts : []).map((d) => ({ shortName: str(d?.shortName, 12), name: str(d?.name, 120), share: num(d?.share), isPrimary: Boolean(d?.isPrimary) })).filter((d) => d.shortName).slice(0, 4),
+    holidays: (Array.isArray(hols) ? hols : [])
+      .filter((h) => typeof h?.date === 'string' && (!h.state || h.state === stateCode) && (h.observed ?? h.date) >= today && (h.observed ?? h.date) <= until)
+      .map((h) => ({ name: str(h.name, 120), date: str(h.date, 10), observed: str(h.observed, 10), type: str(h.type, 40), state: str(h.state, 4) }))
+      .filter((h) => h.name).slice(0, 24),
+    credit: 'GeoNames (CC BY 4.0), US Census, NOAA climate normals and @unitedstates (CC0), through commons places data',
+  };
+}
+
+export async function placesAbout(request, env, ctx, url) {
+  const ref = (url.searchParams.get('ref') || '').trim();
+  if (!placeKeyOk(ref)) return answer({ error: 'invalid_request', error_description: 'Send a places key as ref, like postal:US-33901.' }, 400);
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const key = new Request(`${url.origin}/api/svc/places/about?v=1&ref=${encodeURIComponent(ref)}`);
+  const kept = cache ? await cache.match(key) : null;
+  if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
+  try {
+    const first = await commonsAsk(env, '/places/resolve', { method: 'POST', body: JSON.stringify({ refs: [ref] }) });
+    const r = first?.[ref];
+    if (!r) return answer({ error: 'not_found', error_description: 'No place by that key.' }, 404);
+    const more = [];
+    const zip = r.type === 'Locality' && typeof r.defaultPostalCode === 'string' && /^\d{5}$/.test(r.defaultPostalCode) && r.parents?.country?.Code === 'US' ? r.defaultPostalCode : null;
+    const town = r.type === 'PostalCode' && typeof r.parents?.locality?.Key === 'string' ? r.parents.locality.Key : null;
+    if (zip) more.push(zip);
+    if (town && !r.profile) more.push(town);
+    const second = more.length ? await commonsAsk(env, '/places/resolve', { method: 'POST', body: JSON.stringify({ refs: more }) }).catch(() => ({})) : {};
+    const cc = typeof r.parents?.country?.Code === 'string' ? r.parents.country.Code : (r.type === 'Country' ? r.place?.Code : null);
+    const year = new Date().getUTCFullYear();
+    const hols = cc && /^[A-Z]{2}$/.test(cc)
+      ? (await Promise.all([year, year + 1].map((y) => commonsAsk(env, `/places/holidays?country=${cc}&year=${y}`).catch(() => [])))).flat()
+      : [];
+    const body = aboutOf(r, zip ? second?.[zip] : null, town ? second?.[town] : null, hols, Date.now());
+    if (cache) ctx?.waitUntil?.(cache.put(key, answer(body, 200, `public, max-age=${7 * 86_400}`)));
+    return answer(body);
+  } catch {
+    return answer({ error: 'unavailable', error_description: "The places data didn't answer." }, 502);
+  }
+}

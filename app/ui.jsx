@@ -4,20 +4,32 @@
 
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
-import { href } from './router.js';
+import { href, route } from './router.js';
 import { Icon } from './Icon.jsx';
+import { topOfSection } from './modules/registry.js';
+import { HubTabs } from './hub-tabs.jsx';
 
-/** @param {{ title: string, sub?: string, actions?: import('preact').ComponentChildren }} props */
+/** The module group a screen is in, from its address (the prototype's crumb above each module's title). */
+function groupHere() {
+  const first = route.value.path.split('/')[1] ?? '';
+  const id = first === 'queue' || first === 'player' ? 'podcasts' : first;
+  return topOfSection(id)?.group ?? null;
+}
+
+/** A screen's head; a hub's view also gets its module's tabs under it (app/hub-tabs.jsx). @param {{ title: string, sub?: string, actions?: import('preact').ComponentChildren }} props */
 export function ScreenHead({ title, sub, actions }) {
-  return (
-    <div class="fr-head">
+  const g = groupHere();
+  return (<>
+    <div class={`fr-head ${g ? `fr-g-${g}` : ''}`}>
       <div>
+        {g && <p class="fr-crumb"><span class="fr-modbadge"><span class="fr-modbadge__dot" aria-hidden="true" />{t(`frame.group.${g}`)}</span></p>}
         <h1 class="fr-head__title" id="fr-title" tabIndex={-1}>{title}</h1>
         {sub && <p class="fr-head__sub">{sub}</p>}
       </div>
       {actions && <div class="fr-toolbar">{actions}</div>}
     </div>
-  );
+    <HubTabs path={route.value.path} />
+  </>);
 }
 
 /** @param {{ title: string, text?: string, children?: import('preact').ComponentChildren }} props */

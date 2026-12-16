@@ -11,6 +11,9 @@
 //   Modules screen as coming, never in the panel.
 // - commons: the commons tables it keeps its data in, shown in About this module.
 // - needs: outside services it reads, and what they cost Seymour (all free so far).
+// - partOf: a view inside another module (Articles, Forums and Social are Feeds' views; Videos
+//   is Podcasts', Projects is Tasks', Saved is Feeds'): it has its own screens and switch,
+//   but the panel, Modules and Today show the module it's part of (prototype, December 16).
 // - plus: the income plan's flag (M15); every module is free.
 // - private: it keeps health, money or identity details; while one is on and no passcode is
 //   set, Modules suggests one (Settings, Privacy) so Seymour locks when you step away.
@@ -23,7 +26,7 @@ export const GROUPS = /** @type {const} */ (['career', 'education', 'entertainme
 
 /** @typedef {typeof GROUPS[number]} Group */
 /**
- * @typedef {{ id: string, group: Group, section?: string, commons?: string[], needs?: string[], plus?: boolean, private?: boolean }} Module
+ * @typedef {{ id: string, group: Group, section?: string, partOf?: string, commons?: string[], needs?: string[], plus?: boolean, private?: boolean }} Module
  */
 
 /**
@@ -42,38 +45,39 @@ export const MODULES = [
   { id: 'games', group: 'entertainment', section: 'games', commons: ['Works', 'PersonWorks'] },
   { id: 'music', group: 'entertainment', section: 'music', commons: ['Interests', 'Works', 'WorkCredits', 'PersonWorks'], needs: ['musicBrainz'] },
   { id: 'podcasts', group: 'entertainment', section: 'podcasts', commons: ['Feeds', 'Posts', 'PodcastEpisodeDetails'], needs: ['podcastIndex'] },
-  { id: 'videos', group: 'entertainment', section: 'videos', commons: ['Feeds', 'Posts'], needs: ['youtube'] },
-  { id: 'sports', group: 'entertainment', commons: ['SportsTeams', 'SportsSeasons'], needs: ['calendars'] },
+  { id: 'videos', group: 'entertainment', section: 'videos', partOf: 'podcasts', commons: ['Feeds', 'Posts'], needs: ['youtube'] },
+  { id: 'sports', group: 'entertainment', section: 'sports', commons: ['SportsTeams', 'SportsSeasons'], needs: ['calendars'] },
   { id: 'watchlist', group: 'entertainment', section: 'watchlist', commons: ['Works', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability'], needs: ['tvmaze', 'wikidata'] },
   { id: 'bills', group: 'finances', section: 'bills', commons: ['ServiceSubscriptions', 'RecurringTransactions'] },
   { id: 'money', group: 'finances', section: 'budget', private: true, commons: ['Accounts', 'Transactions', 'Budgets', 'BudgetLines'] },
   { id: 'products', group: 'finances', section: 'products', commons: ['Products', 'ProductPrices', 'Orders', 'OrderItems'], needs: ['storePages'] },
   { id: 'taxes', group: 'finances', section: 'taxes', private: true, commons: ['TaxDocuments', 'TaxReturns'] },
   { id: 'pantry', group: 'food', section: 'groceries', commons: ['ShoppingLists', 'ShoppingListItems', 'PantryItems'] },
-  { id: 'food', group: 'food', section: 'meals', commons: ['FoodLog'] },
+  { id: 'food', group: 'food', section: 'meals', private: true, commons: ['FoodLog'] },
   { id: 'recipes', group: 'food', section: 'recipes', commons: ['Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals'] },
   { id: 'civic', group: 'government', section: 'civic', needs: ['places'] },
   { id: 'expirations', group: 'government', section: 'documents', private: true, commons: ['PersonDocuments'] },
   { id: 'recalls', group: 'government', section: 'recalls', commons: ['Recalls', 'Belongings', 'Brands', 'Vehicles'], needs: ['recalls'] },
-  { id: 'fitness', group: 'health', section: 'fitness', commons: ['Workouts', 'SleepLog'] },
+  { id: 'fitness', group: 'health', section: 'fitness', private: true, commons: ['Workouts', 'SleepLog'] },
   { id: 'health', group: 'health', section: 'medical', private: true, commons: ['Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'Appointments', 'HealthMeasurements'] },
   { id: 'collections', group: 'home', section: 'collections', commons: ['Collections', 'CollectibleItems'] },
   { id: 'garden', group: 'home', section: 'garden', commons: ['Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs'] },
   { id: 'homeCare', group: 'home', section: 'maintenance', commons: ['Homes', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs'] },
   { id: 'pets', group: 'home', section: 'pets', commons: ['Pets', 'Vaccinations', 'Appointments'] },
-  { id: 'placePages', group: 'local', commons: ['SavedPlaces'], needs: ['places'] },
+  { id: 'placePages', group: 'local', section: 'places', commons: ['SavedPlaces'], needs: ['places'] },
   { id: 'weather', group: 'local', section: 'weather', commons: ['SavedPlaces', 'WeatherForecasts', 'WeatherAlerts'], needs: ['metNorway', 'nws'] },
-  { id: 'articles', group: 'news', section: 'articles', commons: ['Feeds', 'Posts'], needs: ['feeds'] },
-  { id: 'forums', group: 'news', section: 'forums', commons: ['Feeds', 'Posts'], needs: ['forums'] },
-  { id: 'social', group: 'news', section: 'social', commons: ['Feeds', 'Posts'], needs: ['social'] },
+  { id: 'feeds', group: 'news', section: 'feeds', commons: ['Feeds', 'Posts', 'PostTags', 'Highlights'], needs: ['feeds'] },
+  { id: 'articles', group: 'news', section: 'articles', partOf: 'feeds', commons: ['Feeds', 'Posts'], needs: ['feeds'] },
+  { id: 'forums', group: 'news', section: 'forums', partOf: 'feeds', commons: ['Feeds', 'Posts'], needs: ['forums'] },
+  { id: 'social', group: 'news', section: 'social', partOf: 'feeds', commons: ['Feeds', 'Posts'], needs: ['social'] },
   { id: 'keepInTouch', group: 'personal', section: 'contacts', commons: ['Contacts', 'PersonRelationships', 'Interactions'] },
   { id: 'gifts', group: 'personal', section: 'gifts', commons: ['Occasions', 'GiftIdeas', 'Gifts'] },
   { id: 'journal', group: 'personal', section: 'journal', commons: ['JournalEntries', 'MoodLog'] },
   { id: 'events', group: 'planning', section: 'events', commons: ['Events', 'CalendarEvents'], needs: ['calendars'] },
   { id: 'lists', group: 'planning', section: 'lists', commons: ['Lists', 'ListItems'] },
   { id: 'notes', group: 'planning', section: 'notebook', commons: ['Notes', 'RecordLinks'] },
-  { id: 'projects', group: 'planning', section: 'projects', commons: ['Projects', 'Goals'] },
-  { id: 'saved', group: 'planning', section: 'saved', commons: ['Highlights', 'SavedViews'] },
+  { id: 'projects', group: 'planning', section: 'projects', partOf: 'tasks', commons: ['Projects', 'Goals'] },
+  { id: 'saved', group: 'news', section: 'saved', partOf: 'feeds', commons: ['Highlights', 'SavedViews'] },
   { id: 'tasks', group: 'planning', section: 'tasks', commons: ['Tasks', 'TaskTemplates', 'Habits'] },
   { id: 'myTech', group: 'technology', section: 'devices', commons: ['HardwareItems', 'HardwareModels', 'OnlineAccounts'] },
   { id: 'releases', group: 'technology', section: 'updates', commons: ['Feeds', 'Posts'], needs: ['feeds'] },
@@ -91,5 +95,17 @@ export const isBuilt = (m) => Boolean(m.section);
 /** The module a section is, for its group. @param {string} section */
 export const moduleOfSection = (section) => MODULES.find((m) => m.section === section) ?? null;
 
-/** The modules in a group, built ones first, each in the registry's order. @param {Group} group */
-export const inGroup = (group) => MODULES.filter((m) => m.group === group).sort((a, b) => Number(isBuilt(b)) - Number(isBuilt(a)));
+/** The modules in a group, built ones first, each in the registry's order; views inside another module aren't modules of their own. @param {Group} group */
+export const inGroup = (group) => MODULES.filter((m) => m.group === group && !m.partOf).sort((a, b) => Number(isBuilt(b)) - Number(isBuilt(a)));
+
+/** The modules you see (the panel, Modules, Today): every one that isn't a view inside another. */
+export const TOP = MODULES.filter((m) => !m.partOf);
+
+/** A module's sections: its own and its views' (Feeds is Articles, Forums, Social and Saved too). @param {Module} m */
+export const sectionsOf = (m) => [m.section, ...MODULES.filter((x) => x.partOf === m.id).map((x) => x.section)].filter((x) => typeof x === 'string');
+
+/** The module the panel lights for a section: the one it's part of, or its own. @param {string} section */
+export const topOfSection = (section) => {
+  const m = moduleOfSection(section);
+  return m?.partOf ? MODULE[m.partOf] ?? m : m;
+};

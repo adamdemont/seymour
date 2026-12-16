@@ -26,7 +26,7 @@ import '../weather.css';
 /** @typedef {{ id: string, event: string, severity: string, urgency: string | null, headline: string | null, description: string | null, instruction: string | null, area: string | null, sender: string | null, onset: number | null, ends: number | null }} Alert */
 
 /** A relay service, asked as this device, never with cookies. @param {string} path */
-async function svc(path) {
+export async function svc(path) {
   const r = await fetch(path, { credentials: 'omit', headers: { accept: 'application/json', 'x-seymour-device': library.info?.deviceId ?? '' } });
   if (!r.ok) throw new Error(String(r.status));
   return r.json();
@@ -65,6 +65,7 @@ export function WeatherScreen() {
   }, [places === null, ready, asked]);
   if (places === null || !ready || !watchWords) return <div class="fr-screen fr-wx" />;
   const first = places.find((p) => p.key === pref('weather.place')) ?? places[0];
+  const onAlerts = route.value.path === '/weather/alerts';
   const wanted = route.value.params.id;
   const place = (wanted && places.find((p) => p.key === wanted)) || first;
   const title = t('frame.section.weather');
@@ -85,8 +86,8 @@ export function WeatherScreen() {
   );
   return (
     <div class="fr-screen fr-wx">
-      <ScreenHead title={title} sub={place?.label ?? undefined} actions={actions} />
-      {places.length > 1 && (
+      <ScreenHead title={title} sub={onAlerts ? t('frame.wx.allAlertsSub') : place?.label ?? undefined} actions={actions} />
+      {!onAlerts && places.length > 1 && (
         <nav class="fr-toolbar fr-chips fr-wx__places" aria-label={t('frame.wx.places')}>
           {places.map((p) => (
             <a key={p.key} class={`fr-chip ${p.key === place?.key ? 'is-on' : ''}`} href={href(`/weather/${p.key}`)} aria-current={p.key === place?.key ? 'page' : undefined}>{p.name}</a>
@@ -95,7 +96,58 @@ export function WeatherScreen() {
       )}
       {adding && <FindPlace key={typed} count={places.length} start={typed} onDone={(key) => { setAdding(false); setTyped(''); navigate(`/weather/${key}`); }} onCancel={() => { setAdding(false); setTyped(''); }} />}
       {managing && <ManagePlaces places={places} first={first?.key ?? null} />}
-      {place && <Forecast key={place.key} place={place} />}
+      {onAlerts && <AllAlerts places={places} />}
+      {!onAlerts && place && <Forecast key={place.key} place={place} />}
+    </div>
+  );
+}
+
+/**
+ * Alerts (prototype Weather, Alerts): the National Weather Service's warnings for every place
+ * you keep in the United States, one place after another, then the places with none. Asked
+ * through the relay with each place rounded to about a kilometer, as its own page asks.
+ * @param {{ places: Place[] }} props
+ */
+function AllAlerts({ places }) {
+  const us = places.filter((p) => p.country === 'US');
+  const [got, setGot] = useState(/** @type {Record<string, Alert[] | 'failed'>} */ ({}));
+  const [tries, setTries] = useState(0);
+  useEffect(() => {
+    let live = true;
+    for (const p of us) {
+      once(`/api/svc/weather/alerts?lat=${p.lat.toFixed(2)}&lon=${p.lon.toFixed(2)}`, 5 * 60_000)
+        .then((/** @type {any} */ r) => { if (live) setGot((g) => ({ ...g, [p.key]: Array.isArray(r?.alerts) ? r.alerts : [] })); })
+        .catch(() => { if (live) setGot((g) => ({ ...g, [p.key]: 'failed' })); });
+    }
+    return () => { live = false; };
+  }, [us.map((p) => p.key).join(' '), tries]);
+  const locale = getFormatLocale();
+  if (!us.length) return <Empty title={t('frame.wx.allAlerts.noUS.title')} text={t('frame.wx.allAlerts.noUS.text')} />;
+  const loading = us.some((p) => !(p.key in got));
+  const warned = us.filter((p) => Array.isArray(got[p.key]) && /** @type {Alert[]} */ (got[p.key]).length > 0);
+  const calm = us.filter((p) => Array.isArray(got[p.key]) && !/** @type {Alert[]} */ (got[p.key]).length);
+  const failed = us.filter((p) => got[p.key] === 'failed');
+  return (
+    <div class="fr-wx__body fr-wx__all">
+      {warned.map((p) => {
+        const offset = offsetFor(p.lon);
+        const time = (/** @type {number} */ at, /** @type {Intl.DateTimeFormatOptions} */ o) => new Intl.DateTimeFormat(locale, { ...o, timeZone: 'UTC' }).format(new Date(at + offset));
+        return (
+          <section key={p.key} class="fr-setcard fr-wx__place" aria-labelledby={`wx-a-${p.key}`}>
+            <h2 class="fr-setcard__title" id={`wx-a-${p.key}`}><a href={href(`/weather/${p.key}`)}>{p.name}</a>{p.label && <span class="fr-hint"> · {p.label}</span>}</h2>
+            <Warnings alerts={/** @type {Alert[]} */ (got[p.key])} failed={false} time={time} titled={false} />
+          </section>
+        );
+      })}
+      {loading && <p class="fr-muted" role="status">{t('frame.wx.allAlerts.loading')}</p>}
+      {!loading && !warned.length && !failed.length && <p class="fr-wx__calm fr-hint" role="status">{t('frame.wx.allAlerts.none', { n: calm.length })}</p>}
+      {warned.length > 0 && calm.length > 0 && <p class="fr-hint fr-wx__calm">{t('frame.wx.allAlerts.calm', { places: calm.map((p) => p.name).join(', ') })}</p>}
+      {failed.length > 0 && (
+        <p class="fr-wx__note" role="status">{t('frame.wx.allAlerts.failed', { places: failed.map((p) => p.name).join(', ') })}{' '}
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { failed.forEach((p) => kept.delete(`/api/svc/weather/alerts?lat=${p.lat.toFixed(2)}&lon=${p.lon.toFixed(2)}`)); setGot({}); setTries(tries + 1); }}>{t('frame.wx.retry')}</button></p>
+      )}
+      {us.length !== places.length && <p class="fr-hint">{t('frame.wx.allAlerts.onlyUS')}</p>}
+      <p class="fr-hint">{t('frame.wx.allAlerts.credit')}</p>
     </div>
   );
 }
@@ -103,9 +155,10 @@ export function WeatherScreen() {
 /**
  * Finding a place: words or a ZIP code, or this device's location when asked; the one
  * picked goes into My places under its town's name.
- * @param {{ count: number, start?: string, onDone: (key: string) => void, onCancel?: () => void }} props
+ * nameAs: what to call the place picked (Home, in first-run setup), instead of its town's name.
+ * @param {{ count: number, start?: string, onDone: (key: string) => void, onCancel?: () => void, nameAs?: string }} props
  */
-function FindPlace({ count, start = '', onDone, onCancel }) {
+export function FindPlace({ count, start = '', onDone, onCancel, nameAs = '' }) {
   const [q, setQ] = useState(start);
   const [found, setFound] = useState(/** @type {Found[] | null} */ (null));
   const [note, setNote] = useState('');
@@ -113,7 +166,7 @@ function FindPlace({ count, start = '', onDone, onCancel }) {
   const [credit, setCredit] = useState('');
   const input = useRef(/** @type {HTMLInputElement | null} */ (null));
   useEffect(() => { input.current?.focus(); }, []);
-  const add = (/** @type {Found} */ f, name = f.name) => {
+  const add = (/** @type {Found} */ f, name = nameAs || f.name) => {
     const { key, changes } = store.addPlace({ name, label: f.label, lat: f.lat, lon: f.lon, country: f.country, ref: f.ref ?? null, position: count, now: Date.now() });
     library.change(changes);
     say(t('frame.wx.added', { place: name }));
@@ -133,6 +186,9 @@ function FindPlace({ count, start = '', onDone, onCancel }) {
     } catch { setNote(t('frame.wx.find.failed')); }
     setBusy(false);
   };
+  // Opened with words already typed (Follow anything): found at once, nothing to press.
+  const form = useRef(/** @type {HTMLFormElement | null} */ (null));
+  useEffect(() => { if (start.trim()) form.current?.requestSubmit(); }, []);
   const here = () => {
     if (!navigator.geolocation) { setNote(t('frame.wx.here.denied')); return; }
     setBusy(true); setNote('');
@@ -151,7 +207,7 @@ function FindPlace({ count, start = '', onDone, onCancel }) {
   return (
     <section class="fr-setcard fr-wx__find" aria-labelledby="wx-find">
       <h2 class="fr-setcard__title" id="wx-find">{t('frame.wx.add')}</h2>
-      <form class="fr-toolbar" onSubmit={search} role="search">
+      <form ref={form} class="fr-toolbar" onSubmit={search} role="search">
         <label class="sy-visually-hidden" for="wx-q">{t('frame.wx.find.label')}</label>
         <input id="wx-q" ref={input} class="fr-input fr-wx__q" type="search" autoComplete="off" enterKeyHint="search" value={q}
           placeholder={t('frame.wx.find.placeholder')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
@@ -237,7 +293,7 @@ function once(path, ms) {
 }
 
 /** One place's weather. @param {{ place: Place }} props */
-function Forecast({ place }) {
+export function Forecast({ place }) {
   useEffect(() => { fillPlaceKey(place); }, [place.key]);
   const [series, setSeries] = useState(/** @type {FullPoint[] | null} */ (null));
   const [alerts, setAlerts] = useState(/** @type {Alert[] | null} */ (null));
@@ -343,16 +399,16 @@ function Forecast({ place }) {
 
 /**
  * The Weather Service's warnings, worst first: what, how bad, until when, and what to do.
- * @param {{ alerts: Alert[] | null, failed: boolean, time: (at: number, o: Intl.DateTimeFormatOptions) => string }} props
+ * @param {{ alerts: Alert[] | null, failed: boolean, time: (at: number, o: Intl.DateTimeFormatOptions) => string, titled?: boolean }} props
  */
-function Warnings({ alerts, failed, time }) {
+function Warnings({ alerts, failed, time, titled = true }) {
   if (failed && !alerts) return <p class="fr-wx__note" role="status">{t('frame.wx.alerts.failed')}</p>;
   if (!alerts) return null;
   if (!alerts.length) return <p class="fr-hint fr-wx__calm">{t('frame.wx.alerts.none')}</p>;
   const when = (/** @type {number} */ at) => time(at, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
   return (
-    <section class="fr-wx__alerts" aria-labelledby="wx-alerts">
-      <h2 class="fr-setcard__title" id="wx-alerts">{t('frame.wx.alerts')}</h2>
+    <section class="fr-wx__alerts" aria-labelledby={titled ? 'wx-alerts' : undefined} aria-label={titled ? undefined : t('frame.wx.alerts')}>
+      {titled && <h2 class="fr-setcard__title" id="wx-alerts">{t('frame.wx.alerts')}</h2>}
       {alerts.map((a) => (
         <article key={a.id} class={`fr-wx__alert is-${a.severity.toLowerCase()}`}>
           <h3 class="fr-wx__aname"><Icon name="warn" />{a.event} <span class="fr-chip fr-chip--static">{t(`frame.wx.alert.sev.${a.severity}`)}</span></h3>

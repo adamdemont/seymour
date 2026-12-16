@@ -10,6 +10,7 @@ import { t, getFormatLocale } from '@core/catalog.js';
 import * as store from '@db/v2/store-more.js';
 import { library, useQuery } from '../library.js';
 import { route, navigate, href } from '../router.js';
+import { ModuleTabs } from '../ModuleTabs.jsx';
 import { ScreenHead, Empty, ConfirmButton } from '../ui.jsx';
 import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
@@ -40,18 +41,60 @@ export function JobsScreen() {
   const tracked = /** @type {Tracked[] | null} */ (useQuery('jobs.tracked').result.value ?? null);
   if (!ready || boards === null || tracked === null) return <div class="fr-screen fr-jobs" />;
   const id = route.value.params.id ?? '';
-  const tab = id === 'tracker' || tracked.some((j) => j.key === id) ? 'tracker' : 'find';
+  const tab = id === 'tracker' || tracked.some((j) => j.key === id) ? 'applications' : id === 'organizations' || id === 'searches' ? id : 'openings';
   const active = tracked.filter((j) => ACTIVE.includes(j.stage)).length;
   return (
     <div class="fr-screen fr-jobs">
       <ScreenHead title={t('frame.section.jobs')} sub={t('frame.jobs.sub')} />
-      <nav class="fr-toolbar fr-chips" aria-label={t('frame.jobs.tabs')}>
-        <a class={`fr-chip ${tab === 'find' ? 'is-on' : ''}`} href={href('/jobs')} aria-current={tab === 'find' ? 'page' : undefined}>{t('frame.jobs.find')}</a>
-        <a class={`fr-chip ${tab === 'tracker' ? 'is-on' : ''}`} href={href('/jobs/tracker')} aria-current={tab === 'tracker' ? 'page' : undefined}>
-          {t('frame.jobs.tracker')}{active ? <span class="fr-jobs__count">{active}</span> : null}
-        </a>
-      </nav>
-      {tab === 'find' ? <Find boards={boards} tracked={tracked} /> : <Tracker tracked={tracked} open={id !== 'tracker' ? id : null} />}
+      <ModuleTabs base="/jobs" module="jobs" label={t('frame.section.jobs')} current={tab}
+        tabs={[{ id: 'applications', label: t('frame.jobs.tab.applications'), n: active, to: '/jobs/tracker' }, { id: 'openings', label: t('frame.jobs.tab.openings'), to: '/jobs' },
+          { id: 'organizations', label: t('frame.jobs.tab.organizations'), n: boards.length, to: '/jobs/organizations' }, { id: 'searches', label: t('frame.jobs.tab.searches'), to: '/jobs/searches' }]} />
+      {tab === 'openings' ? <Find boards={boards} tracked={tracked} />
+        : tab === 'organizations' ? <Organizations boards={boards} />
+        : tab === 'searches' ? <SearchesTab />
+        : <Tracker tracked={tracked} open={id !== 'tracker' ? id : null} />}
+    </div>
+  );
+}
+
+/** A saved search chosen on Searches, for Openings to start with. */
+let startWith = /** @type {Search | null} */ (null);
+
+/** Organizations: the companies whose job boards you follow, renamed or unfollowed; follow another. @param {{ boards: Board[] }} props */
+function Organizations({ boards }) {
+  const [following, setFollowing] = useState(false);
+  if (!boards.length) {
+    return (
+      <>
+        <Empty title={t('frame.jobs.empty.title')} text={t('frame.jobs.empty.text')} />
+        <Follow boards={boards} onDone={() => {}} />
+      </>
+    );
+  }
+  return (
+    <>
+      <div class="fr-toolbar">
+        <button type="button" class="fr-btn" aria-expanded={following} onClick={() => setFollowing(!following)}><Icon name="plus" />{t('frame.jobs.follow')}</button>
+      </div>
+      {following && <Follow boards={boards} onDone={() => setFollowing(false)} onCancel={() => setFollowing(false)} />}
+      <Manage boards={boards} />
+    </>
+  );
+}
+
+/** Searches: the ones you watch, what's new in each, and notices. @returns {import('preact').JSX.Element} */
+function SearchesTab() {
+  const searches = /** @type {Search[] | undefined} */ (useQuery('jobs.searches').result.value);
+  const [perm, setPerm] = useState(permission());
+  if (!searches) return <div aria-busy="true" />;
+  if (!searches.length) return <Empty title={t('frame.jobs.searchesEmpty.title')} text={t('frame.jobs.searchesEmpty.text')}><a class="fr-btn fr-btn--primary" href={href('/jobs')}>{t('frame.jobs.tab.openings')}</a></Empty>;
+  return (
+    <div class="fr-setcard fr-jobs__watch">
+      {perm === 'default' && (
+        <p class="fr-toolbar"><span>{t('frame.jobs.allowText')}</span>
+          <button type="button" class="fr-btn fr-btn--primary" onClick={async () => setPerm(await allow())}>{t('frame.jobs.allow')}</button></p>
+      )}
+      <Searches searches={searches} onApply={(s) => { startWith = s; navigate('/jobs'); }} />
     </div>
   );
 }
@@ -60,15 +103,15 @@ export function JobsScreen() {
 
 /** @param {{ boards: Board[], tracked: Tracked[] }} props */
 function Find({ boards, tracked }) {
+  const first = useMemo(() => { const x = startWith ? json(startWith.query, {}) : {}; startWith = null; return x; }, []);
   const [following, setFollowing] = useState(false);
-  const [managing, setManaging] = useState(false);
   const [jobs, setJobs] = useState(/** @type {Job[] | null} */ (null));
   const [failed, setFailed] = useState(/** @type {string[]} */ ([]));
-  const [q, setQ] = useState('');
-  const [where, setWhere] = useState('');
-  const [remote, setRemote] = useState(false);
+  const [q, setQ] = useState(String(first.q ?? ''));
+  const [where, setWhere] = useState(String(first.where ?? ''));
+  const [remote, setRemote] = useState(!!first.remote);
   const [days, setDays] = useState(0);
-  const [board, setBoard] = useState('');
+  const [board, setBoard] = useState(String(first.board ?? ''));
   const [shown, setShown] = useState(50);
   const [perm, setPerm] = useState(permission());
   const seen = useMemo(() => Number(localStorage.getItem(SEEN)) || 0, []);
@@ -99,8 +142,8 @@ function Find({ boards, tracked }) {
   };
   const actions = (
     <div class="fr-toolbar">
-      <button type="button" class="fr-btn" aria-expanded={following} onClick={() => { setFollowing(!following); setManaging(false); }}><Icon name="plus" />{t('frame.jobs.follow')}</button>
-      {boards.length > 0 && <button type="button" class="fr-btn" aria-expanded={managing} onClick={() => { setManaging(!managing); setFollowing(false); }}>{t('frame.jobs.manage')}</button>}
+      <button type="button" class="fr-btn" aria-expanded={following} onClick={() => setFollowing(!following)}><Icon name="plus" />{t('frame.jobs.follow')}</button>
+      {boards.length > 0 && <a class="fr-btn" href={href('/jobs/organizations')}>{t('frame.jobs.manage')}</a>}
     </div>
   );
   if (!boards.length) {
@@ -115,7 +158,6 @@ function Find({ boards, tracked }) {
     <>
       {actions}
       {following && <Follow boards={boards} onDone={() => setFollowing(false)} onCancel={() => setFollowing(false)} />}
-      {managing && <Manage boards={boards} />}
       <form class="fr-setcard fr-jobs__filters" role="search" onSubmit={(e) => e.preventDefault()}>
         <div class="fr-jobs__row">
           <label class="fr-jobs__field">

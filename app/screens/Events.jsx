@@ -11,7 +11,7 @@ import { parseQuery, ftsQuery } from '@db/v2/search.js';
 import { useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { colHead, orderedCols, shownWith } from '../col-menu.js';
-import { href } from '../router.js';
+import { href, route, navigate } from '../router.js';
 import { useSourceLink } from '../source-link.js';
 import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
@@ -221,6 +221,9 @@ function viewNow() {
 }
 
 export function EventsScreen() {
+  // Calendar's tabs (app/hub-tabs.jsx) open a view: /events?view=month.
+  const askedView = route.value.query?.get('view') ?? '';
+  useEffect(() => { if (VIEWS.includes(askedView)) { setPref('events.view', askedView); navigate('/events', { replace: true }); } }, [askedView]);
   useFromSaved(setFilters, { upcoming: false });
   useSourceLink('events', (source) => setFilters({ ...START, upcoming: false, source }));
   const now = Math.floor(Date.now() / 60_000) * 60_000;

@@ -7,19 +7,22 @@ import { ViewSwitch } from './EditTable.jsx';
 
 /**
  * view: List or Table, for a module whose rows can be changed in place (app/EditTable.jsx).
- * @param {{ base: string, module: string, tabs: { id: string, label: string, n?: number }[], current: string, label: string,
- *   view?: { value: 'list' | 'table', onChange: (v: 'list' | 'table') => void } }} props
+ * A tab with `to` opens that address instead of /<module>/<tab>: a module whose views are
+ * screens of their own (Feeds' Articles, Forums and Social; Podcasts' Videos).
+ * A tab's `extra` goes on its link (Saved takes a row dropped on it).
+ * @param {{ base: string, module: string, tabs: { id: string, label: string, n?: number, to?: string, extra?: Record<string, any> }[], current: string, label: string,
+ *   view?: { value: 'list' | 'table', onChange: (v: 'list' | 'table') => void }, about?: boolean }} props
  */
-export function ModuleTabs({ base, module, tabs, current, label, view }) {
+export function ModuleTabs({ base, module, tabs, current, label, view, about = true }) {
   const nav = (
     <nav class="fr-modtabs" aria-label={label}>
       {tabs.map((x, i) => (
-        <a key={x.id} class={`fr-modtabs__tab ${current === x.id ? 'is-on' : ''}`} href={href(i === 0 ? base : `${base}/${encodeURIComponent(x.id)}`)}
-          aria-current={current === x.id ? 'page' : undefined}>
+        <a key={x.id} class={`fr-modtabs__tab ${current === x.id ? 'is-on' : ''}`} href={href(x.to ?? (i === 0 ? base : `${base}/${encodeURIComponent(x.id)}`))}
+          aria-current={current === x.id ? 'page' : undefined} {...(x.extra ?? {})}>
           {x.label}{x.n != null && <span class="fr-modtabs__n fr-num">{x.n}</span>}
         </a>
       ))}
-      <a class="fr-modtabs__tab" href={href(`/modules/${module}`)}>{t('frame.modtabs.about')}</a>
+      {about && <a class="fr-modtabs__tab" href={href(`/modules/${module}`)}>{t('frame.modtabs.about')}</a>}
     </nav>
   );
   return view ? <div class="fr-modtabs-row">{nav}<ViewSwitch value={view.value} onChange={view.onChange} /></div> : nav;

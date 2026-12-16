@@ -28,7 +28,7 @@ export const TABLES = {
   } },
   CollectibleItems: { name: 'Name', fields: {
     CollectionID: R('Collections'), Name: T(200, { required: true }), Category: T(100), Year: W(1000, 2100), Edition: T(100), Identifier: T(100), Condition: C(['New', 'Like New', 'Very Good', 'Good', 'Fair', 'Poor', 'For Parts']),
-    Grade: T(40), GradingCompany: T(60), Quantity: { ...W(1, 100000), required: true }, StorageLocation: T(120), Status: C(['Keeping', 'For Sale', 'Listed', 'Sold', 'Gifted', 'Lost'], { required: true }), PhotoURL: U, Notes: L(),
+    Grade: T(40), GradingCompany: T(60), Quantity: { ...W(1, 100000), required: true }, StorageLocation: T(120), Status: C(['Keeping', 'For Sale', 'Listed', 'Sold', 'Gifted', 'Lost', 'Wanted'], { required: true }), PhotoURL: U, Notes: L(),
   } },
   // Garden (Home)
   Gardens: { name: 'Name', fields: {
@@ -55,7 +55,7 @@ export const TABLES = {
   } },
   PersonMedications: { name: 'Dosage', fields: {
     MedicationID: R('Medications', { required: true }), Dosage: T(120), Frequency: C(['As Needed', 'Daily', 'Twice Daily', 'Three Times Daily', 'Weekly', 'Monthly', 'Other']),
-    Instructions: L(1000), StartDate: P, EndDate: P, RefillsRemaining: W(0, 99), Status: C(['Active', 'Paused', 'Stopped'], { required: true }), NextRefillDate: D,
+    Instructions: L(1000), StartDate: P, EndDate: P, RefillsRemaining: W(0, 99), Status: C(['Active', 'Paused', 'Stopped'], { required: true }), LastFilledDate: D, DaysSupply: W(1, 1000), NextRefillDate: D,
   } },
   MedicationDoses: { name: 'Status', fields: {
     PersonMedicationID: R('PersonMedications', { required: true }), ScheduledAt: DT, TakenAt: DT, Status: C(['Taken', 'Missed', 'Skipped'], { required: true }), Amount: T(120), Notes: L(1000),

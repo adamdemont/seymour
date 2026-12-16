@@ -5,7 +5,7 @@
 export default {
   'frame.fitness.sub': { zero: 'No workouts in the last 7 days.', one: '1 workout in the last 7 days, {minutes}.', other: '{n} workouts in the last 7 days, {minutes}.' },
   'frame.fitness.subEmpty': 'Your workouts and your sleep, over weeks, not just today.',
-  'frame.fitness.tab.workouts': 'Workouts',
+  'frame.fitness.tab.workouts': 'Activity',
   'frame.fitness.tab.sleep': 'Sleep',
   'frame.fitness.add.workouts': 'Add a workout',
   'frame.fitness.add.sleep': 'Add a night',

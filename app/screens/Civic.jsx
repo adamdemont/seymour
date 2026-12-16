@@ -124,7 +124,7 @@ function House({ found, onChange }) {
 }
 
 /** One member of Congress, with how to reach them. @param {{ m: Member }} props */
-function MemberCard({ m }) {
+export function MemberCard({ m }) {
   const role = m.chamber === 'Senate' ? (m.rank ? t(`frame.civic.rank.${m.rank}`) : t('frame.civic.senator')) : m.title ?? t('frame.civic.representative');
   return (
     <li class="fr-resume__row fr-civic__card">
@@ -143,11 +143,43 @@ function MemberCard({ m }) {
   );
 }
 
+/**
+ * The congressional districts a ZIP code reaches, from commons' places data through Seymour's
+ * relay (the place's page answer): the one with most of the ZIP's people first. A ZIP that is
+ * only post office boxes has none, and house.gov is the way then.
+ * @param {string} zip @returns {Promise<{ state: string, district: string, name: string, share: number }[] | null>}
+ */
+async function districtsOf(zip) {
+  try {
+    const r = await fetch(`/api/svc/places/about?${new URLSearchParams({ ref: `postal:US-${zip}` })}`, { credentials: 'omit', headers: { accept: 'application/json', 'x-seymour-device': library.info?.deviceId ?? '' } });
+    if (r.status === 404) return [];
+    if (!r.ok) return null;
+    const body = await r.json();
+    return (Array.isArray(body?.districts) ? body.districts : []).map((/** @type {any} */ d) => {
+      const m = /^([A-Z]{2})-(\d{1,2}|AL|00)$/i.exec(String(d?.shortName ?? ''));
+      if (!m) return null;
+      const n = m[2].toUpperCase();
+      return { state: m[1].toUpperCase(), district: n === 'AL' || n === '00' ? 'AL' : String(Number(n)), name: String(d?.name ?? d.shortName), share: Number(d?.share) || 0 };
+    }).filter(Boolean);
+  } catch { return null; }
+}
+
 /** Your state and district. @param {{ where: Where | null, onClose: () => void }} props */
 function WhereForm({ where, onClose }) {
   const [state, setState] = useState(where?.state ?? '');
   const [district, setDistrict] = useState(where?.district === 'AL' ? '' : where?.district ?? '');
   const [atLarge, setAtLarge] = useState(where?.district === 'AL');
+  const [zip, setZip] = useState('');
+  const [found, setFound] = useState(/** @type {{ busy?: boolean, list?: { state: string, district: string, name: string, share: number }[], failed?: boolean } | null} */ (null));
+  const pick = (/** @type {{ state: string, district: string }} */ d) => { setState(d.state); setAtLarge(d.district === 'AL'); setDistrict(d.district === 'AL' ? '' : d.district); };
+  const find = async () => {
+    if (!/^\d{5}$/.test(zip)) return;
+    setFound({ busy: true });
+    const list = await districtsOf(zip);
+    if (!list) { setFound({ failed: true }); return; }
+    setFound({ list });
+    if (list[0]) pick(list[0]);
+  };
   const ok = /^[A-Z]{2}$/.test(state) && (atLarge || !district || (/^\d{1,2}$/.test(district) && Number(district) > 0));
   const save = () => {
     if (!ok) return;
@@ -157,6 +189,29 @@ function WhereForm({ where, onClose }) {
   };
   return (
     <FormSheet open onClose={onClose} id="fr-civic-where" title={t('frame.civic.whereTitle')} onSubmit={save} onClear={() => { setState(''); setDistrict(''); setAtLarge(false); }} submit={t('frame.civic.save')} canSubmit={ok}>
+      <div class="fr-civic__zip">
+        <Field label={t('frame.civic.zip')} hint={t('frame.civic.zipHint')}>
+          <input class="fr-input" type="text" inputMode="numeric" autoComplete="postal-code" maxLength={5} value={zip} placeholder="33901"
+            onInput={(e) => setZip(val(e).replace(/\D/g, ''))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); find(); } }} />
+        </Field>
+        <button type="button" class="fr-btn" disabled={!/^\d{5}$/.test(zip) || found?.busy} onClick={find}><Icon name="search" />{t('frame.civic.findByZip')}</button>
+        <p class="fr-hint" role="status">
+          {found?.busy ? t('frame.civic.finding')
+            : found?.failed ? t('frame.civic.findFailed')
+            : found?.list && !found.list.length ? t('frame.civic.zipNone')
+            : found?.list && found.list.length === 1 ? t('frame.civic.foundOne', { name: found.list[0].name })
+            : found?.list ? t('frame.civic.foundMany', { n: found.list.length }) : ''}
+        </p>
+        {found?.list && found.list.length > 1 && (
+          <div class="fr-chips" role="group" aria-label={t('frame.civic.zipDistricts')}>
+            {found.list.map((d) => {
+              const on = d.state === state && (d.district === 'AL' ? atLarge : !atLarge && d.district === district);
+              return <button key={`${d.state}-${d.district}`} type="button" class={`fr-chip ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => pick(d)}>
+                {t('frame.civic.share', { name: d.name, n: String(Math.round(d.share * 100)) })}</button>;
+            })}
+          </div>
+        )}
+      </div>
       <Field label={t('frame.civic.state')}>
         <select class="fr-select" value={state} onChange={(e) => setState(val(e))}>
           <option value="">{t('frame.civic.pickState')}</option>

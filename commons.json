@@ -1,5 +1,5 @@
 {
-  "commons": "1.22.1",
+  "commons": "1.23.0",
   "defaults": {
     "keys": true,
     "trash": true,
@@ -8,7 +8,7 @@
   "tables": {
     "Accounts": {
       "group": "finances",
-      "hash": "37dd4568d36e8147",
+      "hash": "4fb058d99bd39275",
       "omitted": [
         "UserID"
       ],
@@ -145,7 +145,7 @@
     },
     "CollectibleItems": {
       "group": "collections",
-      "hash": "22eb6b479ef412d0",
+      "hash": "5f38418b82528063",
       "omitted": [
         "UserID",
         "AssetID"
@@ -348,7 +348,7 @@
     },
     "HealthMeasurements": {
       "group": "health",
-      "hash": "2d82ac50318e8fbf",
+      "hash": "939a4438ec4e4d78",
       "omitted": [
         "UserID"
       ],
@@ -643,7 +643,7 @@
     },
     "PersonDocuments": {
       "group": "documents",
-      "hash": "fc147364dcf0ccbc",
+      "hash": "14699f57aec01488",
       "omitted": [
         "UserID",
         "IssuingCountryID",
@@ -669,7 +669,7 @@
     },
     "PersonMedications": {
       "group": "health",
-      "hash": "b9496276139b3219",
+      "hash": "3e0562c902baaf66",
       "omitted": [
         "UserID",
         "PrescribedByDoctorID",
@@ -706,8 +706,10 @@
     },
     "PersonWorks": {
       "group": "entertainment",
-      "hash": "174cbc04aa199793",
-      "omitted": [],
+      "hash": "9ab1f881209b2172",
+      "omitted": [
+        "GamingPlatformID"
+      ],
       "options": {
         "keys": true,
         "trash": true,
@@ -971,7 +973,7 @@
     },
     "SleepLog": {
       "group": "health",
-      "hash": "d6d4e8814273d3de",
+      "hash": "25ce88cb5667c96b",
       "omitted": [
         "UserID"
       ],
@@ -1036,7 +1038,7 @@
     },
     "Transactions": {
       "group": "finances",
-      "hash": "0f0a7c06026cc11a",
+      "hash": "f6a3751004f4eddf",
       "omitted": [
         "EstablishmentID",
         "InvestmentID"
@@ -1180,7 +1182,7 @@
     },
     "WorkCredits": {
       "group": "entertainment",
-      "hash": "47cf557dd08947a0",
+      "hash": "9962d27e4317f3f1",
       "omitted": [],
       "options": {
         "keys": true,
@@ -1190,7 +1192,7 @@
     },
     "Workouts": {
       "group": "health",
-      "hash": "39638191d8ab85bc",
+      "hash": "b0f08f5b3b4ad475",
       "omitted": [
         "UserID",
         "EstablishmentID"

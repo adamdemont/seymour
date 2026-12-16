@@ -9,7 +9,8 @@ const dark = matchMedia('(prefers-color-scheme: dark)');
 const moreContrast = matchMedia('(prefers-contrast: more)');
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-const THEMES = /** @type {Record<string, string>} */ ({ light: 'daylight', dark: 'midnight', paper: 'paper', sepia: 'sepia' });
+// Light (Daylight) and Dark (Midnight) keep their first names; the rest are the themes' own (the prototype's eight).
+export const THEMES = /** @type {Record<string, string>} */ ({ light: 'daylight', paper: 'paper', sepia: 'sepia', meadow: 'meadow', night: 'night', forest: 'forest', dark: 'midnight', contrast: 'contrast' });
 const SIZES = /** @type {Record<string, string>} */ ({ small: '93.75%', normal: '', large: '112.5%', larger: '125%' });
 
 export function applyLooks() {

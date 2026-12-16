@@ -422,7 +422,7 @@ export const SPEC = {
   },
   PersonMedications: {
     key: 'Key', fixed: ['MedicationID', 'CreatedAt'],
-    groups: { personID: g('PersonID'), petID: g('PetID'), dosage: g('Dosage'), frequency: g('Frequency'), instructions: g('Instructions'), startDate: g('StartDate'), endDate: g('EndDate'), refillsRemaining: g('RefillsRemaining'), status: g('Status'), nextRefillDate: g('NextRefillDate'), trash: g('TrashedAt') },
+    groups: { personID: g('PersonID'), petID: g('PetID'), dosage: g('Dosage'), frequency: g('Frequency'), instructions: g('Instructions'), startDate: g('StartDate'), endDate: g('EndDate'), refillsRemaining: g('RefillsRemaining'), status: g('Status'), lastFilledDate: g('LastFilledDate'), daysSupply: g('DaysSupply'), nextRefillDate: g('NextRefillDate'), trash: g('TrashedAt') },
     refs: { PersonID: 'People', PetID: 'Pets', MedicationID: 'Medications' }, parents: ['MedicationID'],
   },
   MedicationDoses: {
@@ -437,7 +437,7 @@ export const SPEC = {
   },
   HealthMeasurements: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { personID: g('PersonID'), petID: g('PetID'), measurementType: g('MeasurementType'), name: g('Name'), value: g('Value'), unit: g('Unit'), reference: g('ReferenceLow', 'ReferenceHigh'), measuredAt: g('MeasuredAt'), appointmentID: g('AppointmentID'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { personID: g('PersonID'), petID: g('PetID'), measurementType: g('MeasurementType'), name: g('Name'), value: g('Value'), unit: g('Unit'), reference: g('ReferenceLow', 'ReferenceHigh'), measuredAt: g('MeasuredAt'), appointmentID: g('AppointmentID'), readingGroupKey: g('ReadingGroupKey'), notes: g('Notes'), trash: g('TrashedAt') },
     refs: { PersonID: 'People', PetID: 'Pets', AppointmentID: 'Appointments' },
   },
   // Fitness (December 16): workouts and sleep; your own rows have no PersonID.

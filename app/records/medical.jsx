@@ -60,6 +60,13 @@ function refillState(on, now) {
 /** The dose each medicine's "Took it" logged last. @type {Map<string, string>} */
 const lastDose = new Map();
 
+/** The day a supply runs out: filled on a YYYY-MM-DD day, lasting so many days. @param {string} filled @param {number} days */
+export function refillFrom(filled, days) {
+  const [y, m, d] = filled.split('-').map(Number);
+  const at = new Date(Date.UTC(y, m - 1, d + days));
+  return at.toISOString().slice(0, 10);
+}
+
 /** @type {RecordModule} */
 export const MEDICAL = {
   id: 'medical', group: 'health', icon: 'heart-pulse', picks: ['medical.medicineNames'], note: 'frame.medical.note',
@@ -76,9 +83,11 @@ export const MEDICAL = {
         { col: 'MedicationID', pick: 'medical.medicineNames', hint: true, create: { table: 'Medications', col: 'Name', prefix: 'medicine' } },
         { col: 'MedicationType', virtual: KIND, words: true },
         { col: 'Dosage', hint: true }, { col: 'Frequency', words: true }, { col: 'Instructions', hint: true, table: false },
-        { col: 'NextRefillDate', hint: true }, { col: 'RefillsRemaining', hint: true }, { col: 'StartDate', table: false }, { col: 'EndDate', table: false }, { col: 'Status', words: true },
+        { col: 'LastFilledDate', hint: true, table: false }, { col: 'DaysSupply', hint: true, table: false }, { col: 'NextRefillDate', hint: true }, { col: 'RefillsRemaining', hint: true }, { col: 'StartDate', table: false }, { col: 'EndDate', table: false }, { col: 'Status', words: true },
       ],
       defaults: () => ({ MedicationType: 'Prescription', Frequency: 'Daily', Status: 'Active' }),
+      // Filled on a day with so many days' supply: the refill is due when it runs out, unless you set its day yourself.
+      before: (v) => (!v.NextRefillDate && v.LastFilledDate && v.DaysSupply ? { ...v, NextRefillDate: refillFrom(String(v.LastFilledDate), Number(v.DaysSupply)) } : v),
       // The kind belongs to the medicine itself, kept on its own row.
       after: (key, v) => (v.MedicationID && v.MedicationType ? [{ o: 'set', t: 'Medications', k: v.MedicationID, v: { MedicationType: v.MedicationType } }] : []),
       title: (r, typed) => [r.MedicineName ?? typed?.MedicationID, r.Dosage].filter(Boolean).join(', '),

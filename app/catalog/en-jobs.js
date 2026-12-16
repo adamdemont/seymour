@@ -4,12 +4,18 @@
 
 /** @type {Record<string, import('../../core/catalog.js').Entry>} */
 export default {
+  'frame.jobs.tab.applications': 'Applications',
+  'frame.jobs.tab.openings': 'Openings',
+  'frame.jobs.tab.organizations': 'Organizations',
+  'frame.jobs.tab.searches': 'Searches',
+  'frame.jobs.searchesEmpty.title': 'No searches watched yet',
+  'frame.jobs.searchesEmpty.text': 'On Openings, type the job and the place you want, then choose Tell me about new jobs like these. New matches show here, and Seymour can tell you when they arrive.',
   'frame.jobs.sub': 'Open jobs at companies you follow, and the ones you’re going for.',
   'frame.jobs.tabs': 'Jobs',
   'frame.jobs.find': 'Find jobs',
   'frame.jobs.tracker': 'My applications',
   'frame.jobs.follow': 'Follow a company',
-  'frame.jobs.manage': 'Companies',
+  'frame.jobs.manage': 'Organizations',
   'frame.jobs.companies': 'Companies you follow',
   'frame.jobs.empty.title': 'Follow a company to see its open jobs',
   'frame.jobs.empty.text': 'Many companies list their jobs on Greenhouse, Lever, Ashby, SmartRecruiters or Workable. Open a company’s careers page, find a job, and copy the link: Seymour shows all of that company’s open jobs here, newest first.',

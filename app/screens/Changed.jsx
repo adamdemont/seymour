@@ -106,7 +106,6 @@ export function ChangedScreen() {
       <ScreenHead title={t('frame.screen.changed')} sub={t('frame.mod.changed.sub')}
         actions={<>
           {all.length > 0 && <button type="button" class="fr-btn" onClick={seen}><Icon name="check" />{t('frame.mod.changed.seen')}</button>}
-          <a class="fr-btn fr-btn--quiet" href={href('/watches')}><Icon name="bell" />{t('frame.screen.watches')}</a>
         </>} />
       {groups.length > 1 && (
         <div class="fr-chips" role="group" aria-label={t('frame.mod.filter')}>

@@ -75,7 +75,7 @@ const kinds = (list) => SECTION_ORDER.map((s) => [s, list.filter((x) => x.sectio
  * own touches, a popular mix to start from and Follow kept in view as you scroll.
  * @param {{ onFollowed?: () => void, children?: any, section?: string | null, welcome?: boolean }} props
  */
-function Picker({ onFollowed, children, section = null, welcome = false }) {
+export function Picker({ onFollowed, children, section = null, welcome = false }) {
   const wanted = section ? section[0].toUpperCase() + section.slice(1) : null;
   const interests = wanted ? INTERESTS.map((i) => ({ ...i, sources: i.sources.filter((s) => s.section === wanted) })).filter((i) => i.sources.length) : INTERESTS;
   const [chosen, setChosen] = useState(/** @type {string[]} */ ([]));

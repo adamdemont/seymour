@@ -67,6 +67,21 @@ export const COLLECTIONS = {
       }],
     },
     {
+      // What you're looking for (commons 1.23.0's Wanted): got one, and it moves to Items.
+      id: 'wanted', table: 'CollectibleItems', query: 'collections.items', icon: 'heart', filter: (r) => r.Status === 'Wanted',
+      fields: ITEM_FIELDS.filter((f) => !['Quantity', 'StorageLocation', 'Status', 'Grade', 'GradingCompany'].includes(f.col)),
+      defaults: () => ({ Quantity: 1, Status: 'Wanted' }),
+      title: (r) => r.Name,
+      meta: about,
+      text: (r) => r.Notes,
+      actions: [{
+        id: 'got', icon: 'done', label: 'frame.collections.gotIt',
+        run: (r) => [{ o: 'set', t: 'CollectibleItems', k: r.key, v: { Status: 'Keeping' } }],
+        said: (r) => t('frame.collections.gotSaid', { name: r.Name }),
+        undo: (r) => [{ o: 'set', t: 'CollectibleItems', k: r.key, v: { Status: 'Wanted' } }],
+      }],
+    },
+    {
       id: 'collections', table: 'Collections', query: 'collections.list', icon: 'folder',
       fields: [{ col: 'Name' }, { col: 'CollectionType', words: true }, { col: 'Description', wide: true }],
       title: (r) => r.Name,
@@ -74,14 +89,14 @@ export const COLLECTIONS = {
       text: (r) => r.Description,
     },
     {
-      id: 'gone', table: 'CollectibleItems', query: 'collections.items', icon: 'archive', filter: (r) => !has(r), addable: false,
+      id: 'gone', table: 'CollectibleItems', query: 'collections.items', icon: 'archive', filter: (r) => !has(r) && r.Status !== 'Wanted', addable: false,
       fields: ITEM_FIELDS,
       title: (r) => r.Name,
       badges: (r) => [{ text: t(`frame.collections.o.Status.${r.Status}`) }],
       meta: about,
       text: (r) => r.Notes,
       actions: [{
-        id: 'back', icon: 'undo', label: 'frame.collections.haveAgain',
+        id: 'back', icon: 'undo', label: 'frame.collections.haveAgain', when: (r) => r.Status !== 'Wanted',
         run: (r) => [{ o: 'set', t: 'CollectibleItems', k: r.key, v: { Status: 'Keeping' } }],
         said: (r) => t('frame.collections.backSaid', { name: r.Name }),
         undo: (r) => [{ o: 'set', t: 'CollectibleItems', k: r.key, v: { Status: r.Status } }],

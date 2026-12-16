@@ -158,6 +158,28 @@ export const productTarget = (/** @type {string} */ key, /** @type {number | nul
 export const productTold = (/** @type {string} */ key, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: { TargetToldAt: at } }]);
 export const removeProduct = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'Products', k: key }]);
 
+/** The belonging a bought product becomes, one per product on every device. @param {string} productKey */
+export const boughtKey = (productKey) => `belonging:product:${productKey}`;
+/**
+ * A watched product bought (Shopping, Purchases): it stops being watched, and becomes something
+ * you own, with the day and the price it was bought at, so Purchases shows it, its warranty can
+ * be added, and Recalls checks it. Undo puts it back to Watching and the belonging in the Trash.
+ * @param {{ key: string, title: string, price: number | null, currency: string | null }} p @param {string} day @param {number} now
+ */
+export function boughtProduct(p, day, now) {
+  const k = boughtKey(p.key);
+  return /** @type {Change[]} */ ([
+    { o: 'set', t: 'Products', k: p.key, v: { Status: 'Purchased' } },
+    { o: 'put', t: 'Belongings', k, v: { Name: cut(p.title, 200) ?? 'Thing', PurchaseDate: day, PurchasePrice: p.price, CurrencyCode: cut(p.currency, 3), CreatedAt: now } },
+    { o: 'set', t: 'Belongings', k, v: { PurchaseDate: day, PurchasePrice: p.price, TrashedAt: null } },
+  ]);
+}
+/** Undoing Bought it. @param {string} productKey @param {number} now */
+export const unboughtProduct = (productKey, now) => /** @type {Change[]} */ ([
+  { o: 'set', t: 'Products', k: productKey, v: { Status: 'Watching' } },
+  { o: 'set', t: 'Belongings', k: boughtKey(productKey), v: { TrashedAt: now } },
+]);
+
 /**
  * Links and topics between any two records (commons 1.16.0 RecordLinks, RecordTopics, Interests;
  * docs/commons.md). A record is its table and Key. Keys come from what they join, so the same link

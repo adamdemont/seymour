@@ -100,6 +100,8 @@ export const GAMES = {
     { ...tab('In Progress'), id: 'playing', filter: (r) => PLAYING.includes(r.Status), actions: [FINISH, PAUSE, RESUME],
       sort: (a, b) => Number(a.Status === 'On Hold') - Number(b.Status === 'On Hold') || b.UpdatedAt - a.UpdatedAt },
     { ...tab('Want To'), id: 'wishlist', filter: (r) => r.Status === 'Want To', actions: [START], sort: byRelease },
+    // Upcoming (the prototype): wishlist games with a release date still to come, soonest first.
+    { ...tab('Want To'), id: 'upcoming', filter: (r) => r.Status === 'Want To' && Boolean(r.Release) && comingOn(r.Release) !== false, actions: [START], sort: byRelease },
     { ...tab('Completed'), id: 'played', filter: (r) => DONE.includes(r.Status), actions: [AGAIN],
       stats: (rows) => {
         const y = String(new Date().getFullYear());

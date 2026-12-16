@@ -2109,7 +2109,7 @@ CREATE TABLE IF NOT EXISTS PersonWorks (
   TimesCompleted INTEGER NOT NULL DEFAULT 0 CHECK (TimesCompleted >= 0),
   IsFavorite INTEGER NOT NULL DEFAULT 0 CHECK (IsFavorite IN (0, 1)),
   OwnedFormat TEXT CHECK (OwnedFormat IS NULL OR OwnedFormat IN ('Physical', 'Digital')),
-  Platform TEXT,                   -- Seymour's own: where you play a game (PC, Nintendo Switch)
+  Platform TEXT CHECK (Platform IS NULL OR length(Platform) <= 60), -- where you play a game (PC, Nintendo Switch)
   Review TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -2212,7 +2212,9 @@ CREATE TABLE IF NOT EXISTS WorkCredits (
   CreditedAs TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (PersonID IS NULL OR OrganizationID IS NULL),
+  CHECK (PersonID IS NOT NULL OR OrganizationID IS NOT NULL OR CreditedAs IS NOT NULL)
 ) STRICT;
 CREATE INDEX IF NOT EXISTS WorkCreditsByWork ON WorkCredits (WorkID);
 CREATE INDEX IF NOT EXISTS WorkCreditsByPerson ON WorkCredits (PersonID);
@@ -2402,7 +2404,7 @@ CREATE TABLE IF NOT EXISTS CollectibleItems (
   GradingCompany TEXT,
   Quantity INTEGER NOT NULL DEFAULT 1,
   StorageLocation TEXT,
-  Status TEXT NOT NULL DEFAULT 'Keeping' CHECK (Status IN ('Keeping', 'For Sale', 'Listed', 'Sold', 'Gifted', 'Lost')),
+  Status TEXT NOT NULL DEFAULT 'Keeping' CHECK (Status IN ('Keeping', 'For Sale', 'Listed', 'Sold', 'Gifted', 'Lost', 'Wanted')),
   PhotoURL TEXT,
   Notes TEXT,
   TrashedAt INTEGER,
@@ -2520,6 +2522,8 @@ CREATE TABLE IF NOT EXISTS PersonMedications (
   EndDate TEXT CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
   RefillsRemaining INTEGER,
   Status TEXT NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Paused', 'Stopped')),
+  LastFilledDate TEXT CHECK (LastFilledDate IS NULL OR LastFilledDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  DaysSupply INTEGER CHECK (DaysSupply IS NULL OR DaysSupply BETWEEN 1 AND 1000),
   NextRefillDate TEXT CHECK (NextRefillDate IS NULL OR NextRefillDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -2573,6 +2577,7 @@ CREATE TABLE IF NOT EXISTS HealthMeasurements (
   ReferenceHigh REAL,
   MeasuredAt INTEGER NOT NULL,     -- UTC milliseconds
   AppointmentID INTEGER REFERENCES Appointments (ID) ON DELETE SET NULL,
+  ReadingGroupKey TEXT,            -- readings taken together (a blood pressure's two numbers) share one
   Notes TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -3181,4 +3186,4 @@ CREATE INDEX IF NOT EXISTS FlightSegmentsByDeparture ON FlightSegments (Departur
 CREATE INDEX IF NOT EXISTS FlightSegmentsByArrival ON FlightSegments (ArrivalAirportID);
 CREATE INDEX IF NOT EXISTS FlightSegmentsByDepartureAt ON FlightSegments (DepartureAt);
 
-PRAGMA user_version = 27;
+PRAGMA user_version = 28;

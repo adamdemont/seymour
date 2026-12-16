@@ -6,7 +6,29 @@ done, then here.
 
 ## Modules: pick what Seymour keeps for you (December 16, 2026)
 
-- **Modules**, in one-word groups from Career to Travel: turn on only the ones you want in
+- **A new way around**: the panel starts with Today, What changed, Search and Follow anything,
+  then every module in its group, Career to Travel, A to Z. Every module starts on; Modules
+  shows how many are on, with All, On and Off. A new library opens a short Setup (skip it any
+  time), and Today has cards for the forecast, your next trip, your job search and money this
+  week.
+- **Follow anything** has its own page: one box for a link or a name, examples that show
+  what each module can keep, and ways to bring in what you already follow.
+- **Feeds** puts Articles, Forums and Social in one list, newest first, with your sources,
+  saved posts and highlights as tabs. **Sports** follows your teams through their schedules'
+  calendars, with scores hidden until you choose. **Places** gives each place a page:
+  weather, climate and freeze dates, holidays, who represents it, and what your modules keep
+  there.
+- **Settings** has nine groups, from Appearance to About Seymour, and eight themes, including
+  Meadow, Night, Forest and High contrast.
+- **More in each module**: Books lists your Authors; Budget opens on Spending this month by
+  category; Taxes shows the Deadlines ahead; Meals shows Trends week to week; Weather has
+  Alerts for every place; Journal has Write and Mood; Shopping has a Wishlist and Purchases
+  (Bought it keeps what you saved by waiting); Podcasts has Downloads; Schools shows each
+  school's News and Events; Civic finds your congressional district from a ZIP code; and
+  Maintenance groups the longer jobs by season.
+- **Add Task** on any module's row makes a task that links back to it, and Tasks' **Modules**
+  tab shows the tasks from each module with a way back.
+- **Modules**, in one-word groups from Career to Travel: turn off the ones you don't want in
   Modules. New ones: Documents, Lists, Résumé, Schools, Courses, Contacts, Bills, Vehicles,
   Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections, Garden, Medical, Fitness, Recipes, Groceries, Meals, Budget, Taxes, Devices, Websites, Gifts, Notebook, Books, Games, Music, Trips and Flights. Each keeps its rows on your devices and syncs them like
   everything else.

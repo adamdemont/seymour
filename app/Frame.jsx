@@ -11,7 +11,8 @@ import { library, useQuery, queryTrouble } from './library.js';
 import { pref, setPref, loaded } from './prefs.js';
 import { route, href, navigate } from './router.js';
 import { BY_ID, sectionOfScreen } from './sections.js';
-import { isOn, myTabBar, switchOff } from './sections-on.js';
+import { isOn, myTabBar, switchOff, switchModule } from './sections-on.js';
+import { TOP, sectionsOf } from './modules/registry.js';
 import { ScreenHead, Empty } from './ui.jsx';
 import { lazyScreen } from './lazy.js';
 import { ConnectSocialScreen } from './SocialAccounts.jsx';
@@ -37,11 +38,18 @@ import { useChangedCount } from './changed.js';
 
 // Each screen loads when it's first opened, so the first download stays small (R10 step 0).
 const FollowingScreen = lazyScreen(() => import('./screens/Following.jsx').then((m) => m.FollowingScreen));
+const FollowScreen = lazyScreen(() => import('./screens/Follow.jsx').then((m) => m.FollowScreen));
 const NeedsAttentionScreen = lazyScreen(() => import('./screens/NeedsAttention.jsx').then((m) => m.NeedsAttentionScreen));
 const DocumentsScreen = lazyScreen(() => import('./screens/Documents.jsx').then((m) => m.DocumentsScreen), ['documents']);
 const MaintenanceScreen = lazyScreen(() => import('./screens/Maintenance.jsx').then((m) => m.MaintenanceScreen), ['maintenance']);
 const WatchlistScreen = lazyScreen(() => import('./screens/Watchlist.jsx').then((m) => m.WatchlistScreen), ['watchlist']);
 const CollectionsScreen = lazyScreen(() => import('./records/collections.jsx').then((m) => m.CollectionsScreen), ['collections']);
+const SetupScreen = lazyScreen(() => import('./screens/Setup.jsx').then((m) => m.SetupScreen), ['weather', 'starters']);
+const PlacesScreen = lazyScreen(() => import('./screens/Places.jsx').then((m) => m.PlacesScreen), ['weather', 'civic']);
+const SportsScreen = lazyScreen(() => import('./screens/Sports.jsx').then((m) => m.SportsScreen));
+const SourcesOfScreen = lazyScreen(() => import('./screens/SourcesOf.jsx').then((m) => m.SourcesOfScreen));
+const DownloadsScreen = lazyScreen(() => import('./screens/Downloads.jsx').then((m) => m.DownloadsScreen));
+const FeedsScreen = lazyScreen(() => import('./screens/Feeds.jsx').then((m) => m.FeedsScreen));
 const GardenScreen = lazyScreen(() => import('./records/garden.jsx').then((m) => m.GardenScreen), ['garden']);
 const MedicalScreen = lazyScreen(() => import('./records/medical.jsx').then((m) => m.MedicalScreen), ['medical']);
 const FitnessScreen = lazyScreen(() => import('./records/fitness.jsx').then((m) => m.FitnessScreen), ['fitness']);
@@ -282,16 +290,17 @@ function FeedbackRoute() {
   return null;
 }
 
-/** A section switched off (Settings, Sections): what's in it is kept; one tap brings it back. @param {{ id: string }} props */
+/** A section switched off (Modules): what's in it is kept; one tap brings back its module, views and all. @param {{ id: string }} props */
 function SectionOff({ id }) {
   const name = t(`frame.section.${id}`);
-  const on = () => switchOff(id, true);
+  const mod = TOP.find((m) => sectionsOf(m).includes(id));
+  const on = () => (mod ? switchModule(sectionsOf(mod), t(`frame.section.${mod.section}`), true) : switchOff(id, true));
   return (
     <div class="fr-screen">
       <ScreenHead title={name} />
       <Empty title={t('frame.off.title', { name })} text={t('frame.off.text')}>
         <button type="button" class="fr-btn fr-btn--primary" onClick={on}>{t('frame.off.on')}</button>
-        {' '}<a class="fr-btn" href={href('/settings/sections')}>{t('frame.off.choose')}</a>
+        {' '}<a class="fr-btn" href={href('/modules')}>{t('frame.off.choose')}</a>
       </Empty>
     </div>
   );
@@ -321,6 +330,7 @@ function Screen() {
     case 'projects': return <ProjectsScreen />;
     case 'savedNotes': return <NotesScreen />;
     case 'search': return <SearchScreen />;
+    case 'follow': return <FollowScreen />;
     case 'journal': case 'journalDay': return <JournalScreen key={route.value.params.day ?? ''} />;
     case 'weather': return <WeatherScreen key={route.value.params.id ?? ''} />;
     case 'jobs': return <JobsScreen />;
@@ -356,6 +366,12 @@ function Screen() {
     case 'medical': return <MedicalScreen />;
     case 'garden': return <GardenScreen />;
     case 'collections': return <CollectionsScreen />;
+    case 'feeds': return <FeedsScreen />;
+    case 'setup': return <SetupScreen />;
+    case 'podcastShows': case 'eventCalendars': return <SourcesOfScreen key={route.value.screen} />;
+    case 'podcastDownloads': return <DownloadsScreen />;
+    case 'sports': return <SportsScreen />;
+    case 'places': return <PlacesScreen key={route.value.params.id ?? ''} />;
     case 'documents': return <DocumentsScreen key={route.value.params.tab ?? ''} />;
     case 'journalEntry': return <JournalEntryScreen key={route.value.params.id} />;
     case 'people': return <PeopleScreen />;

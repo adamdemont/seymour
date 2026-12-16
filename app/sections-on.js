@@ -6,7 +6,7 @@
 import { t } from '@core/catalog.js';
 import { pref, setPref } from './prefs.js';
 import { say } from './toast.jsx';
-import { FIXED, TAB_BAR, OPT_IN, contentOrder, onOnly } from './sections.js';
+import { FIXED, TAB_BAR, OPT_IN, SWITCHABLE, contentOrder, onOnly } from './sections.js';
 
 /** Whether a section is on. @param {string} id */
 export const isOn = (id) => onOnly([id], pref('sections.off'), pref('sections.on')).length === 1;
@@ -35,4 +35,17 @@ export function switchOff(id, on = false) {
   if (OPT_IN.includes(id) && !on) setPref('sections.off', (/** @type {string[]} */ (pref('sections.off') ?? [])).filter((x) => x !== id));
   const section = t(`frame.section.${id}`);
   say(on ? t('frame.off.isOn', { section }) : `${t('frame.off.isOff', { section })} ${t(`frame.off.also.${id}`)}`, () => setPref(list, was), t('frame.undo'));
+}
+
+/**
+ * Switches a module off or on with all its views (Feeds with Articles, Forums and Social),
+ * everywhere, with Undo: from Modules and from the module's menu in the panel.
+ * @param {string[]} parts the module's sections @param {string} name its name @param {boolean} [on]
+ */
+export function switchModule(parts, name, on = false) {
+  const mine = parts.filter((x) => SWITCHABLE.includes(x));
+  if (mine.length === 1) { switchOff(mine[0], on); return; }
+  const was = /** @type {string[]} */ (pref('sections.off') ?? []);
+  setPref('sections.off', on ? was.filter((x) => !mine.includes(x)) : [...new Set([...was, ...mine])]);
+  say(on ? t('frame.off.isOn', { section: name }) : t('frame.off.isOff', { section: name }), () => setPref('sections.off', was), t('frame.undo'));
 }

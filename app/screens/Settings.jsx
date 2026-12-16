@@ -10,7 +10,7 @@ import { t, num } from '@core/catalog.js';
 import { useWords } from '../words.js';
 import { feedbackHref, installed, versionWords } from '@core/feedback.js';
 import { openFeedback } from '../feedback-open.js';
-import { pref, setPref } from '../prefs.js';
+import { loaded, pref, setPref } from '../prefs.js';
 import { route, href } from '../router.js';
 import { GROUPS, SETTINGS, SHOWN, PARTS, shownGroup } from '../settings-list.js';
 import { SocialAccounts } from '../SocialAccounts.jsx';
@@ -23,7 +23,10 @@ import { ImportExport } from '../ImportExport.jsx';
 import { PrivacyClear } from '../PrivacyClear.jsx';
 import { AppLock } from '../AppLock.jsx';
 import { PrivateCategories } from '../PrivateCategories.jsx';
-import { SectionsOnOff } from '../SectionsOnOff.jsx';
+import { useQuery } from '../library.js';
+import { TOP, isBuilt, sectionsOf } from '../modules/registry.js';
+import { SWITCHABLE } from '../sections.js';
+import { isOn } from '../sections-on.js';
 import { LinkSites } from '../LinkSites.jsx';
 import { RequestsLog } from '../RequestsLog.jsx';
 import { SettingsHistory } from '../SettingsHistory.jsx';
@@ -33,6 +36,7 @@ import { PICTURE_KEYS } from '../Help.jsx';
 import { BINDINGS, keyOf, refuse, bind, resetKeys } from '../keymap.js';
 import { say } from '../toast.jsx';
 import { voiceFor } from '../reading.js';
+import { THEMES } from '../looks.js';
 
 /** @typedef {import('../settings-list.js').SettingDef} SettingDef */
 
@@ -60,6 +64,9 @@ const GROUP_ICONS = {
   accessibility: <><circle cx="12" cy="4.5" r="1.5" /><path d="M5 8l7 1.5L19 8M12 9.5V15M9 21l3-6 3 6" /></>,
   advanced: <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" />,
   about: <><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></>,
+  places: <><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z" /><circle cx="12" cy="10" r="3" /></>,
+  data: <><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0" /></>,
+  help: <><circle cx="12" cy="12" r="9" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" /></>,
 };
 
 /** @param {{ g: string }} props */
@@ -111,6 +118,18 @@ function Row({ def }) {
   let control;
   if (def.kind === 'switch') {
     control = <input type="checkbox" role="switch" class="fr-switch" id={id} checked={!!value} aria-describedby={`${id}-help`} onChange={(e) => setPref(def.key, /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />;
+  } else if (def.kind === 'theme') {
+    // Each theme as a small card in its own colors (data-theme on the swatch sets them).
+    control = (
+      <div class="fr-themes" role="radiogroup" aria-labelledby={`${id}-label`} aria-describedby={`${id}-help`}>
+        {(def.options ?? []).map((o) => (
+          <button key={o} type="button" role="radio" aria-checked={value === o} data-value={o} class="fr-themes__pick" onClick={() => setPref(def.key, o)}>
+            <span class="fr-themes__swatch" data-theme={o === 'system' ? undefined : THEMES[o]} aria-hidden="true"><span /><span /></span>
+            {optionWords(def, o)}
+          </button>
+        ))}
+      </div>
+    );
   } else if (def.kind === 'voice') {
     control = <VoicePick id={id} value={String(value ?? '')} onPick={(v) => setPref(def.key, v)} />;
   } else if (def.kind === 'seg') {
@@ -264,13 +283,69 @@ function About() {
   );
 }
 
+/** Modules: how many are on, and the Modules screen, where each one is switched (the module manager). */
+function ModulesCard() {
+  pref('sections.off'); pref('sections.on');
+  const mods = TOP.filter(isBuilt);
+  const on = mods.filter((m) => sectionsOf(m).some((x) => !SWITCHABLE.includes(x) || isOn(x))).length;
+  return (
+    <section class="fr-setcard" aria-labelledby="group-modules">
+      <h2 class="fr-setcard__title" id="group-modules">{t('frame.setting.modules.title')}</h2>
+      <p class="fr-setrow__help">{t('frame.setting.modules.text', { on: String(on), all: String(mods.length) })}</p>
+      <div class="fr-toolbar"><a class="fr-btn fr-btn--primary" href={href('/modules')}>{t('frame.setting.modules.open')}</a></div>
+    </section>
+  );
+}
+
+/** Your places: the places Seymour knows, each with its page; Weather, Civic and Maintenance use them. */
+function YourPlaces() {
+  const places = /** @type {{ key: string, name: string, label: string }[] | undefined} */ (useQuery('places.list').result.value);
+  return (
+    <section class="fr-setcard" aria-labelledby="group-places">
+      <h2 class="fr-setcard__title" id="group-places">{t('frame.settings.group.places')}</h2>
+      <p class="fr-setrow__help">{t('frame.setting.places.help')}</p>
+      {places && places.length > 0 && (
+        <ul class="fr-setlist">
+          {places.map((p) => <li key={p.key}><a href={href(`/places/${p.key}`)}>{p.name}</a> <span class="fr-hint">{p.label}</span></li>)}
+        </ul>
+      )}
+      {places && !places.length && <p class="fr-hint">{t('frame.setting.places.none')}</p>}
+      <div class="fr-toolbar"><a class="fr-btn" href={href('/places')}>{t(places?.length ? 'frame.setting.places.manage' : 'frame.setting.places.add')}</a></div>
+    </section>
+  );
+}
+
+/** Your data: what's kept and where, beside storage and import and export. */
+function YourData() {
+  const links = /** @type {const} */ ([['/bring', 'bring'], ['/trash', 'trash'], ['/people', 'people'], ['/following', 'following']]);
+  return (
+    <section class="fr-setcard" aria-labelledby="group-data">
+      <h2 class="fr-setcard__title" id="group-data">{t('frame.settings.shown.data')}</h2>
+      <p class="fr-setrow__help">{t('frame.setting.data.help')}</p>
+      <ul class="fr-setlinks">
+        {links.map(([to, k]) => <li key={k}><a class="fr-setlinks__a" href={href(to)}><span class="fr-setrow__label">{t(`frame.setting.data.${k}`)}</span><span class="fr-setrow__help">{t(`frame.setting.data.${k}Text`)}</span></a></li>)}
+      </ul>
+    </section>
+  );
+}
+
+/** Help and tips: the help pages and what's new. */
+function HelpCard() {
+  return (
+    <section class="fr-setcard" aria-labelledby="group-helppages">
+      <h2 class="fr-setcard__title" id="group-helppages">{t('frame.setting.helpPages.title')}</h2>
+      <p class="fr-setrow__help"><a href="/help/">{t('frame.about.help')}</a> · <a href="/help/whats-new">{t('frame.about.whatsNew')}</a> · <a href="/help/getting-around">{t('frame.setting.helpPages.around')}</a></p>
+      <p class="fr-setrow__help"><a href={feedbackHref({ screen: '/settings/help', installed: installed() })} onClick={openFeedback('/settings/help')}>{t('frame.feedback.send')}</a>: {t('frame.feedback.help')}</p>
+    </section>
+  );
+}
+
 /** One group's cards: its settings and the cards of its own. @param {{ group: string }} props */
 function GroupCards({ group }) {
   const card = <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />;
   return (
     <>
-      {group === 'connections' ? <><SocialAccounts /><OutsideServices /></> : group === 'advanced' ? <>{card}<DiagnosticsMount /></> : group === 'about' ? <About /> : group === 'storage' ? <><StorageCard />{card}</> : group === 'io' ? <ImportExport /> : group === 'sections' ? <><SectionsOnOff />{card}</> : group === 'sync' ? <><SyncSettings />{card}</> : card}
-      {group === 'general' && <GuideCard />}
+      {group === 'connections' ? <><SocialAccounts /><OutsideServices /></> : group === 'advanced' ? <>{card}<DiagnosticsMount /></> : group === 'about' ? <About /> : group === 'storage' ? <><StorageCard />{card}</> : group === 'io' ? <ImportExport /> : group === 'sections' ? <><ModulesCard />{card}</> : group === 'sync' ? <><SyncSettings />{card}</> : group === 'places' ? <YourPlaces /> : group === 'data' ? <YourData /> : group === 'help' ? <>{card}<GuideCard /><HelpCard /></> : card}
       {group === 'reading' && <LinkSites />}
       {group === 'reading' && <MutedWords />}
       {group === 'keyboard' && <KeyMap />}
@@ -285,16 +360,17 @@ function GroupCards({ group }) {
   );
 }
 
-/** Drawn once its words are in (app/words.js). */
+/** Drawn once its words are in (app/words.js) and the settings are read, so no switch shows a default it isn't. */
 export function SettingsScreen() {
-  return useWords('settings') ? <SettingsScreenHere /> : null;
+  const words = useWords('settings');
+  return words && loaded.value ? <SettingsScreenHere /> : <div class="fr-screen" aria-busy="true" />;
 }
 
 function SettingsScreenHere() {
   const [q, setQ] = useState('');
   const [onlyChanged, setOnlyChanged] = useState(false);
   // The group the address names, and the page it's on (a group folded into another opens that page at its part).
-  const asked = GROUPS.includes(route.value.params.group) ? route.value.params.group : 'general';
+  const asked = GROUPS.includes(route.value.params.group) ? route.value.params.group : 'appearance';
   const group = shownGroup(asked);
   const moved = changed();
   const needle = q.trim().toLowerCase();

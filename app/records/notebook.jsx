@@ -58,6 +58,8 @@ const NOTES = {
 /** @type {RecordModule} */
 export const NOTEBOOK = {
   id: 'notebook', group: 'planning', icon: 'note', picks: ['notebook.things'], note: 'frame.notebook.note',
+  // Highlights from what you read are Saved's (/saved/notes); the prototype shows them beside your notes.
+  links: [{ id: 'highlights', to: '/saved/notes' }],
   sub: (all) => (all.notes.length ? t('frame.notebook.sub', { n: all.notes.length }) : t('frame.notebook.subEmpty')),
   tabs: [
     NOTES,

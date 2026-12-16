@@ -5,10 +5,10 @@
 // Budget's transactions marked Tax deductible. Seymour gives no tax advice.
 
 import { t } from '@core/catalog.js';
-import { taxDates, workingYear } from '@core/tax-dates.js';
+import { taxDates, workingYear, businessDay } from '@core/tax-dates.js';
 import { today, daysBetween } from '@db/v2/records.js';
 import { orgKey } from '@db/v2/store-career.js';
-import { RecordsScreen, day, dollars } from '../RecordsScreen.jsx';
+import { RecordsScreen, SummaryList, day, dollars } from '../RecordsScreen.jsx';
 import { useWords } from '../words.js';
 import { BUDGET } from './budget.jsx';
 
@@ -44,6 +44,40 @@ export function copyList(rows, year) {
 }
 
 const txTab = /** @type {RecordTab} */ (BUDGET.tabs.find((x) => x.id === 'tx'));
+
+/**
+ * The federal dates in the year ahead (prototype "Deadlines"), worked out on this device: the
+ * estimated payments, the day employers and banks must send W-2s and 1099s (January 31, or the
+ * next business day), the filing deadline and the one with an extension. A filing deadline
+ * whose federal return is filed says so.
+ * @param {any[]} returns @param {string} [now]
+ */
+export function deadlines(returns, now = today()) {
+  const y = workingYear(now);
+  const until = `${Number(now.slice(0, 4)) + 1}${now.slice(4)}`;
+  /** @type {{ id: string, date: string, year: number }[]} */ const out = [];
+  for (const yy of [y - 1, y, y + 1]) {
+    for (const d of taxDates(yy)) out.push({ ...d, year: yy });
+    out.push({ id: 'forms', date: businessDay(`${yy + 1}-01-31`), year: yy });
+  }
+  const filed = new Set(returns.filter((r) => r.Jurisdiction === 'Federal' && !['Not Started', 'In Progress'].includes(r.Status)).map((r) => r.TaxYear));
+  return out.filter((d) => d.date >= now && until >= d.date)
+    .filter((d) => !(d.id === 'extended' && filed.has(d.year)))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
+    .map((d) => ({ ...d, filed: d.id === 'file' && filed.has(d.year), left: daysBetween(now, d.date) }));
+}
+
+/** @param {any[]} returns */
+const Deadlines = (returns) => (
+  <>
+    <SummaryList label={t('frame.taxes.tab.deadlines')} items={deadlines(returns).map((d) => ({
+      key: `${d.id}-${d.year}`, title: t(`frame.taxes.date.${d.id}`),
+      meta: [longDay(d.date), t('frame.taxes.forYear', { year: String(d.year) }), ['q1', 'q2', 'q3', 'q4'].includes(d.id) ? t('frame.taxes.ifEstimated') : null],
+      badge: d.filed ? { text: t('frame.taxes.o.Status.Filed'), tone: 'ok' } : 30 >= d.left ? { text: t('frame.taxes.dueIn', { n: d.left }), tone: d.left === 0 ? 'bad' : 'warn' } : null,
+    }))} />
+    <p class="fr-hint fr-records__none">{t('frame.taxes.datesNote')}</p>
+  </>
+);
 
 /** @type {RecordModule} */
 export const TAXES = {
@@ -114,6 +148,10 @@ export const TAXES = {
         ];
       },
       badges: () => [],
+    },
+    {
+      id: 'deadlines', table: 'TaxReturns', query: 'taxes.returns', icon: 'calendar', fields: [], title: () => '',
+      view: Deadlines, always: true, addTo: 'returns', count: (rows) => deadlines(rows).filter((d) => 30 >= d.left && !d.filed).length || /** @type {any} */ (undefined),
     },
     {
       id: 'returns', table: 'TaxReturns', query: 'taxes.returns', icon: 'scale',

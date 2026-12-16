@@ -8,7 +8,7 @@ export default {
   'frame.gifts.subEmpty': 'Birthdays and other occasions coming up, gift ideas for each person, and what you gave before.',
   'frame.gifts.tab.occasions': 'Occasions',
   'frame.gifts.tab.ideas': 'Ideas',
-  'frame.gifts.tab.given': 'Gifts',
+  'frame.gifts.tab.given': 'Given',
   'frame.gifts.add.occasions': 'Add an occasion',
   'frame.gifts.add.ideas': 'Add a gift idea',
   'frame.gifts.add.given': 'Add a gift',

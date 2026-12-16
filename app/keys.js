@@ -8,8 +8,7 @@
 
 import { navigate, route } from './router.js';
 import { SECTIONS } from './sections.js';
-import { myContent, myFixed } from './sections-on.js';
-import { pref } from './prefs.js';
+import { panelOrder } from './Panel.jsx';
 import { helpOpen } from './Help.jsx';
 import { addOpen } from './add-open.js';
 import { checkDue } from './checker.js';
@@ -37,7 +36,7 @@ export function startKeys() {
     }
     if (k === keyOf('go')) { waitingForG = Date.now(); return; }
     if (/^[1-9]$/.test(k)) {
-      const order = [...myFixed(), ...myContent(), 'settings'];
+      const order = panelOrder();
       const id = order[Number(k) - 1];
       if (id) { e.preventDefault(); navigate(`/${id}`); }
       return;

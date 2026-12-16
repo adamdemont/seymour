@@ -23,6 +23,10 @@ export const DEFAULTS = {
   'seen.articles': null, 'seen.events': null, 'seen.forums': null, 'seen.social': null, 'seen.podcasts': null, 'seen.videos': null,
   // Starter sets (round 10; app/Starters.jsx): Welcome on an empty Home put away with Not now.
   'start.dismissed': false,
+  // First-run setup (December 16; app/screens/Setup.jsx): done or skipped, on every device. Today's tip put away.
+  'setup.done': false, 'home.tipHidden': false,
+  // Sports (December 16; app/screens/Sports.jsx): the spoiler shield, on until you turn it off.
+  'sports.shield': true,
   // Getting started on Home (December 3; app/Guide.jsx): the steps done or skipped, and whether it's put away. Tips (app/Tips.jsx): the screens whose tip was shown.
   'guide.done': [], 'guide.hidden': false, 'tips.seen': [],
   // Busy sources you rarely open (round 13; Following): the ones you said are fine, by key, until when.

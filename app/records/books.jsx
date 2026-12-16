@@ -5,7 +5,7 @@
 // pressing Look up fills in the authors, year and pages from Open Library, from this device.
 
 import { t } from '@core/catalog.js';
-import { RecordsScreen, day } from '../RecordsScreen.jsx';
+import { RecordsScreen, SummaryList, day } from '../RecordsScreen.jsx';
 import { useWords } from '../words.js';
 import { findBooks } from '../open-library.js';
 import { STARS, starsOf, ratingOf, rated, tidy, names, workKey, workChanges, creditChanges, statusAction, today } from './works.js';
@@ -92,6 +92,45 @@ const RESUME = statusAction('books', { id: 'resume', icon: 'play', when: (r) => 
 const STOP = statusAction('books', { id: 'stop', icon: 'stop', when: (r) => READING.includes(r.Status), to: () => ({ Status: 'Dropped', FinishedDate: today() }) });
 const AGAIN = statusAction('books', { id: 'again', icon: 'restart', when: (r) => DONE.includes(r.Status), to: () => ({ Status: 'In Progress', StartedDate: today(), FinishedDate: null, ProgressValue: null }) });
 
+/**
+ * The authors of your books (prototype "Authors"): each with how many of their books you have
+ * read, are reading and want to read, your stars for them, and a link to look for their other
+ * books on Open Library (which opens there; nothing is sent from here).
+ * @param {any[]} rows
+ */
+export function authorsOf(rows) {
+  /** @type {Map<string, { name: string, done: number, now: number, want: number, stars: number[], last: number }>} */
+  const by = new Map();
+  for (const r of rows) {
+    for (const name of names(r.Author)) {
+      const k = name.toLowerCase();
+      const a = by.get(k) ?? { name, done: 0, now: 0, want: 0, stars: [], last: 0 };
+      if (r.Status === 'Completed') a.done += 1;
+      else if (READING.includes(r.Status)) a.now += 1;
+      else if (r.Status === 'Want To') a.want += 1;
+      const st = Number(starsOf(r.Rating));
+      if (st > 0) a.stars.push(st);
+      a.last = Math.max(a.last, r.UpdatedAt ?? 0);
+      by.set(k, a);
+    }
+  }
+  return [...by.values()].sort((a, b) => (b.done + b.now + b.want) - (a.done + a.now + a.want) || a.name.localeCompare(b.name));
+}
+
+/** @param {any[]} rows */
+const Authors = (rows) => (
+  <SummaryList label={t('frame.books.tab.authors')} items={authorsOf(rows).map((a) => ({
+    key: a.name, title: a.name,
+    meta: [
+      a.done ? t('frame.books.a.read', { n: a.done }) : null, a.now ? t('frame.books.a.reading', { n: a.now }) : null,
+      a.want ? t('frame.books.a.want', { n: a.want }) : null,
+      a.stars.length ? t('frame.books.a.stars', { n: (a.stars.reduce((s, x) => s + x, 0) / a.stars.length).toFixed(1) }) : null,
+    ],
+    badge: a.stars.length && a.stars.reduce((s, x) => s + x, 0) / a.stars.length >= 4.5 ? { text: t('frame.books.a.favorite'), tone: 'ok' } : null,
+    link: { href: `https://openlibrary.org/search?author=${encodeURIComponent(a.name)}&sort=new`, text: t('frame.books.a.more') },
+  }))} />
+);
+
 /** @type {RecordModule} */
 export const BOOKS = {
   id: 'books', group: 'entertainment', icon: 'book-open', note: 'frame.books.note',
@@ -115,6 +154,7 @@ export const BOOKS = {
           { label: t('frame.books.stat.stars'), value: stars.length ? (stars.reduce((s, x) => s + x, 0) / stars.length).toFixed(1) : '–', note: t('frame.books.stat.starsNote', { n: stars.length }) },
         ];
       } },
+    { ...tab('In Progress'), id: 'authors', filter: (r) => names(r.Author).length > 0, view: Authors, count: (rows) => authorsOf(rows).length, addTo: 'reading' },
   ],
 };
 

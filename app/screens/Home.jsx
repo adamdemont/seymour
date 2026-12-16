@@ -10,7 +10,7 @@ import { when, exact, formatDate, localDay, partOfDay, sameDayBefore } from '@co
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { href, navigate } from '../router.js';
-import { pref, setPref } from '../prefs.js';
+import { pref, setPref, loaded as prefsLoaded } from '../prefs.js';
 import { myContent, isOn } from '../sections-on.js';
 import { Icon } from '../Icon.jsx';
 import { useMenuDismiss } from '../ui.jsx';
@@ -26,14 +26,15 @@ import { days, dueWords, minutesWords, isDone, toggleDone, taskPath } from '../t
 import { WORDS_A_MINUTE } from '../articles.js';
 import { dayOf as eventDay, countdown } from '../events.js';
 import { online } from '../app-shell.js';
-import { Welcome } from '../Starters.jsx';
 import { Guide } from '../Guide.jsx';
+import { quietGuide } from '../guide-watch.js';
 import { singleKeys } from '../rows.js';
 import { lookOpen, lookDay, LOOK_COUNT } from '../look.js';
-import { CheckIn } from '../CheckIn.jsx';
+import { TodayEntry } from '../TodayEntry.jsx';
 import { BillsDue } from '../TaskAmount.jsx';
 import { Briefing } from '../Briefing.jsx';
 import { ChangedCard } from './Changed.jsx';
+import { ForecastCard, TripCard, JobsCard, MoneyCard } from '../HomeCards.jsx';
 import { datesAhead, windowOf, DATE_MODULES } from '../dates-ahead.js';
 
 const DAY = 86_400_000;
@@ -45,23 +46,29 @@ const CONTENT = ['articles', 'events', 'forums', 'social', 'podcasts', 'videos']
  * @type {{ type: string, on: boolean, size: number, filterable?: boolean }[]}
  */
 export const WIDGETS = [
+  // The prototype's Today (December 16): what's coming, the trip, the forecast, what's due, reading, Up next, the job search, money, then dates.
   { type: 'attention', on: true, size: 3 },
-  { type: 'dates', on: true, size: 3 },
-  { type: 'continue', on: true, size: 3 },
+  { type: 'coming', on: true, size: 1 },
+  { type: 'trip', on: true, size: 1 },
+  { type: 'forecast', on: true, size: 1 },
+  { type: 'tasks', on: true, size: 1 },
   { type: 'picks', on: true, size: 2 },
   { type: 'upnext', on: true, size: 1 },
-  { type: 'tasks', on: true, size: 1 },
-  { type: 'coming', on: true, size: 1 },
-  { type: 'counts', on: true, size: 3 },
-  { type: 'newest', on: true, size: 2, filterable: true },
-  { type: 'saved', on: true, size: 1 },
+  { type: 'jobs', on: true, size: 1 },
+  { type: 'money', on: true, size: 1 },
+  { type: 'dates', on: true, size: 2 },
+  { type: 'journal', on: true, size: 1 },
+  { type: 'continue', on: false, size: 3 },
+  { type: 'counts', on: false, size: 3 },
+  { type: 'newest', on: false, size: 2, filterable: true },
+  { type: 'saved', on: false, size: 1 },
   { type: 'people', on: true, size: 1 },
   { type: 'onthisday', on: true, size: 1 },
-  { type: 'section-videos', on: true, size: 3, filterable: true },
-  { type: 'section-podcasts', on: true, size: 2, filterable: true },
-  { type: 'minutes', on: true, size: 1 },
-  { type: 'bytag', on: true, size: 2 },
-  { type: 'notes', on: true, size: 1 },
+  { type: 'section-videos', on: false, size: 3, filterable: true },
+  { type: 'section-podcasts', on: false, size: 2, filterable: true },
+  { type: 'minutes', on: false, size: 1 },
+  { type: 'bytag', on: false, size: 2 },
+  { type: 'notes', on: false, size: 1 },
   { type: 'section-articles', on: false, size: 2, filterable: true },
   { type: 'section-events', on: false, size: 1, filterable: true },
   { type: 'section-forums', on: false, size: 2, filterable: true },
@@ -70,14 +77,13 @@ export const WIDGETS = [
   { type: 'stats', on: false, size: 2 },
   { type: 'quickadd', on: false, size: 1 },
   { type: 'car', on: false, size: 1 },
-  { type: 'journal', on: false, size: 1 },
   { type: 'countdown', on: false, size: 1 },
   { type: 'bills', on: false, size: 1 },
   { type: 'briefing', on: false, size: 2 },
 ];
 export const WIDGET = Object.fromEntries(WIDGETS.map((w) => [w.type, w]));
 /** Widgets that join a saved layout switched on: new kinds of thing you'd want to see at once. */
-const JOIN_ON = new Set(['dates']);
+const JOIN_ON = new Set(['dates', 'trip', 'forecast', 'jobs', 'money']);
 
 /** @typedef {{ id: string, type: string, on: boolean, size: number, filter?: string | null }} Placed */
 
@@ -101,7 +107,7 @@ export function layout() {
 export function widgetPath(w) {
   if (w.type.startsWith('section-')) return `/${w.type.slice(8)}`;
   return ({
-    attention: '/needs-attention', continue: '/podcasts', picks: '/home', upnext: '/queue', tasks: '/tasks', coming: '/events', dates: '/modules', counts: '/home', newest: '/articles',
+    attention: '/needs-attention', continue: '/podcasts', trip: '/trips', forecast: '/weather', jobs: '/jobs/tracker', money: '/bills', picks: '/home', upnext: '/queue', tasks: '/tasks', coming: '/events', dates: '/modules', counts: '/home', newest: '/articles',
     saved: '/saved', bytag: '/saved', people: '/people', onthisday: '/journal', journal: '/journal', notes: '/saved/notes', bycat: '/home', stats: '/articles', quickadd: '/home', minutes: '/home', car: '/car',
     countdown: '/events', bills: '/tasks', briefing: '/home',
   })[w.type] ?? '/home';
@@ -459,67 +465,6 @@ function OnThisDayWidget() {
   );
 }
 
-/**
- * A quick line to today's entry (14.3; the module research, Journal quick wins): typed on
- * Home, it goes at the end of today's latest entry as a paragraph of its own, or starts
- * today's entry when there's none, without leaving Home.
- * @param {string} day
- * @param {string | null} into the entry to add to, if any
- * @param {string} line
- */
-async function addLine(day, into, line) {
-  const words = line.trim();
-  if (!words) return null;
-  if (into) {
-    const e = /** @type {any} */ (await library.query('journal.item', { key: into }));
-    if (e && !e.trashedAt) {
-      const body = String(e.body ?? '').replace(/\s+$/, '');
-      await library.change(store.editJournalEntry(into, { body: body ? `${body}\n\n${words}` : words }));
-      return into;
-    }
-  }
-  const made = store.addJournalEntry({ date: day, body: words, status: pref('journal.newStatus') === 'Draft' ? 'Draft' : 'Final', now: Date.now() });
-  await library.change(made.changes);
-  return made.key;
-}
-
-/** Today's entry: how today's going, what you've written today, or a start. */
-function TodayEntry() {
-  const day = today();
-  const rows = /** @type {any[]} */ (useQuery('journal.list', { day, limit: 3 }).result.value ?? []).filter((r) => !r.private);
-  const [line, setLine] = useState('');
-  const add = async (/** @type {Event} */ e) => {
-    e.preventDefault();
-    const key = await addLine(day, rows[0]?.key ?? null, line);
-    if (!key) return;
-    setLine('');
-    say(t('frame.home.lineAdded'), () => navigate(entryPath(key)), t('frame.home.lineOpen'));
-  };
-  return (
-    <>
-      <CheckIn day={day} today compact />
-      <form class="fr-addform fr-wline" onSubmit={add}>
-        <input class="fr-input" value={line} placeholder={t('frame.home.linePlaceholder')} aria-label={t('frame.home.line')}
-          onInput={(e) => setLine(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
-        <button type="submit" class="fr-btn" disabled={!line.trim()}>{t('frame.home.lineAdd')}</button>
-      </form>
-      {rows.length > 0 && (
-        <ul class="fr-wlist">
-          {rows.map((e) => (
-            <li key={e.key} class="fr-wrow">
-              <a href={href(entryPath(e.key))}>
-                <span class="fr-wrow__title">{entryTitle(e)}</span>
-                <span class="fr-rows__meta">{t('frame.journal.words', { n: e.words ?? 0 })}{e.status === 'Draft' ? ` · ${t('frame.journal.draft')}` : ''}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      <button type="button" class="fr-btn" onClick={() => openEntryForm(day)}><Icon name="plus" />{rows.length ? t('frame.home.journalMore') : t('frame.home.journalStart')}</button>
-    </>
-  );
-}
-
 function Saved() {
   const rows = /** @type {any[]} */ (useQuery('saved.recent', { done: false, limit: 5 }).result.value ?? []).filter((r) => !r.private);
   if (!rows.length) return <p class="fr-wempty">{t('frame.home.saved.empty')}</p>;
@@ -678,6 +623,10 @@ export function WidgetBody({ w, lastLooked }) {
     case 'quickadd': return <QuickAdd />;
     case 'minutes': return <Minutes />;
     case 'car': return <Car />;
+    case 'forecast': return <ForecastCard />;
+    case 'trip': return <TripCard />;
+    case 'jobs': return <JobsCard />;
+    case 'money': return <MoneyCard />;
     default: return w.type.startsWith('section-') && CONTENT.includes(w.type.slice(8)) ? <Section w={w} /> : null;
   }
 }
@@ -692,7 +641,7 @@ export function widgetName(w, filterName) {
 /** The section a widget shows, so it hides while that section is switched off (Settings, Sections); Home for the rest. @param {Placed} w */
 function sectionOfWidget(w) {
   if (w.type.startsWith('section-')) return w.type.slice(8);
-  return /** @type {Record<string, string>} */ ({ tasks: 'tasks', bills: 'tasks', journal: 'journal', coming: 'events' })[w.type] ?? 'home';
+  return /** @type {Record<string, string>} */ ({ tasks: 'tasks', bills: 'tasks', journal: 'journal', coming: 'events', forecast: 'weather', trip: 'trips', jobs: 'jobs', money: 'bills' })[w.type] ?? 'home';
 }
 
 function useHidden() {
@@ -846,10 +795,10 @@ export function HomeScreen() {
   const cats = /** @type {any[]} */ (useQuery('panel.categories').result.value ?? []);
   const tags = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
   const srcs = /** @type {any[]} */ (useQuery('panel.sources').result.value ?? []);
-  // Nothing in the library at all yet, and Welcome not put away: Welcome in place of the empty
-  // widgets. Switching a module on counts as starting: its dates belong on Home at once.
-  const started = /** @type {string[] | null} */ (pref('sections.on'));
-  const newcomer = useQuery('home.empty').result.value === 1 && !pref('start.dismissed') && !(Array.isArray(started) && started.length);
+  // A new library goes to first-run setup once (the prototype Adam approved, December 16):
+  // Today itself is always the dashboard, never replaced by a welcome.
+  const empty = useQuery('home.empty').result.value === 1;
+  useEffect(() => { if (empty && prefsLoaded.value && !pref('setup.done') && !pref('start.dismissed') && !quietGuide()) navigate('/setup', { replace: true }); }, [empty, prefsLoaded.value]);
   const shared = /** @type {any} */ (pref('home.sharedLayout'));
   const list = layout();
   const hour = new Date().getHours();
@@ -874,7 +823,7 @@ export function HomeScreen() {
     const added = new MutationObserver(watch);
     added.observe(g, { childList: true });
     return () => { seen.disconnect(); added.disconnect(); g.classList.remove('is-packed'); for (const slot of /** @type {HTMLElement[]} */ ([...g.children])) slot.style.gridRowEnd = ''; };
-  }, [phone, newcomer]);
+  }, [phone]);
   // Drag a widget to move it, on a computer.
   const dragged = useRef(/** @type {string | null} */ (null));
   const drop = (/** @type {string} */ onto) => {
@@ -906,22 +855,21 @@ export function HomeScreen() {
   };
   const today = formatDate({ weekday: 'long', month: 'long', day: 'numeric' }, new Date());
   const greet = t(`frame.home.${partOfDay(hour)}`);
-  const line = [t('frame.home.newItems', { n: fresh.length }), counts.tasks ? t('frame.home.tasksDue', { n: counts.tasks }) : '', counts.events ? t('frame.home.eventsSoon', { n: counts.events }) : '',
+  const line = [fresh.length ? t('frame.home.newItems', { n: fresh.length }) : '', counts.tasks ? t('frame.home.tasksDue', { n: counts.tasks }) : '', counts.events ? t('frame.home.eventsSoon', { n: counts.events }) : '',
     queue.length ? t('frame.home.queuedLine', { time: minutesWords(queue.reduce((a, x) => a + leftAt(x).min, 0)) || t('frame.home.aMinute') }) : ''].filter(Boolean).join(', ');
   const offline = !online.value;
-  const quiet = ['tasks', ...CONTENT].every((id) => !counts[id]);
   const offer = shared && shared.at > Number(pref('home.sharedSeen')) && JSON.stringify(shared.layout) !== JSON.stringify(list);
   return (
     <div class="fr-screen fr-home">
       <div class="fr-head">
         <div>
-          <h1 class="fr-head__title" id="fr-title" tabIndex={-1}>{t('frame.home.hello', { greet, today })}</h1>
-{!newcomer &&           <p class="fr-head__sub">{line}. <span class="fr-muted">{offline ? t('frame.home.offline') : updated ? t('frame.home.updated', { when: when(updated, Date.now()) }) : ''}</span></p>}
+          <h1 class="fr-head__title" id="fr-title" tabIndex={-1}>{t('frame.home.greet', { greet })}</h1>
+          <p class="fr-head__sub">{[today, line].filter(Boolean).join('. ')}. <span class="fr-muted">{offline ? t('frame.home.offline') : updated ? t('frame.home.updated', { when: when(updated, Date.now()) }) : ''}</span></p>
         </div>
         <div class="fr-toolbar">
           {fresh.length > 0 && <button type="button" class="fr-btn" onClick={catchUp}><Icon name="check" />{t('frame.home.catchUp')}</button>}
-          {/* Nothing to arrange yet while Welcome is up. */}
-          {!newcomer && <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { customizing.value = true; }}><Icon name="settings" />{t('frame.home.customize')}</button>}
+          <button type="button" class="fr-btn" onClick={() => { customizing.value = true; }}><Icon name="edit" />{t('frame.home.customize')}</button>
+          <a class="fr-btn fr-btn--primary" href={href('/follow')}><Icon name="plus" />{t('frame.section.follow')}</a>
         </div>
       </div>
       {offer && (
@@ -933,13 +881,15 @@ export function HomeScreen() {
           </span>
         </div>
       )}
-      {newcomer && <Welcome />}
+      {!pref('home.tipHidden') && (
+        <p class="fr-tipbar" role="note"><Icon name="tip" /><span><b>{t('frame.home.tip.title')}</b> {t('frame.home.tip.text')}</span>
+          <button type="button" class="fr-iconbtn" aria-label={t('frame.home.tip.hide')} onClick={() => setPref('home.tipHidden', true)}><Icon name="close" /></button></p>
+      )}
       {/* Getting started (app/Guide.jsx): after Welcome, until its steps are done or it's hidden. */}
-      {!newcomer && <Guide />}
+      {!pref('setup.done') && <Guide />}
       {/* What changed, first on Today (modules redesign, December 15; design round 1, screen 1). */}
-      {!newcomer && <ChangedCard />}
-      {quiet && !newcomer && <p class="fr-caughtup"><Icon name="check" /> <span><b>{t('frame.home.nothingNew')}</b> {t('frame.home.nothingNewText')}</span></p>}
-      {!newcomer && <div class="fr-wgrid" ref={grid}>
+      <ChangedCard />
+      <div class="fr-wgrid" ref={grid}>
         {shown.map((w, i) => (
           <div key={w.id} class="fr-wslot" style={{ '--w-size': String(w.size) }} draggable={!phone}
             onDragStart={(e) => { dragged.current = w.id; e.dataTransfer?.setData('text/x-seymour-widget', w.id); }}
@@ -947,8 +897,8 @@ export function HomeScreen() {
             <Widget w={w} list={list} count={countOf(w)} lastLooked={lastLooked} name={widgetName(w, filterName)} index={i} phone={phone} />
           </div>
         ))}
-      </div>}
-      {!newcomer && <p class="fr-hint">{t('frame.home.hint')}</p>}
+      </div>
+      <p class="fr-hint">{t('frame.home.hint')}</p>
       <Customize list={list} filterName={filterName} cats={cats} tags={tags} srcs={srcs} />
     </div>
   );

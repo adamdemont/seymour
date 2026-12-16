@@ -40,7 +40,7 @@ import { isOn, switchOff } from './sections-on.js';
 export { addOpen };
 
 /** Modules whose screen opens its own add form with what was typed (app/start-add.js). */
-const TAKES = new Set(['gifts', 'books', 'pets', 'medical', 'devices', 'websites', 'updates', 'weather', 'documents', 'trips', 'flights']);
+const TAKES = new Set(['gifts', 'books', 'pets', 'medical', 'devices', 'websites', 'updates', 'weather', 'places', 'sports', 'products', 'documents', 'trips', 'flights']);
 
 /**
  * Follow anything (December 16): the modules that could keep what's typed, offered as you
@@ -292,7 +292,8 @@ export function AddSheet() {
       reset();
       d.showModal();
       // Opened with something to find (Search's Follow): it's typed in and found at once.
-      if (open.text) { setText(open.text); setTimeout(() => formRef.current?.requestSubmit(), 60); }
+      // A Follow anything example opens with its words typed in and its modules offered, unfound (find: false).
+      if (open.text) { setText(open.text); if (open.find !== false) setTimeout(() => formRef.current?.requestSubmit(), 60); }
     }
     if (!open && d.open) d.close();
   }, [open]);

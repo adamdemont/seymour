@@ -15,6 +15,7 @@ import { pref, setPref } from '../prefs.js';
 import { myContent } from '../sections-on.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { TOP } from '../modules/registry.js';
 import * as store from '@db/v2/store.js';
 import { useQuery } from '../library.js';
 import { useMenuDismiss } from '../ui.jsx';
@@ -219,6 +220,8 @@ export function SearchScreen() {
           {keepRecent && !recent.length && <p class="fr-muted">{t('frame.search.noRecent')}</p>}
         </section>
       )}
+      {/* Jump to a module (the prototype Adam approved, December 16): every module that's on, by name. */}
+      {!typed.trim() && <JumpToModule />}
       {r && typed.trim() && (
         <div ref={listRef} onKeyDown={onListKey} aria-busy={busy}>
           {r.things.length > 0 && (
@@ -325,5 +328,21 @@ export function SearchScreen() {
       {typed.trim() && <CouldAdd text={typed} />}
       <p class="fr-hint fr-keys-hint">{t('frame.search.keys')}</p>
     </div>
+  );
+}
+
+/** Every module that's on, A to Z, each a chip in its group's color. */
+function JumpToModule() {
+  const off = new Set(/** @type {string[]} */ (pref('sections.off') ?? []));
+  const mods = TOP.filter((m) => typeof m.section === 'string' && !off.has(m.section))
+    .map((m) => ({ id: /** @type {string} */ (m.section), group: m.group, name: t(`frame.section.${m.section}`) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <section class="fr-saved__part" aria-labelledby="fr-search-jump">
+      <h2 class="fr-label" id="fr-search-jump">{t('frame.search.jump')}</h2>
+      <ul class="fr-chips">
+        {mods.map((m) => <li key={m.id} class={`fr-g-${m.group}`}><a class="fr-chip fr-chip--mod" href={href(`/${m.id}`)}><Icon name={m.id} />{m.name}</a></li>)}
+      </ul>
+    </section>
   );
 }

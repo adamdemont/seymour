@@ -193,11 +193,11 @@ is typed). It syncs with the journal kind, so it can stay on one device. Library
 Accounts, Transactions, Budgets, BudgetLines, TaxReturns and TaxDocuments, adapted as usual (Key, TrashedAt,
 millisecond times, STRICT). `Accounts.LastFour` holds at most four characters (a CHECK, and the form keeps only the
 last four digits of whatever is typed). `PersonID` on the tax tables may be empty, meaning the library's owner.
-Seymour's own `Transactions.BudgetLineID` files a transaction under a spending line: commons matches spending to
-budget lines by `CategoryID`, but Seymour's Categories file what you follow, so spending can't share them. The
+`Transactions.BudgetLineID` files a transaction under a spending line (a commons column since 1.23.0; commons also
+matches spending by `CategoryID`, but Seymour's Categories file what you follow, so spending can't share them). The
 link columns commons adds when these tables arrive (`RecurringTransactions.AccountID`, and `TransactionID` on
 Appointments, FuelLogs, MaintenanceLogs and ServiceRecords) are in the schema, unused by screens so far. Asked of
-commons: a way to file transactions under budget lines without Categories. Library format 23.
+commons: a way to file transactions under budget lines without Categories (done in 1.23.0). Library format 23.
 
 ### December 16: Devices and Websites (commons 1.22.1)
 
@@ -223,8 +223,8 @@ called Notebook because Saved already has Notes (the moments you keep from what 
 
 WorkCredits and BookEditions, adapted as usual, beside the Works and PersonWorks Watchlist already has. A credit
 holds only `CreditedAs` (the author's name as the book gives it): a `People` row per author would fill the
-people pickers of Gifts and Contacts with strangers. `PersonWorks.Platform` (where you play a game) is Seymour's own
-column until commons has one (asked of the commons thread, December 16). Book details come from Open Library's
+people pickers of Gifts and Contacts with strangers. `PersonWorks.Platform` (where you play a game) is a commons
+column since 1.23.0. Book details come from Open Library's
 search, from the device (it allows any site), never stored beyond the fields the person keeps. Library format 26.
 
 ### December 16: Trips and Flights (commons 1.22.1)
@@ -235,3 +235,13 @@ number Seymour keeps). Airports has a `Key` (`airport:<code>`) and syncs its row
 file when a flight first uses them, instead of loading the standard list into every library. Trip destinations
 (TripDestinations, with Localities) and travelers aren't copied yet: a trip's name says where. Library format 27.
 
+### December 16: commons 1.23.0
+
+Applied by editing `db/v2/schema.sql` (library format 28): `CollectibleItems.Status` takes `Wanted` (Collections'
+Wanted tab), `HealthMeasurements.ReadingGroupKey`, `PersonMedications.LastFilledDate` and `DaysSupply` (with both and
+no Refill by, the form works out Refill by), and the new rules as CHECKs, since every device starts a fresh library:
+`PersonWorks.Platform` at most 60 characters, and a `WorkCredits` row names a person, an organization or only
+`CreditedAs`, never both a person and an organization. `NextRefillDate`, `BudgetLineID` and `Platform` are commons
+columns now, so none of Seymour's tables has a column of its own beside commons'. Workouts and SleepLog already let
+`PersonID` be empty. `GamingPlatformID` is left out until GamingPlatforms is copied, and PostalCodeDistricts isn't
+copied: Places reads districts from the places API.

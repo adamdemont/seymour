@@ -46,3 +46,12 @@ a.fr-change__title:hover { text-decoration: underline; }
 .fr-changed-card .fr-setcard__title a { color: inherit; text-decoration: none; }
 .fr-changed-card .fr-setcard__title .fr-icon { width: 18px; height: 18px; color: var(--accent-text); }
 .fr-changed-card .fr-setcard__title a { display: inline-block; min-height: 24px; line-height: 24px; }
+
+/* Modules: All / On / Off, and each group's line (the prototype's Modules screen). */
+.fr-modules__tools { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.fr-modules__tools .fr-modules__filter { margin: 0; }
+.fr-chip__n { color: var(--muted); font-variant-numeric: tabular-nums; margin-left: .2rem; }
+.fr-chip.is-on .fr-chip__n { color: inherit; }
+.fr-modgroupcard__blurb { margin: -.35rem 0 .5rem; color: var(--muted); font-size: .9rem; }
+.fr-mod__private { margin-left: .5rem; vertical-align: middle; }
+.fr-modules__tools .fr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
