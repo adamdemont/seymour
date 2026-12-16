@@ -44,6 +44,8 @@ done, then here.
   from RDAP, the public registry lookup (only the domain's name is sent).
 - **Travel**: Car care fills a new vehicle's year, make, model, trim, kind and fuel from its VIN
   (NHTSA's free decoder; the VIN isn't kept).
+- **No blank wait**: while a page opens for the first time, a quiet outline of it shows instead
+  of an empty space.
 - **Personal**: Contacts imports the contacts file (.vcf) your phone, Google or Outlook exports.
   Each person is added once, their birthdays and anniversaries go to Gifts, and phone numbers,
   addresses and email addresses are never kept.
