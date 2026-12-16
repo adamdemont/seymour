@@ -24,6 +24,7 @@ import { say } from './toast.jsx';
 import { restoreRow } from './trash.js';
 import { Icon } from './Icon.jsx';
 import { PlaceField } from './PlaceField.jsx';
+import { draftOf, clearDraft, keepDraft } from './drafts.js';
 import { addTaskFromRecord } from './AddTask.jsx';
 import { useWords } from './words.js';
 import { route } from './router.js';
@@ -425,10 +426,23 @@ function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
   const multi = (/** @type {unknown} */ x) => { if (Array.isArray(x)) return x; try { const v = JSON.parse(String(x ?? '[]')); return Array.isArray(v) ? v : []; } catch { return []; } };
   const start = () => (row ? { ...Object.fromEntries(tab.fields.map((f) => [f.col, f.virtual?.type === 'multi' ? multi(row[f.col]) : named(f, row[f.col] ?? null)])),
     ...Object.fromEntries(tab.fields.filter((f) => f.place).map((f) => [/** @type {string} */ (f.place), row[/** @type {string} */ (f.place)] ?? null])), ...(tab.toForm?.(row) ?? {}), ...(prefill ?? {}) }
-    : { ...(tab.defaults?.(rows, picks) ?? {}), ...(prefill ?? {}) });
+    : { ...(tab.defaults?.(rows, picks) ?? {}), ...(prefill ?? {}), ...(draft ? draftOf(draft).value : {}) });
+  // A new row's typing is kept until it's added or cleared, like the other add forms: closing
+  // it (Close, keep it, Escape, a click outside) keeps it. Not when it opened filled in from a
+  // card, so a draft never mixes with another row's values.
+  const draft = row || prefill ? null : `records:${m.id}:${tab.id}`;
   const [v, setV] = useState(/** @type {{ [col: string]: any }} */ (start));
+  const first = useRef(/** @type {{ [col: string]: any }} */ (row || prefill ? {} : (tab.defaults?.(rows, picks) ?? {})));
+  // Kept as each change is made, not after the next paint: Escape can close the form first.
+  const now = useRef(v);
+  const change = (/** @type {(was: { [col: string]: any }) => { [col: string]: any }} */ next) => {
+    now.current = next(now.current);
+    setV(now.current);
+    // Only what was typed: a default (like today's date) is worked out again next time.
+    if (draft) keepDraft(draft, Object.fromEntries(Object.entries(now.current).filter(([k, x]) => JSON.stringify(x) !== JSON.stringify(first.current[k]))));
+  };
   const [bad, setBad] = useState(/** @type {string[]} */ ([]));
-  const set = (/** @type {string} */ col, /** @type {any} */ x) => { setV((was) => ({ ...was, [col]: x })); setBad((b) => b.filter((c) => c !== col)); };
+  const set = (/** @type {string} */ col, /** @type {any} */ x) => { change((was) => ({ ...was, [col]: x })); setBad((b) => b.filter((c) => c !== col)); };
   const shown = tab.fields.filter((f) => (!f.show || f.show(v)) && !(row && f.addOnly) && !f.importOnly);
   const missing = shown.some((f) => !f.optional && (f.virtual ?? spec.fields[f.col])?.required && (v[f.col] == null || String(v[f.col]).trim() === ''));
   const save = async () => {
@@ -437,19 +451,20 @@ function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
     await library.change(r.changes);
     const name = tab.title({ ...(row ?? {}), ...v, ...r.values, key: r.key }, r.typed);
     say(t(row ? 'frame.records.saved' : 'frame.records.added', { name }));
+    if (draft) clearDraft(draft);
     onClose();
   };
   const id = `fr-rec-${m.id}-${tab.id}`;
   return (
     <FormSheet open onClose={onClose} id={id} title={t(`frame.${m.id}.${row ? 'edit' : 'add'}.${tab.id}`)} onSubmit={save}
-      onClear={() => { setV(row ? start() : {}); setBad([]); }} submit={row ? t('frame.records.save') : t(`frame.${m.id}.add.${tab.id}`)} canSubmit={!missing}>
+      onClear={() => { if (draft) clearDraft(draft); change(() => (row ? start() : { ...(tab.defaults?.(rows, picks) ?? {}), ...(prefill ?? {}) })); if (draft) clearDraft(draft); setBad([]); }} submit={row ? t('frame.records.save') : t(`frame.${m.id}.add.${tab.id}`)} canSubmit={!missing}>
       {shown.map((f) => (
         <Fragment key={f.col}>
           {f.place
             ? <PlaceField id={`${id}-${f.col}`} label={t(`frame.${m.id}.f.${f.as ?? f.col}`)} value={v[f.col] ?? ''} placeKey={v[/** @type {string} */ (f.place)] ?? null}
-              onChange={(label, key) => { setV((was) => ({ ...was, [f.col]: label || null, [/** @type {string} */ (f.place)]: key })); setBad((b) => b.filter((c) => c !== f.col)); }} />
+              onChange={(label, key) => { change((was) => ({ ...was, [f.col]: label || null, [/** @type {string} */ (f.place)]: key })); setBad((b) => b.filter((c) => c !== f.col)); }} />
             : <RecordField m={m} f={f} spec={f.virtual ?? spec.fields[f.col]} value={v[f.col]} bad={bad.includes(f.col)} picks={picks} onChange={(x) => set(f.col, x)} />}
-          {tab.lookup?.after === f.col && <LookupPanel m={m} lookup={tab.lookup} v={v} onPick={(hit) => { setV((was) => ({ ...was, ...hit.values, _from: hit })); setBad([]); }} />}
+          {tab.lookup?.after === f.col && <LookupPanel m={m} lookup={tab.lookup} v={v} onPick={(hit) => { change((was) => ({ ...was, ...hit.values, _from: hit })); setBad([]); }} />}
         </Fragment>
       ))}
       {bad.length > 0 && <p class="fr-hint fr-records__error" role="alert">{t('frame.records.check', { fields: bad.map((c) => t(`frame.${m.id}.f.${tab.fields.find((f) => f.col === c)?.as ?? c}`)).join(', ') })}</p>}

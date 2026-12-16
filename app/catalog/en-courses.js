@@ -107,7 +107,7 @@ export default {
   'frame.courses.chip.textbooks.have': 'Have',
   'frame.courses.chip.textbooks.all': 'All',
   'frame.courses.f.CourseID': 'Course',
-  'frame.courses.f.CourseID.hint': 'Add the course on Courses first.',
+  'frame.courses.f.CourseID.hint': 'Missing one? Add it on the Courses tab.',
   'frame.courses.f.ISBN13': 'ISBN',
   'frame.courses.f.ISBN13.hint': 'The 10 or 13 digits on the syllabus or the back cover. Dashes are fine.',
   'frame.courses.f.Title': 'Title',

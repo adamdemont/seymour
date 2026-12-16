@@ -2094,6 +2094,15 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-modtabs-row { display: flex; align-items: center; gap: 8px; margin: 4px 0 16px; border-bottom: 1px solid var(--rule); }
 .fr-modtabs-row > .fr-modtabs { margin: 0; border-bottom: 0; flex: 1; min-width: 0; }
 .fr-modtabs-row > .fr-viewswitch { margin: 4px 0; }
+/* More tabs than fit (a phone): a soft shade at the edge that has more to swipe to. The canvas-
+   colored covers scroll with the tabs and hide each shade once its end is reached (no script). */
+.fr-modtabs {
+  background:
+    linear-gradient(to right, var(--canvas) 30%, transparent) left / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--canvas) 30%, transparent) right / 28px 100% no-repeat local,
+    linear-gradient(to right, color-mix(in srgb, var(--ink) 22%, transparent), transparent) left / 14px 100% no-repeat scroll,
+    linear-gradient(to left, color-mix(in srgb, var(--ink) 22%, transparent), transparent) right / 14px 100% no-repeat scroll;
+}
 .fr-edittable__table thead th:first-child { position: sticky; left: 0; z-index: 2; }
 .fr-edittable__table thead th:first-child, .fr-edittable__table tbody th { box-shadow: inset -1px 0 0 var(--rule); }
 .fr-edittable__table tbody th.is-changed { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface); }

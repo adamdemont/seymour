@@ -28,15 +28,22 @@ export function FormSheet({ open, onClose, title, id, onSubmit, onClear, submit,
     }
     if (!open && d.open) d.close();
   }, [open]);
-  // A click on the backdrop (outside the form's box) closes it; what's typed stays.
-  const outside = (/** @type {MouseEvent} */ e) => {
+  // A click on the backdrop (outside the form's box) closes it; what's typed stays. Only a click
+  // that also started there: a press inside that ends outside (selecting text, or a list that
+  // shrinks the form as it's picked) isn't a click outside.
+  const down = useRef(false);
+  const beyond = (/** @type {MouseEvent} */ e) => {
     const d = ref.current;
-    if (!d || e.target !== d) return;
+    if (!d || e.target !== d) return false;
     const r = d.getBoundingClientRect();
-    if (!inside(e.clientX, r.left, r.right) || !inside(e.clientY, r.top, r.bottom)) onClose();
+    return !inside(e.clientX, r.left, r.right) || !inside(e.clientY, r.top, r.bottom);
+  };
+  const outside = (/** @type {MouseEvent} */ e) => {
+    if (down.current && beyond(e)) onClose();
+    down.current = false;
   };
   return (
-    <dialog ref={ref} class="fr-sheet fr-formsheet" aria-labelledby={`${id}-title`} onClose={onClose} onCancel={onClose} onClick={outside}>
+    <dialog ref={ref} class="fr-sheet fr-formsheet" aria-labelledby={`${id}-title`} onClose={onClose} onCancel={onClose} onPointerDown={(e) => { down.current = beyond(e); }} onClick={outside}>
       <form class="fr-formsheet__form" onSubmit={(e) => { e.preventDefault(); if (canSubmit && !busy) onSubmit(e); }}>
         <div class="fr-sheet__head">
           <h2 class="fr-sheet__title" id={`${id}-title`}>{title}</h2>

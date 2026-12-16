@@ -10979,6 +10979,49 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
   await context.close();
 });
 
+test('A records form keeps what was typed when closed, and Clear or adding empties it', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/restaurants/visits');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a visit' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a visit' });
+  await form.getByLabel(/^Restaurant/).fill('Green Leaf Cafe');
+  await form.getByLabel(/^What you had/).fill('Lentil soup');
+  // Escape closes it; the typing stays, and so does it after a reload.
+  await page.keyboard.press('Escape');
+  await form.waitFor({ state: 'hidden' });
+  await page.reload();
+  await page.locator('main .fr-head').getByRole('button', { name: 'Add a visit' }).click();
+  form = page.getByRole('dialog', { name: 'Add a visit' });
+  assert.equal(await form.getByLabel(/^Restaurant/).inputValue(), 'Green Leaf Cafe');
+  assert.equal(await form.getByLabel(/^What you had/).inputValue(), 'Lentil soup');
+  assert.notEqual(await form.getByLabel(/^When/).inputValue(), '', 'the date is worked out again');
+  // A press inside the form that ends on the backdrop (selecting text) doesn't close it.
+  const box = /** @type {{ x: number, y: number, width: number, height: number }} */ (await form.getByLabel(/^Restaurant/).boundingBox());
+  await page.mouse.move(box.x + 5, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  assert.ok(await form.isVisible(), 'still open');
+  // A click on the backdrop closes it, and the typing stays.
+  await page.mouse.click(2, 2);
+  await form.waitFor({ state: 'hidden' });
+  await page.locator('main .fr-head').getByRole('button', { name: 'Add a visit' }).click();
+  assert.equal(await form.getByLabel(/^Restaurant/).inputValue(), 'Green Leaf Cafe');
+  // Clear empties it for good.
+  await form.getByRole('button', { name: 'Clear' }).click();
+  assert.equal(await form.getByLabel(/^Restaurant/).inputValue(), '');
+  await page.keyboard.press('Escape');
+  await page.locator('main .fr-head').getByRole('button', { name: 'Add a visit' }).click();
+  assert.equal(await form.getByLabel(/^Restaurant/).inputValue(), '');
+  // Adding one empties it too.
+  await form.getByLabel(/^Restaurant/).fill('Green Leaf Cafe');
+  await form.getByLabel(/^How was it/).selectOption({ index: 1 });
+  await form.getByRole('button', { name: 'Add a visit' }).click();
+  await page.getByText('Added Green Leaf Cafe.').waitFor();
+  await page.locator('main .fr-head').getByRole('button', { name: 'Add a visit' }).click();
+  assert.equal(await form.getByLabel(/^Restaurant/).inputValue(), '');
+  assert.deepEqual(errors, []);
+});
+
 test('Food, Round 2 (December 16): a grocery found on Open Food Facts, a restaurant to try, a visit with what you had, and a cuisine shared with a recipe', { skip, timeout: 240_000 }, async () => {
   const { page, context, errors } = await open('/groceries', { bypassCSP: true }); // bypassed only so axe can run
   const origin = new URL(page.url()).origin;
