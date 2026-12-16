@@ -164,7 +164,8 @@ export const RESTAURANTS = {
       toForm: (row) => ({ Restaurant: row.PlaceName, Stars: row.Rating ? String(row.Rating) : null }),
       before: (v, _row, picks) => ({ ...v, EntityType: 'Establishments', EntityKey: placeFor(tidy(v.Restaurant, 200), picks), Rating: Number(v.Stars) || null }),
       first: (v, _row, picks) => newPlace(tidy(v.Restaurant, 200), picks, Date.now()),
-      title: (r, typed) => r.PlaceName ?? typed?.Restaurant ?? '',
+      // A listed visit has its restaurant's name; a visit just saved, the name as typed.
+      title: (r, typed) => r.PlaceName ?? typed?.Restaurant ?? r.Restaurant ?? '',
       badges: (r) => [r.Rating && { text: stars(r.Rating) ?? '', tone: r.Rating >= 4 ? /** @type {const} */ ('ok') : r.Rating <= 2 ? /** @type {const} */ ('warn') : null }],
       meta: (r) => [moment(r.ReviewedAt), r.Cuisine, r.Title ? t('frame.restaurants.had', { what: r.Title }) : null],
       text: (r) => r.Body,

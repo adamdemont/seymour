@@ -6424,11 +6424,14 @@ test('Every page has one Add (Round 2, December 16): on every module page and ta
       const bar = document.querySelector('main .fr-head .fr-toolbar');
       const adds = [...document.querySelectorAll('main .fr-head [data-add]')];
       return { tabs: [...document.querySelectorAll('.fr-modtabs a')].map((a) => a.getAttribute('href') ?? ''), n: adds.length,
-        last: Boolean(bar && adds[0] && bar.lastElementChild === adds[0]), primary: Boolean(adds[0]?.classList.contains('fr-btn--primary')), text: adds[0]?.textContent?.trim() ?? '' };
+        last: Boolean(bar && adds[0] && bar.lastElementChild === adds[0]), primary: Boolean(adds[0]?.classList.contains('fr-btn--primary')), text: adds[0]?.textContent?.trim() ?? '',
+        // At the head's right edge, and at its top row (never pushed down under a long line).
+        right: adds[0] ? Math.abs(/** @type {Element} */ (document.querySelector('main .fr-head')).getBoundingClientRect().right - adds[0].getBoundingClientRect().right) <= 2 : true,
+        top: adds[0] ? adds[0].getBoundingClientRect().top <= /** @type {Element} */ (document.querySelector('main .fr-head > :first-child')).getBoundingClientRect().bottom + 2 : true };
     });
     for (const tab of r.tabs) if (tab && !tab.includes('/about') && !seen.has(tab)) queue.push(tab);
     if (NONE.has(p)) { if (r.n) bad.push(`${p}: an Add where there's nothing to add`); continue; }
-    if (r.n !== 1 || !r.last || !r.primary || !/^Add /.test(r.text)) bad.push(`${p}: ${r.n} Add, last ${r.last}, primary ${r.primary}, "${r.text}"`);
+    if (r.n !== 1 || !r.last || !r.primary || !r.right || !r.top || !/^Add /.test(r.text)) bad.push(`${p}: ${r.n} Add, last ${r.last}, primary ${r.primary}, right ${r.right}, top ${r.top}, "${r.text}"`);
   }
   assert.ok(seen.size > 120, `walked ${seen.size} pages`);
   assert.deepEqual(bad, []);
@@ -11023,6 +11026,7 @@ test('Food, Round 2 (December 16): a grocery found on Open Food Facts, a restaur
   await form.getByLabel(/^How was it/).selectOption('5');
   await form.getByLabel(/^What you had/).fill('Pad see ew');
   await form.getByRole('button', { name: 'Add a visit' }).click();
+  await page.locator('.fr-toast', { hasText: 'Added Thai Basil (Main St).' }).waitFor();
   await thai.getByText('Last had: Pad see ew').waitFor();
   await thai.getByText('★ 5').waitFor();
   // A visit to a place not added yet adds it.

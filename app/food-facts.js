@@ -48,10 +48,19 @@ export async function findFoods(q, signal) {
     const f = body?.status === 1 || body?.product ? factOf({ ...body.product, code: body.code ?? body.product?.code }) : null;
     return f ? [f] : [];
   }
-  const r = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(words)}&search_simple=1&action=process&json=1&page_size=12&sort_by=unique_scans_n&fields=${FIELDS}`, init);
-  if (!r.ok) throw new Error(`food ${r.status}`);
-  const body = await r.json();
-  return (Array.isArray(body?.products) ? body.products : []).map(factOf).filter(/** @returns {f is FoodFact} */ (/** @type {FoodFact | null} */ f) => f !== null);
+  const facts = (/** @type {unknown} */ list) => (Array.isArray(list) ? list : []).map(factOf).filter(/** @returns {f is FoodFact} */ (/** @type {FoodFact | null} */ f) => f !== null);
+  // The classic search first (best matches by how often each is scanned); it's busy at times
+  // and limits how often it's asked, so its newer search answers when it doesn't.
+  try {
+    const r = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(words)}&search_simple=1&action=process&json=1&page_size=12&sort_by=unique_scans_n&fields=${FIELDS}`, init);
+    if (!r.ok) throw new Error(`food ${r.status}`);
+    return facts((await r.json())?.products);
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    const r = await fetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(words)}&page_size=12&fields=${FIELDS}`, init);
+    if (!r.ok) throw new Error(`food ${r.status}`);
+    return facts((await r.json())?.hits);
+  }
 }
 
 /** A product's page on Open Food Facts. @param {string} code */

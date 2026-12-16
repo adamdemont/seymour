@@ -193,6 +193,10 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 
 /* Screen heads, toolbars and controls (prototype round 1: rounded buttons, chips, pills) */
 .fr-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+/* The title and its line take the room left beside the actions, so a long line wraps under the
+   title instead of pushing the actions (and Add) down to the left; if they ever wrap, they stay right. */
+.fr-head > div:first-child:has(> .fr-head__title) { flex: 1 1 16rem; min-width: 0; }
+.fr-head > .fr-toolbar { margin-left: auto; }
 .fr-head__title { margin: 0; font: 600 1.7rem/1.1 var(--font-display); outline: none; }
 .fr-head__sub { margin: 4px 0 0; color: var(--muted); }
 .fr-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
