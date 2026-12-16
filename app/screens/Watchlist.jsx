@@ -17,6 +17,7 @@ import { Icon } from '../Icon.jsx';
 import { useWords } from '../words.js';
 import { route } from '../router.js';
 import { ModuleTabs } from '../ModuleTabs.jsx';
+import { EditTable, useView } from '../EditTable.jsx';
 import { search, details, FRESH } from '../titles.js';
 
 /**
@@ -102,6 +103,7 @@ export function WatchlistScreen() {
   const shows = useShows();
   const [adding, setAdding] = useState(false);
   const [filter, setFilter] = useState(/** @type {typeof FILTERS[number]} */ ('all'));
+  const [view, setView] = useView('watchlist');
   useRefresh(rows);
   const tab = /** @type {typeof TABS[number]} */ (TABS.find((x) => x === route.value.params.tab) ?? 'movies');
   if (!ready || rows === null) return <div class="fr-screen fr-resume fr-g-entertainment" />;
@@ -116,7 +118,8 @@ export function WatchlistScreen() {
         sub={rows.length ? t('frame.watchlist.sub', { shows: t('frame.watchlist.subShows', { n: tv.filter((r) => r.status === 'In Progress').length }), movies: t('frame.watchlist.subMovies', { n: movies.filter((r) => r.status === 'Want To').length }), soon: t('frame.watchlist.subSoon', { n: upcoming.filter((u) => !(u.date > inDays(7))).length }) }) : t('frame.watchlist.subEmpty')}
         actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}><Icon name="plus" />{t('frame.watchlist.add')}</button>} />
       <ModuleTabs base="/watchlist" module="watchlist" label={t('frame.section.watchlist')} current={tab}
-        tabs={[{ id: 'movies', label: t('frame.watchlist.tab.movies'), n: movies.length }, { id: 'television', label: t('frame.watchlist.tab.television'), n: tv.length }, { id: 'upcoming', label: t('frame.watchlist.tab.upcoming'), n: upcoming.length }]} />
+        tabs={[{ id: 'movies', label: t('frame.watchlist.tab.movies'), n: movies.length }, { id: 'television', label: t('frame.watchlist.tab.television'), n: tv.length }, { id: 'upcoming', label: t('frame.watchlist.tab.upcoming'), n: upcoming.length }]}
+        view={tab === 'upcoming' ? undefined : { value: view, onChange: setView }} />
       {adding && <AddSheet onClose={() => setAdding(false)} have={rows} />}
       {!rows.length ? <Empty title={t('frame.watchlist.empty.title')} text={t('frame.watchlist.empty.text')}><button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}>{t('frame.watchlist.add')}</button></Empty>
         : tab === 'upcoming' ? <Upcoming items={upcoming} />
@@ -124,7 +127,7 @@ export function WatchlistScreen() {
             <div class="fr-watch__filters" role="group" aria-label={t('frame.watchlist.show')}>
               {filters.map((f) => <button key={f} type="button" class={`fr-chip ${filter === f ? 'is-on' : ''}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'all' ? t('frame.watchlist.filter.all') : statusWord(f, tab === 'movies' ? 'Movie' : 'TV Series')}</button>)}
             </div>
-            {list.length ? <ul class="fr-resume__list">{list.map((r) => (r.type === 'Movie' ? <MovieCard key={r.key} r={r} /> : <ShowCard key={r.key} r={r} show={shows.get(/** @type {string} */ (tvId(r.workKey))) ?? null} />))}</ul>
+            {list.length ? view === 'table' ? <WatchTable rows={list} type={tab === 'movies' ? 'Movie' : 'TV Series'} /> : <ul class="fr-resume__list">{list.map((r) => (r.type === 'Movie' ? <MovieCard key={r.key} r={r} /> : <ShowCard key={r.key} r={r} show={shows.get(/** @type {string} */ (tvId(r.workKey))) ?? null} />))}</ul>
               : <p class="fr-hint fr-watch__none">{t('frame.watchlist.noneHere')}</p>}
           </>}
       <p class="fr-hint fr-watch__credit">
@@ -133,6 +136,28 @@ export function WatchlistScreen() {
       </p>
     </div>
   );
+}
+
+/** Movies or shows as a table you change in place (app/EditTable.jsx): status and stars. @param {{ rows: Row[], type: 'Movie' | 'TV Series' }} props */
+function WatchTable({ rows, type }) {
+  const statuses = type === 'Movie' ? ['Want To', 'Completed', 'Dropped'] : ['Want To', 'In Progress', 'On Hold', 'Completed', 'Dropped'];
+  /** @type {import('../EditTable.jsx').Column<Row>[]} */
+  const columns = [
+    { id: 'name', label: t('frame.watchlist.col.name'), type: 'text', get: (r) => r.name, readOnly: () => true },
+    { id: 'status', label: t('frame.watchlist.statusLabel'), type: 'select', get: (r) => r.status, required: true,
+      options: statuses.map((s) => /** @type {[string, string]} */ ([s, statusWord(s, type)])), show: (_, v) => statusWord(String(v), type) },
+    { id: 'stars', label: t('frame.watchlist.stars'), type: 'select', get: (r) => (w.stars(r.rating) ? String(w.stars(r.rating)) : null),
+      options: [1, 2, 3, 4, 5].map((n) => /** @type {[string, string]} */ ([String(n), t('frame.watchlist.starsN', { n })])), show: (_, v) => (v ? '★'.repeat(Number(v)) : '') },
+    type === 'Movie'
+      ? { id: 'released', label: t('frame.watchlist.col.released'), type: 'date', get: (r) => r.released, readOnly: () => true, show: (_, v) => (typeof v === 'string' ? dayWords(v) : '') }
+      : { id: 'at', label: t('frame.watchlist.col.at'), type: 'text', get: (r) => (r.progressSeason != null && r.progressNumber != null ? w.episodeCode({ season: r.progressSeason, number: r.progressNumber }) : null), readOnly: () => true },
+  ];
+  return <EditTable label={t(type === 'Movie' ? 'frame.watchlist.tab.movies' : 'frame.watchlist.tab.television')} rows={rows} rowKey={(r) => r.key} rowName={(r) => r.name} columns={columns}
+    save={(r, p, undo) => [
+      ...('status' in p ? (undo ? [/** @type {import('@db/v2/store.js').Change} */ ({ o: 'set', t: 'PersonWorks', k: r.key, v: { Status: r.status, StartedDate: r.started, FinishedDate: r.finished, TimesCompleted: r.times } })]
+        : w.setStatus(watchOf(r), String(p.status), today()).changes) : []),
+      ...('stars' in p ? w.rate(r.key, p.stars == null ? null : Number(p.stars)) : []),
+    ]} />;
 }
 
 /** @typedef {{ date: string, what: string, kind: 'episode' | 'movie', key: string }} Coming */
@@ -238,8 +263,8 @@ function ShowCard({ r, show }) {
         </details>
       </div>
       <div class="fr-resume__acts">
-        {next && out && <button type="button" class="fr-btn fr-btn--primary" onClick={watched}>{t('frame.watchlist.watchedIt', { code: w.episodeCode(next) })}</button>}
-        <button type="button" class="fr-btn" onClick={() => setChanging(true)}>{t('frame.watchlist.change')}</button>
+        {next && out && <button type="button" class="fr-btn fr-btn--primary" onClick={watched}><Icon name="done" />{t('frame.watchlist.watchedIt', { code: w.episodeCode(next) })}</button>}
+        <button type="button" class="fr-btn" onClick={() => setChanging(true)}><Icon name="edit" />{t('frame.watchlist.change')}</button>
         <RemoveButton r={r} />
       </div>
       {changing && <ChangeSheet r={r} episodes={eps} onClose={() => setChanging(false)} />}
@@ -272,8 +297,8 @@ function MovieCard({ r }) {
         </details>
       </div>
       <div class="fr-resume__acts">
-        {!future && <button type="button" class={`fr-btn ${r.status === 'Completed' ? '' : 'fr-btn--primary'}`} onClick={watched}>{t(r.status === 'Completed' ? 'frame.watchlist.watchedAgain' : 'frame.watchlist.watchedMovie')}</button>}
-        <button type="button" class="fr-btn" onClick={() => setChanging(true)}>{t('frame.watchlist.change')}</button>
+        {!future && <button type="button" class={`fr-btn ${r.status === 'Completed' ? '' : 'fr-btn--primary'}`} onClick={watched}><Icon name="restart" />{t(r.status === 'Completed' ? 'frame.watchlist.watchedAgain' : 'frame.watchlist.watchedMovie')}</button>}
+        <button type="button" class="fr-btn" onClick={() => setChanging(true)}><Icon name="edit" />{t('frame.watchlist.change')}</button>
         <RemoveButton r={r} />
       </div>
       {changing && <ChangeSheet r={r} episodes={[]} onClose={() => setChanging(false)} />}

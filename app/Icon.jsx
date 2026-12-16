@@ -1,5 +1,9 @@
 // The frame's icons, drawn as in the approved prototype: 24-unit outlines in the text color.
-// Decorative: what a control does is in its label.
+// Decorative: what a control does is in its label. The rest come from Lucide (ISC), made by
+// scripts/lucide-icons.mjs into app/icons-lucide.js (December 16).
+
+import { h } from 'preact';
+import { LUCIDE } from './icons-lucide.js';
 
 /** @type {Record<string, import('preact').JSX.Element>} */
 const PATHS = {
@@ -88,9 +92,10 @@ const PATHS = {
 
 /** @param {{ name: string, class?: string }} props */
 export function Icon({ name, class: cls = '' }) {
+  const own = PATHS[name];
   return (
     <svg class={`fr-icon ${cls}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      {PATHS[name] ?? null}
+      {own ?? (LUCIDE[name] ?? []).map(([tag, attrs], i) => h(tag, { key: i, ...attrs }))}
     </svg>
   );
 }

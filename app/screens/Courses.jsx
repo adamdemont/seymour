@@ -15,6 +15,7 @@ import { Icon } from '../Icon.jsx';
 import { useWords } from '../words.js';
 import { route } from '../router.js';
 import { ModuleTabs } from '../ModuleTabs.jsx';
+import { EditTable, useView } from '../EditTable.jsx';
 import { when } from '../partial-dates.js';
 
 /** @typedef {{ key: string, courseKey: string, name: string, provider: string, url: string | null, hours: number | null, status: string, start: string | null, done: string | null, percent: number | null, next: string | null, cert: string | null }} Course */
@@ -27,6 +28,7 @@ export function CoursesScreen() {
   const ready = useWords('courses');
   const rows = /** @type {Course[] | null} */ (useQuery('career.courses').result.value ?? null);
   const [adding, setAdding] = useState(false);
+  const [view, setView] = useView('courses');
   const tab = /** @type {keyof typeof TABS} */ (Object.keys(TABS).find((x) => x === route.value.params.tab) ?? 'now');
   if (!ready || rows === null) return <div class="fr-screen fr-resume fr-g-education" />;
   const shown = rows.filter((c) => c.status === TABS[tab]);
@@ -36,12 +38,36 @@ export function CoursesScreen() {
       <ScreenHead title={t('frame.section.courses')} sub={t('frame.courses.sub', { now: count('In Progress'), done: count('Completed') })}
         actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}><Icon name="plus" />{t('frame.courses.add')}</button>} />
       <ModuleTabs base="/courses" module="learning" label={t('frame.section.courses')} current={tab}
-        tabs={Object.entries(TABS).map(([id, s]) => ({ id, label: t(`frame.courses.tab.${id}`), n: count(s) }))} />
+        tabs={Object.entries(TABS).map(([id, s]) => ({ id, label: t(`frame.courses.tab.${id}`), n: count(s) }))} view={{ value: view, onChange: setView }} />
       <CourseForm key={tab} open={adding} status={TABS[tab]} onClose={() => setAdding(false)} />
-      {shown.length ? <ul class="fr-resume__list">{shown.map((c) => <CourseRow key={c.key} c={c} />)}</ul>
+      {shown.length ? view === 'table' ? <CoursesTable rows={shown} label={t(`frame.courses.tab.${tab}`)} /> : <ul class="fr-resume__list">{shown.map((c) => <CourseRow key={c.key} c={c} />)}</ul>
         : <Empty title={t(`frame.courses.empty.${tab}.title`)} text={t(`frame.courses.empty.${tab}.text`)} />}
     </div>
   );
+}
+
+/** Courses as a table you change in place (app/EditTable.jsx). @param {{ rows: Course[], label: string }} props */
+function CoursesTable({ rows, label }) {
+  const statusWord = (/** @type {unknown} */ v) => t(`frame.courses.tab.${Object.entries(TABS).find(([, s]) => s === v)?.[0] ?? 'planned'}`);
+  /** @type {import('../EditTable.jsx').Column<Course>[]} */
+  const columns = [
+    { id: 'name', label: t('frame.courses.name'), type: 'text', get: (c) => c.name, required: true, maxLength: 200 },
+    { id: 'status', label: t('frame.courses.status'), type: 'select', get: (c) => c.status, required: true,
+      options: Object.values(TABS).map((s) => /** @type {[string, string]} */ ([s, statusWord(s)])), show: (_, v) => statusWord(v) },
+    { id: 'percent', label: t('frame.courses.col.percent'), type: 'number', get: (c) => c.percent, min: 0, max: 100, show: (_, v) => (typeof v === 'number' ? `${v}%` : '') },
+    { id: 'next', label: t('frame.courses.col.next'), type: 'text', get: (c) => c.next, maxLength: 200 },
+    { id: 'start', label: t('frame.courses.col.start'), type: 'date', get: (c) => c.start, show: (_, v) => (typeof v === 'string' ? when(v) : '') },
+  ];
+  return <EditTable label={label} rows={rows} rowKey={(c) => c.key} rowName={(c) => c.name} columns={columns}
+    save={(c, p, undo) => undo && 'status' in p ? [
+      { o: 'set', t: 'PersonCourses', k: c.key, v: { Status: c.status, StartDate: c.start, CompletedDate: c.done, ProgressPercent: c.percent, NextStep: c.next } },
+      ...('name' in p ? [/** @type {import('@db/v2/store.js').Change} */ ({ o: 'set', t: 'Courses', k: c.courseKey, v: { Name: String(p.name) } })] : []),
+    ] : [
+      ...('name' in p ? [/** @type {import('@db/v2/store.js').Change} */ ({ o: 'set', t: 'Courses', k: c.courseKey, v: { Name: String(p.name) } })] : []),
+      ...('status' in p ? career.courseStatus(c.key, String(p.status), today(), /** @type {string | null} */ (p.start ?? c.start)) : []),
+      ...('percent' in p || 'next' in p ? career.courseProgress(c.key, { ...('percent' in p ? { percent: /** @type {number | null} */ (p.percent) } : {}), ...('next' in p ? { next: /** @type {string | null} */ (p.next) } : {}) }) : []),
+      ...('start' in p ? [/** @type {import('@db/v2/store.js').Change} */ ({ o: 'set', t: 'PersonCourses', k: c.key, v: { StartDate: p.start } })] : []),
+    ]} />;
 }
 
 /** @param {{ c: Course }} props */
@@ -69,10 +95,10 @@ function CourseRow({ c }) {
         </>}
       </div>
       <div class="fr-resume__acts">
-        {c.status === 'Planned' && <button type="button" class="fr-btn fr-btn--primary" onClick={() => set('In Progress')}>{t('frame.courses.start')}</button>}
-        {c.status === 'In Progress' && <button type="button" class="fr-btn fr-btn--primary" onClick={() => set('Completed')}>{t('frame.courses.finish')}</button>}
-        {c.status === 'Completed' && <button type="button" class="fr-btn" onClick={() => set('In Progress')}>{t('frame.courses.reopen')}</button>}
-        <ConfirmButton label={t('frame.courses.remove')} confirm={t('frame.courses.removeConfirm')} onConfirm={() => {
+        {c.status === 'Planned' && <button type="button" class="fr-btn fr-btn--primary" onClick={() => set('In Progress')}><Icon name="play" />{t('frame.courses.start')}</button>}
+        {c.status === 'In Progress' && <button type="button" class="fr-btn fr-btn--primary" onClick={() => set('Completed')}><Icon name="done" />{t('frame.courses.finish')}</button>}
+        {c.status === 'Completed' && <button type="button" class="fr-btn" onClick={() => set('In Progress')}><Icon name="restart" />{t('frame.courses.reopen')}</button>}
+        <ConfirmButton icon="trash" label={t('frame.courses.remove')} confirm={t('frame.courses.removeConfirm')} onConfirm={() => {
           library.change(career.trashRow('PersonCourses', c.key, Date.now()));
           say(t('frame.courses.removed', { name: c.name }), () => restoreRow('PersonCourses', c.key), t('frame.undo'));
         }} />

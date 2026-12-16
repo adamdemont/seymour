@@ -15,6 +15,7 @@ import { Icon } from '../Icon.jsx';
 import { useWords } from '../words.js';
 import { route } from '../router.js';
 import { ModuleTabs } from '../ModuleTabs.jsx';
+import { EditTable, useView } from '../EditTable.jsx';
 
 /**
  * @typedef {{ key: string, name: string, type: string | null, ownership: string | null, yearBuilt: number | null, placeKey: string | null }} Home
@@ -49,6 +50,7 @@ export function MaintenanceScreen() {
   const jobs = /** @type {Job[]} */ (useQuery('home.jobs').result.value ?? []);
   const appliances = /** @type {Appliance[]} */ (useQuery('home.appliances').result.value ?? []);
   const [form, setForm] = useState(/** @type {null | 'home' | 'job' | 'appliance' | 'work'} */ (null));
+  const [view, setView] = useView('maintenance');
   const tab = /** @type {typeof TABS[number]} */ (TABS.find((x) => x === route.value.params.tab) ?? 'schedule');
   if (!ready || homes === null) return <div class="fr-screen fr-resume fr-g-home" />;
   if (!homes.length) {
@@ -70,23 +72,57 @@ export function MaintenanceScreen() {
       <ScreenHead title={t('frame.section.maintenance')} sub={t('frame.maintenance.sub', { home: homes.map((h) => homeLine(h)).join('; '), n: due })}
         actions={<>
           <button type="button" class="fr-btn fr-btn--primary" onClick={() => setForm(/** @type {'job' | 'work' | 'appliance'} */ (add[0]))}><Icon name="plus" />{t(add[1])}</button>
-          <button type="button" class="fr-btn" onClick={() => setForm('home')}>{t('frame.maintenance.homeDetails')}</button>
+          <button type="button" class="fr-btn" onClick={() => setForm('home')}><Icon name="house" />{t('frame.maintenance.homeDetails')}</button>
         </>} />
       <ModuleTabs base="/maintenance" module="homeCare" label={t('frame.section.maintenance')} current={tab}
-        tabs={TABS.map((id) => ({ id, label: t(`frame.maintenance.tab.${id}`), n: id === 'schedule' ? active.length : id === 'appliances' ? appliances.length : undefined }))} />
+        tabs={TABS.map((id) => ({ id, label: t(`frame.maintenance.tab.${id}`), n: id === 'schedule' ? active.length : id === 'appliances' ? appliances.length : undefined }))}
+        view={tab === 'history' ? undefined : { value: view, onChange: setView }} />
       {form === 'home' && <HomeForm open h={homes[0]} onClose={() => setForm(null)} />}
       {form === 'job' && <JobForm open homes={homes} appliances={appliances} job={null} onClose={() => setForm(null)} />}
       {form === 'appliance' && <ApplianceForm open homes={homes} a={null} onClose={() => setForm(null)} />}
       {form === 'work' && <WorkForm open homes={homes} appliances={appliances} job={null} onClose={() => setForm(null)} />}
       {tab === 'schedule' && (jobs.length
-        ? <ul class="fr-resume__list">{jobs.map((j) => <JobRow key={j.key} j={j} homes={homes} appliances={appliances} />)}</ul>
+        ? view === 'table' ? <JobsTable jobs={jobs} /> : <ul class="fr-resume__list">{jobs.map((j) => <JobRow key={j.key} j={j} homes={homes} appliances={appliances} />)}</ul>
         : <Empty title={t('frame.maintenance.empty.schedule.title')} text={t('frame.maintenance.empty.schedule.text')} />)}
       {tab === 'history' && <History />}
       {tab === 'appliances' && (appliances.length
-        ? <ul class="fr-resume__list">{appliances.map((a) => <ApplianceRow key={a.key} a={a} homes={homes} />)}</ul>
+        ? view === 'table' ? <AppliancesTable appliances={appliances} /> : <ul class="fr-resume__list">{appliances.map((a) => <ApplianceRow key={a.key} a={a} homes={homes} />)}</ul>
         : <Empty title={t('frame.maintenance.empty.appliances.title')} text={t('frame.maintenance.empty.appliances.text')} />)}
     </div>
   );
+}
+
+/** The schedule as a table you change in place (app/EditTable.jsx). @param {{ jobs: Job[] }} props */
+function JobsTable({ jobs }) {
+  const days = /** @type {number[]} */ ([...home.INTERVALS]);
+  /** @type {import('../EditTable.jsx').Column<Job>[]} */
+  const columns = [
+    { id: 'name', label: t('frame.maintenance.jobName'), type: 'text', get: (j) => j.name, required: true, maxLength: 200 },
+    { id: 'days', label: t('frame.maintenance.col.often'), type: 'select', get: (j) => String(j.days), required: true,
+      options: days.map((n) => /** @type {[string, string]} */ ([String(n), t(`frame.maintenance.every.${n}`)])),
+      show: (_, v) => (days.includes(Number(v)) ? t(`frame.maintenance.every.${v}`) : t('frame.maintenance.everyDays', { n: Number(v) })) },
+    { id: 'next', label: t('frame.maintenance.col.next'), type: 'date', get: (j) => j.nextDate, show: (_, v) => (typeof v === 'string' ? shortDate(v) : '') },
+    { id: 'instructions', label: t('frame.maintenance.col.how'), type: 'text', get: (j) => j.instructions, maxLength: 2000 },
+  ];
+  return <EditTable label={t('frame.maintenance.tab.schedule')} rows={jobs} rowKey={(j) => j.key} rowName={(j) => j.name} columns={columns}
+    save={(j, p) => home.editJob(j.key, { name: j.name, days: j.days, next: j.nextDate, applianceKey: j.applianceKey, instructions: j.instructions, month: j.month, dueDay: j.dueDay,
+      ...p, ...('days' in p ? { days: Number(p.days) } : {}), ...('days' in p && Number(p.days) < 365 ? { month: null, dueDay: null } : {}) }, today())} />;
+}
+
+/** Appliances as a table you change in place. @param {{ appliances: Appliance[] }} props */
+function AppliancesTable({ appliances }) {
+  /** @type {import('../EditTable.jsx').Column<Appliance>[]} */
+  const columns = [
+    { id: 'type', label: t('frame.maintenance.applianceType'), type: 'select', get: (a) => a.type, required: true,
+      options: home.APPLIANCE_TYPES.map((x) => /** @type {[string, string]} */ ([x, t(`frame.maintenance.atype.${x}`)])), show: (_, v) => t(`frame.maintenance.atype.${v}`) },
+    { id: 'model', label: t('frame.maintenance.col.model'), type: 'text', get: (a) => a.model, maxLength: 100 },
+    { id: 'installed', label: t('frame.maintenance.col.installed'), type: 'text', get: (a) => a.installed, valid: (s) => /^\d{4}(-\d{2}(-\d{2})?)?$/.test(s),
+      show: (_, v) => (typeof v === 'string' && v ? shortDate(v) : '') },
+    { id: 'filter', label: t('frame.maintenance.col.filter'), type: 'text', get: (a) => a.filter, maxLength: 40 },
+    { id: 'notes', label: t('frame.maintenance.col.notes'), type: 'text', get: (a) => a.notes, maxLength: 2000 },
+  ];
+  return <EditTable label={t('frame.maintenance.tab.appliances')} rows={appliances} rowKey={(a) => a.key} rowName={(a) => t(`frame.maintenance.atype.${a.type}`)} columns={columns}
+    save={(a, p) => home.editAppliance(a.key, { homeKey: a.homeKey, type: a.type, model: a.model, installed: a.installed, filter: a.filter, manual: a.manual, notes: a.notes, ...p })} />;
 }
 
 /** What logWork needs of a job. @param {Job} j */
@@ -122,12 +158,12 @@ function JobRow({ j, homes, appliances }) {
         {!!j.active && !(j.nextDate && late !== null) && <span class="fr-resume__meta">{t('frame.maintenance.notStarted')}</span>}
       </div>
       <div class="fr-resume__acts">
-        {j.active ? <button type="button" class="fr-btn fr-btn--primary" onClick={done} aria-label={t('frame.maintenance.doneLabel', { name: j.name })}>{t('frame.maintenance.doneToday')}</button> : null}
+        {j.active ? <button type="button" class="fr-btn fr-btn--primary" onClick={done} aria-label={t('frame.maintenance.doneLabel', { name: j.name })}><Icon name="done" />{t('frame.maintenance.doneToday')}</button> : null}
         {j.active ? <button type="button" class="fr-btn" onClick={() => setForm('work')} aria-label={t('frame.maintenance.logLabel', { name: j.name })}>{t('frame.maintenance.logDetails')}</button> : null}
-        <button type="button" class="fr-btn" onClick={() => setForm('edit')} aria-label={t('frame.maintenance.changeLabel', { name: j.name })}>{t('frame.maintenance.change')}</button>
+        <button type="button" class="fr-btn" onClick={() => setForm('edit')} aria-label={t('frame.maintenance.changeLabel', { name: j.name })}><Icon name="edit" />{t('frame.maintenance.change')}</button>
         <button type="button" class="fr-btn" onClick={() => { library.change(home.setJobActive(j.key, !j.active)); say(t(j.active ? 'frame.maintenance.pausedSaid' : 'frame.maintenance.resumedSaid', { name: j.name })); }}>
           {t(j.active ? 'frame.maintenance.pause' : 'frame.maintenance.resume')}</button>
-        <ConfirmButton label={t('frame.maintenance.remove')} confirm={t('frame.maintenance.removeConfirm')} onConfirm={() => {
+        <ConfirmButton icon="trash" label={t('frame.maintenance.remove')} confirm={t('frame.maintenance.removeConfirm')} onConfirm={() => {
           library.change(home.trashRow('MaintenanceSchedules', j.key, Date.now()));
           say(t('frame.maintenance.removed', { name: j.name }), () => restoreRow('MaintenanceSchedules', j.key), t('frame.undo'));
         }} />
@@ -157,7 +193,7 @@ function History() {
             </div>
             <b class="fr-num">{l.cost !== null ? usd.format(l.cost) : ''}</b>
             <div class="fr-resume__acts">
-              <ConfirmButton label={t('frame.maintenance.remove')} confirm={t('frame.maintenance.removeEntry')} onConfirm={() => {
+              <ConfirmButton icon="trash" label={t('frame.maintenance.remove')} confirm={t('frame.maintenance.removeEntry')} onConfirm={() => {
                 library.change(home.trashRow('MaintenanceLogs', l.key, Date.now()));
                 say(t('frame.maintenance.entryRemoved'), () => restoreRow('MaintenanceLogs', l.key), t('frame.undo'));
               }} />
@@ -184,8 +220,8 @@ function ApplianceRow({ a, homes }) {
       </div>
       <span />
       <div class="fr-resume__acts">
-        <button type="button" class="fr-btn" onClick={() => setEditing(true)} aria-label={t('frame.maintenance.changeLabel', { name })}>{t('frame.maintenance.change')}</button>
-        <ConfirmButton label={t('frame.maintenance.remove')} confirm={t('frame.maintenance.removeEntry')} onConfirm={() => {
+        <button type="button" class="fr-btn" onClick={() => setEditing(true)} aria-label={t('frame.maintenance.changeLabel', { name })}><Icon name="edit" />{t('frame.maintenance.change')}</button>
+        <ConfirmButton icon="trash" label={t('frame.maintenance.remove')} confirm={t('frame.maintenance.removeEntry')} onConfirm={() => {
           library.change(home.trashRow('Appliances', a.key, Date.now()));
           say(t('frame.maintenance.removed', { name }), () => restoreRow('Appliances', a.key), t('frame.undo'));
         }} />

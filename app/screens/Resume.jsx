@@ -71,7 +71,7 @@ export function ResumeScreen() {
     <div class="fr-screen fr-resume fr-g-career">
       <ScreenHead title={t('frame.section.resume')} sub={t('frame.resume.sub')}
         actions={<>
-          <button type="button" class="fr-btn" onClick={copy} disabled={!jobs.length && !mySkills.length}>{t('frame.resume.copy')}</button>
+          <button type="button" class="fr-btn" onClick={copy} disabled={!jobs.length && !mySkills.length}><Icon name="copy" />{t('frame.resume.copy')}</button>
           <button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(tab === 'skills' ? 'skill' : tab === 'achievements' ? 'achievement' : 'job')}><Icon name="plus" />{t(`frame.resume.${addLabel}`)}</button>
         </>} />
       <ModuleTabs base="/resume" module="career" label={t('frame.section.resume')} current={tab}
@@ -129,8 +129,8 @@ function JobRow({ j, onEdit }) {
         {j.about && <ul class="fr-resume__points">{j.about.split('\n').map((l) => l.replace(/^[-•]\s*/, '').trim()).filter(Boolean).map((l, i) => <li key={i}>{l}</li>)}</ul>}
       </div>
       <div class="fr-resume__acts">
-        <button type="button" class="fr-btn" onClick={onEdit}>{t('frame.resume.edit')}</button>
-        <ConfirmButton label={t('frame.resume.remove')} confirm={t('frame.resume.removeConfirm')} onConfirm={() => trash('PersonOrganizations', j.key, jobName(j))} />
+        <button type="button" class="fr-btn" onClick={onEdit}><Icon name="edit" />{t('frame.resume.edit')}</button>
+        <ConfirmButton icon="trash" label={t('frame.resume.remove')} confirm={t('frame.resume.removeConfirm')} onConfirm={() => trash('PersonOrganizations', j.key, jobName(j))} />
       </div>
     </li>
   );
@@ -166,7 +166,7 @@ function AchievementRow({ a }) {
         <div class="fr-resume__meta">{[t(`frame.resume.achTypes.${a.type}`), a.date ? when(a.date) : '', a.jobTitle || a.jobOrg ? [a.jobTitle, a.jobOrg].filter(Boolean).join(', ') : ''].filter(Boolean).join(' · ')}</div>
         {a.about && <p class="fr-resume__about">{a.about}</p>}
       </div>
-      <div class="fr-resume__acts"><ConfirmButton label={t('frame.resume.remove')} confirm={t('frame.resume.removeConfirm')} onConfirm={() => trash('Achievements', a.key, a.name)} /></div>
+      <div class="fr-resume__acts"><ConfirmButton icon="trash" label={t('frame.resume.remove')} confirm={t('frame.resume.removeConfirm')} onConfirm={() => trash('Achievements', a.key, a.name)} /></div>
     </li>
   );
 }
@@ -185,7 +185,7 @@ function CertRow({ c }) {
           c.expires ? t(days != null && days < 0 ? 'frame.resume.expired' : 'frame.resume.expires', { date: when(c.expires) }) : ''].filter(Boolean).join(' · ')}</div>
       </div>
       {renewSoon(days) && <span class="fr-resume__soon">{t('frame.resume.renewSoon')}</span>}
-      <div class="fr-resume__acts"><ConfirmButton label={t('frame.resume.remove')} confirm={t('frame.resume.removeConfirm')} onConfirm={() => trash('PersonCertifications', c.key, c.name)} /></div>
+      <div class="fr-resume__acts"><ConfirmButton icon="trash" label={t('frame.resume.remove')} confirm={t('frame.resume.removeConfirm')} onConfirm={() => trash('PersonCertifications', c.key, c.name)} /></div>
     </li>
   );
 }

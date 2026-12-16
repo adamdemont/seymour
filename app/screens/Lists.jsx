@@ -104,10 +104,10 @@ function ListPage({ list }) {
           {list.about && <p class="fr-lists__about">{list.about}</p>}
         </div>
         <div class="fr-lists__acts">
-          <button type="button" class="fr-btn" onClick={() => setEditing(true)}>{t('frame.lists.edit')}</button>
-          <button type="button" class="fr-btn" onClick={copy} disabled={!items.length}>{t('frame.lists.copy')}</button>
+          <button type="button" class="fr-btn" onClick={() => setEditing(true)}><Icon name="edit" />{t('frame.lists.edit')}</button>
+          <button type="button" class="fr-btn" onClick={copy} disabled={!items.length}><Icon name="copy" />{t('frame.lists.copy')}</button>
           {done > 0 && <button type="button" class="fr-btn" onClick={() => library.change(store.uncheckAll(items.filter((i) => i.checked).map((i) => i.key)))}>{t('frame.lists.uncheck')}</button>}
-          <ConfirmButton label={t('frame.lists.remove')} confirm={t('frame.lists.removeConfirm')} onConfirm={trash} />
+          <ConfirmButton icon="trash" label={t('frame.lists.remove')} confirm={t('frame.lists.removeConfirm')} onConfirm={trash} />
         </div>
       </div>
       {checks && items.length > 0 && <div class="fr-lists__bar" role="progressbar" aria-label={t('frame.lists.progress', { done, n: items.length })} aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={done}><span style={{ width: `${Math.round((done / items.length) * 100)}%` }} /></div>}

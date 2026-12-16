@@ -112,7 +112,7 @@ function VehicleCard({ v, reminders }) {
           {v.status === 'Active' && (
             <form class="fr-vehicles__miles" onSubmit={(e) => { e.preventDefault(); saveMiles(); }}>
               <input class="fr-input" type="number" inputMode="numeric" min="0" step="1" value={miles} aria-label={t('frame.vehicles.mileageNow', { name })} placeholder={t('frame.vehicles.mileageNowShort')} onInput={(e) => setMiles(val(e))} />
-              <button type="submit" class="fr-btn" disabled={!miles}>{t('frame.vehicles.logMileage')}</button>
+              <button type="submit" class="fr-btn" disabled={!miles}><Icon name="gauge" />{t('frame.vehicles.logMileage')}</button>
             </form>
           )}
           <div>
@@ -148,10 +148,10 @@ function VehicleCard({ v, reminders }) {
         )}
       </div>
       <div class="fr-resume__acts">
-        {v.status === 'Active' && <button type="button" class="fr-btn fr-btn--primary" onClick={() => { setServiceType(null); setForm('service'); }} aria-label={t('frame.vehicles.logServiceFor', { name })}>{t('frame.vehicles.logService')}</button>}
-        {v.status === 'Active' && <button type="button" class="fr-btn" onClick={() => setForm('fuel')} aria-label={t('frame.vehicles.logFuelFor', { name })}>{t('frame.vehicles.logFuel')}</button>}
-        <button type="button" class="fr-btn" onClick={() => setForm('edit')} aria-label={t('frame.vehicles.changeLabel', { name })}>{t('frame.vehicles.change')}</button>
-        <ConfirmButton label={t('frame.vehicles.remove')} confirm={t('frame.vehicles.removeConfirm')} onConfirm={() => {
+        {v.status === 'Active' && <button type="button" class="fr-btn fr-btn--primary" onClick={() => { setServiceType(null); setForm('service'); }} aria-label={t('frame.vehicles.logServiceFor', { name })}><Icon name="wrench" />{t('frame.vehicles.logService')}</button>}
+        {v.status === 'Active' && <button type="button" class="fr-btn" onClick={() => setForm('fuel')} aria-label={t('frame.vehicles.logFuelFor', { name })}><Icon name="fuel" />{t('frame.vehicles.logFuel')}</button>}
+        <button type="button" class="fr-btn" onClick={() => setForm('edit')} aria-label={t('frame.vehicles.changeLabel', { name })}><Icon name="edit" />{t('frame.vehicles.change')}</button>
+        <ConfirmButton icon="trash" label={t('frame.vehicles.remove')} confirm={t('frame.vehicles.removeConfirm')} onConfirm={() => {
           library.change(cars.trashRow('Vehicles', v.key, Date.now()));
           say(t('frame.vehicles.removed', { name }), () => restoreRow('Vehicles', v.key), t('frame.undo'));
         }} />
@@ -200,7 +200,7 @@ function ServiceTab({ vehicles, reminders }) {
               </div>
               <b class="fr-num">{s.cost !== null ? usd.format(s.cost) : ''}</b>
               <div class="fr-resume__acts">
-                <ConfirmButton label={t('frame.vehicles.remove')} confirm={t('frame.vehicles.removeEntry')} onConfirm={() => {
+                <ConfirmButton icon="trash" label={t('frame.vehicles.remove')} confirm={t('frame.vehicles.removeEntry')} onConfirm={() => {
                   library.change(cars.trashRow('ServiceRecords', s.key, Date.now()));
                   say(t('frame.vehicles.entryRemoved'), () => restoreRow('ServiceRecords', s.key), t('frame.undo'));
                 }} />
@@ -247,7 +247,7 @@ function FuelTab({ vehicles }) {
               </div>
               <b class="fr-num">{f.total !== null ? usd.format(f.total) : ''}</b>
               <div class="fr-resume__acts">
-                <ConfirmButton label={t('frame.vehicles.remove')} confirm={t('frame.vehicles.removeEntry')} onConfirm={() => {
+                <ConfirmButton icon="trash" label={t('frame.vehicles.remove')} confirm={t('frame.vehicles.removeEntry')} onConfirm={() => {
                   library.change(cars.trashRow('FuelLogs', f.key, Date.now()));
                   say(t('frame.vehicles.entryRemoved'), () => restoreRow('FuelLogs', f.key), t('frame.undo'));
                 }} />

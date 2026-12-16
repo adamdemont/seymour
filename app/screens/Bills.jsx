@@ -17,6 +17,7 @@ import { Icon } from '../Icon.jsx';
 import { useWords } from '../words.js';
 import { route } from '../router.js';
 import { ModuleTabs } from '../ModuleTabs.jsx';
+import { EditTable, useView } from '../EditTable.jsx';
 
 /** @typedef {{ key: string, payee: string, type: string, amount: number, variable: number, frequency: string, due: string, autopay: number, active: number, notes: string | null, newAmount: number | null, newAmountDate: string | null }} Bill */
 
@@ -42,6 +43,7 @@ export function BillsScreen() {
   const ready = useWords('bills');
   const rows = /** @type {Bill[] | null} */ (useQuery('bills.list').result.value ?? null);
   const [adding, setAdding] = useState(false);
+  const [view, setView] = useView('bills');
   const tab = /** @type {typeof TABS[number]} */ (TABS.find((x) => x === route.value.params.tab) ?? 'upcoming');
   if (!ready || rows === null) return <div class="fr-screen fr-resume fr-g-finances" />;
   const active = rows.filter((b) => b.active);
@@ -54,11 +56,15 @@ export function BillsScreen() {
       <ScreenHead title={t('frame.section.bills')} sub={active.length ? t('frame.bills.sub', { amount: cash(monthly) }) : t('frame.bills.subEmpty')}
         actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}><Icon name="plus" />{t('frame.bills.add')}</button>} />
       <ModuleTabs base="/bills" module="bills" label={t('frame.section.bills')} current={tab}
-        tabs={TABS.map((id) => ({ id, label: t(`frame.bills.tab.${id}`), n: counts[id] }))} />
+        tabs={TABS.map((id) => ({ id, label: t(`frame.bills.tab.${id}`), n: counts[id] }))} view={{ value: view, onChange: setView }} />
       <BillForm key={tab} open={adding} bill={null} type={tab === 'subscriptions' ? 'Subscription' : 'Bill'} onClose={() => setAdding(false)} />
-      {tab === 'upcoming' && <Upcoming rows={active} monthly={monthly} />}
-      {tab === 'subscriptions' && <Subscriptions rows={subs} />}
-      {tab === 'canceled' && (canceled.length ? <ul class="fr-resume__list">{canceled.map((b) => <BillRow key={b.key} b={b} />)}</ul>
+      {view === 'table' && (tab === 'upcoming' ? active : tab === 'subscriptions' ? subs : canceled).length > 0
+        ? <BillsTable rows={tab === 'upcoming' ? active : tab === 'subscriptions' ? subs : canceled} label={t(`frame.bills.tab.${tab}`)} />
+        : <>
+          {tab === 'upcoming' && <Upcoming rows={active} monthly={monthly} />}
+          {tab === 'subscriptions' && <Subscriptions rows={subs} />}
+        </>}
+      {tab === 'canceled' && view !== 'table' && (canceled.length ? <ul class="fr-resume__list">{canceled.map((b) => <BillRow key={b.key} b={b} />)}</ul>
         : <Empty title={t('frame.bills.empty.canceled.title')} text={t('frame.bills.empty.canceled.text')} />)}
     </div>
   );
@@ -138,16 +144,16 @@ function BillRow({ b, subs = false }) {
         {b.active ? <div class={`fr-resume__meta ${daysTo(b.due) < 0 ? 'fr-bills__late' : ''}`}>{dueWords(b.due)}</div> : null}
       </div>
       <div class="fr-resume__acts">
-        {b.active ? <button type="button" class="fr-btn fr-btn--primary" onClick={paid} aria-label={t('frame.bills.markPaidLabel', { name: b.payee })}>{t('frame.bills.markPaid')}</button> : null}
-        {b.active && subs ? <button type="button" class="fr-btn" onClick={decide} aria-label={t('frame.bills.decideLabel', { name: b.payee })}>{t('frame.bills.decide')}</button> : null}
-        <button type="button" class="fr-btn" onClick={() => setEditing(true)} aria-label={t('frame.bills.changeLabel', { name: b.payee })}>{t('frame.bills.change')}</button>
+        {b.active ? <button type="button" class="fr-btn fr-btn--primary" onClick={paid} aria-label={t('frame.bills.markPaidLabel', { name: b.payee })}><Icon name="done" />{t('frame.bills.markPaid')}</button> : null}
+        {b.active && subs ? <button type="button" class="fr-btn" onClick={decide} aria-label={t('frame.bills.decideLabel', { name: b.payee })}><Icon name="calendar-clock" />{t('frame.bills.decide')}</button> : null}
+        <button type="button" class="fr-btn" onClick={() => setEditing(true)} aria-label={t('frame.bills.changeLabel', { name: b.payee })}><Icon name="edit" />{t('frame.bills.change')}</button>
         {b.active
           ? <ConfirmButton label={t(b.type === 'Subscription' ? 'frame.bills.cancel' : 'frame.bills.stop')} confirm={t('frame.bills.cancelConfirm')} onConfirm={() => {
             library.change(bills.setActive(b.key, false));
             say(t('frame.bills.canceled', { name: b.payee }), () => library.change(bills.setActive(b.key, true)), t('frame.undo'));
           }} />
-          : <button type="button" class="fr-btn" onClick={() => { library.change(bills.setActive(b.key, true)); say(t('frame.bills.restarted', { name: b.payee })); }}>{t('frame.bills.restart')}</button>}
-        {!b.active && <ConfirmButton label={t('frame.bills.remove')} confirm={t('frame.bills.removeConfirm')} onConfirm={() => {
+          : <button type="button" class="fr-btn" onClick={() => { library.change(bills.setActive(b.key, true)); say(t('frame.bills.restarted', { name: b.payee })); }}><Icon name="restart" />{t('frame.bills.restart')}</button>}
+        {!b.active && <ConfirmButton icon="trash" label={t('frame.bills.remove')} confirm={t('frame.bills.removeConfirm')} onConfirm={() => {
           library.change(bills.trashBill(b.key, Date.now()));
           say(t('frame.bills.removed', { name: b.payee }), () => restoreRow('RecurringTransactions', b.key), t('frame.undo'));
         }} />}
@@ -155,6 +161,32 @@ function BillRow({ b, subs = false }) {
       {editing && <BillForm open bill={b} type={b.type} onClose={() => setEditing(false)} />}
     </li>
   );
+}
+
+/** A bill as the form and the table write it: amounts as you'd say them, not signed. @param {Bill} b */
+const plain = (b) => ({ payee: b.payee, type: b.type, amount: Math.abs(b.amount), variable: !!b.variable, frequency: b.frequency, due: b.due, autopay: !!b.autopay,
+  notes: b.notes, newAmount: b.newAmount != null ? Math.abs(b.newAmount) : null, newAmountDate: b.newAmountDate });
+
+/** The table's columns (app/EditTable.jsx). @type {import('../EditTable.jsx').Column<Bill>[]} */
+const COLUMNS = [
+  { id: 'payee', label: '', type: 'text', get: (b) => b.payee, required: true, maxLength: 200 },
+  { id: 'amount', label: '', type: 'money', get: (b) => Math.abs(b.amount), show: (_, v) => (typeof v === 'number' ? cash(v) : ''), required: true, min: 0, max: 1e8 },
+  { id: 'frequency', label: '', type: 'select', get: (b) => b.frequency, required: true, show: (_, v) => t(`frame.bills.freq.${v}`) },
+  { id: 'due', label: '', type: 'date', get: (b) => b.due, required: true, show: (_, v) => (typeof v === 'string' ? shortDate(v) : '') },
+  { id: 'type', label: '', type: 'select', get: (b) => b.type, required: true, show: (_, v) => t(`frame.bills.type.${v}`) },
+  { id: 'autopay', label: '', type: 'check', get: (b) => b.autopay },
+  { id: 'notes', label: '', type: 'text', get: (b) => b.notes, maxLength: 2000 },
+];
+
+/** Bills as a table you change in place. @param {{ rows: Bill[], label: string }} props */
+function BillsTable({ rows, label }) {
+  const words = /** @type {Record<string, string>} */ ({ payee: 'frame.bills.payee', amount: 'frame.bills.col.amount', frequency: 'frame.bills.frequency', due: 'frame.bills.col.due',
+    type: 'frame.bills.kind', autopay: 'frame.bills.col.autopay', notes: 'frame.bills.col.notes' });
+  const columns = COLUMNS.map((c) => ({ ...c, label: t(words[c.id]),
+    options: c.id === 'frequency' ? bills.FREQUENCIES.map((x) => /** @type {[string, string]} */ ([x, t(`frame.bills.freq.${x}`)]))
+      : c.id === 'type' ? bills.BILL_TYPES.map((x) => /** @type {[string, string]} */ ([x, t(`frame.bills.type.${x}`)])) : undefined }));
+  return <EditTable label={label} rows={rows} rowKey={(b) => b.key} rowName={(b) => b.payee} columns={columns}
+    save={(b, patch) => bills.editBill(b.key, { ...plain(b), ...patch, autopay: 'autopay' in patch ? !!patch.autopay : !!b.autopay })} />;
 }
 
 /** Add or change a bill. @param {{ open: boolean, bill: Bill | null, type: string, onClose: () => void }} props */

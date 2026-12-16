@@ -48,8 +48,8 @@ export function SchoolsScreen() {
                 {s.website && <a class="fr-resume__meta" href={s.website} target="_blank" rel="noopener noreferrer">{t('frame.schools.site')}<Icon name="ext" /></a>}
               </div>
               <div class="fr-resume__acts">
-                <button type="button" class="fr-btn" onClick={() => setEditing(s)}>{t('frame.schools.edit')}</button>
-                <ConfirmButton label={t('frame.schools.remove')} confirm={t('frame.schools.removeConfirm')} onConfirm={() => {
+                <button type="button" class="fr-btn" onClick={() => setEditing(s)}><Icon name="edit" />{t('frame.schools.edit')}</button>
+                <ConfirmButton icon="trash" label={t('frame.schools.remove')} confirm={t('frame.schools.removeConfirm')} onConfirm={() => {
                   library.change(career.trashRow('PersonEducation', s.key, Date.now()));
                   say(t('frame.schools.removed', { name: schoolName(s) }), () => restoreRow('PersonEducation', s.key), t('frame.undo'));
                 }} />

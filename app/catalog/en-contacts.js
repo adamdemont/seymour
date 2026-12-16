@@ -25,6 +25,8 @@ export default {
   'frame.contacts.often': 'Keep in touch',
   'frame.contacts.oftenHelp': 'Seymour lists them under Reach out this week when it’s been that long.',
   'frame.contacts.noReminder': 'No reminder',
+  'frame.contacts.col.often': 'Reach out',
+  'frame.contacts.col.last': 'Last in touch',
   'frame.contacts.every.7': 'Every week',
   'frame.contacts.every.14': 'Every 2 weeks',
   'frame.contacts.every.30': 'Every month',

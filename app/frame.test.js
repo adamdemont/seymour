@@ -3846,6 +3846,66 @@ test('Bills (December 15): off until turned on; a bill due this week marked paid
   assert.deepEqual(errors, []);
 });
 
+test('A table you edit in place (December 16): Bills as a table; two values changed by clicking into them, saved together by a click outside, with Undo; Escape puts one back; a value that doesn\'t fit isn\'t saved; the choice is kept', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/bills', { bypassCSP: true }); // bypassed only so axe can run at the end
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  const day = (/** @type {number} */ n) => page.evaluate((n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }, n);
+  for (const [name, amount, due] of /** @type {[string, string, number][]} */ ([['Duke Energy', '142.50', 3], ['City Water', '40', 12]])) {
+    await page.getByRole('button', { name: 'Add a bill' }).click();
+    const form = page.getByRole('dialog', { name: 'Add a bill' });
+    await form.getByLabel('Who you pay').fill(name);
+    await form.getByLabel('Amount, $').fill(amount);
+    await form.getByLabel('Next due').fill(await day(due));
+    await form.getByRole('button', { name: 'Add it' }).click();
+    await page.waitForSelector(`.fr-resume__row:has-text("${name}")`);
+  }
+  await page.getByRole('group', { name: 'Show as' }).getByRole('button', { name: 'Table' }).click();
+  const table = page.getByRole('table', { name: /Upcoming, as a table/ });
+  await table.waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Table', pressed: true }).count(), 1);
+  // Two values changed; nothing saved until a click outside.
+  await table.getByRole('button', { name: /^Amount for Duke Energy: \$142\.50/ }).click();
+  await table.getByRole('textbox', { name: 'Amount for Duke Energy' }).fill('150');
+  await table.getByRole('textbox', { name: 'Amount for Duke Energy' }).press('Enter');
+  await table.getByRole('button', { name: /^Notes for City Water/ }).click();
+  await table.getByRole('textbox', { name: 'Notes for City Water' }).fill('Paid at the office');
+  await page.waitForSelector('.fr-edittable__bar:has-text("2 changes waiting")');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('bills.list').then((/** @type {any[]} */ r) => r.find((b) => b.payee === 'Duke Energy').amount)), -142.5, 'not saved yet');
+  await page.locator('.fr-screen h1').click();
+  await page.waitForSelector('.fr-toast:has-text("Saved 2 changes.")');
+  await table.getByRole('button', { name: /^Amount for Duke Energy: \$150\.00/ }).waitFor();
+  await table.getByRole('button', { name: /^Notes for City Water: Paid at the office/ }).waitFor();
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await table.getByRole('button', { name: /^Amount for Duke Energy: \$142\.50/ }).waitFor();
+  await table.getByRole('button', { name: /^Notes for City Water: empty/ }).waitFor();
+  // Escape puts back the value being changed; a second Escape discards what's waiting.
+  await table.getByRole('button', { name: /^Who you pay for City Water/ }).click();
+  await table.getByRole('textbox', { name: 'Who you pay for City Water' }).fill('Water');
+  await table.getByRole('textbox', { name: 'Who you pay for City Water' }).press('Escape');
+  await table.getByRole('button', { name: /^Who you pay for City Water: City Water\. Change it/ }).waitFor();
+  // A value that doesn't fit is marked and isn't saved.
+  await table.getByRole('button', { name: /^Amount for City Water/ }).click();
+  await table.getByRole('textbox', { name: 'Amount for City Water' }).fill('forty');
+  assert.equal(await table.getByRole('textbox', { name: 'Amount for City Water' }).getAttribute('aria-invalid'), 'true');
+  await page.locator('.fr-screen h1').click();
+  await page.waitForSelector('.fr-toast:has-text("That change wasn’t saved because it didn’t fit.")');
+  // Autopay is a box to tick, saved the same way; Save saves without leaving.
+  await table.getByRole('checkbox', { name: /^Autopay for Duke Energy/ }).check();
+  await page.locator('.fr-edittable__bar').getByRole('button', { name: 'Save' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Saved 1 change.")');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('bills.list').then((/** @type {any[]} */ r) => r.find((b) => b.payee === 'Duke Energy').autopay)), 1);
+  // The choice is kept on this device; the table passes the accessibility checks, with a change waiting too.
+  await page.reload();
+  await page.getByRole('table', { name: /Upcoming, as a table/ }).waitFor();
+  await page.getByRole('table').getByRole('button', { name: /^Notes for Duke Energy/ }).click();
+  await page.getByRole('table').getByRole('textbox', { name: 'Notes for Duke Energy' }).fill('Online');
+  await page.getByRole('table').getByRole('textbox', { name: 'Notes for Duke Energy' }).press('Tab');
+  assert.deepEqual(await axeFinds(page, 'bills table'), []);
+  await page.locator('.fr-edittable__bar').getByRole('button', { name: 'Discard' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Changes discarded.")');
+  assert.deepEqual(errors, []);
+});
+
 test('Vehicles (December 15): off until turned on; a car with mileage and an oil reminder, service done resets it, registration expiring soon, two full tanks give mpg, sold to past vehicles', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/vehicles');
   await page.waitForSelector('.fr-empty:has-text("Vehicles is switched off")');

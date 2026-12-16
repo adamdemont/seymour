@@ -16,6 +16,7 @@ import { Icon } from '../Icon.jsx';
 import { useWords } from '../words.js';
 import { route, href } from '../router.js';
 import { ModuleTabs } from '../ModuleTabs.jsx';
+import { EditTable, useView } from '../EditTable.jsx';
 import { Avatar } from './People.jsx';
 
 /** @typedef {{ key: string, personKey: string, name: string, relationship: string, every: number | null, lastDate: string | null, lastType: string | null, times: number }} Contact */
@@ -39,6 +40,7 @@ export function ContactsScreen() {
   const ready = useWords('contacts');
   const rows = /** @type {Contact[] | null} */ (useQuery('contacts.list').result.value ?? null);
   const [adding, setAdding] = useState(false);
+  const [view, setView] = useView('contacts');
   const tab = /** @type {keyof typeof TABS} */ (Object.keys(TABS).find((x) => x === route.value.params.tab) ?? 'everyone');
   if (!ready || rows === null) return <div class="fr-screen fr-resume fr-g-personal" />;
   const inTab = (/** @type {keyof typeof TABS} */ id) => { const rel = TABS[id]; return rel ? rows.filter((c) => /** @type {readonly string[]} */ (rel).includes(c.relationship)) : rows; };
@@ -51,7 +53,8 @@ export function ContactsScreen() {
       <ScreenHead title={t('frame.section.contacts')} sub={t('frame.contacts.sub', { n: rows.length })}
         actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}><Icon name="plus" />{t('frame.contacts.add')}</button>} />
       <ModuleTabs base="/contacts" module="keepInTouch" label={t('frame.section.contacts')} current={tab}
-        tabs={Object.keys(TABS).map((id) => ({ id, label: t(`frame.contacts.tab.${id}`), n: inTab(/** @type {keyof typeof TABS} */ (id)).length }))} />
+        tabs={Object.keys(TABS).map((id) => ({ id, label: t(`frame.contacts.tab.${id}`), n: inTab(/** @type {keyof typeof TABS} */ (id)).length }))}
+        view={{ value: view, onChange: setView }} />
       <ContactForm key={tab} open={adding} contact={null} start={START[tab]} onClose={() => setAdding(false)} />
       {due.length > 0 && (
         <section class="fr-contacts__due" aria-labelledby="fr-contacts-due">
@@ -59,10 +62,28 @@ export function ContactsScreen() {
           <ul class="fr-contacts__dueList">{due.map(({ c, d }) => <DueRow key={c.key} c={c} d={/** @type {number} */ (d)} />)}</ul>
         </section>
       )}
-      {shown.length ? <ul class="fr-resume__list">{shown.map((c) => <ContactRow key={c.key} c={c} />)}</ul>
+      {shown.length ? view === 'table' ? <ContactsTable rows={shown} label={t(`frame.contacts.tab.${tab}`)} /> : <ul class="fr-resume__list">{shown.map((c) => <ContactRow key={c.key} c={c} />)}</ul>
         : <Empty title={t(`frame.contacts.empty.${tab}.title`)} text={t(`frame.contacts.empty.${tab}.text`)} />}
     </div>
   );
+}
+
+/** Contacts as a table you change in place (app/EditTable.jsx). @param {{ rows: Contact[], label: string }} props */
+function ContactsTable({ rows, label }) {
+  /** @type {import('../EditTable.jsx').Column<Contact>[]} */
+  const columns = [
+    { id: 'name', label: t('frame.contacts.name'), type: 'text', get: (c) => c.name, required: true, maxLength: 200 },
+    { id: 'relationship', label: t('frame.contacts.relationship'), type: 'select', get: (c) => c.relationship, required: true,
+      options: contacts.RELATIONSHIPS.map((x) => /** @type {[string, string]} */ ([x, t(`frame.contacts.rel.${x}`)])), show: (_, v) => t(`frame.contacts.rel.${v}`) },
+    { id: 'every', label: t('frame.contacts.col.often'), type: 'select', get: (c) => (c.every ? String(c.every) : null),
+      options: contacts.CADENCES.map((n) => /** @type {[string, string]} */ ([String(n), t(`frame.contacts.every.${n}`)])), show: (_, v) => cadence(Number(v)) },
+    { id: 'last', label: t('frame.contacts.col.last'), type: 'date', get: (c) => c.lastDate, readOnly: () => true, show: (_, v) => (typeof v === 'string' ? shortDate(v) : '') },
+  ];
+  return <EditTable label={label} rows={rows} rowKey={(c) => c.key} rowName={(c) => c.name} columns={columns}
+    save={(c, p) => [
+      ...('name' in p ? [/** @type {import('@db/v2/store.js').Change} */ ({ o: 'set', t: 'People', k: c.personKey, v: { Name: String(p.name).replace(/\s+/g, ' ') } })] : []),
+      ...('relationship' in p || 'every' in p ? contacts.editContact(c.key, { relationship: String(p.relationship ?? c.relationship), every: 'every' in p ? (p.every == null ? null : Number(p.every)) : c.every }) : []),
+    ]} />;
 }
 
 /** One tap: you were in touch today. @param {Contact} c @param {string} type */
@@ -84,9 +105,9 @@ function DueRow({ c, d }) {
         <div class="fr-resume__meta">{when}</div>
       </div>
       <div class="fr-resume__acts">
-        <button type="button" class="fr-btn" onClick={() => logNow(c, 'Call')} aria-label={t('frame.contacts.calledLabel', { name: c.name })}>{t('frame.contacts.called')}</button>
-        <button type="button" class="fr-btn" onClick={() => logNow(c, 'Message')} aria-label={t('frame.contacts.messagedLabel', { name: c.name })}>{t('frame.contacts.messaged')}</button>
-        <button type="button" class="fr-btn" onClick={() => setLogging(true)} aria-label={t('frame.contacts.logLabel', { name: c.name })}>{t('frame.contacts.log')}</button>
+        <button type="button" class="fr-btn" onClick={() => logNow(c, 'Call')} aria-label={t('frame.contacts.calledLabel', { name: c.name })}><Icon name="call" />{t('frame.contacts.called')}</button>
+        <button type="button" class="fr-btn" onClick={() => logNow(c, 'Message')} aria-label={t('frame.contacts.messagedLabel', { name: c.name })}><Icon name="chat" />{t('frame.contacts.messaged')}</button>
+        <button type="button" class="fr-btn" onClick={() => setLogging(true)} aria-label={t('frame.contacts.logLabel', { name: c.name })}><Icon name="notebook" />{t('frame.contacts.log')}</button>
       </div>
       <LogForm open={logging} c={c} onClose={() => setLogging(false)} />
     </li>
@@ -116,9 +137,9 @@ function ContactRow({ c }) {
         </div>
       </div>
       <div class="fr-resume__acts">
-        <button type="button" class="fr-btn fr-btn--primary" onClick={() => setLogging(true)} aria-label={t('frame.contacts.logLabel', { name: c.name })}>{t('frame.contacts.log')}</button>
-        <button type="button" class="fr-btn" onClick={() => setEditing(true)} aria-label={t('frame.contacts.changeLabel', { name: c.name })}>{t('frame.contacts.change')}</button>
-        <ConfirmButton label={t('frame.contacts.remove')} confirm={t('frame.contacts.removeConfirm')} onConfirm={() => {
+        <button type="button" class="fr-btn fr-btn--primary" onClick={() => setLogging(true)} aria-label={t('frame.contacts.logLabel', { name: c.name })}><Icon name="notebook" />{t('frame.contacts.log')}</button>
+        <button type="button" class="fr-btn" onClick={() => setEditing(true)} aria-label={t('frame.contacts.changeLabel', { name: c.name })}><Icon name="edit" />{t('frame.contacts.change')}</button>
+        <ConfirmButton icon="trash" label={t('frame.contacts.remove')} confirm={t('frame.contacts.removeConfirm')} onConfirm={() => {
           library.change(contacts.trashRow('Contacts', c.key, Date.now()));
           say(t('frame.contacts.removed', { name: c.name }), () => restoreRow('Contacts', c.key), t('frame.undo'));
         }} />

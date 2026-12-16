@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { href } from './router.js';
+import { Icon } from './Icon.jsx';
 
 /** @param {{ title: string, sub?: string, actions?: import('preact').ComponentChildren }} props */
 export function ScreenHead({ title, sub, actions }) {
@@ -33,14 +34,14 @@ export function Empty({ title, text, children }) {
 /**
  * A button for something that can't be undone: the first press asks, the second does it,
  * and Cancel (or leaving it) puts it back.
- * @param {{ label: string, confirm: string, onConfirm: () => void, class?: string, disabled?: boolean, describedBy?: string }} props
+ * @param {{ label: string, confirm: string, onConfirm: () => void, class?: string, disabled?: boolean, describedBy?: string, icon?: string }} props
  */
-export function ConfirmButton({ label, confirm, onConfirm, class: cls = '', disabled = false, describedBy }) {
+export function ConfirmButton({ label, confirm, onConfirm, class: cls = '', disabled = false, describedBy, icon }) {
   const [asking, setAsking] = useState(false);
-  if (!asking) return <button type="button" class={`fr-btn ${cls}`} disabled={disabled} aria-describedby={describedBy} onClick={() => setAsking(true)}>{label}</button>;
+  if (!asking) return <button type="button" class={`fr-btn ${cls}`} disabled={disabled} aria-describedby={describedBy} onClick={() => setAsking(true)}>{icon && <Icon name={icon} />}{label}</button>;
   return (
     <span class="fr-confirm" role="group" aria-label={label}>
-      <button type="button" class="fr-btn fr-btn--danger" onClick={() => { setAsking(false); onConfirm(); }}>{confirm}</button>
+      <button type="button" class="fr-btn fr-btn--danger" onClick={() => { setAsking(false); onConfirm(); }}>{icon && <Icon name={icon} />}{confirm}</button>
       <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setAsking(false)}>{t('frame.cancel')}</button>
     </span>
   );

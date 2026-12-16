@@ -16,6 +16,15 @@ done, then here.
   see what's coming in Upcoming. Bringing in a Letterboxd, IMDb or Trakt history, Next to
   watch and Coming soon on Home, and TMDB went with the old pages. See
   [Watchlist](../app/public/help/watchlist.html).
+- **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance and
+  Watchlist have a Table view beside their tabs. Click values to change them, then click
+  anywhere outside the table to save them all, with Undo. See
+  [Getting around](../app/public/help/getting-around.html#change-many-at-once).
+- **Documents can be changed** after they're added, with the same form, and a number typed
+  again still keeps only its last four characters.
+- **Icons and motion**: buttons carry icons that say what they do, and sheets, rows and
+  messages arrive with a short, gentle movement. None of it moves when your device or
+  Settings, Accessibility asks for less motion.
 - **A fresh library**: this update starts a new library on each device, because the way
   it's kept changed.
 

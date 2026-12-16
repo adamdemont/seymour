@@ -219,6 +219,29 @@ export function addDocument(d) {
     KeptAt: cut(d.keptAt ?? null, 200), Status: 'Active', Notes: cut(d.notes ?? null, 2000), CreatedAt: d.now,
   } }]) };
 }
+/**
+ * Changes to a document you have. Only what's given changes; a number typed again keeps its last
+ * four characters, and no number leaves the one kept (only Remove number clears it).
+ * @param {string} key
+ * @param {{ type?: string, name?: string | null, placeKey?: string | null, number?: string | null, clearNumber?: boolean, issued?: string | null, expires?: string | null,
+ *   leadDays?: number | null, renewalUrl?: string | null, ruleId?: number | null, keptAt?: string | null, notes?: string | null }} d
+ */
+export function editDocument(key, d) {
+  /** @type {Record<string, unknown>} */ const v = {};
+  if ('type' in d) v.DocumentType = cut(d.type ?? null, 80) || 'Other';
+  if ('name' in d) v.Name = cut(d.name ?? null, 200);
+  if ('placeKey' in d) v.IssuingPlaceKey = cut(d.placeKey ?? null, 80);
+  if (d.clearNumber) v.DocumentLastFour = null;
+  else if (d.number) v.DocumentLastFour = lastFour(d.number);
+  if ('issued' in d) v.IssueDate = docDate(d.issued);
+  if ('expires' in d) v.ExpirationDate = docDate(d.expires);
+  if ('leadDays' in d) v.RenewalLeadDays = Number.isInteger(d.leadDays) && /** @type {number} */ (d.leadDays) >= 0 ? d.leadDays : null;
+  if ('renewalUrl' in d) v.RenewalURL = d.renewalUrl && /^https:\/\//i.test(d.renewalUrl) ? cut(d.renewalUrl, 2000) : null;
+  if ('ruleId' in d) v.RenewalRuleID = Number.isInteger(d.ruleId) ? d.ruleId : null;
+  if ('keptAt' in d) v.KeptAt = cut(d.keptAt ?? null, 200);
+  if ('notes' in d) v.Notes = cut(d.notes ?? null, 2000);
+  return Object.keys(v).length ? /** @type {Change[]} */ ([{ o: 'set', t: 'PersonDocuments', k: key, v }]) : [];
+}
 /** @param {string} key @param {string} status */
 export const documentStatus = (key, status) => /** @type {Change[]} */ ([{ o: 'set', t: 'PersonDocuments', k: key, v: { Status: DOC_STATUSES.includes(/** @type {any} */ (status)) ? status : 'Active' } }]);
 /** @param {string} key @param {string} expires */
