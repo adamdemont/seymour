@@ -147,7 +147,7 @@ const excelDay = (n) => new Date(Date.UTC(1899, 11, 30) + Math.round(n) * 86_400
 
 /**
  * A date as written in a spreadsheet, as precise as it says: YYYY-MM-DD, YYYY-MM or YYYY. Reads
- * 2024-03-05, 3/5/2024 (month first, as in the US), Mar 5, 2024, March 2024, 2024, and Excel's
+ * 2024-03-05, 2024/03/05, 3/5/2024 (month first, as in the US), Mar 5, 2024, March 2024, 2024, and Excel's
  * day counts. Anything else is null, never guessed.
  * @param {string} s @returns {string | null}
  */
@@ -156,6 +156,8 @@ export function readDate(s) {
   if (!x) return null;
   let m;
   if ((m = /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?(?:[T ].*)?$/.exec(x))) return okDate(+m[1], +m[2], m[3] ? +m[3] : null);
+  // 2024/03/15, as Goodreads and StoryGraph exports write a day.
+  if ((m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(x))) return okDate(+m[1], +m[2], +m[3]);
   if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(x))) return okDate(m[3].length === 2 ? 2000 + +m[3] - (+m[3] > 50 ? 100 : 0) : +m[3], +m[1], +m[2]);
   if ((m = /^(\d{1,2})\/(\d{4})$/.exec(x))) return okDate(+m[2], +m[1], null);
   if ((m = /^([a-z]{3,9})\.? (\d{1,2}),? (\d{4})$/i.exec(x)) && MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) >= 0) return okDate(+m[3], MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) + 1, +m[2]);

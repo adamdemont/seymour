@@ -62,6 +62,7 @@ test('A file that isn\'t a zip is refused', () => {
 test('Dates read only as precisely as written, never guessed', () => {
   assert.equal(readDate('2024-03-05'), '2024-03-05');
   assert.equal(readDate('3/5/2024'), '2024-03-05');
+  assert.equal(readDate('2024/03/05'), '2024-03-05', 'Goodreads');
   assert.equal(readDate('03/05/24'), '2024-03-05');
   assert.equal(readDate('Mar 5, 2024'), '2024-03-05');
   assert.equal(readDate('5 March 2024'), '2024-03-05');

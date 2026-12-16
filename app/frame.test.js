@@ -127,6 +127,18 @@ function serveDist() {
         show: keepers,
         movie: quiet,
       });
+      // An import's lookups (December 16): by IMDb id, or a movie by name and year; anything else isn't found.
+      if (q === 'find') {
+        const imdb = url.searchParams.get('imdb');
+        const still = { id: 'Q900', name: 'Still Life', description: '2019 film', releases: [{ date: '2019-05-01', country: 'US' }], runtime: 90, imdb: null, site: null, wikipedia: null };
+        const found = imdb === 'tt0000007' && url.searchParams.get('kind') === 'tv' ? { type: 'tv', show: keepers }
+          : imdb === 'tt0000603' ? { type: 'movie', movie: quiet }
+            : url.searchParams.get('name') === 'Still Life' && url.searchParams.get('year') === '2019' ? { type: 'movie', movie: still } : null;
+        site.findAsked = [...(site.findAsked ?? []), String(url.searchParams)];
+        res.writeHead(found ? 200 : 404, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+        res.end(JSON.stringify(found ?? { error: 'not_found' }));
+        return;
+      }
       site.titlesAsked = (site.titlesAsked ?? 0) + 1;
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       res.end(JSON.stringify(answers[q] ?? {}));
@@ -4528,6 +4540,54 @@ test('Watchlist (December 15): off until turned on; a show from TVmaze picks up 
   assert.deepEqual(errors, []);
 });
 
+test('Watchlist import (December 16): an IMDb watchlist file (rated ones seen) and a Letterboxd diary brought in, with their own stars and days; one not found; again, only what\'s new; Undo', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/watchlist', { bypassCSP: true }); // bypassed only so axe can run
+  site.findAsked = [];
+  await page.waitForSelector('.fr-empty:has-text("Nothing on your watchlist yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Bring in IMDb or Letterboxd' }).click();
+  let form = page.getByRole('dialog', { name: 'Bring in IMDb or Letterboxd' });
+  const imdb = 'Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime (mins),Year\n'
+    + 'tt0000007,8,2025-06-01,The Lighthouse Keepers,,,TV Series,8.1,50,2023\n'
+    + 'tt0000603,,,Quiet Water,,,Movie,7.0,104,2026\n'
+    + 'tt0000999,6,2025-06-02,Lost Reel,,,Movie,6.0,90,1999\n'
+    + 'tt0000071,9,2025-06-01,The Long Night,,,TV Episode,9.0,50,2023\n';
+  await form.getByLabel(/^Your export/).setInputFiles({ name: 'WATCHLIST.csv', mimeType: 'text/csv', buffer: Buffer.from(imdb) });
+  await form.getByText('3 titles from IMDb.').waitFor();
+  await form.getByText('To bring in: 2 seen, 1 to watch.').waitFor();
+  await form.getByText('1 row isn’t a movie or series, so it’s left out.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Watchlist, Bring in IMDb or Letterboxd'), []);
+  assert.equal(site.findAsked.length, 0, 'nothing is sent until you say so');
+  await form.getByRole('button', { name: 'Bring in 3 titles' }).click();
+  await form.getByText('Added 2 titles.').waitFor({ timeout: 20_000 });
+  await form.getByText('Couldn’t find 1. Add it by name with Add a movie or series.').waitFor();
+  await form.getByText('Lost Reel (1999)').waitFor();
+  assert.deepEqual(site.findAsked, ['imdb=tt0000007&kind=tv', 'imdb=tt0000603&kind=movie', 'imdb=tt0000999&kind=movie'], 'only ids go out');
+  await form.getByRole('button', { name: 'Done' }).click();
+  await page.locator('.fr-records__card, .fr-resume__list li', { hasText: 'Quiet Water' }).first().waitFor();
+  const rows = async () => /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('watch.list')));
+  let got = Object.fromEntries((await rows()).map((r) => [r.name, [r.status, r.rating, r.finished]]));
+  assert.deepEqual(got, { 'The Lighthouse Keepers': ['Completed', 8, null], 'Quiet Water': ['Want To', null, null] }, 'IMDb\'s stars kept; the day rated isn\'t made the day watched');
+  // The same file again: only what's new.
+  await page.getByRole('button', { name: 'Import' }).click();
+  form = page.getByRole('dialog', { name: 'Bring in IMDb or Letterboxd' });
+  await form.getByLabel(/^Your export/).setInputFiles({ name: 'WATCHLIST.csv', mimeType: 'text/csv', buffer: Buffer.from(imdb) });
+  await form.getByText('2 are on your watchlist already.').waitFor();
+  await form.getByRole('button', { name: 'Bring in 1 title' }).waitFor();
+  // A Letterboxd diary: half stars, and the day you watched it.
+  await form.getByLabel(/^Your export/).setInputFiles({ name: 'diary.csv', mimeType: 'text/csv', buffer: Buffer.from('Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2024-02-04,Still Life,2019,https://boxd.it/x,4.5,,,2024-02-03\n') });
+  await form.getByText('1 title from Letterboxd.').waitFor();
+  await form.getByRole('button', { name: 'Bring in 1 title' }).click();
+  await form.getByText('Added 1 title.').waitFor({ timeout: 20_000 });
+  assert.equal(site.findAsked.at(-1), 'name=Still+Life&year=2019');
+  await form.getByRole('button', { name: 'Done' }).click();
+  got = Object.fromEntries((await rows()).map((r) => [r.name, [r.status, r.rating, r.finished]]));
+  assert.deepEqual(got['Still Life'], ['Completed', 9, '2024-02-03']);
+  // Undo takes the import out.
+  await page.locator('.fr-toast', { hasText: 'Added 1 title to your watchlist.' }).getByRole('button', { name: 'Undo' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('watch.list').then((/** @type {any[]} */ r) => r.length === 2));
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), [], 'only the title not found');
+});
+
 test('Recalls (December 16): off until turned on; a thing added by brand and model is offered a matching CPSC recall, said to be yours it is open with what to do, a task, and fixed into Resolved; a vehicle\'s NHTSA recall is kept as found; nothing but brand, make, model and year is asked', { skip, timeout: 120_000 }, async () => {
   site.recallsAsked = [];
   const { page, errors } = await open('/recalls', { bypassCSP: true }); // bypassed only so axe can run at the end
@@ -5554,7 +5614,7 @@ test('Trips and Flights (December 16): a trip with a booking and packing, a flig
   assert.deepEqual(errors, []);
 });
 
-test('Books and Games (December 16): a book looked up on Open Library, its page and Finished it with stars; a wishlist game not out yet, a game played with hours', { skip, timeout: 180_000 }, async () => {
+test('Books and Games (December 16): a book looked up on Open Library, its page and Finished it with stars; a Goodreads export pasted in; a wishlist game not out yet, a game played with hours', { skip, timeout: 180_000 }, async () => {
   const { page, errors } = await open('/books', { bypassCSP: true }); // bypassed only so axe can run
   let lookups = 0, down = false;
   await page.route(/^https:\/\/openlibrary\.org\/search\.json/, (r) => {
@@ -5614,6 +5674,18 @@ test('Books and Games (December 16): a book looked up on Open Library, its page 
   await page.getByText('Started Deep Work.').waitFor();
   await deep.waitFor({ state: 'detached' });
   assert.equal(lookups, 2);
+  // A Goodreads export pasted in: its own column names and words (shelf, binding, 0 stars, 2024/03/15) read.
+  await page.locator('.fr-modtabs a', { hasText: 'Finished' }).click();
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  form = page.getByRole('dialog', { name: /^Import into/ });
+  await form.getByLabel('Or paste rows').fill('Title\tAuthor\tMy Rating\tAverage Rating\tNumber of Pages\tBinding\tOriginal Publication Year\tDate Read\tExclusive Shelf\nThe Overstory\tRichard Powers\t5\t4.1\t502\tHardcover\t2018\t2024/03/15\tread\nPiranesi\tSusanna Clarke\t0\t4.2\t272\tKindle Edition\t2020\t\tto-read');
+  await form.getByRole('button', { name: 'Read these rows' }).click();
+  await form.getByRole('button', { name: 'Add 2 rows' }).click();
+  await page.locator('.fr-records__card', { hasText: 'The Overstory' }).filter({ hasText: 'Richard Powers · 2018 · Hardcover' }).filter({ hasText: 'Finished Mar 15, 2024' }).filter({ hasText: 'Rated 5 of 5' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'To read' }).click();
+  const piranesi = page.locator('.fr-records__card', { hasText: 'Piranesi' });
+  await piranesi.filter({ hasText: 'Susanna Clarke · 2020 · Ebook' }).waitFor();
+  assert.equal(await piranesi.filter({ hasText: 'Rated' }).count(), 0, "Goodreads' 0 is no stars");
 
   // Games: a wishlist game not out yet, then one played.
   await page.goto(`${served.origin}/games`);

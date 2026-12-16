@@ -64,7 +64,9 @@ import { when as partialWhen } from './partial-dates.js';
  * @typedef {{ col: string, wide?: boolean, hint?: boolean, words?: boolean, table?: boolean, pick?: string, show?: (v: { [col: string]: any }) => boolean, placeholder?: string, options?: readonly string[],
  *   create?: { table: string, col: string, prefix: string, key?: (name: string) => string, extra?: { [col: string]: unknown }, values?: (name: string) => { key: string, values: { [col: string]: unknown } } | null },
  *   suggest?: (typed: string) => { value: string, label: string }[], as?: string, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean, place?: string,
- *   typeMax?: number, loose?: boolean, label?: (p: any) => string, aka?: string[], importOnly?: boolean }} FormField
+ *   typeMax?: number, loose?: boolean, label?: (p: any) => string, aka?: string[], importOnly?: boolean, sheet?: (cell: string) => string | null | undefined }} FormField
+ * sheet: what an import reads a cell as, where another app's export writes it its own way (Goodreads'
+ * "to-read" shelf is Want To; a rating of 0 is none): a value, null for empty, or undefined to read it as usual.
  * importOnly: a value only an import gives, never in the form (a posting's pay as written, read into a range by `before`).
  * aka: other names a spreadsheet's column for it may have (a LinkedIn export's "Company Name"), for an import's matching.
  */

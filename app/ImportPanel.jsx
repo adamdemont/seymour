@@ -36,6 +36,9 @@ const SHOWN = 5;
  */
 export function fromCell(m, f, spec, cell, picks) {
   const s = (cell ?? '').trim();
+  // A field's own reading of what another app's export writes (Goodreads' "to-read" shelf).
+  const own = s && f.sheet ? f.sheet(s) : undefined;
+  if (own !== undefined) return { value: own };
   if (spec.type === 'check') return { value: readYes(s) ? 1 : 0 };
   if (!s) return { value: null };
   const fail = { value: null, unread: true };

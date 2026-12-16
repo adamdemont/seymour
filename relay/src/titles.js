@@ -19,7 +19,7 @@ export const TITLES = {
   maxEpisodes: 3000,
   maxReleases: 20,
 };
-const CACHE = { search: 86_400, show: 21_600, movie: 86_400 };
+const CACHE = { search: 86_400, show: 21_600, movie: 86_400, find: 86_400 };
 
 /**
  * Countries a Wikidata release names as its place, by their Wikidata item. A release in a
@@ -51,7 +51,7 @@ export const seriesStatus = (s) => ({ Running: 'Returning', Ended: 'Ended', 'In 
 
 /** Which question a path asks, or null. @param {string} pathname */
 export const titlesRoute = (pathname) => {
-  const m = /^\/api\/svc\/titles\/(search|show|movie)$/.exec(pathname);
+  const m = /^\/api\/svc\/titles\/(search|show|movie|find)$/.exec(pathname);
   return m ? m[1] : null;
 };
 
@@ -139,9 +139,64 @@ export function titlesRequest(q, url) {
     if (!id) return { refuse: "Send TVmaze's number for the show as id." };
     return { cacheKey: `show/${id}`, id };
   }
+  if (q === 'find') {
+    // One title from another app's export: by its IMDb id (with tv or movie, as the export says),
+    // or a movie by its name and year (Letterboxd's exports have no IMDb id).
+    const kind = p.get('kind') === 'tv' ? 'tv' : 'movie';
+    const imdb = /^tt\d{5,10}$/.test(p.get('imdb') ?? '') ? p.get('imdb') : null;
+    if (imdb) return { cacheKey: `find/${kind}/${imdb}`, kind, imdb };
+    const name = (p.get('name') || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    const year = /^(1[89]|20)\d{2}$/.test(p.get('year') ?? '') ? p.get('year') : null;
+    if (!name || !year || kind === 'tv') return { refuse: 'Send an IMDb id as imdb (like tt0111161), or a movie as name and year.' };
+    return { cacheKey: `find/name/${name.toLowerCase()}/${year}`, kind, name, year };
+  }
   const id = /^Q\d{1,12}$/.test(p.get('id') ?? '') ? p.get('id') : null;
   if (!id) return { refuse: "Send the movie's Wikidata item as id, like Q42." };
   return { cacheKey: `movie/${id}`, id };
+}
+
+/** Words compared loosely: "Amélie" is "amelie", "Se7en: Director's Cut" keeps its letters. @param {string} s */
+const loose = (s) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+
+/**
+ * The film a name and year mean among Wikidata's matches: the same name in that year, else the
+ * same name a year off (a festival year against a release year), else none. Never a guess by
+ * name alone. @param {{ id: string, name: string | null, year: string | null }[]} films @param {string} name @param {string} year
+ */
+export function filmFor(films, name, year) {
+  const same = films.filter((f) => f.name && loose(f.name) === loose(name));
+  return same.find((f) => f.year === year) ?? same.find((f) => f.year && Math.abs(Number(f.year) - Number(year)) === 1) ?? null;
+}
+
+const wikidataByImdb = (imdb) => `${TITLES.wikidata}?action=query&format=json&list=search&srlimit=3&srsearch=${encodeURIComponent(`haswbstatement:P345=${imdb}`)}`;
+
+/** One title for an import: { type: 'tv', show } or { type: 'movie', movie }, or a refusal's status. @param {any} ask */
+async function findTitle(ask) {
+  if (ask.kind === 'tv') {
+    const hit = await get(`${TITLES.tvmaze}/lookup/shows?imdb=${ask.imdb}`);
+    if (hit.status !== 200) return { status: hit.status === 404 ? 404 : hit.status === 429 ? 429 : 502 };
+    const id = num(hit.data?.id);
+    if (id == null) return { status: 404 };
+    const r = await get(`${TITLES.tvmaze}/shows/${id}?embed=episodes`);
+    return r.status === 200 ? { body: { type: 'tv', show: trimShow(r.data) } } : { status: r.status === 429 ? 429 : 502 };
+  }
+  let id = null;
+  if (ask.imdb) {
+    const r = await get(wikidataByImdb(ask.imdb));
+    if (r.status !== 200) return { status: 502 };
+    id = (Array.isArray(r.data?.query?.search) ? r.data.query.search : []).map((x) => x?.title).find((x) => /^Q\d{1,12}$/.test(x ?? '')) ?? null;
+  } else {
+    const r = await get(wikidataSearch(`${ask.name}`));
+    if (r.status !== 200) return { status: 502 };
+    id = filmFor(trimFilms(r.data), ask.name, ask.year)?.id ?? null;
+  }
+  if (!id) return { status: 404 };
+  const e = await get(wikidataEntity(id));
+  if (e.status !== 200) return { status: 502 };
+  const movie = trimMovie(e.data, id);
+  // An IMDb id's item must say it has that id (a search can match a page that only mentions it).
+  if (!movie || (ask.imdb && movie.imdb !== ask.imdb)) return { status: 404 };
+  return { body: { type: 'movie', movie } };
 }
 
 /** One request out, JSON back, or null. @param {string} href */
@@ -178,6 +233,12 @@ export async function titles(request, env, ctx, url, q) {
     if (r.status === 429) return refuse(429, 'slow_down', 'TVmaze asked to slow down.');
     if (r.status !== 200) return refuse(502, 'unavailable', "TVmaze didn't answer.");
     body = trimShow(r.data);
+  } else if (q === 'find') {
+    const r = await findTitle(ask);
+    if (r.status === 404) return refuse(404, 'not_found', 'No title by that id or name and year.');
+    if (r.status === 429) return refuse(429, 'slow_down', 'TVmaze asked to slow down.');
+    if (!r.body) return refuse(502, 'unavailable', "TVmaze or Wikidata didn't answer.");
+    body = r.body;
   } else {
     const r = await get(wikidataEntity(ask.id));
     if (r.status !== 200) return refuse(502, 'unavailable', "Wikidata didn't answer.");

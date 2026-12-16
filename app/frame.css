@@ -2389,3 +2389,8 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-jobs__answer { border-left: 3px solid var(--accent); padding-left: 10px; }
 .fr-li__steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .fr-li__found { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+/* Watchlist's import (December 16) */
+.fr-watch__importnote { margin: 8px 0 0; }
+.fr-watch__importnote p { margin: 4px 0; }
+.fr-watch__missed { margin-top: 10px; }
+.fr-watch__missed ul { margin: 6px 0 0; padding-left: 20px; max-height: 200px; overflow: auto; }

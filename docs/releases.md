@@ -24,6 +24,11 @@ done, then here.
   subject, level, hours and cost with a progress bar, Start, Add 10% and Finished (with Undo);
   Exams keeps certification exams with a countdown and your score, passed or not by the passing
   score, and Book a retake; Find searches fourteen learning sites, free ones first.
+- **Entertainment, deeper**: Books reads your Goodreads or StoryGraph export as it is (shelves,
+  stars, the date read, pages and binding). Watchlist's **Import** brings in your IMDb ratings
+  or watchlist, or your Letterboxd export: the file is read on your device, each title is found
+  on TVmaze or Wikidata by its IMDb id (or a movie's name and year), and your stars and the day
+  you watched it come along; titles it can't find are listed, and one Undo takes it all back.
 - **Import and Export on every tab** of the newer modules: pick an Excel workbook or a .csv
   file, or paste rows from a spreadsheet; columns match by name, you see the first rows before
   anything is added, and one Undo takes it all back. Export gives a .csv of what's shown.

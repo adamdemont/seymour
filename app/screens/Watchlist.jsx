@@ -18,7 +18,8 @@ import { useWords } from '../words.js';
 import { route } from '../router.js';
 import { ModuleTabs } from '../ModuleTabs.jsx';
 import { EditTable, useView } from '../EditTable.jsx';
-import { search, details, FRESH } from '../titles.js';
+import { search, details, findTitle, FRESH } from '../titles.js';
+import { exportSheets, titlesFrom, alreadyHave } from '../watch-import.js';
 
 /**
  * @typedef {{ key: string, workKey: string, type: 'Movie' | 'TV Series', name: string, released: string | null, about: string | null, imdb: string | null, wiki: string | null,
@@ -102,6 +103,7 @@ export function WatchlistScreen() {
   const rows = /** @type {Row[] | null} */ (useQuery('watch.list').result.value ?? null);
   const shows = useShows();
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [filter, setFilter] = useState(/** @type {typeof FILTERS[number]} */ ('all'));
   const [view, setView] = useView('watchlist');
   useRefresh(rows);
@@ -116,12 +118,16 @@ export function WatchlistScreen() {
     <div class="fr-screen fr-resume fr-g-entertainment">
       <ScreenHead title={t('frame.section.watchlist')}
         sub={rows.length ? t('frame.watchlist.sub', { shows: t('frame.watchlist.subShows', { n: tv.filter((r) => r.status === 'In Progress').length }), movies: t('frame.watchlist.subMovies', { n: movies.filter((r) => r.status === 'Want To').length }), soon: t('frame.watchlist.subSoon', { n: upcoming.filter((u) => !(u.date > inDays(7))).length }) }) : t('frame.watchlist.subEmpty')}
-        actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}><Icon name="plus" />{t('frame.watchlist.add')}</button>} />
+        actions={<>
+          <button type="button" class="fr-btn" onClick={() => setImporting(true)}><Icon name="upload" />{t('frame.watchlist.import')}</button>
+          <button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}><Icon name="plus" />{t('frame.watchlist.add')}</button>
+        </>} />
       <ModuleTabs base="/watchlist" module="watchlist" label={t('frame.section.watchlist')} current={tab}
         tabs={[{ id: 'movies', label: t('frame.watchlist.tab.movies'), n: movies.length }, { id: 'television', label: t('frame.watchlist.tab.television'), n: tv.length }, { id: 'upcoming', label: t('frame.watchlist.tab.upcoming'), n: upcoming.length }]}
         view={tab === 'upcoming' ? undefined : { value: view, onChange: setView }} />
       {adding && <AddSheet onClose={() => setAdding(false)} have={rows} />}
-      {!rows.length ? <Empty title={t('frame.watchlist.empty.title')} text={t('frame.watchlist.empty.text')}><button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}>{t('frame.watchlist.add')}</button></Empty>
+      {importing && <ImportSheet onClose={() => setImporting(false)} have={rows} />}
+      {!rows.length ? <Empty title={t('frame.watchlist.empty.title')} text={t('frame.watchlist.empty.text')}><button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}>{t('frame.watchlist.add')}</button><button type="button" class="fr-btn" onClick={() => setImporting(true)}>{t('frame.watchlist.imp.title')}</button></Empty>
         : tab === 'upcoming' ? <Upcoming items={upcoming} />
           : <>
             <div class="fr-watch__filters" role="group" aria-label={t('frame.watchlist.show')}>
@@ -429,6 +435,121 @@ function AddSheet({ onClose, have }) {
           {picked.type === 'tv' && status === 'In Progress' && <EpisodePick episodes={picked.show.episodes} value={last} onChange={setLast} />}
           <WhereFields name={where} type={whereType} onName={setWhere} onType={setWhereType} />
         </>
+      )}
+    </FormSheet>
+  );
+}
+
+/** Time between two questions to the relay: its allowance is 30 a minute for each device. */
+const PACE_MS = 2100;
+const wait = (/** @type {number} */ ms) => new Promise((done) => setTimeout(done, ms));
+
+/**
+ * Brings in an IMDb or Letterboxd export (app/watch-import.js): the file is read here, then each
+ * title is found one at a time, paced to the relay's allowance, and added as it's found with the
+ * status, stars and day watched the file gives (none of them made up). Stop, or closing, keeps
+ * what's added; importing the same file again skips those. One Undo takes them all out.
+ * @param {{ onClose: () => void, have: Row[] }} props
+ */
+function ImportSheet({ onClose, have }) {
+  const knownRows = /** @type {{ k: string }[]} */ (useQuery('watch.known').result.value ?? []);
+  const [read, setRead] = useState(/** @type {null | ReturnType<typeof titlesFrom>} */ (null));
+  const [failed, setFailed] = useState('');
+  const [run, setRun] = useState(/** @type {null | { done: number, total: number, added: string[], missed: string[], end: '' | 'finished' | 'stopped' | 'offline' }} */ (null));
+  const stop = useRef(false);
+  useEffect(() => () => { stop.current = true; }, []);
+  const fresh = read ? read.titles.filter((x) => !alreadyHave(x, have)) : [];
+  const pick = async (/** @type {Event} */ e) => {
+    const file = /** @type {HTMLInputElement} */ (e.currentTarget).files?.[0];
+    setRead(null); setFailed(''); setRun(null);
+    if (!file) return;
+    try {
+      const got = titlesFrom(await exportSheets(file));
+      if (!got.titles.length) setFailed(t('frame.watchlist.imp.nothing'));
+      else setRead(got);
+    } catch { setFailed(t('frame.watchlist.imp.failed')); }
+  };
+  const go = async () => {
+    stop.current = false;
+    const known = new Set(knownRows.map((x) => x.k));
+    const haveWorks = new Set(have.map((r) => r.workKey));
+    const state = { done: 0, total: fresh.length, added: /** @type {string[]} */ ([]), missed: /** @type {string[]} */ ([]), end: /** @type {'' | 'finished' | 'stopped' | 'offline'} */ ('') };
+    setRun({ ...state });
+    for (const x of fresh) {
+      if (stop.current) { state.end = 'stopped'; break; }
+      const started = Date.now();
+      const q = x.imdb ? { imdb: x.imdb, kind: x.kind } : { name: x.name, year: x.year ?? '' };
+      let got = await findTitle(q);
+      // Over the allowance: wait out the minute once, then go on.
+      if ('error' in got && got.error === 'slow_down') { await wait(30_000); got = stop.current ? got : await findTitle(q); }
+      if ('error' in got && got.error === 'offline') { state.end = 'offline'; break; }
+      if ('error' in got) state.missed.push(x.year ? `${x.name} (${x.year})` : x.name);
+      else {
+        const now = Date.now();
+        const work = got.type === 'tv' ? w.showKey(got.show.id) : w.movieKey(got.movie.id);
+        if (!haveWorks.has(work)) {
+          const exists = { work: known.has(`Works ${work}`), watch: known.has(`PersonWorks ${w.watchKey(work)}`) };
+          const r = got.type === 'tv' ? w.addShow(got.show, { status: x.status, last: null, exists }, now, today()) : w.addMovie(got.movie, { status: x.status, country: country(), exists }, now, today());
+          // What the file says, not today: the day you watched it only when it gives one.
+          r.changes.push({ o: 'set', t: 'PersonWorks', k: r.key, v: { Rating: x.rating, StartedDate: null, FinishedDate: x.status === 'Completed' ? x.watched : null } });
+          await library.change(r.changes);
+          for (const c of r.changes) known.add(`${c.t} ${c.k}`);
+          haveWorks.add(work);
+          state.added.push(r.key);
+        }
+      }
+      state.done += 1;
+      setRun({ ...state });
+      if (state.done < state.total) await wait(Math.max(0, PACE_MS - (Date.now() - started)));
+    }
+    if (!state.end) state.end = 'finished';
+    setRun({ ...state });
+    const keys = state.added;
+    if (keys.length) say(t('frame.watchlist.imp.said', { n: keys.length }), () => library.change(keys.flatMap((k) => w.remove(k, Date.now()))), t('frame.undo'));
+  };
+  const going = !!run && !run.end;
+  const submit = going ? t('frame.watchlist.imp.stop') : run ? t('frame.watchlist.imp.close') : t('frame.watchlist.imp.go', { n: fresh.length });
+  const onSubmit = () => { if (going) stop.current = true; else if (run) onClose(); else go(); };
+  const seen = fresh.filter((x) => x.status === 'Completed').length;
+  return (
+    <FormSheet open onClose={onClose} id="fr-watchimport" title={t('frame.watchlist.imp.title')} onSubmit={onSubmit} onClear={() => { stop.current = true; setRead(null); setFailed(''); setRun(null); }}
+      submit={submit} canSubmit={going || !!run || fresh.length > 0}>
+      {!run && (
+        <>
+          <p class="fr-hint">{t('frame.watchlist.imp.how')}{' '}
+            <a href="https://www.imdb.com/list/ratings" target="_blank" rel="noopener noreferrer">{t('frame.watchlist.imp.imdb')}</a>
+            {' · '}<a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener noreferrer">{t('frame.watchlist.imp.letterboxd')}</a></p>
+          <Field label={t('frame.watchlist.imp.file')} wide hint={t('frame.watchlist.imp.fileHelp')}>
+            <input class="fr-input" type="file" accept=".csv,.zip,text/csv,application/zip" onChange={pick} />
+          </Field>
+          {failed && <p class="fr-hint fr-watch__importnote" role="alert">{failed}</p>}
+          {read && (
+            <div class="fr-watch__importnote" role="status">
+              <p><b>{t('frame.watchlist.imp.found', { n: read.titles.length, app: t(`frame.watchlist.imp.app.${read.app}`) })}</b>{' '}
+                {t('frame.watchlist.imp.split', { seen: String(seen), want: String(fresh.length - seen) })}</p>
+              {!!(read.titles.length - fresh.length) && <p class="fr-hint">{t('frame.watchlist.imp.have', { n: read.titles.length - fresh.length })}</p>}
+              {read.skipped > 0 && <p class="fr-hint">{t('frame.watchlist.imp.skipped', { n: read.skipped })}</p>}
+              {fresh.length > 0 && <p class="fr-hint">{t('frame.watchlist.imp.time', { n: Math.max(1, Math.ceil((fresh.length * PACE_MS) / 60_000)) })}</p>}
+            </div>
+          )}
+        </>
+      )}
+      {run && (
+        <div class="fr-watch__importnote">
+          <div class="fr-records__meter">
+            <span class="fr-records__bar" role="progressbar" aria-valuemin={0} aria-valuemax={run.total} aria-valuenow={run.done} aria-label={t('frame.watchlist.imp.title')}>
+              <span style={{ width: `${run.total ? (run.done / run.total) * 100 : 100}%` }} /></span>
+            <span class="fr-records__metertext" role="status">{t('frame.watchlist.imp.progress', { done: String(run.done), total: String(run.total) })}</span>
+          </div>
+          {run.end && <p role="status"><b>{t('frame.watchlist.imp.added', { n: run.added.length })}</b>{' '}
+            {run.end === 'stopped' ? t('frame.watchlist.imp.stopped') : run.end === 'offline' ? t('frame.watchlist.imp.offline') : ''}</p>}
+          {run.missed.length > 0 && (
+            <details class="fr-watch__missed" open={!!run.end}>
+              <summary>{t('frame.watchlist.imp.missed', { n: run.missed.length })}</summary>
+              <ul>{run.missed.map((m, i) => <li key={i}>{m}</li>)}</ul>
+            </details>
+          )}
+        </div>
       )}
     </FormSheet>
   );

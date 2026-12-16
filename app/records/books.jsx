@@ -21,21 +21,32 @@ const DONE = ['Completed', 'Dropped'];
 const year = () => String(new Date().getFullYear());
 /** Whether a book was finished this year. @param {any} r */
 const thisYear = (r) => r.Status === 'Completed' && String(r.FinishedDate ?? '').startsWith(year());
+/**
+ * Goodreads' and StoryGraph's own words, as their exports write them (Exclusive Shelf, Read
+ * Status, Binding, Format). A shelf of your own isn't a status: such a book is read as usual.
+ * @type {Record<string, string>}
+ */
+const SHELVES = { 'to-read': 'Want To', 'currently-reading': 'In Progress', read: 'Completed', 'did-not-finish': 'Dropped', paused: 'On Hold' };
+/** @type {Record<string, string>} */
+const BINDINGS = { 'mass market paperback': 'Mass Market', 'kindle edition': 'Ebook', ebook: 'Ebook', digital: 'Ebook', 'audible audio': 'Audiobook', 'audio cd': 'Audiobook', audio: 'Audiobook', 'audiobook': 'Audiobook', paperback: 'Paperback', hardcover: 'Hardcover' };
+/** Stars as an export writes them: Goodreads' 0 is none; StoryGraph's 4.25 is 4. @param {string} s */
+export const starsIn = (s) => (/^\d(\.\d+)?$/.test(s) ? (0.5 > Number(s) ? null : String(Math.min(5, Math.round(Number(s))))) : undefined);
+
 /** The copy's key: one per book. @param {string} work */
 const copyKey = (work) => `${work}>copy`;
 
 const FIELDS = /** @type {FormField[]} */ ([
   { col: 'Title', virtual: { type: 'text', max: 300, required: true }, wide: true, table: false },
-  { col: 'Author', virtual: { type: 'text', max: 300 }, hint: true, table: false },
-  { col: 'Year', virtual: { type: 'whole', min: 1000, max: 2100 }, table: false },
-  { col: 'Status', words: true },
-  { col: 'Format', virtual: { type: 'choice', options: FORMATS }, words: true, table: false },
-  { col: 'Pages', virtual: { type: 'whole', min: 1, max: 20000 }, show: (v) => v.Format !== 'Audiobook', table: false },
+  { col: 'Author', virtual: { type: 'text', max: 300 }, hint: true, table: false, aka: ['Authors'] },
+  { col: 'Year', virtual: { type: 'whole', min: 1000, max: 2100 }, table: false, aka: ['Original Publication Year', 'Year Published'] },
+  { col: 'Status', words: true, aka: ['Exclusive Shelf', 'Read Status'], sheet: (s) => SHELVES[s.toLowerCase()] },
+  { col: 'Format', virtual: { type: 'choice', options: FORMATS }, words: true, table: false, aka: ['Binding'], sheet: (s) => BINDINGS[s.toLowerCase()] },
+  { col: 'Pages', virtual: { type: 'whole', min: 1, max: 20000 }, show: (v) => v.Format !== 'Audiobook', table: false, aka: ['Number of Pages'] },
   { col: 'ProgressValue', show: (v) => READING.includes(v.Status) && v.Format !== 'Audiobook' },
   { col: 'StartedDate', show: (v) => v.Status !== 'Want To' },
-  { col: 'FinishedDate', show: (v) => DONE.includes(v.Status) },
-  { col: 'Stars', virtual: { type: 'choice', options: STARS }, words: true, show: (v) => DONE.includes(v.Status), table: false },
-  { col: 'Review', wide: true, table: false },
+  { col: 'FinishedDate', show: (v) => DONE.includes(v.Status), aka: ['Date Read', 'Last Date Read'] },
+  { col: 'Stars', virtual: { type: 'choice', options: STARS }, words: true, show: (v) => DONE.includes(v.Status), table: false, aka: ['My Rating', 'Star Rating'], sheet: starsIn },
+  { col: 'Review', wide: true, table: false, aka: ['My Review'] },
 ]);
 
 /** @param {string} status @returns {RecordTab} */

@@ -4,7 +4,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
-import { TITLES, trimFilms, trimShow, trimMovie, wikiDate, seriesStatus, titlesRoute } from '../src/titles.js';
+import { TITLES, trimFilms, trimShow, trimMovie, wikiDate, seriesStatus, titlesRoute, filmFor } from '../src/titles.js';
 
 const O = 'https://seymourfeeds.com';
 const env = { ASSETS: { fetch: async () => new Response('asset 404', { status: 404 }) } };
@@ -116,4 +116,48 @@ test('a film keeps its releases by country (places not known as countries are le
   assert.equal((await res.json()).name, 'Arrival');
   assert.match(seen[0].url, /wbgetentities.*ids=Q20022969/);
   assert.equal(trimFilms({}).length, 0);
+});
+
+test('an import finds a show by its IMDb id on TVmaze, and a movie by its IMDb id on Wikidata, checked against the item', async () => {
+  reply = (u) => {
+    if (u.includes('/lookup/shows?imdb=tt1234567')) return { id: 44933, name: 'The Quiet Hours' };
+    if (u.includes('/shows/44933?embed=episodes')) return { ...tvSearch[0].show, _embedded: { episodes: [{ id: 1, season: 1, number: 1, name: 'Pilot', airdate: '2024-02-01' }] } };
+    if (u.includes('haswbstatement%3AP345%3Dtt2543164')) return { query: { search: [{ title: 'Q20022969' }] } };
+    if (u.includes('wbgetentities') && u.includes('Q20022969')) return { entities: { Q20022969: { labels: { en: { value: 'Arrival' } }, claims: { P345: [{ rank: 'normal', mainsnak: { snaktype: 'value', datavalue: { value: 'tt2543164' } } }] } } } };
+    if (u.includes('haswbstatement%3AP345%3Dtt0000001')) return { query: { search: [{ title: 'Q20022969' }] } };
+    return new Response('{}', { status: 404 });
+  };
+  let r = await ask('/api/svc/titles/find?imdb=tt1234567&kind=tv');
+  assert.equal(r.status, 200);
+  let body = await r.json();
+  assert.equal(body.type, 'tv');
+  assert.equal(body.show.id, 44933);
+  assert.equal(body.show.episodes.length, 1);
+  r = await ask('/api/svc/titles/find?imdb=tt2543164&kind=movie');
+  body = await r.json();
+  assert.deepEqual([body.type, body.movie.id, body.movie.name, body.movie.imdb], ['movie', 'Q20022969', 'Arrival', 'tt2543164']);
+  // A search hit whose item has another IMDb id is not that title.
+  assert.equal((await ask('/api/svc/titles/find?imdb=tt0000001&kind=movie')).status, 404);
+  assert.equal((await ask('/api/svc/titles/find?imdb=tt9999999&kind=tv')).status, 404);
+  assert.ok(seen.every((x) => !/api_key|tmdb/i.test(x.url)), 'no key, no TMDB');
+});
+
+test('an import finds a movie by name and year only when both match; bad questions are refused before anything goes out', async () => {
+  const films = trimFilms(filmSearch);
+  assert.equal(filmFor(films, 'Arrival', '2016')?.id, 'Q20022969');
+  assert.equal(filmFor(films, 'arrival', '2017')?.id, 'Q20022969', 'a year off still matches the same name');
+  assert.equal(filmFor(films, 'Arrival', '2010'), null, 'never a guess by name alone');
+  assert.equal(filmFor(films, 'Arrivals', '2016'), null);
+  for (const q of ['find?name=Arrival', 'find?year=2016', 'find?name=Arrival&year=16', 'find?imdb=123', 'find?name=Arrival&year=2016&kind=tv']) {
+    assert.equal((await ask(`/api/svc/titles/${q}`)).status, 400, q);
+  }
+  assert.equal(seen.length, 0);
+  reply = (u) => {
+    if (u.includes('wbsearchentities')) return filmSearch;
+    if (u.includes('wbgetentities')) return { entities: { Q20022969: { labels: { en: { value: 'Arrival' } }, claims: {} } } };
+    return new Response('{}', { status: 404 });
+  };
+  const r = await ask('/api/svc/titles/find?name=Arrival&year=2016');
+  assert.equal((await r.json()).movie.id, 'Q20022969');
+  assert.equal((await ask('/api/svc/titles/find?name=Arrival&year=1950')).status, 404);
 });
