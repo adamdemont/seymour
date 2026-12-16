@@ -36,8 +36,10 @@ export function sunDay(lat, lon, date) {
   return { rise: toMs(transit - w / 360), noon, set: toMs(transit + w / 360), up: null };
 }
 
-/** Minutes of daylight (24 h or 0 at the poles). @param {ReturnType<typeof sunDay>} s */
-export const daylight = (s) => (s.up === 'day' ? 1440 : s.up === 'night' ? 0 : Math.round((/** @type {number} */ (s.set) - /** @type {number} */ (s.rise)) / 60_000));
+/** Milliseconds of daylight (24 h or 0 at the poles). @param {ReturnType<typeof sunDay>} s */
+export const daylightMs = (s) => (s.up === 'day' ? 86_400_000 : s.up === 'night' ? 0 : /** @type {number} */ (s.set) - /** @type {number} */ (s.rise));
+/** Minutes of daylight. @param {ReturnType<typeof sunDay>} s */
+export const daylight = (s) => Math.round(daylightMs(s) / 60_000);
 
 /**
  * The moment of the new (phase 0) or full (phase 0.5) moon numbered k (k = 0 is January 6,

@@ -4,7 +4,7 @@
 
 import { t } from '@core/catalog.js';
 import { formatDate } from '@core/time.js';
-import { sunDay, daylight, moon } from '@core/sun.js';
+import { sunDay, daylight, daylightMs, moon } from '@core/sun.js';
 import { offsetFor } from './weather-math.js';
 import { Icon } from './Icon.jsx';
 
@@ -38,7 +38,9 @@ export function SunMoon({ lat, lon, tz = null, now = Date.now() }) {
   const today = dayThere(now, tz, lon);
   const yesterday = new Date(Date.parse(`${today}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
   const sun = sunDay(lat, lon, today);
-  const mins = daylight(sun), before = daylight(sunDay(lat, lon, yesterday));
+  const mins = daylight(sun);
+  // The change from the unrounded lengths: near a solstice it's under a minute, so none is said.
+  const change = Math.round((daylightMs(sun) - daylightMs(sunDay(lat, lon, yesterday))) / 60_000);
   const m = moon(now);
   const time = (/** @type {number} */ ms) => inPlace(ms, tz, lon, { hour: 'numeric', minute: '2-digit' });
   const date = (/** @type {number} */ ms) => inPlace(ms, tz, lon, { weekday: 'short', month: 'short', day: 'numeric' });
@@ -49,7 +51,6 @@ export function SunMoon({ lat, lon, tz = null, now = Date.now() }) {
   else {
     rows.push([t('frame.sun.rise'), time(/** @type {number} */ (sun.rise))]);
     rows.push([t('frame.sun.set'), time(/** @type {number} */ (sun.set))]);
-    const change = mins - before;
     rows.push([t('frame.sun.daylight'), change ? t(change > 0 ? 'frame.sun.longer' : 'frame.sun.shorter', { length: length(mins), n: Math.abs(change) }) : length(mins)]);
   }
   rows.push([t('frame.sun.moon'), t(`frame.sun.phase.${m.phase}`)]);

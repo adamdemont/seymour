@@ -162,6 +162,22 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
     linear-gradient(var(--skel) 0 0) 0 256px / 100% 64px no-repeat;
   animation: fr-skel-in 0.3s ease 0.4s forwards, fr-skel-pulse 1.6s ease-in-out 0.7s infinite;
 }
+/* Before the app has drawn anything (its code still arriving): the panel's place and a page's
+   outline, gone the moment the app draws (index.html). */
+.fr-boot { position: fixed; inset: 0; pointer-events: none; opacity: 0; animation: fr-skel-in 0.3s ease 0.3s forwards;
+  --skel: color-mix(in srgb, CanvasText 8%, transparent);
+  background:
+    linear-gradient(var(--skel) 0 0) 0 0 / 240px 100% no-repeat,
+    linear-gradient(var(--skel) 0 0) calc(240px + max(24px, (100% - 240px - 1100px) / 2)) 48px / min(280px, 40%) 30px no-repeat,
+    linear-gradient(var(--skel) 0 0) calc(240px + max(24px, (100% - 240px - 1100px) / 2)) 96px / min(460px, 60%) 14px no-repeat,
+    linear-gradient(var(--skel) 0 0) calc(240px + max(24px, (100% - 240px - 1100px) / 2)) 148px / min(1100px, calc(100% - 288px)) 64px no-repeat,
+    linear-gradient(var(--skel) 0 0) calc(240px + max(24px, (100% - 240px - 1100px) / 2)) 228px / min(1100px, calc(100% - 288px)) 64px no-repeat; }
+#app:not(:empty) ~ .fr-boot { display: none; }
+@media (max-width: 760px) { .fr-boot { background:
+    linear-gradient(var(--skel) 0 0) 16px 72px / 60% 30px no-repeat,
+    linear-gradient(var(--skel) 0 0) 16px 124px / calc(100% - 32px) 64px no-repeat,
+    linear-gradient(var(--skel) 0 0) 16px 204px / calc(100% - 32px) 64px no-repeat; } }
+@media (prefers-reduced-motion: reduce) { .fr-boot { animation-duration: 0s; } }
 @keyframes fr-skel-in { to { opacity: 1; } }
 @keyframes fr-skel-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .fr-screen:empty::before { animation: fr-skel-in 0s linear 0.4s forwards; } }
@@ -1945,7 +1961,8 @@ span.fr-map-pin { display: block; cursor: default; }
 
 /* Contacts (modules redesign, December 15) */
 .fr-contacts__due { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--g, var(--rule)); border-radius: var(--radius); background: var(--surface); }
-.fr-contacts__impnote { margin: 0 0 12px; }
+.fr-contacts__impnote { grid-column: 1 / -1; margin: 0 0 4px; }
+#fr-contactimport .fr-check { grid-column: 1 / -1; }
 .fr-contacts__dueTitle { margin: 0 0 8px; font-size: 1rem; color: var(--g, inherit); }
 .fr-contacts__dueList { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .fr-contacts__dueRow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }

@@ -43,3 +43,5 @@
 .fr-watches h2.fr-setrow__label { margin: 0; font-size: 1rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .fr-watches__hits { margin: 8px 0 0; padding-inline-start: 18px; display: grid; gap: 4px; }
 .fr-wx__sun { margin-top: 16px; max-width: 520px; }
+.fr-sun .fr-setcard__title { display: flex; align-items: center; gap: 8px; }
+.fr-sun .fr-setcard__title .fr-icon { color: var(--g, var(--accent-text)); }
