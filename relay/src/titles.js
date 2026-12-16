@@ -120,7 +120,10 @@ export function trimMovie(data, id) {
   const site = values(claims, 'P856').map((c) => https(c.mainsnak.datavalue?.value)).find(Boolean) ?? null;
   const wiki = str(e.sitelinks?.enwiki?.title, 200);
   return {
-    type: 'movie', id, name: str(e.labels?.en?.value, 200), description: str(e.descriptions?.en?.value, 300),
+    type: 'movie', id,
+    // Wikidata now keeps many names once for every language ("mul") rather than in English.
+    name: str(e.labels?.en?.value, 200) ?? str(e.labels?.mul?.value, 200) ?? (wiki ? wiki.replace(/_/g, ' ').replace(/ \((\d{4} )?film\)$/, '') : null),
+    description: str(e.descriptions?.en?.value, 300) ?? str(e.descriptions?.mul?.value, 300),
     releases: unique, runtime: dur ? Math.round(Math.abs(Number(dur.amount))) || null : null, imdb: imdb ?? null, site,
     wikipedia: wiki ? wiki.replace(/ /g, '_') : null,
   };
@@ -211,14 +214,14 @@ async function get(href) {
 }
 
 const wikidataSearch = (words) => `${TITLES.wikidata}?action=wbsearchentities&format=json&language=en&uselang=en&type=item&limit=20&search=${encodeURIComponent(words)}`;
-const wikidataEntity = (id) => `${TITLES.wikidata}?action=wbgetentities&format=json&languages=en&sitefilter=enwiki&props=labels%7Cdescriptions%7Cclaims%7Csitelinks&ids=${id}`;
+const wikidataEntity = (id) => `${TITLES.wikidata}?action=wbgetentities&format=json&languages=en%7Cmul&sitefilter=enwiki&props=labels%7Cdescriptions%7Cclaims%7Csitelinks&ids=${id}`;
 
 /** The relay's answer to one question. */
 export async function titles(request, env, ctx, url, q) {
   const ask = titlesRequest(q, url);
   if (ask.refuse) return refuse(400, 'invalid_request', ask.refuse);
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const key = new Request(`${url.origin}/api/svc/titles/cache?v=1&k=${encodeURIComponent(ask.cacheKey)}`);
+  const key = new Request(`${url.origin}/api/svc/titles/cache?v=2&k=${encodeURIComponent(ask.cacheKey)}`);
   const kept = cache ? await cache.match(key) : null;
   if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
   let body;

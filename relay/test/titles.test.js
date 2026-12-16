@@ -161,3 +161,10 @@ test('an import finds a movie by name and year only when both match; bad questio
   assert.equal((await r.json()).movie.id, 'Q20022969');
   assert.equal((await ask('/api/svc/titles/find?name=Arrival&year=1950')).status, 404);
 });
+
+test("a film whose name Wikidata keeps for every language (mul), not in English, still has its name", () => {
+  const m = trimMovie({ entities: { Q109228991: { labels: { mul: { value: 'Dune: Part Two' } }, descriptions: { en: { value: '2024 film directed by Denis Villeneuve' } }, claims: {} } } }, 'Q109228991');
+  assert.equal(m?.name, 'Dune: Part Two');
+  const n = trimMovie({ entities: { Q1: { labels: {}, claims: {}, sitelinks: { enwiki: { title: 'Quiet Water (2026 film)' } } } } }, 'Q1');
+  assert.equal(n?.name, 'Quiet Water', "else the English Wikipedia page's title");
+});

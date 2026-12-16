@@ -486,6 +486,8 @@ function ImportSheet({ onClose, have }) {
       if ('error' in got) state.missed.push(x.year ? `${x.name} (${x.year})` : x.name);
       else {
         const now = Date.now();
+        // A movie Wikidata has no English name for keeps the name the file gives it.
+        if (got.type === 'movie' && !got.movie.name) got.movie.name = x.name;
         const work = got.type === 'tv' ? w.showKey(got.show.id) : w.movieKey(got.movie.id);
         if (!haveWorks.has(work)) {
           const exists = { work: known.has(`Works ${work}`), watch: known.has(`PersonWorks ${w.watchKey(work)}`) };
