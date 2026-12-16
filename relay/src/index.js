@@ -6,7 +6,7 @@ import { marginaliaSearch, marginaliaReady } from './marginalia.js';
 import { placesSearch, placesLocate, placesFind } from './places.js';
 import { weatherForecast, weatherAlerts } from './weather.js';
 import { jobsBoard } from './jobs.js';
-import { tmdb, tmdbReady, tmdbRoute } from './tmdb.js';
+import { titles, titlesRoute } from './titles.js';
 import { pausedServices } from './paused.js';
 import { sendFeedback, countUsage, feedbackReady, usageReady } from './feedback.js';
 import { headers as appHeaders, HTTPS_ONLY } from '../../security/csp.js';
@@ -72,7 +72,6 @@ const KEYS = {
   podcastIndex: ['PODCASTINDEX_KEY', 'PODCASTINDEX_SECRET'],
   stackExchange: ['STACKEXCHANGE_KEY'],
   marginalia: ['MARGINALIA_API_KEY'],
-  tmdb: ['TMDB_READ_TOKEN'],
 };
 const keysSet = (env) => Object.fromEntries(Object.entries(KEYS).map(([name, vars]) => [name, vars.every((v) => Boolean(env[v]))]));
 
@@ -99,7 +98,8 @@ function publicConfig(env) {
     // Company job boards (Greenhouse, Lever, Ashby) need no key either (Jobs, December 11).
     jobs: { ready: true },
     youtube: { ready: youtubeReady(env) },
-    tmdb: { ready: tmdbReady(env) },
+    // Movies and television (TVmaze and Wikidata) need no key either (Watchlist, December 15).
+    titles: { ready: true },
     // Services paused for everyone (0.11.3): those the owner named in PAUSED_SERVICES, and
     // YouTube while this copy of the Worker knows Seymour's units are used up for the day.
     paused: pausedNow(env),
@@ -336,14 +336,14 @@ async function api(request, env, ctx, url) {
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'weather'))) return slowDown();
       return weatherForecast(request, env, ctx, url);
     }
-    // Movies and shows (R13): Seymour's TMDB token, each device's own allowance.
-    const tm = tmdbRoute(url.pathname);
-    if (tm) {
+    // Movies and television for Watchlist: TVmaze and Wikidata, no key, each device's own allowance.
+    const tq = titlesRoute(url.pathname);
+    if (tq) {
       if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
-      const paused = pausedAnswer(env, 'tmdb', false);
+      const paused = pausedAnswer(env, 'titles', false);
       if (paused) return paused;
-      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'tmdb'))) return slowDown();
-      return tmdb(request, env, ctx, url, tm);
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'titles'))) return slowDown();
+      return titles(request, env, ctx, url, tq);
     }
     const yt = youtubeRoute(url.pathname);
     if (yt) {

@@ -352,6 +352,14 @@ sync, so it clears everywhere.
   `MaintenanceSchedules.IntervalDays`, `MaintenanceSchedules.DueMonth`, `MaintenanceSchedules.DueDay`, `MaintenanceSchedules.LastDoneDate`, `MaintenanceSchedules.NextDueDate`) and
   `MaintenanceLogs` (`MaintenanceLogs.Description`, `MaintenanceLogs.DoneDate`, `MaintenanceLogs.Cost`,
   `MaintenanceLogs.ProviderOrganizationID`). Doing a job logs it and sets its next due date.
+- Watchlist (commons): `Works` (`Works.WorkType`, `Works.Name`, `Works.ReleaseDate`, `Works.WikidataID`, `Works.IMDbSlug`), keyed by
+  their source (`tvmaze:<show>`, `wikidata:<Q id>`); `WorkParts` (`WorkParts.ParentWorkID`, `WorkParts.ChildWorkID`, `WorkParts.Position`)
+  tie a series to a season to an episode; `PersonWorks` (`PersonWorks.Status`, `PersonWorks.Rating`, `PersonWorks.ProgressWorkID`,
+  `PersonWorks.TimesCompleted`) is what you watch and how far you've got; `MovieDetails` (`MovieDetails.RuntimeMinutes`),
+  `TVSeriesDetails` (`TVSeriesDetails.Status`, `TVSeriesDetails.LastAirDate`), `TVEpisodeDetails` (`TVEpisodeDetails.AirDate`),
+  `WorkReleases` (`WorkReleases.ReleaseDate`, `WorkReleases.CountryCode`, `WorkReleases.IsPrimary`, from Wikidata) and
+  `WorkAvailability` (`WorkAvailability.OrganizationID`, `WorkAvailability.AvailabilityType`: where you watch it, as you noted).
+  `WorkCache` keeps a show's whole episode list from TVmaze on each device only.
 - Vehicles (commons): `VehicleMakes` and `VehicleModels` (`VehicleModels.VehicleType`), keyed by name; `Vehicles`
   (`Vehicles.ModelYear`, `Vehicles.Trim`, `Vehicles.Nickname`, `Vehicles.FuelType`, `Vehicles.LicensePlate`, `Vehicles.Status`);
   and, with each vehicle, `OdometerReadings` (`OdometerReadings.Odometer`), `ServiceRecords` (`ServiceRecords.ServiceType`,
@@ -472,7 +480,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Conflicts` | resolved (its versions are fixed) |
 
 Not synced: `DeviceSettings`, `ThreadPosts`, `EventDates`, `ItemOutLinks`, `EpisodePeople`,
-`OfflineCopies`, `TitleCache`, the logs, the running totals, and the sync bookkeeping tables
+`OfflineCopies`, `TitleCache`, `WorkCache`, the logs, the running totals, and the sync bookkeeping tables
 (`SyncClock`, `SyncHeld`, `SyncWaiting`, `SyncApplied`, `SyncSeen`, `SyncOutbox`, `SyncState`,
 `SyncHeldIn`, which keeps what other devices sent to a kind this device keeps to itself), which
 work as [sync.md](sync.md) describes. A test checks that every column of a synced table

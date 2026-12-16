@@ -393,6 +393,50 @@ export const SPEC = {
     },
     refs: { HomeID: 'Homes', ApplianceID: 'Appliances', MaintenanceScheduleID: 'MaintenanceSchedules', ProviderOrganizationID: 'Organizations' }, parents: ['HomeID'],
   },
+  // Watchlist (commons Works tables): movies and television, and how far you've got.
+  Works: {
+    key: 'Key', fixed: ['WorkType', 'CreatedAt'],
+    groups: {
+      name: g('Name', 'OriginalName'), released: g('ReleaseDate', 'ReleaseYear'), about: g('Description', 'LanguageCode'),
+      ids: g('WikidataID', 'IMDbSlug', 'WikipediaSlug', 'Slug'), links: g('ImageURL', 'WebsiteURL'), trash: g('TrashedAt'),
+    },
+  },
+  WorkParts: {
+    key: 'Key', fixed: ['ParentWorkID', 'ChildWorkID', 'CreatedAt'], groups: { place: g('Position', 'DiscNumber', 'IsBonus'), trash: g('TrashedAt') },
+    refs: { ParentWorkID: 'Works', ChildWorkID: 'Works' }, parents: ['ParentWorkID', 'ChildWorkID'],
+  },
+  PersonWorks: {
+    key: 'Key', fixed: ['PersonID', 'WorkID', 'CreatedAt'],
+    groups: {
+      status: g('Status', 'StartedDate', 'FinishedDate', 'TimesCompleted'), progress: g('ProgressWorkID', 'ProgressValue'), rating: g('Rating'), favorite: g('IsFavorite'),
+      owned: g('OwnedFormat'), review: g('Review'), trash: g('TrashedAt'),
+    },
+    refs: { PersonID: 'People', WorkID: 'Works', ProgressWorkID: 'Works' }, parents: ['WorkID'],
+  },
+  MovieDetails: {
+    key: 'Key', fixed: ['WorkID', 'CreatedAt'], groups: { runtime: g('RuntimeMinutes'), rating: g('ContentRating'), money: g('Budget', 'BoxOffice', 'CurrencyCode'), trash: g('TrashedAt') },
+    refs: { WorkID: 'Works' }, parents: ['WorkID'],
+  },
+  TVSeriesDetails: {
+    key: 'Key', fixed: ['WorkID', 'CreatedAt'], groups: { status: g('Status'), aired: g('FirstAirDate', 'LastAirDate'), rating: g('ContentRating'), runtime: g('EpisodeRuntimeMinutes'), trash: g('TrashedAt') },
+    refs: { WorkID: 'Works' }, parents: ['WorkID'],
+  },
+  TVEpisodeDetails: {
+    key: 'Key', fixed: ['WorkID', 'CreatedAt'], groups: { aired: g('AirDate', 'AbsoluteEpisodeNumber', 'RuntimeMinutes', 'ProductionCode'), trash: g('TrashedAt') },
+    refs: { WorkID: 'Works' }, parents: ['WorkID'],
+  },
+  WorkReleases: {
+    key: 'Key', fixed: ['WorkID', 'CreatedAt'],
+    groups: {
+      release: g('ReleaseType', 'ReleaseDate', 'CountryCode', 'Place', 'Note', 'SortOrder'), who: g('OrganizationID'), source: g('Source', 'SourceURL'), primary: g('IsPrimary'), trash: g('TrashedAt'),
+    },
+    refs: { WorkID: 'Works', OrganizationID: 'Organizations' }, parents: ['WorkID'],
+  },
+  WorkAvailability: {
+    key: 'Key', fixed: ['WorkID', 'CreatedAt'],
+    groups: { where: g('OrganizationID', 'AvailabilityType', 'URL'), price: g('Price', 'CurrencyCode'), dates: g('StartDate', 'EndDate'), trash: g('TrashedAt') },
+    refs: { WorkID: 'Works', OrganizationID: 'Organizations' }, parents: ['WorkID'],
+  },
   // Bills (commons RecurringTransactions): what you pay, and when next.
   RecurringTransactions: {
     key: 'Key',
@@ -671,4 +715,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'ItemRatings', 'ItemViewings', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Homes', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Homes', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'Conflicts'];

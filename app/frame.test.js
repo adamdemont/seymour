@@ -112,6 +112,26 @@ function serveDist() {
       res.end(JSON.stringify({ feeds: url.searchParams.get('q')?.toLowerCase().includes('night') ? [{ id: 1, title: 'Night Sky Radio', url: `${here}/__show.xml`, author: 'Ana Ruiz', image: null, episodeCount: 3 }] : [] }));
       return;
     }
+    // Watchlist (December 15): TVmaze's and Wikidata's answers, as the relay trims them, around today.
+    if (url.pathname.startsWith('/api/svc/titles/')) {
+      const q = url.pathname.slice('/api/svc/titles/'.length);
+      const day = (/** @type {number} */ n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+      const ep = (/** @type {number} */ id, /** @type {number} */ season, /** @type {number} */ number, /** @type {string} */ name, /** @type {number} */ from) => ({ id, season, number, name, airdate: day(from), runtime: 50 });
+      const keepers = { type: 'tv', id: 7, name: 'The Lighthouse Keepers', year: '2023', premiered: '2023-01-04', ended: null, status: 'Returning', network: 'PBS', runtime: 50, imdb: 'tt0000007', site: null,
+        summary: 'Three families keep one light on a rock.', episodes: [ep(71, 1, 1, 'The Long Night', -400), ep(72, 1, 2, 'Low Tide', -393), ep(81, 2, 1, 'Northbound', -14), ep(82, 2, 2, 'Salt', -7), ep(83, 2, 3, 'Fog Signal', 3)] };
+      const quiet = { type: 'movie', id: 'Q603', name: 'Quiet Water', description: '2026 film by Ana Ruiz', releases: [{ date: day(10), country: 'US' }], runtime: 104, imdb: 'tt0000603', site: null, wikipedia: 'Quiet_Water' };
+      const words = url.searchParams.get('q') ?? '';
+      const answers = /** @type {Record<string, any>} */ ({
+        search: { shows: /keep/i.test(words) ? [{ type: 'tv', id: 7, name: 'The Lighthouse Keepers', year: '2023', network: 'PBS', status: 'Returning' }] : [],
+          movies: /quiet/i.test(words) ? [{ type: 'movie', id: 'Q603', name: 'Quiet Water', year: '2026', note: '2026 film by Ana Ruiz' }] : [], partial: false },
+        show: keepers,
+        movie: quiet,
+      });
+      site.titlesAsked = (site.titlesAsked ?? 0) + 1;
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(answers[q] ?? {}));
+      return;
+    }
     // Movies and shows (R13): TMDB's answers, as the relay trims them, around today.
     if (url.pathname.startsWith('/api/svc/tmdb/')) {
       const q = url.pathname.slice('/api/svc/tmdb/'.length);
@@ -3937,6 +3957,45 @@ test('Maintenance (December 15): off until turned on; a home with a starter job,
   await form.getByLabel('Cost, $ (optional)').fill('140');
   await form.getByRole('button', { name: 'Log it' }).click();
   await page.waitForSelector('.fr-resume__row:has-text("Fixed the kitchen faucet"):has-text("by Ace Plumbing"):has-text("$140.00")');
+  assert.deepEqual(errors, []);
+});
+
+test('Watchlist (December 15): off until turned on; a show from TVmaze picks up after the last episode watched, Watched moves on (Undo puts it back); a movie from Wikidata comes out in Upcoming', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/watchlist');
+  await page.waitForSelector('.fr-empty:has-text("Watchlist is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("Nothing on your watchlist yet")');
+  await page.getByRole('button', { name: 'Add a movie or series' }).first().click();
+  let form = page.getByRole('dialog', { name: 'Add a movie or series' });
+  await form.getByLabel('Movie or series name').fill('lighthouse keepers');
+  await form.getByRole('button', { name: 'Search' }).click();
+  await form.locator('.fr-watch__result:has-text("The Lighthouse Keepers")').getByRole('button', { name: 'Add' }).click();
+  await form.getByLabel('Status').selectOption({ label: 'Watching' });
+  await form.getByLabel('Last episode you watched').selectOption({ label: 'S2 E1 · Northbound' });
+  await form.getByLabel('Where you watch it (optional)').fill('PBS Passport');
+  await form.getByRole('button', { name: 'Add it' }).click();
+  await page.locator('.fr-modtabs a', { hasText: 'Television' }).click();
+  const card = page.locator('.fr-watch__card:has-text("The Lighthouse Keepers")');
+  await card.filter({ hasText: 'Watching · PBS Passport' }).waitFor();
+  await card.filter({ hasText: 'Season 2: 1 of 3 watched' }).waitFor();
+  await card.getByRole('button', { name: 'Watched S2 E2' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Marked S2 E2 of The Lighthouse Keepers watched.")');
+  await card.filter({ hasText: 'Season 2: 2 of 3 watched' }).waitFor();
+  await card.filter({ hasText: /Next: S2 E3, / }).waitFor();
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await card.filter({ hasText: 'Season 2: 1 of 3 watched' }).waitFor();
+  await page.getByRole('button', { name: 'Add a movie or series' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a movie or series' });
+  await form.getByLabel('Movie or series name').fill('quiet water');
+  await form.getByRole('button', { name: 'Search' }).click();
+  await form.locator('.fr-watch__result:has-text("Quiet Water")').getByRole('button', { name: 'Add' }).click();
+  await form.getByRole('button', { name: 'Add it' }).click();
+  await page.locator('.fr-modtabs a', { hasText: 'Movies' }).click();
+  await page.locator('.fr-watch__card:has-text("Quiet Water")').filter({ hasText: /Want to watch · 1 h 44 min/ }).filter({ hasText: /Comes out .* \(US\)/ }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Upcoming' }).click();
+  await page.locator('.fr-watch__coming', { hasText: 'Quiet Water comes out' }).waitFor();
+  await page.locator('.fr-watch__coming', { hasText: 'The Lighthouse Keepers, S2 E3 Fog Signal' }).waitFor();
+  await page.getByText('1 series in progress, 1 movie to see, 1 new this week.').waitFor();
   assert.deepEqual(errors, []);
 });
 

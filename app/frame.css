@@ -1954,3 +1954,18 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-vehicles__starters .fr-check { margin: 6px 0; }
 .fr-maint__paused { opacity: 0.7; }
 .fr-maint__when { display: flex; gap: 6px; } .fr-maint__when .fr-input { width: 5em; }
+/* Watchlist (modules redesign, December 15) */
+.fr-watch__filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.fr-watch__year { font-weight: 400; color: var(--muted); }
+.fr-watch__next { margin-top: 6px; }
+.fr-watch__more { margin-top: 8px; }
+.fr-watch__more > summary { cursor: pointer; color: var(--muted); font-size: 0.875rem; }
+.fr-watch__more p { margin: 6px 0; max-width: 70ch; }
+.fr-watch__links { display: flex; flex-wrap: wrap; gap: 12px; }
+.fr-watch__credit { margin-top: 20px; }
+.fr-watch__none { margin: 16px 0; }
+.fr-watch__coming { display: flex; gap: 12px; align-items: flex-start; }
+.fr-watch__h { font-size: 0.875rem; margin: 14px 0 4px; color: var(--muted); }
+.fr-watch__results { list-style: none; margin: 0; padding: 0; }
+.fr-watch__result { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.fr-watch__picked { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }

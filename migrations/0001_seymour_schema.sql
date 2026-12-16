@@ -2077,4 +2077,167 @@ CREATE TABLE IF NOT EXISTS MaintenanceLogs (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS MaintenanceLogsByDate ON MaintenanceLogs (DoneDate);
 
-PRAGMA user_version = 15;
+-------------------------------------------------------------------------------- Watchlist (commons 1.22.1)
+
+-- Watchlist (Entertainment; modules redesign, December 15): movies and television on commons'
+-- Works tables. Television comes from TVmaze and movies from Wikidata, through the relay
+-- (relay/src/titles.js); Adam chose no TMDB. A work's Key is its source and id, so the same show
+-- added on two devices is one row: tvmaze:<show>, tvmaze-season:<show>:<n>, tvmaze-ep:<episode>,
+-- wikidata:<Q id>. Seasons and episodes are kept only as far as you've watched (a show's whole
+-- episode list stays in WorkCache on each device); WorkParts tie series to season to episode,
+-- with Position the season's or episode's number. PersonWorks is what you're watching: Status
+-- (Want To, In Progress, On Hold, Completed, Dropped), Rating 1-10 (shown as five stars), and
+-- for a show ProgressWorkID, the last episode you watched. PersonID empty means you. Where you
+-- watch it is a WorkAvailability row you note yourself (a service, as an Organization).
+-- A movie's release dates are WorkReleases from Wikidata (Source, SourceURL), by country when
+-- Wikidata says; IsPrimary marks the one shown. Detail tables share their work's Key.
+CREATE TABLE IF NOT EXISTS Works (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  WikidataID TEXT,
+  WorkType TEXT NOT NULL CHECK (WorkType IN ('Movie', 'TV Series', 'TV Season', 'TV Episode', 'Book', 'Book Series', 'Comic Series', 'Comic Issue', 'Magazine', 'Magazine Issue', 'Album', 'Song', 'Podcast Series', 'Podcast Episode', 'Video Game', 'Tabletop Game', 'Poem', 'Poetry Collection', 'Stand-up Special', 'Play', 'Musical')),
+  Name TEXT NOT NULL,
+  OriginalName TEXT,
+  ReleaseDate TEXT CHECK (ReleaseDate IS NULL OR ReleaseDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ReleaseYear INTEGER,
+  Description TEXT,
+  LanguageCode TEXT,
+  ImageURL TEXT,
+  WebsiteURL TEXT,
+  WikipediaSlug TEXT,
+  IMDbSlug TEXT,
+  Slug TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS WorksByType ON Works (WorkType);
+
+CREATE TABLE IF NOT EXISTS WorkParts (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  ParentWorkID INTEGER NOT NULL REFERENCES Works (ID),
+  ChildWorkID INTEGER NOT NULL REFERENCES Works (ID),
+  Position INTEGER,
+  DiscNumber INTEGER,
+  IsBonus INTEGER NOT NULL DEFAULT 0 CHECK (IsBonus IN (0, 1)),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (ParentWorkID, ChildWorkID),
+  CHECK (ParentWorkID <> ChildWorkID)
+) STRICT;
+CREATE INDEX IF NOT EXISTS WorkPartsByChild ON WorkParts (ChildWorkID);
+
+CREATE TABLE IF NOT EXISTS PersonWorks (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID),
+  WorkID INTEGER NOT NULL REFERENCES Works (ID),
+  Status TEXT NOT NULL DEFAULT 'Want To' CHECK (Status IN ('Want To', 'In Progress', 'On Hold', 'Completed', 'Dropped')),
+  Rating INTEGER CHECK (Rating IS NULL OR Rating BETWEEN 1 AND 10),
+  ProgressWorkID INTEGER REFERENCES Works (ID),
+  ProgressValue REAL,
+  StartedDate TEXT CHECK (StartedDate IS NULL OR StartedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  FinishedDate TEXT CHECK (FinishedDate IS NULL OR FinishedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  TimesCompleted INTEGER NOT NULL DEFAULT 0 CHECK (TimesCompleted >= 0),
+  IsFavorite INTEGER NOT NULL DEFAULT 0 CHECK (IsFavorite IN (0, 1)),
+  OwnedFormat TEXT CHECK (OwnedFormat IS NULL OR OwnedFormat IN ('Physical', 'Digital')),
+  Review TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (PersonID, WorkID)
+) STRICT;
+CREATE INDEX IF NOT EXISTS PersonWorksByWork ON PersonWorks (WorkID);
+
+CREATE TABLE IF NOT EXISTS MovieDetails (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  WorkID INTEGER NOT NULL UNIQUE REFERENCES Works (ID),
+  RuntimeMinutes INTEGER,
+  ContentRating TEXT CHECK (ContentRating IS NULL OR ContentRating IN ('G', 'PG', 'PG-13', 'R', 'NC-17', 'NR')),
+  Budget REAL,
+  BoxOffice REAL,
+  CurrencyCode TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS TVSeriesDetails (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  WorkID INTEGER NOT NULL UNIQUE REFERENCES Works (ID),
+  Status TEXT CHECK (Status IS NULL OR Status IN ('In Production', 'Returning', 'Ended', 'Cancelled')),
+  FirstAirDate TEXT CHECK (FirstAirDate IS NULL OR FirstAirDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  LastAirDate TEXT CHECK (LastAirDate IS NULL OR LastAirDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ContentRating TEXT CHECK (ContentRating IS NULL OR ContentRating IN ('TV-Y', 'TV-Y7', 'TV-G', 'TV-PG', 'TV-14', 'TV-MA')),
+  EpisodeRuntimeMinutes INTEGER,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS TVEpisodeDetails (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  WorkID INTEGER NOT NULL UNIQUE REFERENCES Works (ID),
+  AbsoluteEpisodeNumber INTEGER,
+  AirDate TEXT CHECK (AirDate IS NULL OR AirDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  RuntimeMinutes INTEGER,
+  ProductionCode TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS WorkReleases (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  WorkID INTEGER NOT NULL REFERENCES Works (ID),
+  ReleaseType TEXT NOT NULL CHECK (ReleaseType IN ('Release', 'Theatrical', 'Limited Theatrical', 'Premiere', 'Festival', 'Streaming', 'Digital', 'Physical', 'TV Premiere', 'TV Finale', 'Season Premiere', 'Season Finale', 'Re-release', 'Other')),
+  ReleaseDate TEXT NOT NULL CHECK (ReleaseDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CountryCode TEXT,
+  OrganizationID INTEGER REFERENCES Organizations (ID),
+  Place TEXT,
+  Note TEXT,
+  Source TEXT,
+  SourceURL TEXT,
+  IsPrimary INTEGER NOT NULL DEFAULT 0 CHECK (IsPrimary IN (0, 1)),
+  SortOrder INTEGER,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS WorkReleasesByWork ON WorkReleases (WorkID);
+CREATE INDEX IF NOT EXISTS WorkReleasesByDate ON WorkReleases (ReleaseDate);
+
+CREATE TABLE IF NOT EXISTS WorkAvailability (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  WorkID INTEGER NOT NULL REFERENCES Works (ID),
+  OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID),
+  AvailabilityType TEXT NOT NULL CHECK (AvailabilityType IN ('Subscription', 'Free', 'Free with Ads', 'Rent', 'Buy', 'Library', 'Theatrical', 'Broadcast')),
+  Price REAL,
+  CurrencyCode TEXT,
+  URL TEXT,
+  StartDate TEXT,
+  EndDate TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS WorkAvailabilityByWork ON WorkAvailability (WorkID);
+
+-- What TVmaze and Wikidata sent about a show or a movie (this device only, never synced): a
+-- show's whole episode list for Upcoming and "next episode", fetched again when a day old.
+CREATE TABLE IF NOT EXISTS WorkCache (
+  Source TEXT NOT NULL,            -- tvmaze, wikidata
+  ExternalID TEXT NOT NULL,        -- TVmaze's show number, or a Wikidata Q id
+  Body TEXT NOT NULL CHECK (json_valid(Body)),
+  FetchedAt INTEGER NOT NULL,
+  PRIMARY KEY (Source, ExternalID)
+) STRICT, WITHOUT ROWID;
+
+PRAGMA user_version = 16;

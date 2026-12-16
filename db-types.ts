@@ -503,6 +503,7 @@ export interface HomesRow {
   MoveInDate: string | null;
   /** Date: 1985, 1985-09 or 1985-09-09. */
   MoveOutDate: string | null;
+  /** The city, county or ZIP as a data.adamdemont.com places key (e.g. locality:gn4174757, county:12057, postal:33602), for apps that keep no street address or use the places API for climate (freeze dates, hurricane season). */
   PlaceKey: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -804,6 +805,7 @@ export interface MaintenanceSchedulesRow {
   /** Links to Appliances. */
   ApplianceID: number | null;
   Name: string;
+  /** Days between jobs; with DueMonth, the shortest gap (365 for yearly). */
   IntervalDays: number;
   /** Date: 1985, 1985-09 or 1985-09-09. */
   LastDoneDate: string | null;
@@ -812,8 +814,31 @@ export interface MaintenanceSchedulesRow {
   Instructions: string | null;
   /** 0 or 1. */
   IsActive: number;
+  /** 1 to 12: pins the job to a time of year (AC service in April). Next due = the first DueMonth/DueDay at least half of IntervalDays (rounded up) after LastDoneDate, so a yearly job done a few days late or early stays on its yearly date. */
   DueMonth: number | null;
+  /** 1 to 31, with DueMonth; empty means the 1st. Past the month's end means its last day. */
   DueDay: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** MovieDetails. */
+export interface MovieDetailsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Works. */
+  WorkID: number;
+  RuntimeMinutes: number | null;
+  /** Options: G, PG, PG-13, R, NC-17, NR. */
+  ContentRating: string | null;
+  Budget: number | null;
+  BoxOffice: number | null;
+  CurrencyCode: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1119,6 +1144,41 @@ export interface PersonSkillsRow {
   /** Options: Beginner, Intermediate, Advanced, Expert. */
   Proficiency: string | null;
   YearsOfExperience: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** PersonWorks. Watch, read and listen tracking. */
+export interface PersonWorksRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to People. */
+  PersonID: number | null;
+  /** Links to Works. */
+  WorkID: number;
+  /** Options: Want To, In Progress, On Hold, Completed, Dropped. */
+  Status: string;
+  /** 1–10. */
+  Rating: number | null;
+  /** Links to Works. e.g. the episode you're on. */
+  ProgressWorkID: number | null;
+  /** e.g. page or minutes. */
+  ProgressValue: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  StartedDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  FinishedDate: string | null;
+  TimesCompleted: number;
+  /** 0 or 1. */
+  IsFavorite: number;
+  /** Options: Physical, Digital. */
+  OwnedFormat: string | null;
+  Review: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1635,6 +1695,51 @@ export interface SyncWaitingRow {
   Field: string;
 }
 
+/** TVEpisodeDetails. */
+export interface TVEpisodeDetailsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Works. */
+  WorkID: number;
+  AbsoluteEpisodeNumber: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  AirDate: string | null;
+  RuntimeMinutes: number | null;
+  ProductionCode: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** TVSeriesDetails. */
+export interface TVSeriesDetailsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Works. */
+  WorkID: number;
+  /** Options: In Production, Returning, Ended, Cancelled. */
+  Status: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  FirstAirDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  LastAirDate: string | null;
+  /** Options: TV-Y, TV-Y7, TV-G, TV-PG, TV-14, TV-MA. */
+  ContentRating: string | null;
+  /** Typical episode length. */
+  EpisodeRuntimeMinutes: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** TagItemOrder. */
 export interface TagItemOrderRow {
   TagID: number;
@@ -2068,6 +2173,127 @@ export interface WatchesRow {
   UpdatedAt: number;
 }
 
+/** WorkAvailability. Where to watch, read or listen. */
+export interface WorkAvailabilityRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Works. */
+  WorkID: number;
+  /** Links to Organizations. Service or store. */
+  OrganizationID: number;
+  /** Options: Subscription, Free, Free with Ads, Rent, Buy, Library, Theatrical, Broadcast. */
+  AvailabilityType: string;
+  Price: number | null;
+  CurrencyCode: string | null;
+  URL: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  StartDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  EndDate: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** WorkCache. */
+export interface WorkCacheRow {
+  Source: string;
+  ExternalID: string;
+  Body: string;
+  FetchedAt: number;
+}
+
+/** WorkParts. Allowed pairs: Series → Season, Season → Episode, Book Series → Book, Comic Series → Comic Issue, Magazine → Magazine Issue, Album → Song, Podcast Series → Podcast Episode, Poetry Collection → Poem. */
+export interface WorkPartsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Works. */
+  ParentWorkID: number;
+  /** Links to Works. */
+  ChildWorkID: number;
+  Position: number | null;
+  DiscNumber: number | null;
+  /** 0 or 1. */
+  IsBonus: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** WorkReleases. Every dated release of a work, by country and type, each with its source. Works.ReleaseDate stays the headline date. */
+export interface WorkReleasesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to Works. */
+  WorkID: number;
+  /** Options: Release, Theatrical, Limited Theatrical, Premiere, Festival, Streaming, Digital, Physical, TV Premiere, TV Finale, Season Premiere, Season Finale, Re-release, Other. */
+  ReleaseType: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. As precise as known: 1985, 1985-07 or 1985-07-03. */
+  ReleaseDate: string;
+  /** ISO 3166-1 alpha-2, e.g. US. Empty = worldwide or not known. */
+  CountryCode: string | null;
+  /** Links to Organizations. Distributor, network or platform. */
+  OrganizationID: number | null;
+  /** Festival, venue or city of a premiere. */
+  Place: string | null;
+  /** e.g. Director's cut. */
+  Note: string | null;
+  /** Where the date comes from, e.g. Wikidata, English Wikipedia infobox. */
+  Source: string | null;
+  SourceURL: string | null;
+  /** 0 or 1. The date the app treats as the work's main one (at most one per work). */
+  IsPrimary: number;
+  SortOrder: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Works. One row per work; its medium's detail table holds the rest (the app keeps the detail table matching WorkType). */
+export interface WorksRow {
+  ID: number;
+  /** Stable identity shared across apps (e.g. a commons key); never changes once set. */
+  Key: string;
+  /** Wikidata item, e.g. Q42. */
+  WikidataID: string | null;
+  /** Options: Movie, TV Series, TV Season, TV Episode, Book, Book Series, Comic Series, Comic Issue, Magazine, Magazine Issue, Album, Song, Podcast Series, Podcast Episode, Video Game, Tabletop Game, Poem, Poetry Collection, Stand-up Special, Play, Musical. */
+  WorkType: string;
+  Name: string;
+  OriginalName: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ReleaseDate: string | null;
+  /** Older form: new apps put a year-only date in ReleaseDate (e.g. 1985). */
+  ReleaseYear: number | null;
+  Description: string | null;
+  /** ISO 639. */
+  LanguageCode: string | null;
+  ImageURL: string | null;
+  WebsiteURL: string | null;
+  WikipediaSlug: string | null;
+  /** e.g. tt0109830 (a link only). */
+  IMDbSlug: string | null;
+  /** Page address, unique per WorkType, e.g. batman-1989. Never changes once published. */
+  Slug: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Every table, by name. */
 export interface Tables {
   Achievements: AchievementsRow;
@@ -2113,6 +2339,7 @@ export interface Tables {
   Logs: LogsRow;
   MaintenanceLogs: MaintenanceLogsRow;
   MaintenanceSchedules: MaintenanceSchedulesRow;
+  MovieDetails: MovieDetailsRow;
   MutedWords: MutedWordsRow;
   OdometerReadings: OdometerReadingsRow;
   OfflineCopies: OfflineCopiesRow;
@@ -2125,6 +2352,7 @@ export interface Tables {
   PersonIdentities: PersonIdentitiesRow;
   PersonOrganizations: PersonOrganizationsRow;
   PersonSkills: PersonSkillsRow;
+  PersonWorks: PersonWorksRow;
   PostBodies: PostBodiesRow;
   PostDetails: PostDetailsRow;
   PostTags: PostTagsRow;
@@ -2154,6 +2382,8 @@ export interface Tables {
   SyncSeen: SyncSeenRow;
   SyncState: SyncStateRow;
   SyncWaiting: SyncWaitingRow;
+  TVEpisodeDetails: TVEpisodeDetailsRow;
+  TVSeriesDetails: TVSeriesDetailsRow;
   TagItemOrder: TagItemOrderRow;
   Tags: TagsRow;
   TaskAmounts: TaskAmountsRow;
@@ -2181,4 +2411,9 @@ export interface Tables {
   VideoDetails: VideoDetailsRow;
   WatchHits: WatchHitsRow;
   Watches: WatchesRow;
+  WorkAvailability: WorkAvailabilityRow;
+  WorkCache: WorkCacheRow;
+  WorkParts: WorkPartsRow;
+  WorkReleases: WorkReleasesRow;
+  Works: WorksRow;
 }

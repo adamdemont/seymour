@@ -298,21 +298,21 @@ test('a thread\'s posts (8.2): each write replaces one thread\'s, stays out of t
   assert.equal(db.selectValue('SELECT count(*) FROM SyncOutbox'), outbox, 'nothing to sync');
 });
 
-test('what TMDB knows (R13): kept on this device, replaced when asked again, never synced, gone after six months', async () => {
+test('what TVmaze and Wikidata sent (Watchlist): kept on this device, replaced when asked again, never synced, gone after six months', async () => {
   const db = await openLibrary();
   let now = NOW;
   const ops = new LibraryOps(db, { now: () => now });
   const outbox = db.selectValue('SELECT count(*) FROM SyncOutbox');
-  const r = ops.titleCache('t1', [{ kind: 'tv', id: '7', country: 'US', body: { name: 'Keepers' } }, { kind: 'season', id: '7/2', body: { n: 2 } }, { kind: 'book', id: '1', body: {} }, { kind: 'movie', id: '../x', body: {} }]);
-  assert.deepEqual(r.tables, ['TitleCache']);
-  assert.deepEqual(db.selectArrays('SELECT Kind, TmdbID, Country FROM TitleCache ORDER BY Kind'), [['season', '7/2', ''], ['tv', '7', 'US']], 'only movies, shows, seasons and people, by number');
+  const r = ops.workCache('w1', [{ source: 'tvmaze', id: '7', body: { name: 'Keepers' } }, { source: 'wikidata', id: 'Q42', body: { name: 'A film' } }, { source: 'tmdb', id: '1', body: {} }, { source: 'tvmaze', id: '../x', body: {} }]);
+  assert.deepEqual(r.tables, ['WorkCache']);
+  assert.deepEqual(db.selectArrays('SELECT Source, ExternalID FROM WorkCache ORDER BY Source'), [['tvmaze', '7'], ['wikidata', 'Q42']], 'only TVmaze shows and Wikidata items, by id');
   now += 1000;
-  ops.titleCache('t2', [{ kind: 'tv', id: '7', country: 'US', body: { name: 'The Keepers' } }]);
-  assert.equal(JSON.parse(db.selectValue("SELECT Body FROM TitleCache WHERE Kind = 'tv'")).name, 'The Keepers');
+  ops.workCache('w2', [{ source: 'tvmaze', id: '7', body: { name: 'The Keepers' } }]);
+  assert.equal(JSON.parse(db.selectValue("SELECT Body FROM WorkCache WHERE Source = 'tvmaze'")).name, 'The Keepers');
   assert.equal(db.selectValue('SELECT count(*) FROM SyncOutbox'), outbox, 'nothing to sync');
   now += 200 * 86_400_000;
-  ops.titleCache('t3', [{ kind: 'person', id: '3', body: { name: 'Mae' } }]);
-  assert.deepEqual(db.selectValues('SELECT Kind FROM TitleCache'), ['person'], 'older than six months, gone');
+  ops.workCache('w3', [{ source: 'tvmaze', id: '8', body: { name: 'New' } }]);
+  assert.deepEqual(db.selectValues('SELECT ExternalID FROM WorkCache'), ['8'], 'older than six months, gone');
 });
 
 test('a sync stopped by this device\'s own library says so, not that the cloud couldn\'t be reached (November 23)', () => {

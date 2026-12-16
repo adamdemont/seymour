@@ -16,6 +16,7 @@ const PATHS = {
   projects: <><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M8 13h8" /></>,
   tasks: <><path d="M9 11l2 2 4-4" /><rect x="3" y="3" width="18" height="18" rx="3" /></>,
   journal: <><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v16H6.5A1.5 1.5 0 0 0 5 20.5z" /><path d="M5 20.5A1.5 1.5 0 0 0 6.5 22H19v-3" /><path d="M9 7h6M9 11h4" /></>,
+  watchlist: <><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 21h8" /><path d="m10 9 4 2-4 2z" /></>,
   maintenance: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="m10 15 2-2 3 3-2 2z" /></>,
   vehicles: <><path d="M5 16V11l2-5h10l2 5v5" /><path d="M3 16h18v3H3z" /><circle cx="7.5" cy="16" r="1.6" /><circle cx="16.5" cy="16" r="1.6" /><path d="M5 11h14" /></>,
   bills: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6M9 16h3" /></>,

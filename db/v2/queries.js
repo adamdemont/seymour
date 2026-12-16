@@ -454,11 +454,12 @@ export const QUERIES = {
         UNION ALL SELECT 'MaintenanceSchedules', Key, Name, NULL, TrashedAt, 0 FROM MaintenanceSchedules WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'MaintenanceLogs', Key, Description || ', ' || DoneDate, NULL, TrashedAt, 0 FROM MaintenanceLogs WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'RecurringTransactions', Key, PayeeName, NULL, TrashedAt, 0 FROM RecurringTransactions WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonWorks', w.Key, k.Name, NULL, w.TrashedAt, 0 FROM PersonWorks w JOIN Works k ON k.ID = w.WorkID WHERE w.TrashedAt IS NOT NULL
         UNION ALL SELECT 'Contacts', c.Key, p.Name, NULL, c.TrashedAt, 0 FROM Contacts c JOIN People p ON p.ID = c.PersonID WHERE c.TrashedAt IS NOT NULL
         UNION ALL SELECT 'Interactions', i.Key, p.Name || ', ' || i.InteractionDate, NULL, i.TrashedAt, 0 FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID WHERE i.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
-      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs'],
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works'],
     bind: () => [],
     shape: 'rows',
   },
@@ -515,13 +516,16 @@ export const QUERIES = {
         UNION ALL SELECT 7, 'MaintenanceSchedules', Key FROM MaintenanceSchedules WHERE TrashedAt < ?1
         UNION ALL SELECT 7, 'Appliances', Key FROM Appliances WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Homes', Key FROM Homes WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'PersonWorks', Key FROM PersonWorks WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'WorkReleases', Key FROM WorkReleases WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'WorkAvailability', Key FROM WorkAvailability WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Contacts', Key FROM Contacts WHERE TrashedAt < ?1
         UNION ALL SELECT 9, 'People', Key FROM People WHERE TrashedAt < ?1
         UNION ALL SELECT 10, 'Feeds', Key FROM Feeds WHERE TrashedAt < ?1
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Homes', 'People', 'Feeds', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'People', 'Feeds', 'Tags', 'Categories'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -2751,6 +2755,51 @@ export const QUERIES = {
     shape: 'rows',
   },
   // Maintenance (redesign): homes, appliances, recurring jobs soonest first, and the work done.
+  // Watchlist (commons Works): what you're watching, with where you are in each show.
+  'watch.list': {
+    sql: `SELECT w.Key AS key, k.Key AS workKey, k.WorkType AS type, k.Name AS name, k.ReleaseDate AS released, k.Description AS about,
+        k.IMDbSlug AS imdb, k.WikipediaSlug AS wiki, k.WebsiteURL AS site, k.WikidataID AS qid,
+        w.Status AS status, w.Rating AS rating, w.StartedDate AS started, w.FinishedDate AS finished, w.TimesCompleted AS times,
+        p.Key AS progressKey, p.Name AS progressName, pe.Position AS progressNumber, ps.Position AS progressSeason,
+        d.Status AS seriesStatus, d.LastAirDate AS ended, d.EpisodeRuntimeMinutes AS epRuntime, md.RuntimeMinutes AS runtime,
+        r.CountryCode AS releaseCountry, o.Name AS whereName, a.AvailabilityType AS whereType, a.Key AS whereKey, w.CreatedAt AS addedAt
+      FROM PersonWorks w JOIN Works k ON k.ID = w.WorkID
+        LEFT JOIN Works p ON p.ID = w.ProgressWorkID
+        LEFT JOIN WorkParts pe ON pe.ChildWorkID = p.ID AND pe.TrashedAt IS NULL
+        LEFT JOIN WorkParts ps ON ps.ChildWorkID = pe.ParentWorkID AND ps.TrashedAt IS NULL
+        LEFT JOIN TVSeriesDetails d ON d.WorkID = k.ID
+        LEFT JOIN MovieDetails md ON md.WorkID = k.ID
+        LEFT JOIN WorkReleases r ON r.WorkID = k.ID AND r.IsPrimary = 1 AND r.TrashedAt IS NULL
+        LEFT JOIN WorkAvailability a ON a.WorkID = k.ID AND a.TrashedAt IS NULL
+        LEFT JOIN Organizations o ON o.ID = a.OrganizationID
+      WHERE w.TrashedAt IS NULL AND k.WorkType IN ('Movie', 'TV Series')
+      ORDER BY w.UpdatedAt DESC`,
+    tables: ['PersonWorks', 'Works', 'WorkParts', 'TVSeriesDetails', 'MovieDetails', 'WorkReleases', 'WorkAvailability', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // A movie's release dates, to keep them current.
+  'watch.releases': {
+    sql: `SELECT k.Key AS workKey, r.Key AS key, r.IsPrimary AS isPrimary FROM WorkReleases r JOIN Works k ON k.ID = r.WorkID WHERE r.TrashedAt IS NULL`,
+    tables: ['WorkReleases', 'Works'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Every work's key and every service's, so adding one that's there already sets instead of replacing it.
+  'watch.known': {
+    sql: `SELECT 'Works ' || Key AS k FROM Works UNION ALL SELECT 'PersonWorks ' || Key FROM PersonWorks UNION ALL SELECT 'WorkParts ' || Key FROM WorkParts
+      UNION ALL SELECT 'TVEpisodeDetails ' || Key FROM TVEpisodeDetails UNION ALL SELECT 'Organizations ' || Key FROM Organizations UNION ALL SELECT 'WorkAvailability ' || Key FROM WorkAvailability`,
+    tables: ['Works', 'PersonWorks', 'WorkParts', 'TVEpisodeDetails', 'Organizations', 'WorkAvailability'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // What this device keeps from TVmaze or Wikidata (WorkCache).
+  'watch.cache': {
+    sql: `SELECT ExternalID AS id, Body AS body, FetchedAt AS fetchedAt FROM WorkCache WHERE Source = ?1`,
+    tables: ['WorkCache'],
+    bind: (/** @type {{ source: string }} */ p) => [p.source],
+    shape: 'rows',
+  },
   'home.homes': {
     sql: `SELECT Key AS key, Name AS name, HomeType AS type, Ownership AS ownership, YearBuilt AS yearBuilt, PlaceKey AS placeKey FROM Homes WHERE TrashedAt IS NULL ORDER BY CreatedAt`,
     tables: ['Homes'],

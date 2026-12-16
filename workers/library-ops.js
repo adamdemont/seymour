@@ -650,6 +650,29 @@ export class LibraryOps {
     });
   }
 
+  /**
+   * What TVmaze and Wikidata sent about a show or a movie (Watchlist), kept on this device
+   * only; a cached entry not refreshed in half a year goes.
+   * @param {string} requestId
+   * @param {{ source: string, id: string, body: unknown }[]} writes
+   */
+  workCache(requestId, writes) {
+    return this.tx(() => {
+      this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
+      if (this.db.changes() === 0) return { applied: false, tables: [] };
+      const now = this.now();
+      for (const w of writes.slice(0, 200)) {
+        const ok = (w.source === 'tvmaze' && /^\d{1,9}$/.test(String(w.id))) || (w.source === 'wikidata' && /^Q\d{1,12}$/.test(String(w.id)));
+        if (!ok) continue;
+        this.db.exec({ sql: `INSERT INTO WorkCache (Source, ExternalID, Body, FetchedAt) VALUES (?, ?, ?, ?)
+          ON CONFLICT (Source, ExternalID) DO UPDATE SET Body = excluded.Body, FetchedAt = excluded.FetchedAt`,
+        bind: [w.source, String(w.id), JSON.stringify(w.body ?? null), now] });
+      }
+      this.db.exec({ sql: 'DELETE FROM WorkCache WHERE FetchedAt < ?', bind: [now - 182 * 86_400_000] });
+      return { applied: true, tables: ['WorkCache'] };
+    });
+  }
+
   /* ------------------------------------------------------------------ a thread's posts (8.2) */
 
   /**

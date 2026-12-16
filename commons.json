@@ -1,5 +1,5 @@
 {
-  "commons": "1.22.0",
+  "commons": "1.22.1",
   "defaults": {
     "keys": true,
     "trash": true,
@@ -229,6 +229,16 @@
         "msTimes": true
       }
     },
+    "MovieDetails": {
+      "group": "entertainment",
+      "hash": "60209507e16dcb7b",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "OdometerReadings": {
       "group": "vehicles",
       "hash": "c7ec8645f24fa0ce",
@@ -318,6 +328,16 @@
     "PersonSkills": {
       "group": "education",
       "hash": "b75b45bc6325ba07",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonWorks": {
+      "group": "entertainment",
+      "hash": "174cbc04aa199793",
       "omitted": [],
       "options": {
         "keys": true,
@@ -472,6 +492,26 @@
         "CategoryID"
       ]
     },
+    "TVEpisodeDetails": {
+      "group": "entertainment",
+      "hash": "82bd118ef69f71b2",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "TVSeriesDetails": {
+      "group": "entertainment",
+      "hash": "8f489f95a26d59e1",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "VehicleMakes": {
       "group": "vehicles",
       "hash": "e66b7d8a6d6585b7",
@@ -531,6 +571,50 @@
       "omitted": [
         "NotificationID"
       ]
+    },
+    "WorkAvailability": {
+      "group": "entertainment",
+      "hash": "8c4c44b84907c3ac",
+      "omitted": [
+        "CountryID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "WorkParts": {
+      "group": "entertainment",
+      "hash": "822fd6b710bb26ad",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "WorkReleases": {
+      "group": "entertainment",
+      "hash": "30996e85eb12e461",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Works": {
+      "group": "entertainment",
+      "hash": "87ff375cc9fd54c7",
+      "omitted": [
+        "CountryID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     }
   },
   "exceptions": [
@@ -1020,12 +1104,27 @@
       "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
     },
     {
+      "table": "WorkCache",
+      "rule": "id",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
       "table": "TitleCache",
       "rule": "created-at",
       "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
     },
     {
+      "table": "WorkCache",
+      "rule": "created-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
       "table": "TitleCache",
+      "rule": "updated-at",
+      "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
+    },
+    {
+      "table": "WorkCache",
       "rule": "updated-at",
       "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
     },

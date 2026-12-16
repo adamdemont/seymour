@@ -270,3 +270,56 @@ test('commons home tables: a home with starter jobs; Done logs it and sets the n
   assert.equal(d.db.selectValue('SELECT NextDueDate FROM MaintenanceSchedules WHERE Key = ?', [kit.key]), '2028-06-01');
   assert.equal(h.nextDue('2027-01-10', 365, 2, 30, 0), '2027-02-28', 'past the month end is its last day');
 });
+
+test('commons Works (Watchlist): a show added on two devices is one row; watching an episode records where you are, finishing an ended show completes it; a movie keeps its Wikidata dates current', async () => {
+  const w = await import('./store-watch.js');
+  const [a, d] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const episodes = [
+    { id: 11, season: 1, number: 1, name: 'Pilot', airdate: '2024-02-01', runtime: 50 },
+    { id: 12, season: 1, number: 2, name: 'Two', airdate: '2024-02-08', runtime: 50 },
+    { id: 21, season: 2, number: 1, name: 'Back', airdate: '2026-12-20', runtime: 50 },
+  ];
+  const show = { id: 44933, name: 'The Quiet Hours', premiered: '2024-02-01', ended: null, status: 'Returning', runtime: 52, imdb: 'tt1234567', site: null, summary: 'Night shift.', episodes };
+  const added = w.addShow(show, { status: 'In Progress', last: episodes[0] }, T, '2026-12-15');
+  const again = w.addShow(show, { status: 'Want To' }, T + 1, '2026-12-15');
+  d.receive(a.make(added.changes));
+  d.receive(a.make(again.changes.filter((c) => c.t !== 'PersonWorks')));
+  assert.equal(d.db.selectValue("SELECT count(*) FROM Works WHERE WorkType = 'TV Series'"), 1, 'keyed by TVmaze id');
+  let row = rows(d, 'watch.list')[0];
+  assert.deepEqual([row.name, row.status, row.progressSeason, row.progressNumber, row.started, row.seriesStatus], ['The Quiet Hours', 'In Progress', 1, 1, '2026-12-15', 'Returning']);
+  assert.equal(w.nextEpisode(episodes, { season: 1, number: 1 })?.id, 12);
+  assert.equal(w.nextEpisode(episodes, { season: 2, number: 1 }), null, 'caught up');
+  assert.equal(w.aired(episodes[2], '2026-12-15'), false);
+  const watch = { key: row.key, status: row.status, progressKey: row.progressKey, started: row.started, finished: null, times: 0 };
+  const two = w.watchedEpisode(watch, show, episodes[1], '2026-12-16', T + 2);
+  d.receive(a.make(two.changes));
+  row = rows(d, 'watch.list')[0];
+  assert.deepEqual([row.progressSeason, row.progressNumber, row.status, two.done], [1, 2, 'In Progress', false]);
+  d.receive(a.make(two.undo));
+  assert.equal(rows(d, 'watch.list')[0].progressNumber, 1, 'undo puts you back');
+  // the show ends; its last episode finishes it
+  d.receive(a.make(w.refreshShow({ ...show, status: 'Ended', ended: '2026-12-20' }, { status: 'Returning', last: null })));
+  const last = w.watchedEpisode({ ...watch, progressKey: w.episodeKey(12) }, { ...show, status: 'Ended' }, episodes[2], '2026-12-21', T + 3);
+  d.receive(a.make(last.changes));
+  row = rows(d, 'watch.list')[0];
+  assert.deepEqual([row.status, row.finished, row.times, row.ended, last.done], ['Completed', '2026-12-21', 1, '2026-12-20', true]);
+  assert.deepEqual(w.refreshShow({ ...show, status: 'Ended', ended: '2026-12-20' }, { status: 'Ended', last: '2026-12-20' }), [], 'nothing changed, nothing written');
+  // a movie: the US date shows; Wikidata changes its dates and the shown one follows
+  const movie = { id: 'Q20022969', name: 'Arrival', description: '2016 film', releases: [{ date: '2016-11-10', country: 'GB' }, { date: '2016-11-11', country: 'US' }], runtime: 116, imdb: 'tt2543164', site: null, wikipedia: 'Arrival_(film)' };
+  const m = w.addMovie(movie, { status: 'Want To', country: 'US' }, T + 4, '2026-12-15');
+  d.receive(a.make([...m.changes, ...w.setWhere(w.movieKey('Q20022969'), { name: 'Kanopy', type: 'Library', orgExists: false, exists: false }, T + 4), ...w.rate(m.key, 4)]));
+  let film = rows(d, 'watch.list').find((r) => r.type === 'Movie');
+  assert.deepEqual([film.released, film.releaseCountry, film.runtime, film.whereName, film.whereType, w.stars(film.rating)], ['2016-11-11', 'US', 116, 'Kanopy', 'Library', 4]);
+  const had = { releaseDate: film.released, releases: rows(d, 'watch.releases').map((r) => ({ key: r.key, primary: !!r.isPrimary })) };
+  d.receive(a.make(w.refreshMovie({ ...movie, releases: [{ date: '2016-11-10', country: 'GB' }, { date: '2016-11-09', country: 'US' }] }, had, 'US', T + 5)));
+  film = rows(d, 'watch.list').find((r) => r.type === 'Movie');
+  assert.equal(film.released, '2016-11-09');
+  assert.equal(d.db.selectValue('SELECT count(*) FROM WorkReleases WHERE TrashedAt IS NULL'), 2);
+  assert.equal(d.db.selectValue('SELECT count(*) FROM WorkReleases WHERE IsPrimary = 1'), 1);
+  const seen = w.watchedMovie({ key: m.key, status: 'Want To', progressKey: null, started: null, finished: null, times: 0 }, '2026-12-15');
+  d.receive(a.make(seen.changes));
+  film = rows(d, 'watch.list').find((r) => r.type === 'Movie');
+  assert.deepEqual([film.status, film.finished, film.times], ['Completed', '2026-12-15', 1]);
+  d.receive(a.make(w.remove(m.key, T + 6)));
+  assert.equal(rows(d, 'watch.list').length, 1, 'removed to the Trash');
+});
