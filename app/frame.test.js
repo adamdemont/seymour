@@ -4072,57 +4072,79 @@ test('Résumé (December 16): jobs as "Job title, Organization (Location)", a bu
   assert.deepEqual(errors, []);
 });
 
-test('Schools (December 15): a finished school and one in progress as "School (Location)", changed, and on a résumé copied as text', { skip, timeout: 120_000 }, async () => {
+test('Schools (December 16): a school with its degree, a major from the U.S. list, GPA and honors, as "School (Location)"; one in progress; a minor added; news and events from its site; rows pasted in; on a résumé printed as "Bachelor\'s in Computer Science"', { skip, timeout: 180_000 }, async () => {
   const { page, errors } = await open('/schools');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
   // Every module is on from the start (December 16).
   await page.waitForSelector('.fr-panel a[data-section="schools"]');
   await page.waitForSelector('.fr-empty:has-text("No schools yet")');
-  const add = async (/** @type {string} */ school, /** @type {string} */ cred, /** @type {string} */ where, /** @type {string} */ start, /** @type {string} */ end, /** @type {string} */ expected) => {
-    await page.getByRole('button', { name: 'Add a school' }).click();
-    const form = page.getByRole('dialog', { name: 'Add a school' });
-    await form.getByLabel('School', { exact: true }).fill(school);
-    await form.getByLabel('Degree, diploma or certificate').fill(cred);
-    if (where === 'Online') await form.getByRole('combobox', { name: /^How you attend/ }).selectOption('Remote');
-    else await form.getByLabel('Location').fill(where);
-    await form.getByLabel('Started').fill(start);
-    if (end) await form.getByLabel('Finished').fill(end);
-    if (expected) await form.getByLabel('Expected to finish (optional)').fill(expected);
-    if (school.includes('South Florida')) await form.getByLabel('School website (optional)').fill('https://www.usf.example/');
-    await form.getByRole('button', { name: 'Add it' }).click();
-  };
-  await add('University of South Florida', 'B.S. Information Technology', 'Tampa, FL', '2013-08', '2017-05', '');
-  await page.waitForSelector('.fr-resume__row:has-text("University of South Florida (Tampa, FL)"):has-text("Aug 2013 to May 2017")');
-  await add('Western Governors University', 'M.S. Cloud Computing', 'Online', '2025-01', '', '2027-06');
-  await page.waitForSelector('.fr-resume__row:has-text("Western Governors University (Online)"):has-text("expected Jun 2027")');
-  await page.locator('.fr-resume__row', { hasText: 'South Florida' }).getByRole('button', { name: 'Change' }).click();
-  await page.getByRole('dialog', { name: 'Change this school' }).getByLabel('Honors (optional)').fill('Cum laude');
-  await page.getByRole('dialog', { name: 'Change this school' }).getByRole('button', { name: 'Save' }).click();
-  await page.waitForSelector('.fr-resume__row:has-text("Cum laude")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a school' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a school' });
+  await form.getByLabel('School', { exact: true }).fill('University of South Florida');
+  await form.getByLabel('Degree, diploma or certificate').selectOption("Bachelor's");
+  // The major is picked from the CIP list as you type.
+  await form.getByLabel(/^Major/).fill('computer sci');
+  await page.waitForFunction(() => [...document.querySelectorAll('dialog[open] datalist option')].some((o) => /** @type {HTMLOptionElement} */ (o).value === 'Computer Science (11.0701)'));
+  await form.getByLabel(/^Major/).fill('Computer Science (11.0701)');
+  await form.getByLabel('Location', { exact: true }).fill('Tampa, FL');
+  await form.getByLabel('Started').fill('2013-08');
+  await form.getByLabel(/^Finished/).fill('2017-05');
+  await form.getByLabel('GPA', { exact: true }).fill('3.62');
+  await form.getByLabel(/^Honors/).fill('Cum laude');
+  await form.getByLabel('School website').fill('www.usf.example');
+  await form.getByRole('button', { name: 'Add a school' }).click();
+  const usf = page.locator('.fr-records__card', { hasText: 'University of South Florida (Tampa, FL)' });
+  await usf.filter({ hasText: 'Bachelor’s degree in Computer Science' }).filter({ hasText: 'Aug 2013 to May 2017' }).filter({ hasText: 'GPA 3.62 of 4' }).filter({ hasText: 'Cum laude' }).waitFor();
+  const [subject] = await lib('education.subjects');
+  assert.deepEqual([subject.key, subject.code, subject.name], ['subject:11.0701', '11.0701', 'Computer Science']);
+  // One still in progress, online, with when you expect to finish.
+  await page.getByRole('button', { name: 'Add a school' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a school' });
+  await form.getByLabel('School', { exact: true }).fill('Western Governors University');
+  await form.getByLabel('Degree, diploma or certificate').selectOption("Master's");
+  await form.getByLabel('How you attend').selectOption('Remote');
+  await form.getByLabel('Started').fill('2025-01');
+  await form.getByLabel('Expected to finish').fill('2027-06');
+  await form.getByRole('button', { name: 'Add a school' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Western Governors University' }).filter({ hasText: 'Studying' }).filter({ hasText: 'expected Jun 2027' }).waitFor();
+  await page.locator('.fr-records__chips button', { hasText: 'Studying now' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-records__card').length === 1);
+  await page.locator('.fr-records__chips button', { hasText: 'All' }).click();
+  // A minor added later; the major stays the same subject.
+  await usf.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change this school' });
+  assert.equal(await form.getByLabel(/^Major/).inputValue(), 'Computer Science (11.0701)');
+  await form.getByLabel('Minor').fill('Mathematics');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await usf.filter({ hasText: 'minor in Mathematics' }).waitFor();
+  assert.deepEqual((await lib('education.subjects')).map((/** @type {any} */ s) => s.key).sort(), ['subject:11.0701', 'subject:27.0101'], 'Mathematics is a CIP subject too');
   // News and Events: what the feeds you follow on a school's own site bring.
   await page.locator('.fr-modtabs a', { hasText: 'News' }).click();
   await page.waitForSelector('.fr-empty:has-text("No school news yet")');
   await page.locator('.fr-empty').getByRole('button', { name: 'Follow University of South Florida' }).waitFor();
-  const lib = (/** @type {any} */ c) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.change(x), c);
+  const change = (/** @type {any} */ c) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.change(x), c);
   const usfNews = await store.followSource({ section: 'Articles', kind: 'Site', name: 'USF News', address: 'https://www.usf.example/news/feed', format: 'RSS', now: NOW });
   const usfCal = await store.followSource({ section: 'Events', kind: 'Calendar', name: 'USF Events', address: 'https://events.usf.example/calendar.ics', format: 'iCal', now: NOW });
   const elsewhere = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Not a school', address: 'https://notusf.example/feed', format: 'RSS', now: NOW });
   const story = await store.storeFetched({ key: usfNews.key, section: 'Articles' }, { externalId: 'n1', title: 'A new cybersecurity lab opens', publishedAt: Date.now() - 3_600_000 }, NOW);
   const other = await store.storeFetched({ key: elsewhere.key, section: 'Articles' }, { externalId: 'x1', title: 'Someone else’s news', publishedAt: Date.now() - 3_600_000 }, NOW);
   const mixer = await store.storeFetched({ key: usfCal.key, section: 'Events' }, { externalId: 'v1', title: 'Alumni tech mixer', publishedAt: Date.now(), details: { StartsAt: Date.now() + 3 * 86_400_000 } }, NOW);
-  await lib([...usfNews.changes, ...usfCal.changes, ...elsewhere.changes, story.change, other.change, mixer.change]);
+  await change([...usfNews.changes, ...usfCal.changes, ...elsewhere.changes, story.change, other.change, mixer.change]);
   await page.locator('.fr-records__card', { hasText: 'A new cybersecurity lab opens' }).filter({ hasText: 'University of South Florida · USF News' }).waitFor();
   assert.equal(await page.locator('.fr-records__card', { hasText: 'Someone else’s news' }).count(), 0, 'only the school’s own site');
   await page.locator('.fr-modtabs a', { hasText: 'Events' }).click();
   await page.locator('.fr-records__card', { hasText: 'Alumni tech mixer' }).filter({ hasText: 'USF Events' }).waitFor();
+  // Rows pasted from the spreadsheet you keep: its own column names matched.
   await page.locator('.fr-modtabs a', { hasText: 'Schools' }).click();
-  await page.goto(new URL('/resume', page.url()).href);
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  form = page.getByRole('dialog', { name: 'Import into Schools' });
+  await form.getByLabel('Or paste rows').fill('School Name\tType\tGraduation Date\tGPA\nPasco-Hernando State College\tAssociate\t2012\t3.4');
+  await form.getByRole('button', { name: 'Read these rows' }).click();
+  await form.getByRole('button', { name: 'Add 1 row' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Pasco-Hernando State College' }).filter({ hasText: 'Associate degree' }).filter({ hasText: 'GPA 3.4 of 4' }).waitFor();
+  // On a résumé with everything: "Bachelor's in Computer Science".
+  await page.goto(new URL('/resume/resumes', page.url()).href);
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.getByRole('button', { name: 'Add a job' }).first().click();
-  let form = page.getByRole('dialog', { name: 'Add a job' });
-  await form.getByLabel('Job title').fill('Support Engineer');
-  await form.getByLabel('Organization', { exact: true }).fill('Brightline');
-  await form.getByRole('button', { name: 'Add a job' }).click();
-  await page.locator('.fr-modtabs a', { hasText: 'Résumés' }).click();
   await page.locator('.fr-empty').getByRole('button', { name: 'Add a résumé' }).click();
   form = page.getByRole('dialog', { name: 'Add a résumé' });
   await form.getByLabel(/^Name/).fill('Everything');
@@ -4130,40 +4152,88 @@ test('Schools (December 15): a finished school and one in progress as "School (L
   await page.getByRole('link', { name: 'Open to print' }).click();
   await page.getByRole('button', { name: 'Copy as text' }).click();
   await page.waitForSelector('.fr-toast:has-text("Copied your résumé")');
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^EXPERIENCE\n\nSupport Engineer, Brightline\n\nEDUCATION\n\nM\.S\. Cloud Computing, Western Governors University \(Online\)\nExpected Jun 2027\n\nB\.S\. Information Technology, University of South Florida \(Tampa, FL\)\nAug 2013 to May 2017\nCum laude/);
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /EDUCATION\n\nMaster's, Western Governors University\nExpected Jun 2027\n\nBachelor's in Computer Science, University of South Florida \(Tampa, FL\)\nAug 2013 to May 2017\nCum laude/);
   assert.deepEqual(errors, []);
 });
 
-test('Courses (December 15): off until turned on; a course added in progress with what\'s next, its percent set, finished and dated; a planned course started', { skip, timeout: 120_000 }, async () => {
+test('Courses (December 16): a course with its subject, level, hours and cost, moved along with Undo and finished; a planned one started; an exam booked from a course, scored below passing and retaken; Find on the learning sites', { skip, timeout: 180_000 }, async () => {
   const { page, errors } = await open('/courses');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
   // Every module is on from the start (December 16).
   await page.waitForSelector('.fr-panel a[data-section="courses"]');
-  await page.waitForSelector('.fr-empty:has-text("Nothing in progress")');
-  await page.getByRole('button', { name: 'Add a course' }).click();
-  const form = page.getByRole('dialog', { name: 'Add a course' });
+  await page.waitForSelector('.fr-empty:has-text("No courses yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a course' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a course' });
   await form.getByLabel('Course', { exact: true }).fill('Kubernetes basics');
-  await form.getByLabel('Offered by').fill('Linux Foundation');
-  await form.getByRole('combobox', { name: /^Status/ }).selectOption('In Progress');
-  await form.getByLabel('Next').fill('Lesson 2: Pods');
-  await form.getByRole('button', { name: 'Add it' }).click();
-  await page.waitForSelector('.fr-resume__row:has-text("Kubernetes basics"):has-text("Linux Foundation")');
-  await page.getByLabel('Done, %').fill('40');
-  await page.getByLabel('Done, %').press('Tab');
-  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('career.courses').then((r) => r[0]?.percent === 40 && r[0]?.next === 'Lesson 2: Pods'));
-  await page.getByRole('button', { name: 'Finished' }).click();
-  await page.waitForSelector('.fr-toast:has-text("Finished Kubernetes basics")');
-  await page.locator('.fr-modtabs a', { hasText: 'Completed' }).click();
-  await page.waitForSelector('.fr-resume__row:has-text("Kubernetes basics"):has-text("finished")');
-  await page.locator('.fr-modtabs a', { hasText: 'Planned' }).click();
-  await page.getByRole('button', { name: 'Add a course' }).click();
+  await form.getByLabel(/^Offered by/).fill('Linux Foundation');
+  await form.getByLabel('Status').selectOption('In Progress');
+  await form.getByLabel('How far along, %').fill('40');
+  await form.getByLabel(/^Next step/).fill('Lesson 2: Pods');
+  await form.getByLabel(/^Subject/).fill('Computer Science (11.0701)');
+  await form.getByLabel('Level').selectOption('Beginner');
+  await form.getByLabel('Hours, about').fill('12');
+  await form.getByLabel(/^Cost/).fill('0');
+  await form.getByRole('button', { name: 'Add a course' }).click();
+  const kube = page.locator('.fr-records__card', { hasText: 'Kubernetes basics' });
+  await kube.filter({ hasText: 'Linux Foundation' }).filter({ hasText: 'Computer Science' }).filter({ hasText: 'Beginner' }).filter({ hasText: '12 hours' }).filter({ hasText: 'Free' }).filter({ hasText: 'Next: Lesson 2: Pods' }).waitFor();
+  await kube.getByText('40% done').waitFor();
+  await kube.getByRole('button', { name: 'Add 10%' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Kubernetes basics is 50% done.")');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('education.courses').then((r) => r[0]?.ProgressPercent === 40));
+  await kube.getByRole('button', { name: 'Finished' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Finished Kubernetes basics. Well done.")');
+  await page.locator('.fr-records__chips button', { hasText: 'Completed' }).click();
+  await kube.filter({ hasText: 'finished' }).waitFor();
+  // A planned course, started.
+  await page.getByRole('button', { name: 'Add a course' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a course' });
   await form.getByLabel('Course', { exact: true }).fill('Linux command line basics');
-  await form.getByLabel('Offered by').fill('Linux Foundation');
-  await form.getByRole('button', { name: 'Add it' }).click();
-  await page.waitForSelector('.fr-resume__row:has-text("Linux command line basics")');
-  await page.getByRole('button', { name: 'Start' }).click();
-  await page.locator('.fr-modtabs a', { hasText: 'In progress' }).click();
-  await page.waitForSelector('.fr-resume__row:has-text("Linux command line basics"):has-text("started")');
-  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('career.orgs').then((r) => r.length)), 1, 'one Linux Foundation');
+  await form.getByLabel(/^Offered by/).fill('Linux Foundation');
+  await form.getByRole('button', { name: 'Add a course' }).click();
+  await page.locator('.fr-records__chips button', { hasText: 'Planned' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Linux command line basics' }).getByRole('button', { name: 'Start' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Started Linux command line basics.")');
+  await page.locator('.fr-records__chips button', { hasText: 'In progress' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Linux command line basics' }).filter({ hasText: 'started' }).waitFor();
+  assert.equal((await lib('career.orgs')).length, 1, 'one Linux Foundation');
+  // An exam booked from a course, five days ahead, for a certification.
+  await page.locator('.fr-records__chips button', { hasText: 'Completed' }).click();
+  await kube.getByRole('button', { name: 'Book an exam' }).click();
+  form = page.getByRole('dialog', { name: 'Add an exam' });
+  await form.getByLabel('Exam', { exact: true }).fill('Certified Kubernetes Administrator');
+  await form.getByLabel(/^Exam code/).fill('CKA');
+  assert.equal(await form.getByLabel(/^Offered by/).inputValue(), 'Linux Foundation');
+  const at = await page.evaluate(() => { const d = new Date(Date.now() + 5 * 86_400_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T09:30`; });
+  await form.getByLabel('Date and time').fill(at);
+  await form.getByLabel('Passing score').fill('66');
+  await form.getByRole('button', { name: 'Add an exam' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added CKA: Certified Kubernetes Administrator.")');
+  await page.locator('.fr-modtabs a', { hasText: 'Exams' }).click();
+  const exam = page.locator('.fr-records__card', { hasText: 'CKA: Certified Kubernetes Administrator' });
+  await exam.filter({ hasText: "In 5 days" }).waitFor();
+  // A score below passing is "Didn't pass", whatever was picked; a retake is the same exam again.
+  await exam.getByRole('button', { name: 'Add my score' }).click();
+  form = page.getByRole('dialog', { name: 'Change this exam' });
+  await form.getByLabel('Your score').fill('60');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.locator('.fr-records__chips button', { hasText: 'All' }).click();
+  await exam.filter({ hasText: 'Didn’t pass' }).filter({ hasText: 'scored 60 (passing 66)' }).waitFor();
+  await exam.getByRole('button', { name: 'Book a retake' }).click();
+  form = page.getByRole('dialog', { name: 'Add an exam' });
+  assert.equal(await form.getByLabel(/^Exam code/).inputValue(), 'CKA');
+  await form.getByLabel('Date and time').fill(at.replace('T09:30', 'T13:00'));
+  await form.getByRole('button', { name: 'Add an exam' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-records__card').length === 2);
+  assert.equal((await lib('education.examNames')).length, 1, 'one exam, two sittings');
+  // Find: a search on each learning site, in a new tab.
+  await page.locator('.fr-modtabs a', { hasText: 'Find' }).click();
+  await page.getByLabel('What do you want to learn?').fill('python');
+  const khan = page.getByRole('link', { name: 'Khan Academy' });
+  assert.equal(await khan.getAttribute('href'), 'https://www.khanacademy.org/search?page_search_query=python');
+  assert.equal(await khan.getAttribute('target'), '_blank');
+  assert.equal(await khan.getAttribute('rel'), 'noopener noreferrer');
+  assert.equal(await page.locator('.fr-jobs__sites a[target="_blank"]').count(), 14);
   assert.deepEqual(errors, []);
 });
 
@@ -10144,7 +10214,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/feeds', '/feeds/sources', '/follow', '/modules', '/sports', '/places', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/feeds', '/feeds/sources', '/follow', '/modules', '/sports', '/places', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/jobs', '/resume', '/schools', '/courses', '/courses/find', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,

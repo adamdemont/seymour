@@ -71,7 +71,8 @@ import { when as partialWhen } from './partial-dates.js';
 /**
  * A quick action on a card: the changes it makes and what it says after (with Undo when undo is
  * given), on the cards it's for (when). label is its words' key.
- * An action with open instead opens a tab's form, maybe filled in (a bullet for this job); run
+ * An action with open instead opens a tab's form, maybe filled in (a bullet for this job; with
+ * row, that row's form with values changed, as an exam's score form opens marked Passed); run
  * may be async (copying a letter to the clipboard).
  * @typedef {Promise<Change[]>} LaterChanges
  * @typedef {{ id: string, icon: string, label: string, run?: (r: any) => LaterChanges | Change[], said?: (r: any) => string, undo?: (r: any) => Change[], primary?: boolean, when?: (r: any) => boolean,
@@ -419,7 +420,7 @@ function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
   const named = (/** @type {FormField} */ f, /** @type {unknown} */ k) => (f.create ? (picks[f.pick ?? ''] ?? []).find((p) => p.key === k)?.name ?? null : k);
   const multi = (/** @type {unknown} */ x) => { if (Array.isArray(x)) return x; try { const v = JSON.parse(String(x ?? '[]')); return Array.isArray(v) ? v : []; } catch { return []; } };
   const start = () => (row ? { ...Object.fromEntries(tab.fields.map((f) => [f.col, f.virtual?.type === 'multi' ? multi(row[f.col]) : named(f, row[f.col] ?? null)])),
-    ...Object.fromEntries(tab.fields.filter((f) => f.place).map((f) => [/** @type {string} */ (f.place), row[/** @type {string} */ (f.place)] ?? null])), ...(tab.toForm?.(row) ?? {}) }
+    ...Object.fromEntries(tab.fields.filter((f) => f.place).map((f) => [/** @type {string} */ (f.place), row[/** @type {string} */ (f.place)] ?? null])), ...(tab.toForm?.(row) ?? {}), ...(prefill ?? {}) }
     : { ...(tab.defaults?.(rows, picks) ?? {}), ...(prefill ?? {}) });
   const [v, setV] = useState(/** @type {{ [col: string]: any }} */ (start));
   const [bad, setBad] = useState(/** @type {string[]} */ ([]));

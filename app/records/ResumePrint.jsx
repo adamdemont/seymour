@@ -37,7 +37,7 @@ export function resumeParts(r, items, all) {
   return {
     summary: r.Summary,
     jobs: jobs.map((j) => ({ key: j.key, name: jobName(j), when: span(j.StartDate, j.EndDate), about: j.Description, bullets: bulletsOf(j.key).map((a) => a.Name) })),
-    schools: all.schools.filter((s) => has('schoolKey', s.key)).map((e) => ({ key: e.key, name: `${e.credential}, ${e.school}${e.location ? ` (${e.location})` : ''}`, when: !e.end && e.expected ? t('frame.resume.expected', { date: when(e.expected) }) : span(e.start, e.end), honors: e.honors })),
+    schools: all.schools.filter((s) => has('schoolKey', s.key)).map((e) => ({ key: e.key, name: `${e.major ? t('frame.resume.degreeIn', { credential: e.credential, major: e.major }) : e.credential}, ${e.school}${e.location ? ` (${e.location})` : ''}`, when: !e.end && e.expected ? t('frame.resume.expected', { date: when(e.expected) }) : span(e.start, e.end), honors: e.honors })),
     certs: all.certs.filter((c) => has('certKey', c.key)).map((c) => ({ key: c.key, name: c.CertName, issuer: c.Issuer, when: c.IssueDate ? when(c.IssueDate) : '' })),
     achievements: loose.map((a) => ({ key: a.key, name: a.Name, when: a.AchievedDate ? when(a.AchievedDate) : '' })),
     skills: [...byCategory].map(([category, names]) => ({ category, names })),

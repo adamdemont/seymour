@@ -74,8 +74,8 @@ const RecallsScreen = lazyScreen(() => import('./screens/Recalls.jsx').then((m) 
 const VehiclesScreen = lazyScreen(() => import('./screens/Vehicles.jsx').then((m) => m.VehiclesScreen), ['vehicles']);
 const BillsScreen = lazyScreen(() => import('./screens/Bills.jsx').then((m) => m.BillsScreen), ['bills']);
 const ContactsScreen = lazyScreen(() => import('./screens/Contacts.jsx').then((m) => m.ContactsScreen), ['contacts']);
-const CoursesScreen = lazyScreen(() => import('./screens/Courses.jsx').then((m) => m.CoursesScreen), ['courses']);
-const SchoolsScreen = lazyScreen(() => import('./screens/Schools.jsx').then((m) => m.SchoolsScreen), ['schools']);
+const CoursesScreen = lazyScreen(() => import('./records/courses.jsx').then((m) => m.CoursesScreen), ['courses']);
+const SchoolsScreen = lazyScreen(() => import('./records/schools.jsx').then((m) => m.SchoolsScreen), ['schools']);
 const ResumeScreen = lazyScreen(() => import('./records/resume.jsx').then((m) => m.ResumeScreen), ['resume']);
 const ResumePrintScreen = lazyScreen(() => import('./records/ResumePrint.jsx').then((m) => m.ResumePrintScreen), ['resume']);
 const ListsScreen = lazyScreen(() => import('./screens/Lists.jsx').then((m) => m.ListsScreen), ['lists']);

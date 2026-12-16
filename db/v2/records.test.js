@@ -17,7 +17,7 @@ test('every records table and field is a real table and column, synced, with Key
     for (const col of Object.keys(spec.fields)) assert.ok(synced.has(col), `${table}.${col} syncs`);
     assert.ok(spec.fields[spec.name], `${table}'s name column is a field`);
     for (const [col, f] of Object.entries(spec.fields)) {
-      if (f.type === 'choice') for (const o of f.options ?? []) assert.ok(body.includes(`'${o}'`), `${table}.${col} allows ${o}`);
+      if (f.type === 'choice') for (const o of f.options ?? []) assert.ok(body.includes(`'${o.replace(/'/g, "''")}'`), `${table}.${col} allows ${o}`);
       if (f.type === 'ref') assert.ok(SPEC[table].refs?.[col] === f.ref, `${table}.${col} is a ref to ${f.ref} in sync`);
     }
   }

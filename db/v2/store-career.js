@@ -119,7 +119,7 @@ export function addEducation(e, now) {
   const school = organization({ ...e.school, type: 'School' }, now);
   const key = randomKey();
   return { key, changes: /** @type {Change[]} */ ([...school.changes, { o: 'put', t: 'PersonEducation', k: key, v: {
-    PersonID: null, OrganizationID: school.key, Credential: cut(e.credential, 200) ?? 'Coursework', StartDate: date(e.start), EndDate: date(e.end),
+    PersonID: null, OrganizationID: school.key, Credential: cut(e.credential, 200) ?? 'Other', StartDate: date(e.start), EndDate: date(e.end),
     ExpectedEndDate: date(e.expected), Honors: cut(e.honors, 200), Description: cut(e.about, 4000), ...where(e, 'Online'), CreatedAt: now,
   } }]) };
 }
@@ -127,7 +127,7 @@ export function addEducation(e, now) {
 export function editEducation(key, e, now) {
   const school = organization({ ...e.school, type: 'School' }, now);
   return /** @type {Change[]} */ ([...school.changes, { o: 'set', t: 'PersonEducation', k: key, v: {
-    OrganizationID: school.key, Credential: cut(e.credential, 200) ?? 'Coursework', StartDate: date(e.start), EndDate: date(e.end), ExpectedEndDate: date(e.expected),
+    OrganizationID: school.key, Credential: cut(e.credential, 200) ?? 'Other', StartDate: date(e.start), EndDate: date(e.end), ExpectedEndDate: date(e.expected),
     Honors: cut(e.honors, 200), Description: cut(e.about, 4000), ...where(e, 'Online'),
   } }]);
 }

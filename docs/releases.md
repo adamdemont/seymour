@@ -18,6 +18,12 @@ done, then here.
   four characters of an ID only), Titles, Résumés and Cover letters. Make a résumé for each
   kind of job, then print it, save it as a PDF or copy it as text, with your name and contact
   at the top. **Bring in LinkedIn** reads the data file LinkedIn emails you, on your device.
+- **Education, deeper**: Schools keeps your degree, major and minor (picked from the U.S.
+  list of over 2,100 fields of study, or your own), GPA and honors, and the résumés each school
+  goes on; a printed résumé reads "Bachelor's in Computer Science". Courses keeps each course's
+  subject, level, hours and cost with a progress bar, Start, Add 10% and Finished (with Undo);
+  Exams keeps certification exams with a countdown and your score, passed or not by the passing
+  score, and Book a retake; Find searches fourteen learning sites, free ones first.
 - **Import and Export on every tab** of the newer modules: pick an Excel workbook or a .csv
   file, or paste rows from a spreadsheet; columns match by name, you see the first rows before
   anything is added, and one Undo takes it all back. Export gives a .csv of what's shown.

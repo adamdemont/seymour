@@ -54,6 +54,22 @@ export const TABLES = {
     CertificationID: R('Certifications', { required: true }), Status: C(['In Progress', 'Earned', 'Expired'], { required: true }),
     CredentialID: T(4, { last4: true }), IssueDate: P, ExpirationDate: D, CredentialURL: U,
   } },
+  // Schools and Courses (Education; December 16, commons 1.24.0 and Adam's education workbook):
+  // a school entry with its majors and minors (PersonEducationSubjects, kept by the screen), a
+  // course you take (the course itself is made from its name and provider), and exam sittings.
+  PersonEducation: { name: 'Credential', fields: {
+    OrganizationID: R('Organizations', { required: true }), Credential: C(['High School Diploma', 'Associate', "Bachelor's", "Master's", 'Doctorate', 'Certificate', 'Other'], { required: true }),
+    StartDate: P, EndDate: P, ExpectedEndDate: P, GPA: N(0, 100), GPAScale: N(1, 100), Honors: T(300), Description: L(4000),
+    Location: T(120), PlaceKey: T(200), WorkArrangement: C(['On-site', 'Hybrid', 'Remote']),
+  } },
+  PersonCourses: { name: 'CourseID', fields: {
+    CourseID: R('Courses', { required: true }), Status: C(['Planned', 'In Progress', 'Completed', 'Dropped'], { required: true }),
+    StartDate: P, CompletedDate: P, CertificateURL: U, ProgressPercent: W(0, 100), NextStep: T(200),
+  } },
+  PersonExams: { name: 'ExamID', fields: {
+    // commons' Cancelled (its API's spelling), shown as Canceled
+    ExamID: R('Exams', { required: true }), Status: C(['Scheduled', 'Passed', 'Failed', 'Cancelled'], { required: true }), ScheduledAt: DT, Score: N(0, 100000), // (its API's spelling)
+  } },
   Resumes: { name: 'Name', fields: {
     Name: T(120, { required: true }), Summary: L(2000), IsDefault: B,
   } },

@@ -486,6 +486,8 @@ export interface CoursesRow {
   OrganizationID: number;
   Name: string;
   Description: string | null;
+  /** Links to Subjects. */
+  SubjectID: number | null;
   /** Options: Beginner, Intermediate, Advanced. */
   Level: string | null;
   DurationHours: number | null;
@@ -657,6 +659,25 @@ export interface EventDetailsRow {
   Ticket: string | null;
   Reminders: string | null;
   AddedToCalendarAt: number | null;
+}
+
+/** Exams. */
+export interface ExamsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  OrganizationID: number;
+  CertificationID: number | null;
+  Code: string | null;
+  Name: string;
+  MaxScore: number | null;
+  PassingScore: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
 }
 
 /** FeedTags. */
@@ -2057,6 +2078,22 @@ export interface PersonEducationRow {
   UpdatedAt: number;
 }
 
+/** PersonEducationSubjects. */
+export interface PersonEducationSubjectsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  PersonEducationID: number;
+  SubjectID: number;
+  SubjectType: string;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** PersonEmails. */
 export interface PersonEmailsRow {
   ID: number;
@@ -2070,6 +2107,24 @@ export interface PersonEmailsRow {
   EmailType: string;
   /** 0 or 1. */
   IsPrimary: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** PersonExams. */
+export interface PersonExamsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  PersonID: number | null;
+  ExamID: number;
+  Status: string;
+  ScheduledAt: number | null;
+  Score: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -3091,6 +3146,22 @@ export interface SleepLogRow {
   UpdatedAt: number;
 }
 
+/** Subjects. */
+export interface SubjectsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  ParentID: number | null;
+  Code: string | null;
+  Name: string;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** SyncApplied. */
 export interface SyncAppliedRow {
   DeviceID: string;
@@ -4026,6 +4097,7 @@ export interface Tables {
   EpisodePeople: EpisodePeopleRow;
   EventDates: EventDatesRow;
   EventDetails: EventDetailsRow;
+  Exams: ExamsRow;
   FeedTags: FeedTagsRow;
   Feeds: FeedsRow;
   FlightSegments: FlightSegmentsRow;
@@ -4084,7 +4156,9 @@ export interface Tables {
   PersonCourses: PersonCoursesRow;
   PersonDocuments: PersonDocumentsRow;
   PersonEducation: PersonEducationRow;
+  PersonEducationSubjects: PersonEducationSubjectsRow;
   PersonEmails: PersonEmailsRow;
+  PersonExams: PersonExamsRow;
   PersonIdentities: PersonIdentitiesRow;
   PersonMedications: PersonMedicationsRow;
   PersonOrganizations: PersonOrganizationsRow;
@@ -4127,6 +4201,7 @@ export interface Tables {
   ShoppingLists: ShoppingListsRow;
   Skills: SkillsRow;
   SleepLog: SleepLogRow;
+  Subjects: SubjectsRow;
   SyncApplied: SyncAppliedRow;
   SyncClock: SyncClockRow;
   SyncHeld: SyncHeldRow;

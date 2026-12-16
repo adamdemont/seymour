@@ -357,7 +357,13 @@ sync, so it clears everywhere.
   `PersonEducation.EndDate`, `PersonEducation.Location`, `PersonEducation.PlaceKey`, `PersonEducation.WorkArrangement`). They sync with the journal kind.
 - `Courses` (commons, offered by an organization: `Courses.Name`, `Courses.CourseURL`, `Courses.DurationHours`) and the
   ones you take in `PersonCourses` (`PersonCourses.Status`, `PersonCourses.StartDate`, `PersonCourses.CompletedDate`,
-  `PersonCourses.ProgressPercent` and `PersonCourses.NextStep`).
+  `PersonCourses.ProgressPercent` and `PersonCourses.NextStep`), with the course's field of study in `Courses.SubjectID`.
+- `Subjects` (commons, the CIP 2020 fields of study: `Subjects.Code`, `Subjects.Name`), a row made the first time one is
+  picked, keyed `subject:<code>`; a school's major and minor in `PersonEducationSubjects`
+  (`PersonEducationSubjects.PersonEducationID`, `PersonEducationSubjects.SubjectID`, `PersonEducationSubjects.SubjectType`).
+- `Exams` (commons: `Exams.Name`, `Exams.Code`, `Exams.OrganizationID` who runs it, `Exams.CertificationID` the
+  certification it leads to, `Exams.PassingScore`, `Exams.MaxScore`) and each sitting in `PersonExams`
+  (`PersonExams.Status`, `PersonExams.ScheduledAt`, `PersonExams.Score`; a retake is a new row).
 - `RecurringTransactions` (commons, Bills) holds the bills and subscriptions you pay (`RecurringTransactions.PayeeName`,
   `RecurringTransactions.Amount` signed with money out negative, `RecurringTransactions.Frequency`,
   `RecurringTransactions.NextDueDate`, `RecurringTransactions.IsAutoPay`, `RecurringTransactions.IsActive`), with

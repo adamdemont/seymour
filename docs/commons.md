@@ -124,6 +124,9 @@ Commons added all 13 things Seymour asked for. Seymour now uses each (library fo
   commons' travel seed, lists every airport with an IATA code, its city, region, country and time zone (December 16). It's
   loaded only while Flights is open; the library gets an `Airports` row (keyed `airport:<code>`, synced like any row) only
   for the airports your flights use, never the whole list of 7,964.
+- **Subjects** (CIP 2020, NCES, public domain): `core/subjects.json`, made by `node scripts/subjects.mjs <commons
+  checkout>`, lists every six-digit program with its two-digit family (December 16). It's loaded only while Schools or
+  Courses is open; a `Subjects` row (keyed `subject:<code>`) is made only for the subjects you pick.
 - **Languages and currencies**: not copied. The browser's `Intl.DisplayNames` and `Intl.NumberFormat` already
   name every language and currency in the reader's own language.
 
@@ -257,3 +260,13 @@ added the columns Seymour asked for: `JobApplications.ExperienceLevel` and `Sche
 `PersonOrganizations.SupervisorPersonID` and `ReasonForLeaving`, and `Organizations.EmployeeCountRange` (LinkedIn's
 size bands). Seymour keeps their option lists as CHECKs, its length rules and "a supervisor isn't the person" as
 CHECKs, and `ON DELETE SET NULL` on the supervisor; `OrganizationType` stays unchecked, as in commons. Library format 30.
+
+### December 16: Education (Schools and Courses, commons 1.24.0)
+
+Subjects, PersonEducationSubjects, Exams and PersonExams, adapted as usual, and `Courses.SubjectID`. Subjects isn't
+seeded into every library: the CIP 2020 list ships as a static file (`core/subjects.json`, made by
+`scripts/subjects.mjs` from commons' seed) and a row keyed `subject:<code>` is made the first time a school's major
+or minor, or a course, picks one; a subject the list doesn't have is a row keyed by its name. A school's major and
+minor are PersonEducationSubjects rows keyed `<entry>><subject>><type>`. `PersonEducation.Credential` keeps commons'
+options as a CHECK. `PersonExams.AddressID` is left out (Seymour has no addresses for test centers). Library format 31.
+

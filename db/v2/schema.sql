@@ -1709,7 +1709,7 @@ CREATE TABLE IF NOT EXISTS PersonEducation (
   Key TEXT NOT NULL UNIQUE,
   PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
   OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
-  Credential TEXT NOT NULL,
+  Credential TEXT NOT NULL CHECK (Credential IN ('High School Diploma', 'Associate', 'Bachelor''s', 'Master''s', 'Doctorate', 'Certificate', 'Other')),
   StartDate TEXT CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
   EndDate TEXT CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
   ExpectedEndDate TEXT CHECK (ExpectedEndDate IS NULL OR ExpectedEndDate GLOB '[0-9][0-9][0-9][0-9]*'),
@@ -1952,6 +1952,7 @@ CREATE TABLE IF NOT EXISTS Courses (
   OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
   Name TEXT NOT NULL,
   Description TEXT,
+  SubjectID INTEGER REFERENCES Subjects (ID) ON DELETE SET NULL, -- commons 1.24.0; a CIP field of study
   Level TEXT CHECK (Level IS NULL OR Level IN ('Beginner', 'Intermediate', 'Advanced')),
   DurationHours REAL,
   Cost REAL,
@@ -1972,6 +1973,62 @@ CREATE TABLE IF NOT EXISTS PersonCourses (
   CertificateURL TEXT,
   ProgressPercent INTEGER CHECK (ProgressPercent IS NULL OR ProgressPercent BETWEEN 0 AND 100),
   NextStep TEXT,                   -- what's next: "Module 3: Load balancers"
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- Education, deeper (December 16; commons 1.24.0): fields of study, a school's majors and
+-- minors, and certification exams. Subjects is commons' CIP 2020 standard list; a subject's row
+-- is made the first time it's picked, keyed subject:<CIP code> (app/subjects.js). A major or
+-- minor is keyed "<school entry key>><subject key>>Major". An exam is keyed exam:<org>:<name>
+-- (or exam:<code> when it has one); a sitting of it (a retake is a new row) has its own key.
+CREATE TABLE IF NOT EXISTS Subjects (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- subject:<CIP code>
+  ParentID INTEGER REFERENCES Subjects (ID) ON DELETE SET NULL,
+  Code TEXT UNIQUE,
+  Name TEXT NOT NULL,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS PersonEducationSubjects (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonEducationID INTEGER NOT NULL REFERENCES PersonEducation (ID) ON DELETE CASCADE,
+  SubjectID INTEGER NOT NULL REFERENCES Subjects (ID) ON DELETE CASCADE,
+  SubjectType TEXT NOT NULL CHECK (SubjectType IN ('Major', 'Minor', 'Concentration')),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (PersonEducationID, SubjectID, SubjectType)
+) STRICT;
+CREATE INDEX IF NOT EXISTS PersonEducationSubjectsBySchool ON PersonEducationSubjects (PersonEducationID);
+CREATE TABLE IF NOT EXISTS Exams (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
+  CertificationID INTEGER REFERENCES Certifications (ID) ON DELETE SET NULL,
+  Code TEXT,
+  Name TEXT NOT NULL,
+  MaxScore REAL CHECK (MaxScore IS NULL OR MaxScore > 0),
+  PassingScore REAL CHECK (PassingScore IS NULL OR PassingScore >= 0),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (OrganizationID, Name),
+  CHECK (PassingScore IS NULL OR MaxScore IS NULL OR PassingScore <= MaxScore)
+) STRICT;
+CREATE TABLE IF NOT EXISTS PersonExams (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  ExamID INTEGER NOT NULL REFERENCES Exams (ID) ON DELETE CASCADE,
+  -- commons' Cancelled (its API's spelling), shown as Canceled
+  Status TEXT NOT NULL DEFAULT 'Scheduled' CHECK (Status IN ('Scheduled', 'Passed', 'Failed', 'Cancelled')),
+  ScheduledAt INTEGER,
+  Score REAL CHECK (Score IS NULL OR Score >= 0),
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -3377,4 +3434,4 @@ CREATE INDEX IF NOT EXISTS FlightSegmentsByDeparture ON FlightSegments (Departur
 CREATE INDEX IF NOT EXISTS FlightSegmentsByArrival ON FlightSegments (ArrivalAirportID);
 CREATE INDEX IF NOT EXISTS FlightSegmentsByDepartureAt ON FlightSegments (DepartureAt);
 
-PRAGMA user_version = 30;
+PRAGMA user_version = 31;

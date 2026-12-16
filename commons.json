@@ -236,6 +236,11 @@
         "msTimes": true
       }
     },
+    "Exams": {
+      "group": "education",
+      "hash": "eeca45fe557dfcfe",
+      "omitted": []
+    },
     "Feeds": {
       "group": "feeds",
       "hash": "f36d3105e2d8762e",
@@ -741,6 +746,11 @@
         "msTimes": true
       }
     },
+    "PersonEducationSubjects": {
+      "group": "education",
+      "hash": "cb1be5ca51550279",
+      "omitted": []
+    },
     "PersonEmails": {
       "group": "people",
       "hash": "df4ea3e78605d920",
@@ -750,6 +760,13 @@
         "trash": true,
         "msTimes": true
       }
+    },
+    "PersonExams": {
+      "group": "education",
+      "hash": "e0b4e84c5213c65b",
+      "omitted": [
+        "AddressID"
+      ]
     },
     "PersonMedications": {
       "group": "health",
@@ -1100,6 +1117,11 @@
         "trash": true,
         "msTimes": true
       }
+    },
+    "Subjects": {
+      "group": "education",
+      "hash": "57cb318634c98758",
+      "omitted": []
     },
     "Tags": {
       "group": "taxonomy",

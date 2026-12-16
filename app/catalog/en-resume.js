@@ -7,6 +7,7 @@
 export default {
   'frame.resume.sub': 'What you’ve done, kept once: jobs, skills, achievements and certifications, put together into a résumé for each kind of job.',
   'frame.resume.tab.experience': 'Experience',
+  'frame.resume.degreeIn': '{credential} in {major}',
   'frame.resume.tab.skills': 'Skills',
   'frame.resume.tab.achievements': 'Achievements',
   'frame.resume.tab.certifications': 'Certifications',

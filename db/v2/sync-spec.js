@@ -341,8 +341,8 @@ export const SPEC = {
   Courses: {
     key: 'Key',
     fixed: ['CreatedAt'],
-    groups: { org: g('OrganizationID'), name: g('Name', 'Level'), about: g('Description'), size: g('DurationHours'), cost: g('Cost', 'CurrencyCode'), url: g('CourseURL'), trash: g('TrashedAt') },
-    refs: { OrganizationID: 'Organizations' },
+    groups: { org: g('OrganizationID'), name: g('Name', 'Level'), subject: g('SubjectID'), about: g('Description'), size: g('DurationHours'), cost: g('Cost', 'CurrencyCode'), url: g('CourseURL'), trash: g('TrashedAt') },
+    refs: { OrganizationID: 'Organizations', SubjectID: 'Subjects' },
     parents: ['OrganizationID'],
   },
   PersonCourses: {
@@ -355,6 +355,36 @@ export const SPEC = {
     refs: { PersonID: 'People', CourseID: 'Courses' },
     parents: ['PersonID', 'CourseID'],
   },
+  // Education, deeper (December 16; commons 1.24.0): CIP subjects made the first time they're
+  // picked (subject:<code>), a school's majors and minors, and certification exams.
+  Subjects: {
+    key: 'Key',
+    fixed: ['Code', 'CreatedAt'],
+    groups: { name: g('Name'), parent: g('ParentID'), trash: g('TrashedAt') },
+    refs: { ParentID: 'Subjects' },
+  },
+  PersonEducationSubjects: {
+    key: 'Key',
+    fixed: ['PersonEducationID', 'SubjectID', 'SubjectType', 'CreatedAt'],
+    groups: { trash: g('TrashedAt') },
+    refs: { PersonEducationID: 'PersonEducation', SubjectID: 'Subjects' },
+    parents: ['PersonEducationID', 'SubjectID'],
+  },
+  Exams: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: { org: g('OrganizationID'), cert: g('CertificationID'), name: g('Code', 'Name'), scores: g('MaxScore', 'PassingScore'), trash: g('TrashedAt') },
+    refs: { OrganizationID: 'Organizations', CertificationID: 'Certifications' },
+    parents: ['OrganizationID'],
+  },
+  PersonExams: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: { person: g('PersonID'), exam: g('ExamID'), status: g('Status', 'Score'), when: g('ScheduledAt'), trash: g('TrashedAt') },
+    refs: { PersonID: 'People', ExamID: 'Exams' },
+    parents: ['PersonID', 'ExamID'],
+  },
+
   // Contacts (commons Contacts + Interactions): a contact is "contact:<person key>".
   Contacts: {
     key: 'Key',
@@ -1050,4 +1080,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts'];
+  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Recalls', 'Pets', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts'];

@@ -2932,10 +2932,12 @@ export const QUERIES = {
   },
   'career.schools': {
     sql: `SELECT p.Key AS key, o.Name AS school, o.WebsiteURL AS website, p.Credential AS credential, p.StartDate AS start, p.EndDate AS end, p.ExpectedEndDate AS expected,
-        p.Honors AS honors, p.Description AS about, p.Location AS location, p.PlaceKey AS placeKey, p.WorkArrangement AS arrangement
+        p.Honors AS honors, p.Description AS about, p.Location AS location, p.PlaceKey AS placeKey, p.WorkArrangement AS arrangement, p.GPA AS gpa, p.GPAScale AS gpaScale,
+        (SELECT group_concat(s.Name, ' and ') FROM PersonEducationSubjects ps JOIN Subjects s ON s.ID = ps.SubjectID WHERE ps.PersonEducationID = p.ID AND ps.SubjectType = 'Major' AND ps.TrashedAt IS NULL) AS major,
+        (SELECT group_concat(s.Name, ' and ') FROM PersonEducationSubjects ps JOIN Subjects s ON s.ID = ps.SubjectID WHERE ps.PersonEducationID = p.ID AND ps.SubjectType = 'Minor' AND ps.TrashedAt IS NULL) AS minor
       FROM PersonEducation p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL
       ORDER BY p.EndDate IS NOT NULL, coalesce(p.EndDate, p.ExpectedEndDate) DESC, p.StartDate DESC`,
-    tables: ['PersonEducation', 'Organizations'],
+    tables: ['PersonEducation', 'Organizations', 'PersonEducationSubjects', 'Subjects'],
     bind: () => [],
     shape: 'rows',
   },
@@ -2953,15 +2955,63 @@ export const QUERIES = {
     bind: (p) => [JSON.stringify(Array.isArray(p.hosts) ? p.hosts : []), p.since ?? 0],
     shape: 'rows',
   },
-  'career.courses': {
-    sql: `SELECT p.Key AS key, c.Key AS courseKey, c.Name AS name, o.Name AS provider, c.CourseURL AS url, c.DurationHours AS hours, p.Status AS status,
-        p.StartDate AS start, p.CompletedDate AS done, p.ProgressPercent AS percent, p.NextStep AS next, p.CertificateURL AS cert
-      FROM PersonCourses p JOIN Courses c ON c.ID = p.CourseID JOIN Organizations o ON o.ID = c.OrganizationID
-      WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL ORDER BY p.CompletedDate DESC, p.UpdatedAt DESC`,
-    tables: ['PersonCourses', 'Courses', 'Organizations'],
+  // Schools and Courses (Education, deeper; December 16): rows for app/records/schools.jsx and
+  // courses.jsx, each with its key and its table's columns (a ref column holds its row's key).
+  // A school's major and minor are its PersonEducationSubjects rows; a course's details are on
+  // the course itself (Courses), the rest on your row of it.
+  'education.schools': {
+    sql: `SELECT x.Key AS key, o.Key AS OrganizationID, o.Name AS School, o.WebsiteURL AS Website, x.Credential, x.StartDate, x.EndDate, x.ExpectedEndDate,
+        x.GPA, x.GPAScale, x.Honors, x.Description, x.Location, x.PlaceKey, x.WorkArrangement, x.CreatedAt,
+        (SELECT s.Name FROM PersonEducationSubjects ps JOIN Subjects s ON s.ID = ps.SubjectID WHERE ps.PersonEducationID = x.ID AND ps.SubjectType = 'Major' AND ps.TrashedAt IS NULL ORDER BY ps.CreatedAt LIMIT 1) AS Major,
+        (SELECT s.Key FROM PersonEducationSubjects ps JOIN Subjects s ON s.ID = ps.SubjectID WHERE ps.PersonEducationID = x.ID AND ps.SubjectType = 'Major' AND ps.TrashedAt IS NULL ORDER BY ps.CreatedAt LIMIT 1) AS MajorKey,
+        (SELECT s.Name FROM PersonEducationSubjects ps JOIN Subjects s ON s.ID = ps.SubjectID WHERE ps.PersonEducationID = x.ID AND ps.SubjectType = 'Minor' AND ps.TrashedAt IS NULL ORDER BY ps.CreatedAt LIMIT 1) AS Minor,
+        (SELECT s.Key FROM PersonEducationSubjects ps JOIN Subjects s ON s.ID = ps.SubjectID WHERE ps.PersonEducationID = x.ID AND ps.SubjectType = 'Minor' AND ps.TrashedAt IS NULL ORDER BY ps.CreatedAt LIMIT 1) AS MinorKey,
+        ${RES('PersonEducationID')}
+      FROM PersonEducation x JOIN Organizations o ON o.ID = x.OrganizationID WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL
+      ORDER BY x.EndDate IS NOT NULL, coalesce(x.EndDate, x.ExpectedEndDate) DESC, x.StartDate DESC`,
+    tables: ['PersonEducation', 'Organizations', 'PersonEducationSubjects', 'Subjects', 'ResumeItems', 'Resumes'],
     bind: () => [],
     shape: 'rows',
   },
+  'education.subjects': {
+    sql: 'SELECT Key AS key, Name AS name, Code AS code FROM Subjects WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Subjects'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'education.courses': {
+    sql: `SELECT x.Key AS key, c.Key AS CourseID, c.Name AS CourseName, o.Name AS Provider, s.Name AS Subject, s.Key AS SubjectKey, c.Level, c.DurationHours AS Hours, c.Cost, c.CourseURL,
+        x.Status, x.StartDate, x.CompletedDate, x.CertificateURL, x.ProgressPercent, x.NextStep, x.CreatedAt
+      FROM PersonCourses x JOIN Courses c ON c.ID = x.CourseID JOIN Organizations o ON o.ID = c.OrganizationID LEFT JOIN Subjects s ON s.ID = c.SubjectID
+      WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL ORDER BY x.Status = 'Dropped', x.CompletedDate DESC, x.UpdatedAt DESC`,
+    tables: ['PersonCourses', 'Courses', 'Organizations', 'Subjects'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'education.courseNames': {
+    sql: `SELECT c.Key AS key, c.Name || ' (' || o.Name || ')' AS name FROM Courses c JOIN Organizations o ON o.ID = c.OrganizationID WHERE c.TrashedAt IS NULL ORDER BY c.Name COLLATE NOCASE`,
+    tables: ['Courses', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // An exam sitting with the exam's own name, code and scores, who runs it and the
+  // certification it leads to. Cancelled is commons' option (its API's spelling).
+  'education.exams': {
+    sql: `SELECT x.Key AS key, e.Key AS ExamID, e.Name AS ExamName, e.Code AS ExamCode, o.Name AS Provider, c.Key AS LeadsTo, c.Name AS CertName,
+        e.MaxScore, e.PassingScore, x.Status, x.ScheduledAt, x.Score, x.CreatedAt
+      FROM PersonExams x JOIN Exams e ON e.ID = x.ExamID JOIN Organizations o ON o.ID = e.OrganizationID LEFT JOIN Certifications c ON c.ID = e.CertificationID
+      WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL ORDER BY x.Status <> 'Scheduled', x.Status = 'Cancelled', CASE WHEN x.Status = 'Scheduled' THEN x.ScheduledAt END, x.ScheduledAt DESC -- (its API's spelling)`,
+    tables: ['PersonExams', 'Exams', 'Organizations', 'Certifications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'education.examNames': {
+    sql: `SELECT e.Key AS key, e.Name || ' (' || o.Name || ')' AS name FROM Exams e JOIN Organizations o ON o.ID = e.OrganizationID WHERE e.TrashedAt IS NULL ORDER BY e.Name COLLATE NOCASE`,
+    tables: ['Exams', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
   // Vehicles (redesign): each vehicle with its mileage (the highest odometer anywhere), the first
   // and latest readings (for miles a month) and its registration.
   'vehicles.list': {
