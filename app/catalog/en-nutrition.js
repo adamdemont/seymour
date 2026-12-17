@@ -35,7 +35,7 @@ export default {
   'frame.nutrition.f.Notes.hint': 'Such as from your doctor or dietitian.',
   'frame.nutrition.m.Amount': '{v} a day',
   'frame.nutrition.tab.log': 'Log',
-  'frame.nutrition.add.log': 'Log a meal',
+  'frame.nutrition.add.log': 'Add a meal',
   'frame.nutrition.edit.log': 'Change meal',
   'frame.nutrition.empty.log.title': 'Nothing logged yet',
   'frame.nutrition.empty.log.text': 'Log what you eat, with the calories, protein, carbohydrates, fat, fiber, sugar and sodium its label gives. Meals shows the same log.',

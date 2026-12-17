@@ -511,110 +511,6 @@
   ]
  },
  {
-  "id": "nutrition",
-  "title": "Nutrition",
-  "tabs": [
-   {
-    "id": "today",
-    "label": "Today",
-    "view": true
-   },
-   {
-    "id": "targets",
-    "label": "Targets",
-    "add": "Add a target",
-    "query": "nutrition.targets",
-    "fields": [
-     {
-      "col": "Nutrient",
-      "label": "Nutrient",
-      "kind": "choice",
-      "value": "Protein"
-     },
-     {
-      "col": "Direction",
-      "label": "Aim for",
-      "kind": "choice",
-      "value": "At least"
-     },
-     {
-      "col": "Amount",
-      "label": "Amount a day",
-      "kind": "number",
-      "value": 50000
-     },
-     {
-      "col": "Notes",
-      "label": "Notes",
-      "kind": "long",
-      "value": "A note for the walk."
-     }
-    ]
-   },
-   {
-    "id": "log",
-    "label": "Log",
-    "add": "Log a meal",
-    "query": "food.log",
-    "fields": [
-     {
-      "col": "Name",
-      "label": "What you ate",
-      "kind": "text",
-      "value": "Sample what you ate"
-     },
-     {
-      "col": "Calories",
-      "label": "Calories",
-      "kind": "whole",
-      "value": 10000
-     },
-     {
-      "col": "ProteinGrams",
-      "label": "Protein, g",
-      "kind": "number",
-      "value": 1000
-     },
-     {
-      "col": "CarbGrams",
-      "label": "Carbohydrates, g",
-      "kind": "number",
-      "value": 1000
-     },
-     {
-      "col": "FatGrams",
-      "label": "Fat, g",
-      "kind": "number",
-      "value": 1000
-     },
-     {
-      "col": "FiberGrams",
-      "label": "Fiber, g",
-      "kind": "number",
-      "value": 250
-     },
-     {
-      "col": "SugarGrams",
-      "label": "Sugar, g",
-      "kind": "number",
-      "value": 1000
-     },
-     {
-      "col": "SodiumMg",
-      "label": "Sodium, mg",
-      "kind": "number",
-      "value": 50000
-     }
-    ]
-   },
-   {
-    "id": "help",
-    "label": "Free help",
-    "resources": 7
-   }
-  ]
- },
- {
   "id": "liabilities",
   "title": "Liabilities",
   "tabs": [
@@ -751,6 +647,110 @@
     "id": "help",
     "label": "Free help",
     "resources": 5
+   }
+  ]
+ },
+ {
+  "id": "nutrition",
+  "title": "Nutrition",
+  "tabs": [
+   {
+    "id": "today",
+    "label": "Today",
+    "view": true
+   },
+   {
+    "id": "targets",
+    "label": "Targets",
+    "add": "Add a target",
+    "query": "nutrition.targets",
+    "fields": [
+     {
+      "col": "Nutrient",
+      "label": "Nutrient",
+      "kind": "choice",
+      "value": "Protein"
+     },
+     {
+      "col": "Direction",
+      "label": "Aim for",
+      "kind": "choice",
+      "value": "At least"
+     },
+     {
+      "col": "Amount",
+      "label": "Amount a day",
+      "kind": "number",
+      "value": 50000
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "log",
+    "label": "Log",
+    "add": "Add a meal",
+    "query": "food.log",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "What you ate",
+      "kind": "text",
+      "value": "Sample what you ate"
+     },
+     {
+      "col": "Calories",
+      "label": "Calories",
+      "kind": "whole",
+      "value": 10000
+     },
+     {
+      "col": "ProteinGrams",
+      "label": "Protein, g",
+      "kind": "number",
+      "value": 1000
+     },
+     {
+      "col": "CarbGrams",
+      "label": "Carbohydrates, g",
+      "kind": "number",
+      "value": 1000
+     },
+     {
+      "col": "FatGrams",
+      "label": "Fat, g",
+      "kind": "number",
+      "value": 1000
+     },
+     {
+      "col": "FiberGrams",
+      "label": "Fiber, g",
+      "kind": "number",
+      "value": 250
+     },
+     {
+      "col": "SugarGrams",
+      "label": "Sugar, g",
+      "kind": "number",
+      "value": 1000
+     },
+     {
+      "col": "SodiumMg",
+      "label": "Sodium, mg",
+      "kind": "number",
+      "value": 50000
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free help",
+    "resources": 7
    }
   ]
  }
