@@ -405,6 +405,45 @@ export interface BudgetsRow {
   UpdatedAt: number;
 }
 
+/** CareProducts. */
+export interface CareProductsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  Kind: string;
+  Brand: string | null;
+  OpenedOn: string | null;
+  ReplaceOn: string | null;
+  Price: number | null;
+  Store: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** CareRoutines. */
+export interface CareRoutinesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  TimeOfDay: string;
+  Steps: string | null;
+  LastDoneOn: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Categories. One tree for filing things: CategoryLevel "Category" at the top, "Subcategory" under it, "Topic" under that. Defaults (IsDefault true) are offered during account setup. */
 export interface CategoriesRow {
   ID: number;
@@ -549,6 +588,23 @@ export interface ContactsRow {
   Relationship: string;
   /** How often to get in touch, in days; empty = no reminder. The next date is worked out, not stored: the latest Interactions.InteractionDate with this person (ContactPersonID) plus these days, or today when there is none. */
   ReachOutEveryDays: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** CopingTools. */
+export interface CopingToolsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  Kind: string;
+  Steps: string | null;
+  Helps: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -720,6 +776,27 @@ export interface DayCheckInsRow {
   Day: string;
   Mood: number | null;
   Energy: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** DentalTreatments. */
+export interface DentalTreatmentsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Procedure: string;
+  Tooth: string | null;
+  Status: string;
+  PlannedOn: string | null;
+  DoneOn: string | null;
+  Cost: number | null;
+  InsurancePays: number | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
   /** UTC milliseconds since 1970. */
@@ -1258,6 +1335,26 @@ export interface GoalsRow {
   StartsAt: number | null;
   /** UTC milliseconds since 1970. */
   CompletedAt: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** GroomingVisits. */
+export interface GroomingVisitsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Kind: string;
+  Place: string | null;
+  VisitAt: number;
+  Cost: number | null;
+  Tip: number | null;
+  EveryWeeks: number | null;
+  Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -4736,12 +4833,15 @@ export interface Tables {
   Brands: BrandsRow;
   BudgetLines: BudgetLinesRow;
   Budgets: BudgetsRow;
+  CareProducts: CareProductsRow;
+  CareRoutines: CareRoutinesRow;
   Categories: CategoriesRow;
   Certifications: CertificationsRow;
   CollectibleItems: CollectibleItemsRow;
   Collections: CollectionsRow;
   Conflicts: ConflictsRow;
   Contacts: ContactsRow;
+  CopingTools: CopingToolsRow;
   CourseBooks: CourseBooksRow;
   Courses: CoursesRow;
   CoverLetters: CoverLettersRow;
@@ -4751,6 +4851,7 @@ export interface Tables {
   CreditScores: CreditScoresRow;
   Cuisines: CuisinesRow;
   DayCheckIns: DayCheckInsRow;
+  DentalTreatments: DentalTreatmentsRow;
   DeviceSettings: DeviceSettingsRow;
   Doctors: DoctorsRow;
   DocumentRenewalRules: DocumentRenewalRulesRow;
@@ -4774,6 +4875,7 @@ export interface Tables {
   GiftIdeas: GiftIdeasRow;
   Gifts: GiftsRow;
   Goals: GoalsRow;
+  GroomingVisits: GroomingVisitsRow;
   HabitDays: HabitDaysRow;
   HardwareCategories: HardwareCategoriesRow;
   HardwareItems: HardwareItemsRow;

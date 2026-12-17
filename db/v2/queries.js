@@ -458,6 +458,11 @@ export const QUERIES = {
         UNION ALL SELECT 'Appliances', Key, ApplianceType, NULL, TrashedAt, 0 FROM Appliances WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Belongings', Key, Name, NULL, TrashedAt, 0 FROM Belongings WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Pets', Key, Name, NULL, TrashedAt, 0 FROM Pets WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CopingTools', Key, Name, NULL, TrashedAt, 0 FROM CopingTools WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'GroomingVisits', Key, Kind, NULL, TrashedAt, 0 FROM GroomingVisits WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CareProducts', Key, Name, NULL, TrashedAt, 0 FROM CareProducts WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CareRoutines', Key, Name, NULL, TrashedAt, 0 FROM CareRoutines WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'DentalTreatments', Key, Procedure, NULL, TrashedAt, 0 FROM DentalTreatments WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'NutritionTargets', Key, Nutrient, NULL, TrashedAt, 0 FROM NutritionTargets WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'LoanTerms', Key, LoanType, NULL, TrashedAt, 0 FROM LoanTerms WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'PayStubs', Key, PayDate, NULL, TrashedAt, 0 FROM PayStubs WHERE TrashedAt IS NOT NULL
@@ -568,6 +573,11 @@ export const QUERIES = {
         UNION ALL SELECT 6, 'VehicleRegistrations', Key FROM VehicleRegistrations WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'ServiceReminders', Key FROM ServiceReminders WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Vehicles', Key FROM Vehicles WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CopingTools', Key FROM CopingTools WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'GroomingVisits', Key FROM GroomingVisits WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CareProducts', Key FROM CareProducts WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CareRoutines', Key FROM CareRoutines WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'DentalTreatments', Key FROM DentalTreatments WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'NutritionTargets', Key FROM NutritionTargets WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'LoanTerms', Key FROM LoanTerms WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'PayStubs', Key FROM PayStubs WHERE TrashedAt < ?1
@@ -4898,6 +4908,49 @@ export const QUERIES = {
   // Sides (Food, Round 3).
   // Snacks (Food, Round 3).
   // Beverages (Food, Round 3).
+  // Dental (Health, Round 3).
+  'dental.treatments': {
+    sql: `SELECT x.Key AS key, x.Procedure, x.Tooth, x.Status, x.PlannedOn, x.DoneOn, x.Cost, x.InsurancePays, x.Notes, x.CreatedAt
+      FROM DentalTreatments x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Done', 'Declined'), coalesce(x.PlannedOn, x.DoneOn) DESC LIMIT 5000`,
+    tables: ['DentalTreatments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Hygiene (Health, Round 3).
+  'hygiene.routines': {
+    sql: `SELECT x.Key AS key, x.Name, x.TimeOfDay, x.Steps, x.LastDoneOn, x.Notes, x.CreatedAt
+      FROM CareRoutines x
+      WHERE x.TrashedAt IS NULL ORDER BY CASE x.TimeOfDay WHEN 'Morning' THEN 0 WHEN 'Evening' THEN 1 WHEN 'Daily' THEN 2 WHEN 'Weekly' THEN 3 WHEN 'Monthly' THEN 4 ELSE 5 END, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['CareRoutines'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'hygiene.products': {
+    sql: `SELECT x.Key AS key, x.Name, x.Kind, x.Brand, x.OpenedOn, x.ReplaceOn, x.Price, x.Store, x.Notes, x.CreatedAt
+      FROM CareProducts x
+      WHERE x.TrashedAt IS NULL ORDER BY x.ReplaceOn IS NULL, x.ReplaceOn, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['CareProducts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'hygiene.visits': {
+    sql: `SELECT x.Key AS key, x.Kind, x.Place, x.VisitAt, x.Cost, x.Tip, x.EveryWeeks, x.Notes, x.CreatedAt
+      FROM GroomingVisits x
+      WHERE x.TrashedAt IS NULL ORDER BY x.VisitAt DESC LIMIT 5000`,
+    tables: ['GroomingVisits'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Mental (Health, Round 3).
+  'mental.coping': {
+    sql: `SELECT x.Key AS key, x.Name, x.Kind, x.Steps, x.Helps, x.CreatedAt
+      FROM CopingTools x
+      WHERE x.TrashedAt IS NULL ORDER BY CASE x.Kind WHEN 'Warning sign' THEN 0 WHEN 'Calming' THEN 1 WHEN 'Movement' THEN 2 WHEN 'Grounding' THEN 3 WHEN 'Distraction' THEN 4 WHEN 'Safe place' THEN 5 WHEN 'Reach out' THEN 6 WHEN 'Professional' THEN 7 ELSE 8 END, x.Helps DESC LIMIT 5000`,
+    tables: ['CopingTools'],
+    bind: () => [],
+    shape: 'rows',
+  },
 };
 
 // Round 3 modules that show part of another module's rows (Sides shows Recipes' sides): the
@@ -4912,6 +4965,11 @@ const NARROWED = {
   'sides.recipes': narrowed('recipes.list', "r.MealType = 'Side'"),
   'snacks.recipes': narrowed('recipes.list', "r.MealType IN ('Snack', 'Dessert')"),
   'beverages.recipes': narrowed('recipes.list', "r.MealType = 'Beverage'"),
+  'dental.doctors': narrowed('medical.doctors', "d.Specialty IN ('Dentist', 'Orthodontist')"),
+  'dental.appointments': narrowed('medical.appointments', "a.AppointmentType = 'Dental Cleaning' OR dr.Specialty IN ('Dentist', 'Orthodontist')"),
+  'mental.doctors': narrowed('medical.doctors', "d.Specialty IN ('Therapist', 'Psychiatrist')"),
+  'mental.appointments': narrowed('medical.appointments', "a.AppointmentType = 'Therapy' OR dr.Specialty IN ('Therapist', 'Psychiatrist')"),
+  'mental.conditions': narrowed('medical.conditions', "c.ConditionType = 'Mental Health'"),
 };
 Object.assign(QUERIES, NARROWED);
 

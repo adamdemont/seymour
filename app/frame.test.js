@@ -805,7 +805,7 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
   assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
     // The spine, then the 11 groups A to Z (Round 3, December 17), each with its modules in the order Adam gave them.
     ['home', 'changed', 'search', 'follow', 'resume', 'network', 'jobs', 'schools', 'courses', 'games', 'books', 'watchlist', 'music', 'podcasts', 'sports', 'budget', 'credit', 'bills', 'freestuff', 'income', 'insurance', 'investments', 'liabilities', 'products', 'taxes',
-      'restaurants', 'groceries', 'nutrition', 'meals', 'sides', 'snacks', 'beverages', 'civic', 'documents', 'fitness', 'medical', 'pets', 'trips', 'places', 'weather', 'garden',
+      'restaurants', 'groceries', 'nutrition', 'meals', 'sides', 'snacks', 'beverages', 'civic', 'documents', 'dental', 'fitness', 'hygiene', 'medical', 'mental', 'pets', 'trips', 'places', 'weather', 'garden',
       'feeds', 'events', 'contacts', 'goals', 'journal', 'lists', 'notebook', 'tasks', 'devices', 'updates', 'websites', 'modules', 'settings']);
   assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
     ['CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'LOCAL', 'NATURE', 'PERSONAL', 'TECHNOLOGY']);
@@ -918,15 +918,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 48 of 48 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 51 of 51 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^48 of 48 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 48);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^51 of 51 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 51);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Feeds']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^47 of 48 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^50 of 51 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').check();
@@ -13579,6 +13579,7 @@ for (const m of ROUND3) test('Round 3 modules (December 17): ' + m.title + ', a 
     const rows = await lib(tab.query);
     assert.equal(rows.length, 1, `${m.id} ${tab.id}: one row`);
     for (const f of tab.fields) {
+      if (f.nocheck) continue; // another module's field, which keeps it its own way (a person's key)
       if (f.kind === 'datetime') { assert.equal(typeof rows[0][f.col], 'number', `${m.id} ${tab.id} ${f.col}`); continue; }
       const got = f.kind === 'ref' ? rows[0][f.as] : rows[0][f.col];
       assert.equal(f.kind === 'check' ? Boolean(got) : got, f.value, `${m.id} ${tab.id} ${f.col}`);

@@ -418,99 +418,6 @@
   ]
  },
  {
-  "id": "sides",
-  "title": "Sides",
-  "tabs": [
-   {
-    "id": "recipes",
-    "label": "Sides",
-    "add": "Add a side",
-    "query": "sides.recipes",
-    "fields": [
-     {
-      "col": "Name",
-      "label": "Name",
-      "kind": "text",
-      "value": "Sample name"
-     },
-     {
-      "col": "PrepMinutes",
-      "label": "Prep (minutes)",
-      "kind": "whole",
-      "value": 5000
-     }
-    ]
-   },
-   {
-    "id": "help",
-    "label": "Ideas",
-    "resources": 2
-   }
-  ]
- },
- {
-  "id": "snacks",
-  "title": "Snacks",
-  "tabs": [
-   {
-    "id": "recipes",
-    "label": "Snacks",
-    "add": "Add a snack",
-    "query": "snacks.recipes",
-    "fields": [
-     {
-      "col": "Name",
-      "label": "Name",
-      "kind": "text",
-      "value": "Sample name"
-     },
-     {
-      "col": "PrepMinutes",
-      "label": "Prep (minutes)",
-      "kind": "whole",
-      "value": 5000
-     }
-    ]
-   },
-   {
-    "id": "help",
-    "label": "Ideas",
-    "resources": 2
-   }
-  ]
- },
- {
-  "id": "beverages",
-  "title": "Beverages",
-  "tabs": [
-   {
-    "id": "recipes",
-    "label": "Drinks",
-    "add": "Add a drink",
-    "query": "beverages.recipes",
-    "fields": [
-     {
-      "col": "Name",
-      "label": "Name",
-      "kind": "text",
-      "value": "Sample name"
-     },
-     {
-      "col": "PrepMinutes",
-      "label": "Prep (minutes)",
-      "kind": "whole",
-      "value": 5000
-     }
-    ]
-   },
-   {
-    "id": "help",
-    "label": "Ideas",
-    "resources": 2
-   }
-  ]
- },
- {
   "id": "liabilities",
   "title": "Liabilities",
   "tabs": [
@@ -701,13 +608,15 @@
       "col": "Name",
       "label": "What you ate",
       "kind": "text",
-      "value": "Sample what you ate"
+      "value": "Sample what you ate",
+      "nocheck": true
      },
      {
       "col": "Calories",
       "label": "Calories",
       "kind": "whole",
-      "value": 10000
+      "value": 10000,
+      "nocheck": true
      },
      {
       "col": "ProteinGrams",
@@ -751,6 +660,445 @@
     "id": "help",
     "label": "Free help",
     "resources": 7
+   }
+  ]
+ },
+ {
+  "id": "sides",
+  "title": "Sides",
+  "tabs": [
+   {
+    "id": "recipes",
+    "label": "Sides",
+    "add": "Add a side",
+    "query": "sides.recipes",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name",
+      "nocheck": true
+     },
+     {
+      "col": "PrepMinutes",
+      "label": "Prep (minutes)",
+      "kind": "whole",
+      "value": 5000,
+      "nocheck": true
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Ideas",
+    "resources": 2
+   }
+  ]
+ },
+ {
+  "id": "snacks",
+  "title": "Snacks",
+  "tabs": [
+   {
+    "id": "recipes",
+    "label": "Snacks",
+    "add": "Add a snack",
+    "query": "snacks.recipes",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name",
+      "nocheck": true
+     },
+     {
+      "col": "PrepMinutes",
+      "label": "Prep (minutes)",
+      "kind": "whole",
+      "value": 5000,
+      "nocheck": true
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Ideas",
+    "resources": 2
+   }
+  ]
+ },
+ {
+  "id": "beverages",
+  "title": "Beverages",
+  "tabs": [
+   {
+    "id": "recipes",
+    "label": "Drinks",
+    "add": "Add a drink",
+    "query": "beverages.recipes",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name",
+      "nocheck": true
+     },
+     {
+      "col": "PrepMinutes",
+      "label": "Prep (minutes)",
+      "kind": "whole",
+      "value": 5000,
+      "nocheck": true
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Ideas",
+    "resources": 2
+   }
+  ]
+ },
+ {
+  "id": "dental",
+  "title": "Dental",
+  "tabs": [
+   {
+    "id": "doctors",
+    "label": "Dentists",
+    "add": "Add a dentist",
+    "query": "dental.doctors",
+    "fields": [
+     {
+      "col": "PersonID",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample Provider",
+      "nocheck": true
+     }
+    ]
+   },
+   {
+    "id": "appointments",
+    "label": "Visits",
+    "add": "Add a visit",
+    "query": "dental.appointments",
+    "fields": [
+     {
+      "col": "ScheduledAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30",
+      "nocheck": true
+     }
+    ]
+   },
+   {
+    "id": "treatments",
+    "label": "Treatments",
+    "add": "Add a treatment",
+    "query": "dental.treatments",
+    "fields": [
+     {
+      "col": "Procedure",
+      "label": "Treatment",
+      "kind": "choice",
+      "value": "Cleaning"
+     },
+     {
+      "col": "Tooth",
+      "label": "Tooth or area",
+      "kind": "text",
+      "value": "Sample tooth or area"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "Scheduled"
+     },
+     {
+      "col": "PlannedOn",
+      "label": "Planned for",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "DoneOn",
+      "label": "Done on",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Cost",
+      "label": "Cost, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "InsurancePays",
+      "label": "Insurance pays, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Low-cost care",
+    "resources": 5
+   }
+  ]
+ },
+ {
+  "id": "hygiene",
+  "title": "Hygiene",
+  "tabs": [
+   {
+    "id": "routines",
+    "label": "Routines",
+    "add": "Add a routine",
+    "query": "hygiene.routines",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Routine",
+      "kind": "text",
+      "value": "Sample routine"
+     },
+     {
+      "col": "TimeOfDay",
+      "label": "When",
+      "kind": "choice",
+      "value": "Evening"
+     },
+     {
+      "col": "Steps",
+      "label": "Steps",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "LastDoneOn",
+      "label": "Last done",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "products",
+    "label": "Products",
+    "add": "Add a product",
+    "query": "hygiene.products",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Product",
+      "kind": "text",
+      "value": "Sample product"
+     },
+     {
+      "col": "Kind",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Toothpaste"
+     },
+     {
+      "col": "Brand",
+      "label": "Brand",
+      "kind": "text",
+      "value": "Sample brand"
+     },
+     {
+      "col": "OpenedOn",
+      "label": "Opened on",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "ReplaceOn",
+      "label": "Replace by",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Price",
+      "label": "Price, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "Store",
+      "label": "Where you buy it",
+      "kind": "text",
+      "value": "Sample where you buy it"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "visits",
+    "label": "Grooming",
+    "add": "Add a visit",
+    "query": "hygiene.visits",
+    "fields": [
+     {
+      "col": "Kind",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Barber"
+     },
+     {
+      "col": "Place",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "VisitAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30"
+     },
+     {
+      "col": "Cost",
+      "label": "Cost, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "Tip",
+      "label": "Tip, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "EveryWeeks",
+      "label": "Every how many weeks",
+      "kind": "whole",
+      "value": 26
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free help",
+    "resources": 5
+   }
+  ]
+ },
+ {
+  "id": "mental",
+  "title": "Mental",
+  "tabs": [
+   {
+    "id": "help",
+    "label": "Get help now",
+    "resources": 7
+   },
+   {
+    "id": "coping",
+    "label": "Coping plan",
+    "add": "Add to your plan",
+    "query": "mental.coping",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "What helps",
+      "kind": "text",
+      "value": "Sample what helps"
+     },
+     {
+      "col": "Kind",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Warning sign"
+     },
+     {
+      "col": "Steps",
+      "label": "How",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "Helps",
+      "label": "How much it helps",
+      "kind": "whole",
+      "value": 3
+     }
+    ]
+   },
+   {
+    "id": "doctors",
+    "label": "Therapists",
+    "add": "Add a therapist",
+    "query": "mental.doctors",
+    "fields": [
+     {
+      "col": "PersonID",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample Provider",
+      "nocheck": true
+     }
+    ]
+   },
+   {
+    "id": "appointments",
+    "label": "Sessions",
+    "add": "Add a session",
+    "query": "mental.appointments",
+    "fields": [
+     {
+      "col": "ScheduledAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30",
+      "nocheck": true
+     }
+    ]
+   },
+   {
+    "id": "conditions",
+    "label": "Conditions",
+    "add": "Add a condition",
+    "query": "mental.conditions",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name",
+      "nocheck": true
+     }
+    ]
    }
   ]
  }

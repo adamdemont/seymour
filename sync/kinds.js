@@ -32,6 +32,11 @@ const TABLES = {
   PayStubs: 'tasks',
   LoanTerms: 'tasks',
   NutritionTargets: 'tasks',
+  DentalTreatments: 'tasks',
+  CareRoutines: 'tasks',
+  CareProducts: 'tasks',
+  GroomingVisits: 'tasks',
+  CopingTools: 'tasks',
   UpNext: 'reading',
 };
 /** Your reading: what's read, played or watched, favorites and Done, and where you are. */

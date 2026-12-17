@@ -812,3 +812,9 @@ since option lists are checked by the app, not the database.
 - Snacks (Food, Round 3, December 17): no new tables.
 
 - Beverages (Food, Round 3, December 17): no new tables.
+
+- Dental (Health, Round 3, December 17): `DentalTreatments` (A dental treatment planned or done: which, the tooth, status, dates, cost and what insurance pays (Seymour’s own until commons has one)).
+
+- Hygiene (Health, Round 3, December 17): `CareRoutines` (A personal care routine (skin, hair, teeth, nails, shaving): when, its steps, and when you last did it (Seymour’s own until commons has one)); `CareProducts` (A personal care product you use: kind, brand, when opened, when to replace it, price and where you buy it (Seymour’s own until commons has one)); `GroomingVisits` (A grooming visit: haircut, barber, nails and more, where, when, cost and tip, and how often (Seymour’s own until commons has one)).
+
+- Mental (Health, Round 3, December 17): `CopingTools` (Something that helps you through a hard time, in a personal coping and safety plan: warning signs, calming steps, people and lines to reach (Seymour’s own until commons has one)).

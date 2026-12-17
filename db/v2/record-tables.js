@@ -363,4 +363,19 @@ export const TABLES = {
   NutritionTargets: { name: 'Nutrient', fields: {
     Nutrient: C(['Calories', 'Protein', 'Carbohydrates', 'Fat', 'Fiber', 'Sugar', 'Sodium'], { required: true }), Direction: C(['At least', 'At most', 'About'], { required: true }), Amount: { ...N(0, 100000), required: true }, Notes: L(1000),
   } },
+  DentalTreatments: { name: 'Procedure', fields: {
+    Procedure: C(['Cleaning', 'Filling', 'Crown', 'Root canal', 'Extraction', 'Implant', 'Bridge', 'Dentures', 'Braces', 'Aligners', 'Night guard', 'Whitening', 'X-rays', 'Deep cleaning', 'Other'], { required: true }), Tooth: T(60), Status: C(['Planned', 'Scheduled', 'Done', 'Declined'], { required: true }), PlannedOn: D, DoneOn: D, Cost: M, InsurancePays: M, Notes: L(2000),
+  } },
+  CareRoutines: { name: 'Name', fields: {
+    Name: T(200, { required: true }), TimeOfDay: C(['Morning', 'Evening', 'Daily', 'Weekly', 'Monthly', 'As needed'], { required: true }), Steps: L(2000), LastDoneOn: D, Notes: L(1000),
+  } },
+  CareProducts: { name: 'Name', fields: {
+    Name: T(200, { required: true }), Kind: C(['Toothpaste', 'Toothbrush', 'Floss', 'Mouthwash', 'Shampoo', 'Conditioner', 'Soap', 'Body wash', 'Deodorant', 'Lotion', 'Sunscreen', 'Skin care', 'Razor', 'Hair care', 'Nail care', 'Makeup', 'Other'], { required: true }), Brand: T(120), OpenedOn: D, ReplaceOn: D, Price: M, Store: T(120), Notes: L(1000),
+  } },
+  GroomingVisits: { name: 'Kind', fields: {
+    Kind: C(['Haircut', 'Barber', 'Color', 'Nails', 'Brows', 'Waxing', 'Massage', 'Facial', 'Other'], { required: true }), Place: T(200), VisitAt: { ...DT, required: true }, Cost: M, Tip: M, EveryWeeks: W(1, 52), Notes: L(1000),
+  } },
+  CopingTools: { name: 'Name', fields: {
+    Name: T(200, { required: true }), Kind: C(['Warning sign', 'Calming', 'Movement', 'Distraction', 'Grounding', 'Reach out', 'Professional', 'Safe place', 'Other'], { required: true }), Steps: L(2000), Helps: W(1, 5),
+  } },
 };

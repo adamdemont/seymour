@@ -35,7 +35,7 @@ function Resources() {
   );
 }
 
-const mealsTab = /** @type {import('../RecordsScreen.jsx').RecordTab} */ (MEALS.tabs.find((x) => x.id === 'log'));
+const mealsLog = /** @type {import('../RecordsScreen.jsx').RecordTab} */ (MEALS.tabs.find((x) => x.id === 'log'));
 
 const UNIT = /** @type {Record<string, string>} */ ({ Calories: '', Protein: 'g', Carbohydrates: 'g', Fat: 'g', Fiber: 'g', Sugar: 'g', Sodium: 'mg' });
 const COL = /** @type {Record<string, string>} */ ({ Calories: 'Calories', Protein: 'ProteinGrams', Carbohydrates: 'CarbGrams', Fat: 'FatGrams', Fiber: 'FiberGrams', Sugar: 'SugarGrams', Sodium: 'SodiumMg' });
@@ -90,10 +90,10 @@ export const NUTRITION = {
       text: (r) => r.Notes,
     },
     {
-      ...mealsTab,
+      ...mealsLog,
       query: 'food.log',
-      fields: [...mealsTab.fields, { col: 'ProteinGrams' }, { col: 'CarbGrams' }, { col: 'FatGrams' }, { col: 'FiberGrams' }, { col: 'SugarGrams' }, { col: 'SodiumMg' }],
-      meta: (r) => [...(mealsTab.meta?.(r) ?? []), (r.ProteinGrams ? t('frame.nutrition.m.ProteinGrams', { v: r.ProteinGrams }) : null), (r.CarbGrams ? t('frame.nutrition.m.CarbGrams', { v: r.CarbGrams }) : null), (r.FatGrams ? t('frame.nutrition.m.FatGrams', { v: r.FatGrams }) : null), (r.FiberGrams ? t('frame.nutrition.m.FiberGrams', { v: r.FiberGrams }) : null), (r.SugarGrams ? t('frame.nutrition.m.SugarGrams', { v: r.SugarGrams }) : null), (r.SodiumMg ? t('frame.nutrition.m.SodiumMg', { v: r.SodiumMg }) : null)],
+      fields: [...mealsLog.fields, { col: 'ProteinGrams' }, { col: 'CarbGrams' }, { col: 'FatGrams' }, { col: 'FiberGrams' }, { col: 'SugarGrams' }, { col: 'SodiumMg' }],
+      meta: (r) => [...(mealsLog.meta?.(r) ?? []), (r.ProteinGrams ? t('frame.nutrition.m.ProteinGrams', { v: r.ProteinGrams }) : null), (r.CarbGrams ? t('frame.nutrition.m.CarbGrams', { v: r.CarbGrams }) : null), (r.FatGrams ? t('frame.nutrition.m.FatGrams', { v: r.FatGrams }) : null), (r.FiberGrams ? t('frame.nutrition.m.FiberGrams', { v: r.FiberGrams }) : null), (r.SugarGrams ? t('frame.nutrition.m.SugarGrams', { v: r.SugarGrams }) : null), (r.SodiumMg ? t('frame.nutrition.m.SodiumMg', { v: r.SodiumMg }) : null)],
     },
     {
       id: 'help', table: 'NutritionTargets', query: 'nutrition.targets', icon: 'info', fields: [], title: () => '', noTable: true, noImport: true,

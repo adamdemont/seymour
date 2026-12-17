@@ -3930,4 +3930,86 @@ CREATE TABLE IF NOT EXISTS NutritionTargets (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
-PRAGMA user_version = 39;
+-- A dental treatment planned or done: which, the tooth, status, dates, cost and what insurance
+-- pays (Seymour’s own until commons has one).
+CREATE TABLE IF NOT EXISTS DentalTreatments (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Procedure TEXT NOT NULL DEFAULT 'Filling' CHECK (Procedure IN ('Cleaning', 'Filling', 'Crown', 'Root canal', 'Extraction', 'Implant', 'Bridge', 'Dentures', 'Braces', 'Aligners', 'Night guard', 'Whitening', 'X-rays', 'Deep cleaning', 'Other')),
+  Tooth TEXT CHECK (Tooth IS NULL OR length(Tooth) <= 60),
+  Status TEXT NOT NULL DEFAULT 'Planned' CHECK (Status IN ('Planned', 'Scheduled', 'Done', 'Declined')),
+  PlannedOn TEXT CHECK (PlannedOn IS NULL OR PlannedOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  DoneOn TEXT CHECK (DoneOn IS NULL OR DoneOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Cost REAL CHECK (Cost IS NULL OR Cost >= 0),
+  InsurancePays REAL CHECK (InsurancePays IS NULL OR InsurancePays >= 0),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 2000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A personal care routine (skin, hair, teeth, nails, shaving): when, its steps, and when you last
+-- did it (Seymour’s own until commons has one).
+CREATE TABLE IF NOT EXISTS CareRoutines (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  TimeOfDay TEXT NOT NULL DEFAULT 'Morning' CHECK (TimeOfDay IN ('Morning', 'Evening', 'Daily', 'Weekly', 'Monthly', 'As needed')),
+  Steps TEXT CHECK (Steps IS NULL OR length(Steps) <= 2000),
+  LastDoneOn TEXT CHECK (LastDoneOn IS NULL OR LastDoneOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A personal care product you use: kind, brand, when opened, when to replace it, price and where
+-- you buy it (Seymour’s own until commons has one).
+CREATE TABLE IF NOT EXISTS CareProducts (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  Kind TEXT NOT NULL DEFAULT 'Skin care' CHECK (Kind IN ('Toothpaste', 'Toothbrush', 'Floss', 'Mouthwash', 'Shampoo', 'Conditioner', 'Soap', 'Body wash', 'Deodorant', 'Lotion', 'Sunscreen', 'Skin care', 'Razor', 'Hair care', 'Nail care', 'Makeup', 'Other')),
+  Brand TEXT CHECK (Brand IS NULL OR length(Brand) <= 120),
+  OpenedOn TEXT CHECK (OpenedOn IS NULL OR OpenedOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  ReplaceOn TEXT CHECK (ReplaceOn IS NULL OR ReplaceOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Price REAL CHECK (Price IS NULL OR Price >= 0),
+  Store TEXT CHECK (Store IS NULL OR length(Store) <= 120),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A grooming visit: haircut, barber, nails and more, where, when, cost and tip, and how often
+-- (Seymour’s own until commons has one).
+CREATE TABLE IF NOT EXISTS GroomingVisits (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Kind TEXT NOT NULL DEFAULT 'Haircut' CHECK (Kind IN ('Haircut', 'Barber', 'Color', 'Nails', 'Brows', 'Waxing', 'Massage', 'Facial', 'Other')),
+  Place TEXT CHECK (Place IS NULL OR length(Place) <= 200),
+  VisitAt INTEGER NOT NULL,
+  Cost REAL CHECK (Cost IS NULL OR Cost >= 0),
+  Tip REAL CHECK (Tip IS NULL OR Tip >= 0),
+  EveryWeeks INTEGER CHECK (EveryWeeks IS NULL OR EveryWeeks BETWEEN 1 AND 52),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- Something that helps you through a hard time, in a personal coping and safety plan: warning
+-- signs, calming steps, people and lines to reach (Seymour’s own until commons has one).
+CREATE TABLE IF NOT EXISTS CopingTools (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  Kind TEXT NOT NULL DEFAULT 'Calming' CHECK (Kind IN ('Warning sign', 'Calming', 'Movement', 'Distraction', 'Grounding', 'Reach out', 'Professional', 'Safe place', 'Other')),
+  Steps TEXT CHECK (Steps IS NULL OR length(Steps) <= 2000),
+  Helps INTEGER CHECK (Helps IS NULL OR Helps BETWEEN 1 AND 5),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+PRAGMA user_version = 40;

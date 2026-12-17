@@ -29,7 +29,7 @@ function Resources() {
   );
 }
 
-const recipesTab = /** @type {import('../RecordsScreen.jsx').RecordTab} */ (RECIPES.tabs.find((x) => x.id === 'recipes'));
+const recipesRecipes = /** @type {import('../RecordsScreen.jsx').RecordTab} */ (RECIPES.tabs.find((x) => x.id === 'recipes'));
 
 /** @type {RecordModule} */
 export const SNACKS = {
@@ -37,9 +37,9 @@ export const SNACKS = {
   sub: (all) => (all.recipes.length ? t('frame.snacks.sub', { n: all.recipes.length }) : t('frame.snacks.subEmpty')),
   tabs: [
     {
-      ...recipesTab,
+      ...recipesRecipes,
       query: 'snacks.recipes',
-      defaults: (rows, picks) => ({ ...recipesTab.defaults?.(rows, picks), MealType: 'Snack' }),
+      defaults: (rows, picks) => ({ ...recipesRecipes.defaults?.(rows, picks), MealType: 'Snack' }),
     },
     {
       id: 'help', table: 'Recipes', query: 'snacks.recipes', icon: 'info', fields: [], title: () => '', noTable: true, noImport: true,
