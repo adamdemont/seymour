@@ -48,6 +48,11 @@ export const WANT = /** @type {Record<string, string>} */ ({
   pie: 'chart-pie', calculator: 'calculator', laptop: 'laptop', link: 'link', note: 'sticky-note', pushpin: 'pin',
   disc: 'disc-3', music: 'headphones', medal: 'medal', ticket: 'ticket', luggage: 'luggage', takeoff: 'plane-takeoff',
   landing: 'plane-landing', backpack: 'backpack', booking: 'tickets-plane',
+  // Round 3 modules (December 17)
+  salad: 'salad', cookie: 'cookie', 'cup-soda': 'cup-soda', brain: 'brain', smile: 'face-slightly-smiling', bird: 'bird', tree: 'tree-pine', microscope: 'microscope',
+  gavel: 'gavel', institution: 'building-complex', scroll: 'scroll-text', attractions: 'ferris-wheel', monitor: 'monitor', 'app-window': 'app-window',
+  library: 'library', laugh: 'face-grinning', clapperboard: 'clapperboard', bath: 'bath', sparkles: 'sparkles', fungi: 'umbrella', castle: 'castle',
+  'mic-vocal': 'mic-vocal', theater: 'theater', handshake: 'heart-handshake', mountain: 'mountain', cpu: 'cpu',
 });
 
 /** The module's text. @param {Record<string, [string, Record<string, string>][]>} nodes @param {string} license */

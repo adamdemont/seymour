@@ -802,3 +802,13 @@ since option lists are checked by the app, not the database.
 - Free Stuff (Finances, Round 3, December 17): `FreeOpportunities` (Something free you could get: money owed to you, a settlement, a help program, a giveaway, sweepstakes, contest, sample, rebate or birthday freebie, with its link, worth, how often you can enter, deadline and who can (Seymour’s own until commons has one)); `FreeWins` (Something you won or got free: when, its worth, and the tax form to expect (Seymour’s own until commons has one)).
 
 - Income (Finances, Round 3, December 17): `IncomeSources` (Where money comes from: a job, gig, benefits, pension, rent or interest, with its usual amount, how often, and its tax form (Seymour’s own until commons has one)); `PayStubs` (A pay stub: gross, taxes and deductions withheld, and take-home (Seymour’s own until commons has one)).
+
+- Liabilities (Finances, Round 3, December 17): `LoanTerms` (What a debt costs: its kind, balance and when, minimum payment and due day, what was borrowed over what term, and the servicer (Seymour’s own until commons has one; the account itself is Accounts)).
+
+- Nutrition (Food, Round 3, December 17): `NutritionTargets` (A daily nutrition target: which nutrient, at least, at most or about, and how much (Seymour’s own until commons has one)).
+
+- Sides (Food, Round 3, December 17): no new tables.
+
+- Snacks (Food, Round 3, December 17): no new tables.
+
+- Beverages (Food, Round 3, December 17): no new tables.

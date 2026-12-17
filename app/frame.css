@@ -1944,6 +1944,25 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-resume__grouphead h2 { margin: 0; font-size: 1.05rem; }
 .fr-resume__hint { color: var(--ink-2); }
 
+/* Payoff plan and credit card use (Liabilities, Round 3, December 17). */
+.fr-payoff { display: grid; gap: 14px; max-width: 900px; }
+.fr-payoff__lead { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.fr-payoff__extra { max-width: 280px; }
+.fr-payoff__plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.fr-payoff__plan { padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.fr-payoff__plan h2 { margin: 0 0 4px; font-size: 1rem; }
+.fr-payoff__plan p { margin: 0 0 8px; }
+.fr-payoff__when { font-weight: 600; }
+.fr-payoff__never { color: var(--danger); font-weight: 600; }
+.fr-payoff__order { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+
+/* Nutrition today (Round 3, December 17): each target with a bar for how far along. */
+.fr-nutri__row { grid-template-columns: minmax(8rem, 1fr) auto minmax(80px, 160px) auto; align-items: center; }
+.fr-nutri__bar { display: block; height: 8px; border-radius: var(--radius-full); background: var(--rule); overflow: hidden; }
+.fr-nutri__bar > span { display: block; height: 100%; background: var(--ok); border-radius: inherit; }
+.fr-nutri__bar.is-over > span { background: var(--warn); }
+@media (max-width: 640px) { .fr-nutri__row { grid-template-columns: minmax(0, 1fr) auto; } .fr-nutri__bar { grid-column: 1 / -1; } }
+
 /* Free help lists (Round 3, December 17): official places, each opening in a new tab. */
 .fr-r3res .fr-resume__row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .fr-r3res__name { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent-text); text-decoration: underline; text-underline-offset: 0.15em; }

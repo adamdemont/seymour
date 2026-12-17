@@ -199,6 +199,7 @@ export const TABLES = {
   FoodLog: { name: 'Name', fields: {
     RecipeID: R('Recipes'), Name: T(200, { required: true }), MealType: C(['Breakfast', 'Lunch', 'Dinner', 'Snack']), EatenAt: { ...DT, required: true },
     Servings: { ...N(0, 100), required: true }, Calories: W(0, 20000), Notes: L(1000),
+    ProteinGrams: N(0, 2000), CarbGrams: N(0, 2000), FatGrams: N(0, 2000), FiberGrams: N(0, 500), SugarGrams: N(0, 2000), SodiumMg: N(0, 100000),
   } },
   // Budget and Taxes (Finances): spending is negative, like a bank shows it.
   Accounts: { name: 'Name', fields: {
@@ -355,5 +356,11 @@ export const TABLES = {
   } },
   PayStubs: { name: 'PayDate', fields: {
     IncomeSourceID: R('IncomeSources', { required: true }), PayDate: { ...D, required: true }, Gross: { ...M, required: true }, FederalTax: M, StateTax: M, OasdiTax: M, Medicare: M, Retirement: M, OtherDeductions: M, Net: { ...M, required: true }, Hours: N(0, 400),
+  } },
+  LoanTerms: { name: 'LoanType', fields: {
+    AccountID: R('Accounts', { required: true }), LoanType: C(['Mortgage', 'Auto', 'Student', 'Personal', 'Medical', 'Credit card', 'Buy now, pay later', 'Other'], { required: true }), Balance: { ...M, required: true }, BalanceDate: D, MinimumPayment: M, DueDay: W(1, 31), OriginalAmount: M, TermMonths: W(1, 480), StartDate: P, Servicer: T(120), Notes: L(2000),
+  } },
+  NutritionTargets: { name: 'Nutrient', fields: {
+    Nutrient: C(['Calories', 'Protein', 'Carbohydrates', 'Fat', 'Fiber', 'Sugar', 'Sodium'], { required: true }), Direction: C(['At least', 'At most', 'About'], { required: true }), Amount: { ...N(0, 100000), required: true }, Notes: L(1000),
   } },
 };

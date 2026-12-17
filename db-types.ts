@@ -1062,6 +1062,12 @@ export interface FoodLogRow {
   Notes: string | null;
   /** Links to Foods. */
   FoodID: number | null;
+  ProteinGrams: number | null;
+  CarbGrams: number | null;
+  FatGrams: number | null;
+  FiberGrams: number | null;
+  SugarGrams: number | null;
+  SodiumMg: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1990,6 +1996,30 @@ export interface ListsRow {
   UpdatedAt: number;
 }
 
+/** LoanTerms. */
+export interface LoanTermsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  AccountID: number;
+  LoanType: string;
+  Balance: number;
+  BalanceDate: string | null;
+  MinimumPayment: number | null;
+  DueDay: number | null;
+  OriginalAmount: number | null;
+  TermMonths: number | null;
+  StartDate: string | null;
+  Servicer: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Logs. Application events and errors. Cleanup skips rows whose Action is "Fix Required" or "Escalate". */
 export interface LogsRow {
   ID: number;
@@ -2249,6 +2279,23 @@ export interface NotesRow {
   IsPinned: number;
   /** 0 or 1. */
   IsArchived: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** NutritionTargets. */
+export interface NutritionTargetsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Nutrient: string;
+  Direction: string;
+  Amount: number;
+  Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -4760,6 +4807,7 @@ export interface Tables {
   JournalTags: JournalTagsRow;
   ListItems: ListItemsRow;
   Lists: ListsRow;
+  LoanTerms: LoanTermsRow;
   Logs: LogsRow;
   MaintenanceLogs: MaintenanceLogsRow;
   MaintenanceSchedules: MaintenanceSchedulesRow;
@@ -4771,6 +4819,7 @@ export interface Tables {
   MovieDetails: MovieDetailsRow;
   MutedWords: MutedWordsRow;
   Notes: NotesRow;
+  NutritionTargets: NutritionTargetsRow;
   Occasions: OccasionsRow;
   OdometerReadings: OdometerReadingsRow;
   OfflineCopies: OfflineCopiesRow;

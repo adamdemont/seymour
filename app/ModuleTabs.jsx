@@ -1,6 +1,7 @@
 // A module's tabs (modules redesign, December 15; prototype): plain nouns, each its own
 // address (/<module>/<tab>), and About last, which opens the module's page in Modules.
 
+import { useEffect, useRef } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { href } from './router.js';
 import { ViewSwitch } from './EditTable.jsx';
@@ -14,8 +15,17 @@ import { ViewSwitch } from './EditTable.jsx';
  *   view?: { value: 'list' | 'table', onChange: (v: 'list' | 'table') => void }, about?: boolean }} props
  */
 export function ModuleTabs({ base, module, tabs, current, label, view, about = true }) {
+  // On a narrow screen the strip scrolls: keep the open tab in sight (Round 3, December 17).
+  const ref = useRef(/** @type {HTMLElement | null} */ (null));
+  useEffect(() => {
+    const on = /** @type {HTMLElement | null | undefined} */ (ref.current?.querySelector('.is-on'));
+    const strip = ref.current;
+    if (!on || !strip || strip.scrollWidth <= strip.clientWidth) return;
+    const left = on.offsetLeft - strip.offsetLeft, right = left + on.offsetWidth;
+    if (left < strip.scrollLeft || right > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = Math.max(0, left - 24);
+  }, [current]);
   const nav = (
-    <nav class="fr-modtabs" aria-label={label}>
+    <nav class="fr-modtabs" aria-label={label} ref={ref}>
       {tabs.map((x, i) => (
         <a key={x.id} class={`fr-modtabs__tab ${current === x.id ? 'is-on' : ''}`} href={href(x.to ?? (i === 0 ? base : `${base}/${encodeURIComponent(x.id)}`))}
           aria-current={current === x.id ? 'page' : undefined} {...(x.extra ?? {})}>

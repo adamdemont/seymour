@@ -30,6 +30,8 @@ const TABLES = {
   FreeWins: 'tasks',
   IncomeSources: 'tasks',
   PayStubs: 'tasks',
+  LoanTerms: 'tasks',
+  NutritionTargets: 'tasks',
   UpNext: 'reading',
 };
 /** Your reading: what's read, played or watched, favorites and Done, and where you are. */

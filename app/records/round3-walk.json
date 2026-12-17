@@ -416,5 +416,342 @@
     ]
    }
   ]
+ },
+ {
+  "id": "sides",
+  "title": "Sides",
+  "tabs": [
+   {
+    "id": "recipes",
+    "label": "Sides",
+    "add": "Add a side",
+    "query": "sides.recipes",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "PrepMinutes",
+      "label": "Prep (minutes)",
+      "kind": "whole",
+      "value": 5000
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Ideas",
+    "resources": 2
+   }
+  ]
+ },
+ {
+  "id": "snacks",
+  "title": "Snacks",
+  "tabs": [
+   {
+    "id": "recipes",
+    "label": "Snacks",
+    "add": "Add a snack",
+    "query": "snacks.recipes",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "PrepMinutes",
+      "label": "Prep (minutes)",
+      "kind": "whole",
+      "value": 5000
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Ideas",
+    "resources": 2
+   }
+  ]
+ },
+ {
+  "id": "beverages",
+  "title": "Beverages",
+  "tabs": [
+   {
+    "id": "recipes",
+    "label": "Drinks",
+    "add": "Add a drink",
+    "query": "beverages.recipes",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "PrepMinutes",
+      "label": "Prep (minutes)",
+      "kind": "whole",
+      "value": 5000
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Ideas",
+    "resources": 2
+   }
+  ]
+ },
+ {
+  "id": "nutrition",
+  "title": "Nutrition",
+  "tabs": [
+   {
+    "id": "today",
+    "label": "Today",
+    "view": true
+   },
+   {
+    "id": "targets",
+    "label": "Targets",
+    "add": "Add a target",
+    "query": "nutrition.targets",
+    "fields": [
+     {
+      "col": "Nutrient",
+      "label": "Nutrient",
+      "kind": "choice",
+      "value": "Protein"
+     },
+     {
+      "col": "Direction",
+      "label": "Aim for",
+      "kind": "choice",
+      "value": "At least"
+     },
+     {
+      "col": "Amount",
+      "label": "Amount a day",
+      "kind": "number",
+      "value": 50000
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "log",
+    "label": "Log",
+    "add": "Log a meal",
+    "query": "food.log",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "What you ate",
+      "kind": "text",
+      "value": "Sample what you ate"
+     },
+     {
+      "col": "Calories",
+      "label": "Calories",
+      "kind": "whole",
+      "value": 10000
+     },
+     {
+      "col": "ProteinGrams",
+      "label": "Protein, g",
+      "kind": "number",
+      "value": 1000
+     },
+     {
+      "col": "CarbGrams",
+      "label": "Carbohydrates, g",
+      "kind": "number",
+      "value": 1000
+     },
+     {
+      "col": "FatGrams",
+      "label": "Fat, g",
+      "kind": "number",
+      "value": 1000
+     },
+     {
+      "col": "FiberGrams",
+      "label": "Fiber, g",
+      "kind": "number",
+      "value": 250
+     },
+     {
+      "col": "SugarGrams",
+      "label": "Sugar, g",
+      "kind": "number",
+      "value": 1000
+     },
+     {
+      "col": "SodiumMg",
+      "label": "Sodium, mg",
+      "kind": "number",
+      "value": 50000
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free help",
+    "resources": 7
+   }
+  ]
+ },
+ {
+  "id": "liabilities",
+  "title": "Liabilities",
+  "tabs": [
+   {
+    "id": "debts",
+    "label": "Debts",
+    "add": "Add a debt",
+    "query": "liabilities.debts",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "AccountType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Loan"
+     },
+     {
+      "col": "LastFour",
+      "label": "Last four",
+      "kind": "last4",
+      "value": "4321"
+     },
+     {
+      "col": "InterestRate",
+      "label": "APR, %",
+      "kind": "number",
+      "value": 50
+     },
+     {
+      "col": "CreditLimit",
+      "label": "Credit limit, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "terms",
+    "label": "Terms",
+    "add": "Add a balance",
+    "query": "liabilities.terms",
+    "fields": [
+     {
+      "col": "AccountID",
+      "label": "Debt",
+      "kind": "ref",
+      "value": "Sample accounts",
+      "as": "AccountName"
+     },
+     {
+      "col": "LoanType",
+      "label": "Kind of debt",
+      "kind": "choice",
+      "value": "Mortgage"
+     },
+     {
+      "col": "Balance",
+      "label": "Balance, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "BalanceDate",
+      "label": "As of",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "MinimumPayment",
+      "label": "Minimum payment, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "DueDay",
+      "label": "Due day of the month",
+      "kind": "whole",
+      "value": 16
+     },
+     {
+      "col": "OriginalAmount",
+      "label": "Borrowed, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "TermMonths",
+      "label": "Term, months",
+      "kind": "whole",
+      "value": 240
+     },
+     {
+      "col": "StartDate",
+      "label": "Started",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "Servicer",
+      "label": "Servicer",
+      "kind": "text",
+      "value": "Sample servicer"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "payoff",
+    "label": "Payoff plan",
+    "view": true
+   },
+   {
+    "id": "cards",
+    "label": "Credit cards",
+    "view": true
+   },
+   {
+    "id": "help",
+    "label": "Free help",
+    "resources": 5
+   }
+  ]
  }
 ]

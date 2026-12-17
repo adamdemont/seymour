@@ -458,6 +458,8 @@ export const QUERIES = {
         UNION ALL SELECT 'Appliances', Key, ApplianceType, NULL, TrashedAt, 0 FROM Appliances WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Belongings', Key, Name, NULL, TrashedAt, 0 FROM Belongings WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Pets', Key, Name, NULL, TrashedAt, 0 FROM Pets WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'NutritionTargets', Key, Nutrient, NULL, TrashedAt, 0 FROM NutritionTargets WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'LoanTerms', Key, LoanType, NULL, TrashedAt, 0 FROM LoanTerms WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'PayStubs', Key, PayDate, NULL, TrashedAt, 0 FROM PayStubs WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'IncomeSources', Key, Name, NULL, TrashedAt, 0 FROM IncomeSources WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'FreeWins', Key, Prize, NULL, TrashedAt, 0 FROM FreeWins WHERE TrashedAt IS NOT NULL
@@ -566,6 +568,8 @@ export const QUERIES = {
         UNION ALL SELECT 6, 'VehicleRegistrations', Key FROM VehicleRegistrations WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'ServiceReminders', Key FROM ServiceReminders WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Vehicles', Key FROM Vehicles WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'NutritionTargets', Key FROM NutritionTargets WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'LoanTerms', Key FROM LoanTerms WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'PayStubs', Key FROM PayStubs WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'IncomeSources', Key FROM IncomeSources WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'FreeWins', Key FROM FreeWins WHERE TrashedAt < ?1
@@ -3492,7 +3496,8 @@ export const QUERIES = {
     shape: 'rows',
   },
   'food.log': {
-    sql: `SELECT f.Key AS key, r.Key AS RecipeID, r.Name AS RecipeName, f.Name, f.MealType, f.EatenAt, f.Servings, f.Calories, f.Notes
+    sql: `SELECT f.Key AS key, r.Key AS RecipeID, r.Name AS RecipeName, f.Name, f.MealType, f.EatenAt, f.Servings, f.Calories, f.Notes,
+        f.ProteinGrams, f.CarbGrams, f.FatGrams, f.FiberGrams, f.SugarGrams, f.SodiumMg
       FROM FoodLog f LEFT JOIN Recipes r ON r.ID = f.RecipeID AND r.TrashedAt IS NULL
       WHERE f.TrashedAt IS NULL AND f.PersonID IS NULL ORDER BY f.EatenAt DESC LIMIT 2000`,
     tables: ['FoodLog', 'Recipes'],
@@ -4858,7 +4863,57 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // Liabilities (Finances, Round 3).
+  'liabilities.debts': {
+    sql: `SELECT x.Key AS key, x.Name, x.AccountType, x.LastFour, x.InterestRate, x.CreditLimit, x.Notes, x.CreatedAt
+      FROM Accounts x
+      WHERE x.TrashedAt IS NULL AND (x.AccountType IN ('Credit Card', 'Loan', 'Mortgage') AND x.IsClosed = 0) ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'liabilities.terms': {
+    sql: `SELECT x.Key AS key, r_AccountID.Key AS AccountID, r_AccountID.Name AS AccountName, x.LoanType, x.Balance, x.BalanceDate, x.MinimumPayment, x.DueDay, x.OriginalAmount, x.TermMonths, x.StartDate, x.Servicer, x.Notes, x.CreatedAt
+      FROM LoanTerms x LEFT JOIN Accounts r_AccountID ON r_AccountID.ID = x.AccountID
+      WHERE x.TrashedAt IS NULL ORDER BY x.Balance DESC LIMIT 5000`,
+    tables: ['LoanTerms', 'Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.accountsNames': {
+    sql: `SELECT Key AS key, Name AS name FROM Accounts WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Nutrition (Food, Round 3).
+  'nutrition.targets': {
+    sql: `SELECT x.Key AS key, x.Nutrient, x.Direction, x.Amount, x.Notes, x.CreatedAt
+      FROM NutritionTargets x
+      WHERE x.TrashedAt IS NULL ORDER BY CASE x.Nutrient WHEN 'Calories' THEN 0 WHEN 'Protein' THEN 1 WHEN 'Carbohydrates' THEN 2 WHEN 'Fat' THEN 3 WHEN 'Fiber' THEN 4 WHEN 'Sugar' THEN 5 ELSE 6 END LIMIT 5000`,
+    tables: ['NutritionTargets'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Sides (Food, Round 3).
+  // Snacks (Food, Round 3).
+  // Beverages (Food, Round 3).
 };
+
+// Round 3 modules that show part of another module's rows (Sides shows Recipes' sides): the
+// other module's query, kept to these rows by one more condition on its own last WHERE.
+/** @param {string} base the other module's query @param {string} where */
+const narrowed = (base, where) => {
+  const q = QUERIES[/** @type {keyof typeof QUERIES} */ (base)], sql = /** @type {string} */ (q.sql), i = sql.lastIndexOf(' WHERE ');
+  return { ...q, sql: `${sql.slice(0, i)} WHERE (${where}) AND ${sql.slice(i + 7)}` };
+};
+/** @type {Record<string, typeof QUERIES[keyof typeof QUERIES]>} */
+const NARROWED = {
+  'sides.recipes': narrowed('recipes.list', "r.MealType = 'Side'"),
+  'snacks.recipes': narrowed('recipes.list', "r.MealType IN ('Snack', 'Dessert')"),
+  'beverages.recipes': narrowed('recipes.list', "r.MealType = 'Beverage'"),
+};
+Object.assign(QUERIES, NARROWED);
 
 // A category from the panel (?cat= in a section's address): the lists, and Mark all read,
 // keep to what's filed under it, its subcategories included (two levels: CategoryTree).

@@ -58,6 +58,11 @@ export const SECTIONS = [
   { id: 'credit', key: '' },
   { id: 'freestuff', key: '' },
   { id: 'income', key: '' },
+  { id: 'liabilities', key: '' },
+  { id: 'nutrition', key: '' },
+  { id: 'sides', key: '' },
+  { id: 'snacks', key: '' },
+  { id: 'beverages', key: '' },
   { id: 'articles', key: 'a', content: true, v2: 'Articles' },
   { id: 'events', key: 'e', content: true, v2: 'Events' },
   { id: 'forums', key: 'f', content: true, v2: 'Forums' },
@@ -91,7 +96,7 @@ export function moved(/** @type {string[]} */ order, /** @type {string} */ id, /
  * Runbook, decided November 29): every one but Home, Search, Saved and Settings, which the
  * rest lean on. Off means hidden and quiet; what's in it is kept until you delete it.
  */
-export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'watchlist', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', 'credit', 'freestuff', 'income', ...CONTENT];
+export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'watchlist', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', 'credit', 'freestuff', 'income', 'liabilities', 'nutrition', 'sides', 'snacks', 'beverages', ...CONTENT];
 
 /**
  * Sections that start off and are turned on. None since December 16: every module is on in a
@@ -158,6 +163,11 @@ export function sectionOfScreen(screen, params) {
   if (screen === 'credit') return 'credit';
   if (screen === 'freestuff') return 'freestuff';
   if (screen === 'income') return 'income';
+  if (screen === 'liabilities') return 'liabilities';
+  if (screen === 'nutrition') return 'nutrition';
+  if (screen === 'sides') return 'sides';
+  if (screen === 'snacks') return 'snacks';
+  if (screen === 'beverages') return 'beverages';
   if (screen === 'podcastShows' || screen === 'podcastDownloads') return 'podcasts';
   if (screen === 'eventCalendars') return 'events';
   return null;

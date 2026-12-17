@@ -3077,6 +3077,13 @@ CREATE TABLE IF NOT EXISTS FoodLog (
   Calories INTEGER,
   Notes TEXT,
   FoodID INTEGER REFERENCES Foods (ID) ON DELETE SET NULL,
+  -- What it gave you, for Nutrition (Round 3, December 17; a commons gap): grams, and sodium in mg.
+  ProteinGrams REAL CHECK (ProteinGrams IS NULL OR ProteinGrams BETWEEN 0 AND 2000),
+  CarbGrams REAL CHECK (CarbGrams IS NULL OR CarbGrams BETWEEN 0 AND 2000),
+  FatGrams REAL CHECK (FatGrams IS NULL OR FatGrams BETWEEN 0 AND 2000),
+  FiberGrams REAL CHECK (FiberGrams IS NULL OR FiberGrams BETWEEN 0 AND 500),
+  SugarGrams REAL CHECK (SugarGrams IS NULL OR SugarGrams BETWEEN 0 AND 2000),
+  SodiumMg REAL CHECK (SodiumMg IS NULL OR SodiumMg BETWEEN 0 AND 100000),
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -3883,4 +3890,41 @@ CREATE TABLE IF NOT EXISTS PayStubs (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS PayStubsByIncomeSource ON PayStubs (IncomeSourceID);
 
-PRAGMA user_version = 38;
+-- What a debt costs: its kind, balance and when, minimum payment and due day, what was borrowed
+-- over what term, and the servicer (Seymour’s own until commons has one; the account itself is
+-- Accounts).
+CREATE TABLE IF NOT EXISTS LoanTerms (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  AccountID INTEGER NOT NULL REFERENCES Accounts (ID) ON DELETE CASCADE,
+  LoanType TEXT NOT NULL DEFAULT 'Credit card' CHECK (LoanType IN ('Mortgage', 'Auto', 'Student', 'Personal', 'Medical', 'Credit card', 'Buy now, pay later', 'Other')),
+  Balance REAL NOT NULL CHECK (Balance >= 0),
+  BalanceDate TEXT CHECK (BalanceDate IS NULL OR BalanceDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  MinimumPayment REAL CHECK (MinimumPayment IS NULL OR MinimumPayment >= 0),
+  DueDay INTEGER CHECK (DueDay IS NULL OR DueDay BETWEEN 1 AND 31),
+  OriginalAmount REAL CHECK (OriginalAmount IS NULL OR OriginalAmount >= 0),
+  TermMonths INTEGER CHECK (TermMonths IS NULL OR TermMonths BETWEEN 1 AND 480),
+  StartDate TEXT CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Servicer TEXT CHECK (Servicer IS NULL OR length(Servicer) <= 120),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 2000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS LoanTermsByAccount ON LoanTerms (AccountID);
+
+-- A daily nutrition target: which nutrient, at least, at most or about, and how much (Seymour’s
+-- own until commons has one).
+CREATE TABLE IF NOT EXISTS NutritionTargets (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Nutrient TEXT NOT NULL DEFAULT 'Calories' CHECK (Nutrient IN ('Calories', 'Protein', 'Carbohydrates', 'Fat', 'Fiber', 'Sugar', 'Sodium')),
+  Direction TEXT NOT NULL DEFAULT 'About' CHECK (Direction IN ('At least', 'At most', 'About')),
+  Amount REAL NOT NULL CHECK (Amount BETWEEN 0 AND 100000),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+PRAGMA user_version = 39;

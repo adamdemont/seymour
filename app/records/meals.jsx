@@ -117,7 +117,8 @@ export const MEALS = {
         run: (r) => {
           const at = Date.now(), k = `${r.key.split('@')[0]}@${at}`;
           again.set(r.key, k);
-          return [{ o: 'put', t: 'FoodLog', k, v: { RecipeID: r.RecipeID, Name: r.Name, MealType: mealNow(), EatenAt: at, Servings: r.Servings ?? 1, CreatedAt: at } }];
+          return [{ o: 'put', t: 'FoodLog', k, v: { RecipeID: r.RecipeID, Name: r.Name, MealType: mealNow(), EatenAt: at, Servings: r.Servings ?? 1, Calories: r.Calories ?? null,
+            ProteinGrams: r.ProteinGrams ?? null, CarbGrams: r.CarbGrams ?? null, FatGrams: r.FatGrams ?? null, FiberGrams: r.FiberGrams ?? null, SugarGrams: r.SugarGrams ?? null, SodiumMg: r.SodiumMg ?? null, CreatedAt: at } }];
         },
         said: (r) => t('frame.meals.againSaid', { name: r.Name }),
         undo: (r) => [{ o: 'del', t: 'FoodLog', k: again.get(r.key) ?? `${r.key}@none` }],
