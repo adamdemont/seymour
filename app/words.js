@@ -43,6 +43,7 @@ const FILES = {
     institutions: () => import('./catalog/en-institutions.js'),
     laws: () => import('./catalog/en-laws.js'),
     elections: () => import('./catalog/en-elections.js'),
+    knowledge: () => import('./catalog/en-knowledge.js'),
     checkin: () => import('./catalog/en-checkin.js'),
     money: () => import('./catalog/en-money.js'),
     habit: () => import('./catalog/en-habit.js'),

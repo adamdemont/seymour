@@ -52,7 +52,7 @@ export const WANT = /** @type {Record<string, string>} */ ({
   salad: 'salad', cookie: 'cookie', 'cup-soda': 'cup-soda', brain: 'brain', smile: 'face-slightly-smiling', bird: 'bird', tree: 'tree-pine', microscope: 'microscope',
   gavel: 'gavel', institution: 'building-complex', scroll: 'scroll-text', attractions: 'ferris-wheel', monitor: 'monitor', 'app-window': 'app-window',
   library: 'library', laugh: 'face-grinning', clapperboard: 'clapperboard', bath: 'bath', sparkles: 'sparkles', fungi: 'umbrella', castle: 'castle',
-  'mic-vocal': 'mic-vocal', theater: 'theater', handshake: 'heart-handshake', mountain: 'mountain', cpu: 'cpu',
+  'mic-vocal': 'mic-vocal', theater: 'theater', handshake: 'heart-handshake', mountain: 'mountain', cpu: 'cpu', database: 'database',
 });
 
 /** The module's text. @param {Record<string, [string, Record<string, string>][]>} nodes @param {string} license */

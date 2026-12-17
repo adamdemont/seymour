@@ -29,6 +29,7 @@ export const PARTS = /** @type {const} */ ({
   institutions: 'frame.institutions.',
   laws: 'frame.laws.',
   elections: 'frame.elections.',
+  knowledge: 'frame.knowledge.',
   checkin: 'frame.checkin.',
   money: 'frame.money.',
   trip: 'frame.trip.',

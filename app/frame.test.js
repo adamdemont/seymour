@@ -804,7 +804,7 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
   assert.equal(new URL(page.url()).pathname, '/home');
   assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
     // The spine, then the 11 groups A to Z (Round 3, December 17), each with its modules in the order Adam gave them.
-    ['home', 'changed', 'search', 'follow', 'resume', 'network', 'jobs', 'schools', 'courses', 'games', 'books', 'watchlist', 'music', 'podcasts', 'sports', 'budget', 'credit', 'bills', 'freestuff', 'income', 'insurance', 'investments', 'liabilities', 'products', 'taxes',
+    ['home', 'changed', 'search', 'follow', 'resume', 'network', 'jobs', 'schools', 'courses', 'knowledge', 'games', 'books', 'watchlist', 'music', 'podcasts', 'sports', 'budget', 'credit', 'bills', 'freestuff', 'income', 'insurance', 'investments', 'liabilities', 'products', 'taxes',
       'restaurants', 'groceries', 'nutrition', 'meals', 'sides', 'snacks', 'beverages', 'civic', 'institutions', 'elections', 'laws', 'documents', 'dental', 'fitness', 'hygiene', 'medical', 'mental', 'pets', 'trips', 'places', 'weather', 'garden',
       'feeds', 'events', 'contacts', 'goals', 'journal', 'lists', 'notebook', 'tasks', 'devices', 'updates', 'websites', 'modules', 'settings']);
   assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
@@ -918,15 +918,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 54 of 54 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 55 of 55 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^54 of 54 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 54);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^55 of 55 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 55);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Feeds']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^53 of 54 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^54 of 55 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').check();

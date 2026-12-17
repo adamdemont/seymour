@@ -4125,4 +4125,83 @@ CREATE TABLE IF NOT EXISTS Candidates (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS CandidatesByElection ON Candidates (ElectionID);
 
-PRAGMA user_version = 41;
+-- A museum, park, landmark or other place to visit: its kind, where, cost and free days, whether
+-- you’ve been, and its website (Seymour’s own; commons’ Establishments has no museum, park or
+-- attraction kinds yet).
+CREATE TABLE IF NOT EXISTS Attractions (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  AttractionType TEXT NOT NULL DEFAULT 'Museum' CHECK (AttractionType IN ('Museum', 'Art Museum', 'History Museum', 'Science Center', 'Natural History Museum', 'Children’s Museum', 'Historic Site', 'Zoo or Aquarium', 'Botanical Garden', 'Planetarium', 'Park', 'State Park', 'National Park', 'Beach', 'Trail', 'Theme Park', 'Venue', 'Landmark', 'Other')),
+  PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
+  Address TEXT CHECK (Address IS NULL OR length(Address) <= 300),
+  Cost TEXT CHECK (Cost IS NULL OR Cost IN ('Free', 'Pay what you wish', 'Discounts', 'Paid')),
+  FreeDays TEXT CHECK (FreeDays IS NULL OR length(FreeDays) <= 300),
+  Status TEXT NOT NULL DEFAULT 'Want to go' CHECK (Status IN ('Want to go', 'Been', 'Favorite')),
+  VisitedDate TEXT CHECK (VisitedDate IS NULL OR VisitedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  WebsiteURL TEXT CHECK (WebsiteURL IS NULL OR WebsiteURL GLOB 'https://*'),
+  Phone TEXT CHECK (Phone IS NULL OR length(Phone) <= 40),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 2000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A library card: the library, the card’s last four only, where, when it expires, what the library
+-- lends free, and its site and catalog (Seymour’s own; commons’ Memberships is shaped for paid
+-- plans).
+CREATE TABLE IF NOT EXISTS LibraryCards (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  CardLastFour TEXT CHECK (CardLastFour IS NULL OR length(CardLastFour) <= 4 AND CardLastFour GLOB '[0-9A-Za-z]*'),
+  PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
+  ExpiresOn TEXT CHECK (ExpiresOn IS NULL OR ExpiresOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Lends TEXT CHECK (Lends IS NULL OR length(Lends) <= 2000),
+  WebsiteURL TEXT CHECK (WebsiteURL IS NULL OR WebsiteURL GLOB 'https://*'),
+  CatalogURL TEXT CHECK (CatalogURL IS NULL OR CatalogURL GLOB 'https://*'),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- Something borrowed from a library, or on hold: title, library, format, status, borrowed and due
+-- dates and renewals (Seymour’s own until commons has one).
+CREATE TABLE IF NOT EXISTS LibraryLoans (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Title TEXT NOT NULL CHECK (length(Title) <= 300),
+  LibraryCardID INTEGER REFERENCES LibraryCards (ID) ON DELETE SET NULL,
+  Format TEXT NOT NULL DEFAULT 'Book' CHECK (Format IN ('Book', 'E-book', 'Audiobook', 'Movie', 'Music', 'Magazine', 'Museum pass', 'Wi-Fi hotspot', 'Tool', 'Other')),
+  Status TEXT NOT NULL DEFAULT 'Checked out' CHECK (Status IN ('On hold', 'Ready for pickup', 'Checked out', 'Returned')),
+  BorrowedOn TEXT CHECK (BorrowedOn IS NULL OR BorrowedOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  DueOn TEXT CHECK (DueOn IS NULL OR DueOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Renewals INTEGER CHECK (Renewals IS NULL OR Renewals BETWEEN 0 AND 20),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS LibraryLoansByLibraryCard ON LibraryLoans (LibraryCardID);
+
+-- A public dataset you use or follow: who publishes it, topic, format, how often it’s updated, its
+-- license, page, and when you last looked (Seymour’s own until commons has one).
+CREATE TABLE IF NOT EXISTS Datasets (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 300),
+  Publisher TEXT CHECK (Publisher IS NULL OR length(Publisher) <= 200),
+  Topic TEXT NOT NULL DEFAULT 'Population' CHECK (Topic IN ('Money', 'Jobs', 'Health', 'Education', 'Housing', 'Transportation', 'Environment', 'Weather and climate', 'Government', 'Public safety', 'Population', 'Science', 'Other')),
+  Format TEXT CHECK (Format IS NULL OR Format IN ('Spreadsheet', 'CSV', 'JSON', 'API', 'Map', 'Dashboard', 'PDF', 'Other')),
+  UpdateFrequency TEXT CHECK (UpdateFrequency IS NULL OR UpdateFrequency IN ('Daily', 'Weekly', 'Monthly', 'Quarterly', 'Yearly', 'Every few years', 'Once')),
+  License TEXT CHECK (License IS NULL OR length(License) <= 120),
+  DataURL TEXT CHECK (DataURL IS NULL OR DataURL GLOB 'https://*'),
+  LastCheckedOn TEXT CHECK (LastCheckedOn IS NULL OR LastCheckedOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 2000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+PRAGMA user_version = 42;

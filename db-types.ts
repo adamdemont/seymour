@@ -269,6 +269,30 @@ export interface AssetsRow {
   UpdatedAt: number;
 }
 
+/** Attractions. */
+export interface AttractionsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  AttractionType: string;
+  PlaceName: string | null;
+  Address: string | null;
+  Cost: string | null;
+  FreeDays: string | null;
+  Status: string;
+  VisitedDate: string | null;
+  WebsiteURL: string | null;
+  Phone: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Belongings. Home inventory for insurance and moving. */
 export interface BelongingsRow {
   ID: number;
@@ -803,6 +827,28 @@ export interface CuisinesRow {
   ParentID: number | null;
   /** Unique among same-parent cuisines. */
   Name: string;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Datasets. */
+export interface DatasetsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  Publisher: string | null;
+  Topic: string;
+  Format: string | null;
+  UpdateFrequency: string | null;
+  License: string | null;
+  DataURL: string | null;
+  LastCheckedOn: string | null;
+  Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -2148,6 +2194,48 @@ export interface LawsRow {
   EnactedDate: string | null;
   Summary: string | null;
   FullTextURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** LibraryCards. */
+export interface LibraryCardsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  CardLastFour: string | null;
+  PlaceName: string | null;
+  ExpiresOn: string | null;
+  Lends: string | null;
+  WebsiteURL: string | null;
+  CatalogURL: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** LibraryLoans. */
+export interface LibraryLoansRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Title: string;
+  LibraryCardID: number | null;
+  Format: string;
+  Status: string;
+  BorrowedOn: string | null;
+  DueOn: string | null;
+  Renewals: number | null;
+  Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -4956,6 +5044,7 @@ export interface Tables {
   ArticleDetails: ArticleDetailsRow;
   AssetValuations: AssetValuationsRow;
   Assets: AssetsRow;
+  Attractions: AttractionsRow;
   Belongings: BelongingsRow;
   BookEditions: BookEditionsRow;
   Brands: BrandsRow;
@@ -4980,6 +5069,7 @@ export interface Tables {
   CreditReports: CreditReportsRow;
   CreditScores: CreditScoresRow;
   Cuisines: CuisinesRow;
+  Datasets: DatasetsRow;
   DayCheckIns: DayCheckInsRow;
   DentalTreatments: DentalTreatmentsRow;
   DeviceSettings: DeviceSettingsRow;
@@ -5040,6 +5130,8 @@ export interface Tables {
   JournalLinks: JournalLinksRow;
   JournalTags: JournalTagsRow;
   Laws: LawsRow;
+  LibraryCards: LibraryCardsRow;
+  LibraryLoans: LibraryLoansRow;
   ListItems: ListItemsRow;
   Lists: ListsRow;
   LoanTerms: LoanTermsRow;

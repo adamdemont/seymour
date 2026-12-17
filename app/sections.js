@@ -69,6 +69,7 @@ export const SECTIONS = [
   { id: 'institutions', key: '' },
   { id: 'laws', key: '' },
   { id: 'elections', key: '' },
+  { id: 'knowledge', key: '' },
   { id: 'articles', key: 'a', content: true, v2: 'Articles' },
   { id: 'events', key: 'e', content: true, v2: 'Events' },
   { id: 'forums', key: 'f', content: true, v2: 'Forums' },
@@ -102,7 +103,7 @@ export function moved(/** @type {string[]} */ order, /** @type {string} */ id, /
  * Runbook, decided November 29): every one but Home, Search, Saved and Settings, which the
  * rest lean on. Off means hidden and quiet; what's in it is kept until you delete it.
  */
-export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'watchlist', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', 'credit', 'freestuff', 'income', 'liabilities', 'nutrition', 'sides', 'snacks', 'beverages', 'dental', 'hygiene', 'mental', 'institutions', 'laws', 'elections', ...CONTENT];
+export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'watchlist', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', 'credit', 'freestuff', 'income', 'liabilities', 'nutrition', 'sides', 'snacks', 'beverages', 'dental', 'hygiene', 'mental', 'institutions', 'laws', 'elections', 'knowledge', ...CONTENT];
 
 /**
  * Sections that start off and are turned on. None since December 16: every module is on in a
@@ -180,6 +181,7 @@ export function sectionOfScreen(screen, params) {
   if (screen === 'institutions') return 'institutions';
   if (screen === 'laws') return 'laws';
   if (screen === 'elections') return 'elections';
+  if (screen === 'knowledge') return 'knowledge';
   if (screen === 'podcastShows' || screen === 'podcastDownloads') return 'podcasts';
   if (screen === 'eventCalendars') return 'events';
   return null;

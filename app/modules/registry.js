@@ -46,6 +46,7 @@ export const MODULES = [
   { id: 'jobs', group: 'career', section: 'jobs', commons: ['JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Organizations'], needs: ['jobBoards', 'remoteBoards'] },
   { id: 'schools', group: 'education', section: 'schools', commons: ['PersonEducation', 'Organizations'], needs: ['feeds'] },
   { id: 'learning', group: 'education', section: 'courses', commons: ['Courses', 'PersonCourses', 'Subjects'] },
+  { id: 'knowledge', group: 'education', section: 'knowledge', commons: ['Attractions', 'LibraryCards', 'LibraryLoans', 'Datasets'] },
   { id: 'games', group: 'entertainment', section: 'games', commons: ['Works', 'PersonWorks'] },
   { id: 'books', group: 'entertainment', section: 'books', commons: ['Works', 'WorkCredits', 'BookEditions', 'PersonWorks'], needs: ['openLibrary'] },
   { id: 'watchlist', group: 'entertainment', section: 'watchlist', commons: ['Works', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability'], needs: ['tvmaze', 'wikidata'] },

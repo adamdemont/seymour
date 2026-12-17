@@ -51,6 +51,7 @@ export default {
   'frame.help.about.music': 'Artists you follow and their new and coming albums, from MusicBrainz, and the albums you want to hear and have heard, with your stars.',
   'frame.help.about.trips': 'Where you’re going and when: plans for each day, what’s booked, what to pack, and your next trip day by day.',
   'frame.help.about.flights': 'Your flights, each in its airports’ own time, with your seat and the trip it’s part of.',
+  'frame.help.about.knowledge': 'The free knowledge around you: museums and their free days, your library cards, what you’ve borrowed and when it’s due, and public datasets you use.',
   'frame.help.about.elections': 'Elections where you vote, with every deadline, the candidates you follow, ballot measures, and how to register and vote.',
   'frame.help.about.laws': 'Laws, bills and rules you follow, your rights in plain words, and court cases, with free official sources.',
   'frame.help.about.institutions': 'How government is organized: the departments, agencies, legislatures and courts at every level that serve you, with what each does and how to reach it.',

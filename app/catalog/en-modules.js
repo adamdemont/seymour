@@ -133,6 +133,7 @@ export default {
   'frame.mod.institutions.name': 'Institutions', 'frame.mod.institutions.what': 'How government is organized: the departments, agencies, legislatures and courts at every level that serve you, with what each does and how to reach it.',
   'frame.mod.laws.name': 'Laws', 'frame.mod.laws.what': 'Laws, bills and rules you follow, your rights in plain words, and court cases, with free official sources.',
   'frame.mod.elections.name': 'Elections', 'frame.mod.elections.what': 'Elections where you vote, with every deadline, the candidates you follow, ballot measures, and how to register and vote.',
+  'frame.mod.knowledge.name': 'Knowledge', 'frame.mod.knowledge.what': 'The free knowledge around you: museums and their free days, your library cards, what you’ve borrowed and when it’s due, and public datasets you use.',
   'frame.mod.jobs.name': 'Jobs', 'frame.mod.jobs.what': 'Find openings on the job boards you follow, and track every application from saved to offer.',
   'frame.mod.career.name': 'Résumé', 'frame.mod.career.what': 'Keep your experience, skills, achievements and titles current so applying takes minutes.',
   'frame.mod.learning.name': 'Learning', 'frame.mod.learning.what': 'Subjects, courses, teachers, training and tutorials, with your next step and how far along you are.',

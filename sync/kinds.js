@@ -43,6 +43,10 @@ const TABLES = {
   CourtCases: 'tasks',
   Elections: 'tasks',
   Candidates: 'tasks',
+  Attractions: 'tasks',
+  LibraryCards: 'tasks',
+  LibraryLoans: 'tasks',
+  Datasets: 'tasks',
   UpNext: 'reading',
 };
 /** Your reading: what's read, played or watched, favorites and Done, and where you are. */

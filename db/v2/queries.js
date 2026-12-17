@@ -458,6 +458,10 @@ export const QUERIES = {
         UNION ALL SELECT 'Appliances', Key, ApplianceType, NULL, TrashedAt, 0 FROM Appliances WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Belongings', Key, Name, NULL, TrashedAt, 0 FROM Belongings WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Pets', Key, Name, NULL, TrashedAt, 0 FROM Pets WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Datasets', Key, Name, NULL, TrashedAt, 0 FROM Datasets WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'LibraryLoans', Key, Title, NULL, TrashedAt, 0 FROM LibraryLoans WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'LibraryCards', Key, Name, NULL, TrashedAt, 0 FROM LibraryCards WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Attractions', Key, Name, NULL, TrashedAt, 0 FROM Attractions WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Candidates', Key, Name, NULL, TrashedAt, 0 FROM Candidates WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Elections', Key, Name, NULL, TrashedAt, 0 FROM Elections WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'CourtCases', Key, Name, NULL, TrashedAt, 0 FROM CourtCases WHERE TrashedAt IS NOT NULL
@@ -579,6 +583,10 @@ export const QUERIES = {
         UNION ALL SELECT 6, 'VehicleRegistrations', Key FROM VehicleRegistrations WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'ServiceReminders', Key FROM ServiceReminders WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Vehicles', Key FROM Vehicles WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Datasets', Key FROM Datasets WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'LibraryLoans', Key FROM LibraryLoans WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'LibraryCards', Key FROM LibraryCards WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Attractions', Key FROM Attractions WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Candidates', Key FROM Candidates WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Elections', Key FROM Elections WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'CourtCases', Key FROM CourtCases WHERE TrashedAt < ?1
@@ -5039,6 +5047,45 @@ export const QUERIES = {
   'r3.electionsNames': {
     sql: `SELECT Key AS key, Name AS name FROM Elections WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
     tables: ['Elections'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Knowledge (Education, Round 3).
+  'knowledge.museums': {
+    sql: `SELECT x.Key AS key, x.Name, x.AttractionType, x.PlaceName, x.Address, x.Cost, x.FreeDays, x.Status, x.VisitedDate, x.WebsiteURL, x.Phone, x.Notes, x.CreatedAt
+      FROM Attractions x
+      WHERE x.TrashedAt IS NULL AND (x.AttractionType IN ('Museum', 'Art Museum', 'History Museum', 'Science Center', 'Natural History Museum', 'Children’s Museum', 'Historic Site', 'Zoo or Aquarium', 'Botanical Garden', 'Planetarium')) ORDER BY x.Status = 'Been', x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Attractions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'knowledge.cards': {
+    sql: `SELECT x.Key AS key, x.Name, x.CardLastFour, x.PlaceName, x.ExpiresOn, x.Lends, x.WebsiteURL, x.CatalogURL, x.Notes, x.CreatedAt
+      FROM LibraryCards x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['LibraryCards'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'knowledge.loans': {
+    sql: `SELECT x.Key AS key, x.Title, r_LibraryCardID.Key AS LibraryCardID, r_LibraryCardID.Name AS LibraryCardName, x.Format, x.Status, x.BorrowedOn, x.DueOn, x.Renewals, x.Notes, x.CreatedAt
+      FROM LibraryLoans x LEFT JOIN LibraryCards r_LibraryCardID ON r_LibraryCardID.ID = x.LibraryCardID
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status = 'Returned', x.DueOn IS NULL, x.DueOn LIMIT 5000`,
+    tables: ['LibraryLoans', 'LibraryCards'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'knowledge.datasets': {
+    sql: `SELECT x.Key AS key, x.Name, x.Publisher, x.Topic, x.Format, x.UpdateFrequency, x.License, x.DataURL, x.LastCheckedOn, x.Notes, x.CreatedAt
+      FROM Datasets x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Topic, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Datasets'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.libraryCardsNames': {
+    sql: `SELECT Key AS key, Name AS name FROM LibraryCards WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['LibraryCards'],
     bind: () => [],
     shape: 'rows',
   },

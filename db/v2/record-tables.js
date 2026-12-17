@@ -396,4 +396,16 @@ export const TABLES = {
   Candidates: { name: 'Name', fields: {
     Name: T(200, { required: true }), ElectionID: R('Elections'), Office: T(200), Party: T(120), IsIncumbent: B, Outcome: C(['Pending', 'Won', 'Lost', 'Runoff', 'Withdrew'], { required: true }), WebsiteURL: U, Notes: L(2000),
   } },
+  Attractions: { name: 'Name', fields: {
+    Name: T(200, { required: true }), AttractionType: C(['Museum', 'Art Museum', 'History Museum', 'Science Center', 'Natural History Museum', 'Children’s Museum', 'Historic Site', 'Zoo or Aquarium', 'Botanical Garden', 'Planetarium', 'Park', 'State Park', 'National Park', 'Beach', 'Trail', 'Theme Park', 'Venue', 'Landmark', 'Other'], { required: true }), PlaceName: T(200), Address: T(300), Cost: C(['Free', 'Pay what you wish', 'Discounts', 'Paid']), FreeDays: T(300), Status: C(['Want to go', 'Been', 'Favorite'], { required: true }), VisitedDate: P, WebsiteURL: U, Phone: T(40), Notes: L(2000),
+  } },
+  LibraryCards: { name: 'Name', fields: {
+    Name: T(200, { required: true }), CardLastFour: T(4, { last4: true }), PlaceName: T(200), ExpiresOn: D, Lends: L(2000), WebsiteURL: U, CatalogURL: U, Notes: L(1000),
+  } },
+  LibraryLoans: { name: 'Title', fields: {
+    Title: T(300, { required: true }), LibraryCardID: R('LibraryCards'), Format: C(['Book', 'E-book', 'Audiobook', 'Movie', 'Music', 'Magazine', 'Museum pass', 'Wi-Fi hotspot', 'Tool', 'Other'], { required: true }), Status: C(['On hold', 'Ready for pickup', 'Checked out', 'Returned'], { required: true }), BorrowedOn: D, DueOn: D, Renewals: W(0, 20), Notes: L(1000),
+  } },
+  Datasets: { name: 'Name', fields: {
+    Name: T(300, { required: true }), Publisher: T(200), Topic: C(['Money', 'Jobs', 'Health', 'Education', 'Housing', 'Transportation', 'Environment', 'Weather and climate', 'Government', 'Public safety', 'Population', 'Science', 'Other'], { required: true }), Format: C(['Spreadsheet', 'CSV', 'JSON', 'API', 'Map', 'Dashboard', 'PDF', 'Other']), UpdateFrequency: C(['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Yearly', 'Every few years', 'Once']), License: T(120), DataURL: U, LastCheckedOn: D, Notes: L(2000),
+  } },
 };
