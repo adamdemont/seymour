@@ -458,6 +458,12 @@ export const QUERIES = {
         UNION ALL SELECT 'Appliances', Key, ApplianceType, NULL, TrashedAt, 0 FROM Appliances WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Belongings', Key, Name, NULL, TrashedAt, 0 FROM Belongings WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Pets', Key, Name, NULL, TrashedAt, 0 FROM Pets WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Candidates', Key, Name, NULL, TrashedAt, 0 FROM Candidates WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Elections', Key, Name, NULL, TrashedAt, 0 FROM Elections WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CourtCases', Key, Name, NULL, TrashedAt, 0 FROM CourtCases WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Rights', Key, Name, NULL, TrashedAt, 0 FROM Rights WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Laws', Key, Name, NULL, TrashedAt, 0 FROM Laws WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'GovernmentBodies', Key, BodyType, NULL, TrashedAt, 0 FROM GovernmentBodies WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'CopingTools', Key, Name, NULL, TrashedAt, 0 FROM CopingTools WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'GroomingVisits', Key, Kind, NULL, TrashedAt, 0 FROM GroomingVisits WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'CareProducts', Key, Name, NULL, TrashedAt, 0 FROM CareProducts WHERE TrashedAt IS NOT NULL
@@ -573,6 +579,12 @@ export const QUERIES = {
         UNION ALL SELECT 6, 'VehicleRegistrations', Key FROM VehicleRegistrations WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'ServiceReminders', Key FROM ServiceReminders WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Vehicles', Key FROM Vehicles WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Candidates', Key FROM Candidates WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Elections', Key FROM Elections WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CourtCases', Key FROM CourtCases WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Rights', Key FROM Rights WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Laws', Key FROM Laws WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'GovernmentBodies', Key FROM GovernmentBodies WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'CopingTools', Key FROM CopingTools WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'GroomingVisits', Key FROM GroomingVisits WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'CareProducts', Key FROM CareProducts WHERE TrashedAt < ?1
@@ -4948,6 +4960,85 @@ export const QUERIES = {
       FROM CopingTools x
       WHERE x.TrashedAt IS NULL ORDER BY CASE x.Kind WHEN 'Warning sign' THEN 0 WHEN 'Calming' THEN 1 WHEN 'Movement' THEN 2 WHEN 'Grounding' THEN 3 WHEN 'Distraction' THEN 4 WHEN 'Safe place' THEN 5 WHEN 'Reach out' THEN 6 WHEN 'Professional' THEN 7 ELSE 8 END, x.Helps DESC LIMIT 5000`,
     tables: ['CopingTools'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Institutions (Government, Round 3).
+  'institutions.bodies': {
+    sql: `SELECT x.Key AS key, r_OrganizationID.Key AS OrganizationID, r_OrganizationID.Name AS OrganizationName, x.BodyType, x.Branch, x.JurisdictionLevel, x.PlaceName, x.WebsiteURL, x.Phone, x.Services, x.CreatedAt
+      FROM GovernmentBodies x LEFT JOIN Organizations r_OrganizationID ON r_OrganizationID.ID = x.OrganizationID
+      WHERE x.TrashedAt IS NULL ORDER BY CASE x.JurisdictionLevel WHEN 'National' THEN 0 WHEN 'State' THEN 1 WHEN 'County' THEN 2 WHEN 'Local' THEN 3 ELSE 4 END, x.Branch LIMIT 5000`,
+    tables: ['GovernmentBodies', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.organizationsNames': {
+    sql: `SELECT Key AS key, Name AS name FROM Organizations WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Laws (Government, Round 3).
+  'laws.bills': {
+    sql: `SELECT x.Key AS key, x.Name, x.LawType, x.Citation, x.Body, x.Status, x.IntroducedDate, x.EnactedDate, x.Summary, x.FullTextURL, x.CreatedAt
+      FROM Laws x
+      WHERE x.TrashedAt IS NULL AND (x.LawType NOT IN ('Regulation', 'Executive Order', 'Ballot Measure')) ORDER BY x.Status IN ('Failed', 'Repealed', 'Struck Down', 'Vetoed'), x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Laws'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'laws.policies': {
+    sql: `SELECT x.Key AS key, x.Name, x.LawType, x.Citation, x.Body, x.Status, x.IntroducedDate, x.EnactedDate, x.Summary, x.FullTextURL, x.CreatedAt
+      FROM Laws x
+      WHERE x.TrashedAt IS NULL AND (x.LawType IN ('Regulation', 'Executive Order')) ORDER BY x.Status IN ('Failed', 'Repealed', 'Struck Down', 'Vetoed'), x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Laws'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'laws.rights': {
+    sql: `SELECT x.Key AS key, x.Name, x.Topic, x.PlaceName, x.Summary, x.SourceURL, x.CreatedAt
+      FROM Rights x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Topic, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Rights'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'laws.cases': {
+    sql: `SELECT x.Key AS key, x.Name, x.Court, x.DocketNumber, x.Citation, x.Status, x.FiledDate, x.DecidedDate, x.Outcome, x.OpinionURL, x.CreatedAt
+      FROM CourtCases x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status <> 'Pending', x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['CourtCases'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Elections (Government, Round 3).
+  'elections.upcoming': {
+    sql: `SELECT x.Key AS key, x.Name, x.ElectionType, x.ElectionDate, x.JurisdictionLevel, x.PlaceName, x.RegistrationDeadline, x.MailBallotRequestDeadline, x.EarlyVotingStart, x.EarlyVotingEnd, x.InfoURL, x.ResultsURL, x.CreatedAt
+      FROM Elections x
+      WHERE x.TrashedAt IS NULL ORDER BY x.ElectionDate < date('now'), x.ElectionDate LIMIT 5000`,
+    tables: ['Elections'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'elections.candidates': {
+    sql: `SELECT x.Key AS key, x.Name, r_ElectionID.Key AS ElectionID, r_ElectionID.Name AS ElectionName, x.Office, x.Party, x.IsIncumbent, x.Outcome, x.WebsiteURL, x.Notes, x.CreatedAt
+      FROM Candidates x LEFT JOIN Elections r_ElectionID ON r_ElectionID.ID = x.ElectionID
+      WHERE x.TrashedAt IS NULL ORDER BY x.Outcome <> 'Pending', x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Candidates', 'Elections'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'elections.measures': {
+    sql: `SELECT x.Key AS key, x.Name, x.LawType, x.Citation, x.Body, x.Status, x.IntroducedDate, x.EnactedDate, x.Summary, x.FullTextURL, x.CreatedAt
+      FROM Laws x
+      WHERE x.TrashedAt IS NULL AND (x.LawType = 'Ballot Measure') ORDER BY x.Status IN ('Failed', 'Repealed', 'Struck Down', 'Vetoed'), x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Laws'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.electionsNames': {
+    sql: `SELECT Key AS key, Name AS name FROM Elections WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Elections'],
     bind: () => [],
     shape: 'rows',
   },

@@ -1101,5 +1101,499 @@
     ]
    }
   ]
+ },
+ {
+  "id": "institutions",
+  "title": "Institutions",
+  "tabs": [
+   {
+    "id": "bodies",
+    "label": "Agencies",
+    "add": "Add an agency",
+    "query": "institutions.bodies",
+    "fields": [
+     {
+      "col": "OrganizationID",
+      "label": "Name",
+      "kind": "ref",
+      "value": "Sample organizations",
+      "as": "OrganizationName"
+     },
+     {
+      "col": "BodyType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Legislature"
+     },
+     {
+      "col": "Branch",
+      "label": "Branch",
+      "kind": "choice",
+      "value": "Legislative"
+     },
+     {
+      "col": "JurisdictionLevel",
+      "label": "Level",
+      "kind": "choice",
+      "value": "International"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Phone",
+      "label": "Phone",
+      "kind": "text",
+      "value": "Sample phone"
+     },
+     {
+      "col": "Services",
+      "label": "What it does for you",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Find one",
+    "resources": 5
+   }
+  ]
+ },
+ {
+  "id": "laws",
+  "title": "Laws",
+  "tabs": [
+   {
+    "id": "bills",
+    "label": "Bills",
+    "add": "Add a bill or law",
+    "query": "laws.bills",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "LawType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Constitution"
+     },
+     {
+      "col": "Citation",
+      "label": "Number or citation",
+      "kind": "text",
+      "value": "Sample number or citation"
+     },
+     {
+      "col": "Body",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "In Committee"
+     },
+     {
+      "col": "IntroducedDate",
+      "label": "Introduced",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "EnactedDate",
+      "label": "Enacted",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "Summary",
+      "label": "Summary",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "FullTextURL",
+      "label": "Full text",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "policies",
+    "label": "Rules and orders",
+    "add": "Add a rule or order",
+    "query": "laws.policies",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "LawType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Regulation"
+     },
+     {
+      "col": "Citation",
+      "label": "Number or citation",
+      "kind": "text",
+      "value": "Sample number or citation"
+     },
+     {
+      "col": "Body",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "In Force"
+     },
+     {
+      "col": "IntroducedDate",
+      "label": "Introduced",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "EnactedDate",
+      "label": "Enacted",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "Summary",
+      "label": "Summary",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "FullTextURL",
+      "label": "Full text",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "rights",
+    "label": "Your rights",
+    "add": "Add a right",
+    "query": "laws.rights",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Right",
+      "kind": "text",
+      "value": "Sample right"
+     },
+     {
+      "col": "Topic",
+      "label": "About",
+      "kind": "choice",
+      "value": "Tenant"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where it applies",
+      "kind": "text",
+      "value": "Sample where it applies"
+     },
+     {
+      "col": "Summary",
+      "label": "What it means",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "SourceURL",
+      "label": "Source",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "cases",
+    "label": "Court cases",
+    "add": "Add a court case",
+    "query": "laws.cases",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Case",
+      "kind": "text",
+      "value": "Sample case"
+     },
+     {
+      "col": "Court",
+      "label": "Court",
+      "kind": "text",
+      "value": "Sample court"
+     },
+     {
+      "col": "DocketNumber",
+      "label": "Docket number",
+      "kind": "text",
+      "value": "Sample docket number"
+     },
+     {
+      "col": "Citation",
+      "label": "Citation",
+      "kind": "text",
+      "value": "Sample citation"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "Decided"
+     },
+     {
+      "col": "FiledDate",
+      "label": "Filed",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "DecidedDate",
+      "label": "Decided",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "Outcome",
+      "label": "Outcome",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "OpinionURL",
+      "label": "Opinion or docket",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free help",
+    "resources": 6
+   }
+  ]
+ },
+ {
+  "id": "elections",
+  "title": "Elections",
+  "tabs": [
+   {
+    "id": "upcoming",
+    "label": "Elections",
+    "add": "Add an election",
+    "query": "elections.upcoming",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "ElectionType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Primary"
+     },
+     {
+      "col": "ElectionDate",
+      "label": "Election day",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "JurisdictionLevel",
+      "label": "Level",
+      "kind": "choice",
+      "value": "National"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "RegistrationDeadline",
+      "label": "Register by",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "MailBallotRequestDeadline",
+      "label": "Ask for a mail ballot by",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "EarlyVotingStart",
+      "label": "Early voting starts",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "EarlyVotingEnd",
+      "label": "Early voting ends",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "InfoURL",
+      "label": "Election office page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "ResultsURL",
+      "label": "Results page",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "candidates",
+    "label": "Candidates",
+    "add": "Add a candidate",
+    "query": "elections.candidates",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "Office",
+      "label": "Running for",
+      "kind": "text",
+      "value": "Sample running for"
+     },
+     {
+      "col": "Party",
+      "label": "Party",
+      "kind": "text",
+      "value": "Sample party"
+     },
+     {
+      "col": "IsIncumbent",
+      "label": "Holds it now",
+      "kind": "check",
+      "value": true
+     },
+     {
+      "col": "Outcome",
+      "label": "Outcome",
+      "kind": "choice",
+      "value": "Won"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Campaign site",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "measures",
+    "label": "Ballot measures",
+    "add": "Add a ballot measure",
+    "query": "elections.measures",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "Citation",
+      "label": "Number or citation",
+      "kind": "text",
+      "value": "Sample number or citation"
+     },
+     {
+      "col": "Body",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "In Committee"
+     },
+     {
+      "col": "IntroducedDate",
+      "label": "Introduced",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "EnactedDate",
+      "label": "Enacted",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "Summary",
+      "label": "Summary",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "FullTextURL",
+      "label": "Full text",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "How to vote",
+    "resources": 5
+   }
+  ]
  }
 ]

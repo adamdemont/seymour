@@ -378,4 +378,22 @@ export const TABLES = {
   CopingTools: { name: 'Name', fields: {
     Name: T(200, { required: true }), Kind: C(['Warning sign', 'Calming', 'Movement', 'Distraction', 'Grounding', 'Reach out', 'Professional', 'Safe place', 'Other'], { required: true }), Steps: L(2000), Helps: W(1, 5),
   } },
+  GovernmentBodies: { name: 'BodyType', fields: {
+    OrganizationID: R('Organizations', { required: true }), BodyType: C(['Legislature', 'Legislative Chamber', 'Executive Office', 'Executive Department', 'Agency', 'Court', 'Commission', 'Military Branch', 'Other'], { required: true }), Branch: C(['Executive', 'Legislative', 'Judicial', 'Independent'], { required: true }), JurisdictionLevel: C(['International', 'National', 'State', 'County', 'Local'], { required: true }), PlaceName: T(200), WebsiteURL: U, Phone: T(40), Services: L(2000),
+  } },
+  Laws: { name: 'Name', fields: {
+    Name: T(300, { required: true }), LawType: C(['Constitution', 'Article', 'Section', 'Amendment', 'Bill', 'Statute', 'Resolution', 'Executive Order', 'Regulation', 'Treaty', 'Ordinance', 'Ballot Measure'], { required: true }), Citation: T(120), Body: T(200), Status: C(['Introduced', 'In Committee', 'Passed Chamber', 'Enacted', 'In Force', 'Vetoed', 'Failed', 'Repealed', 'Struck Down'], { required: true }), IntroducedDate: P, EnactedDate: P, Summary: L(4000), FullTextURL: U,
+  } },
+  Rights: { name: 'Name', fields: {
+    Name: T(200, { required: true }), Topic: C(['Tenant', 'Worker', 'Consumer', 'Voting', 'Disability', 'Privacy', 'Police', 'Health care', 'Education', 'Immigration', 'Other'], { required: true }), PlaceName: T(120), Summary: L(4000), SourceURL: U,
+  } },
+  CourtCases: { name: 'Name', fields: {
+    Name: T(300, { required: true }), Court: T(200), DocketNumber: T(80), Citation: T(120), Status: C(['Pending', 'Decided', 'Dismissed', 'Settled', 'Appealed'], { required: true }), FiledDate: P, DecidedDate: P, Outcome: L(2000), OpinionURL: U,
+  } },
+  Elections: { name: 'Name', fields: {
+    Name: T(200, { required: true }), ElectionType: C(['General', 'Primary', 'Special', 'Runoff', 'Referendum'], { required: true }), ElectionDate: { ...D, required: true }, JurisdictionLevel: C(['National', 'State', 'County', 'Local'], { required: true }), PlaceName: T(200), RegistrationDeadline: D, MailBallotRequestDeadline: D, EarlyVotingStart: D, EarlyVotingEnd: D, InfoURL: U, ResultsURL: U,
+  } },
+  Candidates: { name: 'Name', fields: {
+    Name: T(200, { required: true }), ElectionID: R('Elections'), Office: T(200), Party: T(120), IsIncumbent: B, Outcome: C(['Pending', 'Won', 'Lost', 'Runoff', 'Withdrew'], { required: true }), WebsiteURL: U, Notes: L(2000),
+  } },
 };

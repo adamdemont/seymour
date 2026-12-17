@@ -4009,4 +4009,120 @@ CREATE TABLE IF NOT EXISTS CopingTools (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
-PRAGMA user_version = 40;
+-- A government body (legislature, department, agency, court or commission): its branch, level,
+-- where, website and what it does for you. Commons’ GovernmentBodies, with a place’s name where
+-- commons links Countries, States, Counties and Localities (Seymour’s own shape until it uses the
+-- places tables).
+CREATE TABLE IF NOT EXISTS GovernmentBodies (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
+  BodyType TEXT NOT NULL DEFAULT 'Agency' CHECK (BodyType IN ('Legislature', 'Legislative Chamber', 'Executive Office', 'Executive Department', 'Agency', 'Court', 'Commission', 'Military Branch', 'Other')),
+  Branch TEXT NOT NULL DEFAULT 'Executive' CHECK (Branch IN ('Executive', 'Legislative', 'Judicial', 'Independent')),
+  JurisdictionLevel TEXT NOT NULL DEFAULT 'National' CHECK (JurisdictionLevel IN ('International', 'National', 'State', 'County', 'Local')),
+  PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
+  WebsiteURL TEXT CHECK (WebsiteURL IS NULL OR WebsiteURL GLOB 'https://*'),
+  Phone TEXT CHECK (Phone IS NULL OR length(Phone) <= 40),
+  Services TEXT CHECK (Services IS NULL OR length(Services) <= 2000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS GovernmentBodiesByOrganization ON GovernmentBodies (OrganizationID);
+
+-- A law, bill, regulation, order or ballot measure you follow: its number, where, status and
+-- dates, a plain summary and the full text. Commons’ Laws, with the body’s name where commons
+-- links GovernmentBodies.
+CREATE TABLE IF NOT EXISTS Laws (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 300),
+  LawType TEXT NOT NULL DEFAULT 'Bill' CHECK (LawType IN ('Constitution', 'Article', 'Section', 'Amendment', 'Bill', 'Statute', 'Resolution', 'Executive Order', 'Regulation', 'Treaty', 'Ordinance', 'Ballot Measure')),
+  Citation TEXT CHECK (Citation IS NULL OR length(Citation) <= 120),
+  Body TEXT CHECK (Body IS NULL OR length(Body) <= 200),
+  Status TEXT NOT NULL DEFAULT 'Introduced' CHECK (Status IN ('Introduced', 'In Committee', 'Passed Chamber', 'Enacted', 'In Force', 'Vetoed', 'Failed', 'Repealed', 'Struck Down')),
+  IntroducedDate TEXT CHECK (IntroducedDate IS NULL OR IntroducedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  EnactedDate TEXT CHECK (EnactedDate IS NULL OR EnactedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Summary TEXT CHECK (Summary IS NULL OR length(Summary) <= 4000),
+  FullTextURL TEXT CHECK (FullTextURL IS NULL OR FullTextURL GLOB 'https://*'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A right you have, in plain words: what it’s about, where it applies and its source (Seymour’s
+-- own; a commons gap).
+CREATE TABLE IF NOT EXISTS Rights (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  Topic TEXT NOT NULL DEFAULT 'Consumer' CHECK (Topic IN ('Tenant', 'Worker', 'Consumer', 'Voting', 'Disability', 'Privacy', 'Police', 'Health care', 'Education', 'Immigration', 'Other')),
+  PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 120),
+  Summary TEXT CHECK (Summary IS NULL OR length(Summary) <= 4000),
+  SourceURL TEXT CHECK (SourceURL IS NULL OR SourceURL GLOB 'https://*'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A court case you follow: the court, docket and citation, status, dates, outcome and opinion.
+-- Commons’ CourtCases, with the court’s name where commons links GovernmentBodies.
+CREATE TABLE IF NOT EXISTS CourtCases (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 300),
+  Court TEXT CHECK (Court IS NULL OR length(Court) <= 200),
+  DocketNumber TEXT CHECK (DocketNumber IS NULL OR length(DocketNumber) <= 80),
+  Citation TEXT CHECK (Citation IS NULL OR length(Citation) <= 120),
+  Status TEXT NOT NULL DEFAULT 'Pending' CHECK (Status IN ('Pending', 'Decided', 'Dismissed', 'Settled', 'Appealed')),
+  FiledDate TEXT CHECK (FiledDate IS NULL OR FiledDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  DecidedDate TEXT CHECK (DecidedDate IS NULL OR DecidedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Outcome TEXT CHECK (Outcome IS NULL OR length(Outcome) <= 2000),
+  OpinionURL TEXT CHECK (OpinionURL IS NULL OR OpinionURL GLOB 'https://*'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- An election where you vote: its day, level and place, and the deadlines to register, ask for a
+-- mail ballot and vote early. Commons’ Elections, with a place’s name where commons links
+-- Countries, States, Counties and Localities.
+CREATE TABLE IF NOT EXISTS Elections (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  ElectionType TEXT NOT NULL DEFAULT 'General' CHECK (ElectionType IN ('General', 'Primary', 'Special', 'Runoff', 'Referendum')),
+  ElectionDate TEXT NOT NULL CHECK (ElectionDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  JurisdictionLevel TEXT NOT NULL DEFAULT 'State' CHECK (JurisdictionLevel IN ('National', 'State', 'County', 'Local')),
+  PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
+  RegistrationDeadline TEXT CHECK (RegistrationDeadline IS NULL OR RegistrationDeadline GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  MailBallotRequestDeadline TEXT CHECK (MailBallotRequestDeadline IS NULL OR MailBallotRequestDeadline GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  EarlyVotingStart TEXT CHECK (EarlyVotingStart IS NULL OR EarlyVotingStart GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  EarlyVotingEnd TEXT CHECK (EarlyVotingEnd IS NULL OR EarlyVotingEnd GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  InfoURL TEXT CHECK (InfoURL IS NULL OR InfoURL GLOB 'https://*'),
+  ResultsURL TEXT CHECK (ResultsURL IS NULL OR ResultsURL GLOB 'https://*'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A candidate you follow: the election, office, party, whether they hold it now, and the outcome
+-- (Seymour’s own until it uses commons’ Candidacies with People and Offices).
+CREATE TABLE IF NOT EXISTS Candidates (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  ElectionID INTEGER REFERENCES Elections (ID) ON DELETE SET NULL,
+  Office TEXT CHECK (Office IS NULL OR length(Office) <= 200),
+  Party TEXT CHECK (Party IS NULL OR length(Party) <= 120),
+  IsIncumbent INTEGER NOT NULL DEFAULT 0 CHECK (IsIncumbent IN (0, 1)),
+  Outcome TEXT NOT NULL DEFAULT 'Pending' CHECK (Outcome IN ('Pending', 'Won', 'Lost', 'Runoff', 'Withdrew')),
+  WebsiteURL TEXT CHECK (WebsiteURL IS NULL OR WebsiteURL GLOB 'https://*'),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 2000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS CandidatesByElection ON Candidates (ElectionID);
+
+PRAGMA user_version = 41;

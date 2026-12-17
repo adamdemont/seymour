@@ -405,6 +405,27 @@ export interface BudgetsRow {
   UpdatedAt: number;
 }
 
+/** Candidates. */
+export interface CandidatesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  ElectionID: number | null;
+  Office: string | null;
+  Party: string | null;
+  IsIncumbent: number;
+  Outcome: string;
+  WebsiteURL: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** CareProducts. */
 export interface CareProductsRow {
   ID: number;
@@ -660,6 +681,28 @@ export interface CoursesRow {
   UpdatedAt: number;
 }
 
+/** CourtCases. */
+export interface CourtCasesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  Court: string | null;
+  DocketNumber: string | null;
+  Citation: string | null;
+  Status: string;
+  FiledDate: string | null;
+  DecidedDate: string | null;
+  Outcome: string | null;
+  OpinionURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** CoverLetters. */
 export interface CoverLettersRow {
   ID: number;
@@ -889,6 +932,30 @@ export interface DomainsRow {
   /** 0 or 1. */
   IsAutoRenew: number;
   Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Elections. */
+export interface ElectionsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  ElectionType: string;
+  ElectionDate: string;
+  JurisdictionLevel: string;
+  PlaceName: string | null;
+  RegistrationDeadline: string | null;
+  MailBallotRequestDeadline: string | null;
+  EarlyVotingStart: string | null;
+  EarlyVotingEnd: string | null;
+  InfoURL: string | null;
+  ResultsURL: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1335,6 +1402,27 @@ export interface GoalsRow {
   StartsAt: number | null;
   /** UTC milliseconds since 1970. */
   CompletedAt: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** GovernmentBodies. */
+export interface GovernmentBodiesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  OrganizationID: number;
+  BodyType: string;
+  Branch: string;
+  JurisdictionLevel: string;
+  PlaceName: string | null;
+  WebsiteURL: string | null;
+  Phone: string | null;
+  Services: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -2044,6 +2132,28 @@ export interface JournalTagsRow {
   TagID: number;
   /** UTC milliseconds since 1970. */
   CreatedAt: number;
+}
+
+/** Laws. */
+export interface LawsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  LawType: string;
+  Citation: string | null;
+  Body: string | null;
+  Status: string;
+  IntroducedDate: string | null;
+  EnactedDate: string | null;
+  Summary: string | null;
+  FullTextURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
 }
 
 /** ListItems. */
@@ -3660,6 +3770,24 @@ export interface ReviewsRow {
   UpdatedAt: number;
 }
 
+/** Rights. */
+export interface RightsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  Topic: string;
+  PlaceName: string | null;
+  Summary: string | null;
+  SourceURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** SavedPlaces. A person's named spots (Home, Work, Mom's) for weather, travel and local features. */
 export interface SavedPlacesRow {
   ID: number;
@@ -4833,6 +4961,7 @@ export interface Tables {
   Brands: BrandsRow;
   BudgetLines: BudgetLinesRow;
   Budgets: BudgetsRow;
+  Candidates: CandidatesRow;
   CareProducts: CareProductsRow;
   CareRoutines: CareRoutinesRow;
   Categories: CategoriesRow;
@@ -4844,6 +4973,7 @@ export interface Tables {
   CopingTools: CopingToolsRow;
   CourseBooks: CourseBooksRow;
   Courses: CoursesRow;
+  CourtCases: CourtCasesRow;
   CoverLetters: CoverLettersRow;
   CreditDisputes: CreditDisputesRow;
   CreditFreezes: CreditFreezesRow;
@@ -4856,6 +4986,7 @@ export interface Tables {
   Doctors: DoctorsRow;
   DocumentRenewalRules: DocumentRenewalRulesRow;
   Domains: DomainsRow;
+  Elections: ElectionsRow;
   EpisodeDetails: EpisodeDetailsRow;
   EpisodePeople: EpisodePeopleRow;
   EstablishmentCuisines: EstablishmentCuisinesRow;
@@ -4875,6 +5006,7 @@ export interface Tables {
   GiftIdeas: GiftIdeasRow;
   Gifts: GiftsRow;
   Goals: GoalsRow;
+  GovernmentBodies: GovernmentBodiesRow;
   GroomingVisits: GroomingVisitsRow;
   HabitDays: HabitDaysRow;
   HardwareCategories: HardwareCategoriesRow;
@@ -4907,6 +5039,7 @@ export interface Tables {
   JournalEntries: JournalEntriesRow;
   JournalLinks: JournalLinksRow;
   JournalTags: JournalTagsRow;
+  Laws: LawsRow;
   ListItems: ListItemsRow;
   Lists: ListsRow;
   LoanTerms: LoanTermsRow;
@@ -4972,6 +5105,7 @@ export interface Tables {
   ResumeItems: ResumeItemsRow;
   Resumes: ResumesRow;
   Reviews: ReviewsRow;
+  Rights: RightsRow;
   SavedPlaces: SavedPlacesRow;
   SavedViews: SavedViewsRow;
   SavingsGoals: SavingsGoalsRow;

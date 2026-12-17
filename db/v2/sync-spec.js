@@ -1258,6 +1258,49 @@ export const SPEC = {
     key: 'Key', fixed: ['CreatedAt'],
     groups: { name: g('Name'), kind: g('Kind'), steps: g('Steps'), helps: g('Helps'), trash: g('TrashedAt') },
   },
+  // A government body (legislature, department, agency, court or commission): its branch, level,
+  // where, website and what it does for you. Commons’ GovernmentBodies, with a place’s name where
+  // commons links Countries, States, Counties and Localities (Seymour’s own shape until it uses the
+  // places tables).
+  GovernmentBodies: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { organizationID: g('OrganizationID'), bodyType: g('BodyType'), branch: g('Branch'), jurisdictionLevel: g('JurisdictionLevel'), placeName: g('PlaceName'), websiteURL: g('WebsiteURL'), phone: g('Phone'), services: g('Services'), trash: g('TrashedAt') },
+    refs: { OrganizationID: 'Organizations' },
+    parents: ['OrganizationID'],
+  },
+  // A law, bill, regulation, order or ballot measure you follow: its number, where, status and
+  // dates, a plain summary and the full text. Commons’ Laws, with the body’s name where commons
+  // links GovernmentBodies.
+  Laws: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), lawType: g('LawType'), citation: g('Citation'), body: g('Body'), status: g('Status'), introducedDate: g('IntroducedDate'), enactedDate: g('EnactedDate'), summary: g('Summary'), fullTextURL: g('FullTextURL'), trash: g('TrashedAt') },
+  },
+  // A right you have, in plain words: what it’s about, where it applies and its source (Seymour’s
+  // own; a commons gap).
+  Rights: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), topic: g('Topic'), placeName: g('PlaceName'), summary: g('Summary'), sourceURL: g('SourceURL'), trash: g('TrashedAt') },
+  },
+  // A court case you follow: the court, docket and citation, status, dates, outcome and opinion.
+  // Commons’ CourtCases, with the court’s name where commons links GovernmentBodies.
+  CourtCases: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), court: g('Court'), docketNumber: g('DocketNumber'), citation: g('Citation'), status: g('Status'), filedDate: g('FiledDate'), decidedDate: g('DecidedDate'), outcome: g('Outcome'), opinionURL: g('OpinionURL'), trash: g('TrashedAt') },
+  },
+  // An election where you vote: its day, level and place, and the deadlines to register, ask for a
+  // mail ballot and vote early. Commons’ Elections, with a place’s name where commons links
+  // Countries, States, Counties and Localities.
+  Elections: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), electionType: g('ElectionType'), electionDate: g('ElectionDate'), jurisdictionLevel: g('JurisdictionLevel'), placeName: g('PlaceName'), registrationDeadline: g('RegistrationDeadline'), mailBallotRequestDeadline: g('MailBallotRequestDeadline'), earlyVotingStart: g('EarlyVotingStart'), earlyVotingEnd: g('EarlyVotingEnd'), infoURL: g('InfoURL'), resultsURL: g('ResultsURL'), trash: g('TrashedAt') },
+  },
+  // A candidate you follow: the election, office, party, whether they hold it now, and the outcome
+  // (Seymour’s own until it uses commons’ Candidacies with People and Offices).
+  Candidates: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), electionID: g('ElectionID'), office: g('Office'), party: g('Party'), isIncumbent: g('IsIncumbent'), outcome: g('Outcome'), websiteURL: g('WebsiteURL'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { ElectionID: 'Elections' },
+  },
 };
 
 // The order rows are created in when a snapshot or a fresh device has many at once, so
@@ -1265,4 +1308,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'Assets', 'AssetValuations', 'Investments', 'AccountBalances', 'SavingsGoals', 'InsurancePolicies', 'InsuredPeople', 'InsuredAssets', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Foods', 'Cuisines', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'CourseBooks', 'Recalls', 'Pets', 'InsuredPets', 'Establishments', 'EstablishmentCuisines', 'Reviews', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts', 'CreditScores', 'CreditReports', 'CreditFreezes', 'CreditDisputes', 'FreeOpportunities', 'FreeWins', 'IncomeSources', 'PayStubs', 'LoanTerms', 'NutritionTargets', 'DentalTreatments', 'CareRoutines', 'CareProducts', 'GroomingVisits', 'CopingTools'];
+  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'Assets', 'AssetValuations', 'Investments', 'AccountBalances', 'SavingsGoals', 'InsurancePolicies', 'InsuredPeople', 'InsuredAssets', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Foods', 'Cuisines', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'CourseBooks', 'Recalls', 'Pets', 'InsuredPets', 'Establishments', 'EstablishmentCuisines', 'Reviews', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts', 'CreditScores', 'CreditReports', 'CreditFreezes', 'CreditDisputes', 'FreeOpportunities', 'FreeWins', 'IncomeSources', 'PayStubs', 'LoanTerms', 'NutritionTargets', 'DentalTreatments', 'CareRoutines', 'CareProducts', 'GroomingVisits', 'CopingTools', 'GovernmentBodies', 'Laws', 'Rights', 'CourtCases', 'Elections', 'Candidates'];

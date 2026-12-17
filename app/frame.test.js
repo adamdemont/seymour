@@ -805,7 +805,7 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
   assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
     // The spine, then the 11 groups A to Z (Round 3, December 17), each with its modules in the order Adam gave them.
     ['home', 'changed', 'search', 'follow', 'resume', 'network', 'jobs', 'schools', 'courses', 'games', 'books', 'watchlist', 'music', 'podcasts', 'sports', 'budget', 'credit', 'bills', 'freestuff', 'income', 'insurance', 'investments', 'liabilities', 'products', 'taxes',
-      'restaurants', 'groceries', 'nutrition', 'meals', 'sides', 'snacks', 'beverages', 'civic', 'documents', 'dental', 'fitness', 'hygiene', 'medical', 'mental', 'pets', 'trips', 'places', 'weather', 'garden',
+      'restaurants', 'groceries', 'nutrition', 'meals', 'sides', 'snacks', 'beverages', 'civic', 'institutions', 'elections', 'laws', 'documents', 'dental', 'fitness', 'hygiene', 'medical', 'mental', 'pets', 'trips', 'places', 'weather', 'garden',
       'feeds', 'events', 'contacts', 'goals', 'journal', 'lists', 'notebook', 'tasks', 'devices', 'updates', 'websites', 'modules', 'settings']);
   assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
     ['CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'LOCAL', 'NATURE', 'PERSONAL', 'TECHNOLOGY']);
@@ -918,15 +918,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 51 of 51 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 54 of 54 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^51 of 51 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 51);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^54 of 54 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 54);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Feeds']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^50 of 51 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^53 of 54 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').check();
@@ -13568,10 +13568,10 @@ for (const m of ROUND3) test('Round 3 modules (December 17): ' + m.title + ', a 
     await page.locator('.fr-empty').getByRole('button', { name: tab.add }).click();
     const form = page.getByRole('dialog', { name: tab.add });
     for (const f of tab.fields) {
-      const field = form.locator('.fr-formfield').filter({ has: page.locator('.fr-label', { hasText: new RegExp('^' + esc(f.label) + '$') }) }).locator('input, select, textarea').first();
-      if (f.kind === 'choice') await field.selectOption(String(f.value));
-      else if (f.kind === 'check') await field.check();
-      else await field.fill(String(f.value));
+      const field = f.kind === 'check' ? null : form.locator('.fr-formfield').filter({ has: page.locator('.fr-label', { hasText: new RegExp('^' + esc(f.label) + '$') }) }).locator('input, select, textarea').first();
+      if (f.kind === 'choice') await field?.selectOption(String(f.value));
+      else if (f.kind === 'check') await form.locator('.fr-check').filter({ hasText: new RegExp('^' + esc(f.label)) }).locator('input').check();
+      else await field?.fill(String(f.value));
     }
     await form.getByRole('button', { name: tab.add }).click();
     await form.waitFor({ state: 'hidden' });

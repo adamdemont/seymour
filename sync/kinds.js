@@ -37,6 +37,12 @@ const TABLES = {
   CareProducts: 'tasks',
   GroomingVisits: 'tasks',
   CopingTools: 'tasks',
+  GovernmentBodies: 'tasks',
+  Laws: 'tasks',
+  Rights: 'tasks',
+  CourtCases: 'tasks',
+  Elections: 'tasks',
+  Candidates: 'tasks',
   UpNext: 'reading',
 };
 /** Your reading: what's read, played or watched, favorites and Done, and where you are. */
