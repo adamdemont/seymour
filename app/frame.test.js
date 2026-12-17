@@ -4938,12 +4938,12 @@ test('Pets (December 16): a pet, a vaccine coming due that is given again on its
   assert.equal(rows[0].IsLatest, 1);
   await page.locator('.fr-records__card', { hasText: 'Earlier dose' }).waitFor();
   assert.deepEqual(await axeFinds(page, 'Pets, Vaccines'), []);
-  // A visit today, marked done.
+  // A visit tomorrow morning, marked done (a time later today would already be past near midnight).
   await page.locator('.fr-modtabs a', { hasText: 'Visits' }).click();
   await page.locator('.fr-empty').getByRole('button', { name: 'Add a visit' }).click();
   form = page.getByRole('dialog', { name: 'Add a visit' });
   await form.locator('select').first().selectOption({ label: 'Biscuit' });
-  await form.getByLabel('When').fill(`${await iso(0)}T23:30`);
+  await form.getByLabel('When').fill(`${await iso(1)}T09:30`);
   await form.getByLabel('Reason').fill('Yearly checkup');
   await form.getByRole('button', { name: 'Add a visit' }).click();
   const visit = page.locator('.fr-records__card', { hasText: 'Vet visit, Biscuit' });
