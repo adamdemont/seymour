@@ -1161,6 +1161,58 @@ export const SPEC = {
     parents: ['TaskID', 'BlockedByTaskID'],
     toggle: true,
   },
+  // A credit score you saw: the score, its model and bureau, where and when (Seymour’s own until
+  // commons has one).
+  CreditScores: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { score: g('Score'), model: g('Model'), bureau: g('Bureau'), source: g('Source'), scoredOn: g('ScoredOn'), trash: g('TrashedAt') },
+  },
+  // A credit report you pulled: the bureau, when, where from, and what was wrong (Seymour’s own
+  // until commons has one).
+  CreditReports: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { bureau: g('Bureau'), pulledOn: g('PulledOn'), source: g('Source'), issuesFound: g('IssuesFound'), nextFreeOn: g('NextFreeOn'), trash: g('TrashedAt') },
+  },
+  // A credit freeze at one bureau: frozen, thawed (until when) or not; never its PIN (Seymour’s own
+  // until commons has one).
+  CreditFreezes: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { bureau: g('Bureau'), status: g('Status'), changedOn: g('ChangedOn'), thawUntil: g('ThawUntil'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  // A dispute you sent a bureau: what, when, when its answer is due, and how it ended (Seymour’s own
+  // until commons has one).
+  CreditDisputes: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { item: g('Item'), bureau: g('Bureau'), sentOn: g('SentOn'), responseDueOn: g('ResponseDueOn'), outcome: g('Outcome'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  // Something free you could get: money owed to you, a settlement, a help program, a giveaway,
+  // sweepstakes, contest, sample, rebate or birthday freebie, with its link, worth, how often you
+  // can enter, deadline and who can (Seymour’s own until commons has one).
+  FreeOpportunities: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), kind: g('Kind'), uRL: g('URL'), value: g('Value'), entryFrequency: g('EntryFrequency'), endsOn: g('EndsOn'), eligibility: g('Eligibility'), status: g('Status'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  // Something you won or got free: when, its worth, and the tax form to expect (Seymour’s own until
+  // commons has one).
+  FreeWins: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { prize: g('Prize'), freeOpportunityID: g('FreeOpportunityID'), wonOn: g('WonOn'), value: g('Value'), taxFormExpected: g('TaxFormExpected'), receivedOn: g('ReceivedOn'), trash: g('TrashedAt') },
+    refs: { FreeOpportunityID: 'FreeOpportunities' },
+  },
+  // Where money comes from: a job, gig, benefits, pension, rent or interest, with its usual amount,
+  // how often, and its tax form (Seymour’s own until commons has one).
+  IncomeSources: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), incomeType: g('IncomeType'), expectedAmount: g('ExpectedAmount'), frequency: g('Frequency'), startDate: g('StartDate'), endDate: g('EndDate'), taxForm: g('TaxForm'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  // A pay stub: gross, taxes and deductions withheld, and take-home (Seymour’s own until commons has
+  // one).
+  PayStubs: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { incomeSourceID: g('IncomeSourceID'), payDate: g('PayDate'), gross: g('Gross'), federalTax: g('FederalTax'), stateTax: g('StateTax'), oasdiTax: g('OasdiTax'), medicare: g('Medicare'), retirement: g('Retirement'), otherDeductions: g('OtherDeductions'), net: g('Net'), hours: g('Hours'), trash: g('TrashedAt') },
+    refs: { IncomeSourceID: 'IncomeSources' },
+    parents: ['IncomeSourceID'],
+  },
 };
 
 // The order rows are created in when a snapshot or a fresh device has many at once, so
@@ -1168,4 +1220,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'Assets', 'AssetValuations', 'Investments', 'AccountBalances', 'SavingsGoals', 'InsurancePolicies', 'InsuredPeople', 'InsuredAssets', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Foods', 'Cuisines', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'CourseBooks', 'Recalls', 'Pets', 'InsuredPets', 'Establishments', 'EstablishmentCuisines', 'Reviews', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts'];
+  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'Assets', 'AssetValuations', 'Investments', 'AccountBalances', 'SavingsGoals', 'InsurancePolicies', 'InsuredPeople', 'InsuredAssets', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Foods', 'Cuisines', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'CourseBooks', 'Recalls', 'Pets', 'InsuredPets', 'Establishments', 'EstablishmentCuisines', 'Reviews', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts', 'CreditScores', 'CreditReports', 'CreditFreezes', 'CreditDisputes', 'FreeOpportunities', 'FreeWins', 'IncomeSources', 'PayStubs'];

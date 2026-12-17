@@ -3747,4 +3747,143 @@ CREATE INDEX IF NOT EXISTS FlightSegmentsByDeparture ON FlightSegments (Departur
 CREATE INDEX IF NOT EXISTS FlightSegmentsByArrival ON FlightSegments (ArrivalAirportID);
 CREATE INDEX IF NOT EXISTS FlightSegmentsByDepartureAt ON FlightSegments (DepartureAt);
 
-PRAGMA user_version = 37;
+
+-- A credit score you saw: the score, its model and bureau, where and when (Seymour’s own until
+-- commons has one).
+CREATE TABLE IF NOT EXISTS CreditScores (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Score INTEGER NOT NULL CHECK (Score BETWEEN 250 AND 900),
+  Model TEXT CHECK (Model IS NULL OR Model IN ('FICO 8', 'FICO 9', 'FICO 10', 'FICO Bankcard', 'FICO Auto', 'VantageScore 3', 'VantageScore 4', 'Other')),
+  Bureau TEXT CHECK (Bureau IS NULL OR Bureau IN ('Equifax', 'Experian', 'TransUnion')),
+  Source TEXT CHECK (Source IS NULL OR length(Source) <= 120),
+  ScoredOn TEXT NOT NULL CHECK (ScoredOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A credit report you pulled: the bureau, when, where from, and what was wrong (Seymour’s own
+-- until commons has one).
+CREATE TABLE IF NOT EXISTS CreditReports (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Bureau TEXT NOT NULL DEFAULT 'Equifax' CHECK (Bureau IN ('Equifax', 'Experian', 'TransUnion', 'ChexSystems', 'NCTUE', 'Innovis')),
+  PulledOn TEXT NOT NULL CHECK (PulledOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Source TEXT CHECK (Source IS NULL OR length(Source) <= 120),
+  IssuesFound TEXT CHECK (IssuesFound IS NULL OR length(IssuesFound) <= 2000),
+  NextFreeOn TEXT CHECK (NextFreeOn IS NULL OR NextFreeOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A credit freeze at one bureau: frozen, thawed (until when) or not; never its PIN (Seymour’s own
+-- until commons has one).
+CREATE TABLE IF NOT EXISTS CreditFreezes (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Bureau TEXT NOT NULL DEFAULT 'Equifax' CHECK (Bureau IN ('Equifax', 'Experian', 'TransUnion', 'ChexSystems', 'NCTUE', 'Innovis')),
+  Status TEXT NOT NULL DEFAULT 'Frozen' CHECK (Status IN ('Frozen', 'Thawed', 'Not frozen')),
+  ChangedOn TEXT CHECK (ChangedOn IS NULL OR ChangedOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  ThawUntil TEXT CHECK (ThawUntil IS NULL OR ThawUntil GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A dispute you sent a bureau: what, when, when its answer is due, and how it ended (Seymour’s own
+-- until commons has one).
+CREATE TABLE IF NOT EXISTS CreditDisputes (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Item TEXT NOT NULL CHECK (length(Item) <= 200),
+  Bureau TEXT CHECK (Bureau IS NULL OR Bureau IN ('Equifax', 'Experian', 'TransUnion', 'ChexSystems', 'NCTUE', 'Innovis')),
+  SentOn TEXT NOT NULL CHECK (SentOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  ResponseDueOn TEXT CHECK (ResponseDueOn IS NULL OR ResponseDueOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Outcome TEXT NOT NULL DEFAULT 'Waiting' CHECK (Outcome IN ('Waiting', 'Fixed', 'Verified', 'Removed', 'Escalated')),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 2000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- Something free you could get: money owed to you, a settlement, a help program, a giveaway,
+-- sweepstakes, contest, sample, rebate or birthday freebie, with its link, worth, how often you
+-- can enter, deadline and who can (Seymour’s own until commons has one).
+CREATE TABLE IF NOT EXISTS FreeOpportunities (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  Kind TEXT NOT NULL DEFAULT 'Giveaway' CHECK (Kind IN ('Money owed', 'Settlement', 'Program', 'Giveaway', 'Sweepstakes', 'Contest', 'Sample', 'Rebate', 'Birthday', 'Other')),
+  URL TEXT CHECK (URL IS NULL OR URL GLOB 'https://*'),
+  Value REAL CHECK (Value IS NULL OR Value >= 0),
+  EntryFrequency TEXT CHECK (EntryFrequency IS NULL OR EntryFrequency IN ('Once', 'Daily', 'Weekly', 'Monthly')),
+  EndsOn TEXT CHECK (EndsOn IS NULL OR EndsOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Eligibility TEXT CHECK (Eligibility IS NULL OR length(Eligibility) <= 300),
+  Status TEXT NOT NULL DEFAULT 'Found' CHECK (Status IN ('Found', 'Entering', 'Claimed', 'Won', 'Ended')),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 2000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- Something you won or got free: when, its worth, and the tax form to expect (Seymour’s own until
+-- commons has one).
+CREATE TABLE IF NOT EXISTS FreeWins (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Prize TEXT NOT NULL CHECK (length(Prize) <= 200),
+  FreeOpportunityID INTEGER REFERENCES FreeOpportunities (ID) ON DELETE SET NULL,
+  WonOn TEXT NOT NULL CHECK (WonOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Value REAL CHECK (Value IS NULL OR Value >= 0),
+  TaxFormExpected TEXT CHECK (TaxFormExpected IS NULL OR TaxFormExpected IN ('None', '1099-MISC', 'W-2G')),
+  ReceivedOn TEXT CHECK (ReceivedOn IS NULL OR ReceivedOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS FreeWinsByFreeOpportunity ON FreeWins (FreeOpportunityID);
+
+-- Where money comes from: a job, gig, benefits, pension, rent or interest, with its usual amount,
+-- how often, and its tax form (Seymour’s own until commons has one).
+CREATE TABLE IF NOT EXISTS IncomeSources (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  IncomeType TEXT NOT NULL DEFAULT 'Job' CHECK (IncomeType IN ('Job', 'Self-employment', 'Gig', 'Benefits', 'Pension', 'Rental', 'Interest', 'Dividends', 'Child support', 'Other')),
+  ExpectedAmount REAL CHECK (ExpectedAmount IS NULL OR ExpectedAmount >= 0),
+  Frequency TEXT CHECK (Frequency IS NULL OR Frequency IN ('Weekly', 'Biweekly', 'Semimonthly', 'Monthly', 'Quarterly', 'Yearly', 'Irregular')),
+  StartDate TEXT CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  EndDate TEXT CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  TaxForm TEXT CHECK (TaxForm IS NULL OR TaxForm IN ('W-2', '1099-NEC', '1099-K', '1099-INT', '1099-DIV', 'SSA-1099', '1099-R', 'None')),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 2000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A pay stub: gross, taxes and deductions withheld, and take-home (Seymour’s own until commons has
+-- one).
+CREATE TABLE IF NOT EXISTS PayStubs (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  IncomeSourceID INTEGER NOT NULL REFERENCES IncomeSources (ID) ON DELETE CASCADE,
+  PayDate TEXT NOT NULL CHECK (PayDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Gross REAL NOT NULL CHECK (Gross >= 0),
+  FederalTax REAL CHECK (FederalTax IS NULL OR FederalTax >= 0),
+  StateTax REAL CHECK (StateTax IS NULL OR StateTax >= 0),
+  OasdiTax REAL CHECK (OasdiTax IS NULL OR OasdiTax >= 0),
+  Medicare REAL CHECK (Medicare IS NULL OR Medicare >= 0),
+  Retirement REAL CHECK (Retirement IS NULL OR Retirement >= 0),
+  OtherDeductions REAL CHECK (OtherDeductions IS NULL OR OtherDeductions >= 0),
+  Net REAL NOT NULL CHECK (Net >= 0),
+  Hours REAL CHECK (Hours IS NULL OR Hours BETWEEN 0 AND 400),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS PayStubsByIncomeSource ON PayStubs (IncomeSourceID);
+
+PRAGMA user_version = 38;

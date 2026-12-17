@@ -22,6 +22,14 @@ const TABLES = {
   Medications: 'journal', PersonMedications: 'journal', MedicationDoses: 'journal', MedicalConditions: 'journal', HealthMeasurements: 'journal', Workouts: 'journal', SleepLog: 'journal',
   Works: 'reading', WorkParts: 'reading', PersonWorks: 'reading', MovieDetails: 'reading', TVSeriesDetails: 'reading', TVEpisodeDetails: 'reading', WorkReleases: 'reading', WorkAvailability: 'reading', WorkCredits: 'reading', BookEditions: 'reading',
   Settings: 'settings', SavedPlaces: 'settings', Watches: 'settings', WatchHits: 'settings', JobBoards: 'settings', JobSearches: 'settings', JobApplications: 'tasks', Products: 'settings', Interests: 'settings',
+  CreditScores: 'tasks',
+  CreditReports: 'tasks',
+  CreditFreezes: 'tasks',
+  CreditDisputes: 'tasks',
+  FreeOpportunities: 'tasks',
+  FreeWins: 'tasks',
+  IncomeSources: 'tasks',
+  PayStubs: 'tasks',
   UpNext: 'reading',
 };
 /** Your reading: what's read, played or watched, favorites and Done, and where you are. */

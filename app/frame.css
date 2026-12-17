@@ -1943,6 +1943,13 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-resume__grouphead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 .fr-resume__grouphead h2 { margin: 0; font-size: 1.05rem; }
 .fr-resume__hint { color: var(--ink-2); }
+
+/* Free help lists (Round 3, December 17): official places, each opening in a new tab. */
+.fr-r3res .fr-resume__row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.fr-r3res__name { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent-text); text-decoration: underline; text-underline-offset: 0.15em; }
+.fr-r3res__name:hover { text-decoration-thickness: 2px; }
+.fr-r3res__name .fr-icon { width: 14px; height: 14px; flex: none; }
+.fr-r3res .fr-muted { margin: 0; }
 .fr-resume__skills { list-style: none; margin: 0; padding: 6px 14px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
 .fr-resume__skill { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(120px, 160px) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); }
 .fr-resume__skill:last-child { border-bottom: 0; }

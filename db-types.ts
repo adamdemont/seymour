@@ -557,6 +557,27 @@ export interface ContactsRow {
   UpdatedAt: number;
 }
 
+/** CourseBooks. */
+export interface CourseBooksRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  CourseID: number;
+  WorkID: number;
+  Requirement: string;
+  HaveStatus: string;
+  ISBN13: string | null;
+  Price: number | null;
+  ReturnBy: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Courses. */
 export interface CoursesRow {
   ID: number;
@@ -593,6 +614,79 @@ export interface CoverLettersRow {
   Name: string;
   Content: string | null;
   FileURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** CreditDisputes. */
+export interface CreditDisputesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Item: string;
+  Bureau: string | null;
+  SentOn: string;
+  ResponseDueOn: string | null;
+  Outcome: string;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** CreditFreezes. */
+export interface CreditFreezesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Bureau: string;
+  Status: string;
+  ChangedOn: string | null;
+  ThawUntil: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** CreditReports. */
+export interface CreditReportsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Bureau: string;
+  PulledOn: string;
+  Source: string | null;
+  IssuesFound: string | null;
+  NextFreeOn: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** CreditScores. */
+export interface CreditScoresRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Score: number;
+  Model: string | null;
+  Bureau: string | null;
+  Source: string | null;
+  ScoredOn: string;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1002,6 +1096,47 @@ export interface FoodsRow {
   UpdatedAt: number;
 }
 
+/** FreeOpportunities. */
+export interface FreeOpportunitiesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  Kind: string;
+  URL: string | null;
+  Value: number | null;
+  EntryFrequency: string | null;
+  EndsOn: string | null;
+  Eligibility: string | null;
+  Status: string;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** FreeWins. */
+export interface FreeWinsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Prize: string;
+  FreeOpportunityID: number | null;
+  WonOn: string;
+  Value: number | null;
+  TaxFormExpected: string | null;
+  ReceivedOn: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** FuelLogs. Fill-ups and charges. */
 export interface FuelLogsRow {
   ID: number;
@@ -1337,6 +1472,27 @@ export interface ImportsRow {
   MadeAt: number;
   Made: string;
   UndoneAt: number | null;
+}
+
+/** IncomeSources. */
+export interface IncomeSourcesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  IncomeType: string;
+  ExpectedAmount: number | null;
+  Frequency: string | null;
+  StartDate: string | null;
+  EndDate: string | null;
+  TaxForm: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
 }
 
 /** Industries. NAICS industries, nested (e.g. 311 Food Manufacturing under 31-33 Manufacturing). */
@@ -2272,6 +2428,30 @@ export interface PantryItemsRow {
   LowStockThreshold: number | null;
   /** Links to Foods. */
   FoodID: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** PayStubs. */
+export interface PayStubsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  IncomeSourceID: number;
+  PayDate: string;
+  Gross: number;
+  FederalTax: number | null;
+  StateTax: number | null;
+  OasdiTax: number | null;
+  Medicare: number | null;
+  Retirement: number | null;
+  OtherDeductions: number | null;
+  Net: number;
+  Hours: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -4515,8 +4695,13 @@ export interface Tables {
   Collections: CollectionsRow;
   Conflicts: ConflictsRow;
   Contacts: ContactsRow;
+  CourseBooks: CourseBooksRow;
   Courses: CoursesRow;
   CoverLetters: CoverLettersRow;
+  CreditDisputes: CreditDisputesRow;
+  CreditFreezes: CreditFreezesRow;
+  CreditReports: CreditReportsRow;
+  CreditScores: CreditScoresRow;
   Cuisines: CuisinesRow;
   DayCheckIns: DayCheckInsRow;
   DeviceSettings: DeviceSettingsRow;
@@ -4535,6 +4720,8 @@ export interface Tables {
   FlightSegments: FlightSegmentsRow;
   FoodLog: FoodLogRow;
   Foods: FoodsRow;
+  FreeOpportunities: FreeOpportunitiesRow;
+  FreeWins: FreeWinsRow;
   FuelLogs: FuelLogsRow;
   Gardens: GardensRow;
   GiftIdeas: GiftIdeasRow;
@@ -4550,6 +4737,7 @@ export interface Tables {
   Highlights: HighlightsRow;
   Homes: HomesRow;
   Imports: ImportsRow;
+  IncomeSources: IncomeSourcesRow;
   Industries: IndustriesRow;
   InsurancePolicies: InsurancePoliciesRow;
   InsuredAssets: InsuredAssetsRow;
@@ -4590,6 +4778,7 @@ export interface Tables {
   Organizations: OrganizationsRow;
   PackingItems: PackingItemsRow;
   PantryItems: PantryItemsRow;
+  PayStubs: PayStubsRow;
   People: PeopleRow;
   PersonCertifications: PersonCertificationsRow;
   PersonCourses: PersonCoursesRow;

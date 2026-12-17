@@ -458,6 +458,14 @@ export const QUERIES = {
         UNION ALL SELECT 'Appliances', Key, ApplianceType, NULL, TrashedAt, 0 FROM Appliances WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Belongings', Key, Name, NULL, TrashedAt, 0 FROM Belongings WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Pets', Key, Name, NULL, TrashedAt, 0 FROM Pets WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PayStubs', Key, PayDate, NULL, TrashedAt, 0 FROM PayStubs WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'IncomeSources', Key, Name, NULL, TrashedAt, 0 FROM IncomeSources WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'FreeWins', Key, Prize, NULL, TrashedAt, 0 FROM FreeWins WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'FreeOpportunities', Key, Name, NULL, TrashedAt, 0 FROM FreeOpportunities WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CreditDisputes', Key, Item, NULL, TrashedAt, 0 FROM CreditDisputes WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CreditFreezes', Key, Bureau, NULL, TrashedAt, 0 FROM CreditFreezes WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CreditReports', Key, Bureau, NULL, TrashedAt, 0 FROM CreditReports WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CreditScores', Key, Score, NULL, TrashedAt, 0 FROM CreditScores WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Vaccinations', v.Key, v.VaccineName || coalesce(', ' || p.Name, ''), NULL, v.TrashedAt, 0 FROM Vaccinations v LEFT JOIN Pets p ON p.ID = v.PetID WHERE v.TrashedAt IS NOT NULL
         UNION ALL SELECT 'Appointments', a.Key, a.AppointmentType || coalesce(', ' || p.Name, ''), NULL, a.TrashedAt, 0 FROM Appointments a LEFT JOIN Pets p ON p.ID = a.PetID WHERE a.TrashedAt IS NOT NULL
         UNION ALL SELECT 'Collections', Key, Name, NULL, TrashedAt, 0 FROM Collections WHERE TrashedAt IS NOT NULL
@@ -558,6 +566,14 @@ export const QUERIES = {
         UNION ALL SELECT 6, 'VehicleRegistrations', Key FROM VehicleRegistrations WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'ServiceReminders', Key FROM ServiceReminders WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Vehicles', Key FROM Vehicles WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'PayStubs', Key FROM PayStubs WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'IncomeSources', Key FROM IncomeSources WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'FreeWins', Key FROM FreeWins WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'FreeOpportunities', Key FROM FreeOpportunities WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CreditDisputes', Key FROM CreditDisputes WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CreditFreezes', Key FROM CreditFreezes WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CreditReports', Key FROM CreditReports WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CreditScores', Key FROM CreditScores WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'MaintenanceLogs', Key FROM MaintenanceLogs WHERE TrashedAt < ?1
         UNION ALL SELECT 7, 'MaintenanceSchedules', Key FROM MaintenanceSchedules WHERE TrashedAt < ?1
         UNION ALL SELECT 7, 'Appliances', Key FROM Appliances WHERE TrashedAt < ?1
@@ -4760,6 +4776,85 @@ export const QUERIES = {
     sql: `SELECT SettingKey AS key, SettingValue AS value, 0 AS device FROM Settings
       UNION ALL SELECT SettingKey, SettingValue, 1 FROM DeviceSettings`,
     tables: ['Settings', 'DeviceSettings'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Credit (Finances, Round 3).
+  'credit.scores': {
+    sql: `SELECT x.Key AS key, x.Score, x.Model, x.Bureau, x.Source, x.ScoredOn, x.CreatedAt
+      FROM CreditScores x
+      WHERE x.TrashedAt IS NULL ORDER BY x.ScoredOn DESC LIMIT 5000`,
+    tables: ['CreditScores'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'credit.reports': {
+    sql: `SELECT x.Key AS key, x.Bureau, x.PulledOn, x.Source, x.IssuesFound, x.NextFreeOn, x.CreatedAt
+      FROM CreditReports x
+      WHERE x.TrashedAt IS NULL ORDER BY x.PulledOn DESC LIMIT 5000`,
+    tables: ['CreditReports'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'credit.freezes': {
+    sql: `SELECT x.Key AS key, x.Bureau, x.Status, x.ChangedOn, x.ThawUntil, x.Notes, x.CreatedAt
+      FROM CreditFreezes x
+      WHERE x.TrashedAt IS NULL ORDER BY CASE x.Status WHEN 'Thawed' THEN 0 WHEN 'Not frozen' THEN 1 ELSE 2 END, x.Bureau LIMIT 5000`,
+    tables: ['CreditFreezes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'credit.disputes': {
+    sql: `SELECT x.Key AS key, x.Item, x.Bureau, x.SentOn, x.ResponseDueOn, x.Outcome, x.Notes, x.CreatedAt
+      FROM CreditDisputes x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Outcome <> 'Waiting', x.SentOn DESC LIMIT 5000`,
+    tables: ['CreditDisputes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Free Stuff (Finances, Round 3).
+  'freestuff.opportunities': {
+    sql: `SELECT x.Key AS key, x.Name, x.Kind, x.URL, x.Value, x.EntryFrequency, x.EndsOn, x.Eligibility, x.Status, x.Notes, x.CreatedAt
+      FROM FreeOpportunities x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Won', 'Ended'), x.EndsOn IS NULL, x.EndsOn, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['FreeOpportunities'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'freestuff.wins': {
+    sql: `SELECT x.Key AS key, x.Prize, r_FreeOpportunityID.Key AS FreeOpportunityID, r_FreeOpportunityID.Name AS FreeOpportunityName, x.WonOn, x.Value, x.TaxFormExpected, x.ReceivedOn, x.CreatedAt
+      FROM FreeWins x LEFT JOIN FreeOpportunities r_FreeOpportunityID ON r_FreeOpportunityID.ID = x.FreeOpportunityID
+      WHERE x.TrashedAt IS NULL ORDER BY x.WonOn DESC LIMIT 5000`,
+    tables: ['FreeWins', 'FreeOpportunities'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.freeOpportunitiesNames': {
+    sql: `SELECT Key AS key, Name AS name FROM FreeOpportunities WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['FreeOpportunities'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Income (Finances, Round 3).
+  'income.sources': {
+    sql: `SELECT x.Key AS key, x.Name, x.IncomeType, x.ExpectedAmount, x.Frequency, x.StartDate, x.EndDate, x.TaxForm, x.Notes, x.CreatedAt
+      FROM IncomeSources x
+      WHERE x.TrashedAt IS NULL ORDER BY x.EndDate IS NOT NULL, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['IncomeSources'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'income.stubs': {
+    sql: `SELECT x.Key AS key, r_IncomeSourceID.Key AS IncomeSourceID, r_IncomeSourceID.Name AS IncomeSourceName, x.PayDate, x.Gross, x.FederalTax, x.StateTax, x.OasdiTax, x.Medicare, x.Retirement, x.OtherDeductions, x.Net, x.Hours, x.CreatedAt
+      FROM PayStubs x LEFT JOIN IncomeSources r_IncomeSourceID ON r_IncomeSourceID.ID = x.IncomeSourceID
+      WHERE x.TrashedAt IS NULL ORDER BY x.PayDate DESC LIMIT 5000`,
+    tables: ['PayStubs', 'IncomeSources'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.incomeSourcesNames': {
+    sql: `SELECT Key AS key, Name AS name FROM IncomeSources WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['IncomeSources'],
     bind: () => [],
     shape: 'rows',
   },

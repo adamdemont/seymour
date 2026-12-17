@@ -804,7 +804,7 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
   assert.equal(new URL(page.url()).pathname, '/home');
   assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
     // The spine, then the 11 groups A to Z (Round 3, December 17), each with its modules in the order Adam gave them.
-    ['home', 'changed', 'search', 'follow', 'resume', 'network', 'jobs', 'schools', 'courses', 'games', 'books', 'watchlist', 'music', 'podcasts', 'sports', 'budget', 'bills', 'insurance', 'investments', 'products', 'taxes',
+    ['home', 'changed', 'search', 'follow', 'resume', 'network', 'jobs', 'schools', 'courses', 'games', 'books', 'watchlist', 'music', 'podcasts', 'sports', 'budget', 'credit', 'bills', 'freestuff', 'income', 'insurance', 'investments', 'products', 'taxes',
       'restaurants', 'groceries', 'meals', 'civic', 'documents', 'fitness', 'medical', 'pets', 'trips', 'places', 'weather', 'garden',
       'feeds', 'events', 'contacts', 'goals', 'journal', 'lists', 'notebook', 'tasks', 'devices', 'updates', 'websites', 'modules', 'settings']);
   assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
@@ -918,15 +918,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 40 of 40 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 43 of 43 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^40 of 40 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 40);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^43 of 43 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 43);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Feeds']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^39 of 40 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^42 of 43 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').check();
@@ -13534,4 +13534,50 @@ test('Usage counts: no switch until the relay takes them; then off until turned 
   await again.page.waitForFunction(() => localStorage.getItem('seymour.usage') === null);
   assert.deepEqual([...errors, ...again.errors], []);
   await again.context.close();
+});
+
+// The Round 3 modules made by the module generator (December 17), each walked the same way from
+// the list it writes beside them (app/records/round3-walk.json, synthetic rows only): every tab
+// adds a row through its own form and shows it, Seymour keeps what was typed, the free help
+// tab's links open in a new tab without telling the site who sent you, and nothing is flagged.
+const ROUND3 = JSON.parse(readFileSync(join(root, 'app/records/round3-walk.json'), 'utf8'));
+for (const m of ROUND3) test('Round 3 modules (December 17): ' + m.title + ', a row added on every tab, kept as typed, its free help opening safely, no accessibility findings', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/' + m.id, { bypassCSP: true }); // bypassed only so axe can run
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  const esc = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await page.waitForSelector(`.fr-panel a[data-section="${m.id}"]`);
+  for (const [i, tab] of m.tabs.entries()) {
+    if (i > 0) await page.locator('.fr-modtabs a', { hasText: new RegExp('^' + esc(tab.label)) }).click();
+    if (tab.resources != null) {
+      const links = page.locator('.fr-r3res a');
+      await links.first().waitFor();
+      assert.equal(await links.count(), tab.resources, `${m.id} ${tab.id}: every free help link`);
+      for (const a of await links.all()) {
+        assert.equal(await a.getAttribute('target'), '_blank');
+        assert.equal(await a.getAttribute('rel'), 'noopener noreferrer');
+        assert.match(String(await a.getAttribute('href')), /^https:\/\//);
+      }
+      assert.deepEqual(await axeFinds(page, `${m.title}, ${tab.label}`), []);
+      continue;
+    }
+    await page.locator('.fr-empty').getByRole('button', { name: tab.add }).click();
+    const form = page.getByRole('dialog', { name: tab.add });
+    for (const f of tab.fields) {
+      const field = form.locator('.fr-formfield').filter({ has: page.locator('.fr-label', { hasText: new RegExp('^' + esc(f.label) + '$') }) }).locator('input, select, textarea').first();
+      if (f.kind === 'choice') await field.selectOption(String(f.value));
+      else if (f.kind === 'check') await field.check();
+      else await field.fill(String(f.value));
+    }
+    await form.getByRole('button', { name: tab.add }).click();
+    await form.waitFor({ state: 'hidden' });
+    await page.locator('.fr-records__card').first().waitFor();
+    const rows = await lib(tab.query);
+    assert.equal(rows.length, 1, `${m.id} ${tab.id}: one row`);
+    for (const f of tab.fields) {
+      const got = f.kind === 'ref' ? rows[0][f.as] : rows[0][f.col];
+      assert.equal(f.kind === 'check' ? Boolean(got) : got, f.value, `${m.id} ${tab.id} ${f.col}`);
+    }
+    if (i === 0) assert.deepEqual(await axeFinds(page, m.title), []);
+  }
+  assert.deepEqual(errors, []);
 });

@@ -796,3 +796,9 @@ Version 2 is created fresh. Once libraries exist on it, a change adds a numbered
 run by the library worker on open, and raises `PRAGMA user_version`; a column only a newer
 version uses is ignored by older ones, and sync never fails on a value it doesn't know,
 since option lists are checked by the app, not the database.
+
+- Credit (Finances, Round 3, December 17): `CreditScores` (A credit score you saw: the score, its model and bureau, where and when (Seymour’s own until commons has one)); `CreditReports` (A credit report you pulled: the bureau, when, where from, and what was wrong (Seymour’s own until commons has one)); `CreditFreezes` (A credit freeze at one bureau: frozen, thawed (until when) or not; never its PIN (Seymour’s own until commons has one)); `CreditDisputes` (A dispute you sent a bureau: what, when, when its answer is due, and how it ended (Seymour’s own until commons has one)).
+
+- Free Stuff (Finances, Round 3, December 17): `FreeOpportunities` (Something free you could get: money owed to you, a settlement, a help program, a giveaway, sweepstakes, contest, sample, rebate or birthday freebie, with its link, worth, how often you can enter, deadline and who can (Seymour’s own until commons has one)); `FreeWins` (Something you won or got free: when, its worth, and the tax form to expect (Seymour’s own until commons has one)).
+
+- Income (Finances, Round 3, December 17): `IncomeSources` (Where money comes from: a job, gig, benefits, pension, rent or interest, with its usual amount, how often, and its tax form (Seymour’s own until commons has one)); `PayStubs` (A pay stub: gross, taxes and deductions withheld, and take-home (Seymour’s own until commons has one)).

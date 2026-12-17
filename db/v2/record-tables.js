@@ -332,4 +332,28 @@ export const TABLES = {
     DepartureAt: { ...DT, required: true }, ArrivalAt: { ...DT, required: true }, DepartureTerminal: T(20), CabinClass: C(['Economy', 'Premium Economy', 'Business', 'First']), Seats: T(40),
     Status: C(['Scheduled', 'Delayed', 'Departed', 'Arrived', 'Cancelled']), // (its API's spelling)
   } },
+  CreditScores: { name: 'Score', fields: {
+    Score: { ...W(250, 900), required: true }, Model: C(["FICO 8", "FICO 9", "FICO 10", "FICO Bankcard", "FICO Auto", "VantageScore 3", "VantageScore 4", "Other"]), Bureau: C(["Equifax", "Experian", "TransUnion"]), Source: T(120), ScoredOn: { ...D, required: true },
+  } },
+  CreditReports: { name: 'Bureau', fields: {
+    Bureau: C(["Equifax", "Experian", "TransUnion", "ChexSystems", "NCTUE", "Innovis"], { required: true }), PulledOn: { ...D, required: true }, Source: T(120), IssuesFound: L(2000), NextFreeOn: D,
+  } },
+  CreditFreezes: { name: 'Bureau', fields: {
+    Bureau: C(["Equifax", "Experian", "TransUnion", "ChexSystems", "NCTUE", "Innovis"], { required: true }), Status: C(["Frozen", "Thawed", "Not frozen"], { required: true }), ChangedOn: D, ThawUntil: D, Notes: L(1000),
+  } },
+  CreditDisputes: { name: 'Item', fields: {
+    Item: T(200, { required: true }), Bureau: C(["Equifax", "Experian", "TransUnion", "ChexSystems", "NCTUE", "Innovis"]), SentOn: { ...D, required: true }, ResponseDueOn: D, Outcome: C(["Waiting", "Fixed", "Verified", "Removed", "Escalated"], { required: true }), Notes: L(2000),
+  } },
+  FreeOpportunities: { name: 'Name', fields: {
+    Name: T(200, { required: true }), Kind: C(['Money owed', 'Settlement', 'Program', 'Giveaway', 'Sweepstakes', 'Contest', 'Sample', 'Rebate', 'Birthday', 'Other'], { required: true }), URL: U, Value: M, EntryFrequency: C(['Once', 'Daily', 'Weekly', 'Monthly']), EndsOn: D, Eligibility: T(300), Status: C(['Found', 'Entering', 'Claimed', 'Won', 'Ended'], { required: true }), Notes: L(2000),
+  } },
+  FreeWins: { name: 'Prize', fields: {
+    Prize: T(200, { required: true }), FreeOpportunityID: R('FreeOpportunities'), WonOn: { ...D, required: true }, Value: M, TaxFormExpected: C(['None', '1099-MISC', 'W-2G']), ReceivedOn: D,
+  } },
+  IncomeSources: { name: 'Name', fields: {
+    Name: T(200, { required: true }), IncomeType: C(['Job', 'Self-employment', 'Gig', 'Benefits', 'Pension', 'Rental', 'Interest', 'Dividends', 'Child support', 'Other'], { required: true }), ExpectedAmount: M, Frequency: C(['Weekly', 'Biweekly', 'Semimonthly', 'Monthly', 'Quarterly', 'Yearly', 'Irregular']), StartDate: P, EndDate: P, TaxForm: C(['W-2', '1099-NEC', '1099-K', '1099-INT', '1099-DIV', 'SSA-1099', '1099-R', 'None']), Notes: L(2000),
+  } },
+  PayStubs: { name: 'PayDate', fields: {
+    IncomeSourceID: R('IncomeSources', { required: true }), PayDate: { ...D, required: true }, Gross: { ...M, required: true }, FederalTax: M, StateTax: M, OasdiTax: M, Medicare: M, Retirement: M, OtherDeductions: M, Net: { ...M, required: true }, Hours: N(0, 400),
+  } },
 };
