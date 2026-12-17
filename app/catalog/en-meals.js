@@ -7,6 +7,7 @@ export default {
   'frame.meals.subEmpty': 'A simple log of what you eat, to notice patterns. No counting unless you want it.',
   'frame.meals.tab.log': 'Log',
   'frame.meals.tab.trends': 'Trends',
+  'frame.meals.tab.recipes': 'Recipes',
   'frame.meals.add.trends': 'Add a meal',
   'frame.meals.edit.trends': 'Change meal',
   'frame.meals.empty.trends.title': 'No trends yet',

@@ -60,11 +60,11 @@ export function VehiclesScreen() {
   const reminders = /** @type {Reminder[]} */ (useQuery('vehicles.reminders').result.value ?? []);
   const [adding, setAdding] = useState(false);
   const tab = /** @type {typeof TABS[number]} */ (TABS.find((x) => x === route.value.params.tab) ?? 'vehicles');
-  if (!ready || rows === null) return <div class="fr-screen fr-resume fr-g-travel" />;
+  if (!ready || rows === null) return <div class="fr-screen fr-resume fr-g-local" />;
   const active = rows.filter((v) => v.status === 'Active');
   const past = rows.filter((v) => v.status !== 'Active');
   return (
-    <div class="fr-screen fr-resume fr-g-travel">
+    <div class="fr-screen fr-resume fr-g-local">
       <ScreenHead title={t('frame.section.vehicles')} sub={rows.length ? t('frame.vehicles.sub', { n: active.length }) : t('frame.vehicles.subEmpty')}
         add={{ label: t('frame.vehicles.add'), onClick: () => setAdding(true) }} />
       <ModuleTabs base="/vehicles" module="carCare" label={t('frame.section.vehicles')} current={tab} tabs={TABS.map((id) => ({ id, label: t(`frame.vehicles.tab.${id}`) }))} />

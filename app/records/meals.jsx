@@ -84,6 +84,8 @@ const Trends = (rows) => {
 /** @type {RecordModule} */
 export const MEALS = {
   id: 'meals', group: 'food', icon: 'apple', picks: ['recipes.names'],
+  // Recipes is Meals' own view (Round 3: no Recipes module; recipes live with what you eat).
+  links: [{ id: 'recipes', to: '/recipes' }],
   sub: (all) => (all.log.length ? t('frame.meals.sub', { n: all.log.filter((f) => isToday(f.EatenAt)).length }) : t('frame.meals.subEmpty')),
   tabs: [
     {

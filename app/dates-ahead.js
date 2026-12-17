@@ -8,7 +8,7 @@ import { SHOW_SOON_DAYS } from '../core/renewal.js';
 import { daysBetween, addDays, nextYearly } from '../db/v2/records.js';
 
 /** The modules whose dates it gathers: with none of them on, Home leaves it out. */
-export const DATE_MODULES = ['documents', 'vehicles', 'pets', 'medical', 'devices', 'websites', 'maintenance', 'garden', 'games', 'music', 'gifts', 'trips', 'flights'];
+export const DATE_MODULES = ['documents', 'vehicles', 'pets', 'medical', 'devices', 'websites', 'garden', 'games', 'music', 'gifts', 'trips', 'flights'];
 
 /** Days ahead a kind shows, when the row doesn't say. */
 export const AHEAD = 30;

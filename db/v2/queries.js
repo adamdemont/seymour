@@ -1914,8 +1914,6 @@ export const QUERIES = {
         WHERE h.TrashedAt IS NULL AND h.Status IN ('In Use', 'In Storage', 'In Repair') AND h.WarrantyEndDate BETWEEN ?1 AND ?2
       UNION ALL SELECT 'websites', 'domains', 'domain', Key, Name, NULL, ExpirationDate, NULL, NULL, NULL
         FROM Domains WHERE TrashedAt IS NULL AND coalesce(IsAutoRenew, 0) = 0 AND ExpirationDate BETWEEN ?1 AND ?2
-      UNION ALL SELECT 'maintenance', 'schedule', 'upkeep', Key, Name, NULL, NextDueDate, NULL, NULL, NULL
-        FROM MaintenanceSchedules WHERE TrashedAt IS NULL AND IsActive = 1 AND NextDueDate BETWEEN ?1 AND ?2
       UNION ALL SELECT 'garden', 'plants', 'harvest', pl.Key, coalesce(pl.Nickname, trim(coalesce(sp.CommonName, '') || coalesce(' (' || pl.Variety || ')', ''))), NULL, pl.ExpectedHarvestDate, NULL, NULL, NULL
         FROM Plantings pl LEFT JOIN PlantSpecies sp ON sp.ID = pl.PlantSpeciesID
         WHERE pl.TrashedAt IS NULL AND pl.Status IN ('Planned', 'Germinating', 'Growing') AND pl.ExpectedHarvestDate BETWEEN ?1 AND ?2
@@ -1934,7 +1932,7 @@ export const QUERIES = {
         FROM Reservations WHERE TrashedAt IS NULL AND Status IN ('Pending', 'Confirmed') AND CancellationDeadline BETWEEN ?3 AND ?4
       LIMIT 500`,
     tables: ['PersonDocuments', 'VehicleRegistrations', 'Vehicles', 'VehicleModels', 'Vaccinations', 'Pets', 'Appointments', 'PersonMedications', 'Medications', 'HardwareItems', 'HardwareModels',
-      'Domains', 'MaintenanceSchedules', 'Plantings', 'PlantSpecies', 'PersonWorks', 'Works', 'Occasions', 'People', 'Trips', 'FlightSegments', 'Reservations', 'Airports'],
+      'Domains', 'Plantings', 'PlantSpecies', 'PersonWorks', 'Works', 'Occasions', 'People', 'Trips', 'FlightSegments', 'Reservations', 'Airports'],
     bind: (p) => [p.lo ?? '', p.hi ?? '', p.loMs ?? 0, p.hiMs ?? 0],
     shape: 'rows',
   },
@@ -4035,7 +4033,6 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
-  // Maintenance (redesign): homes, appliances, recurring jobs soonest first, and the work done.
   // Watchlist (commons Works): what you're watching, with where you are in each show.
   'watch.list': {
     sql: `SELECT w.Key AS key, k.Key AS workKey, k.WorkType AS type, k.Name AS name, k.ReleaseDate AS released, k.Description AS about,
@@ -4079,37 +4076,6 @@ export const QUERIES = {
     sql: `SELECT ExternalID AS id, Body AS body, FetchedAt AS fetchedAt FROM WorkCache WHERE Source = ?1`,
     tables: ['WorkCache'],
     bind: (/** @type {{ source: string }} */ p) => [p.source],
-    shape: 'rows',
-  },
-  'home.homes': {
-    sql: `SELECT Key AS key, Name AS name, HomeType AS type, Ownership AS ownership, YearBuilt AS yearBuilt, PlaceKey AS placeKey FROM Homes WHERE TrashedAt IS NULL ORDER BY CreatedAt`,
-    tables: ['Homes'],
-    bind: () => [],
-    shape: 'rows',
-  },
-  'home.appliances': {
-    sql: `SELECT a.Key AS key, h.Key AS homeKey, a.ApplianceType AS type, a.ModelNumber AS model, a.InstalledDate AS installed, a.FilterSize AS filter, a.ManualURL AS manual, a.Notes AS notes,
-        (SELECT max(DoneDate) FROM MaintenanceLogs l WHERE l.ApplianceID = a.ID AND l.TrashedAt IS NULL) AS lastWork
-      FROM Appliances a JOIN Homes h ON h.ID = a.HomeID WHERE a.TrashedAt IS NULL AND h.TrashedAt IS NULL ORDER BY a.ApplianceType`,
-    tables: ['Appliances', 'Homes', 'MaintenanceLogs'],
-    bind: () => [],
-    shape: 'rows',
-  },
-  'home.jobs': {
-    sql: `SELECT j.Key AS key, h.Key AS homeKey, j.Name AS name, j.IntervalDays AS days, j.LastDoneDate AS lastDate, j.NextDueDate AS nextDate, j.Instructions AS instructions,
-        j.IsActive AS active, j.DueMonth AS month, j.DueDay AS dueDay, a.Key AS applianceKey, a.ApplianceType AS applianceType, a.FilterSize AS filter
-      FROM MaintenanceSchedules j JOIN Homes h ON h.ID = j.HomeID LEFT JOIN Appliances a ON a.ID = j.ApplianceID AND a.TrashedAt IS NULL
-      WHERE j.TrashedAt IS NULL AND h.TrashedAt IS NULL ORDER BY j.IsActive DESC, j.NextDueDate IS NULL, j.NextDueDate, j.Name COLLATE NOCASE`,
-    tables: ['MaintenanceSchedules', 'Homes', 'Appliances'],
-    bind: () => [],
-    shape: 'rows',
-  },
-  'home.logs': {
-    sql: `SELECT l.Key AS key, h.Key AS homeKey, l.Description AS description, l.DoneDate AS date, l.Cost AS cost, l.Notes AS notes, o.Name AS pro, a.ApplianceType AS applianceType
-      FROM MaintenanceLogs l JOIN Homes h ON h.ID = l.HomeID LEFT JOIN Organizations o ON o.ID = l.ProviderOrganizationID LEFT JOIN Appliances a ON a.ID = l.ApplianceID
-      WHERE l.TrashedAt IS NULL AND h.TrashedAt IS NULL ORDER BY l.DoneDate DESC, l.CreatedAt DESC LIMIT 500`,
-    tables: ['MaintenanceLogs', 'Homes', 'Organizations', 'Appliances'],
-    bind: () => [],
     shape: 'rows',
   },
   // Bills (redesign): what you pay, soonest first.

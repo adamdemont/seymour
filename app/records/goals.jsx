@@ -73,7 +73,7 @@ function Money({ rows }) {
 
 /** @type {RecordModule} */
 export const GOALS = {
-  id: 'goals', group: 'planning', icon: 'goal', picks: ['goals.areas'],
+  id: 'goals', group: 'personal', icon: 'goal', picks: ['goals.areas'],
   sub: (all) => {
     const active = all.goals.filter((g) => g.Status === 'Active');
     if (!all.goals.length) return t('frame.goals.subEmpty');

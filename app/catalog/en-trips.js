@@ -13,6 +13,8 @@ export default {
   'frame.trips.tab.bookings': 'Bookings',
   'frame.trips.tab.packing': 'Packing',
   'frame.trips.tab.past': 'Past',
+  'frame.trips.tab.flights': 'Flights',
+  'frame.trips.tab.vehicles': 'Vehicles',
   'frame.trips.add.upcoming': 'Add a trip',
   'frame.trips.add.plans': 'Add a plan',
   'frame.trips.add.bookings': 'Add a booking',

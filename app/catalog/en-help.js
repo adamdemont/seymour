@@ -59,7 +59,6 @@ export default {
   'frame.help.about.pets': 'Your pets, their vaccines with what’s due next, and their vet visits.',
   'frame.help.about.updates': 'New versions of the software you use, and incidents on the status pages of services you rely on.',
   'frame.help.about.civic': 'Who represents you in Congress: your two senators and your representative, with how to reach each and their news to follow.',
-  'frame.help.about.maintenance': 'Upkeep for your home: what’s due next, what was done and what it cost, and your appliances with their filter sizes and manuals.',
   'frame.help.about.vehicles': 'Your cars and other vehicles: mileage, service coming up, registration, and fuel economy from your fill-ups.',
   'frame.help.about.bills': 'The bills and subscriptions you pay: what’s due this week, what each costs a month and a year, and price changes coming.',
   'frame.help.about.contacts': 'The people you keep in touch with: when you last talked, and who to reach out to this week.',

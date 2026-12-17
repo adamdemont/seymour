@@ -27,10 +27,10 @@ export function ListsScreen() {
   const lists = /** @type {List[] | null} */ (useQuery('lists.all').result.value ?? null);
   const [making, setMaking] = useState(false);
   const want = route.value.params.key ?? null;
-  if (!ready || lists === null) return <div class="fr-screen fr-lists fr-g-planning" />;
+  if (!ready || lists === null) return <div class="fr-screen fr-lists fr-g-personal" />;
   const open = lists.find((l) => l.key === want) ?? null;
   return (
-    <div class={`fr-screen fr-lists fr-g-planning ${open ? 'is-open' : ''}`}>
+    <div class={`fr-screen fr-lists fr-g-personal ${open ? 'is-open' : ''}`}>
       <ScreenHead title={t('frame.section.lists')} sub={t('frame.lists.sub', { n: lists.length })}
         add={{ label: t('frame.lists.new'), onClick: () => setMaking(true) }} />
       <ModuleTabs base="/lists" module="lists" label={t('frame.section.lists')} current="all" tabs={[{ id: 'all', label: t('frame.lists.tab'), n: lists.length }]} />

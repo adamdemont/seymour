@@ -1,6 +1,6 @@
 // Tabs for a module whose views are screens of their own (the prototype Adam approved,
-// December 16): Feeds keeps Articles, Forums, Social, Saved and Highlights; Podcasts keeps
-// Up next and Videos; Tasks keeps Projects; Calendar's views and its calendars. Each of those screens shows its module's tabs under its
+// December 16): Feeds keeps Articles, Forums, Social, Videos (Round 3), Saved and Highlights;
+// Podcasts keeps Up next; Shopping opens Gifts and Recalls; Tasks keeps Projects; Calendar's views and its calendars. Each of those screens shows its module's tabs under its
 // head (ScreenHead asks here), so moving between them feels like one module.
 
 import { t } from '@core/catalog.js';
@@ -14,8 +14,10 @@ import { say } from './toast.jsx';
 
 /**
  * A hub's tab: where it goes (a path, maybe with a query), its name, other paths that are it,
- * and for a tab that's a view of one screen, whether that view is showing (on).
- * @typedef {{ id: string, to: string, label: () => string, also?: RegExp, on?: () => boolean }} HubTab
+ * for a tab that's a view of one screen, whether that view is showing (on), and away for a tab
+ * that opens another module's view with tabs of its own (Shopping's Gifts), so the hub's tabs
+ * aren't shown there.
+ * @typedef {{ id: string, to: string, label: () => string, also?: RegExp, on?: () => boolean, away?: boolean }} HubTab
  */
 
 /** @type {Record<string, HubTab[]>} */
@@ -25,6 +27,7 @@ export const HUBS = {
     { id: 'articles', to: '/articles', label: () => t('frame.section.articles'), also: /^\/articles\/view\// },
     { id: 'forums', to: '/forums', label: () => t('frame.section.forums'), also: /^\/forums\/view\// },
     { id: 'social', to: '/social', label: () => t('frame.section.social'), also: /^\/social\/view\// },
+    { id: 'videos', to: '/videos', label: () => t('frame.section.videos'), also: /^\/videos\/view\// },
     { id: 'sources', to: '/feeds/sources', label: () => t('frame.feeds.tab.sources'), also: /^\/following$/ },
     { id: 'saved', to: '/saved', label: () => t('frame.feeds.tab.saved'), also: /^\/saved\/(tag|cat)\// },
     { id: 'highlights', to: '/saved/notes', label: () => t('frame.feeds.tab.highlights') },
@@ -32,7 +35,6 @@ export const HUBS = {
   podcasts: [
     { id: 'queue', to: '/queue', label: () => t('frame.hub.queue'), also: /^\/player$/ },
     { id: 'episodes', to: '/podcasts', label: () => t('frame.hub.episodes'), also: /^\/podcasts\/view\// },
-    { id: 'videos', to: '/videos', label: () => t('frame.section.videos'), also: /^\/videos\/view\// },
     { id: 'shows', to: '/podcasts/shows', label: () => t('frame.hub.shows') },
     { id: 'downloads', to: '/podcasts/downloads', label: () => t('frame.hub.downloads') },
   ],
@@ -63,6 +65,9 @@ export const HUBS = {
     { id: 'watching', to: '/products', label: () => t('frame.hub.watching') },
     { id: 'wishlist', to: '/products/wishlist', label: () => t('frame.hub.wishlist') },
     { id: 'purchases', to: '/products/purchases', label: () => t('frame.hub.purchases') },
+    // Views of their own inside Shopping (Round 3): their screens keep their own tabs.
+    { id: 'gifts', to: '/gifts', label: () => t('frame.section.gifts'), away: true },
+    { id: 'recalls', to: '/recalls', label: () => t('frame.section.recalls'), away: true },
   ],
   journal: [
     { id: 'write', to: '/journal/write', label: () => t('frame.hub.write') },
@@ -85,7 +90,7 @@ const savedDrop = dropProps((key) => { library.change(store.favorite(key, Date.n
 export function hubOf(path) {
   const p = path.replace(/\/+$/, '') || '/';
   for (const [hub, tabs] of Object.entries(HUBS)) {
-    const here = tabs.filter((x) => x.to.split('?')[0] === p || x.also?.test(p));
+    const here = tabs.filter((x) => !x.away && (x.to.split('?')[0] === p || x.also?.test(p)));
     if (!here.length) continue;
     const tab = here.find((x) => x.on?.()) ?? here.find((x) => !x.on) ?? here[0];
     return { hub, tab: tab.id };

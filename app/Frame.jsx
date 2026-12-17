@@ -41,7 +41,6 @@ const FollowingScreen = lazyScreen(() => import('./screens/Following.jsx').then(
 const FollowScreen = lazyScreen(() => import('./screens/Follow.jsx').then((m) => m.FollowScreen));
 const NeedsAttentionScreen = lazyScreen(() => import('./screens/NeedsAttention.jsx').then((m) => m.NeedsAttentionScreen));
 const DocumentsScreen = lazyScreen(() => import('./screens/Documents.jsx').then((m) => m.DocumentsScreen), ['documents']);
-const MaintenanceScreen = lazyScreen(() => import('./screens/Maintenance.jsx').then((m) => m.MaintenanceScreen), ['maintenance']);
 const WatchlistScreen = lazyScreen(() => import('./screens/Watchlist.jsx').then((m) => m.WatchlistScreen), ['watchlist']);
 const CollectionsScreen = lazyScreen(() => import('./records/collections.jsx').then((m) => m.CollectionsScreen), ['collections']);
 const SetupScreen = lazyScreen(() => import('./screens/Setup.jsx').then((m) => m.SetupScreen), ['weather', 'starters']);
@@ -350,7 +349,6 @@ function Screen() {
     case 'contacts': return <ContactsScreen />;
     case 'bills': return <BillsScreen />;
     case 'vehicles': return <VehiclesScreen />;
-    case 'maintenance': return <MaintenanceScreen />;
     case 'watchlist': return <WatchlistScreen />;
     case 'recalls': return <RecallsScreen />;
     case 'civic': return <CivicScreen />;

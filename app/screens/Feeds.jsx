@@ -25,7 +25,7 @@ export function FeedsScreen() {
   const totals = /** @type {{ sources: number, unread: number, posts: number } | undefined} */ (useQuery('feeds.totals').result.value);
   const sub = totals ? t('frame.feeds.sub', { sources: num(totals.sources), unread: num(totals.unread) }) : '';
   return (
-    <div class="fr-screen fr-feeds fr-g-news">
+    <div class="fr-screen fr-feeds fr-g-personal">
       <ScreenHead add={{ label: t('frame.feeds.add'), onClick: () => { addOpen.value = { section: 'articles' }; } }} title={t('frame.section.feeds')} sub={sub} actions={<>
       </>} />
       {tab === 'sources' ? <Sources /> : <Latest empty={totals ? totals.sources === 0 : false} />}

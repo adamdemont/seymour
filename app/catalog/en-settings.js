@@ -621,7 +621,7 @@ export default {
   'frame.setting.modules.title': 'Modules',
   'frame.setting.modules.text': '{on} of {all} modules are on. Each works on its own; turning one off hides it on every device and keeps what’s in it.',
   'frame.setting.modules.open': 'Open Modules',
-  'frame.setting.places.help': 'The places you keep: home, work, family, trips. Weather, Civic, Maintenance and Jobs use them, and each has a page of its own.',
+  'frame.setting.places.help': 'The places you keep: home, work, family, trips. Weather, Officials, Travel and Jobs use them, and each has a page of its own.',
   'frame.setting.places.none': 'No places yet.',
   'frame.setting.places.manage': 'Manage places',
   'frame.setting.places.add': 'Add a place',

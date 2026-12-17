@@ -205,14 +205,14 @@ function ModuleEntry({ m, counts }) {
 export function panelOrder() {
   const on = new Set([...myContent(), ...myFixed()]);
   const mods = GROUPS.flatMap((g) => (folded(`group:${g}`, false) ? [] : TOP.filter((m) => m.group === g && m.section && on.has(m.section))
-    .map((m) => ({ id: /** @type {string} */ (m.section), name: t(`frame.section.${m.section}`) }))
-    .sort((a, b) => a.name.localeCompare(b.name)).map((x) => x.id)));
+    .map((m) => /** @type {string} */ (m.section))));
   return ['home', 'changed', 'search', 'follow', ...mods, 'modules', 'settings'];
 }
 
 /**
  * The panel's one list, as in the prototype Adam approved (December 16): Today, What changed,
- * Search and Follow anything; then every group, A to Z, with its modules A to Z; then Modules
+ * Search and Follow anything; then every group, A to Z, with its modules in the order Adam gave
+ * them (Round 3, December 17; app/modules/registry.js); then Modules
  * and Settings. Views inside a module (Articles in Feeds, Videos in Podcasts, Projects in Tasks)
  * are reached from the module's own tabs.
  */
@@ -229,9 +229,8 @@ function SectionsTab() {
       <SectionEntry id="search" counts={counts} />
       <SpineEntry id="follow" />
       {GROUPS.map((g) => {
-        const mods = TOP.filter((m) => m.group === g && m.section && on.has(m.section))
-          .map((m) => ({ m, name: t(`frame.section.${m.section}`) }))
-          .sort((a, b) => a.name.localeCompare(b.name));
+        // In the registry's order: each group's modules as Adam ordered them (Round 3), not A to Z.
+        const mods = TOP.filter((m) => m.group === g && m.section && on.has(m.section)).map((m) => ({ m }));
         if (!mods.length) return null;
         const open = !folded(`group:${g}`, false);
         const n = mods.reduce((a, { m }) => a + countOf(m, counts), 0);

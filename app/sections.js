@@ -23,7 +23,6 @@ export const SECTIONS = [
   { id: 'contacts', key: 'n' },
   { id: 'bills', key: 'm' },
   { id: 'vehicles', key: 'c' },
-  { id: 'maintenance', key: 'x' },
   { id: 'watchlist', key: 'z' },
   // Every letter has a section now: later modules have no g-then-letter key and are found through Go anywhere.
   { id: 'recalls', key: '' },
@@ -89,7 +88,7 @@ export function moved(/** @type {string[]} */ order, /** @type {string} */ id, /
  * Runbook, decided November 29): every one but Home, Search, Saved and Settings, which the
  * rest lean on. Off means hidden and quiet; what's in it is kept until you delete it.
  */
-export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'maintenance', 'watchlist', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', ...CONTENT];
+export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'watchlist', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', ...CONTENT];
 
 /**
  * Sections that start off and are turned on. None since December 16: every module is on in a
@@ -122,7 +121,6 @@ export function sectionOfScreen(screen, params) {
   if (screen === 'contacts') return 'contacts';
   if (screen === 'bills') return 'bills';
   if (screen === 'vehicles') return 'vehicles';
-  if (screen === 'maintenance') return 'maintenance';
   if (screen === 'watchlist') return 'watchlist';
   if (screen === 'recalls') return 'recalls';
   if (screen === 'civic') return 'civic';

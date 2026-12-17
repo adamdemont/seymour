@@ -25,10 +25,10 @@ import '../modules.css';
 /** What a watch of each kind belongs to: its group, icon and module name. */
 const KIND = /** @type {Record<string, { group: string, icon: string, module: string }>} */ ({
   Weather: { group: 'local', icon: 'weather', module: 'frame.section.weather' },
-  Words: { group: 'news', icon: 'bell', module: 'frame.screen.watches' },
-  Recall: { group: 'government', icon: 'warn', module: 'frame.mod.recalls.name' },
+  Words: { group: 'personal', icon: 'bell', module: 'frame.screen.watches' },
+  Recall: { group: 'finances', icon: 'warn', module: 'frame.mod.recalls.name' },
   Status: { group: 'technology', icon: 'bell', module: 'frame.mod.releases.name' },
-  Schedule: { group: 'planning', icon: 'events', module: 'frame.section.events' },
+  Schedule: { group: 'personal', icon: 'events', module: 'frame.section.events' },
 });
 
 /** Everything since `since`, as one list, newest first. @param {number} since */

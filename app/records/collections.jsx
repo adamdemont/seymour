@@ -35,7 +35,7 @@ const ITEM_FIELDS = /** @type {import('../RecordsScreen.jsx').FormField[]} */ ([
 
 /** @type {RecordModule} */
 export const COLLECTIONS = {
-  id: 'collections', group: 'home', icon: 'collections', picks: ['collections.names'],
+  id: 'collections', group: 'finances', icon: 'collections', picks: ['collections.names'],
   sub: (all) => {
     const items = all.items.filter(has);
     if (!all.items.length) return t('frame.collections.subEmpty');

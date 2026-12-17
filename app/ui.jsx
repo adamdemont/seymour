@@ -6,14 +6,25 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { href, route } from './router.js';
 import { Icon } from './Icon.jsx';
-import { topOfSection } from './modules/registry.js';
+import { topOfSection, moduleOfSection } from './modules/registry.js';
 import { HubTabs } from './hub-tabs.jsx';
 
 /** The module group a screen is in, from its address (the prototype's crumb above each module's title). */
-function groupHere() {
+function sectionHere() {
   const first = route.value.path.split('/')[1] ?? '';
-  const id = first === 'queue' || first === 'player' ? 'podcasts' : first;
-  return topOfSection(id)?.group ?? null;
+  return first === 'queue' || first === 'player' ? 'podcasts' : first;
+}
+function groupHere() {
+  return topOfSection(sectionHere())?.group ?? null;
+}
+/**
+ * The module a view belongs to, when this page is a view inside another module (Gifts in
+ * Shopping, Flights in Travel; Round 3): the head's crumb names it and links to it.
+ */
+function parentHere() {
+  const s = sectionHere();
+  const top = topOfSection(s);
+  return top && top.section && top.section !== s && moduleOfSection(s)?.partOf ? top.section : null;
 }
 
 /**
@@ -40,10 +51,12 @@ export function AddButton({ label, onClick, icon = 'plus', expanded, disabled, c
  */
 export function ScreenHead({ title, sub, actions, add }) {
   const g = groupHere();
+  const up = parentHere();
   return (<>
     <div class={`fr-head ${g ? `fr-g-${g}` : ''}`}>
       <div>
-        {g && <p class="fr-crumb"><span class="fr-modbadge"><span class="fr-modbadge__dot" aria-hidden="true" />{t(`frame.group.${g}`)}</span></p>}
+        {g && <p class="fr-crumb"><span class="fr-modbadge"><span class="fr-modbadge__dot" aria-hidden="true" />{t(`frame.group.${g}`)}</span>
+          {up && <><span class="fr-crumb__sep" aria-hidden="true">›</span><a class="fr-crumb__up" href={href(`/${up}`)}>{t(`frame.section.${up}`)}</a></>}</p>}
         <h1 class="fr-head__title" id="fr-title" tabIndex={-1}>{title}</h1>
         {sub && <p class="fr-head__sub">{sub}</p>}
       </div>

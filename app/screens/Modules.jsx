@@ -92,7 +92,7 @@ export function ModulesScreen() {
   const counts = { all: mods.length, on, off: mods.length - on };
   const shown = (/** @type {Module} */ m) => show === 'all' || (show === 'on') === modOn(m);
   // Only modules that work are shown (Adam, December 15: no shells); A to Z in each group, as in the panel.
-  const groups = GROUPS.map((g) => ({ g, list: mods.filter((m) => m.group === g && hit(m) && shown(m)).sort((a, b) => nameOf(a).localeCompare(nameOf(b))) })).filter((x) => x.list.length);
+  const groups = GROUPS.map((g) => ({ g, list: mods.filter((m) => m.group === g && hit(m) && shown(m)) })).filter((x) => x.list.length);
   return (
     <div class="fr-screen fr-modules">
       <ScreenHead title={t('frame.screen.modules')} sub={`${t('frame.mod.ofOn', { on: String(on), all: String(mods.length) })} ${t('frame.mod.subAll')}`} />

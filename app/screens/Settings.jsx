@@ -297,7 +297,7 @@ function ModulesCard() {
   );
 }
 
-/** Your places: the places Seymour knows, each with its page; Weather, Civic and Maintenance use them. */
+/** Your places: the places Seymour knows, each with its page; Weather, Officials and Travel use them. */
 function YourPlaces() {
   const places = /** @type {{ key: string, name: string, label: string }[] | undefined} */ (useQuery('places.list').result.value);
   return (

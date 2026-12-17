@@ -65,7 +65,7 @@ const doneKey = (key, on) => `${key}@${on}`;
 
 /** @type {RecordModule} */
 export const GARDEN = {
-  id: 'garden', group: 'home', icon: 'sprout', picks: ['garden.gardenNames', 'garden.speciesNames', 'garden.plantNames'],
+  id: 'garden', group: 'nature', icon: 'sprout', picks: ['garden.gardenNames', 'garden.speciesNames', 'garden.plantNames'],
   sub: (all) => {
     if (!all.plants.length) return t('frame.garden.subEmpty');
     const growing = all.plants.filter((p) => !ENDED.includes(p.Status)).length;

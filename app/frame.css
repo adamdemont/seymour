@@ -1865,7 +1865,7 @@ span.fr-map-pin { display: block; cursor: default; }
 
 /* Module groups (modules redesign, December 15; design round 1, C6): each group has a hue,
    always shown with its name; boxes mix it with the theme's surface so every theme reads. */
-.fr-g-career { --g: #9a5410; } .fr-g-education { --g: #7d6608; } .fr-g-entertainment { --g: #2a5bb0; } .fr-g-finances { --g: #a03267; } .fr-g-food { --g: #b4441c; } .fr-g-government { --g: #566b1f; } .fr-g-health { --g: #a2372b; } .fr-g-home { --g: #6743b8; } .fr-g-local { --g: #11706c; } .fr-g-news { --g: #3e4c5e; } .fr-g-personal { --g: #8a5a33; } .fr-g-planning { --g: #24753a; } .fr-g-technology { --g: #2f6f8f; } .fr-g-travel { --g: #0f7a95; }
+.fr-g-career { --g: #9a5410; } .fr-g-education { --g: #7d6608; } .fr-g-entertainment { --g: #2a5bb0; } .fr-g-finances { --g: #a03267; } .fr-g-food { --g: #b4441c; } .fr-g-government { --g: #566b1f; } .fr-g-health { --g: #a2372b; } .fr-g-local { --g: #11706c; } .fr-g-personal { --g: #8a5a33; } .fr-g-nature { --g: #24753a; } .fr-g-technology { --g: #2f6f8f; }
 .fr-g-library { --g: var(--muted); }
 .fr-modgroup { margin-top: 6px; }
 .fr-group--mod { justify-content: flex-start; padding: 8px 10px 4px; }
@@ -2241,7 +2241,10 @@ span.fr-map-pin { display: block; cursor: default; }
 /* The prototype's shell (December 16): each module's icon in its group's hue in the panel, and its group named above its title. */
 .fr-modgroup .fr-entry > .fr-icon { color: var(--g); }
 .fr-modgroup .fr-entry[aria-current] > .fr-icon { color: inherit; }
-.fr-crumb { margin: 0 0 4px; }
+.fr-crumb { margin: 0 0 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+/* A view inside another module names that module after the group (Round 3): Finances › Shopping. */
+.fr-crumb__sep { color: var(--muted); }
+.fr-crumb__up { color: var(--ink-2); font-weight: 600; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--g); }
 .fr-modbadge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
 .fr-modbadge__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--g); }
 

@@ -42,7 +42,7 @@ const dueBadge = (due, now, words = 'frame.pets') => {
 
 /** @type {RecordModule} */
 export const PETS = {
-  id: 'pets', group: 'home', icon: 'paw', picks: ['pets.names'],
+  id: 'pets', group: 'health', icon: 'paw', picks: ['pets.names'],
   sub: (all) => {
     const living = all.pets.filter((p) => !p.DeathDate);
     if (!all.pets.length) return t('frame.pets.subEmpty');

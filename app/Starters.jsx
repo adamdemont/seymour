@@ -184,7 +184,7 @@ export function StarterSheet({ onClose, section = null }) {
  * at once, for what you want Seymour to help with. Only modules that work are named.
  */
 export const PRESETS = /** @type {const} */ ({
-  home: ['lists', 'gifts', 'contacts', 'pets', 'maintenance', 'recipes', 'groceries', 'meals'],
+  home: ['lists', 'gifts', 'contacts', 'pets', 'recipes', 'groceries', 'meals'],
   money: ['bills', 'budget', 'taxes', 'documents', 'recalls'],
   job: ['jobs', 'resume', 'network', 'courses', 'schools', 'contacts', 'notebook'],
 });

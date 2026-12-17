@@ -24,7 +24,7 @@ const KEPT = 'seymour.setup';
 /** Starting points: the modules each turns on, by their section ids. */
 export const STARTS = /** @type {const} */ ({
   reader: ['feeds', 'podcasts', 'tasks', 'events'],
-  life: ['feeds', 'podcasts', 'tasks', 'events', 'lists', 'weather', 'places', 'bills', 'documents', 'recalls', 'maintenance', 'vehicles', 'gifts', 'contacts', 'journal'],
+  life: ['feeds', 'podcasts', 'tasks', 'events', 'lists', 'weather', 'places', 'bills', 'documents', 'recalls', 'vehicles', 'gifts', 'contacts', 'journal'],
   job: ['feeds', 'tasks', 'events', 'jobs', 'resume', 'courses', 'schools', 'contacts', 'notebook'],
   all: null,
 });
@@ -134,7 +134,7 @@ function Modules({ picks, start, onPick }) {
         <div key={g} class={`fr-setup__group fr-g-${g}`}>
           <p class="fr-label"><span class="fr-modbadge"><span class="fr-modbadge__dot" aria-hidden="true" />{t(`frame.group.${g}`)}</span></p>
           <div class="fr-chips" role="group" aria-label={t(`frame.group.${g}`)}>
-            {TOP.filter((m) => m.group === g).sort((a, b) => t(`frame.section.${a.section}`).localeCompare(t(`frame.section.${b.section}`))).map((m) => {
+            {TOP.filter((m) => m.group === g).map((m) => {
               const id = /** @type {string} */ (m.section);
               const on = picks.includes(id);
               return (

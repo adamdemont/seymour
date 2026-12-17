@@ -803,12 +803,12 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
   const { page, context, outside, errors } = await open('/');
   assert.equal(new URL(page.url()).pathname, '/home');
   assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
-    // The prototype's panel (December 16): the spine, then the 14 groups A to Z (Career to Travel), each with every module A to Z.
-    ['home', 'changed', 'search', 'follow', 'jobs', 'network', 'resume', 'courses', 'schools', 'books', 'games', 'music', 'podcasts', 'sports', 'watchlist', 'bills', 'budget', 'insurance', 'investments', 'products', 'taxes',
-      'groceries', 'meals', 'recipes', 'restaurants', 'civic', 'documents', 'recalls', 'fitness', 'medical', 'collections', 'garden', 'maintenance', 'pets', 'places', 'weather', 'feeds', 'contacts', 'gifts',
-      'journal', 'events', 'goals', 'lists', 'notebook', 'tasks', 'devices', 'updates', 'websites', 'flights', 'trips', 'vehicles', 'modules', 'settings']);
+    // The spine, then the 11 groups A to Z (Round 3, December 17), each with its modules in the order Adam gave them.
+    ['home', 'changed', 'search', 'follow', 'resume', 'network', 'jobs', 'schools', 'courses', 'games', 'books', 'watchlist', 'music', 'podcasts', 'sports', 'budget', 'bills', 'insurance', 'investments', 'products', 'taxes',
+      'restaurants', 'groceries', 'meals', 'civic', 'documents', 'fitness', 'medical', 'pets', 'trips', 'places', 'weather', 'garden',
+      'feeds', 'events', 'contacts', 'goals', 'journal', 'lists', 'notebook', 'tasks', 'devices', 'updates', 'websites', 'modules', 'settings']);
   assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
-    ['CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'HOME', 'LOCAL', 'NEWS', 'PERSONAL', 'PLANNING', 'TECHNOLOGY', 'TRAVEL']);
+    ['CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'LOCAL', 'NATURE', 'PERSONAL', 'TECHNOLOGY']);
   assert.equal(await page.locator('.fr-panel a[aria-current="page"]').getAttribute('data-section'), 'home');
   assert.equal(await page.title(), 'Today · Seymour');
   // Seymour's own fonts, from its own address.
@@ -883,7 +883,7 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await page.getByRole('button', { name: 'Set up Seymour' }).click();
   await page.getByRole('heading', { name: 'What should Seymour help with?' }).waitFor();
   await page.getByRole('button', { name: /My whole life, organized/ }).click();
-  await page.getByRole('button', { name: 'Continue with 15 modules' }).click();
+  await page.getByRole('button', { name: 'Continue with 14 modules' }).click();
   await page.getByRole('heading', { name: 'Where is home?' }).waitFor();
   await page.getByRole('button', { name: 'Skip', exact: true }).click();
   await page.getByRole('heading', { name: 'Keep it in sync' }).waitFor();
@@ -892,7 +892,7 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await page.getByRole('heading', { name: 'Follow a few things' }).waitFor();
   await page.getByRole('button', { name: 'Skip', exact: true }).click();
   await page.getByRole('heading', { name: 'Seymour is ready.' }).waitFor();
-  await page.getByText('15 modules are on.').waitFor();
+  await page.getByText('14 modules are on.').waitFor();
   await page.getByRole('button', { name: 'Open Today' }).click();
   await page.waitForURL(/\/home$/);
   await page.waitForSelector('.fr-panel a[data-section="bills"]');
@@ -910,7 +910,7 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.page.getByRole('button', { name: 'Skip setup, show me around' }).click();
   await second.page.waitForURL(/\/home$/);
   await second.page.waitForSelector('.fr-panel button.fr-group--mod');
-  assert.equal(await second.page.locator('.fr-panel button.fr-group--mod').count(), 14);
+  assert.equal(await second.page.locator('.fr-panel button.fr-group--mod').count(), 11);
   // Setup is done for good: the next visit opens Today.
   await second.page.goto(served.origin + '/', { waitUntil: 'networkidle' });
   await second.page.waitForURL(/\/home$/);
@@ -918,15 +918,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 47 of 47 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 40 of 40 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^47 of 47 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 47);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^40 of 40 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 40);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Feeds']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^46 of 47 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^39 of 40 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').check();
@@ -1059,7 +1059,7 @@ test('Modules: every module by group, each with its About page; What changed sta
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-modgroupcard');
   assert.deepEqual(await page.locator('.fr-modgroupcard h2').evaluateAll((els) => els.map((e) => e.firstChild?.nextSibling?.textContent)),
-    ['Career', 'Education', 'Entertainment', 'Finances', 'Food', 'Government', 'Health', 'Home', 'Local', 'News', 'Personal', 'Planning', 'Technology', 'Travel']);
+    ['Career', 'Education', 'Entertainment', 'Finances', 'Food', 'Government', 'Health', 'Local', 'Nature', 'Personal', 'Technology']);
   assert.equal(await page.locator('.fr-mod.is-coming').count(), 0, 'only modules that work are shown');
   await page.locator('.fr-mod a.fr-mod__name', { hasText: 'Shopping' }).click();
   await page.waitForSelector('.fr-module__about');
@@ -1076,7 +1076,7 @@ test('on a phone: a header, the bottom bar, and More with the panel\'s tabs; not
   assert.deepEqual(await entries(page, '.fr-tabbar a'), ['Today', 'Search', 'What changed', 'Modules', 'More']);
   await page.locator('.fr-tabbar a', { hasText: 'More' }).click();
   assert.equal(new URL(page.url()).pathname, '/more');
-  assert.equal(await page.locator('.fr-more button.fr-group--mod').count(), 14);
+  assert.equal(await page.locator('.fr-more button.fr-group--mod').count(), 11);
   await page.locator('.fr-more a[data-section="podcasts"]').click();
   assert.equal(await page.locator('.fr-header__title').textContent(), 'Podcasts');
   // Podcasts lives under More: More is lit, as the place you're in, not as this page.
@@ -2192,7 +2192,7 @@ test('the keys: a number and g then a letter go to sections, ? opens help for th
   await page.keyboard.press('4');
   await page.waitForFunction(() => location.pathname === '/follow');
   await page.keyboard.press('5');
-  await page.waitForFunction(() => location.pathname === '/jobs');
+  await page.waitForFunction(() => location.pathname === '/resume');
   await page.keyboard.press('g');
   await page.keyboard.press('l');
   await page.waitForFunction(() => location.pathname === '/journal');
@@ -4531,7 +4531,7 @@ test('A table you edit in place (December 16): Bills as a table; two values chan
 test('Vehicles (December 15): off until turned on; a car with mileage and an oil reminder, service done resets it, registration expiring soon, two full tanks give mpg, sold to past vehicles', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/vehicles', { bypassCSP: true }); // bypassed only so axe can run
   // Every module is on from the start (December 16).
-  await page.waitForSelector('.fr-panel a[data-section="vehicles"]');
+  await page.waitForSelector('.fr-panel a[data-section="trips"]');
   await page.waitForSelector('.fr-empty:has-text("No vehicles yet")');
   const day = (/** @type {number} */ n) => page.evaluate((n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }, n);
   await page.getByRole('button', { name: 'Add a vehicle' }).click();
@@ -4594,55 +4594,6 @@ test('Vehicles (December 15): off until turned on; a car with mileage and an oil
   await form.getByRole('combobox', { name: /^Status/ }).selectOption('Sold');
   await form.getByRole('button', { name: 'Save' }).click();
   await page.waitForSelector('.fr-vehicles__past summary:has-text("1 past vehicle")');
-  assert.deepEqual(errors, []);
-});
-
-test('Maintenance (December 15): off until turned on; a home with a starter job, Done sets the next date (Undo puts it back), an appliance with its filter, a repair by a pro in History', { skip, timeout: 120_000 }, async () => {
-  const { page, errors } = await open('/maintenance');
-  // Every module is on from the start (December 16).
-  await page.waitForSelector('.fr-panel a[data-section="maintenance"]');
-  await page.waitForSelector('.fr-empty:has-text("Start with your home")');
-  await page.locator('.fr-empty').getByRole('button', { name: 'Add your home' }).click();
-  let form = page.getByRole('dialog', { name: 'Add your home' });
-  await form.getByLabel('Year built (optional)').fill('1987');
-  await form.getByLabel(/Replace the HVAC filter, every 3 months/).check();
-  await form.getByRole('button', { name: 'Add it' }).click();
-  await page.waitForSelector('.fr-resume__row:has-text("Replace the HVAC filter"):has-text("Not started")');
-  await page.getByText('Home, house, built 1987. Nothing due this week.').waitFor();
-  await page.getByRole('button', { name: 'Mark Replace the HVAC filter done today' }).click();
-  await page.waitForSelector('.fr-toast:has-text("Logged Replace the HVAC filter. Next due")');
-  await page.waitForSelector('.fr-resume__row:has-text("Replace the HVAC filter"):has-text("In 90 days")');
-  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
-  await page.waitForSelector('.fr-resume__row:has-text("Replace the HVAC filter"):has-text("Not started")');
-  // Seasonal (December 16): a job shows there once it has a date, by the season it's next due in.
-  await page.locator('.fr-modtabs a', { hasText: 'Seasonal' }).click();
-  await page.waitForSelector('.fr-empty:has-text("No seasonal jobs yet")');
-  await page.locator('.fr-modtabs a', { hasText: 'Schedule' }).click();
-  await page.getByRole('button', { name: 'Mark Replace the HVAC filter done today' }).click();
-  await page.waitForSelector('.fr-resume__row:has-text("Replace the HVAC filter"):has-text("In 90 days")');
-  await page.locator('.fr-modtabs a', { hasText: 'Seasonal' }).click();
-  const season = await page.evaluate(() => {
-    const s = (/** @type {number} */ x) => (x === 12 || x <= 2 ? 'Winter' : x <= 5 ? 'Spring' : x <= 8 ? 'Summer' : 'Fall');
-    return { now: s(new Date().getMonth() + 1), next: s(new Date(Date.now() + 90 * 86_400_000).getMonth() + 1) };
-  });
-  assert.equal(await page.locator('.fr-records__h').first().innerText(), `${season.now}, this season`);
-  const heading = season.next === season.now ? `${season.now}, this season` : season.next;
-  await page.getByRole('region', { name: heading }).locator('.fr-resume__row:has-text("Replace the HVAC filter")').waitFor();
-  await page.locator('.fr-modtabs a', { hasText: 'Appliances' }).click();
-  await page.getByRole('button', { name: 'Add an appliance' }).first().click();
-  form = page.getByRole('dialog', { name: 'Add an appliance' });
-  await form.getByLabel('Filter size (optional)').fill('16x25x1');
-  await form.getByRole('button', { name: 'Add it' }).click();
-  await page.waitForSelector('.fr-resume__row:has-text("Air conditioning (HVAC)"):has-text("Filter 16x25x1")');
-  await page.locator('.fr-modtabs a', { hasText: 'History' }).click();
-  await page.waitForSelector('.fr-resume__row:has-text("Replace the HVAC filter")'); // marked done above
-  await page.getByRole('button', { name: 'Add work done' }).click();
-  form = page.getByRole('dialog', { name: 'Add work done' });
-  await form.getByLabel('What was done').fill('Fixed the kitchen faucet');
-  await form.getByLabel('Who did it (optional)').fill('Ace Plumbing');
-  await form.getByLabel('Cost, $ (optional)').fill('140');
-  await form.getByRole('button', { name: 'Log it' }).click();
-  await page.waitForSelector('.fr-resume__row:has-text("Fixed the kitchen faucet"):has-text("by Ace Plumbing"):has-text("$140.00")');
   assert.deepEqual(errors, []);
 });
 
@@ -4737,7 +4688,7 @@ test('Recalls (December 16): off until turned on; a thing added by brand and mod
   site.recallsAsked = [];
   const { page, errors } = await open('/recalls', { bypassCSP: true }); // bypassed only so axe can run at the end
   // Every module is on from the start (December 16).
-  await page.waitForSelector('.fr-panel a[data-section="recalls"]');
+  await page.waitForSelector('.fr-panel a[data-section="products"]');
   await page.waitForSelector('.fr-empty:has-text("Nothing to check yet")');
   assert.deepEqual(site.recallsAsked, [], 'nothing is asked with nothing to check');
   await page.getByRole('button', { name: 'Add something you own' }).first().click();
@@ -5065,7 +5016,7 @@ test('Tasks from modules (December 16): Add Task on a module row links back; Tas
 test('Collections (December 16): an item makes its collection, the next item goes in it, sold moves it to Gone and back', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/collections', { bypassCSP: true }); // bypassed only so axe can run at the end
   // Every module is on from the start (December 16).
-  await page.waitForSelector('.fr-panel a[data-section="collections"]');
+  await page.waitForSelector('.fr-panel a[data-section="investments"]');
   await page.locator('.fr-empty').getByRole('button', { name: 'Add an item' }).click();
   let form = page.getByRole('dialog', { name: 'Add an item' });
   await form.getByLabel('Name', { exact: true }).fill('1952 Topps Mickey Mantle');
@@ -5411,7 +5362,7 @@ test('Recipes, Groceries and Meals (December 16): a recipe with ingredients plan
   const { page, errors } = await open('/recipes', { bypassCSP: true }); // bypassed only so axe can run at the end
   const iso = (/** @type {number} */ days) => page.evaluate((d) => { const x = new Date(); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
   // Every module is on from the start (December 16).
-  await page.waitForSelector('.fr-panel a[data-section="recipes"]');
+  await page.waitForSelector('.fr-panel a[data-section="meals"]');
   await page.waitForSelector('.fr-empty:has-text("Nothing planned")');
   await page.locator('.fr-modtabs a', { hasText: 'Recipes' }).last().click();
   await page.locator('.fr-empty').getByRole('button', { name: 'Add a recipe' }).click();
@@ -6177,7 +6128,7 @@ test('Trips and Flights (December 16): a trip with a booking and packing, a flig
   await jacket.locator('.fr-badge', { hasText: 'Packed' }).waitFor();
   // A flight: an airport typed wrong is marked; the times are the airports’ clocks, not this device's.
   await page.goto(`${new URL(page.url()).origin}/flights`);
-  await page.waitForSelector('.fr-panel a[data-section="flights"]'); // on from the start (December 16)
+  await page.waitForSelector('.fr-panel a[data-section="trips"]'); // on from the start (December 16)
   await page.locator('.fr-empty').getByRole('button', { name: 'Add a flight' }).click();
   form = page.getByRole('dialog', { name: 'Add a flight' });
   await form.getByLabel(/^Flight/).fill('g4 1215');
@@ -6328,7 +6279,7 @@ test('Gifts and Notebook (December 16): a birthday with who turns what, an idea 
   const { page, errors } = await open('/gifts', { bypassCSP: true }); // bypassed only so axe can run
   const soon = await page.evaluate(() => { const x = new Date(); x.setDate(x.getDate() + 5); return { m: String(x.getMonth() + 1).padStart(2, '0'), d: x.getDate(), y: x.getFullYear() }; });
   // Every module is on from the start (December 16).
-  await page.waitForSelector('.fr-panel a[data-section="gifts"]');
+  await page.waitForSelector('.fr-panel a[data-section="products"]');
   await page.locator('.fr-empty').getByRole('button', { name: 'Add an occasion' }).click();
   let form = page.getByRole('dialog', { name: 'Add an occasion' });
   await form.getByLabel(/^Name/).fill('Sam’s birthday');
@@ -6547,7 +6498,7 @@ test('Switching a module off (December 16): from its menu in the panel, Feeds go
   await menu.locator('[role="menuitem"]', { hasText: 'Switch off this module' }).click();
   await page.waitForSelector('[role="status"]:has-text("Feeds is off. What’s in it is kept")');
   await page.locator('.fr-panel a[data-section="feeds"]').waitFor({ state: 'detached' });
-  assert.deepEqual([...await off()].sort(), ['articles', 'feeds', 'forums', 'social']);
+  assert.deepEqual([...await off()].sort(), ['articles', 'feeds', 'forums', 'social', 'videos']);
   // A view's screen says it's off, and Switch it on brings the module back with what was in it.
   await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('.fr-empty:has-text("Articles is switched off")');
@@ -7144,7 +7095,7 @@ test('Videos’ depth: chapters from a description, a sponsor read skipped when 
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, ...vids.map((v) => v.change)]);
   await page.waitForSelector('.fr-vcard');
   assert.equal((await entries(page, '.fr-vcard__title a'))[0], 'Saturn, live now', 'a live stream comes first');
-  assert.match(await page.locator('[data-section="podcasts"] .fr-count').innerText(), /^3\b/, 'the Short isn’t counted (Videos counts in its module, Podcasts)');
+  assert.match(await page.locator('[data-section="feeds"] .fr-count').innerText(), /^3\b/, 'the Short isn’t counted (Videos counts in its module, Feeds)');
   // Skip sponsor reads: on in Settings, then the read is skipped.
   await page.evaluate(() => /** @type {any} */ (window).seymour.library.change([{ o: 'put', t: 'Settings', k: 'videos.sponsorBlock', v: { SettingValue: 'true', CreatedAt: Date.now() } }]));
   await page.waitForTimeout(300);

@@ -142,6 +142,8 @@ function Worth({ rows, all }) {
 /** @type {RecordModule} */
 export const INVESTMENTS = {
   id: 'investments', group: 'finances', icon: 'trend', picks: ['budget.accountNames', 'worth.loanNames'], note: 'frame.investments.note',
+  // Collections are assets (Round 3): their own view, with its tabs.
+  links: [{ id: 'collections', to: '/collections' }],
   sub: (all) => {
     if (!all.worth.length && !all.assets.length) return t('frame.investments.subEmpty');
     const w = netWorth(all.worth, all.assets);

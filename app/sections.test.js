@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { SWITCHABLE, FIXED, CONTENT, OPT_IN, onOnly, sectionOfScreen } from './sections.js';
 
 test('every section can be switched off but Home, Search, Saved and Settings', () => {
-  assert.deepEqual(SWITCHABLE, ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'maintenance', 'watchlist', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', ...CONTENT]);
+  assert.deepEqual(SWITCHABLE, ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'watchlist', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', ...CONTENT]);
   for (const id of OPT_IN) assert.ok(SWITCHABLE.includes(id), `${id} can be switched off again`);
   for (const id of ['home', 'search', 'saved', 'settings']) assert.ok(!SWITCHABLE.includes(id), id);
 });

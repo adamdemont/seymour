@@ -20,9 +20,11 @@
 
 /**
  * The module groups, one plain word each, in alphabetical order (Adam, December 15: no "X and Y"
- * names); words are frame.group.<id>. Business waits until it has modules.
+ * names); words are frame.group.<id>. Round 3 (December 17): Home is gone (Pets to Health,
+ * Collections to Investments, Garden to Nature, Maintenance removed), Travel is a Local module,
+ * and News, Personal and Planning are one group, Personal. Business waits until it has modules.
  */
-export const GROUPS = /** @type {const} */ (['career', 'education', 'entertainment', 'finances', 'food', 'government', 'health', 'home', 'local', 'news', 'personal', 'planning', 'technology', 'travel']);
+export const GROUPS = /** @type {const} */ (['career', 'education', 'entertainment', 'finances', 'food', 'government', 'health', 'local', 'nature', 'personal', 'technology']);
 
 /** @typedef {typeof GROUPS[number]} Group */
 /**
@@ -30,66 +32,67 @@ export const GROUPS = /** @type {const} */ (['career', 'education', 'entertainme
  */
 
 /**
- * Every module, by group. Ids stay as they were when a module was renamed (expirations is
- * Documents, products is Shopping), because ids are stored; names are words.
+ * Every module, by group, in the order Adam gave for each group (Round 3, December 17: the panel
+ * and Modules show them in this order, not A to Z). Ids stay as they were when a module was
+ * renamed (expirations is Documents, products is Shopping, money is Banking), because ids are
+ * stored; names are words.
  * plus: whether a module needs Seymour Plus (income plan M15, decided December 15). Every
  * module is free, so it's false everywhere and nothing reads it yet.
  * @type {Module[]}
  */
 export const MODULES = [
-  { id: 'jobs', group: 'career', section: 'jobs', commons: ['JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Organizations'], needs: ['jobBoards', 'remoteBoards'] },
   { id: 'career', group: 'career', section: 'resume', commons: ['ResumeItems', 'PersonSkills', 'Achievements', 'PersonCertifications', 'JobTitles'] },
   { id: 'network', group: 'career', section: 'network', commons: ['Contacts', 'Interactions', 'WorkReferences', 'PersonEmails', 'PersonPhones'] },
-  { id: 'insurance', group: 'finances', section: 'insurance', private: true, commons: ['InsurancePolicies', 'InsuredPeople', 'InsuredPets', 'InsuredAssets'] },
-  { id: 'investments', group: 'finances', section: 'investments', private: true, commons: ['Investments', 'Assets', 'AssetValuations', 'AccountBalances', 'SavingsGoals'] },
-  { id: 'restaurants', group: 'food', section: 'restaurants', commons: ['Establishments', 'Cuisines', 'EstablishmentCuisines', 'Reviews'] },
-  { id: 'goals', group: 'planning', section: 'goals', commons: [] },
-  { id: 'learning', group: 'education', section: 'courses', commons: ['Courses', 'PersonCourses', 'Subjects'] },
+  { id: 'jobs', group: 'career', section: 'jobs', commons: ['JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Organizations'], needs: ['jobBoards', 'remoteBoards'] },
   { id: 'schools', group: 'education', section: 'schools', commons: ['PersonEducation', 'Organizations'], needs: ['feeds'] },
-  { id: 'books', group: 'entertainment', section: 'books', commons: ['Works', 'WorkCredits', 'BookEditions', 'PersonWorks'], needs: ['openLibrary'] },
+  { id: 'learning', group: 'education', section: 'courses', commons: ['Courses', 'PersonCourses', 'Subjects'] },
   { id: 'games', group: 'entertainment', section: 'games', commons: ['Works', 'PersonWorks'] },
+  { id: 'books', group: 'entertainment', section: 'books', commons: ['Works', 'WorkCredits', 'BookEditions', 'PersonWorks'], needs: ['openLibrary'] },
+  { id: 'watchlist', group: 'entertainment', section: 'watchlist', commons: ['Works', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability'], needs: ['tvmaze', 'wikidata'] },
   { id: 'music', group: 'entertainment', section: 'music', commons: ['Interests', 'Works', 'WorkCredits', 'PersonWorks'], needs: ['musicBrainz'] },
   { id: 'podcasts', group: 'entertainment', section: 'podcasts', commons: ['Feeds', 'Posts', 'PodcastEpisodeDetails'], needs: ['podcastIndex'] },
-  { id: 'videos', group: 'entertainment', section: 'videos', partOf: 'podcasts', commons: ['Feeds', 'Posts'], needs: ['youtube'] },
   { id: 'sports', group: 'entertainment', section: 'sports', commons: ['SportsTeams', 'SportsSeasons'], needs: ['calendars'] },
-  { id: 'watchlist', group: 'entertainment', section: 'watchlist', commons: ['Works', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability'], needs: ['tvmaze', 'wikidata'] },
-  { id: 'bills', group: 'finances', section: 'bills', commons: ['ServiceSubscriptions', 'RecurringTransactions'] },
   { id: 'money', group: 'finances', section: 'budget', private: true, commons: ['Accounts', 'Transactions', 'Budgets', 'BudgetLines'] },
+  { id: 'bills', group: 'finances', section: 'bills', commons: ['ServiceSubscriptions', 'RecurringTransactions'] },
+  { id: 'insurance', group: 'finances', section: 'insurance', private: true, commons: ['InsurancePolicies', 'InsuredPeople', 'InsuredPets', 'InsuredAssets'] },
+  { id: 'investments', group: 'finances', section: 'investments', private: true, commons: ['Investments', 'Assets', 'AssetValuations', 'AccountBalances', 'SavingsGoals'] },
+  { id: 'collections', group: 'finances', section: 'collections', partOf: 'investments', commons: ['Collections', 'CollectibleItems'] },
   { id: 'products', group: 'finances', section: 'products', commons: ['Products', 'ProductPrices', 'Orders', 'OrderItems'], needs: ['storePages'] },
+  { id: 'gifts', group: 'finances', section: 'gifts', partOf: 'products', commons: ['Occasions', 'GiftIdeas', 'Gifts'] },
+  { id: 'recalls', group: 'finances', section: 'recalls', partOf: 'products', commons: ['Recalls', 'Belongings', 'Brands', 'Vehicles'], needs: ['recalls'] },
   { id: 'taxes', group: 'finances', section: 'taxes', private: true, commons: ['TaxDocuments', 'TaxReturns'] },
+  { id: 'restaurants', group: 'food', section: 'restaurants', commons: ['Establishments', 'Cuisines', 'EstablishmentCuisines', 'Reviews'] },
   { id: 'pantry', group: 'food', section: 'groceries', commons: ['ShoppingLists', 'ShoppingListItems', 'PantryItems'] },
   { id: 'food', group: 'food', section: 'meals', private: true, commons: ['FoodLog'] },
-  { id: 'recipes', group: 'food', section: 'recipes', commons: ['Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals'] },
+  { id: 'recipes', group: 'food', section: 'recipes', partOf: 'food', commons: ['Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals'] },
   { id: 'civic', group: 'government', section: 'civic', needs: ['places'] },
   { id: 'expirations', group: 'government', section: 'documents', private: true, commons: ['PersonDocuments'] },
-  { id: 'recalls', group: 'government', section: 'recalls', commons: ['Recalls', 'Belongings', 'Brands', 'Vehicles'], needs: ['recalls'] },
   { id: 'fitness', group: 'health', section: 'fitness', private: true, commons: ['Workouts', 'SleepLog'] },
   { id: 'health', group: 'health', section: 'medical', private: true, commons: ['Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'Appointments', 'HealthMeasurements'] },
-  { id: 'collections', group: 'home', section: 'collections', commons: ['Collections', 'CollectibleItems'] },
-  { id: 'garden', group: 'home', section: 'garden', commons: ['Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs'] },
-  { id: 'homeCare', group: 'home', section: 'maintenance', commons: ['Homes', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs'] },
-  { id: 'pets', group: 'home', section: 'pets', commons: ['Pets', 'Vaccinations', 'Appointments'] },
+  { id: 'pets', group: 'health', section: 'pets', commons: ['Pets', 'Vaccinations', 'Appointments'] },
+  { id: 'trips', group: 'local', section: 'trips', commons: ['Trips', 'ItineraryItems', 'Reservations', 'PackingItems'] },
+  { id: 'flights', group: 'local', section: 'flights', partOf: 'trips', commons: ['Reservations', 'FlightSegments', 'Airports'] },
+  { id: 'carCare', group: 'local', section: 'vehicles', partOf: 'trips', commons: ['Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations'] },
   { id: 'placePages', group: 'local', section: 'places', commons: ['SavedPlaces'], needs: ['places'] },
   { id: 'weather', group: 'local', section: 'weather', commons: ['SavedPlaces', 'WeatherForecasts', 'WeatherAlerts'], needs: ['metNorway', 'nws'] },
-  { id: 'feeds', group: 'news', section: 'feeds', commons: ['Feeds', 'Posts', 'PostTags', 'Highlights'], needs: ['feeds'] },
-  { id: 'articles', group: 'news', section: 'articles', partOf: 'feeds', commons: ['Feeds', 'Posts'], needs: ['feeds'] },
-  { id: 'forums', group: 'news', section: 'forums', partOf: 'feeds', commons: ['Feeds', 'Posts'], needs: ['forums'] },
-  { id: 'social', group: 'news', section: 'social', partOf: 'feeds', commons: ['Feeds', 'Posts'], needs: ['social'] },
+  { id: 'garden', group: 'nature', section: 'garden', commons: ['Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs'] },
+  { id: 'feeds', group: 'personal', section: 'feeds', commons: ['Feeds', 'Posts', 'PostTags', 'Highlights'], needs: ['feeds'] },
+  { id: 'articles', group: 'personal', section: 'articles', partOf: 'feeds', commons: ['Feeds', 'Posts'], needs: ['feeds'] },
+  { id: 'forums', group: 'personal', section: 'forums', partOf: 'feeds', commons: ['Feeds', 'Posts'], needs: ['forums'] },
+  { id: 'social', group: 'personal', section: 'social', partOf: 'feeds', commons: ['Feeds', 'Posts'], needs: ['social'] },
+  { id: 'saved', group: 'personal', section: 'saved', partOf: 'feeds', commons: ['Highlights', 'SavedViews'] },
+  { id: 'videos', group: 'personal', section: 'videos', partOf: 'feeds', commons: ['Feeds', 'Posts'], needs: ['youtube'] },
+  { id: 'events', group: 'personal', section: 'events', commons: ['Events', 'CalendarEvents'], needs: ['calendars'] },
   { id: 'keepInTouch', group: 'personal', section: 'contacts', commons: ['Contacts', 'PersonRelationships', 'Interactions'] },
-  { id: 'gifts', group: 'personal', section: 'gifts', commons: ['Occasions', 'GiftIdeas', 'Gifts'] },
+  { id: 'goals', group: 'personal', section: 'goals', commons: [] },
   { id: 'journal', group: 'personal', section: 'journal', commons: ['JournalEntries', 'MoodLog'] },
-  { id: 'events', group: 'planning', section: 'events', commons: ['Events', 'CalendarEvents'], needs: ['calendars'] },
-  { id: 'lists', group: 'planning', section: 'lists', commons: ['Lists', 'ListItems'] },
-  { id: 'notes', group: 'planning', section: 'notebook', commons: ['Notes', 'RecordLinks'] },
-  { id: 'projects', group: 'planning', section: 'projects', partOf: 'tasks', commons: ['Projects', 'Goals'] },
-  { id: 'saved', group: 'news', section: 'saved', partOf: 'feeds', commons: ['Highlights', 'SavedViews'] },
-  { id: 'tasks', group: 'planning', section: 'tasks', commons: ['Tasks', 'TaskTemplates', 'Habits'] },
+  { id: 'lists', group: 'personal', section: 'lists', commons: ['Lists', 'ListItems'] },
+  { id: 'notes', group: 'personal', section: 'notebook', commons: ['Notes', 'RecordLinks'] },
+  { id: 'tasks', group: 'personal', section: 'tasks', commons: ['Tasks', 'TaskTemplates', 'Habits'] },
+  { id: 'projects', group: 'personal', section: 'projects', partOf: 'tasks', commons: ['Projects', 'Goals'] },
   { id: 'myTech', group: 'technology', section: 'devices', commons: ['HardwareItems', 'HardwareModels', 'OnlineAccounts'] },
   { id: 'releases', group: 'technology', section: 'updates', commons: ['Feeds', 'Posts'], needs: ['feeds'] },
   { id: 'websites', group: 'technology', section: 'websites', commons: ['Websites', 'Domains'] },
-  { id: 'carCare', group: 'travel', section: 'vehicles', commons: ['Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations'] },
-  { id: 'flights', group: 'travel', section: 'flights', commons: ['Reservations', 'FlightSegments', 'Airports'] },
-  { id: 'trips', group: 'travel', section: 'trips', commons: ['Trips', 'ItineraryItems', 'Reservations', 'PackingItems'] },
 ];
 
 export const MODULE = Object.fromEntries(MODULES.map((m) => [m.id, m]));

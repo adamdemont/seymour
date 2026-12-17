@@ -269,7 +269,9 @@ const PAST = {
 
 /** @type {RecordModule} */
 export const TRIPS = {
-  id: 'trips', group: 'travel', icon: 'luggage', picks: ['travel.tripNames'],
+  id: 'trips', group: 'local', icon: 'luggage', picks: ['travel.tripNames'],
+  // Travel (Round 3: a Local module): flights and vehicles are its views, with tabs of their own.
+  links: [{ id: 'flights', to: '/flights' }, { id: 'vehicles', to: '/vehicles' }],
   sub: (all) => {
     const next = nextTrip(all.upcoming, today());
     if (!next) return all.past.length ? t('frame.trips.subNone') : t('frame.trips.subEmpty');

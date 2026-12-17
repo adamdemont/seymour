@@ -31,7 +31,6 @@ export const PARTS = /** @type {const} */ ({
   contacts: 'frame.contacts.',
   bills: 'frame.bills.',
   vehicles: 'frame.vehicles.',
-  maintenance: 'frame.maintenance.',
   watchlist: 'frame.watchlist.',
   recalls: 'frame.recalls.',
   civic: 'frame.civic.',

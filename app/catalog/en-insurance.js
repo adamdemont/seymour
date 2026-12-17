@@ -42,7 +42,7 @@ export default {
   'frame.insurance.f.Pets.none': 'Add your pets in Pets to pick them here.',
   'frame.insurance.f.Assets': 'What it covers',
   'frame.insurance.f.Assets.hint': 'Your vehicles and homes, and other things you own from Investments’ Assets. Each counts in net worth too.',
-  'frame.insurance.f.Assets.none': 'Add a vehicle in Vehicles, a home you own in Maintenance, or an asset in Investments to pick it here.',
+  'frame.insurance.f.Assets.none': 'Add a vehicle in Vehicles, or a home or other asset in Investments, to pick it here.',
   'frame.insurance.f.LastFour': 'Policy number, last four',
   'frame.insurance.f.LastFour.hint': 'Type or paste the whole number if it’s easier: only the last four characters are kept.',
   'frame.insurance.f.StartDate': 'Started',

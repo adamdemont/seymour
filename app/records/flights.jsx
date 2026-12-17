@@ -206,7 +206,7 @@ const PAST = {
 
 /** @type {RecordModule} */
 export const FLIGHTS = {
-  id: 'flights', group: 'travel', icon: 'plane', picks: ['travel.tripNames', 'travel.airports'], note: 'frame.flights.note',
+  id: 'flights', group: 'local', icon: 'plane', picks: ['travel.tripNames', 'travel.airports'], note: 'frame.flights.note',
   sub: (all) => {
     const next = all.upcoming.find((r) => r.Status !== 'Cancelled');
     if (!next) return all.past.length ? t('frame.flights.subNone') : t('frame.flights.subEmpty');
