@@ -35,5 +35,8 @@
   SEY.addModules = (gid, x) => { (SEY.pending || (SEY.pending = [])).push(Object.assign({ gid }, x)); };
   // Extra connections between modules, written after the framework moves (absolute group.module ids).
   SEY.addLinks = (list) => { (SEY.pendingLinks || (SEY.pendingLinks = [])).push(...list); };
+  // Second expert pass (depth.js): more datasets, tools, rules, findings and columns for modules that
+  // came out thin. Uses final group.module ids; framework.js applies it after every move.
+  SEY.deepen = (list) => { (SEY.pendingDeep || (SEY.pendingDeep = [])).push(...list); };
   SEY.coverage = (list) => { SEY.cover = list; };  // the whole-of-life checklist (coverage.js)
 })(typeof window !== 'undefined' ? window : globalThis);

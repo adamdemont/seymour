@@ -57,7 +57,7 @@ for g in G:
                              ', '.join(f[5:] for f in fl if f.startswith('auto='))])
 data = []
 for k, d in sorted(S['D'].items(), key=lambda x: x[1]['name']):
-    data.append([k, d['name'], d.get('by', ''), d.get('access', ''), d.get('how', ''), d.get('cost', ''), d.get('license', ''), d.get('secret', '') or ('Your own token' if d.get('userKey') else ''), 'Yes' if d.get('optional') else '', 'Yes' if d.get('premium') else '', d.get('refresh', ''), d.get('url', ''), '; '.join(used.get(k, [])), d.get('note', '')])
+    data.append([k, d['name'], d.get('by', ''), d.get('access', ''), d.get('how', ''), d.get('cost', ''), d.get('license', ''), d.get('secret', '') or ('Your own token' if d.get('userKey') else ''), 'Yes' if d.get('optional') else '', 'Yes' if d.get('premium') else '', d.get('refresh', ''), d.get('url', ''), '; '.join(used.get(k, [])), d.get('note', ''), (S.get('licenseClasses') or {}).get(d.get('use', ''), d.get('use', '')), d.get('useNote', '')])
 progs = [[k, p['name'], p.get('kind', ''), p.get('who', ''), p.get('why', ''), p.get('url', '')] for k, p in sorted(S['P'].items(), key=lambda x: x[1]['name'])]
 # start sheet
 cover = [[c['list'], c.get('code', ''), c['area'], ', '.join(c['modules']), c.get('note', '')] for c in (S.get('cover') or [])]
@@ -85,7 +85,7 @@ sheet('Tools', ['ID', 'Group', 'Module', 'Tool', 'Status', 'What it does', 'Uses
 sheet('Rules', ['Group', 'When', 'Seymour does', 'Shows in'], rules, [12, 50, 60, 30])
 sheet('Connections', ['Group', 'Module', 'Connects to', 'How'], links, [12, 16, 26, 60])
 sheet('Experts', ['Group', 'Expert', 'On', 'What they insisted on', 'What changed'], team + [['All groups', e['who'], e.get('on', ''), ' '.join(e['says']), ' '.join(e.get('changed', []))] for e in S['team']], [12, 34, 12, 70, 60])
-sheet('Data sources', ['ID', 'Source', 'By', 'Access', 'How Seymour gets it', 'Cost', 'License', 'Secret', 'Optional', 'Premium', 'Refresh', 'URL', 'Used in', 'Note'], data, [18, 40, 24, 8, 10, 20, 24, 24, 8, 8, 16, 30, 30, 40])
+sheet('Data sources', ['ID', 'Source', 'By', 'Access', 'How Seymour gets it', 'Cost', 'License', 'Secret', 'Optional', 'Premium', 'Refresh', 'URL', 'Used in', 'Note', 'License check', 'License note'], data, [18, 40, 24, 8, 10, 20, 24, 24, 8, 8, 16, 30, 30, 40, 22, 40])
 keys = {}
 for r in data:
     for k in [x for x in str(r[7]).replace(',', ' ').split() if x.isupper()]:

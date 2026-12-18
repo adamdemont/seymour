@@ -70,6 +70,17 @@ for (const [k, v] of Object.entries(inbound)) if (!v) warns.push(`${k}: no other
 if (warns.length) console.log('Notes:\n' + warns.join('\n'));
 for (const st of S.starters || []) { for (const id of st.modules || []) if (!mods[id] || !id.includes('.')) errs.push(`starter ${st.id}: module "${id}" not found`); for (const gid of st.groups || []) if (!S.groups.some((g) => g.id === gid)) errs.push(`starter ${st.id}: group "${gid}" not found`); }
 for (const id of Object.keys(S.sensitive || {})) if (!mods[id]) errs.push(`sensitive: module "${id}" not found`);
+// License check (specs/licenses.js): every source has a use class; a non-commercial source is never on by
+// default or in Premium, because Seymour's paid tiers make it commercial under most such terms.
+const useCount = {};
+for (const [id, d] of Object.entries(S.D)) {
+  if (!d.use) { errs.push(`data ${id}: no license class`); continue; }
+  useCount[d.use] = (useCount[d.use] || 0) + 1;
+  if (d.use === 'nc' && !d.optional) errs.push(`data ${id}: non-commercial terms but on by default`);
+  if (d.use === 'nc' && d.premium) errs.push(`data ${id}: non-commercial terms but in Premium`);
+  if (/ODbL/.test(d.license || '') && d.how === 'bundle') errs.push(`data ${id}: ODbL data bundled (use it live, never copy it)`);
+}
+console.log('Licenses: ' + Object.entries(useCount).map(([k, v]) => `${v} ${k}`).join(', '));
 // The whole-of-life checklist: every item names modules that exist; every module appears at least once.
 const covered = new Set();
 for (const c of S.cover || []) { if (!c.modules || !c.modules.length) errs.push(`coverage ${c.list} ${c.code}: no module`); for (const id of c.modules || []) { if (!mods[id] || !id.includes('.')) errs.push(`coverage ${c.list} ${c.code}: module "${id}" not found`); covered.add(id); } }

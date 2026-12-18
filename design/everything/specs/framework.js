@@ -208,6 +208,14 @@
   const walk = (o) => { if (typeof o === 'string') return rewrite(o); if (Array.isArray(o)) return o.map(walk); if (o && typeof o === 'object') { for (const k of Object.keys(o)) if (k !== 'rows' && k !== 'about' && k !== 'pitch' && k !== 'says' && k !== 'changed') o[k] = walk(o[k]); return o; } return o; };
   for (const g of SEY.groups) { walk(g.modules); walk(g.rules); }
   if (SEY.app) walk(SEY.app);
+  for (const x of SEY.pendingDeep || []) {
+    const [gid, mid] = x.to.split('.'); const g = G(gid); const mod = M(gid, mid); if (!mod) throw new Error('framework: deepen ' + x.to);
+    for (const k of ['data', 'see', 'tools', 'later']) if (x[k]) (mod[k] || (mod[k] = [])).push(...x[k].filter((v) => !(mod[k] || []).includes(v)));
+    for (const f of x.team || []) g.team.push(Object.assign({ on: mid }, f));
+    for (const r of x.rules || []) g.rules.push(r);
+    for (const [tid, cols] of Object.entries(x.cols || {})) { const t = mod.tabs.find((y) => y.id === tid); if (!t) throw new Error('framework: deepen tab ' + x.to + '.' + tid); t.cols.push(...cols); }
+    for (const l of x.links || []) (mod.links || (mod.links = [])).push(l);
+  }
   for (const [from, to, how] of SEY.pendingLinks || []) { const [g, m] = from.split('.'); const mod = M(g, m); if (!mod) throw new Error('framework: link from ' + from); (mod.links || (mod.links = [])).push({ to, how }); }
   // F-07: sensitive modules (off by default, own lock); device = never leaves the device by default.
   SEY.sensitive = { 'health.recovery': 'locked', 'health.reproductive': 'device', 'personal.faith': 'locked', 'legal.immigration': 'locked', 'social.dating': 'locked' };
@@ -219,5 +227,6 @@
     { id: 'work', name: 'Work and career', about: 'Career, Education, Business and the money side of work.', groups: ['career', 'education', 'business'], modules: ['finances.income', 'finances.taxes', 'finances.retirement'] },
     { id: 'everything', name: 'Everything', about: 'Every module except the sensitive ones, which you turn on yourself.', all: true },
   ];
+  if (SEY.classifyLicenses) SEY.classifyLicenses();
   SEY.frameworkMap = map; SEY.decisions = DECISIONS;
 })(typeof window !== 'undefined' ? window.SEY : globalThis.SEY);
