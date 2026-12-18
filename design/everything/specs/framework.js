@@ -209,5 +209,15 @@
   for (const g of SEY.groups) { walk(g.modules); walk(g.rules); }
   if (SEY.app) walk(SEY.app);
   for (const [from, to, how] of SEY.pendingLinks || []) { const [g, m] = from.split('.'); const mod = M(g, m); if (!mod) throw new Error('framework: link from ' + from); (mod.links || (mod.links = [])).push({ to, how }); }
+  // F-07: sensitive modules (off by default, own lock); device = never leaves the device by default.
+  SEY.sensitive = { 'health.recovery': 'locked', 'health.reproductive': 'device', 'personal.faith': 'locked', 'legal.immigration': 'locked', 'social.dating': 'locked' };
+  // F-06: starter sets. A set is only a list of groups (and extra modules) to switch on; Core is always on.
+  SEY.starters = [
+    { id: 'basics', name: 'Just the basics', about: 'Core plus money, health and home essentials. Add more anytime.', modules: ['finances.banking', 'finances.expenses', 'health.care', 'health.medicines', 'home.homes', 'local.weather', 'safety.alerts'] },
+    { id: 'money', name: 'Money and paperwork', about: 'Finances, Legal and Government, with the home records that go with them.', groups: ['finances', 'legal', 'government'], modules: ['home.homes', 'home.belongings', 'home.mail'] },
+    { id: 'family', name: 'Family and home', about: 'Family, Home, Food, Health and Social.', groups: ['family', 'home', 'food', 'health', 'social'] },
+    { id: 'work', name: 'Work and career', about: 'Career, Education, Business and the money side of work.', groups: ['career', 'education', 'business'], modules: ['finances.income', 'finances.taxes', 'finances.retirement'] },
+    { id: 'everything', name: 'Everything', about: 'Every module except the sensitive ones, which you turn on yourself.', all: true },
+  ];
   SEY.frameworkMap = map; SEY.decisions = DECISIONS;
 })(typeof window !== 'undefined' ? window.SEY : globalThis.SEY);

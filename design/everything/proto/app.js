@@ -4,8 +4,8 @@
 (function () {
   'use strict';
   const SEY = window.SEY;
-  const KEY = 'seymour-in-depth-1';
-  const fresh = () => ({ theme: null, added: {}, keys: {}, open: {}, notes: false, unlocked: false, dismissed: {}, done: {} });
+  const KEY = 'seymour-in-depth-2';
+  const fresh = () => ({ theme: null, added: {}, rows: {}, trash: [], off: {}, view: {}, keys: {}, open: {}, notes: false, unlocked: false, dismissed: {}, done: {}, starter: null });
   let S; try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   const $ = (sel) => document.querySelector(sel);
@@ -15,12 +15,29 @@
   const today = new Date().toISOString().slice(0, 10);
 
   // ---------------------------------------------------------------- the design as lookups
-  const GROUPS = SEY.groups.slice().sort((a, b) => a.name.localeCompare(b.name));
+  const GROUPS = SEY.groups.slice(); // framework.js orders them: Core first, then A to Z
   const MOD = {}; const TABS = [];
   for (const g of GROUPS) for (const m of g.modules) { MOD[g.id + '.' + m.id] = { g, m }; for (const t of m.tabs) TABS.push({ g, m, t, path: `${g.id}.${m.id}.${t.id}` }); }
   const findMod = (ref, g) => { const p = ref.split('.'); if (MOD[ref]) return MOD[ref]; if (p.length >= 2 && MOD[p[0] + '.' + p[1]]) return MOD[p[0] + '.' + p[1]]; if (g && MOD[g.id + '.' + p[0]]) return MOD[g.id + '.' + p[0]]; for (const k in MOD) if (k.endsWith('.' + p[0])) return MOD[k]; return null; };
   const findTab = (ref, g, m) => { const p = ref.split('.'); if (p.length === 3) return TABS.find((x) => x.path === ref); if (p.length === 2) { const mm = findMod(p[0], g); return mm && TABS.find((x) => x.m === mm.m && x.t.id === p[1]); } return m ? TABS.find((x) => x.m === m && x.t.id === ref) : null; };
-  const rowsOf = (path) => { const x = TABS.find((y) => y.path === path); return (x.t.rows || []).concat(S.added[path] || []); };
+  const rowsOf = (path) => { if (S.rows[path]) return S.rows[path]; const x = TABS.find((y) => y.path === path); return (x.t.rows || []).concat(S.added[path] || []); };
+  const setRows = (path, rows) => { S.rows[path] = rows; delete S.added[path]; save(); };
+  // ---------------------------------------------------------------- modules on and off (F-05, F-06, F-07)
+  const SENS = SEY.sensitive || {};
+  const isOn = (key) => { const mm = MOD[key]; if (!mm) return false; if (mm.g.core) return true; if (key in S.off) return !S.off[key]; return !SENS[key]; };
+  const onMods = (g) => g.modules.filter((m) => isOn(g.id + '.' + m.id));
+  const groupOn = (g) => onMods(g).length > 0;
+  function applyStarter(id) {
+    const st = (SEY.starters || []).find((x) => x.id === id); if (!st) return; S.off = {}; S.starter = id;
+    for (const k in MOD) { const { g } = MOD[k]; if (g.core) continue; const on = st.all ? !SENS[k] : (st.groups || []).includes(g.id) || (st.modules || []).includes(k); if (SENS[k] && !on) continue; S.off[k] = !on; }
+    save();
+  }
+  // ---------------------------------------------------------------- undo (one level, like the real app's Undo bar)
+  let UNDO = null;
+  const snapshot = (label, paths) => { UNDO = { label, rows: Object.fromEntries(paths.map((p) => [p, S.rows[p] ? JSON.stringify(S.rows[p]) : null])), added: Object.fromEntries(paths.map((p) => [p, S.added[p] ? JSON.stringify(S.added[p]) : null])), trash: JSON.stringify(S.trash), off: JSON.stringify(S.off) }; };
+  function undo() { if (!UNDO) return; for (const [p, v] of Object.entries(UNDO.rows)) { if (v) S.rows[p] = JSON.parse(v); else delete S.rows[p]; } for (const [p, v] of Object.entries(UNDO.added)) { if (v) S.added[p] = JSON.parse(v); else delete S.added[p]; } S.trash = JSON.parse(UNDO.trash); S.off = JSON.parse(UNDO.off); const l = UNDO.label; UNDO = null; SEL.clear(); save(); render(); toast('Undone: ' + l); }
+  // selection for bulk actions (not kept between visits)
+  const SEL = new Set(); let SELPATH = '';
   const flags = (c) => (c[4] || '').split(' ').filter(Boolean);
   const hasF = (c, f) => flags(c).includes(f);
   const autoOf = (c) => { const f = flags(c).find((x) => x.startsWith('auto=')); return f ? f.slice(5).split(',') : []; };
@@ -62,14 +79,16 @@
     const link = (href, icon, label, extra) => `<a href="${href}" ${cur === href ? 'aria-current="page"' : ''} ${extra || ''}>${ic(icon)}<span>${esc(label)}</span></a>`;
     let h = `<a class="brand" href="#today">${'<img src="mark.svg" alt="">'}<span>Seymour</span></a><nav class="nav" aria-label="Main">`;
     h += link('#today', 'house', 'Today') + link('#search', 'search', 'Search');
-    h += '<div class="lbl">Groups</div>';
     for (const g of GROUPS) {
+      if (!groupOn(g)) continue;
+      if (g.core) h += '<div class="lbl">Core</div>'; else if (GROUPS.find((x) => !x.core && groupOn(x)) === g) h += '<div class="lbl">Life areas</div>';
       const open = S.open[g.id] || (cur || '').startsWith('#g--' + g.id) || (cur || '').startsWith('#m--' + g.id + '--');
       h += `<div class="${open ? 'open' : ''}"><button class="grp" data-act="toggle" data-arg="${g.id}" aria-expanded="${open}">${ic(g.icon)}<span>${esc(g.name)}</span>${ic('chevron-right', 'chev')}</button>`;
-      if (open) { h += link('#g--' + g.id, 'layout-grid', 'Overview', 'class="sub"'); for (const m of g.modules) h += link(`#m--${g.id}--${m.id}`, m.icon, m.name, 'class="sub"'); }
+      if (open) { h += link('#g--' + g.id, 'layout-grid', 'Overview', 'class="sub"'); for (const m of onMods(g)) h += link(`#m--${g.id}--${m.id}`, m.icon, m.name, 'class="sub"'); }
       h += '</div>';
     }
-    h += '<div class="sep"></div>' + link('#help', 'hand-heart', 'Free help') + link('#connections', 'plug', 'Connections') + link('#design', 'lightbulb', 'How it was designed');
+    h += '<div class="sep"></div>' + link('#modules', 'toggle-right', 'Modules') + link('#trash', 'trash-2', 'Trash' + (S.trash.length ? ` (${S.trash.length})` : '')) + link('#help', 'hand-heart', 'Free help') + link('#connections', 'plug', 'Connections');
+    h += '<div class="sep"></div>' + link('#coverage', 'list-checks', 'Life checklist') + link('#decisions', 'badge-check', 'Decisions') + link('#design', 'lightbulb', 'How it was designed');
     h += `<div class="sep"></div><button data-act="theme">${ic(theme() === 'night' ? 'sun' : 'moon')}<span>${theme() === 'night' ? 'Light' : 'Dark'} look</span></button>`;
     h += `<button data-act="notes" aria-pressed="${S.notes}">${ic('lightbulb')}<span>${S.notes ? 'Hide' : 'Show'} design notes</span></button>`;
     h += `<button data-act="reset">${ic('trash-2')}<span>Reset sample data</span></button></nav>`;
@@ -90,7 +109,7 @@
         <a href="#today" ${cur === '#today' ? 'aria-current="page"' : ''}>${ic('house')}Today</a>
         <a href="#search" ${cur === '#search' ? 'aria-current="page"' : ''}>${ic('search')}Search</a>
         <button data-act="quickadd">${ic('plus')}Add</button>
-        <a href="#connections" ${cur === '#connections' ? 'aria-current="page"' : ''}>${ic('plug')}Connections</a>
+        <a href="#m--core--inbox" ${cur === '#m--core--inbox' ? 'aria-current="page"' : ''}>${ic('inbox')}Inbox</a>
         <button data-act="menu">${ic('menu')}Menu</button>
       </nav><div id="layer"></div>`;
     window.scrollTo(0, 0);
@@ -104,22 +123,28 @@
     const t = x.t; const first = skip === 0 ? 1 : 0; const li = listCols(t).filter((k) => k !== first && k !== skip).slice(0, 4);
     return `<button class="card" data-rec="${x.path}|${i}"><div class="t">${esc(r[first] || titleOf(t, r))}</div>${li.map((k) => (r[k] ? `<div class="kv"><b>${esc(t.cols[k][2])}:</b> ${cell(t, r, k)}</div>` : '')).join('')}</button>`;
   }
+  const viewName = (v) => (v.startsWith('board:') ? 'Board' : { cards: 'Cards', form: 'Cards', timeline: 'Timeline', calendar: 'Calendar' }[v] || 'List');
   function tabView(x) {
-    const t = x.t; const rows = rowsOf(x.path);
-    if (!rows.length) return `<div class="empty">${esc(t.empty || 'Nothing here yet.')}<br><br><button class="btn pri" data-act="add" data-arg="${x.path}">${ic('plus')}Add ${esc(aAn(thingName(t)))}</button></div>`;
-    const view = (t.view || 'table');
-    if (view === 'cards' || view === 'form') return `<div class="grid">${rows.map((r, i) => cardHtml(x, r, i)).join('')}</div>`;
+    const t = x.t; const path = x.path; const rows = rowsOf(path);
+    if (SELPATH !== path) { SEL.clear(); SELPATH = path; }
+    if (!rows.length) return `<div class="empty">${esc(t.empty || 'Nothing here yet.')}<br><br><button class="btn pri" data-act="add" data-arg="${path}">${ic('plus')}Add ${esc(aAn(thingName(t)))}</button></div>`;
+    const def = t.view || 'table'; const view = S.view[path] || def;
+    let h = '<div class="tbar">';
+    if (def !== 'table') h += `<div class="seg" role="group" aria-label="Show as"><button class="btn sm ${view === 'table' ? 'on' : 'ghost'}" aria-pressed="${view === 'table'}" data-act="view" data-arg="${path}|table">${ic('list')}List</button><button class="btn sm ${view !== 'table' ? 'on' : 'ghost'}" aria-pressed="${view !== 'table'}" data-act="view" data-arg="${path}|${def}">${ic(def.startsWith('board') ? 'columns-3' : def === 'timeline' || def === 'calendar' ? 'calendar-days' : 'layout-grid')}${viewName(def)}</button></div>`;
+    h += `<span class="muted small">${rows.length} ${rows.length === 1 ? 'record' : 'records'}</span><span class="sp"></span>${view === 'table' ? `<button class="btn sm ghost phone-only" data-act="selallbtn" data-arg="${path}">${ic('square-check-big')}Select all</button>` : ''}<button class="btn sm ghost" data-act="dupes" data-arg="${path}">${ic('merge')}Find duplicates</button><button class="btn sm ghost" data-act="export" data-arg="${path}">${ic('download')}Export</button></div>`;
+    if (SEL.size) h += `<div class="selbar" role="region" aria-label="Selected records"><b>${SEL.size} selected</b><button class="btn sm" data-act="bulkedit" data-arg="${path}">${ic('pencil')}Edit a field</button>${SEL.size >= 2 ? `<button class="btn sm" data-act="merge" data-arg="${path}">${ic('merge')}Merge</button>` : ''}<button class="btn sm" data-act="export" data-arg="${path}|sel">${ic('download')}Export</button><button class="btn sm danger" data-act="bulkdel" data-arg="${path}">${ic('trash-2')}Delete</button><button class="btn sm ghost" data-act="selclear">Clear</button></div>`;
+    if (view === 'cards' || view === 'form') return h + `<div class="grid">${rows.map((r, i) => cardHtml(x, r, i)).join('')}</div>`;
     if (view.startsWith('board:')) {
       const ci = t.cols.findIndex((c) => c[0] === view.slice(6)); const vals = ci >= 0 && t.cols[ci][1].startsWith('pick:') ? t.cols[ci][1].slice(5).split('|') : [];
       const seen = [...new Set(vals.concat(rows.map((r) => r[ci] || '(none)')))].filter((v) => rows.some((r) => (r[ci] || '(none)') === v));
-      return `<div class="board">${seen.map((v) => `<div class="colm"><h4>${esc(v)}</h4>${rows.map((r, i) => ((r[ci] || '(none)') === v ? cardHtml(x, r, i, ci) : '')).join('')}</div>`).join('')}</div>`;
+      return h + `<div class="board">${seen.map((v) => `<div class="colm"><h4>${esc(v)}</h4>${rows.map((r, i) => ((r[ci] || '(none)') === v ? cardHtml(x, r, i, ci) + (vals.length ? `<label class="small move"><span class="sr">Move ${esc(titleOf(t, r))} to</span><select data-move="${path}|${i}|${ci}">${vals.map((o) => `<option ${o === r[ci] ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>` : '') : '')).join('')}</div>`).join('')}</div>`;
     }
     if (view === 'timeline' || view === 'calendar') {
       const di = dateCol(t); const order = rows.map((r, i) => [r, i]).sort((a, b) => String(view === 'calendar' ? a[0][di] : b[0][di]).localeCompare(String(view === 'calendar' ? b[0][di] : a[0][di])));
-      return `<div class="tl">${order.map(([r, i]) => `<div><div class="when">${esc(di >= 0 ? r[di] || 'No date' : '')}</div>${cardHtml(x, r, i)}</div>`).join('')}</div>`;
+      return h + `<div class="tl">${order.map(([r, i]) => `<div><div class="when">${esc(di >= 0 ? r[di] || 'No date' : '')}</div>${cardHtml(x, r, i)}</div>`).join('')}</div>`;
     }
-    const li = listCols(t);
-    return `<div class="tbl-wrap cardify"><table><thead><tr>${li.map((k) => `<th scope="col">${esc(t.cols[k][2])}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr data-rec="${x.path}|${i}" tabindex="0">${li.map((k) => `<td data-l="${esc(t.cols[k][2])}">${cell(t, r, k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const li = listCols(t); const all = rows.length && rows.every((r, i) => SEL.has(i));
+    return h + `<div class="tbl-wrap cardify"><table><thead><tr><th scope="col" class="ck"><input type="checkbox" id="selall" data-selall="${path}" ${all ? 'checked' : ''} aria-label="Select all ${rows.length}"></th>${li.map((k) => `<th scope="col">${esc(t.cols[k][2])}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr data-rec="${path}|${i}" tabindex="0" ${SEL.has(i) ? 'class="picked"' : ''}><td class="ck" data-l="Select"><input type="checkbox" id="sel${i}" data-sel="${i}" ${SEL.has(i) ? 'checked' : ''} aria-label="Select ${esc(titleOf(t, r))}"></td>${li.map((k) => `<td data-l="${esc(t.cols[k][2])}">${cell(t, r, k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
 
   // ---------------------------------------------------------------- pages
@@ -130,30 +155,37 @@
     const sugg = []; for (const g of GROUPS) (g.rules || []).slice(0, 2).forEach((r, i) => sugg.push({ id: g.id + i, g, r }));
     const open = sugg.filter((s) => !S.dismissed[s.id]).slice(0, 6);
     h += `<h2>Suggested by Seymour</h2><p class="muted small">From each group's rules. Accept adds a task; nothing happens on its own.</p><div class="panel"><ul class="list">${open.map((s) => `<li><div><b>${esc(s.r.when)}</b></div><div class="muted small">${esc(s.r.then.join('; '))} · ${esc(s.g.name)}</div><div style="margin-top:6px;display:flex;gap:8px"><button class="btn sm pri" data-act="accept" data-arg="${s.id}">${ic('check')}${S.done[s.id] ? 'Task added' : 'Accept'}</button><button class="btn sm ghost" data-act="dismiss" data-arg="${s.id}">Dismiss</button></div></li>`).join('') || '<li class="muted">All caught up.</li>'}</ul></div>`;
-    h += `<h2>Groups</h2><div class="grid">${GROUPS.map((g) => `<a class="card mcard" href="#g--${g.id}"><div class="t"><span class="ic">${ic(g.icon)}</span>${esc(g.name)}</div><div class="kv">${esc(g.pitch)}</div><div class="kv muted small">${g.modules.length} modules</div></a>`).join('')}</div>`;
+    if (!S.starter) h += `<div class="panel"><h3>${ic('toggle-right')}Pick what Seymour shows</h3><p class="small muted">Start with a set; switch any module on or off later in Modules. Turning one off hides it and never deletes anything.</p><div class="chips">${(SEY.starters || []).map((st) => `<button class="chip" data-act="starter" data-arg="${st.id}" title="${esc(st.about)}">${esc(st.name)}</button>`).join('')}</div></div>`;
+    h += `<h2>Your areas</h2><div class="grid">${GROUPS.filter(groupOn).map((g) => `<a class="card mcard" href="#g--${g.id}"><div class="t"><span class="ic">${ic(g.icon)}</span>${esc(g.name)}</div><div class="kv">${esc(g.pitch)}</div><div class="kv muted small">${onMods(g).length} of ${g.modules.length} modules on</div></a>`).join('')}</div><p class="small"><a href="#modules">${ic('toggle-right')} Turn modules on or off</a></p>`;
     return h;
   }
   function pageGroup(gid) {
     const g = GROUPS.find((x) => x.id === gid); if (!g) return notFound();
     let h = `<div class="crumb"><a href="#today">Today</a> / ${esc(g.name)}</div><div class="head"><div class="grow"><h1>${ic(g.icon, 'lg')} ${esc(g.name)}</h1><p class="lead">${esc(g.pitch)}</p></div></div>`;
-    h += `<div class="grid">${g.modules.map((m) => `<a class="card mcard" href="#m--${g.id}--${m.id}"><div class="t"><span class="ic">${ic(m.icon)}</span>${esc(m.name)}</div><div class="kv">${esc(m.pitch)}</div><div class="kv muted small">${m.tabs.length} tabs · ${(m.tools || []).length} tools · ${(m.data || []).length} data sources</div></a>`).join('')}</div>`;
+    const offs = g.modules.filter((m) => !isOn(g.id + '.' + m.id));
+    h += `<div class="grid">${onMods(g).map((m) => `<a class="card mcard" href="#m--${g.id}--${m.id}"><div class="t"><span class="ic">${ic(m.icon)}</span>${esc(m.name)}</div><div class="kv">${esc(m.pitch)}</div><div class="kv muted small">${m.tabs.length} tabs · ${(m.tools || []).length} tools · ${(m.data || []).length} data sources</div></a>`).join('')}</div>`;
+    if (offs.length) h += `<div class="panel"><h3>${ic('toggle-right')}Turned off here</h3><ul class="list">${offs.map((m) => `<li><b>${esc(m.name)}</b>${SENS[g.id + '.' + m.id] ? ' <span class="badge">' + ic('lock') + ' Sensitive</span>' : ''}<div class="muted small">${esc(m.pitch)}</div><button class="btn sm" data-act="turnon" data-arg="${g.id}.${m.id}">Turn on ${esc(m.name)}</button></li>`).join('')}</ul></div>`;
     h += `<h2>What Seymour does on its own here</h2><div class="panel"><ul class="list">${(g.rules || []).map((r) => `<li><b>When</b> ${esc(r.when)}: ${esc(r.then.join('; '))}<div class="muted small">Shows in ${r.to.map((x) => { const mm = findMod(x, g); return mm ? `<a href="#m--${mm.g.id}--${mm.m.id}">${esc(mm.g.name)} &gt; ${esc(mm.m.name)}</a>` : esc(x); }).join(', ')}</div></li>`).join('')}</ul></div>`;
     h += `<h2>Who designed it</h2><p class="muted">The experts Adam named for ${esc(g.name)}, plus expert developers. What each insisted on, and what changed because of it.</p><div class="panel"><ul class="list team">${g.team.map((e) => `<li><div class="who">${esc(e.who)}</div><ul>${e.says.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>${(e.changed || []).length ? `<div class="small" style="margin-top:4px"><b>Changed:</b> ${esc(e.changed.join(' '))}</div>` : ''}</li>`).join('')}</ul></div>`;
     return h;
   }
   function pageModule(gid, mid, tid) {
     const mm = MOD[gid + '.' + mid]; if (!mm) return notFound(); const { g, m } = mm;
+    if (!isOn(gid + '.' + mid)) return `<div class="crumb"><a href="#today">Today</a> / <a href="#g--${g.id}">${esc(g.name)}</a> / ${esc(m.name)}</div><h1>${ic(m.icon, 'lg')} ${esc(m.name)}</h1><p class="lead">${esc(m.pitch)}</p><div class="panel"><p>${esc(m.name)} is turned off. Nothing in it was deleted.${SENS[gid + '.' + mid] ? ' It is a sensitive module: off until you turn it on, with its own lock' + (SENS[gid + '.' + mid] === 'device' ? ', and kept on this device only' : '') + '.' : ''}</p><button class="btn pri" data-act="turnon" data-arg="${gid}.${mid}">${ic('toggle-right')}Turn on ${esc(m.name)}</button></div>`;
     const t = m.tabs.find((x) => x.id === tid) || m.tabs[0]; const x = TABS.find((y) => y.m === m && y.t === t);
     let h = `<div class="crumb"><a href="#today">Today</a> / <a href="#g--${g.id}">${esc(g.name)}</a> / ${esc(m.name)}</div>`;
     h += `<div class="head"><div class="grow"><h1>${ic(m.icon, 'lg')} ${esc(m.name)}</h1><p class="lead">${esc(m.pitch)}</p></div><div class="acts"><button class="btn pri" data-act="add" data-arg="${x.path}">${ic('plus')}Add ${esc(aAn(thingName(t)))}</button></div></div>`;
     h += `<nav class="tabs" aria-label="${esc(m.name)} tabs">${m.tabs.map((y) => `<a href="#m--${g.id}--${m.id}--${y.id}" ${y === t ? 'aria-current="page"' : ''}>${esc(y.name)}</a>`).join('')}</nav>`;
     h += `<div class="layout"><div><p class="muted" style="margin-top:0">${esc(t.about || '')}</p>`;
+    if (t.lensOf) { const lx = TABS.find((y) => y.path === t.lensOf); if (lx) h += `<div class="note small" style="margin-bottom:12px">${ic('link')} This tab is a view of <a href="#m--${lx.g.id}--${lx.m.id}--${lx.t.id}">${esc(lx.g.name)} &gt; ${esc(lx.m.name)} &gt; ${esc(lx.t.name)}</a>: one list, kept in one place, shown here too.</div>`; }
+    if (t.goalLink) h += `<div class="note small" style="margin-bottom:12px">${ic('target')} Each of these can link to a goal in <a href="#m--personal--goals">Personal &gt; Goals</a>, which tracks progress across Seymour.</div>`;
+    if (SENS[gid + '.' + mid] === 'device') h += `<div class="note small" style="margin-bottom:12px">${ic('lock')} Kept on this device only. It is not synced or backed up unless you turn that on for this module.</div>`;
     if (S.notes) h += `<div class="note small" style="margin-bottom:12px">${ic('database')} Table <b>${esc(t.table)}</b> (${t.from === 'commons' ? 'from commons' : t.from === 'view' ? 'a view built from other tables' : 'new: a gap for commons'})${t.filter ? ` · ${esc(t.filter)}` : ''} · ${t.cols.length} columns${t.cols.some((c) => hasF(c, 'new')) ? ` · new columns: ${t.cols.filter((c) => hasF(c, 'new')).map((c) => esc(c[0])).join(', ')}` : ''}</div>`;
     h += tabView(x) + '</div><div>';
     h += `<section class="panel"><h3>${ic('wrench')}Tools</h3><ul class="list">${(m.tools || []).map((tl) => `<li><button class="card" style="border:0;padding:0;background:none" data-act="tool" data-arg="${g.id}.${m.id}.${tl.id}"><div class="t">${esc(tl.name)} ${statusBadge(tl.status)}</div><div class="kv">${esc(tl.about)}</div></button></li>`).join('')}</ul></section>`;
     if ((m.see || []).length) h += `<section class="panel"><h3>${ic('hand-heart')}Free help</h3><ul class="list">${m.see.map((id) => { const p = SEY.P[id]; return p ? `<li>${ext(p.url, esc(p.name))}<div class="muted small">${esc(p.why || '')}</div></li>` : ''; }).join('')}</ul></section>`;
     if ((m.data || []).length) h += `<section class="panel"><h3>${ic('database')}Data it uses</h3><ul class="list">${m.data.map((id) => { const d = SEY.D[id]; const st = dataStatus(id); return d ? `<li>${esc(d.name)} <span class="badge ${st.cls}">${esc(st.label)}</span><div class="muted small">${esc(d.by || '')}${d.cost ? ' · ' + esc(d.cost) : ''}</div></li>` : ''; }).join('')}</ul><a class="small" href="#connections">Manage connections</a></section>`;
-    if ((m.links || []).length) h += `<section class="panel"><h3>${ic('link')}Connected to</h3><div class="chips">${m.links.map((l) => { const t2 = findMod(l.to, g); return t2 ? `<a class="chip" href="#m--${t2.g.id}--${t2.m.id}" title="${esc(l.how)}">${ic(t2.m.icon)}${esc(t2.m.name)}</a>` : ''; }).join('')}</div><ul class="list small" style="margin-top:8px">${m.links.map((l) => { const t2 = findMod(l.to, g); return t2 ? `<li><b>${esc(t2.m.name)}:</b> ${esc(l.how)}</li>` : ''; }).join('')}</ul></section>`;
+    if ((m.links || []).length) h += `<section class="panel"><h3>${ic('link')}Connected to</h3><div class="chips">${m.links.map((l) => { const t2 = findMod(l.to, g); if (!t2) return ''; const k2 = t2.g.id + '.' + t2.m.id; return isOn(k2) ? `<a class="chip" href="#m--${t2.g.id}--${t2.m.id}" title="${esc(l.how)}">${ic(t2.m.icon)}${esc(t2.m.name)}</a>` : `<button class="chip off" data-act="turnon" data-arg="${k2}" title="${esc(l.how)}">${ic('toggle-right')}Turn on ${esc(t2.m.name)}</button>`; }).join('')}</div><ul class="list small" style="margin-top:8px">${m.links.map((l) => { const t2 = findMod(l.to, g); return t2 ? `<li><b>${esc(t2.m.name)}:</b> ${esc(l.how)}</li>` : ''; }).join('')}</ul></section>`;
     if (S.notes && ((m.premium || []).length || (m.income || []).length)) h += `<section class="panel"><h3>${ic('sparkles')}Premium and income ideas</h3><ul class="list small">${(m.premium || []).map((p) => `<li>Premium: ${esc(p)}</li>`).join('')}${(m.income || []).map((p) => `<li>Income: ${esc(p)}</li>`).join('')}</ul></section>`;
     return h + '</div></div>';
   }
@@ -205,13 +237,47 @@
     h += `<form class="search" data-form="search" style="display:flex;gap:8px;margin-bottom:16px"><label class="sr" for="q2">Search everything</label><input class="input" id="q2" name="q" value="${esc(q.get('q') || '')}" placeholder="Try Biscuit, Security+, recall, 988"><button class="btn pri">Search</button></form>`;
     if (!term) return h + '<p class="muted">Searches every module, record, tool, data source and free program, on this device.</p>';
     const hits = { Modules: [], Records: [], Tools: [], 'Free help': [], 'Data sources': [] };
-    for (const k in MOD) { const { g, m } = MOD[k]; if ((m.name + ' ' + m.pitch).toLowerCase().includes(term)) hits.Modules.push(`<a href="#m--${g.id}--${m.id}">${esc(g.name)} &gt; ${esc(m.name)}</a>`); for (const tl of m.tools || []) if ((tl.name + ' ' + tl.about).toLowerCase().includes(term)) hits.Tools.push(`<button class="chip" data-act="tool" data-arg="${g.id}.${m.id}.${tl.id}">${esc(tl.name)}</button> <span class="muted small">${esc(m.name)}</span>`); }
-    for (const x of TABS) rowsOf(x.path).forEach((r, i) => { if (r.some((v, k) => !(hasF(x.t.cols[k], 'priv') && !S.unlocked) && String(v).toLowerCase().includes(term))) hits.Records.push(`<button class="chip" data-rec="${x.path}|${i}">${esc(titleOf(x.t, r))}</button> <span class="muted small">${esc(x.m.name)} &gt; ${esc(x.t.name)}</span>`); });
+    for (const k in MOD) { const { g, m } = MOD[k]; if (!isOn(k)) continue; if ((m.name + ' ' + m.pitch).toLowerCase().includes(term)) hits.Modules.push(`<a href="#m--${g.id}--${m.id}">${esc(g.name)} &gt; ${esc(m.name)}</a>`); for (const tl of m.tools || []) if ((tl.name + ' ' + tl.about).toLowerCase().includes(term)) hits.Tools.push(`<button class="chip" data-act="tool" data-arg="${g.id}.${m.id}.${tl.id}">${esc(tl.name)}</button> <span class="muted small">${esc(m.name)}</span>`); }
+    for (const x of TABS) if (isOn(x.g.id + '.' + x.m.id)) rowsOf(x.path).forEach((r, i) => { if (r.some((v, k) => !(hasF(x.t.cols[k], 'priv') && !S.unlocked) && String(v).toLowerCase().includes(term))) hits.Records.push(`<button class="chip" data-rec="${x.path}|${i}">${esc(titleOf(x.t, r))}</button> <span class="muted small">${esc(x.m.name)} &gt; ${esc(x.t.name)}</span>`); });
     for (const p of Object.values(SEY.P)) if ((p.name + ' ' + (p.why || '')).toLowerCase().includes(term)) hits['Free help'].push(ext(p.url, esc(p.name)));
     for (const d of Object.values(SEY.D)) if ((d.name + ' ' + (d.by || '')).toLowerCase().includes(term)) hits['Data sources'].push(esc(d.name));
     const total = Object.values(hits).reduce((a, b) => a + b.length, 0);
     h += `<p class="muted">${total} results for “${esc(q.get('q'))}”.</p>`;
     for (const [k, v] of Object.entries(hits)) if (v.length) h += `<h2>${k} (${v.length})</h2><div class="panel"><ul class="list">${v.slice(0, 60).map((x) => `<li>${x}</li>`).join('')}</ul></div>`;
+    return h;
+  }
+  function pageModules() {
+    let h = `<h1>${ic('toggle-right', 'lg')} Modules</h1><p class="lead">Switch any module on or off. Off hides it and never deletes anything; links to it offer to turn it back on. Core is always on.</p>`;
+    h += `<h2>Start from a set</h2><div class="grid">${(SEY.starters || []).map((st) => `<button class="card ${S.starter === st.id ? 'picked' : ''}" data-act="starter" data-arg="${st.id}" aria-pressed="${S.starter === st.id}"><div class="t">${esc(st.name)}${S.starter === st.id ? ' ' + ic('check') : ''}</div><div class="kv">${esc(st.about)}</div></button>`).join('')}</div>`;
+    const total = Object.keys(MOD).length; const on = Object.keys(MOD).filter(isOn).length;
+    h += `<p class="muted">${on} of ${total} modules on.</p>`;
+    for (const g of GROUPS) {
+      h += `<section class="panel"><h3>${ic(g.icon)}${esc(g.name)}${g.core ? ' <span class="badge ok">Always on</span>' : ` <span class="muted small">${onMods(g).length} of ${g.modules.length} on</span>`}</h3>`;
+      if (!g.core) h += `<div class="chips" style="margin-bottom:8px"><button class="chip" data-act="grpall" data-arg="${g.id}|on">All on</button><button class="chip" data-act="grpall" data-arg="${g.id}|off">All off</button></div>`;
+      h += `<ul class="list mods">${g.modules.map((m) => { const k = g.id + '.' + m.id; const sens = SENS[k]; return `<li><label class="sw"><input type="checkbox" role="switch" data-mod="${k}" ${isOn(k) ? 'checked' : ''} ${g.core ? 'disabled' : ''}><span><b>${ic(m.icon)} ${esc(m.name)}</b>${sens ? ` <span class="badge">${ic('lock')} ${sens === 'device' ? 'Sensitive, this device only' : 'Sensitive, own lock'}</span>` : ''}<span class="muted small d">${esc(m.pitch)}</span></span></label></li>`; }).join('')}</ul></section>`;
+    }
+    return h;
+  }
+  function pageTrash() {
+    let h = `<h1>${ic('trash-2', 'lg')} Trash</h1><p class="lead">Deleted records wait here for 30 days in the real app, then go for good. Restore puts a record back where it was.</p>`;
+    if (!S.trash.length) return h + '<p class="muted">Trash is empty.</p>';
+    h += `<p><button class="btn danger" data-act="emptytrash">${ic('trash-2')}Empty Trash</button></p><div class="panel"><ul class="list">`;
+    S.trash.forEach((d, i) => { const x = TABS.find((y) => y.path === d.path); if (!x) return; h += `<li><b>${esc(titleOf(x.t, d.row))}</b><div class="muted small">${esc(x.g.name)} &gt; ${esc(x.m.name)} &gt; ${esc(x.t.name)} · deleted ${esc(d.at)}</div><div style="display:flex;gap:8px;margin-top:6px"><button class="btn sm" data-act="restore" data-arg="${i}">${ic('archive-restore')}Restore</button><button class="btn sm ghost" data-act="purge" data-arg="${i}">Delete for good</button></div></li>`; });
+    return h + '</ul></div>';
+  }
+  function pageCoverage() {
+    const names = { ATUS: 'What people spend time on (American Time Use Survey)', CE: 'What households spend money on (Consumer Expenditure Survey)', LIFE: 'Life events', ICF: 'What people need to be able to do (WHO ICF)', NEW: 'Areas nobody had asked for yet' };
+    let h = `<h1>${ic('list-checks', 'lg')} Does Seymour cover my life?</h1><p class="lead">The expert teams checked Seymour against four public maps of everything in a person's life. Every item has a home. Modules that are off show dimmed.</p>`;
+    for (const list of Object.keys(names)) {
+      const items = (SEY.cover || []).filter((c) => c.list === list); if (!items.length) continue;
+      h += `<h2>${esc(names[list])} (${items.length})</h2><div class="tbl-wrap cardify"><table><thead><tr><th scope="col">Item</th><th scope="col">Where it lives</th></tr></thead><tbody>${items.map((c) => `<tr><td data-l="Item"><b>${esc(c.code)}</b> ${esc(c.area)}${c.note ? `<div class="muted small">${esc(c.note)}</div>` : ''}</td><td data-l="Where"><div class="chips">${c.modules.map((k) => { const mm = MOD[k]; if (!mm) return ''; return isOn(k) ? `<a class="chip" href="#m--${mm.g.id}--${mm.m.id}">${ic(mm.m.icon)}${esc(mm.g.name)} &gt; ${esc(mm.m.name)}</a>` : `<button class="chip off" data-act="turnon" data-arg="${k}" title="Off: turn on">${ic(mm.m.icon)}${esc(mm.m.name)} (off)</button>`; }).join('')}</div></td></tr>`).join('')}</tbody></table></div>`;
+    }
+    return h;
+  }
+  function pageDecisions() {
+    let h = `<h1>${ic('badge-check', 'lg')} Framework decisions</h1><p class="lead">Each change to the groups and modules carries a decision number. Adam approves or rejects each in the plan document; a rejected item is taken out and the design falls back to the earlier shape.</p>`;
+    h += `<div class="panel"><ul class="list">${(SEY.decisions || []).map((d) => `<li><b>${esc(d.id)}</b> ${esc(d.what)}</li>`).join('')}</ul></div>`;
+    h += `<p>${ext('https://claude.ai/artifact/FTJZWmLQ7duzn7XqTT5m7b', 'Read the expert plans and decide')}</p>`;
     return h;
   }
   const notFound = () => '<h1>Not found</h1><p><a href="#today">Back to Today</a></p>';
@@ -222,11 +288,12 @@
   function recordSheet(path, i) {
     const x = TABS.find((y) => y.path === path); const r = rowsOf(path)[i]; if (!r) return; const { g, m, t } = x;
     let b = `<p class="muted small">${esc(g.name)} &gt; ${esc(m.name)} &gt; ${esc(t.name)}</p><dl class="kvs">`;
-    t.cols.forEach((c, k) => { if (r[k] === '' || r[k] == null) return; b += `<dt>${esc(c[2])}${hasF(c, 'priv') ? ' ' + ic('lock') : ''}${S.notes && hasF(c, 'new') ? ' <span class="badge warn">new</span>' : ''}</dt><dd>${show(c, r[k])}</dd>`; });
+    t.cols.forEach((c, k) => { if (c[1] === 'calc') { if (r[k]) b += `<dt>${esc(c[2])}</dt><dd>${show(c, r[k])} <span class="muted small">(Seymour fills this)</span></dd>`; return; } const locked = hasF(c, 'priv') && !S.unlocked; b += `<dt>${esc(c[2])}${hasF(c, 'priv') ? ' ' + ic('lock') : ''}${S.notes && hasF(c, 'new') ? ' <span class="badge warn">new</span>' : ''}</dt><dd id="dd${k}">${locked ? show(c, r[k]) : `<button class="inl" data-act="inline" data-arg="${esc(path)}|${i}|${k}" aria-label="Edit ${esc(c[2])}">${r[k] === '' || r[k] == null ? '<span class="muted">Add</span>' : show(c, r[k])} ${ic('pencil', 'sm')}</button>`}</dd>`; });
     b += '</dl>';
+    b += `<div class="acts-row"><button class="btn sm" data-act="edit" data-arg="${esc(path)}|${i}">${ic('pencil')}Edit all</button><button class="btn sm" data-act="dup" data-arg="${esc(path)}|${i}">${ic('copy')}Duplicate</button><button class="btn sm danger" data-act="del" data-arg="${esc(path)}|${i}">${ic('trash-2')}Delete</button></div><p class="muted small">Click any value to change it. Every change can be undone.</p>`;
     // backlinks: other records that mention this one
     const name = String(titleOf(t, r)); const words = [name].concat(r.filter((v, k) => typeof v === 'string' && v.length >= 5 && v.length <= 40 && t.cols[k][1] !== 'long' && !/^\d|^\$|^(Yes|No)$/.test(v) && !hasF(t.cols[k], 'priv'))).slice(0, 4);
-    const back = []; for (const y of TABS) rowsOf(y.path).forEach((rr, j) => { if (y.path === path && j === i) return; if (back.length > 14) return; if (rr.some((v) => typeof v === 'string' && words.some((w) => w.length >= 4 && v.includes(w)))) back.push(`<button class="chip" data-rec="${y.path}|${j}">${ic(y.m.icon)}${esc(titleOf(y.t, rr))} <span class="muted">· ${esc(y.t.name)}</span></button>`); });
+    const back = []; for (const y of TABS) if (isOn(y.g.id + '.' + y.m.id)) rowsOf(y.path).forEach((rr, j) => { if (y.path === path && j === i) return; if (back.length > 14) return; if (rr.some((v) => typeof v === 'string' && words.some((w) => w.length >= 4 && v.includes(w)))) back.push(`<button class="chip" data-rec="${y.path}|${j}">${ic(y.m.icon)}${esc(titleOf(y.t, rr))} <span class="muted">· ${esc(y.t.name)}</span></button>`); });
     b += `<div class="see"><h3>${ic('link')} Linked in Seymour</h3>${back.length ? `<div class="chips">${back.join('')}</div>` : '<p class="muted small">Nothing else mentions this yet.</p>'}`;
     if ((m.links || []).length) b += `<p class="small muted" style="margin-top:8px">${m.name} connects to ${m.links.map((l) => { const t2 = findMod(l.to, g); return t2 ? `<a href="#m--${t2.g.id}--${t2.m.id}" data-act="close">${esc(t2.m.name)}</a>` : ''; }).filter(Boolean).join(', ')}.</p>`;
     if ((m.data || []).length) b += `<h3>${ic('database')} Facts from free sources</h3><ul class="list small">${m.data.slice(0, 6).map((id) => { const d = SEY.D[id]; const st = dataStatus(id); return d ? `<li>${esc(d.name)} <span class="badge ${st.cls}">${esc(st.label)}</span></li>` : ''; }).join('')}</ul>`;
@@ -236,40 +303,43 @@
   }
   function suggestionsFor(x, c) {
     const out = new Set(); const sources = [];
-    for (const a of autoOf(c)) { const tx = findTab(a, x.g, x.m); if (tx) { rowsOf(tx.path).forEach((r) => r[0] && out.add(r[0])); sources.push(`${tx.m.name} > ${tx.t.name}`); continue; } const mm = findMod(a, x.g); if (mm) { mm.m.tabs.forEach((tt) => (tt.rows || []).forEach((r) => r[0] && out.add(r[0]))); sources.push(mm.m.name); continue; } if (SEY.D[a]) sources.push(SEY.D[a].name + ` (${dataStatus(a).label.toLowerCase()})`); else if (a === 'contacts') { rowsOf('personal.contacts.people').forEach((r) => out.add(r[0])); sources.push('Contacts'); } else if (a === 'places') { ['Columbus, OH', 'Dayton, OH', 'Hocking Hills State Park, OH', 'Gatlinburg, TN'].forEach((p) => out.add(p)); sources.push('Places (data.adamdemont.com)'); } }
+    for (const a of autoOf(c)) { const tx = findTab(a, x.g, x.m); if (tx) { rowsOf(tx.path).forEach((r) => r[0] && out.add(r[0])); sources.push(`${tx.m.name} > ${tx.t.name}`); continue; } const mm = findMod(a, x.g); if (mm) { mm.m.tabs.forEach((tt) => (tt.rows || []).forEach((r) => r[0] && out.add(r[0]))); sources.push(mm.m.name); continue; } if (SEY.D[a]) sources.push(SEY.D[a].name + ` (${dataStatus(a).label.toLowerCase()})`); else if (a === 'contacts') { rowsOf('core.people.people').forEach((r) => out.add(r[0])); sources.push('Contacts'); } else if (a === 'places') { ['Columbus, OH', 'Dayton, OH', 'Hocking Hills State Park, OH', 'Gatlinburg, TN'].forEach((p) => out.add(p)); sources.push('Places (data.adamdemont.com)'); } }
     if (c[1].startsWith('ref:')) { const tb = c[1].slice(4); for (const y of TABS) if (y.t.table === tb) rowsOf(y.path).forEach((r) => r[0] && out.add(r[0])); for (const y of TABS) y.t.cols.forEach((cc, k) => { if (cc[1] === c[1]) (y.t.rows || []).forEach((r) => r[k] && out.add(r[k])); }); }
     return { list: [...out].filter((v) => typeof v === 'string' && v.length < 80).slice(0, 40), sources };
   }
-  function addSheet(path) {
-    const x = TABS.find((y) => y.path === path); const { t } = x; let filled = 0;
+  function addSheet(path, idx) {
+    const x = TABS.find((y) => y.path === path);
+    // your own name, email and phone fill only forms about you, never a form about someone else
+    const aboutMe = x.path.startsWith('career.profile.') || /Profile/.test(x.t.table || '');
+    const profileFill = (name) => (/^(FirstName|LastName|Email|LoginEmail|Phone)$/.test(name) && !aboutMe && name !== 'LoginEmail' ? '' : PROFILE[name] || ''); const { t } = x; let filled = 0; const editing = idx != null; const row = editing ? rowsOf(path)[idx] || [] : null;
     const field = (c, k) => {
-      const [name, type, label, help] = c; const id = 'f' + k; const req = hasF(c, 'req'); let val = PROFILE[name] || ''; if (!val && req && /^(date|datetime)$/.test(type) && isDateName(name)) val = type === 'date' ? today : today + 'T09:00'; if (val) filled++;
+      const [name, type, label, help] = c; const id = 'f' + k; const req = hasF(c, 'req'); let val = editing ? String(row[k] == null ? '' : row[k]) : profileFill(name); if (editing && type === 'datetime') val = val.replace(' ', 'T'); if (editing && type === 'money') val = val.replace(/[$,]/g, ''); if (!editing && !val && req && /^(date|datetime)$/.test(type) && isDateName(name)) val = type === 'date' ? today : today + 'T09:00'; if (val && !editing) filled++;
       const sug = suggestionsFor(x, c); let input;
       if (type === 'calc') return `<div class="field"><div class="l">${esc(label)}</div><div class="h">${ic('sparkles')} Seymour fills this in${help ? ': ' + esc(help) : '.'}</div></div>`;
-      if (type.startsWith('pick:')) input = `<select class="input" id="${id}" name="${k}" ${req ? 'required' : ''}><option value=""></option>${type.slice(5).split('|').map((o) => `<option>${esc(o)}</option>`).join('')}</select>`;
-      else if (type.startsWith('checks:')) input = type.slice(7).split('|').map((o, j) => `<label style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" name="${k}" value="${esc(o)}" id="${id}_${j}"> ${esc(o)}</label>`).join('');
-      else if (type === 'bool') input = `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="${id}" name="${k}" value="Yes"> Yes</label>`;
+      if (type.startsWith('pick:')) { const opts = type.slice(5).split('|'); input = `<select class="input" id="${id}" name="${k}" ${req ? 'required' : ''}><option value=""></option>${(val && !opts.includes(val) ? [val] : []).concat(opts).map((o) => `<option ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`; }
+      else if (type.startsWith('checks:')) { const on = val.split(/,\s*/); input = type.slice(7).split('|').map((o, j) => `<label style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" name="${k}" value="${esc(o)}" id="${id}_${j}" ${on.includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join(''); }
+      else if (type === 'bool') input = `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="${id}" name="${k}" value="Yes" ${val === 'Yes' ? 'checked' : ''}> Yes</label>`;
       else if (type === 'long') input = `<textarea class="input" id="${id}" name="${k}" ${req ? 'required' : ''}>${esc(val)}</textarea>`;
-      else if (type === 'rating') input = `<select class="input" id="${id}" name="${k}"><option value=""></option>${[1, 2, 3, 4, 5].map((n) => `<option>${n}</option>`).join('')}</select>`;
+      else if (type === 'rating') input = `<select class="input" id="${id}" name="${k}"><option value=""></option>${[1, 2, 3, 4, 5].map((n) => `<option ${String(n) === val ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
       else { const it = { date: 'date', datetime: 'datetime-local', time: 'time', month: 'month', url: 'url', email: 'email', phone: 'tel', money: 'number', num: 'number', int: 'number', pct: 'number', year: 'number' }[type] || 'text'; input = `<input class="input" id="${id}" name="${k}" type="${it}" ${it === 'number' ? 'step="any" inputmode="decimal"' : ''} ${type === 'last4' ? 'maxlength="4" inputmode="numeric" pattern="[0-9A-Za-z]{4}"' : ''} ${req ? 'required' : ''} value="${esc(val)}" ${sug.list.length ? `list="dl${k}"` : ''} autocomplete="off">${sug.list.length ? `<datalist id="dl${k}">${sug.list.map((v) => `<option value="${esc(v)}">`).join('')}</datalist>` : ''}`; }
-      return `<div class="field"><label class="l" for="${id}">${esc(label)}${req ? ' <span class="muted small">(needed)</span>' : ''}${hasF(c, 'priv') ? ' ' + ic('lock') : ''}${S.notes && hasF(c, 'new') ? ' <span class="badge warn">new</span>' : ''}</label>${input}${help ? `<div class="h">${esc(help)}</div>` : ''}${val && PROFILE[name] ? `<div class="fill">${ic('sparkles')} Filled from your profile</div>` : ''}${sug.sources.length ? `<div class="fill">${ic('sparkles')} Suggestions from ${esc(sug.sources.join(', '))}</div>` : ''}${type === 'last4' || /LastFour/.test(name) ? '<div class="h">Last four characters only. Seymour never keeps full numbers.</div>' : ''}</div>`;
+      return `<div class="field"><label class="l" for="${id}">${esc(label)}${req ? ' <span class="muted small">(needed)</span>' : ''}${hasF(c, 'priv') ? ' ' + ic('lock') : ''}${S.notes && hasF(c, 'new') ? ' <span class="badge warn">new</span>' : ''}</label>${input}${help ? `<div class="h">${esc(help)}</div>` : ''}${!editing && val && profileFill(name) ? `<div class="fill">${ic('sparkles')} Filled from your profile</div>` : ''}${sug.sources.length ? `<div class="fill">${ic('sparkles')} Suggestions from ${esc(sug.sources.join(', '))}</div>` : ''}${type === 'last4' || /LastFour/.test(name) ? '<div class="h">Last four characters only. Seymour never keeps full numbers.</div>' : ''}</div>`;
     };
     const main = t.cols.map((c, k) => (hasF(c, 'adv') ? '' : field(c, k))).join(''); const more = t.cols.map((c, k) => (hasF(c, 'adv') ? field(c, k) : '')).join('');
-    sheet(`Add ${aAn(thingName(t))}`, `<form data-form="add" data-arg="${esc(path)}"><p class="muted small">${esc(x.m.name)} &gt; ${esc(t.name)}. ${filled ? 'Some fields are already filled from what Seymour knows.' : ''}</p>${main}${more ? `<details class="more"><summary>More details</summary>${more}</details>` : ''}<div style="display:flex;gap:8px;margin-top:16px"><button class="btn pri">${ic('check')}Save</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></form>`, 'plus');
+    sheet(editing ? `Edit ${titleOf(t, row)}` : `Add ${aAn(thingName(t))}`, `<form data-form="add" data-arg="${esc(path)}" ${editing ? `data-idx="${idx}"` : ''}><p class="muted small">${esc(x.m.name)} &gt; ${esc(t.name)}. ${filled ? 'Some fields are already filled from what Seymour knows.' : ''}</p>${main}${more ? `<details class="more"><summary>More details</summary>${more}</details>` : ''}<div style="display:flex;gap:8px;margin-top:16px"><button class="btn pri">${ic('check')}Save</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></form>`, 'plus');
   }
   // tools that run on the sample data in the prototype
   const val = (path, col) => { const x = TABS.find((y) => y.path === path); const k = x.t.cols.findIndex((c) => c[0] === col); return rowsOf(path).map((r) => r[k] || ''); };
   const byCols = (path) => { const x = TABS.find((y) => y.path === path); return rowsOf(path).map((r) => Object.fromEntries(x.t.cols.map((c, k) => [c[0], r[k] || '']))); };
   const RUN = {
     'career.resume.build-resume': () => {
-      const p = byCols('career.resume.contact')[0] || {}; const obj = byCols('career.resume.objectives').find((o) => o.IsDefault === 'Yes') || byCols('career.resume.objectives')[0] || {};
-      const exp = byCols('career.resume.experience'); const acc = byCols('career.resume.accomplishments'); const cert = byCols('career.resume.certifications'); const sk = byCols('career.resume.skills');
+      const p = byCols('career.profile.contact')[0] || {}; const obj = byCols('career.resume.objectives').find((o) => o.IsDefault === 'Yes') || byCols('career.resume.objectives')[0] || {};
+      const exp = byCols('career.profile.experience'); const acc = byCols('career.resume.accomplishments'); const cert = byCols('career.profile.certifications'); const sk = byCols('career.profile.skills');
       return `<div class="resume"><h1>${esc(p.FirstName)} ${esc(p.LastName)}</h1><div>${esc(p.PlaceKey)} · ${esc(p.Email)} · ${esc(p.Phone)}</div><h4>Summary</h4><div>${esc(obj.Summary || '')}</div><h4>Experience</h4>${exp.map((e) => `<div style="margin-bottom:8px"><b>${esc(e.JobTitle)}</b>, ${esc(e.OrganizationID)} · ${esc(e.PlaceKey)} · ${esc(e.StartDate)} to ${esc(e.EndDate || 'present')}<div>${esc(e.Description)}</div><ul style="margin:4px 0 0 18px;padding:0">${acc.filter((a) => a.PersonOrganizationID && a.PersonOrganizationID.includes(String(e.OrganizationID).split(' ')[0])).map((a) => `<li>${esc(a.Name)}</li>`).join('')}</ul></div>`).join('')}${cert.length ? `<h4>Certifications</h4>${cert.map((c) => `<div>${esc(Object.values(c).filter(Boolean).slice(0, 3).join(' · '))}</div>`).join('')}` : ''}${sk.length ? `<h4>Skills</h4><div>${sk.map((s) => esc(Object.values(s)[0])).join(', ')}</div>` : ''}</div><p style="margin-top:12px"><button class="btn" data-act="copy-resume">${ic('copy')}Copy as plain text</button> <span class="muted small">The real app also saves PDF and Word.</span></p>`;
     },
-    'technology.apps.checkup': () => { const a = byCols('technology.apps.accounts'); const no = a.filter((x) => x.MFAEnabled !== 'Yes'); const sms = a.filter((x) => x.MFAMethod === 'SMS'); const br = a.filter((x) => x.Breached); return `<div class="out"><b>${a.length} accounts checked.</b>\n\nNo two-step sign-in: ${no.map((x) => x.OrganizationID).join(', ') || 'none'}\nText-message codes (switch to an app or passkey if offered): ${sms.map((x) => x.OrganizationID + ' (supports ' + x.Supports + ')').join(', ') || 'none'}\nIn a known breach: ${br.map((x) => x.OrganizationID + ': ' + x.Breached).join('; ') || 'none'}\n\nNext: change the breached password in your password manager, then turn on two-step sign-in. Seymour never sees the password; the Pwned Passwords check sends only 5 characters of a hash.</div>`; },
+    'technology.security.checkup': () => { const a = byCols('technology.security.accounts'); const no = a.filter((x) => x.MFAEnabled !== 'Yes'); const sms = a.filter((x) => x.MFAMethod === 'SMS'); const br = a.filter((x) => x.Breached); return `<div class="out"><b>${a.length} accounts checked.</b>\n\nNo two-step sign-in: ${no.map((x) => x.OrganizationID).join(', ') || 'none'}\nText-message codes (switch to an app or passkey if offered): ${sms.map((x) => x.OrganizationID + ' (supports ' + x.Supports + ')').join(', ') || 'none'}\nIn a known breach: ${br.map((x) => x.OrganizationID + ': ' + x.Breached).join('; ') || 'none'}\n\nNext: change the breached password in your password manager, then turn on two-step sign-in. Seymour never sees the password; the Pwned Passwords check sends only 5 characters of a hash.</div>`; },
     'technology.systems.eol': () => `<div class="out">${byCols('technology.systems.systems').map((s) => `${s.HardwareItemID}: ${s.SoftwareVersionID}, security updates ${/Ended/.test(s.SupportEnds) ? 'ENDED ' : 'until '}${s.SupportEnds.replace('Ended ', '')}${s.UpgradeTo ? '\n   Next: ' + s.UpgradeTo : ''}`).join('\n')}</div>`,
-    'personal.contacts.reach-out': () => { const p = byCols('personal.contacts.people').filter((x) => x.ReachOutEveryDays); return `<div class="out">${p.map((x) => { const days = Math.round((Date.now() - Date.parse(x.LastContact)) / 864e5); return `${x.PersonID}: last contact ${days} days ago (every ${x.ReachOutEveryDays} days) ${days >= +x.ReachOutEveryDays ? '→ due now' : '→ not yet'}`; }).join('\n')}</div>`; },
-    'personal.tasks.suggested': () => { const s = []; for (const g of GROUPS) (g.rules || []).forEach((r) => s.push(`${g.name}: when ${r.when} → ${r.then[0]}`)); return `<div class="out">${esc(s.slice(0, 25).join('\n'))}\n… and ${Math.max(0, s.length - 25)} more rules.</div>`; },
+    'core.people.reach-out': () => { const p = byCols('core.people.people').filter((x) => x.ReachOutEveryDays); return `<div class="out">${p.map((x) => { const days = Math.round((Date.now() - Date.parse(x.LastContact)) / 864e5); return `${x.PersonID}: last contact ${days} days ago (every ${x.ReachOutEveryDays} days) ${days >= +x.ReachOutEveryDays ? '→ due now' : '→ not yet'}`; }).join('\n')}</div>`; },
+    'core.tasks.suggested': () => { const s = []; for (const g of GROUPS) (g.rules || []).forEach((r) => s.push(`${g.name}: when ${r.when} → ${r.then[0]}`)); return `<div class="out">${esc(s.slice(0, 25).join('\n'))}\n… and ${Math.max(0, s.length - 25)} more rules.</div>`; },
     'finances.expenses.budget': null,
   };
   function toolSheet(ref) {
@@ -281,7 +351,7 @@
     sheet(tl.name, b, 'wrench');
   }
   function quickAdd() {
-    const picks = ['personal.tasks.all', 'personal.notes.notes', 'personal.calendar.agenda', 'personal.contacts.people', 'finances.expenses.bills', 'health.medical.appointments', 'food.nutrition.log', 'career.jobs.applications', 'technology.devices.devices', 'nature.fauna.sightings', 'personal.journal.entries'].filter((p) => TABS.find((x) => x.path === p));
+    const picks = ['core.tasks.all', 'core.files.vault', 'home.belongings.items', 'health.medicines.medicines', 'career.work.wins', 'core.notes.notes', 'core.calendar.agenda', 'core.people.people', 'finances.expenses.bills', 'health.care.appointments', 'food.nutrition.log', 'career.jobs.applications', 'technology.devices.devices', 'nature.fauna.sightings', 'personal.journal.entries'].filter((p) => TABS.find((x) => x.path === p) && isOn(p.split('.').slice(0, 2).join('.')));
     sheet('Add', `<div class="grid">${picks.map((p) => { const x = TABS.find((y) => y.path === p); return `<button class="card" data-act="add" data-arg="${p}"><div class="t">${ic(x.m.icon)} ${esc(x.t.name === x.m.name ? x.m.name : x.m.name + ': ' + x.t.name)}</div></button>`; }).join('')}</div>`, 'plus');
   }
 
@@ -289,13 +359,61 @@
   function render() {
     const { parts, q } = route(); const [a, b, c, d] = parts; const cur = a === 'm' ? `#m--${b}--${c}` : a === 'g' ? `#g--${b}` : a ? '#' + a : '#today'; LASTCUR = cur;
     let body;
-    if (!a) body = pageToday(); else if (a === 'g') body = pageGroup(b); else if (a === 'm') body = pageModule(b, c, d); else if (a === 'connections') body = pageConnections(); else if (a === 'help') body = pageHelp(q); else if (a === 'design') body = pageDesign(); else if (a === 'search') body = pageSearch(q); else body = notFound();
-    const title = a === 'm' && MOD[b + '.' + c] ? MOD[b + '.' + c].m.name : a === 'g' ? (GROUPS.find((x) => x.id === b) || {}).name : { connections: 'Connections', help: 'Free help', design: 'How it was designed', search: 'Search' }[a] || 'Today';
+    if (!a) body = pageToday(); else if (a === 'g') body = pageGroup(b); else if (a === 'm') body = pageModule(b, c, d); else if (a === 'connections') body = pageConnections(); else if (a === 'help') body = pageHelp(q); else if (a === 'design') body = pageDesign(); else if (a === 'search') body = pageSearch(q); else if (a === 'modules') body = pageModules(); else if (a === 'trash') body = pageTrash(); else if (a === 'coverage') body = pageCoverage(); else if (a === 'decisions') body = pageDecisions(); else body = notFound();
+    const title = a === 'm' && MOD[b + '.' + c] ? MOD[b + '.' + c].m.name : a === 'g' ? (GROUPS.find((x) => x.id === b) || {}).name : { connections: 'Connections', help: 'Free help', design: 'How it was designed', search: 'Search', modules: 'Modules', trash: 'Trash', coverage: 'Life checklist', decisions: 'Decisions' }[a] || 'Today';
     frame(cur, body, title);
   }
-  function toast(msg) { const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
-  function addRow(path, row) { (S.added[path] ||= []).push(row); save(); }
+  function toast(msg, withUndo) {
+    document.querySelectorAll('.toast').forEach((n) => n.remove());
+    const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = msg;
+    if (withUndo && UNDO) { const b = document.createElement('button'); b.className = 'btn sm'; b.dataset.act = 'undo'; b.innerHTML = ic('undo-2') + 'Undo'; el.appendChild(b); }
+    document.body.appendChild(el); let t = setTimeout(() => el.remove(), withUndo ? 10000 : 2600);
+    el.addEventListener('focusin', () => clearTimeout(t)); el.addEventListener('focusout', () => { t = setTimeout(() => el.remove(), 4000); });
+  }
+  function addRow(path, row) { if (S.rows[path]) S.rows[path].push(row); else (S.added[path] ||= []).push(row); save(); }
+  // ---------------------------------------------------------------- editing actions (each can be undone)
+  const where = (path) => { const x = TABS.find((y) => y.path === path); return `${x.m.name} > ${x.t.name}`; };
+  function deleteRows(path, idxs) {
+    snapshot(idxs.length === 1 ? 'delete' : `delete ${idxs.length} records`, [path]); const rows = rowsOf(path).slice(); const at = new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+    for (const i of [...idxs].sort((a, b) => b - a)) { S.trash.unshift({ path, row: rows[i], at }); rows.splice(i, 1); }
+    setRows(path, rows); SEL.clear(); closeSheet(); render(); toast(idxs.length === 1 ? 'Moved to Trash' : `${idxs.length} records moved to Trash`, true);
+  }
+  function inlineEdit(path, i, k) {
+    const x = TABS.find((y) => y.path === path); const c = x.t.cols[k]; const v = rowsOf(path)[i][k] || ''; const dd = $('#dd' + k); if (!dd) return;
+    const type = c[1]; let input;
+    if (type.startsWith('pick:')) input = `<select class="input" id="inl" data-inl="${esc(path)}|${i}|${k}"><option value=""></option>${type.slice(5).split('|').map((o) => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    else if (type === 'long') input = `<textarea class="input" id="inl" data-inl="${esc(path)}|${i}|${k}">${esc(v)}</textarea>`;
+    else { const it = { date: 'date', money: 'text', num: 'number', int: 'number', pct: 'number', url: 'url', email: 'email', phone: 'tel' }[type] || 'text'; input = `<input class="input" id="inl" type="${it}" data-inl="${esc(path)}|${i}|${k}" value="${esc(v)}" ${type === 'last4' ? 'maxlength="4"' : ''}>`; }
+    dd.innerHTML = `<form data-form="inline" class="inlf"><label class="sr" for="inl">${esc(c[2])}</label>${input}<button class="btn sm pri">${ic('check')}Save</button><button type="button" class="btn sm ghost" data-act="inline-cancel" data-arg="${esc(path)}|${i}">Cancel</button></form>`;
+    $('#inl').focus();
+  }
+  function bulkSheet(path) {
+    const x = TABS.find((y) => y.path === path); const cols = x.t.cols.map((c, k) => [c, k]).filter(([c]) => c[1] !== 'calc' && !hasF(c, 'priv'));
+    sheet(`Edit ${SEL.size} records`, `<form data-form="bulk" data-arg="${esc(path)}"><p class="muted small">${esc(where(path))}. Sets one field on every selected record.</p><div class="field"><label class="l" for="bk">Field</label><select class="input" id="bk" name="k">${cols.map(([c, k]) => `<option value="${k}">${esc(c[2])}</option>`).join('')}</select></div><div class="field"><label class="l" for="bv">New value</label><input class="input" id="bv" name="v" autocomplete="off"><div class="h">For a pick list, type one of its choices exactly. Leave empty to clear the field.</div></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn pri">${ic('check')}Apply to ${SEL.size}</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></form>`, 'pencil');
+  }
+  function mergeSheet(path) {
+    const x = TABS.find((y) => y.path === path); const rows = rowsOf(path); const idxs = [...SEL].sort((a, b) => a - b); const t = x.t;
+    let b = `<form data-form="merge" data-arg="${esc(path)}"><p class="muted small">${esc(where(path))}. Pick which value to keep where the records differ. The others go to Trash, and anything linked to them moves to the one you keep.</p>`;
+    let diffs = 0;
+    t.cols.forEach((c, k) => { if (c[1] === 'calc') return; const vals = [...new Set(idxs.map((i) => rows[i][k] || ''))]; if (vals.length < 2) return; diffs++; b += `<fieldset class="field"><legend class="l">${esc(c[2])}</legend>${vals.map((v, j) => `<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="radio" name="${k}" value="${esc(v)}" ${j === 0 && v ? 'checked' : !vals[0] && j === 1 ? 'checked' : ''}> ${v ? show(c, v) : '<span class="muted">(empty)</span>'}</label>`).join('')}</fieldset>`; });
+    if (!diffs) b += '<p>These records are the same in every field.</p>';
+    b += `<div style="display:flex;gap:8px;margin-top:16px"><button class="btn pri">${ic('merge')}Merge ${idxs.length} into one</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></form>`;
+    sheet(`Merge ${idxs.length} records`, b, 'merge');
+  }
+  function exportSheet(path, onlySel) {
+    const x = TABS.find((y) => y.path === path); const rows = rowsOf(path).filter((r, i) => !onlySel || SEL.has(i)); const q = (v) => { const s2 = String(v == null ? '' : v); return /[",\n]/.test(s2) ? '"' + s2.replace(/"/g, '""') + '"' : s2; };
+    const csv = [x.t.cols.map((c) => q(c[2])).join(',')].concat(rows.map((r) => x.t.cols.map((c, k) => q(hasF(c, 'priv') && !S.unlocked ? '' : r[k])).join(','))).join('\n');
+    sheet(`Export ${rows.length} ${rows.length === 1 ? 'record' : 'records'}`, `<p class="muted small">${esc(where(path))} as CSV (opens in Excel, Numbers or Google Sheets). The real app also saves Excel and JSON files, and the whole library as one file.${!S.unlocked && x.t.cols.some((c) => hasF(c, 'priv')) ? ' Private fields are left out while locked.' : ''}</p><label class="sr" for="csv">CSV</label><textarea class="input mono" id="csv" rows="10" readonly>${esc(csv)}</textarea><p style="margin-top:12px"><button class="btn pri" data-act="copy-csv">${ic('copy')}Copy</button></p>`, 'download');
+  }
+  function findDupes(path) {
+    const x = TABS.find((y) => y.path === path); const rows = rowsOf(path); const norm = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const by = {}; rows.forEach((r, i) => { const n = norm(titleOf(x.t, r)); if (n) (by[n] ||= []).push(i); });
+    const grp = Object.values(by).find((g) => g.length > 1);
+    if (!grp) { toast('No likely duplicates here'); return; }
+    S.view[path] = 'table'; SEL.clear(); grp.forEach((i) => SEL.add(i)); SELPATH = path; save(); render(); toast(`${grp.length} likely duplicates selected. Choose Merge to combine them.`);
+  }
   document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-sel], [data-selall], td.ck, th.ck, [data-mod], [data-move]')) return;
     const rec = e.target.closest('[data-rec]'); if (rec) { const [p, i] = rec.dataset.rec.split('|'); recordSheet(p, +i); return; }
     const el = e.target.closest('[data-act]'); if (!el) return; const act = el.dataset.act; const arg = el.dataset.arg;
     if (act === 'close-bg' && e.target !== el) return;
@@ -307,18 +425,54 @@
     if (act === 'lock') { S.unlocked = !S.unlocked; save(); render(); toast(S.unlocked ? 'Unlocked (in the app this asks for your passkey or PIN)' : 'Private details locked'); return; }
     if (act === 'reset') { S = fresh(); save(); render(); toast('Sample data reset'); return; }
     if (act === 'add') { addSheet(arg); return; }
+    if (act === 'undo') { undo(); document.querySelectorAll('.toast').forEach((n) => n.remove()); return; }
+    if (act === 'turnon') { snapshot('turn on', []); S.off[arg] = false; save(); closeSheet(); render(); toast(MOD[arg].m.name + ' is on', true); return; }
+    if (act === 'starter') { snapshot('starter set', []); applyStarter(arg); render(); toast((SEY.starters.find((x) => x.id === arg) || {}).name + ': modules switched', true); return; }
+    if (act === 'grpall') { const [gid, how] = arg.split('|'); const g = GROUPS.find((x) => x.id === gid); snapshot('switch group', []); g.modules.forEach((m) => { const k = gid + '.' + m.id; if (how === 'on' && SENS[k]) return; S.off[k] = how === 'off'; }); save(); render(); toast(`${g.name}: ${how === 'on' ? 'all on (sensitive modules stay as they were)' : 'all off'}`, true); return; }
+    if (act === 'view') { const [p, v] = arg.split('|'); S.view[p] = v; save(); render(); return; }
+    if (act === 'dupes') { findDupes(arg); return; }
+    if (act === 'export') { const [p, w] = arg.split('|'); exportSheet(p, w === 'sel'); return; }
+    if (act === 'copy-csv') { const ta = $('#csv'); ta.select(); (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(() => toast('Copied'), () => toast('Copy is blocked here; the text is selected, press Ctrl+C')); return; }
+    if (act === 'bulkedit') { bulkSheet(arg); return; }
+    if (act === 'merge') { mergeSheet(arg); return; }
+    if (act === 'bulkdel') { deleteRows(arg, [...SEL]); return; }
+    if (act === 'selclear') { SEL.clear(); render(); return; }
+    if (act === 'selallbtn') { const n = rowsOf(arg).length; for (let i = 0; i < n; i++) SEL.add(i); render(); return; }
+    if (act === 'edit') { const [p, i] = arg.split('|'); addSheet(p, +i); return; }
+    if (act === 'dup') { const [p, i] = arg.split('|'); snapshot('duplicate', [p]); const rows = rowsOf(p).slice(); rows.splice(+i + 1, 0, rows[+i].slice()); setRows(p, rows); render(); recordSheet(p, +i + 1); toast('Copy made: change what differs', true); return; }
+    if (act === 'del') { const [p, i] = arg.split('|'); deleteRows(p, [+i]); return; }
+    if (act === 'inline') { const [p, i, k] = arg.split('|'); inlineEdit(p, +i, +k); return; }
+    if (act === 'inline-cancel') { const [p, i] = arg.split('|'); recordSheet(p, +i); return; }
+    if (act === 'restore') { const d = S.trash[+arg]; if (!d) return; snapshot('restore', [d.path]); setRows(d.path, rowsOf(d.path).concat([d.row])); S.trash.splice(+arg, 1); save(); render(); toast('Restored to ' + where(d.path), true); return; }
+    if (act === 'purge') { snapshot('delete for good', []); S.trash.splice(+arg, 1); save(); render(); toast('Deleted for good (Undo works only right now)', true); return; }
+    if (act === 'emptytrash') { snapshot('empty Trash', []); S.trash = []; save(); render(); toast('Trash emptied', true); return; }
     if (act === 'quickadd') { quickAdd(); return; }
     if (act === 'tool') { toolSheet(arg); return; }
     if (act === 'copy-resume') { const txt = $('.resume').innerText; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Résumé copied as plain text'), () => toast('Copy is blocked here; select the text instead')); return; }
-    if (act === 'accept' || act === 'dismiss') { const sg = []; for (const g of GROUPS) (g.rules || []).slice(0, 2).forEach((r, i) => sg.push({ id: g.id + i, r })); const s = sg.find((x) => x.id === arg); if (act === 'accept' && s && !S.done[arg]) { S.done[arg] = 1; addRow('personal.tasks.all', [s.r.then[0], '', today, '', 'Medium', '', '', '', '', 'Not Started', '']); toast('Task added to Tasks'); } else { S.dismissed[arg] = 1; } save(); render(); return; }
-    if (act === 'follow' || act === 'note') { const [p, i] = arg.split('|'); const x = TABS.find((y) => y.path === p); const r = rowsOf(p)[+i]; const name = titleOf(x.t, r); if (act === 'follow') addRow('personal.tasks.all', ['Follow up: ' + name, '', today, '', 'Medium', '', '', '', '', 'Not Started', '']); else addRow('personal.notes.notes', ['About ' + name, '', `${x.m.name} > ${x.t.name}: ${name}`, '', '', 'Markdown', '']); closeSheet(); toast(act === 'follow' ? 'Task added to Tasks' : 'Note added to Notes'); return; }
+    if (act === 'accept' || act === 'dismiss') { const sg = []; for (const g of GROUPS) (g.rules || []).slice(0, 2).forEach((r, i) => sg.push({ id: g.id + i, r })); const s = sg.find((x) => x.id === arg); if (act === 'accept' && s && !S.done[arg]) { S.done[arg] = 1; addRow('core.tasks.all', [s.r.then[0], '', today, '', 'Medium', '', '', '', '', 'Not Started', '']); toast('Task added to Tasks'); } else { S.dismissed[arg] = 1; } save(); render(); return; }
+    if (act === 'follow' || act === 'note') { const [p, i] = arg.split('|'); const x = TABS.find((y) => y.path === p); const r = rowsOf(p)[+i]; const name = titleOf(x.t, r); if (act === 'follow') addRow('core.tasks.all', ['Follow up: ' + name, '', today, '', 'Medium', '', '', '', '', 'Not Started', '']); else addRow('core.notes.notes', ['About ' + name, '', `${x.m.name} > ${x.t.name}: ${name}`, '', '', 'Markdown', '']); closeSheet(); toast(act === 'follow' ? 'Task added to Tasks' : 'Note added to Notes'); return; }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#layer').innerHTML) closeSheet(); if (e.key === 'Enter' && e.target.matches('tr[data-rec]')) { const [p, i] = e.target.dataset.rec.split('|'); recordSheet(p, +i); } });
+  document.addEventListener('change', (e) => {
+    const d = e.target.dataset || {};
+    if (d.sel != null) { const i = +d.sel; if (e.target.checked) SEL.add(i); else SEL.delete(i); render(); const f = $('#sel' + i); if (f) f.focus(); return; }
+    if (d.selall) { const n = rowsOf(d.selall).length; SEL.clear(); if (e.target.checked) for (let i = 0; i < n; i++) SEL.add(i); render(); const f = $('#selall'); if (f) f.focus(); return; }
+    if (d.mod) { snapshot('switch', []); S.off[d.mod] = !e.target.checked; save(); const id = d.mod; render(); const f = document.querySelector(`[data-mod="${id}"]`); if (f) f.focus(); toast(`${MOD[id].m.name} ${e.target.checked ? 'on' : 'off'}${e.target.checked ? '' : ': hidden, nothing deleted'}`, true); return; }
+    if (d.move) { const [p, i, ci] = d.move.split('|'); snapshot('move', [p]); const rows = rowsOf(p).map((r) => r.slice()); rows[+i][+ci] = e.target.value; setRows(p, rows); render(); toast('Moved to ' + e.target.value, true); return; }
+  });
   document.addEventListener('change', (e) => { const k = e.target.dataset && e.target.dataset.key; if (k) { S.keys[k] = e.target.checked; save(); toast(e.target.checked ? k + ' marked added' : k + ' marked missing'); } });
   document.addEventListener('submit', (e) => {
     const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault();
     if (f.dataset.form === 'search') { Q = String(new FormData(f).get('q') || ''); if (location.hash === '#search') render(); else location.hash = '#search'; return; }
-    if (f.dataset.form === 'add') { const path = f.dataset.arg; const x = TABS.find((y) => y.path === path); const fd = new FormData(f); const row = x.t.cols.map((c, k) => (c[1] === 'calc' ? '' : fd.getAll(String(k)).filter(Boolean).join(', ').replace('T', ' '))); addRow(path, row); closeSheet(); location.hash = `#m--${x.g.id}--${x.m.id}--${x.t.id}`; render(); toast(`Saved to ${x.m.name} > ${x.t.name}`); }
+    if (f.dataset.form === 'add') {
+      const path = f.dataset.arg; const x = TABS.find((y) => y.path === path); const fd = new FormData(f); const idx = f.dataset.idx;
+      const row = x.t.cols.map((c, k) => (c[1] === 'calc' ? '' : fd.getAll(String(k)).filter(Boolean).join(', ').replace(/^(\d{4}-\d\d-\d\d)T/, '$1 ')));
+      if (idx != null) { snapshot('edit', [path]); const rows = rowsOf(path).slice(); row.forEach((v, k) => { if (x.t.cols[k][1] === 'calc' || (hasF(x.t.cols[k], 'priv') && !S.unlocked)) row[k] = rows[+idx][k]; }); rows[+idx] = row; setRows(path, rows); closeSheet(); render(); toast('Saved', true); return; }
+      snapshot('add', [path]); addRow(path, row); closeSheet(); location.hash = `#m--${x.g.id}--${x.m.id}--${x.t.id}`; render(); toast(`Saved to ${x.m.name} > ${x.t.name}`, true);
+    }
+    if (f.dataset.form === 'inline') { const el = f.querySelector('[data-inl]'); const [p, i, k] = el.dataset.inl.split('|'); snapshot('edit', [p]); const rows = rowsOf(p).map((r) => r.slice()); rows[+i][+k] = el.value; setRows(p, rows); render(); recordSheet(p, +i); toast('Saved', true); return; }
+    if (f.dataset.form === 'bulk') { const p = f.dataset.arg; const fd = new FormData(f); const k = +fd.get('k'); const v = String(fd.get('v') || ''); snapshot('bulk edit', [p]); const rows = rowsOf(p).map((r) => r.slice()); SEL.forEach((i) => { rows[i][k] = v; }); setRows(p, rows); const n = SEL.size; closeSheet(); render(); toast(`${n} records changed`, true); return; }
+    if (f.dataset.form === 'merge') { const p = f.dataset.arg; const fd = new FormData(f); const idxs = [...SEL].sort((a, b) => a - b); snapshot('merge', [p]); const rows = rowsOf(p).map((r) => r.slice()); const keep = rows[idxs[0]]; for (const [k, v] of fd.entries()) keep[+k] = v; const at = new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }); for (const i of idxs.slice(1).reverse()) { S.trash.unshift({ path: p, row: rows[i], at }); rows.splice(i, 1); } setRows(p, rows); SEL.clear(); closeSheet(); render(); toast(`Merged into one record; ${idxs.length - 1} moved to Trash`, true); return; }
   });
   window.addEventListener('hashchange', () => { closeSheet(); document.querySelectorAll('.side-scrim').forEach((n) => n.remove()); render(); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!S.theme) render(); });

@@ -68,6 +68,8 @@ console.log(JSON.stringify(counts));
 if (process.argv.includes('--gaps')) { console.log('New tables:', Object.keys(newTables).length); for (const [k, v] of Object.entries(newTables)) console.log('  ' + k + ' <- ' + v.join(', ')); console.log('New columns on commons tables:'); for (const [k, v] of Object.entries(gaps)) console.log('  ' + k + ': ' + [...v].join(', ')); console.log('List values commons lacks:'); for (const [k, v] of Object.entries(moreVals)) console.log('  ' + k + ': ' + [...v].join(', ')); }
 for (const [k, v] of Object.entries(inbound)) if (!v) warns.push(`${k}: no other module links here`);
 if (warns.length) console.log('Notes:\n' + warns.join('\n'));
+for (const st of S.starters || []) { for (const id of st.modules || []) if (!mods[id] || !id.includes('.')) errs.push(`starter ${st.id}: module "${id}" not found`); for (const gid of st.groups || []) if (!S.groups.some((g) => g.id === gid)) errs.push(`starter ${st.id}: group "${gid}" not found`); }
+for (const id of Object.keys(S.sensitive || {})) if (!mods[id]) errs.push(`sensitive: module "${id}" not found`);
 // The whole-of-life checklist: every item names modules that exist; every module appears at least once.
 const covered = new Set();
 for (const c of S.cover || []) { if (!c.modules || !c.modules.length) errs.push(`coverage ${c.list} ${c.code}: no module`); for (const id of c.modules || []) { if (!mods[id] || !id.includes('.')) errs.push(`coverage ${c.list} ${c.code}: module "${id}" not found`); covered.add(id); } }

@@ -5,7 +5,7 @@ const pkg = process.argv[2]; if (!pkg) throw new Error('Pass the lucide-static p
 const here = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
 const used = new Set();
 for (const f of fs.readdirSync(path.join(here, 'specs'))) for (const m of fs.readFileSync(path.join(here, 'specs', f), 'utf8').matchAll(/icon: '([a-z0-9-]+)'/g)) used.add(m[1]);
-['house', 'search', 'plus', 'x', 'chevron-right', 'chevron-down', 'menu', 'settings', 'plug', 'external-link', 'check', 'triangle-alert', 'info', 'lock', 'key-round', 'sun', 'moon', 'smartphone', 'monitor', 'download', 'printer', 'life-buoy', 'link', 'wrench', 'lightbulb', 'circle-help', 'play', 'sparkles', 'users', 'arrow-left', 'list', 'layout-grid', 'calendar-days', 'columns-3', 'clock', 'file-text', 'hand-heart', 'database', 'badge-check', 'circle-dot', 'pencil', 'trash-2', 'copy'].forEach((n) => used.add(n));
+['house', 'search', 'plus', 'x', 'chevron-right', 'chevron-down', 'menu', 'settings', 'plug', 'external-link', 'check', 'triangle-alert', 'info', 'lock', 'key-round', 'sun', 'moon', 'smartphone', 'monitor', 'download', 'printer', 'life-buoy', 'link', 'wrench', 'lightbulb', 'circle-help', 'play', 'sparkles', 'users', 'arrow-left', 'list', 'layout-grid', 'calendar-days', 'columns-3', 'clock', 'file-text', 'hand-heart', 'database', 'badge-check', 'circle-dot', 'pencil', 'trash-2', 'copy', 'toggle-right', 'undo-2', 'merge', 'square-check-big', 'square', 'list-filter', 'archive-restore', 'rotate-ccw', 'download', 'map'].forEach((n) => used.add(n));
 const out = {}; const missing = [];
 for (const n of [...used].sort()) {
   const f = path.join(pkg, 'icons', n + '.svg');
