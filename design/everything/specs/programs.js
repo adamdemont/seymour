@@ -286,4 +286,8 @@ SEY.programs({
   mushroom_observer_p: { name: 'Mushroom Observer', url: 'https://mushroomobserver.org/', kind: 'tool', who: 'Mushroom hunters', why: 'Community identification of fungi.' },
   epa_drinking_water: { name: 'EPA: your drinking water', url: 'https://www.epa.gov/ccr', kind: 'guide', who: 'Everyone', why: 'Find and read your water quality report; lead and private well guidance.' },
   cdc_wastewater: { name: 'CDC wastewater surveillance', url: 'https://www.cdc.gov/nwss/', kind: 'data', who: 'Everyone', why: 'Early signs of COVID, flu and RSV in your area.' },
+  // ---- Personal
+  news_literacy: { name: 'News Literacy Project: Checkology and RumorGuard', url: 'https://newslit.org/', kind: 'guide', who: 'Everyone', why: 'Free lessons and tools for telling news from misinformation.' },
+  factcheck_org: { name: 'FactCheck.org', url: 'https://www.factcheck.org/', kind: 'tool', who: 'Everyone', why: 'Nonpartisan fact checks of political claims (Annenberg Public Policy Center).' },
+  mbfc_alt: { name: 'Ground News (compare coverage)', url: 'https://ground.news/', kind: 'tool', who: 'News readers', why: 'See how outlets across the spectrum cover the same story; free tier.' },
 });
