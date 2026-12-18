@@ -57,7 +57,7 @@ SEY.group({
       see: ['ifixit_p', 'repair_org', 'epa_ecycle', 'cpsc_p', 'at3center', 'pcs_for_people'],
       data: ['endoflife', 'appledb', 'ifixit', 'cpsc_recalls', 'fcc_id', 'energystar', 'oui'],
       links: [{ to: 'entertainment.games', how: 'Game consoles and handhelds are devices too.' }, { to: 'finances.shopping', how: 'Purchases and recalls.' }, { to: 'finances.insurance', how: 'Inventory for claims.' }, { to: 'systems', how: 'Each device runs a system.' }, { to: 'apps', how: 'Apps installed per device.' }, { to: 'personal.tasks', how: 'Battery swaps, firmware updates and warranty reminders.' }, { to: 'local.localities', how: 'Where devices are (home, office).' }],
-      premium: ['Photo backup of receipts and serials (encrypted).'], income: ['Possible disclosed affiliate links for refurbished devices (Back Market, manufacturer refurbished), only with Adam\'s OK.'] },
+      premium: ['Photo backup of receipts and serials (encrypted).'], income: ['No affiliate links (approved income plan, Dec 15).'] },
     // -------------------------------------------------------------------------------- Systems
     { id: 'systems', name: 'Systems', icon: 'server', pitch: 'Operating systems, your network, backups, internet service and, for the curious, servers, containers and domains.',
       tabs: [
@@ -119,7 +119,7 @@ SEY.group({
       see: ['cisa_secure', 'identitytheft_gov', 'ftc_tech_support', 'privacy_guides', 'alternativeto'],
       data: ['itunes', 'winget', 'homebrew', 'flathub', 'fdroid', 'spdx', 'tosdr', 'exodus', 'twofa_directory', 'passkeys_directory', 'hibp_breaches', 'hibp_email', 'pwned_passwords', 'cisa_kev', 'nvd', 'osv', 'epss', 'github_releases'],
       links: [{ to: 'finances.expenses', how: 'Subscriptions are bills.' }, { to: 'devices', how: 'Apps installed per device.' }, { to: 'personal.sources', how: 'Follow app release notes.' }, { to: 'finances.credit', how: 'A breach of a financial account suggests a credit freeze.' }, { to: 'government.documents', how: 'Login.gov and ID.me accounts.' }],
-      premium: ['Breach alerts for your own email addresses (needs a paid Have I Been Pwned key, at cost).'], income: ['Possible disclosed affiliate link for a password manager (1Password, Bitwarden), only with Adam\'s OK; never ranked by payout.'] },
+      premium: ['Breach alerts for your own email addresses (needs a paid Have I Been Pwned key, at cost).'], income: ['No affiliate links (approved income plan, Dec 15).'] },
   ],
   rules: [
     { when: 'A device or system is 6 months or 30 days from end of support', then: ['Warns with the upgrade path and options'], to: ['technology.systems', 'personal.tasks'] },

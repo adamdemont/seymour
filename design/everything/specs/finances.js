@@ -359,7 +359,7 @@ SEY.group({
       see: ['cpsc_p', 'ftc_refunds', 'buy_nothing'],
       data: ['upc_lookup', 'open_food_facts', 'cpsc_recalls', 'nhtsa_recalls', 'fda_recalls'],
       links: [{ to: 'personal.lists', how: 'Wish lists.' }, { to: 'personal.contacts', how: 'Gifts for people and their occasions.' }, { to: 'technology.devices', how: 'Devices you bought, with warranties.' }, { to: 'food.groceries', how: 'Grocery prices and the pantry.' }, { to: 'banking', how: 'Purchases come from transactions.' }, { to: 'entertainment', how: 'Wanted books, games and albums.' }],
-      premium: ['Cloud price checks with push alerts.'], income: ['Optional labeled affiliate links on products the person already chose (never ranked by commission). Off by default.'] },
+      premium: ['Cloud price checks with push alerts.'], income: ['No affiliate links (approved income plan, Dec 15).'] },
     // ------------------------------------------------------------------------------- Taxes
     { id: 'taxes', name: 'Taxes', icon: 'file-spreadsheet', pitch: 'Federal, state and local returns, the documents each needs, deductions and credits with proof, estimated payments, rates, and free ways to file.',
       tabs: [

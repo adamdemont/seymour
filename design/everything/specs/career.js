@@ -108,7 +108,7 @@ SEY.group({
       'Remotive, RemoteOK and Adzuna require a visible credit and link back to the original posting; never re-host full postings for others.'] },
     { who: 'Product and monetization strategist', on: 'career', says: [
       'Free: everything above, generated on the device. Premium: AI rewriting with the person\'s own AI account, cloud job alerts by push, broader paid search (JSearch).',
-      'No paid listings, ever. Course and certification affiliate links only after the free options.'] },
+      'No paid listings and no affiliate links, ever; free and library options first.'] },
     { who: 'Social services navigator', on: 'career', says: [
       'Out of work? Show unemployment insurance, SNAP Employment and Training, Lifeline phone service and free interview clothing first.',
       'People with disabilities: state Vocational Rehabilitation and SSA\'s Ticket to Work are free.'] },
@@ -651,7 +651,7 @@ SEY.group({
         { to: 'education.learning', how: 'Skills gaps in Careers suggest free courses.' },
       ],
       premium: ['Cloud job alerts: searches run on a schedule even when Seymour is closed, with a push notification (server cost).', 'Broader search through a paid aggregator (JSearch) at cost.', 'AI help: tailor letters and practice interviews by voice with the person\'s own AI.'],
-      income: ['Optional, labeled affiliate links for paid certification training after the free options (e.g. Coursera). Never in listings.'],
+      income: ['No affiliate links (approved income plan, Dec 15).'],
     },
   ],
   rules: [

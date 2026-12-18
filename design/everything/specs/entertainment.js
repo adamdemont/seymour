@@ -135,7 +135,7 @@ SEY.group({
       see: ['library_card', 'libby', 'hoopla', 'gutenberg', 'standard_ebooks', 'librivox_p', 'bookshare', 'little_free_library', 'bookshop_p'],
       data: ['open_library', 'google_books', 'wikidata', 'gutendex', 'librivox', 'goodreads_export', 'cover_art'],
       links: [{ to: 'education.knowledge', how: 'Library cards and loans; textbooks are books too.' }, { to: 'career.resume', how: 'A book you wrote is a publication.' }, { to: 'movies', how: 'Adaptations link a book and its film or series.' }, { to: 'finances.shopping', how: 'Bookstores are vendors; wanted books can go on a wish list.' }, { to: 'personal.goals', how: 'Reading goals count finished books.' }],
-      premium: ['AI "what should I read next" from your own ratings, with your own AI account.'], income: ['Bookshop.org affiliate (supports independent bookstores), labeled, after library options.'] },
+      premium: ['AI "what should I read next" from your own ratings, with your own AI account.'], income: ['No affiliate links (approved income plan, Dec 15).'] },
     // ------------------------------------------------------------------------------- Movies
     { id: 'movies', name: 'Movies', icon: 'film', pitch: 'Movies you want to see and have seen, the filmmakers and studios you follow, your cinemas, and where to watch each one free or cheapest.',
       tabs: [
@@ -164,7 +164,7 @@ SEY.group({
       see: ['kanopy', 'hoopla', 'tubi', 'pluto', 'library_card', 'drive_in'],
       data: ['wikidata', 'watchmode', 'letterboxd_export', 'wikipedia'],
       links: [{ to: 'literature', how: 'Book adaptations.' }, { to: 'finances.expenses', how: 'Streaming subscriptions and ticket costs.' }, { to: 'local.attractions', how: 'Cinemas and drive-ins are local places.' }, { to: 'personal.calendar', how: 'Release dates and showtimes you plan to see.' }],
-      premium: ['Cloud alert when a wanted movie becomes free on a service you have or at the library.'], income: ['None in v1. Ticketing affiliates are possible later, labeled.'] },
+      premium: ['Cloud alert when a wanted movie becomes free on a service you have or at the library.'], income: ['No affiliate links (approved income plan, Dec 15).'] },
     // ------------------------------------------------------------------------------- Music
     { id: 'music', name: 'Music', icon: 'music', pitch: 'The musicians, producers and labels you follow, albums and songs you love or own, and concerts near you.',
       tabs: [
@@ -195,7 +195,7 @@ SEY.group({
       see: ['free_concerts_parks', 'library_card', 'hoopla'],
       data: ['musicbrainz', 'cover_art', 'listenbrainz', 'ticketmaster', 'spotify_export', 'discogs', 'wikidata'],
       links: [{ to: 'finances.investments', how: 'A record collection can count as assets.' }, { to: 'radio', how: 'Stations that play followed artists.' }, { to: 'personal.calendar', how: 'Concerts and presales on the calendar.' }, { to: 'local.locals', how: 'Venues are local places.' }],
-      premium: ['Cloud tour and presale alerts.'], income: ['Ticket affiliate links (labeled) later.'] },
+      premium: ['Cloud tour and presale alerts.'], income: ['No affiliate links (approved income plan, Dec 15).'] },
     // ------------------------------------------------------------------------------- Podcasts
     { id: 'podcasts', name: 'Podcasts', icon: 'podcast', pitch: 'Shows you follow, the hosts behind them (and where else they appear), and every episode with a built-in player.',
       tabs: [
@@ -259,7 +259,7 @@ SEY.group({
       see: ['rec_leagues', 'free_ota_tv'],
       data: ['thesportsdb', 'wikidata', 'ticketmaster'],
       links: [{ to: 'health.fitness', how: 'Sports you play count as workouts.' }, { to: 'radio', how: 'Radio broadcasts.' }, { to: 'television.channels', how: 'Free over-the-air channels carrying games.' }, { to: 'local.travel', how: 'Getting to venues.' }, { to: 'personal.calendar', how: 'Games on the calendar.' }],
-      premium: ['Live score push alerts (cloud).'], income: ['Ticket affiliate links later, labeled.'] },
+      premium: ['Live score push alerts (cloud).'], income: ['No affiliate links (approved income plan, Dec 15).'] },
     // ------------------------------------------------------------------------------- Stand-up
     { id: 'standup', name: 'Stand-up', icon: 'mic', pitch: 'Comedians you follow, comedy clubs and open mics near you, live shows and specials.',
       tabs: [

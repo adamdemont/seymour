@@ -327,7 +327,7 @@ SEY.group({
         { to: 'personal.notes', how: 'Course notes live in Notes, linked to the course; flashcards can be made from them.' },
       ],
       premium: ['AI study helper with the person\'s own AI account: make flashcards and practice questions from their notes or a course page.'],
-      income: ['Labeled affiliate links for paid courses (e.g. Coursera, Udemy) only after free and library options.'],
+      income: ['No affiliate links (approved income plan, Dec 15).'],
     },
     // ------------------------------------------------------------------------------- Knowledge
     { id: 'knowledge', name: 'Knowledge', icon: 'library',

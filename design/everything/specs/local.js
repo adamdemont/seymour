@@ -74,7 +74,7 @@ SEY.group({
       see: ['step', 'tsa_cares', 'dot_refunds', 'nps_free_passes', 'amtrak_discounts', 'reduced_fare_transit', 'safercar'],
       data: ['state_advisories', 'cdc_travel', 'faa_status', 'vpic', 'nhtsa_recalls', 'nrel_stations', 'mobility_db', 'airports'],
       links: [{ to: 'finances.banking', how: 'Trip spending from transactions.' }, { to: 'finances.freestuff', how: 'Points and miles from Rewards.' }, { to: 'finances.investments', how: 'Vehicles as assets.' }, { to: 'finances.insurance', how: 'Auto and travel insurance.' }, { to: 'government.documents', how: 'Passports, licenses and registrations.' }, { to: 'weather', how: 'Forecasts for destinations.' }, { to: 'attractions', how: 'Bucket list places near the trip.' }, { to: 'food.dining', how: 'Places to eat on the way.' }, { to: 'personal.calendar', how: 'Trips and bookings on the calendar.' }, { to: 'finances.taxes', how: 'Business miles.' }],
-      premium: ['Flight status push alerts (paid flight data at cost, if ever needed).'], income: ['Optional labeled affiliate links for lodging the person already chose; never ranked by commission. Off by default.'] },
+      premium: [], later: ['Flight status alerts only with free data (paid flight data was rejected as P10).'], income: ['No affiliate links (approved income plan, Dec 15).'] },
     // ------------------------------------------------------------------------------ Localities
     { id: 'localities', name: 'Localities', icon: 'map', pitch: 'Your places (home, work, family, favorites), every home you\'ve lived in, home upkeep and utilities, and a profile of any place compared with yours.',
       tabs: [

@@ -74,6 +74,16 @@
   decide('F-02', 'Core adds Places, Organizations, Things and Files (the documents vault).', () => {
     moveTabs('local', 'localities', ['places', 'profile'], 'core.places');
   });
+  // Decisions with no move: groups and modules the expert teams added in their own files.
+  decide('F-04', 'Module contract: every module declares its tables, tabs, tools, datasets, links and rules; it reads and writes only its own tables plus Core, and talks to other modules only through links.', () => {});
+  decide('F-05', 'Turning a module off hides it, never deletes it; links to it show "Turn on X"; a group with every module off disappears from the menu.', () => {});
+  decide('F-06', 'Starter sets on first run (Everything, Money and paperwork, Family and home, Work and career, Just the basics); anything can be turned on or off later.', () => {});
+  decide('F-07', 'Sensitive modules (Recovery, Reproductive health, Faith, Immigration, Dating) are off by default and can each be locked separately.', () => {});
+  decide('F-08', 'Groups are single words, sorted A to Z after Core; 3 to 12 modules each; modules have 1 to 10 tabs.', () => {});
+  decide('F-29', 'Safety group: Emergency plans, Alerts, Scams and Neighborhood.', () => {});
+  decide('F-30', 'Business group for side gigs and small businesses: Clients, Invoices, Products and Operations.', () => {});
+  decide('F-31', 'Hobbies group: Crafts, Collections, Photography and Creative work.', () => {});
+  decide('F-32', 'New modules in existing groups: Work; Benefits; Military and veterans; Eyes and ears; Recovery; Reproductive health; Access needs; Getting around; Outdoors; Memories; Faith.', () => {});
   // Core order: how the menu lists it.
   const coreOrder = ['inbox', 'calendar', 'tasks', 'people', 'places', 'organizations', 'things', 'files', 'notes', 'lists'];
 
