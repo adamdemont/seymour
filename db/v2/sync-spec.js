@@ -1328,6 +1328,84 @@ export const SPEC = {
     key: 'Key', fixed: ['CreatedAt'],
     groups: { name: g('Name'), publisher: g('Publisher'), topic: g('Topic'), format: g('Format'), updateFrequency: g('UpdateFrequency'), license: g('License'), dataURL: g('DataURL'), lastCheckedOn: g('LastCheckedOn'), notes: g('Notes'), trash: g('TrashedAt') },
   },
+  // A place for shows: a cinema, comedy club, theater, concert hall or arena, where it is, its site
+  // and what’s-on page (Seymour’s own; commons’ Establishments has no cinema or comedy club kinds).
+  Venues: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), venueType: g('VenueType'), placeName: g('PlaceName'), address: g('Address'), phone: g('Phone'), websiteURL: g('WebsiteURL'), calendarURL: g('CalendarURL'), isFavorite: g('IsFavorite'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  // A person or company behind what you watch and hear that you follow: an actor, director,
+  // comedian, host, playwright, studio, network or theater company (Seymour’s own; commons credits
+  // them on Works through WorkCredits).
+  Creators: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), role: g('Role'), knownFor: g('KnownFor'), websiteURL: g('WebsiteURL'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  // A radio station you listen to, on air or online: call letters, band and frequency, where, what
+  // it plays, and its stream and site (Seymour’s own; a commons gap).
+  RadioStations: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), callSign: g('CallSign'), band: g('Band'), frequency: g('Frequency'), placeName: g('PlaceName'), genre: g('Genre'), streamURL: g('StreamURL'), websiteURL: g('WebsiteURL'), isFavorite: g('IsFavorite'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  // A live show you want to see or have tickets for: a comedy show, play, musical, opera or dance,
+  // who’s in it, the venue, when, the run’s end, status, price and seats (Seymour’s own; commons’
+  // Events with an EventType).
+  Shows: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), showType: g('ShowType'), performer: g('Performer'), venueID: g('VenueID'), startsAt: g('StartsAt'), endsOn: g('EndsOn'), status: g('Status'), ticketPrice: g('TicketPrice'), seats: g('Seats'), ticketURL: g('TicketURL'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { VenueID: 'Venues' },
+  },
+  // A stand-up special to watch or that you’ve watched: the comic, year, where to watch, your stars
+  // (Seymour’s own until it uses commons’ Works of the kind Stand-up Special).
+  Specials: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), comedianName: g('ComedianName'), releaseYear: g('ReleaseYear'), whereToWatch: g('WhereToWatch'), watchURL: g('WatchURL'), status: g('Status'), rating: g('Rating'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  // A local rule to remember: what it’s about, whose rule (HOA, city, county, state, landlord),
+  // where, what it says, the penalty and its source (Seymour’s own; a commons gap).
+  LocalRules: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), topic: g('Topic'), level: g('Level'), placeName: g('PlaceName'), summary: g('Summary'), penalty: g('Penalty'), sourceURL: g('SourceURL'), checkedOn: g('CheckedOn'), trash: g('TrashedAt') },
+  },
+  // A permit or license you need or have: what for, kind, who issues it, its number, status, dates
+  // and fee (Seymour’s own; a commons gap).
+  Permits: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), permitType: g('PermitType'), issuer: g('Issuer'), permitNumber: g('PermitNumber'), status: g('Status'), appliedOn: g('AppliedOn'), expiresOn: g('ExpiresOn'), fee: g('Fee'), infoURL: g('InfoURL'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  // A local business or person you rely on: plumber, mechanic, sitter and more, who to ask for,
+  // phone, when you last used them, your stars and whether you checked their license (Seymour’s own;
+  // commons’ Establishments with Reviews).
+  LocalServices: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), serviceType: g('ServiceType'), contactName: g('ContactName'), phone: g('Phone'), websiteURL: g('WebsiteURL'), placeName: g('PlaceName'), lastUsedOn: g('LastUsedOn'), rating: g('Rating'), licenseChecked: g('LicenseChecked'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  // A community group near you: neighborhood association, food bank, mutual aid, club, volunteer or
+  // support group, when it meets, how to reach it and whether you’re part of it (Seymour’s own;
+  // commons’ Organizations).
+  CommunityGroups: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), groupType: g('GroupType'), placeName: g('PlaceName'), meetsWhen: g('MeetsWhen'), phone: g('Phone'), websiteURL: g('WebsiteURL'), isMember: g('IsMember'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  // A historic place near you or that you’ve been to: its kind, where, when it’s from, its National
+  // Register number, whether you’ve visited, a page about it and its story (Seymour’s own; a commons
+  // gap).
+  HistoricPlaces: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), siteType: g('SiteType'), placeName: g('PlaceName'), period: g('Period'), registerNumber: g('RegisterNumber'), status: g('Status'), visitedDate: g('VisitedDate'), websiteURL: g('WebsiteURL'), story: g('Story'), trash: g('TrashedAt') },
+  },
+  // A piece of local history you found or were told: where, when, the story and its source
+  // (Seymour’s own until commons has one).
+  HistoryNotes: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { title: g('Title'), placeName: g('PlaceName'), period: g('Period'), story: g('Story'), sourceName: g('SourceName'), sourceURL: g('SourceURL'), trash: g('TrashedAt') },
+  },
+  // A local event you might go to: a festival, market, parade, meeting or class, where and when,
+  // cost, and whether you’re going (Seymour’s own; commons’ Events with a place).
+  LocalEvents: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), eventType: g('EventType'), placeName: g('PlaceName'), startsAt: g('StartsAt'), endsOn: g('EndsOn'), cost: g('Cost'), price: g('Price'), status: g('Status'), infoURL: g('InfoURL'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
 };
 
 // The order rows are created in when a snapshot or a fresh device has many at once, so
@@ -1335,4 +1413,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'Assets', 'AssetValuations', 'Investments', 'AccountBalances', 'SavingsGoals', 'InsurancePolicies', 'InsuredPeople', 'InsuredAssets', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Foods', 'Cuisines', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'CourseBooks', 'Recalls', 'Pets', 'InsuredPets', 'Establishments', 'EstablishmentCuisines', 'Reviews', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts', 'CreditScores', 'CreditReports', 'CreditFreezes', 'CreditDisputes', 'FreeOpportunities', 'FreeWins', 'IncomeSources', 'PayStubs', 'LoanTerms', 'NutritionTargets', 'DentalTreatments', 'CareRoutines', 'CareProducts', 'GroomingVisits', 'CopingTools', 'GovernmentBodies', 'Laws', 'Rights', 'CourtCases', 'Elections', 'Candidates', 'Attractions', 'LibraryCards', 'LibraryLoans', 'Datasets'];
+  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'Assets', 'AssetValuations', 'Investments', 'AccountBalances', 'SavingsGoals', 'InsurancePolicies', 'InsuredPeople', 'InsuredAssets', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Foods', 'Cuisines', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'CourseBooks', 'Recalls', 'Pets', 'InsuredPets', 'Establishments', 'EstablishmentCuisines', 'Reviews', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts', 'CreditScores', 'CreditReports', 'CreditFreezes', 'CreditDisputes', 'FreeOpportunities', 'FreeWins', 'IncomeSources', 'PayStubs', 'LoanTerms', 'NutritionTargets', 'DentalTreatments', 'CareRoutines', 'CareProducts', 'GroomingVisits', 'CopingTools', 'GovernmentBodies', 'Laws', 'Rights', 'CourtCases', 'Elections', 'Candidates', 'Attractions', 'LibraryCards', 'LibraryLoans', 'Datasets', 'Venues', 'Creators', 'RadioStations', 'Shows', 'Specials', 'LocalRules', 'Permits', 'LocalServices', 'CommunityGroups', 'HistoricPlaces', 'HistoryNotes', 'LocalEvents'];

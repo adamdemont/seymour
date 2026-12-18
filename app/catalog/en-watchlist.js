@@ -1,19 +1,17 @@
-// Seymour's words, English (US): Watchlist (Entertainment; modules redesign, December 15),
+// Seymour's words, English (US): Watchlist (Entertainment; modules redesign, December 15; split
+// into Movies and Television, December 17),
 // loaded with its screen (app/words.js). Commons Works tables; TVmaze and Wikidata.
 
 /** @type {Record<string, import('../../core/catalog.js').Entry>} */
 export default {
-  'frame.watchlist.sub': '{shows}, {movies}, {soon}.',
-  'frame.watchlist.subShows': { zero: 'No series in progress', one: '1 series in progress', other: '{n} series in progress' },
-  'frame.watchlist.subMovies': { zero: 'no movies to see', one: '1 movie to see', other: '{n} movies to see' },
-  'frame.watchlist.subSoon': { zero: 'nothing new this week', one: '1 new this week', other: '{n} new this week' },
-  'frame.watchlist.subEmpty': 'Movies and television in one list.',
-  'frame.watchlist.add': 'Add a movie or series',
+  'frame.watchlist.add.movies': 'Add a movie',
+  'frame.watchlist.add.television': 'Add a show',
+  'frame.watchlist.empty.movies.title': 'No movies yet',
+  'frame.watchlist.empty.movies.text': 'Add movies you want to see and ones you’ve seen, with where to watch them. Seymour tells you when one you want comes out.',
+  'frame.watchlist.empty.television.title': 'No shows yet',
+  'frame.watchlist.empty.television.text': 'Add the series you watch. Seymour keeps your place in each and tells you when new episodes air.',
   'frame.watchlist.tab.movies': 'Movies',
   'frame.watchlist.tab.television': 'Television',
-  'frame.watchlist.tab.upcoming': 'Upcoming',
-  'frame.watchlist.empty.title': 'Nothing on your watchlist yet',
-  'frame.watchlist.empty.text': 'Add the series you’re watching and the movies you want to see. Seymour keeps your place in each show and tells you when new episodes and movies come out.',
   'frame.watchlist.show': 'Show',
   'frame.watchlist.filter.all': 'Everything',
   'frame.watchlist.status.Want To': 'Want to watch',
@@ -84,7 +82,8 @@ export default {
   'frame.watchlist.pick': 'Add',
   'frame.watchlist.addIt': 'Add it',
   'frame.watchlist.search': 'Search',
-  'frame.watchlist.searchLabel': 'Movie or series name',
+  'frame.watchlist.searchLabel.movies': 'Movie name',
+  'frame.watchlist.searchLabel.television': 'Series name',
   'frame.watchlist.searchHelp': 'Television comes from TVmaze and movies from Wikidata. Only the words you type are sent.',
   'frame.watchlist.back': 'Pick another',
   'frame.watchlist.col.name': 'Title',
@@ -96,7 +95,6 @@ export default {
   'frame.watchlist.starsN': { one: '1 star', other: '{n} stars' },
   'frame.watchlist.save': 'Save',
   'frame.watchlist.saved': 'Saved {name}.',
-  'frame.watchlist.import': 'Import',
   'frame.watchlist.imp.title': 'Bring in IMDb or Letterboxd',
   'frame.watchlist.imp.how': 'On IMDb, open Your ratings or Your watchlist and choose Export. On Letterboxd, go to Settings, Data, Export your data.',
   'frame.watchlist.imp.imdb': 'Your IMDb ratings',
@@ -119,6 +117,6 @@ export default {
   'frame.watchlist.imp.added': { zero: 'Nothing added.', one: 'Added 1 title.', other: 'Added {n} titles.' },
   'frame.watchlist.imp.stopped': 'Stopped. Import the same file again to pick up where you left off.',
   'frame.watchlist.imp.offline': 'You’re offline, so it stopped. Import the same file again when you’re connected; what’s added is skipped.',
-  'frame.watchlist.imp.missed': { one: 'Couldn’t find 1. Add it by name with Add a movie or series.', other: 'Couldn’t find {n}. Add them by name with Add a movie or series.' },
+  'frame.watchlist.imp.missed': { one: 'Couldn’t find 1. Add it by name with Add a movie or Add a show.', other: 'Couldn’t find {n}. Add them by name with Add a movie or Add a show.' },
   'frame.watchlist.imp.said': { one: 'Added 1 title to your watchlist.', other: 'Added {n} titles to your watchlist.' },
 };

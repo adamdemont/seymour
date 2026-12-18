@@ -4207,4 +4207,234 @@ CREATE TABLE IF NOT EXISTS Datasets (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
-PRAGMA user_version = 42;
+-- A place for shows: a cinema, comedy club, theater, concert hall or arena, where it is, its site
+-- and what’s-on page (Seymour’s own; commons’ Establishments has no cinema or comedy club kinds).
+CREATE TABLE IF NOT EXISTS Venues (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  VenueType TEXT NOT NULL DEFAULT 'Cinema' CHECK (VenueType IN ('Cinema', 'Drive-in', 'Comedy club', 'Theater', 'Concert hall', 'Amphitheater', 'Arena', 'Stadium', 'Club or bar', 'Other')),
+  PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
+  Address TEXT CHECK (Address IS NULL OR length(Address) <= 300),
+  Phone TEXT CHECK (Phone IS NULL OR length(Phone) <= 40),
+  WebsiteURL TEXT CHECK (WebsiteURL IS NULL OR WebsiteURL GLOB 'https://*'),
+  CalendarURL TEXT CHECK (CalendarURL IS NULL OR CalendarURL GLOB 'https://*'),
+  IsFavorite INTEGER NOT NULL DEFAULT 0 CHECK (IsFavorite IN (0, 1)),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A person or company behind what you watch and hear that you follow: an actor, director,
+-- comedian, host, playwright, studio, network or theater company (Seymour’s own; commons credits
+-- them on Works through WorkCredits).
+CREATE TABLE IF NOT EXISTS Creators (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  Role TEXT NOT NULL DEFAULT 'Actor' CHECK (Role IN ('Actor', 'Director', 'Writer', 'Composer', 'Studio', 'Network', 'Comedian', 'Host', 'Playwright', 'Theater company', 'Musician', 'Other')),
+  KnownFor TEXT CHECK (KnownFor IS NULL OR length(KnownFor) <= 300),
+  WebsiteURL TEXT CHECK (WebsiteURL IS NULL OR WebsiteURL GLOB 'https://*'),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A radio station you listen to, on air or online: call letters, band and frequency, where, what
+-- it plays, and its stream and site (Seymour’s own; a commons gap).
+CREATE TABLE IF NOT EXISTS RadioStations (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  CallSign TEXT CHECK (CallSign IS NULL OR length(CallSign) <= 12),
+  Band TEXT NOT NULL DEFAULT 'FM' CHECK (Band IN ('FM', 'AM', 'HD Radio', 'Online', 'Satellite', 'NOAA Weather Radio', 'Shortwave')),
+  Frequency TEXT CHECK (Frequency IS NULL OR length(Frequency) <= 20),
+  PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
+  Genre TEXT CHECK (Genre IS NULL OR length(Genre) <= 80),
+  StreamURL TEXT CHECK (StreamURL IS NULL OR StreamURL GLOB 'https://*'),
+  WebsiteURL TEXT CHECK (WebsiteURL IS NULL OR WebsiteURL GLOB 'https://*'),
+  IsFavorite INTEGER NOT NULL DEFAULT 0 CHECK (IsFavorite IN (0, 1)),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A live show you want to see or have tickets for: a comedy show, play, musical, opera or dance,
+-- who’s in it, the venue, when, the run’s end, status, price and seats (Seymour’s own; commons’
+-- Events with an EventType).
+CREATE TABLE IF NOT EXISTS Shows (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 300),
+  ShowType TEXT NOT NULL DEFAULT 'Play' CHECK (ShowType IN ('Comedy show', 'Open mic', 'Play', 'Musical', 'Opera', 'Dance', 'Concert', 'Festival', 'Film screening', 'Other')),
+  Performer TEXT CHECK (Performer IS NULL OR length(Performer) <= 200),
+  VenueID INTEGER REFERENCES Venues (ID) ON DELETE SET NULL,
+  StartsAt INTEGER,
+  EndsOn TEXT CHECK (EndsOn IS NULL OR EndsOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Status TEXT NOT NULL DEFAULT 'Want to go' CHECK (Status IN ('Want to go', 'Have tickets', 'Went', 'Skipped')),
+  TicketPrice REAL CHECK (TicketPrice IS NULL OR TicketPrice >= 0),
+  Seats TEXT CHECK (Seats IS NULL OR length(Seats) <= 80),
+  TicketURL TEXT CHECK (TicketURL IS NULL OR TicketURL GLOB 'https://*'),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS ShowsByVenue ON Shows (VenueID);
+
+-- A stand-up special to watch or that you’ve watched: the comic, year, where to watch, your stars
+-- (Seymour’s own until it uses commons’ Works of the kind Stand-up Special).
+CREATE TABLE IF NOT EXISTS Specials (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 300),
+  ComedianName TEXT CHECK (ComedianName IS NULL OR length(ComedianName) <= 200),
+  ReleaseYear INTEGER CHECK (ReleaseYear IS NULL OR ReleaseYear BETWEEN 1900 AND 2100),
+  WhereToWatch TEXT CHECK (WhereToWatch IS NULL OR length(WhereToWatch) <= 120),
+  WatchURL TEXT CHECK (WatchURL IS NULL OR WatchURL GLOB 'https://*'),
+  Status TEXT NOT NULL DEFAULT 'Want to watch' CHECK (Status IN ('Want to watch', 'Watched')),
+  Rating INTEGER CHECK (Rating IS NULL OR Rating BETWEEN 1 AND 5),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A local rule to remember: what it’s about, whose rule (HOA, city, county, state, landlord),
+-- where, what it says, the penalty and its source (Seymour’s own; a commons gap).
+CREATE TABLE IF NOT EXISTS LocalRules (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 300),
+  Topic TEXT NOT NULL DEFAULT 'Trash and recycling' CHECK (Topic IN ('Trash and recycling', 'Water use', 'Burning', 'Parking', 'Noise', 'Pets', 'Yard and trees', 'Zoning', 'Building', 'Storms', 'Renting', 'Business', 'Other')),
+  Level TEXT NOT NULL DEFAULT 'City' CHECK (Level IN ('HOA', 'City', 'County', 'State', 'Landlord', 'Other')),
+  PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
+  Summary TEXT CHECK (Summary IS NULL OR length(Summary) <= 2000),
+  Penalty TEXT CHECK (Penalty IS NULL OR length(Penalty) <= 200),
+  SourceURL TEXT CHECK (SourceURL IS NULL OR SourceURL GLOB 'https://*'),
+  CheckedOn TEXT CHECK (CheckedOn IS NULL OR CheckedOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A permit or license you need or have: what for, kind, who issues it, its number, status, dates
+-- and fee (Seymour’s own; a commons gap).
+CREATE TABLE IF NOT EXISTS Permits (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  PermitType TEXT NOT NULL DEFAULT 'Building' CHECK (PermitType IN ('Building', 'Electrical', 'Plumbing', 'Fence', 'Tree removal', 'Pool', 'Roof', 'Business license', 'Home business', 'Parking', 'Burn', 'Event', 'Pet license', 'Fishing or hunting', 'Other')),
+  Issuer TEXT CHECK (Issuer IS NULL OR length(Issuer) <= 200),
+  PermitNumber TEXT CHECK (PermitNumber IS NULL OR length(PermitNumber) <= 60),
+  Status TEXT NOT NULL DEFAULT 'Need to apply' CHECK (Status IN ('Need to apply', 'Applied', 'Approved', 'Expired', 'Denied')),
+  AppliedOn TEXT CHECK (AppliedOn IS NULL OR AppliedOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  ExpiresOn TEXT CHECK (ExpiresOn IS NULL OR ExpiresOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Fee REAL CHECK (Fee IS NULL OR Fee >= 0),
+  InfoURL TEXT CHECK (InfoURL IS NULL OR InfoURL GLOB 'https://*'),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A local business or person you rely on: plumber, mechanic, sitter and more, who to ask for,
+-- phone, when you last used them, your stars and whether you checked their license (Seymour’s own;
+-- commons’ Establishments with Reviews).
+CREATE TABLE IF NOT EXISTS LocalServices (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  ServiceType TEXT NOT NULL DEFAULT 'Plumber' CHECK (ServiceType IN ('Plumber', 'Electrician', 'Heating and air', 'Handyman', 'Mechanic', 'Lawn and garden', 'Pest control', 'Cleaner', 'Roofer', 'Locksmith', 'Appliance repair', 'Barber or salon', 'Pet sitter', 'Babysitter', 'Tutor', 'Mover', 'Other')),
+  ContactName TEXT CHECK (ContactName IS NULL OR length(ContactName) <= 120),
+  Phone TEXT CHECK (Phone IS NULL OR length(Phone) <= 40),
+  WebsiteURL TEXT CHECK (WebsiteURL IS NULL OR WebsiteURL GLOB 'https://*'),
+  PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
+  LastUsedOn TEXT CHECK (LastUsedOn IS NULL OR LastUsedOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Rating INTEGER CHECK (Rating IS NULL OR Rating BETWEEN 1 AND 5),
+  LicenseChecked INTEGER NOT NULL DEFAULT 0 CHECK (LicenseChecked IN (0, 1)),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A community group near you: neighborhood association, food bank, mutual aid, club, volunteer or
+-- support group, when it meets, how to reach it and whether you’re part of it (Seymour’s own;
+-- commons’ Organizations).
+CREATE TABLE IF NOT EXISTS CommunityGroups (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  GroupType TEXT NOT NULL DEFAULT 'Volunteer group' CHECK (GroupType IN ('Neighborhood association', 'Food bank or pantry', 'Mutual aid', 'Place of worship', 'Club', 'Volunteer group', 'Support group', 'Community center', 'Library', 'Other')),
+  PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
+  MeetsWhen TEXT CHECK (MeetsWhen IS NULL OR length(MeetsWhen) <= 200),
+  Phone TEXT CHECK (Phone IS NULL OR length(Phone) <= 40),
+  WebsiteURL TEXT CHECK (WebsiteURL IS NULL OR WebsiteURL GLOB 'https://*'),
+  IsMember INTEGER NOT NULL DEFAULT 0 CHECK (IsMember IN (0, 1)),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A historic place near you or that you’ve been to: its kind, where, when it’s from, its National
+-- Register number, whether you’ve visited, a page about it and its story (Seymour’s own; a commons
+-- gap).
+CREATE TABLE IF NOT EXISTS HistoricPlaces (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 300),
+  SiteType TEXT NOT NULL DEFAULT 'Historic site' CHECK (SiteType IN ('Historic site', 'Historic home', 'Historic district', 'Landmark', 'Monument', 'Battlefield', 'Cemetery', 'Archaeological site', 'Historical marker', 'Other')),
+  PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
+  Period TEXT CHECK (Period IS NULL OR length(Period) <= 80),
+  RegisterNumber TEXT CHECK (RegisterNumber IS NULL OR length(RegisterNumber) <= 20),
+  Status TEXT NOT NULL DEFAULT 'Want to visit' CHECK (Status IN ('Want to visit', 'Visited')),
+  VisitedDate TEXT CHECK (VisitedDate IS NULL OR VisitedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  WebsiteURL TEXT CHECK (WebsiteURL IS NULL OR WebsiteURL GLOB 'https://*'),
+  Story TEXT CHECK (Story IS NULL OR length(Story) <= 4000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A piece of local history you found or were told: where, when, the story and its source
+-- (Seymour’s own until commons has one).
+CREATE TABLE IF NOT EXISTS HistoryNotes (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Title TEXT NOT NULL CHECK (length(Title) <= 300),
+  PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
+  Period TEXT CHECK (Period IS NULL OR length(Period) <= 80),
+  Story TEXT CHECK (Story IS NULL OR length(Story) <= 8000),
+  SourceName TEXT CHECK (SourceName IS NULL OR length(SourceName) <= 200),
+  SourceURL TEXT CHECK (SourceURL IS NULL OR SourceURL GLOB 'https://*'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A local event you might go to: a festival, market, parade, meeting or class, where and when,
+-- cost, and whether you’re going (Seymour’s own; commons’ Events with a place).
+CREATE TABLE IF NOT EXISTS LocalEvents (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 300),
+  EventType TEXT NOT NULL DEFAULT 'Festival' CHECK (EventType IN ('Festival', 'Fair', 'Market', 'Parade', 'Concert', 'Sports', 'Community meeting', 'Class', 'Volunteering', 'Holiday', 'Other')),
+  PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
+  StartsAt INTEGER NOT NULL,
+  EndsOn TEXT CHECK (EndsOn IS NULL OR EndsOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Cost TEXT CHECK (Cost IS NULL OR Cost IN ('Free', 'Paid')),
+  Price REAL CHECK (Price IS NULL OR Price >= 0),
+  Status TEXT NOT NULL DEFAULT 'Interested' CHECK (Status IN ('Interested', 'Going', 'Went', 'Skipped')),
+  InfoURL TEXT CHECK (InfoURL IS NULL OR InfoURL GLOB 'https://*'),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+PRAGMA user_version = 44;

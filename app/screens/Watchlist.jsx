@@ -1,23 +1,23 @@
 // Watchlist (Entertainment; modules redesign, December 15; prototype "Watchlist"): movies and
-// television in one list, on commons' Works tables. Tabs Movies, Television and Upcoming, each
-// list filtered by Watching, Want to watch or Finished. A show shows where you are and its next
+// television on commons' Works tables, split on December 17 (Round 3) into the Movies and
+// Television modules (app/records/movies.jsx, television.jsx), whose first tabs show these lists,
+// each filtered by Watching, Want to watch or Finished. A show shows where you are and its next
 // episode, with one tap to mark it watched; Upcoming is new episodes of the shows you follow and
 // release dates of the movies you want to see. Television comes from TVmaze and movie dates
 // from Wikidata (app/titles.js); no images, so nothing loads from them on the page.
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
 import * as w from '@db/v2/store-watch.js';
 import { library, useQuery } from '../library.js';
-import { ScreenHead, Empty, ConfirmButton } from '../ui.jsx';
+import { Empty, ConfirmButton } from '../ui.jsx';
 import { FormSheet, Field } from '../FormSheet.jsx';
 import { say } from '../toast.jsx';
 import { restoreRow } from '../trash.js';
 import { Icon } from '../Icon.jsx';
 import { useWords } from '../words.js';
-import { route } from '../router.js';
-import { ModuleTabs } from '../ModuleTabs.jsx';
-import { EditTable, useView } from '../EditTable.jsx';
+import { EditTable } from '../EditTable.jsx';
 import { search, details, findTitle, FRESH } from '../titles.js';
 import { exportSheets, titlesFrom, alreadyHave } from '../watch-import.js';
 
@@ -31,7 +31,6 @@ import { exportSheets, titlesFrom, alreadyHave } from '../watch-import.js';
  * @typedef {import('@db/v2/store-watch.js').Movie} Movie
  */
 
-const TABS = /** @type {const} */ (['movies', 'television', 'upcoming']);
 const FILTERS = /** @type {const} */ (['all', 'In Progress', 'Want To', 'Completed']);
 const UPCOMING_DAYS = 120;
 const val = (/** @type {Event} */ e) => /** @type {HTMLInputElement} */ (e.currentTarget).value;
@@ -98,48 +97,75 @@ function useRefresh(rows) {
   }, [rows]);
 }
 
-export function WatchlistScreen() {
+/** Which of Watchlist's sheets is open, from the page's head (Add a movie, Import) or an empty list. */
+export const watchSheet = signal(/** @type {null | { add: 'Movie' | 'TV Series' } | { import: true }} */ (null));
+
+/**
+ * Movies' or Television's own list (Round 3, December 17: Watchlist split in two): its filters,
+ * cards or table, the Add and Import sheets the page's head opens, and the credit for TVmaze and
+ * Wikidata. rows: everything on your watchlist (watch.list), so one import or search can bring in
+ * both kinds.
+ * @param {{ rows: Row[], type: 'Movie' | 'TV Series', view: string }} props
+ */
+export function WatchItems({ rows, type, view }) {
   const ready = useWords('watchlist');
-  const rows = /** @type {Row[] | null} */ (useQuery('watch.list').result.value ?? null);
   const shows = useShows();
-  const [adding, setAdding] = useState(false);
-  const [importing, setImporting] = useState(false);
   const [filter, setFilter] = useState(/** @type {typeof FILTERS[number]} */ ('all'));
-  const [view, setView] = useView('watchlist');
   useRefresh(rows);
-  const tab = /** @type {typeof TABS[number]} */ (TABS.find((x) => x === route.value.params.tab) ?? 'movies');
-  if (!ready || rows === null) return <div class="fr-screen fr-resume fr-g-entertainment" />;
-  const movies = rows.filter((r) => r.type === 'Movie');
-  const tv = rows.filter((r) => r.type === 'TV Series');
-  const upcoming = upcomingRows(rows, shows);
-  const list = (tab === 'movies' ? movies : tv).filter((r) => filter === 'all' || r.status === filter);
-  const filters = FILTERS.filter((f) => tab !== 'movies' || f !== 'In Progress');
+  if (!ready) return <div class="fr-r3view" />;
+  const mine = rows.filter((r) => r.type === type);
+  const list = mine.filter((r) => filter === 'all' || r.status === filter);
+  const filters = FILTERS.filter((f) => type !== 'Movie' || f !== 'In Progress');
+  const sheet = watchSheet.value;
+  const close = () => { watchSheet.value = null; };
+  const kind = type === 'Movie' ? 'movies' : 'television';
   return (
-    <div class="fr-screen fr-resume fr-g-entertainment">
-      <ScreenHead add={{ label: t('frame.watchlist.add'), onClick: () => setAdding(true) }} title={t('frame.section.watchlist')}
-        sub={rows.length ? t('frame.watchlist.sub', { shows: t('frame.watchlist.subShows', { n: tv.filter((r) => r.status === 'In Progress').length }), movies: t('frame.watchlist.subMovies', { n: movies.filter((r) => r.status === 'Want To').length }), soon: t('frame.watchlist.subSoon', { n: upcoming.filter((u) => !(u.date > inDays(7))).length }) }) : t('frame.watchlist.subEmpty')}
-        actions={<>
-          <button type="button" class="fr-btn" onClick={() => setImporting(true)}><Icon name="upload" />{t('frame.watchlist.import')}</button>
-        </>} />
-      <ModuleTabs base="/watchlist" module="watchlist" label={t('frame.section.watchlist')} current={tab}
-        tabs={[{ id: 'movies', label: t('frame.watchlist.tab.movies'), n: movies.length }, { id: 'television', label: t('frame.watchlist.tab.television'), n: tv.length }, { id: 'upcoming', label: t('frame.watchlist.tab.upcoming'), n: upcoming.length }]}
-        view={tab === 'upcoming' ? undefined : { value: view, onChange: setView }} />
-      {adding && <AddSheet onClose={() => setAdding(false)} have={rows} />}
-      {importing && <ImportSheet onClose={() => setImporting(false)} have={rows} />}
-      {!rows.length ? <Empty title={t('frame.watchlist.empty.title')} text={t('frame.watchlist.empty.text')}><button type="button" class="fr-btn fr-btn--primary" onClick={() => setAdding(true)}>{t('frame.watchlist.add')}</button><button type="button" class="fr-btn" onClick={() => setImporting(true)}>{t('frame.watchlist.imp.title')}</button></Empty>
-        : tab === 'upcoming' ? <Upcoming items={upcoming} />
-          : <>
-            <div class="fr-watch__filters" role="group" aria-label={t('frame.watchlist.show')}>
-              {filters.map((f) => <button key={f} type="button" class={`fr-chip ${filter === f ? 'is-on' : ''}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'all' ? t('frame.watchlist.filter.all') : statusWord(f, tab === 'movies' ? 'Movie' : 'TV Series')}</button>)}
-            </div>
-            {list.length ? view === 'table' ? <WatchTable rows={list} type={tab === 'movies' ? 'Movie' : 'TV Series'} /> : <ul class="fr-resume__list">{list.map((r) => (r.type === 'Movie' ? <MovieCard key={r.key} r={r} /> : <ShowCard key={r.key} r={r} show={shows.get(/** @type {string} */ (tvId(r.workKey))) ?? null} />))}</ul>
-              : <p class="fr-hint fr-watch__none">{t('frame.watchlist.noneHere')}</p>}
-          </>}
-      <p class="fr-hint fr-watch__credit">
-        {t('frame.watchlist.creditTv')} <a href="https://www.tvmaze.com" target="_blank" rel="noopener noreferrer">{t('frame.watchlist.tvmaze')}</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">{t('frame.watchlist.ccbysa')}</a>).{' '}
-        {t('frame.watchlist.creditFilm')} <a href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">{t('frame.watchlist.wikidata')}</a>.
-      </p>
+    <div class="fr-r3view fr-watch">
+      {sheet && 'add' in sheet && <AddSheet type={sheet.add} onClose={close} have={rows} />}
+      {sheet && 'import' in sheet && <ImportSheet onClose={close} have={rows} />}
+      {!mine.length ? (
+        <Empty title={t(`frame.watchlist.empty.${kind}.title`)} text={t(`frame.watchlist.empty.${kind}.text`)}>
+          <button type="button" class="fr-btn fr-btn--primary" onClick={() => { watchSheet.value = { add: type }; }}>{t(`frame.watchlist.add.${kind}`)}</button>
+          <button type="button" class="fr-btn" onClick={() => { watchSheet.value = { import: true }; }}>{t('frame.watchlist.imp.title')}</button>
+        </Empty>
+      ) : (
+        <>
+          <div class="fr-watch__filters" role="group" aria-label={t('frame.watchlist.show')}>
+            {filters.map((f) => <button key={f} type="button" class={`fr-chip ${filter === f ? 'is-on' : ''}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'all' ? t('frame.watchlist.filter.all') : statusWord(f, type)}</button>)}
+          </div>
+          {list.length ? view === 'table' ? <WatchTable rows={list} type={type} /> : <ul class="fr-resume__list">{list.map((r) => (r.type === 'Movie' ? <MovieCard key={r.key} r={r} /> : <ShowCard key={r.key} r={r} show={shows.get(/** @type {string} */ (tvId(r.workKey))) ?? null} />))}</ul>
+            : <p class="fr-hint fr-watch__none">{t('frame.watchlist.noneHere')}</p>}
+        </>
+      )}
+      <Credit />
     </div>
+  );
+}
+
+/** What's coming for one kind: new episodes of your shows, or release dates of movies you want to see. @param {{ rows: Row[], type: 'Movie' | 'TV Series' }} props */
+export function WatchComing({ rows, type }) {
+  const ready = useWords('watchlist');
+  const shows = useShows();
+  useRefresh(rows);
+  if (!ready) return <div class="fr-r3view" />;
+  return (
+    <div class="fr-r3view fr-watch">
+      <Upcoming items={upcomingRows(rows.filter((r) => r.type === type), shows)} />
+      <Credit />
+    </div>
+  );
+}
+
+/** How many movies you want to see come out in the next while, for Coming out's tab. @param {Row[]} rows */
+export const comingCount = (rows) => rows.filter((r) => r.type === 'Movie' && r.status !== 'Completed' && r.status !== 'Dropped' && r.released && r.released.length === 10 && !(r.released < today()) && !(r.released > inDays(UPCOMING_DAYS))).length;
+
+/** Where the titles' facts come from, with their licenses. */
+function Credit() {
+  return (
+    <p class="fr-hint fr-watch__credit">
+      {t('frame.watchlist.creditTv')} <a href="https://www.tvmaze.com" target="_blank" rel="noopener noreferrer">{t('frame.watchlist.tvmaze')}</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">{t('frame.watchlist.ccbysa')}</a>).{' '}
+      {t('frame.watchlist.creditFilm')} <a href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">{t('frame.watchlist.wikidata')}</a>.
+    </p>
   );
 }
 
@@ -347,8 +373,8 @@ function WhereFields({ name, type, onName, onType }) {
   );
 }
 
-/** Find a show or a movie and add it. @param {{ onClose: () => void, have: Row[] }} props */
-function AddSheet({ onClose, have }) {
+/** Find a show or a movie (one kind, as the page is Movies or Television) and add it. @param {{ type: 'Movie' | 'TV Series', onClose: () => void, have: Row[] }} props */
+function AddSheet({ type, onClose, have }) {
   const known = new Set(/** @type {{ k: string }[]} */ (useQuery('watch.known').result.value ?? []).map((x) => x.k));
   const [words, setWords] = useState('');
   const [found, setFound] = useState(/** @type {null | { shows: any[], movies: any[], partial?: boolean }} */ (null));
@@ -366,8 +392,9 @@ function AddSheet({ onClose, have }) {
     const r = await search(words.trim());
     setBusy(false);
     if (r?.error) { setNote(t(r.error === 'offline' ? 'frame.watchlist.offline' : 'frame.watchlist.searchFailed')); return; }
-    setFound(r);
-    if (!r.shows.length && !r.movies.length) setNote(t('frame.watchlist.nothingFound', { q: words.trim() }));
+    const only = { ...r, shows: type === 'TV Series' ? r.shows : [], movies: type === 'Movie' ? r.movies : [] };
+    setFound(only);
+    if (!only.shows.length && !only.movies.length) setNote(t('frame.watchlist.nothingFound', { q: words.trim() }));
     else if (r.partial) setNote(t('frame.watchlist.partial'));
   };
   const pick = async (/** @type {'tv' | 'movie'} */ type, /** @type {string | number} */ id) => {
@@ -413,11 +440,11 @@ function AddSheet({ onClose, have }) {
   };
   const statuses = picked?.type === 'movie' ? ['Want To', 'Completed'] : ['Want To', 'In Progress', 'Completed', 'On Hold'];
   return (
-    <FormSheet open onClose={onClose} id="fr-watchadd" title={t('frame.watchlist.add')} onSubmit={save} onClear={reset} busy={busy}
+    <FormSheet open onClose={onClose} id="fr-watchadd" title={t(`frame.watchlist.add.${type === 'Movie' ? 'movies' : 'television'}`)} onSubmit={save} onClear={reset} busy={busy}
       submit={picked ? t('frame.watchlist.addIt') : t('frame.watchlist.search')} canSubmit={picked ? true : !!words.trim()}>
       {!picked ? (
         <>
-          <Field label={t('frame.watchlist.searchLabel')} wide hint={t('frame.watchlist.searchHelp')}>
+          <Field label={t(`frame.watchlist.searchLabel.${type === 'Movie' ? 'movies' : 'television'}`)} wide hint={t('frame.watchlist.searchHelp')}>
             <input class="fr-input" type="search" value={words} maxLength={100} autoComplete="off" onInput={(e) => setWords(val(e))} />
           </Field>
           {note && <p class="fr-hint" role="status">{note}</p>}

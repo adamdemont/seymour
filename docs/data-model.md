@@ -826,3 +826,21 @@ since option lists are checked by the app, not the database.
 - Elections (Government, Round 3, December 17): `Elections` (An election where you vote: its day, level and place, and the deadlines to register, ask for a mail ballot and vote early. Commons’ Elections, with a place’s name where commons links Countries, States, Counties and Localities); `Candidates` (A candidate you follow: the election, office, party, whether they hold it now, and the outcome (Seymour’s own until it uses commons’ Candidacies with People and Offices)).
 
 - Knowledge (Education, Round 3, December 17): `Attractions` (A museum, park, landmark or other place to visit: its kind, where, cost and free days, whether you’ve been, and its website (Seymour’s own; commons’ Establishments has no museum, park or attraction kinds yet)); `LibraryCards` (A library card: the library, the card’s last four only, where, when it expires, what the library lends free, and its site and catalog (Seymour’s own; commons’ Memberships is shaped for paid plans)); `LibraryLoans` (Something borrowed from a library, or on hold: title, library, format, status, borrowed and due dates and renewals (Seymour’s own until commons has one)); `Datasets` (A public dataset you use or follow: who publishes it, topic, format, how often it’s updated, its license, page, and when you last looked (Seymour’s own until commons has one)).
+
+- Movies (Entertainment, Round 3, December 17): `Venues` (A place for shows: a cinema, comedy club, theater, concert hall or arena, where it is, its site and what’s-on page (Seymour’s own; commons’ Establishments has no cinema or comedy club kinds)); `Creators` (A person or company behind what you watch and hear that you follow: an actor, director, comedian, host, playwright, studio, network or theater company (Seymour’s own; commons credits them on Works through WorkCredits)).
+
+- Radio (Entertainment, Round 3, December 17): `RadioStations` (A radio station you listen to, on air or online: call letters, band and frequency, where, what it plays, and its stream and site (Seymour’s own; a commons gap)).
+
+- Stand-up (Entertainment, Round 3, December 17): `Shows` (A live show you want to see or have tickets for: a comedy show, play, musical, opera or dance, who’s in it, the venue, when, the run’s end, status, price and seats (Seymour’s own; commons’ Events with an EventType)); `Specials` (A stand-up special to watch or that you’ve watched: the comic, year, where to watch, your stars (Seymour’s own until it uses commons’ Works of the kind Stand-up Special)).
+
+- Television (Entertainment, Round 3, December 17): no new tables.
+
+- Theater (Entertainment, Round 3, December 17): no new tables.
+
+- Regulations (Local, Round 3, December 17): `LocalRules` (A local rule to remember: what it’s about, whose rule (HOA, city, county, state, landlord), where, what it says, the penalty and its source (Seymour’s own; a commons gap)); `Permits` (A permit or license you need or have: what for, kind, who issues it, its number, status, dates and fee (Seymour’s own; a commons gap)).
+
+- Locals (Local, Round 3, December 17): `LocalServices` (A local business or person you rely on: plumber, mechanic, sitter and more, who to ask for, phone, when you last used them, your stars and whether you checked their license (Seymour’s own; commons’ Establishments with Reviews)); `CommunityGroups` (A community group near you: neighborhood association, food bank, mutual aid, club, volunteer or support group, when it meets, how to reach it and whether you’re part of it (Seymour’s own; commons’ Organizations)).
+
+- History (Local, Round 3, December 17): `HistoricPlaces` (A historic place near you or that you’ve been to: its kind, where, when it’s from, its National Register number, whether you’ve visited, a page about it and its story (Seymour’s own; a commons gap)); `HistoryNotes` (A piece of local history you found or were told: where, when, the story and its source (Seymour’s own until commons has one)).
+
+- Attractions (Local, Round 3, December 17): `LocalEvents` (A local event you might go to: a festival, market, parade, meeting or class, where and when, cost, and whether you’re going (Seymour’s own; commons’ Events with a place)).

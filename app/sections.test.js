@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { SWITCHABLE, FIXED, CONTENT, OPT_IN, onOnly, sectionOfScreen } from './sections.js';
 
 test('every section can be switched off but Home, Search, Saved and Settings', () => {
-  assert.deepEqual(SWITCHABLE, ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'watchlist', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', 'credit', 'freestuff', 'income', 'liabilities', 'nutrition', 'sides', 'snacks', 'beverages', 'dental', 'hygiene', 'mental', 'institutions', 'laws', 'elections', 'knowledge', ...CONTENT]);
+  assert.deepEqual(SWITCHABLE, ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', 'credit', 'freestuff', 'income', 'liabilities', 'nutrition', 'sides', 'snacks', 'beverages', 'dental', 'hygiene', 'mental', 'institutions', 'laws', 'elections', 'knowledge', 'movies', 'radio', 'standup', 'television', 'theater', 'regulations', 'locals', 'heritage', 'attractions', ...CONTENT]);
   for (const id of OPT_IN) assert.ok(SWITCHABLE.includes(id), `${id} can be switched off again`);
   for (const id of ['home', 'search', 'saved', 'settings']) assert.ok(!SWITCHABLE.includes(id), id);
 });
@@ -31,7 +31,8 @@ test('a screen\'s section: content screens by their section, Tasks, Projects and
   assert.equal(sectionOfScreen('task', {}), 'tasks');
   assert.equal(sectionOfScreen('project', {}), 'projects');
   assert.equal(sectionOfScreen('journalEntry', {}), 'journal');
-  assert.equal(sectionOfScreen('watchlist', {}), 'watchlist');
+  assert.equal(sectionOfScreen('movies', {}), 'movies');
+  assert.equal(sectionOfScreen('television', {}), 'television');
   assert.equal(sectionOfScreen('recalls', {}), 'recalls');
   assert.equal(sectionOfScreen('civic', {}), 'civic');
   assert.equal(sectionOfScreen('updates', {}), 'updates');

@@ -603,6 +603,27 @@ export interface CollectionsRow {
   UpdatedAt: number;
 }
 
+/** CommunityGroups. */
+export interface CommunityGroupsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  GroupType: string;
+  PlaceName: string | null;
+  MeetsWhen: string | null;
+  Phone: string | null;
+  WebsiteURL: string | null;
+  IsMember: number;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Conflicts. */
 export interface ConflictsRow {
   ID: number;
@@ -737,6 +758,24 @@ export interface CoverLettersRow {
   Name: string;
   Content: string | null;
   FileURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Creators. */
+export interface CreatorsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  Role: string;
+  KnownFor: string | null;
+  WebsiteURL: string | null;
+  Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1669,6 +1708,47 @@ export interface HighlightsRow {
   UpdatedAt: number;
 }
 
+/** HistoricPlaces. */
+export interface HistoricPlacesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  SiteType: string;
+  PlaceName: string | null;
+  Period: string | null;
+  RegisterNumber: string | null;
+  Status: string;
+  VisitedDate: string | null;
+  WebsiteURL: string | null;
+  Story: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** HistoryNotes. */
+export interface HistoryNotesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Title: string;
+  PlaceName: string | null;
+  Period: string | null;
+  Story: string | null;
+  SourceName: string | null;
+  SourceURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Homes. */
 export interface HomesRow {
   ID: number;
@@ -2315,6 +2395,73 @@ export interface LoanTermsRow {
   UpdatedAt: number;
 }
 
+/** LocalEvents. */
+export interface LocalEventsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  EventType: string;
+  PlaceName: string | null;
+  StartsAt: number;
+  EndsOn: string | null;
+  Cost: string | null;
+  Price: number | null;
+  Status: string;
+  InfoURL: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** LocalRules. */
+export interface LocalRulesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  Topic: string;
+  Level: string;
+  PlaceName: string | null;
+  Summary: string | null;
+  Penalty: string | null;
+  SourceURL: string | null;
+  CheckedOn: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** LocalServices. */
+export interface LocalServicesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  ServiceType: string;
+  ContactName: string | null;
+  Phone: string | null;
+  WebsiteURL: string | null;
+  PlaceName: string | null;
+  LastUsedOn: string | null;
+  Rating: number | null;
+  LicenseChecked: number;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Logs. Application events and errors. Cleanup skips rows whose Action is "Fix Required" or "Escalate". */
 export interface LogsRow {
   ID: number;
@@ -2812,6 +2959,29 @@ export interface PeopleRow {
   /** e.g. janedoe from linkedin.com/in/janedoe. */
   LinkedInSlug: string | null;
   FollowedAt: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Permits. */
+export interface PermitsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  PermitType: string;
+  Issuer: string | null;
+  PermitNumber: string | null;
+  Status: string;
+  AppliedOn: string | null;
+  ExpiresOn: string | null;
+  Fee: number | null;
+  InfoURL: string | null;
+  Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -3540,6 +3710,29 @@ export interface ProjectsRow {
   UpdatedAt: number;
 }
 
+/** RadioStations. */
+export interface RadioStationsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  CallSign: string | null;
+  Band: string;
+  Frequency: string | null;
+  PlaceName: string | null;
+  Genre: string | null;
+  StreamURL: string | null;
+  WebsiteURL: string | null;
+  IsFavorite: number;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Recalls. */
 export interface RecallsRow {
   ID: number;
@@ -4063,6 +4256,30 @@ export interface ShoppingListsRow {
   UpdatedAt: number;
 }
 
+/** Shows. */
+export interface ShowsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  ShowType: string;
+  Performer: string | null;
+  VenueID: number | null;
+  StartsAt: number | null;
+  EndsOn: string | null;
+  Status: string;
+  TicketPrice: number | null;
+  Seats: string | null;
+  TicketURL: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Skills. e.g. Python under Programming. */
 export interface SkillsRow {
   ID: number;
@@ -4095,6 +4312,27 @@ export interface SleepLogRow {
   SleepEnd: number;
   /** 1–5. */
   Quality: number | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Specials. */
+export interface SpecialsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  ComedianName: string | null;
+  ReleaseYear: number | null;
+  WhereToWatch: string | null;
+  WatchURL: string | null;
+  Status: string;
+  Rating: number | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -4733,6 +4971,28 @@ export interface VehiclesRow {
   UpdatedAt: number;
 }
 
+/** Venues. */
+export interface VenuesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  VenueType: string;
+  PlaceName: string | null;
+  Address: string | null;
+  Phone: string | null;
+  WebsiteURL: string | null;
+  CalendarURL: string | null;
+  IsFavorite: number;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** VideoDetails. */
 export interface VideoDetailsRow {
   PostID: number;
@@ -5057,6 +5317,7 @@ export interface Tables {
   Certifications: CertificationsRow;
   CollectibleItems: CollectibleItemsRow;
   Collections: CollectionsRow;
+  CommunityGroups: CommunityGroupsRow;
   Conflicts: ConflictsRow;
   Contacts: ContactsRow;
   CopingTools: CopingToolsRow;
@@ -5064,6 +5325,7 @@ export interface Tables {
   Courses: CoursesRow;
   CourtCases: CourtCasesRow;
   CoverLetters: CoverLettersRow;
+  Creators: CreatorsRow;
   CreditDisputes: CreditDisputesRow;
   CreditFreezes: CreditFreezesRow;
   CreditReports: CreditReportsRow;
@@ -5106,6 +5368,8 @@ export interface Tables {
   HighlightCards: HighlightCardsRow;
   HighlightTags: HighlightTagsRow;
   Highlights: HighlightsRow;
+  HistoricPlaces: HistoricPlacesRow;
+  HistoryNotes: HistoryNotesRow;
   Homes: HomesRow;
   Imports: ImportsRow;
   IncomeSources: IncomeSourcesRow;
@@ -5135,6 +5399,9 @@ export interface Tables {
   ListItems: ListItemsRow;
   Lists: ListsRow;
   LoanTerms: LoanTermsRow;
+  LocalEvents: LocalEventsRow;
+  LocalRules: LocalRulesRow;
+  LocalServices: LocalServicesRow;
   Logs: LogsRow;
   MaintenanceLogs: MaintenanceLogsRow;
   MaintenanceSchedules: MaintenanceSchedulesRow;
@@ -5156,6 +5423,7 @@ export interface Tables {
   PantryItems: PantryItemsRow;
   PayStubs: PayStubsRow;
   People: PeopleRow;
+  Permits: PermitsRow;
   PersonCertifications: PersonCertificationsRow;
   PersonCourses: PersonCoursesRow;
   PersonDocuments: PersonDocumentsRow;
@@ -5186,6 +5454,7 @@ export interface Tables {
   ProjectOptions: ProjectOptionsRow;
   ProjectTrips: ProjectTripsRow;
   Projects: ProjectsRow;
+  RadioStations: RadioStationsRow;
   Recalls: RecallsRow;
   RecipeIngredients: RecipeIngredientsRow;
   Recipes: RecipesRow;
@@ -5206,8 +5475,10 @@ export interface Tables {
   Settings: SettingsRow;
   ShoppingListItems: ShoppingListItemsRow;
   ShoppingLists: ShoppingListsRow;
+  Shows: ShowsRow;
   Skills: SkillsRow;
   SleepLog: SleepLogRow;
+  Specials: SpecialsRow;
   Subjects: SubjectsRow;
   SyncApplied: SyncAppliedRow;
   SyncClock: SyncClockRow;
@@ -5247,6 +5518,7 @@ export interface Tables {
   VehicleModels: VehicleModelsRow;
   VehicleRegistrations: VehicleRegistrationsRow;
   Vehicles: VehiclesRow;
+  Venues: VenuesRow;
   VideoDetails: VideoDetailsRow;
   WatchHits: WatchHitsRow;
   Watches: WatchesRow;

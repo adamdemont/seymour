@@ -41,7 +41,6 @@ const FollowingScreen = lazyScreen(() => import('./screens/Following.jsx').then(
 const FollowScreen = lazyScreen(() => import('./screens/Follow.jsx').then((m) => m.FollowScreen));
 const NeedsAttentionScreen = lazyScreen(() => import('./screens/NeedsAttention.jsx').then((m) => m.NeedsAttentionScreen));
 const DocumentsScreen = lazyScreen(() => import('./screens/Documents.jsx').then((m) => m.DocumentsScreen), ['documents']);
-const WatchlistScreen = lazyScreen(() => import('./screens/Watchlist.jsx').then((m) => m.WatchlistScreen), ['watchlist']);
 const CollectionsScreen = lazyScreen(() => import('./records/collections.jsx').then((m) => m.CollectionsScreen), ['collections']);
 const SetupScreen = lazyScreen(() => import('./screens/Setup.jsx').then((m) => m.SetupScreen), ['weather', 'starters']);
 const PlacesScreen = lazyScreen(() => import('./screens/Places.jsx').then((m) => m.PlacesScreen), ['weather', 'civic']);
@@ -66,6 +65,15 @@ const GamesScreen = lazyScreen(() => import('./records/games.jsx').then((m) => m
 const MusicScreen = lazyScreen(() => import('./records/music.jsx').then((m) => m.MusicScreen), ['music']);
 const TripsScreen = lazyScreen(() => import('./records/trips.jsx').then((m) => m.TripsScreen), ['trips']);
 const FlightsScreen = lazyScreen(() => import('./records/flights.jsx').then((m) => m.FlightsScreen), ['flights']);
+const AttractionsScreen = lazyScreen(() => import('./records/attractions.jsx').then((m) => m.AttractionsScreen), ['attractions']);
+const HeritageScreen = lazyScreen(() => import('./records/heritage.jsx').then((m) => m.HeritageScreen), ['heritage']);
+const LocalsScreen = lazyScreen(() => import('./records/locals.jsx').then((m) => m.LocalsScreen), ['locals']);
+const RegulationsScreen = lazyScreen(() => import('./records/regulations.jsx').then((m) => m.RegulationsScreen), ['regulations']);
+const TheaterScreen = lazyScreen(() => import('./records/theater.jsx').then((m) => m.TheaterScreen), ['theater']);
+const TelevisionScreen = lazyScreen(() => import('./records/television.jsx').then((m) => m.TelevisionScreen), ['television']);
+const StandupScreen = lazyScreen(() => import('./records/standup.jsx').then((m) => m.StandupScreen), ['standup']);
+const RadioScreen = lazyScreen(() => import('./records/radio.jsx').then((m) => m.RadioScreen), ['radio']);
+const MoviesScreen = lazyScreen(() => import('./records/movies.jsx').then((m) => m.MoviesScreen), ['movies']);
 const KnowledgeScreen = lazyScreen(() => import('./records/knowledge.jsx').then((m) => m.KnowledgeScreen), ['knowledge']);
 const ElectionsScreen = lazyScreen(() => import('./records/elections.jsx').then((m) => m.ElectionsScreen), ['elections']);
 const LawsScreen = lazyScreen(() => import('./records/laws.jsx').then((m) => m.LawsScreen), ['laws']);
@@ -364,7 +372,6 @@ function Screen() {
     case 'contacts': return <ContactsScreen />;
     case 'bills': return <BillsScreen />;
     case 'vehicles': return <VehiclesScreen />;
-    case 'watchlist': return <WatchlistScreen />;
     case 'recalls': return <RecallsScreen />;
     case 'civic': return <CivicScreen />;
     case 'updates': return <UpdatesScreen />;
@@ -389,6 +396,15 @@ function Screen() {
     case 'laws': return <LawsScreen />;
     case 'elections': return <ElectionsScreen />;
     case 'knowledge': return <KnowledgeScreen />;
+    case 'movies': return <MoviesScreen />;
+    case 'radio': return <RadioScreen />;
+    case 'standup': return <StandupScreen />;
+    case 'television': return <TelevisionScreen />;
+    case 'theater': return <TheaterScreen />;
+    case 'regulations': return <RegulationsScreen />;
+    case 'locals': return <LocalsScreen />;
+    case 'heritage': return <HeritageScreen />;
+    case 'attractions': return <AttractionsScreen />;
     case 'flights': return <FlightsScreen />;
     case 'trips': return <TripsScreen />;
     case 'music': return <MusicScreen />;

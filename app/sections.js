@@ -23,7 +23,6 @@ export const SECTIONS = [
   { id: 'contacts', key: 'n' },
   { id: 'bills', key: 'm' },
   { id: 'vehicles', key: 'c' },
-  { id: 'watchlist', key: 'z' },
   // Every letter has a section now: later modules have no g-then-letter key and are found through Go anywhere.
   { id: 'recalls', key: '' },
   { id: 'civic', key: '' },
@@ -70,6 +69,15 @@ export const SECTIONS = [
   { id: 'laws', key: '' },
   { id: 'elections', key: '' },
   { id: 'knowledge', key: '' },
+  { id: 'movies', key: '' },
+  { id: 'radio', key: '' },
+  { id: 'standup', key: '' },
+  { id: 'television', key: '' },
+  { id: 'theater', key: '' },
+  { id: 'regulations', key: '' },
+  { id: 'locals', key: '' },
+  { id: 'heritage', key: '' },
+  { id: 'attractions', key: '' },
   { id: 'articles', key: 'a', content: true, v2: 'Articles' },
   { id: 'events', key: 'e', content: true, v2: 'Events' },
   { id: 'forums', key: 'f', content: true, v2: 'Forums' },
@@ -103,7 +111,7 @@ export function moved(/** @type {string[]} */ order, /** @type {string} */ id, /
  * Runbook, decided November 29): every one but Home, Search, Saved and Settings, which the
  * rest lean on. Off means hidden and quiet; what's in it is kept until you delete it.
  */
-export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'watchlist', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', 'credit', 'freestuff', 'income', 'liabilities', 'nutrition', 'sides', 'snacks', 'beverages', 'dental', 'hygiene', 'mental', 'institutions', 'laws', 'elections', 'knowledge', ...CONTENT];
+export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', 'credit', 'freestuff', 'income', 'liabilities', 'nutrition', 'sides', 'snacks', 'beverages', 'dental', 'hygiene', 'mental', 'institutions', 'laws', 'elections', 'knowledge', 'movies', 'radio', 'standup', 'television', 'theater', 'regulations', 'locals', 'heritage', 'attractions', ...CONTENT];
 
 /**
  * Sections that start off and are turned on. None since December 16: every module is on in a
@@ -136,7 +144,6 @@ export function sectionOfScreen(screen, params) {
   if (screen === 'contacts') return 'contacts';
   if (screen === 'bills') return 'bills';
   if (screen === 'vehicles') return 'vehicles';
-  if (screen === 'watchlist') return 'watchlist';
   if (screen === 'recalls') return 'recalls';
   if (screen === 'civic') return 'civic';
   if (screen === 'updates') return 'updates';
@@ -182,6 +189,15 @@ export function sectionOfScreen(screen, params) {
   if (screen === 'laws') return 'laws';
   if (screen === 'elections') return 'elections';
   if (screen === 'knowledge') return 'knowledge';
+  if (screen === 'movies') return 'movies';
+  if (screen === 'radio') return 'radio';
+  if (screen === 'standup') return 'standup';
+  if (screen === 'television') return 'television';
+  if (screen === 'theater') return 'theater';
+  if (screen === 'regulations') return 'regulations';
+  if (screen === 'locals') return 'locals';
+  if (screen === 'heritage') return 'heritage';
+  if (screen === 'attractions') return 'attractions';
   if (screen === 'podcastShows' || screen === 'podcastDownloads') return 'podcasts';
   if (screen === 'eventCalendars') return 'events';
   return null;

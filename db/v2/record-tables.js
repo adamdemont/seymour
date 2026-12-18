@@ -408,4 +408,40 @@ export const TABLES = {
   Datasets: { name: 'Name', fields: {
     Name: T(300, { required: true }), Publisher: T(200), Topic: C(['Money', 'Jobs', 'Health', 'Education', 'Housing', 'Transportation', 'Environment', 'Weather and climate', 'Government', 'Public safety', 'Population', 'Science', 'Other'], { required: true }), Format: C(['Spreadsheet', 'CSV', 'JSON', 'API', 'Map', 'Dashboard', 'PDF', 'Other']), UpdateFrequency: C(['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Yearly', 'Every few years', 'Once']), License: T(120), DataURL: U, LastCheckedOn: D, Notes: L(2000),
   } },
+  Venues: { name: 'Name', fields: {
+    Name: T(200, { required: true }), VenueType: C(['Cinema', 'Drive-in', 'Comedy club', 'Theater', 'Concert hall', 'Amphitheater', 'Arena', 'Stadium', 'Club or bar', 'Other'], { required: true }), PlaceName: T(200), Address: T(300), Phone: T(40), WebsiteURL: U, CalendarURL: U, IsFavorite: B, Notes: L(1000),
+  } },
+  Creators: { name: 'Name', fields: {
+    Name: T(200, { required: true }), Role: C(['Actor', 'Director', 'Writer', 'Composer', 'Studio', 'Network', 'Comedian', 'Host', 'Playwright', 'Theater company', 'Musician', 'Other'], { required: true }), KnownFor: T(300), WebsiteURL: U, Notes: L(1000),
+  } },
+  RadioStations: { name: 'Name', fields: {
+    Name: T(200, { required: true }), CallSign: T(12), Band: C(['FM', 'AM', 'HD Radio', 'Online', 'Satellite', 'NOAA Weather Radio', 'Shortwave'], { required: true }), Frequency: T(20), PlaceName: T(200), Genre: T(80), StreamURL: U, WebsiteURL: U, IsFavorite: B, Notes: L(1000),
+  } },
+  Shows: { name: 'Name', fields: {
+    Name: T(300, { required: true }), ShowType: C(['Comedy show', 'Open mic', 'Play', 'Musical', 'Opera', 'Dance', 'Concert', 'Festival', 'Film screening', 'Other'], { required: true }), Performer: T(200), VenueID: R('Venues'), StartsAt: DT, EndsOn: D, Status: C(['Want to go', 'Have tickets', 'Went', 'Skipped'], { required: true }), TicketPrice: M, Seats: T(80), TicketURL: U, Notes: L(1000),
+  } },
+  Specials: { name: 'Name', fields: {
+    Name: T(300, { required: true }), ComedianName: T(200), ReleaseYear: W(1900, 2100), WhereToWatch: T(120), WatchURL: U, Status: C(['Want to watch', 'Watched'], { required: true }), Rating: W(1, 5), Notes: L(1000),
+  } },
+  LocalRules: { name: 'Name', fields: {
+    Name: T(300, { required: true }), Topic: C(['Trash and recycling', 'Water use', 'Burning', 'Parking', 'Noise', 'Pets', 'Yard and trees', 'Zoning', 'Building', 'Storms', 'Renting', 'Business', 'Other'], { required: true }), Level: C(['HOA', 'City', 'County', 'State', 'Landlord', 'Other'], { required: true }), PlaceName: T(200), Summary: L(2000), Penalty: T(200), SourceURL: U, CheckedOn: D,
+  } },
+  Permits: { name: 'Name', fields: {
+    Name: T(200, { required: true }), PermitType: C(['Building', 'Electrical', 'Plumbing', 'Fence', 'Tree removal', 'Pool', 'Roof', 'Business license', 'Home business', 'Parking', 'Burn', 'Event', 'Pet license', 'Fishing or hunting', 'Other'], { required: true }), Issuer: T(200), PermitNumber: T(60), Status: C(['Need to apply', 'Applied', 'Approved', 'Expired', 'Denied'], { required: true }), AppliedOn: D, ExpiresOn: D, Fee: M, InfoURL: U, Notes: L(1000),
+  } },
+  LocalServices: { name: 'Name', fields: {
+    Name: T(200, { required: true }), ServiceType: C(['Plumber', 'Electrician', 'Heating and air', 'Handyman', 'Mechanic', 'Lawn and garden', 'Pest control', 'Cleaner', 'Roofer', 'Locksmith', 'Appliance repair', 'Barber or salon', 'Pet sitter', 'Babysitter', 'Tutor', 'Mover', 'Other'], { required: true }), ContactName: T(120), Phone: T(40), WebsiteURL: U, PlaceName: T(200), LastUsedOn: D, Rating: W(1, 5), LicenseChecked: B, Notes: L(1000),
+  } },
+  CommunityGroups: { name: 'Name', fields: {
+    Name: T(200, { required: true }), GroupType: C(['Neighborhood association', 'Food bank or pantry', 'Mutual aid', 'Place of worship', 'Club', 'Volunteer group', 'Support group', 'Community center', 'Library', 'Other'], { required: true }), PlaceName: T(200), MeetsWhen: T(200), Phone: T(40), WebsiteURL: U, IsMember: B, Notes: L(1000),
+  } },
+  HistoricPlaces: { name: 'Name', fields: {
+    Name: T(300, { required: true }), SiteType: C(['Historic site', 'Historic home', 'Historic district', 'Landmark', 'Monument', 'Battlefield', 'Cemetery', 'Archaeological site', 'Historical marker', 'Other'], { required: true }), PlaceName: T(200), Period: T(80), RegisterNumber: T(20), Status: C(['Want to visit', 'Visited'], { required: true }), VisitedDate: P, WebsiteURL: U, Story: L(4000),
+  } },
+  HistoryNotes: { name: 'Title', fields: {
+    Title: T(300, { required: true }), PlaceName: T(200), Period: T(80), Story: L(8000), SourceName: T(200), SourceURL: U,
+  } },
+  LocalEvents: { name: 'Name', fields: {
+    Name: T(300, { required: true }), EventType: C(['Festival', 'Fair', 'Market', 'Parade', 'Concert', 'Sports', 'Community meeting', 'Class', 'Volunteering', 'Holiday', 'Other'], { required: true }), PlaceName: T(200), StartsAt: { ...DT, required: true }, EndsOn: D, Cost: C(['Free', 'Paid']), Price: M, Status: C(['Interested', 'Going', 'Went', 'Skipped'], { required: true }), InfoURL: U, Notes: L(1000),
+  } },
 };

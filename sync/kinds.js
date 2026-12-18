@@ -47,6 +47,18 @@ const TABLES = {
   LibraryCards: 'tasks',
   LibraryLoans: 'tasks',
   Datasets: 'tasks',
+  Venues: 'tasks',
+  Creators: 'tasks',
+  RadioStations: 'tasks',
+  Shows: 'tasks',
+  Specials: 'tasks',
+  LocalRules: 'tasks',
+  Permits: 'tasks',
+  LocalServices: 'tasks',
+  CommunityGroups: 'tasks',
+  HistoricPlaces: 'tasks',
+  HistoryNotes: 'tasks',
+  LocalEvents: 'tasks',
   UpNext: 'reading',
 };
 /** Your reading: what's read, played or watched, favorites and Done, and where you are. */

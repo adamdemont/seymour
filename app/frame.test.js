@@ -804,8 +804,8 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
   assert.equal(new URL(page.url()).pathname, '/home');
   assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
     // The spine, then the 11 groups A to Z (Round 3, December 17), each with its modules in the order Adam gave them.
-    ['home', 'changed', 'search', 'follow', 'resume', 'network', 'jobs', 'schools', 'courses', 'knowledge', 'games', 'books', 'watchlist', 'music', 'podcasts', 'sports', 'budget', 'credit', 'bills', 'freestuff', 'income', 'insurance', 'investments', 'liabilities', 'products', 'taxes',
-      'restaurants', 'groceries', 'nutrition', 'meals', 'sides', 'snacks', 'beverages', 'civic', 'institutions', 'elections', 'laws', 'documents', 'dental', 'fitness', 'hygiene', 'medical', 'mental', 'pets', 'trips', 'places', 'weather', 'garden',
+    ['home', 'changed', 'search', 'follow', 'resume', 'network', 'jobs', 'schools', 'courses', 'knowledge', 'games', 'books', 'movies', 'music', 'podcasts', 'radio', 'sports', 'standup', 'television', 'theater', 'budget', 'credit', 'bills', 'freestuff', 'income', 'insurance', 'investments', 'liabilities', 'products', 'taxes',
+      'restaurants', 'groceries', 'nutrition', 'meals', 'sides', 'snacks', 'beverages', 'civic', 'institutions', 'elections', 'laws', 'documents', 'dental', 'fitness', 'hygiene', 'medical', 'mental', 'pets', 'trips', 'places', 'weather', 'regulations', 'locals', 'heritage', 'attractions', 'garden',
       'feeds', 'events', 'contacts', 'goals', 'journal', 'lists', 'notebook', 'tasks', 'devices', 'updates', 'websites', 'modules', 'settings']);
   assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
     ['CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'LOCAL', 'NATURE', 'PERSONAL', 'TECHNOLOGY']);
@@ -918,15 +918,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 55 of 55 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 63 of 63 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^55 of 55 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 55);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^63 of 63 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 63);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Feeds']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^54 of 55 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^62 of 63 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').check();
@@ -4597,21 +4597,20 @@ test('Vehicles (December 15): off until turned on; a car with mileage and an oil
   assert.deepEqual(errors, []);
 });
 
-test('Watchlist (December 15): off until turned on; a show from TVmaze picks up after the last episode watched, Watched moves on (Undo puts it back); a movie from Wikidata comes out in Upcoming', { skip, timeout: 120_000 }, async () => {
-  const { page, errors } = await open('/watchlist');
+test('Movies and Television (December 15; split December 17): a show from TVmaze picks up after the last episode watched, Watched moves on (Undo puts it back); a movie from Wikidata comes out in Coming out; the old Watchlist address opens Movies', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/television');
   // Every module is on from the start (December 16).
-  await page.waitForSelector('.fr-panel a[data-section="watchlist"]');
-  await page.waitForSelector('.fr-empty:has-text("Nothing on your watchlist yet")');
-  await page.getByRole('button', { name: 'Add a movie or series' }).first().click();
-  let form = page.getByRole('dialog', { name: 'Add a movie or series' });
-  await form.getByLabel('Movie or series name').fill('lighthouse keepers');
+  await page.waitForSelector('.fr-panel a[data-section="television"]');
+  await page.waitForSelector('.fr-empty:has-text("No shows yet")');
+  await page.locator('.fr-head').getByRole('button', { name: 'Add a show' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a show' });
+  await form.getByLabel('Series name').fill('lighthouse keepers');
   await form.getByRole('button', { name: 'Search' }).click();
   await form.locator('.fr-watch__result:has-text("The Lighthouse Keepers")').getByRole('button', { name: 'Add' }).click();
   await form.getByLabel('Status').selectOption({ label: 'Watching' });
   await form.getByLabel('Last episode you watched').selectOption({ label: 'S2 E1 · Northbound' });
   await form.getByLabel('Where you watch it (optional)').fill('PBS Passport');
   await form.getByRole('button', { name: 'Add it' }).click();
-  await page.locator('.fr-modtabs a', { hasText: 'Television' }).click();
   const card = page.locator('.fr-watch__card:has-text("The Lighthouse Keepers")');
   await card.filter({ hasText: 'Watching · PBS Passport' }).waitFor();
   await card.filter({ hasText: 'Season 2: 1 of 3 watched' }).waitFor();
@@ -4621,25 +4620,33 @@ test('Watchlist (December 15): off until turned on; a show from TVmaze picks up 
   await card.filter({ hasText: /Next: S2 E3, / }).waitFor();
   await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
   await card.filter({ hasText: 'Season 2: 1 of 3 watched' }).waitFor();
-  await page.getByRole('button', { name: 'Add a movie or series' }).first().click();
-  form = page.getByRole('dialog', { name: 'Add a movie or series' });
-  await form.getByLabel('Movie or series name').fill('quiet water');
+  await page.getByText('1 show.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'New episodes' }).click();
+  await page.locator('.fr-watch__coming', { hasText: 'The Lighthouse Keepers, S2 E3 Fog Signal' }).waitFor();
+  // A movie, on Movies; a show isn't offered there.
+  await page.locator('.fr-panel a[data-section="movies"]').click();
+  await page.waitForSelector('.fr-empty:has-text("No movies yet")');
+  await page.locator('.fr-head').getByRole('button', { name: 'Add a movie' }).click();
+  form = page.getByRole('dialog', { name: 'Add a movie' });
+  await form.getByLabel('Movie name').fill('quiet water');
   await form.getByRole('button', { name: 'Search' }).click();
   await form.locator('.fr-watch__result:has-text("Quiet Water")').getByRole('button', { name: 'Add' }).click();
   await form.getByRole('button', { name: 'Add it' }).click();
-  await page.locator('.fr-modtabs a', { hasText: 'Movies' }).click();
   await page.locator('.fr-watch__card:has-text("Quiet Water")').filter({ hasText: /Want to watch · 1 h 44 min/ }).filter({ hasText: /Comes out .* \(US\)/ }).waitFor();
-  await page.locator('.fr-modtabs a', { hasText: 'Upcoming' }).click();
+  assert.equal(await page.locator('.fr-watch__card:has-text("The Lighthouse Keepers")').count(), 0, 'shows stay on Television');
+  await page.locator('.fr-modtabs a', { hasText: 'Coming out' }).click();
   await page.locator('.fr-watch__coming', { hasText: 'Quiet Water comes out' }).waitFor();
-  await page.locator('.fr-watch__coming', { hasText: 'The Lighthouse Keepers, S2 E3 Fog Signal' }).waitFor();
-  await page.getByText('1 series in progress, 1 movie to see, 1 new this week.').waitFor();
+  assert.equal(await page.locator('.fr-watch__coming', { hasText: 'Lighthouse' }).count(), 0);
+  // Watchlist's old address opens Movies.
+  await page.evaluate(() => { history.pushState(null, '', '/watchlist/television'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-watch__card:has-text("Quiet Water")').waitFor();
   assert.deepEqual(errors, []);
 });
 
-test('Watchlist import (December 16): an IMDb watchlist file (rated ones seen) and a Letterboxd diary brought in, with their own stars and days; one not found; again, only what\'s new; Undo', { skip, timeout: 120_000 }, async () => {
-  const { page, errors } = await open('/watchlist', { bypassCSP: true }); // bypassed only so axe can run
+test('Movies import (December 16): an IMDb watchlist file (rated ones seen) and a Letterboxd diary brought in, with their own stars and days; one not found; again, only what\'s new; Undo', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/movies', { bypassCSP: true }); // bypassed only so axe can run
   site.findAsked = [];
-  await page.waitForSelector('.fr-empty:has-text("Nothing on your watchlist yet")');
+  await page.waitForSelector('.fr-empty:has-text("No movies yet")');
   await page.locator('.fr-empty').getByRole('button', { name: 'Bring in IMDb or Letterboxd' }).click();
   let form = page.getByRole('dialog', { name: 'Bring in IMDb or Letterboxd' });
   const imdb = 'Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime (mins),Year\n'
@@ -4651,11 +4658,11 @@ test('Watchlist import (December 16): an IMDb watchlist file (rated ones seen) a
   await form.getByText('3 titles from IMDb.').waitFor();
   await form.getByText('To bring in: 2 seen, 1 to watch.').waitFor();
   await form.getByText('1 row isn’t a movie or series, so it’s left out.').waitFor();
-  assert.deepEqual(await axeFinds(page, 'Watchlist, Bring in IMDb or Letterboxd'), []);
+  assert.deepEqual(await axeFinds(page, 'Movies, Bring in IMDb or Letterboxd'), []);
   assert.equal(site.findAsked.length, 0, 'nothing is sent until you say so');
   await form.getByRole('button', { name: 'Bring in 3 titles' }).click();
   await form.getByText('Added 2 titles.').waitFor({ timeout: 20_000 });
-  await form.getByText('Couldn’t find 1. Add it by name with Add a movie or series.').waitFor();
+  await form.getByText('Couldn’t find 1. Add it by name with Add a movie or Add a show.').waitFor();
   await form.getByText('Lost Reel (1999)').waitFor();
   assert.deepEqual(site.findAsked, ['imdb=tt0000007&kind=tv', 'imdb=tt0000603&kind=movie', 'imdb=tt0000999&kind=movie'], 'only ids go out');
   await form.getByRole('button', { name: 'Done' }).click();
@@ -4664,7 +4671,7 @@ test('Watchlist import (December 16): an IMDb watchlist file (rated ones seen) a
   let got = Object.fromEntries((await rows()).map((r) => [r.name, [r.status, r.rating, r.finished]]));
   assert.deepEqual(got, { 'The Lighthouse Keepers': ['Completed', 8, null], 'Quiet Water': ['Want To', null, null] }, 'IMDb\'s stars kept; the day rated isn\'t made the day watched');
   // The same file again: only what's new.
-  await page.getByRole('button', { name: 'Import' }).click();
+  await page.locator('.fr-head').getByRole('button', { name: 'Import' }).click();
   form = page.getByRole('dialog', { name: 'Bring in IMDb or Letterboxd' });
   await form.getByLabel(/^Your export/).setInputFiles({ name: 'WATCHLIST.csv', mimeType: 'text/csv', buffer: Buffer.from(imdb) });
   await form.getByText('2 are on your watchlist already.').waitFor();
@@ -10875,7 +10882,7 @@ test('Security: every main screen runs under the content security policy and Tru
   assert.ok(await page.evaluate(() => Boolean(/** @type {any} */ (window).trustedTypes?.getPolicyNames?.().length ?? true)), 'Trusted Types are in force');
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/recalls', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/movies', '/television', '/recalls', '/recalls', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/settings/about', '/bring'];
   for (const path of paths) {
     await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
@@ -11168,7 +11175,7 @@ test('Courses, Textbooks (Round 2, December 16): a rented book found on Open Lib
 
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/feeds', '/feeds/sources', '/follow', '/modules', '/sports', '/places', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/watchlist', '/recalls', '/civic', '/updates', '/jobs', '/resume', '/schools', '/courses', '/courses/find', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/restaurants', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/feeds', '/feeds/sources', '/follow', '/modules', '/sports', '/places', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/movies', '/recalls', '/civic', '/updates', '/jobs', '/resume', '/schools', '/courses', '/courses/find', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/restaurants', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -11618,7 +11625,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/watchlist', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/restaurants', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/movies', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/restaurants', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];
@@ -13565,7 +13572,8 @@ for (const m of ROUND3) test('Round 3 modules (December 17): ' + m.title + ', a 
       assert.deepEqual(await axeFinds(page, `${m.title}, ${tab.label}`), []);
       continue;
     }
-    await page.locator('.fr-empty').getByRole('button', { name: tab.add }).click();
+    // The page's one Add (a tab can already show a row another tab made, such as a club named on a show).
+    await page.locator('.fr-head [data-add]').filter({ hasText: tab.add }).click();
     const form = page.getByRole('dialog', { name: tab.add });
     for (const f of tab.fields) {
       const field = f.kind === 'check' ? null : form.locator('.fr-formfield').filter({ has: page.locator('.fr-label', { hasText: new RegExp('^' + esc(f.label) + '$') }) }).locator('input, select, textarea').first();
@@ -13576,8 +13584,10 @@ for (const m of ROUND3) test('Round 3 modules (December 17): ' + m.title + ', a 
     await form.getByRole('button', { name: tab.add }).click();
     await form.waitFor({ state: 'hidden' });
     await page.locator('.fr-records__card').first().waitFor();
-    const rows = await lib(tab.query);
-    assert.equal(rows.length, 1, `${m.id} ${tab.id}: one row`);
+    // The row just added: the newest (another tab may have made one here first, such as a club named on a show).
+    const all = /** @type {any[]} */ (await lib(tab.query));
+    const rows = [all.reduce((a, b) => (b.CreatedAt > a.CreatedAt ? b : a), all[0])];
+    assert.equal(all.filter((r) => r.CreatedAt === rows[0].CreatedAt).length, 1, `${m.id} ${tab.id}: one row added`);
     for (const f of tab.fields) {
       if (f.nocheck) continue; // another module's field, which keeps it its own way (a person's key)
       if (f.kind === 'datetime') { assert.equal(typeof rows[0][f.col], 'number', `${m.id} ${tab.id} ${f.col}`); continue; }

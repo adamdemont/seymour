@@ -101,8 +101,9 @@ import { when as partialWhen } from './partial-dates.js';
  *   noTable?: boolean, addable?: boolean, icon?: string, tools?: TabTool[],
  *   toForm?: (row: any) => { [col: string]: any }, meter?: (r: any) => { value: number, max: number, tone?: 'bad' | 'warn' | 'ok' | null, label: string } | null,
  *   lookup?: Lookup, keyOf?: (v: { [col: string]: any }, picks: { [query: string]: { key: string, name: string }[] }) => string | null,
- *   view?: (rows: any[], all: { [tab: string]: any[] }) => import('preact').ComponentChildren,
+ *   view?: (rows: any[], all: { [tab: string]: any[] }, shownAs: string) => import('preact').ComponentChildren,
  *   count?: (rows: any[]) => number | null, addTo?: string, always?: boolean,
+ *   headAdd?: { label: string, open: () => void }, headImport?: { label: string, open: () => void }, tableView?: boolean,
  *   chips?: { id: string, test: (r: any) => boolean }[], links?: (r: any) => ({ href: string, text: string, icon?: string } | null | false | undefined)[], noImport?: boolean,
  *   head?: (rows: any[], all: { [tab: string]: any[] }) => import('preact').ComponentChildren,
  * }} RecordTab
@@ -113,7 +114,9 @@ import { when as partialWhen } from './partial-dates.js';
  * view: a tab that sums up the module's rows (Authors, Trends, Spending, Deadlines) instead of
  * listing them as cards; it has no Table, count says what its tab's number counts (authors, not
  * books), addTo names the tab whose Add its button opens (Add a book, from Authors), and always
- * shows it with no rows of its own (Deadlines are worked out, not kept).
+ * shows it with no rows of its own (Deadlines are worked out, not kept). A view that is a whole
+ * list of its own (Movies, from Watchlist's screen) names its page's Add and Import (headAdd,
+ * headImport: word keys and what they open) and, with tableView, gets the List and Table switch.
  * toForm: a row's values as its form shows them, where they differ from what's stored (an amount
  * spent, shown without the minus a bank file gives it). meter: how far along a row is, as a bar
  * with its words (spent of a month's plan). lookup: a search of a free public catalog, from this
@@ -199,7 +202,7 @@ export function RecordsScreen({ m }) {
     const to = m.tabs.find((x) => x.id === o.tab) ?? tab;
     setForm({ tab: to, row: o.row ? all[to.id].find((r) => r.key === o.row) ?? null : null, prefill: o.values });
   };
-  const canTable = !tab.noTable && !tab.view && rows.length > 0;
+  const canTable = (!tab.noTable && !tab.view && rows.length > 0) || Boolean(tab.tableView && rows.length > 0);
   // A tab you don't add to (Past, Gone, a view) still has the page's Add: its module's first table you do (Round 2: one Add on every page).
   const addTab = (tab.addTo && m.tabs.find((x) => x.id === tab.addTo)) || (tab.addable === false || tab.view ? m.tabs.find((x) => x.addable !== false && !x.view && !x.addTo) : null) || tab;
   const addable = addTab.addable !== false;
@@ -208,16 +211,17 @@ export function RecordsScreen({ m }) {
   return (
     <div class={`fr-screen fr-resume fr-g-${m.group}`}>
       <ScreenHead title={t(`frame.section.${m.id}`)} sub={m.sub(all)}
-        actions={canImport && (
+        actions={(canImport || tab.headImport) && (
           <>
-            <button type="button" class="fr-btn" onClick={() => setImporting(tab)}><Icon name="upload" />{t('frame.records.import')}</button>
-            {rows.length > 0 && <button type="button" class="fr-btn" onClick={() => {
+            {tab.headImport && <button type="button" class="fr-btn" onClick={tab.headImport.open}><Icon name="upload" />{t(tab.headImport.label)}</button>}
+            {canImport && <button type="button" class="fr-btn" onClick={() => setImporting(tab)}><Icon name="upload" />{t('frame.records.import')}</button>}
+            {canImport && rows.length > 0 && <button type="button" class="fr-btn" onClick={() => {
               const d = new Date();
               download(`seymour-${m.id}-${tab.id}-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.csv`, csvOfRows(m, tab, rows, picks), 'text/csv');
             }}><Icon name="download" />{t('frame.records.export')}</button>}
           </>
         )}
-        add={addable ? { label: t(`frame.${m.id}.add.${addTab.id}`), onClick: () => setForm({ tab: addTab, row: null }) } : null} />
+        add={tab.headAdd ? { label: t(tab.headAdd.label), onClick: tab.headAdd.open } : addable ? { label: t(`frame.${m.id}.add.${addTab.id}`), onClick: () => setForm({ tab: addTab, row: null }) } : null} />
       <ModuleTabs base={`/${m.id}`} module={m.about ?? m.id} label={t(`frame.section.${m.id}`)} current={tab.id}
         tabs={[...m.tabs.map((x) => ({ id: x.id, label: t(`frame.${m.id}.tab.${x.id}`), n: x.count ? x.count(all[x.id]) ?? undefined : all[x.id].length })), ...(m.links ?? []).map((l) => ({ id: l.id, label: t(`frame.${m.id}.tab.${l.id}`), to: l.to }))]}
         view={canTable ? { value: view, onChange: setView } : undefined} />
@@ -264,8 +268,8 @@ export function RecordsScreen({ m }) {
           )}
         </Empty>
       )}
-      {rows.length > 0 && canTable && view === 'table' && <RecordTable m={m} tab={tab} rows={page} picks={picks} />}
-      {has && tab.view && tab.view(rows, all)}
+      {rows.length > 0 && canTable && !tab.view && view === 'table' && <RecordTable m={m} tab={tab} rows={page} picks={picks} />}
+      {has && tab.view && tab.view(rows, all, view)}
       {rows.length > 0 && !tab.view && !(canTable && view === 'table') && (
         <ul class="fr-resume__list">{page.map((r) => <RecordCard key={r.key} m={m} tab={tab} r={r} onEdit={() => setForm({ tab, row: r })} onOpen={openForm} />)}</ul>
       )}

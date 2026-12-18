@@ -458,6 +458,18 @@ export const QUERIES = {
         UNION ALL SELECT 'Appliances', Key, ApplianceType, NULL, TrashedAt, 0 FROM Appliances WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Belongings', Key, Name, NULL, TrashedAt, 0 FROM Belongings WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Pets', Key, Name, NULL, TrashedAt, 0 FROM Pets WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'LocalEvents', Key, Name, NULL, TrashedAt, 0 FROM LocalEvents WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'HistoryNotes', Key, Title, NULL, TrashedAt, 0 FROM HistoryNotes WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'HistoricPlaces', Key, Name, NULL, TrashedAt, 0 FROM HistoricPlaces WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CommunityGroups', Key, Name, NULL, TrashedAt, 0 FROM CommunityGroups WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'LocalServices', Key, Name, NULL, TrashedAt, 0 FROM LocalServices WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Permits', Key, Name, NULL, TrashedAt, 0 FROM Permits WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'LocalRules', Key, Name, NULL, TrashedAt, 0 FROM LocalRules WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Specials', Key, Name, NULL, TrashedAt, 0 FROM Specials WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Shows', Key, Name, NULL, TrashedAt, 0 FROM Shows WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'RadioStations', Key, Name, NULL, TrashedAt, 0 FROM RadioStations WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Creators', Key, Name, NULL, TrashedAt, 0 FROM Creators WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Venues', Key, Name, NULL, TrashedAt, 0 FROM Venues WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Datasets', Key, Name, NULL, TrashedAt, 0 FROM Datasets WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'LibraryLoans', Key, Title, NULL, TrashedAt, 0 FROM LibraryLoans WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'LibraryCards', Key, Name, NULL, TrashedAt, 0 FROM LibraryCards WHERE TrashedAt IS NOT NULL
@@ -583,6 +595,18 @@ export const QUERIES = {
         UNION ALL SELECT 6, 'VehicleRegistrations', Key FROM VehicleRegistrations WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'ServiceReminders', Key FROM ServiceReminders WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Vehicles', Key FROM Vehicles WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'LocalEvents', Key FROM LocalEvents WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'HistoryNotes', Key FROM HistoryNotes WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'HistoricPlaces', Key FROM HistoricPlaces WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CommunityGroups', Key FROM CommunityGroups WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'LocalServices', Key FROM LocalServices WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Permits', Key FROM Permits WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'LocalRules', Key FROM LocalRules WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Specials', Key FROM Specials WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Shows', Key FROM Shows WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'RadioStations', Key FROM RadioStations WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Creators', Key FROM Creators WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Venues', Key FROM Venues WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Datasets', Key FROM Datasets WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'LibraryLoans', Key FROM LibraryLoans WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'LibraryCards', Key FROM LibraryCards WHERE TrashedAt < ?1
@@ -5086,6 +5110,189 @@ export const QUERIES = {
   'r3.libraryCardsNames': {
     sql: `SELECT Key AS key, Name AS name FROM LibraryCards WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
     tables: ['LibraryCards'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Movies (Entertainment, Round 3).
+  'movies.cinemas': {
+    sql: `SELECT x.Key AS key, x.Name, x.VenueType, x.PlaceName, x.Address, x.Phone, x.WebsiteURL, x.CalendarURL, x.IsFavorite, x.Notes, x.CreatedAt
+      FROM Venues x
+      WHERE x.TrashedAt IS NULL AND (x.VenueType IN ('Cinema', 'Drive-in')) ORDER BY x.IsFavorite DESC, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Venues'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'movies.filmmakers': {
+    sql: `SELECT x.Key AS key, x.Name, x.Role, x.KnownFor, x.WebsiteURL, x.Notes, x.CreatedAt
+      FROM Creators x
+      WHERE x.TrashedAt IS NULL AND (x.Role IN ('Actor', 'Director', 'Writer', 'Composer', 'Studio')) ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Creators'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Radio (Entertainment, Round 3).
+  'radio.stations': {
+    sql: `SELECT x.Key AS key, x.Name, x.CallSign, x.Band, x.Frequency, x.PlaceName, x.Genre, x.StreamURL, x.WebsiteURL, x.IsFavorite, x.Notes, x.CreatedAt
+      FROM RadioStations x
+      WHERE x.TrashedAt IS NULL ORDER BY x.IsFavorite DESC, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['RadioStations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'radio.hosts': {
+    sql: `SELECT x.Key AS key, x.Name, x.Role, x.KnownFor, x.WebsiteURL, x.Notes, x.CreatedAt
+      FROM Creators x
+      WHERE x.TrashedAt IS NULL AND (x.Role = 'Host') ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Creators'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Stand-up (Entertainment, Round 3).
+  'standup.comics': {
+    sql: `SELECT x.Key AS key, x.Name, x.Role, x.KnownFor, x.WebsiteURL, x.Notes, x.CreatedAt
+      FROM Creators x
+      WHERE x.TrashedAt IS NULL AND (x.Role = 'Comedian') ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Creators'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'standup.shows': {
+    sql: `SELECT x.Key AS key, x.Name, x.ShowType, x.Performer, r_VenueID.Key AS VenueID, r_VenueID.Name AS VenueName, x.StartsAt, x.EndsOn, x.Status, x.TicketPrice, x.Seats, x.TicketURL, x.Notes, x.CreatedAt
+      FROM Shows x LEFT JOIN Venues r_VenueID ON r_VenueID.ID = x.VenueID
+      WHERE x.TrashedAt IS NULL AND (x.ShowType IN ('Comedy show', 'Open mic')) ORDER BY x.Status IN ('Went', 'Skipped'), x.StartsAt IS NULL, x.StartsAt LIMIT 5000`,
+    tables: ['Shows', 'Venues'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'standup.specials': {
+    sql: `SELECT x.Key AS key, x.Name, x.ComedianName, x.ReleaseYear, x.WhereToWatch, x.WatchURL, x.Status, x.Rating, x.Notes, x.CreatedAt
+      FROM Specials x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status = 'Watched', x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Specials'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'standup.clubs': {
+    sql: `SELECT x.Key AS key, x.Name, x.VenueType, x.PlaceName, x.Address, x.Phone, x.WebsiteURL, x.CalendarURL, x.IsFavorite, x.Notes, x.CreatedAt
+      FROM Venues x
+      WHERE x.TrashedAt IS NULL AND (x.VenueType = 'Comedy club') ORDER BY x.IsFavorite DESC, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Venues'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.venuesNames': {
+    sql: `SELECT Key AS key, Name AS name FROM Venues WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Venues'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Television (Entertainment, Round 3).
+  'television.people': {
+    sql: `SELECT x.Key AS key, x.Name, x.Role, x.KnownFor, x.WebsiteURL, x.Notes, x.CreatedAt
+      FROM Creators x
+      WHERE x.TrashedAt IS NULL AND (x.Role IN ('Actor', 'Writer', 'Director', 'Host')) ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Creators'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'television.networks': {
+    sql: `SELECT x.Key AS key, x.Name, x.Role, x.KnownFor, x.WebsiteURL, x.Notes, x.CreatedAt
+      FROM Creators x
+      WHERE x.TrashedAt IS NULL AND (x.Role IN ('Network', 'Studio')) ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Creators'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Theater (Entertainment, Round 3).
+  'theater.productions': {
+    sql: `SELECT x.Key AS key, x.Name, x.ShowType, x.Performer, r_VenueID.Key AS VenueID, r_VenueID.Name AS VenueName, x.StartsAt, x.EndsOn, x.Status, x.TicketPrice, x.Seats, x.TicketURL, x.Notes, x.CreatedAt
+      FROM Shows x LEFT JOIN Venues r_VenueID ON r_VenueID.ID = x.VenueID
+      WHERE x.TrashedAt IS NULL AND (x.ShowType IN ('Play', 'Musical', 'Opera', 'Dance')) ORDER BY x.Status IN ('Went', 'Skipped'), x.StartsAt IS NULL, x.StartsAt LIMIT 5000`,
+    tables: ['Shows', 'Venues'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'theater.companies': {
+    sql: `SELECT x.Key AS key, x.Name, x.Role, x.KnownFor, x.WebsiteURL, x.Notes, x.CreatedAt
+      FROM Creators x
+      WHERE x.TrashedAt IS NULL AND (x.Role IN ('Theater company', 'Playwright')) ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Creators'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'theater.stages': {
+    sql: `SELECT x.Key AS key, x.Name, x.VenueType, x.PlaceName, x.Address, x.Phone, x.WebsiteURL, x.CalendarURL, x.IsFavorite, x.Notes, x.CreatedAt
+      FROM Venues x
+      WHERE x.TrashedAt IS NULL AND (x.VenueType IN ('Theater', 'Amphitheater', 'Concert hall')) ORDER BY x.IsFavorite DESC, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Venues'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Regulations (Local, Round 3).
+  'regulations.rules': {
+    sql: `SELECT x.Key AS key, x.Name, x.Topic, x.Level, x.PlaceName, x.Summary, x.Penalty, x.SourceURL, x.CheckedOn, x.CreatedAt
+      FROM LocalRules x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Topic, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['LocalRules'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'regulations.permits': {
+    sql: `SELECT x.Key AS key, x.Name, x.PermitType, x.Issuer, x.PermitNumber, x.Status, x.AppliedOn, x.ExpiresOn, x.Fee, x.InfoURL, x.Notes, x.CreatedAt
+      FROM Permits x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Expired', 'Denied'), x.ExpiresOn IS NULL, x.ExpiresOn LIMIT 5000`,
+    tables: ['Permits'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Locals (Local, Round 3).
+  'locals.services': {
+    sql: `SELECT x.Key AS key, x.Name, x.ServiceType, x.ContactName, x.Phone, x.WebsiteURL, x.PlaceName, x.LastUsedOn, x.Rating, x.LicenseChecked, x.Notes, x.CreatedAt
+      FROM LocalServices x
+      WHERE x.TrashedAt IS NULL ORDER BY x.ServiceType, x.Rating DESC, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['LocalServices'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'locals.groups': {
+    sql: `SELECT x.Key AS key, x.Name, x.GroupType, x.PlaceName, x.MeetsWhen, x.Phone, x.WebsiteURL, x.IsMember, x.Notes, x.CreatedAt
+      FROM CommunityGroups x
+      WHERE x.TrashedAt IS NULL ORDER BY x.IsMember DESC, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['CommunityGroups'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // History (Local, Round 3).
+  'heritage.places': {
+    sql: `SELECT x.Key AS key, x.Name, x.SiteType, x.PlaceName, x.Period, x.RegisterNumber, x.Status, x.VisitedDate, x.WebsiteURL, x.Story, x.CreatedAt
+      FROM HistoricPlaces x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status = 'Visited', x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['HistoricPlaces'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'heritage.stories': {
+    sql: `SELECT x.Key AS key, x.Title, x.PlaceName, x.Period, x.Story, x.SourceName, x.SourceURL, x.CreatedAt
+      FROM HistoryNotes x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Period, x.Title COLLATE NOCASE LIMIT 5000`,
+    tables: ['HistoryNotes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Attractions (Local, Round 3).
+  'attractions.places': {
+    sql: `SELECT x.Key AS key, x.Name, x.AttractionType, x.PlaceName, x.Address, x.Cost, x.FreeDays, x.Status, x.VisitedDate, x.WebsiteURL, x.Phone, x.Notes, x.CreatedAt
+      FROM Attractions x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status = 'Been', x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Attractions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'attractions.events': {
+    sql: `SELECT x.Key AS key, x.Name, x.EventType, x.PlaceName, x.StartsAt, x.EndsOn, x.Cost, x.Price, x.Status, x.InfoURL, x.Notes, x.CreatedAt
+      FROM LocalEvents x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Went', 'Skipped'), x.StartsAt LIMIT 5000`,
+    tables: ['LocalEvents'],
     bind: () => [],
     shape: 'rows',
   },
