@@ -4437,4 +4437,43 @@ CREATE TABLE IF NOT EXISTS LocalEvents (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
-PRAGMA user_version = 44;
+-- A species you follow, have seen or want to: common and scientific names, kingdom and group,
+-- whether it’s native or invasive where you are, its conservation status, any danger, your list,
+-- and its iNaturalist number and page (Seymour’s own; a commons gap).
+CREATE TABLE IF NOT EXISTS Species (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  CommonName TEXT NOT NULL CHECK (length(CommonName) <= 200),
+  ScientificName TEXT CHECK (ScientificName IS NULL OR length(ScientificName) <= 200),
+  Kingdom TEXT NOT NULL DEFAULT 'Animalia' CHECK (Kingdom IN ('Animalia', 'Plantae', 'Fungi', 'Protozoa', 'Chromista', 'Bacteria')),
+  TaxonGroup TEXT CHECK (TaxonGroup IS NULL OR length(TaxonGroup) <= 80),
+  NativeStatus TEXT CHECK (NativeStatus IS NULL OR NativeStatus IN ('Native', 'Introduced', 'Invasive')),
+  Conservation TEXT CHECK (Conservation IS NULL OR Conservation IN ('Least concern', 'Near threatened', 'Vulnerable', 'Endangered', 'Critically endangered', 'Extinct in the wild')),
+  Hazard TEXT CHECK (Hazard IS NULL OR Hazard IN ('Venomous', 'Stings or bites', 'Poisonous to eat', 'Poisonous to touch', 'Toxic to pets', 'Allergen', 'Harmful bloom')),
+  ListStatus TEXT NOT NULL DEFAULT 'Want to see' CHECK (ListStatus IN ('Want to see', 'Seen')),
+  INatTaxonID TEXT CHECK (INatTaxonID IS NULL OR length(INatTaxonID) <= 20),
+  InfoURL TEXT CHECK (InfoURL IS NULL OR InfoURL GLOB 'https://*'),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 2000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- Something living you saw: which species, when, where, how many, your notes and a link to your
+-- iNaturalist or eBird record (Seymour’s own; a commons gap).
+CREATE TABLE IF NOT EXISTS Sightings (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  SpeciesID INTEGER NOT NULL REFERENCES Species (ID) ON DELETE CASCADE,
+  SeenAt INTEGER NOT NULL,
+  PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
+  HowMany INTEGER CHECK (HowMany IS NULL OR HowMany BETWEEN 1 AND 100000),
+  ObservationURL TEXT CHECK (ObservationURL IS NULL OR ObservationURL GLOB 'https://*'),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 2000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS SightingsBySpecies ON Sightings (SpeciesID);
+
+PRAGMA user_version = 45;

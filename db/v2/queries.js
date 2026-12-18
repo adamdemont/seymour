@@ -458,6 +458,8 @@ export const QUERIES = {
         UNION ALL SELECT 'Appliances', Key, ApplianceType, NULL, TrashedAt, 0 FROM Appliances WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Belongings', Key, Name, NULL, TrashedAt, 0 FROM Belongings WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Pets', Key, Name, NULL, TrashedAt, 0 FROM Pets WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Sightings', Key, PlaceName, NULL, TrashedAt, 0 FROM Sightings WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Species', Key, CommonName, NULL, TrashedAt, 0 FROM Species WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'LocalEvents', Key, Name, NULL, TrashedAt, 0 FROM LocalEvents WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'HistoryNotes', Key, Title, NULL, TrashedAt, 0 FROM HistoryNotes WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'HistoricPlaces', Key, Name, NULL, TrashedAt, 0 FROM HistoricPlaces WHERE TrashedAt IS NOT NULL
@@ -595,6 +597,8 @@ export const QUERIES = {
         UNION ALL SELECT 6, 'VehicleRegistrations', Key FROM VehicleRegistrations WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'ServiceReminders', Key FROM ServiceReminders WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Vehicles', Key FROM Vehicles WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Sightings', Key FROM Sightings WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Species', Key FROM Species WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'LocalEvents', Key FROM LocalEvents WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'HistoryNotes', Key FROM HistoryNotes WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'HistoricPlaces', Key FROM HistoricPlaces WHERE TrashedAt < ?1
@@ -5293,6 +5297,80 @@ export const QUERIES = {
       FROM LocalEvents x
       WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Went', 'Skipped'), x.StartsAt LIMIT 5000`,
     tables: ['LocalEvents'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Fauna (Nature, Round 3).
+  'fauna.species': {
+    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.Conservation, x.Hazard, x.ListStatus, x.INatTaxonID, x.InfoURL, x.Notes, x.CreatedAt
+      FROM Species x
+      WHERE x.TrashedAt IS NULL AND (x.Kingdom = 'Animalia') ORDER BY x.ListStatus = 'Seen', x.CommonName COLLATE NOCASE LIMIT 5000`,
+    tables: ['Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'fauna.sightings': {
+    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.HowMany, x.ObservationURL, x.Notes, x.CreatedAt
+      FROM Sightings x LEFT JOIN Species r_SpeciesID ON r_SpeciesID.ID = x.SpeciesID
+      WHERE x.TrashedAt IS NULL AND (r_SpeciesID.Kingdom = 'Animalia') ORDER BY x.SeenAt DESC LIMIT 5000`,
+    tables: ['Sightings', 'Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.speciesNames': {
+    sql: `SELECT Key AS key, CommonName AS name FROM Species WHERE TrashedAt IS NULL ORDER BY CommonName COLLATE NOCASE LIMIT 5000`,
+    tables: ['Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Flora (Nature, Round 3).
+  'flora.species': {
+    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.Conservation, x.Hazard, x.ListStatus, x.INatTaxonID, x.InfoURL, x.Notes, x.CreatedAt
+      FROM Species x
+      WHERE x.TrashedAt IS NULL AND (x.Kingdom = 'Plantae') ORDER BY x.ListStatus = 'Seen', x.CommonName COLLATE NOCASE LIMIT 5000`,
+    tables: ['Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'flora.sightings': {
+    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.HowMany, x.ObservationURL, x.Notes, x.CreatedAt
+      FROM Sightings x LEFT JOIN Species r_SpeciesID ON r_SpeciesID.ID = x.SpeciesID
+      WHERE x.TrashedAt IS NULL AND (r_SpeciesID.Kingdom = 'Plantae') ORDER BY x.SeenAt DESC LIMIT 5000`,
+    tables: ['Sightings', 'Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Fungi (Nature, Round 3).
+  'fungi.species': {
+    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.Conservation, x.Hazard, x.ListStatus, x.INatTaxonID, x.InfoURL, x.Notes, x.CreatedAt
+      FROM Species x
+      WHERE x.TrashedAt IS NULL AND (x.Kingdom = 'Fungi') ORDER BY x.ListStatus = 'Seen', x.CommonName COLLATE NOCASE LIMIT 5000`,
+    tables: ['Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'fungi.sightings': {
+    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.HowMany, x.ObservationURL, x.Notes, x.CreatedAt
+      FROM Sightings x LEFT JOIN Species r_SpeciesID ON r_SpeciesID.ID = x.SpeciesID
+      WHERE x.TrashedAt IS NULL AND (r_SpeciesID.Kingdom = 'Fungi') ORDER BY x.SeenAt DESC LIMIT 5000`,
+    tables: ['Sightings', 'Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Microbes (Nature, Round 3).
+  'microbes.species': {
+    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.Conservation, x.Hazard, x.ListStatus, x.INatTaxonID, x.InfoURL, x.Notes, x.CreatedAt
+      FROM Species x
+      WHERE x.TrashedAt IS NULL AND (x.Kingdom IN ('Chromista', 'Protozoa', 'Bacteria')) ORDER BY x.ListStatus = 'Seen', x.CommonName COLLATE NOCASE LIMIT 5000`,
+    tables: ['Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'microbes.sightings': {
+    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.HowMany, x.ObservationURL, x.Notes, x.CreatedAt
+      FROM Sightings x LEFT JOIN Species r_SpeciesID ON r_SpeciesID.ID = x.SpeciesID
+      WHERE x.TrashedAt IS NULL AND (r_SpeciesID.Kingdom IN ('Chromista', 'Protozoa', 'Bacteria')) ORDER BY x.SeenAt DESC LIMIT 5000`,
+    tables: ['Sightings', 'Species'],
     bind: () => [],
     shape: 'rows',
   },

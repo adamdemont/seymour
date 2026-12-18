@@ -3133,5 +3133,507 @@
     "resources": 6
    }
   ]
+ },
+ {
+  "id": "fauna",
+  "title": "Fauna",
+  "tabs": [
+   {
+    "id": "species",
+    "label": "Species",
+    "add": "Add an animal",
+    "query": "fauna.species",
+    "fields": [
+     {
+      "col": "CommonName",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "ScientificName",
+      "label": "Scientific name",
+      "kind": "text",
+      "value": "Sample scientific name"
+     },
+     {
+      "col": "TaxonGroup",
+      "label": "Group",
+      "kind": "text",
+      "value": "Sample group"
+     },
+     {
+      "col": "NativeStatus",
+      "label": "Native where you are?",
+      "kind": "choice",
+      "value": "Introduced"
+     },
+     {
+      "col": "Conservation",
+      "label": "Conservation status",
+      "kind": "choice",
+      "value": "Near threatened"
+     },
+     {
+      "col": "Hazard",
+      "label": "Danger",
+      "kind": "choice",
+      "value": "Stings or bites"
+     },
+     {
+      "col": "ListStatus",
+      "label": "Your list",
+      "kind": "choice",
+      "value": "Seen"
+     },
+     {
+      "col": "INatTaxonID",
+      "label": "iNaturalist taxon number",
+      "kind": "text",
+      "value": "Sample inaturalist t"
+     },
+     {
+      "col": "InfoURL",
+      "label": "Page about it",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "sightings",
+    "label": "Sightings",
+    "add": "Add a sighting",
+    "query": "fauna.sightings",
+    "fields": [
+     {
+      "col": "SpeciesID",
+      "label": "What you saw",
+      "kind": "ref",
+      "value": "Sample species",
+      "as": "SpeciesName"
+     },
+     {
+      "col": "SeenAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "HowMany",
+      "label": "How many",
+      "kind": "whole",
+      "value": 50000
+     },
+     {
+      "col": "ObservationURL",
+      "label": "Your iNaturalist or eBird record",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Field guides",
+    "resources": 6
+   }
+  ]
+ },
+ {
+  "id": "fungi",
+  "title": "Fungi",
+  "tabs": [
+   {
+    "id": "species",
+    "label": "Species",
+    "add": "Add a fungus",
+    "query": "fungi.species",
+    "fields": [
+     {
+      "col": "CommonName",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "ScientificName",
+      "label": "Scientific name",
+      "kind": "text",
+      "value": "Sample scientific name"
+     },
+     {
+      "col": "TaxonGroup",
+      "label": "Group",
+      "kind": "text",
+      "value": "Sample group"
+     },
+     {
+      "col": "NativeStatus",
+      "label": "Native where you are?",
+      "kind": "choice",
+      "value": "Introduced"
+     },
+     {
+      "col": "Conservation",
+      "label": "Conservation status",
+      "kind": "choice",
+      "value": "Near threatened"
+     },
+     {
+      "col": "Hazard",
+      "label": "Danger",
+      "kind": "choice",
+      "value": "Stings or bites"
+     },
+     {
+      "col": "ListStatus",
+      "label": "Your list",
+      "kind": "choice",
+      "value": "Seen"
+     },
+     {
+      "col": "INatTaxonID",
+      "label": "iNaturalist taxon number",
+      "kind": "text",
+      "value": "Sample inaturalist t"
+     },
+     {
+      "col": "InfoURL",
+      "label": "Page about it",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "sightings",
+    "label": "Finds",
+    "add": "Add a sighting",
+    "query": "fungi.sightings",
+    "fields": [
+     {
+      "col": "SpeciesID",
+      "label": "What you saw",
+      "kind": "ref",
+      "value": "Sample species",
+      "as": "SpeciesName"
+     },
+     {
+      "col": "SeenAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "HowMany",
+      "label": "How many",
+      "kind": "whole",
+      "value": 50000
+     },
+     {
+      "col": "ObservationURL",
+      "label": "Your iNaturalist or eBird record",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Safety and ID",
+    "resources": 5
+   }
+  ]
+ },
+ {
+  "id": "microbes",
+  "title": "Microbes",
+  "tabs": [
+   {
+    "id": "help",
+    "label": "Advisories",
+    "resources": 6
+   },
+   {
+    "id": "species",
+    "label": "Species",
+    "add": "Add a microbe",
+    "query": "microbes.species",
+    "fields": [
+     {
+      "col": "CommonName",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "ScientificName",
+      "label": "Scientific name",
+      "kind": "text",
+      "value": "Sample scientific name"
+     },
+     {
+      "col": "Kingdom",
+      "label": "Kingdom",
+      "kind": "choice",
+      "value": "Chromista"
+     },
+     {
+      "col": "TaxonGroup",
+      "label": "Group",
+      "kind": "text",
+      "value": "Sample group"
+     },
+     {
+      "col": "NativeStatus",
+      "label": "Native where you are?",
+      "kind": "choice",
+      "value": "Introduced"
+     },
+     {
+      "col": "Conservation",
+      "label": "Conservation status",
+      "kind": "choice",
+      "value": "Near threatened"
+     },
+     {
+      "col": "Hazard",
+      "label": "Danger",
+      "kind": "choice",
+      "value": "Stings or bites"
+     },
+     {
+      "col": "ListStatus",
+      "label": "Your list",
+      "kind": "choice",
+      "value": "Seen"
+     },
+     {
+      "col": "INatTaxonID",
+      "label": "iNaturalist taxon number",
+      "kind": "text",
+      "value": "Sample inaturalist t"
+     },
+     {
+      "col": "InfoURL",
+      "label": "Page about it",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "sightings",
+    "label": "Blooms",
+    "add": "Add a sighting",
+    "query": "microbes.sightings",
+    "fields": [
+     {
+      "col": "SpeciesID",
+      "label": "What you saw",
+      "kind": "ref",
+      "value": "Sample species",
+      "as": "SpeciesName"
+     },
+     {
+      "col": "SeenAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "HowMany",
+      "label": "How many",
+      "kind": "whole",
+      "value": 50000
+     },
+     {
+      "col": "ObservationURL",
+      "label": "Your iNaturalist or eBird record",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "flora",
+  "title": "Flora",
+  "tabs": [
+   {
+    "id": "species",
+    "label": "Species",
+    "add": "Add a plant species",
+    "query": "flora.species",
+    "fields": [
+     {
+      "col": "CommonName",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "ScientificName",
+      "label": "Scientific name",
+      "kind": "text",
+      "value": "Sample scientific name"
+     },
+     {
+      "col": "TaxonGroup",
+      "label": "Group",
+      "kind": "text",
+      "value": "Sample group"
+     },
+     {
+      "col": "NativeStatus",
+      "label": "Native where you are?",
+      "kind": "choice",
+      "value": "Introduced"
+     },
+     {
+      "col": "Conservation",
+      "label": "Conservation status",
+      "kind": "choice",
+      "value": "Near threatened"
+     },
+     {
+      "col": "Hazard",
+      "label": "Danger",
+      "kind": "choice",
+      "value": "Stings or bites"
+     },
+     {
+      "col": "ListStatus",
+      "label": "Your list",
+      "kind": "choice",
+      "value": "Seen"
+     },
+     {
+      "col": "INatTaxonID",
+      "label": "iNaturalist taxon number",
+      "kind": "text",
+      "value": "Sample inaturalist t"
+     },
+     {
+      "col": "InfoURL",
+      "label": "Page about it",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "sightings",
+    "label": "Sightings",
+    "add": "Add a sighting",
+    "query": "flora.sightings",
+    "fields": [
+     {
+      "col": "SpeciesID",
+      "label": "What you saw",
+      "kind": "ref",
+      "value": "Sample species",
+      "as": "SpeciesName"
+     },
+     {
+      "col": "SeenAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "HowMany",
+      "label": "How many",
+      "kind": "whole",
+      "value": 50000
+     },
+     {
+      "col": "ObservationURL",
+      "label": "Your iNaturalist or eBird record",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Field guides",
+    "resources": 6
+   }
+  ]
  }
 ]

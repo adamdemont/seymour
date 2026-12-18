@@ -805,8 +805,8 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
   assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
     // The spine, then the 11 groups A to Z (Round 3, December 17), each with its modules in the order Adam gave them.
     ['home', 'changed', 'search', 'follow', 'resume', 'network', 'jobs', 'schools', 'courses', 'knowledge', 'games', 'books', 'movies', 'music', 'podcasts', 'radio', 'sports', 'standup', 'television', 'theater', 'budget', 'credit', 'bills', 'freestuff', 'income', 'insurance', 'investments', 'liabilities', 'products', 'taxes',
-      'restaurants', 'groceries', 'nutrition', 'meals', 'sides', 'snacks', 'beverages', 'civic', 'institutions', 'elections', 'laws', 'documents', 'dental', 'fitness', 'hygiene', 'medical', 'mental', 'pets', 'trips', 'places', 'weather', 'regulations', 'locals', 'heritage', 'attractions', 'garden',
-      'feeds', 'events', 'contacts', 'goals', 'journal', 'lists', 'notebook', 'tasks', 'devices', 'updates', 'websites', 'modules', 'settings']);
+      'restaurants', 'groceries', 'nutrition', 'meals', 'sides', 'snacks', 'beverages', 'civic', 'institutions', 'elections', 'laws', 'documents', 'dental', 'fitness', 'hygiene', 'medical', 'mental', 'pets', 'trips', 'places', 'weather', 'regulations', 'locals', 'heritage', 'attractions',
+      'fauna', 'flora', 'fungi', 'microbes', 'feeds', 'events', 'contacts', 'goals', 'journal', 'lists', 'notebook', 'tasks', 'devices', 'updates', 'websites', 'modules', 'settings']);
   assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
     ['CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'LOCAL', 'NATURE', 'PERSONAL', 'TECHNOLOGY']);
   assert.equal(await page.locator('.fr-panel a[aria-current="page"]').getAttribute('data-section'), 'home');
@@ -918,15 +918,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 63 of 63 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 66 of 66 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^63 of 63 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 63);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^66 of 66 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 66);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Feeds']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^62 of 63 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^65 of 66 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').check();
@@ -5069,7 +5069,7 @@ test('Garden (December 16): a plant makes its species and garden, care done move
   const { page, errors } = await open('/garden', { bypassCSP: true }); // bypassed only so axe can run at the end
   const iso = (/** @type {number} */ days) => page.evaluate((d) => { const x = new Date(); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
   // Every module is on from the start (December 16).
-  await page.waitForSelector('.fr-panel a[data-section="garden"]');
+  await page.waitForSelector('.fr-panel a[data-section="flora"]');
   await page.locator('.fr-empty').getByRole('button', { name: 'Add a plant' }).click();
   let form = page.getByRole('dialog', { name: 'Add a plant' });
   assert.equal(await form.getByLabel(/^Where it grows/).inputValue(), 'My garden', 'a first garden has a name ready');

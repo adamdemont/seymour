@@ -78,6 +78,10 @@ export const SECTIONS = [
   { id: 'locals', key: '' },
   { id: 'heritage', key: '' },
   { id: 'attractions', key: '' },
+  { id: 'fauna', key: '' },
+  { id: 'flora', key: '' },
+  { id: 'fungi', key: '' },
+  { id: 'microbes', key: '' },
   { id: 'articles', key: 'a', content: true, v2: 'Articles' },
   { id: 'events', key: 'e', content: true, v2: 'Events' },
   { id: 'forums', key: 'f', content: true, v2: 'Forums' },
@@ -111,7 +115,7 @@ export function moved(/** @type {string[]} */ order, /** @type {string} */ id, /
  * Runbook, decided November 29): every one but Home, Search, Saved and Settings, which the
  * rest lean on. Off means hidden and quiet; what's in it is kept until you delete it.
  */
-export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', 'credit', 'freestuff', 'income', 'liabilities', 'nutrition', 'sides', 'snacks', 'beverages', 'dental', 'hygiene', 'mental', 'institutions', 'laws', 'elections', 'knowledge', 'movies', 'radio', 'standup', 'television', 'theater', 'regulations', 'locals', 'heritage', 'attractions', ...CONTENT];
+export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', 'credit', 'freestuff', 'income', 'liabilities', 'nutrition', 'sides', 'snacks', 'beverages', 'dental', 'hygiene', 'mental', 'institutions', 'laws', 'elections', 'knowledge', 'movies', 'radio', 'standup', 'television', 'theater', 'regulations', 'locals', 'heritage', 'attractions', 'fauna', 'flora', 'fungi', 'microbes', ...CONTENT];
 
 /**
  * Sections that start off and are turned on. None since December 16: every module is on in a
@@ -198,6 +202,10 @@ export function sectionOfScreen(screen, params) {
   if (screen === 'locals') return 'locals';
   if (screen === 'heritage') return 'heritage';
   if (screen === 'attractions') return 'attractions';
+  if (screen === 'fauna') return 'fauna';
+  if (screen === 'flora') return 'flora';
+  if (screen === 'fungi') return 'fungi';
+  if (screen === 'microbes') return 'microbes';
   if (screen === 'podcastShows' || screen === 'podcastDownloads') return 'podcasts';
   if (screen === 'eventCalendars') return 'events';
   return null;

@@ -59,6 +59,8 @@ const TABLES = {
   HistoricPlaces: 'tasks',
   HistoryNotes: 'tasks',
   LocalEvents: 'tasks',
+  Species: 'tasks',
+  Sightings: 'tasks',
   UpNext: 'reading',
 };
 /** Your reading: what's read, played or watched, favorites and Done, and where you are. */

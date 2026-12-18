@@ -65,6 +65,10 @@ const GamesScreen = lazyScreen(() => import('./records/games.jsx').then((m) => m
 const MusicScreen = lazyScreen(() => import('./records/music.jsx').then((m) => m.MusicScreen), ['music']);
 const TripsScreen = lazyScreen(() => import('./records/trips.jsx').then((m) => m.TripsScreen), ['trips']);
 const FlightsScreen = lazyScreen(() => import('./records/flights.jsx').then((m) => m.FlightsScreen), ['flights']);
+const MicrobesScreen = lazyScreen(() => import('./records/microbes.jsx').then((m) => m.MicrobesScreen), ['microbes']);
+const FungiScreen = lazyScreen(() => import('./records/fungi.jsx').then((m) => m.FungiScreen), ['fungi']);
+const FloraScreen = lazyScreen(() => import('./records/flora.jsx').then((m) => m.FloraScreen), ['flora']);
+const FaunaScreen = lazyScreen(() => import('./records/fauna.jsx').then((m) => m.FaunaScreen), ['fauna']);
 const AttractionsScreen = lazyScreen(() => import('./records/attractions.jsx').then((m) => m.AttractionsScreen), ['attractions']);
 const HeritageScreen = lazyScreen(() => import('./records/heritage.jsx').then((m) => m.HeritageScreen), ['heritage']);
 const LocalsScreen = lazyScreen(() => import('./records/locals.jsx').then((m) => m.LocalsScreen), ['locals']);
@@ -405,6 +409,10 @@ function Screen() {
     case 'locals': return <LocalsScreen />;
     case 'heritage': return <HeritageScreen />;
     case 'attractions': return <AttractionsScreen />;
+    case 'fauna': return <FaunaScreen />;
+    case 'flora': return <FloraScreen />;
+    case 'fungi': return <FungiScreen />;
+    case 'microbes': return <MicrobesScreen />;
     case 'flights': return <FlightsScreen />;
     case 'trips': return <TripsScreen />;
     case 'music': return <MusicScreen />;

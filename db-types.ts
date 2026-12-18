@@ -4280,6 +4280,25 @@ export interface ShowsRow {
   UpdatedAt: number;
 }
 
+/** Sightings. */
+export interface SightingsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  SpeciesID: number;
+  SeenAt: number;
+  PlaceName: string | null;
+  HowMany: number | null;
+  ObservationURL: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Skills. e.g. Python under Programming. */
 export interface SkillsRow {
   ID: number;
@@ -4333,6 +4352,30 @@ export interface SpecialsRow {
   WatchURL: string | null;
   Status: string;
   Rating: number | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** Species. */
+export interface SpeciesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  CommonName: string;
+  ScientificName: string | null;
+  Kingdom: string;
+  TaxonGroup: string | null;
+  NativeStatus: string | null;
+  Conservation: string | null;
+  Hazard: string | null;
+  ListStatus: string;
+  INatTaxonID: string | null;
+  InfoURL: string | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -5476,9 +5519,11 @@ export interface Tables {
   ShoppingListItems: ShoppingListItemsRow;
   ShoppingLists: ShoppingListsRow;
   Shows: ShowsRow;
+  Sightings: SightingsRow;
   Skills: SkillsRow;
   SleepLog: SleepLogRow;
   Specials: SpecialsRow;
+  Species: SpeciesRow;
   Subjects: SubjectsRow;
   SyncApplied: SyncAppliedRow;
   SyncClock: SyncClockRow;

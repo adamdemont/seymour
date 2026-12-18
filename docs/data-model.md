@@ -844,3 +844,11 @@ since option lists are checked by the app, not the database.
 - History (Local, Round 3, December 17): `HistoricPlaces` (A historic place near you or that you’ve been to: its kind, where, when it’s from, its National Register number, whether you’ve visited, a page about it and its story (Seymour’s own; a commons gap)); `HistoryNotes` (A piece of local history you found or were told: where, when, the story and its source (Seymour’s own until commons has one)).
 
 - Attractions (Local, Round 3, December 17): `LocalEvents` (A local event you might go to: a festival, market, parade, meeting or class, where and when, cost, and whether you’re going (Seymour’s own; commons’ Events with a place)).
+
+- Fauna (Nature, Round 3, December 17): `Species` (A species you follow, have seen or want to: common and scientific names, kingdom and group, whether it’s native or invasive where you are, its conservation status, any danger, your list, and its iNaturalist number and page (Seymour’s own; a commons gap)); `Sightings` (Something living you saw: which species, when, where, how many, your notes and a link to your iNaturalist or eBird record (Seymour’s own; a commons gap)).
+
+- Flora (Nature, Round 3, December 17): no new tables.
+
+- Fungi (Nature, Round 3, December 17): no new tables.
+
+- Microbes (Nature, Round 3, December 17): no new tables.

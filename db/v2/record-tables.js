@@ -444,4 +444,10 @@ export const TABLES = {
   LocalEvents: { name: 'Name', fields: {
     Name: T(300, { required: true }), EventType: C(['Festival', 'Fair', 'Market', 'Parade', 'Concert', 'Sports', 'Community meeting', 'Class', 'Volunteering', 'Holiday', 'Other'], { required: true }), PlaceName: T(200), StartsAt: { ...DT, required: true }, EndsOn: D, Cost: C(['Free', 'Paid']), Price: M, Status: C(['Interested', 'Going', 'Went', 'Skipped'], { required: true }), InfoURL: U, Notes: L(1000),
   } },
+  Species: { name: 'CommonName', fields: {
+    CommonName: T(200, { required: true }), ScientificName: T(200), Kingdom: C(['Animalia', 'Plantae', 'Fungi', 'Protozoa', 'Chromista', 'Bacteria'], { required: true }), TaxonGroup: T(80), NativeStatus: C(['Native', 'Introduced', 'Invasive']), Conservation: C(['Least concern', 'Near threatened', 'Vulnerable', 'Endangered', 'Critically endangered', 'Extinct in the wild']), Hazard: C(['Venomous', 'Stings or bites', 'Poisonous to eat', 'Poisonous to touch', 'Toxic to pets', 'Allergen', 'Harmful bloom']), ListStatus: C(['Want to see', 'Seen'], { required: true }), INatTaxonID: T(20), InfoURL: U, Notes: L(2000),
+  } },
+  Sightings: { name: 'PlaceName', fields: {
+    SpeciesID: R('Species', { required: true }), SeenAt: { ...DT, required: true }, PlaceName: T(200), HowMany: W(1, 100000), ObservationURL: U, Notes: L(2000),
+  } },
 };
