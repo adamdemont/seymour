@@ -109,9 +109,13 @@ export function systemsFor(all, q) {
   const want = new Set(words(q));
   return all
     .filter((p) => p && typeof p.name === 'string' && p.category === 'os')
-    .map((p) => ({ p, score: words(`${p.label} ${p.name.replace(/-/g, ' ')}`).filter((w) => want.has(w)).length }))
+    .map((p) => {
+      const own = [...new Set(words(`${p.label} ${p.name.replace(/-/g, ' ')}`))];
+      // More of the typed words first; then the plainest name: "Windows" is Microsoft Windows, not Windows Embedded.
+      return { p, score: own.filter((w) => want.has(w)).length, extra: own.filter((w) => !want.has(w)).length };
+    })
     .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) => b.score - a.score || a.extra - b.extra)
     .slice(0, 2)
     .map((x) => x.p);
 }
