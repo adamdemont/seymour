@@ -110,3 +110,87 @@ SEY.deepen([
       { who: 'Child passenger safety technician', says: ['Register every car seat for recall notices, and note its expiration date (printed on the seat).'], changed: ['Kids: car seats as things with an expires-on date, checked against NHTSA recalls.'] }],
     rules: [{ when: 'A child turns 1 and has no dental visit', then: ['Suggest a first dental visit', 'Link dental schools and free clinics'], to: ['family.parenting', 'health.dental'] }] },
 ]);
+
+// Third round (same pass): modules with a single data source.
+SEY.data({
+  ftc_eyeglass_rule: { name: 'FTC Eyeglass Rule (updated 2024)', by: 'Federal Trade Commission', url: 'https://ftc.gov/news-events/news/press-releases/2024/06/ftc-announces-final-eyeglass-rule-implementing-updates-promote-competition-expand-consumer-choice', access: 'link', cost: 'Free', license: 'Public domain', how: 'link', note: 'Eye doctors must give you a copy of your glasses prescription after a refraction, free and without being asked, and now keep a signed confirmation that you got it.' },
+  cdc_naloxone: { name: 'CDC: reverse an opioid overdose (naloxone)', by: 'Centers for Disease Control and Prevention', url: 'https://www.cdc.gov/overdose-prevention/reversing-overdose/index.html', access: 'link', cost: 'Free', license: 'Public domain', how: 'link', note: 'Naloxone nasal spray is sold over the counter; anyone with opioids in the home should keep it.' },
+  naic_cis: { name: 'NAIC Consumer Insurance Search (complaints and company facts)', by: 'National Association of Insurance Commissioners', url: 'https://content.naic.org/cis_consumer_information.htm', access: 'link', cost: 'Free', license: 'Links only', how: 'link', note: 'Look up an insurer\'s complaint record before you buy or renew.' },
+  irs_withholding: { name: 'IRS Tax Withholding Estimator', by: 'Internal Revenue Service', url: 'https://www.irs.gov/individuals/tax-withholding-estimator', access: 'link', cost: 'Free', license: 'Public domain', how: 'link', note: 'Check withholding after a new job, marriage, a child or a big raise.' },
+});
+SEY.deepen([
+  { to: 'health.vision', data: ['ftc_eyeglass_rule'],
+    team: [{ who: 'Optometrist and consumer advocate', says: ['Your glasses prescription is yours: the FTC Eyeglass Rule (updated 2024) requires a free copy after every refraction, without asking, so you can buy glasses anywhere.'], changed: ['Vision: a "Got my copy" check on each exam, the prescription saved to Files, and an expiry reminder before the next exam.'] }],
+    cols: { exams: [['RxCopyReceived', 'bool', 'Got my prescription copy', 'Yours by law after a glasses exam (FTC Eyeglass Rule).', 'new']] },
+    rules: [{ when: 'An eye exam is logged without a prescription copy', then: ['Remind you the copy is yours by law', 'Offer to scan it into Files'], to: ['health.vision', 'core.files'] }] },
+  { to: 'health.recovery', data: ['cdc_naloxone', 'standard_drinks'],
+    team: [{ who: 'Addiction medicine physician', says: ['Keep naloxone where opioids are, including prescribed ones; it is sold over the counter. Relapse is part of recovery for many people, so the app should never shame a reset.'], changed: ['Recovery: day counts that restart without judgment, and a naloxone reminder.'] }] },
+  { to: 'health.medicines', data: ['cdc_naloxone'],
+    rules: [{ when: 'An opioid is added to your medicines', then: ['Suggest keeping naloxone at home (over the counter) and noting where it is', 'Link the CDC how-to'], to: ['health.medicines', 'safety.preparedness'] }] },
+  { to: 'finances.insurance', data: ['naic_cis'],
+    team: [{ who: 'Independent insurance agent and consumer advocate', says: ['Shop when a renewal jumps, and check the company\'s complaint record first; price alone hides claim service.'], changed: ['Insurance: a renewal jump of 15% or more suggests comparing quotes, with the NAIC complaint lookup.'] }],
+    rules: [{ when: 'A policy renews 15% or more above last year', then: ['Suggest comparing quotes before the renewal date', 'Link the NAIC complaint lookup for each company'], to: ['finances.insurance', 'core.tasks'] }] },
+  { to: 'finances.income', data: ['irs_withholding'],
+    team: [{ who: 'Payroll specialist (CPP)', says: ['Withholding drifts after life changes; the IRS estimator takes ten minutes and prevents a surprise bill.'], changed: ['A rule: a new job, marriage or child prompts a withholding check with the IRS estimator.'] }],
+    rules: [{ when: 'A new job, marriage or child is recorded', then: ['Suggest checking withholding with the IRS estimator', 'Add a task to update the W-4 if needed'], to: ['finances.income', 'finances.taxes'] }] },
+  { to: 'personal.memories', data: ['google_takeout', 'meta_dyi', 'exif'],
+    team: [{ who: 'Oral historian', says: ['Record the stories of older relatives now; good questions ("What was your first job?") get stories that photos alone don\'t.'], changed: ['Memories: story prompts to ask a relative, recordings and transcripts kept with the person, and photos brought in from Google and Meta exports.'] }] },
+]);
+
+// Fourth round: modules where no expert finding named the module itself.
+SEY.data({
+  fincen_boi: { name: 'FinCEN beneficial ownership (BOI) reporting', by: 'Financial Crimes Enforcement Network', url: 'https://www.fincen.gov/boi', access: 'link', cost: 'Free', license: 'Public domain', how: 'link', note: 'Since FinCEN\'s March 2025 interim final rule, companies created in the United States and their U.S. owners do not file BOI reports. Seymour links to the page and does not ask for owner details.' },
+});
+SEY.deepen([
+  { to: 'core.people', data: ['vcard'],
+    team: [{ who: 'Privacy engineer (other people\'s data)', says: ['Most of what Seymour holds is about other people who never agreed to it. Keep it on the device, never send it to a service, and make it easy to delete a person everywhere at once.'], changed: ['People: "Forget this person" removes them from every module (to Trash, with Undo), and no person data ever goes to the relay or an AI without you choosing it.'] }],
+    tools: [{ id: 'forget', name: 'Forget this person', status: 'works', about: 'Every place a person appears (gifts, dates, care logs, notes), shown first, then moved to Trash together.', uses: ['core.people.people'] }] },
+  { to: 'finances.debt', see: ['annualcreditreport', 'cfpb_debt_collection'],
+    team: [{ who: 'Nonprofit credit counselor (NFCC)', says: ['Free credit reports are available weekly from all three bureaus at AnnualCreditReport.com. Look for accounts you don\'t recognize, and dispute errors in writing.', 'A collector must send a validation notice; ask for it before paying.'], changed: ['Debt: a monthly report check rotating through the three bureaus, and a "Validate this debt" letter from the CFPB template for collections.'] }] },
+  { to: 'core.things', data: ['cpsc_recalls', 'nhtsa_recalls', 'manualslib'],
+    team: [{ who: 'Insurance claims adjuster (home inventory)', says: ['After a fire or theft, people can\'t remember what they owned. A room-by-room list with photos, serial numbers and receipts speeds a claim.'], changed: ['Things: a room-by-room walk-through that adds photos and serial numbers, and an inventory report for your insurer.'] }] },
+  { to: 'core.calendar', data: ['hebcal', 'ics'],
+    team: [{ who: 'Calendar systems engineer', says: ['Store times in UTC with the IANA time zone of the place, or recurring events drift at daylight saving changes and on trips.'], changed: ['Calendar: every event keeps its own time zone, and trips show times in the place you will be.'] }] },
+  { to: 'business.operations', data: ['fincen_boi', 'sba_links'],
+    team: [{ who: 'Small business attorney', says: ['Most single-owner businesses miss an annual report or a license renewal, not a big filing. The state annual report date is the one that dissolves a company if missed.'], changed: ['Operations: annual report and license renewal dates with the state\'s own link; beneficial ownership is noted as not required for U.S. companies since March 2025.'] }] },
+  { to: 'core.places', data: ['census_geocoder'],
+    team: [{ who: 'Location privacy researcher', says: ['Exact home coordinates are the most sensitive location data. Services need only a rounded location.'], changed: ['Places: your home is stored exactly on the device only; every outside lookup gets a location rounded to about a mile.'] }] },
+  { to: 'career.profile', data: ['json_resume', 'linkedin_export'],
+    team: [{ who: 'Career coach (certified résumé writer)', says: ['Keep one master list of everything you did, with numbers, and tailor from it; never start a résumé from a blank page.'], changed: ['Profile is the master list that the résumé builder, cover letters and applications draw from.'] }] },
+  { to: 'core.inbox', data: ['feed_discovery', 'opml'],
+    team: [{ who: 'Information overload researcher', says: ['A feed reader fails when it becomes a second to-do list. Group, summarize and let old items expire.'], changed: ['Inbox: unread items older than 30 days fold into a "you missed" digest instead of piling up.'] }] },
+  { to: 'core.organizations', data: ['irs_eo', 'gleif', 'sec_edgar'],
+    team: [{ who: 'Due diligence analyst', says: ['Before you pay or donate, check that a company or charity is who it says: registration, status, filings.'], changed: ['Organizations: a "Check this organization" lookup across IRS charity status, LEI and SEC filings.'] }] },
+  { to: 'health.care', see: ['no_surprises'],
+    team: [{ who: 'Medical billing advocate', says: ['If you are uninsured or paying yourself, you are entitled to a Good Faith Estimate; a bill $400 or more above it can be disputed (No Surprises Act).'], changed: ['Bills: the Good Faith Estimate saved with the appointment, and a dispute task when the bill is $400 or more above it.'] }],
+    rules: [{ when: 'A self-pay medical bill is $400 or more above its Good Faith Estimate', then: ['Add a dispute task with the deadline', 'Link the No Surprises Act help page'], to: ['health.care', 'core.tasks'] }] },
+]);
+
+// Security additions from the second pass (a domestic violence technology-safety advocate and the
+// security team); the plans doc's threat table lists the same items.
+SEY.app.security.push(
+  'Hide from menu per module, a quick-exit gesture to Today, lock-screen reminders without private details, and no "last opened" history (for people whose device may be checked by someone else).',
+  'The sync passphrase can\'t be recovered by design: setup makes a recovery kit the person keeps (printed or in their own password manager); Seymour never stores it.',
+  'AI connectors get only the records the person picks; sensitive modules are never offered.',
+  'A weekly GitHub Action checks every data source link, and the license check runs on every design change; a failing source turns off and Connections says why.'
+);
+
+// Fifth round: sources that already exist elsewhere in Seymour, connected to the modules whose experts
+// asked for them (no new sign-ups, no new cost).
+SEY.deepen([
+  { to: 'finances.expenses', data: ['ofx_files', 'simplefin', 'green_button', 'eia'] },
+  { to: 'finances.debt', data: ['treasury_rates', 'fdic_bankfind', 'ncua_list', 'ofx_files'] },
+  { to: 'finances.investments', data: ['sec_edgar', 'treasury_rates', 'gleif'] },
+  { to: 'finances.taxes', data: ['irs_estimated', 'irs_recordkeeping', 'irs_withholding', 'irs_eo'] },
+  { to: 'finances.insurance', data: ['fema_nfhl', 'fema_nri'] },
+  { to: 'finances.income', data: ['bls_oews', 'pay_transparency'] },
+  { to: 'home.wardrobe', data: ['cpsc_recalls', 'upc_lookup'] },
+  { to: 'legal.estate', data: ['irs_eo', 'everyorg', 'state_court_links'] },
+  { to: 'health.dental', data: ['medlineplus'] },
+  { to: 'health.vision', data: ['medlineplus', 'openfda'] },
+  { to: 'health.reproductive', data: ['rxnorm', 'dailymed'] },
+  { to: 'career.work', data: ['onet_ws', 'pay_transparency', 'c1s'] },
+  { to: 'business.clients', data: ['gleif', 'sec_edgar'] },
+  { to: 'government.benefits', data: ['findhelp', 'healthcare_gov', 'snap_retailers', 'hud_fmr'] },
+  { to: 'government.service', data: ['usagov_benefits'] },
+]);
