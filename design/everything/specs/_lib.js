@@ -31,4 +31,9 @@
   SEY.programs = (o) => Object.assign(SEY.P, o);  // programs live in SEY.P
   SEY.allTeam = (list) => { SEY.team.push(...list); };
   SEY.setApp = (a) => { SEY.app = a; return a; };  // app-wide design from the developer pass (app.js)
+  // New modules for a group defined in another file (more.js); framework.js adds them before any move.
+  SEY.addModules = (gid, x) => { (SEY.pending || (SEY.pending = [])).push(Object.assign({ gid }, x)); };
+  // Extra connections between modules, written after the framework moves (absolute group.module ids).
+  SEY.addLinks = (list) => { (SEY.pendingLinks || (SEY.pendingLinks = [])).push(...list); };
+  SEY.coverage = (list) => { SEY.cover = list; };  // the whole-of-life checklist (coverage.js)
 })(typeof window !== 'undefined' ? window : globalThis);

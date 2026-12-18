@@ -4,10 +4,11 @@
 // secret-looking columns, and every module is linked from somewhere (notes).
 // Usage: node design/everything/tools/check.mjs [--gaps]
 import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path';
+import { specFiles } from './spec-order.mjs';
 const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'specs');
 const ctx = { console }; ctx.globalThis = ctx; vm.createContext(ctx);
 const order = ['_lib.js', 'team.js', 'data.js', 'programs.js'];
-const files = order.concat(fs.readdirSync(dir).filter((f) => f.endsWith('.js') && !order.includes(f)).sort());
+const files = specFiles(dir);
 for (const f of files) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx, { filename: f });
 const S = ctx.SEY; const commons = JSON.parse(fs.readFileSync(path.join(dir, '..', 'tools', 'commons-tables.json'), 'utf8'));
 const errs = []; const gaps = {}; const newTables = {}; const moreVals = {}; const warns = [];
@@ -67,4 +68,8 @@ console.log(JSON.stringify(counts));
 if (process.argv.includes('--gaps')) { console.log('New tables:', Object.keys(newTables).length); for (const [k, v] of Object.entries(newTables)) console.log('  ' + k + ' <- ' + v.join(', ')); console.log('New columns on commons tables:'); for (const [k, v] of Object.entries(gaps)) console.log('  ' + k + ': ' + [...v].join(', ')); console.log('List values commons lacks:'); for (const [k, v] of Object.entries(moreVals)) console.log('  ' + k + ': ' + [...v].join(', ')); }
 for (const [k, v] of Object.entries(inbound)) if (!v) warns.push(`${k}: no other module links here`);
 if (warns.length) console.log('Notes:\n' + warns.join('\n'));
+// The whole-of-life checklist: every item names modules that exist; every module appears at least once.
+const covered = new Set();
+for (const c of S.cover || []) { if (!c.modules || !c.modules.length) errs.push(`coverage ${c.list} ${c.code}: no module`); for (const id of c.modules || []) { if (!mods[id] || !id.includes('.')) errs.push(`coverage ${c.list} ${c.code}: module "${id}" not found`); covered.add(id); } }
+if (S.cover) { const missed = Object.keys(inbound).filter((k) => !covered.has(k) && !k.startsWith('core.')); if (missed.length) console.log('Not on the life checklist (fine, but check): ' + missed.join(', ')); console.log('Life checklist: ' + S.cover.length + ' items, ' + covered.size + ' modules'); }
 if (errs.length) { console.log(errs.length + ' problems:\n' + errs.join('\n')); process.exitCode = 1; } else console.log('No problems.');
