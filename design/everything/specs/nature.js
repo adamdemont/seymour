@@ -36,8 +36,8 @@ SEY.group({
         { id: 'birding', name: 'Birding', table: 'Sightings', from: 'view', filter: 'Birds near your places', about: 'eBird hotspots and notable birds near you this week, and your year list.',
           cols: [['Item', 'text', 'Hotspot or bird', '', 'list'], ['Recent', 'text', 'Recent', '', 'list'], ['Distance', 'calc', 'Distance', '', 'list'], ['OnYourList', 'calc', 'On your list', '', 'list']],
           rows: [['Snowy owl (notable)', 'Seen 2 days ago', '18 mi', 'Not yet'], ['Green Lawn Cemetery hotspot', '64 species this month', '4 mi', '']] },
-        { id: 'catches', name: 'Fishing', table: 'Catches', from: 'new', view: 'timeline', about: 'Fish you caught (and released), where, with gear, size and the rules that applied.',
-          cols: [['SpeciesID', 'ref:Species', 'Fish', '', 'req list auto=inaturalist'], ['CaughtAt', 'datetime', 'When', '', 'req list'], ['PlaceKey', 'place', 'Where', '', 'list'], ['LengthInches', 'num', 'Length (in)', '', 'list'], ['WeightPounds', 'num', 'Weight (lb)', '', ''], ['Released', 'bool', 'Released', '', 'list'], ['Gear', 'text', 'Bait or lure', '', ''], ['LicenseID', 'ref:Permits', 'License', 'From Government > Documents.', 'auto=government.documents.permits']],
+        { id: 'catches', name: 'Fishing', table: 'Sightings', from: 'commons', filter: 'Fish you caught', view: 'timeline', about: 'Fish you caught (and released), where, with gear, size and the rules that applied.',
+          cols: [['SpeciesID', 'ref:Species', 'Fish', '', 'req list auto=inaturalist'], ['SeenAt', 'datetime', 'When', '', 'req list'], ['PlaceKey', 'place', 'Where', '', 'list'], ['LengthInches', 'num', 'Length (in)', '', 'list new'], ['WeightPounds', 'num', 'Weight (lb)', '', 'new'], ['Released', 'bool', 'Released', '', 'list new'], ['Gear', 'text', 'Bait or lure', '', 'new'], ['LicenseID', 'ref:Permits', 'License', 'From Government > Documents.', 'auto=government.documents.permits new']],
           rows: [['Largemouth bass', '2026-06-20 07:15', 'Alum Creek Lake', '15', '2.1', 'Yes', 'Plastic worm', 'Ohio fishing license (resident annual)']] },
       ],
       tools: [

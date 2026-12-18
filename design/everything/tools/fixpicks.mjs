@@ -69,7 +69,12 @@ const SYNCOL = {
   Ownership: { Family: 'Other', 'Military housing': 'Other' },
   OwnedFormat: { Vinyl: 'Physical', CD: 'Physical', Cassette: 'Physical', 'Digital download': 'Digital', 'Streaming only': null },
 };
-const SYN2 = { 'PetOwners.Role': { 'Co-owner': 'Owner', Sitter: 'Caretaker', Walker: 'Caretaker', Groomer: 'Caretaker', Boarding: 'Caretaker' }, 'Feeds.FeedType': { Reddit: 'Forum' } };
+const SYN2 = {
+  'PersonCourses.Status': { Considering: 'Planned', Applied: 'Planned', Enrolled: 'In Progress', Left: 'Dropped' },
+  'HardwareItems.Status': { Using: 'In Use', Stored: 'In Storage', Broken: 'In Repair' },
+  'FreeOpportunities.Status': { 'Might qualify': 'Found', Applying: 'Entering', Approved: 'Claimed', Receiving: 'Claimed', Denied: 'Ended' },
+  'LoanDetails.LoanType': { 'Credit card': 'Credit Card', Loan: 'Personal', Utility: 'Other', Phone: 'Other', Rent: 'Other' },
+  'Establishments.EstablishmentType': { Grocery: 'Store', 'Big box': 'Store', 'Local shop': 'Store', 'Thrift or used': 'Store', 'Warehouse club': 'Store', Pharmacy: 'Store', Bookstore: 'Store', 'Independent bookstore': 'Store', 'Used bookstore': 'Store', 'Chain bookstore': 'Store', 'Little Free Library': 'Library' }, 'PetOwners.Role': { 'Co-owner': 'Owner', Sitter: 'Caretaker', Walker: 'Caretaker', Groomer: 'Caretaker', Boarding: 'Caretaker' }, 'Feeds.FeedType': { Reddit: 'Forum' } };
 const report = []; const edits = {}; // file -> [{mid, tid, col, map, more}]
 for (const g of ctx.SEY.groups) for (const m of g.modules) for (const t of m.tabs) t.cols.forEach((c, ci) => {
   const [name, type, , , flags = ''] = c; if (!type.startsWith('pick:')) return;
@@ -100,7 +105,7 @@ for (const [f, list] of Object.entries(edits)) {
       const lineEnd = src.indexOf(']', src.indexOf("'", at + colText.length + 1) ); // rough: find end of column array
       const colEnd = (() => { let i = at + 1, depth = 1, inq = false; for (; i < src.length; i++) { const ch = src[i]; if (inq) { if (ch === '\\') i++; else if (ch === "'") inq = false; } else if (ch === "'") inq = true; else if (ch === '[') depth++; else if (ch === ']') { depth--; if (!depth) return i; } } })();
       const colSrc = src.slice(at, colEnd + 1); const arr = vm.runInNewContext(colSrc);
-      while (arr.length < 5) arr.push(''); arr[4] = (arr[4] ? arr[4] + ' ' : '') + 'more';
+      while (arr.length < 5) arr.push(''); if (!arr[4].split(' ').includes('more')) arr[4] = (arr[4] ? arr[4] + ' ' : '') + 'more';
       src = src.slice(0, at) + '[' + arr.map(q).join(', ') + ']' + src.slice(colEnd + 1);
     }
     // sample rows
