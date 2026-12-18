@@ -290,4 +290,15 @@ SEY.programs({
   news_literacy: { name: 'News Literacy Project: Checkology and RumorGuard', url: 'https://newslit.org/', kind: 'guide', who: 'Everyone', why: 'Free lessons and tools for telling news from misinformation.' },
   factcheck_org: { name: 'FactCheck.org', url: 'https://www.factcheck.org/', kind: 'tool', who: 'Everyone', why: 'Nonpartisan fact checks of political claims (Annenberg Public Policy Center).' },
   mbfc_alt: { name: 'Ground News (compare coverage)', url: 'https://ground.news/', kind: 'tool', who: 'News readers', why: 'See how outlets across the spectrum cover the same story; free tier.' },
+  // ---- Technology
+  ifixit_p: { name: 'iFixit repair guides', url: 'https://www.ifixit.com/', kind: 'guide', who: 'Anyone fixing a device', why: 'Free step-by-step repair guides and parts for phones, laptops and more.' },
+  repair_org: { name: 'Repair.org: right to repair', url: 'https://www.repair.org/', kind: 'guide', who: 'Device owners', why: 'Your repair rights and state right-to-repair laws.' },
+  epa_ecycle: { name: 'EPA: electronics donation and recycling', url: 'https://www.epa.gov/recycle/electronics-donation-and-recycling', kind: 'guide', who: 'Anyone retiring a device', why: 'Find certified recyclers and manufacturer take-back programs.' },
+  at3center: { name: 'State Assistive Technology programs (AT3 Center)', url: 'https://www.at3center.net/', kind: 'program', who: 'People with disabilities, older adults, caregivers', why: 'Every state lends and demonstrates assistive technology free.' },
+  pcs_for_people: { name: 'PCs for People', url: 'https://www.pcsforpeople.org/', kind: 'program', who: 'Lower-income households and nonprofits', why: 'Low-cost refurbished computers and internet.' },
+  everyoneon: { name: 'EveryoneOn', url: 'https://www.everyoneon.org/', kind: 'program', who: 'Lower-income households', why: 'Find low-cost internet plans, devices and digital skills classes by ZIP.' },
+  cisa_secure: { name: 'CISA Secure Our World', url: 'https://www.cisa.gov/secure-our-world', kind: 'guide', who: 'Everyone', why: 'Four basics: strong passwords and a manager, multifactor sign-in, updates, and spotting phishing.' },
+  ftc_tech_support: { name: 'FTC: tech support scams', url: 'https://consumer.ftc.gov/articles/how-spot-avoid-and-report-tech-support-scams', kind: 'guide', who: 'Everyone, especially older adults', why: 'How to spot and report fake tech support calls and pop-ups.' },
+  privacy_guides: { name: 'Privacy Guides', url: 'https://www.privacyguides.org/', kind: 'guide', who: 'Anyone wanting more privacy', why: 'Independent recommendations for private apps and settings.' },
+  alternativeto: { name: 'AlternativeTo', url: 'https://alternativeto.net/', kind: 'tool', who: 'Anyone replacing an app', why: 'Crowd-sourced free and open-source alternatives to any app.' },
 });
