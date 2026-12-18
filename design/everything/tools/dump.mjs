@@ -5,4 +5,4 @@ const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'sp
 const ctx = {}; ctx.globalThis = ctx; vm.createContext(ctx);
 const order = ['_lib.js', 'team.js', 'data.js', 'programs.js'];
 for (const f of specFiles(dir)) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
-const S = ctx.SEY; process.stdout.write(JSON.stringify({ groups: S.groups, D: S.D, P: S.P, team: S.team, app: S.app }));
+const S = ctx.SEY; process.stdout.write(JSON.stringify({ groups: S.groups, D: S.D, P: S.P, team: S.team, app: S.app, cover: S.cover, sensitive: S.sensitive, starters: S.starters, map: S.frameworkMap }));
