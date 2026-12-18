@@ -1,0 +1,38 @@
+// Free help, reference and programs that "See more" shows. kind: program (public or nonprofit
+// help someone can apply for), hotline, guide, tool, community, data. who: who it is for, in plain
+// words. Programs can be tracked ("Track this") in Finances > Free Stuff > Benefits.
+SEY.programs({
+  // ---------------------------------------------------------------- Career
+  ajc: { name: 'American Job Centers', url: 'https://www.careeronestop.org/LocalHelp/AmericanJobCenters/find-american-job-centers.aspx', kind: 'program', who: 'Anyone looking for work', why: 'Free résumé help, computers, workshops, hiring events and, through WIOA, paid training for people who qualify.' },
+  c1s_resume: { name: 'CareerOneStop résumé guide', url: 'https://www.careeronestop.org/JobSearch/Resumes/resumes-and-applications.aspx', kind: 'guide', who: 'Anyone', why: 'Free, plain guide to résumés, applications and cover letters from the Department of Labor.' },
+  c1s_ui: { name: 'Unemployment benefits finder', url: 'https://www.careeronestop.org/LocalHelp/UnemploymentBenefits/find-unemployment-benefits.aspx', kind: 'program', who: 'People who lost a job through no fault of their own', why: 'Links to your state\'s unemployment insurance office and rules.' },
+  c1s_assoc: { name: 'Professional association finder', url: 'https://www.careeronestop.org/BusinessCenter/Toolkit/find-professional-associations.aspx', kind: 'tool', who: 'Anyone building a network', why: 'Find associations for your occupation.' },
+  usajobs_resume_help: { name: 'USAJOBS: what to include in a résumé', url: 'https://help.usajobs.gov/faq/application/documents/resume/what-to-include', kind: 'guide', who: 'Federal job seekers', why: 'Official rules, including the two-page limit.' },
+  onet_online: { name: 'O*NET OnLine and My Next Move', url: 'https://www.mynextmove.org/', kind: 'tool', who: 'Anyone choosing a direction', why: 'Free interest profiler and occupation details.' },
+  mynextmove_vets: { name: 'My Next Move for Veterans', url: 'https://www.mynextmove.org/vets/', kind: 'tool', who: 'Veterans', why: 'Type your military job and see matching civilian careers.' },
+  hire_heroes: { name: 'Hire Heroes USA', url: 'https://www.hireheroesusa.org/', kind: 'program', who: 'Veterans and military spouses', why: 'Free one-on-one coaching and résumé writing.' },
+  dol_vets: { name: 'DOL Veterans\' Employment and Training Service', url: 'https://www.dol.gov/agencies/vets', kind: 'program', who: 'Veterans', why: 'Veteran specialists at American Job Centers; employment rights (USERRA).' },
+  vre: { name: 'VA Veteran Readiness and Employment', url: 'https://www.va.gov/careers-employment/vocational-rehabilitation/', kind: 'program', who: 'Veterans with a service-connected disability rating', why: 'Job training, education and job help.' },
+  skillbridge: { name: 'DOD SkillBridge', url: 'https://skillbridge.osd.mil/', kind: 'program', who: 'Service members in their last 180 days', why: 'Civilian internships while still on active duty.' },
+  wioa_training: { name: 'Training Provider Results (WIOA-approved training)', url: 'https://www.trainingproviderresults.gov/', kind: 'tool', who: 'People who may qualify for paid training', why: 'Compare approved training programs and their results.' },
+  apprenticeship: { name: 'Apprenticeship.gov', url: 'https://www.apprenticeship.gov/', kind: 'program', who: 'Anyone who wants to earn while learning', why: 'Find Registered Apprenticeships near you.' },
+  job_corps: { name: 'Job Corps', url: 'https://www.jobcorps.gov/', kind: 'program', who: 'Ages 16 to 24 with low income', why: 'Free job training, housing and meals.' },
+  scsep: { name: 'Senior Community Service Employment Program (SCSEP)', url: 'https://www.dol.gov/agencies/eta/seniors', kind: 'program', who: 'Ages 55 and older with low income', why: 'Paid part-time training in community service jobs.' },
+  state_vr: { name: 'State Vocational Rehabilitation agencies', url: 'https://rsa.ed.gov/about/states', kind: 'program', who: 'People with disabilities', why: 'Free job training, devices and job placement.' },
+  ticket_to_work: { name: 'Ticket to Work (Social Security)', url: 'https://choosework.ssa.gov/', kind: 'program', who: 'People getting SSDI or SSI, ages 18 to 64', why: 'Free employment support without losing benefits too soon.' },
+  snap_et: { name: 'SNAP Employment and Training', url: 'https://www.fns.usda.gov/snap/et', kind: 'program', who: 'People getting SNAP food benefits', why: 'Job training and help with costs like transportation and child care.' },
+  bonding: { name: 'Federal Bonding Program', url: 'https://bonds4jobs.com/', kind: 'program', who: 'People with records and other at-risk job seekers', why: 'A free bond employers get when they hire you; something to tell employers.' },
+  wotc: { name: 'Work Opportunity Tax Credit', url: 'https://www.dol.gov/agencies/eta/wotc', kind: 'program', who: 'Veterans, people with records, SNAP and SSI recipients and others', why: 'Employers get a tax credit for hiring you; worth mentioning.' },
+  honest_jobs: { name: 'Honest Jobs (fair-chance job board)', url: 'https://www.honestjobs.com/', kind: 'tool', who: 'People with records', why: 'Employers who hire people with records.' },
+  clean_slate: { name: 'Clean Slate Initiative', url: 'https://www.cleanslateinitiative.org/', kind: 'guide', who: 'People with records', why: 'Which states seal records automatically and how to check yours.' },
+  ftc_job_scams: { name: 'FTC: job scams', url: 'https://consumer.ftc.gov/articles/job-scams', kind: 'guide', who: 'Everyone', why: 'Warning signs and how to report a scam.' },
+  dol_whd: { name: 'DOL Wage and Hour Division', url: 'https://www.dol.gov/agencies/whd', kind: 'program', who: 'Workers', why: 'Minimum wage, overtime, final pay and how to file a complaint for free.' },
+  eeoc: { name: 'EEOC: file a discrimination charge', url: 'https://www.eeoc.gov/filing-charge-discrimination', kind: 'program', who: 'Workers and job applicants', why: 'Free; deadlines are 180 or 300 days.' },
+  dress_success: { name: 'Dress for Success', url: 'https://dressforsuccess.org/', kind: 'program', who: 'Women looking for work', why: 'Free interview clothing and career support.' },
+  lifeline: { name: 'Lifeline phone and internet discount', url: 'https://www.lifelinesupport.org/', kind: 'program', who: 'People with low income or on SNAP, Medicaid, SSI and others', why: 'A phone employers can reach you on, for little or no cost.' },
+  interview_warmup: { name: 'Google Interview Warmup', url: 'https://grow.google/certificates/interview-warmup/', kind: 'tool', who: 'Anyone', why: 'Free practice answering interview questions out loud.' },
+  library_career: { name: 'Your public library', url: 'https://www.imls.gov/search-compare', kind: 'program', who: 'Everyone', why: 'Free computers, printing, Wi-Fi, résumé workshops and often free LinkedIn Learning.' },
+  score: { name: 'SCORE mentors', url: 'https://www.score.org/', kind: 'program', who: 'People starting or running a small business', why: 'Free mentoring from experienced business people.' },
+  toastmasters: { name: 'Toastmasters', url: 'https://www.toastmasters.org/', kind: 'community', who: 'Anyone', why: 'Low-cost clubs to practice speaking and interviewing.' },
+  adplist: { name: 'ADPList', url: 'https://adplist.org/', kind: 'community', who: 'People in tech, design and product', why: 'Free mentoring sessions.' },
+});

@@ -1,0 +1,54 @@
+// Checks the design specs: every See more id, data source, link and autofill exists, and every
+// column on a commons table either exists in commons or is flagged "new" (a gap for commons).
+// Usage: node design/everything/tools/check.mjs [--gaps]
+import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path';
+const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'specs');
+const ctx = { console }; ctx.globalThis = ctx; vm.createContext(ctx);
+const order = ['_lib.js', 'team.js', 'data.js', 'programs.js'];
+const files = order.concat(fs.readdirSync(dir).filter((f) => f.endsWith('.js') && !order.includes(f)).sort());
+for (const f of files) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx, { filename: f });
+const S = ctx.SEY; const commons = JSON.parse(fs.readFileSync(path.join(dir, '..', 'tools', 'commons-tables.json'), 'utf8'));
+const errs = []; const gaps = {}; const newTables = {};
+const mods = {}; for (const g of S.groups) for (const m of g.modules) { mods[g.id + '.' + m.id] = m; mods[m.id] = mods[m.id] || m; }
+const resolve = (ref, g, m) => { // group.module, module, module.tab, group.module.tab, tab in this module
+  const p = ref.split('.');
+  if (p.length === 1) return S.D[ref] || mods[ref] || m.tabs.some((t) => t.id === ref) || S.groups.some((x) => x.id === ref);
+  if (p.length === 2) { if (mods[ref]) return true; const mm = mods[p[0]] || mods[g.id + '.' + p[0]]; return mm && mm.tabs.some((t) => t.id === p[1]); }
+  const mm = mods[p[0] + '.' + p[1]]; return mm && mm.tabs.some((t) => t.id === p[2]);
+};
+let counts = { groups: 0, modules: 0, tabs: 0, cols: 0, tools: 0, rules: 0, findings: S.team.length };
+for (const g of S.groups) {
+  counts.groups++; counts.rules += (g.rules || []).length; counts.findings += g.team.length;
+  for (const m of g.modules) {
+    counts.modules++; counts.tools += (m.tools || []).length;
+    for (const id of m.see || []) if (typeof id === 'string' && !S.P[id]) errs.push(`${g.id}.${m.id}: See more "${id}" missing in programs.js`);
+    for (const id of m.data || []) if (!S.D[id]) errs.push(`${g.id}.${m.id}: data "${id}" missing in data.js`);
+    for (const l of m.links || []) if (!resolve(l.to, g, m)) errs.push(`${g.id}.${m.id}: link to "${l.to}" not found`);
+    for (const t of m.tools || []) for (const u of t.uses || []) if (!resolve(u, g, m)) errs.push(`${g.id}.${m.id} tool ${t.id}: uses "${u}" not found`);
+    for (const t of m.tabs) {
+      counts.tabs++;
+      const ct = commons[t.table];
+      if (t.from === 'commons' && !ct) errs.push(`${g.id}.${m.id}.${t.id}: table ${t.table} not in commons`);
+      if (t.from === 'new') (newTables[t.table] ||= []).push(`${g.id}.${m.id}.${t.id}`);
+      for (const c of t.cols) {
+        counts.cols++;
+        const [name, type, , , flags = ''] = c;
+        if (c.length < 4) errs.push(`${g.id}.${m.id}.${t.id}: column ${name} has too few parts`);
+        const fl = flags.split(' ');
+        for (const f of fl) if (f.startsWith('auto=')) for (const a of f.slice(5).split(',')) if (!resolve(a, g, m) && a !== 'places' && a !== 'contacts' && a !== 'organizations' && a !== 'languages') errs.push(`${g.id}.${m.id}.${t.id}.${name}: autofill "${a}" not found`);
+        const via = (fl.find((f) => f.startsWith('via=')) || '').slice(4);
+        const tn = via || t.table; const tt = commons[tn];
+        if (via && !tt) errs.push(`${g.id}.${m.id}.${t.id}.${name}: via table ${via} not in commons`);
+        if ((t.from === 'commons' || via) && tt && type !== 'calc' && !['ID', 'CreatedAt', 'UpdatedAt'].includes(name)) {
+          const has = tt.cols.some((x) => x.split(' ')[0] === name);
+          if (!has && !fl.includes('new')) errs.push(`${g.id}.${m.id}.${t.id}: ${tn}.${name} not in commons and not flagged new`);
+          if (!has && fl.includes('new')) (gaps[tn] ||= new Set()).add(name);
+        }
+      }
+      for (const r of t.rows || []) if (r.length > t.cols.length) errs.push(`${g.id}.${m.id}.${t.id}: a sample row has more values than columns`);
+    }
+  }
+}
+console.log(JSON.stringify(counts));
+if (process.argv.includes('--gaps')) { console.log('New tables:', Object.keys(newTables).length); for (const [k, v] of Object.entries(newTables)) console.log('  ' + k + ' <- ' + v.join(', ')); console.log('New columns on commons tables:'); for (const [k, v] of Object.entries(gaps)) console.log('  ' + k + ': ' + [...v].join(', ')); }
+if (errs.length) { console.log(errs.length + ' problems:\n' + errs.join('\n')); process.exitCode = 1; } else console.log('No problems.');
