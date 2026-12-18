@@ -4,6 +4,47 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Round 3: eleven groups, deeper and free (December 17, 2026)
+
+- **Eleven groups, A to Z**: Career, Education, Entertainment, Finances, Food, Government,
+  Health, Local, Nature, Personal and Technology. Home is gone (Pets moved to Health, Collections
+  to Investments as assets), and News, Personal and Planning are one group, Personal.
+- **Finances**: Credit keeps your scores (with the model, since scores from different models
+  don't compare), your free weekly reports, freezes and disputes. Free Stuff keeps money owed to
+  you, settlements, help programs and giveaways, what you entered and what you won. Income keeps
+  each source of income and your pay stubs. Liabilities keeps your debts and shows when each is
+  paid off, and what paying a little more saves.
+- **Food**: Nutrition sets your daily targets and logs what you eat with calories, protein,
+  carbs, fat, fiber, sugar and sodium. Sides, Snacks and Beverages keep the recipes of each kind.
+- **Health**: Dental (dentists, cleanings, treatment plans), Hygiene (your routines and the
+  products you use) and Mental (coping tools that work for you, with free help lines one tap
+  away).
+- **Government**: Institutions (the agencies you deal with), Laws (laws and your rights, in plain
+  words) and Elections (dates, candidates and ballot measures, with vote.gov for your state).
+- **Education**: Knowledge keeps museums and their free days, your library cards (last four only)
+  and what you've borrowed, and public datasets you use.
+- **Entertainment**: Watchlist is now two modules, Movies and Television, each with what's coming
+  out. Radio (stations and hosts), Stand-up (comics, shows, specials and clubs) and Theater
+  (productions, companies and stages) are new.
+- **Local**: Regulations (local rules and your permits), Locals (local services and community
+  groups), History (historic places near you and what you've learned) and Attractions (places to
+  go and local events).
+- **Nature, new**: Fauna, Flora, Fungi and Microbes keep the species you want to see and every
+  sighting. Look up fills in a species' names from iNaturalist (only the name you typed is sent).
+  Fungi never says a mushroom is safe to eat. Garden lives inside Flora now.
+- **Personal**: Feeds is two modules. Sources keeps everything you follow, with its health, plus
+  bookmarks and your categories and tags. Posts keeps what they posted, with Articles, Videos,
+  Social, Forums, Saved and Highlights.
+- **Technology**: Systems keeps the operating systems you use and which device runs which, with
+  when security updates end (Look up end of support, from endoflife.date). Apps keeps your apps,
+  licenses and subscriptions (a key's last four only), with Updates and Websites as tabs, and
+  free alternatives.
+- **Free help on every new module**: each one has a tab of official, free resources, such as free
+  credit reports, Poison Control, harmful algae advisories and CISA's list of security holes
+  being used right now. Each opens in a new tab and tells the site nothing about you.
+- **A fresh library**: this update starts a new library on each device (format 46), as Round 3's
+  changes to tables need.
+
 ## Modules: pick what Seymour keeps for you (December 16, 2026)
 
 - **Career, deeper**: Jobs has seven tabs. Applications follows each job from saved to offer
