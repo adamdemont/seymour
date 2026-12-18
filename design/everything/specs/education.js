@@ -134,7 +134,7 @@ SEY.group({
         { id: 'degrees', name: 'Degrees', table: 'PersonEducation', from: 'commons', view: 'timeline',
           about: 'Diplomas, degrees and certificates earned or in progress. These are the Education lines on every résumé.',
           cols: [
-            ['Credential', 'pick:High school diploma|High school equivalency (GED or HiSET)|Associate|Bachelor\'s|Master\'s|Doctorate|Certificate|Other', 'Credential', '', 'req list'],
+            ['Credential', 'pick:High School Diploma|High school equivalency (GED or HiSET)|Associate|Bachelor\'s|Master\'s|Doctorate|Certificate|Other', 'Credential', '', 'req list more'],
             ['OrganizationID', 'ref:Organizations', 'School', '', 'req list auto=schools'],
             ['DegreeTitle', 'text', 'Official title', 'Exactly as the registrar writes it, e.g. "Associate of Applied Science in Information Technology". Background checks compare it.', 'new list'],
             ['SubjectID', 'ref:Subjects', 'Major', 'Standard subject names (CIP).', 'list auto=cip via=PersonEducationSubjects'],
@@ -148,9 +148,7 @@ SEY.group({
             ['StudentPersonID', 'ref:People', 'Student', '', 'new adv auto=contacts'],
             ['TranscriptURL', 'url', 'Order transcripts', 'Usually the National Student Clearinghouse or Parchment.', 'new adv'],
           ],
-          rows: [
-            ['Associate', 'Columbus State Community College', 'Associate of Applied Science in Information Technology', 'Computer and Information Sciences', '2015-08', '2017-05', '', '64', '64', '3.4', 'Phi Theta Kappa', 'Jordan Ellis', 'studentclearinghouse.org'],
-            ['High school diploma', 'Lincoln Park High School (example)', 'High School Diploma', '', '2006-08', '2010-06', '', '', '', '', '', 'Jordan Ellis', '']] },
+          rows: [['Associate', 'Columbus State Community College', 'Associate of Applied Science in Information Technology', 'Computer and Information Sciences', '2015-08', '2017-05', '', '64', '64', '3.4', 'Phi Theta Kappa', 'Jordan Ellis', 'studentclearinghouse.org'], ['High School Diploma', 'Lincoln Park High School (example)', 'High School Diploma', '', '2006-08', '2010-06', '', '', '', '', '', 'Jordan Ellis', '']] },
         { id: 'applications', name: 'Applications', table: 'SchoolApplications', from: 'new', view: 'board:Status',
           about: 'Applications to colleges, grad schools, trade programs and apprenticeships: deadlines, fees and waivers, essays, recommendations and decisions.',
           cols: [
@@ -188,7 +186,7 @@ SEY.group({
         { id: 'records', name: 'Records', table: 'PersonDocuments', from: 'commons', filter: 'Category = Education record',
           about: 'Transcripts, diplomas, test reports, credential evaluations and IEP or 504 plans, with where each original is kept.',
           cols: [
-            ['DocumentType', 'pick:Transcript|Diploma|Test score report|Joint Services Transcript|Credential evaluation|IEP|504 plan|Immunization record|Other', 'Kind', 'New education types for commons.', 'req list new'],
+            ['DocumentType', 'pick:Transcript|Diploma|Test score report|Joint Services Transcript|Credential evaluation|IEP|504 plan|Immunization record|Other', 'Kind', 'New education types for commons.', 'req list new more'],
             ['Name', 'text', 'Name', '', 'list'],
             ['IssuerOrganizationID', 'ref:Organizations', 'From', '', 'list auto=schools'],
             ['IssueDate', 'date', 'Dated', '', 'list'],
@@ -389,7 +387,7 @@ SEY.group({
           about: 'What you have checked out or on hold, with due dates and renewals, so nothing comes back late.',
           cols: [
             ['Title', 'text', 'Title', '', 'req list'],
-            ['Format', 'pick:Book|E-book|Audiobook|Movie|Music|Magazine|Museum Pass|Wi-Fi Hotspot|Tool|Laptop|Other', 'Format', '', 'list'],
+            ['Format', 'pick:Book|E-book|Audiobook|Movie|Music|Magazine|Museum Pass|Wi-Fi Hotspot|Tool|Laptop|Other', 'Format', '', 'list more'],
             ['LibraryCardID', 'ref:LibraryCards', 'Card', '', 'auto=libraries'],
             ['Status', 'pick:On Hold|Ready for Pickup|Checked Out|Returned', 'Status', '', 'req list'],
             ['DueDate', 'date', 'Due', 'Reminder 2 days before.', 'list'],

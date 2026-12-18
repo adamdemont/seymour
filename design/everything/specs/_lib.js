@@ -20,6 +20,9 @@
 //                encrypted backup), adv (under "More details"), fed (federal/state applications)
 // Tool:    { id, name, about, uses: [tab ids or datasets], status: 'works' | 'key' | 'premium' | 'later' }
 // Rule:    { when, then: [what Seymour does], to: ['group.module', ...] }  (feed me, see more)
+// Dataset: { name, by, url, access: none|key|paid|bundle|export|link, cost, license, how: device|relay|action|bundle|link,
+//            secret: 'ENV_NAME, ...' (stored as a Worker secret), userKey: true (the person's own token, kept on
+//            their device), optional, premium, partOf, refresh, note }
 // Resource:{ id, name, url, who, why, kind: program | hotline | guide | tool | data | community, cost }
 (function (root) {
   const SEY = root.SEY || (root.SEY = { groups: [], D: {}, P: {}, team: [] });
@@ -27,4 +30,5 @@
   SEY.data = (o) => Object.assign(SEY.D, o);  // datasets live in SEY.D
   SEY.programs = (o) => Object.assign(SEY.P, o);  // programs live in SEY.P
   SEY.allTeam = (list) => { SEY.team.push(...list); };
+  SEY.setApp = (a) => { SEY.app = a; return a; };  // app-wide design from the developer pass (app.js)
 })(typeof window !== 'undefined' ? window : globalThis);

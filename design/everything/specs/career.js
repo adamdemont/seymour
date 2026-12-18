@@ -167,7 +167,7 @@ SEY.group({
           cols: [
             ['JobTitle', 'text', 'Job title', 'As it appeared at work; add the standard title below if it was unusual.', 'req list auto=onet_titles'],
             ['OrganizationID', 'ref:Organizations', 'Employer', 'Pick or type; Seymour finds the website and logo.', 'req list auto=organizations'],
-            ['EmploymentType', 'pick:Full-time|Part-time|Contract|Internship|Freelance|Volunteer|Military', 'Kind', '', 'list'],
+            ['EmploymentType', 'pick:Full-time|Part-time|Contract|Internship|Freelance|Volunteer|Military', 'Kind', '', 'list more'],
             ['StartDate', 'month', 'Started', 'Month and year.', 'req list'],
             ['EndDate', 'month', 'Ended', 'Leave empty if you still work here.', 'list'],
             ['PlaceKey', 'place', 'Where', 'City and state, or Remote.', 'list auto=places'],
@@ -234,7 +234,7 @@ SEY.group({
           about: 'Articles, papers, talks, books and patents. A book you wrote can link to Entertainment > Literature.',
           cols: [
             ['Name', 'text', 'Title', '', 'req list'],
-            ['AchievementType', 'pick:Publication|Talk|Patent', 'Kind', '', 'list'],
+            ['AchievementType', 'pick:Publication|Talk|Patent', 'Kind', '', 'list more'],
             ['Venue', 'text', 'Where published or presented', 'Journal, site, conference or publisher.', 'new list'],
             ['Coauthors', 'text', 'Co-authors', '', 'new'],
             ['AchievedDate', 'month', 'Date', '', 'list'],
@@ -279,7 +279,7 @@ SEY.group({
           about: 'What you can do, named the way employers search for it, with proof from your accomplishments.',
           cols: [
             ['SkillID', 'ref:Skills', 'Skill', 'Seymour suggests standard names (O*NET), so they match postings.', 'req list auto=onet_skills'],
-            ['SkillType', 'pick:Software|Technical|Soft|Trade|Certification-backed', 'Kind', '', 'list via=Skills new'],
+            ['SkillType', 'pick:Software|Technical|Soft|Trade|Certification-backed', 'Kind', '', 'list via=Skills new more'],
             ['Proficiency', 'pick:Beginner|Intermediate|Advanced|Expert', 'Level', '', 'list'],
             ['YearsOfExperience', 'num', 'Years', '', 'list'],
             ['LastUsed', 'year', 'Last used', '', 'new'],
@@ -366,7 +366,7 @@ SEY.group({
           about: 'Meetups, job fairs, conferences and workshops you might go to, and who you met there.',
           cols: [
             ['EventID', 'ref:Events', 'Event', 'Seymour fills in date and place from the link.', 'req list auto=confs_tech'],
-            ['EventType', 'pick:Job fair|Meetup|Conference|Workshop|Networking|Hiring event|Webinar', 'Kind', 'New kinds for commons Events.EventType.', 'list via=Events new'],
+            ['EventType', 'pick:Job fair|Meetup|Conference|Workshop|Networking|Hiring event|Webinar', 'Kind', 'New kinds for commons Events.EventType.', 'list via=Events new more'],
             ['StartTime', 'datetime', 'When', '', 'list via=Events'],
             ['PlaceName', 'text', 'Where', 'Or Online.', 'list auto=places via=Events'],
             ['Status', 'pick:Interested|Going|Went|Skipped', 'Going?', '', 'req list'],
@@ -383,7 +383,7 @@ SEY.group({
           cols: [
             ['InteractionDate', 'date', 'Date', '', 'req list'],
             ['ContactPersonID', 'ref:People', 'With', '', 'req list auto=contacts'],
-            ['InteractionType', 'pick:Call|Email|Message|Meeting|Coffee|Event|Informational interview|Other', 'How', '', 'list'],
+            ['InteractionType', 'pick:Call|Email|Message|Meeting|Coffee|Event|Informational interview|Other', 'How', '', 'list more'],
             ['Topic', 'text', 'About', '', 'new list'],
             ['Outcome', 'pick:Advice|Intro|Referral|Job lead|Favor given|Favor received|Just caught up', 'What came of it', '', 'new list'],
             ['EventID', 'ref:Events', 'At event', '', 'new adv auto=events'],
@@ -410,7 +410,7 @@ SEY.group({
           about: 'People who agreed to vouch for you, what you\'d like them to mention, and when you last asked.',
           cols: [
             ['ReferencePersonID', 'ref:People', 'Reference', '', 'req list auto=contacts'],
-            ['Relationship', 'pick:Manager|Coworker|Direct Report|Client|Professor|Military leader|Other', 'Relationship', '', 'list'],
+            ['Relationship', 'pick:Manager|Coworker|Direct Report|Client|Professor|Other', 'Relationship', '', 'list'],
             ['PersonOrganizationID', 'ref:PersonOrganizations', 'Worked together at', '', 'list auto=resume.experience'],
             ['PermissionDate', 'date', 'Said yes on', 'Ask before listing anyone.', 'list'],
             ['PreferredContact', 'pick:Phone|Email|Either', 'Best way to reach them', '', 'new'],
@@ -418,22 +418,19 @@ SEY.group({
             ['TimesUsed', 'calc', 'Times used', 'From Applications.', 'new list'],
             ['IsActive', 'bool', 'Still willing', '', ''],
           ],
-          rows: [['Dana Whitfield', 'Manager', 'IT Support Specialist, Riverbend Health', '2026-11-01', 'Phone', 'Windows 11 rollout; PowerShell automation; calm with upset users.', '2', 'Yes'], ['Sgt. First Class Ray Ortiz (ret.)', 'Military leader', 'Information Technology Specialist, US Army', '2026-11-05', 'Email', 'Field exercise network recovery.', '1', 'Yes']] },
+          rows: [['Dana Whitfield', 'Manager', 'IT Support Specialist, Riverbend Health', '2026-11-01', 'Phone', 'Windows 11 rollout; PowerShell automation; calm with upset users.', '2', 'Yes'], ['Sgt. First Class Ray Ortiz (ret.)', 'Manager', 'Information Technology Specialist, US Army', '2026-11-05', 'Email', 'Field exercise network recovery.', '1', 'Yes']] },
         { id: 'people', name: 'People', table: 'Contacts', from: 'commons', filter: 'Relationship in (Coworker, Mentor, Recruiter, Client) or work tag',
           about: 'Everyone in your work life (the same people as Personal > Contacts), with a circle that sets how often to reach out.',
           cols: [
             ['PersonID', 'ref:People', 'Name', '', 'req list auto=contacts'],
-            ['Relationship', 'pick:Coworker|Mentor|Recruiter|Client|Former coworker|Classmate|Other', 'Relationship', '', 'list'],
+            ['Relationship', 'pick:Coworker|Mentor|Recruiter|Client|Classmate|Other', 'Relationship', '', 'list more'],
             ['Circle', 'pick:Close|Active|Wider', 'Circle', 'Reach out every 30, 90 or 180 days.', 'new list'],
             ['WorksAt', 'calc', 'Works at', 'From their current job in Contacts.', 'list'],
             ['HowWeMet', 'text', 'How we met', '', 'new'],
             ['LastInteraction', 'calc', 'Last talked', '', 'list'],
             ['ReachOutEveryDays', 'int', 'Reach out every (days)', 'Set by the circle; change it if you like.', 'adv'],
           ],
-          rows: [
-            ['Marcus Lee', 'Former coworker', 'Close', 'Franklin County IT', 'Buckeye Office Supply', '2026-11-18', '30'],
-            ['Priya Natarajan', 'Mentor', 'Active', 'Ohio State University IT', 'BSides Columbus 2025', '2026-12-03', '90'],
-            ['Alex Romero', 'Recruiter', 'Active', 'TechBridge Staffing', 'He called me', '2026-12-09', '90']] },
+          rows: [['Marcus Lee', 'Coworker', 'Close', 'Franklin County IT', 'Buckeye Office Supply', '2026-11-18', '30'], ['Priya Natarajan', 'Mentor', 'Active', 'Ohio State University IT', 'BSides Columbus 2025', '2026-12-03', '90'], ['Alex Romero', 'Recruiter', 'Active', 'TechBridge Staffing', 'He called me', '2026-12-09', '90']] },
         { id: 'associations', name: 'Associations', table: 'ProfessionalMemberships', from: 'new',
           about: 'Professional associations, unions and chapters: dues, renewal, and the volunteer roles that build your résumé.',
           cols: [
@@ -501,7 +498,7 @@ SEY.group({
             ['ExcludeWords', 'text', 'Leave out', 'e.g. senior, sales, 10+ years.', 'new'],
             ['PlaceKey', 'place', 'Near', '', 'list auto=places'],
             ['RadiusMiles', 'int', 'Within (miles)', '', ''],
-            ['WorkArrangement', 'pick:On-site|Hybrid|Remote|Any', 'Arrangement', '', 'list'],
+            ['WorkArrangement', 'pick:On-site|Hybrid|Remote', 'Arrangement', '', 'list'],
             ['SalaryMin', 'money', 'Pay at least', 'Yearly. Listings without pay are kept but marked.', 'list'],
             ['FederalSeries', 'code', 'Federal series', 'e.g. 2210.', 'new adv fed'],
             ['GradeMin', 'code', 'Lowest grade', 'e.g. GS-9.', 'new adv fed'],
@@ -509,9 +506,7 @@ SEY.group({
             ['CheckEvery', 'pick:Daily|Weekly|Only when I ask', 'Check', '', 'new'],
             ['IsActive', 'bool', 'On', '', 'list'],
           ],
-          rows: [
-            ['Sysadmin near Columbus', 'Systems Administrator', 'Windows OR Linux', 'senior, principal', 'Columbus, OH', '35', 'Any', '$58,000', '', '', '', 'Daily', 'Yes'],
-            ['Federal IT, Ohio or remote', 'Information Technology Specialist', '', '', 'Ohio', '', 'Any', '$55,000', '2210', 'GS-9', 'Public, Veterans', 'Daily', 'Yes']] },
+          rows: [['Sysadmin near Columbus', 'Systems Administrator', 'Windows OR Linux', 'senior, principal', 'Columbus, OH', '35', '', '$58,000', '', '', '', 'Daily', 'Yes'], ['Federal IT, Ohio or remote', 'Information Technology Specialist', '', '', 'Ohio', '', '', '$55,000', '2210', 'GS-9', 'Public, Veterans', 'Daily', 'Yes']] },
         { id: 'listings', name: 'Listings', table: 'JobListings', from: 'new',
           about: 'Openings found by your searches or pasted in, merged when the same job appears on several sites, with fit, pay and scam checks.',
           cols: [
@@ -559,7 +554,7 @@ SEY.group({
             ['AppliedDate', 'date', 'Applied', '', 'list'],
             ['ResumeID', 'ref:Resumes', 'Résumé sent', '', 'list auto=resume.resumes'],
             ['CoverLetterID', 'ref:CoverLetters', 'Letter sent', '', 'auto=letters'],
-            ['Source', 'pick:Job Board|Company Website|Referral|Recruiter|Networking|Government site|Other', 'Found through', '', ''],
+            ['Source', 'pick:Job Board|Company Website|Referral|Recruiter|Networking|Other', 'Found through', '', ''],
             ['Referrer', 'ref:People', 'Referred by', 'Saved as an application contact (role Referrer).', 'auto=contacts via=ApplicationContacts new'],
             ['Checklist', 'checks:Résumé|Cover letter|Statement of qualifications|Transcripts|References|Writing sample|DD-214|Supplemental questions', 'Documents needed', 'From the posting; tick as you finish.', 'new'],
             ['FollowUpOn', 'date', 'Follow up on', '7 days after applying or after the closing date.', 'new list'],
@@ -570,11 +565,7 @@ SEY.group({
             ['SalaryMax', 'money', 'Pay to', '', 'adv'],
             ['ClosedReason', 'pick:Accepted|Declined|Rejected|Position Filled|No Response|Withdrew', 'Why it closed', '', 'adv'],
           ],
-          rows: [
-            ['Systems Administrator II', 'Franklin County', 'Interviewing', '2027-01-09', '2026-12-04', 'Sysadmin (hybrid)', 'Franklin County Sysadmin II', 'Referral', 'Marcus Lee', 'Résumé, Cover letter, References', '2026-12-11', '6'],
-            ['IT Specialist (SYSADMIN), GS-2210-11', 'Defense Finance and Accounting Service', 'Applied', '2027-01-05', '2026-12-14', 'Federal IT Specialist', '', 'Government site', '', 'Résumé, DD-214, Supplemental questions', '2027-01-12', ''],
-            ['Network Technician', 'Columbus Metro Schools', 'Rejected', '', '2026-10-02', 'Sysadmin (hybrid)', '', 'Recruiter', '', 'Résumé', '', '21'],
-            ['Junior Linux Administrator', 'Riverside Analytics', 'Saved', '', '', '', '', 'Job Board', '', '', '', '']] },
+          rows: [['Systems Administrator II', 'Franklin County', 'Interviewing', '2027-01-09', '2026-12-04', 'Sysadmin (hybrid)', 'Franklin County Sysadmin II', 'Referral', 'Marcus Lee', 'Résumé, Cover letter, References', '2026-12-11', '6'], ['IT Specialist (SYSADMIN), GS-2210-11', 'Defense Finance and Accounting Service', 'Applied', '2027-01-05', '2026-12-14', 'Federal IT Specialist', '', 'Job Board', '', 'Résumé, DD-214, Supplemental questions', '2027-01-12', ''], ['Network Technician', 'Columbus Metro Schools', 'Rejected', '', '2026-10-02', 'Sysadmin (hybrid)', '', 'Recruiter', '', 'Résumé', '', '21'], ['Junior Linux Administrator', 'Riverside Analytics', 'Saved', '', '', '', '', 'Job Board', '', '', '', '']] },
         { id: 'interviews', name: 'Interviews', table: 'Interviews', from: 'commons', view: 'calendar',
           about: 'Each interview with who\'s in the room, how to get there, your prep, the questions asked, and the thank-you.',
           cols: [
@@ -595,7 +586,7 @@ SEY.group({
           about: 'Questions you\'ll be asked (interview and application) with your prepared answers, and questions to ask them. Practice any set.',
           cols: [
             ['Question', 'text', 'Question', '', 'req list'],
-            ['QuestionType', 'pick:General|Behavioral|Situational|Technical|Company-specific|Application form|Supplemental|Hard questions', 'Kind', '"Hard questions" (gaps, firings, convictions) stay private.', 'list'],
+            ['QuestionType', 'pick:General|Behavioral|Situational|Technical|Company-specific|Application form|Supplemental|Hard questions', 'Kind', '"Hard questions" (gaps, firings, convictions) stay private.', 'list more'],
             ['AskedBy', 'pick:Interviewer|Me', 'Who asks', 'Me = questions to ask them.', 'list'],
             ['AchievementID', 'ref:Achievements', 'My story', 'Links to Résumé > Accomplishments.', 'new list auto=resume.accomplishments'],
             ['PreparedAnswer', 'long', 'My answer', 'Talking points, not a script.', ''],
