@@ -395,7 +395,7 @@ export class Library {
   /** The dates events happen on, worked out on this device (EventDates). */
   eventDates(/** @type {{ item: string, dates: [number, number | null][] }[]} */ writes) { return this.request('eventDates', { writes }, { write: true }); }
   /** A thread's posts as this device read them (ThreadPosts; never synced), each write replacing one thread's. */
-  titleCache(/** @type {{ kind: string, id: string, country?: string, body: unknown }[]} */ writes) { return this.request('titleCache', { writes }, { write: true }); }
+  workCache(/** @type {{ source: string, id: string, body: unknown }[]} */ writes) { return this.request('workCache', { writes }, { write: true }); }
   threadPosts(/** @type {{ item: string, posts: { id: string, parent: string | null, author: string | null, at: number, html: string, likes: number | null, original: number, position: number }[] }[]} */ writes) { return this.request('threadPosts', { writes }, { write: true }); }
   logEvent(/** @type {string} */ code, /** @type {any} */ params, /** @type {any} */ extra) { return this.request('logEvent', { code, params, extra }, { write: true }); }
   logProblem(/** @type {string} */ code, /** @type {any} */ params, /** @type {any} */ extra) { return this.request('logProblem', { code, params, extra }, { write: true }); }
@@ -426,7 +426,7 @@ export class Library {
   /** Changes the passphrase: the current one, then the new. */
   syncChangePassphrase(/** @type {string} */ current, /** @type {string} */ next) { return this.request('syncChangePassphrase', { current, next }, { write: true }); }
   /** The whole library as one file (a Blob), with when it was made and what's in it. */
-  backupOut(/** @type {{ device?: string }} */ about = {}) { return this.request('backupOut', about, { write: true }); }
+  backupOut(/** @type {{ device?: string, passphrase?: string }} */ about = {}) { return this.request('backupOut', about, { write: true }); }
   /** What a backup file says it holds, before anything changes. */
   backupPeek(/** @type {Blob} */ file) { return this.request('backupPeek', { file }); }
   /** Automatic backups in the cloud: listed, and made when due or asked. @param {{ make?: 'due' | 'now' | false, every?: number, keep?: number, device?: string }} o */
@@ -434,7 +434,7 @@ export class Library {
   /** One of the cloud's backups, as a file for Restore. @param {string} name */
   cloudBackupRead(name) { return this.request('cloudBackupRead', { name }); }
   /** Replaces this library with a backup, once the whole file checks out (not while it syncs). */
-  restoreBackup(/** @type {Blob} */ file) { return this.request('restoreBackup', { file }, { write: true }); }
+  restoreBackup(/** @type {Blob} */ file, passphrase = '') { return this.request('restoreBackup', { file, passphrase }, { write: true }); }
   /** Brings an import in, keeping what it made so Undo can take it out (R15). */
   importRun(/** @type {{ app: string, what: string, file?: string, changes: LocalChange[] }} */ run) { return this.request('importRun', { run }, { write: true }); }
   /** AntennaPod's database export, read in the worker (it has SQLite): its tables' rows, or null. */

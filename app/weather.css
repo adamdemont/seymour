@@ -42,3 +42,20 @@
 .fr-watches > li { list-style: none; }
 .fr-watches h2.fr-setrow__label { margin: 0; font-size: 1rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .fr-watches__hits { margin: 8px 0 0; padding-inline-start: 18px; display: grid; gap: 4px; }
+.fr-wx__sun { margin-top: 16px; max-width: 520px; }
+.fr-sun .fr-setcard__title { display: flex; align-items: center; gap: 8px; }
+.fr-sun .fr-setcard__title .fr-icon { color: var(--g, var(--accent-text)); }
+
+/* Plans (December 16): what the forecast means for what's planned, one line each. */
+.fr-wx__planlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fr-wx__plan { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface);
+  animation: fr-wx-plan-in 0.25s ease both; }
+.fr-wx__plan:nth-child(2) { animation-delay: 0.04s; } .fr-wx__plan:nth-child(3) { animation-delay: 0.08s; } .fr-wx__plan:nth-child(n+4) { animation-delay: 0.12s; }
+.fr-wx__planicon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); }
+.fr-wx__planicon--cold { background: var(--surface-2); color: var(--ink); }
+.fr-wx__planicon--good { background: var(--ok-soft); color: var(--ink); }
+.fr-wx__plantext { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.fr-wx__plan .fr-btn { flex: none; }
+@media (max-width: 560px) { .fr-wx__plan { flex-wrap: wrap; } .fr-wx__plantext { flex-basis: calc(100% - 48px); } .fr-wx__plan .fr-btn { margin-left: 48px; } }
+@keyframes fr-wx-plan-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .fr-wx__plan { animation: none; } }

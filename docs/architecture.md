@@ -374,13 +374,14 @@ designed now and built only if it is.
 
 - **A Premium feature is marked as one** in the settings that turn it on. Only extras
   that run on Seymour's servers can be Premium; reading, sync, privacy and accessibility
-  never are. Its switch shows Premium and asks for a license key.
-- **The license key is a small signed record:** the email address, the plan, when it was
-  issued and when it ends, signed with Seymour's private Ed25519 key. The app checks the
-  signature with the public key built into it, using the browser's Web Crypto, with no
-  request to anyone. It's kept in the device's encrypted store, and travels to other
-  devices only inside an encrypted library.
-- **The relay enforces it, not the app:** a Premium route checks the key's signature,
+  never are. Its switch shows Premium and asks for a pass. The module registry's `plus` flag marks such a module; none has it.
+- **The pass is a small signed record** (`core/pass.js`, December 16): a random ID, the
+  plan, when it was issued and when it ends, and no email address, signed with Seymour's
+  private ECDSA P-256 key (Web Crypto verifies P-256 in every browser; Ed25519 not yet in
+  all). The app checks the signature with the public keys built into it, with no request to
+  anyone, and gives the plan for 14 days past its end while a renewal goes through. Plans,
+  prices and perks are in one file, `core/plans.js`; none is offered yet.
+- **The relay enforces it, not the app:** a Premium route checks the pass's signature,
   plan and end date on every request, applies the plan's limits, and stops spending at
   the monthly cap, falling back to the free source (decision 7's rules). A check in the
   app alone could be removed by anyone building it, so the app's check only decides what
@@ -434,7 +435,7 @@ Imports use aliases for the folders (`@core/catalog.js`, `@db/keys.js`), set in
 
 | Check | How | Target |
 | --- | --- | --- |
-| Tests | `npm test` on every pull request and daily on main; the Phase 1 spikes' browser tests (`npm run test:spikes`) weekly | All pass |
+| Tests | `npm test` on every pull request and daily on main, in four parts on four machines at once (`scripts/test-ci.mjs`: the unit tests, and the browser tests split by name); the Phase 1 spikes' browser tests (`npm run test:spikes`) weekly | All pass |
 | Types | `tsc --noEmit` over the JavaScript | No errors |
 | First download | The build report | 250 KB or less of compressed JavaScript |
 | Security rules | Playwright with the real headers | No refusals and no outside requests |

@@ -120,6 +120,13 @@ Commons added all 13 things Seymour asked for. Seymour now uses each (library fo
 - **Topics** (IPTC Media Topics and the IAB Content Taxonomy): `core/topic-words.json`, made by
   `node scripts/topic-words.mjs <commons checkout>`, gives category suggestions the words of the standard
   topic with the same name as each of your categories (December 15). It's loaded only on a source's page.
+- **Airports** (airportsdata, MIT): `core/airports.json`, made by `node scripts/airports.mjs <commons checkout>` from
+  commons' travel seed, lists every airport with an IATA code, its city, region, country and time zone (December 16). It's
+  loaded only while Flights is open; the library gets an `Airports` row (keyed `airport:<code>`, synced like any row) only
+  for the airports your flights use, never the whole list of 7,964.
+- **Subjects** (CIP 2020, NCES, public domain): `core/subjects.json`, made by `node scripts/subjects.mjs <commons
+  checkout>`, lists every six-digit program with its two-digit family (December 16). It's loaded only while Schools or
+  Courses is open; a `Subjects` row (keyed `subject:<code>`) is made only for the subjects you pick.
 - **Languages and currencies**: not copied. The browser's `Intl.DisplayNames` and `Intl.NumberFormat` already
   name every language and currency in the reader's own language.
 
@@ -142,7 +149,7 @@ Commons added all 13 things Seymour asked for. Seymour now uses each (library fo
 | PersonIdentities | none | Not in commons |
 | Highlights, HighlightTags | Highlights (Content) | From commons, plus Seymour's notes and kinds |
 | HighlightCards | none | Not in commons |
-| ItemRatings, ItemViewings | Reviews (Content), PersonWorks (Entertainment) | Close |
+| ItemRatings, ItemViewings | Reviews (Content), PersonWorks (Entertainment) | Removed December 15: Watchlist uses PersonWorks |
 | SavedPlaces | SavedPlaces (Geography; places API) | From commons |
 | Watches, WatchHits | Watches, WatchHits (Productivity) | From commons |
 | JobBoards | Organizations (Business), Feeds | Close: a company and its public jobs board |
@@ -174,3 +181,108 @@ For Adam to add to commons. The first 13 were added in commons 1.12.1 (December 
    the app.
 2. Tools: the `defaults` (keys, trash, ms-times) can only be set by an `add`; an app with nothing new to add has to
    write them into commons.json by hand. `upgrade` and `adopt` could take the flags too.
+
+### December 15: PersonDocuments (commons 1.17.0)
+
+Adam added `PersonDocuments` to commons for the Documents module (Government group). Seymour's copy keeps
+commons' columns except the optional links commons leaves out until their tables exist (UserID,
+IssuingCountryID, IssuingStateID, IssuerOrganizationID, StorageLocationID). The issuing place is
+`IssuingPlaceKey` (a places-API key such as `state:US-FL`). `PersonID` may be empty, meaning the library's owner.
+`DocumentLastFour` holds at most four characters (a CHECK, and `addDocument` keeps only the last four of whatever
+is typed). It syncs with the journal kind, so it can stay on one device. Library format 7.
+
+### December 16: Budget and Taxes (commons 1.22.1)
+
+Accounts, Transactions, Budgets, BudgetLines, TaxReturns and TaxDocuments, adapted as usual (Key, TrashedAt,
+millisecond times, STRICT). `Accounts.LastFour` holds at most four characters (a CHECK, and the form keeps only the
+last four digits of whatever is typed). `PersonID` on the tax tables may be empty, meaning the library's owner.
+`Transactions.BudgetLineID` files a transaction under a spending line (a commons column since 1.23.0; commons also
+matches spending by `CategoryID`, but Seymour's Categories file what you follow, so spending can't share them). The
+link columns commons adds when these tables arrive (`RecurringTransactions.AccountID`, and `TransactionID` on
+Appointments, FuelLogs, MaintenanceLogs and ServiceRecords) are in the schema, unused by screens so far. Asked of
+commons: a way to file transactions under budget lines without Categories (done in 1.23.0). Library format 23.
+
+### December 16: Devices and Websites (commons 1.22.1)
+
+HardwareCategories, HardwareModels, HardwareItems, OnlineAccounts, Domains and Websites, adapted as usual.
+HardwareCategories is seeded in schema.sql with stable IDs (Laptop to Other, db/v2/devices.js) and never syncs, like
+DocumentRenewalRules, so `HardwareModels.HardwareCategoryID` is sent as it is. A model is keyed
+`model:<maker>:<model>`, so the same model typed on two devices is one row and its `EndOfSupportDate` holds for every
+device of it. `HardwareItems.HardwareModelID` is a sync group rather than fixed, so a mistyped model can be
+corrected. `Websites.URL` and `Domains.Name` aren't UNIQUE in Seymour (rows match by Key; a UNIQUE on another column
+could stop sync when two devices add the same site). A device's release feed is a RecordLinks row (HardwareItems to
+Feeds, Related). Site checks are kept on the device that ran them (localStorage, a week), not in the library: commons
+has no uptime table, and none is needed. Library format 24.
+
+### December 16: Gifts and Notebook (commons 1.22.1)
+
+Occasions, GiftIdeas, Gifts and Notes, adapted as usual. `Occasions.MonthDay` has a CHECK (MM-DD) and the form asks
+for a month and a day (and a year, when known), so a birthday without a year still repeats. Notes are stored as
+'Plain Text' (Seymour shows them as written; Markdown would need a sanitizer for no gain yet); `Notes.EntityType`
+and `Notes.EntityKey` name the row a note is about (`EntityID` isn't used: IDs differ by device). The module is
+called Notebook because Saved already has Notes (the moments you keep from what you read). Library format 25.
+
+### December 16: Books and Games (commons 1.22.1)
+
+WorkCredits and BookEditions, adapted as usual, beside the Works and PersonWorks Watchlist already has. A credit
+holds only `CreditedAs` (the author's name as the book gives it): a `People` row per author would fill the
+people pickers of Gifts and Contacts with strangers. `PersonWorks.Platform` (where you play a game) is a commons
+column since 1.23.0. Book details come from Open Library's
+search, from the device (it allows any site), never stored beyond the fields the person keeps. Library format 26.
+
+### December 16: Trips and Flights (commons 1.22.1)
+
+Trips, Reservations, ItineraryItems, PackingItems, Airports and FlightSegments, adapted as usual (STRICT, Key, TrashedAt,
+millisecond times). `Reservations.ConfirmationCode` is checked to four characters at most (the last four only, as every
+number Seymour keeps). Airports has a `Key` (`airport:<code>`) and syncs its rows, which are made from the static airports
+file when a flight first uses them, instead of loading the standard list into every library. Trip destinations
+(TripDestinations, with Localities) and travelers aren't copied yet: a trip's name says where. Library format 27.
+
+### December 16: commons 1.23.0
+
+Applied by editing `db/v2/schema.sql` (library format 28): `CollectibleItems.Status` takes `Wanted` (Collections'
+Wanted tab), `HealthMeasurements.ReadingGroupKey`, `PersonMedications.LastFilledDate` and `DaysSupply` (with both and
+no Refill by, the form works out Refill by), and the new rules as CHECKs, since every device starts a fresh library:
+`PersonWorks.Platform` at most 60 characters, and a `WorkCredits` row names a person, an organization or only
+`CreditedAs`, never both a person and an organization. `NextRefillDate`, `BudgetLineID` and `Platform` are commons
+columns now, so none of Seymour's tables has a column of its own beside commons'. Workouts and SleepLog already let
+`PersonID` be empty. `GamingPlatformID` is left out until GamingPlatforms is copied, and PostalCodeDistricts isn't
+copied: Places reads districts from the places API.
+
+### December 16: Career (Jobs and Résumé, commons 1.23.0)
+
+Interviews, InterviewParticipants, InterviewQuestions, InterviewQuestionsAsked, WorkReferences,
+ApplicationReferences, Resumes, ResumeItems, CoverLetters, Industries, PersonEmails and PersonPhones, adapted as
+usual. Industries isn't seeded into every library: the NAICS list ships as a static file (`core/industries.json`,
+made by `scripts/industries.mjs` from commons' seed) and a row keyed `industry:<code>` is made the first time an
+organization picks one. `PersonCertifications.CredentialID` keeps its last four characters only. Commons 1.24.0
+added the columns Seymour asked for: `JobApplications.ExperienceLevel` and `Schedule`, `InterviewQuestions.AskedBy`,
+`PersonOrganizations.SupervisorPersonID` and `ReasonForLeaving`, and `Organizations.EmployeeCountRange` (LinkedIn's
+size bands). Seymour keeps their option lists as CHECKs, its length rules and "a supervisor isn't the person" as
+CHECKs, and `ON DELETE SET NULL` on the supervisor; `OrganizationType` stays unchecked, as in commons. Library format 30.
+
+### December 16: Education (Schools and Courses, commons 1.24.0)
+
+Subjects, PersonEducationSubjects, Exams and PersonExams, adapted as usual, and `Courses.SubjectID`. Subjects isn't
+seeded into every library: the CIP 2020 list ships as a static file (`core/subjects.json`, made by
+`scripts/subjects.mjs` from commons' seed) and a row keyed `subject:<code>` is made the first time a school's major
+or minor, or a course, picks one; a subject the list doesn't have is a row keyed by its name. A school's major and
+minor are PersonEducationSubjects rows keyed `<entry>><subject>><type>`. `PersonEducation.Credential` keeps commons'
+options as a CHECK. `PersonExams.AddressID` is left out (Seymour has no addresses for test centers). Library format 31.
+
+
+### December 16: Career's Network (Round 2)
+
+No new tables: Network shows Contacts, Interactions and WorkReferences, already copied. `Contacts.Relationship` takes
+two options of Seymour's own, Mentor and Recruiter, asked of commons; the CHECK lists them. Where someone in your
+network works now is a `PersonOrganizations` row for that person (`PersonOrganizations.PersonID` set), keyed
+`work:<person key>`, so Jobs can say who you know at a company. Library format 32.
+
+### December 16: Medical's Doctors and Places of care (Round 2)
+
+`commons add Doctors MedicalFacilities` brought `Establishments` with them; Appointments, PersonMedications and
+MedicalConditions take back the doctor and place columns they had left out (`DoctorID`, `EstablishmentID`,
+`PrescribedByDoctorID`, `PharmacyEstablishmentID`, `DiagnosedByDoctorID`). `Establishments.AddressID` is left out (Seymour
+reads places from the places API and never copies `Addresses`); `Establishments.Address`, the street address as written,
+is Seymour's own column until commons has one (asked). `PatientDoctors` isn't copied: its CHECK wants a person or a pet,
+and in Seymour your own rows name neither. Library format 33.

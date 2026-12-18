@@ -11,7 +11,15 @@ import { pref, setPref, loaded } from './prefs.js';
  * automated runs (the tests, and scripts/screenshots.mjs for the install screenshots) with
  * localStorage seymour.quiet = 1, so what they look at is the app's own screens.
  */
-export const quietGuide = () => { try { return localStorage.getItem('seymour.quiet') === '1'; } catch { return false; } };
+/**
+ * Whether setup, Getting started and tips stay away: in tests that aren't about them, and on every
+ * preview build (Adam, Round 3, December 17: no guided setup in previews while the modules are
+ * being worked out; previews are served from <version>-seymour.<account>.workers.dev, the live site from its own domain).
+ */
+export const quietGuide = () => {
+  if (typeof location !== 'undefined' && /^[\w-]+-seymour\.[\w-]+\.workers\.dev$/i.test(location.hostname)) return true;
+  try { return localStorage.getItem('seymour.quiet') === '1'; } catch { return false; }
+};
 
 /** Screens that are one thing to read, watch or listen to. */
 const OPENED = new Set(['item', 'player', 'show', 'title']);

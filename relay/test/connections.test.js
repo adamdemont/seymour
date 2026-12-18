@@ -51,7 +51,7 @@ test('PAUSED_SERVICES reads each service, why and until when; anything else is s
     sponsorBlock: { state: 'closed', until: null },
   });
   // A past end, a state that isn't one, a time that isn't one, a name that isn't one, nothing at all.
-  assert.deepEqual(pausedServices({ PAUSED_SERVICES: 'youtube=down until 2026-11-01T00:00Z, deArrow=broken, tmdb=limit until soon, ../x=down, =down, youtube' }, now), {});
+  assert.deepEqual(pausedServices({ PAUSED_SERVICES: 'youtube=down until 2026-11-01T00:00Z, deArrow=broken, titles=limit until soon, ../x=down, =down, youtube' }, now), {});
   assert.deepEqual(pausedServices({}, now), {});
 });
 
@@ -140,7 +140,7 @@ const SECRETS = {
   GOOGLE_CLIENT_SECRET: 'sec-google-1', MICROSOFT_CLIENT_SECRET: 'sec-microsoft-2',
   YOUTUBE_API_KEY: 'sec-youtube-4', PODCASTINDEX_KEY: 'sec-pikey-5', PODCASTINDEX_SECRET: 'sec-pisecret-6',
   TICKETMASTER_API_KEY: 'sec-tm-7', SEATGEEK_CLIENT_ID: 'sec-sg-8', SEATGEEK_CLIENT_SECRET: 'sec-sg-9', STACKEXCHANGE_KEY: 'sec-se-10',
-  MARGINALIA_API_KEY: 'sec-marg-11', TMDB_READ_TOKEN: 'sec-tmdb-12', IGDB_CLIENT_ID: 'sec-igdb-13', IGDB_CLIENT_SECRET: 'sec-igdb-14',
+  MARGINALIA_API_KEY: 'sec-marg-11', IGDB_CLIENT_ID: 'sec-igdb-13', IGDB_CLIENT_SECRET: 'sec-igdb-14',
 };
 
 test('none of Seymour\'s keys or secrets reaches a page, from any route, whatever answers', async () => {

@@ -3,10 +3,13 @@ import { podcastIndexSearch, podcastIndexReady, ownSignature } from './podcast-i
 import { youtube, youtubeReady, youtubeRoute, youtubeQuotaUntil } from './youtube.js';
 import { ajay, ajayRoute } from './ajay.js';
 import { marginaliaSearch, marginaliaReady } from './marginalia.js';
-import { placesSearch, placesLocate, placesFind } from './places.js';
+import { placesSearch, placesLocate, placesFind, placesOfficials, placesAbout } from './places.js';
 import { weatherForecast, weatherAlerts } from './weather.js';
 import { jobsBoard } from './jobs.js';
-import { tmdb, tmdbReady, tmdbRoute } from './tmdb.js';
+import { remoteJobs } from './remote-jobs.js';
+import { travelStatus } from './travel-status.js';
+import { titles, titlesRoute } from './titles.js';
+import { recalls, recallsRoute } from './recalls.js';
 import { pausedServices } from './paused.js';
 import { sendFeedback, countUsage, feedbackReady, usageReady } from './feedback.js';
 import { headers as appHeaders, HTTPS_ONLY } from '../../security/csp.js';
@@ -72,7 +75,6 @@ const KEYS = {
   podcastIndex: ['PODCASTINDEX_KEY', 'PODCASTINDEX_SECRET'],
   stackExchange: ['STACKEXCHANGE_KEY'],
   marginalia: ['MARGINALIA_API_KEY'],
-  tmdb: ['TMDB_READ_TOKEN'],
 };
 const keysSet = (env) => Object.fromEntries(Object.entries(KEYS).map(([name, vars]) => [name, vars.every((v) => Boolean(env[v]))]));
 
@@ -96,10 +98,13 @@ function publicConfig(env) {
     places: { ready: true },
     // MET Norway's forecasts need no key either (7.2.8).
     weather: { ready: true },
-    // Company job boards (Greenhouse, Lever, Ashby) need no key either (Jobs, December 11).
+    // Company job boards (Greenhouse, Lever, Ashby) and remote job boards (Remotive, Remote OK, Jobicy, Himalayas, Arbeitnow) need no key either (Jobs, December 11 and 16).
     jobs: { ready: true },
     youtube: { ready: youtubeReady(env) },
-    tmdb: { ready: tmdbReady(env) },
+    // Movies and television (TVmaze and Wikidata) need no key either (Watchlist, December 15).
+    titles: { ready: true },
+    // Recalls from NHTSA and CPSC need no key either (Recalls, December 16).
+    recalls: { ready: true },
     // Services paused for everyone (0.11.3): those the owner named in PAUSED_SERVICES, and
     // YouTube while this copy of the Worker knows Seymour's units are used up for the day.
     paused: pausedNow(env),
@@ -313,6 +318,22 @@ async function api(request, env, ctx, url) {
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'places'))) return slowDown();
       return placesFind(request, env, ctx, url);
     }
+    // Civic (December 16): members of Congress for a state and district, from commons' places data.
+    if (url.pathname === '/api/svc/places/officials') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'places', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'places'))) return slowDown();
+      return placesOfficials(request, env, ctx, url);
+    }
+    // Places (December 16): a place's county, metro, climate, districts and holidays, from commons' places data.
+    if (url.pathname === '/api/svc/places/about') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'places', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'places'))) return slowDown();
+      return placesAbout(request, env, ctx, url);
+    }
     // A company's open jobs, for the Jobs section (December 11): the board it publishes, an hour at a time.
     if (url.pathname === '/api/svc/jobs/board') {
       if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
@@ -320,6 +341,22 @@ async function api(request, env, ctx, url) {
       if (paused) return paused;
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'jobs'))) return slowDown();
       return jobsBoard(request, env, ctx, url);
+    }
+    // Remote job boards with free public lists (Round 2, December 16): Remotive, Remote OK, Jobicy, Himalayas and Arbeitnow, each kept as its rules ask.
+    if (url.pathname === '/api/svc/jobs/remote') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'jobs', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'jobs'))) return slowDown();
+      return remoteJobs(request, env, ctx, url);
+    }
+    // Travel (Round 2, December 16): the State Department's advisories and the FAA's airport delays, read once for everyone and cached.
+    if (url.pathname === '/api/svc/travel/advisories' || url.pathname === '/api/svc/travel/delays') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'travel', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'travel'))) return slowDown();
+      return travelStatus(request, env, ctx, url);
     }
     // US warnings for the Weather section (December 11): the National Weather Service; the same allowance as forecasts.
     if (url.pathname === '/api/svc/weather/alerts') {
@@ -336,14 +373,23 @@ async function api(request, env, ctx, url) {
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'weather'))) return slowDown();
       return weatherForecast(request, env, ctx, url);
     }
-    // Movies and shows (R13): Seymour's TMDB token, each device's own allowance.
-    const tm = tmdbRoute(url.pathname);
-    if (tm) {
+    // Movies and television for Watchlist: TVmaze and Wikidata, no key, each device's own allowance.
+    const tq = titlesRoute(url.pathname);
+    if (tq) {
       if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
-      const paused = pausedAnswer(env, 'tmdb', false);
+      const paused = pausedAnswer(env, 'titles', false);
       if (paused) return paused;
-      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'tmdb'))) return slowDown();
-      return tmdb(request, env, ctx, url, tm);
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'titles'))) return slowDown();
+      return titles(request, env, ctx, url, tq);
+    }
+    // Recalls: NHTSA (vehicles) and CPSC (products), no key, each device's own allowance.
+    const rq = recallsRoute(url.pathname);
+    if (rq) {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'recalls', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'recalls'))) return slowDown();
+      return recalls(request, env, ctx, url, rq);
     }
     const yt = youtubeRoute(url.pathname);
     if (yt) {

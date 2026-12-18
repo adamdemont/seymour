@@ -28,7 +28,7 @@ export function WatchesScreen() {
   const [perm, setPerm] = useState(permission());
   if (!ready || watches === null) return <div class="fr-screen fr-wx" />;
   const head = <ScreenHead title={t('frame.screen.watches')} sub={t('frame.watches.sub')}
-    actions={<button type="button" class="fr-btn" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name="plus" />{t('frame.watches.add')}</button>} />;
+    add={{ label: t('frame.watches.add'), expanded: adding, onClick: () => setAdding(!adding) }} />;
   const ask = perm === 'default' && watches.length > 0 && (
     <div class="fr-setcard fr-toolbar">
       <span>{t('frame.watches.allowText')}</span>

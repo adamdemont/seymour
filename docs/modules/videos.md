@@ -44,15 +44,10 @@ default (11.2.1). Filters with hide Shorts on by default (11.2.2).
   schedule grid, counts, playlists (follow one on its own), live schedule, per-channel
   settings, people, Also follow its podcast or blog, notes and rating, a Watched tab, a
   Support link, feed health; Collections of channels as an Up next source.
-- **Your rating** (11.14): five stars by half on a watched movie's or special's page (tap a
-  star whole, again for half, again to clear; arrows by half), in `ItemRatings`, shown in
-  Watched; brought with a Letterboxd, IMDb or Trakt history, never over yours (the module
-  research, Library top idea 11). **Watched again** (11.15): each time after the first, on
-  its day, in `ItemViewings`, taken off with Undo, counted in Watched. Save for
-  Letterboxd, beside bringing a history in, writes your watched films with their days and
-  ratings as Letterboxd's import file (core/watch-import.js letterboxdCsv).
-- **Pause a show** (11.16): out of Next to watch and not looked at for new episodes
-  (its source Paused), still followed; Resume (the module research, Library quick win 4).
+- **Movies and television moved to Watchlist** (December 16): rating (11.14), Watched
+  again (11.15) and On hold (11.16, was Pause a show) live in the Watchlist module, which
+  uses TVmaze and Wikidata through the relay. TMDB, the old Movies and shows pages and
+  bringing in a Letterboxd, IMDb or Trakt history were removed.
 
 ## Add
 

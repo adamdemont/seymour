@@ -12,12 +12,13 @@ import { library } from './library.js';
 import { navigate } from './router.js';
 import { say } from './toast.jsx';
 import { useWords, wordsFor } from './words.js';
-import { addOpen } from './Add.jsx';
+import { addOpen } from './add-open.js';
 import { pileOpen } from './pile-open.js';
 import { checkDue, checkFromPage } from './checker.js';
 import { restoreRow } from './trash.js';
 import { CONTENT, SWITCHABLE } from './sections.js';
-import { switchOff } from './sections-on.js';
+import { switchModule } from './sections-on.js';
+import { TOP, sectionsOf } from './modules/registry.js';
 import { panelMenu, naming, askName } from './panel-menu.js';
 import { pref, setPref } from './prefs.js';
 import { quietCount } from './Panel.jsx';
@@ -25,9 +26,10 @@ import { quietCount } from './Panel.jsx';
 const PILES = new Set(['articles', 'forums', 'social', 'podcasts', 'videos']);
 const upper = (/** @type {string} */ s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Everything unread in it, marked read, with Undo. @param {'section' | 'category' | 'tag' | 'source'} kind @param {string} key */
+/** Everything unread in it (in each, for a module's views), marked read, with Undo. @param {'section' | 'category' | 'tag' | 'source'} kind @param {string | string[]} key */
 async function markAll(kind, key) {
-  const keys = /** @type {{ key: string }[]} */ (await library.query('panel.unreadKeys', { kind, key: kind === 'section' ? upper(key) : key })).map((r) => r.key);
+  const keys = (await Promise.all((Array.isArray(key) ? key : [key]).map((k) => library.query('panel.unreadKeys', { kind, key: kind === 'section' ? upper(k) : k }))))
+    .flat().map((/** @type {{ key: string }} */ r) => r.key);
   if (!keys.length) { say(t('frame.menu.nothingUnread')); return; }
   await library.change(store.markRead(keys, Date.now()));
   say(t('frame.menu.markedAll', { n: keys.length }), () => library.change(store.markRead(keys, null)), t('frame.undo'));
@@ -93,24 +95,28 @@ export function PanelMenu() {
   /** @type {import('preact').JSX.Element[]} */ let items = [];
   if (thing?.kind === 'section') {
     const id = m.key;
-    const content = CONTENT.includes(id);
+    // A module's entry stands for all its views: Feeds marks, quiets and switches off Articles, Forums and Social with it.
+    const mod = TOP.find((x) => x.section === id);
+    const parts = mod ? sectionsOf(mod) : [id];
+    const views = parts.filter((x) => CONTENT.includes(x));
+    const name = t(`frame.section.${id}`);
+    const quiet = parts.every((x) => quietCount(x));
     items = [
       item(t('frame.menu.open'), () => navigate(`/${id}`)),
-      ...(content ? [
-        item(t('frame.menu.addTo', { section: t(`frame.section.${id}`) }), () => { addOpen.value = { section: id }; }),
-        item(t('frame.menu.markAll'), () => markAll('section', id)),
-        ...(PILES.has(id) ? [item(t('frame.menu.pile'), () => { navigate(`/${id}`); pileOpen.value = id; })] : []),
+      ...(views.length ? [
+        item(t('frame.menu.addTo', { section: name }), () => { addOpen.value = { section: views[0] }; }),
+        item(t('frame.menu.markAll'), () => markAll('section', views)),
+        ...(PILES.has(views[0]) ? [item(t('frame.menu.pile'), () => { navigate(`/${views[0]}`); pileOpen.value = views[0]; })] : []),
         item(t('frame.menu.checkAll'), () => { checkDue({ all: true }); say(t('frame.home.refreshing')); }),
       ] : []),
-      // Counts off for one section, so it never reads as a debt; they follow you to your other devices.
-      ...(pref('panel.showCounts') ? [item(quietCount(id) ? t('frame.menu.showCount') : t('frame.menu.hideCount'), () => {
+      // Counts off for one module, so it never reads as a debt; they follow you to your other devices.
+      ...(pref('panel.showCounts') ? [item(quiet ? t('frame.menu.showCount') : t('frame.menu.hideCount'), () => {
         const was = /** @type {string[]} */ (pref('panel.quietCounts')) ?? [];
-        const quiet = was.includes(id);
-        setPref('panel.quietCounts', quiet ? was.filter((x) => x !== id) : [...was, id]);
-        say(t(quiet ? 'frame.menu.countShown' : 'frame.menu.countHidden', { section: t(`frame.section.${id}`) }), () => setPref('panel.quietCounts', was), t('frame.undo'));
+        setPref('panel.quietCounts', quiet ? was.filter((x) => !parts.includes(x)) : [...new Set([...was, ...parts])]);
+        say(t(quiet ? 'frame.menu.countShown' : 'frame.menu.countHidden', { section: name }), () => setPref('panel.quietCounts', was), t('frame.undo'));
       })] : []),
-      // Switch off (the module manager, Settings, Sections): hidden and quiet everywhere, what's in it kept; Undo brings it back.
-      ...(SWITCHABLE.includes(id) ? [item(t('frame.menu.switchOff'), () => switchOff(id))] : []),
+      // Switch off (Modules): hidden and quiet everywhere, what's in it kept; Undo brings it back.
+      ...(parts.some((x) => SWITCHABLE.includes(x)) ? [item(t('frame.menu.switchOff'), () => switchModule(parts, name))] : []),
     ];
   } else if (thing?.kind === 'category' && thing.name != null) {
     const subs = /** @type {string[]} */ (thing.subKeys ? JSON.parse(thing.subKeys) : []);

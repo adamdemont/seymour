@@ -17,7 +17,7 @@ import { productOf, refused, money } from './product-price.js';
 /** Four times a day. */
 export const EVERY = 6 * 3600_000;
 /** @typedef {{ key: string, url: string, title: string, store: string | null, image: string | null, price: number | null, currency: string | null, inStock: number | null,
- *   lowest: number | null, lowestAt: number | null, history: string | null, target: number | null, toldAt: number | null, checkedAt: number | null, problem: string | null, createdAt: number, prices: string | null, priceRows: number }} ProductRow */
+ *   status?: string | null, lowest: number | null, lowestAt: number | null, history: string | null, target: number | null, toldAt: number | null, checkedAt: number | null, problem: string | null, createdAt: number, prices: string | null, priceRows: number }} ProductRow */
 
 /**
  * A page's product and price, or why there isn't one: refused (a store Seymour doesn't
@@ -64,7 +64,7 @@ export async function checkProducts(now = Date.now()) {
   if (!isOn('products') || library.state.value.open !== true || library.state.value.role !== 'leader') return;
   const rows = /** @type {ProductRow[]} */ (await library.query('products.list'));
   for (const p of rows) {
-    if (now - (p.checkedAt ?? 0) < EVERY) continue;
+    if (now - (p.checkedAt ?? 0) < EVERY || (p.status && p.status !== 'Watching')) continue; // a bought one isn't checked
     try { await checkProduct(p, now); } catch (e) { console.warn('Products', e); }
   }
 }

@@ -21,7 +21,7 @@ export default {
   'frame.menu.pile': 'Clear the pile',
   'frame.menu.checkAll': 'Check every source now',
   'frame.menu.hideCount': 'Hide this count',
-  'frame.menu.switchOff': 'Switch off this section',
+  'frame.menu.switchOff': 'Switch off this module',
   'frame.menu.showCount': 'Show this count',
   'frame.menu.countHidden': 'Counts hidden for {section}',
   'frame.menu.countShown': 'Counts back for {section}',

@@ -11,7 +11,7 @@ import { installed } from '@core/feedback.js';
 import { useWords } from './words.js';
 import { pref, setPref } from './prefs.js';
 import { navigate, href } from './router.js';
-import { addOpen } from './Add.jsx';
+import { addOpen } from './add-open.js';
 import { useSync } from './sync.js';
 import { useQuery } from './library.js';
 import { installOffer, justInstalled } from './install-offer.js';

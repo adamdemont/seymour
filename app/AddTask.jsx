@@ -7,6 +7,7 @@
 
 import { t } from '@core/catalog.js';
 import * as store from '@db/v2/store.js';
+import { linkRecords } from '@db/v2/store-more.js';
 import { library, useQuery } from './library.js';
 import { href } from './router.js';
 import { Icon } from './Icon.jsx';
@@ -23,6 +24,21 @@ export async function addTaskFrom(item, more = {}) {
     fromItemKey: item.key, fromMomentKey: more.momentKey ?? null, now: Date.now() });
   await library.change([...made.changes, ...(base.dueAt != null && defaultReminders() ? store.editTask(made.key, { reminders: defaultReminders() }) : [])]);
   say(t('frame.addTask.added', { title: more.title ?? base.title }), () => library.change(store.trash('Tasks', made.key, Date.now())));
+  return made.key;
+}
+
+/**
+ * A task from a module's row (Tasks > Modules): titled with the row, linked back to it (RecordLinks
+ * "Tasks [task] From [table] [row]", its Note the module page the row is on), with Undo.
+ * @param {{ table: string, key: string, title: string, path: string }} row
+ */
+export async function addTaskFromRecord(row) {
+  const now = Date.now();
+  const made = store.addTask({ title: row.title, now });
+  const link = linkRecords({ table: 'Tasks', key: made.key }, 'From', { table: row.table, key: row.key }, now, row.path);
+  await library.change([...made.changes, ...link.changes]);
+  say(t('frame.addTask.added', { title: row.title }), () => library.change([...store.trash('Tasks', made.key, Date.now()),
+    { o: 'set', t: 'RecordLinks', k: link.key, v: { TrashedAt: Date.now() } }]), t('frame.undo'));
   return made.key;
 }
 

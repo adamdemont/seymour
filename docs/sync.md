@@ -134,7 +134,10 @@ Every column of a synced table is one of these, set out in
   `filing` (category and who filed it), `read`, `favorite`, `saved`, `playback`, `mark`,
   `type` (a type you gave it), `trash` (when it went to the Trash, and with what),
   `notes`, `fullText` (the whole article and its word count) and `transcript`. Grouping
-  means a merge can never take one change's category and another's filer.
+  means a merge can never take one change's category and another's filer. A set made on this
+  device that names only some of a group's columns goes out with the rest of the group as
+  it stands here (`wholeGroups` in workers/library-ops.js, December 16), so no device keeps
+  its own value for the columns it left out.
 - **Device-only** columns (when a feed was last checked...) and columns each device works
   out for itself (an item's type, whether its feed is in the Trash) aren't listed, so they
   never sync.
@@ -417,7 +420,7 @@ kinds of data to itself, both ways, and nothing is lost when it stops.
   (sync/kinds.js says which change is which):
   - **Your reading:** what's read, played or watched, favorites and Done, where you are in
     an episode or video (a change to Items that sets only those columns), `UpNext`,
-    `ItemRatings` and `ItemViewings`.
+    and Watchlist (`Works`, `PersonWorks` and their details).
   - **Tasks and projects:** `Projects`, `Tasks`, `TaskTags`, `TaskDependencies`,
     `TaskAmounts`, `TaskHabits`, `HabitDays`, `TaskEvents`, `ProjectOptions`, `TaskTemplates`, `TaskTemplateItems`, `Goals`,
     `ProjectGoals`, `ProjectTrips`, and the jobs you're tracking (`JobApplications`).
@@ -489,7 +492,16 @@ library as one file, made whether it has synced or not. Restoring one on a devic
 doesn't sync replaces its library, and the device starts again as one that never synced.
 On a device that syncs it replaces the library on every device, since a restore can't be
 merged in as changes: a row deleted since the backup can never be put back under its key
-(rule 1 of [Merging](#merging)). So the library starts a new **epoch**:
+(rule 1 of [Merging](#merging)). So the library starts a new **epoch** (below).
+
+A downloaded backup can be **locked with a passphrase of its own** (December 16): the file's
+key is Argon2id of that passphrase with a random salt, whose settings and salt are in the
+file's header (authenticated with every piece, as for any streamed file), and the pieces are
+AES-256-GCM as a locked library's are. Nothing else opens it: not the library's key, not
+Seymour. Restore asks for the passphrase; a wrong one and a damaged file are the same to the
+cipher, so both are refused whole and said as either.
+
+The new epoch:
 
 - **The device that restores** checks the file and puts it in place first (nothing in the
   cloud changes if that fails). Then `library.json` gets `epoch` one higher and

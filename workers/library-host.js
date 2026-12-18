@@ -156,7 +156,7 @@ const OPS = {
   clearFetched: ({ requestId, what }) => ops?.clearFetched(requestId, what),
   eventDates: ({ requestId, writes }) => ops?.eventDates(requestId, writes),
   threadPosts: ({ requestId, writes }) => ops?.threadPosts(requestId, writes),
-  titleCache: ({ requestId, writes }) => ops?.titleCache(requestId, writes),
+  workCache: ({ requestId, writes }) => ops?.workCache(requestId, writes),
   offlineCache: ({ requestId, limit }) => ops?.offlineCache(requestId, { limit }),
   logEvent: ({ code, params, extra }) => ops?.logEvent(code, params, extra),
   logProblem: ({ code, params, extra }) => ops?.logProblem(code, params, extra),
@@ -203,12 +203,12 @@ const OPS = {
   readAntennaPod: ({ file }) => readAntennaPod(file),
   importUndo: ({ requestId, id }) => ops?.importUndo(requestId, id),
   // Backup and Restore (R14 step 4): the file goes to the page as a Blob, and comes back as one.
-  backupOut: ({ device }) => ops?.backupOut({ device }),
+  backupOut: ({ device, passphrase }) => ops?.backupOut({ device, passphrase: typeof passphrase === 'string' ? passphrase.slice(0, 1024) : '' }),
   backupPeek: ({ file }) => ops?.backupPeek(file),
   // Automatic backups in the cloud (round 9, item 2): listed, made when due or asked, and one read back for Restore.
   cloudBackups: async ({ make, every, keep, device }) => ops?.cloudBackups(ops?.syncConfig() ? await place() : null, { make, every, keep, device }),
   cloudBackupRead: async ({ name }) => ops?.cloudBackupRead(ops?.syncConfig() ? await place() : null, name),
-  restoreBackup: async ({ file }) => ops?.restoreBackup(file, ops?.syncConfig() ? await place() : null),
+  restoreBackup: async ({ file, passphrase }) => ops?.restoreBackup(file, ops?.syncConfig() ? await place() : null, typeof passphrase === 'string' ? passphrase.slice(0, 1024) : ''),
   wipe,
 };
 

@@ -26,6 +26,13 @@ export function setDraft(name, fields) {
   try { localStorage.setItem(PREFIX + name, JSON.stringify(d.value)); } catch { /* kept for this visit */ }
 }
 
+/** Replaces a draft with these fields, and keeps them (none: empties it). @param {string} name @param {Record<string, any>} fields */
+export function keepDraft(name, fields) {
+  if (!Object.keys(fields).length) { clearDraft(name); return; }
+  draftOf(name).value = fields;
+  try { localStorage.setItem(PREFIX + name, JSON.stringify(fields)); } catch { /* kept for this visit */ }
+}
+
 /** Empties a draft: Clear, or once it's been added. @param {string} name */
 export function clearDraft(name) {
   draftOf(name).value = {};

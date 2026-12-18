@@ -1,19 +1,324 @@
 {
-  "commons": "1.16.0",
+  "commons": "1.24.0",
   "defaults": {
     "keys": true,
     "trash": true,
     "msTimes": true
   },
   "tables": {
+    "AccountBalances": {
+      "group": "finances",
+      "hash": "b6fdf955a2dc23b0",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Accounts": {
+      "group": "finances",
+      "hash": "4fb058d99bd39275",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Achievements": {
+      "group": "career",
+      "hash": "740ca9ace4d13d6d",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Airports": {
+      "group": "travel",
+      "hash": "9830da94f5ee8282",
+      "omitted": [
+        "LocalityID",
+        "EstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Appliances": {
+      "group": "home",
+      "hash": "26737f76cea69f2f",
+      "omitted": [
+        "RoomID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "ApplicationReferences": {
+      "group": "career",
+      "hash": "7725e10fafb1930b",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "ApplicationStatusHistory": {
       "group": "career",
       "hash": "ed5f947a6b366571",
       "omitted": []
     },
+    "Appointments": {
+      "group": "health",
+      "hash": "e3805b2f3ee60f94",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Assets": {
+      "group": "finances",
+      "hash": "10759b44cb6495e9",
+      "omitted": [
+        "UserID",
+        "AddressID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "AssetValuations": {
+      "group": "finances",
+      "hash": "8280fbfdd3b9a946",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Belongings": {
+      "group": "home",
+      "hash": "050e681d8730f122",
+      "omitted": [
+        "RoomID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "BookEditions": {
+      "group": "entertainment",
+      "hash": "ec64443c3a27a2f3",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Bookmarks": {
+      "group": "feeds",
+      "hash": "b5f80391c6975fd6",
+      "omitted": [
+        "UserID",
+        "SiteOrganizationID",
+        "AuthorPersonID",
+        "PostID"
+      ]
+    },
+    "Brands": {
+      "group": "business",
+      "hash": "f5df6261e9382988",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "BudgetLines": {
+      "group": "finances",
+      "hash": "02aed1646324945a",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Budgets": {
+      "group": "finances",
+      "hash": "8136f869c169af30",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Categories": {
       "group": "taxonomy",
       "hash": "7f42a9106971775d",
+      "omitted": []
+    },
+    "Certifications": {
+      "group": "education",
+      "hash": "435410c7fa2a36aa",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "CollectibleItems": {
+      "group": "collections",
+      "hash": "5f38418b82528063",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Collections": {
+      "group": "collections",
+      "hash": "828057465d0b65cc",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Contacts": {
+      "group": "people",
+      "hash": "a9e5071765014a87",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Courses": {
+      "group": "education",
+      "hash": "7424bd0415d90e9e",
+      "omitted": [
+        "SubjectID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "CoverLetters": {
+      "group": "career",
+      "hash": "728113504836ab54",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Cuisines": {
+      "group": "food",
+      "hash": "6de2471b72a26024",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Doctors": {
+      "group": "health",
+      "hash": "fdbdfe2012da2d8e",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "DocumentRenewalRules": {
+      "group": "documents",
+      "hash": "fa76684f5c12d051",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      },
+      "seeded": true,
+      "seedHash": "7cbfdffa1b937435"
+    },
+    "Domains": {
+      "group": "technology",
+      "hash": "208fc59549cdb538",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "EstablishmentCuisines": {
+      "group": "food",
+      "hash": "683682da9fef175c",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Establishments": {
+      "group": "business",
+      "hash": "c61fef66fbde29d1",
+      "omitted": [
+        "AddressID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Exams": {
+      "group": "education",
+      "hash": "eeca45fe557dfcfe",
       "omitted": []
     },
     "Feeds": {
@@ -21,9 +326,9 @@
       "hash": "f36d3105e2d8762e",
       "omitted": [
         "UserID",
-        "OrganizationID",
         "PersonID",
-        "LocalityID"
+        "LocalityID",
+        "OrganizationID"
       ]
     },
     "FeedTags": {
@@ -33,10 +338,139 @@
         "UserID"
       ]
     },
+    "FlightSegments": {
+      "group": "travel",
+      "hash": "1f36381ebc0783eb",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "FoodLog": {
+      "group": "health",
+      "hash": "2ed6e87c133cc8d3",
+      "omitted": [
+        "UserID",
+        "EstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Foods": {
+      "group": "food",
+      "hash": "09be4c1c7b372185",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "FuelLogs": {
+      "group": "vehicles",
+      "hash": "721236f11c46688c",
+      "omitted": [
+        "EstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Gardens": {
+      "group": "garden",
+      "hash": "a7a1fab011df5b1d",
+      "omitted": [
+        "UserID",
+        "AddressID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "GiftIdeas": {
+      "group": "gifts-and-mail",
+      "hash": "d71a31b914cb4525",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Gifts": {
+      "group": "gifts-and-mail",
+      "hash": "04fc2cfb1156e865",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Goals": {
       "group": "productivity",
       "hash": "e8e597e2daf164ca",
       "omitted": []
+    },
+    "HardwareCategories": {
+      "group": "technology",
+      "hash": "0b4d8f4bd1cd3aab",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "HardwareItems": {
+      "group": "technology",
+      "hash": "b75adc89a147d47d",
+      "omitted": [
+        "UserID",
+        "NetworkID",
+        "EstablishmentID",
+        "AddressID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "HardwareModels": {
+      "group": "technology",
+      "hash": "8a2fba2e44b75c98",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "HealthMeasurements": {
+      "group": "health",
+      "hash": "939a4438ec4e4d78",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "Highlights": {
       "group": "content",
@@ -44,6 +478,83 @@
       "omitted": [
         "UserID"
       ]
+    },
+    "Homes": {
+      "group": "home",
+      "hash": "ba4ac987698ffc6d",
+      "omitted": [
+        "UserID",
+        "AddressID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Industries": {
+      "group": "business",
+      "hash": "dfb12ff046469281",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      },
+      "seeded": true,
+      "seedHash": "c71f752b5b25eca6"
+    },
+    "InsurancePolicies": {
+      "group": "finances",
+      "hash": "65eb6b80b32dba72",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "InsuredAssets": {
+      "group": "finances",
+      "hash": "f5ef8e62a0b25ed3",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "InsuredPeople": {
+      "group": "finances",
+      "hash": "2ccb7de2afc0934a",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "InsuredPets": {
+      "group": "finances",
+      "hash": "83ae7460d9b59ed3",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Interactions": {
+      "group": "career",
+      "hash": "aca564962acfce02",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "Interests": {
       "group": "taxonomy",
@@ -58,9 +569,76 @@
         "msTimes": true
       }
     },
+    "InterviewParticipants": {
+      "group": "career",
+      "hash": "cb77793066e5548b",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "InterviewQuestions": {
+      "group": "career",
+      "hash": "3690975674c227de",
+      "omitted": [
+        "JobTitleID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "InterviewQuestionsAsked": {
+      "group": "career",
+      "hash": "fc27415ca7e1d7b7",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Interviews": {
+      "group": "career",
+      "hash": "ddc93f64b0f77e6d",
+      "omitted": [
+        "AddressID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Investments": {
+      "group": "finances",
+      "hash": "88dfd287a42dd13d",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "ItineraryItems": {
+      "group": "travel",
+      "hash": "5e87d5d447544078",
+      "omitted": [
+        "EstablishmentID",
+        "AddressID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "JobApplications": {
       "group": "career",
-      "hash": "7b7edef1b6943faf",
+      "hash": "86b6f45fa3a0eb19",
       "omitted": []
     },
     "JobSearches": {
@@ -73,15 +651,390 @@
       "hash": "75871f84be8ef76d",
       "omitted": []
     },
+    "ListItems": {
+      "group": "content",
+      "hash": "b7c28429035676c1",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Lists": {
+      "group": "content",
+      "hash": "5c2a19ba47796921",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Logs": {
       "group": "core",
       "hash": "b6ca1a566ea75f70",
       "omitted": []
     },
+    "MaintenanceLogs": {
+      "group": "home",
+      "hash": "c82107a2f628c77d",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "MaintenanceSchedules": {
+      "group": "home",
+      "hash": "ac132f56d6a50cb4",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "MealPlans": {
+      "group": "meal-planning",
+      "hash": "0237a5236060ab4f",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "MedicalConditions": {
+      "group": "health",
+      "hash": "e69fef4bd6a8d26c",
+      "omitted": [
+        "UserID",
+        "AnatomyID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "MedicalFacilities": {
+      "group": "health",
+      "hash": "eff6dd0f4c8d94bf",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "MedicationDoses": {
+      "group": "health",
+      "hash": "ef2d161664cf0328",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Medications": {
+      "group": "health",
+      "hash": "54d76f0b7ede4334",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "MovieDetails": {
+      "group": "entertainment",
+      "hash": "60209507e16dcb7b",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Notes": {
+      "group": "content",
+      "hash": "ee46b4d8ae2829d9",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Occasions": {
+      "group": "gifts-and-mail",
+      "hash": "3b77d1e2f5c26e78",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "OdometerReadings": {
+      "group": "vehicles",
+      "hash": "c7ec8645f24fa0ce",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "OnlineAccounts": {
+      "group": "technology",
+      "hash": "325c89754bd962d5",
+      "omitted": [
+        "UserID",
+        "ITServiceID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Organizations": {
+      "group": "business",
+      "hash": "bab631c4a2e97bbb",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PackingItems": {
+      "group": "travel",
+      "hash": "143a3f828017768f",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PantryItems": {
+      "group": "meal-planning",
+      "hash": "7a5a50a936c4186f",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "People": {
       "group": "people",
       "hash": "7bb9f7d3bbf9a7fb",
       "omitted": []
+    },
+    "PersonCertifications": {
+      "group": "education",
+      "hash": "c825110736b5bed7",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonCourses": {
+      "group": "education",
+      "hash": "f81dc22fc1630845",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonDocuments": {
+      "group": "documents",
+      "hash": "14699f57aec01488",
+      "omitted": [
+        "UserID",
+        "IssuingCountryID",
+        "IssuingStateID",
+        "StorageLocationID",
+        "IssuerOrganizationID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonEducation": {
+      "group": "education",
+      "hash": "e113524ae4e4e8b1",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonEducationSubjects": {
+      "group": "education",
+      "hash": "cb1be5ca51550279",
+      "omitted": []
+    },
+    "PersonEmails": {
+      "group": "people",
+      "hash": "df4ea3e78605d920",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonExams": {
+      "group": "education",
+      "hash": "e0b4e84c5213c65b",
+      "omitted": [
+        "AddressID"
+      ]
+    },
+    "PersonMedications": {
+      "group": "health",
+      "hash": "3e0562c902baaf66",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonOrganizations": {
+      "group": "people",
+      "hash": "715f33ed25ab49bc",
+      "omitted": [
+        "EstablishmentID",
+        "DepartmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonPhones": {
+      "group": "people",
+      "hash": "9e17283f911c0f67",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonSkills": {
+      "group": "education",
+      "hash": "b75b45bc6325ba07",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PersonWorks": {
+      "group": "entertainment",
+      "hash": "9ab1f881209b2172",
+      "omitted": [
+        "GamingPlatformID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Pets": {
+      "group": "people",
+      "hash": "999bf6c11c117b69",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PlannedMeals": {
+      "group": "meal-planning",
+      "hash": "fc20a5c2f7cd48d2",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PlantCareLogs": {
+      "group": "garden",
+      "hash": "1813e45d1b7b92a9",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PlantCareSchedules": {
+      "group": "garden",
+      "hash": "01d52be1e9167926",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Plantings": {
+      "group": "garden",
+      "hash": "3e1a3b82724bd9b0",
+      "omitted": [
+        "GardenBedID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "PlantSpecies": {
+      "group": "garden",
+      "hash": "e8cd1239005725d2",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "Posts": {
       "group": "feeds",
@@ -114,6 +1067,38 @@
       "hash": "d3d3c929c678a0e4",
       "omitted": []
     },
+    "Recalls": {
+      "group": "vehicles",
+      "hash": "da997c478341c282",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "RecipeIngredients": {
+      "group": "food",
+      "hash": "bff423d55ba5e9aa",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Recipes": {
+      "group": "food",
+      "hash": "10536568ef2c74b0",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "RecordLinks": {
       "group": "content",
       "hash": "6cf60c72220aaa6d",
@@ -129,6 +1114,65 @@
       "hash": "420455f465c467ed",
       "omitted": [
         "TopicID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "RecurringTransactions": {
+      "group": "finances",
+      "hash": "9f08ab81c9a0efe2",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Reservations": {
+      "group": "travel",
+      "hash": "a338c6451ea121fb",
+      "omitted": [
+        "UserID",
+        "EstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "ResumeItems": {
+      "group": "career",
+      "hash": "aaf3b808d65ccea0",
+      "omitted": [
+        "PersonLanguageID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Resumes": {
+      "group": "career",
+      "hash": "28b33c831bfb9c67",
+      "omitted": [
+        "TargetJobTitleID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Reviews": {
+      "group": "content",
+      "hash": "52d30ba17de8ec72",
+      "omitted": [
+        "UserID"
       ],
       "options": {
         "keys": true,
@@ -152,9 +1196,118 @@
         "UserID"
       ]
     },
+    "SavingsGoals": {
+      "group": "finances",
+      "hash": "500b9f41dcb3eb19",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "ServiceRecords": {
+      "group": "vehicles",
+      "hash": "b50a1d2c0d6d0adf",
+      "omitted": [
+        "ProviderEstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "ServiceReminders": {
+      "group": "vehicles",
+      "hash": "612078c990ff5486",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Settings": {
       "group": "core",
       "hash": "5db23eeba84ef1bb",
+      "omitted": []
+    },
+    "ShoppingListItems": {
+      "group": "meal-planning",
+      "hash": "666e0ba83f5be7d0",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "ShoppingLists": {
+      "group": "meal-planning",
+      "hash": "7630f65d1ae5571a",
+      "omitted": [
+        "UserID",
+        "EstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Skills": {
+      "group": "education",
+      "hash": "0949473d51d081c5",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "SleepLog": {
+      "group": "health",
+      "hash": "25ce88cb5667c96b",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "SoftwareInstallations": {
+      "group": "technology",
+      "hash": "52dfa62ba2359e9e",
+      "omitted": [
+        "SoftwareLicenseID"
+      ]
+    },
+    "SoftwareLicenses": {
+      "group": "technology",
+      "hash": "1c67eac334c05aaa",
+      "omitted": [
+        "UserID",
+        "VendorOrganizationID"
+      ]
+    },
+    "SoftwareProducts": {
+      "group": "technology",
+      "hash": "0d775caf4445ba14",
+      "omitted": []
+    },
+    "SoftwareVersions": {
+      "group": "technology",
+      "hash": "e035a6a13a21ac0c",
+      "omitted": []
+    },
+    "Subjects": {
+      "group": "education",
+      "hash": "57cb318634c98758",
       "omitted": []
     },
     "Tags": {
@@ -185,6 +1338,133 @@
         "CategoryID"
       ]
     },
+    "TaxDocuments": {
+      "group": "finances",
+      "hash": "9cbc7e4415304788",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "TaxReturns": {
+      "group": "finances",
+      "hash": "3d4f343eac7ddec4",
+      "omitted": [
+        "UserID",
+        "StateID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Transactions": {
+      "group": "finances",
+      "hash": "f6a3751004f4eddf",
+      "omitted": [
+        "EstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Trips": {
+      "group": "travel",
+      "hash": "4fd3a0ee2ab913a0",
+      "omitted": [
+        "UserID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "TVEpisodeDetails": {
+      "group": "entertainment",
+      "hash": "82bd118ef69f71b2",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "TVSeriesDetails": {
+      "group": "entertainment",
+      "hash": "8f489f95a26d59e1",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Vaccinations": {
+      "group": "health",
+      "hash": "0d25cd392bc140db",
+      "omitted": [
+        "UserID",
+        "EstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "VehicleMakes": {
+      "group": "vehicles",
+      "hash": "e66b7d8a6d6585b7",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "VehicleModels": {
+      "group": "vehicles",
+      "hash": "f8ed20e30626eefe",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "VehicleRegistrations": {
+      "group": "vehicles",
+      "hash": "1d20793e1e973743",
+      "omitted": [
+        "StateID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Vehicles": {
+      "group": "vehicles",
+      "hash": "3e85af520510ca10",
+      "omitted": [
+        "UserID",
+        "PlateStateID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "Watches": {
       "group": "productivity",
       "hash": "9caba17c58d7f075",
@@ -198,6 +1478,97 @@
       "omitted": [
         "NotificationID"
       ]
+    },
+    "Websites": {
+      "group": "technology",
+      "hash": "c19d6f9e15c2b417",
+      "omitted": [
+        "UserID",
+        "HostingSubscriptionID",
+        "RepositoryID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "WorkAvailability": {
+      "group": "entertainment",
+      "hash": "8c4c44b84907c3ac",
+      "omitted": [
+        "CountryID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "WorkCredits": {
+      "group": "entertainment",
+      "hash": "9962d27e4317f3f1",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Workouts": {
+      "group": "health",
+      "hash": "b0f08f5b3b4ad475",
+      "omitted": [
+        "UserID",
+        "EstablishmentID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "WorkParts": {
+      "group": "entertainment",
+      "hash": "822fd6b710bb26ad",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "WorkReferences": {
+      "group": "career",
+      "hash": "a7204b593cf977a2",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "WorkReleases": {
+      "group": "entertainment",
+      "hash": "30996e85eb12e461",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "Works": {
+      "group": "entertainment",
+      "hash": "87ff375cc9fd54c7",
+      "omitted": [
+        "CountryID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     }
   },
   "exceptions": [
@@ -347,16 +1718,6 @@
       "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
     },
     {
-      "table": "ItemRatings",
-      "rule": "id",
-      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
-    },
-    {
-      "table": "ItemRatings",
-      "rule": "updated-at",
-      "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
-    },
-    {
       "table": "PostTags",
       "rule": "id",
       "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
@@ -365,11 +1726,6 @@
       "table": "PostTags",
       "rule": "updated-at",
       "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
-    },
-    {
-      "table": "ItemViewings",
-      "rule": "updated-at",
-      "reason": "Sync keeps when each column group last changed in its log, so this table has no UpdatedAt; history rows are written once."
     },
     {
       "table": "Posts",
@@ -682,17 +2038,17 @@
       "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
     },
     {
-      "table": "TitleCache",
+      "table": "WorkCache",
       "rule": "id",
       "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
     },
     {
-      "table": "TitleCache",
+      "table": "WorkCache",
       "rule": "created-at",
       "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
     },
     {
-      "table": "TitleCache",
+      "table": "WorkCache",
       "rule": "updated-at",
       "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
     },

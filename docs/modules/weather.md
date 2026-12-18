@@ -32,6 +32,12 @@ holds it once turned on) and is offered in Getting started's last step.
   arithmetic is in [app/weather-math.js](../../app/weather-math.js)). Times are the place's
   own: the device's zone when the place is within two hours of it by the sun, else sun time.
 - Units: `weather.units`, `us` (°F, mph, inches, the default) or `metric`.
+- Plans (`/weather/plans`, December 16; [app/weather-plans.js](../../app/weather-plans.js)): the
+  nine days against open tasks due in them (query `weather.tasks`). An outdoor task (its title
+  matches `OUTDOOR`) due on a wet day (2.5 mm or more, or thunder or snow) at the first place gets
+  Move to the next dry day (under 0.5 mm), keeping its time of day; the first day at or below
+  freezing at each place (hard at 28°F) gets Add a task, due the day before; dry days with highs
+  of 55°F to 85°F and no freeze are good days. Same cached forecasts, nothing new sent.
 
 ## Later
 

@@ -10,6 +10,7 @@ import { say } from './toast.jsx';
 import { useWords } from './words.js';
 
 const AFTER = [0, 1, 5, 15, 60];
+const IDLE_CHOICES = [5, 15, 30, 60, 0];
 
 /** @param {{ asks: 'set' | 'change' | 'off', onDone: () => void }} props */
 function PasscodeForm({ asks, onDone }) {
@@ -26,7 +27,7 @@ function PasscodeForm({ asks, onDone }) {
     if (code.length < SHORTEST) { setProblem('frame.setting.lock.short'); return; }
     if (code !== again) { setProblem('frame.setting.lock.differ'); return; }
     setBusy(true);
-    keepRecord(await makeRecord(code, r?.after ?? 5));
+    keepRecord({ ...(await makeRecord(code, r?.after ?? 5)), ...(r ? { idle: r.idle } : {}) });
     setBusy(false);
     say(t(asks === 'set' ? 'frame.setting.lock.setDone' : 'frame.setting.lock.changeDone'));
     onDone();
@@ -57,6 +58,7 @@ export function AppLock() {
   const [asks, setAsks] = useState(/** @type {'set' | 'change' | 'off' | null} */ (null));
   const r = on ? lockRecord() : null;
   const setAfter = (/** @type {string} */ v) => { const now = lockRecord(); if (now) keepRecord({ ...now, after: Number(v) }); };
+  const setIdle = (/** @type {string} */ v) => { const now = lockRecord(); if (now) keepRecord({ ...now, idle: Number(v) }); };
   if (!ready) return null;
   return (
     <section class="fr-setcard" aria-labelledby="group-lock">
@@ -80,6 +82,17 @@ export function AppLock() {
           </div>
           <select id="fr-lock-after" class="fr-select" aria-describedby="fr-lock-after-help" value={String(r.after)} onChange={(e) => setAfter(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
             {AFTER.map((m) => <option key={m} value={String(m)}>{t(`frame.setting.lock.after.${m}`)}</option>)}
+          </select>
+        </div>
+      )}
+      {on && r && (
+        <div class="fr-setrow">
+          <div class="fr-setrow__text">
+            <label class="fr-setrow__label" for="fr-lock-idle">{t('frame.setting.lock.idle')}</label>
+            <p class="fr-setrow__help" id="fr-lock-idle-help">{t('frame.setting.lock.idleHelp')}</p>
+          </div>
+          <select id="fr-lock-idle" class="fr-select" aria-describedby="fr-lock-idle-help" value={String(r.idle)} onChange={(e) => setIdle(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
+            {IDLE_CHOICES.map((m) => <option key={m} value={String(m)}>{t(`frame.setting.lock.idle.${m}`)}</option>)}
           </select>
         </div>
       )}

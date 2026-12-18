@@ -33,7 +33,8 @@ test('a record read back: only one with its parts', () => {
   assert.equal(asRecord(null), null);
   assert.equal(asRecord({ v: 1, salt: 'ab', hash: 'nothex' }), null);
   assert.equal(asRecord({ v: 2, salt: 'ab', hash: 'a'.repeat(64) }), null);
-  assert.deepEqual(asRecord({ v: 1, salt: 'ab', hash: 'a'.repeat(64), rounds: 1000, after: 0 }), { v: 1, salt: 'ab', hash: 'a'.repeat(64), rounds: 1000, after: 0 });
+  assert.deepEqual(asRecord({ v: 1, salt: 'ab', hash: 'a'.repeat(64), rounds: 1000, after: 0 }), { v: 1, salt: 'ab', hash: 'a'.repeat(64), rounds: 1000, after: 0, idle: 15 }, 'a record from before the idle lock locks after 15 minutes unused');
+  assert.equal(asRecord({ v: 1, salt: 'ab', hash: 'a'.repeat(64), after: 5, idle: 0 })?.idle, 0, 'Never stays never');
 });
 
 test('wrong tries: four free, then a wait that doubles every five, at most an hour', () => {

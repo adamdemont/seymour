@@ -13,8 +13,9 @@ so the architecture allows it, and what a paid tier would have to follow.
 - **Premium stays an option.** If Seymour ever has a paid tier:
   - It sells only extras that run on Seymour's servers. Reading, sync, privacy and
     accessibility are never paid.
-  - Payment is proven by a signed license key that the device checks without contacting
-    anyone. The key holds only an email address and the plan.
+  - Payment is proven by a signed pass that the device checks without contacting anyone.
+    The pass holds a random ID, the plan and when it ends: no email address (changed
+    December 15; see the update below).
 - **The hooks are designed in now and built only if Premium is chosen.** The architecture
   document includes a Premium flag on the module switch (0.13), the license key's format
   and offline check, and a paid tier on the relay.
@@ -41,6 +42,25 @@ so the architecture allows it, and what a paid tier would have to follow.
 - **[Decision 1](0001-no-running-costs.md) holds while there's no Premium.** With
   Premium, its revenue pays for the paid services above, under these rules, and for
   Cloudflare's paid plan if Premium needs it.
+
+## Update, December 15 and 16, 2026: the income plan, and its hooks
+
+Adam approved an income plan on December 15 (Supporter, pay what you want, for thanks and
+small touches; Seymour Plus for server-run extras; GitHub Sponsors and grants) and then
+parked it until the redesigned app is working and he has tested it. Only these hooks,
+invisible and cheapest to add now (M15), are in the app:
+
+- **A plus flag per module** (`app/modules/registry.js`). Every module is free; none has it.
+- **The pass check** (`core/pass.js`): a pass is what it says (`v`, a random `id`, `plan`,
+  `iat`, `exp`) and Seymour's ECDSA P-256 signature, checked offline with Web Crypto. A pass
+  carrying anything more is refused, so nothing personal can ride along. It gives its plan
+  until it ends and for 14 days after, while a renewal goes through. No public key is
+  published yet, so no pass checks out. The relay will check the same pass for Plus.
+- **One settings file** (`core/plans.js`): plans, prices (yearly first), perks and the grace
+  days, each plan `offered: false`.
+
+The TMDB cost above no longer applies: Watchlist uses TVmaze and Wikidata, with no TMDB key
+(December 15).
 
 ## Why
 

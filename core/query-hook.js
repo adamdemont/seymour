@@ -4,7 +4,12 @@
 // app/query.js, on schema version 2.
 
 import { signal, effect } from '@preact/signals';
-import { useEffect, useMemo } from 'preact/hooks';
+import { useEffect, useMemo, useRef } from 'preact/hooks';
+
+/** Params that only say what time it is: screens round the clock to the minute, so these change while a page is open. */
+const CLOCK = new Set(['now', 'since', 'until', 'todayEnd']);
+/** What a query asks about, leaving the clock out. @param {string} name @param {Record<string, unknown>} params */
+const asksAbout = (name, params) => `${name} ${JSON.stringify(Object.entries(params).filter(([k]) => !CLOCK.has(k)))}`;
 
 /**
  * @param {import('./library-tab.js').Library} library
@@ -20,7 +25,15 @@ export const queryHook = (library, QUERIES, told = () => {}) =>
  */
 function useQuery(name, params = {}) {
   const key = JSON.stringify(params);
-  const q = useMemo(() => ({ result: signal(/** @type {T | undefined} */ (undefined)), loading: signal(true), error: signal(/** @type {string | null} */ (null)) }), [name, key]);
+  const about = asksAbout(name, params);
+  const held = useRef(/** @type {{ about: string, q: { result: import('@preact/signals').Signal<T | undefined> } } | null} */ (null));
+  // When only the minute moved, the page keeps what it showed until the new answer is in: an empty
+  // result would unmount the page for a moment and lose what its parts were saying (a status line).
+  const q = useMemo(() => {
+    const was = held.current?.about === about ? held.current.q.result.peek() : undefined;
+    return { result: signal(/** @type {T | undefined} */ (was)), loading: signal(true), error: signal(/** @type {string | null} */ (null)) };
+  }, [name, key]);
+  held.current = { about, q };
   useEffect(() => {
     let alive = true;
     let running = false;
