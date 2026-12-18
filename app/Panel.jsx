@@ -408,10 +408,10 @@ export function SourcesTab({ only } = {}) {
           </Fragment>
         );
       })}
-      {!sources.length && <p class="fr-note">{t('frame.sources.none')}</p>}
+      {!sources.length && <p class="fr-note">{t('frame.feeds.noneFollowed')}</p>}
       <div class="fr-rule" role="presentation" />
       <a class="fr-entry" href={href('/following')} aria-current={isCurrent('/following') ? 'page' : undefined}>
-        <Icon name="eye" /><span class="fr-entry__name">{t('frame.sources.manage')}</span>
+        <Icon name="eye" /><span class="fr-entry__name">{t('frame.feeds.manage')}</span>
       </a>
     </div>
   );

@@ -358,6 +358,28 @@ export interface BookEditionsRow {
   UpdatedAt: number;
 }
 
+/** Bookmarks. Links a user saves by hand; never deleted by cleanup. */
+export interface BookmarksRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  URL: string | null;
+  /** Short excerpt. */
+  Description: string | null;
+  /** 0 or 1. */
+  IsFavorite: number;
+  /** 0 or 1. */
+  IsRead: number;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Brands. Brands an organization owns; change OrganizationID when a brand is sold. */
 export interface BrandsRow {
   ID: number;
@@ -4340,6 +4362,104 @@ export interface SleepLogRow {
   UpdatedAt: number;
 }
 
+/** SoftwareInstallations. One row per product per device; update on upgrade. */
+export interface SoftwareInstallationsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to HardwareItems. */
+  HardwareItemID: number;
+  /** Links to SoftwareVersions. */
+  SoftwareVersionID: number;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  InstalledDate: string | null;
+  /** 0 or 1. */
+  IsAutoUpdate: number;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** SoftwareLicenses. Only the last four characters of a key. */
+export interface SoftwareLicensesRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to SoftwareProducts. */
+  SoftwareProductID: number;
+  /** Options: Perpetual, Subscription, Volume, Free, Trial. */
+  LicenseType: string;
+  LicenseKeyLastFour: string | null;
+  Seats: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  PurchaseDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ExpirationDate: string | null;
+  Cost: number | null;
+  /** Options: One-time, Monthly, Annually. */
+  BillingFrequency: string | null;
+  Notes: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** SoftwareProducts. Operating systems, apps, drivers, firmware, libraries, languages, databases. */
+export interface SoftwareProductsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  /** Options: Operating System, Application, Browser Extension, Driver, Firmware, Library/Framework, Programming Language, Database, Other. */
+  SoftwareType: string;
+  /** Links to Organizations. */
+  DeveloperOrganizationID: number | null;
+  /** Options: Proprietary, Open Source, Freeware, Freemium, Subscription. */
+  LicenseModel: string | null;
+  /** e.g. MIT, AGPL-3.0. */
+  OpenSourceLicense: string | null;
+  WebsiteURL: string | null;
+  RepositoryURL: string | null;
+  Description: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** SoftwareVersions. */
+export interface SoftwareVersionsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** Links to SoftwareProducts. */
+  SoftwareProductID: number;
+  VersionNumber: string;
+  /** Options: Stable, Beta, Preview. */
+  ReleaseChannel: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ReleaseDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  EndOfSupportDate: string | null;
+  /** 0 or 1. */
+  IsLTS: number;
+  ReleaseNotesURL: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Specials. */
 export interface SpecialsRow {
   ID: number;
@@ -5350,6 +5470,7 @@ export interface Tables {
   Attractions: AttractionsRow;
   Belongings: BelongingsRow;
   BookEditions: BookEditionsRow;
+  Bookmarks: BookmarksRow;
   Brands: BrandsRow;
   BudgetLines: BudgetLinesRow;
   Budgets: BudgetsRow;
@@ -5522,6 +5643,10 @@ export interface Tables {
   Sightings: SightingsRow;
   Skills: SkillsRow;
   SleepLog: SleepLogRow;
+  SoftwareInstallations: SoftwareInstallationsRow;
+  SoftwareLicenses: SoftwareLicensesRow;
+  SoftwareProducts: SoftwareProductsRow;
+  SoftwareVersions: SoftwareVersionsRow;
   Specials: SpecialsRow;
   Species: SpeciesRow;
   Subjects: SubjectsRow;

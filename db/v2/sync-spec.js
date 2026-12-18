@@ -1421,6 +1421,47 @@ export const SPEC = {
     refs: { SpeciesID: 'Species' },
     parents: ['SpeciesID'],
   },
+  // A site or page you keep, with or without a feed: its name, address, what it’s for, whether it’s
+  // a favorite or read, and your notes (commons Bookmarks, without the user, organization, author,
+  // post and image links Seymour doesn’t use yet).
+  Bookmarks: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), uRL: g('URL'), description: g('Description'), isFavorite: g('IsFavorite'), isRead: g('IsRead'), notes: g('Notes'), trash: g('TrashedAt') },
+  },
+  // An operating system, app or other software you use or are looking at: its name, kind, who makes
+  // it, what it costs, its license, website and source code, and what you use it for (commons
+  // SoftwareProducts, without its image).
+  SoftwareProducts: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { name: g('Name'), softwareType: g('SoftwareType'), developerOrganizationID: g('DeveloperOrganizationID'), licenseModel: g('LicenseModel'), openSourceLicense: g('OpenSourceLicense'), websiteURL: g('WebsiteURL'), repositoryURL: g('RepositoryURL'), description: g('Description'), trash: g('TrashedAt') },
+    refs: { DeveloperOrganizationID: 'Organizations' },
+  },
+  // A license or subscription for an app: which app, its kind, the last four characters of its key
+  // (never the whole key), seats, when it was bought and renews or ends, what it costs and how
+  // often, and notes (commons SoftwareLicenses, without the user and vendor).
+  SoftwareLicenses: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { softwareProductID: g('SoftwareProductID'), licenseType: g('LicenseType'), licenseKeyLastFour: g('LicenseKeyLastFour'), seats: g('Seats'), purchaseDate: g('PurchaseDate'), expirationDate: g('ExpirationDate'), cost: g('Cost'), billingFrequency: g('BillingFrequency'), notes: g('Notes'), trash: g('TrashedAt') },
+    refs: { SoftwareProductID: 'SoftwareProducts' },
+    parents: ['SoftwareProductID'],
+  },
+  // A version of an operating system: which system, its version, channel, when it came out and when
+  // its security updates end (from endoflife.date when looked up), whether it is long-term support,
+  // and its release notes (commons SoftwareVersions).
+  SoftwareVersions: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { softwareProductID: g('SoftwareProductID'), versionNumber: g('VersionNumber'), releaseChannel: g('ReleaseChannel'), releaseDate: g('ReleaseDate'), endOfSupportDate: g('EndOfSupportDate'), isLTS: g('IsLTS'), releaseNotesURL: g('ReleaseNotesURL'), trash: g('TrashedAt') },
+    refs: { SoftwareProductID: 'SoftwareProducts' },
+    parents: ['SoftwareProductID'],
+  },
+  // Which device runs which system version: the device, the version, when it was put on, and whether
+  // it updates itself (commons SoftwareInstallations, without its license).
+  SoftwareInstallations: {
+    key: 'Key', fixed: ['CreatedAt'],
+    groups: { hardwareItemID: g('HardwareItemID'), softwareVersionID: g('SoftwareVersionID'), installedDate: g('InstalledDate'), isAutoUpdate: g('IsAutoUpdate'), trash: g('TrashedAt') },
+    refs: { HardwareItemID: 'HardwareItems', SoftwareVersionID: 'SoftwareVersions' },
+    parents: ['HardwareItemID', 'SoftwareVersionID'],
+  },
 };
 
 // The order rows are created in when a snapshot or a fresh device has many at once, so
@@ -1428,4 +1469,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'Assets', 'AssetValuations', 'Investments', 'AccountBalances', 'SavingsGoals', 'InsurancePolicies', 'InsuredPeople', 'InsuredAssets', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Foods', 'Cuisines', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'CourseBooks', 'Recalls', 'Pets', 'InsuredPets', 'Establishments', 'EstablishmentCuisines', 'Reviews', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts', 'CreditScores', 'CreditReports', 'CreditFreezes', 'CreditDisputes', 'FreeOpportunities', 'FreeWins', 'IncomeSources', 'PayStubs', 'LoanTerms', 'NutritionTargets', 'DentalTreatments', 'CareRoutines', 'CareProducts', 'GroomingVisits', 'CopingTools', 'GovernmentBodies', 'Laws', 'Rights', 'CourtCases', 'Elections', 'Candidates', 'Attractions', 'LibraryCards', 'LibraryLoans', 'Datasets', 'Venues', 'Creators', 'RadioStations', 'Shows', 'Specials', 'LocalRules', 'Permits', 'LocalServices', 'CommunityGroups', 'HistoricPlaces', 'HistoryNotes', 'LocalEvents', 'Species', 'Sightings'];
+  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'Assets', 'AssetValuations', 'Investments', 'AccountBalances', 'SavingsGoals', 'InsurancePolicies', 'InsuredPeople', 'InsuredAssets', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Foods', 'Cuisines', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'CourseBooks', 'Recalls', 'Pets', 'InsuredPets', 'Establishments', 'EstablishmentCuisines', 'Reviews', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts', 'CreditScores', 'CreditReports', 'CreditFreezes', 'CreditDisputes', 'FreeOpportunities', 'FreeWins', 'IncomeSources', 'PayStubs', 'LoanTerms', 'NutritionTargets', 'DentalTreatments', 'CareRoutines', 'CareProducts', 'GroomingVisits', 'CopingTools', 'GovernmentBodies', 'Laws', 'Rights', 'CourtCases', 'Elections', 'Candidates', 'Attractions', 'LibraryCards', 'LibraryLoans', 'Datasets', 'Venues', 'Creators', 'RadioStations', 'Shows', 'Specials', 'LocalRules', 'Permits', 'LocalServices', 'CommunityGroups', 'HistoricPlaces', 'HistoryNotes', 'LocalEvents', 'Species', 'Sightings', 'Bookmarks', 'SoftwareProducts', 'SoftwareLicenses', 'SoftwareVersions', 'SoftwareInstallations'];

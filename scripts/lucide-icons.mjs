@@ -37,7 +37,7 @@ export const WANT = /** @type {Record<string, string>} */ ({
   'id-card': 'id-card', file: 'file-text', badge: 'file-badge', award: 'award', verified: 'badge-check', briefcase: 'briefcase',
   building: 'building', school: 'school', 'grad-cap': 'graduation-cap', 'book-open': 'book-open', notebook: 'notebook-pen',
   // Civic, recalls, updates
-  scale: 'scale', vote: 'vote', megaphone: 'megaphone', siren: 'siren', server: 'server', activity: 'activity', rss: 'rss',
+  scale: 'scale', vote: 'vote', megaphone: 'megaphone', siren: 'siren', server: 'server', activity: 'activity', rss: 'rss', bookmark: 'bookmark', 'monitor-cog': 'monitor-cog',
   // Entertainment and more
   film: 'film', trophy: 'trophy', game: 'gamepad-2', 'music-list': 'list-music', newspaper: 'newspaper', mic: 'mic', video: 'video',
   paw: 'paw-print', stethoscope: 'stethoscope', dumbbell: 'dumbbell', utensils: 'utensils', cart: 'shopping-cart', pot: 'cooking-pot',

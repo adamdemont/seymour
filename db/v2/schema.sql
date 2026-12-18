@@ -4473,4 +4473,97 @@ CREATE TABLE IF NOT EXISTS Sightings (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS SightingsBySpecies ON Sightings (SpeciesID);
 
-PRAGMA user_version = 45;
+-- A site or page you keep, with or without a feed: its name, address, what it’s for, whether it’s
+-- a favorite or read, and your notes (commons Bookmarks, without the user, organization, author,
+-- post and image links Seymour doesn’t use yet).
+CREATE TABLE IF NOT EXISTS Bookmarks (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  URL TEXT CHECK (URL IS NULL OR URL GLOB 'https://*'),
+  Description TEXT CHECK (Description IS NULL OR length(Description) <= 1000),
+  IsFavorite INTEGER NOT NULL DEFAULT 0 CHECK (IsFavorite IN (0, 1)),
+  IsRead INTEGER NOT NULL DEFAULT 0 CHECK (IsRead IN (0, 1)),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 2000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- An operating system, app or other software you use or are looking at: its name, kind, who makes
+-- it, what it costs, its license, website and source code, and what you use it for (commons
+-- SoftwareProducts, without its image).
+CREATE TABLE IF NOT EXISTS SoftwareProducts (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL CHECK (length(Name) <= 200),
+  SoftwareType TEXT NOT NULL DEFAULT 'Application' CHECK (SoftwareType IN ('Operating System', 'Application', 'Browser Extension', 'Driver', 'Firmware', 'Library/Framework', 'Programming Language', 'Database', 'Other')),
+  DeveloperOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  LicenseModel TEXT CHECK (LicenseModel IS NULL OR LicenseModel IN ('Open Source', 'Freeware', 'Freemium', 'Subscription', 'Proprietary')),
+  OpenSourceLicense TEXT CHECK (OpenSourceLicense IS NULL OR length(OpenSourceLicense) <= 40),
+  WebsiteURL TEXT CHECK (WebsiteURL IS NULL OR WebsiteURL GLOB 'https://*'),
+  RepositoryURL TEXT CHECK (RepositoryURL IS NULL OR RepositoryURL GLOB 'https://*'),
+  Description TEXT CHECK (Description IS NULL OR length(Description) <= 1000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS SoftwareProductsByDeveloperOrganization ON SoftwareProducts (DeveloperOrganizationID);
+
+-- A license or subscription for an app: which app, its kind, the last four characters of its key
+-- (never the whole key), seats, when it was bought and renews or ends, what it costs and how
+-- often, and notes (commons SoftwareLicenses, without the user and vendor).
+CREATE TABLE IF NOT EXISTS SoftwareLicenses (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  SoftwareProductID INTEGER NOT NULL REFERENCES SoftwareProducts (ID) ON DELETE CASCADE,
+  LicenseType TEXT NOT NULL DEFAULT 'Subscription' CHECK (LicenseType IN ('Subscription', 'Perpetual', 'Free', 'Trial', 'Volume')),
+  LicenseKeyLastFour TEXT CHECK (LicenseKeyLastFour IS NULL OR length(LicenseKeyLastFour) <= 4 AND LicenseKeyLastFour GLOB '[0-9A-Za-z]*'),
+  Seats INTEGER CHECK (Seats IS NULL OR Seats BETWEEN 1 AND 100000),
+  PurchaseDate TEXT CHECK (PurchaseDate IS NULL OR PurchaseDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  ExpirationDate TEXT CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  Cost REAL CHECK (Cost IS NULL OR Cost >= 0),
+  BillingFrequency TEXT CHECK (BillingFrequency IS NULL OR BillingFrequency IN ('One-time', 'Monthly', 'Annually')),
+  Notes TEXT CHECK (Notes IS NULL OR length(Notes) <= 2000),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS SoftwareLicensesBySoftwareProduct ON SoftwareLicenses (SoftwareProductID);
+
+-- A version of an operating system: which system, its version, channel, when it came out and when
+-- its security updates end (from endoflife.date when looked up), whether it is long-term support,
+-- and its release notes (commons SoftwareVersions).
+CREATE TABLE IF NOT EXISTS SoftwareVersions (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  SoftwareProductID INTEGER NOT NULL REFERENCES SoftwareProducts (ID) ON DELETE CASCADE,
+  VersionNumber TEXT NOT NULL CHECK (length(VersionNumber) <= 60),
+  ReleaseChannel TEXT NOT NULL DEFAULT 'Stable' CHECK (ReleaseChannel IN ('Stable', 'Beta', 'Preview')),
+  ReleaseDate TEXT CHECK (ReleaseDate IS NULL OR ReleaseDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  EndOfSupportDate TEXT CHECK (EndOfSupportDate IS NULL OR EndOfSupportDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  IsLTS INTEGER NOT NULL DEFAULT 0 CHECK (IsLTS IN (0, 1)),
+  ReleaseNotesURL TEXT CHECK (ReleaseNotesURL IS NULL OR ReleaseNotesURL GLOB 'https://*'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS SoftwareVersionsBySoftwareProduct ON SoftwareVersions (SoftwareProductID);
+
+-- Which device runs which system version: the device, the version, when it was put on, and whether
+-- it updates itself (commons SoftwareInstallations, without its license).
+CREATE TABLE IF NOT EXISTS SoftwareInstallations (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  HardwareItemID INTEGER NOT NULL REFERENCES HardwareItems (ID) ON DELETE CASCADE,
+  SoftwareVersionID INTEGER NOT NULL REFERENCES SoftwareVersions (ID) ON DELETE CASCADE,
+  InstalledDate TEXT CHECK (InstalledDate IS NULL OR InstalledDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  IsAutoUpdate INTEGER NOT NULL DEFAULT 0 CHECK (IsAutoUpdate IN (0, 1)),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS SoftwareInstallationsByHardwareItem ON SoftwareInstallations (HardwareItemID);
+CREATE INDEX IF NOT EXISTS SoftwareInstallationsBySoftwareVersion ON SoftwareInstallations (SoftwareVersionID);
+
+PRAGMA user_version = 46;

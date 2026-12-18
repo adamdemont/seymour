@@ -458,6 +458,11 @@ export const QUERIES = {
         UNION ALL SELECT 'Appliances', Key, ApplianceType, NULL, TrashedAt, 0 FROM Appliances WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Belongings', Key, Name, NULL, TrashedAt, 0 FROM Belongings WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Pets', Key, Name, NULL, TrashedAt, 0 FROM Pets WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'SoftwareInstallations', Key, (SELECT p.Name || ' ' || v.VersionNumber FROM SoftwareVersions v JOIN SoftwareProducts p ON p.ID = v.SoftwareProductID WHERE v.ID = SoftwareInstallations.SoftwareVersionID), NULL, TrashedAt, 0 FROM SoftwareInstallations WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'SoftwareVersions', Key, (SELECT p.Name FROM SoftwareProducts p WHERE p.ID = SoftwareVersions.SoftwareProductID) || ' ' || VersionNumber, NULL, TrashedAt, 0 FROM SoftwareVersions WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'SoftwareLicenses', Key, (SELECT p.Name FROM SoftwareProducts p WHERE p.ID = SoftwareLicenses.SoftwareProductID), NULL, TrashedAt, 0 FROM SoftwareLicenses WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'SoftwareProducts', Key, Name, NULL, TrashedAt, 0 FROM SoftwareProducts WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Bookmarks', Key, Name, NULL, TrashedAt, 0 FROM Bookmarks WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Sightings', Key, PlaceName, NULL, TrashedAt, 0 FROM Sightings WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Species', Key, CommonName, NULL, TrashedAt, 0 FROM Species WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'LocalEvents', Key, Name, NULL, TrashedAt, 0 FROM LocalEvents WHERE TrashedAt IS NOT NULL
@@ -597,6 +602,11 @@ export const QUERIES = {
         UNION ALL SELECT 6, 'VehicleRegistrations', Key FROM VehicleRegistrations WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'ServiceReminders', Key FROM ServiceReminders WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Vehicles', Key FROM Vehicles WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'SoftwareInstallations', Key FROM SoftwareInstallations WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'SoftwareVersions', Key FROM SoftwareVersions WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'SoftwareLicenses', Key FROM SoftwareLicenses WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'SoftwareProducts', Key FROM SoftwareProducts WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Bookmarks', Key FROM Bookmarks WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Sightings', Key FROM Sightings WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Species', Key FROM Species WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'LocalEvents', Key FROM LocalEvents WHERE TrashedAt < ?1
@@ -5371,6 +5381,67 @@ export const QUERIES = {
       FROM Sightings x LEFT JOIN Species r_SpeciesID ON r_SpeciesID.ID = x.SpeciesID
       WHERE x.TrashedAt IS NULL AND (r_SpeciesID.Kingdom IN ('Chromista', 'Protozoa', 'Bacteria')) ORDER BY x.SeenAt DESC LIMIT 5000`,
     tables: ['Sightings', 'Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Sources (Personal, Round 3).
+  'sources.bookmarks': {
+    sql: `SELECT x.Key AS key, x.Name, x.URL, x.Description, x.IsFavorite, x.IsRead, x.Notes, x.CreatedAt
+      FROM Bookmarks x
+      WHERE x.TrashedAt IS NULL ORDER BY x.IsFavorite DESC, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Bookmarks'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Apps (Technology, Round 3).
+  'apps.apps': {
+    sql: `SELECT x.Key AS key, x.Name, x.SoftwareType, r_DeveloperOrganizationID.Key AS DeveloperOrganizationID, r_DeveloperOrganizationID.Name AS DeveloperOrganizationName, x.LicenseModel, x.OpenSourceLicense, x.WebsiteURL, x.RepositoryURL, x.Description, x.CreatedAt
+      FROM SoftwareProducts x LEFT JOIN Organizations r_DeveloperOrganizationID ON r_DeveloperOrganizationID.ID = x.DeveloperOrganizationID
+      WHERE x.TrashedAt IS NULL AND (x.SoftwareType <> 'Operating System') ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['SoftwareProducts', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'apps.licenses': {
+    sql: `SELECT x.Key AS key, r_SoftwareProductID.Key AS SoftwareProductID, r_SoftwareProductID.Name AS SoftwareProductName, x.LicenseType, x.LicenseKeyLastFour, x.Seats, x.PurchaseDate, x.ExpirationDate, x.Cost, x.BillingFrequency, x.Notes, x.CreatedAt
+      FROM SoftwareLicenses x LEFT JOIN SoftwareProducts r_SoftwareProductID ON r_SoftwareProductID.ID = x.SoftwareProductID
+      WHERE x.TrashedAt IS NULL ORDER BY x.ExpirationDate IS NULL, x.ExpirationDate LIMIT 5000`,
+    tables: ['SoftwareLicenses', 'SoftwareProducts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.softwareProductsNames': {
+    sql: `SELECT Key AS key, Name AS name FROM SoftwareProducts WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['SoftwareProducts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Systems (Technology, Round 3).
+  'systems.systems': {
+    sql: `SELECT x.Key AS key, r_SoftwareProductID.Key AS SoftwareProductID, r_SoftwareProductID.Name AS SoftwareProductName, x.VersionNumber, x.ReleaseChannel, x.ReleaseDate, x.EndOfSupportDate, x.IsLTS, x.ReleaseNotesURL, x.CreatedAt
+      FROM SoftwareVersions x LEFT JOIN SoftwareProducts r_SoftwareProductID ON r_SoftwareProductID.ID = x.SoftwareProductID
+      WHERE x.TrashedAt IS NULL AND (r_SoftwareProductID.SoftwareType = 'Operating System') ORDER BY x.EndOfSupportDate IS NULL, x.EndOfSupportDate LIMIT 5000`,
+    tables: ['SoftwareVersions', 'SoftwareProducts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'systems.devices': {
+    sql: `SELECT x.Key AS key, r_HardwareItemID.Key AS HardwareItemID, COALESCE(r_HardwareItemID.Name, (SELECT TRIM(COALESCE(o.Name || ' ', '') || m.Name) FROM HardwareModels m LEFT JOIN Organizations o ON o.ID = m.ManufacturerOrganizationID WHERE m.ID = r_HardwareItemID.HardwareModelID)) AS HardwareItemName, r_SoftwareVersionID.Key AS SoftwareVersionID, (SELECT p.Name || ' ' || r_SoftwareVersionID.VersionNumber FROM SoftwareProducts p WHERE p.ID = r_SoftwareVersionID.SoftwareProductID) AS SoftwareVersionName, r_SoftwareVersionID.EndOfSupportDate, x.InstalledDate, x.IsAutoUpdate, x.CreatedAt
+      FROM SoftwareInstallations x LEFT JOIN HardwareItems r_HardwareItemID ON r_HardwareItemID.ID = x.HardwareItemID LEFT JOIN SoftwareVersions r_SoftwareVersionID ON r_SoftwareVersionID.ID = x.SoftwareVersionID
+      WHERE x.TrashedAt IS NULL ORDER BY HardwareItemName COLLATE NOCASE, x.InstalledDate DESC LIMIT 5000`,
+    tables: ['SoftwareInstallations', 'HardwareItems', 'HardwareModels', 'Organizations', 'SoftwareVersions', 'SoftwareProducts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.hardwareItemsNames': {
+    sql: `SELECT h.Key AS key, COALESCE(h.Name, (SELECT TRIM(COALESCE(o.Name || ' ', '') || m.Name) FROM HardwareModels m LEFT JOIN Organizations o ON o.ID = m.ManufacturerOrganizationID WHERE m.ID = h.HardwareModelID)) AS name FROM HardwareItems h WHERE h.TrashedAt IS NULL AND h.Status NOT IN ('Retired', 'Lost', 'Sold') ORDER BY name COLLATE NOCASE LIMIT 5000`,
+    tables: ['HardwareItems', 'HardwareModels', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.softwareVersionsNames': {
+    sql: `SELECT v.Key AS key, p.Name || ' ' || v.VersionNumber AS name FROM SoftwareVersions v JOIN SoftwareProducts p ON p.ID = v.SoftwareProductID WHERE v.TrashedAt IS NULL AND p.SoftwareType = 'Operating System' ORDER BY name COLLATE NOCASE LIMIT 5000`,
+    tables: ['SoftwareVersions', 'SoftwareProducts'],
     bind: () => [],
     shape: 'rows',
   },

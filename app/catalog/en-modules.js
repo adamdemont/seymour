@@ -97,7 +97,7 @@ export default {
   'frame.mod.changed.title': 'What changed',
   'frame.mod.changed.nothing': 'Nothing new since you last looked.',
   // Each module: its name and what it does
-  'frame.mod.feeds.name': 'Feeds', 'frame.mod.feeds.what': 'Keep up with the sites, forums and people you choose, in order, with no algorithm deciding for you.',
+  'frame.mod.feeds.name': 'Posts', 'frame.mod.feeds.what': 'What the sites, forums, channels and people you follow posted, in order, with no algorithm deciding for you.',
   'frame.mod.articles.name': 'Articles', 'frame.mod.articles.what': 'Blogs, news and newsletters you follow, read in a clean reader.',
   'frame.mod.forums.name': 'Forums', 'frame.mod.forums.what': 'Threads from the forums you follow, with their replies.',
   'frame.mod.social.name': 'Social', 'frame.mod.social.what': 'Posts from the people you follow on Mastodon and Bluesky, without the algorithm.',
@@ -146,6 +146,9 @@ export default {
   'frame.mod.flora.name': 'Flora', 'frame.mod.flora.what': 'Plants: trees, wildflowers, natives and invasives you want to know and have seen, with names from iNaturalist; the plants you grow are in Garden.',
   'frame.mod.fungi.name': 'Fungi', 'frame.mod.fungi.what': 'Mushrooms and other fungi you find, with names from iNaturalist and every danger noted. Seymour never says a mushroom is safe to eat.',
   'frame.mod.microbes.name': 'Microbes', 'frame.mod.microbes.what': 'Algae, protists and bacteria that matter day to day: harmful algae blooms, red tide and beach advisories, and the ones you follow.',
+  'frame.mod.sources.name': 'Sources', 'frame.mod.sources.what': 'Everything you follow or keep in one place: sites, newsletters, forums, social accounts, YouTube channels, podcasts and calendars, each with its health, plus bookmarks and the categories and tags you file them under.',
+  'frame.mod.apps.name': 'Apps', 'frame.mod.apps.what': 'The apps and web apps you use, who makes them and what they cost, your licenses and subscriptions (key’s last four only), with their updates and your websites, and free alternatives.',
+  'frame.mod.systems.name': 'Systems', 'frame.mod.systems.what': 'The operating systems you use, such as Windows, macOS, iOS, Android and Linux: which version is on which device, when each stops getting security updates (from endoflife.date), and where to get help and security alerts.',
   'frame.mod.jobs.name': 'Jobs', 'frame.mod.jobs.what': 'Find openings on the job boards you follow, and track every application from saved to offer.',
   'frame.mod.career.name': 'Résumé', 'frame.mod.career.what': 'Keep your experience, skills, achievements and titles current so applying takes minutes.',
   'frame.mod.learning.name': 'Learning', 'frame.mod.learning.what': 'Subjects, courses, teachers, training and tutorials, with your next step and how far along you are.',

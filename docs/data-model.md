@@ -852,3 +852,9 @@ since option lists are checked by the app, not the database.
 - Fungi (Nature, Round 3, December 17): no new tables.
 
 - Microbes (Nature, Round 3, December 17): no new tables.
+
+- Sources (Personal, Round 3, December 17): `Bookmarks` (A site or page you keep, with or without a feed: its name, address, what it’s for, whether it’s a favorite or read, and your notes (commons Bookmarks, without the user, organization, author, post and image links Seymour doesn’t use yet)).
+
+- Apps (Technology, Round 3, December 17): `SoftwareProducts` (An operating system, app or other software you use or are looking at: its name, kind, who makes it, what it costs, its license, website and source code, and what you use it for (commons SoftwareProducts, without its image)); `SoftwareLicenses` (A license or subscription for an app: which app, its kind, the last four characters of its key (never the whole key), seats, when it was bought and renews or ends, what it costs and how often, and notes (commons SoftwareLicenses, without the user and vendor)).
+
+- Systems (Technology, Round 3, December 17): `SoftwareVersions` (A version of an operating system: which system, its version, channel, when it came out and when its security updates end (from endoflife.date when looked up), whether it is long-term support, and its release notes (commons SoftwareVersions)); `SoftwareInstallations` (Which device runs which system version: the device, the version, when it was put on, and whether it updates itself (commons SoftwareInstallations, without its license)).

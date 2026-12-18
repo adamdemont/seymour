@@ -1,5 +1,6 @@
 // Tabs for a module whose views are screens of their own (the prototype Adam approved,
-// December 16): Feeds keeps Articles, Forums, Social, Videos (Round 3), Saved and Highlights;
+// December 16): Posts (was Feeds) keeps Articles, Videos, Social, Forums, Saved and Highlights (what
+// you follow moved to Sources, Round 3);
 // Podcasts keeps Up next; Shopping opens Gifts and Recalls; Tasks keeps Projects; Calendar's views and its calendars. Each of those screens shows its module's tabs under its
 // head (ScreenHead asks here), so moving between them feels like one module.
 
@@ -23,12 +24,11 @@ import { say } from './toast.jsx';
 /** @type {Record<string, HubTab[]>} */
 export const HUBS = {
   feeds: [
-    { id: 'latest', to: '/feeds', label: () => t('frame.feeds.tab.latest') },
+    { id: 'latest', to: '/feeds', label: () => t('frame.feeds.tab.latest'), also: /^\/posts$/ },
     { id: 'articles', to: '/articles', label: () => t('frame.section.articles'), also: /^\/articles\/view\// },
-    { id: 'forums', to: '/forums', label: () => t('frame.section.forums'), also: /^\/forums\/view\// },
-    { id: 'social', to: '/social', label: () => t('frame.section.social'), also: /^\/social\/view\// },
     { id: 'videos', to: '/videos', label: () => t('frame.section.videos'), also: /^\/videos\/view\// },
-    { id: 'sources', to: '/feeds/sources', label: () => t('frame.feeds.tab.sources'), also: /^\/following$/ },
+    { id: 'social', to: '/social', label: () => t('frame.section.social'), also: /^\/social\/view\// },
+    { id: 'forums', to: '/forums', label: () => t('frame.section.forums'), also: /^\/forums\/view\// },
     { id: 'saved', to: '/saved', label: () => t('frame.feeds.tab.saved'), also: /^\/saved\/(tag|cat)\// },
     { id: 'highlights', to: '/saved/notes', label: () => t('frame.feeds.tab.highlights') },
   ],

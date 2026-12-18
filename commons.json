@@ -135,6 +135,16 @@
         "msTimes": true
       }
     },
+    "Bookmarks": {
+      "group": "feeds",
+      "hash": "b5f80391c6975fd6",
+      "omitted": [
+        "UserID",
+        "SiteOrganizationID",
+        "AuthorPersonID",
+        "PostID"
+      ]
+    },
     "Brands": {
       "group": "business",
       "hash": "f5df6261e9382988",
@@ -1269,6 +1279,31 @@
         "trash": true,
         "msTimes": true
       }
+    },
+    "SoftwareInstallations": {
+      "group": "technology",
+      "hash": "52dfa62ba2359e9e",
+      "omitted": [
+        "SoftwareLicenseID"
+      ]
+    },
+    "SoftwareLicenses": {
+      "group": "technology",
+      "hash": "1c67eac334c05aaa",
+      "omitted": [
+        "UserID",
+        "VendorOrganizationID"
+      ]
+    },
+    "SoftwareProducts": {
+      "group": "technology",
+      "hash": "0d775caf4445ba14",
+      "omitted": []
+    },
+    "SoftwareVersions": {
+      "group": "technology",
+      "hash": "e035a6a13a21ac0c",
+      "omitted": []
     },
     "Subjects": {
       "group": "education",

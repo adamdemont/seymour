@@ -1,7 +1,7 @@
 // Technology's free checks (app/tech-checks.js), on synthetic answers shaped like each service's.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { breachesFrom, breachesOf, countIn, domainOf, productsFor, releaseName, releasesFor, sha1 } from './tech-checks.js';
+import { breachesFrom, breachesOf, countIn, domainOf, productsFor, releaseName, releasesFor, sha1, systemsFor, systemReleasesFor } from './tech-checks.js';
 
 const PRODUCTS = [
   { name: 'iphone', label: 'Apple iPhone', category: 'device', tags: ['apple', 'device', 'mobile-phone'] },
@@ -59,4 +59,28 @@ test("breached sites are matched by the account's domain, or by its exact name",
   assert.deepEqual(breachesOf({ OrgName: 'Example Shop', OrgWebsite: null }, list).map((b) => b.name), ['ExampleShop']);
   assert.deepEqual(breachesOf({ OrgName: 'Example', OrgWebsite: null }, list), [], 'a part of a name is never a match');
   assert.deepEqual(breachesFrom('nope'), []);
+});
+
+test('Systems (Round 3): a typed system finds endoflife.date operating systems only, with Windows editions in words', () => {
+  const all = [
+    { name: 'windows', label: 'Microsoft Windows', category: 'os', tags: ['os'] },
+    { name: 'windows-server', label: 'Microsoft Windows Server', category: 'os', tags: ['os'] },
+    { name: 'iphone', label: 'Apple iPhone', category: 'device', tags: ['mobile-phone'] },
+    { name: 'python', label: 'Python', category: 'lang', tags: [] },
+  ];
+  assert.deepEqual(systemsFor(all, 'Windows 11').map((p) => p.name), ['windows', 'windows-server']);
+  assert.deepEqual(systemsFor(all, 'iphone'), []);
+  const releases = [
+    { name: '11-26h2-w', label: '11 26H2 (W)', releaseDate: '2026-09-29', isLts: false, eolFrom: '2028-10-10', isEol: false, latest: { name: '10.0.26300', link: 'https://learn.microsoft.com/windows/release-health/windows11-release-information' } },
+    { name: '11-26h2-e', label: '11 26H2 (E)', releaseDate: '2026-09-29', isLts: false, eolFrom: '2029-10-09', isEol: false, latest: { name: '10.0.26300', link: 'http://insecure.example/' } },
+    { name: '10-22h2', label: '10 22H2', releaseDate: '2022-10-18', isLts: false, eolFrom: '2025-10-14', isEol: true },
+  ];
+  const hits = systemReleasesFor(all[0], releases, 'windows 11 26h2');
+  assert.deepEqual(hits.map((h) => h.name), ['Microsoft Windows 11 26H2 (Home and Pro)', 'Microsoft Windows 11 26H2 (Enterprise and Education)'], 'a release must match a word typed');
+  assert.deepEqual(hits[0].values, { SoftwareProductID: 'Microsoft Windows', VersionNumber: '11 26H2 (Home and Pro)', ReleaseDate: '2026-09-29', EndOfSupportDate: '2028-10-10', IsLTS: 0,
+    ReleaseNotesURL: 'https://learn.microsoft.com/windows/release-health/windows11-release-information' });
+  assert.equal(hits[1].values.ReleaseNotesURL, null, 'only https links are kept');
+  assert.equal(hits[0].detail, 'eol:2028-10-10');
+  const ten = systemReleasesFor(all[0], releases, 'windows 10');
+  assert.deepEqual(ten.map((h) => [h.name, h.detail, h.values.ReleaseNotesURL]), [['Microsoft Windows 10 22H2', 'eol:2025-10-14', null]]);
 });

@@ -806,7 +806,7 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
     // The spine, then the 11 groups A to Z (Round 3, December 17), each with its modules in the order Adam gave them.
     ['home', 'changed', 'search', 'follow', 'resume', 'network', 'jobs', 'schools', 'courses', 'knowledge', 'games', 'books', 'movies', 'music', 'podcasts', 'radio', 'sports', 'standup', 'television', 'theater', 'budget', 'credit', 'bills', 'freestuff', 'income', 'insurance', 'investments', 'liabilities', 'products', 'taxes',
       'restaurants', 'groceries', 'nutrition', 'meals', 'sides', 'snacks', 'beverages', 'civic', 'institutions', 'elections', 'laws', 'documents', 'dental', 'fitness', 'hygiene', 'medical', 'mental', 'pets', 'trips', 'places', 'weather', 'regulations', 'locals', 'heritage', 'attractions',
-      'fauna', 'flora', 'fungi', 'microbes', 'feeds', 'events', 'contacts', 'goals', 'journal', 'lists', 'notebook', 'tasks', 'devices', 'updates', 'websites', 'modules', 'settings']);
+      'fauna', 'flora', 'fungi', 'microbes', 'sources', 'feeds', 'events', 'contacts', 'goals', 'journal', 'lists', 'notebook', 'tasks', 'devices', 'systems', 'apps', 'modules', 'settings']);
   assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
     ['CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'LOCAL', 'NATURE', 'PERSONAL', 'TECHNOLOGY']);
   assert.equal(await page.locator('.fr-panel a[aria-current="page"]').getAttribute('data-section'), 'home');
@@ -918,18 +918,18 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 66 of 66 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 67 of 67 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^66 of 66 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 66);
-  await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').uncheck();
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^67 of 67 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 67);
+  await page.locator('.fr-mod:has(.fr-mod__name:text-is("Posts"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
-  assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Feeds']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^65 of 66 on\./);
+  assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Posts']);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^66 of 67 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
-  await page.locator('.fr-mod:has(.fr-mod__name:text-is("Feeds"))').getByRole('switch').check();
+  await page.locator('.fr-mod:has(.fr-mod__name:text-is("Posts"))').getByRole('switch').check();
   await page.waitForSelector('.fr-panel a[data-section="feeds"]');
   assert.deepEqual(errors, []);
   await context.close();
@@ -946,6 +946,7 @@ test('Feeds: the newest posts from every feed in one list, Unread, one source, a
   await page.getByRole('button', { name: 'Undo' }).click();
   await page.goto(served.origin + '/feeds/sources', { waitUntil: 'networkidle' });
   await page.getByText('Deep Sky Notes').first().waitFor();
+  await page.goto(served.origin + '/sources/categories', { waitUntil: 'networkidle' });
   await page.getByText('Hobbies').first().waitFor();
   assert.deepEqual(errors, []);
   await context.close();
@@ -964,20 +965,23 @@ test('Settings: the prototype\'s nine groups, every old address landing in its g
   await context.close();
 });
 
-test('the panel counts what the library holds by module; Feeds, Sources lists every source with its health, and the categories and tags', { skip, timeout: 60_000 }, async () => {
+test('the panel counts what the library holds by module; Sources lists every source with its health, and the categories and tags', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   // A module's count is its own and its views' (Feeds counts Articles, Forums and Social).
   await page.waitForSelector('.fr-panel a[data-section="feeds"] .fr-count');
-  assert.deepEqual(await entries(page, '.fr-panel a[data-section="feeds"], .fr-panel a[data-section="events"]'), ['Feeds 3 unread', 'Calendar 1 coming up this week']);
-  // Feeds, Sources: by section, with health, and the taxonomy, folded until opened; tags; Unfiled.
-  await page.locator('.fr-panel a[data-section="feeds"]').click();
-  await page.locator('.fr-modtabs a', { hasText: 'Sources' }).first().click();
-  await page.waitForURL(/\/feeds\/sources$/);
+  assert.deepEqual(await entries(page, '.fr-panel a[data-section="feeds"], .fr-panel a[data-section="events"]'), ['Posts 3 unread', 'Calendar 1 coming up this week']);
+  // Sources (Round 3; was Feeds, Sources): by section, with health; Categories and tags, folded until opened; tags; Unfiled.
+  await page.locator('.fr-panel a[data-section="sources"]').click();
+  await page.waitForURL(/\/sources$/);
+  await page.waitForSelector('.fr-feeds__sources .fr-entry--source');
+  // Every kind you follow is here, calendars too (Feeds' list held only Articles, Forums and Social).
+  assert.deepEqual(await entries(page, '.fr-feeds__sources .fr-entry--source'), ['Deep Sky Notes , Working 2 unread', 'Plain Words , Working 1 unread', 'Parkside Library , Working 1 unread']);
+  await page.locator('.fr-modtabs a', { hasText: 'Categories and tags' }).first().click();
+  await page.waitForURL(/\/sources\/categories$/);
   const cats = 'section[aria-labelledby="fr-feeds-cat"] .fr-entry';
   await page.waitForSelector(`${cats}:has-text("weekend")`);
-  assert.deepEqual(await entries(page, '.fr-feeds__sources .fr-entry--source'), ['Deep Sky Notes , Working 2 unread', 'Plain Words , Working 1 unread']);
   assert.deepEqual(await entries(page, cats), ['Hobbies 2 unread', 'Local 1 unread', '# weekend 1 unread', 'New category', 'New tag', 'Unfiled 1 unread']);
   await page.locator('.fr-feeds__sources button[aria-label="Expand Hobbies"]').click();
   await page.locator('.fr-feeds__sources button[aria-label="Expand Astronomy"]').click();
@@ -988,6 +992,7 @@ test('the panel counts what the library holds by module; Feeds, Sources lists ev
   assert.equal(await page.locator('.fr-panel .fr-attention').count(), 0);
   await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Feeds', key: k, values: { Health: 'Broken', ErrorCount: 3 } }]), seed.keys.plain);
   await page.waitForSelector('.fr-panel .fr-status .fr-attention:has-text("1 needs attention")');
+  await page.locator('.fr-modtabs a', { hasText: 'Following' }).first().click();
   await page.waitForSelector('.fr-feeds__sources .fr-entry--source .fr-health--bad');
   assert.equal(await page.locator('.fr-feeds__sources .fr-entry--source .fr-health--bad').count(), 1);
   // Reading an item takes it off every count.
@@ -1001,8 +1006,8 @@ test('A category, a tag and Unfiled: everything filed there from every section, 
   const { page, context, errors } = await open('/home', { bypassCSP: true }); // for the accessibility check
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
-  // From Feeds, Sources: a category takes in its subcategory's items.
-  await page.goto(served.origin + '/feeds/sources', { waitUntil: 'networkidle' });
+  // From Sources, Categories and tags: a category takes in its subcategory's items.
+  await page.goto(served.origin + '/sources/categories', { waitUntil: 'networkidle' });
   await page.locator('section[aria-labelledby="fr-feeds-cat"] a.fr-entry', { hasText: 'Hobbies' }).first().click();
   await page.waitForSelector('.fr-taxonomy .fr-rows__row');
   assert.equal(await page.locator('#fr-title').innerText(), 'Hobbies');
@@ -3545,8 +3550,8 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
     await page.keyboard.press('Enter');
     await page.waitForSelector('dialog.fr-namesheet[open]', { state: 'detached' }).catch(() => {});
   };
-  // Feeds, Sources: New category, New tag.
-  await page.evaluate(() => { history.pushState(null, '', '/feeds/sources'); dispatchEvent(new PopStateEvent('popstate')); });
+  // Sources, Categories and tags: New category, New tag.
+  await page.evaluate(() => { history.pushState(null, '', '/sources/categories'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.locator('.fr-feeds__sources button', { hasText: 'New category' }).click();
   await name('Gardening');
   await page.waitForSelector('[role="status"]:has-text("Made the category Gardening")');
@@ -3585,7 +3590,7 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
   await page.waitForFunction(async (k) => (await /** @type {any} */ (window).seymour.library.query('swipe.item', { key: k })).readAt === null, seed.keys.a3);
   // Move to Trash takes its subcategories; Undo brings both back.
-  await page.evaluate(() => { history.pushState(null, '', '/feeds/sources'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.evaluate(() => { history.pushState(null, '', '/sources/categories'); dispatchEvent(new PopStateEvent('popstate')); });
   await garden.click({ button: 'right' });
   await choose('Move to Trash');
   await page.waitForSelector('[role="status"]:has-text("Garden is in the Trash")');
@@ -3604,7 +3609,7 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   await src.waitFor();
   // A module's menu, for all its views.
   await page.locator('.fr-panel a[data-section="feeds"]').click({ button: 'right' });
-  assert.deepEqual(await items(), ['Open', 'Add to Feeds', 'Mark everything as read', 'Clear the pile', 'Check every source now', 'Hide this count', 'Switch off this module']);
+  assert.deepEqual(await items(), ['Open', 'Add to Posts', 'Mark everything as read', 'Clear the pile', 'Check every source now', 'Hide this count', 'Switch off this module']);
   await page.keyboard.press('Escape');
   await page.waitForSelector('.fr-rowmenu', { state: 'detached' });
   // Hide this count: Feeds' count goes, and its sources' with it; others stay; Undo; then Show this count.
@@ -3612,7 +3617,7 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   await articlesCount.waitFor();
   await page.locator('.fr-panel a[data-section="feeds"]').click({ button: 'right' });
   await choose('Hide this count');
-  await page.waitForSelector('[role="status"]:has-text("Counts hidden for Feeds")');
+  await page.waitForSelector('[role="status"]:has-text("Counts hidden for Posts")');
   await articlesCount.waitFor({ state: 'detached' });
   await page.evaluate(() => { history.pushState(null, '', '/feeds/sources'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('.fr-feeds__sources a[data-menu="source"]:has-text("Plain Words")');
@@ -4781,7 +4786,7 @@ test('Updates (December 16): off until turned on; a status page found from its a
   site.statusResolved = false;
   const { page, errors } = await open('/updates', { bypassCSP: true }); // bypassed only so axe can run at the end
   // Every module is on from the start (December 16).
-  await page.waitForSelector('.fr-panel a[data-section="updates"]');
+  await page.waitForSelector('.fr-panel a[data-section="apps"]');
   await page.waitForSelector('.fr-empty:has-text("No services watched yet")');
   await page.locator('.fr-empty').getByRole('button', { name: 'Add a service or project' }).click();
   let form = page.getByRole('dialog', { name: 'Add a service or project' });
@@ -4950,7 +4955,9 @@ test('Pets (December 16): a pet, a vaccine coming due that is given again on its
   await page.locator('.fr-empty').getByRole('button', { name: 'Add a visit' }).click();
   form = page.getByRole('dialog', { name: 'Add a visit' });
   await form.locator('select').first().selectOption({ label: 'Biscuit' });
-  await form.getByLabel('When').fill(`${await iso(1)}T09:30`);
+  // Two hours from now, on this page's clock: upcoming, and near enough (within a day) to be marked done, at any hour.
+  const soon = await page.evaluate(() => { const d = new Date(Date.now() + 2 * 3_600_000); const p = (/** @type {number} */ n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; });
+  await form.getByLabel('When').fill(soon);
   await form.getByLabel('Reason').fill('Yearly checkup');
   await form.getByRole('button', { name: 'Add a visit' }).click();
   const visit = page.locator('.fr-records__card', { hasText: 'Vet visit, Biscuit' });
@@ -5002,20 +5009,20 @@ test('Tasks from modules (December 16): Add Task on a module row links back; Tas
   await page.goto(served.origin + '/tasks?list=modules', { waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-taskmods');
   assert.equal(await page.locator('.fr-modtabs a[aria-current="page"]').innerText(), 'Modules');
-  assert.deepEqual(await page.locator('.fr-taskmods__h').allInnerTexts(), ['Feeds', 'Pets']);
+  assert.deepEqual(await page.locator('.fr-taskmods__h').allInnerTexts(), ['Pets', 'Posts']);
   const pets = page.getByRole('region', { name: 'Tasks from Pets' });
   assert.equal(await pets.locator('.fr-taskmods__title').innerText(), 'Biscuit');
   assert.equal(await pets.getByRole('link', { name: 'Open in Pets' }).getAttribute('href'), '/pets/pets');
-  const feeds = page.getByRole('region', { name: 'Tasks from Feeds' });
+  const feeds = page.getByRole('region', { name: 'Tasks from Posts' });
   assert.match(await feeds.locator('.fr-taskmods__meta').innerText(), /From Seeing the Ring Nebula/);
-  assert.equal(await feeds.getByRole('link', { name: 'Open in Feeds' }).getAttribute('href'), `/articles/item/${encodeURIComponent(seed.keys.a1)}`);
+  assert.equal(await feeds.getByRole('link', { name: 'Open in Posts' }).getAttribute('href'), `/articles/item/${encodeURIComponent(seed.keys.a1)}`);
   assert.deepEqual(await axeFinds(page, 'Tasks, Modules'), []);
   // Done from here: it leaves the list, with Undo.
   await pets.getByRole('checkbox', { name: 'Biscuit' }).check();
   await page.getByRole('region', { name: 'Tasks from Pets' }).waitFor({ state: 'detached' });
   await page.locator('.fr-toast', { hasText: 'Undo' }).waitFor();
   // The way back from a row opens its module's page.
-  await feeds.getByRole('link', { name: 'Open in Feeds' }).click();
+  await feeds.getByRole('link', { name: 'Open in Posts' }).click();
   await page.waitForSelector('h1#fr-title:has-text("Seeing the Ring Nebula")');
   assert.deepEqual(errors, []);
 });
@@ -5765,7 +5772,7 @@ test('Devices and Websites (December 16): a model said once for two devices, a d
   await page.route('https://up.example/**', (/** @type {any} */ r) => { asked.push(r.request().url()); return r.fulfill({ status: 200, body: 'ok' }); });
   await page.route('https://down.example/**', (/** @type {any} */ r) => { asked.push(r.request().url()); return r.abort('connectionrefused'); });
   await page.goto(`${served.origin}/websites`);
-  await page.waitForSelector('.fr-panel a[data-section="websites"]'); // on from the start (December 16)
+  await page.waitForSelector('.fr-panel a[data-section="apps"]'); // on from the start (December 16); inside Apps (Round 3)
   await page.locator('.fr-empty').getByRole('button', { name: 'Add a site' }).click();
   form = page.getByRole('dialog', { name: 'Add a site' });
   await form.getByLabel(/^Address/).fill('up.example');
@@ -6503,7 +6510,7 @@ test('Switching a module off (December 16): from its menu in the panel, Feeds go
   await page.waitForSelector('.fr-panel a[data-section="feeds"]');
   await page.locator('.fr-panel a[data-section="feeds"]').click({ button: 'right' });
   await menu.locator('[role="menuitem"]', { hasText: 'Switch off this module' }).click();
-  await page.waitForSelector('[role="status"]:has-text("Feeds is off. What’s in it is kept")');
+  await page.waitForSelector('[role="status"]:has-text("Posts is off. What’s in it is kept")');
   await page.locator('.fr-panel a[data-section="feeds"]').waitFor({ state: 'detached' });
   assert.deepEqual([...await off()].sort(), ['articles', 'feeds', 'forums', 'social', 'videos']);
   // A view's screen says it's off, and Switch it on brings the module back with what was in it.
@@ -12460,8 +12467,8 @@ test('A category under a section keeps the list to it, subcategories included, w
   await page.waitForSelector('.fr-art-table tbody tr');
   const titles = () => entries(page, '.fr-art-table tbody th a');
   assert.equal((await titles()).length, 3);
-  // Hobbies, from Feeds, Sources: what's filed under Astronomy, its subcategory, and not the unfiled one.
-  await page.evaluate(() => { history.pushState(null, '', '/feeds/sources'); dispatchEvent(new PopStateEvent('popstate')); });
+  // Hobbies, from Sources, Categories and tags: what's filed under Astronomy, its subcategory, and not the unfiled one.
+  await page.evaluate(() => { history.pushState(null, '', '/sources/categories'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.locator('.fr-feeds__sources a.fr-entry', { hasText: 'Hobbies' }).first().click();
   await page.locator('.fr-taxonomy__section a', { hasText: 'Open in Articles' }).click();
   await page.waitForURL(/\/articles\?cat=/);
@@ -13553,6 +13560,8 @@ for (const m of ROUND3) test('Round 3 modules (December 17): ' + m.title + ', a 
   const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
   const esc = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   await page.waitForSelector(`.fr-panel a[data-section="${m.id}"]`);
+  // Rows another module keeps, for a field that only picks one (a device, in Systems).
+  if (m.seed) await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), m.seed);
   for (const [i, tab] of m.tabs.entries()) {
     if (i > 0) await page.locator('.fr-modtabs a', { hasText: new RegExp('^' + esc(tab.label)) }).click();
     if (tab.view) {
@@ -13578,6 +13587,7 @@ for (const m of ROUND3) test('Round 3 modules (December 17): ' + m.title + ', a 
     for (const f of tab.fields) {
       const field = f.kind === 'check' ? null : form.locator('.fr-formfield').filter({ has: page.locator('.fr-label', { hasText: new RegExp('^' + esc(f.label) + '$') }) }).locator('input, select, textarea').first();
       if (f.kind === 'choice') await field?.selectOption(String(f.value));
+      else if (f.kind === 'pick') await field?.selectOption({ label: String(f.value) });
       else if (f.kind === 'check') await form.locator('.fr-check').filter({ hasText: new RegExp('^' + esc(f.label)) }).locator('input').check();
       else await field?.fill(String(f.value));
     }
@@ -13591,7 +13601,7 @@ for (const m of ROUND3) test('Round 3 modules (December 17): ' + m.title + ', a 
     for (const f of tab.fields) {
       if (f.nocheck) continue; // another module's field, which keeps it its own way (a person's key)
       if (f.kind === 'datetime') { assert.equal(typeof rows[0][f.col], 'number', `${m.id} ${tab.id} ${f.col}`); continue; }
-      const got = f.kind === 'ref' ? rows[0][f.as] : rows[0][f.col];
+      const got = f.kind === 'ref' || f.kind === 'pick' ? rows[0][f.as] : rows[0][f.col];
       assert.equal(f.kind === 'check' ? Boolean(got) : got, f.value, `${m.id} ${tab.id} ${f.col}`);
     }
     if (i === 0) assert.deepEqual(await axeFinds(page, m.title), []);

@@ -103,6 +103,7 @@ export const MODULES = [
   { id: 'garden', group: 'nature', section: 'garden', partOf: 'flora', commons: ['Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs'] },
   { id: 'fungi', group: 'nature', section: 'fungi', commons: ['Species', 'Sightings'] },
   { id: 'microbes', group: 'nature', section: 'microbes', commons: ['Species', 'Sightings'] },
+  { id: 'sources', group: 'personal', section: 'sources', commons: ['Bookmarks'] },
   { id: 'feeds', group: 'personal', section: 'feeds', commons: ['Feeds', 'Posts', 'PostTags', 'Highlights'], needs: ['feeds'] },
   { id: 'articles', group: 'personal', section: 'articles', partOf: 'feeds', commons: ['Feeds', 'Posts'], needs: ['feeds'] },
   { id: 'forums', group: 'personal', section: 'forums', partOf: 'feeds', commons: ['Feeds', 'Posts'], needs: ['forums'] },
@@ -118,8 +119,10 @@ export const MODULES = [
   { id: 'tasks', group: 'personal', section: 'tasks', commons: ['Tasks', 'TaskTemplates', 'Habits'] },
   { id: 'projects', group: 'personal', section: 'projects', partOf: 'tasks', commons: ['Projects', 'Goals'] },
   { id: 'myTech', group: 'technology', section: 'devices', commons: ['HardwareItems', 'HardwareModels', 'OnlineAccounts'] },
-  { id: 'releases', group: 'technology', section: 'updates', commons: ['Feeds', 'Posts'], needs: ['feeds'] },
-  { id: 'websites', group: 'technology', section: 'websites', commons: ['Websites', 'Domains'] },
+  { id: 'systems', group: 'technology', section: 'systems', commons: ['SoftwareVersions', 'SoftwareInstallations'] },
+  { id: 'apps', group: 'technology', section: 'apps', commons: ['SoftwareProducts', 'SoftwareLicenses'] },
+  { id: 'releases', group: 'technology', section: 'updates', partOf: 'apps', commons: ['Feeds', 'Posts'], needs: ['feeds'] },
+  { id: 'websites', group: 'technology', section: 'websites', partOf: 'apps', commons: ['Websites', 'Domains'] },
 ];
 
 export const MODULE = Object.fromEntries(MODULES.map((m) => [m.id, m]));

@@ -98,6 +98,77 @@ export async function findEndOfUpdates(q, signal) {
   return out.slice(0, 12);
 }
 
+/** Windows editions as endoflife.date marks them: W is Home and Pro, E is Enterprise and Education, IoT is IoT. */
+const EDITION = /** @type {Record<string, string>} */ ({ W: 'Home and Pro', E: 'Enterprise and Education', IOT: 'IoT', LTSC: 'LTSC' });
+
+/**
+ * Operating systems a typed name may be (Systems, Round 3): endoflife.date's "os" products, best first.
+ * @param {Product[]} all @param {string} q
+ */
+export function systemsFor(all, q) {
+  const want = new Set(words(q));
+  return all
+    .filter((p) => p && typeof p.name === 'string' && p.category === 'os')
+    .map((p) => ({ p, score: words(`${p.label} ${p.name.replace(/-/g, ' ')}`).filter((w) => want.has(w)).length }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2)
+    .map((x) => x.p);
+}
+
+/** A full date or null. @param {unknown} d */
+const fullDate = (d) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null);
+
+/**
+ * A system's releases that match what was typed, as Systems' form values: the system, its version
+ * (Windows editions in words), when it came out and when its support ends (empty when the maker
+ * never says: Apple doesn't), whether it's long-term support, and its release notes.
+ * @param {Product & { releases?: any }} p @param {(Release & { isLts?: boolean, latest?: { name?: string, link?: string } | null })[]} releases @param {string} q
+ * @returns {import('./RecordsScreen.jsx').LookupHit[]}
+ */
+export function systemReleasesFor(p, releases, q) {
+  const own = new Set(words(`${p.label} ${p.name}`));
+  const asked = words(q).filter((w) => !own.has(w));
+  return releases
+    .filter((r) => r && typeof r.label === 'string' && typeof r.name === 'string')
+    .map((r) => {
+      const have = new Set(words(r.label));
+      return { r, score: asked.filter((w) => have.has(w)).length };
+    })
+    .filter((x) => !asked.length || x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 12)
+    .map(({ r }) => {
+      const version = r.label.replace(/\(([A-Za-z]+)\)/, (all, e) => (EDITION[e.toUpperCase()] ? `(${EDITION[e.toUpperCase()]})` : all)).slice(0, 60);
+      const end = fullDate(r.eolFrom);
+      const link = typeof r.latest?.link === 'string' && r.latest.link.startsWith('https://') ? r.latest.link.slice(0, 500) : null;
+      return {
+        id: `${p.name}/${r.name}`, name: `${p.label} ${version}`.slice(0, 160), detail: end ? `eol:${end}` : r.isEol ? 'eol:past' : 'eol:none',
+        values: { SoftwareProductID: p.label.slice(0, 200), VersionNumber: version, ReleaseDate: fullDate(r.releaseDate), EndOfSupportDate: end, IsLTS: r.isLts ? 1 : 0, ReleaseNotesURL: link },
+      };
+    });
+}
+
+/**
+ * Operating system versions that match what was typed, from endoflife.date, asked from this
+ * device: only the words typed (such as "windows 11") go there.
+ * @param {string} q @param {AbortSignal} signal
+ */
+export async function findSystems(q, signal) {
+  const r = await fetch(EOL, { ...NO, signal });
+  if (!r.ok) throw new Error(`endoflife.date answered ${r.status}`);
+  const all = (await r.json())?.result;
+  if (!Array.isArray(all)) return [];
+  const out = [];
+  for (const p of systemsFor(all, q)) {
+    const one = await fetch(`${EOL}/${encodeURIComponent(p.name)}`, { ...NO, signal });
+    if (!one.ok) continue;
+    const releases = (await one.json())?.result?.releases;
+    if (Array.isArray(releases)) out.push(...systemReleasesFor(p, releases, q));
+  }
+  return out.slice(0, 12);
+}
+
 /** A string's SHA-1, as 40 uppercase hex characters (Web Crypto, on this device). @param {string} s */
 export async function sha1(s) {
   const bytes = new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(s)));

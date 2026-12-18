@@ -3635,5 +3635,321 @@
     "resources": 6
    }
   ]
+ },
+ {
+  "id": "sources",
+  "title": "Sources",
+  "tabs": [
+   {
+    "id": "following",
+    "label": "Following",
+    "view": true
+   },
+   {
+    "id": "bookmarks",
+    "label": "Bookmarks",
+    "add": "Add a bookmark",
+    "query": "sources.bookmarks",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "URL",
+      "label": "Address",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Description",
+      "label": "What it’s for",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "IsFavorite",
+      "label": "Favorite",
+      "kind": "check",
+      "value": true
+     },
+     {
+      "col": "IsRead",
+      "label": "Read",
+      "kind": "check",
+      "value": true
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "categories",
+    "label": "Categories and tags",
+    "view": true
+   }
+  ]
+ },
+ {
+  "id": "apps",
+  "title": "Apps",
+  "tabs": [
+   {
+    "id": "apps",
+    "label": "Apps",
+    "add": "Add an app",
+    "query": "apps.apps",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "SoftwareType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Application"
+     },
+     {
+      "col": "DeveloperOrganizationID",
+      "label": "Made by",
+      "kind": "ref",
+      "value": "Sample organizations",
+      "as": "DeveloperOrganizationName"
+     },
+     {
+      "col": "LicenseModel",
+      "label": "Cost",
+      "kind": "choice",
+      "value": "Freeware"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website or web app",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "RepositoryURL",
+      "label": "Source code",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Description",
+      "label": "What you use it for",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "licenses",
+    "label": "Licenses",
+    "add": "Add a license",
+    "query": "apps.licenses",
+    "fields": [
+     {
+      "col": "SoftwareProductID",
+      "label": "App",
+      "kind": "ref",
+      "value": "Sample softwareproducts",
+      "as": "SoftwareProductName"
+     },
+     {
+      "col": "LicenseType",
+      "label": "Kind of license",
+      "kind": "choice",
+      "value": "Perpetual"
+     },
+     {
+      "col": "LicenseKeyLastFour",
+      "label": "Key’s last four",
+      "kind": "last4",
+      "value": "4321"
+     },
+     {
+      "col": "Seats",
+      "label": "Devices or people",
+      "kind": "whole",
+      "value": 50000
+     },
+     {
+      "col": "PurchaseDate",
+      "label": "Bought",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "ExpirationDate",
+      "label": "Renews or ends",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "Cost",
+      "label": "Cost",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "BillingFrequency",
+      "label": "How often",
+      "kind": "choice",
+      "value": "Monthly"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free alternatives",
+    "resources": 6
+   }
+  ]
+ },
+ {
+  "id": "systems",
+  "title": "Systems",
+  "seed": [
+   {
+    "o": "put",
+    "t": "Organizations",
+    "k": "org:walk-maker",
+    "v": {
+     "Name": "Sample Maker",
+     "TrashedAt": null,
+     "CreatedAt": 1765000000000
+    }
+   },
+   {
+    "o": "put",
+    "t": "HardwareModels",
+    "k": "model:walk-laptop",
+    "v": {
+     "ManufacturerOrganizationID": "org:walk-maker",
+     "HardwareCategoryID": 1,
+     "Name": "Sample Laptop",
+     "TrashedAt": null,
+     "CreatedAt": 1765000000000
+    }
+   },
+   {
+    "o": "put",
+    "t": "HardwareItems",
+    "k": "device:walk-laptop",
+    "v": {
+     "HardwareModelID": "model:walk-laptop",
+     "Status": "In Use",
+     "TrashedAt": null,
+     "CreatedAt": 1765000000000
+    }
+   }
+  ],
+  "tabs": [
+   {
+    "id": "systems",
+    "label": "Your systems",
+    "add": "Add a system",
+    "query": "systems.systems",
+    "fields": [
+     {
+      "col": "SoftwareProductID",
+      "label": "System",
+      "kind": "ref",
+      "value": "Sample softwareproducts",
+      "as": "SoftwareProductName"
+     },
+     {
+      "col": "VersionNumber",
+      "label": "Version",
+      "kind": "text",
+      "value": "Sample version"
+     },
+     {
+      "col": "ReleaseChannel",
+      "label": "Channel",
+      "kind": "choice",
+      "value": "Beta"
+     },
+     {
+      "col": "ReleaseDate",
+      "label": "Came out",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "EndOfSupportDate",
+      "label": "Support ends",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "IsLTS",
+      "label": "Long-term support",
+      "kind": "check",
+      "value": true
+     },
+     {
+      "col": "ReleaseNotesURL",
+      "label": "Release notes",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "devices",
+    "label": "On your devices",
+    "add": "Add a system to a device",
+    "query": "systems.devices",
+    "fields": [
+     {
+      "col": "HardwareItemID",
+      "label": "Device",
+      "kind": "pick",
+      "value": "Sample Maker Sample Laptop",
+      "as": "HardwareItemName"
+     },
+     {
+      "col": "SoftwareVersionID",
+      "label": "System",
+      "kind": "pick",
+      "value": "Sample softwareproducts Sample version",
+      "as": "SoftwareVersionName"
+     },
+     {
+      "col": "InstalledDate",
+      "label": "Installed",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "IsAutoUpdate",
+      "label": "Updates itself",
+      "kind": "check",
+      "value": true
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Security and support",
+    "resources": 6
+   }
+  ]
  }
 ]

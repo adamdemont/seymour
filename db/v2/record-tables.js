@@ -450,4 +450,19 @@ export const TABLES = {
   Sightings: { name: 'PlaceName', fields: {
     SpeciesID: R('Species', { required: true }), SeenAt: { ...DT, required: true }, PlaceName: T(200), HowMany: W(1, 100000), ObservationURL: U, Notes: L(2000),
   } },
+  Bookmarks: { name: 'Name', fields: {
+    Name: T(200, { required: true }), URL: U, Description: L(1000), IsFavorite: B, IsRead: B, Notes: L(2000),
+  } },
+  SoftwareProducts: { name: 'Name', fields: {
+    Name: T(200, { required: true }), SoftwareType: C(['Operating System', 'Application', 'Browser Extension', 'Driver', 'Firmware', 'Library/Framework', 'Programming Language', 'Database', 'Other'], { required: true }), DeveloperOrganizationID: R('Organizations'), LicenseModel: C(['Open Source', 'Freeware', 'Freemium', 'Subscription', 'Proprietary']), OpenSourceLicense: T(40), WebsiteURL: U, RepositoryURL: U, Description: L(1000),
+  } },
+  SoftwareLicenses: { name: 'LicenseType', fields: {
+    SoftwareProductID: R('SoftwareProducts', { required: true }), LicenseType: C(['Subscription', 'Perpetual', 'Free', 'Trial', 'Volume'], { required: true }), LicenseKeyLastFour: T(4, { last4: true }), Seats: W(1, 100000), PurchaseDate: P, ExpirationDate: P, Cost: M, BillingFrequency: C(['One-time', 'Monthly', 'Annually']), Notes: L(2000),
+  } },
+  SoftwareVersions: { name: 'VersionNumber', fields: {
+    SoftwareProductID: R('SoftwareProducts', { required: true }), VersionNumber: T(60, { required: true }), ReleaseChannel: C(['Stable', 'Beta', 'Preview'], { required: true }), ReleaseDate: P, EndOfSupportDate: P, IsLTS: B, ReleaseNotesURL: U,
+  } },
+  SoftwareInstallations: { name: 'InstalledDate', fields: {
+    HardwareItemID: R('HardwareItems', { required: true }), SoftwareVersionID: R('SoftwareVersions', { required: true }), InstalledDate: P, IsAutoUpdate: B,
+  } },
 };

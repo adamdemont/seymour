@@ -1,7 +1,8 @@
-// Feeds (News; the prototype Adam approved, December 16): the sites, forums, newsletters and
-// people you follow in one list, in the order they were published, with nothing hidden or
-// boosted. Articles, Forums and Social are its views, each with its own screen; Sources,
-// Saved and Highlights are tabs here too, so the panel shows one module.
+// Posts (was Feeds; the prototype Adam approved, December 16; Round 3, December 17: Feeds split
+// into Sources and Posts): what the sites, forums, newsletters and people you follow posted, in
+// one list, in the order they were published, with nothing hidden or boosted. Articles, Videos,
+// Social and Forums are its views, each with its own screen; Saved and Highlights are tabs here
+// too, so the panel shows one module. What you follow is Sources (Following and Categories, below).
 
 import { useState } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
@@ -11,7 +12,7 @@ import { library, useQuery } from '../library.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
-import { route, href } from '../router.js';
+import { href } from '../router.js';
 import { addOpen } from '../add-open.js';
 import { readMinutes } from '../articles.js';
 import { SourcesTab, TaxonomyTab } from '../Panel.jsx';
@@ -21,26 +22,36 @@ const VIEWS = /** @type {const} */ (['articles', 'forums', 'social']);
 const SECTION_ID = /** @type {Record<string, string>} */ ({ Articles: 'articles', Forums: 'forums', Social: 'social' });
 
 export function FeedsScreen() {
-  const tab = route.value.params.tab === 'sources' ? 'sources' : 'latest';
   const totals = /** @type {{ sources: number, unread: number, posts: number } | undefined} */ (useQuery('feeds.totals').result.value);
   const sub = totals ? t('frame.feeds.sub', { sources: num(totals.sources), unread: num(totals.unread) }) : '';
   return (
     <div class="fr-screen fr-feeds fr-g-personal">
       <ScreenHead add={{ label: t('frame.feeds.add'), onClick: () => { addOpen.value = { section: 'articles' }; } }} title={t('frame.section.feeds')} sub={sub} actions={<>
       </>} />
-      {tab === 'sources' ? <Sources /> : <Latest empty={totals ? totals.sources === 0 : false} />}
+      <Latest empty={totals ? totals.sources === 0 : false} />
     </div>
   );
 }
 
-/** Sources: every site, forum and account you follow, by section with its health, and the categories and tags you file them under. */
-function Sources() {
+/**
+ * Sources > Following (Round 3: Feeds split into Sources and Posts): every site, forum, account,
+ * channel, podcast and calendar you follow, by kind, with its health.
+ */
+export function FollowedView() {
   return (
-    <div class="fr-feeds__sources">
+    <div class="fr-feeds__sources fr-r3view">
       <section class="fr-card" aria-labelledby="fr-feeds-src">
         <h2 class="fr-card__title" id="fr-feeds-src">{t('frame.feeds.sourcesTitle')}</h2>
-        <SourcesTab only={[...VIEWS]} />
+        <SourcesTab />
       </section>
+    </div>
+  );
+}
+
+/** Sources > Categories and tags: what you file sources and posts under. */
+export function CategoriesView() {
+  return (
+    <div class="fr-feeds__sources fr-r3view">
       <section class="fr-card" aria-labelledby="fr-feeds-cat">
         <h2 class="fr-card__title" id="fr-feeds-cat">{t('frame.feeds.categoriesTitle')}</h2>
         <TaxonomyTab />
