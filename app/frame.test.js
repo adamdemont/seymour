@@ -11646,6 +11646,10 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
       await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
       await page.waitForTimeout(400); // the screen's queries answer
       await settled(page);
+      // On a slow machine the screen before can still be up when the first wait answers, and the next one is
+      // then mid-load with no heading yet (CI, December 18: /saved after /search): wait for its heading again.
+      await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
+      await settled(page);
       const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
       for (const v of r.violations) found.push(`${scheme} ${width}px ${path}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
     }
