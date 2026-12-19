@@ -1,0 +1,38 @@
+// Legal > Contracts' own words (app/spec/own/contracts.jsx), loaded with the module's words.
+// The Cooling-Off Rule's terms were checked on the FTC's page on December 19, 2026.
+
+/** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
+export default {
+  'frame.contracts.tool.cancel.about': 'Whether you can still cancel (for a sale at your home or a temporary place, the FTC Cooling-Off Rule’s three days), the renewal notice deadline, the steps and a dated letter. State automatic-renewal laws and the federal ROSCA law cover subscriptions.',
+  'frame.contracts.first': 'Add a contract or subscription (Contracts tab) first.',
+  'frame.contracts.which': 'Contract',
+  'frame.contracts.ends': 'Ends',
+  'frame.contracts.noticeBy': 'Give notice by',
+  'frame.contracts.renews': 'Renews on its own',
+  'frame.contracts.yes': 'Yes',
+  'frame.contracts.late': 'The notice date in the contract has passed, so it may renew once more. Send notice now anyway, and ask in writing to end it at the next date you can.',
+  'frame.contracts.where': 'Where you signed',
+  'frame.contracts.whereAsk': 'Pick one to check the three-day rule',
+  'frame.contracts.atHome': 'At my home ($25 or more)',
+  'frame.contracts.atTemp': 'At a fair, hotel room or other temporary place ($130 or more)',
+  'frame.contracts.elsewhere': 'At the seller’s store or office, online, or by phone',
+  'frame.contracts.soldOn': 'Date of the sale',
+  'frame.contracts.coolingBy': 'Cancel by midnight on',
+  'frame.contracts.coolingHow': 'Under the FTC Cooling-Off Rule you can cancel for a full refund until midnight of the third business day after the sale; Saturdays count, Sundays and federal holidays don’t (add a day for a holiday in between). It doesn’t cover real estate, insurance, securities, emergency purchases, or sales made entirely online, by mail or by phone. After you cancel, the seller has 10 days to refund you.',
+  'frame.contracts.cs.read': 'Read the contract’s cancellation section: how notice must be sent, to whom, and by when.',
+  'frame.contracts.cs.how': 'Use the way the contract names (an online cancel button, email or mail); a subscription must let you cancel the way you signed up in many states.',
+  'frame.contracts.cs.write': 'Send it in writing even if you call, and send it in a way you can prove.',
+  'frame.contracts.cs.card': 'If charges keep coming after you cancel, dispute them with your card or bank.',
+  'frame.contracts.cs.keep': 'Keep a copy of the letter and any confirmation number.',
+  'frame.contracts.me': 'Your name',
+  'frame.contracts.letter': 'The letter (change anything; it isn’t sent anywhere)',
+  'frame.contracts.cl.to': 'To whom it may concern:',
+  'frame.contracts.cl.body': 'I am canceling {name}, which began on {date}.',
+  'frame.contracts.cl.cooling': 'I am canceling within three business days of the sale, under the FTC Cooling-Off Rule (16 CFR Part 429), and ask for a full refund within 10 days.',
+  'frame.contracts.cl.stop': 'Please stop all future charges and renewals as of the date of this letter.',
+  'frame.contracts.cl.confirm': 'Please confirm the cancellation in writing.',
+  'frame.contracts.cl.end': 'Sincerely,',
+  'frame.contracts.sent': 'I sent it: remind me to check',
+  'frame.contracts.checkTask': 'Check that {name} confirmed the cancellation',
+  'frame.contracts.reminded': 'A task to check in 10 days is in Tasks.',
+};

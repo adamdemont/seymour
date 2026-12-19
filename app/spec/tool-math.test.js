@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { benefitAt, dayTotals, fullAgeMonths, parseMatch, rotated } from './tool-math.js';
+import { benefitAt, carrierOf, coolingOffEnds, dayTotals, fullAgeMonths, greenButton, parseMatch, rotated } from './tool-math.js';
 
 test('employer matches as people write them', () => {
   assert.deepEqual(parseMatch('50% up to 6%'), { rate: 0.5, upTo: 6 });
@@ -50,4 +50,41 @@ test('practice this week by skill, and the days in a row', async () => {
   ];
   assert.deepEqual(practiceWeek(rows, '2026-12-19'), { bySkill: [['Guitar', 50], ['Drawing', 15]], streak: 3 });
   assert.equal(practiceWeek(rows, '2026-12-21').streak, 0);
+});
+
+test('address history newest first, with the months between homes that need explaining', async () => {
+  const { addressHistory } = await import('./tool-math.js');
+  const r = addressHistory([
+    { key: 'a', MoveInDate: '2015-06', MoveOutDate: '2019-08' },
+    { key: 'c', MoveInDate: '2022-01' },
+    { key: 'b', MoveInDate: '2019-08', MoveOutDate: '2021-09' },
+  ], '2026-12');
+  assert.deepEqual(r.list.map((h) => h.key), ['c', 'b', 'a']);
+  assert.deepEqual(r.gaps, [{ from: '2021-10', to: '2021-12' }]);
+});
+
+test('carrierOf guesses the carrier from a tracking number', () => {
+  assert.equal(carrierOf('1Z 999 AA1 01 2345 6784'), 'UPS');
+  assert.equal(carrierOf('9400 1000 0000 0000 0000 00'), 'USPS');
+  assert.equal(carrierOf('EA123456789US'), 'USPS');
+  assert.equal(carrierOf('123456789012'), 'FedEx');
+  assert.equal(carrierOf('1234567890'), 'DHL');
+  assert.equal(carrierOf('hello'), null);
+});
+
+test('greenButton adds up interval readings by month', () => {
+  const xml = `<feed><espi:ReadingType><espi:powerOfTenMultiplier>0</espi:powerOfTenMultiplier><espi:uom>72</espi:uom></espi:ReadingType>
+    <espi:LocalTimeParameters><espi:tzOffset>-18000</espi:tzOffset></espi:LocalTimeParameters>
+    <espi:IntervalBlock><espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1767243600</espi:start></espi:timePeriod><espi:value>1500</espi:value></espi:IntervalReading>
+    <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1767247200</espi:start></espi:timePeriod><espi:value>500</espi:value></espi:IntervalReading>
+    <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1769922000</espi:start></espi:timePeriod><espi:value>2500</espi:value></espi:IntervalReading></espi:IntervalBlock></feed>`;
+  const r = greenButton(xml);
+  assert.equal(r.readings, 3);
+  assert.deepEqual(r.months, [{ month: '2026-01', kWh: 2 }, { month: '2026-02', kWh: 2.5 }]);
+  assert.equal(greenButton('<uom>169</uom>').months.length, 0);
+});
+
+test('coolingOffEnds counts three business days, Monday through Saturday', () => {
+  assert.equal(coolingOffEnds('2026-12-17'), '2026-12-21'); // Thursday: Fri, Sat, (Sun) Mon
+  assert.equal(coolingOffEnds('2026-12-14'), '2026-12-17'); // Monday: Tue, Wed, Thu
 });

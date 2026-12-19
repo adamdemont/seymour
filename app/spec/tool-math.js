@@ -107,3 +107,78 @@ export function practiceWeek(rows, today) {
   for (let x = d.getTime(); days.has(new Date(x).toISOString().slice(0, 10)); x -= 86_400_000) streak++;
   return { bySkill: [...bySkill].sort((a, b) => b[1] - a[1]), streak };
 }
+
+/**
+ * Homes newest first, the way federal forms ask, with the months no home covers between them
+ * (a gap to explain or fill). Dates are YYYY-MM; a home with no move-out date is "to now".
+ * @template {{ MoveInDate?: unknown, MoveOutDate?: unknown }} H
+ * @param {H[]} homes @param {string} now YYYY-MM
+ * @returns {{ list: H[], gaps: { from: string, to: string }[] }}
+ */
+export function addressHistory(homes, now) {
+  const m = (/** @type {string} */ s) => Number(s.slice(0, 4)) * 12 + Number(s.slice(5, 7)) - 1;
+  const list = homes.filter((h) => /^\d{4}-\d{2}/.test(String(h.MoveInDate ?? ''))).sort((a, b) => String(b.MoveInDate).localeCompare(String(a.MoveInDate)));
+  /** @type {{ from: string, to: string }[]} */ const gaps = [];
+  for (let i = 0; i + 1 < list.length; i++) {
+    const newer = m(String(list[i].MoveInDate).slice(0, 7));
+    const olderOut = list[i + 1].MoveOutDate ? m(String(list[i + 1].MoveOutDate).slice(0, 7)) : m(now);
+    if (newer - olderOut > 1) {
+      const f = olderOut + 1, tt = newer - 1;
+      const s = (/** @type {number} */ x) => `${Math.floor(x / 12)}-${String((x % 12) + 1).padStart(2, '0')}`;
+      gaps.push({ from: s(f), to: s(tt) });
+    }
+  }
+  return { list, gaps };
+}
+
+/**
+ * Which carrier a tracking number probably belongs to, from its shape (UPS 1Z…, USPS 20 to 22
+ * digits starting with 9 or an international S10 code ending US, FedEx 12 or 15 digits, DHL Express
+ * 10 digits). Shapes overlap, so this is a guess the person can change.
+ * @param {string} raw @returns {'UPS' | 'USPS' | 'FedEx' | 'DHL' | null}
+ */
+export function carrierOf(raw) {
+  const n = raw.replace(/[\s-]/g, '').toUpperCase();
+  if (/^1Z[0-9A-Z]{16}$/.test(n)) return 'UPS';
+  if (/^9\d{19,21}$/.test(n) || /^[A-Z]{2}\d{9}US$/.test(n)) return 'USPS';
+  if (/^(\d{12}|\d{15})$/.test(n)) return 'FedEx';
+  if (/^\d{10}$/.test(n)) return 'DHL';
+  return null;
+}
+
+/**
+ * Monthly use from a Green Button (ESPI) XML file: its interval readings added up by the month they
+ * start in (local time from the file's own offset when it has one). Only electricity in watt-hours
+ * (ESPI unit 72) is read; anything else says so.
+ * @param {string} xml @returns {{ months: { month: string, kWh: number }[], unit: string | null, readings: number }}
+ */
+export function greenButton(xml) {
+  const tag = (/** @type {string} */ name) => new RegExp(`<(?:\\w+:)?${name}>\\s*(-?\\d+)\\s*</(?:\\w+:)?${name}>`);
+  const uom = xml.match(tag('uom'))?.[1] ?? null;
+  const power = Number(xml.match(tag('powerOfTenMultiplier'))?.[1] ?? 0);
+  const offset = Number(xml.match(tag('tzOffset'))?.[1] ?? 0);
+  if (uom !== '72') return { months: [], unit: uom, readings: 0 };
+  /** @type {Map<string, number>} */ const by = new Map();
+  let readings = 0;
+  for (const m of xml.matchAll(/<(?:\w+:)?IntervalReading>([\s\S]*?)<\/(?:\w+:)?IntervalReading>/g)) {
+    const start = Number(m[1].match(tag('start'))?.[1]);
+    const value = Number(m[1].match(tag('value'))?.[1]);
+    if (!Number.isFinite(start) || !Number.isFinite(value)) continue;
+    const month = new Date((start + offset) * 1000).toISOString().slice(0, 7);
+    by.set(month, (by.get(month) ?? 0) + (value * 10 ** power) / 1000);
+    readings++;
+  }
+  return { months: [...by].sort((a, b) => a[0].localeCompare(b[0])).map(([month, kWh]) => ({ month, kWh: Math.round(kWh * 10) / 10 })), unit: 'kWh', readings };
+}
+
+/**
+ * The last day to cancel under the FTC Cooling-Off Rule: midnight of the third business day after
+ * the sale, where business days are Monday through Saturday (Sundays don't count). Federal holidays
+ * don't count either; the sheet says to add a day for one.
+ * @param {string} sale YYYY-MM-DD @returns {string}
+ */
+export function coolingOffEnds(sale) {
+  const d = new Date(`${sale}T12:00:00Z`);
+  for (let n = 0; n < 3;) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() !== 0) n++; }
+  return d.toISOString().slice(0, 10);
+}

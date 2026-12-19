@@ -13982,3 +13982,88 @@ test('In-depth tools (December 19): a shoot planned at the golden hour of a save
   assert.ok(!out.includes(Buffer.from('Exif')) && !out.includes(Buffer.from('GPS-LATITUDE')), 'no Exif block in the copy');
   assert.deepEqual(errors, []);
 });
+
+test('In-depth tools (December 19): Home tools find a gap in your address history, set filter reminders, import Green Button usage once, log a slow speed test and guess a carrier', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/homes');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'Homes', k: 'home:new', v: { Name: 'Maple Street', MoveInDate: '2024-06', CreatedAt: now } },
+    { o: 'put', t: 'Homes', k: 'home:old', v: { Name: 'Oak Avenue', MoveInDate: '2019-01', MoveOutDate: '2023-12', CreatedAt: now } },
+    { o: 'put', t: 'Appliances', k: 'appl:furnace', v: { HomeID: 'home:new', ApplianceType: 'Furnace', FilterSize: '16x25x1', InstalledDate: '2012-05', CreatedAt: now } },
+    { o: 'put', t: 'ServiceSubscriptions', k: 'isp:home', v: { PlanName: 'Fiber 300', SpeedPaidMbps: 300, Status: 'Active', CreatedAt: now } },
+    { o: 'put', t: 'UtilityAccounts', k: 'util:electric', v: { UtilityType: 'Electric', IsActive: 1, CreatedAt: now } },
+  ]);
+  await page.locator('.fr-spectools__btn', { hasText: 'Address history' }).click();
+  const history = page.getByRole('dialog', { name: 'Address history' });
+  await history.locator('.fr-toolwarn', { hasText: 'Months no home covers' }).waitFor();
+  assert.match(await history.locator('.fr-toolwarn').innerText(), /Jan 2024 – May 2024/);
+  assert.match(await history.locator('textarea').inputValue(), /Maple Street[\s\S]*Oak Avenue/);
+  await history.getByRole('button', { name: 'Close' }).click();
+
+  await page.goto(`${page.url().replace(/\/homes.*$/, '')}/upkeep`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Filter reminders' }).click();
+  const filters = page.getByRole('dialog', { name: 'Filter reminders' });
+  await filters.getByRole('button', { name: 'Remind me' }).click();
+  await page.locator('.fr-toast', { hasText: 'Added 1 task' }).waitFor();
+  assert.match(JSON.stringify(await lib('tasks.export')), /Change the Furnace filter \(16x25x1\)/);
+  await filters.getByRole('button', { name: 'Close' }).click();
+
+  await page.goto(`${page.url().replace(/\/upkeep.*$/, '')}/utilities`);
+  const xml = `<feed><espi:ReadingType><espi:powerOfTenMultiplier>0</espi:powerOfTenMultiplier><espi:uom>72</espi:uom></espi:ReadingType>
+    <espi:IntervalReading><espi:timePeriod><espi:start>1767243600</espi:start></espi:timePeriod><espi:value>1500</espi:value></espi:IntervalReading>
+    <espi:IntervalReading><espi:timePeriod><espi:start>1769922000</espi:start></espi:timePeriod><espi:value>2500</espi:value></espi:IntervalReading></feed>`;
+  for (let i = 0; i < 2; i++) {
+    await page.locator('.fr-spectools__btn', { hasText: 'Import usage (Green Button)' }).click();
+    const gb = page.getByRole('dialog', { name: 'Import usage (Green Button)' });
+    await gb.getByLabel('Green Button file (.xml)').setInputFiles({ name: 'usage.xml', mimeType: 'application/xml', buffer: Buffer.from(xml) });
+    await gb.getByRole('button', { name: 'Save as monthly readings' }).click();
+    await page.locator('.fr-toast', { hasText: 'Saved 2 months' }).last().waitFor();
+    await gb.getByRole('button', { name: 'Close' }).click();
+  }
+  const readings = /** @type {any[]} */ (await lib('spec.utilities.readings'));
+  assert.deepEqual(readings.map((r) => [r.ReadingDate, r.Reading, r.Unit]).sort(), [['2026-01-31', 1.5, 'kWh'], ['2026-02-28', 2.5, 'kWh']]);
+
+  await page.locator('.fr-spectools__btn', { hasText: 'Speed test log' }).click();
+  const speed = page.getByRole('dialog', { name: 'Speed test log' });
+  await speed.getByLabel('Download speed (Mbps)').fill('120');
+  await speed.getByRole('button', { name: 'Save the result' }).click();
+  await speed.locator('.fr-toolwarn', { hasText: 'got 40% of the speed you pay for' }).waitFor();
+  assert.equal((/** @type {any[]} */ (await lib('spec.utilities.internet')))[0].SpeedMeasuredMbps, 120);
+  await speed.getByRole('button', { name: 'Close' }).click();
+
+  await page.goto(`${page.url().replace(/\/utilities.*$/, '')}/mail`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Track a package' }).click();
+  const track = page.getByRole('dialog', { name: 'Track a package' });
+  await track.getByLabel('Tracking number').fill('1Z999AA10123456784');
+  assert.equal(await track.getByLabel('Carrier (probably; change it if not)').inputValue(), 'UPS');
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): a contract canceled under the three-day rule gets a dated letter and a check-up task, and a family letter lists papers without account numbers', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/contracts');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'Contracts', k: 'contract:solar', v: { Name: 'Sample Solar lease', ContractType: 'Lease', Status: 'Active', EffectiveDate: new Date(now - 86_400_000).toISOString().slice(0, 10), CreatedAt: now } },
+    { o: 'put', t: 'People', k: 'person:sam', v: { Name: 'Sam Sample', CreatedAt: now } },
+    { o: 'put', t: 'EstateDocuments', k: 'estate:will', v: { DocumentType: 'Will', Status: 'Signed', WhereKept: 'Fire safe in the hall closet', AgentPersonID: 'person:sam', CreatedAt: now } },
+  ]);
+  await page.locator('.fr-spectools__btn', { hasText: 'Cancel' }).first().click();
+  const cancel = page.getByRole('dialog', { name: /Cancel/ });
+  await cancel.getByLabel('Where you signed').selectOption('home');
+  await cancel.getByLabel('Date of the sale').fill(new Date(now - 86_400_000).toISOString().slice(0, 10));
+  await page.waitForFunction(() => /FTC Cooling-Off Rule/.test(/** @type {HTMLTextAreaElement} */ (document.querySelector('#fr-letter-cancel-letter'))?.value ?? ''));
+  await cancel.getByRole('button', { name: 'I sent it: remind me to check' }).click();
+  await page.locator('.fr-toast', { hasText: 'A task to check in 10 days' }).waitFor();
+  assert.match(JSON.stringify(await lib('tasks.export')), /Check that Sample Solar lease confirmed the cancellation/);
+
+  await page.goto(`${page.url().replace(/\/contracts.*$/, '')}/estate`);
+  const name = (await page.locator('.fr-spectools__btn').first().innerText()).trim();
+  await page.locator('.fr-spectools__btn').first().click();
+  const letter = page.getByRole('dialog', { name });
+  const text = await letter.locator('textarea[id^="fr-letter-"]').inputValue();
+  assert.match(text, /Will: Fire safe in the hall closet \(I named Sam Sample\)/);
+  assert.match(await letter.locator('.fr-toolfacts').innerText(), /Financial power of attorney/);
+  assert.deepEqual(errors, []);
+});
