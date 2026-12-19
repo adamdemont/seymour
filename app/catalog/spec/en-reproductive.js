@@ -12,6 +12,7 @@ export default {
   "frame.reproductive.o.Flow.Heavy": "Heavy",
   "frame.reproductive.f.Symptoms": "Symptoms",
   "frame.reproductive.f.Notes": "Notes",
+  "frame.reproductive.f.PersonID": "Person",
   "frame.reproductive.tab.cycle": "Cycle",
   "frame.reproductive.add.cycle": "Add a cycle day",
   "frame.reproductive.edit.cycle": "Change this cycle day",

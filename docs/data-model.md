@@ -888,7 +888,7 @@ CreatedAt and UpdatedAt.
 - Access needs (Health): `AccessNeeds` (What helps you at work, school, the doctor and when traveling, written once to share).
 - Crafts and DIY (Hobbies): `CraftProjects` (Each project with craft, pattern, materials, progress and photos); `SupplyStash` (Yarn, fabric, wood, filament and other supplies with amount, color and where it's stored).
 - Photography (Hobbies): no new tables.
-- Creative work (Hobbies): `PracticeSessions` (Minutes practiced or written, by skill, with notes); `Submissions` (Where you sent work or applied to perform, with status and fees (like job applications)).
+- Creative work (Hobbies): `PracticeSessions` (Minutes practiced or written, by skill, with notes); `CreativeSubmissions` (Where you sent work or applied to perform, with status and fees (like job applications)).
 - Homes (Home): `Leases` (Your lease or HOA: rent, deposit, renewal and notice dates, rules, and move-in photos for getting your deposit back); `Rooms` (Rooms with size and paint color, so inventory, chores and projects can say where); `SmartDevices` (Thermostats, cameras, locks, plugs and hubs: where they are and their firmware (never their passwords)).
 - Upkeep (Home): `HomeProjects` (Ideas to finished projects with budget, contractor and permit).
 - Utilities (Home): `ServiceSubscriptions` (Your internet and phone plans, speed you pay for versus what you get, and cheaper options); `UtilityAccounts` (Electric, gas, water, trash, internet and phone for each home, linked to their bills); `MeterReadings` (Monthly use and cost from your bills (typed or imported from the utility's Green Button download)).
@@ -899,7 +899,7 @@ CreatedAt and UpdatedAt.
 - House hunting (Home): `HomeSearches` (What you're looking for: rent or buy, where, budget, bedrooms, must-haves); `PropertyListings` (Places you're considering (paste the listing link), with your notes and facts Seymour looks up).
 - Legal matters (Legal): `LegalMatters` (Each legal problem: what kind, court and case number, your lawyer or legal aid, and status); `MatterDeadlines` (Every date that matters: answer due, hearing, appeal window, payment due; reminders at 14, 7 and 2 days); `LegalMatterDocuments` (Filings, letters, evidence and agreements for each matter, with dates).
 - Contracts (Legal): `Contracts` (Every agreement with its type, dates, auto-renew and the last day to cancel); `ContractObligations` (What each side agreed to do, and by when).
-- Estate (Legal): `EstateItems` (The documents everyone should have, whether you have each one, where the original is, and when it was last reviewed); `Beneficiaries` (Who receives each account and policy. These override a will, so they must be current).
+- Estate (Legal): `EstateDocuments` (The documents everyone should have, whether you have each one, where the original is, and when it was last reviewed); `Beneficiaries` (Who receives each account and policy. These override a will, so they must be current).
 - Immigration (Legal): `ImmigrationCases` (Each USCIS, State Department or immigration court case with its receipt number and status); `TravelDocuments` (Visa, green card, work permit and I-94 with expiration dates (last four only)).
 - Getting around (Local): `TransitPasses` (Transit passes, bike-share memberships, toll tags and parking permits with balance and renewal); `SavedRoutes` (Trips you make often, with each way to get there and how long it takes).
 - Outdoors (Nature): `Outings` (Hikes, camping trips, paddles and rides with distance, people and photos).

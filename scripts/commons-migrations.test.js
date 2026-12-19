@@ -23,7 +23,8 @@ test('every table keeps the commons rules Seymour shares: PascalCase names, unde
   assert.ok(tables.length > 50);
   const secret = /(password|passwd|passphrase|secret|apikey|api_key|accesstoken|refreshtoken|privatekey|ssn|socialsecurity|cardnumber|cvv|accountnumber|routingnumber|licensenumber|passportnumber|recoverycode)/i;
   // Columns whose names mention a password but hold none (commons OnlineAccounts).
-  const named = new Set(['OnlineAccounts.PasswordManagerEntry', /* the entry's name in a password manager */ 'OnlineAccounts.LastPasswordChangeDate' /* a date */]);
+  const named = new Set(['OnlineAccounts.PasswordManagerEntry', /* the entry's name in a password manager */ 'OnlineAccounts.LastPasswordChangeDate' /* a date */,
+    'GatheringGuests.AccessNeeds' /* a guest's access needs ("acceSSNeeds" isn't an SSN) */]);
   const problems = [];
   for (const t of tables) {
     if (!/^[A-Z][A-Za-z0-9]*$/.test(t)) problems.push(`${t}: table names are PascalCase`);

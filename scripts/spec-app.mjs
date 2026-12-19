@@ -19,7 +19,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { specFiles } from '../design/everything/tools/spec-order.mjs';
-import { MAPPED, LIST_REFS, ITEM, HELD } from './spec-app-map.js';
+import { isReligious } from '../core/no-religion.js';
+import { MAPPED, LIST_REFS, ITEM, HELD, COMMONS_TABLE, COMMONS_NAMES, COMMONS_HIDDEN } from './spec-app-map.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const at = (/** @type {string} */ p) => path.join(root, p);
@@ -65,8 +66,30 @@ function readCol(/** @type {any[]} */ c) {
   const auto = f.find((x) => x.startsWith('auto='))?.slice(5) ?? null;
   const via = f.find((x) => x.startsWith('via='))?.slice(4) ?? null;
   const [base, rest = ''] = String(kind).split(/:(.*)/s);
-  return { name, kind: base, arg: rest, label: label || name, help, req: f.includes('req'), list: f.includes('list'), adv: f.includes('adv'), priv: f.includes('priv'), auto, via };
+  return { name, kind: base, arg: rest, label: label || name, help, req: f.includes('req'), list: f.includes('list'), adv: f.includes('adv'), priv: f.includes('priv'), auto, via, text: placeText(name),
+    /** @type {string | undefined} */ def: undefined, extra: false, hidden: false };
 }
+
+/** A column of one of the design's tables, in commons' spelling (COMMONS_NAMES, COMMONS_TABLE). */
+function colOf(/** @type {string} */ table, /** @type {any[]} */ raw) {
+  const c = readCol(raw);
+  const names = /** @type {Record<string, string>} */ (COMMONS_NAMES[/** @type {keyof typeof COMMONS_NAMES} */ (table)] ?? {});
+  if (names[c.text]) c.text = names[c.text];
+  if (names[c.name]) c.name = names[c.name];
+  if (c.kind === 'ref') c.arg = COMMONS_TABLE[/** @type {keyof typeof COMMONS_TABLE} */ (c.arg)] ?? c.arg;
+  return c;
+}
+
+/** Words for a commons column the design doesn't name: BillingEmail is "Billing email", IsAllDay "All day". */
+export function wordsOf(/** @type {string} */ name) {
+  const parts = name.replace(/ID$/, '').replace(/^Is(?=[A-Z])/, '').split(/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/);
+  return parts.map((w, i) => (/^[A-Z0-9]+$/.test(w) && w.length > 1 ? w : i ? w.toLowerCase() : w)).join(' ').replace(/\bMm\b/, 'mm').replace(/\bMbps\b/i, 'Mbps');
+}
+
+/** Commons stores "Cancelled"; Seymour's words say "Canceled" (American English). The same option either way. */
+const sameOption = (/** @type {string} */ a, /** @type {string} */ b) => a.toLowerCase().replace(/cancel+ed/g, 'canceled') === b.toLowerCase().replace(/cancel+ed/g, 'canceled');
+/** What an option is shown as. */
+export const optionWords = (/** @type {string} */ o) => o.replace(/([Cc])ancel+ed/g, '$1anceled');
 
 /** The SQL a column is kept as. */
 function sqlOf(/** @type {ReturnType<typeof readCol>} */ c, /** @type {boolean} */ notNull) {
@@ -83,6 +106,16 @@ function sqlOf(/** @type {ReturnType<typeof readCol>} */ c, /** @type {boolean} 
     case 'num': case 'money': case 'pct': return `REAL${nn}`;
     default: return `TEXT${nn}`;
   }
+}
+
+/** A commons default, as SQL ('' for none). */
+function defaultOf(/** @type {ReturnType<typeof readCol>} */ c) {
+  if (c.def == null) return '';
+  // "today" and "now" are commons' words for the moment a row is made; the app fills those in, not SQL.
+  if (['date', 'month', 'datetime', 'time'].includes(c.kind) && !/^\d{4}/.test(c.def)) return '';
+  if (c.kind === 'bool') return ` DEFAULT ${/^(true|1)$/i.test(c.def) ? 1 : 0}`;
+  if (['int', 'year', 'rating', 'dur', 'num', 'money', 'pct'].includes(c.kind)) return Number.isFinite(Number(c.def)) ? ` DEFAULT ${Number(c.def)}` : '';
+  return ` DEFAULT ${quote(c.def)}`;
 }
 
 /** The field a column is checked as (db/v2/records.js FieldSpec), as code. */
@@ -116,6 +149,9 @@ function fieldOf(/** @type {ReturnType<typeof readCol>} */ c, /** @type {string 
 
 export function build() {
   const S = loadDesign();
+  // Commons first: the two tables commons names otherwise take its names.
+  for (const g of S.groups) for (const m of g.modules) for (const t of m.tabs) t.table = COMMONS_TABLE[/** @type {keyof typeof COMMONS_TABLE} */ (t.table)] ?? t.table;
+  const SHAPES = /** @type {{ commons: string, tables: Record<string, { columns: any[] }> }} */ (JSON.parse(fs.readFileSync(at('design/everything/commons/shapes.json'), 'utf8')));
   const schema = fs.readFileSync(at('db/v2/schema.sql'), 'utf8');
   const BEGIN = '-- BEGIN spec tables (scripts/spec-app.mjs: the in-depth design\'s new tables; do not edit by hand)';
   const END = '-- END spec tables';
@@ -140,21 +176,21 @@ export function build() {
       const T = tables.get(t.table) ?? { cols: new Map(), nameCol: '', tabs: [], labels: new Map() };
       T.tabs.push(`${key}.${t.id}`);
       for (const raw of t.cols) {
-        const c = readCol(raw);
+        const c = colOf(t.table, raw);
         if (c.kind === 'calc' || c.via) continue;
         (T.colTabs ??= new Map()).set(c.name, (T.colTabs.get(c.name) ?? new Set()).add(`${key}.${t.id}`));
         const was = T.cols.get(c.name);
         if (was && was.kind === 'pick' && c.kind === 'pick') { was.arg = [...new Set([...was.arg.split('|'), ...c.arg.split('|')])].join('|'); continue; }
         if (!was) T.cols.set(c.name, { ...c });
         // A place keeps its key (commons places) and the words it was typed as, for the card.
-        if (c.kind === 'place' && !T.cols.has(placeText(c.name))) T.cols.set(placeText(c.name), readCol([placeText(c.name), 'text', c.label, '', '']));
+        if (c.kind === 'place' && !T.cols.has(c.text)) T.cols.set(c.text, readCol([c.text, 'text', c.label, '', '']));
       }
       if (!T.nameCol) {
-        const cols = t.cols.map(readCol).filter((c) => c.kind !== 'calc' && !c.via);
+        const cols = t.cols.map((/** @type {any[]} */ raw) => colOf(t.table, raw)).filter((c) => c.kind !== 'calc' && !c.via);
         // What a row is called: its first required words, else what it's of (a habit, a child), else its first words.
         const named = cols.find((c) => c.req && (c.kind === 'text' || c.kind === 'code')) ?? cols.find((c) => c.req && (c.kind === 'ref' || c.kind === 'pick' || c.kind === 'place'))
           ?? cols.find((c) => c.req) ?? cols.find((c) => c.kind === 'text') ?? cols[0];
-        T.nameCol = (named?.kind === 'place' ? placeText(named.name) : named?.name) ?? 'Name';
+        T.nameCol = (named?.kind === 'place' ? named.text : named?.name) ?? 'Name';
       }
       tables.set(t.table, T);
     }
@@ -169,7 +205,80 @@ export function build() {
     if (LIST_REFS[c.arg]) continue;
     if (!have.has(c.arg) && !tables.has(c.arg)) tables.set(c.arg, { cols: new Map([['Name', readCol(['Name', 'text', 'Name', '', 'req list'])]]), nameCol: 'Name', tabs: [], labels: new Map() });
   }
+
   const isTable = (/** @type {string} */ n) => have.has(n) || tables.has(n);
+  // Commons first: each table takes commons' shape (design/everything/commons/shapes.json): its columns in its
+  // order, with its options and kinds; the design's columns commons lacks stay after them (Seymour's own). What
+  // a form must have stays the design's: a column commons requires that a person can't always fill in (a
+  // calendar, the person a row is about: one library is one person's) is optional here.
+  const notCommons = [];
+  /** @type {string[]} */ const ownCols = [];
+  /** @type {string[]} */ const ownOptions = [];
+  const COMMONS_SKIP = new Set(['ID', 'Key', 'UserID', 'CreatedAt', 'UpdatedAt', 'TrashedAt']);
+  const SQL_OF_KIND = (/** @type {string} */ k) => (['datetime', 'int', 'year', 'rating', 'dur', 'bool'].includes(k) ? 'INTEGER' : ['num', 'money', 'pct'].includes(k) ? 'REAL' : k === 'ref' ? 'REF' : 'TEXT');
+  const SQL_OF_TYPE = (/** @type {any} */ cc) => (cc.ref ? 'REF' : /^(INTEGER|BOOLEAN|DATETIME)$/.test(cc.type) ? 'INTEGER' : /^(REAL|DECIMAL)/.test(cc.type) ? 'REAL' : 'TEXT');
+  /** @type {string[]} */ const kindFixes = [];
+  /** @type {string[]} */ const dropped = [];
+  for (const [name, T] of tables) {
+    const C = SHAPES.tables[name];
+    if (!C) { notCommons.push(name); continue; }
+    const next = new Map();
+    for (const cc of C.columns) {
+      if (COMMONS_SKIP.has(cc.name)) continue;
+      const mine = T.cols.get(cc.name);
+      if (mine) {
+        if (cc.options) cc.options = keptOptions(name, cc);
+        if (cc.options && (mine.kind === 'pick' || mine.kind === 'text')) {
+          const extra = mine.kind === 'pick' ? mine.arg.split('|').filter((/** @type {string} */ o) => !cc.options.some((/** @type {string} */ x) => sameOption(x, o))) : [];
+          for (const o of extra) ownOptions.push(`${name}.${cc.name}: ${o}`);
+          mine.kind = 'pick'; mine.arg = [...cc.options, ...extra].join('|');
+        }
+        // A whole number in commons (a VA rating) is one here too; commons' decimals stay decimals.
+        const want = SQL_OF_TYPE(cc); const got = SQL_OF_KIND(mine.kind);
+        if (want !== got && want !== 'REF' && got !== 'REF' && !(want === 'TEXT' && ['date', 'month', 'time'].includes(mine.kind))) {
+          kindFixes.push(`${name}.${cc.name}: ${mine.kind} -> ${cc.type}`);
+          mine.kind = want === 'INTEGER' ? (cc.type === 'BOOLEAN' ? 'bool' : cc.type === 'DATETIME' ? 'datetime' : 'int') : want === 'REAL' ? 'num' : 'text';
+        }
+        if (cc.default != null && cc.default !== 'now' && !mine.req) mine.def = String(cc.default);
+        next.set(cc.name, mine);
+        continue;
+      }
+      if (cc.options) cc.options = keptOptions(name, cc);
+      const c = fromCommons(cc);
+      if (c) next.set(cc.name, c);
+    }
+    for (const [k, c] of T.cols) if (!next.has(k)) { next.set(k, c); ownCols.push(`${name}.${k}`); }
+    T.cols = next;
+  }
+  if (notCommons.length) throw new Error(`Not in commons ${SHAPES.commons} (ask the commons thread, then rerun scripts/commons-shapes.mjs): ${notCommons.join(', ')}`);
+
+  /** Commons' options less anything religious (no religion in Seymour, Adam December 19: genealogy's "Church Record"). */
+  function keptOptions(/** @type {string} */ table, /** @type {any} */ cc) {
+    const kept = cc.options.filter((/** @type {string} */ o) => !isReligious(o));
+    for (const o of cc.options) if (!kept.includes(o)) dropped.push(`${table}.${cc.name}: ${o}`);
+    return kept;
+  }
+
+  /** A commons column the design doesn't name, as a column of Seymour's (or null: a link to a table Seymour doesn't keep). */
+  function fromCommons(/** @type {any} */ cc) {
+    const c = readCol([cc.name, 'text', wordsOf(cc.name), '', 'adv']);
+    c.extra = true; c.hidden = COMMONS_HIDDEN.test(cc.name);
+    if (cc.default != null && cc.default !== 'now') c.def = String(cc.default);
+    const listOf = { CurrencyCode: 'Currencies', CountryCode: 'Countries', StateCode: 'States', LanguageCode: 'Languages' }[/** @type {string} */ (cc.name)];
+    if (cc.ref || listOf) {
+      const to = cc.ref ?? listOf;
+      if (!LIST_REFS[to] && !isTable(to)) return null;
+      c.kind = 'ref'; c.arg = to; return c;
+    }
+    const t = String(cc.type);
+    c.kind = t === 'DATE' ? 'date' : t === 'DATETIME' ? 'datetime' : t === 'BOOLEAN' ? 'bool' : t === 'TIME' ? 'time'
+      : t === 'INTEGER' ? (/Year$/.test(cc.name) ? 'year' : 'int')
+      : /^(REAL|DECIMAL)/.test(t) ? (/Percent$/.test(cc.name) ? 'pct' : /(Cost|Price|Rent|Fee|Deposit|Budget|Balance|Amount|Pay|Value|Payment|Income)(PerYear|PerMonth)?$/.test(cc.name) ? 'money' : 'num')
+      : cc.options ? 'pick' : /URL$/.test(cc.name) ? 'url' : /Email$/.test(cc.name) ? 'email' : /Phone$/.test(cc.name) ? 'phone' : /LastFour$/.test(cc.name) ? 'last4'
+      : /^(Notes|Description|Feedback|Goals)$/.test(cc.name) ? 'long' : 'text';
+    if (c.kind === 'pick') c.arg = cc.options.join('|');
+    return c;
+  }
   /** The name column of any table a ref can point at. */
   const recordTables = fs.readFileSync(at('db/v2/record-tables.js'), 'utf8');
   const nameOf = (/** @type {string} */ table) => tables.get(table)?.nameCol ?? recordTables.match(new RegExp(`\\n  ${table}: \\{ name: '(\\w+)'`))?.[1]
@@ -226,7 +335,7 @@ export function build() {
       else {
         const s = sqlOf(c, c.req);
         const m = s.match(/^(\w+(?: NOT NULL)?)( CHECK \(.*\))?$/s);
-        lines.push(`  ${c.name} ${m ? m[1] : s}`);
+        lines.push(`  ${c.name} ${m ? m[1] : s}${defaultOf(c)}`);
         if (m?.[2]) checks.push(`  ${m[2].trim()}`);
       }
     }
@@ -261,7 +370,7 @@ export function build() {
   }
   // Names of the app's own tables the new ones point at (People, Organizations…), for their pickers.
   const appRefs = new Set([...tables.values()].flatMap((T) => [...T.cols.values()].filter((c) => c.kind === 'ref' && have.has(c.arg)).map((c) => c.arg)));
-  for (const g of S.groups) for (const m of g.modules) if (!MAPPED[`${g.id}.${m.id}`]) for (const t of m.tabs) for (const raw of t.cols) { const c = readCol(raw); if (c.kind === 'ref' && have.has(c.arg)) appRefs.add(c.arg); }
+  for (const g of S.groups) for (const m of g.modules) if (!MAPPED[`${g.id}.${m.id}`]) for (const t of m.tabs) for (const raw of t.cols) { const c = colOf(t.table, raw); if (c.kind === 'ref' && have.has(c.arg)) appRefs.add(c.arg); }
   for (const name of [...appRefs].sort()) {
     const n = nameOf(name);
     if (!n || !have.get(name)?.has('Key')) continue;
@@ -285,14 +394,18 @@ export function build() {
     for (const t of m.tabs) {
       const stored = t.from !== 'view' && tables.has(t.table) && !have.has(t.table);
       if (t.from !== 'view' && !stored) { gaps[`${key}.${t.id}`] = `${t.table} is an app table: its columns come in this module's pass`; }
-      const cols = t.cols.map(readCol);
+      const cols = t.cols.map((/** @type {any[]} */ raw) => colOf(t.table, raw));
       const T = stored ? tables.get(t.table) : null;
       const nameCol = T?.nameCol ?? cols[0]?.name;
       const nameLabel = cols.find((c) => c.name === nameCol)?.label ?? t.name;
       const fields = [];
       const usedLabels = new Map(Object.entries(W).filter(([k]) => k.startsWith(`${p}f.`)).map(([k, v]) => [k.slice(p.length + 2), v]));
-      for (const c of cols) {
+      // Commons' columns the design doesn't show go in the form too, under "More" (adv), but not its bookkeeping.
+      const extras = T ? [...T.cols.values()].filter((c) => c.extra && !c.hidden && !cols.some((d) => d.name === c.name)) : [];
+      for (const c of [...cols, ...extras]) {
         if (c.via) continue;
+        const kept = T?.cols.get(c.name);
+        if (kept && !c.extra) { c.kind = c.kind === 'place' ? c.kind : kept.kind; c.arg = c.kind === 'place' ? c.arg : kept.arg; }
         const ref = c.kind === 'ref' ? (LIST_REFS[c.arg] ? null : c.arg) : null;
         const list = c.kind === 'ref' && LIST_REFS[c.arg] ? LIST_REFS[c.arg] : null;
         let as = c.name;
@@ -300,8 +413,8 @@ export function build() {
         usedLabels.set(as, c.label);
         W[`${p}f.${as}`] = c.label;
         if (c.help) W[`${p}f.${as}.hint`] = c.help;
-        if (c.kind === 'pick' || c.kind === 'checks') for (const o of c.arg.split('|')) W[`${p}o.${as}.${o}`] = o;
-        if (c.kind === 'place') { fields.push({ col: placeText(c.name), place: c.name, kind: 'place', req: c.req || undefined, card: c.list || undefined, hint: c.help ? true : undefined, as: as === c.name ? undefined : as }); continue; }
+        if (c.kind === 'pick' || c.kind === 'checks') for (const o of c.arg.split('|')) W[`${p}o.${as}.${o}`] = optionWords(o);
+        if (c.kind === 'place') { fields.push({ col: c.text, place: c.name, kind: 'place', req: c.req || undefined, card: c.list || undefined, hint: c.help ? true : undefined, as: as === c.name ? undefined : as }); continue; }
         fields.push({ col: c.name, as: as === c.name ? undefined : as, kind: c.kind, ...(ref && isTable(ref) ? { ref, ...(typedName(ref) ? { refName: typedName(ref), ...(startsWith(ref) ? { refStarts: startsWith(ref) } : {}) } : {}) } : {}), ...(list ? { list } : {}),
           ...(c.kind === 'pick' || c.kind === 'checks' ? { options: c.arg.split('|') } : {}), req: c.req || undefined, card: c.list || undefined, adv: c.adv || undefined, priv: c.priv || undefined,
           hint: c.help ? true : undefined, auto: c.auto ?? undefined, calc: c.kind === 'calc' || undefined });
@@ -372,15 +485,17 @@ export function build() {
   if (rest.length) md += `- Names the new tables point at, kept for picking: ${rest.map((n) => `\`${n}\``).join(', ')}.\n`;
   out['docs/data-model.md'] = `${handDoc.replace(/\n+$/, '\n')}\n${md}\n${DOC_END}\n`;
   for (const m of modules) out[`app/catalog/spec/en-${m.sid}.js`] = `// Generated by scripts/spec-app.mjs from the in-depth design: ${m.key}'s words. Do not edit.\n\n/** @type {Record<string, import('../../../core/catalog.js').Entry>} */\nexport default ${JSON.stringify(words[m.sid], null, 2)};\n`;
-  return { out, modules, tables, gaps };
+  return { out, modules, tables, gaps, shape: { commons: SHAPES.commons, kindFixes, ownCols, ownOptions, dropped } };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { out, modules, tables, gaps } = build();
+  const { out, modules, tables, gaps, shape } = build();
   fs.mkdirSync(at('app/catalog/spec'), { recursive: true });
   fs.mkdirSync(at('app/spec'), { recursive: true });
   for (const f of fs.readdirSync(at('app/catalog/spec'))) if (!out[`app/catalog/spec/${f}`]) fs.rmSync(at(`app/catalog/spec/${f}`));
   for (const [f, s] of Object.entries(out)) fs.writeFileSync(at(f), s);
   fs.writeFileSync(at('design/everything/app-gaps.json'), `${JSON.stringify(gaps, null, 2)}\n`);
+  // What Seymour keeps beyond commons' shape: columns and options to offer commons (P-02).
+  fs.writeFileSync(at('design/everything/commons/seymour-own.json'), `${JSON.stringify(shape, null, 2)}\n`);
   console.log(`${modules.length} new modules, ${tables.size} new tables, ${Object.keys(gaps).length} tabs on app tables left to their module's pass`);
 }

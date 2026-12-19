@@ -42,6 +42,8 @@ export default {
   "frame.creative.o.Status.Accepted": "Accepted",
   "frame.creative.o.Status.Declined": "Declined",
   "frame.creative.o.Status.Withdrawn": "Withdrawn",
+  "frame.creative.f.CurrencyCode": "Currency code",
+  "frame.creative.f.ResponseDate": "Response date",
   "frame.creative.tab.submissions": "Submissions and gigs",
   "frame.creative.add.submissions": "Add a submission or gig",
   "frame.creative.edit.submissions": "Change this submission or gig",

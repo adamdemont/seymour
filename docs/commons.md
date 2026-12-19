@@ -173,6 +173,25 @@ App-specific, this device only: DeviceSettings, Conflicts, the Sync tables, Appl
 UndoRows, Imports, EventDates, ItemOutLinks, EpisodePeople, ThreadPosts, OfflineCopies, TitleCache, Requests and
 the search indexes.
 
+## The in-depth design's tables (December 19, commons 1.27.0)
+
+`scripts/spec-app.mjs` builds the 84 tables of the design's new modules in commons' own shape. Its source is
+`design/everything/commons/shapes.json`, a snapshot of commons' definitions made by `node scripts/commons-shapes.mjs`
+(CI can't read the private commons repository, so the snapshot is committed; rerun it after a commons release).
+
+- Names: commons' table and column names. Two tables are named otherwise there (EstateItems is `EstateDocuments`,
+  Submissions is `CreativeSubmissions`), and the design's other spellings are mapped in `scripts/spec-app-map.js`
+  (`COMMONS_NAMES`: Kind is `BenefitType`, `ClaimType` and so on).
+- Columns: commons' columns in commons' order, with its options and defaults. Columns commons has that the design's
+  forms don't name are under "More" in the form; bookkeeping columns (`COMMONS_HIDDEN`: checksums, external IDs)
+  are kept but not shown. Links to tables Seymour doesn't have (Users, Calendars) are left out.
+- Required: what the form requires. A column commons requires that a person can't always fill in (the person a
+  row is about, since one library is one person's) is optional here.
+- Seymour's own: `design/everything/commons/seymour-own.json` lists what Seymour keeps beyond commons: four columns
+  (Attachments.PersonID, PersonOccupations.JobTitleID, Events.ElectionID, DNATests.Name), two Attachments document
+  types (Photo, Letter) and two whole-number fixes. Religious options are left out (genealogy's "Church Record").
+- Words: commons stores "Cancelled"; Seymour stores the same value and shows "Canceled".
+
 ## Missing from commons
 
 For Adam to add to commons. The first 13 were added in commons 1.12.1 (December 15). Open:

@@ -108,3 +108,53 @@ export const ITEM = {
  * few tabs the generator could make alone would be a worse copy.
  */
 export const HELD = new Set(['health.medicines']);
+
+/**
+ * Commons first (CLAUDE.md): the design's new tables take commons' names. Two tables are named
+ * otherwise in commons 1.27.0, and these columns are spelled otherwise there (design name, after
+ * RENAMED in spec-app.mjs, to commons' name). Everything else already matches. A place column's
+ * words column is listed by its design name too (FromPlaceName is commons' FromName).
+ * design/everything/commons/shapes.json is commons' definition of each (scripts/commons-shapes.mjs).
+ */
+export const COMMONS_TABLE = { EstateItems: 'EstateDocuments', Submissions: 'CreativeSubmissions' };
+export const COMMONS_NAMES = {
+  Attachments: { DocType: 'DocumentType', DocDate: 'DocumentDate', OriginalWhere: 'OriginalLocation', KeepUntil: 'KeepUntilDate' },
+  Clients: { TaxIdLast4: 'TaxIDLastFour' },
+  BusinessRegistrations: { Kind: 'RegistrationType', NumberLastFour: 'RegistrationNumberLastFour', URL: 'InfoURL' },
+  PersonOccupations: { Role: 'OccupationRole' },
+  PersonLanguages: { Tested: 'TestedWith' },
+  WorkBenefits: { Kind: 'BenefitType', EmployeeCost: 'EmployeeCostPerYear', EmployerValue: 'EmployerValuePerYear' },
+  WorkTimeOff: { Kind: 'TimeOffType', BalanceAfter: 'BalanceAfterHours' },
+  WorkReviews: { RaisePct: 'RaisePercent' },
+  Pregnancies: { BirthPlace: 'BirthPlaceName' },
+  ChildCareProviders: { Hours: 'Schedule', PickupPeople: 'ApprovedPickup' },
+  CareLogs: { Kind: 'EntryType' },
+  CalendarEvents: { CoveredBy: 'CoveredByPersonID' },
+  Events: { Participants: 'ParticipantNames', Host: 'HostName' },
+  BenefitCases: { CaseLastFour: 'CaseNumberLastFour' },
+  MilitaryService: { DD214Where: 'DD214Location' },
+  VAClaims: { Kind: 'ClaimType', Rating: 'RatingPercent' },
+  VisionPrescriptions: { Kind: 'PrescriptionType', PupillaryDistance: 'PupillaryDistanceMm' },
+  MoodLog: { TriggerText: 'Trigger' },
+  AccessNeeds: { WherePlace: 'AppliesTo' },
+  SupplyStash: { Kind: 'SupplyType' },
+  Leases: { MoveInPhotos: 'MoveInPhotosURL' },
+  ServiceSubscriptions: { SpeedPaid: 'SpeedPaidMbps', SpeedMeasured: 'SpeedMeasuredMbps' },
+  OptOuts: { Kind: 'OptOutType' },
+  MatterDeadlines: { Kind: 'DeadlineType', Place: 'Location' },
+  EstateDocuments: { Name: 'DocumentType' },
+  Beneficiaries: { Kind: 'BeneficiaryType', Percent: 'SharePercent' },
+  TransitPasses: { Kind: 'PassType' },
+  SavedRoutes: { FromPlace: 'FromPlaceKey', FromPlaceName: 'FromName', ToPlace: 'ToPlaceKey', ToPlaceName: 'ToName', Mode: 'Modes' },
+  Outings: { Kind: 'OutingType', WithPeople: 'Companions' },
+  EmergencyPlans: { MeetOutside: 'MeetOutsideArea', OutOfAreaContactID: 'OutOfAreaContactPersonID', LastPracticed: 'LastPracticedDate' },
+  ScamChecks: { Received: 'ReceivedAt', Signs: 'WarningSigns' },
+  Dates: { Place: 'PlaceName' },
+  GatheringGuests: { Accommodations: 'AccessNeeds' },
+  DataExports: { HowURL: 'HowToURL' },
+  ScreenTime: { WeekOf: 'WeekStartDate', Target: 'TargetHours' },
+  DNATests: { Name: 'Company' },
+};
+
+/** Commons columns kept in the table (for imports and other apps) but not shown in a form: bookkeeping a person doesn't type. */
+export const COMMONS_HIDDEN = /^(EntityType|EntityID|EntityKey|Checksum|SizeBytes|MimeType|ExternalID|WikidataID|SortOrder|Width|Height|VideoCodec|AudioCodec|Resolution|CameraMake|CameraModel|Latitude|Longitude|AddedAt|RecurrenceRule)$/;

@@ -19,6 +19,7 @@ export default {
   "frame.moving.f.Contents.hint": "Pick from your inventory or type.",
   "frame.moving.f.IsFragile": "Fragile",
   "frame.moving.f.IsOpenFirst": "Open first",
+  "frame.moving.f.HomeID": "Home",
   "frame.moving.tab.boxes": "Boxes",
   "frame.moving.add.boxes": "Add a box",
   "frame.moving.edit.boxes": "Change this box",

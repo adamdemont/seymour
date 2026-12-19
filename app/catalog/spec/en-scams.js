@@ -3,7 +3,7 @@
 /** @type {Record<string, import('../../../core/catalog.js').Entry>} */
 export default {
   "frame.scams.sub": "Spot a scam before it costs you, and recover fast if it already did: the warning signs, current scams, and a step-by-step plan for identity theft and fraud.",
-  "frame.scams.f.Received": "When",
+  "frame.scams.f.ReceivedAt": "When",
   "frame.scams.f.Channel": "How it came",
   "frame.scams.o.Channel.Call": "Call",
   "frame.scams.o.Channel.Text": "Text",
@@ -13,8 +13,8 @@ export default {
   "frame.scams.o.Channel.In person": "In person",
   "frame.scams.o.Channel.Website": "Website",
   "frame.scams.f.Summary": "What they said",
-  "frame.scams.f.Signs": "Warning signs",
-  "frame.scams.f.Signs.hint": "Urgency, secrecy, gift cards, crypto, wire, fake login page…",
+  "frame.scams.f.WarningSigns": "Warning signs",
+  "frame.scams.f.WarningSigns.hint": "Urgency, secrecy, gift cards, crypto, wire, fake login page…",
   "frame.scams.f.Verdict": "Verdict",
   "frame.scams.o.Verdict.Likely scam": "Likely scam",
   "frame.scams.o.Verdict.Unsure": "Unsure",
