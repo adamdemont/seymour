@@ -1,0 +1,29 @@
+/* The design's tools (app/spec/Tools.jsx): a Tools row under the tabs, the sheet a tool opens, and
+   the module's free help under its list. Loaded with the design's modules. */
+.fr-spectools { margin: 0 0 14px; }
+.fr-spectools__h { margin: 0 0 6px; font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.fr-spectools__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.fr-spectools__btn { min-height: 44px; }
+.fr-toolsheet .fr-sheet__body { overflow-y: auto; }
+.fr-toolsheet__h { margin: 4px 0 6px; font-size: 0.95rem; }
+.fr-toollinks__list, .fr-freehelp__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fr-toollinks__list a, .fr-freehelp__item a, .fr-toolsteps__link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent-text); text-decoration: underline; text-underline-offset: 0.15em; min-height: 24px; }
+.fr-freehelp { margin: 20px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); }
+.fr-freehelp__item { display: flex; flex-direction: column; gap: 2px; }
+.fr-toolsteps__list { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
+.fr-toolsteps__list li { display: flex; flex-direction: column; gap: 2px; }
+.fr-toolsteps__done > .fr-check span { text-decoration: line-through; color: var(--muted); }
+.fr-toolsteps__note { margin-left: 28px; }
+.fr-toolsteps__link { margin-left: 28px; }
+.fr-toolfacts__list { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; }
+.fr-toolfacts__list > div { display: contents; }
+.fr-toolfacts__list dt { color: var(--muted); }
+.fr-toolfacts__list dd { margin: 0; text-align: right; font-weight: 600; }
+.fr-toolfacts__bad dd { color: var(--danger); }
+.fr-toolletter__text { width: 100%; min-height: 14em; font-family: inherit; line-height: 1.5; }
+.fr-toolletter__actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.fr-toolsources { border-top: 1px solid var(--rule); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.fr-toolgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; }
+.fr-toolform { display: flex; flex-direction: column; gap: 10px; }
+.fr-tooltimer__clock { margin: 0; font-size: 2.4rem; font-weight: 700; letter-spacing: 0.02em; }
+.fr-toolfile { display: flex; flex-direction: column; gap: 6px; }

@@ -13714,3 +13714,96 @@ for (const M of DESIGN_MODULES) test(`In-depth modules (December 19): ${M.key}, 
   }
   assert.deepEqual(errors, []);
 });
+
+// The design's tools (app/spec/Tools.jsx, app/spec/own): every tool a module shows opens its sheet,
+// which names the tool, opens its links in new tabs, and has no accessibility findings.
+const { OWN_FILES } = await import('./spec/own.js');
+for (const sid of Object.keys(OWN_FILES)) test(`In-depth tools (December 19): ${sid}, every tool opens its sheet`, { skip, timeout: 120_000 }, async () => {
+  const M = DESIGN_MODULES.find((x) => x.sid === sid);
+  const { page, errors } = await open(`/${sid}`, { bypassCSP: true }); // bypassed only so axe can run
+  if (M?.sensitive) await page.evaluate((id) => /** @type {any} */ (window).seymour.setPref('sections.on', [id]), sid);
+  await page.waitForSelector(`.fr-panel a[data-section="${sid}"]`);
+  await page.locator('.fr-screen h1').waitFor();
+  await page.waitForTimeout(300);
+  const names = await page.locator('.fr-spectools__btn').allInnerTexts();
+  for (const name of names) {
+    await page.locator('.fr-spectools__btn', { hasText: name }).click();
+    const sheet = page.getByRole('dialog', { name: name.trim() });
+    await sheet.waitFor();
+    for (const a of await sheet.locator('a[href^="http"]').all()) {
+      assert.equal(await a.getAttribute('target'), '_blank');
+      assert.match(String(await a.getAttribute('href')), /^https:\/\//);
+    }
+    assert.deepEqual(await axeFinds(page, `${sid} ${name}`), []);
+    await sheet.getByRole('button', { name: 'Close' }).click();
+    await sheet.waitFor({ state: 'hidden' });
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): a call logged with an organization shows on its page, with a follow-up task', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/organizations');
+  const lib = (/** @type {string} */ q, /** @type {any} */ p) => page.evaluate(([x, y]) => /** @type {any} */ (window).seymour.library.query(x, y), /** @type {const} */ ([q, p]));
+  await page.locator('.fr-head [data-add]').click();
+  const form = page.getByRole('dialog', { name: 'Add an organization' });
+  await form.getByLabel('Organization', { exact: true }).fill('Acme Power Co');
+  await form.getByRole('button', { name: 'Add an organization' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Acme Power Co' }).waitFor();
+  await page.locator('.fr-spectools__btn', { hasText: 'Log a call' }).click();
+  const call = page.getByRole('dialog', { name: 'Log a call' });
+  await call.getByLabel('Who you spoke to').fill('Pat Rivera');
+  await call.getByLabel('What they said they’d do').fill('Credit the late fee');
+  await call.getByLabel('Reference or ticket number').fill('T-4471');
+  await call.getByLabel('Follow up on (a task)').fill('2026-12-29');
+  await call.getByRole('button', { name: 'Save the call' }).click();
+  await page.locator('.fr-toast', { hasText: 'Call with Acme Power Co saved.' }).waitFor();
+  const org = /** @type {any[]} */ (await lib('spec.organizations.all')).find((r) => r.Name === 'Acme Power Co');
+  const linked = /** @type {any[]} */ (await lib('links.Organizations', { key: org.key }));
+  assert.deepEqual(linked.map((r) => [r.tbl, r.name]), [['Interactions', 'Call']]);
+  const tasks = /** @type {any[]} */ (await lib('tasks.export'));
+  assert.ok(tasks.some((x) => /Follow up with Acme Power Co/.test(JSON.stringify(x))), 'the follow-up task names the organization');
+  await page.locator('.fr-spectools__btn', { hasText: 'Organization page' }).click();
+  const dossier = page.getByRole('dialog', { name: 'Organization page' });
+  await dossier.getByText('1 thing in Seymour names it').waitFor();
+  await dossier.getByRole('link', { name: '1 in interactions' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): a stopped timer becomes billable time, and an invoice is made from it', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/clients');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  await page.locator('.fr-head [data-add]').click();
+  const form = page.getByRole('dialog', { name: 'Add a client' });
+  await form.locator('input[required]').first().fill('Riverside Bakery');
+  await form.getByRole('button', { name: 'Add a client' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Riverside Bakery' }).waitFor();
+  await page.locator('.fr-spectools__btn', { hasText: 'Start a timer' }).click();
+  const timer = page.getByRole('dialog', { name: 'Start a timer' });
+  await timer.getByLabel('Work').fill('Menu redesign');
+  await timer.getByRole('button', { name: 'Start the timer' }).click();
+  await timer.getByRole('timer').waitFor();
+  // Ninety minutes on, as if the timer had run: it's kept on the device while it runs.
+  await page.evaluate(() => {
+    const r = JSON.parse(/** @type {string} */ (localStorage.getItem('seymour.clients.timer')));
+    localStorage.setItem('seymour.clients.timer', JSON.stringify({ ...r, start: r.start - 90 * 60_000 }));
+  });
+  await timer.getByRole('button', { name: 'Close' }).click();
+  await page.locator('.fr-spectools__btn', { hasText: 'Start a timer' }).click();
+  await page.getByRole('dialog', { name: 'Start a timer' }).getByRole('button', { name: 'Stop and save the time' }).click();
+  await page.locator('.fr-toast', { hasText: /Saved 1\.5\d? hours for Riverside Bakery/ }).waitFor();
+  const time = /** @type {any[]} */ (await lib('spec.clients.time'));
+  assert.equal(time.length, 1);
+  assert.ok(Math.abs(time[0].Hours - 1.5) < 0.02);
+  assert.equal(time[0].Description, 'Menu redesign');
+  // Invoices: 1.5 hours at a typed rate of $80.
+  await page.goto(page.url().replace(/\/clients.*$/, '/invoices'));
+  await page.locator('.fr-spectools__btn', { hasText: 'Make an invoice' }).click();
+  const make = page.getByRole('dialog', { name: 'Make an invoice' });
+  await make.getByLabel('Rate per hour').fill('80');
+  await make.getByText('$120').first().waitFor();
+  const [file] = await Promise.all([page.waitForEvent('download'), make.getByRole('button', { name: 'Make the invoice' }).click()]);
+  assert.equal(file.suggestedFilename(), 'INV-0001.html');
+  const inv = /** @type {any[]} */ (await lib('spec.invoices.invoices'));
+  assert.deepEqual(inv.map((r) => [r.InvoiceNumber, r.Total, r.Status]), [['INV-0001', 120, 'Draft']]);
+  assert.deepEqual(errors, []);
+});

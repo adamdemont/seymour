@@ -148,9 +148,11 @@ import { linksFor, loadStateLinks } from './spec/form-rules.js';
 /**
  * @typedef {{ id: string, group: string, icon: string, tabs: RecordTab[], sub: (all: { [tab: string]: any[] }) => string, picks?: string[],
  *   intro?: (all: { [tab: string]: any[] }) => import('preact').ComponentChildren, note?: string,
+ *   outro?: (all: { [tab: string]: any[] }, tab: string) => import('preact').ComponentChildren,
  *   links?: { id: string, to: string }[], about?: string }} RecordModule
  * about: the module's id in Modules, when it isn't the module's own (Résumé is "career").
  * links: tabs that open another screen (Notes' Highlights is Saved's), after the module's own.
+ * outro: what the module shows under its tab (the design's modules: free help to open).
  */
 
 export { createdKey };
@@ -287,6 +289,7 @@ export function RecordsScreen({ m }) {
         </p>
       )}
       {m.note && rows.length > 0 && <p class="fr-recalls__note"><Icon name="lock" />{t(m.note)}</p>}
+      {m.outro?.(all, tab.id)}
     </div>
   );
 }

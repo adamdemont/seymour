@@ -9,6 +9,7 @@
 // doesn't count in local time (data-model.md).
 
 import { SPEC_QUERIES } from './spec-queries.js';
+import { LINK_QUERIES } from './link-queries.js';
 const DAY = 86_400_000;
 
 /** The thirteen sections, in the panel's default order (screens.md, The navigation panel). */
@@ -5451,6 +5452,8 @@ export const QUERIES = {
 // The in-depth design's new tables (db/v2/spec-queries.js, written by scripts/spec-app.mjs): each tab's rows and
 // each table's names. A hand-written query of the same name wins.
 for (const [name, q] of Object.entries(SPEC_QUERIES)) QUERIES[name] ??= q;
+// What links to a person, an organization, a home… (db/v2/link-queries.js, written by scripts/spec-app.mjs).
+for (const [name, q] of Object.entries(LINK_QUERIES)) QUERIES[name] ??= q;
 
 // Round 3 modules that show part of another module's rows (Sides shows Recipes' sides): the
 // other module's query, kept to these rows by one more condition on its own last WHERE.

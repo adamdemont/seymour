@@ -1,0 +1,30 @@
+// Business > Clients and time's own words (app/spec/own/clients.jsx), loaded with the module's words.
+
+/** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
+export default {
+  'frame.clients.tool.timer.about': 'Start a timer for a client; stopping it saves the hours as a time entry. It keeps running on this device if you close the page.',
+  'frame.clients.tool.rate.about': 'An hourly rate from what you want to earn, your business costs, self-employment and income tax, and the hours you can really bill.',
+  'frame.clients.addClientFirst': 'Add a client first (Clients tab), then start a timer for them.',
+  'frame.clients.startTimer': 'Start the timer',
+  'frame.clients.stopSave': 'Stop and save the time',
+  'frame.clients.runningFor': 'Running for {client}: {what}.',
+  'frame.clients.timedWork': 'Timed work',
+  'frame.clients.tooShort': 'Under a minute: nothing saved.',
+  'frame.clients.notSaved': 'The time couldn’t be saved. Add it on the Time tab instead.',
+  'frame.clients.timeSaved': 'Saved {hours} hours for {client}.',
+  'frame.clients.wantIncome': 'What you want to earn in a year, before tax ($)',
+  'frame.clients.costs': 'Business costs a year ($): software, insurance, equipment, health insurance',
+  'frame.clients.hoursWeek': 'Hours a week you can bill (not admin or finding work)',
+  'frame.clients.weeksYear': 'Weeks a year you work',
+  'frame.clients.bracket': 'Your federal income tax bracket',
+  'frame.clients.seTax': 'Self-employment tax (15.3% on 92.35% of earnings)',
+  'frame.clients.incomeTax': 'Federal income tax, at your bracket',
+  'frame.clients.needYear': 'What the work has to bring in a year',
+  'frame.clients.billableHours': 'Hours you can bill a year',
+  'frame.clients.yourRate': 'Your hourly rate',
+  'frame.clients.perHour': 'an hour',
+  'frame.clients.rateNote': 'A starting point: state and local tax aren’t counted, income tax is figured at one bracket, and Social Security tax stops at the year’s wage cap. Compare it with local pay for the work.',
+  'frame.clients.rateName': 'Hourly rate',
+  'frame.clients.saveRate': 'Save as a rate',
+  'frame.clients.rateSaved': 'Saved {rate} an hour on the Rates tab.',
+};

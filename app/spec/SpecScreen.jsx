@@ -17,6 +17,8 @@ import { SPEC_MODULES } from './manifest.js';
 import { loadList, socOf } from './lists.js';
 import { linksFor, fillsFor, loadStateLinks } from './form-rules.js';
 import { OWN } from './modules.js';
+import { OWN_FILES } from './own.js';
+import { ToolStrip, FreeHelp } from './Tools.jsx';
 
 /** @typedef {import('./manifest.js').SpecModule} SpecModule */
 /** @typedef {import('./manifest.js').SpecField} SpecField */
@@ -61,11 +63,11 @@ const daysTo = (d) => Math.round((new Date(`${d.slice(0, 10)}T12:00:00`).getTime
 
 /**
  * The records module for one of the design's modules.
- * @param {SpecModule} M @param {Map<string, Choices>} lists
+ * @param {SpecModule} M @param {Map<string, Choices>} lists @param {import('./modules.js').OwnCode} [loaded] the module's own code (app/spec/own/<id>.jsx)
  * @returns {RecordModule}
  */
-export function specModule(M, lists) {
-  const own = OWN[M.sid] ?? {};
+export function specModule(M, lists, loaded) {
+  const own = loaded ?? OWN[M.sid] ?? {};
   const picks = new Set();
   /** @type {RecordTab[]} */ const tabs = [];
   for (const T of M.tabs) {
@@ -139,7 +141,13 @@ export function specModule(M, lists) {
   return {
     id: M.sid, group: M.group, icon: M.icon, tabs, picks: [...picks],
     sub: (all) => own.sub?.(all) ?? t(`frame.${M.sid}.sub`),
-    intro: own.intro,
+    intro: (all) => (
+      <>
+        {own.intro?.(all)}
+        {own.tools && <ToolStrip M={M} tools={own.tools} all={all} lists={lists} />}
+      </>
+    ),
+    outro: () => <FreeHelp M={M} />,
   };
 }
 
@@ -150,14 +158,19 @@ const listsOf = (M) => [...new Set(M.tabs.flatMap((x) => x.fields.map((f) => f.l
 export function SpecScreen({ id }) {
   const M = byId.get(id);
   const [lists, setLists] = useState(/** @type {Map<string, Choices> | null} */ (null));
+  const [own, setOwn] = useState(/** @type {{ id: string, code: import('./modules.js').OwnCode } | null} */ (null));
   useEffect(() => {
     if (!M) return;
     let on = true;
     const names = listsOf(M);
     Promise.all([loadStateLinks(), ...names.map((n) => loadList(n).then((c) => /** @type {const} */ ([n, c])))]).then(([, ...x]) => { if (on) setLists(new Map(/** @type {[string, Choices][]} */ (x))); })
       .catch(() => { if (on) setLists(new Map()); });
+    // The module's own code, where it has some; the module shows without it if it doesn't load.
+    const file = OWN_FILES[/** @type {keyof typeof OWN_FILES} */ (id)];
+    if (file) file().then((x) => { if (on) setOwn({ id, code: x.default }); }).catch(() => { if (on) setOwn({ id, code: {} }); });
+    else setOwn({ id, code: {} });
     return () => { on = false; };
   }, [id]);
-  if (!M || !lists) return null;
-  return <RecordsScreen key={id} m={specModule(M, lists)} />;
+  if (!M || !lists || own?.id !== id) return null;
+  return <RecordsScreen key={id} m={specModule(M, lists, own.code)} />;
 }
