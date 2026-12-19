@@ -23,7 +23,6 @@ SEY.coverage([
   { list: 'ATUS', code: '11', area: 'Eating and drinking', modules: ['food.dining', 'food.nutrition', 'food.beverages'] },
   { list: 'ATUS', code: '12', area: 'Socializing, relaxing and leisure: TV, reading, games, arts, hobbies', modules: ['social.friends', 'social.gatherings', 'entertainment.television', 'entertainment.literature', 'entertainment.games', 'hobbies.crafts', 'hobbies.creative', 'entertainment.movies', 'entertainment.podcasts', 'entertainment.radio', 'entertainment.standup', 'personal.journal'] },
   { list: 'ATUS', code: '13', area: 'Sports, exercise and recreation', modules: ['health.fitness', 'entertainment.sports', 'nature.outdoors', 'nature.fauna', 'nature.fungi'] },
-  { list: 'ATUS', code: '14', area: 'Religious and spiritual activities', modules: ['personal.faith'], note: 'Off by default; for any tradition or none.' },
   { list: 'ATUS', code: '15', area: 'Volunteer activities', modules: ['finances.giving', 'local.locals'] },
   { list: 'ATUS', code: '16', area: 'Telephone calls, mail and email', modules: ['core.people', 'home.mail', 'core.inbox'] },
   { list: 'ATUS', code: '18', area: 'Traveling (commuting and trips)', modules: ['local.travel', 'local.transit', 'home.vehicles', 'local.weather', 'local.attractions', 'local.history'] },
@@ -41,7 +40,7 @@ SEY.coverage([
   { list: 'CE', code: 'Reading', area: 'Books, newspapers, magazines', modules: ['entertainment.literature', 'core.inbox'] },
   { list: 'CE', code: 'Education', area: 'Tuition, books and supplies', modules: ['education.schools', 'finances.debt'] },
   { list: 'CE', code: 'Tobacco', area: 'Tobacco and vaping', modules: ['health.recovery'] },
-  { list: 'CE', code: 'Contributions', area: 'Cash contributions: charity, religious, gifts to people outside the home', modules: ['finances.giving', 'social.gifts'] },
+  { list: 'CE', code: 'Contributions', area: 'Cash contributions: charity, gifts to people outside the home', modules: ['finances.giving', 'social.gifts'] },
   { list: 'CE', code: 'Insurance and pensions', area: 'Life insurance, Social Security and retirement contributions', modules: ['finances.insurance', 'finances.retirement'] },
   { list: 'CE', code: 'Income and assets', area: 'Wages, benefits, savings, investments (the other side of the survey)', modules: ['finances.income', 'finances.investments', 'finances.banking'] },
   { list: 'CE', code: 'Miscellaneous', area: 'Legal fees, funeral costs, bank fees, subscriptions', modules: ['legal.matters', 'legal.estate', 'finances.banking', 'technology.apps'] },
@@ -71,7 +70,7 @@ SEY.coverage([
   { list: 'ICF', code: 'd6', area: 'Domestic life: getting a home, goods, household tasks, helping others', modules: ['home.homes', 'family.household', 'finances.shopping', 'family.caregiving'] },
   { list: 'ICF', code: 'd7', area: 'Interpersonal relationships: family, friends, intimate', modules: ['social.friends', 'social.dating', 'family.household', 'core.people'] },
   { list: 'ICF', code: 'd8', area: 'Major life areas: education, work, economic life', modules: ['education.schools', 'career.work', 'finances.banking', 'business.operations'] },
-  { list: 'ICF', code: 'd9', area: 'Community, social and civic life: recreation, religion, rights, citizenship', modules: ['local.locals', 'hobbies.creative', 'personal.faith', 'government.laws', 'government.elections', 'government.officials', 'government.institutions', 'government.politics'] },
+  { list: 'ICF', code: 'd9', area: 'Community, social and civic life: recreation, rights, citizenship', modules: ['local.locals', 'hobbies.creative', 'government.laws', 'government.elections', 'government.officials', 'government.institutions', 'government.politics'] },
   // ------------------------------------------------------------------ NEW: areas Adam hadn't raised
   { list: 'NEW', code: 'Home', area: 'Homes, upkeep, utilities, belongings, vehicles, clothes, mail, moving, house hunting', modules: ['home.homes', 'home.upkeep', 'home.utilities', 'home.belongings', 'home.vehicles', 'home.wardrobe', 'home.mail', 'home.moving', 'home.househunting'], note: 'Brings back Home (dropped in Round 3) as the place for the things a household owns and runs.' },
   { list: 'NEW', code: 'Family', area: 'Household, parenting, caregiving, family tree', modules: ['family.household', 'family.parenting', 'family.caregiving', 'family.familytree'] },
@@ -80,5 +79,5 @@ SEY.coverage([
   { list: 'NEW', code: 'Social', area: 'Friends, dating, gatherings, gifts', modules: ['social.friends', 'social.dating', 'social.gatherings', 'social.gifts'] },
   { list: 'NEW', code: 'Business', area: 'Side gigs and small businesses', modules: ['business.clients', 'business.invoices', 'business.inventory', 'business.operations'] },
   { list: 'NEW', code: 'Hobbies', area: 'Crafts, collections, photography, creative work', modules: ['hobbies.crafts', 'hobbies.collections', 'hobbies.photography', 'hobbies.creative'] },
-  { list: 'NEW', code: 'Other new modules', area: 'Work, Retirement, Giving, Benefits, Military and veterans, Eyes and ears, Recovery, Reproductive health, Access needs, Getting around, Outdoors, Habits, Memories, Faith, Security and privacy, Digital life', modules: ['career.work', 'finances.retirement', 'finances.giving', 'government.benefits', 'government.service', 'health.vision', 'health.recovery', 'health.reproductive', 'health.access', 'local.transit', 'nature.outdoors', 'personal.habits', 'personal.memories', 'personal.faith', 'technology.security', 'technology.digitallife'] },
+  { list: 'NEW', code: 'Other new modules', area: 'Work, Retirement, Giving, Benefits, Military and veterans, Eyes and ears, Recovery, Reproductive health, Access needs, Getting around, Outdoors, Habits, Memories, Security and privacy, Digital life', modules: ['career.work', 'finances.retirement', 'finances.giving', 'government.benefits', 'government.service', 'health.vision', 'health.recovery', 'health.reproductive', 'health.access', 'local.transit', 'nature.outdoors', 'personal.habits', 'personal.memories', 'technology.security', 'technology.digitallife'] },
 ]);

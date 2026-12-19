@@ -18,7 +18,7 @@ SEY.group({
       'Pell Grants and work-study don\'t need repaying; loans do. Label each award clearly.'],
       changed: ['New Financial aid tab: every award labeled "free money", "earn it" or "borrowed", with net price per school and year.', 'FAFSA reminder each fall on Today for anyone with a school marked Attending or Applying.'] },
     { who: 'Scholarship advisor', on: 'schools', says: [
-      'Local scholarships (community foundations, employers, unions, churches, clubs) have far fewer applicants than national ones.',
+      'Local scholarships (community foundations, employers, unions, clubs) have far fewer applicants than national ones.',
       'Reuse essays: keep each essay with its prompt and the scholarships it went to.',
       'Never pay to apply or to "guarantee" a scholarship (FTC).'],
       changed: ['Scholarships keep essays and requirements; Scam check flags fees.'] },
@@ -57,7 +57,7 @@ SEY.group({
     { who: 'Homeschool and K-12 curriculum specialist', on: 'all', says: [
       'Parents track several students: each school, class and record needs a "Student" so one family can use one library.',
       'Free K-12 materials (Khan Academy, CK-12, PBS LearningMedia) and the state\'s homeschool rules should be one tap away.'],
-      changed: ['Schools, Courses and Records have a Student column (you or a family member from Personal > Contacts).'] },
+      changed: ['Schools, Courses and Records have a Student column (you or a family member from People).'] },
     { who: 'Reference librarian (MLIS)', on: 'knowledge', says: [
       'A library card unlocks far more than books: e-books and audiobooks (Libby, Hoopla), movies (Kanopy), courses (often LinkedIn Learning), languages, tutoring, museum passes, Wi-Fi hotspots and tools.',
       'For papers, find the free legal copy first (Unpaywall, OpenAlex) before paying.'],

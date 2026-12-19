@@ -63,7 +63,7 @@ const SYN = {
 };
 const SYNCOL = {
   SiteType: { District: 'Historic District', Site: 'Historic Site', Marker: 'Historical Marker' },
-  SourceType: { Birth: 'Vital Record', Marriage: 'Vital Record', Death: 'Vital Record', Military: 'Military Record', Immigration: 'Immigration Record', Church: 'Church Record' },
+  SourceType: { Birth: 'Vital Record', Marriage: 'Vital Record', Death: 'Vital Record', Military: 'Military Record', Immigration: 'Immigration Record' },
   Location: { Spices: 'Spice Rack', Leftovers: 'Fridge', Bar: 'Other' },
   NativeStatus: { Unknown: null },
   Ownership: { Family: 'Other', 'Military housing': 'Other' },

@@ -24,7 +24,6 @@ export const INTERESTS = [
   { id: 'news', sources: [
     { section: 'Articles', name: 'BBC News: World', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
     { section: 'Articles', name: 'NPR News', url: 'https://feeds.npr.org/1001/rss.xml' },
-    { section: 'Articles', name: 'The Christian Science Monitor', url: 'https://rss.csmonitor.com/feeds/world' },
     { section: 'Articles', name: 'The Hill', url: 'https://thehill.com/news/feed/' },
     { section: 'Articles', name: 'Axios', url: 'https://api.axios.com/feed/' },
     { section: 'Podcasts', name: 'Up First', url: 'https://feeds.npr.org/510318/podcast.xml' },

@@ -151,7 +151,7 @@ export const TABLES = {
   } },
   Establishments: { name: 'Name', fields: {
     OrganizationID: R('Organizations', { required: true }), Name: T(200, { required: true }),
-    EstablishmentType: C(['Office', 'Store', 'Restaurant', 'Warehouse', 'Factory', 'Medical Facility', 'Gym', 'Government Office', 'Venue', 'Lodging', 'Airport', 'School', 'Place of Worship', 'Other'], { required: true }),
+    EstablishmentType: C(['Office', 'Store', 'Restaurant', 'Warehouse', 'Factory', 'Medical Facility', 'Gym', 'Government Office', 'Venue', 'Lodging', 'Airport', 'School', 'Other'], { required: true }),
     Phone: T(40), WebsiteURL: U, PlaceKey: T(200), Address: T(300),
   } },
   MedicalFacilities: { name: 'FacilityType', fields: {
@@ -433,7 +433,7 @@ export const TABLES = {
     Name: T(200, { required: true }), ServiceType: C(['Plumber', 'Electrician', 'Heating and air', 'Handyman', 'Mechanic', 'Lawn and garden', 'Pest control', 'Cleaner', 'Roofer', 'Locksmith', 'Appliance repair', 'Barber or salon', 'Pet sitter', 'Babysitter', 'Tutor', 'Mover', 'Other'], { required: true }), ContactName: T(120), Phone: T(40), WebsiteURL: U, PlaceName: T(200), LastUsedOn: D, Rating: W(1, 5), LicenseChecked: B, Notes: L(1000),
   } },
   CommunityGroups: { name: 'Name', fields: {
-    Name: T(200, { required: true }), GroupType: C(['Neighborhood association', 'Food bank or pantry', 'Mutual aid', 'Place of worship', 'Club', 'Volunteer group', 'Support group', 'Community center', 'Library', 'Other'], { required: true }), PlaceName: T(200), MeetsWhen: T(200), Phone: T(40), WebsiteURL: U, IsMember: B, Notes: L(1000),
+    Name: T(200, { required: true }), GroupType: C(['Neighborhood association', 'Food bank or pantry', 'Mutual aid', 'Club', 'Volunteer group', 'Support group', 'Community center', 'Library', 'Other'], { required: true }), PlaceName: T(200), MeetsWhen: T(200), Phone: T(40), WebsiteURL: U, IsMember: B, Notes: L(1000),
   } },
   HistoricPlaces: { name: 'Name', fields: {
     Name: T(300, { required: true }), SiteType: C(['Historic site', 'Historic home', 'Historic district', 'Landmark', 'Monument', 'Battlefield', 'Cemetery', 'Archaeological site', 'Historical marker', 'Other'], { required: true }), PlaceName: T(200), Period: T(80), RegisterNumber: T(20), Status: C(['Want to visit', 'Visited'], { required: true }), VisitedDate: P, WebsiteURL: U, Story: L(4000),

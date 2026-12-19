@@ -55,7 +55,6 @@ export default {
   'frame.locals.o.GroupType.Neighborhood association': 'Neighborhood association',
   'frame.locals.o.GroupType.Food bank or pantry': 'Food bank or pantry',
   'frame.locals.o.GroupType.Mutual aid': 'Mutual aid',
-  'frame.locals.o.GroupType.Place of worship': 'Place of worship',
   'frame.locals.o.GroupType.Club': 'Club',
   'frame.locals.o.GroupType.Volunteer group': 'Volunteer group',
   'frame.locals.o.GroupType.Support group': 'Support group',

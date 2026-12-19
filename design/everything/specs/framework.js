@@ -78,18 +78,20 @@
   decide('F-04', 'Module contract: every module declares its tables, tabs, tools, datasets, links and rules; it reads and writes only its own tables plus Core, and talks to other modules only through links.', () => {});
   decide('F-05', 'Turning a module off hides it, never deletes it; links to it show "Turn on X"; a group with every module off disappears from the menu.', () => {});
   decide('F-06', 'Starter sets on first run (Everything, Money and paperwork, Family and home, Work and career, Just the basics); anything can be turned on or off later.', () => {});
-  decide('F-07', 'Sensitive modules (Recovery, Reproductive health, Faith, Immigration, Dating) are off by default and can each be locked separately.', () => {});
+  decide('F-07', 'Sensitive modules (Recovery, Reproductive health, Immigration, Dating) are off by default and can each be locked separately.', () => {});
   decide('F-08', 'Groups are single words, sorted A to Z after Core; 3 to 12 modules each; modules have 1 to 10 tabs.', () => {});
   decide('F-29', 'Safety group: Emergency plans, Alerts, Scams and Neighborhood.', () => {});
   decide('F-30', 'Business group for side gigs and small businesses: Clients, Invoices, Products and Operations.', () => {});
   decide('F-31', 'Hobbies group: Crafts, Collections, Photography and Creative work.', () => {});
-  decide('F-32', 'New modules in existing groups: Work; Benefits; Military and veterans; Eyes and ears; Recovery; Reproductive health; Access needs; Getting around; Outdoors; Memories; Faith.', () => {});
+  decide('F-32', 'New modules in existing groups: Work; Benefits; Military and veterans; Eyes and ears; Recovery; Reproductive health; Access needs; Getting around; Outdoors; Memories.', () => {});
   // Core order: how the menu lists it.
   const coreOrder = ['inbox', 'calendar', 'tasks', 'people', 'places', 'organizations', 'things', 'files', 'notes', 'lists'];
 
   // ------------------------------------------------------------------ F-03 / F-19: Personal
-  decide('F-03', 'Personal keeps personal modules: Goals, Habits, Journal, Memories and Faith.', () => {
+  decide('F-03', 'Productivity (Personal until December 19) keeps Goals, Habits, Journal and Memories (Adam, December 19).', () => {
     moveTabs('personal', 'goals', ['habits', 'checkins'], 'personal.habits');
+    // Adam, December 19: the group is Productivity. Its id stays personal (ids are stored; names are words).
+    const g = G('personal'); g.name = 'Productivity'; g.icon = 'target'; g.pitch = 'Get things done and keep growing: goals with steps, habits and check-ins, a journal, and the memories you keep.';
   });
 
   // ------------------------------------------------------------------ F-09: splits
@@ -196,7 +198,7 @@
   // ------------------------------------------------------------------ order and references
   const core = G('core'); core.modules.sort((a, b) => coreOrder.indexOf(a.id) - coreOrder.indexOf(b.id));
   const order = { finances: ['banking', 'expenses', 'shopping', 'income', 'debt', 'insurance', 'investments', 'retirement', 'taxes', 'freestuff', 'giving'],
-    personal: ['goals', 'habits', 'journal', 'memories', 'faith'], health: ['care', 'medicines', 'dental', 'vision', 'fitness', 'mental', 'recovery', 'reproductive', 'access', 'personalcare'],
+    personal: ['goals', 'habits', 'journal', 'memories'], health: ['care', 'medicines', 'dental', 'vision', 'fitness', 'mental', 'recovery', 'reproductive', 'access', 'personalcare'],
     career: ['profile', 'resume', 'network', 'jobs', 'work'], government: ['officials', 'institutions', 'politics', 'elections', 'laws', 'benefits', 'service'],
     local: ['travel', 'transit', 'weather', 'locals', 'regulations', 'history', 'attractions'], technology: ['devices', 'systems', 'apps', 'security', 'digitallife'],
     nature: ['fauna', 'flora', 'fungi', 'outdoors'] };
@@ -218,7 +220,7 @@
   }
   for (const [from, to, how] of SEY.pendingLinks || []) { const [g, m] = from.split('.'); const mod = M(g, m); if (!mod) throw new Error('framework: link from ' + from); (mod.links || (mod.links = [])).push({ to, how }); }
   // F-07: sensitive modules (off by default, own lock); device = never leaves the device by default.
-  SEY.sensitive = { 'health.recovery': 'locked', 'health.reproductive': 'device', 'personal.faith': 'locked', 'legal.immigration': 'locked', 'social.dating': 'locked' };
+  SEY.sensitive = { 'health.recovery': 'locked', 'health.reproductive': 'device', 'legal.immigration': 'locked', 'social.dating': 'locked' };
   // F-06: starter sets. A set is only a list of groups (and extra modules) to switch on; Core is always on.
   SEY.starters = [
     { id: 'basics', name: 'Just the basics', about: 'Core plus money, health and home essentials. Add more anytime.', modules: ['finances.banking', 'finances.expenses', 'health.care', 'health.medicines', 'home.homes', 'local.weather', 'safety.alerts'] },

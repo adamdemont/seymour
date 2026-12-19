@@ -126,7 +126,7 @@ SEY.group({
             ['KnownBy', 'text', 'Name you go by', 'Shown instead of your first name if you prefer.', ''],
             ['Pronouns', 'text', 'Pronouns', 'Optional. Shown only if you turn it on for a résumé.', 'new'],
             ['PlaceKey', 'place', 'City and state', 'Your street address never goes on a résumé.', 'auto=places list via=SavedPlaces'],
-            ['Email', 'email', 'Email', 'From Personal > Contacts (your own card).', 'list via=PersonEmails'],
+            ['Email', 'email', 'Email', 'From People (your own card).', 'list via=PersonEmails'],
             ['Phone', 'phone', 'Phone', '', 'list via=PersonPhones'],
             ['LinkedInSlug', 'url', 'LinkedIn', 'Your public profile link.', ''],
             ['WebsiteURL', 'url', 'Website or portfolio', '', ''],
@@ -400,7 +400,7 @@ SEY.group({
           ],
           rows: [['Dana Whitfield', 'Manager', 'IT Support Specialist, Riverbend Health', '2026-11-01', 'Phone', 'Windows 11 rollout; PowerShell automation; calm with upset users.', '2', 'Yes'], ['Sgt. First Class Ray Ortiz (ret.)', 'Manager', 'Information Technology Specialist, US Army', '2026-11-05', 'Email', 'Field exercise network recovery.', '1', 'Yes']] },
         { id: 'people', name: 'People', table: 'Contacts', from: 'commons', filter: 'Relationship in (Coworker, Mentor, Recruiter, Client) or work tag',
-          about: 'Everyone in your work life (the same people as Personal > Contacts), with a circle that sets how often to reach out.',
+          about: 'Everyone in your work life (the same people as People), with a circle that sets how often to reach out.',
           cols: [
             ['PersonID', 'ref:People', 'Name', '', 'req list auto=contacts'],
             ['Relationship', 'pick:Coworker|Mentor|Recruiter|Client|Classmate|Other', 'Relationship', '', 'list more'],

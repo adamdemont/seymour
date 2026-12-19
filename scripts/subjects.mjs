@@ -8,6 +8,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { cleanSubjects } from './no-religion-lists.mjs';
 
 const root = path.resolve(process.argv[2] ?? '../commons');
 const sql = readFileSync(path.join(root, 'schemas/learning-and-career/education.seed.sql'), 'utf8');
@@ -22,5 +23,5 @@ for (const line of sql.split('\n')) {
   else if (/^\d{2}\.\d{4}$/.test(code)) rows.push([code, name, code.slice(0, 2)]);
 }
 if (rows.length < 1500) throw new Error(`Only ${rows.length} subjects: is that the commons education seed?`);
-writeFileSync('core/subjects.json', JSON.stringify({ source: `CIP ${source ?? ''}`.trim(), families: Object.fromEntries(families), subjects: rows }));
+writeFileSync('core/subjects.json', JSON.stringify(cleanSubjects({ source: `CIP ${source ?? ''}`.trim(), families: Object.fromEntries(families), subjects: rows })));
 console.log(`core/subjects.json: ${rows.length} subjects in ${families.size} families (CIP ${source})`);

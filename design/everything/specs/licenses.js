@@ -35,8 +35,6 @@
     inaturalist: ['credit', 'Taxa data is open; each photo and observation shows its own CC license and its person\'s name.'],
     mushroom_observer: ['credit', 'Each item shows its own CC license and credit.'],
     thingiverse: ['credit', 'Each design shows its own license; Seymour links to the design page.'],
-    sefaria: ['credit', 'Each text shows its own license (many CC).'],
-    quran_api: ['credit', 'Each translation shows its edition and translator.'],
     wikitree: ['credit', 'Public profiles only, linked and credited; nothing about living people is fetched.'],
     gbfs: ['credit', 'Each bike share operator\'s feed license, credited.'],
     mobility_db: ['credit', 'The catalog is open; each transit feed shows its agency\'s license.'],
@@ -46,9 +44,7 @@
     phzm: ['credit', 'Frostline (MIT): free, no key, no rate limit; cache answers. Derived from the PRISM Climate Group bulk files, so Seymour says "not the official USDA Plant Hardiness Zone Map" and credits PRISM at Oregon State.'],
     repology: ['terms', 'No data license is stated. At most one request a second, a custom user agent with a way to report problems, and no bulk crawling (ask for an export instead).'],
     osv: ['credit', 'Each source database has its own license, most CC-BY 4.0 (show credit). Skip Chainguard/Wolfi (CC-BY-NC-ND) and keep Ubuntu (CC-BY-SA 4.0) results separate.'],
-    aladhan: ['check', 'Free and needs no account, but its terms give no permission for any specific use. Prayer times now come from the Adhan library on the device; Aladhan stays off until Islamic Network says yes.'],
     homebrew: ['credit', 'BSD 2-Clause (homebrew-core, homebrew-cask and formulae.brew.sh): keep the Homebrew contributors copyright notice in Seymour\'s credits; cache answers.'],
-    adhan_js: ['credit', 'MIT: keep the Batoul Apps copyright notice in Seymour\'s credits.'],
     tosdr: ['share', 'ToS;DR contributions are CC BY-SA 3.0 (with an AGPL exception): show credit and keep the grades in their own file, never mixed into Seymour\'s lists.'],
     appledb: ['credit', 'MIT license (data at api.appledb.dev): keep the copyright notice in Seymour\'s credits.'],
     upc_lookup: ['terms', 'UPCitemdb free plan: no sign-up, 100 lookups a day, about one request every 10 seconds, results as-is. Open Food Facts answers first, so this is a fallback.'],
@@ -67,7 +63,7 @@
     datamuse: ['terms', 'Free up to 100,000 requests a day. From February 1, 2027 every request needs a key, and customer-facing apps are asked to describe themselves; credit Datamuse in the app\'s docs.'],
     cover_art: ['credit', 'Each image shown with credit from its source, never re-hosted.'],
   };
-  const CHECK = ['phzm', 'homebrew', 'exodus', 'passkeys_directory', 'appledb', 'tosdr', 'repology', 'coinbase_rates', 'aladhan', 'upc_lookup', 'statuspage', 'osv', 'github_releases', 'feed_relay', 'foods', 'flathub', 'fdroid'];
+  const CHECK = ['phzm', 'homebrew', 'exodus', 'passkeys_directory', 'appledb', 'tosdr', 'repology', 'coinbase_rates', 'upc_lookup', 'statuspage', 'osv', 'github_releases', 'feed_relay', 'foods', 'flathub', 'fdroid'];
   function classify(id, d) {
     if (OVERRIDE[id]) return OVERRIDE[id];
     if (CHECK.includes(id)) return ['check', 'Confirm the exact terms before this source goes live.'];

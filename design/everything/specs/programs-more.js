@@ -105,7 +105,6 @@ SEY.programs({
   lnt: { name: 'Leave No Trace', url: 'https://lnt.org/', kind: 'guide', who: 'Anyone outdoors', why: 'Seven principles for enjoying parks and trails without harming them.' },
   // ---------------------------------------------------------------- Personal and Technology
   loc_preservation: { name: 'Caring for your collections (Library of Congress)', url: 'https://www.loc.gov/preservation/care/', kind: 'guide', who: 'Anyone keeping family photos, papers and recordings', why: 'How to store, handle and digitize family keepsakes so they last.' },
-  interfaith_america: { name: 'Interfaith America', url: 'https://www.interfaithamerica.org/', kind: 'community', who: 'People of any faith or none', why: 'Resources for understanding and working across religious traditions.' },
   cppa_drop: { name: 'California DROP (Delete Request and Opt-out Platform)', url: 'https://privacy.ca.gov/drop/', kind: 'tool', who: 'California residents', why: 'One free request asks every registered data broker to delete your personal information.' },
   justdeleteme: { name: 'JustDeleteMe', url: 'https://justdeleteme.xyz/', kind: 'tool', who: 'Anyone closing old accounts', why: 'Direct links to delete accounts on hundreds of sites, rated by difficulty.' },
 });

@@ -8,6 +8,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { cleanIndustries } from './no-religion-lists.mjs';
 
 const root = path.resolve(process.argv[2] ?? '../commons');
 const sql = readFileSync(path.join(root, 'schemas/people-and-organizations/business.seed.sql'), 'utf8');
@@ -18,5 +19,5 @@ for (const line of sql.split('\n')) {
   if (m) rows.push([m[1], m[2].replace(/''/g, "'")]);
 }
 if (rows.length < 1000) throw new Error(`Only ${rows.length} industries: is that the commons business seed?`);
-writeFileSync('core/industries.json', JSON.stringify({ source: `NAICS ${source ?? ''}`.trim(), industries: rows }));
+writeFileSync('core/industries.json', JSON.stringify(cleanIndustries({ source: `NAICS ${source ?? ''}`.trim(), industries: rows })));
 console.log(`core/industries.json: ${rows.length} industries (NAICS ${source})`);
