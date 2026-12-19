@@ -10,8 +10,6 @@ done, then here.
   Education, Entertainment, Family, Finances, Food, Government, Health, Hobbies, Home, Legal,
   Local, Nature, Productivity (was Personal), Safety, Social and Technology. Fifty modules are
   new, with 162 tabs, and modules you already had gained the design's tabs.
-- **No religion anywhere**: Faith and every religious list, label and filter are gone. Legal
-  holidays stay, by their official names.
 - **Forms that fill themselves**: dropdowns come from standard lists (states, countries,
   languages, job titles, industries, subjects and more), a pick fills in what follows from it,
   and links are built from your picks (a state opens its own job board or ballot page).
