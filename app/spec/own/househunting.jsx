@@ -5,7 +5,8 @@
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { useWords } from '../../words.js';
-import { Facts, Links, Steps, help, usd } from '../Tools.jsx';
+import { Facts, Links, Nothing, Steps, help, usd } from '../Tools.jsx';
+import { monthlyPayment } from '../tool-math.js';
 
 /** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
 
@@ -52,8 +53,55 @@ function Rights() {
   );
 }
 
+// Listings side by side: what each costs a month, rent or a loan's payment plus what you add.
+/** @param {{ all: { [tab: string]: any[] } }} p */
+function Compare({ all }) {
+  useWords('househunting');
+  const listings = (all.listings ?? []).filter((l) => Number(l.Price) > 0 && l.Status !== 'Closed');
+  const [v, setV] = useState({ down: '20', rate: '', years: '30', extra: '' });
+  if (listings.length < 2) return <Nothing text={t('frame.househunting.cp.first')} />;
+  const set = (/** @type {keyof typeof v} */ k) => (/** @type {Event} */ e) => setV({ ...v, [k]: /** @type {HTMLInputElement} */ (e.currentTarget).value });
+  const rate = Number(v.rate);
+  const sale = listings.some((l) => l.ListingType === 'For Sale');
+  const monthly = (/** @type {any} */ l) => {
+    const price = Number(l.Price);
+    const extra = Number(v.extra) || 0;
+    if (l.ListingType !== 'For Sale') return price + extra;
+    if (!(rate > 0)) return null;
+    return monthlyPayment(price * (1 - Math.min(100, Math.max(0, Number(v.down) || 0)) / 100), rate, Number(v.years) || 30) + extra;
+  };
+  const rows = listings.map((l) => ({ l, m: monthly(l) })).sort((a, b) => (a.m ?? Infinity) - (b.m ?? Infinity));
+  const name = (/** @type {any} */ l) => { try { return new URL(l.ListingURL).hostname.replace(/^www\./, ''); } catch { return String(l.ListingURL ?? ''); } };
+  return (
+    <section class="fr-toolsheet" aria-labelledby="fr-cp-h">
+      <h2 class="fr-toolsheet__h" id="fr-cp-h">{t('frame.househunting.cp.h')}</h2>
+      <div class="fr-toolgrid">
+        {sale && ['down', 'rate', 'years'].map((k) => (
+          <div class="fr-formfield" key={k}>
+            <label class="fr-label" for={`fr-cp-${k}`}>{t(`frame.househunting.cp.${k}`)}</label>
+            <input id={`fr-cp-${k}`} class="fr-input fr-input--short" type="number" min="0" step="0.01" inputMode="decimal" value={v[/** @type {keyof typeof v} */ (k)]} onInput={set(/** @type {keyof typeof v} */ (k))} />
+          </div>
+        ))}
+        <div class="fr-formfield">
+          <label class="fr-label" for="fr-cp-extra">{t('frame.househunting.cp.extra')}</label>
+          <input id="fr-cp-extra" class="fr-input fr-input--short" type="number" min="0" step="1" inputMode="decimal" value={v.extra} onInput={set('extra')} />
+        </div>
+      </div>
+      <Facts rows={rows.map(({ l, m }) => [`${name(l)}${l.ListingType ? ` (${t(`frame.househunting.o.ListingType.${l.ListingType}`)})` : ''}`, m == null ? t('frame.househunting.cp.needRate') : t('frame.househunting.cp.month', { amount: usd(Math.round(m)) })])} />
+      <p class="fr-hint">{t('frame.househunting.cp.how')}</p>
+    </section>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
+  views: {
+    compare: {
+      at: 2,
+      tab: () => ({ id: 'compare', table: 'PropertyListings', query: 'spec.househunting.listings', fields: [], title: () => '', noTable: true, noImport: true, addable: false, always: true,
+        view: (_rows, all) => <Compare all={all} />, count: () => null }),
+    },
+  },
   tools: {
     afford: { Sheet: Afford, icon: 'cash', uses: [] },
     rights: { Sheet: Rights, icon: 'scale', uses: [] },

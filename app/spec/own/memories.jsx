@@ -11,7 +11,8 @@ import { say } from '../../toast.jsx';
 import { Icon } from '../../Icon.jsx';
 import { useWords } from '../../words.js';
 import { readExif } from '../../exif.js';
-import { Facts, Links, source } from '../Tools.jsx';
+import { Facts, Links, Nothing, source } from '../Tools.jsx';
+import { useQuery } from '../../library.js';
 
 /** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
 
@@ -75,9 +76,47 @@ function Import() {
   );
 }
 
+// A year from every module that keeps dates: photos and videos, books finished, wins, trips planned.
+// Counted on this device; nothing is shared.
+function Year() {
+  useWords('memories');
+  const photos = /** @type {any[]} */ (useQuery('spec.memories.photos').result.value ?? []);
+  const books = /** @type {any[]} */ (useQuery('books.list').result.value ?? []);
+  const wins = /** @type {any[]} */ (useQuery('spec.work.wins').result.value ?? []);
+  const trips = /** @type {any[]} */ (useQuery('spec.outdoors.plans').result.value ?? []);
+  const yearOf = (/** @type {unknown} */ v) => (typeof v === 'number' ? new Date(v).getFullYear() : typeof v === 'string' && /^\d{4}/.test(v) ? Number(v.slice(0, 4)) : null);
+  const years = [...new Set([...photos.map((p) => yearOf(p.CapturedAt)), ...books.map((b) => yearOf(b.FinishedDate)), ...wins.map((w) => yearOf(w.AchievedDate))].filter((y) => y != null))].sort((a, b) => Number(b) - Number(a));
+  const [pick, setPick] = useState('');
+  if (!years.length) return <Nothing text={t('frame.memories.yr.first')} />;
+  const year = Number(pick) || Number(years[0]);
+  const shots = photos.filter((p) => yearOf(p.CapturedAt) === year);
+  const read = books.filter((b) => yearOf(b.FinishedDate) === year);
+  const won = wins.filter((w) => yearOf(w.AchievedDate) === year);
+  const went = trips.filter((x) => yearOf(x.StartDate ?? x.StartAt) === year);
+  return (
+    <>
+      <div class="fr-formfield">
+        <label class="fr-label" for="fr-yr-pick">{t('frame.memories.yr.year')}</label>
+        <select id="fr-yr-pick" class="fr-input fr-input--short" value={String(year)} onChange={(e) => setPick(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>{years.map((y) => <option key={y} value={String(y)}>{y}</option>)}</select>
+      </div>
+      <Facts heading={t('frame.memories.yr.h', { year })} rows={[
+        [t('frame.memories.yr.photos'), shots.filter((p) => p.MediaType !== 'Video').length],
+        [t('frame.memories.yr.videos'), shots.filter((p) => p.MediaType === 'Video').length],
+        [t('frame.memories.yr.books'), read.length],
+        [t('frame.memories.yr.wins'), won.length],
+        went.length > 0 && [t('frame.memories.yr.trips'), went.length],
+      ]} />
+      {read.length > 0 && <><h3 class="fr-toolsheet__h">{t('frame.memories.yr.read')}</h3><ul class="fr-toollinks__list">{read.slice(0, 30).map((b) => <li key={b.key}>{b.Title}{b.Author ? ` (${b.Author})` : ''}</li>)}</ul></>}
+      {won.length > 0 && <><h3 class="fr-toolsheet__h">{t('frame.memories.yr.won')}</h3><ul class="fr-toollinks__list">{won.slice(0, 30).map((w) => <li key={w.key}>{w.Name}</li>)}</ul></>}
+      <p class="fr-hint">{t('frame.memories.yr.how')}</p>
+    </>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
   tools: {
+    year: { Sheet: Year, icon: 'calendar', uses: [] },
     import: { Sheet: Import, icon: 'image', uses: [] },
   },
 };

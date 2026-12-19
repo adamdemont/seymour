@@ -11,7 +11,7 @@ import { say } from '../../toast.jsx';
 import { Icon } from '../../Icon.jsx';
 import { useWords } from '../../words.js';
 import { Facts, Letter, Links, Nothing, Steps, help, longDate, source, today } from '../Tools.jsx';
-import { coolingOffEnds } from '../tool-math.js';
+import { CLAUSES, clauses, coolingOffEnds } from '../tool-math.js';
 
 /** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
 
@@ -92,9 +92,36 @@ function Cancel({ all }) {
   );
 }
 
+// The sentences of a pasted contract worth a second look, found on this device: renewal, cancelling,
+// fees, disputes, dates and your data. It points; it doesn't advise.
+function Read() {
+  useWords('contracts');
+  const [text, setText] = useState('');
+  const found = text.trim().length > 40 ? clauses(text) : null;
+  const total = found ? Object.values(found).reduce((s, l) => s + l.length, 0) : 0;
+  return (
+    <>
+      <div class="fr-formfield is-wide">
+        <label class="fr-label" for="fr-ct-read">{t('frame.contracts.rd.paste')}</label>
+        <textarea id="fr-ct-read" class="fr-input" rows={8} maxLength={200_000} value={text} onInput={(e) => setText(/** @type {HTMLTextAreaElement} */ (e.currentTarget).value)} />
+        <span class="fr-hint">{t('frame.contracts.rd.private')}</span>
+      </div>
+      {found && <p class="fr-hint" role="status">{t('frame.contracts.rd.found', { n: total })}</p>}
+      {found && CLAUSES.map(([k]) => found[k].length > 0 && (
+        <section key={k}>
+          <h3 class="fr-toolsheet__h">{t(`frame.contracts.rd.k.${k}`)}</h3>
+          <ul class="fr-toollinks__list">{found[k].map((s, i) => <li key={i}>{s}</li>)}</ul>
+        </section>
+      ))}
+      <p class="fr-hint">{t('frame.contracts.rd.how')}</p>
+    </>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
   tools: {
+    read: { Sheet: Read, icon: 'file-check', uses: [] },
     cancel: { Sheet: Cancel, icon: 'file', uses: ['ftc_cooling_off', 'ftc_negative_option'] },
   },
 };

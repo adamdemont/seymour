@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { benefitAt, carrierOf, coolingOffEnds, dayTotals, freeTimes, overdue, fullAgeMonths, greenButton, parseMatch, rotated, milesBetween, refillsDue, quakesNear } from './tool-math.js';
+import { benefitAt, carrierOf, coolingOffEnds, dayTotals, freeTimes, overdue, fullAgeMonths, greenButton, parseMatch, rotated, milesBetween, refillsDue, quakesNear, clauses, monthlyPayment } from './tool-math.js';
 
 test('employer matches as people write them', () => {
   assert.deepEqual(parseMatch('50% up to 6%'), { rate: 0.5, upTo: 6 });
@@ -118,4 +118,16 @@ test('milesBetween, refillsDue and quakesNear', () => {
   assert.equal(q.length, 1);
   assert.equal(q[0].near, 'Home');
   assert.equal(q[0].url, '');
+});
+
+test('clauses and monthlyPayment', () => {
+  const c = clauses('This plan renews automatically each year. You may cancel with 30 days written notice. A late fee of $25 applies. Disputes go to binding arbitration. We may share your personal information with third parties. Thanks.');
+  assert.equal(c.renew.length, 1);
+  assert.match(c.cancel[0], /cancel with 30 days/);
+  assert.equal(c.dates.length, 1);
+  assert.match(c.fees[0], /\$25/);
+  assert.match(c.disputes[0], /arbitration/);
+  assert.equal(c.data.length, 1);
+  assert.equal(Math.round(monthlyPayment(300000, 6, 30)), 1799);
+  assert.equal(monthlyPayment(1200, 0, 1), 100);
 });

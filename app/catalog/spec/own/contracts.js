@@ -3,6 +3,17 @@
 
 /** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
 export default {
+  'frame.contracts.tool.read.about': 'Paste a contract or terms of service: Seymour points out, on this device, the sentences about renewal, canceling, fees, disputes, dates and your data.',
+  'frame.contracts.rd.paste': 'Contract or terms (paste the text)',
+  'frame.contracts.rd.private': 'Read on this device only: nothing is sent or saved.',
+  'frame.contracts.rd.found': { zero: 'Nothing stood out. Read it all the same.', one: '1 sentence worth a second look.', other: '{n} sentences worth a second look.' },
+  'frame.contracts.rd.k.renew': 'Renews on its own',
+  'frame.contracts.rd.k.cancel': 'Canceling and ending it',
+  'frame.contracts.rd.k.fees': 'Fees and money',
+  'frame.contracts.rd.k.disputes': 'If there’s a dispute',
+  'frame.contracts.rd.k.dates': 'Dates and deadlines',
+  'frame.contracts.rd.k.data': 'Your information',
+  'frame.contracts.rd.how': 'This finds words, not meaning: it can miss a clause or flag a harmless one. For anything large or binding, ask a lawyer or legal aid (Legal > Matters has free help).',
   'frame.contracts.tool.cancel.about': 'Whether you can still cancel (for a sale at your home or a temporary place, the FTC Cooling-Off Rule’s three days), the renewal notice deadline, the steps and a dated letter. State automatic-renewal laws and the federal ROSCA law cover subscriptions.',
   'frame.contracts.first': 'Add a contract or subscription (Contracts tab) first.',
   'frame.contracts.which': 'Contract',

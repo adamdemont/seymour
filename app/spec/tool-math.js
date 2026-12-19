@@ -269,3 +269,32 @@ export function quakesNear(feed, places, miles) {
   }
   return out.sort((a, b) => b.at - a.at);
 }
+
+/** The kinds of clause worth a second look in a contract, each with what marks it. */
+export const CLAUSES = /** @type {const} */ ([
+  ['renew', /\b(auto(matic(ally)?)?[- ]?renew\w*|renew\w* automatically|evergreen|successive (terms|periods))\b/i],
+  ['cancel', /\b(cancel\w*|terminat\w*|notice of non-?renewal)\b/i],
+  ['fees', /(\$\s?\d[\d,]*(\.\d\d)?|\b(fee|fees|penalt\w*|late charge|interest at)\b)/i],
+  ['disputes', /\b(arbitrat\w*|class[- ]action|jury trial|waive\w*|governing law|venue)\b/i],
+  ['dates', /\b(within \d+ (business |calendar )?days|\d+ days'? (prior |written )?notice|(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2},? \d{4}|\d{1,2}\/\d{1,2}\/\d{2,4}|term of \d+ (months?|years?))\b/i],
+  ['data', /\b(personal (data|information)|third[- ]part(y|ies)|share your|sell your)\b/i],
+]);
+
+/**
+ * The sentences of a contract worth a second look, by kind (a sentence can be more than one kind).
+ * @param {string} text @returns {Record<'renew' | 'cancel' | 'fees' | 'disputes' | 'dates' | 'data', string[]>}
+ */
+export function clauses(text) {
+  const sentences = String(text).replace(/\s+/g, ' ').split(/(?<=[.;!?])\s+(?=[A-Z0-9("])/).map((s) => s.trim()).filter((s) => s.length > 3).slice(0, 4000);
+  /** @type {Record<string, string[]>} */ const out = Object.fromEntries(CLAUSES.map(([k]) => [k, []]));
+  for (const s of sentences) for (const [k, re] of CLAUSES) if (re.test(s) && out[k].length < 25) out[k].push(s.slice(0, 600));
+  return /** @type {any} */ (out);
+}
+
+/** A loan's monthly principal and interest. @param {number} amount @param {number} ratePct a year @param {number} years */
+export function monthlyPayment(amount, ratePct, years) {
+  const n = Math.round(years * 12);
+  if (!(amount > 0) || !(n > 0)) return 0;
+  const r = ratePct / 100 / 12;
+  return r > 0 ? (amount * r) / (1 - (1 + r) ** -n) : amount / n;
+}

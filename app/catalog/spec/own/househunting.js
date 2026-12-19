@@ -2,6 +2,15 @@
 
 /** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
 export default {
+  'frame.househunting.cp.first': 'Add two or more listings with their prices (Listings) to compare them.',
+  'frame.househunting.cp.h': 'What each costs a month',
+  'frame.househunting.cp.down': 'Down payment (%)',
+  'frame.househunting.cp.rate': 'Interest rate (% a year)',
+  'frame.househunting.cp.years': 'Loan years',
+  'frame.househunting.cp.extra': 'Add a month ($): utilities, insurance, taxes, HOA',
+  'frame.househunting.cp.needRate': 'Type an interest rate',
+  'frame.househunting.cp.month': '{amount} a month',
+  'frame.househunting.cp.how': 'A home for sale shows the loan’s principal and interest plus what you add; a rental shows the rent plus what you add. Cheapest first. Ask lenders for today’s rate.',
   'frame.househunting.tool.afford.about': 'A comfortable rent and a buyer’s monthly payment from your income and debts, with the CFPB’s buying guides and free housing counselors.',
   'frame.househunting.tool.rights.about': 'Your rights when you apply (fair housing, fees, screening reports) and what to do if you’re turned down.',
   'frame.househunting.af.income': 'Household income a month, before taxes',

@@ -14293,3 +14293,33 @@ test('In-depth tools (December 19): open-data tools check a mover, estimate sola
   await go.getByText('Park alerts need Seymour’s free National Park Service key', { exact: false }).waitFor();
   assert.deepEqual(errors.filter((e) => !/503/.test(e)), []);
 });
+
+test('In-depth tools (December 19): on-device tools point out contract clauses, compare listings by the month and sum up a year', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/contracts');
+  const base = page.url().replace(/\/contracts.*$/, '');
+  await page.locator('.fr-spectools__btn', { hasText: 'Plain-words summary' }).click();
+  const rd = page.getByRole('dialog', { name: 'Plain-words summary' });
+  await rd.getByLabel('Contract or terms (paste the text)').fill('This membership renews automatically every month. You may cancel with 30 days written notice. A cancellation fee of $50 applies. Disputes go to binding arbitration.');
+  await rd.getByRole('heading', { name: 'Renews on its own' }).waitFor();
+  await rd.getByRole('heading', { name: 'If there’s a dispute' }).waitFor();
+  await rd.getByRole('button', { name: 'Close' }).click();
+
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'PropertyListings', k: 'pl:1', v: { ListingURL: 'https://rent.example/one', ListingType: 'For Rent', Price: 1900, Status: 'Active', CreatedAt: now } },
+    { o: 'put', t: 'PropertyListings', k: 'pl:2', v: { ListingURL: 'https://buy.example/two', ListingType: 'For Sale', Price: 300000, Status: 'Active', CreatedAt: now } },
+    { o: 'put', t: 'Achievements', k: 'win:1', v: { Name: 'Shipped the sample project', AchievementType: 'Project', AchievedDate: '2026-06-01', RowTab: 'career.work.wins', CreatedAt: now } },
+  ]);
+  await page.goto(`${base}/househunting`);
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'Compare' }).first().click();
+  await page.getByLabel('Interest rate (% a year)').fill('6');
+  // $300,000 with 20% down at 6% for 30 years: $1,439 a month; the rental is $1,900.
+  await page.getByText('$1,439 a month').waitFor();
+  await page.getByText('$1,900 a month').waitFor();
+
+  await page.goto(`${base}/memories`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Year in review' }).click();
+  const yr = page.getByRole('dialog', { name: 'Year in review' });
+  await yr.getByText('Shipped the sample project').waitFor();
+  assert.deepEqual(errors, []);
+});
