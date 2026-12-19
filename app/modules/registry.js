@@ -69,7 +69,7 @@ const HAND = [
   { id: 'income', group: 'finances', section: 'income', private: true, commons: ['IncomeSources', 'PayStubs'] },
   { id: 'insurance', group: 'finances', section: 'insurance', private: true, commons: ['InsurancePolicies', 'InsuredPeople', 'InsuredPets', 'InsuredAssets'] },
   { id: 'investments', group: 'finances', section: 'investments', private: true, commons: ['Investments', 'Assets', 'AssetValuations', 'AccountBalances', 'SavingsGoals'] },
-  { id: 'liabilities', group: 'finances', section: 'liabilities', private: true, commons: ['Accounts', 'LoanTerms'] },
+  { id: 'liabilities', group: 'finances', section: 'liabilities', private: true, commons: ['Accounts', 'LoanDetails'] },
   { id: 'collections', group: 'hobbies', section: 'collections', commons: ['Collections', 'CollectibleItems'] },
   { id: 'products', group: 'finances', section: 'products', commons: ['Products', 'ProductPrices', 'Orders', 'OrderItems'], needs: ['storePages'] },
   { id: 'gifts', group: 'social', section: 'gifts', commons: ['Occasions', 'GiftIdeas', 'Gifts'] },

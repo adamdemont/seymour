@@ -1,5 +1,5 @@
 {
-  "commons": "1.24.0",
+  "commons": "1.28.0",
   "defaults": {
     "keys": true,
     "trash": true,
@@ -177,6 +177,23 @@
         "msTimes": true
       }
     },
+    "CareProducts": {
+      "group": "personal-care",
+      "hash": "f9dd7084b684d13f",
+      "omitted": [
+        "UserID",
+        "PersonID",
+        "BrandID"
+      ]
+    },
+    "CareRoutines": {
+      "group": "personal-care",
+      "hash": "30d2a41e957d8426",
+      "omitted": [
+        "UserID",
+        "PersonID"
+      ]
+    },
     "Categories": {
       "group": "taxonomy",
       "hash": "7f42a9106971775d",
@@ -216,6 +233,14 @@
         "msTimes": true
       }
     },
+    "CommunityGroups": {
+      "group": "local-life",
+      "hash": "7afa8485963d73ee",
+      "omitted": [
+        "UserID",
+        "OrganizationID"
+      ]
+    },
     "Contacts": {
       "group": "people",
       "hash": "a9e5071765014a87",
@@ -227,6 +252,20 @@
         "trash": true,
         "msTimes": true
       }
+    },
+    "CopingTools": {
+      "group": "health",
+      "hash": "7fc958fc388f6076",
+      "omitted": [
+        "UserID",
+        "PersonID",
+        "ContactPersonID"
+      ]
+    },
+    "CourseBooks": {
+      "group": "course-books",
+      "hash": "6f37f24f864ca276",
+      "omitted": []
     },
     "Courses": {
       "group": "education",
@@ -250,6 +289,40 @@
         "msTimes": true
       }
     },
+    "CreditDisputes": {
+      "group": "credit",
+      "hash": "c841fe22e1ba7c6b",
+      "omitted": [
+        "UserID",
+        "PersonID",
+        "CreditReportID",
+        "AccountID"
+      ]
+    },
+    "CreditFreezes": {
+      "group": "credit",
+      "hash": "c1b30ed66dd308a6",
+      "omitted": [
+        "UserID",
+        "PersonID"
+      ]
+    },
+    "CreditReports": {
+      "group": "credit",
+      "hash": "c6985b91f4d597b7",
+      "omitted": [
+        "UserID",
+        "PersonID"
+      ]
+    },
+    "CreditScores": {
+      "group": "credit",
+      "hash": "c3316857eb2f4625",
+      "omitted": [
+        "UserID",
+        "PersonID"
+      ]
+    },
     "Cuisines": {
       "group": "food",
       "hash": "6de2471b72a26024",
@@ -259,6 +332,24 @@
         "trash": true,
         "msTimes": true
       }
+    },
+    "Datasets": {
+      "group": "technology",
+      "hash": "5ae0c2d93939cb6e",
+      "omitted": [
+        "UserID",
+        "PublisherOrganizationID"
+      ]
+    },
+    "DentalTreatments": {
+      "group": "health",
+      "hash": "4fabb7ad54edff03",
+      "omitted": [
+        "UserID",
+        "PersonID",
+        "DoctorID",
+        "AppointmentID"
+      ]
     },
     "Doctors": {
       "group": "health",
@@ -371,6 +462,22 @@
         "msTimes": true
       }
     },
+    "FreeOpportunities": {
+      "group": "free-stuff",
+      "hash": "c84b068c9d0a24c2",
+      "omitted": [
+        "UserID",
+        "OrganizationID"
+      ]
+    },
+    "FreeWins": {
+      "group": "free-stuff",
+      "hash": "e419c5096a43c3c6",
+      "omitted": [
+        "UserID",
+        "TaxDocumentID"
+      ]
+    },
     "FuelLogs": {
       "group": "vehicles",
       "hash": "721236f11c46688c",
@@ -424,6 +531,16 @@
       "group": "productivity",
       "hash": "e8e597e2daf164ca",
       "omitted": []
+    },
+    "GroomingVisits": {
+      "group": "personal-care",
+      "hash": "b25febcf9ec67c57",
+      "omitted": [
+        "UserID",
+        "PersonID",
+        "EstablishmentID",
+        "StylistPersonID"
+      ]
     },
     "HardwareCategories": {
       "group": "technology",
@@ -479,6 +596,22 @@
         "UserID"
       ]
     },
+    "HistoricPlaces": {
+      "group": "local-life",
+      "hash": "3218adba1e6f64d2",
+      "omitted": [
+        "UserID",
+        "EstablishmentID"
+      ]
+    },
+    "HistoryNotes": {
+      "group": "local-life",
+      "hash": "a3dc11a092b39f45",
+      "omitted": [
+        "UserID",
+        "HistoricPlaceID"
+      ]
+    },
     "Homes": {
       "group": "home",
       "hash": "ba4ac987698ffc6d",
@@ -491,6 +624,16 @@
         "trash": true,
         "msTimes": true
       }
+    },
+    "IncomeSources": {
+      "group": "finances",
+      "hash": "de8b8b7e299d67be",
+      "omitted": [
+        "UserID",
+        "PersonID",
+        "PersonOrganizationID",
+        "DepositAccountID"
+      ]
     },
     "Industries": {
       "group": "business",
@@ -651,6 +794,22 @@
       "hash": "75871f84be8ef76d",
       "omitted": []
     },
+    "LibraryCards": {
+      "group": "libraries",
+      "hash": "f5c10f501dd44cf2",
+      "omitted": [
+        "UserID",
+        "PersonID",
+        "LibraryOrganizationID"
+      ]
+    },
+    "LibraryLoans": {
+      "group": "libraries",
+      "hash": "afabdc819bbe2fdf",
+      "omitted": [
+        "UserID"
+      ]
+    },
     "ListItems": {
       "group": "content",
       "hash": "b7c28429035676c1",
@@ -672,6 +831,29 @@
         "trash": true,
         "msTimes": true
       }
+    },
+    "LoanDetails": {
+      "group": "finances",
+      "hash": "27a4625eb97d4453",
+      "omitted": [
+        "ServicerOrganizationID"
+      ]
+    },
+    "LocalRules": {
+      "group": "local-life",
+      "hash": "210d45f6aa9cf2e7",
+      "omitted": [
+        "UserID"
+      ]
+    },
+    "LocalServices": {
+      "group": "local-life",
+      "hash": "7bd6f488b2c26442",
+      "omitted": [
+        "UserID",
+        "OrganizationID",
+        "ContactPersonID"
+      ]
     },
     "Logs": {
       "group": "core",
@@ -775,6 +957,15 @@
         "msTimes": true
       }
     },
+    "NutritionTargets": {
+      "group": "health",
+      "hash": "83e0fef2299250c8",
+      "omitted": [
+        "UserID",
+        "PersonID",
+        "NutrientID"
+      ]
+    },
     "Occasions": {
       "group": "gifts-and-mail",
       "hash": "3b77d1e2f5c26e78",
@@ -842,10 +1033,26 @@
         "msTimes": true
       }
     },
+    "PayStubs": {
+      "group": "finances",
+      "hash": "f1319eef04b0c7cb",
+      "omitted": [
+        "TransactionID"
+      ]
+    },
     "People": {
       "group": "people",
       "hash": "7bb9f7d3bbf9a7fb",
       "omitted": []
+    },
+    "Permits": {
+      "group": "local-life",
+      "hash": "4f23cce71e62a80e",
+      "omitted": [
+        "UserID",
+        "PersonID",
+        "IssuerOrganizationID"
+      ]
     },
     "PersonCertifications": {
       "group": "education",
@@ -1067,6 +1274,13 @@
       "hash": "d3d3c929c678a0e4",
       "omitted": []
     },
+    "RadioStations": {
+      "group": "entertainment",
+      "hash": "55d883502d05d5bd",
+      "omitted": [
+        "UserID"
+      ]
+    },
     "Recalls": {
       "group": "vehicles",
       "hash": "da997c478341c282",
@@ -1180,6 +1394,11 @@
         "msTimes": true
       }
     },
+    "Rights": {
+      "group": "local-life",
+      "hash": "08bb2d7fb0c55036",
+      "omitted": []
+    },
     "SavedPlaces": {
       "group": "geography",
       "hash": "886c3c50b3251737",
@@ -1258,6 +1477,13 @@
         "msTimes": true
       }
     },
+    "Sightings": {
+      "group": "nature",
+      "hash": "de34ff50ff7abd66",
+      "omitted": [
+        "UserID"
+      ]
+    },
     "Skills": {
       "group": "education",
       "hash": "0949473d51d081c5",
@@ -1304,6 +1530,13 @@
       "group": "technology",
       "hash": "e035a6a13a21ac0c",
       "omitted": []
+    },
+    "Species": {
+      "group": "nature",
+      "hash": "f36eb9746d36238c",
+      "omitted": [
+        "UserID"
+      ]
     },
     "Subjects": {
       "group": "education",
@@ -2166,6 +2399,16 @@
       "table": "GatheringGuests",
       "rule": "secret",
       "reason": "AccessNeeds holds a guest's access needs (wheelchair, quiet room): the checker reads \"acceSSNeeds\" as an SSN."
+    },
+    {
+      "table": "PayStubs",
+      "rule": "secret",
+      "reason": "SocialSecurityTax is the dollar amount withheld for Social Security (commons' own name), not a Social Security number."
+    },
+    {
+      "table": "LocalServices",
+      "rule": "secret",
+      "reason": "LicenseNumber is a contractor's public business license number (commons' own column), shown so you can look it up with the state board; never a person's ID."
     }
   ]
 }

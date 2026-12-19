@@ -206,7 +206,7 @@ export const APP_TABS = {
   'government.benefits.papers': { where: 'tab', options: { Status: ['Open', 'Doing', 'Waiting', 'Done'] } },
   'health.vision.exams': { where: 'tab' },
   'health.vision.aids': { where: 'tab' },
-  'health.recovery.meetings': { where: { GroupType: 'Support group' } },
+  'health.recovery.meetings': { where: { GroupType: 'Support Group' } },
   'health.reproductive.contraception': { where: 'tab' },
   'health.reproductive.screenings': { where: 'tab' },
   'health.access.equipment': { where: 'tab' },

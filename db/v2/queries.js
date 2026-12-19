@@ -490,12 +490,12 @@ export const QUERIES = {
         UNION ALL SELECT 'Laws', Key, Name, NULL, TrashedAt, 0 FROM Laws WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'GovernmentBodies', Key, BodyType, NULL, TrashedAt, 0 FROM GovernmentBodies WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'CopingTools', Key, Name, NULL, TrashedAt, 0 FROM CopingTools WHERE TrashedAt IS NOT NULL
-        UNION ALL SELECT 'GroomingVisits', Key, Kind, NULL, TrashedAt, 0 FROM GroomingVisits WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'GroomingVisits', Key, VisitType, NULL, TrashedAt, 0 FROM GroomingVisits WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'CareProducts', Key, Name, NULL, TrashedAt, 0 FROM CareProducts WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'CareRoutines', Key, Name, NULL, TrashedAt, 0 FROM CareRoutines WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'DentalTreatments', Key, Procedure, NULL, TrashedAt, 0 FROM DentalTreatments WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'NutritionTargets', Key, Nutrient, NULL, TrashedAt, 0 FROM NutritionTargets WHERE TrashedAt IS NOT NULL
-        UNION ALL SELECT 'LoanTerms', Key, LoanType, NULL, TrashedAt, 0 FROM LoanTerms WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'LoanDetails', Key, LoanType, NULL, TrashedAt, 0 FROM LoanDetails WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'PayStubs', Key, PayDate, NULL, TrashedAt, 0 FROM PayStubs WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'IncomeSources', Key, Name, NULL, TrashedAt, 0 FROM IncomeSources WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'FreeWins', Key, Prize, NULL, TrashedAt, 0 FROM FreeWins WHERE TrashedAt IS NOT NULL
@@ -639,7 +639,7 @@ export const QUERIES = {
         UNION ALL SELECT 8, 'CareRoutines', Key FROM CareRoutines WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'DentalTreatments', Key FROM DentalTreatments WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'NutritionTargets', Key FROM NutritionTargets WHERE TrashedAt < ?1
-        UNION ALL SELECT 8, 'LoanTerms', Key FROM LoanTerms WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'LoanDetails', Key FROM LoanDetails WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'PayStubs', Key FROM PayStubs WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'IncomeSources', Key FROM IncomeSources WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'FreeWins', Key FROM FreeWins WHERE TrashedAt < ?1
@@ -3343,7 +3343,7 @@ export const QUERIES = {
   },
   'medical.appointments': {
     sql: `SELECT a.Key AS key, a.AppointmentType, a.Status, a.ScheduledAt, a.DurationMinutes, a.Reason, a.Notes,
-        dr.Key AS DoctorID, dp.Name AS DoctorName, e.Key AS EstablishmentID, e.Name AS PlaceName, e.Address AS PlaceAddress, e.Phone AS PlacePhone,
+        dr.Key AS DoctorID, dp.Name AS DoctorName, e.Key AS EstablishmentID, e.Name AS PlaceName, e.AddressText AS PlaceAddress, e.Phone AS PlacePhone,
         ip.Key AS InsurancePolicyID, coalesce(ip.Name, io.Name) AS PolicyName
       FROM Appointments a LEFT JOIN Doctors dr ON dr.ID = a.DoctorID AND dr.TrashedAt IS NULL LEFT JOIN People dp ON dp.ID = dr.PersonID
         LEFT JOIN Establishments e ON e.ID = a.EstablishmentID AND e.TrashedAt IS NULL
@@ -3357,7 +3357,7 @@ export const QUERIES = {
   // medicines and diagnoses tied to them. A doctor's phone is their person's; a place's is its own.
   'medical.doctors': {
     sql: `SELECT d.Key AS key, p.Key AS PersonID, p.Name AS PersonName, p.Note, d.Specialty, d.NPI, d.AcceptingNewPatients,
-        e.Key AS EstablishmentID, e.Name AS PlaceName, e.Address AS PlaceAddress, coalesce(ph.Phone, e.Phone) AS Phone, ph.Phone AS OwnPhone,
+        e.Key AS EstablishmentID, e.Name AS PlaceName, e.AddressText AS PlaceAddress, coalesce(ph.Phone, e.Phone) AS Phone, ph.Phone AS OwnPhone,
         (SELECT min(a.ScheduledAt) FROM Appointments a WHERE a.DoctorID = d.ID AND a.TrashedAt IS NULL AND a.Status IN ('Scheduled', 'Rescheduled') AND a.ScheduledAt >= CAST(unixepoch('subsec') * 1000 AS INTEGER)) AS NextVisit,
         (SELECT max(a.ScheduledAt) FROM Appointments a WHERE a.DoctorID = d.ID AND a.TrashedAt IS NULL AND a.Status = 'Completed') AS LastVisit,
         (SELECT count(*) FROM PersonMedications m WHERE m.PrescribedByDoctorID = d.ID AND m.TrashedAt IS NULL AND m.Status = 'Active') AS Medicines,
@@ -3371,7 +3371,7 @@ export const QUERIES = {
     shape: 'rows',
   },
   'medical.places': {
-    sql: `SELECT f.Key AS key, e.Key AS EstablishmentID, e.Name, f.FacilityType, e.Address, e.Phone, e.WebsiteURL, f.AcceptsWalkIns, f.HasEmergencyServices,
+    sql: `SELECT f.Key AS key, e.Key AS EstablishmentID, e.Name, f.FacilityType, e.AddressText, e.Phone, e.WebsiteURL, f.AcceptsWalkIns, f.HasEmergencyServices,
         (SELECT group_concat(p.Name, ', ') FROM Doctors d JOIN People p ON p.ID = d.PersonID WHERE d.EstablishmentID = e.ID AND d.TrashedAt IS NULL) AS DoctorNames,
         (SELECT min(a.ScheduledAt) FROM Appointments a WHERE a.EstablishmentID = e.ID AND a.TrashedAt IS NULL AND a.Status IN ('Scheduled', 'Rescheduled') AND a.ScheduledAt >= CAST(unixepoch('subsec') * 1000 AS INTEGER)) AS NextVisit,
         (SELECT count(*) FROM PersonMedications m WHERE m.PharmacyEstablishmentID = e.ID AND m.TrashedAt IS NULL AND m.Status = 'Active') AS Medicines
@@ -3467,7 +3467,7 @@ export const QUERIES = {
   // Restaurants (Food, Round 2): each restaurant with its cuisine and visits (Reviews about it),
   // each visit with its restaurant, and each cuisine with its restaurants and recipes.
   'restaurants.places': {
-    sql: `SELECT e.Key AS key, e.Name, e.Address, e.Phone, e.WebsiteURL, e.PlaceKey,
+    sql: `SELECT e.Key AS key, e.Name, e.AddressText, e.Phone, e.WebsiteURL, e.PlaceKey,
         (SELECT c.Name FROM EstablishmentCuisines x JOIN Cuisines c ON c.ID = x.CuisineID WHERE x.EstablishmentID = e.ID AND x.TrashedAt IS NULL ORDER BY x.ID LIMIT 1) AS Cuisine,
         (SELECT c.Key FROM EstablishmentCuisines x JOIN Cuisines c ON c.ID = x.CuisineID WHERE x.EstablishmentID = e.ID AND x.TrashedAt IS NULL ORDER BY x.ID LIMIT 1) AS CuisineKey,
         (SELECT count(*) FROM Reviews v WHERE v.EntityType = 'Establishments' AND v.EntityKey = e.Key AND v.TrashedAt IS NULL) AS Visits,
@@ -3522,18 +3522,18 @@ export const QUERIES = {
       ), firsts AS (
         SELECT v.EntityKey AS place, min(v.ReviewedAt) AS first FROM Reviews v WHERE v.EntityType = 'Establishments' AND v.TrashedAt IS NULL GROUP BY v.EntityKey
       )
-      SELECT g.Key AS key, g.Name, g.Why, g.Area, g.DueAt, g.Status, g.Measure, g.Target, g.StartsOn, g.StartsAt, g.CompletedAt, g.CreatedAt,
+      SELECT g.Key AS key, g.Name, g.Why, g.Area, g.DueAt, g.Status, g.MeasureType, g.TargetValue, g.StartDate, g.StartsAt, g.CompletedAt, g.CreatedAt,
         coalesce(n.total, 0) AS Tasks, coalesce(n.done, 0) AS TasksDone,
         (SELECT count(*) FROM linked l WHERE l.gid = g.ID) AS Projects,
-        CASE g.Measure
+        CASE g.MeasureType
           WHEN 'Tasks' THEN coalesce(n.done, 0)
           WHEN 'Books' THEN (SELECT count(*) FROM PersonWorks pw JOIN Works w ON w.ID = pw.WorkID WHERE w.WorkType = 'Book' AND pw.PersonID IS NULL AND pw.TrashedAt IS NULL
-            AND pw.Status = 'Completed' AND pw.FinishedDate IS NOT NULL AND pw.FinishedDate >= substr(coalesce(g.StartsOn, '0000'), 1, length(pw.FinishedDate)))
+            AND pw.Status = 'Completed' AND pw.FinishedDate IS NOT NULL AND pw.FinishedDate >= substr(coalesce(g.StartDate, '0000'), 1, length(pw.FinishedDate)))
           WHEN 'Workouts' THEN (SELECT count(*) FROM Workouts x WHERE x.PersonID IS NULL AND x.TrashedAt IS NULL AND x.StartedAt >= coalesce(g.StartsAt, 0))
           WHEN 'Miles' THEN (SELECT round(coalesce(sum(x.DistanceMiles), 0), 1) FROM Workouts x WHERE x.PersonID IS NULL AND x.TrashedAt IS NULL AND x.StartedAt >= coalesce(g.StartsAt, 0))
-          WHEN 'Journal' THEN (SELECT count(DISTINCT j.EntryDate) FROM JournalEntries j WHERE j.TrashedAt IS NULL AND j.EntryDate >= coalesce(g.StartsOn, '0000'))
+          WHEN 'Journal' THEN (SELECT count(DISTINCT j.EntryDate) FROM JournalEntries j WHERE j.TrashedAt IS NULL AND j.EntryDate >= coalesce(g.StartDate, '0000'))
           WHEN 'Courses' THEN (SELECT count(*) FROM PersonCourses pc WHERE pc.PersonID IS NULL AND pc.TrashedAt IS NULL AND pc.Status = 'Completed'
-            AND coalesce(pc.CompletedDate, '9999') >= substr(coalesce(g.StartsOn, '0000'), 1, length(coalesce(pc.CompletedDate, '9999'))))
+            AND coalesce(pc.CompletedDate, '9999') >= substr(coalesce(g.StartDate, '0000'), 1, length(coalesce(pc.CompletedDate, '9999'))))
           WHEN 'Restaurants' THEN (SELECT count(*) FROM firsts f JOIN Establishments e ON e.Key = f.place AND e.TrashedAt IS NULL WHERE f.first >= coalesce(g.StartsAt, 0))
         END AS Value
       FROM Goals g LEFT JOIN counts n ON n.gid = g.ID
@@ -4878,50 +4878,50 @@ export const QUERIES = {
   },
   // Credit (Finances, Round 3).
   'credit.scores': {
-    sql: `SELECT x.Key AS key, x.Score, x.Model, x.Bureau, x.Source, x.ScoredOn, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Score, x.Model, x.Bureau, x.Source, x.ScoredDate, x.CreatedAt
       FROM CreditScores x
-      WHERE x.TrashedAt IS NULL ORDER BY x.ScoredOn DESC LIMIT 5000`,
+      WHERE x.TrashedAt IS NULL ORDER BY x.ScoredDate DESC LIMIT 5000`,
     tables: ['CreditScores'],
     bind: () => [],
     shape: 'rows',
   },
   'credit.reports': {
-    sql: `SELECT x.Key AS key, x.Bureau, x.PulledOn, x.Source, x.IssuesFound, x.NextFreeOn, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Bureau, x.PulledDate, x.Source, x.IssuesFound, x.NextFreeDate, x.CreatedAt
       FROM CreditReports x
-      WHERE x.TrashedAt IS NULL ORDER BY x.PulledOn DESC LIMIT 5000`,
+      WHERE x.TrashedAt IS NULL ORDER BY x.PulledDate DESC LIMIT 5000`,
     tables: ['CreditReports'],
     bind: () => [],
     shape: 'rows',
   },
   'credit.freezes': {
-    sql: `SELECT x.Key AS key, x.Bureau, x.Status, x.ChangedOn, x.ThawUntil, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Bureau, x.Status, x.ChangedDate, x.ThawUntil, x.Notes, x.CreatedAt
       FROM CreditFreezes x
-      WHERE x.TrashedAt IS NULL ORDER BY CASE x.Status WHEN 'Thawed' THEN 0 WHEN 'Not frozen' THEN 1 ELSE 2 END, x.Bureau LIMIT 5000`,
+      WHERE x.TrashedAt IS NULL ORDER BY CASE x.Status WHEN 'Thawed' THEN 0 WHEN 'Not Frozen' THEN 1 ELSE 2 END, x.Bureau LIMIT 5000`,
     tables: ['CreditFreezes'],
     bind: () => [],
     shape: 'rows',
   },
   'credit.disputes': {
-    sql: `SELECT x.Key AS key, x.Item, x.Bureau, x.SentOn, x.ResponseDueOn, x.Outcome, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Item, x.Bureau, x.SentDate, x.ResponseDueDate, x.Outcome, x.Notes, x.CreatedAt
       FROM CreditDisputes x
-      WHERE x.TrashedAt IS NULL ORDER BY x.Outcome <> 'Waiting', x.SentOn DESC LIMIT 5000`,
+      WHERE x.TrashedAt IS NULL ORDER BY x.Outcome <> 'Waiting', x.SentDate DESC LIMIT 5000`,
     tables: ['CreditDisputes'],
     bind: () => [],
     shape: 'rows',
   },
   // Free Stuff (Finances, Round 3).
   'freestuff.opportunities': {
-    sql: `SELECT x.Key AS key, x.Name, x.Kind, x.URL, x.Value, x.EntryFrequency, x.EndsOn, x.Eligibility, x.Status, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Name, x.OpportunityType, x.URL, x.EstimatedValue, x.EntryFrequency, x.EndDate, x.Eligibility, x.Status, x.Notes, x.CreatedAt
       FROM FreeOpportunities x
-      WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Won', 'Ended'), x.EndsOn IS NULL, x.EndsOn, x.Name COLLATE NOCASE LIMIT 5000`,
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Won', 'Ended'), x.EndDate IS NULL, x.EndDate, x.Name COLLATE NOCASE LIMIT 5000`,
     tables: ['FreeOpportunities'],
     bind: () => [],
     shape: 'rows',
   },
   'freestuff.wins': {
-    sql: `SELECT x.Key AS key, x.Prize, r_FreeOpportunityID.Key AS FreeOpportunityID, r_FreeOpportunityID.Name AS FreeOpportunityName, x.WonOn, x.Value, x.TaxFormExpected, x.ReceivedOn, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Prize, r_FreeOpportunityID.Key AS FreeOpportunityID, r_FreeOpportunityID.Name AS FreeOpportunityName, x.WonDate, x.Value, x.TaxFormExpected, x.ReceivedDate, x.CreatedAt
       FROM FreeWins x LEFT JOIN FreeOpportunities r_FreeOpportunityID ON r_FreeOpportunityID.ID = x.FreeOpportunityID
-      WHERE x.TrashedAt IS NULL ORDER BY x.WonOn DESC LIMIT 5000`,
+      WHERE x.TrashedAt IS NULL ORDER BY x.WonDate DESC LIMIT 5000`,
     tables: ['FreeWins', 'FreeOpportunities'],
     bind: () => [],
     shape: 'rows',
@@ -4942,7 +4942,7 @@ export const QUERIES = {
     shape: 'rows',
   },
   'income.stubs': {
-    sql: `SELECT x.Key AS key, r_IncomeSourceID.Key AS IncomeSourceID, r_IncomeSourceID.Name AS IncomeSourceName, x.PayDate, x.Gross, x.FederalTax, x.StateTax, x.OasdiTax, x.Medicare, x.Retirement, x.OtherDeductions, x.Net, x.Hours, x.CreatedAt
+    sql: `SELECT x.Key AS key, r_IncomeSourceID.Key AS IncomeSourceID, r_IncomeSourceID.Name AS IncomeSourceName, x.PayDate, x.PeriodStart, x.PeriodEnd, x.Gross, x.FederalIncomeTax, x.StateIncomeTax, x.LocalIncomeTax, x.SocialSecurityTax, x.MedicareTax, x.RetirementContribution, x.HealthInsurance, x.OtherDeductions, x.Net, x.Hours, x.CreatedAt
       FROM PayStubs x LEFT JOIN IncomeSources r_IncomeSourceID ON r_IncomeSourceID.ID = x.IncomeSourceID
       WHERE x.TrashedAt IS NULL ORDER BY x.PayDate DESC LIMIT 5000`,
     tables: ['PayStubs', 'IncomeSources'],
@@ -4965,10 +4965,10 @@ export const QUERIES = {
     shape: 'rows',
   },
   'liabilities.terms': {
-    sql: `SELECT x.Key AS key, r_AccountID.Key AS AccountID, r_AccountID.Name AS AccountName, x.LoanType, x.Balance, x.BalanceDate, x.MinimumPayment, x.DueDay, x.OriginalAmount, x.TermMonths, x.StartDate, x.Servicer, x.Notes, x.CreatedAt
-      FROM LoanTerms x LEFT JOIN Accounts r_AccountID ON r_AccountID.ID = x.AccountID
-      WHERE x.TrashedAt IS NULL ORDER BY x.Balance DESC LIMIT 5000`,
-    tables: ['LoanTerms', 'Accounts'],
+    sql: `SELECT x.Key AS key, r_AccountID.Key AS AccountID, r_AccountID.Name AS AccountName, x.LoanType, x.StatementBalance, x.StatementDate, x.MinimumPayment, x.PaymentDueDay, x.OriginalAmount, x.TermMonths, x.StartDate, x.PayoffDate, x.Servicer, x.Notes, x.CreatedAt
+      FROM LoanDetails x LEFT JOIN Accounts r_AccountID ON r_AccountID.ID = x.AccountID
+      WHERE x.TrashedAt IS NULL ORDER BY x.StatementBalance DESC LIMIT 5000`,
+    tables: ['LoanDetails', 'Accounts'],
     bind: () => [],
     shape: 'rows',
   },
@@ -4992,32 +4992,32 @@ export const QUERIES = {
   // Beverages (Food, Round 3).
   // Dental (Health, Round 3).
   'dental.treatments': {
-    sql: `SELECT x.Key AS key, x.Procedure, x.Tooth, x.Status, x.PlannedOn, x.DoneOn, x.Cost, x.InsurancePays, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Procedure, x.Tooth, x.Status, x.PlannedDate, x.DoneDate, x.Cost, x.InsurancePays, x.Notes, x.CreatedAt
       FROM DentalTreatments x
-      WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Done', 'Declined'), coalesce(x.PlannedOn, x.DoneOn) DESC LIMIT 5000`,
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Done', 'Declined'), coalesce(x.PlannedDate, x.DoneDate) DESC LIMIT 5000`,
     tables: ['DentalTreatments'],
     bind: () => [],
     shape: 'rows',
   },
   // Hygiene (Health, Round 3).
   'hygiene.routines': {
-    sql: `SELECT x.Key AS key, x.Name, x.TimeOfDay, x.Steps, x.LastDoneOn, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Name, x.Schedule, x.Steps, x.LastDoneDate, x.Notes, x.CreatedAt
       FROM CareRoutines x
-      WHERE x.TrashedAt IS NULL ORDER BY CASE x.TimeOfDay WHEN 'Morning' THEN 0 WHEN 'Evening' THEN 1 WHEN 'Daily' THEN 2 WHEN 'Weekly' THEN 3 WHEN 'Monthly' THEN 4 ELSE 5 END, x.Name COLLATE NOCASE LIMIT 5000`,
+      WHERE x.TrashedAt IS NULL ORDER BY CASE x.Schedule WHEN 'Morning' THEN 0 WHEN 'Evening' THEN 1 WHEN 'Daily' THEN 2 WHEN 'Weekly' THEN 3 WHEN 'Monthly' THEN 4 ELSE 5 END, x.Name COLLATE NOCASE LIMIT 5000`,
     tables: ['CareRoutines'],
     bind: () => [],
     shape: 'rows',
   },
   'hygiene.products': {
-    sql: `SELECT x.Key AS key, x.Name, x.Kind, x.Brand, x.OpenedOn, x.ReplaceOn, x.Price, x.Store, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Name, x.ProductType, x.BrandName, x.OpenedDate, x.ReplaceDate, x.Price, x.StoreName, x.Notes, x.CreatedAt
       FROM CareProducts x
-      WHERE x.TrashedAt IS NULL ORDER BY x.ReplaceOn IS NULL, x.ReplaceOn, x.Name COLLATE NOCASE LIMIT 5000`,
+      WHERE x.TrashedAt IS NULL ORDER BY x.ReplaceDate IS NULL, x.ReplaceDate, x.Name COLLATE NOCASE LIMIT 5000`,
     tables: ['CareProducts'],
     bind: () => [],
     shape: 'rows',
   },
   'hygiene.visits': {
-    sql: `SELECT x.Key AS key, x.Kind, x.Place, x.VisitAt, x.Cost, x.Tip, x.EveryWeeks, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.VisitType, x.PlaceName, x.VisitAt, x.Cost, x.Tip, x.RepeatEveryWeeks, x.Notes, x.CreatedAt
       FROM GroomingVisits x
       WHERE x.TrashedAt IS NULL ORDER BY x.VisitAt DESC LIMIT 5000`,
     tables: ['GroomingVisits'],
@@ -5026,9 +5026,9 @@ export const QUERIES = {
   },
   // Mental (Health, Round 3).
   'mental.coping': {
-    sql: `SELECT x.Key AS key, x.Name, x.Kind, x.Steps, x.Helps, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Name, x.ToolType, x.Steps, x.HelpfulRating, x.CreatedAt
       FROM CopingTools x
-      WHERE x.TrashedAt IS NULL ORDER BY CASE x.Kind WHEN 'Warning sign' THEN 0 WHEN 'Calming' THEN 1 WHEN 'Movement' THEN 2 WHEN 'Grounding' THEN 3 WHEN 'Distraction' THEN 4 WHEN 'Safe place' THEN 5 WHEN 'Reach out' THEN 6 WHEN 'Professional' THEN 7 ELSE 8 END, x.Helps DESC LIMIT 5000`,
+      WHERE x.TrashedAt IS NULL ORDER BY CASE x.ToolType WHEN 'Warning Sign' THEN 0 WHEN 'Calming' THEN 1 WHEN 'Movement' THEN 2 WHEN 'Grounding' THEN 3 WHEN 'Distraction' THEN 4 WHEN 'Safe Place' THEN 5 WHEN 'Reach Out' THEN 6 WHEN 'Professional' THEN 7 ELSE 8 END, x.HelpfulRating DESC LIMIT 5000`,
     tables: ['CopingTools'],
     bind: () => [],
     shape: 'rows',
@@ -5122,7 +5122,7 @@ export const QUERIES = {
     shape: 'rows',
   },
   'knowledge.cards': {
-    sql: `SELECT x.Key AS key, x.Name, x.CardLastFour, x.PlaceName, x.ExpiresOn, x.Lends, x.WebsiteURL, x.CatalogURL, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Name, x.CardLastFour, x.PlaceName, x.ExpiresDate, x.Lends, x.WebsiteURL, x.CatalogURL, x.Notes, x.CreatedAt
       FROM LibraryCards x
       WHERE x.TrashedAt IS NULL ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
     tables: ['LibraryCards'],
@@ -5130,15 +5130,15 @@ export const QUERIES = {
     shape: 'rows',
   },
   'knowledge.loans': {
-    sql: `SELECT x.Key AS key, x.Title, r_LibraryCardID.Key AS LibraryCardID, r_LibraryCardID.Name AS LibraryCardName, x.Format, x.Status, x.BorrowedOn, x.DueOn, x.Renewals, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Title, r_LibraryCardID.Key AS LibraryCardID, r_LibraryCardID.Name AS LibraryCardName, x.Format, x.Status, x.BorrowedDate, x.DueDate, x.ReturnedDate, x.Renewals, x.Notes, x.CreatedAt
       FROM LibraryLoans x LEFT JOIN LibraryCards r_LibraryCardID ON r_LibraryCardID.ID = x.LibraryCardID
-      WHERE x.TrashedAt IS NULL ORDER BY x.Status = 'Returned', x.DueOn IS NULL, x.DueOn LIMIT 5000`,
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status = 'Returned', x.DueDate IS NULL, x.DueDate LIMIT 5000`,
     tables: ['LibraryLoans', 'LibraryCards'],
     bind: () => [],
     shape: 'rows',
   },
   'knowledge.datasets': {
-    sql: `SELECT x.Key AS key, x.Name, x.Publisher, x.Topic, x.Format, x.UpdateFrequency, x.License, x.DataURL, x.LastCheckedOn, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Name, x.PublisherName, x.Topic, x.Format, x.UpdateFrequency, x.License, x.DataURL, x.LastCheckedDate, x.Notes, x.CreatedAt
       FROM Datasets x
       WHERE x.TrashedAt IS NULL ORDER BY x.Topic, x.Name COLLATE NOCASE LIMIT 5000`,
     tables: ['Datasets'],
@@ -5268,7 +5268,7 @@ export const QUERIES = {
   },
   // Regulations (Local, Round 3).
   'regulations.rules': {
-    sql: `SELECT x.Key AS key, x.Name, x.Topic, x.Level, x.PlaceName, x.Summary, x.Penalty, x.SourceURL, x.CheckedOn, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Name, x.Topic, x.Level, x.PlaceName, x.Summary, x.Penalty, x.SourceURL, x.CheckedDate, x.CreatedAt
       FROM LocalRules x
       WHERE x.TrashedAt IS NULL ORDER BY x.Topic, x.Name COLLATE NOCASE LIMIT 5000`,
     tables: ['LocalRules'],
@@ -5276,16 +5276,16 @@ export const QUERIES = {
     shape: 'rows',
   },
   'regulations.permits': {
-    sql: `SELECT x.Key AS key, x.Name, x.PermitType, x.Issuer, x.PermitNumber, x.Status, x.AppliedOn, x.ExpiresOn, x.Fee, x.InfoURL, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Name, x.PermitType, x.Issuer, x.PermitNumber, x.Status, x.AppliedDate, x.IssuedDate, x.ExpiresDate, x.Fee, x.InfoURL, x.Notes, x.CreatedAt
       FROM Permits x
-      WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Expired', 'Denied'), x.ExpiresOn IS NULL, x.ExpiresOn LIMIT 5000`,
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Expired', 'Denied'), x.ExpiresDate IS NULL, x.ExpiresDate LIMIT 5000`,
     tables: ['Permits'],
     bind: () => [],
     shape: 'rows',
   },
   // Locals (Local, Round 3).
   'locals.services': {
-    sql: `SELECT x.Key AS key, x.Name, x.ServiceType, x.ContactName, x.Phone, x.WebsiteURL, x.PlaceName, x.LastUsedOn, x.Rating, x.LicenseChecked, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Name, x.ServiceType, x.ContactName, x.Phone, x.WebsiteURL, x.PlaceName, x.LastUsedDate, x.Rating, x.LicenseChecked, x.LicenseNumber, x.Notes, x.CreatedAt
       FROM LocalServices x
       WHERE x.TrashedAt IS NULL ORDER BY x.ServiceType, x.Rating DESC, x.Name COLLATE NOCASE LIMIT 5000`,
     tables: ['LocalServices'],
@@ -5293,7 +5293,7 @@ export const QUERIES = {
     shape: 'rows',
   },
   'locals.groups': {
-    sql: `SELECT x.Key AS key, x.Name, x.GroupType, x.PlaceName, x.MeetsWhen, x.Phone, x.WebsiteURL, x.IsMember, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Name, x.GroupType, x.PlaceName, x.MeetingSchedule, x.Phone, x.WebsiteURL, x.IsMember, x.Notes, x.CreatedAt
       FROM CommunityGroups x
       WHERE x.TrashedAt IS NULL ORDER BY x.IsMember DESC, x.Name COLLATE NOCASE LIMIT 5000`,
     tables: ['CommunityGroups'],
@@ -5302,7 +5302,7 @@ export const QUERIES = {
   },
   // History (Local, Round 3).
   'heritage.places': {
-    sql: `SELECT x.Key AS key, x.Name, x.SiteType, x.PlaceName, x.Period, x.RegisterNumber, x.Status, x.VisitedDate, x.WebsiteURL, x.Story, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.Name, x.SiteType, x.PlaceName, x.Period, x.NRHPReferenceNumber, x.Status, x.VisitedDate, x.WebsiteURL, x.Story, x.CreatedAt
       FROM HistoricPlaces x
       WHERE x.TrashedAt IS NULL ORDER BY x.Status = 'Visited', x.Name COLLATE NOCASE LIMIT 5000`,
     tables: ['HistoricPlaces'],
@@ -5336,7 +5336,7 @@ export const QUERIES = {
   },
   // Fauna (Nature, Round 3).
   'fauna.species': {
-    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.Conservation, x.Hazard, x.ListStatus, x.INatTaxonID, x.InfoURL, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.ConservationStatus, x.Hazard, x.ListStatus, x.INaturalistTaxonID, x.InfoURL, x.Notes, x.CreatedAt
       FROM Species x
       WHERE x.TrashedAt IS NULL AND (x.Kingdom = 'Animalia') ORDER BY x.ListStatus = 'Seen', x.CommonName COLLATE NOCASE LIMIT 5000`,
     tables: ['Species'],
@@ -5344,7 +5344,7 @@ export const QUERIES = {
     shape: 'rows',
   },
   'fauna.sightings': {
-    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.HowMany, x.ObservationURL, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.Count, x.ObservationURL, x.Notes, x.CreatedAt
       FROM Sightings x LEFT JOIN Species r_SpeciesID ON r_SpeciesID.ID = x.SpeciesID
       WHERE x.TrashedAt IS NULL AND (r_SpeciesID.Kingdom = 'Animalia') ORDER BY x.SeenAt DESC LIMIT 5000`,
     tables: ['Sightings', 'Species'],
@@ -5359,7 +5359,7 @@ export const QUERIES = {
   },
   // Flora (Nature, Round 3).
   'flora.species': {
-    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.Conservation, x.Hazard, x.ListStatus, x.INatTaxonID, x.InfoURL, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.ConservationStatus, x.Hazard, x.ListStatus, x.INaturalistTaxonID, x.InfoURL, x.Notes, x.CreatedAt
       FROM Species x
       WHERE x.TrashedAt IS NULL AND (x.Kingdom = 'Plantae') ORDER BY x.ListStatus = 'Seen', x.CommonName COLLATE NOCASE LIMIT 5000`,
     tables: ['Species'],
@@ -5367,7 +5367,7 @@ export const QUERIES = {
     shape: 'rows',
   },
   'flora.sightings': {
-    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.HowMany, x.ObservationURL, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.Count, x.ObservationURL, x.Notes, x.CreatedAt
       FROM Sightings x LEFT JOIN Species r_SpeciesID ON r_SpeciesID.ID = x.SpeciesID
       WHERE x.TrashedAt IS NULL AND (r_SpeciesID.Kingdom = 'Plantae') ORDER BY x.SeenAt DESC LIMIT 5000`,
     tables: ['Sightings', 'Species'],
@@ -5376,7 +5376,7 @@ export const QUERIES = {
   },
   // Fungi (Nature, Round 3).
   'fungi.species': {
-    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.Conservation, x.Hazard, x.ListStatus, x.INatTaxonID, x.InfoURL, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.ConservationStatus, x.Hazard, x.ListStatus, x.INaturalistTaxonID, x.InfoURL, x.Notes, x.CreatedAt
       FROM Species x
       WHERE x.TrashedAt IS NULL AND (x.Kingdom = 'Fungi') ORDER BY x.ListStatus = 'Seen', x.CommonName COLLATE NOCASE LIMIT 5000`,
     tables: ['Species'],
@@ -5384,7 +5384,7 @@ export const QUERIES = {
     shape: 'rows',
   },
   'fungi.sightings': {
-    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.HowMany, x.ObservationURL, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.Count, x.ObservationURL, x.Notes, x.CreatedAt
       FROM Sightings x LEFT JOIN Species r_SpeciesID ON r_SpeciesID.ID = x.SpeciesID
       WHERE x.TrashedAt IS NULL AND (r_SpeciesID.Kingdom = 'Fungi') ORDER BY x.SeenAt DESC LIMIT 5000`,
     tables: ['Sightings', 'Species'],
@@ -5393,7 +5393,7 @@ export const QUERIES = {
   },
   // Microbes (Nature, Round 3).
   'microbes.species': {
-    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.Conservation, x.Hazard, x.ListStatus, x.INatTaxonID, x.InfoURL, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.ConservationStatus, x.Hazard, x.ListStatus, x.INaturalistTaxonID, x.InfoURL, x.Notes, x.CreatedAt
       FROM Species x
       WHERE x.TrashedAt IS NULL AND (x.Kingdom IN ('Chromista', 'Protozoa', 'Bacteria')) ORDER BY x.ListStatus = 'Seen', x.CommonName COLLATE NOCASE LIMIT 5000`,
     tables: ['Species'],
@@ -5401,7 +5401,7 @@ export const QUERIES = {
     shape: 'rows',
   },
   'microbes.sightings': {
-    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.HowMany, x.ObservationURL, x.Notes, x.CreatedAt
+    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.Count, x.ObservationURL, x.Notes, x.CreatedAt
       FROM Sightings x LEFT JOIN Species r_SpeciesID ON r_SpeciesID.ID = x.SpeciesID
       WHERE x.TrashedAt IS NULL AND (r_SpeciesID.Kingdom IN ('Chromista', 'Protozoa', 'Bacteria')) ORDER BY x.SeenAt DESC LIMIT 5000`,
     tables: ['Sightings', 'Species'],

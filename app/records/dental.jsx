@@ -54,18 +54,18 @@ export const DENTAL = {
     },
     {
       id: 'treatments', table: 'DentalTreatments', query: 'dental.treatments', icon: 'file-check',
-      fields: [{ col: 'Procedure', words: true }, { col: 'Tooth', hint: true }, { col: 'Status', words: true }, { col: 'PlannedOn' }, { col: 'DoneOn' }, { col: 'Cost' }, { col: 'InsurancePays', hint: true }, { col: 'Notes', wide: true, table: false }],
+      fields: [{ col: 'Procedure', words: true }, { col: 'Tooth', hint: true }, { col: 'Status', words: true }, { col: 'PlannedDate' }, { col: 'DoneDate' }, { col: 'Cost' }, { col: 'InsurancePays', hint: true }, { col: 'Notes', wide: true, table: false }],
       defaults: () => ({ Procedure: 'Filling', Status: 'Planned' }),
       title: (r) => (r.Procedure ? t(`frame.dental.o.Procedure.${r.Procedure}`) : ''),
       badges: (r) => [r.Status && { text: t(`frame.dental.o.Status.${r.Status}`), tone: (/** @type {Record<string, any>} */ ({ 'Planned': 'going', 'Scheduled': 'going', 'Done': 'ok', 'Declined': null }))[r.Status] }],
-      meta: (r) => [r.Tooth, (r.PlannedOn ? day(r.PlannedOn) : null), (r.DoneOn ? day(r.DoneOn) : null), (r.Cost != null ? t('frame.dental.m.Cost', { v: dollars(r.Cost) }) : null), (r.InsurancePays != null ? t('frame.dental.m.InsurancePays', { v: dollars(r.InsurancePays) }) : null)],
+      meta: (r) => [r.Tooth, (r.PlannedDate ? day(r.PlannedDate) : null), (r.DoneDate ? day(r.DoneDate) : null), (r.Cost != null ? t('frame.dental.m.Cost', { v: dollars(r.Cost) }) : null), (r.InsurancePays != null ? t('frame.dental.m.InsurancePays', { v: dollars(r.InsurancePays) }) : null)],
       text: (r) => r.Notes,
       chips: [{ id: 'open', test: (r) => r.Status === 'Planned' || r.Status === 'Scheduled' }, { id: 'all', test: (r) => true }],
       actions: [{
         id: 'done', icon: 'done', label: 'frame.dental.act.done', when: (r) => r.Status === 'Planned' || r.Status === 'Scheduled',
-        run: (r) => [{ o: 'set', t: 'DentalTreatments', k: r.key, v: { Status: 'Done', DoneOn: today() } }],
+        run: (r) => [{ o: 'set', t: 'DentalTreatments', k: r.key, v: { Status: 'Done', DoneDate: today() } }],
         said: (r) => t('frame.dental.act.doneSaid', { name: (r.Procedure ? t(`frame.dental.o.Procedure.${r.Procedure}`) : '') }),
-        undo: (r) => [{ o: 'set', t: 'DentalTreatments', k: r.key, v: { Status: r.Status, DoneOn: r.DoneOn } }],
+        undo: (r) => [{ o: 'set', t: 'DentalTreatments', k: r.key, v: { Status: r.Status, DoneDate: r.DoneDate } }],
       }],
     },
     {

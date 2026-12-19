@@ -152,8 +152,8 @@ export const TABLES = {
   } },
   Establishments: { name: 'Name', fields: {
     OrganizationID: R('Organizations', { required: true }), Name: T(200, { required: true }),
-    EstablishmentType: C(['Office', 'Store', 'Restaurant', 'Warehouse', 'Factory', 'Medical Facility', 'Gym', 'Government Office', 'Venue', 'Lodging', 'Airport', 'School', 'Other'], { required: true }),
-    Phone: T(40), WebsiteURL: U, PlaceKey: T(200), Address: T(300),
+    EstablishmentType: C(["Office", "Store", "Restaurant", "Warehouse", "Factory", "Medical Facility", "Gym", "Government Office", "Venue", "Lodging", "Airport", "School", "Other", "Cinema", "Drive-in", "Comedy Club", "Theater", "Concert Hall", "Amphitheater", "Arena", "Stadium", "Bar or Club", "Museum", "Art Museum", "History Museum", "Science Center", "Natural History Museum", "Children's Museum", "Historic Site", "Zoo or Aquarium", "Botanical Garden", "Planetarium", "Park", "State Park", "National Park", "Beach", "Trail", "Theme Park", "Landmark", "Library", "Community Center", "Digital store", "Free e-books", "Free audiobooks", "Online", "Café", "Fast food", "Food truck", "Bakery", "Bar", "Brewery", "Farmers market", "Food hall", "Supermarket", "Discount grocer", "Ethnic market", "Co-op", "Convenience", "Food pantry", "Winery", "Distillery", "Cidery", "Coffee roaster", "Tea shop", "Metro park", "Garden", "Dark-sky place"], { required: true }),
+    Phone: T(40), WebsiteURL: U, PlaceKey: T(200), AddressText: T(300),
   } },
   MedicalFacilities: { name: 'FacilityType', fields: {
     EstablishmentID: R('Establishments', { required: true }), FacilityType: C(['Clinic', 'Hospital', 'Urgent Care', 'Pharmacy', 'Laboratory', 'Imaging Center', 'Dental Office', 'Eye Care', 'Veterinary Clinic', 'Other'], { required: true }),
@@ -225,9 +225,9 @@ export const TABLES = {
   } },
   // Goals (Planning, Round 2): Seymour's own Goals, counting their projects' tasks or what other modules keep.
   Goals: { name: 'Name', fields: {
-    Name: T(200, { required: true }), Why: L(2000), Area: T(60), DueAt: DT, Status: C(['Active', 'Paused', 'Done'], { required: true }),
-    Measure: C(['Tasks', 'Books', 'Workouts', 'Miles', 'Journal', 'Courses', 'Restaurants'], { required: true }), Target: N(0, 10000000),
-    StartsOn: D, StartsAt: DT, CompletedAt: DT,
+    Name: T(200, { required: true }), Why: L(2000), Area: T(60), DueAt: DT, Status: C(["Active", "Paused", "Done"], { required: true }),
+    MeasureType: C(["Tasks", "Books", "Workouts", "Miles", "Journal", "Courses", "Restaurants", "Hours", "Amount", "Other"], { required: true }), TargetValue: N(0, 10000000),
+    StartDate: D, StartsAt: DT, CompletedAt: DT,
   } },
   // Cuisines (Food, Round 2): shared by Restaurants and Recipes.
   Cuisines: { name: 'Name', fields: { Name: T(80, { required: true }) } },
@@ -335,49 +335,49 @@ export const TABLES = {
     Status: C(['Scheduled', 'Delayed', 'Departed', 'Arrived', 'Cancelled']), // (its API's spelling)
   } },
   CreditScores: { name: 'Score', fields: {
-    Score: { ...W(250, 900), required: true }, Model: C(["FICO 8", "FICO 9", "FICO 10", "FICO Bankcard", "FICO Auto", "VantageScore 3", "VantageScore 4", "Other"]), Bureau: C(["Equifax", "Experian", "TransUnion"]), Source: T(120), ScoredOn: { ...D, required: true },
+    Score: { ...W(250, 900), required: true }, Model: C(["FICO 8", "FICO 9", "FICO 10", "FICO Bankcard", "FICO Auto", "VantageScore 3", "VantageScore 4", "Other", "FICO 10T"]), Bureau: C(["Equifax", "Experian", "TransUnion"]), Source: T(120), ScoredDate: { ...D, required: true },
   } },
   CreditReports: { name: 'Bureau', fields: {
-    Bureau: C(["Equifax", "Experian", "TransUnion", "ChexSystems", "NCTUE", "Innovis"], { required: true }), PulledOn: { ...D, required: true }, Source: T(120), IssuesFound: L(2000), NextFreeOn: D,
+    Bureau: C(["Equifax", "Experian", "TransUnion", "ChexSystems", "NCTUE", "Innovis", "Tenant screening", "Employment screening"], { required: true }), PulledDate: { ...D, required: true }, Source: T(120), IssuesFound: L(2000), NextFreeDate: D,
   } },
   CreditFreezes: { name: 'Bureau', fields: {
-    Bureau: C(["Equifax", "Experian", "TransUnion", "ChexSystems", "NCTUE", "Innovis"], { required: true }), Status: C(["Frozen", "Thawed", "Not frozen"], { required: true }), ChangedOn: D, ThawUntil: D, Notes: L(1000),
+    Bureau: C(["Equifax", "Experian", "TransUnion", "ChexSystems", "NCTUE", "Innovis"], { required: true }), Status: C(["Frozen", "Thawed", "Not Frozen", "Fraud alert"], { required: true }), ChangedDate: D, ThawUntil: D, Notes: L(1000),
   } },
   CreditDisputes: { name: 'Item', fields: {
-    Item: T(200, { required: true }), Bureau: C(["Equifax", "Experian", "TransUnion", "ChexSystems", "NCTUE", "Innovis"]), SentOn: { ...D, required: true }, ResponseDueOn: D, Outcome: C(["Waiting", "Fixed", "Verified", "Removed", "Escalated"], { required: true }), Notes: L(2000),
+    Item: T(200, { required: true }), Bureau: C(["Equifax", "Experian", "TransUnion", "ChexSystems", "NCTUE", "Innovis"]), SentDate: { ...D, required: true }, ResponseDueDate: D, Outcome: C(["Waiting", "Fixed", "Verified", "Removed", "Escalated"], { required: true }), Notes: L(2000),
   } },
   FreeOpportunities: { name: 'Name', fields: {
-    Name: T(200, { required: true }), Kind: C(['Money owed', 'Settlement', 'Program', 'Giveaway', 'Sweepstakes', 'Contest', 'Sample', 'Rebate', 'Birthday', 'Other'], { required: true }), URL: U, Value: M, EntryFrequency: C(['Once', 'Daily', 'Weekly', 'Monthly']), EndsOn: D, Eligibility: T(300), Status: C(['Found', 'Entering', 'Claimed', 'Won', 'Ended'], { required: true }), Notes: L(2000),
+    Name: T(200, { required: true }), OpportunityType: C(["Money Owed", "Settlement", "Program", "Giveaway", "Sweepstakes", "Contest", "Sample", "Rebate", "Birthday", "Other", "Refund", "Savings bond", "Old retirement account", "Free day"], { required: true }), URL: U, EstimatedValue: M, EntryFrequency: C(['Once', 'Daily', 'Weekly', 'Monthly']), EndDate: D, Eligibility: T(300), Status: C(['Found', 'Entering', 'Claimed', 'Won', 'Ended'], { required: true }), Notes: L(2000),
   } },
   FreeWins: { name: 'Prize', fields: {
-    Prize: T(200, { required: true }), FreeOpportunityID: R('FreeOpportunities'), WonOn: { ...D, required: true }, Value: M, TaxFormExpected: C(['None', '1099-MISC', 'W-2G']), ReceivedOn: D,
+    Prize: T(200, { required: true }), FreeOpportunityID: R('FreeOpportunities'), WonDate: { ...D, required: true }, Value: M, TaxFormExpected: C(['None', '1099-MISC', 'W-2G']), ReceivedDate: D,
   } },
   IncomeSources: { name: 'Name', fields: {
-    Name: T(200, { required: true }), IncomeType: C(['Job', 'Self-employment', 'Gig', 'Benefits', 'Pension', 'Rental', 'Interest', 'Dividends', 'Child support', 'Other'], { required: true }), ExpectedAmount: M, Frequency: C(['Weekly', 'Biweekly', 'Semimonthly', 'Monthly', 'Quarterly', 'Yearly', 'Irregular']), StartDate: P, EndDate: P, TaxForm: C(['W-2', '1099-NEC', '1099-K', '1099-INT', '1099-DIV', 'SSA-1099', '1099-R', 'None']), Notes: L(2000),
+    Name: T(200, { required: true }), IncomeType: C(["Job", "Self-employment", "Gig", "Benefits", "Pension", "Rental", "Interest", "Dividends", "Child Support", "Other", "Alimony"], { required: true }), ExpectedAmount: M, Frequency: C(["Weekly", "Biweekly", "Semimonthly", "Monthly", "Quarterly", "Annually", "Irregular"]), StartDate: P, EndDate: P, TaxForm: C(["W-2", "1099-NEC", "1099-K", "1099-INT", "1099-DIV", "SSA-1099", "1099-R", "None", "1099-MISC"]), Notes: L(2000),
   } },
   PayStubs: { name: 'PayDate', fields: {
-    IncomeSourceID: R('IncomeSources', { required: true }), PayDate: { ...D, required: true }, Gross: { ...M, required: true }, FederalTax: M, StateTax: M, OasdiTax: M, Medicare: M, Retirement: M, OtherDeductions: M, Net: { ...M, required: true }, Hours: N(0, 400),
+    IncomeSourceID: R('IncomeSources', { required: true }), PayDate: { ...D, required: true }, PeriodStart: D, PeriodEnd: D, Gross: { ...M, required: true }, FederalIncomeTax: M, StateIncomeTax: M, LocalIncomeTax: M, SocialSecurityTax: M, MedicareTax: M, RetirementContribution: M, HealthInsurance: M, OtherDeductions: M, Net: { ...M, required: true }, Hours: N(0, 400),
   } },
-  LoanTerms: { name: 'LoanType', fields: {
-    AccountID: R('Accounts', { required: true }), LoanType: C(['Mortgage', 'Auto', 'Student', 'Personal', 'Medical', 'Credit card', 'Buy now, pay later', 'Other'], { required: true }), Balance: { ...M, required: true }, BalanceDate: D, MinimumPayment: M, DueDay: W(1, 31), OriginalAmount: M, TermMonths: W(1, 480), StartDate: P, Servicer: T(120), Notes: L(2000),
+  LoanDetails: { name: 'LoanType', fields: {
+    AccountID: R('Accounts', { required: true }), LoanType: C(["Mortgage", "Auto", "Student", "Personal", "Medical", "Credit Card", "Buy Now Pay Later", "Home Equity", "Other"], { required: true }), StatementBalance: { ...M, required: true }, StatementDate: D, MinimumPayment: M, PaymentDueDay: W(1, 31), OriginalAmount: M, TermMonths: W(1, 480), StartDate: P, PayoffDate: D, Servicer: T(120), Notes: L(2000),
   } },
   NutritionTargets: { name: 'Nutrient', fields: {
     Nutrient: C(['Calories', 'Protein', 'Carbohydrates', 'Fat', 'Fiber', 'Sugar', 'Sodium'], { required: true }), Direction: C(['At least', 'At most', 'About'], { required: true }), Amount: { ...N(0, 100000), required: true }, Notes: L(1000),
   } },
   DentalTreatments: { name: 'Procedure', fields: {
-    Procedure: C(['Cleaning', 'Filling', 'Crown', 'Root canal', 'Extraction', 'Implant', 'Bridge', 'Dentures', 'Braces', 'Aligners', 'Night guard', 'Whitening', 'X-rays', 'Deep cleaning', 'Other'], { required: true }), Tooth: T(60), Status: C(['Planned', 'Scheduled', 'Done', 'Declined'], { required: true }), PlannedOn: D, DoneOn: D, Cost: M, InsurancePays: M, Notes: L(2000),
+    Procedure: C(["Cleaning", "Filling", "Crown", "Root Canal", "Extraction", "Implant", "Bridge", "Dentures", "Braces", "Aligners", "Night Guard", "Whitening", "X-rays", "Deep Cleaning", "Other"], { required: true }), Tooth: T(60), Status: C(['Planned', 'Scheduled', 'Done', 'Declined'], { required: true }), PlannedDate: D, DoneDate: D, Cost: M, InsurancePays: M, Notes: L(2000),
   } },
   CareRoutines: { name: 'Name', fields: {
-    Name: T(200, { required: true }), TimeOfDay: C(['Morning', 'Evening', 'Daily', 'Weekly', 'Monthly', 'As needed'], { required: true }), Steps: L(2000), LastDoneOn: D, Notes: L(1000),
+    Name: T(200, { required: true }), Schedule: C(["Morning", "Evening", "Daily", "Weekly", "Monthly", "As Needed"], { required: true }), Steps: L(2000), LastDoneDate: D, Notes: L(1000),
   } },
   CareProducts: { name: 'Name', fields: {
-    Name: T(200, { required: true }), Kind: C(['Toothpaste', 'Toothbrush', 'Floss', 'Mouthwash', 'Shampoo', 'Conditioner', 'Soap', 'Body wash', 'Deodorant', 'Lotion', 'Sunscreen', 'Skin care', 'Razor', 'Hair care', 'Nail care', 'Makeup', 'Other'], { required: true }), Brand: T(120), OpenedOn: D, ReplaceOn: D, Price: M, Store: T(120), Notes: L(1000),
+    Name: T(200, { required: true }), ProductType: C(["Toothpaste", "Toothbrush", "Floss", "Mouthwash", "Shampoo", "Conditioner", "Soap", "Body Wash", "Deodorant", "Lotion", "Sunscreen", "Skin Care", "Razor", "Hair Care", "Nail Care", "Makeup", "Other"], { required: true }), BrandName: T(120), OpenedDate: D, ReplaceDate: D, Price: M, StoreName: T(120), Notes: L(1000),
   } },
-  GroomingVisits: { name: 'Kind', fields: {
-    Kind: C(['Haircut', 'Barber', 'Color', 'Nails', 'Brows', 'Waxing', 'Massage', 'Facial', 'Other'], { required: true }), Place: T(200), VisitAt: { ...DT, required: true }, Cost: M, Tip: M, EveryWeeks: W(1, 52), Notes: L(1000),
+  GroomingVisits: { name: 'VisitType', fields: {
+    VisitType: C(['Haircut', 'Barber', 'Color', 'Nails', 'Brows', 'Waxing', 'Massage', 'Facial', 'Other'], { required: true }), PlaceName: T(200), VisitAt: { ...DT, required: true }, Cost: M, Tip: M, RepeatEveryWeeks: W(1, 52), Notes: L(1000),
   } },
   CopingTools: { name: 'Name', fields: {
-    Name: T(200, { required: true }), Kind: C(['Warning sign', 'Calming', 'Movement', 'Distraction', 'Grounding', 'Reach out', 'Professional', 'Safe place', 'Other'], { required: true }), Steps: L(2000), Helps: W(1, 5),
+    Name: T(200, { required: true }), ToolType: C(["Warning Sign", "Calming", "Movement", "Distraction", "Grounding", "Reach Out", "Professional", "Safe Place", "Other", "Reason to Live"], { required: true }), Steps: L(2000), HelpfulRating: W(1, 5),
   } },
   GovernmentBodies: { name: 'BodyType', fields: {
     OrganizationID: R('Organizations', { required: true }), BodyType: C(['Legislature', 'Legislative Chamber', 'Executive Office', 'Executive Department', 'Agency', 'Court', 'Commission', 'Military Branch', 'Other'], { required: true }), Branch: C(['Executive', 'Legislative', 'Judicial', 'Independent'], { required: true }), JurisdictionLevel: C(['International', 'National', 'State', 'County', 'Local'], { required: true }), PlaceName: T(200), WebsiteURL: U, Phone: T(40), Services: L(2000),
@@ -386,7 +386,7 @@ export const TABLES = {
     Name: T(300, { required: true }), LawType: C(['Constitution', 'Article', 'Section', 'Amendment', 'Bill', 'Statute', 'Resolution', 'Executive Order', 'Regulation', 'Treaty', 'Ordinance', 'Ballot Measure'], { required: true }), Citation: T(120), Body: T(200), Status: C(['Introduced', 'In Committee', 'Passed Chamber', 'Enacted', 'In Force', 'Vetoed', 'Failed', 'Repealed', 'Struck Down'], { required: true }), IntroducedDate: P, EnactedDate: P, Summary: L(4000), FullTextURL: U,
   } },
   Rights: { name: 'Name', fields: {
-    Name: T(200, { required: true }), Topic: C(['Tenant', 'Worker', 'Consumer', 'Voting', 'Disability', 'Privacy', 'Police', 'Health care', 'Education', 'Immigration', 'Other'], { required: true }), PlaceName: T(120), Summary: L(4000), SourceURL: U,
+    Name: T(200, { required: true }), Topic: C(["Tenant", "Worker", "Consumer", "Voting", "Disability", "Privacy", "Police", "Health Care", "Education", "Immigration", "Other", "Work", "Housing", "Veterans", "Health", "Speech"], { required: true }), PlaceName: T(120), Summary: L(4000), SourceURL: U,
   } },
   CourtCases: { name: 'Name', fields: {
     Name: T(300, { required: true }), Court: T(200), DocketNumber: T(80), Citation: T(120), Status: C(['Pending', 'Decided', 'Dismissed', 'Settled', 'Appealed'], { required: true }), FiledDate: P, DecidedDate: P, Outcome: L(2000), OpinionURL: U,
@@ -401,13 +401,13 @@ export const TABLES = {
     Name: T(200, { required: true }), AttractionType: C(['Museum', 'Art Museum', 'History Museum', 'Science Center', 'Natural History Museum', 'Children’s Museum', 'Historic Site', 'Zoo or Aquarium', 'Botanical Garden', 'Planetarium', 'Park', 'State Park', 'National Park', 'Beach', 'Trail', 'Theme Park', 'Venue', 'Landmark', 'Other'], { required: true }), PlaceName: T(200), Address: T(300), Cost: C(['Free', 'Pay what you wish', 'Discounts', 'Paid']), FreeDays: T(300), Status: C(['Want to go', 'Been', 'Favorite'], { required: true }), VisitedDate: P, WebsiteURL: U, Phone: T(40), Notes: L(2000),
   } },
   LibraryCards: { name: 'Name', fields: {
-    Name: T(200, { required: true }), CardLastFour: T(4, { last4: true }), PlaceName: T(200), ExpiresOn: D, Lends: L(2000), WebsiteURL: U, CatalogURL: U, Notes: L(1000),
+    Name: T(200, { required: true }), CardLastFour: T(4, { last4: true }), PlaceName: T(200), ExpiresDate: D, Lends: L(2000), WebsiteURL: U, CatalogURL: U, Notes: L(1000),
   } },
   LibraryLoans: { name: 'Title', fields: {
-    Title: T(300, { required: true }), LibraryCardID: R('LibraryCards'), Format: C(['Book', 'E-book', 'Audiobook', 'Movie', 'Music', 'Magazine', 'Museum pass', 'Wi-Fi hotspot', 'Tool', 'Other'], { required: true }), Status: C(['On hold', 'Ready for pickup', 'Checked out', 'Returned'], { required: true }), BorrowedOn: D, DueOn: D, Renewals: W(0, 20), Notes: L(1000),
+    Title: T(300, { required: true }), LibraryCardID: R('LibraryCards'), Format: C(["Book", "E-book", "Audiobook", "Movie", "Music", "Magazine", "Museum Pass", "Wi-Fi Hotspot", "Tool", "Other", "Laptop"], { required: true }), Status: C(["On Hold", "Ready for Pickup", "Checked Out", "Returned"], { required: true }), BorrowedDate: D, DueDate: D, ReturnedDate: D, Renewals: W(0, 20), Notes: L(1000),
   } },
   Datasets: { name: 'Name', fields: {
-    Name: T(300, { required: true }), Publisher: T(200), Topic: C(['Money', 'Jobs', 'Health', 'Education', 'Housing', 'Transportation', 'Environment', 'Weather and climate', 'Government', 'Public safety', 'Population', 'Science', 'Other'], { required: true }), Format: C(['Spreadsheet', 'CSV', 'JSON', 'API', 'Map', 'Dashboard', 'PDF', 'Other']), UpdateFrequency: C(['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Yearly', 'Every few years', 'Once']), License: T(120), DataURL: U, LastCheckedOn: D, Notes: L(2000),
+    Name: T(300, { required: true }), PublisherName: T(200), Topic: C(["Money", "Jobs", "Health", "Education", "Housing", "Transportation", "Environment", "Weather and Climate", "Government", "Public Safety", "Population", "Science", "Other"], { required: true }), Format: C(['Spreadsheet', 'CSV', 'JSON', 'API', 'Map', 'Dashboard', 'PDF', 'Other']), UpdateFrequency: C(["Daily", "Weekly", "Monthly", "Quarterly", "Annually", "Every Few Years", "Once"]), License: T(120), DataURL: U, LastCheckedDate: D, Notes: L(2000),
   } },
   Venues: { name: 'Name', fields: {
     Name: T(200, { required: true }), VenueType: C(['Cinema', 'Drive-in', 'Comedy club', 'Theater', 'Concert hall', 'Amphitheater', 'Arena', 'Stadium', 'Club or bar', 'Other'], { required: true }), PlaceName: T(200), Address: T(300), Phone: T(40), WebsiteURL: U, CalendarURL: U, IsFavorite: B, Notes: L(1000),
@@ -425,19 +425,19 @@ export const TABLES = {
     Name: T(300, { required: true }), ComedianName: T(200), ReleaseYear: W(1900, 2100), WhereToWatch: T(120), WatchURL: U, Status: C(['Want to watch', 'Watched'], { required: true }), Rating: W(1, 5), Notes: L(1000),
   } },
   LocalRules: { name: 'Name', fields: {
-    Name: T(300, { required: true }), Topic: C(['Trash and recycling', 'Water use', 'Burning', 'Parking', 'Noise', 'Pets', 'Yard and trees', 'Zoning', 'Building', 'Storms', 'Renting', 'Business', 'Other'], { required: true }), Level: C(['HOA', 'City', 'County', 'State', 'Landlord', 'Other'], { required: true }), PlaceName: T(200), Summary: L(2000), Penalty: T(200), SourceURL: U, CheckedOn: D,
+    Name: T(300, { required: true }), Topic: C(["Trash and Recycling", "Water Use", "Burning", "Parking", "Noise", "Pets", "Yard and Trees", "Zoning", "Building", "Storms", "Renting", "Business", "Other", "Yard and fences", "Short-term rentals", "Fishing and hunting", "Drones", "Fireworks", "Snow removal"], { required: true }), Level: C(["HOA", "City", "County", "State", "Landlord", "Other", "Lease"], { required: true }), PlaceName: T(200), Summary: L(2000), Penalty: T(200), SourceURL: U, CheckedDate: D,
   } },
   Permits: { name: 'Name', fields: {
-    Name: T(200, { required: true }), PermitType: C(['Building', 'Electrical', 'Plumbing', 'Fence', 'Tree removal', 'Pool', 'Roof', 'Business license', 'Home business', 'Parking', 'Burn', 'Event', 'Pet license', 'Fishing or hunting', 'Other'], { required: true }), Issuer: T(200), PermitNumber: T(60), Status: C(['Need to apply', 'Applied', 'Approved', 'Expired', 'Denied'], { required: true }), AppliedOn: D, ExpiresOn: D, Fee: M, InfoURL: U, Notes: L(1000),
+    Name: T(200, { required: true }), PermitType: C(["Building", "Electrical", "Plumbing", "Fence", "Tree Removal", "Pool", "Roof", "Business License", "Home Business", "Parking", "Burn", "Event", "Pet License", "Fishing or hunting", "Other", "Mechanical", "Fishing", "Hunting", "Business", "Professional", "Park pass", "Firearm"], { required: true }), Issuer: T(200), PermitNumber: T(60), Status: C(["Need to Apply", "Applied", "Approved", "Expired", "Denied", "Closed"], { required: true }), AppliedDate: D, IssuedDate: D, ExpiresDate: D, Fee: M, InfoURL: U, Notes: L(1000),
   } },
   LocalServices: { name: 'Name', fields: {
-    Name: T(200, { required: true }), ServiceType: C(['Plumber', 'Electrician', 'Heating and air', 'Handyman', 'Mechanic', 'Lawn and garden', 'Pest control', 'Cleaner', 'Roofer', 'Locksmith', 'Appliance repair', 'Barber or salon', 'Pet sitter', 'Babysitter', 'Tutor', 'Mover', 'Other'], { required: true }), ContactName: T(120), Phone: T(40), WebsiteURL: U, PlaceName: T(200), LastUsedOn: D, Rating: W(1, 5), LicenseChecked: B, Notes: L(1000),
+    Name: T(200, { required: true }), ServiceType: C(["Plumber", "Electrician", "Heating and Air", "Handyman", "Mechanic", "Lawn and Garden", "Pest Control", "Cleaner", "Roofer", "Locksmith", "Appliance Repair", "Barber or Salon", "Pet Sitter", "Babysitter", "Tutor", "Mover", "Other", "HVAC", "Lawn and snow", "Tailor", "Computer help"], { required: true }), ContactName: T(120), Phone: T(40), WebsiteURL: U, PlaceName: T(200), LastUsedDate: D, Rating: W(1, 5), LicenseChecked: B, LicenseNumber: T(60), Notes: L(1000),
   } },
   CommunityGroups: { name: 'Name', fields: {
-    Name: T(200, { required: true }), GroupType: C(['Neighborhood association', 'Food bank or pantry', 'Mutual aid', 'Club', 'Volunteer group', 'Support group', 'Community center', 'Library', 'Other'], { required: true }), PlaceName: T(200), MeetsWhen: T(200), Phone: T(40), WebsiteURL: U, IsMember: B, Notes: L(1000),
+    Name: T(200, { required: true }), GroupType: C(["Neighborhood Association", "Food bank or pantry", "Mutual Aid", "Club", "Volunteer Group", "Support Group", "Community Center", "Library", "Other", "Food Bank", "League", "Neighborhood", "Veterans", "Hobby"], { required: true }), PlaceName: T(200), MeetingSchedule: T(200), Phone: T(40), WebsiteURL: U, IsMember: B, Notes: L(1000),
   } },
   HistoricPlaces: { name: 'Name', fields: {
-    Name: T(300, { required: true }), SiteType: C(['Historic site', 'Historic home', 'Historic district', 'Landmark', 'Monument', 'Battlefield', 'Cemetery', 'Archaeological site', 'Historical marker', 'Other'], { required: true }), PlaceName: T(200), Period: T(80), RegisterNumber: T(20), Status: C(['Want to visit', 'Visited'], { required: true }), VisitedDate: P, WebsiteURL: U, Story: L(4000),
+    Name: T(300, { required: true }), SiteType: C(["Historic Site", "Historic Home", "Historic District", "Landmark", "Monument", "Battlefield", "Cemetery", "Archaeological Site", "Historical Marker", "Other", "Building", "Structure", "Object"], { required: true }), PlaceName: T(200), Period: T(80), NRHPReferenceNumber: T(20), Status: C(["Want to Visit", "Visited"], { required: true }), VisitedDate: P, WebsiteURL: U, Story: L(4000),
   } },
   HistoryNotes: { name: 'Title', fields: {
     Title: T(300, { required: true }), PlaceName: T(200), Period: T(80), Story: L(8000), SourceName: T(200), SourceURL: U,
@@ -446,10 +446,10 @@ export const TABLES = {
     Name: T(300, { required: true }), EventType: C(['Festival', 'Fair', 'Market', 'Parade', 'Concert', 'Sports', 'Community meeting', 'Class', 'Volunteering', 'Holiday', 'Other'], { required: true }), PlaceName: T(200), StartsAt: { ...DT, required: true }, EndsOn: D, Cost: C(['Free', 'Paid']), Price: M, Status: C(['Interested', 'Going', 'Went', 'Skipped'], { required: true }), InfoURL: U, Notes: L(1000),
   } },
   Species: { name: 'CommonName', fields: {
-    CommonName: T(200, { required: true }), ScientificName: T(200), Kingdom: C(['Animalia', 'Plantae', 'Fungi', 'Protozoa', 'Chromista', 'Bacteria'], { required: true }), TaxonGroup: T(80), NativeStatus: C(['Native', 'Introduced', 'Invasive']), Conservation: C(['Least concern', 'Near threatened', 'Vulnerable', 'Endangered', 'Critically endangered', 'Extinct in the wild']), Hazard: C(['Venomous', 'Stings or bites', 'Poisonous to eat', 'Poisonous to touch', 'Toxic to pets', 'Allergen', 'Harmful bloom']), ListStatus: C(['Want to see', 'Seen'], { required: true }), INatTaxonID: T(20), InfoURL: U, Notes: L(2000),
+    CommonName: T(200, { required: true }), ScientificName: T(200), Kingdom: C(['Animalia', 'Plantae', 'Fungi', 'Protozoa', 'Chromista', 'Bacteria'], { required: true }), TaxonGroup: T(80), NativeStatus: C(['Native', 'Introduced', 'Invasive']), ConservationStatus: C(["Least Concern", "Near Threatened", "Vulnerable", "Endangered", "Critically Endangered", "Extinct in the Wild"]), Hazard: C(["Venomous", "Stings or Bites", "Poisonous to Eat", "Poisonous to Touch", "Toxic to Pets", "Allergen", "Harmful Bloom"]), ListStatus: C(["Want to See", "Seen"], { required: true }), INaturalistTaxonID: T(20), InfoURL: U, Notes: L(2000),
   } },
   Sightings: { name: 'PlaceName', fields: {
-    SpeciesID: R('Species', { required: true }), SeenAt: { ...DT, required: true }, PlaceName: T(200), HowMany: W(1, 100000), ObservationURL: U, Notes: L(2000),
+    SpeciesID: R('Species', { required: true }), SeenAt: { ...DT, required: true }, PlaceName: T(200), Count: W(1, 100000), ObservationURL: U, Notes: L(2000),
   } },
   Bookmarks: { name: 'Name', fields: {
     Name: T(200, { required: true }), URL: U, Description: L(1000), IsFavorite: B, IsRead: B, Notes: L(2000),

@@ -21,10 +21,10 @@ const GROUP = /** @type {Record<string, string>} */ ({
   Arachnida: 'Spiders and kin', Insecta: 'Insects', Animalia: 'Animals', Plantae: 'Plants', Fungi: 'Fungi', Protozoa: 'Protozoa', Chromista: 'Algae and kin', Bacteria: 'Bacteria',
 });
 
-/** IUCN's words, as Seymour's Conservation choices have them. */
+/** IUCN's words, as Seymour's ConservationStatus choices have them. */
 const IUCN = /** @type {Record<string, string>} */ ({
-  'least concern': 'Least concern', 'near threatened': 'Near threatened', vulnerable: 'Vulnerable', endangered: 'Endangered',
-  'critically endangered': 'Critically endangered', 'extinct in the wild': 'Extinct in the wild',
+  'least concern': 'Least Concern', 'near threatened': 'Near Threatened', vulnerable: 'Vulnerable', endangered: 'Endangered',
+  'critically endangered': 'Critically Endangered', 'extinct in the wild': 'Extinct in the Wild',
 });
 
 /** Text cut to a length, or null. @param {unknown} s @param {number} max */
@@ -61,8 +61,8 @@ export function taxaFrom(body, groups) {
       id: `inat-${id}`, name: common ?? sci,
       detail: [common ? sci : null, GROUP[iconic] ?? null, rank && rank !== 'species' ? rank : null].filter(Boolean).join(' · '),
       values: {
-        CommonName: common ?? sci, ScientificName: sci, TaxonGroup: GROUP[iconic] ?? null, INatTaxonID: String(id),
-        InfoURL: `https://www.inaturalist.org/taxa/${id}`, ...(status ? { Conservation: status } : {}),
+        CommonName: common ?? sci, ScientificName: sci, TaxonGroup: GROUP[iconic] ?? null, INaturalistTaxonID: String(id),
+        InfoURL: `https://www.inaturalist.org/taxa/${id}`, ...(status ? { ConservationStatus: status } : {}),
       },
     });
   }

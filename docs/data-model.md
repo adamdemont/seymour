@@ -415,8 +415,8 @@ sync, so it clears everywhere.
   (`HealthMeasurements.MeasurementType`, `HealthMeasurements.Value`, `HealthMeasurements.Unit`, `HealthMeasurements.MeasuredAt`; a
   blood pressure reading's diastolic row is keyed `<systolic key>:dia`). Your own appointments are `Appointments` with no pet.
   Doctors and places of care (commons, Round 2, library format 33): `Doctors` (`Doctors.PersonID`, `Doctors.Specialty`, `Doctors.NPI`,
-  keyed `doctor:<person key>`) work at an `Establishments` row (`Establishments.Name`, Seymour's own `Establishments.Address` until
-  commons has it, `Establishments.Phone`, keyed `place:<name>`), run by an `Organizations` row (`Establishments.OrganizationID`; an
+  keyed `doctor:<person key>`) work at an `Establishments` row (`Establishments.Name`, `Establishments.AddressText` (commons 1.25.0; it was Seymour's own `Address`
+  until December 19), `Establishments.Phone`, keyed `place:<name>`), run by an `Organizations` row (`Establishments.OrganizationID`; an
   office known only by its address is keyed `office:<street>` and isn't offered as a company). `MedicalFacilities`
   (`MedicalFacilities.FacilityType`, keyed `<place key>>care`) makes a place a place of care. `Appointments.DoctorID`,
   `Appointments.EstablishmentID`, `PersonMedications.PrescribedByDoctorID`, `PersonMedications.PharmacyEstablishmentID` and
@@ -520,11 +520,11 @@ sync, so it clears everywhere.
 - **Goals (added November 26).** `Goals` holds what your projects add up to: a name, why,
   an area, by when, and Active, Paused or Done. `ProjectGoals` holds the goal a project is
   under, one at most. A goal's progress is counted from its projects' tasks, never stored.
-  Since the Goals module (Round 2, December 16, library format 36), `Goals.Measure` says what a
+  Since the Goals module (Round 2, December 16, library format 36), `Goals.MeasureType` says what a
   goal counts instead: Tasks (its projects'), Books finished, Workouts, Miles, Journal days,
-  Courses completed or Restaurants tried for the first time, from `Goals.StartsOn` (the day,
+  Courses completed or Restaurants tried for the first time, from `Goals.StartDate` (the day,
   for rows dated as written) and `Goals.StartsAt` (that day's start where you are, for rows
-  timed in milliseconds) up to `Goals.Target`; `Goals.CompletedAt` is when it was marked Done.
+  timed in milliseconds) up to `Goals.TargetValue`; `Goals.CompletedAt` is when it was marked Done.
   The count is worked out from those modules' rows, never stored.
 - **Trips (added November 26).** `ProjectTrips` makes a project a trip: its first and last
   day (`ProjectTrips.StartsOn`, `ProjectTrips.EndsOn`) and where (`ProjectTrips.Place`).
@@ -803,7 +803,7 @@ since option lists are checked by the app, not the database.
 
 - Income (Finances, Round 3, December 17): `IncomeSources` (Where money comes from: a job, gig, benefits, pension, rent or interest, with its usual amount, how often, and its tax form (Seymour’s own until commons has one)); `PayStubs` (A pay stub: gross, taxes and deductions withheld, and take-home (Seymour’s own until commons has one)).
 
-- Liabilities (Finances, Round 3, December 17): `LoanTerms` (What a debt costs: its kind, balance and when, minimum payment and due day, what was borrowed over what term, and the servicer (Seymour’s own until commons has one; the account itself is Accounts)).
+- Liabilities (Finances, Round 3, December 17): `LoanDetails` (What a debt costs: its kind, balance and when, minimum payment and due day, what was borrowed over what term, and the servicer (Seymour’s own until commons has one; the account itself is Accounts)).
 
 - Nutrition (Food, Round 3, December 17): `NutritionTargets` (A daily nutrition target: which nutrient, at least, at most or about, and how much (Seymour’s own until commons has one)).
 
@@ -954,7 +954,7 @@ as AccountType, on the rows it adds and shows only those.
 - `health.medicines.doses`: `MedicationDoses`, every row.
 - `health.medicines.medicines`: `PersonMedications`, every row.
 - `health.medicines.vaccines`: `Vaccinations`, every row; adds `EstablishmentID`.
-- `health.recovery.meetings`: `CommunityGroups`, rows with GroupType Support group; adds `MeetingSchedule`.
+- `health.recovery.meetings`: `CommunityGroups`, rows with GroupType Support Group.
 - `health.reproductive.contraception`: `PersonMedications`, rows with RowTab health.reproductive.contraception, Status Active.
 - `health.reproductive.screenings`: `Appointments`, rows with RowTab health.reproductive.screenings.
 - `health.vision.aids`: `Belongings`, rows with RowTab health.vision.aids.

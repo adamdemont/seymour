@@ -36,8 +36,8 @@ const num = (n) => (Number.isInteger(n) ? n.toLocaleString() : n.toLocaleString(
  * @returns {{ have: number, goal: number, there: boolean, onTrack: boolean | null, perWeek: number | null } | null}
  */
 export function progress(r, now) {
-  const tasks = r.Measure === 'Tasks';
-  const goal = tasks ? r.Tasks : r.Target;
+  const tasks = r.MeasureType === 'Tasks';
+  const goal = tasks ? r.Tasks : r.TargetValue;
   if (!goal) return null;
   const have = tasks ? r.TasksDone : r.Value ?? 0;
   const there = have >= goal;
@@ -51,7 +51,7 @@ export function progress(r, now) {
 }
 
 /** A goal's count in words: "12 of 24 books". @param {any} r @param {number} have @param {number} goal */
-const counted = (r, have, goal) => t(`frame.goals.of.${r.Measure}`, { have: num(have), goal: num(goal), n: goal });
+const counted = (r, have, goal) => t(`frame.goals.of.${r.MeasureType}`, { have: num(have), goal: num(goal), n: goal });
 
 /** Savings goals from Investments, with how far along each is, and a way there. @param {{ rows: any[] }} props */
 function Money({ rows }) {
@@ -85,22 +85,22 @@ export const GOALS = {
       id: 'goals', table: 'Goals', query: 'goals.records', icon: 'goal',
       fields: [
         { col: 'Name', hint: true, aka: ['Goal'] },
-        { col: 'Measure', words: true, hint: true, aka: ['Measured by', 'Count'] },
-        { col: 'Target', hint: true, show: (v) => Boolean(v.Measure) && v.Measure !== 'Tasks', aka: ['Goal amount', 'How many'] },
-        { col: 'From', virtual: { type: 'date' }, hint: true, show: (v) => Boolean(v.Measure) && v.Measure !== 'Tasks', table: false, aka: ['Start', 'Starts'] },
+        { col: 'MeasureType', words: true, hint: true, aka: ['Measured by', 'Count'] },
+        { col: 'TargetValue', hint: true, show: (v) => Boolean(v.MeasureType) && v.MeasureType !== 'Tasks', aka: ['Goal amount', 'How many'] },
+        { col: 'From', virtual: { type: 'date' }, hint: true, show: (v) => Boolean(v.MeasureType) && v.MeasureType !== 'Tasks', table: false, aka: ['Start', 'Starts'] },
         { col: 'By', virtual: { type: 'date' }, hint: true, aka: ['Due', 'Target date'] },
         { col: 'Area', pick: 'goals.areas', hint: true, aka: ['Category'] },
         { col: 'Why', table: false, hint: true },
         { col: 'Status', words: true },
       ],
-      defaults: () => ({ Measure: 'Tasks', Status: 'Active', From: today() }),
-      toForm: (row) => ({ From: row.StartsOn ?? null, By: row.DueAt ? dayOf(row.DueAt) : null }),
+      defaults: () => ({ MeasureType: 'Tasks', Status: 'Active', From: today() }),
+      toForm: (row) => ({ From: row.StartDate ?? null, By: row.DueAt ? dayOf(row.DueAt) : null }),
       before: (v, row) => {
-        const tasks = v.Measure === 'Tasks';
-        const from = tasks ? null : (typeof v.From === 'string' && v.From) || row?.StartsOn || today();
+        const tasks = v.MeasureType === 'Tasks';
+        const from = tasks ? null : (typeof v.From === 'string' && v.From) || row?.StartDate || today();
         const done = v.Status === 'Done';
         return {
-          ...v, Target: tasks ? null : v.Target, StartsOn: from, StartsAt: from ? startOf(from) : null,
+          ...v, TargetValue: tasks ? null : v.TargetValue, StartDate: from, StartsAt: from ? startOf(from) : null,
           DueAt: typeof v.By === 'string' && v.By ? endOf(v.By) : null,
           CompletedAt: done ? row?.CompletedAt ?? Date.now() : null,
         };
@@ -125,17 +125,17 @@ export const GOALS = {
         const p = progress(r, Date.now());
         return [
           r.Area,
-          r.Measure !== 'Tasks' && r.StartsOn ? t('frame.goals.since', { date: day(r.StartsOn) }) : null,
+          r.MeasureType !== 'Tasks' && r.StartDate ? t('frame.goals.since', { date: day(r.StartDate) }) : null,
           r.DueAt ? t('frame.goals.byDate', { date: day(dayOf(r.DueAt)) }) : null,
-          p?.perWeek ? t(`frame.goals.pace.${r.Measure}`, { n: num(p.perWeek) }) : null,
-          r.Measure === 'Tasks' && !r.Projects ? t('frame.goals.noProjectsYet') : null,
-          r.Measure === 'Tasks' && r.Projects ? t('frame.goals.nProjects', { n: r.Projects }) : null,
-          r.Measure !== 'Tasks' && !r.Target ? t('frame.goals.noTarget') : null,
+          p?.perWeek ? t(`frame.goals.pace.${r.MeasureType}`, { n: num(p.perWeek) }) : null,
+          r.MeasureType === 'Tasks' && !r.Projects ? t('frame.goals.noProjectsYet') : null,
+          r.MeasureType === 'Tasks' && r.Projects ? t('frame.goals.nProjects', { n: r.Projects }) : null,
+          r.MeasureType !== 'Tasks' && !r.TargetValue ? t('frame.goals.noTarget') : null,
           r.Status === 'Done' && r.CompletedAt ? t('frame.goals.doneOn', { date: day(dayOf(r.CompletedAt)) }) : null,
         ];
       },
       text: (r) => r.Why,
-      links: (r) => [{ href: PAGES[r.Measure] ?? '/projects', text: t(`frame.goals.open.${r.Measure}`), icon: 'ext' }],
+      links: (r) => [{ href: PAGES[r.MeasureType] ?? '/projects', text: t(`frame.goals.open.${r.MeasureType}`), icon: 'ext' }],
       actions: [
         {
           id: 'done', icon: 'done', label: 'frame.goals.act.done', primary: true, when: (r) => r.Status !== 'Done',

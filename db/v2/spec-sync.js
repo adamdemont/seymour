@@ -432,9 +432,6 @@ export const SPEC_SYNC_APP = {
     groups: { specRowTab: ["RowTab"], specRoomID: ["RoomID"], specClothingType: ["ClothingType"], specSeasons: ["Seasons"], specColor: ["Color"], specSize: ["Size"], specLastWornDate: ["LastWornDate"], specLastTestedDate: ["LastTestedDate"], specManufacturedDate: ["ManufacturedDate"] },
     refs: { RoomID: "Rooms" },
   },
-  CommunityGroups: {
-    groups: { specMeetingSchedule: ["MeetingSchedule"] },
-  },
   Contacts: {
     groups: { specCircles: ["Circles"], specWhatsNew: ["WhatsNew"] },
   },

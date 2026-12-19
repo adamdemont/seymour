@@ -1206,7 +1206,7 @@ export const SPEC_APP_TABLES = {
   } },
   Rights: { name: "Name", fields: {
     Name: { type: 'text', max: 300, required: true },
-    Topic: { type: 'choice', options: ["Tenant","Worker","Consumer","Voting","Disability","Privacy","Police","Health care","Education","Immigration","Other"] },
+    Topic: { type: 'choice', options: ["Tenant","Worker","Consumer","Voting","Disability","Privacy","Police","Health Care","Education","Immigration","Other","Work","Housing","Veterans","Health","Speech"] },
     PlaceKey: { type: 'text', max: 300 },
     PlaceName: { type: 'text', max: 300 },
     Summary: { type: 'long', max: 10000 },

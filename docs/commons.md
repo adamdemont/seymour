@@ -305,3 +305,32 @@ MedicalConditions take back the doctor and place columns they had left out (`Doc
 reads places from the places API and never copies `Addresses`); `Establishments.Address`, the street address as written,
 is Seymour's own column until commons has one (asked). `PatientDoctors` isn't copied: its CHECK wants a person or a pet,
 and in Seymour your own rows name neither. Library format 33.
+
+### December 19: Round 3 tables take commons' names (commons 1.25.0 to 1.28.0)
+
+Commons 1.25.0 and 1.26.0 took Seymour's Round 3 tables in, sometimes under other names. Seymour now uses commons'
+names for them (library format 50; Adam is the only user, so devices start a fresh library):
+
+- **Same table, commons' column names:** DentalTreatments (`PlannedDate`, `DoneDate`), CopingTools (`ToolType`,
+  `HelpfulRating`), PayStubs (`FederalIncomeTax`, `StateIncomeTax`, `SocialSecurityTax`, `MedicareTax`,
+  `RetirementContribution`, plus `PeriodStart`, `PeriodEnd`, `LocalIncomeTax`, `HealthInsurance`), CreditReports,
+  CreditScores, CreditFreezes, CreditDisputes, FreeOpportunities (`OpportunityType`, `EstimatedValue`, `EndDate`),
+  FreeWins, CareProducts (`ProductType`, `BrandName`, `StoreName`, dates), CareRoutines (`Schedule`), GroomingVisits
+  (`VisitType`, `PlaceName`, `RepeatEveryWeeks`), LibraryCards, LibraryLoans (plus `ReturnedDate`), CommunityGroups
+  (`MeetingSchedule`), LocalServices (plus `LicenseNumber`), LocalRules, Permits (plus `IssuedDate`), HistoricPlaces
+  (`NRHPReferenceNumber`), Species (`ConservationStatus`, `INaturalistTaxonID`), Sightings (`Count`), Datasets
+  (`PublisherName`, `LastCheckedDate`). Dates end in Date, never On.
+- **Renamed table:** LoanTerms is commons' LoanDetails (`StatementBalance`, `StatementDate`, `PaymentDueDay`, plus
+  `PayoffDate`).
+- **Goals** takes `StartDate`, `MeasureType` and `TargetValue` (`StartsAt` stays Seymour's own); **Establishments**
+  takes `AddressText`; **CourseBooks** is recorded in `commons.json` (`adopt`).
+- **Options are stored as commons spells them** (Title Case: `Not Frozen`, `Root Canal`, `Annually`); the words
+  people see stay in sentence case. Commons' extra options came along, except religious ones (no religion in Seymour).
+- **Recorded with `adopt`** at the commons version they match, so `npm run commons -- diff` lists what's left: mostly
+  `PersonID` (empty means you, and a Seymour library is one person's), `CurrencyCode` (dollars only today) and links to
+  tables Seymour doesn't keep yet (`Nutrients`, so NutritionTargets keeps its `Nutrient` choice).
+- **Kept as Seymour's own for now, folded in a later round:** Venues and Attractions (commons: Establishments plus
+  PersonEstablishments), Shows and LocalEvents (Events plus PersonEvents), Specials (Works), Candidates (Candidacies)
+  and Creators (FollowedCreators). Each is a two-table change to a module that works today, with its own walk test,
+  so it waits for the next review round. `PayStubs.SocialSecurityTax` (a dollar amount) and `LocalServices.LicenseNumber` (a contractor's public
+  license number) are allowed exceptions to the secret-name rule.

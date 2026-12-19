@@ -924,7 +924,7 @@ export default {
   'frame.trash.kind.FreeWins': 'Win',
   'frame.trash.kind.IncomeSources': 'Income source',
   'frame.trash.kind.PayStubs': 'Pay stub',
-  'frame.trash.kind.LoanTerms': 'Debt terms',
+  'frame.trash.kind.LoanDetails': 'Debt terms',
   'frame.trash.kind.NutritionTargets': 'Nutrition target',
   'frame.trash.kind.DentalTreatments': 'Dental treatment',
   'frame.trash.kind.CareRoutines': 'Care routine',

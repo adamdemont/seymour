@@ -32,7 +32,7 @@ const TABLES = {
   FreeWins: 'tasks',
   IncomeSources: 'tasks',
   PayStubs: 'tasks',
-  LoanTerms: 'tasks',
+  LoanDetails: 'tasks',
   NutritionTargets: 'tasks',
   DentalTreatments: 'tasks',
   CareRoutines: 'tasks',

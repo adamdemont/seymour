@@ -538,7 +538,7 @@ export const SPEC = {
   // Doctors and places of care (Round 2): an establishment is "place:<slug>" or "npi:<number>"; a doctor "doctor:<person key>".
   Establishments: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { org: g('OrganizationID'), brand: g('BrandID'), name: g('Name', 'EstablishmentType'), hq: g('IsHeadquarters'), contact: g('Phone', 'WebsiteURL'), where: g('PlaceKey', 'Address'), wikidata: g('WikidataID'), trash: g('TrashedAt') },
+    groups: { org: g('OrganizationID'), brand: g('BrandID'), name: g('Name', 'EstablishmentType'), hq: g('IsHeadquarters'), contact: g('Phone', 'WebsiteURL'), where: g('PlaceKey', 'AddressText'), wikidata: g('WikidataID'), trash: g('TrashedAt') },
     refs: { OrganizationID: 'Organizations', BrandID: 'Brands' },
   },
   Doctors: {
@@ -1090,7 +1090,7 @@ export const SPEC = {
     key: 'Key',
     fixed: ['CreatedAt'],
     groups: { name: g('Name'), why: g('Why'), area: g('Area'), due: g('DueAt'), status: g('Status', 'CompletedAt'), position: g('Position'), trash: g('TrashedAt'),
-      measure: g('Measure', 'Target', 'StartsOn', 'StartsAt') },
+      measure: g('MeasureType', 'TargetValue', 'StartDate', 'StartsAt') },
   },
   // A project that's a trip (4.7, added November 26): its days change together.
   ProjectTrips: {
@@ -1166,38 +1166,38 @@ export const SPEC = {
   // commons has one).
   CreditScores: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { score: g('Score'), model: g('Model'), bureau: g('Bureau'), source: g('Source'), scoredOn: g('ScoredOn'), trash: g('TrashedAt') },
+    groups: { score: g('Score'), model: g('Model'), bureau: g('Bureau'), source: g('Source'), scoredDate: g('ScoredDate'), trash: g('TrashedAt') },
   },
   // A credit report you pulled: the bureau, when, where from, and what was wrong (Seymour’s own
   // until commons has one).
   CreditReports: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { bureau: g('Bureau'), pulledOn: g('PulledOn'), source: g('Source'), issuesFound: g('IssuesFound'), nextFreeOn: g('NextFreeOn'), trash: g('TrashedAt') },
+    groups: { bureau: g('Bureau'), pulledDate: g('PulledDate'), source: g('Source'), issuesFound: g('IssuesFound'), nextFreeDate: g('NextFreeDate'), trash: g('TrashedAt') },
   },
   // A credit freeze at one bureau: frozen, thawed (until when) or not; never its PIN (Seymour’s own
   // until commons has one).
   CreditFreezes: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { bureau: g('Bureau'), status: g('Status'), changedOn: g('ChangedOn'), thawUntil: g('ThawUntil'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { bureau: g('Bureau'), status: g('Status'), changedDate: g('ChangedDate'), thawUntil: g('ThawUntil'), notes: g('Notes'), trash: g('TrashedAt') },
   },
   // A dispute you sent a bureau: what, when, when its answer is due, and how it ended (Seymour’s own
   // until commons has one).
   CreditDisputes: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { item: g('Item'), bureau: g('Bureau'), sentOn: g('SentOn'), responseDueOn: g('ResponseDueOn'), outcome: g('Outcome'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { item: g('Item'), bureau: g('Bureau'), sentDate: g('SentDate'), responseDueDate: g('ResponseDueDate'), outcome: g('Outcome'), notes: g('Notes'), trash: g('TrashedAt') },
   },
   // Something free you could get: money owed to you, a settlement, a help program, a giveaway,
   // sweepstakes, contest, sample, rebate or birthday freebie, with its link, worth, how often you
   // can enter, deadline and who can (Seymour’s own until commons has one).
   FreeOpportunities: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { name: g('Name'), kind: g('Kind'), uRL: g('URL'), value: g('Value'), entryFrequency: g('EntryFrequency'), endsOn: g('EndsOn'), eligibility: g('Eligibility'), status: g('Status'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), opportunityType: g('OpportunityType'), uRL: g('URL'), estimatedValue: g('EstimatedValue'), entryFrequency: g('EntryFrequency'), endDate: g('EndDate'), eligibility: g('Eligibility'), status: g('Status'), notes: g('Notes'), trash: g('TrashedAt') },
   },
   // Something you won or got free: when, its worth, and the tax form to expect (Seymour’s own until
   // commons has one).
   FreeWins: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { prize: g('Prize'), freeOpportunityID: g('FreeOpportunityID'), wonOn: g('WonOn'), value: g('Value'), taxFormExpected: g('TaxFormExpected'), receivedOn: g('ReceivedOn'), trash: g('TrashedAt') },
+    groups: { prize: g('Prize'), freeOpportunityID: g('FreeOpportunityID'), wonDate: g('WonDate'), value: g('Value'), taxFormExpected: g('TaxFormExpected'), receivedDate: g('ReceivedDate'), trash: g('TrashedAt') },
     refs: { FreeOpportunityID: 'FreeOpportunities' },
   },
   // Where money comes from: a job, gig, benefits, pension, rent or interest, with its usual amount,
@@ -1210,16 +1210,16 @@ export const SPEC = {
   // one).
   PayStubs: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { incomeSourceID: g('IncomeSourceID'), payDate: g('PayDate'), gross: g('Gross'), federalTax: g('FederalTax'), stateTax: g('StateTax'), oasdiTax: g('OasdiTax'), medicare: g('Medicare'), retirement: g('Retirement'), otherDeductions: g('OtherDeductions'), net: g('Net'), hours: g('Hours'), trash: g('TrashedAt') },
+    groups: { incomeSourceID: g('IncomeSourceID'), payDate: g('PayDate'), periodStart: g('PeriodStart'), periodEnd: g('PeriodEnd'), gross: g('Gross'), federalIncomeTax: g('FederalIncomeTax'), stateIncomeTax: g('StateIncomeTax'), localIncomeTax: g('LocalIncomeTax'), socialSecurityTax: g('SocialSecurityTax'), medicareTax: g('MedicareTax'), retirementContribution: g('RetirementContribution'), healthInsurance: g('HealthInsurance'), otherDeductions: g('OtherDeductions'), net: g('Net'), hours: g('Hours'), trash: g('TrashedAt') },
     refs: { IncomeSourceID: 'IncomeSources' },
     parents: ['IncomeSourceID'],
   },
   // What a debt costs: its kind, balance and when, minimum payment and due day, what was borrowed
   // over what term, and the servicer (Seymour’s own until commons has one; the account itself is
   // Accounts).
-  LoanTerms: {
+  LoanDetails: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { accountID: g('AccountID'), loanType: g('LoanType'), balance: g('Balance'), balanceDate: g('BalanceDate'), minimumPayment: g('MinimumPayment'), dueDay: g('DueDay'), originalAmount: g('OriginalAmount'), termMonths: g('TermMonths'), startDate: g('StartDate'), servicer: g('Servicer'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { accountID: g('AccountID'), loanType: g('LoanType'), statementBalance: g('StatementBalance'), statementDate: g('StatementDate'), minimumPayment: g('MinimumPayment'), paymentDueDay: g('PaymentDueDay'), originalAmount: g('OriginalAmount'), termMonths: g('TermMonths'), startDate: g('StartDate'), payoffDate: g('PayoffDate'), servicer: g('Servicer'), notes: g('Notes'), trash: g('TrashedAt') },
     refs: { AccountID: 'Accounts' },
     parents: ['AccountID'],
   },
@@ -1233,31 +1233,31 @@ export const SPEC = {
   // pays (Seymour’s own until commons has one).
   DentalTreatments: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { procedure: g('Procedure'), tooth: g('Tooth'), status: g('Status'), plannedOn: g('PlannedOn'), doneOn: g('DoneOn'), cost: g('Cost'), insurancePays: g('InsurancePays'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { procedure: g('Procedure'), tooth: g('Tooth'), status: g('Status'), plannedDate: g('PlannedDate'), doneDate: g('DoneDate'), cost: g('Cost'), insurancePays: g('InsurancePays'), notes: g('Notes'), trash: g('TrashedAt') },
   },
   // A personal care routine (skin, hair, teeth, nails, shaving): when, its steps, and when you last
   // did it (Seymour’s own until commons has one).
   CareRoutines: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { name: g('Name'), timeOfDay: g('TimeOfDay'), steps: g('Steps'), lastDoneOn: g('LastDoneOn'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), schedule: g('Schedule'), steps: g('Steps'), lastDoneDate: g('LastDoneDate'), notes: g('Notes'), trash: g('TrashedAt') },
   },
   // A personal care product you use: kind, brand, when opened, when to replace it, price and where
   // you buy it (Seymour’s own until commons has one).
   CareProducts: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { name: g('Name'), kind: g('Kind'), brand: g('Brand'), openedOn: g('OpenedOn'), replaceOn: g('ReplaceOn'), price: g('Price'), store: g('Store'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), productType: g('ProductType'), brandName: g('BrandName'), openedDate: g('OpenedDate'), replaceDate: g('ReplaceDate'), price: g('Price'), storeName: g('StoreName'), notes: g('Notes'), trash: g('TrashedAt') },
   },
   // A grooming visit: haircut, barber, nails and more, where, when, cost and tip, and how often
   // (Seymour’s own until commons has one).
   GroomingVisits: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { kind: g('Kind'), place: g('Place'), visitAt: g('VisitAt'), cost: g('Cost'), tip: g('Tip'), everyWeeks: g('EveryWeeks'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { visitType: g('VisitType'), placeName: g('PlaceName'), visitAt: g('VisitAt'), cost: g('Cost'), tip: g('Tip'), repeatEveryWeeks: g('RepeatEveryWeeks'), notes: g('Notes'), trash: g('TrashedAt') },
   },
   // Something that helps you through a hard time, in a personal coping and safety plan: warning
   // signs, calming steps, people and lines to reach (Seymour’s own until commons has one).
   CopingTools: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { name: g('Name'), kind: g('Kind'), steps: g('Steps'), helps: g('Helps'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), toolType: g('ToolType'), steps: g('Steps'), helpfulRating: g('HelpfulRating'), trash: g('TrashedAt') },
   },
   // A government body (legislature, department, agency, court or commission): its branch, level,
   // where, website and what it does for you. Commons’ GovernmentBodies, with a place’s name where
@@ -1314,20 +1314,20 @@ export const SPEC = {
   // plans).
   LibraryCards: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { name: g('Name'), cardLastFour: g('CardLastFour'), placeName: g('PlaceName'), expiresOn: g('ExpiresOn'), lends: g('Lends'), websiteURL: g('WebsiteURL'), catalogURL: g('CatalogURL'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), cardLastFour: g('CardLastFour'), placeName: g('PlaceName'), expiresDate: g('ExpiresDate'), lends: g('Lends'), websiteURL: g('WebsiteURL'), catalogURL: g('CatalogURL'), notes: g('Notes'), trash: g('TrashedAt') },
   },
   // Something borrowed from a library, or on hold: title, library, format, status, borrowed and due
   // dates and renewals (Seymour’s own until commons has one).
   LibraryLoans: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { title: g('Title'), libraryCardID: g('LibraryCardID'), format: g('Format'), status: g('Status'), borrowedOn: g('BorrowedOn'), dueOn: g('DueOn'), renewals: g('Renewals'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { title: g('Title'), libraryCardID: g('LibraryCardID'), format: g('Format'), status: g('Status'), borrowedDate: g('BorrowedDate'), dueDate: g('DueDate'), returnedDate: g('ReturnedDate'), renewals: g('Renewals'), notes: g('Notes'), trash: g('TrashedAt') },
     refs: { LibraryCardID: 'LibraryCards' },
   },
   // A public dataset you use or follow: who publishes it, topic, format, how often it’s updated, its
   // license, page, and when you last looked (Seymour’s own until commons has one).
   Datasets: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { name: g('Name'), publisher: g('Publisher'), topic: g('Topic'), format: g('Format'), updateFrequency: g('UpdateFrequency'), license: g('License'), dataURL: g('DataURL'), lastCheckedOn: g('LastCheckedOn'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), publisherName: g('PublisherName'), topic: g('Topic'), format: g('Format'), updateFrequency: g('UpdateFrequency'), license: g('License'), dataURL: g('DataURL'), lastCheckedDate: g('LastCheckedDate'), notes: g('Notes'), trash: g('TrashedAt') },
   },
   // A place for shows: a cinema, comedy club, theater, concert hall or arena, where it is, its site
   // and what’s-on page (Seymour’s own; commons’ Establishments has no cinema or comedy club kinds).
@@ -1366,34 +1366,34 @@ export const SPEC = {
   // where, what it says, the penalty and its source (Seymour’s own; a commons gap).
   LocalRules: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { name: g('Name'), topic: g('Topic'), level: g('Level'), placeName: g('PlaceName'), summary: g('Summary'), penalty: g('Penalty'), sourceURL: g('SourceURL'), checkedOn: g('CheckedOn'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), topic: g('Topic'), level: g('Level'), placeName: g('PlaceName'), summary: g('Summary'), penalty: g('Penalty'), sourceURL: g('SourceURL'), checkedDate: g('CheckedDate'), trash: g('TrashedAt') },
   },
   // A permit or license you need or have: what for, kind, who issues it, its number, status, dates
   // and fee (Seymour’s own; a commons gap).
   Permits: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { name: g('Name'), permitType: g('PermitType'), issuer: g('Issuer'), permitNumber: g('PermitNumber'), status: g('Status'), appliedOn: g('AppliedOn'), expiresOn: g('ExpiresOn'), fee: g('Fee'), infoURL: g('InfoURL'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), permitType: g('PermitType'), issuer: g('Issuer'), permitNumber: g('PermitNumber'), status: g('Status'), appliedDate: g('AppliedDate'), issuedDate: g('IssuedDate'), expiresDate: g('ExpiresDate'), fee: g('Fee'), infoURL: g('InfoURL'), notes: g('Notes'), trash: g('TrashedAt') },
   },
   // A local business or person you rely on: plumber, mechanic, sitter and more, who to ask for,
   // phone, when you last used them, your stars and whether you checked their license (Seymour’s own;
   // commons’ Establishments with Reviews).
   LocalServices: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { name: g('Name'), serviceType: g('ServiceType'), contactName: g('ContactName'), phone: g('Phone'), websiteURL: g('WebsiteURL'), placeName: g('PlaceName'), lastUsedOn: g('LastUsedOn'), rating: g('Rating'), licenseChecked: g('LicenseChecked'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), serviceType: g('ServiceType'), contactName: g('ContactName'), phone: g('Phone'), websiteURL: g('WebsiteURL'), placeName: g('PlaceName'), lastUsedDate: g('LastUsedDate'), rating: g('Rating'), licenseChecked: g('LicenseChecked'), licenseNumber: g('LicenseNumber'), notes: g('Notes'), trash: g('TrashedAt') },
   },
   // A community group near you: neighborhood association, food bank, mutual aid, club, volunteer or
   // support group, when it meets, how to reach it and whether you’re part of it (Seymour’s own;
   // commons’ Organizations).
   CommunityGroups: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { name: g('Name'), groupType: g('GroupType'), placeName: g('PlaceName'), meetsWhen: g('MeetsWhen'), phone: g('Phone'), websiteURL: g('WebsiteURL'), isMember: g('IsMember'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), groupType: g('GroupType'), placeName: g('PlaceName'), meetingSchedule: g('MeetingSchedule'), phone: g('Phone'), websiteURL: g('WebsiteURL'), isMember: g('IsMember'), notes: g('Notes'), trash: g('TrashedAt') },
   },
   // A historic place near you or that you’ve been to: its kind, where, when it’s from, its National
   // Register number, whether you’ve visited, a page about it and its story (Seymour’s own; a commons
   // gap).
   HistoricPlaces: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { name: g('Name'), siteType: g('SiteType'), placeName: g('PlaceName'), period: g('Period'), registerNumber: g('RegisterNumber'), status: g('Status'), visitedDate: g('VisitedDate'), websiteURL: g('WebsiteURL'), story: g('Story'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), siteType: g('SiteType'), placeName: g('PlaceName'), period: g('Period'), nRHPReferenceNumber: g('NRHPReferenceNumber'), status: g('Status'), visitedDate: g('VisitedDate'), websiteURL: g('WebsiteURL'), story: g('Story'), trash: g('TrashedAt') },
   },
   // A piece of local history you found or were told: where, when, the story and its source
   // (Seymour’s own until commons has one).
@@ -1412,13 +1412,13 @@ export const SPEC = {
   // and its iNaturalist number and page (Seymour’s own; a commons gap).
   Species: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { commonName: g('CommonName'), scientificName: g('ScientificName'), kingdom: g('Kingdom'), taxonGroup: g('TaxonGroup'), nativeStatus: g('NativeStatus'), conservation: g('Conservation'), hazard: g('Hazard'), listStatus: g('ListStatus'), iNatTaxonID: g('INatTaxonID'), infoURL: g('InfoURL'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { commonName: g('CommonName'), scientificName: g('ScientificName'), kingdom: g('Kingdom'), taxonGroup: g('TaxonGroup'), nativeStatus: g('NativeStatus'), conservationStatus: g('ConservationStatus'), hazard: g('Hazard'), listStatus: g('ListStatus'), iNaturalistTaxonID: g('INaturalistTaxonID'), infoURL: g('InfoURL'), notes: g('Notes'), trash: g('TrashedAt') },
   },
   // Something living you saw: which species, when, where, how many, your notes and a link to your
   // iNaturalist or eBird record (Seymour’s own; a commons gap).
   Sightings: {
     key: 'Key', fixed: ['CreatedAt'],
-    groups: { speciesID: g('SpeciesID'), seenAt: g('SeenAt'), placeName: g('PlaceName'), howMany: g('HowMany'), observationURL: g('ObservationURL'), notes: g('Notes'), trash: g('TrashedAt') },
+    groups: { speciesID: g('SpeciesID'), seenAt: g('SeenAt'), placeName: g('PlaceName'), count: g('Count'), observationURL: g('ObservationURL'), notes: g('Notes'), trash: g('TrashedAt') },
     refs: { SpeciesID: 'Species' },
     parents: ['SpeciesID'],
   },
@@ -1480,5 +1480,5 @@ for (const [name, extra] of Object.entries(SPEC_SYNC_APP)) {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'Assets', 'AssetValuations', 'Investments', 'AccountBalances', 'SavingsGoals', 'InsurancePolicies', 'InsuredPeople', 'InsuredAssets', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Foods', 'Cuisines', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'CourseBooks', 'Recalls', 'Pets', 'InsuredPets', 'Establishments', 'EstablishmentCuisines', 'Reviews', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts', 'CreditScores', 'CreditReports', 'CreditFreezes', 'CreditDisputes', 'FreeOpportunities', 'FreeWins', 'IncomeSources', 'PayStubs', 'LoanTerms', 'NutritionTargets', 'DentalTreatments', 'CareRoutines', 'CareProducts', 'GroomingVisits', 'CopingTools', 'GovernmentBodies', 'Laws', 'Rights', 'CourtCases', 'Elections', 'Candidates', 'Attractions', 'LibraryCards', 'LibraryLoans', 'Datasets', 'Venues', 'Creators', 'RadioStations', 'Shows', 'Specials', 'LocalRules', 'Permits', 'LocalServices', 'CommunityGroups', 'HistoricPlaces', 'HistoryNotes', 'LocalEvents', 'Species', 'Sightings', 'Bookmarks', 'SoftwareProducts', 'SoftwareLicenses', 'SoftwareVersions', 'SoftwareInstallations'];
+  'Industries', 'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'PersonEmails', 'PersonPhones', 'Resumes', 'ResumeItems', 'CoverLetters', 'JobApplications', 'ApplicationStatusHistory', 'Interviews', 'InterviewParticipants', 'InterviewQuestions', 'InterviewQuestionsAsked', 'WorkReferences', 'ApplicationReferences', 'Subjects', 'Courses', 'PersonCourses', 'PersonEducationSubjects', 'Exams', 'PersonExams', 'Contacts', 'Interactions', 'Accounts', 'Assets', 'AssetValuations', 'Investments', 'AccountBalances', 'SavingsGoals', 'InsurancePolicies', 'InsuredPeople', 'InsuredAssets', 'RecurringTransactions', 'Budgets', 'BudgetLines', 'Transactions', 'VehicleMakes', 'VehicleModels', 'Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations', 'Brands', 'Foods', 'Cuisines', 'Homes', 'Belongings', 'Appliances', 'MaintenanceSchedules', 'MaintenanceLogs', 'Works', 'WorkParts', 'PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'CourseBooks', 'Recalls', 'Pets', 'InsuredPets', 'Establishments', 'EstablishmentCuisines', 'Reviews', 'Doctors', 'MedicalFacilities', 'Appointments', 'Vaccinations', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'Medications', 'PersonMedications', 'MedicationDoses', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals', 'PantryItems', 'ShoppingLists', 'ShoppingListItems', 'FoodLog', 'TaxReturns', 'TaxDocuments', 'HardwareModels', 'HardwareItems', 'OnlineAccounts', 'Domains', 'Websites', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'Reservations', 'ItineraryItems', 'PackingItems', 'Airports', 'FlightSegments', 'Conflicts', 'CreditScores', 'CreditReports', 'CreditFreezes', 'CreditDisputes', 'FreeOpportunities', 'FreeWins', 'IncomeSources', 'PayStubs', 'LoanDetails', 'NutritionTargets', 'DentalTreatments', 'CareRoutines', 'CareProducts', 'GroomingVisits', 'CopingTools', 'GovernmentBodies', 'Laws', 'Rights', 'CourtCases', 'Elections', 'Candidates', 'Attractions', 'LibraryCards', 'LibraryLoans', 'Datasets', 'Venues', 'Creators', 'RadioStations', 'Shows', 'Specials', 'LocalRules', 'Permits', 'LocalServices', 'CommunityGroups', 'HistoricPlaces', 'HistoryNotes', 'LocalEvents', 'Species', 'Sightings', 'Bookmarks', 'SoftwareProducts', 'SoftwareLicenses', 'SoftwareVersions', 'SoftwareInstallations'];
 ORDER.push(...SPEC_SYNC_ORDER.filter((t) => !ORDER.includes(t)));

@@ -50,10 +50,10 @@ export const MENTAL = {
     },
     {
       id: 'coping', table: 'CopingTools', query: 'mental.coping', icon: 'handshake',
-      fields: [{ col: 'Name', as: 'CopingToolsName', hint: true }, { col: 'Kind', words: true }, { col: 'Steps', hint: true, wide: true, table: false }, { col: 'Helps', hint: true }],
-      defaults: () => ({ Kind: 'Calming' }),
+      fields: [{ col: 'Name', as: 'CopingToolsName', hint: true }, { col: 'ToolType', words: true }, { col: 'Steps', hint: true, wide: true, table: false }, { col: 'HelpfulRating', hint: true }],
+      defaults: () => ({ ToolType: 'Calming' }),
       title: (r) => String(r.Name ?? ''),
-      meta: (r) => [(r.Kind ? t(`frame.mental.o.Kind.${r.Kind}`) : null), (r.Helps ? t('frame.mental.m.Helps', { v: r.Helps }) : null)],
+      meta: (r) => [(r.ToolType ? t(`frame.mental.o.ToolType.${r.ToolType}`) : null), (r.HelpfulRating ? t('frame.mental.m.HelpfulRating', { v: r.HelpfulRating }) : null)],
       text: (r) => r.Steps,
     },
     {

@@ -40,16 +40,16 @@ export const HERITAGE = {
   tabs: [
     {
       id: 'places', table: 'HistoricPlaces', query: 'heritage.places', icon: 'castle',
-      fields: [{ col: 'Name', hint: true }, { col: 'SiteType', words: true }, { col: 'PlaceName', hint: true }, { col: 'Period', hint: true }, { col: 'RegisterNumber', hint: true }, { col: 'Status', words: true }, { col: 'VisitedDate' }, { col: 'WebsiteURL', loose: true }, { col: 'Story', hint: true, wide: true, table: false }],
-      defaults: () => ({ SiteType: 'Historic site', Status: 'Want to visit' }),
+      fields: [{ col: 'Name', hint: true }, { col: 'SiteType', words: true }, { col: 'PlaceName', hint: true }, { col: 'Period', hint: true }, { col: 'NRHPReferenceNumber', hint: true }, { col: 'Status', words: true }, { col: 'VisitedDate' }, { col: 'WebsiteURL', loose: true }, { col: 'Story', hint: true, wide: true, table: false }],
+      defaults: () => ({ SiteType: 'Historic Site', Status: 'Want to Visit' }),
       title: (r) => String(r.Name ?? ''),
-      badges: (r) => [r.Status && { text: t(`frame.heritage.o.Status.${r.Status}`), tone: (/** @type {Record<string, any>} */ ({ 'Want to visit': 'going', 'Visited': null }))[r.Status] }],
-      meta: (r) => [(r.SiteType ? t(`frame.heritage.o.SiteType.${r.SiteType}`) : null), r.PlaceName, (r.Period ? t('frame.heritage.m.Period', { v: r.Period }) : null), (r.RegisterNumber ? t('frame.heritage.m.RegisterNumber', { v: r.RegisterNumber }) : null), (r.VisitedDate ? t('frame.heritage.m.VisitedDate', { v: day(r.VisitedDate) }) : null)],
+      badges: (r) => [r.Status && { text: t(`frame.heritage.o.Status.${r.Status}`), tone: (/** @type {Record<string, any>} */ ({ 'Want to Visit': 'going', 'Visited': null }))[r.Status] }],
+      meta: (r) => [(r.SiteType ? t(`frame.heritage.o.SiteType.${r.SiteType}`) : null), r.PlaceName, (r.Period ? t('frame.heritage.m.Period', { v: r.Period }) : null), (r.NRHPReferenceNumber ? t('frame.heritage.m.NRHPReferenceNumber', { v: r.NRHPReferenceNumber }) : null), (r.VisitedDate ? t('frame.heritage.m.VisitedDate', { v: day(r.VisitedDate) }) : null)],
       text: (r) => r.Story,
       links: (r) => [r.WebsiteURL && { href: r.WebsiteURL, text: t('frame.heritage.open.WebsiteURL'), icon: 'link' }],
-      chips: [{ id: 'all', test: (r) => true }, { id: 'want', test: (r) => r.Status === 'Want to visit' }, { id: 'been', test: (r) => r.Status === 'Visited' }],
+      chips: [{ id: 'all', test: (r) => true }, { id: 'want', test: (r) => r.Status === 'Want to Visit' }, { id: 'been', test: (r) => r.Status === 'Visited' }],
       actions: [{
-        id: 'visited', icon: 'done', label: 'frame.heritage.act.visited', when: (r) => r.Status === 'Want to visit',
+        id: 'visited', icon: 'done', label: 'frame.heritage.act.visited', when: (r) => r.Status === 'Want to Visit',
         run: (r) => [{ o: 'set', t: 'HistoricPlaces', k: r.key, v: { Status: 'Visited', VisitedDate: today() } }],
         said: (r) => t('frame.heritage.act.visitedSaid', { name: String(r.Name ?? '') }),
         undo: (r) => [{ o: 'set', t: 'HistoricPlaces', k: r.key, v: { Status: r.Status, VisitedDate: r.VisitedDate } }],

@@ -34,7 +34,7 @@
       "value": "Sample where you saw it"
      },
      {
-      "col": "ScoredOn",
+      "col": "ScoredDate",
       "label": "Date",
       "kind": "date",
       "value": "2026-12-01"
@@ -54,7 +54,7 @@
       "value": "Experian"
      },
      {
-      "col": "PulledOn",
+      "col": "PulledDate",
       "label": "Pulled on",
       "kind": "date",
       "value": "2026-12-01"
@@ -72,7 +72,7 @@
       "value": "A note for the walk."
      },
      {
-      "col": "NextFreeOn",
+      "col": "NextFreeDate",
       "label": "Next free report",
       "kind": "date",
       "value": "2026-12-01"
@@ -98,7 +98,7 @@
       "value": "Thawed"
      },
      {
-      "col": "ChangedOn",
+      "col": "ChangedDate",
       "label": "Since",
       "kind": "date",
       "value": "2026-12-01"
@@ -130,13 +130,13 @@
       "value": "Experian"
      },
      {
-      "col": "SentOn",
+      "col": "SentDate",
       "label": "Sent on",
       "kind": "date",
       "value": "2026-12-01"
      },
      {
-      "col": "ResponseDueOn",
+      "col": "ResponseDueDate",
       "label": "Answer due",
       "kind": "date",
       "value": "2026-12-01"
@@ -179,10 +179,10 @@
       "value": "Sample name"
      },
      {
-      "col": "Kind",
+      "col": "OpportunityType",
       "label": "Kind",
       "kind": "choice",
-      "value": "Money owed"
+      "value": "Money Owed"
      },
      {
       "col": "URL",
@@ -191,7 +191,7 @@
       "value": "https://example.org/"
      },
      {
-      "col": "Value",
+      "col": "EstimatedValue",
       "label": "Worth, $",
       "kind": "money",
       "value": 25
@@ -203,7 +203,7 @@
       "value": "Daily"
      },
      {
-      "col": "EndsOn",
+      "col": "EndDate",
       "label": "Ends",
       "kind": "date",
       "value": "2026-12-01"
@@ -248,7 +248,7 @@
       "as": "FreeOpportunityName"
      },
      {
-      "col": "WonOn",
+      "col": "WonDate",
       "label": "Won on",
       "kind": "date",
       "value": "2026-12-01"
@@ -266,7 +266,7 @@
       "value": "1099-MISC"
      },
      {
-      "col": "ReceivedOn",
+      "col": "ReceivedDate",
       "label": "Received on",
       "kind": "date",
       "value": "2026-12-01"
@@ -360,40 +360,64 @@
       "value": "2026-12-01"
      },
      {
+      "col": "PeriodStart",
+      "label": "Pay period from",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "PeriodEnd",
+      "label": "Pay period to",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
       "col": "Gross",
       "label": "Gross, $",
       "kind": "money",
       "value": 25
      },
      {
-      "col": "FederalTax",
+      "col": "FederalIncomeTax",
       "label": "Federal tax, $",
       "kind": "money",
       "value": 25
      },
      {
-      "col": "StateTax",
+      "col": "StateIncomeTax",
       "label": "State tax, $",
       "kind": "money",
       "value": 25
      },
      {
-      "col": "OasdiTax",
+      "col": "LocalIncomeTax",
+      "label": "Local income tax, $",
+      "kind": "money",
+      "value": 12.5
+     },
+     {
+      "col": "SocialSecurityTax",
       "label": "Social Security, $",
       "kind": "money",
       "value": 25
      },
      {
-      "col": "Medicare",
+      "col": "MedicareTax",
       "label": "Medicare, $",
       "kind": "money",
       "value": 25
      },
      {
-      "col": "Retirement",
+      "col": "RetirementContribution",
       "label": "Retirement, $",
       "kind": "money",
       "value": 25
+     },
+     {
+      "col": "HealthInsurance",
+      "label": "Health insurance, $",
+      "kind": "money",
+      "value": 12.5
      },
      {
       "col": "OtherDeductions",
@@ -485,13 +509,13 @@
       "value": "Mortgage"
      },
      {
-      "col": "Balance",
+      "col": "StatementBalance",
       "label": "Balance, $",
       "kind": "money",
       "value": 25
      },
      {
-      "col": "BalanceDate",
+      "col": "StatementDate",
       "label": "As of",
       "kind": "date",
       "value": "2026-12-01"
@@ -503,7 +527,7 @@
       "value": 25
      },
      {
-      "col": "DueDay",
+      "col": "PaymentDueDay",
       "label": "Due day of the month",
       "kind": "whole",
       "value": 16
@@ -525,6 +549,12 @@
       "label": "Started",
       "kind": "partial",
       "value": "2026-11"
+     },
+     {
+      "col": "PayoffDate",
+      "label": "Paid off on",
+      "kind": "date",
+      "value": "2026-12-01"
      },
      {
       "col": "Servicer",
@@ -821,13 +851,13 @@
       "value": "Scheduled"
      },
      {
-      "col": "PlannedOn",
+      "col": "PlannedDate",
       "label": "Planned for",
       "kind": "date",
       "value": "2026-12-01"
      },
      {
-      "col": "DoneOn",
+      "col": "DoneDate",
       "label": "Done on",
       "kind": "date",
       "value": "2026-12-01"
@@ -876,7 +906,7 @@
       "value": "Sample routine"
      },
      {
-      "col": "TimeOfDay",
+      "col": "Schedule",
       "label": "When",
       "kind": "choice",
       "value": "Evening"
@@ -888,7 +918,7 @@
       "value": "A note for the walk."
      },
      {
-      "col": "LastDoneOn",
+      "col": "LastDoneDate",
       "label": "Last done",
       "kind": "date",
       "value": "2026-12-01"
@@ -914,25 +944,25 @@
       "value": "Sample product"
      },
      {
-      "col": "Kind",
+      "col": "ProductType",
       "label": "Kind",
       "kind": "choice",
       "value": "Toothpaste"
      },
      {
-      "col": "Brand",
+      "col": "BrandName",
       "label": "Brand",
       "kind": "text",
       "value": "Sample brand"
      },
      {
-      "col": "OpenedOn",
+      "col": "OpenedDate",
       "label": "Opened on",
       "kind": "date",
       "value": "2026-12-01"
      },
      {
-      "col": "ReplaceOn",
+      "col": "ReplaceDate",
       "label": "Replace by",
       "kind": "date",
       "value": "2026-12-01"
@@ -944,7 +974,7 @@
       "value": 25
      },
      {
-      "col": "Store",
+      "col": "StoreName",
       "label": "Where you buy it",
       "kind": "text",
       "value": "Sample where you buy it"
@@ -964,13 +994,13 @@
     "query": "hygiene.visits",
     "fields": [
      {
-      "col": "Kind",
+      "col": "VisitType",
       "label": "Kind",
       "kind": "choice",
       "value": "Barber"
      },
      {
-      "col": "Place",
+      "col": "PlaceName",
       "label": "Where",
       "kind": "text",
       "value": "Sample where"
@@ -994,7 +1024,7 @@
       "value": 25
      },
      {
-      "col": "EveryWeeks",
+      "col": "RepeatEveryWeeks",
       "label": "Every how many weeks",
       "kind": "whole",
       "value": 26
@@ -1036,10 +1066,10 @@
       "value": "Sample what helps"
      },
      {
-      "col": "Kind",
+      "col": "ToolType",
       "label": "Kind",
       "kind": "choice",
-      "value": "Warning sign"
+      "value": "Warning Sign"
      },
      {
       "col": "Steps",
@@ -1048,7 +1078,7 @@
       "value": "A note for the walk."
      },
      {
-      "col": "Helps",
+      "col": "HelpfulRating",
       "label": "How much it helps",
       "kind": "whole",
       "value": 3
@@ -1699,7 +1729,7 @@
       "value": "Sample where"
      },
      {
-      "col": "ExpiresOn",
+      "col": "ExpiresDate",
       "label": "Card expires",
       "kind": "date",
       "value": "2026-12-01"
@@ -1752,17 +1782,23 @@
       "col": "Status",
       "label": "Status",
       "kind": "choice",
-      "value": "On hold"
+      "value": "On Hold"
      },
      {
-      "col": "BorrowedOn",
+      "col": "BorrowedDate",
       "label": "Borrowed",
       "kind": "date",
       "value": "2026-12-01"
      },
      {
-      "col": "DueOn",
+      "col": "DueDate",
       "label": "Due",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "ReturnedDate",
+      "label": "Returned on",
       "kind": "date",
       "value": "2026-12-01"
      },
@@ -1793,7 +1829,7 @@
       "value": "Sample name"
      },
      {
-      "col": "Publisher",
+      "col": "PublisherName",
       "label": "Published by",
       "kind": "text",
       "value": "Sample published by"
@@ -1829,7 +1865,7 @@
       "value": "https://example.org/"
      },
      {
-      "col": "LastCheckedOn",
+      "col": "LastCheckedDate",
       "label": "Last looked",
       "kind": "date",
       "value": "2026-12-01"
@@ -2641,7 +2677,7 @@
       "value": "Sample where"
      },
      {
-      "col": "LastUsedOn",
+      "col": "LastUsedDate",
       "label": "Last used",
       "kind": "date",
       "value": "2026-12-01"
@@ -2657,6 +2693,12 @@
       "label": "License checked with the state",
       "kind": "check",
       "value": true
+     },
+     {
+      "col": "LicenseNumber",
+      "label": "License number",
+      "kind": "text",
+      "value": "Sample license number"
      },
      {
       "col": "Notes",
@@ -2682,7 +2724,7 @@
       "col": "GroupType",
       "label": "Kind",
       "kind": "choice",
-      "value": "Neighborhood association"
+      "value": "Neighborhood Association"
      },
      {
       "col": "PlaceName",
@@ -2691,7 +2733,7 @@
       "value": "Sample where"
      },
      {
-      "col": "MeetsWhen",
+      "col": "MeetingSchedule",
       "label": "When it meets or is open",
       "kind": "text",
       "value": "Sample when it meets or is open"
@@ -2902,7 +2944,7 @@
       "col": "SiteType",
       "label": "Kind",
       "kind": "choice",
-      "value": "Historic home"
+      "value": "Historic Home"
      },
      {
       "col": "PlaceName",
@@ -2917,7 +2959,7 @@
       "value": "Sample when it’s from"
      },
      {
-      "col": "RegisterNumber",
+      "col": "NRHPReferenceNumber",
       "label": "National Register number",
       "kind": "text",
       "value": "Sample national regi"
@@ -3019,7 +3061,7 @@
       "col": "Topic",
       "label": "About",
       "kind": "choice",
-      "value": "Water use"
+      "value": "Water Use"
      },
      {
       "col": "Level",
@@ -3052,7 +3094,7 @@
       "value": "https://example.org/"
      },
      {
-      "col": "CheckedOn",
+      "col": "CheckedDate",
       "label": "Last checked",
       "kind": "date",
       "value": "2026-12-01"
@@ -3096,13 +3138,19 @@
       "value": "Applied"
      },
      {
-      "col": "AppliedOn",
+      "col": "AppliedDate",
       "label": "Applied",
       "kind": "date",
       "value": "2026-12-01"
      },
      {
-      "col": "ExpiresOn",
+      "col": "IssuedDate",
+      "label": "Issued on",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "ExpiresDate",
       "label": "Expires",
       "kind": "date",
       "value": "2026-12-01"
@@ -3169,16 +3217,16 @@
       "value": "Introduced"
      },
      {
-      "col": "Conservation",
+      "col": "ConservationStatus",
       "label": "Conservation status",
       "kind": "choice",
-      "value": "Near threatened"
+      "value": "Near Threatened"
      },
      {
       "col": "Hazard",
       "label": "Danger",
       "kind": "choice",
-      "value": "Stings or bites"
+      "value": "Stings or Bites"
      },
      {
       "col": "ListStatus",
@@ -3187,7 +3235,7 @@
       "value": "Seen"
      },
      {
-      "col": "INatTaxonID",
+      "col": "INaturalistTaxonID",
       "label": "iNaturalist taxon number",
       "kind": "text",
       "value": "Sample inaturalist t"
@@ -3232,7 +3280,7 @@
       "value": "Sample where"
      },
      {
-      "col": "HowMany",
+      "col": "Count",
       "label": "How many",
       "kind": "whole",
       "value": 50000
@@ -3293,16 +3341,16 @@
       "value": "Introduced"
      },
      {
-      "col": "Conservation",
+      "col": "ConservationStatus",
       "label": "Conservation status",
       "kind": "choice",
-      "value": "Near threatened"
+      "value": "Near Threatened"
      },
      {
       "col": "Hazard",
       "label": "Danger",
       "kind": "choice",
-      "value": "Stings or bites"
+      "value": "Stings or Bites"
      },
      {
       "col": "ListStatus",
@@ -3311,7 +3359,7 @@
       "value": "Seen"
      },
      {
-      "col": "INatTaxonID",
+      "col": "INaturalistTaxonID",
       "label": "iNaturalist taxon number",
       "kind": "text",
       "value": "Sample inaturalist t"
@@ -3356,7 +3404,7 @@
       "value": "Sample where"
      },
      {
-      "col": "HowMany",
+      "col": "Count",
       "label": "How many",
       "kind": "whole",
       "value": 50000
@@ -3428,16 +3476,16 @@
       "value": "Introduced"
      },
      {
-      "col": "Conservation",
+      "col": "ConservationStatus",
       "label": "Conservation status",
       "kind": "choice",
-      "value": "Near threatened"
+      "value": "Near Threatened"
      },
      {
       "col": "Hazard",
       "label": "Danger",
       "kind": "choice",
-      "value": "Stings or bites"
+      "value": "Stings or Bites"
      },
      {
       "col": "ListStatus",
@@ -3446,7 +3494,7 @@
       "value": "Seen"
      },
      {
-      "col": "INatTaxonID",
+      "col": "INaturalistTaxonID",
       "label": "iNaturalist taxon number",
       "kind": "text",
       "value": "Sample inaturalist t"
@@ -3491,7 +3539,7 @@
       "value": "Sample where"
      },
      {
-      "col": "HowMany",
+      "col": "Count",
       "label": "How many",
       "kind": "whole",
       "value": 50000
@@ -3547,16 +3595,16 @@
       "value": "Introduced"
      },
      {
-      "col": "Conservation",
+      "col": "ConservationStatus",
       "label": "Conservation status",
       "kind": "choice",
-      "value": "Near threatened"
+      "value": "Near Threatened"
      },
      {
       "col": "Hazard",
       "label": "Danger",
       "kind": "choice",
-      "value": "Stings or bites"
+      "value": "Stings or Bites"
      },
      {
       "col": "ListStatus",
@@ -3565,7 +3613,7 @@
       "value": "Seen"
      },
      {
-      "col": "INatTaxonID",
+      "col": "INaturalistTaxonID",
       "label": "iNaturalist taxon number",
       "kind": "text",
       "value": "Sample inaturalist t"
@@ -3610,7 +3658,7 @@
       "value": "Sample where"
      },
      {
-      "col": "HowMany",
+      "col": "Count",
       "label": "How many",
       "kind": "whole",
       "value": 50000

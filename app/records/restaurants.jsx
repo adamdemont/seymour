@@ -105,7 +105,7 @@ export const RESTAURANTS = {
       fields: [
         { col: 'Name', hint: true, aka: ['Restaurant', 'Restaurant Name'] },
         { col: 'Cuisine', virtual: { type: 'text', max: 80 }, pick: 'restaurants.cuisines', suggest: cuisineSuggest, hint: true, aka: ['Cuisine Type', 'Food'] },
-        { col: 'Address', wide: true, hint: true, aka: ['Street Address', 'Location'] },
+        { col: 'AddressText', wide: true, hint: true, aka: ['Street Address', 'Location'] },
         { col: 'Phone', aka: ['Phone Number'] },
         { col: 'WebsiteURL', table: false, aka: ['Website', 'URL'] },
       ],
@@ -129,13 +129,13 @@ export const RESTAURANTS = {
         r.Visits ? r.Stars && { text: stars(r.Stars) ?? '', tone: r.Stars >= 4 ? /** @type {const} */ ('ok') : null } : { text: t('frame.restaurants.want'), tone: /** @type {const} */ ('going') },
       ],
       meta: (r) => [
-        r.Address,
+        r.AddressText,
         r.Visits ? t('frame.restaurants.lastVisit', { n: r.Visits, when: onDay(r.LastVisit) }) : null,
         r.LastHad ? t('frame.restaurants.lastHad', { what: r.LastHad }) : null,
       ],
       links: (r) => [
         r.Phone && { href: tel(r.Phone), text: t('frame.restaurants.call'), icon: 'call' },
-        { href: directions([r.Name, r.Address].filter(Boolean).join(', ')), text: t('frame.restaurants.map'), icon: 'pin' },
+        { href: directions([r.Name, r.AddressText].filter(Boolean).join(', ')), text: t('frame.restaurants.map'), icon: 'pin' },
         r.WebsiteURL && { href: r.WebsiteURL, text: t('frame.restaurants.website'), icon: 'globe' },
       ],
       actions: [{ id: 'visit', icon: 'plus', label: 'frame.restaurants.logVisit', primary: true, open: (r) => ({ tab: 'visits', values: { Restaurant: r.Name, ReviewedAt: Date.now() } }) }],

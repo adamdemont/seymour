@@ -696,7 +696,7 @@ export const SPEC_QUERIES = {
     tables: ["MoodLog","People"], bind: () => [], shape: 'rows',
   },
   "spec.recovery.meetings": {
-    sql: "SELECT x.Key AS key, x.Name, x.MeetingSchedule, x.Phone, x.WebsiteURL FROM CommunityGroups x WHERE x.TrashedAt IS NULL AND x.GroupType = 'Support group' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.MeetingSchedule, x.Phone, x.WebsiteURL FROM CommunityGroups x WHERE x.TrashedAt IS NULL AND x.GroupType = 'Support Group' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["CommunityGroups"], bind: () => [], shape: 'rows',
   },
   "spec.reproductive.cycle": {

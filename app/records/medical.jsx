@@ -321,7 +321,7 @@ export const MEDICAL = {
         /** @type {Change[]} */ const out = [];
         if (p) out.push(...reachRows(p, { Phone: v.Phone }, row ? { Phone: row.OwnPhone } : null, now));
         if (p && v.Note !== undefined) out.push({ o: 'set', t: 'People', k: p, v: { Note: v.Note } });
-        if (office && v.Address) out.push({ o: 'set', t: 'Establishments', k: office, v: { Address: v.Address } });
+        if (office && v.Address) out.push({ o: 'set', t: 'Establishments', k: office, v: { AddressText: v.Address } });
         out.push(...careRow(office, careForSpecialty(v.Specialty ?? row?.Specialty), picks, now));
         return out;
       },
@@ -372,10 +372,10 @@ export const MEDICAL = {
         return careKey(place);
       },
       before: (v) => ({ ...v, Website: site(v.Website) }),
-      toForm: (row) => ({ Address: row.Address, Phone: row.Phone, Website: row.WebsiteURL }),
+      toForm: (row) => ({ Address: row.AddressText, Phone: row.Phone, Website: row.WebsiteURL }),
       after: (_, v, row) => {
         const place = /** @type {string | null} */ (v.EstablishmentID ?? row?.EstablishmentID ?? null);
-        return place ? [{ o: 'set', t: 'Establishments', k: place, v: { Address: v.Address ?? null, Phone: v.Phone ?? null, WebsiteURL: v.Website ?? null } }] : [];
+        return place ? [{ o: 'set', t: 'Establishments', k: place, v: { AddressText: v.Address ?? null, Phone: v.Phone ?? null, WebsiteURL: v.Website ?? null } }] : [];
       },
       title: (r, typed) => r.Name ?? typed?.EstablishmentID ?? '',
       badges: (r) => [
@@ -384,10 +384,10 @@ export const MEDICAL = {
         r.HasEmergencyServices === 1 && { text: t('frame.medical.emergency'), tone: /** @type {const} */ ('warn') },
         r.NextVisit && { text: t('frame.medical.nextVisit', { when: moment(r.NextVisit) }), tone: /** @type {const} */ ('going') },
       ],
-      meta: (r) => [r.Address, r.Phone, r.DoctorNames ? t('frame.medical.doctorsHere', { names: r.DoctorNames }) : null, r.Medicines ? t('frame.medical.nFilled', { n: r.Medicines }) : null],
+      meta: (r) => [r.AddressText, r.Phone, r.DoctorNames ? t('frame.medical.doctorsHere', { names: r.DoctorNames }) : null, r.Medicines ? t('frame.medical.nFilled', { n: r.Medicines }) : null],
       links: (r) => [
         r.Phone && { href: tel(r.Phone), text: t('frame.medical.call'), icon: 'call' },
-        r.Address && { href: directions(r.Address), text: t('frame.medical.directions'), icon: 'pin' },
+        r.AddressText && { href: directions(r.AddressText), text: t('frame.medical.directions'), icon: 'pin' },
         r.WebsiteURL && { href: r.WebsiteURL, text: t('frame.medical.website'), icon: 'globe' },
       ],
       actions: [{ id: 'book', icon: 'calendar', label: 'frame.medical.book', when: (r) => r.FacilityType !== 'Pharmacy',

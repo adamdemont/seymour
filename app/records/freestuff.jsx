@@ -42,11 +42,11 @@ export const FREESTUFF = {
   tabs: [
     {
       id: 'opportunities', table: 'FreeOpportunities', query: 'freestuff.opportunities', icon: 'gift',
-      fields: [{ col: 'Name' }, { col: 'Kind', words: true }, { col: 'URL', loose: true }, { col: 'Value', hint: true }, { col: 'EntryFrequency', words: true }, { col: 'EndsOn' }, { col: 'Eligibility', hint: true }, { col: 'Status', words: true }, { col: 'Notes', wide: true, table: false }],
-      defaults: () => ({ Kind: 'Giveaway', EntryFrequency: 'Once', Status: 'Found' }),
+      fields: [{ col: 'Name' }, { col: 'OpportunityType', words: true }, { col: 'URL', loose: true }, { col: 'EstimatedValue', hint: true }, { col: 'EntryFrequency', words: true }, { col: 'EndDate' }, { col: 'Eligibility', hint: true }, { col: 'Status', words: true }, { col: 'Notes', wide: true, table: false }],
+      defaults: () => ({ OpportunityType: 'Giveaway', EntryFrequency: 'Once', Status: 'Found' }),
       title: (r) => String(r.Name ?? ''),
       badges: (r) => [r.Status && { text: t(`frame.freestuff.o.Status.${r.Status}`), tone: (/** @type {Record<string, any>} */ ({ 'Found': null, 'Entering': 'going', 'Claimed': 'going', 'Won': 'ok', 'Ended': null }))[r.Status] }],
-      meta: (r) => [(r.Kind ? t(`frame.freestuff.o.Kind.${r.Kind}`) : null), (r.Value != null ? dollars(r.Value) : null), (r.EntryFrequency ? t(`frame.freestuff.o.EntryFrequency.${r.EntryFrequency}`) : null), (r.EndsOn ? t('frame.freestuff.m.EndsOn', { v: day(r.EndsOn) }) : null), r.Eligibility],
+      meta: (r) => [(r.OpportunityType ? t(`frame.freestuff.o.OpportunityType.${r.OpportunityType}`) : null), (r.EstimatedValue != null ? dollars(r.EstimatedValue) : null), (r.EntryFrequency ? t(`frame.freestuff.o.EntryFrequency.${r.EntryFrequency}`) : null), (r.EndDate ? t('frame.freestuff.m.EndDate', { v: day(r.EndDate) }) : null), r.Eligibility],
       text: (r) => r.Notes,
       links: (r) => [r.URL && { href: r.URL, text: t('frame.freestuff.open.URL'), icon: 'link' }],
       chips: [{ id: 'open', test: (r) => r.Status === 'Found' || r.Status === 'Entering' || r.Status === 'Claimed' }, { id: 'done', test: (r) => r.Status === 'Won' || r.Status === 'Ended' }, { id: 'all', test: (r) => true }],
@@ -59,10 +59,10 @@ export const FREESTUFF = {
     },
     {
       id: 'wins', table: 'FreeWins', query: 'freestuff.wins', icon: 'award',
-      fields: [{ col: 'Prize' }, { col: 'FreeOpportunityID', hint: true, pick: 'r3.freeOpportunitiesNames', create: { table: 'FreeOpportunities', col: 'Name', prefix: 'free' } }, { col: 'WonOn' }, { col: 'Value', as: 'FreeWinsValue', hint: true }, { col: 'TaxFormExpected', words: true }, { col: 'ReceivedOn' }],
+      fields: [{ col: 'Prize' }, { col: 'FreeOpportunityID', hint: true, pick: 'r3.freeOpportunitiesNames', create: { table: 'FreeOpportunities', col: 'Name', prefix: 'free' } }, { col: 'WonDate' }, { col: 'Value', as: 'FreeWinsValue', hint: true }, { col: 'TaxFormExpected', words: true }, { col: 'ReceivedDate' }],
       defaults: () => ({ TaxFormExpected: 'None' }),
       title: (r) => String(r.Prize ?? ''),
-      meta: (r) => [r.FreeOpportunityName, (r.WonOn ? day(r.WonOn) : null), (r.Value != null ? dollars(r.Value) : null), (r.TaxFormExpected ? t(`frame.freestuff.o.TaxFormExpected.${r.TaxFormExpected}`) : null), (r.ReceivedOn ? day(r.ReceivedOn) : null)],
+      meta: (r) => [r.FreeOpportunityName, (r.WonDate ? day(r.WonDate) : null), (r.Value != null ? dollars(r.Value) : null), (r.TaxFormExpected ? t(`frame.freestuff.o.TaxFormExpected.${r.TaxFormExpected}`) : null), (r.ReceivedDate ? day(r.ReceivedDate) : null)],
     },
     {
       id: 'help', table: 'FreeOpportunities', query: 'freestuff.opportunities', icon: 'info', fields: [], title: () => '', noTable: true, noImport: true,

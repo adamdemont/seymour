@@ -709,18 +709,23 @@ export interface CareLogsRow {
   UpdatedAt: number;
 }
 
-/** CareProducts. */
+/** CareProducts. Personal care products in use: when opened, when to replace, what they cost and where to buy. */
 export interface CareProductsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
-  Kind: string;
-  Brand: string | null;
-  OpenedOn: string | null;
-  ReplaceOn: string | null;
+  /** Options: Toothpaste, Toothbrush, Floss, Mouthwash, Shampoo, Conditioner, Soap, Body Wash, Deodorant, Lotion, Sunscreen, Skin Care, Razor, Hair Care, Nail Care, Makeup, Other. */
+  ProductType: string;
+  /** As written, when there is no Brands row. */
+  BrandName: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  OpenedDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. e.g. toothbrushes every 3 months, sunscreen by its expiration. */
+  ReplaceDate: string | null;
   Price: number | null;
-  Store: string | null;
+  /** Where you buy it. */
+  StoreName: string | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -730,15 +735,18 @@ export interface CareProductsRow {
   UpdatedAt: number;
 }
 
-/** CareRoutines. */
+/** CareRoutines. A care routine (skin, hair, teeth, nails, shaving): when, its steps, and when it was last done. */
 export interface CareRoutinesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
-  TimeOfDay: string;
+  /** Options: Morning, Evening, Daily, Weekly, Monthly, As Needed. */
+  Schedule: string;
+  /** One step per line. */
   Steps: string | null;
-  LastDoneOn: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  LastDoneDate: string | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -952,18 +960,21 @@ export interface CollectionsRow {
   UpdatedAt: number;
 }
 
-/** CommunityGroups. */
+/** CommunityGroups. A community group: neighborhood association, food bank, mutual aid, club, volunteer or support group. */
 export interface CommunityGroupsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
-  MeetingSchedule: string | null;
   Name: string;
+  /** Options: Neighborhood Association, Food Bank, Mutual Aid, Place of Worship, Club, Volunteer Group, Support Group, Community Center, Library, League, Neighborhood, Veterans, Hobby, Other. */
   GroupType: string;
+  /** Where it meets, as written. */
   PlaceName: string | null;
-  MeetsWhen: string | null;
+  /** e.g. Second Tuesday, 7 PM. */
+  MeetingSchedule: string | null;
   Phone: string | null;
   WebsiteURL: string | null;
+  /** 0 or 1. */
   IsMember: number;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -1061,15 +1072,17 @@ export interface ContractsRow {
   UpdatedAt: number;
 }
 
-/** CopingTools. */
+/** CopingTools. A personal coping and safety plan, one step per row: warning signs, calming steps, people and lines to reach, safe places. Private to the person. */
 export interface CopingToolsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
-  Kind: string;
+  /** Options: Warning Sign, Calming, Movement, Distraction, Grounding, Reach Out, Professional, Safe Place, Reason to Live, Other. */
+  ToolType: string;
   Steps: string | null;
-  Helps: number | null;
+  /** How much it helps, 1-5. */
+  HelpfulRating: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1078,17 +1091,24 @@ export interface CopingToolsRow {
   UpdatedAt: number;
 }
 
-/** CourseBooks. */
+/** CourseBooks. One row per book on a course's list. HaveStatus is the app's own user's copy. */
 export interface CourseBooksRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Links to Courses. */
   CourseID: number;
+  /** Links to Works. A Works row with WorkType Book. */
   WorkID: number;
+  /** Options: Required, Recommended, Optional. */
   Requirement: string;
+  /** Options: Need, Ordered, Have, Rented, Returned, Sold. Colors: Need orange, Ordered blue, Have green, Rented purple, Returned gray, Sold gray. */
   HaveStatus: string;
+  /** The edition the course asks for: 13 digits, no dashes (convert an ISBN-10 before saving). */
   ISBN13: string | null;
+  /** What you paid, or the best price found. */
   Price: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. For rentals. */
   ReturnBy: string | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -1227,15 +1247,20 @@ export interface CreatorsRow {
   UpdatedAt: number;
 }
 
-/** CreditDisputes. */
+/** CreditDisputes. A dispute sent to a bureau about one item. Bureaus generally answer within 30 days. */
 export interface CreditDisputesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** What's wrong, e.g. Late payment reported in March 2026. */
   Item: string;
+  /** Options: Equifax, Experian, TransUnion, ChexSystems, NCTUE, Innovis. */
   Bureau: string | null;
-  SentOn: string;
-  ResponseDueOn: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  SentDate: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ResponseDueDate: string | null;
+  /** Options: Waiting, Fixed, Verified, Removed, Escalated. Colors: blue, green, orange, green, red. */
   Outcome: string;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -1246,14 +1271,18 @@ export interface CreditDisputesRow {
   UpdatedAt: number;
 }
 
-/** CreditFreezes. */
+/** CreditFreezes. Freeze status at one bureau. Never the PIN or password. */
 export interface CreditFreezesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Options: Equifax, Experian, TransUnion, ChexSystems, NCTUE, Innovis. */
   Bureau: string;
+  /** Options: Frozen, Thawed, Not Frozen, Fraud alert. Colors: green, orange, gray. */
   Status: string;
-  ChangedOn: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ChangedDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. For a temporary thaw. */
   ThawUntil: string | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -1264,16 +1293,21 @@ export interface CreditFreezesRow {
   UpdatedAt: number;
 }
 
-/** CreditReports. */
+/** CreditReports. A credit report pulled from one bureau. */
 export interface CreditReportsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Options: Equifax, Experian, TransUnion, ChexSystems, NCTUE, Innovis, Tenant screening, Employment screening. */
   Bureau: string;
-  PulledOn: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  PulledDate: string;
+  /** Where it came from, e.g. AnnualCreditReport.com. */
   Source: string | null;
+  /** What was wrong, in your words. */
   IssuesFound: string | null;
-  NextFreeOn: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. When the next free report can be pulled. */
+  NextFreeDate: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1282,16 +1316,20 @@ export interface CreditReportsRow {
   UpdatedAt: number;
 }
 
-/** CreditScores. */
+/** CreditScores. A credit score as seen, with its model and bureau. */
 export interface CreditScoresRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Score: number;
+  /** Options: FICO 8, FICO 9, FICO 10, FICO 10T, FICO Bankcard, FICO Auto, VantageScore 3, VantageScore 4, Other. */
   Model: string | null;
+  /** Options: Equifax, Experian, TransUnion. */
   Bureau: string | null;
+  /** Where you saw it, e.g. a card's app. */
   Source: string | null;
-  ScoredOn: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ScoredDate: string;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1395,19 +1433,25 @@ export interface DataExportsRow {
   UpdatedAt: number;
 }
 
-/** Datasets. */
+/** Datasets. A public dataset used or followed: who publishes it, topic, format, how often it's updated, its license, and when it was last checked. */
 export interface DatasetsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
-  Publisher: string | null;
+  /** As written, when there is no Organizations row. */
+  PublisherName: string | null;
+  /** Options: Money, Jobs, Health, Education, Housing, Transportation, Environment, Weather and Climate, Government, Public Safety, Population, Science, Other. */
   Topic: string;
+  /** Options: Spreadsheet, CSV, JSON, API, Map, Dashboard, PDF, Other. */
   Format: string | null;
+  /** Options: Daily, Weekly, Monthly, Quarterly, Annually, Every Few Years, Once. */
   UpdateFrequency: string | null;
+  /** e.g. Public domain, CC BY 4.0. */
   License: string | null;
   DataURL: string | null;
-  LastCheckedOn: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  LastCheckedDate: string | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -1452,16 +1496,21 @@ export interface DayCheckInsRow {
   UpdatedAt: number;
 }
 
-/** DentalTreatments. */
+/** DentalTreatments. Dental work planned or done, and what insurance pays. */
 export interface DentalTreatmentsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Options: Cleaning, Deep Cleaning, X-rays, Filling, Crown, Root Canal, Extraction, Implant, Bridge, Dentures, Braces, Aligners, Night Guard, Whitening, Other. */
   Procedure: string;
+  /** Universal numbers (1-32, A-T for baby teeth) or as the dentist wrote it, e.g. 14 or upper left. */
   Tooth: string | null;
+  /** Options: Planned, Scheduled, Done, Declined. Colors: gray, blue, green, red. */
   Status: string;
-  PlannedOn: string | null;
-  DoneOn: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  PlannedDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  DoneDate: string | null;
   Cost: number | null;
   InsurancePays: number | null;
   Notes: string | null;
@@ -1699,7 +1748,8 @@ export interface EstablishmentsRow {
   WebsiteURL: string | null;
   /** The city or ZIP, when there is no address record: a places key from data.adamdemont.com (e.g. locality:gn4174757, postal:33602), for apps that use the places API instead of copying the places tables. */
   PlaceKey: string | null;
-  Address: string | null;
+  /** The street address as written (e.g. 100 Main St, Tampa, FL 33602), for apps that keep no Addresses rows. Up to 300 characters. */
+  AddressText: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -2019,18 +2069,23 @@ export interface FoodsRow {
   UpdatedAt: number;
 }
 
-/** FreeOpportunities. */
+/** FreeOpportunities. Something free you could get, with its link, worth, deadline and who can enter. */
 export interface FreeOpportunitiesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
-  Kind: string;
+  /** Options: Money Owed, Settlement, Program, Giveaway, Sweepstakes, Contest, Sample, Rebate, Birthday, Refund, Savings bond, Old retirement account, Free day, Other. */
+  OpportunityType: string;
   URL: string | null;
-  Value: number | null;
+  EstimatedValue: number | null;
+  /** Options: Once, Daily, Weekly, Monthly. */
   EntryFrequency: string | null;
-  EndsOn: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. Deadline. */
+  EndDate: string | null;
+  /** Who can enter, e.g. US residents 18+. Up to 300 characters. */
   Eligibility: string | null;
+  /** Options: Found, Entering, Claimed, Won, Ended. Colors: gray, blue, green, green, gray. */
   Status: string;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -2041,17 +2096,22 @@ export interface FreeOpportunitiesRow {
   UpdatedAt: number;
 }
 
-/** FreeWins. */
+/** FreeWins. Something won or received free, and the tax form to expect. */
 export interface FreeWinsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Prize: string;
+  /** Links to FreeOpportunities. */
   FreeOpportunityID: number | null;
-  WonOn: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  WonDate: string;
+  /** Fair market value, which is what's taxed. */
   Value: number | null;
+  /** Options: None, 1099-MISC, W-2G. */
   TaxFormExpected: string | null;
-  ReceivedOn: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ReceivedDate: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -2209,9 +2269,12 @@ export interface GoalsRow {
   /** Options: Not Started, In Progress, On Hold, Completed, Cancelled. Colors: gray, blue, yellow, green, red. */
   Status: string;
   Position: string;
-  Measure: string;
-  Target: number | null;
-  StartsOn: string | null;
+  /** Options: Tasks, Books, Workouts, Miles, Journal, Courses, Restaurants, Hours, Amount, Other. What the goal counts: completed tasks, books finished, journal entries, restaurants visited and so on. Empty = a goal with no number. */
+  MeasureType: string;
+  /** How many to reach, e.g. 24 books. Required with MeasureType. */
+  TargetValue: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. When counting starts (the app counts from that day's start in the user's time zone). */
+  StartDate: string | null;
   StartsAt: number | null;
   /** UTC milliseconds since 1970. */
   CompletedAt: number | null;
@@ -2244,17 +2307,21 @@ export interface GovernmentBodiesRow {
   UpdatedAt: number;
 }
 
-/** GroomingVisits. */
+/** GroomingVisits. A haircut, barber, nails, brows, massage or facial visit: where, when, cost and tip, and how often. */
 export interface GroomingVisitsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
-  Kind: string;
-  Place: string | null;
+  /** Options: Haircut, Barber, Color, Nails, Brows, Waxing, Massage, Facial, Other. */
+  VisitType: string;
+  /** As written, when there is no Establishments row. */
+  PlaceName: string | null;
+  /** UTC milliseconds since 1970. */
   VisitAt: number;
   Cost: number | null;
   Tip: number | null;
-  EveryWeeks: number | null;
+  /** How often to go back. */
+  RepeatEveryWeeks: number | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -2503,17 +2570,22 @@ export interface HighlightsRow {
   UpdatedAt: number;
 }
 
-/** HistoricPlaces. */
+/** HistoricPlaces. A historic site, home, district, monument, battlefield, cemetery or marker, and whether you've been. */
 export interface HistoricPlacesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
+  /** Options: Historic Site, Historic Home, Historic District, Landmark, Monument, Battlefield, Cemetery, Archaeological Site, Historical Marker, Building, Structure, Object, Other. */
   SiteType: string;
   PlaceName: string | null;
+  /** When it's from, e.g. 1890s or Civil War. */
   Period: string | null;
-  RegisterNumber: string | null;
+  /** National Register of Historic Places reference number, e.g. 72000301. */
+  NRHPReferenceNumber: string | null;
+  /** Options: Want to Visit, Visited. */
   Status: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
   VisitedDate: string | null;
   WebsiteURL: string | null;
   Story: string | null;
@@ -2525,15 +2597,17 @@ export interface HistoricPlacesRow {
   UpdatedAt: number;
 }
 
-/** HistoryNotes. */
+/** HistoryNotes. A piece of local history found or told: where, when, the story and its source. */
 export interface HistoryNotesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Title: string;
+  /** As written, e.g. the old mill on Bay Street. */
   PlaceName: string | null;
   Period: string | null;
   Story: string | null;
+  /** e.g. Grandma, or the county historical society. */
   SourceName: string | null;
   SourceURL: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -2697,18 +2771,25 @@ export interface ImportsRow {
   UndoneAt: number | null;
 }
 
-/** IncomeSources. */
+/** IncomeSources. Where money comes from: a job, gig, benefits, pension, rent or interest, with its usual amount and the tax form it brings. Payments themselves are Transactions; paychecks can repeat through RecurringTransactions. */
 export interface IncomeSourcesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Links to Organizations. Employer, agency or payer. */
   PayerOrganizationID: number | null;
   Name: string;
+  /** Options: Job, Self-employment, Gig, Benefits, Pension, Rental, Interest, Dividends, Child Support, Alimony, Other. */
   IncomeType: string;
+  /** Usual amount each time, before taxes. */
   ExpectedAmount: number | null;
+  /** Options: Weekly, Biweekly, Semimonthly, Monthly, Quarterly, Annually, Irregular. */
   Frequency: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
   StartDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. Empty while it continues. */
   EndDate: string | null;
+  /** Options: W-2, 1099-NEC, 1099-K, 1099-MISC, 1099-INT, 1099-DIV, 1099-R, SSA-1099, None. The form to expect at tax time. */
   TaxForm: string | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -3362,15 +3443,18 @@ export interface LegalMattersRow {
   UpdatedAt: number;
 }
 
-/** LibraryCards. */
+/** LibraryCards. A library card. Only the last four of the number, never a PIN. */
 export interface LibraryCardsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** e.g. Tampa-Hillsborough County Public Library. */
   Name: string;
   CardLastFour: string | null;
   PlaceName: string | null;
-  ExpiresOn: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ExpiresDate: string | null;
+  /** What it lends free beyond books, e.g. museum passes, Wi-Fi hotspots, Libby, Kanopy. */
   Lends: string | null;
   WebsiteURL: string | null;
   CatalogURL: string | null;
@@ -3383,17 +3467,24 @@ export interface LibraryCardsRow {
   UpdatedAt: number;
 }
 
-/** LibraryLoans. */
+/** LibraryLoans. Something borrowed from a library, or on hold. */
 export interface LibraryLoansRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Title: string;
+  /** Links to LibraryCards. */
   LibraryCardID: number | null;
+  /** Options: Book, E-book, Audiobook, Movie, Music, Magazine, Museum Pass, Wi-Fi Hotspot, Tool, Laptop, Other. */
   Format: string;
+  /** Options: On Hold, Ready for Pickup, Checked Out, Returned. Colors: gray, orange, blue, green. */
   Status: string;
-  BorrowedOn: string | null;
-  DueOn: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  BorrowedDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  DueDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ReturnedDate: string | null;
   Renewals: number | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -3456,20 +3547,27 @@ export interface ListsRow {
   UpdatedAt: number;
 }
 
-/** LoanTerms. */
-export interface LoanTermsRow {
+/** LoanDetails. What a debt costs, for an Accounts row of type Loan, Mortgage or Credit Card (one row per account). The balance itself comes from AccountBalances or transactions; Balance here is the last statement's. */
+export interface LoanDetailsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Links to Accounts. */
   AccountID: number;
+  /** Options: Mortgage, Auto, Student, Personal, Medical, Credit Card, Buy Now Pay Later, Home Equity, Other. */
   LoanType: string;
-  Balance: number;
-  BalanceDate: string | null;
+  StatementBalance: number;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  StatementDate: string | null;
   MinimumPayment: number | null;
-  DueDay: number | null;
+  /** Day of the month, 1-31 (31 = the last day). */
+  PaymentDueDay: number | null;
   OriginalAmount: number | null;
   TermMonths: number | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
   StartDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. Planned or actual. */
+  PayoffDate: string | null;
   Servicer: string | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -3503,19 +3601,25 @@ export interface LocalEventsRow {
   UpdatedAt: number;
 }
 
-/** LocalRules. */
+/** LocalRules. A local rule to remember: trash days, watering limits, burn bans, parking, noise, HOA rules. */
 export interface LocalRulesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
+  /** Options: Trash and Recycling, Water Use, Burning, Parking, Noise, Pets, Yard and Trees, Zoning, Building, Storms, Renting, Business, Yard and fences, Short-term rentals, Fishing and hunting, Drones, Fireworks, Snow removal, Other. */
   Topic: string;
+  /** Options: HOA, City, County, State, Landlord, Lease, Other. Whose rule it is. */
   Level: string;
   PlaceName: string | null;
+  /** What it says, in plain words. */
   Summary: string | null;
+  /** e.g. $100 fine. */
   Penalty: string | null;
+  /** The ordinance or rule itself. */
   SourceURL: string | null;
-  CheckedOn: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. When it was last confirmed. */
+  CheckedDate: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -3524,24 +3628,30 @@ export interface LocalRulesRow {
   UpdatedAt: number;
 }
 
-/** LocalServices. */
+/** LocalServices. A local business or person you rely on (plumber, mechanic, sitter), who to ask for, and whether their license checked out. Star ratings are Reviews rows. */
 export interface LocalServicesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Movers: checked with FMCSA. */
   USDOTNumber: string | null;
   QuoteAmount: number | null;
+  /** Options: Binding, Non-binding, Binding not to exceed. */
   QuoteType: string | null;
   RowTab: string | null;
   Name: string;
+  /** Options: Plumber, Electrician, Heating and Air, Handyman, Mechanic, Lawn and Garden, Pest Control, Cleaner, Roofer, Locksmith, Appliance Repair, Barber or Salon, Pet Sitter, Babysitter, Tutor, Mover, HVAC, Lawn and snow, Tailor, Computer help, Other. */
   ServiceType: string;
   ContactName: string | null;
   Phone: string | null;
   WebsiteURL: string | null;
   PlaceName: string | null;
-  LastUsedOn: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  LastUsedDate: string | null;
   Rating: number | null;
   LicenseChecked: number;
+  /** A contractor's public license number, to look up. */
+  LicenseNumber: string | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -4008,13 +4118,15 @@ export interface NotesRow {
   UpdatedAt: number;
 }
 
-/** NutritionTargets. */
+/** NutritionTargets. Daily nutrition goals: at least, at most or about an amount of one nutrient. */
 export interface NutritionTargetsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Nutrient: string;
+  /** Options: At Least, At Most, About. */
   Direction: string;
+  /** In the nutrient's unit (kcal, g, mg). */
   Amount: number;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -4281,20 +4393,31 @@ export interface PantryItemsRow {
   UpdatedAt: number;
 }
 
-/** PayStubs. */
+/** PayStubs. One paycheck's numbers: gross, what was withheld, and take-home. Amounts in the IncomeSource's currency. */
 export interface PayStubsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Links to IncomeSources. */
   IncomeSourceID: number;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
   PayDate: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  PeriodStart: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  PeriodEnd: string | null;
   Gross: number;
-  FederalTax: number | null;
-  StateTax: number | null;
-  OasdiTax: number | null;
-  Medicare: number | null;
-  Retirement: number | null;
+  FederalIncomeTax: number | null;
+  StateIncomeTax: number | null;
+  LocalIncomeTax: number | null;
+  /** OASDI. */
+  SocialSecurityTax: number | null;
+  MedicareTax: number | null;
+  /** 401(k), 403(b) and similar, before or after tax. */
+  RetirementContribution: number | null;
+  HealthInsurance: number | null;
   OtherDeductions: number | null;
+  /** Take-home. */
   Net: number;
   Hours: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -4344,18 +4467,25 @@ export interface PeopleRow {
   UpdatedAt: number;
 }
 
-/** Permits. */
+/** Permits. A permit or license you need or have, from a building permit to a fishing license. */
 export interface PermitsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
+  /** Options: Building, Electrical, Plumbing, Mechanical, Fence, Tree Removal, Pool, Roof, Business License, Home Business, Parking, Burn, Event, Pet License, Fishing, Hunting, Business, Professional, Park pass, Firearm, Other. */
   PermitType: string;
   Issuer: string | null;
+  /** The public permit number. */
   PermitNumber: string | null;
+  /** Options: Need to Apply, Applied, Approved, Closed, Expired, Denied. Colors: gray, blue, green, gray, orange, red. */
   Status: string;
-  AppliedOn: string | null;
-  ExpiresOn: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  AppliedDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  IssuedDate: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  ExpiresDate: string | null;
   Fee: number | null;
   InfoURL: string | null;
   Notes: string | null;
@@ -5309,19 +5439,24 @@ export interface PropertyListingsRow {
   UpdatedAt: number;
 }
 
-/** RadioStations. */
+/** RadioStations. A radio station, on air or online. Its shows are Works rows (WorkType Radio Show). */
 export interface RadioStationsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
+  /** e.g. WUSF. */
   CallSign: string | null;
+  /** Options: FM, AM, HD Radio, Online, Satellite, NOAA Weather Radio, Shortwave. */
   Band: string;
+  /** e.g. 89.7 or 162.550 MHz. */
   Frequency: string | null;
   PlaceName: string | null;
+  /** What it plays, e.g. NPR news, classic rock. */
   Genre: string | null;
   StreamURL: string | null;
   WebsiteURL: string | null;
+  /** 0 or 1. */
   IsFavorite: number;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -5650,18 +5785,23 @@ export interface ReviewsRow {
   UpdatedAt: number;
 }
 
-/** Rights. */
+/** Rights. A right you have, in plain words, with where it applies and its source. */
 export interface RightsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Where it applies (country:US, state:US-FL): a places key from data.adamdemont.com. Empty = everywhere the app serves. */
   PlaceKey: string | null;
+  /** e.g. EEOC, HUD, a state agency. */
   WhereToComplainURL: string | null;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
   CheckedDate: string | null;
   Name: string;
+  /** Options: Tenant, Worker, Consumer, Voting, Disability, Privacy, Police, Health Care, Education, Immigration, Work, Housing, Veterans, Health, Speech, Other. */
   Topic: string;
   PlaceName: string | null;
   Summary: string | null;
+  /** The law, agency page or guide it comes from. */
   SourceURL: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -6015,15 +6155,19 @@ export interface ShowsRow {
   UpdatedAt: number;
 }
 
-/** Sightings. */
+/** Sightings. One sighting: which species, when, where, how many. */
 export interface SightingsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Links to Species. */
   SpeciesID: number;
+  /** UTC milliseconds since 1970. */
   SeenAt: number;
+  /** As written, e.g. Lettuce Lake Park boardwalk. */
   PlaceName: string | null;
-  HowMany: number | null;
+  Count: number | null;
+  /** Your iNaturalist or eBird record. */
   ObservationURL: string | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -6218,20 +6362,27 @@ export interface SpecialsRow {
   UpdatedAt: number;
 }
 
-/** Species. */
+/** Species. A species you follow, have seen or want to see. Garden plants are PlantSpecies. */
 export interface SpeciesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   CommonName: string;
   ScientificName: string | null;
+  /** Options: Animalia, Plantae, Fungi, Protozoa, Chromista, Bacteria. */
   Kingdom: string;
+  /** e.g. Birds, Butterflies, Reptiles. */
   TaxonGroup: string | null;
+  /** Options: Native, Introduced, Invasive. Where you are. */
   NativeStatus: string | null;
-  Conservation: string | null;
+  /** Options: Least Concern, Near Threatened, Vulnerable, Endangered, Critically Endangered, Extinct in the Wild. IUCN categories. */
+  ConservationStatus: string | null;
+  /** Options: Venomous, Stings or Bites, Poisonous to Eat, Poisonous to Touch, Toxic to Pets, Allergen, Harmful Bloom. */
   Hazard: string | null;
+  /** Options: Want to See, Seen. */
   ListStatus: string;
-  INatTaxonID: string | null;
+  /** The number in inaturalist.org/taxa/<id>. */
+  INaturalistTaxonID: string | null;
   InfoURL: string | null;
   Notes: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -7618,7 +7769,7 @@ export interface Tables {
   LibraryLoans: LibraryLoansRow;
   ListItems: ListItemsRow;
   Lists: ListsRow;
-  LoanTerms: LoanTermsRow;
+  LoanDetails: LoanDetailsRow;
   LocalEvents: LocalEventsRow;
   LocalRules: LocalRulesRow;
   LocalServices: LocalServicesRow;

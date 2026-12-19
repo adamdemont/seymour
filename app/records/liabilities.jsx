@@ -1,7 +1,7 @@
 // Liabilities (Finances; Round 3, December 17, Adam’s notes): what you owe, as Accounts (credit
-// cards, loans, mortgages, the commons table Banking uses) with their terms in LoanTerms, a payoff
+// cards, loans, mortgages, the commons table Banking uses) with their terms in LoanDetails, a payoff
 // plan comparing highest-rate-first with smallest-balance-first, and credit card utilization.
-// LoanTerms is Seymour’s own until commons has it.
+// LoanDetails is Seymour’s own until commons has it.
 
 import { t } from '@core/catalog.js';
 import { RecordsScreen, dollars } from '../RecordsScreen.jsx';
@@ -126,11 +126,11 @@ export const LIABILITIES = {
       text: (r) => r.Notes,
     },
     {
-      id: 'terms', table: 'LoanTerms', query: 'liabilities.terms', icon: 'receipt',
-      fields: [{ col: 'AccountID', hint: true, pick: 'r3.accountsNames', create: { table: 'Accounts', col: 'Name', prefix: 'acct', extra: { AccountType: 'Loan' } } }, { col: 'LoanType', words: true }, { col: 'Balance', hint: true }, { col: 'BalanceDate' }, { col: 'MinimumPayment' }, { col: 'DueDay' }, { col: 'OriginalAmount' }, { col: 'TermMonths', hint: true }, { col: 'StartDate' }, { col: 'Servicer', hint: true }, { col: 'Notes', wide: true, table: false }],
-      defaults: () => ({ LoanType: 'Credit card' }),
+      id: 'terms', table: 'LoanDetails', query: 'liabilities.terms', icon: 'receipt',
+      fields: [{ col: 'AccountID', hint: true, pick: 'r3.accountsNames', create: { table: 'Accounts', col: 'Name', prefix: 'acct', extra: { AccountType: 'Loan' } } }, { col: 'LoanType', words: true }, { col: 'StatementBalance', hint: true }, { col: 'StatementDate' }, { col: 'MinimumPayment' }, { col: 'PaymentDueDay' }, { col: 'OriginalAmount' }, { col: 'TermMonths', hint: true }, { col: 'StartDate' }, { col: 'PayoffDate' }, { col: 'Servicer', hint: true }, { col: 'Notes', wide: true, table: false }],
+      defaults: () => ({ LoanType: 'Credit Card' }),
       title: (r, typed) => (r.AccountName ?? typed?.AccountID ?? ''),
-      meta: (r) => [(r.LoanType ? t(`frame.liabilities.o.LoanType.${r.LoanType}`) : null), (r.Balance != null ? t('frame.liabilities.m.Balance', { v: dollars(r.Balance) }) : null), (r.MinimumPayment != null ? t('frame.liabilities.m.MinimumPayment', { v: dollars(r.MinimumPayment) }) : null), (r.DueDay ? t('frame.liabilities.m.DueDay', { v: r.DueDay }) : null), r.Servicer],
+      meta: (r) => [(r.LoanType ? t(`frame.liabilities.o.LoanType.${r.LoanType}`) : null), (r.StatementBalance != null ? t('frame.liabilities.m.StatementBalance', { v: dollars(r.StatementBalance) }) : null), (r.MinimumPayment != null ? t('frame.liabilities.m.MinimumPayment', { v: dollars(r.MinimumPayment) }) : null), (r.PaymentDueDay ? t('frame.liabilities.m.PaymentDueDay', { v: r.PaymentDueDay }) : null), r.Servicer],
       text: (r) => r.Notes,
     },
     {

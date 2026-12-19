@@ -4,7 +4,7 @@
 
 /** @type {Record<string, [string, string, string | null][]>} */
 const FROM = {
-  Accounts: [["RecurringTransactions","AccountID",null],["BudgetLines","AccountID","Name"],["Transactions","AccountID","PayeeName"],["Assets","LoanAccountID","Name"],["Investments","AccountID","Name"],["AccountBalances","AccountID","BalanceDate"],["SavingsGoals","AccountID","Name"],["LoanTerms","AccountID","LoanType"],["Beneficiaries","AccountID",null]],
+  Accounts: [["RecurringTransactions","AccountID",null],["BudgetLines","AccountID","Name"],["Transactions","AccountID","PayeeName"],["Assets","LoanAccountID","Name"],["Investments","AccountID","Name"],["AccountBalances","AccountID","BalanceDate"],["SavingsGoals","AccountID","Name"],["LoanDetails","AccountID","LoanType"],["Beneficiaries","AccountID",null]],
   Assets: [["Vehicles","AssetID",null],["Homes","AssetID","Name"],["Belongings","AssetID","Name"],["CollectibleItems","AssetID","Name"],["InsuredAssets","AssetID",null],["AssetValuations","AssetID",null]],
   Clients: [["BillableTime","ClientID","Description"],["Estimates","ClientID","EstimateNumber"],["Invoices","ClientID","InvoiceNumber"]],
   Doctors: [["Appointments","DoctorID","AppointmentType"],["PersonMedications","PrescribedByDoctorID","Dosage"],["MedicalConditions","DiagnosedByDoctorID","Name"],["Pregnancies","DoctorID",null],["VisionPrescriptions","DoctorID",null]],

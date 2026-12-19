@@ -11661,7 +11661,13 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
       // then mid-load with no heading yet (CI, December 18: /saved after /search): wait for its heading again.
       await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
       await settled(page);
-      const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      let r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      // Still loading on a slow machine (CI, December 19: /saved/notes at 390px): a screen with no heading yet gets one more look.
+      if (r.violations.some((/** @type {any} */ v) => v.id === 'page-has-heading-one')) {
+        await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
+        await settled(page);
+        r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      }
       for (const v of r.violations) found.push(`${scheme} ${width}px ${path}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
     }
     // Sheets over a screen: the keys (?), the reader's Aa (v), and the player with an episode playing.

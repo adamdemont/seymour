@@ -50,7 +50,7 @@ const WHO = /** @type {Record<string, string[]>} */ ({
   Disability: ['ada_gov', 'ndrn', 'doj_civil_rights'],
   Privacy: ['aclu_kyr', 'privacy_guides'],
   Police: ['aclu_kyr', 'doj_civil_rights', 'lsc_find'],
-  'Health care': ['doj_civil_rights', 'lsc_find'],
+  'Health Care': ['doj_civil_rights', 'lsc_find'],
   Education: ['doj_civil_rights', 'ndrn'],
   Immigration: ['aclu_kyr', 'ftc_notario', 'lsc_find'],
   Other: ['lsc_find', 'aclu_kyr'],
