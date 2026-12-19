@@ -5,8 +5,11 @@
 // a machine to itself: run side by side on one machine, a few tests that wait on timing failed.
 // Every test is in exactly one part: a name that doesn't start with a letter stops the run, and
 // a browser part that runs fewer tests than its letters hold fails.
+// December 19: the in-depth design's tests (a walk of every new module, every tool sheet) took the
+// G-R part past its 45 minutes, so they run in four parts of their own: the module walks by the
+// first letter of the module's group, and the tool tests. Parts 1 and 2 leave them out.
 // Build first (`npm run build`): the browser tests run on dist/.
-// Run: node scripts/test-ci.mjs units|1|2|3
+// Run: node scripts/test-ci.mjs units|1|2|3|4|5|6|7
 import { spawn } from 'node:child_process';
 import { globSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,11 +23,18 @@ const GLOBS = ['scripts/**/*.test.js', 'app/**/*.test.js', 'core/**/*.test.js', 
   'spikes/02-sync/test/folder.test.js', 'spikes/02-sync/test/merge.test.js', 'spikes/02-sync/test/providers.test.js', 'spikes/02-sync/test/sync.test.js'];
 /** The browser tests' parts, by a name's first letter. (A part no test is in never ends: its
  * browser opens and nothing closes it, so there's no catch-all part.) */
-const PARTS = /** @type {const} */ ({ 1: '[A-Fa-f]', 2: '[G-Rg-r]', 3: '[S-Zs-z]' });
+const WALK = 'In-depth modules \\(December 19\\): ';
+const TOOLS = 'In-depth tools \\(December 19\\): ';
+const PARTS = /** @type {const} */ ({
+  1: '(?!In-depth )[A-Fa-f]', 2: '(?!In-depth )[G-Rg-r]', 3: '[S-Zs-z]',
+  4: `${WALK}[a-g]`, 5: `${WALK}[h-k]`, 6: `${WALK}[l-z]`, 7: TOOLS,
+});
+/** The walk parts' tests are made in a loop, one per module: how many each part holds. */
+const WALKS = /** @type {Record<string, RegExp>} */ ({ 4: /^[a-g]/, 5: /^[h-k]/, 6: /^[l-z]/ });
 
 const part = process.argv[2];
 if (part !== 'units' && !(part in PARTS)) {
-  console.error('usage: node scripts/test-ci.mjs units|1|2|3');
+  console.error('usage: node scripts/test-ci.mjs units|1|2|3|4|5|6|7');
   process.exit(2);
 }
 if (!existsSync(join(root, 'dist', 'index.html'))) {
@@ -32,7 +42,13 @@ if (!existsSync(join(root, 'dist', 'index.html'))) {
   process.exit(2);
 }
 const source = readFileSync(join(root, BROWSER), 'utf8');
-const firsts = [...source.matchAll(/^(?:for .*?\)\s*)?test\((['"`])(.)/gm)].map((m) => m[2]);
+const names = [...source.matchAll(/^(?:for .*?\)\s*)?test\((['"`])([^'"`]{1,40})/gm)].map((m) => m[2]);
+const firsts = names.map((n) => n[0]);
+const loose = names.filter((n) => n.startsWith('In-depth ') && !/^In-depth (modules|tools) \(December 19\): /.test(n));
+if (loose.length) {
+  console.error(`A test named "In-depth …" must be an "In-depth modules (December 19): " walk or an "In-depth tools (December 19): " test, to be in a part: ${loose.join(' | ')}`);
+  process.exit(2);
+}
 const odd = firsts.filter((c) => !/[A-Za-z]/.test(c));
 if (odd.length) {
   console.error(`Every browser test's name must start with a letter, to be in a part: ${odd.join(' ')}`);
@@ -56,7 +72,10 @@ if (part === 'units') {
 const letters = PARTS[/** @type {keyof typeof PARTS} */ (part)];
 const { code, ran } = await run([`--test-name-pattern=^${letters}`, BROWSER]);
 // At least the tests written with these letters ran (a test made in a loop runs more than once).
-const written = firsts.filter((c) => new RegExp(letters).test(c)).length;
+const walks = WALKS[part];
+const written = walks
+  ? (await import('../app/spec/manifest.js')).SPEC_MODULES.filter((M) => walks.test(M.key)).length
+  : names.filter((n) => new RegExp(`^${letters}`).test(n)).length;
 if (written > ran) {
   console.error(`Part ${part} ran ${ran} tests, but ${BROWSER} has ${written} whose names start with ${letters}.`);
   process.exit(1);
