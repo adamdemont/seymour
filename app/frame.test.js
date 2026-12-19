@@ -13907,3 +13907,40 @@ test('In-depth tools (December 19): a SNAP renewal sent is checked on in two wee
   assert.match(JSON.stringify(tasks), /Appeal the Medicaid decision by/);
   assert.deepEqual(errors, []);
 });
+
+test('In-depth tools (December 19): reproductive health stays on the device until synced on purpose, and Erase deletes it for good; a craving ridden out is saved', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/reproductive');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('sections.on', ['reproductive', 'recovery']));
+  await page.waitForSelector('.fr-panel a[data-section="reproductive"]');
+  await page.locator('.fr-head [data-add]').click();
+  const form = page.getByRole('dialog', { name: 'Add a cycle day' });
+  for (const el of await form.locator('input[required], select[required]').all()) {
+    const tag = await el.evaluate((e) => e.tagName.toLowerCase());
+    if (tag === 'select') await el.selectOption({ index: 1 });
+    else if ((await el.getAttribute('type')) === 'date') await el.fill('2026-12-01');
+    else await el.fill('Sam Sample');
+  }
+  await form.getByRole('button', { name: 'Add a cycle day' }).click();
+  await form.waitFor({ state: 'hidden' });
+  await page.locator('.fr-spectools__btn', { hasText: 'Privacy settings' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Privacy settings' });
+  assert.equal(await sheet.getByRole('switch').isChecked(), false, 'kept on the device at the start');
+  await sheet.getByText('Kept on this device only').waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('sync.reproductiveSeen')), true);
+  await sheet.getByRole('button', { name: 'Erase all reproductive health data' }).click();
+  await sheet.getByRole('button', { name: 'Erase for good' }).click();
+  await page.locator('.fr-toast', { hasText: 'Erased 1 rows.' }).waitFor();
+  assert.deepEqual(await lib('privacy.reproductive'), []);
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await page.goto(page.url().replace(/\/reproductive.*$/, '/recovery/cravings'));
+  await page.locator('.fr-spectools__btn', { hasText: 'Ride out a craving' }).click();
+  const urge = page.getByRole('dialog', { name: 'Ride out a craving' });
+  await urge.getByRole('button', { name: 'Start ten minutes' }).click();
+  await urge.getByRole('button', { name: 'I made it through' }).click();
+  await page.locator('.fr-toast', { hasText: 'Saved to Cravings.' }).waitFor();
+  const cravings = /** @type {any[]} */ (await lib('spec.recovery.cravings'));
+  assert.equal(cravings.length, 1);
+  assert.match(String(cravings[0].WhatHelped), /10-minute plan/);
+  assert.deepEqual(errors, []);
+});

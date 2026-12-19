@@ -20,4 +20,8 @@ export const OWN_FILES = {
   politics: () => import('./own/politics.jsx'),
   benefits: () => import('./own/benefits.jsx'),
   service: () => import('./own/service.jsx'),
+  vision: () => import('./own/vision.jsx'),
+  recovery: () => import('./own/recovery.jsx'),
+  reproductive: () => import('./own/reproductive.jsx'),
+  access: () => import('./own/access.jsx'),
 };

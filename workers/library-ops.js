@@ -410,7 +410,7 @@ export class LibraryOps {
   outbox(/** @type {any} */ change, /** @type {Set<string>} */ held = this.heldKinds()) {
     const groups = change.v ? [...new Set(Object.keys(change.v).map((col) => columnsOf(change.t, this.profile.spec).get(col)))] : [];
     const coalesced = change.o === 'set' && change.k && groups.length === 1 && this.profile.spec[change.t].coalesce?.includes(groups[0]) ? `${change.t} ${change.k} ${groups[0]}` : null;
-    const kind = held.size ? kindOf(change) : null;
+    const kind = held.size ? kindOf(change, this.rowTab(change)) : null;
     const tag = kind && held.has(kind) ? `${HELD}${kind}${coalesced ? ` ${coalesced}` : ''}` : coalesced;
     // Only a change to an often-changing group replaces the one before it: every other held change stays.
     if (coalesced && tag) this.db.exec({ sql: 'DELETE FROM SyncOutbox WHERE Coalesce = ?', bind: [tag] });
@@ -418,6 +418,18 @@ export class LibraryOps {
   }
 
   /* ------------------------------------------------------------------ what syncs, as switches (docs/sync.md) */
+
+  /**
+   * The tab a change's row belongs to, for a table the design's tabs share (RowTab): from a
+   * put, or as this device has the row. Null for other tables.
+   * @param {any} change
+   */
+  rowTab(change) {
+    if (!this.profile.spec[change.t] || !columnsOf(change.t, this.profile.spec).has('RowTab')) return null;
+    if (change.v && 'RowTab' in change.v) return change.v.RowTab;
+    if (!change.k) return null;
+    try { return this.db.selectValue(`SELECT RowTab FROM ${change.t} WHERE Key = ?`, [change.k]) ?? null; } catch { return null; }
+  }
 
   /** The kinds this device keeps to itself for now. @returns {Set<string>} */
   heldKinds() {
@@ -976,7 +988,7 @@ export class LibraryOps {
         this.clock.observe(c.h);
         if (c.h > newest) newest = c.h;
         // A kind this device keeps to itself: kept as it came, merged when it's back on.
-        const kind = held.size ? kindOf(c) : null;
+        const kind = held.size ? kindOf(c, this.rowTab(c)) : null;
         if (kind && held.has(kind)) {
           this.db.exec({ sql: 'INSERT INTO SyncHeldIn (Kind, Stamp, Change) VALUES (?, ?, ?)', bind: [kind, c.h, JSON.stringify(c)] });
           continue;

@@ -765,6 +765,21 @@ test('a device alone in its library never reloads its own snapshot: only a devic
 /* ------------------------------------------------------------------ what syncs, as switches (docs/sync.md) */
 
 const entry = (title) => ({ Title: title, Body: `Words for ${title}`, EntryDate: '2026-11-24', Status: 'Final' });
+
+test('what syncs, as switches: a reproductive health row kept on a device stays there, a later change to it too, while an eye exam on the same table syncs', async () => {
+  const folder = new MemoryFolder();
+  const [a, b] = await connected(folder, 2);
+  assert.equal(a.ops.syncHold(['reproductive']).applied, true);
+  a.put('Appointments', 'S1', { RowTab: 'health.reproductive.screenings', AppointmentType: 'Checkup', ScheduledAt: 5, Status: 'Scheduled' });
+  a.put('Appointments', 'E1', { RowTab: 'health.vision.exams', AppointmentType: 'Eye Exam', ScheduledAt: 6, Status: 'Scheduled' });
+  a.put('CycleLog', 'C1', { LogDate: '2026-12-01', Flow: 'Light' });
+  a.set('Appointments', 'S1', { Status: 'Completed' });
+  for (let i = 0; i < 2; i += 1) { await a.ops.sync(a.place); await b.ops.sync(b.place); }
+  assert.deepEqual(rows(b, 'Appointments').map((r) => r.Key), ['E1']);
+  assert.deepEqual(rows(b, 'CycleLog'), []);
+  assert.equal(a.ops.query('sync.status').held, 3);
+});
+
 const rows = (d, t) => d.db.selectObjects(`SELECT * FROM ${t} ORDER BY Key`);
 
 test('what syncs, as switches: a kind kept on one device goes neither way, the rest syncs, and turned back on it settles as if on time', async () => {

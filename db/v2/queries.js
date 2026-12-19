@@ -3183,6 +3183,15 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // Every row Reproductive health keeps, the Trash's too: what its Erase deletes for good.
+  'privacy.reproductive': {
+    sql: `SELECT 'CycleLog' AS tbl, Key AS key FROM CycleLog
+      UNION ALL SELECT 'PersonMedications', Key FROM PersonMedications WHERE RowTab LIKE 'health.reproductive.%'
+      UNION ALL SELECT 'Appointments', Key FROM Appointments WHERE RowTab LIKE 'health.reproductive.%'`,
+    tables: ['CycleLog', 'PersonMedications', 'Appointments'],
+    bind: () => [],
+    shape: 'rows',
+  },
   'pets.names': {
     sql: 'SELECT Key AS key, Name AS name FROM Pets WHERE TrashedAt IS NULL ORDER BY DeathDate IS NOT NULL, Name COLLATE NOCASE',
     tables: ['Pets'],

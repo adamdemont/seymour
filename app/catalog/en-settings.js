@@ -612,6 +612,8 @@ export default {
   'frame.setting.sync.journal.help': 'Off: entries written here stay on this device, for one you’d rather keep to itself. Turned back on, what changed here goes out and what changed elsewhere comes in.',
   'frame.setting.sync.settings.label': 'Sync settings',
   'frame.setting.sync.settings.help': 'Off: settings changed here stay here, and other devices’ wait. Those marked This device never sync anyway.',
+  'frame.setting.sync.reproductive.label': 'Sync reproductive health',
+  'frame.setting.sync.reproductive.help': 'Off at the start: the cycle log, contraception and screenings in Reproductive health stay on this device. On, they sync like the rest of your library (encrypted in the folder when the library has a passphrase).',
   // Send usage counts (app/usage.js, Settings → Privacy): offered once the relay takes them.
   'frame.setting.usage.title': 'Usage counts',
   'frame.setting.usage.label': 'Send usage counts',

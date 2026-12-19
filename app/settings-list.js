@@ -207,6 +207,7 @@ export const SETTINGS = [
   { key: 'sync.tasks', group: 'sync', kind: 'switch', fallback: true, device: true },
   { key: 'sync.journal', group: 'sync', kind: 'switch', fallback: true, device: true },
   { key: 'sync.settings', group: 'sync', kind: 'switch', fallback: true, device: true },
+  { key: 'sync.reproductive', group: 'sync', kind: 'switch', fallback: false, device: true },
   // How long a source or page has to answer before it counts as not answering, in seconds (12.15).
   { key: 'advanced.timeout', group: 'advanced', kind: 'select', fallback: 30, options: [15, 30, 60, 120] },
   // The most items kept from each source (12.15; app/checker.js): past the newest this many, read ones with nothing

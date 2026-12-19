@@ -416,7 +416,7 @@ As proven in spike 2:
 Features 0.2.1 and 12.9 (built November 24, designed the same day): a device can keep some
 kinds of data to itself, both ways, and nothing is lost when it stops.
 
-- **Four switches, per device,** in Settings → Sync and devices, all on by default
+- **Five switches, per device,** in Settings → Sync and devices, the first four on by default
   (sync/kinds.js says which change is which):
   - **Your reading:** what's read, played or watched, favorites and Done, where you are in
     an episode or video (a change to Items that sets only those columns), `UpNext`,
@@ -426,6 +426,12 @@ kinds of data to itself, both ways, and nothing is lost when it stops.
     `ProjectGoals`, `ProjectTrips`, and the jobs you're tracking (`JobApplications`).
   - **Journal:** `JournalEntries`, `JournalTags`, `JournalLinks`, `DayCheckIns`.
   - **Settings:** `Settings`, `SavedPlaces`, `Watches`, `JobBoards`, `JobSearches` and `Products` (DeviceSettings never sync anyway).
+- **A fifth, Reproductive health, starts off** (December 19): `CycleLog`, and the rows the
+  module's tabs keep on shared tables (`PersonMedications` and `Appointments` whose `RowTab`
+  starts `health.reproductive.`; a later change to such a row is told by the tab the device
+  has for it, `rowTab` in workers/library-ops.js). It's held from the first time the module is
+  on, on that device (`sync.reproductiveSeen`), so turning the module off again keeps holding
+  it; the module's Privacy tool turns it on, and erases every row it keeps, the Trash's too.
   Sources, items, categories, tags, people, moments and the notes about changes made on two
   devices always sync: everything else hangs off them.
 - **Off means neither way, and nothing is lost.** A change this device makes to a kind

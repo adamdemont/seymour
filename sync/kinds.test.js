@@ -21,3 +21,11 @@ test('only the kinds this version knows', () => {
   assert.deepEqual(knownKinds(['journal', 'nonsense', 'tasks', 'journal']), ['tasks', 'journal']);
   assert.deepEqual(knownKinds(null), []);
 });
+
+test('reproductive health: the cycle log, and rows a reproductive tab keeps on a shared table, by the row\'s tab', () => {
+  assert.equal(kindOf({ o: 'put', t: 'CycleLog' }), 'reproductive');
+  assert.equal(kindOf({ o: 'put', t: 'Appointments', v: { RowTab: 'health.reproductive.screenings' } }), 'reproductive');
+  assert.equal(kindOf({ o: 'set', t: 'PersonMedications', v: { Dosage: '1' } }, 'health.reproductive.contraception'), 'reproductive', 'a later change, by the tab the device has for the row');
+  assert.equal(kindOf({ o: 'set', t: 'Appointments', v: { Status: 'Done' } }, 'health.vision.exams'), 'journal');
+  assert.equal(kindOf({ o: 'set', t: 'Appointments', v: { Status: 'Done' } }, null), 'journal');
+});
