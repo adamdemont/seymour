@@ -1,0 +1,30 @@
+// Hobbies > Photography's own words (app/spec/own/photography.jsx), loaded with the module's words.
+
+/** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
+export default {
+  'frame.photography.tool.plan.about': 'Sunrise and sunset, the golden hours, the moon and the forecast for one of your places on a day, worked out on this device.',
+  'frame.photography.tool.backup.about': 'The 3-2-1 rule for your photos, and a tick for each camera once its photos are copied off and backed up.',
+  'frame.photography.tool.strip-gps.about': 'A copy of a photo without its location, camera and date details, made on this device before you share it.',
+  'frame.photography.plan.first': 'Add a place in My places (Places) to plan a shoot there.',
+  'frame.photography.plan.where': 'Place',
+  'frame.photography.plan.day': 'Day',
+  'frame.photography.plan.morning': 'Morning golden hour',
+  'frame.photography.plan.evening': 'Evening golden hour',
+  'frame.photography.plan.sky': 'Forecast at the evening golden hour',
+  'frame.photography.plan.noSky': 'Shown up to 9 days ahead',
+  'frame.photography.plan.how': 'Golden hour here is while the sun is below 6 degrees: soft, warm light. Times are in this device’s time zone.',
+  'frame.photography.plan.add': 'Add the evening golden hour as a shoot',
+  'frame.photography.plan.title': 'Golden hour at {place}',
+  'frame.photography.plan.added': 'Added to Shoots.',
+  'frame.photography.bk.rule': 'The 3-2-1 rule',
+  'frame.photography.bk.three': 'Three copies of every photo you care about.',
+  'frame.photography.bk.two': 'On two different kinds of storage (a computer and an external drive, say).',
+  'frame.photography.bk.one': 'One copy somewhere else: a cloud service, or a drive kept at another home.',
+  'frame.photography.bk.test': 'Open a few photos from the backup now and then, to be sure it works.',
+  'frame.photography.bk.each': 'Copied off and backed up, camera by camera',
+  'frame.photography.bk.hint': 'Memory cards fail and phones get lost: copy photos off after each shoot.',
+  'frame.photography.gps.pick': 'A photo',
+  'frame.photography.gps.how': 'The copy is a JPEG drawn again from the pixels, so the location, camera and date details don’t come along. The photo never leaves this device. Your original stays as it was.',
+  'frame.photography.gps.done': 'Saved a copy without its location.',
+  'frame.photography.gps.failed': 'This browser couldn’t read that photo. Try a JPEG or PNG.',
+};

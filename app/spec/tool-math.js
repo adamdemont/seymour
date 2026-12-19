@@ -77,3 +77,33 @@ export function rotated(chores, people) {
     return { key: c.key, to: people[(at + 1) % people.length] };
   });
 }
+
+/**
+ * What something handmade cost, and prices from a common maker's rule of thumb: materials, plus
+ * hours at your rate, plus a share of both for tools, wear and fees, is the cost; wholesale is
+ * twice that and retail twice wholesale. Rounded to cents.
+ * @param {number[]} materials @param {number} hours @param {number} rate per hour @param {number} overheadPct
+ */
+export function makerPrice(materials, hours, rate, overheadPct) {
+  const c = (/** @type {number} */ x) => Math.round(x * 100) / 100;
+  const m = materials.reduce((s, x) => s + (Number(x) || 0), 0);
+  const labor = hours * rate;
+  const overhead = (m + labor) * (overheadPct / 100);
+  const cost = m + labor + overhead;
+  return { materials: c(m), labor: c(labor), overhead: c(overhead), cost: c(cost), wholesale: c(cost * 2), retail: c(cost * 4) };
+}
+
+/**
+ * Practice by skill this week (from Monday) and the days in a row with any practice, up to today.
+ * @param {{ PracticeDate?: string | null, Skill?: string | null, Minutes?: number | null }[]} rows @param {string} today YYYY-MM-DD
+ */
+export function practiceWeek(rows, today) {
+  const d = new Date(`${today}T12:00:00Z`);
+  const monday = new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 86_400_000).toISOString().slice(0, 10);
+  /** @type {Map<string, number>} */ const bySkill = new Map();
+  for (const r of rows) if (r.PracticeDate && r.PracticeDate >= monday && today >= r.PracticeDate) bySkill.set(String(r.Skill ?? ''), (bySkill.get(String(r.Skill ?? '')) ?? 0) + (Number(r.Minutes) || 0));
+  const days = new Set(rows.map((r) => r.PracticeDate).filter(Boolean));
+  let streak = 0;
+  for (let x = d.getTime(); days.has(new Date(x).toISOString().slice(0, 10)); x -= 86_400_000) streak++;
+  return { bySkill: [...bySkill].sort((a, b) => b[1] - a[1]), streak };
+}

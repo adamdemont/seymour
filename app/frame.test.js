@@ -13944,3 +13944,41 @@ test('In-depth tools (December 19): reproductive health stays on the device unti
   assert.match(String(cravings[0].WhatHelped), /10-minute plan/);
   assert.deepEqual(errors, []);
 });
+
+test('In-depth tools (December 19): a shoot planned at the golden hour of a saved place, and a photo copied without its EXIF details', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/photography/shoots');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  await page.waitForSelector('.fr-screen h1');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.library.change([{ o: 'put', t: 'SavedPlaces', k: 'fm', v: { Name: 'Fort Myers', Label: 'Fort Myers, Florida, US', Latitude: 26.64, Longitude: -81.87, Country: 'US', SortOrder: 1, CreatedAt: Date.now() } }]));
+  await page.locator('.fr-spectools__btn', { hasText: 'Plan a shoot' }).click();
+  const plan = page.getByRole('dialog', { name: 'Plan a shoot' });
+  await plan.getByLabel('Day').fill('2027-06-21');
+  await plan.getByText('Evening golden hour', { exact: true }).waitFor();
+  assert.match(await plan.locator('.fr-toolfacts__list').innerText(), /Moon/);
+  await plan.getByRole('button', { name: 'Add the evening golden hour as a shoot' }).click();
+  await page.locator('.fr-toast', { hasText: 'Added to Shoots.' }).waitFor();
+  const shoots = /** @type {any[]} */ (await lib('spec.photography.shoots'));
+  assert.equal(shoots.length, 1);
+  assert.equal(shoots[0].Title, 'Golden hour at Fort Myers');
+  // Golden hour starts in the evening of June 21 at Fort Myers (about 7:30 PM EDT, 23:30 UTC).
+  const start = new Date(shoots[0].StartAt);
+  assert.ok(Math.abs(start.getTime() - Date.parse('2027-06-21T23:30:00Z')) < 45 * 60_000, start.toISOString());
+  await plan.getByRole('button', { name: 'Close' }).click();
+  // A JPEG with an Exif block (GPS and camera details live there) comes back without one.
+  const jpeg = await page.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 8; c.height = 8;
+    /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')).fillRect(0, 0, 8, 8);
+    const plain = new Uint8Array(await (await new Promise((ok) => c.toBlob(ok, 'image/jpeg'))).arrayBuffer());
+    const exif = new TextEncoder().encode('Exif\0\0GPS-LATITUDE-26.64');
+    const seg = new Uint8Array([0xff, 0xe1, 0, exif.length + 2, ...exif]);
+    return [...plain.slice(0, 2), ...seg, ...plain.slice(2)];
+  });
+  await page.locator('.fr-spectools__btn', { hasText: 'Remove location before sharing' }).click();
+  const strip = page.getByRole('dialog', { name: 'Remove location before sharing' });
+  const [file] = await Promise.all([page.waitForEvent('download'), strip.getByLabel('A photo').setInputFiles({ name: 'beach.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpeg) })]);
+  assert.equal(file.suggestedFilename(), 'beach-no-location.jpg');
+  const out = await (await import('node:fs/promises')).readFile(/** @type {string} */ (await file.path()));
+  assert.equal(out[0], 0xff); assert.equal(out[1], 0xd8);
+  assert.ok(!out.includes(Buffer.from('Exif')) && !out.includes(Buffer.from('GPS-LATITUDE')), 'no Exif block in the copy');
+  assert.deepEqual(errors, []);
+});

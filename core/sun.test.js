@@ -32,3 +32,14 @@ test('new and full moons match the published times', () => {
   assert.equal(moon(Date.parse('2024-01-11T12:00:00Z')).phase, 'new');
   assert.equal(moon(Date.parse('2024-01-18T03:53:00Z')).phase, 'firstQuarter');
 });
+
+test('the golden hour: the sun under 6 degrees, after sunrise and before sunset', () => {
+  // Tampa on the June solstice: the sun climbs steeply, 6 degrees in about half an hour.
+  const up = sunDay(27.95, -82.46, '2026-06-21');
+  const golden = sunDay(27.95, -82.46, '2026-06-21', 6);
+  const rise = /** @type {number} */ (up.rise), set = /** @type {number} */ (up.set);
+  assert.ok(/** @type {number} */ (golden.rise) > rise && /** @type {number} */ (golden.set) < set);
+  const minutes = (/** @type {number} */ ms) => Math.round(ms / 60_000);
+  assert.ok(minutes(/** @type {number} */ (golden.rise) - rise) > 25 && minutes(/** @type {number} */ (golden.rise) - rise) < 45, String(minutes(/** @type {number} */ (golden.rise) - rise)));
+  assert.equal(golden.noon, up.noon);
+});

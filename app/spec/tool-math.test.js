@@ -35,3 +35,19 @@ test('chores rotate to the next person, everyone taking a turn', () => {
   assert.deepEqual(rotated([{ key: 'a', AssignedPersonID: 'p1' }, { key: 'b', AssignedPersonID: 'p2' }, { key: 'c', AssignedPersonID: null }], ['p1', 'p2', 'p3']), [{ key: 'a', to: 'p2' }, { key: 'b', to: 'p3' }]);
   assert.deepEqual(rotated([{ key: 'a', AssignedPersonID: 'p1' }], ['p1']), []);
 });
+
+test('a handmade price: materials, time and a share for tools, then the 2x and 4x rule', async () => {
+  const { makerPrice } = await import('./tool-math.js');
+  assert.deepEqual(makerPrice([12, 3.5], 4, 15, 10), { materials: 15.5, labor: 60, overhead: 7.55, cost: 83.05, wholesale: 166.1, retail: 332.2 });
+});
+
+test('practice this week by skill, and the days in a row', async () => {
+  const { practiceWeek } = await import('./tool-math.js');
+  // Saturday, December 19, 2026: the week began Monday the 14th.
+  const rows = [
+    { PracticeDate: '2026-12-19', Skill: 'Guitar', Minutes: 20 }, { PracticeDate: '2026-12-18', Skill: 'Guitar', Minutes: 30 },
+    { PracticeDate: '2026-12-17', Skill: 'Drawing', Minutes: 15 }, { PracticeDate: '2026-12-13', Skill: 'Guitar', Minutes: 60 },
+  ];
+  assert.deepEqual(practiceWeek(rows, '2026-12-19'), { bySkill: [['Guitar', 50], ['Drawing', 15]], streak: 3 });
+  assert.equal(practiceWeek(rows, '2026-12-21').streak, 0);
+});

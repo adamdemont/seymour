@@ -24,4 +24,7 @@ export const OWN_FILES = {
   recovery: () => import('./own/recovery.jsx'),
   reproductive: () => import('./own/reproductive.jsx'),
   access: () => import('./own/access.jsx'),
+  crafts: () => import('./own/crafts.jsx'),
+  photography: () => import('./own/photography.jsx'),
+  creative: () => import('./own/creative.jsx'),
 };

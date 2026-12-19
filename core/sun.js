@@ -18,9 +18,10 @@ const toJd = (/** @type {number} */ ms) => ms / DAY + J1970;
  * `up` is 'day' when the sun never sets that day and 'night' when it never rises (then rise
  * and set are null).
  * @param {number} lat @param {number} lon east positive @param {string} date YYYY-MM-DD (the place's own day)
+ * @param {number} [alt] the sun's height in degrees that counts as up (6 for the end of the golden hour)
  * @returns {{ rise: number | null, noon: number, set: number | null, up: 'day' | 'night' | null }}
  */
-export function sunDay(lat, lon, date) {
+export function sunDay(lat, lon, date, alt = -0.833) {
   const n = Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))) / DAY - 10957;
   const jStar = n - lon / 360;
   const M = (357.5291 + 0.98560028 * jStar) % 360;
@@ -28,7 +29,7 @@ export function sunDay(lat, lon, date) {
   const L = (M + C + 180 + 102.9372) % 360;
   const transit = J2000 + jStar + 0.0053 * sin(M) - 0.0069 * sin(2 * L);
   const dec = Math.asin(sin(L) * sin(23.4397)) / RAD;
-  const cosW = (sin(-0.833) - sin(lat) * sin(dec)) / (cos(lat) * cos(dec));
+  const cosW = (sin(alt) - sin(lat) * sin(dec)) / (cos(lat) * cos(dec));
   const noon = toMs(transit);
   if (cosW < -1) return { rise: null, noon, set: null, up: 'day' };
   if (cosW > 1) return { rise: null, noon, set: null, up: 'night' };
