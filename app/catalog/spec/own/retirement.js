@@ -29,4 +29,13 @@ export default {
   'frame.retirement.waitTo': 'Waiting until {age}',
   'frame.retirement.byAge': 'comes out ahead by about age {age}',
   'frame.retirement.whenHint': 'In today’s dollars, before yearly cost-of-living raises. Claiming early is a cut for life; waiting past full retirement age adds 8% a year up to 70. A married person’s choice also changes what a spouse or widow can get. Working while you claim before full retirement age can hold back some payments. This isn’t advice: Social Security can go over your choices for free.',
+  'frame.retirement.rd.plans': 'Retirement plans',
+  'frame.retirement.rd.short': 'Plans where you’re missing part of the match',
+  'frame.retirement.rd.unchecked': 'Plans whose beneficiaries you haven’t checked',
+  'frame.retirement.rd.ssa': 'Social Security a month (your estimate)',
+  'frame.retirement.rd.pensions': 'Pensions a month',
+  'frame.retirement.rd.none': 'Not added yet',
+  'frame.retirement.rd.share': 'Of your pay today, before savings',
+  'frame.retirement.rd.pay': 'Your pay a month now, before taxes',
+  'frame.retirement.rd.how': 'A common rule of thumb aims for 70 to 80 percent of your pay before retirement, counting Social Security, pensions and what your savings can pay out. Your savings fill the gap. Your Social Security statement (my Social Security, at ssa.gov) shows your real estimate.',
 };

@@ -37,4 +37,9 @@ export default {
   'frame.moving.pl.firstBox': 'Pack an open-first box (sheets, chargers, medicine, tools, snacks)',
   'frame.moving.pl.deposit': 'Clean, photograph each room and ask for a walk-through for your deposit',
   'frame.moving.pl.walk': 'Check the new home and read the meters',
+  'frame.moving.nt.how': { one: 'The {n} organization in Seymour; tick it off once it has your new address.', other: 'The {n} organizations in Seymour; tick each off once it has your new address.' },
+  'frame.moving.nt.online': 'update it in your account online',
+  'frame.moving.nt.hr': 'tell HR or update it in the payroll site',
+  'frame.moving.nt.agency': 'use the agency’s change-of-address form',
+  'frame.moving.nt.office': 'tell the front office',
 };

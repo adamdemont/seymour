@@ -13915,13 +13915,20 @@ test('In-depth tools (December 19): reproductive health stays on the device unti
   await page.waitForSelector('.fr-panel a[data-section="reproductive"]');
   await page.locator('.fr-head [data-add]').click();
   const form = page.getByRole('dialog', { name: 'Add a cycle day' });
-  for (const el of await form.locator('input[required], select[required]').all()) {
-    const tag = await el.evaluate((e) => e.tagName.toLowerCase());
-    if (tag === 'select') await el.selectOption({ index: 1 });
-    else if ((await el.getAttribute('type')) === 'date') await el.fill('2026-12-01');
-    else await el.fill('Sam Sample');
+  await form.waitFor();
+  const save = form.getByRole('button', { name: 'Add a cycle day' });
+  // Fields can still be arriving (their lists load); fill what's required until Add is on.
+  for (let i = 0; i < 5 && await save.isDisabled(); i++) {
+    for (const el of await form.locator('input[required], select[required]').all()) {
+      if (await el.inputValue()) continue;
+      const tag = await el.evaluate((e) => e.tagName.toLowerCase());
+      if (tag === 'select') await el.selectOption({ index: 1 });
+      else if ((await el.getAttribute('type')) === 'date') await el.fill('2026-12-01');
+      else await el.fill('Sam Sample');
+    }
+    await page.waitForTimeout(300);
   }
-  await form.getByRole('button', { name: 'Add a cycle day' }).click();
+  await save.click();
   await form.waitFor({ state: 'hidden' });
   await page.locator('.fr-spectools__btn', { hasText: 'Privacy settings' }).click();
   const sheet = page.getByRole('dialog', { name: 'Privacy settings' });
@@ -14113,5 +14120,28 @@ test('In-depth tools (December 19): a scam recovery list saves once, a kit is si
   await ck.getByRole('button', { name: 'Check' }).click();
   await ck.locator('.fr-toolwarn', { hasText: '42 times' }).waitFor();
   assert.equal(await ck.getByLabel('Check a password against known leaks').inputValue(), '');
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): summary tabs list business dates, check retirement against a target and tick off who has your new address', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/operations');
+  const base = page.url().replace(/\/operations.*$/, '');
+  const now = Date.now();
+  const soon = new Date(now + 40 * 86_400_000).toISOString().slice(0, 10);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'BusinessRegistrations', k: 'reg:llc', v: { Name: 'Sample LLC annual report', RegistrationType: 'LLC', RenewalDate: soon, CreatedAt: now } },
+    { o: 'put', t: 'Organizations', k: 'org:bank', v: { Name: 'Sample Bank', OrganizationType: 'Company', CreatedAt: now } },
+  ]);
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'Dates' }).first().click();
+  await page.getByText('Renew Sample LLC annual report', { exact: false }).waitFor();
+  await page.getByText('Estimated tax payment', { exact: false }).first().waitFor();
+
+  await page.goto(`${base}/retirement`);
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'On track?' }).first().click();
+  await page.getByLabel('Your pay a month now, before taxes').fill('5000');
+  await page.getByText('Of your pay today, before savings').waitFor();
+
+  await page.goto(`${base}/moving`);
+  await page.getByText('Sample Bank: update it in your account online').waitFor();
   assert.deepEqual(errors, []);
 });

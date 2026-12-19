@@ -102,8 +102,48 @@ function When({ all }) {
   );
 }
 
+/**
+ * On track? A plain check of what you've set up against a target income: each plan's match, the
+ * monthly income Social Security and pensions are expected to pay, and that income as a share of
+ * what you earn now (a common planners' rule of thumb aims for 70 to 80 percent).
+ * @param {{ all: { [tab: string]: any[] } }} p
+ */
+function Readiness({ all }) {
+  const [pay, setPay] = useState('');
+  const plans = all.retirement ?? [];
+  const short = plans.filter((r) => { const m = parseMatch(r.EmployerMatch); return m && Number(r.ContributionPercent) < m.upTo; });
+  const unchecked = plans.filter((r) => !r.BeneficiariesCheckedDate);
+  const ssa = (all.ssa ?? []).reduce((n, r) => n + (Number(r.ExpectedAmount) || 0), 0);
+  const pensions = [...(all.pensions ?? []).map((r) => Number(r.ExpectedAmount) || 0), ...plans.map((r) => Number(r.MonthlyBenefitEstimate) || 0)].reduce((a, b) => a + b, 0);
+  const now = Number(pay.replace(/[^\d.]/g, ''));
+  const share = now > 0 ? Math.round(((ssa + pensions) / now) * 100) : null;
+  return (
+    <div>
+      <Facts rows={[
+        [t('frame.retirement.rd.plans'), String(plans.length)],
+        plans.length ? [t('frame.retirement.rd.short'), String(short.length), short.length ? 'bad' : 'good'] : null,
+        plans.length ? [t('frame.retirement.rd.unchecked'), String(unchecked.length), unchecked.length ? 'bad' : 'good'] : null,
+        [t('frame.retirement.rd.ssa'), ssa ? usd(ssa) : t('frame.retirement.rd.none')],
+        [t('frame.retirement.rd.pensions'), pensions ? usd(pensions) : t('frame.retirement.rd.none')],
+        share != null ? [t('frame.retirement.rd.share'), `${share}%`, share < 70 ? 'bad' : 'good'] : null,
+      ]} />
+      <div class="fr-formfield">
+        <label class="fr-label" for="fr-rt-pay">{t('frame.retirement.rd.pay')}</label>
+        <input id="fr-rt-pay" class="fr-input fr-input--short" inputMode="decimal" value={pay} onInput={(e) => setPay(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+      </div>
+      <p class="fr-hint">{t('frame.retirement.rd.how')}</p>
+    </div>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
+  views: {
+    readiness: {
+      tab: () => ({ id: 'readiness', table: 'Accounts', query: 'spec.retirement.retirement', fields: [], title: () => '', noTable: true, noImport: true, addable: false, always: true,
+        view: (_rows, all) => <Readiness all={all} />, count: () => null }),
+    },
+  },
   tools: {
     match: { Sheet: Match, icon: 'coins', uses: [] },
     lost: { Sheet: Lost, icon: 'search', uses: [] },

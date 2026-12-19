@@ -4,7 +4,7 @@
 
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
-import { library } from '../../library.js';
+import { library, useQuery } from '../../library.js';
 import { addTask } from '@db/v2/store.js';
 import { say } from '../../toast.jsx';
 import { Icon } from '../../Icon.jsx';
@@ -67,8 +67,32 @@ function Plan() {
   );
 }
 
+/** Kinds of organization that need your new address, and the words for how each takes it. */
+const HOW = /** @type {Record<string, string>} */ ({ Company: 'online', Nonprofit: 'online', 'Government Agency': 'agency', School: 'office', University: 'office', 'Streaming Service': 'online' });
+
+// Change address: every organization in Seymour, ticked off as you tell each one.
+function Notify() {
+  const orgs = /** @type {any[]} */ (useQuery('spec.organizations.all').result.value ?? []);
+  if (!orgs.length) return <Steps id="moving.notify" items={['mail', 'banks', 'work', 'insurance'].map((id) => ({ id, text: t(`frame.moving.mv.${id}`) }))} />;
+  const sorted = [...orgs].sort((a, b) => Number(!HOW[a.OrganizationType]) - Number(!HOW[b.OrganizationType]) || String(a.Name).localeCompare(String(b.Name)));
+  return (
+    <div>
+      <p class="fr-hint">{t('frame.moving.nt.how', { n: orgs.length })}</p>
+      <Steps id="moving.notify.orgs" items={sorted.map((o) => ({ id: o.key, text: `${o.Name}${HOW[o.OrganizationType] ? `: ${t(`frame.moving.nt.${HOW[o.OrganizationType]}`)}` : ''}` }))} />
+      <Links items={[help('usps_move'), help('irs_8822')]} />
+    </div>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
+  views: {
+    notify: {
+      at: 0,
+      tab: () => ({ id: 'notify', table: 'Organizations', query: 'spec.organizations.all', fields: [], title: () => '', noTable: true, noImport: true, addable: false, always: true,
+        view: () => <Notify />, count: () => null }),
+    },
+  },
   tools: {
     move: { Sheet: Move, icon: 'move', uses: [] },
     plan: { Sheet: Plan, icon: 'calendar', uses: [] },
