@@ -51,6 +51,13 @@ if (loose.length) {
   console.error(`A test named "In-depth …" must be an "In-depth modules (December 19): " walk or an "In-depth tools (December 19): " test, to be in a part: ${loose.join(' | ')}`);
   process.exit(2);
 }
+// A top-level await in the browser tests' file lets node:test run its after() (which closes the browser)
+// before the tests made after the await, which then leave a browser open and the part never ends.
+const waits = source.split('\n').filter((l) => /^(?:(?:export )?(?:const|let|var) [^=]+= )?\(?await /.test(l));
+if (waits.length) {
+  console.error(`No top-level await in ${BROWSER} (import at the top instead): ${waits.join(' | ')}`);
+  process.exit(2);
+}
 const odd = firsts.filter((c) => !/[A-Za-z]/.test(c));
 if (odd.length) {
   console.error(`Every browser test's name must start with a letter, to be in a part: ${odd.join(' ')}`);

@@ -23,6 +23,11 @@ import { zipOf } from '../scripts/zip-testing.js';
 import { readZip } from '../core/zip.js';
 import { GROUPS } from './settings-list.js';
 import { holidaysBetween } from '../core/holidays.js';
+// Imported here, never with a top-level await further down: node:test runs the file's after() (closing the
+// browser) as soon as the file's first part has loaded, so tests made after an await were left with a
+// browser nothing closed, and their checks never ended (December 19).
+import { SPEC_MODULES as DESIGN_MODULES } from './spec/manifest.js';
+import { OWN_FILES } from './spec/own.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -13641,7 +13646,6 @@ for (const m of ROUND3) test('Round 3 modules (December 17): ' + m.title + ', a 
 // that makes the row it names), shown as a card and changed; then each is deleted to the Trash
 // (last tab first, since later tabs pick rows of earlier ones). A required pick with nothing to pick
 // from says so. The first tab has no accessibility findings and nothing logs an error. Rows are synthetic.
-const { SPEC_MODULES: DESIGN_MODULES } = await import('./spec/manifest.js');
 for (const M of DESIGN_MODULES) test(`In-depth modules (December 19): ${M.key}, a row added, changed and deleted on every tab, no accessibility findings`, { skip, timeout: 240_000 }, async () => {
   const words = (await import(`./catalog/spec/en-${M.sid}.js`)).default;
   const { page, errors } = await open(`/${M.sid}`, { bypassCSP: true }); // bypassed only so axe can run
@@ -13731,7 +13735,6 @@ for (const M of DESIGN_MODULES) test(`In-depth modules (December 19): ${M.key}, 
 
 // The design's tools (app/spec/Tools.jsx, app/spec/own): every tool a module shows opens its sheet,
 // which names the tool, opens its links in new tabs, and has no accessibility findings.
-const { OWN_FILES } = await import('./spec/own.js');
 for (const sid of Object.keys(OWN_FILES)) test(`In-depth tools (December 19): ${sid}, every tool opens its sheet`, { skip, timeout: 120_000 }, async () => {
   const M = DESIGN_MODULES.find((x) => x.sid === sid);
   const { page, errors } = await open(`/${sid}`, { bypassCSP: true }); // bypassed only so axe can run
