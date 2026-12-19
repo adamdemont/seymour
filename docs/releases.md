@@ -22,7 +22,7 @@ done, then here.
   paperwork, Family and home, Work and school, Everything), and Modules turns any one on or
   off. Recovery, Reproductive health, Immigration and Dating start off.
 - **Locks for what's private**: with a passcode set, Recovery, Immigration and Dating ask for it
-  again each time they open, and any other module can too (its menu, or Medical, Mental,
+  again each time they open, and any other module can too (its menu, or Care, Mental,
   Journal, Documents and Taxes in one press in Settings, Privacy). Reproductive health stays on
   this device unless you choose to sync it.
 - **Starter feeds** for work and career, your rights and scams, nature and outdoors, and family

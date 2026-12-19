@@ -615,7 +615,7 @@ The security expert pass over everything the in-depth design added:
   service's own address or `https://`.
 - **A module's own lock** (`app/ModuleLock.jsx`): with a passcode set, Recovery, Immigration
   and Dating ask for it again every time they open; any other module can too (its menu, or
-  Medical, Mental, Journal, Documents and Taxes in one press in Settings, Privacy). Wrong
+  Care, Mental, Journal, Documents and Taxes in one press in Settings, Privacy). Wrong
   tries count with the app lock's, so neither can be used to guess around the other.
   Reproductive health never leaves the device unless you sync it on purpose.
 - **Dependencies:** DOMPurify 3.5.1 (past the template bypass fixed in it), Vite 8.4.4 and

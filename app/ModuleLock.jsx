@@ -1,7 +1,7 @@
 // A module's own lock (the in-depth design's F-07 and its security notes, December 19): Recovery,
 // Immigration and Dating always ask for the passcode again before they open, even with Seymour
 // unlocked, so someone handed the phone on another screen doesn't walk into them; any other module
-// asks too once you choose Ask for the passcode in its menu (Medical, Journal, Documents and Taxes
+// asks too once you choose Ask for the passcode in its menu (Care, Mental, Journal, Documents and Taxes
 // are offered together in Settings, Privacy). Opened once, a module stays open while you
 // use it and for ten minutes after you leave it, until Seymour itself locks or the tab closes.
 // Without a passcode there's nothing to ask for: the module opens with a note on setting one.
