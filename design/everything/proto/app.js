@@ -344,7 +344,7 @@
     'finances.expenses.budget': null,
   };
   // Life events (specs/lifeevents.js): one choice becomes steps across modules, with official links only.
-  const LIFE_MAP = { 'New child': 'child', 'Life partners': 'marriage', 'Home ownership': 'home', Employment: 'jobloss', Retirement: 'retiring', 'Death of a family member': 'death', Moving: 'moving', 'Becoming a caregiver': 'caregiver' };
+  const LIFE_MAP = { 'New child': 'child', 'Life partners': 'marriage', 'Home ownership': 'home', Employment: 'jobloss', Retirement: 'retiring', 'Death of a family member': 'death', Moving: 'moving', 'Becoming a caregiver': 'caregiver', 'Higher education': 'college', 'Unplanned events': 'disaster', 'Owning a business': 'business', Disability: 'disability', 'Military service': 'military', Immigration: 'immigration', 'New pet': 'pet', Recovery: 'recovery' };
   function lifeSteps(id) {
     const ev = (SEY.lifeEvents || []).find((x) => x.id === id); if (ev) return { name: ev.name, steps: ev.steps };
     const c = (SEY.cover || []).find((x) => x.list === 'LIFE' && 'life-' + x.code === id); if (!c) return null;
