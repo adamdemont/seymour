@@ -4,6 +4,38 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## The full build: every life area, with tools (December 19, 2026)
+
+- **Core and eighteen life areas, 115 modules**: Core (always there) plus Business, Career,
+  Education, Entertainment, Family, Finances, Food, Government, Health, Hobbies, Home, Legal,
+  Local, Nature, Productivity (was Personal), Safety, Social and Technology. Fifty modules are
+  new, with 162 tabs, and modules you already had gained the design's tabs.
+- **No religion anywhere**: Faith and every religious list, label and filter are gone. Legal
+  holidays stay, by their official names.
+- **Forms that fill themselves**: dropdowns come from standard lists (states, countries,
+  languages, job titles, industries, subjects and more), a pick fills in what follows from it,
+  and links are built from your picks (a state opens its own job board or ballot page).
+- **128 tools**: checklists, letters, calculators and look-ups in every module, such as
+  Could I qualify? for benefits, a commute cost, refills due, plain-words contract summaries,
+  comparing listings by the month and a year in review. Look-ups send only what they need.
+  A few wait for a free key (mover check, solar estimate, fires nearby, park alerts) and
+  say so plainly until it's added.
+- **Your own Seymour**: Setup offers starting points (Just the basics, Reader, Money and
+  paperwork, Family and home, Work and school, Everything), and Modules turns any one on or
+  off. Recovery, Reproductive health, Immigration and Dating start off.
+- **Locks for what's private**: with a passcode set, Recovery, Immigration and Dating ask for it
+  again each time they open, and any other module can too (its menu, or Medical, Mental,
+  Journal, Documents and Taxes in one press in Settings, Privacy). Reproductive health stays on
+  this device unless you choose to sync it.
+- **Starter feeds** for work and career, your rights and scams, nature and outdoors, and family
+  and pets.
+- **Commons' names**: the Round 3 tables use the shared library's column names and choices
+  (your library starts fresh with this update, as it does with every format change).
+- **Faster**: screens load in the background a few at a time, so the one you open never waits.
+- **Known not to work yet**: the four tools above until their keys are added; children's
+  growth charts and free knitting patterns wait for their data; Loop habit import waits for a
+  sample export.
+
 ## Round 3: eleven groups, deeper and free (December 17, 2026)
 
 - **Eleven groups, A to Z**: Career, Education, Entertainment, Finances, Food, Government,
