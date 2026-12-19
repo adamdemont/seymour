@@ -5,7 +5,7 @@
 
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
-import { library } from '../../library.js';
+import { library, useQuery } from '../../library.js';
 import { addRecord, editRecord } from '@db/v2/records.js';
 import { say } from '../../toast.jsx';
 import { Icon } from '../../Icon.jsx';
@@ -14,6 +14,7 @@ import { ISSUERS } from '../../us-places.js';
 import { linksFor } from '../form-rules.js';
 import { Facts, Links, Nothing, Steps, help, source, usd } from '../Tools.jsx';
 import { greenButton } from '../tool-math.js';
+import { useOpen } from '../open-data.js';
 
 /** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
 
@@ -156,10 +157,57 @@ function BillHelp() {
   );
 }
 
+// What rooftop solar could make at one of your places in a year (PVWatts), and what that's worth at your rate.
+function Solar() {
+  useWords('utilities');
+  const places = /** @type {{ key: string, name: string, lat: number, lon: number }[]} */ (useQuery('places.list').result.value ?? []).filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
+  const [v, setV] = useState({ place: '', kw: '6', rate: '' });
+  const [asked, setAsked] = useState(/** @type {string | null} */ (null));
+  const got = useOpen(asked);
+  if (!places.length) return <Nothing text={t('frame.utilities.sl.first')} />;
+  const place = places.find((p) => p.key === v.place) ?? places[0];
+  const set = (/** @type {'place' | 'kw' | 'rate'} */ k) => (/** @type {Event} */ e) => setV({ ...v, [k]: /** @type {HTMLInputElement} */ (e.currentTarget).value });
+  const est = got?.state === 'ok' ? /** @type {{ annual: number, monthly: number[] }} */ (got.body) : null;
+  const rate = Number(v.rate) || 0;
+  return (
+    <>
+      <form class="fr-toolform" onSubmit={(e) => { e.preventDefault(); setAsked(`/api/svc/solar?lat=${place.lat.toFixed(2)}&lon=${place.lon.toFixed(2)}&kw=${Number(v.kw) || 6}`); }}>
+        <div class="fr-toolgrid">
+          <div class="fr-formfield">
+            <label class="fr-label" for="fr-sl-place">{t('frame.utilities.sl.place')}</label>
+            <select id="fr-sl-place" class="fr-input" value={place.key} onChange={set('place')}>{places.map((p) => <option key={p.key} value={p.key}>{p.name}</option>)}</select>
+          </div>
+          <div class="fr-formfield">
+            <label class="fr-label" for="fr-sl-kw">{t('frame.utilities.sl.kw')}</label>
+            <input id="fr-sl-kw" class="fr-input fr-input--short" type="number" min="0.5" max="50" step="0.5" inputMode="decimal" value={v.kw} onInput={set('kw')} />
+          </div>
+          <div class="fr-formfield">
+            <label class="fr-label" for="fr-sl-rate">{t('frame.utilities.sl.rate')}</label>
+            <input id="fr-sl-rate" class="fr-input fr-input--short" type="number" min="0" max="2" step="0.01" inputMode="decimal" value={v.rate} onInput={set('rate')} />
+          </div>
+        </div>
+        <p><button type="submit" class="fr-btn fr-btn--primary"><Icon name="zap" />{t('frame.utilities.sl.go')}</button></p>
+      </form>
+      <p class="fr-hint" role="status">{got?.state === 'loading' ? t('frame.utilities.sl.looking') : got?.state === 'not_set_up' ? t('frame.utilities.sl.noKey') : got?.state === 'failed' ? t('frame.utilities.sl.failed') : ''}</p>
+      {est && (
+        <Facts heading={t('frame.utilities.sl.h', { place: place.name })} rows={[
+          [t('frame.utilities.sl.year'), t('frame.utilities.sl.kwh', { n: est.annual.toLocaleString() })],
+          [t('frame.utilities.sl.best'), t('frame.utilities.sl.kwh', { n: Math.max(...est.monthly).toLocaleString() })],
+          [t('frame.utilities.sl.worst'), t('frame.utilities.sl.kwh', { n: Math.min(...est.monthly).toLocaleString() })],
+          rate > 0 && [t('frame.utilities.sl.worth'), usd(Math.round(est.annual * rate)), 'good'],
+        ]} />
+      )}
+      <p class="fr-hint">{t('frame.utilities.sl.how')}</p>
+      <p class="fr-hint">{t('frame.utilities.sl.credit')}</p>
+    </>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
   tools: {
     speed: { Sheet: Speed, icon: 'gauge', uses: ['mlab'] },
+    solar: { Sheet: Solar, icon: 'zap', uses: [] },
     'green-button': { Sheet: GreenButtonImport, icon: 'upload', uses: ['green_button'] },
     isp: { Sheet: Isp, icon: 'wifi', uses: ['broadband_map', 'lifeline'] },
     'bill-help': { Sheet: BillHelp, icon: 'cash', uses: ['liheap', 'weatherization', 'utility_help'] },

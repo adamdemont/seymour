@@ -12,6 +12,7 @@ import { useWords } from '../../words.js';
 import { ISSUERS } from '../../us-places.js';
 import { linksFor } from '../form-rules.js';
 import { Letter, Links, Nothing, Steps, help, longDate } from '../Tools.jsx';
+import { useOpen } from '../open-data.js';
 
 /** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
 
@@ -95,10 +96,56 @@ function Licenses() {
   );
 }
 
+// Before you go: a national park's alerts and closures (NPS), found by name.
+function Conditions() {
+  useWords('outdoors');
+  const [typed, setTyped] = useState('');
+  const [asked, setAsked] = useState('');
+  const [park, setPark] = useState(/** @type {{ code: string, name: string, url: string | null } | null} */ (null));
+  const found = useOpen(asked && !park ? `/api/svc/parks/alerts?q=${encodeURIComponent(asked)}` : null);
+  const alerts = useOpen(park ? `/api/svc/parks/alerts?park=${park.code}` : null);
+  const parks = found?.state === 'ok' ? /** @type {{ code: string, name: string, states: string, url: string | null }[]} */ (found.body.parks ?? []) : null;
+  const list = alerts?.state === 'ok' ? /** @type {{ title: string, category: string, text: string, url: string | null }[]} */ (alerts.body.alerts ?? []) : null;
+  const status = [found, alerts].some((x) => x?.state === 'not_set_up') ? t('frame.outdoors.cd.noKey') : [found, alerts].some((x) => x?.state === 'loading') ? t('frame.outdoors.cd.looking')
+    : [found, alerts].some((x) => x?.state === 'failed') ? t('frame.outdoors.cd.failed') : parks && !parks.length ? t('frame.outdoors.cd.noPark') : list && !list.length ? t('frame.outdoors.cd.clear') : '';
+  return (
+    <>
+      <form class="fr-toolform" onSubmit={(e) => { e.preventDefault(); setPark(null); setAsked(typed.trim()); }}>
+        <div class="fr-formfield">
+          <label class="fr-label" for="fr-cd-q">{t('frame.outdoors.cd.park')}</label>
+          <input id="fr-cd-q" class="fr-input" autoComplete="off" maxLength={80} value={typed} onInput={(e) => setTyped(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+        </div>
+        <p><button type="submit" class="fr-btn fr-btn--primary" disabled={2 > typed.trim().length}><Icon name="search" />{t('frame.outdoors.cd.find')}</button></p>
+      </form>
+      <p class="fr-hint" role="status">{status}</p>
+      {!park && parks && parks.length > 0 && (
+        <ul class="fr-toollinks__list">{parks.map((p) => <li key={p.code}><button type="button" class="fr-btn fr-btn--quiet" onClick={() => setPark(p)}>{p.name}</button> <span class="fr-hint">{p.states}</span></li>)}</ul>
+      )}
+      {park && list && list.length > 0 && (
+        <>
+          <h3 class="fr-toolsheet__h">{t('frame.outdoors.cd.alerts', { park: park.name })}</h3>
+          <ul class="fr-toollinks__list">
+            {list.map((a, i) => (
+              <li key={i}>
+                {a.url ? <a href={a.url} target="_blank" rel="noopener noreferrer">{a.title}</a> : <strong>{a.title}</strong>}
+                {a.category && <span class="fr-hint"> {a.category}</span>}
+                {a.text && <p class="fr-hint">{a.text}</p>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {park?.url && <p><a href={park.url} target="_blank" rel="noopener noreferrer">{t('frame.outdoors.cd.page', { park: park.name })}</a></p>}
+      <p class="fr-hint">{t('frame.outdoors.cd.also')}</p>
+    </>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
   tools: {
     'leave-plan': { Sheet: LeavePlan, icon: 'map', uses: [] },
+    conditions: { Sheet: Conditions, icon: 'alarm', uses: [] },
     licenses: { Sheet: Licenses, icon: 'file-check', uses: [] },
   },
 };

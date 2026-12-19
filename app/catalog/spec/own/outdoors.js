@@ -2,6 +2,17 @@
 
 /** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
 export default {
+  'frame.outdoors.tool.conditions.about': 'A national park’s current alerts and closures from the National Park Service, before you go.',
+  'frame.outdoors.cd.park': 'National park',
+  'frame.outdoors.cd.find': 'Find the park',
+  'frame.outdoors.cd.looking': 'Looking…',
+  'frame.outdoors.cd.noKey': 'Park alerts need Seymour’s free National Park Service key, which hasn’t been added yet. The park’s own page has them meanwhile.',
+  'frame.outdoors.cd.failed': 'Couldn’t reach the National Park Service just now. Try again in a minute.',
+  'frame.outdoors.cd.noPark': 'No national park matches that. Try one word of its name.',
+  'frame.outdoors.cd.clear': 'No alerts for this park right now.',
+  'frame.outdoors.cd.alerts': 'Alerts at {park}',
+  'frame.outdoors.cd.page': '{park} on nps.gov',
+  'frame.outdoors.cd.also': 'Check the forecast (Weather) and any fire restrictions too, and leave your plan with someone (Leave a plan).',
   'frame.outdoors.tool.leave-plan.about': 'Your trip plan for someone at home (where, who, your car, when you’ll be back and when to call for help), sent from your own phone, with a reminder to check in.',
   'frame.outdoors.tool.licenses.about': 'Hunting, fishing and boating licenses, regulations and seasons from your state’s wildlife agency.',
   'frame.outdoors.lp.first': 'Add a trip (Plans tab) with where you’re going and who to call.',

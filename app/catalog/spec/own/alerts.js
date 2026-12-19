@@ -2,9 +2,9 @@
 
 /** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
 export default {
-  'frame.alerts.tool.quakes': 'Earthquakes near your places',
+  'frame.alerts.tool.quakes': 'Earthquakes and fires near you',
   'frame.alerts.tool.test.about': 'Makes sure the alerts that can wake you are on: your phone’s emergency alerts, a NOAA Weather Radio set to your county, and this device’s notifications.',
-  'frame.alerts.tool.quakes.about': 'Earthquakes of magnitude 2.5 and up within 250 miles of your places this past week, from the US Geological Survey.',
+  'frame.alerts.tool.quakes.about': 'Earthquakes of magnitude 2.5 and up within 250 miles of your places this past week (US Geological Survey), and fires satellites saw near your first place (NASA FIRMS).',
   'frame.alerts.now.first': 'Add a place in My places (Places) to see its warnings here.',
   'frame.alerts.ts.h': 'Check each one',
   'frame.alerts.ts.wea': 'Phone: in Settings, find Emergency alerts (Wireless Emergency Alerts) and turn on extreme, severe and public safety alerts.',
@@ -28,5 +28,10 @@ export default {
   'frame.alerts.qk.none': 'None near your places this past week.',
   'frame.alerts.qk.one': 'Magnitude {mag}: {where}',
   'frame.alerts.qk.near': '{when}, {miles} miles from {place}',
-  'frame.alerts.qk.fires': 'Wildfire detections near your places (NASA FIRMS) show here once its free map key is added.',
+  'frame.alerts.fi.h': 'Fires near {place}, past 2 days',
+  'frame.alerts.fi.failed': 'Couldn’t reach NASA FIRMS just now.',
+  'frame.alerts.fi.none': 'No fires detected within about 60 miles.',
+  'frame.alerts.fi.found': { one: '1 fire detected, {miles} miles away at the nearest.', other: '{n} fire detections, the nearest {miles} miles away.' },
+  'frame.alerts.fi.how': 'Satellites see heat, not smoke or danger: a detection can be a controlled burn or a factory. Follow your local officials and the warnings in Now.',
+  'frame.alerts.qk.fires': 'Fire detections (NASA FIRMS) show here once Seymour’s free map key is added.',
 };

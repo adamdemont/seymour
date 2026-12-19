@@ -2,6 +2,23 @@
 
 /** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
 export default {
+  'frame.utilities.tool.solar.about': 'What rooftop solar could make at one of your places in a year (PVWatts, from the National Laboratory of the Rockies), and what that’s worth at your electric rate.',
+  'frame.utilities.sl.first': 'Add a place in My places (Places) to estimate solar there.',
+  'frame.utilities.sl.place': 'Place',
+  'frame.utilities.sl.kw': 'System size (kW)',
+  'frame.utilities.sl.rate': 'Your rate ($ per kWh)',
+  'frame.utilities.sl.go': 'Estimate',
+  'frame.utilities.sl.looking': 'Working it out…',
+  'frame.utilities.sl.noKey': 'Solar estimates need Seymour’s free PVWatts key, which hasn’t been added yet.',
+  'frame.utilities.sl.failed': 'Couldn’t reach PVWatts just now. Try again in a minute.',
+  'frame.utilities.sl.h': 'A year of solar at {place}',
+  'frame.utilities.sl.year': 'In a year',
+  'frame.utilities.sl.best': 'Best month',
+  'frame.utilities.sl.worst': 'Lowest month',
+  'frame.utilities.sl.kwh': '{n} kWh',
+  'frame.utilities.sl.worth': 'Worth at your rate, a year',
+  'frame.utilities.sl.how': 'For a typical roof facing south at a 20° tilt with standard panels and 14% losses. Only the place’s rounded location is sent. Your bills, or your Green Button usage, say how much your home uses in a year.',
+  'frame.utilities.sl.credit': 'The federal residential clean energy credit ended for systems paid for after December 31, 2025. Ask your state energy office and your utility about rebates, and if you rent, about community solar.',
   'frame.utilities.tool.speed.about': 'Run M-Lab’s free speed test (no account), then save the result next to the speed you pay for.',
   'frame.utilities.tool.green-button.about': 'Reads the Green Button usage file most electric utilities offer on their website into monthly readings, on this device.',
   'frame.utilities.tool.isp.about': 'What each plan costs a month and per Mbps, the FCC map of every provider at your address, and low-income plans.',

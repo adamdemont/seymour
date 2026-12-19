@@ -14246,3 +14246,50 @@ test('In-depth tools (December 19): more summary tabs show your household with a
   await page.getByText('Reference: AB123').waitFor();
   assert.deepEqual(errors, []);
 });
+
+test('In-depth tools (December 19): open-data tools check a mover, estimate solar, watch for exploited flaws and say plainly when a key is missing', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/moving');
+  const base = page.url().replace(/\/moving.*$/, '');
+  const json = (/** @type {any} */ body, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/api/svc/movers/check?**', (r) => r.fulfill(json({ carrier: { name: 'SAMPLE MOVING LLC', dba: null, dot: '1234567', mc: null, allowed: false, outOfService: false, outOfServiceDate: null, complaints: 3, city: 'SAMPLETON', state: 'NY' }, credit: 'FMCSA' })));
+  await page.route('**/api/svc/solar?**', (r) => r.fulfill(json({ annual: 7300, monthly: [400, 450, 600, 700, 800, 820, 830, 780, 650, 520, 400, 350], credit: 'PVWatts' })));
+  await page.route('**/api/svc/security/kev?**', (r) => r.fulfill(json({ vulnerabilities: [{ cve: 'CVE-2026-0001', vendor: 'Sample', product: 'Router', name: 'Sample Router command injection', added: '2026-11-01', action: 'Apply the update.', ransomware: true }], credit: 'CISA' })));
+  await page.route('**/api/svc/parks/alerts?**', (r) => r.fulfill(json({ error: 'not_set_up', error_description: 'x' }, 503)));
+
+  await page.locator('.fr-spectools__btn', { hasText: 'Check a mover' }).click();
+  const mover = page.getByRole('dialog', { name: 'Check a mover' });
+  await mover.getByLabel('USDOT or MC number').fill('1234567');
+  await mover.getByRole('button', { name: 'Check this mover' }).click();
+  await mover.getByText('FMCSA doesn’t allow this company to operate.', { exact: false }).waitFor();
+  await mover.getByRole('button', { name: 'Close' }).click();
+
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'SavedPlaces', k: 'place:home', v: { Name: 'Home', Latitude: 40.71, Longitude: -74.01, CreatedAt: now } },
+  ]);
+  await page.goto(`${base}/utilities`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Solar estimate' }).click();
+  const solar = page.getByRole('dialog', { name: 'Solar estimate' });
+  await solar.getByLabel('Your rate ($ per kWh)').fill('0.20');
+  await solar.getByRole('button', { name: 'Estimate' }).click();
+  await solar.getByText('7,300 kWh').waitFor();
+  await solar.getByText('$1,460').waitFor();
+  await solar.getByRole('button', { name: 'Close' }).click();
+
+  await page.goto(`${base}/security`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Vulnerability watch' }).click();
+  const cve = page.getByRole('dialog', { name: 'Vulnerability watch' });
+  await cve.getByLabel('Software or company').fill('Sample Router');
+  await cve.getByRole('button', { name: 'Check', exact: true }).click();
+  await cve.getByText('CVE-2026-0001').waitFor();
+  await cve.getByText('Used in ransomware', { exact: false }).waitFor();
+  await cve.getByRole('button', { name: 'Close' }).click();
+
+  await page.goto(`${base}/outdoors`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Before you go' }).click();
+  const go = page.getByRole('dialog', { name: 'Before you go' });
+  await go.getByLabel('National park').fill('Acadia');
+  await go.getByRole('button', { name: 'Find the park' }).click();
+  await go.getByText('Park alerts need Seymour’s free National Park Service key', { exact: false }).waitFor();
+  assert.deepEqual(errors.filter((e) => !/503/.test(e)), []);
+});

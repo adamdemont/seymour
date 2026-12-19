@@ -3,6 +3,17 @@
 
 /** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
 export default {
+  'frame.security.tool.cve.about': 'Flaws attackers are using right now (CISA’s Known Exploited Vulnerabilities catalog) in software you name or keep in Apps, with what to do about each.',
+  'frame.security.cv.product': 'Software or company',
+  'frame.security.cv.productHint': 'A product or maker, such as Chrome, Windows or your router’s brand. Only these words are sent.',
+  'frame.security.cv.go': 'Check',
+  'frame.security.cv.looking': 'Checking…',
+  'frame.security.cv.failed': 'Couldn’t reach CISA’s catalog just now. Try again in a minute.',
+  'frame.security.cv.none': 'No actively exploited flaws name “{q}” in CISA’s catalog. Keep it updated anyway.',
+  'frame.security.cv.found': { one: '1 actively exploited flaw. Install the latest update.', other: '{n} actively exploited flaws. Install the latest update.' },
+  'frame.security.cv.added': 'Listed {date}',
+  'frame.security.cv.ransomware': 'Used in ransomware',
+  'frame.security.cv.how': 'Listed flaws are fixed by updating. Turn on automatic updates for your phone, computer, browser and router, and replace devices that no longer get updates.',
   'frame.security.tool.checkup.about': 'Which accounts lack two-step sign-in or use text-message codes, which aren’t in a password manager, and a leak check for a password that never sends the password itself.',
   'frame.security.tool.privacy-checkup.about': 'Phone, browser and Google, Apple, Microsoft and Meta privacy settings, step by step.',
   'frame.security.tool.drop.about': 'For California residents: one free request asks every registered data broker (over 600) to delete your information, through the state’s DROP site.',

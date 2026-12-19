@@ -267,6 +267,21 @@ Dropped December 3, 2026, before launch (Box offers no permission narrower than 
 files). Delete `BOX_CLIENT_ID` and `BOX_CLIENT_SECRET` from Cloudflare, and the Seymour app
 in https://app.box.com/developers/console.
 
+### 10. Open government data for the in-depth tools (December 19, 2026)
+
+Four free keys, each a Cloudflare secret on the Worker. Until one is added, its tool says plainly that
+it waits for the key (the relay answers `not_set_up`, and `/api/config` lists `open.<service>.ready`).
+Answers are cut to what the tool shows and kept in Cloudflare's edge cache, so there is no cost.
+
+| Secret | Tool | Where to get it |
+| --- | --- | --- |
+| `FMCSA_WEBKEY` | Moving > Check a mover | Sign in with Login.gov at https://mobile.fmcsa.dot.gov/QCDevsite/login, then My WebKeys > Get a new WebKey |
+| `NREL_API_KEY` | Utilities > Solar estimate (PVWatts v8) | https://developer.nlr.gov/signup/ (developer.nrel.gov stopped working May 29, 2026) |
+| `NASA_FIRMS_MAP_KEY` | Alerts > Earthquakes and fires near you | https://firms.modaps.eosdis.nasa.gov/api/map_key/ |
+| `NPS_API_KEY` | Outdoors > Before you go (park alerts) | https://www.nps.gov/subjects/developer/get-started.htm |
+
+CISA's Known Exploited Vulnerabilities catalog (Security > Vulnerability watch) needs no key.
+
 ## Return addresses for cloud storage
 
 Signing in to Google Drive, OneDrive and Dropbox sends you to the provider's own page,

@@ -5,13 +5,14 @@
 
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
-import { library } from '../../library.js';
+import { library, useQuery } from '../../library.js';
 import { addRecord, editRecord } from '@db/v2/records.js';
 import { say } from '../../toast.jsx';
 import { Icon } from '../../Icon.jsx';
 import { useWords } from '../../words.js';
 import { timesLeaked } from '../../tech-checks.js';
-import { Facts, Links, Nothing, Steps, help, source, today } from '../Tools.jsx';
+import { useOpen } from '../open-data.js';
+import { Facts, Links, Nothing, Steps, help, longDate, source, today } from '../Tools.jsx';
 
 /** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
 
@@ -86,10 +87,48 @@ function Drop({ all }) {
   );
 }
 
+// Flaws attackers are using now (CISA's Known Exploited Vulnerabilities) in software you name or keep in Apps.
+function Cve() {
+  useWords('security');
+  const apps = /** @type {{ key: string, Name: string }[]} */ (useQuery('apps.apps').result.value ?? []);
+  const [typed, setTyped] = useState('');
+  const [asked, setAsked] = useState('');
+  const got = useOpen(asked.length >= 2 ? `/api/svc/security/kev?q=${encodeURIComponent(asked)}` : null);
+  const list = got?.state === 'ok' ? /** @type {{ cve: string, vendor: string, product: string, name: string, added: string, action: string, ransomware: boolean }[]} */ (got.body.vulnerabilities ?? []) : null;
+  return (
+    <>
+      <form class="fr-toolform" onSubmit={(e) => { e.preventDefault(); setAsked(typed.trim()); }}>
+        <div class="fr-formfield">
+          <label class="fr-label" for="fr-cve-q">{t('frame.security.cv.product')}</label>
+          <input id="fr-cve-q" class="fr-input" list="fr-cve-apps" autoComplete="off" maxLength={80} value={typed} onInput={(e) => setTyped(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+          <datalist id="fr-cve-apps">{apps.map((a) => <option key={a.key} value={a.Name} />)}</datalist>
+          <span class="fr-hint">{t('frame.security.cv.productHint')}</span>
+        </div>
+        <p><button type="submit" class="fr-btn fr-btn--primary" disabled={2 > typed.trim().length}><Icon name="search" />{t('frame.security.cv.go')}</button></p>
+      </form>
+      <p class="fr-hint" role="status">{got?.state === 'loading' ? t('frame.security.cv.looking') : got?.state === 'failed' ? t('frame.security.cv.failed') : list && !list.length ? t('frame.security.cv.none', { q: asked }) : list ? t('frame.security.cv.found', { n: list.length }) : ''}</p>
+      {list && list.length > 0 && (
+        <ul class="fr-toollinks__list">
+          {list.slice(0, 20).map((v) => (
+            <li key={v.cve}>
+              <strong>{v.cve}</strong> {v.name}
+              <span class="fr-hint"> {t('frame.security.cv.added', { date: longDate(v.added) })}{v.ransomware ? ` · ${t('frame.security.cv.ransomware')}` : ''}</span>
+              {v.action && <p class="fr-hint">{v.action}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p class="fr-hint">{t('frame.security.cv.how')}</p>
+      <Links items={[source('cisa_kev')]} />
+    </>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
   tools: {
     checkup: { Sheet: Checkup, icon: 'shield-check', uses: [] },
+    cve: { Sheet: Cve, icon: 'shield', uses: [] },
     'privacy-checkup': { Sheet: PrivacyCheckup, icon: 'shield', uses: [] },
     drop: { Sheet: Drop, icon: 'trash', uses: [] },
   },

@@ -10,6 +10,7 @@ import { remoteJobs } from './remote-jobs.js';
 import { travelStatus } from './travel-status.js';
 import { titles, titlesRoute } from './titles.js';
 import { recalls, recallsRoute } from './recalls.js';
+import { openData, openReady, openRoute } from './open-data.js';
 import { pausedServices } from './paused.js';
 import { sendFeedback, countUsage, feedbackReady, usageReady } from './feedback.js';
 import { headers as appHeaders, HTTPS_ONLY } from '../../security/csp.js';
@@ -105,6 +106,8 @@ function publicConfig(env) {
     titles: { ready: true },
     // Recalls from NHTSA and CPSC need no key either (Recalls, December 16).
     recalls: { ready: true },
+    // Open government data for the in-depth tools: FMCSA, PVWatts, NASA FIRMS and NPS need a free key each; CISA's KEV needs none (December 19).
+    open: openReady(env),
     // Services paused for everyone (0.11.3): those the owner named in PAUSED_SERVICES, and
     // YouTube while this copy of the Worker knows Seymour's units are used up for the day.
     paused: pausedNow(env),
@@ -390,6 +393,15 @@ async function api(request, env, ctx, url) {
       if (paused) return paused;
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'recalls'))) return slowDown();
       return recalls(request, env, ctx, url, rq);
+    }
+    // Open government data (relay/src/open-data.js): movers, solar, fires, parks, exploited vulnerabilities.
+    const oq = openRoute(url.pathname);
+    if (oq) {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, oq, false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, oq))) return slowDown();
+      return openData(request, env, ctx, url, oq);
     }
     const yt = youtubeRoute(url.pathname);
     if (yt) {

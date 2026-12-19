@@ -11,7 +11,8 @@ import { Icon } from '../../Icon.jsx';
 import { useWords } from '../../words.js';
 import { ISSUERS } from '../../us-places.js';
 import { linksFor } from '../form-rules.js';
-import { Links, Steps, help, longDate, today } from '../Tools.jsx';
+import { Facts, Links, Nothing, Steps, help, longDate, today } from '../Tools.jsx';
+import { useOpen } from '../open-data.js';
 
 /** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
 
@@ -84,6 +85,43 @@ function Notify() {
   );
 }
 
+// A mover's federal registration (FMCSA), by its USDOT or MC number, before you pay a deposit.
+function MoverCheck() {
+  useWords('moving');
+  const [typed, setTyped] = useState('');
+  const [asked, setAsked] = useState('');
+  const got = useOpen(asked ? `/api/svc/movers/check?${/^mc/i.test(asked) ? 'mc' : 'usdot'}=${encodeURIComponent(asked.replace(/\D/g, ''))}` : null);
+  const c = got?.state === 'ok' ? got.body.carrier : null;
+  return (
+    <>
+      <form class="fr-toolform" onSubmit={(e) => { e.preventDefault(); setAsked(typed.trim()); }}>
+        <div class="fr-formfield">
+          <label class="fr-label" for="fr-mv-dot">{t('frame.moving.mc.number')}</label>
+          <input id="fr-mv-dot" class="fr-input fr-input--short" autoComplete="off" maxLength={14} value={typed} onInput={(e) => setTyped(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+          <span class="fr-hint">{t('frame.moving.mc.numberHint')}</span>
+        </div>
+        <p><button type="submit" class="fr-btn fr-btn--primary" disabled={!/\d/.test(typed)}><Icon name="search" />{t('frame.moving.mc.check')}</button></p>
+      </form>
+      <p class="fr-hint" role="status">{got?.state === 'loading' ? t('frame.moving.mc.looking') : got?.state === 'not_set_up' ? t('frame.moving.mc.noKey') : got?.state === 'failed' ? t('frame.moving.mc.failed') : got?.state === 'ok' && !c ? t('frame.moving.mc.none') : ''}</p>
+      {c && (
+        <>
+          <Facts heading={c.name ?? ''} rows={[
+            c.dba && [t('frame.moving.mc.dba'), c.dba],
+            c.dot && [t('frame.moving.mc.dot'), c.dot],
+            c.allowed != null && (c.allowed ? [t('frame.moving.mc.allowed'), t('frame.moving.mc.yes'), 'good'] : [t('frame.moving.mc.allowed'), t('frame.moving.mc.no'), 'bad']),
+            c.outOfService === true && [t('frame.moving.mc.oos'), c.outOfServiceDate ?? t('frame.moving.mc.yes'), 'bad'],
+            c.complaints != null && [t('frame.moving.mc.complaints'), c.complaints],
+            (c.city || c.state) && [t('frame.moving.mc.where'), [c.city, c.state].filter(Boolean).join(', ')],
+          ]} />
+          {c.allowed === false && <p class="fr-toolwarn">{t('frame.moving.mc.warn')}</p>}
+        </>
+      )}
+      <Steps id="moving.mover-check" heading={t('frame.moving.mc.also')} items={['estimate', 'binding', 'deposit', 'rights', 'inventory'].map((id) => ({ id, text: t(`frame.moving.mc.${id}`) }))} />
+      {got?.state === 'ok' && <p class="fr-hint">{t('frame.moving.mc.credit')}</p>}
+    </>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
   views: {
@@ -96,5 +134,6 @@ export default {
   tools: {
     move: { Sheet: Move, icon: 'move', uses: [] },
     plan: { Sheet: Plan, icon: 'calendar', uses: [] },
+    'mover-check': { Sheet: MoverCheck, icon: 'truck', uses: [] },
   },
 };

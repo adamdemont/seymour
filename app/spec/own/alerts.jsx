@@ -13,6 +13,7 @@ import { Icon } from '../../Icon.jsx';
 import { useWords } from '../../words.js';
 import { Facts, Links, Nothing, Steps, help, source } from '../Tools.jsx';
 import { quakesNear } from '../tool-math.js';
+import { useOpen } from '../open-data.js';
 
 /** Your places with coordinates (Places, photo spots and the rest). */
 function usePlaces() {
@@ -45,6 +46,20 @@ function Test() {
       {state === 'denied' && <p class="fr-hint">{t('frame.alerts.ts.denied')}</p>}
       <p class="fr-hint">{t('frame.alerts.ts.open')}</p>
       <Links items={[help('fema_wea'), help('noaa_weather_radio')]} />
+    </>
+  );
+}
+
+/** Fire detections near your first place these past two days (NASA FIRMS), nearest first. @param {{ place: { name: string, lat: number, lon: number } }} p */
+function Fires({ place }) {
+  const got = useOpen(`/api/svc/fires?lat=${place.lat.toFixed(2)}&lon=${place.lon.toFixed(2)}`);
+  const fires = got?.state === 'ok' ? /** @type {{ miles: number, date: string, confidence: string }[]} */ (got.body.fires ?? []) : null;
+  return (
+    <>
+      <h3 class="fr-toolsheet__h">{t('frame.alerts.fi.h', { place: place.name })}</h3>
+      <p class="fr-hint" role="status">{got?.state === 'not_set_up' ? t('frame.alerts.qk.fires') : got?.state === 'loading' ? t('frame.alerts.qk.loading') : got?.state === 'failed' ? t('frame.alerts.fi.failed')
+        : fires && !fires.length ? t('frame.alerts.fi.none') : fires ? t('frame.alerts.fi.found', { n: fires.length, miles: fires[0].miles }) : ''}</p>
+      {fires && fires.length > 0 && <p class="fr-hint">{t('frame.alerts.fi.how')}</p>}
     </>
   );
 }
@@ -85,8 +100,8 @@ function Quakes() {
           ))}
         </ul>
       )}
-      <p class="fr-hint">{t('frame.alerts.qk.fires')}</p>
-      <Links items={[source('usgs_quakes')]} />
+      <Fires place={places[0]} />
+      <Links items={[source('usgs_quakes'), source('firms')]} />
     </>
   );
 }
