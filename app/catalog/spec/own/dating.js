@@ -1,0 +1,33 @@
+// Social > Dating's own words (app/spec/own/dating.jsx), loaded with the module's words.
+
+/** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
+export default {
+  'frame.dating.tool.safety.about': 'Your date plan for a friend (who, where, when, and when you’ll check in) and a “home safe” message, sent from your own phone. Nothing goes through a server.',
+  'frame.dating.tool.romance-scam.about': 'The FTC’s romance scam warning signs as a checklist, and where to report.',
+  'frame.dating.sf.first': 'Add your date (Dates tab) with when and where.',
+  'frame.dating.sf.date': 'Date',
+  'frame.dating.sf.by': 'I’ll check in by',
+  'frame.dating.sf.hi': 'Hi {friend}, here’s my date plan:',
+  'frame.dating.sf.who': 'Who: {name}',
+  'frame.dating.sf.where': 'Where: {place}',
+  'frame.dating.sf.when': 'When: {when}',
+  'frame.dating.sf.check': 'I’ll text you by {time}. If you don’t hear from me, call me.',
+  'frame.dating.sf.label': 'The message (change anything)',
+  'frame.dating.sf.send': 'Send the plan',
+  'frame.dating.sf.home': 'Send “home safe”',
+  'frame.dating.sf.safe': 'Home safe! Thanks for having my back.',
+  'frame.dating.sf.s.public': 'Meet somewhere public the first few times.',
+  'frame.dating.sf.s.ride': 'Get yourself there and home; don’t share your address yet.',
+  'frame.dating.sf.s.drink': 'Keep an eye on your drink.',
+  'frame.dating.sf.s.phone': 'Keep your phone charged.',
+  'frame.dating.sf.s.leave': 'You can leave any time, for any reason.',
+  'frame.dating.rs.met': 'You’ve never met in person, and video calls always fall through.',
+  'frame.dating.rs.fast': 'They profess love quickly.',
+  'frame.dating.rs.off': 'They want to move off the dating app to text or another app right away.',
+  'frame.dating.rs.money': 'They ask for money, gift cards or crypto, for an emergency, a ticket or customs fees.',
+  'frame.dating.rs.invest': 'They offer to teach you to invest in crypto or trading.',
+  'frame.dating.rs.excuses': 'They live far away (working overseas, on a rig, in the military) and can’t meet.',
+  'frame.dating.rs.secret': 'They ask you to keep the relationship or the money secret.',
+  'frame.dating.rs.photo': 'Their photos look like a model’s: search for the photo with your browser’s image search to see if it’s used elsewhere.',
+  'frame.dating.rs.how': 'Never send money or gifts to someone you haven’t met in person. If you did, tell your bank right away and report it.',
+};

@@ -41,7 +41,7 @@ function Rotate({ all }) {
 }
 
 /** The emergency card's lines, from what the app already keeps about you (and your pets). */
-function useCard() {
+export function useCard() {
   const rows = (/** @type {string} */ q) => /** @type {any[]} */ (useQuery(q).result.value ?? []);
   const conditions = rows('medical.conditions').filter((c) => c.Status !== 'Resolved');
   const medicines = rows('medical.medicines').filter((m) => m.Status === 'Active');

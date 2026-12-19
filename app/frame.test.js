@@ -14067,3 +14067,51 @@ test('In-depth tools (December 19): a contract canceled under the three-day rule
   assert.match(await letter.locator('.fr-toolfacts').innerText(), /Financial power of attorney/);
   assert.deepEqual(errors, []);
 });
+
+test('In-depth tools (December 19): a scam recovery list saves once, a kit is sized for the household, a friend overdue for a call is logged, and a password is checked without sending it', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/scams');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  const base = page.url().replace(/\/scams.*$/, '');
+  await page.locator('.fr-spectools__btn').first().click();
+  const sc = page.getByRole('dialog').first();
+  await sc.getByLabel('Gift cards').check();
+  await sc.getByRole('button', { name: 'Save these to my Recovery tab' }).click();
+  await page.locator('.fr-toast', { hasText: 'Saved 6 steps' }).waitFor();
+  assert.equal(await sc.getByRole('button', { name: 'Save these to my Recovery tab' }).isDisabled(), true);
+  assert.equal((/** @type {any[]} */ (await lib('spec.scams.recovery'))).length, 6);
+
+  await page.goto(`${base}/preparedness`);
+  await page.locator('.fr-spectools__btn', { hasText: /kit/i }).first().click();
+  const kit = page.getByRole('dialog').first();
+  await kit.getByLabel('People').fill('4');
+  await kit.getByLabel('Pets').fill('1');
+  await kit.getByText('Water: 12 gallons', { exact: false }).waitFor();
+  await kit.getByRole('button', { name: /Add the \d+ missing items to the kit/ }).click();
+  await page.locator('.fr-toast', { hasText: 'Added 20 items to the kit' }).waitFor();
+
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'People', k: 'person:robin', v: { Name: 'Robin Sample', CreatedAt: now } },
+    { o: 'put', t: 'Contacts', k: 'contact:robin', v: { PersonID: 'person:robin', Relationship: 'Friend', ReachOutEveryDays: 14, WhatsNew: 'the new job', CreatedAt: now } },
+  ]);
+  await page.goto(`${base}/friends`);
+  await page.locator('.fr-spectools__btn').first().click();
+  const nudge = page.getByRole('dialog').first();
+  await nudge.getByText('Ask about: the new job').waitFor();
+  await nudge.getByRole('button', { name: 'I reached out' }).click();
+  await page.locator('.fr-toast', { hasText: 'Noted for Robin Sample' }).waitFor();
+  assert.match(JSON.stringify(await lib('contacts.list')), /"lastDate":"\d{4}-\d{2}-\d{2}"/);
+
+  await page.route('https://api.pwnedpasswords.com/range/**', (route) => {
+    assert.match(route.request().url(), /\/range\/[0-9A-F]{5}$/);
+    route.fulfill({ status: 200, contentType: 'text/plain', body: '1E4C9B93F3F0682250B6CF8331B7EE68FD8:42\r\n0000000000000000000000000000000000A:0' });
+  });
+  await page.goto(`${base}/security`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Security checkup' }).click();
+  const ck = page.getByRole('dialog', { name: 'Security checkup' });
+  await ck.getByLabel('Check a password against known leaks').fill('password');
+  await ck.getByRole('button', { name: 'Check' }).click();
+  await ck.locator('.fr-toolwarn', { hasText: '42 times' }).waitFor();
+  assert.equal(await ck.getByLabel('Check a password against known leaks').inputValue(), '');
+  assert.deepEqual(errors, []);
+});

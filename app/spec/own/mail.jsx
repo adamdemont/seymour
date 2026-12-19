@@ -85,7 +85,7 @@ function Quiet({ all }) {
     if (q.years) { const d = new Date(`${done}T12:00:00`); d.setFullYear(d.getFullYear() + q.years); renew = d.toISOString().slice(0, 10); }
     const name = t(`frame.mail.q.${q.id}`);
     const had = rows.find((r) => r.Name === name);
-    const values = { Name: name, OptOutType: q.type, Status: 'Done', DoneDate: done, RenewDate: renew, URL: help(q.program).href };
+    const values = { Name: name, OptOutType: q.type, Status: 'Done', DoneDate: done, RenewDate: renew, URL: help(q.program).href, RowTab: 'mail.optouts' };
     await library.change(had ? editRecord('OptOuts', had.key, values).changes : addRecord('OptOuts', values, now, `optout:${q.id}`).changes);
     say(t('frame.mail.marked'));
   };

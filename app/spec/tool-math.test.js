@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { benefitAt, carrierOf, coolingOffEnds, dayTotals, fullAgeMonths, greenButton, parseMatch, rotated } from './tool-math.js';
+import { benefitAt, carrierOf, coolingOffEnds, dayTotals, freeTimes, overdue, fullAgeMonths, greenButton, parseMatch, rotated } from './tool-math.js';
 
 test('employer matches as people write them', () => {
   assert.deepEqual(parseMatch('50% up to 6%'), { rate: 0.5, upTo: 6 });
@@ -87,4 +87,16 @@ test('greenButton adds up interval readings by month', () => {
 test('coolingOffEnds counts three business days, Monday through Saturday', () => {
   assert.equal(coolingOffEnds('2026-12-17'), '2026-12-21'); // Thursday: Fri, Sat, (Sun) Mon
   assert.equal(coolingOffEnds('2026-12-14'), '2026-12-17'); // Monday: Tue, Wed, Thu
+});
+
+test('freeTimes finds free evenings and weekend days around events', () => {
+  const from = new Date(2026, 11, 20); // Sunday
+  const ev = (d, h, hours = 2) => ({ StartAt: new Date(2026, 11, d, h).getTime(), EndAt: new Date(2026, 11, d, h + hours).getTime() });
+  const free = freeTimes([ev(21, 19), ev(26, 12)], from, 7);
+  assert.deepEqual(free.map((f) => `${f.day} ${f.part}`), ['2026-12-22 evening', '2026-12-23 evening', '2026-12-24 evening', '2026-12-25 evening', '2026-12-27 day']);
+});
+
+test('overdue ranks friends past their touch-base time', () => {
+  const r = overdue([{ name: 'A', every: 30, lastDate: '2026-11-01' }, { name: 'B', every: 7, lastDate: '2026-12-18' }, { name: 'C', every: 14, lastDate: null }], '2026-12-19');
+  assert.deepEqual(r.map((c) => [c.name, c.over]), [['C', Infinity], ['A', 18]]);
 });

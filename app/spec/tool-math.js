@@ -182,3 +182,38 @@ export function coolingOffEnds(sale) {
   for (let n = 0; n < 3;) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() !== 0) n++; }
   return d.toISOString().slice(0, 10);
 }
+
+/**
+ * Free evenings (6 to 10 PM on weekdays) and free weekend days (10 AM to 10 PM) in the days after
+ * `from`, in the device's local time, given events as start and end in UTC ms. An event with no end
+ * takes an hour.
+ * @param {{ StartAt?: number | null, EndAt?: number | null }[]} events @param {Date} from @param {number} days
+ * @returns {{ day: string, part: 'evening' | 'day' }[]}
+ */
+export function freeTimes(events, from, days) {
+  const busy = events.filter((e) => Number(e.StartAt)).map((e) => [Number(e.StartAt), Number(e.EndAt) || Number(e.StartAt) + 3_600_000]);
+  /** @type {{ day: string, part: 'evening' | 'day' }[]} */ const out = [];
+  for (let i = 1; i <= days; i++) {
+    const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i);
+    const weekend = d.getDay() === 0 || d.getDay() === 6;
+    const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), weekend ? 10 : 18).getTime();
+    const end = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 22).getTime();
+    if (busy.some(([s, e]) => s < end && start < e)) continue;
+    out.push({ day: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, part: weekend ? 'day' : 'evening' });
+  }
+  return out;
+}
+
+/**
+ * Friends past their touch-base time, most overdue first: days since the last contact beyond
+ * how often you meant to reach out (never contacted counts as most overdue).
+ * @template {{ every?: number | null, lastDate?: string | null }} C
+ * @param {C[]} contacts @param {string} today YYYY-MM-DD @returns {(C & { over: number })[]}
+ */
+export function overdue(contacts, today) {
+  const t0 = Date.parse(`${today}T12:00:00Z`);
+  return contacts.filter((c) => Number(c.every) > 0).map((c) => {
+    const since = c.lastDate ? Math.floor((t0 - Date.parse(`${String(c.lastDate).slice(0, 10)}T12:00:00Z`)) / 86_400_000) : Infinity;
+    return { ...c, over: since - Number(c.every) };
+  }).filter((c) => c.over > 0).sort((a, b) => b.over - a.over);
+}
