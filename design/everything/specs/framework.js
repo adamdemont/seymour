@@ -213,7 +213,7 @@
     for (const k of ['data', 'see', 'tools', 'later']) if (x[k]) (mod[k] || (mod[k] = [])).push(...x[k].filter((v) => !(mod[k] || []).includes(v)));
     for (const f of x.team || []) g.team.push(Object.assign({ on: mid }, f));
     for (const r of x.rules || []) g.rules.push(r);
-    for (const [tid, cols] of Object.entries(x.cols || {})) { const t = mod.tabs.find((y) => y.id === tid); if (!t) throw new Error('framework: deepen tab ' + x.to + '.' + tid); t.cols.push(...cols); }
+    for (const [tid, cols] of Object.entries(x.cols || {})) { const t = mod.tabs.find((y) => y.id === tid); if (!t) throw new Error('framework: deepen tab ' + x.to + '.' + tid); for (const c of cols) { const had = t.cols.findIndex((y) => y[0] === c[0]); if (had >= 0) { if (c[3]) t.cols[had][3] = c[3]; } else t.cols.push(c); } }
     for (const l of x.links || []) (mod.links || (mod.links = [])).push(l);
   }
   for (const [from, to, how] of SEY.pendingLinks || []) { const [g, m] = from.split('.'); const mod = M(g, m); if (!mod) throw new Error('framework: link from ' + from); (mod.links || (mod.links = [])).push({ to, how }); }
