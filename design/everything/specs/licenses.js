@@ -43,9 +43,13 @@
     feed_discovery: ['open', 'Open standards (RSS, Atom, JSON Feed, OPML): no data is copied.'],
     recipe_pages: ['yours', 'The person keeps a copy for their own use; the source link stays with it.'],
     rxnorm: ['terms', 'RxNav is free; Seymour uses RxNorm\'s own names only, which need no UMLS license.'],
+    twofa_directory: ['credit', 'MIT license with attribution: "Data sourced from 2FA Directory by 2factorauth" (2fa.directory/api).'],
+    radio_browser: ['terms', 'Free and open source, usable in free and non-free software; clients send an app user agent and pick a server from all.api.radio-browser.info.'],
+    spdx: ['open', 'SPDX license list metadata is CC0.'],
+    datamuse: ['terms', 'Free up to 100,000 requests a day. From February 1, 2027 every request needs a key, and customer-facing apps are asked to describe themselves; credit Datamuse in the app\'s docs.'],
     cover_art: ['credit', 'Each image shown with credit from its source, never re-hosted.'],
   };
-  const CHECK = ['phzm', 'homebrew', 'twofa_directory', 'radio_browser', 'exodus', 'passkeys_directory', 'appledb', 'spdx', 'tosdr', 'repology', 'datamuse', 'coinbase_rates', 'aladhan', 'upc_lookup', 'statuspage', 'osv', 'github_releases', 'feed_relay', 'foods', 'flathub', 'fdroid'];
+  const CHECK = ['phzm', 'homebrew', 'exodus', 'passkeys_directory', 'appledb', 'tosdr', 'repology', 'coinbase_rates', 'aladhan', 'upc_lookup', 'statuspage', 'osv', 'github_releases', 'feed_relay', 'foods', 'flathub', 'fdroid'];
   function classify(id, d) {
     if (OVERRIDE[id]) return OVERRIDE[id];
     if (CHECK.includes(id)) return ['check', 'Confirm the exact terms before this source goes live.'];
@@ -65,6 +69,7 @@
     for (const [id, d] of Object.entries(SEY.D)) {
       const [use, note] = classify(id, d); d.use = use; if (note) d.useNote = note;
       if (id === 'open_brewery_db') d.license = 'MIT';
+      if (id === 'datamuse') { d.secret = 'DATAMUSE_API_KEY'; d.access = 'key'; d.how = 'relay'; d.cost = 'Free key (required from Feb 1, 2027)'; }
       if (use === 'nc' && d.access !== 'link') d.optional = true;  // never on by default
     }
   };
