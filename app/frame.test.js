@@ -3623,7 +3623,7 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   await src.waitFor();
   // A module's menu, for all its views.
   await page.locator('.fr-panel a[data-section="feeds"]').click({ button: 'right' });
-  assert.deepEqual(await items(), ['Open', 'Add to Inbox', 'Mark everything as read', 'Clear the pile', 'Check every source now', 'Hide this count', 'Switch off this module']);
+  assert.deepEqual(await items(), ['Open', 'Add to Inbox', 'Mark everything as read', 'Clear the pile', 'Check every source now', 'Hide this count', 'Ask for the passcode to open', 'Switch off this module']);
   await page.keyboard.press('Escape');
   await page.waitForSelector('.fr-rowmenu', { state: 'detached' });
   // Hide this count: Feeds' count goes, and its sources' with it; others stay; Undo; then Show this count.
@@ -14334,7 +14334,7 @@ test('In-depth tools (December 19): on-device tools point out contract clauses, 
   assert.deepEqual(errors, []);
 });
 
-test('In-depth tools (December 19): a locked sensitive module asks for the passcode even with Seymour open, refuses a wrong one, stays open while used, and says plainly when no passcode is set', { skip, timeout: 120_000 }, async () => {
+test('In-depth tools (December 19): a locked sensitive module asks for the passcode even with Seymour open, refuses a wrong one, stays open while used, and says plainly when no passcode is set; any other module asks once chosen in its menu or in Privacy', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/settings/privacy', { bypassCSP: true }); // for the accessibility check
   await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('sections.on', ['dating']));
   // No passcode yet: Dating opens, with a note on setting one.
@@ -14370,6 +14370,31 @@ test('In-depth tools (December 19): a locked sensitive module asks for the passc
   await page.evaluate(() => sessionStorage.setItem('seymour.modlock', JSON.stringify({ dating: Date.now() - 11 * 60_000 })));
   await page.evaluate(() => { history.pushState(null, '', '/dating'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.getByRole('heading', { name: 'Dating is locked' }).waitFor();
+  // Settings, Privacy lists what asks, and offers the design's few (health, the journal, money papers) in one press.
+  await page.evaluate(() => { history.pushState(null, '', '/settings/privacy'); dispatchEvent(new PopStateEvent('popstate')); });
+  const asks = card.locator('.fr-setrow:has-text("Modules that ask again")');
+  await asks.getByText('Dating', { exact: true }).waitFor();
+  await asks.locator('button', { hasText: 'Also ask before' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Those modules ask for the passcode now")');
+  await asks.locator('button', { hasText: 'Also ask before' }).waitFor({ state: 'detached' });
+  await page.evaluate(() => { history.pushState(null, '', '/journal'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.getByRole('heading', { name: 'Journal is locked' }).waitFor();
+  // Any module from its menu in the panel: Tasks asks, then stops asking.
+  await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
+  const menu = page.locator('.fr-rowmenu[role="menu"]');
+  await page.locator('.fr-panel a[data-section="tasks"]').click({ button: 'right' });
+  await menu.locator('[role="menuitem"]', { hasText: 'Ask for the passcode to open' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Tasks asks for the passcode now")');
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.getByRole('heading', { name: 'Tasks is locked' }).waitFor();
+  await page.getByLabel('Passcode').fill('2468');
+  await page.getByRole('button', { name: 'Open Tasks' }).click();
+  await page.locator('.fr-panel a[data-section="tasks"]').click({ button: 'right' });
+  await menu.locator('[role="menuitem"]', { hasText: 'Stop asking for the passcode' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Tasks opens without the passcode now")');
+  const mine = await page.evaluate(() => /** @type {any} */ (window).seymour.pref('lock.modules'));
+  assert.ok(mine.includes('journal') && mine.includes('medical'), 'the suggested few stay');
+  assert.equal(mine.includes('tasks'), false);
   assert.deepEqual(errors, []);
   await context.close();
 });

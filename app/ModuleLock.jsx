@@ -1,6 +1,8 @@
-// A sensitive module's own lock (the in-depth design's F-07, December 19): Recovery, Immigration and
-// Dating ask for the passcode again before they open, even with Seymour unlocked, so someone handed
-// the phone on another screen doesn't walk into them. Opened once, a module stays open while you
+// A module's own lock (the in-depth design's F-07 and its security notes, December 19): Recovery,
+// Immigration and Dating always ask for the passcode again before they open, even with Seymour
+// unlocked, so someone handed the phone on another screen doesn't walk into them; any other module
+// asks too once you choose Ask for the passcode in its menu (Medical, Journal, Documents and Taxes
+// are offered together in Settings, Privacy). Opened once, a module stays open while you
 // use it and for ten minutes after you leave it, until Seymour itself locks or the tab closes.
 // Without a passcode there's nothing to ask for: the module opens with a note on setting one.
 // Wrong tries count with the app lock's (core/passcode.js waits after five), so neither can be
@@ -12,6 +14,27 @@ import { checkPasscode, waitAfter } from '@core/passcode.js';
 import { lockRecord, locked, triesNow, keepTries } from './lock.js';
 import { href } from './router.js';
 import { Icon } from './Icon.jsx';
+import { pref, setPref } from './prefs.js';
+import { SPEC_MODULES } from './spec/index.js';
+
+/** The sensitive modules that always ask (the design's 'locked'). */
+export const ALWAYS = new Set(SPEC_MODULES.filter((m) => m.sensitive === 'locked').map((m) => m.sid));
+/** The modules the design's security notes name: health, money papers and the journal. */
+export const SUGGESTED = ['medical', 'mental', 'journal', 'documents', 'taxes'];
+
+/** Whether a module asks for the passcode before it opens. @param {string} id */
+export function asksFor(id) {
+  if (ALWAYS.has(id)) return true;
+  const mine = pref('lock.modules');
+  return Array.isArray(mine) && mine.includes(id);
+}
+/** Starts or stops asking before these modules open (the sensitive ones always ask). @param {string[]} ids @param {boolean} on */
+export function setAsks(ids, on) {
+  const was = /** @type {string[]} */ (Array.isArray(pref('lock.modules')) ? pref('lock.modules') : []);
+  const next = on ? [...new Set([...was, ...ids.filter((x) => !ALWAYS.has(x))])] : was.filter((x) => !ids.includes(x));
+  setPref('lock.modules', next);
+  return was;
+}
 
 /** How long a module stays open after you leave it. */
 export const KEEP_OPEN = 10 * 60_000;

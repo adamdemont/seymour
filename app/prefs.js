@@ -41,6 +41,8 @@ export const DEFAULTS = {
   'sections.off': [],
   // Sections that start off, turned on (Weather, December 11; app/sections.js OPT_IN): on every device.
   'sections.on': [],
+  // Modules that ask for the passcode again before they open (December 19; app/ModuleLock.jsx), besides the sensitive ones that always ask.
+  'lock.modules': [],
   // What changed (modules redesign, December 15; app/changed.js): when you last marked it all seen, on any device; 0 = the last seven days.
   'changed.seen': 0,
   // Résumé (December 16; app/records/resume.jsx): the name and ways to reach you at the top of each résumé, and a cover letter's {My name}: { name, email, phone, location, linkedin }.

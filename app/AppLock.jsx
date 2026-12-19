@@ -3,11 +3,14 @@
 // lock off (each change asks for the passcode it replaces). This device's alone.
 
 import { useState } from 'preact/hooks';
-import { t } from '@core/catalog.js';
+import { t, getFormatLocale } from '@core/catalog.js';
 import { makeRecord, checkPasscode, SHORTEST } from '@core/passcode.js';
 import { lockRecord, keepRecord, lockSet, lockEverywhere } from './lock.js';
 import { say } from './toast.jsx';
 import { useWords } from './words.js';
+import { pref, setPref } from './prefs.js';
+import { isOn } from './sections-on.js';
+import { ALWAYS, SUGGESTED, asksFor, setAsks as askBefore } from './ModuleLock.jsx';
 
 const AFTER = [0, 1, 5, 15, 60];
 const IDLE_CHOICES = [5, 15, 30, 60, 0];
@@ -49,6 +52,31 @@ function PasscodeForm({ asks, onDone }) {
         <button type="button" class="fr-btn fr-btn--quiet" onClick={onDone}>{t('frame.sync.cancel')}</button>
       </div>
     </form>
+  );
+}
+
+/** The modules that ask for the passcode again (app/ModuleLock.jsx), and the design's suggested few in one press. */
+function ModulesThatAsk() {
+  const mine = /** @type {string[]} */ (Array.isArray(pref('lock.modules')) ? pref('lock.modules') : []);
+  const asking = [...ALWAYS, ...mine].filter((id) => isOn(id));
+  const more = SUGGESTED.filter((id) => isOn(id) && !asksFor(id));
+  const name = (/** @type {string} */ id) => t(`frame.section.${id}`);
+  const list = (/** @type {string[]} */ ids) => new Intl.ListFormat(getFormatLocale(), { type: 'conjunction' }).format(ids.map(name));
+  return (
+    <div class="fr-setrow">
+      <div class="fr-setrow__text">
+        <span class="fr-setrow__label">{t('frame.setting.lock.modules')}</span>
+        <p class="fr-setrow__help">{asking.length ? list(asking) : t('frame.setting.lock.modulesNone')}</p>
+        <p class="fr-setrow__help">{t('frame.setting.lock.modulesHelp')}</p>
+      </div>
+      {more.length > 0 && (
+        <span class="fr-toolbar">
+          <button type="button" class="fr-btn" onClick={() => { const was = askBefore(more, true); say(t('frame.setting.lock.suggested'), () => setPref('lock.modules', was), t('frame.undo')); }}>
+            {t('frame.setting.lock.suggest', { names: list(more) })}
+          </button>
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -96,6 +124,7 @@ export function AppLock() {
           </select>
         </div>
       )}
+      {on && r && <ModulesThatAsk />}
       {on && (
         <div class="fr-toolbar">
           <button type="button" class="fr-btn" aria-expanded={asks === 'change'} onClick={() => setAsks(asks === 'change' ? null : 'change')}>{t('frame.setting.lock.change')}</button>

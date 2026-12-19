@@ -22,6 +22,7 @@ import { TOP, sectionsOf } from './modules/registry.js';
 import { panelMenu, naming, askName } from './panel-menu.js';
 import { pref, setPref } from './prefs.js';
 import { quietCount } from './Panel.jsx';
+import { ALWAYS, asksFor, setAsks } from './ModuleLock.jsx';
 
 const PILES = new Set(['articles', 'forums', 'social', 'podcasts', 'videos']);
 const upper = (/** @type {string} */ s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -115,6 +116,12 @@ export function PanelMenu() {
         setPref('panel.quietCounts', quiet ? was.filter((x) => !parts.includes(x)) : [...new Set([...was, ...parts])]);
         say(t(quiet ? 'frame.menu.countShown' : 'frame.menu.countHidden', { section: name }), () => setPref('panel.quietCounts', was), t('frame.undo'));
       })] : []),
+      // Ask for the passcode before it opens (app/ModuleLock.jsx): the sensitive modules always do, so they offer nothing here.
+      ...(ALWAYS.has(id) ? [] : [item(asksFor(id) ? t('frame.menu.lockOff') : t('frame.menu.lockOn'), () => {
+        const on = !asksFor(id);
+        const was = setAsks([id], on);
+        say(t(on ? 'frame.menu.lockedOn' : 'frame.menu.lockedOff', { section: name }), () => setPref('lock.modules', was), t('frame.undo'));
+      })]),
       // Switch off (Modules): hidden and quiet everywhere, what's in it kept; Undo brings it back.
       ...(parts.some((x) => SWITCHABLE.includes(x)) ? [item(t('frame.menu.switchOff'), () => switchModule(parts, name))] : []),
     ];

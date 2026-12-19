@@ -34,6 +34,7 @@ import { lookOpen } from './look.js';
 import { AddForms } from './AddForms.jsx';
 import { online, updateReady, reloadNow, storageFull, warnAt } from './app-shell.js';
 import { locked } from './lock.js';
+import { ModuleGate, asksFor } from './ModuleLock.jsx';
 import { useChangedCount } from './changed.js';
 import { SPEC_MODULES } from './spec/index.js';
 
@@ -351,6 +352,12 @@ function Screen() {
   // Until the library's settings are read, a section that starts off can't be told apart from one you turned on:
   // wait (a blank moment) rather than say "switched off", whose Switch it on would then write a list missing the others.
   if (off && !isOn(off)) return loaded.value ? <SectionOff id={off} /> : <div class="fr-screen" aria-busy="true" />;
+  // A module that asks for the passcode again (app/ModuleLock.jsx): the sensitive ones always, others you chose.
+  const screen = <ScreenOf />;
+  return off && asksFor(off) ? <ModuleGate key={off} sid={off}>{screen}</ModuleGate> : screen;
+}
+
+function ScreenOf() {
   switch (route.value.screen) {
     case 'feedback': return <FeedbackRoute />;
     case 'more': return <MoreScreen />;
