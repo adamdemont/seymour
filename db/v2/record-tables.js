@@ -3,6 +3,7 @@
 // writes (a device's own, a link sync keeps) isn't listed, so it can't be written by mistake.
 
 import { F } from './record-fields.js';
+import { SPEC_TABLES } from './spec-tables.js';
 
 const { T, L, C, D, DT, P, W, N, M, B, U, R } = F;
 
@@ -466,3 +467,6 @@ export const TABLES = {
     HardwareItemID: R('HardwareItems', { required: true }), SoftwareVersionID: R('SoftwareVersions', { required: true }), InstalledDate: P, IsAutoUpdate: B,
   } },
 };
+
+// The in-depth design's new tables (db/v2/spec-tables.js, written by scripts/spec-app.mjs). A hand-written entry wins.
+for (const [name, spec] of Object.entries(SPEC_TABLES)) TABLES[name] ??= spec;

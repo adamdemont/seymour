@@ -858,3 +858,60 @@ since option lists are checked by the app, not the database.
 - Apps (Technology, Round 3, December 17): `SoftwareProducts` (An operating system, app or other software you use or are looking at: its name, kind, who makes it, what it costs, its license, website and source code, and what you use it for (commons SoftwareProducts, without its image)); `SoftwareLicenses` (A license or subscription for an app: which app, its kind, the last four characters of its key (never the whole key), seats, when it was bought and renews or ends, what it costs and how often, and notes (commons SoftwareLicenses, without the user and vendor)).
 
 - Systems (Technology, Round 3, December 17): `SoftwareVersions` (A version of an operating system: which system, its version, channel, when it came out and when its security updates end (from endoflife.date when looked up), whether it is long-term support, and its release notes (commons SoftwareVersions)); `SoftwareInstallations` (Which device runs which system version: the device, the version, when it was put on, and whether it updates itself (commons SoftwareInstallations, without its license)).
+
+<!-- BEGIN spec tables (scripts/spec-app.mjs; do not edit by hand) -->
+
+## The in-depth design's tables (December 19)
+
+Each new module of the design (design/everything/specs) keeps its rows in tables of its own, written by
+`scripts/spec-app.mjs`. Every one has Key, RowTab (the tab a row was added from, when tables are shared), TrashedAt,
+CreatedAt and UpdatedAt.
+
+- Files (Core): `Attachments` (Every file in one place with type, person, date and what it's attached to; text in scans is searchable (read on the device)).
+- Clients and time (Business): `Clients` (Each client with contact, payment terms and status); `BillableTime` (Hours worked per client with a timer; unbilled time rolls into the next invoice); `ServiceRates` (Your hourly, flat and per-unit rates).
+- Invoices (Business): `Invoices` (Each invoice from draft to paid); `Estimates` (Quotes that become invoices when accepted); `InvoicePayments` (Money received against invoices; links to the deposit in Banking).
+- Products (Business): `InventoryItems` (What you make or resell, with cost, stock and reorder point); `ItemSales` (Each sale with marketplace fees and shipping, so profit is real).
+- Operations (Business): `BusinessRegistrations` (Business name (DBA or LLC), state registration, EIN (last four), sales tax permit and local license, with renewals).
+- Profile (Career): `PersonOccupations` (The titles you go by now, went by, and want next, matched to standard occupations so pay and skills data can be found); `PersonLanguages` (Languages you speak, read or sign, and how well).
+- Work (Career): `WorkBenefits` (Health, dental, vision, retirement match, HSA or FSA, life and disability, tuition help, EAP, with your elections and what each is worth); `WorkTimeOff` (Vacation, sick and personal days taken and planned, with balances (from your pay stub)); `WorkReviews` (Each review with rating, feedback, goals and the raise or promotion that came with it).
+- Household (Family): `Chores` (Chores with who, how often, when last done and points (for kids' allowance)); `AllowanceLedger` (Kids' allowance and chore points turned into money, with saving and giving jars).
+- Parenting (Family): `Pregnancies` (Due date, week by week, visits and tests on the usual timeline, and the hospital bag list); `ChildMilestones` (Firsts and CDC developmental milestones by age, with a note to bring to the doctor); `ChildCareProviders` (Daycare, preschool, sitters and camps: license, hours, cost, who may pick up).
+- Caregiving (Family): `CareLogs` (Visits, symptoms, calls with doctors and what was decided, shared with other caregivers); `CalendarEvents` (Appointments, visits and who covers which day).
+- Family tree (Family): `PersonRelationships` (Your family tree: people, how they're related, life events and the sources that prove them. Import or export GEDCOM); `GenealogySources` (Census pages, certificates, obituaries and records behind your family tree); `FamilyTrees` (One or more trees; living people stay private); `DNAMatches` (Matches you choose to record from your DNA test site (never raw DNA files), with shared centimorgans).
+- Giving (Finances): `Donations` (Each gift with charity, amount, method, receipt and whether it's tax-deductible); `VolunteerShifts` (Hours volunteered (miles driven for charity are deductible; time is not)).
+- Politics (Government): `Events` (Upcoming and past debates for races on your ballot, with where to watch and full transcripts); `Ideologies` (Political ideologies explained neutrally, with their history and parties that identify with them); `PoliticalParties` (Parties with ballot access in your state, their platforms (linked, not summarized by Seymour) and how to contact them).
+- Benefits (Government): `BenefitCases` (Each program with case number (last four), office, caseworker, amount and renewal date).
+- Military and veterans (Government): `MilitaryService` (Branch, dates, job (MOS, rating or AFSC), rank, discharge and where the DD-214 is kept); `VAClaims` (Disability claims and ratings, education and home loan benefits, with status and decision dates).
+- Eyes and ears (Health): `VisionPrescriptions` (Glasses and contact lens prescriptions (yours to take anywhere) with expiration).
+- Recovery (Health): `Habits` (What you're quitting or cutting back, since when, and money and time saved); `MoodLog` (When cravings hit, what triggered them and what helped).
+- Reproductive health (Health): `CycleLog` (Period days, flow and symptoms, with predictions made on the device. Never synced unless you turn it on).
+- Access needs (Health): `AccessNeeds` (What helps you at work, school, the doctor and when traveling, written once to share).
+- Crafts and DIY (Hobbies): `CraftProjects` (Each project with craft, pattern, materials, progress and photos); `SupplyStash` (Yarn, fabric, wood, filament and other supplies with amount, color and where it's stored).
+- Photography (Hobbies): no new tables.
+- Creative work (Hobbies): `PracticeSessions` (Minutes practiced or written, by skill, with notes); `Submissions` (Where you sent work or applied to perform, with status and fees (like job applications)).
+- Homes (Home): `Leases` (Your lease or HOA: rent, deposit, renewal and notice dates, rules, and move-in photos for getting your deposit back); `Rooms` (Rooms with size and paint color, so inventory, chores and projects can say where); `SmartDevices` (Thermostats, cameras, locks, plugs and hubs: where they are and their firmware (never their passwords)).
+- Upkeep (Home): `HomeProjects` (Ideas to finished projects with budget, contractor and permit).
+- Utilities (Home): `ServiceSubscriptions` (Your internet and phone plans, speed you pay for versus what you get, and cheaper options); `UtilityAccounts` (Electric, gas, water, trash, internet and phone for each home, linked to their bills); `MeterReadings` (Monthly use and cost from your bills (typed or imported from the utility's Green Button download)).
+- Belongings (Home): `TransactionItems` (Recent purchases with their return-by date; a reminder comes a week before).
+- Wardrobe (Home): `Outfits` (Combinations you like, for work, interviews and events); `PersonSizes` (Clothing and shoe sizes for you and family (for gifts, kids growing out of things, online orders)).
+- Mail (Home): `MailItems` (Every package with carrier and tracking link; delivered packages become belongings or returns); `OptOuts` (Free official ways to stop junk mail, prescreened credit offers, telemarketing and catalogs).
+- Moving (Home): `MovingBoxes` (Numbered boxes with room and contents, so unpacking (and finding the coffee maker) is easy).
+- House hunting (Home): `HomeSearches` (What you're looking for: rent or buy, where, budget, bedrooms, must-haves); `PropertyListings` (Places you're considering (paste the listing link), with your notes and facts Seymour looks up).
+- Legal matters (Legal): `LegalMatters` (Each legal problem: what kind, court and case number, your lawyer or legal aid, and status); `MatterDeadlines` (Every date that matters: answer due, hearing, appeal window, payment due; reminders at 14, 7 and 2 days); `LegalMatterDocuments` (Filings, letters, evidence and agreements for each matter, with dates).
+- Contracts (Legal): `Contracts` (Every agreement with its type, dates, auto-renew and the last day to cancel); `ContractObligations` (What each side agreed to do, and by when).
+- Estate (Legal): `EstateItems` (The documents everyone should have, whether you have each one, where the original is, and when it was last reviewed); `Beneficiaries` (Who receives each account and policy. These override a will, so they must be current).
+- Immigration (Legal): `ImmigrationCases` (Each USCIS, State Department or immigration court case with its receipt number and status); `TravelDocuments` (Visa, green card, work permit and I-94 with expiration dates (last four only)).
+- Getting around (Local): `TransitPasses` (Transit passes, bike-share memberships, toll tags and parking permits with balance and renewal); `SavedRoutes` (Trips you make often, with each way to get there and how long it takes).
+- Outdoors (Nature): `Outings` (Hikes, camping trips, paddles and rides with distance, people and photos).
+- Habits (Productivity): `HabitCheckIns` (Each time you did a habit, with how much); `HabitChallenges` (30-day and custom challenges built on a habit).
+- Memories (Productivity): `MediaFiles` (Photos and videos from your libraries (read on the device from a folder or an export), with people and places); `MediaAlbums` (Albums by event, year or person; shareable as a file).
+- Preparedness (Safety): `EmergencyPlans` (Meeting places, an out-of-area contact, evacuation routes, and who picks up kids and pets).
+- Scams (Safety): `ScamChecks` (Paste a message, email or describe a call; Seymour checks it against the warning signs on the device and says what to do).
+- Friends (Social): no new tables.
+- Dating (Social): `Dates` (Who, where and when, with a safety check-in sent to a friend you choose).
+- Gatherings (Social): `GatheringGuests` (Invitations, RSVPs, plus-ones, dietary needs and what they're bringing).
+- Security and privacy (Technology): no new tables.
+- Digital life (Technology): `DataExports` (When you last downloaded your data from Google, Apple, Meta, Microsoft, Amazon and others, and where the file is); `ScreenTime` (Weekly screen time you type or import from your phone's report, with your own targets).
+- Names the new tables point at, kept for picking: `DNATests`, `ITServices`, `PersonEstablishments`, `VolunteerOpportunities`.
+
+<!-- END spec tables -->

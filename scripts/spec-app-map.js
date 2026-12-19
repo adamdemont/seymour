@@ -1,0 +1,110 @@
+// Where each module of the in-depth design (design/everything/specs, Adam's expert-team run,
+// December 18-19) lives in the app. A module listed here is one the app had already, built by
+// hand on its own section: scripts/spec-app.mjs leaves it alone and the module's own expert pass
+// moves it to the design's tabs. Every other module of the design is built by the generator onto
+// the shared records screen (app/spec/SpecScreen.jsx), each on its own section.
+
+/** design module ("group.module") -> the app's section that is that module today */
+export const MAPPED = {
+  'core.inbox': 'feeds', 'core.calendar': 'events', 'core.tasks': 'tasks', 'core.people': 'contacts', 'core.places': 'places',
+  'core.notes': 'notebook', 'core.lists': 'lists',
+  'career.resume': 'resume', 'career.network': 'network', 'career.jobs': 'jobs',
+  'education.schools': 'schools', 'education.learning': 'courses', 'education.knowledge': 'knowledge',
+  'entertainment.games': 'games', 'entertainment.literature': 'books', 'entertainment.movies': 'movies', 'entertainment.music': 'music',
+  'entertainment.podcasts': 'podcasts', 'entertainment.radio': 'radio', 'entertainment.sports': 'sports', 'entertainment.standup': 'standup',
+  'entertainment.television': 'television', 'entertainment.theater': 'theater',
+  'family.pets': 'pets',
+  'finances.banking': 'budget', 'finances.expenses': 'bills', 'finances.shopping': 'products', 'finances.income': 'income', 'finances.debt': 'liabilities',
+  'finances.insurance': 'insurance', 'finances.investments': 'investments', 'finances.taxes': 'taxes', 'finances.freestuff': 'freestuff',
+  'food.dining': 'restaurants', 'food.groceries': 'groceries', 'food.nutrition': 'nutrition', 'food.meals': 'meals', 'food.beverages': 'beverages',
+  'government.officials': 'civic', 'government.institutions': 'institutions', 'government.elections': 'elections', 'government.laws': 'laws',
+  'health.care': 'medical', 'health.dental': 'dental', 'health.fitness': 'fitness', 'health.mental': 'mental', 'health.personalcare': 'hygiene',
+  'hobbies.collections': 'collections',
+  'home.vehicles': 'vehicles',
+  'legal.documents': 'documents',
+  'local.travel': 'trips', 'local.weather': 'weather', 'local.locals': 'locals', 'local.regulations': 'regulations', 'local.history': 'heritage', 'local.attractions': 'attractions',
+  'nature.fauna': 'fauna', 'nature.flora': 'flora', 'nature.fungi': 'fungi',
+  'personal.goals': 'goals', 'personal.journal': 'journal',
+  'social.gifts': 'gifts',
+  'technology.devices': 'devices', 'technology.systems': 'systems', 'technology.apps': 'apps',
+};
+
+/**
+ * Standard lists a design column can pick from instead of pointing at a table: the column keeps
+ * the list's code as text (OH, US, en, USD) and its form shows a dropdown of the whole list
+ * (core/lists, app/spec/lists.js). Adam, December 19: "a user should be able to select a 2-digit
+ * state code from a dropdown".
+ */
+export const LIST_REFS = {
+  States: 'states', Countries: 'countries', Languages: 'languages', Currencies: 'currencies', JobTitles: 'jobTitles', Occupations: 'occupations',
+  Topics: 'topics', Industries: 'industries', Subjects: 'subjects', Genres: 'genres', Airports: 'airports', Units: 'units', Localities: 'places', Addresses: 'places',
+  Diets: 'diets', Nutrients: 'nutrients', GamingPlatforms: 'gamingPlatforms', Sports: 'sports',
+};
+
+/**
+ * What one row of each new tab is called, and what its rows are called together: the Add button
+ * says "Add a benefit", the empty tab "No benefits yet". [one, many]; tabs not listed use their
+ * first column's words.
+ */
+export const ITEM = {
+  'access.needs': ['need', 'needs'], 'access.equipment': ['piece of equipment', 'equipment'], 'access.requests': ['request', 'requests'],
+  'alerts.now': ['alert', 'alerts'], 'alerts.settings': ['alert setting', 'alert settings'],
+  'belongings.items': ['item', 'items'], 'belongings.warranties': ['warranty', 'warranties'], 'belongings.returns': ['return', 'returns'],
+  'benefits.cases': ['benefit', 'benefits'], 'benefits.papers': ['paper', 'papers'], 'benefits.screener': ['program to check', 'programs to check'],
+  'caregiving.recipients': ['person you care for', 'people you care for'], 'caregiving.log': ['care note', 'care notes'], 'caregiving.schedule': ['care shift', 'care shifts'],
+  'clients.clients': ['client', 'clients'], 'clients.time': ['time entry', 'time entries'], 'clients.rates': ['rate', 'rates'],
+  'contracts.contracts': ['contract', 'contracts'], 'contracts.obligations': ['promise', 'promises'],
+  'crafts.projects': ['project', 'projects'], 'crafts.stash': ['supply', 'supplies'],
+  'creative.works': ['work', 'works'], 'creative.practice': ['practice session', 'practice sessions'], 'creative.submissions': ['submission or gig', 'submissions or gigs'],
+  'dating.dates': ['date', 'dates'], 'dating.ideas': ['date idea', 'date ideas'],
+  'digitallife.exports': ['data download', 'data downloads'], 'digitallife.social': ['social account', 'social accounts'], 'digitallife.screen': ['screen time week', 'screen time weeks'],
+  'estate.documents': ['document', 'documents'], 'estate.beneficiaries': ['beneficiary', 'beneficiaries'], 'estate.digital': ['account', 'accounts'],
+  'familytree.family': ['relative', 'relatives'], 'familytree.sources': ['record', 'records'], 'familytree.trees': ['tree', 'trees'], 'familytree.dna': ['DNA match', 'DNA matches'],
+  'files.vault': ['file', 'files'],
+  'friends.circles': ['friend', 'friends'], 'friends.plans': ['plan', 'plans'],
+  'gatherings.events': ['gathering', 'gatherings'], 'gatherings.guests': ['guest', 'guests'], 'gatherings.timeline': ['task', 'tasks'],
+  'giving.donations': ['donation', 'donations'], 'giving.charities': ['charity', 'charities'], 'giving.volunteering': ['volunteer shift', 'volunteer shifts'],
+  'habits.habits': ['habit', 'habits'], 'habits.checkins': ['check-in', 'check-ins'], 'habits.challenges': ['challenge', 'challenges'],
+  'homes.lease': ['lease or HOA', 'leases or HOAs'], 'homes.homes': ['home', 'homes'], 'homes.rooms': ['room', 'rooms'], 'homes.smart': ['smart device', 'smart devices'], 'homes.facts': ['property fact', 'property facts'],
+  'household.members': ['member', 'members'], 'household.chores': ['chore', 'chores'], 'household.allowance': ['allowance', 'allowances'],
+  'househunting.searches': ['search', 'searches'], 'househunting.listings': ['listing', 'listings'], 'househunting.compare': ['place to compare', 'places to compare'],
+  'immigration.cases': ['case', 'cases'], 'immigration.status': ['status or document', 'statuses or documents'],
+  'inventory.items': ['product', 'products'], 'inventory.sales': ['sale', 'sales'],
+  'invoices.invoices': ['invoice', 'invoices'], 'invoices.estimates': ['estimate', 'estimates'], 'invoices.payments': ['payment', 'payments'], 'invoices.expenses': ['expense', 'expenses'],
+  'mail.packages': ['package', 'packages'], 'mail.letters': ['letter', 'letters'], 'mail.optouts': ['opt-out', 'opt-outs'],
+  'matters.matters': ['matter', 'matters'], 'matters.deadlines': ['deadline or hearing', 'deadlines or hearings'], 'matters.filings': ['paper', 'papers'],
+  'medicines.medicines': ['medicine', 'medicines'], 'medicines.doses': ['dose', 'doses'], 'medicines.conditions': ['condition or allergy', 'conditions or allergies'], 'medicines.vaccines': ['vaccine', 'vaccines'], 'medicines.pharmacies': ['pharmacy', 'pharmacies'],
+  'memories.photos': ['photo', 'photos'], 'memories.albums': ['album', 'albums'], 'memories.stories': ['story', 'stories'],
+  'moving.notify': ['place to tell', 'places to tell'], 'moving.boxes': ['box', 'boxes'], 'moving.movers': ['mover', 'movers'],
+  'neighborhood.trends': ['place', 'places'], 'neighborhood.checklist': ['step', 'steps'],
+  'operations.registrations': ['registration', 'registrations'], 'operations.insurance': ['policy', 'policies'], 'operations.dates': ['date', 'dates'],
+  'organizations.all': ['organization', 'organizations'], 'organizations.contacts': ['way to reach', 'ways to reach'],
+  'outdoors.outings': ['outing', 'outings'], 'outdoors.plans': ['trip plan', 'trip plans'], 'outdoors.gear': ['piece of gear', 'gear'],
+  'parenting.pregnancy': ['pregnancy', 'pregnancies'], 'parenting.kids': ['child', 'children'], 'parenting.checkups': ['checkup or vaccine', 'checkups or vaccines'], 'parenting.milestones': ['milestone', 'milestones'],
+  'parenting.childcare': ['child care arrangement', 'child care arrangements'], 'parenting.activities': ['school or activity', 'schools or activities'],
+  'photography.gear': ['piece of gear', 'gear'], 'photography.shoots': ['shoot', 'shoots'], 'photography.spots': ['spot', 'spots'],
+  'politics.debates': ['debate', 'debates'], 'politics.ideologies': ['ideology', 'ideologies'], 'politics.parties': ['party', 'parties'], 'politics.policies': ['issue', 'issues'], 'politics.rights': ['right', 'rights'],
+  'preparedness.plan': ['plan', 'plans'], 'preparedness.kits': ['kit item', 'kit items'], 'preparedness.alarms': ['alarm or safety item', 'alarms or safety gear'], 'preparedness.prepare': ['step', 'steps'],
+  'profile.contact': ['contact detail', 'contact details'], 'profile.titles': ['title', 'titles'], 'profile.experience': ['job', 'jobs'], 'profile.skills': ['skill', 'skills'],
+  'profile.languages': ['language', 'languages'], 'profile.licenses': ['license', 'licenses'], 'profile.certifications': ['certification', 'certifications'],
+  'recovery.days': ['day', 'days'], 'recovery.cravings': ['craving', 'cravings'], 'recovery.meetings': ['meeting or group', 'meetings or groups'],
+  'reproductive.cycle': ['cycle day', 'cycle days'], 'reproductive.contraception': ['method', 'methods'], 'reproductive.screenings': ['screening', 'screenings'],
+  'retirement.retirement': ['retirement account', 'retirement accounts'], 'retirement.ssa': ['Social Security estimate', 'Social Security estimates'], 'retirement.pensions': ['pension', 'pensions'], 'retirement.readiness': ['measure', 'measures'],
+  'scams.check': ['message to check', 'messages checked'], 'scams.recovery': ['step', 'steps'], 'scams.news': ['scam alert', 'scam alerts'],
+  'security.accounts': ['account', 'accounts'], 'security.security': ['security issue', 'security issues'], 'security.brokers': ['data broker', 'data brokers'],
+  'service.record': ['service record', 'service records'], 'service.claims': ['VA claim', 'VA claims'], 'service.facilities': ['VA facility', 'VA facilities'],
+  'things.all': ['thing', 'things'],
+  'transit.passes': ['pass', 'passes'], 'transit.routes': ['route', 'routes'], 'transit.commute': ['commute', 'commutes'],
+  'upkeep.upkeep': ['upkeep task', 'upkeep tasks'], 'upkeep.log': ['job done', 'jobs done'], 'upkeep.appliances': ['appliance', 'appliances'], 'upkeep.projects': ['project', 'projects'],
+  'utilities.water': ['water system', 'water systems'], 'utilities.internet': ['internet plan', 'internet plans'], 'utilities.utilities': ['utility', 'utilities'], 'utilities.readings': ['meter reading', 'meter readings'], 'utilities.energy': ['energy saving', 'energy savings'],
+  'vision.exams': ['exam', 'exams'], 'vision.rx': ['prescription', 'prescriptions'], 'vision.aids': ['pair of glasses or hearing aid', 'glasses or hearing aids'],
+  'wardrobe.closet': ['piece of clothing', 'clothes'], 'wardrobe.outfits': ['outfit', 'outfits'], 'wardrobe.sizes': ['size', 'sizes'],
+  'work.job': ['job', 'jobs'], 'work.benefits': ['benefit', 'benefits'], 'work.timeoff': ['time off', 'time off'], 'work.reviews': ['review or raise', 'reviews or raises'], 'work.wins': ['win', 'wins'], 'work.oneonones': ['one-on-one', 'one-on-ones'],
+};
+
+/**
+ * Design modules held out of the app until their own pass: what the app already keeps for them
+ * lives in another module today (Medicines' medicines, doses and conditions are in Care), so the
+ * few tabs the generator could make alone would be a worse copy.
+ */
+export const HELD = new Set(['health.medicines']);

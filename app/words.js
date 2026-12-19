@@ -9,6 +9,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { addWords, getLocale } from '@core/catalog.js';
 import { PARTS } from './catalog/parts.js';
+import { SPEC_FILES } from './catalog/spec/files.js';
 
 export { PARTS };
 
@@ -17,6 +18,7 @@ export { PARTS };
 /** @type {Record<string, Record<Part, () => Promise<{ default: Record<string, any> }>>>} */
 const FILES = {
   'en-US': {
+    ...SPEC_FILES,
     switching: () => import('./catalog/en-switching.js'),
     takeout: () => import('./catalog/en-takeout.js'),
     imports: () => import('./catalog/en-imports.js'),

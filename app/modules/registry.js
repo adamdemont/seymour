@@ -18,13 +18,18 @@
 // - private: it keeps health, money or identity details; while one is on and no passcode is
 //   set, Modules suggests one (Settings, Privacy) so Seymour locks when you step away.
 
+import { SPEC_MODULES, SPEC_ORDER, SPEC_MAPPED } from '../spec/index.js';
+
 /**
  * The module groups, one plain word each, in alphabetical order (Adam, December 15: no "X and Y"
  * names); words are frame.group.<id>. Round 3 (December 17): Home is gone (Pets to Health,
  * Collections to Investments, Garden to Nature, Maintenance removed), Travel is a Local module,
  * and News, Personal and Planning are one group, Personal. Business waits until it has modules.
  */
-export const GROUPS = /** @type {const} */ (['career', 'education', 'entertainment', 'finances', 'food', 'government', 'health', 'local', 'nature', 'personal', 'technology']);
+export const GROUPS = /** @type {const} */ (['core', 'business', 'career', 'education', 'entertainment', 'family', 'finances', 'food', 'government', 'health', 'hobbies', 'home', 'legal', 'local', 'nature', 'personal', 'safety', 'social', 'technology']);
+// The in-depth design's framework (December 18-19, approved by the expert teams with Adam's go-ahead): Core
+// (always on) and eighteen life areas, A to Z by name. Personal is named Productivity (Adam, December 19); its
+// id stays, as ids are stored and names are words. Keep in step with app/spec/index.js SPEC_GROUPS.
 
 /** @typedef {typeof GROUPS[number]} Group */
 /**
@@ -40,7 +45,7 @@ export const GROUPS = /** @type {const} */ (['career', 'education', 'entertainme
  * module is free, so it's false everywhere and nothing reads it yet.
  * @type {Module[]}
  */
-export const MODULES = [
+const HAND = [
   { id: 'career', group: 'career', section: 'resume', commons: ['ResumeItems', 'PersonSkills', 'Achievements', 'PersonCertifications', 'JobTitles'] },
   { id: 'network', group: 'career', section: 'network', commons: ['Contacts', 'Interactions', 'WorkReferences', 'PersonEmails', 'PersonPhones'] },
   { id: 'jobs', group: 'career', section: 'jobs', commons: ['JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Organizations'], needs: ['jobBoards', 'remoteBoards'] },
@@ -58,16 +63,16 @@ export const MODULES = [
   { id: 'television', group: 'entertainment', section: 'television', commons: ['Works', 'PersonWorks', 'TVSeriesDetails', 'TVEpisodeDetails', 'WorkAvailability', 'Creators'], needs: ['tvmaze', 'wikidata'] },
   { id: 'theater', group: 'entertainment', section: 'theater', commons: ['Shows', 'Creators', 'Venues'] },
   { id: 'money', group: 'finances', section: 'budget', private: true, commons: ['Accounts', 'Transactions', 'Budgets', 'BudgetLines'] },
-  { id: 'credit', group: 'finances', section: 'credit', private: true, commons: ['CreditScores', 'CreditReports', 'CreditFreezes', 'CreditDisputes'] },
+  { id: 'credit', group: 'finances', section: 'credit', partOf: 'liabilities', private: true, commons: ['CreditScores', 'CreditReports', 'CreditFreezes', 'CreditDisputes'] },
   { id: 'bills', group: 'finances', section: 'bills', commons: ['ServiceSubscriptions', 'RecurringTransactions'] },
   { id: 'freestuff', group: 'finances', section: 'freestuff', commons: ['FreeOpportunities', 'FreeWins'] },
   { id: 'income', group: 'finances', section: 'income', private: true, commons: ['IncomeSources', 'PayStubs'] },
   { id: 'insurance', group: 'finances', section: 'insurance', private: true, commons: ['InsurancePolicies', 'InsuredPeople', 'InsuredPets', 'InsuredAssets'] },
   { id: 'investments', group: 'finances', section: 'investments', private: true, commons: ['Investments', 'Assets', 'AssetValuations', 'AccountBalances', 'SavingsGoals'] },
   { id: 'liabilities', group: 'finances', section: 'liabilities', private: true, commons: ['Accounts', 'LoanTerms'] },
-  { id: 'collections', group: 'finances', section: 'collections', partOf: 'investments', commons: ['Collections', 'CollectibleItems'] },
+  { id: 'collections', group: 'hobbies', section: 'collections', commons: ['Collections', 'CollectibleItems'] },
   { id: 'products', group: 'finances', section: 'products', commons: ['Products', 'ProductPrices', 'Orders', 'OrderItems'], needs: ['storePages'] },
-  { id: 'gifts', group: 'finances', section: 'gifts', partOf: 'products', commons: ['Occasions', 'GiftIdeas', 'Gifts'] },
+  { id: 'gifts', group: 'social', section: 'gifts', commons: ['Occasions', 'GiftIdeas', 'Gifts'] },
   { id: 'recalls', group: 'finances', section: 'recalls', partOf: 'products', commons: ['Recalls', 'Belongings', 'Brands', 'Vehicles'], needs: ['recalls'] },
   { id: 'taxes', group: 'finances', section: 'taxes', private: true, commons: ['TaxDocuments', 'TaxReturns'] },
   { id: 'restaurants', group: 'food', section: 'restaurants', commons: ['Establishments', 'Cuisines', 'EstablishmentCuisines', 'Reviews'] },
@@ -75,8 +80,8 @@ export const MODULES = [
   { id: 'nutrition', group: 'food', section: 'nutrition', commons: ['NutritionTargets', 'FoodLog'] },
   { id: 'food', group: 'food', section: 'meals', private: true, commons: ['FoodLog'] },
   { id: 'recipes', group: 'food', section: 'recipes', partOf: 'food', commons: ['Recipes', 'RecipeIngredients', 'MealPlans', 'PlannedMeals'] },
-  { id: 'sides', group: 'food', section: 'sides', commons: ['Recipes'] },
-  { id: 'snacks', group: 'food', section: 'snacks', commons: ['Recipes'] },
+  { id: 'sides', group: 'food', section: 'sides', partOf: 'food', commons: ['Recipes'] },
+  { id: 'snacks', group: 'food', section: 'snacks', partOf: 'food', commons: ['Recipes'] },
   { id: 'beverages', group: 'food', section: 'beverages', commons: ['Recipes'] },
   { id: 'civic', group: 'government', section: 'civic', needs: ['places'] },
   { id: 'institutions', group: 'government', section: 'institutions', commons: ['GovernmentBodies'] },
@@ -91,7 +96,7 @@ export const MODULES = [
   { id: 'pets', group: 'health', section: 'pets', commons: ['Pets', 'Vaccinations', 'Appointments'] },
   { id: 'trips', group: 'local', section: 'trips', commons: ['Trips', 'ItineraryItems', 'Reservations', 'PackingItems'] },
   { id: 'flights', group: 'local', section: 'flights', partOf: 'trips', commons: ['Reservations', 'FlightSegments', 'Airports'] },
-  { id: 'carCare', group: 'local', section: 'vehicles', partOf: 'trips', commons: ['Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations'] },
+  { id: 'carCare', group: 'home', section: 'vehicles', commons: ['Vehicles', 'OdometerReadings', 'ServiceRecords', 'ServiceReminders', 'FuelLogs', 'VehicleRegistrations'] },
   { id: 'placePages', group: 'local', section: 'places', commons: ['SavedPlaces'], needs: ['places'] },
   { id: 'weather', group: 'local', section: 'weather', commons: ['SavedPlaces', 'WeatherForecasts', 'WeatherAlerts'], needs: ['metNorway', 'nws'] },
   { id: 'regulations', group: 'local', section: 'regulations', commons: ['LocalRules', 'Permits'] },
@@ -102,8 +107,8 @@ export const MODULES = [
   { id: 'flora', group: 'nature', section: 'flora', commons: ['Species', 'Sightings'] },
   { id: 'garden', group: 'nature', section: 'garden', partOf: 'flora', commons: ['Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs'] },
   { id: 'fungi', group: 'nature', section: 'fungi', commons: ['Species', 'Sightings'] },
-  { id: 'microbes', group: 'nature', section: 'microbes', commons: ['Species', 'Sightings'] },
-  { id: 'sources', group: 'personal', section: 'sources', commons: ['Bookmarks'] },
+  { id: 'microbes', group: 'nature', section: 'microbes', partOf: 'fungi', commons: ['Species', 'Sightings'] },
+  { id: 'sources', group: 'core', section: 'sources', partOf: 'feeds', commons: ['Bookmarks'] },
   { id: 'feeds', group: 'personal', section: 'feeds', commons: ['Feeds', 'Posts', 'PostTags', 'Highlights'], needs: ['feeds'] },
   { id: 'articles', group: 'personal', section: 'articles', partOf: 'feeds', commons: ['Feeds', 'Posts'], needs: ['feeds'] },
   { id: 'forums', group: 'personal', section: 'forums', partOf: 'feeds', commons: ['Feeds', 'Posts'], needs: ['forums'] },
@@ -124,6 +129,34 @@ export const MODULES = [
   { id: 'releases', group: 'technology', section: 'updates', partOf: 'apps', commons: ['Feeds', 'Posts'], needs: ['feeds'] },
   { id: 'websites', group: 'technology', section: 'websites', partOf: 'apps', commons: ['Websites', 'Domains'] },
 ];
+
+/**
+ * Every module in the design's order (app/spec/index.js SPEC_ORDER): a module the app had already
+ * (SPEC_MAPPED: the design's module -> its section) in its group, followed by its views; each of the
+ * design's new modules on its own section (app/spec/SpecScreen.jsx). A view takes its module's group.
+ * @type {Module[]}
+ */
+export const MODULES = (() => {
+  const bySection = new Map(HAND.map((m) => [m.section, m]));
+  const newOnes = new Map(SPEC_MODULES.map((m) => [m.key, m]));
+  /** @type {Module[]} */ const out = [];
+  const place = (/** @type {Module} */ m, /** @type {Group} */ group) => { if (!out.includes(m)) out.push({ ...m, group }); };
+  for (const key of SPEC_ORDER) {
+    const group = /** @type {Group} */ (key.split('.')[0]);
+    const section = /** @type {Record<string, string>} */ (SPEC_MAPPED)[key];
+    const hand = section ? bySection.get(section) : null;
+    if (hand) {
+      const top = hand.partOf ? HAND.find((x) => x.id === hand.partOf) ?? hand : hand;
+      place(top, group);
+      for (const v of HAND.filter((x) => x.partOf === top.id)) place(v, group);
+      continue;
+    }
+    const n = newOnes.get(key);
+    if (n) out.push({ id: n.sid, group, section: n.sid, commons: n.tables, private: Boolean(n.sensitive) || undefined });
+  }
+  for (const m of HAND) if (!out.some((x) => x.id === m.id)) out.push({ ...m, group: /** @type {Group} */ (HAND.find((x) => x.id === m.partOf)?.group ?? m.group) });
+  return out.map((m) => (m.partOf ? { ...m, group: out.find((x) => x.id === m.partOf)?.group ?? m.group } : m));
+})();
 
 export const MODULE = Object.fromEntries(MODULES.map((m) => [m.id, m]));
 

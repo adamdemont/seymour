@@ -2420,6 +2420,9 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-records__multi { border: 0; padding: 0; margin: 0; min-width: 0; }
 .fr-records__multilist { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .fr-records__multilist .fr-check { min-height: 44px; }
+.fr-records__formlinks { padding: 12px; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--accent-soft); }
+.fr-records__linklist { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.fr-records__linklist a { display: inline-flex; gap: 6px; align-items: center; min-height: 32px; }
 .fr-imp__intro { display: flex; align-items: center; gap: 8px; margin: 0; }
 .fr-imp__paste { min-height: 7em; font: 0.85rem/1.4 var(--font-mono); resize: vertical; }
 .fr-imp__match { border: 0; padding: 0; margin: 0; min-width: 0; }

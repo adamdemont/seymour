@@ -1,0 +1,61 @@
+# Data refresh (Adam, December 19): every month, the standard lists Seymour bundles (states'
+# jobs and industries, subjects, job titles, countries, languages, currencies, units, airports,
+# topics) are refreshed from commons, which refreshes them from the official sources on the 1st
+# (scripts/refresh-data.mjs). When anything changed, this opens a pull request with the new
+# files for review; nothing is merged or deployed by it, and it writes to no paid service.
+# Cost: $0 (a public repository's standard runner, about two minutes a month).
+# Needs one secret, COMMONS_READ_TOKEN: a fine-grained token that can only read the contents of
+# adamdemont/commons (docs/data-refresh.md). Without it the run says so and stops, green.
+name: Data refresh
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 10 5 * *' # the 5th of each month, 10:41 UTC (after commons' refresh on the 1st)
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      HAS_TOKEN: ${{ secrets.COMMONS_READ_TOKEN != '' }}
+    steps:
+      - name: Commons can be read
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::Add the COMMONS_READ_TOKEN secret to refresh the lists (docs/data-refresh.md)."
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        if: env.HAS_TOKEN == 'true'
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        if: env.HAS_TOKEN == 'true'
+        with:
+          repository: adamdemont/commons
+          token: ${{ secrets.COMMONS_READ_TOKEN }}
+          path: .commons
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: env.HAS_TOKEN == 'true'
+        with:
+          node-version: 22
+      - name: Refresh every list
+        if: env.HAS_TOKEN == 'true'
+        run: node scripts/refresh-data.mjs .commons
+      - name: Open a pull request when anything changed
+        if: env.HAS_TOKEN == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf .commons
+          if [ -z "$(git status --porcelain -- core)" ]; then echo "Every list is current."; exit 0; fi
+          branch="data/refresh-$(date -u +%Y-%m)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add core
+          git commit -m "Data refresh $(date -u +%Y-%m): standard lists from commons"
+          git push --force origin "$branch"
+          gh api "repos/${GITHUB_REPOSITORY}/pulls" -f title="Data refresh $(date -u +%Y-%m)" -f head="$branch" -f base="${GITHUB_REF_NAME}" \
+            -f body="The monthly refresh of Seymour's standard lists from commons (scripts/refresh-data.mjs). Review the changed files, let the checks run, and merge." || echo "A pull request for $branch is already open."

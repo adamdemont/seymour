@@ -10,7 +10,7 @@
 // (and f.COLUMN.hint), and o.COLUMN.OPTION for options with words.
 
 import { Fragment } from 'preact';
-import { useState, useRef, useEffect } from 'preact/hooks';
+import { useState, useRef, useEffect, useLayoutEffect } from 'preact/hooks';
 import { startAdd, takeStart } from './start-add.js';
 import { t } from '@core/catalog.js';
 import { TABLES, trashRecord, editRecord } from '@db/v2/records.js';
@@ -31,6 +31,8 @@ import { route } from './router.js';
 import { ModuleTabs } from './ModuleTabs.jsx';
 import { EditTable, useView } from './EditTable.jsx';
 import { when as partialWhen } from './partial-dates.js';
+import { DROPDOWN_MAX } from './spec/lists.js';
+import { linksFor, loadStateLinks } from './spec/form-rules.js';
 
 /** @typedef {import('@db/v2/store.js').Change} Change */
 /**
@@ -65,7 +67,11 @@ import { when as partialWhen } from './partial-dates.js';
  * @typedef {{ col: string, wide?: boolean, hint?: boolean, words?: boolean, table?: boolean, pick?: string, show?: (v: { [col: string]: any }) => boolean, placeholder?: string, options?: readonly string[],
  *   create?: { table: string, col: string, prefix: string, key?: (name: string, picks: { [query: string]: { key: string, name: string }[] }) => string, extra?: { [col: string]: unknown } | ((name: string, picks: { [query: string]: { key: string, name: string }[] }) => { [col: string]: unknown }), also?: (name: string, picks: { [query: string]: { key: string, name: string }[] }, now: number) => Change[], values?: (name: string) => { key: string, values: { [col: string]: unknown } } | null },
  *   suggest?: (typed: string, picks: { [query: string]: { key: string, name: string }[] }) => { value: string, label: string }[], as?: string, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean, place?: string,
- *   typeMax?: number, loose?: boolean, label?: (p: any) => string, aka?: string[], importOnly?: boolean, sheet?: (cell: string) => string | null | undefined }} FormField
+ *   typeMax?: number, loose?: boolean, label?: (p: any) => string, aka?: string[], importOnly?: boolean, sheet?: (cell: string) => string | null | undefined,
+ *   choices?: readonly (readonly [string, string])[], checks?: readonly string[], fills?: (value: any, v: { [col: string]: any }) => { [col: string]: any } | null | undefined }} FormField
+ * choices: a standard list to pick from (a state, a country, a currency), as [kept value, words shown]; a long one is typed into with suggestions.
+ * checks: options of which any number may be ticked, kept as one text ("Résumé, References").
+ * fills: what picking or typing this value fills in elsewhere in the form (a state's job boards, a ZIP code's city), never over what you typed.
  * sheet: what an import reads a cell as, where another app's export writes it its own way (Goodreads'
  * "to-read" shelf is Want To; a rating of 0 is none): a value, null for empty, or undefined to read it as usual.
  * importOnly: a value only an import gives, never in the form (a posting's pay as written, read into a range by `before`).
@@ -106,7 +112,9 @@ import { when as partialWhen } from './partial-dates.js';
  *   headAdd?: { label: string, open: () => void }, headImport?: { label: string, open: () => void }, tableView?: boolean,
  *   chips?: { id: string, test: (r: any) => boolean }[], links?: (r: any) => ({ href: string, text: string, icon?: string } | null | false | undefined)[], noImport?: boolean,
  *   head?: (rows: any[], all: { [tab: string]: any[] }) => import('preact').ComponentChildren,
+ *   formLinks?: (v: { [col: string]: any }) => ({ href: string, text: string } | null | false | undefined)[],
  * }} RecordTab
+ * formLinks: pages worth opening while you fill the form in, built from what it says so far (the job boards of the state you picked).
  * chips: ways to narrow the tab's cards (Active, Closed), the first shown at first; words
  * frame.(module).chip.(tab).(id). links: pages a card opens in a new tab (the posting, the meeting);
  * a link to one of Seymour's own pages (starting with /) opens in place.
@@ -310,8 +318,23 @@ function RecordCard({ m, tab, r, onEdit, onOpen }) {
   const badges = /** @type {{ text: string, tone?: string }[]} */ ((tab.badges?.(r) ?? []).filter(Boolean));
   const tone = tab.tone?.(r) ?? null;
   const meter = tab.meter?.(r) ?? null;
+  const [menu, setMenu] = useState(/** @type {{ x: number, y: number } | null} */ (null));
+  const remove = async () => {
+    await library.change(trashRecord(tab.table, r.key, Date.now()));
+    say(t('frame.records.removed', { name: title }), () => restoreRow(tab.table, r.key), t('frame.undo'));
+  };
   return (
-    <li class={`fr-resume__row fr-recalls__card fr-records__card ${tone ? `fr-records__card--${tone}` : ''}`}>
+    <li class={`fr-resume__row fr-recalls__card fr-records__card ${tone ? `fr-records__card--${tone}` : ''}`}
+      // Right-click (or press and hold) a card for what you can do with it; double-click to change it.
+      onContextMenu={(e) => { if ((/** @type {HTMLElement} */ (e.target)).closest('a, input, textarea, select')) return; e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY }); }}
+      onDblClick={(e) => { if (!(/** @type {HTMLElement} */ (e.target)).closest('a, button, input, textarea, select')) onEdit(); }}>
+      {menu && <CardMenu at={menu} title={title} onClose={() => setMenu(null)} items={[
+        { id: 'change', label: t('frame.records.change'), run: onEdit },
+        { id: 'task', label: t('frame.thread.addTask'), run: () => addTaskFromRecord({ table: tab.table, key: r.key, title, path: `/${m.id}/${tab.id}` }) },
+        { id: 'copy', label: t('frame.records.copyName'), run: async () => { await navigator.clipboard.writeText(title); say(t('frame.records.copied', { name: title })); } },
+        ...links.filter((l) => !l.href.startsWith('/')).map((l) => ({ id: l.href, label: l.text, run: () => { window.open(l.href, '_blank', 'noopener,noreferrer'); } })),
+        { id: 'delete', label: t('frame.records.remove'), danger: true, run: remove },
+      ]} />}
       <div class="fr-recalls__main">
         <div class="fr-resume__name fr-records__name">
           {title}
@@ -339,13 +362,49 @@ function RecordCard({ m, tab, r, onEdit, onOpen }) {
             : <a key={l.href} class="fr-btn fr-btn--quiet" href={l.href} target="_blank" rel="noopener noreferrer"><Icon name="ext" />{l.text}</a>))}
           <button type="button" class="fr-btn fr-btn--quiet" onClick={onEdit}><Icon name="edit" />{t('frame.records.change')}</button>
           <button type="button" class="fr-btn fr-btn--quiet" onClick={() => addTaskFromRecord({ table: tab.table, key: r.key, title, path: `/${m.id}/${tab.id}` })}><Icon name="tasks" />{t('frame.thread.addTask')}</button>
-          <ConfirmButton icon="trash" class="fr-btn--quiet" label={t('frame.records.remove')} confirm={t('frame.records.removeConfirm')} onConfirm={async () => {
-            await library.change(trashRecord(tab.table, r.key, Date.now()));
-            say(t('frame.records.removed', { name: title }), () => restoreRow(tab.table, r.key), t('frame.undo'));
-          }} />
+          <ConfirmButton icon="trash" class="fr-btn--quiet" label={t('frame.records.remove')} confirm={t('frame.records.removeConfirm')} onConfirm={remove} />
         </div>
       </div>
     </li>
+  );
+}
+
+/**
+ * A card's menu, where it was right-clicked or held: its own buttons' actions in one place, moved
+ * between with the arrow keys; Escape, Tab or a press anywhere else closes it. Delete goes to the
+ * Trash with Undo, as the card's own Delete does.
+ * @param {{ at: { x: number, y: number }, title: string, onClose: () => void, items: { id: string, label: string, danger?: boolean, run: () => unknown }[] }} props
+ */
+function CardMenu({ at, title, onClose, items }) {
+  const ref = useRef(/** @type {HTMLDivElement | null} */ (null));
+  const [pos, setPos] = useState({ left: at.x, top: at.y });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setPos({ left: Math.max(8, Math.min(at.x, innerWidth - r.width - 8)), top: Math.max(8, Math.min(at.y, innerHeight - r.height - 8)) });
+    /** @type {HTMLElement | null} */ (el.querySelector('[role="menuitem"]'))?.focus();
+  }, [at.x, at.y]);
+  const keys = (/** @type {KeyboardEvent} */ e) => {
+    if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); onClose(); return; }
+    const list = /** @type {HTMLElement[]} */ ([...(ref.current?.querySelectorAll('[role="menuitem"]') ?? [])]);
+    const i = list.indexOf(/** @type {HTMLElement} */ (document.activeElement));
+    const to = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : null;
+    if (to == null) return;
+    e.preventDefault();
+    list[(to + list.length) % list.length]?.focus();
+  };
+  return (
+    <>
+      <div class="fr-rowmenu__away" onClick={onClose} onContextMenu={(e) => { e.preventDefault(); onClose(); }} />
+      <div ref={ref} class="fr-rowmenu" role="menu" aria-label={title} style={{ left: `${pos.left}px`, top: `${pos.top}px` }} onKeyDown={keys}>
+        <p class="fr-rowmenu__head">{title}</p>
+        {items.map((x) => (
+          <button key={x.id} type="button" role="menuitem" class={`fr-rowmenu__item ${x.danger ? 'is-danger' : ''}`}
+            onClick={() => { onClose(); Promise.resolve(x.run()).catch((err) => console.warn('Card:', err?.message ?? String(err))); }}>{x.label}</button>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -396,6 +455,12 @@ function RecordTable({ m, tab, rows, picks }) {
   const columns = tab.fields.filter((f) => f.table !== false && !f.addOnly && !f.virtual).map((f) => {
     const s = spec.fields[f.col];
     const base = { id: f.col, label: t(`frame.${m.id}.f.${f.as ?? f.col}`), get: (/** @type {any} */ r) => r[f.col], required: s.required };
+    if (f.choices) {
+      const word = (/** @type {unknown} */ v) => (typeof v === 'string' && v ? f.choices?.find((c) => c[0] === v)?.[1] ?? v : '');
+      return f.choices.length > DROPDOWN_MAX ? { ...base, type: /** @type {const} */ ('text'), readOnly: () => true, show: (/** @type {any} */ _, /** @type {unknown} */ v) => word(v) }
+        : { ...base, type: /** @type {const} */ ('select'), options: [...(s.required ? [] : [/** @type {[string, string]} */ (['', t('frame.records.none')])]), ...f.choices.map((c) => /** @type {[string, string]} */ ([c[0], c[1]]))], show: (/** @type {any} */ _, /** @type {unknown} */ v) => word(v) };
+    }
+    if (f.checks) return { ...base, type: /** @type {const} */ ('text'), readOnly: () => true };
     switch (s.type) {
       case 'choice': return { ...base, type: /** @type {const} */ ('select'), options: [...(s.required ? [] : [/** @type {[string, string]} */ (['', t('frame.records.none')])]), ...(f.options ?? s.options ?? []).map((o) => /** @type {[string, string]} */ ([o, optionWord(m, f, o)]))],
         show: (/** @type {any} */ _, /** @type {unknown} */ v) => (typeof v === 'string' && v ? optionWord(m, f, v) : '') };
@@ -446,7 +511,22 @@ function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
     if (draft) keepDraft(draft, Object.fromEntries(Object.entries(now.current).filter(([k, x]) => JSON.stringify(x) !== JSON.stringify(first.current[k]))));
   };
   const [bad, setBad] = useState(/** @type {string[]} */ ([]));
-  const set = (/** @type {string} */ col, /** @type {any} */ x) => { change((was) => ({ ...was, [col]: x })); setBad((b) => b.filter((c) => c !== col)); };
+  const filled = useRef(/** @type {{ [col: string]: any }} */ ({}));
+  const set = (/** @type {string} */ col, /** @type {any} */ x) => {
+    const fills = tab.fields.find((f) => f.col === col)?.fills;
+    change((was) => {
+      const next = { ...was, [col]: x };
+      // What a pick fills in goes only where nothing's been typed yet, or where it filled in before.
+      const more = fills?.(x, next) ?? {};
+      for (const [k, y] of Object.entries(more)) if (next[k] == null || next[k] === '' || filled.current[k] === next[k]) { next[k] = y; filled.current[k] = y; }
+      return next;
+    });
+    setBad((b) => b.filter((c) => c !== col));
+  };
+  // A tab's own links, or the shared ones for what its fields are (a state's jobs and help: app/spec/form-rules.js).
+  const [, setLinksReady] = useState(0);
+  useEffect(() => { loadStateLinks().then(() => setLinksReady(1)); }, []);
+  const links = /** @type {{ href: string, text: string }[]} */ (((tab.formLinks ? tab.formLinks(v) : linksFor(m.group, tab.fields, v).map((l) => ({ href: l.href, text: t(l.word, l.vars) }))) ?? []).filter(Boolean));
   const shown = tab.fields.filter((f) => (!f.show || f.show(v)) && !(row && f.addOnly) && !f.importOnly);
   const missing = shown.some((f) => !f.optional && (f.virtual ?? spec.fields[f.col])?.required && (v[f.col] == null || String(v[f.col]).trim() === ''));
   const save = async () => {
@@ -466,11 +546,19 @@ function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
         <Fragment key={f.col}>
           {f.place
             ? <PlaceField id={`${id}-${f.col}`} label={t(`frame.${m.id}.f.${f.as ?? f.col}`)} value={v[f.col] ?? ''} placeKey={v[/** @type {string} */ (f.place)] ?? null}
-              onChange={(label, key) => { change((was) => ({ ...was, [f.col]: label || null, [/** @type {string} */ (f.place)]: key })); setBad((b) => b.filter((c) => c !== f.col)); }} />
+              onChange={(label, key) => { set(f.col, label || null); change((was) => ({ ...was, [/** @type {string} */ (f.place)]: key })); }} />
             : <RecordField m={m} f={f} spec={f.virtual ?? spec.fields[f.col]} value={v[f.col]} bad={bad.includes(f.col)} picks={picks} onChange={(x) => set(f.col, x)} />}
           {tab.lookup?.after === f.col && <LookupPanel m={m} lookup={tab.lookup} v={v} onPick={(hit) => { change((was) => ({ ...was, ...hit.values, _from: hit })); setBad([]); }} />}
         </Fragment>
       ))}
+      {links.length > 0 && (
+        <div class="fr-formfield is-wide fr-records__formlinks">
+          <p class="fr-label">{t('frame.records.formLinks')}</p>
+          <ul class="fr-records__linklist">
+            {links.map((l) => <li key={l.href}><a href={l.href} target="_blank" rel="noopener noreferrer"><Icon name="ext" />{l.text}</a></li>)}
+          </ul>
+        </div>
+      )}
       {bad.length > 0 && <p class="fr-hint fr-records__error" role="alert">{t('frame.records.check', { fields: bad.map((c) => t(`frame.${m.id}.f.${tab.fields.find((f) => f.col === c)?.as ?? c}`)).join(', ') })}</p>}
     </FormSheet>
   );
@@ -562,8 +650,49 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
       </label>
     );
   }
+  if (f.checks) {
+    const on = new Set(s ? s.split(', ') : []);
+    return (
+      <fieldset class={`fr-formfield fr-records__multi ${f.wide !== false ? 'is-wide' : ''}`}>
+        <legend class="fr-label">{label}</legend>
+        {hint && <p class="fr-hint">{hint}</p>}
+        <div class="fr-records__multilist">
+          {f.checks.map((o) => (
+            <label key={o} class="fr-check">
+              <input type="checkbox" checked={on.has(o)} onChange={(e) => {
+                const next = new Set(on);
+                if (/** @type {HTMLInputElement} */ (e.currentTarget).checked) next.add(o); else next.delete(o);
+                onChange(/** @type {readonly string[]} */ (f.checks).filter((x) => next.has(x)).join(', ') || null);
+              }} />
+              <span>{optionWord(m, f, o)}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
   /** @type {import('preact').ComponentChildren} */ let input;
-  if ((spec.type === 'ref' && f.create) || (spec.type === 'text' && f.pick)) {
+  if (f.choices && f.choices.length > DROPDOWN_MAX) {
+    // A long list (job titles): type, and pick from what matches; the words are kept as typed
+    // until one matches, and the list's value is kept once one does.
+    const list = `fr-rec-list-${m.id}-${f.col}`;
+    const shownAs = f.choices.find((c) => c[0] === s)?.[1] ?? s;
+    const q = shownAs.toLowerCase();
+    const hits = q.length < 2 ? [] : f.choices.filter((c) => c[1].toLowerCase().includes(q)).slice(0, 40);
+    input = (
+      <>
+        <input class="fr-input" type="text" value={shownAs} autoComplete="off" list={list} onInput={(e) => { const typed = val(e); onChange(f.choices?.find((c) => c[1] === typed)?.[0] ?? typed); }} {...common} />
+        <datalist id={list}>{hits.map((c) => <option key={c[0]} value={c[1]} />)}</datalist>
+      </>
+    );
+  } else if (f.choices) {
+    input = (
+      <select class="fr-select" value={s} onChange={(e) => onChange(val(e) || null)} {...common}>
+        <option value="">{spec.required ? t('frame.records.pick') : t('frame.records.none')}</option>
+        {f.choices.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+      </select>
+    );
+  } else if ((spec.type === 'ref' && f.create) || (spec.type === 'text' && f.pick)) {
     const list = `fr-rec-list-${m.id}-${f.col}`;
     input = (
       <>
@@ -574,10 +703,14 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
   } else if (spec.type === 'choice' || spec.type === 'ref') {
     const options = spec.type === 'ref' ? (picks[f.pick ?? ''] ?? []).map((p) => /** @type {[string, string]} */ ([p.key, f.label ? f.label(p) : p.name])) : (f.options ?? spec.options ?? []).map((o) => /** @type {[string, string]} */ ([o, optionWord(m, f, o)]));
     input = (
-      <select class="fr-select" value={s} onChange={(e) => onChange(val(e) || null)} {...common}>
-        <option value="">{spec.required ? t('frame.records.pick') : t('frame.records.none')}</option>
-        {options.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
-      </select>
+      <>
+        <select class="fr-select" value={s} onChange={(e) => onChange(val(e) || null)} {...common}>
+          <option value="">{spec.required ? t('frame.records.pick') : t('frame.records.none')}</option>
+          {options.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+        </select>
+        {/* Nothing to pick from yet: say so, rather than a dropdown that can't be filled. */}
+        {spec.type === 'ref' && options.length === 0 && <p class="fr-hint fr-records__nothing" data-nothing>{t('frame.records.nothingToPick')}</p>}
+      </>
     );
   } else if (spec.type === 'long') {
     input = <textarea class="fr-input fr-records__long" rows={3} maxLength={spec.max} value={s} onInput={(e) => onChange(val(e))} {...common} />;

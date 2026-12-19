@@ -1,6 +1,8 @@
 // Seymour's words, English (US). Keys are dotted by screen or part; values are strings
 // with {holes} or plural forms (core/catalog.js). Keep every sentence plain and short.
 
+import SPEC_SECTIONS from './spec/en-sections.js';
+
 /** @type {Record<string, import('../../core/catalog.js').Entry>} */
 export default {
   'frame.brand': 'Seymour',
@@ -842,6 +844,25 @@ export default {
   'frame.records.none': 'None',
   'frame.records.pick': 'Pick one',
   'frame.records.check': 'Check {fields}.',
+  'frame.records.formLinks': 'Helpful links for what you picked',
+  'frame.formlink.usajobs': 'USAJOBS: federal jobs in {state}',
+  'frame.formlink.govjobs': 'GovernmentJobs: state and local jobs in {state}',
+  'frame.formlink.blsPay': 'What jobs pay in {state} (BLS)',
+  'frame.formlink.blsEconomy': '{state}’s economy at a glance (BLS)',
+  'frame.formlink.jobBank': 'Your state job bank (CareerOneStop)',
+  'frame.formlink.onet': 'What this job does, its skills and outlook (O*NET)',
+  'frame.formlink.unemployment': 'Unemployment benefits in your state (CareerOneStop)',
+  'frame.formlink.hud': 'Housing help in {state} (HUD)',
+  'frame.formlink.vote': 'Register to vote in {state} (Vote.gov)',
+  'frame.formlink.ballotpedia': '{state}’s elections, officials and ballot measures (Ballotpedia)',
+  'frame.formlink.fema': 'Disasters and help in {state} (FEMA)',
+  'frame.formlink.census': '{state} in numbers (Census QuickFacts)',
+  'frame.formlink.statePage': '{name} ({state})',
+  'frame.records.copyName': 'Copy name',
+  'frame.records.copied': 'Copied “{name}”',
+  'frame.records.nothingToPick': 'Nothing here to pick yet. Add one where it belongs first, then come back.',
+  'frame.spec.past': '{what} {date}, past',
+  'frame.spec.soon': '{what} {date}',
   'frame.records.partialHint': 'A year (2024), a month (2024-05) or a day (2024-05-09).',
   'frame.records.looking': 'Searching…',
   'frame.works.rated': 'Rated {n} of 5',
@@ -3473,4 +3494,6 @@ export default {
   'frame.clash.bothNotesDone': 'Kept both: the other is added below',
   'frame.clash.otherDone': 'Kept the version from {device}, on every device',
   'frame.clash.keptDone': 'Kept as is',
+  // The in-depth design's modules and groups (app/catalog/spec/en-sections.js, written by scripts/spec-app.mjs).
+  ...SPEC_SECTIONS,
 };

@@ -1,7 +1,7 @@
 // Seymour is written in American English: in the app, the docs, the comments and the
 // tests. This keeps British spellings from creeping back in. core/topic-words.json is left out:
 // it's words from the IPTC and IAB topic lists, which match British feeds too; so is core/airports.json:
-// airports' own names ("Centre").
+// airports' own names ("Centre"); so is core/lists/jobTitles.json: the job titles as the Census lists them ("Catalogue Clerk").
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 // .claude holds other checkouts of this repository (an agent's worktree), not more of it.
 const SKIP = new Set(['node_modules', '.git', '.wrangler', 'vendor', 'lib', 'dist', '.claude']);
 const TEXT = /\.(md|js|mjs|html|css|json|jsonc|txt)$/;
-const IGNORE_FILES = new Set(['package-lock.json', 'core/topic-words.json', 'core/airports.json', 'docs/spelling.test.js', 'db/logs.test.js', 'app/public/fonts/LICENSE-AtkinsonHyperlegibleNext.txt', 'app/public/fonts/LICENSE-Literata.txt', 'app/public/fonts/LICENSE-Fraunces.txt']);
+const IGNORE_FILES = new Set(['package-lock.json', 'core/topic-words.json', 'core/airports.json', 'core/lists/jobTitles.json', 'docs/spelling.test.js', 'db/logs.test.js', 'app/public/fonts/LICENSE-AtkinsonHyperlegibleNext.txt', 'app/public/fonts/LICENSE-Literata.txt', 'app/public/fonts/LICENSE-Fraunces.txt']);
 
 const ise = 'recogni|priori|customi|summari|optimi|minimi|maximi|apologi|reali|utili|finali|initiali|normali|seriali|authori|categori|synchroni|visuali|organi';
 const BRITISH = new RegExp(`\\b(licence|colours?|coloured|favourites?|behaviours?|centres?|catalogues?|cancell(ed|ing)|labell(ed|ing)|travell(ed|ing|er)|modell(ed|ing)|analys(e|ed|ing)|programmes?|defence|honour|grey|whilst|amongst|(${ise})s(e|ed|es|ing|ation|ations))\\b`, 'i');
@@ -35,7 +35,8 @@ test('the repository uses American spelling', () => {
     readFileSync(path, 'utf8').split('\n').forEach((line, i) => {
       // An outside API's own name for something (Mastodon's "favourite"), marked as such.
       if (/\(its API's spelling\)/.test(line)) return;
-      const m = line.match(BRITISH);
+      // Names of things, spelled as their owners spell them.
+      const m = line.replace(/Catalogue of Life/g, '').match(BRITISH);
       if (m) found.push(`${rel}:${i + 1}: ${m[0]}`);
     });
   }

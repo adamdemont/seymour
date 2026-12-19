@@ -101,7 +101,7 @@
 "cols": [
 "JobType TEXT!",
 "PayloadJSON TEXT",
-"Status TEXT! =Queued [Queued, Running, Succeeded, Partial, Failed, Cancelled]",
+"Status TEXT! =Queued [Queued, Running, Succeeded, Partial, Failed, Canceled]",
 "RunAt DATETIME! =now",
 "StartedAt DATETIME",
 "FinishedAt DATETIME",
@@ -971,7 +971,7 @@
 "DoctorID -> Doctors",
 "EstablishmentID -> Establishments",
 "AppointmentType TEXT! [Checkup, Dental Cleaning, Eye Exam, Specialist, Urgent Care, Emergency, Telehealth, Therapy, Lab Work, Vaccination, Vet Visit, Grooming, Other]",
-"Status TEXT! =Scheduled [Scheduled, Completed, Cancelled, Rescheduled, No-show]",
+"Status TEXT! =Scheduled [Scheduled, Completed, Canceled, Rescheduled, No-show]",
 "ScheduledAt DATETIME!",
 "DurationMinutes INTEGER",
 "Reason TEXT",
@@ -1451,7 +1451,7 @@
 "CurrencyCode TEXT! =USD",
 "ListedAt DATETIME",
 "EndsAt DATETIME",
-"Status TEXT! =Draft [Draft, Active, Ended, Sold, Cancelled]",
+"Status TEXT! =Draft [Draft, Active, Ended, Sold, Canceled]",
 "Views INTEGER",
 "Watchers INTEGER"
 ]
@@ -1911,7 +1911,7 @@
 "RoomID -> Rooms",
 "Name TEXT!",
 "Description TEXT",
-"Status TEXT! =Idea [Idea, Planned, In Progress, Done, Cancelled]",
+"Status TEXT! =Idea [Idea, Planned, In Progress, Done, Canceled]",
 "Budget DECIMAL(12,2)",
 "ActualCost DECIMAL(12,2)",
 "CurrencyCode TEXT",
@@ -2471,7 +2471,7 @@
 "cols": [
 "JobApplicationID -> JobApplications!",
 "InterviewType TEXT [Phone Screen, Video, On-site, Technical, Panel, Final]",
-"Status TEXT! =Scheduled [Scheduled, Completed, Cancelled, Rescheduled]",
+"Status TEXT! =Scheduled [Scheduled, Completed, Canceled, Rescheduled]",
 "ScheduledAt DATETIME!",
 "DurationMinutes INTEGER",
 "MeetingURL TEXT",
@@ -2578,7 +2578,7 @@
 "MeetingSchedule TEXT",
 "MeetingURL TEXT",
 "Capacity INTEGER",
-"Status TEXT! =Planned [Planned, Active, Completed, Cancelled]"
+"Status TEXT! =Planned [Planned, Active, Completed, Canceled]"
 ]
 },
 "ClassInstructors": {
@@ -2864,7 +2864,7 @@
 "cols": [
 "PersonID -> People!",
 "ExamID -> Exams!",
-"Status TEXT! =Scheduled [Scheduled, Passed, Failed, Cancelled]",
+"Status TEXT! =Scheduled [Scheduled, Passed, Failed, Canceled]",
 "ScheduledAt DATETIME",
 "AddressID -> Addresses",
 "Score DECIMAL(8,2)"
@@ -3118,7 +3118,7 @@
 "EstablishmentID -> Establishments",
 "StartTime DATETIME",
 "EndTime DATETIME",
-"Status TEXT! =Scheduled [Scheduled, Completed, Postponed, Cancelled]",
+"Status TEXT! =Scheduled [Scheduled, Completed, Postponed, Canceled]",
 "TicketURL TEXT",
 "Description TEXT",
 "PlaceKey TEXT",
@@ -3181,7 +3181,7 @@
 "desc": "",
 "cols": [
 "WorkID -> Works! unique",
-"Status TEXT [In Production, Returning, Ended, Cancelled]",
+"Status TEXT [In Production, Returning, Ended, Canceled]",
 "FirstAirDate DATE",
 "LastAirDate DATE",
 "ContentRating TEXT [TV-Y, TV-Y7, TV-G, TV-PG, TV-14, TV-MA]",
@@ -3436,7 +3436,7 @@
 "EventID -> Events!",
 "PersonID -> People",
 "Email TEXT!",
-"Status TEXT! =Confirmed [Pending, Confirmed, Waitlisted, Cancelled, Refunded]",
+"Status TEXT! =Confirmed [Pending, Confirmed, Waitlisted, Canceled, Refunded]",
 "Total DECIMAL(10,2)! =0",
 "CurrencyCode TEXT! =USD",
 "RegisteredAt DATETIME! =now",
@@ -3454,7 +3454,7 @@
 "AttendeeName TEXT",
 "Code TEXT! unique",
 "SeatID INTEGER",
-"Status TEXT! =Valid [Valid, Checked In, Cancelled, Transferred]",
+"Status TEXT! =Valid [Valid, Checked In, Canceled, Transferred]",
 "CheckedInAt DATETIME"
 ]
 },
@@ -4015,7 +4015,7 @@
 "Title TEXT!",
 "StartAt DATETIME!",
 "EndAt DATETIME!",
-"Status TEXT! =Scheduled [Scheduled, Recording, Completed, Failed, Conflict, Cancelled]",
+"Status TEXT! =Scheduled [Scheduled, Recording, Completed, Failed, Conflict, Canceled]",
 "FilePath TEXT",
 "SizeBytes INTEGER",
 "IsWatched BOOLEAN! =false"
@@ -4199,7 +4199,7 @@
 "StartDate DATE!",
 "NextBillDate DATE!",
 "EndDate DATE",
-"Status TEXT! =Active [Trial, Active, Paused, Cancelled]"
+"Status TEXT! =Active [Trial, Active, Paused, Canceled]"
 ]
 },
 "CatalogCategories": {
@@ -4321,7 +4321,7 @@
 "OrderNumber TEXT! unique",
 "CustomerID -> Customers",
 "CartID -> Carts",
-"Status TEXT! =Pending [Pending, Paid, Fulfilled, Partially Fulfilled, Cancelled, Refunded]",
+"Status TEXT! =Pending [Pending, Paid, Fulfilled, Partially Fulfilled, Canceled, Refunded]",
 "CurrencyCode TEXT! =USD",
 "Subtotal DECIMAL(12,2)!",
 "DiscountTotal DECIMAL(12,2)! =0",
@@ -4332,7 +4332,7 @@
 "BillingAddressID -> Addresses",
 "DiscountID -> Discounts",
 "PlacedAt DATETIME! =now",
-"CancelledAt DATETIME",
+"CanceledAt DATETIME",
 "Notes TEXT"
 ]
 },
@@ -4633,7 +4633,7 @@
 "CurrencyCode TEXT! =USD",
 "TargetDate DATE",
 "StartingAmount DECIMAL(12,2)! =0",
-"Status TEXT! =Active [Active, Reached, Paused, Cancelled]",
+"Status TEXT! =Active [Active, Reached, Paused, Canceled]",
 "Notes TEXT"
 ]
 },
@@ -4781,7 +4781,7 @@
 "PolicyType TEXT! [Health, Dental, Vision, Auto, Renters, Homeowners, Life, Disability, Pet, Travel, Other]",
 "Name TEXT",
 "LastFour TEXT",
-"Status TEXT! =Active [Pending, Active, Lapsed, Cancelled]",
+"Status TEXT! =Active [Pending, Active, Lapsed, Canceled]",
 "Premium DECIMAL(12,2)",
 "PremiumFrequency TEXT [Monthly, Quarterly, Semiannually, Annually]",
 "Deductible DECIMAL(12,2)",
@@ -5028,7 +5028,7 @@
 "cols": [
 "SupplierID -> Suppliers!",
 "PONumber TEXT! unique",
-"Status TEXT! =Draft [Draft, Sent, Partially Received, Received, Cancelled]",
+"Status TEXT! =Draft [Draft, Sent, Partially Received, Received, Canceled]",
 "OrderDate DATE",
 "ExpectedDate DATE",
 "ShipToEstablishmentID -> Establishments",
@@ -5318,7 +5318,7 @@
 "MembershipPlanID -> MembershipPlans!",
 "PrimaryPersonID -> People!",
 "MemberNumber TEXT unique?",
-"Status TEXT! =Active [Pending, Active, Expired, Cancelled, Suspended]",
+"Status TEXT! =Active [Pending, Active, Expired, Canceled, Suspended]",
 "StartDate DATE!",
 "EndDate DATE",
 "AutoRenew BOOLEAN! =true"
@@ -5509,7 +5509,7 @@
 "PledgeDate DATE! =today",
 "Frequency TEXT [One-time, Monthly, Quarterly, Annually]",
 "EndDate DATE",
-"Status TEXT! =Active [Active, Fulfilled, Cancelled]"
+"Status TEXT! =Active [Active, Fulfilled, Canceled]"
 ]
 },
 "Donations": {
@@ -5582,7 +5582,7 @@
 "cols": [
 "VolunteerOpportunityID -> VolunteerOpportunities!",
 "VolunteerID -> Volunteers!",
-"Status TEXT! =Signed Up [Signed Up, Attended, No-show, Cancelled]",
+"Status TEXT! =Signed Up [Signed Up, Attended, No-show, Canceled]",
 "Hours DECIMAL(6,2)"
 ]
 },
@@ -5709,7 +5709,7 @@
 "Category TEXT [Plumbing, Electrical, HVAC, Appliance, Structural, Pest, Landscaping, Other]",
 "Description TEXT!",
 "Priority TEXT! =Medium [Low, Medium, High]",
-"Status TEXT! =Open [Open, Scheduled, In Progress, Completed, Cancelled]",
+"Status TEXT! =Open [Open, Scheduled, In Progress, Completed, Canceled]",
 "VendorOrganizationID -> Organizations",
 "ScheduledAt DATETIME",
 "CompletedAt DATETIME",
@@ -6592,7 +6592,7 @@
 "TimeZone TEXT",
 "EstablishmentID -> Establishments",
 "MeetingURL TEXT",
-"Status TEXT! =Scheduled [Scheduled, Held, Postponed, Cancelled]",
+"Status TEXT! =Scheduled [Scheduled, Held, Postponed, Canceled]",
 "AgendaURL TEXT",
 "MinutesURL TEXT",
 "VideoURL TEXT"
@@ -6835,7 +6835,7 @@
 "EndDate DATE",
 "IncludedHoursPerMonth DECIMAL(6,2)",
 "ClientSubscriptionID -> ClientSubscriptions",
-"Status TEXT! =Active [Active, Expired, Cancelled]"
+"Status TEXT! =Active [Active, Expired, Canceled]"
 ]
 },
 "CustomerDevices": {
@@ -6900,7 +6900,7 @@
 "Description TEXT",
 "WorkType TEXT [Installation, Repair, Maintenance, Inspection, Setup, Training, Consultation, Other]",
 "Priority TEXT! =Medium [Low, Medium, High, Urgent]",
-"Status TEXT! =New [New, Scheduled, Dispatched, In Progress, On Hold, Completed, Invoiced, Cancelled]",
+"Status TEXT! =New [New, Scheduled, Dispatched, In Progress, On Hold, Completed, Invoiced, Canceled]",
 "ScheduledStart DATETIME",
 "ScheduledEnd DATETIME",
 "CompletedAt DATETIME",
@@ -7132,7 +7132,7 @@
 "UserID -> Users",
 "ITServiceID -> ITServices!",
 "PlanName TEXT",
-"Status TEXT! =Active [Trial, Active, Paused, Cancelled]",
+"Status TEXT! =Active [Trial, Active, Paused, Canceled]",
 "AccountLastFour TEXT",
 "StartDate DATE",
 "RenewalDate DATE",
@@ -7415,7 +7415,7 @@
 "Name TEXT!",
 "Description TEXT",
 "Purpose TEXT [Leisure, Business, Family, Event, Other]",
-"Status TEXT! =Planning [Planning, Booked, In Progress, Completed, Cancelled]",
+"Status TEXT! =Planning [Planning, Booked, In Progress, Completed, Canceled]",
 "StartDate DATE",
 "EndDate DATE",
 "EstimatedCost DECIMAL(12,2)",
@@ -7481,7 +7481,7 @@
 "EstablishmentID -> Establishments",
 "BookedViaOrganizationID -> Organizations",
 "ConfirmationCode TEXT",
-"Status TEXT! =Confirmed [Pending, Confirmed, Cancelled, Completed]",
+"Status TEXT! =Confirmed [Pending, Confirmed, Canceled, Completed]",
 "StartAt DATETIME",
 "StartTimeZone TEXT",
 "EndAt DATETIME",
@@ -7522,7 +7522,7 @@
 "DepartureTerminal TEXT",
 "CabinClass TEXT [Economy, Premium Economy, Business, First]",
 "Seats TEXT",
-"Status TEXT [Scheduled, Delayed, Departed, Arrived, Cancelled]"
+"Status TEXT [Scheduled, Delayed, Departed, Arrived, Canceled]"
 ]
 },
 "ItineraryItems": {
@@ -7844,7 +7844,7 @@
 "Name TEXT!",
 "Description TEXT",
 "Priority TEXT! =Medium [Low, Medium, High]",
-"Status TEXT! =Not Started [Not Started, In Progress, On Hold, Completed, Cancelled]",
+"Status TEXT! =Not Started [Not Started, In Progress, On Hold, Completed, Canceled]",
 "TargetDate DATE",
 "StartDate DATE",
 "MeasureType TEXT [Tasks, Books, Workouts, Miles, Journal, Courses, Restaurants, Hours, Amount, Other]",
@@ -7862,7 +7862,7 @@
 "Name TEXT!",
 "Description TEXT",
 "Priority TEXT! =Medium [Low, Medium, High]",
-"Status TEXT! =Not Started [Not Started, In Progress, On Hold, Completed, Cancelled]",
+"Status TEXT! =Not Started [Not Started, In Progress, On Hold, Completed, Canceled]",
 "StartDate DATE",
 "DueDate DATE",
 "CompletedAt DATETIME",
@@ -7883,7 +7883,7 @@
 "Name TEXT!",
 "Description TEXT",
 "Priority TEXT! =Medium [Low, Medium, High]",
-"Status TEXT! =Not Started [Not Started, In Progress, On Hold, Completed, Cancelled]",
+"Status TEXT! =Not Started [Not Started, In Progress, On Hold, Completed, Canceled]",
 "Frequency TEXT [Hourly, Daily, Weekly, Monthly, Quarterly, Annually]",
 "DueDate DATETIME",
 "LastCompletedAt DATETIME",
@@ -8060,7 +8060,7 @@
 "AddressID -> Addresses",
 "MeetingURL TEXT",
 "RecurrenceRule TEXT",
-"Status TEXT! =Confirmed [Tentative, Confirmed, Cancelled]",
+"Status TEXT! =Confirmed [Tentative, Confirmed, Canceled]",
 "ExternalID TEXT"
 ]
 },
@@ -8137,10 +8137,10 @@
 "StartAt DATETIME!",
 "EndAt DATETIME!",
 "TimeZone TEXT",
-"Status TEXT! =Confirmed [Requested, Confirmed, Completed, Cancelled, No-show]",
+"Status TEXT! =Confirmed [Requested, Confirmed, Completed, Canceled, No-show]",
 "AddressID -> Addresses",
 "Notes TEXT",
-"CancelledAt DATETIME",
+"CanceledAt DATETIME",
 "CancellationReason TEXT"
 ]
 },
@@ -8185,7 +8185,7 @@
 "StartAt DATETIME!",
 "EndAt DATETIME!",
 "Role TEXT",
-"Status TEXT! =Scheduled [Open, Scheduled, Completed, Missed, Cancelled]",
+"Status TEXT! =Scheduled [Open, Scheduled, Completed, Missed, Canceled]",
 "Notes TEXT"
 ]
 },
@@ -8224,7 +8224,7 @@
 "StartDate DATE!",
 "EndDate DATE!",
 "Hours DECIMAL(6,2)",
-"Status TEXT! =Requested [Requested, Approved, Denied, Cancelled]",
+"Status TEXT! =Requested [Requested, Approved, Denied, Canceled]",
 "ApprovedByPersonID -> People",
 "Notes TEXT"
 ]

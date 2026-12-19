@@ -12,8 +12,10 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import en from '../app/catalog/en.js';
 import { PARTS } from '../app/catalog/parts.js';
+import { SPEC_PARTS } from '../app/catalog/spec/parts.js';
 
-const parts = Object.fromEntries(await Promise.all(Object.keys(PARTS).map(async (p) => [p, (await import(`../app/catalog/en-${p}.js`)).default])));
+// The in-depth design's modules' parts are written into app/catalog/spec (scripts/spec-app.mjs).
+const parts = Object.fromEntries(await Promise.all(Object.keys(PARTS).map(async (p) => [p, (await import(p in SPEC_PARTS ? `../app/catalog/spec/en-${p}.js` : `../app/catalog/en-${p}.js`)).default])));
 const catalogWords = Object.assign({}, en, ...Object.values(parts));
 
 const root = fileURLToPath(new URL('../', import.meta.url));

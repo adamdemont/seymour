@@ -35,6 +35,7 @@ import { AddForms } from './AddForms.jsx';
 import { online, updateReady, reloadNow, storageFull, warnAt } from './app-shell.js';
 import { locked } from './lock.js';
 import { useChangedCount } from './changed.js';
+import { SPEC_MODULES } from './spec/index.js';
 
 // Each screen loads when it's first opened, so the first download stays small (R10 step 0).
 const FollowingScreen = lazyScreen(() => import('./screens/Following.jsx').then((m) => m.FollowingScreen));
@@ -102,6 +103,9 @@ const InvestmentsScreen = lazyScreen(() => import('./records/investments.jsx').t
 const InsuranceScreen = lazyScreen(() => import('./records/insurance.jsx').then((m) => m.InsuranceScreen), ['insurance']);
 const NetworkScreen = lazyScreen(() => import('./records/network.jsx').then((m) => m.NetworkScreen), ['network']);
 const PetsScreen = lazyScreen(() => import('./records/pets.jsx').then((m) => m.PetsScreen), ['pets']);
+// The in-depth design's new modules (app/spec): one screen for all of them; each loads its own words.
+const SpecScreen = lazyScreen(() => import('./spec/SpecScreen.jsx').then((m) => m.SpecScreen));
+const SPEC_IDS = new Set(SPEC_MODULES.map((m) => m.sid));
 const UpdatesScreen = lazyScreen(() => import('./screens/Updates.jsx').then((m) => m.UpdatesScreen), ['updates']);
 const CivicScreen = lazyScreen(() => import('./screens/Civic.jsx').then((m) => m.CivicScreen), ['civic']);
 const RecallsScreen = lazyScreen(() => import('./screens/Recalls.jsx').then((m) => m.RecallsScreen), ['recalls']);
@@ -465,7 +469,7 @@ function Screen() {
       // Every item has its Context: beside it on a wide screen, behind a button otherwise.
       return <div class="fr-withctx"><ContextPanel key={route.value.params.id} itemKey={route.value.params.id} />{page}</div>;
     }
-    default: return <Soon />;
+    default: return SPEC_IDS.has(route.value.screen) ? <SpecScreen id={route.value.screen} /> : <Soon />;
   }
 }
 

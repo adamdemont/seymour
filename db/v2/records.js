@@ -19,7 +19,8 @@ import { randomKey } from '../keys.js';
  * a row in another table (sync turns it into that row's ID); multi: keys of several rows (a form's
  * own value, never a column: which résumés an entry is on, which references an application used).
  * @typedef {{ type: 'text' | 'long' | 'choice' | 'date' | 'datetime' | 'partial' | 'month' | 'time' | 'whole' | 'number' | 'money' | 'check' | 'url' | 'ref' | 'multi',
- *   max?: number, min?: number, options?: readonly string[], required?: boolean, ref?: string, last4?: boolean, digits?: number }} FieldSpec
+ *   max?: number, min?: number, options?: readonly string[], required?: boolean, ref?: string, last4?: boolean, digits?: number, checks?: readonly string[] }} FieldSpec
+ * checks: a text of options ticked ("Résumé, References"), each one of these (the in-depth design's checklists).
  * digits: a number written with exactly so many digits (a provider's NPI), spaces and dashes taken out.
  * @typedef {{ name: string, fields: Record<string, FieldSpec> }} TableSpec
  */

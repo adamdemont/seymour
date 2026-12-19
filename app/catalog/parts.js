@@ -2,7 +2,11 @@
 // A part is app/catalog/<language>-<part>.js. Kept apart from app/words.js, which needs the
 // page, so the code rules (scripts/rules.test.js) can read it in Node.
 
+import { SPEC_PARTS } from './spec/parts.js';
+
 export const PARTS = /** @type {const} */ ({
+  // The in-depth design's new modules, a part each (app/catalog/spec, written by scripts/spec-app.mjs).
+  ...SPEC_PARTS,
   switching: 'frame.sw.',
   takeout: 'frame.out.',
   imports: 'frame.imp.',

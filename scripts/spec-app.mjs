@@ -1,0 +1,386 @@
+// Builds the in-depth design's new modules into the app (Adam, December 19: "an app that only
+// needs me to create the additional API keys"). The design (design/everything/specs) lists every
+// group, module, tab and column with its kind, words and help; this writes, from it:
+//
+//   db/v2/schema.sql          the design's new tables, between the "spec tables" markers
+//   db/v2/spec-tables.js      their fields for db/v2/records.js (every value checked before it's written)
+//   db/v2/spec-sync.js        how they sync (every column its own group; refs and parents)
+//   db/v2/spec-queries.js     each tab's rows and each table's names, for the screens
+//   app/spec/manifest.js      the modules, tabs and fields the shared screen shows (app/spec/SpecScreen.jsx)
+//   app/catalog/spec/*.js     their words, one part a module, loaded with its screen
+//
+// Modules the app already had (scripts/spec-app-map.js) are left to their own code. Nothing the
+// design leaves unsaid is guessed: a column worked out from others (calc) or a tab that sums up
+// others (from: view) shows only once its module's code works it out (app/spec/views.js).
+//
+//   node scripts/spec-app.mjs          (then npm run db:types; tests in app/spec/spec.test.js)
+
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { specFiles } from '../design/everything/tools/spec-order.mjs';
+import { MAPPED, LIST_REFS, ITEM, HELD } from './spec-app-map.js';
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const at = (/** @type {string} */ p) => path.join(root, p);
+
+/** The design, as the prototype and the workbook read it. */
+export function loadDesign() {
+  const dir = at('design/everything/specs');
+  /** @type {any} */ const ctx = {}; ctx.globalThis = ctx; vm.createContext(ctx);
+  for (const f of specFiles(dir)) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+  return ctx.SEY;
+}
+
+/** The app's tables today: name -> its columns. */
+function appTables(sql) {
+  /** @type {Map<string, Set<string>>} */ const out = new Map();
+  for (const m of sql.matchAll(/CREATE TABLE IF NOT EXISTS (\w+) \(([\s\S]*?)\n\)/g)) out.set(m[1], new Set([...m[2].matchAll(/^\s+([A-Z]\w*) [A-Z]/gm)].map((x) => x[1])));
+  return out;
+}
+
+const camel = (/** @type {string} */ s) => s.replace(/[^A-Za-z0-9]+(\w)/g, (_, c) => c.toUpperCase());
+const quote = (/** @type {string} */ s) => `'${String(s).replace(/'/g, "''")}'`;
+const js = (/** @type {unknown} */ v) => JSON.stringify(v);
+/** "client" from "Client", "an account" from "Account". */
+const aOr = (/** @type {string} */ w) => (/^[aeiou]/i.test(w) && !/^(one|uni|use|usu|uti|ure|eu)/i.test(w) ? 'an ' : 'a ') + w;
+const lower = (/** @type {string} */ w) => (/^[A-Z]{2,}/.test(w) || /^[A-Z][a-z]*[A-Z]/.test(w) ? w : w.charAt(0).toLowerCase() + w.slice(1));
+
+/**
+ * A design column: [name, kind, label, help, flags]. Kinds: text long code email phone tags place
+ * file last4 month time year int num money pct rating dur date datetime bool url pick:A|B checks:A|B
+ * ref:Table calc. Flags: req list adv new priv more fed auto=… via=….
+ */
+/** Design columns named like SQL words (Where, With, Group): the app keeps them under a plainer name. */
+export const RENAMED = { Action: 'ActionText', From: 'FromWhere', When: 'WhenAt', Where: 'WherePlace', Raise: 'RaisePct', Match: 'MatchText', Left: 'LeftAmount', Group: 'GroupName',
+  Check: 'CheckAmount', Limit: 'LimitText', With: 'WithPeople', Instead: 'InsteadText', Following: 'IsFollowing', For: 'ForWhom', Trigger: 'TriggerText', On: 'OnWhat' };
+
+/** The text column beside a place column: PlaceKey's words are PlaceName. */
+export const placeText = (/** @type {string} */ col) => `${col.replace(/Key$/, '')}Name`;
+
+function readCol(/** @type {any[]} */ c) {
+  const [design, kind, label, help = '', flags = ''] = c;
+  const name = RENAMED[/** @type {keyof typeof RENAMED} */ (design)] ?? design;
+  const f = String(flags).split(/\s+/).filter(Boolean);
+  const auto = f.find((x) => x.startsWith('auto='))?.slice(5) ?? null;
+  const via = f.find((x) => x.startsWith('via='))?.slice(4) ?? null;
+  const [base, rest = ''] = String(kind).split(/:(.*)/s);
+  return { name, kind: base, arg: rest, label: label || name, help, req: f.includes('req'), list: f.includes('list'), adv: f.includes('adv'), priv: f.includes('priv'), auto, via };
+}
+
+/** The SQL a column is kept as. */
+function sqlOf(/** @type {ReturnType<typeof readCol>} */ c, /** @type {boolean} */ notNull) {
+  const nn = notNull ? ' NOT NULL' : '';
+  const chk = (/** @type {string} */ test) => (notNull ? ` CHECK (${test})` : ` CHECK (${c.name} IS NULL OR ${test})`);
+  switch (c.kind) {
+    case 'pick': return `TEXT${nn}${chk(`${c.name} IN (${c.arg.split('|').map(quote).join(', ')})`)}`;
+    case 'date': return `TEXT${nn}${chk(`${c.name} GLOB '[0-9][0-9][0-9][0-9]*'`)}`;
+    case 'month': return `TEXT${nn}${chk(`${c.name} GLOB '[0-9][0-9][0-9][0-9]*'`)}`;
+    case 'time': return `TEXT${nn}${chk(`${c.name} GLOB '[0-2][0-9]:[0-5][0-9]'`)}`;
+    case 'last4': return `TEXT${nn}${chk(`length(${c.name}) <= 4`)}`;
+    case 'bool': return `INTEGER${chk(`${c.name} IN (0, 1)`)}`;
+    case 'datetime': case 'int': case 'year': case 'rating': case 'dur': return `INTEGER${nn}`;
+    case 'num': case 'money': case 'pct': return `REAL${nn}`;
+    default: return `TEXT${nn}`;
+  }
+}
+
+/** The field a column is checked as (db/v2/records.js FieldSpec), as code. */
+function fieldOf(/** @type {ReturnType<typeof readCol>} */ c, /** @type {string | null} */ ref) {
+  const req = c.req ? ', required: true' : '';
+  switch (c.kind) {
+    case 'pick': return `{ type: 'choice', options: ${js(c.arg.split('|'))}${req} }`;
+    case 'checks': return `{ type: 'text', max: 1000, checks: ${js(c.arg.split('|'))}${req} }`;
+    case 'long': return `{ type: 'long', max: 10000${req} }`;
+    case 'date': return /year optional|or just the year|partial/i.test(c.help) ? `{ type: 'partial'${req} }` : `{ type: 'date'${req} }`;
+    case 'month': return `{ type: 'partial'${req} }`;
+    case 'time': return `{ type: 'time'${req} }`;
+    case 'datetime': return `{ type: 'datetime'${req} }`;
+    case 'bool': return `{ type: 'check' }`;
+    case 'int': case 'dur': return `{ type: 'whole', min: 0, max: 1000000000${req} }`;
+    case 'year': return `{ type: 'whole', min: 1000, max: 2200${req} }`;
+    case 'rating': return `{ type: 'whole', min: 1, max: 5${req} }`;
+    case 'pct': return `{ type: 'number', min: -1000, max: 1000${req} }`;
+    case 'num': return `{ type: 'number', min: -1000000000000, max: 1000000000000${req} }`;
+    case 'money': return `{ type: 'money', min: 0, max: 100000000${req} }`;
+    case 'url': case 'file': return `{ type: 'url'${req} }`;
+    case 'email': return `{ type: 'text', max: 254${req} }`;
+    case 'phone': return `{ type: 'text', max: 40${req} }`;
+    case 'last4': return `{ type: 'text', max: 4, last4: true${req} }`;
+    case 'code': return `{ type: 'text', max: 60${req} }`;
+    case 'tags': return `{ type: 'text', max: 1000${req} }`;
+    case 'ref': return ref ? `{ type: 'ref', ref: ${js(ref)}${req} }` : `{ type: 'text', max: 200${req} }`;
+    default: return `{ type: 'text', max: 300${req} }`;
+  }
+}
+
+export function build() {
+  const S = loadDesign();
+  const schema = fs.readFileSync(at('db/v2/schema.sql'), 'utf8');
+  const BEGIN = '-- BEGIN spec tables (scripts/spec-app.mjs: the in-depth design\'s new tables; do not edit by hand)';
+  const END = '-- END spec tables';
+  const handSql = schema.includes(BEGIN) ? schema.slice(0, schema.indexOf(BEGIN)) + schema.slice(schema.indexOf(END) + END.length) : schema;
+  const have = appTables(handSql);
+  const sections = new Set(fs.readFileSync(at('app/sections.js'), 'utf8').match(/id: '[a-zA-Z]+'/g)?.map((x) => x.slice(5, -1)) ?? []);
+  const routes = new Set(fs.readFileSync(at('app/router.js'), 'utf8').match(/\['\/[a-z-]*/g)?.map((x) => x.slice(3)) ?? []);
+  const parts = new Set(Object.keys((fs.readFileSync(at('app/catalog/parts.js'), 'utf8').match(/^ {2}(\w+):/gm) ?? []).reduce((a, x) => ({ ...a, [x.trim().slice(0, -1)]: 1 }), {})));
+
+  /** Every new table: name -> { cols: Map<col, readCol>, name: its name column, tabs } */
+  /** @type {Map<string, { cols: Map<string, any>, nameCol: string, tabs: string[], labels: Map<string, string>, colTabs?: Map<string, Set<string>> }>} */
+  const tables = new Map();
+  /** @type {any[]} */ const modules = [];
+  /** @type {Record<string, string>} */ const gaps = {};
+
+  for (const g of S.groups) for (const m of g.modules) {
+    const key = `${g.id}.${m.id}`;
+    if (MAPPED[key]) continue;
+    for (const t of m.tabs) {
+      if (t.from === 'view') continue;
+      if (have.has(t.table)) continue; // an app table: its module's pass adds what's missing
+      const T = tables.get(t.table) ?? { cols: new Map(), nameCol: '', tabs: [], labels: new Map() };
+      T.tabs.push(`${key}.${t.id}`);
+      for (const raw of t.cols) {
+        const c = readCol(raw);
+        if (c.kind === 'calc' || c.via) continue;
+        (T.colTabs ??= new Map()).set(c.name, (T.colTabs.get(c.name) ?? new Set()).add(`${key}.${t.id}`));
+        const was = T.cols.get(c.name);
+        if (was && was.kind === 'pick' && c.kind === 'pick') { was.arg = [...new Set([...was.arg.split('|'), ...c.arg.split('|')])].join('|'); continue; }
+        if (!was) T.cols.set(c.name, { ...c });
+        // A place keeps its key (commons places) and the words it was typed as, for the card.
+        if (c.kind === 'place' && !T.cols.has(placeText(c.name))) T.cols.set(placeText(c.name), readCol([placeText(c.name), 'text', c.label, '', '']));
+      }
+      if (!T.nameCol) {
+        const cols = t.cols.map(readCol).filter((c) => c.kind !== 'calc' && !c.via);
+        // What a row is called: its first required words, else what it's of (a habit, a child), else its first words.
+        const named = cols.find((c) => c.req && (c.kind === 'text' || c.kind === 'code')) ?? cols.find((c) => c.req && (c.kind === 'ref' || c.kind === 'pick' || c.kind === 'place'))
+          ?? cols.find((c) => c.req) ?? cols.find((c) => c.kind === 'text') ?? cols[0];
+        T.nameCol = (named?.kind === 'place' ? placeText(named.name) : named?.name) ?? 'Name';
+      }
+      tables.set(t.table, T);
+    }
+  }
+
+  // A table two tabs share: a column only one of them shows can't be required (the other's form couldn't fill it in).
+  for (const T of tables.values()) for (const c of T.cols.values()) if (c.req && T.tabs.length > 1 && (T.colTabs?.get(c.name)?.size ?? 0) < T.tabs.length) c.req = false;
+
+  // Refs to tables the design names but nobody lists (an office, a sports team): a small table of names.
+  for (const T of [...tables.values()]) for (const c of T.cols.values()) {
+    if (c.kind !== 'ref') continue;
+    if (LIST_REFS[c.arg]) continue;
+    if (!have.has(c.arg) && !tables.has(c.arg)) tables.set(c.arg, { cols: new Map([['Name', readCol(['Name', 'text', 'Name', '', 'req list'])]]), nameCol: 'Name', tabs: [], labels: new Map() });
+  }
+  const isTable = (/** @type {string} */ n) => have.has(n) || tables.has(n);
+  /** The name column of any table a ref can point at. */
+  const recordTables = fs.readFileSync(at('db/v2/record-tables.js'), 'utf8');
+  const nameOf = (/** @type {string} */ table) => tables.get(table)?.nameCol ?? recordTables.match(new RegExp(`\\n  ${table}: \\{ name: '(\\w+)'`))?.[1]
+    ?? (have.get(table)?.has('Name') ? 'Name' : have.get(table)?.has('Title') ? 'Title' : null);
+
+  /** The name column of a table when it's typed words, so a typed name can make a row there. */
+  const typedName = (/** @type {string} */ table) => {
+    const n = nameOf(table);
+    const c = tables.get(table)?.cols.get(n ?? '');
+    if (!n || (c && ['ref', 'pick', 'date', 'datetime', 'int', 'num', 'money'].includes(c.kind))) return null;
+    // An app table: every other column a new row must have is a choice it can start at (else pick a row instead).
+    if (!tables.has(table) && have.has(table)) return appStarts(table, n) ? n : null;
+    // A row made from a typed name needs nothing else it can't start with (a status starts at its first option).
+    const T = tables.get(table);
+    if (T && [...T.cols.values()].some((x) => x.req && x.name !== n && (x.kind !== 'pick' || (!x.arg.split('|').includes('Other') && !/Status$/.test(x.name))))) return null;
+    return n;
+  };
+  /** An app table's columns a new row must have (NOT NULL, no default), beyond its key and name: each a choice it starts at ("Other" where there is one), or null when one isn't a choice. */
+  function appStarts(/** @type {string} */ table, /** @type {string} */ name) {
+    const body = handSql.match(new RegExp(`CREATE TABLE IF NOT EXISTS ${table} \\(([\\s\\S]*?)\\n\\)`))?.[1] ?? '';
+    /** @type {Record<string, string>} */ const out = {};
+    for (const line of body.split('\n')) {
+      const m = line.match(/^\s+([A-Z]\w*) (?:TEXT|INTEGER|REAL)\b(.*)$/);
+      if (!m || !/NOT NULL/.test(m[2]) || /DEFAULT/.test(m[2]) || ['ID', 'Key', name].includes(m[1])) continue;
+      const opts = m[2].match(/IN \(([^)]*)\)/)?.[1].match(/'([^']*)'/g)?.map((x) => x.slice(1, -1));
+      // Only a state a new row is honestly in (a status's first step) or "Other": never a guess at what it is.
+      if (!opts?.length || (!opts.includes('Other') && !/Status$/.test(m[1]))) return null;
+      out[m[1]] = opts.includes('Other') ? 'Other' : opts[0];
+    }
+    return out;
+  }
+  /** What a row made from a typed name starts with: each required choice at its first option. */
+  const startsWith = (/** @type {string} */ table) => {
+    if (!tables.has(table) && have.has(table)) { const a = appStarts(table, nameOf(table) ?? ''); return a && Object.keys(a).length ? a : null; }
+    const T = tables.get(table);
+    const picks = T ? [...T.cols.values()].filter((x) => x.req && x.kind === 'pick') : [];
+    return picks.length ? Object.fromEntries(picks.map((x) => [x.name, x.arg.split('|').includes('Other') ? 'Other' : x.arg.split('|')[0]])) : null;
+  };
+
+  // -------------------------------------------------------------- schema
+  let sql = `${BEGIN}\n-- Each is one kind of row of the in-depth design (December 18-19), keyed like every records table:\n-- Key is the row's own key on every device; TrashedAt is the Trash; times are UTC milliseconds.\n`;
+  /** @type {string[]} */ const order = [...tables.keys()].sort();
+  // Tables before the tables that point at them.
+  const sorted = []; const seen = new Set();
+  const visit = (/** @type {string} */ n) => { if (seen.has(n)) return; seen.add(n); for (const c of tables.get(n)?.cols.values() ?? []) if (c.kind === 'ref' && tables.has(c.arg) && c.arg !== n) visit(c.arg); sorted.push(n); };
+  order.forEach(visit);
+  for (const name of sorted) {
+    const T = tables.get(name); if (!T) continue;
+    const lines = ['  ID INTEGER PRIMARY KEY AUTOINCREMENT', '  Key TEXT NOT NULL UNIQUE'];
+    /** @type {string[]} */ const checks = [];
+    for (const c of T.cols.values()) {
+      if (c.name === 'ID' || c.name === 'Key') continue;
+      if (c.kind === 'ref' && isTable(c.arg)) lines.push(`  ${c.name} INTEGER REFERENCES ${c.arg} (ID) ON DELETE SET NULL`);
+      else {
+        const s = sqlOf(c, c.req);
+        const m = s.match(/^(\w+(?: NOT NULL)?)( CHECK \(.*\))?$/s);
+        lines.push(`  ${c.name} ${m ? m[1] : s}`);
+        if (m?.[2]) checks.push(`  ${m[2].trim()}`);
+      }
+    }
+    lines.push('  RowTab TEXT', '  TrashedAt INTEGER', "  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))", "  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))");
+    sql += `CREATE TABLE IF NOT EXISTS ${name} (\n${[...lines, ...checks].join(',\n')}\n) STRICT;\n`;
+  }
+  sql += END;
+  const at2 = handSql.lastIndexOf('PRAGMA user_version');
+  const nextSchema = `${handSql.slice(0, at2).replace(/\n+$/, '\n')}${sql}\n${handSql.slice(at2)}`;
+
+  // -------------------------------------------------------------- fields and sync
+  let tjs = '// Generated by scripts/spec-app.mjs from the in-depth design: the fields of its new tables. Do not edit.\n\n/** @type {Record<string, import(\'./records.js\').TableSpec>} */\nexport const SPEC_TABLES = {\n';
+  let sjs = '// Generated by scripts/spec-app.mjs from the in-depth design: how its new tables sync. Do not edit.\n// Every column is its own group, so two devices changing different columns both keep theirs.\n\n/** @type {Record<string, any>} */\nexport const SPEC_SYNC = {\n';
+  for (const name of sorted) {
+    const T = tables.get(name); if (!T) continue;
+    const fields = [...T.cols.values()].filter((c) => c.name !== 'ID' && c.name !== 'Key').map((c) => `    ${c.name}: ${fieldOf(c, c.kind === 'ref' && isTable(c.arg) ? c.arg : null)},`);
+    tjs += `  ${name}: { name: ${js(T.nameCol)}, fields: {\n${fields.join('\n')}\n    RowTab: { type: 'text', max: 100 },\n  } },\n`;
+    const refs = [...T.cols.values()].filter((c) => c.kind === 'ref' && isTable(c.arg));
+    const groups = [...T.cols.values()].filter((c) => c.name !== 'ID' && c.name !== 'Key').map((c) => `${camel(c.name.charAt(0).toLowerCase() + c.name.slice(1))}: [${js(c.name)}]`);
+    sjs += `  ${name}: {\n    key: 'Key', fixed: ['CreatedAt', 'RowTab'],\n    groups: { ${groups.join(', ')}, trash: ['TrashedAt'] },\n${refs.length ? `    refs: { ${refs.map((c) => `${c.name}: ${js(c.arg)}`).join(', ')} },\n` : ''}  },\n`;
+  }
+  tjs += '};\n'; sjs += `};\n\n/** The new tables in the order sync sends them: a table before the tables that point at it. */\nexport const SPEC_SYNC_ORDER = ${js(sorted)};\n`;
+
+  // -------------------------------------------------------------- modules, queries, words
+  let qjs = '// Generated by scripts/spec-app.mjs from the in-depth design: each new tab\'s rows and each new table\'s\n// names. A ref column reads as its row\'s key, with the row\'s name beside it (<column>Name). Do not edit.\n\n/** @type {Record<string, { sql: string, tables: string[], bind: () => unknown[], shape: \'rows\' }>} */\nexport const SPEC_QUERIES = {\n';
+  for (const name of sorted) {
+    const T = tables.get(name); if (!T) continue;
+    const nc = T.cols.get(T.nameCol);
+    const refd = nc?.kind === 'ref' && isTable(nc.arg) ? nc.arg : null;
+    const expr = refd ? `(SELECT r.${nameOf(refd) ?? 'Key'} FROM ${refd} r WHERE r.ID = x.${T.nameCol})` : `x.${T.nameCol}`;
+    qjs += `  ${js(`spec.names.${name}`)}: {\n    sql: ${js(`SELECT x.Key AS key, COALESCE(${expr}, '') AS name FROM ${name} x WHERE x.TrashedAt IS NULL ORDER BY 2 COLLATE NOCASE LIMIT 5000`)},\n    tables: ${js([name, ...(refd ? [refd] : [])])}, bind: () => [], shape: 'rows',\n  },\n`;
+  }
+  // Names of the app's own tables the new ones point at (People, Organizations…), for their pickers.
+  const appRefs = new Set([...tables.values()].flatMap((T) => [...T.cols.values()].filter((c) => c.kind === 'ref' && have.has(c.arg)).map((c) => c.arg)));
+  for (const g of S.groups) for (const m of g.modules) if (!MAPPED[`${g.id}.${m.id}`]) for (const t of m.tabs) for (const raw of t.cols) { const c = readCol(raw); if (c.kind === 'ref' && have.has(c.arg)) appRefs.add(c.arg); }
+  for (const name of [...appRefs].sort()) {
+    const n = nameOf(name);
+    if (!n || !have.get(name)?.has('Key')) continue;
+    qjs += `  ${js(`spec.names.${name}`)}: {\n    sql: ${js(`SELECT Key AS key, ${n} AS name FROM ${name} WHERE ${have.get(name)?.has('TrashedAt') ? 'TrashedAt IS NULL' : '1'} ORDER BY ${n} COLLATE NOCASE LIMIT 20000`)},\n    tables: [${js(name)}], bind: () => [], shape: 'rows',\n  },\n`;
+  }
+  const words = /** @type {Record<string, Record<string, any>>} */ ({});
+  const sectionWords = /** @type {Record<string, string>} */ (Object.fromEntries(S.groups.map((g) => [`frame.group.${g.id}`, g.name])));
+  // The modules the app had already take the design's names (Posts is Inbox, Budget is Banking).
+  for (const g of S.groups) for (const m of g.modules) { const sec = MAPPED[`${g.id}.${m.id}`]; if (sec) sectionWords[`frame.section.${sec}`] = m.name; }
+  for (const g of S.groups) for (const m of g.modules) {
+    const key = `${g.id}.${m.id}`;
+    if (MAPPED[key]) continue;
+    let sid = m.id;
+    if (sections.has(sid) || routes.has(sid) || parts.has(sid) || modules.some((x) => x.sid === sid) || /^(home|search|settings|trash|more|modules)$/.test(sid)) sid = camel(`${g.id}-${m.id}`);
+    if (sections.has(sid) || routes.has(sid) || parts.has(sid)) throw new Error(`No free section id for ${key}`);
+    const W = (words[sid] = {});
+    const p = `frame.${sid}.`;
+    sectionWords[`frame.section.${sid}`] = m.name;
+    W[`${p}sub`] = m.pitch;
+    const tabs = [];
+    for (const t of m.tabs) {
+      const stored = t.from !== 'view' && tables.has(t.table) && !have.has(t.table);
+      if (t.from !== 'view' && !stored) { gaps[`${key}.${t.id}`] = `${t.table} is an app table: its columns come in this module's pass`; }
+      const cols = t.cols.map(readCol);
+      const T = stored ? tables.get(t.table) : null;
+      const nameCol = T?.nameCol ?? cols[0]?.name;
+      const nameLabel = cols.find((c) => c.name === nameCol)?.label ?? t.name;
+      const fields = [];
+      const usedLabels = new Map(Object.entries(W).filter(([k]) => k.startsWith(`${p}f.`)).map(([k, v]) => [k.slice(p.length + 2), v]));
+      for (const c of cols) {
+        if (c.via) continue;
+        const ref = c.kind === 'ref' ? (LIST_REFS[c.arg] ? null : c.arg) : null;
+        const list = c.kind === 'ref' && LIST_REFS[c.arg] ? LIST_REFS[c.arg] : null;
+        let as = c.name;
+        if (usedLabels.has(as) && usedLabels.get(as) !== c.label) as = `${t.id}_${c.name}`;
+        usedLabels.set(as, c.label);
+        W[`${p}f.${as}`] = c.label;
+        if (c.help) W[`${p}f.${as}.hint`] = c.help;
+        if (c.kind === 'pick' || c.kind === 'checks') for (const o of c.arg.split('|')) W[`${p}o.${as}.${o}`] = o;
+        if (c.kind === 'place') { fields.push({ col: placeText(c.name), place: c.name, kind: 'place', req: c.req || undefined, card: c.list || undefined, hint: c.help ? true : undefined, as: as === c.name ? undefined : as }); continue; }
+        fields.push({ col: c.name, as: as === c.name ? undefined : as, kind: c.kind, ...(ref && isTable(ref) ? { ref, ...(typedName(ref) ? { refName: typedName(ref), ...(startsWith(ref) ? { refStarts: startsWith(ref) } : {}) } : {}) } : {}), ...(list ? { list } : {}),
+          ...(c.kind === 'pick' || c.kind === 'checks' ? { options: c.arg.split('|') } : {}), req: c.req || undefined, card: c.list || undefined, adv: c.adv || undefined, priv: c.priv || undefined,
+          hint: c.help ? true : undefined, auto: c.auto ?? undefined, calc: c.kind === 'calc' || undefined });
+      }
+      W[`${p}tab.${t.id}`] = t.name;
+      const [one, many] = ITEM[/** @type {keyof typeof ITEM} */ (`${sid}.${t.id}`)] ?? [lower(nameLabel), lower(t.name)];
+      W[`${p}add.${t.id}`] = `Add ${aOr(one)}`;
+      W[`${p}edit.${t.id}`] = `Change this ${one}`;
+      W[`${p}empty.${t.id}.title`] = `No ${many} yet`;
+      W[`${p}empty.${t.id}.text`] = t.about ?? '';
+      if (t.filter) W[`${p}filter.${t.id}`] = t.filter;
+      const query = `spec.${sid}.${t.id}`;
+      if (stored && T) {
+        const sel = ['x.Key AS key'];
+        for (const c of T.cols.values()) {
+          if (c.name === 'ID' || c.name === 'Key') continue;
+          if (c.kind === 'ref' && isTable(c.arg)) {
+            const rn = nameOf(c.arg);
+            sel.push(`(SELECT r.Key FROM ${c.arg} r WHERE r.ID = x.${c.name}) AS ${c.name}`);
+            if (rn) sel.push(`(SELECT r.${rn} FROM ${c.arg} r WHERE r.ID = x.${c.name}) AS ${c.name}Name`);
+          } else sel.push(`x.${c.name}`);
+        }
+        const shared = T.tabs.length > 1;
+        const where = `x.TrashedAt IS NULL${shared ? ` AND (x.RowTab IS NULL OR x.RowTab = ${quote(`${sid}.${t.id}`)})` : ''}`;
+        qjs += `  ${js(query)}: {\n    sql: ${js(`SELECT ${sel.join(', ')} FROM ${t.table} x WHERE ${where} ORDER BY x.UpdatedAt DESC LIMIT 5000`)},\n    tables: ${js([t.table, ...[...T.cols.values()].filter((c) => c.kind === 'ref' && isTable(c.arg)).map((c) => c.arg)].filter((x, i, a) => a.indexOf(x) === i))}, bind: () => [], shape: 'rows',\n  },\n`;
+      }
+      tabs.push({ id: t.id, table: t.table, query: stored ? query : null, view: t.from === 'view' || undefined, shown: t.view ?? undefined, shared: (T && T.tabs.length > 1) || undefined, nameCol, icon: t.icon ?? undefined, fields });
+    }
+    for (const tool of m.tools ?? []) { W[`${p}tool.${tool.id}`] = tool.name; W[`${p}tool.${tool.id}.about`] = tool.about; }
+    modules.push({ sid, key, group: g.id, icon: m.icon, tabs, tools: (m.tools ?? []).map((x) => ({ id: x.id, status: x.status, uses: x.uses })), links: m.links ?? [], data: m.data ?? [], see: m.see ?? [],
+      sensitive: S.sensitive?.[key] ?? undefined });
+  }
+  qjs += '};\n';
+  // A module none of whose tabs keeps rows yet (all on app tables or views) waits for its own pass:
+  // it isn't in the app until then, so nothing empty is shown.
+  const waiting = modules.filter((m) => !m.tabs.some((/** @type {any} */ x) => x.query) || HELD.has(m.key));
+  for (const m of waiting) { gaps[m.key] = 'module waits for its pass: no tab keeps rows yet'; modules.splice(modules.indexOf(m), 1); delete words[m.sid]; }
+  const unnamed = modules.flatMap((m) => m.tabs.filter((t) => t.query && !ITEM[/** @type {keyof typeof ITEM} */ (`${m.sid}.${t.id}`)]).map((t) => `${m.sid}.${t.id}`));
+  if (unnamed.length) throw new Error(`Name a row of these tabs in scripts/spec-app-map.js ITEM: ${unnamed.join(', ')}`);
+
+  // -------------------------------------------------------------- write
+  const out = /** @type {Record<string, string>} */ ({
+    'db/v2/schema.sql': nextSchema,
+    'db/v2/spec-tables.js': tjs,
+    'db/v2/spec-sync.js': sjs,
+    'db/v2/spec-queries.js': qjs,
+    'app/spec/manifest.js': `// Generated by scripts/spec-app.mjs from the in-depth design (design/everything/specs): the modules the\n// shared screen (app/spec/SpecScreen.jsx) builds, their tabs and their fields. Do not edit; change the\n// design and run the script again.\n\n/** @typedef {{ col: string, as?: string, kind: string, place?: string, ref?: string, refName?: string, refStarts?: Record<string, string>, list?: string, options?: string[], req?: boolean, card?: boolean, adv?: boolean, priv?: boolean, hint?: boolean, auto?: string, calc?: boolean }} SpecField */\n/** @typedef {{ id: string, table: string, query: string | null, view?: boolean, shown?: string, shared?: boolean, nameCol: string, icon?: string, fields: SpecField[] }} SpecTab */\n/** @typedef {{ sid: string, key: string, group: string, icon: string, tabs: SpecTab[], tools: { id: string, status: string, uses: string[] }[], links: { to: string, how: string }[], data: string[], see: string[], sensitive?: string }} SpecModule */\n\n/** @type {SpecModule[]} */\nexport const SPEC_MODULES = ${JSON.stringify(modules, null, 0).replace(/\},\{"sid"/g, '},\n  {"sid"').replace(/^\[/, '[\n  ').replace(/\]$/, ',\n]')};`,
+    'app/spec/index.js': `// Generated by scripts/spec-app.mjs: the in-depth design's new modules, just what the panel, the\n// addresses and the switches need in the first download; their tabs and fields are in app/spec/manifest.js,\n// loaded with their screen. Do not edit.\n\n/** @typedef {{ sid: string, key: string, group: string, icon: string, tables: string[], sensitive?: string }} SpecEntry */\n\n/** @type {SpecEntry[]} */\nexport const SPEC_MODULES = [\n${modules.map((m) => `  ${js({ sid: m.sid, key: m.key, group: m.group, icon: m.icon, tables: [...new Set(m.tabs.map((x) => x.table))], ...(m.sensitive ? { sensitive: m.sensitive } : {}) })},`).join('\n')}\n];\n\n/** Every module of the design in its order, by group (Core first, then A to Z by name): "group.module". */\nexport const SPEC_ORDER = ${js(S.groups.flatMap((g) => g.modules.map((m) => `${g.id}.${m.id}`)))};\n\n/** The design's groups: id, icon, and whether it's Core (always on). Names are words (frame.group.<id>). */\nexport const SPEC_GROUPS = ${js(S.groups.map((g) => ({ id: g.id, icon: g.icon, core: Boolean(g.core) || undefined })))};\n\n/** The app's sections for the design's modules it had already (scripts/spec-app-map.js). */\nexport const SPEC_MAPPED = ${js(MAPPED)};\n`,
+    'app/catalog/spec/en-sections.js': `// Generated by scripts/spec-app.mjs: the names of the design's new modules, in the first download.\n\n/** @type {Record<string, string>} */\nexport default ${JSON.stringify(sectionWords, null, 2)};\n`,
+    'app/catalog/spec/parts.js': `// Generated by scripts/spec-app.mjs: each new module's words are a part of their own (app/words.js).\n\nexport const SPEC_PARTS = ${JSON.stringify(Object.fromEntries(modules.map((m) => [m.sid, `frame.${m.sid}.`])), null, 2)};\n`,
+    'app/catalog/spec/files.js': `// Generated by scripts/spec-app.mjs: where each new module's words load from (app/words.js).\n\nexport const SPEC_FILES = {\n${modules.map((m) => `  ${m.sid}: () => import('./en-${m.sid}.js'),`).join('\n')}\n};\n`,
+  });
+  // -------------------------------------------------------------- docs/data-model.md
+  const DOC_BEGIN = '<!-- BEGIN spec tables (scripts/spec-app.mjs; do not edit by hand) -->';
+  const DOC_END = '<!-- END spec tables -->';
+  const doc = fs.readFileSync(at('docs/data-model.md'), 'utf8');
+  const handDoc = doc.includes(DOC_BEGIN) ? doc.slice(0, doc.indexOf(DOC_BEGIN)).replace(/\n+$/, '\n') + doc.slice(doc.indexOf(DOC_END) + DOC_END.length).replace(/^\n+/, '') : doc;
+  const described = new Set();
+  const groupName = Object.fromEntries(S.groups.map((g) => [g.id, g.name]));
+  let md = `${DOC_BEGIN}\n\n## The in-depth design's tables (December 19)\n\nEach new module of the design (design/everything/specs) keeps its rows in tables of its own, written by\n\`scripts/spec-app.mjs\`. Every one has Key, RowTab (the tab a row was added from, when tables are shared), TrashedAt,\nCreatedAt and UpdatedAt.\n\n`;
+  for (const g of S.groups) for (const m of g.modules) {
+    const mod = modules.find((x) => x.key === `${g.id}.${m.id}`);
+    if (!mod) continue;
+    const mine = m.tabs.filter((t) => t.from !== 'view' && tables.has(t.table) && !described.has(t.table) && (described.add(t.table), true));
+    md += `- ${m.name} (${groupName[g.id]}): ${mine.length ? mine.map((t) => `\`${t.table}\` (${String(t.about ?? t.name).replace(/\.$/, '')})`).join('; ') : 'no new tables'}.\n`;
+  }
+  const rest = [...tables.keys()].filter((n) => !described.has(n)).sort();
+  if (rest.length) md += `- Names the new tables point at, kept for picking: ${rest.map((n) => `\`${n}\``).join(', ')}.\n`;
+  out['docs/data-model.md'] = `${handDoc.replace(/\n+$/, '\n')}\n${md}\n${DOC_END}\n`;
+  for (const m of modules) out[`app/catalog/spec/en-${m.sid}.js`] = `// Generated by scripts/spec-app.mjs from the in-depth design: ${m.key}'s words. Do not edit.\n\n/** @type {Record<string, import('../../../core/catalog.js').Entry>} */\nexport default ${JSON.stringify(words[m.sid], null, 2)};\n`;
+  return { out, modules, tables, gaps };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const { out, modules, tables, gaps } = build();
+  fs.mkdirSync(at('app/catalog/spec'), { recursive: true });
+  fs.mkdirSync(at('app/spec'), { recursive: true });
+  for (const f of fs.readdirSync(at('app/catalog/spec'))) if (!out[`app/catalog/spec/${f}`]) fs.rmSync(at(`app/catalog/spec/${f}`));
+  for (const [f, s] of Object.entries(out)) fs.writeFileSync(at(f), s);
+  fs.writeFileSync(at('design/everything/app-gaps.json'), `${JSON.stringify(gaps, null, 2)}\n`);
+  console.log(`${modules.length} new modules, ${tables.size} new tables, ${Object.keys(gaps).length} tabs on app tables left to their module's pass`);
+}

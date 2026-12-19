@@ -23,8 +23,10 @@ export function cleanTopicWords(/** @type {any} */ d) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  writeFileSync('core/industries.json', JSON.stringify(cleanIndustries(read('core/industries.json'))));
-  writeFileSync('core/subjects.json', JSON.stringify(cleanSubjects(read('core/subjects.json'))));
-  writeFileSync('core/topic-words.json', JSON.stringify(cleanTopicWords(read('core/topic-words.json'))));
+  // Each file keeps its own ending (a trailing newline or not), so a rerun changes nothing.
+  const clean = (/** @type {string} */ f, /** @type {(d: any) => any} */ fn) => { const was = readFileSync(f, 'utf8'); writeFileSync(f, JSON.stringify(fn(JSON.parse(was))) + (was.endsWith('\n') ? '\n' : '')); };
+  clean('core/industries.json', cleanIndustries);
+  clean('core/subjects.json', cleanSubjects);
+  clean('core/topic-words.json', cleanTopicWords);
   console.log('Standard lists: religion taken out.');
 }

@@ -2872,7 +2872,7 @@ CREATE TABLE IF NOT EXISTS Establishments (
   OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
   BrandID INTEGER REFERENCES Brands (ID) ON DELETE SET NULL,
   Name TEXT NOT NULL CHECK (length(Name) <= 200),
-  EstablishmentType TEXT NOT NULL CHECK (EstablishmentType IN ('Office', 'Store', 'Restaurant', 'Warehouse', 'Factory', 'Medical Facility', 'Gym', 'Government Office', 'Venue', 'Lodging', 'Airport', 'School', 'Place of Worship', 'Other')),
+  EstablishmentType TEXT NOT NULL CHECK (EstablishmentType IN ('Office', 'Store', 'Restaurant', 'Warehouse', 'Factory', 'Medical Facility', 'Gym', 'Government Office', 'Venue', 'Lodging', 'Airport', 'School', 'Other')),
   IsHeadquarters INTEGER NOT NULL DEFAULT 0 CHECK (IsHeadquarters IN (0, 1)),
   Phone TEXT,
   WebsiteURL TEXT,
@@ -4369,7 +4369,7 @@ CREATE TABLE IF NOT EXISTS CommunityGroups (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   Name TEXT NOT NULL CHECK (length(Name) <= 200),
-  GroupType TEXT NOT NULL DEFAULT 'Volunteer group' CHECK (GroupType IN ('Neighborhood association', 'Food bank or pantry', 'Mutual aid', 'Place of worship', 'Club', 'Volunteer group', 'Support group', 'Community center', 'Library', 'Other')),
+  GroupType TEXT NOT NULL DEFAULT 'Volunteer group' CHECK (GroupType IN ('Neighborhood association', 'Food bank or pantry', 'Mutual aid', 'Club', 'Volunteer group', 'Support group', 'Community center', 'Library', 'Other')),
   PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
   MeetsWhen TEXT CHECK (MeetsWhen IS NULL OR length(MeetsWhen) <= 200),
   Phone TEXT CHECK (Phone IS NULL OR length(Phone) <= 40),
@@ -4568,5 +4568,1285 @@ CREATE TABLE IF NOT EXISTS SoftwareInstallations (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS SoftwareInstallationsByHardwareItem ON SoftwareInstallations (HardwareItemID);
 CREATE INDEX IF NOT EXISTS SoftwareInstallationsBySoftwareVersion ON SoftwareInstallations (SoftwareVersionID);
-
+-- BEGIN spec tables (scripts/spec-app.mjs: the in-depth design's new tables; do not edit by hand)
+-- Each is one kind of row of the in-depth design (December 18-19), keyed like every records table:
+-- Key is the row's own key on every device; TrashedAt is the Trash; times are UTC milliseconds.
+CREATE TABLE IF NOT EXISTS AccessNeeds (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  Area TEXT,
+  Accommodation TEXT NOT NULL,
+  WherePlace TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Area IS NULL OR Area IN ('Mobility', 'Vision', 'Hearing', 'Cognitive', 'Communication', 'Mental health', 'Chronic illness', 'Other'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS AllowanceLedger (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  EntryDate TEXT NOT NULL,
+  Amount REAL NOT NULL,
+  Jar TEXT,
+  Reason TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (EntryDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Jar IS NULL OR Jar IN ('Spend', 'Save', 'Give'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Attachments (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  FileName TEXT NOT NULL,
+  DocType TEXT,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  DocDate TEXT,
+  EntityType TEXT,
+  OriginalWhere TEXT,
+  KeepUntil TEXT,
+  Description TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (DocType IS NULL OR DocType IN ('ID', 'Record', 'Receipt', 'Statement', 'Tax form', 'Policy', 'Contract', 'Medical', 'School', 'Manual', 'Photo', 'Letter', 'Other')),
+  CHECK (DocDate IS NULL OR DocDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (KeepUntil IS NULL OR KeepUntil GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS Beneficiaries (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  AccountID INTEGER REFERENCES Accounts (ID) ON DELETE SET NULL,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  Kind TEXT,
+  Percent REAL,
+  CheckedDate TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Kind IS NULL OR Kind IN ('Primary', 'Contingent')),
+  CHECK (CheckedDate IS NULL OR CheckedDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS BenefitCases (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  Program TEXT NOT NULL,
+  CaseLastFour TEXT,
+  OfficeOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  Amount REAL,
+  RenewalDate TEXT,
+  Status TEXT NOT NULL,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Program IN ('SNAP', 'Medicaid', 'CHIP', 'WIC', 'TANF', 'SSI', 'SSDI', 'Unemployment', 'Housing voucher', 'LIHEAP', 'Lifeline', 'Child care', 'Other')),
+  CHECK (CaseLastFour IS NULL OR length(CaseLastFour) <= 4),
+  CHECK (RenewalDate IS NULL OR RenewalDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Status IN ('Applying', 'Active', 'Renewing', 'Denied', 'Appealing', 'Ended'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Clients (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  BillingEmail TEXT,
+  PaymentTermsDays INTEGER,
+  Status TEXT,
+  TaxIdLast4 TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Status IS NULL OR Status IN ('Active', 'Inactive')),
+  CHECK (TaxIdLast4 IS NULL OR length(TaxIdLast4) <= 4)
+) STRICT;
+CREATE TABLE IF NOT EXISTS BillableTime (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  ClientID INTEGER REFERENCES Clients (ID) ON DELETE SET NULL,
+  WorkDate TEXT NOT NULL,
+  Hours REAL NOT NULL,
+  Description TEXT NOT NULL,
+  IsBillable INTEGER,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (WorkDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (IsBillable IS NULL OR IsBillable IN (0, 1))
+) STRICT;
+CREATE TABLE IF NOT EXISTS BusinessRegistrations (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Kind TEXT NOT NULL,
+  IssuerOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  NumberLastFour TEXT,
+  RenewalDate TEXT,
+  URL TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Kind IN ('Trade name (DBA)', 'LLC', 'Corporation', 'EIN', 'Sales tax permit', 'Local business license', 'Professional license', 'Other')),
+  CHECK (NumberLastFour IS NULL OR length(NumberLastFour) <= 4),
+  CHECK (RenewalDate IS NULL OR RenewalDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS CalendarEvents (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Title TEXT NOT NULL,
+  StartAt INTEGER NOT NULL,
+  CoveredBy INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  LocationText TEXT,
+  WithPeople TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS CareLogs (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  LoggedAt INTEGER NOT NULL,
+  Kind TEXT,
+  Notes TEXT,
+  ByPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Kind IS NULL OR Kind IN ('Visit', 'Call', 'Symptom', 'Medication', 'Appointment', 'Fall', 'Other'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ChildCareProviders (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  CareType TEXT,
+  LicenseURL TEXT,
+  WeeklyCost REAL,
+  Hours TEXT,
+  PickupPeople TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (CareType IS NULL OR CareType IN ('Center', 'Family home', 'Preschool', 'Head Start', 'Nanny', 'Sitter', 'After school', 'Camp'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ChildMilestones (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  Milestone TEXT NOT NULL,
+  Area TEXT,
+  ReachedDate TEXT,
+  Notes TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Area IS NULL OR Area IN ('Social', 'Language', 'Thinking', 'Movement', 'First')),
+  CHECK (ReachedDate IS NULL OR ReachedDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS Rooms (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  HomeID INTEGER REFERENCES Homes (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  Floor TEXT,
+  SquareFeet INTEGER,
+  PaintColor TEXT,
+  Notes TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Chores (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  AssignedPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  Frequency TEXT,
+  NextDueDate TEXT,
+  Points INTEGER,
+  RoomID INTEGER REFERENCES Rooms (ID) ON DELETE SET NULL,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Frequency IS NULL OR Frequency IN ('Daily', 'Weekly', 'Biweekly', 'Monthly', 'Quarterly', 'Annually')),
+  CHECK (NextDueDate IS NULL OR NextDueDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS Contracts (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  ContractType TEXT,
+  Status TEXT,
+  EffectiveDate TEXT,
+  ExpirationDate TEXT,
+  AutoRenews INTEGER,
+  RenewalNoticeDays INTEGER,
+  DocumentURL TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (ContractType IS NULL OR ContractType IN ('Service Agreement', 'NDA', 'Employment', 'Lease', 'Purchase', 'License', 'Partnership', 'Vendor', 'Terms of Service', 'Other')),
+  CHECK (Status IS NULL OR Status IN ('Draft', 'In Review', 'Out for Signature', 'Active', 'Expired', 'Terminated')),
+  CHECK (EffectiveDate IS NULL OR EffectiveDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (AutoRenews IS NULL OR AutoRenews IN (0, 1))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ContractObligations (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  ContractID INTEGER REFERENCES Contracts (ID) ON DELETE SET NULL,
+  Description TEXT NOT NULL,
+  ResponsibleParty TEXT,
+  DueDate TEXT,
+  Status TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (DueDate IS NULL OR DueDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Status IS NULL OR Status IN ('Open', 'Done', 'Waived'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS CraftProjects (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Craft TEXT,
+  Status TEXT NOT NULL,
+  PatternURL TEXT,
+  ForPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  PhotoURL TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Craft IS NULL OR Craft IN ('Knitting', 'Crochet', 'Sewing', 'Quilting', 'Woodworking', '3D printing', 'Painting', 'Jewelry', 'Paper', 'Electronics', 'Other')),
+  CHECK (Status IN ('Idea', 'Ready', 'In progress', 'Finished', 'Frogged'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS CycleLog (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  LogDate TEXT NOT NULL,
+  Flow TEXT,
+  Symptoms TEXT,
+  Notes TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (LogDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Flow IS NULL OR Flow IN ('None', 'Spotting', 'Light', 'Medium', 'Heavy'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS DNATests (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS DNAMatches (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  MatchName TEXT NOT NULL,
+  DNATestID INTEGER REFERENCES DNATests (ID) ON DELETE SET NULL,
+  SharedCentimorgans REAL,
+  PredictedRelationship TEXT,
+  Notes TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS DataExports (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Platform TEXT NOT NULL,
+  LastExportDate TEXT,
+  StoredWhere TEXT,
+  HowURL TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (LastExportDate IS NULL OR LastExportDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS Dates (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonName TEXT NOT NULL,
+  MetVia TEXT,
+  StartAt INTEGER NOT NULL,
+  Place TEXT,
+  CheckInPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  Notes TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (MetVia IS NULL OR MetVia IN ('App', 'Friends', 'Work', 'Event', 'Other'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Donations (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  DonorOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  Amount REAL NOT NULL,
+  DonationDate TEXT NOT NULL,
+  Method TEXT,
+  InKindDescription TEXT,
+  IsTaxDeductible INTEGER,
+  ReceiptURL TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (DonationDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Method IS NULL OR Method IN ('Card', 'Bank Transfer', 'Cash', 'Check', 'Stock', 'In-Kind', 'Other')),
+  CHECK (IsTaxDeductible IS NULL OR IsTaxDeductible IN (0, 1))
+) STRICT;
+CREATE TABLE IF NOT EXISTS EmergencyPlans (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  HomeID INTEGER REFERENCES Homes (ID) ON DELETE SET NULL,
+  MeetNearby TEXT,
+  MeetOutside TEXT,
+  OutOfAreaContactID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  EvacuationRoute TEXT,
+  PetsPlan TEXT,
+  LastPracticed TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (LastPracticed IS NULL OR LastPracticed GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS EstateItems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Status TEXT NOT NULL,
+  WhereKept TEXT,
+  AgentPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  SignedDate TEXT,
+  ReviewDate TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Name IN ('Will', 'Living trust', 'Financial power of attorney', 'Health care proxy', 'Advance directive (living will)', 'HIPAA release', 'Guardian for children', 'Guardian for pets', 'Funeral wishes', 'Letter of instruction')),
+  CHECK (Status IN ('Need', 'Drafting', 'Signed', 'Review')),
+  CHECK (SignedDate IS NULL OR SignedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (ReviewDate IS NULL OR ReviewDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS Estimates (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  EstimateNumber TEXT NOT NULL,
+  ClientID INTEGER REFERENCES Clients (ID) ON DELETE SET NULL,
+  Total REAL,
+  ExpiresOn TEXT,
+  Status TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (ExpiresOn IS NULL OR ExpiresOn GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Status IS NULL OR Status IN ('Draft', 'Sent', 'Accepted', 'Declined', 'Expired', 'Invoiced'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Events (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  ElectionID INTEGER REFERENCES Elections (ID) ON DELETE SET NULL,
+  StartTime INTEGER NOT NULL,
+  Participants TEXT,
+  InfoURL TEXT,
+  TranscriptURL TEXT,
+  Host TEXT,
+  EventType TEXT,
+  PlaceName TEXT,
+  Budget REAL,
+  Status TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (EventType IS NULL OR EventType IN ('Dinner', 'Birthday', 'Holiday', 'Shower', 'Wedding', 'Graduation', 'Reunion', 'Memorial', 'Game Night', 'Other')),
+  CHECK (Status IS NULL OR Status IN ('Scheduled', 'Completed', 'Postponed', 'Canceled'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS FamilyTrees (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  RootPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  Visibility TEXT,
+  Description TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Visibility IS NULL OR Visibility IN ('Private', 'Shared', 'Public'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS GatheringGuests (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  EventID INTEGER REFERENCES Events (ID) ON DELETE SET NULL,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  RSVP TEXT,
+  PlusOnes INTEGER,
+  Bringing TEXT,
+  Accommodations TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (RSVP IS NULL OR RSVP IN ('Invited', 'Yes', 'No', 'Maybe'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS GenealogySources (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Title TEXT NOT NULL,
+  SourceType TEXT,
+  Repository TEXT,
+  RecordDate TEXT,
+  URL TEXT,
+  FileURL TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (SourceType IS NULL OR SourceType IN ('Census', 'Vital Record', 'Military Record', 'Obituary', 'Immigration Record', 'Newspaper', 'Other')),
+  CHECK (RecordDate IS NULL OR RecordDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS Habits (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  HabitType TEXT,
+  StartDate TEXT,
+  SavedPerDay REAL,
+  Frequency TEXT,
+  TargetPerPeriod REAL,
+  Unit TEXT,
+  ReminderTime TEXT,
+  ShowStreak INTEGER,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (HabitType IS NULL OR HabitType IN ('Build', 'Break')),
+  CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Frequency IS NULL OR Frequency IN ('Daily', 'Weekdays', 'Weekly', 'Custom')),
+  CHECK (ReminderTime IS NULL OR ReminderTime GLOB '[0-2][0-9]:[0-5][0-9]'),
+  CHECK (ShowStreak IS NULL OR ShowStreak IN (0, 1))
+) STRICT;
+CREATE TABLE IF NOT EXISTS HabitChallenges (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  HabitID INTEGER REFERENCES Habits (ID) ON DELETE SET NULL,
+  StartDate TEXT,
+  EndDate TEXT,
+  TargetCheckIns INTEGER,
+  Status TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Status IS NULL OR Status IN ('Active', 'Completed', 'Failed', 'Abandoned'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS HabitCheckIns (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  HabitID INTEGER REFERENCES Habits (ID) ON DELETE SET NULL,
+  CheckInDate TEXT NOT NULL,
+  Amount REAL,
+  Status TEXT,
+  Notes TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (CheckInDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Status IS NULL OR Status IN ('Done', 'Skipped', 'Missed'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS HomeProjects (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Status TEXT NOT NULL,
+  RoomID INTEGER REFERENCES Rooms (ID) ON DELETE SET NULL,
+  Budget REAL,
+  ActualCost REAL,
+  ContractorOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  PermitNumber TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Status IN ('Idea', 'Planned', 'In Progress', 'Done', 'Canceled'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS HomeSearches (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  ListingType TEXT NOT NULL,
+  PlaceKeys TEXT,
+  MaxPrice REAL,
+  MinBedrooms REAL,
+  MustHaves TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (ListingType IN ('For Rent', 'For Sale'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ITServices (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Ideologies (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  ParentID INTEGER REFERENCES Ideologies (ID) ON DELETE SET NULL,
+  Description TEXT,
+  WikipediaSlug TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ImmigrationCases (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  FormType TEXT NOT NULL,
+  ReceiptNumber TEXT,
+  PriorityDate TEXT,
+  Status TEXT NOT NULL,
+  NextStep TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (PriorityDate IS NULL OR PriorityDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Status IN ('Preparing', 'Filed', 'Biometrics', 'Interview', 'RFE', 'Approved', 'Denied', 'Withdrawn'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS InventoryItems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  SKU TEXT NOT NULL,
+  Name TEXT NOT NULL,
+  UnitCost REAL,
+  ReorderPoint REAL,
+  IsActive INTEGER,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (IsActive IS NULL OR IsActive IN (0, 1))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Invoices (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  InvoiceNumber TEXT NOT NULL,
+  ClientID INTEGER REFERENCES Clients (ID) ON DELETE SET NULL,
+  IssueDate TEXT,
+  DueDate TEXT,
+  Total REAL,
+  Status TEXT NOT NULL,
+  PaymentURL TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (IssueDate IS NULL OR IssueDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (DueDate IS NULL OR DueDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Status IN ('Draft', 'Sent', 'Viewed', 'Partially Paid', 'Paid', 'Overdue', 'Void'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS InvoicePayments (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  InvoiceID INTEGER REFERENCES Invoices (ID) ON DELETE SET NULL,
+  PaymentDate TEXT NOT NULL,
+  Amount REAL NOT NULL,
+  Method TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (PaymentDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Method IS NULL OR Method IN ('Cash', 'Check', 'Card', 'Bank Transfer', 'PayPal', 'Zelle', 'Venmo', 'Other'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ItemSales (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  CollectibleItemID INTEGER REFERENCES CollectibleItems (ID) ON DELETE SET NULL,
+  SaleDate TEXT NOT NULL,
+  SalePrice REAL NOT NULL,
+  MarketplaceFees REAL,
+  ShippingCost REAL,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (SaleDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS Leases (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  StartDate TEXT NOT NULL,
+  EndDate TEXT,
+  MonthlyRent REAL,
+  RentDueDay INTEGER,
+  LateFee REAL,
+  SecurityDeposit REAL,
+  MoveInPhotos TEXT,
+  DocumentURL TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS LegalMatters (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  MatterType TEXT,
+  Status TEXT NOT NULL,
+  CourtCaseNumber TEXT,
+  AttorneyPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  OpenedDate TEXT,
+  Description TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (MatterType IS NULL OR MatterType IN ('Dispute', 'Litigation', 'Claim', 'Compliance', 'Traffic', 'Small Claims', 'Eviction', 'Family', 'Estate', 'Other')),
+  CHECK (Status IN ('Open', 'On Hold', 'Closed')),
+  CHECK (OpenedDate IS NULL OR OpenedDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS LegalMatterDocuments (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  LegalMatterID INTEGER REFERENCES LegalMatters (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  DocumentType TEXT,
+  DocumentDate TEXT,
+  FileURL TEXT NOT NULL,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (DocumentType IS NULL OR DocumentType IN ('Filing', 'Correspondence', 'Evidence', 'Agreement', 'Other')),
+  CHECK (DocumentDate IS NULL OR DocumentDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS MailItems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Description TEXT NOT NULL,
+  Carrier TEXT,
+  TrackingNumber TEXT,
+  Status TEXT NOT NULL,
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  DeliveredDate TEXT,
+  RespondByDate TEXT,
+  Notes TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Carrier IS NULL OR Carrier IN ('USPS', 'UPS', 'FedEx', 'DHL', 'Other')),
+  CHECK (Status IN ('Draft', 'Sent', 'In Transit', 'Delivered', 'Returned', 'Lost')),
+  CHECK (DeliveredDate IS NULL OR DeliveredDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (RespondByDate IS NULL OR RespondByDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS MatterDeadlines (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  LegalMatterID INTEGER REFERENCES LegalMatters (ID) ON DELETE SET NULL,
+  Name TEXT NOT NULL,
+  DueAt INTEGER NOT NULL,
+  Kind TEXT,
+  Place TEXT,
+  Status TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Kind IS NULL OR Kind IN ('Answer', 'Hearing', 'Filing', 'Appeal', 'Payment', 'Mediation', 'Other')),
+  CHECK (Status IS NULL OR Status IN ('Upcoming', 'Done', 'Missed', 'Moved'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS MediaAlbums (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Description TEXT,
+  IsShared INTEGER,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (IsShared IS NULL OR IsShared IN (0, 1))
+) STRICT;
+CREATE TABLE IF NOT EXISTS MediaFiles (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  FileName TEXT NOT NULL,
+  CapturedAt INTEGER,
+  Caption TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS UtilityAccounts (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  UtilityType TEXT NOT NULL,
+  ProviderOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  HomeID INTEGER REFERENCES Homes (ID) ON DELETE SET NULL,
+  AccountLastFour TEXT,
+  RecurringTransactionID INTEGER REFERENCES RecurringTransactions (ID) ON DELETE SET NULL,
+  OutageURL TEXT,
+  IsActive INTEGER,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (UtilityType IN ('Electric', 'Gas', 'Water', 'Sewer', 'Trash', 'Internet', 'Phone', 'Other')),
+  CHECK (AccountLastFour IS NULL OR length(AccountLastFour) <= 4),
+  CHECK (IsActive IS NULL OR IsActive IN (0, 1))
+) STRICT;
+CREATE TABLE IF NOT EXISTS MeterReadings (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  UtilityAccountID INTEGER REFERENCES UtilityAccounts (ID) ON DELETE SET NULL,
+  ReadingDate TEXT NOT NULL,
+  Reading REAL NOT NULL,
+  Unit TEXT,
+  Cost REAL,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (ReadingDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Unit IS NULL OR Unit IN ('kWh', 'therms', 'CCF', 'gallons', 'GB'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS MilitaryService (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  Branch TEXT NOT NULL,
+  StartDate TEXT,
+  EndDate TEXT,
+  JobCode TEXT,
+  DischargeType TEXT,
+  DD214Where TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Branch IN ('Army', 'Navy', 'Air Force', 'Marine Corps', 'Coast Guard', 'Space Force', 'National Guard', 'Reserve')),
+  CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (DischargeType IS NULL OR DischargeType IN ('Honorable', 'General', 'Other than honorable', 'Bad conduct', 'Dishonorable', 'Still serving'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS MoodLog (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  LoggedAt INTEGER NOT NULL,
+  Intensity INTEGER,
+  TriggerText TEXT,
+  WhatHelped TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS MovingBoxes (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  BoxNumber INTEGER NOT NULL,
+  RoomID INTEGER REFERENCES Rooms (ID) ON DELETE SET NULL,
+  Contents TEXT,
+  IsFragile INTEGER,
+  IsOpenFirst INTEGER,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (IsFragile IS NULL OR IsFragile IN (0, 1)),
+  CHECK (IsOpenFirst IS NULL OR IsOpenFirst IN (0, 1))
+) STRICT;
+CREATE TABLE IF NOT EXISTS OptOuts (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Kind TEXT,
+  Status TEXT NOT NULL,
+  DoneDate TEXT,
+  RenewDate TEXT,
+  URL TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Kind IS NULL OR Kind IN ('Junk mail', 'Credit offers', 'Phone calls', 'Catalogs', 'Data broker', 'Email', 'Other')),
+  CHECK (Status IN ('To do', 'Done', 'Renew')),
+  CHECK (DoneDate IS NULL OR DoneDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (RenewDate IS NULL OR RenewDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS Outfits (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Items TEXT,
+  Occasion TEXT,
+  PhotoURL TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Occasion IS NULL OR Occasion IN ('Work', 'Interview', 'Casual', 'Formal', 'Workout', 'Other'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Outings (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Kind TEXT,
+  OutingDate TEXT NOT NULL,
+  EstablishmentID INTEGER REFERENCES Establishments (ID) ON DELETE SET NULL,
+  Miles REAL,
+  WithPeople TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Kind IS NULL OR Kind IN ('Hike', 'Camp', 'Paddle', 'Bike', 'Fish', 'Hunt', 'Climb', 'Ski', 'Other')),
+  CHECK (OutingDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS PersonEstablishments (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  EstablishmentID INTEGER REFERENCES Establishments (ID) ON DELETE SET NULL,
+  IsFavorite INTEGER,
+  Notes TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (IsFavorite IS NULL OR IsFavorite IN (0, 1))
+) STRICT;
+CREATE TABLE IF NOT EXISTS PersonLanguages (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  LanguageID TEXT NOT NULL,
+  Proficiency TEXT NOT NULL,
+  ILRLevel TEXT,
+  Tested TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Proficiency IN ('Basic', 'Conversational', 'Fluent', 'Native')),
+  CHECK (ILRLevel IS NULL OR ILRLevel IN ('0', '1', '2', '3', '4', '5'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS PersonOccupations (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  JobTitleID TEXT NOT NULL,
+  Role TEXT NOT NULL,
+  OccupationID TEXT,
+  Headline TEXT,
+  IsPrimary INTEGER,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Role IN ('Current', 'Target', 'Past')),
+  CHECK (IsPrimary IS NULL OR IsPrimary IN (0, 1))
+) STRICT;
+CREATE TABLE IF NOT EXISTS PersonRelationships (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  RelatedPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  RelationshipType TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (RelationshipType IS NULL OR RelationshipType IN ('Parent', 'Child', 'Spouse', 'Sibling', 'Grandparent', 'Grandchild', 'Aunt or uncle', 'Cousin', 'Step-parent', 'Guardian'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS PersonSizes (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  SizeType TEXT NOT NULL,
+  Size TEXT NOT NULL,
+  BrandNote TEXT,
+  MeasuredDate TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (SizeType IN ('Shirt', 'Pants', 'Dress', 'Shoe', 'Ring', 'Hat', 'Glove', 'Bra', 'Kids', 'Other')),
+  CHECK (MeasuredDate IS NULL OR MeasuredDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS PoliticalParties (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  Abbreviation TEXT,
+  StateID TEXT,
+  PlatformURL TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS PracticeSessions (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PracticeDate TEXT NOT NULL,
+  Skill TEXT NOT NULL,
+  Minutes INTEGER NOT NULL,
+  Notes TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (PracticeDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS Pregnancies (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  DueDate TEXT NOT NULL,
+  DoctorID INTEGER REFERENCES Doctors (ID) ON DELETE SET NULL,
+  BirthPlace TEXT,
+  Notes TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (DueDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS PropertyListings (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  ListingURL TEXT NOT NULL,
+  ListingType TEXT,
+  Price REAL,
+  Status TEXT,
+  PetsAllowed INTEGER,
+  Description TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (ListingType IS NULL OR ListingType IN ('For Rent', 'For Sale')),
+  CHECK (Status IS NULL OR Status IN ('Draft', 'Active', 'Pending', 'Closed')),
+  CHECK (PetsAllowed IS NULL OR PetsAllowed IN (0, 1))
+) STRICT;
+CREATE TABLE IF NOT EXISTS SavedRoutes (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  FromPlace TEXT,
+  FromPlaceName TEXT,
+  ToPlace TEXT,
+  ToPlaceName TEXT,
+  Mode TEXT,
+  Minutes INTEGER,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ScamChecks (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Received INTEGER,
+  Channel TEXT,
+  Summary TEXT NOT NULL,
+  Signs TEXT,
+  Verdict TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Channel IS NULL OR Channel IN ('Call', 'Text', 'Email', 'Social media', 'Letter', 'In person', 'Website')),
+  CHECK (Verdict IS NULL OR Verdict IN ('Likely scam', 'Unsure', 'Likely real'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ScreenTime (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  WeekOf TEXT NOT NULL,
+  Hours REAL NOT NULL,
+  TopApp TEXT,
+  Target REAL,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (WeekOf GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS ServiceRates (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  RateType TEXT,
+  Amount REAL NOT NULL,
+  IsTaxable INTEGER,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (RateType IS NULL OR RateType IN ('Hourly', 'Flat', 'Per Unit')),
+  CHECK (IsTaxable IS NULL OR IsTaxable IN (0, 1))
+) STRICT;
+CREATE TABLE IF NOT EXISTS ServiceSubscriptions (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  ITServiceID INTEGER REFERENCES ITServices (ID) ON DELETE SET NULL,
+  PlanName TEXT,
+  Cost REAL,
+  BillingFrequency TEXT,
+  RenewalDate TEXT,
+  AccountLastFour TEXT,
+  Status TEXT,
+  SpeedPaid REAL,
+  SpeedMeasured REAL,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (BillingFrequency IS NULL OR BillingFrequency IN ('One-time', 'Monthly', 'Annually')),
+  CHECK (RenewalDate IS NULL OR RenewalDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Status IS NULL OR Status IN ('Trial', 'Active', 'Paused', 'Canceled'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS SmartDevices (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  DeviceType TEXT,
+  RoomID INTEGER REFERENCES Rooms (ID) ON DELETE SET NULL,
+  BrandID INTEGER REFERENCES Brands (ID) ON DELETE SET NULL,
+  Platform TEXT,
+  FirmwareVersion TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (DeviceType IS NULL OR DeviceType IN ('Thermostat', 'Camera', 'Doorbell', 'Lock', 'Light', 'Plug', 'Switch', 'Sensor', 'Speaker', 'Hub', 'TV', 'Appliance', 'Other'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS Submissions (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  WorkID INTEGER REFERENCES Works (ID) ON DELETE SET NULL,
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  SubmittedDate TEXT,
+  Fee REAL,
+  Status TEXT NOT NULL,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (SubmittedDate IS NULL OR SubmittedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Status IN ('Planned', 'Sent', 'Accepted', 'Declined', 'Withdrawn'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS SupplyStash (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Kind TEXT,
+  Quantity REAL,
+  Unit TEXT,
+  Color TEXT,
+  StorageLocation TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Kind IS NULL OR Kind IN ('Yarn', 'Fabric', 'Wood', 'Filament', 'Paint', 'Beads', 'Hardware', 'Other'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS TransactionItems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  TransactionID INTEGER REFERENCES Transactions (ID) ON DELETE SET NULL,
+  ReturnByDate TEXT,
+  ReturnStatus TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (ReturnByDate IS NULL OR ReturnByDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (ReturnStatus IS NULL OR ReturnStatus IN ('Keeping', 'Returning', 'Returned', 'Refunded'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS TransitPasses (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Kind TEXT,
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  Balance REAL,
+  RenewalDate TEXT,
+  CardLastFour TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Kind IS NULL OR Kind IN ('Transit', 'Bike share', 'Toll tag', 'Parking permit', 'Rideshare', 'Other')),
+  CHECK (RenewalDate IS NULL OR RenewalDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (CardLastFour IS NULL OR length(CardLastFour) <= 4)
+) STRICT;
+CREATE TABLE IF NOT EXISTS TravelDocuments (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  DocumentType TEXT,
+  DocumentLastFour TEXT,
+  ExpirationDate TEXT,
+  IssuingCountryID TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (DocumentType IS NULL OR DocumentType IN ('Passport', 'Visa', 'National ID', 'Driver''s License', 'Trusted Traveler', 'Vaccination Certificate', 'Other')),
+  CHECK (DocumentLastFour IS NULL OR length(DocumentLastFour) <= 4),
+  CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS VAClaims (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Kind TEXT NOT NULL,
+  Condition TEXT,
+  Rating REAL,
+  Status TEXT NOT NULL,
+  DecisionDate TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Kind IN ('Disability', 'Education (GI Bill)', 'Home loan', 'Health care', 'Pension', 'Other')),
+  CHECK (Status IN ('Gathering', 'Filed', 'Under review', 'Decision', 'Appeal')),
+  CHECK (DecisionDate IS NULL OR DecisionDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS VisionPrescriptions (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  Kind TEXT NOT NULL,
+  RightEye TEXT,
+  LeftEye TEXT,
+  PupillaryDistance REAL,
+  ExpirationDate TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Kind IN ('Glasses', 'Contacts')),
+  CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS VolunteerOpportunities (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE TABLE IF NOT EXISTS VolunteerShifts (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  VolunteerOpportunityID INTEGER REFERENCES VolunteerOpportunities (ID) ON DELETE SET NULL,
+  Status TEXT,
+  Hours REAL,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Status IS NULL OR Status IN ('Signed Up', 'Attended', 'No-show', 'Canceled'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS WorkBenefits (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Kind TEXT,
+  Election TEXT,
+  EmployeeCost REAL,
+  EmployerValue REAL,
+  Notes TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Kind IS NULL OR Kind IN ('Health', 'Dental', 'Vision', 'Retirement', 'HSA', 'FSA', 'Life', 'Disability', 'Tuition', 'EAP', 'Commuter', 'Other'))
+) STRICT;
+CREATE TABLE IF NOT EXISTS WorkReviews (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  ReviewDate TEXT NOT NULL,
+  Rating TEXT,
+  RaisePct REAL,
+  NewPay REAL,
+  Feedback TEXT,
+  Goals TEXT,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (ReviewDate GLOB '[0-9][0-9][0-9][0-9]*')
+) STRICT;
+CREATE TABLE IF NOT EXISTS WorkTimeOff (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Kind TEXT NOT NULL,
+  StartDate TEXT NOT NULL,
+  EndDate TEXT,
+  Hours REAL,
+  Status TEXT,
+  BalanceAfter REAL,
+  RowTab TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Kind IN ('Vacation', 'Sick', 'Personal', 'Holiday', 'Parental', 'Bereavement', 'Jury duty', 'Unpaid')),
+  CHECK (StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Status IS NULL OR Status IN ('Planned', 'Requested', 'Approved', 'Taken', 'Denied'))
+) STRICT;
+-- END spec tables
 PRAGMA user_version = 46;

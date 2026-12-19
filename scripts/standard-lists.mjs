@@ -1,0 +1,60 @@
+// Writes core/lists/*.json, the standard lists the design's forms pick from (app/spec/lists.js;
+// Adam, December 19: dropdowns pre-filled with data), from commons' standard lists (docs/commons.md):
+//
+//   countries.json   ISO 3166-1 codes (commons CountryConventions, Unicode CLDR); names come from the browser (Intl.DisplayNames)
+//   languages.json   ISO 639 codes and English names (commons Languages, CLDR and the Library of Congress)
+//   currencies.json  ISO 4217 codes and names, current ones only (commons Currencies, CLDR)
+//   units.json       units of measure by kind (commons Units, CLDR)
+//   jobTitles.json   SOC 2018 occupations and direct-match job titles (commons JobTitles, BLS, public domain): [id, name, SOC code]
+//   genres.json      genres by medium (commons Genres)
+//
+// Religious rows are left out (core/no-religion.js). A row's value is commons' code or ID, which
+// never changes. Run after commons' lists change:
+//
+//   node scripts/standard-lists.mjs [path to a commons checkout]   (default ../commons)
+
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { isReligious, religiousCode } from '../core/no-religion.js';
+
+const root = path.resolve(process.argv[2] ?? '../commons');
+const read = (/** @type {string} */ f) => readFileSync(path.join(root, f), 'utf8');
+
+/** The rows of one table's INSERTs, as objects. @param {string} sql @param {string} table */
+function rows(sql, table) {
+  const out = [];
+  const re = new RegExp(`^INSERT INTO ${table} \\(([^)]*)\\) VALUES \\((.*)\\);$`, 'gm');
+  for (const m of sql.matchAll(re)) {
+    const cols = m[1].split(', ');
+    /** @type {(string | number | null)[]} */ const vals = [];
+    let s = m[2];
+    while (s.length) {
+      s = s.replace(/^\s*,?\s*/, '');
+      if (!s.length) break;
+      if (s.startsWith("'")) { let i = 1, v = ''; for (; i < s.length; i++) { if (s[i] === "'" && s[i + 1] === "'") { v += "'"; i++; } else if (s[i] === "'") break; else v += s[i]; } vals.push(v); s = s.slice(i + 1); }
+      else { const t = /** @type {RegExpMatchArray} */ (s.match(/^[^,]*/))[0]; vals.push(t === 'NULL' ? null : Number(t)); s = s.slice(t.length); }
+    }
+    out.push(Object.fromEntries(cols.map((c, i) => [c, vals[i]])));
+  }
+  return out;
+}
+
+const ref = read('schemas/foundation/reference.seed.sql');
+const lists = {
+  countries: rows(ref, 'CountryConventions').map((r) => r.CountryCode).filter((c) => /^[A-Z]{2}$/.test(String(c))).sort(),
+  languages: rows(ref, 'Languages').filter((r) => r.ISO6391 || r.HasCLDRLocale).map((r) => [r.Code, r.Name]).filter(([, n]) => !isReligious(String(n))),
+  currencies: rows(ref, 'Currencies').filter((r) => r.IsCurrent).map((r) => [r.Code, r.Name, r.Symbol ?? '']),
+  units: rows(ref, 'Units').map((r) => [r.Code, r.Name, r.Category, r.Symbol ?? '']),
+  jobTitles: rows(read('schemas/learning-and-career/career.seed.sql'), 'JobTitles')
+    .filter((r) => !(r.Code && religiousCode('soc', String(r.Code))) && !isReligious(String(r.Name)))
+    .map((r) => [String(r.ID), r.Name, r.Code ?? '', r.ParentID ?? null]),
+  genres: rows(read('schemas/media-and-entertainment/entertainment.seed.sql'), 'Genres').filter((r) => !isReligious(String(r.Name))).map((r) => [String(r.ID), r.Name, r.Medium ?? '']),
+};
+// Job titles under a religious occupation go too (a title's parent is its occupation).
+const kept = new Set(lists.jobTitles.map((r) => r[0]));
+lists.jobTitles = lists.jobTitles.filter((r) => r[3] == null || kept.has(String(r[3]))).map(([id, name, code, parent]) => [id, name, code || '', parent == null ? '' : String(parent)]);
+mkdirSync('core/lists', { recursive: true });
+for (const [name, list] of Object.entries(lists)) {
+  writeFileSync(`core/lists/${name}.json`, `${JSON.stringify(list)}\n`);
+  console.log(`core/lists/${name}.json: ${list.length}`);
+}

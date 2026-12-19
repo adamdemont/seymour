@@ -92,7 +92,7 @@ SEY.addModules('finances', {
           cols: [['Name', 'text', 'Charity', '', 'req list auto=irs_eo,propublica_np'], ['IrsStatus', 'calc', 'IRS status', 'Eligible to receive deductible gifts?', 'list'], ['Revenue', 'calc', 'Revenue', 'From its latest Form 990.', 'list'], ['YourTotal', 'calc', 'You gave this year', '', 'list']],
           rows: [['Mid-Ohio Food Collective', '501(c)(3), eligible', '$100M+ (example)', '$50']] },
         { id: 'volunteering', name: 'Volunteering', table: 'VolunteerShifts', from: 'commons', about: 'Hours volunteered (miles driven for charity are deductible; time is not).',
-          cols: [['VolunteerOpportunityID', 'ref:VolunteerOpportunities', 'Where', '', 'req list'], ['Status', 'pick:Signed Up|Attended|No-show|Cancelled', 'Status', '', 'list'], ['Hours', 'num', 'Hours', '', 'list']],
+          cols: [['VolunteerOpportunityID', 'ref:VolunteerOpportunities', 'Where', '', 'req list'], ['Status', 'pick:Signed Up|Attended|No-show|Canceled', 'Status', '', 'list'], ['Hours', 'num', 'Hours', '', 'list']],
           rows: [['Mid-Ohio Food Collective warehouse shift', 'Attended', '3']] },
       ]),
       tools: [
@@ -125,7 +125,7 @@ SEY.addModules('government', {
           cols: [['PersonID', 'ref:People', 'For', '', 'req list'], ['Program', 'pick:SNAP|Medicaid|CHIP|WIC|TANF|SSI|SSDI|Unemployment|Housing voucher|LIHEAP|Lifeline|Child care|Other', 'Program', '', 'req list'], ['CaseLastFour', 'last4', 'Case number (last 4)', '', 'list priv'], ['OfficeOrganizationID', 'ref:Organizations', 'Office', '', 'list'], ['Amount', 'money', 'Amount', '', 'list priv'], ['RenewalDate', 'date', 'Renew by', 'Reminders at 60, 30 and 10 days.', 'list'], ['Status', 'pick:Applying|Active|Renewing|Denied|Appealing|Ended', 'Status', '', 'req list']],
           rows: [['Linda Ellis (Mom)', 'Medicaid', '4471', 'Franklin County JFS', '', '2027-01-07', 'Renewing']] },
         { id: 'papers', name: 'Papers needed', table: 'Tasks', from: 'commons', filter: 'Benefit documents', about: 'What each office asked for, with due dates; attach the scan from Files.',
-          cols: [['Name', 'text', 'Paper', '', 'req list'], ['DueDate', 'datetime', 'Due', '', 'list'], ['Status', 'pick:Not Started|In Progress|On Hold|Completed|Cancelled', 'Status', '', 'list']],
+          cols: [['Name', 'text', 'Paper', '', 'req list'], ['DueDate', 'datetime', 'Due', '', 'list'], ['Status', 'pick:Not Started|In Progress|On Hold|Completed|Canceled', 'Status', '', 'list']],
           rows: [['Mom: last 30 days of pay stubs', '2027-01-05 00:00', 'In Progress']] },
         { id: 'screener', name: 'Could I qualify?', table: 'BenefitCases', from: 'view', about: 'Programs you may qualify for from household size, income and situation (on the device), with the official application.',
           cols: [['Program', 'text', 'Program', '', 'list'], ['Why', 'text', 'Why it may fit', '', 'list'], ['Apply', 'url', 'Apply', '', 'list']],
@@ -199,7 +199,7 @@ SEY.addModules('health', {
     { id: 'vision', name: 'Eyes and ears', icon: 'eye', pitch: 'Eye and hearing exams, glasses and contact prescriptions with expiration dates, hearing tests, and glasses and hearing aids.',
       tabs: T([
         { id: 'exams', name: 'Exams', table: 'Appointments', from: 'commons', filter: 'Eye and hearing', about: 'Eye exams and hearing tests with the doctor and what was found.',
-          cols: [['AppointmentType', 'pick:Checkup|Dental Cleaning|Eye Exam|Specialist|Urgent Care|Emergency|Telehealth|Therapy|Lab Work|Vaccination|Vet Visit|Grooming|Other', 'Kind', '', 'req list'], ['ScheduledAt', 'datetime', 'When', '', 'req list'], ['DoctorID', 'ref:Doctors', 'Doctor', '', 'list auto=health.care.doctors'], ['Status', 'pick:Scheduled|Completed|Cancelled|Rescheduled|No-show', 'Status', '', 'list']],
+          cols: [['AppointmentType', 'pick:Checkup|Dental Cleaning|Eye Exam|Specialist|Urgent Care|Emergency|Telehealth|Therapy|Lab Work|Vaccination|Vet Visit|Grooming|Other', 'Kind', '', 'req list'], ['ScheduledAt', 'datetime', 'When', '', 'req list'], ['DoctorID', 'ref:Doctors', 'Doctor', '', 'list auto=health.care.doctors'], ['Status', 'pick:Scheduled|Completed|Canceled|Rescheduled|No-show', 'Status', '', 'list']],
           rows: [['Eye Exam', '2026-02-18 16:00', 'Dr. Kim (Eyetopia, example)', 'Completed']] },
         { id: 'rx', name: 'Prescriptions', table: 'VisionPrescriptions', from: 'new', about: 'Glasses and contact lens prescriptions (yours to take anywhere) with expiration.',
           cols: [['PersonID', 'ref:People', 'For', '', 'req list'], ['Kind', 'pick:Glasses|Contacts', 'Kind', '', 'req list'], ['RightEye', 'text', 'Right (OD)', 'Sphere, cylinder, axis.', 'list'], ['LeftEye', 'text', 'Left (OS)', '', 'list'], ['PupillaryDistance', 'num', 'PD', '', 'adv'], ['ExpirationDate', 'date', 'Expires', '', 'list']],
@@ -245,7 +245,7 @@ SEY.addModules('health', {
           cols: [['MedicationID', 'ref:Medications', 'Method', '', 'req list priv'], ['StartDate', 'date', 'Started', '', 'list priv'], ['NextRefillDate', 'date', 'Refill or replace', '', 'list priv']],
           rows: [] },
         { id: 'screenings', name: 'Screenings', table: 'Appointments', from: 'commons', filter: 'Reproductive and sexual health', about: 'Pap and HPV tests, STI screening and well-woman visits on the USPSTF schedule.',
-          cols: [['ScheduledAt', 'datetime', 'When', '', 'req list priv'], ['Reason', 'text', 'Screening', '', 'list priv'], ['Status', 'pick:Scheduled|Completed|Cancelled|Rescheduled|No-show', 'Status', '', 'list']],
+          cols: [['ScheduledAt', 'datetime', 'When', '', 'req list priv'], ['Reason', 'text', 'Screening', '', 'list priv'], ['Status', 'pick:Scheduled|Completed|Canceled|Rescheduled|No-show', 'Status', '', 'list']],
           rows: [] },
       ]),
       tools: [
@@ -264,7 +264,7 @@ SEY.addModules('health', {
           cols: [['Name', 'text', 'Equipment', '', 'req list'], ['PurchaseDate', 'date', 'Got it', '', 'list'], ['WarrantyEndDate', 'date', 'Warranty', '', 'list'], ['Notes', 'text', 'Supplier and supplies', '', 'list']],
           rows: [] },
         { id: 'requests', name: 'Requests', table: 'Tasks', from: 'commons', filter: 'Accommodation requests', view: 'board:Status', about: 'Accommodation requests to employers, schools, landlords and agencies, with dates and answers.',
-          cols: [['Name', 'text', 'Request', '', 'req list'], ['RelatedOrganizationID', 'ref:Organizations', 'To', '', 'list'], ['Status', 'pick:Not Started|In Progress|On Hold|Completed|Cancelled', 'Status', '', 'list']],
+          cols: [['Name', 'text', 'Request', '', 'req list'], ['RelatedOrganizationID', 'ref:Organizations', 'To', '', 'list'], ['Status', 'pick:Not Started|In Progress|On Hold|Completed|Canceled', 'Status', '', 'list']],
           rows: [] },
       ]),
       tools: [

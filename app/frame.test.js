@@ -13612,3 +13612,91 @@ for (const m of ROUND3) test('Round 3 modules (December 17): ' + m.title + ', a 
   }
   assert.deepEqual(errors, []);
 });
+
+// The in-depth design's new modules (Adam, December 19: "an app that only needs me to create the
+// additional API keys"): on every tab that keeps rows, a row is added through its own form with
+// every required field filled the way a person would (a dropdown picked, a date typed, a name typed
+// that makes the row it names), shown as a card and changed; then each is deleted to the Trash
+// (last tab first, since later tabs pick rows of earlier ones). A required pick with nothing to pick
+// from says so. The first tab has no accessibility findings and nothing logs an error. Rows are synthetic.
+const { SPEC_MODULES: DESIGN_MODULES } = await import('./spec/manifest.js');
+for (const M of DESIGN_MODULES) test(`In-depth modules (December 19): ${M.key}, a row added, changed and deleted on every tab, no accessibility findings`, { skip, timeout: 240_000 }, async () => {
+  const words = (await import(`./catalog/spec/en-${M.sid}.js`)).default;
+  const { page, errors } = await open(`/${M.sid}`, { bypassCSP: true }); // bypassed only so axe can run
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  const tabWord = (/** @type {string} */ id) => words[`frame.${M.sid}.tab.${id}`];
+  const goTo = async (/** @type {string} */ id) => {
+    await page.locator('.fr-modtabs a', { hasText: tabWord(id) }).first().click();
+    await page.locator('.fr-modtabs [aria-current="page"]', { hasText: tabWord(id) }).waitFor();
+  };
+  // A sensitive module (Recovery, Dating…) starts off: turned on here as a person would in Settings.
+  if (M.sensitive) await page.evaluate((id) => /** @type {any} */ (window).seymour.setPref('sections.on', [id]), M.sid);
+  await page.waitForSelector(`.fr-panel a[data-section="${M.sid}"]`);
+  /** @type {{ id: string, query: string, before: number }[]} */ const added = [];
+  for (const [i, T] of M.tabs.filter((x) => x.query).entries()) {
+    const add = words[`frame.${M.sid}.add.${T.id}`];
+    if (i > 0) await goTo(T.id);
+    const before = /** @type {any[]} */ (await lib(T.query)).length;
+    await page.locator('.fr-head [data-add]').filter({ hasText: add }).click();
+    const form = page.getByRole('dialog', { name: add });
+    await form.waitFor();
+    // Every required field, filled as its kind asks.
+    let waits = false;
+    for (const el of await form.locator('input[required], select[required], textarea[required]').all()) {
+      const tag = await el.evaluate((e) => e.tagName.toLowerCase());
+      const type = await el.getAttribute('type');
+      const mode = await el.getAttribute('inputmode');
+      if (tag === 'select') {
+        const values = await el.locator('option').evaluateAll((os) => os.map((o) => /** @type {HTMLOptionElement} */ (o).value).filter(Boolean));
+        if (!values.length) {
+          // A row another module keeps (a pharmacy, an account): the form says there's nothing to pick yet.
+          assert.equal(await el.locator('xpath=following-sibling::*[@data-nothing]').count(), 1, `${M.sid} ${T.id}: an empty required pick says so`);
+          waits = true;
+          break;
+        }
+        if (!(await el.inputValue())) await el.selectOption(values[0]);
+      } else if (tag === 'textarea') await el.fill('A synthetic note for the walk.');
+      else if (type === 'date') await el.fill('2026-12-01');
+      else if (type === 'datetime-local') await el.fill('2026-12-01T10:00');
+      else if (type === 'time') await el.fill('10:00');
+      else if (type === 'number') await el.fill('3');
+      else if (type === 'url') await el.fill('https://example.com/walk');
+      else if (mode === 'decimal') await el.fill('12.50');
+      else if (mode === 'numeric') await el.fill('2026');
+      else await el.fill(`Walk ${T.id}`);
+    }
+    if (waits) { await form.getByRole('button', { name: /^Close/ }).first().click(); await form.waitFor({ state: 'hidden' }); continue; }
+    await form.getByRole('button', { name: add }).click();
+    // Saved (the form closes), or a field it couldn't keep, named so the failure says which.
+    await page.waitForFunction((name) => ![...document.querySelectorAll('dialog[open]')].some((d) => d.getAttribute('aria-labelledby') && document.getElementById(/** @type {string} */ (d.getAttribute('aria-labelledby')))?.textContent === name)
+      || Boolean(document.querySelector('dialog[open] .fr-records__error')), add);
+    if (await form.isVisible()) assert.fail(`${M.sid} ${T.id}: ${await form.locator('.fr-records__error').textContent()}`);
+    assert.equal(/** @type {any[]} */ (await lib(T.query)).length, before + 1, `${M.sid} ${T.id}: one row added`);
+    const card = page.locator('.fr-records__card').first();
+    await card.waitFor();
+    // Changed: the form opens with what was saved, and saving keeps a change.
+    await card.getByRole('button', { name: 'Change' }).click();
+    const edit = page.locator('dialog[open]').last();
+    await edit.waitFor();
+    // Words to change: a required text field that isn't a number, a date as digits or a name picked from a list.
+    const text = edit.locator('input[required][type="text"]:not([inputmode]):not([list])').first();
+    const changed = (await text.count()) > 0;
+    if (changed) await text.fill(`Walk ${T.id} changed`);
+    await edit.getByRole('button', { name: 'Save' }).click();
+    await page.waitForFunction(() => !document.querySelector('dialog[open].fr-formsheet') || Boolean(document.querySelector('dialog[open] .fr-records__error')));
+    if (await page.locator('dialog[open].fr-formsheet').count()) assert.fail(`${M.sid} ${T.id} change: ${await page.locator('dialog[open] .fr-records__error').textContent()}`);
+    if (changed) await page.locator('.fr-records__card', { hasText: 'changed' }).first().waitFor();
+    added.push({ id: T.id, query: T.query, before });
+    if (i === 0) assert.deepEqual(await axeFinds(page, M.key), []);
+  }
+  assert.ok(added.length > 0, `${M.sid}: at least one tab keeps rows`);
+  // Deleted, last tab first: to the Trash, gone from the tab.
+  for (const T of [...added].reverse()) {
+    await goTo(T.id);
+    const now = page.locator('.fr-records__card').first();
+    await now.getByRole('button', { name: 'Delete' }).click();
+    await now.locator('.fr-confirm .fr-btn--danger').click();
+    await page.waitForFunction(async ([q, n]) => (await /** @type {any} */ (window).seymour.library.query(q)).length === n, /** @type {const} */ ([T.query, T.before]));
+  }
+  assert.deepEqual(errors, []);
+});

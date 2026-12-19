@@ -5,6 +5,7 @@
 
 import { signal } from '@preact/signals';
 import { CONTENT } from './sections.js';
+import { SPEC_MODULES } from './spec/index.js';
 
 export const BASE = '';
 
@@ -217,6 +218,8 @@ const PATTERNS = [
   ['/videos/watch', 'movies'],
   ['/videos/watch/:old', 'movies'],
   ['/:section', 'section'],
+  // The in-depth design's new modules (app/spec/manifest.js): /<module> and /<module>/<tab>.
+  ...SPEC_MODULES.flatMap((m) => [[`/${m.sid}`, m.sid], [`/${m.sid}/:tab`, m.sid]]),
   ['/:section/view/:id', 'section'],
   ['/:section/source/:id', 'source'],
   ['/:section/item/:id', 'item'],

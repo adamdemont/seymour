@@ -44,7 +44,7 @@ SEY.deepen([
     team: [{ who: 'Trust and safety investigator (romance scams)', says: ['Scammers move you off the dating app fast, avoid video, and ask for money, gift cards or crypto. A reverse image search often finds a stolen photo.'], changed: ['Dating: a "Check a profile" tool with the FTC warning signs and a reverse image search link.'] }] },
   { to: 'social.gatherings', data: ['usda_food_plans'],
     team: [{ who: 'Disability inclusion consultant (events)', says: ['Ask every guest the same question: "Anything that would make it easier for you to come?" Step-free entry, a quiet room, captions or an interpreter.'], changed: ['Guests: an access needs field next to diet, shown to the host only.'] }],
-    cols: { guests: [['AccessNeeds', 'text', 'Access needs', 'Step-free entry, seating, quiet room, interpreter. Seen by the host only.', 'priv new']] } },
+    cols: { guests: [['Accommodations', 'text', 'Access needs', 'Step-free entry, seating, quiet room, interpreter. Seen by the host only.', 'priv new']] } },
   { to: 'social.gifts', data: ['cpsc_recalls', 'ftc_alerts'],
     team: [{ who: 'Child product safety specialist', says: ['Toy and baby product recalls are common, and secondhand gifts are where recalled items resurface.'], changed: ['Gifts for children are checked against CPSC recalls before you buy, and again if a recall comes out later.'] }],
     rules: [{ when: 'A gift idea or a given gift matches a CPSC recall', then: ['Show the recall and the remedy on the gift', 'Tell the giver, never the recipient\'s family automatically'], to: ['social.gifts', 'finances.shopping'] }] },

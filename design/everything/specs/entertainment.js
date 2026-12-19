@@ -287,7 +287,7 @@ SEY.group({
           cols: [['CreatorOrganizationID', 'ref:Organizations', 'Network or studio', '', 'req list auto=tvmaze'], ['KnownFor', 'text', 'Known for', '', 'list'], ['IsFollowing', 'bool', 'Following', '', 'list']],
           rows: [['PBS', 'Masterpiece Mystery!', 'Yes'], ['BBC', 'British crime dramas', 'Yes']] },
         { id: 'series', name: 'Series', table: 'PersonWorks', from: 'commons', filter: 'Work type = TV Series', view: 'cards', about: 'Shows you\'re watching, want to watch or finished, with the next episode and where to watch.',
-          cols: entW([['NextEpisode', 'calc', 'Next episode', 'Air dates from TVmaze.', 'list'], ['WhereToWatch', 'calc', 'Where to watch', '', 'list'], ['SeriesStatus', 'calc', 'Show status', 'Returning, Ended, Cancelled.', '']]),
+          cols: entW([['NextEpisode', 'calc', 'Next episode', 'Air dates from TVmaze.', 'list'], ['WhereToWatch', 'calc', 'Where to watch', '', 'list'], ['SeriesStatus', 'calc', 'Show status', 'Returning, Ended, Canceled.', '']]),
           rows: [['Only Murders in the Building', 'In Progress', '5', 'S5E4 (watched to E3)', 'Hulu', 'Returning'], ['Slow Horses', 'Want To', '', 'S1E1', 'Apple TV', 'Returning'], ['Death in Paradise', 'In Progress', '4', 'S6E2', 'BritBox; some seasons free on Tubi', 'Returning']] },
         { id: 'episodes', name: 'Episodes', table: 'PersonWorks', from: 'commons', filter: 'Work type = TV Episode', about: 'Episode by episode: up next, watched and airing this week.',
           cols: [['WorkID', 'ref:Works', 'Episode', '', 'req list'], ['Series', 'calc', 'Show', '', 'list'], ['Code', 'calc', 'Season and episode', '', 'list'], ['AirDate', 'calc', 'Airs', '', 'list'], ['Status', 'pick:Want To|In Progress|Completed', 'Watched', '', 'list']],

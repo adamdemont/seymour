@@ -189,7 +189,7 @@ SEY.group({
           cols: [
             ['ExamID', 'ref:Exams', 'Test', '', 'req list auto=exams_list'],
             ['ScheduledAt', 'datetime', 'Date', '', 'list'],
-            ['Status', 'pick:Scheduled|Passed|Failed|Cancelled', 'Status', '', 'list'],
+            ['Status', 'pick:Scheduled|Passed|Failed|Canceled', 'Status', '', 'list'],
             ['Score', 'num', 'Score', '', 'list'],
             ['CreditEarned', 'num', 'College credits earned', 'CLEP, DSST and AP can replace classes.', 'new'],
             ['Accommodations', 'text', 'Accommodations', 'e.g. 50% extra time, separate room.', 'new priv'],

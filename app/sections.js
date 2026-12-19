@@ -2,6 +2,8 @@
 // ones (Weather, Jobs and Products, added December 11, are ones you turn on), the six content sections you can drag into your own order, Settings.
 // Words are in the catalog under frame.section.<id>; `key` is the g-then-letter shortcut.
 
+import { SPEC_MODULES } from './spec/index.js';
+
 /** @typedef {{ id: string, key: string, content?: boolean, v2?: string }} Section */
 
 /** @type {Section[]} */
@@ -93,6 +95,8 @@ export const SECTIONS = [
   { id: 'social', key: 'o', content: true, v2: 'Social' },
   { id: 'podcasts', key: 'p', content: true, v2: 'Podcasts' },
   { id: 'videos', key: 'd', content: true, v2: 'Videos' },
+  // The in-depth design's new modules (app/spec/manifest.js, December 19): one section each, found through the panel and Go anywhere.
+  ...SPEC_MODULES.map((m) => ({ id: m.sid, key: '' })),
   { id: 'settings', key: ',' },
 ];
 export const BY_ID = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
@@ -121,13 +125,15 @@ export function moved(/** @type {string[]} */ order, /** @type {string} */ id, /
  * rest lean on. Off means hidden and quiet; what's in it is kept until you delete it.
  */
 export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', 'vehicles', 'recalls', 'civic', 'updates', 'pets', 'collections', 'garden', 'medical', 'fitness', 'recipes', 'groceries', 'meals', 'budget', 'taxes', 'devices', 'websites', 'gifts', 'notebook', 'books', 'games', 'music', 'trips', 'flights', 'feeds', 'sports', 'places', 'network', 'insurance', 'investments', 'restaurants', 'goals', 'credit', 'freestuff', 'income', 'liabilities', 'nutrition', 'sides', 'snacks', 'beverages', 'dental', 'hygiene', 'mental', 'institutions', 'laws', 'elections', 'knowledge', 'movies', 'radio', 'standup', 'television', 'theater', 'regulations', 'locals', 'heritage', 'attractions', 'fauna', 'flora', 'fungi', 'microbes', 'sources', 'apps', 'systems', ...CONTENT];
+SWITCHABLE.push(...SPEC_MODULES.map((m) => m.sid));
 
 /**
  * Sections that start off and are turned on. None since December 16: every module is on in a
  * new library, as in the prototype Adam approved ("42 of 42 on"); you turn off what you don't use.
  * The synced sections.on list still holds any turned on while this list had them.
  */
-export const OPT_IN = /** @type {string[]} */ ([]);
+export const OPT_IN = /** @type {string[]} */ (SPEC_MODULES.filter((m) => m.sensitive).map((m) => m.sid));
+// The design's sensitive modules (Recovery, Reproductive health, Immigration, Dating; decision F-07) start off: you turn each on yourself.
 
 /** The ids in `ids` that are on, given the synced lists of those switched off and of those turned on. @param {string[]} ids @param {unknown} off @param {unknown} [on] */
 export function onOnly(ids, off, on = []) {
@@ -136,6 +142,7 @@ export function onOnly(ids, off, on = []) {
   return ids.filter((id) => !out.has(id) && (!OPT_IN.includes(id) || turnedOn.has(id)));
 }
 
+const SPEC_IDS = new Set(SPEC_MODULES.map((m) => m.sid));
 /** The section a screen belongs to, for the screens you can switch off; null for the rest. @param {string} screen @param {Record<string, string>} params */
 export function sectionOfScreen(screen, params) {
   if (screen === 'section' || screen === 'item' || screen === 'source') return params.section ?? null;
@@ -216,5 +223,6 @@ export function sectionOfScreen(screen, params) {
   if (screen === 'systems') return 'systems';
   if (screen === 'podcastShows' || screen === 'podcastDownloads') return 'podcasts';
   if (screen === 'eventCalendars') return 'events';
+  if (SPEC_IDS.has(screen)) return screen;
   return null;
 }
