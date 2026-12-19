@@ -131,7 +131,11 @@ export function specModule(M, lists, loaded) {
       // A new row says which tab it's from (a shared table), or starts as the tab shows (a retirement account, a camera's Belongings row).
       before: T.shared || T.sets ? (v, row) => (row ? v : { ...v, ...(T.shared ? { RowTab: `${M.sid}.${T.id}` } : {}), ...(T.sets ?? {}) }) : undefined,
       // A status starts at its first option (Active, Not started, Planned); so does any other choice the form needs.
-      defaults: () => Object.fromEntries(T.fields.filter((f) => f.kind === 'pick' && f.options && table.fields[f.col] && (f.req || /Status$/.test(f.col))).map((f) => [f.col, /** @type {string[]} */ (f.options)[0]])),
+      // A yes-or-no that starts as yes is ticked.
+      defaults: () => ({
+        ...Object.fromEntries(T.fields.filter((f) => f.kind === 'pick' && f.options && table.fields[f.col] && (f.req || /Status$/.test(f.col))).map((f) => [f.col, /** @type {string[]} */ (f.options)[0]])),
+        ...Object.fromEntries(T.fields.filter((f) => f.on && table.fields[f.col]).map((f) => [f.col, 1])),
+      }),
       ...mine.tab,
     };
     tabs.push(tab);

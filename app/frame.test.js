@@ -13837,3 +13837,73 @@ test('In-depth tools (December 19): a 401(k) short of its match says how much mo
   assert.ok(facts.some((x) => /Waiting until 67\s+comes out ahead by about age 78\.7/.test(x)), facts.join(' | '));
   assert.deepEqual(errors, []);
 });
+
+test('In-depth tools (December 19): chores rotate to the next person, and a GEDCOM file becomes a family tree that saves back out', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/household/chores');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  for (const [chore, who] of [['Dishes', 'Alex Sample'], ['Laundry', 'Blair Sample']]) {
+    await page.locator('.fr-head [data-add]').click();
+    const form = page.getByRole('dialog', { name: 'Add a chore' });
+    await form.getByLabel('Chore', { exact: true }).fill(chore);
+    await form.getByLabel(/^Who/).fill(who);
+    await form.getByRole('button', { name: 'Add a chore' }).click();
+    await page.locator('.fr-records__card', { hasText: chore }).waitFor();
+  }
+  await page.locator('.fr-spectools__btn', { hasText: 'Rotate chores' }).click();
+  const rotate = page.getByRole('dialog', { name: 'Rotate chores' });
+  await rotate.getByRole('button', { name: 'Rotate the chores' }).click();
+  await page.locator('.fr-toast', { hasText: 'Rotated 2 chores.' }).waitFor();
+  const chores = /** @type {any[]} */ (await lib('spec.household.chores'));
+  assert.deepEqual(chores.map((c) => [c.Name, c.AssignedPersonIDName]).sort(), [['Dishes', 'Blair Sample'], ['Laundry', 'Alex Sample']]);
+  await rotate.getByRole('button', { name: 'Close' }).click();
+  // A synthetic tree: two partners and their child.
+  await page.goto(page.url().replace(/\/household.*$/, '/familytree'));
+  await page.locator('.fr-spectools__btn', { hasText: 'Import or export a family tree' }).click();
+  const ged = page.getByRole('dialog', { name: 'Import or export a family tree' });
+  await ged.getByLabel('A GEDCOM file (.ged)').setInputFiles({ name: 'tree.ged', mimeType: 'text/plain', buffer: Buffer.from('0 HEAD\n0 @I1@ INDI\n1 NAME Ada /Sample/\n0 @I2@ INDI\n1 NAME Ben /Sample/\n0 @I3@ INDI\n1 NAME Cara /Sample/\n0 @F1@ FAM\n1 HUSB @I2@\n1 WIFE @I1@\n1 CHIL @I3@\n0 TRLR\n') });
+  await ged.getByRole('button', { name: 'Add them to Family tree' }).click();
+  await page.locator('.fr-toast', { hasText: 'Added 3 people and 3 links.' }).waitFor();
+  const links = /** @type {any[]} */ (await lib('spec.familytree.family'));
+  assert.deepEqual(links.map((l) => [l.PersonIDName, l.RelationshipType, l.RelatedPersonIDName]).sort(), [['Ben Sample', 'Spouse', 'Ada Sample'], ['Cara Sample', 'Parent', 'Ada Sample'], ['Cara Sample', 'Parent', 'Ben Sample']]);
+  const [file] = await Promise.all([page.waitForEvent('download'), ged.getByRole('button', { name: 'Save my tree as a GEDCOM file' }).click()]);
+  assert.equal(file.suggestedFilename(), 'family-tree.ged');
+  const text = await (await import('node:fs/promises')).readFile(/** @type {string} */ (await file.path()), 'utf8');
+  assert.match(text, /1 NAME Cara \/Sample\//);
+  assert.equal((text.match(/^1 CHIL /gm) ?? []).length, 1);
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): a SNAP renewal sent is checked on in two weeks, and a denial\'s appeal deadline becomes a task', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/benefits');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  const add = async (/** @type {string} */ program, /** @type {string} */ status) => {
+    await page.locator('.fr-head [data-add]').click();
+    const form = page.getByRole('dialog', { name: 'Add a benefit' });
+    await form.getByLabel(/^For/).fill('Sam Sample');
+    await form.getByLabel(/^Program/).selectOption(program);
+    await form.getByLabel(/^Status/).selectOption(status);
+    await form.getByLabel(/^Renew by/).fill('2027-03-01');
+    await form.getByRole('button', { name: 'Add a benefit' }).click();
+    await form.waitFor({ state: 'hidden' });
+  };
+  await add('SNAP', 'Active');
+  await add('Medicaid', 'Denied');
+  await page.locator('.fr-spectools__btn', { hasText: 'Renewal kit' }).click();
+  const renew = page.getByRole('dialog', { name: 'Renewal kit' });
+  await renew.getByRole('button', { name: 'I sent it today' }).click();
+  await page.locator('.fr-toast', { hasText: 'the case is renewing' }).waitFor();
+  await renew.getByRole('button', { name: 'Close' }).click();
+  await page.locator('.fr-spectools__btn', { hasText: 'Appeal a denial' }).click();
+  const appeal = page.getByRole('dialog', { name: 'Appeal a denial' });
+  const notice = new Date(Date.now() - 5 * 86_400_000).toISOString().slice(0, 10);
+  await appeal.getByLabel('Date on the denial notice').fill(notice);
+  await appeal.getByLabel('Days the notice gives you to appeal').fill('30');
+  await appeal.getByRole('button', { name: 'Save the deadline as a task' }).click();
+  await page.locator('.fr-toast', { hasText: 'the case is appealing' }).waitFor();
+  const cases = /** @type {any[]} */ (await lib('spec.benefits.cases'));
+  assert.deepEqual(cases.map((c) => [c.Program, c.Status]).sort(), [['Medicaid', 'Appealing'], ['SNAP', 'Renewing']]);
+  const tasks = /** @type {any[]} */ (await lib('tasks.export'));
+  assert.match(JSON.stringify(tasks), /Check that SNAP got the renewal/);
+  assert.match(JSON.stringify(tasks), /Appeal the Medicaid decision by/);
+  assert.deepEqual(errors, []);
+});

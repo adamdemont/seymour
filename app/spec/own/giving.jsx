@@ -24,7 +24,7 @@ function Check({ all }) {
         <input id="fr-give-name" class="fr-input" list="fr-give-known" value={name} onInput={(e) => setName(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         <datalist id="fr-give-known">{known.map((k) => <option key={k} value={k} />)}</datalist>
       </div>
-      {close.length > 0 && <p class="fr-hint fr-toolfacts__bad" role="status">{t('frame.giving.lookAlike', { names: close.join(', ') })}</p>}
+      {close.length > 0 && <p class="fr-toolwarn" role="status">{t('frame.giving.lookAlike', { names: close.join(', ') })}</p>}
       <Steps id="giving.check" items={[
         { id: 'irs', text: t('frame.giving.c.irs'), href: help('irs_teos').href, link: help('irs_teos').text },
         { id: 'ein', text: t('frame.giving.c.ein') },

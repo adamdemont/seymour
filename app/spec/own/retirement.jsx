@@ -7,22 +7,10 @@ import { t } from '@core/catalog.js';
 import { useQuery } from '../../library.js';
 import { useWords } from '../../words.js';
 import { Facts, Links, Nothing, Steps, help, usd } from '../Tools.jsx';
+import { benefitAt, fullAgeMonths, parseMatch } from '../tool-math.js';
 
 /** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
 
-/**
- * A match as people write it: "50% up to 6%", "100% of the first 4%", "dollar for dollar up to 5%",
- * "up to 3%". Returns the share matched (1 = dollar for dollar) and the share of pay it stops at.
- * @param {unknown} text
- */
-export function parseMatch(text) {
-  const s = String(text ?? '').toLowerCase();
-  const pcts = [...s.matchAll(/(\d+(?:\.\d+)?)\s*%/g)].map((m) => Number(m[1]));
-  if (!pcts.length) return null;
-  const upTo = pcts[pcts.length - 1];
-  const rate = pcts.length > 1 ? pcts[0] / 100 : 1;
-  return { rate, upTo };
-}
 
 /** @param {ToolProps} p */
 function Match({ all }) {
@@ -70,31 +58,7 @@ function Lost() {
   );
 }
 
-/**
- * Full retirement age (Social Security Administration): 66 for 1943 to 1954, two months more for each
- * year from 1955, and 67 from 1960. In months.
- * @param {number} born
- */
-export function fullAgeMonths(born) {
-  if (born <= 1954) return 66 * 12;
-  if (born >= 1960) return 67 * 12;
-  return 66 * 12 + (born - 1954) * 2;
-}
 
-/**
- * A monthly benefit claimed at an age (in months), from the benefit at full retirement age: 5/9 of 1%
- * less a month for the first 36 months early and 5/12 of 1% for each month before that; 2/3 of 1%
- * more a month after it, up to 70.
- * @param {number} atFull @param {number} age @param {number} full
- */
-export function benefitAt(atFull, age, full) {
-  if (age < full) {
-    const early = full - age;
-    const cut = Math.min(early, 36) * (5 / 9) / 100 + Math.max(early - 36, 0) * (5 / 12) / 100;
-    return atFull * (1 - cut);
-  }
-  return atFull * (1 + (Math.min(age, 70 * 12) - full) * (2 / 3) / 100);
-}
 
 /** @param {ToolProps} p */
 function When({ all }) {

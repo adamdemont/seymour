@@ -1,0 +1,125 @@
+// Family > Household's own code (expert pass, December 19): chores passed along fairly each week,
+// an emergency card from what Health, Pets, Insurance and Contacts already keep, and a sheet for a
+// babysitter or house-sitter. Cards and sheets are words you copy or download: nothing is sent.
+
+import { useState } from 'preact/hooks';
+import { t } from '@core/catalog.js';
+import { library, useQuery } from '../../library.js';
+import { editRecord } from '@db/v2/records.js';
+import { say } from '../../toast.jsx';
+import { Icon } from '../../Icon.jsx';
+import { useWords } from '../../words.js';
+import { Facts, Letter, Nothing } from '../Tools.jsx';
+import { rotated } from '../tool-math.js';
+
+/** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
+
+
+/** @param {ToolProps} p */
+function Rotate({ all }) {
+  useWords('household');
+  const chores = (all.chores ?? []).filter((c) => c.IsActive !== 0);
+  const names = new Map(chores.filter((c) => c.AssignedPersonID).map((c) => [c.AssignedPersonID, c.AssignedPersonIDName]));
+  const people = [...names.keys()].sort((a, b) => String(names.get(a)).localeCompare(String(names.get(b))));
+  if (people.length < 2) return <Nothing text={t('frame.household.rotateFirst')} />;
+  /** @param {any[]} list */
+  const points = (list) => people.map((k) => /** @type {const} */ ([String(names.get(k)), t('frame.household.points', { n: list.filter((c) => c.AssignedPersonID === k).reduce((s, c) => s + (Number(c.Points) || 1), 0) })]));
+  const moves = rotated(chores, people);
+  const after = chores.map((c) => ({ ...c, AssignedPersonID: moves.find((m) => m.key === c.key)?.to ?? c.AssignedPersonID }));
+  const run = async () => {
+    await library.change(moves.flatMap((m) => editRecord('Chores', m.key, { AssignedPersonID: m.to }).changes));
+    say(t('frame.household.rotated', { n: moves.length }));
+  };
+  return (
+    <>
+      <Facts heading={t('frame.household.now')} rows={points(chores)} />
+      <Facts heading={t('frame.household.after')} rows={points(after)} />
+      <p class="fr-hint">{t('frame.household.rotateHint')}</p>
+      <p class="fr-toolletter__actions"><button type="button" class="fr-btn fr-btn--primary" onClick={run}><Icon name="repeat" />{t('frame.household.rotateNow')}</button></p>
+    </>
+  );
+}
+
+/** The emergency card's lines, from what the app already keeps about you (and your pets). */
+function useCard() {
+  const rows = (/** @type {string} */ q) => /** @type {any[]} */ (useQuery(q).result.value ?? []);
+  const conditions = rows('medical.conditions').filter((c) => c.Status !== 'Resolved');
+  const medicines = rows('medical.medicines').filter((m) => m.Status === 'Active');
+  const doctors = rows('medical.doctors');
+  const policies = rows('insurance.policies').filter((p) => p.Status === 'Active' && ['Health', 'Dental', 'Vision'].includes(p.PolicyType));
+  const people = rows('contacts.list').filter((c) => c.relationship === 'Family');
+  const pets = rows('pets.list').filter((p) => !p.DeathDate);
+  const allergies = conditions.filter((c) => c.ConditionType === 'Allergy');
+  const other = conditions.filter((c) => c.ConditionType !== 'Allergy');
+  const list = (/** @type {string} */ h, /** @type {string[]} */ xs) => (xs.length ? [h, ...xs.map((x) => `- ${x}`), ''] : []);
+  return [
+    ...list(t('frame.household.card.allergies'), allergies.map((a) => `${a.Name}${a.Reaction ? `: ${a.Reaction}` : ''}`)),
+    ...list(t('frame.household.card.conditions'), other.map((c) => c.Name)),
+    ...list(t('frame.household.card.medicines'), medicines.map((m) => [m.MedicineName, m.Strength, m.Dosage, m.Frequency].filter(Boolean).join(', '))),
+    ...list(t('frame.household.card.doctors'), doctors.map((d) => [d.PersonName, d.Specialty, d.Phone].filter(Boolean).join(', '))),
+    // The last four of a member number only: never the whole number.
+    ...list(t('frame.household.card.insurance'), policies.map((p) => [p.Provider ?? p.Name, p.PolicyType, p.LastFour ? t('frame.household.card.endsIn', { last: p.LastFour }) : ''].filter(Boolean).join(', '))),
+    ...list(t('frame.household.card.contacts'), people.map((c) => `${c.name} (${c.relationship})`)),
+    ...list(t('frame.household.card.pets'), pets.map((p) => [p.Name, p.Species, p.Breed, p.MicrochipID ? t('frame.household.card.chip') : ''].filter(Boolean).join(', '))),
+  ];
+}
+
+// Whose card, and the card from what the app keeps.
+function Emergency() {
+  useWords('household');
+  const [name, setName] = useState('');
+  const lines = useCard();
+  const text = [t('frame.household.card.title', { name: name || t('frame.household.card.me') }), '', ...lines, t('frame.household.card.call')].join('\n');
+  return (
+    <>
+      <div class="fr-formfield">
+        <label class="fr-label" for="fr-ec-name">{t('frame.household.card.name')}</label>
+        <input id="fr-ec-name" class="fr-input" autoComplete="name" value={name} onInput={(e) => setName(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+      </div>
+      {lines.length === 0 && <Nothing text={t('frame.household.card.empty')} />}
+      <Letter name="emergency-card" label={t('frame.household.card.label')} text={text} />
+    </>
+  );
+}
+
+// A sheet for a sitter: your notes and the emergency card.
+function Sitter() {
+  useWords('household');
+  const lines = useCard();
+  const [f, setF] = useState({ address: '', bedtime: '', rules: '', wifi: '', back: '' });
+  /** @param {keyof typeof f} k */
+  const field = (k) => (
+    <div class="fr-formfield" key={k}>
+      <label class="fr-label" for={`fr-sit-${k}`}>{t(`frame.household.sit.${k}`)}</label>
+      {k === 'rules'
+        ? <textarea id={`fr-sit-${k}`} class="fr-input" rows={3} value={f[k]} onInput={(e) => setF({ ...f, [k]: /** @type {HTMLTextAreaElement} */ (e.currentTarget).value })} />
+        : <input id={`fr-sit-${k}`} class="fr-input" value={f[k]} onInput={(e) => setF({ ...f, [k]: /** @type {HTMLInputElement} */ (e.currentTarget).value })} />}
+    </div>
+  );
+  const text = [
+    t('frame.household.sit.title'), '',
+    f.address && `${t('frame.household.sit.address')}: ${f.address}`,
+    f.back && `${t('frame.household.sit.back')}: ${f.back}`,
+    f.bedtime && `${t('frame.household.sit.bedtime')}: ${f.bedtime}`,
+    f.wifi && `${t('frame.household.sit.wifi')}: ${f.wifi}`,
+    f.rules && `\n${t('frame.household.sit.rules')}:\n${f.rules}`, '',
+    ...lines,
+    t('frame.household.card.call'),
+  ].filter((x) => typeof x === 'string').join('\n').replace(/\n{3,}/g, '\n\n');
+  return (
+    <>
+      {field('address')}{field('back')}{field('bedtime')}{field('wifi')}{field('rules')}
+      <p class="fr-hint">{t('frame.household.sit.never')}</p>
+      <Letter name="sitter-sheet" label={t('frame.household.sit.label')} text={text} />
+    </>
+  );
+}
+
+/** @type {import('../modules.js').OwnCode} */
+export default {
+  tools: {
+    rotate: { Sheet: Rotate, icon: 'repeat', uses: [] },
+    emergency: { Sheet: Emergency, icon: 'id-card', uses: [] },
+    sitter: { Sheet: Sitter, icon: 'house', uses: [] },
+  },
+};

@@ -11,6 +11,13 @@ export const OWN_FILES = {
   operations: () => import('./own/operations.jsx'),
   profile: () => import('./own/profile.jsx'),
   work: () => import('./own/work.jsx'),
+  household: () => import('./own/household.jsx'),
+  parenting: () => import('./own/parenting.jsx'),
+  caregiving: () => import('./own/caregiving.jsx'),
+  familytree: () => import('./own/familytree.jsx'),
   retirement: () => import('./own/retirement.jsx'),
   giving: () => import('./own/giving.jsx'),
+  politics: () => import('./own/politics.jsx'),
+  benefits: () => import('./own/benefits.jsx'),
+  service: () => import('./own/service.jsx'),
 };

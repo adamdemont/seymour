@@ -27,3 +27,8 @@
 .fr-toolform { display: flex; flex-direction: column; gap: 10px; }
 .fr-tooltimer__clock { margin: 0; font-size: 2.4rem; font-weight: 700; letter-spacing: 0.02em; }
 .fr-toolfile { display: flex; flex-direction: column; gap: 6px; }
+.fr-toolbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.fr-toolbtns__group { display: inline-flex; gap: 4px; align-items: stretch; }
+.fr-input--short { width: 5em; }
+.fr-toolwarn { margin: 0; padding: 8px 10px; border-left: 3px solid var(--danger); background: var(--danger-soft); color: var(--ink); }
+
