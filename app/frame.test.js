@@ -806,14 +806,14 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
     // The spine, then Core and the 18 life areas A to Z (the in-depth design, December 19), each with its modules in
     // the design's order. Sensitive modules (Dating, Immigration, Recovery, Reproductive health) start off.
     [
-      'home', 'changed', 'search', 'follow', 'feeds', 'events', 'tasks', 'contacts', 'places', 'files', 'notebook', 'lists', 'clients', 'invoices',
+      'home', 'changed', 'search', 'follow', 'feeds', 'events', 'tasks', 'contacts', 'places', 'organizations', 'files', 'notebook', 'lists', 'clients', 'invoices',
       'inventory', 'operations', 'profile', 'resume', 'network', 'jobs', 'work', 'schools', 'courses', 'knowledge', 'games', 'books', 'movies', 'music',
       'podcasts', 'radio', 'sports', 'standup', 'television', 'theater', 'household', 'parenting', 'caregiving', 'familytree', 'pets', 'budget', 'bills',
-      'products', 'income', 'liabilities', 'insurance', 'investments', 'taxes', 'freestuff', 'giving', 'restaurants', 'groceries', 'nutrition', 'meals',
+      'products', 'income', 'liabilities', 'insurance', 'investments', 'retirement', 'taxes', 'freestuff', 'giving', 'restaurants', 'groceries', 'nutrition', 'meals',
       'beverages', 'civic', 'institutions', 'politics', 'elections', 'laws', 'benefits', 'service', 'medical', 'dental', 'vision', 'fitness', 'mental',
       'access', 'hygiene', 'crafts', 'collections', 'photography', 'creative', 'homes', 'upkeep', 'utilities', 'belongings', 'vehicles', 'wardrobe', 'mail',
       'moving', 'househunting', 'documents', 'matters', 'contracts', 'estate', 'trips', 'transit', 'weather', 'locals', 'regulations', 'heritage',
-      'attractions', 'fauna', 'flora', 'fungi', 'outdoors', 'goals', 'habits', 'journal', 'memories', 'preparedness', 'scams', 'friends', 'gatherings',
+      'attractions', 'fauna', 'flora', 'fungi', 'outdoors', 'goals', 'habits', 'journal', 'memories', 'preparedness', 'scams', 'neighborhood', 'friends', 'gatherings',
       'gifts', 'devices', 'systems', 'apps', 'security', 'digitallife', 'modules', 'settings']);
   assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
     ['CORE', 'BUSINESS', 'CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FAMILY', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'HOBBIES', 'HOME', 'LEGAL', 'LOCAL', 'NATURE', 'PRODUCTIVITY', 'SAFETY', 'SOCIAL', 'TECHNOLOGY']);
@@ -926,15 +926,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 106 of 110 on (the four sensitive ones start off), All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 109 of 113 on (the four sensitive ones start off), All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^106 of 110 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 110);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^109 of 113 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 113);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Inbox"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Inbox', 'Recovery', 'Reproductive health', 'Immigration', 'Dating']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^105 of 110 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^108 of 113 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Inbox"))').getByRole('switch').check();
@@ -13675,7 +13675,11 @@ for (const M of DESIGN_MODULES) test(`In-depth modules (December 19): ${M.key}, 
       else if (type === 'url') await el.fill('https://example.com/walk');
       else if (mode === 'decimal') await el.fill('12.50');
       else if (mode === 'numeric') await el.fill('2026');
-      else await el.fill(`Walk ${T.id}`);
+      else {
+        // A name picked from a list (the contract an obligation belongs to): the row added on an earlier tab.
+        const picks = await el.evaluate((e) => [...(/** @type {HTMLInputElement} */ (e).list?.options ?? [])].map((o) => o.value).filter(Boolean));
+        await el.fill(picks[0] ?? `Walk ${T.id}`);
+      }
     }
     if (waits) { await form.getByRole('button', { name: /^Close/ }).first().click(); await form.waitFor({ state: 'hidden' }); continue; }
     await form.getByRole('button', { name: add }).click();
@@ -13805,5 +13809,31 @@ test('In-depth tools (December 19): a stopped timer becomes billable time, and a
   assert.equal(file.suggestedFilename(), 'INV-0001.html');
   const inv = /** @type {any[]} */ (await lib('spec.invoices.invoices'));
   assert.deepEqual(inv.map((r) => [r.InvoiceNumber, r.Total, r.Status]), [['INV-0001', 120, 'Draft']]);
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): a 401(k) short of its match says how much more to put in, and Social Security by claiming age follows the SSA rules', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/retirement');
+  await page.locator('.fr-head [data-add]').click();
+  const form = page.getByRole('dialog', { name: 'Add a retirement account' });
+  await form.getByLabel('Plan', { exact: true }).fill('Acme 401(k)');
+  await form.getByLabel(/^Employer match/).fill('50% up to 6%');
+  await form.getByLabel(/^I put in/).fill('4');
+  await form.getByRole('button', { name: 'Add a retirement account' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Acme 401(k)' }).waitFor();
+  await page.locator('.fr-spectools__btn', { hasText: 'Am I getting the full match?' }).click();
+  const match = page.getByRole('dialog', { name: 'Am I getting the full match?' });
+  await match.getByText('No: raise it to 6% for 1% of your pay more from your employer').waitFor();
+  await match.getByRole('button', { name: 'Close' }).click();
+  // Born in 1960 (full retirement age 67) with $2,000 a month at 67: 70% at 62, 124% at 70.
+  await page.locator('.fr-spectools__btn', { hasText: 'When to claim Social Security' }).click();
+  const when = page.getByRole('dialog', { name: 'When to claim Social Security' });
+  await when.getByLabel('Year you were born').fill('1960');
+  await when.getByLabel('Monthly benefit at full retirement age').fill('2000');
+  await when.getByText('Your full retirement age: 67').waitFor();
+  const facts = await when.locator('.fr-toolfacts__list div').allInnerTexts();
+  assert.ok(facts.some((x) => /Claim at 62\s+\$1,400 a month/.test(x)), facts.join(' | '));
+  assert.ok(facts.some((x) => /Claim at 70\s+\$2,480 a month/.test(x)), facts.join(' | '));
+  assert.ok(facts.some((x) => /Waiting until 67\s+comes out ahead by about age 78\.7/.test(x)), facts.join(' | '));
   assert.deepEqual(errors, []);
 });

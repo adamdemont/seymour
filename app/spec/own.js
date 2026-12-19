@@ -9,4 +9,8 @@ export const OWN_FILES = {
   invoices: () => import('./own/invoices.jsx'),
   inventory: () => import('./own/inventory.jsx'),
   operations: () => import('./own/operations.jsx'),
+  profile: () => import('./own/profile.jsx'),
+  work: () => import('./own/work.jsx'),
+  retirement: () => import('./own/retirement.jsx'),
+  giving: () => import('./own/giving.jsx'),
 };

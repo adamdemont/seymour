@@ -644,8 +644,8 @@ export const SPEC_QUERIES = {
     tables: ["PersonEstablishments","People","Establishments"], bind: () => [], shape: 'rows',
   },
   "spec.vision.exams": {
-    sql: "SELECT x.Key AS key, x.AppointmentType, x.ScheduledAt, (SELECT r.Key FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorIDName, x.Status, x.IsRxCopyReceived, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName FROM Appointments x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.vision.exams' ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["Appointments","Doctors","People"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, x.AppointmentType, x.ScheduledAt, (SELECT r.Key FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorIDName, x.Status, x.IsRxCopyReceived FROM Appointments x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.vision.exams' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["Appointments","Doctors"], bind: () => [], shape: 'rows',
   },
   "spec.vision.rx": {
     sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.PrescriptionType, (SELECT r.Key FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorIDName, x.ExamDate, x.RightEye, x.LeftEye, x.PupillaryDistanceMm, x.ExpirationDate FROM VisionPrescriptions x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
@@ -676,8 +676,8 @@ export const SPEC_QUERIES = {
     tables: ["PersonMedications","Medications"], bind: () => [], shape: 'rows',
   },
   "spec.reproductive.screenings": {
-    sql: "SELECT x.Key AS key, x.ScheduledAt, x.Reason, x.Status, x.AppointmentType, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName FROM Appointments x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.reproductive.screenings' ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["Appointments","People"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, x.ScheduledAt, x.Reason, x.Status, x.AppointmentType FROM Appointments x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.reproductive.screenings' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["Appointments"], bind: () => [], shape: 'rows',
   },
   "spec.access.needs": {
     sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Area, x.Accommodation, x.AppliesTo FROM AccessNeeds x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",

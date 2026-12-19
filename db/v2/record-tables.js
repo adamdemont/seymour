@@ -475,5 +475,7 @@ for (const [name, spec] of Object.entries(SPEC_TABLES)) TABLES[name] ??= spec;
 for (const [name, spec] of Object.entries(SPEC_APP_TABLES)) {
   const mine = TABLES[name];
   if (!mine) TABLES[name] = spec;
-  else for (const [col, f] of Object.entries(spec.fields)) mine.fields[col] ??= f;
+  // A column the design's tab needs is required in that tab's form only: the app's own screens for the
+  // table don't write it (Schools has no PersonID; the design's kids' schools do).
+  else for (const [col, f] of Object.entries(spec.fields)) mine.fields[col] ??= f.required ? { ...f, required: false } : f;
 }
