@@ -89,6 +89,7 @@ export function specModule(M, lists) {
         }
       }
       if (f.kind === 'long') ff.wide = true;
+      if (f.addOnly) ff.addOnly = true;
       if (f.kind === 'place' && f.place && table.fields[f.place]) ff.place = f.place;
       const fills = fillsFor(f, T.fields, { socOf });
       if (fills) ff.fills = fills;
@@ -125,7 +126,8 @@ export function specModule(M, lists) {
       },
       // Pages worth opening for what the form says so far (a state's jobs, a job title's pay): app/spec/form-rules.js.
       formLinks: (v) => linksFor(M.group, T.fields, v, { socOf, label: (list, value) => lists.get(list)?.find((c) => c[0] === value)?.[1] ?? null }).map((l) => ({ href: l.href, text: t(l.word, l.vars) })),
-      before: T.shared ? (v, row) => (row ? v : { ...v, RowTab: `${M.sid}.${T.id}` }) : undefined,
+      // A new row says which tab it's from (a shared table), or starts as the tab shows (a retirement account, a camera's Belongings row).
+      before: T.shared || T.sets ? (v, row) => (row ? v : { ...v, ...(T.shared ? { RowTab: `${M.sid}.${T.id}` } : {}), ...(T.sets ?? {}) }) : undefined,
       // A status starts at its first option (Active, Not started, Planned); so does any other choice the form needs.
       defaults: () => Object.fromEntries(T.fields.filter((f) => f.kind === 'pick' && f.options && table.fields[f.col] && (f.req || /Status$/.test(f.col))).map((f) => [f.col, /** @type {string[]} */ (f.options)[0]])),
       ...mine.tab,

@@ -173,7 +173,7 @@ App-specific, this device only: DeviceSettings, Conflicts, the Sync tables, Appl
 UndoRows, Imports, EventDates, ItemOutLinks, EpisodePeople, ThreadPosts, OfflineCopies, TitleCache, Requests and
 the search indexes.
 
-## The in-depth design's tables (December 19, commons 1.27.0)
+## The in-depth design's tables (December 19, commons 1.28.0)
 
 `scripts/spec-app.mjs` builds the 84 tables of the design's new modules in commons' own shape. Its source is
 `design/everything/commons/shapes.json`, a snapshot of commons' definitions made by `node scripts/commons-shapes.mjs`
@@ -188,8 +188,8 @@ the search indexes.
 - Required: what the form requires. A column commons requires that a person can't always fill in (the person a
   row is about, since one library is one person's) is optional here.
 - Seymour's own: `design/everything/commons/seymour-own.json` lists what Seymour keeps beyond commons: four columns
-  (Attachments.PersonID, PersonOccupations.JobTitleID, Events.ElectionID, DNATests.Name), two Attachments document
-  types (Photo, Letter) and two whole-number fixes. Religious options are left out (genealogy's "Church Record").
+  (Attachments.PersonID, PersonOccupations.JobTitleID, Events.ElectionID, DNATests.Name) and two whole-number
+  fixes. (Attachments' Photo and Letter document types were Seymour's own until commons 1.28.0 added them.) Religious options are left out (genealogy's "Church Record").
 - Words: commons stores "Cancelled"; Seymour stores the same value and shows "Canceled".
 
 ## Missing from commons

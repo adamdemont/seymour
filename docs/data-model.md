@@ -867,6 +867,7 @@ Each new module of the design (design/everything/specs) keeps its rows in tables
 `scripts/spec-app.mjs`. Every one has Key, RowTab (the tab a row was added from, when tables are shared), TrashedAt,
 CreatedAt and UpdatedAt.
 
+- Organizations (Core): no new tables.
 - Files (Core): `Attachments` (Every file in one place with type, person, date and what it's attached to; text in scans is searchable (read on the device)).
 - Clients and time (Business): `Clients` (Each client with contact, payment terms and status); `BillableTime` (Hours worked per client with a timer; unbilled time rolls into the next invoice); `ServiceRates` (Your hourly, flat and per-unit rates).
 - Invoices (Business): `Invoices` (Each invoice from draft to paid); `Estimates` (Quotes that become invoices when accepted); `InvoicePayments` (Money received against invoices; links to the deposit in Banking).
@@ -878,6 +879,7 @@ CreatedAt and UpdatedAt.
 - Parenting (Family): `Pregnancies` (Due date, week by week, visits and tests on the usual timeline, and the hospital bag list); `ChildMilestones` (Firsts and CDC developmental milestones by age, with a note to bring to the doctor); `ChildCareProviders` (Daycare, preschool, sitters and camps: license, hours, cost, who may pick up).
 - Caregiving (Family): `CareLogs` (Visits, symptoms, calls with doctors and what was decided, shared with other caregivers); `CalendarEvents` (Appointments, visits and who covers which day).
 - Family tree (Family): `PersonRelationships` (Your family tree: people, how they're related, life events and the sources that prove them. Import or export GEDCOM); `GenealogySources` (Census pages, certificates, obituaries and records behind your family tree); `FamilyTrees` (One or more trees; living people stay private); `DNAMatches` (Matches you choose to record from your DNA test site (never raw DNA files), with shared centimorgans).
+- Retirement (Finances): no new tables.
 - Giving (Finances): `Donations` (Each gift with charity, amount, method, receipt and whether it's tax-deductible); `VolunteerShifts` (Hours volunteered (miles driven for charity are deductible; time is not)).
 - Politics (Government): `Events` (Upcoming and past debates for races on your ballot, with where to watch and full transcripts); `Ideologies` (Political ideologies explained neutrally, with their history and parties that identify with them); `PoliticalParties` (Parties with ballot access in your state, their platforms (linked, not summarized by Seymour) and how to contact them).
 - Benefits (Government): `BenefitCases` (Each program with case number (last four), office, caseworker, amount and renewal date).
@@ -907,11 +909,66 @@ CreatedAt and UpdatedAt.
 - Memories (Productivity): `MediaFiles` (Photos and videos from your libraries (read on the device from a folder or an export), with people and places); `MediaAlbums` (Albums by event, year or person; shareable as a file).
 - Preparedness (Safety): `EmergencyPlans` (Meeting places, an out-of-area contact, evacuation routes, and who picks up kids and pets).
 - Scams (Safety): `ScamChecks` (Paste a message, email or describe a call; Seymour checks it against the warning signs on the device and says what to do).
+- Neighborhood (Safety): no new tables.
 - Friends (Social): no new tables.
 - Dating (Social): `Dates` (Who, where and when, with a safety check-in sent to a friend you choose).
 - Gatherings (Social): `GatheringGuests` (Invitations, RSVPs, plus-ones, dietary needs and what they're bringing).
 - Security and privacy (Technology): no new tables.
 - Digital life (Technology): `DataExports` (When you last downloaded your data from Google, Apple, Meta, Microsoft, Amazon and others, and where the file is); `ScreenTime` (Weekly screen time you type or import from your phone's report, with your own targets).
 - Names the new tables point at, kept for picking: `DNATests`, `ITServices`, `PersonEstablishments`, `VolunteerOpportunities`.
+
+### Tabs on the app's own tables
+
+Some tabs of the design keep their rows in a table the app already had (`APP_TABS` in
+`scripts/spec-app-map.js`). Columns the tab needs that the table lacked are added to it (marked `-- spec column`
+in db/v2/schema.sql, never required); a tab that shares the table with other tabs sets RowTab, or a value such
+as AccountType, on the rows it adds and shows only those.
+
+- `business.invoices.expenses`: `Transactions`, rows with RowTab business.invoices.expenses, Status Pending; adds `ScheduleCLine`.
+- `business.operations.insurance`: `InsurancePolicies`, rows with RowTab business.operations.insurance, Status Active.
+- `career.profile.certifications`: `PersonCertifications`, rows with RowTab career.profile.certifications; adds `CEHoursRequired`.
+- `career.profile.experience`: `PersonOrganizations`, every row; adds `PlaceName`, `JobTitleID`, `MilitaryBranch`, `MilitaryCode`, `HoursPerWeek`, `FederalSeries`, `FederalGrade`, `EndingPay`, `PayPeriod`, `MayContactSupervisor`.
+- `career.profile.licenses`: `PersonCertifications`, rows with RowTab career.profile.licenses; adds `JurisdictionPlaceKey`, `JurisdictionName`, `CEHoursRequired`, `RenewalFee`.
+- `career.profile.skills`: `PersonSkills`, every row; adds `LastUsedYear`.
+- `career.work.oneonones`: `Notes`, rows with RowTab career.work.oneonones, Format Plain Text; adds `MeetingDate`.
+- `career.work.wins`: `Achievements`, rows with RowTab career.work.wins.
+- `core.organizations.all`: `Organizations`, every row.
+- `family.parenting.activities`: `PersonEducation`, rows with RowTab family.parenting.activities; adds `GradeLevel`, `SupportPlan`, `TeacherPersonID`.
+- `family.parenting.checkups`: `Appointments`, rows with AppointmentType Checkup, RowTab family.parenting.checkups; adds `VisitAge`.
+- `finances.giving.charities`: `Organizations`, rows with OrganizationType Nonprofit.
+- `finances.retirement.pensions`: `IncomeSources`, rows with IncomeType Pension; adds `PayerOrganizationID`.
+- `finances.retirement.retirement`: `Accounts`, rows with AccountType Retirement; adds `RetirementPlanType`, `ContributionPercent`, `EmployerMatch`, `VestedDate`, `MonthlyBenefitEstimate`, `Beneficiaries`, `BeneficiariesCheckedDate`.
+- `finances.retirement.ssa`: `IncomeSources`, rows with IncomeType Benefits.
+- `government.benefits.papers`: `Tasks`, rows with RowTab government.benefits.papers.
+- `government.politics.policies`: `Interests`, rows with RowTab government.politics.policies; adds `ExplainerURL`, `CostEstimateURL`, `MyView`.
+- `government.politics.rights`: `Rights`, every row; adds `PlaceKey`, `WhereToComplainURL`, `CheckedDate`.
+- `health.access.equipment`: `Belongings`, rows with RowTab health.access.equipment.
+- `health.access.requests`: `Tasks`, rows with RowTab health.access.requests; adds `RelatedOrganizationID`.
+- `health.recovery.meetings`: `CommunityGroups`, rows with GroupType Support group; adds `MeetingSchedule`.
+- `health.reproductive.contraception`: `PersonMedications`, rows with RowTab health.reproductive.contraception, Status Active.
+- `health.reproductive.screenings`: `Appointments`, rows with RowTab health.reproductive.screenings.
+- `health.vision.aids`: `Belongings`, rows with RowTab health.vision.aids.
+- `health.vision.exams`: `Appointments`, rows with RowTab health.vision.exams; adds `IsRxCopyReceived`.
+- `hobbies.creative.works`: `Works`, rows with RowTab hobbies.creative.works; adds `CreativeStatus`, `WordCount`, `FileURL`.
+- `hobbies.photography.gear`: `Belongings`, rows with RowTab hobbies.photography.gear.
+- `home.belongings.items`: `Belongings`, every row; adds `RoomID`.
+- `home.homes.homes`: `Homes`, every row; adds `PlaceName`, `LandlordPersonID`.
+- `home.moving.movers`: `LocalServices`, rows with ServiceType Mover, RowTab home.moving.movers; adds `USDOTNumber`, `QuoteAmount`, `QuoteType`.
+- `home.upkeep.appliances`: `Appliances`, every row.
+- `home.upkeep.log`: `MaintenanceLogs`, every row.
+- `home.upkeep.upkeep`: `MaintenanceSchedules`, every row.
+- `home.wardrobe.closet`: `Belongings`, rows with Category Clothing; adds `ClothingType`, `Seasons`, `Color`, `Size`, `LastWornDate`.
+- `legal.estate.digital`: `OnlineAccounts`, rows with Status Active; adds `LegacySetting`, `LegacyWish`, `LegacyPersonID`.
+- `nature.outdoors.gear`: `Belongings`, rows with RowTab nature.outdoors.gear.
+- `nature.outdoors.plans`: `Trips`, rows with RowTab nature.outdoors.plans, Status Planning; adds `EmergencyPersonID`.
+- `safety.neighborhood.checklist`: `Tasks`, rows with RowTab safety.neighborhood.checklist.
+- `safety.preparedness.alarms`: `Belongings`, rows with RowTab safety.preparedness.alarms; adds `RoomID`, `LastTestedDate`, `ManufacturedDate`.
+- `safety.preparedness.kits`: `PantryItems`, rows with RowTab safety.preparedness.kits; adds `KitName`.
+- `safety.preparedness.prepare`: `PantryItems`, rows with RowTab safety.preparedness.prepare; adds `KeptAt`, `ForHazards`, `IsReady`.
+- `safety.scams.recovery`: `Tasks`, rows with RowTab safety.scams.recovery; adds `Reference`, `DoneDate`.
+- `social.friends.circles`: `Contacts`, rows with Relationship Friend; adds `Circles`, `WhatsNew`.
+- `social.gatherings.timeline`: `Tasks`, rows with RowTab social.gatherings.timeline.
+- `technology.digitallife.social`: `OnlineAccounts`, rows with RowTab technology.digitallife.social; adds `PrivacyCheckedDate`.
+- `technology.security.accounts`: `OnlineAccounts`, every row.
 
 <!-- END spec tables -->

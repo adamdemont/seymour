@@ -18,7 +18,7 @@ export default {
   "frame.digitallife.f.Status": "Status",
   "frame.digitallife.o.Status.Active": "Active",
   "frame.digitallife.o.Status.Closed": "Closed",
-  "frame.digitallife.f.PrivacyChecked": "Privacy checked",
+  "frame.digitallife.f.PrivacyCheckedDate": "Privacy checked",
   "frame.digitallife.tab.social": "Social accounts",
   "frame.digitallife.add.social": "Add a social account",
   "frame.digitallife.edit.social": "Change this social account",

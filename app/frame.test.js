@@ -13708,7 +13708,9 @@ for (const M of DESIGN_MODULES) test(`In-depth modules (December 19): ${M.key}, 
     const now = page.locator('.fr-records__card').first();
     await now.getByRole('button', { name: 'Delete' }).click();
     await now.locator('.fr-confirm .fr-btn--danger').click();
-    await page.waitForFunction(async ([q, n]) => (await /** @type {any} */ (window).seymour.library.query(q)).length === n, /** @type {const} */ ([T.query, T.before]));
+    // Gone from the tab (the failure names the tab and what's left).
+    await page.waitForFunction(async ([q, n]) => (await /** @type {any} */ (window).seymour.library.query(q)).length === n, /** @type {const} */ ([T.query, T.before]), { timeout: 15_000 }).catch(() => {});
+    assert.equal(/** @type {any[]} */ (await lib(T.query)).length, T.before, `${M.sid} ${T.id}: deleted (${await page.locator('.fr-records__card').count()} cards, ${(await page.locator('.fr-toast').allInnerTexts()).join(' | ')})`);
   }
   assert.deepEqual(errors, []);
 });

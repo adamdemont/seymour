@@ -154,7 +154,81 @@ export const COMMONS_NAMES = {
   DataExports: { HowURL: 'HowToURL' },
   ScreenTime: { WeekOf: 'WeekStartDate', Target: 'TargetHours' },
   DNATests: { Name: 'Company' },
+  // The app's own tables (commons 1.27.0's names for the design's columns; Tasks is Seymour's own shape).
+  People: { WillingToRelocate: 'IsWillingToRelocate', EarliestStart: 'EarliestStartDate' },
+  PersonOrganizations: { Series: 'FederalSeries', Grade: 'FederalGrade' },
+  PersonSkills: { LastUsed: 'LastUsedYear' },
+  PersonCertifications: { Jurisdiction: 'JurisdictionPlaceKey' },
+  Accounts: { PlanType: 'RetirementPlanType', MyContributionPct: 'ContributionPercent', VestedOn: 'VestedDate', MonthlyEstimate: 'MonthlyBenefitEstimate', BeneficiariesChecked: 'BeneficiariesCheckedDate' },
+  Appointments: { RxCopyReceived: 'IsRxCopyReceived' },
+  Belongings: { Season: 'Seasons', MadeOn: 'ManufacturedDate', SerialLastFour: 'SerialNumber' },
+  Contacts: { Circle: 'Circles' },
+  OnlineAccounts: { Wish: 'LegacyWish', PrivacyChecked: 'PrivacyCheckedDate' },
+  Interests: { Explainer: 'ExplainerURL', CostEstimates: 'CostEstimateURL' },
+  Rights: { WhereToComplain: 'WhereToComplainURL' },
+  MedicalConditions: { ServiceConnected: 'IsServiceConnected' },
+  PantryItems: { ForHazard: 'ForHazards' },
+  Homes: { Landlord: 'LandlordPersonID' },
+  LocalServices: { UsdotNumber: 'USDOTNumber' },
+  Tasks: { Name: 'Title', DueDate: 'DueAt' },
 };
 
 /** Commons columns kept in the table (for imports and other apps) but not shown in a form: bookkeeping a person doesn't type. */
 export const COMMONS_HIDDEN = /^(EntityType|EntityID|EntityKey|Checksum|SizeBytes|MimeType|ExternalID|WikidataID|SortOrder|Width|Height|VideoCodec|AudioCodec|Resolution|CameraMake|CameraModel|Latitude|Longitude|AddedAt|RecurrenceRule)$/;
+
+/**
+ * The design's tabs that keep their rows in a table the app has already, and which of its rows each
+ * shows (scripts/spec-app.mjs). where: 'tab' keeps the tab's own rows (a RowTab column, added where
+ * the table has none: the tasks of a scam recovery are Tasks, shown in Tasks too); an object keeps the
+ * rows with those values and starts new rows with them (retirement accounts are Accounts of type
+ * Retirement); none shows every row (Organizations). options: the choices a column without a check
+ * offers (Tasks' statuses). A tab left out here waits for its module's pass (design/everything/app-gaps.json).
+ */
+export const APP_TABS = {
+  'core.organizations.all': {},
+  'business.invoices.expenses': { where: 'tab' },
+  'business.operations.insurance': { where: 'tab' },
+  'career.profile.experience': {},
+  'career.profile.skills': {},
+  'career.profile.licenses': { where: 'tab' },
+  'career.profile.certifications': { where: 'tab' },
+  'career.work.wins': { where: 'tab' },
+  'career.work.oneonones': { where: 'tab' },
+  'family.parenting.checkups': { where: 'tab', sets: { AppointmentType: 'Checkup' } },
+  'family.parenting.activities': { where: 'tab' },
+  'finances.retirement.retirement': { where: { AccountType: 'Retirement' } },
+  'finances.retirement.ssa': { where: { IncomeType: 'Benefits' } },
+  'finances.retirement.pensions': { where: { IncomeType: 'Pension' } },
+  'finances.giving.charities': { where: { OrganizationType: 'Nonprofit' } },
+  'government.politics.policies': { where: 'tab' },
+  'government.politics.rights': {},
+  'government.benefits.papers': { where: 'tab', options: { Status: ['Open', 'Doing', 'Waiting', 'Done'] } },
+  'health.vision.exams': { where: 'tab' },
+  'health.vision.aids': { where: 'tab' },
+  'health.recovery.meetings': { where: { GroupType: 'Support group' } },
+  'health.reproductive.contraception': { where: 'tab' },
+  'health.reproductive.screenings': { where: 'tab' },
+  'health.access.equipment': { where: 'tab' },
+  'health.access.requests': { where: 'tab', options: { Status: ['Open', 'Doing', 'Waiting', 'Done'] } },
+  'hobbies.photography.gear': { where: 'tab' },
+  'hobbies.creative.works': { where: 'tab' },
+  'home.homes.homes': {},
+  'home.upkeep.upkeep': {},
+  'home.upkeep.log': {},
+  'home.upkeep.appliances': {},
+  'home.belongings.items': {},
+  'home.wardrobe.closet': { where: { Category: 'Clothing' } },
+  'home.moving.movers': { where: 'tab', sets: { ServiceType: 'Mover' } },
+  'legal.estate.digital': {},
+  'nature.outdoors.plans': { where: 'tab' },
+  'nature.outdoors.gear': { where: 'tab' },
+  'safety.preparedness.kits': { where: 'tab' },
+  'safety.preparedness.alarms': { where: 'tab' },
+  'safety.preparedness.prepare': { where: 'tab' },
+  'safety.scams.recovery': { where: 'tab', options: { Status: ['Open', 'Doing', 'Waiting', 'Done'] } },
+  'safety.neighborhood.checklist': { where: 'tab', options: { Status: ['Open', 'Done'] } },
+  'social.friends.circles': { sets: { Relationship: 'Friend' } },
+  'social.gatherings.timeline': { where: 'tab', options: { Status: ['Open', 'Doing', 'Waiting', 'Done'] } },
+  'technology.security.accounts': {},
+  'technology.digitallife.social': { where: 'tab' },
+};

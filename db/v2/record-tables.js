@@ -3,7 +3,7 @@
 // writes (a device's own, a link sync keeps) isn't listed, so it can't be written by mistake.
 
 import { F } from './record-fields.js';
-import { SPEC_TABLES } from './spec-tables.js';
+import { SPEC_TABLES, SPEC_APP_TABLES } from './spec-tables.js';
 
 const { T, L, C, D, DT, P, W, N, M, B, U, R } = F;
 
@@ -470,3 +470,10 @@ export const TABLES = {
 
 // The in-depth design's new tables (db/v2/spec-tables.js, written by scripts/spec-app.mjs). A hand-written entry wins.
 for (const [name, spec] of Object.entries(SPEC_TABLES)) TABLES[name] ??= spec;
+// The design's tabs on the app's own tables (Belongings for camera gear, Accounts for retirement): the
+// fields they write that a hand-written entry lacks, or the whole entry for a table it doesn't list.
+for (const [name, spec] of Object.entries(SPEC_APP_TABLES)) {
+  const mine = TABLES[name];
+  if (!mine) TABLES[name] = spec;
+  else for (const [col, f] of Object.entries(spec.fields)) mine.fields[col] ??= f;
+}

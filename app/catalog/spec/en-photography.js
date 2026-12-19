@@ -6,7 +6,7 @@ export default {
   "frame.photography.f.Name": "Item",
   "frame.photography.f.BrandID": "Brand",
   "frame.photography.f.PurchasePrice": "Paid",
-  "frame.photography.f.SerialLastFour": "Serial (last 4)",
+  "frame.photography.f.SerialNumber": "Serial (last 4)",
   "frame.photography.tab.gear": "Gear",
   "frame.photography.add.gear": "Add a piece of gear",
   "frame.photography.edit.gear": "Change this piece of gear",

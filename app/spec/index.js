@@ -6,6 +6,7 @@
 
 /** @type {SpecEntry[]} */
 export const SPEC_MODULES = [
+  {"sid":"organizations","key":"core.organizations","group":"core","icon":"building-2","tables":["Organizations","Interactions"]},
   {"sid":"files","key":"core.files","group":"core","icon":"folder-lock","tables":["Attachments"]},
   {"sid":"clients","key":"business.clients","group":"business","icon":"users-round","tables":["Clients","BillableTime","ServiceRates"]},
   {"sid":"invoices","key":"business.invoices","group":"business","icon":"receipt","tables":["Invoices","Estimates","InvoicePayments","Transactions"]},
@@ -17,6 +18,7 @@ export const SPEC_MODULES = [
   {"sid":"parenting","key":"family.parenting","group":"family","icon":"baby","tables":["Pregnancies","People","Appointments","ChildMilestones","ChildCareProviders","PersonEducation"]},
   {"sid":"caregiving","key":"family.caregiving","group":"family","icon":"hand-heart","tables":["People","CareLogs","CalendarEvents"]},
   {"sid":"familytree","key":"family.familytree","group":"family","icon":"git-fork","tables":["PersonRelationships","GenealogySources","FamilyTrees","DNAMatches"]},
+  {"sid":"retirement","key":"finances.retirement","group":"finances","icon":"sunset","tables":["Accounts","IncomeSources"]},
   {"sid":"giving","key":"finances.giving","group":"finances","icon":"hand-coins","tables":["Donations","Organizations","VolunteerShifts"]},
   {"sid":"politics","key":"government.politics","group":"government","icon":"scale","tables":["Events","Ideologies","PoliticalParties","Interests","Rights"]},
   {"sid":"benefits","key":"government.benefits","group":"government","icon":"hand-helping","tables":["BenefitCases","Tasks"]},
@@ -46,6 +48,7 @@ export const SPEC_MODULES = [
   {"sid":"memories","key":"personal.memories","group":"personal","icon":"images","tables":["MediaFiles","MediaAlbums","Attachments"]},
   {"sid":"preparedness","key":"safety.preparedness","group":"safety","icon":"life-buoy","tables":["EmergencyPlans","PantryItems","Belongings"]},
   {"sid":"scams","key":"safety.scams","group":"safety","icon":"badge-alert","tables":["ScamChecks","Tasks","Posts"]},
+  {"sid":"neighborhood","key":"safety.neighborhood","group":"safety","icon":"map-pinned","tables":["SavedPlaces","Tasks"]},
   {"sid":"friends","key":"social.friends","group":"social","icon":"smile","tables":["Contacts","CalendarEvents"]},
   {"sid":"dating","key":"social.dating","group":"social","icon":"heart","tables":["Dates","ListItems"],"sensitive":"locked"},
   {"sid":"gatherings","key":"social.gatherings","group":"social","icon":"party-popper","tables":["Events","GatheringGuests","Tasks"]},

@@ -415,3 +415,87 @@ export const SPEC_SYNC = {
 
 /** The new tables in the order sync sends them: a table before the tables that point at it. */
 export const SPEC_SYNC_ORDER = ["AccessNeeds","AllowanceLedger","Attachments","Beneficiaries","BenefitCases","Clients","ServiceRates","BillableTime","BusinessRegistrations","CalendarEvents","CareLogs","ChildCareProviders","ChildMilestones","Rooms","Chores","Contracts","ContractObligations","CraftProjects","CreativeSubmissions","CycleLog","DNATests","DNAMatches","DataExports","Dates","Donations","EmergencyPlans","EstateDocuments","Estimates","Events","FamilyTrees","GatheringGuests","GenealogySources","Habits","HabitChallenges","HabitCheckIns","HomeProjects","HomeSearches","ITServices","Ideologies","ImmigrationCases","InventoryItems","Invoices","InvoicePayments","ItemSales","Leases","LegalMatters","LegalMatterDocuments","MailItems","MatterDeadlines","MediaFiles","MediaAlbums","UtilityAccounts","MeterReadings","MilitaryService","MoodLog","MovingBoxes","OptOuts","Outfits","Outings","PersonEstablishments","PersonLanguages","PersonOccupations","PersonRelationships","PersonSizes","PoliticalParties","PracticeSessions","Pregnancies","PropertyListings","SavedRoutes","ScamChecks","ScreenTime","ServiceSubscriptions","SmartDevices","SupplyStash","TransactionItems","TransitPasses","TravelDocuments","VAClaims","VisionPrescriptions","VolunteerOpportunities","VolunteerShifts","WorkBenefits","WorkReviews","WorkTimeOff"];
+
+/** How the columns this script added to the app's own tables sync (merged into SPEC). */
+/** @type {Record<string, { groups: Record<string, string[]>, refs?: Record<string, string> }>} */
+export const SPEC_SYNC_APP = {
+  Accounts: {
+    groups: { specRetirementPlanType: ["RetirementPlanType"], specContributionPercent: ["ContributionPercent"], specEmployerMatch: ["EmployerMatch"], specVestedDate: ["VestedDate"], specMonthlyBenefitEstimate: ["MonthlyBenefitEstimate"], specBeneficiaries: ["Beneficiaries"], specBeneficiariesCheckedDate: ["BeneficiariesCheckedDate"] },
+  },
+  Achievements: {
+    groups: { specRowTab: ["RowTab"] },
+  },
+  Appointments: {
+    groups: { specVisitAge: ["VisitAge"], specRowTab: ["RowTab"], specIsRxCopyReceived: ["IsRxCopyReceived"] },
+  },
+  Belongings: {
+    groups: { specRowTab: ["RowTab"], specRoomID: ["RoomID"], specClothingType: ["ClothingType"], specSeasons: ["Seasons"], specColor: ["Color"], specSize: ["Size"], specLastWornDate: ["LastWornDate"], specLastTestedDate: ["LastTestedDate"], specManufacturedDate: ["ManufacturedDate"] },
+    refs: { RoomID: "Rooms" },
+  },
+  CommunityGroups: {
+    groups: { specMeetingSchedule: ["MeetingSchedule"] },
+  },
+  Contacts: {
+    groups: { specCircles: ["Circles"], specWhatsNew: ["WhatsNew"] },
+  },
+  Homes: {
+    groups: { specPlaceName: ["PlaceName"], specLandlordPersonID: ["LandlordPersonID"] },
+    refs: { LandlordPersonID: "People" },
+  },
+  IncomeSources: {
+    groups: { specPayerOrganizationID: ["PayerOrganizationID"] },
+    refs: { PayerOrganizationID: "Organizations" },
+  },
+  InsurancePolicies: {
+    groups: { specRowTab: ["RowTab"] },
+  },
+  Interests: {
+    groups: { specExplainerURL: ["ExplainerURL"], specCostEstimateURL: ["CostEstimateURL"], specMyView: ["MyView"], specRowTab: ["RowTab"] },
+  },
+  LocalServices: {
+    groups: { specUSDOTNumber: ["USDOTNumber"], specQuoteAmount: ["QuoteAmount"], specQuoteType: ["QuoteType"], specRowTab: ["RowTab"] },
+  },
+  Notes: {
+    groups: { specMeetingDate: ["MeetingDate"], specRowTab: ["RowTab"] },
+  },
+  OnlineAccounts: {
+    groups: { specLegacySetting: ["LegacySetting"], specLegacyWish: ["LegacyWish"], specLegacyPersonID: ["LegacyPersonID"], specPrivacyCheckedDate: ["PrivacyCheckedDate"], specRowTab: ["RowTab"] },
+    refs: { LegacyPersonID: "People" },
+  },
+  PantryItems: {
+    groups: { specKitName: ["KitName"], specRowTab: ["RowTab"], specKeptAt: ["KeptAt"], specForHazards: ["ForHazards"], specIsReady: ["IsReady"] },
+  },
+  PersonCertifications: {
+    groups: { specJurisdictionPlaceKey: ["JurisdictionPlaceKey"], specJurisdictionName: ["JurisdictionName"], specCEHoursRequired: ["CEHoursRequired"], specRenewalFee: ["RenewalFee"], specRowTab: ["RowTab"] },
+  },
+  PersonEducation: {
+    groups: { specGradeLevel: ["GradeLevel"], specSupportPlan: ["SupportPlan"], specTeacherPersonID: ["TeacherPersonID"], specRowTab: ["RowTab"] },
+    refs: { TeacherPersonID: "People" },
+  },
+  PersonMedications: {
+    groups: { specRowTab: ["RowTab"] },
+  },
+  PersonOrganizations: {
+    groups: { specPlaceName: ["PlaceName"], specJobTitleID: ["JobTitleID"], specMilitaryBranch: ["MilitaryBranch"], specMilitaryCode: ["MilitaryCode"], specHoursPerWeek: ["HoursPerWeek"], specFederalSeries: ["FederalSeries"], specFederalGrade: ["FederalGrade"], specEndingPay: ["EndingPay"], specPayPeriod: ["PayPeriod"], specMayContactSupervisor: ["MayContactSupervisor"] },
+  },
+  PersonSkills: {
+    groups: { specLastUsedYear: ["LastUsedYear"] },
+  },
+  Rights: {
+    groups: { specPlaceKey: ["PlaceKey"], specWhereToComplainURL: ["WhereToComplainURL"], specCheckedDate: ["CheckedDate"] },
+  },
+  Tasks: {
+    groups: { specRowTab: ["RowTab"], specRelatedOrganizationID: ["RelatedOrganizationID"], specReference: ["Reference"], specDoneDate: ["DoneDate"] },
+    refs: { RelatedOrganizationID: "Organizations" },
+  },
+  Transactions: {
+    groups: { specScheduleCLine: ["ScheduleCLine"], specRowTab: ["RowTab"] },
+  },
+  Trips: {
+    groups: { specEmergencyPersonID: ["EmergencyPersonID"], specRowTab: ["RowTab"] },
+    refs: { EmergencyPersonID: "People" },
+  },
+  Works: {
+    groups: { specCreativeStatus: ["CreativeStatus"], specWordCount: ["WordCount"], specFileURL: ["FileURL"], specRowTab: ["RowTab"] },
+  },
+};

@@ -106,7 +106,7 @@ export default {
   "frame.work.filter.wins": "At current job",
   "frame.work.f.oneonones_Name": "Meeting",
   "frame.work.f.Content": "Notes",
-  "frame.work.f.CreatedAt": "Date",
+  "frame.work.f.MeetingDate": "Date",
   "frame.work.tab.oneonones": "One-on-ones",
   "frame.work.add.oneonones": "Add a one-on-one",
   "frame.work.edit.oneonones": "Change this one-on-one",

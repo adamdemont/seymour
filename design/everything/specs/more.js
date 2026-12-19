@@ -34,8 +34,8 @@ SEY.addModules('career', {
           cols: [['Name', 'text', 'Win', '', 'req list'], ['AchievedDate', 'date', 'When', '', 'list'], ['Description', 'long', 'Result (with numbers)', '', 'list'], ['AchievementType', 'pick:Accomplishment|Award|Project|Publication|Patent', 'Kind', '', 'list']],
           rows: [['Cut password-reset tickets by 40 percent', '2026-09-30', 'Rolled out self-service reset for 1,200 staff.', 'Accomplishment']] },
         { id: 'oneonones', name: 'One-on-ones', table: 'Notes', from: 'commons', filter: 'Meetings with manager', about: 'Notes and follow-ups from meetings with your manager.',
-          cols: [['Name', 'text', 'Meeting', '', 'req list'], ['Content', 'long', 'Notes', '', 'list'], ['CreatedAt', 'datetime', 'Date', '', 'list']],
-          rows: [['1:1 with Dana, Dec 11', 'Asked about the sysadmin opening in Q2; she\'ll check budget. Follow up Jan 8.', '2026-12-11 14:00']] },
+          cols: [['Name', 'text', 'Meeting', '', 'req list'], ['Content', 'long', 'Notes', '', 'list'], ['MeetingDate', 'date', 'Date', '', 'list new']],
+          rows: [['1:1 with Dana, Dec 11', 'Asked about the sysadmin opening in Q2; she\'ll check budget. Follow up Jan 8.', '2026-12-11']] },
       ]),
       tools: [
         { id: 'benefits-value', name: 'What my benefits are worth', status: 'works', about: 'Total compensation (pay plus employer benefits), and money left on the table (unclaimed match, unused tuition help, EAP).', uses: ['benefits', 'finances.income'] },

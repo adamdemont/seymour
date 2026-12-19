@@ -11,7 +11,7 @@
 // Device-only columns (Feeds.Health, Posts.SourceTrashed...) and tables (ThreadPosts,
 // EventDates, ItemOutLinks, OfflineCopies, logs, totals) are simply not listed.
 
-import { SPEC_SYNC, SPEC_SYNC_ORDER } from './spec-sync.js';
+import { SPEC_SYNC, SPEC_SYNC_ORDER, SPEC_SYNC_APP } from './spec-sync.js';
 const g = (/** @type {string[]} */ ...columns) => columns;
 
 const DETAILS = { ArticleDetails: 'Articles', EventDetails: 'Events', ThreadDetails: 'Forums', PostDetails: 'Social', EpisodeDetails: 'Podcasts', VideoDetails: 'Videos' };
@@ -1467,6 +1467,13 @@ export const SPEC = {
 
 // The in-depth design's new tables (db/v2/spec-sync.js, written by scripts/spec-app.mjs). A hand-written entry wins.
 for (const [name, spec] of Object.entries(SPEC_SYNC)) SPEC[name] ??= spec;
+// Columns the design's tabs added to the app's own tables: each its own group.
+for (const [name, extra] of Object.entries(SPEC_SYNC_APP)) {
+  const mine = /** @type {any} */ (SPEC)[name];
+  if (!mine) continue;
+  for (const [group, cols] of Object.entries(extra.groups)) mine.groups[group] ??= cols;
+  if (extra.refs) mine.refs = { ...(mine.refs ?? {}), ...extra.refs };
+}
 
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
