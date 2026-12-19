@@ -91,25 +91,6 @@ export function buildLibrary(db, { items: ITEMS = 1000, sources: SOURCES = Math.
     }
     // People you follow.
     db.exec({ sql: `UPDATE People SET FollowedAt = ${NOW} WHERE ID % 10 = 0` });
-    // Shows you follow, with their episodes; movies on the watchlist, some watched.
-    for (let n = 0; n < 30; n += 1) {
-      const show = ins("INSERT INTO Feeds (Key, Section, SourceKind, Name, FeedURL, FeedFormat, Platform, PlatformID) VALUES (?, 'Videos', 'Series', ?, ?, 'API', 'TMDB', ?)",
-        [`show${n}`, `Show ${n}`, `https://www.themoviedb.org/tv/${n + 1}`, `tv/${n + 1}`]);
-      for (let e = 1; e <= 40; e += 1) {
-        const season = Math.ceil(e / 10);
-        const id = ins(itemSql, [`ep${n}-${e}`, show, 'Videos', 'Episode', `Episode ${e}`, `Show ${n}`, `https://www.themoviedb.org/tv/${n + 1}/season/${season}/episode/${e}`, null,
-          NOW - (40 - e) * 7 * DAY, e < 30 ? NOW : null, null, null, null, null]);
-        db.exec({ sql: "INSERT INTO PostBodies (PostID, ExternalID) VALUES (?, ?)", bind: [id, `s${season}e${e}`] });
-        db.exec({ sql: "INSERT INTO VideoDetails (PostID, Platform, VideoID, DurationSeconds, Playlist) VALUES (?, 'TMDB', ?, 2700, ?)", bind: [id, `tv/${n + 1}/${season}/${e}`, `Season ${season}`] });
-      }
-    }
-    for (let n = 0; n < 500; n += 1) {
-      const listed = rand() < 0.6;
-      const id = ins(itemSql, [`mv${n}`, null, 'Videos', n % 20 ? 'Movie' : 'Special', `Movie ${n}`, null, `https://www.themoviedb.org/movie/${n + 1}`, null,
-        NOW - Math.floor(rand() * 3000) * DAY, listed ? null : NOW, listed ? NOW : null, null, null, null]);
-      db.exec({ sql: 'INSERT INTO PostBodies (PostID, ExternalID) VALUES (?, ?)', bind: [id, `tmdb:movie/${n + 1}`] });
-      db.exec({ sql: "INSERT INTO VideoDetails (PostID, Platform, VideoID, DurationSeconds) VALUES (?, 'TMDB', ?, 6000)", bind: [id, `movie/${n + 1}`] });
-    }
     void projects;
   }
   db.exec('COMMIT');

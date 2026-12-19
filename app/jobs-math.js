@@ -87,3 +87,44 @@ export function csvOf(rows, header) {
   for (const r of rows) lines.push([r.title, r.company, r.location, r.stage, day(r.stageAt), day(r.appliedAt), r.nextStep, day(r.nextAt), r.pay, r.contact, r.notes, r.url].map(cell).join(','));
   return `${lines.join('\r\n')}\r\n`;
 }
+
+/* Remote job boards (Round 2, December 16; app/remote-jobs.js) */
+
+/** @typedef {Job & { company: string | null, source: string, via: string, viaUrl: string }} RemoteJob */
+
+const plain = (/** @type {unknown} */ s) => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+/**
+ * The boards' answers as one list: newest first, a job on two boards (the same title at the same
+ * company) once, from the board that posted it first.
+ * @param {{ source: string, jobs: any[], credit: { name: string, url: string } }[]} answers @returns {RemoteJob[]}
+ */
+export function mergeRemote(answers) {
+  /** @type {Map<string, RemoteJob>} */ const by = new Map();
+  for (const a of answers) {
+    for (const j of a.jobs ?? []) {
+      const k = `${plain(j.title)}|${plain(j.company)}`;
+      const job = { ...j, source: a.source, via: a.credit.name, viaUrl: a.credit.url };
+      const was = by.get(k);
+      if (!was || (j.posted ?? Infinity) < (was.posted ?? Infinity)) by.set(k, was ? { ...job, posted: was.posted ?? j.posted } : job);
+    }
+  }
+  return [...by.values()].sort((a, b) => (b.posted ?? 0) - (a.posted ?? 0));
+}
+
+/** Words that mean a job is open to people anywhere. */
+const ANYWHERE = /\b(anywhere|worldwide|global|world)\b/;
+/**
+ * Whether you can take a remote job from where you live: it's open anywhere, or where it's
+ * open names your words ("usa", "united states", "florida").
+ * @param {{ where: string | null }} j @param {string} where
+ */
+export function openTo(j, where) {
+  const w = plain(where);
+  if (!w) return true;
+  const place = plain(j.where);
+  if (!place || ANYWHERE.test(place)) return true;
+  const us = /^(us|usa|united states|america)$/.test(w) || /\b(us|usa|united states)\b/.test(w);
+  if (us && /\b(us|usa|united states|north america|americas)\b/.test(place)) return true;
+  return w.split(' ').every((x) => place.includes(x));
+}

@@ -23,6 +23,10 @@ export const DEFAULTS = {
   'seen.articles': null, 'seen.events': null, 'seen.forums': null, 'seen.social': null, 'seen.podcasts': null, 'seen.videos': null,
   // Starter sets (round 10; app/Starters.jsx): Welcome on an empty Home put away with Not now.
   'start.dismissed': false,
+  // First-run setup (December 16; app/screens/Setup.jsx): done or skipped, on every device. Today's tip put away.
+  'setup.done': false, 'home.tipHidden': false,
+  // Sports (December 16; app/screens/Sports.jsx): the spoiler shield, on until you turn it off.
+  'sports.shield': true,
   // Getting started on Home (December 3; app/Guide.jsx): the steps done or skipped, and whether it's put away. Tips (app/Tips.jsx): the screens whose tip was shown.
   'guide.done': [], 'guide.hidden': false, 'tips.seen': [],
   // Busy sources you rarely open (round 13; Following): the ones you said are fine, by key, until when.
@@ -37,10 +41,22 @@ export const DEFAULTS = {
   'sections.off': [],
   // Sections that start off, turned on (Weather, December 11; app/sections.js OPT_IN): on every device.
   'sections.on': [],
+  // What changed (modules redesign, December 15; app/changed.js): when you last marked it all seen, on any device; 0 = the last seven days.
+  'changed.seen': 0,
+  // Résumé (December 16; app/records/resume.jsx): the name and ways to reach you at the top of each résumé, and a cover letter's {My name}: { name, email, phone, location, linkedin }.
+  'resume.contact': null,
+  // Civic (December 16; app/screens/Civic.jsx): your state and congressional district, { state: 'FL', district: '14' | 'AL' | '' }.
+  'civic.where': null,
+  // Budget (December 16; app/records/BankImport.jsx): for each bank file layout (its header), the columns
+  // chosen, whether it shows spending as positive, and the account it was for, so the next file is one click.
+  'budget.files': {},
+  // Bills (December 16; app/screens/Bills.jsx): payees you said aren't bills, so their repeating payments aren't offered again.
+  'bills.notBills': [],
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {
   'keyboard.map': {}, // Rebinding keys (0.15.3; app/keymap.js): the keys you changed, on this device
+  'sync.reproductiveSeen': false, // Reproductive health was on here once: its rows stay here until you sync them (app/sync.js)
   'notify.log': [], // Recent notifications (12.7; app/notify-log.js): what this device showed lately
   'notify.since': 0, // notifications (round 9; app/notify.js): this device told you about what arrived up to here
   'notify.digestShown': 0, // notifications: when this device last gave the day's digest (12.7)

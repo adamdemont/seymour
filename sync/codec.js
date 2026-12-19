@@ -347,6 +347,19 @@ async function wrappingKey(passphrase, kdf) {
   return crypto.subtle.importKey('raw', /** @type {BufferSource} */ (bits), 'AES-GCM', false, ['encrypt', 'decrypt']);
 }
 
+/**
+ * A backup file's own key, from a passphrase you give it (Back up now, December 16): Argon2id
+ * with a new random salt for each file, kept in the file's header (which is authenticated with
+ * every piece), so the file opens with that passphrase alone, on any device.
+ * @param {string} passphrase @param {{ name: string, memoryKiB: number, passes: number, parallelism: number, salt: string } | null} [kdf] the file's, to open it; none for a new file
+ * @returns {Promise<{ key: CryptoKey, kdf: { name: string, memoryKiB: number, passes: number, parallelism: number, salt: string } }>}
+ */
+export async function fileKey(passphrase, kdf = null) {
+  const settings = kdf ?? { ...KDF, salt: b64.encode(crypto.getRandomValues(new Uint8Array(16))) };
+  if (typeof settings.salt !== 'string' || !(settings.memoryKiB >= 8 && settings.memoryKiB <= 1 << 21) || !(settings.passes >= 1 && settings.passes <= 20) || !(settings.parallelism >= 1 && settings.parallelism <= 8)) throw new DamagedFile('its passphrase settings are unreadable');
+  return { key: await wrappingKey(passphrase, settings), kdf: { name: settings.name, memoryKiB: settings.memoryKiB, passes: settings.passes, parallelism: settings.parallelism, salt: settings.salt } };
+}
+
 /** The library's key, wrapped with a passphrase. @param {Uint8Array} raw @param {string} passphrase @param {string} libraryId */
 async function wrap(raw, passphrase, libraryId, kdfSettings = KDF) {
   const kdf = { ...kdfSettings, salt: b64.encode(crypto.getRandomValues(new Uint8Array(16))) };

@@ -11,12 +11,12 @@ import { parseQuery, ftsQuery } from '@db/v2/search.js';
 import { useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { colHead, orderedCols, shownWith } from '../col-menu.js';
-import { href } from '../router.js';
+import { href, route, navigate } from '../router.js';
 import { useSourceLink } from '../source-link.js';
 import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
-import { addOpen } from '../Add.jsx';
+import { addOpen } from '../add-open.js';
 import { DAY, dayOf, dayWords, timeWords, whenWords, ownZoneWords, countdown, rangeOf, partOfDay, dateKey, clashesIn, periodOf, freeThisWeekend } from '../events.js';
 import { WeekView, MonthView, CardsView, YearView, FreeWeekend } from '../EventViews.jsx';
 import { formatDate } from '@core/time.js';
@@ -221,6 +221,9 @@ function viewNow() {
 }
 
 export function EventsScreen() {
+  // Calendar's tabs (app/hub-tabs.jsx) open a view: /events?view=month.
+  const askedView = route.value.query?.get('view') ?? '';
+  useEffect(() => { if (VIEWS.includes(askedView)) { setPref('events.view', askedView); navigate('/events', { replace: true }); } }, [askedView]);
   useFromSaved(setFilters, { upcoming: false });
   useSourceLink('events', (source) => setFilters({ ...START, upcoming: false, source }));
   const now = Math.floor(Date.now() / 60_000) * 60_000;
@@ -278,9 +281,8 @@ export function EventsScreen() {
   const add = () => { addOpen.value = { section: 'events' }; };
   return (
     <div class={`fr-screen fr-events${totals?.items === 0 ? ' is-blank' : ''}`}>
-      <ScreenHead title={titleWith('events', cat.name)} sub={sub} actions={<>
+      <ScreenHead add={{ label: t('frame.events.addOne'), onClick: add }} title={titleWith('events', cat.name)} sub={sub} actions={<>
         {totals?.items !== 0 && <button type="button" class="fr-btn" aria-pressed={freeOpen.value} onClick={() => { freeOpen.value = !freeOpen.value; }}>{t('frame.events.free')}</button>}
-        <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
       <CategoryChip section="events" name={cat.name} />
       <SinceNote section="events" rows={rows} arrived={arrived} />
@@ -333,7 +335,7 @@ export function EventsScreen() {
       {freeOpen.value && <FreeWeekend rows={free} now={now} onClose={() => { freeOpen.value = false; }} />}
       {totals && totals.items === 0 && (
         <Empty title={t('frame.events.none')} text={t('frame.events.noneText')}>
-          <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
+          <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.events.addOne')}</button>
         </Empty>
       )}
       {Boolean(totals?.items) && !rows.length && !calendarView && (narrowed

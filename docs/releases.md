@@ -4,6 +4,291 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Round 3: eleven groups, deeper and free (December 17, 2026)
+
+- **Eleven groups, A to Z**: Career, Education, Entertainment, Finances, Food, Government,
+  Health, Local, Nature, Personal and Technology. Home is gone (Pets moved to Health, Collections
+  to Investments as assets), and News, Personal and Planning are one group, Personal.
+- **Finances**: Credit keeps your scores (with the model, since scores from different models
+  don't compare), your free weekly reports, freezes and disputes. Free Stuff keeps money owed to
+  you, settlements, help programs and giveaways, what you entered and what you won. Income keeps
+  each source of income and your pay stubs. Liabilities keeps your debts and shows when each is
+  paid off, and what paying a little more saves.
+- **Food**: Nutrition sets your daily targets and logs what you eat with calories, protein,
+  carbs, fat, fiber, sugar and sodium. Sides, Snacks and Beverages keep the recipes of each kind.
+- **Health**: Dental (dentists, cleanings, treatment plans), Hygiene (your routines and the
+  products you use) and Mental (coping tools that work for you, with free help lines one tap
+  away).
+- **Government**: Institutions (the agencies you deal with), Laws (laws and your rights, in plain
+  words) and Elections (dates, candidates and ballot measures, with vote.gov for your state).
+- **Education**: Knowledge keeps museums and their free days, your library cards (last four only)
+  and what you've borrowed, and public datasets you use.
+- **Entertainment**: Watchlist is now two modules, Movies and Television, each with what's coming
+  out. Radio (stations and hosts), Stand-up (comics, shows, specials and clubs) and Theater
+  (productions, companies and stages) are new.
+- **Local**: Regulations (local rules and your permits), Locals (local services and community
+  groups), History (historic places near you and what you've learned) and Attractions (places to
+  go and local events).
+- **Nature, new**: Fauna, Flora, Fungi and Microbes keep the species you want to see and every
+  sighting. Look up fills in a species' names from iNaturalist (only the name you typed is sent).
+  Fungi never says a mushroom is safe to eat. Garden lives inside Flora now.
+- **Personal**: Feeds is two modules. Sources keeps everything you follow, with its health, plus
+  bookmarks and your categories and tags. Posts keeps what they posted, with Articles, Videos,
+  Social, Forums, Saved and Highlights.
+- **Technology**: Systems keeps the operating systems you use and which device runs which, with
+  when security updates end (Look up end of support, from endoflife.date). Apps keeps your apps,
+  licenses and subscriptions (a key's last four only), with Updates and Websites as tabs, and
+  free alternatives.
+- **Free help on every new module**: each one has a tab of official, free resources, such as free
+  credit reports, Poison Control, harmful algae advisories and CISA's list of security holes
+  being used right now. Each opens in a new tab and tells the site nothing about you.
+- **A fresh library**: this update starts a new library on each device (format 46), as Round 3's
+  changes to tables need.
+
+## Modules: pick what Seymour keeps for you (December 16, 2026)
+
+- **Career, deeper**: Jobs has seven tabs. Applications follows each job from saved to offer
+  (I applied, Next stage, Not selected, all with Undo), with pay as a range, the résumé,
+  cover letter and references you sent, and the next step. Interviews keeps who, when, the
+  link to join, the questions they asked and the thank-you note. Questions is your bank of
+  answers, with Practice one question at a time. Organizations has the industry from the
+  standard list, size and careers page. References keeps who'll speak for you and how to reach
+  them. Openings and Searches keep the company boards you follow, and Searches also opens the
+  same search on sixteen job sites, from LinkedIn and Indeed to USAJOBS.
+- **Résumé, deeper**: Experience, Skills (with categories), Achievements, Certifications (last
+  four characters of an ID only), Titles, Résumés and Cover letters. Make a résumé for each
+  kind of job, then print it, save it as a PDF or copy it as text, with your name and contact
+  at the top. **Bring in LinkedIn** reads the data file LinkedIn emails you, on your device.
+- **Education, deeper**: Schools keeps your degree, major and minor (picked from the U.S.
+  list of over 2,100 fields of study, or your own), GPA and honors, and the résumés each school
+  goes on; a printed résumé reads "Bachelor's in Computer Science". Courses keeps each course's
+  subject, level, hours and cost with a progress bar, Start, Add 10% and Finished (with Undo);
+  Exams keeps certification exams with a countdown and your score, passed or not by the passing
+  score, and Book a retake; Find searches fourteen learning sites, free ones first.
+- **Entertainment, deeper**: Books reads your Goodreads or StoryGraph export as it is (shelves,
+  stars, the date read, pages and binding). Watchlist's **Import** brings in your IMDb ratings
+  or watchlist, or your Letterboxd export: the file is read on your device, each title is found
+  on TVmaze or Wikidata by its IMDb id (or a movie's name and year), and your stars and the day
+  you watched it come along; titles it can't find are listed, and one Undo takes it all back.
+- **Finances, deeper**: Budget reads Quicken files (OFX, QFX and QBO) as well as CSV, with
+  nothing to pick and only an account number's last four kept. Bills finds payees you pay on a
+  steady beat in those transactions and adds them as bills or subscriptions with a tap.
+- **Food, deeper**: paste a recipe's link and Recipes fills in its ingredients, steps, times,
+  servings and meal from the page's own description (schema.org Recipe), ready to plan and shop.
+- **Government and Health**: Civic opens vote.gov's page for your own state. Medical's **Look
+  up strengths** fills a medicine's dose and form from RxNorm, the National Library of
+  Medicine's free list (only the name you typed is sent).
+- **Home**: Garden finds your USDA hardiness zone from a ZIP code (the 2023 map).
+- **Local**: Places and Weather show sunrise, sunset, the day's length (and how it changed since
+  yesterday), the moon's phase and the next full and new moons, worked out on your device.
+- **Technology**: Websites fills in a domain's registration and expiration dates and its registrar
+  from RDAP, the public registry lookup (only the domain's name is sent).
+- **Travel**: Car care fills a new vehicle's year, make, model, trim, kind and fuel from its VIN
+  (NHTSA's free decoder; the VIN isn't kept).
+- **Network, new in Career**: the people you know through work. People keeps coworkers,
+  clients and mentors with where they work now and how to reach them; Recruiters keeps each
+  recruiter and their agency; References moved here from Jobs; Log keeps each call, coffee or
+  message, tied to the company or application it was about. Set how often to get in touch and
+  a card says when it's time. Jobs reads it back: an application says "you know Jordan Lee
+  here" and how many talks it took. Anyone you add also shows in Contacts, kept once.
+- **Jobs, remote job boards**: Openings searches Remotive, Remote OK, Jobicy, Himalayas and
+  Arbeitnow at once, free and with no sign-up. Say where you live and jobs not open to you are
+  hidden; a job on two boards shows once; each says which board it came from. Track adds it to
+  Applications as a remote job from a job board.
+- **Medical, doctors and places of care**: Doctors keeps your doctor, dentist, eye doctor
+  and therapist; type a name (and a city or ZIP code) and Look up fills in their specialty,
+  NPI number, office address and phone from the national provider registry. Places of care
+  keeps your pharmacy, urgent care and hospital the same way. Appointments, medicines and
+  conditions now name the doctor and place they're with: a doctor's card shows your next
+  visit and what they prescribed, an appointment has Directions and Call, and a medicine
+  has Call the pharmacy for refills.
+- **Devices, safer accounts**: Look up end of updates fills in when a phone, tablet, watch,
+  computer, or Windows or macOS stops getting updates (endoflife.date). Accounts says which of
+  your sites had a data breach, in red when it came after your last password change (Have I
+  Been Pwned's public list, matched on your device), and checks whether a password is in known
+  leaks without it ever leaving your device.
+- **Trips and Flights, before you go**: a trip that flies abroad shows the State Department's
+  travel advisory for each country (level 2 and up as a badge, with a link to the advisory). A
+  flight that leaves or lands at a U.S. airport in the next two days shows the FAA's live
+  airport delays that affect it: a ground stop for where you're going, departure delays where
+  you leave, arrival delays where you land, or a closed airport.
+- **Insurance**: every policy (health, dental, vision, auto, homeowners, renters, life,
+  disability, pet, travel) with what it costs a year, the deductible, when it renews (from 45
+  days before, with Renewed to move it on) and who and what it covers: family from Contacts,
+  pets, vehicles and homes. Coverage shows what has no policy yet, with a button that starts
+  the right one, and links to free tools to check an insurer or compare plans. A Medical visit
+  says which plan it was billed to. Only a policy number's last four characters are kept.
+- **Investments**: net worth from your Budget accounts, holdings and assets, with a year's line
+  once statements or values have dates. Holdings come from your brokerage's positions file or
+  are typed; crypto prices come from Coinbase's public rates when you ask. Assets keep each
+  value you give them; vehicles, homes and valuable belongings from other modules join with
+  one button. Balances keep statement balances; Goals say what to put aside each month.
+- **Budget, Income and Credit**: Income shows what came in this year by where it came from.
+  Credit shows how much of each card's limit you use, what interest costs a month, and the
+  official free credit reports and credit freezes.
+- **Courses, Textbooks**: each course's books, found on Open Library by ISBN or title,
+  required or not, whether you have them yet, and when a rented one goes back, with links to
+  find each in a library (WorldCat) or compare prices (BookFinder).
+- **Goals**: a module of its own in Planning. A goal counts its projects' tasks, or what
+  other modules keep: books finished, workouts, miles, days written in the journal, courses
+  completed or new restaurants tried, from the day it starts. With a date, it says On track
+  or Behind and about how many a week it takes from here. Money goals from Investments show
+  on its Money tab.
+- **Restaurants**: places you love or want to try, each with its cuisine, every visit with
+  what you had and a star rating, and Want to try, Been there and Favorites. Cuisines shows
+  each cuisine's restaurants, visits and the recipes that share it (Recipes has a Cuisine field
+  now), with a map search for one nearby.
+- **Groceries, Open Food Facts**: type a food's name or barcode on the list or in the pantry
+  and Find it on Open Food Facts fills in the product, its size, Nutri-Score and NOVA group,
+  with a link to its page. Only what you typed is sent.
+- **One Add, one place**: every module page and tab has one Add button in the same spot (top
+  right on a computer, the right end of its own row on a phone), saying what it adds: "Add a
+  task", "Add a show", "Add an event". A page you can't add to directly adds to its module's
+  main list.
+- **Weather, Plans**: a new tab that reads the next nine days against your plans: outdoor tasks
+  due on a wet day (with Move to the next dry day), freezing days at any of your places (with Add
+  a task), and the good days to be outside.
+- **No blank wait**: while a page opens for the first time, a quiet outline of it shows instead
+  of an empty space.
+- **Personal**: Contacts imports the contacts file (.vcf) your phone, Google or Outlook exports.
+  Each person is added once, their birthdays and anniversaries go to Gifts, and phone numbers,
+  addresses and email addresses are never kept.
+- **Import and Export on every tab** of the newer modules: pick an Excel workbook or a .csv
+  file, or paste rows from a spreadsheet; columns match by name, you see the first rows before
+  anything is added, and one Undo takes it all back. Export gives a .csv of what's shown.
+- **A new way around**: the panel starts with Today, What changed, Search and Follow anything,
+  then every module in its group, Career to Travel, A to Z. Every module starts on; Modules
+  shows how many are on, with All, On and Off. A new library opens a short Setup (skip it any
+  time), and Today has cards for the forecast, your next trip, your job search and money this
+  week.
+- **Follow anything** has its own page: one box for a link or a name, examples that show
+  what each module can keep, and ways to bring in what you already follow.
+- **Feeds** puts Articles, Forums and Social in one list, newest first, with your sources,
+  saved posts and highlights as tabs. **Sports** follows your teams through their schedules'
+  calendars, with scores hidden until you choose. **Places** gives each place a page:
+  weather, climate and freeze dates, holidays, who represents it, and what your modules keep
+  there.
+- **Settings** has nine groups, from Appearance to About Seymour, and eight themes, including
+  Meadow, Night, Forest and High contrast.
+- **More in each module**: Books lists your Authors; Budget opens on Spending this month by
+  category; Taxes shows the Deadlines ahead; Meals shows Trends week to week; Weather has
+  Alerts for every place; Journal has Write and Mood; Shopping has a Wishlist and Purchases
+  (Bought it keeps what you saved by waiting); Podcasts has Downloads; Schools shows each
+  school's News and Events; Civic finds your congressional district from a ZIP code; and
+  Maintenance groups the longer jobs by season.
+- **Add Task** on any module's row makes a task that links back to it, and Tasks' **Modules**
+  tab shows the tasks from each module with a way back.
+- **Modules**, in one-word groups from Career to Travel: turn off the ones you don't want in
+  Modules. New ones: Documents, Lists, Résumé, Schools, Courses, Contacts, Bills, Vehicles,
+  Maintenance, Watchlist, Recalls, Civic, Updates, Pets, Collections, Garden, Medical, Fitness, Recipes, Groceries, Meals, Budget, Taxes, Devices, Websites, Gifts, Notebook, Books, Games, Music, Trips and Flights. Each keeps its rows on your devices and syncs them like
+  everything else.
+- **Watchlist** replaces Movies and shows: series and their episodes come from TVmaze and
+  movies and their release dates from Wikidata, with no key and no pictures loaded from
+  them. Pick up a show where you left off, mark episodes and movies watched with Undo, and
+  see what's coming in Upcoming. Bringing in a Letterboxd, IMDb or Trakt history, Next to
+  watch and Coming soon on Home, and TMDB went with the old pages. See
+  [Watchlist](../app/public/help/watchlist.html).
+- **Recalls**: add the things you own by brand and model, and Seymour checks them and your
+  vehicles against NHTSA's and CPSC's recall lists once a day. A vehicle's recalls arrive as
+  found; a product recall that names your brand is offered so you can say whether it's yours.
+  Each open recall says what to do, and makes a task with one tap. Only a brand, or a make,
+  model and year, is ever asked about. See [Recalls](../app/public/help/recalls.html).
+- **Civic**: set your state and congressional district once, and see your two senators
+  and your representative, with their contact form, phone and website, and their news to
+  follow in Articles. Only a state and a district number are asked about. See
+  [Civic](../app/public/help/civic.html).
+- **Updates**: watch the status pages of services you rely on and the releases of software
+  you use. Status says which service has a problem right now (checked every 30 minutes while
+  Seymour is open) and shows the newest update of its incident; when the page updates it,
+  Seymour does too. Releases shows each project's newest version, marked Security or
+  Pre-release when its notes say so. Type a GitHub project as owner/name, or paste any
+  releases feed. See [Updates](../app/public/help/updates.html).
+- **Pets**: your pets, their vaccines and their vet visits. A vaccine due in the next 30 days
+  or overdue is marked on the pet's card; **Given today** logs the next dose and sets its next
+  date the same time ahead as before. See [Pets](../app/public/help/pets.html).
+- **Collections**: what you collect, with its condition, grade and where it's kept. Type a
+  collection's name on an item and it's made for you. Sold, given away and lost items move to
+  Gone. See [Collections](../app/public/help/collections.html).
+- **Garden**: what you grow and when it needs water, food or pruning. **Done** logs the care
+  and sets the next date; plants show when they should be ready and whether they're toxic to
+  pets. See [Garden](../app/public/help/garden.html).
+- **Medical**: your medicines and refills, allergies and conditions, appointments, and
+  readings like blood pressure and weight with a line of recent ones. **Took it** logs a dose.
+  Seymour shows what you wrote and never rates a reading. See [Medical](../app/public/help/medical.html).
+- **Fitness**: workouts with pace per mile, and sleep with your average night. **Again** logs
+  a routine workout in a tap. See [Fitness](../app/public/help/fitness.html).
+- **Recipes, Groceries and Meals**: keep recipes with their ingredients, plan meals by day,
+  and put a meal's or the whole week's ingredients on one shopping list. Check things off in the
+  store, then put the cart away in the pantry in one tap; the pantry marks what to use up soon
+  and what's running low. Log what you ate, from a recipe or in a few words. See
+  [Recipes](../app/public/help/recipes.html), [Groceries](../app/public/help/groceries.html) and
+  [Meals](../app/public/help/meals.html).
+- **Budget and Taxes**: import the CSV file your bank's site gives you (Seymour never signs in
+  to a bank), see each spending line's month as a bar against your plan, and let payees you've
+  sorted once sort themselves next time. Only an account number's last four digits are kept.
+  Taxes gathers each year's documents as they arrive, keeps deductible expenses together, and
+  shows the federal dates, moved past weekends and holidays as the IRS moves them. See
+  [Budget](../app/public/help/budget.html) and [Taxes](../app/public/help/taxes.html).
+- **Devices and Websites**: your devices with when their updates end (a model's date is said once
+  for every device of it), their warranties and newest firmware from a release feed you follow,
+  and which online accounts still lack 2-step sign-in (never a password). Websites checks that
+  your live sites answer, from your own device while the screen is open, and keeps domain
+  renewals in view. See [Devices](../app/public/help/devices.html) and
+  [Websites](../app/public/help/websites.html).
+- **Gifts and Notebook**: occasions coming up with how far off each is (and who turns what),
+  gift ideas for each person with Bought it and Gave it, and gifts given and received with
+  thank-yous to send. Notebook keeps notes of your own, each maybe about a person, an
+  organization, a place, a pet or a device. See [Gifts](../app/public/help/gifts.html) and
+  [Notebook](../app/public/help/notebook.html).
+- **Lock Seymour when no one's using it**: with a passcode set, Seymour also locks while on
+  screen when nothing has been pressed, typed or scrolled for 15 minutes (choose 5, 30, an hour
+  or never in Settings, Privacy), for a computer left open.
+- **Backups you can lock**: Back up now can protect the file with a passphrase of its own. The
+  file is encrypted (Argon2id and AES-256-GCM), only that passphrase opens it, on any device,
+  and Restore asks for it.
+- **Books and Games**: what you're reading, want to read and have finished, with the page you're
+  on and your stars; Look up on Open Library fills in a book's authors, year and pages, from
+  your device. Games keeps what you're playing, a wishlist in release-date order, and what
+  you've played with your hours. See [Books](../app/public/help/books.html) and
+  [Games](../app/public/help/games.html).
+- **Music**: follow artists (looked up on MusicBrainz), see their albums and EPs from the last
+  four months and those dated ahead in New and coming, and keep albums you want to hear and have
+  heard, with stars. MusicBrainz is asked from your device, at most once a day per artist. See
+  [Music](../app/public/help/music.html).
+- **Trips and Flights**: a trip with its days, plans, bookings (with the date free
+  cancellation ends, and only a confirmation code's last four characters) and packing. The
+  next trip shows day by day with its flights, check-ins, plans and calendar events, and
+  says when an ID in Documents expires before you're back. Flights keep each time in its
+  airport's own clock, from an airport list that comes with Seymour (nothing is looked up),
+  with a link to the flight's status page. Trips, flights and cancellation deadlines show in
+  Dates ahead on Home. See [Trips](../app/public/help/trips.html) and
+  [Flights](../app/public/help/flights.html).
+- **Dates ahead on Home**: one list of what's coming up across your modules, from the dates
+  they already keep: renewals, refills, vaccines, visits, warranties, domains, upkeep,
+  harvests, releases, trips, flights, free cancellation deadlines and birthdays, each a month ahead (a document inside its own lead
+  time). Something late stays a month, marked Late. It's on for everyone. See
+  [Home](../app/public/help/home-and-search.html#dates-ahead).
+- **Follow anything**: the main Add also offers the module that could keep what you type: a
+  birthday goes to Gifts with its date filled in, a passport to Documents, owner/name to
+  Updates, a ZIP code to Weather, an ISBN to Books, and more. Worked out on your device as you
+  type; choosing one opens that module's form. See
+  [Getting around](../app/public/help/getting-around.html#add-something).
+- **Starting points**: Welcome asks what Seymour should help with, and Home and family, Money
+  and documents, or Finding a new job turns on a few modules at once. With Medical, Budget,
+  Taxes or Documents on and no passcode set, Modules suggests one, so Seymour locks when you
+  step away.
+- **Change many rows at once**: Bills, Documents, Contacts, Courses, Maintenance,
+  Watchlist and Recalls' Belongings have a Table view beside their tabs. Click values to change them, then click
+  anywhere outside the table to save them all, with Undo. See
+  [Getting around](../app/public/help/getting-around.html#change-many-at-once).
+- **Documents can be changed** after they're added, with the same form, and a number typed
+  again still keeps only its last four characters.
+- **Icons and motion**: buttons carry icons that say what they do, and sheets, rows and
+  messages arrive with a short, gentle movement. None of it moves when your device or
+  Settings, Accessibility asks for less motion.
+- **A fresh library**: this update starts a new library on each device, because the way
+  it's kept changed.
+
 ## Jobs: new jobs like these (December 11, 2026)
 
 - **Tell me about new jobs like these**: in Jobs, save a search and Seymour checks the

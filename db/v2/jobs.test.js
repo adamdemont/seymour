@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeDevice } from './testing.js';
 import { QUERIES } from './queries.js';
-import { addJobBoard, addJobApplication, jobStage, jobNext, jobNotes, removeJobApplication, addJobSearch, jobSearchChecked, removeJobSearch } from './store-more.js';
+import { addJobBoard, addJobApplication, jobStage, addJobSearch, jobSearchChecked, removeJobSearch } from './store-more.js';
 
 const rows = (/** @type {any} */ d, /** @type {string} */ name) => { const q = /** @type {any} */ (QUERIES)[name]; return d.db.selectObjects(q.sql, q.bind({})); };
 
@@ -13,23 +13,23 @@ test('a followed board and a tracked job reach the other device; stages keep the
   const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
   const T = 1_800_000_000_000;
   const board = addJobBoard({ company: 'Acme', ats: 'greenhouse', org: 'Acme', now: T });
-  const job = addJobApplication({ title: 'Engineer', company: 'Acme', location: 'Remote', url: 'https://example.com/1', boardJob: 'greenhouse:acme:1', now: T });
+  const job = addJobApplication({ title: 'Engineer', company: 'Acme', location: 'Remote', url: 'https://example.com/1', pay: '$90K–$110K', boardJob: 'greenhouse:acme:1', now: T });
   b.receive(a.make([...board.changes, ...job.changes]));
   assert.deepEqual(rows(b, 'jobs.boards').map((r) => [r.company, r.ats, r.org]), [['Acme', 'greenhouse', 'acme']]);
-  let [j] = rows(b, 'jobs.tracked');
-  assert.equal(j.stage, 'Saved');
-  assert.equal(j.appliedAt, null);
-  b.receive(a.make(jobStage(job.key, { appliedAt: null }, 'Applied', T + 10)));
-  [j] = rows(b, 'jobs.tracked');
-  assert.equal(j.appliedAt, T + 10);
-  b.receive(a.make(jobStage(job.key, { appliedAt: j.appliedAt }, 'Interviewing', T + 20)));
-  b.receive(a.make([...jobNext(job.key, 'Call with Sam', T + 99), ...jobNotes(job.key, 'Sam, recruiter', 'Liked the team')]));
-  [j] = rows(b, 'jobs.tracked');
-  assert.deepEqual(JSON.parse(j.statuses).map((/** @type {any} */ h) => h.stage), ['Saved', 'Applied', 'Interviewing']);
-  assert.equal(j.appliedAt, T + 10, 'the day you applied stays');
-  assert.deepEqual([j.nextStep, j.nextAt, j.contact, j.notes], ['Call with Sam', T + 99, 'Sam, recruiter', 'Liked the team']);
-  b.receive(a.make(removeJobApplication(job.key)));
-  assert.deepEqual(rows(b, 'jobs.tracked'), []);
+  let [j] = rows(b, 'jobs.applications');
+  assert.deepEqual([j.JobTitle, j.OrgName, j.Status, j.AppliedDate, j.Source, j.Notes], ['Engineer', 'Acme', 'Saved', null, 'Company Website', 'Pay: $90K–$110K']);
+  b.receive(a.make(jobStage(job.key, { appliedDate: null }, 'Applied', T + 10)));
+  [j] = rows(b, 'jobs.applications');
+  assert.match(j.AppliedDate, /^\d{4}-\d{2}-\d{2}$/);
+  const applied = j.AppliedDate;
+  b.receive(a.make(jobStage(job.key, { appliedDate: applied }, 'Rejected', T + 20)));
+  [j] = rows(b, 'jobs.applications');
+  assert.deepEqual(JSON.parse(j.Statuses).map((/** @type {any} */ h) => h.stage), ['Saved', 'Applied', 'Rejected']);
+  assert.equal(j.AppliedDate, applied, 'the day you applied stays');
+  assert.equal(j.ClosedReason, 'Rejected');
+  assert.ok(j.ClosedDate);
+  b.receive(a.make([{ o: 'set', t: 'JobApplications', k: job.key, v: { TrashedAt: T + 30 } }]));
+  assert.deepEqual(rows(b, 'jobs.applications'), []);
 });
 
 test('a product syncs; checks keep its history and lowest; a target is told once', async () => {

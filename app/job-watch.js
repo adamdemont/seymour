@@ -39,7 +39,7 @@ export async function checkJobSearches(now = Date.now(), { all = false } = {}) {
     if (fresh.length && permission() === 'granted') {
       await wordsFor('jobs');
       try {
-        notice(t('frame.jobs.notify', { n: fresh.length, name: s.name }), { body: fresh.slice(0, 3).map((j) => `${j.title}, ${j.company}`).join('\n'), tag: `jobs:${s.key}` }, '/jobs');
+        notice(t('frame.jobs.notify', { n: fresh.length, name: s.name }), { body: fresh.slice(0, 3).map((j) => `${j.title}, ${j.company}`).join('\n'), tag: `jobs:${s.key}` }, '/jobs/searches');
       } catch { /* this browser shows them only from a service worker */ }
     }
   }

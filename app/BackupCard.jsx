@@ -5,7 +5,8 @@
 // out. On a device that syncs, Restore replaces the library on every device: the others
 // start again from it at their next sync (docs/sync.md, "Restoring a backup"). Once a
 // cloud is connected, backups are also made there on their own (round 9; app/cloud-backups.js):
-// the switch, how often and how many, and the list, each with Restore.
+// the switch, how often and how many, and the list, each with Restore. A file can be locked
+// with a passphrase of its own (December 16): Restore asks for it.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
@@ -156,25 +157,55 @@ function useDialog(open) {
   return ref;
 }
 
-/** Back up now: the file made, what's in it, then Download. @param {{ open: boolean, onClose: () => void }} props */
+/** The shortest passphrase a backup file takes. */
+const SHORTEST = 10;
+
+/**
+ * Back up now: the file made, what's in it, then Download. Protect it with a passphrase, and
+ * Download makes it again, encrypted with a key from that passphrase alone (December 16).
+ * @param {{ open: boolean, onClose: () => void }} props
+ */
 function BackupSheet({ open, onClose }) {
   const ref = useDialog(open);
   const s = useSync();
   const [made, setMade] = useState(/** @type {{ blob: Blob, made: number, counts: any } | null} */ (null));
   const [problem, setProblem] = useState('');
+  const [guard, setGuard] = useState(false);
+  const [pass, setPass] = useState('');
+  const [again, setAgain] = useState('');
+  const [passProblem, setPassProblem] = useState('');
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
-    setMade(null); setProblem('');
+    setMade(null); setProblem(''); setGuard(false); setPass(''); setAgain(''); setPassProblem(''); setBusy(false);
     if (!open) return;
     library.backupOut({ device: s.folder?.deviceName ?? '' }).then((r) => {
       if (r?.blob) setMade(r); else setProblem(t('frame.backup.cantMake'));
     }).catch(() => setProblem(t('frame.backup.cantMake')));
   }, [open]);
-  const download = () => {
+  const download = async () => {
     if (!made) return;
-    save(fileNameFor(made.made), made.blob);
+    let file = made;
+    if (guard) {
+      if (pass.length < SHORTEST) { setPassProblem(t('frame.backup.passShort', { n: SHORTEST })); return; }
+      if (pass !== again) { setPassProblem(t('frame.backup.passDiffer')); return; }
+      setBusy(true);
+      const r = await library.backupOut({ device: s.folder?.deviceName ?? '', passphrase: pass }).catch(() => null);
+      setBusy(false);
+      if (!r?.blob) { setProblem(t('frame.backup.cantMake')); return; }
+      file = r;
+    }
+    save(fileNameFor(file.made), file.blob);
+    setPass(''); setAgain('');
     onClose();
-    say(t('frame.backup.saved'));
+    say(t(guard ? 'frame.backup.savedLocked' : 'frame.backup.saved'));
   };
+  const field = (/** @type {string} */ id, /** @type {string} */ words, /** @type {string} */ value, /** @type {(v: string) => void} */ set) => (
+    <label class="fr-field" for={id}>
+      <span class="fr-field__label">{t(words)}</span>
+      <input id={id} class="fr-input" type="password" autoComplete="new-password" value={value} aria-invalid={passProblem ? 'true' : undefined}
+        aria-describedby="fr-backup-pass-help" onInput={(e) => { set(/** @type {HTMLInputElement} */ (e.currentTarget).value); setPassProblem(''); }} />
+    </label>
+  );
   return (
     <dialog ref={ref} class="fr-sheet" aria-labelledby="fr-backup-title" onClose={onClose} onCancel={onClose}>
       <div class="fr-sheet__head">
@@ -191,9 +222,21 @@ function BackupSheet({ open, onClose }) {
         )}
         {!made && problem && <p class="fr-error" role="alert">{problem}</p>}
         {!made && !problem && <p class="fr-hint" role="status" aria-busy="true">{t('frame.backup.making')}</p>}
-        <p class="fr-hint">{t('frame.backup.plain')}</p>
+        <label class="fr-check">
+          <input type="checkbox" checked={guard} onChange={(e) => { setGuard(/** @type {HTMLInputElement} */ (e.currentTarget).checked); setPassProblem(''); }} />
+          <span>{t('frame.backup.guard')}</span>
+        </label>
+        {guard && (
+          <div class="fr-backup__pass">
+            {field('fr-backup-pass', 'frame.backup.pass', pass, setPass)}
+            {field('fr-backup-again', 'frame.backup.passAgain', again, setAgain)}
+          </div>
+        )}
+        <p class="fr-hint" id="fr-backup-pass-help">{t(guard ? 'frame.backup.locked' : 'frame.backup.plain')}</p>
+        {passProblem && <p class="fr-error" role="alert">{passProblem}</p>}
+        {made && problem && <p class="fr-error" role="alert">{problem}</p>}
         <div class="fr-toolbar">
-          <button type="button" class="fr-btn fr-btn--primary" disabled={!made} onClick={download}>{t('frame.backup.download')}</button>
+          <button type="button" class="fr-btn fr-btn--primary" disabled={!made || busy} aria-busy={busy} onClick={download}>{busy ? t('frame.backup.locking') : t('frame.backup.download')}</button>
           <button type="button" class="fr-btn fr-btn--quiet" onClick={onClose}>{t('frame.sync.cancel')}</button>
         </div>
       </div>
@@ -206,7 +249,8 @@ function RestoreSheet({ open, onClose }) {
   const ref = useDialog(open);
   const s = useSync();
   const [file, setFile] = useState(/** @type {File | null} */ (null));
-  const [peek, setPeek] = useState(/** @type {{ made: number, device: string, counts: any } | null} */ (null));
+  const [peek, setPeek] = useState(/** @type {{ made: number, device: string, counts: any, locked?: boolean } | null} */ (null));
+  const [pass, setPass] = useState('');
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const look = async (/** @type {File} */ f) => {
@@ -217,7 +261,7 @@ function RestoreSheet({ open, onClose }) {
     setPeek(r.backup);
   };
   useEffect(() => {
-    setFile(null); setPeek(null); setProblem('');
+    setFile(null); setPeek(null); setProblem(''); setPass('');
     if (open && restoreWith.value) { const f = restoreWith.value; restoreWith.value = null; look(f); }
   }, [open]);
   const choose = async (/** @type {Event} */ e) => {
@@ -229,9 +273,10 @@ function RestoreSheet({ open, onClose }) {
   const go = async () => {
     if (!file) return;
     setBusy(true);
-    const r = await library.restoreBackup(file).catch(() => ({ applied: false, error: { code: 'unreadable' } }));
+    const r = await library.restoreBackup(file, peek?.locked ? pass : '').catch(() => ({ applied: false, error: { code: 'unreadable' } }));
     setBusy(false);
     if (!r?.applied) { setProblem(t(`frame.backup.error.${r?.error?.code ?? 'unreadable'}`)); return; }
+    setPass('');
     onClose();
     // Event dates are worked out on each device and never kept in a backup: work them out for what came back.
     refreshEventDates().catch(() => 0);
@@ -254,6 +299,12 @@ function RestoreSheet({ open, onClose }) {
             </div>
             <p>{s.connected ? <strong>{t('frame.backup.replacesEverywhere', { library: s.folder.library, day })}</strong> : t('frame.backup.replaces', { day })}</p>
             <p class="fr-hint">{t('frame.backup.checked')}</p>
+            {peek.locked && (
+              <label class="fr-field" for="fr-restore-pass">
+                <span class="fr-field__label">{t('frame.backup.passOpen')}</span>
+                <input id="fr-restore-pass" class="fr-input" type="password" autoComplete="current-password" value={pass} onInput={(e) => { setPass(/** @type {HTMLInputElement} */ (e.currentTarget).value); setProblem(''); }} />
+              </label>
+            )}
           </>
         )}
         {!peek && (
@@ -264,7 +315,7 @@ function RestoreSheet({ open, onClose }) {
         )}
         {problem && <p class="fr-error" role="alert">{problem}</p>}
         <div class="fr-toolbar">
-          {peek && file && <button type="button" class="fr-btn fr-btn--danger" disabled={busy} onClick={go}>{busy ? t('frame.sync.passWorking') : t(s.connected ? 'frame.backup.replaceEverywhere' : 'frame.backup.replaceGo')}</button>}
+          {peek && file && <button type="button" class="fr-btn fr-btn--danger" disabled={busy || (peek.locked && !pass)} onClick={go}>{busy ? t('frame.sync.passWorking') : t(s.connected ? 'frame.backup.replaceEverywhere' : 'frame.backup.replaceGo')}</button>}
           <button type="button" class="fr-btn fr-btn--quiet" onClick={onClose}>{t('frame.sync.cancel')}</button>
         </div>
       </div>

@@ -18,6 +18,7 @@ import { say } from './toast.jsx';
 import { online } from './app-shell.js';
 import { syncWaits } from './mobile-data.js';
 import { KINDS } from '@sync/kinds.js';
+import { isOn } from './sections-on.js';
 
 /** The library this browser keeps (core/library-tab.js), whose sign-in and folder are kept under its name. */
 export const LIBRARY = 'default';
@@ -289,7 +290,11 @@ export function startSyncing() {
   let holding = '';
   effect(() => {
     if (!loaded.value || library?.state.value.role !== 'leader') return;
-    const off = KINDS.filter((k) => pref(`sync.${k}`) === false);
+    // Reproductive health is kept here until you turn it on, from the first time its module is
+    // on here (a device keeping a kind makes no snapshots, so it isn't held for everyone, and
+    // turning the module off again keeps holding what it made).
+    if (isOn('reproductive') && !pref('sync.reproductiveSeen')) setPref('sync.reproductiveSeen', true);
+    const off = KINDS.filter((k) => (k === 'reproductive' ? (isOn('reproductive') || pref('sync.reproductiveSeen') === true) && pref('sync.reproductive') !== true : pref(`sync.${k}`) === false));
     const key = off.join();
     if (key === holding) return;
     const released = holding.split(',').filter((k) => k && !off.includes(/** @type {any} */ (k))).length > 0;

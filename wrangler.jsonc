@@ -7,7 +7,7 @@
 // (Workers & Pages > seymour > Settings > Variables and Secrets), never in this file:
 //   GOOGLE_CLIENT_SECRET, MICROSOFT_CLIENT_SECRET: sign-in to Google Drive and OneDrive
 //   YOUTUBE_API_KEY, PODCASTINDEX_KEY, PODCASTINDEX_SECRET, STACKEXCHANGE_KEY,
-//   MARGINALIA_API_KEY, TMDB_READ_TOKEN: Seymour's keys for outside services
+//   MARGINALIA_API_KEY: Seymour's keys for outside services
 //   (docs/api-access.md); TICKETMASTER_API_KEY waits there for Ticketmaster's answer
 {
   "$schema": "node_modules/wrangler/config-schema.json",

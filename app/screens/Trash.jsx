@@ -5,7 +5,7 @@
 import { t } from '@core/catalog.js';
 import { when, exact } from '@core/time.js';
 import { useQuery } from '../library.js';
-import { pref, setPref } from '../prefs.js';
+import { loaded, pref, setPref } from '../prefs.js';
 import { restoreRow, deleteRow, emptyBefore } from '../trash.js';
 import { ScreenHead, Empty, ConfirmButton } from '../ui.jsx';
 
@@ -25,6 +25,7 @@ function meta(r) {
 export function TrashScreen() {
   const rows = /** @type {any[]} */ (useQuery('frame.trash').result.value ?? []);
   const days = Number(pref('trash.emptyAfterDays'));
+  if (!loaded.value) return <div class="fr-screen" aria-busy="true" />; // the setting read first, never its default shown
   return (
     <div class="fr-screen">
       <ScreenHead title={t('frame.screen.trash')}

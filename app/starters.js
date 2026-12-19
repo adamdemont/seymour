@@ -24,7 +24,6 @@ export const INTERESTS = [
   { id: 'news', sources: [
     { section: 'Articles', name: 'BBC News: World', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
     { section: 'Articles', name: 'NPR News', url: 'https://feeds.npr.org/1001/rss.xml' },
-    { section: 'Articles', name: 'The Christian Science Monitor', url: 'https://rss.csmonitor.com/feeds/world' },
     { section: 'Articles', name: 'The Hill', url: 'https://thehill.com/news/feed/' },
     { section: 'Articles', name: 'Axios', url: 'https://api.axios.com/feed/' },
     { section: 'Podcasts', name: 'Up First', url: 'https://feeds.npr.org/510318/podcast.xml' },
@@ -124,5 +123,23 @@ export const INTERESTS = [
     { section: 'Articles', name: 'NPR Music', url: 'https://feeds.npr.org/1039/rss.xml' },
     { section: 'Articles', name: 'Pitchfork', url: 'https://pitchfork.com/feed/feed-news/rss' },
     { section: 'Podcasts', name: 'Switched On Pop', url: 'https://feeds.megaphone.fm/switchedonpop' },
+  ] },
+  // Life areas (December 19, the in-depth design): sources for the modules people keep, checked like the rest.
+  { id: 'career', sources: [
+    { section: 'Articles', name: 'Ask a Manager', url: 'https://www.askamanager.org/feed' },
+    { section: 'Forums', name: 'The Workplace Stack Exchange', url: se('workplace') },
+  ] },
+  { id: 'rights', sources: [
+    { section: 'Articles', name: 'FTC: Protecting America’s consumers', url: 'https://www.ftc.gov/feeds/press-release-consumer-protection.xml' },
+    { section: 'Forums', name: 'Law Stack Exchange', url: se('law') },
+  ] },
+  { id: 'nature', sources: [
+    { section: 'Articles', name: 'NPR: Environment', url: 'https://feeds.npr.org/1025/rss.xml' },
+    { section: 'Forums', name: 'Gardening & Landscaping Stack Exchange', url: se('gardening') },
+    { section: 'Forums', name: 'The Great Outdoors Stack Exchange', url: se('outdoors') },
+  ] },
+  { id: 'family', sources: [
+    { section: 'Forums', name: 'Parenting Stack Exchange', url: se('parenting') },
+    { section: 'Forums', name: 'Pets Stack Exchange', url: se('pets') },
   ] },
 ];

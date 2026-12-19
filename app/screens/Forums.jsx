@@ -19,7 +19,7 @@ import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { rowOf } from '../rows.js';
 import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
-import { addOpen } from '../Add.jsx';
+import { addOpen } from '../add-open.js';
 import { say } from '../toast.jsx';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
 import { SinceNote } from '../Since.jsx';
@@ -322,10 +322,9 @@ export function ForumsScreen() {
   const add = () => { addOpen.value = { section: 'forums' }; };
   return (
     <div class={`fr-screen fr-forums${totals?.items === 0 ? ' is-blank' : ''}`}>
-      <ScreenHead title={titleWith('forums', cat.name)} sub={sub} actions={<>
+      <ScreenHead add={{ label: t('frame.forums.addOne'), onClick: add }} title={titleWith('forums', cat.name)} sub={sub} actions={<>
         {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'forums'; }}>{t('frame.pileOpen')}</button>}
         {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => markAllRead(f.source || null, cat.key)}>{t('frame.forums.markAll')}</button>}
-        <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
       <CategoryChip section="forums" name={cat.name} />
       <SinceNote section="forums" rows={rows} arrived={arrived} />
@@ -364,7 +363,7 @@ export function ForumsScreen() {
       {totals && totals.items === 0 && (
         <Empty title={t('frame.forums.none')} text={t('frame.forums.noneText')}>
           <span class="fr-toolbar fr-empty__actions">
-            <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
+            <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.forums.addOne')}</button>
             <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'forums', mode: 'starters' }; }}>{t('frame.add.starters')}</button>
           </span>
         </Empty>

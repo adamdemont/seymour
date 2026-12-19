@@ -1,0 +1,142 @@
+// Home > Homes' own code (expert pass, December 19): getting a deposit back (a move-out checklist and
+// a letter when it's late), an address history for federal forms, a room-by-room photo checklist
+// for move-in and move-out, and a dated repair request to the landlord.
+
+import { useState } from 'preact/hooks';
+import { t } from '@core/catalog.js';
+import { useWords } from '../../words.js';
+import { Facts, Letter, Links, Nothing, Steps, help, longDate, today, usd } from '../Tools.jsx';
+import { addressHistory } from '../tool-math.js';
+
+/** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
+
+const month = (/** @type {unknown} */ s) => (s ? new Date(`${String(s).slice(0, 7)}-15T12:00:00`).toLocaleDateString([], { month: 'short', year: 'numeric' }) : '');
+
+/** @param {ToolProps} p */
+function Deposit({ all }) {
+  useWords('homes');
+  const leases = [...(all.lease ?? [])].sort((a, b) => String(b.StartDate).localeCompare(String(a.StartDate)));
+  const lease = leases[0];
+  const [out, setOut] = useState('');
+  const [days, setDays] = useState('');
+  const [to, setTo] = useState('');
+  const [address, setAddress] = useState('');
+  if (!lease) return <Nothing text={t('frame.homes.dep.first')} />;
+  let due = '';
+  if (out && Number(days) > 0) { const d = new Date(`${out}T12:00:00`); d.setDate(d.getDate() + Number(days)); due = d.toISOString().slice(0, 10); }
+  const late = due && today() > due;
+  const text = [
+    today(), '',
+    t('frame.homes.dep.dear', { to: to || t('frame.homes.dep.landlord') }), '',
+    t('frame.homes.dep.body', { out: out ? longDate(out) : '___', amount: lease.SecurityDeposit ? usd(Number(lease.SecurityDeposit)) : '___', days: days || '___' }),
+    '', t('frame.homes.dep.send', { address: address || '___' }), '',
+    t('frame.homes.dep.end'),
+  ].join('\n');
+  return (
+    <>
+      <Facts rows={[lease.SecurityDeposit ? [t('frame.homes.dep.amount'), usd(Number(lease.SecurityDeposit))] : null, due ? [t('frame.homes.dep.due'), longDate(due), late ? 'bad' : 'good'] : null]} />
+      <div class="fr-toolgrid">
+        <div class="fr-formfield">
+          <label class="fr-label" for="fr-dep-out">{t('frame.homes.dep.out')}</label>
+          <input id="fr-dep-out" class="fr-input" type="date" value={out} onInput={(e) => setOut(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+        </div>
+        <div class="fr-formfield">
+          <label class="fr-label" for="fr-dep-days">{t('frame.homes.dep.days')}</label>
+          <input id="fr-dep-days" class="fr-input" inputMode="numeric" value={days} onInput={(e) => setDays(/** @type {HTMLInputElement} */ (e.currentTarget).value.replace(/\D/g, '').slice(0, 3))} />
+        </div>
+      </div>
+      <p class="fr-hint">{t('frame.homes.dep.law')}</p>
+      <Steps id={`homes.deposit.${lease.key}`} heading={t('frame.homes.dep.before')} items={['clean', 'fix', 'photos', 'keys', 'address', 'walk'].map((id) => ({ id, text: t(`frame.homes.dep.s.${id}`) }))} />
+      {late && <p class="fr-toolwarn" role="status">{t('frame.homes.dep.late')}</p>}
+      <div class="fr-toolgrid">
+        <div class="fr-formfield">
+          <label class="fr-label" for="fr-dep-to">{t('frame.homes.dep.to')}</label>
+          <input id="fr-dep-to" class="fr-input" value={to} onInput={(e) => setTo(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+        </div>
+        <div class="fr-formfield">
+          <label class="fr-label" for="fr-dep-addr">{t('frame.homes.dep.newAddress')}</label>
+          <input id="fr-dep-addr" class="fr-input" autoComplete="street-address" value={address} onInput={(e) => setAddress(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+        </div>
+      </div>
+      <Letter name="deposit-letter" label={t('frame.homes.dep.letter')} text={text} />
+      <Links items={[help('tenant_rights_hud'), help('lsc_find')]} />
+    </>
+  );
+}
+
+/** @param {ToolProps} p */
+function AddressHistory({ all }) {
+  useWords('homes');
+  const { list, gaps } = addressHistory(all.homes ?? [], today().slice(0, 7));
+  if (!list.length) return <Nothing text={t('frame.homes.ah.first')} />;
+  const text = list.map((h) => `${month(h.MoveInDate)} – ${h.MoveOutDate ? month(h.MoveOutDate) : t('frame.homes.ah.now')}: ${h.PlaceName ?? h.Name}`).join('\n');
+  return (
+    <>
+      {gaps.length > 0 && <p class="fr-toolwarn" role="status">{t('frame.homes.ah.gaps', { list: gaps.map((g) => `${month(g.from)} – ${month(g.to)}`).join('; ') })}</p>}
+      <Letter name="address-history" label={t('frame.homes.ah.label')} text={text} />
+      <p class="fr-hint">{t('frame.homes.ah.how')}</p>
+    </>
+  );
+}
+
+/** @param {ToolProps} p */
+function ClaimPhotos({ all }) {
+  useWords('homes');
+  const rooms = all.rooms ?? [];
+  const [when, setWhen] = useState('in');
+  const list = rooms.length ? rooms.map((r) => ({ id: `${r.key}`, text: t('frame.homes.ph.room', { room: r.Name }) })) : ['kitchen', 'bath', 'living', 'bed'].map((id) => ({ id, text: t(`frame.homes.ph.default.${id}`) }));
+  return (
+    <>
+      <div class="fr-formfield">
+        <label class="fr-label" for="fr-ph-when">{t('frame.homes.ph.when')}</label>
+        <select id="fr-ph-when" class="fr-input" value={when} onChange={(e) => setWhen(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
+          <option value="in">{t('frame.homes.ph.in')}</option>
+          <option value="out">{t('frame.homes.ph.out')}</option>
+        </select>
+      </div>
+      <p class="fr-hint">{t('frame.homes.ph.how')}</p>
+      <Steps id={`homes.photos.${when}`} items={[...list, { id: 'meters', text: t('frame.homes.ph.meters') }, { id: 'keep', text: t('frame.homes.ph.keep') }]} />
+    </>
+  );
+}
+
+/** @param {ToolProps} p */
+function RepairRequest({ all }) {
+  useWords('homes');
+  const homes = (all.homes ?? []).filter((h) => !h.MoveOutDate);
+  const home = homes[0];
+  const [what, setWhat] = useState('');
+  const [since, setSince] = useState('');
+  const text = [
+    today(), '',
+    t('frame.homes.rr.dear', { to: home?.LandlordPersonIDName ?? t('frame.homes.dep.landlord') }), '',
+    t('frame.homes.rr.body', { address: home?.PlaceName ?? home?.Name ?? '___', what: what || '___', since: since ? longDate(since) : '___' }), '',
+    t('frame.homes.rr.ask'), '',
+    t('frame.homes.rr.end'),
+  ].join('\n');
+  return (
+    <>
+      <div class="fr-formfield">
+        <label class="fr-label" for="fr-rr-what">{t('frame.homes.rr.what')}</label>
+        <textarea id="fr-rr-what" class="fr-input" rows={3} value={what} onInput={(e) => setWhat(/** @type {HTMLTextAreaElement} */ (e.currentTarget).value)} />
+      </div>
+      <div class="fr-formfield">
+        <label class="fr-label" for="fr-rr-since">{t('frame.homes.rr.since')}</label>
+        <input id="fr-rr-since" class="fr-input" type="date" max={today()} value={since} onInput={(e) => setSince(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+      </div>
+      <Letter name="repair-request" label={t('frame.homes.rr.label')} text={text} />
+      <p class="fr-hint">{t('frame.homes.rr.how')}</p>
+      <Links items={[help('tenant_rights_hud'), help('hud_fair_housing'), help('lsc_find')]} />
+    </>
+  );
+}
+
+/** @type {import('../modules.js').OwnCode} */
+export default {
+  tools: {
+    deposit: { Sheet: Deposit, icon: 'cash', uses: [] },
+    'address-history': { Sheet: AddressHistory, icon: 'history', uses: [] },
+    'claim-photos': { Sheet: ClaimPhotos, icon: 'image', uses: [] },
+    'repair-request': { Sheet: RepairRequest, icon: 'wrench', uses: [] },
+  },
+};

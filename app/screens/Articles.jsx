@@ -20,7 +20,7 @@ import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { rowOf } from '../rows.js';
 import { ShowDone, DoneMark, useFromSaved } from '../favorites.jsx';
-import { addOpen } from '../Add.jsx';
+import { addOpen } from '../add-open.js';
 import { say } from '../toast.jsx';
 import { ArticleStats, statsOpen } from '../ArticleStats.jsx';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
@@ -167,10 +167,10 @@ function BudgetMenu() {
   const pick = (/** @type {number} */ m) => { budget.value = m; if (ref.current) ref.current.open = false; };
   return (
     <details class="fr-menu" ref={ref}>
-      <summary class={`fr-btn ${budget.value ? 'is-on' : ''}`}><Icon name="eye" />{budget.value ? t('frame.budget.on', { time: minutesWords(budget.value) }) : t('frame.budget.button')}</summary>
-      <div class="fr-menu__body" role="group" aria-label={t('frame.budget.label')}>
+      <summary class={`fr-btn ${budget.value ? 'is-on' : ''}`}><Icon name="eye" />{budget.value ? t('frame.readTime.on', { time: minutesWords(budget.value) }) : t('frame.readTime.button')}</summary>
+      <div class="fr-menu__body" role="group" aria-label={t('frame.readTime.label')}>
         {BUDGETS.map((m) => <button key={m} type="button" class="fr-menu__item" aria-pressed={budget.value === m} onClick={() => pick(m)}>{minutesWords(m)}</button>)}
-        {Boolean(budget.value) && <button type="button" class="fr-menu__item" onClick={() => pick(0)}>{t('frame.budget.off')}</button>}
+        {Boolean(budget.value) && <button type="button" class="fr-menu__item" onClick={() => pick(0)}>{t('frame.readTime.off')}</button>}
       </div>
     </details>
   );
@@ -486,7 +486,7 @@ export function ArticlesScreen() {
   return (
     <div class={`fr-screen${totals?.items === 0 ? ' is-blank' : ''}`}>
       <ArticleStats />
-      <ScreenHead
+      <ScreenHead add={{ label: t('frame.feeds.add'), onClick: () => { addOpen.value = { section: 'articles' }; } }}
         title={titleWith('articles', cat.name)}
         sub={sub}
         actions={<>
@@ -497,7 +497,6 @@ export function ArticlesScreen() {
             {phone.value && Boolean(totals?.items) && <button type="button" class="fr-btn" onClick={() => { statsOpen.value = true; }}><Icon name="stats" />{t('frame.stats.title')}</button>}
           </HeadMore>
           {anyUnread && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.articles.markAll')}</button>}
-          <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={() => { addOpen.value = { section: 'articles' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
           {!phone.value && Boolean(totals?.items) && <button type="button" class="fr-iconbtn" aria-label={t('frame.stats.title')} title={t('frame.stats.title')} onClick={() => { statsOpen.value = true; }}><Icon name="stats" /></button>}
         </>}
       />
@@ -556,7 +555,7 @@ export function ArticlesScreen() {
       {totals && totals.items === 0 && (
         <Empty title={t('frame.articles.none')} text={t('frame.articles.noneText')}>
           <span class="fr-toolbar fr-empty__actions">
-            <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'articles' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+            <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'articles' }; }}><Icon name="plus" />{t('frame.feeds.add')}</button>
             <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'articles', mode: 'starters' }; }}>{t('frame.add.starters')}</button>
           </span>
         </Empty>
@@ -570,8 +569,8 @@ export function ArticlesScreen() {
         ))}
       {Boolean(budget.value) && (
         <p class="fr-reader__note" role="status">
-          {shownRows.length ? t('frame.budget.fits', { n: shownRows.length, time: minutesWords(shownRows.reduce((n, a) => n + (readMinutes(a.words) ?? 0), 0)) }) : t('frame.budget.none')}
-          <button type="button" class="fr-link fr-budget__off" onClick={() => { budget.value = 0; }}>{t('frame.budget.off')}</button>
+          {shownRows.length ? t('frame.readTime.fits', { n: shownRows.length, time: minutesWords(shownRows.reduce((n, a) => n + (readMinutes(a.words) ?? 0), 0)) }) : t('frame.readTime.none')}
+          <button type="button" class="fr-link fr-budget__off" onClick={() => { budget.value = 0; }}>{t('frame.readTime.off')}</button>
         </p>
       )}
       {shownRows.length > 0 && <View view={view} rows={shownRows} now={now} line={f.sort === 'published' && !f.asc ? lineAt('articles', shownRows, arrived) : -1} />}

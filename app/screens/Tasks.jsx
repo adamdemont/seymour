@@ -13,6 +13,7 @@ import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { colHead, orderedCols, shownWith } from '../col-menu.js';
 import { href, route } from '../router.js';
+import { taskListNow } from '../hub-tabs.jsx';
 import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
@@ -31,13 +32,14 @@ import { addForm, openTaskForm } from '../AddForms.jsx';
 import { Filters, changedFilters, phone } from '../Filters.jsx';
 import { ViewMenu } from '../ViewMenu.jsx';
 import { HeadMore } from '../HeadMore.jsx';
+import { topOfSection } from '../modules/registry.js';
 
 /** @typedef {import('@core/quick-add.js').Quick} Quick */
 
 const MORE = 300;
 const VIEWS = ['table', 'list', 'board', 'calendar', 'timeline', 'focus'];
 const VIEW_ICON = /** @type {Record<string, string>} */ ({ table: 'table', list: 'rows', board: 'cards', calendar: 'events', timeline: 'stats', focus: 'eye' });
-export const LISTS = ['open', 'today', 'overdue', 'upcoming', 'anytime', 'someday', 'waiting', 'doing', 'fromposts', 'favorites', 'bills', 'habits', 'done'];
+export const LISTS = ['open', 'today', 'overdue', 'upcoming', 'anytime', 'someday', 'waiting', 'doing', 'fromposts', 'modules', 'favorites', 'bills', 'habits', 'done'];
 /** The table's columns after Task, and the sort each header gives (null: none). */
 const COLUMNS = /** @type {[string, string | null][]} */ ([
   ['due', 'due'], ['project', 'project'], ['priority', 'priority'], ['status', 'status'], ['start', 'start'], ['estimate', 'estimate'],
@@ -303,6 +305,8 @@ export function TasksScreen() {
   useEffect(() => { if (LISTS.includes(asked)) setTaskFilters({ list: asked, limit: MORE }); }, [asked]);
   const at = days();
   const f = filters.value;
+  // Tasks' tabs (app/hub-tabs.jsx) show which list this is.
+  useEffect(() => { taskListNow.value = f.list; }, [f.list]);
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
   // The overdue rule (Settings): moved to today, their first due date kept.
   useEffect(() => {
@@ -350,14 +354,13 @@ export function TasksScreen() {
   );
   return (
     <div class="fr-screen fr-tasks">
-      <ScreenHead title={t('frame.section.tasks')} sub={sub}
+      <ScreenHead add={{ label: t('frame.tasks.addOne'), onClick: () => { addForm.value = 'task'; } }} title={t('frame.section.tasks')} sub={sub}
         actions={<>
           <HeadMore>
             <button type="button" class={phone.value ? 'fr-btn' : 'fr-iconbtn'} aria-label={t('frame.taskStats.title')} title={t('frame.taskStats.title')} onClick={() => { taskStatsOpen.value = true; }}><Icon name="stats" />{phone.value && t('frame.taskStats.title')}</button>
             <AddTrial quiet />
             <AddExpiring quiet />
           </HeadMore>
-          <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addForm.value = 'task'; }}><Icon name="plus" />{t('frame.form.newTask')}</button>
         </>} />
       <TaskStats />
       <TimerPill />
@@ -407,15 +410,16 @@ export function TasksScreen() {
       {counts && total === 0 && <Empty title={t('frame.tasks.none')} text={t('frame.tasks.noneText')} />}
       {counts && total > 0 && !rows.length && (view === 'table' || view === 'list') && (narrowed
         ? <Empty title={t('frame.articles.noMatch')}><button type="button" class="fr-btn" onClick={() => { setQ(''); filters.value = { ...START, list: f.list }; }}>{t('frame.articles.clear')}</button></Empty>
-        : <Empty title={t(`frame.tasks.empty.${f.list}`)}>{f.list !== 'open' && <button type="button" class="fr-btn" onClick={() => setTaskFilters({ list: 'open' })}>{t('frame.tasks.list.open')}</button>}</Empty>)}
+        : <Empty title={t(`frame.tasks.empty.${f.list}`)} text={f.list === 'modules' ? t('frame.tasks.modules.emptyText') : undefined}>{f.list !== 'open' && <button type="button" class="fr-btn" onClick={() => setTaskFilters({ list: 'open' })}>{t('frame.tasks.list.open')}</button>}</Empty>)}
       {Boolean(counts?.overdue) && ['open', 'today', 'overdue'].includes(f.list) && (view === 'table' || view === 'list' || view === 'focus') && (
         <p class="fr-hint fr-earlier">{t('frame.tasks.earlier', { n: counts?.overdue ?? 0 })}
           <button type="button" class="fr-btn fr-btn--quiet" onClick={() => moveEarlierToToday(at)}>{t('frame.tasks.toToday')}</button>
           <button type="button" class="fr-btn fr-btn--quiet" onClick={() => oldToSomeday(at)}>{t('frame.tasks.toSomeday')}</button></p>
       )}
       {f.list === 'today' && (view === 'table' || view === 'list') && counts && total > 0 && <TodayPlan rows={rows} />}
-      {Boolean(rows.length) && view === 'table' && f.list !== 'habits' && <TaskTable rows={rows} at={at} />}
-      {Boolean(rows.length) && view === 'list' && f.list !== 'habits' && <TaskList rows={rows} at={at} />}
+      {f.list === 'modules' && (view === 'table' || view === 'list') && <FromModules />}
+      {Boolean(rows.length) && view === 'table' && f.list !== 'habits' && f.list !== 'modules' && <TaskTable rows={rows} at={at} />}
+      {Boolean(rows.length) && view === 'list' && f.list !== 'habits' && f.list !== 'modules' && <TaskList rows={rows} at={at} />}
       {counts && total > 0 && view === 'board' && <TaskBoard rows={rows} />}
       {counts && total > 0 && view === 'calendar' && <TaskCalendar rows={rows} />}
       {counts && total > 0 && view === 'timeline' && <TimelineView rows={rows} />}
@@ -425,3 +429,46 @@ export function TasksScreen() {
   );
 }
 
+/**
+ * Tasks > Modules (the prototype's): open tasks made from something, a card for each module they
+ * came from, each task with its due date and a way back to the row, post or source it came from.
+ */
+function FromModules() {
+  const at = days();
+  const rows = /** @type {{ key: string, title: string, dueAt: number | null, dueHasTime: number, status: string, repeat: string | null,
+    linkPath: string | null, itemSection: string | null, itemKey: string | null, fromHighlight: number, feedKey: string | null, fromName: string | null }[]} */ (useQuery('tasks.fromModules').result.value ?? []);
+  // Where each came from: a module row's page, a post's page, the highlights, or Feeds' sources.
+  const pathOf = (/** @type {typeof rows[number]} */ r) => r.linkPath ?? (r.itemKey ? `/${r.itemSection}/item/${encodeURIComponent(r.itemKey)}` : r.fromHighlight ? '/saved/notes' : r.feedKey ? '/feeds/sources' : null);
+  /** @type {Map<string, typeof rows>} */ const by = new Map();
+  for (const r of rows) {
+    const section = (pathOf(r) ?? '').split('/')[1] ?? '';
+    const id = topOfSection(section)?.section ?? section;
+    if (!id) continue;
+    by.set(id, [...(by.get(id) ?? []), r]);
+  }
+  const ids = [...by.keys()].sort((a, b) => t(`frame.section.${a}`).localeCompare(t(`frame.section.${b}`)));
+  return (
+    <div class="fr-taskmods">
+      {ids.map((id) => {
+        const name = t(`frame.section.${id}`);
+        return (
+          <section key={id} class="fr-taskmods__card" aria-label={t('frame.tasks.modules.label', { module: name })}>
+            <h2 class="fr-taskmods__h"><Icon name={id} />{name}</h2>
+            <ul class="fr-taskmods__list">
+              {(by.get(id) ?? []).map((r) => (
+                <li key={r.key} class="fr-taskmods__row">
+                  <input type="checkbox" checked={isDone(r)} aria-label={r.title} onChange={() => toggleDone(/** @type {any} */ (r))} />
+                  <div class="fr-taskmods__main">
+                    <a class="fr-taskmods__title" href={href(taskPath(r.key))}>{r.title}</a>
+                    <div class="fr-taskmods__meta">{[dueWords(/** @type {any} */ (r), at), r.fromName ? t('frame.tasks.modules.from', { name: r.fromName }) : ''].filter(Boolean).join(' · ')}</div>
+                  </div>
+                  {pathOf(r) && <a class="fr-btn fr-btn--quiet" href={href(/** @type {string} */ (pathOf(r)))}>{t('frame.tasks.modules.open', { module: name })}</a>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}

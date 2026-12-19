@@ -5,7 +5,7 @@
 // social follows come with the steps that read them, and say so.
 
 import { t } from '@core/catalog.js';
-import { addOpen } from '../Add.jsx';
+import { addOpen } from '../add-open.js';
 import { href } from '../router.js';
 import { ScreenHead } from '../ui.jsx';
 import { DropZone } from '../ImportSheet.jsx';
@@ -27,11 +27,6 @@ export function BringScreen() {
           <h2 class="fr-card__title">{t('frame.bring.calendar')}</h2>
           <p class="fr-card__text">{t('frame.bring.calendarText')}</p>
           <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'events' }; }}>{t('frame.bring.paste')}</button>
-        </li>
-        <li class="fr-card">
-          <h2 class="fr-card__title">{t('frame.bring.movies')}</h2>
-          <p class="fr-card__text">{t('frame.bring.moviesText')}</p>
-          <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'videos', mode: 'movie' }; }}>{t('frame.bring.moviesGo')}</button>
         </li>
         {LATER.map((id) => (
           <li key={id} class="fr-card is-later">

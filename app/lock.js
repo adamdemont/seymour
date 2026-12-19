@@ -1,5 +1,6 @@
 // Lock Seymour (0.19; Settings, Privacy): with a passcode set, Seymour asks for it when it
-// opens and after it's been away (hidden) for the time you chose. It keeps someone who
+// opens, after it's been away (hidden) for the time you chose, and after it's been on screen
+// unused for the time you chose (idle). It keeps someone who
 // picks up this device out of Seymour; it doesn't encrypt what's stored. The passcode's
 // hash is kept on this device alone (core/passcode.js), in localStorage, so the lock is up
 // before anything else is drawn. Part of the first download, with the lock screen itself
@@ -14,6 +15,8 @@ const KEY = 'seymour.lock';
 const NOW = 'seymour.lock.now';
 /** Wrong tries in a row and the wait they've earned, kept so a reload doesn't start them over. */
 const TRIES = 'seymour.lock.tries';
+/** When Seymour was last used on this device, in any tab (the idle lock). */
+const USED = 'seymour.lock.used';
 
 /** Whether Seymour is locked in this tab now. */
 export const locked = signal(false);
@@ -115,6 +118,23 @@ export function startLock() {
       if (!r.after) lock();
     } else if (hiddenAt && Date.now() - hiddenAt >= r.after * 60_000) lock();
   });
+  // On screen but unused (a computer left open): anything pressed, typed, scrolled or touched
+  // counts as use, in any of Seymour's tabs on this device, which share the last time used.
+  let usedAt = Date.now();
+  const used = () => {
+    const now = Date.now();
+    if (now - usedAt < 5_000) return;
+    usedAt = now;
+    try { localStorage.setItem(USED, String(now)); } catch { /* this tab only */ }
+  };
+  for (const kind of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll']) addEventListener(kind, used, { capture: true, passive: true });
+  setInterval(() => {
+    const r = lockRecord();
+    if (!r?.idle || locked.value || document.visibilityState !== 'visible') return;
+    let last = usedAt;
+    try { last = Math.max(last, Number(localStorage.getItem(USED)) || 0); } catch { /* this tab's own */ }
+    if (Date.now() - last >= r.idle * 60_000) lock();
+  }, 20_000);
   addEventListener('storage', (/** @type {StorageEvent} */ e) => {
     if (e.key === NOW && e.newValue) lock();
     if (e.key === KEY) lockSet.value = Boolean(lockRecord());

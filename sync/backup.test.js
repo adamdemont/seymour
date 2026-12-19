@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MemoryFolder, syncDevice, source, item } from './testing.js';
+import { KDF, ARGON2 } from './codec.js';
 
 const strip = (dump) => JSON.stringify(dump);
 
@@ -23,7 +24,7 @@ test('a backup holds the whole library, sent or not, with what\'s in it said fir
   assert.ok(head.includes('"encryption":"none"') && !head.includes('x.example'), 'not encrypted, compressed');
 
   const peek = await a.ops.backupPeek(r.blob);
-  assert.deepEqual(peek.backup, { made: r.made, device: 'The computer', counts: r.counts });
+  assert.deepEqual(peek.backup, { made: r.made, device: 'The computer', locked: false, counts: r.counts });
   assert.equal((await a.ops.backupPeek(new Blob(['not a backup at all']))).error.code, 'not-backup');
 
   // Changed since: restoring the backup takes the library back to it, keeping this device's Logs.
@@ -135,4 +136,30 @@ test('restoring on a device that syncs restores every device: the cloud\'s libra
   c.ops.syncer = null;
   assert.equal((await c.ops.sync(c.place)).error.code, 'removed');
   for (const x of [a, b, c]) x.close();
+});
+
+test('a backup protected with its own passphrase (December 16): unreadable without it, refused with a wrong one, restored with it on a fresh device', async () => {
+  Object.assign(KDF, { memoryKiB: 64, passes: 1 }); // fast for the test; real files use Argon2id at 64 MiB
+  const a = await syncDevice(0);
+  a.put('Feeds', 'F', source('https://secret.example/feed'));
+  a.put('Posts', 'P1', item('F', 1));
+  const before = strip(a.dump());
+  const r = await a.ops.backupOut({ device: 'The computer', passphrase: 'correct horse battery' });
+  assert.equal(r.applied, true);
+  assert.equal(r.locked, true);
+  const all = new Uint8Array(await r.blob.arrayBuffer());
+  const head = new TextDecoder().decode(all.slice(0, 600));
+  assert.ok(head.includes('"encryption":"aes-256-gcm-stream"') && head.includes('"kdf"') && head.includes('argon2id'), 'encrypted, with how its key is made');
+  assert.ok(!head.includes('correct horse'), 'the passphrase is never in the file');
+  assert.equal((await a.ops.backupPeek(r.blob)).backup.locked, true);
+  const c = await syncDevice(2);
+  const empty = strip(c.dump());
+  assert.equal((await c.ops.restoreBackup(r.blob)).error.code, 'needs-passphrase');
+  assert.equal((await c.ops.restoreBackup(r.blob, null, 'wrong horse battery')).error.code, 'wrong-passphrase');
+  assert.equal(strip(c.dump()), empty, 'nothing changed');
+  const done = await c.ops.restoreBackup(r.blob, null, 'correct horse battery');
+  assert.equal(done.applied, true, JSON.stringify(done.error));
+  assert.equal(strip(c.dump()), before);
+  a.close(); c.close();
+  Object.assign(KDF, ARGON2);
 });

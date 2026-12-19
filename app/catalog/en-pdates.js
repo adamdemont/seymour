@@ -12,7 +12,7 @@ export default {
   'frame.pdates.kind.Other': 'Another date',
   'frame.pdates.what': 'What it is',
   'frame.pdates.day': 'The day',
-  'frame.pdates.yearHint': 'Any year is fine: it comes around every year from now on, in Events, Coming up and Countdown.',
+  'frame.pdates.yearHint': 'Any year is fine: it comes around every year from now on, in Calendar, Coming up and Countdown.',
   'frame.pdates.save': 'Add',
   'frame.pdates.cancel': 'Cancel',
   'frame.pdates.title.Birthday': '{name}’s birthday',

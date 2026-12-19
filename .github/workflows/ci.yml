@@ -30,9 +30,15 @@ jobs:
   checks:
     # Pinned: ubuntu-latest moved to 26.04 on November 16, which Playwright's Chromium doesn't support yet.
     runs-on: ubuntu-24.04
-    # 30: the tests took 19 of the 20 minutes by November 24, and a run that passes all
-    # its tests shouldn't be cut off at the end.
-    timeout-minutes: 30
+    # 45: the tests took 19 of the 20 minutes by November 24, and about 31 once the redesign's
+    # modules came in (December 16); a run that passes all its tests shouldn't be cut off at the end.
+    # By the evening of December 16 they ran past 45 in one line, so they run in four parts on
+    # four machines at once (scripts/test-ci.mjs): about 20 minutes, free while the repo is public.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [units, '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11']
     env:
       HAS_COMMONS_TOKEN: ${{ secrets.COMMONS_TOKEN != '' }}
     steps:
@@ -44,27 +50,30 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Commons' conventions check (docs/commons.md, "Commons tools"): fails on a rule break
-      # that isn't one of commons.json's exceptions. Commons is private, so it's checked out
-      # with the read-only COMMONS_TOKEN secret; without the secret (a fork) it's skipped.
+      # Commons' conventions check (docs/commons.md, "Commons tools"), on the units machine only:
+      # fails on a rule break that isn't one of commons.json's exceptions. Commons is private, so
+      # it's checked out with the read-only COMMONS_TOKEN secret; without it (a fork) it's skipped.
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-        if: env.HAS_COMMONS_TOKEN == 'true'
+        if: env.HAS_COMMONS_TOKEN == 'true' && matrix.part == 'units'
         with:
           repository: adamdemont/commons
           token: ${{ secrets.COMMONS_TOKEN }}
           path: .commons
           persist-credentials: false
       - name: Commons conventions
-        if: env.HAS_COMMONS_TOKEN == 'true'
+        if: env.HAS_COMMONS_TOKEN == 'true' && matrix.part == 'units'
         # Removed after, so the repository's own tests (spelling, rules) don't read commons' files.
         run: node .commons/bin/commons.js check --ci && rm -rf .commons
       - name: Chromium for the browser tests
         run: |
           npx playwright-core install chromium
           echo "SEYMOUR_CHROMIUM=$(find ~/.cache/ms-playwright -type f -name chrome -path '*chrome-linux*' | head -1)" >> "$GITHUB_ENV"
-      - run: npm test
+      # The build first (with its budget): the browser tests run on dist/.
+      - run: npm run build
+      # What npm test runs, this machine's part of it (units, or a third of the browser tests).
+      - run: node scripts/test-ci.mjs ${{ matrix.part }}
       - name: The spikes' browser tests (Mondays' run, or run by hand)
-        if: github.event.schedule == '17 7 * * 1' || github.event_name == 'workflow_dispatch'
+        if: matrix.part == 'units' && (github.event.schedule == '17 7 * * 1' || github.event_name == 'workflow_dispatch')
         run: npm run test:spikes
       - run: npm run types
-      - run: npm run build
+        if: matrix.part == 'units'

@@ -10,6 +10,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { wordsOf } from '../core/category-suggest.js';
+import { cleanTopicWords } from './no-religion-lists.mjs';
 
 const root = path.resolve(process.argv[2] ?? '../commons');
 const { loadCatalog, memoryDb, tableSql } = await import(pathToFileURL(path.join(root, 'lib/schema/catalog.js')).href);
@@ -62,5 +63,5 @@ const out = {
   words,
 };
 const file = path.join(path.dirname(new URL(import.meta.url).pathname), '../core/topic-words.json');
-writeFileSync(file, `${JSON.stringify(out)}\n`);
+writeFileSync(file, `${JSON.stringify(cleanTopicWords(out))}\n`);
 console.log(`core/topic-words.json: ${Object.keys(words).length} names`);

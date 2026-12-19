@@ -1,5 +1,9 @@
 # R13: Movies and shows (plan)
 
+> **Superseded December 16:** Adam chose no TMDB. Movies and television are the Watchlist
+> module (TVmaze and Wikidata through the relay, `relay/src/titles.js`); this plan is kept
+> as history.
+
 Written November 16, 2026, after Adam approved prototype round 5 and decided that movies
 and shows come before beta, inside Videos (the plan's New direction tab, November 16).
 Data comes from TMDB through the relay, credited; where to watch from JustWatch through

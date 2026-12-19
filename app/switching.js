@@ -40,11 +40,6 @@ export const GUIDES = /** @type {{ group: string, apps: Guide[] }[]} */ ([
     { id: 'raindrop', name: 'Raindrop.io', steps: 2 },
     { id: 'browser', name: 'A browser’s bookmarks', steps: 2, not: true },
   ] },
-  { group: 'watch', apps: [
-    { id: 'letterboxd', name: 'Letterboxd', steps: 2 },
-    { id: 'imdb', name: 'IMDb', steps: 2 },
-    { id: 'trakt', name: 'Trakt', steps: 2 },
-  ] },
 ]);
 
 /** One guide by its id. @param {string} id */

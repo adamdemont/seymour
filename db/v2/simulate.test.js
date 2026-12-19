@@ -4,8 +4,8 @@
 // order with snapshots, and a late device joins. Quality step 2 added the writes of every
 // section built since: projects, sections and templates, tasks' edits, repeats, tags and
 // favorites; Saved's tag pages, order and notes; highlights; saved views; muted words;
-// settings (Home's shared layout among them); people's notes, follows and TMDB numbers;
-// shows followed with their episodes, movies on the watchlist and watched; the Journal's
+// settings (Home's shared layout among them); people's notes, follows and accounts;
+// Watchlist's movies added, their status changed and rated; the Journal's
 // tags and Write about this. Every device must end identical, with
 // exact totals, one detail row per item for its own section, and each item knowing whether
 // its source is in the Trash. sync/simulate.js runs the merge alone the same way.
@@ -18,6 +18,7 @@ import { random, difference } from '../../sync/simulate.js';
 import { LIMITS } from '../../sync/syncer.js';
 import { totalsMismatches } from './totals.js';
 import * as store from './store.js';
+import * as watch from './store-watch.js';
 
 const NOW = Date.UTC(2026, 10, 11);
 const SOURCES = [
@@ -50,7 +51,9 @@ async function run(/** @type {number} */ seed, steps = 120) {
     devices.push(Object.assign(d, { place }));
   }
   const keys = { sources: /** @type {{ key: string, section: string }[]} */ ([]), items: /** @type {{ key: string, section: string, source: string }[]} */ ([]), tasks: /** @type {string[]} */ ([]), journal: /** @type {string[]} */ ([]),
-    projects: /** @type {string[]} */ ([]), moments: /** @type {string[]} */ ([]), muted: /** @type {string[]} */ ([]), shows: /** @type {{ key: string, id: number }[]} */ ([]), titles: /** @type {string[]} */ ([]) };
+    projects: /** @type {string[]} */ ([]), moments: /** @type {string[]} */ ([]), muted: /** @type {string[]} */ ([]) };
+  const movie = () => watch.addMovie({ id: `Q${600 + Math.floor(r.next() * 3)}`, name: 'A movie', description: null, releases: [{ date: '2026-05-01', country: 'US' }],
+    runtime: 100, imdb: null, site: null, wikipedia: null }, { status: 'Want To', country: 'US' }, NOW, '2026-11-14');
   const setting = (/** @type {string} */ k, /** @type {any} */ value) => [
     { o: 'put', t: 'Settings', k, v: { SettingValue: JSON.stringify(value), CreatedAt: NOW } }, { o: 'set', t: 'Settings', k, v: { SettingValue: JSON.stringify(value) } }];
   for (const s of SOURCES) keys.sources.push({ key: (await store.followSource({ ...s, name: s.section, now: NOW })).key, section: s.section });
@@ -115,15 +118,14 @@ async function run(/** @type {number} */ seed, steps = 120) {
     () => keys.muted.length ? store.removeMutedWord(pick(keys.muted)) : [],
     () => setting(pick(['reading.markRead', 'playback.speed', 'movies.country']), pick(['open', 1.5, 'US', 'CA'])),
     () => setting('home.sharedLayout', { layout: [{ id: 'tasks', type: 'tasks', on: r.next() < 0.5, size: 1 }], from: 'phone', at: NOW + version }),
-    // People: a note, Follow, a TMDB number.
+    // People: a note, Follow, an account.
     () => [{ o: 'put', t: 'People', k: 'priya', v: { Name: 'Priya Nair', CreatedAt: NOW } }, { o: 'set', t: 'People', k: 'priya', v: { Note: `Met ${version}` } }],
     () => [{ o: 'put', t: 'People', k: 'priya', v: { Name: 'Priya Nair', CreatedAt: NOW } }, ...store.followPerson('priya', r.next() < 0.6 ? NOW : null)],
-    async () => (await store.answerPerson({ personKey: 'priya', kind: 'TMDB', value: String(20 + Math.floor(r.next() * 2)), answer: r.next() < 0.8 ? 'Yes' : 'No', now: NOW })).changes,
-    // Movies and shows: a show followed and its episodes, a movie on the watchlist and watched.
-    async () => { const id = 7 + Math.floor(r.next() * 2); const f = await store.followShow({ id, name: `Show ${id}`, imageUrl: null, overview: null, now: NOW }); if (!keys.shows.some((x) => x.key === f.key)) keys.shows.push({ key: f.key, id }); return f.changes; },
-    async () => { if (!keys.shows.length) return []; const sh = pick(keys.shows); const e = await store.storeEpisode({ key: sh.key, id: sh.id, name: `Show ${sh.id}` }, { season: 1, n: 1 + Math.floor(r.next() * 4), title: 'An episode', airDate: '2026-11-01' }, NOW); if (!keys.items.some((i) => i.key === e.key)) keys.items.push({ key: e.key, section: 'Videos', source: sh.key }); return [e.change]; },
-    async () => { const t = await store.addTitle({ id: 600 + Math.floor(r.next() * 3), name: 'A movie', runtime: 100, watchlist: r.next() < 0.6, watchedAt: r.next() < 0.4 ? NOW : null, now: NOW }); if (!keys.titles.includes(t.key)) keys.titles.push(t.key); return t.changes; },
-    () => keys.titles.length ? store.watched(pick(keys.titles), NOW, r.next() < 0.5) : [],
+    async () => (await store.answerPerson({ personKey: 'priya', kind: 'Account', value: `@priya${Math.floor(r.next() * 2)}`, answer: r.next() < 0.8 ? 'Yes' : 'No', now: NOW })).changes,
+    // Watchlist: a movie added (as Add does on a device without it), then its status changed or rated.
+    () => movie().changes,
+    () => { const m = movie(); return [...m.changes, ...watch.setStatus({ key: m.key, status: 'Want To', progressKey: null, started: null, finished: null, times: 0 }, r.next() < 0.5 ? 'Completed' : 'Dropped', '2026-11-14').changes]; },
+    () => { const m = movie(); return [...m.changes, ...watch.rate(m.key, 1 + Math.floor(r.next() * 5))]; },
     // The Journal: tags, and Write about this.
     () => keys.journal.length ? [{ o: 'put', t: 'Tags', k: 't1', v: { Name: 'tag', CreatedAt: NOW } }, ...store.tagJournal(pick(keys.journal), 't1', r.next() < 0.6, NOW)] : [],
     () => { if (!keys.items.length) return []; const e = store.writeAbout({ itemKey: pick(keys.items).key, title: 'An item', quote: r.next() < 0.5 ? 'A line' : null, date: '2026-11-12', now: NOW }); keys.journal.push(e.key); return e.changes; },

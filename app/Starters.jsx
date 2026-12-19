@@ -15,8 +15,8 @@ import { library } from './library.js';
 import { checkDue } from './checker.js';
 import { useWords, wordsFor } from './words.js';
 import { say } from './toast.jsx';
-import { setPref } from './prefs.js';
-import { addOpen } from './Add.jsx';
+import { pref, setPref } from './prefs.js';
+import { addOpen } from './add-open.js';
 import { navigate } from './router.js';
 import { Icon } from './Icon.jsx';
 import { Brand, brandOf } from './Brand.jsx';
@@ -75,7 +75,7 @@ const kinds = (list) => SECTION_ORDER.map((s) => [s, list.filter((x) => x.sectio
  * own touches, a popular mix to start from and Follow kept in view as you scroll.
  * @param {{ onFollowed?: () => void, children?: any, section?: string | null, welcome?: boolean }} props
  */
-function Picker({ onFollowed, children, section = null, welcome = false }) {
+export function Picker({ onFollowed, children, section = null, welcome = false }) {
   const wanted = section ? section[0].toUpperCase() + section.slice(1) : null;
   const interests = wanted ? INTERESTS.map((i) => ({ ...i, sources: i.sources.filter((s) => s.section === wanted) })).filter((i) => i.sources.length) : INTERESTS;
   const [chosen, setChosen] = useState(/** @type {string[]} */ ([]));
@@ -179,12 +179,50 @@ export function StarterSheet({ onClose, section = null }) {
  * Welcome, on Home while you follow nothing: the picker, Bring in from another app, Add your
  * own, and Not now, which puts it away on this device (Add's Starter sets stay).
  */
+/**
+ * Starting points (modules redesign, December 16; prototype first-run setup): a few modules
+ * at once, for what you want Seymour to help with. Only modules that work are named.
+ */
+export const PRESETS = /** @type {const} */ ({
+  home: ['lists', 'gifts', 'contacts', 'pets', 'recipes', 'groceries', 'meals'],
+  money: ['bills', 'budget', 'taxes', 'documents', 'recalls'],
+  job: ['jobs', 'resume', 'network', 'courses', 'schools', 'contacts', 'notebook'],
+});
+
+/** Turns a starting point's modules on, with Undo. @param {keyof typeof PRESETS} id */
+function startWith(id) {
+  const was = /** @type {string[]} */ (pref('sections.on') ?? []);
+  const ids = PRESETS[id];
+  setPref('sections.on', [...new Set([...was, ...ids])]);
+  say(t('frame.start.presetOn', { n: ids.length, names: ids.map((x) => t(`frame.section.${x}`)).join(', ') }), () => setPref('sections.on', was), t('frame.undo'));
+}
+
 export function Welcome() {
   if (!useWords('starters')) return null;
   return (
     <section class="fr-setcard fr-welcome" aria-labelledby="fr-welcome">
       <h2 class="fr-welcome__title" id="fr-welcome">{t('frame.start.title')}</h2>
       <p class="fr-welcome__lead">{t('frame.start.lead')}</p>
+      <h3 class="fr-welcome__step" id="fr-welcome-help">{t('frame.start.helpWith')}</h3>
+      <p class="fr-hint">{t('frame.start.helpLead')}</p>
+      <ul class="fr-welcome__presets" aria-labelledby="fr-welcome-help">
+        {/** @type {(keyof typeof PRESETS)[]} */ (['home', 'money', 'job']).map((id) => (
+          <li key={id}>
+            <button type="button" class="fr-option" onClick={() => startWith(id)}>
+              <Icon name={PRESETS[id][0]} />
+              <span class="fr-option__text"><span class="fr-option__title">{t(`frame.start.preset.${id}`)}</span><span class="fr-hint">{t(`frame.start.preset.${id}.text`)}</span></span>
+            </button>
+          </li>
+        ))}
+        <li>
+          <button type="button" class="fr-option" onClick={() => navigate('/modules')}>
+            <Icon name="modules" />
+            <span class="fr-option__text"><span class="fr-option__title">{t('frame.start.preset.mine')}</span><span class="fr-hint">{t('frame.start.preset.mine.text')}</span></span>
+            <Icon name="chev" />
+          </button>
+        </li>
+      </ul>
+      <h3 class="fr-welcome__step">{t('frame.start.orRead')}</h3>
       {/* Followed: back to the top, where Home is filling up. */}
       <Picker welcome onFollowed={() => { document.querySelector('.fr-main')?.scrollTo({ top: 0 }); document.getElementById('fr-title')?.focus({ preventScroll: true }); }}>
         <button type="button" class="fr-btn" onClick={() => navigate('/bring')}>{t('frame.start.bring')}</button>

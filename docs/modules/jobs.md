@@ -38,6 +38,18 @@ keyless endpoints that companies publish for careers pages and job sites. Seymou
 itself in the user agent, asks at most once an hour for each board, and links to the
 company's page to apply. No scraping of job sites (Indeed, LinkedIn) and no paid APIs.
 
+Remote job boards (Round 2, December 16; `relay/src/remote-jobs.js`): Remotive, Remote OK,
+Jobicy, Himalayas and Arbeitnow publish free lists with no key. Each board's rules are kept:
+Remotive's whole list is fetched at most four times a day (kept six hours in Cloudflare's
+cache), Jobicy and Remote OK hourly, Himalayas' search kept a day (its data changes daily);
+the relay searches the kept list itself, so the words searched go only to Himalayas. Every
+job names its board ("via Remotive", linked) and opens on the board's own page (Himalayas:
+its applicationLink). Jobs are shown only to the person searching: never passed to another
+job board, never marked up as JobPosting data. Checked December 16: Remotive's README (at
+most 4 a day, link back, no reposting), Himalayas' API docs (attribution, applicationLink,
+no reposting), Jobicy's README (at most hourly, keep its URL), Arbeitnow's API page,
+Remote OK's terms (link to the posting, name Remote OK, no logo).
+
 ## Later
 
 - USAJobs search once Adam registers a free key (admin@seymourfeeds.com).
