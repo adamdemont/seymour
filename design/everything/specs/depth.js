@@ -91,7 +91,7 @@ SEY.deepen([
     rules: [{ when: 'A green card, visa or travel document expires within 6 months', then: ['Add a renewal task with the official USCIS form link', 'Warn before booking travel past the date'], to: ['legal.immigration', 'core.tasks'] }] },
   // ------------------------------------------------------------------ Safety
   { to: 'safety.preparedness', team: [{ who: 'Fire marshal (NFPA)', says: ['Test smoke alarms monthly and replace each alarm 10 years after it was made.'], changed: ['Alarms: a made-on date and a replace-by date 10 years later; a monthly test reminder.'] }],
-    rules: [{ when: 'A smoke alarm\'s made-on date is 10 years old', then: ['Add a task to replace it', 'Link the NFPA guidance'], to: ['safety.preparedness', 'home.maintenance'] }],
+    rules: [{ when: 'A smoke alarm\'s made-on date is 10 years old', then: ['Add a task to replace it', 'Link the NFPA guidance'], to: ['safety.preparedness', 'home.upkeep'] }],
     cols: { alarms: [['MadeOn', 'month', 'Made on', 'Printed on the back of the alarm.', 'new'], ['ReplaceBy', 'calc', 'Replace by', '10 years after it was made (smoke alarms).', 'list new']] } },
   { to: 'safety.neighborhood', data: ['fbi_cde', 'fema_nri'],
     team: [{ who: 'Crime prevention through environmental design (CPTED) specialist', says: ['Lighting, sight lines and locks matter more than cameras. Crime data by area is noisy; trends beat single incidents.'], changed: ['Neighborhood: a home security walk-through checklist, and area trends from FBI data instead of incident maps.'] }] },
@@ -193,4 +193,9 @@ SEY.deepen([
   { to: 'business.clients', data: ['gleif', 'sec_edgar'] },
   { to: 'government.benefits', data: ['findhelp', 'healthcare_gov', 'snap_retailers', 'hud_fmr'] },
   { to: 'government.service', data: ['usagov_benefits'] },
+]);
+
+SEY.deepen([
+  { to: 'core.tasks', team: [{ who: 'Service designer (USAGov life experiences) and financial social worker', says: ['Big moments (a move, a baby, a job loss, a death) touch a dozen agencies and accounts at once, and people miss steps because each lives somewhere else. One checklist that spans them, with only official links, prevents the costly misses.'], changed: ['Tasks: "Something big is happening" turns one choice into tasks in the right modules, offers to turn on any that are off, and links only official pages (specs/lifeevents.js).'] }],
+    tools: [{ id: 'life-event', name: 'Something big is happening', status: 'works', about: 'Pick a life event (moving, a new child, losing a job, marriage, a death, retiring, caregiving, buying a home, and every other one on the life checklist). Seymour lists the steps across your modules with official links, and adds them as tasks if you want.', uses: ['core.tasks.all'] }] },
 ]);

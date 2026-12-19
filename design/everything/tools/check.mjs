@@ -70,6 +70,10 @@ for (const [k, v] of Object.entries(inbound)) if (!v) warns.push(`${k}: no other
 if (warns.length) console.log('Notes:\n' + warns.join('\n'));
 for (const st of S.starters || []) { for (const id of st.modules || []) if (!mods[id] || !id.includes('.')) errs.push(`starter ${st.id}: module "${id}" not found`); for (const gid of st.groups || []) if (!S.groups.some((g) => g.id === gid)) errs.push(`starter ${st.id}: group "${gid}" not found`); }
 for (const id of Object.keys(S.sensitive || {})) if (!mods[id]) errs.push(`sensitive: module "${id}" not found`);
+// Every rule feeds a group or a module that exists.
+for (const g of S.groups) for (const r of g.rules || []) for (const t of r.to || []) { const p = t.split('.'); if (p.length === 1 ? !S.groups.some((x) => x.id === p[0]) : !mods[p[0] + '.' + p[1]]) errs.push(`${g.id} rule "${r.when.slice(0, 40)}": feeds unknown "${t}"`); }
+// Life events: every step names a module that exists and links only https pages.
+for (const ev of S.lifeEvents || []) for (const [text, mod, url] of ev.steps) { if (!mods[mod]) errs.push(`life event ${ev.id}: module "${mod}" not found (${text.slice(0, 30)})`); if (url && !url.startsWith('https://')) errs.push(`life event ${ev.id}: link is not https`); }
 // License check (specs/licenses.js): every source has a use class; a non-commercial source is never on by
 // default or in Premium, because Seymour's paid tiers make it commercial under most such terms.
 const useCount = {};

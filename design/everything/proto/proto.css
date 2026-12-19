@@ -194,3 +194,4 @@ tr.picked td{background:var(--accent-soft)}
 @media (max-width:899px){.tbl-wrap.cardify td.ck{text-align:left;width:auto}.selbar{top:56px}}
 .layout>*,.page{min-width:0}
 .board,.tabs,.tblwrap{position:relative}
+ol.steps{padding-left:20px;margin:8px 0}ol.steps li{margin:0 0 10px}ol.steps .chip{margin-right:6px}

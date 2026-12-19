@@ -69,7 +69,7 @@ lines = ['Seymour framework and expert plans: design workbook (December 18, 2026
  'Source of truth: seymour repo, branch claude/project-thread-adovz7, folder design/everything (specs drive both the prototype and this workbook).', '',
  'How to review: yellow cells are yours. On Decisions, pick Approve, Reject or Change. Elsewhere, Decision = Approve, Change, Remove or Not sure, and Priority = Must, Should, Nice. Blank = fine as is.', '',
  f"Totals: {len(G)} groups (Core + {len(G) - 1} life areas), {len(mods)} modules, {len(tabs)} tabs, {len(cols)} columns, {len(tools)} tools, {len(rules)} rules, {len(data)} data sources, {len(progs)} free programs, {len(team) + len(S['team'])} expert findings, {len(cover)} life checklist items, {len(DEC)} decisions.", '',
- 'Sheets: Decisions (start here), Life checklist, Starter sets, Groups, Modules, Tabs, Columns, Tools, Rules (what Seymour does on its own), Connections (module to module), Experts, Data sources, API keys, Free help, App-wide.']
+ 'Sheets: Decisions (start here), Life checklist, Starter sets, Module contracts (what each module owns, reads and feeds), Life events, Groups, Modules, Tabs, Columns, Tools, Rules (what Seymour does on its own), Connections (module to module), Experts, Data sources, API keys, Free help, App-wide.']
 for l in lines: ws.append([l])
 ws['A1'].font = Font(bold=True, size=14); ws.column_dimensions['A'].width = 140
 for row in ws.iter_rows():
@@ -77,6 +77,46 @@ for row in ws.iter_rows():
 sheet('Decisions', ['ID', 'Decision', 'Recommendation'], DEC, [8, 80, 50], review=False, ask=['Your call', 'Notes'])
 sheet('Life checklist', ['List', 'Code', 'Part of life', 'Covered by', 'Note'], cover, [8, 8, 50, 50, 50])
 sheet('Starter sets', ['Set', 'What it turns on', 'Groups', 'Modules'], [[st['name'], st.get('about', ''), 'All life areas' if st.get('all') else ', '.join(st.get('groups', [])), ', '.join(st.get('modules', []))] for st in STARTERS], [22, 60, 40, 60])
+# Module contracts: what each module owns, reads from others, feeds others, and how it starts.
+mid_of = {}
+for g in G:
+    for m in g['modules']: mid_of[(g['id'], m['id'])] = m
+def mod_of(ref, gid):
+    p = ref.split('.')
+    if len(p) >= 2 and (p[0], p[1]) in mid_of: return p[0] + '.' + p[1]
+    return None
+inbound = {}; fed = {}
+for g in G:
+    for r in g.get('rules', []):
+        for t in r.get('to', []):
+            k = mod_of(t, g['id'])
+            if k: fed.setdefault(k, []).append(r['when'])
+    for m in g['modules']:
+        for l in m.get('links', []):
+            k = mod_of(l['to'], g['id'])
+            if k: inbound.setdefault(k, set()).add(g['id'] + '.' + m['id'])
+contracts = []
+for g in G:
+    for m in g['modules']:
+        k = g['id'] + '.' + m['id']
+        owns = sorted(set(t['table'] for t in m['tabs'] if t['from'] != 'view'))
+        reads = set()
+        for t in m['tabs']:
+            for c in t['cols']:
+                for f in (c[4] if len(c) > 4 else '').split():
+                    if f.startswith('auto='):
+                        for a in f[5:].split(','):
+                            x = mod_of(a, g['id'])
+                            if x and x != k: reads.add(x)
+        for tl in m.get('tools', []):
+            for u in tl.get('uses', []):
+                x = mod_of(u, g['id'])
+                if x and x != k: reads.add(x)
+        starts = 'Always on' if g.get('core') else ('Off (sensitive)' if SENS.get(k) else 'On with Everything')
+        contracts.append([k, g['name'], m['name'], starts, ', '.join(owns), ', '.join(sorted(reads)), ', '.join(sorted(inbound.get(k, []))), len(fed.get(k, [])), len(m.get('data', [])), len(m.get('tools', [])), 'Device only' if SENS.get(k) == 'device' else ('App lock' if SENS.get(k) else 'Normal')])
+sheet('Module contracts', ['Module', 'Group', 'Name', 'Starts', 'Owns (tables)', 'Reads from (autofill and tools)', 'Linked from', 'Rules that feed it', 'Data sources', 'Tools', 'Privacy'], contracts, [24, 12, 16, 16, 40, 40, 40, 8, 8, 8, 12])
+lev = [[ev['name'], i + 1, st[0], st[1], st[2]] for ev in (S.get('lifeEvents') or []) for i, st in enumerate(ev['steps'])]
+sheet('Life events', ['Life event', 'Step', 'What to do', 'Module', 'Official link'], lev, [22, 6, 70, 24, 50])
 sheet('Groups', ['ID', 'Group', 'Layer', 'What it is', 'Modules', 'Module list'], grp, [16, 14, 14, 60, 8, 60])
 sheet('Modules', ['ID', 'Group', 'Module', 'Starts', 'In starter sets', 'What it is', 'Tabs', 'Tools', 'Data sources', 'Premium ideas', 'Income ideas'], mods, [26, 12, 16, 24, 30, 50, 40, 6, 30, 30, 30])
 sheet('Tabs', ['ID', 'Group', 'Module', 'Tab', 'Table', 'Table source', 'Filter', 'Layout', 'About', 'Columns'], tabs, [34, 12, 14, 16, 20, 14, 26, 12, 50, 8])

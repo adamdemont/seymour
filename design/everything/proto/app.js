@@ -331,6 +331,7 @@
   const val = (path, col) => { const x = TABS.find((y) => y.path === path); const k = x.t.cols.findIndex((c) => c[0] === col); return rowsOf(path).map((r) => r[k] || ''); };
   const byCols = (path) => { const x = TABS.find((y) => y.path === path); return rowsOf(path).map((r) => Object.fromEntries(x.t.cols.map((c, k) => [c[0], r[k] || '']))); };
   const RUN = {
+    'core.tasks.life-event': () => lifeEventsHtml(),
     'career.resume.build-resume': () => {
       const p = byCols('career.profile.contact')[0] || {}; const obj = byCols('career.resume.objectives').find((o) => o.IsDefault === 'Yes') || byCols('career.resume.objectives')[0] || {};
       const exp = byCols('career.profile.experience'); const acc = byCols('career.resume.accomplishments'); const cert = byCols('career.profile.certifications'); const sk = byCols('career.profile.skills');
@@ -342,6 +343,19 @@
     'core.tasks.suggested': () => { const s = []; for (const g of GROUPS) (g.rules || []).forEach((r) => s.push(`${g.name}: when ${r.when} → ${r.then[0]}`)); return `<div class="out">${esc(s.slice(0, 25).join('\n'))}\n… and ${Math.max(0, s.length - 25)} more rules.</div>`; },
     'finances.expenses.budget': null,
   };
+  // Life events (specs/lifeevents.js): one choice becomes steps across modules, with official links only.
+  const LIFE_MAP = { 'New child': 'child', 'Life partners': 'marriage', 'Home ownership': 'home', Employment: 'jobloss', Retirement: 'retiring', 'Death of a family member': 'death', Moving: 'moving', 'Becoming a caregiver': 'caregiver' };
+  function lifeSteps(id) {
+    const ev = (SEY.lifeEvents || []).find((x) => x.id === id); if (ev) return { name: ev.name, steps: ev.steps };
+    const c = (SEY.cover || []).find((x) => x.list === 'LIFE' && 'life-' + x.code === id); if (!c) return null;
+    return { name: c.code, steps: c.modules.map((k) => [`Go through ${MOD[k] ? MOD[k].m.name : k} for this`, k, '']) };
+  }
+  function lifeEventsHtml(id) {
+    const evs = (SEY.cover || []).filter((x) => x.list === 'LIFE').map((c) => ({ id: LIFE_MAP[c.code] || 'life-' + c.code, name: c.code, about: c.area }));
+    if (!id) return `<p class="small muted">Pick what is happening. Seymour shows the steps across your modules, with official links only, and can add them as tasks.</p><div class="grid">${evs.map((e) => `<button class="card" data-act="lifeevent" data-arg="${esc(e.id)}"><div class="t">${esc(e.name)}</div><div class="small muted">${esc(e.about)}</div></button>`).join('')}</div>`;
+    const L = lifeSteps(id); if (!L) return '';
+    return `<p><button class="btn sm ghost" data-act="lifeevent" data-arg="">${ic('arrow-left')}All life events</button></p><h3>${esc(L.name)}</h3><ol class="steps">${L.steps.map(([text, k, url]) => { const mm = MOD[k]; const on = isOn(k); return `<li><div>${esc(text)}</div><div class="small">${mm ? (on ? `<a class="chip" href="#m--${mm.g.id}--${mm.m.id}" data-act="close">${ic(mm.m.icon)}${esc(mm.m.name)}</a>` : `<button class="chip off" data-act="turnon" data-arg="${k}">${ic('toggle-right')}Turn on ${esc(mm.m.name)}</button>`) : ''} ${url ? ext(url, 'Official page') : ''}</div></li>`; }).join('')}</ol><p><button class="btn pri" data-act="lifetasks" data-arg="${esc(id)}">${ic('plus')}Add ${L.steps.length} tasks</button></p>`;
+  }
   function toolSheet(ref) {
     const [gid, mid, tid] = ref.split('.'); const mm = MOD[gid + '.' + mid]; const tl = mm && (mm.m.tools || []).find((x) => x.id === tid); if (!tl) return;
     const uses = (tl.uses || []).map((u) => { const tx = findTab(u, mm.g, mm.m); if (tx) return `<a class="chip" href="#m--${tx.g.id}--${tx.m.id}--${tx.t.id}" data-act="close">${ic(tx.m.icon)}${esc(tx.m.name)} &gt; ${esc(tx.t.name)}</a>`; const m2 = findMod(u, mm.g); if (m2) return `<a class="chip" href="#m--${m2.g.id}--${m2.m.id}" data-act="close">${ic(m2.m.icon)}${esc(m2.m.name)}</a>`; const d = SEY.D[u]; return d ? `<span class="chip">${ic('database')}${esc(d.name)} <span class="badge ${dataStatus(u).cls}">${esc(dataStatus(u).label)}</span></span>` : ''; }).join('');
@@ -425,6 +439,8 @@
     if (act === 'lock') { S.unlocked = !S.unlocked; save(); render(); toast(S.unlocked ? 'Unlocked (in the app this asks for your passkey or PIN)' : 'Private details locked'); return; }
     if (act === 'reset') { S = fresh(); save(); render(); toast('Sample data reset'); return; }
     if (act === 'add') { addSheet(arg); return; }
+    if (act === 'lifeevent') { sheet('Something big is happening', lifeEventsHtml(arg), 'sparkles'); return; }
+    if (act === 'lifetasks') { const L = lifeSteps(arg); if (!L) return; const p = 'core.tasks.all'; const x = TABS.find((y) => y.path === p); snapshot('add tasks', [p]); const ci = (n) => x.t.cols.findIndex((c) => c[0] === n); for (const [text, , url] of L.steps) { const row = x.t.cols.map(() => ''); row[ci('Name')] = text; if (ci('RelatedURL') >= 0) row[ci('RelatedURL')] = url; if (ci('Status') >= 0) row[ci('Status')] = 'Not Started'; if (ci('Context') >= 0) row[ci('Context')] = L.name; addRow(p, row); } closeSheet(); location.hash = '#m--core--tasks--all'; render(); toast(`${L.steps.length} tasks added for ${L.name}`, true); return; }
     if (act === 'undo') { undo(); document.querySelectorAll('.toast').forEach((n) => n.remove()); return; }
     if (act === 'turnon') { snapshot('turn on', []); S.off[arg] = false; save(); closeSheet(); render(); toast(MOD[arg].m.name + ' is on', true); return; }
     if (act === 'starter') { snapshot('starter set', []); applyStarter(arg); render(); toast((SEY.starters.find((x) => x.id === arg) || {}).name + ': modules switched', true); return; }
