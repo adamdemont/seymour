@@ -30,6 +30,7 @@ for (const g of S.groups) {
     counts.modules++; counts.tools += (m.tools || []).length;
     for (const id of m.see || []) if (typeof id === 'string' && !S.P[id]) errs.push(`${g.id}.${m.id}: See more "${id}" missing in programs.js`);
     for (const t of m.tabs) { const seen = new Set(); for (const c of t.cols || []) { if (seen.has(c[0])) errs.push(`${g.id}.${m.id}.${t.id}: column ${c[0]} twice`); seen.add(c[0]); } }
+    { const tn = new Set(); for (const tl of m.tools || []) { if (tn.has(tl.name)) errs.push(`${g.id}.${m.id}: two tools named ${tl.name}`); tn.add(tl.name); } }
     for (const id of m.data || []) if (!S.D[id]) errs.push(`${g.id}.${m.id}: data "${id}" missing in data.js`);
     for (const l of m.links || []) { if (!resolve(l.to, g, m)) errs.push(`${g.id}.${m.id}: link to "${l.to}" not found`); const p = l.to.split('.'); const k = mods[p[0] + '.' + p[1]] ? p[0] + '.' + p[1] : g.id + '.' + p[0]; if (k in inbound && k !== g.id + '.' + m.id) inbound[k]++; }
     for (const t of m.tools || []) for (const u of t.uses || []) if (!resolve(u, g, m)) errs.push(`${g.id}.${m.id} tool ${t.id}: uses "${u}" not found`);

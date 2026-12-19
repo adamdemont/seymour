@@ -171,7 +171,7 @@ SEY.group({
       ],
       tools: [
         { id: 'track', name: 'Track a package', status: 'works', about: 'Recognizes the carrier from the tracking number and opens its tracking page.', uses: ['packages'] },
-        { id: 'quiet', name: 'Quiet my mailbox and phone', status: 'works', about: 'Walks through every free opt-out in order and sets renewal reminders.', uses: ['optouts', 'technology.security'] },
+        { id: 'quiet', name: 'Quiet my mailbox and phone', status: 'works', about: 'Walks through every opt-out in order (prescreened offers, catalogs, Do Not Call) and sets renewal reminders.', uses: ['optouts', 'technology.security', 'optoutprescreen', 'dmachoice', 'informed_delivery'] },
       ],
       see: ['donotcall', 'optout_prescreen', 'dmachoice', 'usps_informed_delivery', 'ftc_p2p_scams'],
       data: [],

@@ -55,7 +55,7 @@ SEY.group({
           rows: [['Planet Fitness membership', 'Annual fee $49 charged in February', 'Planet Fitness', '2027-02-15', 'Open']] },
       ],
       tools: [
-        { id: 'cancel', name: 'Cancel it', status: 'works', about: 'Cancellation steps, the notice deadline and a dated letter; the FTC click-to-cancel rules where they apply.', uses: ['contracts'] },
+        { id: 'cancel', name: 'Cancel it', status: 'works', about: 'Whether you can still cancel (for a sale at your home or a temporary location, the FTC Cooling-Off Rule\'s three-day date), then the steps, the notice deadline and a dated letter. State automatic-renewal laws and the federal ROSCA law cover subscriptions; the FTC\'s 2024 click-to-cancel rule was struck down in July 2025.', uses: ['contracts', 'ftc_cooling_off'] },
         { id: 'read', name: 'Plain-words summary', status: 'later', about: 'Highlights dates, fees, auto-renew and arbitration clauses in a contract you paste (on the device).', uses: ['contracts'] },
       ],
       see: ['ftc_negative_option', 'cfpb_complaint', 'tosdr_p'],

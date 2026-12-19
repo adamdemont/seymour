@@ -69,7 +69,7 @@ SEY.group({
       ],
       tools: [
         { id: 'scan', name: 'Scan a document', status: 'works', about: 'Camera scan with edge detection and text recognition on the device; Seymour suggests the kind, person, date and where to attach it.', uses: ['vault'] },
-        { id: 'keep', name: 'What can I shred?', status: 'works', about: 'Files past their keep-until date (tax records 3 to 7 years, pay stubs until the W-2 matches), with the rule shown.', uses: ['vault'] },
+        { id: 'keep', name: 'What can I shred?', status: 'works', about: 'Files past their keep-until date (tax records 3 to 7 years, pay stubs until the W-2 matches), with the IRS or warranty rule shown. Nothing is deleted without your OK; Trash keeps it 30 days.', uses: ['vault', 'irs_recordkeeping'] },
         { id: 'export', name: 'Export everything', status: 'works', about: 'All files with a folder per module and an index, as a zip, any time.', uses: ['vault'] },
       ],
       see: ['irs_recordkeeping'], data: [],

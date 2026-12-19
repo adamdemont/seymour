@@ -76,7 +76,7 @@ SEY.addModules('finances', {
           rows: [['Saved for retirement', '$31,400', '1x salary by 35 (rule of thumb)'], ['Saving rate (with match)', '7 percent', '12 to 15 percent'], ['One more percent', '+$71,000 by 67 (estimate)', '']] },
       ]),
       tools: [
-        { id: 'lost', name: 'Find lost retirement money', status: 'works', about: 'Old employers from your work history checked against the DOL Retirement Savings Lost and Found, PBGC and the unclaimed retirement registry.', uses: ['career.profile'] },
+        { id: 'lost', name: 'Find lost retirement money', status: 'works', about: 'Old employers from your work history checked against the DOL Retirement Savings Lost and Found, PBGC and the unclaimed retirement registry.', uses: ['career.profile', 'dol_lost_found'] },
         { id: 'when', name: 'When to claim Social Security', status: 'works', about: 'Break-even ages and spousal considerations from your estimates, in plain words.', uses: ['ssa'] },
       ],
       see: ['my_ssa', 'pbgc_search', 'unclaimed_retirement', 'dol_lost_found', 'savers_credit', 'finra_brokercheck', 'investor_gov'],

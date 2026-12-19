@@ -231,7 +231,7 @@ SEY.group({
       tools: [
         { id: 'capture', name: 'Capture', status: 'works', about: 'Type a task in plain words ("call the dentist Tuesday at 2") and Seymour sets the date.', uses: ['all'] },
         { id: 'suggested', name: 'Suggested tasks', status: 'works', about: 'Tasks proposed by rules across Seymour (refill, renew, refreeze, rebook, reach out), each one tap to accept or dismiss.', uses: ['today'] },
-        { id: 'review', name: 'Weekly review', status: 'works', about: 'Overdue, waiting, upcoming and someday, cleared in five minutes.', uses: ['all'] },
+        { id: 'review', name: 'Weekly review', status: 'works', about: 'Inbox to sort, overdue tasks, what you are waiting on (and from whom), and the next two weeks of calendar, cleared in five minutes.', uses: ['all', 'core.calendar.agenda', 'core.inbox.today'] },
         { id: 'import', name: 'Import tasks', status: 'works', about: 'Todoist, Microsoft To Do and pasted lists (built).', uses: ['all'] },
       ],
       see: [],

@@ -207,7 +207,7 @@ SEY.group({
       ],
       tools: [
         { id: 'benefit-check', name: 'What might I qualify for', status: 'works', about: 'Answer a few questions (household size, income range, ZIP code, situation); Seymour lists programs that may fit and how to apply. Nothing leaves your device.', uses: ['programs', 'usagov_benefits'] },
-        { id: 'unclaimed', name: 'Search for money owed', status: 'works', about: 'Opens the official searches: every state\'s unclaimed property (MissingMoney.com), savings bonds (Treasury Hunt), old retirement plans, IRS refunds, FDIC failed-bank funds.', uses: ['owed'] },
+        { id: 'unclaimed', name: 'Find money owed to you', status: 'works', about: 'Walks through the free official searches: unclaimed property in every state you have lived in (MissingMoney.com and each state), matured savings bonds (Treasury Hunt), old retirement plans (Labor Department Lost and Found), IRS refunds and FDIC failed-bank funds. Found money goes to Owed to you.', uses: ['owed', 'unclaimed_org', 'treasury_hunt', 'dol_lost_found'] },
         { id: 'enter-today', name: 'Enter today', status: 'works', about: 'Daily and weekly giveaways due today, in one list.', uses: ['giveaways'] },
       ],
       see: ['usagov_benefits_p', 'findhelp_211', 'snap', 'wic', 'liheap', 'lifeline', 'medicaid', 'missingmoney', 'treasury_hunt', 'ftc_sweepstakes', 'museums_for_all', 'library_card'],

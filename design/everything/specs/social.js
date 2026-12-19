@@ -46,7 +46,7 @@ SEY.group({
       ],
       tools: [
         { id: 'safety', name: 'Date safety check-in', status: 'works', about: 'Sends your plan to a friend and a "home safe" message when you tap it (from your phone, nothing stored on a server).', uses: ['dates'] },
-        { id: 'romance-scam', name: 'Romance scam check', status: 'works', about: 'The warning signs (never met in person, asks for money or crypto, moves off the app fast) and how to report.', uses: ['safety.scams'] },
+        { id: 'romance-scam', name: 'Romance scam check', status: 'works', about: 'The FTC\'s warning signs as a checklist (never met in person, asks for money or crypto, moves off the app fast), a reverse image search link for a profile photo, and where to report (ReportFraud.ftc.gov, IC3).', uses: ['safety.scams', 'ftc_alerts', 'ic3_psa'] },
       ],
       see: ['ftc_romance', 'loveisrespect', 'rainn'],
       data: [],
