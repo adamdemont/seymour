@@ -113,7 +113,7 @@ export function WeatherScreen() {
  * through the relay with each place rounded to about a kilometer, as its own page asks.
  * @param {{ places: Place[] }} props
  */
-function AllAlerts({ places }) {
+export function AllAlerts({ places }) {
   const us = places.filter((p) => p.country === 'US');
   const [got, setGot] = useState(/** @type {Record<string, Alert[] | 'failed'>} */ ({}));
   const [tries, setTries] = useState(0);

@@ -13,6 +13,7 @@ import { say } from '../../toast.jsx';
 import { Icon } from '../../Icon.jsx';
 import { useWords } from '../../words.js';
 import { Facts, Nothing, Steps, today } from '../Tools.jsx';
+import { svc } from '../../screens/Weather.jsx';
 
 /** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
 
@@ -133,8 +134,29 @@ function StripGps() {
   );
 }
 
+/**
+ * Places that match what's typed for a spot, with their coordinates (the places search Weather uses).
+ * @param {string} q @param {AbortSignal} signal
+ * @returns {Promise<import('../../RecordsScreen.jsx').LookupHit[]>}
+ */
+async function findSpot(q, signal) {
+  if (signal.aborted) return [];
+  const r = await svc(`/api/svc/places/find?q=${encodeURIComponent(q)}`);
+  const list = /** @type {{ name: string, label: string, lat: number, lon: number }[]} */ (Array.isArray(r?.results) ? r.results : []);
+  return list.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon)).slice(0, 8)
+    .map((p, i) => ({ id: `${i}:${p.lat},${p.lon}`, name: p.label || p.name, detail: `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`, values: { PlaceName: p.label || p.name, Latitude: p.lat, Longitude: p.lon } }));
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
+  tabs: {
+    // A spot needs its coordinates (it's one of your places, so Plan a shoot and Weather can use it):
+    // Find fills them in from what's typed, or paste them from a map app.
+    spots: {
+      fields: { Latitude: { hint: true }, Longitude: { hint: true } },
+      tab: { lookup: { after: 'PlaceName', query: (v) => String(v.PlaceName ?? ''), find: findSpot, words: 'frame.photography.spots.find' } },
+    },
+  },
   tools: {
     plan: { Sheet: Plan, icon: 'sunrise', uses: [] },
     backup: { Sheet: Backup, icon: 'save', uses: [] },

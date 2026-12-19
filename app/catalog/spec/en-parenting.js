@@ -15,7 +15,7 @@ export default {
   "frame.parenting.edit.pregnancy": "Change this pregnancy",
   "frame.parenting.empty.pregnancy.title": "No pregnancies yet",
   "frame.parenting.empty.pregnancy.text": "Due date, week by week, visits and tests on the usual timeline, and the hospital bag list.",
-  "frame.parenting.f.FirstName": "Name",
+  "frame.parenting.f.Name": "Name",
   "frame.parenting.f.Birthdate": "Born",
   "frame.parenting.f.School": "School and grade",
   "frame.parenting.f.Doctor": "Pediatrician",

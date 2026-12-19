@@ -4549,6 +4549,19 @@ export const QUERIES = {
   },
 
   // Lists (redesign): every list with how many items and how many are checked; newest first.
+  // Organizations you've called or written to (Organizations > Contacts): the latest contact with each,
+  // who you spoke to and what was noted, newest first.
+  'organizations.calls': {
+    sql: `SELECT o.Key AS org, o.Name AS name, o.SupportURL AS support, i.InteractionDate AS last, i.InteractionType AS way, i.Notes AS notes, p.Name AS who,
+        (SELECT count(*) FROM Interactions j WHERE j.OrganizationID = o.ID AND j.TrashedAt IS NULL) AS n
+      FROM Organizations o
+        JOIN Interactions i ON i.ID = (SELECT j.ID FROM Interactions j WHERE j.OrganizationID = o.ID AND j.TrashedAt IS NULL ORDER BY j.InteractionDate DESC, j.CreatedAt DESC LIMIT 1)
+        LEFT JOIN People p ON p.ID = i.ContactPersonID
+      WHERE o.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, o.Name COLLATE NOCASE LIMIT 500`,
+    tables: ['Organizations', 'Interactions', 'People'],
+    bind: () => [],
+    shape: 'rows',
+  },
   'lists.all': {
     sql: `SELECT l.Key AS key, l.Name AS name, l.Description AS about, l.ListType AS type, l.IsOrdered AS ordered, l.CreatedAt AS createdAt,
         (SELECT count(*) FROM ListItems i WHERE i.ListID = l.ID) AS n, (SELECT count(*) FROM ListItems i WHERE i.ListID = l.ID AND i.IsChecked = 1) AS done

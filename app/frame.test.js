@@ -810,10 +810,10 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
       'inventory', 'operations', 'profile', 'resume', 'network', 'jobs', 'work', 'schools', 'courses', 'knowledge', 'games', 'books', 'movies', 'music',
       'podcasts', 'radio', 'sports', 'standup', 'television', 'theater', 'household', 'parenting', 'caregiving', 'familytree', 'pets', 'budget', 'bills',
       'products', 'income', 'liabilities', 'insurance', 'investments', 'retirement', 'taxes', 'freestuff', 'giving', 'restaurants', 'groceries', 'nutrition', 'meals',
-      'beverages', 'civic', 'institutions', 'politics', 'elections', 'laws', 'benefits', 'service', 'medical', 'dental', 'vision', 'fitness', 'mental',
+      'beverages', 'civic', 'institutions', 'politics', 'elections', 'laws', 'benefits', 'service', 'medical', 'medicines', 'dental', 'vision', 'fitness', 'mental',
       'access', 'hygiene', 'crafts', 'collections', 'photography', 'creative', 'homes', 'upkeep', 'utilities', 'belongings', 'vehicles', 'wardrobe', 'mail',
       'moving', 'househunting', 'documents', 'matters', 'contracts', 'estate', 'trips', 'transit', 'weather', 'locals', 'regulations', 'heritage',
-      'attractions', 'fauna', 'flora', 'fungi', 'outdoors', 'goals', 'habits', 'journal', 'memories', 'preparedness', 'scams', 'neighborhood', 'friends', 'gatherings',
+      'attractions', 'fauna', 'flora', 'fungi', 'outdoors', 'goals', 'habits', 'journal', 'memories', 'preparedness', 'alerts', 'scams', 'neighborhood', 'friends', 'gatherings',
       'gifts', 'devices', 'systems', 'apps', 'security', 'digitallife', 'modules', 'settings']);
   assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
     ['CORE', 'BUSINESS', 'CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FAMILY', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'HOBBIES', 'HOME', 'LEGAL', 'LOCAL', 'NATURE', 'PRODUCTIVITY', 'SAFETY', 'SOCIAL', 'TECHNOLOGY']);
@@ -926,15 +926,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 109 of 113 on (the four sensitive ones start off), All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 111 of 115 on (the four sensitive ones start off), All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^109 of 113 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 113);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^111 of 115 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 115);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Inbox"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Inbox', 'Recovery', 'Reproductive health', 'Immigration', 'Dating']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^108 of 113 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^110 of 115 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Inbox"))').getByRole('switch').check();
@@ -13647,7 +13647,7 @@ for (const M of DESIGN_MODULES) test(`In-depth modules (December 19): ${M.key}, 
   /** @type {{ id: string, query: string, before: number }[]} */ const added = [];
   for (const [i, T] of M.tabs.filter((x) => x.query).entries()) {
     const add = words[`frame.${M.sid}.add.${T.id}`];
-    if (i > 0) await goTo(T.id);
+    await goTo(T.id); // a summary tab (Now, Who to tell) can come first
     const before = /** @type {any[]} */ (await lib(T.query)).length;
     await page.locator('.fr-head [data-add]').filter({ hasText: add }).click();
     const form = page.getByRole('dialog', { name: add });
@@ -14143,5 +14143,106 @@ test('In-depth tools (December 19): summary tabs list business dates, check reti
 
   await page.goto(`${base}/moving`);
   await page.getByText('Sample Bank: update it in your account online').waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): new tabs and modules find a photo spot, start the date ideas list, remind refills, list medicines for the pharmacist and show earthquakes near your places', { skip, timeout: 150_000 }, async () => {
+  const { page, errors } = await open('/photography');
+  const base = page.url().replace(/\/photography.*$/, '');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  await page.route('**/api/svc/places/find?**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ results: [{ name: 'Sampleton', label: 'Sampleton, NY', lat: 40.7128, lon: -74.006, country: 'US' }] }) }));
+  await page.route('https://earthquake.usgs.gov/**', (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ features: [
+    { id: 'q1', geometry: { coordinates: [-74.2, 40.6, 5] }, properties: { mag: 2.7, place: '5 km W of Sample Town, NJ', time: Date.now() - 3_600_000, url: 'https://earthquake.usgs.gov/earthquakes/eventpage/q1' } },
+    { id: 'q2', geometry: { coordinates: [139.7, 35.7, 10] }, properties: { mag: 5.1, place: 'Far away', time: Date.now(), url: 'https://earthquake.usgs.gov/earthquakes/eventpage/q2' } },
+  ] }) }));
+
+  // A photo spot: Find fills in its coordinates.
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'Spots' }).first().click();
+  await page.getByRole('button', { name: 'Add a spot' }).first().click();
+  const spot = page.getByRole('dialog', { name: 'Add a spot' });
+  await spot.getByLabel('Spot').fill('Sample Overlook');
+  await spot.getByLabel('Where', { exact: true }).fill('Sampleton');
+  await spot.getByRole('button', { name: 'Find this place' }).click();
+  await spot.getByRole('button', { name: /Sampleton, NY/ }).click();
+  assert.equal(await spot.getByLabel('Latitude').inputValue(), '40.7128');
+  await spot.getByRole('button', { name: 'Add a spot' }).click();
+  await spot.waitFor({ state: 'hidden' });
+  const spots = /** @type {any[]} */ (await lib('spec.photography.spots'));
+  assert.deepEqual(spots.map((s) => [s.Name, s.Latitude, s.Longitude]), [['Sample Overlook', 40.7128, -74.006]]);
+
+  // A date idea makes the Date ideas list once (Dating is off until turned on, as in Settings).
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('sections.on', ['dating']));
+  await page.goto(`${base}/dating`);
+  for (const idea of ['Picnic in the park', 'Museum free day']) {
+    await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'Date ideas' }).first().click();
+    await page.getByRole('button', { name: 'Add a date idea' }).first().click();
+    const form = page.getByRole('dialog', { name: 'Add a date idea' });
+    await form.getByLabel('Idea').fill(idea);
+    await form.getByRole('button', { name: 'Add a date idea' }).click();
+    await form.waitFor({ state: 'hidden' });
+  }
+  const lists = /** @type {any[]} */ (await lib('lists.all'));
+  assert.deepEqual(lists.filter((l) => l.name === 'Date ideas').map((l) => l.n), [2]);
+
+  // Medicines: refill tasks and the list for the pharmacist.
+  const now = Date.now();
+  const refill = new Date(now + 10 * 86_400_000).toISOString().slice(0, 10);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'Medications', k: 'medicine:sampleprin', v: { Name: 'Sampleprin', MedicationType: 'Prescription', CreatedAt: now } },
+    { o: 'put', t: 'PersonMedications', k: 'pm:1', v: { MedicationID: 'medicine:sampleprin', Dosage: '10 mg tablet', Frequency: 'Daily', Status: 'Active', NextRefillDate: refill, CreatedAt: now } },
+  ]);
+  await page.goto(`${base}/medicines`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Refill reminders' }).click();
+  const rf = page.getByRole('dialog', { name: 'Refill reminders' });
+  await rf.getByRole('button', { name: 'Add a task three days before each' }).click();
+  await page.locator('.fr-toast', { hasText: 'Added a refill task' }).waitFor();
+  assert.match(JSON.stringify(await lib('tasks.export')), /Refill Sampleprin 10 mg tablet/);
+  await rf.getByRole('button', { name: 'Close' }).click();
+  await page.locator('.fr-spectools__btn', { hasText: 'Check interactions' }).click();
+  const ix = page.getByRole('dialog', { name: 'Check interactions' });
+  assert.match(await ix.locator('textarea').inputValue(), /- Sampleprin 10 mg tablet, daily[\s\S]*Do any of these interact/);
+  await ix.getByRole('button', { name: 'Close' }).click();
+
+  // Alerts: earthquakes near the spot (a place of yours), not far away.
+  await page.goto(`${base}/alerts`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Earthquakes' }).click();
+  const qk = page.getByRole('dialog', { name: /Earthquakes/ });
+  await qk.getByText('Magnitude 2.7: 5 km W of Sample Town, NJ').waitFor();
+  assert.equal(await qk.getByText('Far away').count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): more summary tabs show your household with ages and allergies, programs that may fit, what a commute costs and who you called', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/household');
+  const base = page.url().replace(/\/household.*$/, '');
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'People', k: 'person:sam-sample', v: { Name: 'Sam Sample', Birthdate: '2018-01-15', RowTab: 'family.parenting.kids', CreatedAt: now } },
+    { o: 'put', t: 'MedicalConditions', k: 'cond:peanut', v: { Name: 'Peanuts', ConditionType: 'Allergy', Status: 'Active', PersonID: 'person:sam-sample', CreatedAt: now } },
+    { o: 'put', t: 'SavedRoutes', k: 'route:work', v: { Name: 'To work', Minutes: 25, CreatedAt: now } },
+    { o: 'put', t: 'Organizations', k: 'org:power', v: { Name: 'Sample Power Co', OrganizationType: 'Company', SupportURL: 'https://example.com/support', CreatedAt: now } },
+    { o: 'put', t: 'People', k: 'person:alex-agent', v: { Name: 'Alex Agent', CreatedAt: now } },
+    { o: 'put', t: 'Interactions', k: 'call:1', v: { ContactPersonID: 'person:alex-agent', OrganizationID: 'org:power', InteractionType: 'Call', InteractionDate: '2026-12-10', Notes: 'Reference: AB123', CreatedAt: now } },
+  ]);
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'Members' }).first().click();
+  await page.getByText('Sam Sample').waitFor();
+  assert.match(await page.locator('.fr-toollinks__list').innerText(), /Child · \d+ years old · Allergies: Peanuts/);
+
+  await page.goto(`${base}/benefits`);
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'Could I qualify?' }).first().click();
+  await page.getByLabel('Heating, cooling or power bills are hard to pay').check();
+  await page.getByRole('link', { name: 'LIHEAP' }).first().waitFor();
+
+  await page.goto(`${base}/transit`);
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'Commute cost' }).first().click();
+  await page.getByLabel('Miles one way').fill('10');
+  // 10 miles each way, 5 days a week, 52/12 weeks a month, at $0.76 a mile: $329.
+  await page.getByText('$329').waitFor();
+  await page.getByText('50 minutes').waitFor();
+
+  await page.goto(`${base}/organizations`);
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'How to reach' }).first().click();
+  await page.getByText('spoke to Alex Agent', { exact: false }).waitFor();
+  await page.getByText('Reference: AB123').waitFor();
   assert.deepEqual(errors, []);
 });

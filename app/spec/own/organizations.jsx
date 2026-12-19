@@ -12,7 +12,7 @@ import { say } from '../../toast.jsx';
 import { Icon } from '../../Icon.jsx';
 import { useWords } from '../../words.js';
 import { TABLE_HOME } from '../homes.js';
-import { Facts, Links, Nothing, today } from '../Tools.jsx';
+import { Facts, Links, Nothing, longDate, today } from '../Tools.jsx';
 
 /** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
 
@@ -116,8 +116,37 @@ function CallLog({ all, close }) {
   );
 }
 
+// The organizations you've been in touch with: the latest contact, who, and what was noted (the call log).
+function Contacts() {
+  useWords('organizations');
+  const rows = /** @type {any[]} */ (useQuery('organizations.calls').result.value ?? []);
+  if (!rows.length) return <Nothing text={t('frame.organizations.ct.first')} />;
+  return (
+    <section class="fr-toolsheet" aria-labelledby="fr-ct-h">
+      <h2 class="fr-toolsheet__h" id="fr-ct-h">{t('frame.organizations.ct.h')}</h2>
+      <ul class="fr-toollinks__list">
+        {rows.map((r) => (
+          <li key={r.org}>
+            {r.support && /^https:\/\//.test(r.support) ? <a href={r.support} target="_blank" rel="noopener noreferrer">{r.name}</a> : <strong>{r.name}</strong>}
+            <span class="fr-hint"> {t('frame.organizations.ct.last', { date: longDate(r.last), n: r.n })}{r.who ? ` · ${t('frame.organizations.ct.who', { who: r.who })}` : ''}</span>
+            {r.notes && <p class="fr-hint">{String(r.notes).slice(0, 400)}</p>}
+          </li>
+        ))}
+      </ul>
+      <p class="fr-hint">{t('frame.organizations.ct.how')}</p>
+    </section>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
+  views: {
+    contacts: {
+      at: 1,
+      tab: () => ({ id: 'contacts', table: 'Organizations', query: 'organizations.calls', fields: [], title: () => '', noTable: true, noImport: true, addable: false, always: true,
+        view: () => <Contacts />, count: () => null }),
+    },
+  },
   tools: {
     dossier: { Sheet: Dossier, icon: 'building', uses: ['cfpb_complaint', 'bbb'] },
     'call-log': { Sheet: CallLog, icon: 'call' },

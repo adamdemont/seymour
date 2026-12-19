@@ -2,6 +2,11 @@
 
 /** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
 export default {
+  'frame.organizations.ct.first': 'Log a call or a chat with Call log (above) to keep who you spoke to, what they promised and the reference number.',
+  'frame.organizations.ct.h': 'Who you’ve been in touch with',
+  'frame.organizations.ct.last': { one: 'Last {date}', other: 'Last {date}, {n} times in all' },
+  'frame.organizations.ct.who': 'spoke to {who}',
+  'frame.organizations.ct.how': 'The newest contact first. Each one is also in that person’s history in People.',
   // The design's words for what the tool does, as it does it today.
   'frame.organizations.tool.dossier.about': 'Everything in Seymour that names an organization (accounts, policies, jobs, visits, calls), its own pages, and where to complain about it for free.',
   'frame.organizations.pick': 'Organization',

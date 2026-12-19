@@ -884,6 +884,7 @@ CreatedAt and UpdatedAt.
 - Politics (Government): `Events` (Upcoming and past debates for races on your ballot, with where to watch and full transcripts); `Ideologies` (Political ideologies explained neutrally, with their history and parties that identify with them); `PoliticalParties` (Parties with ballot access in your state, their platforms (linked, not summarized by Seymour) and how to contact them).
 - Benefits (Government): `BenefitCases` (Each program with case number (last four), office, caseworker, amount and renewal date).
 - Military and veterans (Government): `MilitaryService` (Branch, dates, job (MOS, rating or AFSC), rank, discharge and where the DD-214 is kept); `VAClaims` (Disability claims and ratings, education and home loan benefits, with status and decision dates).
+- Medicines (Health): `PersonEstablishments` (Your pharmacies with hours and which prescriptions are at each).
 - Eyes and ears (Health): `VisionPrescriptions` (Glasses and contact lens prescriptions (yours to take anywhere) with expiration).
 - Recovery (Health): `Habits` (What you're quitting or cutting back, since when, and money and time saved); `MoodLog` (When cravings hit, what triggered them and what helped).
 - Reproductive health (Health): `CycleLog` (Period days, flow and symptoms, with predictions made on the device. Never synced unless you turn it on).
@@ -908,6 +909,7 @@ CreatedAt and UpdatedAt.
 - Habits (Productivity): `HabitCheckIns` (Each time you did a habit, with how much); `HabitChallenges` (30-day and custom challenges built on a habit).
 - Memories (Productivity): `MediaFiles` (Photos and videos from your libraries (read on the device from a folder or an export), with people and places); `MediaAlbums` (Albums by event, year or person; shareable as a file).
 - Preparedness (Safety): `EmergencyPlans` (Meeting places, an out-of-area contact, evacuation routes, and who picks up kids and pets).
+- Alerts (Safety): no new tables.
 - Scams (Safety): `ScamChecks` (Paste a message, email or describe a call; Seymour checks it against the warning signs on the device and says what to do).
 - Neighborhood (Safety): no new tables.
 - Friends (Social): no new tables.
@@ -915,7 +917,7 @@ CreatedAt and UpdatedAt.
 - Gatherings (Social): `GatheringGuests` (Invitations, RSVPs, plus-ones, dietary needs and what they're bringing).
 - Security and privacy (Technology): no new tables.
 - Digital life (Technology): `DataExports` (When you last downloaded your data from Google, Apple, Meta, Microsoft, Amazon and others, and where the file is); `ScreenTime` (Weekly screen time you type or import from your phone's report, with your own targets).
-- Names the new tables point at, kept for picking: `DNATests`, `ITServices`, `PersonEstablishments`, `VolunteerOpportunities`.
+- Names the new tables point at, kept for picking: `DNATests`, `ITServices`, `VolunteerOpportunities`.
 
 ### Tabs on the app's own tables
 
@@ -927,14 +929,18 @@ as AccountType, on the rows it adds and shows only those.
 - `business.invoices.expenses`: `Transactions`, rows with RowTab business.invoices.expenses, Status Pending; adds `ScheduleCLine`.
 - `business.operations.insurance`: `InsurancePolicies`, rows with RowTab business.operations.insurance, Status Active.
 - `career.profile.certifications`: `PersonCertifications`, rows with RowTab career.profile.certifications; adds `CEHoursRequired`.
+- `career.profile.contact`: `People`, rows with RowTab career.profile.contact; adds `KnownBy`, `Pronouns`, `WebsiteURL`, `WorkAuthorization`, `ClearanceLevel`, `ClearanceStatus`, `VeteranPreference`, `FederalStatus`, `IsWillingToRelocate`, `EarliestStartDate`.
 - `career.profile.experience`: `PersonOrganizations`, every row; adds `PlaceName`, `JobTitleID`, `MilitaryBranch`, `MilitaryCode`, `HoursPerWeek`, `FederalSeries`, `FederalGrade`, `EndingPay`, `PayPeriod`, `MayContactSupervisor`.
 - `career.profile.licenses`: `PersonCertifications`, rows with RowTab career.profile.licenses; adds `JurisdictionPlaceKey`, `JurisdictionName`, `CEHoursRequired`, `RenewalFee`.
 - `career.profile.skills`: `PersonSkills`, every row; adds `LastUsedYear`.
+- `career.work.job`: `PersonOrganizations`, every row.
 - `career.work.oneonones`: `Notes`, rows with RowTab career.work.oneonones, Format Plain Text; adds `MeetingDate`.
 - `career.work.wins`: `Achievements`, rows with RowTab career.work.wins.
 - `core.organizations.all`: `Organizations`, every row.
+- `family.caregiving.recipients`: `People`, rows with RowTab family.caregiving.recipients.
 - `family.parenting.activities`: `PersonEducation`, rows with RowTab family.parenting.activities; adds `GradeLevel`, `SupportPlan`, `TeacherPersonID`.
 - `family.parenting.checkups`: `Appointments`, rows with AppointmentType Checkup, RowTab family.parenting.checkups; adds `VisitAge`.
+- `family.parenting.kids`: `People`, rows with RowTab family.parenting.kids; adds `Birthdate`.
 - `finances.giving.charities`: `Organizations`, rows with OrganizationType Nonprofit.
 - `finances.retirement.pensions`: `IncomeSources`, rows with IncomeType Pension; adds `PayerOrganizationID`.
 - `finances.retirement.retirement`: `Accounts`, rows with AccountType Retirement; adds `RetirementPlanType`, `ContributionPercent`, `EmployerMatch`, `VestedDate`, `MonthlyBenefitEstimate`, `Beneficiaries`, `BeneficiariesCheckedDate`.
@@ -944,6 +950,10 @@ as AccountType, on the rows it adds and shows only those.
 - `government.politics.rights`: `Rights`, every row; adds `PlaceKey`, `WhereToComplainURL`, `CheckedDate`.
 - `health.access.equipment`: `Belongings`, rows with RowTab health.access.equipment.
 - `health.access.requests`: `Tasks`, rows with RowTab health.access.requests; adds `RelatedOrganizationID`.
+- `health.medicines.conditions`: `MedicalConditions`, every row; adds `IsServiceConnected`.
+- `health.medicines.doses`: `MedicationDoses`, every row.
+- `health.medicines.medicines`: `PersonMedications`, every row.
+- `health.medicines.vaccines`: `Vaccinations`, every row; adds `EstablishmentID`.
 - `health.recovery.meetings`: `CommunityGroups`, rows with GroupType Support group; adds `MeetingSchedule`.
 - `health.reproductive.contraception`: `PersonMedications`, rows with RowTab health.reproductive.contraception, Status Active.
 - `health.reproductive.screenings`: `Appointments`, rows with RowTab health.reproductive.screenings.
@@ -951,6 +961,7 @@ as AccountType, on the rows it adds and shows only those.
 - `health.vision.exams`: `Appointments`, rows with RowTab health.vision.exams; adds `IsRxCopyReceived`.
 - `hobbies.creative.works`: `Works`, rows with RowTab hobbies.creative.works; adds `CreativeStatus`, `WordCount`, `FileURL`.
 - `hobbies.photography.gear`: `Belongings`, rows with RowTab hobbies.photography.gear.
+- `hobbies.photography.spots`: `SavedPlaces`, rows with RowTab hobbies.photography.spots; adds `PlaceName`, `BestTime`.
 - `home.belongings.items`: `Belongings`, every row; adds `RoomID`.
 - `home.homes.homes`: `Homes`, every row; adds `PlaceName`, `LandlordPersonID`.
 - `home.moving.movers`: `LocalServices`, rows with ServiceType Mover, RowTab home.moving.movers; adds `USDOTNumber`, `QuoteAmount`, `QuoteType`.
@@ -961,11 +972,13 @@ as AccountType, on the rows it adds and shows only those.
 - `legal.estate.digital`: `OnlineAccounts`, rows with Status Active; adds `LegacySetting`, `LegacyWish`, `LegacyPersonID`.
 - `nature.outdoors.gear`: `Belongings`, rows with RowTab nature.outdoors.gear.
 - `nature.outdoors.plans`: `Trips`, rows with RowTab nature.outdoors.plans, Status Planning; adds `EmergencyPersonID`.
+- `safety.alerts.settings`: `Watches`, every row.
 - `safety.neighborhood.checklist`: `Tasks`, rows with RowTab safety.neighborhood.checklist.
 - `safety.preparedness.alarms`: `Belongings`, rows with RowTab safety.preparedness.alarms; adds `RoomID`, `LastTestedDate`, `ManufacturedDate`.
 - `safety.preparedness.kits`: `PantryItems`, rows with RowTab safety.preparedness.kits; adds `KitName`.
 - `safety.preparedness.prepare`: `PantryItems`, rows with RowTab safety.preparedness.prepare; adds `KeptAt`, `ForHazards`, `IsReady`.
 - `safety.scams.recovery`: `Tasks`, rows with RowTab safety.scams.recovery; adds `Reference`, `DoneDate`.
+- `social.dating.ideas`: `ListItems`, rows with RowTab social.dating.ideas; adds `PriceLevel`, `Source`.
 - `social.friends.circles`: `Contacts`, rows with Relationship Friend; adds `Circles`, `WhatsNew`.
 - `social.gatherings.timeline`: `Tasks`, rows with RowTab social.gatherings.timeline.
 - `technology.digitallife.social`: `OnlineAccounts`, rows with RowTab technology.digitallife.social; adds `PrivacyCheckedDate`.

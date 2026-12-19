@@ -115,8 +115,59 @@ function Sitter() {
   );
 }
 
+/** Whole years since a date given as 1985, 1985-09 or 1985-09-09 (null when unknown). @param {unknown} born */
+function ageOf(born) {
+  const m = typeof born === 'string' ? /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/.exec(born) : null;
+  if (!m) return null;
+  const now = new Date();
+  let age = now.getFullYear() - Number(m[1]);
+  const md = (now.getMonth() + 1) * 100 + now.getDate();
+  if (m[2] && md < Number(m[2]) * 100 + Number(m[3] ?? 1)) age--;
+  return 0 > age ? null : age;
+}
+
+// Who's in the household: family from People, the children in Parenting, the people you care for, with
+// each one's age and the allergies Health keeps for them.
+function Members() {
+  useWords('household');
+  const contacts = /** @type {any[]} */ (useQuery('contacts.list').result.value ?? []);
+  const kids = /** @type {any[]} */ (useQuery('spec.parenting.kids').result.value ?? []);
+  const cared = /** @type {any[]} */ (useQuery('spec.caregiving.recipients').result.value ?? []);
+  const conditions = /** @type {any[]} */ (useQuery('spec.medicines.conditions').result.value ?? []);
+  /** @type {Map<string, { name: string, rel: string, age: number | null }>} */ const people = new Map();
+  for (const k of kids) people.set(k.key, { name: k.Name, rel: t('frame.household.mb.child'), age: ageOf(k.Birthdate) });
+  for (const c of cared) if (!people.has(c.key)) people.set(c.key, { name: c.Name, rel: t('frame.household.mb.cared'), age: null });
+  for (const c of contacts) if (c.relationship === 'Family' && !people.has(c.personKey)) people.set(c.personKey, { name: c.name, rel: t('frame.household.mb.family'), age: null });
+  if (!people.size) return <Nothing text={t('frame.household.mb.first')} />;
+  const allergies = (/** @type {string} */ key) => conditions.filter((x) => x.PersonID === key && x.ConditionType === 'Allergy').map((x) => x.Name);
+  return (
+    <section class="fr-toolsheet" aria-labelledby="fr-mb-h">
+      <h2 class="fr-toolsheet__h" id="fr-mb-h">{t('frame.household.mb.h', { n: people.size })}</h2>
+      <ul class="fr-toollinks__list">
+        {[...people].sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([key, p]) => {
+          const a = allergies(key);
+          return (
+            <li key={key}>
+              <strong>{p.name}</strong>{' '}
+              <span class="fr-hint">{[p.rel, p.age != null ? t('frame.household.mb.age', { n: p.age }) : '', a.length ? t('frame.household.mb.allergies', { list: a.join(', ') }) : ''].filter(Boolean).join(' · ')}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <p class="fr-hint">{t('frame.household.mb.card')}</p>
+    </section>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
+  views: {
+    members: {
+      at: 0,
+      tab: () => ({ id: 'members', table: 'Chores', query: 'spec.household.chores', fields: [], title: () => '', noTable: true, noImport: true, addable: false, always: true,
+        view: () => <Members />, count: () => null }),
+    },
+  },
   tools: {
     rotate: { Sheet: Rotate, icon: 'repeat', uses: [] },
     emergency: { Sheet: Emergency, icon: 'id-card', uses: [] },

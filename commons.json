@@ -2161,6 +2161,11 @@
       "table": "VideoDetails",
       "rule": "updated-at",
       "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
+    },
+    {
+      "table": "GatheringGuests",
+      "rule": "secret",
+      "reason": "AccessNeeds holds a guest's access needs (wheelchair, quiet room): the checker reads \"acceSSNeeds\" as an SSN."
     }
   ]
 }

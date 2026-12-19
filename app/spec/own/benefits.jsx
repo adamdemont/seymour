@@ -126,8 +126,60 @@ function Appeal({ all }) {
   );
 }
 
+// What you say about your household, and the programs each points to (the design's checked programs).
+// No income limits are guessed here: each program checks income its own way, by state and household size.
+const SITUATIONS = /** @type {const} */ ([
+  ['income', ['SNAP', 'Medicaid', 'Lifeline', 'LIHEAP', 'Housing voucher']],
+  ['young', ['WIC', 'head_start', 'Child care']],
+  ['kids', ['CHIP', 'Child care']],
+  ['jobLost', ['Unemployment', 'SNAP', 'Medicaid']],
+  ['disability', ['SSI', 'SSDI', 'Medicaid']],
+  ['older', ['benefitscheckup', 'meals_on_wheels', 'SSI']],
+  ['energy', ['LIHEAP']],
+  ['phone', ['Lifeline']],
+  ['insurance', ['Medicaid', 'healthcare_gov_p']],
+  ['veteran', ['va_benefits']],
+  ['taxes', ['vita']],
+]);
+
+/** Programs worth a look for what's ticked, and the ones you have a case for already. @param {{ all: { [tab: string]: any[] } }} p */
+function Screener({ all }) {
+  useWords('benefits');
+  const [on, setOn] = useState(/** @type {Set<string>} */ (new Set()));
+  const have = new Set((all.cases ?? []).map((c) => String(c.Program)));
+  /** @type {Map<string, string[]>} */ const why = new Map();
+  for (const [id, programs] of SITUATIONS) if (on.has(id)) for (const p of programs) why.set(p, [...(why.get(p) ?? []), id]);
+  const items = [...why].map(([p, ids]) => {
+    const prog = PAGE[p] ? help(PAGE[p]) : help(p);
+    const name = PAGE[p] ? t(`frame.benefits.o.Program.${p}`) : prog.text;
+    return { href: prog.href, text: name, note: [have.has(p) ? t('frame.benefits.sc.have') : '', ids.map((x) => t(`frame.benefits.sc.why.${x}`)).join(' ')].filter(Boolean).join(' ') };
+  }).filter((x) => x.href);
+  const toggle = (/** @type {string} */ id) => setOn((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  return (
+    <section class="fr-toolsheet" aria-labelledby="fr-sc-h">
+      <h2 class="fr-toolsheet__h" id="fr-sc-h">{t('frame.benefits.sc.h')}</h2>
+      <fieldset class="fr-toolform">
+        <legend class="fr-label">{t('frame.benefits.sc.legend')}</legend>
+        {SITUATIONS.map(([id]) => (
+          <label class="fr-check" key={id}><input type="checkbox" checked={on.has(id)} onChange={() => toggle(id)} /> {t(`frame.benefits.sc.q.${id}`)}</label>
+        ))}
+      </fieldset>
+      {items.length > 0 ? <Links heading={t('frame.benefits.sc.may')} items={items} /> : <p class="fr-hint">{t('frame.benefits.sc.tick')}</p>}
+      <p class="fr-hint">{t('frame.benefits.sc.how')}</p>
+      <Links items={[help('usagov_benefits_p'), help('findhelp_211')]} />
+    </section>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
+  views: {
+    screener: {
+      at: 2,
+      tab: () => ({ id: 'screener', table: 'BenefitCases', query: 'spec.benefits.cases', fields: [], title: () => '', noTable: true, noImport: true, addable: false, always: true,
+        view: (_rows, all) => <Screener all={all} />, count: () => null }),
+    },
+  },
   tools: {
     renew: { Sheet: Renew, icon: 'repeat', uses: [] },
     appeal: { Sheet: Appeal, icon: 'gavel', uses: [] },

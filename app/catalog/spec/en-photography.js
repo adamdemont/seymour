@@ -39,6 +39,8 @@ export default {
   "frame.photography.f.spots_Name": "Spot",
   "frame.photography.f.PlaceKey": "Where",
   "frame.photography.f.BestTime": "Best time",
+  "frame.photography.f.Latitude": "Latitude",
+  "frame.photography.f.Longitude": "Longitude",
   "frame.photography.tab.spots": "Spots",
   "frame.photography.add.spots": "Add a spot",
   "frame.photography.edit.spots": "Change this spot",

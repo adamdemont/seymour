@@ -3,8 +3,8 @@
 /** @type {Record<string, import('../../../core/catalog.js').Entry>} */
 export default {
   "frame.profile.sub": "The facts of your working life, entered once: contact, titles, experience, skills, languages, licenses and certifications. Résumés, applications and forms all fill from here.",
-  "frame.profile.f.FirstName": "First name",
-  "frame.profile.f.LastName": "Last name",
+  "frame.profile.f.Name": "Full name",
+  "frame.profile.f.Name.hint": "As it goes on a résumé or an application.",
   "frame.profile.f.KnownBy": "Name you go by",
   "frame.profile.f.KnownBy.hint": "Shown instead of your first name if you prefer.",
   "frame.profile.f.Pronouns": "Pronouns",

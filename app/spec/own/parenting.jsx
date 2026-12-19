@@ -3,6 +3,7 @@
 
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
+import { createdKey } from '../../record-save.js';
 import { download } from '../../reading.js';
 import { Icon } from '../../Icon.jsx';
 import { useWords } from '../../words.js';
@@ -89,6 +90,10 @@ function CarSeat() {
 
 /** @type {import('../modules.js').OwnCode} */
 export default {
+  tabs: {
+    // A person here is the same People row a name typed elsewhere makes (a checkup's child, a care log's person).
+    kids: { tab: { keyOf: (v) => (typeof v.Name === 'string' && v.Name.trim() ? createdKey('person', v.Name.trim()) : null) } },
+  },
   tools: {
     newborn: { Sheet: Newborn, icon: 'clock', uses: [] },
     'car-seat': { Sheet: CarSeat, icon: 'car', uses: [] },

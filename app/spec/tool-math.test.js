@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { benefitAt, carrierOf, coolingOffEnds, dayTotals, freeTimes, overdue, fullAgeMonths, greenButton, parseMatch, rotated } from './tool-math.js';
+import { benefitAt, carrierOf, coolingOffEnds, dayTotals, freeTimes, overdue, fullAgeMonths, greenButton, parseMatch, rotated, milesBetween, refillsDue, quakesNear } from './tool-math.js';
 
 test('employer matches as people write them', () => {
   assert.deepEqual(parseMatch('50% up to 6%'), { rate: 0.5, upTo: 6 });
@@ -99,4 +99,23 @@ test('freeTimes finds free evenings and weekend days around events', () => {
 test('overdue ranks friends past their touch-base time', () => {
   const r = overdue([{ name: 'A', every: 30, lastDate: '2026-11-01' }, { name: 'B', every: 7, lastDate: '2026-12-18' }, { name: 'C', every: 14, lastDate: null }], '2026-12-19');
   assert.deepEqual(r.map((c) => [c.name, c.over]), [['C', Infinity], ['A', 18]]);
+});
+
+test('milesBetween, refillsDue and quakesNear', () => {
+  assert.equal(Math.round(milesBetween(40.7128, -74.006, 34.0522, -118.2437)), 2446);
+  const due = refillsDue([
+    { k: 'a', NextRefillDate: '2027-01-10', Status: 'Active' },
+    { k: 'b', LastFilledDate: '2026-12-01', DaysSupply: 30, Status: 'Active' },
+    { k: 'c', NextRefillDate: '2026-12-20', Status: 'Stopped' },
+    { k: 'd', Status: 'Active' },
+  ]);
+  assert.deepEqual(due.map((x) => [x.med.k, x.by]), [['b', '2026-12-31'], ['a', '2027-01-10']]);
+  const feed = { features: [
+    { id: 'far', geometry: { coordinates: [-118.24, 34.05, 10] }, properties: { mag: 4.1, place: 'Los Angeles', time: 2, url: 'https://earthquake.usgs.gov/x' } },
+    { id: 'near', geometry: { coordinates: [-74.2, 40.6, 5] }, properties: { mag: 2.7, place: 'New Jersey', time: 1, url: 'https://evil.example/' } },
+  ] };
+  const q = quakesNear(feed, [{ name: 'Home', lat: 40.7128, lon: -74.006 }], 200);
+  assert.equal(q.length, 1);
+  assert.equal(q[0].near, 'Home');
+  assert.equal(q[0].url, '');
 });

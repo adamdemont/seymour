@@ -107,7 +107,7 @@ export const ITEM = {
  * lives in another module today (Medicines' medicines, doses and conditions are in Care), so the
  * few tabs the generator could make alone would be a worse copy.
  */
-export const HELD = new Set(['health.medicines']);
+export const HELD = new Set(/** @type {string[]} */ ([]));
 
 /**
  * Commons first (CLAUDE.md): the design's new tables take commons' names. Two tables are named
@@ -155,7 +155,7 @@ export const COMMONS_NAMES = {
   ScreenTime: { WeekOf: 'WeekStartDate', Target: 'TargetHours' },
   DNATests: { Name: 'Company' },
   // The app's own tables (commons 1.27.0's names for the design's columns; Tasks is Seymour's own shape).
-  People: { WillingToRelocate: 'IsWillingToRelocate', EarliestStart: 'EarliestStartDate' },
+  People: { FirstName: 'Name', WillingToRelocate: 'IsWillingToRelocate', EarliestStart: 'EarliestStartDate' },
   PersonOrganizations: { Series: 'FederalSeries', Grade: 'FederalGrade' },
   PersonSkills: { LastUsed: 'LastUsedYear' },
   PersonCertifications: { Jurisdiction: 'JurisdictionPlaceKey' },
@@ -170,6 +170,7 @@ export const COMMONS_NAMES = {
   PantryItems: { ForHazard: 'ForHazards' },
   Homes: { Landlord: 'LandlordPersonID' },
   LocalServices: { UsdotNumber: 'USDOTNumber' },
+  ListItems: { Cost: 'PriceLevel' },
   Tasks: { Name: 'Title', DueDate: 'DueAt' },
 };
 
@@ -231,4 +232,17 @@ export const APP_TABS = {
   'social.gatherings.timeline': { where: 'tab', options: { Status: ['Open', 'Doing', 'Waiting', 'Done'] } },
   'technology.security.accounts': {},
   'technology.digitallife.social': { where: 'tab' },
+  // Your own card (People row of this tab), your current jobs (no end date yet), the children and the people you care for.
+  'career.profile.contact': { where: 'tab' },
+  'career.work.job': { where: 'x.EndDate IS NULL' },
+  'family.parenting.kids': { where: 'tab' },
+  'family.caregiving.recipients': { where: 'tab' },
+  // Medicines are one list, shown in Medical too.
+  'health.medicines.medicines': {},
+  'health.medicines.doses': {},
+  'health.medicines.conditions': {},
+  'health.medicines.vaccines': {},
+  'hobbies.photography.spots': { where: 'tab' },
+  'safety.alerts.settings': {},
+  'social.dating.ideas': { where: 'tab' },
 };

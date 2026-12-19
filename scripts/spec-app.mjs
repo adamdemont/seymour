@@ -404,7 +404,10 @@ export function build() {
     const hand = /** @type {Record<string, any>} */ (handFields[t.table] ?? {});
     const asked = (/** @type {string} */ n, /** @type {any} */ f) => {
       const kind = f?.type === 'ref' ? `ref:${f.ref}` : f?.type === 'choice' ? `pick:${f.options.join('|')}` : f?.type === 'partial' || f?.type === 'date' ? 'date'
-        : f?.type === 'long' ? 'long' : f?.type === 'money' ? 'money' : f?.type === 'whole' ? 'int' : f?.type === 'number' ? 'num' : f?.type === 'datetime' ? 'datetime' : f?.type === 'text' || !f ? 'text' : null;
+        : f?.type === 'long' ? 'long' : f?.type === 'money' ? 'money' : f?.type === 'whole' ? 'int' : f?.type === 'number' ? 'num' : f?.type === 'datetime' ? 'datetime'
+        // A column only the SQL knows (a saved place's latitude; a text field here may be this script's own
+        // last output, merged into TABLES): its type says.
+        : f?.type === 'text' || !f ? (hc.get(n)?.type === 'REAL' ? 'num' : hc.get(n)?.type === 'INTEGER' ? 'int' : 'text') : null;
       if (!kind) return false;
       want({ ...readCol([n, kind, wordsOf(n), '', 'req list']), asked: true });
       return cols.has(n);
@@ -538,7 +541,7 @@ export function build() {
         W[`${p}f.${as}`] = c.label;
         if (c.help) W[`${p}f.${as}.hint`] = c.help;
         if (c.kind === 'pick' || c.kind === 'checks') for (const o of c.arg.split('|')) W[`${p}o.${as}.${o}`] = optionWords(o);
-        if (c.kind === 'place') { fields.push({ col: c.text, place: c.name, kind: 'place', req: c.req || undefined, card: c.list || undefined, hint: c.help ? true : undefined, as: as === c.name ? undefined : as }); continue; }
+        if (c.kind === 'place') { fields.push({ col: c.text, place: c.name, kind: 'place', req: c.req || undefined, card: c.list || undefined, hint: c.help ? true : undefined, as: as === c.text ? undefined : as }); continue; }
         fields.push({ col: c.name, as: as === c.name ? undefined : as, kind: c.kind, ...(ref && isTable(ref) ? { ref, ...(typedName(ref) ? { refName: typedName(ref), ...(startsWith(ref) ? { refStarts: startsWith(ref) } : {}) } : {}) } : {}), ...(list ? { list } : {}),
           ...(c.kind === 'pick' || c.kind === 'checks' ? { options: c.arg.split('|') } : {}), req: c.req || undefined, card: c.list || undefined, adv: c.adv || undefined, priv: c.priv || undefined,
           hint: c.help ? true : undefined, auto: c.auto ?? undefined, calc: c.kind === 'calc' || undefined,

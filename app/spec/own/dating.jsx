@@ -66,8 +66,22 @@ function RomanceScam() {
   );
 }
 
+// Date ideas are items of one list of yours, "Date ideas", made with the first idea.
+const IDEAS = 'list:date-ideas';
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
+  picks: ['lists.all'],
+  tabs: {
+    ideas: {
+      fields: { ListID: { show: () => false } },
+      tab: {
+        before: (v, row) => (row ? v : { ...v, ListID: IDEAS, RowTab: 'social.dating.ideas' }),
+        first: (_v, row, picks) => (row || (picks['lists.all'] ?? []).some((p) => p.key === IDEAS) ? []
+          : [{ o: /** @type {const} */ ('put'), t: 'Lists', k: IDEAS, v: { Name: t('frame.dating.ideas.list'), ListType: 'Other', TrashedAt: null, CreatedAt: Date.now() } }]),
+      },
+    },
+  },
   tools: {
     safety: { Sheet: Safety, icon: 'shield', uses: [] },
     'romance-scam': { Sheet: RomanceScam, icon: 'heart', uses: [] },

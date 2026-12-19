@@ -2,6 +2,7 @@
 
 /** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
 export default {
+  'frame.dating.ideas.list': 'Date ideas',
   'frame.dating.tool.safety.about': 'Your date plan for a friend (who, where, when, and when you’ll check in) and a “home safe” message, sent from your own phone. Nothing goes through a server.',
   'frame.dating.tool.romance-scam.about': 'The FTC’s romance scam warning signs as a checklist, and where to report.',
   'frame.dating.sf.first': 'Add your date (Dates tab) with when and where.',

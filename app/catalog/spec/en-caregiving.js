@@ -3,7 +3,7 @@
 /** @type {Record<string, import('../../../core/catalog.js').Entry>} */
 export default {
   "frame.caregiving.sub": "Caring for a parent, partner or relative: their doctors, medicines, insurance and paperwork in one place, a shared care log, and help for the caregiver.",
-  "frame.caregiving.f.FirstName": "Name",
+  "frame.caregiving.f.Name": "Name",
   "frame.caregiving.f.Doctors": "Doctors",
   "frame.caregiving.f.Medicines": "Medicines",
   "frame.caregiving.f.Insurance": "Insurance",

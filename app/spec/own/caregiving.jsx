@@ -3,6 +3,7 @@
 
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
+import { createdKey } from '../../record-save.js';
 import { useWords } from '../../words.js';
 import { Letter, Links, Nothing, Steps, help, source } from '../Tools.jsx';
 
@@ -60,6 +61,10 @@ function FindHelp() {
 
 /** @type {import('../modules.js').OwnCode} */
 export default {
+  tabs: {
+    // A person here is the same People row a name typed elsewhere makes (a checkup's child, a care log's person).
+    recipients: { tab: { keyOf: (v) => (typeof v.Name === 'string' && v.Name.trim() ? createdKey('person', v.Name.trim()) : null) } },
+  },
   tools: {
     binder: { Sheet: Binder, icon: 'notebook', uses: [] },
     'find-help': { Sheet: FindHelp, icon: 'handshake', uses: ['care_compare'] },

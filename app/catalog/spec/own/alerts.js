@@ -1,0 +1,32 @@
+// Safety > Alerts' own words (app/spec/own/alerts.jsx), loaded with the module's words.
+
+/** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
+export default {
+  'frame.alerts.tool.quakes': 'Earthquakes near your places',
+  'frame.alerts.tool.test.about': 'Makes sure the alerts that can wake you are on: your phone’s emergency alerts, a NOAA Weather Radio set to your county, and this device’s notifications.',
+  'frame.alerts.tool.quakes.about': 'Earthquakes of magnitude 2.5 and up within 250 miles of your places this past week, from the US Geological Survey.',
+  'frame.alerts.now.first': 'Add a place in My places (Places) to see its warnings here.',
+  'frame.alerts.ts.h': 'Check each one',
+  'frame.alerts.ts.wea': 'Phone: in Settings, find Emergency alerts (Wireless Emergency Alerts) and turn on extreme, severe and public safety alerts.',
+  'frame.alerts.ts.radio': 'Get a NOAA Weather Radio with battery backup: it can wake you for a warning at night, even when the power and phones are out.',
+  'frame.alerts.ts.same': 'Set the radio to your county’s SAME code so it sounds only for warnings where you are.',
+  'frame.alerts.ts.county': 'Sign up for your county or city’s own emergency alerts too (search your county’s name and “emergency alerts”).',
+  'frame.alerts.ts.quiet': 'Check that Do Not Disturb or Focus lets emergency alerts through.',
+  'frame.alerts.ts.here': 'Seymour notifications on this device',
+  'frame.alerts.ts.state.granted': 'On',
+  'frame.alerts.ts.state.denied': 'Blocked',
+  'frame.alerts.ts.state.default': 'Not asked yet',
+  'frame.alerts.ts.state.unsupported': 'This browser can’t show them',
+  'frame.alerts.ts.send': 'Send a test notification',
+  'frame.alerts.ts.title': 'Seymour test',
+  'frame.alerts.ts.body': 'Notifications from Seymour work on this device.',
+  'frame.alerts.ts.denied': 'Notifications are blocked for Seymour. Allow them in this browser’s site settings, then come back.',
+  'frame.alerts.ts.open': 'Seymour can notify you only while it’s open in a browser. Phone emergency alerts and a weather radio work even when it isn’t.',
+  'frame.alerts.qk.h': 'Earthquakes within {miles} miles, past 7 days',
+  'frame.alerts.qk.loading': 'Looking…',
+  'frame.alerts.qk.failed': 'Couldn’t reach the USGS feed just now. Try again in a minute.',
+  'frame.alerts.qk.none': 'None near your places this past week.',
+  'frame.alerts.qk.one': 'Magnitude {mag}: {where}',
+  'frame.alerts.qk.near': '{when}, {miles} miles from {place}',
+  'frame.alerts.qk.fires': 'Wildfire detections near your places (NASA FIRMS) show here once its free map key is added.',
+};

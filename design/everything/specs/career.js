@@ -121,8 +121,7 @@ SEY.group({
         { id: 'contact', name: 'Contact info', table: 'People', from: 'commons', view: 'form',
           about: 'How employers reach you, and the answers applications ask every time.',
           cols: [
-            ['FirstName', 'text', 'First name', '', 'req list'],
-            ['LastName', 'text', 'Last name', '', 'list'],
+            ['FirstName', 'text', 'Full name', 'As it goes on a résumé or an application.', 'req list'],
             ['KnownBy', 'text', 'Name you go by', 'Shown instead of your first name if you prefer.', ''],
             ['Pronouns', 'text', 'Pronouns', 'Optional. Shown only if you turn it on for a résumé.', 'new'],
             ['PlaceKey', 'place', 'City and state', 'Your street address never goes on a résumé.', 'auto=places list via=SavedPlaces'],

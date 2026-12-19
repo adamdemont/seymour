@@ -217,3 +217,55 @@ export function overdue(contacts, today) {
     return { ...c, over: since - Number(c.every) };
   }).filter((c) => c.over > 0).sort((a, b) => b.over - a.over);
 }
+
+/** Miles between two points on the earth (great circle). @param {number} lat1 @param {number} lon1 @param {number} lat2 @param {number} lon2 */
+export function milesBetween(lat1, lon1, lat2, lon2) {
+  const r = (/** @type {number} */ d) => (d * Math.PI) / 180;
+  const a = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lon2 - lon1) / 2) ** 2;
+  return 3958.8 * 2 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+/**
+ * When each medicine needs refilling: its Refill by date, or the day its last fill runs out
+ * (filled date plus days' supply). Medicines stopped, or with neither, are left out. Soonest first.
+ * @template {{ Status?: unknown, NextRefillDate?: unknown, LastFilledDate?: unknown, DaysSupply?: unknown }} M
+ * @param {M[]} meds @returns {{ med: M, by: string }[]}
+ */
+export function refillsDue(meds) {
+  /** @type {{ med: M, by: string }[]} */ const out = [];
+  for (const med of meds) {
+    if (med.Status === 'Stopped') continue;
+    let by = typeof med.NextRefillDate === 'string' && med.NextRefillDate.length >= 10 ? med.NextRefillDate.slice(0, 10) : '';
+    const days = Number(med.DaysSupply);
+    if (!by && typeof med.LastFilledDate === 'string' && med.LastFilledDate.length >= 10 && 0 < days) {
+      const d = new Date(`${med.LastFilledDate.slice(0, 10)}T12:00:00Z`);
+      d.setUTCDate(d.getUTCDate() + days);
+      by = d.toISOString().slice(0, 10);
+    }
+    if (by) out.push({ med, by });
+  }
+  return out.sort((a, b) => a.by.localeCompare(b.by));
+}
+
+/**
+ * Earthquakes in a USGS GeoJSON feed within `miles` of any of your places, nearest place named,
+ * newest first. @param {any} feed @param {{ name: string, lat: number, lon: number }[]} places @param {number} miles
+ * @returns {{ id: string, mag: number, where: string, at: number, url: string, near: string, miles: number }[]}
+ */
+export function quakesNear(feed, places, miles) {
+  const out = [];
+  for (const f of Array.isArray(feed?.features) ? feed.features : []) {
+    const [lon, lat] = Array.isArray(f?.geometry?.coordinates) ? f.geometry.coordinates : [];
+    const p = f?.properties ?? {};
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(p.mag) || !Number.isFinite(p.time)) continue;
+    let best = null;
+    for (const pl of places) {
+      const d = milesBetween(pl.lat, pl.lon, lat, lon);
+      if (miles >= d && (!best || best.miles > d)) best = { near: pl.name, miles: d };
+    }
+    if (!best) continue;
+    const url = typeof p.url === 'string' && p.url.startsWith('https://earthquake.usgs.gov/') ? p.url : '';
+    out.push({ id: String(f.id ?? `${lat},${lon},${p.time}`), mag: p.mag, where: typeof p.place === 'string' ? p.place.slice(0, 200) : '', at: p.time, url, near: best.near, miles: Math.round(best.miles) });
+  }
+  return out.sort((a, b) => b.at - a.at);
+}

@@ -2,6 +2,14 @@
 
 /** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
 export default {
+  'frame.household.mb.first': 'Add family in People (Family), children in Parenting, or the people you care for in Caregiving to see your household here.',
+  'frame.household.mb.h': { one: '{n} person', other: '{n} people' },
+  'frame.household.mb.child': 'Child',
+  'frame.household.mb.cared': 'You care for them',
+  'frame.household.mb.family': 'Family',
+  'frame.household.mb.age': { one: '{n} year old', other: '{n} years old' },
+  'frame.household.mb.allergies': 'Allergies: {list}',
+  'frame.household.mb.card': 'Make a one-page emergency card for a sitter or a wallet with the Emergency card tool above.',
   'frame.household.tool.rotate.about': 'Passes each chore to the next person, so everyone takes a turn, with everyone’s points before and after.',
   'frame.household.tool.emergency.about': 'One page with allergies, medicines, doctors, insurance (last four only), family to call and pets, from what Health, Insurance, Contacts and Pets keep.',
   'frame.household.tool.sitter.about': 'House rules, routines, when you’ll be back and where the Wi-Fi details are (never the password), with the emergency card.',

@@ -452,8 +452,14 @@ export const SPEC_SYNC_APP = {
   Interests: {
     groups: { specExplainerURL: ["ExplainerURL"], specCostEstimateURL: ["CostEstimateURL"], specMyView: ["MyView"], specRowTab: ["RowTab"] },
   },
+  ListItems: {
+    groups: { specPriceLevel: ["PriceLevel"], specSource: ["Source"], specRowTab: ["RowTab"] },
+  },
   LocalServices: {
     groups: { specUSDOTNumber: ["USDOTNumber"], specQuoteAmount: ["QuoteAmount"], specQuoteType: ["QuoteType"], specRowTab: ["RowTab"] },
+  },
+  MedicalConditions: {
+    groups: { specIsServiceConnected: ["IsServiceConnected"] },
   },
   Notes: {
     groups: { specMeetingDate: ["MeetingDate"], specRowTab: ["RowTab"] },
@@ -464,6 +470,9 @@ export const SPEC_SYNC_APP = {
   },
   PantryItems: {
     groups: { specKitName: ["KitName"], specRowTab: ["RowTab"], specKeptAt: ["KeptAt"], specForHazards: ["ForHazards"], specIsReady: ["IsReady"] },
+  },
+  People: {
+    groups: { specKnownBy: ["KnownBy"], specPronouns: ["Pronouns"], specWebsiteURL: ["WebsiteURL"], specWorkAuthorization: ["WorkAuthorization"], specClearanceLevel: ["ClearanceLevel"], specClearanceStatus: ["ClearanceStatus"], specVeteranPreference: ["VeteranPreference"], specFederalStatus: ["FederalStatus"], specIsWillingToRelocate: ["IsWillingToRelocate"], specEarliestStartDate: ["EarliestStartDate"], specRowTab: ["RowTab"], specBirthdate: ["Birthdate"] },
   },
   PersonCertifications: {
     groups: { specJurisdictionPlaceKey: ["JurisdictionPlaceKey"], specJurisdictionName: ["JurisdictionName"], specCEHoursRequired: ["CEHoursRequired"], specRenewalFee: ["RenewalFee"], specRowTab: ["RowTab"] },
@@ -484,6 +493,9 @@ export const SPEC_SYNC_APP = {
   Rights: {
     groups: { specPlaceKey: ["PlaceKey"], specWhereToComplainURL: ["WhereToComplainURL"], specCheckedDate: ["CheckedDate"] },
   },
+  SavedPlaces: {
+    groups: { specPlaceName: ["PlaceName"], specBestTime: ["BestTime"], specRowTab: ["RowTab"] },
+  },
   Tasks: {
     groups: { specRowTab: ["RowTab"], specRelatedOrganizationID: ["RelatedOrganizationID"], specReference: ["Reference"], specDoneDate: ["DoneDate"] },
     refs: { RelatedOrganizationID: "Organizations" },
@@ -494,6 +506,10 @@ export const SPEC_SYNC_APP = {
   Trips: {
     groups: { specEmergencyPersonID: ["EmergencyPersonID"], specRowTab: ["RowTab"] },
     refs: { EmergencyPersonID: "People" },
+  },
+  Vaccinations: {
+    groups: { specEstablishmentID: ["EstablishmentID"] },
+    refs: { EstablishmentID: "Establishments" },
   },
   Works: {
     groups: { specCreativeStatus: ["CreativeStatus"], specWordCount: ["WordCount"], specFileURL: ["FileURL"], specRowTab: ["RowTab"] },

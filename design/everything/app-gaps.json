@@ -1,16 +1,3 @@
 {
-  "career.profile.contact": "People is an app table: its columns come in this module's pass",
-  "career.work.job": "PersonOrganizations is an app table: its columns come in this module's pass",
-  "family.parenting.kids": "People is an app table: its columns come in this module's pass",
-  "family.caregiving.recipients": "People is an app table: its columns come in this module's pass",
-  "health.medicines.medicines": "PersonMedications is an app table: its columns come in this module's pass",
-  "health.medicines.doses": "MedicationDoses is an app table: its columns come in this module's pass",
-  "health.medicines.conditions": "MedicalConditions is an app table: its columns come in this module's pass",
-  "health.medicines.vaccines": "Vaccinations is an app table: its columns come in this module's pass",
-  "hobbies.photography.spots": "SavedPlaces is an app table: its columns come in this module's pass",
-  "safety.alerts.settings": "Watches is an app table: its columns come in this module's pass",
-  "social.dating.ideas": "ListItems is an app table: its columns come in this module's pass",
-  "core.things": "module waits for its pass: no tab keeps rows yet",
-  "health.medicines": "module waits for its pass: no tab keeps rows yet",
-  "safety.alerts": "module waits for its pass: no tab keeps rows yet"
+  "core.things": "module waits for its pass: no tab keeps rows yet"
 }

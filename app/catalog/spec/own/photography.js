@@ -2,6 +2,10 @@
 
 /** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
 export default {
+  'frame.photography.spots.find': 'Find this place',
+  'frame.photography.spots.findFailed': 'Couldn’t look that place up just now. You can type its latitude and longitude.',
+  'frame.photography.f.Latitude.hint': 'Filled in by Find this place, or copy it from a map app (40.7128).',
+  'frame.photography.f.Longitude.hint': 'Filled in by Find this place, or copy it from a map app (-74.0060).',
   'frame.photography.tool.plan.about': 'Sunrise and sunset, the golden hours, the moon and the forecast for one of your places on a day, worked out on this device.',
   'frame.photography.tool.backup.about': 'The 3-2-1 rule for your photos, and a tick for each camera once its photos are copied off and backed up.',
   'frame.photography.tool.strip-gps.about': 'A copy of a photo without its location, camera and date details, made on this device before you share it.',

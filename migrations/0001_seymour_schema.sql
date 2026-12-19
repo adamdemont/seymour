@@ -499,6 +499,18 @@ CREATE INDEX IF NOT EXISTS VideoDetailsStarts ON VideoDetails (StartsAt) WHERE S
 CREATE TABLE IF NOT EXISTS People (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  KnownBy TEXT, -- spec column
+  Pronouns TEXT, -- spec column
+  WebsiteURL TEXT, -- spec column
+  WorkAuthorization TEXT CHECK (WorkAuthorization IS NULL OR WorkAuthorization IN ('US citizen', 'Permanent resident', 'Authorized to work', 'Need sponsorship')), -- spec column
+  ClearanceLevel TEXT CHECK (ClearanceLevel IS NULL OR ClearanceLevel IN ('None', 'Public Trust', 'Confidential', 'Secret', 'Top Secret', 'TS/SCI')), -- spec column
+  ClearanceStatus TEXT CHECK (ClearanceStatus IS NULL OR ClearanceStatus IN ('Active', 'Current (inactive)', 'Expired')), -- spec column
+  VeteranPreference TEXT CHECK (VeteranPreference IS NULL OR VeteranPreference IN ('None', '5-point', '10-point', 'Sole survivor')), -- spec column
+  FederalStatus TEXT CHECK (FederalStatus IS NULL OR FederalStatus IN ('Never', 'Current federal employee', 'Former federal employee', 'Reinstatement eligible')), -- spec column
+  IsWillingToRelocate INTEGER CHECK (IsWillingToRelocate IS NULL OR IsWillingToRelocate IN (0, 1)), -- spec column
+  EarliestStartDate TEXT CHECK (EarliestStartDate IS NULL OR EarliestStartDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  RowTab TEXT, -- spec column
+  Birthdate TEXT CHECK (Birthdate IS NULL OR Birthdate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   Name TEXT NOT NULL,
   Note TEXT,                       -- yours
   LinkedInSlug TEXT,               -- commons: janedoe from linkedin.com/in/janedoe
@@ -682,6 +694,9 @@ CREATE TABLE IF NOT EXISTS MutedWords (
 CREATE TABLE IF NOT EXISTS SavedPlaces (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  PlaceName TEXT, -- spec column
+  BestTime TEXT, -- spec column
+  RowTab TEXT, -- spec column
   Name TEXT NOT NULL,              -- what you call it: Home, Work, Mom's
   PlaceKey TEXT,
   Latitude REAL NOT NULL CHECK (Latitude BETWEEN -90 AND 90),
@@ -1633,6 +1648,9 @@ CREATE TABLE IF NOT EXISTS Lists (
 CREATE TABLE IF NOT EXISTS ListItems (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  PriceLevel TEXT CHECK (PriceLevel IS NULL OR PriceLevel IN ('Free', '$', '$$', '$$$')), -- spec column
+  Source TEXT, -- spec column
+  RowTab TEXT, -- spec column
   ListID INTEGER NOT NULL REFERENCES Lists (ID) ON DELETE CASCADE,
   EntityType TEXT,                 -- empty for a plain item
   EntityID INTEGER,                -- unused in Seymour: rows are matched by key across devices
@@ -2699,6 +2717,7 @@ CREATE INDEX IF NOT EXISTS AppointmentsByDoctor ON Appointments (DoctorID);
 CREATE TABLE IF NOT EXISTS Vaccinations (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  EstablishmentID INTEGER REFERENCES Establishments (ID) ON DELETE SET NULL, -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   PetID INTEGER REFERENCES Pets (ID) ON DELETE CASCADE,
   VaccineName TEXT NOT NULL,
@@ -2890,6 +2909,7 @@ CREATE INDEX IF NOT EXISTS MedicationDosesByPersonMedication ON MedicationDoses 
 CREATE TABLE IF NOT EXISTS MedicalConditions (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  IsServiceConnected INTEGER CHECK (IsServiceConnected IS NULL OR IsServiceConnected IN (0, 1)), -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   PetID INTEGER REFERENCES Pets (ID) ON DELETE SET NULL,
   Name TEXT NOT NULL,
@@ -6191,4 +6211,4 @@ CREATE TABLE IF NOT EXISTS WorkTimeOff (
   CHECK (Status IS NULL OR Status IN ('Planned', 'Requested', 'Approved', 'Taken', 'Denied'))
 ) STRICT;
 -- END spec tables
-PRAGMA user_version = 48;
+PRAGMA user_version = 49;
