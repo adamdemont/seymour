@@ -209,6 +209,8 @@ export default {
   'frame.section.places': 'Localities',
   'frame.section.follow': 'Follow anything',
   'frame.modtabs.about': 'About',
+  'frame.modtabs.up': '← {name}',
+  'frame.modtabs.upLabel': 'Back to {name}',
   'frame.setup.progress': 'Step {n} of {of}',
   'frame.setup.stepN': 'Step {n}',
   'frame.setup.back': 'Back',

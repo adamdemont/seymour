@@ -2,6 +2,8 @@
 // it (app/words.js). The Modules screen, About this module and What changed (modules
 // redesign, December 15; app/modules/registry.js).
 
+import SPEC_MODS from './spec/en-mods.js';
+
 /** @type {Record<string, import('../../core/catalog.js').Entry>} */
 export default {
   // The Modules screen
@@ -179,4 +181,6 @@ export default {
   'frame.mod.food.name': 'Meals', 'frame.mod.food.what': 'Log meals simply and notice patterns, without calorie obsession.',
   'frame.mod.schools.name': 'Schools', 'frame.mod.schools.what': 'Keep the schools you attended and your degrees in one place.',
   'frame.mod.lists.name': 'Lists', 'frame.mod.lists.what': 'Keep any list you want: wishlists, packing, picks, checklists you reuse.',
+  // The in-depth design's names for the app's modules, and its new modules (app/catalog/spec/en-mods.js, written by scripts/spec-app.mjs).
+  ...SPEC_MODS,
 };

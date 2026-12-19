@@ -803,12 +803,20 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
   const { page, context, outside, errors } = await open('/');
   assert.equal(new URL(page.url()).pathname, '/home');
   assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
-    // The spine, then the 11 groups A to Z (Round 3, December 17), each with its modules in the order Adam gave them.
-    ['home', 'changed', 'search', 'follow', 'resume', 'network', 'jobs', 'schools', 'courses', 'knowledge', 'games', 'books', 'movies', 'music', 'podcasts', 'radio', 'sports', 'standup', 'television', 'theater', 'budget', 'credit', 'bills', 'freestuff', 'income', 'insurance', 'investments', 'liabilities', 'products', 'taxes',
-      'restaurants', 'groceries', 'nutrition', 'meals', 'sides', 'snacks', 'beverages', 'civic', 'institutions', 'elections', 'laws', 'documents', 'dental', 'fitness', 'hygiene', 'medical', 'mental', 'pets', 'trips', 'places', 'weather', 'regulations', 'locals', 'heritage', 'attractions',
-      'fauna', 'flora', 'fungi', 'microbes', 'sources', 'feeds', 'events', 'contacts', 'goals', 'journal', 'lists', 'notebook', 'tasks', 'devices', 'systems', 'apps', 'modules', 'settings']);
+    // The spine, then Core and the 18 life areas A to Z (the in-depth design, December 19), each with its modules in
+    // the design's order. Sensitive modules (Dating, Immigration, Recovery, Reproductive health) start off.
+    [
+      'home', 'changed', 'search', 'follow', 'feeds', 'events', 'tasks', 'contacts', 'places', 'files', 'notebook', 'lists', 'clients', 'invoices',
+      'inventory', 'operations', 'profile', 'resume', 'network', 'jobs', 'work', 'schools', 'courses', 'knowledge', 'games', 'books', 'movies', 'music',
+      'podcasts', 'radio', 'sports', 'standup', 'television', 'theater', 'household', 'parenting', 'caregiving', 'familytree', 'pets', 'budget', 'bills',
+      'products', 'income', 'liabilities', 'insurance', 'investments', 'taxes', 'freestuff', 'giving', 'restaurants', 'groceries', 'nutrition', 'meals',
+      'beverages', 'civic', 'institutions', 'politics', 'elections', 'laws', 'benefits', 'service', 'medical', 'dental', 'vision', 'fitness', 'mental',
+      'access', 'hygiene', 'crafts', 'collections', 'photography', 'creative', 'homes', 'upkeep', 'utilities', 'belongings', 'vehicles', 'wardrobe', 'mail',
+      'moving', 'househunting', 'documents', 'matters', 'contracts', 'estate', 'trips', 'transit', 'weather', 'locals', 'regulations', 'heritage',
+      'attractions', 'fauna', 'flora', 'fungi', 'outdoors', 'goals', 'habits', 'journal', 'memories', 'preparedness', 'scams', 'friends', 'gatherings',
+      'gifts', 'devices', 'systems', 'apps', 'security', 'digitallife', 'modules', 'settings']);
   assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
-    ['CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'LOCAL', 'NATURE', 'PERSONAL', 'TECHNOLOGY']);
+    ['CORE', 'BUSINESS', 'CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FAMILY', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'HOBBIES', 'HOME', 'LEGAL', 'LOCAL', 'NATURE', 'PRODUCTIVITY', 'SAFETY', 'SOCIAL', 'TECHNOLOGY']);
   assert.equal(await page.locator('.fr-panel a[aria-current="page"]').getAttribute('data-section'), 'home');
   assert.equal(await page.title(), 'Today · Seymour');
   // Seymour's own fonts, from its own address.
@@ -910,7 +918,7 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.page.getByRole('button', { name: 'Skip setup, show me around' }).click();
   await second.page.waitForURL(/\/home$/);
   await second.page.waitForSelector('.fr-panel button.fr-group--mod');
-  assert.equal(await second.page.locator('.fr-panel button.fr-group--mod').count(), 11);
+  assert.equal(await second.page.locator(".fr-panel button.fr-group--mod").count(), 19);
   // Setup is done for good: the next visit opens Today.
   await second.page.goto(served.origin + '/', { waitUntil: 'networkidle' });
   await second.page.waitForURL(/\/home$/);
@@ -918,18 +926,18 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 67 of 67 on, All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 106 of 110 on (the four sensitive ones start off), All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^67 of 67 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 67);
-  await page.locator('.fr-mod:has(.fr-mod__name:text-is("Posts"))').getByRole('switch').uncheck();
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^106 of 110 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 110);
+  await page.locator('.fr-mod:has(.fr-mod__name:text-is("Inbox"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
-  assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Posts']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^66 of 67 on\./);
+  assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Inbox', 'Recovery', 'Reproductive health', 'Immigration', 'Dating']);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^105 of 110 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
-  await page.locator('.fr-mod:has(.fr-mod__name:text-is("Posts"))').getByRole('switch').check();
+  await page.locator('.fr-mod:has(.fr-mod__name:text-is("Inbox"))').getByRole('switch').check();
   await page.waitForSelector('.fr-panel a[data-section="feeds"]');
   assert.deepEqual(errors, []);
   await context.close();
@@ -971,9 +979,10 @@ test('the panel counts what the library holds by module; Sources lists every sou
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   // A module's count is its own and its views' (Feeds counts Articles, Forums and Social).
   await page.waitForSelector('.fr-panel a[data-section="feeds"] .fr-count');
-  assert.deepEqual(await entries(page, '.fr-panel a[data-section="feeds"], .fr-panel a[data-section="events"]'), ['Posts 3 unread', 'Calendar 1 coming up this week']);
+  assert.deepEqual(await entries(page, '.fr-panel a[data-section="feeds"], .fr-panel a[data-section="events"]'), ['Inbox 3 unread', 'Calendar 1 coming up this week']);
   // Sources (Round 3; was Feeds, Sources): by section, with health; Categories and tags, folded until opened; tags; Unfiled.
-  await page.locator('.fr-panel a[data-section="sources"]').click();
+  await page.locator('.fr-panel a[data-section="feeds"]').click();
+  await page.locator('.fr-modtabs a', { hasText: 'Sources' }).click();
   await page.waitForURL(/\/sources$/);
   await page.waitForSelector('.fr-feeds__sources .fr-entry--source');
   // Every kind you follow is here, calendars too (Feeds' list held only Articles, Forums and Social).
@@ -1064,7 +1073,7 @@ test('Modules: every module by group, each with its About page; What changed sta
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-modgroupcard');
   assert.deepEqual(await page.locator('.fr-modgroupcard h2').evaluateAll((els) => els.map((e) => e.firstChild?.nextSibling?.textContent)),
-    ['Career', 'Education', 'Entertainment', 'Finances', 'Food', 'Government', 'Health', 'Local', 'Nature', 'Personal', 'Technology']);
+    ['Core', 'Business', 'Career', 'Education', 'Entertainment', 'Family', 'Finances', 'Food', 'Government', 'Health', 'Hobbies', 'Home', 'Legal', 'Local', 'Nature', 'Productivity', 'Safety', 'Social', 'Technology']);
   assert.equal(await page.locator('.fr-mod.is-coming').count(), 0, 'only modules that work are shown');
   await page.locator('.fr-mod a.fr-mod__name', { hasText: 'Shopping' }).click();
   await page.waitForSelector('.fr-module__about');
@@ -1081,7 +1090,7 @@ test('on a phone: a header, the bottom bar, and More with the panel\'s tabs; not
   assert.deepEqual(await entries(page, '.fr-tabbar a'), ['Today', 'Search', 'What changed', 'Modules', 'More']);
   await page.locator('.fr-tabbar a', { hasText: 'More' }).click();
   assert.equal(new URL(page.url()).pathname, '/more');
-  assert.equal(await page.locator('.fr-more button.fr-group--mod').count(), 11);
+  assert.equal(await page.locator('.fr-more button.fr-group--mod').count(), 19);
   await page.locator('.fr-more a[data-section="podcasts"]').click();
   assert.equal(await page.locator('.fr-header__title').textContent(), 'Podcasts');
   // Podcasts lives under More: More is lit, as the place you're in, not as this page.
@@ -1974,7 +1983,8 @@ test('Setup on a phone: Not sure picks a popular mix; what comes with it starts 
   const review = welcome.locator('details.fr-start__review');
   assert.equal(await review.evaluate((d) => /** @type {HTMLDetailsElement} */ (d).open), false, 'folded on a phone');
   assert.equal(await welcome.locator('.fr-start__row').first().isVisible(), false);
-  const go = welcome.locator('.fr-start__go button', { hasText: 'Follow these 21' });
+  // 20: News has one source fewer since December 19.
+  const go = welcome.locator('.fr-start__go button', { hasText: 'Follow these 20' });
   assert.ok(await go.isVisible());
   // Unfolded, the list runs past the screen, and Follow stays at its foot.
   await review.locator('summary').click();
@@ -1984,7 +1994,7 @@ test('Setup on a phone: Not sure picks a popular mix; what comes with it starts 
   const nav = await welcome.locator('.fr-setup__nav').boundingBox();
   assert.ok(box && nav && box.y + box.height <= nav.y + 1, `Follow sits above Setup's buttons (${box?.y}, ${nav?.y})`);
   await go.click();
-  await page.waitForSelector('.fr-toast:has-text("Following 21 sources")');
+  await page.waitForSelector('.fr-toast:has-text("Following 20 sources")');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Open Today' }).click();
   await page.waitForSelector('.fr-wgrid');
@@ -2197,7 +2207,7 @@ test('the keys: a number and g then a letter go to sections, ? opens help for th
   await page.keyboard.press('4');
   await page.waitForFunction(() => location.pathname === '/follow');
   await page.keyboard.press('5');
-  await page.waitForFunction(() => location.pathname === '/resume');
+  await page.waitForFunction(() => location.pathname === '/feeds'); // Inbox, Core's first module
   await page.keyboard.press('g');
   await page.keyboard.press('l');
   await page.waitForFunction(() => location.pathname === '/journal');
@@ -3609,7 +3619,7 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   await src.waitFor();
   // A module's menu, for all its views.
   await page.locator('.fr-panel a[data-section="feeds"]').click({ button: 'right' });
-  assert.deepEqual(await items(), ['Open', 'Add to Posts', 'Mark everything as read', 'Clear the pile', 'Check every source now', 'Hide this count', 'Switch off this module']);
+  assert.deepEqual(await items(), ['Open', 'Add to Inbox', 'Mark everything as read', 'Clear the pile', 'Check every source now', 'Hide this count', 'Switch off this module']);
   await page.keyboard.press('Escape');
   await page.waitForSelector('.fr-rowmenu', { state: 'detached' });
   // Hide this count: Feeds' count goes, and its sources' with it; others stay; Undo; then Show this count.
@@ -3617,7 +3627,7 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   await articlesCount.waitFor();
   await page.locator('.fr-panel a[data-section="feeds"]').click({ button: 'right' });
   await choose('Hide this count');
-  await page.waitForSelector('[role="status"]:has-text("Counts hidden for Posts")');
+  await page.waitForSelector('[role="status"]:has-text("Counts hidden for Inbox")');
   await articlesCount.waitFor({ state: 'detached' });
   await page.evaluate(() => { history.pushState(null, '', '/feeds/sources'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('.fr-feeds__sources a[data-menu="source"]:has-text("Plain Words")');
@@ -5009,20 +5019,20 @@ test('Tasks from modules (December 16): Add Task on a module row links back; Tas
   await page.goto(served.origin + '/tasks?list=modules', { waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-taskmods');
   assert.equal(await page.locator('.fr-modtabs a[aria-current="page"]').innerText(), 'Modules');
-  assert.deepEqual(await page.locator('.fr-taskmods__h').allInnerTexts(), ['Pets', 'Posts']);
+  assert.deepEqual(await page.locator('.fr-taskmods__h').allInnerTexts(), ['Inbox', 'Pets']);
   const pets = page.getByRole('region', { name: 'Tasks from Pets' });
   assert.equal(await pets.locator('.fr-taskmods__title').innerText(), 'Biscuit');
   assert.equal(await pets.getByRole('link', { name: 'Open in Pets' }).getAttribute('href'), '/pets/pets');
-  const feeds = page.getByRole('region', { name: 'Tasks from Posts' });
+  const feeds = page.getByRole('region', { name: 'Tasks from Inbox' });
   assert.match(await feeds.locator('.fr-taskmods__meta').innerText(), /From Seeing the Ring Nebula/);
-  assert.equal(await feeds.getByRole('link', { name: 'Open in Posts' }).getAttribute('href'), `/articles/item/${encodeURIComponent(seed.keys.a1)}`);
+  assert.equal(await feeds.getByRole('link', { name: 'Open in Inbox' }).getAttribute('href'), `/articles/item/${encodeURIComponent(seed.keys.a1)}`);
   assert.deepEqual(await axeFinds(page, 'Tasks, Modules'), []);
   // Done from here: it leaves the list, with Undo.
   await pets.getByRole('checkbox', { name: 'Biscuit' }).check();
   await page.getByRole('region', { name: 'Tasks from Pets' }).waitFor({ state: 'detached' });
   await page.locator('.fr-toast', { hasText: 'Undo' }).waitFor();
   // The way back from a row opens its module's page.
-  await feeds.getByRole('link', { name: 'Open in Posts' }).click();
+  await feeds.getByRole('link', { name: 'Open in Inbox' }).click();
   await page.waitForSelector('h1#fr-title:has-text("Seeing the Ring Nebula")');
   assert.deepEqual(errors, []);
 });
@@ -6510,9 +6520,10 @@ test('Switching a module off (December 16): from its menu in the panel, Feeds go
   await page.waitForSelector('.fr-panel a[data-section="feeds"]');
   await page.locator('.fr-panel a[data-section="feeds"]').click({ button: 'right' });
   await menu.locator('[role="menuitem"]', { hasText: 'Switch off this module' }).click();
-  await page.waitForSelector('[role="status"]:has-text("Posts is off. What’s in it is kept")');
+  await page.waitForSelector('[role="status"]:has-text("Inbox is off. What’s in it is kept")');
   await page.locator('.fr-panel a[data-section="feeds"]').waitFor({ state: 'detached' });
-  assert.deepEqual([...await off()].sort(), ['articles', 'feeds', 'forums', 'social', 'videos']);
+  // Sources is folded into Inbox (the in-depth design, December 19), so it goes too.
+  assert.deepEqual([...await off()].sort(), ['articles', 'feeds', 'forums', 'social', 'sources', 'videos']);
   // A view's screen says it's off, and Switch it on brings the module back with what was in it.
   await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('.fr-empty:has-text("Articles is switched off")');
@@ -13563,7 +13574,8 @@ for (const m of ROUND3) test('Round 3 modules (December 17): ' + m.title + ', a 
   const { page, errors } = await open('/' + m.id, { bypassCSP: true }); // bypassed only so axe can run
   const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
   const esc = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  await page.waitForSelector(`.fr-panel a[data-section="${m.id}"]`);
+  // The panel lights the module (Credit is a view inside Debt since December 19).
+  await page.waitForSelector('.fr-panel a[aria-current]');
   // Rows another module keeps, for a field that only picks one (a device, in Systems).
   if (m.seed) await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), m.seed);
   for (const [i, tab] of m.tabs.entries()) {
