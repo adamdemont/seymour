@@ -19,6 +19,7 @@ import { linksFor, fillsFor, loadStateLinks } from './form-rules.js';
 import { OWN } from './modules.js';
 import { OWN_FILES } from './own.js';
 import { ToolStrip, FreeHelp } from './Tools.jsx';
+import { ModuleGate } from '../ModuleLock.jsx';
 
 /** @typedef {import('./manifest.js').SpecModule} SpecModule */
 /** @typedef {import('./manifest.js').SpecField} SpecField */
@@ -176,5 +177,6 @@ export function SpecScreen({ id }) {
     return () => { on = false; };
   }, [id]);
   if (!M || !lists || own?.id !== id) return null;
-  return <RecordsScreen key={id} m={specModule(M, lists, own.code)} />;
+  const screen = <RecordsScreen key={id} m={specModule(M, lists, own.code)} />;
+  return M.sensitive === 'locked' ? <ModuleGate key={id} sid={id}>{screen}</ModuleGate> : screen;
 }

@@ -12,7 +12,7 @@ import { navigate, href } from '../router.js';
 import { pref, setPref } from '../prefs.js';
 import { Icon } from '../Icon.jsx';
 import { GROUPS, TOP, sectionsOf } from '../modules/registry.js';
-import { SWITCHABLE } from '../sections.js';
+import { SWITCHABLE, OPT_IN } from '../sections.js';
 import { FindPlace } from './Weather.jsx';
 import { SyncSettings } from '../SyncSettings.jsx';
 import { Picker } from '../Starters.jsx';
@@ -21,12 +21,23 @@ import { useSync } from '../sync.js';
 const STEPS = 6;
 const KEPT = 'seymour.setup';
 
-/** Starting points: the modules each turns on, by their section ids. */
-export const STARTS = /** @type {const} */ ({
+/** Core's modules: on in every starting point. */
+const CORE = TOP.filter((m) => m.group === 'core').map((m) => /** @type {string} */ (m.section));
+/** Core, every module of these groups and these extra modules, never a sensitive one (those you turn on yourself). */
+const startOf = (/** @type {string[]} */ groups, /** @type {string[]} */ extra = []) => [...new Set([...CORE,
+  ...TOP.filter((m) => groups.includes(m.group)).map((m) => /** @type {string} */ (m.section)), ...extra])].filter((id) => !OPT_IN.includes(id));
+
+/**
+ * Starting points (the in-depth design's F-06, December 19, plus Seymour's first one, Just reading): the modules each
+ * turns on, by their section ids. Five or six choices, not nineteen groups (Hick's law); every module stays one tap away below.
+ */
+export const STARTS = /** @type {Record<string, string[]>} */ ({
+  basics: startOf([], ['budget', 'bills', 'medical', 'medicines', 'homes', 'weather', 'alerts']),
   reader: ['feeds', 'podcasts', 'tasks', 'events'],
-  life: ['feeds', 'podcasts', 'tasks', 'events', 'lists', 'weather', 'places', 'bills', 'documents', 'recalls', 'vehicles', 'gifts', 'contacts', 'journal'],
-  job: ['feeds', 'tasks', 'events', 'jobs', 'resume', 'courses', 'schools', 'contacts', 'notebook'],
-  all: null,
+  money: startOf(['finances', 'legal', 'government'], ['homes', 'belongings', 'mail']),
+  family: startOf(['family', 'home', 'food', 'health', 'social']),
+  work: startOf(['career', 'education', 'business'], ['income', 'taxes', 'retirement']),
+  all: startOf([...GROUPS]),
 });
 
 /** @returns {{ step: number, picks: string[] | null, start: string | null }} */
@@ -88,7 +99,9 @@ export function SetupScreen() {
 /** Switches on the modules picked and off the rest (every module's sections together). @param {string[]} picks */
 function applyPicks(picks) {
   const on = new Set(TOP.filter((m) => picks.includes(/** @type {string} */ (m.section))).flatMap(sectionsOf));
-  setPref('sections.off', SWITCHABLE.filter((id) => !on.has(id)));
+  setPref('sections.off', SWITCHABLE.filter((id) => !on.has(id) && !OPT_IN.includes(id)));
+  // A sensitive module starts off and is on only while it's in sections.on: on here only if picked by its own chip.
+  setPref('sections.on', OPT_IN.filter((id) => on.has(id)));
 }
 
 /** @param {{ onStart: () => void }} props */
@@ -114,7 +127,6 @@ function Hello({ onStart }) {
 
 /** @param {{ picks: string[], start: string | null, onPick: (picks: string[], start?: string | null) => void }} props */
 function Modules({ picks, start, onPick }) {
-  const all = TOP.map((m) => /** @type {string} */ (m.section));
   const toggle = (/** @type {string} */ id) => onPick(picks.includes(id) ? picks.filter((x) => x !== id) : [...picks, id], null);
   return (
     <>
@@ -123,7 +135,7 @@ function Modules({ picks, start, onPick }) {
       <ul class="fr-setup__starts">
         {Object.entries(STARTS).map(([id, list]) => (
           <li key={id}>
-            <button type="button" class={`fr-option ${start === id ? 'is-on' : ''}`} aria-pressed={start === id} onClick={() => onPick(list ? [...list] : all, id)}>
+            <button type="button" class={`fr-option ${start === id ? 'is-on' : ''}`} aria-pressed={start === id} onClick={() => onPick([...list], id)}>
               <Icon name="modules" />
               <span class="fr-option__text"><span class="fr-option__title">{t(`frame.setup.start.${id}`)}</span><span class="fr-hint">{t(`frame.setup.start.${id}.text`)}</span></span>
             </button>

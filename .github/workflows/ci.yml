@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [units, '1', '2', '3', '4', '5', '6', '7']
+        part: [units, '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11']
     env:
       HAS_COMMONS_TOKEN: ${{ secrets.COMMONS_TOKEN != '' }}
     steps:

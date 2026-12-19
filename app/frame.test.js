@@ -883,15 +883,19 @@ test('Sports: a team followed by its schedule\'s calendar, its next and last gam
   await context.close();
 });
 
-test('Setup: a new library opens Setup; a starting point picks its modules and the rest go off; private ones suggest App lock; Ready opens Today; Skip setup keeps every module', { skip, timeout: 120_000 }, async () => {
+test('Setup: a new library opens Setup; a starting point picks its modules and the rest go off, Everything leaving the sensitive ones off; private ones suggest App lock; Ready opens Today; Skip setup keeps every module', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/', { guide: true, bypassCSP: true }); // bypassed only so axe can run
   await page.waitForURL(/\/setup$/);
   await page.getByRole('heading', { name: 'Feed me. See more.' }).waitFor();
   assert.deepEqual(await axeFinds(page, 'Setup, hello'), []);
   await page.getByRole('button', { name: 'Set up Seymour' }).click();
   await page.getByRole('heading', { name: 'What should Seymour help with?' }).waitFor();
-  await page.getByRole('button', { name: /My whole life, organized/ }).click();
-  await page.getByRole('button', { name: 'Continue with 14 modules' }).click();
+  // Everything is every module but the four sensitive ones, which you turn on yourself.
+  await page.getByRole('button', { name: /^Everything/ }).click();
+  await page.getByRole('button', { name: 'Continue with 111 modules' }).waitFor();
+  assert.equal(await page.locator('.fr-chip.is-on', { hasText: 'Dating' }).count(), 0);
+  await page.getByRole('button', { name: /^Just the basics/ }).click();
+  await page.getByRole('button', { name: 'Continue with 16 modules' }).click();
   await page.getByRole('heading', { name: 'Where is home?' }).waitFor();
   await page.getByRole('button', { name: 'Skip', exact: true }).click();
   await page.getByRole('heading', { name: 'Keep it in sync' }).waitFor();
@@ -900,7 +904,7 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await page.getByRole('heading', { name: 'Follow a few things' }).waitFor();
   await page.getByRole('button', { name: 'Skip', exact: true }).click();
   await page.getByRole('heading', { name: 'Seymour is ready.' }).waitFor();
-  await page.getByText('14 modules are on.').waitFor();
+  await page.getByText('16 modules are on.').waitFor();
   await page.getByRole('button', { name: 'Open Today' }).click();
   await page.waitForURL(/\/home$/);
   await page.waitForSelector('.fr-panel a[data-section="bills"]');
@@ -14328,4 +14332,44 @@ test('In-depth tools (December 19): on-device tools point out contract clauses, 
   const yr = page.getByRole('dialog', { name: 'Year in review' });
   await yr.getByText('Shipped the sample project').waitFor();
   assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): a locked sensitive module asks for the passcode even with Seymour open, refuses a wrong one, stays open while used, and says plainly when no passcode is set', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/settings/privacy', { bypassCSP: true }); // for the accessibility check
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('sections.on', ['dating']));
+  // No passcode yet: Dating opens, with a note on setting one.
+  await page.goto(served.origin + '/dating', { waitUntil: 'networkidle' });
+  await page.getByRole('note').getByText('Anyone using this device can open Dating.').waitFor();
+  await page.goto(served.origin + '/settings/privacy', { waitUntil: 'networkidle' });
+  const card = page.locator('.fr-setcard:has-text("Lock Seymour")');
+  await card.locator('button', { hasText: 'Set a passcode' }).click();
+  for (const [i, c] of ['2468', '2468'].entries()) await card.locator('input[type="password"]').nth(i).fill(c);
+  await card.locator('form button[type="submit"]').click();
+  await page.waitForSelector(':text("Locked with a passcode. Seymour asks for it when it opens.")');
+  // Seymour is unlocked, and Dating still asks.
+  await page.evaluate(() => { history.pushState(null, '', '/dating'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.getByRole('heading', { name: 'Dating is locked' }).waitFor();
+  assert.equal(await page.locator('.fr-resume').count(), 0, 'nothing of the module shows behind its lock');
+  assert.deepEqual(await axeFinds(page, 'A module’s lock'), []);
+  await page.getByLabel('Passcode').fill('1111');
+  await page.getByRole('button', { name: 'Open Dating' }).click();
+  await page.getByRole('alert').getByText('That’s not it.').waitFor();
+  await page.getByLabel('Passcode').fill('2468');
+  await page.getByRole('button', { name: 'Open Dating' }).click();
+  await page.waitForSelector('.fr-resume');
+  // Away and back within ten minutes: open without asking.
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('main h1');
+  await page.evaluate(() => { history.pushState(null, '', '/dating'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-resume');
+  assert.equal(await page.getByRole('heading', { name: 'Dating is locked' }).count(), 0);
+  // Ten minutes after leaving: it asks again.
+  await page.evaluate(() => sessionStorage.setItem('seymour.modlock', JSON.stringify({ dating: Date.now() - 11 * 60_000 })));
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('main h1');
+  await page.evaluate(() => sessionStorage.setItem('seymour.modlock', JSON.stringify({ dating: Date.now() - 11 * 60_000 })));
+  await page.evaluate(() => { history.pushState(null, '', '/dating'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.getByRole('heading', { name: 'Dating is locked' }).waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
 });

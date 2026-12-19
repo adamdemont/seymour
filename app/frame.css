@@ -1682,6 +1682,14 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-lock__title { margin: 0; font-size: 1.1rem; font-weight: 600; color: var(--ink-2); }
 .fr-lock__form { display: grid; gap: var(--space-3); text-align: left; }
 .fr-lock__form .fr-btn { justify-self: stretch; min-height: var(--target-large); }
+/* A sensitive module's own lock (app/ModuleLock.jsx). */
+.fr-modlock { display: grid; place-items: center; padding: var(--space-6) var(--space-4); min-height: 60vh; }
+.fr-modlock__box { width: min(100%, 360px); display: grid; gap: var(--space-3); text-align: center; justify-items: center; }
+.fr-modlock__box .fr-lock__form { width: 100%; }
+.fr-modlock__icon { width: 32px; height: 32px; color: var(--accent-text); }
+.fr-modlock__title { font-size: 1.25rem; margin: 0; color: var(--ink); }
+.fr-modlock__note { display: flex; gap: var(--space-2); align-items: flex-start; margin: var(--space-3) var(--space-4) 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-lg); background: var(--surface-2); color: var(--ink-2); font-size: 0.92rem; }
+.fr-modlock__note .icon, .fr-modlock__note svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
 .fr-lock__forgot { text-align: left; color: var(--ink-2); }
 .fr-lock__forgot summary { cursor: pointer; }
 .fr-lockform { display: grid; gap: var(--space-3); max-width: 360px; margin-top: var(--space-3); }

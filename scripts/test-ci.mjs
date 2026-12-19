@@ -6,10 +6,11 @@
 // Every test is in exactly one part: a name that doesn't start with a letter stops the run, and
 // a browser part that runs fewer tests than its letters hold fails.
 // December 19: the in-depth design's tests (a walk of every new module, every tool sheet) took the
-// G-R part past its 45 minutes, so they run in four parts of their own: the module walks by the
-// first letter of the module's group, and the tool tests. Parts 1 and 2 leave them out.
+// G-R part past its 45 minutes, so they run in eight parts of their own: the module walks by their
+// group (about eight modules a part, some 25 minutes on GitHub's machines), and the tool tests in
+// two. Parts 1 and 2 leave them out.
 // Build first (`npm run build`): the browser tests run on dist/.
-// Run: node scripts/test-ci.mjs units|1|2|3|4|5|6|7
+// Run: node scripts/test-ci.mjs units|1|2|3|4|5|6|7|8|9|10|11
 import { spawn } from 'node:child_process';
 import { globSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,14 +28,15 @@ const WALK = 'In-depth modules \\(December 19\\): ';
 const TOOLS = 'In-depth tools \\(December 19\\): ';
 const PARTS = /** @type {const} */ ({
   1: '(?!In-depth )[A-Fa-f]', 2: '(?!In-depth )[G-Rg-r]', 3: '[S-Zs-z]',
-  4: `${WALK}[a-g]`, 5: `${WALK}[h-k]`, 6: `${WALK}[l-z]`, 7: TOOLS,
+  4: `${WALK}[a-c]`, 5: `${WALK}[d-g]`, 6: `${WALK}h(?!om)`, 7: `${WALK}hom`, 8: `${WALK}[i-p]`, 9: `${WALK}[q-z]`,
+  10: `${TOOLS}[A-La-l]`, 11: `${TOOLS}[M-Zm-z]`,
 });
 /** The walk parts' tests are made in a loop, one per module: how many each part holds. */
-const WALKS = /** @type {Record<string, RegExp>} */ ({ 4: /^[a-g]/, 5: /^[h-k]/, 6: /^[l-z]/ });
+const WALKS = /** @type {Record<string, RegExp>} */ ({ 4: /^[a-c]/, 5: /^[d-g]/, 6: /^h(?!om)/, 7: /^hom/, 8: /^[i-p]/, 9: /^[q-z]/ });
 
 const part = process.argv[2];
 if (part !== 'units' && !(part in PARTS)) {
-  console.error('usage: node scripts/test-ci.mjs units|1|2|3|4|5|6|7');
+  console.error('usage: node scripts/test-ci.mjs units|1|2|3|4|5|6|7|8|9|10|11');
   process.exit(2);
 }
 if (!existsSync(join(root, 'dist', 'index.html'))) {

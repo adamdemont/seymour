@@ -157,7 +157,7 @@ export function useWords(...parts) {
   return ready;
 }
 
-/** Loads every part while the app is idle, soon after it opens (app/lazy.js). */
+/** Every part's loader, for the idle fetch soon after the app opens (preloadScreens in app/lazy.js). */
 export function preloadWords() {
-  for (const p of /** @type {Part[]} */ (Object.keys(PARTS))) wordsFor(p).catch(() => {});
+  return /** @type {Part[]} */ (Object.keys(PARTS)).map((p) => () => wordsFor(p));
 }
