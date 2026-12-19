@@ -407,10 +407,10 @@ SEY.addModules('personal', {
           rows: [['Hanukkah begins (sunset)', '2026-12-04', 'Jewish'], ['Christmas', '2026-12-25', 'Christian'], ['Ramadan begins (expected)', '2027-02-08', 'Muslim']] },
       ]),
       tools: [
-        { id: 'times', name: 'Prayer and candle-lighting times', status: 'works', about: 'Daily prayer times (Aladhan) or Shabbat candle-lighting (Hebcal) for your location, if you choose.', uses: ['aladhan', 'hebcal'] },
+        { id: 'times', name: 'Prayer and candle-lighting times', status: 'works', about: 'Daily prayer times worked out on your device (Adhan, with the calculation method you pick) or Shabbat candle-lighting (Hebcal) for your location, if you choose. Your location never leaves the device for prayer times.', uses: ['adhan_js', 'aladhan', 'hebcal'] },
       ],
       see: ['interfaith_america'],
-      data: ['hebcal', 'aladhan', 'bible_api', 'sefaria', 'quran_api'],
+      data: ['hebcal', 'adhan_js', 'aladhan', 'bible_api', 'sefaria', 'quran_api'],
       links: [{ to: 'core.calendar', how: 'Observances on the calendar.' }, { to: 'finances.giving', how: 'Tithes and offerings.' }, { to: 'personal.habits', how: 'Practices as habits.' }],
       premium: [], income: [] },
   ],

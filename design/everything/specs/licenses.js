@@ -46,7 +46,9 @@
     phzm: ['credit', 'Frostline (MIT): free, no key, no rate limit; cache answers. Derived from the PRISM Climate Group bulk files, so Seymour says "not the official USDA Plant Hardiness Zone Map" and credits PRISM at Oregon State.'],
     repology: ['terms', 'No data license is stated. At most one request a second, a custom user agent with a way to report problems, and no bulk crawling (ask for an export instead).'],
     osv: ['credit', 'Each source database has its own license, most CC-BY 4.0 (show credit). Skip Chainguard/Wolfi (CC-BY-NC-ND) and keep Ubuntu (CC-BY-SA 4.0) results separate.'],
-    aladhan: ['check', 'Free and needs no account, but its terms give no permission for any specific use. Before launch, ask Islamic Network, or work out prayer times on the device instead.'],
+    aladhan: ['check', 'Free and needs no account, but its terms give no permission for any specific use. Prayer times now come from the Adhan library on the device; Aladhan stays off until Islamic Network says yes.'],
+    homebrew: ['credit', 'BSD 2-Clause (homebrew-core, homebrew-cask and formulae.brew.sh): keep the Homebrew contributors copyright notice in Seymour\'s credits; cache answers.'],
+    adhan_js: ['credit', 'MIT: keep the Batoul Apps copyright notice in Seymour\'s credits.'],
     tosdr: ['share', 'ToS;DR contributions are CC BY-SA 3.0 (with an AGPL exception): show credit and keep the grades in their own file, never mixed into Seymour\'s lists.'],
     appledb: ['credit', 'MIT license (data at api.appledb.dev): keep the copyright notice in Seymour\'s credits.'],
     upc_lookup: ['terms', 'UPCitemdb free plan: no sign-up, 100 lookups a day, about one request every 10 seconds, results as-is. Open Food Facts answers first, so this is a fallback.'],
@@ -59,7 +61,6 @@
     passkeys_directory: ['link', 'Link only: opens the directory entry for a service.'],
     fdroid: ['share', 'F-Droid community content is AGPLv3 or later (each GitLab project has its own LICENSE): credit F-Droid and keep the data in its own file. Seymour is AGPL too.'],
     flathub: ['check', 'Flathub\'s terms forbid copying any part of the service without written permission and forbid crawling. Until admins@flathub.org says yes, link to app pages only.'],
-    homebrew: ['check', 'The API docs state no terms or rate limit. Confirm the license of the formula and cask data before launch, and cache answers.'],
     twofa_directory: ['credit', 'MIT license with attribution: "Data sourced from 2FA Directory by 2factorauth" (2fa.directory/api).'],
     radio_browser: ['terms', 'Free and open source, usable in free and non-free software; clients send an app user agent and pick a server from all.api.radio-browser.info.'],
     spdx: ['open', 'SPDX license list metadata is CC0.'],
@@ -87,7 +88,7 @@
       const [use, note] = classify(id, d); d.use = use; if (note) d.useNote = note;
       if (id === 'open_brewery_db') d.license = 'MIT';
       if (id === 'datamuse') { d.secret = 'DATAMUSE_API_KEY'; d.access = 'key'; d.how = 'relay'; d.cost = 'Free key (required from Feb 1, 2027)'; }
-      if (use === 'nc' && d.access !== 'link') d.optional = true;  // never on by default
+      if ((use === 'nc' || use === 'check') && d.access !== 'link') d.optional = true;  // never on by default
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
