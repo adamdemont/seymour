@@ -296,10 +296,10 @@ const CREDIT = {
 };
 
 /** @param {string} href @param {boolean} text */
-async function get(href, text, ms = OPEN.timeoutMs, auth = '') {
+async function get(href, text, ms = OPEN.timeoutMs, auth = '', redirect = /** @type {RequestRedirect} */ ('follow')) {
   try {
-    const r = await fetch(href, { headers: { 'user-agent': USER_AGENT, accept: text ? 'text/csv' : 'application/json', ...(auth ? { authorization: `Bearer ${auth}` } : {}) }, signal: AbortSignal.timeout(ms), cf: { cacheTtl: 3_600 } });
-    if (!r.ok || r.status === 204) { r.body?.cancel(); return { status: r.status }; }
+    const r = await fetch(href, { headers: { 'user-agent': USER_AGENT, accept: text ? 'text/csv' : 'application/json', ...(auth ? { authorization: `Bearer ${auth}` } : {}) }, signal: AbortSignal.timeout(ms), redirect, cf: { cacheTtl: 3_600 } });
+    if (!r.ok || r.status === 204) { r.body?.cancel(); return { status: r.status, location: r.headers.get('location') ?? '' }; }
     return { status: 200, data: text ? await r.text() : await r.json() };
   } catch {
     return { status: 502 };
@@ -321,7 +321,11 @@ export async function openData(_request, env, ctx, url, q) {
   const kept = cache ? await cache.match(key) : null;
   if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
   const hudKey = q === 'rent' ? keyOf(env, 'HUD_API_TOKEN') : '';
-  const r = await get(/** @type {string} */ (ask.href), q === 'fires', q === 'water' || q === 'flood' ? 20_000 : OPEN.timeoutMs, hudKey);
+  // The Census API sends a refused key to a web page (missing_key.html or invalid_key.html), so its
+  // redirects are read, not followed: a key that isn't activated yet says so instead of "didn't answer".
+  const r = await get(/** @type {string} */ (ask.href), q === 'fires', q === 'water' || q === 'flood' ? 20_000 : OPEN.timeoutMs, hudKey, q === 'area' ? 'manual' : 'follow');
+  if (q === 'area' && r.status >= 300 && r.status < 400) return refuse(503, 'key_refused', /_key\.html/.test(r.location ?? '') ? 'The Census refused Seymour’s key (it may not be activated yet).' : "The service didn't answer.");
+  if (q === 'rent' && r.status === 401) return refuse(503, 'key_refused', 'HUD refused Seymour’s token.');
   // The Census API answers a ZIP code with no area with 204 and nothing (some ZIP codes are only post office boxes).
   if (q === 'area' && r.status === 204) return answer({ area: null, credit: CREDIT.area });
   if (r.status === 404 && (q === 'movers')) return answer({ carrier: null, credit: CREDIT.movers });

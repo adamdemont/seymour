@@ -126,6 +126,11 @@ test('a ZIP code area\'s figures come from the Census with its key, and fair mar
   reply = () => new Response(null, { status: 204 });
   assert.deepEqual((await (await ask('/api/svc/area?zip=00000', env)).json()).area, null);
   assert.equal((await ask('/api/svc/area?zip=1234', env)).status, 400);
+  // A key the Census refuses (not activated yet) comes back as a redirect to a web page.
+  reply = () => new Response(null, { status: 302, headers: { location: 'https://api.census.gov/data/invalid_key.html' } });
+  const refused = await ask('/api/svc/area?zip=54321', env);
+  assert.equal(refused.status, 503);
+  assert.equal((await refused.json()).error, 'key_refused');
 
   /** @type {any[]} */ const auth = [];
   globalThis.fetch = /** @type {any} */ (async (/** @type {any} */ url, /** @type {any} */ init) => {
