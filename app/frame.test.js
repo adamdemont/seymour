@@ -14429,6 +14429,7 @@ test('In-depth tools (December 19): public records check the water serving a pla
   const asked = /** @type {string[]} */ ([]);
   await page.route('**/api/svc/places/about?**', (r) => r.fulfill(json({ ref: 'locality:gn1', zip: '12345', town: 'Sampleton', state: { code: 'NY', name: 'New York' }, country: 'US', districts: [], holidays: [] })));
   await page.route('**/api/svc/rent?**', (r) => { assert.match(r.request().url(), /\/api\/svc\/rent\?zip=12345$/); return r.fulfill(json({ rent: { area: 'Sampleton, NY', byZip: true, year: '2026', studio: 1010, one: 1120, two: 1330, three: 1740, four: 2050 } })); });
+  await page.route('**/data/hpi/123.json', (r) => r.fulfill(json({ start: 2014, zips: { 12345: [100, 104, 108, 112, 118, 125, 131, 140, 160, 172, 180, 189] } })));
   await page.route('**/api/svc/area?**', (r) => { assert.match(r.request().url(), /\/api\/svc\/area\?zip=12345$/); return r.fulfill(json({ area: { zip: '12345', people: 23456, rent: 1250, value: 310000, income: 60000, built: 1972, renterShare: 41, years: '2020-2024' } })); });
   await page.route('**/api/svc/water?**', (r) => { asked.push(r.request().url()); return r.fulfill(json({ systems: [{ id: 'NY0000001', name: 'SAMPLETON WATER DEPT', people: 12000, source: 'surface', violations: 3, healthBased: 1, open: 1, last: '2026-02-01', lastHealth: '2025-07-01' }], since: '2016' })); });
   await page.route('**/api/svc/flood?**', (r) => { asked.push(r.request().url()); return r.fulfill(json({ flood: { zone: 'AE', subtype: null, highRisk: true, baseFloodFeet: 9 } })); });
@@ -14457,6 +14458,12 @@ test('In-depth tools (December 19): public records check the water serving a pla
   await facts.getByRole('heading', { name: 'Fair market rent, Sampleton, NY (2026)' }).waitFor();
   await facts.getByText('$1,330').waitFor();
   await facts.getByText('HUD sets these for ZIP code 12345 itself.', { exact: false }).waitFor();
+  // FHFA's index for the ZIP code, from the app's own files: 189 in 2025 against 180 (2024), 131 (2020) and 104 (2015).
+  await facts.getByRole('heading', { name: 'Home prices in ZIP code 12345' }).waitFor();
+  await facts.getByText('The year to 2025').waitFor();
+  await facts.getByText('+5%').waitFor();
+  await facts.getByText('+44.3%').waitFor();
+  await facts.getByText('+81.7%').waitFor();
   await facts.getByRole('button', { name: 'Close' }).click();
 
   // House hunting > Compare places: the ZIP code's Census figures and HUD's fair market rent.
@@ -14467,6 +14474,7 @@ test('In-depth tools (December 19): public records check the water serving a pla
   await cmp.getByRole('heading', { name: 'Home (ZIP 12345)' }).waitFor();
   await cmp.getByText('$310,000').waitFor();
   await cmp.getByText('25%').waitFor(); // $1,250 x 12 / $60,000
+  await cmp.getByText('Home prices, the year to 2025').waitFor();
   await cmp.getByText('$1,330').waitFor();
   assert.deepEqual(errors, []);
 });

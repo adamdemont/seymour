@@ -9,7 +9,7 @@ import { t } from '@core/catalog.js';
 import { useWords } from '../../words.js';
 import { useQuery } from '../../library.js';
 import { Icon } from '../../Icon.jsx';
-import { openAsk, placeFacts, useOpen } from '../open-data.js';
+import { homePrices, openAsk, placeFacts, useOpen } from '../open-data.js';
 import { Facts, Letter, Links, Nothing, Steps, help, longDate, today, usd } from '../Tools.jsx';
 import { addressHistory } from '../tool-math.js';
 
@@ -136,6 +136,9 @@ function RepairRequest({ all }) {
   );
 }
 
+/** A percent change with its sign. @param {number} n */
+const signed = (n) => `${n > 0 ? '+' : ''}${n.toLocaleString(undefined, { maximumFractionDigits: 1 })}%`;
+
 // The flood zone on FEMA's flood map at one of your places, in FEMA's words. Only a rounded point is sent
 // (about 100 yards), never the address.
 function AddressFacts() {
@@ -144,6 +147,7 @@ function AddressFacts() {
   const [pick, setPick] = useState('');
   const [asked, setAsked] = useState(/** @type {string | null} */ (null));
   const [rent, setRent] = useState(/** @type {{ state: 'key' | 'failed' | 'none' } | { state: 'ok', zip: string, r: any } | null} */ (null));
+  const [prices, setPrices] = useState(/** @type {{ zip: string, p: { year: number, y1: number | null, y5: number | null, y10: number | null } } | null} */ (null));
   const got = useOpen(asked);
   if (!places.length) return <Nothing text={t('frame.homes.fx.first')} />;
   const place = places.find((p) => p.key === pick) ?? places[0];
@@ -153,10 +157,12 @@ function AddressFacts() {
       <form class="fr-toolform" onSubmit={async (e) => {
         e.preventDefault();
         setAsked(`/api/svc/flood?lat=${place.lat.toFixed(3)}&lon=${place.lon.toFixed(3)}`);
-        setRent(null);
+        setRent(null); setPrices(null);
         const f = place.ref ? await placeFacts(place.ref) : null;
         if (!f?.zip) { setRent({ state: 'none' }); return; }
-        const r = await openAsk(`/api/svc/rent?zip=${f.zip}`);
+        const zip = f.zip;
+        const [r, h] = await Promise.all([openAsk(`/api/svc/rent?zip=${zip}`), homePrices(zip)]);
+        if (h && h !== 'failed') setPrices({ zip, p: h });
         setRent(r.state === 'ok' ? (r.body.rent ? { state: 'ok', zip: f.zip, r: r.body.rent } : { state: 'none' }) : { state: r.state === 'not_set_up' ? 'key' : 'failed' });
       }}>
         <div class="fr-toolgrid">
@@ -188,6 +194,14 @@ function AddressFacts() {
       )}
       {rent?.state === 'ok' && <p class="fr-hint">{rent.r.byZip ? t('frame.homes.fx.rentZip', { zip: rent.zip }) : t('frame.homes.fx.rentArea')}</p>}
       {rent && rent.state !== 'ok' && <p class="fr-hint">{t(`frame.homes.fx.rent.${rent.state}`)}</p>}
+      {prices && (
+        <Facts heading={t('frame.homes.fx.hpiH', { zip: prices.zip })} rows={[
+          prices.p.y1 != null && [t('frame.homes.fx.hpi1', { year: String(prices.p.year) }), signed(prices.p.y1)],
+          prices.p.y5 != null && [t('frame.homes.fx.hpi5'), signed(prices.p.y5)],
+          prices.p.y10 != null && [t('frame.homes.fx.hpi10'), signed(prices.p.y10)],
+        ]} />
+      )}
+      {prices && <p class="fr-hint">{t('frame.homes.fx.hpiHow')}</p>}
       <p class="fr-hint">{t('frame.homes.fx.how')}</p>
       <Links items={[{ href: 'https://msc.fema.gov/portal/search', text: t('frame.homes.fx.msc'), note: t('frame.homes.fx.mscNote') }]} />
     </>
