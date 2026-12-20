@@ -1123,7 +1123,7 @@ test('Modules: every module by group, each with its About page; What changed sta
 test('on a phone: a header, the bottom bar, and More with the panel\'s tabs; nothing scrolls sideways', { skip }, async () => {
   const { page, context, errors } = await open('/home', { width: 390, height: 844 });
   assert.equal(await page.locator('.fr-panel').isVisible(), false);
-  assert.deepEqual(await entries(page, '.fr-tabbar a'), ['Today', 'Inbox', 'Tasks', 'What changed', 'More']);
+  assert.deepEqual(await entries(page, '.fr-tabbar a'), ['Today', 'Inbox', 'Tasks', 'Changes', 'More']);
   await page.locator('.fr-tabbar a', { hasText: 'More' }).click();
   assert.equal(new URL(page.url()).pathname, '/more');
   assert.equal(await page.locator('.fr-more button.fr-group--mod').count(), 19);
@@ -6729,7 +6729,7 @@ test('Switching a module off (December 16): from its menu in the panel, Feeds go
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Tasks"))').getByRole('switch').uncheck();
   await page.setViewportSize({ width: 400, height: 800 });
   await page.waitForSelector('.fr-tabbar');
-  assert.deepEqual(await page.locator('.fr-tabbar a > span:not(.fr-count)').allInnerTexts(), ['Today', 'Inbox', 'What changed', 'More']);
+  assert.deepEqual(await page.locator('.fr-tabbar a > span:not(.fr-count)').allInnerTexts(), ['Today', 'Inbox', 'Changes', 'More']);
   assert.deepEqual(errors, []);
   await context.close();
 });
