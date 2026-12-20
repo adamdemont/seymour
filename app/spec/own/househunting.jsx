@@ -1,10 +1,15 @@
 // Home > House hunting's own code (expert pass, December 19): what you can afford (rent at 30% of
 // income, HUD's line for being cost-burdened; a buyer's monthly payment against a common lender
-// guideline for all debts), and your rights when you apply (fair housing, screening reports).
+// guideline for all debts), and your rights when you apply (fair housing, screening reports). December 19
+// (late): Compare places, each place's ZIP code area from the Census (rent, home value, income, homes) and
+// HUD's fair market rent, side by side.
 
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { useWords } from '../../words.js';
+import { useQuery } from '../../library.js';
+import { Icon } from '../../Icon.jsx';
+import { openAsk, placeFacts } from '../open-data.js';
 import { Facts, Links, Nothing, Steps, help, usd } from '../Tools.jsx';
 import { monthlyPayment } from '../tool-math.js';
 
@@ -93,6 +98,72 @@ function Compare({ all }) {
   );
 }
 
+/** @typedef {{ zip: string | null, people: number | null, rent: number | null, value: number | null, income: number | null, built: number | null, renterShare: number | null }} Area */
+/** @typedef {{ area: string | null, byZip: boolean, year: string | null, studio: number | null, one: number | null, two: number | null, three: number | null, four: number | null }} Rent */
+
+// Up to three of your places side by side: each one's ZIP code area from the Census (American Community
+// Survey) and HUD's fair market rent. Only the ZIP code is sent.
+function ComparePlaces() {
+  useWords('househunting');
+  const places = /** @type {{ key: string, name: string, ref: string | null }[]} */ (useQuery('places.list').result.value ?? []).filter((p) => p.ref);
+  const [picked, setPicked] = useState(/** @type {string[]} */ ([]));
+  const [busy, setBusy] = useState(false);
+  const [got, setGot] = useState(/** @type {{ name: string, zip: string | null, area: Area | null | 'key' | 'failed', rent: Rent | null | 'key' | 'failed' }[]} */ ([]));
+  if (!places.length) return <Nothing text={t('frame.househunting.pl.first')} />;
+  const chosen = picked.length ? picked : places.slice(0, 3).map((p) => p.key);
+  const toggle = (/** @type {string} */ k) => setPicked(chosen.includes(k) ? chosen.filter((x) => x !== k) : [...chosen, k].slice(-3));
+  const run = async (/** @type {Event} */ e) => {
+    e.preventDefault();
+    setBusy(true);
+    const out = await Promise.all(places.filter((p) => chosen.includes(p.key)).map(async (p) => {
+      const f = await placeFacts(/** @type {string} */ (p.ref));
+      if (!f?.zip) return { name: p.name, zip: null, area: null, rent: null };
+      const [a, r] = await Promise.all([openAsk(`/api/svc/area?zip=${f.zip}`), openAsk(`/api/svc/rent?zip=${f.zip}`)]);
+      const one = (/** @type {import('../open-data.js').Asked} */ x, /** @type {string} */ k) => (x.state === 'ok' ? x.body[k] ?? null : x.state === 'not_set_up' ? 'key' : 'failed');
+      return { name: p.name, zip: f.zip, area: one(a, 'area'), rent: one(r, 'rent') };
+    }));
+    setGot(out); setBusy(false);
+  };
+  const cash = (/** @type {number | null | undefined} */ n) => (n == null ? t('frame.househunting.pl.unknown') : usd(n));
+  return (
+    <>
+      <form class="fr-toolform" onSubmit={run}>
+        <fieldset class="fr-formfield">
+          <legend class="fr-label">{t('frame.househunting.pl.pick')}</legend>
+          {places.map((p) => (
+            <label key={p.key} class="fr-check"><input type="checkbox" checked={chosen.includes(p.key)} onChange={() => toggle(p.key)} /> {p.name}</label>
+          ))}
+        </fieldset>
+        <p><button type="submit" class="fr-btn fr-btn--primary" disabled={!chosen.length || busy}><Icon name="chart-pie" />{t('frame.househunting.pl.go')}</button></p>
+      </form>
+      <p class="fr-hint" role="status">{busy ? t('frame.househunting.pl.looking') : ''}</p>
+      {got.map((x) => {
+        const a = typeof x.area === 'object' ? x.area : null;
+        const r = typeof x.rent === 'object' ? x.rent : null;
+        return (
+          <Facts key={x.name} heading={x.zip ? t('frame.househunting.pl.h', { place: x.name, zip: x.zip }) : x.name} rows={!x.zip ? [[t('frame.househunting.pl.noZip'), '']] : [
+            x.area === 'key' && [t('frame.househunting.pl.census'), t('frame.househunting.pl.noKey')],
+            x.area === 'failed' && [t('frame.househunting.pl.census'), t('frame.househunting.pl.failed')],
+            x.area === null && [t('frame.househunting.pl.census'), t('frame.househunting.pl.noArea')],
+            !!a && [t('frame.househunting.pl.rent'), cash(a.rent)],
+            !!a && [t('frame.househunting.pl.value'), cash(a.value)],
+            !!a && [t('frame.househunting.pl.income'), cash(a.income)],
+            !!a && a.income != null && a.rent != null && [t('frame.househunting.pl.share'), `${Math.round((a.rent * 12 / a.income) * 100)}%`],
+            !!a && a.renterShare != null && [t('frame.househunting.pl.renters'), `${a.renterShare}%`],
+            !!a && a.built != null && [t('frame.househunting.pl.built'), String(a.built)],
+            !!a && a.people != null && [t('frame.househunting.pl.people'), a.people.toLocaleString()],
+            x.rent === 'key' && [t('frame.househunting.pl.fmr'), t('frame.househunting.pl.noKey')],
+            x.rent === 'failed' && [t('frame.househunting.pl.fmr'), t('frame.househunting.pl.failed')],
+            !!r && [t('frame.househunting.pl.fmr2', { year: r.year ?? '' }), cash(r.two)],
+            !!r && [t('frame.househunting.pl.fmr1'), cash(r.one)],
+          ]} />
+        );
+      })}
+      {got.length > 0 && <p class="fr-hint">{t('frame.househunting.pl.how')}</p>}
+    </>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
   views: {
@@ -104,6 +175,7 @@ export default {
   },
   tools: {
     afford: { Sheet: Afford, icon: 'cash', uses: [] },
+    compare: { Sheet: ComparePlaces, icon: 'chart-pie', uses: ['census_acs', 'hud_fmr'] },
     rights: { Sheet: Rights, icon: 'scale', uses: [] },
   },
 };

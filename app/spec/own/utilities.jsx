@@ -2,6 +2,8 @@
 // saved next to the plan you pay for), a Green Button import (your utility's usage file, read on this
 // device into monthly readings), cheaper internet (the FCC map of providers at your address, Lifeline,
 // and what each plan costs per Mbps), and help paying a bill (LIHEAP, weatherization, your state's pages).
+// December 19 (late): Check my water, the community water systems serving one of your places and their
+// EPA violations in the last ten years (relay/src/open-data.js, /api/svc/water).
 
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
@@ -14,7 +16,7 @@ import { ISSUERS } from '../../us-places.js';
 import { linksFor } from '../form-rules.js';
 import { Facts, Links, Nothing, Steps, help, source, usd } from '../Tools.jsx';
 import { greenButton } from '../tool-math.js';
-import { useOpen } from '../open-data.js';
+import { openAsk, useOpen } from '../open-data.js';
 
 /** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
 
@@ -203,11 +205,73 @@ function Solar() {
   );
 }
 
+/** @typedef {{ id: string, name: string, people: number | null, source: string | null, violations: number, healthBased: number, open: number, last: string | null, lastHealth: string | null }} WaterSystem */
+
+// The water systems serving one of your places (its town and state, from commons' places data) and their
+// EPA violations in the last ten years. Only the town and state are sent.
+function WaterCheck() {
+  useWords('utilities');
+  const places = /** @type {{ key: string, name: string, ref: string | null }[]} */ (useQuery('places.list').result.value ?? []).filter((p) => p.ref);
+  const [pick, setPick] = useState('');
+  const [where, setWhere] = useState(/** @type {{ town: string, state: string } | 'none' | 'failed' | null} */ (null));
+  const [asked, setAsked] = useState(/** @type {string | null} */ (null));
+  const got = useOpen(asked);
+  if (!places.length) return <Nothing text={t('frame.utilities.wc.first')} />;
+  const place = places.find((p) => p.key === pick) ?? places[0];
+  const check = async (/** @type {Event} */ e) => {
+    e.preventDefault();
+    setWhere(null); setAsked(null);
+    const a = await openAsk(`/api/svc/places/about?ref=${encodeURIComponent(/** @type {string} */ (place.ref))}`);
+    if (a.state !== 'ok') { setWhere('failed'); return; }
+    const town = a.body?.town; const state = a.body?.state?.code;
+    if (!town || !state || a.body?.country !== 'US') { setWhere('none'); return; }
+    setWhere({ town, state });
+    setAsked(`/api/svc/water?city=${encodeURIComponent(town)}&state=${encodeURIComponent(state)}`);
+  };
+  const systems = got?.state === 'ok' ? /** @type {WaterSystem[]} */ (got.body.systems ?? []) : null;
+  const since = got?.state === 'ok' ? String(got.body.since ?? '') : '';
+  const status = where === 'failed' || got?.state === 'failed' ? t('frame.utilities.wc.failed') : where === 'none' ? t('frame.utilities.wc.noTown')
+    : got?.state === 'loading' || (where && !got) ? t('frame.utilities.wc.looking') : systems && !systems.length && where && typeof where === 'object' ? t('frame.utilities.wc.noneFound', where) : '';
+  return (
+    <>
+      <form class="fr-toolform" onSubmit={check}>
+        <div class="fr-toolgrid">
+          <div class="fr-formfield">
+            <label class="fr-label" for="fr-wc-place">{t('frame.utilities.wc.place')}</label>
+            <select id="fr-wc-place" class="fr-input" value={place.key} onChange={(e) => setPick(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>{places.map((p) => <option key={p.key} value={p.key}>{p.name}</option>)}</select>
+          </div>
+        </div>
+        <p><button type="submit" class="fr-btn fr-btn--primary"><Icon name="droplet" />{t('frame.utilities.wc.go')}</button></p>
+      </form>
+      <p class="fr-hint" role="status">{status}</p>
+      {systems && systems.length > 0 && where && typeof where === 'object' && (
+        <>
+          <p class="fr-hint">{t('frame.utilities.wc.serving', where)}</p>
+          {systems.map((x) => (
+            <Facts key={x.id} heading={x.name} rows={[
+              x.people != null && [t('frame.utilities.wc.people'), x.people.toLocaleString()],
+              !!x.source && [t('frame.utilities.wc.source'), t(`frame.utilities.wc.src.${x.source}`)],
+              [t('frame.utilities.wc.health', { since }), x.healthBased ? t('frame.utilities.wc.nLast', { n: x.healthBased, last: x.lastHealth ?? '' }) : t('frame.utilities.wc.zero'), x.healthBased ? 'bad' : 'good'],
+              [t('frame.utilities.wc.other', { since }), String(x.violations - x.healthBased)],
+              x.open > 0 && [t('frame.utilities.wc.open'), String(x.open), 'bad'],
+              [t('frame.utilities.wc.id'), x.id],
+            ]} />
+          ))}
+          <p class="fr-hint">{t('frame.utilities.wc.what')}</p>
+        </>
+      )}
+      <Steps id="utilities.water" items={['ccr', 'ask', 'well', 'lead'].map((id) => ({ id, text: t(`frame.utilities.wc.s.${id}`) }))} />
+      <p class="fr-hint">{t('frame.utilities.wc.how')}</p>
+    </>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
   tools: {
     speed: { Sheet: Speed, icon: 'gauge', uses: ['mlab'] },
     solar: { Sheet: Solar, icon: 'zap', uses: [] },
+    'water-check': { Sheet: WaterCheck, icon: 'droplet', uses: ['sdwis'] },
     'green-button': { Sheet: GreenButtonImport, icon: 'upload', uses: ['green_button'] },
     isp: { Sheet: Isp, icon: 'wifi', uses: ['broadband_map', 'lifeline'] },
     'bill-help': { Sheet: BillHelp, icon: 'cash', uses: ['liheap', 'weatherization', 'utility_help'] },

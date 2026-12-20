@@ -1874,6 +1874,8 @@ span.fr-map-pin { display: block; cursor: default; }
 /* Module groups (modules redesign, December 15; design round 1, C6): each group has a hue,
    always shown with its name; boxes mix it with the theme's surface so every theme reads. */
 .fr-g-career { --g: #9a5410; } .fr-g-education { --g: #7d6608; } .fr-g-entertainment { --g: #2a5bb0; } .fr-g-finances { --g: #a03267; } .fr-g-food { --g: #b4441c; } .fr-g-government { --g: #566b1f; } .fr-g-health { --g: #a2372b; } .fr-g-local { --g: #11706c; } .fr-g-personal { --g: #8a5a33; } .fr-g-nature { --g: #24753a; } .fr-g-technology { --g: #2f6f8f; }
+/* The life areas added with the in-depth design (December 19), each its own hue at the same strength as the rest. */
+.fr-g-core { --g: #5f6b7a; } .fr-g-business { --g: #4a48b5; } .fr-g-family { --g: #7b3fa8; } .fr-g-hobbies { --g: #9b2f8f; } .fr-g-home { --g: #157a5c; } .fr-g-legal { --g: #6d4c41; } .fr-g-safety { --g: #b3261e; } .fr-g-social { --g: #c2185b; }
 .fr-g-library { --g: var(--muted); }
 .fr-modgroup { margin-top: 6px; }
 .fr-group--mod { justify-content: flex-start; padding: 8px 10px 4px; }

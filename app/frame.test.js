@@ -14322,6 +14322,78 @@ test('In-depth tools (December 19): open-data tools check a mover, estimate sola
   assert.deepEqual(errors.filter((e) => !/503/.test(e)), []);
 });
 
+test('In-depth tools (December 19): pack for a trip from the closet, onto the trip\'s packing list', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/wardrobe');
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'Trips', k: 'trip:beach', v: { Name: 'Beach week', Status: 'Booked', StartDate: '2099-07-10', EndDate: '2099-07-12', CreatedAt: now } },
+    { o: 'put', t: 'Belongings', k: 'cl:1', v: { Name: 'Linen shirt', Category: 'Clothing', ClothingType: 'Top', Seasons: '["Summer"]', CreatedAt: now } },
+    { o: 'put', t: 'Belongings', k: 'cl:2', v: { Name: 'Wool sweater', Category: 'Clothing', ClothingType: 'Top', Seasons: '["Winter"]', CreatedAt: now } },
+    { o: 'put', t: 'Belongings', k: 'cl:3', v: { Name: 'Shorts', Category: 'Clothing', ClothingType: 'Bottom', Seasons: '["Summer"]', CreatedAt: now } },
+  ]);
+  await page.locator('.fr-spectools__btn', { hasText: 'Pack for a trip' }).click();
+  const pack = page.getByRole('dialog', { name: 'Pack for a trip' });
+  await pack.getByText('3 days in Summer', { exact: false }).waitFor();
+  await pack.getByText('Linen shirt').waitFor();
+  assert.equal(await pack.getByText('Wool sweater').count(), 0);
+  await pack.getByRole('button', { name: /^Add \d+ to the trip’s packing list$/ }).click();
+  await page.getByText('to the packing list for Beach week', { exact: false }).waitFor();
+  await pack.getByRole('button', { name: 'Already on the packing list' }).waitFor();
+  const rows = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('travel.packing'));
+  const names = (/** @type {any[]} */ (rows.result ?? rows)).map((r) => r.Name);
+  assert.ok(names.includes('Linen shirt') && names.includes('Shorts'), names.join(' | '));
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): public records check the water serving a place, its flood zone, fair market rent and Census figures, sending only the town, a rounded point or the ZIP code', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/utilities');
+  const base = page.url().replace(/\/utilities.*$/, '');
+  const json = (/** @type {any} */ body, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
+  const asked = /** @type {string[]} */ ([]);
+  await page.route('**/api/svc/places/about?**', (r) => r.fulfill(json({ ref: 'locality:gn1', zip: '12345', town: 'Sampleton', state: { code: 'NY', name: 'New York' }, country: 'US', districts: [], holidays: [] })));
+  await page.route('**/api/svc/rent?**', (r) => { assert.match(r.request().url(), /\/api\/svc\/rent\?zip=12345$/); return r.fulfill(json({ rent: { area: 'Sampleton, NY', byZip: true, year: '2026', studio: 1010, one: 1120, two: 1330, three: 1740, four: 2050 } })); });
+  await page.route('**/api/svc/area?**', (r) => { assert.match(r.request().url(), /\/api\/svc\/area\?zip=12345$/); return r.fulfill(json({ area: { zip: '12345', people: 23456, rent: 1250, value: 310000, income: 60000, built: 1972, renterShare: 41, years: '2020-2024' } })); });
+  await page.route('**/api/svc/water?**', (r) => { asked.push(r.request().url()); return r.fulfill(json({ systems: [{ id: 'NY0000001', name: 'SAMPLETON WATER DEPT', people: 12000, source: 'surface', violations: 3, healthBased: 1, open: 1, last: '2026-02-01', lastHealth: '2025-07-01' }], since: '2016' })); });
+  await page.route('**/api/svc/flood?**', (r) => { asked.push(r.request().url()); return r.fulfill(json({ flood: { zone: 'AE', subtype: null, highRisk: true, baseFloodFeet: 9 } })); });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'SavedPlaces', k: 'place:home', v: { Name: 'Home', Latitude: 40.71234, Longitude: -74.00567, PlaceKey: 'locality:gn1', CreatedAt: Date.now() } },
+  ]);
+
+  await page.locator('.fr-spectools__btn', { hasText: 'Check my water' }).click();
+  const water = page.getByRole('dialog', { name: 'Check my water' });
+  await water.getByRole('button', { name: 'Check the water' }).click();
+  await water.getByRole('heading', { name: 'SAMPLETON WATER DEPT' }).waitFor();
+  await water.getByText('1 (latest 2025-07-01)').waitFor();
+  await water.getByText('Surface water (rivers, lakes or reservoirs)').waitFor();
+  assert.match(asked[0], /\/api\/svc\/water\?city=Sampleton&state=NY$/);
+  await water.getByRole('button', { name: 'Close' }).click();
+
+  await page.goto(`${base}/homes`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Look up this address' }).click();
+  const facts = page.getByRole('dialog', { name: 'Look up this address' });
+  await facts.getByText('Only a rounded point (about 100 yards) and the ZIP code are sent', { exact: false }).first().waitFor();
+  await facts.getByRole('button', { name: 'Look it up' }).click();
+  await facts.getByText('Yes (a Special Flood Hazard Area)').waitFor();
+  await facts.getByText('9 feet').waitFor();
+  assert.match(asked[1], /\/api\/svc\/flood\?lat=40\.712&lon=-74\.006$/);
+  assert.equal(await facts.getByRole('link', { name: 'FEMA Flood Map Service Center' }).getAttribute('href'), 'https://msc.fema.gov/portal/search');
+  await facts.getByRole('heading', { name: 'Fair market rent, Sampleton, NY (2026)' }).waitFor();
+  await facts.getByText('$1,330').waitFor();
+  await facts.getByText('HUD sets these for ZIP code 12345 itself.', { exact: false }).waitFor();
+  await facts.getByRole('button', { name: 'Close' }).click();
+
+  // House hunting > Compare places: the ZIP code's Census figures and HUD's fair market rent.
+  await page.goto(`${base}/househunting`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Compare places' }).click();
+  const cmp = page.getByRole('dialog', { name: 'Compare places' });
+  await cmp.getByRole('button', { name: 'Compare' }).click();
+  await cmp.getByRole('heading', { name: 'Home (ZIP 12345)' }).waitFor();
+  await cmp.getByText('$310,000').waitFor();
+  await cmp.getByText('25%').waitFor(); // $1,250 x 12 / $60,000
+  await cmp.getByText('$1,330').waitFor();
+  assert.deepEqual(errors, []);
+});
+
 test('In-depth tools (December 19): on-device tools point out contract clauses, compare listings by the month and sum up a year', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/contracts');
   const base = page.url().replace(/\/contracts.*$/, '');

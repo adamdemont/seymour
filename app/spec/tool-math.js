@@ -313,3 +313,30 @@ export function saferLink(typed) {
   const by = /^\s*mc\b|^\s*mc[-\s]?\d/i.test(String(typed)) ? 'MC_MX' : 'USDOT';
   return `https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&query_type=queryCarrierSnapshot&query_param=${by}&query_string=${digits}`;
 }
+
+/**
+ * Clothes for a trip (Wardrobe > Pack for a trip): the trip's days and season (by the month it starts, as
+ * seasons fall in the United States), and from the closet the items for that season (or any season) of
+ * each kind, as many as the trip needs: a top a day and a bottom for every two days up to a week (then
+ * laundry), sleepwear, a second pair of shoes, a jacket outside summer, and workout clothes if you have any.
+ * @param {any[]} closet @param {string} start @param {string | null} end
+ */
+export function packFor(closet, start, end) {
+  const a = new Date(`${start.slice(0, 10)}T12:00:00Z`);
+  const b = new Date(`${String(end ?? start).slice(0, 10)}T12:00:00Z`);
+  const days = Math.max(1, Math.round((b.getTime() - a.getTime()) / 86_400_000) + 1);
+  const month = a.getUTCMonth();
+  const season = month <= 1 || month === 11 ? 'Winter' : month <= 4 ? 'Spring' : month <= 7 ? 'Summer' : 'Fall';
+  const fits = (/** @type {any} */ c) => { const s = String(c.Seasons ?? ''); return !s || s.split(/[,;|\n]/).map((x) => x.replace(/[[\]"]/g, '').trim()).includes(season); };
+  const week = Math.min(days, 7);
+  const want = /** @type {[string, number][]} */ ([
+    ['Top', week], ['Bottom', Math.ceil(week / 2)], ['Sleepwear', 1], ['Shoes', days > 2 ? 2 : 1],
+    ...(/** @type {[string, number][]} */ (season === 'Summer' ? [] : [['Outerwear', 1]])),
+  ]);
+  if (closet.some((c) => c.ClothingType === 'Activewear')) want.push(['Activewear', Math.min(2, Math.ceil(days / 3))]);
+  const lines = want.map(([type, count]) => {
+    const items = closet.filter((c) => c.ClothingType === type && fits(c)).sort((x, y) => String(y.LastWornDate ?? '').localeCompare(String(x.LastWornDate ?? ''))).slice(0, count);
+    return { type, count, items };
+  });
+  return { days, season, lines };
+}

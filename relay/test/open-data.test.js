@@ -4,7 +4,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
-import { trimCarrier, trimFires, trimKev, trimSolar, openRequest } from '../src/open-data.js';
+import { trimArea, trimCarrier, trimFires, trimFlood, trimKev, trimRent, trimSolar, trimWater, countyOfZip, waterSystemsOf, openRequest } from '../src/open-data.js';
 
 const O = 'https://seymourfeeds.com';
 const KEYS = { FMCSA_WEBKEY: 'fm-key', NREL_API_KEY: 'nr-key', NASA_FIRMS_MAP_KEY: 'fi-key', NPS_API_KEY: 'np-key' };
@@ -25,7 +25,7 @@ test('a keyed service says it isn\'t set up until its key is added, and /api/con
   assert.equal((await r.json()).error, 'not_set_up');
   assert.deepEqual(seen, []);
   const config = await (await worker.fetch(new Request(`${O}/api/config`), { ...base, NPS_API_KEY: 'x' }, { waitUntil() {} })).json();
-  assert.deepEqual(config.open, { movers: { ready: false }, solar: { ready: false }, fires: { ready: false }, parks: { ready: true }, kev: { ready: true } });
+  assert.deepEqual(config.open, { movers: { ready: false }, solar: { ready: false }, fires: { ready: false }, parks: { ready: true }, kev: { ready: true }, flood: { ready: true }, water: { ready: true }, area: { ready: false }, rent: { ready: false } });
   assert.doesNotMatch(JSON.stringify(config), /np-key|"x"/);
 });
 
@@ -67,4 +67,85 @@ test('solar, fires, parks and KEV ask only what they need and keep only what too
   ] }, 'sample router');
   assert.deepEqual(kev.map((v) => [v.cve, v.ransomware]), [['CVE-2026-0001', true]]);
   assert.equal(trimCarrier({}), null);
+});
+
+test('the flood zone at a point comes from FEMA\'s map at about 100 yards, in FEMA\'s words, with no key', async () => {
+  reply = () => Response.json({ features: [{ attributes: { FLD_ZONE: 'AE', ZONE_SUBTY: null, SFHA_TF: 'T', STATIC_BFE: 9, DFIRM_ID: '12071C' } }] });
+  const r = await ask('/api/svc/flood?lat=26.64012&lon=-81.87055', base);
+  assert.equal(r.status, 200);
+  const body = await r.json();
+  assert.deepEqual(body.flood, { zone: 'AE', subtype: null, highRisk: true, baseFloodFeet: 9 });
+  assert.match(seen[0], /^https:\/\/hazards\.fema\.gov\/arcgis\/rest\/services\/public\/NFHL\/MapServer\/28\/query\?geometry=-81\.871,26\.64&/);
+  assert.equal(trimFlood({ features: [] }), null);
+  assert.equal(trimFlood({ error: { code: 500 } }), undefined);
+  assert.deepEqual(trimFlood({ features: [{ attributes: { FLD_ZONE: 'X', ZONE_SUBTY: 'AREA OF MINIMAL FLOOD HAZARD', SFHA_TF: 'F', STATIC_BFE: -9999 } }] }),
+    { zone: 'X', subtype: 'AREA OF MINIMAL FLOOD HAZARD', highRisk: false, baseFloodFeet: null });
+  assert.equal((await ask('/api/svc/flood?lat=north&lon=1', base)).status, 400);
+});
+
+test('a town\'s water systems come from EPA with ten years of violations, and no one\'s name', async () => {
+  const year = new Date().getUTCFullYear();
+  reply = (url) => {
+    if (url.includes('geographic_area')) return Response.json([
+      { pwsid: 'XX0000001', pws_type_code: 'CWS', pws_activity_code: 'A' }, { pwsid: 'XX0000002', pws_type_code: 'TNCWS', pws_activity_code: 'A' },
+      { pwsid: 'XX0000003', pws_type_code: 'CWS', pws_activity_code: 'I' }, { pwsid: 'XX0000001', pws_type_code: 'CWS', pws_activity_code: 'A' },
+    ]);
+    if (url.includes('water_system')) return Response.json([{ pwsid: 'XX0000001', pws_name: 'SAMPLE CITY WATER', population_served_count: 5000, primary_source_code: 'SW', admin_name: 'PAT SAMPLE', phone_number: '555-0100' }]);
+    return Response.json([
+      { compl_per_begin_date: `${year - 1}-03-01 00:00:00`, is_health_based_ind: 'Y', compliance_status_code: 'R' },
+      { compl_per_begin_date: `${year}-01-01 00:00:00`, is_health_based_ind: 'N', compliance_status_code: 'O' },
+      { compl_per_begin_date: `${year - 20}-01-01 00:00:00`, is_health_based_ind: 'Y', compliance_status_code: 'R' },
+    ]);
+  };
+  const r = await ask('/api/svc/water?city=Sample%20City&state=xx', base);
+  assert.equal(r.status, 200);
+  const body = await r.json();
+  assert.deepEqual(body.systems, [{ id: 'XX0000001', name: 'SAMPLE CITY WATER', people: 5000, source: 'surface', violations: 2, healthBased: 1, open: 1, last: `${year}-01-01`, lastHealth: `${year - 1}-03-01` }]);
+  assert.equal(body.since, String(year - 10));
+  assert.doesNotMatch(JSON.stringify(body), /PAT SAMPLE|555-0100/);
+  assert.match(seen[0], /sdwis\.geographic_area\/city_served\/equals\/SAMPLE%20CITY\/and\/state_served\/equals\/XX\//);
+  assert.deepEqual(waterSystemsOf([{ pwsid: 'bad id', pws_type_code: 'CWS', pws_activity_code: 'A' }]), []);
+  assert.equal(trimWater([], [], '2000'), null);
+  assert.equal((await ask('/api/svc/water?city=x&state=Florida', base)).status, 400);
+});
+
+test('a ZIP code area\'s figures come from the Census with its key, and fair market rents from HUD with its token', async () => {
+  const env = { ...base, CENSUS_API_KEY: ' ce-key\n', HUD_API_TOKEN: 'hud-token' };
+  assert.equal((await ask('/api/svc/area?zip=12345', base)).status, 503);
+  reply = () => Response.json([
+    ['B01003_001E', 'B25064_001E', 'B25077_001E', 'B19013_001E', 'B25035_001E', 'B25003_001E', 'B25003_003E', 'zip code tabulation area'],
+    ['20000', '1500', '350000', '72000', '1988', '8000', '3000', '12345'],
+  ]);
+  const r = await ask('/api/svc/area?zip=12345', env);
+  assert.equal(r.status, 200);
+  assert.deepEqual((await r.json()).area, { zip: '12345', people: 20000, rent: 1500, value: 350000, income: 72000, built: 1988, homes: 8000, rented: 3000, renterShare: 38, years: '2020-2024' });
+  assert.match(seen[0], /^https:\/\/api\.census\.gov\/data\/2024\/acs\/acs5\?get=B01003_001E,.*&for=zip%20code%20tabulation%20area:12345&key=ce-key$/);
+  // The Census marks a figure it can't give with a large negative number.
+  assert.equal(trimArea([['B25064_001E'], ['-666666666']])?.rent, null);
+  assert.equal(trimArea([]), null);
+  reply = () => new Response(null, { status: 204 });
+  assert.deepEqual((await (await ask('/api/svc/area?zip=00000', env)).json()).area, null);
+  assert.equal((await ask('/api/svc/area?zip=1234', env)).status, 400);
+
+  /** @type {any[]} */ const auth = [];
+  globalThis.fetch = /** @type {any} */ (async (/** @type {any} */ url, /** @type {any} */ init) => {
+    seen.push(String(url)); auth.push(init?.headers?.authorization);
+    if (String(url).includes('/usps?')) return Response.json({ data: { results: [{ geoid: '99001', res_ratio: 0.2 }, { geoid: '99003', res_ratio: 0.8 }] } });
+    return Response.json({ data: { metro_name: 'Sample City, XX MSA', smallarea_status: '1', basicdata: [
+      { zip_code: 'MSA level', Efficiency: 1000, 'One-Bedroom': 1100, 'Two-Bedroom': 1300, 'Three-Bedroom': 1700, 'Four-Bedroom': 2000, year: '2026' },
+      { zip_code: '12345', Efficiency: 1050, 'One-Bedroom': 1150, 'Two-Bedroom': 1400, 'Three-Bedroom': 1800, 'Four-Bedroom': 2100, year: '2026' },
+    ] } });
+  });
+  seen = [];
+  const h = await ask('/api/svc/rent?zip=12345', env);
+  assert.equal(h.status, 200);
+  const hb = await h.json();
+  assert.deepEqual(hb.rent, { area: 'Sample City, XX MSA', byZip: true, year: '2026', studio: 1050, one: 1150, two: 1400, three: 1800, four: 2100 });
+  assert.equal(hb.county, '99003');
+  assert.deepEqual(seen, ['https://www.huduser.gov/hudapi/public/usps?type=2&query=12345', 'https://www.huduser.gov/hudapi/public/fmr/data/9900399999']);
+  assert.deepEqual(auth, ['Bearer hud-token', 'Bearer hud-token']);
+  assert.doesNotMatch(JSON.stringify(hb), /hud-token/);
+  assert.equal(countyOfZip({ data: { results: [] } }), null);
+  assert.deepEqual(trimRent({ data: { county_name: 'Sample County, XX', basicdata: { Efficiency: '700.0', 'One-Bedroom': '800.0', 'Two-Bedroom': '1000.0', 'Three-Bedroom': '1300.0', 'Four-Bedroom': '1500.0', year: '2026' } } }, '12345'),
+    { area: 'Sample County, XX', byZip: false, year: '2026', studio: 700, one: 800, two: 1000, three: 1300, four: 1500 });
 });
