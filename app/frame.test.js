@@ -6678,11 +6678,11 @@ test('Switching a module off (December 16): from its menu in the panel, Feeds go
   await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
   await page.waitForSelector('.fr-panel a[data-section="events"]');
   assert.equal(await events.isChecked(), true);
-  // Tasks off: the phone's bottom bar is the spine's, so it stays as it is.
+  // Tasks off: it leaves the phone's bottom bar (layout pass, December 20: Tasks is in the bar), the spine stays.
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Tasks"))').getByRole('switch').uncheck();
   await page.setViewportSize({ width: 400, height: 800 });
   await page.waitForSelector('.fr-tabbar');
-  assert.deepEqual(await page.locator('.fr-tabbar a span:not(.fr-count)').allInnerTexts(), ['Today', 'Inbox', 'Tasks', 'What changed', 'More']);
+  assert.deepEqual(await page.locator('.fr-tabbar a > span:not(.fr-count)').allInnerTexts(), ['Today', 'Inbox', 'What changed', 'More']);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -13730,7 +13730,10 @@ test('Demo mode (December 20): every tab of every module has sample rows, nothin
   assert.match(String(await banner.textContent()), /Demo mode.*made-up sample data/);
   assert.ok(/** @type {any[]} */ (await lib('spec.crafts.projects')).length > 0);
   assert.equal(new URL(page.url()).pathname, '/home');
-  // Every screen in the panel, every one of its tabs: rows, never an empty state.
+  // Every screen in the panel, every one of its tabs: rows, never an empty state. The demo library has its own
+  // settings, so its groups start folded (layout pass, December 20): open them all.
+  await page.evaluate((groups) => /** @type {any} */ (window).seymour.setPref('panel.folds', Object.fromEntries(groups.map((g) => [`group:${g}`, false]))), [...MOD_GROUPS]);
+  await page.waitForSelector('.fr-panel a[data-section="digitallife"]');
   const ids = await page.locator('.fr-panel a[data-section]').evaluateAll((as) => [...new Set(as.map((a) => String(a.getAttribute('data-section'))))]);
   assert.ok(ids.length > 100, `screens in the panel: ${ids.length}`);
   /** @type {string[]} */ const empty = [];
