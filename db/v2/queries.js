@@ -4562,6 +4562,18 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // Parenting > Growth chart: a child's saved weights, heights and head sizes (HealthMeasurements
+  // naming them; head size is an Other row named "Head circumference"), newest first.
+  'parenting.growth': {
+    sql: `SELECT m.Key AS key, m.MeasurementType AS type, m.Value AS value, m.Unit AS unit, m.MeasuredAt AS at
+      FROM HealthMeasurements m JOIN People p ON p.ID = m.PersonID
+      WHERE p.Key = ?1 AND m.TrashedAt IS NULL
+        AND (m.MeasurementType IN ('Weight', 'Height') OR (m.MeasurementType = 'Other' AND m.Name = 'Head circumference'))
+      ORDER BY m.MeasuredAt DESC LIMIT 600`,
+    tables: ['HealthMeasurements', 'People'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
   'lists.all': {
     sql: `SELECT l.Key AS key, l.Name AS name, l.Description AS about, l.ListType AS type, l.IsOrdered AS ordered, l.CreatedAt AS createdAt,
         (SELECT count(*) FROM ListItems i WHERE i.ListID = l.ID) AS n, (SELECT count(*) FROM ListItems i WHERE i.ListID = l.ID AND i.IsChecked = 1) AS done
