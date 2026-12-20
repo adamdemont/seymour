@@ -21,6 +21,8 @@ done, then here.
   numbers and emails open the right keyboard on a phone, and a website typed as
   "example.com" gets its https:// added. New rows start in US dollars, your time zone and
   today's date where that's what you'd pick.
+- **Find my zone** in Garden now asks Seymour's own places data instead of an outside site,
+  so only Seymour sees the ZIP code you type.
 - Your library starts fresh with this update (format 51), as with earlier ones.
 
 ## One home for every list (December 20, 2026)

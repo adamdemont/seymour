@@ -1,13 +1,14 @@
-// A ZIP code's USDA plant hardiness zone (Garden, December 16), from phzmapi.org: the USDA's
-// 2023 Plant Hardiness Zone Map (made with Oregon State University's PRISM Climate Group) as one
-// small file per ZIP code, open to any site, no key. Asked from this device only when you press
+// A ZIP code's USDA plant hardiness zone (Garden, December 16): the USDA's 2023 Plant Hardiness
+// Zone Map (made with Oregon State University's PRISM Climate Group), from commons' places data
+// through Seymour's own relay since December 20 (it was phzmapi.org). Asked only when you press
 // Find my zone; only the ZIP code goes.
 
-/** The zone in phzmapi.org's answer, or null (exported for its tests). @param {any} body */
+/** The zone in the relay's answer about a ZIP code, or null (exported for its tests). @param {any} body */
 export function zoneFrom(body) {
-  const zone = typeof body?.zone === 'string' && /^\d{1,2}[ab]$/.test(body.zone) ? body.zone : null;
+  const h = body?.hardiness;
+  const zone = typeof h?.zone === 'string' && /^\d{1,2}[ab]$/.test(h.zone) ? h.zone : null;
   if (!zone) return null;
-  const range = typeof body.temperature_range === 'string' && /^-?\d{1,3} to -?\d{1,3}$/.test(body.temperature_range) ? body.temperature_range : null;
+  const range = typeof h.rangeF === 'string' && /^-?\d{1,3} to -?\d{1,3}$/.test(h.rangeF) ? h.rangeF : null;
   return { zone, range };
 }
 
@@ -18,9 +19,12 @@ export function zoneFrom(body) {
  */
 export async function findZone(zip, signal, detail) {
   if (!/^\d{5}$/.test(zip)) return [];
-  const r = await fetch(`https://phzmapi.org/${zip}.json`, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
-  if (r.status === 404) return [];
-  if (!r.ok) throw new Error(`phzmapi.org answered ${r.status}`);
-  const z = zoneFrom(await r.json().catch(() => null));
+  const { openAsk } = await import('./spec/open-data.js');
+  const a = await openAsk(`/api/svc/places/about?ref=${encodeURIComponent(`postal:US-${zip}`)}`, signal);
+  if (a.state !== 'ok') {
+    if (signal.aborted) return [];
+    throw new Error("The places data didn't answer");
+  }
+  const z = zoneFrom(a.body);
   return z ? [{ id: zip, name: z.zone, detail: detail(z.range), values: { HardinessZone: z.zone } }] : [];
 }

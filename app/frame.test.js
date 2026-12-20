@@ -5283,9 +5283,9 @@ test('Garden (December 16): a plant makes its species and garden, care done move
   await page.locator('.fr-records__card', { hasText: 'Back bed' }).filter({ hasText: '1 growing' }).waitFor();
   // Its zone from a ZIP code: only the ZIP code goes.
   /** @type {string[]} */ const zips = [];
-  await page.route(/^https:\/\/phzmapi\.org\//, (r) => {
-    zips.push(new URL(r.request().url()).pathname);
-    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ zone: '10b', temperature_range: '35 to 40', coordinates: { lat: '26.6', lon: '-81.9' } }) });
+  await page.route('**/api/svc/places/about?**', (r) => {
+    zips.push(String(new URL(r.request().url()).searchParams.get('ref')));
+    return r.fulfill({ status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: 'postal:US-33901', zip: '33901', country: 'US', hardiness: { zone: '10b', rangeF: '35 to 40' }, electricUtilities: [], districts: [], holidays: [] }) });
   });
   await page.locator('.fr-records__card', { hasText: 'Back bed' }).getByRole('button', { name: 'Change' }).click();
   form = page.getByRole('dialog', { name: /^Change/ });
@@ -5297,7 +5297,7 @@ test('Garden (December 16): a plant makes its species and garden, care done move
   assert.equal(await form.getByLabel(/^Hardiness zone/).inputValue(), '10b');
   await form.getByRole('button', { name: 'Save' }).click();
   await page.locator('.fr-records__card', { hasText: 'Back bed' }).filter({ hasText: 'Zone 10b' }).waitFor();
-  assert.deepEqual(zips, ['/33901.json']);
+  assert.deepEqual(zips, ['postal:US-33901']);
   assert.deepEqual(errors, []);
 });
 

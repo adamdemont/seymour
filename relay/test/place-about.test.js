@@ -72,3 +72,13 @@ test('the relay asks with only the place key, then its ZIP, and refuses anything
   assert.deepEqual(seen.filter((s) => s.body).map((s) => s.body.refs), [['locality:gn1'], ['99999']]);
   assert.equal((await ask('/api/svc/places/about?ref=1600%20Main%20St')).status, 400);
 });
+
+test('a ZIP brings its hardiness zone and its electric utilities with their rates (December 20)', () => {
+  const z = { ...zip, place: { Code: '99999', HardinessZone: '10a', HardinessRangeF: '30 to 35' }, electricUtilities: [{ eiaId: 1, name: 'Sample Power and Light', ownership: 'Investor Owned', serviceType: 'Bundled', residentialRate: 0.1412, commercialRate: 0.1, industrialRate: 0.08, rateYear: 2023 }, { name: '' }] };
+  const a = aboutOf(town, z, null, [], Date.UTC(2026, 11, 20));
+  assert.deepEqual(a.hardiness, { zone: '10a', rangeF: '30 to 35' });
+  assert.deepEqual(a.electricUtilities, [{ eiaId: 1, name: 'Sample Power and Light', ownership: 'Investor Owned', residentialRate: 0.1412, rateYear: 2023 }]);
+  const none = aboutOf(town, { ...zip, place: { Code: '99999', HardinessZone: 'tropical' } }, null, [], Date.now());
+  assert.equal(none.hardiness, null, 'only a real zone');
+  assert.deepEqual(none.electricUtilities, []);
+});
