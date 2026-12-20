@@ -1,16 +1,20 @@
 // Safety > Preparedness' own code (expert pass, December 19): the household plan on one page to
 // print (with the emergency card's medicines, allergies, doctors, insurance last four and pets), what
 // to grab when you have to leave, a kit list sized for your household from Ready.gov's basics
-// (added to your Kits tab), and help after a declared disaster.
+// (added to your Kits tab), help after a declared disaster, and what to plan for where you live: the
+// disasters FEMA has declared in your county (OpenFEMA, asked from the device with only the county's
+// name and state).
 
 import { useState } from 'preact/hooks';
+import { declarationsUrl, hazardHistory } from '@core/hazard-history.js';
 import { t } from '@core/catalog.js';
 import { library, useQuery } from '../../library.js';
+import { placeFacts } from '../open-data.js';
 import { addRecord } from '@db/v2/records.js';
 import { say } from '../../toast.jsx';
 import { Icon } from '../../Icon.jsx';
 import { useWords } from '../../words.js';
-import { Letter, Links, Nothing, Steps, help } from '../Tools.jsx';
+import { Facts, Letter, Links, Nothing, Steps, help, source } from '../Tools.jsx';
 import { useCard } from './household.jsx';
 
 /** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
@@ -104,6 +108,60 @@ function DisasterHelp() {
   );
 }
 
+/** When (Dec 2024) in the reader's words. @param {string} day YYYY-MM-DD */
+const monthOf = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString([], { year: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/** What to plan for at one of your places: the kinds of disaster FEMA has declared in its county. */
+function Hazards() {
+  useWords('preparedness');
+  const places = /** @type {{ key: string, name: string, ref: string | null }[]} */ (useQuery('places.list').result.value ?? []).filter((p) => p.ref);
+  const [pick, setPick] = useState('');
+  const [got, setGot] = useState(/** @type {{ state: 'loading' | 'failed' | 'noCounty' } | { state: 'ok', county: string, h: ReturnType<typeof hazardHistory> } | null} */ (null));
+  if (!places.length) return <Nothing text={t('frame.preparedness.hz.first')} />;
+  const place = places.find((p) => p.key === pick) ?? places[0];
+  const look = async (/** @type {Event} */ e) => {
+    e.preventDefault();
+    setGot({ state: 'loading' });
+    const f = await placeFacts(/** @type {string} */ (place.ref)).catch(() => null);
+    const url = f?.state && f.county ? declarationsUrl(f.state, f.county) : null;
+    if (!f || !url) { setGot({ state: f ? 'noCounty' : 'failed' }); return; }
+    try {
+      const r = await fetch(url, { credentials: 'omit', headers: { accept: 'application/json' } });
+      if (!r.ok) throw new Error(String(r.status));
+      const d = await r.json();
+      setGot({ state: 'ok', county: `${f.county}, ${f.state}`, h: hazardHistory(d?.DisasterDeclarationsSummaries ?? []) });
+    } catch {
+      setGot({ state: 'failed' });
+    }
+  };
+  const h = got?.state === 'ok' ? got.h : null;
+  return (
+    <>
+      <form class="fr-toolform" onSubmit={look}>
+        <div class="fr-toolgrid">
+          <div class="fr-formfield">
+            <label class="fr-label" for="fr-hz-place">{t('frame.preparedness.hz.place')}</label>
+            <select id="fr-hz-place" class="fr-input" value={place.key} onChange={(e) => { setPick(/** @type {HTMLSelectElement} */ (e.currentTarget).value); setGot(null); }}>{places.map((p) => <option key={p.key} value={p.key}>{p.name}</option>)}</select>
+          </div>
+        </div>
+        <p><button type="submit" class="fr-btn fr-btn--primary" disabled={got?.state === 'loading'}><Icon name="shield" />{t('frame.preparedness.hz.go')}</button></p>
+      </form>
+      <p class="fr-hint" role="status">{got && got.state !== 'ok' ? t(`frame.preparedness.hz.${got.state}`) : ''}</p>
+      {got?.state === 'ok' && h && !h.total && <Nothing text={t('frame.preparedness.hz.none', { county: got.county })} />}
+      {got?.state === 'ok' && h && h.total > 0 && (
+        <>
+          <Facts heading={t('frame.preparedness.hz.h', { county: got.county })} rows={[
+            [t('frame.preparedness.hz.total', { since: h.since ?? '' }), h.total],
+            ...h.kinds.slice(0, 10).map((k) => /** @type {[string, string]} */ ([k.type, t('frame.preparedness.hz.kind', { n: k.n, when: monthOf(k.last), title: k.title || k.type })])),
+          ]} />
+          <p class="fr-hint">{t('frame.preparedness.hz.how', { n: h.statewide })}</p>
+        </>
+      )}
+      <Links items={[{ href: 'https://www.ready.gov/be-informed', text: t('frame.preparedness.hz.ready'), note: t('frame.preparedness.hz.readyNote') }, source('openfema')]} />
+    </>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
   tools: {
@@ -111,5 +169,6 @@ export default {
     grab: { Sheet: Grab, icon: 'file-check', uses: [] },
     kit: { Sheet: Kit, icon: 'box', uses: ['ready_gov'] },
     'disaster-help': { Sheet: DisasterHelp, icon: 'shield', uses: ['fema_disaster'] },
+    hazards: { Sheet: Hazards, icon: 'alert', uses: ['openfema', 'ready_gov_guides'] },
   },
 };

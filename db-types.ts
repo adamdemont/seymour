@@ -5362,6 +5362,7 @@ export interface PetsRow {
   Name: string;
   /** Options: Dog, Cat, Bird, Fish, Rabbit, Reptile, Horse, Small mammal, Other. */
   Species: string;
+  /** As written; AnimalBreeds has dog and cat names to pick from. */
   Breed: string | null;
   /** Options: Male, Female, Unknown. */
   Sex: string | null;
@@ -7531,7 +7532,7 @@ export interface VehicleMakesRow {
   Key: string;
   /** Links to Organizations. The manufacturer. */
   OrganizationID: number | null;
-  /** e.g. Toyota. */
+  /** e.g. Toyota. The standard list uses NHTSA's spelling (TOYOTA). */
   Name: string;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -7550,7 +7551,7 @@ export interface VehicleModelsRow {
   VehicleMakeID: number;
   /** e.g. Camry. */
   Name: string;
-  /** Options: Car, SUV, Truck, Van, Motorcycle, RV, Boat, Trailer, ATV, Other. */
+  /** Options: Car, SUV, Truck, Van, MPV, Motorcycle, RV, Boat, Trailer, ATV, Other. MPV is NHTSA's multipurpose passenger vehicle class (SUVs, minivans, crossovers), used by the standard list. */
   VehicleType: string;
   FirstYear: number | null;
   LastYear: number | null;

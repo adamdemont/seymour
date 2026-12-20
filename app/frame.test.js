@@ -973,8 +973,8 @@ test('Settings: the prototype\'s nine groups, every old address landing in its g
   const { page, context, errors } = await open('/settings');
   await page.waitForSelector('.fr-snav__item');
   assert.deepEqual(await entries(page, '.fr-snav__item'), ['Appearance', 'Sync and devices', 'App lock and privacy', 'Notifications', 'Your places', 'Modules', 'Your data', 'Help and tips', 'About Seymour']);
-  assert.equal(await page.locator('.fr-themes__pick').count(), 13);
-  await page.locator('.fr-themes__pick[data-value="forest"]').click();
+  assert.equal(await page.locator('.fr-tgrid .fr-tcard[role="radio"]').count(), 13);
+  await page.locator('.fr-tgrid .fr-tcard[data-value="forest"]').click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'forest');
   await page.goto(served.origin + '/settings/io', { waitUntil: 'networkidle' });
   assert.equal(await page.locator('.fr-snav__item[aria-current="page"]').innerText(), 'Your data');
@@ -1773,9 +1773,9 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   assert.equal(new URL(page.url()).pathname, '/settings/appearance');
   // As the device is set (dark, in these tests; Playwright's Firefox doesn't pass that on).
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), await page.evaluate(() => (matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'daylight')));
-  await page.locator(`.fr-themes__pick[data-value="${'light'}"]`).click();
+  await page.locator(`.fr-tgrid .fr-tcard[data-value="${'light'}"]`).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
-  assert.match(await page.locator('.fr-setrow', { hasText: 'Theme' }).innerText(), /This device/);
+  assert.match(await page.locator('.fr-setrow:has(#setting-appearance-theme-label)').innerText(), /This device/);
   await page.waitForSelector('.fr-panel [data-section="feeds"] .fr-count');
   await page.locator('#setting-panel-showCounts').uncheck();
   await page.waitForFunction(() => !document.querySelector('.fr-panel .fr-count'));
@@ -3202,12 +3202,12 @@ test('How Seymour looks: Paper and Sepia, a larger text size, more contrast, les
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   const root = (/** @type {string} */ name) => page.evaluate((n) => document.documentElement.dataset[n] ?? null, name);
-  await page.locator(`.fr-themes__pick[data-value="${'sepia'}"]`).click();
+  await page.locator(`.fr-tgrid .fr-tcard[data-value="${'sepia'}"]`).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'sepia');
   // The phone's bar above the page takes the theme's background.
   assert.equal(await page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content')), await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()));
-  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(230, 220, 200)');
-  await page.locator(`.fr-themes__pick[data-value="${'paper'}"]`).click();
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(233, 221, 196)');
+  await page.locator(`.fr-tgrid .fr-tcard[data-value="${'paper'}"]`).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'paper');
   // Seymour's own words larger; the body's size follows.
   await page.selectOption('#setting-appearance-textSize', 'large');
@@ -3228,7 +3228,7 @@ test('How Seymour looks: Paper and Sepia, a larger text size, more contrast, les
   await page.locator('#setting-reading-justify').check();
   await page.evaluate((k) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, seed.keys.a1);
   await page.waitForSelector('article.fr-reader[data-theme="sepia"]');
-  assert.equal(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('article.fr-reader'))).backgroundColor), 'rgb(230, 220, 200)');
+  assert.equal(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('article.fr-reader'))).backgroundColor), 'rgb(233, 221, 196)');
   assert.equal(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('.fr-reader__text'))).textAlign), 'justify');
   assert.equal(await root('theme'), 'paper', 'the app around it keeps its own');
   // Kept on this device: still so after the page opens again.
@@ -3324,13 +3324,13 @@ test('Settings\' housekeeping: history cleared by kind with Undo (searches, how 
   await row('Recent searches').locator('.fr-setrow__help', { hasText: 'None kept on this device.' }).waitFor();
   // Recent changes: a theme changed, then put back from Advanced.
   await page.goto(served.origin + '/settings/appearance', { waitUntil: 'networkidle' });
-  await page.locator(`.fr-themes__pick[data-value="${'light'}"]`).click();
+  await page.locator(`.fr-tgrid .fr-tcard[data-value="${'light'}"]`).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
   await context.route('**/api/health', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));
   await page.evaluate(() => { history.pushState(null, '', '/settings/advanced'); dispatchEvent(new PopStateEvent('popstate')); });
   const change = page.locator('.fr-history li', { hasText: 'Theme' });
   await change.waitFor();
-  assert.match(await change.innerText(), /From Your device’s to Daylight/);
+  assert.match(await change.innerText(), /From Match my device to Daylight/);
   await change.locator('button', { hasText: 'Undo' }).click();
   await page.waitForSelector('.fr-toast:has-text("Put Theme back")');
   // Back to the device's own (dark in Chromium's tests; Playwright's Firefox says light, the same as Light).
@@ -3377,8 +3377,8 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
       assert.deepEqual(r.violations.flatMap((/** @type {any} */ x) => x.nodes.slice(0, 4).map((/** @type {any} */ n) => `${theme} ${accentName} ${path}: ${n.target.join(' ')}: ${n.any?.[0]?.message ?? ''}`)), []);
     }
   }
-  // Green again takes the attribute away.
-  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('appearance.accent', 'green'));
+  // The theme's own again takes the attribute away.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('appearance.accent', 'theme'));
   await page.waitForFunction(() => document.documentElement.dataset.accent === undefined);
   // Density: the rows of a table sit closer, then further apart.
   await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
@@ -3446,21 +3446,21 @@ test('Fields stay one line tall in every form (Sports\' Follow a team was a colu
 
 test('Make your own theme: start from a theme, pick colors that fall short and see them made readable, a live preview, a theme code, then Use this theme', { skip: skip || ENGINE !== 'chromium', timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/settings/appearance', { bypassCSP: true });
-  await page.locator('button', { hasText: 'Make your own theme' }).click();
+  await page.locator('.fr-tcard--make').click();
   const maker = page.locator('dialog.fr-tmaker[open]');
   await maker.waitFor();
   await page.selectOption('#tm-from', 'paper');
-  await page.waitForFunction(() => /** @type {HTMLInputElement} */ (document.querySelector('#tm-canvas')).value === '#f1efe9');
+  await page.waitForFunction(() => /** @type {HTMLInputElement} */ (document.querySelector('#tm-canvas')).value === '#f7f4ed');
   // Pale text on a pale ground: moved until it reads, and listed.
   await page.fill('#tm-ink', '#c8c8c8');
   await maker.locator('.fr-tmaker__accent[aria-label="Teal"]').click();
   await maker.locator('.fr-tmaker__check', { hasText: 'Text: #c8c8c8 became' }).waitFor();
-  assert.match(await maker.locator('.fr-tmaker__check').innerText(), /All 66 color pairs are easy to read/);
+  assert.match(await maker.locator('.fr-tmaker__check').innerText(), /All 272 color pairs are easy to read/);
   // The preview takes the colors and the corners at once; the page doesn't, yet.
   await maker.locator('.fr-seg [role="radio"]', { hasText: 'Square' }).click();
   const preview = maker.locator('.fr-tpreview');
   assert.equal(await preview.evaluate((e) => getComputedStyle(e).getPropertyValue('--accent').trim()), '#0f7470');
-  assert.equal(await preview.evaluate((e) => getComputedStyle(e).borderTopLeftRadius), '3px');
+  assert.equal(await preview.evaluate((e) => getComputedStyle(e).borderTopLeftRadius), '4px');
   assert.notEqual(await page.evaluate(() => document.documentElement.dataset.theme), 'custom');
   if (!(await page.evaluate(() => Boolean(/** @type {any} */ (window).axe)))) await page.addScriptTag({ content: AXE });
   const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog.fr-tmaker'), { runOnly: ['color-contrast', 'label', 'button-name', 'aria-allowed-attr', 'nested-interactive'] }));
@@ -3478,14 +3478,57 @@ test('Make your own theme: start from a theme, pick colors that fall short and s
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'custom' && document.documentElement.dataset.corners === 'square');
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()), '#19141f');
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'dark');
-  await page.locator('.fr-themes__pick[data-value="custom"][aria-checked="true"]').waitFor();
+  await page.locator('.fr-tgrid .fr-tcard[data-value^="saved:"][aria-checked="true"]').waitFor();
   assert.equal(await page.locator('#setting-appearance-accent').count(), 0, 'your theme has its own accent');
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'custom');
   // A built-in theme again takes your colors off the page; Your theme stays to pick.
-  await page.locator('.fr-themes__pick[data-value="light"]').click();
+  await page.locator('.fr-tgrid .fr-tcard[data-value="light"]').click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight' && !document.documentElement.style.getPropertyValue('--canvas'));
-  await page.locator('.fr-themes__pick[data-value="custom"]').waitFor();
+  await page.locator('.fr-tgrid .fr-tcard[data-value^="saved:"]').waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Theme switcher (December 20): Shift+T opens it beside the page, pointing previews a theme, Escape goes back, choosing keeps it; every theme passes the color checks with its own fonts', { skip: skip || ENGINE !== 'chromium', timeout: 240_000 }, async () => {
+  const { page, context, errors } = await open('/home', { bypassCSP: true });
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  const was = await page.evaluate(() => document.documentElement.dataset.theme);
+  await page.locator('main').click({ position: { x: 5, y: 5 } }).catch(() => {});
+  await page.keyboard.press('Shift+T');
+  const sheet = page.locator('dialog.fr-tswitch[open]');
+  await sheet.waitFor();
+  // No backdrop: the page is the preview.
+  assert.equal(await page.evaluate(() => document.querySelector('dialog.fr-tswitch')?.matches(':modal')), false);
+  await sheet.locator('.fr-tcard[data-value="graphite"]').hover();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'graphite');
+  assert.match(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-ui')), /Space Grotesk/);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction((w) => document.documentElement.dataset.theme === w && !document.querySelector('dialog.fr-tswitch[open]'), was);
+  // Choosing keeps it, and the side panel's button opens it again.
+  await page.locator('.fr-panel__foot button[aria-label="Change theme"]').click();
+  await sheet.locator('.fr-tcard[data-value="paper"]').click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'paper');
+  await sheet.locator('button', { hasText: 'Done' }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'paper' && !document.querySelector('dialog.fr-tswitch[open]'));
+  // Go anywhere: "Theme: Sepia".
+  await page.keyboard.press('Control+k');
+  await page.locator('dialog.fr-go[open] input').fill('theme: sepia');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'sepia');
+  // Every theme: its own fonts and corners, and the color checks pass on Today and Settings.
+  for (const th of ['light', 'paper', 'sepia', 'meadow', 'sky', 'dark', 'night', 'forest', 'graphite', 'dusk', 'contrast', 'contrastDark']) {
+    await page.evaluate((x) => /** @type {any} */ (window).seymour.setPref('appearance.theme', x), th);
+    await page.waitForFunction(() => document.fonts.status === 'loaded');
+    for (const path of ['/home', '/settings/appearance']) {
+      await page.evaluate((x) => { history.pushState(null, '', x); dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, path);
+      await page.waitForTimeout(400);
+      if (!(await page.evaluate(() => Boolean(/** @type {any} */ (window).axe)))) await page.addScriptTag({ content: AXE });
+      await settled(page);
+      const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['color-contrast'] }));
+      assert.deepEqual(r.violations.flatMap((/** @type {any} */ x) => x.nodes.slice(0, 4).map((/** @type {any} */ n) => `${th} ${path}: ${n.target.join(' ')}: ${n.any?.[0]?.message ?? ''}`)), []);
+    }
+  }
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -12965,7 +13008,7 @@ test('Devices: the other device listed with Last seen; Copy to my other devices 
   const was = await second.page.evaluate(() => document.documentElement.dataset.theme);
   const [pick, then] = was === 'midnight' ? ['Light', 'daylight'] : ['Dark', 'midnight'];
   await first.page.goto(`${served.origin}/settings/appearance`);
-  await first.page.locator(`.fr-themes__pick[data-value="${pick.toLowerCase()}"]`).click();
+  await first.page.locator(`.fr-tgrid .fr-tcard[data-value="${pick.toLowerCase()}"]`).click();
   await until(first.page, (v) => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any} */ r) => JSON.stringify(r).includes(v)), pick.toLowerCase());
   await first.page.goto(`${served.origin}/settings/sync`);
   await until(first.page, async (v) => document.documentElement.dataset.theme === v, then);
@@ -14642,6 +14685,35 @@ test('In-depth tools (December 19): Files keeps photographed pages as one PDF an
   assert.deepEqual(errors, []);
 });
 
+test('In-depth tools (December 19): Files reads the words on photographed pages on the device, suggests the date and kind, and finds the file by them', { skip, timeout: 180_000 }, async () => {
+  const { page, context, errors } = await open('/files');
+  // A page to photograph: plain words, drawn by the browser.
+  const paper = await context.newPage();
+  await paper.setViewportSize({ width: 900, height: 600 });
+  await paper.setContent('<body style="margin:40px;background:#fff;color:#000;font:32px/1.5 Arial,sans-serif"><p>Sample Clinic</p><p>Statement date: December 5, 2026</p><p>Patient: Sample Person</p><p>Total due: $40.00</p></body>');
+  const png = await paper.screenshot();
+  await paper.close();
+  await page.locator('.fr-spectools__btn', { hasText: 'Scan or add files' }).click();
+  const sc = page.getByRole('dialog', { name: 'Scan or add files' });
+  await sc.locator('input[type=file][capture]').setInputFiles({ name: 'page.png', mimeType: 'image/png', buffer: png });
+  await sc.getByText(/^Read \d+ words from the pages/).waitFor({ timeout: 120_000 });
+  assert.equal(await sc.getByLabel('Date').inputValue(), '2026-12-05');
+  assert.equal(await sc.getByLabel('Kind').inputValue(), 'Medical');
+  await sc.getByLabel('Name').fill('Clinic visit');
+  await sc.getByRole('button', { name: 'Keep it in Seymour' }).click();
+  await page.getByText('Kept 1 file in Files.').waitFor();
+  const rows = /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('spec.files.vault')));
+  assert.match(String(rows.find((r) => r.FileName === 'Clinic visit.pdf')?.Description), /Sample Clinic/);
+  await page.locator('.fr-spectools__btn', { hasText: 'Find words in your files' }).click();
+  const fd = page.getByRole('dialog', { name: 'Find words in your files' });
+  await fd.getByLabel('Words to find').fill('sample clinic');
+  await fd.getByText('1 file has those words.').waitFor();
+  await fd.getByText('Clinic visit.pdf').waitFor();
+  await fd.getByLabel('Words to find').fill('mortgage');
+  await fd.getByText('0 files have those words.').waitFor();
+  assert.deepEqual(errors, []);
+});
+
 test('In-depth tools (December 19): Belongings reads a barcode photo on the device, finds the product in Open Facts and adds it', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/belongings');
   // Open Facts answers as the test says (only the barcode's number is ever sent); this one is in the household database.
@@ -14677,6 +14749,99 @@ test('In-depth tools (December 19): Belongings reads a barcode photo on the devi
   await bc.getByText('That isn’t a store barcode number.', { exact: false }).waitFor();
   assert.equal(asked.length, n);
   assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): Habits brings in a Loop Habit Tracker CSV export with its history, once however often it comes in, and Undo takes it out', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/habits');
+  // Synthetic habits in the shape Loop's exporter writes (core/loop-io.js names its source).
+  const loop = Buffer.from(zipOf({
+    'Habits.csv': 'Position,Name,Type,Question,Description,FrequencyNumerator,FrequencyDenominator,Color,Unit,Target Type,Target Value,Archived?\n001,Stretch,YES_NO,Did you stretch today?,,1,1,#1976D2,,,,false\n002,Run,NUMERICAL,How far did you run?,,3,7,#388E3C,miles,AT_LEAST,2.0,false\n003,Old habit,YES_NO,,,1,1,#757575,,,,true\n',
+    '001 Stretch/Checkmarks.csv': 'Date,Value,Notes\n2026-12-03,YES_MANUAL,\n2026-12-02,YES_AUTO,\n2026-12-01,SKIP,sore\n2026-11-30,YES_MANUAL,\n',
+    '001 Stretch/Scores.csv': 'Date,Score\n2026-12-03,0.5000\n',
+    '002 Run/Checkmarks.csv': 'Date,Value,Notes\n2026-12-03,3200,windy\n2026-12-02,0,\n',
+    '003 Old habit/Checkmarks.csv': 'Date,Value,Notes\n2025-01-01,YES_MANUAL,\n',
+    'Checkmarks.csv': 'Date,Stretch,Run,Old habit,\n2026-12-03,YES_MANUAL,3200,NO,\n',
+  }));
+  const bringLoop = async () => {
+    await page.locator('.fr-spectools__btn', { hasText: 'Bring your habits' }).click();
+    const sh = page.getByRole('dialog', { name: 'Bring your habits' });
+    await sh.getByText('Under Database, tap Export as CSV.').waitFor();
+    await sh.getByLabel('Loop’s export (zip)').setInputFiles({ name: 'Loop Habits CSV 2026-12-04.zip', mimeType: 'application/zip', buffer: loop });
+    await sh.getByRole('button', { name: 'Bring it in' }).waitFor();
+    return sh;
+  };
+  let sh = await bringLoop();
+  assert.match(await sh.locator('.fr-toolfacts').innerText(), /Habits\s+2[\s\S]*Check-ins\s+4/);
+  await sh.getByRole('button', { name: 'Bring it in' }).click();
+  await page.getByText('Brought in 2 habits from Loop').waitFor();
+  const q = (/** @type {string} */ id) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), id);
+  let habits = /** @type {any[]} */ (await q('spec.habits.habits'));
+  const run = habits.find((h) => h.Name === 'Run');
+  assert.deepEqual([run?.Frequency, run?.TargetPerPeriod, run?.Unit, run?.HabitType], ['Weekly', 2, 'miles', 'Build']);
+  assert.ok(habits.find((h) => h.Name === 'Stretch' && h.Frequency === 'Daily' && h.StartDate === '2026-11-30'));
+  assert.ok(!habits.some((h) => h.Name === 'Old habit'), 'archived habits stay out unless asked');
+  let checks = /** @type {any[]} */ (await q('spec.habits.checkins'));
+  assert.deepEqual(checks.map((c) => `${c.HabitIDName} ${c.CheckInDate} ${c.Status} ${c.Amount}`).sort(), ['Run 2026-12-03 Done 3.2', 'Stretch 2026-11-30 Done 1', 'Stretch 2026-12-01 Skipped 0', 'Stretch 2026-12-03 Done 1']);
+  // The same export again: nothing added twice.
+  sh = await bringLoop();
+  await sh.getByText('2 of these habits are here already', { exact: false }).waitFor();
+  await sh.getByRole('button', { name: 'Bring it in' }).click();
+  await page.getByText('Brought in 2 habits from Loop').waitFor();
+  habits = /** @type {any[]} */ (await q('spec.habits.habits'));
+  checks = /** @type {any[]} */ (await q('spec.habits.checkins'));
+  assert.equal(habits.filter((h) => h.Name === 'Run' || h.Name === 'Stretch').length, 2);
+  assert.equal(checks.length, 4);
+  // Undo from Recent imports takes out the first import's rows; the second made none.
+  const recent = /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('imports.recent', { now: Date.now() })));
+  assert.equal(recent.length, 2);
+  await page.evaluate((id) => /** @type {any} */ (window).seymour.library.importUndo(id), recent.find((r) => r.what === '2 habits' && r.id === Math.min(...recent.map((x) => x.id))).id);
+  assert.equal((/** @type {any[]} */ (await q('spec.habits.checkins'))).length, 0);
+  // A zip that isn't Loop's says what to choose.
+  sh = page.getByRole('dialog', { name: 'Bring your habits' });
+  await page.locator('.fr-spectools__btn', { hasText: 'Bring your habits' }).click();
+  await sh.getByLabel('Loop’s export (zip)').setInputFiles({ name: 'other.zip', mimeType: 'application/zip', buffer: Buffer.from(zipOf({ 'notes.txt': 'hello' })) });
+  await sh.getByText('isn’t a Loop Habit Tracker CSV export', { exact: false }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): Preparedness shows what to plan for at a place from FEMA’s disaster declarations for its county, sending only the county and state', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/preparedness');
+  const json = (/** @type {any} */ body, status = 200) => ({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+  const asked = /** @type {string[]} */ ([]);
+  await page.route('**/api/svc/places/about?**', (r) => r.fulfill(json({ ref: 'locality:gn1', zip: '12345', town: 'Sampleton', county: 'Sample County', state: { code: 'NY', name: 'New York' }, country: 'US', districts: [], holidays: [] })));
+  let fema = 0;
+  await page.route(/^https:\/\/www\.fema\.gov\/api\/open\/v2\/DisasterDeclarationsSummaries\?/, (r) => {
+    asked.push(r.request().url());
+    fema += 1;
+    if (fema === 2) return r.fulfill(json({ error: 'busy' }, 503));
+    return r.fulfill(json({ DisasterDeclarationsSummaries: [
+      { disasterNumber: 4900, declarationDate: '2026-08-02T00:00:00.000Z', incidentType: 'Flood', declarationTitle: 'SEVERE STORMS AND FLOODING', designatedArea: 'Sample County' },
+      { disasterNumber: 4900, declarationDate: '2026-08-02T00:00:00.000Z', incidentType: 'Flood', declarationTitle: 'SEVERE STORMS AND FLOODING', designatedArea: 'Statewide' },
+      { disasterNumber: 4700, declarationDate: '2023-03-01T00:00:00.000Z', incidentType: 'Flood', declarationTitle: 'SAMPLE RIVER FLOODING', designatedArea: 'Sample County' },
+      { disasterNumber: 3500, declarationDate: '2011-01-10T00:00:00.000Z', incidentType: 'Snowstorm', declarationTitle: 'SEVERE WINTER STORM', designatedArea: 'Statewide' },
+    ] }));
+  });
+  await page.locator('.fr-spectools__btn', { hasText: 'What to plan for here' }).click();
+  const hz = page.getByRole('dialog', { name: 'What to plan for here' });
+  await hz.getByText('Add a place in My places', { exact: false }).waitFor();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'SavedPlaces', k: 'place:home', v: { Name: 'Home', Latitude: 40.71234, Longitude: -74.00567, PlaceKey: 'locality:gn1', CreatedAt: Date.now() } },
+  ]);
+  await hz.getByRole('button', { name: 'Show what happens here' }).click();
+  await hz.getByRole('heading', { name: 'Disasters declared in Sample County, NY' }).waitFor();
+  await hz.getByText('2 times, last Aug 2026 (Severe Storms and Flooding)').waitFor();
+  await hz.getByText('1 time, last Jan 2011 (Severe Winter Storm)').waitFor();
+  assert.equal(await hz.locator('.fr-toolfacts dd').first().innerText(), '3');
+  const sent = new URL(asked[0]);
+  assert.equal(sent.searchParams.get('$filter'), "state eq 'NY' and (designatedArea eq 'Sample County' or designatedArea eq 'Statewide')");
+  assert.ok(!asked[0].includes('Sampleton') && !asked[0].includes('40.7'), 'only the county and state go out');
+  // FEMA busy: said plainly, and asking again works.
+  await hz.getByRole('button', { name: 'Show what happens here' }).click();
+  await hz.getByText('Couldn’t reach FEMA’s records just now.', { exact: false }).waitFor();
+  await hz.getByRole('button', { name: 'Show what happens here' }).click();
+  await hz.getByRole('heading', { name: 'Disasters declared in Sample County, NY' }).waitFor();
+  await hz.getByRole('link', { name: 'Ready.gov: how to prepare for each kind' }).waitFor();
+  assert.deepEqual(errors.filter((e) => !/status of 503/.test(e)), [], 'only the busy answer the test sent');
 });
 
 test('In-depth tools (December 19): on-device tools point out contract clauses, compare listings by the month and sum up a year', { skip, timeout: 120_000 }, async () => {

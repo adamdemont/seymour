@@ -42,6 +42,7 @@ export const OWN_FILES = {
   immigration: () => import('./own/immigration.jsx'),
   transit: () => import('./own/transit.jsx'),
   outdoors: () => import('./own/outdoors.jsx'),
+  habits: () => import('./own/habits.jsx'),
   memories: () => import('./own/memories.jsx'),
   preparedness: () => import('./own/preparedness.jsx'),
   alerts: () => import('./own/alerts.jsx'),

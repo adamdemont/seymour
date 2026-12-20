@@ -90,7 +90,7 @@ export default {
   "frame.preparedness.tool.grab": "Grab and go papers",
   "frame.preparedness.tool.grab.about": "Which documents to take (from Legal > Documents and Core > Files) and a reminder to keep copies in the encrypted backup.",
   "frame.preparedness.tool.hazards": "What to plan for here",
-  "frame.preparedness.tool.hazards.about": "The hazards for your county (floods, tornadoes, winter storms, earthquakes, wildfire) from FEMA's National Risk Index, with Ready.gov steps for each.",
+  "frame.preparedness.tool.hazards.about": "The disasters FEMA has declared in your county since the 1950s (hurricanes, floods, storms, fires, winter weather), how often and when last, with Ready.gov's guide for each.",
   "frame.preparedness.tool.disaster-help": "Disaster help",
   "frame.preparedness.tool.disaster-help.about": "When a disaster is declared where you live: FEMA, SBA loans, disaster SNAP and unemployment, in one checklist.",
   "frame.preparedness.tool.kit": "Build my kit",

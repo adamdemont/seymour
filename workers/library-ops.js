@@ -2308,7 +2308,7 @@ export function syncError(e) {
 }
 
 /** The tables an import's Undo takes rows out of: those with a Trash. */
-const IMPORT_LEDGER = ['Feeds', 'Posts', 'Tasks', 'Projects', 'JournalEntries', 'Highlights', 'Tags', 'Categories', 'People', 'SavedViews', 'MutedWords'];
+const IMPORT_LEDGER = ['Feeds', 'Posts', 'Tasks', 'Projects', 'JournalEntries', 'Highlights', 'Tags', 'Categories', 'People', 'SavedViews', 'MutedWords', 'Habits', 'HabitCheckIns'];
 /** Those whose Trash says what a row went with (db/v2/store.js trash). */
 const TRASHED_WITH_TABLES = new Set(['Categories', 'Feeds', 'Posts', 'Tasks']);
 /** How long Recent imports keeps an import, and its Undo. */

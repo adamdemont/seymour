@@ -15,6 +15,7 @@ export const BINDINGS = /** @type {Binding[]} */ ([
   { id: 'add', scope: 'everywhere', key: 'a', words: 'frame.keys.add' },
   { id: 'refresh', scope: 'everywhere', key: 'r', words: 'frame.keys.refresh' },
   { id: 'help', scope: 'everywhere', key: '?', words: 'frame.keys.help' },
+  { id: 'theme', scope: 'everywhere', key: 'T', words: 'frame.keys.theme' },
   { id: 'list.next', scope: 'lists', key: 'j', words: 'frame.keys.list.next' },
   { id: 'list.prev', scope: 'lists', key: 'k', words: 'frame.keys.list.prev' },
   { id: 'list.open', scope: 'lists', key: 'o', words: 'frame.keys.list.open' },

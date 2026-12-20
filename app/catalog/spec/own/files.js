@@ -45,4 +45,12 @@ export default {
   'frame.files.keepSet': 'Keeping “{name}” until {date}.',
   'frame.files.sub': 'The documents vault: every scan, receipt, record, policy and photo attached anywhere in Seymour, with where the original is and how long to keep it.',
   'frame.files.empty.vault.text': 'Every file in one place with its kind, date and what it’s attached to. Photograph pages to make a PDF, or add any file.',
+  'frame.files.sc.reading': 'Reading the words on page {n} of {of}…',
+  'frame.files.sc.read': { one: 'Read 1 word from the pages; it’s kept with the file so you can find it.', other: 'Read {n} words from the pages; they’re kept with the file so you can find it.' },
+  'frame.files.sc.unread': 'Couldn’t read the words this time; the pages are still kept as a PDF.',
+  'frame.files.tool.find.about': 'Search the names of your files and the words read from your scans, on this device.',
+  'frame.files.fd.words': 'Words to find',
+  'frame.files.fd.count': { one: '1 file has those words.', other: '{n} files have those words.' },
+  'frame.files.fd.found': 'Files with those words',
+  'frame.files.fd.how': 'Searches file names and the words Seymour read from pages you photographed. The search happens on this device.',
 };
