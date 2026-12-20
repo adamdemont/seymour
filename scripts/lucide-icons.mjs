@@ -10,9 +10,11 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SPEC_MODULES } from '../app/spec/index.js';
 
 /** Seymour's name for each icon: Lucide's name. */
-export const WANT = /** @type {Record<string, string>} */ ({
+const NAMED = /** @type {Record<string, string>} */ ({
   // Actions
   edit: 'pencil', undo: 'undo-2', restart: 'rotate-ccw', refresh: 'refresh-cw', cancel: 'circle-x', stop: 'ban', done: 'circle-check',
   save: 'save', copy: 'copy', share: 'share-2', download: 'download', upload: 'upload', archive: 'archive', move: 'grip-vertical',
@@ -53,6 +55,21 @@ export const WANT = /** @type {Record<string, string>} */ ({
   gavel: 'gavel', institution: 'building-complex', scroll: 'scroll-text', attractions: 'ferris-wheel', monitor: 'monitor', 'app-window': 'app-window',
   library: 'library', laugh: 'face-grinning', clapperboard: 'clapperboard', bath: 'bath', sparkles: 'sparkles', fungi: 'umbrella', castle: 'castle',
   'mic-vocal': 'mic-vocal', theater: 'theater', handshake: 'heart-handshake', mountain: 'mountain', cpu: 'cpu', database: 'database',
+});
+
+/**
+ * Every icon Seymour draws: the named ones above, plus each in-depth module's own icon, which the
+ * design names by its Lucide name (app/spec/index.js; Icon draws it for the module's section).
+ */
+/** The design's names that Lucide 1 renamed. */
+const RENAMED = /** @type {Record<string, string>} */ ({
+  'building-2': 'building', accessibility: 'person-wheelchair', 'file-signature': 'file-pen-line', 'badge-alert': 'badge-exclamation-point',
+});
+/** Seymour's own drawings (app/Icon.jsx), which a module's icon uses when it shares the name. */
+const OWN = new Set([...readFileSync(fileURLToPath(new URL('../app/Icon.jsx', import.meta.url)), 'utf8').matchAll(/^ {2}'?([a-z][a-z0-9-]*)'?: /gm)].map((m) => m[1]));
+export const WANT = /** @type {Record<string, string>} */ ({
+  ...NAMED,
+  ...Object.fromEntries(SPEC_MODULES.map((m) => m.icon).filter((n) => !(n in NAMED) && !OWN.has(n)).map((n) => [n, RENAMED[n] ?? n])),
 });
 
 /** The module's text. @param {Record<string, [string, Record<string, string>][]>} nodes @param {string} license */

@@ -4,6 +4,7 @@
 
 import { h } from 'preact';
 import { LUCIDE } from './icons-lucide.js';
+import { SPEC_MODULES } from './spec/index.js';
 
 /** @type {Record<string, import('preact').JSX.Element>} */
 const PATHS = {
@@ -99,10 +100,13 @@ const PATHS = {
 /** Sections drawn with a Lucide icon: the section's name, and the icon's (records modules, December 16). */
 export const SECTION_ICONS = /** @type {Record<string, string>} */ ({ systems: 'monitor-cog', apps: 'app-window', sources: 'rss', microbes: 'microscope', fungi: 'fungi', flora: 'flower', fauna: 'bird', attractions: 'attractions', heritage: 'history', locals: 'handshake', regulations: 'scale', theater: 'theater', television: 'tv', standup: 'laugh', radio: 'radio', movies: 'clapperboard', knowledge: 'library', elections: 'vote', laws: 'scroll', institutions: 'institution', mental: 'brain', hygiene: 'sparkles', dental: 'smile', beverages: 'cup-soda', snacks: 'cookie', sides: 'salad', nutrition: 'pie', liabilities: 'scale', income: 'hand-coins', freestuff: 'gift', credit: 'gauge', goals: 'goal', restaurants: 'utensils', investments: 'trend', insurance: 'shield', network: 'users', feeds: 'newspaper', sports: 'trophy', places: 'pin', follow: 'plus', flights: 'plane', trips: 'luggage', music: 'music', games: 'game', books: 'book-open', notebook: 'notebook', gifts: 'gift', websites: 'globe', devices: 'laptop', taxes: 'taxes', budget: 'wallet', meals: 'apple', groceries: 'basket', recipes: 'chef-hat', fitness: 'dumbbell', medical: 'heart-pulse', garden: 'sprout', collections: 'collections', pets: 'paw' });
 
+/** Each in-depth module's icon, by its section's name (December 19: they showed none in the panel). */
+const SPEC_ICONS = /** @type {Record<string, string>} */ (Object.fromEntries(SPEC_MODULES.map((m) => [m.sid, m.icon])));
+
 /** @param {{ name: string, class?: string }} props */
 export function Icon({ name, class: cls = '' }) {
-  const own = PATHS[name] ?? PATHS[SECTION_ICONS[name] ?? ""];
-  const lucide = LUCIDE[name] ?? LUCIDE[SECTION_ICONS[name] ?? ''];
+  const own = PATHS[name] ?? PATHS[SECTION_ICONS[name] ?? ""] ?? PATHS[SPEC_ICONS[name] ?? ''];
+  const lucide = LUCIDE[name] ?? LUCIDE[SECTION_ICONS[name] ?? ''] ?? LUCIDE[SPEC_ICONS[name] ?? ''];
   return (
     <svg class={`fr-icon ${cls}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
       {own ?? (lucide ?? []).map(([tag, attrs], i) => h(tag, { key: i, ...attrs }))}

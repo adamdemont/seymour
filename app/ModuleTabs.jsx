@@ -39,7 +39,7 @@ export function ModuleTabs({ base, module, tabs, current, label, view, about = t
       {tabs.map((x, i) => (
         <a key={x.id} class={`fr-modtabs__tab ${current === x.id ? 'is-on' : ''}`} href={href(x.to ?? (i === 0 ? base : `${base}/${encodeURIComponent(x.id)}`))}
           aria-current={current === x.id ? 'page' : undefined} {...(x.extra ?? {})}>
-          {x.label}{x.n != null && <span class="fr-modtabs__n fr-num">{x.n}</span>}
+          {x.label}{x.n ? <span class="fr-modtabs__n fr-num">{x.n}</span> : null}
         </a>
       ))}
       {folded.map((m) => <a key={m.id} class="fr-modtabs__tab" href={href(`/${m.section}`)}>{t(`frame.section.${m.section}`)}</a>)}
