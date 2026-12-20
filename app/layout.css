@@ -42,3 +42,6 @@
 .fr-modules__jump a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--rule); border-radius: var(--radius-md); color: var(--ink); text-decoration: none; font-size: 0.85rem; min-height: 32px; }
 .fr-modules__jump a:hover { border-color: var(--g); }
 .fr-modules__jump .fr-icon { width: 16px; height: 16px; color: var(--g); }
+
+/* More has its own Find anything button above the list. */
+.fr-more .fr-list > .fr-row:has(> .fr-find) { display: none; }

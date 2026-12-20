@@ -278,6 +278,12 @@ function SectionsTab() {
   // Going into a module whose group you folded opens the group, so the panel shows where you are.
   const here = groupHere();
   useEffect(() => { if (here && pref('panel.folds')?.[`group:${here}`] === true) setFold(`group:${here}`, false); }, [here]);
+  // ...and keeps the module you're in in sight, as the group opens below the fold.
+  const path = route.value.path;
+  useEffect(() => {
+    const at = setTimeout(() => document.querySelector('.fr-panel .fr-modgroup:not(.fr-recent) a[aria-current]')?.scrollIntoView({ block: 'nearest' }), 60);
+    return () => clearTimeout(at);
+  }, [path]);
   return (
     <div class="fr-list">
       <FindButton />
