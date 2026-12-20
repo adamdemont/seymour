@@ -11,7 +11,7 @@ export default {
   'frame.resume.tab.skills': 'Skills',
   'frame.resume.tab.achievements': 'Achievements',
   'frame.resume.tab.certifications': 'Certifications',
-  'frame.resume.tab.titles': 'Titles',
+  'frame.resume.tab.titles': 'Titles held',
   'frame.resume.tab.resumes': 'Résumés',
   'frame.resume.tab.letters': 'Cover letters',
   'frame.resume.add.experience': 'Add a job',

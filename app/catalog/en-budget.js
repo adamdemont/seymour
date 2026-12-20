@@ -140,7 +140,7 @@ export default {
   'frame.budget.imp.said': { zero: 'Nothing new in that file: {same} already here.', one: 'Imported 1 transaction ({sorted} sorted by payee).', other: 'Imported {n} transactions ({sorted} sorted by payee).' },
   // Income and Credit (Round 2, December 16)
   'frame.budget.tab.income': 'Income',
-  'frame.budget.tab.credit': 'Credit',
+  'frame.budget.tab.credit': 'Cards and loans',
   'frame.budget.empty.income.title': 'No income yet',
   'frame.budget.empty.income.text': 'Money that comes in shows here by where it came from.',
   'frame.budget.empty.credit.title': 'No cards or loans yet',
