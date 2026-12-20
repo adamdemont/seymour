@@ -2,6 +2,7 @@
 // with {holes} or plural forms (core/catalog.js). Keep every sentence plain and short.
 
 import SPEC_SECTIONS from './spec/en-sections.js';
+import DEMO from './en-demo.js';
 
 /** @type {Record<string, import('../../core/catalog.js').Entry>} */
 export default {
@@ -3517,4 +3518,5 @@ export default {
   'frame.clash.keptDone': 'Kept as is',
   // The in-depth design's modules and groups (app/catalog/spec/en-sections.js, written by scripts/spec-app.mjs).
   ...SPEC_SECTIONS,
+  ...DEMO,
 };

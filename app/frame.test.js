@@ -13585,6 +13585,54 @@ test('Usage counts: no switch until the relay takes them; then off until turned 
   await again.context.close();
 });
 
+// Demo mode (Adam, December 20; docs/demo.md): turned on, Seymour opens a separate demo library and
+// fills it from the modules as the app has them, so every tab of every module shows rows with nothing
+// written for it by hand: the builder leaves no tab empty, no screen in the panel shows an empty state
+// on any of its tabs, the banner says it's the demo, and nothing is fetched from anywhere. Leaving it
+// reopens the person's own library, untouched.
+test('Demo mode (December 20): every tab of every module has sample rows, nothing fetched, and leaving it opens your own library', { skip, timeout: 900_000 }, async () => {
+  const { page, outside, errors } = await open('/home');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  // The person's own library first: none of the demo's rows in it.
+  assert.equal(/** @type {any[]} */ (await lib('spec.crafts.projects')).length, 0);
+  await page.goto(`${served.origin}/settings/help`, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Try the demo' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour?.demo?.lastFill, null, { timeout: 300_000 });
+  const fill = await page.evaluate(() => /** @type {any} */ (window).seymour.demo.lastFill);
+  assert.deepEqual(fill.missing, [], 'tabs the demo left empty');
+  assert.ok(fill.filled.length > 250, `tabs filled: ${fill.filled.length}`);
+  const banner = page.locator('.fr-demo');
+  await page.waitForFunction(() => /made-up/.test(document.querySelector('.fr-demo')?.textContent ?? ''), null, { timeout: 60_000 });
+  assert.match(String(await banner.textContent()), /Demo mode.*made-up sample data/);
+  assert.ok(/** @type {any[]} */ (await lib('spec.crafts.projects')).length > 0);
+  // Every screen in the panel, every one of its tabs: rows, never an empty state.
+  const ids = await page.locator('.fr-panel a[data-section]').evaluateAll((as) => [...new Set(as.map((a) => String(a.getAttribute('data-section'))))]);
+  assert.ok(ids.length > 100, `screens in the panel: ${ids.length}`);
+  /** @type {string[]} */ const empty = [];
+  for (const id of ids) {
+    await page.goto(`${served.origin}/${id}`, { waitUntil: 'domcontentloaded' });
+    await page.locator('.fr-screen h1').first().waitFor({ timeout: 20_000 }).catch(() => {});
+    await page.waitForTimeout(400);
+    const tabs = await page.locator('.fr-modtabs a').evaluateAll((as) => as.map((a) => /** @type {HTMLAnchorElement} */ (a).pathname));
+    for (const path of tabs.length ? tabs.filter((x) => x.startsWith(`/${id}`)) : [`/${id}`]) {
+      if (path !== `/${id}` || tabs.length) { await page.goto(`${served.origin}${path}`, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(400); }
+      // A screen can say it's empty for a moment while a big library answers: only one that stays empty counts.
+      const none = page.locator('.fr-main .fr-empty');
+      if (await none.count()) await none.first().waitFor({ state: 'detached', timeout: 10_000 }).catch(() => {});
+      if (await none.count()) empty.push(`${path}: ${await page.locator('.fr-main .fr-empty__title').first().textContent()}`);
+    }
+  }
+  assert.deepEqual(empty, [], 'screens and tabs showing an empty state in the demo');
+  assert.deepEqual(outside, [], 'the demo fetches nothing');
+  // Leaving: the person's own library, with their task, and none of the demo.
+  await page.goto(`${served.origin}/home`, { waitUntil: 'domcontentloaded' });
+  await page.locator('.fr-demo').getByRole('button', { name: 'Leave demo' }).click();
+  await page.waitForFunction(() => !document.querySelector('.fr-demo') && /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 30_000 });
+  await page.waitForFunction(async () => (await /** @type {any} */ (window).seymour.library.query('spec.crafts.projects')).length === 0, null, { timeout: 15_000 });
+  assert.deepEqual(errors.filter((e) => !/Failed to load resource/.test(e)), []);
+  await page.context().close();
+});
+
 // The Round 3 modules made by the module generator (December 17), each walked the same way from
 // the list it writes beside them (app/records/round3-walk.json, synthetic rows only): every tab
 // adds a row through its own form and shows it, Seymour keeps what was typed, the free help

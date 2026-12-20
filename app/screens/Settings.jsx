@@ -32,6 +32,7 @@ import { RequestsLog } from '../RequestsLog.jsx';
 import { SettingsHistory } from '../SettingsHistory.jsx';
 import { NotifyCard } from '../NotifyCard.jsx';
 import { GuideCard } from '../Guide.jsx';
+import { DemoCard } from '../DemoBanner.jsx';
 import { PICTURE_KEYS } from '../Help.jsx';
 import { BINDINGS, keyOf, refuse, bind, resetKeys } from '../keymap.js';
 import { say } from '../toast.jsx';
@@ -345,7 +346,7 @@ function GroupCards({ group }) {
   const card = <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />;
   return (
     <>
-      {group === 'connections' ? <><SocialAccounts /><OutsideServices /></> : group === 'advanced' ? <>{card}<DiagnosticsMount /></> : group === 'about' ? <About /> : group === 'storage' ? <><StorageCard />{card}</> : group === 'io' ? <ImportExport /> : group === 'sections' ? <><ModulesCard />{card}</> : group === 'sync' ? <><SyncSettings />{card}</> : group === 'places' ? <YourPlaces /> : group === 'data' ? <YourData /> : group === 'help' ? <>{card}<GuideCard /><HelpCard /></> : card}
+      {group === 'connections' ? <><SocialAccounts /><OutsideServices /></> : group === 'advanced' ? <>{card}<DiagnosticsMount /></> : group === 'about' ? <About /> : group === 'storage' ? <><StorageCard />{card}</> : group === 'io' ? <ImportExport /> : group === 'sections' ? <><ModulesCard />{card}</> : group === 'sync' ? <><SyncSettings />{card}</> : group === 'places' ? <YourPlaces /> : group === 'data' ? <YourData /> : group === 'help' ? <>{card}<GuideCard /><DemoCard /><HelpCard /></> : card}
       {group === 'reading' && <LinkSites />}
       {group === 'reading' && <MutedWords />}
       {group === 'keyboard' && <KeyMap />}
