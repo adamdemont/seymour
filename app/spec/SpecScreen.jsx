@@ -91,6 +91,10 @@ export function specModule(M, lists, loaded) {
         }
       }
       if (f.kind === 'long') ff.wide = true;
+      // Commons' columns the design didn't ask for, and the design's own "adv" ones: under More details.
+      if (f.adv) ff.more = true;
+      // A file is a link to where it's kept (your Drive, Dropbox or iCloud), said in its box.
+      if (f.kind === 'file') ff.placeholder = t('frame.form.ph.file');
       if (f.addOnly) ff.addOnly = true;
       if (f.kind === 'place' && f.place && table.fields[f.place]) ff.place = f.place;
       const fills = fillsFor(f, T.fields, { socOf });
@@ -132,8 +136,10 @@ export function specModule(M, lists, loaded) {
       before: T.shared || T.sets ? (v, row) => (row ? v : { ...v, ...(T.shared ? { RowTab: `${M.sid}.${T.id}` } : {}), ...(T.sets ?? {}) }) : undefined,
       // A status starts at its first option (Active, Not started, Planned); so does any other choice the form needs.
       // A yes-or-no that starts as yes is ticked.
+      // Commons' own default comes first (a lease starts Active, rent is due on the 1st).
       defaults: () => ({
-        ...Object.fromEntries(T.fields.filter((f) => f.kind === 'pick' && f.options && table.fields[f.col] && (f.req || /Status$/.test(f.col))).map((f) => [f.col, /** @type {string[]} */ (f.options)[0]])),
+        ...Object.fromEntries(T.fields.filter((f) => f.kind === 'pick' && f.options && table.fields[f.col] && (f.req || /Status$/.test(f.col))).map((f) => [f.col, f.def && f.options?.includes(f.def) ? f.def : /** @type {string[]} */ (f.options)[0]])),
+        ...Object.fromEntries(T.fields.filter((f) => f.def != null && f.kind !== 'pick' && table.fields[f.col] && !['bool', 'calc', 'ref', 'date', 'datetime'].includes(f.kind)).map((f) => [f.col, ['int', 'num', 'money', 'year', 'pct', 'rating', 'dur'].includes(f.kind) ? Number(f.def) : f.def])),
         ...Object.fromEntries(T.fields.filter((f) => f.on && table.fields[f.col]).map((f) => [f.col, 1])),
       }),
       ...mine.tab,
