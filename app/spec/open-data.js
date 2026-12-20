@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from 'preact/hooks';
 import { library } from '../library.js';
+import { priceTrend } from './tool-math.js';
 
 /** @typedef {{ state: 'loading' } | { state: 'ok', body: any } | { state: 'not_set_up' } | { state: 'failed', slow?: boolean }} Asked */
 
@@ -40,4 +41,23 @@ export async function placeFacts(ref) {
   if (a.state !== 'ok' || a.body?.country !== 'US') return null;
   const zip = /^\d{5}$/.test(String(a.body.zip ?? '')) ? String(a.body.zip) : null;
   return { zip, town: a.body.town ?? null, state: a.body.state?.code ?? null };
+}
+
+/**
+ * How home prices moved in a ZIP code (FHFA's annual ZIP code index, shipped as static files in
+ * app/public/data/hpi): null when FHFA reports none there, 'failed' when the file couldn't be read.
+ * @param {string} zip @returns {Promise<ReturnType<typeof priceTrend> | 'failed'>}
+ */
+export async function homePrices(zip) {
+  if (!/^\d{5}$/.test(zip)) return null;
+  try {
+    const r = await fetch(`/data/hpi/${zip.slice(0, 3)}.json`);
+    // A ZIP code area FHFA doesn't cover has no file, and the site answers with its page instead.
+    if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) return null;
+    const d = await r.json();
+    const v = d?.zips?.[zip];
+    return Array.isArray(v) ? priceTrend(v, Number(d.start)) : null;
+  } catch {
+    return 'failed';
+  }
 }

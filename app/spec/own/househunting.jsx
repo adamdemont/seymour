@@ -9,7 +9,7 @@ import { t } from '@core/catalog.js';
 import { useWords } from '../../words.js';
 import { useQuery } from '../../library.js';
 import { Icon } from '../../Icon.jsx';
-import { openAsk, placeFacts } from '../open-data.js';
+import { homePrices, openAsk, placeFacts } from '../open-data.js';
 import { Facts, Links, Nothing, Steps, help, usd } from '../Tools.jsx';
 import { monthlyPayment } from '../tool-math.js';
 
@@ -108,7 +108,7 @@ function ComparePlaces() {
   const places = /** @type {{ key: string, name: string, ref: string | null }[]} */ (useQuery('places.list').result.value ?? []).filter((p) => p.ref);
   const [picked, setPicked] = useState(/** @type {string[]} */ ([]));
   const [busy, setBusy] = useState(false);
-  const [got, setGot] = useState(/** @type {{ name: string, zip: string | null, area: Area | null | 'key' | 'failed', rent: Rent | null | 'key' | 'failed' }[]} */ ([]));
+  const [got, setGot] = useState(/** @type {{ name: string, zip: string | null, area: Area | null | 'key' | 'failed', rent: Rent | null | 'key' | 'failed', prices: { year: number, y1: number | null, y5: number | null, y10: number | null } | null }[]} */ ([]));
   if (!places.length) return <Nothing text={t('frame.househunting.pl.first')} />;
   const chosen = picked.length ? picked : places.slice(0, 3).map((p) => p.key);
   const toggle = (/** @type {string} */ k) => setPicked(chosen.includes(k) ? chosen.filter((x) => x !== k) : [...chosen, k].slice(-3));
@@ -117,14 +117,15 @@ function ComparePlaces() {
     setBusy(true);
     const out = await Promise.all(places.filter((p) => chosen.includes(p.key)).map(async (p) => {
       const f = await placeFacts(/** @type {string} */ (p.ref));
-      if (!f?.zip) return { name: p.name, zip: null, area: null, rent: null };
-      const [a, r] = await Promise.all([openAsk(`/api/svc/area?zip=${f.zip}`), openAsk(`/api/svc/rent?zip=${f.zip}`)]);
+      if (!f?.zip) return { name: p.name, zip: null, area: null, rent: null, prices: null };
+      const [a, r, h] = await Promise.all([openAsk(`/api/svc/area?zip=${f.zip}`), openAsk(`/api/svc/rent?zip=${f.zip}`), homePrices(f.zip)]);
       const one = (/** @type {import('../open-data.js').Asked} */ x, /** @type {string} */ k) => (x.state === 'ok' ? x.body[k] ?? null : x.state === 'not_set_up' ? 'key' : 'failed');
-      return { name: p.name, zip: f.zip, area: one(a, 'area'), rent: one(r, 'rent') };
+      return { name: p.name, zip: f.zip, area: one(a, 'area'), rent: one(r, 'rent'), prices: h === 'failed' ? null : h };
     }));
     setGot(out); setBusy(false);
   };
   const cash = (/** @type {number | null | undefined} */ n) => (n == null ? t('frame.househunting.pl.unknown') : usd(n));
+  const signed = (/** @type {number} */ n) => `${n > 0 ? '+' : ''}${n.toLocaleString(undefined, { maximumFractionDigits: 1 })}%`;
   return (
     <>
       <form class="fr-toolform" onSubmit={run}>
@@ -156,6 +157,9 @@ function ComparePlaces() {
             x.rent === 'failed' && [t('frame.househunting.pl.fmr'), t('frame.househunting.pl.failed')],
             !!r && [t('frame.househunting.pl.fmr2', { year: r.year ?? '' }), cash(r.two)],
             !!r && [t('frame.househunting.pl.fmr1'), cash(r.one)],
+            !!x.prices && x.prices.y1 != null && [t('frame.househunting.pl.hpi1', { year: String(x.prices.year) }), signed(x.prices.y1)],
+            !!x.prices && x.prices.y5 != null && [t('frame.househunting.pl.hpi5'), signed(x.prices.y5)],
+            !!x.prices && x.prices.y10 != null && [t('frame.househunting.pl.hpi10'), signed(x.prices.y10)],
           ]} />
         );
       })}

@@ -26,7 +26,7 @@ export default {
   'frame.househunting.rt.dispute': 'Dispute anything wrong in the report with the company; it must check it.',
   'frame.househunting.rt.vouchers': 'If you have a disability, you can ask for a reasonable accommodation (like an assistance animal) in writing.',
   'frame.househunting.rt.scam': 'Never pay a deposit or rent before you’ve seen the place in person and signed a lease; a landlord who can’t show it is a common scam.',
-  'frame.househunting.tool.compare.about': 'Up to three of your places side by side: each one’s ZIP code area from the Census (typical rent, home value and household income) and HUD’s fair market rent. Only the ZIP code is sent.',
+  'frame.househunting.tool.compare.about': 'Up to three of your places side by side: each one’s ZIP code area from the Census (typical rent, home value and household income) and HUD’s fair market rent and how home prices moved (FHFA). Only the ZIP code is sent.',
   'frame.househunting.pl.first': 'Add places in My places (Places) to compare them.',
   'frame.househunting.pl.pick': 'Places to compare (up to three)',
   'frame.househunting.pl.go': 'Compare',
@@ -48,5 +48,8 @@ export default {
   'frame.househunting.pl.fmr': 'Fair market rent',
   'frame.househunting.pl.fmr2': 'Fair market rent, 2 bedrooms ({year})',
   'frame.househunting.pl.fmr1': 'Fair market rent, 1 bedroom',
-  'frame.househunting.pl.how': 'Census figures are 2020-2024 American Community Survey estimates for the ZIP code area (medians, so half are above and half below). HUD’s fair market rent is what it sets for housing vouchers there, including utilities. This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.',
+  'frame.househunting.pl.hpi1': 'Home prices, the year to {year}',
+  'frame.househunting.pl.hpi5': 'Home prices over five years',
+  'frame.househunting.pl.hpi10': 'Home prices over ten years',
+  'frame.househunting.pl.how': 'Census figures are 2020-2024 American Community Survey estimates for the ZIP code area (medians, so half are above and half below). HUD’s fair market rent is what it sets for housing vouchers there, including utilities. Home prices are FHFA’s House Price Index for the ZIP code (sales and appraisals on Fannie Mae and Freddie Mac mortgages; FHFA calls the ZIP code indexes developmental). This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.',
 };
