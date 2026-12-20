@@ -11,6 +11,7 @@ import { Icon } from '../../Icon.jsx';
 import { useWords } from '../../words.js';
 import { ISSUERS } from '../../us-places.js';
 import { linksFor } from '../form-rules.js';
+import { saferLink } from '../tool-math.js';
 import { Facts, Links, Nothing, Steps, help, longDate, today } from '../Tools.jsx';
 import { useOpen } from '../open-data.js';
 
@@ -103,6 +104,11 @@ function MoverCheck() {
         <p><button type="submit" class="fr-btn fr-btn--primary" disabled={!/\d/.test(typed)}><Icon name="search" />{t('frame.moving.mc.check')}</button></p>
       </form>
       <p class="fr-hint" role="status">{got?.state === 'loading' ? t('frame.moving.mc.looking') : got?.state === 'not_set_up' ? t('frame.moving.mc.noKey') : got?.state === 'failed' ? t('frame.moving.mc.failed') : got?.state === 'ok' && !c ? t('frame.moving.mc.none') : ''}</p>
+      {asked && saferLink(asked) && got?.state !== 'loading' && (
+        // SAFER's public record needs no key, so it works before Seymour's FMCSA key is added, and shows
+        // more than the check does (insurance, inspections, safety rating).
+        <Links items={[{ href: /** @type {string} */ (saferLink(asked)), text: t('frame.moving.mc.safer'), note: t('frame.moving.mc.saferNote') }]} />
+      )}
       {c && (
         <>
           <Facts heading={c.name ?? ''} rows={[

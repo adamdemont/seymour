@@ -14274,6 +14274,16 @@ test('In-depth tools (December 19): open-data tools check a mover, estimate sola
   await mover.getByLabel('USDOT or MC number').fill('1234567');
   await mover.getByRole('button', { name: 'Check this mover' }).click();
   await mover.getByText('FMCSA doesn’t allow this company to operate.', { exact: false }).waitFor();
+  assert.equal(await mover.getByRole('link', { name: 'See this mover’s record on FMCSA’s SAFER site' }).getAttribute('href'),
+    'https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&query_type=queryCarrierSnapshot&query_param=USDOT&query_string=1234567');
+  // Before Seymour's FMCSA key is added, the SAFER link still opens the mover's record.
+  await page.unroute('**/api/svc/movers/check?**');
+  await page.route('**/api/svc/movers/check?**', (r) => r.fulfill(json({ error: 'not_set_up', error_description: 'x' }, 503)));
+  await mover.getByLabel('USDOT or MC number').fill('MC 123456');
+  await mover.getByRole('button', { name: 'Check this mover' }).click();
+  await mover.getByText('Seymour’s own check isn’t set up yet.', { exact: false }).waitFor();
+  assert.equal(await mover.getByRole('link', { name: 'See this mover’s record on FMCSA’s SAFER site' }).getAttribute('href'),
+    'https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&query_type=queryCarrierSnapshot&query_param=MC_MX&query_string=123456');
   await mover.getByRole('button', { name: 'Close' }).click();
 
   const now = Date.now();

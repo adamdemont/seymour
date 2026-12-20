@@ -298,3 +298,18 @@ export function monthlyPayment(amount, ratePct, years) {
   const r = ratePct / 100 / 12;
   return r > 0 ? (amount * r) / (1 - (1 + r) ** -n) : amount / n;
 }
+
+/**
+ * A mover's public record on FMCSA's SAFER site, by the number typed in Check a mover: "MC 123456" (or
+ * "MC-123456") opens it by MC number, anything else by USDOT number. Needs no key. The address is SAFER's
+ * own Company Snapshot search (safer.fmcsa.dot.gov/CompanySnapshot.aspx posts to query.asp, which also
+ * answers these fields in the address; checked December 19, 2026, for a USDOT and an MC number).
+ * Null when no digits were typed.
+ * @param {string} typed @returns {string | null}
+ */
+export function saferLink(typed) {
+  const digits = String(typed ?? '').replace(/\D/g, '').slice(0, 8);
+  if (!digits) return null;
+  const by = /^\s*mc\b|^\s*mc[-\s]?\d/i.test(String(typed)) ? 'MC_MX' : 'USDOT';
+  return `https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&query_type=queryCarrierSnapshot&query_param=${by}&query_string=${digits}`;
+}

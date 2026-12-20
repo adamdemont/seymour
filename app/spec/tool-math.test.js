@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { benefitAt, carrierOf, coolingOffEnds, dayTotals, freeTimes, overdue, fullAgeMonths, greenButton, parseMatch, rotated, milesBetween, refillsDue, quakesNear, clauses, monthlyPayment } from './tool-math.js';
+import { benefitAt, carrierOf, saferLink, coolingOffEnds, dayTotals, freeTimes, overdue, fullAgeMonths, greenButton, parseMatch, rotated, milesBetween, refillsDue, quakesNear, clauses, monthlyPayment } from './tool-math.js';
 
 test('employer matches as people write them', () => {
   assert.deepEqual(parseMatch('50% up to 6%'), { rate: 0.5, upTo: 6 });
@@ -130,4 +130,14 @@ test('clauses and monthlyPayment', () => {
   assert.equal(c.data.length, 1);
   assert.equal(Math.round(monthlyPayment(300000, 6, 30)), 1799);
   assert.equal(monthlyPayment(1200, 0, 1), 100);
+});
+
+test('saferLink opens a mover on FMCSA SAFER by USDOT or MC number', () => {
+  const at = 'https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&query_type=queryCarrierSnapshot&query_param=';
+  assert.equal(saferLink('1234567'), `${at}USDOT&query_string=1234567`);
+  assert.equal(saferLink('USDOT 1234567'), `${at}USDOT&query_string=1234567`);
+  assert.equal(saferLink('MC 123456'), `${at}MC_MX&query_string=123456`);
+  assert.equal(saferLink('mc-123456'), `${at}MC_MX&query_string=123456`);
+  assert.equal(saferLink('MC123456'), `${at}MC_MX&query_string=123456`);
+  assert.equal(saferLink('no number'), null);
 });
