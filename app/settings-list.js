@@ -5,6 +5,7 @@
 // Seymour adds its settings here as it's built; until then its group says so.
 
 import { SECTIONS } from './sections.js';
+import { FONT_CHOICES } from './theme-data.js';
 
 export const GROUPS = ['general', 'appearance', 'reading', 'playback', 'sections', 'notifications', 'connections', 'sync', 'storage', 'io',
   'privacy', 'keyboard', 'accessibility', 'advanced', 'about', 'places', 'data', 'help'];
@@ -57,12 +58,14 @@ export const SETTINGS = [
   { key: 'appearance.theme', group: 'appearance', kind: 'theme', fallback: 'system', device: true, options: ['system', 'light', 'paper', 'sepia', 'meadow', 'sky', 'dark', 'night', 'forest', 'graphite', 'dusk', 'contrast', 'contrastDark', 'custom'] },
   // How big Seymour's own words are, on this device (round 16; app/looks.js); the reader's size is its own (Reading).
   { key: 'appearance.textSize', group: 'appearance', kind: 'select', fallback: 'normal', device: true, options: ['small', 'normal', 'large', 'larger', 'largest'] },
-  // The interface's font, the headings' and the corners (December 20; app/looks.js), on this device, with any theme.
-  { key: 'appearance.font', group: 'appearance', kind: 'select', fallback: 'atkinson', device: true, options: ['atkinson', 'system', 'serif', 'mono'] },
-  { key: 'appearance.headings', group: 'appearance', kind: 'select', fallback: 'fraunces', device: true, options: ['fraunces', 'serif', 'system', 'same'] },
-  { key: 'appearance.corners', group: 'appearance', kind: 'seg', fallback: 'soft', device: true, options: ['square', 'soft', 'round'] },
-  // The accent (0.16.1): green, the themes' own, or another hue worked out for every theme (design/accents.py); and how close rows sit, on this device.
-  { key: 'appearance.accent', group: 'appearance', kind: 'select', fallback: 'green', options: ['green', 'blue', 'purple', 'rose', 'orange', 'teal'] },
+  // Each theme has its own fonts, corners and accent (December 20 rebuild; design/themes.py); these replace them on any theme, on this device.
+  { key: 'appearance.font', group: 'appearance', kind: 'select', fallback: 'theme', device: true, options: ['theme', ...FONT_CHOICES.ui] },
+  { key: 'appearance.headings', group: 'appearance', kind: 'select', fallback: 'theme', device: true, options: ['theme', ...FONT_CHOICES.headings, 'same'] },
+  { key: 'appearance.reading', group: 'appearance', kind: 'select', fallback: 'theme', device: true, options: ['theme', ...FONT_CHOICES.reading] },
+  { key: 'appearance.scale', group: 'appearance', kind: 'seg', fallback: 'standard', device: true, options: ['compact', 'standard', 'large'] },
+  { key: 'appearance.corners', group: 'appearance', kind: 'seg', fallback: 'theme', device: true, options: ['theme', 'square', 'soft', 'rounded', 'round'] },
+  // The accent (0.16.1): the theme's own, or a hue worked out for every theme (design/accents.py); and how close rows sit, on this device.
+  { key: 'appearance.accent', group: 'appearance', kind: 'select', fallback: 'theme', options: ['theme', 'green', 'blue', 'purple', 'rose', 'orange', 'teal'] },
   { key: 'appearance.density', group: 'appearance', kind: 'seg', fallback: 'standard', device: true, options: ['compact', 'standard', 'roomy'] },
   // Labels on icons (12.3): words beside the buttons that are only a picture, on this device.
   { key: 'appearance.iconLabels', group: 'appearance', kind: 'switch', fallback: false, device: true },

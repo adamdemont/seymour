@@ -8,8 +8,8 @@ to them is reviewed like any other.
 
 | File | What it is |
 | --- | --- |
-| [`tokens.json`](tokens.json) | The design system's tokens, exactly as the artifact holds them: 12 themes, 44 colors, 13 type styles in 4 groups, spacing, corners, the shadow and sizes, each with a note on where it's used |
-| [`themes.py`](themes.py) | The source: each theme's grounds and text colors, the accent, and the colors of the six section types (Articles, Social, Forums, Podcasts, Videos and Events) |
+| [`tokens.json`](tokens.json) | The design system's tokens, exactly as the artifact holds them: 12 themes (each with its own look), 94 colors including every group's mark, text tone and tint, the fonts and their choices, a 10-step type scale, 13 type styles, spacing, corner sets, the shadow and sizes, each with a note on where it's used |
+| [`themes.py`](themes.py) | The source: each theme's grounds and text colors, its own accent, fonts, corners and heading weight (rebuilt December 20), the fonts Seymour serves, the 19 module groups' colors, and the six section types' colors |
 | [`build_tokens.py`](build_tokens.py) | Works out every tone that has to change to stay legible, writes `tokens.json`, and fails if any pair falls short |
 | [`colorlib.py`](colorlib.py) | Contrast, OKLCH and the tone step: the nearest tone of a color's own hue that clears a floor |
 | [`accents.py`](accents.py) | The accents people can choose (blue, purple, rose, orange, teal), toned for every theme by the same rules as the green; writes `accents.json` |
@@ -29,10 +29,20 @@ to them is reviewed like any other.
   on the device, with `contrast.js`: a color that falls short keeps its hue and moves in
   lightness only as far as it must.
 
+## Each theme's look (December 20)
+
+A theme also names its interface, heading and reading fonts, its corners and heading weight
+(`LOOK` in `themes.py`). `scripts/tokens.mjs` writes them into `app/styles/tokens.css` and
+writes `app/theme-data.js` for the app; Settings can override each on any theme. Every font
+size in the app's stylesheets is a step of the type scale (`--text-2xs` to `--text-4xl`):
+`node scripts/type-scale.mjs` puts a new rem size on the scale, and a test fails on one that
+isn't. Fonts live in `app/public/fonts/` (the original three, kept offline) and
+`app/public/fonts/extra/` (fetched when used), each with its OFL license.
+
 ## Changing a color
 
 1. Change it in `themes.py`, or for a feed type its hex or hue.
-2. Run `python3 design/build_tokens.py`. It lists anything it had to move to stay legible.
+2. Run `python3 design/build_tokens.py`, then `python3 design/accents.py` and `npm run tokens`. The first lists anything it had to move to stay legible.
 3. Run `npm test`, then copy `tokens.json` to the design system artifact (or make the same
    change there), so the two stay the same.
 

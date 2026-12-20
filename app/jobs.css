@@ -4,31 +4,31 @@
 .fr-jobs__filters { display: grid; gap: 10px; }
 .fr-jobs__row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
 .fr-jobs__field { display: grid; gap: 4px; min-width: 0; }
-.fr-jobs__label { font-size: .875rem; font-weight: 600; color: var(--ink); }
+.fr-jobs__label { font-size: var(--text-md); font-weight: 600; color: var(--ink); }
 .fr-jobs__field .fr-input, .fr-jobs__field .fr-select { width: 100%; box-sizing: border-box; }
 .fr-jobs__field textarea.fr-input { border-radius: var(--radius-md); }
 .fr-jobs__remote { align-self: center; }
 .fr-jobs__list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
 .fr-jobs__job { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
 .fr-jobs__main { min-width: 0; flex: 1; }
-.fr-jobs__title { margin: 0; font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
+.fr-jobs__title { margin: 0; font-size: var(--text-lg); line-height: 1.35; overflow-wrap: anywhere; }
 .fr-jobs__title .fr-chip--static { margin-inline-start: 6px; vertical-align: 1px; }
 .fr-jobs__new { color: var(--accent-text); }
 .fr-jobs__link { flex: 1 1 260px; min-width: 0; }
 .fr-jobs__stage { flex: 0 0 auto; }
-.fr-jobs__nextline { margin: 4px 0 0; font-size: .9rem; }
+.fr-jobs__nextline { margin: 4px 0 0; font-size: var(--text-md); }
 .fr-jobs__nextline.is-late, .fr-jobs__next .is-late { color: var(--danger); }
 .fr-jobs__next ul { margin: 0; padding-inline-start: 18px; display: grid; gap: 4px; }
 .fr-jobs__more { margin-top: 8px; }
-.fr-jobs__more > summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+.fr-jobs__more > summary { cursor: pointer; color: var(--muted); font-size: var(--text-md); }
 .fr-jobs__form { display: grid; gap: 10px; margin-top: 10px; }
-.fr-jobs__history { margin: 10px 0 0; padding-inline-start: 18px; color: var(--muted); font-size: .9rem; }
+.fr-jobs__history { margin: 10px 0 0; padding-inline-start: 18px; color: var(--muted); font-size: var(--text-md); }
 .fr-jobs__mine--offer, .fr-jobs__mine--accepted { border-inline-start: 3px solid var(--accent-text); }
 .fr-jobs__mine--rejected, .fr-jobs__mine--withdrawn, .fr-jobs__mine--declined { opacity: .8; }
 @media (max-width: 599px) { .fr-jobs__job { flex-direction: column; } .fr-jobs__stage { align-self: stretch; } }
 /* Products (December 11; app/screens/Products.jsx). */
 .fr-products__img { flex: 0 0 auto; width: 72px; height: 72px; object-fit: contain; border-radius: var(--radius-md); background: #fff; }
-.fr-products__price { margin: 6px 0 2px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 1.15rem; }
+.fr-products__price { margin: 6px 0 2px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: var(--text-xl); }
 .fr-products__price .is-down { color: var(--accent-text); }
 .fr-products__price .is-up { color: var(--danger); }
 .fr-products__chart { flex: 0 0 auto; color: var(--accent-text); align-self: center; }
@@ -40,10 +40,10 @@
 .fr-jobs__watch { display: grid; gap: 8px; margin: 8px 0; }
 .fr-jobs__watch > .fr-btn { justify-self: start; }
 .fr-jobs__searches, .fr-jobs__hits { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-.fr-jobs__hits { padding-inline-start: 16px; font-size: 0.9rem; }
+.fr-jobs__hits { padding-inline-start: 16px; font-size: var(--text-md); }
 
 /* Remote job boards (Round 2): one search on five boards, above the companies you follow. */
 .fr-jobs__remoteboards { display: grid; gap: 10px; }
 .fr-jobs__remoteboards .fr-jobs__filters { padding: 0; border: 0; background: none; box-shadow: none; margin: 0; }
 .fr-jobs__go { justify-self: start; }
-.fr-jobs__section { font-size: var(--text-lg, 1.125rem); margin: 20px 0 8px; }
+.fr-jobs__section { font-size: var(--text-xl); margin: 20px 0 8px; }

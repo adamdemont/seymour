@@ -2,8 +2,8 @@
 by the same rules build_tokens.py uses for the default green: the fill as chosen when white
 labels read on it, else the nearest tone of its hue that lets them; the soft fill laid over
 the surface; the text tone of the same hue that reads on every ground. Writes
-design/accents.json, which scripts/tokens.mjs turns into CSS. Green is the default and isn't
-listed: it's the themes' own.
+design/accents.json, which scripts/tokens.mjs turns into CSS. Every theme has its own accent
+("Theme's own", the default); Green is Seymour green in any theme.
 
     python3 design/accents.py
 """
@@ -20,6 +20,7 @@ MARGIN = 0.05
 # The choices, in the order Settings lists them: a hue each, vivid enough to be a color and
 # dark enough under white in the light themes.
 ACCENTS = {
+    'green': '#267937',
     'blue': '#2560c9',
     'purple': '#7044c4',
     'rose': '#b8325f',
@@ -44,7 +45,7 @@ def fit(hexv, grounds, target, dark):
 def tones(base, t):
     _, C, H = to_oklch(base)
     surface = v('surface', t)
-    grounds = [v('canvas', t), surface, v('surface-2', t)]
+    grounds = [v('canvas', t), v('nav', t), surface, v('surface-2', t)]
     if t in HC_DARK:
         # Light fills under black labels, the fill also the link color: 7:1 on every ground.
         accent = solve(H, C, grounds + [over(base, 0.16, surface)], 7.6, dark_side=True)
@@ -59,7 +60,11 @@ def tones(base, t):
         soft = over(accent, 0.12, surface)
         return {'accent': accent, 'on-accent': '#ffffff', 'accent-text': fit(accent, grounds + [soft], 4.5, False), 'accent-soft': soft}
     accent = solve(H, C, grounds, 3.0 + MARGIN, dark_side=True)
-    soft = over(base, 0.24, surface)
+    alpha = 0.24
+    soft = over(base, alpha, surface)
+    while contrast(v('muted', t), soft) < 4.5 + MARGIN and alpha > 0.05:
+        alpha -= 0.02
+        soft = over(base, alpha, surface)
     text = solve(H, min(C, 0.15), grounds + [soft], 4.5 + MARGIN, dark_side=True)
     on = '#ffffff' if contrast('#ffffff', accent) >= 4.5 else v('canvas', t)
     return {'accent': accent, 'on-accent': on, 'accent-text': text, 'accent-soft': soft}

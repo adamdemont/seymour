@@ -4,6 +4,29 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Themes rebuilt: each its own look, switched in one tap (December 20, 2026)
+
+- **Switch themes from anywhere**: the palette button (top of the screen on a phone, the foot
+  of the side panel on a computer), Shift+T, or type "theme" in Go anywhere (Ctrl+K), such
+  as "Theme: Sepia". Point at a theme, or arrow to it, and the whole app shows in it at
+  once; choose one to keep it, or press Escape to go back. Accent and text size are there too.
+- **Every theme looks different now**: each has its own colors, accent, fonts and corners.
+  Paper is editorial (IBM Plex Sans, Newsreader headings, cranberry, sharp edges), Sky is
+  modern (Inter, blue, rounded), Meadow is friendly (Nunito, round), Sepia is bookish
+  (Literata), Graphite is technical (Space Grotesk, orange, square), Dusk is plum and rose,
+  Forest has gold, Night has indigo. Daylight and Midnight keep Seymour green.
+- **Group colors that mean something**: Finances is money green, Nature a leaf green,
+  Health light blue, Safety red, Food tomato, Education gold, and so on for all 19 groups,
+  toned for every theme so they stay readable.
+- **Fonts and a type scale**: nine more fonts served by Seymour itself (fetched only when a
+  theme uses them); one size scale for every screen; Settings can set the font, headings,
+  reading font, heading size and corners for every theme, or leave each theme its own.
+- **Make your own, and keep several**: name your theme, pick colors (now the side panel
+  too), fonts, reading font, heading size and corners; each one you make is kept in the
+  switcher's Yours row. Theme codes carry the fonts and corners as well as the colors.
+- **Still checked**: every color pair in every theme, and in yours, meets WCAG 2.2 AA (7:1
+  text in High contrast).
+
 ## Files you keep, and more tools that need no sign-up (December 20, 2026)
 
 - **Keep files in Seymour** (Core, Files, Scan or add files): photograph pages with your

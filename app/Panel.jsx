@@ -8,6 +8,8 @@ import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
+import { themeOpen } from './theme-switch.js';
+import { keyOf } from './keymap.js';
 import { TimerPill } from './TaskTimer.jsx';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from './library.js';
@@ -497,6 +499,7 @@ export function Panel() {
       <div class="fr-panel__foot">
         <StatusLine />
         <button type="button" class="fr-iconbtn" aria-label={t('frame.add.anything')} title={t('frame.add.anything')} onClick={() => { addOpen.value = {}; }}><Icon name="plus" /></button>
+        <button type="button" class="fr-iconbtn" aria-label={t('frame.go.theme')} title={t('frame.go.themeKey', { key: keyOf('theme') })} aria-expanded={themeOpen.value} onClick={() => { themeOpen.value = !themeOpen.value; }}><Icon name="palette" /></button>
         <button type="button" class="fr-iconbtn fr-help" aria-label={t('frame.help.title')} title={t('frame.help.title')} onClick={() => { helpOpen.value = true; }}><span aria-hidden="true">?</span></button>
         {attention > 0 && (
           <a class="fr-iconbtn fr-icons-only fr-attention" href={href('/needs-attention')} aria-label={t('frame.status.attention', { n: attention })} title={t('frame.status.attention', { n: attention })}>
