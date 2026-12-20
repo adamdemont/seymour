@@ -43,7 +43,7 @@ export const FORM_EXTRAS = {
   "systems.devices": [{"col":"LicenseLastFour","kind":"last4","adv":true},{"col":"Notes","kind":"text"}],
   "trips.packing": [{"col":"ForPersonID","kind":"ref","ref":"People","refName":"Name"},{"col":"BagName","kind":"text"},{"col":"IsCarryOn","kind":"bool"}],
   "restaurants.places": [{"col":"PriceLevel","kind":"pick","options":["$","$$","$$$","$$$$"]},{"col":"Hours","kind":"text"},{"col":"Reservations","kind":"pick","options":["Not needed","Recommended","Required"]},{"col":"DietOptions","kind":"checks","options":["Vegetarian","Vegan","Gluten-free","Dairy-free","Nut-free","Kids menu"]},{"col":"Notes","kind":"long"}],
-  "restaurants.visits": [{"col":"PartySize","kind":"int"},{"col":"Spent","kind":"money"},{"col":"Ordered","kind":"text"},{"col":"WouldReturn","kind":"bool"}],
+  "restaurants.visits": [{"col":"PartySize","kind":"int"},{"col":"Spent","kind":"money"},{"col":"WouldReturn","kind":"bool"}],
   "heritage.stories": [{"col":"Year","kind":"year"},{"col":"PeopleNamed","kind":"text"}],
   "laws.rights": [{"col":"WhereToComplainURL","kind":"url"},{"col":"CheckedDate","kind":"date"}],
   "sources.bookmarks": [{"col":"Tags","kind":"tags"},{"col":"Author","kind":"text","adv":true}],

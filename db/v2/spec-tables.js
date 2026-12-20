@@ -1706,7 +1706,6 @@ export const SPEC_APP_TABLES = {
   Reviews: { name: "Title", fields: {
     PartySize: { type: 'whole', min: 0, max: 1000000000 },
     Spent: { type: 'money', min: 0, max: 100000000 },
-    Ordered: { type: 'text', max: 300 },
     WouldReturn: { type: 'check' },
   } },
   Rights: { name: "Name", fields: {

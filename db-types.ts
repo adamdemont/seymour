@@ -6142,7 +6142,6 @@ export interface ReviewsRow {
   Key: string;
   PartySize: number | null;
   Spent: number | null;
-  Ordered: string | null;
   WouldReturn: number | null;
   EntityType: string;
   EntityID: number | null;

@@ -86,7 +86,6 @@ export default {
   "frame.restaurants.f.Notes": "Notes",
   "frame.restaurants.f.PartySize": "Party of",
   "frame.restaurants.f.Spent": "Spent",
-  "frame.restaurants.f.Ordered": "What you had",
   "frame.restaurants.f.WouldReturn": "Would go back",
   // END forms pass
 };

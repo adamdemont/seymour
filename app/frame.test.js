@@ -13750,6 +13750,9 @@ for (const m of ROUND3) test('Round 3 modules (December 17): ' + m.title + ', a 
     // The page's one Add (a tab can already show a row another tab made, such as a club named on a show).
     await page.locator('.fr-head [data-add]').filter({ hasText: tab.add }).click();
     const form = page.getByRole('dialog', { name: tab.add });
+    // Fields a form folds under More details (December 20) are filled too.
+    await form.waitFor();
+    for (const more of await form.locator('details.fr-formmore:not([open]) > summary').all()) await more.click();
     for (const f of tab.fields) {
       const field = f.kind === 'check' ? null : form.locator('.fr-formfield').filter({ has: page.locator('.fr-label', { hasText: new RegExp('^' + esc(f.label) + '$') }) }).locator('input, select, textarea').first();
       if (f.kind === 'choice') await field?.selectOption(String(f.value));

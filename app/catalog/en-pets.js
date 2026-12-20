@@ -110,6 +110,6 @@ export default {
   "frame.pets.f.Diet": "Food",
   "frame.pets.f.Allergies": "Allergies",
   "frame.pets.f.Manufacturer": "Maker",
-  "frame.pets.f.ClinicName": "Given at",
+  "frame.pets.f.ClinicName": "Clinic",
   // END forms pass
 };

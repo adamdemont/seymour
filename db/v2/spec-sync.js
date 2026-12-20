@@ -590,7 +590,7 @@ export const SPEC_SYNC_APP = {
     groups: { specTargetJobTitle: ["TargetJobTitle"], specFormat: ["Format"], specUpdatedDate: ["UpdatedDate"] },
   },
   Reviews: {
-    groups: { specPartySize: ["PartySize"], specSpent: ["Spent"], specOrdered: ["Ordered"], specWouldReturn: ["WouldReturn"] },
+    groups: { specPartySize: ["PartySize"], specSpent: ["Spent"], specWouldReturn: ["WouldReturn"] },
   },
   Rights: {
     groups: { specPlaceKey: ["PlaceKey"], specWhereToComplainURL: ["WhereToComplainURL"], specCheckedDate: ["CheckedDate"] },

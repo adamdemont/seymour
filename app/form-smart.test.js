@@ -58,7 +58,7 @@ test('keyboards, units and tidying', () => {
   assert.equal(tidyValue('email', ' Sam@Example.COM '), 'sam@example.com');
   assert.equal(tidyValue('email', 'not an email'), 'not an email');
   assert.equal(tidyValue('url', 'example.com/a'), 'https://example.com/a');
-  assert.equal(tidyValue('url', 'http://example.com'), 'https://example.com');
+  assert.equal(tidyValue('url', 'http://example.com'), 'http://example.com', 'a plain-http site is left as typed');
   assert.equal(tidyValue('url', 'just words'), 'just words');
   assert.equal(tidyValue('zip', '339011234'), '33901-1234');
   assert.equal(tidyValue('zip', '33901'), '33901');

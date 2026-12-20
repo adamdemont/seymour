@@ -3358,7 +3358,6 @@ CREATE TABLE IF NOT EXISTS Reviews (
   Key TEXT NOT NULL UNIQUE,
   PartySize INTEGER, -- spec column
   Spent REAL, -- spec column
-  Ordered TEXT, -- spec column
   WouldReturn INTEGER CHECK (WouldReturn IS NULL OR WouldReturn IN (0, 1)), -- spec column
   EntityType TEXT NOT NULL,
   EntityID INTEGER,

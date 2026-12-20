@@ -303,12 +303,12 @@ SEY.handForms([
   { to: 'gifts.given', table: 'Gifts', cols: [['StoreName', 'text', 'From', 'The store or site.', 'new'], ['ThankYouSent', 'bool', 'Thank-you sent', '', 'new'], ['Notes', 'text', 'Notes', '', 'new']] },
   // Food and health.
   { to: 'groceries.list', table: 'ShoppingListItems', cols: [['StoreName', 'text', 'Store', '', 'new'], ['EstimatedPrice', 'money', 'About', '', 'new'], ['Notes', 'text', 'Notes', 'A brand, size or a coupon.', 'new']] },
-  { to: 'fitness.sleep', table: 'SleepLog', cols: [['Awakenings', 'int', 'Times woke up', '', 'new'], ['FeltRested', 'pick:Yes|Somewhat|No', 'Felt rested', '', 'new'], ['Caffeine', 'bool', 'Caffeine after noon', '', 'new'], ['Screens', 'bool', 'Screens in the last hour', '', 'new']] },
+  { to: 'fitness.sleep', table: 'SleepLog', cols: [['Awakenings', 'int', 'Wakings in the night', '', 'new'], ['FeltRested', 'pick:Yes|Somewhat|No', 'Felt rested', '', 'new'], ['Caffeine', 'bool', 'Caffeine after noon', '', 'new'], ['Screens', 'bool', 'Screens in the last hour', '', 'new']] },
   { to: 'nutrition.targets', table: 'NutritionTargets', cols: [['Unit', 'text', 'Unit', '', 'new'], ['Reason', 'text', 'Why', 'A doctor\'s advice, a goal.', 'new']] },
   { to: 'mental.coping', table: 'CopingTools', cols: [['WhenToUse', 'text', 'When it helps', '', 'new'], ['Minutes', 'int', 'Takes', '', 'new'], ['SourceURL', 'url', 'Where it came from', '', 'new adv']] },
   { to: 'hygiene.routines', table: 'CareRoutines', cols: [['TimeOfDay', 'pick:Morning|Evening|Any time', 'When', '', 'new'], ['Minutes', 'int', 'Takes', '', 'new']] },
   { to: 'pets.pets', table: 'Pets', cols: [['Color', 'text', 'Color and markings', '', 'new'], ['WeightLb', 'num', 'Weight', '', 'new'], ['VetName', 'text', 'Vet', '', 'new'], ['VetPhone', 'phone', 'Vet phone', '', 'new'], ['LicenseTag', 'text', 'License tag', '', 'new adv'], ['Diet', 'text', 'Food', '', 'new'], ['Allergies', 'text', 'Allergies', '', 'new']] },
-  { to: 'pets.vaccines', table: 'Vaccinations', cols: [['Manufacturer', 'text', 'Maker', '', 'new adv'], ['ClinicName', 'text', 'Given at', '', 'new']] },
+  { to: 'pets.vaccines', table: 'Vaccinations', cols: [['Manufacturer', 'text', 'Maker', '', 'new adv'], ['ClinicName', 'text', 'Clinic', '', 'new']] },
   // Garden and nature.
   { to: 'garden.gardens', table: 'Gardens',
     cols: [['SizeSqFt', 'int', 'Size (sq ft)', '', 'new'], ['Sunlight', 'pick:Full sun|Part sun|Part shade|Full shade', 'Sun', '', 'new'], ['SoilType', 'pick:Loam|Clay|Sand|Silt|Potting mix|Raised bed mix|Unknown', 'Soil', '', 'new'], ['Irrigation', 'pick:By hand|Hose|Drip|Sprinkler|Rain only', 'Watered by', '', 'new'], ['LastFrostDate', 'date', 'Last spring frost', 'Planting dates count from it.', 'new']] },
@@ -324,7 +324,7 @@ SEY.handForms([
   { to: 'systems.devices', table: 'SoftwareInstallations', cols: [['LicenseLastFour', 'last4', 'License (last 4)', '', 'new adv'], ['Notes', 'text', 'Notes', '', 'new']] },
   { to: 'trips.packing', table: 'PackingItems', cols: [['ForPersonID', 'ref:People', 'For', '', 'new'], ['BagName', 'text', 'Bag', '', 'new'], ['IsCarryOn', 'bool', 'Carry-on', '', 'new']] },
   { to: 'restaurants.places', table: 'Establishments', cols: [['PriceLevel', 'pick:$|$$|$$$|$$$$', 'Price', '', 'new'], ['Hours', 'text', 'Hours', '', 'new'], ['Reservations', 'pick:Not needed|Recommended|Required', 'Reservations', '', 'new'], ['DietOptions', 'checks:Vegetarian|Vegan|Gluten-free|Dairy-free|Nut-free|Kids menu', 'Good for', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']] },
-  { to: 'restaurants.visits', table: 'Reviews', cols: [['PartySize', 'int', 'Party of', '', 'new'], ['Spent', 'money', 'Spent', '', 'new'], ['Ordered', 'text', 'What you had', '', 'new'], ['WouldReturn', 'bool', 'Would go back', '', 'new']] },
+  { to: 'restaurants.visits', table: 'Reviews', cols: [['PartySize', 'int', 'Party of', '', 'new'], ['Spent', 'money', 'Spent', '', 'new'], ['WouldReturn', 'bool', 'Would go back', '', 'new']] },
   { to: 'heritage.stories', table: 'HistoryNotes', cols: [['Year', 'year', 'Year', '', 'new'], ['PeopleNamed', 'text', 'People in it', '', 'new']] },
   { to: 'laws.rights', table: 'Rights', cols: [['WhereToComplain', 'url', 'Where to complain', '', 'new'], ['CheckedDate', 'date', 'Checked', '', 'new']] },
   { to: 'sources.bookmarks', table: 'Bookmarks', cols: [['Tags', 'tags', 'Tags', '', 'new'], ['Author', 'text', 'Author', '', 'new adv']] },

@@ -40,7 +40,7 @@ const ZIP = /^(Zip|ZipCode|PostalCode|Zip5)$/;
 /** Columns about where something is, or how to reach it. */
 const REACH = /(^|[a-z])(Address|AddressText|Street|City|County|PlaceName|Location|LocationText|Email|Phone|ZipCode|Zip|PostalCode)$|^(URL|WebsiteURL|Website|MeetingURL|ProfileURL|PortalURL|LinkedIn|LinkedInSlug|SupportURL|OutageURL)$/;
 /** Columns most people never change, folded under More details. */
-const MORE = /^(CurrencyCode|TimeZone|Icon|IsArchived|SortOrder)$|(Slug|TaxonID|ReferenceNumber|ExternalID|WikidataID)$|^(Photo|Receipt|File|Document|Certificate|Credential|Calendar|Results|FullText|Source|Info|Cover|Image|Observation|Repository|Platform)URL$/;
+const MORE = /^(CurrencyCode|TimeZone|Icon|IsArchived|SortOrder)$|(Slug|TaxonID|ReferenceNumber|ExternalID|WikidataID)$|^(Photo|Receipt|File|Document|Certificate|Credential|Calendar|Results|FullText|Info|Cover|Image|Observation|Repository|Platform)URL$/;
 /** Plain words worth suggesting from earlier rows (never names, numbers or anything private). */
 const NO_HISTORY = /(Name|^Title|Notes?|Description|Summary|Content|Body|Text|Number|Serial|Identifier|LastFour|Last4|Code|URL|Email|Phone|Username|Address|Key|ID|Review|Story|Steps|Instructions|Ingredients|Why|Reason|Citation|Note|Comment|Question|Answer|Password|Secret)$/;
 
@@ -164,8 +164,7 @@ export function tidyValue(kind, v) {
   }
   if (kind === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s.toLowerCase() : v;
   if (kind === 'url') {
-    if (/^https:\/\//i.test(s)) return s;
-    if (/^http:\/\//i.test(s)) return `https://${s.slice(7)}`;
+    if (/^https?:\/\//i.test(s)) return s;
     return /^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(s) ? `https://${s}` : v;
   }
   if (kind === 'zip') { const m = s.match(/^(\d{5})(?:-?\d{4})?$/); return m ? s.replace(/^(\d{5})-?(\d{4})$/, '$1-$2') : v; }

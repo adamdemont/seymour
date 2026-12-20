@@ -787,5 +787,5 @@ function RecordField({ m, f, spec, value, bad, picks, onChange, smart, lists, ro
     );
   }
   // The unit shows beside the box; a screen reader hears it with the label.
-  return <Field label={smart?.suffix ? <>{label}<span class="sy-visually-hidden"> ({smart.suffix})</span></> : label} hint={hint} wide={f.wide || spec.type === 'long'} size={smart?.size}>{input}</Field>;
+  return <Field label={label} hint={hint} wide={f.wide || spec.type === 'long'} size={smart?.size}>{input}</Field>;
 }

@@ -63,7 +63,7 @@ export default {
   'frame.fitness.stat.of5': 'Out of 5',
   'frame.fitness.stat.none': 'None',
   // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
-  "frame.fitness.f.Awakenings": "Times woke up",
+  "frame.fitness.f.Awakenings": "Wakings in the night",
   "frame.fitness.f.FeltRested": "Felt rested",
   "frame.fitness.o.FeltRested.Yes": "Yes",
   "frame.fitness.o.FeltRested.Somewhat": "Somewhat",
