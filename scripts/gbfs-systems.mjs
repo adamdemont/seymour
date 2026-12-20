@@ -53,7 +53,9 @@ export function gbfsSystems(text) {
       box: ['minimum_latitude', 'maximum_latitude', 'minimum_longitude', 'maximum_longitude'].map((k) => num(r[col[`location.bounding_box.${k}`]])),
     }))
     // Bikes and scooters only: a car-share system (GBFS covers those too) isn't what "Bikes near me" asks.
-    .filter((s) => s.box.every((n) => n != null) && s.name && !/car ?share/i.test(s.name))
+    // An area wider than about 100 miles is a catalog error (a campus system boxed across half the country).
+    .filter((s) => s.box.every((n) => n != null) && s.name && !/car ?share/i.test(s.name)
+      && /** @type {number} */ (s.box[1]) - /** @type {number} */ (s.box[0]) <= 1.5 && /** @type {number} */ (s.box[3]) - /** @type {number} */ (s.box[2]) <= 1.5)
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 

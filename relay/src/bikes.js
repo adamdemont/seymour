@@ -24,6 +24,10 @@ export function systemsAt(lat, lon, list = SYSTEMS) {
     .sort((a, b) => a.d - b.d).slice(0, 3).map((x) => x.s);
 }
 
+// Lyft runs Citi Bike, Divvy, Capital Bikeshare, Bay Wheels and others: each system's index lives on
+// its own domain and lists feeds on Lyft's shared host.
+const SHARED_HOSTS = new Set(['gbfs.lyft.com']);
+
 /** A feed's address from a GBFS index (version 2: data.<language>.feeds; version 3: data.feeds), only on the index's own host. @param {any} index @param {string} from @param {string[]} names */
 export function feedUrl(index, from, names) {
   const d = index?.data;
@@ -32,7 +36,7 @@ export function feedUrl(index, from, names) {
   for (const n of names) {
     const f = feeds.find((/** @type {any} */ x) => x?.name === n);
     if (typeof f?.url !== 'string') continue;
-    try { const u = new URL(f.url); if (u.protocol === 'https:' && u.host === host) return u.href; } catch { /* not an address */ }
+    try { const u = new URL(f.url); if (u.protocol === 'https:' && (u.host === host || SHARED_HOSTS.has(u.host))) return u.href; } catch { /* not an address */ }
   }
   return null;
 }
@@ -80,13 +84,13 @@ export async function bikesNear(lat, lon) {
   const systems = systemsAt(lat, lon);
   const out = await Promise.all(systems.map(async (s) => {
     const index = await json(s.url, 3_600);
-    if (!index) return { name: s.name, city: s.city, ok: false };
+    if (!index) return { name: s.name, city: s.city, ok: false, why: 'index' };
     const infoUrl = feedUrl(index, s.url, ['station_information']);
     const statusUrl = feedUrl(index, s.url, ['station_status']);
     const freeUrl = feedUrl(index, s.url, ['vehicle_status', 'free_bike_status']);
     const [info, status, free] = await Promise.all([infoUrl ? json(infoUrl, 86_400) : null, statusUrl ? json(statusUrl, 60) : null, freeUrl ? json(freeUrl, 60) : null]);
     const stations = info && status ? nearStations(info, status, lat, lon) : [];
-    return { name: s.name, city: s.city, ok: Boolean(info || free), stations, free: free ? nearFree(free, lat, lon) : null };
+    return { name: s.name, city: s.city, ok: Boolean(info || free), ...(info || free ? {} : { why: infoUrl || freeUrl ? 'feeds' : 'no feeds' }), stations, free: free ? nearFree(free, lat, lon) : null };
   }));
   return { systems: out };
 }
