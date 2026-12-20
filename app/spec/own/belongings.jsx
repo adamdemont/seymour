@@ -149,7 +149,7 @@ function Scan({ close }) {
             found.quantity ? [t('frame.belongings.bc.size'), found.quantity] : null,
             [t('frame.belongings.bc.barcode'), found.code],
           ]} />
-          <p class="fr-hint"><a href={found.page} target="_blank" rel="noopener noreferrer">{t('frame.belongings.bc.from', { source: found.source })}</a></p>
+          <Links items={[{ href: found.page, text: t('frame.belongings.bc.from', { source: found.source }) }]} />
         </>
       )}
       {ready && (
