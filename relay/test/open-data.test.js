@@ -51,6 +51,9 @@ test('solar, fires, parks and KEV ask only what they need and keep only what too
   assert.deepEqual(trimFires(csv, 40.71, -74.01)?.map((f) => [f.miles, f.confidence]), [[8, 'nominal'], [89, 'high']]);
   // A bad or not-yet-active key answers in words, which is no answer, not "no fires".
   assert.equal(trimFires('Invalid MAP_KEY.', 40.71, -74.01), null);
+  // A key pasted with a trailing space or line break still works.
+  const spaced = openRequest('fires', new URL(`${O}/api/svc/fires?lat=40.71&lon=-74.01`), { ...KEYS, NASA_FIRMS_MAP_KEY: ' fi-key\n' });
+  assert.match(/** @type {string} */ (spaced.href), /\/api\/area\/csv\/fi-key\/VIIRS_SNPP_NRT\//);
   reply = () => new Response('Invalid MAP_KEY.');
   const badKey = await ask('/api/svc/fires?lat=40.71&lon=-74.01');
   assert.equal(badKey.status, 502);
