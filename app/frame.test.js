@@ -14503,6 +14503,44 @@ test('In-depth tools (December 19): bikes near a place come from the bike-share 
   assert.deepEqual(errors, []);
 });
 
+test('In-depth tools (December 19): the growth chart gives WHO percentiles under 2 and CDC ones after, and saves to the child’s measurements', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/parenting');
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'People', k: 'person:sample-kid', v: { Name: 'Sample Kid', Birthdate: '2025-06-01', RowTab: 'family.parenting.kids', CreatedAt: Date.now() } },
+  ]);
+  await page.locator('.fr-spectools__btn', { hasText: 'Growth chart' }).click();
+  const gr = page.getByRole('dialog', { name: 'Growth chart' });
+  await gr.getByLabel('Child').selectOption({ label: 'Sample Kid' });
+  await gr.getByText('Add the birth date', { exact: false }).or(gr.getByText('Pick the boys’ or girls’ chart')).first().waitFor();
+  await gr.getByLabel('Chart').selectOption({ label: 'Girls' });
+  await gr.getByLabel('Measured on').fill('2026-06-01');
+  await gr.getByLabel('Pounds').fill('19');
+  await gr.getByLabel('Ounces').fill('12');
+  await gr.getByLabel('Length (inches)').fill('29.25');
+  await gr.getByLabel('Head (inches around)').fill('17.75');
+  // A girl at 11 months on the WHO charts (app/spec/growth.test.js checks the math against CDC's examples).
+  await gr.getByRole('heading', { name: 'At 11 months (WHO charts)' }).waitFor();
+  await gr.getByText('19 lb 12 oz, 50th percentile').waitFor();
+  await gr.getByText('29.3 in, 54th percentile').waitFor();
+  await gr.getByText('17.8 in, 56th percentile').waitFor();
+  await gr.getByRole('button', { name: 'Save to Sample Kid’s measurements' }).click();
+  await gr.getByRole('heading', { name: 'Sample Kid’s measurements' }).waitFor();
+  await gr.getByText('19 lb 12 oz (50th percentile) · 29.3 in (54th percentile) · head 17.8 in (56th percentile)').waitFor();
+  // Saved as the child's own health measurements (synced like the rest), not your own Care readings.
+  const rows = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('parenting.growth', { key: 'person:sample-kid' }));
+  assert.equal(rows.length, 3);
+  // After 2, the CDC charts and BMI.
+  await gr.getByLabel('Born').fill('2020-03-15');
+  await gr.getByLabel('Pounds').fill('50');
+  await gr.getByLabel('Ounces').fill('');
+  await gr.getByLabel('Height (inches)').fill('46');
+  await gr.getByRole('heading', { name: 'At 6 years 2 months (CDC charts)' }).waitFor();
+  await gr.getByText('50 lb 0 oz, 71st percentile').waitFor();
+  await gr.getByText('16.6, 78th percentile').waitFor();
+  await gr.getByText('Healthy weight (5th to under the 85th)').waitFor();
+  assert.deepEqual(errors, []);
+});
+
 test('In-depth tools (December 19): on-device tools point out contract clauses, compare listings by the month and sum up a year', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/contracts');
   const base = page.url().replace(/\/contracts.*$/, '');

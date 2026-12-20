@@ -49,6 +49,17 @@ python3 -m pip install openpyxl && python3 scripts/hpi-zip.py hpi_at_zip5.xlsx
 
 Then run the tests and commit the folder.
 
+## Never, unless CDC publishes new charts: growth charts
+
+Parenting > Growth chart works out percentiles on the device from the L, M and S tables in
+`app/spec/growth-lms.js` (about 70 KB, loaded only when the tool opens): the WHO Child Growth
+Standards from birth to 24 months (CDC serves them from ftp.cdc.gov) and the CDC growth charts from
+2 to 20 years, with the 2022 Extended BMI-for-age table above the 95th percentile. These are fixed
+reference tables (WHO 2006, CDC 2000 and 2022), so nothing refreshes them. If CDC ever replaces a
+file, run `node scripts/growth-charts.mjs` (it downloads them; behind a proxy, add
+`NODE_USE_ENV_PROXY=1`), then `node --test app/spec/growth.test.js`, which checks the math against
+CDC's own worked examples.
+
 ## Lists you gather yourself
 
 Some useful lists have no download, such as each state's job bank, DMV or unemployment page. Gather
