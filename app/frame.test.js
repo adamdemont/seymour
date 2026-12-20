@@ -14588,6 +14588,9 @@ test('In-depth tools (December 19): the growth chart gives WHO percentiles under
   await gr.getByText('50 lb 0 oz, 71st percentile').waitFor();
   await gr.getByText('16.6, 78th percentile').waitFor();
   await gr.getByText('Healthy weight (5th to under the 85th)').waitFor();
+  // Saved measurements keep the child's own birth date, whatever date is tried above.
+  await gr.getByText('June 1, 2026 (11 months)').waitFor();
+  await gr.getByText('19 lb 12 oz (50th percentile)', { exact: false }).waitFor();
   assert.deepEqual(errors, []);
 });
 
