@@ -85,4 +85,15 @@ export default {
   'frame.collections.soldSaid': 'Marked {name} sold. It’s in Gone.',
   'frame.collections.haveAgain': 'Have it again',
   'frame.collections.backSaid': 'Moved {name} back to Items.',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.collections.f.StartedYear": "Collecting since",
+  "frame.collections.f.InsuredValue": "Insured for",
+  "frame.collections.f.Goal": "Goal",
+  "frame.collections.f.Goal.hint": "Like \"every state quarter\".",
+  "frame.collections.f.PurchaseDate": "Got it",
+  "frame.collections.f.PurchasePrice": "Paid",
+  "frame.collections.f.EstimatedValue": "Worth now",
+  "frame.collections.f.AcquiredFrom": "From",
+  "frame.collections.f.AcquiredFrom.hint": "A shop, show, auction or person.",
+  // END forms pass
 };

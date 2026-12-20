@@ -432,55 +432,55 @@ export const SPEC_QUERIES = {
     tables: ["Works"], bind: () => [], shape: 'rows',
   },
   "spec.organizations.all": {
-    sql: "SELECT x.Key AS key, x.Name, x.OrganizationType, x.WebsiteURL, x.SupportURL FROM Organizations x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.OrganizationType, x.WebsiteURL, x.SupportURL, x.Phone, x.Email, x.AddressText, x.AccountLastFour, x.CustomerSince, x.Notes FROM Organizations x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.files.vault": {
-    sql: "SELECT x.Key AS key, x.EntityType, x.EntityID, x.EntityKey, x.FileName, x.FileURL, x.MediaType, x.SizeBytes, x.Checksum, x.Description, x.DocumentType, x.DocumentDate, x.OriginalLocation, x.KeepUntilDate, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName FROM Attachments x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'files.vault') ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.EntityType, x.EntityID, x.EntityKey, x.FileName, x.FileURL, x.MediaType, x.SizeBytes, x.Checksum, x.Description, x.DocumentType, x.DocumentDate, x.OriginalLocation, x.KeepUntilDate, x.IssuerName, x.ExpirationDate, x.TagsText, x.Notes, x.StoryDate, x.PlaceName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName FROM Attachments x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'files.vault') ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Attachments","People"], bind: () => [], shape: 'rows',
   },
   "spec.clients.clients": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Name, x.BillingEmail, x.BillingAddressID, x.CurrencyCode, x.PaymentTermsDays, x.TaxExempt, x.Status, x.Notes, x.TaxIDLastFour FROM Clients x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Name, x.BillingEmail, x.BillingAddressID, x.CurrencyCode, x.PaymentTermsDays, x.TaxExempt, x.Status, x.Notes, x.TaxIDLastFour, x.BillingPhone, x.BillingAddress, x.PaymentMethod, x.DefaultRate, x.ClientSinceDate FROM Clients x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Clients","Organizations","People"], bind: () => [], shape: 'rows',
   },
   "spec.clients.time": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Clients r WHERE r.ID = x.ClientID) AS ClientID, (SELECT r.Name FROM Clients r WHERE r.ID = x.ClientID) AS ClientIDName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, (SELECT r.Key FROM ServiceRates r WHERE r.ID = x.ServiceRateID) AS ServiceRateID, (SELECT r.Name FROM ServiceRates r WHERE r.ID = x.ServiceRateID) AS ServiceRateIDName, x.WorkDate, x.StartAt, x.EndAt, x.Hours, x.Description, x.IsBillable, x.InvoiceLineID FROM BillableTime x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Clients r WHERE r.ID = x.ClientID) AS ClientID, (SELECT r.Name FROM Clients r WHERE r.ID = x.ClientID) AS ClientIDName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, (SELECT r.Key FROM ServiceRates r WHERE r.ID = x.ServiceRateID) AS ServiceRateID, (SELECT r.Name FROM ServiceRates r WHERE r.ID = x.ServiceRateID) AS ServiceRateIDName, x.WorkDate, x.StartAt, x.EndAt, x.Hours, x.Description, x.IsBillable, x.InvoiceLineID, x.Task, x.Rate, x.IsInvoiced FROM BillableTime x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["BillableTime","Clients","People","ServiceRates"], bind: () => [], shape: 'rows',
   },
   "spec.clients.rates": {
-    sql: "SELECT x.Key AS key, x.Name, x.RateType, x.Amount, x.CurrencyCode, x.Unit, x.IsTaxable, x.IsActive FROM ServiceRates x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.RateType, x.Amount, x.CurrencyCode, x.Unit, x.IsTaxable, x.IsActive, x.Description FROM ServiceRates x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["ServiceRates"], bind: () => [], shape: 'rows',
   },
   "spec.invoices.invoices": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Clients r WHERE r.ID = x.ClientID) AS ClientID, (SELECT r.Name FROM Clients r WHERE r.ID = x.ClientID) AS ClientIDName, (SELECT r.Key FROM Estimates r WHERE r.ID = x.EstimateID) AS EstimateID, (SELECT r.EstimateNumber FROM Estimates r WHERE r.ID = x.EstimateID) AS EstimateIDName, x.InvoiceNumber, x.IssueDate, x.DueDate, x.Status, x.CurrencyCode, x.Subtotal, x.DiscountTotal, x.TaxTotal, x.Total, x.AmountPaid, x.SentAt, x.PaidAt, x.Notes, x.Terms, x.PaymentURL FROM Invoices x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Clients r WHERE r.ID = x.ClientID) AS ClientID, (SELECT r.Name FROM Clients r WHERE r.ID = x.ClientID) AS ClientIDName, (SELECT r.Key FROM Estimates r WHERE r.ID = x.EstimateID) AS EstimateID, (SELECT r.EstimateNumber FROM Estimates r WHERE r.ID = x.EstimateID) AS EstimateIDName, x.InvoiceNumber, x.IssueDate, x.DueDate, x.Status, x.CurrencyCode, x.Subtotal, x.DiscountTotal, x.TaxTotal, x.Total, x.AmountPaid, x.SentAt, x.PaidAt, x.Notes, x.Terms, x.PaymentURL, x.Discount, x.PONumber, x.SentDate FROM Invoices x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Invoices","Clients","Estimates"], bind: () => [], shape: 'rows',
   },
   "spec.invoices.estimates": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Clients r WHERE r.ID = x.ClientID) AS ClientID, (SELECT r.Name FROM Clients r WHERE r.ID = x.ClientID) AS ClientIDName, x.EstimateNumber, x.IssueDate, x.ExpiresOn, x.Status, x.CurrencyCode, x.Subtotal, x.TaxTotal, x.Total, x.Notes, x.Terms FROM Estimates x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Clients r WHERE r.ID = x.ClientID) AS ClientID, (SELECT r.Name FROM Clients r WHERE r.ID = x.ClientID) AS ClientIDName, x.EstimateNumber, x.IssueDate, x.ExpiresOn, x.Status, x.CurrencyCode, x.Subtotal, x.TaxTotal, x.Total, x.Notes, x.Terms, x.Scope FROM Estimates x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Estimates","Clients"], bind: () => [], shape: 'rows',
   },
   "spec.invoices.payments": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Invoices r WHERE r.ID = x.InvoiceID) AS InvoiceID, (SELECT r.InvoiceNumber FROM Invoices r WHERE r.ID = x.InvoiceID) AS InvoiceIDName, x.PaymentDate, x.Amount, x.Method, x.Reference, x.Notes FROM InvoicePayments x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Invoices r WHERE r.ID = x.InvoiceID) AS InvoiceID, (SELECT r.InvoiceNumber FROM Invoices r WHERE r.ID = x.InvoiceID) AS InvoiceIDName, x.PaymentDate, x.Amount, x.Method, x.Reference, x.Notes, x.Fee FROM InvoicePayments x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["InvoicePayments","Invoices"], bind: () => [], shape: 'rows',
   },
   "spec.invoices.expenses": {
-    sql: "SELECT x.Key AS key, x.PayeeName, x.Amount, x.TransactionDate, x.ScheduleCLine, x.ReceiptURL, (SELECT r.Key FROM Accounts r WHERE r.ID = x.AccountID) AS AccountID, (SELECT r.Name FROM Accounts r WHERE r.ID = x.AccountID) AS AccountIDName FROM Transactions x WHERE x.TrashedAt IS NULL AND x.RowTab = 'business.invoices.expenses' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.PayeeName, x.Amount, x.TransactionDate, x.ScheduleCLine, x.ReceiptURL, x.Category, x.PaymentMethod, x.BusinessPercent, x.Notes, (SELECT r.Key FROM Accounts r WHERE r.ID = x.AccountID) AS AccountID, (SELECT r.Name FROM Accounts r WHERE r.ID = x.AccountID) AS AccountIDName FROM Transactions x WHERE x.TrashedAt IS NULL AND x.RowTab = 'business.invoices.expenses' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Transactions","Accounts"], bind: () => [], shape: 'rows',
   },
   "spec.inventory.items": {
-    sql: "SELECT x.Key AS key, x.SKU, x.Name, x.Description, (SELECT r.Key FROM Brands r WHERE r.ID = x.BrandID) AS BrandID, (SELECT r.Name FROM Brands r WHERE r.ID = x.BrandID) AS BrandIDName, x.Unit, x.UPC, x.ReorderPoint, x.ReorderQuantity, x.UnitCost, x.CurrencyCode, x.IsActive FROM InventoryItems x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["InventoryItems","Brands"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, x.SKU, x.Name, x.Description, (SELECT r.Key FROM Brands r WHERE r.ID = x.BrandID) AS BrandID, (SELECT r.Name FROM Brands r WHERE r.ID = x.BrandID) AS BrandIDName, x.Unit, x.UPC, x.ReorderPoint, x.ReorderQuantity, x.UnitCost, x.CurrencyCode, x.IsActive, x.Category, x.Price, x.QuantityOnHand, (SELECT r.Key FROM Organizations r WHERE r.ID = x.SupplierOrganizationID) AS SupplierOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.SupplierOrganizationID) AS SupplierOrganizationIDName, x.StorageLocation FROM InventoryItems x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["InventoryItems","Brands","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.inventory.sales": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM CollectibleItems r WHERE r.ID = x.CollectibleItemID) AS CollectibleItemID, (SELECT r.Name FROM CollectibleItems r WHERE r.ID = x.CollectibleItemID) AS CollectibleItemIDName, x.BuyerName, x.SaleDate, x.SalePrice, x.MarketplaceFees, x.ShippingCharged, x.ShippingCost, x.CurrencyCode, (SELECT r.Key FROM Transactions r WHERE r.ID = x.TransactionID) AS TransactionID, (SELECT r.PayeeName FROM Transactions r WHERE r.ID = x.TransactionID) AS TransactionIDName FROM ItemSales x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM CollectibleItems r WHERE r.ID = x.CollectibleItemID) AS CollectibleItemID, (SELECT r.Name FROM CollectibleItems r WHERE r.ID = x.CollectibleItemID) AS CollectibleItemIDName, x.BuyerName, x.SaleDate, x.SalePrice, x.MarketplaceFees, x.ShippingCharged, x.ShippingCost, x.CurrencyCode, (SELECT r.Key FROM Transactions r WHERE r.ID = x.TransactionID) AS TransactionID, (SELECT r.PayeeName FROM Transactions r WHERE r.ID = x.TransactionID) AS TransactionIDName, x.Quantity, x.OrderNumber, x.Marketplace FROM ItemSales x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["ItemSales","CollectibleItems","Transactions"], bind: () => [], shape: 'rows',
   },
   "spec.operations.registrations": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.Name, x.RegistrationType, (SELECT r.Key FROM Organizations r WHERE r.ID = x.IssuerOrganizationID) AS IssuerOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.IssuerOrganizationID) AS IssuerOrganizationIDName, x.RegistrationNumberLastFour, x.IssuedDate, x.RenewalDate, x.InfoURL, x.Notes FROM BusinessRegistrations x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.Name, x.RegistrationType, (SELECT r.Key FROM Organizations r WHERE r.ID = x.IssuerOrganizationID) AS IssuerOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.IssuerOrganizationID) AS IssuerOrganizationIDName, x.RegistrationNumberLastFour, x.IssuedDate, x.RenewalDate, x.InfoURL, x.Notes, x.StatePlaceKey, x.Fee, x.StatePlaceName FROM BusinessRegistrations x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["BusinessRegistrations","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.operations.insurance": {
-    sql: "SELECT x.Key AS key, x.Name, x.PolicyType, x.Premium, x.RenewalDate, (SELECT r.Key FROM Organizations r WHERE r.ID = x.ProviderOrganizationID) AS ProviderOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.ProviderOrganizationID) AS ProviderOrganizationIDName FROM InsurancePolicies x WHERE x.TrashedAt IS NULL AND x.RowTab = 'business.operations.insurance' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.PolicyType, x.Premium, x.RenewalDate, (SELECT r.Key FROM Organizations r WHERE r.ID = x.InsurerOrganizationID) AS InsurerOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.InsurerOrganizationID) AS InsurerOrganizationIDName, x.PolicyLastFour, x.CoverageAmount, x.Deductible, x.BillingFrequency, x.AgentPhone, (SELECT r.Key FROM Organizations r WHERE r.ID = x.ProviderOrganizationID) AS ProviderOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.ProviderOrganizationID) AS ProviderOrganizationIDName FROM InsurancePolicies x WHERE x.TrashedAt IS NULL AND x.RowTab = 'business.operations.insurance' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["InsurancePolicies","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.profile.contact": {
@@ -512,115 +512,115 @@ export const SPEC_QUERIES = {
     tables: ["PersonCertifications","Certifications"], bind: () => [], shape: 'rows',
   },
   "spec.work.job": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.JobTitle, x.StartDate, (SELECT r.Key FROM People r WHERE r.ID = x.SupervisorPersonID) AS SupervisorPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.SupervisorPersonID) AS SupervisorPersonIDName, x.WorkArrangement, x.EmploymentType FROM PersonOrganizations x WHERE x.TrashedAt IS NULL AND x.EndDate IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.JobTitle, x.StartDate, (SELECT r.Key FROM People r WHERE r.ID = x.SupervisorPersonID) AS SupervisorPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.SupervisorPersonID) AS SupervisorPersonIDName, x.WorkArrangement, x.EmploymentType, x.Department, x.EmployeeIDLastFour, x.HRPhone FROM PersonOrganizations x WHERE x.TrashedAt IS NULL AND x.EndDate IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["PersonOrganizations","Organizations","People"], bind: () => [], shape: 'rows',
   },
   "spec.work.benefits": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM PersonOrganizations r WHERE r.ID = x.PersonOrganizationID) AS PersonOrganizationID, (SELECT r.JobTitle FROM PersonOrganizations r WHERE r.ID = x.PersonOrganizationID) AS PersonOrganizationIDName, x.Name, x.BenefitType, x.Election, x.EmployeeCostPerYear, x.EmployerValuePerYear, x.CurrencyCode, x.Notes FROM WorkBenefits x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM PersonOrganizations r WHERE r.ID = x.PersonOrganizationID) AS PersonOrganizationID, (SELECT r.JobTitle FROM PersonOrganizations r WHERE r.ID = x.PersonOrganizationID) AS PersonOrganizationIDName, x.Name, x.BenefitType, x.Election, x.EmployeeCostPerYear, x.EmployerValuePerYear, x.CurrencyCode, x.Notes, x.ProviderName, x.CoverageLevel, x.CostPeriod, x.EnrollByDate FROM WorkBenefits x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["WorkBenefits","PersonOrganizations"], bind: () => [], shape: 'rows',
   },
   "spec.work.timeoff": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM PersonOrganizations r WHERE r.ID = x.PersonOrganizationID) AS PersonOrganizationID, (SELECT r.JobTitle FROM PersonOrganizations r WHERE r.ID = x.PersonOrganizationID) AS PersonOrganizationIDName, x.TimeOffType, x.StartDate, x.EndDate, x.Hours, x.Status, x.BalanceAfterHours FROM WorkTimeOff x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["WorkTimeOff","PersonOrganizations"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM PersonOrganizations r WHERE r.ID = x.PersonOrganizationID) AS PersonOrganizationID, (SELECT r.JobTitle FROM PersonOrganizations r WHERE r.ID = x.PersonOrganizationID) AS PersonOrganizationIDName, x.TimeOffType, x.StartDate, x.EndDate, x.Hours, x.Status, x.BalanceAfterHours, x.Notes, (SELECT r.Key FROM People r WHERE r.ID = x.ApprovedByPersonID) AS ApprovedByPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.ApprovedByPersonID) AS ApprovedByPersonIDName FROM WorkTimeOff x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["WorkTimeOff","PersonOrganizations","People"], bind: () => [], shape: 'rows',
   },
   "spec.work.reviews": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM PersonOrganizations r WHERE r.ID = x.PersonOrganizationID) AS PersonOrganizationID, (SELECT r.JobTitle FROM PersonOrganizations r WHERE r.ID = x.PersonOrganizationID) AS PersonOrganizationIDName, x.ReviewDate, x.Rating, x.RaisePercent, x.NewPay, x.PayPeriod, x.CurrencyCode, x.Feedback, x.Goals FROM WorkReviews x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["WorkReviews","PersonOrganizations"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM PersonOrganizations r WHERE r.ID = x.PersonOrganizationID) AS PersonOrganizationID, (SELECT r.JobTitle FROM PersonOrganizations r WHERE r.ID = x.PersonOrganizationID) AS PersonOrganizationIDName, x.ReviewDate, x.Rating, x.RaisePercent, x.NewPay, x.PayPeriod, x.CurrencyCode, x.Feedback, x.Goals, (SELECT r.Key FROM People r WHERE r.ID = x.ReviewerPersonID) AS ReviewerPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.ReviewerPersonID) AS ReviewerPersonIDName, x.ReviewPeriod, x.Strengths FROM WorkReviews x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["WorkReviews","PersonOrganizations","People"], bind: () => [], shape: 'rows',
   },
   "spec.work.wins": {
     sql: "SELECT x.Key AS key, x.Name, x.AchievedDate, x.Description, x.AchievementType FROM Achievements x WHERE x.TrashedAt IS NULL AND x.RowTab = 'career.work.wins' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Achievements"], bind: () => [], shape: 'rows',
   },
   "spec.work.oneonones": {
-    sql: "SELECT x.Key AS key, x.Name, x.Content, x.MeetingDate FROM Notes x WHERE x.TrashedAt IS NULL AND x.RowTab = 'career.work.oneonones' ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["Notes"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, x.Name, x.Content, x.MeetingDate, (SELECT r.Key FROM People r WHERE r.ID = x.WithPersonID) AS WithPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.WithPersonID) AS WithPersonIDName, x.ActionItems, x.NextMeetingDate FROM Notes x WHERE x.TrashedAt IS NULL AND x.RowTab = 'career.work.oneonones' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["Notes","People"], bind: () => [], shape: 'rows',
   },
   "spec.household.chores": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, x.Name, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, (SELECT r.Key FROM People r WHERE r.ID = x.AssignedPersonID) AS AssignedPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.AssignedPersonID) AS AssignedPersonIDName, x.Frequency, x.LastDoneAt, x.NextDueDate, x.Points, x.IsActive FROM Chores x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, x.Name, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, (SELECT r.Key FROM People r WHERE r.ID = x.AssignedPersonID) AS AssignedPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.AssignedPersonID) AS AssignedPersonIDName, x.Frequency, x.LastDoneAt, x.NextDueDate, x.Points, x.IsActive, x.DueTime, x.Instructions, x.RewardAmount FROM Chores x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Chores","Homes","Rooms","People"], bind: () => [], shape: 'rows',
   },
   "spec.household.allowance": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.EntryDate, x.Amount, x.CurrencyCode, x.Jar, x.Reason FROM AllowanceLedger x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.EntryDate, x.Amount, x.CurrencyCode, x.Jar, x.Reason, x.EntryType, x.Notes FROM AllowanceLedger x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["AllowanceLedger","People"], bind: () => [], shape: 'rows',
   },
   "spec.parenting.pregnancy": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.DueDate, (SELECT r.Key FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorIDName, (SELECT r.Key FROM Establishments r WHERE r.ID = x.BirthPlaceEstablishmentID) AS BirthPlaceEstablishmentID, (SELECT r.Name FROM Establishments r WHERE r.ID = x.BirthPlaceEstablishmentID) AS BirthPlaceEstablishmentIDName, x.BirthPlaceName, x.Notes FROM Pregnancies x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.DueDate, (SELECT r.Key FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorIDName, (SELECT r.Key FROM Establishments r WHERE r.ID = x.BirthPlaceEstablishmentID) AS BirthPlaceEstablishmentID, (SELECT r.Name FROM Establishments r WHERE r.ID = x.BirthPlaceEstablishmentID) AS BirthPlaceEstablishmentIDName, x.BirthPlaceName, x.Notes, x.ConceptionDate, x.BirthPlan FROM Pregnancies x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Pregnancies","People","Doctors","Establishments"], bind: () => [], shape: 'rows',
   },
   "spec.parenting.kids": {
-    sql: "SELECT x.Key AS key, x.Name, x.Birthdate FROM People x WHERE x.TrashedAt IS NULL AND x.RowTab = 'family.parenting.kids' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.Birthdate, x.KnownBy, x.Pronouns, x.Allergies, x.MedicalNotes, x.BloodType, x.ShirtSize, x.ShoeSize FROM People x WHERE x.TrashedAt IS NULL AND x.RowTab = 'family.parenting.kids' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["People"], bind: () => [], shape: 'rows',
   },
   "spec.parenting.checkups": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.ScheduledAt, x.VisitAge, x.Status FROM Appointments x WHERE x.TrashedAt IS NULL AND x.RowTab = 'family.parenting.checkups' ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["Appointments","People"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.ScheduledAt, x.VisitAge, x.Status, (SELECT r.Key FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorIDName, x.WeightLb, x.HeightInches, x.Notes FROM Appointments x WHERE x.TrashedAt IS NULL AND x.RowTab = 'family.parenting.checkups' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["Appointments","People","Doctors"], bind: () => [], shape: 'rows',
   },
   "spec.parenting.milestones": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Milestone, x.Area, x.ReachedDate, x.Notes FROM ChildMilestones x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Milestone, x.Area, x.ReachedDate, x.Notes, x.AgeMonths, x.PhotoURL FROM ChildMilestones x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["ChildMilestones","People"], bind: () => [], shape: 'rows',
   },
   "spec.parenting.childcare": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.CareType, x.LicenseURL, x.WeeklyCost, x.CurrencyCode, x.Schedule, x.ApprovedPickup, x.Notes FROM ChildCareProviders x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.CareType, x.LicenseURL, x.WeeklyCost, x.CurrencyCode, x.Schedule, x.ApprovedPickup, x.Notes, x.Phone, (SELECT r.Key FROM People r WHERE r.ID = x.ContactPersonID) AS ContactPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.ContactPersonID) AS ContactPersonIDName, x.StartDate FROM ChildCareProviders x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["ChildCareProviders","Organizations","People"], bind: () => [], shape: 'rows',
   },
   "spec.parenting.activities": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.GradeLevel, x.SupportPlan, (SELECT r.Key FROM People r WHERE r.ID = x.TeacherPersonID) AS TeacherPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.TeacherPersonID) AS TeacherPersonIDName, x.Credential FROM PersonEducation x WHERE x.TrashedAt IS NULL AND x.RowTab = 'family.parenting.activities' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.GradeLevel, x.SupportPlan, (SELECT r.Key FROM People r WHERE r.ID = x.TeacherPersonID) AS TeacherPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.TeacherPersonID) AS TeacherPersonIDName, x.SchoolYear, x.Activity, x.Schedule, x.Cost, x.Credential FROM PersonEducation x WHERE x.TrashedAt IS NULL AND x.RowTab = 'family.parenting.activities' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["PersonEducation","People","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.caregiving.recipients": {
-    sql: "SELECT x.Key AS key, x.Name FROM People x WHERE x.TrashedAt IS NULL AND x.RowTab = 'family.caregiving.recipients' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.Birthdate, x.Relationship, x.Phone, x.AddressText, x.LivingSituation, x.Conditions, x.Allergies, x.Mobility, x.Diet, (SELECT r.Key FROM People r WHERE r.ID = x.DecisionMakerPersonID) AS DecisionMakerPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.DecisionMakerPersonID) AS DecisionMakerPersonIDName, x.HasAdvanceDirective, x.EmergencyNotes FROM People x WHERE x.TrashedAt IS NULL AND x.RowTab = 'family.caregiving.recipients' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["People"], bind: () => [], shape: 'rows',
   },
   "spec.caregiving.log": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.LoggedAt, x.EntryType, x.Notes, (SELECT r.Key FROM People r WHERE r.ID = x.ByPersonID) AS ByPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.ByPersonID) AS ByPersonIDName FROM CareLogs x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.LoggedAt, x.EntryType, x.Notes, (SELECT r.Key FROM People r WHERE r.ID = x.ByPersonID) AS ByPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.ByPersonID) AS ByPersonIDName, x.Mood, x.Ate, x.BloodPressure, x.Minutes FROM CareLogs x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["CareLogs","People"], bind: () => [], shape: 'rows',
   },
   "spec.caregiving.schedule": {
-    sql: "SELECT x.Key AS key, x.Title, x.Description, x.StartAt, x.EndAt, x.TimeZone, x.IsAllDay, x.LocationText, x.AddressID, x.MeetingURL, x.RecurrenceRule, x.Status, x.ExternalID, x.TravelMinutes, (SELECT r.Key FROM People r WHERE r.ID = x.CoveredByPersonID) AS CoveredByPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.CoveredByPersonID) AS CoveredByPersonIDName, x.WithPeople FROM CalendarEvents x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'caregiving.schedule') ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Title, x.Description, x.StartAt, x.EndAt, x.TimeZone, x.IsAllDay, x.LocationText, x.AddressID, x.MeetingURL, x.RecurrenceRule, x.Status, x.ExternalID, x.TravelMinutes, (SELECT r.Key FROM People r WHERE r.ID = x.CoveredByPersonID) AS CoveredByPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.CoveredByPersonID) AS CoveredByPersonIDName, x.WithPeople, x.PrepTasks, x.ShootType, x.Notes FROM CalendarEvents x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'caregiving.schedule') ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["CalendarEvents","People"], bind: () => [], shape: 'rows',
   },
   "spec.familytree.family": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, (SELECT r.Key FROM People r WHERE r.ID = x.RelatedPersonID) AS RelatedPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.RelatedPersonID) AS RelatedPersonIDName, x.RelationshipType FROM PersonRelationships x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, (SELECT r.Key FROM People r WHERE r.ID = x.RelatedPersonID) AS RelatedPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.RelatedPersonID) AS RelatedPersonIDName, x.RelationshipType, x.StartDate, x.EndDate, x.Notes FROM PersonRelationships x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["PersonRelationships","People"], bind: () => [], shape: 'rows',
   },
   "spec.familytree.sources": {
-    sql: "SELECT x.Key AS key, x.Title, x.SourceType, x.Repository, x.URL, x.FileURL, x.RecordDate FROM GenealogySources x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["GenealogySources"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, x.Title, x.SourceType, x.Repository, x.URL, x.FileURL, x.RecordDate, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Citation, x.PlaceName FROM GenealogySources x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["GenealogySources","People"], bind: () => [], shape: 'rows',
   },
   "spec.familytree.trees": {
     sql: "SELECT x.Key AS key, x.Name, (SELECT r.Key FROM People r WHERE r.ID = x.RootPersonID) AS RootPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.RootPersonID) AS RootPersonIDName, x.Description, x.Visibility FROM FamilyTrees x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["FamilyTrees","People"], bind: () => [], shape: 'rows',
   },
   "spec.familytree.dna": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM DNATests r WHERE r.ID = x.DNATestID) AS DNATestID, (SELECT r.Name FROM DNATests r WHERE r.ID = x.DNATestID) AS DNATestIDName, x.MatchName, (SELECT r.Key FROM People r WHERE r.ID = x.MatchPersonID) AS MatchPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.MatchPersonID) AS MatchPersonIDName, x.SharedCentimorgans, x.SharedSegments, x.PredictedRelationship, x.Notes FROM DNAMatches x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM DNATests r WHERE r.ID = x.DNATestID) AS DNATestID, (SELECT r.Name FROM DNATests r WHERE r.ID = x.DNATestID) AS DNATestIDName, x.MatchName, (SELECT r.Key FROM People r WHERE r.ID = x.MatchPersonID) AS MatchPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.MatchPersonID) AS MatchPersonIDName, x.SharedCentimorgans, x.SharedSegments, x.PredictedRelationship, x.Notes, x.LongestSegmentCM, x.Side, x.ContactedDate FROM DNAMatches x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["DNAMatches","DNATests","People"], bind: () => [], shape: 'rows',
   },
   "spec.retirement.retirement": {
-    sql: "SELECT x.Key AS key, x.Name, x.RetirementPlanType, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.ContributionPercent, x.EmployerMatch, x.VestedDate, x.MonthlyBenefitEstimate, x.Beneficiaries, x.BeneficiariesCheckedDate FROM Accounts x WHERE x.TrashedAt IS NULL AND x.AccountType = 'Retirement' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.RetirementPlanType, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.ContributionPercent, x.EmployerMatch, x.VestedDate, x.MonthlyBenefitEstimate, x.Beneficiaries, x.BeneficiariesCheckedDate, x.Balance, x.BalanceDate, x.ContributionType, x.YearToDate, x.InvestedIn, x.ExpenseRatio, x.AccountLastFour FROM Accounts x WHERE x.TrashedAt IS NULL AND x.AccountType = 'Retirement' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Accounts","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.retirement.ssa": {
-    sql: "SELECT x.Key AS key, x.Name, x.ExpectedAmount, x.StartDate, x.Notes FROM IncomeSources x WHERE x.TrashedAt IS NULL AND x.IncomeType = 'Benefits' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.ExpectedAmount, x.StartDate, x.Notes, x.ClaimAge, x.AmountAt62, x.AmountAtFRA, x.AmountAt70, x.StatementDate FROM IncomeSources x WHERE x.TrashedAt IS NULL AND x.IncomeType = 'Benefits' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["IncomeSources"], bind: () => [], shape: 'rows',
   },
   "spec.retirement.pensions": {
-    sql: "SELECT x.Key AS key, x.Name, (SELECT r.Key FROM Organizations r WHERE r.ID = x.PayerOrganizationID) AS PayerOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.PayerOrganizationID) AS PayerOrganizationIDName, x.ExpectedAmount, x.StartDate FROM IncomeSources x WHERE x.TrashedAt IS NULL AND x.IncomeType = 'Pension' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, (SELECT r.Key FROM Organizations r WHERE r.ID = x.PayerOrganizationID) AS PayerOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.PayerOrganizationID) AS PayerOrganizationIDName, x.ExpectedAmount, x.StartDate, x.PensionType, x.SurvivorPercent, x.HasCOLA, x.Phone, x.Notes FROM IncomeSources x WHERE x.TrashedAt IS NULL AND x.IncomeType = 'Pension' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["IncomeSources","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.giving.donations": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.DonorPersonID) AS DonorPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.DonorPersonID) AS DonorPersonIDName, (SELECT r.Key FROM Organizations r WHERE r.ID = x.DonorOrganizationID) AS DonorOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.DonorOrganizationID) AS DonorOrganizationIDName, x.IsAnonymous, x.Amount, x.CurrencyCode, x.DonationDate, x.Method, x.InKindDescription, x.IsTaxDeductible, x.ReceiptSentAt, x.InHonorOf, x.ReceiptURL FROM Donations x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.DonorPersonID) AS DonorPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.DonorPersonID) AS DonorPersonIDName, (SELECT r.Key FROM Organizations r WHERE r.ID = x.DonorOrganizationID) AS DonorOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.DonorOrganizationID) AS DonorOrganizationIDName, x.IsAnonymous, x.Amount, x.CurrencyCode, x.DonationDate, x.Method, x.InKindDescription, x.IsTaxDeductible, x.ReceiptSentAt, x.InHonorOf, x.ReceiptURL, x.Purpose, x.IsRecurring, x.FairMarketValue, x.TaxYear FROM Donations x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Donations","People","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.giving.charities": {
-    sql: "SELECT x.Key AS key, x.Name FROM Organizations x WHERE x.TrashedAt IS NULL AND x.OrganizationType = 'Nonprofit' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.EIN, x.WebsiteURL, x.Cause FROM Organizations x WHERE x.TrashedAt IS NULL AND x.OrganizationType = 'Nonprofit' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.giving.volunteering": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM VolunteerOpportunities r WHERE r.ID = x.VolunteerOpportunityID) AS VolunteerOpportunityID, (SELECT r.Name FROM VolunteerOpportunities r WHERE r.ID = x.VolunteerOpportunityID) AS VolunteerOpportunityIDName, x.Status, x.Hours FROM VolunteerShifts x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM VolunteerOpportunities r WHERE r.ID = x.VolunteerOpportunityID) AS VolunteerOpportunityID, (SELECT r.Name FROM VolunteerOpportunities r WHERE r.ID = x.VolunteerOpportunityID) AS VolunteerOpportunityIDName, x.Status, x.Hours, x.ShiftDate, x.StartTime, x.EndTime, x.Role, x.MilesDriven FROM VolunteerShifts x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["VolunteerShifts","VolunteerOpportunities"], bind: () => [], shape: 'rows',
   },
   "spec.politics.debates": {
-    sql: "SELECT x.Key AS key, x.WikidataID, (SELECT r.Key FROM Events r WHERE r.ID = x.ParentEventID) AS ParentEventID, (SELECT r.Name FROM Events r WHERE r.ID = x.ParentEventID) AS ParentEventIDName, x.EventType, x.Name, (SELECT r.Key FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentID, (SELECT r.Name FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentIDName, x.StartTime, x.EndTime, x.Status, x.TicketURL, x.Description, x.PlaceKey, x.PlaceName, x.PerformerName, x.IsFree, x.InfoURL, x.ParticipantNames, x.TranscriptURL, x.HostName, x.Budget, (SELECT r.Key FROM Elections r WHERE r.ID = x.ElectionID) AS ElectionID, (SELECT r.Name FROM Elections r WHERE r.ID = x.ElectionID) AS ElectionIDName FROM Events x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'politics.debates') ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.WikidataID, (SELECT r.Key FROM Events r WHERE r.ID = x.ParentEventID) AS ParentEventID, (SELECT r.Name FROM Events r WHERE r.ID = x.ParentEventID) AS ParentEventIDName, x.EventType, x.Name, (SELECT r.Key FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentID, (SELECT r.Name FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentIDName, x.StartTime, x.EndTime, x.Status, x.TicketURL, x.Description, x.PlaceKey, x.PlaceName, x.PerformerName, x.IsFree, x.InfoURL, x.ParticipantNames, x.TranscriptURL, x.HostName, x.Budget, x.BroadcastNetwork, x.Notes, x.GuestCount, x.Theme, (SELECT r.Key FROM Elections r WHERE r.ID = x.ElectionID) AS ElectionID, (SELECT r.Name FROM Elections r WHERE r.ID = x.ElectionID) AS ElectionIDName FROM Events x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'politics.debates') ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Events","Establishments","Elections"], bind: () => [], shape: 'rows',
   },
   "spec.politics.ideologies": {
@@ -628,11 +628,11 @@ export const SPEC_QUERIES = {
     tables: ["Ideologies"], bind: () => [], shape: 'rows',
   },
   "spec.politics.parties": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.Abbreviation, x.CountryID, x.StateID, x.Color, x.DissolvedYear, x.PlatformURL FROM PoliticalParties x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.Abbreviation, x.CountryID, x.StateID, x.Color, x.DissolvedYear, x.PlatformURL, x.Phone, x.WebsiteURL FROM PoliticalParties x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["PoliticalParties","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.politics.policies": {
-    sql: "SELECT x.Key AS key, x.Name, x.ExplainerURL, x.CostEstimateURL, x.MyView, x.IsFollowing FROM Interests x WHERE x.TrashedAt IS NULL AND x.RowTab = 'government.politics.policies' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.ExplainerURL, x.CostEstimateURL, x.MyView, x.IsFollowing, x.Topic FROM Interests x WHERE x.TrashedAt IS NULL AND x.RowTab = 'government.politics.policies' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Interests"], bind: () => [], shape: 'rows',
   },
   "spec.politics.rights": {
@@ -640,23 +640,23 @@ export const SPEC_QUERIES = {
     tables: ["Rights"], bind: () => [], shape: 'rows',
   },
   "spec.benefits.cases": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Program, x.CaseNumberLastFour, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OfficeOrganizationID) AS OfficeOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OfficeOrganizationID) AS OfficeOrganizationIDName, (SELECT r.Key FROM People r WHERE r.ID = x.CaseworkerPersonID) AS CaseworkerPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.CaseworkerPersonID) AS CaseworkerPersonIDName, x.Amount, x.CurrencyCode, x.RenewalDate, x.Status FROM BenefitCases x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Program, x.CaseNumberLastFour, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OfficeOrganizationID) AS OfficeOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OfficeOrganizationID) AS OfficeOrganizationIDName, (SELECT r.Key FROM People r WHERE r.ID = x.CaseworkerPersonID) AS CaseworkerPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.CaseworkerPersonID) AS CaseworkerPersonIDName, x.Amount, x.CurrencyCode, x.RenewalDate, x.Status, x.CaseworkerName, x.CaseworkerPhone, x.AppliedDate, x.ApprovedDate, x.PayFrequency, x.PortalURL, x.Notes FROM BenefitCases x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["BenefitCases","People","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.benefits.papers": {
-    sql: "SELECT x.Key AS key, x.Title, x.DueAt, x.Status FROM Tasks x WHERE x.TrashedAt IS NULL AND x.RowTab = 'government.benefits.papers' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Title, x.DueAt, x.Status, x.PaperKind, x.SendTo, x.SentDate, x.SentHow FROM Tasks x WHERE x.TrashedAt IS NULL AND x.RowTab = 'government.benefits.papers' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Tasks"], bind: () => [], shape: 'rows',
   },
   "spec.service.record": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Branch, x.StartDate, x.EndDate, x.JobCode, x.FinalRank, x.DischargeType, x.DD214Location FROM MilitaryService x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Branch, x.StartDate, x.EndDate, x.JobCode, x.FinalRank, x.DischargeType, x.DD214Location, x.Component, x.Deployments, x.HasVAHealthCare FROM MilitaryService x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["MilitaryService","People"], bind: () => [], shape: 'rows',
   },
   "spec.service.claims": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.ClaimType, x.Condition, x.RatingPercent, x.Status, x.FiledDate, x.DecisionDate FROM VAClaims x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["VAClaims","People"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.ClaimType, x.Condition, x.RatingPercent, x.Status, x.FiledDate, x.DecisionDate, x.ClaimNumberLastFour, (SELECT r.Key FROM Organizations r WHERE r.ID = x.RepresentativeOrganizationID) AS RepresentativeOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.RepresentativeOrganizationID) AS RepresentativeOrganizationIDName, x.NextStep FROM VAClaims x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["VAClaims","People","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.medicines.medicines": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Medications r WHERE r.ID = x.MedicationID) AS MedicationID, (SELECT r.Name FROM Medications r WHERE r.ID = x.MedicationID) AS MedicationIDName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Dosage, x.Frequency, x.Instructions, (SELECT r.Key FROM Doctors r WHERE r.ID = x.PrescribedByDoctorID) AS PrescribedByDoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.PrescribedByDoctorID) AS PrescribedByDoctorIDName, (SELECT r.Key FROM Establishments r WHERE r.ID = x.PharmacyEstablishmentID) AS PharmacyEstablishmentID, (SELECT r.Name FROM Establishments r WHERE r.ID = x.PharmacyEstablishmentID) AS PharmacyEstablishmentIDName, x.NextRefillDate, x.RefillsRemaining, x.Status FROM PersonMedications x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Medications r WHERE r.ID = x.MedicationID) AS MedicationID, (SELECT r.Name FROM Medications r WHERE r.ID = x.MedicationID) AS MedicationIDName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Dosage, x.Frequency, x.Instructions, (SELECT r.Key FROM Doctors r WHERE r.ID = x.PrescribedByDoctorID) AS PrescribedByDoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.PrescribedByDoctorID) AS PrescribedByDoctorIDName, (SELECT r.Key FROM Establishments r WHERE r.ID = x.PharmacyEstablishmentID) AS PharmacyEstablishmentID, (SELECT r.Name FROM Establishments r WHERE r.ID = x.PharmacyEstablishmentID) AS PharmacyEstablishmentIDName, x.NextRefillDate, x.RefillsRemaining, x.Status, x.Strength, x.Form, x.Route, x.Reason, x.StartDate, x.RxLastFour, x.Quantity, x.DaysSupply FROM PersonMedications x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["PersonMedications","Medications","People","Doctors","Establishments"], bind: () => [], shape: 'rows',
   },
   "spec.medicines.doses": {
@@ -664,251 +664,251 @@ export const SPEC_QUERIES = {
     tables: ["MedicationDoses","PersonMedications"], bind: () => [], shape: 'rows',
   },
   "spec.medicines.conditions": {
-    sql: "SELECT x.Key AS key, x.Name, x.ConditionType, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Severity, x.Reaction, x.Status, x.DiagnosedDate, x.IsServiceConnected FROM MedicalConditions x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["MedicalConditions","People"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, x.Name, x.ConditionType, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Severity, x.Reaction, x.Status, x.DiagnosedDate, x.IsServiceConnected, (SELECT r.Key FROM Doctors r WHERE r.ID = x.TreatingDoctorID) AS TreatingDoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.TreatingDoctorID) AS TreatingDoctorIDName, x.Notes FROM MedicalConditions x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["MedicalConditions","People","Doctors"], bind: () => [], shape: 'rows',
   },
   "spec.medicines.vaccines": {
-    sql: "SELECT x.Key AS key, x.VaccineName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.DateGiven, x.DoseNumber, x.NextDueDate, (SELECT r.Key FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentID, (SELECT r.Name FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentIDName FROM Vaccinations x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.VaccineName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.DateGiven, x.DoseNumber, x.NextDueDate, (SELECT r.Key FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentID, (SELECT r.Name FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentIDName, x.Manufacturer, x.LotNumber, x.Site, x.ProofURL FROM Vaccinations x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Vaccinations","People","Establishments"], bind: () => [], shape: 'rows',
   },
   "spec.medicines.pharmacies": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, (SELECT r.Key FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentID, (SELECT r.Name FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentIDName, x.Status, x.IsFavorite, x.LastVisitedDate, x.VisitCount, x.Notes, x.DiscountDays, x.Loyalty, x.Accessibility, x.SeatNotes, x.GettingThere, x.OpenMicNight, x.DietOptions, x.HeardFrom, x.AisleOrder FROM PersonEstablishments x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, (SELECT r.Key FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentID, (SELECT r.Name FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentIDName, x.Status, x.IsFavorite, x.LastVisitedDate, x.VisitCount, x.Notes, x.DiscountDays, x.Loyalty, x.Accessibility, x.SeatNotes, x.GettingThere, x.OpenMicNight, x.DietOptions, x.HeardFrom, x.AisleOrder, x.IsMailOrder, x.Phone, x.Hours FROM PersonEstablishments x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["PersonEstablishments","People","Establishments"], bind: () => [], shape: 'rows',
   },
   "spec.vision.exams": {
-    sql: "SELECT x.Key AS key, x.AppointmentType, x.ScheduledAt, (SELECT r.Key FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorIDName, x.Status, x.IsRxCopyReceived FROM Appointments x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.vision.exams' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.AppointmentType, x.ScheduledAt, (SELECT r.Key FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorIDName, x.Status, x.IsRxCopyReceived, x.Reason, x.Copay, x.Notes FROM Appointments x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.vision.exams' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Appointments","Doctors"], bind: () => [], shape: 'rows',
   },
   "spec.vision.rx": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.PrescriptionType, (SELECT r.Key FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorIDName, x.ExamDate, x.RightEye, x.LeftEye, x.PupillaryDistanceMm, x.ExpirationDate FROM VisionPrescriptions x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.PrescriptionType, (SELECT r.Key FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorIDName, x.ExamDate, x.RightEye, x.LeftEye, x.PupillaryDistanceMm, x.ExpirationDate, x.RightSphere, x.RightCylinder, x.RightAxis, x.LeftSphere, x.LeftCylinder, x.LeftAxis, x.AddPower, x.IssuedDate, x.ContactBrand FROM VisionPrescriptions x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["VisionPrescriptions","People","Doctors"], bind: () => [], shape: 'rows',
   },
   "spec.vision.aids": {
-    sql: "SELECT x.Key AS key, x.Name, x.PurchaseDate, x.PurchasePrice, x.WarrantyEndDate FROM Belongings x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.vision.aids' ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["Belongings"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, x.Name, x.PurchaseDate, x.PurchasePrice, x.WarrantyEndDate, x.AidKind, (SELECT r.Key FROM Brands r WHERE r.ID = x.BrandID) AS BrandID, (SELECT r.Name FROM Brands r WHERE r.ID = x.BrandID) AS BrandIDName, x.StoreName FROM Belongings x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.vision.aids' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["Belongings","Brands"], bind: () => [], shape: 'rows',
   },
   "spec.recovery.days": {
-    sql: "SELECT x.Key AS key, x.Name, x.Description, x.HabitType, x.Frequency, x.TargetPerPeriod, x.Unit, x.ReminderTime, (SELECT r.Key FROM Categories r WHERE r.ID = x.CategoryID) AS CategoryID, (SELECT r.Name FROM Categories r WHERE r.ID = x.CategoryID) AS CategoryIDName, x.Color, x.Icon, x.StartDate, x.IsArchived, x.SavedPerDay, x.ShowStreak FROM Habits x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'recovery.days') ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.Description, x.HabitType, x.Frequency, x.TargetPerPeriod, x.Unit, x.ReminderTime, (SELECT r.Key FROM Categories r WHERE r.ID = x.CategoryID) AS CategoryID, (SELECT r.Name FROM Categories r WHERE r.ID = x.CategoryID) AS CategoryIDName, x.Color, x.Icon, x.StartDate, x.IsArchived, x.SavedPerDay, x.ShowStreak, x.Why, x.SponsorName, x.Cue FROM Habits x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'recovery.days') ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Habits","Categories"], bind: () => [], shape: 'rows',
   },
   "spec.recovery.cravings": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.LoggedAt, x.Mood, x.Energy, x.Notes, x.Feelings, x.Intensity, x.Trigger, x.WhatHelped FROM MoodLog x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.LoggedAt, x.Mood, x.Energy, x.Notes, x.Feelings, x.Intensity, x.Trigger, x.WhatHelped, x.Situation, x.Outcome FROM MoodLog x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["MoodLog","People"], bind: () => [], shape: 'rows',
   },
   "spec.recovery.meetings": {
-    sql: "SELECT x.Key AS key, x.Name, x.MeetingSchedule, x.Phone, x.WebsiteURL FROM CommunityGroups x WHERE x.TrashedAt IS NULL AND x.GroupType = 'Support Group' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.MeetingSchedule, x.Phone, x.WebsiteURL, x.Format, x.PlaceName, x.MeetingURL, x.Program FROM CommunityGroups x WHERE x.TrashedAt IS NULL AND x.GroupType = 'Support Group' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["CommunityGroups"], bind: () => [], shape: 'rows',
   },
   "spec.reproductive.cycle": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.LogDate, x.Flow, x.Symptoms, x.Notes FROM CycleLog x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.LogDate, x.Flow, x.Symptoms, x.Notes, x.TemperatureF, x.Mood FROM CycleLog x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["CycleLog","People"], bind: () => [], shape: 'rows',
   },
   "spec.reproductive.contraception": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Medications r WHERE r.ID = x.MedicationID) AS MedicationID, (SELECT r.Name FROM Medications r WHERE r.ID = x.MedicationID) AS MedicationIDName, x.StartDate, x.NextRefillDate FROM PersonMedications x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.reproductive.contraception' ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["PersonMedications","Medications"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Medications r WHERE r.ID = x.MedicationID) AS MedicationID, (SELECT r.Name FROM Medications r WHERE r.ID = x.MedicationID) AS MedicationIDName, x.StartDate, x.NextRefillDate, x.MethodKind, x.ReplaceBy, (SELECT r.Key FROM Doctors r WHERE r.ID = x.PrescribedByDoctorID) AS PrescribedByDoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.PrescribedByDoctorID) AS PrescribedByDoctorIDName FROM PersonMedications x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.reproductive.contraception' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["PersonMedications","Medications","Doctors"], bind: () => [], shape: 'rows',
   },
   "spec.reproductive.screenings": {
-    sql: "SELECT x.Key AS key, x.ScheduledAt, x.Reason, x.Status, x.AppointmentType FROM Appointments x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.reproductive.screenings' ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["Appointments"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, x.ScheduledAt, x.Reason, x.Status, (SELECT r.Key FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorID, (SELECT r.Specialty FROM Doctors r WHERE r.ID = x.DoctorID) AS DoctorIDName, x.Result, x.NextDue, x.AppointmentType FROM Appointments x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.reproductive.screenings' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["Appointments","Doctors"], bind: () => [], shape: 'rows',
   },
   "spec.access.needs": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Area, x.Accommodation, x.AppliesTo FROM AccessNeeds x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Area, x.Accommodation, x.AppliesTo, x.Notes, x.DocumentedDate FROM AccessNeeds x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["AccessNeeds","People"], bind: () => [], shape: 'rows',
   },
   "spec.access.equipment": {
-    sql: "SELECT x.Key AS key, x.Name, x.PurchaseDate, x.WarrantyEndDate, x.Notes FROM Belongings x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.access.equipment' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.PurchaseDate, x.WarrantyEndDate, x.Notes, x.EquipmentKind, x.SupplierName, x.CoveredBy, x.ServiceDue FROM Belongings x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.access.equipment' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Belongings"], bind: () => [], shape: 'rows',
   },
   "spec.access.requests": {
-    sql: "SELECT x.Key AS key, x.Title, (SELECT r.Key FROM Organizations r WHERE r.ID = x.RelatedOrganizationID) AS RelatedOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.RelatedOrganizationID) AS RelatedOrganizationIDName, x.Status FROM Tasks x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.access.requests' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Title, (SELECT r.Key FROM Organizations r WHERE r.ID = x.RelatedOrganizationID) AS RelatedOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.RelatedOrganizationID) AS RelatedOrganizationIDName, x.Status, x.DueAt, x.SentDate, x.Notes FROM Tasks x WHERE x.TrashedAt IS NULL AND x.RowTab = 'health.access.requests' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Tasks","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.crafts.projects": {
-    sql: "SELECT x.Key AS key, x.Name, x.Craft, x.Status, x.PatternURL, (SELECT r.Key FROM People r WHERE r.ID = x.ForPersonID) AS ForPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.ForPersonID) AS ForPersonIDName, x.StartedDate, x.FinishedDate, x.PhotoURL, x.Notes FROM CraftProjects x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.Craft, x.Status, x.PatternURL, (SELECT r.Key FROM People r WHERE r.ID = x.ForPersonID) AS ForPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.ForPersonID) AS ForPersonIDName, x.StartedDate, x.FinishedDate, x.PhotoURL, x.Notes, x.Designer, x.Size FROM CraftProjects x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["CraftProjects","People"], bind: () => [], shape: 'rows',
   },
   "spec.crafts.stash": {
-    sql: "SELECT x.Key AS key, x.Name, x.SupplyType, x.Quantity, x.Unit, x.Color, x.StorageLocation FROM SupplyStash x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.SupplyType, x.Quantity, x.Unit, x.Color, x.StorageLocation, x.Brand, x.YarnWeight, x.Fiber, x.DyeLot, x.Cost FROM SupplyStash x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["SupplyStash"], bind: () => [], shape: 'rows',
   },
   "spec.photography.gear": {
-    sql: "SELECT x.Key AS key, x.Name, (SELECT r.Key FROM Brands r WHERE r.ID = x.BrandID) AS BrandID, (SELECT r.Name FROM Brands r WHERE r.ID = x.BrandID) AS BrandIDName, x.PurchasePrice, x.SerialNumber FROM Belongings x WHERE x.TrashedAt IS NULL AND x.RowTab = 'hobbies.photography.gear' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, (SELECT r.Key FROM Brands r WHERE r.ID = x.BrandID) AS BrandID, (SELECT r.Name FROM Brands r WHERE r.ID = x.BrandID) AS BrandIDName, x.PurchasePrice, x.SerialNumber, x.GearKind, x.PurchaseDate, x.WarrantyEndDate, x.Notes FROM Belongings x WHERE x.TrashedAt IS NULL AND x.RowTab = 'hobbies.photography.gear' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Belongings","Brands"], bind: () => [], shape: 'rows',
   },
   "spec.photography.shoots": {
-    sql: "SELECT x.Key AS key, x.Title, x.Description, x.StartAt, x.EndAt, x.TimeZone, x.IsAllDay, x.LocationText, x.AddressID, x.MeetingURL, x.RecurrenceRule, x.Status, x.ExternalID, x.TravelMinutes, (SELECT r.Key FROM People r WHERE r.ID = x.CoveredByPersonID) AS CoveredByPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.CoveredByPersonID) AS CoveredByPersonIDName, x.WithPeople FROM CalendarEvents x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'photography.shoots') ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Title, x.Description, x.StartAt, x.EndAt, x.TimeZone, x.IsAllDay, x.LocationText, x.AddressID, x.MeetingURL, x.RecurrenceRule, x.Status, x.ExternalID, x.TravelMinutes, (SELECT r.Key FROM People r WHERE r.ID = x.CoveredByPersonID) AS CoveredByPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.CoveredByPersonID) AS CoveredByPersonIDName, x.WithPeople, x.PrepTasks, x.ShootType, x.Notes FROM CalendarEvents x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'photography.shoots') ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["CalendarEvents","People"], bind: () => [], shape: 'rows',
   },
   "spec.photography.spots": {
-    sql: "SELECT x.Key AS key, x.Name, x.PlaceKey, x.PlaceName, x.BestTime, x.Latitude, x.Longitude FROM SavedPlaces x WHERE x.TrashedAt IS NULL AND x.RowTab = 'hobbies.photography.spots' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.PlaceKey, x.PlaceName, x.BestTime, x.SpotKind, x.Notes, x.Latitude, x.Longitude FROM SavedPlaces x WHERE x.TrashedAt IS NULL AND x.RowTab = 'hobbies.photography.spots' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["SavedPlaces"], bind: () => [], shape: 'rows',
   },
   "spec.creative.works": {
-    sql: "SELECT x.Key AS key, x.Name, x.WorkType, x.CreativeStatus, x.WordCount, x.FileURL FROM Works x WHERE x.TrashedAt IS NULL AND x.RowTab = 'hobbies.creative.works' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.WorkType, x.CreativeStatus, x.WordCount, x.FileURL, x.Genre, x.StartedDate, x.TargetWordCount, x.Notes FROM Works x WHERE x.TrashedAt IS NULL AND x.RowTab = 'hobbies.creative.works' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Works"], bind: () => [], shape: 'rows',
   },
   "spec.creative.practice": {
-    sql: "SELECT x.Key AS key, x.PracticeDate, x.Skill, x.Minutes, x.Notes FROM PracticeSessions x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.PracticeDate, x.Skill, x.Minutes, x.Notes, x.Rating FROM PracticeSessions x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["PracticeSessions"], bind: () => [], shape: 'rows',
   },
   "spec.creative.submissions": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Works r WHERE r.ID = x.WorkID) AS WorkID, (SELECT r.Name FROM Works r WHERE r.ID = x.WorkID) AS WorkIDName, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.SubmittedDate, x.Fee, x.CurrencyCode, x.Status, x.ResponseDate FROM CreativeSubmissions x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Works r WHERE r.ID = x.WorkID) AS WorkID, (SELECT r.Name FROM Works r WHERE r.ID = x.WorkID) AS WorkIDName, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.SubmittedDate, x.Fee, x.CurrencyCode, x.Status, x.ResponseDate, x.PaymentAmount, x.SubmissionURL, x.Notes FROM CreativeSubmissions x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["CreativeSubmissions","Works","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.homes.lease": {
-    sql: "SELECT x.Key AS key, x.StartDate, x.EndDate, x.MonthlyRent, x.CurrencyCode, x.SecurityDeposit, x.RentDueDay, x.LateFee, x.Status, x.DocumentURL, x.MoveInPhotosURL FROM Leases x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.StartDate, x.EndDate, x.MonthlyRent, x.CurrencyCode, x.SecurityDeposit, x.RentDueDay, x.LateFee, x.Status, x.DocumentURL, x.MoveInPhotosURL, x.LandlordName, x.LeaseType, x.LandlordPhone, x.LandlordEmail, x.GraceDays, x.PaymentMethod, x.UtilitiesIncluded, x.PetDeposit, x.PetRent, x.Parking, x.IsRentersInsuranceRequired, x.NoticeDays FROM Leases x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Leases"], bind: () => [], shape: 'rows',
   },
   "spec.homes.homes": {
-    sql: "SELECT x.Key AS key, x.Name, x.PlaceKey, x.PlaceName, x.HomeType, x.Ownership, x.MoveInDate, x.MoveOutDate, (SELECT r.Key FROM People r WHERE r.ID = x.LandlordPersonID) AS LandlordPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.LandlordPersonID) AS LandlordPersonIDName FROM Homes x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.PlaceKey, x.PlaceName, x.HomeType, x.Ownership, x.MoveInDate, x.MoveOutDate, (SELECT r.Key FROM People r WHERE r.ID = x.LandlordPersonID) AS LandlordPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.LandlordPersonID) AS LandlordPersonIDName, x.Bedrooms, x.Bathrooms, x.SquareFeet, x.YearBuilt, x.PurchasePrice, x.ParcelNumber FROM Homes x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Homes","People"], bind: () => [], shape: 'rows',
   },
   "spec.homes.rooms": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, x.Name, x.Floor, x.SquareFeet, x.PaintColor, x.Notes FROM Rooms x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, x.Name, x.Floor, x.SquareFeet, x.PaintColor, x.Notes, x.WidthFeet, x.LengthFeet, x.FlooringType FROM Rooms x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Rooms","Homes"], bind: () => [], shape: 'rows',
   },
   "spec.homes.smart": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, x.Name, x.DeviceType, (SELECT r.Key FROM Brands r WHERE r.ID = x.BrandID) AS BrandID, (SELECT r.Name FROM Brands r WHERE r.ID = x.BrandID) AS BrandIDName, x.Platform, x.IPAddress, x.MACAddress, x.FirmwareVersion, x.Notes FROM SmartDevices x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, x.Name, x.DeviceType, (SELECT r.Key FROM Brands r WHERE r.ID = x.BrandID) AS BrandID, (SELECT r.Name FROM Brands r WHERE r.ID = x.BrandID) AS BrandIDName, x.Platform, x.IPAddress, x.MACAddress, x.FirmwareVersion, x.Notes, x.ModelNumber, x.InstalledDate, x.AppName FROM SmartDevices x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["SmartDevices","Homes","Rooms","Brands"], bind: () => [], shape: 'rows',
   },
   "spec.upkeep.upkeep": {
-    sql: "SELECT x.Key AS key, x.Name, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, x.IntervalDays, x.DueMonth, x.LastDoneDate, x.NextDueDate, x.Instructions FROM MaintenanceSchedules x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, x.IntervalDays, x.DueMonth, x.LastDoneDate, x.NextDueDate, x.Instructions, x.Season, x.DoneBy, x.EstimatedCost FROM MaintenanceSchedules x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["MaintenanceSchedules","Homes"], bind: () => [], shape: 'rows',
   },
   "spec.upkeep.log": {
-    sql: "SELECT x.Key AS key, x.Description, x.DoneDate, (SELECT r.Key FROM Appliances r WHERE r.ID = x.ApplianceID) AS ApplianceID, (SELECT r.Key FROM Organizations r WHERE r.ID = x.ProviderOrganizationID) AS ProviderOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.ProviderOrganizationID) AS ProviderOrganizationIDName, x.Cost, (SELECT r.Key FROM Transactions r WHERE r.ID = x.TransactionID) AS TransactionID, (SELECT r.PayeeName FROM Transactions r WHERE r.ID = x.TransactionID) AS TransactionIDName, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName FROM MaintenanceLogs x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Description, x.DoneDate, (SELECT r.Key FROM Appliances r WHERE r.ID = x.ApplianceID) AS ApplianceID, (SELECT r.Key FROM Organizations r WHERE r.ID = x.ProviderOrganizationID) AS ProviderOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.ProviderOrganizationID) AS ProviderOrganizationIDName, x.Cost, (SELECT r.Key FROM Transactions r WHERE r.ID = x.TransactionID) AS TransactionID, (SELECT r.PayeeName FROM Transactions r WHERE r.ID = x.TransactionID) AS TransactionIDName, x.Kind, x.Notes, x.WarrantyUntil, x.ReceiptURL, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName FROM MaintenanceLogs x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["MaintenanceLogs","Appliances","Organizations","Transactions","Homes"], bind: () => [], shape: 'rows',
   },
   "spec.upkeep.appliances": {
-    sql: "SELECT x.Key AS key, x.ApplianceType, (SELECT r.Key FROM Brands r WHERE r.ID = x.BrandID) AS BrandID, (SELECT r.Name FROM Brands r WHERE r.ID = x.BrandID) AS BrandIDName, x.ModelNumber, x.InstalledDate, x.FilterSize, x.ManualURL, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName FROM Appliances x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["Appliances","Brands","Homes"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, x.ApplianceType, (SELECT r.Key FROM Brands r WHERE r.ID = x.BrandID) AS BrandID, (SELECT r.Name FROM Brands r WHERE r.ID = x.BrandID) AS BrandIDName, x.ModelNumber, x.InstalledDate, x.FilterSize, x.ManualURL, x.SerialLastFour, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, x.PurchasePrice, x.WarrantyEndDate, x.ExpectedLifeYears, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName FROM Appliances x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["Appliances","Brands","Rooms","Homes"], bind: () => [], shape: 'rows',
   },
   "spec.upkeep.projects": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, x.Name, x.Description, x.Status, x.Budget, x.ActualCost, x.CurrencyCode, (SELECT r.Key FROM Organizations r WHERE r.ID = x.ContractorOrganizationID) AS ContractorOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.ContractorOrganizationID) AS ContractorOrganizationIDName, x.StartDate, x.EndDate, x.PermitNumber FROM HomeProjects x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, x.Name, x.Description, x.Status, x.Budget, x.ActualCost, x.CurrencyCode, (SELECT r.Key FROM Organizations r WHERE r.ID = x.ContractorOrganizationID) AS ContractorOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.ContractorOrganizationID) AS ContractorOrganizationIDName, x.StartDate, x.EndDate, x.PermitNumber, x.IsPermitRequired, x.Notes FROM HomeProjects x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["HomeProjects","Homes","Rooms","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.utilities.internet": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM ITServices r WHERE r.ID = x.ITServiceID) AS ITServiceID, (SELECT r.Name FROM ITServices r WHERE r.ID = x.ITServiceID) AS ITServiceIDName, x.PlanName, x.Status, x.AccountLastFour, x.StartDate, x.RenewalDate, x.EndDate, x.Cost, x.CurrencyCode, x.BillingFrequency, x.IsAutoRenew, x.Notes, x.SpeedPaidMbps, x.SpeedMeasuredMbps, x.CancelURL FROM ServiceSubscriptions x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM ITServices r WHERE r.ID = x.ITServiceID) AS ITServiceID, (SELECT r.Name FROM ITServices r WHERE r.ID = x.ITServiceID) AS ITServiceIDName, x.PlanName, x.Status, x.AccountLastFour, x.StartDate, x.RenewalDate, x.EndDate, x.Cost, x.CurrencyCode, x.BillingFrequency, x.IsAutoRenew, x.Notes, x.SpeedPaidMbps, x.SpeedMeasuredMbps, x.CancelURL, x.ProviderPhone, x.ContractEndDate, x.DataCapGB, x.EquipmentFee FROM ServiceSubscriptions x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["ServiceSubscriptions","ITServices"], bind: () => [], shape: 'rows',
   },
   "spec.utilities.utilities": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, x.UtilityType, (SELECT r.Key FROM Organizations r WHERE r.ID = x.ProviderOrganizationID) AS ProviderOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.ProviderOrganizationID) AS ProviderOrganizationIDName, x.AccountLastFour, (SELECT r.Key FROM RecurringTransactions r WHERE r.ID = x.RecurringTransactionID) AS RecurringTransactionID, x.IsActive, x.OutageURL FROM UtilityAccounts x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, x.UtilityType, (SELECT r.Key FROM Organizations r WHERE r.ID = x.ProviderOrganizationID) AS ProviderOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.ProviderOrganizationID) AS ProviderOrganizationIDName, x.AccountLastFour, (SELECT r.Key FROM RecurringTransactions r WHERE r.ID = x.RecurringTransactionID) AS RecurringTransactionID, x.IsActive, x.OutageURL, x.Phone, x.PlanName, x.HasBudgetBilling, x.HasAutoPay, x.StartDate FROM UtilityAccounts x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["UtilityAccounts","Homes","Organizations","RecurringTransactions"], bind: () => [], shape: 'rows',
   },
   "spec.utilities.readings": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM UtilityAccounts r WHERE r.ID = x.UtilityAccountID) AS UtilityAccountID, (SELECT r.UtilityType FROM UtilityAccounts r WHERE r.ID = x.UtilityAccountID) AS UtilityAccountIDName, x.ReadingDate, x.Reading, x.Unit, x.Cost FROM MeterReadings x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM UtilityAccounts r WHERE r.ID = x.UtilityAccountID) AS UtilityAccountID, (SELECT r.UtilityType FROM UtilityAccounts r WHERE r.ID = x.UtilityAccountID) AS UtilityAccountIDName, x.ReadingDate, x.Reading, x.Unit, x.Cost, x.Notes FROM MeterReadings x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["MeterReadings","UtilityAccounts"], bind: () => [], shape: 'rows',
   },
   "spec.belongings.items": {
-    sql: "SELECT x.Key AS key, x.Name, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, x.Category, (SELECT r.Key FROM Brands r WHERE r.ID = x.BrandID) AS BrandID, (SELECT r.Name FROM Brands r WHERE r.ID = x.BrandID) AS BrandIDName, x.PurchaseDate, x.PurchasePrice, x.EstimatedValue, x.SerialNumber, x.PhotoURL, x.ReceiptURL FROM Belongings x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, x.Category, (SELECT r.Key FROM Brands r WHERE r.ID = x.BrandID) AS BrandID, (SELECT r.Name FROM Brands r WHERE r.ID = x.BrandID) AS BrandIDName, x.PurchaseDate, x.PurchasePrice, x.EstimatedValue, x.SerialNumber, x.PhotoURL, x.ReceiptURL, x.ModelNumber, x.Condition, x.StoreName, x.WarrantyEndDate, x.Notes FROM Belongings x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Belongings","Rooms","Brands"], bind: () => [], shape: 'rows',
   },
   "spec.belongings.returns": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Transactions r WHERE r.ID = x.TransactionID) AS TransactionID, (SELECT r.PayeeName FROM Transactions r WHERE r.ID = x.TransactionID) AS TransactionIDName, (SELECT r.Key FROM Products r WHERE r.ID = x.ProductID) AS ProductID, (SELECT r.Name FROM Products r WHERE r.ID = x.ProductID) AS ProductIDName, x.Name, x.Quantity, x.UnitPrice, x.ReturnByDate, x.WarrantyEndDate, x.ReceiptURL, x.ReturnStatus FROM TransactionItems x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Transactions r WHERE r.ID = x.TransactionID) AS TransactionID, (SELECT r.PayeeName FROM Transactions r WHERE r.ID = x.TransactionID) AS TransactionIDName, (SELECT r.Key FROM Products r WHERE r.ID = x.ProductID) AS ProductID, (SELECT r.Name FROM Products r WHERE r.ID = x.ProductID) AS ProductIDName, x.Name, x.Quantity, x.UnitPrice, x.ReturnByDate, x.WarrantyEndDate, x.ReceiptURL, x.ReturnStatus, x.StoreName, x.Amount, x.ReturnReason, x.TrackingNumber FROM TransactionItems x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["TransactionItems","Transactions","Products"], bind: () => [], shape: 'rows',
   },
   "spec.wardrobe.closet": {
-    sql: "SELECT x.Key AS key, x.Name, x.ClothingType, x.Seasons, x.Color, x.Size, x.LastWornDate, x.PhotoURL FROM Belongings x WHERE x.TrashedAt IS NULL AND x.Category = 'Clothing' ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["Belongings"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, x.Name, x.ClothingType, x.Seasons, x.Color, x.Size, x.LastWornDate, x.PhotoURL, (SELECT r.Key FROM Brands r WHERE r.ID = x.BrandID) AS BrandID, (SELECT r.Name FROM Brands r WHERE r.ID = x.BrandID) AS BrandIDName, x.Material, x.CareInstructions, x.PurchasePrice, x.Occasion FROM Belongings x WHERE x.TrashedAt IS NULL AND x.Category = 'Clothing' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["Belongings","Brands"], bind: () => [], shape: 'rows',
   },
   "spec.wardrobe.outfits": {
-    sql: "SELECT x.Key AS key, x.Name, x.Items, x.Occasion, x.PhotoURL FROM Outfits x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.Items, x.Occasion, x.PhotoURL, x.Seasons, x.LastWornDate FROM Outfits x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Outfits"], bind: () => [], shape: 'rows',
   },
   "spec.wardrobe.sizes": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.SizeType, x.Size, x.BrandNote, x.MeasuredDate FROM PersonSizes x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.SizeType, x.Size, x.BrandNote, x.MeasuredDate, x.Measurement FROM PersonSizes x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["PersonSizes","People"], bind: () => [], shape: 'rows',
   },
   "spec.mail.packages": {
-    sql: "SELECT x.Key AS key, x.Direction, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.MailType, x.Description, x.Carrier, x.TrackingNumber, x.PostageCost, x.SentDate, x.DeliveredDate, x.Status, (SELECT r.Key FROM Gifts r WHERE r.ID = x.GiftID) AS GiftID, (SELECT r.Description FROM Gifts r WHERE r.ID = x.GiftID) AS GiftIDName, (SELECT r.Key FROM MailItems r WHERE r.ID = x.ReplyToMailItemID) AS ReplyToMailItemID, (SELECT r.Description FROM MailItems r WHERE r.ID = x.ReplyToMailItemID) AS ReplyToMailItemIDName, x.Notes, x.RespondByDate FROM MailItems x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'mail.packages') ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Direction, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.MailType, x.Description, x.Carrier, x.TrackingNumber, x.PostageCost, x.SentDate, x.DeliveredDate, x.Status, (SELECT r.Key FROM Gifts r WHERE r.ID = x.GiftID) AS GiftID, (SELECT r.Description FROM Gifts r WHERE r.ID = x.GiftID) AS GiftIDName, (SELECT r.Key FROM MailItems r WHERE r.ID = x.ReplyToMailItemID) AS ReplyToMailItemID, (SELECT r.Description FROM MailItems r WHERE r.ID = x.ReplyToMailItemID) AS ReplyToMailItemIDName, x.Notes, x.RespondByDate, x.ExpectedDate, x.FromName, x.OrderNumber, x.LetterType FROM MailItems x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'mail.packages') ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["MailItems","People","Organizations","Gifts"], bind: () => [], shape: 'rows',
   },
   "spec.mail.letters": {
-    sql: "SELECT x.Key AS key, x.Direction, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.MailType, x.Description, x.Carrier, x.TrackingNumber, x.PostageCost, x.SentDate, x.DeliveredDate, x.Status, (SELECT r.Key FROM Gifts r WHERE r.ID = x.GiftID) AS GiftID, (SELECT r.Description FROM Gifts r WHERE r.ID = x.GiftID) AS GiftIDName, (SELECT r.Key FROM MailItems r WHERE r.ID = x.ReplyToMailItemID) AS ReplyToMailItemID, (SELECT r.Description FROM MailItems r WHERE r.ID = x.ReplyToMailItemID) AS ReplyToMailItemIDName, x.Notes, x.RespondByDate FROM MailItems x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'mail.letters') ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Direction, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.MailType, x.Description, x.Carrier, x.TrackingNumber, x.PostageCost, x.SentDate, x.DeliveredDate, x.Status, (SELECT r.Key FROM Gifts r WHERE r.ID = x.GiftID) AS GiftID, (SELECT r.Description FROM Gifts r WHERE r.ID = x.GiftID) AS GiftIDName, (SELECT r.Key FROM MailItems r WHERE r.ID = x.ReplyToMailItemID) AS ReplyToMailItemID, (SELECT r.Description FROM MailItems r WHERE r.ID = x.ReplyToMailItemID) AS ReplyToMailItemIDName, x.Notes, x.RespondByDate, x.ExpectedDate, x.FromName, x.OrderNumber, x.LetterType FROM MailItems x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'mail.letters') ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["MailItems","People","Organizations","Gifts"], bind: () => [], shape: 'rows',
   },
   "spec.mail.optouts": {
-    sql: "SELECT x.Key AS key, x.Name, x.OptOutType, x.Status, x.DoneDate, x.RenewDate, x.URL FROM OptOuts x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'mail.optouts') ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.OptOutType, x.Status, x.DoneDate, x.RenewDate, x.URL, x.Notes FROM OptOuts x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'mail.optouts') ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["OptOuts"], bind: () => [], shape: 'rows',
   },
   "spec.moving.boxes": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, x.BoxNumber, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, x.Contents, x.IsFragile, x.IsOpenFirst FROM MovingBoxes x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, x.BoxNumber, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, x.ToRoomName, x.Contents, x.IsFragile, x.IsOpenFirst, x.WeightPounds, x.PackedDate FROM MovingBoxes x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["MovingBoxes","Homes","Rooms"], bind: () => [], shape: 'rows',
   },
   "spec.moving.movers": {
-    sql: "SELECT x.Key AS key, x.Name, x.USDOTNumber, x.QuoteAmount, x.QuoteType, x.Phone FROM LocalServices x WHERE x.TrashedAt IS NULL AND x.RowTab = 'home.moving.movers' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.USDOTNumber, x.QuoteAmount, x.QuoteType, x.Phone, x.MCNumber, x.Email, x.MoveDate, x.Deposit, x.InventoryURL FROM LocalServices x WHERE x.TrashedAt IS NULL AND x.RowTab = 'home.moving.movers' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["LocalServices"], bind: () => [], shape: 'rows',
   },
   "spec.househunting.searches": {
-    sql: "SELECT x.Key AS key, x.Name, x.ListingType, x.PlaceKeys, x.MaxPrice, x.CurrencyCode, x.MinBedrooms, x.MinBathrooms, x.MustHaves, x.IsActive FROM HomeSearches x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.ListingType, x.PlaceKeys, x.MaxPrice, x.CurrencyCode, x.MinBedrooms, x.MinBathrooms, x.MustHaves, x.IsActive, x.MaxMonthlyPayment, x.MoveByDate, x.MaxCommuteMinutes FROM HomeSearches x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["HomeSearches"], bind: () => [], shape: 'rows',
   },
   "spec.househunting.listings": {
-    sql: "SELECT x.Key AS key, x.ListingType, x.Price, x.CurrencyCode, x.AvailableDate, x.Description, x.ListingURL, x.Status, x.PetsAllowed FROM PropertyListings x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.ListingType, x.Price, x.CurrencyCode, x.AvailableDate, x.Description, x.ListingURL, x.Status, x.PetsAllowed, x.AddressText, x.Bedrooms, x.Bathrooms, x.SquareFeet, x.HOAFee, x.TourAt, x.AgentName, x.AgentPhone, x.Rating FROM PropertyListings x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["PropertyListings"], bind: () => [], shape: 'rows',
   },
   "spec.matters.matters": {
-    sql: "SELECT x.Key AS key, x.Name, x.MatterType, x.Status, x.OpenedDate, x.ClosedDate, (SELECT r.Key FROM People r WHERE r.ID = x.AttorneyPersonID) AS AttorneyPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.AttorneyPersonID) AS AttorneyPersonIDName, (SELECT r.Key FROM Organizations r WHERE r.ID = x.LawFirmOrganizationID) AS LawFirmOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.LawFirmOrganizationID) AS LawFirmOrganizationIDName, x.CourtCaseNumber, x.Description FROM LegalMatters x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.MatterType, x.Status, x.OpenedDate, x.ClosedDate, (SELECT r.Key FROM People r WHERE r.ID = x.AttorneyPersonID) AS AttorneyPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.AttorneyPersonID) AS AttorneyPersonIDName, (SELECT r.Key FROM Organizations r WHERE r.ID = x.LawFirmOrganizationID) AS LawFirmOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.LawFirmOrganizationID) AS LawFirmOrganizationIDName, x.CourtCaseNumber, x.Description, x.CourtName, x.OtherParty, x.MyRole, x.FeeArrangement FROM LegalMatters x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["LegalMatters","People","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.matters.deadlines": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM LegalMatters r WHERE r.ID = x.LegalMatterID) AS LegalMatterID, (SELECT r.Name FROM LegalMatters r WHERE r.ID = x.LegalMatterID) AS LegalMatterIDName, x.Name, x.DueAt, x.DeadlineType, x.Location, x.Status FROM MatterDeadlines x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM LegalMatters r WHERE r.ID = x.LegalMatterID) AS LegalMatterID, (SELECT r.Name FROM LegalMatters r WHERE r.ID = x.LegalMatterID) AS LegalMatterIDName, x.Name, x.DueAt, x.DeadlineType, x.Location, x.Status, x.Notes FROM MatterDeadlines x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["MatterDeadlines","LegalMatters"], bind: () => [], shape: 'rows',
   },
   "spec.matters.filings": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM LegalMatters r WHERE r.ID = x.LegalMatterID) AS LegalMatterID, (SELECT r.Name FROM LegalMatters r WHERE r.ID = x.LegalMatterID) AS LegalMatterIDName, x.Name, x.DocumentType, x.DocumentDate, x.FileURL FROM LegalMatterDocuments x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM LegalMatters r WHERE r.ID = x.LegalMatterID) AS LegalMatterID, (SELECT r.Name FROM LegalMatters r WHERE r.ID = x.LegalMatterID) AS LegalMatterIDName, x.Name, x.DocumentType, x.DocumentDate, x.FileURL, x.FiledDate, x.FiledBy FROM LegalMatterDocuments x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["LegalMatterDocuments","LegalMatters"], bind: () => [], shape: 'rows',
   },
   "spec.contracts.contracts": {
-    sql: "SELECT x.Key AS key, x.Name, x.ContractType, x.Status, x.EffectiveDate, x.ExpirationDate, x.AutoRenews, x.RenewalNoticeDays, x.Value, x.CurrencyCode, x.GoverningLaw, x.DocumentURL, x.Summary FROM Contracts x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["Contracts"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, x.Name, x.ContractType, x.Status, x.EffectiveDate, x.ExpirationDate, x.AutoRenews, x.RenewalNoticeDays, x.Value, x.CurrencyCode, x.GoverningLaw, x.DocumentURL, x.Summary, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OtherPartyOrganizationID) AS OtherPartyOrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OtherPartyOrganizationID) AS OtherPartyOrganizationIDName, x.SignedDate, x.CancelHow, x.Notes FROM Contracts x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["Contracts","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.contracts.obligations": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Contracts r WHERE r.ID = x.ContractID) AS ContractID, (SELECT r.Name FROM Contracts r WHERE r.ID = x.ContractID) AS ContractIDName, x.Description, x.ResponsibleParty, x.DueDate, x.Status FROM ContractObligations x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Contracts r WHERE r.ID = x.ContractID) AS ContractID, (SELECT r.Name FROM Contracts r WHERE r.ID = x.ContractID) AS ContractIDName, x.Description, x.ResponsibleParty, x.DueDate, x.Status, x.Amount, x.Notes FROM ContractObligations x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["ContractObligations","Contracts"], bind: () => [], shape: 'rows',
   },
   "spec.estate.documents": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.DocumentType, x.Status, x.WhereKept, (SELECT r.Key FROM People r WHERE r.ID = x.AgentPersonID) AS AgentPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.AgentPersonID) AS AgentPersonIDName, x.SignedDate, x.ReviewDate FROM EstateDocuments x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.DocumentType, x.Status, x.WhereKept, (SELECT r.Key FROM People r WHERE r.ID = x.AgentPersonID) AS AgentPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.AgentPersonID) AS AgentPersonIDName, x.SignedDate, x.ReviewDate, (SELECT r.Key FROM People r WHERE r.ID = x.AttorneyPersonID) AS AttorneyPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.AttorneyPersonID) AS AttorneyPersonIDName, (SELECT r.Key FROM People r WHERE r.ID = x.BackupAgentPersonID) AS BackupAgentPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.BackupAgentPersonID) AS BackupAgentPersonIDName, x.StatePlaceKey, x.Notes, x.StatePlaceName FROM EstateDocuments x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["EstateDocuments","People"], bind: () => [], shape: 'rows',
   },
   "spec.estate.beneficiaries": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Accounts r WHERE r.ID = x.AccountID) AS AccountID, (SELECT r.Name FROM Accounts r WHERE r.ID = x.AccountID) AS AccountIDName, (SELECT r.Key FROM InsurancePolicies r WHERE r.ID = x.InsurancePolicyID) AS InsurancePolicyID, (SELECT r.Name FROM InsurancePolicies r WHERE r.ID = x.InsurancePolicyID) AS InsurancePolicyIDName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.BeneficiaryType, x.SharePercent, x.CheckedDate FROM Beneficiaries x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Accounts r WHERE r.ID = x.AccountID) AS AccountID, (SELECT r.Name FROM Accounts r WHERE r.ID = x.AccountID) AS AccountIDName, (SELECT r.Key FROM InsurancePolicies r WHERE r.ID = x.InsurancePolicyID) AS InsurancePolicyID, (SELECT r.Name FROM InsurancePolicies r WHERE r.ID = x.InsurancePolicyID) AS InsurancePolicyIDName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.BeneficiaryType, x.SharePercent, x.CheckedDate, x.Relationship FROM Beneficiaries x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Beneficiaries","Accounts","InsurancePolicies","People"], bind: () => [], shape: 'rows',
   },
   "spec.estate.digital": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.LegacySetting, x.LegacyWish, (SELECT r.Key FROM People r WHERE r.ID = x.LegacyPersonID) AS LegacyPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.LegacyPersonID) AS LegacyPersonIDName FROM OnlineAccounts x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.LegacySetting, x.LegacyWish, (SELECT r.Key FROM People r WHERE r.ID = x.LegacyPersonID) AS LegacyPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.LegacyPersonID) AS LegacyPersonIDName, x.Notes FROM OnlineAccounts x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["OnlineAccounts","Organizations","People"], bind: () => [], shape: 'rows',
   },
   "spec.immigration.cases": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.FormType, x.ReceiptNumber, x.PriorityDate, x.Status, x.NextStep, x.FiledDate FROM ImmigrationCases x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.FormType, x.ReceiptNumber, x.PriorityDate, x.Status, x.NextStep, x.FiledDate, x.ServiceCenter, (SELECT r.Key FROM People r WHERE r.ID = x.AttorneyPersonID) AS AttorneyPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.AttorneyPersonID) AS AttorneyPersonIDName, x.BiometricsAt, x.InterviewAt FROM ImmigrationCases x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["ImmigrationCases","People"], bind: () => [], shape: 'rows',
   },
   "spec.immigration.status": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.DocumentType, x.IssuingCountryID, x.DocumentLastFour, x.IssueDate, x.ExpirationDate, (SELECT r.Key FROM Trips r WHERE r.ID = x.TripID) AS TripID, (SELECT r.Name FROM Trips r WHERE r.ID = x.TripID) AS TripIDName, x.Notes FROM TravelDocuments x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.DocumentType, x.IssuingCountryID, x.DocumentLastFour, x.IssueDate, x.ExpirationDate, (SELECT r.Key FROM Trips r WHERE r.ID = x.TripID) AS TripID, (SELECT r.Name FROM Trips r WHERE r.ID = x.TripID) AS TripIDName, x.Notes, x.Category FROM TravelDocuments x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["TravelDocuments","People","Trips"], bind: () => [], shape: 'rows',
   },
   "spec.transit.passes": {
-    sql: "SELECT x.Key AS key, x.Name, x.PassType, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.Balance, x.CurrencyCode, x.RenewalDate, x.CardLastFour FROM TransitPasses x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.PassType, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.Balance, x.CurrencyCode, x.RenewalDate, x.CardLastFour, x.HasAutoReload, x.Fare, x.IsReducedFare FROM TransitPasses x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["TransitPasses","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.transit.routes": {
-    sql: "SELECT x.Key AS key, x.Name, x.FromPlaceKey, x.FromName, x.ToPlaceKey, x.ToName, x.Modes, x.Minutes FROM SavedRoutes x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.FromPlaceKey, x.FromName, x.ToPlaceKey, x.ToName, x.Modes, x.Minutes, x.Notes, x.DepartTime FROM SavedRoutes x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["SavedRoutes"], bind: () => [], shape: 'rows',
   },
   "spec.outdoors.outings": {
-    sql: "SELECT x.Key AS key, x.Name, x.OutingType, x.OutingDate, (SELECT r.Key FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentID, (SELECT r.Name FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentIDName, x.PlaceKey, x.Miles, x.Companions, x.Notes FROM Outings x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.OutingType, x.OutingDate, (SELECT r.Key FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentID, (SELECT r.Name FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentIDName, x.PlaceKey, x.Miles, x.Companions, x.Notes, x.DurationMinutes, x.ElevationGainFeet, x.Difficulty, x.Weather, x.Rating FROM Outings x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Outings","Establishments"], bind: () => [], shape: 'rows',
   },
   "spec.outdoors.plans": {
-    sql: "SELECT x.Key AS key, x.Name, x.StartDate, x.EndDate, (SELECT r.Key FROM People r WHERE r.ID = x.EmergencyPersonID) AS EmergencyPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.EmergencyPersonID) AS EmergencyPersonIDName, x.Notes FROM Trips x WHERE x.TrashedAt IS NULL AND x.RowTab = 'nature.outdoors.plans' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.StartDate, x.EndDate, (SELECT r.Key FROM People r WHERE r.ID = x.EmergencyPersonID) AS EmergencyPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.EmergencyPersonID) AS EmergencyPersonIDName, x.Notes, x.TripKind, x.TrailheadName, x.ReturnBy, x.PermitNumber FROM Trips x WHERE x.TrashedAt IS NULL AND x.RowTab = 'nature.outdoors.plans' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Trips","People"], bind: () => [], shape: 'rows',
   },
   "spec.outdoors.gear": {
-    sql: "SELECT x.Key AS key, x.Name, x.PurchaseDate, x.Notes FROM Belongings x WHERE x.TrashedAt IS NULL AND x.RowTab = 'nature.outdoors.gear' ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["Belongings"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, x.Name, x.PurchaseDate, x.Notes, x.OutdoorGearKind, x.WeightOunces, (SELECT r.Key FROM Brands r WHERE r.ID = x.BrandID) AS BrandID, (SELECT r.Name FROM Brands r WHERE r.ID = x.BrandID) AS BrandIDName FROM Belongings x WHERE x.TrashedAt IS NULL AND x.RowTab = 'nature.outdoors.gear' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["Belongings","Brands"], bind: () => [], shape: 'rows',
   },
   "spec.habits.habits": {
-    sql: "SELECT x.Key AS key, x.Name, x.Description, x.HabitType, x.Frequency, x.TargetPerPeriod, x.Unit, x.ReminderTime, (SELECT r.Key FROM Categories r WHERE r.ID = x.CategoryID) AS CategoryID, (SELECT r.Name FROM Categories r WHERE r.ID = x.CategoryID) AS CategoryIDName, x.Color, x.Icon, x.StartDate, x.IsArchived, x.SavedPerDay, x.ShowStreak FROM Habits x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'habits.habits') ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.Description, x.HabitType, x.Frequency, x.TargetPerPeriod, x.Unit, x.ReminderTime, (SELECT r.Key FROM Categories r WHERE r.ID = x.CategoryID) AS CategoryID, (SELECT r.Name FROM Categories r WHERE r.ID = x.CategoryID) AS CategoryIDName, x.Color, x.Icon, x.StartDate, x.IsArchived, x.SavedPerDay, x.ShowStreak, x.Why, x.SponsorName, x.Cue FROM Habits x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'habits.habits') ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Habits","Categories"], bind: () => [], shape: 'rows',
   },
   "spec.habits.checkins": {
@@ -916,7 +916,7 @@ export const SPEC_QUERIES = {
     tables: ["HabitCheckIns","Habits"], bind: () => [], shape: 'rows',
   },
   "spec.habits.challenges": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Habits r WHERE r.ID = x.HabitID) AS HabitID, (SELECT r.Name FROM Habits r WHERE r.ID = x.HabitID) AS HabitIDName, x.Name, x.StartDate, x.EndDate, x.TargetCheckIns, x.Status FROM HabitChallenges x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Habits r WHERE r.ID = x.HabitID) AS HabitID, (SELECT r.Name FROM Habits r WHERE r.ID = x.HabitID) AS HabitIDName, x.Name, x.StartDate, x.EndDate, x.TargetCheckIns, x.Status, x.Reward FROM HabitChallenges x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["HabitChallenges","Habits"], bind: () => [], shape: 'rows',
   },
   "spec.memories.photos": {
@@ -924,23 +924,23 @@ export const SPEC_QUERIES = {
     tables: ["MediaFiles","Works"], bind: () => [], shape: 'rows',
   },
   "spec.memories.albums": {
-    sql: "SELECT x.Key AS key, x.Name, x.Description, (SELECT r.Key FROM MediaFiles r WHERE r.ID = x.CoverMediaFileID) AS CoverMediaFileID, (SELECT r.FileName FROM MediaFiles r WHERE r.ID = x.CoverMediaFileID) AS CoverMediaFileIDName, x.IsShared FROM MediaAlbums x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.Description, (SELECT r.Key FROM MediaFiles r WHERE r.ID = x.CoverMediaFileID) AS CoverMediaFileID, (SELECT r.FileName FROM MediaFiles r WHERE r.ID = x.CoverMediaFileID) AS CoverMediaFileIDName, x.IsShared, x.StartDate, x.EndDate FROM MediaAlbums x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["MediaAlbums","MediaFiles"], bind: () => [], shape: 'rows',
   },
   "spec.memories.stories": {
-    sql: "SELECT x.Key AS key, x.EntityType, x.EntityID, x.EntityKey, x.FileName, x.FileURL, x.MediaType, x.SizeBytes, x.Checksum, x.Description, x.DocumentType, x.DocumentDate, x.OriginalLocation, x.KeepUntilDate, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName FROM Attachments x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'memories.stories') ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.EntityType, x.EntityID, x.EntityKey, x.FileName, x.FileURL, x.MediaType, x.SizeBytes, x.Checksum, x.Description, x.DocumentType, x.DocumentDate, x.OriginalLocation, x.KeepUntilDate, x.IssuerName, x.ExpirationDate, x.TagsText, x.Notes, x.StoryDate, x.PlaceName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName FROM Attachments x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'memories.stories') ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Attachments","People"], bind: () => [], shape: 'rows',
   },
   "spec.preparedness.plan": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, x.MeetNearby, x.MeetOutsideArea, (SELECT r.Key FROM People r WHERE r.ID = x.OutOfAreaContactPersonID) AS OutOfAreaContactPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.OutOfAreaContactPersonID) AS OutOfAreaContactPersonIDName, x.EvacuationRoute, x.PetsPlan, x.LastPracticedDate FROM EmergencyPlans x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, x.MeetNearby, x.MeetOutsideArea, (SELECT r.Key FROM People r WHERE r.ID = x.OutOfAreaContactPersonID) AS OutOfAreaContactPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.OutOfAreaContactPersonID) AS OutOfAreaContactPersonIDName, x.EvacuationRoute, x.PetsPlan, x.LastPracticedDate, (SELECT r.Key FROM People r WHERE r.ID = x.LocalContactPersonID) AS LocalContactPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.LocalContactPersonID) AS LocalContactPersonIDName, x.ShutoffNotes, x.RadioStationName FROM EmergencyPlans x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["EmergencyPlans","Homes","People"], bind: () => [], shape: 'rows',
   },
   "spec.preparedness.kits": {
-    sql: "SELECT x.Key AS key, x.Name, x.KitName, x.Quantity, x.ExpirationDate FROM PantryItems x WHERE x.TrashedAt IS NULL AND x.RowTab = 'safety.preparedness.kits' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.KitName, x.Quantity, x.ExpirationDate, x.Category, x.Unit FROM PantryItems x WHERE x.TrashedAt IS NULL AND x.RowTab = 'safety.preparedness.kits' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["PantryItems"], bind: () => [], shape: 'rows',
   },
   "spec.preparedness.alarms": {
-    sql: "SELECT x.Key AS key, x.Name, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, x.PurchaseDate, x.LastTestedDate, x.ManufacturedDate FROM Belongings x WHERE x.TrashedAt IS NULL AND x.RowTab = 'safety.preparedness.alarms' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, x.PurchaseDate, x.LastTestedDate, x.ManufacturedDate, x.AlarmKind, x.BatteryChangedDate FROM Belongings x WHERE x.TrashedAt IS NULL AND x.RowTab = 'safety.preparedness.alarms' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Belongings","Rooms"], bind: () => [], shape: 'rows',
   },
   "spec.preparedness.prepare": {
@@ -952,23 +952,23 @@ export const SPEC_QUERIES = {
     tables: ["Watches"], bind: () => [], shape: 'rows',
   },
   "spec.scams.check": {
-    sql: "SELECT x.Key AS key, x.ReceivedAt, x.Channel, x.Summary, x.WarningSigns, x.Verdict FROM ScamChecks x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.ReceivedAt, x.Channel, x.Summary, x.WarningSigns, x.Verdict, x.SenderName, x.SenderContact, x.AmountLost, x.ReportedTo FROM ScamChecks x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["ScamChecks"], bind: () => [], shape: 'rows',
   },
   "spec.scams.recovery": {
-    sql: "SELECT x.Key AS key, x.Title, x.Status, x.Reference, x.DoneDate FROM Tasks x WHERE x.TrashedAt IS NULL AND x.RowTab = 'safety.scams.recovery' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Title, x.Status, x.Reference, x.DoneDate, x.DueAt, x.Notes FROM Tasks x WHERE x.TrashedAt IS NULL AND x.RowTab = 'safety.scams.recovery' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Tasks"], bind: () => [], shape: 'rows',
   },
   "spec.neighborhood.checklist": {
-    sql: "SELECT x.Key AS key, x.Title, x.Status FROM Tasks x WHERE x.TrashedAt IS NULL AND x.RowTab = 'safety.neighborhood.checklist' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Title, x.Status, x.SafetyArea, x.DueAt, x.Notes FROM Tasks x WHERE x.TrashedAt IS NULL AND x.RowTab = 'safety.neighborhood.checklist' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Tasks"], bind: () => [], shape: 'rows',
   },
   "spec.friends.circles": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Circles, x.ReachOutEveryDays, x.WhatsNew FROM Contacts x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.Circles, x.ReachOutEveryDays, x.WhatsNew, x.HowWeMet, x.Birthday, x.Interests FROM Contacts x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Contacts","People"], bind: () => [], shape: 'rows',
   },
   "spec.friends.plans": {
-    sql: "SELECT x.Key AS key, x.Title, x.Description, x.StartAt, x.EndAt, x.TimeZone, x.IsAllDay, x.LocationText, x.AddressID, x.MeetingURL, x.RecurrenceRule, x.Status, x.ExternalID, x.TravelMinutes, (SELECT r.Key FROM People r WHERE r.ID = x.CoveredByPersonID) AS CoveredByPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.CoveredByPersonID) AS CoveredByPersonIDName, x.WithPeople FROM CalendarEvents x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'friends.plans') ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Title, x.Description, x.StartAt, x.EndAt, x.TimeZone, x.IsAllDay, x.LocationText, x.AddressID, x.MeetingURL, x.RecurrenceRule, x.Status, x.ExternalID, x.TravelMinutes, (SELECT r.Key FROM People r WHERE r.ID = x.CoveredByPersonID) AS CoveredByPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.CoveredByPersonID) AS CoveredByPersonIDName, x.WithPeople, x.PrepTasks, x.ShootType, x.Notes FROM CalendarEvents x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'friends.plans') ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["CalendarEvents","People"], bind: () => [], shape: 'rows',
   },
   "spec.dating.dates": {
@@ -980,35 +980,35 @@ export const SPEC_QUERIES = {
     tables: ["ListItems","Lists"], bind: () => [], shape: 'rows',
   },
   "spec.gatherings.events": {
-    sql: "SELECT x.Key AS key, x.WikidataID, (SELECT r.Key FROM Events r WHERE r.ID = x.ParentEventID) AS ParentEventID, (SELECT r.Name FROM Events r WHERE r.ID = x.ParentEventID) AS ParentEventIDName, x.EventType, x.Name, (SELECT r.Key FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentID, (SELECT r.Name FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentIDName, x.StartTime, x.EndTime, x.Status, x.TicketURL, x.Description, x.PlaceKey, x.PlaceName, x.PerformerName, x.IsFree, x.InfoURL, x.ParticipantNames, x.TranscriptURL, x.HostName, x.Budget, (SELECT r.Key FROM Elections r WHERE r.ID = x.ElectionID) AS ElectionID, (SELECT r.Name FROM Elections r WHERE r.ID = x.ElectionID) AS ElectionIDName FROM Events x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'gatherings.events') ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.WikidataID, (SELECT r.Key FROM Events r WHERE r.ID = x.ParentEventID) AS ParentEventID, (SELECT r.Name FROM Events r WHERE r.ID = x.ParentEventID) AS ParentEventIDName, x.EventType, x.Name, (SELECT r.Key FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentID, (SELECT r.Name FROM Establishments r WHERE r.ID = x.EstablishmentID) AS EstablishmentIDName, x.StartTime, x.EndTime, x.Status, x.TicketURL, x.Description, x.PlaceKey, x.PlaceName, x.PerformerName, x.IsFree, x.InfoURL, x.ParticipantNames, x.TranscriptURL, x.HostName, x.Budget, x.BroadcastNetwork, x.Notes, x.GuestCount, x.Theme, (SELECT r.Key FROM Elections r WHERE r.ID = x.ElectionID) AS ElectionID, (SELECT r.Name FROM Elections r WHERE r.ID = x.ElectionID) AS ElectionIDName FROM Events x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'gatherings.events') ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["Events","Establishments","Elections"], bind: () => [], shape: 'rows',
   },
   "spec.gatherings.guests": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Events r WHERE r.ID = x.EventID) AS EventID, (SELECT r.Name FROM Events r WHERE r.ID = x.EventID) AS EventIDName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.RSVP, x.PlusOnes, x.Bringing, x.AccessNeeds FROM GatheringGuests x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Events r WHERE r.ID = x.EventID) AS EventID, (SELECT r.Name FROM Events r WHERE r.ID = x.EventID) AS EventIDName, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.RSVP, x.PlusOnes, x.Bringing, x.AccessNeeds, x.Phone, x.Notes FROM GatheringGuests x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["GatheringGuests","Events","People"], bind: () => [], shape: 'rows',
   },
   "spec.gatherings.timeline": {
-    sql: "SELECT x.Key AS key, x.Title, x.DueAt, x.Status FROM Tasks x WHERE x.TrashedAt IS NULL AND x.RowTab = 'social.gatherings.timeline' ORDER BY x.UpdatedAt DESC LIMIT 5000",
-    tables: ["Tasks"], bind: () => [], shape: 'rows',
+    sql: "SELECT x.Key AS key, x.Title, x.DueAt, x.Status, (SELECT r.Key FROM People r WHERE r.ID = x.OwnerPersonID) AS OwnerPersonID, (SELECT r.Name FROM People r WHERE r.ID = x.OwnerPersonID) AS OwnerPersonIDName FROM Tasks x WHERE x.TrashedAt IS NULL AND x.RowTab = 'social.gatherings.timeline' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    tables: ["Tasks","People"], bind: () => [], shape: 'rows',
   },
   "spec.security.accounts": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.Username, x.LoginEmail, x.MFAEnabled, x.MFAMethod, x.PasswordManagerEntry, x.RecoveryEmail, x.LastPasswordChangeDate, x.Status FROM OnlineAccounts x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.Username, x.LoginEmail, x.MFAEnabled, x.MFAMethod, x.PasswordManagerEntry, x.RecoveryEmail, x.LastPasswordChangeDate, x.Status, x.AccountType, x.HasPasskey, x.RecoveryPhoneLastFour, x.Notes FROM OnlineAccounts x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["OnlineAccounts","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.security.brokers": {
-    sql: "SELECT x.Key AS key, x.Name, x.OptOutType, x.Status, x.DoneDate, x.RenewDate, x.URL FROM OptOuts x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'security.brokers') ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Name, x.OptOutType, x.Status, x.DoneDate, x.RenewDate, x.URL, x.Notes FROM OptOuts x WHERE x.TrashedAt IS NULL AND (x.RowTab IS NULL OR x.RowTab = 'security.brokers') ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["OptOuts"], bind: () => [], shape: 'rows',
   },
   "spec.digitallife.exports": {
-    sql: "SELECT x.Key AS key, x.Platform, (SELECT r.Key FROM OnlineAccounts r WHERE r.ID = x.OnlineAccountID) AS OnlineAccountID, (SELECT r.Username FROM OnlineAccounts r WHERE r.ID = x.OnlineAccountID) AS OnlineAccountIDName, x.LastExportDate, x.StoredWhere, x.HowToURL FROM DataExports x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, x.Platform, (SELECT r.Key FROM OnlineAccounts r WHERE r.ID = x.OnlineAccountID) AS OnlineAccountID, (SELECT r.Username FROM OnlineAccounts r WHERE r.ID = x.OnlineAccountID) AS OnlineAccountIDName, x.LastExportDate, x.StoredWhere, x.HowToURL, x.ExportFormat, x.SizeGB, x.NextExportDate FROM DataExports x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["DataExports","OnlineAccounts"], bind: () => [], shape: 'rows',
   },
   "spec.digitallife.social": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.Username, x.Status, x.PrivacyCheckedDate FROM OnlineAccounts x WHERE x.TrashedAt IS NULL AND x.RowTab = 'technology.digitallife.social' ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationID, (SELECT r.Name FROM Organizations r WHERE r.ID = x.OrganizationID) AS OrganizationIDName, x.Username, x.Status, x.PrivacyCheckedDate, x.ProfileURL, x.Visibility, x.LastPostDate FROM OnlineAccounts x WHERE x.TrashedAt IS NULL AND x.RowTab = 'technology.digitallife.social' ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["OnlineAccounts","Organizations"], bind: () => [], shape: 'rows',
   },
   "spec.digitallife.screen": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.WeekStartDate, x.Hours, x.TopApp, x.TargetHours FROM ScreenTime x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM People r WHERE r.ID = x.PersonID) AS PersonID, (SELECT r.Name FROM People r WHERE r.ID = x.PersonID) AS PersonIDName, x.WeekStartDate, x.Hours, x.TopApp, x.TargetHours, x.Device, x.Pickups FROM ScreenTime x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["ScreenTime","People"], bind: () => [], shape: 'rows',
   },
 };

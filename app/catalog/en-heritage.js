@@ -65,4 +65,8 @@ export default {
   'frame.heritage.m.SourceName': 'Source: {v}',
   'frame.heritage.open.SourceURL': 'Source',
   'frame.heritage.tab.help': 'Archives',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.heritage.f.Year": "Year",
+  "frame.heritage.f.PeopleNamed": "People in it",
+  // END forms pass
 };

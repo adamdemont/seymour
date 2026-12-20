@@ -5330,9 +5330,9 @@ test('Garden (December 16): a plant makes its species and garden, care done move
   await page.locator('.fr-records__card', { hasText: 'Back bed' }).filter({ hasText: '1 growing' }).waitFor();
   // Its zone from a ZIP code: only the ZIP code goes.
   /** @type {string[]} */ const zips = [];
-  await page.route(/^https:\/\/phzmapi\.org\//, (r) => {
-    zips.push(new URL(r.request().url()).pathname);
-    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ zone: '10b', temperature_range: '35 to 40', coordinates: { lat: '26.6', lon: '-81.9' } }) });
+  await page.route('**/api/svc/places/about?**', (r) => {
+    zips.push(String(new URL(r.request().url()).searchParams.get('ref')));
+    return r.fulfill({ status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: 'postal:US-33901', zip: '33901', country: 'US', hardiness: { zone: '10b', rangeF: '35 to 40' }, electricUtilities: [], districts: [], holidays: [] }) });
   });
   await page.locator('.fr-records__card', { hasText: 'Back bed' }).getByRole('button', { name: 'Change' }).click();
   form = page.getByRole('dialog', { name: /^Change/ });
@@ -5344,7 +5344,7 @@ test('Garden (December 16): a plant makes its species and garden, care done move
   assert.equal(await form.getByLabel(/^Hardiness zone/).inputValue(), '10b');
   await form.getByRole('button', { name: 'Save' }).click();
   await page.locator('.fr-records__card', { hasText: 'Back bed' }).filter({ hasText: 'Zone 10b' }).waitFor();
-  assert.deepEqual(zips, ['/33901.json']);
+  assert.deepEqual(zips, ['postal:US-33901']);
   assert.deepEqual(errors, []);
 });
 
@@ -13849,6 +13849,9 @@ for (const m of ROUND3) test('Round 3 modules (December 17): ' + m.title + ', a 
     // The page's one Add (a tab can already show a row another tab made, such as a club named on a show).
     await page.locator('.fr-head [data-add]').filter({ hasText: tab.add }).click();
     const form = page.getByRole('dialog', { name: tab.add });
+    // Fields a form folds under More details (December 20) are filled too.
+    await form.waitFor();
+    for (const more of await form.locator('details.fr-formmore:not([open]) > summary').all()) await more.click();
     for (const f of tab.fields) {
       const field = f.kind === 'check' ? null : form.locator('.fr-formfield').filter({ has: page.locator('.fr-label', { hasText: new RegExp('^' + esc(f.label) + '$') }) }).locator('input, select, textarea').first();
       if (f.kind === 'choice') await field?.selectOption(String(f.value));
@@ -13922,7 +13925,7 @@ for (const M of DESIGN_MODULES) test(`In-depth modules (December 19): ${M.key}, 
       else if (type === 'datetime-local') await el.fill('2026-12-01T10:00');
       else if (type === 'time') await el.fill('10:00');
       else if (type === 'number') await el.fill('3');
-      else if (type === 'url') await el.fill('https://example.com/walk');
+      else if (type === 'url' || mode === 'url') await el.fill('https://example.com/walk');
       else if (mode === 'decimal') await el.fill('12.50');
       else if (mode === 'numeric') await el.fill('2026');
       else {

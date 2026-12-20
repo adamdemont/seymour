@@ -179,4 +179,9 @@ export default {
   'frame.trips.readAdvisory': '{country} travel advisory',
   'frame.trips.advisoryCredit': 'Travel advisories for the countries your trips fly to, from the',
   'frame.trips.stateDept': 'U.S. Department of State',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.trips.f.ForPersonID": "For",
+  "frame.trips.f.BagName": "Bag",
+  "frame.trips.f.IsCarryOn": "Carry-on",
+  // END forms pass
 };

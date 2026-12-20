@@ -14,9 +14,10 @@ function inside(v, lo, hi) {
 
 /**
  * @param {{ open: boolean, onClose: () => void, title: string, id: string, onSubmit: (e: Event) => void, onClear: () => void,
- *   submit: string, canSubmit?: boolean, busy?: boolean, children: import('preact').ComponentChildren }} props
+ *   submit: string, canSubmit?: boolean, busy?: boolean, children: import('preact').ComponentChildren, sized?: boolean }} props
+ * sized: its fields say their own widths (a records form: app/form-smart.js), on a six-part row.
  */
-export function FormSheet({ open, onClose, title, id, onSubmit, onClear, submit, canSubmit = true, busy = false, children }) {
+export function FormSheet({ open, onClose, title, id, onSubmit, onClear, submit, canSubmit = true, busy = false, children, sized = false }) {
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
   useEffect(() => {
     const d = ref.current;
@@ -49,7 +50,7 @@ export function FormSheet({ open, onClose, title, id, onSubmit, onClear, submit,
           <h2 class="fr-sheet__title" id={`${id}-title`}>{title}</h2>
           <button type="button" class="fr-iconbtn" aria-label={t('frame.close')} onClick={onClose}><Icon name="close" /></button>
         </div>
-        <div class="fr-sheet__body fr-formsheet__body">{children}</div>
+        <div class={`fr-sheet__body fr-formsheet__body${sized ? ' is-sized' : ''}`}>{children}</div>
         <div class="fr-formsheet__foot">
           <button type="button" class="fr-btn fr-btn--quiet" onClick={onClear}>{t('frame.form.clear')}</button>
           <span class="fr-formsheet__grow" />
@@ -61,10 +62,14 @@ export function FormSheet({ open, onClose, title, id, onSubmit, onClear, submit,
   );
 }
 
-/** A labeled field in a form sheet. @param {{ label: string, children: import('preact').ComponentChildren, wide?: boolean, hint?: string }} props */
-export function Field({ label, children, wide = false, hint }) {
+/**
+ * A labeled field in a form sheet. size: its width in a records form (app/form-smart.js: s a third of
+ * the row, m half, l all of it).
+ * @param {{ label: import('preact').ComponentChildren, children: import('preact').ComponentChildren, wide?: boolean, hint?: string, size?: 's' | 'm' | 'l' }} props
+ */
+export function Field({ label, children, wide = false, hint, size }) {
   return (
-    <label class={`fr-formfield${wide ? ' is-wide' : ''}`}>
+    <label class={`fr-formfield${wide ? ' is-wide' : ''}${size ? ` fr-size-${size}` : ''}`}>
       <span class="fr-label">{label}</span>
       {children}
       {hint && <span class="fr-hint">{hint}</span>}

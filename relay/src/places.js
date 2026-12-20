@@ -368,15 +368,29 @@ export function aboutOf(r, zipR, townR, hols, now) {
       .filter((h) => typeof h?.date === 'string' && (!h.state || h.state === stateCode) && (h.observed ?? h.date) >= today && (h.observed ?? h.date) <= until)
       .map((h) => ({ name: str(h.name, 120), date: str(h.date, 10), observed: str(h.observed, 10), type: str(h.type, 40), state: str(h.state, 4) }))
       .filter((h) => h.name).slice(0, 24),
-    credit: 'GeoNames (CC BY 4.0), US Census, NOAA climate normals and @unitedstates (CC0), through commons places data',
+    // A ZIP's USDA plant hardiness zone (2023 map, PRISM Climate Group, Oregon State University) and the
+    // electric utilities that serve it with their average rates (NREL from EIA-861, CC BY 4.0), December 20.
+    hardiness: hardinessOf(zipR ?? r),
+    electricUtilities: (Array.isArray((zipR ?? r)?.electricUtilities) ? (zipR ?? r).electricUtilities : [])
+      .map((u) => ({ eiaId: num(u?.eiaId), name: str(u?.name, 120), ownership: str(u?.ownership, 40), residentialRate: num(u?.residentialRate), rateYear: num(u?.rateYear) }))
+      .filter((u) => u.name).slice(0, 8),
+    credit: 'GeoNames (CC BY 4.0), US Census, NOAA climate normals, @unitedstates (CC0), the USDA Plant Hardiness Zone Map (PRISM Climate Group, Oregon State University) and NREL utility rates from EIA-861 (CC BY 4.0), through commons places data',
   };
+}
+
+/** A ZIP's hardiness zone ("10a") and its coldest-night range in °F ("30 to 35"), or null. @param {any} r */
+function hardinessOf(r) {
+  const zone = typeof r?.place?.HardinessZone === 'string' && /^\d{1,2}[ab]$/.test(r.place.HardinessZone) ? r.place.HardinessZone : null;
+  if (!zone) return null;
+  const range = typeof r.place.HardinessRangeF === 'string' && /^-?\d{1,3} to -?\d{1,3}$/.test(r.place.HardinessRangeF) ? r.place.HardinessRangeF : null;
+  return { zone, rangeF: range };
 }
 
 export async function placesAbout(request, env, ctx, url) {
   const ref = (url.searchParams.get('ref') || '').trim();
   if (!placeKeyOk(ref)) return answer({ error: 'invalid_request', error_description: 'Send a places key as ref, like postal:US-33901.' }, 400);
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const key = new Request(`${url.origin}/api/svc/places/about?v=1&ref=${encodeURIComponent(ref)}`);
+  const key = new Request(`${url.origin}/api/svc/places/about?v=2&ref=${encodeURIComponent(ref)}`);
   const kept = cache ? await cache.match(key) : null;
   if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
   try {

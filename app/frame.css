@@ -2604,6 +2604,39 @@ input.fr-input:not([type="checkbox"], [type="radio"], [type="range"], [type="col
   .fr-tpreview__row:nth-child(n + 2) { display: none; }
 }
 
+/* Forms (December 20, app/form-smart.js): a records form on a six-part row. Short values (dates,
+   amounts, counts) take a third, most fields half, names, links and notes the whole row; on a phone
+   short values pair up and the rest take the row. Long forms get small section headings, and the
+   fields most people never change fold under More details. Only existing tokens are used. */
+.fr-formsheet__body.is-sized { grid-template-columns: repeat(6, minmax(0, 1fr)); align-content: start; }
+.fr-formsheet__body.is-sized > .fr-formfield, .fr-formmore__body > .fr-formfield { grid-column: span 3; }
+.fr-formsheet__body.is-sized > .fr-size-s, .fr-formmore__body > .fr-size-s { grid-column: span 2; }
+.fr-formsheet__body.is-sized > :is(.fr-size-l, .is-wide, .fr-placefield, .fr-records__lookup, .fr-records__formlinks, .fr-records__error, .fr-formsec, .fr-formmore),
+.fr-formmore__body > :is(.fr-size-l, .is-wide, .fr-placefield, .fr-records__lookup) { grid-column: 1 / -1; }
+.fr-formsec { margin: 8px 0 -4px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: var(--text-lg); line-height: 1.3; font-weight: 650; color: var(--ink); }
+.fr-formmore { border-top: 1px solid var(--rule); padding-top: 6px; margin-top: 4px; }
+.fr-formmore__sum { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--accent-text); list-style: none; border-radius: var(--radius-md); }
+.fr-formmore__sum::-webkit-details-marker { display: none; }
+.fr-formmore__sum svg { width: 18px; height: 18px; transition: transform 0.15s ease; }
+.fr-formmore[open] > .fr-formmore__sum svg { transform: rotate(90deg); }
+.fr-formmore__sum:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fr-formmore__body { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 16px; padding: 6px 0 4px; }
+.fr-affix { display: flex; align-items: stretch; min-width: 0; }
+.fr-affix > .fr-input { flex: 1 1 auto; min-width: 0; }
+.fr-affix__pre, .fr-affix__post { display: inline-flex; align-items: center; padding: 0 10px; border: 1px solid var(--rule-strong); background: var(--surface-2); color: var(--muted); font-size: 0.92em; white-space: nowrap; }
+/* The sign or unit is drawn, not written, so a label's words stay just the label's. */
+.fr-affix__pre::before, .fr-affix__post::before { content: attr(data-text); }
+.fr-affix__pre { border-right: 0; border-radius: calc(var(--radius-md) + 2px) 0 0 calc(var(--radius-md) + 2px); }
+.fr-affix__post { border-left: 0; border-radius: 0 calc(var(--radius-md) + 2px) calc(var(--radius-md) + 2px) 0; }
+.fr-affix > .fr-affix__pre + .fr-input { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.fr-affix > .fr-input:has(+ .fr-affix__post) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+@media (max-width: 560px) {
+  .fr-formsheet__body.is-sized, .fr-formmore__body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fr-formsheet__body.is-sized > .fr-formfield, .fr-formmore__body > .fr-formfield { grid-column: 1 / -1; }
+  .fr-formsheet__body.is-sized > .fr-size-s, .fr-formmore__body > .fr-size-s { grid-column: span 1; }
+}
+@media (prefers-reduced-motion: reduce) { .fr-formmore__sum svg { transition: none; } }
+
 /* Themes (December 20): the theme cards (Settings and the switcher) and the switcher panel.
    Each card is a small Seymour in its own theme: data-theme on the card sets its colors, fonts
    and corners, so what you see is what you get. */

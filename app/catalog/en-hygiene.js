@@ -85,4 +85,11 @@ export default {
   'frame.hygiene.f.GroomingVisitsNotes.hint': 'Such as what you asked for, to ask again.',
   'frame.hygiene.m.RepeatEveryWeeks': 'Every {v} weeks',
   'frame.hygiene.tab.help': 'Free help',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.hygiene.f.TimeOfDay": "When",
+  "frame.hygiene.o.TimeOfDay.Morning": "Morning",
+  "frame.hygiene.o.TimeOfDay.Evening": "Evening",
+  "frame.hygiene.o.TimeOfDay.Any time": "Any time",
+  "frame.hygiene.f.Minutes": "Takes",
+  // END forms pass
 };

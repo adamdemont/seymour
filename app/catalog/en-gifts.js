@@ -106,4 +106,9 @@ export default {
   'frame.gifts.gaveSaid': '{name} moved to Gifts, given today.',
   'frame.gifts.sentThanks': 'Thank-you sent',
   'frame.gifts.thankedSaid': 'Marked your thank-you to {name} as sent.',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.gifts.f.StoreName": "From",
+  "frame.gifts.f.StoreName.hint": "The store or site.",
+  "frame.gifts.f.ThankYouSent": "Thank-you sent",
+  // END forms pass
 };

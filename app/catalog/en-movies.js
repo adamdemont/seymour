@@ -64,4 +64,10 @@ export default {
   'frame.movies.m.KnownFor': 'Known for {v}',
   'frame.movies.tab.help': 'Free',
   'frame.movies.addMovie': 'Add a movie',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.movies.f.Birthdate": "Born",
+  "frame.movies.f.Hometown": "From",
+  "frame.movies.f.SocialURL": "Social profile",
+  "frame.movies.f.WikipediaURL": "Wikipedia",
+  // END forms pass
 };

@@ -33,7 +33,9 @@ import { isOn } from './sections-on.js';
 import { ModuleTabs } from './ModuleTabs.jsx';
 import { EditTable, useView } from './EditTable.jsx';
 import { when as partialWhen } from './partial-dates.js';
-import { DROPDOWN_MAX } from './spec/lists.js';
+import { DROPDOWN_MAX, loadList } from './spec/lists.js';
+import { smartOf, smartDefaults, tidyValue, historyOf, sectionsOf, closest, SEARCHED } from './form-smart.js';
+import { withFormExtras } from './spec/form-extras-apply.js';
 import { linksFor, loadStateLinks } from './spec/form-rules.js';
 
 /** @typedef {import('@db/v2/store.js').Change} Change */
@@ -70,7 +72,11 @@ import { linksFor, loadStateLinks } from './spec/form-rules.js';
  *   create?: { table: string, col: string, prefix: string, key?: (name: string, picks: { [query: string]: { key: string, name: string }[] }) => string, extra?: { [col: string]: unknown } | ((name: string, picks: { [query: string]: { key: string, name: string }[] }) => { [col: string]: unknown }), also?: (name: string, picks: { [query: string]: { key: string, name: string }[] }, now: number) => Change[], values?: (name: string) => { key: string, values: { [col: string]: unknown } } | null },
  *   suggest?: (typed: string, picks: { [query: string]: { key: string, name: string }[] }) => { value: string, label: string }[], as?: string, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean, place?: string,
  *   typeMax?: number, loose?: boolean, label?: (p: any) => string, aka?: string[], importOnly?: boolean, sheet?: (cell: string) => string | null | undefined,
- *   choices?: readonly (readonly [string, string])[], checks?: readonly string[], fills?: (value: any, v: { [col: string]: any }) => { [col: string]: any } | null | undefined }} FormField
+ *   choices?: readonly (readonly [string, string])[], checks?: readonly string[], fills?: (value: any, v: { [col: string]: any }) => { [col: string]: any } | null | undefined,
+ *   more?: boolean, size?: import('./form-smart.js').Size, section?: import('./form-smart.js').Section, list?: string, lookup?: string }} FormField
+ * list: a standard list to pick from by its name (app/spec/lists.js: states, currencies), loaded when the form opens.
+ * more: under More details (fields most people never change). size and section: where it sits, where app/form-smart.js's
+ * rules (by what the field is) would put it elsewhere.
  * choices: a standard list to pick from (a state, a country, a currency), as [kept value, words shown]; a long one is typed into with suggestions.
  * checks: options of which any number may be ticked, kept as one text ("Résumé, References").
  * fills: what picking or typing this value fills in elsewhere in the form (a state's job boards, a ZIP code's city), never over what you typed.
@@ -183,7 +189,9 @@ export const moment = (ms) => (typeof ms === 'number' ? new Date(ms).toLocaleStr
 const optionWord = (m, f, o) => (f.words ? t(`frame.${m.id}.o.${f.col}.${o}`) : o);
 
 /** @param {{ m: RecordModule }} props */
-export function RecordsScreen({ m }) {
+export function RecordsScreen({ m: given }) {
+  // The forms pass's fields on this module's forms (app/spec/form-extras-apply.js).
+  const m = withFormExtras(given);
   const ready = useWords(/** @type {any} */ (m.id));
   // Every tab's rows (their counts show on the tabs), and the rows a ref can pick from.
   const results = m.tabs.map((x) => /** @type {any[] | null} */ (useQuery(x.query).result.value ?? null));
@@ -501,17 +509,31 @@ function RecordTable({ m, tab, rows, picks }) {
 /** Add or change one row, in an overlay. @param {{ m: RecordModule, tab: RecordTab, row: any | null, prefill?: { [col: string]: any }, rows: any[], picks: { [query: string]: { key: string, name: string }[] }, onClose: () => void }} props */
 function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
   const spec = TABLES[tab.table];
+  // What each field is (its width, section, list, unit, keyboard: app/form-smart.js), and the values a new row starts with.
+  const smart = new Map(tab.fields.map((f) => [f.col, smartOf(f, f.virtual ?? spec.fields[f.col] ?? { type: 'text' })]));
+  const zone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return undefined; } })();
+  const starts = () => ({ ...smartDefaults(tab.fields.filter((f) => !f.show && !f.virtual && !f.importOnly), spec.fields, new Date(), zone), ...(tab.defaults?.(rows, picks) ?? {}) });
+  // The standard lists and suggestions the fields use by what they are (currencies, time zones, units), loaded once.
+  const [lists, setLists] = useState(/** @type {Map<string, readonly (readonly [string, string])[]>} */ (new Map()));
+  useEffect(() => {
+    let on = true;
+    const names = [...new Set([...smart.values()].flatMap((x) => [x.choices, x.suggest]).concat(tab.fields.map((f) => f.list)).filter((x) => typeof x === 'string'))];
+    Promise.all(names.map((n) => loadList(/** @type {string} */ (n)).then((c) => /** @type {const} */ ([n, c]), () => /** @type {const} */ ([n, []])))).then((x) => { if (on && x.length) setLists(new Map(/** @type {any} */ (x))); });
+    return () => { on = false; };
+  }, [tab]);
+  /** A field with what its kind adds (a list to pick from). @param {FormField} f @returns {FormField} */
+  const withList = (f) => { const c = f.list ?? smart.get(f.col)?.choices; const l = c ? lists.get(c) : null; return l && l.length && !f.choices ? { ...f, choices: l } : f; };
   const named = (/** @type {FormField} */ f, /** @type {unknown} */ k) => (f.create ? (picks[f.pick ?? ''] ?? []).find((p) => p.key === k)?.name ?? null : k);
   const multi = (/** @type {unknown} */ x) => { if (Array.isArray(x)) return x; try { const v = JSON.parse(String(x ?? '[]')); return Array.isArray(v) ? v : []; } catch { return []; } };
   const start = () => (row ? { ...Object.fromEntries(tab.fields.map((f) => [f.col, f.virtual?.type === 'multi' ? multi(row[f.col]) : named(f, row[f.col] ?? null)])),
     ...Object.fromEntries(tab.fields.filter((f) => f.place).map((f) => [/** @type {string} */ (f.place), row[/** @type {string} */ (f.place)] ?? null])), ...(tab.toForm?.(row) ?? {}), ...(prefill ?? {}) }
-    : { ...(tab.defaults?.(rows, picks) ?? {}), ...(prefill ?? {}), ...(draft ? draftOf(draft).value : {}) });
+    : { ...starts(), ...(prefill ?? {}), ...(draft ? draftOf(draft).value : {}) });
   // A new row's typing is kept until it's added or cleared, like the other add forms: closing
   // it (Close, keep it, Escape, a click outside) keeps it. Not when it opened filled in from a
   // card, so a draft never mixes with another row's values.
   const draft = row || prefill ? null : `records:${m.id}:${tab.id}`;
   const [v, setV] = useState(/** @type {{ [col: string]: any }} */ (start));
-  const first = useRef(/** @type {{ [col: string]: any }} */ (row || prefill ? {} : (tab.defaults?.(rows, picks) ?? {})));
+  const first = useRef(/** @type {{ [col: string]: any }} */ (row || prefill ? {} : starts()));
   // Kept as each change is made, not after the next paint: Escape can close the form first.
   const now = useRef(v);
   const change = (/** @type {(was: { [col: string]: any }) => { [col: string]: any }} */ next) => {
@@ -550,17 +572,37 @@ function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
   };
   const id = `fr-rec-${m.id}-${tab.id}`;
   return (
-    <FormSheet open onClose={onClose} id={id} title={t(`frame.${m.id}.${row ? 'edit' : 'add'}.${tab.id}`)} onSubmit={save}
-      onClear={() => { if (draft) clearDraft(draft); change(() => (row ? start() : { ...(tab.defaults?.(rows, picks) ?? {}), ...(prefill ?? {}) })); if (draft) clearDraft(draft); setBad([]); }} submit={row ? t('frame.records.save') : t(`frame.${m.id}.add.${tab.id}`)} canSubmit={!missing}>
-      {shown.map((f) => (
-        <Fragment key={f.col}>
-          {f.place
-            ? <PlaceField id={`${id}-${f.col}`} label={t(`frame.${m.id}.f.${f.as ?? f.col}`)} value={v[f.col] ?? ''} placeKey={v[/** @type {string} */ (f.place)] ?? null}
-              onChange={(label, key) => { set(f.col, label || null); change((was) => ({ ...was, [/** @type {string} */ (f.place)]: key })); }} />
-            : <RecordField m={m} f={f} spec={f.virtual ?? spec.fields[f.col]} value={v[f.col]} bad={bad.includes(f.col)} picks={picks} onChange={(x) => set(f.col, x)} />}
-          {tab.lookup?.after === f.col && <LookupPanel m={m} lookup={tab.lookup} v={v} onPick={(hit) => { change((was) => ({ ...was, ...hit.values, _from: hit })); setBad([]); }} />}
-        </Fragment>
-      ))}
+    <FormSheet sized open onClose={onClose} id={id} title={t(`frame.${m.id}.${row ? 'edit' : 'add'}.${tab.id}`)} onSubmit={save}
+      onClear={() => { if (draft) clearDraft(draft); change(() => (row ? start() : { ...starts(), ...(prefill ?? {}) })); if (draft) clearDraft(draft); setBad([]); }} submit={row ? t('frame.records.save') : t(`frame.${m.id}.add.${tab.id}`)} canSubmit={!missing}>
+      {sectionsOf(shown, (f) => /** @type {import('./form-smart.js').Smart} */ (smart.get(f.col))).map((sec, i, all) => {
+        const body = sec.fields.map((f) => (
+          <Fragment key={f.col}>
+            {f.place
+              ? <PlaceField id={`${id}-${f.col}`} label={t(`frame.${m.id}.f.${f.as ?? f.col}`)} value={v[f.col] ?? ''} placeKey={v[/** @type {string} */ (f.place)] ?? null}
+                onChange={(label, key) => { set(f.col, label || null); change((was) => ({ ...was, [/** @type {string} */ (f.place)]: key })); }} />
+              : <RecordField m={m} f={withList(f)} spec={f.virtual ?? spec.fields[f.col]} value={v[f.col]} bad={bad.includes(f.col)} picks={picks} onChange={(x) => set(f.col, x)}
+                smart={smart.get(f.col)} lists={lists} rows={rows} formId={id} />}
+            {tab.lookup?.after === f.col && <LookupPanel m={m} lookup={tab.lookup} v={v} onPick={(hit) => { change((was) => ({ ...was, ...hit.values, _from: hit })); setBad([]); }} />}
+          </Fragment>
+        ));
+        if (sec.id === 'more') {
+          // Folded away, unless one of them says something of its own (or needs fixing).
+          const said = sec.fields.some((f) => bad.includes(f.col) || (v[f.col] != null && v[f.col] !== '' && v[f.col] !== starts()[f.col] && !(Array.isArray(v[f.col]) && !v[f.col].length)));
+          return (
+            <details key="more" class="fr-formmore" open={said || undefined}>
+              <summary class="fr-formmore__sum"><Icon name="chev" />{t('frame.form.sec.more', { n: sec.fields.length })}</summary>
+              <div class="fr-formmore__body">{body}</div>
+            </details>
+          );
+        }
+        const heads = all.filter((x) => x.id !== 'more').length > 1;
+        return (
+          <Fragment key={sec.id}>
+            {heads && sec.id !== 'main' && <h3 class="fr-formsec">{t(`frame.form.sec.${sec.id}`)}</h3>}
+            {body}
+          </Fragment>
+        );
+      })}
       {links.length > 0 && (
         <div class="fr-formfield is-wide fr-records__formlinks">
           <p class="fr-label">{t('frame.records.formLinks')}</p>
@@ -621,11 +663,23 @@ function LookupPanel({ m, lookup, v, onPick }) {
 }
 
 /**
- * One field of the form, by its kind.
- * @param {{ m: RecordModule, f: FormField, spec: import('@db/v2/records.js').FieldSpec, value: any, bad: boolean, picks: { [query: string]: { key: string, name: string }[] }, onChange: (v: any) => void }} props
+ * A standard list's closest names for a name typed into a pick (a school, a medicine), less the ones
+ * already in your own list. @param {FormField} f @param {string} typed
+ * @param {{ [query: string]: { key: string, name: string }[] }} picks @param {Map<string, readonly (readonly [string, string])[]> | undefined} lists
  */
-function RecordField({ m, f, spec, value, bad, picks, onChange }) {
+function lookedUp(f, typed, picks, lists) {
+  const mine = new Set((picks[f.pick ?? ''] ?? []).map((p) => p.name.toLowerCase()));
+  return closest(lists?.get(f.lookup ?? '') ?? [], typed, 20).filter(([v]) => !mine.has(v.toLowerCase()));
+}
+
+/**
+ * One field of the form, by its kind.
+ * @param {{ m: RecordModule, f: FormField, spec: import('@db/v2/records.js').FieldSpec, value: any, bad: boolean, picks: { [query: string]: { key: string, name: string }[] }, onChange: (v: any) => void,
+ *   smart?: import('./form-smart.js').Smart, lists?: Map<string, readonly (readonly [string, string])[]>, rows?: any[], formId?: string }} props
+ */
+function RecordField({ m, f, spec, value, bad, picks, onChange, smart, lists, rows, formId }) {
   const label = t(`frame.${m.id}.f.${f.as ?? f.col}`);
+  const size = smart ? ` fr-size-${smart.size}` : '';
   const hint = f.hint ? t(`frame.${m.id}.f.${f.as ?? f.col}.hint`) : spec.type === 'partial' ? t('frame.records.partialHint') : undefined;
   const common = { 'aria-invalid': bad ? /** @type {const} */ ('true') : undefined, required: spec.required && !f.optional };
   const s = value == null ? '' : spec.type === 'datetime' && typeof value === 'number' ? localInput(value) : String(value);
@@ -633,7 +687,7 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
     const list = picks[f.pick ?? ''] ?? [];
     const on = new Set(Array.isArray(value) ? value : []);
     return (
-      <fieldset class={`fr-formfield fr-records__multi ${f.wide !== false ? 'is-wide' : ''}`}>
+      <fieldset class={`fr-formfield fr-records__multi ${f.wide !== false ? 'is-wide' : ''}${size}`}>
         <legend class="fr-label">{label}</legend>
         {hint && <p class="fr-hint">{hint}</p>}
         {list.length === 0 && <p class="fr-hint">{t(`frame.${m.id}.f.${f.as ?? f.col}.none`)}</p>}
@@ -654,7 +708,7 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
   }
   if (spec.type === 'check') {
     return (
-      <label class={`fr-check fr-formfield ${f.wide ? 'is-wide' : ''}`}>
+      <label class={`fr-check fr-formfield ${f.wide ? 'is-wide' : ''}${size}`}>
         <input type="checkbox" checked={value === 1 || value === true} onChange={(e) => onChange(/** @type {HTMLInputElement} */ (e.currentTarget).checked ? 1 : 0)} />
         <span>{label}{f.hint && <span class="fr-hint fr-records__checkhint">{hint}</span>}</span>
       </label>
@@ -663,7 +717,7 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
   if (f.checks) {
     const on = new Set(s ? s.split(', ') : []);
     return (
-      <fieldset class={`fr-formfield fr-records__multi ${f.wide !== false ? 'is-wide' : ''}`}>
+      <fieldset class={`fr-formfield fr-records__multi ${f.wide !== false ? 'is-wide' : ''}${size}`}>
         <legend class="fr-label">{label}</legend>
         {hint && <p class="fr-hint">{hint}</p>}
         <div class="fr-records__multilist">
@@ -699,6 +753,7 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
     input = (
       <select class="fr-select" value={s} onChange={(e) => onChange(val(e) || null)} {...common}>
         <option value="">{spec.required ? t('frame.records.pick') : t('frame.records.none')}</option>
+        {s && !f.choices.some((c) => c[0] === s) && <option value={s}>{s}</option>}
         {f.choices.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
       </select>
     );
@@ -707,7 +762,8 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
     input = (
       <>
         <input class="fr-input" type="text" value={s} autoComplete="off" list={list} maxLength={spec.type === 'text' ? spec.max : 120} placeholder={f.placeholder} onInput={(e) => onChange(val(e))} {...common} />
-        <datalist id={list}>{f.suggest ? f.suggest(s, picks).map((o) => <option key={o.value} value={o.value} label={o.label} />) : (picks[f.pick ?? ''] ?? []).map((p) => <option key={p.key} value={p.name} />)}</datalist>
+        <datalist id={list}>{f.suggest ? f.suggest(s, picks).map((o) => <option key={o.value} value={o.value} label={o.label} />) : (picks[f.pick ?? ''] ?? []).map((p) => <option key={p.key} value={p.name} />)}
+          {f.lookup && lookedUp(f, s, picks, lists).map(([v, where]) => <option key={`l-${v}-${where}`} value={v} label={where || undefined} />)}</datalist>
       </>
     );
   } else if (spec.type === 'choice' || spec.type === 'ref') {
@@ -725,15 +781,32 @@ function RecordField({ m, f, spec, value, bad, picks, onChange }) {
   } else if (spec.type === 'long') {
     input = <textarea class="fr-input fr-records__long" rows={3} maxLength={spec.max} value={s} onInput={(e) => onChange(val(e))} {...common} />;
   } else {
-    const kind = f.loose ? 'text' : { date: 'date', datetime: 'datetime-local', time: 'time', month: 'month', url: 'url', whole: 'number', number: 'number', money: 'text' }[/** @type {string} */ (spec.type)] ?? 'text';
-    input = (
-      <input class="fr-input" type={/** @type {any} */ (kind)} value={s} autoComplete="off" placeholder={f.placeholder}
-        inputMode={spec.type === 'money' ? 'decimal' : spec.type === 'partial' || spec.digits ? 'numeric' : spec.type === 'url' ? 'url' : undefined}
-        autoCapitalize={spec.type === 'url' ? 'off' : undefined} spellcheck={spec.type === 'url' ? false : undefined}
+    // A url box takes what's typed as text, then adds https:// when you leave it (app/form-smart.js), so "example.com" is never refused.
+    const kind = f.loose || smart?.tidy === 'url' ? 'text' : smart?.type ?? { date: 'date', datetime: 'datetime-local', time: 'time', month: 'month', url: 'url', whole: 'number', number: 'number', money: 'text' }[/** @type {string} */ (spec.type)] ?? 'text';
+    // Suggestions as you type: a standard list (units, colors) or what you've written in earlier rows.
+    // A long list (colleges, banks, medicine names) offers the closest names to what's typed, with where or what they are beside them.
+    const found = smart?.suggest && SEARCHED.has(smart.suggest) ? closest(lists?.get(smart.suggest) ?? [], s) : null;
+    const words = found ? found.map((c) => c[0]) : smart?.suggest ? (lists?.get(smart.suggest) ?? []).map((c) => c[1]) : smart?.history && rows ? historyOf(rows, f.col) : [];
+    const beside = found ? new Map(found.map((c) => [c[0], c[1]])) : null;
+    const sug = words.length ? `${formId ?? 'fr-rec'}-${f.col}-sug` : undefined;
+    const box = (
+      <input class="fr-input" type={/** @type {any} */ (kind)} value={s} autoComplete="off" placeholder={f.placeholder ?? (smart?.tidy ? t(`frame.form.ph.${smart.tidy}`) : undefined)} list={sug}
+        inputMode={/** @type {any} */ (smart?.inputMode ?? (spec.type === 'money' ? 'decimal' : spec.type === 'partial' || spec.digits ? 'numeric' : spec.type === 'url' ? 'url' : undefined))}
+        autoCapitalize={spec.type === 'url' || smart?.tidy === 'email' ? 'off' : undefined} spellcheck={spec.type === 'url' || smart?.tidy === 'email' ? false : undefined}
         min={spec.type === 'whole' || spec.type === 'number' ? spec.min : undefined} max={spec.type === 'whole' || spec.type === 'number' ? spec.max : undefined}
         step={spec.type === 'number' ? 'any' : undefined} maxLength={spec.type === 'text' ? f.typeMax ?? spec.max : undefined}
-        onInput={(e) => onChange(val(e))} {...common} />
+        onInput={(e) => onChange(val(e))}
+        onBlur={smart?.tidy ? (e) => { const was = val(e); const now = tidyValue(smart.tidy, was); if (now !== was) onChange(now); } : undefined} {...common} />
+    );
+    input = (
+      <>
+        {smart?.prefix || smart?.suffix
+          ? <span class="fr-affix">{smart.prefix && <span class="fr-affix__pre" aria-hidden="true" data-text={smart.prefix} />}{box}{smart.suffix && <span class="fr-affix__post" aria-hidden="true" data-text={smart.suffix} />}</span>
+          : box}
+        {sug && <datalist id={sug}>{words.map((w, i) => <option key={`${i}-${w}`} value={w} label={beside?.get(w) || undefined} />)}</datalist>}
+      </>
     );
   }
-  return <Field label={label} hint={hint} wide={f.wide || spec.type === 'long'}>{input}</Field>;
+  // The unit shows beside the box; a screen reader hears it with the label.
+  return <Field label={label} hint={hint} wide={f.wide || spec.type === 'long'} size={smart?.size}>{input}</Field>;
 }

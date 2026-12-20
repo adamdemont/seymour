@@ -42,4 +42,8 @@ export default {
   'frame.notebook.archivedSaid': '{name} moved to Archive.',
   'frame.notebook.unarchive': 'Back to notes',
   'frame.notebook.backSaid': '{name} is back in Notes.',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.notebook.f.Tags": "Tags",
+  "frame.notebook.f.SourceURL": "Source",
+  // END forms pass
 };

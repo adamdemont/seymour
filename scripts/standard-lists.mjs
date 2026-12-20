@@ -7,6 +7,10 @@
 //   units.json       units of measure by kind (commons Units, CLDR)
 //   jobTitles.json   SOC 2018 occupations and direct-match job titles (commons JobTitles, BLS, public domain): [id, name, SOC code]
 //   genres.json      genres by medium (commons Genres)
+//   colleges.json    active US colleges, IPEDS (commons Colleges, US Department of Education, public domain): [name, state]
+//   banks.json       FDIC banks and NCUA credit unions (commons FinancialInstitutions, public domain): [name, state]
+//   medicationNames.json  RxNorm prescribable ingredient and brand names (commons MedicationNames, NLM): [RxCUI, name]
+//   breeds.json      dog and cat breeds (commons AnimalBreeds, Wikidata, CC0): [species, name]
 //
 // Religious rows are left out (core/no-religion.js). A row's value is commons' code or ID, which
 // never changes. Run after commons' lists change:
@@ -48,6 +52,10 @@ const lists = {
   jobTitles: rows(read('schemas/learning-and-career/career.seed.sql'), 'JobTitles')
     .filter((r) => !(r.Code && religiousCode('soc', String(r.Code))) && !isReligious(String(r.Name)))
     .map((r) => [String(r.ID), r.Name, r.Code ?? '', r.ParentID ?? null]),
+  colleges: rows(read('schemas/learning-and-career/colleges.seed.sql'), 'Colleges').filter((r) => !isReligious(String(r.Name))).map((r) => [r.Name, r.StateCode ?? '']),
+  banks: rows(read('schemas/money-and-commerce/financial-institutions.seed.sql'), 'FinancialInstitutions').filter((r) => !isReligious(String(r.Name))).map((r) => [r.Name, r.StateCode ?? '']),
+  medicationNames: rows(read('schemas/health-and-food/medication-names.seed.sql'), 'MedicationNames').filter((r) => !isReligious(String(r.Name))).map((r) => [String(r.RxCUI), r.Name]),
+  breeds: rows(read('schemas/home-and-life/animal-breeds.seed.sql'), 'AnimalBreeds').filter((r) => !isReligious(String(r.Name))).map((r) => [r.Species, r.Name]),
   genres: rows(read('schemas/media-and-entertainment/entertainment.seed.sql'), 'Genres').filter((r) => !isReligious(String(r.Name))).map((r) => [String(r.ID), r.Name, r.Medium ?? '']),
 };
 // Job titles under a religious occupation go too (a title's parent is its occupation).

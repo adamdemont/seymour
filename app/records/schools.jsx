@@ -90,7 +90,7 @@ export const SCHOOLS = {
     {
       id: 'schools', table: 'PersonEducation', query: 'education.schools', icon: 'school',
       fields: [
-        { col: 'OrganizationID', pick: 'career.orgs', create: ORG, as: 'School', aka: ['School', 'School Name', 'Institution', 'College', 'University'] },
+        { col: 'OrganizationID', pick: 'career.orgs', create: ORG, lookup: 'colleges', as: 'School', aka: ['School', 'School Name', 'Institution', 'College', 'University'] },
         { col: 'Credential', words: true, aka: ['Degree', 'Diploma', 'Type'] },
         { col: 'Major', pick: 'education.subjects', virtual: { type: 'text', max: 200 }, suggest, hint: true, aka: ['Major', 'Field of Study', 'Subject', 'Program'] },
         { col: 'Minor', pick: 'education.subjects', virtual: { type: 'text', max: 200 }, suggest, table: false, aka: ['Minor'] },

@@ -5,100 +5,101 @@
 export const SPEC_SYNC = {
   AccessNeeds: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], area: ["Area"], accommodation: ["Accommodation"], appliesTo: ["AppliesTo"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], area: ["Area"], accommodation: ["Accommodation"], appliesTo: ["AppliesTo"], notes: ["Notes"], documentedDate: ["DocumentedDate"], trash: ['TrashedAt'] },
     refs: { PersonID: "People" },
   },
   AllowanceLedger: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], entryDate: ["EntryDate"], amount: ["Amount"], currencyCode: ["CurrencyCode"], jar: ["Jar"], reason: ["Reason"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], entryDate: ["EntryDate"], amount: ["Amount"], currencyCode: ["CurrencyCode"], jar: ["Jar"], reason: ["Reason"], entryType: ["EntryType"], notes: ["Notes"], trash: ['TrashedAt'] },
     refs: { PersonID: "People" },
   },
   Attachments: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { entityType: ["EntityType"], entityID: ["EntityID"], entityKey: ["EntityKey"], fileName: ["FileName"], fileURL: ["FileURL"], mediaType: ["MediaType"], sizeBytes: ["SizeBytes"], checksum: ["Checksum"], description: ["Description"], documentType: ["DocumentType"], documentDate: ["DocumentDate"], originalLocation: ["OriginalLocation"], keepUntilDate: ["KeepUntilDate"], personID: ["PersonID"], trash: ['TrashedAt'] },
+    groups: { entityType: ["EntityType"], entityID: ["EntityID"], entityKey: ["EntityKey"], fileName: ["FileName"], fileURL: ["FileURL"], mediaType: ["MediaType"], sizeBytes: ["SizeBytes"], checksum: ["Checksum"], description: ["Description"], documentType: ["DocumentType"], documentDate: ["DocumentDate"], originalLocation: ["OriginalLocation"], keepUntilDate: ["KeepUntilDate"], issuerName: ["IssuerName"], expirationDate: ["ExpirationDate"], tagsText: ["TagsText"], notes: ["Notes"], storyDate: ["StoryDate"], placeName: ["PlaceName"], personID: ["PersonID"], trash: ['TrashedAt'] },
     refs: { PersonID: "People" },
   },
   Beneficiaries: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { accountID: ["AccountID"], insurancePolicyID: ["InsurancePolicyID"], personID: ["PersonID"], beneficiaryType: ["BeneficiaryType"], sharePercent: ["SharePercent"], checkedDate: ["CheckedDate"], trash: ['TrashedAt'] },
+    groups: { accountID: ["AccountID"], insurancePolicyID: ["InsurancePolicyID"], personID: ["PersonID"], beneficiaryType: ["BeneficiaryType"], sharePercent: ["SharePercent"], checkedDate: ["CheckedDate"], relationship: ["Relationship"], trash: ['TrashedAt'] },
     refs: { AccountID: "Accounts", InsurancePolicyID: "InsurancePolicies", PersonID: "People" },
   },
   BenefitCases: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], program: ["Program"], caseNumberLastFour: ["CaseNumberLastFour"], officeOrganizationID: ["OfficeOrganizationID"], caseworkerPersonID: ["CaseworkerPersonID"], amount: ["Amount"], currencyCode: ["CurrencyCode"], renewalDate: ["RenewalDate"], status: ["Status"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], program: ["Program"], caseNumberLastFour: ["CaseNumberLastFour"], officeOrganizationID: ["OfficeOrganizationID"], caseworkerPersonID: ["CaseworkerPersonID"], amount: ["Amount"], currencyCode: ["CurrencyCode"], renewalDate: ["RenewalDate"], status: ["Status"], caseworkerName: ["CaseworkerName"], caseworkerPhone: ["CaseworkerPhone"], appliedDate: ["AppliedDate"], approvedDate: ["ApprovedDate"], payFrequency: ["PayFrequency"], portalURL: ["PortalURL"], notes: ["Notes"], trash: ['TrashedAt'] },
     refs: { PersonID: "People", OfficeOrganizationID: "Organizations", CaseworkerPersonID: "People" },
   },
   Clients: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { organizationID: ["OrganizationID"], personID: ["PersonID"], name: ["Name"], billingEmail: ["BillingEmail"], billingAddressID: ["BillingAddressID"], currencyCode: ["CurrencyCode"], paymentTermsDays: ["PaymentTermsDays"], taxExempt: ["TaxExempt"], status: ["Status"], notes: ["Notes"], taxIDLastFour: ["TaxIDLastFour"], trash: ['TrashedAt'] },
+    groups: { organizationID: ["OrganizationID"], personID: ["PersonID"], name: ["Name"], billingEmail: ["BillingEmail"], billingAddressID: ["BillingAddressID"], currencyCode: ["CurrencyCode"], paymentTermsDays: ["PaymentTermsDays"], taxExempt: ["TaxExempt"], status: ["Status"], notes: ["Notes"], taxIDLastFour: ["TaxIDLastFour"], billingPhone: ["BillingPhone"], billingAddress: ["BillingAddress"], paymentMethod: ["PaymentMethod"], defaultRate: ["DefaultRate"], clientSinceDate: ["ClientSinceDate"], trash: ['TrashedAt'] },
     refs: { OrganizationID: "Organizations", PersonID: "People" },
   },
   ServiceRates: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], rateType: ["RateType"], amount: ["Amount"], currencyCode: ["CurrencyCode"], unit: ["Unit"], isTaxable: ["IsTaxable"], isActive: ["IsActive"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], rateType: ["RateType"], amount: ["Amount"], currencyCode: ["CurrencyCode"], unit: ["Unit"], isTaxable: ["IsTaxable"], isActive: ["IsActive"], description: ["Description"], trash: ['TrashedAt'] },
   },
   BillableTime: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { clientID: ["ClientID"], personID: ["PersonID"], serviceRateID: ["ServiceRateID"], workDate: ["WorkDate"], startAt: ["StartAt"], endAt: ["EndAt"], hours: ["Hours"], description: ["Description"], isBillable: ["IsBillable"], invoiceLineID: ["InvoiceLineID"], trash: ['TrashedAt'] },
+    groups: { clientID: ["ClientID"], personID: ["PersonID"], serviceRateID: ["ServiceRateID"], workDate: ["WorkDate"], startAt: ["StartAt"], endAt: ["EndAt"], hours: ["Hours"], description: ["Description"], isBillable: ["IsBillable"], invoiceLineID: ["InvoiceLineID"], task: ["Task"], rate: ["Rate"], isInvoiced: ["IsInvoiced"], trash: ['TrashedAt'] },
     refs: { ClientID: "Clients", PersonID: "People", ServiceRateID: "ServiceRates" },
   },
   BusinessRegistrations: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { organizationID: ["OrganizationID"], name: ["Name"], registrationType: ["RegistrationType"], issuerOrganizationID: ["IssuerOrganizationID"], registrationNumberLastFour: ["RegistrationNumberLastFour"], issuedDate: ["IssuedDate"], renewalDate: ["RenewalDate"], infoURL: ["InfoURL"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { organizationID: ["OrganizationID"], name: ["Name"], registrationType: ["RegistrationType"], issuerOrganizationID: ["IssuerOrganizationID"], registrationNumberLastFour: ["RegistrationNumberLastFour"], issuedDate: ["IssuedDate"], renewalDate: ["RenewalDate"], infoURL: ["InfoURL"], notes: ["Notes"], statePlaceKey: ["StatePlaceKey"], fee: ["Fee"], statePlaceName: ["StatePlaceName"], trash: ['TrashedAt'] },
     refs: { OrganizationID: "Organizations", IssuerOrganizationID: "Organizations" },
   },
   CalendarEvents: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { title: ["Title"], description: ["Description"], startAt: ["StartAt"], endAt: ["EndAt"], timeZone: ["TimeZone"], isAllDay: ["IsAllDay"], locationText: ["LocationText"], addressID: ["AddressID"], meetingURL: ["MeetingURL"], recurrenceRule: ["RecurrenceRule"], status: ["Status"], externalID: ["ExternalID"], travelMinutes: ["TravelMinutes"], coveredByPersonID: ["CoveredByPersonID"], withPeople: ["WithPeople"], trash: ['TrashedAt'] },
+    groups: { title: ["Title"], description: ["Description"], startAt: ["StartAt"], endAt: ["EndAt"], timeZone: ["TimeZone"], isAllDay: ["IsAllDay"], locationText: ["LocationText"], addressID: ["AddressID"], meetingURL: ["MeetingURL"], recurrenceRule: ["RecurrenceRule"], status: ["Status"], externalID: ["ExternalID"], travelMinutes: ["TravelMinutes"], coveredByPersonID: ["CoveredByPersonID"], withPeople: ["WithPeople"], prepTasks: ["PrepTasks"], shootType: ["ShootType"], notes: ["Notes"], trash: ['TrashedAt'] },
     refs: { CoveredByPersonID: "People" },
   },
   CareLogs: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], loggedAt: ["LoggedAt"], entryType: ["EntryType"], notes: ["Notes"], byPersonID: ["ByPersonID"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], loggedAt: ["LoggedAt"], entryType: ["EntryType"], notes: ["Notes"], byPersonID: ["ByPersonID"], mood: ["Mood"], ate: ["Ate"], bloodPressure: ["BloodPressure"], minutes: ["Minutes"], trash: ['TrashedAt'] },
     refs: { PersonID: "People", ByPersonID: "People" },
   },
   ChildCareProviders: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { organizationID: ["OrganizationID"], personID: ["PersonID"], careType: ["CareType"], licenseURL: ["LicenseURL"], weeklyCost: ["WeeklyCost"], currencyCode: ["CurrencyCode"], schedule: ["Schedule"], approvedPickup: ["ApprovedPickup"], notes: ["Notes"], trash: ['TrashedAt'] },
-    refs: { OrganizationID: "Organizations", PersonID: "People" },
+    groups: { organizationID: ["OrganizationID"], personID: ["PersonID"], careType: ["CareType"], licenseURL: ["LicenseURL"], weeklyCost: ["WeeklyCost"], currencyCode: ["CurrencyCode"], schedule: ["Schedule"], approvedPickup: ["ApprovedPickup"], notes: ["Notes"], phone: ["Phone"], contactPersonID: ["ContactPersonID"], startDate: ["StartDate"], trash: ['TrashedAt'] },
+    refs: { OrganizationID: "Organizations", PersonID: "People", ContactPersonID: "People" },
   },
   ChildMilestones: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], milestone: ["Milestone"], area: ["Area"], reachedDate: ["ReachedDate"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], milestone: ["Milestone"], area: ["Area"], reachedDate: ["ReachedDate"], notes: ["Notes"], ageMonths: ["AgeMonths"], photoURL: ["PhotoURL"], trash: ['TrashedAt'] },
     refs: { PersonID: "People" },
   },
   Rooms: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { homeID: ["HomeID"], name: ["Name"], floor: ["Floor"], squareFeet: ["SquareFeet"], paintColor: ["PaintColor"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { homeID: ["HomeID"], name: ["Name"], floor: ["Floor"], squareFeet: ["SquareFeet"], paintColor: ["PaintColor"], notes: ["Notes"], widthFeet: ["WidthFeet"], lengthFeet: ["LengthFeet"], flooringType: ["FlooringType"], trash: ['TrashedAt'] },
     refs: { HomeID: "Homes" },
   },
   Chores: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { homeID: ["HomeID"], name: ["Name"], roomID: ["RoomID"], assignedPersonID: ["AssignedPersonID"], frequency: ["Frequency"], lastDoneAt: ["LastDoneAt"], nextDueDate: ["NextDueDate"], points: ["Points"], isActive: ["IsActive"], trash: ['TrashedAt'] },
+    groups: { homeID: ["HomeID"], name: ["Name"], roomID: ["RoomID"], assignedPersonID: ["AssignedPersonID"], frequency: ["Frequency"], lastDoneAt: ["LastDoneAt"], nextDueDate: ["NextDueDate"], points: ["Points"], isActive: ["IsActive"], dueTime: ["DueTime"], instructions: ["Instructions"], rewardAmount: ["RewardAmount"], trash: ['TrashedAt'] },
     refs: { HomeID: "Homes", RoomID: "Rooms", AssignedPersonID: "People" },
   },
   Contracts: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], contractType: ["ContractType"], status: ["Status"], effectiveDate: ["EffectiveDate"], expirationDate: ["ExpirationDate"], autoRenews: ["AutoRenews"], renewalNoticeDays: ["RenewalNoticeDays"], value: ["Value"], currencyCode: ["CurrencyCode"], governingLaw: ["GoverningLaw"], documentURL: ["DocumentURL"], summary: ["Summary"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], contractType: ["ContractType"], status: ["Status"], effectiveDate: ["EffectiveDate"], expirationDate: ["ExpirationDate"], autoRenews: ["AutoRenews"], renewalNoticeDays: ["RenewalNoticeDays"], value: ["Value"], currencyCode: ["CurrencyCode"], governingLaw: ["GoverningLaw"], documentURL: ["DocumentURL"], summary: ["Summary"], otherPartyOrganizationID: ["OtherPartyOrganizationID"], signedDate: ["SignedDate"], cancelHow: ["CancelHow"], notes: ["Notes"], trash: ['TrashedAt'] },
+    refs: { OtherPartyOrganizationID: "Organizations" },
   },
   ContractObligations: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { contractID: ["ContractID"], description: ["Description"], responsibleParty: ["ResponsibleParty"], dueDate: ["DueDate"], status: ["Status"], trash: ['TrashedAt'] },
+    groups: { contractID: ["ContractID"], description: ["Description"], responsibleParty: ["ResponsibleParty"], dueDate: ["DueDate"], status: ["Status"], amount: ["Amount"], notes: ["Notes"], trash: ['TrashedAt'] },
     refs: { ContractID: "Contracts" },
   },
   CraftProjects: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], craft: ["Craft"], status: ["Status"], patternURL: ["PatternURL"], forPersonID: ["ForPersonID"], startedDate: ["StartedDate"], finishedDate: ["FinishedDate"], photoURL: ["PhotoURL"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], craft: ["Craft"], status: ["Status"], patternURL: ["PatternURL"], forPersonID: ["ForPersonID"], startedDate: ["StartedDate"], finishedDate: ["FinishedDate"], photoURL: ["PhotoURL"], notes: ["Notes"], designer: ["Designer"], size: ["Size"], trash: ['TrashedAt'] },
     refs: { ForPersonID: "People" },
   },
   CreativeSubmissions: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { workID: ["WorkID"], organizationID: ["OrganizationID"], submittedDate: ["SubmittedDate"], fee: ["Fee"], currencyCode: ["CurrencyCode"], status: ["Status"], responseDate: ["ResponseDate"], trash: ['TrashedAt'] },
+    groups: { workID: ["WorkID"], organizationID: ["OrganizationID"], submittedDate: ["SubmittedDate"], fee: ["Fee"], currencyCode: ["CurrencyCode"], status: ["Status"], responseDate: ["ResponseDate"], paymentAmount: ["PaymentAmount"], submissionURL: ["SubmissionURL"], notes: ["Notes"], trash: ['TrashedAt'] },
     refs: { WorkID: "Works", OrganizationID: "Organizations" },
   },
   CycleLog: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], logDate: ["LogDate"], flow: ["Flow"], symptoms: ["Symptoms"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], logDate: ["LogDate"], flow: ["Flow"], symptoms: ["Symptoms"], notes: ["Notes"], temperatureF: ["TemperatureF"], mood: ["Mood"], trash: ['TrashedAt'] },
     refs: { PersonID: "People" },
   },
   DNATests: {
@@ -108,12 +109,12 @@ export const SPEC_SYNC = {
   },
   DNAMatches: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { dNATestID: ["DNATestID"], matchName: ["MatchName"], matchPersonID: ["MatchPersonID"], sharedCentimorgans: ["SharedCentimorgans"], sharedSegments: ["SharedSegments"], predictedRelationship: ["PredictedRelationship"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { dNATestID: ["DNATestID"], matchName: ["MatchName"], matchPersonID: ["MatchPersonID"], sharedCentimorgans: ["SharedCentimorgans"], sharedSegments: ["SharedSegments"], predictedRelationship: ["PredictedRelationship"], notes: ["Notes"], longestSegmentCM: ["LongestSegmentCM"], side: ["Side"], contactedDate: ["ContactedDate"], trash: ['TrashedAt'] },
     refs: { DNATestID: "DNATests", MatchPersonID: "People" },
   },
   DataExports: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { platform: ["Platform"], onlineAccountID: ["OnlineAccountID"], lastExportDate: ["LastExportDate"], storedWhere: ["StoredWhere"], howToURL: ["HowToURL"], trash: ['TrashedAt'] },
+    groups: { platform: ["Platform"], onlineAccountID: ["OnlineAccountID"], lastExportDate: ["LastExportDate"], storedWhere: ["StoredWhere"], howToURL: ["HowToURL"], exportFormat: ["ExportFormat"], sizeGB: ["SizeGB"], nextExportDate: ["NextExportDate"], trash: ['TrashedAt'] },
     refs: { OnlineAccountID: "OnlineAccounts" },
   },
   Dates: {
@@ -123,27 +124,27 @@ export const SPEC_SYNC = {
   },
   Donations: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { donorPersonID: ["DonorPersonID"], donorOrganizationID: ["DonorOrganizationID"], isAnonymous: ["IsAnonymous"], amount: ["Amount"], currencyCode: ["CurrencyCode"], donationDate: ["DonationDate"], method: ["Method"], inKindDescription: ["InKindDescription"], isTaxDeductible: ["IsTaxDeductible"], receiptSentAt: ["ReceiptSentAt"], inHonorOf: ["InHonorOf"], receiptURL: ["ReceiptURL"], trash: ['TrashedAt'] },
+    groups: { donorPersonID: ["DonorPersonID"], donorOrganizationID: ["DonorOrganizationID"], isAnonymous: ["IsAnonymous"], amount: ["Amount"], currencyCode: ["CurrencyCode"], donationDate: ["DonationDate"], method: ["Method"], inKindDescription: ["InKindDescription"], isTaxDeductible: ["IsTaxDeductible"], receiptSentAt: ["ReceiptSentAt"], inHonorOf: ["InHonorOf"], receiptURL: ["ReceiptURL"], purpose: ["Purpose"], isRecurring: ["IsRecurring"], fairMarketValue: ["FairMarketValue"], taxYear: ["TaxYear"], trash: ['TrashedAt'] },
     refs: { DonorPersonID: "People", DonorOrganizationID: "Organizations" },
   },
   EmergencyPlans: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { homeID: ["HomeID"], meetNearby: ["MeetNearby"], meetOutsideArea: ["MeetOutsideArea"], outOfAreaContactPersonID: ["OutOfAreaContactPersonID"], evacuationRoute: ["EvacuationRoute"], petsPlan: ["PetsPlan"], lastPracticedDate: ["LastPracticedDate"], trash: ['TrashedAt'] },
-    refs: { HomeID: "Homes", OutOfAreaContactPersonID: "People" },
+    groups: { homeID: ["HomeID"], meetNearby: ["MeetNearby"], meetOutsideArea: ["MeetOutsideArea"], outOfAreaContactPersonID: ["OutOfAreaContactPersonID"], evacuationRoute: ["EvacuationRoute"], petsPlan: ["PetsPlan"], lastPracticedDate: ["LastPracticedDate"], localContactPersonID: ["LocalContactPersonID"], shutoffNotes: ["ShutoffNotes"], radioStationName: ["RadioStationName"], trash: ['TrashedAt'] },
+    refs: { HomeID: "Homes", OutOfAreaContactPersonID: "People", LocalContactPersonID: "People" },
   },
   EstateDocuments: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], documentType: ["DocumentType"], status: ["Status"], whereKept: ["WhereKept"], agentPersonID: ["AgentPersonID"], signedDate: ["SignedDate"], reviewDate: ["ReviewDate"], trash: ['TrashedAt'] },
-    refs: { PersonID: "People", AgentPersonID: "People" },
+    groups: { personID: ["PersonID"], documentType: ["DocumentType"], status: ["Status"], whereKept: ["WhereKept"], agentPersonID: ["AgentPersonID"], signedDate: ["SignedDate"], reviewDate: ["ReviewDate"], attorneyPersonID: ["AttorneyPersonID"], backupAgentPersonID: ["BackupAgentPersonID"], statePlaceKey: ["StatePlaceKey"], notes: ["Notes"], statePlaceName: ["StatePlaceName"], trash: ['TrashedAt'] },
+    refs: { PersonID: "People", AgentPersonID: "People", AttorneyPersonID: "People", BackupAgentPersonID: "People" },
   },
   Estimates: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { clientID: ["ClientID"], estimateNumber: ["EstimateNumber"], issueDate: ["IssueDate"], expiresOn: ["ExpiresOn"], status: ["Status"], currencyCode: ["CurrencyCode"], subtotal: ["Subtotal"], taxTotal: ["TaxTotal"], total: ["Total"], notes: ["Notes"], terms: ["Terms"], trash: ['TrashedAt'] },
+    groups: { clientID: ["ClientID"], estimateNumber: ["EstimateNumber"], issueDate: ["IssueDate"], expiresOn: ["ExpiresOn"], status: ["Status"], currencyCode: ["CurrencyCode"], subtotal: ["Subtotal"], taxTotal: ["TaxTotal"], total: ["Total"], notes: ["Notes"], terms: ["Terms"], scope: ["Scope"], trash: ['TrashedAt'] },
     refs: { ClientID: "Clients" },
   },
   Events: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { wikidataID: ["WikidataID"], parentEventID: ["ParentEventID"], eventType: ["EventType"], name: ["Name"], establishmentID: ["EstablishmentID"], startTime: ["StartTime"], endTime: ["EndTime"], status: ["Status"], ticketURL: ["TicketURL"], description: ["Description"], placeKey: ["PlaceKey"], placeName: ["PlaceName"], performerName: ["PerformerName"], isFree: ["IsFree"], infoURL: ["InfoURL"], participantNames: ["ParticipantNames"], transcriptURL: ["TranscriptURL"], hostName: ["HostName"], budget: ["Budget"], electionID: ["ElectionID"], trash: ['TrashedAt'] },
+    groups: { wikidataID: ["WikidataID"], parentEventID: ["ParentEventID"], eventType: ["EventType"], name: ["Name"], establishmentID: ["EstablishmentID"], startTime: ["StartTime"], endTime: ["EndTime"], status: ["Status"], ticketURL: ["TicketURL"], description: ["Description"], placeKey: ["PlaceKey"], placeName: ["PlaceName"], performerName: ["PerformerName"], isFree: ["IsFree"], infoURL: ["InfoURL"], participantNames: ["ParticipantNames"], transcriptURL: ["TranscriptURL"], hostName: ["HostName"], budget: ["Budget"], broadcastNetwork: ["BroadcastNetwork"], notes: ["Notes"], guestCount: ["GuestCount"], theme: ["Theme"], electionID: ["ElectionID"], trash: ['TrashedAt'] },
     refs: { ParentEventID: "Events", EstablishmentID: "Establishments", ElectionID: "Elections" },
   },
   FamilyTrees: {
@@ -153,21 +154,22 @@ export const SPEC_SYNC = {
   },
   GatheringGuests: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { eventID: ["EventID"], personID: ["PersonID"], rSVP: ["RSVP"], plusOnes: ["PlusOnes"], bringing: ["Bringing"], accessNeeds: ["AccessNeeds"], trash: ['TrashedAt'] },
+    groups: { eventID: ["EventID"], personID: ["PersonID"], rSVP: ["RSVP"], plusOnes: ["PlusOnes"], bringing: ["Bringing"], accessNeeds: ["AccessNeeds"], phone: ["Phone"], notes: ["Notes"], trash: ['TrashedAt'] },
     refs: { EventID: "Events", PersonID: "People" },
   },
   GenealogySources: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { title: ["Title"], sourceType: ["SourceType"], repository: ["Repository"], uRL: ["URL"], fileURL: ["FileURL"], recordDate: ["RecordDate"], trash: ['TrashedAt'] },
+    groups: { title: ["Title"], sourceType: ["SourceType"], repository: ["Repository"], uRL: ["URL"], fileURL: ["FileURL"], recordDate: ["RecordDate"], personID: ["PersonID"], citation: ["Citation"], placeName: ["PlaceName"], trash: ['TrashedAt'] },
+    refs: { PersonID: "People" },
   },
   Habits: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], description: ["Description"], habitType: ["HabitType"], frequency: ["Frequency"], targetPerPeriod: ["TargetPerPeriod"], unit: ["Unit"], reminderTime: ["ReminderTime"], categoryID: ["CategoryID"], color: ["Color"], icon: ["Icon"], startDate: ["StartDate"], isArchived: ["IsArchived"], savedPerDay: ["SavedPerDay"], showStreak: ["ShowStreak"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], description: ["Description"], habitType: ["HabitType"], frequency: ["Frequency"], targetPerPeriod: ["TargetPerPeriod"], unit: ["Unit"], reminderTime: ["ReminderTime"], categoryID: ["CategoryID"], color: ["Color"], icon: ["Icon"], startDate: ["StartDate"], isArchived: ["IsArchived"], savedPerDay: ["SavedPerDay"], showStreak: ["ShowStreak"], why: ["Why"], sponsorName: ["SponsorName"], cue: ["Cue"], trash: ['TrashedAt'] },
     refs: { CategoryID: "Categories" },
   },
   HabitChallenges: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { habitID: ["HabitID"], name: ["Name"], startDate: ["StartDate"], endDate: ["EndDate"], targetCheckIns: ["TargetCheckIns"], status: ["Status"], trash: ['TrashedAt'] },
+    groups: { habitID: ["HabitID"], name: ["Name"], startDate: ["StartDate"], endDate: ["EndDate"], targetCheckIns: ["TargetCheckIns"], status: ["Status"], reward: ["Reward"], trash: ['TrashedAt'] },
     refs: { HabitID: "Habits" },
   },
   HabitCheckIns: {
@@ -177,12 +179,12 @@ export const SPEC_SYNC = {
   },
   HomeProjects: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { homeID: ["HomeID"], roomID: ["RoomID"], name: ["Name"], description: ["Description"], status: ["Status"], budget: ["Budget"], actualCost: ["ActualCost"], currencyCode: ["CurrencyCode"], contractorOrganizationID: ["ContractorOrganizationID"], startDate: ["StartDate"], endDate: ["EndDate"], permitNumber: ["PermitNumber"], trash: ['TrashedAt'] },
+    groups: { homeID: ["HomeID"], roomID: ["RoomID"], name: ["Name"], description: ["Description"], status: ["Status"], budget: ["Budget"], actualCost: ["ActualCost"], currencyCode: ["CurrencyCode"], contractorOrganizationID: ["ContractorOrganizationID"], startDate: ["StartDate"], endDate: ["EndDate"], permitNumber: ["PermitNumber"], isPermitRequired: ["IsPermitRequired"], notes: ["Notes"], trash: ['TrashedAt'] },
     refs: { HomeID: "Homes", RoomID: "Rooms", ContractorOrganizationID: "Organizations" },
   },
   HomeSearches: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], listingType: ["ListingType"], placeKeys: ["PlaceKeys"], maxPrice: ["MaxPrice"], currencyCode: ["CurrencyCode"], minBedrooms: ["MinBedrooms"], minBathrooms: ["MinBathrooms"], mustHaves: ["MustHaves"], isActive: ["IsActive"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], listingType: ["ListingType"], placeKeys: ["PlaceKeys"], maxPrice: ["MaxPrice"], currencyCode: ["CurrencyCode"], minBedrooms: ["MinBedrooms"], minBathrooms: ["MinBathrooms"], mustHaves: ["MustHaves"], isActive: ["IsActive"], maxMonthlyPayment: ["MaxMonthlyPayment"], moveByDate: ["MoveByDate"], maxCommuteMinutes: ["MaxCommuteMinutes"], trash: ['TrashedAt'] },
   },
   ITServices: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
@@ -196,51 +198,51 @@ export const SPEC_SYNC = {
   },
   ImmigrationCases: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], formType: ["FormType"], receiptNumber: ["ReceiptNumber"], priorityDate: ["PriorityDate"], status: ["Status"], nextStep: ["NextStep"], filedDate: ["FiledDate"], trash: ['TrashedAt'] },
-    refs: { PersonID: "People" },
+    groups: { personID: ["PersonID"], formType: ["FormType"], receiptNumber: ["ReceiptNumber"], priorityDate: ["PriorityDate"], status: ["Status"], nextStep: ["NextStep"], filedDate: ["FiledDate"], serviceCenter: ["ServiceCenter"], attorneyPersonID: ["AttorneyPersonID"], biometricsAt: ["BiometricsAt"], interviewAt: ["InterviewAt"], trash: ['TrashedAt'] },
+    refs: { PersonID: "People", AttorneyPersonID: "People" },
   },
   InventoryItems: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { sKU: ["SKU"], name: ["Name"], description: ["Description"], brandID: ["BrandID"], unit: ["Unit"], uPC: ["UPC"], reorderPoint: ["ReorderPoint"], reorderQuantity: ["ReorderQuantity"], unitCost: ["UnitCost"], currencyCode: ["CurrencyCode"], isActive: ["IsActive"], trash: ['TrashedAt'] },
-    refs: { BrandID: "Brands" },
+    groups: { sKU: ["SKU"], name: ["Name"], description: ["Description"], brandID: ["BrandID"], unit: ["Unit"], uPC: ["UPC"], reorderPoint: ["ReorderPoint"], reorderQuantity: ["ReorderQuantity"], unitCost: ["UnitCost"], currencyCode: ["CurrencyCode"], isActive: ["IsActive"], category: ["Category"], price: ["Price"], quantityOnHand: ["QuantityOnHand"], supplierOrganizationID: ["SupplierOrganizationID"], storageLocation: ["StorageLocation"], trash: ['TrashedAt'] },
+    refs: { BrandID: "Brands", SupplierOrganizationID: "Organizations" },
   },
   Invoices: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { clientID: ["ClientID"], estimateID: ["EstimateID"], invoiceNumber: ["InvoiceNumber"], issueDate: ["IssueDate"], dueDate: ["DueDate"], status: ["Status"], currencyCode: ["CurrencyCode"], subtotal: ["Subtotal"], discountTotal: ["DiscountTotal"], taxTotal: ["TaxTotal"], total: ["Total"], amountPaid: ["AmountPaid"], sentAt: ["SentAt"], paidAt: ["PaidAt"], notes: ["Notes"], terms: ["Terms"], paymentURL: ["PaymentURL"], trash: ['TrashedAt'] },
+    groups: { clientID: ["ClientID"], estimateID: ["EstimateID"], invoiceNumber: ["InvoiceNumber"], issueDate: ["IssueDate"], dueDate: ["DueDate"], status: ["Status"], currencyCode: ["CurrencyCode"], subtotal: ["Subtotal"], discountTotal: ["DiscountTotal"], taxTotal: ["TaxTotal"], total: ["Total"], amountPaid: ["AmountPaid"], sentAt: ["SentAt"], paidAt: ["PaidAt"], notes: ["Notes"], terms: ["Terms"], paymentURL: ["PaymentURL"], discount: ["Discount"], pONumber: ["PONumber"], sentDate: ["SentDate"], trash: ['TrashedAt'] },
     refs: { ClientID: "Clients", EstimateID: "Estimates" },
   },
   InvoicePayments: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { invoiceID: ["InvoiceID"], paymentDate: ["PaymentDate"], amount: ["Amount"], method: ["Method"], reference: ["Reference"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { invoiceID: ["InvoiceID"], paymentDate: ["PaymentDate"], amount: ["Amount"], method: ["Method"], reference: ["Reference"], notes: ["Notes"], fee: ["Fee"], trash: ['TrashedAt'] },
     refs: { InvoiceID: "Invoices" },
   },
   ItemSales: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { collectibleItemID: ["CollectibleItemID"], buyerName: ["BuyerName"], saleDate: ["SaleDate"], salePrice: ["SalePrice"], marketplaceFees: ["MarketplaceFees"], shippingCharged: ["ShippingCharged"], shippingCost: ["ShippingCost"], currencyCode: ["CurrencyCode"], transactionID: ["TransactionID"], trash: ['TrashedAt'] },
+    groups: { collectibleItemID: ["CollectibleItemID"], buyerName: ["BuyerName"], saleDate: ["SaleDate"], salePrice: ["SalePrice"], marketplaceFees: ["MarketplaceFees"], shippingCharged: ["ShippingCharged"], shippingCost: ["ShippingCost"], currencyCode: ["CurrencyCode"], transactionID: ["TransactionID"], quantity: ["Quantity"], orderNumber: ["OrderNumber"], marketplace: ["Marketplace"], trash: ['TrashedAt'] },
     refs: { CollectibleItemID: "CollectibleItems", TransactionID: "Transactions" },
   },
   Leases: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { startDate: ["StartDate"], endDate: ["EndDate"], monthlyRent: ["MonthlyRent"], currencyCode: ["CurrencyCode"], securityDeposit: ["SecurityDeposit"], rentDueDay: ["RentDueDay"], lateFee: ["LateFee"], status: ["Status"], documentURL: ["DocumentURL"], moveInPhotosURL: ["MoveInPhotosURL"], trash: ['TrashedAt'] },
+    groups: { startDate: ["StartDate"], endDate: ["EndDate"], monthlyRent: ["MonthlyRent"], currencyCode: ["CurrencyCode"], securityDeposit: ["SecurityDeposit"], rentDueDay: ["RentDueDay"], lateFee: ["LateFee"], status: ["Status"], documentURL: ["DocumentURL"], moveInPhotosURL: ["MoveInPhotosURL"], landlordName: ["LandlordName"], leaseType: ["LeaseType"], landlordPhone: ["LandlordPhone"], landlordEmail: ["LandlordEmail"], graceDays: ["GraceDays"], paymentMethod: ["PaymentMethod"], utilitiesIncluded: ["UtilitiesIncluded"], petDeposit: ["PetDeposit"], petRent: ["PetRent"], parking: ["Parking"], isRentersInsuranceRequired: ["IsRentersInsuranceRequired"], noticeDays: ["NoticeDays"], trash: ['TrashedAt'] },
   },
   LegalMatters: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], matterType: ["MatterType"], status: ["Status"], openedDate: ["OpenedDate"], closedDate: ["ClosedDate"], attorneyPersonID: ["AttorneyPersonID"], lawFirmOrganizationID: ["LawFirmOrganizationID"], courtCaseNumber: ["CourtCaseNumber"], description: ["Description"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], matterType: ["MatterType"], status: ["Status"], openedDate: ["OpenedDate"], closedDate: ["ClosedDate"], attorneyPersonID: ["AttorneyPersonID"], lawFirmOrganizationID: ["LawFirmOrganizationID"], courtCaseNumber: ["CourtCaseNumber"], description: ["Description"], courtName: ["CourtName"], otherParty: ["OtherParty"], myRole: ["MyRole"], feeArrangement: ["FeeArrangement"], trash: ['TrashedAt'] },
     refs: { AttorneyPersonID: "People", LawFirmOrganizationID: "Organizations" },
   },
   LegalMatterDocuments: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { legalMatterID: ["LegalMatterID"], name: ["Name"], documentType: ["DocumentType"], documentDate: ["DocumentDate"], fileURL: ["FileURL"], trash: ['TrashedAt'] },
+    groups: { legalMatterID: ["LegalMatterID"], name: ["Name"], documentType: ["DocumentType"], documentDate: ["DocumentDate"], fileURL: ["FileURL"], filedDate: ["FiledDate"], filedBy: ["FiledBy"], trash: ['TrashedAt'] },
     refs: { LegalMatterID: "LegalMatters" },
   },
   MailItems: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { direction: ["Direction"], personID: ["PersonID"], organizationID: ["OrganizationID"], mailType: ["MailType"], description: ["Description"], carrier: ["Carrier"], trackingNumber: ["TrackingNumber"], postageCost: ["PostageCost"], sentDate: ["SentDate"], deliveredDate: ["DeliveredDate"], status: ["Status"], giftID: ["GiftID"], replyToMailItemID: ["ReplyToMailItemID"], notes: ["Notes"], respondByDate: ["RespondByDate"], trash: ['TrashedAt'] },
+    groups: { direction: ["Direction"], personID: ["PersonID"], organizationID: ["OrganizationID"], mailType: ["MailType"], description: ["Description"], carrier: ["Carrier"], trackingNumber: ["TrackingNumber"], postageCost: ["PostageCost"], sentDate: ["SentDate"], deliveredDate: ["DeliveredDate"], status: ["Status"], giftID: ["GiftID"], replyToMailItemID: ["ReplyToMailItemID"], notes: ["Notes"], respondByDate: ["RespondByDate"], expectedDate: ["ExpectedDate"], fromName: ["FromName"], orderNumber: ["OrderNumber"], letterType: ["LetterType"], trash: ['TrashedAt'] },
     refs: { PersonID: "People", OrganizationID: "Organizations", GiftID: "Gifts", ReplyToMailItemID: "MailItems" },
   },
   MatterDeadlines: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { legalMatterID: ["LegalMatterID"], name: ["Name"], dueAt: ["DueAt"], deadlineType: ["DeadlineType"], location: ["Location"], status: ["Status"], trash: ['TrashedAt'] },
+    groups: { legalMatterID: ["LegalMatterID"], name: ["Name"], dueAt: ["DueAt"], deadlineType: ["DeadlineType"], location: ["Location"], status: ["Status"], notes: ["Notes"], trash: ['TrashedAt'] },
     refs: { LegalMatterID: "LegalMatters" },
   },
   MediaFiles: {
@@ -250,50 +252,50 @@ export const SPEC_SYNC = {
   },
   MediaAlbums: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], description: ["Description"], coverMediaFileID: ["CoverMediaFileID"], isShared: ["IsShared"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], description: ["Description"], coverMediaFileID: ["CoverMediaFileID"], isShared: ["IsShared"], startDate: ["StartDate"], endDate: ["EndDate"], trash: ['TrashedAt'] },
     refs: { CoverMediaFileID: "MediaFiles" },
   },
   UtilityAccounts: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { homeID: ["HomeID"], utilityType: ["UtilityType"], providerOrganizationID: ["ProviderOrganizationID"], accountLastFour: ["AccountLastFour"], recurringTransactionID: ["RecurringTransactionID"], isActive: ["IsActive"], outageURL: ["OutageURL"], trash: ['TrashedAt'] },
+    groups: { homeID: ["HomeID"], utilityType: ["UtilityType"], providerOrganizationID: ["ProviderOrganizationID"], accountLastFour: ["AccountLastFour"], recurringTransactionID: ["RecurringTransactionID"], isActive: ["IsActive"], outageURL: ["OutageURL"], phone: ["Phone"], planName: ["PlanName"], hasBudgetBilling: ["HasBudgetBilling"], hasAutoPay: ["HasAutoPay"], startDate: ["StartDate"], trash: ['TrashedAt'] },
     refs: { HomeID: "Homes", ProviderOrganizationID: "Organizations", RecurringTransactionID: "RecurringTransactions" },
   },
   MeterReadings: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { utilityAccountID: ["UtilityAccountID"], readingDate: ["ReadingDate"], reading: ["Reading"], unit: ["Unit"], cost: ["Cost"], trash: ['TrashedAt'] },
+    groups: { utilityAccountID: ["UtilityAccountID"], readingDate: ["ReadingDate"], reading: ["Reading"], unit: ["Unit"], cost: ["Cost"], notes: ["Notes"], trash: ['TrashedAt'] },
     refs: { UtilityAccountID: "UtilityAccounts" },
   },
   MilitaryService: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], branch: ["Branch"], startDate: ["StartDate"], endDate: ["EndDate"], jobCode: ["JobCode"], finalRank: ["FinalRank"], dischargeType: ["DischargeType"], dD214Location: ["DD214Location"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], branch: ["Branch"], startDate: ["StartDate"], endDate: ["EndDate"], jobCode: ["JobCode"], finalRank: ["FinalRank"], dischargeType: ["DischargeType"], dD214Location: ["DD214Location"], component: ["Component"], deployments: ["Deployments"], hasVAHealthCare: ["HasVAHealthCare"], trash: ['TrashedAt'] },
     refs: { PersonID: "People" },
   },
   MoodLog: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], loggedAt: ["LoggedAt"], mood: ["Mood"], energy: ["Energy"], notes: ["Notes"], feelings: ["Feelings"], intensity: ["Intensity"], trigger: ["Trigger"], whatHelped: ["WhatHelped"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], loggedAt: ["LoggedAt"], mood: ["Mood"], energy: ["Energy"], notes: ["Notes"], feelings: ["Feelings"], intensity: ["Intensity"], trigger: ["Trigger"], whatHelped: ["WhatHelped"], situation: ["Situation"], outcome: ["Outcome"], trash: ['TrashedAt'] },
     refs: { PersonID: "People" },
   },
   MovingBoxes: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { homeID: ["HomeID"], boxNumber: ["BoxNumber"], roomID: ["RoomID"], contents: ["Contents"], isFragile: ["IsFragile"], isOpenFirst: ["IsOpenFirst"], trash: ['TrashedAt'] },
+    groups: { homeID: ["HomeID"], boxNumber: ["BoxNumber"], roomID: ["RoomID"], toRoomName: ["ToRoomName"], contents: ["Contents"], isFragile: ["IsFragile"], isOpenFirst: ["IsOpenFirst"], weightPounds: ["WeightPounds"], packedDate: ["PackedDate"], trash: ['TrashedAt'] },
     refs: { HomeID: "Homes", RoomID: "Rooms" },
   },
   OptOuts: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], optOutType: ["OptOutType"], status: ["Status"], doneDate: ["DoneDate"], renewDate: ["RenewDate"], uRL: ["URL"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], optOutType: ["OptOutType"], status: ["Status"], doneDate: ["DoneDate"], renewDate: ["RenewDate"], uRL: ["URL"], notes: ["Notes"], trash: ['TrashedAt'] },
   },
   Outfits: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], items: ["Items"], occasion: ["Occasion"], photoURL: ["PhotoURL"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], items: ["Items"], occasion: ["Occasion"], photoURL: ["PhotoURL"], seasons: ["Seasons"], lastWornDate: ["LastWornDate"], trash: ['TrashedAt'] },
   },
   Outings: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], outingType: ["OutingType"], outingDate: ["OutingDate"], establishmentID: ["EstablishmentID"], placeKey: ["PlaceKey"], miles: ["Miles"], companions: ["Companions"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], outingType: ["OutingType"], outingDate: ["OutingDate"], establishmentID: ["EstablishmentID"], placeKey: ["PlaceKey"], miles: ["Miles"], companions: ["Companions"], notes: ["Notes"], durationMinutes: ["DurationMinutes"], elevationGainFeet: ["ElevationGainFeet"], difficulty: ["Difficulty"], weather: ["Weather"], rating: ["Rating"], trash: ['TrashedAt'] },
     refs: { EstablishmentID: "Establishments" },
   },
   PersonEstablishments: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], establishmentID: ["EstablishmentID"], status: ["Status"], isFavorite: ["IsFavorite"], lastVisitedDate: ["LastVisitedDate"], visitCount: ["VisitCount"], notes: ["Notes"], discountDays: ["DiscountDays"], loyalty: ["Loyalty"], accessibility: ["Accessibility"], seatNotes: ["SeatNotes"], gettingThere: ["GettingThere"], openMicNight: ["OpenMicNight"], dietOptions: ["DietOptions"], heardFrom: ["HeardFrom"], aisleOrder: ["AisleOrder"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], establishmentID: ["EstablishmentID"], status: ["Status"], isFavorite: ["IsFavorite"], lastVisitedDate: ["LastVisitedDate"], visitCount: ["VisitCount"], notes: ["Notes"], discountDays: ["DiscountDays"], loyalty: ["Loyalty"], accessibility: ["Accessibility"], seatNotes: ["SeatNotes"], gettingThere: ["GettingThere"], openMicNight: ["OpenMicNight"], dietOptions: ["DietOptions"], heardFrom: ["HeardFrom"], aisleOrder: ["AisleOrder"], isMailOrder: ["IsMailOrder"], phone: ["Phone"], hours: ["Hours"], trash: ['TrashedAt'] },
     refs: { PersonID: "People", EstablishmentID: "Establishments" },
   },
   PersonLanguages: {
@@ -308,82 +310,82 @@ export const SPEC_SYNC = {
   },
   PersonRelationships: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], relatedPersonID: ["RelatedPersonID"], relationshipType: ["RelationshipType"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], relatedPersonID: ["RelatedPersonID"], relationshipType: ["RelationshipType"], startDate: ["StartDate"], endDate: ["EndDate"], notes: ["Notes"], trash: ['TrashedAt'] },
     refs: { PersonID: "People", RelatedPersonID: "People" },
   },
   PersonSizes: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], sizeType: ["SizeType"], size: ["Size"], brandNote: ["BrandNote"], measuredDate: ["MeasuredDate"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], sizeType: ["SizeType"], size: ["Size"], brandNote: ["BrandNote"], measuredDate: ["MeasuredDate"], measurement: ["Measurement"], trash: ['TrashedAt'] },
     refs: { PersonID: "People" },
   },
   PoliticalParties: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { organizationID: ["OrganizationID"], abbreviation: ["Abbreviation"], countryID: ["CountryID"], stateID: ["StateID"], color: ["Color"], dissolvedYear: ["DissolvedYear"], platformURL: ["PlatformURL"], trash: ['TrashedAt'] },
+    groups: { organizationID: ["OrganizationID"], abbreviation: ["Abbreviation"], countryID: ["CountryID"], stateID: ["StateID"], color: ["Color"], dissolvedYear: ["DissolvedYear"], platformURL: ["PlatformURL"], phone: ["Phone"], websiteURL: ["WebsiteURL"], trash: ['TrashedAt'] },
     refs: { OrganizationID: "Organizations" },
   },
   PracticeSessions: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { practiceDate: ["PracticeDate"], skill: ["Skill"], minutes: ["Minutes"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { practiceDate: ["PracticeDate"], skill: ["Skill"], minutes: ["Minutes"], notes: ["Notes"], rating: ["Rating"], trash: ['TrashedAt'] },
   },
   Pregnancies: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], dueDate: ["DueDate"], doctorID: ["DoctorID"], birthPlaceEstablishmentID: ["BirthPlaceEstablishmentID"], birthPlaceName: ["BirthPlaceName"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], dueDate: ["DueDate"], doctorID: ["DoctorID"], birthPlaceEstablishmentID: ["BirthPlaceEstablishmentID"], birthPlaceName: ["BirthPlaceName"], notes: ["Notes"], conceptionDate: ["ConceptionDate"], birthPlan: ["BirthPlan"], trash: ['TrashedAt'] },
     refs: { PersonID: "People", DoctorID: "Doctors", BirthPlaceEstablishmentID: "Establishments" },
   },
   PropertyListings: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { listingType: ["ListingType"], price: ["Price"], currencyCode: ["CurrencyCode"], availableDate: ["AvailableDate"], description: ["Description"], listingURL: ["ListingURL"], status: ["Status"], petsAllowed: ["PetsAllowed"], trash: ['TrashedAt'] },
+    groups: { listingType: ["ListingType"], price: ["Price"], currencyCode: ["CurrencyCode"], availableDate: ["AvailableDate"], description: ["Description"], listingURL: ["ListingURL"], status: ["Status"], petsAllowed: ["PetsAllowed"], addressText: ["AddressText"], bedrooms: ["Bedrooms"], bathrooms: ["Bathrooms"], squareFeet: ["SquareFeet"], hOAFee: ["HOAFee"], tourAt: ["TourAt"], agentName: ["AgentName"], agentPhone: ["AgentPhone"], rating: ["Rating"], trash: ['TrashedAt'] },
   },
   SavedRoutes: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], fromPlaceKey: ["FromPlaceKey"], fromName: ["FromName"], toPlaceKey: ["ToPlaceKey"], toName: ["ToName"], modes: ["Modes"], minutes: ["Minutes"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], fromPlaceKey: ["FromPlaceKey"], fromName: ["FromName"], toPlaceKey: ["ToPlaceKey"], toName: ["ToName"], modes: ["Modes"], minutes: ["Minutes"], notes: ["Notes"], departTime: ["DepartTime"], trash: ['TrashedAt'] },
   },
   ScamChecks: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { receivedAt: ["ReceivedAt"], channel: ["Channel"], summary: ["Summary"], warningSigns: ["WarningSigns"], verdict: ["Verdict"], trash: ['TrashedAt'] },
+    groups: { receivedAt: ["ReceivedAt"], channel: ["Channel"], summary: ["Summary"], warningSigns: ["WarningSigns"], verdict: ["Verdict"], senderName: ["SenderName"], senderContact: ["SenderContact"], amountLost: ["AmountLost"], reportedTo: ["ReportedTo"], trash: ['TrashedAt'] },
   },
   ScreenTime: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], weekStartDate: ["WeekStartDate"], hours: ["Hours"], topApp: ["TopApp"], targetHours: ["TargetHours"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], weekStartDate: ["WeekStartDate"], hours: ["Hours"], topApp: ["TopApp"], targetHours: ["TargetHours"], device: ["Device"], pickups: ["Pickups"], trash: ['TrashedAt'] },
     refs: { PersonID: "People" },
   },
   ServiceSubscriptions: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { iTServiceID: ["ITServiceID"], planName: ["PlanName"], status: ["Status"], accountLastFour: ["AccountLastFour"], startDate: ["StartDate"], renewalDate: ["RenewalDate"], endDate: ["EndDate"], cost: ["Cost"], currencyCode: ["CurrencyCode"], billingFrequency: ["BillingFrequency"], isAutoRenew: ["IsAutoRenew"], notes: ["Notes"], speedPaidMbps: ["SpeedPaidMbps"], speedMeasuredMbps: ["SpeedMeasuredMbps"], cancelURL: ["CancelURL"], trash: ['TrashedAt'] },
+    groups: { iTServiceID: ["ITServiceID"], planName: ["PlanName"], status: ["Status"], accountLastFour: ["AccountLastFour"], startDate: ["StartDate"], renewalDate: ["RenewalDate"], endDate: ["EndDate"], cost: ["Cost"], currencyCode: ["CurrencyCode"], billingFrequency: ["BillingFrequency"], isAutoRenew: ["IsAutoRenew"], notes: ["Notes"], speedPaidMbps: ["SpeedPaidMbps"], speedMeasuredMbps: ["SpeedMeasuredMbps"], cancelURL: ["CancelURL"], providerPhone: ["ProviderPhone"], contractEndDate: ["ContractEndDate"], dataCapGB: ["DataCapGB"], equipmentFee: ["EquipmentFee"], trash: ['TrashedAt'] },
     refs: { ITServiceID: "ITServices" },
   },
   SmartDevices: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { homeID: ["HomeID"], roomID: ["RoomID"], name: ["Name"], deviceType: ["DeviceType"], brandID: ["BrandID"], platform: ["Platform"], iPAddress: ["IPAddress"], mACAddress: ["MACAddress"], firmwareVersion: ["FirmwareVersion"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { homeID: ["HomeID"], roomID: ["RoomID"], name: ["Name"], deviceType: ["DeviceType"], brandID: ["BrandID"], platform: ["Platform"], iPAddress: ["IPAddress"], mACAddress: ["MACAddress"], firmwareVersion: ["FirmwareVersion"], notes: ["Notes"], modelNumber: ["ModelNumber"], installedDate: ["InstalledDate"], appName: ["AppName"], trash: ['TrashedAt'] },
     refs: { HomeID: "Homes", RoomID: "Rooms", BrandID: "Brands" },
   },
   SupplyStash: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], supplyType: ["SupplyType"], quantity: ["Quantity"], unit: ["Unit"], color: ["Color"], storageLocation: ["StorageLocation"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], supplyType: ["SupplyType"], quantity: ["Quantity"], unit: ["Unit"], color: ["Color"], storageLocation: ["StorageLocation"], brand: ["Brand"], yarnWeight: ["YarnWeight"], fiber: ["Fiber"], dyeLot: ["DyeLot"], cost: ["Cost"], trash: ['TrashedAt'] },
   },
   TransactionItems: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { transactionID: ["TransactionID"], productID: ["ProductID"], name: ["Name"], quantity: ["Quantity"], unitPrice: ["UnitPrice"], returnByDate: ["ReturnByDate"], warrantyEndDate: ["WarrantyEndDate"], receiptURL: ["ReceiptURL"], returnStatus: ["ReturnStatus"], trash: ['TrashedAt'] },
+    groups: { transactionID: ["TransactionID"], productID: ["ProductID"], name: ["Name"], quantity: ["Quantity"], unitPrice: ["UnitPrice"], returnByDate: ["ReturnByDate"], warrantyEndDate: ["WarrantyEndDate"], receiptURL: ["ReceiptURL"], returnStatus: ["ReturnStatus"], storeName: ["StoreName"], amount: ["Amount"], returnReason: ["ReturnReason"], trackingNumber: ["TrackingNumber"], trash: ['TrashedAt'] },
     refs: { TransactionID: "Transactions", ProductID: "Products" },
   },
   TransitPasses: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], passType: ["PassType"], organizationID: ["OrganizationID"], balance: ["Balance"], currencyCode: ["CurrencyCode"], renewalDate: ["RenewalDate"], cardLastFour: ["CardLastFour"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], passType: ["PassType"], organizationID: ["OrganizationID"], balance: ["Balance"], currencyCode: ["CurrencyCode"], renewalDate: ["RenewalDate"], cardLastFour: ["CardLastFour"], hasAutoReload: ["HasAutoReload"], fare: ["Fare"], isReducedFare: ["IsReducedFare"], trash: ['TrashedAt'] },
     refs: { OrganizationID: "Organizations" },
   },
   TravelDocuments: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], documentType: ["DocumentType"], issuingCountryID: ["IssuingCountryID"], documentLastFour: ["DocumentLastFour"], issueDate: ["IssueDate"], expirationDate: ["ExpirationDate"], tripID: ["TripID"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], documentType: ["DocumentType"], issuingCountryID: ["IssuingCountryID"], documentLastFour: ["DocumentLastFour"], issueDate: ["IssueDate"], expirationDate: ["ExpirationDate"], tripID: ["TripID"], notes: ["Notes"], category: ["Category"], trash: ['TrashedAt'] },
     refs: { PersonID: "People", TripID: "Trips" },
   },
   VAClaims: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], claimType: ["ClaimType"], condition: ["Condition"], ratingPercent: ["RatingPercent"], status: ["Status"], filedDate: ["FiledDate"], decisionDate: ["DecisionDate"], trash: ['TrashedAt'] },
-    refs: { PersonID: "People" },
+    groups: { personID: ["PersonID"], claimType: ["ClaimType"], condition: ["Condition"], ratingPercent: ["RatingPercent"], status: ["Status"], filedDate: ["FiledDate"], decisionDate: ["DecisionDate"], claimNumberLastFour: ["ClaimNumberLastFour"], representativeOrganizationID: ["RepresentativeOrganizationID"], nextStep: ["NextStep"], trash: ['TrashedAt'] },
+    refs: { PersonID: "People", RepresentativeOrganizationID: "Organizations" },
   },
   VisionPrescriptions: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], prescriptionType: ["PrescriptionType"], doctorID: ["DoctorID"], examDate: ["ExamDate"], rightEye: ["RightEye"], leftEye: ["LeftEye"], pupillaryDistanceMm: ["PupillaryDistanceMm"], expirationDate: ["ExpirationDate"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], prescriptionType: ["PrescriptionType"], doctorID: ["DoctorID"], examDate: ["ExamDate"], rightEye: ["RightEye"], leftEye: ["LeftEye"], pupillaryDistanceMm: ["PupillaryDistanceMm"], expirationDate: ["ExpirationDate"], rightSphere: ["RightSphere"], rightCylinder: ["RightCylinder"], rightAxis: ["RightAxis"], leftSphere: ["LeftSphere"], leftCylinder: ["LeftCylinder"], leftAxis: ["LeftAxis"], addPower: ["AddPower"], issuedDate: ["IssuedDate"], contactBrand: ["ContactBrand"], trash: ['TrashedAt'] },
     refs: { PersonID: "People", DoctorID: "Doctors" },
   },
   VolunteerOpportunities: {
@@ -393,23 +395,23 @@ export const SPEC_SYNC = {
   },
   VolunteerShifts: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { volunteerOpportunityID: ["VolunteerOpportunityID"], status: ["Status"], hours: ["Hours"], trash: ['TrashedAt'] },
+    groups: { volunteerOpportunityID: ["VolunteerOpportunityID"], status: ["Status"], hours: ["Hours"], shiftDate: ["ShiftDate"], startTime: ["StartTime"], endTime: ["EndTime"], role: ["Role"], milesDriven: ["MilesDriven"], trash: ['TrashedAt'] },
     refs: { VolunteerOpportunityID: "VolunteerOpportunities" },
   },
   WorkBenefits: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personOrganizationID: ["PersonOrganizationID"], name: ["Name"], benefitType: ["BenefitType"], election: ["Election"], employeeCostPerYear: ["EmployeeCostPerYear"], employerValuePerYear: ["EmployerValuePerYear"], currencyCode: ["CurrencyCode"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { personOrganizationID: ["PersonOrganizationID"], name: ["Name"], benefitType: ["BenefitType"], election: ["Election"], employeeCostPerYear: ["EmployeeCostPerYear"], employerValuePerYear: ["EmployerValuePerYear"], currencyCode: ["CurrencyCode"], notes: ["Notes"], providerName: ["ProviderName"], coverageLevel: ["CoverageLevel"], costPeriod: ["CostPeriod"], enrollByDate: ["EnrollByDate"], trash: ['TrashedAt'] },
     refs: { PersonOrganizationID: "PersonOrganizations" },
   },
   WorkReviews: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personOrganizationID: ["PersonOrganizationID"], reviewDate: ["ReviewDate"], rating: ["Rating"], raisePercent: ["RaisePercent"], newPay: ["NewPay"], payPeriod: ["PayPeriod"], currencyCode: ["CurrencyCode"], feedback: ["Feedback"], goals: ["Goals"], trash: ['TrashedAt'] },
-    refs: { PersonOrganizationID: "PersonOrganizations" },
+    groups: { personOrganizationID: ["PersonOrganizationID"], reviewDate: ["ReviewDate"], rating: ["Rating"], raisePercent: ["RaisePercent"], newPay: ["NewPay"], payPeriod: ["PayPeriod"], currencyCode: ["CurrencyCode"], feedback: ["Feedback"], goals: ["Goals"], reviewerPersonID: ["ReviewerPersonID"], reviewPeriod: ["ReviewPeriod"], strengths: ["Strengths"], trash: ['TrashedAt'] },
+    refs: { PersonOrganizationID: "PersonOrganizations", ReviewerPersonID: "People" },
   },
   WorkTimeOff: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personOrganizationID: ["PersonOrganizationID"], timeOffType: ["TimeOffType"], startDate: ["StartDate"], endDate: ["EndDate"], hours: ["Hours"], status: ["Status"], balanceAfterHours: ["BalanceAfterHours"], trash: ['TrashedAt'] },
-    refs: { PersonOrganizationID: "PersonOrganizations" },
+    groups: { personOrganizationID: ["PersonOrganizationID"], timeOffType: ["TimeOffType"], startDate: ["StartDate"], endDate: ["EndDate"], hours: ["Hours"], status: ["Status"], balanceAfterHours: ["BalanceAfterHours"], notes: ["Notes"], approvedByPersonID: ["ApprovedByPersonID"], trash: ['TrashedAt'] },
+    refs: { PersonOrganizationID: "PersonOrganizations", ApprovedByPersonID: "People" },
   },
 };
 
@@ -419,96 +421,211 @@ export const SPEC_SYNC_ORDER = ["AccessNeeds","AllowanceLedger","Attachments","B
 /** How the columns this script added to the app's own tables sync (merged into SPEC). */
 /** @type {Record<string, { groups: Record<string, string[]>, refs?: Record<string, string> }>} */
 export const SPEC_SYNC_APP = {
+  AccountBalances: {
+    groups: { specContributions: ["Contributions"], specNotes: ["Notes"] },
+  },
   Accounts: {
-    groups: { specRetirementPlanType: ["RetirementPlanType"], specContributionPercent: ["ContributionPercent"], specEmployerMatch: ["EmployerMatch"], specVestedDate: ["VestedDate"], specMonthlyBenefitEstimate: ["MonthlyBenefitEstimate"], specBeneficiaries: ["Beneficiaries"], specBeneficiariesCheckedDate: ["BeneficiariesCheckedDate"] },
+    groups: { specRetirementPlanType: ["RetirementPlanType"], specContributionPercent: ["ContributionPercent"], specEmployerMatch: ["EmployerMatch"], specVestedDate: ["VestedDate"], specMonthlyBenefitEstimate: ["MonthlyBenefitEstimate"], specBeneficiaries: ["Beneficiaries"], specBeneficiariesCheckedDate: ["BeneficiariesCheckedDate"], specBalance: ["Balance"], specBalanceDate: ["BalanceDate"], specContributionType: ["ContributionType"], specYearToDate: ["YearToDate"], specInvestedIn: ["InvestedIn"], specExpenseRatio: ["ExpenseRatio"], specAccountLastFour: ["AccountLastFour"] },
   },
   Achievements: {
     groups: { specRowTab: ["RowTab"] },
   },
-  Appointments: {
-    groups: { specVisitAge: ["VisitAge"], specRowTab: ["RowTab"], specIsRxCopyReceived: ["IsRxCopyReceived"] },
-  },
-  Belongings: {
-    groups: { specRowTab: ["RowTab"], specRoomID: ["RoomID"], specClothingType: ["ClothingType"], specSeasons: ["Seasons"], specColor: ["Color"], specSize: ["Size"], specLastWornDate: ["LastWornDate"], specLastTestedDate: ["LastTestedDate"], specManufacturedDate: ["ManufacturedDate"] },
+  Appliances: {
+    groups: { specSerialLastFour: ["SerialLastFour"], specRoomID: ["RoomID"], specPurchasePrice: ["PurchasePrice"], specWarrantyEndDate: ["WarrantyEndDate"], specExpectedLifeYears: ["ExpectedLifeYears"] },
     refs: { RoomID: "Rooms" },
   },
+  Appointments: {
+    groups: { specVisitAge: ["VisitAge"], specWeightLb: ["WeightLb"], specHeightInches: ["HeightInches"], specRowTab: ["RowTab"], specIsRxCopyReceived: ["IsRxCopyReceived"], specCopay: ["Copay"], specResult: ["Result"], specNextDue: ["NextDue"] },
+  },
+  Belongings: {
+    groups: { specAidKind: ["AidKind"], specStoreName: ["StoreName"], specRowTab: ["RowTab"], specEquipmentKind: ["EquipmentKind"], specSupplierName: ["SupplierName"], specCoveredBy: ["CoveredBy"], specServiceDue: ["ServiceDue"], specGearKind: ["GearKind"], specRoomID: ["RoomID"], specCondition: ["Condition"], specClothingType: ["ClothingType"], specSeasons: ["Seasons"], specColor: ["Color"], specSize: ["Size"], specLastWornDate: ["LastWornDate"], specMaterial: ["Material"], specCareInstructions: ["CareInstructions"], specOccasion: ["Occasion"], specOutdoorGearKind: ["OutdoorGearKind"], specWeightOunces: ["WeightOunces"], specLastTestedDate: ["LastTestedDate"], specManufacturedDate: ["ManufacturedDate"], specAlarmKind: ["AlarmKind"], specBatteryChangedDate: ["BatteryChangedDate"] },
+    refs: { RoomID: "Rooms" },
+  },
+  Bookmarks: {
+    groups: { specTags: ["Tags"], specAuthor: ["Author"] },
+  },
+  BudgetLines: {
+    groups: { specKind: ["Kind"], specNotes: ["Notes"] },
+  },
+  CareRoutines: {
+    groups: { specTimeOfDay: ["TimeOfDay"], specMinutes: ["Minutes"] },
+  },
+  CollectibleItems: {
+    groups: { specPurchaseDate: ["PurchaseDate"], specPurchasePrice: ["PurchasePrice"], specEstimatedValue: ["EstimatedValue"], specAcquiredFrom: ["AcquiredFrom"] },
+  },
+  Collections: {
+    groups: { specStartedYear: ["StartedYear"], specStorageLocation: ["StorageLocation"], specInsuredValue: ["InsuredValue"], specGoal: ["Goal"] },
+  },
+  CommunityGroups: {
+    groups: { specFormat: ["Format"], specMeetingURL: ["MeetingURL"], specProgram: ["Program"] },
+  },
   Contacts: {
-    groups: { specCircles: ["Circles"], specWhatsNew: ["WhatsNew"] },
+    groups: { specCircles: ["Circles"], specWhatsNew: ["WhatsNew"], specHowWeMet: ["HowWeMet"], specBirthday: ["Birthday"], specInterests: ["Interests"] },
+  },
+  CopingTools: {
+    groups: { specWhenToUse: ["WhenToUse"], specMinutes: ["Minutes"], specSourceURL: ["SourceURL"] },
+  },
+  CoverLetters: {
+    groups: { specOrganizationID: ["OrganizationID"], specJobTitle: ["JobTitle"], specTone: ["Tone"], specSentDate: ["SentDate"] },
+    refs: { OrganizationID: "Organizations" },
+  },
+  Creators: {
+    groups: { specBirthdate: ["Birthdate"], specHometown: ["Hometown"], specSocialURL: ["SocialURL"], specWikipediaURL: ["WikipediaURL"], specIsFavorite: ["IsFavorite"] },
+  },
+  CreditDisputes: {
+    groups: { specCreditor: ["Creditor"], specMethod: ["Method"], specTrackingNumber: ["TrackingNumber"] },
+  },
+  CreditFreezes: {
+    groups: { specMethod: ["Method"], specConfirmationLastFour: ["ConfirmationLastFour"] },
+  },
+  CreditReports: {
+    groups: { specAccounts: ["Accounts"], specHardInquiries: ["HardInquiries"], specFileURL: ["FileURL"] },
+  },
+  CreditScores: {
+    groups: { specNotes: ["Notes"] },
+  },
+  Establishments: {
+    groups: { specPriceLevel: ["PriceLevel"], specHours: ["Hours"], specReservations: ["Reservations"], specDietOptions: ["DietOptions"], specNotes: ["Notes"] },
+  },
+  FreeWins: {
+    groups: { specNotes: ["Notes"] },
+  },
+  Gardens: {
+    groups: { specSizeSqFt: ["SizeSqFt"], specSunlight: ["Sunlight"], specSoilType: ["SoilType"], specIrrigation: ["Irrigation"], specLastFrostDate: ["LastFrostDate"] },
+  },
+  Gifts: {
+    groups: { specStoreName: ["StoreName"], specThankYouSent: ["ThankYouSent"], specNotes: ["Notes"] },
+  },
+  HistoryNotes: {
+    groups: { specYear: ["Year"], specPeopleNamed: ["PeopleNamed"] },
   },
   Homes: {
-    groups: { specPlaceName: ["PlaceName"], specLandlordPersonID: ["LandlordPersonID"] },
+    groups: { specPlaceName: ["PlaceName"], specLandlordPersonID: ["LandlordPersonID"], specPurchasePrice: ["PurchasePrice"], specParcelNumber: ["ParcelNumber"] },
     refs: { LandlordPersonID: "People" },
   },
   IncomeSources: {
-    groups: { specPayerOrganizationID: ["PayerOrganizationID"] },
+    groups: { specClaimAge: ["ClaimAge"], specAmountAt62: ["AmountAt62"], specAmountAtFRA: ["AmountAtFRA"], specAmountAt70: ["AmountAt70"], specStatementDate: ["StatementDate"], specPayerOrganizationID: ["PayerOrganizationID"], specPensionType: ["PensionType"], specSurvivorPercent: ["SurvivorPercent"], specHasCOLA: ["HasCOLA"], specPhone: ["Phone"] },
     refs: { PayerOrganizationID: "Organizations" },
   },
   InsurancePolicies: {
-    groups: { specRowTab: ["RowTab"] },
+    groups: { specInsurerOrganizationID: ["InsurerOrganizationID"], specPolicyLastFour: ["PolicyLastFour"], specBillingFrequency: ["BillingFrequency"], specAgentPhone: ["AgentPhone"], specRowTab: ["RowTab"] },
+    refs: { InsurerOrganizationID: "Organizations" },
   },
   Interests: {
-    groups: { specExplainerURL: ["ExplainerURL"], specCostEstimateURL: ["CostEstimateURL"], specMyView: ["MyView"], specRowTab: ["RowTab"] },
+    groups: { specExplainerURL: ["ExplainerURL"], specCostEstimateURL: ["CostEstimateURL"], specMyView: ["MyView"], specTopic: ["Topic"], specRowTab: ["RowTab"], specGenre: ["Genre"], specOrigin: ["Origin"], specActiveSince: ["ActiveSince"], specWebsiteURL: ["WebsiteURL"], specNotes: ["Notes"] },
+  },
+  Investments: {
+    groups: { specPurchaseDate: ["PurchaseDate"], specNotes: ["Notes"] },
   },
   ListItems: {
     groups: { specPriceLevel: ["PriceLevel"], specSource: ["Source"], specRowTab: ["RowTab"] },
   },
   LocalServices: {
-    groups: { specUSDOTNumber: ["USDOTNumber"], specQuoteAmount: ["QuoteAmount"], specQuoteType: ["QuoteType"], specRowTab: ["RowTab"] },
+    groups: { specUSDOTNumber: ["USDOTNumber"], specQuoteAmount: ["QuoteAmount"], specQuoteType: ["QuoteType"], specMCNumber: ["MCNumber"], specEmail: ["Email"], specMoveDate: ["MoveDate"], specDeposit: ["Deposit"], specInventoryURL: ["InventoryURL"], specRowTab: ["RowTab"] },
+  },
+  MaintenanceLogs: {
+    groups: { specKind: ["Kind"], specWarrantyUntil: ["WarrantyUntil"], specReceiptURL: ["ReceiptURL"] },
+  },
+  MaintenanceSchedules: {
+    groups: { specSeason: ["Season"], specDoneBy: ["DoneBy"], specEstimatedCost: ["EstimatedCost"] },
   },
   MedicalConditions: {
-    groups: { specIsServiceConnected: ["IsServiceConnected"] },
+    groups: { specIsServiceConnected: ["IsServiceConnected"], specTreatingDoctorID: ["TreatingDoctorID"] },
+    refs: { TreatingDoctorID: "Doctors" },
   },
   Notes: {
-    groups: { specMeetingDate: ["MeetingDate"], specRowTab: ["RowTab"] },
+    groups: { specMeetingDate: ["MeetingDate"], specWithPersonID: ["WithPersonID"], specActionItems: ["ActionItems"], specNextMeetingDate: ["NextMeetingDate"], specRowTab: ["RowTab"], specTags: ["Tags"], specSourceURL: ["SourceURL"] },
+    refs: { WithPersonID: "People" },
+  },
+  NutritionTargets: {
+    groups: { specUnit: ["Unit"], specReason: ["Reason"] },
   },
   OnlineAccounts: {
-    groups: { specLegacySetting: ["LegacySetting"], specLegacyWish: ["LegacyWish"], specLegacyPersonID: ["LegacyPersonID"], specPrivacyCheckedDate: ["PrivacyCheckedDate"], specRowTab: ["RowTab"] },
+    groups: { specLegacySetting: ["LegacySetting"], specLegacyWish: ["LegacyWish"], specLegacyPersonID: ["LegacyPersonID"], specAccountType: ["AccountType"], specHasPasskey: ["HasPasskey"], specRecoveryPhoneLastFour: ["RecoveryPhoneLastFour"], specPrivacyCheckedDate: ["PrivacyCheckedDate"], specProfileURL: ["ProfileURL"], specVisibility: ["Visibility"], specLastPostDate: ["LastPostDate"], specRowTab: ["RowTab"] },
     refs: { LegacyPersonID: "People" },
   },
+  Organizations: {
+    groups: { specPhone: ["Phone"], specEmail: ["Email"], specAddressText: ["AddressText"], specAccountLastFour: ["AccountLastFour"], specCustomerSince: ["CustomerSince"], specNotes: ["Notes"], specEIN: ["EIN"], specCause: ["Cause"] },
+  },
+  PackingItems: {
+    groups: { specForPersonID: ["ForPersonID"], specBagName: ["BagName"], specIsCarryOn: ["IsCarryOn"] },
+    refs: { ForPersonID: "People" },
+  },
   PantryItems: {
-    groups: { specKitName: ["KitName"], specRowTab: ["RowTab"], specKeptAt: ["KeptAt"], specForHazards: ["ForHazards"], specIsReady: ["IsReady"] },
+    groups: { specKitName: ["KitName"], specCategory: ["Category"], specRowTab: ["RowTab"], specKeptAt: ["KeptAt"], specForHazards: ["ForHazards"], specIsReady: ["IsReady"] },
   },
   People: {
-    groups: { specKnownBy: ["KnownBy"], specPronouns: ["Pronouns"], specWebsiteURL: ["WebsiteURL"], specWorkAuthorization: ["WorkAuthorization"], specClearanceLevel: ["ClearanceLevel"], specClearanceStatus: ["ClearanceStatus"], specVeteranPreference: ["VeteranPreference"], specFederalStatus: ["FederalStatus"], specIsWillingToRelocate: ["IsWillingToRelocate"], specEarliestStartDate: ["EarliestStartDate"], specRowTab: ["RowTab"], specBirthdate: ["Birthdate"] },
+    groups: { specKnownBy: ["KnownBy"], specPronouns: ["Pronouns"], specWebsiteURL: ["WebsiteURL"], specWorkAuthorization: ["WorkAuthorization"], specClearanceLevel: ["ClearanceLevel"], specClearanceStatus: ["ClearanceStatus"], specVeteranPreference: ["VeteranPreference"], specFederalStatus: ["FederalStatus"], specIsWillingToRelocate: ["IsWillingToRelocate"], specEarliestStartDate: ["EarliestStartDate"], specRowTab: ["RowTab"], specBirthdate: ["Birthdate"], specAllergies: ["Allergies"], specMedicalNotes: ["MedicalNotes"], specBloodType: ["BloodType"], specShirtSize: ["ShirtSize"], specShoeSize: ["ShoeSize"], specRelationship: ["Relationship"], specPhone: ["Phone"], specAddressText: ["AddressText"], specLivingSituation: ["LivingSituation"], specConditions: ["Conditions"], specMobility: ["Mobility"], specDiet: ["Diet"], specDecisionMakerPersonID: ["DecisionMakerPersonID"], specHasAdvanceDirective: ["HasAdvanceDirective"], specEmergencyNotes: ["EmergencyNotes"] },
+    refs: { DecisionMakerPersonID: "People" },
   },
   PersonCertifications: {
     groups: { specJurisdictionPlaceKey: ["JurisdictionPlaceKey"], specJurisdictionName: ["JurisdictionName"], specCEHoursRequired: ["CEHoursRequired"], specRenewalFee: ["RenewalFee"], specRowTab: ["RowTab"] },
   },
   PersonEducation: {
-    groups: { specGradeLevel: ["GradeLevel"], specSupportPlan: ["SupportPlan"], specTeacherPersonID: ["TeacherPersonID"], specRowTab: ["RowTab"] },
+    groups: { specGradeLevel: ["GradeLevel"], specSupportPlan: ["SupportPlan"], specTeacherPersonID: ["TeacherPersonID"], specSchoolYear: ["SchoolYear"], specActivity: ["Activity"], specSchedule: ["Schedule"], specCost: ["Cost"], specRowTab: ["RowTab"] },
     refs: { TeacherPersonID: "People" },
   },
   PersonMedications: {
-    groups: { specRowTab: ["RowTab"] },
+    groups: { specStrength: ["Strength"], specForm: ["Form"], specRoute: ["Route"], specReason: ["Reason"], specRxLastFour: ["RxLastFour"], specQuantity: ["Quantity"], specMethodKind: ["MethodKind"], specReplaceBy: ["ReplaceBy"], specRowTab: ["RowTab"] },
   },
   PersonOrganizations: {
-    groups: { specPlaceName: ["PlaceName"], specJobTitleID: ["JobTitleID"], specMilitaryBranch: ["MilitaryBranch"], specMilitaryCode: ["MilitaryCode"], specHoursPerWeek: ["HoursPerWeek"], specFederalSeries: ["FederalSeries"], specFederalGrade: ["FederalGrade"], specEndingPay: ["EndingPay"], specPayPeriod: ["PayPeriod"], specMayContactSupervisor: ["MayContactSupervisor"] },
+    groups: { specPlaceName: ["PlaceName"], specJobTitleID: ["JobTitleID"], specMilitaryBranch: ["MilitaryBranch"], specMilitaryCode: ["MilitaryCode"], specHoursPerWeek: ["HoursPerWeek"], specFederalSeries: ["FederalSeries"], specFederalGrade: ["FederalGrade"], specEndingPay: ["EndingPay"], specPayPeriod: ["PayPeriod"], specMayContactSupervisor: ["MayContactSupervisor"], specDepartment: ["Department"], specEmployeeIDLastFour: ["EmployeeIDLastFour"], specHRPhone: ["HRPhone"] },
   },
   PersonSkills: {
     groups: { specLastUsedYear: ["LastUsedYear"] },
+  },
+  PersonWorks: {
+    groups: { specFormat: ["Format"], specLabel: ["Label"] },
+  },
+  Pets: {
+    groups: { specColor: ["Color"], specWeightLb: ["WeightLb"], specVetName: ["VetName"], specVetPhone: ["VetPhone"], specLicenseTag: ["LicenseTag"], specDiet: ["Diet"], specAllergies: ["Allergies"] },
+  },
+  PlantCareLogs: {
+    groups: { specAmount: ["Amount"], specProduct: ["Product"] },
+  },
+  PlantCareSchedules: {
+    groups: { specAmount: ["Amount"], specNotes: ["Notes"] },
+  },
+  Resumes: {
+    groups: { specTargetJobTitle: ["TargetJobTitle"], specFormat: ["Format"], specUpdatedDate: ["UpdatedDate"] },
+  },
+  Reviews: {
+    groups: { specPartySize: ["PartySize"], specSpent: ["Spent"], specWouldReturn: ["WouldReturn"] },
   },
   Rights: {
     groups: { specPlaceKey: ["PlaceKey"], specWhereToComplainURL: ["WhereToComplainURL"], specCheckedDate: ["CheckedDate"] },
   },
   SavedPlaces: {
-    groups: { specPlaceName: ["PlaceName"], specBestTime: ["BestTime"], specRowTab: ["RowTab"] },
+    groups: { specPlaceName: ["PlaceName"], specBestTime: ["BestTime"], specSpotKind: ["SpotKind"], specNotes: ["Notes"], specRowTab: ["RowTab"] },
+  },
+  ShoppingListItems: {
+    groups: { specStoreName: ["StoreName"], specNotes: ["Notes"] },
+  },
+  Sightings: {
+    groups: { specWeather: ["Weather"], specHabitat: ["Habitat"], specBehavior: ["Behavior"], specPhotoURL: ["PhotoURL"], specIsConfident: ["IsConfident"] },
+  },
+  SleepLog: {
+    groups: { specAwakenings: ["Awakenings"], specFeltRested: ["FeltRested"], specCaffeine: ["Caffeine"], specScreens: ["Screens"] },
+  },
+  SoftwareInstallations: {
+    groups: { specLicenseLastFour: ["LicenseLastFour"], specNotes: ["Notes"] },
   },
   Tasks: {
-    groups: { specRowTab: ["RowTab"], specRelatedOrganizationID: ["RelatedOrganizationID"], specReference: ["Reference"], specDoneDate: ["DoneDate"] },
-    refs: { RelatedOrganizationID: "Organizations" },
+    groups: { specPaperKind: ["PaperKind"], specSendTo: ["SendTo"], specSentDate: ["SentDate"], specSentHow: ["SentHow"], specRowTab: ["RowTab"], specRelatedOrganizationID: ["RelatedOrganizationID"], specReference: ["Reference"], specDoneDate: ["DoneDate"], specSafetyArea: ["SafetyArea"], specOwnerPersonID: ["OwnerPersonID"] },
+    refs: { RelatedOrganizationID: "Organizations", OwnerPersonID: "People" },
   },
   Transactions: {
-    groups: { specScheduleCLine: ["ScheduleCLine"], specRowTab: ["RowTab"] },
+    groups: { specScheduleCLine: ["ScheduleCLine"], specCategory: ["Category"], specPaymentMethod: ["PaymentMethod"], specBusinessPercent: ["BusinessPercent"], specRowTab: ["RowTab"] },
   },
   Trips: {
-    groups: { specEmergencyPersonID: ["EmergencyPersonID"], specRowTab: ["RowTab"] },
+    groups: { specEmergencyPersonID: ["EmergencyPersonID"], specTripKind: ["TripKind"], specTrailheadName: ["TrailheadName"], specReturnBy: ["ReturnBy"], specPermitNumber: ["PermitNumber"], specRowTab: ["RowTab"] },
     refs: { EmergencyPersonID: "People" },
   },
   Vaccinations: {
-    groups: { specEstablishmentID: ["EstablishmentID"] },
+    groups: { specEstablishmentID: ["EstablishmentID"], specManufacturer: ["Manufacturer"], specSite: ["Site"], specProofURL: ["ProofURL"], specClinicName: ["ClinicName"] },
     refs: { EstablishmentID: "Establishments" },
   },
   Works: {
-    groups: { specCreativeStatus: ["CreativeStatus"], specWordCount: ["WordCount"], specFileURL: ["FileURL"], specRowTab: ["RowTab"] },
+    groups: { specCreativeStatus: ["CreativeStatus"], specWordCount: ["WordCount"], specFileURL: ["FileURL"], specGenre: ["Genre"], specStartedDate: ["StartedDate"], specTargetWordCount: ["TargetWordCount"], specNotes: ["Notes"], specRowTab: ["RowTab"] },
   },
 };

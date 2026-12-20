@@ -126,4 +126,10 @@ export default {
   'frame.standup.f.VenuesNotes.hint': 'Such as cheap Tuesdays, parking, or the best seats.',
   'frame.standup.open.CalendarURL': 'What’s on',
   'frame.standup.tab.help': 'Free',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.standup.f.Birthdate": "Born",
+  "frame.standup.f.Hometown": "From",
+  "frame.standup.f.SocialURL": "Social profile",
+  "frame.standup.f.WikipediaURL": "Wikipedia",
+  // END forms pass
 };

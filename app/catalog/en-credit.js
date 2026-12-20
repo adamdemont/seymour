@@ -88,4 +88,18 @@ export default {
   'frame.credit.chip.disputes.done': 'Done',
   'frame.credit.chip.disputes.all': 'All',
   'frame.credit.tab.help': 'Free help',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.credit.f.Accounts": "Accounts listed",
+  "frame.credit.f.HardInquiries": "Hard inquiries",
+  "frame.credit.f.FileURL": "Report",
+  "frame.credit.f.Method": "Sent by",
+  "frame.credit.o.Method.Online": "Online",
+  "frame.credit.o.Method.Phone": "Phone",
+  "frame.credit.o.Method.Mail": "Mail",
+  "frame.credit.f.ConfirmationLastFour": "Confirmation (last 4)",
+  "frame.credit.f.ConfirmationLastFour.hint": "Keep the PIN itself in your password manager.",
+  "frame.credit.f.Creditor": "Creditor or collector",
+  "frame.credit.o.Method.Mail (certified)": "Mail (certified)",
+  "frame.credit.f.TrackingNumber": "Certified mail tracking",
+  // END forms pass
 };

@@ -78,4 +78,12 @@ export default {
   'frame.microbes.lookup': 'Look up in iNaturalist',
   'frame.microbes.lookupFailed': 'iNaturalist didn’t answer. Try again, or type the names yourself.',
   'frame.microbes.lookupCredit': 'Names from iNaturalist, a free project of the California Academy of Sciences and National Geographic.',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.microbes.f.Weather": "Weather",
+  "frame.microbes.f.Habitat": "Habitat",
+  "frame.microbes.f.Habitat.hint": "Woods, wetland, backyard…",
+  "frame.microbes.f.Behavior": "What it was doing",
+  "frame.microbes.f.PhotoURL": "Photo",
+  "frame.microbes.f.IsConfident": "Sure of the ID",
+  // END forms pass
 };

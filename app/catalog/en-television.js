@@ -40,4 +40,11 @@ export default {
   'frame.television.empty.networks.text': 'Add the networks, channels and studios whose shows you like.',
   'frame.television.tab.help': 'Free TV',
   'frame.television.addShow': 'Add a show',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.television.f.Birthdate": "Born",
+  "frame.television.f.Hometown": "From",
+  "frame.television.f.SocialURL": "Social profile",
+  "frame.television.f.WikipediaURL": "Wikipedia",
+  "frame.television.f.IsFavorite": "A favorite",
+  // END forms pass
 };

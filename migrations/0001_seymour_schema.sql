@@ -511,6 +511,21 @@ CREATE TABLE IF NOT EXISTS People (
   EarliestStartDate TEXT CHECK (EarliestStartDate IS NULL OR EarliestStartDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   RowTab TEXT, -- spec column
   Birthdate TEXT CHECK (Birthdate IS NULL OR Birthdate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  Allergies TEXT, -- spec column
+  MedicalNotes TEXT, -- spec column
+  BloodType TEXT CHECK (BloodType IS NULL OR BloodType IN ('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown')), -- spec column
+  ShirtSize TEXT, -- spec column
+  ShoeSize TEXT, -- spec column
+  Relationship TEXT, -- spec column
+  Phone TEXT, -- spec column
+  AddressText TEXT, -- spec column
+  LivingSituation TEXT CHECK (LivingSituation IS NULL OR LivingSituation IN ('Own home', 'With family', 'Independent living', 'Assisted living', 'Memory care', 'Nursing home', 'Hospital', 'Other')), -- spec column
+  Conditions TEXT, -- spec column
+  Mobility TEXT CHECK (Mobility IS NULL OR Mobility IN ('Walks alone', 'Cane', 'Walker', 'Wheelchair', 'Bed-bound')), -- spec column
+  Diet TEXT, -- spec column
+  DecisionMakerPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL, -- spec column
+  HasAdvanceDirective INTEGER CHECK (HasAdvanceDirective IS NULL OR HasAdvanceDirective IN (0, 1)), -- spec column
+  EmergencyNotes TEXT, -- spec column
   Name TEXT NOT NULL,
   Note TEXT,                       -- yours
   LinkedInSlug TEXT,               -- commons: janedoe from linkedin.com/in/janedoe
@@ -696,6 +711,8 @@ CREATE TABLE IF NOT EXISTS SavedPlaces (
   Key TEXT NOT NULL UNIQUE,
   PlaceName TEXT, -- spec column
   BestTime TEXT, -- spec column
+  SpotKind TEXT CHECK (SpotKind IS NULL OR SpotKind IN ('Landscape', 'Sunrise', 'Sunset', 'Wildlife', 'City', 'Night sky', 'Waterfall', 'Other')), -- spec column
+  Notes TEXT, -- spec column
   RowTab TEXT, -- spec column
   Name TEXT NOT NULL,              -- what you call it: Home, Work, Mom's
   PlaceKey TEXT,
@@ -918,10 +935,16 @@ CREATE TABLE IF NOT EXISTS Projects (
 CREATE TABLE IF NOT EXISTS Tasks (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  PaperKind TEXT CHECK (PaperKind IS NULL OR PaperKind IN ('Proof of income', 'Proof of address', 'ID', 'Recertification form', 'Appeal', 'Interview', 'Letter to answer', 'Other')), -- spec column
+  SendTo TEXT, -- spec column
+  SentDate TEXT CHECK (SentDate IS NULL OR SentDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  SentHow TEXT CHECK (SentHow IS NULL OR SentHow IN ('Online', 'Mail', 'Fax', 'In person', 'Email')), -- spec column
   RowTab TEXT, -- spec column
   RelatedOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL, -- spec column
   Reference TEXT, -- spec column
   DoneDate TEXT CHECK (DoneDate IS NULL OR DoneDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  SafetyArea TEXT CHECK (SafetyArea IS NULL OR SafetyArea IN ('Lighting', 'Locks', 'Cameras', 'Neighbors', 'Traffic', 'Walking routes', 'Other')), -- spec column
+  OwnerPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL, -- spec column
   Title TEXT NOT NULL,
   Notes TEXT,
   Status TEXT NOT NULL DEFAULT 'Open' CHECK (Status IN ('Open', 'Doing', 'Waiting', 'Done', 'Dropped')),
@@ -1559,7 +1582,13 @@ CREATE TABLE IF NOT EXISTS Interests (
   ExplainerURL TEXT, -- spec column
   CostEstimateURL TEXT, -- spec column
   MyView TEXT, -- spec column
+  Topic TEXT CHECK (Topic IS NULL OR Topic IN ('Economy', 'Taxes', 'Health care', 'Education', 'Environment', 'Energy', 'Housing', 'Immigration', 'Criminal justice', 'Civil rights', 'Foreign policy', 'Veterans', 'Labor', 'Technology', 'Transportation', 'Other')), -- spec column
   RowTab TEXT, -- spec column
+  Genre TEXT, -- spec column
+  Origin TEXT, -- spec column
+  ActiveSince INTEGER, -- spec column
+  WebsiteURL TEXT, -- spec column
+  Notes TEXT, -- spec column
   Name TEXT NOT NULL,
   CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL,
   Keywords TEXT,                   -- comma-separated
@@ -1675,6 +1704,14 @@ CREATE INDEX IF NOT EXISTS ListItemsByList ON ListItems (ListID, SortOrder);
 CREATE TABLE IF NOT EXISTS Organizations (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Phone TEXT, -- spec column
+  Email TEXT, -- spec column
+  AddressText TEXT, -- spec column
+  AccountLastFour TEXT CHECK (AccountLastFour IS NULL OR length(AccountLastFour) <= 4), -- spec column
+  CustomerSince INTEGER, -- spec column
+  Notes TEXT, -- spec column
+  EIN TEXT, -- spec column
+  Cause TEXT CHECK (Cause IS NULL OR Cause IN ('Animals', 'Arts and culture', 'Children and youth', 'Civil rights', 'Disaster relief', 'Education', 'Environment', 'Food and hunger', 'Health', 'Housing', 'International', 'Medical research', 'Mental health', 'Seniors', 'Veterans', 'Other')), -- spec column
   WikidataID TEXT,
   IndustryID INTEGER REFERENCES Industries (ID) ON DELETE SET NULL, -- commons; a NAICS industry, made the first time it's picked
   ParentOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
@@ -1712,6 +1749,9 @@ CREATE TABLE IF NOT EXISTS PersonOrganizations (
   EndingPay REAL, -- spec column
   PayPeriod TEXT CHECK (PayPeriod IS NULL OR PayPeriod IN ('Hourly', 'Annual')), -- spec column
   MayContactSupervisor TEXT CHECK (MayContactSupervisor IS NULL OR MayContactSupervisor IN ('Yes', 'No', 'Ask me first')), -- spec column
+  Department TEXT, -- spec column
+  EmployeeIDLastFour TEXT CHECK (EmployeeIDLastFour IS NULL OR length(EmployeeIDLastFour) <= 4), -- spec column
+  HRPhone TEXT, -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
   OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
   JobTitle TEXT,
@@ -1759,6 +1799,10 @@ CREATE TABLE IF NOT EXISTS PersonEducation (
   GradeLevel TEXT, -- spec column
   SupportPlan TEXT CHECK (SupportPlan IS NULL OR SupportPlan IN ('None', 'IEP', '504 plan')), -- spec column
   TeacherPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL, -- spec column
+  SchoolYear TEXT, -- spec column
+  Activity TEXT, -- spec column
+  Schedule TEXT, -- spec column
+  Cost REAL, -- spec column
   RowTab TEXT, -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
   OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
@@ -1962,6 +2006,9 @@ CREATE INDEX IF NOT EXISTS PersonPhonesByPerson ON PersonPhones (PersonID);
 CREATE TABLE IF NOT EXISTS Resumes (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  TargetJobTitle TEXT, -- spec column
+  Format TEXT CHECK (Format IS NULL OR Format IN ('Chronological', 'Hybrid', 'Federal', 'Academic CV')), -- spec column
+  UpdatedDate TEXT CHECK (UpdatedDate IS NULL OR UpdatedDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
   Name TEXT NOT NULL,
   Summary TEXT,
@@ -1993,6 +2040,10 @@ CREATE INDEX IF NOT EXISTS ResumeItemsByResume ON ResumeItems (ResumeID);
 CREATE TABLE IF NOT EXISTS CoverLetters (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL, -- spec column
+  JobTitle TEXT, -- spec column
+  Tone TEXT CHECK (Tone IS NULL OR Tone IN ('Formal', 'Warm', 'Brief')), -- spec column
+  SentDate TEXT CHECK (SentDate IS NULL OR SentDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
   Name TEXT NOT NULL,
   Content TEXT,                    -- may hold {Organization}, {Job title}, {Hiring manager}, {Today}, {My name}
@@ -2104,6 +2155,9 @@ CREATE TABLE IF NOT EXISTS Contacts (
   Key TEXT NOT NULL UNIQUE,
   Circles TEXT CHECK (Circles IS NULL OR Circles IN ('Closest', 'Close friends', 'Friends', 'Acquaintances')), -- spec column
   WhatsNew TEXT, -- spec column
+  HowWeMet TEXT, -- spec column
+  Birthday TEXT CHECK (Birthday IS NULL OR Birthday GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  Interests TEXT, -- spec column
   PersonID INTEGER NOT NULL REFERENCES People (ID) ON DELETE CASCADE,
   Relationship TEXT NOT NULL CHECK (Relationship IN ('Friend', 'Family', 'Coworker', 'Client', 'Mentor', 'Recruiter', 'Other')),
   ReachOutEveryDays INTEGER CHECK (ReachOutEveryDays IS NULL OR ReachOutEveryDays BETWEEN 1 AND 3650),
@@ -2289,6 +2343,8 @@ CREATE TABLE IF NOT EXISTS Homes (
   Key TEXT NOT NULL UNIQUE,
   PlaceName TEXT, -- spec column
   LandlordPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL, -- spec column
+  PurchasePrice REAL, -- spec column
+  ParcelNumber TEXT, -- spec column
   Name TEXT NOT NULL,
   HomeType TEXT CHECK (HomeType IS NULL OR HomeType IN ('House', 'Apartment', 'Condo', 'Townhouse', 'Mobile Home', 'Other')),
   Ownership TEXT CHECK (Ownership IS NULL OR Ownership IN ('Own', 'Rent', 'Other')),
@@ -2307,6 +2363,11 @@ CREATE TABLE IF NOT EXISTS Homes (
 CREATE TABLE IF NOT EXISTS Appliances (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  SerialLastFour TEXT CHECK (SerialLastFour IS NULL OR length(SerialLastFour) <= 4), -- spec column
+  RoomID INTEGER REFERENCES Rooms (ID) ON DELETE SET NULL, -- spec column
+  PurchasePrice REAL, -- spec column
+  WarrantyEndDate TEXT CHECK (WarrantyEndDate IS NULL OR WarrantyEndDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  ExpectedLifeYears INTEGER, -- spec column
   HomeID INTEGER NOT NULL REFERENCES Homes (ID) ON DELETE CASCADE,
   ApplianceType TEXT NOT NULL CHECK (ApplianceType IN ('Refrigerator', 'Dishwasher', 'Washer', 'Dryer', 'Oven', 'Microwave', 'HVAC', 'Furnace', 'Water Heater', 'Water Softener', 'Garage Door Opener', 'Generator', 'Pool Equipment', 'Other')),
   BrandID INTEGER REFERENCES Brands (ID),          -- commons 1.22.1 link (Recalls, December 16): who made it, so it can be checked for recalls
@@ -2324,6 +2385,9 @@ CREATE TABLE IF NOT EXISTS Appliances (
 CREATE TABLE IF NOT EXISTS MaintenanceSchedules (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Season TEXT CHECK (Season IS NULL OR Season IN ('Spring', 'Summer', 'Fall', 'Winter', 'Any')), -- spec column
+  DoneBy TEXT CHECK (DoneBy IS NULL OR DoneBy IN ('Me', 'Someone in the house', 'A pro')), -- spec column
+  EstimatedCost REAL, -- spec column
   HomeID INTEGER NOT NULL REFERENCES Homes (ID) ON DELETE CASCADE,
   ApplianceID INTEGER REFERENCES Appliances (ID) ON DELETE SET NULL,
   Name TEXT NOT NULL,
@@ -2342,6 +2406,9 @@ CREATE TABLE IF NOT EXISTS MaintenanceSchedules (
 CREATE TABLE IF NOT EXISTS MaintenanceLogs (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Kind TEXT CHECK (Kind IS NULL OR Kind IN ('Routine', 'Repair', 'Replacement', 'Inspection', 'Cleaning', 'Upgrade')), -- spec column
+  WarrantyUntil TEXT CHECK (WarrantyUntil IS NULL OR WarrantyUntil GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  ReceiptURL TEXT, -- spec column
   HomeID INTEGER NOT NULL REFERENCES Homes (ID) ON DELETE CASCADE,
   ApplianceID INTEGER REFERENCES Appliances (ID) ON DELETE SET NULL,
   MaintenanceScheduleID INTEGER REFERENCES MaintenanceSchedules (ID) ON DELETE SET NULL,
@@ -2378,6 +2445,10 @@ CREATE TABLE IF NOT EXISTS Works (
   CreativeStatus TEXT CHECK (CreativeStatus IS NULL OR CreativeStatus IN ('Idea', 'Drafting', 'Revising', 'Finished', 'Published')), -- spec column
   WordCount INTEGER, -- spec column
   FileURL TEXT, -- spec column
+  Genre TEXT, -- spec column
+  StartedDate TEXT CHECK (StartedDate IS NULL OR StartedDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  TargetWordCount INTEGER, -- spec column
+  Notes TEXT, -- spec column
   RowTab TEXT, -- spec column
   WikidataID TEXT,
   WorkType TEXT NOT NULL CHECK (WorkType IN ('Movie', 'TV Series', 'TV Season', 'TV Episode', 'Book', 'Book Series', 'Comic Series', 'Comic Issue', 'Magazine', 'Magazine Issue', 'Album', 'Song', 'Podcast Series', 'Podcast Episode', 'Video Game', 'Tabletop Game', 'Poem', 'Poetry Collection', 'Stand-up Special', 'Play', 'Musical')),
@@ -2417,6 +2488,8 @@ CREATE INDEX IF NOT EXISTS WorkPartsByChild ON WorkParts (ChildWorkID);
 CREATE TABLE IF NOT EXISTS PersonWorks (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Format TEXT CHECK (Format IS NULL OR Format IN ('Streaming', 'Vinyl', 'CD', 'Cassette', 'Digital download', 'Other')), -- spec column
+  Label TEXT, -- spec column
   PersonID INTEGER REFERENCES People (ID),
   WorkID INTEGER NOT NULL REFERENCES Works (ID),
   Status TEXT NOT NULL DEFAULT 'Want To' CHECK (Status IN ('Want To', 'In Progress', 'On Hold', 'Completed', 'Dropped')),
@@ -2613,15 +2686,30 @@ CREATE TABLE IF NOT EXISTS Brands (
 CREATE TABLE IF NOT EXISTS Belongings (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  AidKind TEXT CHECK (AidKind IS NULL OR AidKind IN ('Glasses', 'Sunglasses', 'Contacts', 'Reading glasses', 'Magnifier', 'Low vision device', 'Other')), -- spec column
+  StoreName TEXT, -- spec column
   RowTab TEXT, -- spec column
+  EquipmentKind TEXT CHECK (EquipmentKind IS NULL OR EquipmentKind IN ('Wheelchair', 'Walker', 'Cane', 'Scooter', 'Hearing aid', 'CPAP', 'Oxygen', 'Hospital bed', 'Grab bars', 'Ramp', 'Communication device', 'Other')), -- spec column
+  SupplierName TEXT, -- spec column
+  CoveredBy TEXT, -- spec column
+  ServiceDue TEXT CHECK (ServiceDue IS NULL OR ServiceDue GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  GearKind TEXT CHECK (GearKind IS NULL OR GearKind IN ('Camera body', 'Lens', 'Flash', 'Tripod', 'Bag', 'Memory card', 'Battery', 'Filter', 'Drone', 'Other')), -- spec column
   RoomID INTEGER REFERENCES Rooms (ID) ON DELETE SET NULL, -- spec column
+  Condition TEXT CHECK (Condition IS NULL OR Condition IN ('New', 'Like new', 'Good', 'Fair', 'Poor')), -- spec column
   ClothingType TEXT CHECK (ClothingType IS NULL OR ClothingType IN ('Top', 'Bottom', 'Dress', 'Outerwear', 'Shoes', 'Accessory', 'Activewear', 'Sleepwear', 'Formal', 'Other')), -- spec column
   Seasons TEXT, -- spec column
   Color TEXT, -- spec column
   Size TEXT, -- spec column
   LastWornDate TEXT CHECK (LastWornDate IS NULL OR LastWornDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  Material TEXT, -- spec column
+  CareInstructions TEXT CHECK (CareInstructions IS NULL OR CareInstructions IN ('Machine wash', 'Hand wash', 'Dry clean', 'Spot clean')), -- spec column
+  Occasion TEXT, -- spec column
+  OutdoorGearKind TEXT CHECK (OutdoorGearKind IS NULL OR OutdoorGearKind IN ('Shelter', 'Sleep', 'Pack', 'Clothing', 'Footwear', 'Cooking', 'Water', 'Navigation', 'Safety', 'Other')), -- spec column
+  WeightOunces REAL, -- spec column
   LastTestedDate TEXT CHECK (LastTestedDate IS NULL OR LastTestedDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   ManufacturedDate TEXT CHECK (ManufacturedDate IS NULL OR ManufacturedDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  AlarmKind TEXT CHECK (AlarmKind IS NULL OR AlarmKind IN ('Smoke', 'Carbon monoxide', 'Combination', 'Fire extinguisher', 'Radon', 'Water leak')), -- spec column
+  BatteryChangedDate TEXT CHECK (BatteryChangedDate IS NULL OR BatteryChangedDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   HomeID INTEGER REFERENCES Homes (ID) ON DELETE SET NULL,
   Name TEXT NOT NULL,
   Category TEXT CHECK (Category IS NULL OR Category IN ('Furniture', 'Electronics', 'Appliance', 'Jewelry', 'Clothing', 'Kitchenware', 'Tools', 'Art', 'Sports', 'Other')),
@@ -2674,6 +2762,13 @@ CREATE INDEX IF NOT EXISTS RecallsByBelonging ON Recalls (BelongingID);
 CREATE TABLE IF NOT EXISTS Pets (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Color TEXT, -- spec column
+  WeightLb REAL, -- spec column
+  VetName TEXT, -- spec column
+  VetPhone TEXT, -- spec column
+  LicenseTag TEXT, -- spec column
+  Diet TEXT, -- spec column
+  Allergies TEXT, -- spec column
   Name TEXT NOT NULL,
   Species TEXT NOT NULL CHECK (Species IN ('Dog', 'Cat', 'Bird', 'Fish', 'Rabbit', 'Reptile', 'Horse', 'Other')),
   Breed TEXT,
@@ -2693,8 +2788,13 @@ CREATE TABLE IF NOT EXISTS Appointments (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   VisitAge TEXT, -- spec column
+  WeightLb REAL, -- spec column
+  HeightInches REAL, -- spec column
   RowTab TEXT, -- spec column
   IsRxCopyReceived INTEGER CHECK (IsRxCopyReceived IS NULL OR IsRxCopyReceived IN (0, 1)), -- spec column
+  Copay REAL, -- spec column
+  Result TEXT, -- spec column
+  NextDue TEXT CHECK (NextDue IS NULL OR NextDue GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   PetID INTEGER REFERENCES Pets (ID) ON DELETE CASCADE,
   AppointmentType TEXT NOT NULL CHECK (AppointmentType IN ('Checkup', 'Dental Cleaning', 'Eye Exam', 'Specialist', 'Urgent Care', 'Emergency', 'Telehealth', 'Therapy', 'Lab Work', 'Vaccination', 'Vet Visit', 'Grooming', 'Other')),
@@ -2718,6 +2818,10 @@ CREATE TABLE IF NOT EXISTS Vaccinations (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   EstablishmentID INTEGER REFERENCES Establishments (ID) ON DELETE SET NULL, -- spec column
+  Manufacturer TEXT, -- spec column
+  Site TEXT CHECK (Site IS NULL OR Site IN ('Left arm', 'Right arm', 'Left thigh', 'Right thigh', 'Oral', 'Nasal', 'Other')), -- spec column
+  ProofURL TEXT, -- spec column
+  ClinicName TEXT, -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   PetID INTEGER REFERENCES Pets (ID) ON DELETE CASCADE,
   VaccineName TEXT NOT NULL,
@@ -2740,6 +2844,10 @@ CREATE INDEX IF NOT EXISTS VaccinationsByPet ON Vaccinations (PetID);
 CREATE TABLE IF NOT EXISTS Collections (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- collection:<name>
+  StartedYear INTEGER, -- spec column
+  StorageLocation TEXT, -- spec column
+  InsuredValue REAL, -- spec column
+  Goal TEXT, -- spec column
   Name TEXT NOT NULL,
   CollectionType TEXT CHECK (CollectionType IS NULL OR CollectionType IN ('Trading Cards', 'Coins', 'Stamps', 'Comics', 'Records', 'Books', 'Toys', 'Antiques', 'Art', 'Memorabilia', 'Other')),
   Description TEXT,
@@ -2750,6 +2858,10 @@ CREATE TABLE IF NOT EXISTS Collections (
 CREATE TABLE IF NOT EXISTS CollectibleItems (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  PurchaseDate TEXT CHECK (PurchaseDate IS NULL OR PurchaseDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  PurchasePrice REAL, -- spec column
+  EstimatedValue REAL, -- spec column
+  AcquiredFrom TEXT, -- spec column
   CollectionID INTEGER REFERENCES Collections (ID) ON DELETE SET NULL,
   Name TEXT NOT NULL,
   Category TEXT,
@@ -2778,6 +2890,11 @@ CREATE INDEX IF NOT EXISTS CollectibleItemsByCollection ON CollectibleItems (Col
 CREATE TABLE IF NOT EXISTS Gardens (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- garden:<name>
+  SizeSqFt INTEGER, -- spec column
+  Sunlight TEXT CHECK (Sunlight IS NULL OR Sunlight IN ('Full sun', 'Part sun', 'Part shade', 'Full shade')), -- spec column
+  SoilType TEXT CHECK (SoilType IS NULL OR SoilType IN ('Loam', 'Clay', 'Sand', 'Silt', 'Potting mix', 'Raised bed mix', 'Unknown')), -- spec column
+  Irrigation TEXT CHECK (Irrigation IS NULL OR Irrigation IN ('By hand', 'Hose', 'Drip', 'Sprinkler', 'Rain only')), -- spec column
+  LastFrostDate TEXT CHECK (LastFrostDate IS NULL OR LastFrostDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   Name TEXT NOT NULL,
   GardenType TEXT CHECK (GardenType IS NULL OR GardenType IN ('In-Ground', 'Raised Beds', 'Container', 'Greenhouse', 'Indoor', 'Community Plot')),
   HardinessZone TEXT,
@@ -2824,6 +2941,8 @@ CREATE INDEX IF NOT EXISTS PlantingsBySpecies ON Plantings (PlantSpeciesID);
 CREATE TABLE IF NOT EXISTS PlantCareSchedules (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Amount TEXT, -- spec column
+  Notes TEXT, -- spec column
   PlantingID INTEGER NOT NULL REFERENCES Plantings (ID) ON DELETE CASCADE,
   CareType TEXT NOT NULL CHECK (CareType IN ('Water', 'Fertilize', 'Prune', 'Repot', 'Mist', 'Rotate', 'Spray')),
   IntervalDays INTEGER NOT NULL,
@@ -2836,6 +2955,8 @@ CREATE INDEX IF NOT EXISTS PlantCareSchedulesByPlanting ON PlantCareSchedules (P
 CREATE TABLE IF NOT EXISTS PlantCareLogs (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Amount TEXT, -- spec column
+  Product TEXT, -- spec column
   PlantingID INTEGER NOT NULL REFERENCES Plantings (ID) ON DELETE CASCADE,
   CareType TEXT NOT NULL CHECK (CareType IN ('Water', 'Fertilize', 'Prune', 'Repot', 'Mist', 'Rotate', 'Spray', 'Observation')),
   DoneAt INTEGER NOT NULL,         -- UTC milliseconds
@@ -2871,6 +2992,14 @@ CREATE TABLE IF NOT EXISTS Medications (
 CREATE TABLE IF NOT EXISTS PersonMedications (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Strength TEXT, -- spec column
+  Form TEXT CHECK (Form IS NULL OR Form IN ('Tablet', 'Capsule', 'Liquid', 'Injection', 'Inhaler', 'Cream', 'Patch', 'Drops', 'Spray', 'Other')), -- spec column
+  Route TEXT CHECK (Route IS NULL OR Route IN ('By mouth', 'Under the tongue', 'On the skin', 'Inhaled', 'Injected', 'In the eye', 'In the ear', 'Nasal', 'Other')), -- spec column
+  Reason TEXT, -- spec column
+  RxLastFour TEXT CHECK (RxLastFour IS NULL OR length(RxLastFour) <= 4), -- spec column
+  Quantity INTEGER, -- spec column
+  MethodKind TEXT CHECK (MethodKind IS NULL OR MethodKind IN ('Pill', 'Patch', 'Ring', 'Shot', 'IUD', 'Implant', 'Condoms', 'Other')), -- spec column
+  ReplaceBy TEXT CHECK (ReplaceBy IS NULL OR ReplaceBy GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   RowTab TEXT, -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   PetID INTEGER REFERENCES Pets (ID) ON DELETE SET NULL,
@@ -2910,6 +3039,7 @@ CREATE TABLE IF NOT EXISTS MedicalConditions (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   IsServiceConnected INTEGER CHECK (IsServiceConnected IS NULL OR IsServiceConnected IN (0, 1)), -- spec column
+  TreatingDoctorID INTEGER REFERENCES Doctors (ID) ON DELETE SET NULL, -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   PetID INTEGER REFERENCES Pets (ID) ON DELETE SET NULL,
   Name TEXT NOT NULL,
@@ -2938,6 +3068,11 @@ CREATE TABLE IF NOT EXISTS MedicalConditions (
 CREATE TABLE IF NOT EXISTS Establishments (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  PriceLevel TEXT CHECK (PriceLevel IS NULL OR PriceLevel IN ('$', '$$', '$$$', '$$$$')), -- spec column
+  Hours TEXT, -- spec column
+  Reservations TEXT CHECK (Reservations IS NULL OR Reservations IN ('Not needed', 'Recommended', 'Required')), -- spec column
+  DietOptions TEXT, -- spec column
+  Notes TEXT, -- spec column
   WikidataID TEXT,
   OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
   BrandID INTEGER REFERENCES Brands (ID) ON DELETE SET NULL,
@@ -3023,6 +3158,10 @@ CREATE INDEX IF NOT EXISTS WorkoutsByStart ON Workouts (StartedAt);
 CREATE TABLE IF NOT EXISTS SleepLog (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Awakenings INTEGER, -- spec column
+  FeltRested TEXT CHECK (FeltRested IS NULL OR FeltRested IN ('Yes', 'Somewhat', 'No')), -- spec column
+  Caffeine INTEGER CHECK (Caffeine IS NULL OR Caffeine IN (0, 1)), -- spec column
+  Screens INTEGER CHECK (Screens IS NULL OR Screens IN (0, 1)), -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
   SleepStart INTEGER,              -- UTC milliseconds
   SleepEnd INTEGER NOT NULL,       -- UTC milliseconds
@@ -3101,6 +3240,7 @@ CREATE TABLE IF NOT EXISTS PantryItems (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   KitName TEXT CHECK (KitName IS NULL OR KitName IN ('Home', 'Car', 'Go-bag', 'Work', 'Pet')), -- spec column
+  Category TEXT CHECK (Category IS NULL OR Category IN ('Water', 'Food', 'First aid', 'Light and power', 'Tools', 'Documents', 'Medicine', 'Pet', 'Baby', 'Clothing', 'Other')), -- spec column
   RowTab TEXT, -- spec column
   KeptAt TEXT, -- spec column
   ForHazards TEXT, -- spec column
@@ -3130,6 +3270,8 @@ CREATE TABLE IF NOT EXISTS ShoppingLists (
 CREATE TABLE IF NOT EXISTS ShoppingListItems (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  StoreName TEXT, -- spec column
+  Notes TEXT, -- spec column
   ShoppingListID INTEGER NOT NULL REFERENCES ShoppingLists (ID) ON DELETE CASCADE,
   Name TEXT NOT NULL,
   Quantity REAL,
@@ -3217,6 +3359,9 @@ CREATE INDEX IF NOT EXISTS EstablishmentCuisinesByCuisine ON EstablishmentCuisin
 CREATE TABLE IF NOT EXISTS Reviews (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  PartySize INTEGER, -- spec column
+  Spent REAL, -- spec column
+  WouldReturn INTEGER CHECK (WouldReturn IS NULL OR WouldReturn IN (0, 1)), -- spec column
   EntityType TEXT NOT NULL,
   EntityID INTEGER,
   EntityKey TEXT,
@@ -3252,6 +3397,13 @@ CREATE TABLE IF NOT EXISTS Accounts (
   MonthlyBenefitEstimate REAL, -- spec column
   Beneficiaries TEXT, -- spec column
   BeneficiariesCheckedDate TEXT CHECK (BeneficiariesCheckedDate IS NULL OR BeneficiariesCheckedDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  Balance REAL, -- spec column
+  BalanceDate TEXT CHECK (BalanceDate IS NULL OR BalanceDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  ContributionType TEXT CHECK (ContributionType IS NULL OR ContributionType IN ('Pre-tax', 'Roth', 'After-tax', 'Mixed')), -- spec column
+  YearToDate REAL, -- spec column
+  InvestedIn TEXT, -- spec column
+  ExpenseRatio REAL, -- spec column
+  AccountLastFour TEXT CHECK (AccountLastFour IS NULL OR length(AccountLastFour) <= 4), -- spec column
   OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
   Name TEXT NOT NULL,
   AccountType TEXT NOT NULL CHECK (AccountType IN ('Checking', 'Savings', 'Credit Card', 'Loan', 'Mortgage', 'Investment', 'Retirement', 'Cash', 'Crypto Wallet', 'Other')),
@@ -3286,6 +3438,8 @@ CREATE TABLE IF NOT EXISTS Budgets (
 CREATE TABLE IF NOT EXISTS BudgetLines (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- line:<name>
+  Kind TEXT CHECK (Kind IS NULL OR Kind IN ('Needs', 'Wants', 'Savings', 'Debt', 'Giving', 'Income')), -- spec column
+  Notes TEXT, -- spec column
   BudgetID INTEGER NOT NULL REFERENCES Budgets (ID) ON DELETE CASCADE,
   CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL,
   AccountID INTEGER REFERENCES Accounts (ID) ON DELETE SET NULL,
@@ -3302,6 +3456,9 @@ CREATE TABLE IF NOT EXISTS Transactions (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- tx:<account>:<date>:<cents>:<payee>:<n> from a bank file; tx:<random> typed
   ScheduleCLine TEXT CHECK (ScheduleCLine IS NULL OR ScheduleCLine IN ('Advertising', 'Car and truck', 'Contract labor', 'Insurance', 'Office', 'Supplies', 'Software', 'Travel', 'Meals', 'Utilities', 'Other')), -- spec column
+  Category TEXT, -- spec column
+  PaymentMethod TEXT CHECK (PaymentMethod IS NULL OR PaymentMethod IN ('Card', 'Bank transfer', 'Cash', 'Check', 'PayPal', 'Other')), -- spec column
+  BusinessPercent REAL, -- spec column
   RowTab TEXT, -- spec column
   AccountID INTEGER NOT NULL REFERENCES Accounts (ID) ON DELETE CASCADE,
   TransactionDate TEXT NOT NULL CHECK (TransactionDate GLOB '[0-9][0-9][0-9][0-9]*'),
@@ -3380,6 +3537,10 @@ CREATE INDEX IF NOT EXISTS TaxDocumentsByYear ON TaxDocuments (TaxYear);
 CREATE TABLE IF NOT EXISTS InsurancePolicies (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- policy:<random>
+  InsurerOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL, -- spec column
+  PolicyLastFour TEXT CHECK (PolicyLastFour IS NULL OR length(PolicyLastFour) <= 4), -- spec column
+  BillingFrequency TEXT CHECK (BillingFrequency IS NULL OR BillingFrequency IN ('Monthly', 'Quarterly', 'Twice a year', 'Yearly')), -- spec column
+  AgentPhone TEXT, -- spec column
   RowTab TEXT, -- spec column
   ProviderOrganizationID INTEGER NOT NULL REFERENCES Organizations (ID),
   PolicyType TEXT NOT NULL CHECK (PolicyType IN ('Health', 'Dental', 'Vision', 'Auto', 'Renters', 'Homeowners', 'Life', 'Disability', 'Pet', 'Travel', 'Other')),
@@ -3470,6 +3631,8 @@ CREATE INDEX IF NOT EXISTS AssetValuationsByAsset ON AssetValuations (AssetID, V
 CREATE TABLE IF NOT EXISTS Investments (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- <account key>><symbol>, or <account key>>holding:<name>
+  PurchaseDate TEXT CHECK (PurchaseDate IS NULL OR PurchaseDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  Notes TEXT, -- spec column
   AccountID INTEGER NOT NULL REFERENCES Accounts (ID) ON DELETE CASCADE,
   InvestmentType TEXT NOT NULL CHECK (InvestmentType IN ('Stock', 'ETF', 'Mutual Fund', 'Bond', 'Crypto', 'CD', 'Other')),
   Symbol TEXT,
@@ -3488,6 +3651,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS InvestmentsAccountSymbol ON Investments (Accou
 CREATE TABLE IF NOT EXISTS AccountBalances (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- <account key>@<date>
+  Contributions REAL, -- spec column
+  Notes TEXT, -- spec column
   AccountID INTEGER NOT NULL REFERENCES Accounts (ID) ON DELETE CASCADE,
   BalanceDate TEXT NOT NULL CHECK (BalanceDate GLOB '[0-9][0-9][0-9][0-9]*'),
   Balance REAL NOT NULL,           -- what you owe is negative, as a statement shows it
@@ -3595,7 +3760,13 @@ CREATE TABLE IF NOT EXISTS OnlineAccounts (
   LegacySetting TEXT CHECK (LegacySetting IS NULL OR LegacySetting IN ('Set', 'Not set', 'Not offered')), -- spec column
   LegacyWish TEXT CHECK (LegacyWish IS NULL OR LegacyWish IN ('Memorialize', 'Delete', 'Download for family', 'Transfer')), -- spec column
   LegacyPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL, -- spec column
+  AccountType TEXT CHECK (AccountType IS NULL OR AccountType IN ('Email', 'Bank', 'Shopping', 'Social', 'Work', 'Government', 'Health', 'Utility', 'Streaming', 'Other')), -- spec column
+  HasPasskey INTEGER CHECK (HasPasskey IS NULL OR HasPasskey IN (0, 1)), -- spec column
+  RecoveryPhoneLastFour TEXT CHECK (RecoveryPhoneLastFour IS NULL OR length(RecoveryPhoneLastFour) <= 4), -- spec column
   PrivacyCheckedDate TEXT CHECK (PrivacyCheckedDate IS NULL OR PrivacyCheckedDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  ProfileURL TEXT, -- spec column
+  Visibility TEXT CHECK (Visibility IS NULL OR Visibility IN ('Public', 'Friends', 'Private')), -- spec column
+  LastPostDate TEXT CHECK (LastPostDate IS NULL OR LastPostDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   RowTab TEXT, -- spec column
   OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
   Username TEXT,
@@ -3678,6 +3849,9 @@ CREATE INDEX IF NOT EXISTS GiftIdeasByPerson ON GiftIdeas (ForPersonID);
 CREATE TABLE IF NOT EXISTS Gifts (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  StoreName TEXT, -- spec column
+  ThankYouSent INTEGER CHECK (ThankYouSent IS NULL OR ThankYouSent IN (0, 1)), -- spec column
+  Notes TEXT, -- spec column
   Direction TEXT NOT NULL CHECK (Direction IN ('Given', 'Received')),
   PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   OccasionID INTEGER REFERENCES Occasions (ID) ON DELETE SET NULL,
@@ -3697,7 +3871,12 @@ CREATE TABLE IF NOT EXISTS Notes (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   MeetingDate TEXT CHECK (MeetingDate IS NULL OR MeetingDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  WithPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL, -- spec column
+  ActionItems TEXT, -- spec column
+  NextMeetingDate TEXT CHECK (NextMeetingDate IS NULL OR NextMeetingDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   RowTab TEXT, -- spec column
+  Tags TEXT, -- spec column
+  SourceURL TEXT, -- spec column
   EntityType TEXT,                 -- a table, when the note is about one of its rows
   EntityID INTEGER,
   EntityKey TEXT,                  -- that row's Key
@@ -3724,6 +3903,10 @@ CREATE TABLE IF NOT EXISTS Trips (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   EmergencyPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL, -- spec column
+  TripKind TEXT CHECK (TripKind IS NULL OR TripKind IN ('Day hike', 'Backpacking', 'Camping', 'Paddling', 'Climbing', 'Skiing', 'Other')), -- spec column
+  TrailheadName TEXT, -- spec column
+  ReturnBy INTEGER, -- spec column
+  PermitNumber TEXT, -- spec column
   RowTab TEXT, -- spec column
   Name TEXT NOT NULL,
   Description TEXT,
@@ -3793,6 +3976,9 @@ CREATE INDEX IF NOT EXISTS ItineraryItemsByReservation ON ItineraryItems (Reserv
 CREATE TABLE IF NOT EXISTS PackingItems (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  ForPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL, -- spec column
+  BagName TEXT, -- spec column
+  IsCarryOn INTEGER CHECK (IsCarryOn IS NULL OR IsCarryOn IN (0, 1)), -- spec column
   TripID INTEGER NOT NULL REFERENCES Trips (ID) ON DELETE CASCADE,
   PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   Name TEXT NOT NULL,
@@ -3854,6 +4040,7 @@ CREATE INDEX IF NOT EXISTS FlightSegmentsByDepartureAt ON FlightSegments (Depart
 CREATE TABLE IF NOT EXISTS CreditScores (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Notes TEXT, -- spec column
   Score INTEGER NOT NULL CHECK (Score BETWEEN 250 AND 900),
   Model TEXT CHECK (Model IS NULL OR Model IN ('FICO 8', 'FICO 9', 'FICO 10', 'FICO Bankcard', 'FICO Auto', 'VantageScore 3', 'VantageScore 4', 'Other', 'FICO 10T')),
   Bureau TEXT CHECK (Bureau IS NULL OR Bureau IN ('Equifax', 'Experian', 'TransUnion')),
@@ -3869,6 +4056,9 @@ CREATE TABLE IF NOT EXISTS CreditScores (
 CREATE TABLE IF NOT EXISTS CreditReports (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Accounts INTEGER, -- spec column
+  HardInquiries INTEGER, -- spec column
+  FileURL TEXT, -- spec column
   Bureau TEXT NOT NULL DEFAULT 'Equifax' CHECK (Bureau IN ('Equifax', 'Experian', 'TransUnion', 'ChexSystems', 'NCTUE', 'Innovis', 'Tenant screening', 'Employment screening')),
   PulledDate TEXT NOT NULL CHECK (PulledDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
   Source TEXT CHECK (Source IS NULL OR length(Source) <= 120),
@@ -3884,6 +4074,8 @@ CREATE TABLE IF NOT EXISTS CreditReports (
 CREATE TABLE IF NOT EXISTS CreditFreezes (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Method TEXT CHECK (Method IS NULL OR Method IN ('Online', 'Phone', 'Mail')), -- spec column
+  ConfirmationLastFour TEXT CHECK (ConfirmationLastFour IS NULL OR length(ConfirmationLastFour) <= 4), -- spec column
   Bureau TEXT NOT NULL DEFAULT 'Equifax' CHECK (Bureau IN ('Equifax', 'Experian', 'TransUnion', 'ChexSystems', 'NCTUE', 'Innovis')),
   Status TEXT NOT NULL DEFAULT 'Frozen' CHECK (Status IN ('Frozen', 'Thawed', 'Not Frozen', 'Fraud alert')),
   ChangedDate TEXT CHECK (ChangedDate IS NULL OR ChangedDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
@@ -3899,6 +4091,9 @@ CREATE TABLE IF NOT EXISTS CreditFreezes (
 CREATE TABLE IF NOT EXISTS CreditDisputes (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Creditor TEXT, -- spec column
+  Method TEXT CHECK (Method IS NULL OR Method IN ('Online', 'Mail (certified)', 'Phone')), -- spec column
+  TrackingNumber TEXT, -- spec column
   Item TEXT NOT NULL CHECK (length(Item) <= 200),
   Bureau TEXT CHECK (Bureau IS NULL OR Bureau IN ('Equifax', 'Experian', 'TransUnion', 'ChexSystems', 'NCTUE', 'Innovis')),
   SentDate TEXT NOT NULL CHECK (SentDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
@@ -3935,6 +4130,7 @@ CREATE TABLE IF NOT EXISTS FreeOpportunities (
 CREATE TABLE IF NOT EXISTS FreeWins (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Notes TEXT, -- spec column
   Prize TEXT NOT NULL CHECK (length(Prize) <= 200),
   FreeOpportunityID INTEGER REFERENCES FreeOpportunities (ID) ON DELETE SET NULL,
   WonDate TEXT NOT NULL CHECK (WonDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
@@ -3952,7 +4148,16 @@ CREATE INDEX IF NOT EXISTS FreeWinsByFreeOpportunity ON FreeWins (FreeOpportunit
 CREATE TABLE IF NOT EXISTS IncomeSources (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  ClaimAge REAL, -- spec column
+  AmountAt62 REAL, -- spec column
+  AmountAtFRA REAL, -- spec column
+  AmountAt70 REAL, -- spec column
+  StatementDate TEXT CHECK (StatementDate IS NULL OR StatementDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   PayerOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL, -- spec column
+  PensionType TEXT CHECK (PensionType IS NULL OR PensionType IN ('Monthly for life', 'Lump sum', 'Either')), -- spec column
+  SurvivorPercent REAL, -- spec column
+  HasCOLA INTEGER CHECK (HasCOLA IS NULL OR HasCOLA IN (0, 1)), -- spec column
+  Phone TEXT, -- spec column
   Name TEXT NOT NULL CHECK (length(Name) <= 200),
   IncomeType TEXT NOT NULL DEFAULT 'Job' CHECK (IncomeType IN ('Job', 'Self-employment', 'Gig', 'Benefits', 'Pension', 'Rental', 'Interest', 'Dividends', 'Child Support', 'Other', 'Alimony')),
   ExpectedAmount REAL CHECK (ExpectedAmount IS NULL OR ExpectedAmount >= 0),
@@ -4021,6 +4226,8 @@ CREATE INDEX IF NOT EXISTS LoanDetailsByAccount ON LoanDetails (AccountID);
 CREATE TABLE IF NOT EXISTS NutritionTargets (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Unit TEXT, -- spec column
+  Reason TEXT, -- spec column
   Nutrient TEXT NOT NULL DEFAULT 'Calories' CHECK (Nutrient IN ('Calories', 'Protein', 'Carbohydrates', 'Fat', 'Fiber', 'Sugar', 'Sodium')),
   Direction TEXT NOT NULL DEFAULT 'About' CHECK (Direction IN ('At least', 'At most', 'About')),
   Amount REAL NOT NULL CHECK (Amount BETWEEN 0 AND 100000),
@@ -4053,6 +4260,8 @@ CREATE TABLE IF NOT EXISTS DentalTreatments (
 CREATE TABLE IF NOT EXISTS CareRoutines (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  TimeOfDay TEXT CHECK (TimeOfDay IS NULL OR TimeOfDay IN ('Morning', 'Evening', 'Any time')), -- spec column
+  Minutes INTEGER, -- spec column
   Name TEXT NOT NULL CHECK (length(Name) <= 200),
   Schedule TEXT NOT NULL DEFAULT 'Morning' CHECK (Schedule IN ('Morning', 'Evening', 'Daily', 'Weekly', 'Monthly', 'As Needed')),
   Steps TEXT CHECK (Steps IS NULL OR length(Steps) <= 2000),
@@ -4103,6 +4312,9 @@ CREATE TABLE IF NOT EXISTS GroomingVisits (
 CREATE TABLE IF NOT EXISTS CopingTools (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  WhenToUse TEXT, -- spec column
+  Minutes INTEGER, -- spec column
+  SourceURL TEXT, -- spec column
   Name TEXT NOT NULL CHECK (length(Name) <= 200),
   ToolType TEXT NOT NULL DEFAULT 'Calming' CHECK (ToolType IN ('Warning Sign', 'Calming', 'Movement', 'Distraction', 'Grounding', 'Reach Out', 'Professional', 'Safe Place', 'Other', 'Reason to Live')),
   Steps TEXT CHECK (Steps IS NULL OR length(Steps) <= 2000),
@@ -4336,6 +4548,11 @@ CREATE TABLE IF NOT EXISTS Venues (
 CREATE TABLE IF NOT EXISTS Creators (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Birthdate TEXT CHECK (Birthdate IS NULL OR Birthdate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  Hometown TEXT, -- spec column
+  SocialURL TEXT, -- spec column
+  WikipediaURL TEXT, -- spec column
+  IsFavorite INTEGER CHECK (IsFavorite IS NULL OR IsFavorite IN (0, 1)), -- spec column
   Name TEXT NOT NULL CHECK (length(Name) <= 200),
   Role TEXT NOT NULL DEFAULT 'Actor' CHECK (Role IN ('Actor', 'Director', 'Writer', 'Composer', 'Studio', 'Network', 'Comedian', 'Host', 'Playwright', 'Theater company', 'Musician', 'Other')),
   KnownFor TEXT CHECK (KnownFor IS NULL OR length(KnownFor) <= 300),
@@ -4455,6 +4672,11 @@ CREATE TABLE IF NOT EXISTS LocalServices (
   USDOTNumber TEXT, -- spec column
   QuoteAmount REAL, -- spec column
   QuoteType TEXT CHECK (QuoteType IS NULL OR QuoteType IN ('Binding', 'Non-binding', 'Binding not to exceed')), -- spec column
+  MCNumber TEXT, -- spec column
+  Email TEXT, -- spec column
+  MoveDate TEXT CHECK (MoveDate IS NULL OR MoveDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  Deposit REAL, -- spec column
+  InventoryURL TEXT, -- spec column
   RowTab TEXT, -- spec column
   Name TEXT NOT NULL CHECK (length(Name) <= 200),
   ServiceType TEXT NOT NULL DEFAULT 'Plumber' CHECK (ServiceType IN ('Plumber', 'Electrician', 'Heating and Air', 'Handyman', 'Mechanic', 'Lawn and Garden', 'Pest Control', 'Cleaner', 'Roofer', 'Locksmith', 'Appliance Repair', 'Barber or Salon', 'Pet Sitter', 'Babysitter', 'Tutor', 'Mover', 'Other', 'HVAC', 'Lawn and snow', 'Tailor', 'Computer help')),
@@ -4478,6 +4700,9 @@ CREATE TABLE IF NOT EXISTS LocalServices (
 CREATE TABLE IF NOT EXISTS CommunityGroups (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Format TEXT CHECK (Format IS NULL OR Format IN ('In person', 'Online', 'Phone', 'Hybrid')), -- spec column
+  MeetingURL TEXT, -- spec column
+  Program TEXT CHECK (Program IS NULL OR Program IN ('SMART Recovery', 'LifeRing', 'Secular AA', 'Refuge Recovery', 'Recovery Dharma', 'Women for Sobriety', 'Peer support', 'Other')), -- spec column
   Name TEXT NOT NULL CHECK (length(Name) <= 200),
   GroupType TEXT NOT NULL DEFAULT 'Volunteer Group' CHECK (GroupType IN ('Neighborhood Association', 'Food bank or pantry', 'Mutual Aid', 'Club', 'Volunteer Group', 'Support Group', 'Community Center', 'Library', 'Other', 'Food Bank', 'League', 'Neighborhood', 'Veterans', 'Hobby')),
   PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
@@ -4516,6 +4741,8 @@ CREATE TABLE IF NOT EXISTS HistoricPlaces (
 CREATE TABLE IF NOT EXISTS HistoryNotes (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Year INTEGER, -- spec column
+  PeopleNamed TEXT, -- spec column
   Title TEXT NOT NULL CHECK (length(Title) <= 300),
   PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
   Period TEXT CHECK (Period IS NULL OR length(Period) <= 80),
@@ -4574,6 +4801,11 @@ CREATE TABLE IF NOT EXISTS Species (
 CREATE TABLE IF NOT EXISTS Sightings (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Weather TEXT, -- spec column
+  Habitat TEXT, -- spec column
+  Behavior TEXT, -- spec column
+  PhotoURL TEXT, -- spec column
+  IsConfident INTEGER CHECK (IsConfident IS NULL OR IsConfident IN (0, 1)), -- spec column
   SpeciesID INTEGER NOT NULL REFERENCES Species (ID) ON DELETE CASCADE,
   SeenAt INTEGER NOT NULL,
   PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
@@ -4592,6 +4824,8 @@ CREATE INDEX IF NOT EXISTS SightingsBySpecies ON Sightings (SpeciesID);
 CREATE TABLE IF NOT EXISTS Bookmarks (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Tags TEXT, -- spec column
+  Author TEXT, -- spec column
   Name TEXT NOT NULL CHECK (length(Name) <= 200),
   URL TEXT CHECK (URL IS NULL OR URL GLOB 'https://*'),
   Description TEXT CHECK (Description IS NULL OR length(Description) <= 1000),
@@ -4668,6 +4902,8 @@ CREATE INDEX IF NOT EXISTS SoftwareVersionsBySoftwareProduct ON SoftwareVersions
 CREATE TABLE IF NOT EXISTS SoftwareInstallations (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  LicenseLastFour TEXT CHECK (LicenseLastFour IS NULL OR length(LicenseLastFour) <= 4), -- spec column
+  Notes TEXT, -- spec column
   HardwareItemID INTEGER NOT NULL REFERENCES HardwareItems (ID) ON DELETE CASCADE,
   SoftwareVersionID INTEGER NOT NULL REFERENCES SoftwareVersions (ID) ON DELETE CASCADE,
   InstalledDate TEXT CHECK (InstalledDate IS NULL OR InstalledDate GLOB '[0-9][0-9][0-9][0-9]*'),
@@ -4688,11 +4924,14 @@ CREATE TABLE IF NOT EXISTS AccessNeeds (
   Area TEXT,
   Accommodation TEXT NOT NULL,
   AppliesTo TEXT,
+  Notes TEXT,
+  DocumentedDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (Area IS NULL OR Area IN ('Mobility', 'Vision', 'Hearing', 'Cognitive', 'Communication', 'Mental health', 'Chronic illness', 'Other'))
+  CHECK (Area IS NULL OR Area IN ('Mobility', 'Vision', 'Hearing', 'Cognitive', 'Communication', 'Mental health', 'Chronic illness', 'Other')),
+  CHECK (DocumentedDate IS NULL OR DocumentedDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS AllowanceLedger (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4703,12 +4942,15 @@ CREATE TABLE IF NOT EXISTS AllowanceLedger (
   CurrencyCode TEXT,
   Jar TEXT,
   Reason TEXT,
+  EntryType TEXT,
+  Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (EntryDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (Jar IS NULL OR Jar IN ('Spend', 'Save', 'Give'))
+  CHECK (Jar IS NULL OR Jar IN ('Spend', 'Save', 'Give')),
+  CHECK (EntryType IS NULL OR EntryType IN ('Allowance', 'Chore pay', 'Gift', 'Spent', 'Saved', 'Given', 'Interest'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS Attachments (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4726,6 +4968,12 @@ CREATE TABLE IF NOT EXISTS Attachments (
   DocumentDate TEXT,
   OriginalLocation TEXT,
   KeepUntilDate TEXT,
+  IssuerName TEXT,
+  ExpirationDate TEXT,
+  TagsText TEXT,
+  Notes TEXT,
+  StoryDate TEXT,
+  PlaceName TEXT,
   PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   RowTab TEXT,
   TrashedAt INTEGER,
@@ -4733,7 +4981,9 @@ CREATE TABLE IF NOT EXISTS Attachments (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (DocumentType IS NULL OR DocumentType IN ('ID', 'Record', 'Receipt', 'Statement', 'Tax form', 'Policy', 'Contract', 'Medical', 'School', 'Manual', 'Photo', 'Letter', 'Other')),
   CHECK (DocumentDate IS NULL OR DocumentDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (KeepUntilDate IS NULL OR KeepUntilDate GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (KeepUntilDate IS NULL OR KeepUntilDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (StoryDate IS NULL OR StoryDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS Beneficiaries (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4744,6 +4994,7 @@ CREATE TABLE IF NOT EXISTS Beneficiaries (
   BeneficiaryType TEXT DEFAULT 'Primary',
   SharePercent REAL,
   CheckedDate TEXT,
+  Relationship TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -4763,6 +5014,13 @@ CREATE TABLE IF NOT EXISTS BenefitCases (
   CurrencyCode TEXT,
   RenewalDate TEXT,
   Status TEXT NOT NULL,
+  CaseworkerName TEXT,
+  CaseworkerPhone TEXT,
+  AppliedDate TEXT,
+  ApprovedDate TEXT,
+  PayFrequency TEXT,
+  PortalURL TEXT,
+  Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -4770,7 +5028,10 @@ CREATE TABLE IF NOT EXISTS BenefitCases (
   CHECK (Program IN ('SNAP', 'Medicaid', 'CHIP', 'WIC', 'TANF', 'SSI', 'SSDI', 'Unemployment', 'Housing voucher', 'LIHEAP', 'Lifeline', 'Child care', 'Other')),
   CHECK (CaseNumberLastFour IS NULL OR length(CaseNumberLastFour) <= 4),
   CHECK (RenewalDate IS NULL OR RenewalDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (Status IN ('Applying', 'Active', 'Renewing', 'Denied', 'Appealing', 'Ended'))
+  CHECK (Status IN ('Applying', 'Active', 'Renewing', 'Denied', 'Appealing', 'Ended')),
+  CHECK (AppliedDate IS NULL OR AppliedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (ApprovedDate IS NULL OR ApprovedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (PayFrequency IS NULL OR PayFrequency IN ('Monthly', 'Twice a month', 'Every two weeks', 'Weekly', 'Once'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS Clients (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4786,13 +5047,20 @@ CREATE TABLE IF NOT EXISTS Clients (
   Status TEXT DEFAULT 'Active',
   Notes TEXT,
   TaxIDLastFour TEXT,
+  BillingPhone TEXT,
+  BillingAddress TEXT,
+  PaymentMethod TEXT,
+  DefaultRate REAL,
+  ClientSinceDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (TaxExempt IS NULL OR TaxExempt IN (0, 1)),
   CHECK (Status IS NULL OR Status IN ('Active', 'Inactive')),
-  CHECK (TaxIDLastFour IS NULL OR length(TaxIDLastFour) <= 4)
+  CHECK (TaxIDLastFour IS NULL OR length(TaxIDLastFour) <= 4),
+  CHECK (PaymentMethod IS NULL OR PaymentMethod IN ('Bank transfer (ACH)', 'Check', 'Card', 'PayPal', 'Venmo', 'Zelle', 'Cash', 'Other')),
+  CHECK (ClientSinceDate IS NULL OR ClientSinceDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS ServiceRates (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4804,11 +5072,13 @@ CREATE TABLE IF NOT EXISTS ServiceRates (
   Unit TEXT,
   IsTaxable INTEGER DEFAULT 0,
   IsActive INTEGER DEFAULT 1,
+  Description TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (RateType IS NULL OR RateType IN ('Hourly', 'Flat', 'Per Unit')),
+  CHECK (Unit IS NULL OR Unit IN ('hour', 'day', 'project', 'item', 'word', 'page', 'month')),
   CHECK (IsTaxable IS NULL OR IsTaxable IN (0, 1)),
   CHECK (IsActive IS NULL OR IsActive IN (0, 1))
 ) STRICT;
@@ -4825,12 +5095,16 @@ CREATE TABLE IF NOT EXISTS BillableTime (
   Description TEXT NOT NULL,
   IsBillable INTEGER DEFAULT 1,
   InvoiceLineID INTEGER,
+  Task TEXT,
+  Rate REAL,
+  IsInvoiced INTEGER DEFAULT 0,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (WorkDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (IsBillable IS NULL OR IsBillable IN (0, 1))
+  CHECK (IsBillable IS NULL OR IsBillable IN (0, 1)),
+  CHECK (IsInvoiced IS NULL OR IsInvoiced IN (0, 1))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS BusinessRegistrations (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4844,6 +5118,9 @@ CREATE TABLE IF NOT EXISTS BusinessRegistrations (
   RenewalDate TEXT,
   InfoURL TEXT,
   Notes TEXT,
+  StatePlaceKey TEXT,
+  Fee REAL,
+  StatePlaceName TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -4871,12 +5148,16 @@ CREATE TABLE IF NOT EXISTS CalendarEvents (
   TravelMinutes INTEGER,
   CoveredByPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   WithPeople TEXT,
+  PrepTasks TEXT,
+  ShootType TEXT,
+  Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (IsAllDay IS NULL OR IsAllDay IN (0, 1)),
-  CHECK (Status IS NULL OR Status IN ('Tentative', 'Confirmed', 'Cancelled'))
+  CHECK (Status IS NULL OR Status IN ('Tentative', 'Confirmed', 'Cancelled')),
+  CHECK (ShootType IS NULL OR ShootType IN ('Landscape', 'Portrait', 'Event', 'Wildlife', 'Street', 'Astro', 'Sports', 'Product', 'Other'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS CareLogs (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4886,11 +5167,17 @@ CREATE TABLE IF NOT EXISTS CareLogs (
   EntryType TEXT,
   Notes TEXT,
   ByPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  Mood TEXT,
+  Ate TEXT,
+  BloodPressure TEXT,
+  Minutes INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (EntryType IS NULL OR EntryType IN ('Visit', 'Call', 'Symptom', 'Medication', 'Appointment', 'Fall', 'Other'))
+  CHECK (EntryType IS NULL OR EntryType IN ('Visit', 'Call', 'Symptom', 'Medication', 'Appointment', 'Fall', 'Other')),
+  CHECK (Mood IS NULL OR Mood IN ('Good', 'Okay', 'Low', 'Agitated', 'Confused')),
+  CHECK (Ate IS NULL OR Ate IN ('All', 'Most', 'Some', 'Little', 'Nothing'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS ChildCareProviders (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4904,11 +5191,15 @@ CREATE TABLE IF NOT EXISTS ChildCareProviders (
   Schedule TEXT,
   ApprovedPickup TEXT,
   Notes TEXT,
+  Phone TEXT,
+  ContactPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  StartDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (CareType IS NULL OR CareType IN ('Center', 'Family home', 'Preschool', 'Head Start', 'Nanny', 'Sitter', 'After school', 'Camp'))
+  CHECK (CareType IS NULL OR CareType IN ('Center', 'Family home', 'Preschool', 'Head Start', 'Nanny', 'Sitter', 'After school', 'Camp')),
+  CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS ChildMilestones (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4918,6 +5209,8 @@ CREATE TABLE IF NOT EXISTS ChildMilestones (
   Area TEXT,
   ReachedDate TEXT,
   Notes TEXT,
+  AgeMonths INTEGER,
+  PhotoURL TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -4934,10 +5227,14 @@ CREATE TABLE IF NOT EXISTS Rooms (
   SquareFeet INTEGER,
   PaintColor TEXT,
   Notes TEXT,
+  WidthFeet REAL,
+  LengthFeet REAL,
+  FlooringType TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (FlooringType IS NULL OR FlooringType IN ('Carpet', 'Hardwood', 'Laminate', 'Tile', 'Vinyl', 'Concrete', 'Other'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS Chores (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4951,13 +5248,17 @@ CREATE TABLE IF NOT EXISTS Chores (
   NextDueDate TEXT,
   Points INTEGER,
   IsActive INTEGER DEFAULT 1,
+  DueTime TEXT,
+  Instructions TEXT,
+  RewardAmount REAL,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (Frequency IS NULL OR Frequency IN ('Daily', 'Weekly', 'Biweekly', 'Monthly', 'Quarterly', 'Annually')),
   CHECK (NextDueDate IS NULL OR NextDueDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (IsActive IS NULL OR IsActive IN (0, 1))
+  CHECK (IsActive IS NULL OR IsActive IN (0, 1)),
+  CHECK (DueTime IS NULL OR DueTime GLOB '[0-2][0-9]:[0-5][0-9]')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS Contracts (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4974,6 +5275,10 @@ CREATE TABLE IF NOT EXISTS Contracts (
   GoverningLaw TEXT,
   DocumentURL TEXT,
   Summary TEXT,
+  OtherPartyOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  SignedDate TEXT,
+  CancelHow TEXT,
+  Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -4982,7 +5287,8 @@ CREATE TABLE IF NOT EXISTS Contracts (
   CHECK (Status IS NULL OR Status IN ('Draft', 'In Review', 'Out for Signature', 'Active', 'Expired', 'Terminated')),
   CHECK (EffectiveDate IS NULL OR EffectiveDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (AutoRenews IS NULL OR AutoRenews IN (0, 1))
+  CHECK (AutoRenews IS NULL OR AutoRenews IN (0, 1)),
+  CHECK (SignedDate IS NULL OR SignedDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS ContractObligations (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4992,6 +5298,8 @@ CREATE TABLE IF NOT EXISTS ContractObligations (
   ResponsibleParty TEXT,
   DueDate TEXT,
   Status TEXT DEFAULT 'Open',
+  Amount REAL,
+  Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5011,6 +5319,8 @@ CREATE TABLE IF NOT EXISTS CraftProjects (
   FinishedDate TEXT,
   PhotoURL TEXT,
   Notes TEXT,
+  Designer TEXT,
+  Size TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5030,6 +5340,9 @@ CREATE TABLE IF NOT EXISTS CreativeSubmissions (
   CurrencyCode TEXT,
   Status TEXT NOT NULL,
   ResponseDate TEXT,
+  PaymentAmount REAL,
+  SubmissionURL TEXT,
+  Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5046,12 +5359,15 @@ CREATE TABLE IF NOT EXISTS CycleLog (
   Flow TEXT,
   Symptoms TEXT,
   Notes TEXT,
+  TemperatureF REAL,
+  Mood TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (LogDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (Flow IS NULL OR Flow IN ('None', 'Spotting', 'Light', 'Medium', 'Heavy'))
+  CHECK (Flow IS NULL OR Flow IN ('None', 'Spotting', 'Light', 'Medium', 'Heavy')),
+  CHECK (Mood IS NULL OR Mood IN ('Good', 'Okay', 'Low', 'Irritable', 'Anxious'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS DNATests (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5079,10 +5395,15 @@ CREATE TABLE IF NOT EXISTS DNAMatches (
   SharedSegments INTEGER,
   PredictedRelationship TEXT,
   Notes TEXT,
+  LongestSegmentCM REAL,
+  Side TEXT,
+  ContactedDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Side IS NULL OR Side IN ('Mother''s side', 'Father''s side', 'Both', 'Unknown')),
+  CHECK (ContactedDate IS NULL OR ContactedDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS DataExports (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5092,11 +5413,16 @@ CREATE TABLE IF NOT EXISTS DataExports (
   LastExportDate TEXT,
   StoredWhere TEXT,
   HowToURL TEXT,
+  ExportFormat TEXT,
+  SizeGB REAL,
+  NextExportDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (LastExportDate IS NULL OR LastExportDate GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (LastExportDate IS NULL OR LastExportDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (ExportFormat IS NULL OR ExportFormat IN ('ZIP', 'JSON', 'CSV', 'HTML', 'Other')),
+  CHECK (NextExportDate IS NULL OR NextExportDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS Dates (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5129,6 +5455,10 @@ CREATE TABLE IF NOT EXISTS Donations (
   ReceiptSentAt INTEGER,
   InHonorOf TEXT,
   ReceiptURL TEXT,
+  Purpose TEXT,
+  IsRecurring INTEGER DEFAULT 0,
+  FairMarketValue REAL,
+  TaxYear INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5136,7 +5466,8 @@ CREATE TABLE IF NOT EXISTS Donations (
   CHECK (IsAnonymous IS NULL OR IsAnonymous IN (0, 1)),
   CHECK (DonationDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (Method IS NULL OR Method IN ('Card', 'Bank Transfer', 'Cash', 'Check', 'Stock', 'In-Kind', 'Other')),
-  CHECK (IsTaxDeductible IS NULL OR IsTaxDeductible IN (0, 1))
+  CHECK (IsTaxDeductible IS NULL OR IsTaxDeductible IN (0, 1)),
+  CHECK (IsRecurring IS NULL OR IsRecurring IN (0, 1))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS EmergencyPlans (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5148,6 +5479,9 @@ CREATE TABLE IF NOT EXISTS EmergencyPlans (
   EvacuationRoute TEXT,
   PetsPlan TEXT,
   LastPracticedDate TEXT,
+  LocalContactPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  ShutoffNotes TEXT,
+  RadioStationName TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5164,6 +5498,11 @@ CREATE TABLE IF NOT EXISTS EstateDocuments (
   AgentPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   SignedDate TEXT,
   ReviewDate TEXT,
+  AttorneyPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  BackupAgentPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  StatePlaceKey TEXT,
+  Notes TEXT,
+  StatePlaceName TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5187,6 +5526,7 @@ CREATE TABLE IF NOT EXISTS Estimates (
   Total REAL DEFAULT 0,
   Notes TEXT,
   Terms TEXT,
+  Scope TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5217,6 +5557,10 @@ CREATE TABLE IF NOT EXISTS Events (
   TranscriptURL TEXT,
   HostName TEXT,
   Budget REAL,
+  BroadcastNetwork TEXT,
+  Notes TEXT,
+  GuestCount INTEGER,
+  Theme TEXT,
   ElectionID INTEGER REFERENCES Elections (ID) ON DELETE SET NULL,
   RowTab TEXT,
   TrashedAt INTEGER,
@@ -5248,6 +5592,8 @@ CREATE TABLE IF NOT EXISTS GatheringGuests (
   PlusOnes INTEGER DEFAULT 0,
   Bringing TEXT,
   AccessNeeds TEXT,
+  Phone TEXT,
+  Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5263,6 +5609,9 @@ CREATE TABLE IF NOT EXISTS GenealogySources (
   URL TEXT,
   FileURL TEXT,
   RecordDate TEXT,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  Citation TEXT,
+  PlaceName TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5283,10 +5632,13 @@ CREATE TABLE IF NOT EXISTS Habits (
   CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL,
   Color TEXT,
   Icon TEXT,
-  StartDate TEXT,
+  StartDate TEXT NOT NULL,
   IsArchived INTEGER DEFAULT 0,
   SavedPerDay REAL,
   ShowStreak INTEGER DEFAULT 0,
+  Why TEXT,
+  SponsorName TEXT,
+  Cue TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5294,7 +5646,7 @@ CREATE TABLE IF NOT EXISTS Habits (
   CHECK (HabitType IS NULL OR HabitType IN ('Build', 'Break')),
   CHECK (Frequency IS NULL OR Frequency IN ('Daily', 'Weekdays', 'Weekly', 'Monthly', 'Custom')),
   CHECK (ReminderTime IS NULL OR ReminderTime GLOB '[0-2][0-9]:[0-5][0-9]'),
-  CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (IsArchived IS NULL OR IsArchived IN (0, 1)),
   CHECK (ShowStreak IS NULL OR ShowStreak IN (0, 1))
 ) STRICT;
@@ -5307,6 +5659,7 @@ CREATE TABLE IF NOT EXISTS HabitChallenges (
   EndDate TEXT,
   TargetCheckIns INTEGER,
   Status TEXT DEFAULT 'Active',
+  Reward TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5345,13 +5698,16 @@ CREATE TABLE IF NOT EXISTS HomeProjects (
   StartDate TEXT,
   EndDate TEXT,
   PermitNumber TEXT,
+  IsPermitRequired INTEGER,
+  Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (Status IN ('Idea', 'Planned', 'In Progress', 'Done', 'Cancelled')),
   CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (IsPermitRequired IS NULL OR IsPermitRequired IN (0, 1))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS HomeSearches (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5365,12 +5721,16 @@ CREATE TABLE IF NOT EXISTS HomeSearches (
   MinBathrooms REAL,
   MustHaves TEXT,
   IsActive INTEGER DEFAULT 1,
+  MaxMonthlyPayment REAL,
+  MoveByDate TEXT,
+  MaxCommuteMinutes INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (ListingType IN ('For Rent', 'For Sale')),
-  CHECK (IsActive IS NULL OR IsActive IN (0, 1))
+  CHECK (IsActive IS NULL OR IsActive IN (0, 1)),
+  CHECK (MoveByDate IS NULL OR MoveByDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS ITServices (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5409,6 +5769,10 @@ CREATE TABLE IF NOT EXISTS ImmigrationCases (
   Status TEXT NOT NULL,
   NextStep TEXT,
   FiledDate TEXT,
+  ServiceCenter TEXT,
+  AttorneyPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  BiometricsAt INTEGER,
+  InterviewAt INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5431,6 +5795,11 @@ CREATE TABLE IF NOT EXISTS InventoryItems (
   UnitCost REAL,
   CurrencyCode TEXT DEFAULT 'USD',
   IsActive INTEGER DEFAULT 1,
+  Category TEXT,
+  Price REAL,
+  QuantityOnHand REAL,
+  SupplierOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  StorageLocation TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5457,13 +5826,18 @@ CREATE TABLE IF NOT EXISTS Invoices (
   Notes TEXT,
   Terms TEXT,
   PaymentURL TEXT,
+  Discount REAL,
+  PONumber TEXT,
+  SentDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (IssueDate IS NULL OR IssueDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (DueDate IS NULL OR DueDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (Status IN ('Draft', 'Sent', 'Viewed', 'Partially Paid', 'Paid', 'Overdue', 'Void'))
+  CHECK (Status IN ('Draft', 'Sent', 'Viewed', 'Partially Paid', 'Paid', 'Overdue', 'Void')),
+  CHECK (Terms IS NULL OR Terms IN ('Due on receipt', 'Net 7', 'Net 15', 'Net 30', 'Net 45', 'Net 60')),
+  CHECK (SentDate IS NULL OR SentDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS InvoicePayments (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5474,6 +5848,7 @@ CREATE TABLE IF NOT EXISTS InvoicePayments (
   Method TEXT,
   Reference TEXT,
   Notes TEXT,
+  Fee REAL,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5493,11 +5868,15 @@ CREATE TABLE IF NOT EXISTS ItemSales (
   ShippingCost REAL,
   CurrencyCode TEXT DEFAULT 'USD',
   TransactionID INTEGER REFERENCES Transactions (ID) ON DELETE SET NULL,
+  Quantity REAL,
+  OrderNumber TEXT,
+  Marketplace TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (SaleDate GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (SaleDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Marketplace IS NULL OR Marketplace IN ('Etsy', 'eBay', 'Shopify', 'Amazon', 'Facebook Marketplace', 'Craft fair', 'In person', 'Website', 'Other'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS Leases (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5512,13 +5891,28 @@ CREATE TABLE IF NOT EXISTS Leases (
   Status TEXT DEFAULT 'Active',
   DocumentURL TEXT,
   MoveInPhotosURL TEXT,
+  LandlordName TEXT,
+  LeaseType TEXT,
+  LandlordPhone TEXT,
+  LandlordEmail TEXT,
+  GraceDays INTEGER,
+  PaymentMethod TEXT,
+  UtilitiesIncluded TEXT,
+  PetDeposit REAL,
+  PetRent REAL,
+  Parking TEXT,
+  IsRentersInsuranceRequired INTEGER,
+  NoticeDays INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (Status IS NULL OR Status IN ('Draft', 'Active', 'Month-to-Month', 'Ended', 'Terminated'))
+  CHECK (Status IS NULL OR Status IN ('Draft', 'Active', 'Month-to-Month', 'Ended', 'Terminated')),
+  CHECK (LeaseType IS NULL OR LeaseType IN ('Fixed term', 'Month to month', 'HOA', 'Sublease', 'Room rental')),
+  CHECK (PaymentMethod IS NULL OR PaymentMethod IN ('Online portal', 'Bank transfer', 'Check', 'Money order', 'Autopay', 'Cash', 'Other')),
+  CHECK (IsRentersInsuranceRequired IS NULL OR IsRentersInsuranceRequired IN (0, 1))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS LegalMatters (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5532,6 +5926,10 @@ CREATE TABLE IF NOT EXISTS LegalMatters (
   LawFirmOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
   CourtCaseNumber TEXT,
   Description TEXT,
+  CourtName TEXT,
+  OtherParty TEXT,
+  MyRole TEXT,
+  FeeArrangement TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5539,7 +5937,9 @@ CREATE TABLE IF NOT EXISTS LegalMatters (
   CHECK (MatterType IS NULL OR MatterType IN ('Dispute', 'Litigation', 'Claim', 'Compliance', 'Trademark', 'Patent', 'Copyright', 'Estate', 'Traffic', 'Small Claims', 'Eviction', 'Family', 'Other')),
   CHECK (Status IN ('Open', 'On Hold', 'Closed')),
   CHECK (OpenedDate IS NULL OR OpenedDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (ClosedDate IS NULL OR ClosedDate GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (ClosedDate IS NULL OR ClosedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (MyRole IS NULL OR MyRole IN ('Plaintiff', 'Defendant', 'Petitioner', 'Respondent', 'Witness', 'Claimant', 'Other')),
+  CHECK (FeeArrangement IS NULL OR FeeArrangement IN ('Free (legal aid)', 'Hourly', 'Flat fee', 'Contingency', 'Self-represented'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS LegalMatterDocuments (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5549,12 +5949,16 @@ CREATE TABLE IF NOT EXISTS LegalMatterDocuments (
   DocumentType TEXT,
   DocumentDate TEXT,
   FileURL TEXT NOT NULL,
+  FiledDate TEXT,
+  FiledBy TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (DocumentType IS NULL OR DocumentType IN ('Filing', 'Correspondence', 'Evidence', 'Agreement', 'Other')),
-  CHECK (DocumentDate IS NULL OR DocumentDate GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (DocumentDate IS NULL OR DocumentDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (FiledDate IS NULL OR FiledDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (FiledBy IS NULL OR FiledBy IN ('Me', 'My lawyer', 'Other side', 'Court'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS MailItems (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5574,6 +5978,10 @@ CREATE TABLE IF NOT EXISTS MailItems (
   ReplyToMailItemID INTEGER REFERENCES MailItems (ID) ON DELETE SET NULL,
   Notes TEXT,
   RespondByDate TEXT,
+  ExpectedDate TEXT,
+  FromName TEXT,
+  OrderNumber TEXT,
+  LetterType TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5584,7 +5992,9 @@ CREATE TABLE IF NOT EXISTS MailItems (
   CHECK (SentDate IS NULL OR SentDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (DeliveredDate IS NULL OR DeliveredDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (Status IN ('Draft', 'Sent', 'In Transit', 'Delivered', 'Returned', 'Lost')),
-  CHECK (RespondByDate IS NULL OR RespondByDate GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (RespondByDate IS NULL OR RespondByDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (ExpectedDate IS NULL OR ExpectedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (LetterType IS NULL OR LetterType IN ('Bill', 'Statement', 'Notice', 'Tax form', 'Check', 'Legal', 'Medical', 'Personal', 'Other'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS MatterDeadlines (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5595,6 +6005,7 @@ CREATE TABLE IF NOT EXISTS MatterDeadlines (
   DeadlineType TEXT,
   Location TEXT,
   Status TEXT DEFAULT 'Upcoming',
+  Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5640,11 +6051,15 @@ CREATE TABLE IF NOT EXISTS MediaAlbums (
   Description TEXT,
   CoverMediaFileID INTEGER REFERENCES MediaFiles (ID) ON DELETE SET NULL,
   IsShared INTEGER DEFAULT 0,
+  StartDate TEXT,
+  EndDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (IsShared IS NULL OR IsShared IN (0, 1))
+  CHECK (IsShared IS NULL OR IsShared IN (0, 1)),
+  CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS UtilityAccounts (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5656,13 +6071,21 @@ CREATE TABLE IF NOT EXISTS UtilityAccounts (
   RecurringTransactionID INTEGER REFERENCES RecurringTransactions (ID) ON DELETE SET NULL,
   IsActive INTEGER DEFAULT 1,
   OutageURL TEXT,
+  Phone TEXT,
+  PlanName TEXT,
+  HasBudgetBilling INTEGER,
+  HasAutoPay INTEGER,
+  StartDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (UtilityType IN ('Electric', 'Gas', 'Water', 'Sewer', 'Trash', 'Internet', 'Phone', 'TV', 'Solar', 'Propane', 'Other')),
   CHECK (AccountLastFour IS NULL OR length(AccountLastFour) <= 4),
-  CHECK (IsActive IS NULL OR IsActive IN (0, 1))
+  CHECK (IsActive IS NULL OR IsActive IN (0, 1)),
+  CHECK (HasBudgetBilling IS NULL OR HasBudgetBilling IN (0, 1)),
+  CHECK (HasAutoPay IS NULL OR HasAutoPay IN (0, 1)),
+  CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS MeterReadings (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5672,6 +6095,7 @@ CREATE TABLE IF NOT EXISTS MeterReadings (
   Reading REAL NOT NULL,
   Unit TEXT,
   Cost REAL,
+  Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5690,6 +6114,9 @@ CREATE TABLE IF NOT EXISTS MilitaryService (
   FinalRank TEXT,
   DischargeType TEXT,
   DD214Location TEXT,
+  Component TEXT,
+  Deployments TEXT,
+  HasVAHealthCare INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5697,7 +6124,9 @@ CREATE TABLE IF NOT EXISTS MilitaryService (
   CHECK (Branch IN ('Army', 'Navy', 'Air Force', 'Marine Corps', 'Coast Guard', 'Space Force', 'National Guard', 'Reserve')),
   CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (DischargeType IS NULL OR DischargeType IN ('Honorable', 'General', 'Other than honorable', 'Bad conduct', 'Dishonorable', 'Still serving'))
+  CHECK (DischargeType IS NULL OR DischargeType IN ('Honorable', 'General', 'Other than honorable', 'Bad conduct', 'Dishonorable', 'Still serving')),
+  CHECK (Component IS NULL OR Component IN ('Active duty', 'Reserve', 'National Guard')),
+  CHECK (HasVAHealthCare IS NULL OR HasVAHealthCare IN (0, 1))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS MoodLog (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5711,10 +6140,15 @@ CREATE TABLE IF NOT EXISTS MoodLog (
   Intensity INTEGER,
   Trigger TEXT,
   WhatHelped TEXT,
+  Situation TEXT,
+  Outcome TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Feelings IS NULL OR Feelings IN ('Stressed', 'Bored', 'Lonely', 'Angry', 'Sad', 'Tired', 'Happy', 'Anxious', 'Other')),
+  CHECK (Situation IS NULL OR Situation IN ('Alone', 'With others', 'At work', 'At home', 'Out', 'Online', 'Other')),
+  CHECK (Outcome IS NULL OR Outcome IN ('Rode it out', 'Called someone', 'Used a coping skill', 'Slipped'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS MovingBoxes (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5722,15 +6156,19 @@ CREATE TABLE IF NOT EXISTS MovingBoxes (
   HomeID INTEGER REFERENCES Homes (ID) ON DELETE SET NULL,
   BoxNumber INTEGER NOT NULL,
   RoomID INTEGER REFERENCES Rooms (ID) ON DELETE SET NULL,
+  ToRoomName TEXT,
   Contents TEXT,
   IsFragile INTEGER DEFAULT 0,
   IsOpenFirst INTEGER DEFAULT 0,
+  WeightPounds REAL,
+  PackedDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (IsFragile IS NULL OR IsFragile IN (0, 1)),
-  CHECK (IsOpenFirst IS NULL OR IsOpenFirst IN (0, 1))
+  CHECK (IsOpenFirst IS NULL OR IsOpenFirst IN (0, 1)),
+  CHECK (PackedDate IS NULL OR PackedDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS OptOuts (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5741,6 +6179,7 @@ CREATE TABLE IF NOT EXISTS OptOuts (
   DoneDate TEXT,
   RenewDate TEXT,
   URL TEXT,
+  Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5757,11 +6196,14 @@ CREATE TABLE IF NOT EXISTS Outfits (
   Items TEXT,
   Occasion TEXT,
   PhotoURL TEXT,
+  Seasons TEXT,
+  LastWornDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (Occasion IS NULL OR Occasion IN ('Work', 'Interview', 'Casual', 'Formal', 'Workout', 'Other'))
+  CHECK (Occasion IS NULL OR Occasion IN ('Work', 'Interview', 'Casual', 'Formal', 'Workout', 'Other')),
+  CHECK (LastWornDate IS NULL OR LastWornDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS Outings (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5774,12 +6216,18 @@ CREATE TABLE IF NOT EXISTS Outings (
   Miles REAL,
   Companions TEXT,
   Notes TEXT,
+  DurationMinutes INTEGER,
+  ElevationGainFeet INTEGER,
+  Difficulty TEXT,
+  Weather TEXT,
+  Rating INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (OutingType IS NULL OR OutingType IN ('Hike', 'Camp', 'Paddle', 'Bike', 'Fish', 'Hunt', 'Climb', 'Ski', 'Other')),
-  CHECK (OutingDate GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (OutingDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (Difficulty IS NULL OR Difficulty IN ('Easy', 'Moderate', 'Hard', 'Very hard'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS PersonEstablishments (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5800,13 +6248,17 @@ CREATE TABLE IF NOT EXISTS PersonEstablishments (
   DietOptions TEXT,
   HeardFrom TEXT,
   AisleOrder TEXT,
+  IsMailOrder INTEGER,
+  Phone TEXT,
+  Hours TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (Status IS NULL OR Status IN ('Want To Go', 'Been')),
   CHECK (IsFavorite IS NULL OR IsFavorite IN (0, 1)),
-  CHECK (LastVisitedDate IS NULL OR LastVisitedDate GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (LastVisitedDate IS NULL OR LastVisitedDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (IsMailOrder IS NULL OR IsMailOrder IN (0, 1))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS PersonLanguages (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5848,11 +6300,16 @@ CREATE TABLE IF NOT EXISTS PersonRelationships (
   PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   RelatedPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   RelationshipType TEXT,
+  StartDate TEXT,
+  EndDate TEXT,
+  Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (RelationshipType IS NULL OR RelationshipType IN ('Spouse', 'Partner', 'Parent', 'Sibling', 'Child', 'Friend', 'Coworker', 'Manager', 'Grandparent', 'Grandchild', 'Aunt or uncle', 'Cousin', 'Step-parent', 'Guardian', 'Other'))
+  CHECK (RelationshipType IS NULL OR RelationshipType IN ('Spouse', 'Partner', 'Parent', 'Sibling', 'Child', 'Friend', 'Coworker', 'Manager', 'Grandparent', 'Grandchild', 'Aunt or uncle', 'Cousin', 'Step-parent', 'Guardian', 'Other')),
+  CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS PersonSizes (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5862,6 +6319,7 @@ CREATE TABLE IF NOT EXISTS PersonSizes (
   Size TEXT NOT NULL,
   BrandNote TEXT,
   MeasuredDate TEXT,
+  Measurement TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5879,6 +6337,8 @@ CREATE TABLE IF NOT EXISTS PoliticalParties (
   Color TEXT,
   DissolvedYear INTEGER,
   PlatformURL TEXT,
+  Phone TEXT,
+  WebsiteURL TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5891,6 +6351,7 @@ CREATE TABLE IF NOT EXISTS PracticeSessions (
   Skill TEXT NOT NULL,
   Minutes INTEGER NOT NULL,
   Notes TEXT,
+  Rating INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5906,11 +6367,14 @@ CREATE TABLE IF NOT EXISTS Pregnancies (
   BirthPlaceEstablishmentID INTEGER REFERENCES Establishments (ID) ON DELETE SET NULL,
   BirthPlaceName TEXT,
   Notes TEXT,
+  ConceptionDate TEXT,
+  BirthPlan TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (DueDate GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (DueDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (ConceptionDate IS NULL OR ConceptionDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS PropertyListings (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5923,6 +6387,15 @@ CREATE TABLE IF NOT EXISTS PropertyListings (
   ListingURL TEXT NOT NULL,
   Status TEXT DEFAULT 'Active',
   PetsAllowed INTEGER,
+  AddressText TEXT,
+  Bedrooms REAL,
+  Bathrooms REAL,
+  SquareFeet INTEGER,
+  HOAFee REAL,
+  TourAt INTEGER,
+  AgentName TEXT,
+  AgentPhone TEXT,
+  Rating INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5942,10 +6415,13 @@ CREATE TABLE IF NOT EXISTS SavedRoutes (
   ToName TEXT,
   Modes TEXT,
   Minutes INTEGER,
+  Notes TEXT,
+  DepartTime TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (DepartTime IS NULL OR DepartTime GLOB '[0-2][0-9]:[0-5][0-9]')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS ScamChecks (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5955,6 +6431,10 @@ CREATE TABLE IF NOT EXISTS ScamChecks (
   Summary TEXT NOT NULL,
   WarningSigns TEXT,
   Verdict TEXT,
+  SenderName TEXT,
+  SenderContact TEXT,
+  AmountLost REAL,
+  ReportedTo TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5970,6 +6450,8 @@ CREATE TABLE IF NOT EXISTS ScreenTime (
   Hours REAL NOT NULL,
   TopApp TEXT,
   TargetHours REAL,
+  Device TEXT,
+  Pickups INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5994,6 +6476,10 @@ CREATE TABLE IF NOT EXISTS ServiceSubscriptions (
   SpeedPaidMbps REAL,
   SpeedMeasuredMbps REAL,
   CancelURL TEXT,
+  ProviderPhone TEXT,
+  ContractEndDate TEXT,
+  DataCapGB INTEGER,
+  EquipmentFee REAL,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -6003,7 +6489,8 @@ CREATE TABLE IF NOT EXISTS ServiceSubscriptions (
   CHECK (RenewalDate IS NULL OR RenewalDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (BillingFrequency IS NULL OR BillingFrequency IN ('One-time', 'Monthly', 'Annually')),
-  CHECK (IsAutoRenew IS NULL OR IsAutoRenew IN (0, 1))
+  CHECK (IsAutoRenew IS NULL OR IsAutoRenew IN (0, 1)),
+  CHECK (ContractEndDate IS NULL OR ContractEndDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS SmartDevices (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6018,11 +6505,15 @@ CREATE TABLE IF NOT EXISTS SmartDevices (
   MACAddress TEXT,
   FirmwareVersion TEXT,
   Notes TEXT,
+  ModelNumber TEXT,
+  InstalledDate TEXT,
+  AppName TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (DeviceType IS NULL OR DeviceType IN ('Thermostat', 'Camera', 'Doorbell', 'Lock', 'Light', 'Plug', 'Switch', 'Sensor', 'Speaker', 'Hub', 'TV', 'Appliance', 'Other'))
+  CHECK (DeviceType IS NULL OR DeviceType IN ('Thermostat', 'Camera', 'Doorbell', 'Lock', 'Light', 'Plug', 'Switch', 'Sensor', 'Speaker', 'Hub', 'TV', 'Appliance', 'Other')),
+  CHECK (InstalledDate IS NULL OR InstalledDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS SupplyStash (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6033,11 +6524,17 @@ CREATE TABLE IF NOT EXISTS SupplyStash (
   Unit TEXT,
   Color TEXT,
   StorageLocation TEXT,
+  Brand TEXT,
+  YarnWeight TEXT,
+  Fiber TEXT,
+  DyeLot TEXT,
+  Cost REAL,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (SupplyType IS NULL OR SupplyType IN ('Yarn', 'Fabric', 'Wood', 'Filament', 'Paint', 'Beads', 'Hardware', 'Other'))
+  CHECK (SupplyType IS NULL OR SupplyType IN ('Yarn', 'Fabric', 'Wood', 'Filament', 'Paint', 'Beads', 'Hardware', 'Other')),
+  CHECK (YarnWeight IS NULL OR YarnWeight IN ('Lace', 'Fingering', 'Sport', 'DK', 'Worsted', 'Aran', 'Bulky', 'Super bulky', 'Not yarn'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS TransactionItems (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6051,6 +6548,10 @@ CREATE TABLE IF NOT EXISTS TransactionItems (
   WarrantyEndDate TEXT,
   ReceiptURL TEXT,
   ReturnStatus TEXT,
+  StoreName TEXT,
+  Amount REAL,
+  ReturnReason TEXT,
+  TrackingNumber TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -6069,13 +6570,18 @@ CREATE TABLE IF NOT EXISTS TransitPasses (
   CurrencyCode TEXT,
   RenewalDate TEXT,
   CardLastFour TEXT,
+  HasAutoReload INTEGER,
+  Fare REAL,
+  IsReducedFare INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (PassType IS NULL OR PassType IN ('Transit', 'Bike share', 'Toll tag', 'Parking permit', 'Rideshare', 'Other')),
   CHECK (RenewalDate IS NULL OR RenewalDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (CardLastFour IS NULL OR length(CardLastFour) <= 4)
+  CHECK (CardLastFour IS NULL OR length(CardLastFour) <= 4),
+  CHECK (HasAutoReload IS NULL OR HasAutoReload IN (0, 1)),
+  CHECK (IsReducedFare IS NULL OR IsReducedFare IN (0, 1))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS TravelDocuments (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6088,6 +6594,7 @@ CREATE TABLE IF NOT EXISTS TravelDocuments (
   ExpirationDate TEXT,
   TripID INTEGER REFERENCES Trips (ID) ON DELETE SET NULL,
   Notes TEXT,
+  Category TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -6107,6 +6614,9 @@ CREATE TABLE IF NOT EXISTS VAClaims (
   Status TEXT NOT NULL,
   FiledDate TEXT,
   DecisionDate TEXT,
+  ClaimNumberLastFour TEXT,
+  RepresentativeOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  NextStep TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -6114,7 +6624,8 @@ CREATE TABLE IF NOT EXISTS VAClaims (
   CHECK (ClaimType IN ('Disability', 'Education (GI Bill)', 'Home loan', 'Health care', 'Pension', 'Other')),
   CHECK (Status IN ('Gathering', 'Filed', 'Under review', 'Decision', 'Appeal')),
   CHECK (FiledDate IS NULL OR FiledDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (DecisionDate IS NULL OR DecisionDate GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (DecisionDate IS NULL OR DecisionDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (ClaimNumberLastFour IS NULL OR length(ClaimNumberLastFour) <= 4)
 ) STRICT;
 CREATE TABLE IF NOT EXISTS VisionPrescriptions (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6127,13 +6638,23 @@ CREATE TABLE IF NOT EXISTS VisionPrescriptions (
   LeftEye TEXT,
   PupillaryDistanceMm REAL,
   ExpirationDate TEXT,
+  RightSphere REAL,
+  RightCylinder REAL,
+  RightAxis INTEGER,
+  LeftSphere REAL,
+  LeftCylinder REAL,
+  LeftAxis INTEGER,
+  AddPower REAL,
+  IssuedDate TEXT,
+  ContactBrand TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (PrescriptionType IN ('Glasses', 'Contacts')),
   CHECK (ExamDate IS NULL OR ExamDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (ExpirationDate IS NULL OR ExpirationDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (IssuedDate IS NULL OR IssuedDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS VolunteerOpportunities (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6156,11 +6677,19 @@ CREATE TABLE IF NOT EXISTS VolunteerShifts (
   VolunteerOpportunityID INTEGER REFERENCES VolunteerOpportunities (ID) ON DELETE SET NULL,
   Status TEXT DEFAULT 'Signed Up',
   Hours REAL,
+  ShiftDate TEXT,
+  StartTime TEXT,
+  EndTime TEXT,
+  Role TEXT,
+  MilesDriven REAL,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (Status IS NULL OR Status IN ('Signed Up', 'Attended', 'No-show', 'Cancelled'))
+  CHECK (Status IS NULL OR Status IN ('Signed Up', 'Attended', 'No-show', 'Cancelled')),
+  CHECK (ShiftDate IS NULL OR ShiftDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  CHECK (StartTime IS NULL OR StartTime GLOB '[0-2][0-9]:[0-5][0-9]'),
+  CHECK (EndTime IS NULL OR EndTime GLOB '[0-2][0-9]:[0-5][0-9]')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS WorkBenefits (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6173,11 +6702,18 @@ CREATE TABLE IF NOT EXISTS WorkBenefits (
   EmployerValuePerYear REAL,
   CurrencyCode TEXT,
   Notes TEXT,
+  ProviderName TEXT,
+  CoverageLevel TEXT,
+  CostPeriod TEXT,
+  EnrollByDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (BenefitType IS NULL OR BenefitType IN ('Health', 'Dental', 'Vision', 'Retirement', 'HSA', 'FSA', 'Life', 'Disability', 'Tuition', 'EAP', 'Commuter', 'Other'))
+  CHECK (BenefitType IS NULL OR BenefitType IN ('Health', 'Dental', 'Vision', 'Retirement', 'HSA', 'FSA', 'Life', 'Disability', 'Tuition', 'EAP', 'Commuter', 'Other')),
+  CHECK (CoverageLevel IS NULL OR CoverageLevel IN ('Just me', 'Me and spouse', 'Me and children', 'Family')),
+  CHECK (CostPeriod IS NULL OR CostPeriod IN ('Per paycheck', 'Monthly', 'Yearly')),
+  CHECK (EnrollByDate IS NULL OR EnrollByDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS WorkReviews (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6191,6 +6727,9 @@ CREATE TABLE IF NOT EXISTS WorkReviews (
   CurrencyCode TEXT,
   Feedback TEXT,
   Goals TEXT,
+  ReviewerPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  ReviewPeriod TEXT,
+  Strengths TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -6208,6 +6747,8 @@ CREATE TABLE IF NOT EXISTS WorkTimeOff (
   Hours REAL,
   Status TEXT DEFAULT 'Planned',
   BalanceAfterHours REAL,
+  Notes TEXT,
+  ApprovedByPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -6218,4 +6759,4 @@ CREATE TABLE IF NOT EXISTS WorkTimeOff (
   CHECK (Status IS NULL OR Status IN ('Planned', 'Requested', 'Approved', 'Taken', 'Denied'))
 ) STRICT;
 -- END spec tables
-PRAGMA user_version = 50;
+PRAGMA user_version = 51;

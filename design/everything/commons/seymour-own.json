@@ -1,13 +1,21 @@
 {
-  "commons": "1.28.0",
+  "commons": "1.30.0",
   "kindFixes": [
     "VAClaims.RatingPercent: pct -> INTEGER",
     "Habits.TargetPerPeriod: num -> INTEGER"
   ],
   "ownCols": [
     "Attachments.PersonID",
+    "InventoryItems.QuantityOnHand",
+    "InventoryItems.SupplierOrganizationID",
+    "InventoryItems.StorageLocation",
+    "ItemSales.Marketplace",
+    "BusinessRegistrations.StatePlaceName",
     "PersonOccupations.JobTitleID",
     "Events.ElectionID",
+    "PersonEstablishments.Phone",
+    "PersonEstablishments.Hours",
+    "EstateDocuments.StatePlaceName",
     "DNATests.Name"
   ],
   "ownOptions": [],

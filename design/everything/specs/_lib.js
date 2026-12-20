@@ -39,4 +39,7 @@
   // came out thin. Uses final group.module ids; framework.js applies it after every move.
   SEY.deepen = (list) => { (SEY.pendingDeep || (SEY.pendingDeep = [])).push(...list); };
   SEY.coverage = (list) => { SEY.cover = list; };  // the whole-of-life checklist (coverage.js)
+  // Forms pass (forms.js): fields the app's own hand-built forms add, by app module and tab ("garden.gardens"),
+  // each with the app table it keeps them in. The script adds the columns the table lacks and the words.
+  SEY.handForms = (list) => { (SEY.pendingHand || (SEY.pendingHand = [])).push(...list); };
 })(typeof window !== 'undefined' ? window : globalThis);

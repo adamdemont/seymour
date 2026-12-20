@@ -24,6 +24,17 @@ const NUTRIENTS = ['Calories', 'Total fat', 'Saturated fat', 'Trans fat', 'Chole
 const GAMING_PLATFORMS = ['PC (Windows)', 'Mac', 'Linux', 'Steam Deck', 'PlayStation 5', 'PlayStation 4', 'Xbox Series X|S', 'Xbox One', 'Nintendo Switch 2', 'Nintendo Switch', 'Meta Quest', 'iPhone and iPad', 'Android', 'Board or tabletop', 'Other'];
 const SPORTS = ['Football', 'Basketball', 'Baseball', 'Softball', 'Soccer', 'Hockey', 'Volleyball', 'Tennis', 'Golf', 'Track and field', 'Cross country', 'Swimming', 'Wrestling', 'Lacrosse', 'Rugby', 'Cricket', 'Boxing',
   'Mixed martial arts', 'Auto racing', 'Cycling', 'Gymnastics', 'Figure skating', 'Skiing', 'Snowboarding', 'Bowling', 'Pickleball', 'Ultimate', 'Esports', 'Other'];
+/** Units people type beside a quantity (a grocery list, a recipe, a dose, a supply). */
+const MEASURE_UNITS = ['each', 'pack', 'box', 'bag', 'bottle', 'can', 'jar', 'carton', 'dozen', 'bunch', 'loaf', 'roll', 'pair', 'set', 'sheet', 'skein', 'yard', 'ft', 'in',
+  'lb', 'oz', 'fl oz', 'gal', 'qt', 'pt', 'cup', 'tbsp', 'tsp', 'g', 'kg', 'mg', 'mL', 'L', 'tablet', 'capsule', 'dose', 'drop', 'puff', 'unit', 'serving', 'slice', 'piece'];
+/** Color names people use for things (clothes, paint, a car, yarn). */
+const COLORS = ['Black', 'White', 'Gray', 'Silver', 'Charcoal', 'Navy', 'Blue', 'Light blue', 'Teal', 'Turquoise', 'Green', 'Olive', 'Sage', 'Mint', 'Yellow', 'Gold', 'Mustard',
+  'Orange', 'Coral', 'Red', 'Burgundy', 'Maroon', 'Pink', 'Magenta', 'Purple', 'Lavender', 'Brown', 'Tan', 'Beige', 'Cream', 'Ivory', 'Khaki', 'Bronze', 'Copper', 'Multicolor', 'Clear'];
+/** How people are related, the words a contact or family form uses. */
+const RELATIONSHIPS = ['Spouse', 'Partner', 'Parent', 'Child', 'Stepparent', 'Stepchild', 'Sibling', 'Half-sibling', 'Grandparent', 'Grandchild', 'Aunt or uncle', 'Niece or nephew', 'Cousin',
+  'In-law', 'Guardian', 'Ward', 'Godparent', 'Friend', 'Roommate', 'Neighbor', 'Coworker', 'Manager', 'Direct report', 'Mentor', 'Mentee', 'Client', 'Classmate', 'Teacher', 'Doctor', 'Caregiver', 'Ex-partner', 'Other'];
+/** US clothing sizes, letters first. */
+const SIZES = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', 'One size', 'Petite', 'Tall', 'Plus', '0', '2', '4', '6', '8', '10', '12', '14', '16', '18', '20', '22', '24'];
 const plain = (/** @type {string[]} */ xs) => xs.map((x) => /** @type {Choice} */ ([x, x]));
 
 /** @type {Record<string, () => Promise<readonly Choice[]>>} */
@@ -55,7 +66,29 @@ const LOADERS = {
   nutrients: async () => plain(NUTRIENTS),
   gamingPlatforms: async () => plain(GAMING_PLATFORMS),
   sports: async () => plain(SPORTS),
+  // Every IANA time zone this browser knows, its own name shown with the zone ("America/New_York: Eastern Time").
+  timeZones: async () => {
+    /** @type {string[]} */ let zones = [];
+    try { zones = /** @type {any} */ (Intl).supportedValuesOf('timeZone'); } catch { zones = []; }
+    if (!zones.includes('UTC')) zones = [...zones, 'UTC'];
+    return zones.map((z) => /** @type {Choice} */ ([z, zoneLabel(z)]));
+  },
+  measureUnits: async () => plain(MEASURE_UNITS),
+  colors: async () => plain(COLORS),
+  relationships: async () => plain(RELATIONSHIPS),
+  sizes: async () => plain(SIZES),
+  // Names looked up as you type (December 20, commons 1.31; app/form-smart.js SEARCHED): the name goes in the box, the rest shows beside it.
+  colleges: async () => ((await import('../../core/lists/colleges.json')).default).map((/** @type {string[]} */ [n, where]) => /** @type {Choice} */ ([n, where])),
+  banks: async () => ((await import('../../core/lists/banks.json')).default).map((/** @type {string[]} */ [n, where]) => /** @type {Choice} */ ([n, where])),
+  medicationNames: async () => ((await import('../../core/lists/medicationNames.json')).default).map((/** @type {string[]} */ [, n]) => /** @type {Choice} */ ([n, ''])),
+  breeds: async () => ((await import('../../core/lists/breeds.json')).default).map((/** @type {string[]} */ [species, n]) => /** @type {Choice} */ ([n, species])),
 };
+
+/** "America/New_York: Eastern Time": the zone and its name in the reader's language. @param {string} z */
+function zoneLabel(z) {
+  const name = safe(() => new Intl.DateTimeFormat(undefined, { timeZone: z, timeZoneName: 'longGeneric' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value);
+  return name && name !== z ? `${z.replace(/_/g, ' ')}: ${name}` : z.replace(/_/g, ' ');
+}
 
 /** @template T @param {() => T} f @returns {T | null} */
 function safe(f) { try { return f(); } catch { return null; } }

@@ -4,6 +4,27 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Forms that know what they're asking (December 20, 2026)
+
+- **The fields an expert would ask for**: about 300 new fields across the modules, from a
+  lease's grace period, pet rent and renter's insurance to a pet's microchip, vet and weight,
+  a garden's sun and soil, a debt's servicer and a restaurant visit's party size.
+- **Laid out like a good paper form**: short answers (dates, amounts, counts) sit side by
+  side, long ones take the row, and longer forms group into Dates, Money and Where and how to
+  reach. Rarely needed fields fold under **More details**, which opens by itself when one is
+  filled in.
+- **Dropdowns and type-ahead filled in for you**: currencies, countries, states, languages
+  and time zones to pick from; units, colors and sizes suggested; and as you type, 5,600
+  colleges, 8,400 banks and credit unions, 11,000 medicine names and 1,000 dog and cat
+  breeds. Fields you fill often suggest what you wrote before.
+- **Help as you type**: money shows a $, counts show their unit (days, miles, minutes), phone
+  numbers and emails open the right keyboard on a phone, and a website typed as
+  "example.com" gets its https:// added. New rows start in US dollars, your time zone and
+  today's date where that's what you'd pick.
+- **Find my zone** in Garden now asks Seymour's own places data instead of an outside site,
+  so only Seymour sees the ZIP code you type.
+- Your library starts fresh with this update (format 51), as with earlier ones.
+
 ## Easier to find your way (December 20, 2026)
 
 - **Find anything** (top of the panel, the search button on a phone, or Ctrl+K): type a few
