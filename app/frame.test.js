@@ -14597,6 +14597,48 @@ test('In-depth tools (December 19): the growth chart gives WHO percentiles under
   assert.deepEqual(errors, []);
 });
 
+test('In-depth tools (December 19): Files keeps photographed pages as one PDF and chosen files as they are, opens them, and exports them all in a zip', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/files');
+  await page.locator('.fr-spectools__btn', { hasText: 'Scan or add files' }).click();
+  const sc = page.getByRole('dialog', { name: 'Scan or add files' });
+  // A tiny JPEG page (a 2 x 2 white picture) and a text file.
+  const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAACAAIBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==', 'base64');
+  await sc.locator('input[type=file][capture]').setInputFiles([{ name: 'page1.jpg', mimeType: 'image/jpeg', buffer: jpeg }, { name: 'page2.jpg', mimeType: 'image/jpeg', buffer: jpeg }]);
+  await sc.getByText('2 pages to make into a PDF').waitFor();
+  await sc.getByLabel('Name').fill('Sample lease');
+  await sc.getByLabel('Kind').selectOption({ label: 'Contract' });
+  await sc.getByRole('button', { name: 'Keep it in Seymour' }).click();
+  await page.getByText('Kept 1 file in Files.').waitFor();
+  await page.locator('.fr-spectools__btn', { hasText: 'Scan or add files' }).click();
+  await sc.locator('input[type=file]:not([capture])').setInputFiles([{ name: 'warranty.txt', mimeType: 'text/plain', buffer: Buffer.from('Sample warranty: 2 years.') }]);
+  await sc.getByRole('button', { name: 'Keep it in Seymour' }).click();
+  await page.getByText('Kept 1 file in Files.').waitFor();
+  // The lease is a real PDF of two pages, kept with its size and checksum, and opens from its card.
+  const rows = /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('spec.files.vault')));
+  const lease = rows.find((r) => r.FileName === 'Sample lease.pdf');
+  assert.equal(lease?.MediaType, 'application/pdf');
+  assert.equal(lease?.DocumentType, 'Contract');
+  assert.match(String(lease?.Checksum), /^[0-9a-f]{64}$/);
+  const bytes = await page.evaluate(async (sum) => { const r = await (await caches.open('seymour-files')).match(`/files/${sum}`); return r ? [...new Uint8Array(await r.arrayBuffer())].length : 0; }, lease.Checksum);
+  assert.equal(bytes, lease.SizeBytes);
+  const card = page.locator('li', { hasText: 'Sample lease.pdf' }).filter({ has: page.getByRole('button', { name: 'Open', exact: true }) }).last();
+  const [tab] = await Promise.all([context.waitForEvent('page'), card.getByRole('button', { name: 'Open', exact: true }).click()]);
+  await tab.waitForURL(/^blob:/);
+  await tab.close();
+  // Export everything: one zip, a folder for each kind, and index.csv.
+  await page.locator('.fr-spectools__btn', { hasText: 'Export everything' }).click();
+  const ex = page.getByRole('dialog', { name: 'Export everything' });
+  const [file] = await Promise.all([page.waitForEvent('download'), ex.getByRole('button', { name: 'Make the zip' }).click()]);
+  const zip = readZip(new Uint8Array(readFileSync(/** @type {string} */ (await file.path()))));
+  const names = zip.map((f) => f.name).sort();
+  assert.deepEqual(names, ['Contract/Sample lease.pdf', 'Other/warranty.txt', 'index.csv']);
+  const pdf = await zip.find((f) => f.name.endsWith('.pdf'))?.bytes();
+  assert.match(new TextDecoder('latin1').decode(pdf), /^%PDF-1\.4[\s\S]*\/Count 2[\s\S]*%%EOF\s*$/);
+  assert.match(await /** @type {any} */ (zip.find((f) => f.name === 'index.csv')).text(), /Contract\/Sample lease\.pdf,Sample lease\.pdf,Contract/);
+  await ex.getByText('Done: the zip is in your downloads.').waitFor();
+  assert.deepEqual(errors, []);
+});
+
 test('In-depth tools (December 19): on-device tools point out contract clauses, compare listings by the month and sum up a year', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/contracts');
   const base = page.url().replace(/\/contracts.*$/, '');
