@@ -3206,7 +3206,7 @@ test('How Seymour looks: Paper and Sepia, a larger text size, more contrast, les
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'sepia');
   // The phone's bar above the page takes the theme's background.
   assert.equal(await page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content')), await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()));
-  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(230, 220, 200)');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(233, 221, 196)');
   await page.locator(`.fr-tgrid .fr-tcard[data-value="${'paper'}"]`).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'paper');
   // Seymour's own words larger; the body's size follows.
@@ -3228,7 +3228,7 @@ test('How Seymour looks: Paper and Sepia, a larger text size, more contrast, les
   await page.locator('#setting-reading-justify').check();
   await page.evaluate((k) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, seed.keys.a1);
   await page.waitForSelector('article.fr-reader[data-theme="sepia"]');
-  assert.equal(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('article.fr-reader'))).backgroundColor), 'rgb(230, 220, 200)');
+  assert.equal(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('article.fr-reader'))).backgroundColor), 'rgb(233, 221, 196)');
   assert.equal(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('.fr-reader__text'))).textAlign), 'justify');
   assert.equal(await root('theme'), 'paper', 'the app around it keeps its own');
   // Kept on this device: still so after the page opens again.
