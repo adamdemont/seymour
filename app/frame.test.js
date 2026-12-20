@@ -9595,6 +9595,10 @@ test('Search: as you type, grouped by section with words marked, your things as 
   const task = store.addTask({ title: 'Buy a nebula filter', now: NOW });
   await lib('change', [...seed.changes, ...show.changes, ep.change, old.change, ...task.changes, ...store.favorite(seed.keys.a1, NOW)]);
   await lib('change', [{ o: 'set', t: 'Posts', k: ep.key, v: { 'PostBodies.Transcript': '0|Ana|Welcome back\n12.4|Ana|tonight the ring nebula is high in the south' } }]);
+  // Things you could follow look up a YouTube channel by name 0.9 s after typing stops; the relay answers a name with
+  // no channel 404, which the browser logs. Whether a lookup starts before a step moves on is timing (found
+  // December 20), and isn't what this test is about: here no name is a channel, answered quietly.
+  await page.route('**/api/svc/youtube/channel?*', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
   // The / key goes to Search, its box ready.
   await page.keyboard.press('/');
   await page.waitForSelector('.fr-bigsearch input:focus');
