@@ -2633,6 +2633,8 @@ input.fr-input:not([type="checkbox"], [type="radio"], [type="range"], [type="col
 .fr-affix { display: flex; align-items: stretch; min-width: 0; }
 .fr-affix > .fr-input { flex: 1 1 auto; min-width: 0; }
 .fr-affix__pre, .fr-affix__post { display: inline-flex; align-items: center; padding: 0 10px; border: 1px solid var(--rule-strong); background: var(--surface-2); color: var(--muted); font-size: 0.92em; white-space: nowrap; }
+/* The sign or unit is drawn, not written, so a label's words stay just the label's. */
+.fr-affix__pre::before, .fr-affix__post::before { content: attr(data-text); }
 .fr-affix__pre { border-right: 0; border-radius: calc(var(--radius-md) + 2px) 0 0 calc(var(--radius-md) + 2px); }
 .fr-affix__post { border-left: 0; border-radius: 0 calc(var(--radius-md) + 2px) calc(var(--radius-md) + 2px) 0; }
 .fr-affix > .fr-affix__pre + .fr-input { border-top-left-radius: 0; border-bottom-left-radius: 0; }

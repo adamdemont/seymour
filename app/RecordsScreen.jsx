@@ -780,7 +780,7 @@ function RecordField({ m, f, spec, value, bad, picks, onChange, smart, lists, ro
     input = (
       <>
         {smart?.prefix || smart?.suffix
-          ? <span class="fr-affix">{smart.prefix && <span class="fr-affix__pre" aria-hidden="true">{smart.prefix}</span>}{box}{smart.suffix && <span class="fr-affix__post" aria-hidden="true">{smart.suffix}</span>}</span>
+          ? <span class="fr-affix">{smart.prefix && <span class="fr-affix__pre" aria-hidden="true" data-text={smart.prefix} />}{box}{smart.suffix && <span class="fr-affix__post" aria-hidden="true" data-text={smart.suffix} />}</span>
           : box}
         {sug && <datalist id={sug}>{words.map((w) => <option key={w} value={w} />)}</datalist>}
       </>
