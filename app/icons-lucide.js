@@ -46,6 +46,7 @@
 
 /** Seymour's name: the icon's elements (tag and attributes), drawn on a 24-unit grid. */
 export const LUCIDE = /** @type {Record<string, [string, Record<string, string>][]>} */ ({
+  "bike": [["path", {"d":"M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17"}], ["circle", {"cx":"16","cy":"5","r":"1","fill":"currentColor"}], ["circle", {"cx":"18.5","cy":"17.5","r":"3.5"}], ["circle", {"cx":"5.5","cy":"17.5","r":"3.5"}]],
   "edit": [["path", {"d":"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"}], ["path", {"d":"m15 5 4 4"}]],
   "undo": [["path", {"d":"M9 14 4 9l5-5"}], ["path", {"d":"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"}]],
   "restart": [["path", {"d":"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"}], ["path", {"d":"M3 3v5h5"}]],

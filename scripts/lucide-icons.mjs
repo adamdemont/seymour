@@ -16,7 +16,7 @@ import { SPEC_MODULES } from '../app/spec/index.js';
 /** Seymour's name for each icon: Lucide's name. */
 const NAMED = /** @type {Record<string, string>} */ ({
   // Actions
-  edit: 'pencil', undo: 'undo-2', restart: 'rotate-ccw', refresh: 'refresh-cw', cancel: 'circle-x', stop: 'ban', done: 'circle-check',
+  bike: 'person-cycling', edit: 'pencil', undo: 'undo-2', restart: 'rotate-ccw', refresh: 'refresh-cw', cancel: 'circle-x', stop: 'ban', done: 'circle-check',
   save: 'save', copy: 'copy', share: 'share-2', download: 'download', upload: 'upload', archive: 'archive', move: 'grip-vertical',
   sort: 'arrow-up-down', sliders: 'sliders-horizontal', minus: 'minus', info: 'info', question: 'circle-question-mark', alert: 'triangle-exclamation-point',
   // Views

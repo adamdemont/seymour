@@ -25,7 +25,7 @@ test('a keyed service says it isn\'t set up until its key is added, and /api/con
   assert.equal((await r.json()).error, 'not_set_up');
   assert.deepEqual(seen, []);
   const config = await (await worker.fetch(new Request(`${O}/api/config`), { ...base, NPS_API_KEY: 'x' }, { waitUntil() {} })).json();
-  assert.deepEqual(config.open, { movers: { ready: false }, solar: { ready: false }, fires: { ready: false }, parks: { ready: true }, kev: { ready: true }, flood: { ready: true }, water: { ready: true }, area: { ready: false }, rent: { ready: false } });
+  assert.deepEqual(config.open, { movers: { ready: false }, solar: { ready: false }, fires: { ready: false }, parks: { ready: true }, kev: { ready: true }, flood: { ready: true }, water: { ready: true }, area: { ready: false }, rent: { ready: false }, bikes: { ready: true } });
   assert.doesNotMatch(JSON.stringify(config), /np-key|"x"/);
 });
 
