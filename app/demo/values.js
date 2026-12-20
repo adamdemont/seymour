@@ -134,7 +134,7 @@ export function demoValue(table, col, f, i, { today, choices, checks }) {
       else if (/Country/.test(col)) s = 'US';
       else if (/Currency/.test(col)) s = 'USD';
       else if (/Language/.test(col)) s = 'en';
-      else if (/Color|Colour/.test(col)) s = pick(['Midnight black', 'Twilight purple', 'Silver screen gray'], i);
+      else if (/Color/.test(col)) s = pick(['Midnight black', 'Twilight purple', 'Silver screen gray'], i);
       else if (/Unit$/.test(col)) s = pick(['each', 'box', 'pack'], i);
       else if (/Code|Number|ID$|Id$|SKU|UPC|Serial|Reference|Receipt|Confirmation|Model|Version/.test(col)) s = `TZ-${1959 + i * 26}`;
       else if (/Note|Reason|Description|Summary|About|Details|Comment|Why|What|Step|Plan|Tip|Lesson|Feedback|Goal|Result|Outcome|Symptom|Task/.test(col)) s = pick(LINES, i);
