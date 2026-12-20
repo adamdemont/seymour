@@ -33,6 +33,7 @@ this one.
 | School subjects | `core/subjects.json` | commons Subjects (CIP, NCES) |
 | Topic words | `core/topic-words.json` | commons topics (IPTC CC BY 4.0, IAB CC BY 3.0) |
 | Countries, languages, currencies, units, job titles, genres | `core/lists/*.json` | commons standard lists (ISO, CLDR, SOC 2018) |
+| Bike-share and scooter systems (Bikes near me) | `core/lists/gbfs.js` | The Mobility Database catalog (`files.mobilitydatabase.org/feeds_v2.csv`): active US systems whose GBFS feed is CC BY 4.0. Systems under their own data agreements (Bird, Lime, Bolt) stay out until their terms are read |
 
 ## Lists you gather yourself
 

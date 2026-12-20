@@ -27,6 +27,8 @@ export const LISTS = [
   { id: 'topics', script: 'scripts/topic-words.mjs', files: ['core/topic-words.json'], source: 'commons topic lists (IPTC Media Topics CC BY 4.0, IAB Content Taxonomy CC BY 3.0)' },
   { id: 'standard', script: 'scripts/standard-lists.mjs', files: ['core/lists/countries.json', 'core/lists/languages.json', 'core/lists/currencies.json', 'core/lists/units.json', 'core/lists/jobTitles.json', 'core/lists/genres.json'],
     source: 'commons standard lists (ISO 3166, ISO 639, ISO 4217, CLDR units, SOC 2018 job titles, genres)' },
+  // Not from commons: the Mobility Database's catalog of open bike-share feeds (downloaded; the commons path is ignored).
+  { id: 'bikeshare', script: 'scripts/gbfs-systems.mjs', files: ['core/lists/gbfs.js'], source: 'Mobility Database catalog (files.mobilitydatabase.org): US bike-share and scooter systems with CC BY 4.0 GBFS feeds' },
 ];
 
 if (import.meta.url === `file://${process.argv[1]}`) {

@@ -14471,6 +14471,30 @@ test('In-depth tools (December 19): public records check the water serving a pla
   assert.deepEqual(errors, []);
 });
 
+test('In-depth tools (December 19): bikes near a place come from the bike-share systems around it, sending only a rounded point', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/transit');
+  const asked = /** @type {string[]} */ ([]);
+  await page.route('**/api/svc/bikes?**', (r) => { asked.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ systems: [
+    { name: 'Sample Bike Share', city: 'Sampleton', ok: true, stations: [
+      { name: 'Main St & 1st Ave', miles: 0.1, bikes: 4, ebikes: 1, docks: 9, renting: true },
+      { name: 'Park Pl', miles: 0.4, bikes: 0, ebikes: null, docks: 12, renting: true },
+    ], free: null },
+    { name: 'Sample Scooters', city: 'Sampleton', ok: true, stations: [], free: { count: 3, nearest: 0.05 } },
+  ], credit: 'GBFS' }) }); });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'SavedPlaces', k: 'place:work', v: { Name: 'Work', Latitude: 40.75234, Longitude: -73.99876, CreatedAt: Date.now() } },
+  ]);
+  await page.locator('.fr-spectools__btn', { hasText: 'Bikes near me' }).click();
+  const bk = page.getByRole('dialog', { name: 'Bikes near me' });
+  await bk.getByRole('button', { name: 'Find bikes' }).click();
+  await bk.getByRole('heading', { name: 'Sample Bike Share (Sampleton)' }).waitFor();
+  await bk.getByText('4 bikes, 1 electric, 9 open docks').waitFor();
+  await bk.getByText('Park Pl (0.4 mi)').waitFor();
+  await bk.getByText('3 within a quarter mile, nearest 0.1 mi').waitFor();
+  assert.match(asked[0], /\/api\/svc\/bikes\?lat=40\.752&lon=-73\.999&at=\d+$/);
+  assert.deepEqual(errors, []);
+});
+
 test('In-depth tools (December 19): on-device tools point out contract clauses, compare listings by the month and sum up a year', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/contracts');
   const base = page.url().replace(/\/contracts.*$/, '');
