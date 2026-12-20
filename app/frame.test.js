@@ -3787,7 +3787,12 @@ test('Jobs (December 16): an application by hand, moved along with Undo; a compa
   assert.equal(await interview.getByRole('link', { name: 'Join' }).getAttribute('rel'), 'noopener noreferrer');
   await interview.getByRole('button', { name: 'It’s done' }).click();
   await interview.getByRole('button', { name: 'Thank-you sent' }).click();
-  await interview.filter({ hasText: /thank-you sent/i }).waitFor();
+  // With its thank-you sent, a finished interview leaves Coming up for Past (its button's own words
+  // once matched here for a moment, before the card moved).
+  await page.getByText('Noted the thank-you.').waitFor();
+  await page.locator('.fr-records__chips').getByRole('button', { name: /^Past/ }).click();
+  await interview.filter({ hasText: /thank-you sent \S/i }).waitFor();
+  assert.equal(await interview.getByRole('button', { name: 'Thank-you sent' }).count(), 0);
   const people = await lib('people.names');
   assert.deepEqual(people.map((/** @type {any} */ p) => p.name).sort(), ['Dana Reyes', 'Sam Okafor']);
   const [iv] = await lib('jobs.interviews');
