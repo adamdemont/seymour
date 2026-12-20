@@ -217,6 +217,14 @@
     for (const r of x.rules || []) g.rules.push(r);
     for (const [tid, cols] of Object.entries(x.cols || {})) { const t = mod.tabs.find((y) => y.id === tid); if (!t) throw new Error('framework: deepen tab ' + x.to + '.' + tid); for (const c of cols) { const had = t.cols.findIndex((y) => y[0] === c[0]); if (had >= 0) { if (c[3]) t.cols[had][3] = c[3]; } else t.cols.push(c); } }
     for (const l of x.links || []) (mod.links || (mod.links = [])).push(l);
+    // Forms pass (forms.js): columns a tab's form no longer shows (a better-shaped column replaced it), and
+    // the columns its form starts with, in that order (who the landlord is before the due day).
+    for (const [tid, names] of Object.entries(x.drop || {})) { const t = mod.tabs.find((y) => y.id === tid); if (!t) throw new Error('framework: drop tab ' + x.to + '.' + tid); t.cols = t.cols.filter((c) => !names.includes(c[0])); }
+    for (const [tid, names] of Object.entries(x.first || {})) {
+      const t = mod.tabs.find((y) => y.id === tid); if (!t) throw new Error('framework: first tab ' + x.to + '.' + tid);
+      const lead = names.map((n) => t.cols.find((c) => c[0] === n)); if (lead.some((c) => !c)) throw new Error('framework: first ' + x.to + '.' + tid + ': ' + names.join(','));
+      t.cols = lead.concat(t.cols.filter((c) => !names.includes(c[0])));
+    }
   }
   for (const [from, to, how] of SEY.pendingLinks || []) { const [g, m] = from.split('.'); const mod = M(g, m); if (!mod) throw new Error('framework: link from ' + from); (mod.links || (mod.links = [])).push({ to, how }); }
   // F-07: sensitive modules (off by default, own lock); device = never leaves the device by default.

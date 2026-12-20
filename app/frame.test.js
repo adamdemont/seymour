@@ -13821,7 +13821,7 @@ for (const M of DESIGN_MODULES) test(`In-depth modules (December 19): ${M.key}, 
       else if (type === 'datetime-local') await el.fill('2026-12-01T10:00');
       else if (type === 'time') await el.fill('10:00');
       else if (type === 'number') await el.fill('3');
-      else if (type === 'url') await el.fill('https://example.com/walk');
+      else if (type === 'url' || mode === 'url') await el.fill('https://example.com/walk');
       else if (mode === 'decimal') await el.fill('12.50');
       else if (mode === 'numeric') await el.fill('2026');
       else {

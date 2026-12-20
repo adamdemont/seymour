@@ -926,62 +926,62 @@ Some tabs of the design keep their rows in a table the app already had (`APP_TAB
 in db/v2/schema.sql, never required); a tab that shares the table with other tabs sets RowTab, or a value such
 as AccountType, on the rows it adds and shows only those.
 
-- `business.invoices.expenses`: `Transactions`, rows with RowTab business.invoices.expenses, Status Pending; adds `ScheduleCLine`.
-- `business.operations.insurance`: `InsurancePolicies`, rows with RowTab business.operations.insurance, Status Active.
+- `business.invoices.expenses`: `Transactions`, rows with RowTab business.invoices.expenses, Status Pending; adds `ScheduleCLine`, `Category`, `PaymentMethod`, `BusinessPercent`.
+- `business.operations.insurance`: `InsurancePolicies`, rows with RowTab business.operations.insurance, Status Active; adds `InsurerOrganizationID`, `PolicyLastFour`, `BillingFrequency`, `AgentPhone`.
 - `career.profile.certifications`: `PersonCertifications`, rows with RowTab career.profile.certifications; adds `CEHoursRequired`.
 - `career.profile.contact`: `People`, rows with RowTab career.profile.contact; adds `KnownBy`, `Pronouns`, `WebsiteURL`, `WorkAuthorization`, `ClearanceLevel`, `ClearanceStatus`, `VeteranPreference`, `FederalStatus`, `IsWillingToRelocate`, `EarliestStartDate`.
 - `career.profile.experience`: `PersonOrganizations`, every row; adds `PlaceName`, `JobTitleID`, `MilitaryBranch`, `MilitaryCode`, `HoursPerWeek`, `FederalSeries`, `FederalGrade`, `EndingPay`, `PayPeriod`, `MayContactSupervisor`.
 - `career.profile.licenses`: `PersonCertifications`, rows with RowTab career.profile.licenses; adds `JurisdictionPlaceKey`, `JurisdictionName`, `CEHoursRequired`, `RenewalFee`.
 - `career.profile.skills`: `PersonSkills`, every row; adds `LastUsedYear`.
-- `career.work.job`: `PersonOrganizations`, every row.
-- `career.work.oneonones`: `Notes`, rows with RowTab career.work.oneonones, Format Plain Text; adds `MeetingDate`.
+- `career.work.job`: `PersonOrganizations`, every row; adds `Department`, `EmployeeIDLastFour`, `HRPhone`.
+- `career.work.oneonones`: `Notes`, rows with RowTab career.work.oneonones, Format Plain Text; adds `MeetingDate`, `WithPersonID`, `ActionItems`, `NextMeetingDate`.
 - `career.work.wins`: `Achievements`, rows with RowTab career.work.wins.
-- `core.organizations.all`: `Organizations`, every row.
-- `family.caregiving.recipients`: `People`, rows with RowTab family.caregiving.recipients.
-- `family.parenting.activities`: `PersonEducation`, rows with RowTab family.parenting.activities; adds `GradeLevel`, `SupportPlan`, `TeacherPersonID`.
-- `family.parenting.checkups`: `Appointments`, rows with AppointmentType Checkup, RowTab family.parenting.checkups; adds `VisitAge`.
-- `family.parenting.kids`: `People`, rows with RowTab family.parenting.kids; adds `Birthdate`.
-- `finances.giving.charities`: `Organizations`, rows with OrganizationType Nonprofit.
-- `finances.retirement.pensions`: `IncomeSources`, rows with IncomeType Pension; adds `PayerOrganizationID`.
-- `finances.retirement.retirement`: `Accounts`, rows with AccountType Retirement; adds `RetirementPlanType`, `ContributionPercent`, `EmployerMatch`, `VestedDate`, `MonthlyBenefitEstimate`, `Beneficiaries`, `BeneficiariesCheckedDate`.
-- `finances.retirement.ssa`: `IncomeSources`, rows with IncomeType Benefits.
-- `government.benefits.papers`: `Tasks`, rows with RowTab government.benefits.papers.
-- `government.politics.policies`: `Interests`, rows with RowTab government.politics.policies; adds `ExplainerURL`, `CostEstimateURL`, `MyView`.
+- `core.organizations.all`: `Organizations`, every row; adds `Phone`, `Email`, `AddressText`, `AccountLastFour`, `CustomerSince`, `Notes`.
+- `family.caregiving.recipients`: `People`, rows with RowTab family.caregiving.recipients; adds `Birthdate`, `Allergies`, `Relationship`, `Phone`, `AddressText`, `LivingSituation`, `Conditions`, `Mobility`, `Diet`, `DecisionMakerPersonID`, `HasAdvanceDirective`, `EmergencyNotes`.
+- `family.parenting.activities`: `PersonEducation`, rows with RowTab family.parenting.activities; adds `GradeLevel`, `SupportPlan`, `TeacherPersonID`, `SchoolYear`, `Activity`, `Schedule`, `Cost`.
+- `family.parenting.checkups`: `Appointments`, rows with AppointmentType Checkup, RowTab family.parenting.checkups; adds `VisitAge`, `WeightLb`, `HeightInches`.
+- `family.parenting.kids`: `People`, rows with RowTab family.parenting.kids; adds `KnownBy`, `Pronouns`, `Birthdate`, `Allergies`, `MedicalNotes`, `BloodType`, `ShirtSize`, `ShoeSize`.
+- `finances.giving.charities`: `Organizations`, rows with OrganizationType Nonprofit; adds `EIN`, `Cause`.
+- `finances.retirement.pensions`: `IncomeSources`, rows with IncomeType Pension; adds `PayerOrganizationID`, `PensionType`, `SurvivorPercent`, `HasCOLA`, `Phone`.
+- `finances.retirement.retirement`: `Accounts`, rows with AccountType Retirement; adds `RetirementPlanType`, `ContributionPercent`, `EmployerMatch`, `VestedDate`, `MonthlyBenefitEstimate`, `Beneficiaries`, `BeneficiariesCheckedDate`, `Balance`, `BalanceDate`, `ContributionType`, `YearToDate`, `InvestedIn`, `ExpenseRatio`, `AccountLastFour`.
+- `finances.retirement.ssa`: `IncomeSources`, rows with IncomeType Benefits; adds `ClaimAge`, `AmountAt62`, `AmountAtFRA`, `AmountAt70`, `StatementDate`.
+- `government.benefits.papers`: `Tasks`, rows with RowTab government.benefits.papers; adds `PaperKind`, `SendTo`, `SentDate`, `SentHow`.
+- `government.politics.policies`: `Interests`, rows with RowTab government.politics.policies; adds `ExplainerURL`, `CostEstimateURL`, `MyView`, `Topic`.
 - `government.politics.rights`: `Rights`, every row; adds `PlaceKey`, `WhereToComplainURL`, `CheckedDate`.
-- `health.access.equipment`: `Belongings`, rows with RowTab health.access.equipment.
-- `health.access.requests`: `Tasks`, rows with RowTab health.access.requests; adds `RelatedOrganizationID`.
-- `health.medicines.conditions`: `MedicalConditions`, every row; adds `IsServiceConnected`.
+- `health.access.equipment`: `Belongings`, rows with RowTab health.access.equipment; adds `EquipmentKind`, `SupplierName`, `CoveredBy`, `ServiceDue`.
+- `health.access.requests`: `Tasks`, rows with RowTab health.access.requests; adds `SentDate`, `RelatedOrganizationID`.
+- `health.medicines.conditions`: `MedicalConditions`, every row; adds `IsServiceConnected`, `TreatingDoctorID`.
 - `health.medicines.doses`: `MedicationDoses`, every row.
-- `health.medicines.medicines`: `PersonMedications`, every row.
-- `health.medicines.vaccines`: `Vaccinations`, every row; adds `EstablishmentID`.
-- `health.recovery.meetings`: `CommunityGroups`, rows with GroupType Support Group.
-- `health.reproductive.contraception`: `PersonMedications`, rows with RowTab health.reproductive.contraception, Status Active.
-- `health.reproductive.screenings`: `Appointments`, rows with RowTab health.reproductive.screenings.
-- `health.vision.aids`: `Belongings`, rows with RowTab health.vision.aids.
-- `health.vision.exams`: `Appointments`, rows with RowTab health.vision.exams; adds `IsRxCopyReceived`.
-- `hobbies.creative.works`: `Works`, rows with RowTab hobbies.creative.works; adds `CreativeStatus`, `WordCount`, `FileURL`.
-- `hobbies.photography.gear`: `Belongings`, rows with RowTab hobbies.photography.gear.
-- `hobbies.photography.spots`: `SavedPlaces`, rows with RowTab hobbies.photography.spots; adds `PlaceName`, `BestTime`.
-- `home.belongings.items`: `Belongings`, every row; adds `RoomID`.
-- `home.homes.homes`: `Homes`, every row; adds `PlaceName`, `LandlordPersonID`.
-- `home.moving.movers`: `LocalServices`, rows with ServiceType Mover, RowTab home.moving.movers; adds `USDOTNumber`, `QuoteAmount`, `QuoteType`.
-- `home.upkeep.appliances`: `Appliances`, every row.
-- `home.upkeep.log`: `MaintenanceLogs`, every row.
-- `home.upkeep.upkeep`: `MaintenanceSchedules`, every row.
-- `home.wardrobe.closet`: `Belongings`, rows with Category Clothing; adds `ClothingType`, `Seasons`, `Color`, `Size`, `LastWornDate`.
+- `health.medicines.medicines`: `PersonMedications`, every row; adds `Strength`, `Form`, `Route`, `Reason`, `RxLastFour`, `Quantity`.
+- `health.medicines.vaccines`: `Vaccinations`, every row; adds `EstablishmentID`, `Manufacturer`, `Site`, `ProofURL`.
+- `health.recovery.meetings`: `CommunityGroups`, rows with GroupType Support Group; adds `Format`, `MeetingURL`, `Program`.
+- `health.reproductive.contraception`: `PersonMedications`, rows with RowTab health.reproductive.contraception, Status Active; adds `MethodKind`, `ReplaceBy`.
+- `health.reproductive.screenings`: `Appointments`, rows with RowTab health.reproductive.screenings; adds `Result`, `NextDue`.
+- `health.vision.aids`: `Belongings`, rows with RowTab health.vision.aids; adds `AidKind`, `StoreName`.
+- `health.vision.exams`: `Appointments`, rows with RowTab health.vision.exams; adds `IsRxCopyReceived`, `Copay`.
+- `hobbies.creative.works`: `Works`, rows with RowTab hobbies.creative.works; adds `CreativeStatus`, `WordCount`, `FileURL`, `Genre`, `StartedDate`, `TargetWordCount`, `Notes`.
+- `hobbies.photography.gear`: `Belongings`, rows with RowTab hobbies.photography.gear; adds `GearKind`.
+- `hobbies.photography.spots`: `SavedPlaces`, rows with RowTab hobbies.photography.spots; adds `PlaceName`, `BestTime`, `SpotKind`, `Notes`.
+- `home.belongings.items`: `Belongings`, every row; adds `StoreName`, `RoomID`, `Condition`.
+- `home.homes.homes`: `Homes`, every row; adds `PlaceName`, `LandlordPersonID`, `PurchasePrice`, `ParcelNumber`.
+- `home.moving.movers`: `LocalServices`, rows with ServiceType Mover, RowTab home.moving.movers; adds `USDOTNumber`, `QuoteAmount`, `QuoteType`, `MCNumber`, `Email`, `MoveDate`, `Deposit`, `InventoryURL`.
+- `home.upkeep.appliances`: `Appliances`, every row; adds `SerialLastFour`, `RoomID`, `PurchasePrice`, `WarrantyEndDate`, `ExpectedLifeYears`.
+- `home.upkeep.log`: `MaintenanceLogs`, every row; adds `Kind`, `WarrantyUntil`, `ReceiptURL`.
+- `home.upkeep.upkeep`: `MaintenanceSchedules`, every row; adds `Season`, `DoneBy`, `EstimatedCost`.
+- `home.wardrobe.closet`: `Belongings`, rows with Category Clothing; adds `ClothingType`, `Seasons`, `Color`, `Size`, `LastWornDate`, `Material`, `CareInstructions`, `Occasion`.
 - `legal.estate.digital`: `OnlineAccounts`, rows with Status Active; adds `LegacySetting`, `LegacyWish`, `LegacyPersonID`.
-- `nature.outdoors.gear`: `Belongings`, rows with RowTab nature.outdoors.gear.
-- `nature.outdoors.plans`: `Trips`, rows with RowTab nature.outdoors.plans, Status Planning; adds `EmergencyPersonID`.
+- `nature.outdoors.gear`: `Belongings`, rows with RowTab nature.outdoors.gear; adds `OutdoorGearKind`, `WeightOunces`.
+- `nature.outdoors.plans`: `Trips`, rows with RowTab nature.outdoors.plans, Status Planning; adds `EmergencyPersonID`, `TripKind`, `TrailheadName`, `ReturnBy`, `PermitNumber`.
 - `safety.alerts.settings`: `Watches`, every row.
-- `safety.neighborhood.checklist`: `Tasks`, rows with RowTab safety.neighborhood.checklist.
-- `safety.preparedness.alarms`: `Belongings`, rows with RowTab safety.preparedness.alarms; adds `RoomID`, `LastTestedDate`, `ManufacturedDate`.
-- `safety.preparedness.kits`: `PantryItems`, rows with RowTab safety.preparedness.kits; adds `KitName`.
+- `safety.neighborhood.checklist`: `Tasks`, rows with RowTab safety.neighborhood.checklist; adds `SafetyArea`.
+- `safety.preparedness.alarms`: `Belongings`, rows with RowTab safety.preparedness.alarms; adds `RoomID`, `LastTestedDate`, `ManufacturedDate`, `AlarmKind`, `BatteryChangedDate`.
+- `safety.preparedness.kits`: `PantryItems`, rows with RowTab safety.preparedness.kits; adds `KitName`, `Category`.
 - `safety.preparedness.prepare`: `PantryItems`, rows with RowTab safety.preparedness.prepare; adds `KeptAt`, `ForHazards`, `IsReady`.
 - `safety.scams.recovery`: `Tasks`, rows with RowTab safety.scams.recovery; adds `Reference`, `DoneDate`.
 - `social.dating.ideas`: `ListItems`, rows with RowTab social.dating.ideas; adds `PriceLevel`, `Source`.
-- `social.friends.circles`: `Contacts`, rows with Relationship Friend; adds `Circles`, `WhatsNew`.
-- `social.gatherings.timeline`: `Tasks`, rows with RowTab social.gatherings.timeline.
-- `technology.digitallife.social`: `OnlineAccounts`, rows with RowTab technology.digitallife.social; adds `PrivacyCheckedDate`.
-- `technology.security.accounts`: `OnlineAccounts`, every row.
+- `social.friends.circles`: `Contacts`, rows with Relationship Friend; adds `Circles`, `WhatsNew`, `HowWeMet`, `Birthday`, `Interests`.
+- `social.gatherings.timeline`: `Tasks`, rows with RowTab social.gatherings.timeline; adds `OwnerPersonID`.
+- `technology.digitallife.social`: `OnlineAccounts`, rows with RowTab technology.digitallife.social; adds `PrivacyCheckedDate`, `ProfileURL`, `Visibility`, `LastPostDate`.
+- `technology.security.accounts`: `OnlineAccounts`, every row; adds `AccountType`, `HasPasskey`, `RecoveryPhoneLastFour`.
 
 <!-- END spec tables -->

@@ -24,6 +24,8 @@ test('sections: dates, money, where, notes, and More details for currency, time 
   assert.equal(smartOf({ col: 'ReceiptURL' }, { type: 'url' }).section, 'more');
   assert.equal(smartOf({ col: 'Anything', more: true }, T()).section, 'more');
   assert.equal(smartOf({ col: 'Anything', section: 'money' }, T()).section, 'money');
+  // Never a field the form must have.
+  assert.equal(smartOf({ col: 'FileURL', more: true }, { type: 'url', required: true }).section, 'main');
 });
 
 test('lists and suggestions by what a column holds; never where the module gives its own', () => {

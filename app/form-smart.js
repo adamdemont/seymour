@@ -38,7 +38,7 @@ const PHONE = /(^|[a-z])(Phone|PhoneNumber|Mobile|Fax)$/;
 const EMAIL = /(^|[a-z])Email$/;
 const ZIP = /^(Zip|ZipCode|PostalCode|Zip5)$/;
 /** Columns about where something is, or how to reach it. */
-const REACH = /(^|[a-z])(Address|AddressText|Street|City|County|PlaceName|Location|LocationText|WebsiteURL|Website|URL|MeetingURL|LinkedIn|Email|Phone|ZipCode|Zip|PostalCode)$/;
+const REACH = /(^|[a-z])(Address|AddressText|Street|City|County|PlaceName|Location|LocationText|Email|Phone|ZipCode|Zip|PostalCode)$|^(URL|WebsiteURL|Website|MeetingURL|ProfileURL|PortalURL|LinkedIn|LinkedInSlug|SupportURL|OutageURL)$/;
 /** Columns most people never change, folded under More details. */
 const MORE = /^(CurrencyCode|TimeZone|Icon|IsArchived|SortOrder)$|(Slug|TaxonID|ReferenceNumber|ExternalID|WikidataID)$|^(Photo|Receipt|File|Document|Certificate|Credential|Calendar|Results|FullText|Source|Info|Cover|Image|Observation|Repository|Platform)URL$/;
 /** Plain words worth suggesting from earlier rows (never names, numbers or anything private). */
@@ -65,7 +65,7 @@ const LISTED = /** @type {[RegExp, string][]} */ ([
 /** Suggestions (typed freely, with a list to pick from) by what a text column holds. */
 const SUGGESTED = /** @type {[RegExp, string][]} */ ([
   [/^(Unit|Units|QuantityUnit|DoseUnit|ServingUnit)$/, 'measureUnits'],
-  [/^(Color|PaintColor|Colour|Colors)$/, 'colors'],
+  [/^(Color|PaintColor|Colors)$/, 'colors'],
   [/^(Relationship|RelationshipType|Relation)$/, 'relationships'],
   [/^(Size|ShoeSize|ShirtSize|PantsSize|DressSize)$/, 'sizes'],
 ]);
@@ -107,13 +107,14 @@ export function smartOf(f, spec) {
   else if (spec.type === 'choice' && shortOptions(f.options ?? spec.options) && !typed) s.size = 's';
   else if (spec.type === 'text' && (spec.max ?? 200) <= 12 && !s.choices) s.size = 's';
   // Section.
-  if (f.more || MORE.test(col) || s.choices === 'currencies' || s.choices === 'timeZones') s.section = 'more';
+  // A field the form must have is never folded away.
+  if ((f.more || MORE.test(col) || s.choices === 'currencies' || s.choices === 'timeZones') && !spec.required) s.section = 'more';
   else if (spec.type === 'long') s.section = 'notes';
   else if (['date', 'datetime', 'month', 'time', 'partial'].includes(spec.type)) s.section = 'when';
   else if (spec.type === 'money' || (s.suffix === '%' && /(Rate|APR|APY)$/.test(col))) s.section = 'money';
   else if (f.place || REACH.test(col)) s.section = 'reach';
   if (f.size) s.size = f.size;
-  if (f.section) s.section = f.section;
+  if (f.section && !(f.section === 'more' && spec.required)) s.section = f.section;
   return s;
 }
 
