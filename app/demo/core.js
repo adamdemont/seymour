@@ -37,6 +37,11 @@ const ARTICLES = [
     [4, 'Anomalous materials lab back online after "the incident"', 'The sample cart has been replaced. Please stop pushing it into the beam.'],
     [40, 'Reminder: the tram runs every 15 minutes, hazard suits required'],
   ] },
+  // The school's own news (Schools, News: matched by its website).
+  { name: 'The Miskatonic Review', site: 'https://miskatonic.example.com/', cat: 'Science and tech', items: [
+    [5, 'Antarctic expedition report, measured and peer reviewed', 'The geology department asks readers not to look too closely at the appendix.'],
+    [44, 'Orne Library extends hours for finals week'],
+  ] },
   { name: 'Cult TV Rewatch', site: 'https://cultrewatch.example.com/', cat: 'Screens', items: [
     [0.8, 'Firefly at 25: still canceled too soon', 'Fourteen episodes, one movie, and a lot of fans who will never forgive the network.'],
     [8, 'Rewatching "Nightmare at 20,000 Feet": there\'s something on the wing', 'William Shatner, a storm, and a gremlin only one passenger can see. It still works.'],
@@ -65,7 +70,7 @@ const EVENTS = [
 
 /** Where each core row's reference is from, by part of the app (scripts/demo.test.js counts these with the tabs' rows). */
 export const CORE_REFS = {
-  articles: ['Superman', 'Murder, She Wrote', 'Portal', 'Half-Life', 'Firefly', 'The Twilight Zone (Nightmare at 20,000 Feet)', 'Mystery Men'],
+  articles: ['Superman', 'Murder, She Wrote', 'Portal', 'Half-Life', 'H. P. Lovecraft (Miskatonic)', 'Firefly', 'The Twilight Zone (Nightmare at 20,000 Feet)', 'Mystery Men'],
   podcasts: ['Welcome to Night Vale', 'The Magnus Archives'], videos: ['Jason and the Argonauts', 'Alien'], forums: ['The Wheel of Time'],
   social: ['The Muppets'], events: ['The Flintstones', 'The Rocky Horror Picture Show'],
   tasks: ['National Lampoon\'s Vacation (Christmas Vacation)', 'Julie & Julia', 'Be Kind Rewind', 'Tamagotchi', 'Gilligan\'s Island'],
