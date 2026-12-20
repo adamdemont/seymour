@@ -91,7 +91,9 @@ export function openRequest(q, url, env) {
     // About 60 miles each way: a degree of latitude is 69 miles; longitude shrinks toward the poles.
     const dLat = 0.9; const dLon = Math.min(10, 0.9 / Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
     const box = [lon - dLon, lat - dLat, lon + dLon, lat + dLat].map((n) => n.toFixed(2)).join(',');
-    return { href: `${OPEN.firms}/${encodeURIComponent(keyOf(env, 'NASA_FIRMS_MAP_KEY'))}/VIIRS_SNPP_NRT/${box}/2`, cacheKey: `${lat},${lon}` };
+    // NOAA-20: Suomi NPP stopped sending data on November 2, 2026 (earthdata.nasa.gov, "Transitioning from
+    // S-NPP VIIRS"), so VIIRS_SNPP_NRT answers with no fires anywhere.
+    return { href: `${OPEN.firms}/${encodeURIComponent(keyOf(env, 'NASA_FIRMS_MAP_KEY'))}/VIIRS_NOAA20_NRT/${box}/2`, cacheKey: `${lat},${lon}` };
   }
   if (q === 'parks') {
     const park = (p.get('park') ?? '').trim().toLowerCase();
@@ -177,7 +179,7 @@ export function trimKev(data, words) {
 }
 
 const CREDIT = {
-  movers: 'Federal Motor Carrier Safety Administration (QCMobile)', solar: 'PVWatts, National Laboratory of the Rockies', fires: 'NASA FIRMS (VIIRS S-NPP, near real time)',
+  movers: 'Federal Motor Carrier Safety Administration (QCMobile)', solar: 'PVWatts, National Laboratory of the Rockies', fires: 'NASA FIRMS (VIIRS NOAA-20, near real time)',
   parks: 'National Park Service', kev: 'CISA Known Exploited Vulnerabilities catalog',
 };
 
@@ -203,7 +205,7 @@ export async function openData(_request, env, ctx, url, q) {
   const ask = openRequest(q, url, env);
   if (ask.refuse) return refuse(400, 'invalid_request', ask.refuse);
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const key = new Request(`${url.origin}/api/svc/open/cache?v=2&q=${q}&k=${encodeURIComponent(/** @type {string} */ (ask.cacheKey))}${ask.words ? `&w=${encodeURIComponent(ask.words)}` : ''}`);
+  const key = new Request(`${url.origin}/api/svc/open/cache?v=3&q=${q}&k=${encodeURIComponent(/** @type {string} */ (ask.cacheKey))}${ask.words ? `&w=${encodeURIComponent(ask.words)}` : ''}`);
   const kept = cache ? await cache.match(key) : null;
   if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
   const r = await get(/** @type {string} */ (ask.href), q === 'fires');

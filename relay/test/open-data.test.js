@@ -53,13 +53,13 @@ test('solar, fires, parks and KEV ask only what they need and keep only what too
   assert.equal(trimFires('Invalid MAP_KEY.', 40.71, -74.01), null);
   // A key pasted with a trailing space or line break still works.
   const spaced = openRequest('fires', new URL(`${O}/api/svc/fires?lat=40.71&lon=-74.01`), { ...KEYS, NASA_FIRMS_MAP_KEY: ' fi-key\n' });
-  assert.match(/** @type {string} */ (spaced.href), /\/api\/area\/csv\/fi-key\/VIIRS_SNPP_NRT\//);
+  assert.match(/** @type {string} */ (spaced.href), /\/api\/area\/csv\/fi-key\/VIIRS_NOAA20_NRT\//);
   reply = () => new Response('Invalid MAP_KEY.');
   const badKey = await ask('/api/svc/fires?lat=40.71&lon=-74.01');
   assert.equal(badKey.status, 502);
   assert.equal((await badKey.json()).error, 'unavailable');
   const fireAsk = openRequest('fires', new URL(`${O}/api/svc/fires?lat=40.71&lon=-74.01`), KEYS);
-  assert.match(/** @type {string} */ (fireAsk.href), /\/api\/area\/csv\/fi-key\/VIIRS_SNPP_NRT\/-75\.\d\d,39\.81,-72\.\d\d,41\.61\/2$/);
+  assert.match(/** @type {string} */ (fireAsk.href), /\/api\/area\/csv\/fi-key\/VIIRS_NOAA20_NRT\/-75\.\d\d,39\.81,-72\.\d\d,41\.61\/2$/);
 
   const kev = trimKev({ vulnerabilities: [
     { cveID: 'CVE-2026-0001', vendorProject: 'Sample', product: 'Router', vulnerabilityName: 'Sample Router flaw', dateAdded: '2026-11-01', requiredAction: 'Update.', knownRansomwareCampaignUse: 'Known' },
