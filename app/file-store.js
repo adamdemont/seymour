@@ -28,7 +28,7 @@ export async function keepFile(blob) {
   const type = blob.type || 'application/octet-stream';
   const cache = await caches.open(CACHE);
   if (!(await cache.match(pathOf(sum)))) {
-    await cache.put(pathOf(sum), new Response(bytes, { headers: { 'content-type': type, 'content-length': String(bytes.byteLength) } }));
+    await cache.put(pathOf(sum), new Response(bytes, { headers: { 'content-type': type, 'content-length': String(bytes.byteLength), 'x-kept-at': String(Date.now()) } }));
   }
   return { sum, size: bytes.byteLength, type };
 }

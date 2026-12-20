@@ -8,7 +8,7 @@
 // (AppliedRequests, spike 6). Every write answers with the tables it changed, so the
 // page can re-run the queries that read them.
 
-import { Merger } from '../sync/merge.js';
+import { Merger, DEL } from '../sync/merge.js';
 import { columnsOf, linksTo } from '../sync/spec.js';
 import { kindOf, knownKinds } from '../sync/kinds.js';
 import { V2 } from '../db/v2/profile.js';
@@ -22,6 +22,24 @@ import { checkAndUpgrade } from '../db/file-check.js';
 import { writeInPieces } from '../sync/folder.js';
 
 const DAY = 24 * 60 * 60 * 1000;
+/** Where Files keeps a file's bytes on the device (app/file-store.js). */
+const FILES_CACHE = 'seymour-files';
+/**
+ * Lets go of kept bytes on this device that no Attachments row names, once they're a day old
+ * (a file is kept a moment before its row is saved, and the day covers that).
+ * @param {Set<string>} named @param {number} now
+ */
+async function dropUnnamed(named, now) {
+  const cache = await caches.open(FILES_CACHE);
+  for (const req of await cache.keys()) {
+    const sum = new URL(req.url, 'https://seymour.invalid').pathname.replace(/^\/files\//, '');
+    if (named.has(sum)) continue;
+    const at = Number((await cache.match(req))?.headers.get('x-kept-at') ?? 0);
+    if (now - at > DAY) await cache.delete(req);
+  }
+}
+/** Bytes in 1 MiB pieces, for encodeStream. @param {Uint8Array} bytes */
+function* pieces(bytes) { for (let at = 0; at < bytes.length || at === 0; at += 1 << 20) { yield bytes.subarray(at, at + (1 << 20)); if (!bytes.length) return; } }
 /** An automatic backup's file, by its day (cloudBackups). */
 const BACKUP_FILE = /^backups\/Seymour backup (\d{4}-\d{2}-\d{2})\.seymour$/;
 // The search indexes are built again in pieces of this many items after a snapshot loads,
@@ -1716,7 +1734,7 @@ export class LibraryOps {
       await folder.remove('library.json');
       let removed = 1;
       // Everything Seymour put there: the library's own folders, automatic backups and calendar feeds.
-      for (const f of await folder.list(['devices', 'logs', 'snapshots', 'backups', 'calendar', 'shared'])) {
+      for (const f of await folder.list(['devices', 'logs', 'snapshots', 'backups', 'calendar', 'shared', 'files'])) {
         if (f.path === 'library.json') continue;
         try { await folder.remove(f.path); removed += 1; } catch (e) { if (/** @type {any} */ (e)?.status !== 404 && /** @type {any} */ (e)?.name !== 'NotFound') throw e; }
       }
@@ -1819,6 +1837,82 @@ export class LibraryOps {
     }
   }
 
+  /* ------------------------------------------------------------------ files kept in Seymour (December 20) */
+
+  /**
+   * Files' bytes through the library's own cloud folder (Core > Files; app/file-store.js keeps
+   * them on the device in the 'seymour-files' cache, by SHA-256). Each Attachments row with a
+   * Checksum has its file at files/<row key>.seyfile, framed and, with a passphrase, encrypted
+   * with the library's key like every other file there. Named by the row's random key, not the
+   * checksum, and with nothing about the file in its header, so the folder never says what a file is. A file this device has and the folder
+   * lacks goes up; one the folder has and this device lacks comes down, checked against its
+   * checksum before it's kept. At most `most` files each way a sync, so a big first upload
+   * spreads over a few syncs. A row in the Trash keeps its file, so Restore finds it; once a
+   * row is deleted for good (its delete stamp, which sync keeps forever), its cloud copy goes,
+   * and so do bytes on this device that no row names any more.
+   * @param {import('../sync/folder.js').Place | null} place @param {{ most?: number }} [o]
+   */
+  async cloudFiles(place, { most = 12 } = {}) {
+    if (typeof caches === 'undefined') return { applied: false, tables: [], sent: 0, got: 0, left: 0 };
+    const rows = /** @type {{ Key: string, Checksum: string, MediaType: string | null }[]} */ (this.db.selectObjects(
+      "SELECT Key, Checksum, MediaType FROM Attachments WHERE length(Checksum) = 64 AND Checksum NOT GLOB '*[^0-9a-f]*'"));
+    const gone = new Set(/** @type {string[]} */ (this.db.selectValues(
+      "SELECT c.Key FROM SyncClock c WHERE c.TableName = 'Attachments' AND c.Field = ? AND NOT EXISTS (SELECT 1 FROM Attachments a WHERE a.Key = c.Key)", [DEL])));
+    await dropUnnamed(new Set(rows.map((r) => r.Checksum)), this.now());
+    if (!rows.length && !gone.size) return { applied: false, tables: [], sent: 0, got: 0, left: 0 };
+    return this.withLibrary(place, async (folder, info) => {
+      const key = info.encryption ? await this.keys.get(info.id) : null;
+      if (info.encryption && !key) return { applied: false, tables: [], error: { code: 'locked', detail: '' } };
+      const cache = await caches.open(FILES_CACHE);
+      const there = new Set((await folder.list(['files'])).map((f) => f.path).filter((p) => p.startsWith('files/')));
+      let sent = 0;
+      let got = 0;
+      let left = 0;
+      let removed = 0;
+      for (const k of gone) {
+        const path = `files/${k}.seyfile`;
+        if (!/^[A-Za-z0-9_-]{1,64}$/.test(k) || !there.has(path)) continue;
+        await folder.remove(path);
+        there.delete(path);
+        removed += 1;
+      }
+      for (const r of rows) {
+        if (!/^[A-Za-z0-9_-]{1,64}$/.test(r.Key)) continue;
+        const path = `files/${r.Key}.seyfile`;
+        const here = await cache.match(`/files/${r.Checksum}`);
+        if (here && !there.has(path)) {
+          if (sent >= most) { left += 1; continue; }
+          const bytes = new Uint8Array(await here.arrayBuffer());
+          /** @type {Uint8Array[]} */ const parts = [];
+          for await (const p of encodeStream({ kind: 'file', app: 'Seymour', library: info.id }, pieces(bytes), key)) parts.push(p);
+          try {
+            await writeInPieces(folder, path, parts, parts.reduce((n, p) => n + p.length, 0), { ifAbsent: true });
+          } catch (e) { if (/** @type {any} */ (e)?.name !== 'Conflict') throw e; }
+          sent += 1;
+        } else if (!here && there.has(path)) {
+          if (got >= most) { left += 1; continue; }
+          const { header, bytes } = await decodeStream([await folder.read(path)]);
+          if (header.kind !== 'file' || header.library !== info.id) continue;
+          /** @type {Uint8Array[]} */ const parts = [];
+          let size = 0;
+          for await (const p of bytes(key)) { parts.push(p); size += p.length; }
+          const whole = new Uint8Array(size);
+          let at = 0;
+          for (const p of parts) { whole.set(p, at); at += p.length; }
+          const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', whole))].map((b) => b.toString(16).padStart(2, '0')).join('');
+          if (sum !== r.Checksum) continue; // not the file the row names: left alone
+          await cache.put(`/files/${sum}`, new Response(whole, { headers: { 'content-type': String(r.MediaType || 'application/octet-stream'), 'content-length': String(size), 'x-kept-at': String(this.now()) } }));
+          got += 1;
+        }
+      }
+      if (sent || got || removed) {
+        this.ensureOpen();
+        this.tx(() => this.log.event('files.synced', { sent, got, left, removed }));
+      }
+      return { applied: false, tables: sent || got || removed ? ['Logs'] : [], sent, got, left, removed };
+    });
+  }
+
   /* ------------------------------------------------------------------ backups in the cloud (round 9, item 2) */
 
   /**
@@ -1874,8 +1968,8 @@ export class LibraryOps {
    * @param {import('../sync/folder.js').LibraryFolder} folder @param {CryptoKey | null} from @param {CryptoKey | null} to @param {string} library
    */
   async rekeyBackups(folder, from, to, library) {
-    for (const f of await folder.list(['backups'])) {
-      if (!BACKUP_FILE.test(f.path)) continue;
+    for (const f of await folder.list(['backups', 'files'])) {
+      if (!BACKUP_FILE.test(f.path) && !/^files\/[A-Za-z0-9_-]{1,64}\.seyfile$/.test(f.path)) continue; // Files' kept files too (cloudFiles)
       const { header, bytes } = await decodeStream([await folder.read(f.path)]);
       if ((header.encryption === 'aes-256-gcm-stream') === Boolean(to)) continue; // already as it should be
       const { format: _f, compression: _c, encryption: _e, streamed: _s, iv: _iv, ...kept } = header;

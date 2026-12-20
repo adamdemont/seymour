@@ -259,6 +259,7 @@ export const CATALOG = {
   /* ------------------------------------------------------------ Sync */
   'import.brought': { area: 'Sync', level: 'Normal', message: 'Brought in from {app}: {what}' },
   'import.undone': { area: 'Sync', level: 'Normal', message: 'Undid the import from {app}: {trashed:thing} moved to the Trash' },
+  'files.synced': { area: 'Sync', level: 'Normal', message: 'Files through your cloud: {sent} sent, {got} brought to this device[, {removed} removed][, {left} next time]' },
   'backup.made': { area: 'Sync', level: 'Normal', message: 'Made a backup of the whole library ({size:size})' },
   'backup.restored': { area: 'Sync', level: 'Normal', message: 'Restored the library from a backup[ made on {device}]' },
   'sync.restored-everywhere': { area: 'Sync', level: 'Normal', message: 'Restored the library on every device; the others start again from it at their next sync' },

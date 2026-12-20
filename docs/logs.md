@@ -245,6 +245,7 @@ code there.
 | `import.undone` | Normal | Undid the import from Todoist: 131 things moved to the Trash | Each its own entry |
 | `backup.made` | Normal | Made a backup of the whole library (18 MB) | Each its own entry |
 | `backup.restored` | Normal | Restored the library from a backup made on Pixel | Each its own entry |
+| `files.synced` | Normal | Files through your cloud: 3 sent, 1 brought to this device, 1 removed | Each its own entry |
 | `sync.restored-everywhere` | Normal | Restored the library on every device; the others start again from it at their next sync | Each its own entry |
 | `sync.restored-elsewhere` | Normal | Pixel restored the library from a backup; this device starts again from it | Each its own entry |
 | `sync.synced` | Normal | Synced with Dropbox: sent 212 changes, received 37 changes | Join one entry within 60 minutes |

@@ -4,6 +4,25 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Files you keep, and more tools that need no sign-up (December 20, 2026)
+
+- **Keep files in Seymour** (Core, Files, Scan or add files): photograph pages with your
+  phone and they become one PDF, or choose files as they are. Each opens from its card.
+  Export puts every file in a zip, a folder for each kind, with a list of them all.
+- **Your files on every device**: they're kept on the device that added them and reach your
+  other devices through your own cloud when you sync, locked with your passphrase if the
+  library has one. Seymour's servers never see them. Deleting one and emptying the Trash
+  removes it from your cloud too.
+- **Growth chart** (Family, Parenting): weight, length or height and head size against the
+  WHO charts under 2 and the CDC charts from 2 to 20, with percentiles and BMI.
+- **Near you**: shared bikes and docks nearby, home price trends by ZIP code, fair market
+  rent, a neighborhood's census numbers, your drinking water system and flood zone.
+- **Add belongings by barcode** (Home, Belongings): photograph the barcode, or type its
+  number, and Seymour finds the product in the free Open Facts databases. The photo is read
+  on your device; only the number goes out. Food, drinks and beauty products are found most
+  often; for anything else, type what it is.
+- **Not yet**: the hazard risk for your area, and reading a scanned page's text.
+
 ## Themes, and your own (December 20, 2026)
 
 - **Four new themes**: Sky (a cool light), Graphite (a neutral dark), Dusk (a warm dark) and
