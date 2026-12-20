@@ -13,6 +13,8 @@ import { SECTIONS, BY_ID } from './sections.js';
 import { GROUPS, SETTINGS, PARTS } from './settings-list.js';
 import { useWords } from './words.js';
 import { goOpen } from './go.js';
+import { themeOpen, THEME_SETS } from './theme-switch.js';
+import { keyOf } from './keymap.js';
 import { addOpen } from './add-open.js';
 import { helpOpen } from './Help.jsx';
 import { feedbackOpen } from './feedback-open.js';
@@ -67,6 +69,15 @@ function modulePlace(section, group, words) {
   });
 }
 
+/** The theme switcher, and each theme by name, so typing "sepia" or "dark" switches at once (December 20). */
+function themePlaces() {
+  const go = (/** @type {string} */ o) => () => { setPref('appearance.theme', o); };
+  return [
+    { group: 'do', name: t('frame.go.theme'), hint: keyOf('theme'), run: () => { themeOpen.value = true; } },
+    ...['system', ...THEME_SETS.flatMap(([, os]) => os)].map((o) => ({ group: 'do', name: t('frame.go.useTheme', { name: t(`frame.go.themeName.${o}`) }), run: go(o) })),
+  ];
+}
+
 /** Every place and action, in the order they're offered. @param {{ sources: any[], categories: any[], tags: any[], settingWords: boolean, modWords: boolean }} lib @returns {Place[]} */
 function places({ sources, categories, tags, settingWords, modWords }) {
   /** @type {Place[]} */ const out = [];
@@ -98,6 +109,7 @@ function places({ sources, categories, tags, settingWords, modWords }) {
     { group: 'do', name: t('frame.go.sync'), run: () => { syncNow(); } },
     { group: 'do', name: t('frame.go.backup'), path: '/settings/io' },
     { group: 'do', name: t('frame.go.help'), hint: '?', run: () => { helpOpen.value = true; } },
+    ...themePlaces(),
     { group: 'do', name: t('frame.feedback.send'), run: () => { feedbackOpen.value = { screen: location.pathname }; } },
   );
   // With a passcode set (0.19), Lock now; and Pause history, or Resume it.

@@ -28,6 +28,7 @@ import { linkPreview } from './link-open.js';
 import { HelpSheet, helpOpen, tipAsked } from './Help.jsx';
 import { ClashSheet } from './Clashes.jsx';
 import { goOpen } from './go.js';
+import { themeOpen } from './theme-switch.js';
 import { pileOpen } from './pile-open.js';
 import { feedbackOpen } from './feedback-open.js';
 import { feedbackHref, installed } from '@core/feedback.js';
@@ -229,6 +230,15 @@ function LookMount() {
 
 /** More, on a phone: the panel's three tabs and the status line. */
 /** Go anywhere: its sheet loads the first time it's opened (app/GoAnywhere.jsx). */
+/** The theme switcher: loads the first time it opens (app/ThemeSwitcher.jsx; December 20). */
+function ThemeMount() {
+  const [Sheet, setSheet] = useState(/** @type {any} */ (null));
+  useEffect(() => {
+    if (themeOpen.value && !Sheet) import('./ThemeSwitcher.jsx').then((m) => setSheet(() => m.ThemeSheet)).catch((e) => { console.warn('Themes:', e?.message ?? String(e)); themeOpen.value = false; });
+  }, [themeOpen.value]);
+  return Sheet ? <Sheet /> : null;
+}
+
 function GoMount() {
   const [Sheet, setSheet] = useState(/** @type {any} */ (null));
   useEffect(() => {
@@ -613,6 +623,8 @@ export function Frame() {
         {r.screen !== 'search' && <button type="button" class="fr-iconbtn" aria-label={t('frame.go.find')} onClick={() => { goOpen.value = true; }}><Icon name="search" /></button>}
         {/* On a section's screen, its own Add, which the screen's head leaves to this one on a phone (polish pass, November 23). */}
         <button type="button" class="fr-iconbtn" aria-label={t(r.screen === 'section' && r.params.section ? 'frame.add.title' : 'frame.add.anything')} onClick={() => { addOpen.value = r.screen === 'section' && r.params.section ? { section: r.params.section } : {}; }}><Icon name="plus" /></button>
+        {/* The theme switcher, one tap away (December 20). */}
+        <button type="button" class="fr-iconbtn" aria-label={t('frame.go.theme')} aria-expanded={themeOpen.value} onClick={() => { themeOpen.value = !themeOpen.value; }}><Icon name="palette" /></button>
         {/* Help with this screen, one tap away on every screen of a phone (Adam's review, December 3). */}
         <button type="button" class="fr-iconbtn fr-help" aria-label={t('frame.help.title')} onClick={() => { helpOpen.value = true; }}><span aria-hidden="true">?</span></button>
       </header>
@@ -627,6 +639,7 @@ export function Frame() {
       <HelpSheet />
       <ClashSheet />
       <GoMount />
+      <ThemeMount />
       <PictureMount />
       <RowsMount />
       <PanelMenuMount />

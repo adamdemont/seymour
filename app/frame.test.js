@@ -982,8 +982,8 @@ test('Settings: the prototype\'s nine groups, every old address landing in its g
   const { page, context, errors } = await open('/settings');
   await page.waitForSelector('.fr-snav__item');
   assert.deepEqual(await entries(page, '.fr-snav__item'), ['Appearance', 'Sync and devices', 'App lock and privacy', 'Notifications', 'Your places', 'Modules', 'Your data', 'Help and tips', 'About Seymour']);
-  assert.equal(await page.locator('.fr-themes__pick').count(), 13);
-  await page.locator('.fr-themes__pick[data-value="forest"]').click();
+  assert.equal(await page.locator('.fr-tgrid .fr-tcard[role="radio"]').count(), 13);
+  await page.locator('.fr-tgrid .fr-tcard[data-value="forest"]').click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'forest');
   await page.goto(served.origin + '/settings/io', { waitUntil: 'networkidle' });
   assert.equal(await page.locator('.fr-snav__item[aria-current="page"]').innerText(), 'Your data');
@@ -1800,9 +1800,9 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   assert.equal(new URL(page.url()).pathname, '/settings/appearance');
   // As the device is set (dark, in these tests; Playwright's Firefox doesn't pass that on).
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), await page.evaluate(() => (matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'daylight')));
-  await page.locator(`.fr-themes__pick[data-value="${'light'}"]`).click();
+  await page.locator(`.fr-tgrid .fr-tcard[data-value="${'light'}"]`).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
-  assert.match(await page.locator('.fr-setrow', { hasText: 'Theme' }).innerText(), /This device/);
+  assert.match(await page.locator('.fr-setrow:has(#setting-appearance-theme-label)').innerText(), /This device/);
   await page.waitForSelector('.fr-panel [data-section="feeds"] .fr-count');
   await page.locator('#setting-panel-showCounts').uncheck();
   await page.waitForFunction(() => !document.querySelector('.fr-panel .fr-count'));
@@ -3247,12 +3247,12 @@ test('How Seymour looks: Paper and Sepia, a larger text size, more contrast, les
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   const root = (/** @type {string} */ name) => page.evaluate((n) => document.documentElement.dataset[n] ?? null, name);
-  await page.locator(`.fr-themes__pick[data-value="${'sepia'}"]`).click();
+  await page.locator(`.fr-tgrid .fr-tcard[data-value="${'sepia'}"]`).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'sepia');
   // The phone's bar above the page takes the theme's background.
   assert.equal(await page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content')), await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()));
-  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(230, 220, 200)');
-  await page.locator(`.fr-themes__pick[data-value="${'paper'}"]`).click();
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(233, 221, 196)');
+  await page.locator(`.fr-tgrid .fr-tcard[data-value="${'paper'}"]`).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'paper');
   // Seymour's own words larger; the body's size follows.
   await page.selectOption('#setting-appearance-textSize', 'large');
@@ -3273,7 +3273,7 @@ test('How Seymour looks: Paper and Sepia, a larger text size, more contrast, les
   await page.locator('#setting-reading-justify').check();
   await page.evaluate((k) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, seed.keys.a1);
   await page.waitForSelector('article.fr-reader[data-theme="sepia"]');
-  assert.equal(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('article.fr-reader'))).backgroundColor), 'rgb(230, 220, 200)');
+  assert.equal(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('article.fr-reader'))).backgroundColor), 'rgb(233, 221, 196)');
   assert.equal(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('.fr-reader__text'))).textAlign), 'justify');
   assert.equal(await root('theme'), 'paper', 'the app around it keeps its own');
   // Kept on this device: still so after the page opens again.
@@ -3369,13 +3369,13 @@ test('Settings\' housekeeping: history cleared by kind with Undo (searches, how 
   await row('Recent searches').locator('.fr-setrow__help', { hasText: 'None kept on this device.' }).waitFor();
   // Recent changes: a theme changed, then put back from Advanced.
   await page.goto(served.origin + '/settings/appearance', { waitUntil: 'networkidle' });
-  await page.locator(`.fr-themes__pick[data-value="${'light'}"]`).click();
+  await page.locator(`.fr-tgrid .fr-tcard[data-value="${'light'}"]`).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
   await context.route('**/api/health', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));
   await page.evaluate(() => { history.pushState(null, '', '/settings/advanced'); dispatchEvent(new PopStateEvent('popstate')); });
   const change = page.locator('.fr-history li', { hasText: 'Theme' });
   await change.waitFor();
-  assert.match(await change.innerText(), /From Your device’s to Daylight/);
+  assert.match(await change.innerText(), /From Match my device to Daylight/);
   await change.locator('button', { hasText: 'Undo' }).click();
   await page.waitForSelector('.fr-toast:has-text("Put Theme back")');
   // Back to the device's own (dark in Chromium's tests; Playwright's Firefox says light, the same as Light).
@@ -3422,8 +3422,8 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
       assert.deepEqual(r.violations.flatMap((/** @type {any} */ x) => x.nodes.slice(0, 4).map((/** @type {any} */ n) => `${theme} ${accentName} ${path}: ${n.target.join(' ')}: ${n.any?.[0]?.message ?? ''}`)), []);
     }
   }
-  // Green again takes the attribute away.
-  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('appearance.accent', 'green'));
+  // The theme's own again takes the attribute away.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('appearance.accent', 'theme'));
   await page.waitForFunction(() => document.documentElement.dataset.accent === undefined);
   // Density: the rows of a table sit closer, then further apart.
   await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
@@ -3491,21 +3491,21 @@ test('Fields stay one line tall in every form (Sports\' Follow a team was a colu
 
 test('Make your own theme: start from a theme, pick colors that fall short and see them made readable, a live preview, a theme code, then Use this theme', { skip: skip || ENGINE !== 'chromium', timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/settings/appearance', { bypassCSP: true });
-  await page.locator('button', { hasText: 'Make your own theme' }).click();
+  await page.locator('.fr-tcard--make').click();
   const maker = page.locator('dialog.fr-tmaker[open]');
   await maker.waitFor();
   await page.selectOption('#tm-from', 'paper');
-  await page.waitForFunction(() => /** @type {HTMLInputElement} */ (document.querySelector('#tm-canvas')).value === '#f1efe9');
+  await page.waitForFunction(() => /** @type {HTMLInputElement} */ (document.querySelector('#tm-canvas')).value === '#f7f4ed');
   // Pale text on a pale ground: moved until it reads, and listed.
   await page.fill('#tm-ink', '#c8c8c8');
   await maker.locator('.fr-tmaker__accent[aria-label="Teal"]').click();
   await maker.locator('.fr-tmaker__check', { hasText: 'Text: #c8c8c8 became' }).waitFor();
-  assert.match(await maker.locator('.fr-tmaker__check').innerText(), /All 66 color pairs are easy to read/);
+  assert.match(await maker.locator('.fr-tmaker__check').innerText(), /All 272 color pairs are easy to read/);
   // The preview takes the colors and the corners at once; the page doesn't, yet.
   await maker.locator('.fr-seg [role="radio"]', { hasText: 'Square' }).click();
   const preview = maker.locator('.fr-tpreview');
   assert.equal(await preview.evaluate((e) => getComputedStyle(e).getPropertyValue('--accent').trim()), '#0f7470');
-  assert.equal(await preview.evaluate((e) => getComputedStyle(e).borderTopLeftRadius), '3px');
+  assert.equal(await preview.evaluate((e) => getComputedStyle(e).borderTopLeftRadius), '4px');
   assert.notEqual(await page.evaluate(() => document.documentElement.dataset.theme), 'custom');
   if (!(await page.evaluate(() => Boolean(/** @type {any} */ (window).axe)))) await page.addScriptTag({ content: AXE });
   const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog.fr-tmaker'), { runOnly: ['color-contrast', 'label', 'button-name', 'aria-allowed-attr', 'nested-interactive'] }));
@@ -3523,14 +3523,57 @@ test('Make your own theme: start from a theme, pick colors that fall short and s
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'custom' && document.documentElement.dataset.corners === 'square');
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()), '#19141f');
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'dark');
-  await page.locator('.fr-themes__pick[data-value="custom"][aria-checked="true"]').waitFor();
+  await page.locator('.fr-tgrid .fr-tcard[data-value^="saved:"][aria-checked="true"]').waitFor();
   assert.equal(await page.locator('#setting-appearance-accent').count(), 0, 'your theme has its own accent');
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'custom');
   // A built-in theme again takes your colors off the page; Your theme stays to pick.
-  await page.locator('.fr-themes__pick[data-value="light"]').click();
+  await page.locator('.fr-tgrid .fr-tcard[data-value="light"]').click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight' && !document.documentElement.style.getPropertyValue('--canvas'));
-  await page.locator('.fr-themes__pick[data-value="custom"]').waitFor();
+  await page.locator('.fr-tgrid .fr-tcard[data-value^="saved:"]').waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Theme switcher (December 20): Shift+T opens it beside the page, pointing previews a theme, Escape goes back, choosing keeps it; every theme passes the color checks with its own fonts', { skip: skip || ENGINE !== 'chromium', timeout: 240_000 }, async () => {
+  const { page, context, errors } = await open('/home', { bypassCSP: true });
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  const was = await page.evaluate(() => document.documentElement.dataset.theme);
+  await page.locator('main').click({ position: { x: 5, y: 5 } }).catch(() => {});
+  await page.keyboard.press('Shift+T');
+  const sheet = page.locator('dialog.fr-tswitch[open]');
+  await sheet.waitFor();
+  // No backdrop: the page is the preview.
+  assert.equal(await page.evaluate(() => document.querySelector('dialog.fr-tswitch')?.matches(':modal')), false);
+  await sheet.locator('.fr-tcard[data-value="graphite"]').hover();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'graphite');
+  assert.match(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-ui')), /Space Grotesk/);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction((w) => document.documentElement.dataset.theme === w && !document.querySelector('dialog.fr-tswitch[open]'), was);
+  // Choosing keeps it, and the side panel's button opens it again.
+  await page.locator('.fr-panel__foot button[aria-label="Change theme"]').click();
+  await sheet.locator('.fr-tcard[data-value="paper"]').click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'paper');
+  await sheet.locator('button', { hasText: 'Done' }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'paper' && !document.querySelector('dialog.fr-tswitch[open]'));
+  // Go anywhere: "Theme: Sepia".
+  await page.keyboard.press('Control+k');
+  await page.locator('dialog.fr-go[open] input').fill('theme: sepia');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'sepia');
+  // Every theme: its own fonts and corners, and the color checks pass on Today and Settings.
+  for (const th of ['light', 'paper', 'sepia', 'meadow', 'sky', 'dark', 'night', 'forest', 'graphite', 'dusk', 'contrast', 'contrastDark']) {
+    await page.evaluate((x) => /** @type {any} */ (window).seymour.setPref('appearance.theme', x), th);
+    await page.waitForFunction(() => document.fonts.status === 'loaded');
+    for (const path of ['/home', '/settings/appearance']) {
+      await page.evaluate((x) => { history.pushState(null, '', x); dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, path);
+      await page.waitForTimeout(400);
+      if (!(await page.evaluate(() => Boolean(/** @type {any} */ (window).axe)))) await page.addScriptTag({ content: AXE });
+      await settled(page);
+      const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['color-contrast'] }));
+      assert.deepEqual(r.violations.flatMap((/** @type {any} */ x) => x.nodes.slice(0, 4).map((/** @type {any} */ n) => `${th} ${path}: ${n.target.join(' ')}: ${n.any?.[0]?.message ?? ''}`)), []);
+    }
+  }
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -13014,7 +13057,7 @@ test('Devices: the other device listed with Last seen; Copy to my other devices 
   const was = await second.page.evaluate(() => document.documentElement.dataset.theme);
   const [pick, then] = was === 'midnight' ? ['Light', 'daylight'] : ['Dark', 'midnight'];
   await first.page.goto(`${served.origin}/settings/appearance`);
-  await first.page.locator(`.fr-themes__pick[data-value="${pick.toLowerCase()}"]`).click();
+  await first.page.locator(`.fr-tgrid .fr-tcard[data-value="${pick.toLowerCase()}"]`).click();
   await until(first.page, (v) => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any} */ r) => JSON.stringify(r).includes(v)), pick.toLowerCase());
   await first.page.goto(`${served.origin}/settings/sync`);
   await until(first.page, async (v) => document.documentElement.dataset.theme === v, then);

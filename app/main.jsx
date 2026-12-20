@@ -28,7 +28,7 @@ import { startRows } from './rows.js';
 import { startPanelMenu } from './panel-menu.js';
 import { applyReading } from './reading-look.js';
 import { applyFormats } from './formats.js';
-import { applyLooks, startLooks } from './looks.js';
+import { applyLooks, startLooks, moveOldLooks } from './looks.js';
 import { startSince } from './since.js';
 import { startAppShell } from './app-shell.js';
 import { startSyncing, startDeviceCopy, startClearListening } from './sync.js';
@@ -40,6 +40,9 @@ setCatalog('en-US', en);
 // The theme, text size, contrast and motion: as the device is set, or as Settings says (app/looks.js).
 effect(applyLooks);
 startLooks();
+// The December 20 theme rebuild: old untouched font and corner defaults become the theme's own, once.
+let lookMoved = false;
+effect(() => { if (!loaded.value || lookMoved) return; lookMoved = true; moveOldLooks().catch(() => {}); });
 effect(applyReading);
 // How dates and times are written (Settings, General; app/formats.js).
 effect(applyFormats);
