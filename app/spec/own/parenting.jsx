@@ -101,6 +101,7 @@ const SEX_KEY = 'seymour.parenting.growthChart';
 /** @returns {Record<string, 1 | 2>} */
 const readSex = () => { try { return JSON.parse(localStorage.getItem(SEX_KEY) ?? '{}'); } catch { return {}; } };
 const HEAD = 'Head circumference';
+const FULL_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** "45th", "99.4th", "0.1st": the percentile as an ordinal. @param {string} n */
 const ordinal = (n) => {
@@ -207,12 +208,16 @@ function Growth({ all }) {
     if (m.inches != null) add({ MeasurementType: 'Height', Value: m.inches, Unit: 'in' });
     if (m.head != null && under2) add({ MeasurementType: 'Other', Name: HEAD, Value: m.head, Unit: 'in' });
     if (!changes.length) return;
+    // A birth date typed here for a child who has none becomes theirs.
+    if (!FULL_DATE.test(child?.Birthdate ?? '') && FULL_DATE.test(born)) changes.push({ o: 'set', t: 'People', k: kid, v: { Birthdate: born } });
     await library.change(changes);
     setV({ lb: '', oz: '', inches: '', head: '' });
     say(t('frame.parenting.gr.saved', { name: child?.Name ?? '' }));
   };
 
-  // Saved measurements, one line a day, newest first.
+  // Saved measurements, one line a day, newest first, scored from the child's own birth date (a
+  // date tried out above doesn't change them).
+  const savedBorn = FULL_DATE.test(child?.Birthdate ?? '') ? String(child?.Birthdate) : born;
   /** @type {Map<string, { lb: number | null, inches: number | null, head: number | null }>} */
   const days = new Map();
   for (const x of saved) {
@@ -224,7 +229,7 @@ function Growth({ all }) {
     days.set(d, day);
   }
   const history = [...days].map(([d, x]) => {
-    const mo = ageMonths(born, d);
+    const mo = ageMonths(savedBorn, d);
     const g = T && sex && mo != null ? growthAt(T, { sex, months: mo, lb: x.lb, inches: x.inches, headIn: x.head }) : null;
     const parts = [
       x.lb != null ? `${lbOz(x.lb)}${g?.weight ? ` (${pctWords(g.weight)})` : ''}` : '',
