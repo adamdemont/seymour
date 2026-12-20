@@ -21,7 +21,7 @@ export default {
   "frame.moving.f.IsOpenFirst": "Open first",
   "frame.moving.f.ToRoom": "Goes to",
   "frame.moving.f.ToRoom.hint": "The room in the new place.",
-  "frame.moving.f.Weight": "Weight",
+  "frame.moving.f.WeightPounds": "Weight",
   "frame.moving.f.PackedDate": "Packed",
   "frame.moving.f.HomeID": "Home",
   "frame.moving.tab.boxes": "Boxes",

@@ -79,7 +79,7 @@ export default {
   "frame.caregiving.f.CoveredByPersonID": "Who's going",
   "frame.caregiving.f.LocationText": "Where",
   "frame.caregiving.f.EndAt": "Ends",
-  "frame.caregiving.f.Tasks": "What to do",
+  "frame.caregiving.f.PrepTasks": "What to do",
   "frame.caregiving.f.Description": "Description",
   "frame.caregiving.f.TimeZone": "Time zone",
   "frame.caregiving.f.IsAllDay": "All day",

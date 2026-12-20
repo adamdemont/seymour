@@ -27,7 +27,7 @@ export default {
   "frame.estate.f.ReviewDate.hint": "Every 3 to 5 years and after big life events.",
   "frame.estate.f.AttorneyPersonID": "Lawyer",
   "frame.estate.f.BackupAgentPersonID": "Backup",
-  "frame.estate.f.StateID": "Signed under the laws of",
+  "frame.estate.f.StatePlaceKey": "Signed under the laws of",
   "frame.estate.f.Notes": "Notes",
   "frame.estate.f.PersonID": "Person",
   "frame.estate.tab.documents": "Checklist",

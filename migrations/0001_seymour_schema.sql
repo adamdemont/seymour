@@ -4943,7 +4943,7 @@ CREATE TABLE IF NOT EXISTS AllowanceLedger (
   CurrencyCode TEXT,
   Jar TEXT,
   Reason TEXT,
-  Kind TEXT,
+  EntryType TEXT,
   Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
@@ -4951,7 +4951,7 @@ CREATE TABLE IF NOT EXISTS AllowanceLedger (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (EntryDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (Jar IS NULL OR Jar IN ('Spend', 'Save', 'Give')),
-  CHECK (Kind IS NULL OR Kind IN ('Allowance', 'Chore pay', 'Gift', 'Spent', 'Saved', 'Given', 'Interest'))
+  CHECK (EntryType IS NULL OR EntryType IN ('Allowance', 'Chore pay', 'Gift', 'Spent', 'Saved', 'Given', 'Interest'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS Attachments (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4969,13 +4969,13 @@ CREATE TABLE IF NOT EXISTS Attachments (
   DocumentDate TEXT,
   OriginalLocation TEXT,
   KeepUntilDate TEXT,
-  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
-  Issuer TEXT,
+  IssuerName TEXT,
   ExpirationDate TEXT,
-  Tags TEXT,
+  TagsText TEXT,
   Notes TEXT,
   StoryDate TEXT,
   PlaceName TEXT,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5052,7 +5052,7 @@ CREATE TABLE IF NOT EXISTS Clients (
   BillingAddress TEXT,
   PaymentMethod TEXT,
   DefaultRate REAL,
-  ClientSince TEXT,
+  ClientSinceDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5061,7 +5061,7 @@ CREATE TABLE IF NOT EXISTS Clients (
   CHECK (Status IS NULL OR Status IN ('Active', 'Inactive')),
   CHECK (TaxIDLastFour IS NULL OR length(TaxIDLastFour) <= 4),
   CHECK (PaymentMethod IS NULL OR PaymentMethod IN ('Bank transfer (ACH)', 'Check', 'Card', 'PayPal', 'Venmo', 'Zelle', 'Cash', 'Other')),
-  CHECK (ClientSince IS NULL OR ClientSince GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (ClientSinceDate IS NULL OR ClientSinceDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS ServiceRates (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5098,7 +5098,7 @@ CREATE TABLE IF NOT EXISTS BillableTime (
   InvoiceLineID INTEGER,
   Task TEXT,
   Rate REAL,
-  IsInvoiced INTEGER,
+  IsInvoiced INTEGER DEFAULT 0,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5119,8 +5119,9 @@ CREATE TABLE IF NOT EXISTS BusinessRegistrations (
   RenewalDate TEXT,
   InfoURL TEXT,
   Notes TEXT,
-  StateID TEXT,
+  StatePlaceKey TEXT,
   Fee REAL,
+  StatePlaceName TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5148,8 +5149,8 @@ CREATE TABLE IF NOT EXISTS CalendarEvents (
   TravelMinutes INTEGER,
   CoveredByPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   WithPeople TEXT,
-  Tasks TEXT,
-  ShootKind TEXT,
+  PrepTasks TEXT,
+  ShootType TEXT,
   Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
@@ -5157,7 +5158,7 @@ CREATE TABLE IF NOT EXISTS CalendarEvents (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (IsAllDay IS NULL OR IsAllDay IN (0, 1)),
   CHECK (Status IS NULL OR Status IN ('Tentative', 'Confirmed', 'Cancelled')),
-  CHECK (ShootKind IS NULL OR ShootKind IN ('Landscape', 'Portrait', 'Event', 'Wildlife', 'Street', 'Astro', 'Sports', 'Product', 'Other'))
+  CHECK (ShootType IS NULL OR ShootType IN ('Landscape', 'Portrait', 'Event', 'Wildlife', 'Street', 'Astro', 'Sports', 'Product', 'Other'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS CareLogs (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5227,8 +5228,8 @@ CREATE TABLE IF NOT EXISTS Rooms (
   SquareFeet INTEGER,
   PaintColor TEXT,
   Notes TEXT,
-  Width REAL,
-  Length REAL,
+  WidthFeet REAL,
+  LengthFeet REAL,
   FlooringType TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
@@ -5319,7 +5320,6 @@ CREATE TABLE IF NOT EXISTS CraftProjects (
   FinishedDate TEXT,
   PhotoURL TEXT,
   Notes TEXT,
-  StartDate TEXT,
   Designer TEXT,
   Size TEXT,
   RowTab TEXT,
@@ -5329,8 +5329,7 @@ CREATE TABLE IF NOT EXISTS CraftProjects (
   CHECK (Craft IS NULL OR Craft IN ('Knitting', 'Crochet', 'Sewing', 'Quilting', 'Woodworking', '3D printing', 'Painting', 'Jewelry', 'Paper', 'Electronics', 'Other')),
   CHECK (Status IN ('Idea', 'Ready', 'In progress', 'Finished', 'Frogged')),
   CHECK (StartedDate IS NULL OR StartedDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (FinishedDate IS NULL OR FinishedDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (FinishedDate IS NULL OR FinishedDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS CreativeSubmissions (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5342,7 +5341,7 @@ CREATE TABLE IF NOT EXISTS CreativeSubmissions (
   CurrencyCode TEXT,
   Status TEXT NOT NULL,
   ResponseDate TEXT,
-  Payment REAL,
+  PaymentAmount REAL,
   SubmissionURL TEXT,
   Notes TEXT,
   RowTab TEXT,
@@ -5397,7 +5396,7 @@ CREATE TABLE IF NOT EXISTS DNAMatches (
   SharedSegments INTEGER,
   PredictedRelationship TEXT,
   Notes TEXT,
-  LongestSegment REAL,
+  LongestSegmentCM REAL,
   Side TEXT,
   ContactedDate TEXT,
   RowTab TEXT,
@@ -5415,7 +5414,7 @@ CREATE TABLE IF NOT EXISTS DataExports (
   LastExportDate TEXT,
   StoredWhere TEXT,
   HowToURL TEXT,
-  Format TEXT,
+  ExportFormat TEXT,
   SizeGB REAL,
   NextExportDate TEXT,
   RowTab TEXT,
@@ -5423,7 +5422,7 @@ CREATE TABLE IF NOT EXISTS DataExports (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (LastExportDate IS NULL OR LastExportDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (Format IS NULL OR Format IN ('ZIP', 'JSON', 'CSV', 'HTML', 'Other')),
+  CHECK (ExportFormat IS NULL OR ExportFormat IN ('ZIP', 'JSON', 'CSV', 'HTML', 'Other')),
   CHECK (NextExportDate IS NULL OR NextExportDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS Dates (
@@ -5458,7 +5457,7 @@ CREATE TABLE IF NOT EXISTS Donations (
   InHonorOf TEXT,
   ReceiptURL TEXT,
   Purpose TEXT,
-  IsRecurring INTEGER,
+  IsRecurring INTEGER DEFAULT 0,
   FairMarketValue REAL,
   TaxYear INTEGER,
   RowTab TEXT,
@@ -5481,9 +5480,9 @@ CREATE TABLE IF NOT EXISTS EmergencyPlans (
   EvacuationRoute TEXT,
   PetsPlan TEXT,
   LastPracticedDate TEXT,
-  LocalContactID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  LocalContactPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   ShutoffNotes TEXT,
-  RadioStation TEXT,
+  RadioStationName TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5502,8 +5501,9 @@ CREATE TABLE IF NOT EXISTS EstateDocuments (
   ReviewDate TEXT,
   AttorneyPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   BackupAgentPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
-  StateID TEXT,
+  StatePlaceKey TEXT,
   Notes TEXT,
+  StatePlaceName TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5558,11 +5558,11 @@ CREATE TABLE IF NOT EXISTS Events (
   TranscriptURL TEXT,
   HostName TEXT,
   Budget REAL,
-  ElectionID INTEGER REFERENCES Elections (ID) ON DELETE SET NULL,
-  Network TEXT,
+  BroadcastNetwork TEXT,
   Notes TEXT,
   GuestCount INTEGER,
   Theme TEXT,
+  ElectionID INTEGER REFERENCES Elections (ID) ON DELETE SET NULL,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5638,7 +5638,7 @@ CREATE TABLE IF NOT EXISTS Habits (
   SavedPerDay REAL,
   ShowStreak INTEGER DEFAULT 0,
   Why TEXT,
-  SponsorPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  SponsorName TEXT,
   Cue TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
@@ -5699,7 +5699,7 @@ CREATE TABLE IF NOT EXISTS HomeProjects (
   StartDate TEXT,
   EndDate TEXT,
   PermitNumber TEXT,
-  PermitRequired INTEGER,
+  IsPermitRequired INTEGER,
   Notes TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
@@ -5708,7 +5708,7 @@ CREATE TABLE IF NOT EXISTS HomeProjects (
   CHECK (Status IN ('Idea', 'Planned', 'In Progress', 'Done', 'Cancelled')),
   CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (PermitRequired IS NULL OR PermitRequired IN (0, 1))
+  CHECK (IsPermitRequired IS NULL OR IsPermitRequired IN (0, 1))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS HomeSearches (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5723,7 +5723,7 @@ CREATE TABLE IF NOT EXISTS HomeSearches (
   MustHaves TEXT,
   IsActive INTEGER DEFAULT 1,
   MaxMonthlyPayment REAL,
-  MoveBy TEXT,
+  MoveByDate TEXT,
   MaxCommuteMinutes INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
@@ -5731,7 +5731,7 @@ CREATE TABLE IF NOT EXISTS HomeSearches (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (ListingType IN ('For Rent', 'For Sale')),
   CHECK (IsActive IS NULL OR IsActive IN (0, 1)),
-  CHECK (MoveBy IS NULL OR MoveBy GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (MoveByDate IS NULL OR MoveByDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS ITServices (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5870,8 +5870,8 @@ CREATE TABLE IF NOT EXISTS ItemSales (
   CurrencyCode TEXT DEFAULT 'USD',
   TransactionID INTEGER REFERENCES Transactions (ID) ON DELETE SET NULL,
   Quantity REAL,
-  Marketplace TEXT,
   OrderNumber TEXT,
+  Marketplace TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5897,12 +5897,12 @@ CREATE TABLE IF NOT EXISTS Leases (
   LandlordPhone TEXT,
   LandlordEmail TEXT,
   GraceDays INTEGER,
-  PaidHow TEXT,
+  PaymentMethod TEXT,
   UtilitiesIncluded TEXT,
   PetDeposit REAL,
   PetRent REAL,
   Parking TEXT,
-  RentersInsuranceRequired INTEGER,
+  IsRentersInsuranceRequired INTEGER,
   NoticeDays INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
@@ -5912,8 +5912,8 @@ CREATE TABLE IF NOT EXISTS Leases (
   CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (Status IS NULL OR Status IN ('Draft', 'Active', 'Month-to-Month', 'Ended', 'Terminated')),
   CHECK (LeaseType IS NULL OR LeaseType IN ('Fixed term', 'Month to month', 'HOA', 'Sublease', 'Room rental')),
-  CHECK (PaidHow IS NULL OR PaidHow IN ('Online portal', 'Bank transfer', 'Check', 'Money order', 'Autopay', 'Cash', 'Other')),
-  CHECK (RentersInsuranceRequired IS NULL OR RentersInsuranceRequired IN (0, 1))
+  CHECK (PaymentMethod IS NULL OR PaymentMethod IN ('Online portal', 'Bank transfer', 'Check', 'Money order', 'Autopay', 'Cash', 'Other')),
+  CHECK (IsRentersInsuranceRequired IS NULL OR IsRentersInsuranceRequired IN (0, 1))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS LegalMatters (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5929,7 +5929,7 @@ CREATE TABLE IF NOT EXISTS LegalMatters (
   Description TEXT,
   CourtName TEXT,
   OtherParty TEXT,
-  Role TEXT,
+  MyRole TEXT,
   FeeArrangement TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
@@ -5939,7 +5939,7 @@ CREATE TABLE IF NOT EXISTS LegalMatters (
   CHECK (Status IN ('Open', 'On Hold', 'Closed')),
   CHECK (OpenedDate IS NULL OR OpenedDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (ClosedDate IS NULL OR ClosedDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (Role IS NULL OR Role IN ('Plaintiff', 'Defendant', 'Petitioner', 'Respondent', 'Witness', 'Claimant', 'Other')),
+  CHECK (MyRole IS NULL OR MyRole IN ('Plaintiff', 'Defendant', 'Petitioner', 'Respondent', 'Witness', 'Claimant', 'Other')),
   CHECK (FeeArrangement IS NULL OR FeeArrangement IN ('Free (legal aid)', 'Hourly', 'Flat fee', 'Contingency', 'Self-represented'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS LegalMatterDocuments (
@@ -5982,7 +5982,7 @@ CREATE TABLE IF NOT EXISTS MailItems (
   ExpectedDate TEXT,
   FromName TEXT,
   OrderNumber TEXT,
-  LetterKind TEXT,
+  LetterType TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -5995,7 +5995,7 @@ CREATE TABLE IF NOT EXISTS MailItems (
   CHECK (Status IN ('Draft', 'Sent', 'In Transit', 'Delivered', 'Returned', 'Lost')),
   CHECK (RespondByDate IS NULL OR RespondByDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (ExpectedDate IS NULL OR ExpectedDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (LetterKind IS NULL OR LetterKind IN ('Bill', 'Statement', 'Notice', 'Tax form', 'Check', 'Legal', 'Medical', 'Personal', 'Other'))
+  CHECK (LetterType IS NULL OR LetterType IN ('Bill', 'Statement', 'Notice', 'Tax form', 'Check', 'Legal', 'Medical', 'Personal', 'Other'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS MatterDeadlines (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6074,8 +6074,8 @@ CREATE TABLE IF NOT EXISTS UtilityAccounts (
   OutageURL TEXT,
   Phone TEXT,
   PlanName TEXT,
-  BudgetBilling INTEGER,
-  AutoPay INTEGER,
+  HasBudgetBilling INTEGER,
+  HasAutoPay INTEGER,
   StartDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
@@ -6084,8 +6084,8 @@ CREATE TABLE IF NOT EXISTS UtilityAccounts (
   CHECK (UtilityType IN ('Electric', 'Gas', 'Water', 'Sewer', 'Trash', 'Internet', 'Phone', 'TV', 'Solar', 'Propane', 'Other')),
   CHECK (AccountLastFour IS NULL OR length(AccountLastFour) <= 4),
   CHECK (IsActive IS NULL OR IsActive IN (0, 1)),
-  CHECK (BudgetBilling IS NULL OR BudgetBilling IN (0, 1)),
-  CHECK (AutoPay IS NULL OR AutoPay IN (0, 1)),
+  CHECK (HasBudgetBilling IS NULL OR HasBudgetBilling IN (0, 1)),
+  CHECK (HasAutoPay IS NULL OR HasAutoPay IN (0, 1)),
   CHECK (StartDate IS NULL OR StartDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS MeterReadings (
@@ -6115,7 +6115,6 @@ CREATE TABLE IF NOT EXISTS MilitaryService (
   FinalRank TEXT,
   DischargeType TEXT,
   DD214Location TEXT,
-  Rank TEXT,
   Component TEXT,
   Deployments TEXT,
   HasVAHealthCare INTEGER,
@@ -6143,14 +6142,13 @@ CREATE TABLE IF NOT EXISTS MoodLog (
   Trigger TEXT,
   WhatHelped TEXT,
   Situation TEXT,
-  Feeling TEXT,
   Outcome TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (Feelings IS NULL OR Feelings IN ('Stressed', 'Bored', 'Lonely', 'Angry', 'Sad', 'Tired', 'Happy', 'Anxious', 'Other')),
   CHECK (Situation IS NULL OR Situation IN ('Alone', 'With others', 'At work', 'At home', 'Out', 'Online', 'Other')),
-  CHECK (Feeling IS NULL OR Feeling IN ('Stressed', 'Bored', 'Lonely', 'Angry', 'Sad', 'Tired', 'Happy', 'Anxious', 'Other')),
   CHECK (Outcome IS NULL OR Outcome IN ('Rode it out', 'Called someone', 'Used a coping skill', 'Slipped'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS MovingBoxes (
@@ -6162,9 +6160,9 @@ CREATE TABLE IF NOT EXISTS MovingBoxes (
   Contents TEXT,
   IsFragile INTEGER DEFAULT 0,
   IsOpenFirst INTEGER DEFAULT 0,
-  ToRoom TEXT,
-  Weight REAL,
+  WeightPounds REAL,
   PackedDate TEXT,
+  ToRoom TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -6199,14 +6197,13 @@ CREATE TABLE IF NOT EXISTS Outfits (
   Items TEXT,
   Occasion TEXT,
   PhotoURL TEXT,
-  Season TEXT,
+  Seasons TEXT,
   LastWornDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (Occasion IS NULL OR Occasion IN ('Work', 'Interview', 'Casual', 'Formal', 'Workout', 'Other')),
-  CHECK (Season IS NULL OR Season IN ('Spring', 'Summer', 'Fall', 'Winter', 'Any')),
   CHECK (LastWornDate IS NULL OR LastWornDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS Outings (
@@ -6252,9 +6249,9 @@ CREATE TABLE IF NOT EXISTS PersonEstablishments (
   DietOptions TEXT,
   HeardFrom TEXT,
   AisleOrder TEXT,
+  IsMailOrder INTEGER,
   Phone TEXT,
   Hours TEXT,
-  IsMailOrder INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -6372,7 +6369,6 @@ CREATE TABLE IF NOT EXISTS Pregnancies (
   BirthPlaceName TEXT,
   Notes TEXT,
   ConceptionDate TEXT,
-  HospitalName TEXT,
   BirthPlan TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
@@ -6421,12 +6417,12 @@ CREATE TABLE IF NOT EXISTS SavedRoutes (
   Modes TEXT,
   Minutes INTEGER,
   Notes TEXT,
-  DepartAt TEXT,
+  DepartTime TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  CHECK (DepartAt IS NULL OR DepartAt GLOB '[0-2][0-9]:[0-5][0-9]')
+  CHECK (DepartTime IS NULL OR DepartTime GLOB '[0-2][0-9]:[0-5][0-9]')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS ScamChecks (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6436,9 +6432,9 @@ CREATE TABLE IF NOT EXISTS ScamChecks (
   Summary TEXT NOT NULL,
   WarningSigns TEXT,
   Verdict TEXT,
-  FromWho TEXT,
-  Contact TEXT,
-  LostMoney REAL,
+  SenderName TEXT,
+  SenderContact TEXT,
+  AmountLost REAL,
   ReportedTo TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
@@ -6530,7 +6526,7 @@ CREATE TABLE IF NOT EXISTS SupplyStash (
   Color TEXT,
   StorageLocation TEXT,
   Brand TEXT,
-  Weight TEXT,
+  YarnWeight TEXT,
   Fiber TEXT,
   DyeLot TEXT,
   Cost REAL,
@@ -6539,7 +6535,7 @@ CREATE TABLE IF NOT EXISTS SupplyStash (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (SupplyType IS NULL OR SupplyType IN ('Yarn', 'Fabric', 'Wood', 'Filament', 'Paint', 'Beads', 'Hardware', 'Other')),
-  CHECK (Weight IS NULL OR Weight IN ('Lace', 'Fingering', 'Sport', 'DK', 'Worsted', 'Aran', 'Bulky', 'Super bulky', 'Not yarn'))
+  CHECK (YarnWeight IS NULL OR YarnWeight IN ('Lace', 'Fingering', 'Sport', 'DK', 'Worsted', 'Aran', 'Bulky', 'Super bulky', 'Not yarn'))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS TransactionItems (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6555,7 +6551,7 @@ CREATE TABLE IF NOT EXISTS TransactionItems (
   ReturnStatus TEXT,
   StoreName TEXT,
   Amount REAL,
-  Reason TEXT,
+  ReturnReason TEXT,
   TrackingNumber TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
@@ -6575,9 +6571,9 @@ CREATE TABLE IF NOT EXISTS TransitPasses (
   CurrencyCode TEXT,
   RenewalDate TEXT,
   CardLastFour TEXT,
-  AutoReload INTEGER,
+  HasAutoReload INTEGER,
   Fare REAL,
-  IsReduced INTEGER,
+  IsReducedFare INTEGER,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -6585,8 +6581,8 @@ CREATE TABLE IF NOT EXISTS TransitPasses (
   CHECK (PassType IS NULL OR PassType IN ('Transit', 'Bike share', 'Toll tag', 'Parking permit', 'Rideshare', 'Other')),
   CHECK (RenewalDate IS NULL OR RenewalDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (CardLastFour IS NULL OR length(CardLastFour) <= 4),
-  CHECK (AutoReload IS NULL OR AutoReload IN (0, 1)),
-  CHECK (IsReduced IS NULL OR IsReduced IN (0, 1))
+  CHECK (HasAutoReload IS NULL OR HasAutoReload IN (0, 1)),
+  CHECK (IsReducedFare IS NULL OR IsReducedFare IN (0, 1))
 ) STRICT;
 CREATE TABLE IF NOT EXISTS TravelDocuments (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6619,7 +6615,7 @@ CREATE TABLE IF NOT EXISTS VAClaims (
   Status TEXT NOT NULL,
   FiledDate TEXT,
   DecisionDate TEXT,
-  ClaimLastFour TEXT,
+  ClaimNumberLastFour TEXT,
   RepresentativeOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
   NextStep TEXT,
   RowTab TEXT,
@@ -6630,7 +6626,7 @@ CREATE TABLE IF NOT EXISTS VAClaims (
   CHECK (Status IN ('Gathering', 'Filed', 'Under review', 'Decision', 'Appeal')),
   CHECK (FiledDate IS NULL OR FiledDate GLOB '[0-9][0-9][0-9][0-9]*'),
   CHECK (DecisionDate IS NULL OR DecisionDate GLOB '[0-9][0-9][0-9][0-9]*'),
-  CHECK (ClaimLastFour IS NULL OR length(ClaimLastFour) <= 4)
+  CHECK (ClaimNumberLastFour IS NULL OR length(ClaimNumberLastFour) <= 4)
 ) STRICT;
 CREATE TABLE IF NOT EXISTS VisionPrescriptions (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6707,18 +6703,18 @@ CREATE TABLE IF NOT EXISTS WorkBenefits (
   EmployerValuePerYear REAL,
   CurrencyCode TEXT,
   Notes TEXT,
-  Provider TEXT,
-  Coverage TEXT,
+  ProviderName TEXT,
+  CoverageLevel TEXT,
   CostPeriod TEXT,
-  EnrollBy TEXT,
+  EnrollByDate TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CHECK (BenefitType IS NULL OR BenefitType IN ('Health', 'Dental', 'Vision', 'Retirement', 'HSA', 'FSA', 'Life', 'Disability', 'Tuition', 'EAP', 'Commuter', 'Other')),
-  CHECK (Coverage IS NULL OR Coverage IN ('Just me', 'Me and spouse', 'Me and children', 'Family')),
+  CHECK (CoverageLevel IS NULL OR CoverageLevel IN ('Just me', 'Me and spouse', 'Me and children', 'Family')),
   CHECK (CostPeriod IS NULL OR CostPeriod IN ('Per paycheck', 'Monthly', 'Yearly')),
-  CHECK (EnrollBy IS NULL OR EnrollBy GLOB '[0-9][0-9][0-9][0-9]*')
+  CHECK (EnrollByDate IS NULL OR EnrollByDate GLOB '[0-9][0-9][0-9][0-9]*')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS WorkReviews (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6733,7 +6729,7 @@ CREATE TABLE IF NOT EXISTS WorkReviews (
   Feedback TEXT,
   Goals TEXT,
   ReviewerPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
-  Period TEXT,
+  ReviewPeriod TEXT,
   Strengths TEXT,
   RowTab TEXT,
   TrashedAt INTEGER,

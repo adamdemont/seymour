@@ -15,7 +15,7 @@ export default {
   "frame.househunting.f.MustHaves.hint": "Pets allowed, laundry, parking…",
   "frame.househunting.f.MaxMonthlyPayment": "Most per month",
   "frame.househunting.f.MinBathrooms": "Bathrooms",
-  "frame.househunting.f.MoveBy": "Move by",
+  "frame.househunting.f.MoveByDate": "Move by",
   "frame.househunting.f.MaxCommuteMinutes": "Longest commute",
   "frame.househunting.f.CurrencyCode": "Currency code",
   "frame.househunting.f.IsActive": "Active",

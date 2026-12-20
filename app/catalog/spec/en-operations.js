@@ -18,7 +18,7 @@ export default {
   "frame.operations.f.RegistrationNumberLastFour": "Number (last 4)",
   "frame.operations.f.RenewalDate": "Renews",
   "frame.operations.f.InfoURL": "Where to renew",
-  "frame.operations.f.StateID": "State",
+  "frame.operations.f.StatePlaceKey": "State",
   "frame.operations.f.IssuedDate": "Issued",
   "frame.operations.f.Fee": "Renewal fee",
   "frame.operations.f.Notes": "Notes",

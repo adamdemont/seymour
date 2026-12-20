@@ -16,14 +16,14 @@ SEY.deepen([
     cols: { all: [['Phone', 'phone', 'Main phone', 'The number that reaches a person.', 'list new'], ['Email', 'email', 'Email', '', 'new'], ['AddressText', 'text', 'Mailing address', 'Where letters to them go.', 'new'],
       ['AccountLastFour', 'last4', 'Your account (last 4)', 'Only the last four characters are kept.', 'new'], ['CustomerSince', 'year', 'Customer since', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']] } },
   { to: 'core.files',
-    cols: { vault: [['Issuer', 'text', 'Issued by', 'The agency, bank or office that gave it.', 'new'], ['ExpirationDate', 'date', 'Expires', 'Renewal reminders come from this.', 'list new'], ['Tags', 'tags', 'Tags', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']] } },
+    cols: { vault: [['IssuerName', 'text', 'Issued by', 'The agency, bank or office that gave it.', 'new'], ['ExpirationDate', 'date', 'Expires', 'Renewal reminders come from this.', 'list new'], ['TagsText', 'tags', 'Tags', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']] } },
   // ------------------------------------------------------------------------------------ Business
   { to: 'business.clients',
     team: [{ who: 'Small-business bookkeeper and freelancer coach (forms pass)', says: ['An invoice is only as good as the client record behind it: the billing contact, address and how they pay.', 'Every time entry needs a rate, or it can never become an invoice line.'],
       changed: ['Clients: billing contact name, phone, address, preferred payment method, default rate. Time: rate, task and invoiced flag. Rates: unit and description.'] }],
     cols: {
       clients: [['BillingPhone', 'phone', 'Billing phone', '', 'new'], ['BillingAddress', 'text', 'Billing address', 'Printed on invoices.', 'new'], ['PaymentMethod', 'pick:Bank transfer (ACH)|Check|Card|PayPal|Venmo|Zelle|Cash|Other', 'Pays by', '', 'new'],
-        ['DefaultRate', 'money', 'Default hourly rate', 'Starts each time entry for this client.', 'new'], ['ClientSince', 'date', 'Client since', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']],
+        ['DefaultRate', 'money', 'Default hourly rate', 'Starts each time entry for this client.', 'new'], ['ClientSinceDate', 'date', 'Client since', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']],
       time: [['Task', 'text', 'Task or project', '', 'new'], ['Rate', 'money', 'Rate per hour', 'From the client\'s default rate; change it for this entry if needed.', 'new'], ['IsInvoiced', 'bool', 'Invoiced', '', 'new']],
       rates: [['Unit', 'pick:hour|day|project|item|word|page|month', 'Per', '', 'new'], ['Description', 'text', 'What it covers', '', 'new']] } },
   { to: 'business.invoices',
@@ -39,21 +39,21 @@ SEY.deepen([
       sales: [['Quantity', 'num', 'Quantity', '', 'new'], ['Marketplace', 'pick:Etsy|eBay|Shopify|Amazon|Facebook Marketplace|Craft fair|In person|Website|Other', 'Sold on', '', 'new'], ['OrderNumber', 'text', 'Order number', '', 'new'], ['BuyerName', 'text', 'Buyer', '', 'new']] } },
   { to: 'business.operations',
     cols: {
-      registrations: [['StateID', 'ref:States', 'State', '', 'new'], ['IssuedDate', 'date', 'Issued', '', 'new'], ['Fee', 'money', 'Renewal fee', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']],
+      registrations: [['StatePlaceKey', 'place', 'State', '', 'new list auto=places'], ['IssuedDate', 'date', 'Issued', '', 'new'], ['Fee', 'money', 'Renewal fee', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']],
       insurance: [['InsurerOrganizationID', 'ref:Organizations', 'Insurer', '', 'new'], ['PolicyLastFour', 'last4', 'Policy (last 4)', '', 'new'], ['CoverageAmount', 'money', 'Coverage limit', '', 'new'], ['Deductible', 'money', 'Deductible', '', 'new'], ['BillingFrequency', 'pick:Monthly|Quarterly|Twice a year|Yearly', 'Billed', '', 'new'], ['AgentPhone', 'phone', 'Agent phone', '', 'new']] } },
   // ------------------------------------------------------------------------------------ Career
   { to: 'career.work',
     cols: {
       job: [['Department', 'text', 'Department or team', '', 'new'], ['EmployeeIDLastFour', 'last4', 'Employee ID (last 4)', '', 'new'], ['HRPhone', 'phone', 'HR phone', '', 'new']],
-      benefits: [['Provider', 'text', 'Provider or plan', '', 'new'], ['Coverage', 'pick:Just me|Me and spouse|Me and children|Family', 'Covers', '', 'new'], ['CostPeriod', 'pick:Per paycheck|Monthly|Yearly', 'Cost is per', '', 'new'], ['EnrollBy', 'date', 'Enroll or change by', 'Open enrollment or a life-event deadline.', 'new']],
+      benefits: [['ProviderName', 'text', 'Provider or plan', '', 'new'], ['CoverageLevel', 'pick:Just me|Me and spouse|Me and children|Family', 'Covers', '', 'new'], ['CostPeriod', 'pick:Per paycheck|Monthly|Yearly', 'Cost is per', '', 'new'], ['EnrollByDate', 'date', 'Enroll or change by', 'Open enrollment or a life-event deadline.', 'new']],
       timeoff: [['Notes', 'text', 'Notes', '', 'new'], ['ApprovedByPersonID', 'ref:People', 'Approved by', '', 'new']],
-      reviews: [['ReviewerPersonID', 'ref:People', 'Reviewer', '', 'new'], ['Period', 'text', 'Period covered', 'Like "2026" or "Jan to Jun 2026".', 'new'], ['Strengths', 'long', 'Strengths named', '', 'new']],
+      reviews: [['ReviewerPersonID', 'ref:People', 'Reviewer', '', 'new'], ['ReviewPeriod', 'text', 'Period covered', 'Like "2026" or "Jan to Jun 2026".', 'new'], ['Strengths', 'long', 'Strengths named', '', 'new']],
       oneonones: [['WithPersonID', 'ref:People', 'With', '', 'new'], ['ActionItems', 'long', 'Action items', 'They can become tasks.', 'new'], ['NextMeetingDate', 'date', 'Next one', '', 'new']] } },
   // ------------------------------------------------------------------------------------ Family
   { to: 'family.household',
     cols: {
       chores: [['DueTime', 'time', 'By what time', '', 'new'], ['Instructions', 'text', 'How', '', 'new'], ['RewardAmount', 'money', 'Pays', 'For allowance tied to chores.', 'new']],
-      allowance: [['Kind', 'pick:Allowance|Chore pay|Gift|Spent|Saved|Given|Interest', 'Kind', '', 'new'], ['Notes', 'text', 'Notes', '', 'new']] } },
+      allowance: [['EntryType', 'pick:Allowance|Chore pay|Gift|Spent|Saved|Given|Interest', 'Kind', '', 'new'], ['Notes', 'text', 'Notes', '', 'new']] } },
   { to: 'family.parenting',
     team: [{ who: 'Pediatric nurse and early childhood educator (forms pass)', says: ['A child\'s card should answer what a babysitter, school nurse or ER asks first: birth date, allergies, doctor, insurance, blood type.'],
       changed: ['Kids: nickname, pronouns, school, grade, allergies, medical notes, blood type, pediatrician. Checkups and milestones got the details a visit records.'] }],
@@ -64,7 +64,7 @@ SEY.deepen([
       milestones: [['AgeMonths', 'int', 'Age in months', '', 'new'], ['PhotoURL', 'file', 'Photo', '', 'new']],
       childcare: [['Phone', 'phone', 'Phone', '', 'new'], ['ContactPersonID', 'ref:People', 'Contact', '', 'new'], ['StartDate', 'date', 'Started', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']],
       activities: [['SchoolYear', 'text', 'School year', 'Like 2026-27.', 'new'], ['Activity', 'text', 'Activity or class', '', 'new'], ['Schedule', 'text', 'When', '', 'new'], ['Cost', 'money', 'Cost', '', 'new']],
-      pregnancy: [['ConceptionDate', 'date', 'Conception (estimated)', '', 'new adv'], ['HospitalName', 'text', 'Hospital or birth center', '', 'new'], ['BirthPlan', 'long', 'Birth plan', '', 'new']] } },
+      pregnancy: [['ConceptionDate', 'date', 'Conception (estimated)', '', 'new adv'], ['BirthPlaceName', 'text', 'Hospital or birth center', '', 'new'], ['BirthPlan', 'long', 'Birth plan', '', 'new']] } },
   { to: 'family.caregiving',
     team: [{ who: 'Geriatric care manager and hospice social worker (forms pass)', says: ['The person you care for needs one page an ER or a substitute caregiver can use: conditions, allergies, medicines kept elsewhere, the doctor, insurance, legal papers and who decides.'],
       changed: ['Care recipients: birth date, relationship, phone, address, conditions, allergies, mobility, diet, who holds power of attorney and the advance directive, and emergency notes. The care log gained mood, meals and vitals.'] }],
@@ -73,12 +73,12 @@ SEY.deepen([
         ['LivingSituation', 'pick:Own home|With family|Independent living|Assisted living|Memory care|Nursing home|Hospital|Other', 'Lives in', '', 'new'], ['Conditions', 'text', 'Main conditions', '', 'new priv'], ['Allergies', 'text', 'Allergies', '', 'new priv'],
         ['Mobility', 'pick:Walks alone|Cane|Walker|Wheelchair|Bed-bound', 'Gets around', '', 'new'], ['Diet', 'text', 'Diet', '', 'new'], ['DecisionMakerPersonID', 'ref:People', 'Health care proxy', 'Who decides if they can\'t.', 'new'], ['HasAdvanceDirective', 'bool', 'Has an advance directive', '', 'new'], ['EmergencyNotes', 'long', 'In an emergency', '', 'new priv']],
       log: [['Mood', 'pick:Good|Okay|Low|Agitated|Confused', 'Mood', '', 'new'], ['Ate', 'pick:All|Most|Some|Little|Nothing', 'Ate', '', 'new'], ['BloodPressure', 'text', 'Blood pressure', 'Like 120/80.', 'new'], ['Minutes', 'int', 'Time spent', '', 'new']],
-      schedule: [['EndAt', 'datetime', 'Ends', '', 'new'], ['Tasks', 'text', 'What to do', '', 'new']] } },
+      schedule: [['EndAt', 'datetime', 'Ends', '', 'new'], ['PrepTasks', 'text', 'What to do', '', 'new']] } },
   { to: 'family.familytree',
     cols: {
       family: [['StartDate', 'date', 'Since', 'Married, adopted, met.', 'new'], ['EndDate', 'date', 'Until', '', 'new'], ['Notes', 'text', 'Notes', '', 'new']],
       sources: [['PersonID', 'ref:People', 'About', '', 'new'], ['Citation', 'long', 'Citation', 'Where exactly: archive, film, page, line.', 'new'], ['PlaceName', 'text', 'Place', '', 'new']],
-      dna: [['SharedSegments', 'int', 'Shared segments', '', 'new'], ['LongestSegment', 'num', 'Longest segment (cM)', '', 'new'], ['Side', 'pick:Mother\'s side|Father\'s side|Both|Unknown', 'Side', '', 'new'], ['ContactedDate', 'date', 'Contacted', '', 'new']] } },
+      dna: [['SharedSegments', 'int', 'Shared segments', '', 'new'], ['LongestSegmentCM', 'num', 'Longest segment (cM)', '', 'new'], ['Side', 'pick:Mother\'s side|Father\'s side|Both|Unknown', 'Side', '', 'new'], ['ContactedDate', 'date', 'Contacted', '', 'new']] } },
   // ------------------------------------------------------------------------------------ Finances
   { to: 'finances.retirement',
     team: [{ who: 'Certified Financial Planner and retirement plan specialist (forms pass)', says: ['A retirement account record needs the balance and its date, what you put in and how, and what it\'s invested in; Social Security needs your full-retirement-age amount and the age you plan to claim.'],
@@ -103,11 +103,11 @@ SEY.deepen([
       papers: [['PaperKind', 'pick:Proof of income|Proof of address|ID|Recertification form|Appeal|Interview|Letter to answer|Other', 'Kind', '', 'new'], ['SendTo', 'text', 'Send to', 'Office, fax or upload site.', 'new'], ['SentDate', 'date', 'Sent', '', 'new'], ['SentHow', 'pick:Online|Mail|Fax|In person|Email', 'Sent by', '', 'new']] } },
   { to: 'government.service',
     cols: {
-      record: [['Rank', 'text', 'Rank at discharge', '', 'new'], ['Component', 'pick:Active duty|Reserve|National Guard', 'Component', '', 'new'], ['Deployments', 'long', 'Deployments', '', 'new'], ['HasVAHealthCare', 'bool', 'Enrolled in VA health care', '', 'new']],
-      claims: [['FiledDate', 'date', 'Filed', '', 'new'], ['ClaimLastFour', 'last4', 'Claim (last 4)', '', 'new'], ['RepresentativeOrganizationID', 'ref:Organizations', 'Represented by', 'A Veterans Service Organization helps for free.', 'new'], ['NextStep', 'text', 'Next step', '', 'new']] } },
+      record: [['FinalRank', 'text', 'Rank at discharge', '', 'new'], ['Component', 'pick:Active duty|Reserve|National Guard', 'Component', '', 'new'], ['Deployments', 'long', 'Deployments', '', 'new'], ['HasVAHealthCare', 'bool', 'Enrolled in VA health care', '', 'new']],
+      claims: [['FiledDate', 'date', 'Filed', '', 'new'], ['ClaimNumberLastFour', 'last4', 'Claim (last 4)', '', 'new'], ['RepresentativeOrganizationID', 'ref:Organizations', 'Represented by', 'A Veterans Service Organization helps for free.', 'new'], ['NextStep', 'text', 'Next step', '', 'new']] } },
   { to: 'government.politics',
     cols: {
-      debates: [['Network', 'text', 'Where to watch', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']],
+      debates: [['BroadcastNetwork', 'text', 'Where to watch', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']],
       policies: [['Topic', 'pick:Economy|Taxes|Health care|Education|Environment|Energy|Housing|Immigration|Criminal justice|Civil rights|Foreign policy|Veterans|Labor|Technology|Transportation|Other', 'Topic', '', 'new']],
       parties: [['Phone', 'phone', 'Phone', '', 'new'], ['WebsiteURL', 'url', 'Website', '', 'new']] } },
   // ------------------------------------------------------------------------------------ Health
@@ -130,8 +130,8 @@ SEY.deepen([
       aids: [['AidKind', 'pick:Glasses|Sunglasses|Contacts|Reading glasses|Magnifier|Low vision device|Other', 'Kind', '', 'new'], ['BrandID', 'ref:Brands', 'Brand', '', 'new'], ['StoreName', 'text', 'Bought at', '', 'new']] } },
   { to: 'health.recovery',
     cols: {
-      days: [['Why', 'long', 'My reasons', 'Read this on hard days.', 'new'], ['SponsorPersonID', 'ref:People', 'Sponsor or support person', '', 'new']],
-      cravings: [['Situation', 'pick:Alone|With others|At work|At home|Out|Online|Other', 'Where', '', 'new'], ['Feeling', 'pick:Stressed|Bored|Lonely|Angry|Sad|Tired|Happy|Anxious|Other', 'Feeling', '', 'new'], ['Outcome', 'pick:Rode it out|Called someone|Used a coping skill|Slipped', 'What happened', '', 'new']],
+      days: [['Why', 'long', 'My reasons', 'Read this on hard days.', 'new'], ['SponsorName', 'text', 'Sponsor or support person', '', 'new']],
+      cravings: [['Situation', 'pick:Alone|With others|At work|At home|Out|Online|Other', 'Where', '', 'new'], ['Feelings', 'pick:Stressed|Bored|Lonely|Angry|Sad|Tired|Happy|Anxious|Other', 'Feeling', '', 'new'], ['Outcome', 'pick:Rode it out|Called someone|Used a coping skill|Slipped', 'What happened', '', 'new']],
       meetings: [['Format', 'pick:In person|Online|Phone|Hybrid', 'Format', '', 'new'], ['PlaceName', 'text', 'Where', '', 'new'], ['MeetingURL', 'url', 'Online link', '', 'new'], ['Program', 'pick:SMART Recovery|LifeRing|Secular AA|Refuge Recovery|Recovery Dharma|Women for Sobriety|Peer support|Other', 'Program', '', 'new']] } },
   { to: 'health.reproductive',
     cols: {
@@ -146,18 +146,18 @@ SEY.deepen([
   // ------------------------------------------------------------------------------------ Hobbies
   { to: 'hobbies.crafts',
     cols: {
-      projects: [['StartDate', 'date', 'Started', '', 'new'], ['FinishedDate', 'date', 'Finished', '', 'new'], ['Designer', 'text', 'Pattern by', '', 'new'], ['Size', 'text', 'Size', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']],
-      stash: [['Brand', 'text', 'Brand', '', 'new'], ['Weight', 'pick:Lace|Fingering|Sport|DK|Worsted|Aran|Bulky|Super bulky|Not yarn', 'Yarn weight', '', 'new'], ['Fiber', 'text', 'Fiber', '', 'new'], ['DyeLot', 'text', 'Dye lot', '', 'new adv'], ['Cost', 'money', 'Cost', '', 'new']] } },
+      projects: [['StartedDate', 'date', 'Started', '', 'new'], ['FinishedDate', 'date', 'Finished', '', 'new'], ['Designer', 'text', 'Pattern by', '', 'new'], ['Size', 'text', 'Size', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']],
+      stash: [['Brand', 'text', 'Brand', '', 'new'], ['YarnWeight', 'pick:Lace|Fingering|Sport|DK|Worsted|Aran|Bulky|Super bulky|Not yarn', 'Yarn weight', '', 'new'], ['Fiber', 'text', 'Fiber', '', 'new'], ['DyeLot', 'text', 'Dye lot', '', 'new adv'], ['Cost', 'money', 'Cost', '', 'new']] } },
   { to: 'hobbies.photography',
     cols: {
       gear: [['GearKind', 'pick:Camera body|Lens|Flash|Tripod|Bag|Memory card|Battery|Filter|Drone|Other', 'Kind', '', 'new'], ['PurchaseDate', 'date', 'Bought', '', 'new'], ['WarrantyEndDate', 'date', 'Warranty ends', '', 'new'], ['Notes', 'text', 'Notes', '', 'new']],
-      shoots: [['ShootKind', 'pick:Landscape|Portrait|Event|Wildlife|Street|Astro|Sports|Product|Other', 'Kind', '', 'new'], ['Notes', 'long', 'Shot list', '', 'new']],
+      shoots: [['ShootType', 'pick:Landscape|Portrait|Event|Wildlife|Street|Astro|Sports|Product|Other', 'Kind', '', 'new'], ['Notes', 'long', 'Shot list', '', 'new']],
       spots: [['SpotKind', 'pick:Landscape|Sunrise|Sunset|Wildlife|City|Night sky|Waterfall|Other', 'Kind', '', 'new'], ['Notes', 'long', 'Notes', 'Parking, permits, where to stand.', 'new']] } },
   { to: 'hobbies.creative',
     cols: {
       works: [['Genre', 'text', 'Genre', '', 'new'], ['StartedDate', 'date', 'Started', '', 'new'], ['TargetWordCount', 'int', 'Target length', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']],
       practice: [['Rating', 'rating', 'How it went', '', 'new']],
-      submissions: [['ResponseDate', 'date', 'Heard back', '', 'new'], ['Payment', 'money', 'Paid', '', 'new'], ['SubmissionURL', 'url', 'Submission page', '', 'new'], ['Notes', 'text', 'Notes', '', 'new']] } },
+      submissions: [['ResponseDate', 'date', 'Heard back', '', 'new'], ['PaymentAmount', 'money', 'Paid', '', 'new'], ['SubmissionURL', 'url', 'Submission page', '', 'new'], ['Notes', 'text', 'Notes', '', 'new']] } },
   // ------------------------------------------------------------------------------------ Home
   { to: 'home.homes',
     first: { lease: ['LandlordName', 'LeaseType', 'StartDate', 'EndDate', 'MonthlyRent', 'RentDueDay'] },
@@ -165,49 +165,49 @@ SEY.deepen([
       changed: ['Lease: landlord or HOA name, phone and email, lease type, grace period, how rent is paid, utilities included, pet deposit and rent, parking, renters insurance required, notice days.'] }],
     cols: {
       lease: [['LandlordName', 'text', 'Landlord, manager or HOA', '', 'list new'], ['LandlordPhone', 'phone', 'Their phone', '', 'new'], ['LandlordEmail', 'email', 'Their email', '', 'new'], ['LeaseType', 'pick:Fixed term|Month to month|HOA|Sublease|Room rental', 'Kind', '', 'new'],
-        ['GraceDays', 'int', 'Grace period', 'Days after the due day before a late fee.', 'new'], ['PaidHow', 'pick:Online portal|Bank transfer|Check|Money order|Autopay|Cash|Other', 'Rent is paid by', '', 'new'], ['UtilitiesIncluded', 'checks:Water|Sewer|Trash|Gas|Electric|Internet|Heat', 'Included', '', 'new'],
-        ['PetDeposit', 'money', 'Pet deposit', '', 'new'], ['PetRent', 'money', 'Pet rent', '', 'new'], ['Parking', 'text', 'Parking', 'Spot number or permit.', 'new'], ['RentersInsuranceRequired', 'bool', 'Renter\'s insurance required', '', 'new'], ['NoticeDays', 'int', 'Notice to move out', 'Days of notice the lease asks for.', 'new']],
+        ['GraceDays', 'int', 'Grace period', 'Days after the due day before a late fee.', 'new'], ['PaymentMethod', 'pick:Online portal|Bank transfer|Check|Money order|Autopay|Cash|Other', 'Rent is paid by', '', 'new'], ['UtilitiesIncluded', 'checks:Water|Sewer|Trash|Gas|Electric|Internet|Heat', 'Included', '', 'new'],
+        ['PetDeposit', 'money', 'Pet deposit', '', 'new'], ['PetRent', 'money', 'Pet rent', '', 'new'], ['Parking', 'text', 'Parking', 'Spot number or permit.', 'new'], ['IsRentersInsuranceRequired', 'bool', 'Renter\'s insurance required', '', 'new'], ['NoticeDays', 'int', 'Notice to move out', 'Days of notice the lease asks for.', 'new']],
       homes: [['Bedrooms', 'num', 'Bedrooms', '', 'new'], ['Bathrooms', 'num', 'Bathrooms', '', 'new'], ['SquareFeet', 'int', 'Size', '', 'new'], ['YearBuilt', 'year', 'Built', '', 'new'], ['PurchasePrice', 'money', 'Bought for', '', 'new'], ['ParcelNumber', 'text', 'Parcel number', 'A public number from the county assessor.', 'new adv']],
-      rooms: [['Width', 'num', 'Width (feet)', '', 'new'], ['Length', 'num', 'Length (feet)', '', 'new'], ['FlooringType', 'pick:Carpet|Hardwood|Laminate|Tile|Vinyl|Concrete|Other', 'Floor', '', 'new']],
+      rooms: [['WidthFeet', 'num', 'Width (feet)', '', 'new'], ['LengthFeet', 'num', 'Length (feet)', '', 'new'], ['FlooringType', 'pick:Carpet|Hardwood|Laminate|Tile|Vinyl|Concrete|Other', 'Floor', '', 'new']],
       smart: [['ModelNumber', 'text', 'Model', '', 'new'], ['InstalledDate', 'date', 'Installed', '', 'new'], ['AppName', 'text', 'Controlled with', '', 'new'], ['Notes', 'text', 'Notes', '', 'new']] } },
   { to: 'home.upkeep',
     cols: {
       upkeep: [['Season', 'pick:Spring|Summer|Fall|Winter|Any', 'Season', '', 'new'], ['DoneBy', 'pick:Me|Someone in the house|A pro', 'Who does it', '', 'new'], ['EstimatedCost', 'money', 'Usual cost', '', 'new']],
       log: [['Kind', 'pick:Routine|Repair|Replacement|Inspection|Cleaning|Upgrade', 'Kind', '', 'new'], ['Notes', 'long', 'Notes', '', 'new'], ['WarrantyUntil', 'date', 'Work warranty until', '', 'new'], ['ReceiptURL', 'file', 'Receipt', '', 'new']],
       appliances: [['SerialLastFour', 'last4', 'Serial (last 4)', '', 'new'], ['RoomID', 'ref:Rooms', 'Room', '', 'new'], ['PurchasePrice', 'money', 'Price', '', 'new'], ['WarrantyEndDate', 'date', 'Warranty ends', '', 'new'], ['ExpectedLifeYears', 'int', 'Expected life', '', 'new adv']],
-      projects: [['StartDate', 'date', 'Starts', '', 'new'], ['EndDate', 'date', 'Done by', '', 'new'], ['PermitRequired', 'bool', 'Needs a permit', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']] } },
+      projects: [['StartDate', 'date', 'Starts', '', 'new'], ['EndDate', 'date', 'Done by', '', 'new'], ['IsPermitRequired', 'bool', 'Needs a permit', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']] } },
   { to: 'home.utilities',
     cols: {
       internet: [['ProviderPhone', 'phone', 'Support phone', '', 'new'], ['ContractEndDate', 'date', 'Contract ends', '', 'new'], ['DataCapGB', 'int', 'Data cap (GB)', '', 'new adv'], ['EquipmentFee', 'money', 'Equipment rental', 'Owning your own modem often saves this.', 'new']],
-      utilities: [['Phone', 'phone', 'Customer service', '', 'new'], ['PlanName', 'text', 'Plan or rate', '', 'new'], ['BudgetBilling', 'bool', 'Budget billing', '', 'new'], ['AutoPay', 'bool', 'Autopay', '', 'new'], ['StartDate', 'date', 'Service started', '', 'new']],
+      utilities: [['Phone', 'phone', 'Customer service', '', 'new'], ['PlanName', 'text', 'Plan or rate', '', 'new'], ['HasBudgetBilling', 'bool', 'Budget billing', '', 'new'], ['HasAutoPay', 'bool', 'Autopay', '', 'new'], ['StartDate', 'date', 'Service started', '', 'new']],
       readings: [['Notes', 'text', 'Notes', '', 'new']] } },
   { to: 'home.belongings',
     cols: {
       items: [['ModelNumber', 'text', 'Model', '', 'new'], ['Condition', 'pick:New|Like new|Good|Fair|Poor', 'Condition', '', 'new'], ['StoreName', 'text', 'Bought at', '', 'new'], ['WarrantyEndDate', 'date', 'Warranty ends', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']],
-      returns: [['StoreName', 'text', 'Store', '', 'new'], ['Amount', 'money', 'Refund', '', 'new'], ['Reason', 'text', 'Why', '', 'new'], ['TrackingNumber', 'text', 'Return tracking', '', 'new']] } },
+      returns: [['StoreName', 'text', 'Store', '', 'new'], ['Amount', 'money', 'Refund', '', 'new'], ['ReturnReason', 'text', 'Why', '', 'new'], ['TrackingNumber', 'text', 'Return tracking', '', 'new']] } },
   { to: 'home.wardrobe',
     cols: {
       closet: [['BrandID', 'ref:Brands', 'Brand', '', 'new'], ['Material', 'text', 'Material', '', 'new'], ['CareInstructions', 'pick:Machine wash|Hand wash|Dry clean|Spot clean', 'Care', '', 'new'], ['PurchasePrice', 'money', 'Price', '', 'new'], ['Occasion', 'checks:Work|Casual|Formal|Workout|Outdoor', 'For', '', 'new']],
-      outfits: [['Season', 'pick:Spring|Summer|Fall|Winter|Any', 'Season', '', 'new'], ['LastWornDate', 'date', 'Last worn', '', 'new']],
+      outfits: [['Seasons', 'checks:Spring|Summer|Fall|Winter', 'Seasons', '', 'new'], ['LastWornDate', 'date', 'Last worn', '', 'new']],
       sizes: [['Measurement', 'text', 'Measurements', 'Chest, waist, inseam, foot length.', 'new']] } },
   { to: 'home.mail',
     cols: {
       packages: [['ExpectedDate', 'date', 'Expected', '', 'list new'], ['FromName', 'text', 'From', '', 'new'], ['OrderNumber', 'text', 'Order number', '', 'new']],
-      letters: [['FromName', 'text', 'From', '', 'new'], ['LetterKind', 'pick:Bill|Statement|Notice|Tax form|Check|Legal|Medical|Personal|Other', 'Kind', '', 'new']],
+      letters: [['FromName', 'text', 'From', '', 'new'], ['LetterType', 'pick:Bill|Statement|Notice|Tax form|Check|Legal|Medical|Personal|Other', 'Kind', '', 'new']],
       optouts: [['Notes', 'text', 'Notes', '', 'new']] } },
   { to: 'home.moving',
     cols: {
-      boxes: [['ToRoom', 'text', 'Goes to', 'The room in the new place.', 'new'], ['Weight', 'num', 'Weight', '', 'new adv'], ['PackedDate', 'date', 'Packed', '', 'new']],
+      boxes: [['ToRoom', 'text', 'Goes to', 'The room in the new place.', 'new'], ['WeightPounds', 'num', 'Weight', '', 'new adv'], ['PackedDate', 'date', 'Packed', '', 'new']],
       movers: [['MCNumber', 'text', 'MC number', 'Interstate movers have one; check it on FMCSA.', 'new'], ['Email', 'email', 'Email', '', 'new'], ['MoveDate', 'date', 'Move date', '', 'new'], ['Deposit', 'money', 'Deposit', 'Licensed movers rarely ask for a big one.', 'new'], ['InventoryURL', 'file', 'Inventory or estimate', '', 'new']] } },
   { to: 'home.househunting',
     cols: {
-      searches: [['MaxMonthlyPayment', 'money', 'Most per month', '', 'new'], ['MinBathrooms', 'num', 'Bathrooms', '', 'new'], ['MoveBy', 'date', 'Move by', '', 'new'], ['MaxCommuteMinutes', 'int', 'Longest commute', '', 'new']],
+      searches: [['MaxMonthlyPayment', 'money', 'Most per month', '', 'new'], ['MinBathrooms', 'num', 'Bathrooms', '', 'new'], ['MoveByDate', 'date', 'Move by', '', 'new'], ['MaxCommuteMinutes', 'int', 'Longest commute', '', 'new']],
       listings: [['AddressText', 'text', 'Address', '', 'list new'], ['Bedrooms', 'num', 'Bedrooms', '', 'new'], ['Bathrooms', 'num', 'Bathrooms', '', 'new'], ['SquareFeet', 'int', 'Size', '', 'new'], ['HOAFee', 'money', 'HOA per month', '', 'new'],
         ['AvailableDate', 'date', 'Available', '', 'new'], ['TourAt', 'datetime', 'Tour', '', 'new'], ['AgentName', 'text', 'Agent or landlord', '', 'new'], ['AgentPhone', 'phone', 'Their phone', '', 'new'], ['Rating', 'rating', 'Your rating', '', 'new']] } },
   // ------------------------------------------------------------------------------------ Legal
   { to: 'legal.matters',
     cols: {
-      matters: [['CourtName', 'text', 'Court or agency', '', 'new'], ['OtherParty', 'text', 'Other side', '', 'new'], ['Role', 'pick:Plaintiff|Defendant|Petitioner|Respondent|Witness|Claimant|Other', 'You are', '', 'new'], ['ClosedDate', 'date', 'Closed', '', 'new'], ['FeeArrangement', 'pick:Free (legal aid)|Hourly|Flat fee|Contingency|Self-represented', 'Fees', '', 'new']],
+      matters: [['CourtName', 'text', 'Court or agency', '', 'new'], ['OtherParty', 'text', 'Other side', '', 'new'], ['MyRole', 'pick:Plaintiff|Defendant|Petitioner|Respondent|Witness|Claimant|Other', 'You are', '', 'new'], ['ClosedDate', 'date', 'Closed', '', 'new'], ['FeeArrangement', 'pick:Free (legal aid)|Hourly|Flat fee|Contingency|Self-represented', 'Fees', '', 'new']],
       deadlines: [['Notes', 'text', 'Notes', '', 'new']],
       filings: [['FiledDate', 'date', 'Filed', '', 'new'], ['FiledBy', 'pick:Me|My lawyer|Other side|Court', 'Filed by', '', 'new']] } },
   { to: 'legal.contracts',
@@ -216,7 +216,7 @@ SEY.deepen([
       obligations: [['Amount', 'money', 'Amount', '', 'new'], ['Notes', 'text', 'Notes', '', 'new']] } },
   { to: 'legal.estate',
     cols: {
-      documents: [['AttorneyPersonID', 'ref:People', 'Lawyer', '', 'new'], ['BackupAgentPersonID', 'ref:People', 'Backup', '', 'new'], ['StateID', 'ref:States', 'Signed under the laws of', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']],
+      documents: [['AttorneyPersonID', 'ref:People', 'Lawyer', '', 'new'], ['BackupAgentPersonID', 'ref:People', 'Backup', '', 'new'], ['StatePlaceKey', 'place', 'Signed under the laws of', '', 'new list auto=places'], ['Notes', 'long', 'Notes', '', 'new']],
       beneficiaries: [['Relationship', 'text', 'Relationship', '', 'new']],
       digital: [['Notes', 'text', 'Notes', '', 'new']] } },
   { to: 'legal.immigration',
@@ -226,8 +226,8 @@ SEY.deepen([
   // ------------------------------------------------------------------------------------ Local
   { to: 'local.transit',
     cols: {
-      passes: [['AutoReload', 'bool', 'Reloads by itself', '', 'new'], ['Fare', 'money', 'Fare or monthly cost', '', 'new'], ['IsReduced', 'bool', 'Reduced fare', 'Seniors, students, people with disabilities and low income often qualify.', 'new']],
-      routes: [['Notes', 'text', 'Notes', '', 'new'], ['DepartAt', 'time', 'Usually leave at', '', 'new']] } },
+      passes: [['HasAutoReload', 'bool', 'Reloads by itself', '', 'new'], ['Fare', 'money', 'Fare or monthly cost', '', 'new'], ['IsReducedFare', 'bool', 'Reduced fare', 'Seniors, students, people with disabilities and low income often qualify.', 'new']],
+      routes: [['Notes', 'text', 'Notes', '', 'new'], ['DepartTime', 'time', 'Usually leave at', '', 'new']] } },
   // ------------------------------------------------------------------------------------ Nature
   { to: 'nature.outdoors',
     cols: {
@@ -246,12 +246,12 @@ SEY.deepen([
   // ------------------------------------------------------------------------------------ Safety
   { to: 'safety.preparedness',
     cols: {
-      plan: [['LocalContactID', 'ref:People', 'Local contact', '', 'new'], ['ShutoffNotes', 'long', 'Water, gas and power shutoffs', 'Where they are and what tool opens them.', 'new'], ['RadioStation', 'text', 'Emergency radio station', '', 'new']],
+      plan: [['LocalContactPersonID', 'ref:People', 'Local contact', '', 'new'], ['ShutoffNotes', 'long', 'Water, gas and power shutoffs', 'Where they are and what tool opens them.', 'new'], ['RadioStationName', 'text', 'Emergency radio station', '', 'new']],
       kits: [['Category', 'pick:Water|Food|First aid|Light and power|Tools|Documents|Medicine|Pet|Baby|Clothing|Other', 'Category', '', 'new'], ['Unit', 'text', 'Unit', '', 'new']],
       alarms: [['AlarmKind', 'pick:Smoke|Carbon monoxide|Combination|Fire extinguisher|Radon|Water leak', 'Kind', '', 'new'], ['BatteryChangedDate', 'date', 'Battery changed', '', 'new']] } },
   { to: 'safety.scams',
     cols: {
-      check: [['FromWho', 'text', 'Said they were', '', 'new'], ['Contact', 'text', 'Number, address or link', 'Never stored as a link to click.', 'new'], ['LostMoney', 'money', 'Money lost', '', 'new'], ['ReportedTo', 'checks:FTC|FBI IC3|Bank|Police|State attorney general|Platform', 'Reported to', '', 'new']],
+      check: [['SenderName', 'text', 'Said they were', '', 'new'], ['SenderContact', 'text', 'Number, address or link', 'Never stored as a link to click.', 'new'], ['AmountLost', 'money', 'Money lost', '', 'new'], ['ReportedTo', 'checks:FTC|FBI IC3|Bank|Police|State attorney general|Platform', 'Reported to', '', 'new']],
       recovery: [['DueDate', 'date', 'Due', '', 'new'], ['Notes', 'text', 'Notes', '', 'new']] } },
   { to: 'safety.neighborhood',
     cols: { checklist: [['SafetyArea', 'pick:Lighting|Locks|Cameras|Neighbors|Traffic|Walking routes|Other', 'Area', '', 'new'], ['DueDate', 'date', 'Do by', '', 'new'], ['Notes', 'text', 'Notes', '', 'new']] } },
@@ -272,7 +272,7 @@ SEY.deepen([
       brokers: [['Notes', 'text', 'Notes', '', 'new']] } },
   { to: 'technology.digitallife',
     cols: {
-      exports: [['Format', 'pick:ZIP|JSON|CSV|HTML|Other', 'Format', '', 'new'], ['SizeGB', 'num', 'Size (GB)', '', 'new'], ['NextExportDate', 'date', 'Next export', '', 'new']],
+      exports: [['ExportFormat', 'pick:ZIP|JSON|CSV|HTML|Other', 'Format', '', 'new'], ['SizeGB', 'num', 'Size (GB)', '', 'new'], ['NextExportDate', 'date', 'Next export', '', 'new']],
       social: [['ProfileURL', 'url', 'Profile', '', 'new'], ['Visibility', 'pick:Public|Friends|Private', 'Who sees it', '', 'new'], ['LastPostDate', 'date', 'Last posted', '', 'new']],
       screen: [['Device', 'text', 'Device', '', 'new'], ['Pickups', 'int', 'Pickups', '', 'new']] } },
 ]);

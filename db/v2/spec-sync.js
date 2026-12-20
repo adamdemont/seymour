@@ -10,12 +10,12 @@ export const SPEC_SYNC = {
   },
   AllowanceLedger: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], entryDate: ["EntryDate"], amount: ["Amount"], currencyCode: ["CurrencyCode"], jar: ["Jar"], reason: ["Reason"], kind: ["Kind"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], entryDate: ["EntryDate"], amount: ["Amount"], currencyCode: ["CurrencyCode"], jar: ["Jar"], reason: ["Reason"], entryType: ["EntryType"], notes: ["Notes"], trash: ['TrashedAt'] },
     refs: { PersonID: "People" },
   },
   Attachments: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { entityType: ["EntityType"], entityID: ["EntityID"], entityKey: ["EntityKey"], fileName: ["FileName"], fileURL: ["FileURL"], mediaType: ["MediaType"], sizeBytes: ["SizeBytes"], checksum: ["Checksum"], description: ["Description"], documentType: ["DocumentType"], documentDate: ["DocumentDate"], originalLocation: ["OriginalLocation"], keepUntilDate: ["KeepUntilDate"], personID: ["PersonID"], issuer: ["Issuer"], expirationDate: ["ExpirationDate"], tags: ["Tags"], notes: ["Notes"], storyDate: ["StoryDate"], placeName: ["PlaceName"], trash: ['TrashedAt'] },
+    groups: { entityType: ["EntityType"], entityID: ["EntityID"], entityKey: ["EntityKey"], fileName: ["FileName"], fileURL: ["FileURL"], mediaType: ["MediaType"], sizeBytes: ["SizeBytes"], checksum: ["Checksum"], description: ["Description"], documentType: ["DocumentType"], documentDate: ["DocumentDate"], originalLocation: ["OriginalLocation"], keepUntilDate: ["KeepUntilDate"], issuerName: ["IssuerName"], expirationDate: ["ExpirationDate"], tagsText: ["TagsText"], notes: ["Notes"], storyDate: ["StoryDate"], placeName: ["PlaceName"], personID: ["PersonID"], trash: ['TrashedAt'] },
     refs: { PersonID: "People" },
   },
   Beneficiaries: {
@@ -30,7 +30,7 @@ export const SPEC_SYNC = {
   },
   Clients: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { organizationID: ["OrganizationID"], personID: ["PersonID"], name: ["Name"], billingEmail: ["BillingEmail"], billingAddressID: ["BillingAddressID"], currencyCode: ["CurrencyCode"], paymentTermsDays: ["PaymentTermsDays"], taxExempt: ["TaxExempt"], status: ["Status"], notes: ["Notes"], taxIDLastFour: ["TaxIDLastFour"], billingPhone: ["BillingPhone"], billingAddress: ["BillingAddress"], paymentMethod: ["PaymentMethod"], defaultRate: ["DefaultRate"], clientSince: ["ClientSince"], trash: ['TrashedAt'] },
+    groups: { organizationID: ["OrganizationID"], personID: ["PersonID"], name: ["Name"], billingEmail: ["BillingEmail"], billingAddressID: ["BillingAddressID"], currencyCode: ["CurrencyCode"], paymentTermsDays: ["PaymentTermsDays"], taxExempt: ["TaxExempt"], status: ["Status"], notes: ["Notes"], taxIDLastFour: ["TaxIDLastFour"], billingPhone: ["BillingPhone"], billingAddress: ["BillingAddress"], paymentMethod: ["PaymentMethod"], defaultRate: ["DefaultRate"], clientSinceDate: ["ClientSinceDate"], trash: ['TrashedAt'] },
     refs: { OrganizationID: "Organizations", PersonID: "People" },
   },
   ServiceRates: {
@@ -44,12 +44,12 @@ export const SPEC_SYNC = {
   },
   BusinessRegistrations: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { organizationID: ["OrganizationID"], name: ["Name"], registrationType: ["RegistrationType"], issuerOrganizationID: ["IssuerOrganizationID"], registrationNumberLastFour: ["RegistrationNumberLastFour"], issuedDate: ["IssuedDate"], renewalDate: ["RenewalDate"], infoURL: ["InfoURL"], notes: ["Notes"], stateID: ["StateID"], fee: ["Fee"], trash: ['TrashedAt'] },
+    groups: { organizationID: ["OrganizationID"], name: ["Name"], registrationType: ["RegistrationType"], issuerOrganizationID: ["IssuerOrganizationID"], registrationNumberLastFour: ["RegistrationNumberLastFour"], issuedDate: ["IssuedDate"], renewalDate: ["RenewalDate"], infoURL: ["InfoURL"], notes: ["Notes"], statePlaceKey: ["StatePlaceKey"], fee: ["Fee"], statePlaceName: ["StatePlaceName"], trash: ['TrashedAt'] },
     refs: { OrganizationID: "Organizations", IssuerOrganizationID: "Organizations" },
   },
   CalendarEvents: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { title: ["Title"], description: ["Description"], startAt: ["StartAt"], endAt: ["EndAt"], timeZone: ["TimeZone"], isAllDay: ["IsAllDay"], locationText: ["LocationText"], addressID: ["AddressID"], meetingURL: ["MeetingURL"], recurrenceRule: ["RecurrenceRule"], status: ["Status"], externalID: ["ExternalID"], travelMinutes: ["TravelMinutes"], coveredByPersonID: ["CoveredByPersonID"], withPeople: ["WithPeople"], tasks: ["Tasks"], shootKind: ["ShootKind"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { title: ["Title"], description: ["Description"], startAt: ["StartAt"], endAt: ["EndAt"], timeZone: ["TimeZone"], isAllDay: ["IsAllDay"], locationText: ["LocationText"], addressID: ["AddressID"], meetingURL: ["MeetingURL"], recurrenceRule: ["RecurrenceRule"], status: ["Status"], externalID: ["ExternalID"], travelMinutes: ["TravelMinutes"], coveredByPersonID: ["CoveredByPersonID"], withPeople: ["WithPeople"], prepTasks: ["PrepTasks"], shootType: ["ShootType"], notes: ["Notes"], trash: ['TrashedAt'] },
     refs: { CoveredByPersonID: "People" },
   },
   CareLogs: {
@@ -69,7 +69,7 @@ export const SPEC_SYNC = {
   },
   Rooms: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { homeID: ["HomeID"], name: ["Name"], floor: ["Floor"], squareFeet: ["SquareFeet"], paintColor: ["PaintColor"], notes: ["Notes"], width: ["Width"], length: ["Length"], flooringType: ["FlooringType"], trash: ['TrashedAt'] },
+    groups: { homeID: ["HomeID"], name: ["Name"], floor: ["Floor"], squareFeet: ["SquareFeet"], paintColor: ["PaintColor"], notes: ["Notes"], widthFeet: ["WidthFeet"], lengthFeet: ["LengthFeet"], flooringType: ["FlooringType"], trash: ['TrashedAt'] },
     refs: { HomeID: "Homes" },
   },
   Chores: {
@@ -89,12 +89,12 @@ export const SPEC_SYNC = {
   },
   CraftProjects: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], craft: ["Craft"], status: ["Status"], patternURL: ["PatternURL"], forPersonID: ["ForPersonID"], startedDate: ["StartedDate"], finishedDate: ["FinishedDate"], photoURL: ["PhotoURL"], notes: ["Notes"], startDate: ["StartDate"], designer: ["Designer"], size: ["Size"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], craft: ["Craft"], status: ["Status"], patternURL: ["PatternURL"], forPersonID: ["ForPersonID"], startedDate: ["StartedDate"], finishedDate: ["FinishedDate"], photoURL: ["PhotoURL"], notes: ["Notes"], designer: ["Designer"], size: ["Size"], trash: ['TrashedAt'] },
     refs: { ForPersonID: "People" },
   },
   CreativeSubmissions: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { workID: ["WorkID"], organizationID: ["OrganizationID"], submittedDate: ["SubmittedDate"], fee: ["Fee"], currencyCode: ["CurrencyCode"], status: ["Status"], responseDate: ["ResponseDate"], payment: ["Payment"], submissionURL: ["SubmissionURL"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { workID: ["WorkID"], organizationID: ["OrganizationID"], submittedDate: ["SubmittedDate"], fee: ["Fee"], currencyCode: ["CurrencyCode"], status: ["Status"], responseDate: ["ResponseDate"], paymentAmount: ["PaymentAmount"], submissionURL: ["SubmissionURL"], notes: ["Notes"], trash: ['TrashedAt'] },
     refs: { WorkID: "Works", OrganizationID: "Organizations" },
   },
   CycleLog: {
@@ -109,12 +109,12 @@ export const SPEC_SYNC = {
   },
   DNAMatches: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { dNATestID: ["DNATestID"], matchName: ["MatchName"], matchPersonID: ["MatchPersonID"], sharedCentimorgans: ["SharedCentimorgans"], sharedSegments: ["SharedSegments"], predictedRelationship: ["PredictedRelationship"], notes: ["Notes"], longestSegment: ["LongestSegment"], side: ["Side"], contactedDate: ["ContactedDate"], trash: ['TrashedAt'] },
+    groups: { dNATestID: ["DNATestID"], matchName: ["MatchName"], matchPersonID: ["MatchPersonID"], sharedCentimorgans: ["SharedCentimorgans"], sharedSegments: ["SharedSegments"], predictedRelationship: ["PredictedRelationship"], notes: ["Notes"], longestSegmentCM: ["LongestSegmentCM"], side: ["Side"], contactedDate: ["ContactedDate"], trash: ['TrashedAt'] },
     refs: { DNATestID: "DNATests", MatchPersonID: "People" },
   },
   DataExports: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { platform: ["Platform"], onlineAccountID: ["OnlineAccountID"], lastExportDate: ["LastExportDate"], storedWhere: ["StoredWhere"], howToURL: ["HowToURL"], format: ["Format"], sizeGB: ["SizeGB"], nextExportDate: ["NextExportDate"], trash: ['TrashedAt'] },
+    groups: { platform: ["Platform"], onlineAccountID: ["OnlineAccountID"], lastExportDate: ["LastExportDate"], storedWhere: ["StoredWhere"], howToURL: ["HowToURL"], exportFormat: ["ExportFormat"], sizeGB: ["SizeGB"], nextExportDate: ["NextExportDate"], trash: ['TrashedAt'] },
     refs: { OnlineAccountID: "OnlineAccounts" },
   },
   Dates: {
@@ -129,12 +129,12 @@ export const SPEC_SYNC = {
   },
   EmergencyPlans: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { homeID: ["HomeID"], meetNearby: ["MeetNearby"], meetOutsideArea: ["MeetOutsideArea"], outOfAreaContactPersonID: ["OutOfAreaContactPersonID"], evacuationRoute: ["EvacuationRoute"], petsPlan: ["PetsPlan"], lastPracticedDate: ["LastPracticedDate"], localContactID: ["LocalContactID"], shutoffNotes: ["ShutoffNotes"], radioStation: ["RadioStation"], trash: ['TrashedAt'] },
-    refs: { HomeID: "Homes", OutOfAreaContactPersonID: "People", LocalContactID: "People" },
+    groups: { homeID: ["HomeID"], meetNearby: ["MeetNearby"], meetOutsideArea: ["MeetOutsideArea"], outOfAreaContactPersonID: ["OutOfAreaContactPersonID"], evacuationRoute: ["EvacuationRoute"], petsPlan: ["PetsPlan"], lastPracticedDate: ["LastPracticedDate"], localContactPersonID: ["LocalContactPersonID"], shutoffNotes: ["ShutoffNotes"], radioStationName: ["RadioStationName"], trash: ['TrashedAt'] },
+    refs: { HomeID: "Homes", OutOfAreaContactPersonID: "People", LocalContactPersonID: "People" },
   },
   EstateDocuments: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], documentType: ["DocumentType"], status: ["Status"], whereKept: ["WhereKept"], agentPersonID: ["AgentPersonID"], signedDate: ["SignedDate"], reviewDate: ["ReviewDate"], attorneyPersonID: ["AttorneyPersonID"], backupAgentPersonID: ["BackupAgentPersonID"], stateID: ["StateID"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], documentType: ["DocumentType"], status: ["Status"], whereKept: ["WhereKept"], agentPersonID: ["AgentPersonID"], signedDate: ["SignedDate"], reviewDate: ["ReviewDate"], attorneyPersonID: ["AttorneyPersonID"], backupAgentPersonID: ["BackupAgentPersonID"], statePlaceKey: ["StatePlaceKey"], notes: ["Notes"], statePlaceName: ["StatePlaceName"], trash: ['TrashedAt'] },
     refs: { PersonID: "People", AgentPersonID: "People", AttorneyPersonID: "People", BackupAgentPersonID: "People" },
   },
   Estimates: {
@@ -144,7 +144,7 @@ export const SPEC_SYNC = {
   },
   Events: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { wikidataID: ["WikidataID"], parentEventID: ["ParentEventID"], eventType: ["EventType"], name: ["Name"], establishmentID: ["EstablishmentID"], startTime: ["StartTime"], endTime: ["EndTime"], status: ["Status"], ticketURL: ["TicketURL"], description: ["Description"], placeKey: ["PlaceKey"], placeName: ["PlaceName"], performerName: ["PerformerName"], isFree: ["IsFree"], infoURL: ["InfoURL"], participantNames: ["ParticipantNames"], transcriptURL: ["TranscriptURL"], hostName: ["HostName"], budget: ["Budget"], electionID: ["ElectionID"], network: ["Network"], notes: ["Notes"], guestCount: ["GuestCount"], theme: ["Theme"], trash: ['TrashedAt'] },
+    groups: { wikidataID: ["WikidataID"], parentEventID: ["ParentEventID"], eventType: ["EventType"], name: ["Name"], establishmentID: ["EstablishmentID"], startTime: ["StartTime"], endTime: ["EndTime"], status: ["Status"], ticketURL: ["TicketURL"], description: ["Description"], placeKey: ["PlaceKey"], placeName: ["PlaceName"], performerName: ["PerformerName"], isFree: ["IsFree"], infoURL: ["InfoURL"], participantNames: ["ParticipantNames"], transcriptURL: ["TranscriptURL"], hostName: ["HostName"], budget: ["Budget"], broadcastNetwork: ["BroadcastNetwork"], notes: ["Notes"], guestCount: ["GuestCount"], theme: ["Theme"], electionID: ["ElectionID"], trash: ['TrashedAt'] },
     refs: { ParentEventID: "Events", EstablishmentID: "Establishments", ElectionID: "Elections" },
   },
   FamilyTrees: {
@@ -164,8 +164,8 @@ export const SPEC_SYNC = {
   },
   Habits: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], description: ["Description"], habitType: ["HabitType"], frequency: ["Frequency"], targetPerPeriod: ["TargetPerPeriod"], unit: ["Unit"], reminderTime: ["ReminderTime"], categoryID: ["CategoryID"], color: ["Color"], icon: ["Icon"], startDate: ["StartDate"], isArchived: ["IsArchived"], savedPerDay: ["SavedPerDay"], showStreak: ["ShowStreak"], why: ["Why"], sponsorPersonID: ["SponsorPersonID"], cue: ["Cue"], trash: ['TrashedAt'] },
-    refs: { CategoryID: "Categories", SponsorPersonID: "People" },
+    groups: { name: ["Name"], description: ["Description"], habitType: ["HabitType"], frequency: ["Frequency"], targetPerPeriod: ["TargetPerPeriod"], unit: ["Unit"], reminderTime: ["ReminderTime"], categoryID: ["CategoryID"], color: ["Color"], icon: ["Icon"], startDate: ["StartDate"], isArchived: ["IsArchived"], savedPerDay: ["SavedPerDay"], showStreak: ["ShowStreak"], why: ["Why"], sponsorName: ["SponsorName"], cue: ["Cue"], trash: ['TrashedAt'] },
+    refs: { CategoryID: "Categories" },
   },
   HabitChallenges: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
@@ -179,12 +179,12 @@ export const SPEC_SYNC = {
   },
   HomeProjects: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { homeID: ["HomeID"], roomID: ["RoomID"], name: ["Name"], description: ["Description"], status: ["Status"], budget: ["Budget"], actualCost: ["ActualCost"], currencyCode: ["CurrencyCode"], contractorOrganizationID: ["ContractorOrganizationID"], startDate: ["StartDate"], endDate: ["EndDate"], permitNumber: ["PermitNumber"], permitRequired: ["PermitRequired"], notes: ["Notes"], trash: ['TrashedAt'] },
+    groups: { homeID: ["HomeID"], roomID: ["RoomID"], name: ["Name"], description: ["Description"], status: ["Status"], budget: ["Budget"], actualCost: ["ActualCost"], currencyCode: ["CurrencyCode"], contractorOrganizationID: ["ContractorOrganizationID"], startDate: ["StartDate"], endDate: ["EndDate"], permitNumber: ["PermitNumber"], isPermitRequired: ["IsPermitRequired"], notes: ["Notes"], trash: ['TrashedAt'] },
     refs: { HomeID: "Homes", RoomID: "Rooms", ContractorOrganizationID: "Organizations" },
   },
   HomeSearches: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], listingType: ["ListingType"], placeKeys: ["PlaceKeys"], maxPrice: ["MaxPrice"], currencyCode: ["CurrencyCode"], minBedrooms: ["MinBedrooms"], minBathrooms: ["MinBathrooms"], mustHaves: ["MustHaves"], isActive: ["IsActive"], maxMonthlyPayment: ["MaxMonthlyPayment"], moveBy: ["MoveBy"], maxCommuteMinutes: ["MaxCommuteMinutes"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], listingType: ["ListingType"], placeKeys: ["PlaceKeys"], maxPrice: ["MaxPrice"], currencyCode: ["CurrencyCode"], minBedrooms: ["MinBedrooms"], minBathrooms: ["MinBathrooms"], mustHaves: ["MustHaves"], isActive: ["IsActive"], maxMonthlyPayment: ["MaxMonthlyPayment"], moveByDate: ["MoveByDate"], maxCommuteMinutes: ["MaxCommuteMinutes"], trash: ['TrashedAt'] },
   },
   ITServices: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
@@ -218,16 +218,16 @@ export const SPEC_SYNC = {
   },
   ItemSales: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { collectibleItemID: ["CollectibleItemID"], buyerName: ["BuyerName"], saleDate: ["SaleDate"], salePrice: ["SalePrice"], marketplaceFees: ["MarketplaceFees"], shippingCharged: ["ShippingCharged"], shippingCost: ["ShippingCost"], currencyCode: ["CurrencyCode"], transactionID: ["TransactionID"], quantity: ["Quantity"], marketplace: ["Marketplace"], orderNumber: ["OrderNumber"], trash: ['TrashedAt'] },
+    groups: { collectibleItemID: ["CollectibleItemID"], buyerName: ["BuyerName"], saleDate: ["SaleDate"], salePrice: ["SalePrice"], marketplaceFees: ["MarketplaceFees"], shippingCharged: ["ShippingCharged"], shippingCost: ["ShippingCost"], currencyCode: ["CurrencyCode"], transactionID: ["TransactionID"], quantity: ["Quantity"], orderNumber: ["OrderNumber"], marketplace: ["Marketplace"], trash: ['TrashedAt'] },
     refs: { CollectibleItemID: "CollectibleItems", TransactionID: "Transactions" },
   },
   Leases: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { startDate: ["StartDate"], endDate: ["EndDate"], monthlyRent: ["MonthlyRent"], currencyCode: ["CurrencyCode"], securityDeposit: ["SecurityDeposit"], rentDueDay: ["RentDueDay"], lateFee: ["LateFee"], status: ["Status"], documentURL: ["DocumentURL"], moveInPhotosURL: ["MoveInPhotosURL"], landlordName: ["LandlordName"], leaseType: ["LeaseType"], landlordPhone: ["LandlordPhone"], landlordEmail: ["LandlordEmail"], graceDays: ["GraceDays"], paidHow: ["PaidHow"], utilitiesIncluded: ["UtilitiesIncluded"], petDeposit: ["PetDeposit"], petRent: ["PetRent"], parking: ["Parking"], rentersInsuranceRequired: ["RentersInsuranceRequired"], noticeDays: ["NoticeDays"], trash: ['TrashedAt'] },
+    groups: { startDate: ["StartDate"], endDate: ["EndDate"], monthlyRent: ["MonthlyRent"], currencyCode: ["CurrencyCode"], securityDeposit: ["SecurityDeposit"], rentDueDay: ["RentDueDay"], lateFee: ["LateFee"], status: ["Status"], documentURL: ["DocumentURL"], moveInPhotosURL: ["MoveInPhotosURL"], landlordName: ["LandlordName"], leaseType: ["LeaseType"], landlordPhone: ["LandlordPhone"], landlordEmail: ["LandlordEmail"], graceDays: ["GraceDays"], paymentMethod: ["PaymentMethod"], utilitiesIncluded: ["UtilitiesIncluded"], petDeposit: ["PetDeposit"], petRent: ["PetRent"], parking: ["Parking"], isRentersInsuranceRequired: ["IsRentersInsuranceRequired"], noticeDays: ["NoticeDays"], trash: ['TrashedAt'] },
   },
   LegalMatters: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], matterType: ["MatterType"], status: ["Status"], openedDate: ["OpenedDate"], closedDate: ["ClosedDate"], attorneyPersonID: ["AttorneyPersonID"], lawFirmOrganizationID: ["LawFirmOrganizationID"], courtCaseNumber: ["CourtCaseNumber"], description: ["Description"], courtName: ["CourtName"], otherParty: ["OtherParty"], role: ["Role"], feeArrangement: ["FeeArrangement"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], matterType: ["MatterType"], status: ["Status"], openedDate: ["OpenedDate"], closedDate: ["ClosedDate"], attorneyPersonID: ["AttorneyPersonID"], lawFirmOrganizationID: ["LawFirmOrganizationID"], courtCaseNumber: ["CourtCaseNumber"], description: ["Description"], courtName: ["CourtName"], otherParty: ["OtherParty"], myRole: ["MyRole"], feeArrangement: ["FeeArrangement"], trash: ['TrashedAt'] },
     refs: { AttorneyPersonID: "People", LawFirmOrganizationID: "Organizations" },
   },
   LegalMatterDocuments: {
@@ -237,7 +237,7 @@ export const SPEC_SYNC = {
   },
   MailItems: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { direction: ["Direction"], personID: ["PersonID"], organizationID: ["OrganizationID"], mailType: ["MailType"], description: ["Description"], carrier: ["Carrier"], trackingNumber: ["TrackingNumber"], postageCost: ["PostageCost"], sentDate: ["SentDate"], deliveredDate: ["DeliveredDate"], status: ["Status"], giftID: ["GiftID"], replyToMailItemID: ["ReplyToMailItemID"], notes: ["Notes"], respondByDate: ["RespondByDate"], expectedDate: ["ExpectedDate"], fromName: ["FromName"], orderNumber: ["OrderNumber"], letterKind: ["LetterKind"], trash: ['TrashedAt'] },
+    groups: { direction: ["Direction"], personID: ["PersonID"], organizationID: ["OrganizationID"], mailType: ["MailType"], description: ["Description"], carrier: ["Carrier"], trackingNumber: ["TrackingNumber"], postageCost: ["PostageCost"], sentDate: ["SentDate"], deliveredDate: ["DeliveredDate"], status: ["Status"], giftID: ["GiftID"], replyToMailItemID: ["ReplyToMailItemID"], notes: ["Notes"], respondByDate: ["RespondByDate"], expectedDate: ["ExpectedDate"], fromName: ["FromName"], orderNumber: ["OrderNumber"], letterType: ["LetterType"], trash: ['TrashedAt'] },
     refs: { PersonID: "People", OrganizationID: "Organizations", GiftID: "Gifts", ReplyToMailItemID: "MailItems" },
   },
   MatterDeadlines: {
@@ -257,7 +257,7 @@ export const SPEC_SYNC = {
   },
   UtilityAccounts: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { homeID: ["HomeID"], utilityType: ["UtilityType"], providerOrganizationID: ["ProviderOrganizationID"], accountLastFour: ["AccountLastFour"], recurringTransactionID: ["RecurringTransactionID"], isActive: ["IsActive"], outageURL: ["OutageURL"], phone: ["Phone"], planName: ["PlanName"], budgetBilling: ["BudgetBilling"], autoPay: ["AutoPay"], startDate: ["StartDate"], trash: ['TrashedAt'] },
+    groups: { homeID: ["HomeID"], utilityType: ["UtilityType"], providerOrganizationID: ["ProviderOrganizationID"], accountLastFour: ["AccountLastFour"], recurringTransactionID: ["RecurringTransactionID"], isActive: ["IsActive"], outageURL: ["OutageURL"], phone: ["Phone"], planName: ["PlanName"], hasBudgetBilling: ["HasBudgetBilling"], hasAutoPay: ["HasAutoPay"], startDate: ["StartDate"], trash: ['TrashedAt'] },
     refs: { HomeID: "Homes", ProviderOrganizationID: "Organizations", RecurringTransactionID: "RecurringTransactions" },
   },
   MeterReadings: {
@@ -267,17 +267,17 @@ export const SPEC_SYNC = {
   },
   MilitaryService: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], branch: ["Branch"], startDate: ["StartDate"], endDate: ["EndDate"], jobCode: ["JobCode"], finalRank: ["FinalRank"], dischargeType: ["DischargeType"], dD214Location: ["DD214Location"], rank: ["Rank"], component: ["Component"], deployments: ["Deployments"], hasVAHealthCare: ["HasVAHealthCare"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], branch: ["Branch"], startDate: ["StartDate"], endDate: ["EndDate"], jobCode: ["JobCode"], finalRank: ["FinalRank"], dischargeType: ["DischargeType"], dD214Location: ["DD214Location"], component: ["Component"], deployments: ["Deployments"], hasVAHealthCare: ["HasVAHealthCare"], trash: ['TrashedAt'] },
     refs: { PersonID: "People" },
   },
   MoodLog: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], loggedAt: ["LoggedAt"], mood: ["Mood"], energy: ["Energy"], notes: ["Notes"], feelings: ["Feelings"], intensity: ["Intensity"], trigger: ["Trigger"], whatHelped: ["WhatHelped"], situation: ["Situation"], feeling: ["Feeling"], outcome: ["Outcome"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], loggedAt: ["LoggedAt"], mood: ["Mood"], energy: ["Energy"], notes: ["Notes"], feelings: ["Feelings"], intensity: ["Intensity"], trigger: ["Trigger"], whatHelped: ["WhatHelped"], situation: ["Situation"], outcome: ["Outcome"], trash: ['TrashedAt'] },
     refs: { PersonID: "People" },
   },
   MovingBoxes: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { homeID: ["HomeID"], boxNumber: ["BoxNumber"], roomID: ["RoomID"], contents: ["Contents"], isFragile: ["IsFragile"], isOpenFirst: ["IsOpenFirst"], toRoom: ["ToRoom"], weight: ["Weight"], packedDate: ["PackedDate"], trash: ['TrashedAt'] },
+    groups: { homeID: ["HomeID"], boxNumber: ["BoxNumber"], roomID: ["RoomID"], contents: ["Contents"], isFragile: ["IsFragile"], isOpenFirst: ["IsOpenFirst"], weightPounds: ["WeightPounds"], packedDate: ["PackedDate"], toRoom: ["ToRoom"], trash: ['TrashedAt'] },
     refs: { HomeID: "Homes", RoomID: "Rooms" },
   },
   OptOuts: {
@@ -286,7 +286,7 @@ export const SPEC_SYNC = {
   },
   Outfits: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], items: ["Items"], occasion: ["Occasion"], photoURL: ["PhotoURL"], season: ["Season"], lastWornDate: ["LastWornDate"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], items: ["Items"], occasion: ["Occasion"], photoURL: ["PhotoURL"], seasons: ["Seasons"], lastWornDate: ["LastWornDate"], trash: ['TrashedAt'] },
   },
   Outings: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
@@ -295,7 +295,7 @@ export const SPEC_SYNC = {
   },
   PersonEstablishments: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], establishmentID: ["EstablishmentID"], status: ["Status"], isFavorite: ["IsFavorite"], lastVisitedDate: ["LastVisitedDate"], visitCount: ["VisitCount"], notes: ["Notes"], discountDays: ["DiscountDays"], loyalty: ["Loyalty"], accessibility: ["Accessibility"], seatNotes: ["SeatNotes"], gettingThere: ["GettingThere"], openMicNight: ["OpenMicNight"], dietOptions: ["DietOptions"], heardFrom: ["HeardFrom"], aisleOrder: ["AisleOrder"], phone: ["Phone"], hours: ["Hours"], isMailOrder: ["IsMailOrder"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], establishmentID: ["EstablishmentID"], status: ["Status"], isFavorite: ["IsFavorite"], lastVisitedDate: ["LastVisitedDate"], visitCount: ["VisitCount"], notes: ["Notes"], discountDays: ["DiscountDays"], loyalty: ["Loyalty"], accessibility: ["Accessibility"], seatNotes: ["SeatNotes"], gettingThere: ["GettingThere"], openMicNight: ["OpenMicNight"], dietOptions: ["DietOptions"], heardFrom: ["HeardFrom"], aisleOrder: ["AisleOrder"], isMailOrder: ["IsMailOrder"], phone: ["Phone"], hours: ["Hours"], trash: ['TrashedAt'] },
     refs: { PersonID: "People", EstablishmentID: "Establishments" },
   },
   PersonLanguages: {
@@ -329,7 +329,7 @@ export const SPEC_SYNC = {
   },
   Pregnancies: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], dueDate: ["DueDate"], doctorID: ["DoctorID"], birthPlaceEstablishmentID: ["BirthPlaceEstablishmentID"], birthPlaceName: ["BirthPlaceName"], notes: ["Notes"], conceptionDate: ["ConceptionDate"], hospitalName: ["HospitalName"], birthPlan: ["BirthPlan"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], dueDate: ["DueDate"], doctorID: ["DoctorID"], birthPlaceEstablishmentID: ["BirthPlaceEstablishmentID"], birthPlaceName: ["BirthPlaceName"], notes: ["Notes"], conceptionDate: ["ConceptionDate"], birthPlan: ["BirthPlan"], trash: ['TrashedAt'] },
     refs: { PersonID: "People", DoctorID: "Doctors", BirthPlaceEstablishmentID: "Establishments" },
   },
   PropertyListings: {
@@ -338,11 +338,11 @@ export const SPEC_SYNC = {
   },
   SavedRoutes: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], fromPlaceKey: ["FromPlaceKey"], fromName: ["FromName"], toPlaceKey: ["ToPlaceKey"], toName: ["ToName"], modes: ["Modes"], minutes: ["Minutes"], notes: ["Notes"], departAt: ["DepartAt"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], fromPlaceKey: ["FromPlaceKey"], fromName: ["FromName"], toPlaceKey: ["ToPlaceKey"], toName: ["ToName"], modes: ["Modes"], minutes: ["Minutes"], notes: ["Notes"], departTime: ["DepartTime"], trash: ['TrashedAt'] },
   },
   ScamChecks: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { receivedAt: ["ReceivedAt"], channel: ["Channel"], summary: ["Summary"], warningSigns: ["WarningSigns"], verdict: ["Verdict"], fromWho: ["FromWho"], contact: ["Contact"], lostMoney: ["LostMoney"], reportedTo: ["ReportedTo"], trash: ['TrashedAt'] },
+    groups: { receivedAt: ["ReceivedAt"], channel: ["Channel"], summary: ["Summary"], warningSigns: ["WarningSigns"], verdict: ["Verdict"], senderName: ["SenderName"], senderContact: ["SenderContact"], amountLost: ["AmountLost"], reportedTo: ["ReportedTo"], trash: ['TrashedAt'] },
   },
   ScreenTime: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
@@ -361,16 +361,16 @@ export const SPEC_SYNC = {
   },
   SupplyStash: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], supplyType: ["SupplyType"], quantity: ["Quantity"], unit: ["Unit"], color: ["Color"], storageLocation: ["StorageLocation"], brand: ["Brand"], weight: ["Weight"], fiber: ["Fiber"], dyeLot: ["DyeLot"], cost: ["Cost"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], supplyType: ["SupplyType"], quantity: ["Quantity"], unit: ["Unit"], color: ["Color"], storageLocation: ["StorageLocation"], brand: ["Brand"], yarnWeight: ["YarnWeight"], fiber: ["Fiber"], dyeLot: ["DyeLot"], cost: ["Cost"], trash: ['TrashedAt'] },
   },
   TransactionItems: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { transactionID: ["TransactionID"], productID: ["ProductID"], name: ["Name"], quantity: ["Quantity"], unitPrice: ["UnitPrice"], returnByDate: ["ReturnByDate"], warrantyEndDate: ["WarrantyEndDate"], receiptURL: ["ReceiptURL"], returnStatus: ["ReturnStatus"], storeName: ["StoreName"], amount: ["Amount"], reason: ["Reason"], trackingNumber: ["TrackingNumber"], trash: ['TrashedAt'] },
+    groups: { transactionID: ["TransactionID"], productID: ["ProductID"], name: ["Name"], quantity: ["Quantity"], unitPrice: ["UnitPrice"], returnByDate: ["ReturnByDate"], warrantyEndDate: ["WarrantyEndDate"], receiptURL: ["ReceiptURL"], returnStatus: ["ReturnStatus"], storeName: ["StoreName"], amount: ["Amount"], returnReason: ["ReturnReason"], trackingNumber: ["TrackingNumber"], trash: ['TrashedAt'] },
     refs: { TransactionID: "Transactions", ProductID: "Products" },
   },
   TransitPasses: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { name: ["Name"], passType: ["PassType"], organizationID: ["OrganizationID"], balance: ["Balance"], currencyCode: ["CurrencyCode"], renewalDate: ["RenewalDate"], cardLastFour: ["CardLastFour"], autoReload: ["AutoReload"], fare: ["Fare"], isReduced: ["IsReduced"], trash: ['TrashedAt'] },
+    groups: { name: ["Name"], passType: ["PassType"], organizationID: ["OrganizationID"], balance: ["Balance"], currencyCode: ["CurrencyCode"], renewalDate: ["RenewalDate"], cardLastFour: ["CardLastFour"], hasAutoReload: ["HasAutoReload"], fare: ["Fare"], isReducedFare: ["IsReducedFare"], trash: ['TrashedAt'] },
     refs: { OrganizationID: "Organizations" },
   },
   TravelDocuments: {
@@ -380,7 +380,7 @@ export const SPEC_SYNC = {
   },
   VAClaims: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personID: ["PersonID"], claimType: ["ClaimType"], condition: ["Condition"], ratingPercent: ["RatingPercent"], status: ["Status"], filedDate: ["FiledDate"], decisionDate: ["DecisionDate"], claimLastFour: ["ClaimLastFour"], representativeOrganizationID: ["RepresentativeOrganizationID"], nextStep: ["NextStep"], trash: ['TrashedAt'] },
+    groups: { personID: ["PersonID"], claimType: ["ClaimType"], condition: ["Condition"], ratingPercent: ["RatingPercent"], status: ["Status"], filedDate: ["FiledDate"], decisionDate: ["DecisionDate"], claimNumberLastFour: ["ClaimNumberLastFour"], representativeOrganizationID: ["RepresentativeOrganizationID"], nextStep: ["NextStep"], trash: ['TrashedAt'] },
     refs: { PersonID: "People", RepresentativeOrganizationID: "Organizations" },
   },
   VisionPrescriptions: {
@@ -400,12 +400,12 @@ export const SPEC_SYNC = {
   },
   WorkBenefits: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personOrganizationID: ["PersonOrganizationID"], name: ["Name"], benefitType: ["BenefitType"], election: ["Election"], employeeCostPerYear: ["EmployeeCostPerYear"], employerValuePerYear: ["EmployerValuePerYear"], currencyCode: ["CurrencyCode"], notes: ["Notes"], provider: ["Provider"], coverage: ["Coverage"], costPeriod: ["CostPeriod"], enrollBy: ["EnrollBy"], trash: ['TrashedAt'] },
+    groups: { personOrganizationID: ["PersonOrganizationID"], name: ["Name"], benefitType: ["BenefitType"], election: ["Election"], employeeCostPerYear: ["EmployeeCostPerYear"], employerValuePerYear: ["EmployerValuePerYear"], currencyCode: ["CurrencyCode"], notes: ["Notes"], providerName: ["ProviderName"], coverageLevel: ["CoverageLevel"], costPeriod: ["CostPeriod"], enrollByDate: ["EnrollByDate"], trash: ['TrashedAt'] },
     refs: { PersonOrganizationID: "PersonOrganizations" },
   },
   WorkReviews: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { personOrganizationID: ["PersonOrganizationID"], reviewDate: ["ReviewDate"], rating: ["Rating"], raisePercent: ["RaisePercent"], newPay: ["NewPay"], payPeriod: ["PayPeriod"], currencyCode: ["CurrencyCode"], feedback: ["Feedback"], goals: ["Goals"], reviewerPersonID: ["ReviewerPersonID"], period: ["Period"], strengths: ["Strengths"], trash: ['TrashedAt'] },
+    groups: { personOrganizationID: ["PersonOrganizationID"], reviewDate: ["ReviewDate"], rating: ["Rating"], raisePercent: ["RaisePercent"], newPay: ["NewPay"], payPeriod: ["PayPeriod"], currencyCode: ["CurrencyCode"], feedback: ["Feedback"], goals: ["Goals"], reviewerPersonID: ["ReviewerPersonID"], reviewPeriod: ["ReviewPeriod"], strengths: ["Strengths"], trash: ['TrashedAt'] },
     refs: { PersonOrganizationID: "PersonOrganizations", ReviewerPersonID: "People" },
   },
   WorkTimeOff: {

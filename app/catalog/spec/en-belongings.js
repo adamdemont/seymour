@@ -57,7 +57,7 @@ export default {
   "frame.belongings.o.ReturnStatus.Refunded": "Refunded",
   "frame.belongings.f.returns_StoreName": "Store",
   "frame.belongings.f.Amount": "Refund",
-  "frame.belongings.f.Reason": "Why",
+  "frame.belongings.f.ReturnReason": "Why",
   "frame.belongings.f.TrackingNumber": "Return tracking",
   "frame.belongings.f.ProductID": "Product",
   "frame.belongings.f.Quantity": "Quantity",

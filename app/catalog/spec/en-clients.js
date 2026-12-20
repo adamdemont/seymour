@@ -27,7 +27,7 @@ export default {
   "frame.clients.o.PaymentMethod.Other": "Other",
   "frame.clients.f.DefaultRate": "Default hourly rate",
   "frame.clients.f.DefaultRate.hint": "Starts each time entry for this client.",
-  "frame.clients.f.ClientSince": "Client since",
+  "frame.clients.f.ClientSinceDate": "Client since",
   "frame.clients.f.Notes": "Notes",
   "frame.clients.f.BillingAddressID": "Billing address",
   "frame.clients.f.CurrencyCode": "Currency code",

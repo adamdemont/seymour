@@ -159,7 +159,7 @@ export interface AllowanceLedgerRow {
   CurrencyCode: string | null;
   Jar: string | null;
   Reason: string | null;
-  Kind: string | null;
+  EntryType: string | null;
   Notes: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -367,13 +367,13 @@ export interface AttachmentsRow {
   DocumentDate: string | null;
   OriginalLocation: string | null;
   KeepUntilDate: string | null;
-  PersonID: number | null;
-  Issuer: string | null;
+  IssuerName: string | null;
   ExpirationDate: string | null;
-  Tags: string | null;
+  TagsText: string | null;
   Notes: string | null;
   StoryDate: string | null;
   PlaceName: string | null;
+  PersonID: number | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -691,8 +691,9 @@ export interface BusinessRegistrationsRow {
   RenewalDate: string | null;
   InfoURL: string | null;
   Notes: string | null;
-  StateID: string | null;
+  StatePlaceKey: string | null;
   Fee: number | null;
+  StatePlaceName: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -722,8 +723,8 @@ export interface CalendarEventsRow {
   TravelMinutes: number | null;
   CoveredByPersonID: number | null;
   WithPeople: string | null;
-  Tasks: string | null;
-  ShootKind: string | null;
+  PrepTasks: string | null;
+  ShootType: string | null;
   Notes: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -980,7 +981,7 @@ export interface ClientsRow {
   BillingAddress: string | null;
   PaymentMethod: string | null;
   DefaultRate: number | null;
-  ClientSince: string | null;
+  ClientSinceDate: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -1311,7 +1312,6 @@ export interface CraftProjectsRow {
   FinishedDate: string | null;
   PhotoURL: string | null;
   Notes: string | null;
-  StartDate: string | null;
   Designer: string | null;
   Size: string | null;
   RowTab: string | null;
@@ -1335,7 +1335,7 @@ export interface CreativeSubmissionsRow {
   CurrencyCode: string | null;
   Status: string;
   ResponseDate: string | null;
-  Payment: number | null;
+  PaymentAmount: number | null;
   SubmissionURL: string | null;
   Notes: string | null;
   RowTab: string | null;
@@ -1521,7 +1521,7 @@ export interface DNAMatchesRow {
   SharedSegments: number | null;
   PredictedRelationship: string | null;
   Notes: string | null;
-  LongestSegment: number | null;
+  LongestSegmentCM: number | null;
   Side: string | null;
   ContactedDate: string | null;
   RowTab: string | null;
@@ -1562,7 +1562,7 @@ export interface DataExportsRow {
   LastExportDate: string | null;
   StoredWhere: string | null;
   HowToURL: string | null;
-  Format: string | null;
+  ExportFormat: string | null;
   SizeGB: number | null;
   NextExportDate: string | null;
   RowTab: string | null;
@@ -1823,9 +1823,9 @@ export interface EmergencyPlansRow {
   EvacuationRoute: string | null;
   PetsPlan: string | null;
   LastPracticedDate: string | null;
-  LocalContactID: number | null;
+  LocalContactPersonID: number | null;
   ShutoffNotes: string | null;
-  RadioStation: string | null;
+  RadioStationName: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -1926,8 +1926,9 @@ export interface EstateDocumentsRow {
   ReviewDate: string | null;
   AttorneyPersonID: number | null;
   BackupAgentPersonID: number | null;
-  StateID: string | null;
+  StatePlaceKey: string | null;
   Notes: string | null;
+  StatePlaceName: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -2019,11 +2020,11 @@ export interface EventsRow {
   TranscriptURL: string | null;
   HostName: string | null;
   Budget: number | null;
-  ElectionID: number | null;
-  Network: string | null;
+  BroadcastNetwork: string | null;
   Notes: string | null;
   GuestCount: number | null;
   Theme: string | null;
+  ElectionID: number | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -2580,7 +2581,7 @@ export interface HabitsRow {
   SavedPerDay: number | null;
   ShowStreak: number | null;
   Why: string | null;
-  SponsorPersonID: number | null;
+  SponsorName: string | null;
   Cue: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -2818,7 +2819,7 @@ export interface HomeProjectsRow {
   StartDate: string | null;
   EndDate: string | null;
   PermitNumber: string | null;
-  PermitRequired: number | null;
+  IsPermitRequired: number | null;
   Notes: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -2844,7 +2845,7 @@ export interface HomeSearchesRow {
   MustHaves: string | null;
   IsActive: number | null;
   MaxMonthlyPayment: number | null;
-  MoveBy: string | null;
+  MoveByDate: string | null;
   MaxCommuteMinutes: number | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -3402,8 +3403,8 @@ export interface ItemSalesRow {
   CurrencyCode: string | null;
   TransactionID: number | null;
   Quantity: number | null;
-  Marketplace: string | null;
   OrderNumber: string | null;
+  Marketplace: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -3624,12 +3625,12 @@ export interface LeasesRow {
   LandlordPhone: string | null;
   LandlordEmail: string | null;
   GraceDays: number | null;
-  PaidHow: string | null;
+  PaymentMethod: string | null;
   UtilitiesIncluded: string | null;
   PetDeposit: number | null;
   PetRent: number | null;
   Parking: string | null;
-  RentersInsuranceRequired: number | null;
+  IsRentersInsuranceRequired: number | null;
   NoticeDays: number | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -3677,7 +3678,7 @@ export interface LegalMattersRow {
   Description: string | null;
   CourtName: string | null;
   OtherParty: string | null;
-  Role: string | null;
+  MyRole: string | null;
   FeeArrangement: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -3954,7 +3955,7 @@ export interface MailItemsRow {
   ExpectedDate: string | null;
   FromName: string | null;
   OrderNumber: string | null;
-  LetterKind: string | null;
+  LetterType: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -4265,7 +4266,6 @@ export interface MilitaryServiceRow {
   FinalRank: string | null;
   DischargeType: string | null;
   DD214Location: string | null;
-  Rank: string | null;
   Component: string | null;
   Deployments: string | null;
   HasVAHealthCare: number | null;
@@ -4293,7 +4293,6 @@ export interface MoodLogRow {
   Trigger: string | null;
   WhatHelped: string | null;
   Situation: string | null;
-  Feeling: string | null;
   Outcome: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -4336,9 +4335,9 @@ export interface MovingBoxesRow {
   Contents: string | null;
   IsFragile: number | null;
   IsOpenFirst: number | null;
-  ToRoom: string | null;
-  Weight: number | null;
+  WeightPounds: number | null;
   PackedDate: string | null;
+  ToRoom: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -4602,7 +4601,7 @@ export interface OutfitsRow {
   Items: string | null;
   Occasion: string | null;
   PhotoURL: string | null;
-  Season: string | null;
+  Seasons: string | null;
   LastWornDate: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -5028,9 +5027,9 @@ export interface PersonEstablishmentsRow {
   DietOptions: string | null;
   HeardFrom: string | null;
   AisleOrder: string | null;
+  IsMailOrder: number | null;
   Phone: string | null;
   Hours: string | null;
-  IsMailOrder: number | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -5650,7 +5649,6 @@ export interface PregnanciesRow {
   BirthPlaceName: string | null;
   Notes: string | null;
   ConceptionDate: string | null;
-  HospitalName: string | null;
   BirthPlan: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -6203,8 +6201,8 @@ export interface RoomsRow {
   SquareFeet: number | null;
   PaintColor: string | null;
   Notes: string | null;
-  Width: number | null;
-  Length: number | null;
+  WidthFeet: number | null;
+  LengthFeet: number | null;
   FlooringType: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -6262,7 +6260,7 @@ export interface SavedRoutesRow {
   Modes: string | null;
   Minutes: number | null;
   Notes: string | null;
-  DepartAt: string | null;
+  DepartTime: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -6333,9 +6331,9 @@ export interface ScamChecksRow {
   Summary: string;
   WarningSigns: string | null;
   Verdict: string | null;
-  FromWho: string | null;
-  Contact: string | null;
-  LostMoney: number | null;
+  SenderName: string | null;
+  SenderContact: string | null;
+  AmountLost: number | null;
   ReportedTo: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -6840,7 +6838,7 @@ export interface SupplyStashRow {
   Color: string | null;
   StorageLocation: string | null;
   Brand: string | null;
-  Weight: string | null;
+  YarnWeight: string | null;
   Fiber: string | null;
   DyeLot: string | null;
   Cost: number | null;
@@ -7283,7 +7281,7 @@ export interface TransactionItemsRow {
   ReturnStatus: string | null;
   StoreName: string | null;
   Amount: number | null;
-  Reason: string | null;
+  ReturnReason: string | null;
   TrackingNumber: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -7359,9 +7357,9 @@ export interface TransitPassesRow {
   CurrencyCode: string | null;
   RenewalDate: string | null;
   CardLastFour: string | null;
-  AutoReload: number | null;
+  HasAutoReload: number | null;
   Fare: number | null;
-  IsReduced: number | null;
+  IsReducedFare: number | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -7459,8 +7457,8 @@ export interface UtilityAccountsRow {
   OutageURL: string | null;
   Phone: string | null;
   PlanName: string | null;
-  BudgetBilling: number | null;
-  AutoPay: number | null;
+  HasBudgetBilling: number | null;
+  HasAutoPay: number | null;
   StartDate: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
@@ -7483,7 +7481,7 @@ export interface VAClaimsRow {
   Status: string;
   FiledDate: string | null;
   DecisionDate: string | null;
-  ClaimLastFour: string | null;
+  ClaimNumberLastFour: string | null;
   RepresentativeOrganizationID: number | null;
   NextStep: string | null;
   RowTab: string | null;
@@ -7855,10 +7853,10 @@ export interface WorkBenefitsRow {
   EmployerValuePerYear: number | null;
   CurrencyCode: string | null;
   Notes: string | null;
-  Provider: string | null;
-  Coverage: string | null;
+  ProviderName: string | null;
+  CoverageLevel: string | null;
   CostPeriod: string | null;
-  EnrollBy: string | null;
+  EnrollByDate: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -7994,7 +7992,7 @@ export interface WorkReviewsRow {
   Feedback: string | null;
   Goals: string | null;
   ReviewerPersonID: number | null;
-  Period: string | null;
+  ReviewPeriod: string | null;
   Strengths: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */

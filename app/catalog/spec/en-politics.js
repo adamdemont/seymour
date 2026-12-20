@@ -11,7 +11,7 @@ export default {
   "frame.politics.f.InfoURL": "Watch",
   "frame.politics.f.TranscriptURL": "Transcript",
   "frame.politics.f.HostName": "Host",
-  "frame.politics.f.Network": "Where to watch",
+  "frame.politics.f.BroadcastNetwork": "Where to watch",
   "frame.politics.f.Notes": "Notes",
   "frame.politics.f.ParentEventID": "Parent event",
   "frame.politics.f.EstablishmentID": "Establishment",

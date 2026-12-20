@@ -68,7 +68,7 @@ export default {
   "frame.creative.o.Status.Declined": "Declined",
   "frame.creative.o.Status.Withdrawn": "Withdrawn",
   "frame.creative.f.ResponseDate": "Heard back",
-  "frame.creative.f.Payment": "Paid",
+  "frame.creative.f.PaymentAmount": "Paid",
   "frame.creative.f.SubmissionURL": "Submission page",
   "frame.creative.f.CurrencyCode": "Currency code",
   "frame.creative.tab.submissions": "Submissions and gigs",

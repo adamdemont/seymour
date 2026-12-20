@@ -81,7 +81,7 @@ export default {
   "frame.familytree.f.PredictedRelationship": "Likely relationship",
   "frame.familytree.f.PredictedRelationship.hint": "Shared cM Project ranges.",
   "frame.familytree.f.SharedSegments": "Shared segments",
-  "frame.familytree.f.LongestSegment": "Longest segment (cM)",
+  "frame.familytree.f.LongestSegmentCM": "Longest segment (cM)",
   "frame.familytree.f.Side": "Side",
   "frame.familytree.o.Side.Mother's side": "Mother's side",
   "frame.familytree.o.Side.Father's side": "Father's side",

@@ -94,7 +94,7 @@ export default {
   "frame.upkeep.f.PermitNumber": "Permit",
   "frame.upkeep.f.StartDate": "Starts",
   "frame.upkeep.f.EndDate": "Done by",
-  "frame.upkeep.f.PermitRequired": "Needs a permit",
+  "frame.upkeep.f.IsPermitRequired": "Needs a permit",
   "frame.upkeep.f.projects_Description": "Description",
   "frame.upkeep.f.CurrencyCode": "Currency code",
   "frame.upkeep.tab.projects": "Projects",

@@ -10,7 +10,7 @@ export default {
   "frame.parenting.f.BirthPlaceName": "Birth place",
   "frame.parenting.f.Notes": "Notes",
   "frame.parenting.f.ConceptionDate": "Conception (estimated)",
-  "frame.parenting.f.HospitalName": "Hospital or birth center",
+  "frame.parenting.f.pregnancy_BirthPlaceName": "Hospital or birth center",
   "frame.parenting.f.BirthPlan": "Birth plan",
   "frame.parenting.f.BirthPlaceEstablishmentID": "Birth place establishment",
   "frame.parenting.tab.pregnancy": "Pregnancy",
