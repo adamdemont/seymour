@@ -5,15 +5,22 @@
 // contrast): a color that falls short keeps its hue and moves only as far in lightness as it
 // must, and the change is listed so you can see why. Nothing leaves the device.
 
-import { contrast, over, isDark, shortfalls } from '../design/contrast.js';
+import { contrast, over, isDark, shortfalls, checkedPairs } from '../design/contrast.js';
+import { GROUP_HEX, FONT_CHOICES, CORNERS } from './theme-data.js';
+
+/** The values a pasted look may hold (anything else is dropped). */
+const ALLOWED = /** @type {Record<string, string[]>} */ ({ font: FONT_CHOICES.ui, headings: [...FONT_CHOICES.headings, 'same'], reading: FONT_CHOICES.reading, corners: Object.keys(CORNERS), scale: ['compact', 'standard', 'large'] });
 
 /** The colors you can set, in the order the maker shows them. The first four are asked for; the rest are worked out unless you set them. */
 export const PICKED = ['canvas', 'surface', 'ink', 'accent'];
-export const MORE = ['muted', 'rule-strong', 'danger', 'warn', 'ok'];
+export const MORE = ['nav', 'muted', 'rule-strong', 'danger', 'warn', 'ok'];
+/** The look a theme carries besides its colors (December 20): fonts, corners and heading scale. */
+export const LOOK_KEYS = ['font', 'headings', 'reading', 'corners', 'scale'];
+export const GROUP_KEYS = Object.keys(GROUP_HEX).flatMap((g) => [`group-${g}`, `group-${g}-text`, `group-${g}-soft`]);
 export const TYPE_KEYS = ['type-blogs', 'type-social', 'type-forums', 'type-podcasts', 'type-video', 'type-calendars'];
 /** Every token a theme sets (the brand colors are the same in every theme and stay as they are). */
-export const TOKENS = ['canvas', 'surface', 'surface-2', 'ink', 'ink-2', 'muted', 'faint', 'rule', 'rule-strong', 'hover', 'scrim', 'accent', 'on-accent', 'accent-text', 'accent-soft', 'focus',
-  'danger', 'danger-soft', 'on-danger', 'warn', 'warn-soft', 'ok', 'ok-soft', ...TYPE_KEYS, 'shadow-float'];
+export const TOKENS = ['canvas', 'nav', 'surface', 'surface-2', 'ink', 'ink-2', 'muted', 'faint', 'rule', 'rule-strong', 'hover', 'scrim', 'accent', 'on-accent', 'accent-text', 'accent-soft', 'focus',
+  'danger', 'danger-soft', 'on-danger', 'warn', 'warn-soft', 'ok', 'ok-soft', ...TYPE_KEYS, ...GROUP_KEYS, 'shadow-float'];
 
 // The status and section colors to start from, light and dark (Daylight's and Midnight's).
 const START = {
@@ -77,7 +84,7 @@ export function nudge(hex, grounds, floor, lighter) {
 }
 
 /**
- * @typedef {{ canvas: string, surface: string, ink: string, accent: string, muted?: string, 'rule-strong'?: string, danger?: string, warn?: string, ok?: string }} Picks
+ * @typedef {{ canvas: string, surface: string, ink: string, accent: string, nav?: string, muted?: string, 'rule-strong'?: string, danger?: string, warn?: string, ok?: string }} Picks
  * @typedef {{ key: string, from: string, to: string }} Moved a color you picked, moved to stay legible
  * @typedef {{ vars: Record<string, string>, dark: boolean, moved: Moved[], short: import('../design/contrast.js').Shortfall[], checks: number }} Made
  */
@@ -109,7 +116,12 @@ export function makeTheme(picks, { high = false } = {}) {
   }
   if (picks.canvas && canvas !== yourCanvas) moved.push({ key: 'canvas', from: yourCanvas, to: canvas });
   const surface2 = over(dark ? '#ffffff' : '#000000', dark ? 0.05 : 0.035, surface);
-  const grounds = [canvas, surface, surface2];
+  // The side panel: yours, kept on the panels' side of light and dark with room for text; else the panels'.
+  const yourNav = cleanHex(picks.nav);
+  let nav = yourNav ? roomy(yourNav) : surface;
+  if (isDark(nav) !== dark) nav = surface;
+  if (yourNav && nav !== yourNav) moved.push({ key: 'nav', from: yourNav, to: nav });
+  const grounds = [canvas, nav, surface, surface2];
   const hover = over(dark ? '#ffffff' : '#000000', 0.06, surface);
   /** Your color, or the one worked out, moved if it must be; a move of yours is listed. @param {string} key @param {string} fallback @param {string[]} on @param {number} floor */
   const take = (key, fallback, on, floor) => {
@@ -152,7 +164,7 @@ export function makeTheme(picks, { high = false } = {}) {
   const ruleStrong = take('rule-strong', over(ink, 0.42, surface), grounds, 3);
   const start = START[dark ? 'dark' : 'light'];
   /** @type {Record<string, string>} */ const vars = {
-    canvas, surface, 'surface-2': surface2, ink, 'ink-2': ink2, muted, faint: over(ink, 0.38, surface),
+    canvas, nav, surface, 'surface-2': surface2, ink, 'ink-2': ink2, muted, faint: over(ink, 0.38, surface),
     rule: over(ink, 0.13, surface), 'rule-strong': ruleStrong,
     hover: dark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.06)', scrim: dark ? 'rgba(0, 0, 0, 0.62)' : 'rgba(16, 20, 28, 0.45)',
     accent, 'on-accent': onAccent, 'accent-text': accentText, 'accent-soft': accentSoft, focus: accentText,
@@ -170,17 +182,25 @@ export function makeTheme(picks, { high = false } = {}) {
   }
   vars['on-danger'] = ['#ffffff', '#000000', canvas].sort((a, b) => contrast(b, vars.danger) - contrast(a, vars.danger))[0];
   for (const k of TYPE_KEYS) vars[k] = nudge(/** @type {any} */ (start)[k], [...grounds, accentSoft, hover], marks, away);
+  // Each group's color, toned for your grounds like the built-in themes' (design/build_tokens.py).
+  for (const [g, hex] of Object.entries(GROUP_HEX)) {
+    let tint = softOf(hex, dark ? 0.2 : 0.14);
+    for (let a = 0.12; a > 0.03 && contrast(ink, tint) < text; a -= 0.02) tint = softOf(hex, a);
+    vars[`group-${g}`] = nudge(hex, [...grounds, accentSoft, tint], marks, away);
+    vars[`group-${g}-text`] = nudge(hex, [...grounds, accentSoft, tint], text, away);
+    vars[`group-${g}-soft`] = tint;
+  }
   vars['shadow-float'] = dark ? '0 20px 44px -12px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.45)' : '0 18px 40px -14px rgba(30, 40, 55, 0.3), 0 2px 6px rgba(30, 40, 55, 0.08)';
   const short = shortfalls((n) => vars[n], { highContrast: high, dark });
-  return { vars, dark, moved, short, checks: CHECKS };
+  return { vars, dark, moved, short, checks: checkedPairs() };
 }
 
-/** How many pairs design/contrast.js checks in a theme (the number the maker says passed). */
-const CHECKS = 3 * 5 + 4 + 3 * 4 + 2 + 3 * 3 + 6 * 4;
 
 /** A theme as words you can copy and paste into another device or send someone: no account, no server. */
 export function themeCode(/** @type {Partial<Picks>} */ picks) {
   const parts = [...PICKED, ...MORE].map((k) => [k, cleanHex(/** @type {any} */ (picks)[k])]).filter(([, v]) => v);
+  const look = /** @type {any} */ (picks).look ?? {};
+  for (const k of LOOK_KEYS) if (typeof look[k] === 'string' && /^[a-z]+$/.test(look[k])) parts.push([k, look[k]]);
   return 'seymour-theme ' + parts.map(([k, v]) => `${k}=${v}`).join(' ');
 }
 
@@ -193,5 +213,8 @@ export function readThemeCode(code) {
     const hex = cleanHex(m[2]);
     if (hex && [...PICKED, ...MORE].includes(m[1])) out[m[1]] = hex;
   }
-  return PICKED.every((k) => out[k]) ? /** @type {Picks} */ (out) : null;
+  if (!PICKED.every((k) => out[k])) return null;
+  /** @type {Record<string, string>} */ const look = {};
+  for (const m of s.matchAll(/\b([a-z]+)=([a-z]+)\b/g)) if (LOOK_KEYS.includes(m[1]) && ALLOWED[m[1]]?.includes(m[2])) look[m[1]] = m[2];
+  return /** @type {Picks} */ (Object.keys(look).length ? { ...out, look } : out);
 }

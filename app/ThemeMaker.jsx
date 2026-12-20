@@ -11,8 +11,11 @@ import { pref, setPref } from './prefs.js';
 import { say } from './toast.jsx';
 import { Icon } from './Icon.jsx';
 import { THEMES } from './looks.js';
+import { THEME_LOOKS, FONT_CHOICES, FONT_NAMES, FONT_STACKS } from './theme-data.js';
 import { useWords } from './words.js';
 import { makeTheme, cleanHex, themeCode, readThemeCode, PICKED, MORE } from './theme-maker.js';
+
+const MAX_SAVED = 12;
 
 const STARTS = ['light', 'paper', 'sepia', 'meadow', 'sky', 'dark', 'night', 'forest', 'graphite', 'dusk', 'contrast', 'contrastDark'];
 // Quick accents: the six Settings offers and the pitcher's cranberry.
@@ -29,6 +32,8 @@ export function colorsOf(option) {
   const css = getComputedStyle(probe);
   /** @type {Record<string, string>} */ const out = {};
   for (const k of PICKED) out[k] = cleanHex(css.getPropertyValue(`--${k}`)) ?? '#000000';
+  const nav = cleanHex(css.getPropertyValue('--nav'));
+  if (nav && nav !== out.surface) out.nav = nav;
   probe.remove();
   return out;
 }
@@ -36,9 +41,29 @@ export function colorsOf(option) {
 /** The theme on the page now, as a starting point. */
 function startingTheme() {
   const now = pref('appearance.theme');
-  if (now === 'custom' && pref('appearance.custom')) return { from: 'custom', picks: { ...pref('appearance.custom') } };
+  const mine = pref('appearance.custom');
+  if (now === 'custom' && mine) { const { look, id, name, ...colors } = mine; return { from: 'custom', picks: colors, look: { ...lookOf('dark'), ...(look ?? {}) }, id, name }; }
   const from = THEMES[now] && now !== 'custom' ? now : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  return { from, picks: colorsOf(from) };
+  return { from, picks: colorsOf(from), look: lookOf(from), id: null, name: '' };
+}
+
+/** A built-in theme's fonts and corners, as the maker's starting look. @param {string} option */
+function lookOf(option) {
+  const l = THEME_LOOKS[THEMES[option] ?? 'midnight'] ?? THEME_LOOKS.midnight;
+  return { font: l.ui, headings: l.headings, reading: l.reading, corners: l.corners, scale: 'standard' };
+}
+
+/** A font choice, each name shown in its own face. @param {{ k: string, choice: string, options: string[], onPick: (o: string) => void, extra?: string[] }} props */
+function FontPick({ k, choice, options, onPick, extra = [] }) {
+  const id = `tm-${k}`;
+  return (
+    <div class="fr-tmaker__line">
+      <label for={id}>{t(`frame.setting.appearance.${k}.label`)}</label>
+      <select id={id} class="fr-select" value={choice} style={{ fontFamily: FONT_STACKS[choice] ?? 'inherit' }} onChange={(e) => onPick(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
+        {[...options, ...extra].map((o) => <option key={o} value={o} style={{ fontFamily: FONT_STACKS[o] ?? 'inherit' }}>{FONT_NAMES[o] ?? t(`frame.setting.appearance.${k}.${o}`)}</option>)}
+      </select>
+    </div>
+  );
 }
 
 /**
@@ -94,7 +119,7 @@ function Preview({ vars, dark, look }) {
   const style = /** @type {Record<string, string>} */ ({ '--tp-size': `${15 * (SCALE[look.textSize] ?? 1)}px`, colorScheme: dark ? 'dark' : 'light' });
   for (const [k, v] of Object.entries(vars)) style[`--${k}`] = v;
   return (
-    <div class="fr-tpreview" style={style} data-font={look.font} data-headings={look.headings} data-corners={look.corners} data-density={look.density} inert aria-hidden="true">
+    <div class="fr-tpreview" style={style} data-font={look.font} data-headings={look.headings} data-reading={look.reading} data-corners={look.corners} data-scale={look.scale} data-density={look.density} inert aria-hidden="true">
       <div class="fr-tpreview__panel">
         <span class="fr-tpreview__brand"><img src="/favicon.svg" alt="" width="20" height="20" />{t('frame.brand')}</span>
         <span class="fr-tpreview__nav" aria-current="page" style={{ '--c': vars['type-blogs'] }}><i />{w('p.articles')}</span>
@@ -139,10 +164,11 @@ export function ThemeMaker({ open, onClose }) {
   const first = useMemo(startingTheme, [open]);
   const [from, setFrom] = useState(first.from);
   const [picks, setPicks] = useState(/** @type {Record<string, string | undefined>} */ (first.picks));
-  const [look, setLook] = useState(() => ({
-    font: String(pref('appearance.font') ?? 'atkinson'), headings: String(pref('appearance.headings') ?? 'fraunces'), corners: String(pref('appearance.corners') ?? 'soft'),
+  const [look, setLook] = useState(/** @returns {Record<string, string>} */ () => ({
+    ...first.look,
     textSize: String(pref('appearance.textSize') ?? 'normal'), density: String(pref('appearance.density') ?? 'standard'), motion: String(pref('access.motion') ?? 'system'),
   }));
+  const [name, setName] = useState(first.name || w('defaultName', { n: (/** @type {any[]} */ (pref('appearance.saved') ?? [])).length + 1 }));
   const [pasting, setPasting] = useState(false);
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState('');
@@ -155,15 +181,18 @@ export function ThemeMaker({ open, onClose }) {
     if (!open && d.open) d.close();
   }, [open]);
   const set = (/** @type {string} */ k, /** @type {string | undefined} */ v) => setPicks((p) => { const n = { ...p }; if (v) n[k] = v; else delete n[k]; return n; });
-  const startFrom = (/** @type {string} */ o) => { setFrom(o); setPicks(colorsOf(o)); };
+  const startFrom = (/** @type {string} */ o) => { setFrom(o); setPicks(colorsOf(o)); setLook((l) => ({ ...l, ...lookOf(o) })); };
   const use = async () => {
     /** @type {Record<string, string>} */ const keep = {};
     for (const k of [...PICKED, ...MORE]) { const v = cleanHex(picks[k]); if (v) keep[k] = v; }
-    await setPref('appearance.custom', keep);
+    // Your theme carries its own fonts, corners and heading size, like a built-in one, and is kept
+    // with your other themes (newest first) so the switcher can bring it back.
+    const id = first.id ?? `t${Date.now().toString(36)}`;
+    const mine = { ...keep, id, name: name.trim() || w('defaultName', { n: 1 }), look: { font: look.font, headings: look.headings, reading: look.reading, corners: look.corners, scale: look.scale } };
+    const saved = /** @type {any[]} */ (pref('appearance.saved') ?? []).filter((x) => x.id !== id);
+    await setPref('appearance.saved', [mine, ...saved].slice(0, MAX_SAVED));
+    await setPref('appearance.custom', mine);
     await setPref('appearance.theme', 'custom');
-    await setPref('appearance.font', look.font);
-    await setPref('appearance.headings', look.headings);
-    await setPref('appearance.corners', look.corners);
     await setPref('appearance.textSize', look.textSize);
     await setPref('appearance.density', look.density);
     await setPref('access.motion', look.motion);
@@ -171,13 +200,16 @@ export function ThemeMaker({ open, onClose }) {
     onClose();
   };
   const copy = async () => {
-    try { await navigator.clipboard.writeText(themeCode(/** @type {any} */ (picks))); say(w('copied')); } catch { setPasting(true); setCode(themeCode(/** @type {any} */ (picks))); }
+    const withLook = /** @type {any} */ ({ ...picks, look });
+    try { await navigator.clipboard.writeText(themeCode(withLook)); say(w('copied')); } catch { setPasting(true); setCode(themeCode(withLook)); }
   };
   const paste = (/** @type {Event} */ e) => {
     e.preventDefault();
     const got = readThemeCode(code);
     if (!got) { setCodeError(w('codeBad')); return; }
-    setPicks({ ...got });
+    const { look: pastedLook, ...colors } = /** @type {any} */ (got);
+    setPicks({ ...colors });
+    if (pastedLook) setLook((l) => ({ ...l, ...pastedLook }));
     setFrom('code');
     setCodeError('');
     setPasting(false);
@@ -193,6 +225,10 @@ export function ThemeMaker({ open, onClose }) {
       {open && (
         <div class="fr-sheet__body">
           <div class="fr-tmaker__controls">
+            <div class="fr-tmaker__line">
+              <label for="tm-name">{w('name')}</label>
+              <input id="tm-name" class="fr-input" value={name} maxLength={40} autoComplete="off" onInput={(e) => setName(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+            </div>
             <div class="fr-tmaker__line">
               <label for="tm-from">{w('startFrom')}</label>
               <select id="tm-from" class="fr-select" value={STARTS.includes(from) ? from : ''} onChange={(e) => startFrom(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
@@ -222,13 +258,15 @@ export function ThemeMaker({ open, onClose }) {
             </div>
             <fieldset class="fr-tmaker__group">
               <legend>{w('type')}</legend>
-              <Pick k="font" choice={look.font} options={['atkinson', 'system', 'serif', 'mono']} onPick={(o) => setLook((l) => ({ ...l, font: o }))} />
-              <Pick k="headings" choice={look.headings} options={['fraunces', 'serif', 'system', 'same']} onPick={(o) => setLook((l) => ({ ...l, headings: o }))} />
+              <FontPick k="font" choice={look.font} options={FONT_CHOICES.ui} onPick={(o) => setLook((l) => ({ ...l, font: o }))} />
+              <FontPick k="headings" choice={look.headings} options={FONT_CHOICES.headings} extra={['same']} onPick={(o) => setLook((l) => ({ ...l, headings: o }))} />
+              <FontPick k="reading" choice={look.reading} options={FONT_CHOICES.reading} onPick={(o) => setLook((l) => ({ ...l, reading: o }))} />
               <Pick k="textSize" choice={look.textSize} options={['small', 'normal', 'large', 'larger', 'largest']} onPick={(o) => setLook((l) => ({ ...l, textSize: o }))} />
+              <Seg label="scale" choice={look.scale} options={['compact', 'standard', 'large']} words={(o) => t(`frame.setting.appearance.scale.${o}`)} onPick={(o) => setLook((l) => ({ ...l, scale: o }))} />
             </fieldset>
             <fieldset class="fr-tmaker__group">
               <legend>{w('shape')}</legend>
-              <Seg label="corners" choice={look.corners} options={['square', 'soft', 'round']} words={(o) => t(`frame.setting.appearance.corners.${o}`)} onPick={(o) => setLook((l) => ({ ...l, corners: o }))} />
+              <Seg label="corners" choice={look.corners} options={['square', 'soft', 'rounded', 'round']} words={(o) => t(`frame.setting.appearance.corners.${o}`)} onPick={(o) => setLook((l) => ({ ...l, corners: o }))} />
               <Seg label="density" choice={look.density} options={['compact', 'standard', 'roomy']} words={(o) => t(`frame.setting.appearance.density.${o}`)} onPick={(o) => setLook((l) => ({ ...l, density: o }))} />
               <Seg label="motion" choice={look.motion} options={['system', 'less']} words={(o) => t(`frame.setting.access.motion.${o}`)} onPick={(o) => setLook((l) => ({ ...l, motion: o }))} />
             </fieldset>

@@ -13,6 +13,7 @@ import { helpOpen } from './Help.jsx';
 import { addOpen } from './add-open.js';
 import { checkDue } from './checker.js';
 import { goOpen } from './go.js';
+import { themeOpen } from './theme-switch.js';
 import { singleKeys } from './rows.js';
 import { keyOf } from './keymap.js';
 
@@ -44,6 +45,7 @@ export function startKeys() {
     if (k === keyOf('search')) { e.preventDefault(); if (route.value.screen === 'search') /** @type {HTMLElement | null} */ (document.querySelector('.fr-bigsearch input'))?.focus(); else navigate('/search'); return; }
     if (k === keyOf('help')) { e.preventDefault(); helpOpen.value = true; return; }
     if (k === keyOf('add')) { e.preventDefault(); addOpen.value = {}; return; }
+    if (k === keyOf('theme')) { e.preventDefault(); themeOpen.value = true; return; }
     if (k === keyOf('refresh')) { e.preventDefault(); checkDue({ all: true }); }
   });
 }
