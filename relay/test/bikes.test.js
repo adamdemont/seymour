@@ -17,6 +17,7 @@ test('the bundled list holds only open US systems with an area, each at an https
     assert.equal(s.box.length, 4);
     assert.ok(s.box[0] <= s.box[1] && s.box[2] <= s.box[3], s.id);
     assert.doesNotMatch(s.name, /car ?share/i);
+    assert.ok(s.box[1] - s.box[0] <= 1.5 && s.box[3] - s.box[2] <= 1.5, `${s.id} covers too wide an area`);
   }
 });
 
@@ -34,6 +35,8 @@ test('feed addresses come from the index (version 2 or 3) and only on its own ho
   const v2 = { data: { en: { feeds: [{ name: 'station_information', url: 'https://gbfs.example/en/station_information.json' }, { name: 'station_status', url: 'https://elsewhere.example/status.json' }] } } };
   assert.equal(feedUrl(v2, 'https://gbfs.example/gbfs.json', ['station_information']), 'https://gbfs.example/en/station_information.json');
   assert.equal(feedUrl(v2, 'https://gbfs.example/gbfs.json', ['station_status']), null, 'another host is refused');
+  const lyft = { data: { en: { feeds: [{ name: 'station_status', url: 'https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_status.json' }] } } };
+  assert.equal(feedUrl(lyft, 'https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json', ['station_status']), 'https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_status.json', 'Lyft\'s shared host is allowed');
   const v3 = { data: { feeds: [{ name: 'vehicle_status', url: 'https://gbfs.example/v3/vehicle_status' }] } };
   assert.equal(feedUrl(v3, 'https://gbfs.example/v3/gbfs', ['vehicle_status', 'free_bike_status']), 'https://gbfs.example/v3/vehicle_status');
   assert.equal(feedUrl({ data: { feeds: [{ name: 'station_status', url: 'http://gbfs.example/x' }] } }, 'https://gbfs.example/gbfs', ['station_status']), null, 'plain http is refused');
