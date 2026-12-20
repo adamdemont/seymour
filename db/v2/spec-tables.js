@@ -786,12 +786,12 @@ export const SPEC_TABLES = {
     HomeID: { type: 'ref', ref: "Homes" },
     BoxNumber: { type: 'whole', min: 0, max: 1000000000, required: true },
     RoomID: { type: 'ref', ref: "Rooms" },
+    ToRoomName: { type: 'text', max: 300 },
     Contents: { type: 'long', max: 10000 },
     IsFragile: { type: 'check' },
     IsOpenFirst: { type: 'check' },
     WeightPounds: { type: 'number', min: -1000000000000, max: 1000000000000 },
     PackedDate: { type: 'date' },
-    ToRoom: { type: 'text', max: 300 },
     RowTab: { type: 'text', max: 100 },
   } },
   OptOuts: { name: "Name", fields: {

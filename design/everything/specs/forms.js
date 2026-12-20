@@ -197,7 +197,7 @@ SEY.deepen([
       optouts: [['Notes', 'text', 'Notes', '', 'new']] } },
   { to: 'home.moving',
     cols: {
-      boxes: [['ToRoom', 'text', 'Goes to', 'The room in the new place.', 'new'], ['WeightPounds', 'num', 'Weight', '', 'new adv'], ['PackedDate', 'date', 'Packed', '', 'new']],
+      boxes: [['ToRoomName', 'text', 'Goes to', 'The room in the new place.', 'new'], ['WeightPounds', 'num', 'Weight', '', 'new adv'], ['PackedDate', 'date', 'Packed', '', 'new']],
       movers: [['MCNumber', 'text', 'MC number', 'Interstate movers have one; check it on FMCSA.', 'new'], ['Email', 'email', 'Email', '', 'new'], ['MoveDate', 'date', 'Move date', '', 'new'], ['Deposit', 'money', 'Deposit', 'Licensed movers rarely ask for a big one.', 'new'], ['InventoryURL', 'file', 'Inventory or estimate', '', 'new']] } },
   { to: 'home.househunting',
     cols: {

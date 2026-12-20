@@ -4332,12 +4332,12 @@ export interface MovingBoxesRow {
   HomeID: number | null;
   BoxNumber: number;
   RoomID: number | null;
+  ToRoomName: string | null;
   Contents: string | null;
   IsFragile: number | null;
   IsOpenFirst: number | null;
   WeightPounds: number | null;
   PackedDate: string | null;
-  ToRoom: string | null;
   RowTab: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;

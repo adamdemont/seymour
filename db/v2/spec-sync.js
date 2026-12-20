@@ -277,7 +277,7 @@ export const SPEC_SYNC = {
   },
   MovingBoxes: {
     key: 'Key', fixed: ['CreatedAt', 'RowTab'],
-    groups: { homeID: ["HomeID"], boxNumber: ["BoxNumber"], roomID: ["RoomID"], contents: ["Contents"], isFragile: ["IsFragile"], isOpenFirst: ["IsOpenFirst"], weightPounds: ["WeightPounds"], packedDate: ["PackedDate"], toRoom: ["ToRoom"], trash: ['TrashedAt'] },
+    groups: { homeID: ["HomeID"], boxNumber: ["BoxNumber"], roomID: ["RoomID"], toRoomName: ["ToRoomName"], contents: ["Contents"], isFragile: ["IsFragile"], isOpenFirst: ["IsOpenFirst"], weightPounds: ["WeightPounds"], packedDate: ["PackedDate"], trash: ['TrashedAt'] },
     refs: { HomeID: "Homes", RoomID: "Rooms" },
   },
   OptOuts: {

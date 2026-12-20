@@ -832,7 +832,7 @@ export const SPEC_QUERIES = {
     tables: ["OptOuts"], bind: () => [], shape: 'rows',
   },
   "spec.moving.boxes": {
-    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, x.BoxNumber, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, x.Contents, x.IsFragile, x.IsOpenFirst, x.WeightPounds, x.PackedDate, x.ToRoom FROM MovingBoxes x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
+    sql: "SELECT x.Key AS key, (SELECT r.Key FROM Homes r WHERE r.ID = x.HomeID) AS HomeID, (SELECT r.Name FROM Homes r WHERE r.ID = x.HomeID) AS HomeIDName, x.BoxNumber, (SELECT r.Key FROM Rooms r WHERE r.ID = x.RoomID) AS RoomID, (SELECT r.Name FROM Rooms r WHERE r.ID = x.RoomID) AS RoomIDName, x.ToRoomName, x.Contents, x.IsFragile, x.IsOpenFirst, x.WeightPounds, x.PackedDate FROM MovingBoxes x WHERE x.TrashedAt IS NULL ORDER BY x.UpdatedAt DESC LIMIT 5000",
     tables: ["MovingBoxes","Homes","Rooms"], bind: () => [], shape: 'rows',
   },
   "spec.moving.movers": {
