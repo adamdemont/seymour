@@ -28,6 +28,8 @@ import { holidaysBetween } from '../core/holidays.js';
 // browser nothing closed, and their checks never ended (December 19).
 import { SPEC_MODULES as DESIGN_MODULES } from './spec/manifest.js';
 import { OWN_FILES } from './spec/own.js';
+import { HOMES } from './modules/one-home.js';
+import { topOfSection } from './modules/registry.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -815,7 +817,7 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
       'inventory', 'operations', 'profile', 'resume', 'network', 'jobs', 'work', 'schools', 'courses', 'knowledge', 'games', 'books', 'movies', 'music',
       'podcasts', 'radio', 'sports', 'standup', 'television', 'theater', 'household', 'parenting', 'caregiving', 'familytree', 'pets', 'budget', 'bills',
       'products', 'income', 'liabilities', 'insurance', 'investments', 'retirement', 'taxes', 'freestuff', 'giving', 'restaurants', 'groceries', 'nutrition', 'meals',
-      'beverages', 'civic', 'institutions', 'politics', 'elections', 'laws', 'benefits', 'service', 'medical', 'medicines', 'dental', 'vision', 'fitness', 'mental',
+      'beverages', 'civic', 'institutions', 'politics', 'elections', 'laws', 'benefits', 'service', 'medical', 'dental', 'vision', 'fitness', 'mental',
       'access', 'hygiene', 'crafts', 'collections', 'photography', 'creative', 'homes', 'upkeep', 'utilities', 'belongings', 'vehicles', 'wardrobe', 'mail',
       'moving', 'househunting', 'documents', 'matters', 'contracts', 'estate', 'trips', 'transit', 'weather', 'locals', 'regulations', 'heritage',
       'attractions', 'fauna', 'flora', 'fungi', 'outdoors', 'goals', 'habits', 'journal', 'memories', 'preparedness', 'alerts', 'scams', 'neighborhood', 'friends', 'gatherings',
@@ -897,7 +899,7 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await page.getByRole('heading', { name: 'What should Seymour help with?' }).waitFor();
   // Everything is every module but the four sensitive ones, which you turn on yourself.
   await page.getByRole('button', { name: /^Everything/ }).click();
-  await page.getByRole('button', { name: 'Continue with 111 modules' }).waitFor();
+  await page.getByRole('button', { name: 'Continue with 110 modules' }).waitFor();
   assert.equal(await page.locator('.fr-chip.is-on', { hasText: 'Dating' }).count(), 0);
   await page.getByRole('button', { name: /^Just the basics/ }).click();
   await page.getByRole('button', { name: 'Continue with 16 modules' }).click();
@@ -935,15 +937,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 111 of 115 on (the four sensitive ones start off), All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 110 of 114 on (the four sensitive ones start off; Medicines is part of Care), All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^111 of 115 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 115);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^110 of 114 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 114);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Inbox"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Inbox', 'Recovery', 'Reproductive health', 'Immigration', 'Dating']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^110 of 115 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^109 of 114 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Inbox"))').getByRole('switch').check();
@@ -6163,7 +6165,7 @@ test('Finances, Round 2 (December 16): a card’s limit used in Credit, crypto p
   await form.getByLabel(/^Interest rate/).fill('24');
   await form.getByRole('button', { name: 'Add an account' }).click();
   await page.locator('.fr-records__card', { hasText: 'Visa' }).waitFor();
-  await page.locator('.fr-modtabs a', { hasText: 'Credit' }).click();
+  await page.locator('.fr-modtabs a', { hasText: 'Cards and loans' }).click();
   const card = page.locator('.fr-records__summary li', { hasText: 'Visa' });
   await card.getByText('30% of $5,000.00 used').waitFor();
   assert.match(await card.innerText(), /about \$30\.00 interest a month/);
@@ -13835,9 +13837,11 @@ for (const M of DESIGN_MODULES) test(`In-depth modules (December 19): ${M.key}, 
   };
   // A sensitive module (Recovery, Dating…) starts off: turned on here as a person would in Settings.
   if (M.sensitive) await page.evaluate((id) => /** @type {any} */ (window).seymour.setPref('sections.on', [id]), M.sid);
-  await page.waitForSelector(`.fr-panel a[data-section="${M.sid}"]`);
+  // A module folded into another (Medicines in Care) is listed under that one.
+  await page.waitForSelector(`.fr-panel a[data-section="${topOfSection(M.sid)?.section ?? M.sid}"]`);
   /** @type {{ id: string, query: string, before: number }[]} */ const added = [];
-  for (const [i, T] of M.tabs.filter((x) => x.query).entries()) {
+  // A tab whose list lives in another module isn't shown here (app/modules/one-home.js): its home's own walk covers it.
+  for (const [i, T] of M.tabs.filter((x) => x.query && !HOMES[`${M.sid}/${x.id}`]).entries()) {
     const add = words[`frame.${M.sid}.add.${T.id}`];
     await goTo(T.id); // a summary tab (Now, Who to tell) can come first
     const before = /** @type {any[]} */ (await lib(T.query)).length;
@@ -13917,7 +13921,7 @@ for (const sid of Object.keys(OWN_FILES)) test(`In-depth tools (December 19): ${
   const M = DESIGN_MODULES.find((x) => x.sid === sid);
   const { page, errors } = await open(`/${sid}`, { bypassCSP: true }); // bypassed only so axe can run
   if (M?.sensitive) await page.evaluate((id) => /** @type {any} */ (window).seymour.setPref('sections.on', [id]), sid);
-  await page.waitForSelector(`.fr-panel a[data-section="${sid}"]`);
+  await page.waitForSelector(`.fr-panel a[data-section="${topOfSection(sid)?.section ?? sid}"]`);
   await page.locator('.fr-screen h1').waitFor();
   await page.waitForTimeout(300);
   const names = await page.locator('.fr-spectools__btn').allInnerTexts();

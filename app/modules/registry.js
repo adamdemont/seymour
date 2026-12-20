@@ -131,6 +131,13 @@ const HAND = [
 ];
 
 /**
+ * Design modules folded into a module the app had (layout pass, December 20; app/modules/one-home.js):
+ * Medicines repeated Care's medicines and conditions, so it's part of Care, for doses, vaccines and pharmacies.
+ * @type {Record<string, string>}
+ */
+const FOLDED = { medicines: 'health' };
+
+/**
  * Every module in the design's order (app/spec/index.js SPEC_ORDER): a module the app had already
  * (SPEC_MAPPED: the design's module -> its section) in its group, followed by its views; each of the
  * design's new modules on its own section (app/spec/SpecScreen.jsx). A view takes its module's group.
@@ -152,7 +159,7 @@ export const MODULES = (() => {
       continue;
     }
     const n = newOnes.get(key);
-    if (n) out.push({ id: n.sid, group, section: n.sid, commons: n.tables, private: Boolean(n.sensitive) || undefined });
+    if (n) out.push({ id: n.sid, group, section: n.sid, commons: n.tables, private: Boolean(n.sensitive) || undefined, ...(FOLDED[n.sid] ? { partOf: FOLDED[n.sid] } : {}) });
   }
   for (const m of HAND) if (!out.some((x) => x.id === m.id)) out.push({ ...m, group: /** @type {Group} */ (HAND.find((x) => x.id === m.partOf)?.group ?? m.group) });
   return out.map((m) => (m.partOf ? { ...m, group: out.find((x) => x.id === m.partOf)?.group ?? m.group } : m));
