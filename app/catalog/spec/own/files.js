@@ -4,10 +4,10 @@
 export default {
   'frame.files.tool.keep.about': 'Files past the date you chose to keep them until, ready for the Trash (nothing goes without your OK, and the Trash keeps them 30 days), and tax papers that have no date yet, with the IRS’s own periods.',
   'frame.files.tool.scan': 'Scan or add files',
-  'frame.files.tool.scan.about': 'Photograph a document’s pages with your camera to make one PDF, or add any file as it is. Files are kept in Seymour on this device, and open from their card.',
+  'frame.files.tool.scan.about': 'Photograph a document’s pages with your camera to make one PDF, or add any file as it is. Files are kept in Seymour, reach your other devices through your own cloud when you sync, and open from their card.',
   'frame.files.tool.export.about': 'Every file kept in Seymour as one zip, with a folder for each kind and an index (index.csv) that lists them all.',
   'frame.files.open': 'Open',
-  'frame.files.notHere': 'This file is kept on the device that added it, not on this one.',
+  'frame.files.notHere': 'This file isn’t on this device yet. It comes through your cloud the next time this device syncs, if the device that added it has synced since.',
   'frame.files.sc.camera': 'Photograph pages',
   'frame.files.sc.choose': 'Choose files',
   'frame.files.sc.how': 'Pages you photograph become one PDF, in the order you took them. Lay the page flat in good light, and fill the frame with it. Files you choose are kept as they are.',
@@ -24,7 +24,7 @@ export default {
   'frame.files.sc.tooBig': '“{name}” is over 100 MB, too big to keep in the browser. Keep it in your cloud and add its link instead.',
   'frame.files.sc.full': 'This device’s storage for Seymour is full. Free some space (Settings, Storage) and try again.',
   'frame.files.sc.failed': 'That file couldn’t be kept. Try again, or try another photo or file.',
-  'frame.files.sc.where': 'Files stay in this browser on this device, and nothing goes to Seymour’s servers. Export everything (in Tools) makes a copy of them all whenever you want one.',
+  'frame.files.sc.where': 'Files stay in this browser and, if you sync, in your own cloud (locked with your passphrase if you set one); nothing goes to Seymour’s servers. Export everything (in Tools) makes a copy of them all whenever you want one.',
   'frame.files.ex.none': 'Add a file first.',
   'frame.files.ex.what': { one: 'One zip with your 1 file, a folder for each kind, and index.csv listing it.', other: 'One zip with your {n} files, a folder for each kind, and index.csv listing them all.' },
   'frame.files.ex.make': 'Make the zip',
@@ -43,4 +43,6 @@ export default {
   'frame.files.irsRule': 'The IRS says to keep tax records 3 years after you file in general; 4 years for employment tax records; 6 years if you left out more than 25% of your income; 7 years if you claimed a loss from worthless securities or a bad debt. Pick the period that fits. Seymour counts from the paper’s date; change that date if you filed later.',
   'frame.files.keepYears': { one: '1 year', other: '{n} years' },
   'frame.files.keepSet': 'Keeping “{name}” until {date}.',
+  'frame.files.sub': 'The documents vault: every scan, receipt, record, policy and photo attached anywhere in Seymour, with where the original is and how long to keep it.',
+  'frame.files.empty.vault.text': 'Every file in one place with its kind, date and what it’s attached to. Photograph pages to make a PDF, or add any file.',
 };
