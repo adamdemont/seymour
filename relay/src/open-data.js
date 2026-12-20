@@ -12,13 +12,17 @@
 //   /api/svc/security/kev?q=              CISA Known Exploited Vulnerabilities naming a product (no key)
 //   /api/svc/flood?lat=&lon=              FEMA's flood map (NFHL): the flood zone at a point (no key)
 //   /api/svc/water?city=&state=           EPA SDWIS: the community water systems serving a town, with their violations (no key)
+//   /api/svc/area?zip=                    Census ACS 5-year: a ZIP code area's rent, home value, income and homes (CENSUS_API_KEY)
+//   /api/svc/rent?zip=                    HUD: the fair market rent where a ZIP code is, by bedrooms (HUD_API_TOKEN)
 //
 // Each service's own documentation, checked December 19, 2026: mobile.fmcsa.dot.gov/QCDevsite/docs/qcApi
 // and apiElements; developer.nlr.gov/docs/solar/pvwatts/v8 (developer.nrel.gov stopped working May 29,
 // 2026); firms.modaps.eosdis.nasa.gov/api/area; nps.gov/subjects/developer; cisa.gov's KEV feed.
 // December 19 (late): FEMA's NFHL map service (hazards.fema.gov/arcgis/rest/services/public/NFHL, layer 28,
 // Flood Hazard Zones) and EPA's Envirofacts data service (epa.gov/node/293012: data.epa.gov/dmapservice,
-// column/operator/value paths), both tried from here that night.
+// column/operator/value paths), both tried from here that night. The Census Data API (api.census.gov/data/2024/acs/acs5,
+// variables checked in its variables pages; it wants a key since 2026) and HUD User's API (huduser.gov/portal/dataset/
+// fmr-api.html: fmr/data/{state+county FIPS}99999 with a Bearer token; usps?type=2 is the ZIP-to-county crosswalk).
 
 import { USER_AGENT } from './fetcher.js';
 
@@ -30,12 +34,15 @@ export const OPEN = {
   kev: 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json',
   flood: 'https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query',
   sdwis: 'https://data.epa.gov/dmapservice/sdwis',
+  // The newest ACS 5-year estimates (2020-2024, out December 2025); the 2021-2025 set comes out in a December.
+  acs: 'https://api.census.gov/data/2024/acs/acs5',
+  hud: 'https://www.huduser.gov/hudapi/public',
   timeoutMs: 12_000,
 };
 /** Seconds each answer is kept at the edge. */
-const KEEP = { movers: 7 * 86_400, solar: 30 * 86_400, fires: 3 * 3_600, parks: 6 * 3_600, kev: 12 * 3_600, flood: 30 * 86_400, water: 7 * 86_400 };
+const KEEP = { movers: 7 * 86_400, solar: 30 * 86_400, fires: 3 * 3_600, parks: 6 * 3_600, kev: 12 * 3_600, flood: 30 * 86_400, water: 7 * 86_400, area: 30 * 86_400, rent: 30 * 86_400 };
 /** The key each service needs (none for KEV). */
-export const OPEN_KEYS = { movers: ['FMCSA_WEBKEY'], solar: ['NREL_API_KEY'], fires: ['NASA_FIRMS_MAP_KEY'], parks: ['NPS_API_KEY'], kev: [], flood: [], water: [] };
+export const OPEN_KEYS = { movers: ['FMCSA_WEBKEY'], solar: ['NREL_API_KEY'], fires: ['NASA_FIRMS_MAP_KEY'], parks: ['NPS_API_KEY'], kev: [], flood: [], water: [], area: ['CENSUS_API_KEY'], rent: ['HUD_API_TOKEN'] };
 
 const answer = (/** @type {any} */ body, status = 200, cache = 'no-store') => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache },
@@ -60,6 +67,8 @@ export function openRoute(pathname) {
   if (pathname === '/api/svc/security/kev') return 'kev';
   if (pathname === '/api/svc/flood') return 'flood';
   if (pathname === '/api/svc/water') return 'water';
+  if (pathname === '/api/svc/area') return 'area';
+  if (pathname === '/api/svc/rent') return 'rent';
   return null;
 }
 
@@ -125,6 +134,12 @@ export function openRequest(q, url, env) {
     const state = (p.get('state') ?? '').trim().toUpperCase();
     if (!/^[A-Z][A-Z .'-]{1,59}$/.test(city) || !/^[A-Z]{2}$/.test(state)) return { refuse: 'Give a town and a two-letter state.' };
     return { href: `${OPEN.sdwis}.geographic_area/city_served/equals/${encodeURIComponent(city)}/and/state_served/equals/${state}/1:200/json`, cacheKey: `${state}:${city}` };
+  }
+  if (q === 'area' || q === 'rent') {
+    const zip = (p.get('zip') ?? '').trim();
+    if (!/^\d{5}$/.test(zip)) return { refuse: 'Give a five-digit ZIP code.' };
+    if (q === 'area') return { href: `${OPEN.acs}?get=${ACS.map((x) => x[1]).join(',')}&for=zip%20code%20tabulation%20area:${zip}&key=${encodeURIComponent(keyOf(env, 'CENSUS_API_KEY'))}`, cacheKey: zip };
+    return { href: `${OPEN.hud}/usps?type=2&query=${zip}`, cacheKey: zip };
   }
   if (q === 'kev') {
     const words = str(p.get('q'), 80);
@@ -202,6 +217,44 @@ export function trimKev(data, words) {
   return out.sort((a, b) => String(b.added).localeCompare(String(a.added))).slice(0, 50);
 }
 
+/** The ACS figures the compare shows: the answer's name for each, and the Census variable. */
+const ACS = /** @type {const} */ ([
+  ['people', 'B01003_001E'], ['rent', 'B25064_001E'], ['value', 'B25077_001E'], ['income', 'B19013_001E'],
+  ['built', 'B25035_001E'], ['homes', 'B25003_001E'], ['rented', 'B25003_003E'],
+]);
+
+/** The Census answer for one ZIP code area (a header row, then a row), as numbers; null when there's no row. @param {any} data */
+export function trimArea(data) {
+  if (!Array.isArray(data) || data.length < 2 || !Array.isArray(data[0]) || !Array.isArray(data[1])) return null;
+  const head = data[0].map(String); const row = data[1];
+  /** @param {string} v */
+  const n = (v) => { const i = head.indexOf(v); const x = i < 0 ? NaN : Number(row[i]); return Number.isFinite(x) && x >= 0 ? x : null; };
+  const out = Object.fromEntries(ACS.map(([k, v]) => [k, n(v)]));
+  const zi = head.indexOf('zip code tabulation area');
+  return { zip: zi < 0 ? null : str(String(row[zi]), 5), ...out, renterShare: out.homes && out.rented != null ? Math.round((out.rented / out.homes) * 100) : null, years: '2020-2024' };
+}
+
+/** The county a ZIP code is mostly in, from HUD's crosswalk (the most homes), as its five-digit FIPS. @param {any} data */
+export function countyOfZip(data) {
+  const list = Array.isArray(data?.data?.results) ? data.data.results : Array.isArray(data?.data) ? data.data : [];
+  const best = list.filter((r) => /^\d{5}$/.test(String(r?.geoid ?? r?.county ?? ''))).sort((a, b) => Number(b.res_ratio ?? 0) - Number(a.res_ratio ?? 0))[0];
+  return best ? String(best.geoid ?? best.county) : null;
+}
+
+/** HUD's fair market rents for the area, by bedrooms: the ZIP's own row where HUD sets them by ZIP. @param {any} data @param {string} zip */
+export function trimRent(data, zip) {
+  const d = data?.data;
+  if (!d || typeof d !== 'object') return null;
+  const rows = Array.isArray(d.basicdata) ? d.basicdata : d.basicdata ? [d.basicdata] : [];
+  const row = rows.find((r) => String(r?.zip_code ?? '') === zip) ?? rows.find((r) => /msa/i.test(String(r?.zip_code ?? ''))) ?? rows[0];
+  if (!row) return null;
+  /** @param {unknown} v */
+  const n = (v) => { const x = Number(v); return Number.isFinite(x) && x > 0 ? Math.round(x) : null; };
+  const rent = { studio: n(row.Efficiency), one: n(row['One-Bedroom']), two: n(row['Two-Bedroom']), three: n(row['Three-Bedroom']), four: n(row['Four-Bedroom']) };
+  if (Object.values(rent).every((x) => x == null)) return null;
+  return { area: str(d.metro_name || d.county_name || d.area_name, 200), byZip: String(row.zip_code ?? '') === zip, year: str(String(row.year ?? d.year ?? ''), 4), ...rent };
+}
+
 /** FEMA's flood zone at the point, in FEMA's own words; null when the map has none there. @param {any} data */
 export function trimFlood(data) {
   if (!data || !Array.isArray(data.features)) return undefined;
@@ -238,13 +291,15 @@ const CREDIT = {
   movers: 'Federal Motor Carrier Safety Administration (QCMobile)', solar: 'PVWatts, National Laboratory of the Rockies', fires: 'NASA FIRMS (VIIRS NOAA-20, near real time)',
   parks: 'National Park Service', kev: 'CISA Known Exploited Vulnerabilities catalog',
   flood: 'FEMA National Flood Hazard Layer', water: 'EPA Safe Drinking Water Information System (Envirofacts)',
+  area: 'US Census Bureau, American Community Survey 5-year estimates (2020-2024). This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.',
+  rent: 'HUD Fair Market Rents (HUD User)',
 };
 
 /** @param {string} href @param {boolean} text */
-async function get(href, text, ms = OPEN.timeoutMs) {
+async function get(href, text, ms = OPEN.timeoutMs, auth = '') {
   try {
-    const r = await fetch(href, { headers: { 'user-agent': USER_AGENT, accept: text ? 'text/csv' : 'application/json' }, signal: AbortSignal.timeout(ms), cf: { cacheTtl: 3_600 } });
-    if (!r.ok) { r.body?.cancel(); return { status: r.status }; }
+    const r = await fetch(href, { headers: { 'user-agent': USER_AGENT, accept: text ? 'text/csv' : 'application/json', ...(auth ? { authorization: `Bearer ${auth}` } : {}) }, signal: AbortSignal.timeout(ms), cf: { cacheTtl: 3_600 } });
+    if (!r.ok || r.status === 204) { r.body?.cancel(); return { status: r.status }; }
     return { status: 200, data: text ? await r.text() : await r.json() };
   } catch {
     return { status: 502 };
@@ -265,7 +320,10 @@ export async function openData(_request, env, ctx, url, q) {
   const key = new Request(`${url.origin}/api/svc/open/cache?v=3&q=${q}&k=${encodeURIComponent(/** @type {string} */ (ask.cacheKey))}${ask.words ? `&w=${encodeURIComponent(ask.words)}` : ''}`);
   const kept = cache ? await cache.match(key) : null;
   if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
-  const r = await get(/** @type {string} */ (ask.href), q === 'fires', q === 'water' || q === 'flood' ? 20_000 : OPEN.timeoutMs);
+  const hudKey = q === 'rent' ? keyOf(env, 'HUD_API_TOKEN') : '';
+  const r = await get(/** @type {string} */ (ask.href), q === 'fires', q === 'water' || q === 'flood' ? 20_000 : OPEN.timeoutMs, hudKey);
+  // The Census API answers a ZIP code with no area with 204 and nothing (some ZIP codes are only post office boxes).
+  if (q === 'area' && r.status === 204) return answer({ area: null, credit: CREDIT.area });
   if (r.status === 404 && (q === 'movers')) return answer({ carrier: null, credit: CREDIT.movers });
   if (r.status === 429) return refuse(429, 'slow_down', 'The service asked to slow down.');
   if (r.status !== 200) return refuse(502, 'unavailable', "The service didn't answer.");
@@ -293,6 +351,20 @@ export async function openData(_request, env, ctx, url, q) {
     }));
     if (ids.length && systems.every((x) => !x)) return refuse(502, 'unavailable', "EPA's drinking water records didn't answer.");
     body = { systems: systems.filter(Boolean).sort((a, b) => (b?.people ?? 0) - (a?.people ?? 0)), since: since.slice(0, 4) };
+  }
+  else if (q === 'area') {
+    const a = trimArea(r.data);
+    body = { area: a };
+  }
+  else if (q === 'rent') {
+    const zip = /** @type {string} */ (ask.cacheKey);
+    const county = countyOfZip(r.data);
+    if (!county) body = { rent: null };
+    else {
+      const f = await get(`${OPEN.hud}/fmr/data/${county}99999`, false, OPEN.timeoutMs, hudKey);
+      if (f.status !== 200) return refuse(502, 'unavailable', "HUD's fair market rents didn't answer.");
+      body = { rent: trimRent(f.data, zip), county };
+    }
   }
   else if (q === 'parks') body = url.searchParams.get('park') ? { alerts: trimParks(r.data, 'alerts') } : { parks: trimParks(r.data, 'parks') };
   else body = { vulnerabilities: trimKev(r.data, /** @type {string} */ (ask.words)) };

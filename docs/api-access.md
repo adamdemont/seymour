@@ -271,7 +271,7 @@ in https://app.box.com/developers/console.
 
 ### 10. Open government data for the in-depth tools (December 19, 2026)
 
-Four free keys, each a Cloudflare secret on the Worker. Until one is added, its tool says plainly that
+Six free keys, each a Cloudflare secret on the Worker. Until one is added, its tool says plainly that
 it waits for the key (the relay answers `not_set_up`, and `/api/config` lists `open.<service>.ready`).
 Answers are cut to what the tool shows and kept in Cloudflare's edge cache, so there is no cost.
 
@@ -281,6 +281,8 @@ Answers are cut to what the tool shows and kept in Cloudflare's edge cache, so t
 | `NREL_API_KEY` | Utilities > Solar estimate (PVWatts v8) | https://developer.nlr.gov/signup/ (developer.nrel.gov stopped working May 29, 2026) |
 | `NASA_FIRMS_MAP_KEY` | Alerts > Earthquakes and fires near you | https://firms.modaps.eosdis.nasa.gov/api/map_key/ |
 | `NPS_API_KEY` | Outdoors > Before you go (park alerts) | https://www.nps.gov/subjects/developer/get-started.htm |
+| `CENSUS_API_KEY` | House hunting > Compare places (Census figures for a ZIP code) | https://api.census.gov/data/key_signup.html (added December 19, 2026: the Census Data API now refuses calls without a key) |
+| `HUD_API_TOKEN` | Homes > Look up this address and House hunting > Compare places (fair market rent) | https://www.huduser.gov/hudapi/public/register (datasets: Fair Market Rent, USPS ZIP Code Crosswalk, Income Limits; added December 19, 2026) |
 
 CISA's Known Exploited Vulnerabilities catalog (Security > Vulnerability watch) needs no key.
 
@@ -294,6 +296,13 @@ These need no key either (added late December 19, 2026):
 The water answer lists the town's active community water systems (up to four), each with its violations
 in the last ten years (health-based, other, and not yet resolved). Operators' names and phone numbers
 are left out. Both answers are kept at the edge (water a week, flood zones 30 days).
+
+The two keyed routes send only a five-digit ZIP code: `/api/svc/area?zip=` asks the Census for the ZIP code
+area's 2020-2024 American Community Survey medians (rent, home value, household income, year built, people,
+share of homes rented), and `/api/svc/rent?zip=` finds the ZIP code's county in HUD's USPS crosswalk, then
+that county's fair market rents (the ZIP code's own row where HUD sets rents by ZIP, else the area's). Both
+are kept at the edge for 30 days. The Census asks every product to say: "This product uses the Census Bureau
+Data API but is not endorsed or certified by the Census Bureau." Compare places shows it.
 
 ## Return addresses for cloud storage
 

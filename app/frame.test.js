@@ -14345,12 +14345,14 @@ test('In-depth tools (December 19): pack for a trip from the closet, onto the tr
   assert.deepEqual(errors, []);
 });
 
-test('In-depth tools (December 19): public records check the water serving a place and its flood zone, sending only the town or a rounded point', { skip, timeout: 120_000 }, async () => {
+test('In-depth tools (December 19): public records check the water serving a place, its flood zone, fair market rent and Census figures, sending only the town, a rounded point or the ZIP code', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/utilities');
   const base = page.url().replace(/\/utilities.*$/, '');
   const json = (/** @type {any} */ body, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
   const asked = /** @type {string[]} */ ([]);
-  await page.route('**/api/svc/places/about?**', (r) => r.fulfill(json({ ref: 'locality:gn1', town: 'Sampleton', state: { code: 'NY', name: 'New York' }, country: 'US', districts: [], holidays: [] })));
+  await page.route('**/api/svc/places/about?**', (r) => r.fulfill(json({ ref: 'locality:gn1', zip: '12345', town: 'Sampleton', state: { code: 'NY', name: 'New York' }, country: 'US', districts: [], holidays: [] })));
+  await page.route('**/api/svc/rent?**', (r) => { assert.match(r.request().url(), /\/api\/svc\/rent\?zip=12345$/); return r.fulfill(json({ rent: { area: 'Sampleton, NY', byZip: true, year: '2026', studio: 1010, one: 1120, two: 1330, three: 1740, four: 2050 } })); });
+  await page.route('**/api/svc/area?**', (r) => { assert.match(r.request().url(), /\/api\/svc\/area\?zip=12345$/); return r.fulfill(json({ area: { zip: '12345', people: 23456, rent: 1250, value: 310000, income: 60000, built: 1972, renterShare: 41, years: '2020-2024' } })); });
   await page.route('**/api/svc/water?**', (r) => { asked.push(r.request().url()); return r.fulfill(json({ systems: [{ id: 'NY0000001', name: 'SAMPLETON WATER DEPT', people: 12000, source: 'surface', violations: 3, healthBased: 1, open: 1, last: '2026-02-01', lastHealth: '2025-07-01' }], since: '2016' })); });
   await page.route('**/api/svc/flood?**', (r) => { asked.push(r.request().url()); return r.fulfill(json({ flood: { zone: 'AE', subtype: null, highRisk: true, baseFloodFeet: 9 } })); });
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
@@ -14369,12 +14371,26 @@ test('In-depth tools (December 19): public records check the water serving a pla
   await page.goto(`${base}/homes`);
   await page.locator('.fr-spectools__btn', { hasText: 'Look up this address' }).click();
   const facts = page.getByRole('dialog', { name: 'Look up this address' });
-  await facts.getByText('Only a rounded point is sent', { exact: false }).first().waitFor();
-  await facts.getByRole('button', { name: 'Look up the flood zone' }).click();
+  await facts.getByText('Only a rounded point (about 100 yards) and the ZIP code are sent', { exact: false }).first().waitFor();
+  await facts.getByRole('button', { name: 'Look it up' }).click();
   await facts.getByText('Yes (a Special Flood Hazard Area)').waitFor();
   await facts.getByText('9 feet').waitFor();
   assert.match(asked[1], /\/api\/svc\/flood\?lat=40\.712&lon=-74\.006$/);
   assert.equal(await facts.getByRole('link', { name: 'FEMA Flood Map Service Center' }).getAttribute('href'), 'https://msc.fema.gov/portal/search');
+  await facts.getByRole('heading', { name: 'Fair market rent, Sampleton, NY (2026)' }).waitFor();
+  await facts.getByText('$1,330').waitFor();
+  await facts.getByText('HUD sets these for ZIP code 12345 itself.', { exact: false }).waitFor();
+  await facts.getByRole('button', { name: 'Close' }).click();
+
+  // House hunting > Compare places: the ZIP code's Census figures and HUD's fair market rent.
+  await page.goto(`${base}/househunting`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Compare places' }).click();
+  const cmp = page.getByRole('dialog', { name: 'Compare places' });
+  await cmp.getByRole('button', { name: 'Compare' }).click();
+  await cmp.getByRole('heading', { name: 'Home (ZIP 12345)' }).waitFor();
+  await cmp.getByText('$310,000').waitFor();
+  await cmp.getByText('25%').waitFor(); // $1,250 x 12 / $60,000
+  await cmp.getByText('$1,330').waitFor();
   assert.deepEqual(errors, []);
 });
 

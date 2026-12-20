@@ -1,14 +1,15 @@
 // Home > Homes' own code (expert pass, December 19): getting a deposit back (a move-out checklist and
 // a letter when it's late), an address history for federal forms, a room-by-room photo checklist
 // for move-in and move-out, and a dated repair request to the landlord. December 19 (late): Look up this
-// address, starting with the flood zone on FEMA's flood map at one of your places (/api/svc/flood).
+// address: the flood zone on FEMA's flood map at one of your places (/api/svc/flood) and HUD's fair market
+// rent for its ZIP code (/api/svc/rent).
 
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { useWords } from '../../words.js';
 import { useQuery } from '../../library.js';
 import { Icon } from '../../Icon.jsx';
-import { useOpen } from '../open-data.js';
+import { openAsk, placeFacts, useOpen } from '../open-data.js';
 import { Facts, Letter, Links, Nothing, Steps, help, longDate, today, usd } from '../Tools.jsx';
 import { addressHistory } from '../tool-math.js';
 
@@ -139,16 +140,25 @@ function RepairRequest({ all }) {
 // (about 100 yards), never the address.
 function AddressFacts() {
   useWords('homes');
-  const places = /** @type {{ key: string, name: string, lat: number, lon: number }[]} */ (useQuery('places.list').result.value ?? []).filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
+  const places = /** @type {{ key: string, name: string, lat: number, lon: number, ref: string | null }[]} */ (useQuery('places.list').result.value ?? []).filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
   const [pick, setPick] = useState('');
   const [asked, setAsked] = useState(/** @type {string | null} */ (null));
+  const [rent, setRent] = useState(/** @type {{ state: 'key' | 'failed' | 'none' } | { state: 'ok', zip: string, r: any } | null} */ (null));
   const got = useOpen(asked);
   if (!places.length) return <Nothing text={t('frame.homes.fx.first')} />;
   const place = places.find((p) => p.key === pick) ?? places[0];
   const f = got?.state === 'ok' ? /** @type {{ zone: string | null, subtype: string | null, highRisk: boolean, baseFloodFeet: number | null } | null} */ (got.body.flood) : undefined;
   return (
     <>
-      <form class="fr-toolform" onSubmit={(e) => { e.preventDefault(); setAsked(`/api/svc/flood?lat=${place.lat.toFixed(3)}&lon=${place.lon.toFixed(3)}`); }}>
+      <form class="fr-toolform" onSubmit={async (e) => {
+        e.preventDefault();
+        setAsked(`/api/svc/flood?lat=${place.lat.toFixed(3)}&lon=${place.lon.toFixed(3)}`);
+        setRent(null);
+        const f = place.ref ? await placeFacts(place.ref) : null;
+        if (!f?.zip) { setRent({ state: 'none' }); return; }
+        const r = await openAsk(`/api/svc/rent?zip=${f.zip}`);
+        setRent(r.state === 'ok' ? (r.body.rent ? { state: 'ok', zip: f.zip, r: r.body.rent } : { state: 'none' }) : { state: r.state === 'not_set_up' ? 'key' : 'failed' });
+      }}>
         <div class="fr-toolgrid">
           <div class="fr-formfield">
             <label class="fr-label" for="fr-fx-place">{t('frame.homes.fx.place')}</label>
@@ -167,6 +177,17 @@ function AddressFacts() {
         ]} />
       )}
       {f && <p class="fr-hint">{f.highRisk ? t('frame.homes.fx.ifHigh') : t('frame.homes.fx.ifNot')}</p>}
+      {rent?.state === 'ok' && (
+        <Facts heading={t('frame.homes.fx.rentH', { area: rent.r.area ?? rent.zip, year: rent.r.year ?? '' })} rows={[
+          rent.r.studio != null && [t('frame.homes.fx.b0'), usd(rent.r.studio)],
+          rent.r.one != null && [t('frame.homes.fx.b1'), usd(rent.r.one)],
+          rent.r.two != null && [t('frame.homes.fx.b2'), usd(rent.r.two)],
+          rent.r.three != null && [t('frame.homes.fx.b3'), usd(rent.r.three)],
+          rent.r.four != null && [t('frame.homes.fx.b4'), usd(rent.r.four)],
+        ]} />
+      )}
+      {rent?.state === 'ok' && <p class="fr-hint">{rent.r.byZip ? t('frame.homes.fx.rentZip', { zip: rent.zip }) : t('frame.homes.fx.rentArea')}</p>}
+      {rent && rent.state !== 'ok' && <p class="fr-hint">{t(`frame.homes.fx.rent.${rent.state}`)}</p>}
       <p class="fr-hint">{t('frame.homes.fx.how')}</p>
       <Links items={[{ href: 'https://msc.fema.gov/portal/search', text: t('frame.homes.fx.msc'), note: t('frame.homes.fx.mscNote') }]} />
     </>

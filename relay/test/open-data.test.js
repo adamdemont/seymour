@@ -4,7 +4,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
-import { trimCarrier, trimFires, trimFlood, trimKev, trimSolar, trimWater, waterSystemsOf, openRequest } from '../src/open-data.js';
+import { trimArea, trimCarrier, trimFires, trimFlood, trimKev, trimRent, trimSolar, trimWater, countyOfZip, waterSystemsOf, openRequest } from '../src/open-data.js';
 
 const O = 'https://seymourfeeds.com';
 const KEYS = { FMCSA_WEBKEY: 'fm-key', NREL_API_KEY: 'nr-key', NASA_FIRMS_MAP_KEY: 'fi-key', NPS_API_KEY: 'np-key' };
@@ -25,7 +25,7 @@ test('a keyed service says it isn\'t set up until its key is added, and /api/con
   assert.equal((await r.json()).error, 'not_set_up');
   assert.deepEqual(seen, []);
   const config = await (await worker.fetch(new Request(`${O}/api/config`), { ...base, NPS_API_KEY: 'x' }, { waitUntil() {} })).json();
-  assert.deepEqual(config.open, { movers: { ready: false }, solar: { ready: false }, fires: { ready: false }, parks: { ready: true }, kev: { ready: true }, flood: { ready: true }, water: { ready: true } });
+  assert.deepEqual(config.open, { movers: { ready: false }, solar: { ready: false }, fires: { ready: false }, parks: { ready: true }, kev: { ready: true }, flood: { ready: true }, water: { ready: true }, area: { ready: false }, rent: { ready: false } });
   assert.doesNotMatch(JSON.stringify(config), /np-key|"x"/);
 });
 
@@ -107,4 +107,45 @@ test('a town\'s water systems come from EPA with ten years of violations, and no
   assert.deepEqual(waterSystemsOf([{ pwsid: 'bad id', pws_type_code: 'CWS', pws_activity_code: 'A' }]), []);
   assert.equal(trimWater([], [], '2000'), null);
   assert.equal((await ask('/api/svc/water?city=x&state=Florida', base)).status, 400);
+});
+
+test('a ZIP code area\'s figures come from the Census with its key, and fair market rents from HUD with its token', async () => {
+  const env = { ...base, CENSUS_API_KEY: ' ce-key\n', HUD_API_TOKEN: 'hud-token' };
+  assert.equal((await ask('/api/svc/area?zip=12345', base)).status, 503);
+  reply = () => Response.json([
+    ['B01003_001E', 'B25064_001E', 'B25077_001E', 'B19013_001E', 'B25035_001E', 'B25003_001E', 'B25003_003E', 'zip code tabulation area'],
+    ['20000', '1500', '350000', '72000', '1988', '8000', '3000', '12345'],
+  ]);
+  const r = await ask('/api/svc/area?zip=12345', env);
+  assert.equal(r.status, 200);
+  assert.deepEqual((await r.json()).area, { zip: '12345', people: 20000, rent: 1500, value: 350000, income: 72000, built: 1988, homes: 8000, rented: 3000, renterShare: 38, years: '2020-2024' });
+  assert.match(seen[0], /^https:\/\/api\.census\.gov\/data\/2024\/acs\/acs5\?get=B01003_001E,.*&for=zip%20code%20tabulation%20area:12345&key=ce-key$/);
+  // The Census marks a figure it can't give with a large negative number.
+  assert.equal(trimArea([['B25064_001E'], ['-666666666']])?.rent, null);
+  assert.equal(trimArea([]), null);
+  reply = () => new Response(null, { status: 204 });
+  assert.deepEqual((await (await ask('/api/svc/area?zip=00000', env)).json()).area, null);
+  assert.equal((await ask('/api/svc/area?zip=1234', env)).status, 400);
+
+  /** @type {any[]} */ const auth = [];
+  globalThis.fetch = /** @type {any} */ (async (/** @type {any} */ url, /** @type {any} */ init) => {
+    seen.push(String(url)); auth.push(init?.headers?.authorization);
+    if (String(url).includes('/usps?')) return Response.json({ data: { results: [{ geoid: '99001', res_ratio: 0.2 }, { geoid: '99003', res_ratio: 0.8 }] } });
+    return Response.json({ data: { metro_name: 'Sample City, XX MSA', smallarea_status: '1', basicdata: [
+      { zip_code: 'MSA level', Efficiency: 1000, 'One-Bedroom': 1100, 'Two-Bedroom': 1300, 'Three-Bedroom': 1700, 'Four-Bedroom': 2000, year: '2026' },
+      { zip_code: '12345', Efficiency: 1050, 'One-Bedroom': 1150, 'Two-Bedroom': 1400, 'Three-Bedroom': 1800, 'Four-Bedroom': 2100, year: '2026' },
+    ] } });
+  });
+  seen = [];
+  const h = await ask('/api/svc/rent?zip=12345', env);
+  assert.equal(h.status, 200);
+  const hb = await h.json();
+  assert.deepEqual(hb.rent, { area: 'Sample City, XX MSA', byZip: true, year: '2026', studio: 1050, one: 1150, two: 1400, three: 1800, four: 2100 });
+  assert.equal(hb.county, '99003');
+  assert.deepEqual(seen, ['https://www.huduser.gov/hudapi/public/usps?type=2&query=12345', 'https://www.huduser.gov/hudapi/public/fmr/data/9900399999']);
+  assert.deepEqual(auth, ['Bearer hud-token', 'Bearer hud-token']);
+  assert.doesNotMatch(JSON.stringify(hb), /hud-token/);
+  assert.equal(countyOfZip({ data: { results: [] } }), null);
+  assert.deepEqual(trimRent({ data: { county_name: 'Sample County, XX', basicdata: { Efficiency: '700.0', 'One-Bedroom': '800.0', 'Two-Bedroom': '1000.0', 'Three-Bedroom': '1300.0', 'Four-Bedroom': '1500.0', year: '2026' } } }, '12345'),
+    { area: 'Sample County, XX', byZip: false, year: '2026', studio: 700, one: 800, two: 1000, three: 1300, four: 1500 });
 });
