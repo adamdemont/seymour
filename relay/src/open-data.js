@@ -25,6 +25,7 @@
 // fmr-api.html: fmr/data/{state+county FIPS}99999 with a Bearer token; usps?type=2 is the ZIP-to-county crosswalk).
 
 import { USER_AGENT } from './fetcher.js';
+import { bikesNear } from './bikes.js';
 
 export const OPEN = {
   fmcsa: 'https://mobile.fmcsa.dot.gov/qc/services/carriers',
@@ -40,9 +41,9 @@ export const OPEN = {
   timeoutMs: 12_000,
 };
 /** Seconds each answer is kept at the edge. */
-const KEEP = { movers: 7 * 86_400, solar: 30 * 86_400, fires: 3 * 3_600, parks: 6 * 3_600, kev: 12 * 3_600, flood: 30 * 86_400, water: 7 * 86_400, area: 30 * 86_400, rent: 30 * 86_400 };
+const KEEP = { movers: 7 * 86_400, solar: 30 * 86_400, fires: 3 * 3_600, parks: 6 * 3_600, kev: 12 * 3_600, flood: 30 * 86_400, water: 7 * 86_400, area: 30 * 86_400, rent: 30 * 86_400, bikes: 60 };
 /** The key each service needs (none for KEV). */
-export const OPEN_KEYS = { movers: ['FMCSA_WEBKEY'], solar: ['NREL_API_KEY'], fires: ['NASA_FIRMS_MAP_KEY'], parks: ['NPS_API_KEY'], kev: [], flood: [], water: [], area: ['CENSUS_API_KEY'], rent: ['HUD_API_TOKEN'] };
+export const OPEN_KEYS = { movers: ['FMCSA_WEBKEY'], solar: ['NREL_API_KEY'], fires: ['NASA_FIRMS_MAP_KEY'], parks: ['NPS_API_KEY'], kev: [], flood: [], water: [], area: ['CENSUS_API_KEY'], rent: ['HUD_API_TOKEN'], bikes: [] };
 
 const answer = (/** @type {any} */ body, status = 200, cache = 'no-store') => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache },
@@ -69,6 +70,7 @@ export function openRoute(pathname) {
   if (pathname === '/api/svc/water') return 'water';
   if (pathname === '/api/svc/area') return 'area';
   if (pathname === '/api/svc/rent') return 'rent';
+  if (pathname === '/api/svc/bikes') return 'bikes';
   return null;
 }
 
@@ -140,6 +142,11 @@ export function openRequest(q, url, env) {
     if (!/^\d{5}$/.test(zip)) return { refuse: 'Give a five-digit ZIP code.' };
     if (q === 'area') return { href: `${OPEN.acs}?get=${ACS.map((x) => x[1]).join(',')}&for=zip%20code%20tabulation%20area:${zip}&key=${encodeURIComponent(keyOf(env, 'CENSUS_API_KEY'))}`, cacheKey: zip };
     return { href: `${OPEN.hud}/usps?type=2&query=${zip}`, cacheKey: zip };
+  }
+  if (q === 'bikes') {
+    const lat = coord3(p.get('lat'), 90); const lon = coord3(p.get('lon'), 180);
+    if (lat == null || lon == null) return { refuse: 'Give a latitude and longitude.' };
+    return { href: 'gbfs', cacheKey: `${lat},${lon}` };
   }
   if (q === 'kev') {
     const words = str(p.get('q'), 80);
@@ -291,15 +298,16 @@ const CREDIT = {
   movers: 'Federal Motor Carrier Safety Administration (QCMobile)', solar: 'PVWatts, National Laboratory of the Rockies', fires: 'NASA FIRMS (VIIRS NOAA-20, near real time)',
   parks: 'National Park Service', kev: 'CISA Known Exploited Vulnerabilities catalog',
   flood: 'FEMA National Flood Hazard Layer', water: 'EPA Safe Drinking Water Information System (Envirofacts)',
+  bikes: 'Each system’s open GBFS feed (CC BY 4.0), found through the Mobility Database.',
   area: 'US Census Bureau, American Community Survey 5-year estimates (2020-2024). This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.',
   rent: 'HUD Fair Market Rents (HUD User)',
 };
 
 /** @param {string} href @param {boolean} text */
-async function get(href, text, ms = OPEN.timeoutMs, auth = '') {
+async function get(href, text, ms = OPEN.timeoutMs, auth = '', redirect = /** @type {RequestRedirect} */ ('follow')) {
   try {
-    const r = await fetch(href, { headers: { 'user-agent': USER_AGENT, accept: text ? 'text/csv' : 'application/json', ...(auth ? { authorization: `Bearer ${auth}` } : {}) }, signal: AbortSignal.timeout(ms), cf: { cacheTtl: 3_600 } });
-    if (!r.ok || r.status === 204) { r.body?.cancel(); return { status: r.status }; }
+    const r = await fetch(href, { headers: { 'user-agent': USER_AGENT, accept: text ? 'text/csv' : 'application/json', ...(auth ? { authorization: `Bearer ${auth}` } : {}) }, signal: AbortSignal.timeout(ms), redirect, cf: { cacheTtl: 3_600 } });
+    if (!r.ok || r.status === 204) { r.body?.cancel(); return { status: r.status, location: r.headers.get('location') ?? '' }; }
     return { status: 200, data: text ? await r.text() : await r.json() };
   } catch {
     return { status: 502 };
@@ -320,8 +328,20 @@ export async function openData(_request, env, ctx, url, q) {
   const key = new Request(`${url.origin}/api/svc/open/cache?v=3&q=${q}&k=${encodeURIComponent(/** @type {string} */ (ask.cacheKey))}${ask.words ? `&w=${encodeURIComponent(ask.words)}` : ''}`);
   const kept = cache ? await cache.match(key) : null;
   if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
+  if (q === 'bikes') {
+    const [lat, lon] = /** @type {string} */ (ask.cacheKey).split(',').map(Number);
+    const body = /** @type {any} */ (await bikesNear(lat, lon));
+    body.credit = CREDIT.bikes;
+    // Kept a minute: docks and bikes change by the minute, and a system that didn't answer is asked again soon.
+    if (cache) ctx?.waitUntil?.(cache.put(key, answer(body, 200, `public, max-age=${KEEP.bikes}`)));
+    return answer(body);
+  }
   const hudKey = q === 'rent' ? keyOf(env, 'HUD_API_TOKEN') : '';
-  const r = await get(/** @type {string} */ (ask.href), q === 'fires', q === 'water' || q === 'flood' ? 20_000 : OPEN.timeoutMs, hudKey);
+  // The Census API sends a refused key to a web page (missing_key.html or invalid_key.html), so its
+  // redirects are read, not followed: a key that isn't activated yet says so instead of "didn't answer".
+  const r = await get(/** @type {string} */ (ask.href), q === 'fires', q === 'water' || q === 'flood' ? 20_000 : OPEN.timeoutMs, hudKey, q === 'area' ? 'manual' : 'follow');
+  if (q === 'area' && r.status >= 300 && r.status < 400) return refuse(503, 'key_refused', /_key\.html/.test(r.location ?? '') ? 'The Census refused Seymour’s key (it may not be activated yet).' : "The service didn't answer.");
+  if (q === 'rent' && r.status === 401) return refuse(503, 'key_refused', 'HUD refused Seymour’s token.');
   // The Census API answers a ZIP code with no area with 204 and nothing (some ZIP codes are only post office boxes).
   if (q === 'area' && r.status === 204) return answer({ area: null, credit: CREDIT.area });
   if (r.status === 404 && (q === 'movers')) return answer({ carrier: null, credit: CREDIT.movers });

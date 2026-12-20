@@ -111,6 +111,23 @@ function VoicePick({ id, value, onPick }) {
   );
 }
 
+/** Make your own theme (or change it): opens the maker, loaded the first time it's asked for. @param {{ has: boolean }} props */
+function ThemeMakerButton({ has }) {
+  const [Maker, setMaker] = useState(/** @type {any} */ (null));
+  const [open, setOpen] = useState(false);
+  const go = () => {
+    if (Maker) { setOpen(true); return; }
+    import('../ThemeMaker.jsx').then((m) => { setMaker(() => m.ThemeMaker); setOpen(true); }).catch((e) => console.warn('Theme maker:', e?.message ?? String(e)));
+  };
+  return (
+    <div class="fr-themes__picks">
+      <button type="button" class="fr-btn" onClick={go}><Icon name="plus" />{t(has ? 'frame.setting.tmaker.change' : 'frame.setting.tmaker.make')}</button>
+      <span class="fr-setrow__help" style={{ alignSelf: 'center', marginTop: 0 }}>{t('frame.setting.tmaker.makeHelp')}</span>
+      {Maker && open && <Maker open onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
 /** One setting: its name, help and control, and Reset when it isn't at its default. @param {{ def: SettingDef }} props */
 function Row({ def }) {
   const value = pref(def.key);
@@ -120,15 +137,22 @@ function Row({ def }) {
   if (def.kind === 'switch') {
     control = <input type="checkbox" role="switch" class="fr-switch" id={id} checked={!!value} aria-describedby={`${id}-help`} onChange={(e) => setPref(def.key, /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />;
   } else if (def.kind === 'theme') {
-    // Each theme as a small card in its own colors (data-theme on the swatch sets them).
+    // Each theme as a small card in its own colors (data-theme on the swatch sets them); Your theme
+    // in your colors once you've made one, and the theme maker under them (app/ThemeMaker.jsx).
+    const mine = pref('appearance.custom');
     control = (
-      <div class="fr-themes" role="radiogroup" aria-labelledby={`${id}-label`} aria-describedby={`${id}-help`}>
-        {(def.options ?? []).map((o) => (
-          <button key={o} type="button" role="radio" aria-checked={value === o} data-value={o} class="fr-themes__pick" onClick={() => setPref(def.key, o)}>
-            <span class="fr-themes__swatch" data-theme={o === 'system' ? undefined : THEMES[o]} aria-hidden="true"><span /><span /></span>
-            {optionWords(def, o)}
-          </button>
-        ))}
+      <div class="fr-themes__wrap" style={{ width: '100%' }}>
+        <div class="fr-themes" role="radiogroup" aria-labelledby={`${id}-label`} aria-describedby={`${id}-help`}>
+          {(def.options ?? []).filter((o) => o !== 'custom' || mine).map((o) => (
+            <button key={o} type="button" role="radio" aria-checked={value === o} data-value={o} class="fr-themes__pick" onClick={() => setPref(def.key, o)}>
+              {o === 'custom'
+                ? <span class="fr-themes__swatch fr-themes__swatch--mine" style={{ '--canvas': mine.canvas, '--surface': mine.surface, '--accent': mine.accent, '--rule': mine.surface }} aria-hidden="true"><span /><span /></span>
+                : <span class="fr-themes__swatch" data-theme={o === 'system' ? undefined : THEMES[o]} style={o === 'system' ? { '--accent': '#267937' } : undefined} aria-hidden="true"><span /><span /></span>}
+              {optionWords(def, o)}
+            </button>
+          ))}
+        </div>
+        <ThemeMakerButton has={Boolean(mine)} />
       </div>
     );
   } else if (def.kind === 'voice') {
@@ -163,7 +187,9 @@ function Row({ def }) {
 }
 
 /** A group's card: its settings, or what's coming. @param {{ group: string, defs: SettingDef[], searching: boolean }} props */
-function Card({ group, defs, searching }) {
+function Card({ group, defs: all, searching }) {
+  // Your own theme has its own accent (the theme maker), so the accent choice is for the built-in themes.
+  const defs = pref('appearance.theme') === 'custom' && pref('appearance.custom') ? all.filter((d) => d.key !== 'appearance.accent') : all;
   return (
     <section class="fr-setcard" aria-labelledby={`group-${group}`}>
       <h2 class="fr-setcard__title" id={`group-${group}`}>{t(`frame.settings.group.${group}`)}</h2>

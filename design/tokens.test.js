@@ -18,15 +18,16 @@ function value(name, theme) {
   return raw.startsWith('{') ? value(raw.slice(1, -1), theme) : raw;
 }
 
-const dark = new Set(['midnight', 'night', 'forest']);
+const dark = new Set(['midnight', 'night', 'forest', 'graphite', 'dusk', 'contrast-dark']);
+const high = new Set(['contrast', 'contrast-dark']);
 const types = tokens.color.tokens.map((t) => t.name).filter((n) => n.startsWith('type-'));
 // Each theme's shortfalls by design/contrast.js: the same check the custom theme editor runs.
-const short = Object.fromEntries(themes.map((t) => [t, shortfalls((n) => value(n, t), { highContrast: t === 'contrast', dark: dark.has(t) })]));
+const short = Object.fromEntries(themes.map((t) => [t, shortfalls((n) => value(n, t), { highContrast: high.has(t), dark: dark.has(t) })]));
 const said = (t, s) => `${t}: ${s.fg} on ${s.bg} is ${s.ratio.toFixed(2)}`;
 const MARKS = new Set(['rule-strong', 'accent', 'focus', ...TYPES]);
 
-test('there are eight themes, Midnight first', () => {
-  assert.equal(themes.length, 8);
+test('there are twelve themes, Midnight first', () => {
+  assert.equal(themes.length, 12);
   assert.equal(themes[0], 'midnight');
 });
 
@@ -47,7 +48,7 @@ test('each of the six section types has a color', () => {
 });
 
 test('the default accent is #267937 wherever it can be', () => {
-  for (const t of ['daylight', 'paper', 'sepia', 'meadow']) assert.equal(value('accent', t), '#267937');
+  for (const t of ['daylight', 'paper', 'sepia', 'meadow', 'sky']) assert.equal(value('accent', t), '#267937');
 });
 
 // The accents people can choose (0.16.1; design/accents.py): every pair the default green
@@ -58,7 +59,7 @@ test('each accent you can choose reads as well as the default green, in every th
   assert.deepEqual(Object.keys(accents), ['blue', 'purple', 'rose', 'orange', 'teal']);
   const found = Object.entries(accents).flatMap(([name, per]) => themes.flatMap((t) => {
     const get = (n) => (n === 'focus' ? per[t]['accent-text'] : per[t][n] ?? value(n, t));
-    return shortfalls(get, { highContrast: t === 'contrast', dark: dark.has(t) }).map((x) => `${name} ${said(t, x)}`);
+    return shortfalls(get, { highContrast: high.has(t), dark: dark.has(t) }).map((x) => `${name} ${said(t, x)}`);
   }));
   assert.deepEqual(found, []);
 });

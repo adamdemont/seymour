@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { benefitAt, carrierOf, saferLink, coolingOffEnds, dayTotals, freeTimes, overdue, fullAgeMonths, greenButton, parseMatch, rotated, milesBetween, refillsDue, quakesNear, clauses, monthlyPayment, packFor } from './tool-math.js';
+import { benefitAt, carrierOf, saferLink, coolingOffEnds, dayTotals, freeTimes, overdue, fullAgeMonths, greenButton, parseMatch, rotated, milesBetween, refillsDue, quakesNear, clauses, monthlyPayment, packFor, priceTrend } from './tool-math.js';
 
 test('employer matches as people write them', () => {
   assert.deepEqual(parseMatch('50% up to 6%'), { rate: 0.5, upTo: 6 });
@@ -165,4 +165,11 @@ test('packFor picks clothes for a trip\'s days and season from the closet', () =
   assert.equal(winter.lines.find((l) => l.type === 'Bottom')?.count, 4);
   assert.deepEqual(winter.lines.find((l) => l.type === 'Outerwear')?.items.map((c) => c.Name), ['Parka']);
   assert.equal(packFor([], '2027-04-01', null).days, 1);
+});
+
+test('priceTrend gives the change to the latest reported year over one, five and ten years', () => {
+  const v = [100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 220, null];
+  assert.deepEqual(priceTrend(v, 2013), { year: 2024, y1: 10, y5: 37.5, y10: 100 });
+  assert.deepEqual(priceTrend([null, 150, 165], 2023), { year: 2025, y1: 10, y5: null, y10: null });
+  assert.equal(priceTrend([null, null], 2024), null);
 });

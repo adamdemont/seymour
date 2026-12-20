@@ -340,3 +340,18 @@ export function packFor(closet, start, end) {
   });
   return { days, season, lines };
 }
+
+/**
+ * How home prices moved in a ZIP code, from FHFA's annual index (app/public/data/hpi): the latest
+ * reported year and the percent change over one, five and ten years to it (null where a year is missing).
+ * @param {(number | null)[]} values index for each year from start @param {number} start
+ * @returns {{ year: number, y1: number | null, y5: number | null, y10: number | null } | null}
+ */
+export function priceTrend(values, start) {
+  let i = values.length - 1;
+  while (i >= 0 && values[i] == null) i--;
+  if (i < 0) return null;
+  const now = /** @type {number} */ (values[i]);
+  const back = (/** @type {number} */ n) => { const v = values[i - n]; return i - n >= 0 && v != null && v > 0 ? Math.round(((now / v) - 1) * 1000) / 10 : null; };
+  return { year: start + i, y1: back(1), y5: back(5), y10: back(10) };
+}

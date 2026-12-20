@@ -96,6 +96,7 @@ export const DEVICE_DEFAULTS = {
   'tasks.timer': null, // Tasks: the timer running on this device, { key, title, startedAt }, or null (5.1.1)
   'podcasts.skipped': {}, // Podcasts: stretches skipped by hand on this device, the last few by show, for ad-skip memory (10.2.3; app/ad-skip.js)
   'privacy.usageCounts': false, // Settings, Privacy → Send usage counts (app/usage.js): off unless turned on, and offered only once the relay takes them
+  'appearance.custom': null, // Your own theme (December 20; app/theme-maker.js): the colors you picked, { canvas, surface, ink, accent, ... }, on this device
   'settings.history': [], // Settings: the last 20 changes made in Settings on this device, newest first, with what each was (12.16)
   ...Object.fromEntries(SETTINGS.filter((d) => d.device).map((d) => [d.key, d.fallback])),
 };

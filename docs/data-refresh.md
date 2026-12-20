@@ -33,6 +33,21 @@ this one.
 | School subjects | `core/subjects.json` | commons Subjects (CIP, NCES) |
 | Topic words | `core/topic-words.json` | commons topics (IPTC CC BY 4.0, IAB CC BY 3.0) |
 | Countries, languages, currencies, units, job titles, genres | `core/lists/*.json` | commons standard lists (ISO, CLDR, SOC 2018) |
+| Bike-share and scooter systems (Bikes near me) | `core/lists/gbfs.js` | The Mobility Database catalog (`files.mobilitydatabase.org/feeds_v2.csv`): active US systems whose GBFS feed is CC BY 4.0. Systems under their own data agreements (Bird, Lime, Bolt) stay out until their terms are read |
+
+## Once a year: home prices by ZIP code
+
+Look up this address and Compare places show how home prices moved in a ZIP code, from FHFA's House
+Price Index for five-digit ZIP codes (public domain; FHFA calls these indexes developmental). The app
+reads them from static files, `app/public/data/hpi/<first three digits>.json` (19,024 ZIP codes,
+2010-2025, about 2 MB), so a lookup costs nothing. FHFA updates the file each spring:
+
+```
+curl -LO https://www.fhfa.gov/hpi/download/annual/hpi_at_zip5.xlsx
+python3 -m pip install openpyxl && python3 scripts/hpi-zip.py hpi_at_zip5.xlsx
+```
+
+Then run the tests and commit the folder.
 
 ## Lists you gather yourself
 

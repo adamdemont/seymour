@@ -8,7 +8,7 @@ to them is reviewed like any other.
 
 | File | What it is |
 | --- | --- |
-| [`tokens.json`](tokens.json) | The design system's tokens, exactly as the artifact holds them: 8 themes, 44 colors, 13 type styles in 4 groups, spacing, corners, the shadow and sizes, each with a note on where it's used |
+| [`tokens.json`](tokens.json) | The design system's tokens, exactly as the artifact holds them: 12 themes, 44 colors, 13 type styles in 4 groups, spacing, corners, the shadow and sizes, each with a note on where it's used |
 | [`themes.py`](themes.py) | The source: each theme's grounds and text colors, the accent, and the colors of the six section types (Articles, Social, Forums, Podcasts, Videos and Events) |
 | [`build_tokens.py`](build_tokens.py) | Works out every tone that has to change to stay legible, writes `tokens.json`, and fails if any pair falls short |
 | [`colorlib.py`](colorlib.py) | Contrast, OKLCH and the tone step: the nearest tone of a color's own hue that clears a floor |
@@ -23,6 +23,11 @@ to them is reviewed like any other.
 - Control edges, filled controls, the focus ring and feed-type colors 3:1 on every ground
   (type colors 4.5:1 in High contrast).
 - Labels on fills (`on-accent`, `on-danger`) 4.5:1, 7:1 in High contrast.
+- High contrast dark (December 20) keeps High contrast's floors on black: light fills under
+  black labels.
+- Your own theme (Settings, Appearance; `app/theme-maker.js`) is held to the same floors
+  on the device, with `contrast.js`: a color that falls short keeps its hue and moves in
+  lightness only as far as it must.
 
 ## Changing a color
 

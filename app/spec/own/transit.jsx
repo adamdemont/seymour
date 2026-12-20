@@ -1,10 +1,14 @@
 // Local > Transit's own code (expert pass, December 19): reduced fares (seniors, people with
 // disabilities, students, low-income riders, veterans) and ADA paratransit, with what each costs you
-// now from your passes.
+// now from your passes. December 20: Bikes near me, from each bike-share system's open GBFS feed
+// (relay/src/bikes.js); only a rounded point is sent.
 
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { useWords } from '../../words.js';
+import { useQuery } from '../../library.js';
+import { Icon } from '../../Icon.jsx';
+import { useOpen } from '../open-data.js';
 import { Facts, Links, Nothing, Steps, help, usd } from '../Tools.jsx';
 
 /** @typedef {import('../Tools.jsx').ToolProps} ToolProps */
@@ -69,6 +73,53 @@ function Commute({ all }) {
   );
 }
 
+/** @typedef {{ name: string, miles: number, bikes: number | null, ebikes: number | null, docks: number | null, renting: boolean }} Station */
+/** @typedef {{ name: string, city: string, ok: boolean, stations?: Station[], free?: { count: number, nearest: number | null } | null }} BikeSystem */
+
+// Bikes and docks at the bike-share stations nearest one of your places, or free-floating bikes and
+// scooters around it. Only a point rounded to about 100 yards is sent.
+function Bikes() {
+  useWords('transit');
+  const places = /** @type {{ key: string, name: string, lat: number, lon: number }[]} */ (useQuery('places.list').result.value ?? []).filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
+  const [pick, setPick] = useState('');
+  const [asked, setAsked] = useState(/** @type {string | null} */ (null));
+  const got = useOpen(asked);
+  if (!places.length) return <Nothing text={t('frame.transit.bk.first')} />;
+  const place = places.find((p) => p.key === pick) ?? places[0];
+  const systems = got?.state === 'ok' ? /** @type {BikeSystem[]} */ (got.body.systems ?? []) : null;
+  const found = systems?.filter((s) => s.ok && ((s.stations?.length ?? 0) > 0 || (s.free?.count ?? 0) > 0)) ?? [];
+  const mi = (/** @type {number} */ n) => t('frame.transit.bk.mi', { n: n < 0.1 ? '0.1' : n.toFixed(1) });
+  return (
+    <>
+      <form class="fr-toolform" onSubmit={(e) => { e.preventDefault(); setAsked(`/api/svc/bikes?lat=${place.lat.toFixed(3)}&lon=${place.lon.toFixed(3)}&at=${Date.now() - (Date.now() % 60_000)}`); }}>
+        <div class="fr-toolgrid">
+          <div class="fr-formfield">
+            <label class="fr-label" for="fr-bk-place">{t('frame.transit.bk.place')}</label>
+            <select id="fr-bk-place" class="fr-input" value={place.key} onChange={(e) => { setPick(/** @type {HTMLSelectElement} */ (e.currentTarget).value); setAsked(null); }}>{places.map((p) => <option key={p.key} value={p.key}>{p.name}</option>)}</select>
+          </div>
+        </div>
+        <p><button type="submit" class="fr-btn fr-btn--primary"><Icon name="bike" />{t('frame.transit.bk.go')}</button></p>
+      </form>
+      <p class="fr-hint" role="status">{got?.state === 'loading' ? t('frame.transit.bk.looking') : got?.state === 'failed' ? t('frame.transit.bk.failed') : systems && !systems.length ? t('frame.transit.bk.noSystem') : systems && !found.length ? t('frame.transit.bk.noneNear') : ''}</p>
+      {found.map((s) => (
+        <Facts key={s.name} heading={t('frame.transit.bk.h', { name: s.name, city: s.city })} rows={[
+          ...(s.stations ?? []).map((x) => {
+            const label = `${x.name} (${mi(x.miles)})`;
+            const now = !x.renting ? t('frame.transit.bk.closed') : [
+              x.bikes != null && t('frame.transit.bk.bikes', { n: x.bikes }),
+              x.ebikes ? t('frame.transit.bk.ebikes', { n: x.ebikes }) : '',
+              x.docks != null && t('frame.transit.bk.docks', { n: x.docks }),
+            ].filter(Boolean).join(', ');
+            return !x.renting || x.bikes === 0 ? /** @type {const} */ ([label, now, 'bad']) : /** @type {const} */ ([label, now]);
+          }),
+          !!s.free?.count && [t('frame.transit.bk.free'), t('frame.transit.bk.freeN', { n: s.free.count, near: mi(s.free.nearest ?? 0) })],
+        ]} />
+      ))}
+      {found.length > 0 && <p class="fr-hint">{t('frame.transit.bk.how', { names: found.map((s) => s.name).join(', ') })}</p>}
+    </>
+  );
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
   views: {
@@ -80,5 +131,6 @@ export default {
   },
   tools: {
     reduced: { Sheet: Reduced, icon: 'cash', uses: [] },
+    bikes: { Sheet: Bikes, icon: 'bike', uses: ['gbfs'] },
   },
 };

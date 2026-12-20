@@ -292,6 +292,7 @@ These need no key either (added late December 19, 2026):
 | --- | --- | --- | --- |
 | `/api/svc/water?city=&state=` | Utilities > Check my water | EPA's Safe Drinking Water Information System, through the Envirofacts data service (`data.epa.gov/dmapservice/sdwis.*`) | The town and state |
 | `/api/svc/flood?lat=&lon=` | Homes > Look up this address | FEMA's National Flood Hazard Layer (`hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28`) | A point rounded to three places (about 100 yards) |
+| `/api/svc/bikes?lat=&lon=` | Transit > Bikes near me | Each bike-share system's own GBFS feed (CC BY 4.0), from the list in `core/lists/gbfs.js` (Mobility Database). Only those systems, and only addresses on their own feed's host | A point rounded to three places; it is never sent on (the feeds are whole-system lists) |
 
 The water answer lists the town's active community water systems (up to four), each with its violations
 in the last ten years (health-based, other, and not yet resolved). Operators' names and phone numbers

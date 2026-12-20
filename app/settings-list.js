@@ -54,9 +54,13 @@ export const SETTINGS = [
   // Tips (December 3; app/Tips.jsx): a short tip the first time each screen opens; on until turned off.
   { key: 'help.tips', group: 'help', kind: 'switch', fallback: true },
   { key: 'general.checkEvery', group: 'general', kind: 'select', fallback: 60, options: [30, 60, 360, 1440] },
-  { key: 'appearance.theme', group: 'appearance', kind: 'theme', fallback: 'system', device: true, options: ['system', 'light', 'paper', 'sepia', 'meadow', 'night', 'forest', 'dark', 'contrast'] },
+  { key: 'appearance.theme', group: 'appearance', kind: 'theme', fallback: 'system', device: true, options: ['system', 'light', 'paper', 'sepia', 'meadow', 'sky', 'dark', 'night', 'forest', 'graphite', 'dusk', 'contrast', 'contrastDark', 'custom'] },
   // How big Seymour's own words are, on this device (round 16; app/looks.js); the reader's size is its own (Reading).
-  { key: 'appearance.textSize', group: 'appearance', kind: 'select', fallback: 'normal', device: true, options: ['small', 'normal', 'large', 'larger'] },
+  { key: 'appearance.textSize', group: 'appearance', kind: 'select', fallback: 'normal', device: true, options: ['small', 'normal', 'large', 'larger', 'largest'] },
+  // The interface's font, the headings' and the corners (December 20; app/looks.js), on this device, with any theme.
+  { key: 'appearance.font', group: 'appearance', kind: 'select', fallback: 'atkinson', device: true, options: ['atkinson', 'system', 'serif', 'mono'] },
+  { key: 'appearance.headings', group: 'appearance', kind: 'select', fallback: 'fraunces', device: true, options: ['fraunces', 'serif', 'system', 'same'] },
+  { key: 'appearance.corners', group: 'appearance', kind: 'seg', fallback: 'soft', device: true, options: ['square', 'soft', 'round'] },
   // The accent (0.16.1): green, the themes' own, or another hue worked out for every theme (design/accents.py); and how close rows sit, on this device.
   { key: 'appearance.accent', group: 'appearance', kind: 'select', fallback: 'green', options: ['green', 'blue', 'purple', 'rose', 'orange', 'teal'] },
   { key: 'appearance.density', group: 'appearance', kind: 'seg', fallback: 'standard', device: true, options: ['compact', 'standard', 'roomy'] },
