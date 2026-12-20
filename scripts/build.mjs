@@ -31,6 +31,16 @@ for (const entry of readdirSync(spikes, { withFileTypes: true })) {
   cpSync(join(spikes, entry.name), join(dist, entry.name), { recursive: true, filter: (p) => !skip.has(p.split('/').at(-1)) });
 }
 
+// Reading text in scans (app/ocr.js): Tesseract's worker, its engine (plain, SIMD and relaxed
+// SIMD builds; the worker picks what the device runs) and English, served as Seymour's own files,
+// so nothing is fetched from anywhere else. Loaded only when a scan is read; not kept offline.
+const ocr = join(dist, 'ocr');
+mkdirSync(ocr, { recursive: true });
+const nm = join(root, 'node_modules');
+cpSync(join(nm, 'tesseract.js/dist/worker.min.js'), join(ocr, 'worker.min.js'));
+for (const f of ['tesseract-core-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js', 'tesseract-core-relaxedsimd-lstm.wasm.js']) cpSync(join(nm, 'tesseract.js-core', f), join(ocr, f));
+cpSync(join(nm, '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'), join(ocr, 'eng.traineddata.gz'));
+
 // The service worker: the app's own files, so it opens offline (app/sw.js). Spikes,
 // fonts not yet loaded and on-demand pieces are left to the network and cached as used.
 // The page is kept as '/', where Cloudflare serves it: '/index.html' is a redirect there,

@@ -31,6 +31,9 @@
       ],
       "@sync/*": [
         "./sync/*"
+      ],
+      "@ocr-engine": [
+        "./app/ocr-engine.d.ts"
       ]
     },
     "skipLibCheck": true,

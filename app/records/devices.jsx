@@ -17,6 +17,7 @@ import { t } from '@core/catalog.js';
 import { today, daysBetween } from '@db/v2/records.js';
 import { Icon } from '../Icon.jsx';
 import { breaches, breachesOf, findEndOfUpdates, timesLeaked } from '../tech-checks.js';
+import { DEMO } from '../demo-mode.js';
 import { orgKey } from '@db/v2/store-career.js';
 import { linkRecords } from '@db/v2/store-more.js';
 import { KINDS, kindID, updatesState } from '@db/v2/devices.js';
@@ -62,7 +63,8 @@ function AccountChecks({ any }) {
   const [list, setList] = useState(/** @type {'loading' | 'failed' | 'ok'} */ ('loading'));
   const input = useRef(/** @type {HTMLInputElement | null} */ (null));
   useEffect(() => {
-    if (!any) return undefined;
+    // The demo asks no outside site for anything (its sample accounts aren't yours).
+    if (!any || DEMO) return undefined;
     const stop = new AbortController();
     breaches(stop.signal).then((b) => { BREACHES.value = b; setList('ok'); }, () => { if (!stop.signal.aborted) setList('failed'); });
     return () => stop.abort();

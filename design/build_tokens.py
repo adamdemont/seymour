@@ -7,8 +7,8 @@ floor, and exits with an error if any pair still falls short."""
 import json
 import os
 import sys
-from colorlib import contrast, over, to_oklch, solve
-from themes import ORDER, NAMES, LIGHT, DARK, HC, HC_DARK, ACCENT, T, TYPES
+from colorlib import contrast, over, to_oklch, from_oklch, solve
+from themes import ORDER, NAMES, BLURBS, LIGHT, DARK, HC, HC_DARK, ACCENT, T, TYPES, GROUPS, LOOK, FACES, FONTS, UI_FONTS, HEADING_FONTS, READING_FONTS, CORNERS
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tokens.json')
 MARGIN = 0.05  # solve a little past each floor, so rounding never lands on the line
@@ -27,12 +27,38 @@ def fit(hexv, grounds, target, dark):
 
 
 ADJUSTED = []
+
+
+def label_on(fill, need, canvas):
+    """White, black or the theme's canvas: the first that reads on a fill."""
+    for c in ('#ffffff', canvas, '#000000'):
+        if contrast(c, fill) >= need:
+            return c
+    return None
+
+
+def fill_tone(hexv, grounds, text, canvas, dark):
+    """The theme's accent as chosen when it stands out 3:1 from every ground and a label reads
+    on it; else the nearest tone of its hue that does both."""
+    if all(contrast(hexv, g) >= 3.0 for g in grounds) and label_on(hexv, text, canvas):
+        return hexv
+    L, C, H = to_oklch(hexv)
+    for step in range(1, 400):
+        for l in (L + step * 0.0025, L - step * 0.0025):
+            if not 0 < l < 1:
+                continue
+            h = from_oklch(l, C, H)
+            if all(contrast(h, g) >= 3.0 + MARGIN for g in grounds) and label_on(h, text + MARGIN, canvas):
+                return h
+    raise SystemExit(f'no accent tone for {hexv}')
+
+
 for t in ORDER:
     v = V[t]
     dark = t in DARK or t in HC_DARK
     hc = t in HC or t in HC_DARK
     text = 7.0 if hc else 4.5
-    grounds = [v['canvas'], v['surface'], v['surface2']]
+    grounds = [v['canvas'], v['nav'], v['surface'], v['surface2']]
     before = dict(v)
     v['rulestrong'] = fit(v['rulestrong'], grounds, 3.0, dark)
     if t in HC_DARK:
@@ -46,22 +72,23 @@ for t in ORDER:
         v['accentsoft'] = over(v['accent'], 0.08, v['surface'])
         v['accenttext'] = v['accent']
         v['onaccent'] = '#ffffff'
-    elif not dark:
-        v['accent'] = ACCENT
-        v['accentsoft'] = over(ACCENT, 0.12, v['surface'])
-        v['accenttext'] = fit(ACCENT, grounds + [v['accentsoft']], 4.5, False)
-        v['onaccent'] = '#ffffff'
     else:
-        # #267937 is just under 3:1 on some of these grounds: lift the fill to the first tone of
-        # its hue that clears 3:1. White labels still clear 4.5:1 on it.
-        v['accent'] = solve(aH, aC, grounds, 3.0 + MARGIN, dark_side=True)
-        v['accentsoft'] = over(ACCENT, 0.24, v['surface'])
-        v['accenttext'] = solve(aH, 0.15, grounds + [v['accentsoft']], 4.5 + MARGIN, dark_side=True)
-        v['onaccent'] = '#ffffff' if contrast('#ffffff', v['accent']) >= 4.5 else v['canvas']
+        chosen = v['accent']
+        v['accent'] = fill_tone(chosen, grounds, text, v['canvas'], dark)
+        v['onaccent'] = label_on(v['accent'], text, v['canvas'])
+        alpha = 0.22 if dark else 0.12
+        v['accentsoft'] = over(chosen, alpha, v['surface'])
+        while contrast(v['muted'], v['accentsoft']) < text + MARGIN and alpha > 0.05:
+            alpha -= 0.02
+            v['accentsoft'] = over(chosen, alpha, v['surface'])
+        v['accenttext'] = fit(v['accent'], grounds + [v['accentsoft'], over('#ffffff' if dark else '#000000', 0.06, v['surface'])], 4.5, dark)
+        if v['accent'] != chosen:
+            ADJUSTED.append(f'{NAMES[t]}: accent {chosen} -> {v["accent"]}')
     a = 0.10 if hc else 0.16 if dark else 0.12
     for k in ('danger', 'warn', 'ok'):
         soft = over(v[k], a, v['surface'])
         v[k] = fit(v[k], grounds + [soft], text, dark)
+        v[k] = fit(v[k], grounds + [over(v[k], a, v['surface'])], text, dark)
         v[k + 'soft'] = over(v[k], a, v['surface'])
     v['ondanger'] = v['canvas'] if dark else '#ffffff'
     for k in ('rulestrong', 'danger', 'warn', 'ok'):
@@ -74,7 +101,7 @@ def type_grounds(ts):
     out = set()
     for t in ts:
         v = V[t]
-        out |= {v['canvas'], v['surface'], v['surface2'], v['accentsoft'],
+        out |= {v['canvas'], v['nav'], v['surface'], v['surface2'], v['accentsoft'],
                 over('#000000' if t not in DARK and t not in HC_DARK else '#ffffff', 0.06, v['surface'])}
     return sorted(out)
 
@@ -99,6 +126,31 @@ for key, feed, item, hexv, hc in TYPES:
     TYPE_VALUES[key] = vals
     TYPE_NOTES[key] = kept
 
+# Group colors, per theme: the color as meant where it reads, else the nearest tone of its hue.
+GROUP_VALUES = {}
+for t in ORDER:
+    v = V[t]
+    dark = t in DARK or t in HC_DARK
+    hc = t in HC or t in HC_DARK
+    text = 7.0 if hc else 4.5
+    grounds = [v['canvas'], v['nav'], v['surface'], v['surface2'], v['accentsoft']]
+    GROUP_VALUES[t] = {}
+    for gid, _, hexv in GROUPS:
+        L, C, H = to_oklch(hexv)
+        soft = over(hexv, 0.2 if dark else 0.14, v['surface'])
+        if hc:
+            soft = over(hexv, 0.12, v['surface'])
+        mark = fit(hexv, grounds + [soft], GROUP_TARGET[group(t)], dark)
+        words = fit(hexv, grounds + [soft], text, dark)
+        if contrast(v['ink'], soft) < text:  # a tint too strong to read on: fade it
+            for a in (0.1, 0.08, 0.06, 0.04):
+                soft = over(hexv, a, v['surface'])
+                if contrast(v['ink'], soft) >= text:
+                    break
+            words = fit(words, [soft], text, dark)
+        GROUP_VALUES[t][gid] = {'mark': mark, 'text': words, 'soft': soft}
+
+
 # ---------------------------------------------------------------- the checks
 FAIL = []
 
@@ -115,9 +167,16 @@ for t in ORDER:
     v = V[t]
     hc = t in HC or t in HC_DARK
     text = 7.0 if hc else 4.5
-    grounds = {'canvas': v['canvas'], 'surface': v['surface'], 'surface-2': v['surface2']}
+    grounds = {'canvas': v['canvas'], 'nav': v['nav'], 'surface': v['surface'], 'surface-2': v['surface2']}
     hover = over('#000000' if t in LIGHT or t in HC else '#ffffff', 0.06, v['surface'])
     rows = []
+    for gid, *_ in GROUPS:
+        gv = GROUP_VALUES[t][gid]
+        for gn, g in grounds.items():
+            rows.append((f'group-{gid}', gn, check(t, f'group-{gid} on {gn}', gv['mark'], g, GROUP_TARGET[group(t)], 'group icon')))
+            rows.append((f'group-{gid}-text', gn, check(t, f'group-{gid}-text on {gn}', gv['text'], g, 7.0 if hc else 4.5, 'group name')))
+        rows.append((f'group-{gid}-text', 'soft', check(t, f'group-{gid}-text on its soft', gv['text'], gv['soft'], 7.0 if hc else 4.5, 'group name on its tint')))
+        rows.append(('ink', f'group-{gid}-soft', check(t, f'ink on group-{gid}-soft', v['ink'], gv['soft'], 7.0 if hc else 4.5, 'text on a group tint')))
     for k in ('ink', 'ink2', 'muted'):
         for gn, g in list(grounds.items()) + [('accent-soft', v['accentsoft']), ('hover', hover)]:
             rows.append((k, gn, check(t, f'{k} on {gn}', v[k], g, text, 'text')))
@@ -152,6 +211,7 @@ def tones(key):
 
 color = [
     {'name': 'canvas', 'value': per('canvas'), 'usage': 'The app background behind the panels: the nav rail, the gaps between panels, the reader’s margins.'},
+    {'name': 'nav', 'value': per('nav'), 'usage': 'The side panel and the phone’s tab bar. Text, the accent and group colors read on it like on the other grounds.'},
     {'name': 'surface', 'value': per('surface'), 'usage': 'Panels: the sidebar, the item list, the reader, dialogs, menus and notices.'},
     {'name': 'surface-2', 'value': per('surface2'), 'usage': 'Second level inside a panel: table headers, toolbars, input fields, alternating rows, the selected tab of a segmented control.'},
     {'name': 'ink', 'value': per('ink'), 'usage': 'Primary text and icons: item titles, body copy, labels. Reads on canvas, surface, surface-2, accent-soft and a hovered row (4.5:1; 7:1 in High contrast).'},
@@ -202,25 +262,47 @@ BRAND = [
 for name, hexv, use in BRAND:
     color.append({'name': name, 'value': hexv, 'usage': use + ' The same in every theme. Brand moments only (the setup welcome, About, the cover, store listings), never interface states or text.'})
 
+for gid, gname, hexv in GROUPS:
+    color.append({'name': f'group-{gid}', 'value': {t: GROUP_VALUES[t][gid]['mark'] for t in ORDER},
+                  'usage': f'{gname}: its icon and marks (3:1 on every ground; 4.5:1 in high contrast). Meant as {hexv}.'})
+    color.append({'name': f'group-{gid}-text', 'value': {t: GROUP_VALUES[t][gid]['text'] for t in ORDER},
+                  'usage': f'{gname} as words: the group name, a tab underline label (4.5:1; 7:1 in high contrast).'})
+    color.append({'name': f'group-{gid}-soft', 'value': {t: GROUP_VALUES[t][gid]['soft'] for t in ORDER},
+                  'usage': f'A tint of {gname}\u2019s color behind its badge or header; ink and the group text read on it.'})
+
+LOOKS = {t: {'ui': LOOK[t][0], 'headings': LOOK[t][1], 'reading': LOOK[t][2], 'corners': LOOK[t][3],
+             'headingWeight': LOOK[t][4], 'headingTracking': LOOK[t][5],
+             'dark': t in DARK or t in HC_DARK, 'high': t in HC or t in HC_DARK, 'blurb': BLURBS[t]} for t in ORDER}
+
 tokens = {
-    'name': 'Seymour', 'version': 1,
-    'color': {'themes': [{'id': t, 'name': NAMES[t]} for t in ORDER], 'tokens': color},
+    'name': 'Seymour', 'version': 2,
+    'color': {'themes': [{'id': t, 'name': NAMES[t], **LOOKS[t]} for t in ORDER], 'tokens': color},
+    'groups': [{'id': g, 'name': n, 'hex': h} for g, n, h in GROUPS],
     'type': {
-        'fonts': [
-            # Chosen November 11 and approved with prototype round 1 on November 14: Atkinson
-            # Hyperlegible Next for the interface, Literata for reading, Fraunces for headings.
-            # Variable fonts, Latin, served from seymourfeeds.com (no visit contacts Google). OFL.
-            # Headings are never italic, so Fraunces ships upright only.
-            {'family': 'Atkinson Hyperlegible Next', 'file': 'fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2', 'weight': '200 800', 'style': 'normal'},
-            {'family': 'Atkinson Hyperlegible Next', 'file': 'fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2', 'weight': '200 800', 'style': 'italic'},
-            {'family': 'Literata', 'file': 'fonts/literata-latin-wght-normal.woff2', 'weight': '200 900', 'style': 'normal'},
-            {'family': 'Literata', 'file': 'fonts/literata-latin-wght-italic.woff2', 'weight': '200 900', 'style': 'italic'},
-            {'family': 'Fraunces', 'file': 'fonts/fraunces-latin-wght-normal.woff2', 'weight': '100 900', 'style': 'normal'},
+        # Chosen November 11 (Atkinson Hyperlegible Next, Literata, Fraunces) and widened December 20
+        # so each theme has its own pair. Variable, Latin, served from seymourfeeds.com. All OFL.
+        'fonts': [{'id': i, 'family': fam, 'file': f, 'weight': w, 'style': st} for i, fam, f, w, st in FACES],
+        'choices': {'ui': UI_FONTS, 'headings': HEADING_FONTS, 'reading': READING_FONTS,
+                    'names': {k: v[0] for k, v in FONTS.items()}, 'stacks': {k: v[1] for k, v in FONTS.items()}, 'kinds': {k: v[2] for k, v in FONTS.items()}},
+        # The interface's type scale (December 20). Every font size in the app's CSS is one of
+        # these steps (scripts/type-scale.test.js); Text size scales them all, Heading scale the
+        # top four.
+        'scale': [
+            {'name': 'text-2xs', 'value': '0.6875rem', 'usage': 'Tab bar labels, tiny counts.'},
+            {'name': 'text-xs', 'value': '0.75rem', 'usage': 'Group labels, badges, captions.'},
+            {'name': 'text-sm', 'value': '0.8125rem', 'usage': 'Meta lines, dates, help under a field.'},
+            {'name': 'text-md', 'value': '0.875rem', 'usage': 'Buttons, tabs, table cells, menu items.'},
+            {'name': 'text-base', 'value': '0.9375rem', 'usage': 'Body text and item titles.'},
+            {'name': 'text-lg', 'value': '1rem', 'usage': 'Lead text, small card titles.'},
+            {'name': 'text-xl', 'value': 'calc(1.125rem * var(--heading-scale, 1))', 'usage': 'Card and section titles.'},
+            {'name': 'text-2xl', 'value': 'calc(1.3125rem * var(--heading-scale, 1))', 'usage': 'Sheet and dialog titles.'},
+            {'name': 'text-3xl', 'value': 'calc(1.5rem * var(--heading-scale, 1))', 'usage': 'Large numbers, welcome titles.'},
+            {'name': 'text-4xl', 'value': 'calc(1.75rem * var(--heading-scale, 1))', 'usage': 'The screen title.'},
         ],
         'families': {
-            'ui': '"Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif',
-            'reading': '"Literata", Georgia, "Times New Roman", serif',
-            'display': '"Fraunces", Georgia, serif',
+            'ui': FONTS['atkinson'][1],
+            'reading': FONTS['literata'][1],
+            'display': FONTS['fraunces'][1],
             'mono': 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
             'wordmark': '"Fraunces", Georgia, serif',
         },
@@ -259,7 +341,8 @@ tokens = {
         {'name': 'space-6', 'value': '24px', 'usage': 'Between settings sections; the reader’s side margin.'},
         {'name': 'space-8', 'value': '32px', 'usage': 'Above a screen title; empty-state padding.'},
     ]},
-    'radius': {'note': 'Soft, the default. Sharp sets every step to 0 except full; Round doubles them.', 'tokens': [
+    'corners': {k: {'radius-sm': a, 'radius-md': b, 'radius-lg': c} for k, (a, b, c) in CORNERS.items()},
+    'radius': {'note': 'Soft, the default; each theme picks a set from corners, and Settings can override it.', 'tokens': [
         {'name': 'radius-sm', 'value': '4px', 'usage': 'Checkboxes, badges, tooltips, the color thread’s ends.'},
         {'name': 'radius-md', 'value': '6px', 'usage': 'Buttons, text fields, selects, menu items, list row highlights.'},
         {'name': 'radius-lg', 'value': '10px', 'usage': 'Dialogs, menus, notices, dashboard widgets, thumbnails.'},

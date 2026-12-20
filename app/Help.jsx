@@ -25,6 +25,7 @@ export const shortcuts = () => [
   [keyOf('add'), 'frame.keys.add'],
   [keyOf('refresh'), 'frame.keys.refresh'],
   [keyOf('help'), 'frame.keys.help'],
+  [keyOf('theme'), 'frame.keys.theme'],
   ['Ctrl K · ⌘K', 'frame.keys.goAnywhere'],
 ];
 

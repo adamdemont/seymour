@@ -3,15 +3,17 @@
 // papers with no date yet, with the IRS's own periods to pick from. Nothing goes without your OK.
 // December 20: files are kept in Seymour (app/file-store.js, on this device): scan pages with the
 // camera into one PDF or add any file, open them from their card, and export them all as a zip
-// with a folder for each kind and an index.
+// with a folder for each kind and an index. The words on scanned pages are read on the device
+// (app/ocr.js): they suggest the date and kind, and Find words in your files searches them.
 
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { library } from '../../library.js';
 import { addRecord, trashRecord, editRecord } from '@db/v2/records.js';
 import { pagesToPdf } from '@core/pdf-pages.js';
 import { safeName, uniqueNames } from '@core/takeout.js';
 import { keepFile, keptFile, keptSums, openKept, isSum } from '../../file-store.js';
+import { readText, firstDate, kindOf } from '../../ocr.js';
 import { download } from '../../reading.js';
 import { say } from '../../toast.jsx';
 import { restoreRow } from '../../trash.js';
@@ -86,6 +88,10 @@ const MAX_FILE = 100 * 1024 * 1024;
 const tooLarge = (f) => f.size > MAX_FILE;
 /** A scanned page's longest side, in pixels: sharp enough to read and print, small enough to sync. */
 const PAGE_PX = 2200;
+/** The most of a scan's words kept with it (about 8 dense pages; enough to find it by). */
+const MAX_TEXT = 20000;
+/** How many words a text has. @param {string} s */
+const words = (s) => (s.match(/\S+/g) ?? []).length;
 
 /** A photo as a JPEG page, turned upright and no bigger than PAGE_PX. @param {Blob} file @returns {Promise<import('@core/pdf-pages.js').Page>} */
 async function pageOf(file) {
@@ -119,6 +125,28 @@ function Scan({ close }) {
   const [date, setDate] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
+  // The words on the photographed pages, read on the device while the rest is filled in.
+  const [text, setText] = useState('');
+  const [reading, setReading] = useState(/** @type {{ done: number, of: number } | null} */ (null));
+  const [unread, setUnread] = useState(false);
+  useEffect(() => {
+    if (!pages.length) { setText(''); setReading(null); return undefined; }
+    let live = true;
+    setReading({ done: 0, of: pages.length });
+    setUnread(false);
+    readText(pages, (done) => { if (live) setReading({ done, of: pages.length }); })
+      .then((words) => {
+        if (!live) return;
+        setText(words);
+        const day = firstDate(words);
+        const k = kindOf(words);
+        if (day) setDate((d) => d || day);
+        if (k) setKind((was) => was || k);
+      })
+      .catch(() => { if (live) setUnread(true); })
+      .finally(() => { if (live) setReading(null); });
+    return () => { live = false; };
+  }, [pages]);
   const take = (/** @type {FileList | null} */ list, /** @type {boolean} */ camera) => {
     const files = [...(list ?? [])];
     const tooBig = files.filter(tooLarge);
@@ -136,15 +164,18 @@ function Scan({ close }) {
     try {
       const now = Date.now();
       /** @type {any[]} */ const changes = [];
-      const row = (/** @type {string} */ fileName, /** @type {{ sum: string, size: number, type: string }} */ kept) => {
+      const row = (/** @type {string} */ fileName, /** @type {{ sum: string, size: number, type: string }} */ kept, /** @type {string} */ words = '') => {
         const made = addRecord('Attachments', { FileName: fileName, MediaType: kept.type, SizeBytes: kept.size, Checksum: kept.sum,
           DocumentType: kind || null, DocumentDate: date || null, RowTab: 'files.vault' }, now);
+        // The scan's words go in its Description, longer than a typed one may be (Find words in your files).
+        const put = made.changes.find((c) => c.o === 'put');
+        if (words && put) /** @type {any} */ (put).v = { .../** @type {any} */ (put).v, Description: words.slice(0, MAX_TEXT) };
         changes.push(...made.changes);
       };
       if (pages.length) {
         const pdf = pagesToPdf(await Promise.all(pages.map(pageOf)), { title: name });
         const kept = await keepFile(new Blob([/** @type {any} */ (pdf)], { type: 'application/pdf' }));
-        row(`${safeName(name || t('frame.files.sc.scan'))}.pdf`, kept);
+        row(`${safeName(name || t('frame.files.sc.scan'))}.pdf`, kept, text);
       }
       for (const f of others) {
         const kept = await keepFile(f);
@@ -174,6 +205,9 @@ function Scan({ close }) {
       <p class="fr-hint">{t('frame.files.sc.how')}</p>
       {pages.length > 0 && <p class="fr-hint" role="status">{t('frame.files.sc.pages', { n: pages.length })}</p>}
       {others.length > 0 && <p class="fr-hint" role="status">{t('frame.files.sc.files', { names: others.map((f) => f.name).join(', ') })}</p>}
+      {reading && <p class="fr-hint" role="status">{t('frame.files.sc.reading', { n: reading.done + 1, of: reading.of })}</p>}
+      {!reading && text && <p class="fr-hint" role="status">{t('frame.files.sc.read', { n: words(text) })}</p>}
+      {!reading && unread && <p class="fr-hint" role="status">{t('frame.files.sc.unread')}</p>}
       {n > 0 && (
         <>
           <div class="fr-formfield">
@@ -201,6 +235,43 @@ function Scan({ close }) {
       )}
       {problem && <p class="fr-toolwarn" role="alert">{problem}</p>}
       <p class="fr-hint">{t('frame.files.sc.where')}</p>
+    </div>
+  );
+}
+
+
+/** A line of a file's words around the first word searched for. @param {string} text @param {string} word */
+function around(text, word) {
+  const at = text.toLowerCase().indexOf(word);
+  if (at < 0) return '';
+  const from = Math.max(0, at - 50);
+  return `${from > 0 ? '…' : ''}${text.slice(from, at + word.length + 70).replace(/\s+/g, ' ').trim()}…`;
+}
+
+// Find words in your files: their names and the words read from scans, searched on the device.
+/** @param {ToolProps} p */
+function Find({ all }) {
+  useWords('files');
+  const [q, setQ] = useState('');
+  const rows = all.vault ?? [];
+  const wanted = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = wanted.length ? rows.filter((r) => { const hay = `${r.FileName ?? ''}\n${r.Description ?? ''}`.toLowerCase(); return wanted.every((w) => hay.includes(w)); }) : [];
+  const open = async (/** @type {any} */ r) => { if (!(await openKept(r))) say(t('frame.files.notHere')); };
+  return (
+    <div class="fr-toolform">
+      <div class="fr-formfield">
+        <label class="fr-label" for="fr-files-find">{t('frame.files.fd.words')}</label>
+        <input id="fr-files-find" class="fr-input" type="search" autoComplete="off" maxLength={200} value={q} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+      </div>
+      {wanted.length > 0 && <p class="fr-hint" role="status">{t('frame.files.fd.count', { n: hits.length })}</p>}
+      {hits.length > 0 && (
+        <SummaryList label={t('frame.files.fd.found')} items={hits.slice(0, 50).map((r) => ({
+          key: r.key, title: r.FileName,
+          meta: [r.DocumentType && t(`frame.files.o.DocumentType.${r.DocumentType}`), r.DocumentDate && longDate(r.DocumentDate), around(String(r.Description ?? ''), wanted[0])],
+          action: isSum(r.Checksum) ? { text: t('frame.files.open'), icon: 'ext', run: () => open(r) } : undefined,
+        }))} />
+      )}
+      <p class="fr-hint">{t('frame.files.fd.how')}</p>
     </div>
   );
 }
@@ -260,6 +331,7 @@ export default {
   tools: {
     scan: { Sheet: Scan, icon: 'camera', uses: [] },
     keep: { Sheet: Shred, icon: 'scissors', when: (all) => (all.vault ?? []).length > 0 },
+    find: { Sheet: Find, icon: 'search', uses: [], when: (all) => (all.vault ?? []).length > 0 },
     export: { Sheet: Export, icon: 'download', uses: [], when: (all) => (all.vault ?? []).length > 0 },
   },
 };

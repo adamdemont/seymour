@@ -32,7 +32,7 @@ test('a theme sets every token a built-in one does, and keeps colors that alread
   assert.equal(made.vars['on-accent'], '#ffffff');
   assert.equal(makeTheme({ canvas: '#0c1424', surface: '#111c31', ink: '#d9e2f2', accent: '#2c7e3b' }).dark, true);
   assert.deepEqual(made.moved, []);
-  assert.equal(made.checks, 66);
+  assert.equal(made.checks, 272); // December 20: the side panel's ground and the 19 group colors are checked too
 });
 
 test('a color that falls short moves, keeps its hue, and is listed', () => {
