@@ -41,7 +41,7 @@ export const SPEC_FILES = {
   immigration: () => Promise.all([import('./en-immigration.js'), import('./own/immigration.js')]).then(([a, b]) => ({ default: { ...a.default, ...b.default } })),
   transit: () => Promise.all([import('./en-transit.js'), import('./own/transit.js')]).then(([a, b]) => ({ default: { ...a.default, ...b.default } })),
   outdoors: () => Promise.all([import('./en-outdoors.js'), import('./own/outdoors.js')]).then(([a, b]) => ({ default: { ...a.default, ...b.default } })),
-  habits: () => import('./en-habits.js'),
+  habits: () => Promise.all([import('./en-habits.js'), import('./own/habits.js')]).then(([a, b]) => ({ default: { ...a.default, ...b.default } })),
   memories: () => Promise.all([import('./en-memories.js'), import('./own/memories.js')]).then(([a, b]) => ({ default: { ...a.default, ...b.default } })),
   preparedness: () => Promise.all([import('./en-preparedness.js'), import('./own/preparedness.js')]).then(([a, b]) => ({ default: { ...a.default, ...b.default } })),
   alerts: () => Promise.all([import('./en-alerts.js'), import('./own/alerts.js')]).then(([a, b]) => ({ default: { ...a.default, ...b.default } })),

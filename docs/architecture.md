@@ -405,6 +405,8 @@ designed now and built only if it is.
 | Feed reading | fast-xml-parser; Mozilla Readability for full articles | Works in a worker; Readability is the standard |
 | Barcodes | The browser's own BarcodeDetector where there is one, else zxing-wasm (MIT), loaded only when a photo is read and left out of the offline files | Reads UPC and EAN on the device in every browser, iPhone included ([app/barcode.js](../app/barcode.js)) |
 | Text in scans | Tesseract (tesseract.js 7, Apache-2.0) in a worker, its engine and English served from Seymour's own `/ocr/` (copied by `scripts/build.mjs`), started through the `seymour-url` Trusted Types policy (`app/public/ocr/start.js`) | Reads on the device; nothing loads from a CDN ([app/ocr.js](../app/ocr.js)) |
+| Loop habits | Loop Habit Tracker's CSV export read on the device, its format taken from Loop's own exporter (uhabits `HabitsCSVExporter.kt`), brought in through the import ledger with keys made from the habit's name and day | The same export twice adds nothing; Undo takes it out ([core/loop-io.js](../core/loop-io.js)) |
+| Hazard history | OpenFEMA Disaster Declarations Summaries (public domain, CORS open) asked from the device with the county's name and state | No key, no relay, nothing written ([core/hazard-history.js](../core/hazard-history.js)) |
 | Sanitizer | DOMPurify behind Trusted Types and a strict security policy | Spike 5 |
 | Encryption | hash-wasm (Argon2id) and Web Crypto | Spike 2 |
 | Tests | `node:test` for everything: the data model, sync, security, the relay and the readers, and the app in real Chromium through Playwright (`app/frame.test.js`), offline too | The Phase 1 tests keep running unchanged |

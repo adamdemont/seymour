@@ -12,6 +12,9 @@ import { wordsFor } from './words.js';
 import { readTaskExport, readTaskFiles } from '@core/task-io.js';
 import { readZip, isZip } from '@core/zip.js';
 import { readJournalFiles } from '@core/journal-io.js';
+import { readLoopFiles, loopFrequency } from '@core/loop-io.js';
+import { addRecord } from '@db/v2/records.js';
+import { derivedKey } from '@db/keys.js';
 import { readSavedExport } from '@core/saved-io.js';
 import { importOpml, sectionOf } from '@db/v2/opml.js';
 import { readOvercast, antennaPodShows, readStarred } from '@core/history-io.js';
@@ -401,6 +404,53 @@ async function starredPlan(found) {
   };
 }
 
+/* ------------------------------------------------------------------ habits (Loop Habit Tracker, December 20) */
+
+/** A habit's own key from its name, and a day's from its habit and date: bringing the same export in twice changes nothing. */
+const loopKeys = async (/** @type {import('@core/loop-io.js').LoopHabit} */ h) => {
+  const key = await derivedKey(`loop-habit\n${h.name.toLowerCase()}`);
+  return { key, days: await Promise.all(h.checks.map((c) => derivedKey(`loop-checkin\n${key}\n${c.date}`))) };
+};
+
+/** A Loop habit as a Seymour habit, and each day you marked as a check-in. @param {import('@core/loop-io.js').LoopHabit} h @param {{ key: string, days: string[] }} k @param {number} now */
+function loopChanges(h, k, now) {
+  const often = loopFrequency(h.num, h.den);
+  const words = [h.question, h.description, often.custom ? t('frame.imp.loop.every', { n: h.num, days: h.den }) : ''].filter(Boolean);
+  const habit = addRecord('Habits', {
+    Name: h.name, Description: words.join('\n\n') || null, HabitType: h.atMost ? 'Break' : 'Build', Frequency: often.frequency,
+    TargetPerPeriod: h.numeric && h.target != null ? Math.round(h.target) : often.times, Unit: h.unit || null, Color: h.color || null,
+    StartDate: h.checks[0]?.date ?? null, IsArchived: h.archived, RowTab: 'habits.habits',
+  }, now, k.key);
+  const days = h.checks.flatMap((c, i) => addRecord('HabitCheckIns', { HabitID: k.key, CheckInDate: c.date, Status: c.status, Amount: c.amount ?? (c.status === 'Done' ? 1 : 0), Notes: c.notes || null }, now, k.days[i]).changes);
+  return [...habit.changes, ...days];
+}
+
+/** @param {NonNullable<ReturnType<typeof readLoopFiles>>} found @returns {Promise<Plan>} */
+async function loopPlan(found) {
+  const names = /** @type {{ key: string }[]} */ (await library.query('spec.names.Habits', {}).catch(() => []));
+  const here = new Set(names.map((r) => r.key));
+  const keyed = await Promise.all(found.habits.map(async (h) => ({ h, k: await loopKeys(h) })));
+  const open = keyed.filter((x) => !x.h.archived);
+  const archived = keyed.filter((x) => x.h.archived);
+  const count = (/** @type {typeof keyed} */ xs) => xs.reduce((n, x) => n + x.h.checks.length, 0);
+  return {
+    reader: 'loop', app: 'Loop Habit Tracker', kind: t('frame.imp.kind.loop'),
+    lands: [
+      { where: t('frame.imp.where.habits'), n: open.length, detail: t('frame.imp.land.habits') },
+      { where: t('frame.imp.where.checkins'), n: count(open), detail: t('frame.imp.land.checkins') },
+      ...(archived.length ? [{ where: t('frame.imp.where.archived'), n: archived.length, detail: t('frame.imp.land.loopArchived', { days: count(archived) }), option: 'archived' }] : []),
+    ],
+    history: [t('frame.imp.history.loopDays'), t('frame.imp.history.loopSkips'), ...(found.habits.some((h) => h.numeric) ? [t('frame.imp.history.loopAmounts')] : [])],
+    dupes: keyed.filter((x) => here.has(x.k.key)).length,
+    sample: found.habits.slice(0, 4).map((h) => ({ title: h.name, meta: t('frame.imp.loop.days', { n: h.checks.length }) })),
+    build: async (off) => {
+      const now = Date.now();
+      const take = off.archived ? open : keyed;
+      return { changes: take.flatMap((x) => loopChanges(x.h, x.k, now)), what: t('frame.imp.what.habits', { n: take.length }) };
+    },
+  };
+}
+
 /** The files in a zip a reader might know, a zip inside it opened too (Notion splits a big export into parts). @param {Blob} file */
 async function zipFiles(file) {
   const want = (/** @type {string} */ name) => /\.(csv|json|ics|md|markdown)$/i.test(name) && !/(^|\/)(__MACOSX|\.)/.test(name);
@@ -416,6 +466,8 @@ async function zipFiles(file) {
 /** A zip: journals (Day One, Journey, Daylio, Markdown notes) and tasks (Google Takeout, Notion) come in here. @param {File} file @returns {Promise<Plan | null>} */
 async function zipPlan(file) {
   const files = await zipFiles(file);
+  const loop = readLoopFiles(files);
+  if (loop) return loopPlan(loop);
   const journal = readJournalFiles(files);
   if (journal && journal.from !== 'markdown' && journal.entries.length) return journalPlan(journal);
   const tasks = readTaskFiles(files);
