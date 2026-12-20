@@ -1,12 +1,12 @@
 // Demo Mode's builder (docs/demo.md): fills the demo library so every module's every tab has rows. It
 // walks the modules as the app itself has them at that moment — every records module (app/records)
-// and every module of the design (app/spec/manifest.js through specModule) — so a module, tab or
-// column added later gets rows with nothing written for it. For each tab that has no rows yet, it
-// makes a few, saved exactly as that tab's own form saves them (app/record-save.js): the tab's
-// defaults, then the design's sample rows for that tab (pop culture first, app/demo/design-rows.js),
-// then a value worked out from each column's kind and name (app/demo/values.js), names typed for
-// the rows they name (a person, an organization), and picks of rows made earlier. What it couldn't
-// fill is listed (missing), so the browser test can say which tab came out empty.
+// and every module of the design (app/spec/manifest.js through specModule). For each tab that has no
+// rows yet, it saves the tab's hand-picked rows (app/demo/rows: a fitting pop culture reference each)
+// exactly as that tab's own form saves them (app/record-save.js): the tab's defaults, the row's own
+// values, then a plain value for any other column the form needs (app/demo/values.js), names typed for
+// the rows they name (a person, an organization), and picks of rows made earlier. A tab with no
+// hand-picked rows (one added later) still gets plain rows, and is listed (plain) so the browser test
+// asks for some; what it couldn't fill at all is listed too (missing).
 
 import { TABLES, cleanValue, addRecord } from '../../db/v2/records.js';
 import { QUERIES } from '../../db/v2/queries.js';
@@ -16,7 +16,7 @@ import { specModule } from '../spec/SpecScreen.jsx';
 import { withFormExtras } from '../spec/form-extras-apply.js';
 import { loadList } from '../spec/lists.js';
 import { OWN_FILES } from '../spec/own.js';
-import { DESIGN_ROWS } from './design-rows.js';
+import { ROWS } from './rows/index.js';
 import { demoValue, bankFor, PEOPLE, KINGDOMS } from './values.js';
 import { loadAirports } from '../airports.js';
 
@@ -62,9 +62,9 @@ const isTypedName = (/** @type {any} */ f) => Boolean(f.create);
  */
 export function formValues(m, T, i, picks, today) {
   const spec = TABLES[T.table];
-  const exact = DESIGN_ROWS[`${m.id}.${T.id}`];
-  const design = exact ?? DESIGN_ROWS[`@${T.table}`] ?? [];
-  const row = design.length ? design[i % design.length] : {};
+  const mine = ROWS[`${m.id}.${T.id}`] ?? [];
+  const exact = mine.length > 0;
+  const row = exact ? mine[i % mine.length] : {};
   // Each tab starts at its own place in the banks, so two tabs that make rows by name (Medical's doctors,
   // Dental's dentists) don't make the same row twice with different values.
   const o = [...`${m.id}.${T.id}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 7);
@@ -85,7 +85,7 @@ export function formValues(m, T, i, picks, today) {
       } else if (isTypedName(f)) {
         const ref = f.create?.table ?? '';
         // A name from another module's rows of the same table (a bird, in Flora) would name the wrong kind of row.
-        const ours = Boolean(exact) && typeof given === 'string' && given && !/^\d+$/.test(given) && (row._pop || !/People|Contacts/.test(ref));
+        const ours = exact && typeof given === 'string' && given && !/^\d+$/.test(given);
         const extra = typeof f.create?.extra === 'object' ? /** @type {Record<string, any>} */ (f.create.extra) : {};
         const bank = KINGDOMS[extra.Kingdom] ?? (extra.Kingdom ? KINGDOMS.Bacteria : bankFor(ref));
         v[f.col] = ours ? given : String(bank[(i * 5 + o) % bank.length] ?? PEOPLE[i]);
@@ -98,11 +98,8 @@ export function formValues(m, T, i, picks, today) {
       }
       continue;
     }
-    // A name or title from the design's everyday sample person gives way to a pop culture one (Adam, December 20).
-    const named = fs.type === 'text' && !row._pop && /(Name|Title)$/.test(f.col) && !/(Org|Company|Brand)/.test(f.col);
-    if (!named && given != null && given !== '' && !(f.col in v && fs.type === 'choice' && !options?.includes(String(given)))) {
+    if (given != null && given !== '' && !(f.col in v && fs.type === 'choice' && !options?.includes(String(given)))) {
       const c = cleanValue(options ? { ...fs, options } : fs, fs.type === 'check' ? /^(yes|true|1|y)$/i.test(String(given)) : given);
-      // Words and names come from the pop culture bank unless the design's row is one of ours (DESIGN_ROWS puts those first).
       if (c.ok && c.value != null) { v[f.col] = c.value; continue; }
     }
     if (v[f.col] != null && v[f.col] !== '') continue; // the tab's own default (a status, today's date)
@@ -153,7 +150,7 @@ function* variants(T, v) {
  * Fills every tab that has no rows. Writes through `change`, telling `progress` as it goes.
  * @param {{ query: (name: string) => Promise<any>, change: (c: any[]) => Promise<any> }} lib
  * @param {{ now?: number, progress?: (done: number, total: number) => void, modules?: RecordModule[] }} [o]
- * @returns {Promise<{ filled: string[], missing: { tab: string, why: string }[] }>}
+ * @returns {Promise<{ filled: string[], missing: { tab: string, why: string }[], plain: string[] }>}
  */
 export async function fillTabs(lib, { now = Date.now(), progress = () => {}, modules } = {}) {
   const all = modules ?? await allModules();
@@ -162,6 +159,7 @@ export async function fillTabs(lib, { now = Date.now(), progress = () => {}, mod
   const tabs = all.flatMap((m) => m.tabs.filter((T) => !T.view || T.fields?.length).map((T) => ({ m, T })));
   /** @type {string[]} */ const filled = [];
   /** @type {{ tab: string, why: string }[]} */ const missing = [];
+  /** Tabs filled with plain rows because none are hand-picked for them yet. @type {string[]} */ const plain = [];
   const shows = async (/** @type {RecordTab} */ T) => { const r = /** @type {any[]} */ (await lib.query(T.query).catch(() => [])); return (T.filter ? r.filter(T.filter) : r).length > 0; };
   // Twice: a tab that picks rows another tab makes (an invoice's payments, a contract's duties) fills on the second pass.
   for (const pass of [0, 1]) {
@@ -187,7 +185,9 @@ export async function fillTabs(lib, { now = Date.now(), progress = () => {}, mod
           return '';
         } catch (e) { return `threw ${String(/** @type {any} */ (e)?.message ?? e)}`; }
       };
-      for (let i = 0; i < PER_TAB; i += 1) {
+      const count = ROWS[id]?.length || PER_TAB;
+      if (!ROWS[id]?.length) plain.push(id);
+      for (let i = 0; i < count; i += 1) {
         const v = formValues(m, T, i, picks, today);
         const need = /** @type {{ col: string, table: string }[]} */ (/** @type {any} */ (v)[NEED] ?? []);
         if (need.length) {
@@ -211,5 +211,5 @@ export async function fillTabs(lib, { now = Date.now(), progress = () => {}, mod
     }
   }
   progress(1, 1);
-  return { filled, missing };
+  return { filled, missing, plain: [...new Set(plain)] };
 }

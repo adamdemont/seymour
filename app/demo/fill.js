@@ -11,18 +11,24 @@ import { coreChanges } from './core.js';
 import { fillTabs } from './build.js';
 import { refreshEventDates } from '../event-dates.js';
 
-/** Bumped when the core rows change, so a demo library made before gets the new ones. */
-export const CORE_VERSION = 1;
+/**
+ * Bumped when the sample data changes as a whole (2: the hand-picked rows of December 20), so a demo
+ * library made before starts over with the new rows instead of keeping the old ones beside them.
+ */
+export const CORE_VERSION = 2;
 
 const until = (/** @type {() => boolean} */ ok) => new Promise((done) => { const t = setInterval(() => { if (ok()) { clearInterval(t); done(undefined); } }, 100); });
 
-/** What the last fill did, for the browser test (window.seymour.demo). @type {{ filled: string[], missing: { tab: string, why: string }[] } | null} */
+/** What the last fill did, for the browser test (window.seymour.demo). @type {{ filled: string[], missing: { tab: string, why: string }[], plain?: string[] } | null} */
 export let lastFill = null;
 
 /** Fills what's missing. @param {{ force?: boolean }} [o] */
 export async function fillDemo({ force = false } = {}) {
   await until(() => Boolean(library.state.value?.open) && loaded.value);
   if (!force && pref('demo.filled') === String(__BUILT_AT__)) { lastFill = { filled: [], missing: [] }; return lastFill; }
+  // A demo made with older sample data: it's all made up, so it starts over (as Start over does).
+  const had = pref('demo.core');
+  if (had != null && had !== CORE_VERSION) { await library.clearSynced(); await until(() => pref('demo.core') == null); }
   demoFilling.value = { done: 0, total: 1 };
   let coreError = '';
   try {

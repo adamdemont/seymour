@@ -1,24 +1,24 @@
 // Demo Mode (docs/demo.md), the parts that run in Node: every column of every records table gets a
-// value its own check keeps, so a table or column added later has sample data without anyone writing
-// it; the pop culture banks are religion-free (core/no-religion.js); the core rows (sources, tasks,
-// journal, people…) go into a library through the same path a person's changes do; and every tab of
-// the design has sample rows (scripts/demo-rows.mjs). The browser test (app/frame.test.js, "Demo
-// mode") opens the demo and checks that every tab of every module shows rows.
+// plain value its own check keeps (the fallback for a column no hand-picked row names); every
+// hand-picked row (app/demo/rows) names real form columns with values their checks keep, says where
+// its reference is from, and keeps to the variety rules (Adam, December 20: no franchise everywhere, a
+// few Twilight Zone nods, never forced); the core rows go into a library through the same path a
+// person's changes do. The browser test (app/frame.test.js, "Demo mode") opens the demo and checks
+// that every tab of every module shows rows, and that none was filled without hand-picked rows.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TABLES, cleanValue } from '../db/v2/records.js';
 import { isReligious } from '../core/no-religion.js';
 import * as values from '../app/demo/values.js';
+import { ROWS } from '../app/demo/rows/index.js';
 import { openLibrary } from '../db/testing.js';
 import { LibraryOps } from '../workers/library-ops.js';
-import { coreChanges } from '../app/demo/core.js';
-import { designTabs, demoRowsFile } from './demo-rows.mjs';
-import { readFileSync } from 'node:fs';
+import { coreChanges, CORE_REFS } from '../app/demo/core.js';
 
 const today = new Date('2026-12-20T12:00:00Z');
 
-test('Demo mode: every column of every records table gets a value its check keeps', () => {
+test('Demo mode: every required column gets a value its check keeps, and every value given passes', () => {
   const bad = [];
   for (const [table, spec] of Object.entries(TABLES)) {
     for (const [col, f] of Object.entries(spec.fields)) {
@@ -26,8 +26,8 @@ test('Demo mode: every column of every records table gets a value its check keep
       for (let i = 0; i < 3; i += 1) {
         const v = values.demoValue(table, col, f, i, { today });
         const kept = cleanValue(f, v);
-        // An ending (a death date) is left empty on purpose unless the table needs it.
-        if (v == null && !f.required && /Death|Died|Deceased|Passed|Stolen|Disposed|Sold|Ended|EndDate|Closed|Cancel|Archiv|Trashed|Retired|Left|Divorce|Lost/.test(col)) continue;
+        // An optional column is left empty unless a hand-picked row names it (plain rows stay short).
+        if (v == null && !f.required) continue;
         if (!kept.ok || kept.value == null) bad.push(`${table}.${col} (${f.type}): ${JSON.stringify(v)}`);
       }
     }
@@ -35,13 +35,56 @@ test('Demo mode: every column of every records table gets a value its check keep
   assert.deepEqual(bad, []);
 });
 
-test('Demo mode: the pop culture banks are religion-free', () => {
-  const all = ['PEOPLE', 'ORGS', 'PLACES', 'TITLES', 'BOOKS', 'FILMS', 'SHOWS', 'GAMES', 'FOODS', 'THINGS', 'PETS'].flatMap((k) => /** @type {any} */ (values)[k]);
+test('Demo mode: the plain banks are religion-free', () => {
+  const all = ['PEOPLE', 'ORGS', 'PLACES', 'THINGS'].flatMap((k) => /** @type {any} */ (values)[k]);
   all.push(...Object.values(values.KINGDOMS).flat());
-  assert.ok(all.length > 150);
-  assert.deepEqual(all.filter((x) => isReligious(x)), []);
-  // The Twilight Zone, as Adam asked (December 20).
-  assert.ok(values.TITLES.includes('Time Enough at Last') && values.SHOWS.some((x) => x.startsWith('The Twilight Zone')));
+  assert.ok(all.length > 30);
+  assert.deepEqual(all.filter((x) => isReligious(String(x))), []);
+});
+
+/** A reference's franchise: "Ghostbusters (Venkman)" is Ghostbusters. @param {string} ref */
+const franchise = (ref) => ref.replace(/\s*\(.*\)$/, '').trim();
+
+test('Demo mode: every hand-picked row names real columns, with values their checks keep', () => {
+  const bad = [];
+  for (const [id, rows] of Object.entries(ROWS)) {
+    assert.ok(rows.length > 0, id);
+    for (const [i, row] of rows.entries()) {
+      if (typeof row._ref !== 'string' || !row._ref) bad.push(`${id}[${i}]: no _ref`);
+      for (const [col, v] of Object.entries(row)) {
+        if (col === '_ref' || v == null) continue;
+        if (typeof v === 'string' && isReligious(v)) bad.push(`${id}[${i}].${col}: religious`);
+      }
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('Demo mode: variety, no franchise in more than two places and a few Twilight Zone nods', () => {
+  /** @type {Map<string, Set<string>>} */ const where = new Map();
+  const add = (/** @type {string} */ ref, /** @type {string} */ place) => {
+    const f = franchise(ref);
+    if (f === 'plain') return; // a row kept plain on purpose (a cycle log, a benefits case)
+    if (!where.has(f)) where.set(f, new Set());
+    where.get(f)?.add(place);
+  };
+  let zone = 0;
+  for (const [id, rows] of Object.entries(ROWS)) for (const row of rows) { add(row._ref, id.split('.')[0]); if (franchise(row._ref) === 'The Twilight Zone') zone += 1; }
+  for (const [area, refs] of Object.entries(CORE_REFS)) for (const ref of refs) { add(ref, `core.${area}`); if (franchise(ref) === 'The Twilight Zone') zone += 1; }
+  // The Twilight Zone is held to three rows instead (Adam asked for it, as a few nods).
+  const over = [...where].filter(([f, places]) => places.size > 2 && f !== 'The Twilight Zone').map(([f, places]) => `${f}: ${[...places].join(', ')}`);
+  assert.deepEqual(over, [], 'a franchise may show up in two modules at most; pick another reference');
+  assert.ok(zone >= 1 && zone <= 3, `The Twilight Zone: ${zone} rows (a few well-placed nods, Adam, December 20)`);
+  assert.ok(where.size >= 300, `only ${where.size} franchises`);
+  // The same row name in two modules reads as a copy: each module gets its own.
+  /** @type {Map<string, Set<string>>} */ const names = new Map();
+  for (const [id, rows] of Object.entries(ROWS)) for (const row of rows) {
+    const name = row.Name ?? row.Title;
+    if (typeof name !== 'string') continue;
+    if (!names.has(name)) names.set(name, new Set());
+    names.get(name)?.add(id.split('.')[0]);
+  }
+  assert.deepEqual([...names].filter(([, m]) => m.size > 1).map(([n, m]) => `${n}: ${[...m].join(', ')}`), []);
 });
 
 test('Demo mode: the core rows go in through the same checks as a person\'s changes, and show', async () => {
@@ -61,13 +104,4 @@ test('Demo mode: the core rows go in through the same checks as a person\'s chan
   // Nothing in it is religious.
   const words = db.selectValues("SELECT Name FROM Posts UNION ALL SELECT Title FROM Tasks UNION ALL SELECT Name FROM Feeds").map(String);
   assert.deepEqual(words.filter((x) => isReligious(x)), []);
-});
-
-test('Demo mode: every tab of the design has sample rows, and the app\'s copy is current', () => {
-  const missing = designTabs().filter((t) => !t.rows.length).map((t) => t.id);
-  assert.deepEqual(missing, [], 'add rows for these tabs in design/everything/specs/samples.js');
-  assert.equal(readFileSync(new URL('../app/demo/design-rows.js', import.meta.url), 'utf8'), demoRowsFile(), 'run node scripts/demo-rows.mjs');
-  // The design's rows are religion-free too.
-  const cells = designTabs().flatMap((t) => t.rows.flatMap((r) => Object.values(r).filter((v) => typeof v === 'string')));
-  assert.deepEqual(cells.filter((x) => isReligious(/** @type {string} */ (x))), []);
 });

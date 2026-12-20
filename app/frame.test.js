@@ -13814,6 +13814,7 @@ test('Demo mode (December 20): every tab of every module has sample rows, nothin
   await page.waitForFunction(() => /** @type {any} */ (window).seymour?.demo?.lastFill, null, { timeout: 300_000 });
   const fill = await page.evaluate(() => /** @type {any} */ (window).seymour.demo.lastFill);
   assert.deepEqual(fill.missing, [], 'tabs the demo left empty');
+  assert.deepEqual(fill.plain ?? [], [], 'tabs filled without hand-picked rows: add rows for them in app/demo/rows');
   assert.ok(fill.filled.length > 250, `tabs filled: ${fill.filled.length}`);
   const banner = page.locator('.fr-demo');
   await page.waitForFunction(() => /made-up/.test(document.querySelector('.fr-demo')?.textContent ?? ''), null, { timeout: 60_000 });
