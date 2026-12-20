@@ -6,7 +6,7 @@
 // example domains, so nothing is ever fetched for them (and Demo Mode fetches nothing anyway).
 
 import * as store from '../../db/v2/store.js';
-import { addBill } from '../../db/v2/store-bills.js';
+import { addBill, setActive } from '../../db/v2/store-bills.js';
 import { addVehicle, logService, logFuel } from '../../db/v2/store-vehicles.js';
 import { addEducation } from '../../db/v2/store-career.js';
 import { addBelonging } from '../../db/v2/store-recalls.js';
@@ -77,7 +77,7 @@ export const CORE_REFS = {
   journal: ['Bridget Jones\'s Diary', 'Doogie Howser, M.D.', 'Diary of a Wimpy Kid'],
   people: ['Anchorman', 'Pee-wee\'s Playhouse', 'The Big Bang Theory', 'King of the Hill', 'Uncle Buck'],
   lists: ['Scream', 'cult movie list'], places: ['The Andy Griffith Show'], watches: ['Galaxy Quest'],
-  bills: ['The Flintstones', 'Mystery Science Theater 3000'], vehicles: ['Christine'], documents: ['Christine', 'It\'s a Wonderful Life'],
+  bills: ['The Flintstones', 'Mystery Science Theater 3000', 'Blockbuster Video'], vehicles: ['Christine'], documents: ['Christine', 'It\'s a Wonderful Life'],
   schools: ['H. P. Lovecraft'], jobs: ['Fringe'], products: ['Child\'s Play'], interests: ['Mothman'],
   shows: ['Firefly', 'The Outer Limits', 'Kolchak: The Night Stalker', 'Sapphire & Steel'], movies: ['Galaxy Quest', 'Forbidden Planet', 'Carnival of Souls', 'The Quiet Earth'],
   sports: ['Saved by the Bell', 'The Mighty Ducks'],
@@ -164,6 +164,9 @@ export async function coreChanges(now, today, kept = {}) {
   out.push(...addDocument({ category: 'License or Permit', type: "Driver's License", name: 'Ohio driver\'s license', number: '2001', expires: iso(now + 25 * DAY), leadDays: 45, now }).changes);
   out.push(...addBill({ payee: 'Bedrock Power and Light', type: 'Bill', amount: 84.12, variable: true, frequency: 'Monthly', due: iso(now + 6 * DAY), autopay: true }, now).changes);
   out.push(...addBill({ payee: 'MST3K Gizmoplex', type: 'Subscription', amount: 4.99, frequency: 'Monthly', due: iso(now + 12 * DAY) }, now).changes);
+  // One canceled (Bills, Canceled).
+  const gone = addBill({ payee: 'Blockbuster Video membership', type: 'Subscription', amount: 9.99, frequency: 'Monthly', due: iso(now + 20 * DAY) }, now);
+  out.push(...gone.changes, ...setActive(gone.key, false));
   const car = addVehicle({ year: 1958, make: { name: 'Plymouth', exists: false }, model: { name: 'Fury', exists: false }, nickname: 'Christine', color: 'Red and white', mileage: 41958 }, now, today);
   out.push(...car.changes);
   // Its service and fill-ups (Vehicles, Service and Fuel).
