@@ -7,7 +7,7 @@
 import { SECTIONS } from './sections.js';
 
 export const GROUPS = ['general', 'appearance', 'reading', 'playback', 'sections', 'notifications', 'connections', 'sync', 'storage', 'io',
-  'privacy', 'keyboard', 'accessibility', 'advanced', 'about'];
+  'privacy', 'keyboard', 'accessibility', 'advanced', 'about', 'places', 'data', 'help'];
 
 /**
  * The groups Settings lists (site reorganization, December 10): fifteen were too many to
@@ -17,14 +17,26 @@ export const GROUPS = ['general', 'appearance', 'reading', 'playback', 'sections
  * addresses (/settings/playback, /settings/io and the rest) still work: they open the
  * shared page at their part.
  */
-export const SHOWN = ['general', 'appearance', 'reading', 'sections', 'notifications', 'connections', 'sync', 'privacy', 'accessibility', 'advanced', 'about'];
-/** What each shown group holds, in order: itself and the groups folded into it. */
-export const PARTS = /** @type {Record<string, string[]>} */ ({ reading: ['reading', 'playback'], sync: ['sync', 'storage', 'io'], accessibility: ['accessibility', 'keyboard'] });
+export const SHOWN = ['appearance', 'sync', 'privacy', 'notifications', 'places', 'sections', 'data', 'help', 'about'];
+/**
+ * What each shown group holds, in order: itself and the groups folded into it. The redesign
+ * (the prototype Adam approved, December 16) has nine: how Seymour looks and works is one
+ * page (Appearance), the outside accounts it reads go with privacy, and what's in your
+ * library (storage, import and export, the Trash) is Your data.
+ */
+export const PARTS = /** @type {Record<string, string[]>} */ ({
+  appearance: ['appearance', 'reading', 'playback', 'general', 'accessibility', 'keyboard'],
+  privacy: ['privacy', 'connections'],
+  data: ['data', 'storage', 'io'],
+  help: ['help', 'advanced'],
+  // Which modules are on, then each module's own settings.
+  sections: ['sections'],
+});
 /** The shown group a group's address opens. @param {string} g */
-export const shownGroup = (g) => SHOWN.find((s) => (PARTS[s] ?? [s]).includes(g)) ?? 'general';
+export const shownGroup = (g) => SHOWN.find((s) => (PARTS[s] ?? [s]).includes(g)) ?? 'appearance';
 
 /**
- * @typedef {{ key: string, group: string, kind: 'switch' | 'select' | 'seg' | 'voice', fallback: any, options?: any[], device?: boolean, words?: string }} SettingDef
+ * @typedef {{ key: string, group: string, kind: 'switch' | 'select' | 'seg' | 'voice' | 'theme', fallback: any, options?: any[], device?: boolean, words?: string }} SettingDef
  * words: where its options' names are in the catalog, when not under frame.setting.<key>.
  */
 
@@ -40,9 +52,9 @@ export const SETTINGS = [
   { key: 'general.dateOrder', group: 'general', kind: 'select', fallback: 'auto', options: ['auto', 'mdy', 'dmy', 'ymd'] },
   // How often sources are checked, for those without their own (12.2; app/checker.js); each source's page can set its own.
   // Tips (December 3; app/Tips.jsx): a short tip the first time each screen opens; on until turned off.
-  { key: 'help.tips', group: 'general', kind: 'switch', fallback: true },
+  { key: 'help.tips', group: 'help', kind: 'switch', fallback: true },
   { key: 'general.checkEvery', group: 'general', kind: 'select', fallback: 60, options: [30, 60, 360, 1440] },
-  { key: 'appearance.theme', group: 'appearance', kind: 'select', fallback: 'system', device: true, options: ['system', 'light', 'dark', 'paper', 'sepia'] },
+  { key: 'appearance.theme', group: 'appearance', kind: 'theme', fallback: 'system', device: true, options: ['system', 'light', 'paper', 'sepia', 'meadow', 'night', 'forest', 'dark', 'contrast'] },
   // How big Seymour's own words are, on this device (round 16; app/looks.js); the reader's size is its own (Reading).
   { key: 'appearance.textSize', group: 'appearance', kind: 'select', fallback: 'normal', device: true, options: ['small', 'normal', 'large', 'larger'] },
   // The accent (0.16.1): green, the themes' own, or another hue worked out for every theme (design/accents.py); and how close rows sit, on this device.
@@ -184,10 +196,6 @@ export const SETTINGS = [
   { key: 'journal.checkIn', group: 'sections', kind: 'switch', fallback: true },
   { key: 'journal.opensAt', group: 'sections', kind: 'select', fallback: 'newest', options: ['newest', 'today'] },
   // Movies and shows (R13): where to watch is for this country; 'auto' is your browser's region.
-  { key: 'movies.country', group: 'sections', kind: 'select', fallback: 'auto', options: ['auto', 'US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'DE', 'FR', 'ES', 'IT', 'NL', 'MX', 'BR', 'IN', 'JP'] },
-  { key: 'movies.inEvents', group: 'sections', kind: 'switch', fallback: true },
-  { key: 'movies.spoilers', group: 'sections', kind: 'switch', fallback: true },
-  { key: 'movies.newSeasons', group: 'sections', kind: 'select', fallback: 'notify', options: ['notify', 'appear'] },
   // Sync and devices (R14): this device never syncs, even with a cloud connected.
   { key: 'sync.deviceOnly', group: 'sync', kind: 'switch', fallback: false, device: true },
   // On mobile data, where the browser can tell (0.2.3, 12.9; app/mobile-data.js): sync as usual, or wait for Wi-Fi.
@@ -199,6 +207,7 @@ export const SETTINGS = [
   { key: 'sync.tasks', group: 'sync', kind: 'switch', fallback: true, device: true },
   { key: 'sync.journal', group: 'sync', kind: 'switch', fallback: true, device: true },
   { key: 'sync.settings', group: 'sync', kind: 'switch', fallback: true, device: true },
+  { key: 'sync.reproductive', group: 'sync', kind: 'switch', fallback: false, device: true },
   // How long a source or page has to answer before it counts as not answering, in seconds (12.15).
   { key: 'advanced.timeout', group: 'advanced', kind: 'select', fallback: 30, options: [15, 30, 60, 120] },
   // The most items kept from each source (12.15; app/checker.js): past the newest this many, read ones with nothing

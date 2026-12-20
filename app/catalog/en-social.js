@@ -4,6 +4,7 @@
 
 /** @type {Record<string, import('../../core/catalog.js').Entry>} */
 export default {
+  'frame.social.addOne': 'Add an account',
   'frame.social.kind.Post': 'Post',
   'frame.social.kind.Boost': 'Boost',
   'frame.social.kind.Reply': 'Reply',

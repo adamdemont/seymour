@@ -17,7 +17,6 @@ import { pref, setPref } from '../prefs.js';
 import { colHead } from '../col-menu.js';
 import { route, href, navigate } from '../router.js';
 import { useSourceLink } from '../source-link.js';
-import { WatchSwitch } from './WatchSwitch.jsx';
 import { enqueue, dequeue, clock } from '../player.js';
 import { VideoSeries } from '../VideoSeries.jsx';
 import { ItemText } from '../components/ItemText.jsx';
@@ -28,7 +27,7 @@ import { ScreenHead, Empty, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { rowOf } from '../rows.js';
 import { FavoriteBar, offerDone, ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
-import { addOpen } from '../Add.jsx';
+import { addOpen } from '../add-open.js';
 import { say } from '../toast.jsx';
 import { refreshEventDates } from '../event-dates.js';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
@@ -271,19 +270,17 @@ export function VideosScreen() {
   const sub = totals?.items ? [t('frame.videos.sub', { n: shown, of: totals.items }), left ? t(more ? 'frame.videos.toWatchSome' : 'frame.videos.toWatch', { time: clock(left), n: rows.length }) : '', !shorts && totals.shorts ? t('frame.videos.shortsHidden', { n: totals.shorts }) : ''].filter(Boolean).join(' · ') : '';
   return (
     <div class={`fr-screen fr-videos${totals?.items === 0 ? ' is-blank' : ''}`}>
-      <ScreenHead title={titleWith('videos', cat.name)} sub={sub} actions={<>
+      <ScreenHead add={{ label: t('frame.videos.addOne'), onClick: () => { addOpen.value = { section: 'videos' }; } }} title={titleWith('videos', cat.name)} sub={sub} actions={<>
         {/* Sort the new ones (Pile.jsx), whenever there's something new. */}
         <HeadMore>
           {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'videos'; }}>{t('frame.pileSort')}</button>}
           {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.videos.markAll')}</button>}
         </HeadMore>
         <a class="fr-btn" href={href('/queue')}>{t('frame.upnext.title')}</a>
-        <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={() => { addOpen.value = { section: 'videos' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
       <CategoryChip section="videos" name={cat.name} />
       {!f.source && !cat.key && <BacklogNote section="videos" />}
       <SinceNote section="videos" rows={rows} arrived={arrived} />
-      <WatchSwitch on="channels" />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />
@@ -315,7 +312,7 @@ export function VideosScreen() {
       {totals && totals.items === 0 && (
         <Empty title={t('frame.videos.none')} text={t('frame.videos.noneText')}>
           <span class="fr-toolbar fr-empty__actions">
-            <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'videos' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+            <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'videos' }; }}><Icon name="plus" />{t('frame.videos.addOne')}</button>
             <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'videos', mode: 'starters' }; }}>{t('frame.add.starters')}</button>
           </span>
         </Empty>
@@ -363,12 +360,7 @@ export function VideoScreen() {
   const key = route.value.params.id;
   const v = /** @type {any} */ (useQuery('player.item', { key }).result.value);
   const queue = /** @type {any[]} */ (useQuery('upnext.list').result.value ?? []);
-  // An episode of a show you follow, a movie or a special (R13) has its own page.
-  useEffect(() => {
-    if (v?.platform !== 'TMDB') return;
-    navigate(v.kind === 'Episode' ? `/videos/show/${encodeURIComponent(v.sourceKey)}` : `/videos/title/${encodeURIComponent(v.key)}`, { replace: true });
-  }, [v?.key, v?.platform]);
-  if (v === undefined || v?.platform === 'TMDB') return <div class="fr-screen" aria-busy="true" />;
+  if (v === undefined) return <div class="fr-screen" aria-busy="true" />;
   if (v === null || v.inTrash) {
     return (
       <div class="fr-screen">

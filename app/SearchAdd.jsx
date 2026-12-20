@@ -8,7 +8,7 @@ import { t } from '@core/catalog.js';
 import { looksLikeAddress } from '@core/addresses.js';
 import { library } from './library.js';
 import { navigate } from './router.js';
-import { addOpen } from './Add.jsx';
+import { addOpen } from './add-open.js';
 import { say } from './toast.jsx';
 import { Icon } from './Icon.jsx';
 import { searchByName, isName } from './name-search.js';

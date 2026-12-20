@@ -2165,21 +2165,21 @@
   {
     "id": "11.14",
     "name": "Your rating",
-    "description": "Five stars by half on a movie's or special's page once it's watched: a tap rates a star whole, the same star again half, again clears it; arrow keys go by half stars. Shown in Watched. A Letterboxd, IMDb or Trakt history brings its ratings (Letterboxd's ratings file over its diary), never over one you've given here. Save for Letterboxd, beside bringing a history in: your watched films with the day and your rating as the file Letterboxd's importer reads. Syncs with your reading",
+    "description": "Five stars by half on a movie or show in Watchlist (Change), kept as its rating (PersonWorks.Rating, stars times two). Syncs with your reading. Moved from the old Movies and shows pages, December 16; bringing a Letterboxd, IMDb or Trakt history in went with them",
     "release": "v1",
     "group": true
   },
   {
     "id": "11.15",
     "name": "Watched again",
-    "description": "On a watched movie's or special's page, Watched again logs another time, today: Watched 3 times, each Again on its day with Take off and Undo; Watched shows how many times; Save for Letterboxd writes each one as a rewatch. Syncs with your reading",
+    "description": "Watched again on a finished movie in Watchlist logs another viewing, with Undo. Syncs with your reading. Moved from the old Movies and shows pages, December 16",
     "release": "v1",
     "group": true
   },
   {
     "id": "11.16",
     "name": "Pause a show",
-    "description": "Pause on a show's page: out of Next to watch (on Home too) and no new episodes looked for, still followed with everything you watched; Paused on its card; Resume, both with Undo",
+    "description": "On hold for a show in Watchlist (Change): out of Watching, still kept with every episode you watched; set back to Watching any time. Replaced Pause a show, December 16",
     "release": "v1",
     "group": true
   },
@@ -2249,7 +2249,7 @@
   {
     "id": "12.8",
     "name": "Connections",
-    "description": "Everything that talks to the outside, each with what it is for, when it's asked and its status: your accounts (Mastodon, Bluesky) with Disconnect, the relay, the open podcast index, YouTube, TMDB, OpenStreetMap, OpenFreeMap, MET Norway, SponsorBlock, translation and summaries on the device, bridges you host; What leaves your device; the optional requests log. Your Instagram or Facebook Page after Meta's review, after v1",
+    "description": "Everything that talks to the outside, each with what it is for, when it's asked and its status: your accounts (Mastodon, Bluesky) with Disconnect, the relay, the open podcast index, YouTube, TVmaze and Wikidata, OpenStreetMap, OpenFreeMap, MET Norway, SponsorBlock, translation and summaries on the device, bridges you host; What leaves your device; the optional requests log. Your Instagram or Facebook Page after Meta's review, after v1",
     "release": "v1",
     "group": true
   },

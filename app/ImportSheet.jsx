@@ -14,7 +14,7 @@ import { SwitchingButton, SwitchingSheet } from './Switching.jsx';
 import { say } from './toast.jsx';
 import { navigate } from './router.js';
 import { useQuery } from './library.js';
-import { addOpen } from './Add.jsx';
+import { addOpen } from './add-open.js';
 import { readAny, bringIn, undoImport, OUT_BY_DEFAULT } from './imports.js';
 
 /** The file being brought in, while the sheet is open. */
@@ -123,7 +123,6 @@ function ImportSheetHere() {
   const handoff = () => {
     if (!plan || !file) return;
     if (plan.handoff === 'backup') { restoreWith.value = file; navigate('/settings/io'); }
-    if (plan.handoff === 'watch') addOpen.value = { section: 'videos', mode: 'movie' };
     close();
   };
   const reading = file && plan === undefined;

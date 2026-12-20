@@ -1,4 +1,4 @@
-// Reading a .zip file's text files (R13: Letterboxd and Trakt hand over their exports as
+// Reading a .zip file's text files (exports from other apps often come as
 // zips). Stored and deflated entries only, which is all an export uses; read with the
 // platform's own DecompressionStream, in the browser and in Node alike.
 

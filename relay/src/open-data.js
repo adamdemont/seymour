@@ -1,0 +1,217 @@
+// Open government data for the in-depth tools (December 19): free services, four of them with a free
+// key that is a Cloudflare secret and never leaves the relay. A service whose key isn't set answers
+// 503 not_set_up, and /api/config says which are ready, so a tool says so instead of failing. Every
+// answer is cut to what the tool shows and kept in the edge cache, so many devices asking the same
+// question cost the service one request. Only what the tool needs is sent: a USDOT or MC number, a
+// location rounded to about a kilometer, a park code, a product name. Nothing about the person.
+//
+//   /api/svc/movers/check?usdot=|mc=      FMCSA QCMobile: a mover's registration (FMCSA_WEBKEY)
+//   /api/svc/solar?lat=&lon=&kw=          PVWatts v8: a year of solar output (NREL_API_KEY, developer.nlr.gov)
+//   /api/svc/fires?lat=&lon=              NASA FIRMS: fire detections within about 60 miles, 2 days (NASA_FIRMS_MAP_KEY)
+//   /api/svc/parks/alerts?park=           NPS: a park's alerts, or parks matching words (NPS_API_KEY)
+//   /api/svc/security/kev?q=              CISA Known Exploited Vulnerabilities naming a product (no key)
+//
+// Each service's own documentation, checked December 19, 2026: mobile.fmcsa.dot.gov/QCDevsite/docs/qcApi
+// and apiElements; developer.nlr.gov/docs/solar/pvwatts/v8 (developer.nrel.gov stopped working May 29,
+// 2026); firms.modaps.eosdis.nasa.gov/api/area; nps.gov/subjects/developer; cisa.gov's KEV feed.
+
+import { USER_AGENT } from './fetcher.js';
+
+export const OPEN = {
+  fmcsa: 'https://mobile.fmcsa.dot.gov/qc/services/carriers',
+  pvwatts: 'https://developer.nlr.gov/api/pvwatts/v8.json',
+  firms: 'https://firms.modaps.eosdis.nasa.gov/api/area/csv',
+  nps: 'https://developer.nps.gov/api/v1',
+  kev: 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json',
+  timeoutMs: 12_000,
+};
+/** Seconds each answer is kept at the edge. */
+const KEEP = { movers: 7 * 86_400, solar: 30 * 86_400, fires: 3 * 3_600, parks: 6 * 3_600, kev: 12 * 3_600 };
+/** The key each service needs (none for KEV). */
+export const OPEN_KEYS = { movers: ['FMCSA_WEBKEY'], solar: ['NREL_API_KEY'], fires: ['NASA_FIRMS_MAP_KEY'], parks: ['NPS_API_KEY'], kev: [] };
+
+const answer = (/** @type {any} */ body, status = 200, cache = 'no-store') => new Response(JSON.stringify(body), {
+  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache },
+});
+const refuse = (/** @type {number} */ status, /** @type {string} */ error, /** @type {string} */ why) => answer({ error, error_description: why }, status);
+/** @param {unknown} v */
+const str = (v, max = 300) => (typeof v === 'string' && v.replace(/\s+/g, ' ').trim() ? v.replace(/\s+/g, ' ').trim().slice(0, max) : null);
+/** @param {unknown} v */
+const https = (v) => (typeof v === 'string' && /^https:\/\/[^\s"<>]{1,490}$/.test(v) ? v : null);
+/** @param {unknown} v */
+const yes = (v) => v === true || v === 'Y' || v === 'y' || v === 'true';
+
+/** Which service a path asks, or null. @param {string} pathname */
+export function openRoute(pathname) {
+  if (pathname === '/api/svc/movers/check') return 'movers';
+  if (pathname === '/api/svc/solar') return 'solar';
+  if (pathname === '/api/svc/fires') return 'fires';
+  if (pathname === '/api/svc/parks/alerts') return 'parks';
+  if (pathname === '/api/svc/security/kev') return 'kev';
+  return null;
+}
+
+/** Whether each service's key is set (never the key). @param {any} env */
+export const openReady = (env) => Object.fromEntries(Object.entries(OPEN_KEYS).map(([k, vars]) => [k, { ready: vars.every((v) => Boolean(env?.[v])) }]));
+
+/** A number rounded to two places (about a kilometer), or null outside its range. @param {string | null} v @param {number} max */
+const coord = (v, max) => { const n = Number(v); return v != null && v !== '' && Number.isFinite(n) && Math.abs(n) <= max ? Math.round(n * 100) / 100 : null; };
+
+/**
+ * What a question asks, checked: the upstream address (with the key, never logged), the cache key
+ * (without it), or why it was refused.
+ * @param {string} q @param {URL} url @param {any} env
+ * @returns {{ refuse?: string, href?: string, cacheKey?: string, words?: string }}
+ */
+export function openRequest(q, url, env) {
+  const p = url.searchParams;
+  if (q === 'movers') {
+    const dot = (p.get('usdot') ?? '').replace(/\D/g, '');
+    const mc = (p.get('mc') ?? '').replace(/^MC-?/i, '').replace(/\D/g, '');
+    if (dot && /^\d{1,8}$/.test(dot)) return { href: `${OPEN.fmcsa}/${dot}?webKey=${encodeURIComponent(env.FMCSA_WEBKEY)}`, cacheKey: `dot:${dot}` };
+    if (mc && /^\d{1,8}$/.test(mc)) return { href: `${OPEN.fmcsa}/docket-number/${mc}?webKey=${encodeURIComponent(env.FMCSA_WEBKEY)}`, cacheKey: `mc:${mc}` };
+    return { refuse: 'Give a USDOT number or an MC number (digits).' };
+  }
+  if (q === 'solar') {
+    const lat = coord(p.get('lat'), 90); const lon = coord(p.get('lon'), 180);
+    const kw = Number(p.get('kw') ?? 5);
+    const tilt = Number(p.get('tilt') ?? 20); const azimuth = Number(p.get('azimuth') ?? 180);
+    if (lat == null || lon == null) return { refuse: 'Give a latitude and longitude.' };
+    if (!(kw >= 0.05 && kw <= 500) || !(tilt >= 0 && tilt <= 90) || !(azimuth >= 0 && azimuth < 360)) return { refuse: 'Size is 0.05 to 500 kW, tilt 0 to 90, facing 0 to 359.' };
+    const k = Math.round(kw * 10) / 10;
+    const args = `system_capacity=${k}&module_type=0&losses=14&array_type=1&tilt=${Math.round(tilt)}&azimuth=${Math.round(azimuth)}&lat=${lat}&lon=${lon}`;
+    return { href: `${OPEN.pvwatts}?api_key=${encodeURIComponent(env.NREL_API_KEY)}&${args}`, cacheKey: args };
+  }
+  if (q === 'fires') {
+    const lat = coord(p.get('lat'), 90); const lon = coord(p.get('lon'), 180);
+    if (lat == null || lon == null) return { refuse: 'Give a latitude and longitude.' };
+    // About 60 miles each way: a degree of latitude is 69 miles; longitude shrinks toward the poles.
+    const dLat = 0.9; const dLon = Math.min(10, 0.9 / Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
+    const box = [lon - dLon, lat - dLat, lon + dLon, lat + dLat].map((n) => n.toFixed(2)).join(',');
+    return { href: `${OPEN.firms}/${encodeURIComponent(env.NASA_FIRMS_MAP_KEY)}/VIIRS_SNPP_NRT/${box}/2`, cacheKey: `${lat},${lon}` };
+  }
+  if (q === 'parks') {
+    const park = (p.get('park') ?? '').trim().toLowerCase();
+    const words = str(p.get('q'), 80);
+    if (/^[a-z]{4,10}$/.test(park)) return { href: `${OPEN.nps}/alerts?parkCode=${park}&limit=50&api_key=${encodeURIComponent(env.NPS_API_KEY)}`, cacheKey: `alerts:${park}` };
+    if (words) return { href: `${OPEN.nps}/parks?q=${encodeURIComponent(words)}&limit=10&fields=&api_key=${encodeURIComponent(env.NPS_API_KEY)}`, cacheKey: `parks:${words.toLowerCase()}` };
+    return { refuse: 'Give a park code (four to ten letters) or words to find a park.' };
+  }
+  if (q === 'kev') {
+    const words = str(p.get('q'), 80);
+    if (!words || words.length < 2) return { refuse: 'Give a product or company name.' };
+    return { href: OPEN.kev, cacheKey: 'all', words: words.toLowerCase() };
+  }
+  return { refuse: 'Unknown question.' };
+}
+
+/** FMCSA's carrier, cut to what the mover check shows. @param {any} data */
+export function trimCarrier(data) {
+  const c = data?.content?.carrier ?? (Array.isArray(data?.content) ? data.content[0]?.carrier : null);
+  if (!c || typeof c !== 'object') return null;
+  return {
+    name: str(c.legalName, 200), dba: str(c.dbaName, 200), dot: str(String(c.dotNumber ?? ''), 12), mc: str(String(c.mcNumber ?? ''), 12),
+    allowed: c.allowToOperate == null ? null : yes(c.allowToOperate), outOfService: c.outOfService == null ? null : yes(c.outOfService),
+    outOfServiceDate: str(c.outOfServiceDate, 30), complaints: Number.isFinite(Number(c.complaintCount)) ? Number(c.complaintCount) : null,
+    city: str(c.phyCity, 80), state: str(c.phyState, 4),
+  };
+}
+
+/** PVWatts' year, cut to the annual and monthly AC output (kWh). @param {any} data */
+export function trimSolar(data) {
+  const o = data?.outputs;
+  const annual = Number(o?.ac_annual);
+  const monthly = Array.isArray(o?.ac_monthly) ? o.ac_monthly.map(Number) : [];
+  if (!Number.isFinite(annual) || monthly.length !== 12 || monthly.some((n) => !Number.isFinite(n))) return null;
+  return { annual: Math.round(annual), monthly: monthly.map((n) => Math.round(n)) };
+}
+
+/**
+ * FIRMS' CSV, as detections near the point: each with where, when and how sure, nearest first.
+ * Columns are found by their header names. @param {string} csv @param {number} lat @param {number} lon
+ */
+export function trimFires(csv, lat, lon) {
+  const lines = String(csv).trim().split(/\r?\n/);
+  const head = (lines.shift() ?? '').split(',').map((h) => h.trim().toLowerCase());
+  const at = (/** @type {string} */ n) => head.indexOf(n);
+  const [iLat, iLon, iDate, iTime, iConf] = ['latitude', 'longitude', 'acq_date', 'acq_time', 'confidence'].map(at);
+  if (iLat < 0 || iLon < 0) return [];
+  const r = (/** @type {number} */ d) => (d * Math.PI) / 180;
+  const out = [];
+  for (const line of lines.slice(0, 5000)) {
+    const v = line.split(',');
+    const y = Number(v[iLat]); const x = Number(v[iLon]);
+    if (!Number.isFinite(y) || !Number.isFinite(x)) continue;
+    const a = Math.sin(r(y - lat) / 2) ** 2 + Math.cos(r(lat)) * Math.cos(r(y)) * Math.sin(r(x - lon) / 2) ** 2;
+    const miles = Math.round(3958.8 * 2 * Math.asin(Math.min(1, Math.sqrt(a))));
+    const conf = str(v[iConf], 12);
+    out.push({ lat: Math.round(y * 100) / 100, lon: Math.round(x * 100) / 100, miles, date: str(v[iDate], 10), time: str(v[iTime], 4), confidence: conf === 'h' ? 'high' : conf === 'n' ? 'nominal' : conf === 'l' ? 'low' : conf });
+  }
+  return out.sort((a, b) => a.miles - b.miles).slice(0, 100);
+}
+
+/** NPS's alerts or parks, cut to what the tool shows. @param {any} data @param {'alerts' | 'parks'} kind */
+export function trimParks(data, kind) {
+  const list = Array.isArray(data?.data) ? data.data : [];
+  if (kind === 'parks') return list.slice(0, 10).map((/** @type {any} */ p) => ({ code: str(p.parkCode, 10), name: str(p.fullName, 200), states: str(p.states, 60), url: https(p.url) })).filter((p) => p.code && p.name);
+  return list.slice(0, 50).map((/** @type {any} */ a) => ({ title: str(a.title, 300), category: str(a.category, 60), text: str(a.description, 1500), url: https(a.url), date: str(a.lastIndexedDate, 30) })).filter((a) => a.title);
+}
+
+/** The KEV entries naming the words (vendor, product or name), newest first. @param {any} data @param {string} words */
+export function trimKev(data, words) {
+  const list = Array.isArray(data?.vulnerabilities) ? data.vulnerabilities : [];
+  const parts = words.split(/\s+/).filter(Boolean);
+  const out = [];
+  for (const v of list) {
+    const hay = `${v?.vendorProject ?? ''} ${v?.product ?? ''} ${v?.vulnerabilityName ?? ''}`.toLowerCase();
+    if (!parts.every((w) => hay.includes(w))) continue;
+    out.push({ cve: str(v.cveID, 30), vendor: str(v.vendorProject, 100), product: str(v.product, 100), name: str(v.vulnerabilityName, 300), added: str(v.dateAdded, 10),
+      action: str(v.requiredAction, 600), ransomware: str(v.knownRansomwareCampaignUse, 20) === 'Known' });
+  }
+  return out.sort((a, b) => String(b.added).localeCompare(String(a.added))).slice(0, 50);
+}
+
+const CREDIT = {
+  movers: 'Federal Motor Carrier Safety Administration (QCMobile)', solar: 'PVWatts, National Laboratory of the Rockies', fires: 'NASA FIRMS (VIIRS S-NPP, near real time)',
+  parks: 'National Park Service', kev: 'CISA Known Exploited Vulnerabilities catalog',
+};
+
+/** @param {string} href @param {boolean} text */
+async function get(href, text) {
+  try {
+    const r = await fetch(href, { headers: { 'user-agent': USER_AGENT, accept: text ? 'text/csv' : 'application/json' }, signal: AbortSignal.timeout(OPEN.timeoutMs), cf: { cacheTtl: 3_600 } });
+    if (!r.ok) { r.body?.cancel(); return { status: r.status }; }
+    return { status: 200, data: text ? await r.text() : await r.json() };
+  } catch {
+    return { status: 502 };
+  }
+}
+
+/**
+ * One question to one service: from the edge cache, else asked and kept.
+ * @param {Request} _request @param {any} env @param {any} ctx @param {URL} url @param {string} q
+ */
+export async function openData(_request, env, ctx, url, q) {
+  const vars = /** @type {Record<string, string[]>} */ (OPEN_KEYS)[q];
+  if (!vars) return refuse(404, 'not_found', 'Unknown question.');
+  if (!vars.every((v) => Boolean(env?.[v]))) return refuse(503, 'not_set_up', 'This service needs its free key, which Seymour hasn’t added yet.');
+  const ask = openRequest(q, url, env);
+  if (ask.refuse) return refuse(400, 'invalid_request', ask.refuse);
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const key = new Request(`${url.origin}/api/svc/open/cache?v=1&q=${q}&k=${encodeURIComponent(/** @type {string} */ (ask.cacheKey))}${ask.words ? `&w=${encodeURIComponent(ask.words)}` : ''}`);
+  const kept = cache ? await cache.match(key) : null;
+  if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
+  const r = await get(/** @type {string} */ (ask.href), q === 'fires');
+  if (r.status === 404 && (q === 'movers')) return answer({ carrier: null, credit: CREDIT.movers });
+  if (r.status === 429) return refuse(429, 'slow_down', 'The service asked to slow down.');
+  if (r.status !== 200) return refuse(502, 'unavailable', "The service didn't answer.");
+  /** @type {any} */ let body;
+  if (q === 'movers') body = { carrier: trimCarrier(r.data) };
+  else if (q === 'solar') { const s = trimSolar(r.data); if (!s) return refuse(502, 'unavailable', 'PVWatts sent no estimate for that place.'); body = s; }
+  else if (q === 'fires') body = { fires: trimFires(String(r.data), Number(url.searchParams.get('lat')), Number(url.searchParams.get('lon'))) };
+  else if (q === 'parks') body = url.searchParams.get('park') ? { alerts: trimParks(r.data, 'alerts') } : { parks: trimParks(r.data, 'parks') };
+  else body = { vulnerabilities: trimKev(r.data, /** @type {string} */ (ask.words)) };
+  body.credit = /** @type {Record<string, string>} */ (CREDIT)[q];
+  if (cache) ctx?.waitUntil?.(cache.put(key, answer(body, 200, `public, max-age=${/** @type {Record<string, number>} */ (KEEP)[q]}`)));
+  return answer(body);
+}

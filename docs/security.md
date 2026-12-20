@@ -599,6 +599,29 @@ few lines of code rather than Sentry's script.
 - "Forget this device".
 - Per-site relay limits, after measuring the limit calls' cost.
 
+## December 19 review (the full build)
+
+The security expert pass over everything the in-depth design added:
+
+- **Outside data through the relay** (`relay/src/open-data.js`): each service's address is
+  fixed in the code, every question is checked (digits only for a USDOT or MC number, a
+  location rounded to about a kilometer, a park code of letters), the free keys are added
+  on the relay and never reach a device or a log, answers are cut to what the tool shows,
+  and each device has its own allowance a minute. A service whose key isn't set answers
+  `not_set_up`, and the tool says so.
+- **Links from your picks** (`app/spec/form-rules.js`) put what you chose through
+  `encodeURIComponent`; tools only show `https:` links, each opening in a new tab with no
+  referrer. Links in data from outside (USGS, the Park Service) must start with that
+  service's own address or `https://`.
+- **A module's own lock** (`app/ModuleLock.jsx`): with a passcode set, Recovery, Immigration
+  and Dating ask for it again every time they open; any other module can too (its menu, or
+  Care, Mental, Journal, Documents and Taxes in one press in Settings, Privacy). Wrong
+  tries count with the app lock's, so neither can be used to guess around the other.
+  Reproductive health never leaves the device unless you sync it on purpose.
+- **Dependencies:** DOMPurify 3.5.1 (past the template bypass fixed in it), Vite 8.4.4 and
+  Wrangler 4.176.0. `npm audit --omit=dev` finds nothing; the only warnings left are in the
+  Preact preset's prerender tool, which Seymour's build doesn't use for its pages.
+
 ## How it was checked
 
 - **Quality step 4 (November 2026):** the Security browser test (every main screen and

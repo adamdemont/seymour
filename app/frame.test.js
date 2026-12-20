@@ -23,6 +23,11 @@ import { zipOf } from '../scripts/zip-testing.js';
 import { readZip } from '../core/zip.js';
 import { GROUPS } from './settings-list.js';
 import { holidaysBetween } from '../core/holidays.js';
+// Imported here, never with a top-level await further down: node:test runs the file's after() (closing the
+// browser) as soon as the file's first part has loaded, so tests made after an await were left with a
+// browser nothing closed, and their checks never ended (December 19).
+import { SPEC_MODULES as DESIGN_MODULES } from './spec/manifest.js';
+import { OWN_FILES } from './spec/own.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -33,7 +38,7 @@ const notIn = (engine, why) => (ENGINE === engine ? `${why} (Playwright's ${engi
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
-const site = { productPrice: 49.99, watchV: 0, linksV: 0, items: 3, showMore: 0, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, tmdbDown: false, tmdbAsked: 0, swBump: 0 };
+const site = { productPrice: 49.99, watchV: 0, linksV: 0, items: 3, showMore: 0, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, swBump: 0 };
 /** Follows a forum from Forums' Add, every board. @param {any} page @param {string} address */
 async function followForumFromAdd(page, address) {
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
@@ -112,31 +117,64 @@ function serveDist() {
       res.end(JSON.stringify({ feeds: url.searchParams.get('q')?.toLowerCase().includes('night') ? [{ id: 1, title: 'Night Sky Radio', url: `${here}/__show.xml`, author: 'Ana Ruiz', image: null, episodeCount: 3 }] : [] }));
       return;
     }
-    // Movies and shows (R13): TMDB's answers, as the relay trims them, around today.
-    if (url.pathname.startsWith('/api/svc/tmdb/')) {
-      const q = url.pathname.slice('/api/svc/tmdb/'.length);
-      const day = (/** @type {number} */ n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
-      const ep = (/** @type {number} */ n, /** @type {string} */ title, /** @type {number} */ ago) => ({ n, title, airDate: day(-ago), runtime: 50, overview: `${title}, the episode.`, still: null });
-      const keepers = { type: 'tv', id: 7, imdb: 'tt0000007', name: 'The Lighthouse Keepers', year: '2023', lastYear: null, network: 'PBS', status: 'Returning Series', genres: ['Drama'], runtime: 50,
-        overview: 'Three families keep one light on a rock.', poster: null, seasons: [{ n: 1, episodes: 3, airDate: day(-400) }, { n: 2, episodes: 3, airDate: day(-14) }],
-        next: { season: 2, episode: 3, title: 'Fog Signal', airDate: day(3), runtime: 50 }, last: { season: 2, episode: 2, title: 'Salt', airDate: day(-7) },
-        crew: [{ id: 11, name: 'Ruth Calloway', role: 'Creator' }], cast: [{ id: 21, name: 'Mae Okafor', role: 'June' }],
-        providers: { link: 'https://tmdb.example/w', stream: ['PBS Passport', 'Prime Video'], free: [], ads: [], rent: [], buy: ['Apple TV'] } };
-      const quiet = { type: 'movie', id: 603, imdb: 'tt0000603', name: 'Quiet Water', year: '2024', runtime: 104, genres: ['Drama'], overview: 'A ferry pilot’s last season.', poster: null, special: false,
-        releaseDay: '2024-05-02', crew: [{ id: 31, name: 'Ana Ruiz', role: 'Director' }], cast: [{ id: 21, name: 'Mae Okafor', role: 'Rosa' }], providers: { stream: ['Max'], free: [], ads: [], rent: [], buy: [] } };
-      const talk = { ...quiet, id: 606, imdb: 'tt0000606', name: 'Mae Okafor: Small Talk', year: String(new Date().getFullYear()), runtime: 62, genres: ['Comedy'], special: true, releaseDay: day(10), overview: 'An hour on ferries.', providers: null };
+    // Watchlist (December 15): TVmaze's and Wikidata's answers, as the relay trims them, around today.
+    if (url.pathname.startsWith('/api/svc/titles/')) {
+      const q = url.pathname.slice('/api/svc/titles/'.length);
+      const day = (/** @type {number} */ n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+      const ep = (/** @type {number} */ id, /** @type {number} */ season, /** @type {number} */ number, /** @type {string} */ name, /** @type {number} */ from) => ({ id, season, number, name, airdate: day(from), runtime: 50 });
+      const keepers = { type: 'tv', id: 7, name: 'The Lighthouse Keepers', year: '2023', premiered: '2023-01-04', ended: null, status: 'Returning', network: 'PBS', runtime: 50, imdb: 'tt0000007', site: null,
+        summary: 'Three families keep one light on a rock.', episodes: [ep(71, 1, 1, 'The Long Night', -400), ep(72, 1, 2, 'Low Tide', -393), ep(81, 2, 1, 'Northbound', -14), ep(82, 2, 2, 'Salt', -7), ep(83, 2, 3, 'Fog Signal', 3)] };
+      const quiet = { type: 'movie', id: 'Q603', name: 'Quiet Water', description: '2026 film by Ana Ruiz', releases: [{ date: day(10), country: 'US' }], runtime: 104, imdb: 'tt0000603', site: null, wikipedia: 'Quiet_Water' };
+      const words = url.searchParams.get('q') ?? '';
       const answers = /** @type {Record<string, any>} */ ({
-        search: { results: /keep/i.test(url.searchParams.get('q') ?? '') ? [{ type: 'tv', id: 7, name: 'The Lighthouse Keepers', year: '2023', overview: keepers.overview, poster: null }]
-          : /quiet/i.test(url.searchParams.get('q') ?? '') ? [{ type: 'movie', id: 603, name: 'Quiet Water', year: '2024', overview: quiet.overview, poster: null }, { type: 'person', id: 21, name: 'Mae Okafor', known: ['Quiet Water'] }] : [] },
-        find: { results: [{ type: 'movie', id: 603, name: 'Quiet Water', year: '2024', overview: quiet.overview, poster: null }] },
-        title: url.searchParams.get('type') === 'tv' ? keepers : url.searchParams.get('id') === '606' ? talk : quiet,
-        season: url.searchParams.get('n') === '1' ? { n: 1, episodes: [ep(1, 'The Long Night', 400), ep(2, 'Low Tide', 393), ep(3, 'What the Keeper Saw', 386)] }
-          : { n: 2, episodes: [ep(1, 'Northbound', 14), ep(2, 'Salt', 7), { n: 3, title: 'Fog Signal', airDate: day(3), runtime: 50, overview: null, still: null }] },
-        person: { id: 21, name: 'Mae Okafor', known: 'Acting', image: null, credits: [{ type: 'movie', id: 606, name: 'Mae Okafor: Small Talk', day: day(10), poster: null, roles: ['Herself'] }, { type: 'tv', id: 7, name: 'The Lighthouse Keepers', day: '2023-01-04', poster: null, roles: ['June'] }, { type: 'movie', id: 603, name: 'Quiet Water', day: '2024-05-02', poster: null, roles: ['Rosa'] }] },
+        search: { shows: /keep/i.test(words) ? [{ type: 'tv', id: 7, name: 'The Lighthouse Keepers', year: '2023', network: 'PBS', status: 'Returning' }] : [],
+          movies: /quiet/i.test(words) ? [{ type: 'movie', id: 'Q603', name: 'Quiet Water', year: '2026', note: '2026 film by Ana Ruiz' }] : [], partial: false },
+        show: keepers,
+        movie: quiet,
       });
-      site.tmdbAsked = (site.tmdbAsked ?? 0) + 1;
-      res.writeHead(site.tmdbDown ? 503 : 200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-      res.end(JSON.stringify(site.tmdbDown ? { error: 'not_configured' } : answers[q] ?? {}));
+      // An import's lookups (December 16): by IMDb id, or a movie by name and year; anything else isn't found.
+      if (q === 'find') {
+        const imdb = url.searchParams.get('imdb');
+        const still = { id: 'Q900', name: 'Still Life', description: '2019 film', releases: [{ date: '2019-05-01', country: 'US' }], runtime: 90, imdb: null, site: null, wikipedia: null };
+        const found = imdb === 'tt0000007' && url.searchParams.get('kind') === 'tv' ? { type: 'tv', show: keepers }
+          : imdb === 'tt0000603' ? { type: 'movie', movie: quiet }
+            : url.searchParams.get('name') === 'Still Life' && url.searchParams.get('year') === '2019' ? { type: 'movie', movie: still } : null;
+        site.findAsked = [...(site.findAsked ?? []), String(url.searchParams)];
+        res.writeHead(found ? 200 : 404, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+        res.end(JSON.stringify(found ?? { error: 'not_found' }));
+        return;
+      }
+      site.titlesAsked = (site.titlesAsked ?? 0) + 1;
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(answers[q] ?? {}));
+      return;
+    }
+    // Civic (December 16): members of Congress for a state and district, as the relay trims them.
+    if (url.pathname === '/api/svc/places/officials') {
+      site.civicAsked = [...(site.civicAsked ?? []), String(url.searchParams)];
+      const m = (/** @type {string} */ name, /** @type {any} */ more) => ({ name, party: 'Independent', termEnd: '2029-01-03', website: 'https://example.senate.gov/', pressFeed: `http://${req.headers.host}/__feed.xml`, contactForm: 'https://example.senate.gov/contact', phone: '202-224-0000', office: '1 Senate Office Building', ...more });
+      const fourteen = url.searchParams.get('district') === '14';
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ state: 'Florida', senators: [m('Ana Whitcomb', { title: 'Senator', chamber: 'Senate', rank: 'senior' }), m('Miles Okafor', { title: 'Senator', chamber: 'Senate', rank: 'junior', termEnd: '2031-01-03' })],
+        district: url.searchParams.get('district') ? { asked: `FL-${url.searchParams.get('district')}`, name: fourteen ? "Florida's 14th Congressional District" : null, found: fourteen, representative: fourteen ? m('Dana Ruiz', { title: 'Representative', chamber: 'House', termEnd: '2027-01-03', pressFeed: null }) : null } : null,
+        delegates: [], credit: 'x' }));
+      return;
+    }
+    // Recalls (December 16): NHTSA's and CPSC's answers, as the relay trims them.
+    if (url.pathname.startsWith('/api/svc/recalls/')) {
+      const q = url.pathname.slice('/api/svc/recalls/'.length);
+      site.recallsAsked = [...(site.recallsAsked ?? []), `${q}?${url.searchParams}`];
+      const heater = { id: 9001, number: '27041', date: '2026-12-10', title: 'Hearthwell Recalls Ceramic Space Heaters Due to Fire Hazard', description: 'This recall involves ceramic space heaters.',
+        url: 'https://www.cpsc.gov/Recalls/2027/Hearthwell-Recalls-Heaters', products: [{ name: 'Hearthwell ceramic space heater', model: 'HW-1500C and HW-1500D', units: 'About 210,000' }],
+        makers: ['Hearthwell Inc.'], sellers: [], hazard: 'The heater can overheat, posing a fire hazard.', remedy: 'Stop using it and contact Hearthwell for a free repair kit.', options: ['Repair'] };
+      const answers = /** @type {Record<string, any>} */ ({
+        vehicle: { recalls: url.searchParams.get('make') === 'Example' ? [{ campaign: '21V123000', date: '2021-02-15', component: 'ELECTRICAL SYSTEM', summary: 'A wire under the seat may chafe.', consequence: 'A fire may start.',
+          remedy: 'Dealers will add a cover, free of charge.', parkIt: false, parkOutside: true, url: 'https://www.nhtsa.gov/recalls?nhtsaId=21V123000' }] : [] },
+        products: { recalls: /hearthwell/i.test(url.searchParams.get('brand') ?? '') ? [heater] : [], partial: false },
+        recent: { recalls: [{ ...heater, id: 9002, number: '27050', title: 'Ridgeway Recalls Children’s Bike Helmets', url: 'https://www.cpsc.gov/Recalls/2027/Ridgeway' }], partial: false },
+      });
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(answers[q] ?? {}));
       return;
     }
     // A YouTube channel's feed, and the relay's answer about its videos' lengths.
@@ -272,6 +310,34 @@ function serveDist() {
       const paras = Array.from({ length: 30 }, (_, i) => `<p>Owl paragraph ${i + 1}: the barn owl hunts along the hedge at dusk, quartering the field low and slow, and the whole walk is spent waiting for it.</p>`).join('');
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       res.end(`<!doctype html><html><head><title>Owls at dusk</title><meta property="og:site_name" content="Night Walks"><meta name="author" content="Kit Marsh"><link rel="alternate" type="application/rss+xml" title="Night Walks" href="/__blog.xml"></head><body><article><h1>Owls at dusk</h1>${paras}</article></body></html>`);
+      return;
+    }
+    // Updates (December 16): a status page's incident history (Statuspage's form) and a project's releases.
+    if (url.pathname === '/history.atom') {
+      const here = `http://${req.headers.host}`;
+      const iso = (/** @type {number} */ ago) => new Date(Date.now() - ago).toISOString();
+      const open = site.statusResolved
+        ? '&lt;p&gt;&lt;small&gt;Dec 16&lt;/small&gt;&lt;br&gt;&lt;strong&gt;Resolved&lt;/strong&gt; - Sync is back to normal.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Identified&lt;/strong&gt; - A storage cluster is overloaded.&lt;/p&gt;'
+        : '&lt;p&gt;&lt;small&gt;Dec 16&lt;/small&gt;&lt;br&gt;&lt;strong&gt;Identified&lt;/strong&gt; - A storage cluster is overloaded. Fix in progress.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Investigating&lt;/strong&gt; - Some users see delays syncing files.&lt;/p&gt;';
+      res.writeHead(200, { 'content-type': 'application/atom+xml; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><id>tag:status.example,2005:/history</id><link rel="alternate" type="text/html" href="${here}/__status"/><title>Example Cloud Status - Incident History</title><updated>${iso(0)}</updated>`
+        + `<entry><id>tag:status.example,2005:Incident/2</id><published>${iso(3_600_000)}</published><updated>${iso(site.statusResolved ? 0 : 1_800_000)}</updated><link rel="alternate" type="text/html" href="${here}/__status/incidents/2"/><title>Delays syncing files</title><content type="html">${open}</content></entry>`
+        + `<entry><id>tag:status.example,2005:Incident/1</id><published>${iso(5 * DAY)}</published><updated>${iso(5 * DAY)}</updated><link rel="alternate" type="text/html" href="${here}/__status/incidents/1"/><title>Slow sign-in</title><content type="html">&lt;p&gt;&lt;strong&gt;Resolved&lt;/strong&gt; - Fixed.&lt;/p&gt;</content></entry></feed>`);
+      return;
+    }
+    if (url.pathname === '/__status') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('<!doctype html><html><head><title>Example Cloud Status</title></head><body>All systems operational</body></html>');
+      return;
+    }
+    if (url.pathname === '/__releases.atom') {
+      const here = `http://${req.headers.host}`;
+      const iso = (/** @type {number} */ ago) => new Date(Date.now() - ago).toISOString();
+      res.writeHead(200, { 'content-type': 'application/atom+xml; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><id>tag:code.example,2008:/acme/widget/releases</id><link rel="alternate" type="text/html" href="${here}/__widget/releases"/><title>Release notes from widget</title><updated>${iso(0)}</updated>`
+        + `<entry><id>tag:code.example,2008:Release/3</id><updated>${iso(2 * DAY)}</updated><link rel="alternate" type="text/html" href="${here}/__widget/releases/v2.4.1"/><title>v2.4.1</title><content type="html">&lt;h2&gt;Fixes&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Fixes CVE-2026-40001 in the upload page&lt;/li&gt;&lt;li&gt;Faster start&lt;/li&gt;&lt;/ul&gt;</content></entry>`
+        + `<entry><id>tag:code.example,2008:Release/2</id><updated>${iso(20 * DAY)}</updated><link rel="alternate" type="text/html" href="${here}/__widget/releases/v2.4.0"/><title>v2.4.0</title><content type="html">&lt;p&gt;New dashboard.&lt;/p&gt;</content></entry>`
+        + `<entry><id>tag:code.example,2008:Release/1</id><updated>${iso(40 * DAY)}</updated><link rel="alternate" type="text/html" href="${here}/__widget/releases/v2.3.0"/><title>v2.3.0</title><content type="html">&lt;p&gt;Smaller.&lt;/p&gt;</content></entry></feed>`);
       return;
     }
     if (url.pathname === '/__civic') {
@@ -439,10 +505,30 @@ function serveDist() {
       res.end(JSON.stringify({ updated: start, credit: 'MET Norway (CC BY 4.0)', series: Array.from({ length: 240 }, (_, i) => ({ at: start + i * 3600_000, temp: 18, symbol: 'partlycloudy_day', rain: 0 })) }));
       return;
     }
+    // A team's schedule (Sports, December 16): a game last week with its score in the title, and one in three days.
+    if (url.pathname === '/__team.ics') {
+      const day = (/** @type {number} */ n, /** @type {number} */ hour = 19) => { const d = new Date(); d.setHours(hour, 0, 0, 0); d.setDate(d.getDate() + n); return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+      const ev = (/** @type {string} */ uid, /** @type {string} */ title, /** @type {string} */ lines) => `BEGIN:VEVENT\r\nUID:${uid}\r\nSUMMARY:${title}\r\n${lines}END:VEVENT\r\n`;
+      res.writeHead(200, { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nX-WR-CALNAME:Herons schedule\r\n${ev('g1', 'Herons 4, Bay Otters 2', `DTSTART:${day(-6)}\r\nDTEND:${day(-6, 22)}\r\nLOCATION:Harbor Arena\r\n`)}${ev('g2', 'Herons vs. Bay Otters', `DTSTART:${day(3)}\r\nDTEND:${day(3, 22)}\r\nLOCATION:Harbor Arena\r\n`)}END:VCALENDAR\r\n`);
+      return;
+    }
+    // A place's page (Places, December 16): synthetic facts for any place, as commons' places data gives them.
+    if (url.pathname === '/api/svc/places/about') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ ref: url.searchParams.get('ref'), type: 'PostalCode', name: '99999', zip: '99999', town: 'Sampleton', townKey: 'locality:gn1', county: 'Sample County', state: { code: 'ZZ', name: 'Samplestate' }, country: 'US', metro: 'Sampleton metro area', timeZone: 'America/New_York',
+        climate: { avgHigh: 83, avgLow: 64, summerHigh: 91, winterLow: 52, rain: 46.3, snow: 0, lastFreeze: '01-20', firstFreeze: '12-28', freezeFree: 340, from: 'Sampleton airport', period: '1991-2020' },
+        districts: url.searchParams.get('ref') === 'postal:US-33548'
+          ? [{ shortName: 'FL-14', name: 'Florida’s 14th', share: 0.7, isPrimary: true }, { shortName: 'FL-15', name: 'Florida’s 15th', share: 0.3, isPrimary: false }]
+          : [{ shortName: 'ZZ-01', name: 'Samplestate’s 1st', share: 1, isPrimary: true }],
+        holidays: [{ name: 'Sample Day', date: '2027-01-15', observed: '2027-01-15', type: 'Public', state: null }], credit: 'Sample data' }));
+      return;
+    }
     // My places and Weather's warnings (December 11): Fort Myers by name, and one advisory there.
     if (url.pathname === '/api/svc/places/find') {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       res.end(JSON.stringify({ credit: '© OpenStreetMap contributors', results: url.searchParams.get('q') === 'Nowhere' ? []
+        : /asheville/i.test(url.searchParams.get('q') ?? '') ? [{ name: 'Asheville', label: 'Asheville, North Carolina, US', lat: 35.6, lon: -82.55, country: 'US', ref: 'locality:gn4453066' }]
         : [{ name: 'Fort Myers', label: 'Fort Myers, Florida, US', lat: 26.64, lon: -81.87, country: 'US' }, { name: 'London', label: 'London, England, United Kingdom', lat: 51.51, lon: -0.13, country: 'GB' }] }));
       return;
     }
@@ -466,6 +552,37 @@ function serveDist() {
       ] }));
       return;
     }
+    // Travel (Round 2): the State Department's advisories and the FAA's delays, as the relay answers them.
+    if (url.pathname === '/api/svc/travel/advisories') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'private, max-age=3600' });
+      res.end(JSON.stringify({ advisories: [{ country: 'Oman', level: 3, words: 'Reconsider Travel', updated: '2026-12-10', link: 'https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.omn.html' },
+        { country: 'Bermuda', level: 1, words: 'Exercise Normal Precautions', updated: '2026-11-30', link: null }], credit: { name: 'U.S. Department of State', url: 'https://travel.state.gov/' } }));
+      return;
+    }
+    if (url.pathname === '/api/svc/travel/delays') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'private, max-age=120' });
+      res.end(JSON.stringify({ delays: [{ airport: 'JFK', kind: 'departures', reason: 'TM Initiatives:SWAP:WX', min: '15 minutes', max: '29 minutes', trend: 'Increasing' },
+        { airport: 'JFK', kind: 'groundDelay', reason: 'wind', avg: '1 hour', max: '2 hours' }, { airport: 'SNA', kind: 'closed', reason: null, until: 'Dec 18 at 14:15 UTC.' }], updated: Date.now(), credit: { name: 'FAA', url: 'https://nasstatus.faa.gov/' } }));
+      return;
+    }
+    // Remote job boards (Round 2): each board answers for "analyst"; Jobicy is down.
+    if (url.pathname === '/api/svc/jobs/remote') {
+      const source = url.searchParams.get('source') ?? '';
+      if (source === 'jobicy') { res.writeHead(502, { 'content-type': 'application/json' }); res.end('{"error":"unavailable"}'); return; }
+      const names = { remotive: ['Remotive', 'https://remotive.com'], remoteok: ['Remote OK', 'https://remoteok.com'], himalayas: ['Himalayas', 'https://himalayas.app'], arbeitnow: ['Arbeitnow', 'https://www.arbeitnow.com'] };
+      const now = Date.now();
+      const jobs = /** @type {Record<string, any[]>} */ ({
+        remotive: [{ id: 'r1', title: 'Data Analyst', company: 'Northwind', where: 'USA', kind: 'remote', team: 'Data', pay: '$80k - $95k', type: 'full-time', posted: now - 86_400_000, url: 'https://remotive.com/remote-jobs/data/r1' }],
+        remoteok: [{ id: 'o1', title: 'Data Analyst', company: 'Northwind', where: 'Worldwide', kind: 'remote', team: null, pay: null, type: null, posted: now - 3 * 86_400_000, url: 'https://remoteok.com/remote-jobs/o1' }],
+        himalayas: [{ id: 'h1', title: 'Senior Analyst', company: 'Umbrella', where: 'Europe', kind: 'remote', team: null, pay: null, type: 'Full Time', posted: now - 2 * 3600_000, url: 'https://himalayas.app/companies/umbrella/jobs/h1' }],
+        arbeitnow: [{ id: 'a1', title: 'Marketing Analyst', company: 'Hooli', where: 'Anywhere', kind: 'remote', team: null, pay: null, type: null, posted: now - 5 * 3600_000, url: 'https://www.arbeitnow.com/jobs/a1' }],
+      })[source] ?? [];
+      const q = (url.searchParams.get('q') ?? '').toLowerCase();
+      const found = jobs.filter((j) => q.split(' ').every((w) => j.title.toLowerCase().includes(w)));
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ jobs: found, total: found.length, credit: { name: names[/** @type {keyof typeof names} */ (source)][0], url: names[/** @type {keyof typeof names} */ (source)][1] } }));
+      return;
+    }
     if (url.pathname === '/api/svc/places/search') {
       const here = `http://${req.headers.host}`;
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -483,6 +600,12 @@ function serveDist() {
     if (url.pathname === '/__product') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       res.end(`<!doctype html><html><head><title>Kettle</title><script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: 'Copper Kettle', offers: { '@type': 'Offer', price: String(site.productPrice ?? 49.99), priceCurrency: 'USD', availability: 'https://schema.org/InStock' } })}</script></head><body><h1>Copper Kettle</h1></body></html>`);
+      return;
+    }
+    // Recipes (December 16): a recipe page describing itself in schema.org's Recipe.
+    if (url.pathname === '/__recipe') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<!doctype html><html><head><title>Lentil soup</title><script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'Recipe', name: 'Red lentil soup', recipeYield: '6 servings', prepTime: 'PT10M', cookTime: 'PT35M', recipeCategory: 'Dinner', recipeIngredient: ['1 cup red lentils', '1 onion', '4 cups broth'], recipeInstructions: [{ '@type': 'HowToStep', text: 'Soften the onion.' }, { '@type': 'HowToStep', text: 'Simmer with lentils and broth.' }] }] })}</script></head><body><h1>Red lentil soup</h1></body></html>`);
       return;
     }
     if (url.pathname === '/__noprice') {
@@ -587,9 +710,13 @@ function steady(page) {
   return page;
 }
 
-async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false, guide = false } = {}) {
+/** Today's widgets before the prototype's layout (December 16), for the tests of the reading widgets that start off now. */
+const CLASSIC_HOME = /** @type {[string, boolean, number][]} */ ([['attention', true, 3], ['dates', true, 3], ['continue', true, 3], ['picks', true, 2], ['upnext', true, 1], ['tasks', true, 1], ['coming', true, 1], ['counts', true, 3], ['newest', true, 2], ['saved', true, 1], ['people', true, 1], ['onthisday', true, 1], ['section-videos', true, 3], ['section-podcasts', true, 2], ['minutes', true, 1], ['bytag', true, 2], ['notes', true, 1], ['section-articles', false, 2], ['section-events', false, 1], ['section-forums', false, 2], ['section-social', false, 1], ['bycat', false, 1], ['stats', false, 2], ['quickadd', false, 1], ['car', false, 1], ['journal', false, 1], ['countdown', false, 1], ['bills', false, 1], ['briefing', false, 2], ['trip', false, 1], ['forecast', false, 1], ['jobs', false, 1], ['money', false, 1]])
+  .map(([type, on, size]) => ({ id: type, type, on, size }));
+
+async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false, guide = false, classic = false, timezoneId = /** @type {string | undefined} */ (undefined) } = {}) {
   // The service worker answers requests the tests' fakes need to see, so it's off unless a test is about it.
-  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP, serviceWorkers: worker ? 'allow' : 'block', hasTouch: touch });
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP, serviceWorkers: worker ? 'allow' : 'block', hasTouch: touch, ...(timezoneId ? { timezoneId } : {}) });
   // Getting started and the tips stay away unless a test is about them (app/guide-watch.js, quietGuide).
   if (!guide) await context.addInitScript(() => { try { localStorage.setItem('seymour.quiet', '1'); } catch { /* a page without storage */ } });
   const outside = /** @type {string[]} */ ([]);
@@ -615,6 +742,7 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
   }).catch((/** @type {any} */ e) => {
     throw new Error(`The library didn't open in ${ENGINE}: ${said.slice(0, 5).join(' | ') || 'nothing logged'}`, { cause: e });
   });
+  if (classic) await page.evaluate((l) => /** @type {any} */ (window).seymour.setPref('home.layout', l), CLASSIC_HOME);
   return { page, context, outside, errors };
 }
 
@@ -656,22 +784,46 @@ async function until(page, fn, arg = null, { timeout = 15_000 } = {}) {
   }
 }
 
+/** Waits for what's moving to settle: colors are checked as they end, since a row or a sheet still fading in would read as low contrast. Only short running ones, and two seconds at most: a paused or long animation (a progress bar, a slow fade) would hold the wait for minutes. @param {any} page */
+const settled = (page) => page.evaluate(() => Promise.race([
+  Promise.all(document.getAnimations().filter((a) => {
+    const timing = a.effect?.getComputedTiming();
+    return a.playState === 'running' && timing?.iterations !== Infinity && Number(timing?.endTime ?? 0) <= 2000;
+  }).map((a) => a.finished.catch(() => null))),
+  new Promise((r) => setTimeout(r, 2000)),
+]));
+
 /** The page's accessibility problems, if any, named for where they were found. @param {any} page @param {string} label */
 async function axeFinds(page, label) {
+  await settled(page);
   await page.addScriptTag({ content: AXE });
+  await settled(page);
   const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
   return r.violations.map((/** @type {any} */ v) => `${label}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
 }
 
 const entries = (/** @type {any} */ page, /** @type {string} */ sel) => page.locator(sel).evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.replace(/\s+/g, ' ').trim()));
 
-test('the frame opens at Home with the thirteen sections, Journal after Tasks, under the policy', { skip }, async () => {
+test('the frame opens at Today with the spine, the module groups and Settings, under the policy', { skip }, async () => {
   const { page, context, outside, errors } = await open('/');
   assert.equal(new URL(page.url()).pathname, '/home');
   assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
-    ['home', 'search', 'saved', 'projects', 'tasks', 'journal', 'articles', 'events', 'forums', 'social', 'podcasts', 'videos', 'settings']);
+    // The spine, then Core and the 18 life areas A to Z (the in-depth design, December 19), each with its modules in
+    // the design's order. Sensitive modules (Dating, Immigration, Recovery, Reproductive health) start off.
+    [
+      'home', 'changed', 'search', 'follow', 'feeds', 'events', 'tasks', 'contacts', 'places', 'organizations', 'files', 'notebook', 'lists', 'clients', 'invoices',
+      'inventory', 'operations', 'profile', 'resume', 'network', 'jobs', 'work', 'schools', 'courses', 'knowledge', 'games', 'books', 'movies', 'music',
+      'podcasts', 'radio', 'sports', 'standup', 'television', 'theater', 'household', 'parenting', 'caregiving', 'familytree', 'pets', 'budget', 'bills',
+      'products', 'income', 'liabilities', 'insurance', 'investments', 'retirement', 'taxes', 'freestuff', 'giving', 'restaurants', 'groceries', 'nutrition', 'meals',
+      'beverages', 'civic', 'institutions', 'politics', 'elections', 'laws', 'benefits', 'service', 'medical', 'medicines', 'dental', 'vision', 'fitness', 'mental',
+      'access', 'hygiene', 'crafts', 'collections', 'photography', 'creative', 'homes', 'upkeep', 'utilities', 'belongings', 'vehicles', 'wardrobe', 'mail',
+      'moving', 'househunting', 'documents', 'matters', 'contracts', 'estate', 'trips', 'transit', 'weather', 'locals', 'regulations', 'heritage',
+      'attractions', 'fauna', 'flora', 'fungi', 'outdoors', 'goals', 'habits', 'journal', 'memories', 'preparedness', 'alerts', 'scams', 'neighborhood', 'friends', 'gatherings',
+      'gifts', 'devices', 'systems', 'apps', 'security', 'digitallife', 'modules', 'settings']);
+  assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
+    ['CORE', 'BUSINESS', 'CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FAMILY', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'HOBBIES', 'HOME', 'LEGAL', 'LOCAL', 'NATURE', 'PRODUCTIVITY', 'SAFETY', 'SOCIAL', 'TECHNOLOGY']);
   assert.equal(await page.locator('.fr-panel a[aria-current="page"]').getAttribute('data-section'), 'home');
-  assert.equal(await page.title(), 'Home · Seymour');
+  assert.equal(await page.title(), 'Today · Seymour');
   // Seymour's own fonts, from its own address.
   await page.waitForFunction(() => document.fonts.check('600 20px Fraunces') && document.fonts.check('15px "Atkinson Hyperlegible Next"'));
   // A link moves without a reload, and a reload stays.
@@ -685,43 +837,185 @@ test('the frame opens at Home with the thirteen sections, Journal after Tasks, u
   await context.close();
 });
 
-test('the panel counts and lists what the library holds, in all three tabs', { skip, timeout: 60_000 }, async () => {
+test('Follow anything: one box, and examples that open Add with the module that keeps each; a place gets a page of its own', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/follow', { bypassCSP: true });
+  await page.waitForSelector('.fr-follow__ex');
+  assert.equal(await page.locator('#fr-title').innerText(), 'Follow anything');
+  assert.deepEqual((await entries(page, '.fr-follow__grid li')).slice(0, 8), ['harborlabs.com a company’s news', 'Tampa Bay Lightning NHL a team', 'Asheville, NC a place', 'https://store.example/skillet a product link',
+    'G4 1215 a flight', 'Mom’s birthday Jan 9 a date', 'passport expires 6/14/2027 a document', '978-0-593-31817-1 a book (ISBN)']);
+  // Each example opens Add typed in, offering its module.
+  await page.locator('.fr-follow__ex', { hasText: 'Mom’s birthday' }).click();
+  const add = page.getByRole('dialog');
+  await add.getByRole('button', { name: /Gifts|occasion/i }).first().waitFor();
+  assert.equal(await add.locator('input.fr-input').first().inputValue(), 'Mom’s birthday Jan 9');
+  await page.keyboard.press('Escape');
+  // A place: Add offers Places, which finds it at once; added, its page has the weather, climate, holidays and representatives.
+  await page.locator('.fr-follow__ex', { hasText: 'Asheville' }).click();
+  await add.getByRole('button', { name: /Add it as a place/ }).click();
+  await page.waitForURL(/\/places$/);
+  await page.getByRole('button', { name: /Asheville/ }).click();
+  await page.waitForSelector('.fr-places__card');
+  await page.locator('.fr-places__card a').first().click();
+  await page.waitForURL(/\/places\/.+/);
+  await page.getByText('Sample County').first().waitFor();
+  await page.getByText('Ana Whitcomb').first().waitFor();
+  await page.getByText('Sample Day').first().waitFor();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(await axeFinds(page, 'Place page'), []);
+  await context.close();
+});
+
+test('Sports: a team followed by its schedule\'s calendar, its next and last game, and the score hidden until Show score', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/sports', { bypassCSP: true });
+  await page.getByRole('textbox', { name: 'Team' }).fill('Herons');
+  await page.locator('.fr-sports__form select').selectOption('NHL');
+  await page.locator('.fr-sports__url input').fill(served.origin + '/__team.ics');
+  await page.getByRole('button', { name: 'Follow', exact: true }).click();
+  await page.waitForSelector('.fr-sports__team');
+  const card = page.locator('.fr-sports__team').first();
+  assert.match(await card.innerText(), /Herons/);
+  await card.getByText('Herons vs. Bay Otters').first().waitFor(); // its games are stored a moment after the card shows
+  // The spoiler shield is on: the last game's score waits for Show score.
+  const shown = await card.innerText();
+  assert.doesNotMatch(shown, /Herons 4, Bay Otters 2/, shown);
+  await card.getByRole('button', { name: 'Show score' }).click();
+  await card.getByText('Herons 4, Bay Otters 2').waitFor();
+  // Every game is on the Calendar too.
+  await page.goto(served.origin + '/sports/schedule', { waitUntil: 'networkidle' });
+  await page.getByText('Herons vs. Bay Otters').first().waitFor();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(await axeFinds(page, 'Sports'), []);
+  await context.close();
+});
+
+test('Setup: a new library opens Setup; a starting point picks its modules and the rest go off, Everything leaving the sensitive ones off; private ones suggest App lock; Ready opens Today; Skip setup keeps every module', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/', { guide: true, bypassCSP: true }); // bypassed only so axe can run
+  await page.waitForURL(/\/setup$/);
+  await page.getByRole('heading', { name: 'Feed me. See more.' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Setup, hello'), []);
+  await page.getByRole('button', { name: 'Set up Seymour' }).click();
+  await page.getByRole('heading', { name: 'What should Seymour help with?' }).waitFor();
+  // Everything is every module but the four sensitive ones, which you turn on yourself.
+  await page.getByRole('button', { name: /^Everything/ }).click();
+  await page.getByRole('button', { name: 'Continue with 111 modules' }).waitFor();
+  assert.equal(await page.locator('.fr-chip.is-on', { hasText: 'Dating' }).count(), 0);
+  await page.getByRole('button', { name: /^Just the basics/ }).click();
+  await page.getByRole('button', { name: 'Continue with 16 modules' }).click();
+  await page.getByRole('heading', { name: 'Where is home?' }).waitFor();
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('heading', { name: 'Keep it in sync' }).waitFor();
+  await page.getByText('You picked private modules.').waitFor();
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('heading', { name: 'Follow a few things' }).waitFor();
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('heading', { name: 'Seymour is ready.' }).waitFor();
+  await page.getByText('16 modules are on.').waitFor();
+  await page.getByRole('button', { name: 'Open Today' }).click();
+  await page.waitForURL(/\/home$/);
+  await page.waitForSelector('.fr-panel a[data-section="bills"]');
+  assert.equal(await page.locator('.fr-panel a[data-section="jobs"]').count(), 0, 'modules not picked are off');
+  // Private modules on and no passcode: Modules suggests one.
+  await page.goto(served.origin + '/modules', { waitUntil: 'networkidle' });
+  const note = page.locator('.fr-modules__lock');
+  await note.getByRole('link', { name: 'Set a passcode' }).click();
+  await page.waitForURL(/\/settings\/privacy$/);
+  assert.deepEqual(errors, []);
+  await context.close();
+  // Skipped at the start: Today, with every group in the panel.
+  const second = await open('/', { guide: true });
+  await second.page.waitForURL(/\/setup$/);
+  await second.page.getByRole('button', { name: 'Skip setup, show me around' }).click();
+  await second.page.waitForURL(/\/home$/);
+  await second.page.waitForSelector('.fr-panel button.fr-group--mod');
+  assert.equal(await second.page.locator(".fr-panel button.fr-group--mod").count(), 19);
+  // Setup is done for good: the next visit opens Today.
+  await second.page.goto(served.origin + '/', { waitUntil: 'networkidle' });
+  await second.page.waitForURL(/\/home$/);
+  assert.deepEqual(second.errors, []);
+  await second.context.close();
+});
+
+test('Modules: 111 of 115 on (the four sensitive ones start off), All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/modules');
+  await page.waitForSelector('.fr-mod');
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^111 of 115 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 115);
+  await page.locator('.fr-mod:has(.fr-mod__name:text-is("Inbox"))').getByRole('switch').uncheck();
+  await page.getByRole('button', { name: /^Off/ }).click();
+  assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Inbox', 'Recovery', 'Reproductive health', 'Immigration', 'Dating']);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^110 of 115 on\./);
+  await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
+  await page.getByRole('button', { name: /^All/ }).click();
+  await page.locator('.fr-mod:has(.fr-mod__name:text-is("Inbox"))').getByRole('switch').check();
+  await page.waitForSelector('.fr-panel a[data-section="feeds"]');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Feeds: the newest posts from every feed in one list, Unread, one source, and Mark all read with Undo', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/feeds');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.waitForSelector('.fr-feeds__post, .fr-feeds li a');
+  const titles = () => page.locator('main').innerText();
+  for (const x of ['Seeing the Ring Nebula', 'Choosing an eyepiece', 'On short sentences']) assert.match(await titles(), new RegExp(x));
+  await page.getByRole('button', { name: /Mark all read/ }).click();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.goto(served.origin + '/feeds/sources', { waitUntil: 'networkidle' });
+  await page.getByText('Deep Sky Notes').first().waitFor();
+  await page.goto(served.origin + '/sources/categories', { waitUntil: 'networkidle' });
+  await page.getByText('Hobbies').first().waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Settings: the prototype\'s nine groups, every old address landing in its group, and eight themes', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings');
+  await page.waitForSelector('.fr-snav__item');
+  assert.deepEqual(await entries(page, '.fr-snav__item'), ['Appearance', 'Sync and devices', 'App lock and privacy', 'Notifications', 'Your places', 'Modules', 'Your data', 'Help and tips', 'About Seymour']);
+  assert.equal(await page.locator('.fr-themes__pick').count(), 9);
+  await page.locator('.fr-themes__pick[data-value="forest"]').click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'forest');
+  await page.goto(served.origin + '/settings/io', { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('.fr-snav__item[aria-current="page"]').innerText(), 'Your data');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the panel counts what the library holds by module; Sources lists every source with its health, and the categories and tags', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
-  // Sections: counts, and the categories inside a section (a subcategory rolls up).
-  await page.waitForSelector('.fr-panel a[data-section="articles"] .fr-count');
-  assert.deepEqual(await entries(page, '.fr-panel a[data-section="articles"], .fr-panel a[data-section="events"]'), ['Articles 3 unread', 'Events 1 coming up this week']);
-  // A section's categories start folded, so the panel stays short; Expand opens them (UX review, November 29).
-  assert.deepEqual(await entries(page, '.fr-panel .fr-entry--sub'), []);
-  await page.locator('.fr-panel button[aria-label="Expand Articles"]').click();
-  await page.locator('.fr-panel button[aria-label="Expand Events"]').click();
-  assert.deepEqual(await entries(page, '.fr-panel .fr-entry--sub'), ['Hobbies 2 unread', 'Local 1 unread']);
-  await page.locator('.fr-panel button[aria-label="Collapse Articles"]').click();
-  await page.waitForSelector('.fr-panel button[aria-label="Expand Articles"]');
-  assert.deepEqual(await entries(page, '.fr-panel .fr-entry--sub'), ['Local 1 unread']);
-  // Taxonomy: the tree, folded until opened; tags; Unfiled.
-  await page.locator('.fr-panel [role="tab"]', { hasText: 'Categories' }).click();
-  await page.waitForSelector('.fr-panel .fr-tabpanel .fr-entry:has-text("weekend")');
-  assert.deepEqual(await entries(page, '.fr-panel .fr-tabpanel .fr-entry'), ['Hobbies 2 unread', 'Local 1 unread', '# weekend 1 unread', 'New category', 'New tag', 'Unfiled 1 unread']);
-  await page.locator('.fr-panel button[aria-label="Expand Hobbies"]').click();
-  await page.locator('.fr-panel button[aria-label="Expand Astronomy"]').click();
-  assert.deepEqual((await entries(page, '.fr-panel .fr-tabpanel .fr-entry')).slice(0, 3), ['Hobbies 2 unread', 'Astronomy 2 unread', 'Articles 2 unread']);
-  await page.fill('.fr-panel input[type="search"]', 'loc');
-  assert.deepEqual(await entries(page, '.fr-panel .fr-tabpanel .fr-entry'), ['Local 1 unread', 'Events 1 unread']);
-  // Feeds: by section, with health; a broken one shows in Needs attention.
-  await page.locator('.fr-panel [role="tab"]', { hasText: 'Sources' }).click();
-  await page.waitForSelector('.fr-panel .fr-entry--source');
-  assert.deepEqual(await entries(page, '.fr-panel .fr-entry--source'), ['Deep Sky Notes , Working 2 unread', 'Plain Words , Working 1 unread', 'Parkside Library , Working 1 unread']);
+  // A module's count is its own and its views' (Feeds counts Articles, Forums and Social).
+  await page.waitForSelector('.fr-panel a[data-section="feeds"] .fr-count');
+  assert.deepEqual(await entries(page, '.fr-panel a[data-section="feeds"], .fr-panel a[data-section="events"]'), ['Inbox 3 unread', 'Calendar 1 coming up this week']);
+  // Sources (Round 3; was Feeds, Sources): by section, with health; Categories and tags, folded until opened; tags; Unfiled.
+  await page.locator('.fr-panel a[data-section="feeds"]').click();
+  await page.locator('.fr-modtabs a', { hasText: 'Sources' }).click();
+  await page.waitForURL(/\/sources$/);
+  await page.waitForSelector('.fr-feeds__sources .fr-entry--source');
+  // Every kind you follow is here, calendars too (Feeds' list held only Articles, Forums and Social).
+  assert.deepEqual(await entries(page, '.fr-feeds__sources .fr-entry--source'), ['Deep Sky Notes , Working 2 unread', 'Plain Words , Working 1 unread', 'Parkside Library , Working 1 unread']);
+  await page.locator('.fr-modtabs a', { hasText: 'Categories and tags' }).first().click();
+  await page.waitForURL(/\/sources\/categories$/);
+  const cats = 'section[aria-labelledby="fr-feeds-cat"] .fr-entry';
+  await page.waitForSelector(`${cats}:has-text("weekend")`);
+  assert.deepEqual(await entries(page, cats), ['Hobbies 2 unread', 'Local 1 unread', '# weekend 1 unread', 'New category', 'New tag', 'Unfiled 1 unread']);
+  await page.locator('.fr-feeds__sources button[aria-label="Expand Hobbies"]').click();
+  await page.locator('.fr-feeds__sources button[aria-label="Expand Astronomy"]').click();
+  assert.deepEqual((await entries(page, cats)).slice(0, 3), ['Hobbies 2 unread', 'Astronomy 2 unread', 'Articles 2 unread']);
+  await page.fill('.fr-feeds__sources input[type="search"]', 'loc');
+  assert.deepEqual(await entries(page, cats), ['Local 1 unread', 'Calendar 1 unread']);
+  // A broken one shows in Needs attention.
   assert.equal(await page.locator('.fr-panel .fr-attention').count(), 0);
   await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Feeds', key: k, values: { Health: 'Broken', ErrorCount: 3 } }]), seed.keys.plain);
   await page.waitForSelector('.fr-panel .fr-status .fr-attention:has-text("1 needs attention")');
-  await page.waitForSelector('.fr-panel .fr-entry--source .fr-health--bad');
-  assert.equal(await page.locator('.fr-panel .fr-entry--source .fr-health--bad').count(), 1);
+  await page.locator('.fr-modtabs a', { hasText: 'Following' }).first().click();
+  await page.waitForSelector('.fr-feeds__sources .fr-entry--source .fr-health--bad');
+  assert.equal(await page.locator('.fr-feeds__sources .fr-entry--source .fr-health--bad').count(), 1);
   // Reading an item takes it off every count.
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.markRead(seed.keys.a1, NOW));
-  await page.locator('.fr-panel [role="tab"]', { hasText: 'Sections' }).click();
-  await page.waitForSelector('.fr-panel a[data-section="articles"] .fr-count:has-text("2")');
+  await page.waitForSelector('.fr-panel a[data-section="feeds"] .fr-count:has-text("2")');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -730,9 +1024,9 @@ test('A category, a tag and Unfiled: everything filed there from every section, 
   const { page, context, errors } = await open('/home', { bypassCSP: true }); // for the accessibility check
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
-  // From the panel's Taxonomy tab: a category takes in its subcategory's items.
-  await page.locator('.fr-panel [role="tab"]', { hasText: 'Categories' }).click();
-  await page.locator('.fr-panel .fr-tabpanel a.fr-entry', { hasText: 'Hobbies' }).first().click();
+  // From Sources, Categories and tags: a category takes in its subcategory's items.
+  await page.goto(served.origin + '/sources/categories', { waitUntil: 'networkidle' });
+  await page.locator('section[aria-labelledby="fr-feeds-cat"] a.fr-entry', { hasText: 'Hobbies' }).first().click();
   await page.waitForSelector('.fr-taxonomy .fr-rows__row');
   assert.equal(await page.locator('#fr-title').innerText(), 'Hobbies');
   assert.equal(await page.locator('.fr-head__sub').innerText(), '2 items, 2 unread');
@@ -765,21 +1059,36 @@ test('A category, a tag and Unfiled: everything filed there from every section, 
   await context.close();
 });
 
-test('the content sections move by keyboard and stay moved; the panel collapses and stays collapsed', { skip }, async () => {
+test('the panel\'s groups fold and stay folded; the panel collapses and stays collapsed', { skip }, async () => {
   const { page, context, errors } = await open('/home');
-  await page.locator('.fr-panel a[data-section="articles"]').focus();
-  await page.keyboard.press('Alt+ArrowDown');
-  await page.waitForFunction(() => document.querySelectorAll('.fr-panel [data-section]')[6]?.getAttribute('data-section') === 'events');
-  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-section')), 'articles', 'focus stays on what moved');
+  await page.locator('.fr-panel button.fr-group--mod', { hasText: 'Career' }).click();
+  await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="jobs"]'));
   await page.locator('.fr-panel button[aria-label="Collapse the panel"]').click();
   await page.waitForSelector('.fr.fr--collapsed');
-  // Both are kept: the order in Settings (it follows you), the panel's state on this device.
+  // Both are kept on this device.
   await page.waitForTimeout(300);
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector('.fr.fr--collapsed');
-  assert.deepEqual((await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section')))).slice(6, 8), ['events', 'articles']);
+  assert.equal(await page.locator('.fr-panel button.fr-group--mod', { hasText: 'Career' }).getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.locator('.fr-panel a[data-section="jobs"]').count(), 0);
+  assert.ok(await page.locator('.fr-panel a[data-section="schools"]').count() === 1, 'other groups stay open');
   const panel = await page.locator('.fr-panel').boundingBox();
   assert.equal(Math.round(panel?.width ?? 0), 64);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Modules: every module by group, each with its About page; What changed starts empty', { skip }, async () => {
+  const { page, context, errors } = await open('/modules');
+  await page.waitForSelector('.fr-modgroupcard');
+  assert.deepEqual(await page.locator('.fr-modgroupcard h2').evaluateAll((els) => els.map((e) => e.firstChild?.nextSibling?.textContent)),
+    ['Core', 'Business', 'Career', 'Education', 'Entertainment', 'Family', 'Finances', 'Food', 'Government', 'Health', 'Hobbies', 'Home', 'Legal', 'Local', 'Nature', 'Productivity', 'Safety', 'Social', 'Technology']);
+  assert.equal(await page.locator('.fr-mod.is-coming').count(), 0, 'only modules that work are shown');
+  await page.locator('.fr-mod a.fr-mod__name', { hasText: 'Shopping' }).click();
+  await page.waitForSelector('.fr-module__about');
+  assert.match(await page.locator('.fr-module__about').innerText(), /at most four times a day/);
+  await page.locator('.fr-panel a[data-section="changed"]').click();
+  await page.waitForSelector('.fr-changed .fr-empty');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -787,17 +1096,17 @@ test('the content sections move by keyboard and stay moved; the panel collapses 
 test('on a phone: a header, the bottom bar, and More with the panel\'s tabs; nothing scrolls sideways', { skip }, async () => {
   const { page, context, errors } = await open('/home', { width: 390, height: 844 });
   assert.equal(await page.locator('.fr-panel').isVisible(), false);
-  assert.deepEqual(await entries(page, '.fr-tabbar a'), ['Home', 'Search', 'Saved', 'Tasks', 'More']);
+  assert.deepEqual(await entries(page, '.fr-tabbar a'), ['Today', 'Search', 'What changed', 'Modules', 'More']);
   await page.locator('.fr-tabbar a', { hasText: 'More' }).click();
   assert.equal(new URL(page.url()).pathname, '/more');
-  assert.equal(await page.locator('.fr-more [role="tab"][aria-selected="true"]').textContent(), 'Sections');
+  assert.equal(await page.locator('.fr-more button.fr-group--mod').count(), 19);
   await page.locator('.fr-more a[data-section="podcasts"]').click();
   assert.equal(await page.locator('.fr-header__title').textContent(), 'Podcasts');
   // Podcasts lives under More: More is lit, as the place you're in, not as this page.
   assert.equal(await page.locator('.fr-tabbar a[aria-current="true"]').textContent(), 'More');
-  // A task lights Tasks (December 10), not More.
-  await page.evaluate(() => { history.pushState(null, '', '/tasks/x'); dispatchEvent(new PopStateEvent('popstate')); });
-  assert.equal(await page.locator('.fr-tabbar a[aria-current]').textContent(), 'Tasks');
+  // Modules lights Modules (design round 1, C4).
+  await page.evaluate(() => { history.pushState(null, '', '/modules/recalls'); dispatchEvent(new PopStateEvent('popstate')); });
+  assert.equal(await page.locator('.fr-tabbar a[aria-current]').textContent(), 'Modules');
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(width <= 390, `the page is ${width} pixels wide`);
   assert.deepEqual(errors, []);
@@ -809,8 +1118,8 @@ test('Following: every source with its health, filtered; Pause and Unfollow; the
   const seed = await seedChanges();
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
   await lib('change', seed.changes);
-  await page.locator('.fr-panel [role="tab"]', { hasText: 'Sources' }).click();
-  await page.locator('.fr-panel a', { hasText: 'Manage all sources' }).click();
+  await page.goto(served.origin + '/feeds/sources', { waitUntil: 'networkidle' });
+  await page.locator('.fr-feeds__sources a', { hasText: 'Manage all sources' }).click();
   assert.equal(new URL(page.url()).pathname, '/following');
   await page.waitForSelector('.fr-table tbody tr');
   const names = () => entries(page, '.fr-table tbody th');
@@ -1141,6 +1450,26 @@ test('Clear the pile: a big unread pile one at a time; read, keep for later, ski
   await context.close();
 });
 
+test('Podcasts, Downloads (December 16): empty with what to do; a favorite episode\'s audio kept on this device shows as Downloaded with its size, and opens', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts/downloads', { bypassCSP: true }); // bypassed only so axe can run
+  await context.route('http://example.org/**', (/** @type {any} */ route) => route.fulfill({ status: 200, headers: { 'content-type': 'audio/mpeg', 'access-control-allow-origin': '*' }, body: Buffer.alloc(2_200_000, 1) }));
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  await page.waitForSelector('.fr-empty:has-text("Nothing downloaded yet")');
+  assert.ok((await page.locator('.fr-modtabs a').allInnerTexts()).includes('Downloads'));
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Slow Radio', address: served.origin + '/__pod-quiet.xml', format: 'RSS', now: NOW });
+  const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' },
+    { externalId: 'd1', title: 'Rain on a tin roof', publishedAt: Date.now() - 600_000, details: { AudioURL: 'http://example.org/d1.mp3', AudioType: 'audio/mpeg', DurationSeconds: 1800 } }, NOW);
+  await lib('change', [...show.changes, ep.change, ...store.favorite(ep.key, Date.now())]);
+  const row = page.locator('.fr-records__card', { hasText: 'Rain on a tin roof' });
+  await row.filter({ hasText: 'Slow Radio' }).filter({ hasText: '2.1 MB' }).locator('.fr-records__badge--ok', { hasText: 'Downloaded' }).waitFor({ timeout: 45_000 });
+  await page.getByText('1 episode, 2.1 MB on this device').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Podcasts, Downloads'), []);
+  await row.getByRole('link', { name: 'Open' }).click();
+  await page.waitForURL(/\/podcasts\/item\//);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Sort the new ones on Podcasts: whenever there are new episodes; Up next (and Q) queues one and takes it out of the pile, Undo takes it out of Up next; ends All caught up with what was done', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/podcasts');
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
@@ -1315,16 +1644,16 @@ test('On a phone, a section\'s filters fold behind Filters, with a count of thos
   await context.close();
 });
 
-test('On a phone, the header\'s + is the section\'s own Add, and the screen\'s head leaves out its Add button', { skip, timeout: 60_000 }, async () => {
+test('On a phone, the header\'s + is the section\'s own Add, and the page\'s Add stays in its usual spot (Round 2: one Add on every page)', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/podcasts', { width: 390, height: 844 });
-  assert.equal(await page.locator('.fr-head .fr-head-add').isVisible(), false);
-  await page.locator('.fr-header button[aria-label="Add"]').click();
+  assert.equal(await page.locator('.fr-head [data-add]').isVisible(), true);
+  await page.locator('.fr-header button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
   await page.waitForSelector('dialog[open] .fr-option:has-text("Follow a show")');
   await page.keyboard.press('Escape');
   await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
-  await page.locator('.fr-header button[aria-label="Add"]').click();
-  await page.waitForSelector('dialog[open] h2:has-text("Add")');
-  assert.equal(await page.locator('dialog[open] .fr-option').count(), 0, 'from Home, the main Add');
+  await page.locator('.fr-header button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
+  await page.waitForSelector('dialog[open] h2:has-text("Follow anything")');
+  assert.equal(await page.locator('dialog[open] .fr-option').count(), 0, 'from Today, the main Add: Follow anything');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -1353,7 +1682,7 @@ test('Needs attention: a broken source with what to do, snoozed for a week and b
   await page.waitForTimeout(300);
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-empty:has-text("The Trash is empty")');
-  assert.match(await page.locator('.fr-head__sub').textContent(), /emptied on its own after 7 days/i);
+  await page.waitForFunction(() => /emptied on its own after 7 days/i.test(document.querySelector('.fr-head__sub')?.textContent ?? '')); // once settings have loaded
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -1436,18 +1765,18 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   const { page, context, errors } = await open('/settings');
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
-  assert.equal((await entries(page, '.fr-snav__item')).length, 11, 'eleven groups; the library screens are in the panel');
-  assert.equal(await page.locator('.fr-setcard__title').first().textContent(), 'General');
+  assert.equal((await entries(page, '.fr-snav__item')).length, 9, 'nine groups, as in the prototype');
+  assert.equal(await page.locator('.fr-setcard__title').first().textContent(), 'Appearance');
   assert.equal(await page.locator('.fr-head__sub').textContent(), 'Everything at its default');
   // Appearance: the theme (this device's) and the panel's counts (they follow you).
   await page.locator('.fr-snav a', { hasText: 'Appearance' }).click();
   assert.equal(new URL(page.url()).pathname, '/settings/appearance');
   // As the device is set (dark, in these tests; Playwright's Firefox doesn't pass that on).
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), await page.evaluate(() => (matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'daylight')));
-  await page.selectOption('#setting-appearance-theme', 'light');
+  await page.locator(`.fr-themes__pick[data-value="${'light'}"]`).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
   assert.match(await page.locator('.fr-setrow', { hasText: 'Theme' }).innerText(), /This device/);
-  await page.waitForSelector('.fr-panel [data-section="articles"] .fr-count');
+  await page.waitForSelector('.fr-panel [data-section="feeds"] .fr-count');
   await page.locator('#setting-panel-showCounts').uncheck();
   await page.waitForFunction(() => !document.querySelector('.fr-panel .fr-count'));
   // The count of changed settings follows once the pref is written, a moment after the panel.
@@ -1456,8 +1785,8 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   await page.fill('input[aria-label="Search settings"]', 'trash');
   assert.deepEqual(await entries(page, '.fr-setrow__label'), ['Empty the Trash on its own', 'Most items kept from each source']);
   await page.fill('input[aria-label="Search settings"]', '');
-  // The opening screen, kept and used the next time the frame opens at its bare address.
-  await page.locator('.fr-snav a', { hasText: 'General' }).click();
+  // The opening screen (in Appearance), kept and used the next time the frame opens at its bare address.
+  await page.locator('.fr-snav a', { hasText: 'Appearance' }).click();
   await page.selectOption('#setting-general-opening', 'journal');
   await page.waitForTimeout(300);
   await page.goto(served.origin + '/', { waitUntil: 'networkidle' });
@@ -1476,7 +1805,7 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
 test('Add finds the feed a page names, follows it in its section and brings its items; checks keep it current and notice when it breaks', { skip, timeout: 90_000 }, async () => {
   Object.assign(site, { items: 3, broken: false });
   const { page, context, errors } = await open('/home');
-  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  await page.locator('.fr-panel button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
   const sheet = page.locator('dialog.fr-sheet[open]');
   await sheet.locator('input').fill(`${served.origin}/__site`);
   await sheet.locator('button', { hasText: 'Find' }).click();
@@ -1488,9 +1817,9 @@ test('Add finds the feed a page names, follows it in its section and brings its 
   await sheet.locator('[role="status"]').waitFor();
   assert.match(await sheet.locator('[role="status"]').innerText(), /Following Field Notes in Articles\.\s+3 items came in\./);
   await sheet.locator('button', { hasText: 'Done' }).click();
-  await page.waitForSelector('.fr-panel a[data-section="articles"] .fr-count:has-text("3")');
+  await page.waitForSelector('.fr-panel a[data-section="feeds"] .fr-count:has-text("3")');
   // The same address again: already followed.
-  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  await page.locator('.fr-panel button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
   await sheet.locator('input').fill(`${served.origin}/__feed.xml`);
   await sheet.locator('button', { hasText: 'Find' }).click();
   await sheet.locator('.fr-badge:has-text("Already following")').waitFor();
@@ -1498,7 +1827,7 @@ test('Add finds the feed a page names, follows it in its section and brings its 
   // A new entry comes in on the next check; three failures in a row and it needs attention.
   site.items = 4;
   await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
-  await page.waitForSelector('.fr-panel a[data-section="articles"] .fr-count:has-text("4")');
+  await page.waitForSelector('.fr-panel a[data-section="feeds"] .fr-count:has-text("4")');
   site.broken = true;
   for (let i = 0; i < 3; i += 1) await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
   await page.waitForSelector('.fr-panel .fr-status .fr-attention:has-text("1 needs attention")');
@@ -1550,8 +1879,7 @@ test('Bring your stuff: an OPML file brings its sources into their sections and 
   await page.waitForSelector('dialog[open] :text("Brought in 2 sources.")');
   await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   await page.waitForSelector('.fr-panel a[data-section="podcasts"] .fr-count:has-text("1")');
-  await page.locator('.fr-panel [role="tab"]', { hasText: 'Categories' }).click();
-  await page.waitForSelector('.fr-panel .fr-tabpanel .fr-entry:has-text("Tech")');
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('panel.categories').then((/** @type {any[]} */ c) => c.some((x) => x.name === 'Tech')));
   await page.locator('a', { hasText: 'Finish' }).click();
   assert.equal(new URL(page.url()).pathname, '/home');
   assert.deepEqual(errors, []);
@@ -1559,8 +1887,8 @@ test('Bring your stuff: an OPML file brings its sources into their sections and 
 });
 
 
-test('Starter sets: an empty Home welcomes you with interests to pick; what each brings, ticked; Follow these; Undo; Not now; Add\'s Starter sets mark what you follow', { skip, timeout: 120_000 }, async () => {
-  const { page, context, errors } = await open('/home');
+test('Starter sets in Setup: interests to pick; what each brings, ticked; Follow these; Undo; Today after; Add\'s Starter sets mark what you follow', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/', { guide: true });
   // Every starter source answers with a small feed of its own, as the sites would.
   const feeds = /** @type {string[]} */ ([]);
   await context.route(/^https:\/\/(?!127\.0\.0\.1)/, (/** @type {any} */ route) => {
@@ -1571,9 +1899,15 @@ test('Starter sets: an empty Home welcomes you with interests to pick; what each
     return route.fulfill({ status: 200, headers: { 'content-type': 'application/rss+xml; charset=utf-8', 'access-control-allow-origin': '*' },
       body: `<?xml version="1.0"?><rss version="2.0"><channel><title>${host}</title><link>https://${host}/</link>${items}</channel></rss>` });
   });
-  const welcome = page.locator('.fr-welcome');
-  await welcome.locator('h2', { hasText: 'Welcome to Seymour' }).waitFor();
-  assert.equal(await page.locator('.fr-wgrid').count(), 0, 'no wall of empty widgets');
+  // Setup's Follow step: every module, no home, no sync.
+  await page.waitForURL(/\/setup$/);
+  await page.getByRole('button', { name: 'Set up Seymour' }).click();
+  await page.getByRole('button', { name: /^Everything/ }).click();
+  await page.getByRole('button', { name: /^Continue with \d+ modules$/ }).click();
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('heading', { name: 'Follow a few things' }).waitFor();
+  const welcome = page.locator('.fr-setup');
   assert.match(await welcome.innerText(), /Pick one or more to see what comes with it/);
   const chip = (/** @type {string} */ name) => welcome.locator('.fr-start__chips button', { hasText: name });
   await chip('Science').click();
@@ -1592,10 +1926,6 @@ test('Starter sets: an empty Home welcomes you with interests to pick; what each
   assert.equal(await sum.innerText(), '12 sources to follow · 6 sites, 1 show, 4 channels, 1 forum');
   await welcome.locator('button', { hasText: 'Follow these 12' }).click();
   await page.waitForSelector('.fr-toast:has-text("Following 12 sources. Their newest items are on the way.")');
-  // Home becomes Home: Welcome goes, the widgets come, and the sources' items arrive.
-  await page.waitForSelector('.fr-wgrid');
-  assert.equal(await welcome.count(), 0);
-  await page.waitForSelector('.fr-widget a:has-text("www.quantamagazine.org story 1")', { timeout: 30_000 });
   const lib = (/** @type {string} */ q, /** @type {any} */ p = {}) => page.evaluate(([n, a]) => /** @type {any} */ (window).seymour.library.query(n, a), [q, p]);
   const sources = /** @type {any[]} */ (await lib('panel.sources'));
   assert.equal(sources.length, 12);
@@ -1608,18 +1938,23 @@ test('Starter sets: an empty Home welcomes you with interests to pick; what each
   assert.equal(byName['Space Exploration Stack Exchange'].section, 'forums');
   assert.equal(byName['Quanta Magazine'].categoryKey, cats.find((c) => c.name === 'Science').key);
   assert.equal(byName['Radiolab'], undefined, 'the one unticked stays out');
-  assert.ok(feeds.some((u) => u.startsWith('https://www.quantamagazine.org/feed/')), 'each was read at once');
-  // Undo takes the whole set out, and Welcome is back.
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('feeds.totals').then((/** @type {any} */ x) => x.posts >= 2), null, { timeout: 30_000 });
+  // Each is read at once (one after another, so give the twelve a moment).
+  for (let i = 0; i < 60 && !feeds.some((u) => u.startsWith('https://www.quantamagazine.org/feed/')); i++) await page.waitForTimeout(500);
+  assert.ok(feeds.some((u) => u.startsWith('https://www.quantamagazine.org/feed/')), `each was read at once: ${feeds.join(' ')}`);
+  // Undo takes the whole set out.
   await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
-  await welcome.waitFor();
-  assert.equal((/** @type {any[]} */ (await lib('panel.sources'))).length, 0);
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('panel.sources').then((/** @type {any[]} */ x) => x.length === 0));
   assert.equal((/** @type {any[]} */ (await lib('panel.categories'))).length, 0);
   // Add's Starter sets: what you follow already is marked, and only the rest is followed.
   await chip('Cooking').click();
   await welcome.locator('.fr-start__row', { hasText: 'Budget Bytes' }).locator('input').uncheck();
   await welcome.locator('button', { hasText: 'Follow these 5' }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Open Today' }).click();
   await page.waitForSelector('.fr-wgrid');
-  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  await page.waitForSelector('.fr-widget a:has-text("story 1")', { timeout: 30_000 });
+  await page.getByRole('button', { name: 'Follow anything' }).first().click();
   const sheet = page.locator('dialog[open]');
   await sheet.locator('button', { hasText: 'Browse starter sets' }).click();
   await sheet.locator('h2', { hasText: 'Starter sets' }).waitFor();
@@ -1637,85 +1972,77 @@ test('Starter sets: an empty Home welcomes you with interests to pick; what each
   await context.close();
 });
 
-test('Welcome on a phone: no Customize; Not sure picks a popular mix; what comes with it starts folded; Follow stays in view and lands on a full Home', { skip, timeout: 90_000 }, async () => {
-  const { page, context, errors } = await open('/home', { width: 390, height: 844, touch: true });
+test('Setup on a phone: Not sure picks a popular mix; what comes with it starts folded; Follow stays in view; Today after is full', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/', { width: 390, height: 844, touch: true, guide: true });
   await context.route(/^https:\/\/(?!127\.0\.0\.1)/, (/** @type {any} */ route) => {
     const host = new URL(route.request().url()).hostname;
     return route.fulfill({ status: 200, headers: { 'content-type': 'application/rss+xml; charset=utf-8', 'access-control-allow-origin': '*' },
       body: `<?xml version="1.0"?><rss version="2.0"><channel><title>${host}</title><link>https://${host}/</link><item><guid>${host}-1</guid><title>${host} story</title><link>https://${host}/1</link><pubDate>${new Date().toUTCString()}</pubDate></item></channel></rss>` });
   });
-  const welcome = page.locator('.fr-welcome');
-  await welcome.locator('h2', { hasText: 'Welcome to Seymour' }).waitFor();
-  assert.equal(await page.locator('.fr-head button', { hasText: 'Customize' }).count(), 0, 'nothing to arrange yet');
+  await page.waitForURL(/\/setup$/);
+  await page.getByRole('button', { name: 'Set up Seymour' }).click();
+  await page.getByRole('button', { name: /^Everything/ }).click();
+  await page.getByRole('button', { name: /^Continue with \d+ modules$/ }).click();
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  const welcome = page.locator('.fr-setup');
+  await welcome.getByRole('heading', { name: 'Follow a few things' }).waitFor();
   await welcome.locator('button', { hasText: 'Not sure? Start with News, Technology and Science' }).click();
   assert.deepEqual(await welcome.locator('.fr-start__chips button[aria-pressed="true"]').allInnerTexts(), ['News', 'Technology', 'Science']);
   const review = welcome.locator('details.fr-start__review');
   assert.equal(await review.evaluate((d) => /** @type {HTMLDetailsElement} */ (d).open), false, 'folded on a phone');
   assert.equal(await welcome.locator('.fr-start__row').first().isVisible(), false);
-  const go = welcome.locator('.fr-start__go button', { hasText: 'Follow these 21' });
+  // 20: News has one source fewer since December 19.
+  const go = welcome.locator('.fr-start__go button', { hasText: 'Follow these 20' });
   assert.ok(await go.isVisible());
   // Unfolded, the list runs past the screen, and Follow stays at its foot.
   await review.locator('summary').click();
   await welcome.locator('.fr-start__row', { hasText: 'Radiolab' }).waitFor();
   await page.locator('.fr-main').evaluate((m) => m.scrollTo(0, 300));
   const box = await go.boundingBox();
-  const bar = await page.locator('.fr-tabbar').boundingBox();
-  assert.ok(box && bar && box.y + box.height <= bar.y && box.y > bar.y - 120, `Follow sits just above the tab bar (${box?.y}, ${bar?.y})`);
+  const nav = await welcome.locator('.fr-setup__nav').boundingBox();
+  assert.ok(box && nav && box.y + box.height <= nav.y + 1, `Follow sits above Setup's buttons (${box?.y}, ${nav?.y})`);
   await go.click();
+  await page.waitForSelector('.fr-toast:has-text("Following 20 sources")');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Open Today' }).click();
   await page.waitForSelector('.fr-wgrid');
-  assert.equal(await page.locator('.fr-main').evaluate((m) => m.scrollTop), 0, 'back at the top of Home');
+  assert.equal(await page.locator('.fr-main').evaluate((m) => m.scrollTop), 0, 'at the top of Today');
   await page.locator('.fr-head button', { hasText: 'Customize' }).waitFor();
   assert.deepEqual(errors, []);
   await context.close();
 });
 
-test('Getting started after Welcome: steps done by doing or skipping, tips once a screen with a way to turn them off, and help search in the ? sheet (Adam, December 3)', { skip, timeout: 120_000 }, async () => {
+test('Tips after Setup: once a screen, with a way to turn them off, and help search in the ? sheet (Adam, December 3)', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/home', { width: 390, height: 844, touch: true, guide: true });
   await context.route(/^https:\/\/(?!127\.0\.0\.1)/, (/** @type {any} */ route) => {
     const host = new URL(route.request().url()).hostname;
     return route.fulfill({ status: 200, headers: { 'content-type': 'application/rss+xml; charset=utf-8', 'access-control-allow-origin': '*' },
       body: `<?xml version="1.0"?><rss version="2.0"><channel><title>${host}</title><item><guid>${host}-1</guid><title>${host} story</title><link>https://${host}/1</link></item></channel></rss>` });
   });
-  // No tip over Welcome.
-  await page.locator('.fr-welcome').waitFor();
+  // No tip over Setup; Today's first tip says where help is; Got it puts it away.
+  await page.waitForURL(/\/setup$/);
   await page.waitForTimeout(2000);
-  assert.equal(await page.locator('.fr-tip').count(), 0, 'no tip over Welcome');
-  await page.locator('.fr-welcome button', { hasText: 'Not sure?' }).click();
-  await page.locator('.fr-start__go button').click();
-  const guide = page.locator('.fr-guide');
-  await guide.waitFor();
-  assert.match(await guide.locator('.fr-guide__progress').innerText(), /1 of 5 done/);
-  assert.match(await guide.locator('.fr-guide__step.is-open').innerText(), /Open something/);
-  // The first tip says where help is, once the toast has gone; Got it puts it away.
+  assert.equal(await page.locator('.fr-tip').count(), 0, 'no tip over Setup');
+  await page.getByRole('button', { name: 'Skip setup, show me around' }).click();
+  await page.waitForURL(/\/home$/);
   const tip = page.locator('.fr-tip');
   await tip.waitFor({ timeout: 30_000 });
   assert.match(await tip.innerText(), /Tap \? at the top of any screen/);
   await tip.locator('button', { hasText: 'Got it' }).click();
   assert.equal(await tip.count(), 0);
-  // Skipped steps count; Install offers the help page for this device, in a new tab.
-  await guide.locator('.fr-guide__step.is-open button', { hasText: 'Skip' }).click();
-  const how = guide.locator('.fr-guide__step.is-open a', { hasText: 'Show me how' });
-  assert.match(String(await how.getAttribute('href')), /^\/help\/install#(android|iphone|computer)$/);
-  assert.equal(await how.getAttribute('target'), '_blank');
-  await guide.locator('.fr-guide__step.is-open button', { hasText: 'Skip' }).click();
-  assert.match(await guide.locator('.fr-guide__step.is-open').innerText(), /Keep your library safe/);
-  await guide.locator('.fr-guide__step.is-open button', { hasText: 'Skip' }).click();
-  // Choose: tips on to start; usage counts only where they're taken, and off.
-  const tips = guide.locator('#guide-tips');
-  assert.equal(await tips.isChecked(), true);
-  if (await guide.locator('#guide-usage').count()) assert.equal(await guide.locator('#guide-usage').isChecked(), false, 'usage counts start off');
-  await guide.locator('button', { hasText: 'Done' }).click();
-  await guide.locator('text=You’re all set').waitFor();
-  await guide.locator('button', { hasText: 'Close' }).click();
-  assert.equal(await guide.count(), 0);
-  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('guide.hidden')), true);
+  assert.equal(await page.locator('.fr-guide').count(), 0, 'Setup took the place of Getting started');
   // A screen's own tip, the first time it opens; Turn off tips turns them off.
-  await page.locator('.fr-tabbar a', { hasText: 'Saved' }).click();
+  // Saved isn't in the bottom bar any more (design round 1, C4): through More.
+  await page.locator('.fr-tabbar a', { hasText: 'More' }).click();
+  await page.locator('.fr-more a[data-section="feeds"]').click();
+  await page.locator('.fr-modtabs a[href="/saved"]').click();
   await tip.waitFor({ timeout: 10_000 });
   assert.match(await tip.innerText(), /Everything you make a favorite lands here/);
   await tip.locator('button', { hasText: 'Turn off tips' }).click();
   assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('help.tips')), false);
-  await page.locator('.fr-tabbar a', { hasText: 'Tasks' }).click();
+  await page.locator('.fr-tabbar a', { hasText: 'More' }).click();
+  await page.locator('.fr-more a[data-section="tasks"]').click();
   await page.waitForTimeout(2500);
   assert.equal(await tip.count(), 0, 'no tips once they are off');
   // Help is one tap away on a phone; it finds answers without leaving the screen, and shows this screen's tip on request.
@@ -1736,7 +2063,7 @@ test('Getting started after Welcome: steps done by doing or skipping, tips once 
 test('a link to another site opens in a new tab and Seymour stays where it was; its own links stay in the tab (Adam, December 3)', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   await context.route(/^https:\/\/example\.com\//, (/** @type {any} */ route) => route.fulfill({ status: 200, headers: { 'content-type': 'text/html' }, body: '<p>Elsewhere</p>' }));
-  await page.locator('.fr-welcome').waitFor();
+  await page.locator('.fr-wgrid').waitFor();
   await page.evaluate(() => {
     const a = document.createElement('a'); a.href = 'https://example.com/story'; a.textContent = 'Somewhere else'; a.id = 'away';
     const b = document.createElement('a'); b.href = '/saved'; b.textContent = 'Saved here'; b.id = 'here';
@@ -1756,22 +2083,16 @@ test('a link to another site opens in a new tab and Seymour stays where it was; 
   await context.close();
 });
 
-test('Starter sets: Not now puts Welcome away for good, and Home shows its widgets; a library with anything in it gets no Welcome', { skip, timeout: 60_000 }, async () => {
-  const { page, context, errors } = await open('/home');
-  await page.locator('.fr-welcome button', { hasText: 'Not now' }).click();
-  await page.waitForSelector('.fr-wgrid');
-  await page.waitForSelector('.fr-caughtup');
-  await page.reload({ waitUntil: 'networkidle' });
-  await page.waitForSelector('.fr-wgrid');
-  assert.equal(await page.locator('.fr-welcome').count(), 0);
-  await context.close();
-  // Only a task, nothing followed: Home as it is, no Welcome.
-  const second = await open('/home');
-  await second.page.locator('.fr-welcome').waitFor();
+test('Setup comes once: a library with anything in it opens Today; an empty section offers its own part of the starter sets', { skip, timeout: 60_000 }, async () => {
+  // Only a task, nothing followed: Today as it is, no Setup.
+  const second = await open('/home', { guide: true });
+  await second.page.waitForURL(/\/setup$/);
   await second.page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.addTask({ title: 'Water the plants', now: Date.now() }).changes);
+  await second.page.goto(served.origin + '/home', { waitUntil: 'networkidle' });
   await second.page.waitForSelector('.fr-wgrid');
-  assert.equal(await second.page.locator('.fr-welcome').count(), 0);
-  assert.deepEqual([...errors, ...second.errors], []);
+  await second.page.waitForTimeout(500);
+  assert.match(second.page.url(), /\/home$/);
+  assert.deepEqual(second.errors, []);
   await second.context.close();
   // An empty section offers its own part of the sets: Podcasts, only shows.
   const third = await open('/podcasts');
@@ -1788,7 +2109,7 @@ test('Starter sets: Not now puts Welcome away for good, and Home shows its widge
 });
 
 test('Today\'s picks: the newest unread from each source, the sources you open most first, one each, with why', { skip, timeout: 60_000 }, async () => {
-  const { page, context, errors } = await open('/home');
+  const { page, context, errors } = await open('/home', { classic: true });
   const at = Date.now();
   const often = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Often Opened', address: 'https://often.example/feed', format: 'RSS', now: at - 30 * DAY });
   const busy = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Busy Wire', address: 'https://busy.example/feed', format: 'RSS', now: at - 30 * DAY });
@@ -1805,7 +2126,7 @@ test('Today\'s picks: the newest unread from each source, the sources you open m
     item(show, 'Podcasts', 'one', 4 * 3600_000), item(busy, 'Articles', 'old', 5 * DAY)]);
   const opened = olds.slice(0, 6).map((x) => ({ o: 'set', t: 'Posts', k: x.key, v: { Progress: 600, ReadAt: at - DAY } }));
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...often.changes, ...busy.changes, ...show.changes, ...olds.map((x) => x.change), ...news.map((x) => x.change), ...opened]);
-  const picks = page.locator('.fr-widget:has(h2:has-text("Today’s picks"))');
+  const picks = page.locator('.fr-widget:has(h2:has-text("Today’s reading"))');
   await picks.locator('li').nth(2).waitFor();
   const rows = await picks.locator('li').allInnerTexts();
   assert.equal(rows.length, 3, 'one from each source, nothing older than three days');
@@ -1834,8 +2155,8 @@ test('Go anywhere: Ctrl+K finds a source, a category, a setting and something to
   const options = () => page.locator('.fr-go__item .fr-go__name').allInnerTexts();
   // Opened with nothing typed: the screens first.
   await go('');
-  assert.deepEqual((await options()).slice(0, 3), ['Home', 'Search', 'Saved']);
-  assert.equal(await page.locator('.fr-go__item[aria-selected="true"] .fr-go__name').innerText(), 'Home');
+  assert.deepEqual((await options()).slice(0, 3), ['Today', 'Search', 'Saved']);
+  assert.equal(await page.locator('.fr-go__item[aria-selected="true"] .fr-go__name').innerText(), 'Today');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
@@ -1864,7 +2185,7 @@ test('Go anywhere: Ctrl+K finds a source, a category, a setting and something to
   // Something to do.
   await go('add some');
   await page.keyboard.press('Enter');
-  await page.waitForSelector('dialog[open] :text("Add")');
+  await page.waitForSelector('dialog[open] :text("Follow anything")');
   await page.keyboard.press('Escape');
   // Anything else is a search of the library.
   await go('zzzz');
@@ -1892,8 +2213,10 @@ test('Go anywhere: Ctrl+K finds a source, a category, a setting and something to
 test('the keys: a number and g then a letter go to sections, ? opens help for the screen, a opens Add', { skip }, async () => {
   const { page, context, errors } = await open('/following');
   await page.locator('body').click();
-  await page.keyboard.press('7');
-  await page.waitForFunction(() => location.pathname === '/articles');
+  await page.keyboard.press('4');
+  await page.waitForFunction(() => location.pathname === '/follow');
+  await page.keyboard.press('5');
+  await page.waitForFunction(() => location.pathname === '/feeds'); // Inbox, Core's first module
   await page.keyboard.press('g');
   await page.keyboard.press('l');
   await page.waitForFunction(() => location.pathname === '/journal');
@@ -1921,13 +2244,13 @@ test('New since you were last here: leaving Articles notes the time; what arrive
   await page.waitForSelector('.fr-art-table tbody tr');
   assert.equal(await page.locator('.is-new').count(), 0, 'a first visit marks nothing');
   // Leave, two articles arrive, come back.
-  await page.locator('.fr-panel a', { hasText: 'Home' }).first().click();
+  await page.locator('.fr-panel a', { hasText: 'Today' }).first().click();
   await page.waitForFunction(() => location.pathname === '/home');
   await page.waitForTimeout(300);
   const later = Date.now() + 5;
   const fresh = await Promise.all([1, 2].map((n) => store.storeFetched({ key: seed.keys.blog, section: 'Articles' }, { externalId: `new${n}`, title: `Fresh ${n}`, publishedAt: later + n }, later)));
   await lib('change', fresh.map((x) => x.change));
-  await page.locator('.fr-panel a[data-section="articles"]').click();
+  await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('.fr-since-note');
   assert.match(await page.locator('.fr-since-note').innerText(), /^2 new since you were last here, .+\.\s*Jump to where I left off$/);
   assert.deepEqual(await page.locator('.fr-art-table tbody tr.is-new th a').allInnerTexts(), ['Fresh 2', 'Fresh 1']);
@@ -1940,7 +2263,7 @@ test('New since you were last here: leaving Articles notes the time; what arrive
   assert.equal(await page.locator('.fr-art-rows li.is-new').count(), 2);
   // Reading one keeps the visit's marks; leaving and coming back clears them.
   await page.goto(served.origin + '/home', { waitUntil: 'networkidle' });
-  await page.locator('.fr-panel a[data-section="articles"]').click();
+  await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('.fr-art-rows li');
   await page.waitForTimeout(300);
   assert.equal(await page.locator('.is-new').count(), 0);
@@ -2738,6 +3061,7 @@ test('Pictures on a phone: a tap on a post\'s picture, swipe to the next and bac
   await viewer.waitFor();
   assert.equal(await viewer.locator('.fr-viewer__count').innerText(), '2 of 3');
   await page.addScriptTag({ content: AXE });
+  await settled(page);
   const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog.fr-viewer'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
   assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
   await slide(page, -150, 0);
@@ -2856,6 +3180,7 @@ test('Lists on a phone: a long press opens a row\'s menu, Select, then taps sele
     el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], changedTouches: [touch] }));
   }, sel(seed.keys.a2));
   await page.addScriptTag({ content: AXE });
+  await settled(page);
   const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('.fr-rowmenu'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
   assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
   await page.locator('.fr-rowmenu [role="menuitem"]', { hasText: 'Select' }).tap();
@@ -2863,6 +3188,7 @@ test('Lists on a phone: a long press opens a row\'s menu, Select, then taps sele
   await page.locator(sel(seed.keys.a3)).tap();
   await page.waitForSelector('.fr-picked:has-text("2 selected")');
   assert.equal(new URL(page.url()).pathname, '/articles');
+  await settled(page);
   const r2 = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('.fr-picked'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
   assert.deepEqual(r2.violations.map((/** @type {any} */ x) => `${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
   await page.locator('.fr-picked button', { hasText: 'Mark read' }).tap();
@@ -2876,18 +3202,17 @@ test('How Seymour looks: Paper and Sepia, a larger text size, more contrast, les
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   const root = (/** @type {string} */ name) => page.evaluate((n) => document.documentElement.dataset[n] ?? null, name);
-  await page.selectOption('#setting-appearance-theme', 'sepia');
+  await page.locator(`.fr-themes__pick[data-value="${'sepia'}"]`).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'sepia');
   // The phone's bar above the page takes the theme's background.
   assert.equal(await page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content')), await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()));
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(230, 220, 200)');
-  await page.selectOption('#setting-appearance-theme', 'paper');
+  await page.locator(`.fr-themes__pick[data-value="${'paper'}"]`).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'paper');
   // Seymour's own words larger; the body's size follows.
   await page.selectOption('#setting-appearance-textSize', 'large');
   await page.waitForFunction(() => getComputedStyle(document.body).fontSize === '16.875px');
-  // Accessibility: more contrast, less motion, larger controls.
-  await page.locator('.fr-snav a', { hasText: 'Accessibility' }).click();
+  // Accessibility (in Appearance): more contrast, less motion, larger controls.
   await page.locator('.fr-setrow', { hasText: 'Contrast' }).locator('[role="radio"]', { hasText: 'More' }).click();
   await page.waitForFunction(() => document.documentElement.dataset.contrast === 'more');
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()), '#3a3630');
@@ -2898,8 +3223,7 @@ test('How Seymour looks: Paper and Sepia, a larger text size, more contrast, les
   await page.waitForFunction(() => document.documentElement.dataset.controls === 'large');
   assert.ok(await page.evaluate(() => /** @type {HTMLElement} */ (document.querySelector('.fr-snav__item')).getBoundingClientRect().height >= 44));
   await page.selectOption('#setting-access-longPress', '800');
-  // The reader: Sepia on its own, justified.
-  await page.locator('.fr-snav a', { hasText: 'Reading' }).click();
+  // The reader (in Appearance too): Sepia on its own, justified.
   await page.selectOption('#setting-reading-theme', 'sepia');
   await page.locator('#setting-reading-justify').check();
   await page.evaluate((k) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, seed.keys.a1);
@@ -2930,9 +3254,11 @@ test('Paper and Sepia, each also with more contrast, pass the color checks on a 
       }, [seed.changes, theme, contrast]);
       await page.waitForFunction((th) => document.documentElement.dataset.theme === th, theme);
       for (const path of ['/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/settings/accessibility']) {
-        await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+        await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, path);
+        await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
         await page.waitForTimeout(600);
         if (!(await page.evaluate(() => Boolean(/** @type {any} */ (window).axe)))) await page.addScriptTag({ content: AXE });
+        await settled(page);
         const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['color-contrast'] }));
         assert.deepEqual(r.violations.flatMap((/** @type {any} */ x) => x.nodes.slice(0, 4).map((/** @type {any} */ n) => `${theme} ${contrast} ${path}: ${n.target.join(' ')}: ${n.any?.[0]?.message ?? ''}`)), []);
       }
@@ -2998,13 +3324,13 @@ test('Settings\' housekeeping: history cleared by kind with Undo (searches, how 
   await row('Recent searches').locator('.fr-setrow__help', { hasText: 'None kept on this device.' }).waitFor();
   // Recent changes: a theme changed, then put back from Advanced.
   await page.goto(served.origin + '/settings/appearance', { waitUntil: 'networkidle' });
-  await page.selectOption('#setting-appearance-theme', 'light');
+  await page.locator(`.fr-themes__pick[data-value="${'light'}"]`).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
   await context.route('**/api/health', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));
   await page.evaluate(() => { history.pushState(null, '', '/settings/advanced'); dispatchEvent(new PopStateEvent('popstate')); });
   const change = page.locator('.fr-history li', { hasText: 'Theme' });
   await change.waitFor();
-  assert.match(await change.innerText(), /From This device’s to Light/);
+  assert.match(await change.innerText(), /From Your device’s to Daylight/);
   await change.locator('button', { hasText: 'Undo' }).click();
   await page.waitForSelector('.fr-toast:has-text("Put Theme back")');
   // Back to the device's own (dark in Chromium's tests; Playwright's Firefox says light, the same as Light).
@@ -3042,9 +3368,11 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
     await page.waitForFunction((a) => document.documentElement.dataset.accent === a, accentName);
     assert.notEqual(await accent(), '#267937', `${theme} ${accentName} isn't the default green`);
     for (const path of ['/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/settings/appearance']) {
-      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, path);
+      await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
       await page.waitForTimeout(500);
       if (!(await page.evaluate(() => Boolean(/** @type {any} */ (window).axe)))) await page.addScriptTag({ content: AXE });
+      await settled(page);
       const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['color-contrast'] }));
       assert.deepEqual(r.violations.flatMap((/** @type {any} */ x) => x.nodes.slice(0, 4).map((/** @type {any} */ n) => `${theme} ${accentName} ${path}: ${n.target.join(' ')}: ${n.any?.[0]?.message ?? ''}`)), []);
     }
@@ -3075,6 +3403,7 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
   await page.evaluate((k) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, seed.keys.a1);
   await page.waitForSelector('.fr-reader__bar .fr-iconbtn');
   assert.match(await page.locator('.fr-reader__bar .fr-iconbtn').first().evaluate((b) => getComputedStyle(b, '::after').content), /^"Previous/);
+  await settled(page);
   const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['color-contrast', 'button-name', 'target-size'] }));
   assert.deepEqual(r.violations.map((/** @type {any} */ x) => `labels on: ${x.id}`), []);
   // Off again, the buttons are round icons.
@@ -3240,22 +3569,22 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
     await page.keyboard.press('Enter');
     await page.waitForSelector('dialog.fr-namesheet[open]', { state: 'detached' }).catch(() => {});
   };
-  // The Taxonomy tab: New category, New tag.
-  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Categories' }).click();
-  await page.locator('.fr-panel button', { hasText: 'New category' }).click();
+  // Sources, Categories and tags: New category, New tag.
+  await page.evaluate(() => { history.pushState(null, '', '/sources/categories'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-feeds__sources button', { hasText: 'New category' }).click();
   await name('Gardening');
   await page.waitForSelector('[role="status"]:has-text("Made the category Gardening")');
-  await page.locator('.fr-panel button', { hasText: 'New tag' }).click();
+  await page.locator('.fr-feeds__sources button', { hasText: 'New tag' }).click();
   await name('later');
   await page.waitForSelector('[role="status"]:has-text("Made the tag later")');
   // A category's menu: Rename, New subcategory.
-  const cat = page.locator('.fr-panel a[data-menu="category"]', { hasText: 'Gardening' }).first();
+  const cat = page.locator('.fr-feeds__sources a[data-menu="category"]', { hasText: 'Gardening' }).first();
   await cat.waitFor();
   await cat.click({ button: 'right' });
   await choose('Rename…');
   await name('Garden');
-  await page.waitForSelector('.fr-panel a[data-menu="category"]:has-text("Garden")');
-  const garden = page.locator('.fr-panel a[data-menu="category"]', { hasText: 'Garden' }).first();
+  await page.waitForSelector('.fr-feeds__sources a[data-menu="category"]:has-text("Garden")');
+  const garden = page.locator('.fr-feeds__sources a[data-menu="category"]', { hasText: 'Garden' }).first();
   await garden.click({ button: 'right' });
   assert.deepEqual(await items(), ['Open', 'Mark everything as read', 'Rename…', 'New subcategory…', 'Move to Trash']);
   await choose('New subcategory…');
@@ -3280,16 +3609,16 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
   await page.waitForFunction(async (k) => (await /** @type {any} */ (window).seymour.library.query('swipe.item', { key: k })).readAt === null, seed.keys.a3);
   // Move to Trash takes its subcategories; Undo brings both back.
-  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Categories' }).click();
+  await page.evaluate(() => { history.pushState(null, '', '/sources/categories'); dispatchEvent(new PopStateEvent('popstate')); });
   await garden.click({ button: 'right' });
   await choose('Move to Trash');
   await page.waitForSelector('[role="status"]:has-text("Garden is in the Trash")');
-  await page.waitForFunction(() => ![...document.querySelectorAll('.fr-panel a[data-menu="category"]')].some((a) => /Garden|Seeds/.test(a.textContent ?? '')));
+  await page.waitForFunction(() => ![...document.querySelectorAll('.fr-feeds__sources a[data-menu="category"]')].some((a) => /Garden|Seeds/.test(a.textContent ?? '')));
   await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
-  await page.waitForSelector('.fr-panel a[data-menu="category"]:has-text("Garden")');
+  await page.waitForSelector('.fr-feeds__sources a[data-menu="category"]:has-text("Garden")');
   // A source's menu: Check now, then Unfollow with Undo.
-  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Sources' }).click();
-  const src = page.locator('.fr-panel a[data-menu="source"]', { hasText: 'Plain Words' });
+  await page.evaluate(() => { history.pushState(null, '', '/feeds/sources'); dispatchEvent(new PopStateEvent('popstate')); });
+  const src = page.locator('.fr-feeds__sources a[data-menu="source"]', { hasText: 'Plain Words' });
   await src.click({ button: 'right' });
   assert.deepEqual(await items(), ['Open its page', 'Check now', 'Mark everything as read', 'Unfollow']);
   await choose('Unfollow');
@@ -3297,29 +3626,27 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   await src.waitFor({ state: 'detached' });
   await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
   await src.waitFor();
-  // A section's menu.
-  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Sections' }).click();
-  await page.locator('.fr-panel a[data-section="articles"]').click({ button: 'right' });
-  assert.deepEqual(await items(), ['Open', 'Add to Articles', 'Mark everything as read', 'Clear the pile', 'Check every source now', 'Hide this count', 'Switch off this section']);
+  // A module's menu, for all its views.
+  await page.locator('.fr-panel a[data-section="feeds"]').click({ button: 'right' });
+  assert.deepEqual(await items(), ['Open', 'Add to Inbox', 'Mark everything as read', 'Clear the pile', 'Check every source now', 'Hide this count', 'Ask for the passcode to open', 'Switch off this module']);
   await page.keyboard.press('Escape');
   await page.waitForSelector('.fr-rowmenu', { state: 'detached' });
-  // Hide this count: Articles' count goes, and its sources' (in Feeds) with it; others stay; Undo; then Show this count.
-  const articlesCount = page.locator('.fr-panel a[data-section="articles"] .fr-count');
+  // Hide this count: Feeds' count goes, and its sources' with it; others stay; Undo; then Show this count.
+  const articlesCount = page.locator('.fr-panel a[data-section="feeds"] .fr-count');
   await articlesCount.waitFor();
-  await page.locator('.fr-panel a[data-section="articles"]').click({ button: 'right' });
+  await page.locator('.fr-panel a[data-section="feeds"]').click({ button: 'right' });
   await choose('Hide this count');
-  await page.waitForSelector('[role="status"]:has-text("Counts hidden for Articles")');
+  await page.waitForSelector('[role="status"]:has-text("Counts hidden for Inbox")');
   await articlesCount.waitFor({ state: 'detached' });
-  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Sources' }).click();
-  await page.waitForSelector('.fr-panel a[data-menu="source"]:has-text("Plain Words")');
-  assert.equal(await page.locator('.fr-panel a[data-menu="source"]', { hasText: 'Plain Words' }).locator('.fr-count').count(), 0, 'nor its sources');
-  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Sections' }).click();
+  await page.evaluate(() => { history.pushState(null, '', '/feeds/sources'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-feeds__sources a[data-menu="source"]:has-text("Plain Words")');
+  assert.equal(await page.locator('.fr-feeds__sources a[data-menu="source"]', { hasText: 'Plain Words' }).locator('.fr-count').count(), 0, 'nor its sources');
   await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
   await articlesCount.waitFor();
-  await page.locator('.fr-panel a[data-section="articles"]').click({ button: 'right' });
+  await page.locator('.fr-panel a[data-section="feeds"]').click({ button: 'right' });
   await choose('Hide this count');
   await articlesCount.waitFor({ state: 'detached' });
-  await page.locator('.fr-panel a[data-section="articles"]').click({ button: 'right' });
+  await page.locator('.fr-panel a[data-section="feeds"]').click({ button: 'right' });
   assert.ok((await items()).includes('Show this count'));
   await choose('Show this count');
   await articlesCount.waitFor();
@@ -3330,12 +3657,8 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
 
 test('Weather (December 11): off until turned on; a place found by name goes into My places, with the forecast, the hours, nine days and US warnings; units switch; renamed and removed', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/weather');
-  // Off for everyone at first: its screen says so, and the panel leaves it out.
-  await page.waitForSelector('.fr-empty:has-text("Weather is switched off")');
-  assert.equal(await page.locator('.fr-panel a[data-section="weather"]').count(), 0);
-  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  // Every module is on from the start (December 16).
   await page.waitForSelector('.fr-panel a[data-section="weather"]');
-  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('sections.on')), ['weather']);
   // No places yet: find one by name.
   await page.waitForSelector('.fr-empty:has-text("Add a place to see its weather")');
   await page.fill('#wx-q', 'Nowhere');
@@ -3355,6 +3678,10 @@ test('Weather (December 11): off until turned on; a place found by name goes int
   await page.waitForSelector('.fr-wx__alert:has-text("Coastal Flood Advisory")');
   await page.locator('.fr-wx__alert summary').click();
   await page.waitForSelector('.fr-wx__do:has-text("Move valuables to higher ground.")');
+  // Sun and moon, worked out on the device (December 16).
+  const sun = page.getByRole('region', { name: 'Sun and moon' });
+  await sun.getByText('Sunrise').waitFor();
+  assert.match(await sun.innerText(), /Sunrise\s+\d{1,2}:\d{2}\s?AM[\s\S]*Sunset\s+\d{1,2}:\d{2}\s?PM[\s\S]*Daylight\s+\d+ h \d+ min[\s\S]*Moon\s+\S[\s\S]*Next (full|new) moon/);
   // Units: °C everywhere on the page.
   await page.getByRole('button', { name: 'Manage places' }).click();
   await page.locator('.fr-wx__units label', { hasText: '°C' }).click();
@@ -3367,6 +3694,15 @@ test('Weather (December 11): off until turned on; a place found by name goes int
   await page.waitForSelector('.fr-wx__places a[aria-current="page"]:has-text("London")');
   await page.waitForSelector('.fr-wx__temp');
   assert.equal(await page.locator('.fr-wx__alerts, .fr-wx__calm').count(), 0, 'no US warnings for London');
+  // Alerts: every US place's warnings on one page; London has none to ask for.
+  await page.locator('.fr-modtabs a', { hasText: 'Alerts' }).click();
+  await page.waitForURL(/\/weather\/alerts$/);
+  const fm = page.locator('.fr-wx__place', { has: page.getByRole('heading', { name: /^Fort Myers/ }) });
+  await fm.locator('.fr-wx__alert', { hasText: 'Coastal Flood Advisory' }).waitFor();
+  await page.getByText('Warnings come from the National Weather Service, so only places in the United States have them.').waitFor();
+  assert.equal(await page.locator('.fr-wx__temp').count(), 0, 'no forecast on Alerts');
+  await page.locator('.fr-modtabs a', { hasText: 'Forecast' }).click();
+  await page.waitForSelector('.fr-wx__temp');
   // Rename and remove.
   await page.getByRole('button', { name: 'Manage places' }).click();
   const london = page.locator('.fr-wx__list li', { hasText: 'London, England' });
@@ -3381,104 +3717,192 @@ test('Weather (December 11): off until turned on; a place found by name goes int
   assert.deepEqual(errors, []);
 });
 
-test('Jobs (December 11): off until turned on; follow a company by its board link, search its jobs, track one and move it along with a next step; add one by hand; export; stop following', { skip, timeout: 120_000 }, async () => {
-  const { page, errors } = await open('/jobs');
-  await page.waitForSelector('.fr-empty:has-text("Jobs is switched off")');
-  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+test('Jobs (December 16): an application by hand, moved along with Undo; a company followed and a job tracked from Openings; a watched search and the job sites; an interview with its people and questions; Practice; a reference; rows pasted in and undone; export', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/jobs', { bypassCSP: true }); // bypassed only so axe can run
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  // Every module is on from the start (December 16); Jobs opens on Applications.
   await page.waitForSelector('.fr-panel a[data-section="jobs"]');
+  await page.waitForSelector('.fr-empty:has-text("No applications yet")');
+  // By hand: the organization typed by name is made once, pay is a range.
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an application' }).click();
+  let form = page.getByRole('dialog', { name: 'Add an application' });
+  await form.getByLabel('Job title').fill('Data Analyst');
+  await form.getByLabel('Organization', { exact: true }).fill('Harbor Health');
+  await form.getByLabel('Location', { exact: true }).fill('Tampa, FL');
+  await form.getByLabel('Pay from').fill('60000');
+  await form.getByLabel('Pay up to').fill('70000');
+  await form.getByLabel('Pay is').selectOption('Annual');
+  await form.getByRole('button', { name: 'Add an application' }).click();
+  await page.getByText('Added Data Analyst, Harbor Health (Tampa, FL).').waitFor();
+  const analyst = page.locator('.fr-records__card', { hasText: 'Data Analyst, Harbor Health (Tampa, FL)' });
+  await analyst.filter({ hasText: '$60,000–$70,000 a year' }).filter({ hasText: 'Saved' }).waitFor();
+  // I applied: Applied today, with Undo putting it back.
+  await analyst.getByRole('button', { name: 'I applied' }).click();
+  await analyst.filter({ hasText: /applied \w{3} \d+, \d{4}/ }).waitFor();
+  let [app] = await lib('jobs.applications');
+  assert.equal(app.Status, 'Applied');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('jobs.applications').then((r) => r[0].Status === 'Saved'));
+  await analyst.getByRole('button', { name: 'I applied' }).click();
+  await analyst.getByRole('button', { name: 'Next stage' }).click();
+  await analyst.filter({ hasText: 'Interviewing' }).waitFor();
+  [app] = await lib('jobs.applications');
+  assert.deepEqual(app.Status, 'Interviewing');
+  assert.ok(app.AppliedDate, 'the day you applied is kept');
+
+  // Questions: one they ask with an answer, one without; Practice shows one at a time.
+  await page.locator('.fr-modtabs a', { hasText: 'Questions' }).click();
+  for (const [q, a] of [['Tell me about a time you fixed a hard problem.', 'At Brightline I cut the queue in half.'], ['Why this job?', '']]) {
+    await page.getByRole('button', { name: 'Add a question' }).first().click();
+    form = page.getByRole('dialog', { name: 'Add a question' });
+    await form.getByLabel('Question', { exact: true }).fill(q);
+    if (a) await form.getByLabel('Your answer').fill(a);
+    await form.getByRole('button', { name: 'Add a question' }).click();
+    await page.locator('.fr-records__card', { hasText: q }).waitFor();
+  }
+  await page.locator('.fr-records__card', { hasText: 'Why this job?' }).filter({ hasText: 'No answer yet' }).waitFor();
+  await page.getByRole('button', { name: 'Practice' }).click();
+  const practice = page.getByRole('region', { name: 'Practice' });
+  await practice.locator('.fr-jobs__question').waitFor();
+  await practice.getByRole('button', { name: 'Show my answer' }).click();
+  await practice.locator('.fr-jobs__answer').waitFor();
+  await practice.getByRole('button', { name: 'Stop' }).click();
+
+  // An interview: two people typed by name, a question picked; done, then the thank-you.
+  await page.locator('.fr-modtabs a', { hasText: 'Applications' }).click();
+  await analyst.getByRole('button', { name: 'Add an interview' }).click();
+  form = page.getByRole('dialog', { name: 'Add an interview' });
+  const soon = await page.evaluate(() => { const d = new Date(Date.now() - 30 * 60_000); const p = (/** @type {number} */ n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; });
+  await form.getByLabel('When', { exact: true }).fill(soon);
+  await form.getByLabel('Kind of interview').selectOption('Video');
+  await form.getByLabel(/^Interviewers/).fill('Dana Reyes, Sam Okafor');
+  await form.getByLabel('Link to join').fill('meet.example.com/abc');
+  await form.getByLabel('Why this job?').check();
+  await form.getByRole('button', { name: 'Add an interview' }).click();
+  await page.getByText('Added Data Analyst, Harbor Health.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Interviews' }).click();
+  const interview = page.locator('.fr-records__card', { hasText: 'Data Analyst, Harbor Health' });
+  await interview.filter({ hasText: 'with Dana Reyes, Sam Okafor' }).filter({ hasText: '1 question asked' }).waitFor();
+  assert.equal(await interview.getByRole('link', { name: 'Join' }).getAttribute('href'), 'https://meet.example.com/abc');
+  assert.equal(await interview.getByRole('link', { name: 'Join' }).getAttribute('rel'), 'noopener noreferrer');
+  await interview.getByRole('button', { name: 'It’s done' }).click();
+  await interview.getByRole('button', { name: 'Thank-you sent' }).click();
+  await interview.filter({ hasText: /thank-you sent/i }).waitFor();
+  const people = await lib('people.names');
+  assert.deepEqual(people.map((/** @type {any} */ p) => p.name).sort(), ['Dana Reyes', 'Sam Okafor']);
+  const [iv] = await lib('jobs.interviews');
+  assert.equal(iv.Status, 'Completed');
+
+  // A reference (kept in Network since Round 2): a new person with an email, given for the application.
+  const goTo = (/** @type {string} */ path) => page.evaluate((to) => { history.pushState(null, '', to); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  await goTo('/network/references');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a reference' }).click();
+  form = page.getByRole('dialog', { name: 'Add a reference' });
+  await form.getByLabel('Name', { exact: true }).fill('Jordan Lee');
+  await form.getByLabel('How you know them').selectOption('Manager');
+  await form.getByLabel('Email', { exact: true }).fill('Jordan@Example.com');
+  await form.getByRole('button', { name: 'Add a reference' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Jordan Lee' }).filter({ hasText: 'jordan@example.com' }).waitFor();
+  await goTo('/jobs/applications');
+  await analyst.getByRole('button', { name: 'Change', exact: true }).click();
+  form = page.getByRole('dialog', { name: /^Change/ });
+  await form.getByLabel('Jordan Lee').check();
+  await form.getByRole('button', { name: 'Save' }).click();
+  await analyst.filter({ hasText: 'references: Jordan Lee' }).waitFor();
+
+  // Openings: a link that isn't a board, then Acme's board; track a job, and it's an application.
+  await page.locator('.fr-modtabs a', { hasText: 'Openings' }).click();
   await page.waitForSelector('.fr-empty:has-text("Follow a company to see its open jobs")');
-  // Links that aren't a board, and a board that isn't there, say so.
+  // Remote job boards: one search on five boards, the same job once, open to people in the USA, a board down; Track one.
+  const remote = page.getByRole('region', { name: 'Remote job boards' });
+  await remote.getByLabel('Search remote jobs for').fill('analyst');
+  await remote.getByLabel('Open to people in').fill('USA');
+  await remote.getByRole('button', { name: 'Search' }).click();
+  await remote.getByText('2 of 3 remote jobs for “analyst” are open to people in USA, newest first.').waitFor();
+  await remote.getByText('Didn’t answer just now: Jobicy.').waitFor();
+  const northwind = remote.locator('.fr-jobs__job', { hasText: 'Data Analyst' });
+  assert.equal(await northwind.count(), 1, 'the job on Remotive and Remote OK is shown once');
+  assert.equal(await northwind.getByRole('link', { name: 'via Remote OK' }).getAttribute('href'), 'https://remoteok.com');
+  assert.equal(await remote.locator('.fr-jobs__job', { hasText: 'Senior Analyst' }).count(), 0, 'open only in Europe');
+  assert.deepEqual(await axeFinds(page, 'Jobs, remote job boards'), []);
+  await northwind.getByRole('button', { name: 'Track Data Analyst' }).click();
+  await northwind.getByRole('link', { name: 'Saved' }).waitFor();
+  const remoteApp = (await lib('jobs.applications')).find((/** @type {any} */ a) => a.OrgName === 'Northwind');
+  assert.deepEqual([remoteApp.JobTitle, remoteApp.Location, remoteApp.WorkArrangement, remoteApp.Source, remoteApp.JobURL], ['Data Analyst', 'Remote (Worldwide)', 'Remote', 'Job Board', 'https://remoteok.com/remote-jobs/o1']);
   await page.fill('#jobs-link', 'https://example.com/careers');
   await page.getByRole('button', { name: 'Follow', exact: true }).click();
   await page.waitForSelector('.fr-wx__note:has-text("isn’t a Greenhouse, Lever, Ashby, SmartRecruiters or Workable jobs page")');
-  await page.fill('#jobs-link', 'https://job-boards.greenhouse.io/nobody');
-  await page.getByRole('button', { name: 'Follow', exact: true }).click();
-  await page.waitForSelector('.fr-wx__note:has-text("doesn’t exist")');
   await page.fill('#jobs-link', 'https://job-boards.greenhouse.io/acme/jobs/2');
   await page.getByRole('button', { name: 'Follow', exact: true }).click();
   await page.waitForSelector('.fr-jobs__job:has-text("Senior Engineer")');
-  const boards = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.boards'));
-  assert.deepEqual(boards.map((/** @type {any} */ b) => [b.company, b.ats, b.org]), [['Acme Rockets', 'greenhouse', 'acme']]);
-  assert.equal(await page.locator('.fr-jobs__list > li').count(), 3);
-  // Search: words, a place (remote jobs count), remote only, posted within.
+  assert.equal(await page.locator('.fr-jobs__list--boards > li').count(), 3);
   await page.getByLabel('Job title or words').fill('engineer');
-  await page.waitForSelector('.fr-hint:has-text("2 of 3 open jobs")');
-  await page.getByLabel('Where').fill('austin');
   await page.waitForSelector('.fr-hint:has-text("2 of 3 open jobs")');
   await page.getByLabel('Remote only').check();
-  await page.waitForSelector('.fr-hint:has-text("0 of 3 open jobs")');
-  await page.getByLabel('Where').fill('');
   await page.waitForSelector('.fr-hint:has-text("1 of 3 open jobs")');
   await page.getByLabel('Remote only').uncheck();
-  await page.getByLabel('Job title or words').fill('');
-  await page.getByLabel('Posted').selectOption('7');
-  await page.waitForSelector('.fr-hint:has-text("2 of 3 open jobs")');
   assert.equal(await page.locator('.fr-jobs__title a[target="_blank"]').first().getAttribute('rel'), 'noopener noreferrer');
-  // Watch a search: the jobs there now are already seen; a new one is told once, and kept on it.
-  await page.getByLabel('Posted').selectOption('0');
-  await page.getByLabel('Job title or words').fill('engineer');
-  await page.waitForSelector('.fr-hint:has-text("2 of 3 open jobs")');
   await page.getByRole('button', { name: 'Tell me about new jobs like these' }).click();
-  await page.waitForSelector('.fr-jobs__watch:has-text("You’ll hear about new jobs like these.")');
+  await page.waitForSelector('.fr-toast:has-text("Seymour will tell you about new jobs for “engineer”")');
+  await page.getByRole('button', { name: 'Track Senior Engineer' }).click();
+  await page.waitForSelector('.fr-jobs__job:has-text("Senior Engineer") a.fr-chip:has-text("Saved")');
+  await page.locator('.fr-modtabs a', { hasText: 'Applications' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Senior Engineer, Acme Rockets' }).filter({ hasText: '$150K – $180K' }).waitFor();
+  // Its place matched with Find, so the Places page can show it.
+  await page.locator('.fr-records__card', { hasText: 'Senior Engineer, Acme Rockets' }).getByRole('button', { name: 'Change', exact: true }).click();
+  form = page.getByRole('dialog', { name: /^Change/ });
+  await form.getByLabel('Location', { exact: true }).fill('Asheville');
+  await form.getByRole('button', { name: 'Find' }).click();
+  await form.getByRole('group', { name: 'Places that match' }).getByRole('button', { name: 'Asheville, North Carolina, US' }).click();
+  await form.getByRole('button', { name: 'Matched' }).waitFor();
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Senior Engineer, Acme Rockets (Asheville, North Carolina, US)' }).waitFor();
+  assert.equal((await lib('jobs.applications')).find((/** @type {any} */ a) => a.JobTitle === 'Senior Engineer').PlaceKey, 'locality:gn4453066');
+
+  // Searches: the watched search, and any search on the big job sites, in new tabs.
+  await page.locator('.fr-modtabs a', { hasText: 'Searches' }).click();
   await page.waitForSelector('.fr-jobs__searches li:has-text("engineer"):has-text("Nothing new yet")');
-  await page.evaluate(() => /** @type {any} */ (window).seymour.checkJobSearches());
-  await page.waitForSelector('.fr-jobs__searches li:has-text("Nothing new yet")');
   site.moreJobs = true;
   await page.evaluate(() => /** @type {any} */ (window).seymour.checkJobSearches());
   await page.waitForSelector('.fr-jobs__searches li:has-text("1 new since you saved it")');
-  await page.waitForSelector('.fr-jobs__hits a[target="_blank"]:has-text("Staff Engineer")');
-  await page.evaluate(() => /** @type {any} */ (window).seymour.checkJobSearches());
-  const [search] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.searches'));
-  assert.equal(JSON.parse(search.hits).length, 1, 'told once');
-  assert.deepEqual(JSON.parse(search.query), { q: 'engineer', where: '', remote: false, board: null });
   site.moreJobs = false;
-  await page.getByLabel('Job title or words').fill('');
-  // Track one: it shows its stage there, and in My applications.
-  await page.getByRole('button', { name: 'Track Senior Engineer' }).click();
-  await page.waitForSelector('.fr-jobs__job:has-text("Senior Engineer") a.fr-chip:has-text("Saved")');
-  await page.locator('.fr-chips a', { hasText: 'My applications' }).click();
-  await page.waitForSelector('.fr-jobs__mine:has-text("Senior Engineer")');
-  await page.getByLabel('Where “Senior Engineer” stands').selectOption('Applied');
-  await page.waitForSelector('.fr-jobs__mine .fr-setrow__help:has-text("applied")');
-  await page.getByLabel('Where “Senior Engineer” stands').selectOption('Interviewing');
-  await page.locator('.fr-jobs__mine summary').click();
-  await page.locator('.fr-jobs__mine').getByLabel('Next step', { exact: true }).fill('Phone screen');
-  await page.locator('.fr-jobs__mine').getByLabel('On', { exact: true }).fill('2030-01-05');
-  await page.locator('.fr-jobs__mine').getByLabel('Notes').fill('Ask about the team');
-  await page.locator('.fr-jobs__mine').getByRole('button', { name: 'Save', exact: true }).click();
-  await page.waitForSelector('.fr-jobs__next:has-text("Phone screen")');
-  await page.waitForSelector('.fr-jobs__history li:has-text("Interviewing")');
-  let [job] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.tracked'));
-  assert.equal(job.stage, 'Interviewing');
-  assert.ok(job.appliedAt, 'the day you applied is kept');
-  assert.deepEqual(JSON.parse(job.statuses).map((/** @type {any} */ h) => h.stage), ['Saved', 'Applied', 'Interviewing']);
-  assert.equal(job.notes, 'Ask about the team');
-  assert.equal(job.boardJob, 'greenhouse:acme:2');
-  // Add one found elsewhere, already applied.
-  await page.getByRole('button', { name: 'Add a job' }).click();
-  await page.getByLabel('Job title').fill('Data Analyst');
-  await page.getByLabel('Company', { exact: true }).fill('Harbor Health');
-  await page.getByLabel('Where it stands').selectOption('Applied');
-  await page.getByRole('button', { name: 'Add job' }).click();
-  await page.waitForSelector('.fr-jobs__mine:has-text("Data Analyst")');
-  assert.equal((await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.tracked'))).length, 2);
-  // Export.
-  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export as spreadsheet (CSV)' }).click()]);
-  assert.match(file.suggestedFilename(), /^seymour-jobs-\d{4}-\d{2}-\d{2}\.csv$/);
-  // Stop following: tracked jobs stay.
-  await page.locator('.fr-chips a', { hasText: 'Find jobs' }).click();
-  await page.getByRole('button', { name: 'Companies' }).click();
-  await page.getByRole('button', { name: 'Stop following' }).click();
-  await page.getByRole('button', { name: /^Stop following Acme Rockets/ }).click();
-  await page.waitForSelector('.fr-empty:has-text("Follow a company to see its open jobs")');
-  assert.equal((await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.tracked'))).length, 2);
-  assert.deepEqual(errors.filter((e) => !/^Failed to load resource.*404/.test(e)), [], 'only the board that isn’t there');
+  const sites = page.getByRole('search', { name: 'Search the job sites' });
+  await sites.getByLabel('Job title or words').fill('data analyst');
+  await sites.getByLabel('Where').fill('Tampa, FL');
+  const indeed = sites.getByRole('link', { name: 'Indeed' });
+  assert.equal(await indeed.getAttribute('href'), 'https://www.indeed.com/jobs?q=data%20analyst&l=Tampa%2C%20FL');
+  assert.equal(await indeed.getAttribute('rel'), 'noopener noreferrer');
+  assert.ok(await sites.locator('a[target="_blank"]').count() >= 15, 'every job site');
+
+  // Rows pasted from a spreadsheet: columns matched by name, one row with no title skipped; Undo takes them out.
+  await page.locator('.fr-modtabs a', { hasText: 'Applications' }).click();
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  form = page.getByRole('dialog', { name: 'Import into Applications' });
+  await form.getByLabel('Or paste rows').fill('Job Title\tCompany\tDate Applied\tJob Compensation\tStatus\nSupport Engineer\tBrightline\t3/5/2026\t$25 - $30 an hour\tApplied\nQA Tester\tHarbor Health\t2026-04-01\t\tInterviewing\n\tNobody\t2026-04-02\t\tApplied');
+  await form.getByRole('button', { name: 'Read these rows' }).click();
+  await form.getByText('2 rows are ready to add.').waitFor();
+  await form.getByText('1 row will be skipped. See why').waitFor();
+  await form.getByRole('button', { name: 'Add 2 rows' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added 2 rows to Applications.")');
+  const support = page.locator('.fr-records__card', { hasText: 'Support Engineer, Brightline' });
+  await support.filter({ hasText: '$25–$30 an hour' }).filter({ hasText: 'applied Mar 5, 2026' }).waitFor();
+  const orgs = await lib('career.orgs');
+  assert.deepEqual(orgs.map((/** @type {any} */ o) => o.name).sort(), ['Acme Rockets', 'Brightline', 'Harbor Health', 'Northwind'], 'Harbor Health once');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('jobs.applications').then((r) => r.length === 2));
+  assert.equal(await support.count(), 0);
+  // Export: a spreadsheet of what's shown.
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export', exact: true }).click()]);
+  assert.match(file.suggestedFilename(), /^seymour-jobs-applications-\d{4}-\d{2}-\d{2}\.csv$/);
+  const csv = readFileSync(/** @type {string} */ (await file.path()), 'utf8');
+  assert.match(csv, /Data Analyst/);
+  assert.deepEqual(await axeFinds(page, 'Jobs'), []);
+  assert.deepEqual(errors.filter((e) => !/status of (404|502)/.test(e)), [], 'a board that is down (Jobicy, 502) and a board that is not one (404) are said on the page');
 });
 
 test('Products (December 11): off until turned on; Amazon refused, a page without a price says so; a product tracked with its price, a target set, and a drop under it found by Check now', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/products');
-  await page.waitForSelector('.fr-empty:has-text("Products is switched off")');
-  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  // Every module is on from the start (December 16).
   await page.waitForSelector('.fr-panel a[data-section="products"]');
   await page.waitForSelector('.fr-empty:has-text("Track a price")');
   const origin = new URL(page.url()).origin;
@@ -3507,9 +3931,2550 @@ test('Products (December 11): off until turned on; Amazon refused, a page withou
   assert.deepEqual([p.price, p.lowest, p.target, JSON.parse(p.prices).map((/** @type {any} */ h) => h.price)], [44, 44, 45, [49.99, 44]]);
   assert.ok(p.toldAt, 'told once');
   assert.equal(await page.locator('.fr-products__chart').count(), 1);
-  await page.getByRole('button', { name: 'Remove', exact: true }).click();
-  await page.getByRole('button', { name: 'Stop tracking Copper Kettle?' }).click();
+  // Bought it, with Undo; then it's a purchase, with what waiting saved.
+  await page.getByRole('button', { name: 'Bought it' }).click();
+  await page.locator('.fr-toast', { hasText: 'Bought Copper Kettle' }).getByRole('button', { name: 'Undo' }).click();
+  await page.waitForSelector('.fr-products__item:has-text("Copper Kettle")');
+  await page.getByRole('button', { name: 'Bought it' }).click();
   await page.waitForSelector('.fr-empty:has-text("Track a price")');
+  await page.locator('.fr-modtabs a', { hasText: 'Purchases' }).click();
+  await page.waitForURL(/\/products\/purchases$/);
+  const kettle = page.locator('.fr-records__card', { hasText: 'Copper Kettle' });
+  await kettle.waitFor();
+  assert.match(await kettle.innerText(), /Saved \$5\.99[\s\S]*From prices you watched · Bought [^·]+ · \$44\.00/, await kettle.innerText());
+  await page.locator('.fr-stat', { hasText: 'Saved by waiting' }).filter({ hasText: '$5.99' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('recalls.things').then((/** @type {any[]} */ r) => r.map((x) => x.name))).then((x) => x.join()), 'Copper Kettle', 'Recalls checks it');
+  // Wishlist: a Wishlist list's items and a gift idea; Watch price opens Add with its link.
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'Lists', k: 'list:wishes', v: { Name: 'Wishes', ListType: 'Wishlist', CreatedAt: now } },
+    { o: 'put', t: 'ListItems', k: 'list:wishes:1', v: { ListID: 'list:wishes', Text: 'Wool socks', SortOrder: 1, CreatedAt: now } },
+    { o: 'put', t: 'GiftIdeas', k: 'idea:lamp', v: { Name: 'Reading lamp', URL: `${origin}/__product?lamp`, EstimatedPrice: 60, Status: 'Idea', CreatedAt: now + 1 } },
+  ]);
+  await page.locator('.fr-modtabs a', { hasText: 'Wishlist' }).click();
+  await page.waitForURL(/\/products\/wishlist$/);
+  await page.locator('.fr-records__card', { hasText: 'Wool socks' }).filter({ hasText: 'On Wishes' }).waitFor();
+  const lamp = page.locator('.fr-records__card', { hasText: 'Reading lamp' }).filter({ hasText: 'Gift idea' }).filter({ hasText: 'About $60.00' });
+  await lamp.getByRole('button', { name: 'Watch price' }).click();
+  await page.waitForURL(/\/products$/);
+  assert.equal(await page.inputValue('#products-link'), `${origin}/__product?lamp`);
+  assert.deepEqual(errors, []);
+});
+
+test('Documents (December 15): off until turned on; a passport added with only its last four kept, listed under Renew soon, renewed with a new date; a record with no expiry on its own tab; removed', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/documents');
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="documents"]');
+  await page.waitForSelector('.fr-empty:has-text("No IDs yet")');
+  const soon = new Date(Date.now() + 40 * 86_400_000).toISOString().slice(0, 10);
+  await page.getByRole('button', { name: 'Add a document' }).click();
+  await page.getByLabel('What it is').selectOption('Passport');
+  await page.getByLabel('Issued by').selectOption('country:US');
+  await page.getByLabel('Expires (leave empty if it doesn’t)').fill(soon);
+  await page.getByLabel('Last four characters of the number (optional)').fill('A12345678');
+  await page.getByLabel('Where the paper is kept (optional)').fill('Fire safe');
+  // commons' renewal rule for a U.S. passport fills in the official page and its processing time
+  await page.waitForSelector('.fr-docs__rule:has-text("Last confirmed")');
+  assert.equal(await page.getByLabel('Official renewal page (optional)').inputValue(), 'https://travel.state.gov/content/travel/en/passports/have-passport/renew.html');
+  assert.equal(await page.getByLabel('Start renewing this many days before').inputValue(), '56');
+  await page.getByRole('dialog').getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added Passport.")');
+  await page.waitForSelector('.fr-docs__row:has-text("Ends in …5678")');
+  await page.waitForSelector('.fr-docs__row:has-text("United States")');
+  await page.waitForSelector('.fr-docs__soon:has-text("Renew soon: Passport")');
+  const [d] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('documents.list'));
+  assert.deepEqual([d.last, d.place, d.expires, d.category, d.lead, d.ruleId], ['5678', 'country:US', soon, 'ID', 56, 1]);
+  await page.locator('.fr-docs__row summary', { hasText: 'About renewing' }).click();
+  assert.equal(await page.locator('.fr-docs__row a', { hasText: 'the issuer’s page' }).getAttribute('target'), '_blank');
+  assert.ok(!JSON.stringify(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('documents.list'))).includes('A1234'), 'the whole number is never kept');
+  const later = new Date(Date.now() + 3650 * 86_400_000).toISOString().slice(0, 10);
+  await page.locator('.fr-docs__row').getByRole('button', { name: 'Renewed' }).click();
+  await page.getByLabel('New expiry date').fill(later);
+  await page.locator('.fr-docs__row').getByRole('button', { name: 'Save' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Passport now expires")');
+  await page.waitForSelector('.fr-docs__soon', { state: 'detached' });
+  await page.getByRole('button', { name: 'Add a document' }).click();
+  await page.getByLabel('What it is').selectOption('Trusted Traveler');
+  assert.equal(await page.getByRole('dialog').locator('.fr-docs__rule').count(), 0, 'no rule until a program is chosen');
+  await page.getByLabel('Program').selectOption('Global Entry');
+  await page.getByRole('dialog').locator('.fr-docs__rule', { hasText: 'Can be renewed online' }).waitFor();
+  assert.equal(await page.getByLabel('Start renewing this many days before').inputValue(), '365');
+  await page.getByRole('dialog').getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-docs__row:has-text("Global Entry")');
+  await page.locator('.fr-modtabs a', { hasText: 'Records' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No records yet")');
+  await page.getByRole('button', { name: 'Add a document' }).click();
+  await page.getByLabel('What it is').selectOption('Birth Certificate');
+  await page.getByLabel('Issued by').selectOption('state:US-FL');
+  await page.getByRole('dialog').getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-docs__row:has-text("Birth certificate")');
+  await page.waitForSelector('.fr-docs__row:has-text("Doesn’t expire")');
+  await page.waitForSelector('.fr-docs__row:has-text("Florida")');
+  assert.equal(new URL(page.url()).pathname, '/documents/records');
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await page.getByRole('button', { name: 'Remove it' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No records yet")');
+  assert.deepEqual(errors, []);
+});
+
+test('Lists (December 15): off until turned on; a checklist made with items, checked, reordered, an item added and removed with Undo, copied unchecked to reuse, and the list removed to the Trash with Undo', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/lists');
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="lists"]');
+  await page.waitForSelector('.fr-empty:has-text("No lists yet")');
+  await page.getByRole('button', { name: 'Add a list' }).first().click();
+  const form = page.getByRole('dialog', { name: 'Add a list' });
+  await form.getByLabel('List name').fill('Asheville packing');
+  await form.getByLabel('Kind').selectOption('Checklist');
+  await form.getByLabel('Items (optional)').fill('Warm jacket\nHiking boots\n\nGloves');
+  await form.getByRole('button', { name: 'Make it' }).click();
+  await page.waitForSelector('#fr-list-name:has-text("Asheville packing")');
+  assert.match(new URL(page.url()).pathname, /^\/lists\/.+/);
+  await page.getByRole('checkbox', { name: 'Warm jacket' }).check();
+  await page.waitForSelector('.fr-lists__open .fr-lists__meta:has-text("1 of 3 done")');
+  await page.getByRole('button', { name: 'Move Gloves up' }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.fr-lists__item')].map((x) => x.textContent?.trim()).join('|') === 'Warm jacket|Gloves|Hiking boots');
+  await page.getByLabel('Add an item').fill('Board game');
+  await page.getByLabel('Add an item').press('Enter');
+  await page.waitForSelector('.fr-lists__item:has-text("Board game")');
+  await page.getByRole('button', { name: 'Remove Board game' }).click();
+  await page.waitForSelector('.fr-lists__item:has-text("Board game")', { state: 'detached' });
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForSelector('.fr-lists__item:has-text("Board game")');
+  await page.getByRole('button', { name: 'Copy to reuse' }).click();
+  await page.waitForSelector('#fr-list-name:has-text("Asheville packing (copy)")');
+  await page.waitForSelector('.fr-lists__open .fr-lists__meta:has-text("0 of 4 done")');
+  const all = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('lists.all'));
+  assert.deepEqual(all.map((/** @type {any} */ l) => [l.name, l.n, l.done]).sort((/** @type {any} */ a, /** @type {any} */ b) => a[0].localeCompare(b[0])), [['Asheville packing', 4, 1], ['Asheville packing (copy)', 4, 0]]);
+  await page.getByRole('button', { name: 'Remove list' }).click();
+  await page.getByRole('button', { name: 'Remove it' }).click();
+  await page.waitForSelector('.fr-lists__pick:has-text("(copy)")', { state: 'detached' });
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForSelector('.fr-lists__pick:has-text("(copy)")');
+  assert.deepEqual(errors, []);
+});
+
+test('Résumé (December 16): jobs as "Job title, Organization (Location)", a bullet at a job, a skill in a category, a certification kept to its last four, titles; a résumé with everything, printed and copied as text; a cover letter; a LinkedIn export brought in and undone', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/resume', { bypassCSP: true }); // bypassed only so axe can run
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="resume"]');
+  await page.waitForSelector('.fr-empty:has-text("No jobs yet")');
+  const add = async (/** @type {string} */ title, /** @type {string} */ org, /** @type {string} */ where, /** @type {string} */ start, /** @type {string} */ end) => {
+    await page.getByRole('button', { name: 'Add a job' }).first().click();
+    const form = page.getByRole('dialog', { name: 'Add a job' });
+    await form.getByLabel('Job title').fill(title);
+    await form.getByLabel('Organization', { exact: true }).fill(org);
+    if (where === 'Remote') await form.getByLabel('Where you worked').selectOption('Remote');
+    else await form.getByLabel('Location', { exact: true }).fill(where);
+    await form.getByLabel('Started').fill(start);
+    if (end) await form.getByLabel(/^Ended/).fill(end);
+    await form.getByRole('button', { name: 'Add a job' }).click();
+  };
+  await add('Support Engineer', 'Brightline', 'Tampa, FL', '2022-03', '');
+  const support = page.locator('.fr-records__card', { hasText: 'Support Engineer, Brightline (Tampa, FL)' });
+  await support.filter({ hasText: 'Now' }).waitFor();
+  await add('Help Desk Analyst', 'Brightline', 'Remote', '2017-01', '2019-05');
+  await page.locator('.fr-records__card', { hasText: 'Help Desk Analyst, Brightline (Remote)' }).waitFor();
+  assert.equal((await lib('career.orgs')).length, 1, 'one Brightline');
+  // A bullet at a job, from the job's card.
+  await support.getByRole('button', { name: 'Add a bullet' }).click();
+  let form = page.getByRole('dialog', { name: 'Add an achievement' });
+  await form.getByLabel('What you did').fill('Kept 40 clinics online');
+  await form.getByRole('button', { name: 'Add an achievement' }).click();
+  await page.getByText('Added Kept 40 clinics online.').waitFor();
+  // A skill in a category.
+  await page.locator('.fr-modtabs a', { hasText: 'Skills' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a skill' }).click();
+  form = page.getByRole('dialog', { name: 'Add a skill' });
+  await form.getByLabel('Skill', { exact: true }).fill('SQL');
+  await form.getByLabel(/^Category/).fill('Data');
+  await form.getByLabel('Level').selectOption('Advanced');
+  await form.getByRole('button', { name: 'Add a skill' }).click();
+  await page.locator('.fr-records__card', { hasText: 'SQL' }).filter({ hasText: 'Data' }).waitFor();
+  // A certification: its full credential ID is never kept, only the last four.
+  await page.locator('.fr-modtabs a', { hasText: 'Certifications' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a certification' }).click();
+  form = page.getByRole('dialog', { name: 'Add a certification' });
+  await form.getByLabel('Certification', { exact: true }).fill('CompTIA A+');
+  await form.getByLabel(/^Issued by/).fill('CompTIA');
+  await form.getByLabel('Expires').fill(await page.evaluate(() => { const d = new Date(Date.now() + 60 * 86_400_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }));
+  await form.getByLabel(/^Credential ID/).fill('COMP001234567');
+  await form.getByRole('button', { name: 'Add a certification' }).click();
+  const cert = page.locator('.fr-records__card', { hasText: 'CompTIA A+' });
+  await cert.filter({ hasText: 'ID ending 4567' }).filter({ hasText: /Renew by/ }).waitFor();
+  const [c] = await lib('resume.certs');
+  assert.equal(c.CredentialID, '4567');
+  // Titles, from Experience.
+  await page.locator('.fr-modtabs a', { hasText: 'Titles' }).click();
+  await page.getByText('Help Desk Analyst').waitFor();
+  // A résumé with everything on it: printed, its contact kept, copied as text.
+  await page.locator('.fr-modtabs a', { hasText: 'Résumés' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a résumé' }).click();
+  form = page.getByRole('dialog', { name: 'Add a résumé' });
+  await form.getByLabel(/^Name/).fill('IT support');
+  assert.equal(await form.getByLabel(/^Start with everything on it/).isChecked(), true);
+  await form.getByRole('button', { name: 'Add a résumé' }).click();
+  const resume = page.locator('.fr-records__card', { hasText: 'IT support' });
+  await resume.filter({ hasText: '2 jobs, 1 achievement, 1 skill, 1 certification' }).filter({ hasText: 'Default' }).waitFor();
+  await resume.getByRole('link', { name: 'Open to print' }).click();
+  await page.waitForURL(/\/resume\/print\//);
+  await page.getByRole('heading', { name: 'Your name' }).waitFor();
+  await page.getByRole('button', { name: 'Your name and contact' }).click();
+  await page.getByLabel('Name', { exact: true }).fill('Alex Rivera');
+  await page.getByLabel('City and state').fill('Tampa, FL');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('heading', { name: 'Alex Rivera' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Résumé to print'), []);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Copy as text' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Copied your résumé")');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(text, /^Alex Rivera\nTampa, FL\n\nEXPERIENCE\n\nSupport Engineer, Brightline \(Tampa, FL\)\nMar 2022 to now\n• Kept 40 clinics online\n\nHelp Desk Analyst, Brightline \(Remote\)\nJan 2017 to May 2019\n/);
+  assert.match(text, /CERTIFICATIONS\nCompTIA A\+, CompTIA/);
+  assert.match(text, /SKILLS\nData: SQL\n$/);
+  // A cover letter, copied.
+  await page.goto(new URL('/resume/letters', page.url()).href);
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a cover letter' }).click();
+  form = page.getByRole('dialog', { name: 'Add a cover letter' });
+  await form.getByLabel('Name', { exact: true }).fill('Support roles');
+  await form.getByLabel(/^Letter/).fill('Dear hiring manager, I would love to be your {title} at {org}.');
+  await form.getByRole('button', { name: 'Add a cover letter' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Support roles' }).getByRole('button', { name: 'Copy' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Copied the letter.")');
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /your \{title\} at \{org\}/);
+  // LinkedIn's export: a job already here is skipped, a new one, a skill and a certification come in; Undo takes them out.
+  await page.locator('.fr-modtabs a', { hasText: 'Experience' }).click();
+  await page.getByRole('button', { name: 'Bring in LinkedIn' }).click();
+  form = page.getByRole('dialog', { name: 'Bring in your LinkedIn data' });
+  const zip = zipOf({
+    'Basic_LinkedInDataExport_12-16-2026/Positions.csv': 'Company Name,Title,Description,Location,Started On,Finished On\nBrightline,Support Engineer,,"Tampa, FL",Mar 2022,\nCoastal Clinic,IT Intern,Imaged laptops,"Sarasota, FL",Jun 2016,Dec 2016\n',
+    'Basic_LinkedInDataExport_12-16-2026/Skills.csv': 'Name\nSQL\nPowerShell\n',
+    'Basic_LinkedInDataExport_12-16-2026/Certifications.csv': 'Name,Url,Authority,Started On,Finished On,License Number\nNetwork+,https://verify.example/n,CompTIA,Jan 2024,,NP0009876\n',
+  });
+  await form.locator('input[type=file]').setInputFiles({ name: 'export.zip', mimeType: 'application/zip', buffer: Buffer.from(zip) });
+  await form.getByText('(1 here already)').first().waitFor();
+  await form.getByRole('button', { name: 'Add 3' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Brought in 3 entries from LinkedIn.")');
+  await page.locator('.fr-records__card', { hasText: 'IT Intern, Coastal Clinic (Sarasota, FL)' }).filter({ hasText: 'Imaged laptops' }).waitFor();
+  const certs = await lib('resume.certs');
+  assert.deepEqual(certs.map((/** @type {any} */ x) => [x.CertName, x.CredentialID]).sort(), [['CompTIA A+', '4567'], ['Network+', '9876']]);
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('resume.jobs').then((r) => r.length === 2));
+  assert.equal((await lib('resume.certs')).length, 1);
+  assert.deepEqual(await axeFinds(page, 'Résumé'), []);
+  assert.deepEqual(errors, []);
+});
+
+test('Schools (December 16): a school with its degree, a major from the U.S. list, GPA and honors, as "School (Location)"; one in progress; a minor added; news and events from its site; rows pasted in; on a résumé printed as "Bachelor\'s in Computer Science"', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/schools');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="schools"]');
+  await page.waitForSelector('.fr-empty:has-text("No schools yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a school' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a school' });
+  await form.getByLabel('School', { exact: true }).fill('University of South Florida');
+  await form.getByLabel('Degree, diploma or certificate').selectOption("Bachelor's");
+  // The major is picked from the CIP list as you type.
+  await form.getByLabel(/^Major/).fill('computer sci');
+  await page.waitForFunction(() => [...document.querySelectorAll('dialog[open] datalist option')].some((o) => /** @type {HTMLOptionElement} */ (o).value === 'Computer Science (11.0701)'));
+  await form.getByLabel(/^Major/).fill('Computer Science (11.0701)');
+  await form.getByLabel('Location', { exact: true }).fill('Tampa, FL');
+  await form.getByLabel('Started').fill('2013-08');
+  await form.getByLabel(/^Finished/).fill('2017-05');
+  await form.getByLabel('GPA', { exact: true }).fill('3.62');
+  await form.getByLabel(/^Honors/).fill('Cum laude');
+  await form.getByLabel('School website').fill('www.usf.example');
+  await form.getByRole('button', { name: 'Add a school' }).click();
+  const usf = page.locator('.fr-records__card', { hasText: 'University of South Florida (Tampa, FL)' });
+  await usf.filter({ hasText: 'Bachelor’s degree in Computer Science' }).filter({ hasText: 'Aug 2013 to May 2017' }).filter({ hasText: 'GPA 3.62 of 4' }).filter({ hasText: 'Cum laude' }).waitFor();
+  const [subject] = await lib('education.subjects');
+  assert.deepEqual([subject.key, subject.code, subject.name], ['subject:11.0701', '11.0701', 'Computer Science']);
+  // One still in progress, online, with when you expect to finish.
+  await page.getByRole('button', { name: 'Add a school' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a school' });
+  await form.getByLabel('School', { exact: true }).fill('Western Governors University');
+  await form.getByLabel('Degree, diploma or certificate').selectOption("Master's");
+  await form.getByLabel('How you attend').selectOption('Remote');
+  await form.getByLabel('Started').fill('2025-01');
+  await form.getByLabel('Expected to finish').fill('2027-06');
+  await form.getByRole('button', { name: 'Add a school' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Western Governors University' }).filter({ hasText: 'Studying' }).filter({ hasText: 'expected Jun 2027' }).waitFor();
+  await page.locator('.fr-records__chips button', { hasText: 'Studying now' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-records__card').length === 1);
+  await page.locator('.fr-records__chips button', { hasText: 'All' }).click();
+  // A minor added later; the major stays the same subject.
+  await usf.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change this school' });
+  assert.equal(await form.getByLabel(/^Major/).inputValue(), 'Computer Science (11.0701)');
+  await form.getByLabel('Minor').fill('Mathematics');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await usf.filter({ hasText: 'minor in Mathematics' }).waitFor();
+  assert.deepEqual((await lib('education.subjects')).map((/** @type {any} */ s) => s.key).sort(), ['subject:11.0701', 'subject:27.0101'], 'Mathematics is a CIP subject too');
+  // News and Events: what the feeds you follow on a school's own site bring.
+  await page.locator('.fr-modtabs a', { hasText: 'News' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No school news yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Follow University of South Florida' }).waitFor();
+  const change = (/** @type {any} */ c) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.change(x), c);
+  const usfNews = await store.followSource({ section: 'Articles', kind: 'Site', name: 'USF News', address: 'https://www.usf.example/news/feed', format: 'RSS', now: NOW });
+  const usfCal = await store.followSource({ section: 'Events', kind: 'Calendar', name: 'USF Events', address: 'https://events.usf.example/calendar.ics', format: 'iCal', now: NOW });
+  const elsewhere = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Not a school', address: 'https://notusf.example/feed', format: 'RSS', now: NOW });
+  const story = await store.storeFetched({ key: usfNews.key, section: 'Articles' }, { externalId: 'n1', title: 'A new cybersecurity lab opens', publishedAt: Date.now() - 3_600_000 }, NOW);
+  const other = await store.storeFetched({ key: elsewhere.key, section: 'Articles' }, { externalId: 'x1', title: 'Someone else’s news', publishedAt: Date.now() - 3_600_000 }, NOW);
+  const mixer = await store.storeFetched({ key: usfCal.key, section: 'Events' }, { externalId: 'v1', title: 'Alumni tech mixer', publishedAt: Date.now(), details: { StartsAt: Date.now() + 3 * 86_400_000 } }, NOW);
+  await change([...usfNews.changes, ...usfCal.changes, ...elsewhere.changes, story.change, other.change, mixer.change]);
+  await page.locator('.fr-records__card', { hasText: 'A new cybersecurity lab opens' }).filter({ hasText: 'University of South Florida · USF News' }).waitFor();
+  assert.equal(await page.locator('.fr-records__card', { hasText: 'Someone else’s news' }).count(), 0, 'only the school’s own site');
+  await page.locator('.fr-modtabs a', { hasText: 'Events' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Alumni tech mixer' }).filter({ hasText: 'USF Events' }).waitFor();
+  // Rows pasted from the spreadsheet you keep: its own column names matched.
+  await page.locator('.fr-modtabs a', { hasText: 'Schools' }).click();
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  form = page.getByRole('dialog', { name: 'Import into Schools' });
+  await form.getByLabel('Or paste rows').fill('School Name\tType\tGraduation Date\tGPA\nPasco-Hernando State College\tAssociate\t2012\t3.4');
+  await form.getByRole('button', { name: 'Read these rows' }).click();
+  await form.getByRole('button', { name: 'Add 1 row' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Pasco-Hernando State College' }).filter({ hasText: 'Associate degree' }).filter({ hasText: 'GPA 3.4 of 4' }).waitFor();
+  // On a résumé with everything: "Bachelor's in Computer Science".
+  await page.goto(new URL('/resume/resumes', page.url()).href);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a résumé' }).click();
+  form = page.getByRole('dialog', { name: 'Add a résumé' });
+  await form.getByLabel(/^Name/).fill('Everything');
+  await form.getByRole('button', { name: 'Add a résumé' }).click();
+  await page.getByRole('link', { name: 'Open to print' }).click();
+  await page.getByRole('button', { name: 'Copy as text' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Copied your résumé")');
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /EDUCATION\n\nMaster's, Western Governors University\nExpected Jun 2027\n\nBachelor's in Computer Science, University of South Florida \(Tampa, FL\)\nAug 2013 to May 2017\nCum laude/);
+  assert.deepEqual(errors, []);
+});
+
+test('Courses (December 16): a course with its subject, level, hours and cost, moved along with Undo and finished; a planned one started; an exam booked from a course, scored below passing and retaken; Find on the learning sites', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/courses');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="courses"]');
+  await page.waitForSelector('.fr-empty:has-text("No courses yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a course' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a course' });
+  await form.getByLabel('Course', { exact: true }).fill('Kubernetes basics');
+  await form.getByLabel(/^Offered by/).fill('Linux Foundation');
+  await form.getByLabel('Status').selectOption('In Progress');
+  await form.getByLabel('How far along, %').fill('40');
+  await form.getByLabel(/^Next step/).fill('Lesson 2: Pods');
+  await form.getByLabel(/^Subject/).fill('Computer Science (11.0701)');
+  await form.getByLabel('Level').selectOption('Beginner');
+  await form.getByLabel('Hours, about').fill('12');
+  await form.getByLabel(/^Cost/).fill('0');
+  await form.getByRole('button', { name: 'Add a course' }).click();
+  const kube = page.locator('.fr-records__card', { hasText: 'Kubernetes basics' });
+  await kube.filter({ hasText: 'Linux Foundation' }).filter({ hasText: 'Computer Science' }).filter({ hasText: 'Beginner' }).filter({ hasText: '12 hours' }).filter({ hasText: 'Free' }).filter({ hasText: 'Next: Lesson 2: Pods' }).waitFor();
+  await kube.getByText('40% done').waitFor();
+  await kube.getByRole('button', { name: 'Add 10%' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Kubernetes basics is 50% done.")');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('education.courses').then((r) => r[0]?.ProgressPercent === 40));
+  await kube.getByRole('button', { name: 'Finished' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Finished Kubernetes basics. Well done.")');
+  await page.locator('.fr-records__chips button', { hasText: 'Completed' }).click();
+  await kube.filter({ hasText: 'finished' }).waitFor();
+  // A planned course, started.
+  await page.getByRole('button', { name: 'Add a course' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a course' });
+  await form.getByLabel('Course', { exact: true }).fill('Linux command line basics');
+  await form.getByLabel(/^Offered by/).fill('Linux Foundation');
+  await form.getByRole('button', { name: 'Add a course' }).click();
+  await page.locator('.fr-records__chips button', { hasText: 'Planned' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Linux command line basics' }).getByRole('button', { name: 'Start' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Started Linux command line basics.")');
+  await page.locator('.fr-records__chips button', { hasText: 'In progress' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Linux command line basics' }).filter({ hasText: 'started' }).waitFor();
+  assert.equal((await lib('career.orgs')).length, 1, 'one Linux Foundation');
+  // An exam booked from a course, five days ahead, for a certification.
+  await page.locator('.fr-records__chips button', { hasText: 'Completed' }).click();
+  await kube.getByRole('button', { name: 'Book an exam' }).click();
+  form = page.getByRole('dialog', { name: 'Add an exam' });
+  await form.getByLabel('Exam', { exact: true }).fill('Certified Kubernetes Administrator');
+  await form.getByLabel(/^Exam code/).fill('CKA');
+  assert.equal(await form.getByLabel(/^Offered by/).inputValue(), 'Linux Foundation');
+  const at = await page.evaluate(() => { const d = new Date(Date.now() + 5 * 86_400_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T09:30`; });
+  await form.getByLabel('Date and time').fill(at);
+  await form.getByLabel('Passing score').fill('66');
+  await form.getByRole('button', { name: 'Add an exam' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added CKA: Certified Kubernetes Administrator.")');
+  await page.locator('.fr-modtabs a', { hasText: 'Exams' }).click();
+  const exam = page.locator('.fr-records__card', { hasText: 'CKA: Certified Kubernetes Administrator' });
+  await exam.filter({ hasText: "In 5 days" }).waitFor();
+  // A score below passing is "Didn't pass", whatever was picked; a retake is the same exam again.
+  await exam.getByRole('button', { name: 'Add my score' }).click();
+  form = page.getByRole('dialog', { name: 'Change this exam' });
+  await form.getByLabel('Your score').fill('60');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.locator('.fr-records__chips button', { hasText: 'All' }).click();
+  await exam.filter({ hasText: 'Didn’t pass' }).filter({ hasText: 'scored 60 (passing 66)' }).waitFor();
+  await exam.getByRole('button', { name: 'Book a retake' }).click();
+  form = page.getByRole('dialog', { name: 'Add an exam' });
+  assert.equal(await form.getByLabel(/^Exam code/).inputValue(), 'CKA');
+  await form.getByLabel('Date and time').fill(at.replace('T09:30', 'T13:00'));
+  await form.getByRole('button', { name: 'Add an exam' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-records__card').length === 2);
+  assert.equal((await lib('education.examNames')).length, 1, 'one exam, two sittings');
+  // Find: a search on each learning site, in a new tab.
+  await page.locator('.fr-modtabs a', { hasText: 'Find' }).click();
+  await page.getByLabel('What do you want to learn?').fill('python');
+  const khan = page.getByRole('link', { name: 'Khan Academy' });
+  assert.equal(await khan.getAttribute('href'), 'https://www.khanacademy.org/search?page_search_query=python');
+  assert.equal(await khan.getAttribute('target'), '_blank');
+  assert.equal(await khan.getAttribute('rel'), 'noopener noreferrer');
+  assert.equal(await page.locator('.fr-jobs__sites a[target="_blank"]').count(), 14);
+  assert.deepEqual(errors, []);
+});
+
+test('Contacts (December 15): off until turned on; a friend to call every 2 weeks shows under Reach out this week until called; a coworker on Work with a logged coffee, removed and undone', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/contacts');
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="contacts"]');
+  await page.waitForSelector('.fr-empty:has-text("No contacts yet")');
+  await page.getByRole('button', { name: 'Add a contact' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a contact' });
+  await form.getByLabel('Name').fill('Sam Rivera');
+  await form.getByRole('combobox', { name: /^Keep in touch/ }).selectOption('14');
+  await form.getByRole('button', { name: 'Add them' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Sam Rivera"):has-text("Friend · Every 2 weeks · Not in touch yet")');
+  const due = page.locator('.fr-contacts__due');
+  await due.getByText('You haven’t logged a time in touch yet').waitFor();
+  await due.getByRole('button', { name: 'You called Sam Rivera today' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Logged a time in touch with Sam Rivera")');
+  await due.waitFor({ state: 'detached' });
+  await page.waitForSelector('.fr-resume__row:has-text("Sam Rivera"):has-text("(call)")');
+  await page.locator('.fr-modtabs a', { hasText: 'Work' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No work contacts yet")');
+  await page.getByRole('button', { name: 'Add a contact' }).click();
+  form = page.getByRole('dialog', { name: 'Add a contact' });
+  await form.getByLabel('Name').fill('Priya Nair');
+  assert.equal(await form.getByRole('combobox', { name: /^Relationship/ }).inputValue(), 'Coworker', 'the Work tab starts a coworker');
+  await form.getByRole('button', { name: 'Add them' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Priya Nair"):has-text("Coworker · Not in touch yet")');
+  assert.equal(await page.locator('.fr-resume__row').count(), 1, 'Work shows coworkers only');
+  await page.getByRole('button', { name: 'Log a time in touch with Priya Nair' }).click();
+  form = page.getByRole('dialog', { name: 'In touch with Priya Nair' });
+  await form.getByRole('combobox', { name: /^How/ }).selectOption('Coffee');
+  await form.getByLabel('When').fill('2026-12-01');
+  await form.getByLabel('Notes (optional)').fill('Intro to her manager');
+  await form.getByRole('button', { name: 'Log it' }).click();
+  await page.locator('.fr-contacts__past summary', { hasText: '1 time in touch' }).click();
+  await page.waitForSelector('.fr-contacts__history li:has-text("Coffee"):has-text("Intro to her manager")');
+  await page.locator('.fr-resume__row', { hasText: 'Priya Nair' }).getByRole('button', { name: 'Remove', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Remove from Contacts?' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Removed Priya Nair from Contacts")');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Priya Nair")');
+  await page.locator('.fr-modtabs a', { hasText: 'Everyone' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-resume__row').length === 2);
+  assert.deepEqual(errors, []);
+});
+
+test('Contacts import (December 16): a contacts file adds people once, birthdays go to Gifts, Undo takes it all back', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/contacts');
+  await page.waitForSelector('.fr-empty:has-text("No contacts yet")');
+  // Synthetic people only.
+  const vcf = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:Sam Rivera', 'TEL:+1 555 0100', 'BDAY:1990-11-25', 'END:VCARD',
+    'BEGIN:VCARD', 'VERSION:4.0', 'FN:Ana Ruiz', 'BDAY:--0314', 'ANNIVERSARY:20120609', 'END:VCARD',
+    'BEGIN:VCARD', 'VERSION:3.0', 'FN:Kim Lee', 'EMAIL:kim@example.com', 'END:VCARD'].join('\r\n');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Import from your phone or email' }).click();
+  const form = page.getByRole('dialog', { name: 'Import contacts' });
+  await form.getByLabel(/^Contacts file/).setInputFiles({ name: 'contacts.vcf', mimeType: 'text/vcard', buffer: Buffer.from(vcf) });
+  await form.getByText('3 people in the file, 2 with a birthday or anniversary.').waitFor();
+  await form.getByRole('combobox', { name: /^Add them as/ }).selectOption('Family');
+  await form.getByText('Add their birthdays and anniversaries to Gifts (3 new dates)').waitFor();
+  await form.getByRole('button', { name: 'Add 3 contacts' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added 3 contacts; 3 dates in Gifts.")');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-resume__row').length === 3);
+  await page.waitForSelector('.fr-resume__row:has-text("Ana Ruiz"):has-text("Family")');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No contacts yet")');
+  // Again, then a second time: nobody twice.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Import', exact: true }).click();
+  const again = page.getByRole('dialog', { name: 'Import contacts' });
+  await again.getByLabel(/^Contacts file/).setInputFiles({ name: 'contacts.vcf', mimeType: 'text/vcard', buffer: Buffer.from(vcf) });
+  await again.getByRole('button', { name: 'Add 3 contacts' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-resume__row').length === 3);
+  await page.locator('.fr-screen').getByRole('button', { name: 'Import', exact: true }).click();
+  const twice = page.getByRole('dialog', { name: 'Import contacts' });
+  await twice.getByLabel(/^Contacts file/).setInputFiles({ name: 'contacts.vcf', mimeType: 'text/vcard', buffer: Buffer.from(vcf) });
+  await twice.getByText('You already have 3 of them as contacts.').waitFor();
+  assert.ok(await twice.getByRole('button', { name: 'Add the dates' }).isDisabled(), 'nothing new to add');
+  await twice.getByRole('button', { name: /^Close/ }).first().click();
+  await page.evaluate(() => { history.pushState(null, '', '/gifts/occasions'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('text=Ana Ruiz’s anniversary');
+  await page.waitForSelector('text=Sam Rivera’s birthday');
+  const text = await page.locator('body').innerText();
+  assert.ok(!text.includes('555') && !text.includes('kim@example.com'), 'phone numbers and email addresses are never kept');
+  assert.deepEqual(errors, []);
+});
+
+test('Bills (December 15): off until turned on; a bill due this week marked paid moves a month on (and back with Undo); a subscription with a price change, totals, a decide task, canceled and started again', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/bills');
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="bills"]');
+  await page.waitForSelector('.fr-empty:has-text("No bills yet")');
+  const day = (/** @type {number} */ n) => page.evaluate((n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }, n);
+  await page.getByRole('button', { name: 'Add a bill' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a bill' });
+  await form.getByLabel('Who you pay').fill('Duke Energy');
+  await form.getByLabel('Amount, $').fill('142.50');
+  await form.getByLabel('Next due').fill(await day(3));
+  await form.getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Duke Energy"):has-text("$142.50"):has-text("In 3 days"):has-text("pay yourself")');
+  await page.waitForSelector('.fr-bills__stat:has-text("Due this week"):has-text("$142.50"):has-text("1 bill · 1 to pay yourself")');
+  await page.getByRole('button', { name: 'Mark Duke Energy paid' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Marked Duke Energy paid")');
+  await page.waitForSelector('.fr-bills__stat:has-text("Nothing due")');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Duke Energy"):has-text("In 3 days")');
+  await page.locator('.fr-modtabs a', { hasText: 'Subscriptions' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No subscriptions yet")');
+  await page.getByRole('button', { name: 'Add a bill' }).click();
+  form = page.getByRole('dialog', { name: 'Add a bill' });
+  assert.equal(await form.getByRole('combobox', { name: /^Kind/ }).inputValue(), 'Subscription', 'the Subscriptions tab starts a subscription');
+  assert.equal(await form.getByLabel('Paid automatically (autopay)').isChecked(), true);
+  await form.getByLabel('Who you pay').fill('Streamline TV');
+  await form.getByLabel('Amount, $').fill('15.49');
+  await form.getByLabel('Next due').fill(await day(20));
+  await form.getByLabel('New price, $ (optional)').fill('17.99');
+  await form.getByLabel('Starting').fill(await day(30));
+  await form.getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Streamline TV"):has-text("Going to $17.99")');
+  await page.waitForSelector('.fr-bills__stat:has-text("Per year"):has-text("$185.88")');
+  await page.getByRole('button', { name: 'Remind me to decide on Streamline TV before it renews' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added a task to decide on Streamline TV")');
+  assert.ok(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('tasks.list', { list: 'open', sort: 'due', limit: 50 }).then((/** @type {any[]} */ r) => r.some((x) => x.title === 'Decide: keep or cancel Streamline TV'))));
+  await page.locator('.fr-resume__row', { hasText: 'Streamline TV' }).getByRole('button', { name: 'Cancel it' }).click();
+  await page.getByRole('button', { name: 'No more payments?' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No subscriptions yet")');
+  await page.locator('.fr-modtabs a', { hasText: 'Canceled' }).click();
+  await page.locator('.fr-resume__row', { hasText: 'Streamline TV' }).getByRole('button', { name: 'Start again' }).click();
+  await page.waitForSelector('.fr-empty:has-text("Nothing canceled")');
+  await page.locator('.fr-modtabs a', { hasText: 'Upcoming' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-resume__row').length === 2);
+  assert.deepEqual(errors, []);
+});
+
+test('Bills from your bank files (December 16): repeating payments in Budget\'s transactions offered; one added as a subscription, one set aside as not a bill', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/bills', { bypassCSP: true }); // bypassed only so axe can run
+  await page.waitForSelector('.fr-empty:has-text("No bills yet")');
+  await page.evaluate(() => {
+    const iso = (/** @type {number} */ n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const now = Date.now();
+    /** @type {any[]} */ const c = [{ o: 'put', t: 'Accounts', k: 'acct:everyday', v: { Name: 'Everyday', AccountType: 'Checking', TrashedAt: null, CreatedAt: now } }];
+    const tx = (/** @type {string} */ payee, /** @type {number} */ ago, /** @type {number} */ amount) => c.push({ o: 'put', t: 'Transactions', k: `tx:test:${payee}:${ago}`, v: { AccountID: 'acct:everyday', TransactionDate: iso(ago), Amount: amount, PayeeName: payee, Status: 'Cleared', IsTaxDeductible: 0, TrashedAt: null, CreatedAt: now } });
+    for (const ago of [70, 40, 10]) tx('Streambox', ago, -15.99);
+    for (const ago of [64, 34, 4]) tx('Corner Newsstand', ago, -4.25);
+    tx('Green Grocer', 12, -40);
+    return /** @type {any} */ (window).seymour.library.change(c);
+  });
+  const found = page.locator('.fr-bills__found');
+  await found.getByRole('heading', { name: '2 repeating payments in your bank files' }).waitFor();
+  assert.equal(await found.getByText('Green Grocer').count(), 0, 'a one-off is not offered');
+  await found.locator('li', { hasText: 'Streambox' }).filter({ hasText: '$15.99' }).filter({ hasText: 'a month' }).filter({ hasText: /Paid 3 times, last [A-Z][a-z]{2} \d{1,2}/ }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Bills, repeating payments found'), []);
+  await found.getByRole('button', { name: 'Add as a subscription: Streambox' }).click();
+  await page.getByText('Added Streambox. Check its next due date.').waitFor();
+  await page.locator('.fr-resume__list > li', { hasText: 'Streambox' }).filter({ hasText: 'In ' }).first().waitFor();
+  await found.getByRole('heading', { name: '1 repeating payment in your bank files' }).waitFor();
+  await found.getByRole('button', { name: 'Not a bill: Corner Newsstand' }).click();
+  await page.getByText('Won’t offer Corner Newsstand again.').waitFor();
+  await found.waitFor({ state: 'detached' });
+  // It's on Subscriptions.
+  await page.goto(`${served.origin}/bills/subscriptions`);
+  await page.locator('.fr-resume__list > li', { hasText: 'Streambox' }).first().waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('A table you edit in place (December 16): Bills as a table; two values changed by clicking into them, saved together by a click outside, with Undo; Escape puts one back; a value that doesn\'t fit isn\'t saved; the choice is kept', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/bills', { bypassCSP: true }); // bypassed only so axe can run at the end
+  await page.waitForSelector('.fr-panel a[data-section="bills"]'); // on from the start (December 16)
+  const day = (/** @type {number} */ n) => page.evaluate((n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }, n);
+  for (const [name, amount, due] of /** @type {[string, string, number][]} */ ([['Duke Energy', '142.50', 3], ['City Water', '40', 12]])) {
+    await page.getByRole('button', { name: 'Add a bill' }).click();
+    const form = page.getByRole('dialog', { name: 'Add a bill' });
+    await form.getByLabel('Who you pay').fill(name);
+    await form.getByLabel('Amount, $').fill(amount);
+    await form.getByLabel('Next due').fill(await day(due));
+    await form.getByRole('button', { name: 'Add it' }).click();
+    await page.waitForSelector(`.fr-resume__row:has-text("${name}")`);
+  }
+  await page.getByRole('group', { name: 'Show as' }).getByRole('button', { name: 'Table' }).click();
+  const table = page.getByRole('table', { name: /Upcoming, as a table/ });
+  await table.waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Table', pressed: true }).count(), 1);
+  // Two values changed; nothing saved until a click outside.
+  await table.getByRole('button', { name: /^Amount for Duke Energy: \$142\.50/ }).click();
+  await table.getByRole('textbox', { name: 'Amount for Duke Energy' }).fill('150');
+  await table.getByRole('textbox', { name: 'Amount for Duke Energy' }).press('Enter');
+  await table.getByRole('button', { name: /^Notes for City Water/ }).click();
+  await table.getByRole('textbox', { name: 'Notes for City Water' }).fill('Paid at the office');
+  await page.waitForSelector('.fr-edittable__bar:has-text("2 changes waiting")');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('bills.list').then((/** @type {any[]} */ r) => r.find((b) => b.payee === 'Duke Energy').amount)), -142.5, 'not saved yet');
+  await page.locator('.fr-screen h1').click();
+  await page.waitForSelector('.fr-toast:has-text("Saved 2 changes.")');
+  await table.getByRole('button', { name: /^Amount for Duke Energy: \$150\.00/ }).waitFor();
+  await table.getByRole('button', { name: /^Notes for City Water: Paid at the office/ }).waitFor();
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await table.getByRole('button', { name: /^Amount for Duke Energy: \$142\.50/ }).waitFor();
+  await table.getByRole('button', { name: /^Notes for City Water: empty/ }).waitFor();
+  // Escape puts back the value being changed; a second Escape discards what's waiting.
+  await table.getByRole('button', { name: /^Who you pay for City Water/ }).click();
+  await table.getByRole('textbox', { name: 'Who you pay for City Water' }).fill('Water');
+  await table.getByRole('textbox', { name: 'Who you pay for City Water' }).press('Escape');
+  await table.getByRole('button', { name: /^Who you pay for City Water: City Water\. Change it/ }).waitFor();
+  // A value that doesn't fit is marked and isn't saved.
+  await table.getByRole('button', { name: /^Amount for City Water/ }).click();
+  await table.getByRole('textbox', { name: 'Amount for City Water' }).fill('forty');
+  assert.equal(await table.getByRole('textbox', { name: 'Amount for City Water' }).getAttribute('aria-invalid'), 'true');
+  await page.locator('.fr-screen h1').click();
+  await page.waitForSelector('.fr-toast:has-text("That change wasn’t saved because it didn’t fit.")');
+  // Autopay is a box to tick, saved the same way; Save saves without leaving.
+  await table.getByRole('checkbox', { name: /^Autopay for Duke Energy/ }).check();
+  await page.locator('.fr-edittable__bar').getByRole('button', { name: 'Save' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Saved 1 change.")');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('bills.list').then((/** @type {any[]} */ r) => r.find((b) => b.payee === 'Duke Energy').autopay)), 1);
+  // The choice is kept on this device; the table passes the accessibility checks, with a change waiting too.
+  await page.reload();
+  await page.getByRole('table', { name: /Upcoming, as a table/ }).waitFor();
+  await page.getByRole('table').getByRole('button', { name: /^Notes for Duke Energy/ }).click();
+  await page.getByRole('table').getByRole('textbox', { name: 'Notes for Duke Energy' }).fill('Online');
+  await page.getByRole('table').getByRole('textbox', { name: 'Notes for Duke Energy' }).press('Tab');
+  assert.deepEqual(await axeFinds(page, 'bills table'), []);
+  await page.locator('.fr-edittable__bar').getByRole('button', { name: 'Discard' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Changes discarded.")');
+  assert.deepEqual(errors, []);
+});
+
+test('Vehicles (December 15): off until turned on; a car with mileage and an oil reminder, service done resets it, registration expiring soon, two full tanks give mpg, sold to past vehicles', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/vehicles', { bypassCSP: true }); // bypassed only so axe can run
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="trips"]');
+  await page.waitForSelector('.fr-empty:has-text("No vehicles yet")');
+  const day = (/** @type {number} */ n) => page.evaluate((n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }, n);
+  await page.getByRole('button', { name: 'Add a vehicle' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a vehicle' });
+  // A VIN fills the form in from NHTSA's decoder (December 16); the VIN isn't kept.
+  /** @type {string[]} */
+  const vins = [];
+  await page.route(/^https:\/\/vpic\.nhtsa\.dot\.gov\/api\/vehicles\/DecodeVinValues\//, (r) => {
+    vins.push(new URL(r.request().url()).pathname.split('/').pop() ?? '');
+    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ Results: [{ ModelYear: '2019', Make: 'HONDA', Model: 'CR-V', Trim: 'EX', BodyClass: 'Sport Utility Vehicle (SUV)/Multi-Purpose Vehicle (MPV)', VehicleType: 'MULTIPURPOSE PASSENGER VEHICLE (MPV)', FuelTypePrimary: 'Gasoline' }] }) });
+  });
+  await form.getByLabel(/^VIN/).fill('5j6rw2h5 0kl000000');
+  await form.getByRole('button', { name: 'Fill in' }).click();
+  await form.getByText('Filled in: 2019 Honda CR-V EX. Check it before you add it.').waitFor();
+  assert.deepEqual(vins, ['5J6RW2H50KL000000']);
+  assert.equal(await form.getByLabel('Make').inputValue(), 'Honda');
+  assert.equal(await form.getByRole('combobox', { name: /^Kind/ }).inputValue(), 'SUV');
+  await form.getByLabel(/^VIN/).fill('123');
+  await form.getByRole('button', { name: 'Fill in' }).click();
+  await form.getByText(/^A VIN is 17 letters and numbers/).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Vehicles, VIN'), []);
+  await form.getByLabel('Year').fill('2019');
+  await form.getByLabel('Make').fill('Honda');
+  await form.getByLabel('Model').fill('CR-V');
+  await form.getByLabel('Trim (optional)').fill('EX');
+  await form.getByLabel('Mileage now').fill('37600');
+  await form.getByLabel(/Oil change, every 5,000 miles/).check();
+  await form.getByRole('button', { name: 'Add it' }).click();
+  const card = page.locator('.fr-vehicles__card', { hasText: '2019 Honda CR-V EX' });
+  await card.getByText('37,600 mi').waitFor();
+  await card.getByText('log the last one to start counting').waitFor();
+  await card.getByRole('button', { name: 'Log Oil change done' }).click();
+  form = page.getByRole('dialog', { name: 'Log service' });
+  assert.equal(await form.getByLabel('Odometer (optional)').inputValue(), '37600');
+  await form.getByLabel('Cost, $ (optional)').fill('89');
+  await form.getByRole('button', { name: 'Log it' }).click();
+  await card.getByText('at 42,600 mi (about 5,000 miles)').waitFor();
+  await card.getByRole('button', { name: 'Add the date' }).click();
+  form = page.getByRole('dialog', { name: 'Registration for 2019 Honda CR-V EX' });
+  await form.getByLabel('Expires').fill(await day(16));
+  await form.getByRole('button', { name: 'Save' }).click();
+  await card.locator('.fr-vehicles__warn', { hasText: 'in 16 days' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Fuel' }).click();
+  for (const [odo, gal] of [['37700', '12'], ['38000', '10']]) {
+    await page.getByRole('button', { name: 'Log fuel' }).click();
+    form = page.getByRole('dialog', { name: 'Log fuel' });
+    await form.getByLabel('Odometer (optional)').fill(odo);
+    await form.getByLabel('Gallons').fill(gal);
+    await form.getByLabel('Total, $').fill('35');
+    await form.getByRole('button', { name: 'Log it' }).click();
+    await page.waitForSelector(`.fr-resume__row:has-text("${gal} gal")`);
+  }
+  await page.waitForSelector('.fr-bills__stat:has-text("Fuel economy"):has-text("30 mpg")');
+  await page.locator('.fr-modtabs a', { hasText: 'Service' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Oil change"):has-text("$89.00")');
+  await page.locator('.fr-modtabs a', { hasText: 'Vehicles' }).first().click();
+  await card.getByText('38,000 mi').first().waitFor();
+  await page.getByRole('button', { name: 'Change 2019 Honda CR-V EX' }).click();
+  form = page.getByRole('dialog', { name: 'Change 2019 Honda CR-V EX' });
+  await form.getByRole('combobox', { name: /^Status/ }).selectOption('Sold');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.waitForSelector('.fr-vehicles__past summary:has-text("1 past vehicle")');
+  assert.deepEqual(errors, []);
+});
+
+test('Movies and Television (December 15; split December 17): a show from TVmaze picks up after the last episode watched, Watched moves on (Undo puts it back); a movie from Wikidata comes out in Coming out; the old Watchlist address opens Movies', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/television');
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="television"]');
+  await page.waitForSelector('.fr-empty:has-text("No shows yet")');
+  await page.locator('.fr-head').getByRole('button', { name: 'Add a show' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a show' });
+  await form.getByLabel('Series name').fill('lighthouse keepers');
+  await form.getByRole('button', { name: 'Search' }).click();
+  await form.locator('.fr-watch__result:has-text("The Lighthouse Keepers")').getByRole('button', { name: 'Add' }).click();
+  await form.getByLabel('Status').selectOption({ label: 'Watching' });
+  await form.getByLabel('Last episode you watched').selectOption({ label: 'S2 E1 · Northbound' });
+  await form.getByLabel('Where you watch it (optional)').fill('PBS Passport');
+  await form.getByRole('button', { name: 'Add it' }).click();
+  const card = page.locator('.fr-watch__card:has-text("The Lighthouse Keepers")');
+  await card.filter({ hasText: 'Watching · PBS Passport' }).waitFor();
+  await card.filter({ hasText: 'Season 2: 1 of 3 watched' }).waitFor();
+  await card.getByRole('button', { name: 'Watched S2 E2' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Marked S2 E2 of The Lighthouse Keepers watched.")');
+  await card.filter({ hasText: 'Season 2: 2 of 3 watched' }).waitFor();
+  await card.filter({ hasText: /Next: S2 E3, / }).waitFor();
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await card.filter({ hasText: 'Season 2: 1 of 3 watched' }).waitFor();
+  await page.getByText('1 show.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'New episodes' }).click();
+  await page.locator('.fr-watch__coming', { hasText: 'The Lighthouse Keepers, S2 E3 Fog Signal' }).waitFor();
+  // A movie, on Movies; a show isn't offered there.
+  await page.locator('.fr-panel a[data-section="movies"]').click();
+  await page.waitForSelector('.fr-empty:has-text("No movies yet")');
+  await page.locator('.fr-head').getByRole('button', { name: 'Add a movie' }).click();
+  form = page.getByRole('dialog', { name: 'Add a movie' });
+  await form.getByLabel('Movie name').fill('quiet water');
+  await form.getByRole('button', { name: 'Search' }).click();
+  await form.locator('.fr-watch__result:has-text("Quiet Water")').getByRole('button', { name: 'Add' }).click();
+  await form.getByRole('button', { name: 'Add it' }).click();
+  await page.locator('.fr-watch__card:has-text("Quiet Water")').filter({ hasText: /Want to watch · 1 h 44 min/ }).filter({ hasText: /Comes out .* \(US\)/ }).waitFor();
+  assert.equal(await page.locator('.fr-watch__card:has-text("The Lighthouse Keepers")').count(), 0, 'shows stay on Television');
+  await page.locator('.fr-modtabs a', { hasText: 'Coming out' }).click();
+  await page.locator('.fr-watch__coming', { hasText: 'Quiet Water comes out' }).waitFor();
+  assert.equal(await page.locator('.fr-watch__coming', { hasText: 'Lighthouse' }).count(), 0);
+  // Watchlist's old address opens Movies.
+  await page.evaluate(() => { history.pushState(null, '', '/watchlist/television'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-watch__card:has-text("Quiet Water")').waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('Movies import (December 16): an IMDb watchlist file (rated ones seen) and a Letterboxd diary brought in, with their own stars and days; one not found; again, only what\'s new; Undo', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/movies', { bypassCSP: true }); // bypassed only so axe can run
+  site.findAsked = [];
+  await page.waitForSelector('.fr-empty:has-text("No movies yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Bring in IMDb or Letterboxd' }).click();
+  let form = page.getByRole('dialog', { name: 'Bring in IMDb or Letterboxd' });
+  const imdb = 'Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime (mins),Year\n'
+    + 'tt0000007,8,2025-06-01,The Lighthouse Keepers,,,TV Series,8.1,50,2023\n'
+    + 'tt0000603,,,Quiet Water,,,Movie,7.0,104,2026\n'
+    + 'tt0000999,6,2025-06-02,Lost Reel,,,Movie,6.0,90,1999\n'
+    + 'tt0000071,9,2025-06-01,The Long Night,,,TV Episode,9.0,50,2023\n';
+  await form.getByLabel(/^Your export/).setInputFiles({ name: 'WATCHLIST.csv', mimeType: 'text/csv', buffer: Buffer.from(imdb) });
+  await form.getByText('3 titles from IMDb.').waitFor();
+  await form.getByText('To bring in: 2 seen, 1 to watch.').waitFor();
+  await form.getByText('1 row isn’t a movie or series, so it’s left out.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Movies, Bring in IMDb or Letterboxd'), []);
+  assert.equal(site.findAsked.length, 0, 'nothing is sent until you say so');
+  await form.getByRole('button', { name: 'Bring in 3 titles' }).click();
+  await form.getByText('Added 2 titles.').waitFor({ timeout: 20_000 });
+  await form.getByText('Couldn’t find 1. Add it by name with Add a movie or Add a show.').waitFor();
+  await form.getByText('Lost Reel (1999)').waitFor();
+  assert.deepEqual(site.findAsked, ['imdb=tt0000007&kind=tv', 'imdb=tt0000603&kind=movie', 'imdb=tt0000999&kind=movie'], 'only ids go out');
+  await form.getByRole('button', { name: 'Done' }).click();
+  await page.locator('.fr-records__card, .fr-resume__list li', { hasText: 'Quiet Water' }).first().waitFor();
+  const rows = async () => /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('watch.list')));
+  let got = Object.fromEntries((await rows()).map((r) => [r.name, [r.status, r.rating, r.finished]]));
+  assert.deepEqual(got, { 'The Lighthouse Keepers': ['Completed', 8, null], 'Quiet Water': ['Want To', null, null] }, 'IMDb\'s stars kept; the day rated isn\'t made the day watched');
+  // The same file again: only what's new.
+  await page.locator('.fr-head').getByRole('button', { name: 'Import' }).click();
+  form = page.getByRole('dialog', { name: 'Bring in IMDb or Letterboxd' });
+  await form.getByLabel(/^Your export/).setInputFiles({ name: 'WATCHLIST.csv', mimeType: 'text/csv', buffer: Buffer.from(imdb) });
+  await form.getByText('2 are on your watchlist already.').waitFor();
+  await form.getByRole('button', { name: 'Bring in 1 title' }).waitFor();
+  // A Letterboxd diary: half stars, and the day you watched it.
+  await form.getByLabel(/^Your export/).setInputFiles({ name: 'diary.csv', mimeType: 'text/csv', buffer: Buffer.from('Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2024-02-04,Still Life,2019,https://boxd.it/x,4.5,,,2024-02-03\n') });
+  await form.getByText('1 title from Letterboxd.').waitFor();
+  await form.getByRole('button', { name: 'Bring in 1 title' }).click();
+  await form.getByText('Added 1 title.').waitFor({ timeout: 20_000 });
+  assert.equal(site.findAsked.at(-1), 'name=Still+Life&year=2019');
+  await form.getByRole('button', { name: 'Done' }).click();
+  got = Object.fromEntries((await rows()).map((r) => [r.name, [r.status, r.rating, r.finished]]));
+  assert.deepEqual(got['Still Life'], ['Completed', 9, '2024-02-03']);
+  // Undo takes the import out.
+  await page.locator('.fr-toast', { hasText: 'Added 1 title to your watchlist.' }).getByRole('button', { name: 'Undo' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('watch.list').then((/** @type {any[]} */ r) => r.length === 2));
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), [], 'only the title not found');
+});
+
+test('Recalls (December 16): off until turned on; a thing added by brand and model is offered a matching CPSC recall, said to be yours it is open with what to do, a task, and fixed into Resolved; a vehicle\'s NHTSA recall is kept as found; nothing but brand, make, model and year is asked', { skip, timeout: 120_000 }, async () => {
+  site.recallsAsked = [];
+  const { page, errors } = await open('/recalls', { bypassCSP: true }); // bypassed only so axe can run at the end
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="products"]');
+  await page.waitForSelector('.fr-empty:has-text("Nothing to check yet")');
+  assert.deepEqual(site.recallsAsked, [], 'nothing is asked with nothing to check');
+  await page.getByRole('button', { name: 'Add something you own' }).first().click();
+  const form = page.getByRole('dialog', { name: 'Add something you own' });
+  await form.getByLabel('What it is').fill('Space heater');
+  await form.getByLabel('Brand').fill('Hearthwell');
+  await form.getByLabel('Model number').fill('HW-1500C');
+  await form.getByLabel('Kind of thing').selectOption({ label: 'Appliance' });
+  await form.getByRole('button', { name: 'Add it' }).click();
+  const offer = page.locator('.fr-recalls__card--maybe', { hasText: 'Hearthwell Recalls Ceramic Space Heaters' });
+  await offer.filter({ hasText: 'model HW-1500C matches your Space heater' }).waitFor();
+  await page.locator('.fr-recalls__recent', { hasText: 'Ridgeway Recalls Children’s Bike Helmets' }).waitFor();
+  await offer.getByRole('button', { name: 'It’s mine' }).click();
+  const card = page.locator('.fr-recalls__card:not(.fr-recalls__card--maybe)', { hasText: 'Space heater' });
+  await card.filter({ hasText: 'What to do' }).filter({ hasText: 'free repair kit' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Open recalls' }).filter({ hasText: '1' }).waitFor();
+  await card.getByRole('button', { name: 'Make a task' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Task added for your Space heater.")');
+  // A vehicle (added in Vehicles) is checked by its make, model and year.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.library.change([
+    { o: 'put', t: 'VehicleMakes', k: 'make:example', v: { Name: 'Example', CreatedAt: Date.now() } },
+    { o: 'put', t: 'VehicleModels', k: 'model:example:wagon', v: { VehicleMakeID: 'make:example', Name: 'Wagon', VehicleType: 'Car', CreatedAt: Date.now() } },
+    { o: 'put', t: 'Vehicles', k: 'car-1', v: { VehicleModelID: 'model:example:wagon', ModelYear: 2019, Status: 'Active', CreatedAt: Date.now() } },
+  ]));
+  const carCard = page.locator('.fr-recalls__card--urgent', { hasText: '2019 Example Wagon' });
+  await carCard.filter({ hasText: 'PARK OUTSIDE' }).filter({ hasText: 'NHTSA 21V123000' }).waitFor();
+  await carCard.getByRole('button', { name: 'Mark fixed' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Marked fixed for your 2019 Example Wagon.")');
+  await page.locator('.fr-modtabs a', { hasText: 'Resolved' }).click();
+  await page.locator('.fr-resume__row', { hasText: '2019 Example Wagon: ELECTRICAL SYSTEM' }).filter({ hasText: /Fixed / }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Belongings' }).click();
+  await page.locator('.fr-resume__row', { hasText: 'Space heater' }).filter({ hasText: 'Recall' }).filter({ hasText: 'Hearthwell · model HW-1500C · Appliance' }).waitFor();
+  const asked = site.recallsAsked.join(' ');
+  assert.match(asked, /products\?brand=hearthwell/);
+  assert.match(asked, /vehicle\?make=Example&model=Wagon&year=2019/);
+  assert.ok(!/HW-1500C|serial|vin/i.test(asked), 'no model number, serial or VIN is asked about');
+  assert.deepEqual(await axeFinds(page, 'Recalls'), []);
+  assert.deepEqual(errors, []);
+});
+
+test('Civic (December 16): off until turned on; a state and district set once show two senators and the representative with how to reach them; a district the data lacks is said so; only a state and number are asked', { skip, timeout: 120_000 }, async () => {
+  site.civicAsked = [];
+  const { page, errors } = await open('/civic', { bypassCSP: true }); // bypassed only so axe can run at the end
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="civic"]');
+  await page.waitForSelector('.fr-empty:has-text("Where do you vote?")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add your state and district' }).click();
+  let form = page.getByRole('dialog', { name: 'Your state and district' });
+  // A ZIP code finds the districts it reaches, most of its people first; the other is a tap away.
+  await form.getByLabel(/^Your ZIP code/).fill('33548');
+  await form.getByRole('button', { name: 'Find my district' }).click();
+  await form.getByText('That ZIP code reaches 2 districts. Most of its people are in the first; pick yours.').waitFor();
+  assert.equal(await form.locator('select').inputValue(), 'FL');
+  assert.equal(await form.getByLabel('Congressional district').inputValue(), '14');
+  await form.getByRole('button', { name: 'Florida’s 15th (30%)' }).click();
+  assert.equal(await form.getByLabel('Congressional district').inputValue(), '15');
+  await form.getByRole('button', { name: 'Florida’s 14th (70%)' }).click();
+  assert.equal(await form.getByRole('button', { name: 'Florida’s 14th (70%)' }).getAttribute('aria-pressed'), 'true');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.getByText('Who represents Florida, district FL-14 in Congress.').waitFor();
+  assert.equal(await page.getByRole('link', { name: 'Register or check your registration in Florida (vote.gov)' }).getAttribute('href'), 'https://vote.gov/register/florida');
+  const ana = page.locator('.fr-civic__card', { hasText: 'Ana Whitcomb' });
+  await ana.filter({ hasText: /Senior senator · Independent · term ends January 3, 2029/ }).waitFor();
+  assert.equal(await ana.getByRole('link', { name: 'Contact' }).getAttribute('target'), '_blank');
+  assert.equal(await ana.getByRole('link', { name: 'Call 202-224-0000' }).getAttribute('href'), 'tel:2022240000');
+  await page.locator('.fr-civic__card', { hasText: 'Dana Ruiz' }).filter({ hasText: 'Representative' }).waitFor();
+  assert.equal(await page.locator('.fr-civic__card', { hasText: 'Dana Ruiz' }).getByRole('button', { name: 'Follow their news' }).count(), 0, 'no feed, no button');
+  assert.deepEqual(await axeFinds(page, 'Civic'), []);
+  await ana.getByRole('button', { name: 'Follow their news' }).click();
+  await page.getByRole('dialog').first().waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.fr-head').getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Your state and district' });
+  await form.getByLabel('Congressional district').fill('99');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.getByText('The places data has no district FL-99.').waitFor();
+  assert.deepEqual(site.civicAsked, ['state=FL&district=14', 'state=FL&district=99']);
+  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('civic.where')), { state: 'FL', district: '99' });
+  assert.deepEqual(errors, []);
+});
+
+test('Updates (December 16): off until turned on; a status page found from its address shows an open incident as a problem, and its update as resolved; a releases feed shows its newest version as a security fix with the ones before', { skip, timeout: 120_000 }, async () => {
+  site.statusResolved = false;
+  const { page, errors } = await open('/updates', { bypassCSP: true }); // bypassed only so axe can run at the end
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="apps"]');
+  await page.waitForSelector('.fr-empty:has-text("No services watched yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a service or project' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a service or project' });
+  await form.getByLabel('Status page address').fill(`${served.origin}/__status`);
+  await form.getByRole('button', { name: 'Watch', exact: true }).click();
+  await page.getByText('Watching Example Cloud.').waitFor();
+  const card = page.locator('.fr-updates__card', { hasText: 'Example Cloud' });
+  await card.filter({ hasText: 'Problem now' }).filter({ hasText: 'Identified: Delays syncing files' }).waitFor();
+  await card.getByText('A storage cluster is overloaded. Fix in progress.', { exact: true }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Problems now' }).filter({ hasText: 'Example Cloud' }).waitFor();
+  await page.getByText('1 service and no projects. One service has a problem right now.').waitFor();
+  assert.equal(await card.getByRole('link', { name: 'Status page' }).getAttribute('target'), '_blank');
+  // Checked every 30 minutes, kept in Articles with its own kind.
+  const src = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('updates.list'));
+  assert.equal(src[0].kind, 'Status page');
+  assert.equal(src[0].address.endsWith('/history.atom'), true, 'its incident history feed');
+  // The page updates the incident: stored again, and the card says so.
+  site.statusResolved = true;
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await card.filter({ hasText: 'No open incidents' }).filter({ hasText: 'Resolved: Delays syncing files' }).waitFor();
+  await page.getByText('1 service and no projects.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Updates, Status'), []);
+  // A project's releases.
+  await page.locator('.fr-modtabs a', { hasText: 'Releases' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No projects watched yet")');
+  await page.locator('.fr-head').getByRole('button', { name: 'Add a service or project' }).click();
+  form = page.getByRole('dialog', { name: 'Add a service or project' });
+  assert.equal(await form.getByLabel('A software project’s releases').isChecked(), true, 'starts on releases from the Releases tab');
+  await form.getByLabel('Project or feed').fill(`${served.origin}/__releases.atom`);
+  await form.getByLabel('Name (optional)').fill('Widget');
+  await form.getByRole('button', { name: 'Watch', exact: true }).click();
+  await page.getByText('Watching Widget.').waitFor();
+  const rel = page.locator('.fr-updates__card', { hasText: 'Widget' });
+  await rel.filter({ hasText: 'Security' }).filter({ hasText: 'v2.4.1' }).waitFor();
+  await rel.getByText(/Earlier: v2\.4\.0 \(.+\), v2\.3\.0/).waitFor();
+  await rel.getByText('Fixes · Fixes CVE-2026-40001 in the upload page · Faster start').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Updates, Releases'), []);
+  // Read it opens the notes in the reader.
+  await rel.getByRole('link', { name: 'Read it' }).click();
+  await page.waitForURL(/\/articles\/item\//);
+  await page.goBack();
+  // Stop watching, with Undo.
+  await page.locator('.fr-updates__card', { hasText: 'Widget' }).getByRole('button', { name: 'Stop watching' }).click();
+  await page.locator('.fr-updates__card', { hasText: 'Widget' }).locator('.fr-confirm').getByRole('button', { name: 'Stop watching' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No projects watched yet")');
+  assert.deepEqual(errors, []);
+});
+
+test('Network (Round 2, December 16): a mentor at a company, a talk logged from the card, a recruiter, a reference asked; Jobs says who you know there; Contacts shows them once', { skip, timeout: 150_000 }, async () => {
+  const { page, errors } = await open('/network', { bypassCSP: true }); // bypassed only so axe can run
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  const goTo = (/** @type {string} */ path) => page.evaluate((to) => { history.pushState(null, '', to); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  await page.waitForSelector('.fr-panel a[data-section="network"]');
+  await page.waitForSelector('.fr-empty:has-text("No one here yet")');
+  await page.locator('.fr-head').getByRole('button', { name: 'Add a person' }).waitFor();
+  // A mentor, with where they work, an email, and once a month: no talk yet, so it's time.
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a person' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a person' });
+  await form.getByLabel('Name', { exact: true }).fill('Jordan Lee');
+  await form.getByLabel('How you know them').selectOption('Mentor');
+  await form.getByLabel('Works at').fill('Harbor Health');
+  await form.getByLabel('Job title').fill('Data Lead');
+  await form.getByLabel('Email', { exact: true }).fill('Jordan@Example.com');
+  await form.getByLabel(/^Get in touch every/).fill('30');
+  await form.getByRole('button', { name: 'Add a person' }).click();
+  await page.getByText('Added Jordan Lee.').waitFor();
+  const jordan = page.locator('.fr-records__card', { hasText: 'Jordan Lee' });
+  await jordan.filter({ hasText: 'Data Lead at Harbor Health' }).filter({ hasText: 'Mentor' }).filter({ hasText: 'no talks logged yet' }).waitFor();
+  await jordan.locator('.fr-records__badge--warn', { hasText: 'Get in touch' }).waitFor();
+  assert.equal(await jordan.getByRole('link', { name: 'Email' }).getAttribute('href'), 'mailto:jordan@example.com');
+  await page.getByText('1 person in your network. 1 to get in touch with now.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Network'), []);
+  // Log a talk from the card: the form opens filled in with who and where.
+  await jordan.getByRole('button', { name: 'Log a talk' }).click();
+  form = page.getByRole('dialog', { name: 'Add a talk' });
+  assert.equal(await form.getByLabel('With', { exact: true }).inputValue(), 'Jordan Lee');
+  assert.equal(await form.getByLabel(/^Company/).inputValue(), 'Harbor Health');
+  await form.getByLabel(/^How/).selectOption('Coffee');
+  await form.getByLabel('What was said').fill('Their team is hiring an analyst in January.');
+  await form.getByRole('button', { name: 'Add a talk' }).click();
+  await jordan.filter({ hasText: /last in touch \w{3} \d+, \d{4} Coffee/ }).waitFor();
+  assert.equal(await jordan.locator('.fr-records__badge--warn').count(), 0, 'in touch now');
+  await page.getByText('1 person in your network.', { exact: true }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Log' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Their team is hiring an analyst in January.' }).filter({ hasText: 'Coffee' }).filter({ hasText: 'Harbor Health' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Network, Log'), []);
+  // A recruiter at an agency typed by name.
+  await page.locator('.fr-modtabs a', { hasText: 'Recruiters' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a recruiter' }).click();
+  form = page.getByRole('dialog', { name: 'Add a recruiter' });
+  await form.getByLabel('Name', { exact: true }).fill('Rae Kim');
+  await form.getByLabel('Agency or company').fill('Talent Bridge');
+  await form.getByRole('button', { name: 'Add a recruiter' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Rae Kim' }).filter({ hasText: 'at Talent Bridge' }).waitFor();
+  const [rae] = await lib('network.recruiters');
+  assert.equal(rae.Relationship, 'Recruiter');
+  // Ask to be a reference: the References form opens with their name.
+  await page.locator('.fr-modtabs a', { hasText: 'People' }).click();
+  await jordan.getByRole('button', { name: 'Ask to be a reference' }).click();
+  form = page.getByRole('dialog', { name: 'Add a reference' });
+  assert.equal(await form.getByLabel('Name', { exact: true }).inputValue(), 'Jordan Lee');
+  await form.getByRole('button', { name: 'Add a reference' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Jordan Lee' }).filter({ hasText: 'jordan@example.com' }).waitFor();
+  assert.equal((await lib('people.names')).filter((/** @type {any} */ p) => p.name === 'Jordan Lee').length, 1, 'one person, not two');
+  await page.locator('.fr-modtabs a', { hasText: 'People' }).click();
+  await jordan.locator('.fr-badge', { hasText: 'Reference' }).waitFor();
+  // Jobs: an application at Harbor Health says who you know there.
+  await goTo('/jobs/applications');
+  await page.locator('.fr-head').getByRole('button', { name: 'Add an application' }).click();
+  form = page.getByRole('dialog', { name: 'Add an application' });
+  await form.getByLabel('Job title').fill('Data Analyst');
+  await form.getByLabel('Organization', { exact: true }).fill('Harbor Health');
+  await form.getByRole('button', { name: 'Add an application' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Data Analyst, Harbor Health' }).filter({ hasText: 'you know Jordan Lee here' }).waitFor();
+  assert.equal((await lib('career.orgs')).filter((/** @type {any} */ o) => o.name === 'Harbor Health').length, 1, 'the company typed twice is one organization');
+  // Contacts' Work tab shows the same people.
+  await goTo('/contacts/work');
+  await page.locator('.fr-screen', { hasText: 'Jordan Lee' }).waitFor();
+  await page.locator('.fr-screen', { hasText: 'Rae Kim' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('Pets (December 16): a pet, a vaccine coming due that is given again on its interval, a visit marked done; a table edit; delete with Undo', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/pets', { bypassCSP: true }); // bypassed only so axe can run at the end
+  const iso = (/** @type {number} */ days) => page.evaluate((d) => { const x = new Date(); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="pets"]');
+  await page.waitForSelector('.fr-empty:has-text("No pets yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a pet' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a pet' });
+  assert.equal(await form.getByRole('button', { name: 'Add a pet' }).isDisabled(), true, 'a name first');
+  await form.getByLabel('Name').fill('Biscuit');
+  await form.getByLabel('Born').fill('2021-04');
+  await form.getByRole('button', { name: 'Add a pet' }).click();
+  await page.getByText('Added Biscuit.').waitFor();
+  await page.locator('.fr-records__card', { hasText: 'Biscuit' }).filter({ hasText: /Dog · \d+ years old/ }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Pets'), []);
+  // A vaccine given a year ago, due in 20 days.
+  await page.locator('.fr-modtabs a', { hasText: 'Vaccines' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a vaccine' }).click();
+  form = page.getByRole('dialog', { name: 'Add a vaccine' });
+  await form.locator('select').first().selectOption({ label: 'Biscuit' });
+  await form.getByLabel(/^Vaccine/).fill('Rabies');
+  await form.getByLabel('Given').fill(await iso(-345));
+  await form.getByLabel('Next due').fill(await iso(20));
+  await form.getByRole('button', { name: 'Add a vaccine' }).click();
+  const rabies = page.locator('.fr-records__card', { hasText: 'Rabies, Biscuit' });
+  await rabies.filter({ has: page.locator('.fr-records__badge--warn') }).waitFor();
+  await page.getByText('Your 1 pet. One vaccine is due soon or overdue.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Pets' }).first().click();
+  await page.locator('.fr-records__card', { hasText: 'Biscuit' }).locator('.fr-records__badge--warn').waitFor();
+  await page.locator('.fr-stat', { hasText: 'Vaccines due soon' }).filter({ hasText: 'Biscuit' }).waitFor();
+  // Given today: the next dose, due the same 365 days on; the earlier one is marked so.
+  await page.locator('.fr-modtabs a', { hasText: 'Vaccines' }).click();
+  await rabies.getByRole('button', { name: 'Given today' }).click();
+  await page.getByText('Logged Rabies for Biscuit today.').waitFor();
+  const next = await iso(365);
+  const rows = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('pets.vaccines'));
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].NextDueDate, next, 'due a year on, as before');
+  assert.equal(rows[0].IsLatest, 1);
+  await page.locator('.fr-records__card', { hasText: 'Earlier dose' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Pets, Vaccines'), []);
+  // A visit tomorrow morning, marked done (a time later today would already be past near midnight).
+  await page.locator('.fr-modtabs a', { hasText: 'Visits' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a visit' }).click();
+  form = page.getByRole('dialog', { name: 'Add a visit' });
+  await form.locator('select').first().selectOption({ label: 'Biscuit' });
+  // Two hours from now, on this page's clock: upcoming, and near enough (within a day) to be marked done, at any hour.
+  const soon = await page.evaluate(() => { const d = new Date(Date.now() + 2 * 3_600_000); const p = (/** @type {number} */ n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; });
+  await form.getByLabel('When').fill(soon);
+  await form.getByLabel('Reason').fill('Yearly checkup');
+  await form.getByRole('button', { name: 'Add a visit' }).click();
+  const visit = page.locator('.fr-records__card', { hasText: 'Vet visit, Biscuit' });
+  await visit.filter({ hasText: 'Upcoming' }).filter({ hasText: 'Yearly checkup' }).waitFor();
+  await visit.getByRole('button', { name: 'Mark done' }).click();
+  await visit.filter({ hasText: 'Done' }).waitFor();
+  // The Pets table: a breed typed in place, saved by a click outside.
+  await page.locator('.fr-modtabs a', { hasText: 'Pets' }).first().click();
+  await page.getByRole('group', { name: 'Show as' }).getByRole('button', { name: 'Table' }).click();
+  const table = page.getByRole('table', { name: /Pets, as a table/ });
+  await table.getByRole('button', { name: /^Breed for Biscuit/ }).click();
+  await table.getByRole('textbox', { name: 'Breed for Biscuit' }).fill('Beagle');
+  await page.locator('.fr-screen h1').click();
+  await page.waitForSelector('.fr-toast:has-text("Saved 1 change.")');
+  assert.deepEqual(await axeFinds(page, 'Pets table'), []);
+  await page.getByRole('group', { name: 'Show as' }).getByRole('button', { name: 'List' }).click();
+  const card = page.locator('.fr-records__card', { hasText: 'Biscuit' });
+  await card.filter({ hasText: 'Dog, Beagle' }).waitFor();
+  // Change opens the same form, filled in.
+  await card.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change pet' });
+  assert.equal(await form.getByLabel('Breed').inputValue(), 'Beagle');
+  await form.getByLabel('Notes').fill('Loves the beach.');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await card.filter({ hasText: 'Loves the beach.' }).waitFor();
+  // Delete, with Undo.
+  await card.getByRole('button', { name: 'Delete' }).click();
+  await card.locator('.fr-confirm').getByRole('button', { name: 'Delete' }).click();
+  await page.getByText('Biscuit went to the Trash.').waitFor();
+  await page.waitForSelector('.fr-empty:has-text("No pets yet")');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Biscuit' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('Tasks from modules (December 16): Add Task on a module row links back; Tasks, Modules shows each module’s tasks with a way back; done there', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/pets', { bypassCSP: true }); // bypassed only so axe can run
+  const seed = await seedChanges();
+  const fromPost = store.addTask({ title: 'Read Seeing the Ring Nebula', fromItemKey: seed.keys.a1, now: Date.now() });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...fromPost.changes]);
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a pet' }).click();
+  const form = page.getByRole('dialog', { name: 'Add a pet' });
+  await form.getByLabel('Name').fill('Biscuit');
+  await form.getByRole('button', { name: 'Add a pet' }).click();
+  const card = page.locator('.fr-records__card', { hasText: 'Biscuit' });
+  await card.getByRole('button', { name: 'Add Task' }).click();
+  await page.locator('.fr-toast', { hasText: 'Added the task Biscuit' }).waitFor();
+  // Tasks, Modules: a card for each module, the task with a way back.
+  await page.goto(served.origin + '/tasks?list=modules', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-taskmods');
+  assert.equal(await page.locator('.fr-modtabs a[aria-current="page"]').innerText(), 'Modules');
+  assert.deepEqual(await page.locator('.fr-taskmods__h').allInnerTexts(), ['Inbox', 'Pets']);
+  const pets = page.getByRole('region', { name: 'Tasks from Pets' });
+  assert.equal(await pets.locator('.fr-taskmods__title').innerText(), 'Biscuit');
+  assert.equal(await pets.getByRole('link', { name: 'Open in Pets' }).getAttribute('href'), '/pets/pets');
+  const feeds = page.getByRole('region', { name: 'Tasks from Inbox' });
+  assert.match(await feeds.locator('.fr-taskmods__meta').innerText(), /From Seeing the Ring Nebula/);
+  assert.equal(await feeds.getByRole('link', { name: 'Open in Inbox' }).getAttribute('href'), `/articles/item/${encodeURIComponent(seed.keys.a1)}`);
+  assert.deepEqual(await axeFinds(page, 'Tasks, Modules'), []);
+  // Done from here: it leaves the list, with Undo.
+  await pets.getByRole('checkbox', { name: 'Biscuit' }).check();
+  await page.getByRole('region', { name: 'Tasks from Pets' }).waitFor({ state: 'detached' });
+  await page.locator('.fr-toast', { hasText: 'Undo' }).waitFor();
+  // The way back from a row opens its module's page.
+  await feeds.getByRole('link', { name: 'Open in Inbox' }).click();
+  await page.waitForSelector('h1#fr-title:has-text("Seeing the Ring Nebula")');
+  assert.deepEqual(errors, []);
+});
+
+test('Collections (December 16): an item makes its collection, the next item goes in it, sold moves it to Gone and back', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/collections', { bypassCSP: true }); // bypassed only so axe can run at the end
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="investments"]');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an item' }).click();
+  let form = page.getByRole('dialog', { name: 'Add an item' });
+  await form.getByLabel('Name', { exact: true }).fill('1952 Topps Mickey Mantle');
+  await form.getByLabel(/^Collection/).fill('Baseball cards');
+  await form.getByLabel('Year').fill('1952');
+  await form.getByLabel(/^Grade(?!d)/).fill('3');
+  await form.getByLabel(/^Graded by/).fill('PSA');
+  await form.getByLabel(/^Kept where/).fill('Safe');
+  await form.getByRole('button', { name: 'Add an item' }).click();
+  await page.getByText('Added 1952 Topps Mickey Mantle.').waitFor();
+  const mantle = page.locator('.fr-records__card', { hasText: 'Mickey Mantle' });
+  await mantle.filter({ hasText: 'Baseball cards · 1952 · PSA 3' }).filter({ hasText: 'In Safe' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Collections'), []);
+  // The next item starts in the same collection, which the first one made.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add an item' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add an item' });
+  assert.equal(await form.getByLabel(/^Collection/).inputValue(), 'Baseball cards');
+  await form.getByLabel('Name', { exact: true }).fill('1989 Upper Deck Ken Griffey Jr.');
+  await form.getByLabel('How many').fill('3');
+  await form.getByLabel('Status').selectOption({ label: 'For sale' });
+  await form.getByRole('button', { name: 'Add an item' }).click();
+  const griffey = page.locator('.fr-records__card', { hasText: 'Griffey' });
+  await griffey.filter({ hasText: 'For sale' }).filter({ hasText: '3 of them' }).waitFor();
+  await page.getByText('4 items in 1 collection.').waitFor();
+  const cols = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('collections.list'));
+  assert.deepEqual(cols.map((/** @type {any} */ c) => [c.key, c.Name, c.Items]), [['collection:baseball-cards', 'Baseball cards', 4]]);
+  // Sold, with Undo; it moves to Gone, and back.
+  await griffey.getByRole('button', { name: 'Sold' }).click();
+  await page.getByText('Marked 1989 Upper Deck Ken Griffey Jr. sold. It’s in Gone.').waitFor();
+  await griffey.waitFor({ state: 'detached' });
+  await page.locator('.fr-modtabs a', { hasText: 'Gone' }).click();
+  const gone = page.locator('.fr-records__card', { hasText: 'Griffey' });
+  await gone.filter({ hasText: 'Sold' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Collections, Gone'), []);
+  await gone.getByRole('button', { name: 'Have it again' }).click();
+  await gone.waitFor({ state: 'detached' });
+  await page.locator('.fr-modtabs a', { hasText: 'Collections' }).first().click();
+  await page.locator('.fr-records__card', { hasText: 'Baseball cards' }).filter({ hasText: '4 items' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('Garden (December 16): a plant makes its species and garden, care done moves on by its interval and is logged, toxic to pets, ready about', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/garden', { bypassCSP: true }); // bypassed only so axe can run at the end
+  const iso = (/** @type {number} */ days) => page.evaluate((d) => { const x = new Date(); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="flora"]');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a plant' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a plant' });
+  assert.equal(await form.getByLabel(/^Where it grows/).inputValue(), 'My garden', 'a first garden has a name ready');
+  await form.getByLabel(/^Kind of plant/).fill('Tomato');
+  await form.getByLabel(/^Variety/).fill('Cherokee Purple');
+  await form.getByLabel(/^Where it grows/).fill('Back bed');
+  await form.getByLabel('Planted').fill(await iso(-10));
+  await form.getByRole('button', { name: 'Add a plant' }).click();
+  await page.getByText('Added Tomato, Cherokee Purple.').waitFor();
+  const tomato = page.locator('.fr-records__card', { hasText: 'Tomato, Cherokee Purple' });
+  await tomato.filter({ hasText: 'Back bed' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Garden'), []);
+  // The species gets its days to maturity and is toxic to pets; the plant shows both.
+  await page.locator('.fr-modtabs a', { hasText: 'Species' }).click();
+  const species = page.locator('.fr-records__card', { hasText: 'Tomato' });
+  await species.filter({ hasText: '1 growing' }).waitFor();
+  await species.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change species' });
+  await form.getByLabel(/^Days to maturity/).fill('80');
+  await form.getByLabel(/^Toxic to pets/).check();
+  await form.getByRole('button', { name: 'Save' }).click();
+  await species.locator('.fr-records__badge--bad', { hasText: 'Toxic to pets' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Plants' }).click();
+  await tomato.locator('.fr-records__badge--bad', { hasText: 'Toxic to pets' }).waitFor();
+  await tomato.filter({ hasText: 'Ready about' }).waitFor();
+  // Water every 3 days, due today; Done moves it on 3 days and logs it.
+  await page.locator('.fr-modtabs a', { hasText: 'Care' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a care job' }).click();
+  form = page.getByRole('dialog', { name: 'Add a care job' });
+  await form.locator('select').first().selectOption({ label: 'Tomato, Cherokee Purple, Back bed' });
+  await form.getByLabel(/^Every how many days/).fill('3');
+  await form.getByRole('button', { name: 'Add a care job' }).click();
+  const water = page.locator('.fr-records__card', { hasText: 'Water, Tomato' });
+  await water.locator('.fr-records__badge--warn', { hasText: 'Due today' }).waitFor();
+  await page.getByText('1 plant growing. One care job is due.').waitFor();
+  await water.getByRole('button', { name: 'Done' }).click();
+  await page.getByText(/^Logged Water for Tomato, Cherokee Purple\. Next is /).waitFor();
+  const [job] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('garden.care'));
+  assert.equal(job.NextDueDate, await iso(3));
+  assert.ok(job.LastDoneAt > Date.now() - 60_000);
+  assert.deepEqual(await axeFinds(page, 'Garden, Care'), []);
+  // Undo puts the date back and takes the log away.
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await water.locator('.fr-records__badge--warn', { hasText: 'Due today' }).waitFor();
+  assert.equal((await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('garden.log'))).length, 0);
+  await water.getByRole('button', { name: 'Done' }).click();
+  await page.locator('.fr-modtabs a', { hasText: 'History' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Water, Tomato' }).waitFor();
+  // A note of what you saw.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a note' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a note' });
+  await form.locator('select').first().selectOption({ label: 'Tomato, Cherokee Purple, Back bed' });
+  await form.getByLabel('Notes').fill('First flowers.');
+  await form.getByRole('button', { name: 'Add a note' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Note, Tomato' }).filter({ hasText: 'First flowers.' }).waitFor();
+  // The garden the plant made.
+  await page.locator('.fr-modtabs a', { hasText: 'Gardens' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Back bed' }).filter({ hasText: '1 growing' }).waitFor();
+  // Its zone from a ZIP code: only the ZIP code goes.
+  /** @type {string[]} */ const zips = [];
+  await page.route(/^https:\/\/phzmapi\.org\//, (r) => {
+    zips.push(new URL(r.request().url()).pathname);
+    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ zone: '10b', temperature_range: '35 to 40', coordinates: { lat: '26.6', lon: '-81.9' } }) });
+  });
+  await page.locator('.fr-records__card', { hasText: 'Back bed' }).getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: /^Change/ });
+  const zoneButton = form.getByRole('button', { name: 'Find my zone' });
+  assert.equal(await zoneButton.isDisabled(), true, 'only a ZIP code is looked up');
+  await form.getByLabel(/^Hardiness zone/).fill('33901');
+  await zoneButton.click();
+  await form.getByRole('button', { name: /^10b Coldest winter nights 35 to 40 °F/ }).click();
+  assert.equal(await form.getByLabel(/^Hardiness zone/).inputValue(), '10b');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Back bed' }).filter({ hasText: 'Zone 10b' }).waitFor();
+  assert.deepEqual(zips, ['/33901.json']);
+  assert.deepEqual(errors, []);
+});
+
+test('Medical (December 16): a medicine typed by name with its kind, a refill coming due, Took it with Undo; an allergy; a blood pressure reading as two numbers', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/medical', { bypassCSP: true }); // bypassed only so axe can run at the end
+  const iso = (/** @type {number} */ days) => page.evaluate((d) => { const x = new Date(); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="medical"]');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a medicine' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a medicine' });
+  await form.getByLabel(/^Medicine/).fill('Cetirizine');
+  await form.getByLabel(/^Kind/).selectOption({ label: 'Over the counter' });
+  await form.getByLabel(/^Dose/).fill('10 mg');
+  await form.getByLabel(/^Refill by/).fill(await iso(3));
+  await form.getByRole('button', { name: 'Add a medicine' }).click();
+  await page.getByText('Added Cetirizine, 10 mg.').waitFor();
+  const med = page.locator('.fr-records__card', { hasText: 'Cetirizine, 10 mg' });
+  await med.filter({ hasText: 'Over the counter · Daily' }).locator('.fr-records__badge--warn', { hasText: 'Refill by' }).waitFor();
+  const [m] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('medical.medicines'));
+  assert.equal(m.MedicationID, 'medicine:cetirizine');
+  assert.equal(m.MedicationType, 'Over-the-counter', 'the kind is kept on the medicine');
+  await page.locator('.fr-stat', { hasText: 'Refills due' }).filter({ hasText: 'Cetirizine' }).waitFor();
+  await page.locator('.fr-recalls__note', { hasText: 'Lock Seymour' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Medical'), []);
+  // A second medicine's strength and form from the National Library of Medicine's list: only the typed name goes.
+  /** @type {string[]} */ const asked = [];
+  await page.route(/^https:\/\/rxnav\.nlm\.nih\.gov\/REST\/drugs\.json/, (r) => {
+    asked.push(new URL(r.request().url()).searchParams.get('name') ?? '');
+    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ drugGroup: { conceptGroup: [
+      { tty: 'SCD', conceptProperties: [{ rxcui: '314076', name: 'lisinopril 10 MG Oral Tablet' }, { rxcui: '314077', name: 'lisinopril 20 MG Oral Tablet' }] },
+      { tty: 'SBD', conceptProperties: [{ rxcui: '206765', name: 'lisinopril 10 MG Oral Tablet [Zestril]' }] },
+    ] } }) });
+  });
+  await page.getByRole('button', { name: 'Add a medicine' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a medicine' });
+  await form.getByLabel(/^Medicine/).fill('lisinopril');
+  await form.getByRole('button', { name: 'Look up strengths' }).click();
+  await form.getByText('3 matches. Pick one to fill the form in.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Medical, Look up strengths'), []);
+  await form.getByRole('button', { name: /^Lisinopril 20 mg oral tablet$/ }).click();
+  assert.equal(await form.getByLabel(/^Dose/).inputValue(), '20 mg oral tablet');
+  await form.getByRole('button', { name: 'Add a medicine' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Lisinopril, 20 mg oral tablet' }).waitFor();
+  assert.deepEqual(asked, ['lisinopril']);
+  // Took it, then Undo; then again.
+  await med.getByRole('button', { name: 'Took it' }).click();
+  await page.getByText('Logged Cetirizine.').waitFor();
+  await med.filter({ hasText: 'Last taken' }).waitFor();
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await med.filter({ hasText: 'Last taken' }).waitFor({ state: 'detached' });
+  await med.getByRole('button', { name: 'Took it' }).click();
+  await med.filter({ hasText: 'Last taken' }).waitFor();
+  // An allergy, severe.
+  await page.locator('.fr-modtabs a', { hasText: 'Conditions' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a condition' }).click();
+  form = page.getByRole('dialog', { name: 'Add a condition' });
+  await form.getByLabel(/^Name/).fill('Penicillin');
+  await form.getByLabel('Severity').selectOption({ label: 'Severe' });
+  await form.getByLabel(/^Reaction/).fill('Hives');
+  await form.getByRole('button', { name: 'Add a condition' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Penicillin' }).filter({ hasText: 'Reaction: Hives' }).locator('.fr-records__badge--bad', { hasText: 'Severe allergy' }).waitFor();
+  // Blood pressure: both numbers in one form; the second is its own row, shown with the first.
+  await page.locator('.fr-modtabs a', { hasText: 'Measurements' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a measurement' }).click();
+  form = page.getByRole('dialog', { name: 'Add a measurement' });
+  assert.equal(await form.getByLabel('Measurement').inputValue(), 'Blood Pressure Systolic');
+  await form.getByLabel(/^Reading/).fill('122');
+  assert.equal(await form.getByRole('button', { name: 'Add a measurement' }).isDisabled(), true, 'both numbers');
+  await form.getByLabel(/^Bottom number/).fill('79');
+  await form.getByRole('button', { name: 'Add a measurement' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Blood pressure: 122/79 mmHg' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Blood pressure' }).filter({ hasText: '122/79' }).waitFor();
+  const rows = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('medical.measurements'));
+  assert.equal(rows.length, 1);
+  // A weight, in pounds, without a unit typed.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a measurement' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a measurement' });
+  await form.getByLabel('Measurement').selectOption({ label: 'Weight' });
+  assert.equal(await form.getByLabel(/^Bottom number/).count(), 0, 'one number for a weight');
+  await form.getByLabel(/^Reading/).fill('171.4');
+  await form.getByRole('button', { name: 'Add a measurement' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Weight: 171.4 lb' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Medical, Measurements'), []);
+  // Changing the blood pressure reading changes both numbers.
+  await page.locator('.fr-records__card', { hasText: 'Blood pressure' }).getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change measurement' });
+  assert.equal(await form.getByLabel(/^Bottom number/).inputValue(), '79');
+  await form.getByLabel(/^Bottom number/).fill('77');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Blood pressure: 122/77 mmHg' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('Medical doctors and places of care (Round 2, December 16): a dentist from the provider registry, a visit added from the card at their office, a pharmacy looked up, a medicine tied to both; a doctor typed on a medicine joins Doctors', { skip, timeout: 150_000 }, async () => {
+  const { page, errors } = await open('/medical/doctors', { bypassCSP: true }); // bypassed only so axe can run
+  const iso = (/** @type {number} */ days) => page.evaluate((d) => { const x = new Date(); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
+  /** @type {string[]} */ const asked = [];
+  // The registry search (Clinical Tables), answered with synthetic listings: only the typed words go.
+  await page.route(/^https:\/\/clinicaltables\.nlm\.nih\.gov\/api\/npi_(idv|org)\/v3\/search/, (r) => {
+    const u = new URL(r.request().url());
+    asked.push(`${u.pathname.includes('npi_idv') ? 'person' : 'place'}: ${u.searchParams.get('terms')}`);
+    const body = u.pathname.includes('npi_idv')
+      ? [1, ['1234567893'], { 'name.full': ['DOE, JANE'], provider_type: ['Dentist'], 'addr_practice.full': ['100 MAIN ST, SPRINGFIELD, IL 62701'], 'addr_practice.phone': ['(555) 555-0100'] }, []]
+      : [2, ['1999999999', '1888888888'], { 'name.full': ['EXAMPLE DRUG CO', 'EXAMPLE DRUG CO'], provider_type: ['Pharmacy', 'Pharmacy'], 'addr_practice.full': ['5 ELM RD, SPRINGFIELD, IL 62701', '9 OAK AVE, SPRINGFIELD, IL 62702'], 'addr_practice.phone': ['(555) 555-0199', null] }, []];
+    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  });
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a doctor' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a doctor' });
+  await form.getByLabel(/^Name/).fill('jane doe springfield');
+  await form.getByRole('button', { name: 'Look up in the provider registry' }).click();
+  await form.getByText('1 match. Pick it to fill the form in.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Medical, Doctors, Look up'), []);
+  await form.getByRole('button', { name: /^Jane Doe/ }).click();
+  assert.equal(await form.getByLabel(/^Name/).inputValue(), 'Jane Doe');
+  assert.equal(await form.getByLabel(/^Specialty/).inputValue(), 'Dentist');
+  assert.equal(await form.getByLabel(/^NPI number/).inputValue(), '1234567893');
+  assert.equal(await form.getByLabel(/^Phone/).inputValue(), '(555) 555-0100');
+  assert.equal(await form.getByLabel(/^Office address/).inputValue(), '100 Main St, Springfield, IL 62701');
+  await form.getByRole('button', { name: 'Add a doctor' }).click();
+  const doc = page.locator('.fr-records__card', { hasText: 'Jane Doe' });
+  await doc.locator('.fr-badge', { hasText: 'Dentist' }).waitFor();
+  await doc.filter({ hasText: '100 Main St, Springfield' }).waitFor();
+  assert.equal(await doc.getByRole('link', { name: 'Call' }).getAttribute('href'), 'tel:5555550100');
+  assert.equal(await doc.getByRole('link', { name: 'Registry listing' }).getAttribute('href'), 'https://npiregistry.cms.hhs.gov/provider-view/1234567893');
+  assert.match(String(await doc.getByRole('link', { name: 'Directions' }).getAttribute('href')), /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=100%20Main%20St/);
+  const [d] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('medical.doctors'));
+  assert.equal(d.key, 'doctor:person:jane-doe');
+  assert.equal(d.EstablishmentID, 'place:100-main-st-springfield', 'an office known by its address is named by its street');
+  const [office] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('medical.places'));
+  assert.equal(office.FacilityType, 'Dental Office', "a dentist's office is a dental office");
+  const orgs = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('career.orgs'));
+  assert.deepEqual(orgs, [], "an office's address isn't a company to pick in Jobs");
+  // Add a visit from the card: with her, at her office.
+  await doc.getByRole('button', { name: 'Add a visit' }).click();
+  form = page.getByRole('dialog', { name: 'Add an appointment' });
+  assert.equal(await form.getByLabel(/^Doctor/).inputValue(), 'Jane Doe');
+  assert.equal(await form.getByLabel(/^Place/).inputValue(), '100 Main St, Springfield');
+  assert.equal(await form.getByLabel(/^Kind of appointment/).inputValue(), 'Dental Cleaning');
+  await form.getByLabel('When').fill(`${await iso(5)}T09:30`);
+  await form.getByRole('button', { name: 'Add an appointment' }).click();
+  await page.getByText('Added Dental cleaning.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Appointments' }).click();
+  const visit = page.locator('.fr-records__card', { hasText: 'Dental cleaning' });
+  await visit.filter({ hasText: 'With Jane Doe' }).filter({ hasText: 'At 100 Main St, Springfield' }).waitFor();
+  await visit.getByRole('link', { name: 'Directions' }).waitFor();
+  // A pharmacy from the registry: a chain's places told apart by their street.
+  await page.locator('.fr-modtabs a', { hasText: 'Places of care' }).click();
+  await page.locator('.fr-records__card', { hasText: '100 Main St, Springfield' }).waitFor();
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a place of care' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a place of care' });
+  await form.getByLabel(/^Name/).fill('example drug springfield');
+  await form.getByRole('button', { name: 'Look up in the provider registry' }).click();
+  await form.getByRole('button', { name: /^Example Drug Co \(9 Oak Ave\)/ }).waitFor();
+  await form.getByRole('button', { name: /^Example Drug Co \(5 Elm Rd\)/ }).click();
+  assert.equal(await form.getByLabel(/^Kind of place/).inputValue(), 'Pharmacy');
+  await form.getByRole('button', { name: 'Add a place of care' }).click();
+  const pharmacy = page.locator('.fr-records__card', { hasText: 'Example Drug Co (5 Elm Rd)' });
+  await pharmacy.filter({ hasText: '5 Elm Rd, Springfield, IL 62701' }).locator('.fr-badge', { hasText: 'Pharmacy' }).waitFor();
+  await page.getByRole('button', { name: 'Pharmacies' }).click();
+  assert.equal(await page.locator('.fr-records__card').count(), 1);
+  assert.deepEqual(await axeFinds(page, 'Medical, Places of care'), []);
+  // A medicine tied to both: prescribed by her, filled at the pharmacy, with its number for refills.
+  await page.locator('.fr-modtabs a', { hasText: 'Medications' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a medicine' }).click();
+  form = page.getByRole('dialog', { name: 'Add a medicine' });
+  await form.getByLabel(/^Medicine/).fill('Amoxicillin');
+  await form.getByLabel(/^Prescribed by/).fill('Jane Doe');
+  await form.getByLabel(/^Pharmacy/).fill('Example Drug Co (5 Elm Rd)');
+  await form.getByRole('button', { name: 'Add a medicine' }).click();
+  const med = page.locator('.fr-records__card', { hasText: 'Amoxicillin' });
+  await med.filter({ hasText: 'Prescribed by Jane Doe' }).filter({ hasText: 'Filled at Example Drug Co (5 Elm Rd)' }).waitFor();
+  assert.equal(await med.getByRole('link', { name: 'Call the pharmacy' }).getAttribute('href'), 'tel:5555550199');
+  // A doctor first named on a medicine joins Doctors.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a medicine' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a medicine' });
+  await form.getByLabel(/^Medicine/).fill('Ibuprofen');
+  await form.getByLabel(/^Prescribed by/).fill('Sam Rivera');
+  await form.getByRole('button', { name: 'Add a medicine' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Ibuprofen' }).filter({ hasText: 'Prescribed by Sam Rivera' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Doctors' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Sam Rivera' }).waitFor();
+  await doc.filter({ hasText: 'Prescribed 1 of your medicines' }).locator('.fr-badge', { hasText: 'Next visit' }).waitFor();
+  assert.deepEqual(asked, ['person: jane doe springfield', 'place: example drug springfield']);
+  assert.deepEqual(errors, []);
+});
+
+test('Fitness (December 16): a run with its pace, Again with Undo, a night of sleep from last night', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/fitness', { bypassCSP: true }); // bypassed only so axe can run at the end
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="fitness"]');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a workout' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a workout' });
+  await form.getByLabel('Kind').selectOption({ label: 'Run' });
+  await form.getByLabel(/^Name/).fill('River loop');
+  await form.getByLabel('How long (minutes)').fill('32');
+  await form.getByLabel('Distance (miles)').fill('3.2');
+  await form.getByRole('button', { name: 'Add a workout' }).click();
+  const run = page.locator('.fr-records__card', { hasText: 'River loop' });
+  await run.filter({ hasText: 'Run' }).filter({ hasText: '32 min · 3.2 miles · 10:00 per mile' }).waitFor();
+  await page.getByText('1 workout in the last 7 days, 32 min.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Fitness'), []);
+  await run.first().getByRole('button', { name: 'Again' }).click();
+  await page.getByText('Logged River loop again, now.').waitFor();
+  await page.getByText('2 workouts in the last 7 days, 1 h 4 min.').waitFor();
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.getByText('1 workout in the last 7 days, 32 min.').waitFor();
+  // Sleep: last night is filled in.
+  await page.locator('.fr-modtabs a', { hasText: 'Sleep' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a night' }).click();
+  form = page.getByRole('dialog', { name: 'Add a night' });
+  assert.match(await form.getByLabel('Went to sleep').inputValue(), /T23:00$/);
+  assert.match(await form.getByLabel('Woke up').inputValue(), /T07:00$/);
+  await form.getByLabel(/^How well/).fill('4');
+  await form.getByRole('button', { name: 'Add a night' }).click();
+  await page.locator('.fr-records__card', { hasText: '8 h,' }).filter({ hasText: 'Slept 4 of 5' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Average night' }).filter({ hasText: '8 h' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Fitness, Sleep'), []);
+  assert.deepEqual(errors, []);
+});
+
+test('Recipes, Groceries and Meals (December 16): a recipe with ingredients planned for tonight, shopped for, checked off, put away in the pantry, eaten and logged', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/recipes', { bypassCSP: true }); // bypassed only so axe can run at the end
+  const iso = (/** @type {number} */ days) => page.evaluate((d) => { const x = new Date(); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="meals"]');
+  await page.waitForSelector('.fr-empty:has-text("Nothing planned")');
+  await page.locator('.fr-modtabs a', { hasText: 'Recipes' }).last().click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a recipe' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a recipe' });
+  await form.getByLabel('Name', { exact: true }).fill('Black bean tacos');
+  await form.getByLabel(/^Ingredients/).fill('2 cans black beans\n8 tortillas\n1 lime\n\nCilantro');
+  await form.getByLabel('Cooking (minutes)').fill('20');
+  await form.getByRole('button', { name: 'Add a recipe' }).click();
+  const tacos = page.locator('.fr-records__card', { hasText: 'Black bean tacos' });
+  await tacos.filter({ hasText: '20 min · 4 ingredients' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Recipes'), []);
+  // A line taken out goes; the rest keep their order.
+  await tacos.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change recipe' });
+  assert.equal(await form.getByLabel(/^Ingredients/).inputValue(), '2 cans black beans\n8 tortillas\n1 lime\nCilantro');
+  await form.getByLabel(/^Ingredients/).fill('2 cans black beans\n8 tortillas\n1 lime');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await tacos.filter({ hasText: '3 ingredients' }).waitFor();
+  // Make tonight: on the plan for today.
+  await tacos.getByRole('button', { name: 'Make tonight' }).click();
+  await page.getByText('Planned Black bean tacos for dinner tonight.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Meal plan' }).click();
+  const tonight = page.locator('.fr-records__card', { hasText: 'Black bean tacos' });
+  await tonight.locator('.fr-records__badge--going', { hasText: 'Today' }).waitFor();
+  // A meal planned by name for tomorrow; the form starts on the next day without a dinner.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a meal to the plan' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a meal to the plan' });
+  assert.equal(await form.getByLabel('Day').inputValue(), await iso(1));
+  await form.getByLabel(/^Name/).fill('Leftovers');
+  await form.getByRole('button', { name: 'Add a meal to the plan' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Leftovers' }).filter({ hasText: 'Tomorrow · Dinner' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Dinners planned' }).filter({ hasText: '2 of 7' }).waitFor();
+  // Shop for the week: the ingredients go on the list once, with Undo.
+  await page.getByRole('button', { name: 'Shop for the next 7 days' }).click();
+  await page.getByText('Put 3 things on the shopping list.').waitFor();
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForFunction(async () => (await /** @type {any} */ (window).seymour.library.query('pantry.list')).length === 0);
+  await page.getByRole('button', { name: 'Shop for the next 7 days' }).click();
+  await page.getByText('Put 3 things on the shopping list.').waitFor();
+  // Groceries: check two off, put them away.
+  await page.goto(`${served.origin}/groceries`);
+  await page.waitForSelector('.fr-panel a[data-section="groceries"]'); // on from the start (December 16)
+  const limes = page.locator('.fr-records__card', { hasText: '1 lime' });
+  await limes.waitFor();
+  await page.getByText('3 things to buy.').waitFor();
+  await limes.getByRole('button', { name: 'Got it' }).click();
+  await limes.locator('.fr-records__badge--ok', { hasText: 'In the cart' }).waitFor();
+  await page.locator('.fr-records__card', { hasText: '8 tortillas' }).getByRole('button', { name: 'Got it' }).click();
+  assert.deepEqual(await axeFinds(page, 'Groceries'), []);
+  await page.getByRole('button', { name: 'Put the cart away in the pantry' }).click();
+  await page.getByText('Put 2 things away in the pantry.').waitFor();
+  await page.getByText('1 thing to buy.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Pantry' }).click();
+  await page.locator('.fr-records__card', { hasText: '1 lime' }).filter({ hasText: 'Pantry · Bought' }).waitFor();
+  // A pantry item past its use-by date, and one running low.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add to the pantry' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add to the pantry' });
+  await form.getByLabel('Name').fill('Milk');
+  await form.getByLabel('Kept in').selectOption({ label: 'Fridge' });
+  await form.getByLabel(/^Use by/).fill(await iso(-1));
+  await form.getByRole('button', { name: 'Add to the pantry' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Milk' }).locator('.fr-records__badge--bad', { hasText: 'Past its use-by date' }).waitFor();
+  await page.locator('.fr-records__card', { hasText: 'Milk' }).getByRole('button', { name: 'Used up' }).click();
+  await page.getByText('Milk is used up.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Groceries, Pantry'), []);
+  // Ate it: logged in Meals, from the recipe.
+  await page.goto(`${served.origin}/recipes/plan`);
+  await page.locator('.fr-records__card', { hasText: 'Black bean tacos' }).getByRole('button', { name: 'Ate it' }).click();
+  await page.getByText('Logged Black bean tacos in Meals.').waitFor();
+  await page.locator('.fr-records__card', { hasText: 'Black bean tacos' }).locator('.fr-records__badge--ok', { hasText: 'Eaten' }).waitFor();
+  await page.goto(`${served.origin}/meals`);
+  await page.waitForSelector('.fr-panel a[data-section="meals"]'); // on from the start (December 16)
+  await page.locator('.fr-records__card', { hasText: 'Black bean tacos' }).filter({ hasText: 'Dinner' }).filter({ hasText: 'From your recipes' }).waitFor();
+  // A meal from a recipe with no name typed takes the recipe's.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a meal' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a meal' });
+  await form.getByLabel(/^From a recipe/).selectOption({ label: 'Black bean tacos' });
+  await form.getByRole('button', { name: 'Add a meal' }).click();
+  await page.locator('.fr-stat', { hasText: 'From your recipes' }).filter({ hasText: '2 of 2' }).waitFor();
+  assert.equal(await page.locator('.fr-records__card', { hasText: 'Black bean tacos' }).count(), 2);
+  assert.deepEqual(await axeFinds(page, 'Meals'), []);
+  // Trends: this week from the log alone; with no week before, nothing is compared.
+  await page.locator('.fr-modtabs a', { hasText: 'Trends' }).click();
+  const trend = page.locator('.fr-records__summary .fr-records__card');
+  await trend.filter({ hasText: '2 meals logged this week' }).filter({ hasText: 'Nothing logged the week before to compare' }).waitFor();
+  await trend.filter({ hasText: '2 from your recipes this week' }).waitFor();
+  await page.getByRole('heading', { name: 'What you ate most this month' }).waitFor();
+  await trend.filter({ hasText: 'Black bean tacos' }).filter({ hasText: '2 times' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Meals, Trends'), []);
+  assert.deepEqual(errors, []);
+});
+
+test('Recipes from a link (December 16): a recipe page\'s own description fills the form in; a page with no recipe says so', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/recipes/recipes', { bypassCSP: true }); // bypassed only so axe can run
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a recipe' }).click();
+  const form = page.getByRole('dialog', { name: 'Add a recipe' });
+  const fill = form.getByRole('button', { name: 'Fill in from the page' });
+  assert.equal(await fill.isDisabled(), true, 'nothing to read yet');
+  await form.getByLabel(/^Recipe link/).fill(`${served.origin}/__noprice`);
+  await fill.click();
+  await form.getByText('Couldn’t find a recipe on that page. Check the link, or type the recipe in yourself.').waitFor();
+  await form.getByLabel(/^Recipe link/).fill(`${served.origin}/__recipe`);
+  await fill.click();
+  await form.getByRole('button', { name: /^Red lentil soup 3 ingredients · 45 min · Serves 6$/ }).click();
+  await form.getByText('Filled in from “Red lentil soup”. Check it, then save.').waitFor();
+  assert.equal(await form.getByLabel('Name', { exact: true }).inputValue(), 'Red lentil soup');
+  assert.equal(await form.getByLabel(/^Ingredients/).inputValue(), '1 cup red lentils\n1 onion\n4 cups broth');
+  assert.match(await form.getByLabel(/^Instructions|^How to make it|^Steps/).inputValue(), /^1\. Soften the onion\.\n2\. Simmer with lentils and broth\.$/);
+  assert.deepEqual(await axeFinds(page, 'Recipes, Add a recipe from a link'), []);
+  assert.equal(await form.getByRole('combobox', { name: /^Meal/ }).inputValue(), 'Dinner');
+  // (The test site is plain http, which a saved link may not be; a real recipe's is https.)
+  await form.getByLabel(/^Recipe link/).fill('https://plant.example/red-lentil-soup');
+  await form.getByRole('button', { name: 'Add a recipe' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Red lentil soup' }).filter({ hasText: '45 min' }).filter({ hasText: '3 ingredients' }).filter({ hasText: 'From plant.example' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('Budget and Taxes (December 16): a plan line, a bank file imported twice, payees sorted, an account with only its last four; tax documents, a deduction and a return', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/budget', { bypassCSP: true }); // bypassed only so axe can run
+  const us = await page.evaluate(() => { const x = new Date(); return `${String(x.getMonth() + 1).padStart(2, '0')}/${String(x.getDate()).padStart(2, '0')}/${x.getFullYear()}`; });
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="budget"]');
+  // Spending opens first: empty until there is some; the plan is under Categories.
+  await page.waitForSelector('.fr-empty:has-text("Nothing spent yet")');
+  await page.locator('.fr-modtabs a', { hasText: 'Categories' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No plan yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a spending line' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a spending line' });
+  await form.getByLabel(/^Name/).fill('Groceries');
+  await form.getByLabel(/^Each month/).fill('450');
+  await form.getByRole('button', { name: 'Add a spending line' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Groceries' }).filter({ hasText: '$450.00 a month' }).waitFor();
+  // A bank file: lines above its header, quoted commas, twins, spending negative.
+  const csv = `Account: Everyday Checking\n"Posting Date","Description","Amount","Balance"\n${us},"POS DEBIT GREEN MARKET #1234 FORT MYERS FL","-64.20",""\n${us},"PAYROLL, ACME CO","2,000.00",""\n${us},"COFFEE CORNER",-5.00,\n${us},"COFFEE CORNER",-5.00,\n${us},"GREEN MARKET #88 FORT MYERS",-30.00,\nTotal,,,\n`;
+  await page.locator('.fr-modtabs a', { hasText: 'Transactions' }).click();
+  await page.getByRole('button', { name: 'Import a bank file' }).first().click();
+  form = page.getByRole('dialog', { name: 'Import a bank file' });
+  await form.getByLabel(/^Account/).fill('Everyday Checking');
+  await form.getByLabel('Kind of account').waitFor();
+  await form.getByLabel(/^CSV, OFX or QFX file/).setInputFiles({ name: 'activity.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await form.getByText(/^5 transactions,/).waitFor();
+  await form.getByText('1 row isn’t a transaction and is left out.').waitFor();
+  await form.getByRole('cell', { name: 'Spent $64.20' }).waitFor();
+  assert.equal(await form.getByLabel('This file shows spending as positive numbers').isChecked(), false);
+  assert.deepEqual(await axeFinds(page, 'Budget, Import a bank file'), []);
+  await form.getByRole('button', { name: 'Import 5 transactions' }).click();
+  await page.getByText('Imported 5 transactions (0 sorted by payee).').waitFor();
+  const market = page.locator('.fr-records__card', { hasText: 'Pos Debit Green Market #1234 Fort Myers FL' });
+  await market.filter({ hasText: 'Spent $64.20' }).filter({ hasText: 'Not sorted' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Not sorted' }).filter({ hasText: '4' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Came in' }).filter({ hasText: '$2,000' }).waitFor();
+  // Sorted once, a payee sorts the rest.
+  await market.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change transaction' });
+  assert.equal(await form.getByLabel('Amount', { exact: true }).inputValue(), '64.2');
+  await form.getByLabel(/^Spending line/).fill('Groceries');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await market.filter({ hasNotText: 'Not sorted' }).filter({ hasText: 'Groceries' }).waitFor();
+  await page.getByRole('button', { name: 'Sort by payees sorted before' }).click();
+  await page.getByText('Sorted 1 transaction by its payee.').waitFor();
+  await page.locator('.fr-records__card', { hasText: 'Green Market #88' }).filter({ hasText: 'Groceries' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Budget, Transactions'), []);
+  // The same file again adds nothing; the account and columns are remembered.
+  await page.getByRole('button', { name: 'Import a bank file' }).first().click();
+  form = page.getByRole('dialog', { name: 'Import a bank file' });
+  await form.getByLabel(/^CSV, OFX or QFX file/).setInputFiles({ name: 'activity.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await form.getByText(/^5 transactions,/).waitFor();
+  assert.equal(await form.getByLabel(/^Account/).inputValue(), 'Everyday Checking');
+  await form.getByRole('button', { name: 'Import 5 transactions' }).click();
+  await page.getByText('Nothing new in that file: 5 already here.').waitFor();
+  assert.equal(await page.locator('.fr-records__card').count(), 5);
+  // The plan's bar.
+  await page.locator('.fr-modtabs a', { hasText: 'Categories' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Groceries' }).getByRole('img', { name: '$94.20 of $450.00 spent this month' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Budget, Categories'), []);
+  // Spending: the month at a glance, then each line's share, biggest first.
+  await page.locator('.fr-modtabs a', { hasText: 'Spending' }).click();
+  await page.locator('.fr-stat', { hasText: /^Spent in / }).filter({ hasText: '$104' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Left' }).filter({ hasText: '$346' }).waitFor();
+  await page.locator('.fr-stat', { hasText: /^Saved in / }).filter({ hasText: '$1,896' }).waitFor();
+  assert.deepEqual(await page.locator('.fr-records__summary .fr-records__name').allInnerTexts(), ['Groceries', 'Not sorted']);
+  await page.locator('.fr-records__summary .fr-records__card', { hasText: 'Groceries' }).getByRole('img', { name: '$94.20 spent' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Budget, Spending'), []);
+  // Only an account number's last four digits are kept.
+  await page.locator('.fr-modtabs a', { hasText: 'Accounts' }).click();
+  const acct = page.locator('.fr-records__card', { hasText: 'Everyday Checking' });
+  await acct.filter({ hasText: 'Balance $1,895.80' }).waitFor();
+  await acct.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change account' });
+  await form.getByLabel(/^Last four digits/).fill('0012 3456 789');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await acct.filter({ hasText: 'Ending 6789' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('budget.accounts').then((/** @type {any[]} */ r) => r[0].LastFour)), '6789');
+  assert.deepEqual(await axeFinds(page, 'Budget, Accounts'), []);
+  // A card's QFX file: nothing to pick; the account named from the file with only its last four.
+  const qfx = '<?xml version="1.0"?><?OFX OFXHEADER="200" VERSION="220"?><OFX><SIGNONMSGSRSV1><SONRS><FI><ORG>Brightline Card</ORG></FI></SONRS></SIGNONMSGSRSV1>'
+    + '<CREDITCARDMSGSRSV1><CCSTMTTRNRS><CCSTMTRS><CCACCTFROM><ACCTID>4111111111111111</ACCTID></CCACCTFROM><BANKTRANLIST>'
+    + `<STMTTRN><TRNTYPE>DEBIT</TRNTYPE><DTPOSTED>${new Date().getFullYear()}0101</DTPOSTED><TRNAMT>-9.99</TRNAMT><FITID>A1</FITID><NAME>STREAMBOX</NAME></STMTTRN>`
+    + '</BANKTRANLIST></CCSTMTRS></CCSTMTTRNRS></CREDITCARDMSGSRSV1></OFX>';
+  await page.locator('.fr-modtabs a', { hasText: 'Transactions' }).click();
+  await page.getByRole('button', { name: 'Import a bank file' }).first().click();
+  form = page.getByRole('dialog', { name: 'Import a bank file' });
+  await form.getByLabel(/^CSV, OFX or QFX file/).setInputFiles({ name: 'card.qfx', mimeType: 'application/x-ofx', buffer: Buffer.from(qfx) });
+  await form.getByText(/^Read as a Quicken \(OFX\) file/).waitFor();
+  assert.equal(await form.getByLabel(/^Account/).inputValue(), 'Brightline Card ending 1111');
+  assert.equal(await form.getByLabel('Kind of account').inputValue(), 'Credit Card');
+  assert.equal(await form.getByLabel(/^Date/).count(), 0, 'no columns to pick');
+  await form.getByRole('cell', { name: 'Spent $9.99' }).waitFor();
+  await form.getByRole('button', { name: 'Import 1 transaction' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Streambox' }).or(page.locator('.fr-records__card', { hasText: 'STREAMBOX' })).first().waitFor();
+  assert.ok(!JSON.stringify(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('budget.accounts'))).includes('41111111'), 'never the whole card number');
+
+  // Taxes: a document expected and arrived, a deduction, and a return filed.
+  await page.goto(`${served.origin}/taxes`);
+  await page.waitForSelector('.fr-panel a[data-section="taxes"]'); // on from the start (December 16)
+  await page.waitForSelector('.fr-empty:has-text("No documents yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a document' }).click();
+  form = page.getByRole('dialog', { name: 'Add a document' });
+  await form.getByLabel(/^From/).fill('Acme Co');
+  await form.getByRole('button', { name: 'Add a document' }).click();
+  const w2 = page.locator('.fr-records__card', { hasText: 'W-2 (wages) from Acme Co' });
+  await w2.filter({ hasText: 'Waiting' }).waitFor();
+  await w2.getByRole('button', { name: 'Got it' }).click();
+  await w2.locator('.fr-records__badge--ok', { hasText: 'In' }).waitFor();
+  await page.locator('.fr-stat', { hasText: /^In for/ }).filter({ hasText: '1 of 1' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Taxes'), []);
+  await page.locator('.fr-modtabs a', { hasText: 'Deductions' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a deductible expense' }).click();
+  form = page.getByRole('dialog', { name: 'Add a deductible expense' });
+  await form.getByLabel('Paid to').fill('Red Cross');
+  await form.getByLabel('Amount', { exact: true }).fill('50');
+  await form.getByLabel(/^Account/).fill('Everyday Checking');
+  await form.getByRole('button', { name: 'Add a deductible expense' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Red Cross' }).filter({ hasText: 'Spent $50.00' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Deductions' }).first().filter({ hasText: '$50.00' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Returns' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a return' }).click();
+  form = page.getByRole('dialog', { name: 'Add a return' });
+  await form.getByLabel('Result').selectOption({ label: 'Refund' });
+  await form.getByLabel(/^Amount/).fill('1204');
+  await form.getByRole('button', { name: 'Add a return' }).click();
+  const ret = page.locator('.fr-records__card', { hasText: /\d{4} federal return/ });
+  await ret.filter({ hasText: 'Refund $1,204.00' }).filter({ hasText: '1 of 1 documents in' }).waitFor();
+  await ret.getByRole('button', { name: 'Filed it' }).click();
+  await page.getByText(/Marked the \d{4} federal return as filed\./).waitFor();
+  await ret.filter({ hasText: 'Filed' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Taxes, Returns'), []);
+  // Deadlines: the federal dates in the year ahead, worked out here; the filed year's says Filed.
+  await page.locator('.fr-modtabs a', { hasText: 'Deadlines' }).click();
+  const dates = page.locator('.fr-records__summary .fr-records__card');
+  await dates.filter({ hasText: 'Federal filing deadline' }).first().waitFor();
+  assert.ok(await dates.count() >= 5, 'about a year of dates');
+  await dates.filter({ hasText: 'Federal filing deadline' }).locator('.fr-records__badge--ok', { hasText: 'Filed' }).waitFor();
+  await dates.filter({ hasText: 'W-2s and 1099s due to you' }).first().waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Add a return' }).count(), 1, 'Add opens a return from here');
+  assert.deepEqual(await axeFinds(page, 'Taxes, Deadlines'), []);
+  // The deduction is Budget's transaction too.
+  await page.goto(`${served.origin}/budget/tx`);
+  await page.locator('.fr-records__card', { hasText: 'Red Cross' }).locator('.fr-records__badge--going', { hasText: 'Tax deductible' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('Devices, Round 2 (December 16): end of updates looked up on endoflife.date; a breach after the last password change marked on an account; a password checked by 5 characters of its hash, never sent', { skip, timeout: 150_000 }, async () => {
+  const { page, errors } = await open('/devices', { bypassCSP: true }); // bypassed only so axe can run
+  const { createHash } = await import('node:crypto');
+  /** @type {string[]} */ const asked = [];
+  const json = (/** @type {any} */ r, /** @type {unknown} */ body) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  await page.route(/^https:\/\/endoflife\.date\/api\/v1\/products/, (r) => {
+    const u = new URL(r.request().url());
+    asked.push(u.pathname);
+    if (u.pathname.endsWith('/products')) return json(r, { result: [{ name: 'iphone', label: 'Apple iPhone', category: 'device', tags: ['apple', 'device', 'mobile-phone'] }, { name: 'python', label: 'Python', category: 'lang', tags: [] }] });
+    return json(r, { result: { name: 'iphone', label: 'Apple iPhone', releases: [
+      { name: '16', label: '16', isEol: false, eolFrom: null }, { name: 'x', label: 'X', isEol: true, eolFrom: '2023-09-18' }, { name: 'xr', label: 'XR', isEol: true, eolFrom: '2024-09-16' },
+    ] } });
+  });
+  await page.route('https://haveibeenpwned.com/api/v3/breaches', (r) => json(r, [
+    { Name: 'ExampleShop', Title: 'Example Shop', Domain: 'shop.example', BreachDate: '2024-05-01', IsVerified: true, DataClasses: ['Email addresses', 'Passwords'] },
+    { Name: 'OldForum', Title: 'Old Forum', Domain: 'forum.example', BreachDate: '2015-02-01', IsVerified: true, DataClasses: ['Email addresses'] },
+  ]));
+  const secret = 'correct horse battery staple';
+  const hash = createHash('sha1').update(secret).digest('hex').toUpperCase();
+  await page.route(/^https:\/\/api\.pwnedpasswords\.com\/range\//, (r) => {
+    asked.push(r.request().url());
+    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'text/plain' }, body: `0018A45C4D1DEF81644B54AB7F969B88D65:1\r\n${hash.slice(5)}:3\r\n` });
+  });
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a device' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a device' });
+  await form.getByLabel(/^Maker/).fill('apple');
+  await form.getByLabel(/^Model/).fill('iphone x');
+  await form.getByRole('button', { name: 'Look up end of updates' }).click();
+  await form.getByRole('button', { name: /^Apple iPhone X\b/ }).first().waitFor();
+  assert.deepEqual(await axeFinds(page, 'Devices, Look up end of updates'), []);
+  await form.getByRole('button', { name: /^Apple iPhone X Updates ended/ }).click();
+  assert.equal(await form.getByLabel(/^Maker/).inputValue(), 'Apple');
+  assert.equal(await form.getByLabel(/^Model/).inputValue(), 'iPhone X');
+  assert.equal(await form.getByLabel(/^Kind/).inputValue(), 'Phone');
+  assert.equal(await form.getByLabel(/^Updates end/).inputValue(), '2023-09-18');
+  await form.getByRole('button', { name: 'Add a device' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Apple iPhone X' }).locator('.fr-badge', { hasText: 'No more updates' }).waitFor();
+  assert.deepEqual(asked, ['/api/v1/products', '/api/v1/products/iphone'], 'only the iPhone product asked for: the maker and model typed, nothing else');
+  // Accounts: a breach after the last password change is marked; one before it is said quietly.
+  await page.locator('.fr-modtabs a', { hasText: 'Accounts' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an account' }).click();
+  form = page.getByRole('dialog', { name: 'Add an account' });
+  await form.getByLabel(/^Service/).fill('Example Shop');
+  await form.getByLabel(/^Website/).fill('shop.example');
+  await form.getByLabel(/^Password last changed/).fill('2023-01-10');
+  await form.getByRole('button', { name: 'Add an account' }).click();
+  const shop = page.locator('.fr-records__card', { hasText: 'Example Shop' });
+  await shop.locator('.fr-badge', { hasText: 'Breach May 2024: change this password' }).waitFor();
+  await page.getByText('Breaches of your accounts’ sites, from the public list kept by').waitFor();
+  await shop.filter({ hasText: 'Example Shop had a data breach in May 2024, passwords included' }).waitFor();
+  assert.equal(await shop.getByRole('link', { name: 'Open the site' }).getAttribute('href'), 'https://shop.example');
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add an account' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add an account' });
+  await form.getByLabel(/^Service/).fill('Old Forum');
+  await form.getByLabel(/^Website/).fill('https://www.forum.example/login');
+  await form.getByLabel(/^Password last changed/).fill('2016-03-01');
+  await form.getByRole('button', { name: 'Add an account' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Old Forum' }).locator('.fr-badge', { hasText: 'Breach Feb 2015, before your last change' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Change after a breach' }).filter({ hasText: '1' }).waitFor();
+  // A password checked: 5 characters of its hash leave, never the password; the field clears.
+  const pw = page.getByLabel('Password to check');
+  await pw.fill(secret);
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
+  await page.getByText('Found 3 times in known leaks.', { exact: false }).waitFor();
+  assert.equal(await pw.inputValue(), '');
+  const ranges = asked.filter((u) => u.includes('pwnedpasswords'));
+  assert.deepEqual(ranges, [`https://api.pwnedpasswords.com/range/${hash.slice(0, 5)}`]);
+  assert.ok(!ranges.some((u) => u.includes(encodeURIComponent(secret)) || u.includes(hash.slice(5))));
+  const kept = await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(/** @type {any} */ (window).seymour.library.query('devices.accounts')));
+  assert.ok(!kept.includes(secret), 'the password is kept nowhere');
+  assert.deepEqual(await axeFinds(page, 'Devices, Accounts with breaches'), []);
+  assert.deepEqual(errors, []);
+});
+
+test('Devices and Websites (December 16): a model said once for two devices, a device retired, an account without 2-step; sites checked from the device, a domain renewed', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/devices', { bypassCSP: true }); // bypassed only so axe can run
+  const inDays = (/** @type {number} */ n) => page.evaluate((k) => { const x = new Date(); x.setDate(x.getDate() + k); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, n);
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="devices"]');
+  await page.waitForSelector('.fr-empty:has-text("No devices yet")');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a device' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a device' });
+  await form.getByLabel(/^Maker/).fill('Acme');
+  await form.getByLabel(/^Model/).fill('Fone 5');
+  await form.getByLabel(/^Kind/).selectOption({ label: 'Phone' });
+  await form.getByLabel(/^Updates end/).fill('2020');
+  await form.getByLabel('Warranty ends').fill(await inDays(30));
+  assert.deepEqual(await axeFinds(page, 'Devices, Add a device'), []);
+  await form.getByRole('button', { name: 'Add a device' }).click();
+  const fone = page.locator('.fr-records__card', { hasText: 'Acme Fone 5' }).filter({ hasNotText: 'Work phone' });
+  await fone.filter({ hasText: 'No more updates' }).filter({ hasText: 'Updates ended 2020' }).filter({ hasText: 'Warranty ends soon' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'No more updates' }).filter({ hasText: '1' }).waitFor();
+  // The same model typed again: one model, so its end of updates is said once for both.
+  await page.getByRole('button', { name: 'Add a device' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a device' });
+  await form.getByLabel(/^Maker/).fill('acme');
+  await form.getByLabel(/^Model/).fill('Fone 5');
+  await form.getByLabel(/^Kind/).selectOption({ label: 'Phone' });
+  await form.getByLabel(/^Your name for it/).fill('Work phone');
+  await form.getByLabel(/^Updates end/).fill('2031');
+  await form.getByRole('button', { name: 'Add a device' }).click();
+  const work = page.locator('.fr-records__card', { hasText: 'Work phone' });
+  await work.filter({ hasText: 'Updates until 2031' }).waitFor();
+  await fone.filter({ hasText: 'Updates until 2031' }).filter({ hasNotText: 'No more updates' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('devices.models').then((/** @type {any[]} */ r) => r.length)), 1);
+  assert.deepEqual(await axeFinds(page, 'Devices'), []);
+  await work.getByRole('button', { name: 'Retire' }).click();
+  await page.getByText('Work phone moved to Past.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Past' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Work phone' }).filter({ hasText: 'Retired' }).waitFor();
+  // An account: no 2-step until it's said to be on, and never a password.
+  await page.locator('.fr-modtabs a', { hasText: 'Accounts' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an account' }).click();
+  form = page.getByRole('dialog', { name: 'Add an account' });
+  assert.equal(await form.getByLabel(/password$/i).count(), 0, 'no field for a password');
+  await form.getByLabel(/^Service/).fill('Example Mail');
+  await form.getByLabel('Username').fill('pat');
+  await form.getByRole('button', { name: 'Add an account' }).click();
+  const mail = page.locator('.fr-records__card', { hasText: 'Example Mail' });
+  await mail.filter({ hasText: 'No 2-step' }).waitFor();
+  await mail.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change account' });
+  await form.getByLabel(/^2-step sign-in is on/).check();
+  await form.getByLabel('2-step by').selectOption({ label: 'Passkey' });
+  await form.getByRole('button', { name: 'Save' }).click();
+  await mail.filter({ hasText: '2-step by Passkey' }).filter({ hasNotText: 'No 2-step' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Devices, Accounts'), []);
+
+  // Websites: one site answers, one doesn't; checked from this page, nowhere else.
+  /** @type {string[]} */ const asked = [];
+  await page.route('https://up.example/**', (/** @type {any} */ r) => { asked.push(r.request().url()); return r.fulfill({ status: 200, body: 'ok' }); });
+  await page.route('https://down.example/**', (/** @type {any} */ r) => { asked.push(r.request().url()); return r.abort('connectionrefused'); });
+  await page.goto(`${served.origin}/websites`);
+  await page.waitForSelector('.fr-panel a[data-section="apps"]'); // on from the start (December 16); inside Apps (Round 3)
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a site' }).click();
+  form = page.getByRole('dialog', { name: 'Add a site' });
+  await form.getByLabel(/^Address/).fill('up.example');
+  await form.getByLabel(/^Domain/).fill('Up.Example');
+  await form.getByRole('button', { name: 'Add a site' }).click();
+  const up = page.locator('.fr-records__card', { hasText: 'up.example' });
+  await up.filter({ hasText: /Answered in \d+ ms at/ }).waitFor();
+  await page.getByRole('button', { name: 'Add a site' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a site' });
+  await form.getByLabel(/^Address/).fill('https://down.example');
+  await form.getByLabel(/^Name/).fill('Old shop');
+  await form.getByRole('button', { name: 'Add a site' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Old shop' }).filter({ hasText: 'Not answering' }).filter({ hasText: /Didn’t answer at/ }).waitFor();
+  // Check now adds one more check of each site (how many ran before depends on when the second site was added).
+  const ran = async () => { const m = /Answered (?:1 check|100% of (\d+) checks) this week/.exec(await up.textContent() ?? ''); assert.ok(m, 'up.example answered'); return Number(m[1] ?? 1); };
+  const before = await ran();
+  await page.getByRole('button', { name: 'Check now' }).click();
+  await up.filter({ hasText: `Answered 100% of ${before + 1} checks this week` }).waitFor();
+  assert.ok(asked.every((u) => /^https:\/\/(up|down)\.example\/$/.test(u)), asked.join());
+  assert.deepEqual(await axeFinds(page, 'Websites'), []);
+  // The domain made from the site: it expires soon, then is renewed a year on.
+  await page.locator('.fr-modtabs a', { hasText: 'Domains' }).click();
+  const dom = page.locator('.fr-records__card', { hasText: 'up.example' });
+  await dom.filter({ hasText: '1 site' }).waitFor();
+  await dom.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change domain' });
+  const soon = await inDays(10);
+  await form.getByLabel(/^Expires/).fill(soon);
+  await form.getByLabel(/^Renews automatically/).uncheck();
+  await form.getByRole('button', { name: 'Save' }).click();
+  await dom.filter({ hasText: 'Expires soon' }).waitFor();
+  await dom.getByRole('button', { name: 'Renewed a year' }).click();
+  await page.getByText(/^up\.example now expires/).waitFor();
+  await dom.filter({ hasNotText: 'Expires soon' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('websites.domains').then((/** @type {any[]} */ r) => r[0].ExpirationDate)), `${+soon.slice(0, 4) + 1}${soon.slice(4)}`);
+  // A domain added by looking it up in RDAP (December 16): its dates and registrar filled in.
+  await page.route(/^https:\/\/rdap\.org\/domain\//, (r) => r.fulfill({ status: 200, contentType: 'application/rdap+json', headers: { 'access-control-allow-origin': '*' },
+    body: JSON.stringify({ objectClassName: 'domain', ldhName: 'PLANTS.EXAMPLE', events: [{ eventAction: 'registration', eventDate: '2014-03-02T18:11:00Z' }, { eventAction: 'expiration', eventDate: '2031-03-02T18:11:00Z' }],
+      entities: [{ objectClassName: 'entity', roles: ['registrar'], vcardArray: ['vcard', [['version', {}, 'text', '4.0'], ['fn', {}, 'text', 'Example Registrar, LLC']]] }] }) }));
+  await page.getByRole('button', { name: 'Add a domain' }).click();
+  form = page.getByRole('dialog', { name: 'Add a domain' });
+  await form.getByLabel(/^Domain/).fill('https://Plants.Example/shop');
+  await form.getByRole('button', { name: 'Look it up' }).click();
+  await form.getByRole('button', { name: /plants\.example/ }).click();
+  assert.equal(await form.getByLabel(/^Expires/).inputValue(), '2031-03-02');
+  assert.equal(await form.getByLabel(/^Registrar/).inputValue(), 'Example Registrar, LLC');
+  await form.getByRole('button', { name: 'Add a domain' }).click();
+  await page.locator('.fr-records__card', { hasText: 'plants.example' }).filter({ hasText: 'Example Registrar, LLC' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Websites, Domains'), []);
+  assert.deepEqual(errors.filter((e) => !/Failed to load resource/.test(e)), []);
+});
+
+test('Dates ahead on Home (December 16): a late vaccine, a pet visit, a domain and a birthday from their modules, soonest first; a switched-off module stays off', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/home', { bypassCSP: true }); // bypassed only so axe can run
+  const T = Date.now();
+  const day = (/** @type {number} */ n) => { const x = new Date(); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const visit = new Date(); visit.setDate(visit.getDate() + 3); visit.setHours(15, 0, 0, 0);
+  // A layout saved before Dates ahead came: it joins on, near the top.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('home.layout', [{ id: 'attention', type: 'attention', on: true, size: 3 }, { id: 'continue', type: 'continue', on: true, size: 3 }, { id: 'tasks', type: 'tasks', on: true, size: 1 }]));
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('sections.off', ['medical']));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'Pets', k: 'pet1', v: { Name: 'Biscuit', Species: 'Dog', CreatedAt: T } },
+    { o: 'put', t: 'Vaccinations', k: 'vac1', v: { PetID: 'pet1', VaccineName: 'Rabies', DateGiven: day(-1100), NextDueDate: day(-4), CreatedAt: T } },
+    { o: 'put', t: 'Appointments', k: 'ap1', v: { PetID: 'pet1', AppointmentType: 'Vet Visit', Status: 'Scheduled', ScheduledAt: visit.getTime(), CreatedAt: T } },
+    { o: 'put', t: 'Domains', k: 'domain:example.com', v: { Name: 'example.com', ExpirationDate: day(20), IsAutoRenew: 0, CreatedAt: T } },
+    { o: 'put', t: 'People', k: 'person:sam', v: { Name: 'Sam Rivera', CreatedAt: T } },
+    { o: 'put', t: 'Occasions', k: 'oc1', v: { PersonID: 'person:sam', Name: 'Sam’s birthday', OccasionType: 'Birthday', MonthDay: day(10).slice(5), RemindDaysBefore: 14, CreatedAt: T } },
+    { o: 'put', t: 'Medications', k: 'med:x', v: { Name: 'Allergy pills', CreatedAt: T } },
+    { o: 'put', t: 'PersonMedications', k: 'pm1', v: { MedicationID: 'med:x', Status: 'Active', NextRefillDate: day(2), CreatedAt: T } },
+  ]);
+  const widget = page.locator('.fr-widget', { has: page.getByRole('heading', { name: 'Dates ahead' }) });
+  await widget.locator('.fr-wrow').nth(3).waitFor();
+  assert.deepEqual((await widget.locator('.fr-wrow .fr-wrow__title').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim()), ['Late Rabies (Biscuit)', 'Vet Visit (Biscuit)', 'Sam’s birthday (Sam Rivera)', 'example.com'],
+    'Medical is switched off, so the refill stays off Home');
+  await widget.locator('.fr-wrow').first().locator('.fr-badge--warn', { hasText: 'Late' }).waitFor();
+  const heads = await page.locator('.fr-wgrid .fr-widget__head h2').allInnerTexts();
+  assert.ok(heads.indexOf('Dates ahead') !== -1 && heads.indexOf('Dates ahead') < heads.indexOf('Continue'), `joins near the top: ${heads.join(', ')}`);
+  const first = await widget.locator('.fr-wrow .fr-rows__meta').first().innerText();
+  assert.match(first, /^Vaccine due · 4 days late · .+ · Pets$/);
+  assert.match(await widget.locator('.fr-wrow .fr-rows__meta').nth(1).innerText(), /^Appointment · in 3 days · .+3:00.PM · Pets$/);
+  assert.equal(await widget.locator('.fr-wrow a').first().getAttribute('href'), '/pets/vaccines');
+  assert.deepEqual(await axeFinds(page, 'Home, Dates ahead'), []);
+  await widget.locator('.fr-wrow a', { hasText: 'example.com' }).click();
+  await page.waitForURL(/\/websites\/domains$/);
+  assert.deepEqual(errors, []);
+});
+
+test('Follow anything (December 16): a birthday typed in Add goes to Gifts with its date filled in, turning Gifts back on; a GitHub project to Updates, a ZIP code to Places', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/home', { bypassCSP: true }); // bypassed only so axe can run
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('sections.off', ['gifts']));
+  await page.getByRole('button', { name: 'Follow anything' }).first().click();
+  let sheet = page.getByRole('dialog', { name: 'Follow anything' });
+  await sheet.getByLabel('What to add').fill('Mom’s birthday Jan 9');
+  const keep = sheet.locator('.fr-add__keep');
+  await keep.getByRole('button', { name: /Remember it in Gifts/ }).filter({ hasText: 'gift ideas. Gifts is switched off. Choosing this turns it on.' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Add, Follow anything with a module offered'), []);
+  await keep.getByRole('button', { name: /Remember it in Gifts/ }).click();
+  await page.waitForURL(/\/gifts\/occasions$/);
+  const form = page.getByRole('dialog', { name: 'Add an occasion' });
+  assert.equal(await form.getByLabel(/^Name/).inputValue(), 'Mom’s birthday');
+  assert.equal(await form.getByLabel(/^Month/).inputValue(), '01');
+  assert.equal(await form.getByLabel(/^Day/).inputValue(), '9');
+  await form.getByRole('button', { name: 'Add an occasion' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Mom’s birthday' }).waitFor();
+  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('sections.off')), []);
+  // A project's releases: Updates opens its form with the project typed in.
+  await page.getByRole('button', { name: 'Follow anything' }).first().click();
+  sheet = page.getByRole('dialog', { name: 'Follow anything' });
+  await sheet.getByLabel('What to add').fill('nodejs/node');
+  await sheet.locator('.fr-add__keep').getByRole('button', { name: /Watch its releases in Updates/ }).click();
+  await page.waitForURL(/\/updates\/releases$/);
+  const watch = page.getByRole('dialog', { name: 'Add a service or project' });
+  assert.equal(await watch.locator('input[type="text"]').first().inputValue(), 'nodejs/node');
+  await page.keyboard.press('Escape');
+  await watch.waitFor({ state: 'detached' });
+  // A ZIP code: Weather's place search with it typed in.
+  await page.getByRole('button', { name: 'Follow anything' }).first().click();
+  sheet = page.getByRole('dialog', { name: 'Follow anything' });
+  await sheet.getByLabel('What to add').fill('33901');
+  await sheet.locator('.fr-add__keep').getByRole('button', { name: /Add it as a place/ }).click();
+  await page.waitForURL(/\/places$/);
+  // The place search opens empty for a moment, then with what was typed (a slower machine shows the gap).
+  await page.waitForFunction(() => /** @type {HTMLInputElement | null} */ (document.querySelector('#wx-q'))?.value === '33901');
+  assert.deepEqual(errors, []);
+});
+
+test('Music (December 16): an artist followed from MusicBrainz, their new and coming albums checked once, one wanted, then heard', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/music', { bypassCSP: true }); // bypassed only so axe can run
+  const ART = '5b11f4ce-a62d-471e-81fc-a69a8278c7da';
+  const day = (/** @type {number} */ n) => { const x = new Date(); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  let browsed = 0;
+  const json = (/** @type {any} */ body) => ({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  await page.route(/^https:\/\/musicbrainz\.org\/ws\/2\//, (r) => {
+    const url = new URL(r.request().url());
+    assert.equal(r.request().headers().cookie, undefined, 'no cookies go to MusicBrainz');
+    if (url.pathname === '/ws/2/artist') {
+      assert.equal(url.searchParams.get('query'), 'Lantern Choir', 'only the typed name goes');
+      return r.fulfill(json({ artists: [
+        { id: ART, name: 'Lantern Choir', type: 'Group', country: 'US', 'life-span': { begin: '2011' }, disambiguation: 'indie band from Ohio' },
+        { id: 'f27ec8db-af05-4f36-916e-3d57f91ecf5e', name: 'Lantern Choir', type: 'Person', country: 'GB' },
+      ] }));
+    }
+    if (url.pathname === '/ws/2/release-group' && url.searchParams.get('artist') === ART) {
+      browsed += 1;
+      return r.fulfill(json({ 'release-group-count': 3, 'release-groups': [
+        { id: '11111111-1111-4111-8111-111111111111', title: 'Paper Moons', 'primary-type': 'Album', 'first-release-date': day(-20), 'secondary-types': [] },
+        { id: '22222222-2222-4222-8222-222222222222', title: 'Night Ferry', 'primary-type': 'EP', 'first-release-date': day(25), 'secondary-types': [] },
+        { id: '33333333-3333-4333-8333-333333333333', title: 'First Light', 'primary-type': 'Album', 'first-release-date': '2013-04-02', 'secondary-types': [] },
+      ] }));
+    }
+    return r.fulfill({ status: 404, body: '' });
+  });
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="music"]');
+  await page.locator('.fr-music__new').getByText('Follow artists, and their new and coming albums show here.').waitFor();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an artist' }).click();
+  const form = page.getByRole('dialog', { name: 'Add an artist' });
+  await form.getByLabel(/^Artist/).fill('Lantern Choir');
+  await form.getByRole('button', { name: 'Look up on MusicBrainz' }).click();
+  await form.getByRole('button', { name: /Lantern Choir.*Group · US · 2011 · indie band from Ohio/ }).click();
+  assert.deepEqual(await axeFinds(page, 'Music, Follow an artist'), []);
+  await form.getByRole('button', { name: 'Add an artist' }).click();
+  const fresh = page.locator('.fr-music__new');
+  await fresh.locator('.fr-rows__row', { hasText: 'Night Ferry' }).filter({ hasText: 'Coming' }).waitFor();
+  assert.deepEqual(await fresh.locator('.fr-rows__title').allInnerTexts().then((x) => x.map((s) => s.replace(/\s+/g, ' ').trim())), ['Coming Night Ferry', 'Paper Moons'], 'coming first; the 2013 album is too old');
+  assert.match(await fresh.locator('.fr-rows__row', { hasText: 'Paper Moons' }).locator('.fr-rows__meta').innerText(), /^Lantern Choir · Album · Out since /);
+  assert.equal(await fresh.getByRole('link', { name: 'Paper Moons on MusicBrainz (opens in a new tab)' }).getAttribute('rel'), 'noopener noreferrer');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('music.artists').then((/** @type {any[]} */ r) => r[0].key)), `artist:mb-${ART}`);
+  assert.equal(browsed, 1);
+  // Want to hear: on Albums, and in Dates ahead as it comes up.
+  await fresh.locator('.fr-rows__row', { hasText: 'Night Ferry' }).getByRole('button', { name: 'Want to hear' }).click();
+  await page.getByText('Night Ferry is on your list to hear.').waitFor();
+  await fresh.locator('.fr-rows__row', { hasText: 'Night Ferry' }).getByText('On your list').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Releases' }).click();
+  const card = page.locator('.fr-records__card', { hasText: 'Night Ferry' });
+  await card.filter({ hasText: 'Lantern Choir' }).locator('.fr-badge', { hasText: 'To hear' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Music, Albums'), []);
+  await card.getByRole('button', { name: 'Heard it' }).click();
+  await page.getByText('Heard Night Ferry.').waitFor();
+  await card.filter({ hasText: /Heard [A-Z][a-z]{2} \d/ }).waitFor();
+  // Opened again the same day: MusicBrainz isn't asked again.
+  await page.reload();
+  await page.locator('.fr-music__new .fr-rows__row', { hasText: 'Paper Moons' }).waitFor();
+  assert.equal(browsed, 1, 'kept for a day');
+  assert.deepEqual(errors, []);
+});
+
+test('Travel, Round 2 (December 16): a flight leaving tomorrow shows the FAA delays where it leaves, not the ones that only hold flights to there; its trip abroad shows the State Department advisory', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/trips', { bypassCSP: true }); // bypassed only so axe can run
+  const day = (/** @type {number} */ n) => page.evaluate((k) => { const x = new Date(); x.setDate(x.getDate() + k); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, n);
+  /** @type {string[]} */ const asked = [];
+  page.on('request', (r) => { if (r.url().includes('/api/svc/travel/')) asked.push(new URL(r.url()).pathname); });
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a trip' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a trip' });
+  await form.getByLabel(/^Trip/).fill('Muscat');
+  await form.getByLabel('First day').fill(await day(1));
+  await form.getByLabel('Last day').fill(await day(6));
+  await form.getByRole('button', { name: 'Add a trip' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Muscat' }).waitFor();
+  assert.deepEqual(asked, [], 'no flights abroad yet: nothing asked');
+  await page.goto(`${new URL(page.url()).origin}/flights`);
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a flight' }).click();
+  form = page.getByRole('dialog', { name: 'Add a flight' });
+  await form.getByLabel(/^Flight/).fill('XY 100');
+  await form.getByLabel(/^From/).fill('JFK');
+  await form.getByLabel(/^Leaves/).fill(`${await day(1)}T18:00`);
+  await form.getByLabel(/^To/).fill('MCT');
+  await form.getByLabel(/^Lands/).fill(`${await day(2)}T19:30`);
+  await form.getByRole('button', { name: 'Add a flight' }).click();
+  const flight = page.locator('.fr-records__card', { hasText: 'XY 100 · JFK to MCT' });
+  await flight.locator('.fr-badge', { hasText: 'Departures from JFK 15 minutes to 29 minutes late (weather)' }).waitFor();
+  assert.equal(await flight.locator('.fr-badge', { hasText: 'held' }).count(), 0, "JFK's ground delay holds flights to JFK, not this one");
+  await page.getByText(/Airport delays for flights in the next two days, as of/).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Flights with FAA delays'), []);
+  // The trip flies to Oman: its advisory, level 3, with the State Department's page.
+  await page.goto(`${new URL(page.url()).origin}/trips`);
+  const trip = page.locator('.fr-records__card', { hasText: 'Muscat' });
+  await trip.locator('.fr-records__badge--bad', { hasText: 'Level 3 in Oman' }).waitFor();
+  await trip.filter({ hasText: 'Oman: Level 3, Reconsider Travel' }).waitFor();
+  assert.equal(await trip.getByRole('link', { name: 'Oman travel advisory' }).getAttribute('href'), 'https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.omn.html');
+  await page.getByText('Travel advisories for the countries your trips fly to, from the').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Trips with an advisory'), []);
+  assert.deepEqual([...new Set(asked)].sort(), ['/api/svc/travel/advisories', '/api/svc/travel/delays']);
+  assert.deepEqual(errors, []);
+});
+
+test('Finances, Round 2 (December 16): a card’s limit used in Credit, crypto priced from public rates, a home as an asset, net worth from all three, and a homeowners policy that covers the home', { skip, timeout: 240_000 }, async () => {
+  const { page, errors } = await open('/budget/accounts', { bypassCSP: true }); // bypassed only so axe can run
+  const origin = new URL(page.url()).origin;
+  // Nothing yet: nothing owed reads $0, never -$0.
+  await page.goto(`${origin}/investments`);
+  await page.locator('.fr-stat', { hasText: 'You owe' }).getByText('$0', { exact: true }).waitFor();
+  await page.goto(`${origin}/budget/accounts`);
+  const day = (/** @type {number} */ n) => page.evaluate((k) => { const x = new Date(); x.setDate(x.getDate() + k); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, n);
+  /** @type {string[]} */ const rates = [];
+  await page.route('https://api.coinbase.com/**', (r) => { rates.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ data: { currency: 'USD', rates: { BTC: '0.00002', ETH: '0.0004' } } }) }); });
+  // A credit card owing $1,500 of a $5,000 limit at 24 percent.
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an account' }).click();
+  let form = page.getByRole('dialog', { name: 'Add an account' });
+  await form.getByLabel('Name', { exact: true }).fill('Visa');
+  await form.getByLabel('Kind of account').selectOption('Credit Card');
+  await form.getByLabel(/^Starting balance/).fill('-1500');
+  await form.getByLabel('Credit limit').fill('5000');
+  await form.getByLabel(/^Interest rate/).fill('24');
+  await form.getByRole('button', { name: 'Add an account' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Visa' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Credit' }).click();
+  const card = page.locator('.fr-records__summary li', { hasText: 'Visa' });
+  await card.getByText('30% of $5,000.00 used').waitFor();
+  assert.match(await card.innerText(), /about \$30\.00 interest a month/);
+  await page.getByRole('link', { name: 'Open' }).first().waitFor();
+  assert.equal(await page.getByRole('link', { name: 'Open' }).first().getAttribute('href'), 'https://www.annualcreditreport.com/');
+  assert.equal(await page.getByRole('link', { name: 'Open' }).first().getAttribute('rel'), 'noopener noreferrer');
+  assert.deepEqual(await axeFinds(page, 'Budget, Credit'), []);
+  // Half a bitcoin in a new account, priced from Coinbase's rates only when asked.
+  await page.goto(`${origin}/investments/holdings`);
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a holding' }).click();
+  form = page.getByRole('dialog', { name: 'Add a holding' });
+  await form.getByLabel(/^Account/).fill('Coinbase');
+  await form.getByLabel('Kind').selectOption('Crypto');
+  await form.getByLabel(/^Symbol/).fill('btc');
+  await form.getByLabel('Name', { exact: true }).fill('Bitcoin');
+  await form.getByLabel('Shares or units').fill('0.5');
+  await form.getByLabel(/^What it cost in all/).fill('10000');
+  assert.deepEqual(await axeFinds(page, 'Investments, Add a holding'), []);
+  await form.getByRole('button', { name: 'Add a holding' }).click();
+  const coin = page.locator('.fr-records__card', { hasText: 'BTC · Bitcoin' });
+  await coin.getByText('no price yet').waitFor();
+  assert.deepEqual(rates, [], 'nothing asked before the button');
+  await page.getByRole('button', { name: 'Update crypto prices' }).click();
+  await page.getByText('1 price updated.').waitFor();
+  await coin.getByText('worth $25,000.00').waitFor();
+  assert.match(await coin.innerText(), /\+\$15,000\.00 \+150%/);
+  assert.equal(rates.length, 1);
+  // A home worth more than it cost.
+  await page.locator('.fr-modtabs a', { hasText: 'Assets' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an asset' }).click();
+  form = page.getByRole('dialog', { name: 'Add an asset' });
+  await form.getByLabel('Name', { exact: true }).fill('Home');
+  await form.getByLabel('Kind').selectOption('Real Estate');
+  await form.getByLabel(/^Worth now/).fill('320000');
+  await form.getByLabel('Bought for').fill('250000');
+  await form.getByRole('button', { name: 'Add an asset' }).click();
+  const home = page.locator('.fr-records__card', { hasText: 'Home' });
+  await home.getByText('up $70,000').waitFor();
+  // Net worth: $25,000 + $320,000 - $1,500.
+  await page.locator('.fr-modtabs a', { hasText: 'Net worth' }).click();
+  await page.locator('.fr-stat', { hasText: 'Net worth' }).getByText('$343,500').waitFor();
+  await page.getByRole('heading', { name: 'What you owe' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Investments, Net worth'), []);
+  // A homeowners policy renewing in 20 days covers the home.
+  await page.goto(`${origin}/insurance`);
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a policy' }).click();
+  form = page.getByRole('dialog', { name: 'Add a policy' });
+  await form.getByLabel('Kind of insurance').selectOption('Homeowners');
+  await form.getByLabel(/^Insurance company/).fill('Acme Mutual');
+  await form.getByLabel(/^Premium/).fill('1200');
+  await form.getByLabel('Paid').selectOption('Annually');
+  await form.getByLabel(/^Renews on/).fill(await day(20));
+  await form.getByRole('group', { name: 'What it covers' }).getByLabel('Home').check();
+  await form.getByLabel(/^Policy number, last four/).fill('HO-55512345678');
+  assert.deepEqual(await axeFinds(page, 'Insurance, Add a policy'), []);
+  await form.getByRole('button', { name: 'Add a policy' }).click();
+  const policy = page.locator('.fr-records__card', { hasText: 'Homeowners insurance from Acme Mutual' });
+  await policy.locator('.fr-badge', { hasText: 'Renews in 20 days' }).waitFor();
+  assert.match(await policy.innerText(), /covers Home/);
+  assert.match(await policy.innerText(), /number ending 5678/);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /1 policy, \$1,200 a year\./);
+  await page.locator('.fr-modtabs a', { hasText: 'Coverage' }).click();
+  await page.getByRole('heading', { name: 'Free ways to check and compare' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Insurance, Coverage'), []);
+  await page.goto(`${origin}/investments/assets`);
+  await page.locator('.fr-records__card', { hasText: 'Home' }).getByText('insured by Acme Mutual').waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('Trips and Flights (December 16): a trip with a booking and packing, a flight in its airports’ own time from a device in another zone, the next trip day by day', { skip, timeout: 240_000 }, async () => {
+  // A device in Los Angeles; the flight leaves Tampa and lands in Asheville, both on Eastern time.
+  const { page, errors } = await open('/trips', { bypassCSP: true, timezoneId: 'America/Los_Angeles' }); // bypassed only so axe can run
+  const { zonedMs } = await import('./airports.js');
+  const day = (/** @type {number} */ n) => page.evaluate((k) => { const x = new Date(); x.setDate(x.getDate() + k); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, n);
+  const [start, end, cancel] = [await day(9), await day(12), await day(3)];
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="trips"]');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a trip' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a trip' });
+  await form.getByLabel(/^Trip/).fill('Asheville, NC');
+  await form.getByLabel('First day').fill(start);
+  await form.getByLabel('Last day').fill(end);
+  assert.deepEqual(await axeFinds(page, 'Trips, Add a trip'), []);
+  await form.getByRole('button', { name: 'Add a trip' }).click();
+  const tripCard = page.locator('.fr-records__card', { hasText: 'Asheville, NC' });
+  await tripCard.locator('.fr-badge', { hasText: 'In 9 days' }).waitFor();
+  assert.match(await tripCard.innerText(), /\(4 days\)/);
+  await tripCard.getByRole('button', { name: 'Booked' }).click();
+  await page.getByText('Asheville, NC is booked.').waitFor();
+  const next = page.locator('.fr-trips__next');
+  await next.getByRole('heading', { name: 'Next trip: Asheville, NC' }).waitFor();
+  assert.equal(await next.locator('.fr-trips__day').count(), 4);
+  // A booking: only the confirmation code's last four are kept; free cancellation ends in 3 days.
+  await page.locator('.fr-modtabs a', { hasText: 'Bookings' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a booking' }).click();
+  form = page.getByRole('dialog', { name: 'Add a booking' });
+  await form.getByLabel(/^Booking(?! link)/).fill('River Arts cabin');
+  assert.equal(await form.getByLabel('Kind').inputValue(), 'Lodging');
+  assert.equal(await form.getByLabel('Trip').locator('option:checked').innerText(), `Asheville, NC (${await page.evaluate((d) => new Date(`${d}T12:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: d.slice(0, 4) === String(new Date().getFullYear()) ? undefined : 'numeric' }), start)})`);
+  await form.getByLabel(/^Starts/).fill(`${start}T15:00`);
+  await form.getByLabel('Ends', { exact: true }).fill(`${end}T11:00`);
+  await form.getByLabel(/^Confirmation code/).fill('ABCDQ7R2');
+  await form.getByLabel('Cost', { exact: true }).fill('294');
+  await form.getByLabel(/^Free cancellation ends/).fill(`${cancel}T23:59`);
+  assert.deepEqual(await axeFinds(page, 'Trips, Add a booking'), []);
+  await form.getByRole('button', { name: 'Add a booking' }).click();
+  const booking = page.locator('.fr-records__card', { hasText: 'River Arts cabin' });
+  await booking.locator('.fr-badge', { hasText: 'Free cancellation ends in 3 days' }).waitFor();
+  assert.match(await booking.innerText(), /Confirmation ends in Q7R2/);
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('travel.bookings').then((/** @type {any[]} */ r) => r[0].ConfirmationCode)), 'Q7R2', 'never the whole code');
+  // Packing, with Undo.
+  await page.locator('.fr-modtabs a', { hasText: 'Packing' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add something to pack' }).click();
+  form = page.getByRole('dialog', { name: 'Add something to pack' });
+  await form.getByLabel(/^What to pack/).fill('Warm jacket');
+  await form.getByRole('button', { name: 'Add something to pack' }).click();
+  const jacket = page.locator('.fr-records__card', { hasText: 'Warm jacket' });
+  await jacket.getByRole('button', { name: 'Packed' }).click();
+  await page.getByText('Warm jacket is packed.').waitFor();
+  await jacket.locator('.fr-badge', { hasText: 'Packed' }).waitFor();
+  // A flight: an airport typed wrong is marked; the times are the airports’ clocks, not this device's.
+  await page.goto(`${new URL(page.url()).origin}/flights`);
+  await page.waitForSelector('.fr-panel a[data-section="trips"]'); // on from the start (December 16)
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a flight' }).click();
+  form = page.getByRole('dialog', { name: 'Add a flight' });
+  await form.getByLabel(/^Flight/).fill('g4 1215');
+  await form.getByLabel(/^From/).fill('XQZ');
+  await form.getByLabel(/^Leaves/).fill(`${start}T10:05`);
+  await form.getByLabel(/^To/).fill('avl');
+  await form.getByLabel(/^Lands/).fill(`${start}T11:32`);
+  assert.equal(await form.getByLabel('Trip').locator('option:checked').innerText().then((x) => x.startsWith('Asheville, NC')), true, 'the next trip is picked');
+  await form.getByLabel(/^Confirmation code/).fill('XYZQ7R2');
+  await form.getByRole('button', { name: 'Add a flight' }).click();
+  await form.getByRole('alert').getByText(/From/).waitFor();
+  await form.getByLabel(/^From/).fill('Tampa');
+  await form.locator('datalist option[value="TPA"]').first().waitFor({ state: 'attached' });
+  assert.match(String(await form.locator('datalist option[value="TPA"]').getAttribute('label')), /Tampa International Airport, Tampa, Florida/, 'typing a city lists its airport');
+  await form.getByLabel(/^From/).fill('TPA');
+  assert.deepEqual(await axeFinds(page, 'Flights, Add a flight'), []);
+  await form.getByRole('button', { name: 'Add a flight' }).click();
+  const flight = page.locator('.fr-records__card', { hasText: 'G4 1215 · TPA to AVL' });
+  await flight.waitFor();
+  assert.match(await flight.innerText(), /10:05 AM Tampa to 11:32 AM Asheville/);
+  const stored = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('travel.flights').then((/** @type {any[]} */ r) => [r[0].DepartureAt, r[0].ArrivalAt, r[0].ConfirmationCode, r[0].TripName]));
+  assert.deepEqual(stored, [zonedMs(`${start}T10:05`, 'America/New_York'), zonedMs(`${start}T11:32`, 'America/New_York'), 'Q7R2', 'Asheville, NC']);
+  const big = page.locator('.fr-flights__next');
+  await big.getByText('TPA', { exact: true }).waitFor();
+  assert.equal(await big.getByRole('link', { name: 'Flight status on FlightAware for G4 1215 (opens in a new tab)' }).getAttribute('href'), 'https://www.flightaware.com/live/flight/G41215');
+  assert.equal(await big.getByRole('link', { name: /FlightAware/ }).getAttribute('rel'), 'noopener noreferrer');
+  assert.deepEqual(await axeFinds(page, 'Flights'), []);
+  // Changing it shows the airport's own clock again.
+  await flight.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change flight' });
+  assert.equal(await form.getByLabel(/^Leaves/).inputValue(), `${start}T10:05`);
+  assert.equal(await form.getByLabel(/^From/).inputValue(), 'TPA');
+  await form.getByRole('button', { name: 'Close' }).first().click().catch(() => page.keyboard.press('Escape'));
+  // The trip, day by day: the flight at Tampa's time, check-in at this device's.
+  await page.goto(`${new URL(page.url()).origin}/trips`);
+  const first = page.locator('.fr-trips__day').first();
+  await first.getByText('G4 1215 TPA to AVL, leaves 10:05 AM, lands 11:32 AM').waitFor();
+  await first.getByText('Check in at River Arts cabin, 3:00 PM').waitFor();
+  await page.locator('.fr-trips__facts').getByText('1 flight').waitFor();
+  await page.locator('.fr-trips__facts').getByText('Packed 1 of 1').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Trips'), []);
+  assert.deepEqual(errors, []);
+});
+
+test('Books and Games (December 16): a book looked up on Open Library, its page and Finished it with stars; a Goodreads export pasted in; a wishlist game not out yet, a game played with hours', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/books', { bypassCSP: true }); // bypassed only so axe can run
+  let lookups = 0, down = false;
+  await page.route(/^https:\/\/openlibrary\.org\/search\.json/, (r) => {
+    lookups += 1;
+    if (down) return r.abort('connectionrefused');
+    const q = new URL(r.request().url()).searchParams.get('q');
+    assert.equal(q, 'Klara and the Sun', 'only the typed title goes to Open Library');
+    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ docs: [
+      { key: '/works/OL20922427W', title: 'Klara and the Sun', author_name: ['Kazuo Ishiguro'], first_publish_year: 2021, number_of_pages_median: 303 },
+      { key: '/works/OL1W', title: 'Klara and the Sun: Study Guide', author_name: ['A. Reader'], first_publish_year: 2022 },
+      { key: 'javascript:alert(1)', title: 'Not a work' },
+    ] }) });
+  });
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="books"]');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a book' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a book' });
+  const find = form.getByRole('button', { name: 'Look up on Open Library' });
+  assert.equal(await find.isDisabled(), true, 'nothing to look up yet');
+  await form.getByLabel(/^Title/).fill('Klara and the Sun');
+  await find.click();
+  await form.getByText('2 matches. Pick one to fill the form in.').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Books, Add a book with matches'), []);
+  await form.getByRole('button', { name: /^Klara and the Sun Kazuo Ishiguro · 2021 · 303 pages$/ }).click();
+  await form.getByText('Filled in from “Klara and the Sun”. Check it, then save.').waitFor();
+  assert.equal(await form.getByLabel(/^Author/).inputValue(), 'Kazuo Ishiguro');
+  assert.equal(await form.getByLabel(/^Pages/).inputValue(), '303');
+  assert.equal(await form.getByLabel(/^First published/).inputValue(), '2021');
+  await form.getByLabel(/^Page you’re on/).fill('100');
+  await form.getByRole('button', { name: 'Add a book' }).click();
+  const klara = page.locator('.fr-records__card', { hasText: 'Klara and the Sun' });
+  await klara.filter({ hasText: 'Kazuo Ishiguro · 2021 · Paperback' }).getByRole('img', { name: 'Page 100 of 303' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('books.list').then((/** @type {any[]} */ r) => r[0].WorkID)), 'book:ol-ol20922427w', 'the Open Library id makes the key');
+  await klara.getByRole('button', { name: 'Finished it' }).click();
+  await page.getByText('Finished Klara and the Sun.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Finished' }).click();
+  await klara.getByRole('button', { name: 'Change' }).click();
+  form = page.getByRole('dialog', { name: 'Change book' });
+  await form.getByLabel(/^Your stars/).selectOption({ label: '4 stars' });
+  await form.getByRole('button', { name: 'Save' }).click();
+  await klara.filter({ hasText: 'Rated 4 of 5' }).filter({ hasText: /Finished [A-Z][a-z]{2} \d{1,2}, 20\d\d/ }).waitFor();
+  const year = String(new Date().getFullYear());
+  await page.locator('.fr-stat', { hasText: `Pages in ${year}` }).filter({ hasText: '303' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Books, Finished'), []);
+  // A book typed by hand, and a lookup that can't reach Open Library.
+  await page.locator('.fr-modtabs a', { hasText: 'To read' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a book' }).click();
+  form = page.getByRole('dialog', { name: 'Add a book' });
+  await form.getByLabel(/^Title/).fill('Deep Work');
+  down = true;
+  await form.getByRole('button', { name: 'Look up on Open Library' }).click();
+  await form.getByText('Couldn’t reach Open Library. Type the details yourself, or try again later.').waitFor();
+  await form.getByLabel(/^Author/).fill('Cal Newport');
+  await form.getByRole('button', { name: 'Add a book' }).click();
+  const deep = page.locator('.fr-records__card', { hasText: 'Deep Work' });
+  await deep.filter({ hasText: 'Cal Newport' }).getByRole('button', { name: 'Start reading' }).click();
+  await page.getByText('Started Deep Work.').waitFor();
+  await deep.waitFor({ state: 'detached' });
+  assert.equal(lookups, 2);
+  // A Goodreads export pasted in: its own column names and words (shelf, binding, 0 stars, 2024/03/15) read.
+  await page.locator('.fr-modtabs a', { hasText: 'Finished' }).click();
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  form = page.getByRole('dialog', { name: /^Import into/ });
+  await form.getByLabel('Or paste rows').fill('Title\tAuthor\tMy Rating\tAverage Rating\tNumber of Pages\tBinding\tOriginal Publication Year\tDate Read\tExclusive Shelf\nThe Overstory\tRichard Powers\t5\t4.1\t502\tHardcover\t2018\t2024/03/15\tread\nPiranesi\tSusanna Clarke\t0\t4.2\t272\tKindle Edition\t2020\t\tto-read');
+  await form.getByRole('button', { name: 'Read these rows' }).click();
+  await form.getByRole('button', { name: 'Add 2 rows' }).click();
+  await page.locator('.fr-records__card', { hasText: 'The Overstory' }).filter({ hasText: 'Richard Powers · 2018 · Hardcover' }).filter({ hasText: 'Finished Mar 15, 2024' }).filter({ hasText: 'Rated 5 of 5' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'To read' }).click();
+  const piranesi = page.locator('.fr-records__card', { hasText: 'Piranesi' });
+  await piranesi.filter({ hasText: 'Susanna Clarke · 2020 · Ebook' }).waitFor();
+  assert.equal(await piranesi.filter({ hasText: 'Rated' }).count(), 0, "Goodreads' 0 is no stars");
+
+  // Games: a wishlist game not out yet, then one played.
+  await page.goto(`${served.origin}/games`);
+  await page.waitForSelector('.fr-panel a[data-section="games"]'); // on from the start (December 16)
+  await page.locator('.fr-modtabs a', { hasText: 'Wishlist' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a game' }).click();
+  form = page.getByRole('dialog', { name: 'Add a game' });
+  await form.getByLabel(/^Title/).fill('Mosswood');
+  await form.getByLabel(/^Platform/).fill('PC');
+  await form.getByLabel(/^Release date/).fill(String(Number(year) + 1));
+  await form.getByRole('button', { name: 'Add a game' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Mosswood' }).filter({ hasText: `PC · Out ${Number(year) + 1}` }).locator('.fr-records__badge--going', { hasText: 'Not out yet' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Playing' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a game' }).click();
+  form = page.getByRole('dialog', { name: 'Add a game' });
+  await form.getByLabel(/^Title/).fill('Stardew Valley');
+  await form.getByLabel(/^Platform/).fill('Nintendo Switch');
+  await form.getByLabel(/^Hours played/).fill('64');
+  await form.getByRole('button', { name: 'Add a game' }).click();
+  const stardew = page.locator('.fr-records__card', { hasText: 'Stardew Valley' });
+  await stardew.filter({ hasText: 'Nintendo Switch · 64 hours' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Games, Playing'), []);
+  await stardew.getByRole('button', { name: 'Finished it' }).click();
+  await page.getByText('Finished Stardew Valley.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Played' }).click();
+  await page.locator('.fr-stat', { hasText: 'Hours played' }).filter({ hasText: '64' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('watch.list').then((/** @type {any[]} */ r) => r.length).catch(() => 0)), 0, 'books and games never show in Watchlist');
+  assert.deepEqual(errors.filter((e) => !/Failed to load resource/.test(e)), []);
+});
+
+test('Gifts and Notebook (December 16): a birthday with who turns what, an idea bought and given, a thank-you to send; a note about a person, pinned and archived', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/gifts', { bypassCSP: true }); // bypassed only so axe can run
+  const soon = await page.evaluate(() => { const x = new Date(); x.setDate(x.getDate() + 5); return { m: String(x.getMonth() + 1).padStart(2, '0'), d: x.getDate(), y: x.getFullYear() }; });
+  // Every module is on from the start (December 16).
+  await page.waitForSelector('.fr-panel a[data-section="products"]');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add an occasion' }).click();
+  let form = page.getByRole('dialog', { name: 'Add an occasion' });
+  await form.getByLabel(/^Name/).fill('Sam’s birthday');
+  await form.getByLabel(/^Person/).fill('Sam Rivera');
+  await form.getByLabel(/^Month/).selectOption(soon.m);
+  await form.getByLabel(/^Day/).fill(String(soon.d));
+  await form.getByLabel(/^Year/).fill(String(soon.y - 40));
+  assert.deepEqual(await axeFinds(page, 'Gifts, Add an occasion'), []);
+  await form.getByRole('button', { name: 'Add an occasion' }).click();
+  const bday = page.locator('.fr-records__card', { hasText: 'Sam’s birthday' });
+  await bday.filter({ hasText: '(in 5 days)' }).filter({ hasText: 'Turns 40' }).filter({ hasText: 'No gift ideas yet' }).locator('.fr-records__badge--warn', { hasText: 'in 5 days' }).waitFor();
+  await page.getByText(/^Next: Sam’s birthday, .+ \(in 5 days\)\.$/).waitFor();
+  // An idea for Sam: bought, then given.
+  await page.locator('.fr-modtabs a', { hasText: 'Ideas' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a gift idea' }).click();
+  form = page.getByRole('dialog', { name: 'Add a gift idea' });
+  await form.getByLabel(/^Name/).fill('Wool scarf');
+  await form.getByLabel(/^For/).fill('Sam Rivera');
+  await form.getByLabel(/^About/).fill('40');
+  await form.getByRole('button', { name: 'Add a gift idea' }).click();
+  const scarf = page.locator('.fr-records__card', { hasText: 'Wool scarf' });
+  await scarf.filter({ hasText: 'For Sam Rivera' }).filter({ hasText: '$40.00' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('contacts.people').then((/** @type {any[]} */ r) => r.length)), 1, 'Sam is one person');
+  await scarf.getByRole('button', { name: 'Bought it' }).click();
+  await scarf.locator('.fr-records__badge--ok', { hasText: 'Bought' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Occasions' }).click();
+  await bday.filter({ hasText: '1 gift bought' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Ideas' }).click();
+  await scarf.getByRole('button', { name: 'Gave it' }).click();
+  await page.getByText('Wool scarf moved to Gifts, given today.').waitFor();
+  await scarf.waitFor({ state: 'detached' });
+  assert.deepEqual(await axeFinds(page, 'Gifts, Ideas'), []);
+  await page.locator('.fr-modtabs a', { hasText: 'Given' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Wool scarf' }).filter({ hasText: 'To Sam Rivera' }).waitFor();
+  // A gift received waits for a thank-you.
+  await page.getByRole('button', { name: 'Add a gift' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a gift' });
+  await form.getByLabel(/^Given or received/).selectOption({ label: 'Received' });
+  await form.getByLabel(/^What/).fill('Coffee mug');
+  await form.getByLabel(/^Person/).fill('Sam Rivera');
+  await form.getByRole('button', { name: 'Add a gift' }).click();
+  const mug = page.locator('.fr-records__card', { hasText: 'Coffee mug' });
+  await mug.filter({ hasText: 'From Sam Rivera' }).filter({ hasText: 'Say thank you' }).waitFor();
+  await mug.getByRole('button', { name: 'Thank-you sent' }).click();
+  await mug.filter({ hasNotText: 'Say thank you' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Gifts, Gifts'), []);
+
+  // Notebook: a note about Sam, pinned, then archived and back.
+  await page.goto(`${served.origin}/notebook`);
+  await page.waitForSelector('.fr-panel a[data-section="notebook"]'); // on from the start (December 16)
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a note' }).click();
+  form = page.getByRole('dialog', { name: 'Add a note' });
+  await form.getByLabel(/^Note/).fill('Sizes\nScarf: one size. Shirt: M.');
+  await form.getByLabel(/^About/).selectOption({ label: 'Sam Rivera (person)' });
+  await form.getByRole('button', { name: 'Add a note' }).click();
+  const note = page.locator('.fr-records__card', { hasText: 'Sizes' });
+  await note.filter({ hasText: 'About Sam Rivera' }).filter({ hasText: 'Shirt: M.' }).waitFor();
+  await page.getByRole('button', { name: 'Add a note' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a note' });
+  await form.getByLabel(/^Title/).fill('Wi-Fi');
+  await form.getByLabel(/^Note/).fill('Router in the hall closet.');
+  await form.getByRole('button', { name: 'Add a note' }).click();
+  await page.locator('.fr-records__card').first().filter({ hasText: 'Wi-Fi' }).waitFor();
+  await note.getByRole('button', { name: 'Pin' }).click();
+  await page.locator('.fr-records__card').first().filter({ hasText: 'Sizes' }).locator('.fr-records__badge--going', { hasText: 'Pinned' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Notebook'), []);
+  await note.getByRole('button', { name: 'Archive' }).click();
+  await page.getByText('Sizes moved to Archive.').waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Archive' }).click();
+  await note.getByRole('button', { name: 'Back to notes' }).click();
+  await note.waitFor({ state: 'detached' });
+  assert.deepEqual(errors, []);
+});
+
+test('Every page has one Add (Round 2, December 16): on every module page and tab, one primary "Add a…" button, last in the head', { skip, timeout: 420_000 }, async () => {
+  const { page, errors } = await open('/', { guide: true });
+  await page.waitForURL(/\/setup$/);
+  await page.getByRole('button', { name: 'Skip setup, show me around' }).click();
+  await page.waitForSelector('.fr-panel a[data-section]');
+  // Pages with nothing to add: the spine, and pages whose things arrive from elsewhere (saved from a feed, queued from a show).
+  const NONE = new Set(['/home', '/changed', '/search', '/follow', '/settings', '/modules', '/queue', '/saved', '/saved/notes']);
+  const go = async (/** @type {string} */ p) => {
+    await page.evaluate((to) => { history.pushState(null, '', to); dispatchEvent(new PopStateEvent('popstate')); }, p);
+    await page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+    await page.waitForSelector('.fr-head__title, .fr-screen__title', { timeout: 15_000 });
+    await page.waitForTimeout(250);
+  };
+  const start = await page.evaluate(() => [...new Set([...document.querySelectorAll('.fr-panel a[data-section]')].map((a) => /** @type {string} */ (a.getAttribute('href'))))]);
+  const seen = new Set(); const bad = [];
+  const queue = [...start];
+  while (queue.length) {
+    const p = /** @type {string} */ (queue.shift());
+    if (seen.has(p) || p.startsWith('/modules/')) continue;
+    seen.add(p);
+    await go(p);
+    const r = await page.evaluate(() => {
+      const bar = document.querySelector('main .fr-head .fr-toolbar');
+      const adds = [...document.querySelectorAll('main .fr-head [data-add]')];
+      return { tabs: [...document.querySelectorAll('.fr-modtabs a')].map((a) => a.getAttribute('href') ?? ''), n: adds.length,
+        last: Boolean(bar && adds[0] && bar.lastElementChild === adds[0]), primary: Boolean(adds[0]?.classList.contains('fr-btn--primary')), text: adds[0]?.textContent?.trim() ?? '',
+        // At the head's right edge, and at its top row (never pushed down under a long line).
+        right: adds[0] ? Math.abs(/** @type {Element} */ (document.querySelector('main .fr-head')).getBoundingClientRect().right - adds[0].getBoundingClientRect().right) <= 2 : true,
+        top: adds[0] ? adds[0].getBoundingClientRect().top <= /** @type {Element} */ (document.querySelector('main .fr-head > :first-child')).getBoundingClientRect().bottom + 2 : true };
+    });
+    for (const tab of r.tabs) if (tab && !tab.includes('/about') && !seen.has(tab)) queue.push(tab);
+    if (NONE.has(p)) { if (r.n) bad.push(`${p}: an Add where there's nothing to add`); continue; }
+    if (r.n !== 1 || !r.last || !r.primary || !r.right || !r.top || !/^Add /.test(r.text)) bad.push(`${p}: ${r.n} Add, last ${r.last}, primary ${r.primary}, right ${r.right}, top ${r.top}, "${r.text}"`);
+  }
+  assert.ok(seen.size > 120, `walked ${seen.size} pages`);
+  assert.deepEqual(bad, []);
+  assert.deepEqual(errors, []);
+});
+
+test('Weather Plans (December 16): an outdoor task on a wet day moves to the next dry day with Undo; a hard freeze adds a task; good days to be outside', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/weather', { timezoneId: 'America/New_York', bypassCSP: true });
+  // Nine days in the device's own days: rain all of tomorrow and the day after, a hard freeze early on day 4.
+  const plan = await page.evaluate(() => {
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    const dayAt = (/** @type {number} */ n, /** @type {number} */ hour) => { const d = new Date(start); d.setDate(d.getDate() + n); d.setHours(hour); return d.getTime(); };
+    const now = Math.floor(Date.now() / 3600_000) * 3600_000;
+    const series = Array.from({ length: 240 }, (_, i) => {
+      const at = now + i * 3600_000;
+      const d = new Date(at); const s = new Date(d); s.setHours(0, 0, 0, 0);
+      const n = Math.round((s.getTime() - start.getTime()) / 86_400_000);
+      const wet = n === 1 || n === 2;
+      return { at, temp: n === 4 && d.getHours() < 8 ? -4 : 20, symbol: wet ? 'rain' : 'partlycloudy_day', rain: wet ? 1.5 : 0 };
+    });
+    const name = (/** @type {number} */ n) => new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(new Date(dayAt(n, 12)));
+    return { series, mow: dayAt(1, 9), call: dayAt(1, 10), day3: name(3), day3At: dayAt(3, 9) };
+  });
+  await page.route(/\/api\/svc\/weather\?/, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'cache-control': 'no-store' }, body: JSON.stringify({ updated: Date.now(), credit: 'MET Norway (CC BY 4.0)', series: plan.series }) }));
+  await page.waitForSelector('.fr-empty:has-text("Add a place to see its weather")');
+  await page.fill('#wx-q', 'Fort Myers');
+  await page.click('.fr-wx__find button[type="submit"]');
+  await page.getByRole('button', { name: 'Add Fort Myers, Florida, US' }).click();
+  await page.waitForSelector('.fr-wx__temp');
+  const mow = store.addTask({ title: 'Mow the lawn', dueAt: plan.mow, now: Date.now() });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...mow.changes, ...store.addTask({ title: 'Call the bank', dueAt: plan.call, now: Date.now() }).changes]);
+  await page.locator('.fr-modtabs a', { hasText: 'Plans' }).click();
+  await page.waitForURL(/\/weather\/plans$/);
+  const rain = page.locator('.fr-wx__plan', { hasText: 'Mow the lawn is due tomorrow' });
+  await rain.waitFor();
+  assert.match(await rain.innerText(), /1\.42 in of rain is coming[\s\S]*looks dry/);
+  assert.equal(await page.locator('.fr-wx__plan', { hasText: 'Call the bank' }).count(), 0, 'an indoor task is left alone');
+  await page.locator('.fr-wx__plan', { hasText: 'Fort Myers: hard freeze' }).getByText('Low 25°F').waitFor();
+  await page.locator('.fr-wx__plan', { hasText: 'Good days to be outside at Fort Myers' }).waitFor();
+  await settled(page);
+  assert.deepEqual(await axeFinds(page, 'Weather Plans'), []);
+  // Move it to the next dry day, then Undo puts it back.
+  await rain.getByRole('button', { name: `Move to ${plan.day3}` }).click();
+  await page.waitForSelector(`.fr-toast:has-text("Mow the lawn moved to ${plan.day3}.")`);
+  await page.locator('.fr-wx__plan', { hasText: 'Mow the lawn' }).waitFor({ state: 'detached' });
+  const dueOf = () => page.evaluate(async (k) => (await /** @type {any} */ (window).seymour.library.query('weather.tasks', { from: 0, until: 9e15 })).find((/** @type {any} */ x) => x.key === k)?.dueAt, mow.key);
+  assert.equal(await dueOf(), plan.day3At);
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.locator('.fr-wx__plan', { hasText: 'Mow the lawn is due tomorrow' }).waitFor();
+  assert.equal(await dueOf(), plan.mow);
+  // Getting ready for the freeze: a task the day before.
+  await page.locator('.fr-wx__plan', { hasText: 'hard freeze' }).getByRole('button', { name: 'Add a task' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added to Tasks for")');
+  const ready = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('weather.tasks', { from: 0, until: 9e15 })).find((/** @type {any} */ x) => x.title === 'Get ready for the freeze at Fort Myers'));
+  assert.ok(ready, 'the freeze task is in Tasks');
   assert.deepEqual(errors, []);
 });
 
@@ -3554,29 +6519,30 @@ test('Watches (December 11): words watched in Articles find a new title once and
   assert.deepEqual(errors, []);
 });
 
-test('Sections you use (the module manager): a section switched off from its menu is hidden and quiet everywhere, its screen says so and switches it back on; Settings, Sections switches one off and Undo brings it back; on a phone the bottom bar leaves it out', { skip, timeout: 120_000 }, async () => {
+test('Switching a module off (December 16): from its menu in the panel, Feeds goes with Articles, Forums and Social, hidden and quiet everywhere; a view\'s screen says so and brings the whole module back; Modules switches one off and Undo brings it back; on a phone the bottom bar stays', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   const off = () => page.evaluate(() => /** @type {any} */ (window).seymour.pref('sections.off'));
   const menu = page.locator('.fr-rowmenu[role="menu"]');
-  // From Articles' menu: gone from the panel, with what else changes named on the Undo line.
-  await page.waitForSelector('.fr-panel a[data-section="articles"]');
-  await page.locator('.fr-panel a[data-section="articles"]').click({ button: 'right' });
-  await menu.locator('[role="menuitem"]', { hasText: 'Switch off this section' }).click();
-  await page.waitForSelector('[role="status"]:has-text("Articles is off. What’s in it is kept")');
-  await page.locator('.fr-panel a[data-section="articles"]').waitFor({ state: 'detached' });
-  assert.deepEqual(await off(), ['articles']);
-  // Its screen says it's off, and Switch it on brings it back with what was in it.
+  // From Feeds' menu: gone from the panel, with its views.
+  await page.waitForSelector('.fr-panel a[data-section="feeds"]');
+  await page.locator('.fr-panel a[data-section="feeds"]').click({ button: 'right' });
+  await menu.locator('[role="menuitem"]', { hasText: 'Switch off this module' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Inbox is off. What’s in it is kept")');
+  await page.locator('.fr-panel a[data-section="feeds"]').waitFor({ state: 'detached' });
+  // Sources is folded into Inbox (the in-depth design, December 19), so it goes too.
+  assert.deepEqual([...await off()].sort(), ['articles', 'feeds', 'forums', 'social', 'sources', 'videos']);
+  // A view's screen says it's off, and Switch it on brings the module back with what was in it.
   await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('.fr-empty:has-text("Articles is switched off")');
   await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
   await page.waitForSelector('.fr-art-table tbody tr');
-  await page.waitForSelector('.fr-panel a[data-section="articles"]');
+  await page.waitForSelector('.fr-panel a[data-section="feeds"]');
   assert.deepEqual(await off(), []);
-  // Settings, Sections: Events off, then Undo.
-  await page.evaluate(() => { history.pushState(null, '', '/settings/sections'); dispatchEvent(new PopStateEvent('popstate')); });
-  const events = page.locator('.fr-sections-on label', { hasText: 'Events' }).locator('input');
+  // Modules: Calendar off, then Undo.
+  await page.evaluate(() => { history.pushState(null, '', '/modules'); dispatchEvent(new PopStateEvent('popstate')); });
+  const events = page.locator('.fr-mod:has(.fr-mod__name:text-is("Calendar"))').getByRole('switch');
   await events.waitFor();
   assert.equal(await events.isChecked(), true);
   await events.uncheck();
@@ -3585,11 +6551,11 @@ test('Sections you use (the module manager): a section switched off from its men
   await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
   await page.waitForSelector('.fr-panel a[data-section="events"]');
   assert.equal(await events.isChecked(), true);
-  // Tasks off: the phone's bottom bar leaves it out.
-  await events.page().locator('.fr-sections-on label', { hasText: 'Tasks' }).locator('input').uncheck();
+  // Tasks off: the phone's bottom bar is the spine's, so it stays as it is.
+  await page.locator('.fr-mod:has(.fr-mod__name:text-is("Tasks"))').getByRole('switch').uncheck();
   await page.setViewportSize({ width: 400, height: 800 });
   await page.waitForSelector('.fr-tabbar');
-  assert.deepEqual(await page.locator('.fr-tabbar a span:not(.fr-count)').allInnerTexts(), ['Home', 'Search', 'Saved', 'More']);
+  assert.deepEqual(await page.locator('.fr-tabbar a span:not(.fr-count)').allInnerTexts(), ['Today', 'Search', 'What changed', 'Modules', 'More']);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -4163,7 +7129,7 @@ test('Videos’ depth: chapters from a description, a sponsor read skipped when 
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, ...vids.map((v) => v.change)]);
   await page.waitForSelector('.fr-vcard');
   assert.equal((await entries(page, '.fr-vcard__title a'))[0], 'Saturn, live now', 'a live stream comes first');
-  assert.match(await page.locator('[data-section="videos"] .fr-count').innerText(), /^3\b/, 'the Short isn’t counted');
+  assert.match(await page.locator('[data-section="feeds"] .fr-count').innerText(), /^3\b/, 'the Short isn’t counted (Videos counts in its module, Feeds)');
   // Skip sponsor reads: on in Settings, then the read is skipped.
   await page.evaluate(() => /** @type {any} */ (window).seymour.library.change([{ o: 'put', t: 'Settings', k: 'videos.sponsorBlock', v: { SettingValue: 'true', CreatedAt: Date.now() } }]));
   await page.waitForTimeout(300);
@@ -4184,8 +7150,8 @@ test('Videos’ depth: chapters from a description, a sponsor read skipped when 
   for (const func of ['pauseVideo', 'seekTo', 'setPlaybackRate', 'loadModule']) assert.ok(sent.includes(func), func);
   // A premiere: Add to Events makes an occasion there.
   await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[2].key)}`, { waitUntil: 'networkidle' });
-  await page.locator('button', { hasText: 'Add to Events' }).click();
-  await page.waitForSelector('.fr-toast:has-text("Added to Events")');
+  await page.locator('button', { hasText: 'Add to Calendar' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added to Calendar")');
   assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('panel.sectionCounts', { now: Date.now(), todayEnd: Date.now() + 86_400_000 }).then((r) => r.find((x) => x.section === 'events')?.count)), 1);
   assert.deepEqual(errors, []);
   await context.close();
@@ -4197,7 +7163,7 @@ test('Add by name: a blog found by its name then its feed, a show by its name fo
   for (const host of ['https://api.stackexchange.com/**', 'https://hn.algolia.com/**', 'https://lemmy.world/**']) {
     await context.route(host, (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"items":[],"communities":[],"nbHits":0}' }));
   }
-  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  await page.locator('.fr-panel button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
   await page.fill('dialog[open] input.fr-input', 'nothing like it');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-error:has-text("Nothing by that name")');
@@ -4559,8 +7525,8 @@ test('Add for Events: a public Google Calendar by its ID, the same events from t
   await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Harbor Jazz Night")');
   assert.match(await page.locator('dialog[open] .fr-rows__meta').innerText(), /The Pier Hall · \$15/);
   assert.match(await page.locator('dialog[open] .fr-setrow').innerText(), /Also follow Harbor Astronomy Club/);
-  await page.locator('dialog[open] button', { hasText: 'Add to Events' }).click();
-  await page.waitForSelector('dialog[open] :text("Added Harbor Jazz Night to Events.")');
+  await page.locator('dialog[open] button', { hasText: 'Add to Calendar' }).click();
+  await page.waitForSelector('dialog[open] :text("Added Harbor Jazz Night to Calendar.")');
   await page.locator('dialog[open] button', { hasText: 'Open it' }).click();
   await page.waitForSelector('h1#fr-title:has-text("Harbor Jazz Night")');
   assert.match(await page.locator('.fr-event-facts').innerText(), /The Pier Hall[\s\S]*1 Pier Rd[\s\S]*\$15[\s\S]*Harbor Arts/);
@@ -4572,7 +7538,7 @@ test('Add for Events: a public Google Calendar by its ID, the same events from t
   const ics = `BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:fb-1\r\nSUMMARY:Pottery night\r\nDTSTART:${day(6)}T230000Z\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:fb-2\r\nSUMMARY:Garden swap\r\nDTSTART;VALUE=DATE:${day(9)}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
   await page.locator('dialog[open] input[type="file"]').setInputFiles({ name: 'event.ics', mimeType: 'text/calendar', buffer: Buffer.from(ics) });
   await page.locator('dialog[open] button', { hasText: 'Add 2 events' }).click();
-  await page.waitForSelector('dialog[open] :text("Added 2 events to Events.")');
+  await page.waitForSelector('dialog[open] :text("Added 2 events to Calendar.")');
   await page.locator('dialog[open] button', { hasText: 'Done' }).click();
   await page.waitForSelector('.fr-events-table tbody th a:has-text("Garden swap")');
   // A calendar's page: what it publishes and its coming dates.
@@ -4596,10 +7562,10 @@ test('Events\' depth: Settings, Sections has Events\' settings; the occasion swi
   const old = await store.storeFetched({ key: blog.key, section: 'Articles' }, { externalId: 'old1', title: 'My first telescope', publishedAt: saved.getTime() }, NOW);
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, premiere.change, ...blog.changes, old.change, ...store.favorite(old.key, saved.getTime())]);
   await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
-  for (const name of ['Events: Add to calendar uses', 'Events: remind me']) await page.waitForSelector(`label:has-text("${name}")`);
+  for (const name of ['Calendar: Add to calendar uses', 'Calendar: remind me']) await page.waitForSelector(`label:has-text("${name}")`);
   assert.equal(await page.locator('label:has-text("Quiet hours")').count(), 0, 'quiet hours are under Notifications now, for every notice and reminder');
-  const premieres = page.getByRole('switch', { name: 'Events: premieres and streams' });
-  const anniversaries = page.getByRole('switch', { name: 'Events: anniversaries of favorites' });
+  const premieres = page.getByRole('switch', { name: 'Calendar: premieres and streams' });
+  const anniversaries = page.getByRole('switch', { name: 'Calendar: anniversaries of favorites' });
   assert.equal(await premieres.isChecked(), true);
   assert.equal(await anniversaries.isChecked(), false);
   // Anniversaries on: both kinds come in.
@@ -4609,8 +7575,8 @@ test('Events\' depth: Settings, Sections has Events\' settings; the occasion swi
   await page.waitForSelector('.fr-events-table tbody th a:has-text("2 years since you saved “My first telescope”")');
   // Both off: both go again.
   await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
-  await page.getByRole('switch', { name: 'Events: premieres and streams' }).uncheck();
-  await page.getByRole('switch', { name: 'Events: anniversaries of favorites' }).uncheck();
+  await page.getByRole('switch', { name: 'Calendar: premieres and streams' }).uncheck();
+  await page.getByRole('switch', { name: 'Calendar: anniversaries of favorites' }).uncheck();
   await page.goto(served.origin + '/events', { waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-empty__title:has-text("No events yet"), .fr-empty__title:has-text("Nothing coming up")');
   assert.equal(await page.locator('.fr-events-table').count(), 0);
@@ -4654,7 +7620,7 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await page.waitForSelector('dialog[open] .fr-rows__meta:has-text("from Parkside Branch · Harbor City")');
   assert.match(await page.locator('dialog[open] .fr-named-cal').innerText(), /OpenStreetMap/);
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'from Parkside Branch' }).filter({ hasText: 'Harbor Astronomy Club' }).locator('button', { hasText: 'Follow' }).click();
-  await page.waitForSelector('dialog[open] :text("Following Harbor Astronomy Club in Events.")');
+  await page.waitForSelector('dialog[open] :text("Following Harbor Astronomy Club in Calendar.")');
   // "Harbor City events": the city on the map, its event calendar page, the Trumba calendar it embeds.
   const calendar = await (await fetch(served.origin + '/__calendar.ics')).text();
   await context.route('https://www.trumba.com/calendars/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/calendar', headers: { 'access-control-allow-origin': '*' }, body: calendar.replace('Harbor Astronomy Club', 'Harbor City-Wide') }));
@@ -4664,7 +7630,7 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Harbor City-Wide"):has-text("from Harbor City")');
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'Harbor City-Wide' }).locator('button', { hasText: 'Follow' }).click();
-  await page.waitForSelector('dialog[open] :text("Following Harbor City-Wide in Events.")');
+  await page.waitForSelector('dialog[open] :text("Following Harbor City-Wide in Calendar.")');
   // A CivicPlus city: no calendar link on its first page, but its calendar RSS where CivicPlus keeps it.
   await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
@@ -4672,7 +7638,7 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Redmond, WA - Calendar"):has-text("from Redmond")');
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'Redmond, WA - Calendar' }).locator('button', { hasText: 'Follow' }).click();
-  await page.waitForSelector('dialog[open] :text("Following Redmond, WA - Calendar in Events.")');
+  await page.waitForSelector('dialog[open] :text("Following Redmond, WA - Calendar in Calendar.")');
   // Venues: a stadium's events feed, its days written without a year; an arena's iCal in place of its dateless RSS.
   await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
@@ -4680,21 +7646,21 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Harbor Coliseum Events"):has-text("from Harbor Coliseum")');
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'Harbor Coliseum Events' }).locator('button', { hasText: 'Follow' }).click();
-  await page.waitForSelector('dialog[open] :text("Following Harbor Coliseum Events in Events.")');
+  await page.waitForSelector('dialog[open] :text("Following Harbor Coliseum Events in Calendar.")');
   await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
   await page.fill('dialog[open] input.fr-input', 'Harbor Arena');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Harbor Arena"):has-text("from Harbor Arena")');
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'from Harbor Arena' }).locator('button', { hasText: 'Follow' }).click();
-  await page.waitForSelector('dialog[open] :text("Following Harbor Arena in Events.")');
+  await page.waitForSelector('dialog[open] :text("Following Harbor Arena in Calendar.")');
   await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
   await page.fill('dialog[open] input.fr-input', 'Harbor Hall');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Harbor Hall Events"):has-text("from Harbor Hall")');
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'Harbor Hall Events' }).locator('button', { hasText: 'Follow' }).click();
-  await page.waitForSelector('dialog[open] :text("Following Harbor Hall Events in Events.")');
+  await page.waitForSelector('dialog[open] :text("Following Harbor Hall Events in Calendar.")');
   await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
   await page.fill('dialog[open] input.fr-input', served.origin + '/__events.rss');
@@ -4717,7 +7683,7 @@ test('The main Add by name says so when blogs, shows and channels aren\'t answer
   const { page, context } = await open('/home');
   // Seymour's server refusing the searches that use its keys (a pause, a limit, a missing key).
   await context.route(/\/api\/svc\/(marginalia|podcastIndex|youtube)\//, (/** @type {any} */ route) => route.fulfill({ status: 429, contentType: 'application/json', body: '{"error":"slow_down"}' }));
-  await page.locator('button[aria-label="Add"]:visible').first().click();
+  await page.locator('button:is([aria-label="Add"], [aria-label="Follow anything"]):visible').first().click();
   await page.fill('dialog[open] input.fr-input', 'parkside library');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] [role="alert"]:has-text("Blogs, shows and channels by name aren’t answering right now")');
@@ -4727,7 +7693,7 @@ test('The main Add by name says so when blogs, shows and channels aren\'t answer
 
 test('The main Add by name finds calendars too, with everything else, and a site with no feed is looked on for one', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/home');
-  await page.locator('button[aria-label="Add"]:visible').first().click();
+  await page.locator('button:is([aria-label="Add"], [aria-label="Follow anything"]):visible').first().click();
   await page.fill('dialog[open] input.fr-input', 'parkside library');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   // Sites, and the calendars found by that name, together.
@@ -4789,7 +7755,7 @@ test('Forums: a forum\'s threads as rows, unread by last activity; follow one an
   await page.locator('.fr-empty button', { hasText: 'Show every thread' }).click();
   await page.locator('.fr-ep-show__name a').click();
   await page.locator('button', { hasText: 'Check now' }).click();
-  await page.locator('a[href="/forums"]').first().click();
+  await page.evaluate(() => { history.pushState(null, '', '/forums'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.locator('.fr-forums .fr-chips button', { hasText: 'Unread' }).click();
   await page.waitForSelector('.fr-thread-list .fr-rows__row:has-text("What are you backing up to?"):has-text("45 replies"):has-text("5 new")');
   // Only the thread with new replies is unread.
@@ -4839,7 +7805,7 @@ test('A thread\'s page: the whole conversation from Discourse, OP marked, an acc
   // Reaching the end marks it read.
   await page.locator('.fr-thread__end').scrollIntoViewIfNeeded();
   await page.waitForSelector('.fr-thread .fr-toolbar button:has-text("Mark unread")');
-  await page.locator('a[href="/forums"]').first().click();
+  await page.evaluate(() => { history.pushState(null, '', '/forums'); dispatchEvent(new PopStateEvent('popstate')); });
   // Opened from the list, it stays in it this time, read; its replies by day under Activity.
   await page.waitForSelector('.fr-forums-table tbody tr.is-read:has-text("Is a UPS worth it?")');
   await page.locator('.fr-menu summary', { hasText: 'Columns' }).click();
@@ -4866,7 +7832,7 @@ test('A thread\'s page: the whole conversation from Discourse, OP marked, an acc
   await page.waitForSelector('#post-2001');
   await page.evaluate(() => { /** @type {any} */ (window).summarized = null; });
   // Hacker News: replies that answer one another nest, and a branch folds.
-  await page.locator('a[href="/forums"]').first().click();
+  await page.evaluate(() => { history.pushState(null, '', '/forums'); dispatchEvent(new PopStateEvent('popstate')); });
   await followForumFromAdd(page, served.origin + '/__hn.rss');
   await page.locator('.fr-forums-table a', { hasText: 'A tiny web server in C' }).click();
   await page.waitForSelector('#post-103');
@@ -4948,7 +7914,7 @@ test('Add for Forums: a forum from its home page, named and its platform found, 
     await page.locator('[aria-label="Threads found"] .fr-rows__row', { hasText: title }).locator('button', { hasText: 'Follow' }).click();
     await page.waitForSelector(`[aria-label="Threads found"] .fr-rows__row:has-text("${title}") .fr-badge:has-text("Following")`);
   }
-  await page.locator('a[href="/forums"]').first().click();
+  await page.evaluate(() => { history.pushState(null, '', '/forums'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.locator('.fr-forums .fr-chips button', { hasText: 'Following' }).click();
   await page.waitForFunction(() => document.querySelectorAll('.fr-forums-table tbody tr').length === 2);
   assert.deepEqual((await entries(page, '.fr-forums-table tbody th a')).sort(), ['Is a UPS worth it?', 'UPS batteries, a year on']);
@@ -4965,7 +7931,7 @@ test('Add for Forums: a forum from its home page, named and its platform found, 
   await page.waitForSelector('#post-104');
   await page.waitForSelector('.fr-reader__byline:has-text("Following")');
   // Reddit, and a site with no feed, say why not.
-  await page.locator('a[href="/forums"]').first().click();
+  await page.evaluate(() => { history.pushState(null, '', '/forums'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a forum' }).click();
   await page.fill('dialog[open] input.fr-input', 'https://www.reddit.com/r/selfhosted/');
@@ -5001,7 +7967,7 @@ test('Add for Forums: a forum from its home page, named and its platform found, 
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a forum' }).click();
   // The main Add finds forums by name too.
   await page.locator('dialog[open] button[aria-label="Close"]').click();
-  await page.locator('button[aria-label="Add"]:visible').first().click();
+  await page.locator('button:is([aria-label="Add"], [aria-label="Follow anything"]):visible').first().click();
   await page.fill('dialog[open] input.fr-input', 'server');
   await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('dialog[open] #fr-named-forums-main');
@@ -5022,7 +7988,7 @@ test('Keeping threads current: a board\'s feed of posts grouped back into its th
   await page.locator('.fr-forums-table a', { hasText: 'Shop lighting' }).click();
   await page.waitForSelector('.fr-reader__note:has-text("Earlier replies are on the forum")');
   await page.waitForSelector('.fr-post:has-text("Post 4 of Re: Shop lighting")');
-  await page.locator('a[href="/forums"]').first().click();
+  await page.evaluate(() => { history.pushState(null, '', '/forums'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.locator('.fr-forums-table a', { hasText: 'Finish for a kitchen table?' }).click();
   await page.waitForFunction(() => document.querySelectorAll('.fr-thread .fr-post').length === 3);
   assert.match(await page.locator('.fr-post').first().innerText(), /member1[\s\S]*OP[\s\S]*Post 1 of Finish/);
@@ -5032,14 +7998,14 @@ test('Keeping threads current: a board\'s feed of posts grouped back into its th
   site.boardMore = 1;
   await page.locator('.fr-reader__byline a', { hasText: 'Woodworkers’ Board' }).click();
   await page.locator('button', { hasText: 'Check now' }).click();
-  await page.locator('a[href="/forums"]').first().click();
+  await page.evaluate(() => { history.pushState(null, '', '/forums'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('.fr-forums-table tbody tr.is-unread:has-text("Finish for a kitchen table?"):has-text("3 · 1 new")');
   // A Discourse forum's older threads, a page at a time; an old one is quiet, so hidden until asked for.
   await followForumFromAdd(page, served.origin + '/__forum/latest.rss');
   await page.locator('.fr-forums-table a', { hasText: 'Self-Hosted Forum' }).first().click();
   await page.locator('button', { hasText: 'Load older threads' }).click();
   await page.waitForSelector('[role="status"]:has-text("Added 1 older thread. Every thread is here now.")');
-  await page.locator('a[href="/forums"]').first().click();
+  await page.evaluate(() => { history.pushState(null, '', '/forums'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('.fr-forums-table tbody tr:nth-child(5)');
   assert.equal(await page.locator('.fr-forums-table tbody tr', { hasText: 'An old backup story' }).count(), 0, 'quiet for 300 days');
   await page.locator('.fr-forums .fr-chips button', { hasText: 'Hide quiet (30+ days)' }).click();
@@ -5047,9 +8013,24 @@ test('Keeping threads current: a board\'s feed of posts grouped back into its th
   // Read on opening.
   await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
   await page.selectOption('#setting-forums-markRead', 'open');
-  await page.locator('a[href="/forums"]').first().click();
+  await page.evaluate(() => { history.pushState(null, '', '/forums'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.locator('.fr-forums-table a', { hasText: 'Reverse proxy showdown' }).click();
   await page.waitForSelector('.fr-thread .fr-toolbar button:has-text("Mark unread")');
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await context.close();
+});
+
+test('A page keeps what it says when the minute turns (December 16): a forum\'s older threads loaded just after the clock passes a minute still say what was added', { skip, timeout: 60_000 }, async () => {
+  site.forumMore = 0;
+  const { page, context, errors } = await open('/forums');
+  await followForumFromAdd(page, served.origin + '/__forum/latest.rss');
+  await page.locator('.fr-forums-table a', { hasText: 'Self-Hosted Forum' }).first().click();
+  await page.waitForSelector('button:has-text("Load older threads")');
+  // Pages ask for their rows as of the current minute; the next minute used to empty the page for a moment and lose the status.
+  await page.clock.install();
+  await page.clock.fastForward(61_000);
+  await page.locator('button', { hasText: 'Load older threads' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Added 1 older thread.")');
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
   await context.close();
 });
@@ -5173,8 +8154,8 @@ test('Social: a post\'s page with its conversation, earlier versions, link card 
   await page.locator('button', { hasText: 'Show earlier versions' }).click();
   await page.waitForFunction(() => document.querySelectorAll('.fr-post-page__versions li').length === 2);
   // A date in it, to Events.
-  await page.locator('.fr-reader__note button', { hasText: 'Add to Events' }).click();
-  await page.waitForSelector('[role="status"]:has-text("Added to Events")');
+  await page.locator('.fr-reader__note button', { hasText: 'Add to Calendar' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Added to Calendar")');
   // Its link, to Articles.
   await page.locator('button', { hasText: 'Also add to Articles' }).click();
   await page.waitForSelector('[role="status"]:has-text("Added to Articles")');
@@ -5218,6 +8199,7 @@ test('Social Add: a handle shown before following, a starter pack to tick, accou
   await page.waitForSelector('dialog[open] .fr-social-found .fr-account__bio:has-text("Paddling and pictures")');
   assert.match(await page.locator('dialog[open] .fr-social-found .fr-hint').first().innerText(), /@cy@masto\.example · Mastodon · Account · 40 followers · about 3 posts a week/);
   await page.addScriptTag({ content: AXE });
+  await settled(page);
   const axe = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));
   assert.deepEqual(axe.violations.map((/** @type {any} */ x) => `Social Add: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
   await page.locator('dialog[open] .fr-setrow', { hasText: 'Show its boosts' }).locator('input').click();
@@ -5231,7 +8213,7 @@ test('Social Add: a handle shown before following, a starter pack to tick, accou
   await page.locator('dialog[open] button[aria-label="Close"]').click().catch(() => 0);
   await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForFunction(() => !document.querySelector('dialog[open]'));
-  await page.locator('button.fr-iconbtn[aria-label="Add"]').first().click();
+  await page.locator('button.fr-iconbtn:is([aria-label="Add"], [aria-label="Follow anything"])').first().click();
   await page.waitForSelector('dialog[open] input.fr-input');
   await page.fill('dialog[open] input.fr-input', '@cy@masto.example');
   await page.locator('dialog[open] button[type="submit"]').click();
@@ -5240,7 +8222,7 @@ test('Social Add: a handle shown before following, a starter pack to tick, accou
   await page.locator('dialog[open] button[aria-label="Close"]').click();
   // From the main Add, a name finds social accounts too, each opened in Social's own Add.
   await page.waitForFunction(() => !document.querySelector('dialog[open]'));
-  await page.locator('button.fr-iconbtn[aria-label="Add"]').first().click();
+  await page.locator('button.fr-iconbtn:is([aria-label="Add"], [aria-label="Follow anything"])').first().click();
   await page.waitForSelector('dialog[open] input.fr-input');
   await page.fill('dialog[open] input.fr-input', 'river');
   await page.locator('dialog[open] button[type="submit"]').click();
@@ -5333,6 +8315,7 @@ test('Social accounts: Mastodon signed in on its server, Bluesky with an app pas
   // Connect both.
   await page.waitForSelector('h2:has-text("Your social accounts")');
   await page.addScriptTag({ content: AXE });
+  await settled(page);
   const axe = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('.fr-settings__content'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));
   assert.deepEqual(axe.violations.map((/** @type {any} */ x) => `Connections: ${x.id}`), []);
   await page.fill('input[aria-label="Your Mastodon server"]', '@me@home.example');
@@ -5747,7 +8730,7 @@ test('Tasks quick add, repeats and reminders: plain words to chips, a custom rep
 test('Projects: added, its page with sections, defaults, a parent, progress rolled up; the Board and Calendar; a template with its question; Convert to project; Delete with Undo', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/projects');
   await page.waitForSelector('.fr-empty__title:has-text("No projects yet")');
-  await page.locator('.fr-head button', { hasText: 'New project' }).click();
+  await page.locator('.fr-head button', { hasText: 'Add a project' }).click();
   await page.fill('dialog[open] label:has-text("The project’s name") input', 'Home lab');
   await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('.fr-project-page .fr-task-page__title');
@@ -5777,7 +8760,7 @@ test('Projects: added, its page with sections, defaults, a parent, progress roll
   // A project inside it: its progress rolls up.
   const homeLab = await page.evaluate(() => decodeURIComponent(location.pathname.split('/').pop() ?? ''));
   await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
-  await page.locator('.fr-head button', { hasText: 'New project' }).click();
+  await page.locator('.fr-head button', { hasText: 'Add a project' }).click();
   await page.fill('dialog[open] label:has-text("The project’s name") input', 'NAS rebuild');
   await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('.fr-project-page input[value="NAS rebuild"], .fr-project-page .fr-task-page__title');
@@ -5802,7 +8785,7 @@ test('Projects: added, its page with sections, defaults, a parent, progress roll
   await page.locator('button', { hasText: 'Save as a template' }).click();
   await page.waitForSelector('[role="status"]:has-text("as a template")');
   await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
-  await page.locator('.fr-head button', { hasText: 'New project' }).click();
+  await page.locator('.fr-head button', { hasText: 'Add a project' }).click();
   await page.locator('dialog[open] label:has-text("From a template") select').selectOption({ label: 'From the template Lab at {place}' });
   await page.fill('dialog[open] label:has-text("place") input', 'the cabin');
   await page.locator('dialog[open] button[type="submit"]').click();
@@ -6144,7 +9127,7 @@ test('Saved: a tile per section opening its Favorites, Recent favorites with Don
   await page.waitForFunction(() => document.querySelectorAll('#fr-saved-recent + .fr-rows li').length === 4);
   const tile = (/** @type {string} */ name) => page.locator('.fr-tile', { hasText: name }).first().innerText();
   assert.match(await tile('Articles'), /3/);
-  assert.match(await tile('Events'), /1\s*Star party/);
+  assert.match(await tile('Calendar'), /1\s*Star party/);
   assert.match(await tile('Tasks'), /1\s*Clean the telescope/);
   assert.match(await page.locator('.fr-head__sub').innerText(), /^4 favorites across 2 sections · 0 done/);
   // Recent favorites, newest first.
@@ -6153,7 +9136,7 @@ test('Saved: a tile per section opening its Favorites, Recent favorites with Don
   // By tag, with its mix of sections; By category, rolled up to the top.
   assert.match(await page.locator('[data-tag-tile]').innerText(), /#weekend\s*1\s*Articles/);
   assert.match(await page.locator('#fr-saved-cats + .fr-tiles').innerText(), /Hobbies\s*2\s*Articles/);
-  assert.match(await page.locator('#fr-saved-cats + .fr-tiles').innerText(), /Local\s*1\s*Events/);
+  assert.match(await page.locator('#fr-saved-cats + .fr-tiles').innerText(), /Local\s*1\s*Calendar/);
   // The latest notes.
   assert.match(await page.locator('.fr-note').innerText(), /The ring is a shell of gas\s*Highlight on Seeing the Ring Nebula · Articles/);
   // Done in one tap: out of the list until Show done.
@@ -6202,7 +9185,7 @@ test('A tag\'s favorites: by section and Mixed in your order, its note, date, op
   await page.waitForSelector('.fr-head__sub:has-text("3 favorites across 2 sections · 1 open task with this tag")');
   await page.waitForSelector('#fr-tag-tasks');
   // By section: Articles, then Events.
-  assert.deepEqual(await entries(page, '.fr-saved-group h2.fr-label'), ['ARTICLES 2', 'EVENTS 1', 'TASKS TAGGED #WEEKEND']);
+  assert.deepEqual(await entries(page, '.fr-saved-group h2.fr-label'), ['ARTICLES 2', 'CALENDAR 1', 'TASKS TAGGED #WEEKEND']);
   assert.match(await page.locator('#fr-tag-tasks + .fr-rows').innerText(), /Pack the red flashlight/);
   // Its note and date, kept.
   await page.fill('.fr-tagcard textarea', 'Camping, first week of March');
@@ -6235,7 +9218,7 @@ test('A tag\'s favorites: by section and Mixed in your order, its note, date, op
   await go(`/saved/cat/${encodeURIComponent(seed.keys.hobbies)}`);
   await page.waitForSelector('h1:has-text("Hobbies")');
   await page.waitForSelector('.fr-head__sub:has-text("1 favorite filed here")');
-  // On Saved: a row dropped on a tag's tile is tagged; dropped on Saved in the panel, favorited.
+  // On Saved: a row dropped on a tag's tile is tagged; dropped on Feeds' Saved tab, favorited.
   await go('/saved');
   await page.waitForSelector('[data-tag-tile]');
   const drop = (/** @type {string} */ target, /** @type {string} */ key) => page.evaluate(([sel, k]) => {
@@ -6248,7 +9231,7 @@ test('A tag\'s favorites: by section and Mixed in your order, its note, date, op
   await drop('[data-tag-tile]', seed.keys.a3);
   await page.waitForSelector('[role="status"]:has-text("Tagged #weekend")');
   await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('items.tagsOf', { key: k })).length === 1, seed.keys.a3);
-  await drop('.fr-panel a[data-section="saved"]', seed.keys.a2);
+  await drop('.fr-modtabs a[href="/saved"]', seed.keys.a2);
   await page.waitForSelector('[role="status"]:has-text("Added to your favorites")');
   await until(page, async (k) => Boolean((await /** @type {any} */ (window).seymour.library.query('items.favoriteState', { key: k }))?.favoritedAt), seed.keys.a2);
   assert.deepEqual(errors, []);
@@ -6361,7 +9344,7 @@ test('Remember this: a note remembered from Look again comes back on its day as 
 });
 
 test('Look again: older notes one at a time, the same few all day, today\'s from tomorrow; Next, Back, keys, That\'s all for today; Go to it; From your notes on Home', { skip, timeout: 120_000 }, async () => {
-  const { page, context, errors } = await open('/saved/notes');
+  const { page, context, errors } = await open('/saved/notes', { classic: true });
   const seed = await seedChanges();
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
   await page.waitForSelector('.fr-empty:has-text("No notes yet")');
@@ -6697,6 +9680,7 @@ test('Listening stats: this week and month from how far into each episode you go
   assert.match(recent[1], /Played$/);
   // It passes the accessibility checks, then a recent one opens its episode.
   await page.addScriptTag({ content: AXE });
+  await settled(page);
   const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
   assert.deepEqual(r.violations.map((/** @type {any} */ v) => `Listening stats: ${v.id}`), []);
   await page.locator('dialog[open] a', { hasText: 'Owls at dusk' }).click();
@@ -6739,7 +9723,7 @@ test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episode
   await page.waitForSelector('.fr-pbar', { state: 'visible' });
   // Add's hint fits a phone.
   await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
-  await page.locator('.fr-header button[aria-label="Add"]').click();
+  await page.locator('.fr-header button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
   const hint = page.locator('dialog[open] input[aria-label]').first();
   assert.ok(await hint.evaluate((el) => {
     const i = /** @type {HTMLInputElement} */ (el);
@@ -6756,7 +9740,7 @@ test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episode
   assert.ok(inside, 'the Import button fits its card');
   // An address that leads nowhere has a way Home.
   await page.evaluate(() => { history.pushState(null, '', '/no-such-place'); dispatchEvent(new PopStateEvent('popstate')); });
-  await page.locator('a', { hasText: 'Go to Home' }).click();
+  await page.locator('a', { hasText: 'Go to Today' }).click();
   await page.waitForFunction(() => location.pathname === '/home');
   // Events' Week and Month: two different pictures. (Events here has nothing yet, so its views
   // are put away once it knows that: the pictures are read whether they show or not.)
@@ -6954,7 +9938,7 @@ test('The map on an event\'s page (7.2): Show the map draws it with the event\'s
 });
 
 test('Home: its widgets from every section, each opening its table; Needs attention only when something\'s wrong; Continue and Up next with time left; Tasks; Coming up; I have N minutes; Car mode', { skip, timeout: 120_000 }, async () => {
-  const { page, context, errors } = await open('/home');
+  const { page, context, errors } = await open('/home', { classic: true });
   const seed = await seedChanges();
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
   const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
@@ -7026,7 +10010,7 @@ test('Home: its widgets from every section, each opening its table; Needs attent
 });
 
 test('Customizing Home: widgets off, sized, moved and filtered, a duplicate, Catch up with Undo, j and k, a layout offered to another device; folded on a phone', { skip, timeout: 120_000 }, async () => {
-  const { page, context, errors } = await open('/home');
+  const { page, context, errors } = await open('/home', { classic: true });
   const seed = await seedChanges();
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
   await lib('change', seed.changes);
@@ -7036,14 +10020,14 @@ test('Customizing Home: widgets off, sized, moved and filtered, a duplicate, Cat
   await page.waitForSelector('.fr-head__sub:has-text("3 new items")');
   await page.locator('.fr-head button', { hasText: 'Catch up' }).click();
   await page.waitForSelector('[role="status"]:has-text("Marked 3 new things read")');
-  await page.waitForSelector('.fr-head__sub:has-text("0 new items")');
+  await page.waitForFunction(() => !/new item/.test(document.querySelector('.fr-head__sub')?.textContent ?? '')); // nothing new: the line leaves it out
   await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
   await page.waitForSelector('.fr-head__sub:has-text("3 new items")');
   // Customize: one off, one wider, one moved up, Newest kept to a tag.
   await page.locator('.fr-head button', { hasText: 'Customize' }).click();
   await page.locator('dialog[open] .fr-custom__row', { hasText: 'Recent favorites' }).locator('input[type="checkbox"]').uncheck();
   await page.locator('dialog[open] [aria-label="How wide Up next is"] [role="radio"]', { hasText: '2' }).click();
-  await page.locator('dialog[open] button[aria-label="Move up: Tasks"]').click();
+  await page.locator('dialog[open] button[aria-label="Move up: Due soon"]').click();
   await page.selectOption('dialog[open] select[aria-label="What Newest shows"]', `tag:${seed.keys.weekend}`);
   await page.locator('dialog[open] button[aria-label="Close"]').click();
   await page.waitForSelector('.fr-widget h2:has-text("Newest: #weekend")');
@@ -7051,7 +10035,7 @@ test('Customizing Home: widgets off, sized, moved and filtered, a duplicate, Cat
   // Its size is the slot's --w-size; on a computer the packed grid adds the rows it spans.
   assert.match(String(await page.locator('.fr-wslot', { has: page.locator('h2:has-text("Up next")') }).getAttribute('style')), /^--w-size: 2;/);
   const order = await names();
-  assert.ok(order.indexOf('Tasks') < order.indexOf('Up next'), 'Tasks moved up');
+  assert.ok(order.indexOf('Due soon') < order.indexOf('Up next'), 'Due soon moved up');
   assert.deepEqual(await entries(page, '.fr-widget:has(h2:has-text("Newest")) .fr-wrow__title'), ['Seeing the Ring Nebula']);
   // A duplicate from a widget's menu, with its own filter.
   await page.locator('summary[aria-label="More for Newest: #weekend"]').click();
@@ -7080,9 +10064,9 @@ test('Customizing Home: widgets off, sized, moved and filtered, a duplicate, Cat
   await page.waitForFunction(() => !document.querySelector('.fr-home__offer'));
   // On a phone: one column, each widget folds to its header.
   await page.setViewportSize({ width: 390, height: 800 });
-  await page.locator('button[aria-label="Fold Tasks"]').click();
+  await page.locator('button[aria-label="Fold Due soon"]').click();
   await page.waitForFunction(() => !document.querySelector('.fr-widget:has(h2 a[href$="/tasks"]) .fr-widget__body'));
-  await page.locator('button[aria-label="Open Tasks"]').click();
+  await page.locator('button[aria-label="Open Due soon"]').click();
   await page.waitForSelector('.fr-widget:has(h2 a[href$="/tasks"]) .fr-widget__body');
   assert.deepEqual(errors, []);
   await context.close();
@@ -7402,11 +10386,11 @@ test('Journal: a first entry written, linked and tagged, in the timeline with On
   await page.waitForFunction(() => document.querySelector('.fr-jtable tbody tr th')?.textContent === 'Seed swap');
   await page.locator('[role="radio"]', { hasText: 'Timeline' }).click();
   // A new entry closed by a click outside keeps what was typed, and makes nothing; Clear empties it.
-  await page.locator('.fr-head button', { hasText: 'New entry' }).click();
+  await page.locator('.fr-head button', { hasText: 'Add an entry' }).click();
   await page.fill('dialog[open] label:has-text("Title (optional)") input', 'Half a thought');
   await page.mouse.click(5, 5);
   await page.waitForFunction(() => !document.querySelector('dialog[open]'));
-  await page.locator('.fr-head button', { hasText: 'New entry' }).click();
+  await page.locator('.fr-head button', { hasText: 'Add an entry' }).click();
   assert.equal(await page.inputValue('dialog[open] label:has-text("Title (optional)") input'), 'Half a thought');
   await page.locator('dialog[open] button', { hasText: 'Clear' }).click();
   assert.equal(await page.inputValue('dialog[open] label:has-text("Title (optional)") input'), '');
@@ -7643,6 +10627,38 @@ test('Countdown on Home: the next events you\'re going to or favorited, however 
   await context.close();
 });
 
+test('Journal (December 16): Write takes how today went and a line; Entries has it; Mood charts thirty days, a day without a check-in left blank', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/journal/write', { bypassCSP: true }); // bypassed only so axe can run
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
+  const day = (/** @type {number} */ back) => page.evaluate((n) => { const x = new Date(); x.setDate(x.getDate() - n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, back);
+  // Write: the tabs, how today went, and a line that starts today's entry.
+  assert.deepEqual(await page.locator('.fr-modtabs a').allInnerTexts(), ['Write', 'Entries', 'Mood', 'About']);
+  await page.getByRole('group', { name: 'How the day went' }).getByRole('button', { name: 'Good' }).click();
+  await page.getByRole('group', { name: 'How the day went' }).getByRole('button', { name: 'Good', pressed: true }).waitFor();
+  await page.locator('.fr-wline input').fill('Walked to the bay at sunset.');
+  await page.locator('.fr-wline').getByRole('button', { name: 'Add' }).click();
+  await page.getByText('Added to today’s entry').waitFor();
+  await page.locator('.fr-jwrite .fr-wrow__title').first().waitFor();
+  assert.deepEqual(await axeFinds(page, 'Journal, Write'), []);
+  // Entries: the timeline has it.
+  await page.locator('.fr-modtabs a', { hasText: 'Entries' }).click();
+  await page.waitForURL(/\/journal$/);
+  await page.locator('.fr-jentry', { hasText: 'Walked to the bay at sunset.' }).waitFor();
+  // Mood: two more days checked in; the one between stays blank.
+  await lib('change', [...store.checkIn(await day(2), { mood: 2 }, false, Date.now()), ...store.checkIn(await day(4), { mood: 5, energy: 4 }, false, Date.now())]);
+  await page.locator('.fr-modtabs a', { hasText: 'Mood' }).click();
+  await page.waitForURL(/\/journal\/mood$/);
+  await page.locator('.fr-stat', { hasText: 'Days checked in' }).filter({ hasText: '3 of 30' }).waitFor();
+  await page.locator('.fr-stat', { hasText: 'Usual mood' }).filter({ hasText: 'Good' }).waitFor();
+  assert.equal(await page.locator('.fr-jmood__day').count(), 30);
+  assert.equal(await page.locator('.fr-jmood__day.fr-mood').count(), 3);
+  assert.match(String(await page.locator('.fr-jmood__day').nth(26).getAttribute('title')), /, no check-in$/);
+  assert.match(String(await page.locator('.fr-jmood__day').nth(29).getAttribute('title')), /, Good$/);
+  assert.deepEqual(await axeFinds(page, 'Journal, Mood'), []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Journal everywhere: Write about this from the reader with a quote, the entry in the article\'s Context, Search\'s Journal group, Home\'s On this day, Export', { skip, timeout: 150_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
@@ -7692,153 +10708,6 @@ test('Journal everywhere: Write about this from the reader with a quote, the ent
   assert.match(text, /> The ring is a shell of gas/);
   assert.match(text, /- \[The Ring Nebula up close\]\(http/);
   assert.ok(text.indexOf('First light') < text.indexOf('Nebula notes'), 'oldest first');
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
-test('Save for Letterboxd: watched films with their day and rating as Letterboxd\'s import file; the watchlist left out', { skip, timeout: 90_000 }, async () => {
-  const { page, context, errors } = await open('/videos/watch');
-  const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
-  const at = await page.evaluate(() => new Date(2026, 10, 20, 12).getTime());
-  const seen = await store.addTitle({ id: 603, name: 'Quiet Water', special: false, runtime: 104, overview: null, poster: null, releaseDay: '2024-03-01', watchlist: false, watchedAt: at, now: NOW });
-  const listed = await store.addTitle({ id: 605, name: 'Harbor Lights', special: false, runtime: 98, overview: null, poster: null, releaseDay: '2025-01-01', watchlist: true, watchedAt: null, now: NOW });
-  await lib('change', [...seen.changes, ...listed.changes, ...store.rate(seen.key, 9, false, NOW)]);
-  await page.locator('.fr-head button', { hasText: 'Add a movie or show' }).click();
-  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('dialog[open] button', { hasText: 'Save for Letterboxd' }).click()]);
-  assert.equal(file.suggestedFilename(), 'seymour-for-letterboxd.csv');
-  const text = (await import('node:fs')).readFileSync(/** @type {string} */ (await file.path()), 'utf8');
-  assert.equal(text, 'tmdbID,Title,Year,WatchedDate,Rating10,Rewatch\n603,Quiet Water,2024,2026-11-20,9,\n');
-  await page.waitForSelector('.fr-toast:has-text("Saved 1 film for Letterboxd")');
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
-test('Movies and shows: a show found as you type and followed from where you are, Next to watch, its seasons, Coming soon; a movie on the watchlist and watched; an IMDb link; a person; Channels without them', { skip, timeout: 150_000 }, async () => {
-  const { page, context, errors } = await open('/videos/watch');
-  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
-  await page.waitForSelector('.fr-empty:has-text("No movies or shows yet")');
-  await page.locator('.fr-empty button', { hasText: 'Add a movie or show' }).click();
-  await page.locator('dialog[open] input[aria-label="Search movies and shows"]').fill('keepers');
-  await page.locator('dialog[open] .fr-watch-row', { hasText: 'The Lighthouse Keepers' }).locator('button', { hasText: 'Follow' }).click();
-  // Where you are: watched up to season 1, episode 3.
-  await page.waitForSelector('.fr-watch-follow');
-  await page.locator('.fr-watch-choice', { hasText: 'Watched up to an episode' }).locator('input').check();
-  await page.selectOption('select[aria-label="Season"]', '1');
-  await page.selectOption('select[aria-label="Episode"]', '3');
-  await page.locator('.fr-watch-follow button', { hasText: 'Follow' }).click();
-  await page.waitForSelector('.fr-toast:has-text("Following The Lighthouse Keepers")');
-  // The show's page: next is S2 E1, where to watch, the season still airing, cast and crew.
-  await page.waitForSelector('.fr-watch-next:has-text("S2 E1 · Northbound")');
-  await page.waitForSelector('.fr-watch-where .fr-watch-prov:has-text("PBS Passport")');
-  await page.waitForSelector('.fr-watch-coming:has-text("S2 E3 airs")');
-  await page.waitForSelector('.fr-watch-season[open] .fr-watch-ep.is-future:has-text("Airs")');
-  await page.waitForSelector('.fr-watch-people a:has-text("Mae Okafor")');
-  assert.equal(await page.locator('.fr-watch-season:has-text("Season 1") input:checked').count(), 3, 'season 1 counted as watched');
-  // Later episodes' titles stay hidden until you get there.
-  assert.equal(await page.locator('.fr-watch-season[open] .fr-watch-ep__title').nth(1).innerText(), 'Episode 2');
-  await page.locator('.fr-watch-next button', { hasText: 'Watched' }).click();
-  await page.waitForSelector('.fr-watch-next:has-text("S2 E2 · Salt")');
-  // Paused (Library quick win 4): out of Next to watch, still followed; then resumed.
-  const showUrl = await page.evaluate(() => location.pathname);
-  await page.locator('.fr-toolbar button', { hasText: 'Pause' }).click();
-  await page.waitForSelector('.fr-toast:has-text("Paused The Lighthouse Keepers")');
-  await go('/videos/watch/next');
-  await page.waitForSelector('.fr-watch-views');
-  await page.waitForSelector('.fr-empty .fr-empty__title:text-is("All caught up")');
-  assert.equal(await page.locator('.fr-watch > .fr-watch-list .fr-watch-row:has-text("The Lighthouse Keepers")').count(), 0);
-  await go(showUrl);
-  await page.locator('.fr-toolbar button[aria-pressed="true"]', { hasText: 'Resume' }).click();
-  await page.waitForSelector('.fr-toast:has-text("Resumed The Lighthouse Keepers")');
-  // Movies and shows: Next to watch, and Coming soon.
-  await go('/videos/watch/next');
-  await page.waitForSelector('.fr-watch-row:has-text("The Lighthouse Keepers"):has-text("S2 E2")');
-  await page.locator('[role="radio"]', { hasText: 'Coming soon' }).click();
-  await page.waitForSelector('.fr-watch-row:has-text("S2 E3 airs")');
-  // Home has both, and Events has the air date as an all-day occasion.
-  await go('/home');
-  await page.waitForSelector('.fr-widget:has-text("Next to watch") .fr-wrow:has-text("The Lighthouse Keepers"):has-text("S2 E2")');
-  await page.waitForSelector('.fr-widget:has-text("Coming soon") .fr-wrow:has-text("S2 E3 airs")');
-  await go('/events');
-  await page.waitForSelector('text=The Lighthouse Keepers: S2 E3');
-  await go('/videos/watch/coming');
-  // A movie: on the watchlist from Add, then watched on its page.
-  await page.locator('.fr-head button', { hasText: 'Add a movie or show' }).click();
-  await page.locator('dialog[open] input[aria-label="Search movies and shows"]').fill('quiet');
-  await page.locator('dialog[open] button[aria-label="Add Quiet Water to your watchlist"]').click();
-  await page.waitForSelector('.fr-toast:has-text("Quiet Water is on your watchlist")');
-  await page.locator('dialog[open] input[aria-label="Search movies and shows"]').fill('https://www.imdb.com/title/tt0000603/');
-  await page.waitForSelector('dialog[open] .fr-hint:has-text("Found by its IMDb link.")');
-  await page.waitForSelector('dialog[open] .fr-watch-row:has-text("Quiet Water") .fr-badge:has-text("In your library")');
-  await page.locator('dialog[open] button[aria-label="Close"]').click();
-  await page.locator('[role="radio"]', { hasText: 'Watchlist' }).click();
-  await page.locator('.fr-watch-card a', { hasText: 'Quiet Water' }).click();
-  await page.waitForSelector('h1:has-text("Quiet Water")');
-  await page.waitForSelector('.fr-watch-where .fr-watch-prov:has-text("Max")');
-  await page.locator('.fr-watch-page button', { hasText: /^Watched$/ }).click();
-  await page.waitForSelector('.fr-watch-page button[aria-pressed="true"]:has-text("Watched")');
-  // When you watched it: today, changed to three days ago (kept at noon there); never after today.
-  const onDay = page.locator('.fr-watch-on input[type="date"]');
-  const [todayIs, threeAgo] = await page.evaluate(() => { const f = (/** @type {Date} */ d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; const d = new Date(); return [f(d), f(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 3))]; });
-  assert.equal(await onDay.inputValue(), todayIs);
-  assert.equal(await onDay.getAttribute('max'), todayIs);
-  await onDay.fill(threeAgo);
-  await page.waitForFunction((day) => /** @type {any} */ (window).seymour.library.query('screen.watched', { limit: 10 }).then((/** @type {any[]} */ r) => r.some((w) => {
-    const d = new Date(w.readAt ?? w.at ?? 0);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` === day && d.getHours() === 12;
-  })), threeAgo);
-  assert.equal(await onDay.inputValue(), threeAgo);
-  // Your rating (11.14): a star whole, the same star again half, then none; arrows by half.
-  const stars = page.locator('.fr-stars');
-  await stars.locator('.fr-stars__words:text-is("Not rated")').waitFor();
-  await stars.locator('button[aria-label="4 stars"]').click();
-  await stars.locator('.fr-stars__words:text-is("4 stars")').waitFor();
-  assert.equal(await stars.locator('button[aria-pressed="true"]').count(), 4);
-  await stars.locator('button[aria-label="4 stars"]').click();
-  await stars.locator('.fr-stars__words:text-is("3½ stars")').waitFor();
-  await stars.locator('button[aria-label="4 stars"]').press('ArrowRight');
-  await stars.locator('.fr-stars__words:text-is("4 stars")').waitFor();
-  await stars.locator('button[aria-label="5 stars"]').click();
-  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('screen.watched', { limit: 10 }).then((/** @type {any[]} */ r) => r.some((w) => w.title === 'Quiet Water' && w.stars === 10)));
-  await stars.locator('button[aria-label="5 stars"]').click();
-  await stars.locator('button[aria-label="5 stars"]').click();
-  await stars.locator('.fr-stars__words:text-is("Not rated")').waitFor();
-  await stars.locator('button[aria-label="4 stars"]').click();
-  await stars.locator('.fr-stars__words:text-is("4 stars")').waitFor();
-  // Watched again (11.15): today, counted; taken off with Undo.
-  await page.locator('.fr-again button', { hasText: 'Watched again' }).click();
-  await page.waitForSelector('.fr-toast:has-text("Watched again today")');
-  await page.locator('.fr-again .fr-hint:text-is("Watched 2 times")').waitFor();
-  await page.locator('.fr-again__list button[aria-label^="Take off"]').click();
-  await page.waitForFunction(() => !document.querySelector('.fr-again__list'));
-  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
-  await page.locator('.fr-again .fr-hint:text-is("Watched 2 times")').waitFor();
-  // A person: their movies and shows, those here marked.
-  await page.locator('.fr-watch-people a', { hasText: 'Mae Okafor' }).click();
-  await page.waitForSelector('h1:has-text("Mae Okafor")');
-  await page.waitForSelector('.fr-watch-row:has-text("Quiet Water") .fr-badge:has-text("In your library")');
-  await page.waitForSelector('.fr-watch-row:has-text("The Lighthouse Keepers") .fr-badge:has-text("In your library")');
-  // Following her: someone in People already has her name, so Same person? first.
-  await page.evaluate(() => /** @type {any} */ (window).seymour.library.change([{ o: 'put', t: 'People', k: 'maeokaforpeoplekey0001', v: { Name: 'Mae Okafor', CreatedAt: Date.now() } }]));
-  await page.locator('.fr-watch-page button', { hasText: /^Follow$/ }).click();
-  await page.locator('.fr-watch-same button', { hasText: 'Same person' }).click();
-  await page.waitForSelector('.fr-toast:has-text("Following Mae Okafor")');
-  await page.waitForSelector('.fr-watch-page button[aria-pressed="true"]:has-text("Following")');
-  await page.locator('.fr-watch-page a', { hasText: 'In People' }).click();
-  await page.waitForFunction(() => location.pathname === '/people/maeokaforpeoplekey0001');
-  await page.waitForSelector('.fr-person a:has-text("Movies and shows")');
-  // Her special, still to come out, is in Coming soon.
-  await go('/videos/watch/coming');
-  await page.waitForSelector('.fr-watch-row:has-text("Mae Okafor: Small Talk"):has-text("with Mae Okafor")');
-  // Watched: the movie and the episodes.
-  await go('/videos/watch/watched');
-  await page.waitForSelector('.fr-watch-row:has-text("Quiet Water")');
-  // Channels leave them out; an episode's item page opens its show.
-  await go('/videos');
-  await page.waitForSelector('.fr-watch-switch a[aria-current="page"]:has-text("Channels")');
-  assert.ok(!(await page.content()).includes('Northbound'));
-  const key = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('screen.shows', {}))[0].nextKey);
-  await go(`/videos/item/${encodeURIComponent(key)}`);
-  await page.waitForSelector('h1:has-text("The Lighthouse Keepers")');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -7950,44 +10819,6 @@ test('Seymour opens without a connection, says so, and a new version waits for R
   await context.close();
 });
 
-test('Movies and shows: a Letterboxd history brought in, watched films with their days and the watchlist', { skip, timeout: 90_000 }, async () => {
-  const { page, context, errors } = await open('/videos/watch');
-  await page.locator('.fr-empty button', { hasText: 'Add a movie or show' }).click();
-  await page.locator('dialog[open] .fr-watch-bring input[type="file"]').setInputFiles([
-    { name: 'diary.csv', mimeType: 'text/csv', buffer: Buffer.from('Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2024-06-02,Quiet Water,2024,https://boxd.it/a,4,,,2024-06-01\n') },
-    { name: 'watchlist.csv', mimeType: 'text/csv', buffer: Buffer.from('Date,Name,Year,Letterboxd URI\n2024-06-03,The Lighthouse Keepers,2023,https://boxd.it/b\n') },
-  ]);
-  await page.waitForSelector('dialog[open] .fr-watch-bring .fr-done:has-text("From Letterboxd: 1 movie watched, 1 on your watchlist")');
-  await page.locator('dialog[open] .fr-watch-bring button', { hasText: 'Bring them in' }).click();
-  // The second is a show by that name, not a movie: not found as one.
-  await page.waitForSelector('.fr-toast:has-text("History brought in: 1 added, 0 already here, 1 not found on TMDB")');
-  await page.locator('dialog[open] button[aria-label="Close"]').click();
-  await page.locator('[role="radio"]', { hasText: 'Watched' }).click();
-  await page.waitForSelector('.fr-watch-row:has-text("Quiet Water")');
-  const at = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('screen.titles', { which: 'watched' }))[0].readAt);
-  assert.equal(new Date(at).toISOString().slice(0, 10), '2024-06-01');
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
-test('Movies and shows when the relay has no TMDB key: Add and a preview say so, and nothing breaks', { skip, timeout: 90_000 }, async () => {
-  site.tmdbDown = true;
-  try {
-    const { page, context, errors } = await open('/videos/watch');
-    await page.locator('.fr-empty button', { hasText: 'Add a movie or show' }).click();
-    await page.locator('dialog[open] input[aria-label="Search movies and shows"]').fill('keepers');
-    await page.waitForSelector('dialog[open] [role="alert"]:has-text("aren’t set up on Seymour’s relay yet")');
-    await page.locator('dialog[open] button[aria-label="Close"]').click();
-    await page.evaluate(() => { history.pushState(null, '', '/videos/tmdb/movie/603'); dispatchEvent(new PopStateEvent('popstate')); });
-    await page.waitForSelector('.fr-empty:has-text("aren’t set up on Seymour’s relay yet")');
-    // The browser notes each 503 itself; nothing else may go wrong.
-    assert.deepEqual(errors.filter((e) => !/status of 503/.test(e)), []);
-    await context.close();
-  } finally {
-    site.tmdbDown = false;
-  }
-});
-
 /**
  * What axe can't see (Quality step 3, WCAG 2.2 AA): a page's problems, by kind. Reflow:
  * nothing wider than the screen. Focus: each of the first stops Tab reaches shows a focus
@@ -8078,14 +10909,14 @@ test('Security: every main screen runs under the content security policy and Tru
   assert.ok(await page.evaluate(() => Boolean(/** @type {any} */ (window).trustedTypes?.getPolicyNames?.().length ?? true)), 'Trusted Types are in force');
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/videos/watch', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/movies', '/television', '/recalls', '/recalls', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/settings/about', '/bring'];
   for (const path of paths) {
     await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
     await page.waitForTimeout(400);
   }
   // Add and Help too, where most of the outside lookups start.
-  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  await page.locator('.fr-panel button:is([aria-label="Add"], [aria-label="Follow anything"])').click();
   await page.waitForSelector('dialog[open]');
   await page.keyboard.press('Escape');
   await page.locator('.fr-panel button[aria-label="Help"]').click();
@@ -8102,7 +10933,7 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   const focused = () => page.evaluate(() => { const el = document.activeElement; return el ? `${el.tagName.toLowerCase()}${el.getAttribute('aria-label') ? `[${el.getAttribute('aria-label')}]` : ''}` : ''; });
   // Add and Help, from the panel: focus moves in, stays in, and comes back on Escape.
-  for (const label of ['Add', 'Help']) {
+  for (const label of ['Follow anything', 'Help']) {
     await page.locator(`.fr-panel button[aria-label="${label}"]`).focus();
     await page.keyboard.press('Enter');
     await page.waitForSelector('dialog[open]');
@@ -8137,9 +10968,241 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
   await context.close();
 });
 
+test('A records form keeps what was typed when closed, and Clear or adding empties it', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/restaurants/visits');
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a visit' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a visit' });
+  await form.getByLabel(/^Restaurant/).fill('Green Leaf Cafe');
+  await form.getByLabel(/^What you had/).fill('Lentil soup');
+  // Escape closes it; the typing stays, and so does it after a reload.
+  await page.keyboard.press('Escape');
+  await form.waitFor({ state: 'hidden' });
+  await page.reload();
+  await page.locator('main .fr-head').getByRole('button', { name: 'Add a visit' }).click();
+  form = page.getByRole('dialog', { name: 'Add a visit' });
+  assert.equal(await form.getByLabel(/^Restaurant/).inputValue(), 'Green Leaf Cafe');
+  assert.equal(await form.getByLabel(/^What you had/).inputValue(), 'Lentil soup');
+  assert.notEqual(await form.getByLabel(/^When/).inputValue(), '', 'the date is worked out again');
+  // A press inside the form that ends on the backdrop (selecting text) doesn't close it.
+  const box = /** @type {{ x: number, y: number, width: number, height: number }} */ (await form.getByLabel(/^Restaurant/).boundingBox());
+  await page.mouse.move(box.x + 5, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  assert.ok(await form.isVisible(), 'still open');
+  // A click on the backdrop closes it, and the typing stays.
+  await page.mouse.click(2, 2);
+  await form.waitFor({ state: 'hidden' });
+  await page.locator('main .fr-head').getByRole('button', { name: 'Add a visit' }).click();
+  assert.equal(await form.getByLabel(/^Restaurant/).inputValue(), 'Green Leaf Cafe');
+  // Clear empties it for good.
+  await form.getByRole('button', { name: 'Clear' }).click();
+  assert.equal(await form.getByLabel(/^Restaurant/).inputValue(), '');
+  await page.keyboard.press('Escape');
+  await page.locator('main .fr-head').getByRole('button', { name: 'Add a visit' }).click();
+  assert.equal(await form.getByLabel(/^Restaurant/).inputValue(), '');
+  // Adding one empties it too.
+  await form.getByLabel(/^Restaurant/).fill('Green Leaf Cafe');
+  await form.getByLabel(/^How was it/).selectOption({ index: 1 });
+  await form.getByRole('button', { name: 'Add a visit' }).click();
+  await page.getByText('Added Green Leaf Cafe.').waitFor();
+  await page.locator('main .fr-head').getByRole('button', { name: 'Add a visit' }).click();
+  assert.equal(await form.getByLabel(/^Restaurant/).inputValue(), '');
+  assert.deepEqual(errors, []);
+});
+
+test('Food, Round 2 (December 16): a grocery found on Open Food Facts, a restaurant to try, a visit with what you had, and a cuisine shared with a recipe', { skip, timeout: 240_000 }, async () => {
+  const { page, context, errors } = await open('/groceries', { bypassCSP: true }); // bypassed only so axe can run
+  const origin = new URL(page.url()).origin;
+  /** @type {string[]} */ const asked = [];
+  await page.route('https://world.openfoodfacts.org/**', (r) => {
+    asked.push(r.request().url());
+    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ products: [
+      { code: '7394376616228', product_name: 'Oat Drink', brands: 'Oatly', quantity: '1 l', nutriscore_grade: 'b', nova_group: 3, categories_tags: ['en:plant-based-foods', 'en:beverages'] },
+    ] }) });
+  });
+  // Oat milk on the list, from Open Food Facts.
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add to the list' }).click();
+  let form = page.getByRole('dialog', { name: 'Add to the list' });
+  await form.getByLabel('Name').fill('oat milk');
+  assert.deepEqual(asked, [], 'nothing asked before the button');
+  await form.getByRole('button', { name: 'Find it on Open Food Facts' }).click();
+  await form.getByRole('button', { name: /Oatly Oat Drink/ }).click();
+  assert.equal(await form.getByLabel('Name').inputValue(), 'Oatly Oat Drink');
+  assert.match(asked[0], /search_terms=oat%20milk/);
+  await form.getByRole('button', { name: 'Add to the list' }).click();
+  const milk = page.locator('.fr-records__card', { hasText: 'Oatly Oat Drink' });
+  await milk.getByText('Nutri-Score B, NOVA group 3').waitFor();
+  assert.equal(await milk.getByRole('link', { name: 'On Open Food Facts' }).getAttribute('href'), 'https://world.openfoodfacts.org/product/7394376616228');
+  const food = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('pantry.list'))[0]);
+  assert.equal(food.FoodID, 'food:7394376616228');
+  assert.equal(food.Size, '1 l');
+  assert.deepEqual(await axeFinds(page, 'Groceries, a food from Open Food Facts'), []);
+  // A Thai place to try.
+  await page.goto(`${origin}/restaurants`);
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a restaurant' }).click();
+  form = page.getByRole('dialog', { name: 'Add a restaurant' });
+  await form.getByLabel(/^Restaurant/).fill('Thai Basil (Main St)');
+  await form.getByLabel(/^Cuisine/).fill('Thai');
+  await form.getByLabel(/^Address/).fill('12 Main St, Springfield');
+  assert.deepEqual(await axeFinds(page, 'Restaurants, Add a restaurant'), []);
+  await form.getByRole('button', { name: 'Add a restaurant' }).click();
+  const thai = page.locator('.fr-records__card', { hasText: 'Thai Basil (Main St)' });
+  await thai.getByText('Want to try').waitFor();
+  await thai.getByText('Thai', { exact: true }).waitFor();
+  assert.match(String(await thai.getByRole('link', { name: 'Map, menu and hours' }).getAttribute('href')), /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Thai%20Basil/);
+  // Went: five stars, and what was good.
+  await thai.getByRole('button', { name: 'Log a visit' }).click();
+  form = page.getByRole('dialog', { name: 'Add a visit' });
+  assert.equal(await form.getByLabel(/^Restaurant/).inputValue(), 'Thai Basil (Main St)');
+  await form.getByLabel(/^How was it/).selectOption('5');
+  await form.getByLabel(/^What you had/).fill('Pad see ew');
+  await form.getByRole('button', { name: 'Add a visit' }).click();
+  await page.locator('.fr-toast', { hasText: 'Added Thai Basil (Main St).' }).waitFor();
+  await thai.getByText('Last had: Pad see ew').waitFor();
+  await thai.getByText('★ 5').waitFor();
+  // A visit to a place not added yet adds it.
+  await page.locator('.fr-modtabs a', { hasText: 'Visits' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Thai Basil (Main St)' }).filter({ hasText: /(^|· )Had: Pad see ew/ }).waitFor();
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a visit' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a visit' });
+  await form.getByLabel(/^Restaurant/).fill('Taco Town');
+  await form.getByLabel(/^How was it/).selectOption('3');
+  await form.getByRole('button', { name: 'Add a visit' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Taco Town' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Places' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Taco Town' }).getByText('Been once', { exact: false }).waitFor();
+  await page.getByRole('button', { name: /^Favorites/ }).click();
+  await thai.waitFor();
+  assert.equal(await page.locator('.fr-records__card', { hasText: 'Taco Town' }).count(), 0);
+  // A Thai recipe shares the cuisine.
+  await page.goto(`${origin}/recipes/recipes`);
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a recipe' }).click();
+  form = page.getByRole('dialog', { name: 'Add a recipe' });
+  await form.getByLabel('Name', { exact: true }).fill('Green curry');
+  await form.getByLabel(/^Cuisine/).fill('Thai');
+  await form.getByRole('button', { name: 'Add a recipe' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Green curry' }).getByText('Thai').waitFor();
+  await page.goto(`${origin}/restaurants/cuisines`);
+  const cuisine = page.locator('.fr-records__summary li', { hasText: 'Thai' });
+  await cuisine.getByText('1 restaurant').waitFor();
+  assert.match(await cuisine.innerText(), /1 visit/);
+  assert.match(await cuisine.innerText(), /Recipe: Green curry/);
+  assert.deepEqual(await axeFinds(page, 'Restaurants, Cuisines'), []);
+  const cuisines = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('restaurants.cuisines')).map((/** @type {any} */ c) => c.key));
+  assert.deepEqual(cuisines, ['cuisine:thai']);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Goals (Planning, Round 2, December 16): a miles goal counted from Fitness and on track, one behind with the pace it needs, Done with Undo, and money goals from Investments', { skip, timeout: 180_000 }, async () => {
+  const { page, context, errors } = await open('/goals', { bypassCSP: true }); // bypassed only so axe can run
+  const at = (/** @type {number} */ days) => page.evaluate((n) => Date.now() + n * 86_400_000, days);
+  const iso = (/** @type {number} */ days) => page.evaluate((n) => { const x = new Date(Date.now() + n * 86_400_000); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
+  // Two runs this month, one before the goal starts, and a savings goal half there.
+  const run = async (/** @type {string} */ k, /** @type {number} */ days, /** @type {number} */ miles) => ({ o: 'put', t: 'Workouts', k, v: { WorkoutType: 'Running', StartedAt: await at(days), DistanceMiles: miles, TrashedAt: null, CreatedAt: await at(days) } });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    await run('run:1', -3, 6), await run('run:2', -1, 4), await run('run:old', -40, 13),
+    { o: 'put', t: 'SavingsGoals', k: 'saving:trip', v: { Name: 'Trip fund', TargetAmount: 2000, StartingAmount: 1000, Status: 'Active', TrashedAt: null, CreatedAt: Date.now() } },
+  ]);
+  // Run 16 miles over the ten days from five days ago: 10 so far, half the way at half the time.
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a goal' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a goal' });
+  await form.getByLabel(/^Goal/).fill('Run 16 miles');
+  await form.getByLabel(/^Count it by/).selectOption('Miles');
+  await form.getByLabel(/^How many/).fill('16');
+  await form.getByLabel(/^Counting from/).fill(await iso(-5));
+  await form.getByLabel(/^By/).fill(await iso(4));
+  await form.getByLabel(/^Area of life/).fill('Health');
+  assert.deepEqual(await axeFinds(page, 'Goals, Add a goal'), []);
+  await form.getByRole('button', { name: 'Add a goal' }).click();
+  const miles = page.locator('.fr-records__card', { hasText: 'Run 16 miles' });
+  await miles.getByText('10 of 16 miles').waitFor();
+  await miles.locator('.fr-badge', { hasText: 'On track' }).waitFor();
+  assert.equal(await miles.getByRole('link', { name: 'Fitness' }).getAttribute('href'), '/fitness');
+  // Read 12 books by the end of the month with none finished: behind, with the pace it needs.
+  await page.locator('.fr-screen').getByRole('button', { name: 'Add a goal' }).first().click();
+  form = page.getByRole('dialog', { name: 'Add a goal' });
+  await form.getByLabel(/^Goal/).fill('Read 12 books');
+  await form.getByLabel(/^Count it by/).selectOption('Books');
+  await form.getByLabel(/^How many/).fill('12');
+  await form.getByLabel(/^Counting from/).fill(await iso(-20));
+  await form.getByLabel(/^By/).fill(await iso(20));
+  await form.getByRole('button', { name: 'Add a goal' }).click();
+  const books = page.locator('.fr-records__card', { hasText: 'Read 12 books' });
+  await books.getByText('0 of 12 books').waitFor();
+  await books.locator('.fr-badge', { hasText: 'Behind' }).waitFor();
+  await books.getByText(/About 4\.\d books a week from here/).waitFor();
+  await page.getByText('2 goals going. 1 is behind.').waitFor();
+  await page.getByRole('button', { name: /^Behind/ }).click();
+  assert.equal(await page.locator('.fr-records__card', { hasText: 'Run 16 miles' }).count(), 0);
+  await page.getByRole('button', { name: /^Going/ }).click();
+  // Done, then Undo.
+  await miles.getByRole('button', { name: 'Done' }).click();
+  await page.getByText('Run 16 miles is done. Well done.').waitFor();
+  await page.waitForFunction(() => !document.querySelector('.fr-records__card') || ![...document.querySelectorAll('.fr-records__card')].some((c) => c.textContent?.includes('Run 16 miles')));
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await miles.locator('.fr-badge', { hasText: 'On track' }).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Goals'), []);
+  // Money goals from Investments.
+  await page.locator('.fr-modtabs a', { hasText: 'Money' }).click();
+  const trip = page.locator('.fr-records__summary li', { hasText: 'Trip fund' });
+  await trip.getByText('$1,000 of $2,000').waitFor();
+  await trip.getByRole('button', { name: 'Open in Investments' }).click();
+  await page.waitForURL(/\/investments\/goals$/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Courses, Textbooks (Round 2, December 16): a rented book found on Open Library by its ISBN-10, kept as 13 digits, with library and price links, due back soon, and returned with Undo', { skip, timeout: 150_000 }, async () => {
+  const { page, context, errors } = await open('/courses', { bypassCSP: true }); // bypassed only so axe can run
+  const iso = (/** @type {number} */ days) => page.evaluate((n) => { const x = new Date(Date.now() + n * 86_400_000); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }, days);
+  /** @type {string[]} */ const asked = [];
+  await page.route('https://openlibrary.org/**', (r) => {
+    asked.push(r.request().url());
+    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ docs: [
+      { key: '/works/OL123W', title: 'Introduction to Statistics', author_name: ['A. Example'], first_publish_year: 2019, number_of_pages_median: 640 },
+    ] }) });
+  });
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a course' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a course' });
+  await form.getByLabel('Course', { exact: true }).fill('Statistics 101');
+  await form.getByLabel(/^Offered by/).fill('Springfield College');
+  await form.getByLabel('Status').selectOption('In Progress');
+  await form.getByRole('button', { name: 'Add a course' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Statistics 101' }).waitFor();
+  await page.locator('.fr-modtabs a', { hasText: 'Textbooks' }).click();
+  await page.locator('.fr-empty').getByRole('button', { name: 'Add a textbook' }).click();
+  form = page.getByRole('dialog', { name: 'Add a textbook' });
+  await form.getByLabel(/^Course/).selectOption({ label: 'Statistics 101 (Springfield College)' });
+  await form.getByLabel(/^ISBN/).fill('0-306-40615-2');
+  await form.getByRole('button', { name: 'Find it on Open Library' }).click();
+  await form.getByRole('button', { name: /Introduction to Statistics/ }).click();
+  assert.match(asked[0], /q=isbn%3A9780306406157/);
+  assert.equal(await form.getByLabel('Title').inputValue(), 'Introduction to Statistics');
+  await form.getByLabel(/^Do you have it/).selectOption('Rented');
+  await form.getByLabel(/^What it cost/).fill('45');
+  await form.getByLabel('Return by').fill(await iso(10));
+  assert.deepEqual(await axeFinds(page, 'Courses, Add a textbook'), []);
+  await form.getByRole('button', { name: 'Add a textbook' }).click();
+  const book = page.locator('.fr-records__card', { hasText: 'Introduction to Statistics' });
+  await book.getByText('ISBN 9780306406157', { exact: false }).waitFor();
+  await book.locator('.fr-badge', { hasText: 'Return in 10 days' }).waitFor();
+  assert.equal(await book.getByRole('link', { name: 'Find it in a library' }).getAttribute('href'), 'https://search.worldcat.org/search?q=bn%3A9780306406157');
+  assert.match(String(await book.getByRole('link', { name: 'Compare prices' }).getAttribute('href')), /^https:\/\/www\.bookfinder\.com\/search\/\?isbn=9780306406157/);
+  await page.locator('.fr-stat', { hasText: 'Spent on books' }).getByText('$45.00').waitFor();
+  assert.deepEqual(await axeFinds(page, 'Courses, Textbooks'), []);
+  await book.getByRole('button', { name: 'Returned' }).click();
+  await page.getByText('Introduction to Statistics is returned.').waitFor();
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await book.locator('.fr-badge', { hasText: 'Return in 10 days' }).waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
-  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/videos/watch', '/events', '/forums', '/social', '/tasks', '/projects',
+  const paths = ['/home', '/feeds', '/feeds/sources', '/follow', '/modules', '/sports', '/places', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/movies', '/recalls', '/civic', '/updates', '/jobs', '/resume', '/schools', '/courses', '/courses/find', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/restaurants', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
   // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
   const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
@@ -8154,7 +11217,8 @@ test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen 
     await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
     // The other screens at a phone's 320 pixels and on a computer, each with fewer Tab stops: the frame's own are the same on every screen.
     for (const path of width === 640 ? paths : [...paths, ...more]) {
-      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, path);
+      await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
       await page.waitForTimeout(500);
       for (const problem of await auditPage(page, { tabs: paths.includes(path) ? 40 : 25 })) found.push(`${zoom} ${path}: ${problem}`);
     }
@@ -8164,283 +11228,303 @@ test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen 
   assert.deepEqual(found, []);
 });
 
-test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 420_000 }, async () => {
+// One test per scheme: each audits about sixty pages, and both together outgrew one test's time on GitHub's runners.
+for (const scheme of ['light', 'dark']) test(`the frame passes the accessibility checks, ${scheme}, on a computer and a phone`, { skip, timeout: 420_000 }, async () => {
   const seed = await seedChanges();
-  for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [1280, '/settings/sync'], [390, '/settings/sync'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, '/search?q=nebula'], [390, '/search?q=nebula'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [1280, '/people'], [390, '/people'], [1280, '/journal'], [390, '/journal'], [1280, '/videos/watch'], [390, '/videos/watch'], [1280, '/videos/tmdb/movie/603'], [390, '/videos/tmdb/tv/7']]) {
-      const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true, serviceWorkers: 'block' });
-      const page = await context.newPage();
-      await page.goto(served.origin + path, { waitUntil: 'networkidle' });
-      await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
-      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
-      await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Feeds', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
-      if (path.endsWith('trash')) await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.unfollow(seed.keys.blog, NOW));
-      if (path === '/social') {
-        const ada = await store.followSource({ section: 'Social', kind: 'Account', name: 'Ada', address: served.origin + '/@ada.rss', format: 'RSS', platform: 'Mastodon', now: NOW });
-        const posts = await Promise.all([
-          ['s1', 'Tiles at dawn #lisbon', 'Photo', null, [{ url: `${served.origin}/__tile.png?a`, alt: 'Blue tiles' }, { url: `${served.origin}/__tile.png?b`, alt: null }]],
-          ['s2', 'Election talk', 'Post', 'Politics', null],
-          ['s3', 'Which day?', 'Poll', null, [{ kind: 'poll', options: [{ title: 'Saturday', votes: 3 }, { title: 'Sunday', votes: 1 }], votes: 4, closes: NOW + 86_400_000 }]],
-        ].map(([id, title, kind, cw, media], i) => store.storeFetched({ key: ada.key, section: 'Social' }, { externalId: String(id), title: String(title), kind: String(kind), content: `<p>${title}</p>`,
-          media, publishedAt: NOW - i * 3600_000, details: { Network: 'Mastodon', Account: '@ada@social.example', ContentWarning: cw, Hashtags: i ? null : ['lisbon'], Boosts: 2, Likes: 5, Replies: 1 } }, NOW)));
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ada.changes, ...posts.map((x) => x.change)]);
-        await page.waitForSelector(width === 1280 ? '.fr-social-table' : '.fr-post-cardrow');
-        if (width === 1280) {
-          await page.addScriptTag({ content: AXE });
-          for (const v of ['Timeline', 'Media', 'By account', 'Conversations']) {
-            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
-            await page.waitForTimeout(200);
-            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Social ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          }
-          await page.locator('.fr-art-views [role="radio"][aria-label="Table"]').click();
-          await page.waitForSelector('.fr-social-table');
-          // A post's page and its account's page.
-          for (const [where, wait] of [[`/social/item/${encodeURIComponent(posts[2].key)}`, '.fr-post-poll'], [`/social/source/${encodeURIComponent(ada.key)}`, '.fr-account']]) {
-            await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, where);
-            await page.waitForSelector(wait);
-            await page.waitForTimeout(300);
-            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          }
-        }
-      }
-      if (path === '/journal') {
-        // An entry today, linked and tagged, and one a year ago for On this day.
-        const d = new Date(); const day = (/** @type {number} */ y) => `${y}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const a = store.addJournalEntry({ date: day(d.getFullYear()), title: 'Story time', body: '> Free, all ages\n\nThe kids loved it.', status: 'Draft', links: [{ table: 'Posts', key: seed.keys.a1 }], now: NOW });
-        const b = store.addJournalEntry({ date: day(d.getFullYear() - 1), title: 'Star party', body: 'Cold, worth it.', now: NOW });
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...a.changes, ...b.changes]);
-        await page.waitForSelector('.fr-jotd');
-        if (width === 1280) {
-          // An entry's page, and Link to….
-          await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/journal/${encodeURIComponent(a.key)}`);
-          await page.waitForSelector('.fr-jpage .fr-jlink');
-          await page.locator('.fr-jpage button', { hasText: 'Link' }).click();
-          await page.waitForSelector('dialog.fr-sheet[open] .fr-jpick__row');
-          await page.addScriptTag({ content: AXE });
-          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} journal entry: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          await page.keyboard.press('Escape');
-        }
-      }
-      if (path === '/people') {
-        // A person you have, and a name in two places to ask about.
-        const person = await store.answerPerson({ newPersonName: 'Rowan Hale', kind: 'Byline', value: 'Rowan Hale', answer: 'Yes', now: NOW });
-        const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: 'https://night.example/rss', format: 'RSS', now: NOW });
-        const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'n1', title: 'Listening for owls', publishedAt: NOW - DAY,
-          details: { AudioURL: 'https://night.example/1.mp3', People: [{ name: 'Priya Nair', role: 'guest' }] } }, NOW);
-        const essay = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'pn', title: 'Owls of the marsh', author: 'Priya Nair', publishedAt: NOW - DAY }, NOW);
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...person.changes, ...show.changes, ep.change, essay.change]);
-        await page.waitForSelector('.fr-people__ask');
-        await page.waitForSelector('.fr-person-card');
-      }
-      if (path === '/saved/notes') {
-        const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', note: 'Look for it in June', now: NOW });
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), mark.changes);
-        await page.waitForSelector('.fr-note');
-      }
-      if (path.startsWith('/share')) await page.waitForSelector('.fr-share .fr-setcard');
-      if (path === '/saved') {
-        const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', now: NOW });
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...store.favorite([seed.keys.a1, seed.keys.e1], NOW), ...store.done(seed.keys.e1, NOW), ...mark.changes]);
-        await page.waitForSelector('.fr-saved-row');
-        await page.locator('.fr-head button', { hasText: 'Bring and take' }).click();
-        await page.waitForSelector('.fr-saved-more');
-      }
-      if (path === '/projects') {
-        const lab = store.addProject({ name: 'Home lab', now: NOW });
-        const nas = store.addProject({ name: 'NAS rebuild', now: NOW });
-        const tasks = [store.addTask({ title: 'Test a restore', projectKey: lab.key, dueAt: NOW - 86_400_000, now: NOW }), store.addTask({ title: 'Order drives', projectKey: nas.key, now: NOW })];
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...lab.changes, ...nas.changes, ...store.editProject(lab.key, { sections: ['Backups'], color: '#3b7dd8' }),
-          ...store.projectOptions(nas.key, { parentKey: lab.key }, false, NOW), ...tasks.flatMap((x) => x.changes)]);
-        await page.waitForSelector(width === 1280 ? '.fr-projects-table tr.is-inner' : '.fr-projects-table, .fr-project-cards');
-        if (width === 1280) {
-          await page.addScriptTag({ content: AXE });
-          for (const v of ['Cards', 'Table']) {
-            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
-            await page.waitForTimeout(200);
-            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Projects ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          }
-          for (const [where, board] of [[`/projects/${encodeURIComponent(lab.key)}`, false], [`/projects/${encodeURIComponent(lab.key)}`, true], ['/tasks', 'board'], ['/tasks', 'calendar']]) {
-            await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, where);
-            if (board === true) await page.locator('.fr-project-page button', { hasText: 'Board' }).click();
-            if (board === 'board' || board === 'calendar') await page.locator(`.fr-art-views [role="radio"][aria-label="${board === 'board' ? 'Board' : 'Calendar'}"]`).click();
-            await page.waitForTimeout(300);
-            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where} ${board}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          }
-          await page.locator('.fr-art-views [role="radio"][aria-label="Table"]').click();
-          await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
-          await page.waitForSelector('.fr-projects-table');
-        }
-      }
-      if (path === '/tasks') {
-        const made = [store.addTask({ title: 'Order whetstones', dueAt: NOW - 86_400_000, priority: 3, estimateMinutes: 30, now: NOW }), store.addTask({ title: 'Plan the trip', now: NOW }),
-          store.addTask({ title: 'Call the plumber', dueAt: NOW + 3600_000, dueHasTime: true, now: NOW })];
-        const sub = store.addTask({ title: 'Measure the bench', parentKey: made[0].key, now: NOW });
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...made.flatMap((m) => m.changes), ...sub.changes, ...store.blockTask(made[0].key, made[1].key, true, NOW), ...store.favoriteTask(made[1].key, true, NOW)]);
-        await page.waitForSelector(width === 1280 ? '.fr-tasks-table tbody tr:nth-child(3)' : '.fr-task-list .fr-rows__row');
-        if (width === 1280) {
-          await page.addScriptTag({ content: AXE });
-          for (const v of ['List', 'Timeline', 'Focus', 'Table']) {
-            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
-            await page.waitForTimeout(200);
-            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Tasks ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          }
-          await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/tasks/${encodeURIComponent(made[0].key)}`);
-          await page.waitForSelector('.fr-task-subs li');
-          await page.locator('.fr-task-history summary').click();
-          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a task's page: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
-          await page.waitForSelector('.fr-tasks-table');
-        }
-      }
-      if (path === '/forums') {
-        const forum = await store.followSource({ section: 'Forums', kind: 'Forum', name: 'Self-Hosted Forum', address: served.origin + '/__forum/latest.rss', format: 'RSS', platform: 'Discourse', now: NOW });
-        const threads = await Promise.all([['t1', 'What are you backing up to?', 'Backups', 40], ['t2', 'Is a UPS worth it?', 'Hardware', 12]].map(([id, title, board, n], i) => store.storeFetched({ key: forum.key, section: 'Forums' },
-          { externalId: String(id), title: String(title), author: 'mara_k', url: `${served.origin}/t/topic-${i + 1}/${i + 1}`, publishedAt: NOW - (i + 1) * 3600_000, details: { Forum: 'Self-Hosted Forum', Board: board, Replies: n, LastActivityAt: NOW - i * 3600_000 } }, NOW)));
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...forum.changes, ...threads.map((x) => x.change), ...store.followThread(threads[1].key, NOW), ...store.threadsRead([{ key: threads[0].key, replies: 35 }], NOW)]);
-        await page.waitForSelector(width === 1280 ? '.fr-forums-table' : '.fr-thread-list');
-        if (width === 1280) {
-          await page.addScriptTag({ content: AXE });
-          for (const v of ['List', 'By forum']) {
-            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
-            await page.waitForTimeout(200);
-            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Forums ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          }
-          // A thread's page, read from the forum: new replies, an accepted answer, a folded quote.
-          site.upsMore = 0;
-          await page.goto(served.origin + `/forums/item/${encodeURIComponent(threads[1].key)}`, { waitUntil: 'networkidle' });
-          await page.waitForSelector('.fr-thread__solution');
-          await page.addScriptTag({ content: AXE });
-          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a thread: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          await page.goto(served.origin + '/forums', { waitUntil: 'networkidle' });
-          await page.waitForSelector('.fr-forums');
-        }
-      }
-      if (path === '/videos') {
-        await page.route('https://www.youtube-nocookie.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', body: FAKE_EMBED }));
-        await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
-        const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Astronomy', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
-        const vids = await Promise.all([['vid00000001', 'Finding Andromeda', 100], ['vid00000003', 'Quick tip', 45]].map(([id, title, d], n) => store.storeFetched({ key: ch.key, section: 'Videos' },
-          { externalId: `yt:video:${id}`, title: String(title), publishedAt: NOW - n * 3600_000, kind: n ? 'Short' : 'Video', summary: '<p>About it.</p>', details: { Platform: 'YouTube', VideoID: id, DurationSeconds: d } }, NOW)));
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, ...vids.map((v) => v.change)]);
-        await page.waitForSelector('.fr-vcard');
-        if (width === 1280) {
-          await page.addScriptTag({ content: AXE });
-          for (const v of ['Table', 'List', 'By channel']) {
-            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
-            await page.waitForTimeout(200);
-            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Videos ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          }
-          await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[0].key)}`, { waitUntil: 'networkidle' });
-          await page.waitForSelector('.fr-video iframe');
-          await page.addScriptTag({ content: AXE });
-          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a video: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          await page.goto(served.origin + '/videos', { waitUntil: 'networkidle' });
-          await page.waitForSelector('.fr-vcard, .fr-ep-table, .fr-vlist, .fr-ep-shows');
-        }
-      }
-      if (path === '/podcasts') {
-        // A show with an episode playing, so the bar is checked too.
-        const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
-        const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'a11y', title: 'A quiet episode', publishedAt: NOW, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30, ChaptersURL: `${served.origin}/__chapters.json`, TranscriptURL: `${served.origin}/__transcript.vtt` } }, NOW);
-        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, ep.change]);
-        await page.locator('button[aria-label="Play A quiet episode"]').click();
-        await page.waitForSelector('.fr-pbar');
-        if (width === 1280) {
-          // The full player, with its chapters and transcript.
-          await page.locator('.fr-pbar__text').click();
-          await page.waitForSelector('.fr-transcript__list li');
-          await page.addScriptTag({ content: AXE });
-          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} the player: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-          await page.goBack();
-          // Podcasts' Add: its two ways in, then following a show.
-          await page.locator('.fr-head button', { hasText: 'Add' }).click();
-          await page.waitForSelector('dialog[open] .fr-option');
-          const a = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(a.violations.map((/** @type {any} */ v) => `${scheme} Podcasts' Add: ${v.id}`), []);
-          await page.locator('dialog[open] .fr-option', { hasText: 'Follow a show' }).click();
-          await page.fill('input[aria-label="Show name or link"]', 'night sky');
-          await page.locator('dialog[open] button', { hasText: 'Find' }).click();
-          await page.waitForSelector('dialog[open] .fr-rows__title');
-          const b = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(b.violations.map((/** @type {any} */ v) => `${scheme} Follow a show: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ') + ' ' + n.failureSummary).join(', ')}`), []);
-          await page.keyboard.press('Escape');
-        }
-      }
-      await page.waitForSelector('[data-section="articles"] .fr-count', { state: 'attached' });
-      const tabs = path === '/home' || path === '/more' ? ['Sections', 'Categories', 'Sources'] : ['Sections'];
-      for (const tab of tabs) {
-        if (width !== 760 && tabs.length > 1) await page.locator('[role="tab"]:visible', { hasText: tab }).click();
-        await page.waitForTimeout(150);
+  for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/feeds'], [390, '/feeds'], [1280, '/feeds/sources'], [1280, '/follow'], [390, '/follow'], [1280, '/modules'], [390, '/modules'], [1280, '/sports'], [1280, '/places'], [1280, '/settings'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [1280, '/settings/sync'], [390, '/settings/sync'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, '/search?q=nebula'], [390, '/search?q=nebula'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [1280, '/people'], [390, '/people'], [1280, '/journal'], [390, '/journal'], [1280, '/videos/watch'], [390, '/videos/watch'], [1280, '/videos/tmdb/movie/603'], [390, '/videos/tmdb/tv/7']]) {
+    const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true, serviceWorkers: 'block' });
+    const page = await context.newPage();
+    await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+    await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+    await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Feeds', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
+    if (path.endsWith('trash')) await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.unfollow(seed.keys.blog, NOW));
+    if (path === '/social') {
+      const ada = await store.followSource({ section: 'Social', kind: 'Account', name: 'Ada', address: served.origin + '/@ada.rss', format: 'RSS', platform: 'Mastodon', now: NOW });
+      const posts = await Promise.all([
+        ['s1', 'Tiles at dawn #lisbon', 'Photo', null, [{ url: `${served.origin}/__tile.png?a`, alt: 'Blue tiles' }, { url: `${served.origin}/__tile.png?b`, alt: null }]],
+        ['s2', 'Election talk', 'Post', 'Politics', null],
+        ['s3', 'Which day?', 'Poll', null, [{ kind: 'poll', options: [{ title: 'Saturday', votes: 3 }, { title: 'Sunday', votes: 1 }], votes: 4, closes: NOW + 86_400_000 }]],
+      ].map(([id, title, kind, cw, media], i) => store.storeFetched({ key: ada.key, section: 'Social' }, { externalId: String(id), title: String(title), kind: String(kind), content: `<p>${title}</p>`,
+        media, publishedAt: NOW - i * 3600_000, details: { Network: 'Mastodon', Account: '@ada@social.example', ContentWarning: cw, Hashtags: i ? null : ['lisbon'], Boosts: 2, Likes: 5, Replies: 1 } }, NOW)));
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ada.changes, ...posts.map((x) => x.change)]);
+      await page.waitForSelector(width === 1280 ? '.fr-social-table' : '.fr-post-cardrow');
+      if (width === 1280) {
         await page.addScriptTag({ content: AXE });
-        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-        const found = r.violations.map((/** @type {any} */ v) => `${scheme} ${width} ${path} ${tab}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
-        assert.deepEqual(found, []);
-        if (width === 760) break;
-      }
-      // The help sheet and the Add sheet, open over the frame.
-      if (path === '/home' && width !== 760) {
-        await page.locator('.fr-panel button[aria-label="Help"], .fr-more button:has-text("Help")').locator('visible=true').first().click();
-        await page.waitForSelector('dialog[open]');
-        const h = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-        assert.deepEqual(h.violations.map((/** @type {any} */ v) => `${scheme} ${width} Help: ${v.id}`), []);
-        await page.keyboard.press('Escape');
-        await page.locator('button[aria-label="Add"]:visible').first().click();
-        await page.waitForSelector('dialog[open]');
-        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-        assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add: ${v.id}`), []);
-        await page.fill('dialog[open] input.fr-input', 'field notes');
-        await page.locator('dialog[open] button', { hasText: 'Find' }).click();
-        await page.waitForSelector('dialog[open] .fr-named');
-        const n = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-        assert.deepEqual(n.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add by name: ${v.id}`), []);
-      }
-      // Articles' other views, then its Add: two ways in, then the one-article form.
-      if (path === '/articles' && width === 1280) {
-        await page.locator('button[aria-label="Reading stats"]').click();
-        await page.waitForSelector('dialog[open] .fr-stat');
-        const st = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-        assert.deepEqual(st.violations.map((/** @type {any} */ x) => `${scheme} Reading stats: ${x.id}`), []);
-        await page.keyboard.press('Escape');
-        await page.locator('summary', { hasText: 'I have…' }).click();
-        await page.locator('button', { hasText: 'More filters' }).click();
-        await page.locator('.fr-menu summary', { hasText: 'Columns' }).click();
-        const open_ = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-        assert.deepEqual(open_.violations.map((/** @type {any} */ x) => `${scheme} Articles filters and columns: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
-        await page.keyboard.press('Escape');
-        for (const v of ['Cards', 'Reader', 'Magazine', 'Digest', 'Table']) {
+        for (const v of ['Timeline', 'Media', 'By account', 'Conversations']) {
           await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
-          await page.waitForTimeout(250);
+          await page.waitForTimeout(200);
+          await settled(page);
           const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Articles ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Social ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
         }
-        const dialog = async (/** @type {string} */ what) => {
-          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${what}: ${v.id}`), []);
-        };
+        await page.locator('.fr-art-views [role="radio"][aria-label="Table"]').click();
+        await page.waitForSelector('.fr-social-table');
+        // A post's page and its account's page.
+        for (const [where, wait] of [[`/social/item/${encodeURIComponent(posts[2].key)}`, '.fr-post-poll'], [`/social/source/${encodeURIComponent(ada.key)}`, '.fr-account']]) {
+          await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, where);
+          await page.waitForSelector(wait);
+          await page.waitForTimeout(300);
+          await settled(page);
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        }
+      }
+    }
+    if (path === '/journal') {
+      // An entry today, linked and tagged, and one a year ago for On this day.
+      const d = new Date(); const day = (/** @type {number} */ y) => `${y}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const a = store.addJournalEntry({ date: day(d.getFullYear()), title: 'Story time', body: '> Free, all ages\n\nThe kids loved it.', status: 'Draft', links: [{ table: 'Posts', key: seed.keys.a1 }], now: NOW });
+      const b = store.addJournalEntry({ date: day(d.getFullYear() - 1), title: 'Star party', body: 'Cold, worth it.', now: NOW });
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...a.changes, ...b.changes]);
+      await page.waitForSelector('.fr-jotd');
+      if (width === 1280) {
+        // An entry's page, and Link to….
+        await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/journal/${encodeURIComponent(a.key)}`);
+        await page.waitForSelector('.fr-jpage .fr-jlink');
+        await page.locator('.fr-jpage button', { hasText: 'Link' }).click();
+        await page.waitForSelector('dialog.fr-sheet[open] .fr-jpick__row');
+        await page.addScriptTag({ content: AXE });
+        await settled(page);
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} journal entry: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        await page.keyboard.press('Escape');
+      }
+    }
+    if (path === '/people') {
+      // A person you have, and a name in two places to ask about.
+      const person = await store.answerPerson({ newPersonName: 'Rowan Hale', kind: 'Byline', value: 'Rowan Hale', answer: 'Yes', now: NOW });
+      const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: 'https://night.example/rss', format: 'RSS', now: NOW });
+      const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'n1', title: 'Listening for owls', publishedAt: NOW - DAY,
+        details: { AudioURL: 'https://night.example/1.mp3', People: [{ name: 'Priya Nair', role: 'guest' }] } }, NOW);
+      const essay = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'pn', title: 'Owls of the marsh', author: 'Priya Nair', publishedAt: NOW - DAY }, NOW);
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...person.changes, ...show.changes, ep.change, essay.change]);
+      await page.waitForSelector('.fr-people__ask');
+      await page.waitForSelector('.fr-person-card');
+    }
+    if (path === '/saved/notes') {
+      const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', note: 'Look for it in June', now: NOW });
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), mark.changes);
+      await page.waitForSelector('.fr-note');
+    }
+    if (path.startsWith('/share')) await page.waitForSelector('.fr-share .fr-setcard');
+    if (path === '/saved') {
+      const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', now: NOW });
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...store.favorite([seed.keys.a1, seed.keys.e1], NOW), ...store.done(seed.keys.e1, NOW), ...mark.changes]);
+      await page.waitForSelector('.fr-saved-row');
+      await page.locator('.fr-head button', { hasText: 'Bring and take' }).click();
+      await page.waitForSelector('.fr-saved-more');
+    }
+    if (path === '/projects') {
+      const lab = store.addProject({ name: 'Home lab', now: NOW });
+      const nas = store.addProject({ name: 'NAS rebuild', now: NOW });
+      const tasks = [store.addTask({ title: 'Test a restore', projectKey: lab.key, dueAt: NOW - 86_400_000, now: NOW }), store.addTask({ title: 'Order drives', projectKey: nas.key, now: NOW })];
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...lab.changes, ...nas.changes, ...store.editProject(lab.key, { sections: ['Backups'], color: '#3b7dd8' }),
+        ...store.projectOptions(nas.key, { parentKey: lab.key }, false, NOW), ...tasks.flatMap((x) => x.changes)]);
+      await page.waitForSelector(width === 1280 ? '.fr-projects-table tr.is-inner' : '.fr-projects-table, .fr-project-cards');
+      if (width === 1280) {
+        await page.addScriptTag({ content: AXE });
+        for (const v of ['Cards', 'Table']) {
+          await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+          await page.waitForTimeout(200);
+          await settled(page);
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Projects ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        }
+        for (const [where, board] of [[`/projects/${encodeURIComponent(lab.key)}`, false], [`/projects/${encodeURIComponent(lab.key)}`, true], ['/tasks', 'board'], ['/tasks', 'calendar']]) {
+          await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, where);
+          if (board === true) await page.locator('.fr-project-page button', { hasText: 'Board' }).click();
+          if (board === 'board' || board === 'calendar') await page.locator(`.fr-art-views [role="radio"][aria-label="${board === 'board' ? 'Board' : 'Calendar'}"]`).click();
+          await page.waitForTimeout(300);
+          await settled(page);
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where} ${board}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        }
+        await page.locator('.fr-art-views [role="radio"][aria-label="Table"]').click();
+        await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
+        await page.waitForSelector('.fr-projects-table');
+      }
+    }
+    if (path === '/tasks') {
+      const made = [store.addTask({ title: 'Order whetstones', dueAt: NOW - 86_400_000, priority: 3, estimateMinutes: 30, now: NOW }), store.addTask({ title: 'Plan the trip', now: NOW }),
+        store.addTask({ title: 'Call the plumber', dueAt: NOW + 3600_000, dueHasTime: true, now: NOW })];
+      const sub = store.addTask({ title: 'Measure the bench', parentKey: made[0].key, now: NOW });
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...made.flatMap((m) => m.changes), ...sub.changes, ...store.blockTask(made[0].key, made[1].key, true, NOW), ...store.favoriteTask(made[1].key, true, NOW)]);
+      await page.waitForSelector(width === 1280 ? '.fr-tasks-table tbody tr:nth-child(3)' : '.fr-task-list .fr-rows__row');
+      if (width === 1280) {
+        await page.addScriptTag({ content: AXE });
+        for (const v of ['List', 'Timeline', 'Focus', 'Table']) {
+          await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+          await page.waitForTimeout(200);
+          await settled(page);
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Tasks ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        }
+        await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/tasks/${encodeURIComponent(made[0].key)}`);
+        await page.waitForSelector('.fr-task-subs li');
+        await page.locator('.fr-task-history summary').click();
+        await settled(page);
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a task's page: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+        await page.waitForSelector('.fr-tasks-table');
+      }
+    }
+    if (path === '/forums') {
+      const forum = await store.followSource({ section: 'Forums', kind: 'Forum', name: 'Self-Hosted Forum', address: served.origin + '/__forum/latest.rss', format: 'RSS', platform: 'Discourse', now: NOW });
+      const threads = await Promise.all([['t1', 'What are you backing up to?', 'Backups', 40], ['t2', 'Is a UPS worth it?', 'Hardware', 12]].map(([id, title, board, n], i) => store.storeFetched({ key: forum.key, section: 'Forums' },
+        { externalId: String(id), title: String(title), author: 'mara_k', url: `${served.origin}/t/topic-${i + 1}/${i + 1}`, publishedAt: NOW - (i + 1) * 3600_000, details: { Forum: 'Self-Hosted Forum', Board: board, Replies: n, LastActivityAt: NOW - i * 3600_000 } }, NOW)));
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...forum.changes, ...threads.map((x) => x.change), ...store.followThread(threads[1].key, NOW), ...store.threadsRead([{ key: threads[0].key, replies: 35 }], NOW)]);
+      await page.waitForSelector(width === 1280 ? '.fr-forums-table' : '.fr-thread-list');
+      if (width === 1280) {
+        await page.addScriptTag({ content: AXE });
+        for (const v of ['List', 'By forum']) {
+          await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+          await page.waitForTimeout(200);
+          await settled(page);
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Forums ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        }
+        // A thread's page, read from the forum: new replies, an accepted answer, a folded quote.
+        site.upsMore = 0;
+        await page.goto(served.origin + `/forums/item/${encodeURIComponent(threads[1].key)}`, { waitUntil: 'networkidle' });
+        await page.waitForSelector('.fr-thread__solution');
+        await page.addScriptTag({ content: AXE });
+        await settled(page);
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a thread: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        await page.goto(served.origin + '/forums', { waitUntil: 'networkidle' });
+        await page.waitForSelector('.fr-forums');
+      }
+    }
+    if (path === '/videos') {
+      await page.route('https://www.youtube-nocookie.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', body: FAKE_EMBED }));
+      await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
+      const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Astronomy', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
+      const vids = await Promise.all([['vid00000001', 'Finding Andromeda', 100], ['vid00000003', 'Quick tip', 45]].map(([id, title, d], n) => store.storeFetched({ key: ch.key, section: 'Videos' },
+        { externalId: `yt:video:${id}`, title: String(title), publishedAt: NOW - n * 3600_000, kind: n ? 'Short' : 'Video', summary: '<p>About it.</p>', details: { Platform: 'YouTube', VideoID: id, DurationSeconds: d } }, NOW)));
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, ...vids.map((v) => v.change)]);
+      await page.waitForSelector('.fr-vcard');
+      if (width === 1280) {
+        await page.addScriptTag({ content: AXE });
+        for (const v of ['Table', 'List', 'By channel']) {
+          await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+          await page.waitForTimeout(200);
+          await settled(page);
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Videos ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        }
+        await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[0].key)}`, { waitUntil: 'networkidle' });
+        await page.waitForSelector('.fr-video iframe');
+        await page.addScriptTag({ content: AXE });
+        await settled(page);
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a video: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        await page.goto(served.origin + '/videos', { waitUntil: 'networkidle' });
+        await page.waitForSelector('.fr-vcard, .fr-ep-table, .fr-vlist, .fr-ep-shows');
+      }
+    }
+    if (path === '/podcasts') {
+      // A show with an episode playing, so the bar is checked too.
+      const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+      const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'a11y', title: 'A quiet episode', publishedAt: NOW, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30, ChaptersURL: `${served.origin}/__chapters.json`, TranscriptURL: `${served.origin}/__transcript.vtt` } }, NOW);
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, ep.change]);
+      await page.locator('button[aria-label="Play A quiet episode"]').click();
+      await page.waitForSelector('.fr-pbar');
+      if (width === 1280) {
+        // The full player, with its chapters and transcript.
+        await page.locator('.fr-pbar__text').click();
+        await page.waitForSelector('.fr-transcript__list li');
+        await page.addScriptTag({ content: AXE });
+        await settled(page);
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} the player: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        await page.goBack();
+        // Podcasts' Add: its two ways in, then following a show.
         await page.locator('.fr-head button', { hasText: 'Add' }).click();
         await page.waitForSelector('dialog[open] .fr-option');
-        await dialog('Add to Articles');
-        await page.locator('dialog[open] .fr-option', { hasText: 'Add one article' }).click();
-        await page.fill('input[aria-label="The article’s address"]', served.origin + '/__post');
-        await page.locator('dialog[open] button', { hasText: 'Fetch' }).click();
-        await page.waitForSelector('dialog[open] .fr-found');
-        await dialog('Add one article');
+        await settled(page);
+        const a = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(a.violations.map((/** @type {any} */ v) => `${scheme} Podcasts' Add: ${v.id}`), []);
+        await page.locator('dialog[open] .fr-option', { hasText: 'Follow a show' }).click();
+        await page.fill('input[aria-label="Show name or link"]', 'night sky');
+        await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+        await page.waitForSelector('dialog[open] .fr-rows__title');
+        await settled(page);
+        const b = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(b.violations.map((/** @type {any} */ v) => `${scheme} Follow a show: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ') + ' ' + n.failureSummary).join(', ')}`), []);
         await page.keyboard.press('Escape');
       }
-      await context.close();
     }
+    await page.waitForSelector('[data-section="feeds"] .fr-count', { state: 'attached' });
+    const tabs = ['the panel'];
+    for (const tab of tabs) {
+      await page.waitForTimeout(150);
+      await page.addScriptTag({ content: AXE });
+      await settled(page);
+      const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      const found = r.violations.map((/** @type {any} */ v) => `${scheme} ${width} ${path} ${tab}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
+      assert.deepEqual(found, []);
+      if (width === 760) break;
+    }
+    // The help sheet and the Add sheet, open over the frame.
+    if (path === '/home' && width !== 760) {
+      await page.locator('.fr-panel button[aria-label="Help"], .fr-more button:has-text("Help")').locator('visible=true').first().click();
+      await page.waitForSelector('dialog[open]');
+      await settled(page);
+      const h = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      assert.deepEqual(h.violations.map((/** @type {any} */ v) => `${scheme} ${width} Help: ${v.id}`), []);
+      await page.keyboard.press('Escape');
+      await page.locator('button:is([aria-label="Add"], [aria-label="Follow anything"]):visible').first().click();
+      await page.waitForSelector('dialog[open]');
+      await settled(page);
+      const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add: ${v.id}`), []);
+      await page.fill('dialog[open] input.fr-input', 'field notes');
+      await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+      await page.waitForSelector('dialog[open] .fr-named');
+      await settled(page);
+      const n = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      assert.deepEqual(n.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add by name: ${v.id}`), []);
+    }
+    // Articles' other views, then its Add: two ways in, then the one-article form.
+    if (path === '/articles' && width === 1280) {
+      await page.locator('button[aria-label="Reading stats"]').click();
+      await page.waitForSelector('dialog[open] .fr-stat');
+      await settled(page);
+      const st = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      assert.deepEqual(st.violations.map((/** @type {any} */ x) => `${scheme} Reading stats: ${x.id}`), []);
+      await page.keyboard.press('Escape');
+      await page.locator('summary', { hasText: 'I have…' }).click();
+      await page.locator('button', { hasText: 'More filters' }).click();
+      await page.locator('.fr-menu summary', { hasText: 'Columns' }).click();
+      await settled(page);
+      const open_ = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      assert.deepEqual(open_.violations.map((/** @type {any} */ x) => `${scheme} Articles filters and columns: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+      await page.keyboard.press('Escape');
+      for (const v of ['Cards', 'Reader', 'Magazine', 'Digest', 'Table']) {
+        await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+        await page.waitForTimeout(250);
+        await settled(page);
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Articles ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+      }
+      const dialog = async (/** @type {string} */ what) => {
+        await settled(page);
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${what}: ${v.id}`), []);
+      };
+      await page.locator('.fr-head button', { hasText: 'Add' }).click();
+      await page.waitForSelector('dialog[open] .fr-option');
+      await dialog('Add to Articles');
+      await page.locator('dialog[open] .fr-option', { hasText: 'Add one article' }).click();
+      await page.fill('input[aria-label="The article’s address"]', served.origin + '/__post');
+      await page.locator('dialog[open] button', { hasText: 'Fetch' }).click();
+      await page.waitForSelector('dialog[open] .fr-found');
+      await dialog('Add one article');
+      await page.keyboard.press('Escape');
+    }
+    await context.close();
   }
 });
 
@@ -8539,7 +11623,7 @@ test('Settings, the third look (12.2, 12.5, 12.8, 12.14): a 24-hour clock and th
   const card = page.locator('.fr-setcard', { hasText: 'What else Seymour reaches' });
   await card.waitFor();
   const text = await card.innerText();
-  for (const name of ['Seymour’s relay', 'The open podcast index', 'YouTube', 'TMDB', 'OpenStreetMap', 'OpenFreeMap', 'MET Norway', 'SponsorBlock', 'Translate and Summarize']) assert.ok(text.includes(name), name);
+  for (const name of ['Seymour’s relay', 'The open podcast index', 'YouTube', 'TVmaze and Wikidata', 'OpenStreetMap', 'OpenFreeMap', 'MET Norway', 'SponsorBlock', 'Translate and Summarize']) assert.ok(text.includes(name), name);
   // SponsorBlock's and DeArrow's data is CC BY-NC-SA 4.0: credited by name, author and license, as the terms say.
   for (const name of ['SponsorBlock', 'DeArrow']) assert.match(await card.locator('.fr-setrow', { hasText: name }).innerText(), /by Ajay Ramachandran and its contributors, under CC BY-NC-SA 4\.0/);
   assert.equal(await card.locator('.fr-setrow', { hasText: 'OpenFreeMap' }).locator('a').innerText(), 'When you tap Show the map');
@@ -8568,7 +11652,7 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
     '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
     '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
-    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/videos/watch',
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/movies', '/recalls', '/civic', '/updates', '/pets', '/collections', '/garden', '/medical', '/fitness', '/recipes', '/restaurants', '/groceries', '/meals', '/budget', '/taxes', '/devices', '/websites', '/gifts', '/notebook', '/books', '/games', '/music', '/trips', '/flights',
     `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
     ...GROUPS.map((g) => `/settings/${g}`),
   ];
@@ -8577,15 +11661,28 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), changes);
     await page.addScriptTag({ content: AXE });
     for (const path of list) {
-      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+      // Two frames first, so the screen before has gone: otherwise its heading answers the wait while the next screen's code is still loading.
+      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, path);
       await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
       await page.waitForTimeout(400); // the screen's queries answer
-      const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      await settled(page);
+      // On a slow machine the screen before can still be up when the first wait answers, and the next one is
+      // then mid-load with no heading yet (CI, December 18: /saved after /search): wait for its heading again.
+      await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
+      await settled(page);
+      let r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      // Still loading on a slow machine (CI, December 19: /saved/notes at 390px): a screen with no heading yet gets one more look.
+      if (r.violations.some((/** @type {any} */ v) => v.id === 'page-has-heading-one')) {
+        await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
+        await settled(page);
+        r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      }
       for (const v of r.violations) found.push(`${scheme} ${width}px ${path}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
     }
     // Sheets over a screen: the keys (?), the reader's Aa (v), and the player with an episode playing.
     if (width > 600) {
       const check = async (/** @type {string} */ what) => {
+        await settled(page);
         const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         for (const v of r.violations) found.push(`${scheme} ${width}px ${what}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
       };
@@ -8955,7 +12052,7 @@ test('Part of a page as a feed (6.10): where Add finds no feed, the page\'s list
 });
 
 test('Private categories (0.19): one chosen in Settings, Privacy, and the ones under it, are kept off Home and blurred in their section until pointed at; chosen no longer, back', { skip, timeout: 60_000 }, async () => {
-  const { page, context, errors } = await open('/settings/privacy', { bypassCSP: true }); // for the accessibility check
+  const { page, context, errors } = await open('/settings/privacy', { classic: true, bypassCSP: true }); // for the accessibility check
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   const card = page.locator('.fr-setcard:has-text("Private categories")');
@@ -9117,6 +12214,35 @@ test('Lock Seymour (0.19): a passcode set in Settings, Privacy is asked for when
   await page.reload();
   await card.locator('button', { hasText: 'Set a passcode' }).waitFor();
   assert.equal(await page.locator('#fr-lock').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Lock Seymour, unused (December 16): on screen with nothing pressed for the time chosen, it locks; using it keeps it open; Never turns that off', { skip, timeout: 90_000 }, async () => {
+  const { context, errors } = await open('/');
+  const { makeRecord } = await import('../core/passcode.js');
+  const record = { ...(await makeRecord('2468', 60, 1000)), idle: 5 };
+  const page = await context.newPage();
+  await page.clock.install();
+  await page.addInitScript((r) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('seymour.lock', r); sessionStorage.setItem('seeded', '1'); } }, JSON.stringify(record));
+  await page.goto(`${served.origin}/settings/privacy`);
+  const unlock = async () => {
+    await page.locator('#fr-lock input[type="password"]').fill('2468');
+    await page.keyboard.press('Enter');
+    await page.locator('#fr-lock').waitFor({ state: 'detached' });
+  };
+  await unlock();
+  assert.equal(await page.locator('#fr-lock-idle').inputValue(), '5');
+  // Used now and then: it stays open.
+  for (let i = 0; i < 3; i += 1) { await page.clock.runFor(3 * 60_000); await page.mouse.wheel(0, 40); }
+  assert.equal(await page.locator('#fr-lock').count(), 0, 'used every 3 minutes: still open');
+  // Left alone for 5 minutes: locked.
+  await page.clock.runFor(5 * 60_000 + 30_000);
+  await page.locator('#fr-lock').waitFor();
+  await unlock();
+  await page.selectOption('#fr-lock-idle', '0');
+  await page.clock.runFor(90 * 60_000);
+  assert.equal(await page.locator('#fr-lock').count(), 0, 'Never: it stays open');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -9371,9 +12497,11 @@ test('A category under a section keeps the list to it, subcategories included, w
   await page.waitForSelector('.fr-art-table tbody tr');
   const titles = () => entries(page, '.fr-art-table tbody th a');
   assert.equal((await titles()).length, 3);
-  // Hobbies: what's filed under Astronomy, its subcategory, and not the unfiled one.
-  await page.locator('.fr-panel button[aria-label="Expand Articles"]').click();
-  await page.locator('.fr-panel a.fr-entry--sub', { hasText: 'Hobbies' }).first().click();
+  // Hobbies, from Sources, Categories and tags: what's filed under Astronomy, its subcategory, and not the unfiled one.
+  await page.evaluate(() => { history.pushState(null, '', '/sources/categories'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-feeds__sources a.fr-entry', { hasText: 'Hobbies' }).first().click();
+  await page.locator('.fr-taxonomy__section a', { hasText: 'Open in Articles' }).click();
+  await page.waitForURL(/\/articles\?cat=/);
   await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 2);
   assert.deepEqual(await titles(), ['Seeing the Ring Nebula', 'Choosing an eyepiece']);
   assert.equal(await page.locator('.fr-head__title').innerText(), 'Articles · Hobbies');
@@ -9387,7 +12515,7 @@ test('A category under a section keeps the list to it, subcategories included, w
   assert.equal(new URL(page.url()).search, '');
   // Events: the library's calendar is filed under Local.
   await page.goto(`${served.origin}/events?cat=${encodeURIComponent(seed.keys.hobbies)}`);
-  await page.waitForSelector('.fr-head__title:has-text("Events · Hobbies")');
+  await page.waitForSelector('.fr-head__title:has-text("Calendar · Hobbies")');
   assert.equal(await page.locator('text=Star party').count(), 0, 'not filed under Hobbies');
   assert.deepEqual(errors, []);
   await context.close();
@@ -9398,7 +12526,7 @@ test('The new task form: every detail at once over the list; a click outside kee
   const hobbies = store.addCategory({ name: 'Hobbies', now: NOW });
   const lab = store.addProject({ name: 'Home lab', now: NOW });
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...hobbies.changes, ...lab.changes]);
-  await page.locator('.fr-head button', { hasText: 'New task' }).click();
+  await page.locator('.fr-head button', { hasText: 'Add a task' }).click();
   const field = (/** @type {string} */ label, el = 'input') => page.locator(`dialog[open] label:has-text("${label}") ${el}`).first();
   await field('Title').fill('Replace the UPS battery');
   await field('Project', 'select').selectOption({ label: 'Home lab' });
@@ -9408,7 +12536,7 @@ test('The new task form: every detail at once over the list; a click outside kee
   await page.waitForFunction(() => !document.querySelector('dialog[open]'));
   assert.equal(await page.locator('.fr-rows a, .fr-task-table tbody tr', { hasText: 'Replace the UPS battery' }).count(), 0, 'nothing added');
   await page.reload({ waitUntil: 'networkidle' });
-  await page.locator('.fr-head button', { hasText: 'New task' }).click();
+  await page.locator('.fr-head button', { hasText: 'Add a task' }).click();
   assert.equal(await field('Title').inputValue(), 'Replace the UPS battery', 'kept through a reload too');
   const d = new Date(Date.now() + 3 * 86_400_000);
   await field('Due', 'input[type="date"]').fill(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
@@ -9436,12 +12564,13 @@ test('The new task form: every detail at once over the list; a click outside kee
   assert.equal(await field('Title').inputValue(), '');
   await page.keyboard.press('Escape');
   // Each form passes the accessibility checks.
-  for (const [path, button] of [['/tasks', 'New task'], ['/projects', 'New project'], ['/journal', 'Write your first entry']]) {
+  for (const [path, button] of [['/tasks', 'Add a task'], ['/projects', 'Add a project'], ['/journal', 'Write your first entry']]) {
     await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
     // An empty Journal offers its first entry from the empty state, not a second New entry.
     await page.locator('.fr-head button, .fr-empty button', { hasText: button }).first().click();
     await page.waitForSelector('dialog[open] .fr-formsheet__foot');
     await page.addScriptTag({ content: AXE });
+    await settled(page);
     const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }));
     assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${button}: ${v.id} ${v.nodes.slice(0, 2).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
     await page.keyboard.press('Escape');
@@ -9754,7 +12883,7 @@ test('Devices: the other device listed with Last seen; Copy to my other devices 
   const was = await second.page.evaluate(() => document.documentElement.dataset.theme);
   const [pick, then] = was === 'midnight' ? ['Light', 'daylight'] : ['Dark', 'midnight'];
   await first.page.goto(`${served.origin}/settings/appearance`);
-  await first.page.selectOption('#setting-appearance-theme', pick.toLowerCase());
+  await first.page.locator(`.fr-themes__pick[data-value="${pick.toLowerCase()}"]`).click();
   await until(first.page, (v) => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any} */ r) => JSON.stringify(r).includes(v)), pick.toLowerCase());
   await first.page.goto(`${served.origin}/settings/sync`);
   await until(first.page, async (v) => document.documentElement.dataset.theme === v, then);
@@ -9879,6 +13008,47 @@ test('Backup: Back up now shows what the file holds and downloads it; Last backu
   assert.deepEqual(await axeFinds(page, 'Restore'), []);
   await page.locator('dialog[open] button', { hasText: 'Replace this library' }).click();
   await page.waitForSelector('text=Library restored from the backup');
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => Boolean(r)), seed.keys.a1);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Backup with a passphrase (December 16): Back up now, protected, downloads an encrypted file; Restore asks for its passphrase, refuses a wrong one, and puts the library back', { skip, timeout: 150_000 }, async () => {
+  const { page, context, errors } = await open('/settings/io', { bypassCSP: true });
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.locator('button', { hasText: 'Back up now' }).click();
+  await page.waitForSelector('dialog[open] .fr-sync-there:has-text("Seymour backup")');
+  const sheet = page.locator('dialog[open]');
+  await sheet.getByLabel('Protect it with a passphrase').check();
+  await sheet.getByText(/only it opens the file/).waitFor();
+  assert.deepEqual(await axeFinds(page, 'Back up now, protected'), []);
+  await sheet.getByLabel('Passphrase', { exact: true }).fill('short');
+  await sheet.getByLabel('The same again').fill('short');
+  await sheet.getByRole('button', { name: 'Download' }).click();
+  await sheet.locator('[role="alert"]', { hasText: 'At least 10 characters, please.' }).waitFor();
+  await sheet.getByLabel('Passphrase', { exact: true }).fill('lantern harbor 42');
+  await sheet.getByLabel('The same again').fill('lantern harbor 42');
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), sheet.getByRole('button', { name: 'Download' }).click()]);
+  const saved = join(tmpdir(), `seymour-locked-${Date.now()}.seymour`);
+  await file.saveAs(saved);
+  await page.waitForSelector('text=Encrypted backup saved to your downloads');
+  const head = readFileSync(saved).subarray(0, 700).toString('utf8');
+  assert.ok(head.includes('aes-256-gcm-stream') && head.includes('argon2id') && !head.includes('lantern'), 'encrypted, and the passphrase isn’t in it');
+
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'del', t: 'Posts', k }]), seed.keys.a1);
+  await page.locator('button', { hasText: 'Restore…' }).click();
+  await page.locator('dialog[open] input[type="file"]').setInputFiles(saved);
+  await page.waitForSelector('dialog[open] h2:has-text("Restore this backup?")');
+  const replace = page.locator('dialog[open] button', { hasText: 'Replace this library' });
+  assert.equal(await replace.isDisabled(), true, 'no passphrase yet');
+  await page.locator('dialog[open]').getByLabel('This backup’s passphrase').fill('lantern harbor 41');
+  await replace.click();
+  await page.locator('dialog[open] [role="alert"]', { hasText: 'That passphrase doesn’t open this backup' }).waitFor({ timeout: 60_000 });
+  assert.deepEqual(await axeFinds(page, 'Restore, protected'), []);
+  await page.locator('dialog[open]').getByLabel('This backup’s passphrase').fill('lantern harbor 42');
+  await replace.click();
+  await page.waitForSelector('text=Library restored from the backup', { timeout: 60_000 });
   await until(page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => Boolean(r)), seed.keys.a1);
   assert.deepEqual(errors, []);
   await context.close();
@@ -10189,7 +13359,9 @@ test('Switching from another app: the guides by kind, one app\'s steps and what 
   // Switching from…: the list, Any.do's guide with what it can't export, then Trello's file to the preview.
   await page.locator('button', { hasText: 'Switching from another app…' }).click();
   await page.waitForSelector('dialog[open] h2:has-text("Switching from another app")');
-  assert.match(await page.locator('dialog[open]').innerText(), /Feed readers[\s\S]*Podcasts[\s\S]*Tasks and projects[\s\S]*Journals[\s\S]*Read later and bookmarks[\s\S]*Movies and shows/);
+  assert.match(await page.locator('dialog[open]').innerText(), /Feed readers[\s\S]*Podcasts[\s\S]*Tasks and projects[\s\S]*Journals[\s\S]*Read later and bookmarks/);
+  // Movies and shows left with TMDB (December 16), so its guides went with it.
+  assert.doesNotMatch(await page.locator('dialog[open]').innerText(), /Movies and shows/);
   assert.deepEqual(await axeFinds(page, 'the Switching from list'), []);
   await page.locator('dialog[open] .fr-sw-apps button', { hasText: 'Any.do' }).click();
   await page.waitForSelector('dialog[open] h2:has-text("Switching from Any.do")');
@@ -10288,8 +13460,7 @@ test('History from other apps: Overcast\'s shows with what you played and where 
 });
 
 test('Home: a widget with nothing to show is one quiet row with its name and why; once it has something, it is a full card again', { skip, timeout: 60_000 }, async () => {
-  const { page, context, errors } = await open('/home');
-  await page.locator('.fr-welcome button', { hasText: 'Not now' }).click();
+  const { page, context, errors } = await open('/home', { classic: true });
   await page.waitForSelector('.fr-wgrid');
   const tasks = page.locator('.fr-widget[data-widget="tasks"]');
   await tasks.locator('.fr-wempty').waitFor();
@@ -10407,4 +13578,826 @@ test('Usage counts: no switch until the relay takes them; then off until turned 
   await again.page.waitForFunction(() => localStorage.getItem('seymour.usage') === null);
   assert.deepEqual([...errors, ...again.errors], []);
   await again.context.close();
+});
+
+// The Round 3 modules made by the module generator (December 17), each walked the same way from
+// the list it writes beside them (app/records/round3-walk.json, synthetic rows only): every tab
+// adds a row through its own form and shows it, Seymour keeps what was typed, the free help
+// tab's links open in a new tab without telling the site who sent you, and nothing is flagged.
+const ROUND3 = JSON.parse(readFileSync(join(root, 'app/records/round3-walk.json'), 'utf8'));
+for (const m of ROUND3) test('Round 3 modules (December 17): ' + m.title + ', a row added on every tab, kept as typed, its free help opening safely, no accessibility findings', { skip, timeout: 180_000 }, async () => {
+  const { page, errors } = await open('/' + m.id, { bypassCSP: true }); // bypassed only so axe can run
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  const esc = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // The panel lights the module (Credit is a view inside Debt since December 19).
+  await page.waitForSelector('.fr-panel a[aria-current]');
+  // Rows another module keeps, for a field that only picks one (a device, in Systems).
+  if (m.seed) await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), m.seed);
+  for (const [i, tab] of m.tabs.entries()) {
+    if (i > 0) await page.locator('.fr-modtabs a', { hasText: new RegExp('^' + esc(tab.label)) }).click();
+    if (tab.view) {
+      await page.locator('.fr-r3view').first().waitFor();
+      assert.deepEqual(await axeFinds(page, `${m.title}, ${tab.label}`), []);
+      continue;
+    }
+    if (tab.resources != null) {
+      const links = page.locator('.fr-r3res a');
+      await links.first().waitFor();
+      assert.equal(await links.count(), tab.resources, `${m.id} ${tab.id}: every free help link`);
+      for (const a of await links.all()) {
+        assert.equal(await a.getAttribute('target'), '_blank');
+        assert.equal(await a.getAttribute('rel'), 'noopener noreferrer');
+        assert.match(String(await a.getAttribute('href')), /^https:\/\//);
+      }
+      assert.deepEqual(await axeFinds(page, `${m.title}, ${tab.label}`), []);
+      continue;
+    }
+    // The page's one Add (a tab can already show a row another tab made, such as a club named on a show).
+    await page.locator('.fr-head [data-add]').filter({ hasText: tab.add }).click();
+    const form = page.getByRole('dialog', { name: tab.add });
+    for (const f of tab.fields) {
+      const field = f.kind === 'check' ? null : form.locator('.fr-formfield').filter({ has: page.locator('.fr-label', { hasText: new RegExp('^' + esc(f.label) + '$') }) }).locator('input, select, textarea').first();
+      if (f.kind === 'choice') await field?.selectOption(String(f.value));
+      else if (f.kind === 'pick') await field?.selectOption({ label: String(f.value) });
+      else if (f.kind === 'check') await form.locator('.fr-check').filter({ hasText: new RegExp('^' + esc(f.label)) }).locator('input').check();
+      else await field?.fill(String(f.value));
+    }
+    await form.getByRole('button', { name: tab.add }).click();
+    await form.waitFor({ state: 'hidden' });
+    await page.locator('.fr-records__card').first().waitFor();
+    // The row just added: the newest (another tab may have made one here first, such as a club named on a show).
+    const all = /** @type {any[]} */ (await lib(tab.query));
+    const rows = [all.reduce((a, b) => (b.CreatedAt > a.CreatedAt ? b : a), all[0])];
+    assert.equal(all.filter((r) => r.CreatedAt === rows[0].CreatedAt).length, 1, `${m.id} ${tab.id}: one row added`);
+    for (const f of tab.fields) {
+      if (f.nocheck) continue; // another module's field, which keeps it its own way (a person's key)
+      if (f.kind === 'datetime') { assert.equal(typeof rows[0][f.col], 'number', `${m.id} ${tab.id} ${f.col}`); continue; }
+      const got = f.kind === 'ref' || f.kind === 'pick' ? rows[0][f.as] : rows[0][f.col];
+      assert.equal(f.kind === 'check' ? Boolean(got) : got, f.value, `${m.id} ${tab.id} ${f.col}`);
+    }
+    if (i === 0) assert.deepEqual(await axeFinds(page, m.title), []);
+  }
+  assert.deepEqual(errors, []);
+});
+
+// The in-depth design's new modules (Adam, December 19: "an app that only needs me to create the
+// additional API keys"): on every tab that keeps rows, a row is added through its own form with
+// every required field filled the way a person would (a dropdown picked, a date typed, a name typed
+// that makes the row it names), shown as a card and changed; then each is deleted to the Trash
+// (last tab first, since later tabs pick rows of earlier ones). A required pick with nothing to pick
+// from says so. The first tab has no accessibility findings and nothing logs an error. Rows are synthetic.
+for (const M of DESIGN_MODULES) test(`In-depth modules (December 19): ${M.key}, a row added, changed and deleted on every tab, no accessibility findings`, { skip, timeout: 240_000 }, async () => {
+  const words = (await import(`./catalog/spec/en-${M.sid}.js`)).default;
+  const { page, errors } = await open(`/${M.sid}`, { bypassCSP: true }); // bypassed only so axe can run
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  const tabWord = (/** @type {string} */ id) => words[`frame.${M.sid}.tab.${id}`];
+  const goTo = async (/** @type {string} */ id) => {
+    await page.locator('.fr-modtabs a', { hasText: tabWord(id) }).first().click();
+    await page.locator('.fr-modtabs [aria-current="page"]', { hasText: tabWord(id) }).waitFor();
+  };
+  // A sensitive module (Recovery, Dating…) starts off: turned on here as a person would in Settings.
+  if (M.sensitive) await page.evaluate((id) => /** @type {any} */ (window).seymour.setPref('sections.on', [id]), M.sid);
+  await page.waitForSelector(`.fr-panel a[data-section="${M.sid}"]`);
+  /** @type {{ id: string, query: string, before: number }[]} */ const added = [];
+  for (const [i, T] of M.tabs.filter((x) => x.query).entries()) {
+    const add = words[`frame.${M.sid}.add.${T.id}`];
+    await goTo(T.id); // a summary tab (Now, Who to tell) can come first
+    const before = /** @type {any[]} */ (await lib(T.query)).length;
+    await page.locator('.fr-head [data-add]').filter({ hasText: add }).click();
+    const form = page.getByRole('dialog', { name: add });
+    await form.waitFor();
+    // Every required field, filled as its kind asks.
+    let waits = false;
+    for (const el of await form.locator('input[required], select[required], textarea[required]').all()) {
+      const tag = await el.evaluate((e) => e.tagName.toLowerCase());
+      const type = await el.getAttribute('type');
+      const mode = await el.getAttribute('inputmode');
+      if (tag === 'select') {
+        const values = await el.locator('option').evaluateAll((os) => os.map((o) => /** @type {HTMLOptionElement} */ (o).value).filter(Boolean));
+        if (!values.length) {
+          // A row another module keeps (a pharmacy, an account): the form says there's nothing to pick yet.
+          assert.equal(await el.locator('xpath=following-sibling::*[@data-nothing]').count(), 1, `${M.sid} ${T.id}: an empty required pick says so`);
+          waits = true;
+          break;
+        }
+        if (!(await el.inputValue())) await el.selectOption(values[0]);
+      } else if (tag === 'textarea') await el.fill('A synthetic note for the walk.');
+      else if (type === 'date') await el.fill('2026-12-01');
+      else if (type === 'datetime-local') await el.fill('2026-12-01T10:00');
+      else if (type === 'time') await el.fill('10:00');
+      else if (type === 'number') await el.fill('3');
+      else if (type === 'url') await el.fill('https://example.com/walk');
+      else if (mode === 'decimal') await el.fill('12.50');
+      else if (mode === 'numeric') await el.fill('2026');
+      else {
+        // A name picked from a list (the contract an obligation belongs to): the row added on an earlier tab.
+        const picks = await el.evaluate((e) => [...(/** @type {HTMLInputElement} */ (e).list?.options ?? [])].map((o) => o.value).filter(Boolean));
+        await el.fill(picks[0] ?? `Walk ${T.id}`);
+      }
+    }
+    if (waits) { await form.getByRole('button', { name: /^Close/ }).first().click(); await form.waitFor({ state: 'hidden' }); continue; }
+    await form.getByRole('button', { name: add }).click();
+    // Saved (the form closes), or a field it couldn't keep, named so the failure says which.
+    await page.waitForFunction((name) => ![...document.querySelectorAll('dialog[open]')].some((d) => d.getAttribute('aria-labelledby') && document.getElementById(/** @type {string} */ (d.getAttribute('aria-labelledby')))?.textContent === name)
+      || Boolean(document.querySelector('dialog[open] .fr-records__error')), add);
+    if (await form.isVisible()) assert.fail(`${M.sid} ${T.id}: ${await form.locator('.fr-records__error').textContent()}`);
+    assert.equal(/** @type {any[]} */ (await lib(T.query)).length, before + 1, `${M.sid} ${T.id}: one row added`);
+    const card = page.locator('.fr-records__card').first();
+    await card.waitFor();
+    // Changed: the form opens with what was saved, and saving keeps a change.
+    await card.getByRole('button', { name: 'Change' }).click();
+    const edit = page.locator('dialog[open]').last();
+    await edit.waitFor();
+    // Words to change: a required text field that isn't a number, a date as digits or a name picked from a list.
+    const text = edit.locator('input[required][type="text"]:not([inputmode]):not([list])').first();
+    const changed = (await text.count()) > 0;
+    if (changed) await text.fill(`Walk ${T.id} changed`);
+    await edit.getByRole('button', { name: 'Save' }).click();
+    await page.waitForFunction(() => !document.querySelector('dialog[open].fr-formsheet') || Boolean(document.querySelector('dialog[open] .fr-records__error')));
+    if (await page.locator('dialog[open].fr-formsheet').count()) assert.fail(`${M.sid} ${T.id} change: ${await page.locator('dialog[open] .fr-records__error').textContent()}`);
+    if (changed) await page.locator('.fr-records__card', { hasText: 'changed' }).first().waitFor();
+    added.push({ id: T.id, query: T.query, before });
+    if (i === 0) assert.deepEqual(await axeFinds(page, M.key), []);
+  }
+  assert.ok(added.length > 0, `${M.sid}: at least one tab keeps rows`);
+  // Deleted, last tab first: to the Trash, gone from the tab.
+  for (const T of [...added].reverse()) {
+    await goTo(T.id);
+    const now = page.locator('.fr-records__card').first();
+    await now.getByRole('button', { name: 'Delete' }).click();
+    await now.locator('.fr-confirm .fr-btn--danger').click();
+    // Gone from the tab (the failure names the tab and what's left).
+    await page.waitForFunction(async ([q, n]) => (await /** @type {any} */ (window).seymour.library.query(q)).length === n, /** @type {const} */ ([T.query, T.before]), { timeout: 15_000 }).catch(() => {});
+    assert.equal(/** @type {any[]} */ (await lib(T.query)).length, T.before, `${M.sid} ${T.id}: deleted (${await page.locator('.fr-records__card').count()} cards, ${(await page.locator('.fr-toast').allInnerTexts()).join(' | ')})`);
+  }
+  assert.deepEqual(errors, []);
+});
+
+// The design's tools (app/spec/Tools.jsx, app/spec/own): every tool a module shows opens its sheet,
+// which names the tool, opens its links in new tabs, and has no accessibility findings.
+for (const sid of Object.keys(OWN_FILES)) test(`In-depth tools (December 19): ${sid}, every tool opens its sheet`, { skip, timeout: 120_000 }, async () => {
+  const M = DESIGN_MODULES.find((x) => x.sid === sid);
+  const { page, errors } = await open(`/${sid}`, { bypassCSP: true }); // bypassed only so axe can run
+  if (M?.sensitive) await page.evaluate((id) => /** @type {any} */ (window).seymour.setPref('sections.on', [id]), sid);
+  await page.waitForSelector(`.fr-panel a[data-section="${sid}"]`);
+  await page.locator('.fr-screen h1').waitFor();
+  await page.waitForTimeout(300);
+  const names = await page.locator('.fr-spectools__btn').allInnerTexts();
+  for (const name of names) {
+    await page.locator('.fr-spectools__btn', { hasText: name }).click();
+    const sheet = page.getByRole('dialog', { name: name.trim() });
+    await sheet.waitFor();
+    for (const a of await sheet.locator('a[href^="http"]').all()) {
+      assert.equal(await a.getAttribute('target'), '_blank');
+      assert.match(String(await a.getAttribute('href')), /^https:\/\//);
+    }
+    assert.deepEqual(await axeFinds(page, `${sid} ${name}`), []);
+    await sheet.getByRole('button', { name: 'Close' }).click();
+    await sheet.waitFor({ state: 'hidden' });
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): a call logged with an organization shows on its page, with a follow-up task', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/organizations');
+  const lib = (/** @type {string} */ q, /** @type {any} */ p) => page.evaluate(([x, y]) => /** @type {any} */ (window).seymour.library.query(x, y), /** @type {const} */ ([q, p]));
+  await page.locator('.fr-head [data-add]').click();
+  const form = page.getByRole('dialog', { name: 'Add an organization' });
+  await form.getByLabel('Organization', { exact: true }).fill('Acme Power Co');
+  await form.getByRole('button', { name: 'Add an organization' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Acme Power Co' }).waitFor();
+  await page.locator('.fr-spectools__btn', { hasText: 'Log a call' }).click();
+  const call = page.getByRole('dialog', { name: 'Log a call' });
+  await call.getByLabel('Who you spoke to').fill('Pat Rivera');
+  await call.getByLabel('What they said they’d do').fill('Credit the late fee');
+  await call.getByLabel('Reference or ticket number').fill('T-4471');
+  await call.getByLabel('Follow up on (a task)').fill('2026-12-29');
+  await call.getByRole('button', { name: 'Save the call' }).click();
+  await page.locator('.fr-toast', { hasText: 'Call with Acme Power Co saved.' }).waitFor();
+  const org = /** @type {any[]} */ (await lib('spec.organizations.all')).find((r) => r.Name === 'Acme Power Co');
+  const linked = /** @type {any[]} */ (await lib('links.Organizations', { key: org.key }));
+  assert.deepEqual(linked.map((r) => [r.tbl, r.name]), [['Interactions', 'Call']]);
+  const tasks = /** @type {any[]} */ (await lib('tasks.export'));
+  assert.ok(tasks.some((x) => /Follow up with Acme Power Co/.test(JSON.stringify(x))), 'the follow-up task names the organization');
+  await page.locator('.fr-spectools__btn', { hasText: 'Organization page' }).click();
+  const dossier = page.getByRole('dialog', { name: 'Organization page' });
+  await dossier.getByText('1 thing in Seymour names it').waitFor();
+  await dossier.getByRole('link', { name: '1 in interactions' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): a stopped timer becomes billable time, and an invoice is made from it', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/clients');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  await page.locator('.fr-head [data-add]').click();
+  const form = page.getByRole('dialog', { name: 'Add a client' });
+  await form.locator('input[required]').first().fill('Riverside Bakery');
+  await form.getByRole('button', { name: 'Add a client' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Riverside Bakery' }).waitFor();
+  await page.locator('.fr-spectools__btn', { hasText: 'Start a timer' }).click();
+  const timer = page.getByRole('dialog', { name: 'Start a timer' });
+  await timer.getByLabel('Work').fill('Menu redesign');
+  await timer.getByRole('button', { name: 'Start the timer' }).click();
+  await timer.getByRole('timer').waitFor();
+  // Ninety minutes on, as if the timer had run: it's kept on the device while it runs.
+  await page.evaluate(() => {
+    const r = JSON.parse(/** @type {string} */ (localStorage.getItem('seymour.clients.timer')));
+    localStorage.setItem('seymour.clients.timer', JSON.stringify({ ...r, start: r.start - 90 * 60_000 }));
+  });
+  await timer.getByRole('button', { name: 'Close' }).click();
+  await page.locator('.fr-spectools__btn', { hasText: 'Start a timer' }).click();
+  await page.getByRole('dialog', { name: 'Start a timer' }).getByRole('button', { name: 'Stop and save the time' }).click();
+  await page.locator('.fr-toast', { hasText: /Saved 1\.5\d? hours for Riverside Bakery/ }).waitFor();
+  const time = /** @type {any[]} */ (await lib('spec.clients.time'));
+  assert.equal(time.length, 1);
+  assert.ok(Math.abs(time[0].Hours - 1.5) < 0.02);
+  assert.equal(time[0].Description, 'Menu redesign');
+  // Invoices: 1.5 hours at a typed rate of $80.
+  await page.goto(page.url().replace(/\/clients.*$/, '/invoices'));
+  await page.locator('.fr-spectools__btn', { hasText: 'Make an invoice' }).click();
+  const make = page.getByRole('dialog', { name: 'Make an invoice' });
+  await make.getByLabel('Rate per hour').fill('80');
+  await make.getByText('$120').first().waitFor();
+  const [file] = await Promise.all([page.waitForEvent('download'), make.getByRole('button', { name: 'Make the invoice' }).click()]);
+  assert.equal(file.suggestedFilename(), 'INV-0001.html');
+  const inv = /** @type {any[]} */ (await lib('spec.invoices.invoices'));
+  assert.deepEqual(inv.map((r) => [r.InvoiceNumber, r.Total, r.Status]), [['INV-0001', 120, 'Draft']]);
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): a 401(k) short of its match says how much more to put in, and Social Security by claiming age follows the SSA rules', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/retirement');
+  await page.locator('.fr-head [data-add]').click();
+  const form = page.getByRole('dialog', { name: 'Add a retirement account' });
+  await form.getByLabel('Plan', { exact: true }).fill('Acme 401(k)');
+  await form.getByLabel(/^Employer match/).fill('50% up to 6%');
+  await form.getByLabel(/^I put in/).fill('4');
+  await form.getByRole('button', { name: 'Add a retirement account' }).click();
+  await page.locator('.fr-records__card', { hasText: 'Acme 401(k)' }).waitFor();
+  await page.locator('.fr-spectools__btn', { hasText: 'Am I getting the full match?' }).click();
+  const match = page.getByRole('dialog', { name: 'Am I getting the full match?' });
+  await match.getByText('No: raise it to 6% for 1% of your pay more from your employer').waitFor();
+  await match.getByRole('button', { name: 'Close' }).click();
+  // Born in 1960 (full retirement age 67) with $2,000 a month at 67: 70% at 62, 124% at 70.
+  await page.locator('.fr-spectools__btn', { hasText: 'When to claim Social Security' }).click();
+  const when = page.getByRole('dialog', { name: 'When to claim Social Security' });
+  await when.getByLabel('Year you were born').fill('1960');
+  await when.getByLabel('Monthly benefit at full retirement age').fill('2000');
+  await when.getByText('Your full retirement age: 67').waitFor();
+  const facts = await when.locator('.fr-toolfacts__list div').allInnerTexts();
+  assert.ok(facts.some((x) => /Claim at 62\s+\$1,400 a month/.test(x)), facts.join(' | '));
+  assert.ok(facts.some((x) => /Claim at 70\s+\$2,480 a month/.test(x)), facts.join(' | '));
+  assert.ok(facts.some((x) => /Waiting until 67\s+comes out ahead by about age 78\.7/.test(x)), facts.join(' | '));
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): chores rotate to the next person, and a GEDCOM file becomes a family tree that saves back out', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/household/chores');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  for (const [chore, who] of [['Dishes', 'Alex Sample'], ['Laundry', 'Blair Sample']]) {
+    await page.locator('.fr-head [data-add]').click();
+    const form = page.getByRole('dialog', { name: 'Add a chore' });
+    await form.getByLabel('Chore', { exact: true }).fill(chore);
+    await form.getByLabel(/^Who/).fill(who);
+    await form.getByRole('button', { name: 'Add a chore' }).click();
+    await page.locator('.fr-records__card', { hasText: chore }).waitFor();
+  }
+  await page.locator('.fr-spectools__btn', { hasText: 'Rotate chores' }).click();
+  const rotate = page.getByRole('dialog', { name: 'Rotate chores' });
+  await rotate.getByRole('button', { name: 'Rotate the chores' }).click();
+  await page.locator('.fr-toast', { hasText: 'Rotated 2 chores.' }).waitFor();
+  const chores = /** @type {any[]} */ (await lib('spec.household.chores'));
+  assert.deepEqual(chores.map((c) => [c.Name, c.AssignedPersonIDName]).sort(), [['Dishes', 'Blair Sample'], ['Laundry', 'Alex Sample']]);
+  await rotate.getByRole('button', { name: 'Close' }).click();
+  // A synthetic tree: two partners and their child.
+  await page.goto(page.url().replace(/\/household.*$/, '/familytree'));
+  await page.locator('.fr-spectools__btn', { hasText: 'Import or export a family tree' }).click();
+  const ged = page.getByRole('dialog', { name: 'Import or export a family tree' });
+  await ged.getByLabel('A GEDCOM file (.ged)').setInputFiles({ name: 'tree.ged', mimeType: 'text/plain', buffer: Buffer.from('0 HEAD\n0 @I1@ INDI\n1 NAME Ada /Sample/\n0 @I2@ INDI\n1 NAME Ben /Sample/\n0 @I3@ INDI\n1 NAME Cara /Sample/\n0 @F1@ FAM\n1 HUSB @I2@\n1 WIFE @I1@\n1 CHIL @I3@\n0 TRLR\n') });
+  await ged.getByRole('button', { name: 'Add them to Family tree' }).click();
+  await page.locator('.fr-toast', { hasText: 'Added 3 people and 3 links.' }).waitFor();
+  const links = /** @type {any[]} */ (await lib('spec.familytree.family'));
+  assert.deepEqual(links.map((l) => [l.PersonIDName, l.RelationshipType, l.RelatedPersonIDName]).sort(), [['Ben Sample', 'Spouse', 'Ada Sample'], ['Cara Sample', 'Parent', 'Ada Sample'], ['Cara Sample', 'Parent', 'Ben Sample']]);
+  const [file] = await Promise.all([page.waitForEvent('download'), ged.getByRole('button', { name: 'Save my tree as a GEDCOM file' }).click()]);
+  assert.equal(file.suggestedFilename(), 'family-tree.ged');
+  const text = await (await import('node:fs/promises')).readFile(/** @type {string} */ (await file.path()), 'utf8');
+  assert.match(text, /1 NAME Cara \/Sample\//);
+  assert.equal((text.match(/^1 CHIL /gm) ?? []).length, 1);
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): a SNAP renewal sent is checked on in two weeks, and a denial\'s appeal deadline becomes a task', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/benefits');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  const add = async (/** @type {string} */ program, /** @type {string} */ status) => {
+    await page.locator('.fr-head [data-add]').click();
+    const form = page.getByRole('dialog', { name: 'Add a benefit' });
+    await form.getByLabel(/^For/).fill('Sam Sample');
+    await form.getByLabel(/^Program/).selectOption(program);
+    await form.getByLabel(/^Status/).selectOption(status);
+    await form.getByLabel(/^Renew by/).fill('2027-03-01');
+    await form.getByRole('button', { name: 'Add a benefit' }).click();
+    await form.waitFor({ state: 'hidden' });
+  };
+  await add('SNAP', 'Active');
+  await add('Medicaid', 'Denied');
+  await page.locator('.fr-spectools__btn', { hasText: 'Renewal kit' }).click();
+  const renew = page.getByRole('dialog', { name: 'Renewal kit' });
+  await renew.getByRole('button', { name: 'I sent it today' }).click();
+  await page.locator('.fr-toast', { hasText: 'the case is renewing' }).waitFor();
+  await renew.getByRole('button', { name: 'Close' }).click();
+  await page.locator('.fr-spectools__btn', { hasText: 'Appeal a denial' }).click();
+  const appeal = page.getByRole('dialog', { name: 'Appeal a denial' });
+  const notice = new Date(Date.now() - 5 * 86_400_000).toISOString().slice(0, 10);
+  await appeal.getByLabel('Date on the denial notice').fill(notice);
+  await appeal.getByLabel('Days the notice gives you to appeal').fill('30');
+  await appeal.getByRole('button', { name: 'Save the deadline as a task' }).click();
+  await page.locator('.fr-toast', { hasText: 'the case is appealing' }).waitFor();
+  const cases = /** @type {any[]} */ (await lib('spec.benefits.cases'));
+  assert.deepEqual(cases.map((c) => [c.Program, c.Status]).sort(), [['Medicaid', 'Appealing'], ['SNAP', 'Renewing']]);
+  const tasks = /** @type {any[]} */ (await lib('tasks.export'));
+  assert.match(JSON.stringify(tasks), /Check that SNAP got the renewal/);
+  assert.match(JSON.stringify(tasks), /Appeal the Medicaid decision by/);
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): reproductive health stays on the device until synced on purpose, and Erase deletes it for good; a craving ridden out is saved', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/reproductive');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('sections.on', ['reproductive', 'recovery']));
+  await page.waitForSelector('.fr-panel a[data-section="reproductive"]');
+  await page.locator('.fr-head [data-add]').click();
+  const form = page.getByRole('dialog', { name: 'Add a cycle day' });
+  await form.waitFor();
+  const save = form.getByRole('button', { name: 'Add a cycle day' });
+  // Fields can still be arriving (their lists load); fill what's required until Add is on.
+  for (let i = 0; i < 5 && await save.isDisabled(); i++) {
+    for (const el of await form.locator('input[required], select[required]').all()) {
+      if (await el.inputValue()) continue;
+      const tag = await el.evaluate((e) => e.tagName.toLowerCase());
+      if (tag === 'select') await el.selectOption({ index: 1 });
+      else if ((await el.getAttribute('type')) === 'date') await el.fill('2026-12-01');
+      else await el.fill('Sam Sample');
+    }
+    await page.waitForTimeout(300);
+  }
+  await save.click();
+  await form.waitFor({ state: 'hidden' });
+  await page.locator('.fr-spectools__btn', { hasText: 'Privacy settings' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Privacy settings' });
+  assert.equal(await sheet.getByRole('switch').isChecked(), false, 'kept on the device at the start');
+  await sheet.getByText('Kept on this device only').waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('sync.reproductiveSeen')), true);
+  await sheet.getByRole('button', { name: 'Erase all reproductive health data' }).click();
+  await sheet.getByRole('button', { name: 'Erase for good' }).click();
+  await page.locator('.fr-toast', { hasText: 'Erased 1 rows.' }).waitFor();
+  assert.deepEqual(await lib('privacy.reproductive'), []);
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await page.goto(page.url().replace(/\/reproductive.*$/, '/recovery/cravings'));
+  await page.locator('.fr-spectools__btn', { hasText: 'Ride out a craving' }).click();
+  const urge = page.getByRole('dialog', { name: 'Ride out a craving' });
+  await urge.getByRole('button', { name: 'Start ten minutes' }).click();
+  await urge.getByRole('button', { name: 'I made it through' }).click();
+  await page.locator('.fr-toast', { hasText: 'Saved to Cravings.' }).waitFor();
+  const cravings = /** @type {any[]} */ (await lib('spec.recovery.cravings'));
+  assert.equal(cravings.length, 1);
+  assert.match(String(cravings[0].WhatHelped), /10-minute plan/);
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): a shoot planned at the golden hour of a saved place, and a photo copied without its EXIF details', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/photography/shoots');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  await page.waitForSelector('.fr-screen h1');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.library.change([{ o: 'put', t: 'SavedPlaces', k: 'fm', v: { Name: 'Fort Myers', Label: 'Fort Myers, Florida, US', Latitude: 26.64, Longitude: -81.87, Country: 'US', SortOrder: 1, CreatedAt: Date.now() } }]));
+  await page.locator('.fr-spectools__btn', { hasText: 'Plan a shoot' }).click();
+  const plan = page.getByRole('dialog', { name: 'Plan a shoot' });
+  await plan.getByLabel('Day').fill('2027-06-21');
+  await plan.getByText('Evening golden hour', { exact: true }).waitFor();
+  assert.match(await plan.locator('.fr-toolfacts__list').innerText(), /Moon/);
+  await plan.getByRole('button', { name: 'Add the evening golden hour as a shoot' }).click();
+  await page.locator('.fr-toast', { hasText: 'Added to Shoots.' }).waitFor();
+  const shoots = /** @type {any[]} */ (await lib('spec.photography.shoots'));
+  assert.equal(shoots.length, 1);
+  assert.equal(shoots[0].Title, 'Golden hour at Fort Myers');
+  // Golden hour starts in the evening of June 21 at Fort Myers (about 7:30 PM EDT, 23:30 UTC).
+  const start = new Date(shoots[0].StartAt);
+  assert.ok(Math.abs(start.getTime() - Date.parse('2027-06-21T23:30:00Z')) < 45 * 60_000, start.toISOString());
+  await plan.getByRole('button', { name: 'Close' }).click();
+  // A JPEG with an Exif block (GPS and camera details live there) comes back without one.
+  const jpeg = await page.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 8; c.height = 8;
+    /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')).fillRect(0, 0, 8, 8);
+    const plain = new Uint8Array(await (await new Promise((ok) => c.toBlob(ok, 'image/jpeg'))).arrayBuffer());
+    const exif = new TextEncoder().encode('Exif\0\0GPS-LATITUDE-26.64');
+    const seg = new Uint8Array([0xff, 0xe1, 0, exif.length + 2, ...exif]);
+    return [...plain.slice(0, 2), ...seg, ...plain.slice(2)];
+  });
+  await page.locator('.fr-spectools__btn', { hasText: 'Remove location before sharing' }).click();
+  const strip = page.getByRole('dialog', { name: 'Remove location before sharing' });
+  const [file] = await Promise.all([page.waitForEvent('download'), strip.getByLabel('A photo').setInputFiles({ name: 'beach.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpeg) })]);
+  assert.equal(file.suggestedFilename(), 'beach-no-location.jpg');
+  const out = await (await import('node:fs/promises')).readFile(/** @type {string} */ (await file.path()));
+  assert.equal(out[0], 0xff); assert.equal(out[1], 0xd8);
+  assert.ok(!out.includes(Buffer.from('Exif')) && !out.includes(Buffer.from('GPS-LATITUDE')), 'no Exif block in the copy');
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): Home tools find a gap in your address history, set filter reminders, import Green Button usage once, log a slow speed test and guess a carrier', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/homes');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'Homes', k: 'home:new', v: { Name: 'Maple Street', MoveInDate: '2024-06', CreatedAt: now } },
+    { o: 'put', t: 'Homes', k: 'home:old', v: { Name: 'Oak Avenue', MoveInDate: '2019-01', MoveOutDate: '2023-12', CreatedAt: now } },
+    { o: 'put', t: 'Appliances', k: 'appl:furnace', v: { HomeID: 'home:new', ApplianceType: 'Furnace', FilterSize: '16x25x1', InstalledDate: '2012-05', CreatedAt: now } },
+    { o: 'put', t: 'ServiceSubscriptions', k: 'isp:home', v: { PlanName: 'Fiber 300', SpeedPaidMbps: 300, Status: 'Active', CreatedAt: now } },
+    { o: 'put', t: 'UtilityAccounts', k: 'util:electric', v: { UtilityType: 'Electric', IsActive: 1, CreatedAt: now } },
+  ]);
+  await page.locator('.fr-spectools__btn', { hasText: 'Address history' }).click();
+  const history = page.getByRole('dialog', { name: 'Address history' });
+  await history.locator('.fr-toolwarn', { hasText: 'Months no home covers' }).waitFor();
+  assert.match(await history.locator('.fr-toolwarn').innerText(), /Jan 2024 – May 2024/);
+  assert.match(await history.locator('textarea').inputValue(), /Maple Street[\s\S]*Oak Avenue/);
+  await history.getByRole('button', { name: 'Close' }).click();
+
+  await page.goto(`${page.url().replace(/\/homes.*$/, '')}/upkeep`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Filter reminders' }).click();
+  const filters = page.getByRole('dialog', { name: 'Filter reminders' });
+  await filters.getByRole('button', { name: 'Remind me' }).click();
+  await page.locator('.fr-toast', { hasText: 'Added 1 task' }).waitFor();
+  assert.match(JSON.stringify(await lib('tasks.export')), /Change the Furnace filter \(16x25x1\)/);
+  await filters.getByRole('button', { name: 'Close' }).click();
+
+  await page.goto(`${page.url().replace(/\/upkeep.*$/, '')}/utilities`);
+  const xml = `<feed><espi:ReadingType><espi:powerOfTenMultiplier>0</espi:powerOfTenMultiplier><espi:uom>72</espi:uom></espi:ReadingType>
+    <espi:IntervalReading><espi:timePeriod><espi:start>1767243600</espi:start></espi:timePeriod><espi:value>1500</espi:value></espi:IntervalReading>
+    <espi:IntervalReading><espi:timePeriod><espi:start>1769922000</espi:start></espi:timePeriod><espi:value>2500</espi:value></espi:IntervalReading></feed>`;
+  for (let i = 0; i < 2; i++) {
+    await page.locator('.fr-spectools__btn', { hasText: 'Import usage (Green Button)' }).click();
+    const gb = page.getByRole('dialog', { name: 'Import usage (Green Button)' });
+    await gb.getByLabel('Green Button file (.xml)').setInputFiles({ name: 'usage.xml', mimeType: 'application/xml', buffer: Buffer.from(xml) });
+    await gb.getByRole('button', { name: 'Save as monthly readings' }).click();
+    await page.locator('.fr-toast', { hasText: 'Saved 2 months' }).last().waitFor();
+    await gb.getByRole('button', { name: 'Close' }).click();
+  }
+  const readings = /** @type {any[]} */ (await lib('spec.utilities.readings'));
+  assert.deepEqual(readings.map((r) => [r.ReadingDate, r.Reading, r.Unit]).sort(), [['2026-01-31', 1.5, 'kWh'], ['2026-02-28', 2.5, 'kWh']]);
+
+  await page.locator('.fr-spectools__btn', { hasText: 'Speed test log' }).click();
+  const speed = page.getByRole('dialog', { name: 'Speed test log' });
+  await speed.getByLabel('Download speed (Mbps)').fill('120');
+  await speed.getByRole('button', { name: 'Save the result' }).click();
+  await speed.locator('.fr-toolwarn', { hasText: 'got 40% of the speed you pay for' }).waitFor();
+  assert.equal((/** @type {any[]} */ (await lib('spec.utilities.internet')))[0].SpeedMeasuredMbps, 120);
+  await speed.getByRole('button', { name: 'Close' }).click();
+
+  await page.goto(`${page.url().replace(/\/utilities.*$/, '')}/mail`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Track a package' }).click();
+  const track = page.getByRole('dialog', { name: 'Track a package' });
+  await track.getByLabel('Tracking number').fill('1Z999AA10123456784');
+  assert.equal(await track.getByLabel('Carrier (probably; change it if not)').inputValue(), 'UPS');
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): a contract canceled under the three-day rule gets a dated letter and a check-up task, and a family letter lists papers without account numbers', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/contracts');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'Contracts', k: 'contract:solar', v: { Name: 'Sample Solar lease', ContractType: 'Lease', Status: 'Active', EffectiveDate: new Date(now - 86_400_000).toISOString().slice(0, 10), CreatedAt: now } },
+    { o: 'put', t: 'People', k: 'person:sam', v: { Name: 'Sam Sample', CreatedAt: now } },
+    { o: 'put', t: 'EstateDocuments', k: 'estate:will', v: { DocumentType: 'Will', Status: 'Signed', WhereKept: 'Fire safe in the hall closet', AgentPersonID: 'person:sam', CreatedAt: now } },
+  ]);
+  await page.locator('.fr-spectools__btn', { hasText: 'Cancel' }).first().click();
+  const cancel = page.getByRole('dialog', { name: /Cancel/ });
+  await cancel.getByLabel('Where you signed').selectOption('home');
+  await cancel.getByLabel('Date of the sale').fill(new Date(now - 86_400_000).toISOString().slice(0, 10));
+  await page.waitForFunction(() => /FTC Cooling-Off Rule/.test(/** @type {HTMLTextAreaElement} */ (document.querySelector('#fr-letter-cancel-letter'))?.value ?? ''));
+  await cancel.getByRole('button', { name: 'I sent it: remind me to check' }).click();
+  await page.locator('.fr-toast', { hasText: 'A task to check in 10 days' }).waitFor();
+  assert.match(JSON.stringify(await lib('tasks.export')), /Check that Sample Solar lease confirmed the cancellation/);
+
+  await page.goto(`${page.url().replace(/\/contracts.*$/, '')}/estate`);
+  const name = (await page.locator('.fr-spectools__btn').first().innerText()).trim();
+  await page.locator('.fr-spectools__btn').first().click();
+  const letter = page.getByRole('dialog', { name });
+  const text = await letter.locator('textarea[id^="fr-letter-"]').inputValue();
+  assert.match(text, /Will: Fire safe in the hall closet \(I named Sam Sample\)/);
+  assert.match(await letter.locator('.fr-toolfacts').innerText(), /Financial power of attorney/);
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): a scam recovery list saves once, a kit is sized for the household, a friend overdue for a call is logged, and a password is checked without sending it', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/scams');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  const base = page.url().replace(/\/scams.*$/, '');
+  await page.locator('.fr-spectools__btn').first().click();
+  const sc = page.getByRole('dialog').first();
+  await sc.getByLabel('Gift cards').check();
+  await sc.getByRole('button', { name: 'Save these to my Recovery tab' }).click();
+  await page.locator('.fr-toast', { hasText: 'Saved 6 steps' }).waitFor();
+  assert.equal(await sc.getByRole('button', { name: 'Save these to my Recovery tab' }).isDisabled(), true);
+  assert.equal((/** @type {any[]} */ (await lib('spec.scams.recovery'))).length, 6);
+
+  await page.goto(`${base}/preparedness`);
+  await page.locator('.fr-spectools__btn', { hasText: /kit/i }).first().click();
+  const kit = page.getByRole('dialog').first();
+  await kit.getByLabel('People').fill('4');
+  await kit.getByLabel('Pets').fill('1');
+  await kit.getByText('Water: 12 gallons', { exact: false }).waitFor();
+  await kit.getByRole('button', { name: /Add the \d+ missing items to the kit/ }).click();
+  await page.locator('.fr-toast', { hasText: 'Added 20 items to the kit' }).waitFor();
+
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'People', k: 'person:robin', v: { Name: 'Robin Sample', CreatedAt: now } },
+    { o: 'put', t: 'Contacts', k: 'contact:robin', v: { PersonID: 'person:robin', Relationship: 'Friend', ReachOutEveryDays: 14, WhatsNew: 'the new job', CreatedAt: now } },
+  ]);
+  await page.goto(`${base}/friends`);
+  await page.locator('.fr-spectools__btn').first().click();
+  const nudge = page.getByRole('dialog').first();
+  await nudge.getByText('Ask about: the new job').waitFor();
+  await nudge.getByRole('button', { name: 'I reached out' }).click();
+  await page.locator('.fr-toast', { hasText: 'Noted for Robin Sample' }).waitFor();
+  assert.match(JSON.stringify(await lib('contacts.list')), /"lastDate":"\d{4}-\d{2}-\d{2}"/);
+
+  await page.route('https://api.pwnedpasswords.com/range/**', (route) => {
+    assert.match(route.request().url(), /\/range\/[0-9A-F]{5}$/);
+    route.fulfill({ status: 200, contentType: 'text/plain', body: '1E4C9B93F3F0682250B6CF8331B7EE68FD8:42\r\n0000000000000000000000000000000000A:0' });
+  });
+  await page.goto(`${base}/security`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Security checkup' }).click();
+  const ck = page.getByRole('dialog', { name: 'Security checkup' });
+  await ck.getByLabel('Check a password against known leaks').fill('password');
+  await ck.getByRole('button', { name: 'Check' }).click();
+  await ck.locator('.fr-toolwarn', { hasText: '42 times' }).waitFor();
+  assert.equal(await ck.getByLabel('Check a password against known leaks').inputValue(), '');
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): summary tabs list business dates, check retirement against a target and tick off who has your new address', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/operations');
+  const base = page.url().replace(/\/operations.*$/, '');
+  const now = Date.now();
+  const soon = new Date(now + 40 * 86_400_000).toISOString().slice(0, 10);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'BusinessRegistrations', k: 'reg:llc', v: { Name: 'Sample LLC annual report', RegistrationType: 'LLC', RenewalDate: soon, CreatedAt: now } },
+    { o: 'put', t: 'Organizations', k: 'org:bank', v: { Name: 'Sample Bank', OrganizationType: 'Company', CreatedAt: now } },
+  ]);
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'Dates' }).first().click();
+  await page.getByText('Renew Sample LLC annual report', { exact: false }).waitFor();
+  await page.getByText('Estimated tax payment', { exact: false }).first().waitFor();
+
+  await page.goto(`${base}/retirement`);
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'On track?' }).first().click();
+  await page.getByLabel('Your pay a month now, before taxes').fill('5000');
+  await page.getByText('Of your pay today, before savings').waitFor();
+
+  await page.goto(`${base}/moving`);
+  await page.getByText('Sample Bank: update it in your account online').waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): new tabs and modules find a photo spot, start the date ideas list, remind refills, list medicines for the pharmacist and show earthquakes near your places', { skip, timeout: 150_000 }, async () => {
+  const { page, errors } = await open('/photography');
+  const base = page.url().replace(/\/photography.*$/, '');
+  const lib = (/** @type {string} */ q) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), q);
+  await page.route('**/api/svc/places/find?**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ results: [{ name: 'Sampleton', label: 'Sampleton, NY', lat: 40.7128, lon: -74.006, country: 'US' }] }) }));
+  await page.route('https://earthquake.usgs.gov/**', (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ features: [
+    { id: 'q1', geometry: { coordinates: [-74.2, 40.6, 5] }, properties: { mag: 2.7, place: '5 km W of Sample Town, NJ', time: Date.now() - 3_600_000, url: 'https://earthquake.usgs.gov/earthquakes/eventpage/q1' } },
+    { id: 'q2', geometry: { coordinates: [139.7, 35.7, 10] }, properties: { mag: 5.1, place: 'Far away', time: Date.now(), url: 'https://earthquake.usgs.gov/earthquakes/eventpage/q2' } },
+  ] }) }));
+
+  // A photo spot: Find fills in its coordinates.
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'Spots' }).first().click();
+  await page.getByRole('button', { name: 'Add a spot' }).first().click();
+  const spot = page.getByRole('dialog', { name: 'Add a spot' });
+  await spot.getByLabel('Spot').fill('Sample Overlook');
+  await spot.getByLabel('Where', { exact: true }).fill('Sampleton');
+  await spot.getByRole('button', { name: 'Find this place' }).click();
+  await spot.getByRole('button', { name: /Sampleton, NY/ }).click();
+  assert.equal(await spot.getByLabel('Latitude').inputValue(), '40.7128');
+  await spot.getByRole('button', { name: 'Add a spot' }).click();
+  await spot.waitFor({ state: 'hidden' });
+  const spots = /** @type {any[]} */ (await lib('spec.photography.spots'));
+  assert.deepEqual(spots.map((s) => [s.Name, s.Latitude, s.Longitude]), [['Sample Overlook', 40.7128, -74.006]]);
+
+  // A date idea makes the Date ideas list once (Dating is off until turned on, as in Settings).
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('sections.on', ['dating']));
+  await page.goto(`${base}/dating`);
+  for (const idea of ['Picnic in the park', 'Museum free day']) {
+    await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'Date ideas' }).first().click();
+    await page.getByRole('button', { name: 'Add a date idea' }).first().click();
+    const form = page.getByRole('dialog', { name: 'Add a date idea' });
+    await form.getByLabel('Idea').fill(idea);
+    await form.getByRole('button', { name: 'Add a date idea' }).click();
+    await form.waitFor({ state: 'hidden' });
+  }
+  const lists = /** @type {any[]} */ (await lib('lists.all'));
+  assert.deepEqual(lists.filter((l) => l.name === 'Date ideas').map((l) => l.n), [2]);
+
+  // Medicines: refill tasks and the list for the pharmacist.
+  const now = Date.now();
+  const refill = new Date(now + 10 * 86_400_000).toISOString().slice(0, 10);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'Medications', k: 'medicine:sampleprin', v: { Name: 'Sampleprin', MedicationType: 'Prescription', CreatedAt: now } },
+    { o: 'put', t: 'PersonMedications', k: 'pm:1', v: { MedicationID: 'medicine:sampleprin', Dosage: '10 mg tablet', Frequency: 'Daily', Status: 'Active', NextRefillDate: refill, CreatedAt: now } },
+  ]);
+  await page.goto(`${base}/medicines`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Refill reminders' }).click();
+  const rf = page.getByRole('dialog', { name: 'Refill reminders' });
+  await rf.getByRole('button', { name: 'Add a task three days before each' }).click();
+  await page.locator('.fr-toast', { hasText: 'Added a refill task' }).waitFor();
+  assert.match(JSON.stringify(await lib('tasks.export')), /Refill Sampleprin 10 mg tablet/);
+  await rf.getByRole('button', { name: 'Close' }).click();
+  await page.locator('.fr-spectools__btn', { hasText: 'Check interactions' }).click();
+  const ix = page.getByRole('dialog', { name: 'Check interactions' });
+  assert.match(await ix.locator('textarea').inputValue(), /- Sampleprin 10 mg tablet, daily[\s\S]*Do any of these interact/);
+  await ix.getByRole('button', { name: 'Close' }).click();
+
+  // Alerts: earthquakes near the spot (a place of yours), not far away.
+  await page.goto(`${base}/alerts`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Earthquakes' }).click();
+  const qk = page.getByRole('dialog', { name: /Earthquakes/ });
+  await qk.getByText('Magnitude 2.7: 5 km W of Sample Town, NJ').waitFor();
+  assert.equal(await qk.getByText('Far away').count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): more summary tabs show your household with ages and allergies, programs that may fit, what a commute costs and who you called', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/household');
+  const base = page.url().replace(/\/household.*$/, '');
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'People', k: 'person:sam-sample', v: { Name: 'Sam Sample', Birthdate: '2018-01-15', RowTab: 'family.parenting.kids', CreatedAt: now } },
+    { o: 'put', t: 'MedicalConditions', k: 'cond:peanut', v: { Name: 'Peanuts', ConditionType: 'Allergy', Status: 'Active', PersonID: 'person:sam-sample', CreatedAt: now } },
+    { o: 'put', t: 'SavedRoutes', k: 'route:work', v: { Name: 'To work', Minutes: 25, CreatedAt: now } },
+    { o: 'put', t: 'Organizations', k: 'org:power', v: { Name: 'Sample Power Co', OrganizationType: 'Company', SupportURL: 'https://example.com/support', CreatedAt: now } },
+    { o: 'put', t: 'People', k: 'person:alex-agent', v: { Name: 'Alex Agent', CreatedAt: now } },
+    { o: 'put', t: 'Interactions', k: 'call:1', v: { ContactPersonID: 'person:alex-agent', OrganizationID: 'org:power', InteractionType: 'Call', InteractionDate: '2026-12-10', Notes: 'Reference: AB123', CreatedAt: now } },
+  ]);
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'Members' }).first().click();
+  await page.getByText('Sam Sample').waitFor();
+  assert.match(await page.locator('.fr-toollinks__list').innerText(), /Child · \d+ years old · Allergies: Peanuts/);
+
+  await page.goto(`${base}/benefits`);
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'Could I qualify?' }).first().click();
+  await page.getByLabel('Heating, cooling or power bills are hard to pay').check();
+  await page.getByRole('link', { name: 'LIHEAP' }).first().waitFor();
+
+  await page.goto(`${base}/transit`);
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'Commute cost' }).first().click();
+  await page.getByLabel('Miles one way').fill('10');
+  // 10 miles each way, 5 days a week, 52/12 weeks a month, at $0.76 a mile: $329.
+  await page.getByText('$329').waitFor();
+  await page.getByText('50 minutes').waitFor();
+
+  await page.goto(`${base}/organizations`);
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'How to reach' }).first().click();
+  await page.getByText('spoke to Alex Agent', { exact: false }).waitFor();
+  await page.getByText('Reference: AB123').waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): open-data tools check a mover, estimate solar, watch for exploited flaws and say plainly when a key is missing', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/moving');
+  const base = page.url().replace(/\/moving.*$/, '');
+  const json = (/** @type {any} */ body, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/api/svc/movers/check?**', (r) => r.fulfill(json({ carrier: { name: 'SAMPLE MOVING LLC', dba: null, dot: '1234567', mc: null, allowed: false, outOfService: false, outOfServiceDate: null, complaints: 3, city: 'SAMPLETON', state: 'NY' }, credit: 'FMCSA' })));
+  await page.route('**/api/svc/solar?**', (r) => r.fulfill(json({ annual: 7300, monthly: [400, 450, 600, 700, 800, 820, 830, 780, 650, 520, 400, 350], credit: 'PVWatts' })));
+  await page.route('**/api/svc/security/kev?**', (r) => r.fulfill(json({ vulnerabilities: [{ cve: 'CVE-2026-0001', vendor: 'Sample', product: 'Router', name: 'Sample Router command injection', added: '2026-11-01', action: 'Apply the update.', ransomware: true }], credit: 'CISA' })));
+  await page.route('**/api/svc/parks/alerts?**', (r) => r.fulfill(json({ error: 'not_set_up', error_description: 'x' }, 503)));
+
+  await page.locator('.fr-spectools__btn', { hasText: 'Check a mover' }).click();
+  const mover = page.getByRole('dialog', { name: 'Check a mover' });
+  await mover.getByLabel('USDOT or MC number').fill('1234567');
+  await mover.getByRole('button', { name: 'Check this mover' }).click();
+  await mover.getByText('FMCSA doesn’t allow this company to operate.', { exact: false }).waitFor();
+  await mover.getByRole('button', { name: 'Close' }).click();
+
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'SavedPlaces', k: 'place:home', v: { Name: 'Home', Latitude: 40.71, Longitude: -74.01, CreatedAt: now } },
+  ]);
+  await page.goto(`${base}/utilities`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Solar estimate' }).click();
+  const solar = page.getByRole('dialog', { name: 'Solar estimate' });
+  await solar.getByLabel('Your rate ($ per kWh)').fill('0.20');
+  await solar.getByRole('button', { name: 'Estimate' }).click();
+  await solar.getByText('7,300 kWh').waitFor();
+  await solar.getByText('$1,460').waitFor();
+  await solar.getByRole('button', { name: 'Close' }).click();
+
+  await page.goto(`${base}/security`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Vulnerability watch' }).click();
+  const cve = page.getByRole('dialog', { name: 'Vulnerability watch' });
+  await cve.getByLabel('Software or company').fill('Sample Router');
+  await cve.getByRole('button', { name: 'Check', exact: true }).click();
+  await cve.getByText('CVE-2026-0001').waitFor();
+  await cve.getByText('Used in ransomware', { exact: false }).waitFor();
+  await cve.getByRole('button', { name: 'Close' }).click();
+
+  await page.goto(`${base}/outdoors`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Before you go' }).click();
+  const go = page.getByRole('dialog', { name: 'Before you go' });
+  await go.getByLabel('National park').fill('Acadia');
+  await go.getByRole('button', { name: 'Find the park' }).click();
+  await go.getByText('Park alerts need Seymour’s free National Park Service key', { exact: false }).waitFor();
+  assert.deepEqual(errors.filter((e) => !/503/.test(e)), []);
+});
+
+test('In-depth tools (December 19): on-device tools point out contract clauses, compare listings by the month and sum up a year', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/contracts');
+  const base = page.url().replace(/\/contracts.*$/, '');
+  await page.locator('.fr-spectools__btn', { hasText: 'Plain-words summary' }).click();
+  const rd = page.getByRole('dialog', { name: 'Plain-words summary' });
+  await rd.getByLabel('Contract or terms (paste the text)').fill('This membership renews automatically every month. You may cancel with 30 days written notice. A cancellation fee of $50 applies. Disputes go to binding arbitration.');
+  await rd.getByRole('heading', { name: 'Renews on its own' }).waitFor();
+  await rd.getByRole('heading', { name: 'If there’s a dispute' }).waitFor();
+  await rd.getByRole('button', { name: 'Close' }).click();
+
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'PropertyListings', k: 'pl:1', v: { ListingURL: 'https://rent.example/one', ListingType: 'For Rent', Price: 1900, Status: 'Active', CreatedAt: now } },
+    { o: 'put', t: 'PropertyListings', k: 'pl:2', v: { ListingURL: 'https://buy.example/two', ListingType: 'For Sale', Price: 300000, Status: 'Active', CreatedAt: now } },
+    { o: 'put', t: 'Achievements', k: 'win:1', v: { Name: 'Shipped the sample project', AchievementType: 'Project', AchievedDate: '2026-06-01', RowTab: 'career.work.wins', CreatedAt: now } },
+  ]);
+  await page.goto(`${base}/househunting`);
+  await page.locator('.fr-modtabs a, .fr-modtabs button', { hasText: 'Compare' }).first().click();
+  await page.getByLabel('Interest rate (% a year)').fill('6');
+  // $300,000 with 20% down at 6% for 30 years: $1,439 a month; the rental is $1,900.
+  await page.getByText('$1,439 a month').waitFor();
+  await page.getByText('$1,900 a month').waitFor();
+
+  await page.goto(`${base}/memories`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Year in review' }).click();
+  const yr = page.getByRole('dialog', { name: 'Year in review' });
+  await yr.getByText('Shipped the sample project').waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): a locked sensitive module asks for the passcode even with Seymour open, refuses a wrong one, stays open while used, and says plainly when no passcode is set; any other module asks once chosen in its menu or in Privacy', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/settings/privacy', { bypassCSP: true }); // for the accessibility check
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('sections.on', ['dating']));
+  // No passcode yet: Dating opens, with a note on setting one.
+  await page.goto(served.origin + '/dating', { waitUntil: 'networkidle' });
+  await page.getByRole('note').getByText('Anyone using this device can open Dating.').waitFor();
+  await page.goto(served.origin + '/settings/privacy', { waitUntil: 'networkidle' });
+  const card = page.locator('.fr-setcard:has-text("Lock Seymour")');
+  await card.locator('button', { hasText: 'Set a passcode' }).click();
+  for (const [i, c] of ['2468', '2468'].entries()) await card.locator('input[type="password"]').nth(i).fill(c);
+  await card.locator('form button[type="submit"]').click();
+  await page.waitForSelector(':text("Locked with a passcode. Seymour asks for it when it opens.")');
+  // Seymour is unlocked, and Dating still asks.
+  await page.evaluate(() => { history.pushState(null, '', '/dating'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.getByRole('heading', { name: 'Dating is locked' }).waitFor();
+  assert.equal(await page.locator('.fr-resume').count(), 0, 'nothing of the module shows behind its lock');
+  assert.deepEqual(await axeFinds(page, 'A module’s lock'), []);
+  await page.getByLabel('Passcode').fill('1111');
+  await page.getByRole('button', { name: 'Open Dating' }).click();
+  await page.getByRole('alert').getByText('That’s not it.').waitFor();
+  await page.getByLabel('Passcode').fill('2468');
+  await page.getByRole('button', { name: 'Open Dating' }).click();
+  await page.waitForSelector('.fr-resume');
+  // Away and back within ten minutes: open without asking.
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('main h1');
+  await page.evaluate(() => { history.pushState(null, '', '/dating'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-resume');
+  assert.equal(await page.getByRole('heading', { name: 'Dating is locked' }).count(), 0);
+  // Ten minutes after leaving: it asks again.
+  await page.evaluate(() => sessionStorage.setItem('seymour.modlock', JSON.stringify({ dating: Date.now() - 11 * 60_000 })));
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('main h1');
+  await page.evaluate(() => sessionStorage.setItem('seymour.modlock', JSON.stringify({ dating: Date.now() - 11 * 60_000 })));
+  await page.evaluate(() => { history.pushState(null, '', '/dating'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.getByRole('heading', { name: 'Dating is locked' }).waitFor();
+  // Settings, Privacy lists what asks, and offers the design's few (health, the journal, money papers) in one press.
+  await page.evaluate(() => { history.pushState(null, '', '/settings/privacy'); dispatchEvent(new PopStateEvent('popstate')); });
+  const asks = card.locator('.fr-setrow:has-text("Modules that ask again")');
+  await asks.getByText('Dating', { exact: true }).waitFor();
+  await asks.locator('button', { hasText: 'Also ask before' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Those modules ask for the passcode now")');
+  await asks.locator('button', { hasText: 'Also ask before' }).waitFor({ state: 'detached' });
+  await page.evaluate(() => { history.pushState(null, '', '/journal'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.getByRole('heading', { name: 'Journal is locked' }).waitFor();
+  // Any module from its menu in the panel: Tasks asks, then stops asking.
+  await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
+  const menu = page.locator('.fr-rowmenu[role="menu"]');
+  await page.locator('.fr-panel a[data-section="tasks"]').click({ button: 'right' });
+  await menu.locator('[role="menuitem"]', { hasText: 'Ask for the passcode to open' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Tasks asks for the passcode now")');
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.getByRole('heading', { name: 'Tasks is locked' }).waitFor();
+  await page.getByLabel('Passcode').fill('2468');
+  await page.getByRole('button', { name: 'Open Tasks' }).click();
+  await page.locator('.fr-panel a[data-section="tasks"]').click({ button: 'right' });
+  await menu.locator('[role="menuitem"]', { hasText: 'Stop asking for the passcode' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Tasks opens without the passcode now")');
+  const mine = await page.evaluate(() => /** @type {any} */ (window).seymour.pref('lock.modules'));
+  assert.ok(mine.includes('journal') && mine.includes('medical'), 'the suggested few stay');
+  assert.equal(mine.includes('tasks'), false);
+  assert.deepEqual(errors, []);
+  await context.close();
 });

@@ -8,6 +8,8 @@
 // end of today) come from the page, which knows the device's time zone; the library
 // doesn't count in local time (data-model.md).
 
+import { SPEC_QUERIES } from './spec-queries.js';
+import { LINK_QUERIES } from './link-queries.js';
 const DAY = 86_400_000;
 
 /** The thirteen sections, in the panel's default order (screens.md, The navigation panel). */
@@ -15,6 +17,8 @@ export const SECTION_ORDER = ['home', 'search', 'saved', 'projects', 'tasks', 'j
 /** The six that hold items, as version 2 names them. */
 export const CONTENT = ['Articles', 'Events', 'Forums', 'Social', 'Podcasts', 'Videos'];
 
+/** The résumé versions a career entry is on (its row is x), as a JSON list of their keys. @param {string} col ResumeItems' column for the entry */
+const RES = (col) => `(SELECT json_group_array(r.Key) FROM ResumeItems ri JOIN Resumes r ON r.ID = ri.ResumeID WHERE ri.${col} = x.ID AND ri.TrashedAt IS NULL AND r.TrashedAt IS NULL) AS Resumes`;
 const OPEN_TASK = "TrashedAt IS NULL AND Status NOT IN ('Done', 'Dropped')";
 /** A source that needs you (0.4.6): it can't be read, its service paused it, or it moved. */
 export const NEEDS_YOU = "('Broken', 'Paused by its service', 'Moved')";
@@ -161,6 +165,9 @@ export const TASK_LISTS = /** @type {Record<string, string>} */ ({
   waiting: "t.Status = 'Waiting'",
   doing: "t.Status = 'Doing'",
   fromposts: `${OPEN_T} AND t.FromItemID IS NOT NULL`,
+  // From modules (the prototype's Tasks > Modules): made from a post, a highlight, a source's rule or a module's row (RecordLinks From).
+  modules: `${OPEN_T} AND (t.FromItemID IS NOT NULL OR t.FromHighlightID IS NOT NULL OR t.FromSourceID IS NOT NULL
+    OR EXISTS (SELECT 1 FROM RecordLinks l WHERE l.FromEntityType = 'Tasks' AND l.FromEntityKey = t.Key AND l.RelationType = 'From' AND l.TrashedAt IS NULL))`,
   favorites: `${OPEN_T} AND t.IsFavorite = 1`,
   // Bills (5.3.4): open tasks with an amount.
   bills: `${OPEN_T} AND EXISTS (SELECT 1 FROM TaskAmounts ta WHERE ta.TaskID = t.ID AND ta.Amount IS NOT NULL)`,
@@ -197,7 +204,7 @@ const TASK_ROW = `t.Key AS key, t.Title AS title, t.Status AS status, t.WaitingO
     EXISTS (SELECT 1 FROM TaskDependencies b JOIN Tasks x ON x.ID = b.BlockedByTaskID WHERE b.TaskID = t.ID AND x.TrashedAt IS NULL AND x.Status NOT IN ('Done', 'Dropped')) AS blocked,
     i.Key AS fromKey, i.Name AS fromTitle, lower(i.Section) AS fromSection,
     (SELECT group_concat(g.Name, ', ') FROM TaskTags tt JOIN Tags g ON g.ID = tt.TagID WHERE tt.TaskID = t.ID AND g.TrashedAt IS NULL) AS tags`;
-const TASK_TABLES = ['Tasks', 'Projects', 'Posts', 'TaskTags', 'Tags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits'];
+const TASK_TABLES = ['Tasks', 'Projects', 'Posts', 'TaskTags', 'Tags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'RecordLinks'];
 
 /** A Home widget's filter (1.2.4), as ?1: a category (with its subcategories), a tag or a source; empty = all. */
 const WIDGET_FILTER = `(?1 IS NULL
@@ -438,8 +445,113 @@ export const QUERIES = {
         UNION ALL SELECT 'Highlights', Key, substr(coalesce(Note, Quote, ''), 1, 120), NULL, TrashedAt, 0 FROM Highlights WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'People', Key, Name, NULL, TrashedAt, 0 FROM People WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Goals', Key, Name, NULL, TrashedAt, 0 FROM Goals WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonDocuments', Key, coalesce(Name, DocumentType), NULL, TrashedAt, 0 FROM PersonDocuments WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Lists', Key, Name, NULL, TrashedAt, (SELECT count(*) FROM ListItems x WHERE x.ListID = l.ID) FROM Lists l WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonOrganizations', p.Key, coalesce(p.JobTitle, o.Name), NULL, p.TrashedAt, 0 FROM PersonOrganizations p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonSkills', p.Key, s.Name, NULL, p.TrashedAt, 0 FROM PersonSkills p JOIN Skills s ON s.ID = p.SkillID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Achievements', Key, Name, NULL, TrashedAt, 0 FROM Achievements WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonCertifications', p.Key, c.Name, NULL, p.TrashedAt, 0 FROM PersonCertifications p JOIN Certifications c ON c.ID = p.CertificationID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonCourses', p.Key, c.Name, NULL, p.TrashedAt, 0 FROM PersonCourses p JOIN Courses c ON c.ID = p.CourseID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonEducation', p.Key, p.Credential || ', ' || o.Name, NULL, p.TrashedAt, 0 FROM PersonEducation p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Vehicles', v.Key, coalesce(v.Nickname, trim(coalesce(v.ModelYear, '') || ' ' || coalesce(md.Name, ''))), NULL, v.TrashedAt, 0 FROM Vehicles v LEFT JOIN VehicleModels md ON md.ID = v.VehicleModelID WHERE v.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'ServiceRecords', Key, ServiceType || ', ' || ServiceDate, NULL, TrashedAt, 0 FROM ServiceRecords WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'FuelLogs', Key, strftime('%Y-%m-%d', FilledAt / 1000, 'unixepoch'), NULL, TrashedAt, 0 FROM FuelLogs WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Homes', Key, Name, NULL, TrashedAt, 0 FROM Homes WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Appliances', Key, ApplianceType, NULL, TrashedAt, 0 FROM Appliances WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Belongings', Key, Name, NULL, TrashedAt, 0 FROM Belongings WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Pets', Key, Name, NULL, TrashedAt, 0 FROM Pets WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'SoftwareInstallations', Key, (SELECT p.Name || ' ' || v.VersionNumber FROM SoftwareVersions v JOIN SoftwareProducts p ON p.ID = v.SoftwareProductID WHERE v.ID = SoftwareInstallations.SoftwareVersionID), NULL, TrashedAt, 0 FROM SoftwareInstallations WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'SoftwareVersions', Key, (SELECT p.Name FROM SoftwareProducts p WHERE p.ID = SoftwareVersions.SoftwareProductID) || ' ' || VersionNumber, NULL, TrashedAt, 0 FROM SoftwareVersions WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'SoftwareLicenses', Key, (SELECT p.Name FROM SoftwareProducts p WHERE p.ID = SoftwareLicenses.SoftwareProductID), NULL, TrashedAt, 0 FROM SoftwareLicenses WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'SoftwareProducts', Key, Name, NULL, TrashedAt, 0 FROM SoftwareProducts WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Bookmarks', Key, Name, NULL, TrashedAt, 0 FROM Bookmarks WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Sightings', Key, PlaceName, NULL, TrashedAt, 0 FROM Sightings WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Species', Key, CommonName, NULL, TrashedAt, 0 FROM Species WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'LocalEvents', Key, Name, NULL, TrashedAt, 0 FROM LocalEvents WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'HistoryNotes', Key, Title, NULL, TrashedAt, 0 FROM HistoryNotes WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'HistoricPlaces', Key, Name, NULL, TrashedAt, 0 FROM HistoricPlaces WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CommunityGroups', Key, Name, NULL, TrashedAt, 0 FROM CommunityGroups WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'LocalServices', Key, Name, NULL, TrashedAt, 0 FROM LocalServices WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Permits', Key, Name, NULL, TrashedAt, 0 FROM Permits WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'LocalRules', Key, Name, NULL, TrashedAt, 0 FROM LocalRules WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Specials', Key, Name, NULL, TrashedAt, 0 FROM Specials WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Shows', Key, Name, NULL, TrashedAt, 0 FROM Shows WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'RadioStations', Key, Name, NULL, TrashedAt, 0 FROM RadioStations WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Creators', Key, Name, NULL, TrashedAt, 0 FROM Creators WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Venues', Key, Name, NULL, TrashedAt, 0 FROM Venues WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Datasets', Key, Name, NULL, TrashedAt, 0 FROM Datasets WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'LibraryLoans', Key, Title, NULL, TrashedAt, 0 FROM LibraryLoans WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'LibraryCards', Key, Name, NULL, TrashedAt, 0 FROM LibraryCards WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Attractions', Key, Name, NULL, TrashedAt, 0 FROM Attractions WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Candidates', Key, Name, NULL, TrashedAt, 0 FROM Candidates WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Elections', Key, Name, NULL, TrashedAt, 0 FROM Elections WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CourtCases', Key, Name, NULL, TrashedAt, 0 FROM CourtCases WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Rights', Key, Name, NULL, TrashedAt, 0 FROM Rights WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Laws', Key, Name, NULL, TrashedAt, 0 FROM Laws WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'GovernmentBodies', Key, BodyType, NULL, TrashedAt, 0 FROM GovernmentBodies WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CopingTools', Key, Name, NULL, TrashedAt, 0 FROM CopingTools WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'GroomingVisits', Key, VisitType, NULL, TrashedAt, 0 FROM GroomingVisits WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CareProducts', Key, Name, NULL, TrashedAt, 0 FROM CareProducts WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CareRoutines', Key, Name, NULL, TrashedAt, 0 FROM CareRoutines WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'DentalTreatments', Key, Procedure, NULL, TrashedAt, 0 FROM DentalTreatments WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'NutritionTargets', Key, Nutrient, NULL, TrashedAt, 0 FROM NutritionTargets WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'LoanDetails', Key, LoanType, NULL, TrashedAt, 0 FROM LoanDetails WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PayStubs', Key, PayDate, NULL, TrashedAt, 0 FROM PayStubs WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'IncomeSources', Key, Name, NULL, TrashedAt, 0 FROM IncomeSources WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'FreeWins', Key, Prize, NULL, TrashedAt, 0 FROM FreeWins WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'FreeOpportunities', Key, Name, NULL, TrashedAt, 0 FROM FreeOpportunities WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CreditDisputes', Key, Item, NULL, TrashedAt, 0 FROM CreditDisputes WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CreditFreezes', Key, Bureau, NULL, TrashedAt, 0 FROM CreditFreezes WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CreditReports', Key, Bureau, NULL, TrashedAt, 0 FROM CreditReports WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CreditScores', Key, Score, NULL, TrashedAt, 0 FROM CreditScores WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Vaccinations', v.Key, v.VaccineName || coalesce(', ' || p.Name, ''), NULL, v.TrashedAt, 0 FROM Vaccinations v LEFT JOIN Pets p ON p.ID = v.PetID WHERE v.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Appointments', a.Key, a.AppointmentType || coalesce(', ' || p.Name, ''), NULL, a.TrashedAt, 0 FROM Appointments a LEFT JOIN Pets p ON p.ID = a.PetID WHERE a.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Collections', Key, Name, NULL, TrashedAt, 0 FROM Collections WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'CollectibleItems', Key, Name, NULL, TrashedAt, 0 FROM CollectibleItems WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Gardens', Key, Name, NULL, TrashedAt, 0 FROM Gardens WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PlantSpecies', Key, CommonName, NULL, TrashedAt, 0 FROM PlantSpecies WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Plantings', p.Key, coalesce(p.Nickname, s.CommonName), NULL, p.TrashedAt, 0 FROM Plantings p JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PlantCareSchedules', c.Key, c.CareType || ', ' || coalesce(p.Nickname, s.CommonName), NULL, c.TrashedAt, 0 FROM PlantCareSchedules c JOIN Plantings p ON p.ID = c.PlantingID JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID WHERE c.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PlantCareLogs', l.Key, l.CareType || ', ' || coalesce(p.Nickname, s.CommonName), NULL, l.TrashedAt, 0 FROM PlantCareLogs l JOIN Plantings p ON p.ID = l.PlantingID JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID WHERE l.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonMedications', pm.Key, m.Name, NULL, pm.TrashedAt, 0 FROM PersonMedications pm JOIN Medications m ON m.ID = pm.MedicationID WHERE pm.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'MedicalConditions', Key, Name, NULL, TrashedAt, 0 FROM MedicalConditions WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'HealthMeasurements', Key, coalesce(Name, MeasurementType) || ', ' || Value || ' ' || Unit, NULL, TrashedAt, 0 FROM HealthMeasurements WHERE TrashedAt IS NOT NULL AND NOT Key GLOB '*:dia'
+        UNION ALL SELECT 'Workouts', Key, coalesce(Name, WorkoutType), NULL, TrashedAt, 0 FROM Workouts WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'SleepLog', Key, date(SleepEnd / 1000, 'unixepoch'), NULL, TrashedAt, 0 FROM SleepLog WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Recipes', Key, Name, NULL, TrashedAt, 0 FROM Recipes WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PlannedMeals', p.Key, coalesce(p.Name, r.Name, p.MealType) || ', ' || p.MealDate, NULL, p.TrashedAt, 0 FROM PlannedMeals p LEFT JOIN Recipes r ON r.ID = p.RecipeID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PantryItems', Key, Name, NULL, TrashedAt, 0 FROM PantryItems WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'ShoppingListItems', Key, Name, NULL, TrashedAt, 0 FROM ShoppingListItems WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'FoodLog', Key, Name, NULL, TrashedAt, 0 FROM FoodLog WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Accounts', Key, Name, NULL, TrashedAt, 0 FROM Accounts WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'BudgetLines', Key, Name, NULL, TrashedAt, 0 FROM BudgetLines WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Transactions', Key, coalesce(PayeeName, printf('%.2f', Amount)) || ', ' || TransactionDate, NULL, TrashedAt, 0 FROM Transactions WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'TaxReturns', Key, TaxYear || ' ' || Jurisdiction, NULL, TrashedAt, 0 FROM TaxReturns WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'TaxDocuments', Key, DocumentType || ', ' || TaxYear, NULL, TrashedAt, 0 FROM TaxDocuments WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'HardwareItems', i.Key, coalesce(i.Name, m.Name), NULL, i.TrashedAt, 0 FROM HardwareItems i JOIN HardwareModels m ON m.ID = i.HardwareModelID WHERE i.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'OnlineAccounts', a.Key, o.Name, NULL, a.TrashedAt, 0 FROM OnlineAccounts a JOIN Organizations o ON o.ID = a.OrganizationID WHERE a.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Websites', Key, Name, NULL, TrashedAt, 0 FROM Websites WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Domains', Key, Name, NULL, TrashedAt, 0 FROM Domains WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Occasions', Key, Name, NULL, TrashedAt, 0 FROM Occasions WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'GiftIdeas', Key, Name, NULL, TrashedAt, 0 FROM GiftIdeas WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Gifts', Key, Description, NULL, TrashedAt, 0 FROM Gifts WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Notes', Key, coalesce(Name, substr(Content, 1, 80)), NULL, TrashedAt, 0 FROM Notes WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'MaintenanceSchedules', Key, Name, NULL, TrashedAt, 0 FROM MaintenanceSchedules WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'MaintenanceLogs', Key, Description || ', ' || DoneDate, NULL, TrashedAt, 0 FROM MaintenanceLogs WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'RecurringTransactions', Key, PayeeName, NULL, TrashedAt, 0 FROM RecurringTransactions WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'PersonWorks', w.Key, k.Name, NULL, w.TrashedAt, 0 FROM PersonWorks w JOIN Works k ON k.ID = w.WorkID WHERE w.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Interests', Key, Name, NULL, TrashedAt, 0 FROM Interests WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Trips', Key, Name, NULL, TrashedAt, 0 FROM Trips WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'ItineraryItems', Key, Name, NULL, TrashedAt, 0 FROM ItineraryItems WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Reservations', Key, Name, NULL, TrashedAt, 0 FROM Reservations WHERE TrashedAt IS NOT NULL AND ReservationType <> 'Flight'
+        UNION ALL SELECT 'PackingItems', Key, Name, NULL, TrashedAt, 0 FROM PackingItems WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'FlightSegments', f.Key, trim(coalesce(f.FlightNumber || ' ', '') || d.Code || ' to ' || a.Code), NULL, f.TrashedAt, 0
+          FROM FlightSegments f JOIN Airports d ON d.ID = f.DepartureAirportID JOIN Airports a ON a.ID = f.ArrivalAirportID WHERE f.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Contacts', c.Key, p.Name, NULL, c.TrashedAt, 0 FROM Contacts c JOIN People p ON p.ID = c.PersonID WHERE c.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Interactions', i.Key, p.Name || ', ' || i.InteractionDate, NULL, i.TrashedAt, 0 FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID WHERE i.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
-    tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals'],
+    tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Vehicles', 'VehicleModels', 'ServiceRecords', 'FuelLogs', 'Homes', 'Appliances', 'Belongings', 'MaintenanceSchedules', 'MaintenanceLogs', 'PersonWorks', 'Works', 'Interests', 'Pets', 'Vaccinations', 'Appointments', 'Collections', 'CollectibleItems', 'Gardens', 'PlantSpecies', 'Plantings', 'PlantCareSchedules', 'PlantCareLogs', 'PersonMedications', 'Medications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'Recipes', 'PlannedMeals', 'PantryItems', 'ShoppingListItems', 'FoodLog', 'Accounts', 'BudgetLines', 'Transactions', 'TaxReturns', 'TaxDocuments', 'HardwareItems', 'HardwareModels', 'OnlineAccounts', 'Websites', 'Domains', 'Occasions', 'GiftIdeas', 'Gifts', 'Notes', 'Trips', 'ItineraryItems', 'Reservations', 'PackingItems', 'FlightSegments', 'Airports'],
     bind: () => [],
     shape: 'rows',
   },
@@ -476,12 +588,124 @@ export const QUERIES = {
         UNION ALL SELECT 6, 'MutedWords', Key FROM MutedWords WHERE TrashedAt < ?1
         UNION ALL SELECT 7, 'Projects', Key FROM Projects WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'Goals', Key FROM Goals WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'PersonDocuments', Key FROM PersonDocuments WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Lists', Key FROM Lists WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'Achievements', Key FROM Achievements WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'PersonSkills', Key FROM PersonSkills WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'PersonCertifications', Key FROM PersonCertifications WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'PersonCourses', Key FROM PersonCourses WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'PersonOrganizations', Key FROM PersonOrganizations WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'PersonEducation', Key FROM PersonEducation WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'Interactions', Key FROM Interactions WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'RecurringTransactions', Key FROM RecurringTransactions WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'ServiceRecords', Key FROM ServiceRecords WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'FuelLogs', Key FROM FuelLogs WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'OdometerReadings', Key FROM OdometerReadings WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'VehicleRegistrations', Key FROM VehicleRegistrations WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'ServiceReminders', Key FROM ServiceReminders WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Vehicles', Key FROM Vehicles WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'SoftwareInstallations', Key FROM SoftwareInstallations WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'SoftwareVersions', Key FROM SoftwareVersions WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'SoftwareLicenses', Key FROM SoftwareLicenses WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'SoftwareProducts', Key FROM SoftwareProducts WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Bookmarks', Key FROM Bookmarks WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Sightings', Key FROM Sightings WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Species', Key FROM Species WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'LocalEvents', Key FROM LocalEvents WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'HistoryNotes', Key FROM HistoryNotes WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'HistoricPlaces', Key FROM HistoricPlaces WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CommunityGroups', Key FROM CommunityGroups WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'LocalServices', Key FROM LocalServices WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Permits', Key FROM Permits WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'LocalRules', Key FROM LocalRules WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Specials', Key FROM Specials WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Shows', Key FROM Shows WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'RadioStations', Key FROM RadioStations WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Creators', Key FROM Creators WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Venues', Key FROM Venues WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Datasets', Key FROM Datasets WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'LibraryLoans', Key FROM LibraryLoans WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'LibraryCards', Key FROM LibraryCards WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Attractions', Key FROM Attractions WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Candidates', Key FROM Candidates WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Elections', Key FROM Elections WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CourtCases', Key FROM CourtCases WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Rights', Key FROM Rights WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Laws', Key FROM Laws WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'GovernmentBodies', Key FROM GovernmentBodies WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CopingTools', Key FROM CopingTools WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'GroomingVisits', Key FROM GroomingVisits WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CareProducts', Key FROM CareProducts WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CareRoutines', Key FROM CareRoutines WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'DentalTreatments', Key FROM DentalTreatments WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'NutritionTargets', Key FROM NutritionTargets WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'LoanDetails', Key FROM LoanDetails WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'PayStubs', Key FROM PayStubs WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'IncomeSources', Key FROM IncomeSources WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'FreeWins', Key FROM FreeWins WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'FreeOpportunities', Key FROM FreeOpportunities WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CreditDisputes', Key FROM CreditDisputes WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CreditFreezes', Key FROM CreditFreezes WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CreditReports', Key FROM CreditReports WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'CreditScores', Key FROM CreditScores WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'MaintenanceLogs', Key FROM MaintenanceLogs WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'MaintenanceSchedules', Key FROM MaintenanceSchedules WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'Appliances', Key FROM Appliances WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'Belongings', Key FROM Belongings WHERE TrashedAt < ?1
+        UNION ALL SELECT 5, 'Vaccinations', Key FROM Vaccinations WHERE TrashedAt < ?1
+        UNION ALL SELECT 5, 'Appointments', Key FROM Appointments WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Pets', Key FROM Pets WHERE TrashedAt < ?1
+        UNION ALL SELECT 5, 'CollectibleItems', Key FROM CollectibleItems WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Collections', Key FROM Collections WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'PlantCareLogs', Key FROM PlantCareLogs WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'PlantCareSchedules', Key FROM PlantCareSchedules WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'Plantings', Key FROM Plantings WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'PlantSpecies', Key FROM PlantSpecies WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Gardens', Key FROM Gardens WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'MedicationDoses', Key FROM MedicationDoses WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'PersonMedications', Key FROM PersonMedications WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'MedicalConditions', Key FROM MedicalConditions WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'HealthMeasurements', Key FROM HealthMeasurements WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Workouts', Key FROM Workouts WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'SleepLog', Key FROM SleepLog WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'RecipeIngredients', Key FROM RecipeIngredients WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'PlannedMeals', Key FROM PlannedMeals WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'FoodLog', Key FROM FoodLog WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'Transactions', Key FROM Transactions WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'TaxDocuments', Key FROM TaxDocuments WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'TaxReturns', Key FROM TaxReturns WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'HardwareItems', Key FROM HardwareItems WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'OnlineAccounts', Key FROM OnlineAccounts WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'Websites', Key FROM Websites WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'Domains', Key FROM Domains WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'Gifts', Key FROM Gifts WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'GiftIdeas', Key FROM GiftIdeas WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'Occasions', Key FROM Occasions WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'Notes', Key FROM Notes WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'BudgetLines', Key FROM BudgetLines WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Accounts', Key FROM Accounts WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'Recipes', Key FROM Recipes WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'PantryItems', Key FROM PantryItems WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'ShoppingListItems', Key FROM ShoppingListItems WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Homes', Key FROM Homes WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'PersonWorks', Key FROM PersonWorks WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'Interests', Key FROM Interests WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'ItineraryItems', Key FROM ItineraryItems WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'PackingItems', Key FROM PackingItems WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'FlightSegments', Key FROM FlightSegments WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'Reservations', Key FROM Reservations WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Trips', Key FROM Trips WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'WorkReleases', Key FROM WorkReleases WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'WorkAvailability', Key FROM WorkAvailability WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'WorkCredits', Key FROM WorkCredits WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'BookEditions', Key FROM BookEditions WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Contacts', Key FROM Contacts WHERE TrashedAt < ?1
         UNION ALL SELECT 9, 'People', Key FROM People WHERE TrashedAt < ?1
         UNION ALL SELECT 10, 'Feeds', Key FROM Feeds WHERE TrashedAt < ?1
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'People', 'Feeds', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'RecurringTransactions', 'ServiceRecords', 'FuelLogs', 'OdometerReadings', 'VehicleRegistrations', 'ServiceReminders', 'Vehicles', 'MaintenanceLogs', 'MaintenanceSchedules', 'Appliances', 'Belongings', 'Homes', 'PersonWorks', 'WorkReleases', 'WorkAvailability', 'WorkCredits', 'BookEditions', 'Interests', 'Vaccinations', 'Appointments', 'Pets', 'CollectibleItems', 'Collections', 'PlantCareLogs', 'PlantCareSchedules', 'Plantings', 'PlantSpecies', 'Gardens', 'MedicationDoses', 'PersonMedications', 'MedicalConditions', 'HealthMeasurements', 'Workouts', 'SleepLog', 'RecipeIngredients', 'PlannedMeals', 'FoodLog', 'Recipes', 'PantryItems', 'ShoppingListItems', 'People', 'Feeds', 'Tags', 'Categories', 'Transactions', 'TaxDocuments', 'TaxReturns', 'BudgetLines', 'Accounts', 'HardwareItems', 'OnlineAccounts', 'Websites', 'Domains', 'Gifts', 'GiftIdeas', 'Occasions', 'Notes', 'ItineraryItems', 'PackingItems', 'FlightSegments', 'Reservations', 'Trips'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -498,7 +722,7 @@ export const QUERIES = {
       FROM Feeds WHERE TrashedAt IS NULL AND Status = 'Following' AND coalesce(NextFetchAt, 0) <= ?
         -- A social account only its network reads (Nostr, a Bluesky feed or list: app/social-reader.js) is checked too,
         -- and a page you watch for changes (6.10; app/page-watch.js).
-        AND (FeedFormat NOT IN ('API', 'Web page') OR (FeedFormat = 'API' AND (Section = 'Social' OR Platform = 'TMDB'))
+        AND (FeedFormat NOT IN ('API', 'Web page') OR (FeedFormat = 'API' AND Section = 'Social')
           OR (FeedFormat = 'Web page' AND json_extract(Options, '$.watchPage') = 1))
       ORDER BY coalesce(NextFetchAt, 0)`,
     tables: ['Feeds'],
@@ -1112,12 +1336,36 @@ export const QUERIES = {
     shape: 'rows',
   },
   // How many tasks each smart list holds, for its chip and the screen's line.
+  // Weather's Plans tab (December 16): open tasks due from ?1 to before ?2, by their due time.
+  'weather.tasks': {
+    sql: () => `SELECT t.Key AS key, t.Title AS title, t.DueAt AS dueAt FROM Tasks t
+      WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL AND ${OPEN_T} AND NOT t.IsSomeday AND t.DueAt >= ?1 AND t.DueAt < ?2
+      ORDER BY t.DueAt LIMIT 300`,
+    tables: ['Tasks'],
+    bind: (p) => [p.from ?? 0, p.until ?? 0],
+    shape: 'rows',
+  },
   'tasks.counts': {
     sql: () => `SELECT ${Object.entries(TASK_LISTS).filter(([k]) => k !== 'board' && k !== 'dated').map(([k, w]) => `coalesce(sum(CASE WHEN ${w} THEN 1 ELSE 0 END), 0) AS ${k}`).join(', ')}
       FROM Tasks t WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL`,
-    tables: ['Tasks', 'TaskAmounts', 'TaskHabits'],
+    tables: ['Tasks', 'TaskAmounts', 'TaskHabits', 'RecordLinks'],
     bind: (p) => [p.today ?? 0, p.tomorrow ?? 0, p.now ?? Date.now()],
     shape: 'row',
+  },
+  // Tasks > Modules: each open task made from something, with where it came from and the page to go back to
+  // (a row's link keeps its module page in Note: app/AddTask.jsx addTaskFromRecord).
+  'tasks.fromModules': {
+    sql: `SELECT t.Key AS key, t.Title AS title, t.DueAt AS dueAt, t.DueHasTime AS dueHasTime, t.Status AS status, t.RepeatRule AS repeat,
+        l.Note AS linkPath, lower(i.Section) AS itemSection, i.Key AS itemKey, h.ID IS NOT NULL AS fromHighlight, f.Key AS feedKey,
+        coalesce(i.Name, f.Name) AS fromName
+      FROM Tasks t LEFT JOIN Posts i ON i.ID = t.FromItemID LEFT JOIN Highlights h ON h.ID = t.FromHighlightID LEFT JOIN Feeds f ON f.ID = t.FromSourceID
+        LEFT JOIN (SELECT FromEntityKey AS TaskKey, max(Note) AS Note FROM RecordLinks
+          WHERE FromEntityType = 'Tasks' AND RelationType = 'From' AND TrashedAt IS NULL GROUP BY FromEntityKey) l ON l.TaskKey = t.Key
+      WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL AND ${TASK_LISTS.modules}
+      ORDER BY t.DueAt IS NULL, t.DueAt, t.CreatedAt LIMIT 500`,
+    tables: ['Tasks', 'Posts', 'Highlights', 'Feeds', 'RecordLinks'],
+    bind: () => [],
+    shape: 'rows',
   },
   // Bills due (1.1.17; 5.3.4): open tasks with an amount, due before ?1, and the ones that
   // repeat (for what they come to a month), soonest first.
@@ -1431,7 +1679,7 @@ export const QUERIES = {
   // Settings, Storage (Quality step 2): the library file's parts, by what they hold.
   'storage.parts': {
     sql: `SELECT CASE WHEN name = 'PostBodies' THEN 'text' WHEN name LIKE 'ItemSearch%' OR name LIKE '%Search%' THEN 'search'
-          WHEN name = 'TitleCache' THEN 'tmdb' WHEN name LIKE 'Sync%' OR name IN ('Logs', 'Problems') THEN 'sync' ELSE 'lists' END AS part,
+          WHEN name = 'WorkCache' THEN 'titles' WHEN name LIKE 'Sync%' OR name IN ('Logs', 'Problems') THEN 'sync' ELSE 'lists' END AS part,
         sum(pgsize) AS bytes
       FROM dbstat WHERE aggregate = 1 GROUP BY part ORDER BY bytes DESC`,
     tables: [],
@@ -1442,6 +1690,16 @@ export const QUERIES = {
   'storage.sections': {
     sql: `SELECT lower(Section) AS section, sum(Posts) AS items FROM TotalsSection GROUP BY Section ORDER BY Section`,
     tables: ['TotalsSection'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Podcasts, Downloads (December 16): episodes whose audio this device keeps or is getting,
+  // newest first. A favorite's audio is kept when Settings says so (app/offline.js).
+  'podcasts.downloads': {
+    sql: `SELECT i.Key AS key, i.Name AS title, s.Name AS show, o.Status AS status, o.Bytes AS bytes, o.TotalBytes AS total, o.CompletedAt AS at, o.Error AS error
+      FROM OfflineCopies o JOIN Posts i ON i.ID = o.PostID LEFT JOIN Feeds s ON s.ID = i.FeedID
+      WHERE o.Kind = 'Audio' AND NOT i.InTrash ORDER BY coalesce(o.CompletedAt, o.UpdatedAt) DESC LIMIT 500`,
+    tables: ['OfflineCopies', 'Posts', 'Feeds'],
     bind: () => [],
     shape: 'rows',
   },
@@ -1503,9 +1761,9 @@ export const QUERIES = {
     shape: 'value',
   },
   'home.new': {
-    sql: `SELECT Key AS key, lower(Section) AS section FROM Posts WHERE IsUnread AND Section <> 'Events' AND CreatedAt >= ?1`,
+    sql: `SELECT Key AS key, lower(Section) AS section FROM Posts WHERE IsUnread AND Section <> 'Events' AND CreatedAt >= ?1 AND PublishedAt >= ?2 - ${14 * DAY}`,
     tables: ['Posts'],
-    bind: (p) => [p.since ?? 0],
+    bind: (p) => [p.since ?? 0, p.now ?? Date.now()], // recent ones only: a back catalog isn't news (changed.posts)
     shape: 'rows',
   },
   // Continue (1.1.2, 0.8.4): whatever you're partway through, with the time left. Episodes and
@@ -1716,6 +1974,56 @@ export const QUERIES = {
       ORDER BY t.DueAt, t.Priority DESC LIMIT 8`,
     tables: TASK_TABLES,
     bind: (p) => [p.until ?? 0, p.now ?? 0],
+    shape: 'rows',
+  },
+  // Dates ahead (December 16): what's coming up in your modules, from the dates they keep:
+  // renewals, refills, vaccines, visits, warranties, domains, upkeep, harvests, releases and
+  // occasions. ?1 the earliest date (a month back, for what's overdue), ?2 the latest,
+  // ?3 and ?4 the same as UTC milliseconds. app/dates-ahead.js keeps each row's own window.
+  'home.dates': {
+    sql: `SELECT 'documents' AS module, CASE Category WHEN 'ID' THEN 'ids' WHEN 'Record' THEN 'records' ELSE 'licenses' END AS tab, 'expires' AS kind,
+          Key AS key, coalesce(Name, DocumentType) AS name, NULL AS whose, ExpirationDate AS due, NULL AS at, NULL AS md, RenewalLeadDays AS ahead
+        FROM PersonDocuments WHERE TrashedAt IS NULL AND (Status IS NULL OR Status IN ('Active', 'Renewing')) AND ExpirationDate BETWEEN ?1 AND ?2
+      UNION ALL SELECT 'vehicles', '', lower(g.RegistrationType), g.Key, coalesce(v.Nickname, trim(coalesce(v.ModelYear || ' ', '') || coalesce(md.Name, ''))), NULL, g.ExpirationDate, NULL, NULL, NULL
+        FROM VehicleRegistrations g JOIN Vehicles v ON v.ID = g.VehicleID LEFT JOIN VehicleModels md ON md.ID = v.VehicleModelID
+        WHERE g.TrashedAt IS NULL AND v.TrashedAt IS NULL AND coalesce(v.Status, 'Active') = 'Active' AND g.RegistrationType <> 'Title' AND g.ExpirationDate BETWEEN ?1 AND ?2
+          AND g.ExpirationDate = (SELECT max(h.ExpirationDate) FROM VehicleRegistrations h WHERE h.VehicleID = g.VehicleID AND h.RegistrationType = g.RegistrationType AND h.TrashedAt IS NULL)
+      UNION ALL SELECT 'pets', 'vaccines', 'vaccine', x.Key, x.VaccineName, p.Name, x.NextDueDate, NULL, NULL, NULL
+        FROM Vaccinations x JOIN Pets p ON p.ID = x.PetID
+        WHERE x.TrashedAt IS NULL AND p.TrashedAt IS NULL AND p.DeathDate IS NULL AND x.NextDueDate BETWEEN ?1 AND ?2
+          AND x.DateGiven = (SELECT max(y.DateGiven) FROM Vaccinations y WHERE y.PetID = x.PetID AND lower(y.VaccineName) = lower(x.VaccineName) AND y.TrashedAt IS NULL)
+      UNION ALL SELECT CASE WHEN a.PetID IS NULL THEN 'medical' ELSE 'pets' END, CASE WHEN a.PetID IS NULL THEN 'appointments' ELSE 'visits' END, 'visit',
+          a.Key, coalesce(a.Reason, a.AppointmentType), p.Name, NULL, a.ScheduledAt, NULL, NULL
+        FROM Appointments a LEFT JOIN Pets p ON p.ID = a.PetID
+        WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL AND a.Status = 'Scheduled' AND a.ScheduledAt BETWEEN ?3 AND ?4 AND (a.PetID IS NULL OR p.TrashedAt IS NULL)
+      UNION ALL SELECT 'medical', 'medicines', 'refill', pm.Key, m.Name, NULL, pm.NextRefillDate, NULL, NULL, NULL
+        FROM PersonMedications pm JOIN Medications m ON m.ID = pm.MedicationID
+        WHERE pm.TrashedAt IS NULL AND pm.PersonID IS NULL AND pm.PetID IS NULL AND pm.Status = 'Active' AND pm.NextRefillDate BETWEEN ?1 AND ?2
+      UNION ALL SELECT 'devices', 'devices', 'warranty', h.Key, coalesce(h.Name, hm.Name), NULL, h.WarrantyEndDate, NULL, NULL, NULL
+        FROM HardwareItems h LEFT JOIN HardwareModels hm ON hm.ID = h.HardwareModelID
+        WHERE h.TrashedAt IS NULL AND h.Status IN ('In Use', 'In Storage', 'In Repair') AND h.WarrantyEndDate BETWEEN ?1 AND ?2
+      UNION ALL SELECT 'websites', 'domains', 'domain', Key, Name, NULL, ExpirationDate, NULL, NULL, NULL
+        FROM Domains WHERE TrashedAt IS NULL AND coalesce(IsAutoRenew, 0) = 0 AND ExpirationDate BETWEEN ?1 AND ?2
+      UNION ALL SELECT 'garden', 'plants', 'harvest', pl.Key, coalesce(pl.Nickname, trim(coalesce(sp.CommonName, '') || coalesce(' (' || pl.Variety || ')', ''))), NULL, pl.ExpectedHarvestDate, NULL, NULL, NULL
+        FROM Plantings pl LEFT JOIN PlantSpecies sp ON sp.ID = pl.PlantSpeciesID
+        WHERE pl.TrashedAt IS NULL AND pl.Status IN ('Planned', 'Germinating', 'Growing') AND pl.ExpectedHarvestDate BETWEEN ?1 AND ?2
+      UNION ALL SELECT CASE w.WorkType WHEN 'Album' THEN 'music' ELSE 'games' END, CASE w.WorkType WHEN 'Album' THEN 'albums' ELSE 'wishlist' END, 'release', pw.Key, w.Name, NULL, w.ReleaseDate, NULL, NULL, NULL
+        FROM PersonWorks pw JOIN Works w ON w.ID = pw.WorkID
+        WHERE pw.TrashedAt IS NULL AND pw.PersonID IS NULL AND pw.Status = 'Want To' AND w.WorkType IN ('Video Game', 'Album') AND w.ReleaseDate BETWEEN ?1 AND ?2
+      UNION ALL SELECT 'gifts', 'occasions', 'occasion', o.Key, o.Name, p.Name, o.OccasionDate, NULL, o.MonthDay, o.RemindDaysBefore
+        FROM Occasions o LEFT JOIN People p ON p.ID = o.PersonID
+        WHERE o.TrashedAt IS NULL AND (o.MonthDay IS NOT NULL OR o.OccasionDate BETWEEN ?1 AND ?2)
+      UNION ALL SELECT 'trips', 'upcoming', 'trip', Key, Name, NULL, StartDate, NULL, NULL, NULL
+        FROM Trips WHERE TrashedAt IS NULL AND Status IN ('Planning', 'Booked') AND StartDate BETWEEN ?1 AND ?2 AND length(StartDate) = 10
+      UNION ALL SELECT 'flights', 'upcoming', 'flight', f.Key, trim(coalesce(f.FlightNumber || ' ', '') || d.Code || ' to ' || a.Code), NULL, NULL, f.DepartureAt, NULL, NULL
+        FROM FlightSegments f JOIN Reservations r ON r.ID = f.ReservationID JOIN Airports d ON d.ID = f.DepartureAirportID JOIN Airports a ON a.ID = f.ArrivalAirportID
+        WHERE f.TrashedAt IS NULL AND r.TrashedAt IS NULL AND coalesce(f.Status, 'Scheduled') <> 'Cancelled' AND f.DepartureAt BETWEEN ?3 AND ?4 -- (its API's spelling)
+      UNION ALL SELECT 'trips', 'bookings', 'cancelBy', Key, Name, NULL, NULL, CancellationDeadline, NULL, NULL
+        FROM Reservations WHERE TrashedAt IS NULL AND Status IN ('Pending', 'Confirmed') AND CancellationDeadline BETWEEN ?3 AND ?4
+      LIMIT 500`,
+    tables: ['PersonDocuments', 'VehicleRegistrations', 'Vehicles', 'VehicleModels', 'Vaccinations', 'Pets', 'Appointments', 'PersonMedications', 'Medications', 'HardwareItems', 'HardwareModels',
+      'Domains', 'Plantings', 'PlantSpecies', 'PersonWorks', 'Works', 'Occasions', 'People', 'Trips', 'FlightSegments', 'Reservations', 'Airports'],
+    bind: (p) => [p.lo ?? '', p.hi ?? '', p.loMs ?? 0, p.hiMs ?? 0],
     shape: 'rows',
   },
   // By category (1.1.10): unread in each top category, everywhere.
@@ -2245,6 +2553,15 @@ export const QUERIES = {
     bind: (p) => [p.key],
     shape: 'rows',
   },
+  // A status page's incidents as stored, to store one again when the page updates it.
+  'checker.knownIncidents': {
+    sql: `SELECT b.ExternalID AS id, i.Key AS key, i.ChangedAt AS changedAt, i.ReadAt AS readAt, b.Content AS content, b.Summary AS summary
+      FROM Posts i JOIN PostBodies b ON b.PostID = i.ID
+      WHERE i.FeedID = (SELECT ID FROM Feeds WHERE Key = ?) AND i.TrashedAt IS NULL ORDER BY i.PublishedAt DESC LIMIT 100`,
+    tables: ['Posts', 'PostBodies'],
+    bind: (p) => [p.key],
+    shape: 'rows',
+  },
   'checker.knownThreads': {
     sql: `SELECT b.ExternalID AS id, i.Key AS key, t.Replies AS replies, t.LastActivityAt AS lastActivityAt, t.RepliesRead AS repliesRead,
         t.IsSolved AS solved, i.ReadAt AS readAt, i.Name AS title
@@ -2282,7 +2599,7 @@ export const QUERIES = {
     shape: 'row',
   },
   'videos.channels': {
-    sql: "SELECT Key AS key, Name AS name FROM Feeds WHERE Section = 'Videos' AND TrashedAt IS NULL AND coalesce(Platform, '') <> 'TMDB' ORDER BY Name COLLATE NOCASE",
+    sql: "SELECT Key AS key, Name AS name FROM Feeds WHERE Section = 'Videos' AND TrashedAt IS NULL ORDER BY Name COLLATE NOCASE",
     tables: ['Feeds'],
     bind: () => [],
     shape: 'rows',
@@ -2476,6 +2793,33 @@ export const QUERIES = {
     bind: articleBind,
     shape: 'rows',
   },
+  // Feeds (prototype, December 16): Articles, Forums and Social in one list, newest first.
+  'feeds.totals': {
+    sql: `SELECT (SELECT count(*) FROM Feeds WHERE Section IN ('Articles', 'Forums', 'Social') AND TrashedAt IS NULL) AS sources,
+        (SELECT coalesce(sum(Unread), 0) FROM TotalsSection WHERE Section IN ('Articles', 'Forums', 'Social')) AS unread,
+        (SELECT coalesce(sum(Posts), 0) FROM TotalsSection WHERE Section IN ('Articles', 'Forums', 'Social')) AS posts`,
+    tables: ['Feeds', 'TotalsSection'],
+    bind: () => [],
+    shape: 'row',
+  },
+  'feeds.latest': {
+    sql: `SELECT p.Key AS key, p.Section AS section, p.Name AS title, p.PublishedAt AS at, p.ReadAt AS readAt, p.FavoritedAt AS favoritedAt,
+        s.Name AS source, s.Key AS sourceKey, a.WordCount AS words
+      FROM Posts p LEFT JOIN Feeds s ON s.ID = p.FeedID LEFT JOIN ArticleDetails a ON a.PostID = p.ID
+      WHERE p.Section IN ('Articles', 'Forums', 'Social') AND NOT p.InTrash AND p.MutedAt IS NULL
+        AND (?1 = 0 OR p.IsUnread) AND (?2 IS NULL OR s.Key = ?2)
+      ORDER BY p.PublishedAt DESC LIMIT ?3`,
+    tables: ['Posts', 'Feeds', 'ArticleDetails'],
+    bind: (p) => [p.unread ? 1 : 0, p.source ?? null, Math.min(Number(p.limit) || 100, 500)],
+    shape: 'rows',
+  },
+  'feeds.unreadKeys': {
+    sql: `SELECT p.Key AS key FROM Posts p LEFT JOIN Feeds s ON s.ID = p.FeedID
+      WHERE p.Section IN ('Articles', 'Forums', 'Social') AND p.IsUnread AND (?1 IS NULL OR s.Key = ?1)`,
+    tables: ['Posts', 'Feeds'],
+    bind: (p) => [p.source ?? null],
+    shape: 'rows',
+  },
   // One article for the reader: what it is, its text in all three forms, its source's
   // name and full text choice, and yours for this article.
   'articles.item': {
@@ -2576,6 +2920,47 @@ export const QUERIES = {
     shape: 'rows',
   },
 
+  // Sports (December 16): the teams you follow are calendars (Events sources of the kind Team),
+  // so their games are on your calendar too. Each team with its next and last game.
+  'sports.teams': {
+    sql: `SELECT s.Key AS key, s.Name AS name, s.FeedURL AS url, s.Health AS health, json_extract(s.Options, '$.league') AS league,
+        (SELECT json_object('key', i.Key, 'title', i.Name, 'at', d.StartsAt, 'place', e.Place, 'status', e.Status) FROM EventDates d JOIN Posts i ON i.ID = d.PostID JOIN EventDetails e ON e.PostID = i.ID
+          WHERE i.FeedID = s.ID AND NOT i.InTrash AND d.StartsAt >= ?1 ORDER BY d.StartsAt LIMIT 1) AS next,
+        (SELECT json_object('key', i.Key, 'title', i.Name, 'at', d.StartsAt, 'place', e.Place, 'status', e.Status, 'summary', b.Summary) FROM EventDates d JOIN Posts i ON i.ID = d.PostID
+          JOIN EventDetails e ON e.PostID = i.ID JOIN PostBodies b ON b.PostID = i.ID
+          WHERE i.FeedID = s.ID AND NOT i.InTrash AND d.StartsAt < ?1 ORDER BY d.StartsAt DESC LIMIT 1) AS last,
+        (SELECT count(*) FROM EventDates d JOIN Posts i ON i.ID = d.PostID WHERE i.FeedID = s.ID AND NOT i.InTrash AND d.StartsAt >= ?1 AND d.StartsAt < ?1 + 604800000) AS week
+      FROM Feeds s WHERE s.Section = 'Events' AND s.SourceKind = 'Team' AND s.TrashedAt IS NULL ORDER BY s.Name COLLATE NOCASE`,
+    tables: ['Feeds', 'Posts', 'EventDates', 'EventDetails', 'PostBodies'],
+    bind: (p) => [Number(p.now) || 0],
+    shape: 'rows',
+  },
+  'sports.games': {
+    sql: `SELECT i.Key AS key, i.Name AS title, d.StartsAt AS at, e.IsAllDay AS allDay, e.Place AS place, e.Status AS status, b.Summary AS summary, s.Key AS teamKey, s.Name AS team
+      FROM EventDates d JOIN Posts i ON i.ID = d.PostID JOIN EventDetails e ON e.PostID = i.ID JOIN PostBodies b ON b.PostID = i.ID JOIN Feeds s ON s.ID = i.FeedID
+      WHERE i.Section = 'Events' AND NOT i.InTrash AND s.SourceKind = 'Team' AND s.TrashedAt IS NULL
+        AND (CASE WHEN ?2 THEN d.StartsAt < ?1 AND d.StartsAt >= ?1 - 5184000000 ELSE d.StartsAt >= ?1 END)
+      ORDER BY CASE WHEN ?2 THEN -d.StartsAt ELSE d.StartsAt END LIMIT 200`,
+    tables: ['Feeds', 'Posts', 'EventDates', 'EventDetails', 'PostBodies'],
+    bind: (p) => [Number(p.now) || 0, p.past ? 1 : 0],
+    shape: 'rows',
+  },
+  // Places (December 16): what else in Seymour is at a place, by its places keys (the place's
+  // own and its town's), as kind, key, name and a line: jobs, job searches, work, schools, homes.
+  'places.linked': {
+    sql: `SELECT * FROM (
+        SELECT 'job' AS kind, a.Key AS key, a.JobTitle || coalesce(', ' || (SELECT o.Name FROM Organizations o WHERE o.ID = a.OrganizationID), '') AS name, a.Status AS line, a.UpdatedAt AS at FROM JobApplications a WHERE a.TrashedAt IS NULL AND a.PlaceKey IN (SELECT value FROM json_each(?1))
+        UNION ALL SELECT 'search', s.Key, s.Name, s.Query, s.UpdatedAt FROM JobSearches s WHERE s.PlaceKey IN (SELECT value FROM json_each(?1))
+        UNION ALL SELECT 'work', po.Key, coalesce(po.JobTitle || ', ', '') || o.Name, po.StartDate, po.UpdatedAt FROM PersonOrganizations po JOIN Organizations o ON o.ID = po.OrganizationID
+          WHERE po.TrashedAt IS NULL AND po.PlaceKey IN (SELECT value FROM json_each(?1))
+        UNION ALL SELECT 'school', pe.Key, o.Name, pe.Credential, pe.UpdatedAt FROM PersonEducation pe JOIN Organizations o ON o.ID = pe.OrganizationID
+          WHERE pe.TrashedAt IS NULL AND pe.PlaceKey IN (SELECT value FROM json_each(?1))
+        UNION ALL SELECT 'home', h.Key, h.Name, h.HomeType, h.UpdatedAt FROM Homes h WHERE h.TrashedAt IS NULL AND h.PlaceKey IN (SELECT value FROM json_each(?1))
+      ) ORDER BY at DESC LIMIT 40`,
+    tables: ['JobApplications', 'JobSearches', 'PersonOrganizations', 'PersonEducation', 'Organizations', 'Homes'],
+    bind: (p) => [JSON.stringify((Array.isArray(p.refs) ? p.refs : []).filter((/** @type {unknown} */ r) => typeof r === 'string').slice(0, 4))],
+    shape: 'rows',
+  },
   // My places (December 11): in your order.
   'places.list': {
     sql: `SELECT p.Key AS key, p.Name AS name, p.Label AS label, p.Latitude AS lat, p.Longitude AS lon, p.Country AS country, p.SortOrder AS position,
@@ -2599,15 +2984,1598 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // The jobs you track, for Today's job card and the openings already tracked (Openings).
   'jobs.tracked': {
-    sql: `SELECT Key AS key, JobTitle AS title, Company AS company, Location AS location, JobURL AS url, Pay AS pay, BoardJob AS boardJob,
-        Status AS stage, StatusAt AS stageAt, AppliedAt AS appliedAt, Priority AS priority, NextStep AS nextStep, NextAt AS nextAt,
-        Contact AS contact, Notes AS notes, CreatedAt AS createdAt,
-        (SELECT json_group_array(json_object('stage', x.Status, 'at', x.ChangedAt)) FROM (SELECT Status, ChangedAt FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID ORDER BY ChangedAt) x) AS statuses,
-        (SELECT count(*) FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID) AS statusRows
-      FROM JobApplications a ORDER BY COALESCE(StatusAt, CreatedAt) DESC`,
-    tables: ['JobApplications', 'ApplicationStatusHistory'],
+    sql: `SELECT a.Key AS key, a.JobTitle AS title, o.Name AS company, a.Location AS location, a.JobURL AS url, a.BoardJob AS boardJob,
+        a.Status AS stage, a.StatusAt AS stageAt, a.AppliedDate AS appliedDate, a.Priority AS priority, a.NextStep AS nextStep, a.NextAt AS nextAt, a.CreatedAt AS createdAt,
+        (SELECT min(i.ScheduledAt) FROM Interviews i WHERE i.JobApplicationID = a.ID AND i.TrashedAt IS NULL AND i.Status IN ('Scheduled', 'Rescheduled')) AS interviewAt
+      FROM JobApplications a JOIN Organizations o ON o.ID = a.OrganizationID WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL ORDER BY COALESCE(a.StatusAt, a.CreatedAt) DESC`,
+    tables: ['JobApplications', 'Organizations', 'Interviews'],
     bind: () => [],
+    shape: 'rows',
+  },
+
+  // Documents (Government; December 15, commons PersonDocuments): the soonest to expire first,
+  // then those that don't expire, by name.
+  'documents.list': {
+    sql: `SELECT Key AS key, Category AS category, DocumentType AS type, Name AS name, IssuingPlaceKey AS place, DocumentLastFour AS last,
+        IssueDate AS issued, ExpirationDate AS expires, RenewalLeadDays AS lead, RenewalURL AS url, RenewalRuleID AS ruleId, KeptAt AS keptAt, Status AS status, Notes AS notes
+      FROM PersonDocuments WHERE TrashedAt IS NULL
+      ORDER BY ExpirationDate IS NULL, ExpirationDate, COALESCE(Name, DocumentType)`,
+    tables: ['PersonDocuments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
+  // Commons' renewal rules (a standard list, the same on every device), for Documents.
+  'documents.rules': {
+    sql: `SELECT ID AS id, DocumentType AS type, IssuingPlaceKey AS place, Variant AS variant, ValidYears AS years, RenewEarliestMonths AS earliestMonths,
+        SuggestedLeadDays AS leadDays, CanRenewOnline AS online, RenewalURL AS url, SourceURL AS source, CheckedAt AS checked, Notes AS notes
+      FROM DocumentRenewalRules WHERE TrashedAt IS NULL ORDER BY ID`,
+    tables: ['DocumentRenewalRules'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
+  // Résumé (redesign): jobs, current first, then newest; "Job title, Organization (Location)".
+  'career.jobs': {
+    sql: `SELECT p.Key AS key, p.JobTitle AS title, o.Name AS org, o.Key AS orgKey, p.EmploymentType AS type, p.Description AS about, p.StartDate AS start, p.EndDate AS end,
+        p.Location AS location, p.PlaceKey AS placeKey, p.WorkArrangement AS arrangement
+      FROM PersonOrganizations p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL
+      ORDER BY p.EndDate IS NOT NULL, p.EndDate DESC, p.StartDate DESC`,
+    tables: ['PersonOrganizations', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'career.schools': {
+    sql: `SELECT p.Key AS key, o.Name AS school, o.WebsiteURL AS website, p.Credential AS credential, p.StartDate AS start, p.EndDate AS end, p.ExpectedEndDate AS expected,
+        p.Honors AS honors, p.Description AS about, p.Location AS location, p.PlaceKey AS placeKey, p.WorkArrangement AS arrangement, p.GPA AS gpa, p.GPAScale AS gpaScale,
+        (SELECT group_concat(s.Name, ' and ') FROM PersonEducationSubjects ps JOIN Subjects s ON s.ID = ps.SubjectID WHERE ps.PersonEducationID = p.ID AND ps.SubjectType = 'Major' AND ps.TrashedAt IS NULL) AS major,
+        (SELECT group_concat(s.Name, ' and ') FROM PersonEducationSubjects ps JOIN Subjects s ON s.ID = ps.SubjectID WHERE ps.PersonEducationID = p.ID AND ps.SubjectType = 'Minor' AND ps.TrashedAt IS NULL) AS minor
+      FROM PersonEducation p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL
+      ORDER BY p.EndDate IS NOT NULL, coalesce(p.EndDate, p.ExpectedEndDate) DESC, p.StartDate DESC`,
+    tables: ['PersonEducation', 'Organizations', 'PersonEducationSubjects', 'Subjects'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Schools, News and Events (December 16): articles, and events not past (?2), from the feeds
+  // you follow on your schools' own sites; ?1 is a JSON list of their hosts ("usf.edu").
+  'schools.posts': {
+    sql: `SELECT DISTINCT i.Key AS key, i.Name AS title, lower(i.Section) AS section, i.PublishedAt AS at, s.Name AS source, h.value AS host,
+        e.StartsAt AS startsAt, e.IsAllDay AS allDay, e.Place AS place
+      FROM json_each(?1) h JOIN Feeds s ON s.TrashedAt IS NULL AND s.Section IN ('Articles', 'Events')
+        AND (instr(lower(coalesce(s.WebsiteURL, '') || ' ' || s.FeedURL), '//' || h.value) > 0 OR instr(lower(coalesce(s.WebsiteURL, '') || ' ' || s.FeedURL), '.' || h.value) > 0)
+      JOIN Posts i ON i.FeedID = s.ID AND NOT i.InTrash LEFT JOIN EventDetails e ON e.PostID = i.ID
+      WHERE i.Section = 'Articles' OR (i.Section = 'Events' AND e.StartsAt >= ?2)
+      ORDER BY i.Section = 'Events', CASE WHEN i.Section = 'Events' THEN e.StartsAt ELSE -i.PublishedAt END LIMIT 300`,
+    tables: ['Feeds', 'Posts', 'EventDetails'],
+    bind: (p) => [JSON.stringify(Array.isArray(p.hosts) ? p.hosts : []), p.since ?? 0],
+    shape: 'rows',
+  },
+  // Schools and Courses (Education, deeper; December 16): rows for app/records/schools.jsx and
+  // courses.jsx, each with its key and its table's columns (a ref column holds its row's key).
+  // A school's major and minor are its PersonEducationSubjects rows; a course's details are on
+  // the course itself (Courses), the rest on your row of it.
+  'education.schools': {
+    sql: `SELECT x.Key AS key, o.Key AS OrganizationID, o.Name AS School, o.WebsiteURL AS Website, x.Credential, x.StartDate, x.EndDate, x.ExpectedEndDate,
+        x.GPA, x.GPAScale, x.Honors, x.Description, x.Location, x.PlaceKey, x.WorkArrangement, x.CreatedAt,
+        (SELECT s.Name FROM PersonEducationSubjects ps JOIN Subjects s ON s.ID = ps.SubjectID WHERE ps.PersonEducationID = x.ID AND ps.SubjectType = 'Major' AND ps.TrashedAt IS NULL ORDER BY ps.CreatedAt LIMIT 1) AS Major,
+        (SELECT s.Key FROM PersonEducationSubjects ps JOIN Subjects s ON s.ID = ps.SubjectID WHERE ps.PersonEducationID = x.ID AND ps.SubjectType = 'Major' AND ps.TrashedAt IS NULL ORDER BY ps.CreatedAt LIMIT 1) AS MajorKey,
+        (SELECT s.Name FROM PersonEducationSubjects ps JOIN Subjects s ON s.ID = ps.SubjectID WHERE ps.PersonEducationID = x.ID AND ps.SubjectType = 'Minor' AND ps.TrashedAt IS NULL ORDER BY ps.CreatedAt LIMIT 1) AS Minor,
+        (SELECT s.Key FROM PersonEducationSubjects ps JOIN Subjects s ON s.ID = ps.SubjectID WHERE ps.PersonEducationID = x.ID AND ps.SubjectType = 'Minor' AND ps.TrashedAt IS NULL ORDER BY ps.CreatedAt LIMIT 1) AS MinorKey,
+        ${RES('PersonEducationID')}
+      FROM PersonEducation x JOIN Organizations o ON o.ID = x.OrganizationID WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL
+      ORDER BY x.EndDate IS NOT NULL, coalesce(x.EndDate, x.ExpectedEndDate) DESC, x.StartDate DESC`,
+    tables: ['PersonEducation', 'Organizations', 'PersonEducationSubjects', 'Subjects', 'ResumeItems', 'Resumes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'education.subjects': {
+    sql: 'SELECT Key AS key, Name AS name, Code AS code FROM Subjects WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Subjects'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'education.courses': {
+    sql: `SELECT x.Key AS key, c.Key AS CourseID, c.Name AS CourseName, o.Name AS Provider, s.Name AS Subject, s.Key AS SubjectKey, c.Level, c.DurationHours AS Hours, c.Cost, c.CourseURL,
+        x.Status, x.StartDate, x.CompletedDate, x.CertificateURL, x.ProgressPercent, x.NextStep, x.CreatedAt
+      FROM PersonCourses x JOIN Courses c ON c.ID = x.CourseID JOIN Organizations o ON o.ID = c.OrganizationID LEFT JOIN Subjects s ON s.ID = c.SubjectID
+      WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL ORDER BY x.Status = 'Dropped', x.CompletedDate DESC, x.UpdatedAt DESC`,
+    tables: ['PersonCourses', 'Courses', 'Organizations', 'Subjects'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'education.courseNames': {
+    sql: `SELECT c.Key AS key, c.Name || ' (' || o.Name || ')' AS name FROM Courses c JOIN Organizations o ON o.ID = c.OrganizationID WHERE c.TrashedAt IS NULL ORDER BY c.Name COLLATE NOCASE`,
+    tables: ['Courses', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Textbooks (Round 2): each course's books with their authors, and the course they're for.
+  'education.textbooks': {
+    sql: `SELECT b.Key AS key, c.Key AS CourseID, c.Name AS CourseName, w.Key AS WorkID, w.Name AS Title, w.WebsiteURL AS Link,
+        (SELECT group_concat(CreditedAs, ', ') FROM (SELECT x.CreditedAs FROM WorkCredits x WHERE x.WorkID = w.ID AND x.CreditRole = 'Author' AND x.TrashedAt IS NULL ORDER BY x.BillingOrder, x.ID)) AS Author,
+        b.Requirement, b.HaveStatus, b.ISBN13, b.Price, b.ReturnBy, b.Notes,
+        (SELECT p.Status FROM PersonCourses p WHERE p.CourseID = c.ID AND p.PersonID IS NULL AND p.TrashedAt IS NULL ORDER BY p.UpdatedAt DESC LIMIT 1) AS CourseStatus
+      FROM CourseBooks b JOIN Courses c ON c.ID = b.CourseID JOIN Works w ON w.ID = b.WorkID
+      WHERE b.TrashedAt IS NULL ORDER BY b.HaveStatus <> 'Need', c.Name COLLATE NOCASE, w.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['CourseBooks', 'Courses', 'Works', 'WorkCredits', 'PersonCourses'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // An exam sitting with the exam's own name, code and scores, who runs it and the
+  // certification it leads to. Cancelled is commons' option (its API's spelling).
+  'education.exams': {
+    sql: `SELECT x.Key AS key, e.Key AS ExamID, e.Name AS ExamName, e.Code AS ExamCode, o.Name AS Provider, c.Key AS LeadsTo, c.Name AS CertName,
+        e.MaxScore, e.PassingScore, x.Status, x.ScheduledAt, x.Score, x.CreatedAt
+      FROM PersonExams x JOIN Exams e ON e.ID = x.ExamID JOIN Organizations o ON o.ID = e.OrganizationID LEFT JOIN Certifications c ON c.ID = e.CertificationID
+      WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL ORDER BY x.Status <> 'Scheduled', x.Status = 'Cancelled', CASE WHEN x.Status = 'Scheduled' THEN x.ScheduledAt END, x.ScheduledAt DESC -- (its API's spelling)`,
+    tables: ['PersonExams', 'Exams', 'Organizations', 'Certifications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'education.examNames': {
+    sql: `SELECT e.Key AS key, e.Name || ' (' || o.Name || ')' AS name FROM Exams e JOIN Organizations o ON o.ID = e.OrganizationID WHERE e.TrashedAt IS NULL ORDER BY e.Name COLLATE NOCASE`,
+    tables: ['Exams', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
+  // Vehicles (redesign): each vehicle with its mileage (the highest odometer anywhere), the first
+  // and latest readings (for miles a month) and its registration.
+  'vehicles.list': {
+    sql: `SELECT v.Key AS key, v.ModelYear AS year, mk.Name AS make, md.Name AS model, md.VehicleType AS type, v.Trim AS trim, v.Nickname AS nickname,
+        v.FuelType AS fuel, v.LicensePlate AS plate, v.Color AS color, v.Status AS status,
+        nullif(max(coalesce(v.PurchaseMileage, 0),
+          coalesce((SELECT max(Odometer) FROM OdometerReadings r WHERE r.VehicleID = v.ID AND r.TrashedAt IS NULL), 0),
+          coalesce((SELECT max(Odometer) FROM ServiceRecords r WHERE r.VehicleID = v.ID AND r.TrashedAt IS NULL), 0),
+          coalesce((SELECT max(Odometer) FROM FuelLogs r WHERE r.VehicleID = v.ID AND r.TrashedAt IS NULL), 0)), 0) AS mileage,
+        (SELECT ReadingDate || ' ' || Odometer FROM OdometerReadings r WHERE r.VehicleID = v.ID AND r.TrashedAt IS NULL ORDER BY ReadingDate, Odometer LIMIT 1) AS firstReading,
+        (SELECT ReadingDate || ' ' || Odometer FROM OdometerReadings r WHERE r.VehicleID = v.ID AND r.TrashedAt IS NULL ORDER BY ReadingDate DESC, Odometer DESC LIMIT 1) AS lastReading,
+        (SELECT Key FROM VehicleRegistrations g WHERE g.VehicleID = v.ID AND g.TrashedAt IS NULL AND g.RegistrationType = 'Registration' ORDER BY ExpirationDate DESC LIMIT 1) AS regKey,
+        (SELECT ExpirationDate FROM VehicleRegistrations g WHERE g.VehicleID = v.ID AND g.TrashedAt IS NULL AND g.RegistrationType = 'Registration' ORDER BY ExpirationDate DESC LIMIT 1) AS regExpires,
+        (SELECT DocumentURL FROM VehicleRegistrations g WHERE g.VehicleID = v.ID AND g.TrashedAt IS NULL AND g.RegistrationType = 'Registration' ORDER BY ExpirationDate DESC LIMIT 1) AS regUrl
+      FROM Vehicles v LEFT JOIN VehicleModels md ON md.ID = v.VehicleModelID LEFT JOIN VehicleMakes mk ON mk.ID = md.VehicleMakeID
+      WHERE v.TrashedAt IS NULL ORDER BY v.Status <> 'Active', v.CreatedAt`,
+    tables: ['Vehicles', 'VehicleModels', 'VehicleMakes', 'OdometerReadings', 'ServiceRecords', 'FuelLogs', 'VehicleRegistrations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'vehicles.reminders': {
+    sql: `SELECT s.Key AS key, v.Key AS vehicleKey, s.ServiceType AS type, s.IntervalMiles AS miles, s.IntervalMonths AS months, s.LastDoneDate AS lastDate, s.LastDoneOdometer AS lastOdometer
+      FROM ServiceReminders s JOIN Vehicles v ON v.ID = s.VehicleID WHERE s.TrashedAt IS NULL AND s.IsActive = 1 AND v.TrashedAt IS NULL ORDER BY s.ServiceType`,
+    tables: ['ServiceReminders', 'Vehicles'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'vehicles.service': {
+    sql: `SELECT s.Key AS key, v.Key AS vehicleKey, s.ServiceDate AS date, s.Odometer AS odometer, s.ServiceType AS type, s.Description AS about, s.Cost AS cost
+      FROM ServiceRecords s JOIN Vehicles v ON v.ID = s.VehicleID WHERE s.TrashedAt IS NULL AND v.TrashedAt IS NULL ORDER BY s.ServiceDate DESC, s.CreatedAt DESC LIMIT 500`,
+    tables: ['ServiceRecords', 'Vehicles'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'vehicles.fuel': {
+    sql: `SELECT f.Key AS key, v.Key AS vehicleKey, f.FilledAt AS at, f.Odometer AS odometer, coalesce(f.Gallons, f.EnergyKWh) AS units, f.EnergyKWh IS NOT NULL AND f.Gallons IS NULL AS kwh,
+        f.TotalCost AS total, f.IsFullTank AS full
+      FROM FuelLogs f JOIN Vehicles v ON v.ID = f.VehicleID WHERE f.TrashedAt IS NULL AND v.TrashedAt IS NULL ORDER BY f.FilledAt DESC LIMIT 1000`,
+    tables: ['FuelLogs', 'Vehicles'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'vehicles.names': {
+    sql: `SELECT md.Key AS key, mk.Name AS make, md.Name AS model, md.VehicleType AS type FROM VehicleModels md JOIN VehicleMakes mk ON mk.ID = md.VehicleMakeID
+      WHERE md.TrashedAt IS NULL ORDER BY mk.Name, md.Name`,
+    tables: ['VehicleModels', 'VehicleMakes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Pets (redesign): your pets with their next vaccine due (from each vaccine's latest dose)
+  // and next visit; their vaccines, the latest dose of each first; their visits.
+  'pets.list': {
+    sql: `SELECT p.Key AS key, p.Name, p.Species, p.Breed, p.Sex, p.IsSpayedNeutered, p.Birthdate, p.DeathDate, p.MicrochipID, p.Notes,
+        (SELECT min(v.NextDueDate) FROM Vaccinations v WHERE v.PetID = p.ID AND v.TrashedAt IS NULL AND v.NextDueDate IS NOT NULL
+          AND v.DateGiven = (SELECT max(w.DateGiven) FROM Vaccinations w WHERE w.PetID = v.PetID AND lower(w.VaccineName) = lower(v.VaccineName) AND w.TrashedAt IS NULL)) AS NextVaccineDue,
+        (SELECT min(a.ScheduledAt) FROM Appointments a WHERE a.PetID = p.ID AND a.TrashedAt IS NULL AND a.Status IN ('Scheduled', 'Rescheduled')
+          AND a.ScheduledAt >= CAST(unixepoch('subsec') * 1000 AS INTEGER) - 86400000) AS NextVisitAt
+      FROM Pets p WHERE p.TrashedAt IS NULL ORDER BY p.DeathDate IS NOT NULL, p.Name COLLATE NOCASE`,
+    tables: ['Pets', 'Vaccinations', 'Appointments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Every row Reproductive health keeps, the Trash's too: what its Erase deletes for good.
+  'privacy.reproductive': {
+    sql: `SELECT 'CycleLog' AS tbl, Key AS key FROM CycleLog
+      UNION ALL SELECT 'PersonMedications', Key FROM PersonMedications WHERE RowTab LIKE 'health.reproductive.%'
+      UNION ALL SELECT 'Appointments', Key FROM Appointments WHERE RowTab LIKE 'health.reproductive.%'`,
+    tables: ['CycleLog', 'PersonMedications', 'Appointments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'pets.names': {
+    sql: 'SELECT Key AS key, Name AS name FROM Pets WHERE TrashedAt IS NULL ORDER BY DeathDate IS NOT NULL, Name COLLATE NOCASE',
+    tables: ['Pets'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'pets.vaccines': {
+    sql: `SELECT v.Key AS key, p.Key AS PetID, p.Name AS PetName, v.VaccineName, v.DoseNumber, v.DateGiven, v.NextDueDate, v.LotNumber,
+        v.DateGiven = (SELECT max(w.DateGiven) FROM Vaccinations w WHERE w.PetID = v.PetID AND lower(w.VaccineName) = lower(v.VaccineName) AND w.TrashedAt IS NULL) AS IsLatest
+      FROM Vaccinations v JOIN Pets p ON p.ID = v.PetID
+      WHERE v.TrashedAt IS NULL AND p.TrashedAt IS NULL AND p.DeathDate IS NULL
+      ORDER BY IsLatest DESC, v.NextDueDate IS NULL, v.NextDueDate, v.DateGiven DESC LIMIT 1000`,
+    tables: ['Vaccinations', 'Pets'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'pets.visits': {
+    sql: `SELECT a.Key AS key, p.Key AS PetID, p.Name AS PetName, a.AppointmentType, a.Status, a.ScheduledAt, a.DurationMinutes, a.Reason, a.Notes
+      FROM Appointments a JOIN Pets p ON p.ID = a.PetID
+      WHERE a.TrashedAt IS NULL AND p.TrashedAt IS NULL ORDER BY a.ScheduledAt DESC LIMIT 1000`,
+    tables: ['Appointments', 'Pets'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Collections (redesign): items with their collection's name; collections with their counts.
+  'collections.items': {
+    sql: `SELECT i.Key AS key, c.Key AS CollectionID, c.Name AS CollectionName, i.Name, i.Category, i.Year, i.Edition, i.Identifier, i.Condition, i.Grade, i.GradingCompany,
+        i.Quantity, i.StorageLocation, i.Status, i.PhotoURL, i.Notes
+      FROM CollectibleItems i LEFT JOIN Collections c ON c.ID = i.CollectionID AND c.TrashedAt IS NULL
+      WHERE i.TrashedAt IS NULL ORDER BY c.Name COLLATE NOCASE, i.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['CollectibleItems', 'Collections'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'collections.list': {
+    sql: `SELECT c.Key AS key, c.Name, c.CollectionType, c.Description,
+        (SELECT coalesce(sum(i.Quantity), 0) FROM CollectibleItems i WHERE i.CollectionID = c.ID AND i.TrashedAt IS NULL AND i.Status IN ('Keeping', 'For Sale', 'Listed')) AS Items
+      FROM Collections c WHERE c.TrashedAt IS NULL ORDER BY c.Name COLLATE NOCASE`,
+    tables: ['Collections', 'CollectibleItems'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'collections.names': {
+    sql: 'SELECT Key AS key, Name AS name FROM Collections WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Collections'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Garden (redesign): plants with their species, garden and next care; care by due date; what
+  // was done; species and gardens with how many plants each.
+  'garden.plants': {
+    sql: `SELECT p.Key AS key, g.Key AS GardenID, g.Name AS GardenName, s.Key AS PlantSpeciesID, s.CommonName, s.PlantType, s.IsToxicToPets, s.DaysToMaturity,
+        p.Variety, p.Quantity, p.StartMethod, p.PlantedDate, p.ExpectedHarvestDate, p.Status, p.Nickname,
+        (SELECT min(c.NextDueDate) FROM PlantCareSchedules c WHERE c.PlantingID = p.ID AND c.TrashedAt IS NULL) AS NextCareDate
+      FROM Plantings p JOIN Gardens g ON g.ID = p.GardenID JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID
+      WHERE p.TrashedAt IS NULL AND g.TrashedAt IS NULL AND s.TrashedAt IS NULL
+      ORDER BY p.Status IN ('Done', 'Died'), g.Name COLLATE NOCASE, coalesce(p.Nickname, s.CommonName) COLLATE NOCASE LIMIT 5000`,
+    tables: ['Plantings', 'Gardens', 'PlantSpecies', 'PlantCareSchedules'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'garden.plantNames': {
+    sql: `SELECT p.Key AS key, coalesce(p.Nickname || ' (' || s.CommonName || ')', s.CommonName || coalesce(', ' || p.Variety, '')) || ', ' || g.Name AS name
+      FROM Plantings p JOIN Gardens g ON g.ID = p.GardenID JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID
+      WHERE p.TrashedAt IS NULL AND g.TrashedAt IS NULL AND s.TrashedAt IS NULL AND p.Status NOT IN ('Done', 'Died') ORDER BY name COLLATE NOCASE`,
+    tables: ['Plantings', 'Gardens', 'PlantSpecies'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'garden.care': {
+    sql: `SELECT c.Key AS key, p.Key AS PlantingID, coalesce(p.Nickname, s.CommonName || coalesce(', ' || p.Variety, '')) AS PlantName, g.Name AS GardenName,
+        c.CareType, c.IntervalDays, c.NextDueDate,
+        (SELECT max(l.DoneAt) FROM PlantCareLogs l WHERE l.PlantingID = p.ID AND l.CareType = c.CareType AND l.TrashedAt IS NULL) AS LastDoneAt
+      FROM PlantCareSchedules c JOIN Plantings p ON p.ID = c.PlantingID JOIN Gardens g ON g.ID = p.GardenID JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID
+      WHERE c.TrashedAt IS NULL AND p.TrashedAt IS NULL AND g.TrashedAt IS NULL AND s.TrashedAt IS NULL AND p.Status NOT IN ('Done', 'Died')
+      ORDER BY c.NextDueDate IS NULL, c.NextDueDate, PlantName COLLATE NOCASE LIMIT 5000`,
+    tables: ['PlantCareSchedules', 'PlantCareLogs', 'Plantings', 'Gardens', 'PlantSpecies'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'garden.log': {
+    sql: `SELECT l.Key AS key, p.Key AS PlantingID, coalesce(p.Nickname, s.CommonName || coalesce(', ' || p.Variety, '')) AS PlantName, l.CareType, l.DoneAt, l.Notes, l.PhotoURL
+      FROM PlantCareLogs l JOIN Plantings p ON p.ID = l.PlantingID JOIN PlantSpecies s ON s.ID = p.PlantSpeciesID
+      WHERE l.TrashedAt IS NULL AND p.TrashedAt IS NULL ORDER BY l.DoneAt DESC LIMIT 1000`,
+    tables: ['PlantCareLogs', 'Plantings', 'PlantSpecies'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'garden.species': {
+    sql: `SELECT s.Key AS key, s.CommonName, s.ScientificName, s.PlantType, s.Sunlight, s.WaterNeeds, s.HardinessZones, s.DaysToMaturity, s.IsPerennial, s.IsToxicToPets, s.Notes,
+        (SELECT count(*) FROM Plantings p WHERE p.PlantSpeciesID = s.ID AND p.TrashedAt IS NULL AND p.Status NOT IN ('Done', 'Died')) AS Growing
+      FROM PlantSpecies s WHERE s.TrashedAt IS NULL ORDER BY s.CommonName COLLATE NOCASE`,
+    tables: ['PlantSpecies', 'Plantings'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'garden.speciesNames': {
+    sql: 'SELECT Key AS key, CommonName AS name FROM PlantSpecies WHERE TrashedAt IS NULL ORDER BY CommonName COLLATE NOCASE',
+    tables: ['PlantSpecies'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'garden.gardens': {
+    sql: `SELECT g.Key AS key, g.Name, g.GardenType, g.HardinessZone, g.Notes,
+        (SELECT count(*) FROM Plantings p WHERE p.GardenID = g.ID AND p.TrashedAt IS NULL AND p.Status NOT IN ('Done', 'Died')) AS Growing
+      FROM Gardens g WHERE g.TrashedAt IS NULL ORDER BY g.Name COLLATE NOCASE`,
+    tables: ['Gardens', 'Plantings'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'garden.gardenNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM Gardens WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Gardens'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Medical (redesign): your own medicines (with when you last took each), conditions,
+  // appointments and measurements: rows with no PersonID and no PetID. A blood pressure reading's
+  // diastolic row (<key>:dia) comes with its systolic one.
+  'medical.medicines': {
+    sql: `SELECT pm.Key AS key, m.Key AS MedicationID, m.Name AS MedicineName, m.GenericName, m.MedicationType, m.Strength,
+        pm.Dosage, pm.Frequency, pm.Instructions, pm.StartDate, pm.EndDate, pm.RefillsRemaining, pm.Status, pm.LastFilledDate, pm.DaysSupply, pm.NextRefillDate,
+        (SELECT max(d.TakenAt) FROM MedicationDoses d WHERE d.PersonMedicationID = pm.ID AND d.Status = 'Taken' AND d.TrashedAt IS NULL) AS LastTakenAt,
+        dr.Key AS PrescribedByDoctorID, dp.Name AS PrescriberName, ph.Key AS PharmacyEstablishmentID, ph.Name AS PharmacyName, ph.Phone AS PharmacyPhone
+      FROM PersonMedications pm JOIN Medications m ON m.ID = pm.MedicationID
+        LEFT JOIN Doctors dr ON dr.ID = pm.PrescribedByDoctorID AND dr.TrashedAt IS NULL LEFT JOIN People dp ON dp.ID = dr.PersonID
+        LEFT JOIN Establishments ph ON ph.ID = pm.PharmacyEstablishmentID AND ph.TrashedAt IS NULL
+      WHERE pm.TrashedAt IS NULL AND m.TrashedAt IS NULL AND pm.PersonID IS NULL AND pm.PetID IS NULL
+      ORDER BY pm.Status = 'Stopped', m.Name COLLATE NOCASE LIMIT 1000`,
+    tables: ['PersonMedications', 'Medications', 'MedicationDoses', 'Doctors', 'People', 'Establishments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.medicineNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM Medications WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Medications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.conditions': {
+    sql: `SELECT c.Key AS key, c.Name, c.ConditionType, c.Status, c.Severity, c.Reaction, c.DiagnosedDate, c.ResolvedDate, c.Notes,
+        dr.Key AS DiagnosedByDoctorID, dp.Name AS DiagnosedByName
+      FROM MedicalConditions c LEFT JOIN Doctors dr ON dr.ID = c.DiagnosedByDoctorID AND dr.TrashedAt IS NULL LEFT JOIN People dp ON dp.ID = dr.PersonID
+      WHERE c.TrashedAt IS NULL AND c.PersonID IS NULL AND c.PetID IS NULL
+      ORDER BY c.Status = 'Resolved', c.ConditionType <> 'Allergy', c.Name COLLATE NOCASE LIMIT 1000`,
+    tables: ['MedicalConditions', 'Doctors', 'People'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.appointments': {
+    sql: `SELECT a.Key AS key, a.AppointmentType, a.Status, a.ScheduledAt, a.DurationMinutes, a.Reason, a.Notes,
+        dr.Key AS DoctorID, dp.Name AS DoctorName, e.Key AS EstablishmentID, e.Name AS PlaceName, e.AddressText AS PlaceAddress, e.Phone AS PlacePhone,
+        ip.Key AS InsurancePolicyID, coalesce(ip.Name, io.Name) AS PolicyName
+      FROM Appointments a LEFT JOIN Doctors dr ON dr.ID = a.DoctorID AND dr.TrashedAt IS NULL LEFT JOIN People dp ON dp.ID = dr.PersonID
+        LEFT JOIN Establishments e ON e.ID = a.EstablishmentID AND e.TrashedAt IS NULL
+        LEFT JOIN InsurancePolicies ip ON ip.ID = a.InsurancePolicyID AND ip.TrashedAt IS NULL LEFT JOIN Organizations io ON io.ID = ip.ProviderOrganizationID
+      WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL AND a.PetID IS NULL ORDER BY a.ScheduledAt DESC LIMIT 1000`,
+    tables: ['Appointments', 'Doctors', 'People', 'Establishments', 'InsurancePolicies', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Doctors and places of care (Round 2): who looks after you and where, each with the visits,
+  // medicines and diagnoses tied to them. A doctor's phone is their person's; a place's is its own.
+  'medical.doctors': {
+    sql: `SELECT d.Key AS key, p.Key AS PersonID, p.Name AS PersonName, p.Note, d.Specialty, d.NPI, d.AcceptingNewPatients,
+        e.Key AS EstablishmentID, e.Name AS PlaceName, e.AddressText AS PlaceAddress, coalesce(ph.Phone, e.Phone) AS Phone, ph.Phone AS OwnPhone,
+        (SELECT min(a.ScheduledAt) FROM Appointments a WHERE a.DoctorID = d.ID AND a.TrashedAt IS NULL AND a.Status IN ('Scheduled', 'Rescheduled') AND a.ScheduledAt >= CAST(unixepoch('subsec') * 1000 AS INTEGER)) AS NextVisit,
+        (SELECT max(a.ScheduledAt) FROM Appointments a WHERE a.DoctorID = d.ID AND a.TrashedAt IS NULL AND a.Status = 'Completed') AS LastVisit,
+        (SELECT count(*) FROM PersonMedications m WHERE m.PrescribedByDoctorID = d.ID AND m.TrashedAt IS NULL AND m.Status = 'Active') AS Medicines,
+        (SELECT count(*) FROM MedicalConditions c WHERE c.DiagnosedByDoctorID = d.ID AND c.TrashedAt IS NULL AND c.Status <> 'Resolved') AS Conditions
+      FROM Doctors d JOIN People p ON p.ID = d.PersonID
+        LEFT JOIN Establishments e ON e.ID = d.EstablishmentID AND e.TrashedAt IS NULL
+        LEFT JOIN PersonPhones ph ON ph.Key = p.Key || '>phone' AND ph.TrashedAt IS NULL
+      WHERE d.TrashedAt IS NULL AND p.TrashedAt IS NULL ORDER BY d.Specialty <> 'Primary Care', p.Name COLLATE NOCASE LIMIT 1000`,
+    tables: ['Doctors', 'People', 'Establishments', 'PersonPhones', 'Appointments', 'PersonMedications', 'MedicalConditions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.places': {
+    sql: `SELECT f.Key AS key, e.Key AS EstablishmentID, e.Name, f.FacilityType, e.AddressText, e.Phone, e.WebsiteURL, f.AcceptsWalkIns, f.HasEmergencyServices,
+        (SELECT group_concat(p.Name, ', ') FROM Doctors d JOIN People p ON p.ID = d.PersonID WHERE d.EstablishmentID = e.ID AND d.TrashedAt IS NULL) AS DoctorNames,
+        (SELECT min(a.ScheduledAt) FROM Appointments a WHERE a.EstablishmentID = e.ID AND a.TrashedAt IS NULL AND a.Status IN ('Scheduled', 'Rescheduled') AND a.ScheduledAt >= CAST(unixepoch('subsec') * 1000 AS INTEGER)) AS NextVisit,
+        (SELECT count(*) FROM PersonMedications m WHERE m.PharmacyEstablishmentID = e.ID AND m.TrashedAt IS NULL AND m.Status = 'Active') AS Medicines
+      FROM MedicalFacilities f JOIN Establishments e ON e.ID = f.EstablishmentID
+      WHERE f.TrashedAt IS NULL AND e.TrashedAt IS NULL ORDER BY e.Name COLLATE NOCASE LIMIT 1000`,
+    tables: ['MedicalFacilities', 'Establishments', 'Doctors', 'People', 'Appointments', 'PersonMedications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.doctorNames': {
+    sql: `SELECT d.Key AS key, p.Name AS name, e.Key AS office FROM Doctors d JOIN People p ON p.ID = d.PersonID
+        LEFT JOIN Establishments e ON e.ID = d.EstablishmentID AND e.TrashedAt IS NULL
+      WHERE d.TrashedAt IS NULL AND p.TrashedAt IS NULL ORDER BY p.Name COLLATE NOCASE`,
+    tables: ['Doctors', 'People', 'Establishments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.placeNames': {
+    sql: `SELECT e.Key AS key, e.Name AS name FROM MedicalFacilities f JOIN Establishments e ON e.ID = f.EstablishmentID
+      WHERE f.TrashedAt IS NULL AND e.TrashedAt IS NULL ORDER BY e.Name COLLATE NOCASE`,
+    tables: ['MedicalFacilities', 'Establishments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.pharmacyNames': {
+    sql: `SELECT e.Key AS key, e.Name AS name FROM MedicalFacilities f JOIN Establishments e ON e.ID = f.EstablishmentID
+      WHERE f.FacilityType = 'Pharmacy' AND f.TrashedAt IS NULL AND e.TrashedAt IS NULL ORDER BY e.Name COLLATE NOCASE`,
+    tables: ['MedicalFacilities', 'Establishments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'medical.measurements': {
+    sql: `SELECT m.Key AS key, m.MeasurementType, m.Name, m.Value, m.Unit, m.ReferenceLow, m.ReferenceHigh, m.MeasuredAt, m.Notes, d.Value AS Diastolic
+      FROM HealthMeasurements m LEFT JOIN HealthMeasurements d ON d.Key = m.Key || ':dia' AND d.TrashedAt IS NULL
+      WHERE m.TrashedAt IS NULL AND m.PersonID IS NULL AND m.PetID IS NULL AND NOT (m.MeasurementType = 'Blood Pressure Diastolic' AND m.Key GLOB '*:dia')
+      ORDER BY m.MeasuredAt DESC LIMIT 2000`,
+    tables: ['HealthMeasurements'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Fitness (redesign): your workouts and nights of sleep, newest first.
+  'fitness.workouts': {
+    sql: `SELECT Key AS key, Name, WorkoutType, StartedAt, DurationMinutes, DistanceMiles, CaloriesBurned, AvgHeartRate, Notes
+      FROM Workouts WHERE TrashedAt IS NULL AND PersonID IS NULL ORDER BY StartedAt DESC LIMIT 2000`,
+    tables: ['Workouts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'fitness.sleep': {
+    sql: `SELECT Key AS key, SleepStart, SleepEnd, Quality, Notes FROM SleepLog WHERE TrashedAt IS NULL AND PersonID IS NULL ORDER BY SleepEnd DESC LIMIT 2000`,
+    tables: ['SleepLog'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Recipes, Groceries and Meals (redesign). A recipe's ingredients come as its lines of text.
+  'recipes.list': {
+    sql: `SELECT r.Key AS key, r.Name, r.Description, r.MealType, r.Servings, r.PrepMinutes, r.CookMinutes, r.Instructions, r.SourceURL,
+        (SELECT c.Key FROM Cuisines c WHERE c.ID = r.CuisineID) AS CuisineID, (SELECT c.Name FROM Cuisines c WHERE c.ID = r.CuisineID) AS CuisineName,
+        (SELECT group_concat(Name, char(10)) FROM (SELECT Name FROM RecipeIngredients i WHERE i.RecipeID = r.ID AND i.TrashedAt IS NULL ORDER BY i.SortOrder)) AS Ingredients,
+        (SELECT count(*) FROM RecipeIngredients i WHERE i.RecipeID = r.ID) AS IngredientRows,
+        (SELECT count(*) FROM FoodLog f WHERE f.RecipeID = r.ID AND f.TrashedAt IS NULL) AS Made,
+        (SELECT max(f.EatenAt) FROM FoodLog f WHERE f.RecipeID = r.ID AND f.TrashedAt IS NULL) AS LastMadeAt
+      FROM Recipes r WHERE r.TrashedAt IS NULL ORDER BY r.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['Recipes', 'RecipeIngredients', 'FoodLog', 'Cuisines'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'recipes.names': {
+    sql: 'SELECT Key AS key, Name AS name FROM Recipes WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Recipes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'recipes.plan': {
+    sql: `SELECT pm.Key AS key, r.Key AS RecipeID, r.Name AS RecipeName, pm.MealDate, pm.MealType, pm.Name, pm.Servings, pm.Notes,
+        (SELECT group_concat(Name, char(10)) FROM (SELECT Name FROM RecipeIngredients i WHERE i.RecipeID = r.ID AND i.TrashedAt IS NULL ORDER BY i.SortOrder)) AS Ingredients,
+        (SELECT count(*) FROM FoodLog f WHERE f.Key = pm.Key || '@ate' AND f.TrashedAt IS NULL) AS Eaten
+      FROM PlannedMeals pm LEFT JOIN Recipes r ON r.ID = pm.RecipeID AND r.TrashedAt IS NULL
+      WHERE pm.TrashedAt IS NULL ORDER BY pm.MealDate DESC, CASE pm.MealType WHEN 'Breakfast' THEN 1 WHEN 'Lunch' THEN 2 WHEN 'Dinner' THEN 3 ELSE 4 END LIMIT 500`,
+    tables: ['PlannedMeals', 'Recipes', 'RecipeIngredients', 'FoodLog'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'pantry.list': {
+    sql: `SELECT i.Key AS key, i.Name, i.Quantity, i.Unit, i.Aisle, i.IsChecked, i.SortOrder, i.CreatedAt,
+        f.Key AS FoodID, f.UPC, f.Description AS FoodFacts, f.ServingDescription AS Size
+      FROM ShoppingListItems i JOIN ShoppingLists l ON l.ID = i.ShoppingListID LEFT JOIN Foods f ON f.ID = i.FoodID AND f.TrashedAt IS NULL
+      WHERE i.TrashedAt IS NULL AND l.Key = 'shopping:list' ORDER BY i.IsChecked, i.Aisle IS NULL, i.Aisle COLLATE NOCASE, i.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['ShoppingListItems', 'ShoppingLists', 'Foods'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Restaurants (Food, Round 2): each restaurant with its cuisine and visits (Reviews about it),
+  // each visit with its restaurant, and each cuisine with its restaurants and recipes.
+  'restaurants.places': {
+    sql: `SELECT e.Key AS key, e.Name, e.AddressText, e.Phone, e.WebsiteURL, e.PlaceKey,
+        (SELECT c.Name FROM EstablishmentCuisines x JOIN Cuisines c ON c.ID = x.CuisineID WHERE x.EstablishmentID = e.ID AND x.TrashedAt IS NULL ORDER BY x.ID LIMIT 1) AS Cuisine,
+        (SELECT c.Key FROM EstablishmentCuisines x JOIN Cuisines c ON c.ID = x.CuisineID WHERE x.EstablishmentID = e.ID AND x.TrashedAt IS NULL ORDER BY x.ID LIMIT 1) AS CuisineKey,
+        (SELECT count(*) FROM Reviews v WHERE v.EntityType = 'Establishments' AND v.EntityKey = e.Key AND v.TrashedAt IS NULL) AS Visits,
+        (SELECT max(v.ReviewedAt) FROM Reviews v WHERE v.EntityType = 'Establishments' AND v.EntityKey = e.Key AND v.TrashedAt IS NULL) AS LastVisit,
+        (SELECT round(avg(v.Rating), 1) FROM Reviews v WHERE v.EntityType = 'Establishments' AND v.EntityKey = e.Key AND v.TrashedAt IS NULL) AS Stars,
+        (SELECT v.Title FROM Reviews v WHERE v.EntityType = 'Establishments' AND v.EntityKey = e.Key AND v.TrashedAt IS NULL AND v.Title IS NOT NULL ORDER BY v.ReviewedAt DESC LIMIT 1) AS LastHad
+      FROM Establishments e WHERE e.TrashedAt IS NULL AND e.EstablishmentType = 'Restaurant' ORDER BY e.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Establishments', 'EstablishmentCuisines', 'Cuisines', 'Reviews'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'restaurants.names': {
+    sql: `SELECT Key AS key, Name AS name FROM Establishments WHERE TrashedAt IS NULL AND EstablishmentType = 'Restaurant' ORDER BY Name COLLATE NOCASE`,
+    tables: ['Establishments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'restaurants.visits': {
+    sql: `SELECT v.Key AS key, v.EntityKey AS Restaurant, e.Name AS PlaceName, v.Rating, v.Title, v.Body, v.ReviewedAt,
+        (SELECT c.Name FROM EstablishmentCuisines x JOIN Cuisines c ON c.ID = x.CuisineID WHERE x.EstablishmentID = e.ID AND x.TrashedAt IS NULL ORDER BY x.ID LIMIT 1) AS Cuisine
+      FROM Reviews v JOIN Establishments e ON e.Key = v.EntityKey
+      WHERE v.TrashedAt IS NULL AND v.EntityType = 'Establishments' AND e.EstablishmentType = 'Restaurant' ORDER BY v.ReviewedAt DESC LIMIT 5000`,
+    tables: ['Reviews', 'Establishments', 'EstablishmentCuisines', 'Cuisines'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'restaurants.cuisines': {
+    sql: `SELECT c.Key AS key, c.Name AS name,
+        (SELECT count(*) FROM EstablishmentCuisines x JOIN Establishments e ON e.ID = x.EstablishmentID WHERE x.CuisineID = c.ID AND x.TrashedAt IS NULL AND e.TrashedAt IS NULL) AS Places,
+        (SELECT count(*) FROM Recipes r WHERE r.CuisineID = c.ID AND r.TrashedAt IS NULL) AS Recipes,
+        (SELECT group_concat(r.Name, ', ') FROM (SELECT r.Name FROM Recipes r WHERE r.CuisineID = c.ID AND r.TrashedAt IS NULL ORDER BY r.Name LIMIT 4) r) AS RecipeNames,
+        (SELECT count(*) FROM Reviews v JOIN Establishments e ON e.Key = v.EntityKey JOIN EstablishmentCuisines x ON x.EstablishmentID = e.ID AND x.CuisineID = c.ID AND x.TrashedAt IS NULL
+          WHERE v.EntityType = 'Establishments' AND v.TrashedAt IS NULL) AS Visits
+      FROM Cuisines c WHERE c.TrashedAt IS NULL ORDER BY c.Name COLLATE NOCASE`,
+    tables: ['Cuisines', 'EstablishmentCuisines', 'Establishments', 'Recipes', 'Reviews'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Goals (Planning, Round 2): each goal with how far along it is: its projects' tasks done (as
+  // goals.list counts them), or what it measures in other modules since it started: books
+  // finished, workouts and their miles, days written in the journal, courses completed, and
+  // restaurants visited for the first time.
+  'goals.records': {
+    sql: `WITH linked AS (
+        SELECT pg.GoalID AS gid, p.ID AS pid FROM ProjectGoals pg JOIN Projects p ON p.ID = pg.ProjectID AND p.TrashedAt IS NULL WHERE pg.GoalID IS NOT NULL
+      ), covered AS (
+        SELECT gid, pid FROM linked
+        UNION SELECT l.gid, o.ProjectID FROM linked l JOIN ProjectOptions o ON o.ParentID = l.pid JOIN Projects k ON k.ID = o.ProjectID AND k.TrashedAt IS NULL
+      ), counts AS (
+        SELECT c.gid, count(t.ID) AS total, coalesce(sum(t.Status IN ('Done', 'Dropped')), 0) AS done
+        FROM covered c JOIN Tasks t ON t.ProjectID = c.pid AND t.TrashedAt IS NULL AND t.ParentTaskID IS NULL GROUP BY c.gid
+      ), firsts AS (
+        SELECT v.EntityKey AS place, min(v.ReviewedAt) AS first FROM Reviews v WHERE v.EntityType = 'Establishments' AND v.TrashedAt IS NULL GROUP BY v.EntityKey
+      )
+      SELECT g.Key AS key, g.Name, g.Why, g.Area, g.DueAt, g.Status, g.MeasureType, g.TargetValue, g.StartDate, g.StartsAt, g.CompletedAt, g.CreatedAt,
+        coalesce(n.total, 0) AS Tasks, coalesce(n.done, 0) AS TasksDone,
+        (SELECT count(*) FROM linked l WHERE l.gid = g.ID) AS Projects,
+        CASE g.MeasureType
+          WHEN 'Tasks' THEN coalesce(n.done, 0)
+          WHEN 'Books' THEN (SELECT count(*) FROM PersonWorks pw JOIN Works w ON w.ID = pw.WorkID WHERE w.WorkType = 'Book' AND pw.PersonID IS NULL AND pw.TrashedAt IS NULL
+            AND pw.Status = 'Completed' AND pw.FinishedDate IS NOT NULL AND pw.FinishedDate >= substr(coalesce(g.StartDate, '0000'), 1, length(pw.FinishedDate)))
+          WHEN 'Workouts' THEN (SELECT count(*) FROM Workouts x WHERE x.PersonID IS NULL AND x.TrashedAt IS NULL AND x.StartedAt >= coalesce(g.StartsAt, 0))
+          WHEN 'Miles' THEN (SELECT round(coalesce(sum(x.DistanceMiles), 0), 1) FROM Workouts x WHERE x.PersonID IS NULL AND x.TrashedAt IS NULL AND x.StartedAt >= coalesce(g.StartsAt, 0))
+          WHEN 'Journal' THEN (SELECT count(DISTINCT j.EntryDate) FROM JournalEntries j WHERE j.TrashedAt IS NULL AND j.EntryDate >= coalesce(g.StartDate, '0000'))
+          WHEN 'Courses' THEN (SELECT count(*) FROM PersonCourses pc WHERE pc.PersonID IS NULL AND pc.TrashedAt IS NULL AND pc.Status = 'Completed'
+            AND coalesce(pc.CompletedDate, '9999') >= substr(coalesce(g.StartDate, '0000'), 1, length(coalesce(pc.CompletedDate, '9999'))))
+          WHEN 'Restaurants' THEN (SELECT count(*) FROM firsts f JOIN Establishments e ON e.Key = f.place AND e.TrashedAt IS NULL WHERE f.first >= coalesce(g.StartsAt, 0))
+        END AS Value
+      FROM Goals g LEFT JOIN counts n ON n.gid = g.ID
+      WHERE g.TrashedAt IS NULL
+      ORDER BY g.Status = 'Done', g.Status = 'Paused', g.DueAt IS NULL, g.DueAt, g.Name COLLATE NOCASE LIMIT 1000`,
+    tables: ['Goals', 'ProjectGoals', 'Projects', 'ProjectOptions', 'Tasks', 'PersonWorks', 'Works', 'Workouts', 'JournalEntries', 'PersonCourses', 'Reviews', 'Establishments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'goals.areas': {
+    sql: `SELECT DISTINCT Area AS key, Area AS name FROM Goals WHERE Area IS NOT NULL AND TrashedAt IS NULL ORDER BY Area COLLATE NOCASE`,
+    tables: ['Goals'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Rows a looked-up food needs (its brand, the brand's company, the food), by key, so a lookup
+  // makes only the ones that aren't there yet.
+  'food.known': {
+    sql: `SELECT Key AS key, Name AS name FROM Foods WHERE TrashedAt IS NULL
+      UNION ALL SELECT Key, Name FROM Brands WHERE TrashedAt IS NULL
+      UNION ALL SELECT Key, Name FROM Organizations WHERE TrashedAt IS NULL`,
+    tables: ['Foods', 'Brands', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'pantry.aisles': {
+    sql: `SELECT DISTINCT Aisle AS key, Aisle AS name FROM ShoppingListItems WHERE Aisle IS NOT NULL AND TrashedAt IS NULL ORDER BY Aisle COLLATE NOCASE`,
+    tables: ['ShoppingListItems'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'pantry.items': {
+    sql: `SELECT p.Key AS key, p.Name, p.Quantity, p.Unit, p.Location, p.PurchasedDate, p.ExpirationDate, p.LowStockThreshold,
+        f.Key AS FoodID, f.UPC, f.Description AS FoodFacts, f.ServingDescription AS Size
+      FROM PantryItems p LEFT JOIN Foods f ON f.ID = p.FoodID AND f.TrashedAt IS NULL
+      WHERE p.TrashedAt IS NULL ORDER BY p.ExpirationDate IS NULL, p.ExpirationDate, p.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['PantryItems', 'Foods'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'food.log': {
+    sql: `SELECT f.Key AS key, r.Key AS RecipeID, r.Name AS RecipeName, f.Name, f.MealType, f.EatenAt, f.Servings, f.Calories, f.Notes,
+        f.ProteinGrams, f.CarbGrams, f.FatGrams, f.FiberGrams, f.SugarGrams, f.SodiumMg
+      FROM FoodLog f LEFT JOIN Recipes r ON r.ID = f.RecipeID AND r.TrashedAt IS NULL
+      WHERE f.TrashedAt IS NULL AND f.PersonID IS NULL ORDER BY f.EatenAt DESC LIMIT 2000`,
+    tables: ['FoodLog', 'Recipes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Budget (Finances): transactions of the last 25 months, newest first, with their account and
+  // spending line; the plan's lines with what each spent by month; accounts with their balance.
+  'budget.tx': {
+    sql: `SELECT t.Key AS key, a.Key AS AccountID, a.Name AS AccountName, t.TransactionDate, t.Amount, t.PayeeName, l.Key AS BudgetLineID, l.Name AS LineName,
+        t.Status, t.IsTaxDeductible, t.ReceiptURL, t.Notes
+      FROM Transactions t JOIN Accounts a ON a.ID = t.AccountID LEFT JOIN BudgetLines l ON l.ID = t.BudgetLineID AND l.TrashedAt IS NULL
+      WHERE t.TrashedAt IS NULL AND a.TrashedAt IS NULL AND t.TransactionDate >= date('now', '-25 months')
+      ORDER BY t.TransactionDate DESC, t.ID DESC LIMIT 20000`,
+    tables: ['Transactions', 'Accounts', 'BudgetLines'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'budget.lines': {
+    sql: `SELECT l.Key AS key, l.Name, l.PlannedAmount, l.RollsOver, l.AlertPercent, l.SortOrder, l.CreatedAt, a.Key AS AccountID,
+        (SELECT json_group_object(m, s) FROM (SELECT substr(t.TransactionDate, 1, 7) AS m, round(sum(t.Amount), 2) AS s FROM Transactions t
+          WHERE t.BudgetLineID = l.ID AND t.TrashedAt IS NULL AND t.TransactionDate >= date('now', '-13 months') GROUP BY m)) AS Months
+      FROM BudgetLines l JOIN Budgets b ON b.ID = l.BudgetID LEFT JOIN Accounts a ON a.ID = l.AccountID AND a.TrashedAt IS NULL
+      WHERE l.TrashedAt IS NULL AND b.Key = 'budget:monthly' ORDER BY l.SortOrder IS NULL, l.SortOrder, l.Name COLLATE NOCASE`,
+    tables: ['BudgetLines', 'Budgets', 'Transactions', 'Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'budget.lineNames': {
+    sql: `SELECT l.Key AS key, l.Name AS name FROM BudgetLines l JOIN Budgets b ON b.ID = l.BudgetID WHERE l.TrashedAt IS NULL AND b.Key = 'budget:monthly' ORDER BY l.Name COLLATE NOCASE`,
+    tables: ['BudgetLines', 'Budgets'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'budget.accounts': {
+    sql: `SELECT a.Key AS key, a.Name, a.AccountType, a.LastFour, a.OpeningBalance, a.OpeningDate, a.CreditLimit, a.InterestRate, a.IsClosed, a.ClosedDate, a.Notes,
+        round(a.OpeningBalance + coalesce((SELECT sum(t.Amount) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL), 0), 2) AS Balance,
+        (SELECT count(*) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL) AS TxCount,
+        (SELECT max(t.TransactionDate) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL) AS LastDate
+      FROM Accounts a WHERE a.TrashedAt IS NULL ORDER BY a.IsClosed, a.Name COLLATE NOCASE`,
+    tables: ['Accounts', 'Transactions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'budget.accountNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM Accounts WHERE TrashedAt IS NULL AND NOT IsClosed ORDER BY Name COLLATE NOCASE',
+    tables: ['Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // A bank file's import: every transaction's key (in the Trash too, which an import brings back),
+  // and the payee and line of each sorted one, so a payee sorted once is sorted the same way again.
+  'budget.known': {
+    sql: `SELECT t.Key AS key, t.PayeeName AS payee, l.Key AS line, t.TrashedAt IS NOT NULL AS trashed, t.TransactionDate AS date
+      FROM Transactions t LEFT JOIN BudgetLines l ON l.ID = t.BudgetLineID AND l.TrashedAt IS NULL ORDER BY t.TransactionDate`,
+    tables: ['Transactions', 'BudgetLines'],
+    bind: () => [],
+    shape: 'rows',
+  },  // Insurance (Round 2): each policy with its provider and what it covers (people, pets, assets:
+  // keys for the form, names for the card), and the visits billed to it.
+  'insurance.policies': {
+    sql: `SELECT p.Key AS key, o.Key AS ProviderOrganizationID, o.Name AS Provider, o.WebsiteURL AS ProviderSite, p.PolicyType, p.Name, p.LastFour, p.Status, p.Premium, p.PremiumFrequency,
+        p.Deductible, p.OutOfPocketMax, p.CoverageAmount, p.StartDate, p.RenewalDate, p.EndDate, p.DocumentURL, p.Notes,
+        (SELECT json_group_array(pe.Key) FROM InsuredPeople i JOIN People pe ON pe.ID = i.PersonID WHERE i.PolicyID = p.ID AND i.TrashedAt IS NULL) AS People_,
+        (SELECT group_concat(pe.Name, ', ') FROM InsuredPeople i JOIN People pe ON pe.ID = i.PersonID WHERE i.PolicyID = p.ID AND i.TrashedAt IS NULL) AS PeopleNames,
+        (SELECT json_group_array(x.Key) FROM InsuredPets i JOIN Pets x ON x.ID = i.PetID WHERE i.PolicyID = p.ID AND i.TrashedAt IS NULL) AS Pets_,
+        (SELECT group_concat(x.Name, ', ') FROM InsuredPets i JOIN Pets x ON x.ID = i.PetID WHERE i.PolicyID = p.ID AND i.TrashedAt IS NULL) AS PetNames,
+        (SELECT json_group_array(x.Key) FROM InsuredAssets i JOIN Assets x ON x.ID = i.AssetID WHERE i.PolicyID = p.ID AND i.TrashedAt IS NULL) AS Assets_,
+        (SELECT group_concat(x.Name, ', ') FROM InsuredAssets i JOIN Assets x ON x.ID = i.AssetID WHERE i.PolicyID = p.ID AND i.TrashedAt IS NULL) AS AssetNames,
+        (SELECT count(*) FROM Appointments a WHERE a.InsurancePolicyID = p.ID AND a.TrashedAt IS NULL) AS Visits
+      FROM InsurancePolicies p JOIN Organizations o ON o.ID = p.ProviderOrganizationID
+      WHERE p.TrashedAt IS NULL ORDER BY p.Status IN ('Lapsed', 'Cancelled'), p.RenewalDate IS NULL, p.RenewalDate, p.PolicyType`, // (its API's spelling)
+    tables: ['InsurancePolicies', 'Organizations', 'InsuredPeople', 'People', 'InsuredPets', 'Pets', 'InsuredAssets', 'Assets', 'Appointments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // What a policy can cover: your assets, and vehicles and homes you own that aren't assets yet
+  // (their asset's key-to-be; picking one makes it: src and srcKey say from what).
+  'insurance.assetPicks': {
+    sql: `SELECT * FROM (
+        SELECT a.Key AS key, a.Name AS name, NULL AS src, NULL AS srcKey, a.AssetType AS type FROM Assets a WHERE a.TrashedAt IS NULL AND NOT a.IsSold
+        UNION ALL SELECT 'asset:' || v.Key, coalesce(v.Nickname, trim(coalesce(v.ModelYear || ' ', '') || coalesce(mk.Name || ' ', '') || coalesce(md.Name, ''))), 'Vehicles', v.Key, 'Vehicle'
+          FROM Vehicles v LEFT JOIN VehicleModels md ON md.ID = v.VehicleModelID LEFT JOIN VehicleMakes mk ON mk.ID = md.VehicleMakeID
+          WHERE v.TrashedAt IS NULL AND v.AssetID IS NULL AND v.Status IN ('Active', 'Stored')
+        UNION ALL SELECT 'asset:' || h.Key, h.Name, 'Homes', h.Key, 'Real Estate' FROM Homes h
+          WHERE h.TrashedAt IS NULL AND h.AssetID IS NULL AND h.MoveOutDate IS NULL AND coalesce(h.Ownership, 'Own') = 'Own'
+      ) ORDER BY name COLLATE NOCASE`,
+    tables: ['Assets', 'Vehicles', 'VehicleModels', 'VehicleMakes', 'Homes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // The people a policy can cover: family in Contacts, and anyone a policy already covers.
+  'insurance.people': {
+    sql: `SELECT p.Key AS key, p.Name AS name FROM People p WHERE p.TrashedAt IS NULL AND (
+        EXISTS (SELECT 1 FROM Contacts c WHERE c.PersonID = p.ID AND c.Relationship = 'Family' AND c.TrashedAt IS NULL)
+        OR EXISTS (SELECT 1 FROM InsuredPeople i WHERE i.PersonID = p.ID AND i.TrashedAt IS NULL))
+      ORDER BY p.Name COLLATE NOCASE`,
+    tables: ['People', 'Contacts', 'InsuredPeople'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Health, dental and vision policies, for a visit's Insurance.
+  'insurance.healthNames': {
+    sql: `SELECT p.Key AS key, coalesce(p.Name, o.Name || ' (' || p.PolicyType || ')') AS name FROM InsurancePolicies p JOIN Organizations o ON o.ID = p.ProviderOrganizationID
+      WHERE p.TrashedAt IS NULL AND p.PolicyType IN ('Health', 'Dental', 'Vision', 'Pet') AND p.Status IN ('Active', 'Pending') ORDER BY name COLLATE NOCASE`,
+    tables: ['InsurancePolicies', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // What should have a policy, and the policies it has: vehicles on the road (auto), homes you
+  // own (homeowners) or rent (renters), and pets (pet insurance, which is a choice, not a gap).
+  'insurance.things': {
+    sql: `SELECT * FROM (
+        SELECT 'vehicle' AS kind, v.Key AS key, coalesce(v.Nickname, trim(coalesce(v.ModelYear || ' ', '') || coalesce(mk.Name || ' ', '') || coalesce(md.Name, ''))) AS name,
+          coalesce((SELECT s.Key FROM Assets s WHERE s.ID = v.AssetID), 'asset:' || v.Key) AS asset,
+          (SELECT group_concat(coalesce(p.Name, o.Name), ', ') FROM InsuredAssets i JOIN InsurancePolicies p ON p.ID = i.PolicyID JOIN Organizations o ON o.ID = p.ProviderOrganizationID
+            WHERE i.AssetID = v.AssetID AND i.TrashedAt IS NULL AND p.TrashedAt IS NULL AND p.Status IN ('Active', 'Pending')) AS policies
+          FROM Vehicles v LEFT JOIN VehicleModels md ON md.ID = v.VehicleModelID LEFT JOIN VehicleMakes mk ON mk.ID = md.VehicleMakeID
+          WHERE v.TrashedAt IS NULL AND v.Status = 'Active'
+        UNION ALL SELECT CASE WHEN coalesce(h.Ownership, 'Own') = 'Rent' THEN 'rental' ELSE 'home' END, h.Key, h.Name,
+          CASE WHEN coalesce(h.Ownership, 'Own') = 'Rent' THEN NULL ELSE coalesce((SELECT s.Key FROM Assets s WHERE s.ID = h.AssetID), 'asset:' || h.Key) END,
+          CASE WHEN coalesce(h.Ownership, 'Own') = 'Rent' THEN
+            (SELECT group_concat(coalesce(p.Name, o.Name), ', ') FROM InsurancePolicies p JOIN Organizations o ON o.ID = p.ProviderOrganizationID
+              WHERE p.TrashedAt IS NULL AND p.PolicyType = 'Renters' AND p.Status IN ('Active', 'Pending'))
+          ELSE (SELECT group_concat(coalesce(p.Name, o.Name), ', ') FROM InsuredAssets i JOIN InsurancePolicies p ON p.ID = i.PolicyID JOIN Organizations o ON o.ID = p.ProviderOrganizationID
+            WHERE i.AssetID = h.AssetID AND i.TrashedAt IS NULL AND p.TrashedAt IS NULL AND p.Status IN ('Active', 'Pending')) END
+          FROM Homes h WHERE h.TrashedAt IS NULL AND h.MoveOutDate IS NULL AND coalesce(h.Ownership, 'Own') IN ('Own', 'Rent')
+        UNION ALL SELECT 'pet', x.Key, x.Name, NULL,
+          (SELECT group_concat(coalesce(p.Name, o.Name), ', ') FROM InsuredPets i JOIN InsurancePolicies p ON p.ID = i.PolicyID JOIN Organizations o ON o.ID = p.ProviderOrganizationID
+            WHERE i.PetID = x.ID AND i.TrashedAt IS NULL AND p.TrashedAt IS NULL AND p.Status IN ('Active', 'Pending'))
+          FROM Pets x WHERE x.TrashedAt IS NULL AND x.DeathDate IS NULL
+      ) ORDER BY policies IS NOT NULL, kind, name COLLATE NOCASE`,
+    tables: ['Vehicles', 'VehicleModels', 'VehicleMakes', 'Homes', 'Pets', 'InsuredAssets', 'InsuredPets', 'InsurancePolicies', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Investments and Net worth (Round 2): holdings with their account; statement balances with
+  // the one before; assets with their newest value and their loan; savings goals with their
+  // account's balance.
+  'worth.holdings': {
+    sql: `SELECT i.Key AS key, a.Key AS AccountID, a.Name AS AccountName, i.InvestmentType, i.Symbol, i.Name, i.Quantity, i.CostBasis, i.CurrentPrice, i.PriceAsOf, i.CurrencyCode,
+        CASE WHEN i.CurrentPrice IS NOT NULL THEN round(i.Quantity * i.CurrentPrice, 2) END AS Value
+      FROM Investments i JOIN Accounts a ON a.ID = i.AccountID WHERE i.TrashedAt IS NULL AND a.TrashedAt IS NULL AND i.Quantity > 0
+      ORDER BY a.Name COLLATE NOCASE, coalesce(i.Quantity * i.CurrentPrice, i.CostBasis, 0) DESC`,
+    tables: ['Investments', 'Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'worth.balances': {
+    sql: `SELECT b.Key AS key, a.Key AS AccountID, a.Name AS AccountName, a.AccountType, b.BalanceDate, b.Balance, b.Source,
+        (SELECT p.Balance FROM AccountBalances p WHERE p.AccountID = b.AccountID AND p.TrashedAt IS NULL AND p.BalanceDate < b.BalanceDate ORDER BY p.BalanceDate DESC LIMIT 1) AS Before
+      FROM AccountBalances b JOIN Accounts a ON a.ID = b.AccountID WHERE b.TrashedAt IS NULL AND a.TrashedAt IS NULL
+      ORDER BY b.BalanceDate DESC, a.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['AccountBalances', 'Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'worth.assets': {
+    sql: `SELECT s.Key AS key, s.Name, s.AssetType, s.Identifier, l.Key AS LoanAccountID, l.Name AS LoanName, s.PurchaseDate, s.PurchasePrice, s.IsSold, s.SoldDate, s.SalePrice, s.Notes,
+        v.Value AS Value_, v.ValuationDate AS ValueDate, v.Source AS ValueSource,
+        CASE WHEN l.ID IS NOT NULL THEN round(l.OpeningBalance + coalesce((SELECT sum(t.Amount) FROM Transactions t WHERE t.AccountID = l.ID AND t.TrashedAt IS NULL), 0), 2) END AS LoanBalance,
+        (SELECT json_group_array(json_object('d', x.ValuationDate, 'v', x.Value)) FROM (SELECT ValuationDate, Value FROM AssetValuations WHERE AssetID = s.ID AND TrashedAt IS NULL ORDER BY ValuationDate) x) AS History,
+        (SELECT group_concat(coalesce(p.Name, o.Name), ', ') FROM InsuredAssets i JOIN InsurancePolicies p ON p.ID = i.PolicyID JOIN Organizations o ON o.ID = p.ProviderOrganizationID
+          WHERE i.AssetID = s.ID AND i.TrashedAt IS NULL AND p.TrashedAt IS NULL AND p.Status IN ('Active', 'Pending')) AS InsuredBy
+      FROM Assets s LEFT JOIN Accounts l ON l.ID = s.LoanAccountID AND l.TrashedAt IS NULL
+      LEFT JOIN AssetValuations v ON v.ID = (SELECT ID FROM AssetValuations WHERE AssetID = s.ID AND TrashedAt IS NULL ORDER BY ValuationDate DESC, ID DESC LIMIT 1)
+      WHERE s.TrashedAt IS NULL ORDER BY s.IsSold, coalesce(v.Value, s.PurchasePrice, 0) DESC`,
+    tables: ['Assets', 'AssetValuations', 'Accounts', 'Transactions', 'InsuredAssets', 'InsurancePolicies', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Things in other modules that are worth something and aren't assets yet: vehicles on the
+  // road, homes you own, and belongings with a price or a value.
+  'worth.unlinked': {
+    sql: `SELECT * FROM (
+        SELECT 'Vehicles' AS src, v.Key AS key, coalesce(v.Nickname, trim(coalesce(v.ModelYear || ' ', '') || coalesce(mk.Name || ' ', '') || coalesce(md.Name, ''))) AS name, 'Vehicle' AS type,
+          v.PurchaseDate AS bought, NULL AS price, NULL AS value, v.VIN AS identifier
+          FROM Vehicles v LEFT JOIN VehicleModels md ON md.ID = v.VehicleModelID LEFT JOIN VehicleMakes mk ON mk.ID = md.VehicleMakeID
+          WHERE v.TrashedAt IS NULL AND v.AssetID IS NULL AND v.Status IN ('Active', 'Stored')
+        UNION ALL SELECT 'Homes', h.Key, h.Name, 'Real Estate', h.MoveInDate, NULL, NULL, NULL FROM Homes h
+          WHERE h.TrashedAt IS NULL AND h.AssetID IS NULL AND h.MoveOutDate IS NULL AND coalesce(h.Ownership, 'Own') = 'Own'
+        UNION ALL SELECT 'Belongings', b.Key, b.Name, CASE b.Category WHEN 'Electronics' THEN 'Electronics' WHEN 'Jewelry' THEN 'Jewelry' WHEN 'Furniture' THEN 'Furniture' ELSE 'Other' END,
+          b.PurchaseDate, b.PurchasePrice, b.EstimatedValue, b.SerialNumber FROM Belongings b
+          WHERE b.TrashedAt IS NULL AND b.AssetID IS NULL AND coalesce(b.EstimatedValue, b.PurchasePrice) >= 100
+      ) ORDER BY src, name COLLATE NOCASE`,
+    tables: ['Vehicles', 'VehicleModels', 'VehicleMakes', 'Homes', 'Belongings'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'worth.goals': {
+    sql: `SELECT g.Key AS key, g.Name, a.Key AS AccountID, a.Name AS AccountName, g.TargetAmount, g.CurrencyCode, g.TargetDate, g.StartingAmount, g.Status, g.Notes,
+        CASE WHEN a.ID IS NOT NULL THEN round(a.OpeningBalance + coalesce((SELECT sum(t.Amount) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL), 0), 2) END AS AccountBalance,
+        (SELECT b.Balance FROM AccountBalances b WHERE b.AccountID = a.ID AND b.TrashedAt IS NULL ORDER BY b.BalanceDate DESC LIMIT 1) AS StatementBalance,
+        (SELECT b.BalanceDate FROM AccountBalances b WHERE b.AccountID = a.ID AND b.TrashedAt IS NULL ORDER BY b.BalanceDate DESC LIMIT 1) AS StatementDate,
+        (SELECT max(t.TransactionDate) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL) AS LastDate
+      FROM SavingsGoals g LEFT JOIN Accounts a ON a.ID = g.AccountID AND a.TrashedAt IS NULL
+      WHERE g.TrashedAt IS NULL ORDER BY g.Status <> 'Active', g.TargetDate IS NULL, g.TargetDate, g.Name COLLATE NOCASE`,
+    tables: ['SavingsGoals', 'Accounts', 'Transactions', 'AccountBalances'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Every open account with what it holds, for net worth: its balance worked out from
+  // transactions, its newest statement balance, and its holdings' value.
+  'worth.accounts': {
+    sql: `SELECT a.Key AS key, a.Name AS name, a.AccountType AS type, a.CreditLimit AS creditLimit, a.InterestRate AS rate,
+        round(a.OpeningBalance + coalesce((SELECT sum(t.Amount) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL), 0), 2) AS computed,
+        (SELECT max(t.TransactionDate) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL) AS lastTx,
+        (SELECT count(*) FROM Transactions t WHERE t.AccountID = a.ID AND t.TrashedAt IS NULL) AS txCount,
+        (SELECT json_group_array(json_object('d', b.BalanceDate, 'v', b.Balance)) FROM (SELECT BalanceDate, Balance FROM AccountBalances WHERE AccountID = a.ID AND TrashedAt IS NULL ORDER BY BalanceDate) b) AS statements,
+        (SELECT round(sum(i.Quantity * coalesce(i.CurrentPrice, i.CostBasis / nullif(i.Quantity, 0), 0)), 2) FROM Investments i WHERE i.AccountID = a.ID AND i.TrashedAt IS NULL) AS holdings,
+        (SELECT max(i.PriceAsOf) FROM Investments i WHERE i.AccountID = a.ID AND i.TrashedAt IS NULL) AS pricedAt
+      FROM Accounts a WHERE a.TrashedAt IS NULL AND NOT a.IsClosed ORDER BY a.Name COLLATE NOCASE`,
+    tables: ['Accounts', 'Transactions', 'AccountBalances', 'Investments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'worth.loanNames': {
+    sql: `SELECT Key AS key, Name AS name FROM Accounts WHERE TrashedAt IS NULL AND NOT IsClosed AND AccountType IN ('Loan', 'Mortgage', 'Credit Card', 'Other') ORDER BY Name COLLATE NOCASE`,
+    tables: ['Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
+  // Taxes (Finances): each year's documents and returns, and the transactions marked deductible.
+  'taxes.docs': {
+    sql: `SELECT d.Key AS key, d.TaxYear, d.DocumentType, o.Key AS IssuerOrganizationID, o.Name AS IssuerName, d.Amount, d.ReceivedDate, d.FileURL, r.Key AS TaxReturnID
+      FROM TaxDocuments d LEFT JOIN Organizations o ON o.ID = d.IssuerOrganizationID LEFT JOIN TaxReturns r ON r.ID = d.TaxReturnID AND r.TrashedAt IS NULL
+      WHERE d.TrashedAt IS NULL AND d.PersonID IS NULL ORDER BY d.TaxYear DESC, d.ReceivedDate IS NOT NULL, d.DocumentType, o.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['TaxDocuments', 'Organizations', 'TaxReturns'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'taxes.returns': {
+    sql: `SELECT r.Key AS key, r.TaxYear, r.Jurisdiction, r.FilingStatus, r.Status, r.FiledDate, r.RefundOrAmountOwed, r.FileURL,
+        (SELECT count(*) FROM TaxDocuments d WHERE d.TaxYear = r.TaxYear AND d.TrashedAt IS NULL AND d.PersonID IS NULL) AS Docs,
+        (SELECT count(*) FROM TaxDocuments d WHERE d.TaxYear = r.TaxYear AND d.TrashedAt IS NULL AND d.PersonID IS NULL AND d.ReceivedDate IS NOT NULL) AS DocsIn
+      FROM TaxReturns r WHERE r.TrashedAt IS NULL AND r.PersonID IS NULL ORDER BY r.TaxYear DESC, CASE r.Jurisdiction WHEN 'Federal' THEN 1 WHEN 'State' THEN 2 ELSE 3 END LIMIT 500`,
+    tables: ['TaxReturns', 'TaxDocuments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'taxes.returnNames': {
+    sql: `SELECT Key AS key, TaxYear || ' ' || Jurisdiction AS name FROM TaxReturns WHERE TrashedAt IS NULL AND PersonID IS NULL ORDER BY TaxYear DESC, Jurisdiction`,
+    tables: ['TaxReturns'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'taxes.deductions': {
+    sql: `SELECT t.Key AS key, a.Key AS AccountID, a.Name AS AccountName, t.TransactionDate, t.Amount, t.PayeeName, l.Key AS BudgetLineID, l.Name AS LineName,
+        t.Status, t.IsTaxDeductible, t.ReceiptURL, t.Notes
+      FROM Transactions t JOIN Accounts a ON a.ID = t.AccountID LEFT JOIN BudgetLines l ON l.ID = t.BudgetLineID AND l.TrashedAt IS NULL
+      WHERE t.TrashedAt IS NULL AND t.IsTaxDeductible ORDER BY t.TransactionDate DESC, t.ID DESC LIMIT 5000`,
+    tables: ['Transactions', 'Accounts', 'BudgetLines'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Devices (Technology): each device with its model, maker and kind, when its updates end, and
+  // the release feed linked to it (RecordLinks) with that feed's newest release.
+  'devices.items': {
+    sql: `SELECT i.Key AS key, i.Name, i.SerialNumber, i.Status, i.PurchaseDate, i.PurchasePrice, v.Key AS VendorOrganizationID, v.Name AS VendorName, i.WarrantyEndDate, i.Notes,
+        m.Key AS HardwareModelID, m.Name AS Model, o.Name AS Maker, c.Name AS Kind, m.EndOfSupportDate AS UpdatesEnd,
+        f.Key AS Updates, f.Name AS FeedName,
+        (SELECT p.Name FROM Posts p WHERE p.FeedID = f.ID AND p.TrashedAt IS NULL ORDER BY p.PublishedAt DESC, p.ID DESC LIMIT 1) AS Release,
+        (SELECT p.PublishedAt FROM Posts p WHERE p.FeedID = f.ID AND p.TrashedAt IS NULL ORDER BY p.PublishedAt DESC, p.ID DESC LIMIT 1) AS ReleaseAt
+      FROM HardwareItems i JOIN HardwareModels m ON m.ID = i.HardwareModelID JOIN Organizations o ON o.ID = m.ManufacturerOrganizationID
+      LEFT JOIN HardwareCategories c ON c.ID = m.HardwareCategoryID LEFT JOIN Organizations v ON v.ID = i.VendorOrganizationID
+      LEFT JOIN Feeds f ON f.TrashedAt IS NULL AND f.Key = (SELECT l.ToEntityKey FROM RecordLinks l WHERE l.FromEntityType = 'HardwareItems' AND l.FromEntityKey = i.Key
+        AND l.ToEntityType = 'Feeds' AND l.TrashedAt IS NULL ORDER BY l.CreatedAt DESC LIMIT 1)
+      WHERE i.TrashedAt IS NULL ORDER BY coalesce(i.Name, o.Name || ' ' || m.Name) COLLATE NOCASE LIMIT 2000`,
+    tables: ['HardwareItems', 'HardwareModels', 'Organizations', 'HardwareCategories', 'Feeds', 'Posts', 'RecordLinks'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'devices.models': {
+    sql: `SELECT m.Key AS key, m.Name AS name, o.Name AS maker, c.Name AS kind, m.EndOfSupportDate AS updatesEnd FROM HardwareModels m JOIN Organizations o ON o.ID = m.ManufacturerOrganizationID
+      LEFT JOIN HardwareCategories c ON c.ID = m.HardwareCategoryID WHERE m.TrashedAt IS NULL ORDER BY m.Name COLLATE NOCASE`,
+    tables: ['HardwareModels', 'Organizations', 'HardwareCategories'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'devices.feeds': {
+    sql: `SELECT Key AS key, Name AS name FROM Feeds WHERE TrashedAt IS NULL AND SourceKind = 'Releases' ORDER BY Name COLLATE NOCASE`,
+    tables: ['Feeds'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'devices.accounts': {
+    sql: `SELECT a.Key AS key, o.Key AS OrganizationID, o.Name AS OrgName, o.WebsiteURL AS website, a.Username, a.LoginEmail, a.MFAEnabled, a.MFAMethod, a.PasswordManagerEntry,
+        a.RecoveryEmail, a.LastPasswordChangeDate, a.Status, a.Notes
+      FROM OnlineAccounts a JOIN Organizations o ON o.ID = a.OrganizationID WHERE a.TrashedAt IS NULL ORDER BY a.Status, a.MFAEnabled, o.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['OnlineAccounts', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Websites (Technology): the sites you run with their domain's renewal, and the domains.
+  'websites.sites': {
+    sql: `SELECT w.Key AS key, w.Name, w.URL, d.Key AS DomainID, d.Name AS DomainName, d.ExpirationDate AS DomainEnds, d.IsAutoRenew AS DomainAuto, w.Status, w.LaunchedDate, w.Notes
+      FROM Websites w LEFT JOIN Domains d ON d.ID = w.DomainID AND d.TrashedAt IS NULL WHERE w.TrashedAt IS NULL
+      ORDER BY CASE w.Status WHEN 'Live' THEN 0 WHEN 'In Development' THEN 1 WHEN 'Paused' THEN 2 WHEN 'Planned' THEN 3 ELSE 4 END, w.Name COLLATE NOCASE LIMIT 500`,
+    tables: ['Websites', 'Domains'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'websites.domains': {
+    sql: `SELECT d.Key AS key, d.Name, r.Key AS RegistrarOrganizationID, r.Name AS RegistrarName, n.Key AS DNSProviderOrganizationID, n.Name AS DNSName,
+        d.RegisteredDate, d.ExpirationDate, d.IsAutoRenew, d.Notes, (SELECT count(*) FROM Websites w WHERE w.DomainID = d.ID AND w.TrashedAt IS NULL) AS Sites
+      FROM Domains d LEFT JOIN Organizations r ON r.ID = d.RegistrarOrganizationID LEFT JOIN Organizations n ON n.ID = d.DNSProviderOrganizationID
+      WHERE d.TrashedAt IS NULL ORDER BY d.ExpirationDate IS NULL, d.ExpirationDate, d.Name LIMIT 1000`,
+    tables: ['Domains', 'Organizations', 'Websites'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'websites.domainNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM Domains WHERE TrashedAt IS NULL ORDER BY Name',
+    tables: ['Domains'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Gifts (Personal): ideas for people, the occasions coming up, and gifts given and received.
+  // Books and Games (Entertainment): you and each book or game, with its title, authors, copy
+  // and release date. PersonID empty means you.
+  'books.list': {
+    sql: `SELECT pw.Key AS key, w.Key AS WorkID, w.Name AS Title, w.ReleaseYear AS Year, w.WebsiteURL AS Link,
+        (SELECT group_concat(CreditedAs, ', ') FROM (SELECT c.CreditedAs FROM WorkCredits c WHERE c.WorkID = w.ID AND c.CreditRole = 'Author' AND c.TrashedAt IS NULL ORDER BY c.BillingOrder, c.ID)) AS Author,
+        e.Format, e.PageCount AS Pages, pw.Status, pw.Rating, pw.ProgressValue, pw.StartedDate, pw.FinishedDate, pw.TimesCompleted, pw.Review, pw.UpdatedAt
+      FROM PersonWorks pw JOIN Works w ON w.ID = pw.WorkID LEFT JOIN BookEditions e ON e.Key = w.Key || '>copy' AND e.TrashedAt IS NULL
+      WHERE w.WorkType = 'Book' AND pw.PersonID IS NULL AND pw.TrashedAt IS NULL
+      ORDER BY coalesce(pw.FinishedDate, '') DESC, pw.UpdatedAt DESC LIMIT 5000`,
+    tables: ['PersonWorks', 'Works', 'WorkCredits', 'BookEditions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Music (December 16): artists you follow (Interests keyed artist:), and albums you want to
+  // hear or have heard, with their artists' credits.
+  'music.artists': {
+    sql: `SELECT Key AS key, Name, Keywords, IsFollowing, CreatedAt FROM Interests
+      WHERE Key LIKE 'artist:%' AND TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['Interests'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'music.albums': {
+    sql: `SELECT pw.Key AS key, w.Key AS WorkID, w.Name AS Title, w.ReleaseDate AS Release, w.WebsiteURL AS Link,
+        (SELECT group_concat(CreditedAs, ', ') FROM (SELECT c.CreditedAs FROM WorkCredits c WHERE c.WorkID = w.ID AND c.CreditRole = 'Primary Artist' AND c.TrashedAt IS NULL ORDER BY c.BillingOrder, c.ID)) AS Artist,
+        pw.Status, pw.Rating, pw.StartedDate, pw.FinishedDate, pw.TimesCompleted, pw.Review, pw.UpdatedAt
+      FROM PersonWorks pw JOIN Works w ON w.ID = pw.WorkID
+      WHERE w.WorkType = 'Album' AND pw.PersonID IS NULL AND pw.TrashedAt IS NULL
+      ORDER BY coalesce(pw.FinishedDate, '') DESC, pw.UpdatedAt DESC LIMIT 5000`,
+    tables: ['PersonWorks', 'Works', 'WorkCredits'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'games.list': {
+    sql: `SELECT pw.Key AS key, w.Key AS WorkID, w.Name AS Title, w.ReleaseDate AS Release, pw.Platform, pw.Status, pw.Rating, pw.ProgressValue,
+        pw.StartedDate, pw.FinishedDate, pw.TimesCompleted, pw.Review, pw.UpdatedAt
+      FROM PersonWorks pw JOIN Works w ON w.ID = pw.WorkID
+      WHERE w.WorkType = 'Video Game' AND pw.PersonID IS NULL AND pw.TrashedAt IS NULL
+      ORDER BY coalesce(pw.FinishedDate, '') DESC, pw.UpdatedAt DESC LIMIT 5000`,
+    tables: ['PersonWorks', 'Works'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'games.platforms': {
+    sql: `SELECT DISTINCT Platform AS key, Platform AS name FROM PersonWorks WHERE Platform IS NOT NULL AND TrashedAt IS NULL ORDER BY Platform COLLATE NOCASE LIMIT 200`,
+    tables: ['PersonWorks'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'gifts.ideas': {
+    sql: `SELECT i.Key AS key, p.Key AS ForPersonID, p.Name AS PersonName, i.Name, i.URL, i.EstimatedPrice, i.Priority, i.Status, i.Notes, i.CreatedAt
+      FROM GiftIdeas i LEFT JOIN People p ON p.ID = i.ForPersonID WHERE i.TrashedAt IS NULL
+      ORDER BY CASE i.Status WHEN 'Purchased' THEN 0 WHEN 'Idea' THEN 1 ELSE 2 END, CASE i.Priority WHEN 'High' THEN 0 WHEN 'Medium' THEN 1 ELSE 2 END, p.Name COLLATE NOCASE, i.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['GiftIdeas', 'People'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'gifts.occasions': {
+    sql: `SELECT o.Key AS key, p.Key AS PersonID, p.Name AS PersonName, o.Name, o.OccasionType, o.OccasionDate, o.MonthDay, o.RemindDaysBefore,
+        (SELECT count(*) FROM GiftIdeas i WHERE i.ForPersonID = o.PersonID AND i.TrashedAt IS NULL AND i.Status IN ('Idea', 'Purchased')) AS Ideas,
+        (SELECT count(*) FROM GiftIdeas i WHERE i.ForPersonID = o.PersonID AND i.TrashedAt IS NULL AND i.Status = 'Purchased') AS Bought
+      FROM Occasions o LEFT JOIN People p ON p.ID = o.PersonID WHERE o.TrashedAt IS NULL ORDER BY o.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['Occasions', 'People', 'GiftIdeas'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'gifts.given': {
+    sql: `SELECT g.Key AS key, g.Direction, p.Key AS PersonID, p.Name AS PersonName, o.Key AS OccasionID, o.Name AS OccasionName, gi.Key AS GiftIdeaID,
+        g.Description, g.GiftDate, g.Cost, g.ThankYouSentAt
+      FROM Gifts g LEFT JOIN People p ON p.ID = g.PersonID LEFT JOIN Occasions o ON o.ID = g.OccasionID AND o.TrashedAt IS NULL LEFT JOIN GiftIdeas gi ON gi.ID = g.GiftIdeaID
+      WHERE g.TrashedAt IS NULL ORDER BY g.GiftDate IS NULL, g.GiftDate DESC, g.ID DESC LIMIT 2000`,
+    tables: ['Gifts', 'People', 'Occasions', 'GiftIdeas'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Trips and Flights (December 16). A trip's bookings count its flights too (a flight is a
+  // Reservation of type Flight with its legs); what's booked adds up their costs.
+  'travel.trips': {
+    sql: `SELECT t.Key AS key, t.Name, t.Description, t.Purpose, t.Status, t.StartDate, t.EndDate, t.EstimatedCost, t.Notes, t.CreatedAt,
+        (SELECT count(*) FROM Reservations r WHERE r.TripID = t.ID AND r.TrashedAt IS NULL AND r.ReservationType <> 'Flight') AS Bookings,
+        (SELECT count(*) FROM FlightSegments f JOIN Reservations r ON r.ID = f.ReservationID WHERE r.TripID = t.ID AND f.TrashedAt IS NULL AND r.TrashedAt IS NULL) AS Flights,
+        (SELECT sum(r.Cost) FROM Reservations r WHERE r.TripID = t.ID AND r.TrashedAt IS NULL AND r.Status <> 'Cancelled' -- (its API's spelling)
+          AND (r.ReservationType <> 'Flight' OR EXISTS (SELECT 1 FROM FlightSegments f WHERE f.ReservationID = r.ID AND f.TrashedAt IS NULL))) AS Booked,
+        (SELECT count(*) FROM ItineraryItems i WHERE i.TripID = t.ID AND i.TrashedAt IS NULL) AS Plans,
+        (SELECT count(*) FROM PackingItems k WHERE k.TripID = t.ID AND k.TrashedAt IS NULL) AS Packing,
+        (SELECT count(*) FROM PackingItems k WHERE k.TripID = t.ID AND k.TrashedAt IS NULL AND k.IsPacked = 1) AS Packed,
+        -- The countries the trip flies to (outside the United States), for their travel advisories.
+        (SELECT group_concat(DISTINCT a.CountryCode) FROM FlightSegments f JOIN Reservations r ON r.ID = f.ReservationID JOIN Airports a ON a.ID = f.ArrivalAirportID
+          WHERE r.TripID = t.ID AND f.TrashedAt IS NULL AND r.TrashedAt IS NULL AND a.CountryCode IS NOT NULL AND a.CountryCode <> 'US') AS Countries
+      FROM Trips t WHERE t.TrashedAt IS NULL ORDER BY t.StartDate IS NULL, t.StartDate, t.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['Trips', 'Reservations', 'FlightSegments', 'ItineraryItems', 'PackingItems'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Trips to pick, the coming ones first.
+  'travel.tripNames': {
+    sql: `SELECT Key AS key, Name AS name, StartDate AS start, EndDate AS end, Status AS status FROM Trips WHERE TrashedAt IS NULL
+      ORDER BY Status IN ('Completed', 'Cancelled'), coalesce(EndDate, StartDate, '9999') < date('now'), StartDate IS NULL, StartDate, Name COLLATE NOCASE LIMIT 2000 -- (its API's spelling)`,
+    tables: ['Trips'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'travel.plans': {
+    sql: `SELECT i.Key AS key, t.Key AS TripID, t.Name AS TripName, t.StartDate AS TripStart, t.EndDate AS TripEnd, t.Status AS TripStatus,
+        i.Name, i.ItemType, i.StartAt, i.EndAt, i.Cost, i.URL, i.Notes, i.CreatedAt
+      FROM ItineraryItems i JOIN Trips t ON t.ID = i.TripID WHERE i.TrashedAt IS NULL AND t.TrashedAt IS NULL
+      ORDER BY t.StartDate IS NULL, t.StartDate, i.StartAt IS NULL, i.StartAt, i.SortOrder, i.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['ItineraryItems', 'Trips'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Bookings other than flights (Flights shows those).
+  'travel.bookings': {
+    sql: `SELECT r.Key AS key, t.Key AS TripID, t.Name AS TripName, t.StartDate AS TripStart, t.EndDate AS TripEnd, t.Status AS TripStatus,
+        r.ReservationType, r.Name, r.ConfirmationCode, r.Status, r.StartAt, r.EndAt, r.PartySize, r.Details, r.Cost, r.IsPaid, r.CancellationDeadline, r.BookingURL, r.Notes, r.CreatedAt
+      FROM Reservations r LEFT JOIN Trips t ON t.ID = r.TripID AND t.TrashedAt IS NULL
+      WHERE r.TrashedAt IS NULL AND r.ReservationType <> 'Flight'
+      ORDER BY r.StartAt IS NULL, r.StartAt, r.Name COLLATE NOCASE LIMIT 2000`,
+    tables: ['Reservations', 'Trips'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'travel.packing': {
+    sql: `SELECT k.Key AS key, t.Key AS TripID, t.Name AS TripName, t.StartDate AS TripStart, t.EndDate AS TripEnd, t.Status AS TripStatus,
+        k.Name, k.Category, k.Quantity, k.IsPacked, k.SortOrder, k.CreatedAt
+      FROM PackingItems k JOIN Trips t ON t.ID = k.TripID WHERE k.TrashedAt IS NULL AND t.TrashedAt IS NULL
+      ORDER BY t.StartDate IS NULL, t.StartDate, t.Name COLLATE NOCASE, k.IsPacked, k.Category IS NULL, k.Category, k.SortOrder, k.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['PackingItems', 'Trips'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Each leg of a flight, with its airports' codes, cities and time zones, and its trip.
+  'travel.flights': {
+    sql: `SELECT f.Key AS key, r.Key AS ReservationID, t.Key AS TripID, t.Name AS TripName, r.ConfirmationCode, r.Cost,
+        f.FlightNumber, d.Key AS DepartureAirportID, a.Key AS ArrivalAirportID, d.Code AS DepCode, d.City AS DepCity, d.Name AS DepName, d.TimeZone AS DepZone,
+        a.Code AS ArrCode, a.City AS ArrCity, a.Name AS ArrName, a.TimeZone AS ArrZone, d.CountryCode AS DepCountry, a.CountryCode AS ArrCountry,
+        f.DepartureAt, f.ArrivalAt, f.DepartureTerminal, f.CabinClass, f.Seats, f.Status, f.CreatedAt
+      FROM FlightSegments f JOIN Reservations r ON r.ID = f.ReservationID JOIN Airports d ON d.ID = f.DepartureAirportID JOIN Airports a ON a.ID = f.ArrivalAirportID
+        LEFT JOIN Trips t ON t.ID = r.TripID AND t.TrashedAt IS NULL
+      WHERE f.TrashedAt IS NULL AND r.TrashedAt IS NULL ORDER BY f.DepartureAt LIMIT 5000`,
+    tables: ['FlightSegments', 'Reservations', 'Airports', 'Trips'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Airports this library knows (each made the first time a flight used it).
+  'travel.airports': {
+    sql: `SELECT Key AS key, Code AS name, TimeZone AS zone, City AS city FROM Airports WHERE TrashedAt IS NULL ORDER BY Code LIMIT 5000`,
+    tables: ['Airports'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Your IDs that run out by a day: checked against a trip's last day.
+  'travel.ids': {
+    sql: `SELECT Key AS key, DocumentType AS type, Name AS name, ExpirationDate AS expires FROM PersonDocuments
+      WHERE TrashedAt IS NULL AND PersonID IS NULL AND Category = 'ID' AND ExpirationDate IS NOT NULL AND length(ExpirationDate) = 10
+        AND coalesce(Status, 'Active') IN ('Active', 'Renewing') AND ExpirationDate <= ?1 ORDER BY ExpirationDate LIMIT 20`,
+    tables: ['PersonDocuments'],
+    bind: (p) => [p.by ?? ''],
+    shape: 'rows',
+  },
+  'gifts.occasionNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM Occasions WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Occasions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Notebook (Planning): your notes, pinned first, each with the name of what it's about.
+  'notebook.notes': {
+    sql: `SELECT n.Key AS key, n.Name, n.Content, n.IsPinned, n.IsArchived, n.EntityType, n.EntityKey, n.CreatedAt, n.UpdatedAt,
+        CASE WHEN n.EntityKey IS NULL THEN NULL ELSE n.EntityType || '|' || n.EntityKey END AS About,
+        CASE n.EntityType
+          WHEN 'People' THEN (SELECT Name FROM People WHERE Key = n.EntityKey AND TrashedAt IS NULL)
+          WHEN 'Organizations' THEN (SELECT Name FROM Organizations WHERE Key = n.EntityKey AND TrashedAt IS NULL)
+          WHEN 'SavedPlaces' THEN (SELECT Name FROM SavedPlaces WHERE Key = n.EntityKey AND TrashedAt IS NULL)
+          WHEN 'Pets' THEN (SELECT Name FROM Pets WHERE Key = n.EntityKey AND TrashedAt IS NULL)
+          WHEN 'HardwareItems' THEN (SELECT coalesce(i.Name, m.Name) FROM HardwareItems i JOIN HardwareModels m ON m.ID = i.HardwareModelID WHERE i.Key = n.EntityKey AND i.TrashedAt IS NULL)
+        END AS AboutName
+      FROM Notes n WHERE n.TrashedAt IS NULL ORDER BY n.IsPinned DESC, n.UpdatedAt DESC, n.ID DESC LIMIT 5000`,
+    tables: ['Notes', 'People', 'Organizations', 'SavedPlaces', 'Pets', 'HardwareItems', 'HardwareModels'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // What a note can be about: people, organizations, your places, pets and devices.
+  'notebook.things': {
+    sql: `SELECT * FROM (
+        SELECT 'People|' || Key AS key, Name AS name, 'person' AS kind FROM People WHERE TrashedAt IS NULL
+        UNION ALL SELECT 'Organizations|' || Key, Name, 'organization' FROM Organizations WHERE TrashedAt IS NULL
+        UNION ALL SELECT 'SavedPlaces|' || Key, Name, 'place' FROM SavedPlaces WHERE TrashedAt IS NULL
+        UNION ALL SELECT 'Pets|' || Key, Name, 'pet' FROM Pets WHERE TrashedAt IS NULL
+        UNION ALL SELECT 'HardwareItems|' || i.Key, coalesce(i.Name, m.Name), 'device' FROM HardwareItems i JOIN HardwareModels m ON m.ID = i.HardwareModelID WHERE i.TrashedAt IS NULL
+      ) ORDER BY name COLLATE NOCASE LIMIT 3000`,
+    tables: ['People', 'Organizations', 'SavedPlaces', 'Pets', 'HardwareItems', 'HardwareModels'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Updates (redesign): the software projects and status pages you follow (feeds of kind
+  // Releases or Status page), each with its newest three posts and the start of their text.
+  'updates.list': {
+    sql: `SELECT f.Key AS key, f.Name AS name, f.SourceKind AS kind, f.WebsiteURL AS website, f.FeedURL AS address, f.Status AS status, f.Health AS health,
+        f.LastSuccessAt AS checkedAt, p.Key AS post, p.Name AS title, p.PostURL AS url, p.PublishedAt AS at, p.IsUnread AS unread,
+        substr(coalesce(b.Content, b.Summary, ''), 1, 3000) AS body
+      FROM Feeds f
+      LEFT JOIN (SELECT ID, Key, Name, PostURL, PublishedAt, IsUnread, FeedID, row_number() OVER (PARTITION BY FeedID ORDER BY PublishedAt DESC, ID DESC) AS n
+        FROM Posts WHERE TrashedAt IS NULL AND FeedID IN (SELECT ID FROM Feeds WHERE SourceKind IN ('Releases', 'Status page') AND TrashedAt IS NULL)) p ON p.FeedID = f.ID AND p.n <= 3
+      LEFT JOIN PostBodies b ON b.PostID = p.ID
+      WHERE f.TrashedAt IS NULL AND f.SourceKind IN ('Releases', 'Status page')
+      ORDER BY f.Name COLLATE NOCASE, f.Key, p.PublishedAt DESC`,
+    tables: ['Feeds', 'Posts', 'PostBodies'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Recalls (redesign): things you own (with their brand), the brands named so far, and the
+  // recalls kept for your things and vehicles, open ones first.
+  'recalls.things': {
+    sql: `SELECT g.Key AS key, g.Name AS name, g.Category AS category, b.Name AS brand, g.ModelNumber AS model, g.PurchaseDate AS purchased, g.WarrantyEndDate AS warranty, g.Notes AS notes,
+        (SELECT count(*) FROM Recalls r WHERE r.BelongingID = g.ID AND r.TrashedAt IS NULL AND r.Status IN ('Open', 'Scheduled')) AS open
+      FROM Belongings g LEFT JOIN Brands b ON b.ID = g.BrandID WHERE g.TrashedAt IS NULL ORDER BY g.Name COLLATE NOCASE`,
+    tables: ['Belongings', 'Brands', 'Recalls'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'recalls.brands': {
+    sql: 'SELECT Key AS key, Name AS name FROM Brands WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Brands'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'recalls.list': {
+    sql: `SELECT r.Key AS key, r.Source AS source, r.CampaignNumber AS campaign, r.Component AS component, r.Summary AS summary, r.IssuedDate AS issued, r.Status AS status,
+        r.RepairedDate AS repaired, r.Hazard AS hazard, r.Remedy AS remedy, r.URL AS url, v.Key AS vehicleKey, g.Key AS thingKey
+      FROM Recalls r LEFT JOIN Vehicles v ON v.ID = r.VehicleID LEFT JOIN Belongings g ON g.ID = r.BelongingID
+      WHERE r.TrashedAt IS NULL AND (v.ID IS NULL OR v.TrashedAt IS NULL) AND (g.ID IS NULL OR g.TrashedAt IS NULL)
+      ORDER BY CASE r.Status WHEN 'Open' THEN 0 WHEN 'Scheduled' THEN 1 ELSE 2 END, r.IssuedDate DESC, r.CreatedAt DESC LIMIT 1000`,
+    tables: ['Recalls', 'Vehicles', 'Belongings'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Watchlist (commons Works): what you're watching, with where you are in each show.
+  'watch.list': {
+    sql: `SELECT w.Key AS key, k.Key AS workKey, k.WorkType AS type, k.Name AS name, k.ReleaseDate AS released, k.Description AS about,
+        k.IMDbSlug AS imdb, k.WikipediaSlug AS wiki, k.WebsiteURL AS site, k.WikidataID AS qid,
+        w.Status AS status, w.Rating AS rating, w.StartedDate AS started, w.FinishedDate AS finished, w.TimesCompleted AS times,
+        p.Key AS progressKey, p.Name AS progressName, pe.Position AS progressNumber, ps.Position AS progressSeason,
+        d.Status AS seriesStatus, d.LastAirDate AS ended, d.EpisodeRuntimeMinutes AS epRuntime, md.RuntimeMinutes AS runtime,
+        r.CountryCode AS releaseCountry, o.Name AS whereName, a.AvailabilityType AS whereType, a.Key AS whereKey, w.CreatedAt AS addedAt
+      FROM PersonWorks w JOIN Works k ON k.ID = w.WorkID
+        LEFT JOIN Works p ON p.ID = w.ProgressWorkID
+        LEFT JOIN WorkParts pe ON pe.ChildWorkID = p.ID AND pe.TrashedAt IS NULL
+        LEFT JOIN WorkParts ps ON ps.ChildWorkID = pe.ParentWorkID AND ps.TrashedAt IS NULL
+        LEFT JOIN TVSeriesDetails d ON d.WorkID = k.ID
+        LEFT JOIN MovieDetails md ON md.WorkID = k.ID
+        LEFT JOIN WorkReleases r ON r.WorkID = k.ID AND r.IsPrimary = 1 AND r.TrashedAt IS NULL
+        LEFT JOIN WorkAvailability a ON a.WorkID = k.ID AND a.TrashedAt IS NULL
+        LEFT JOIN Organizations o ON o.ID = a.OrganizationID
+      WHERE w.TrashedAt IS NULL AND k.WorkType IN ('Movie', 'TV Series')
+      ORDER BY w.UpdatedAt DESC`,
+    tables: ['PersonWorks', 'Works', 'WorkParts', 'TVSeriesDetails', 'MovieDetails', 'WorkReleases', 'WorkAvailability', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // A movie's release dates, to keep them current.
+  'watch.releases': {
+    sql: `SELECT k.Key AS workKey, r.Key AS key, r.IsPrimary AS isPrimary FROM WorkReleases r JOIN Works k ON k.ID = r.WorkID WHERE r.TrashedAt IS NULL`,
+    tables: ['WorkReleases', 'Works'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Every work's key and every service's, so adding one that's there already sets instead of replacing it.
+  'watch.known': {
+    sql: `SELECT 'Works ' || Key AS k FROM Works UNION ALL SELECT 'PersonWorks ' || Key FROM PersonWorks UNION ALL SELECT 'WorkParts ' || Key FROM WorkParts
+      UNION ALL SELECT 'TVEpisodeDetails ' || Key FROM TVEpisodeDetails UNION ALL SELECT 'Organizations ' || Key FROM Organizations UNION ALL SELECT 'WorkAvailability ' || Key FROM WorkAvailability`,
+    tables: ['Works', 'PersonWorks', 'WorkParts', 'TVEpisodeDetails', 'Organizations', 'WorkAvailability'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // What this device keeps from TVmaze or Wikidata (WorkCache).
+  'watch.cache': {
+    sql: `SELECT ExternalID AS id, Body AS body, FetchedAt AS fetchedAt FROM WorkCache WHERE Source = ?1`,
+    tables: ['WorkCache'],
+    bind: (/** @type {{ source: string }} */ p) => [p.source],
+    shape: 'rows',
+  },
+  // Bills (redesign): what you pay, soonest first.
+  // Bills (December 16): money out in the last 14 months, for repeating payments (core/repeating.js).
+  'bills.repeating': {
+    sql: `SELECT t.PayeeName AS payee, t.TransactionDate AS date, t.Amount AS amount FROM Transactions t JOIN Accounts a ON a.ID = t.AccountID
+      WHERE t.TrashedAt IS NULL AND a.TrashedAt IS NULL AND t.Amount < 0 AND t.PayeeName IS NOT NULL AND t.TransactionDate >= date('now', '-14 months')
+      ORDER BY t.TransactionDate LIMIT 20000`,
+    tables: ['Transactions', 'Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'bills.list': {
+    sql: `SELECT Key AS key, PayeeName AS payee, RecurringType AS type, Amount AS amount, IsVariableAmount AS variable, Frequency AS frequency, NextDueDate AS due,
+        IsAutoPay AS autopay, IsActive AS active, Notes AS notes, NewAmount AS newAmount, NewAmountDate AS newAmountDate
+      FROM RecurringTransactions WHERE TrashedAt IS NULL AND RecurringType <> 'Paycheck' ORDER BY NextDueDate, PayeeName COLLATE NOCASE`,
+    tables: ['RecurringTransactions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Contacts (redesign): who you keep in touch with, and when you last were.
+  'contacts.list': {
+    sql: `SELECT c.Key AS key, p.Key AS personKey, p.Name AS name, c.Relationship AS relationship, c.ReachOutEveryDays AS every,
+        (SELECT i.InteractionDate FROM Interactions i WHERE i.ContactPersonID = c.PersonID AND i.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 1) AS lastDate,
+        (SELECT i.InteractionType FROM Interactions i WHERE i.ContactPersonID = c.PersonID AND i.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 1) AS lastType,
+        (SELECT count(*) FROM Interactions i WHERE i.ContactPersonID = c.PersonID AND i.TrashedAt IS NULL) AS times
+      FROM Contacts c JOIN People p ON p.ID = c.PersonID WHERE c.TrashedAt IS NULL AND p.TrashedAt IS NULL
+      ORDER BY p.Name COLLATE NOCASE`,
+    tables: ['Contacts', 'People', 'Interactions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'contacts.history': {
+    sql: `SELECT i.Key AS key, i.InteractionType AS type, i.InteractionDate AS date, i.Notes AS notes FROM Interactions i
+      WHERE i.ContactPersonID = (SELECT ID FROM People WHERE Key = ?) AND i.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 20`,
+    tables: ['Interactions', 'People'],
+    bind: (p) => [p.personKey],
+    shape: 'rows',
+  },
+  'contacts.people': {
+    sql: 'SELECT Key AS key, Name AS name FROM People WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 2000',
+    tables: ['People'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Contacts, Import: everyone you have, whether they're a contact yet, and whether they have
+  // a birthday or anniversary in Gifts, so a contacts file adds nobody twice.
+  'contacts.known': {
+    sql: `SELECT p.Key AS key, p.Name AS name,
+        EXISTS (SELECT 1 FROM Contacts c WHERE c.PersonID = p.ID AND c.TrashedAt IS NULL) AS contact,
+        EXISTS (SELECT 1 FROM Occasions o WHERE o.PersonID = p.ID AND o.TrashedAt IS NULL AND o.OccasionType = 'Birthday') AS birthday,
+        EXISTS (SELECT 1 FROM Occasions o WHERE o.PersonID = p.ID AND o.TrashedAt IS NULL AND o.OccasionType = 'Anniversary') AS anniversary
+      FROM People p WHERE p.TrashedAt IS NULL`,
+    tables: ['People', 'Contacts', 'Occasions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'career.courseNames': {
+    sql: 'SELECT Key AS key FROM Courses WHERE TrashedAt IS NULL',
+    tables: ['Courses'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // (An office Medical knows only by its address is keyed office:, and isn't a company to pick.)
+  'career.orgs': {
+    sql: "SELECT Key AS key, Name AS name FROM Organizations WHERE TrashedAt IS NULL AND Key NOT GLOB 'office:*' ORDER BY Name",
+    tables: ['Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'career.skills': {
+    sql: `SELECT p.Key AS key, s.Name AS name, p.Proficiency AS level, p.YearsOfExperience AS years, p.TrashedAt IS NOT NULL AS trashed
+      FROM PersonSkills p JOIN Skills s ON s.ID = p.SkillID WHERE p.PersonID IS NULL
+      ORDER BY CASE p.Proficiency WHEN 'Expert' THEN 0 WHEN 'Advanced' THEN 1 WHEN 'Intermediate' THEN 2 WHEN 'Beginner' THEN 3 ELSE 4 END, s.Name`,
+    tables: ['PersonSkills', 'Skills'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'career.skillNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM Skills WHERE TrashedAt IS NULL ORDER BY Name',
+    tables: ['Skills'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'career.achievements': {
+    sql: `SELECT a.Key AS key, a.AchievementType AS type, a.Name AS name, a.Description AS about, a.AchievedDate AS date, a.URL AS url,
+        p.JobTitle AS jobTitle, o.Name AS jobOrg
+      FROM Achievements a LEFT JOIN PersonOrganizations p ON p.ID = a.PersonOrganizationID LEFT JOIN Organizations o ON o.ID = p.OrganizationID
+      WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL ORDER BY a.AchievedDate IS NULL, a.AchievedDate DESC, a.CreatedAt DESC`,
+    tables: ['Achievements', 'PersonOrganizations', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'career.certs': {
+    sql: `SELECT p.Key AS key, c.Key AS certKey, c.Name AS name, c.Abbreviation AS abbr, o.Name AS issuer, p.Status AS status, p.CredentialID AS credentialId,
+        p.IssueDate AS issued, p.ExpirationDate AS expires, p.CredentialURL AS url
+      FROM PersonCertifications p JOIN Certifications c ON c.ID = p.CertificationID JOIN Organizations o ON o.ID = c.IssuingOrganizationID
+      WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL ORDER BY p.Status = 'Expired', p.IssueDate DESC`,
+    tables: ['PersonCertifications', 'Certifications', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Career, deeper (December 16): Jobs' and Résumé's records tabs (app/records/jobs.jsx and
+  // resume.jsx). A ref column holds its row's key; "Resumes" is the résumé versions an entry is on.
+  'jobs.applications': {
+    sql: `SELECT a.Key AS key, a.JobTitle, o.Key AS OrganizationID, o.Name AS OrgName, o.CareersURL AS OrgCareers, a.Location, a.PlaceKey, a.WorkArrangement, a.EmploymentType, a.ExperienceLevel, a.Schedule,
+        a.SalaryMin, a.SalaryMax, a.SalaryPeriod, a.JobURL, a.JobDescription, a.Source, r.Key AS ResumeID, r.Name AS ResumeName, c.Key AS CoverLetterID, c.Name AS LetterName, c.Content AS LetterContent,
+        a.Priority, a.Status, a.StatusAt, a.ApplicationDeadline, a.AppliedDate, a.ClosedDate, a.ClosedReason, a.NextStep, a.NextAt, a.Notes, a.BoardJob, a.CreatedAt,
+        (SELECT json_group_array(w.Key) FROM ApplicationReferences ar JOIN WorkReferences w ON w.ID = ar.WorkReferenceID WHERE ar.JobApplicationID = a.ID AND ar.TrashedAt IS NULL AND w.TrashedAt IS NULL) AS References_,
+        (SELECT group_concat(p.Name, ', ') FROM ApplicationReferences ar JOIN WorkReferences w ON w.ID = ar.WorkReferenceID JOIN People p ON p.ID = w.ReferencePersonID WHERE ar.JobApplicationID = a.ID AND ar.TrashedAt IS NULL AND w.TrashedAt IS NULL) AS ReferenceNames,
+        (SELECT min(i.ScheduledAt) FROM Interviews i WHERE i.JobApplicationID = a.ID AND i.TrashedAt IS NULL AND i.Status IN ('Scheduled', 'Rescheduled') AND i.ScheduledAt >= CAST(unixepoch('subsec') * 1000 AS INTEGER) - 3600000) AS NextInterviewAt,
+        (SELECT count(*) FROM Interviews i WHERE i.JobApplicationID = a.ID AND i.TrashedAt IS NULL AND i.Status <> 'Cancelled') AS Interviews, -- (its API's spelling)
+        (SELECT json_group_array(json_object('stage', x.Status, 'at', x.ChangedAt)) FROM (SELECT Status, ChangedAt FROM ApplicationStatusHistory WHERE JobApplicationID = a.ID ORDER BY ChangedAt) x) AS Statuses,
+        (SELECT group_concat(k.Name, ', ') FROM (SELECT p.Name FROM PersonOrganizations w JOIN People p ON p.ID = w.PersonID WHERE w.OrganizationID = a.OrganizationID AND w.PersonID IS NOT NULL AND w.TrashedAt IS NULL AND w.EndDate IS NULL AND p.TrashedAt IS NULL ORDER BY p.Name COLLATE NOCASE) k) AS KnownHere,
+        (SELECT count(*) FROM Interactions i WHERE i.JobApplicationID = a.ID AND i.TrashedAt IS NULL) AS Talks
+      FROM JobApplications a JOIN Organizations o ON o.ID = a.OrganizationID LEFT JOIN Resumes r ON r.ID = a.ResumeID AND r.TrashedAt IS NULL LEFT JOIN CoverLetters c ON c.ID = a.CoverLetterID AND c.TrashedAt IS NULL
+      WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL
+      ORDER BY a.Status IN ('Accepted', 'Declined', 'Rejected', 'Withdrawn'), COALESCE(a.StatusAt, a.CreatedAt) DESC LIMIT 5000`,
+    tables: ['JobApplications', 'Organizations', 'Resumes', 'CoverLetters', 'ApplicationReferences', 'WorkReferences', 'People', 'Interviews', 'ApplicationStatusHistory', 'PersonOrganizations', 'Interactions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.applicationNames': {
+    sql: `SELECT a.Key AS key, a.JobTitle || ', ' || o.Name AS name FROM JobApplications a JOIN Organizations o ON o.ID = a.OrganizationID
+      WHERE a.TrashedAt IS NULL AND a.PersonID IS NULL ORDER BY a.Status IN ('Accepted', 'Declined', 'Rejected', 'Withdrawn'), COALESCE(a.StatusAt, a.CreatedAt) DESC`,
+    tables: ['JobApplications', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.interviews': {
+    sql: `SELECT i.Key AS key, a.Key AS JobApplicationID, a.JobTitle, o.Name AS OrgName, a.Location, i.InterviewType, i.Status, i.ScheduledAt, i.DurationMinutes, i.MeetingURL, i.ThankYouSentAt, i.SelfRating, i.Notes,
+        (SELECT group_concat(p.Name, ', ') FROM InterviewParticipants ip JOIN People p ON p.ID = ip.PersonID WHERE ip.InterviewID = i.ID AND ip.TrashedAt IS NULL) AS Interviewers,
+        (SELECT json_group_array(q.Key) FROM InterviewQuestionsAsked qa JOIN InterviewQuestions q ON q.ID = qa.InterviewQuestionID WHERE qa.InterviewID = i.ID AND qa.TrashedAt IS NULL AND q.TrashedAt IS NULL) AS Asked
+      FROM Interviews i JOIN JobApplications a ON a.ID = i.JobApplicationID JOIN Organizations o ON o.ID = a.OrganizationID
+      WHERE i.TrashedAt IS NULL AND a.TrashedAt IS NULL ORDER BY i.ScheduledAt DESC LIMIT 5000`,
+    tables: ['Interviews', 'JobApplications', 'Organizations', 'InterviewParticipants', 'People', 'InterviewQuestionsAsked', 'InterviewQuestions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.questions': {
+    sql: `SELECT q.Key AS key, q.QuestionType, q.AskedBy, q.Question, q.PreparedAnswer, s.Key AS SkillID, s.Name AS SkillName, o.Key AS OrganizationID, o.Name AS OrgName,
+        (SELECT count(*) FROM InterviewQuestionsAsked qa WHERE qa.InterviewQuestionID = q.ID AND qa.TrashedAt IS NULL) AS TimesAsked
+      FROM InterviewQuestions q LEFT JOIN Skills s ON s.ID = q.SkillID LEFT JOIN Organizations o ON o.ID = q.OrganizationID
+      WHERE q.TrashedAt IS NULL AND q.PersonID IS NULL ORDER BY q.AskedBy, q.QuestionType IS NULL, q.QuestionType, q.CreatedAt LIMIT 5000`,
+    tables: ['InterviewQuestions', 'Skills', 'Organizations', 'InterviewQuestionsAsked'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.questionNames': {
+    sql: `SELECT Key AS key, Question AS name FROM InterviewQuestions WHERE TrashedAt IS NULL AND PersonID IS NULL AND AskedBy = 'Interviewer' ORDER BY Question COLLATE NOCASE`,
+    tables: ['InterviewQuestions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Organizations for your career: any you've applied to, worked at or added from Jobs (a
+  // company or other employer kind), with its industry, how many applications and jobs.
+  'jobs.orgs': {
+    sql: `SELECT o.Key AS key, o.Name, o.OrganizationType, n.Key AS IndustryID, n.Name AS IndustryName, n.Code AS IndustryCode, o.EmployeeCount, o.EmployeeCountRange, o.YearFounded, o.WebsiteURL, o.CareersURL, o.LinkedInSlug,
+        (SELECT count(*) FROM JobApplications a WHERE a.OrganizationID = o.ID AND a.TrashedAt IS NULL) AS Applications,
+        (SELECT count(*) FROM JobApplications a WHERE a.OrganizationID = o.ID AND a.TrashedAt IS NULL AND a.Status IN ('Saved', 'Applied', 'Interviewing', 'Offer')) AS Active,
+        (SELECT count(*) FROM PersonOrganizations p WHERE p.OrganizationID = o.ID AND p.TrashedAt IS NULL AND p.PersonID IS NULL) AS JobsHeld,
+        (SELECT b.Key FROM JobBoards b WHERE lower(b.Company) = lower(o.Name) LIMIT 1) AS Board,
+        (SELECT count(*) FROM PersonOrganizations w JOIN People p ON p.ID = w.PersonID WHERE w.OrganizationID = o.ID AND w.PersonID IS NOT NULL AND w.TrashedAt IS NULL AND w.EndDate IS NULL AND p.TrashedAt IS NULL) AS Known
+      FROM Organizations o LEFT JOIN Industries n ON n.ID = o.IndustryID
+      WHERE o.TrashedAt IS NULL AND (o.OrganizationType IN ('Company', 'Nonprofit', 'Government Agency')
+        OR EXISTS (SELECT 1 FROM JobApplications a WHERE a.OrganizationID = o.ID AND a.TrashedAt IS NULL)
+        OR EXISTS (SELECT 1 FROM PersonOrganizations p WHERE p.OrganizationID = o.ID AND p.TrashedAt IS NULL))
+      ORDER BY Active > 0 DESC, o.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Organizations', 'Industries', 'JobApplications', 'PersonOrganizations', 'JobBoards', 'People'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.industries': {
+    sql: 'SELECT Key AS key, Name AS name FROM Industries WHERE TrashedAt IS NULL ORDER BY Name',
+    tables: ['Industries'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.references': {
+    sql: `SELECT w.Key AS key, p.Key AS ReferencePersonID, p.Name AS PersonName, p.LinkedInSlug,
+        (SELECT e.Email FROM PersonEmails e WHERE e.PersonID = p.ID AND e.TrashedAt IS NULL ORDER BY e.IsPrimary DESC LIMIT 1) AS Email,
+        (SELECT f.Phone FROM PersonPhones f WHERE f.PersonID = p.ID AND f.TrashedAt IS NULL ORDER BY f.IsPrimary DESC LIMIT 1) AS Phone,
+        w.Relationship, j.Key AS PersonOrganizationID, j.JobTitle, jo.Name AS JobOrg, w.PermissionDate, w.IsActive,
+        (SELECT count(*) FROM ApplicationReferences ar JOIN JobApplications a ON a.ID = ar.JobApplicationID WHERE ar.WorkReferenceID = w.ID AND ar.TrashedAt IS NULL AND a.TrashedAt IS NULL) AS Used
+      FROM WorkReferences w JOIN People p ON p.ID = w.ReferencePersonID LEFT JOIN PersonOrganizations j ON j.ID = w.PersonOrganizationID AND j.TrashedAt IS NULL LEFT JOIN Organizations jo ON jo.ID = j.OrganizationID
+      WHERE w.TrashedAt IS NULL AND w.PersonID IS NULL ORDER BY w.IsActive DESC, p.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['WorkReferences', 'People', 'PersonEmails', 'PersonPhones', 'PersonOrganizations', 'Organizations', 'ApplicationReferences', 'JobApplications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Network (Career, Round 2, December 16; app/records/network.jsx): the people you know
+  // through work (Contacts with a work relationship), recruiters, and every talk that wasn't
+  // with family or a friend. Where someone works now is their "work:<person key>" row.
+  'network.people': {
+    sql: `SELECT c.Key AS key, p.Key AS PersonID, p.Name AS PersonName, p.LinkedInSlug, p.Note,
+        (SELECT e.Email FROM PersonEmails e WHERE e.PersonID = p.ID AND e.TrashedAt IS NULL ORDER BY e.IsPrimary DESC LIMIT 1) AS Email,
+        (SELECT f.Phone FROM PersonPhones f WHERE f.PersonID = p.ID AND f.TrashedAt IS NULL ORDER BY f.IsPrimary DESC LIMIT 1) AS Phone,
+        c.Relationship, c.ReachOutEveryDays, o.Key AS OrganizationID, o.Name AS OrgName, w.JobTitle,
+        (SELECT i.InteractionDate FROM Interactions i WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 1) AS LastDate,
+        (SELECT i.InteractionType FROM Interactions i WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 1) AS LastType,
+        (SELECT count(*) FROM Interactions i WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL) AS Talks,
+        (SELECT count(DISTINCT i.JobApplicationID) FROM Interactions i JOIN JobApplications a ON a.ID = i.JobApplicationID AND a.TrashedAt IS NULL WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL) AS Jobs,
+        (SELECT r.Key FROM WorkReferences r WHERE r.ReferencePersonID = p.ID AND r.TrashedAt IS NULL AND r.PersonID IS NULL LIMIT 1) AS ReferenceKey
+      FROM Contacts c JOIN People p ON p.ID = c.PersonID
+        LEFT JOIN PersonOrganizations w ON w.Key = 'work:' || p.Key AND w.TrashedAt IS NULL LEFT JOIN Organizations o ON o.ID = w.OrganizationID AND o.TrashedAt IS NULL
+      WHERE c.TrashedAt IS NULL AND p.TrashedAt IS NULL AND c.Relationship IN ('Coworker', 'Client', 'Mentor')
+      ORDER BY p.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Contacts', 'People', 'PersonEmails', 'PersonPhones', 'PersonOrganizations', 'Organizations', 'Interactions', 'JobApplications', 'WorkReferences'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'network.recruiters': {
+    sql: `SELECT c.Key AS key, p.Key AS PersonID, p.Name AS PersonName, p.LinkedInSlug, p.Note,
+        (SELECT e.Email FROM PersonEmails e WHERE e.PersonID = p.ID AND e.TrashedAt IS NULL ORDER BY e.IsPrimary DESC LIMIT 1) AS Email,
+        (SELECT f.Phone FROM PersonPhones f WHERE f.PersonID = p.ID AND f.TrashedAt IS NULL ORDER BY f.IsPrimary DESC LIMIT 1) AS Phone,
+        c.Relationship, c.ReachOutEveryDays, o.Key AS OrganizationID, o.Name AS OrgName, w.JobTitle,
+        (SELECT i.InteractionDate FROM Interactions i WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 1) AS LastDate,
+        (SELECT i.InteractionType FROM Interactions i WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 1) AS LastType,
+        (SELECT count(*) FROM Interactions i WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL) AS Talks,
+        (SELECT count(DISTINCT i.JobApplicationID) FROM Interactions i JOIN JobApplications a ON a.ID = i.JobApplicationID AND a.TrashedAt IS NULL WHERE i.ContactPersonID = p.ID AND i.TrashedAt IS NULL) AS Jobs,
+        (SELECT r.Key FROM WorkReferences r WHERE r.ReferencePersonID = p.ID AND r.TrashedAt IS NULL AND r.PersonID IS NULL LIMIT 1) AS ReferenceKey
+      FROM Contacts c JOIN People p ON p.ID = c.PersonID
+        LEFT JOIN PersonOrganizations w ON w.Key = 'work:' || p.Key AND w.TrashedAt IS NULL LEFT JOIN Organizations o ON o.ID = w.OrganizationID AND o.TrashedAt IS NULL
+      WHERE c.TrashedAt IS NULL AND p.TrashedAt IS NULL AND c.Relationship = 'Recruiter'
+      ORDER BY p.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Contacts', 'People', 'PersonEmails', 'PersonPhones', 'PersonOrganizations', 'Organizations', 'Interactions', 'JobApplications', 'WorkReferences'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'network.log': {
+    sql: `SELECT i.Key AS key, p.Key AS ContactPersonID, p.Name AS PersonName, i.InteractionType, i.InteractionDate, o.Key AS OrganizationID, o.Name AS OrgName,
+        a.Key AS JobApplicationID, a.JobTitle, ao.Name AS JobOrg, i.Notes, i.CreatedAt
+      FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID LEFT JOIN Organizations o ON o.ID = i.OrganizationID AND o.TrashedAt IS NULL
+        LEFT JOIN JobApplications a ON a.ID = i.JobApplicationID AND a.TrashedAt IS NULL LEFT JOIN Organizations ao ON ao.ID = a.OrganizationID
+      WHERE i.TrashedAt IS NULL AND i.PersonID IS NULL AND p.TrashedAt IS NULL
+        AND NOT EXISTS (SELECT 1 FROM Contacts c WHERE c.PersonID = p.ID AND c.TrashedAt IS NULL AND c.Relationship IN ('Family', 'Friend'))
+      ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 5000`,
+    tables: ['Interactions', 'People', 'Organizations', 'JobApplications', 'Contacts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.referenceNames': {
+    sql: `SELECT w.Key AS key, p.Name AS name FROM WorkReferences w JOIN People p ON p.ID = w.ReferencePersonID WHERE w.TrashedAt IS NULL AND w.PersonID IS NULL AND w.IsActive = 1 ORDER BY p.Name COLLATE NOCASE`,
+    tables: ['WorkReferences', 'People'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'people.names': {
+    sql: 'SELECT Key AS key, Name AS name FROM People WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 20000',
+    tables: ['People'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.jobNames': {
+    sql: `SELECT p.Key AS key, coalesce(p.JobTitle || ', ', '') || o.Name || CASE WHEN p.Location IS NOT NULL THEN ' (' || p.Location || ')' WHEN p.WorkArrangement = 'Remote' THEN ' (Remote)' ELSE '' END AS name
+      FROM PersonOrganizations p JOIN Organizations o ON o.ID = p.OrganizationID
+      WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL ORDER BY p.EndDate IS NOT NULL, p.EndDate DESC, p.StartDate DESC`,
+    tables: ['PersonOrganizations', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.jobs': {
+    sql: `SELECT x.Key AS key, x.JobTitle, o.Key AS OrganizationID, o.Name AS OrgName, x.EmploymentType, x.WorkArrangement, x.Location, x.PlaceKey, x.StartDate, x.EndDate, x.Description,
+        s.Key AS SupervisorPersonID, s.Name AS SupervisorName, x.ReasonForLeaving,
+        (SELECT json_group_array(json_object('key', b.Key, 'name', b.Name)) FROM (SELECT Key, Name FROM Achievements b WHERE b.PersonOrganizationID = x.ID AND b.TrashedAt IS NULL AND b.AchievementType = 'Accomplishment' ORDER BY b.AchievedDate, b.CreatedAt) b) AS Bullets,
+        ${RES('PersonOrganizationID')}
+      FROM PersonOrganizations x JOIN Organizations o ON o.ID = x.OrganizationID LEFT JOIN People s ON s.ID = x.SupervisorPersonID
+      WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL ORDER BY x.EndDate IS NOT NULL, x.EndDate DESC, x.StartDate DESC`,
+    tables: ['PersonOrganizations', 'Organizations', 'People', 'Achievements', 'ResumeItems', 'Resumes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.skills': {
+    sql: `SELECT x.Key AS key, s.Key AS SkillID, s.Name AS SkillName, c.Name AS Category, x.Proficiency, x.YearsOfExperience, ${RES('PersonSkillID')}
+      FROM PersonSkills x JOIN Skills s ON s.ID = x.SkillID LEFT JOIN Skills c ON c.ID = s.ParentID
+      WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL
+      ORDER BY c.Name IS NULL, c.Name COLLATE NOCASE, CASE x.Proficiency WHEN 'Expert' THEN 0 WHEN 'Advanced' THEN 1 WHEN 'Intermediate' THEN 2 WHEN 'Beginner' THEN 3 ELSE 4 END, s.Name COLLATE NOCASE`,
+    tables: ['PersonSkills', 'Skills', 'ResumeItems', 'Resumes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.skillNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM Skills WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['Skills'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.achievements': {
+    sql: `SELECT x.Key AS key, x.AchievementType, x.Name, x.Description, j.Key AS PersonOrganizationID, j.JobTitle, o.Name AS JobOrg, x.AchievedDate, x.URL, ${RES('AchievementID')}
+      FROM Achievements x LEFT JOIN PersonOrganizations j ON j.ID = x.PersonOrganizationID AND j.TrashedAt IS NULL LEFT JOIN Organizations o ON o.ID = j.OrganizationID
+      WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL ORDER BY x.AchievementType <> 'Accomplishment', j.StartDate DESC, x.AchievedDate IS NULL, x.AchievedDate DESC, x.CreatedAt LIMIT 5000`,
+    tables: ['Achievements', 'PersonOrganizations', 'Organizations', 'ResumeItems', 'Resumes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.certs': {
+    sql: `SELECT x.Key AS key, c.Key AS CertificationID, c.Name AS CertName, c.Abbreviation, o.Name AS Issuer, o.Key AS IssuerKey, x.Status, x.CredentialID, x.IssueDate, x.ExpirationDate, x.CredentialURL, ${RES('PersonCertificationID')}
+      FROM PersonCertifications x JOIN Certifications c ON c.ID = x.CertificationID JOIN Organizations o ON o.ID = c.IssuingOrganizationID
+      WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL ORDER BY x.Status = 'Expired', x.Status = 'In Progress', x.IssueDate DESC`,
+    tables: ['PersonCertifications', 'Certifications', 'Organizations', 'ResumeItems', 'Resumes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.certNames': {
+    sql: `SELECT c.Key AS key, c.Name || ' (' || o.Name || ')' AS name, c.Name AS cert, o.Name AS issuer FROM Certifications c JOIN Organizations o ON o.ID = c.IssuingOrganizationID WHERE c.TrashedAt IS NULL ORDER BY c.Name COLLATE NOCASE`,
+    tables: ['Certifications', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.resumes': {
+    sql: `SELECT x.Key AS key, x.Name, x.Summary, x.IsDefault, x.CreatedAt,
+        (SELECT count(*) FROM ResumeItems i WHERE i.ResumeID = x.ID AND i.TrashedAt IS NULL AND i.PersonOrganizationID IS NOT NULL) AS Jobs,
+        (SELECT count(*) FROM ResumeItems i WHERE i.ResumeID = x.ID AND i.TrashedAt IS NULL AND i.AchievementID IS NOT NULL) AS Achievements,
+        (SELECT count(*) FROM ResumeItems i WHERE i.ResumeID = x.ID AND i.TrashedAt IS NULL AND i.PersonSkillID IS NOT NULL) AS Skills,
+        (SELECT count(*) FROM ResumeItems i WHERE i.ResumeID = x.ID AND i.TrashedAt IS NULL AND i.PersonCertificationID IS NOT NULL) AS Certs,
+        (SELECT count(*) FROM ResumeItems i WHERE i.ResumeID = x.ID AND i.TrashedAt IS NULL AND i.PersonEducationID IS NOT NULL) AS Schools,
+        (SELECT count(*) FROM JobApplications a WHERE a.ResumeID = x.ID AND a.TrashedAt IS NULL) AS Sent
+      FROM Resumes x WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL ORDER BY x.IsDefault DESC, x.Name COLLATE NOCASE`,
+    tables: ['Resumes', 'ResumeItems', 'JobApplications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.names': {
+    sql: 'SELECT Key AS key, Name AS name FROM Resumes WHERE TrashedAt IS NULL AND PersonID IS NULL ORDER BY IsDefault DESC, Name COLLATE NOCASE',
+    tables: ['Resumes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.letters': {
+    sql: `SELECT x.Key AS key, x.Name, x.Content, x.CreatedAt, (SELECT count(*) FROM JobApplications a WHERE a.CoverLetterID = x.ID AND a.TrashedAt IS NULL) AS Sent
+      FROM CoverLetters x WHERE x.TrashedAt IS NULL AND x.PersonID IS NULL ORDER BY x.Name COLLATE NOCASE`,
+    tables: ['CoverLetters', 'JobApplications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.letterNames': {
+    sql: 'SELECT Key AS key, Name AS name FROM CoverLetters WHERE TrashedAt IS NULL AND PersonID IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['CoverLetters'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // A résumé version's entries, for its page: each with its kind and what it says.
+  // Every entry a résumé can hold, for "Start with everything": kind and key.
+  'resume.entries': {
+    sql: `SELECT 'PersonOrganizationID' AS name, Key AS key FROM PersonOrganizations WHERE TrashedAt IS NULL AND PersonID IS NULL
+      UNION ALL SELECT 'PersonSkillID', Key FROM PersonSkills WHERE TrashedAt IS NULL AND PersonID IS NULL
+      UNION ALL SELECT 'AchievementID', Key FROM Achievements WHERE TrashedAt IS NULL AND PersonID IS NULL
+      UNION ALL SELECT 'PersonCertificationID', Key FROM PersonCertifications WHERE TrashedAt IS NULL AND PersonID IS NULL AND Status <> 'Expired'
+      UNION ALL SELECT 'PersonEducationID', Key FROM PersonEducation WHERE TrashedAt IS NULL AND PersonID IS NULL`,
+    tables: ['PersonOrganizations', 'PersonSkills', 'Achievements', 'PersonCertifications', 'PersonEducation'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'resume.items': {
+    sql: `SELECT i.Key AS key, i.SortOrder, i.CustomText,
+        j.Key AS jobKey, a.Key AS achievementKey, k.Key AS skillKey, c.Key AS certKey, e.Key AS schoolKey
+      FROM ResumeItems i JOIN Resumes r ON r.ID = i.ResumeID
+        LEFT JOIN PersonOrganizations j ON j.ID = i.PersonOrganizationID AND j.TrashedAt IS NULL LEFT JOIN Achievements a ON a.ID = i.AchievementID AND a.TrashedAt IS NULL
+        LEFT JOIN PersonSkills k ON k.ID = i.PersonSkillID AND k.TrashedAt IS NULL LEFT JOIN PersonCertifications c ON c.ID = i.PersonCertificationID AND c.TrashedAt IS NULL
+        LEFT JOIN PersonEducation e ON e.ID = i.PersonEducationID AND e.TrashedAt IS NULL
+      WHERE r.Key = ?1 AND i.TrashedAt IS NULL ORDER BY i.SortOrder, i.CreatedAt`,
+    tables: ['ResumeItems', 'Resumes', 'PersonOrganizations', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonEducation'],
+    bind: (/** @type {{ resume: string }} */ p) => [p.resume],
+    shape: 'rows',
+  },
+  'career.certNames': {
+    sql: 'SELECT Key AS key FROM Certifications WHERE TrashedAt IS NULL',
+    tables: ['Certifications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
+  // Lists (redesign): every list with how many items and how many are checked; newest first.
+  // Organizations you've called or written to (Organizations > Contacts): the latest contact with each,
+  // who you spoke to and what was noted, newest first.
+  'organizations.calls': {
+    sql: `SELECT o.Key AS org, o.Name AS name, o.SupportURL AS support, i.InteractionDate AS last, i.InteractionType AS way, i.Notes AS notes, p.Name AS who,
+        (SELECT count(*) FROM Interactions j WHERE j.OrganizationID = o.ID AND j.TrashedAt IS NULL) AS n
+      FROM Organizations o
+        JOIN Interactions i ON i.ID = (SELECT j.ID FROM Interactions j WHERE j.OrganizationID = o.ID AND j.TrashedAt IS NULL ORDER BY j.InteractionDate DESC, j.CreatedAt DESC LIMIT 1)
+        LEFT JOIN People p ON p.ID = i.ContactPersonID
+      WHERE o.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, o.Name COLLATE NOCASE LIMIT 500`,
+    tables: ['Organizations', 'Interactions', 'People'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'lists.all': {
+    sql: `SELECT l.Key AS key, l.Name AS name, l.Description AS about, l.ListType AS type, l.IsOrdered AS ordered, l.CreatedAt AS createdAt,
+        (SELECT count(*) FROM ListItems i WHERE i.ListID = l.ID) AS n, (SELECT count(*) FROM ListItems i WHERE i.ListID = l.ID AND i.IsChecked = 1) AS done
+      FROM Lists l WHERE l.TrashedAt IS NULL ORDER BY l.CreatedAt DESC`,
+    tables: ['Lists', 'ListItems'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // One list's items, in their order (then when added).
+  'lists.items': {
+    sql: `SELECT i.Key AS key, i.Text AS text, i.IsChecked AS checked, i.SortOrder AS sort, i.Notes AS notes, i.EntityType AS entityType, i.EntityKey AS entityKey
+      FROM ListItems i JOIN Lists l ON l.ID = i.ListID WHERE l.Key = ?1 ORDER BY i.SortOrder IS NULL, i.SortOrder, i.CreatedAt`,
+    tables: ['Lists', 'ListItems'],
+    bind: (p) => [p.key],
     shape: 'rows',
   },
 
@@ -2620,6 +4588,70 @@ export const QUERIES = {
       FROM Products p ORDER BY Position DESC, CreatedAt DESC`,
     tables: ['Products', 'ProductPrices'],
     bind: () => [],
+    shape: 'rows',
+  },
+
+  // Shopping, Wishlist (December 16): what's on your Wishlist lists and not yet checked off, and
+  // gift ideas not bought yet, with whom each is for.
+  'products.wishlist': {
+    sql: `SELECT 'list' AS kind, i.Key AS key, i.Text AS name, l.Name AS list, NULL AS person, NULL AS url, NULL AS price, i.Notes AS notes, i.CreatedAt AS createdAt
+      FROM ListItems i JOIN Lists l ON l.ID = i.ListID
+      WHERE l.TrashedAt IS NULL AND l.ListType = 'Wishlist' AND i.TrashedAt IS NULL AND i.IsChecked = 0 AND i.Text IS NOT NULL
+      UNION ALL
+      SELECT 'gift', g.Key, g.Name, NULL, p.Name, g.URL, g.EstimatedPrice, g.Notes, g.CreatedAt
+      FROM GiftIdeas g LEFT JOIN People p ON p.ID = g.ForPersonID WHERE g.TrashedAt IS NULL AND g.Status = 'Idea'
+      ORDER BY createdAt DESC LIMIT 500`,
+    tables: ['Lists', 'ListItems', 'GiftIdeas', 'People'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Shopping, Purchases (December 16): things you own with a purchase date or a warranty (a
+  // bought product becomes one), and your devices, newest bought first.
+  'products.purchases': {
+    sql: `SELECT * FROM (SELECT 'thing' AS kind, g.Key AS key, g.Name AS name, g.PurchaseDate AS purchased, g.PurchasePrice AS price, g.CurrencyCode AS currency, g.WarrantyEndDate AS warranty, NULL AS store
+      FROM Belongings g WHERE g.TrashedAt IS NULL AND (g.PurchaseDate IS NOT NULL OR g.WarrantyEndDate IS NOT NULL)
+      UNION ALL
+      SELECT 'device', i.Key, coalesce(i.Name, o.Name || ' ' || m.Name), i.PurchaseDate, i.PurchasePrice, i.CurrencyCode, i.WarrantyEndDate, v.Name
+      FROM HardwareItems i JOIN HardwareModels m ON m.ID = i.HardwareModelID JOIN Organizations o ON o.ID = m.ManufacturerOrganizationID
+      LEFT JOIN Organizations v ON v.ID = i.VendorOrganizationID
+      WHERE i.TrashedAt IS NULL AND i.Status NOT IN ('Sold', 'Lost') AND (i.PurchaseDate IS NOT NULL OR i.WarrantyEndDate IS NOT NULL)
+      ) ORDER BY purchased IS NULL, purchased DESC, name COLLATE NOCASE LIMIT 500`,
+    tables: ['Belongings', 'HardwareItems', 'HardwareModels', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
+  // What changed (modules redesign, December 15): everything your modules noticed since ?1,
+  // newest first. Watch hits (words, weather warnings and the kinds to come), new lowest
+  // prices, job applications that moved, and new posts counted by section (never a private category's).
+  'changed.hits': {
+    sql: `SELECT h.Key AS key, h.FoundAt AS at, h.Summary AS title, h.URL AS path, w.Name AS watch, w.WatchType AS kind
+      FROM WatchHits h JOIN Watches w ON w.ID = h.WatchID
+      WHERE h.TrashedAt IS NULL AND w.TrashedAt IS NULL AND h.FoundAt >= ?1 ORDER BY h.FoundAt DESC LIMIT 100`,
+    tables: ['Watches', 'WatchHits'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  'changed.prices': {
+    sql: `SELECT Key AS key, Name AS title, Store AS store, Price AS price, CurrencyCode AS currency, TargetPrice AS target, LowestPriceAt AS at
+      FROM Products WHERE Status = 'Watching' AND LowestPriceAt >= ?1 AND Price IS NOT NULL AND Price <= LowestPrice ORDER BY LowestPriceAt DESC LIMIT 50`,
+    tables: ['Products'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  'changed.jobs': {
+    sql: `SELECT a.Key AS key, a.JobTitle AS title, o.Name AS company, a.Status AS stage, a.StatusAt AS at
+      FROM JobApplications a JOIN Organizations o ON o.ID = a.OrganizationID WHERE a.TrashedAt IS NULL AND a.StatusAt >= ?1 ORDER BY a.StatusAt DESC LIMIT 50`,
+    tables: ['JobApplications', 'Organizations'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  'changed.posts': {
+    sql: `SELECT lower(p.Section) AS section, count(*) AS n, max(p.CreatedAt) AS at FROM Posts p
+      WHERE p.IsUnread AND p.CreatedAt >= ?1 AND p.PublishedAt >= ?2 - ${14 * DAY} AND ${NOT_PRIVATE('p')} GROUP BY p.Section ORDER BY at DESC`,
+    tables: ['Posts'],
+    // News is what's new and recent: a show's back catalog, brought in when it's followed, isn't (Podcasts offers to tidy it).
+    bind: (p) => [p.since ?? 0, p.now ?? Date.now()],
     shape: 'rows',
   },
 
@@ -2835,138 +4867,6 @@ export const QUERIES = {
     shape: 'rows',
   },
 
-  // ------------------------------------------------------------------ Movies and shows (R13)
-  // The shows you follow, each with its next episode to watch (the oldest unwatched that has
-  // aired), how many are left, and when you last watched one; the most recently watched first.
-  'screen.shows': {
-    // Each show's episodes counted once, and its next one by a window, rather than a search per show.
-    sql: `WITH eps AS (SELECT i.ID, i.FeedID, i.ReadAt, i.PublishedAt FROM Posts i
-        WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND NOT i.InTrash AND i.Kind = 'Episode'),
-      per AS (SELECT FeedID, sum(ReadAt IS NULL) AS left, count(*) AS episodes, max(ReadAt) AS lastWatchedAt FROM eps GROUP BY FeedID),
-      nxt AS (SELECT FeedID, ID FROM (SELECT FeedID, ID, row_number() OVER (PARTITION BY FeedID ORDER BY PublishedAt, ID) AS r FROM eps WHERE ReadAt IS NULL) WHERE r = 1)
-      SELECT s.Key AS key, s.Name AS name, s.ImageURL AS imageUrl, s.PlatformID AS platformId, s.Description AS overview, s.Status AS status,
-        coalesce(per.left, 0) AS left, coalesce(per.episodes, 0) AS episodes, per.lastWatchedAt AS lastWatchedAt,
-        n.Key AS nextKey, n.Name AS nextTitle, v.VideoID AS nextVideoId, v.DurationSeconds AS nextDuration, n.PublishedAt AS nextAiredAt
-      FROM Feeds s LEFT JOIN per ON per.FeedID = s.ID LEFT JOIN nxt ON nxt.FeedID = s.ID
-        LEFT JOIN Posts n ON n.ID = nxt.ID LEFT JOIN VideoDetails v ON v.PostID = n.ID
-      WHERE s.Platform = 'TMDB' AND s.SourceKind = 'Series' AND s.TrashedAt IS NULL
-      ORDER BY n.Key IS NULL, coalesce(per.lastWatchedAt, s.CreatedAt) DESC`,
-    tables: ['Posts', 'VideoDetails', 'Feeds'],
-    bind: () => [],
-    shape: 'rows',
-  },
-  // One show you follow, by its source's key.
-  'screen.show': {
-    sql: `SELECT s.Key AS key, s.Name AS name, s.ImageURL AS imageUrl, s.PlatformID AS platformId, s.Description AS overview, s.TrashedAt AS trashedAt,
-        s.CategoryID AS categoryId, s.Status AS status FROM Feeds s WHERE s.Key = ?1 AND s.Platform = 'TMDB'`,
-    tables: ['Feeds'],
-    bind: (p) => [p.key ?? ''],
-    shape: 'row',
-  },
-  // A show's episodes you have, in order, watched or not.
-  'screen.episodes': {
-    sql: `SELECT i.Key AS key, i.Name AS title, i.ReadAt AS readAt, i.PublishedAt AS airedAt, i.FavoritedAt AS favoritedAt, v.VideoID AS videoId, v.DurationSeconds AS duration
-      FROM Posts i JOIN VideoDetails v ON v.PostID = i.ID
-      WHERE i.FeedID = (SELECT ID FROM Feeds WHERE Key = ?1) AND i.Kind = 'Episode' AND NOT i.InTrash ORDER BY i.PublishedAt`,
-    tables: ['Posts', 'VideoDetails', 'Feeds'],
-    bind: (p) => [p.key ?? ''],
-    shape: 'rows',
-  },
-  // Movies and specials: your watchlist (favorites not watched), watched, or all.
-  'screen.titles': {
-    sql: `SELECT i.Key AS key, i.Name AS title, i.Kind AS kind, b.ImageURL AS imageUrl, v.VideoID AS videoId, v.DurationSeconds AS duration,
-        v.StartsAt AS releaseAt, i.PublishedAt AS publishedAt, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt, i.DoneAt AS doneAt, i.CreatedAt AS createdAt,
-        r.Stars AS stars, r.PostID IS NOT NULL AS rated,
-        (SELECT json_group_array(x.WatchedAt) FROM (SELECT WatchedAt FROM ItemViewings WHERE PostID = i.ID AND RemovedAt IS NULL ORDER BY WatchedAt) x) AS again
-      FROM Posts i JOIN VideoDetails v ON v.PostID = i.ID LEFT JOIN PostBodies b ON b.PostID = i.ID LEFT JOIN ItemRatings r ON r.PostID = i.ID
-      WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND NOT i.InTrash AND i.Kind IN ('Movie', 'Special')
-        AND (?1 = 'all' OR (?1 = 'watchlist' AND i.FavoritedAt IS NOT NULL AND i.ReadAt IS NULL) OR (?1 = 'watched' AND i.ReadAt IS NOT NULL))
-      ORDER BY CASE WHEN ?1 = 'watched' THEN -i.ReadAt WHEN ?1 = 'watchlist' THEN -i.FavoritedAt ELSE -i.CreatedAt END LIMIT ?2`,
-    tables: ['Posts', 'VideoDetails', 'PostBodies', 'ItemRatings', 'ItemViewings'],
-    bind: (p) => [p.which ?? 'all', p.limit ?? 300],
-    shape: 'rows',
-  },
-  // One movie or special, by its item's key or by TMDB's number.
-  'screen.title': {
-    sql: `SELECT i.Key AS key, i.Name AS title, i.Kind AS kind, b.ImageURL AS imageUrl, b.Summary AS overview, v.VideoID AS videoId, v.DurationSeconds AS duration,
-        v.StartsAt AS releaseAt, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt, i.DoneAt AS doneAt, i.InTrash AS inTrash, r.Stars AS stars, r.PostID IS NOT NULL AS rated,
-        (SELECT json_group_array(json_object('key', x.Key, 'at', x.WatchedAt)) FROM (SELECT Key, WatchedAt FROM ItemViewings WHERE PostID = i.ID AND RemovedAt IS NULL ORDER BY WatchedAt DESC) x) AS again
-      FROM Posts i JOIN VideoDetails v ON v.PostID = i.ID LEFT JOIN PostBodies b ON b.PostID = i.ID LEFT JOIN ItemRatings r ON r.PostID = i.ID
-      WHERE i.ID = coalesce((SELECT ID FROM Posts WHERE Key = ?1), (SELECT PostID FROM VideoDetails WHERE Platform = 'TMDB' AND VideoID = ?2)) AND i.Kind IN ('Movie', 'Special')`,
-    tables: ['Posts', 'VideoDetails', 'PostBodies', 'ItemRatings', 'ItemViewings'],
-    bind: (p) => [p.key ?? '', p.videoId ?? ''],
-    shape: 'row',
-  },
-  // Watched lately: episodes and movies, newest first.
-  'screen.watched': {
-    sql: `SELECT i.Key AS key, i.Name AS title, i.Kind AS kind, i.ReadAt AS readAt, v.VideoID AS videoId, s.Key AS sourceKey, s.Name AS show, b.ImageURL AS imageUrl, r.Stars AS stars,
-        (SELECT count(*) FROM ItemViewings x WHERE x.PostID = i.ID AND x.RemovedAt IS NULL) AS again
-      FROM Posts i JOIN VideoDetails v ON v.PostID = i.ID LEFT JOIN Feeds s ON s.ID = i.FeedID LEFT JOIN PostBodies b ON b.PostID = i.ID LEFT JOIN ItemRatings r ON r.PostID = i.ID
-      WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND i.ReadAt IS NOT NULL AND NOT i.InTrash ORDER BY i.ReadAt DESC LIMIT ?1`,
-    tables: ['Posts', 'VideoDetails', 'Feeds', 'PostBodies', 'ItemRatings', 'ItemViewings'],
-    bind: (p) => [p.limit ?? 100],
-    shape: 'rows',
-  },
-  // Coming soon: the next episode of each show you follow, as TMDB told this device, and the
-  // movies on your watchlist still to come out.
-  'screen.coming': {
-    sql: `SELECT 'episode' AS what, s.Key AS key, s.Name AS name, s.ImageURL AS imageUrl, json_extract(c.Body, '$.next.season') AS season,
-          json_extract(c.Body, '$.next.episode') AS episode, json_extract(c.Body, '$.next.title') AS title, json_extract(c.Body, '$.next.airDate') AS day,
-          json_extract(c.Body, '$.network') AS network, json_extract(c.Body, '$.providers.stream[0]') AS provider
-        FROM Feeds s JOIN TitleCache c ON c.Kind = 'tv' AND c.TmdbID = substr(s.PlatformID, 4) AND c.Country = ?1
-        WHERE s.Platform = 'TMDB' AND s.SourceKind = 'Series' AND s.TrashedAt IS NULL AND json_extract(c.Body, '$.next.airDate') >= ?2
-      UNION ALL
-      SELECT i.Kind, i.Key, i.Name, b.ImageURL, NULL, NULL, NULL, strftime('%Y-%m-%d', v.StartsAt / 1000, 'unixepoch'), NULL, NULL
-        FROM Posts i JOIN VideoDetails v ON v.PostID = i.ID LEFT JOIN PostBodies b ON b.PostID = i.ID
-        WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND NOT i.InTrash AND i.Kind IN ('Movie', 'Special') AND i.ReadAt IS NULL AND v.StartsAt >= ?3
-      UNION ALL
-      SELECT 'credit', (j.value ->> 'type') || '/' || (j.value ->> 'id'), j.value ->> 'name', j.value ->> 'poster', NULL, NULL, min(p.Name), j.value ->> 'day', NULL, NULL
-        FROM People p JOIN PersonIdentities x ON x.PersonID = p.ID AND x.Kind = 'TMDB' AND x.Answer = 'Yes'
-          JOIN TitleCache c ON c.Kind = 'person' AND c.TmdbID = x.Value AND c.Country = '', json_each(c.Body, '$.credits') j
-        WHERE p.FollowedAt IS NOT NULL AND p.TrashedAt IS NULL AND j.value ->> 'day' >= ?2
-          AND NOT EXISTS (SELECT 1 FROM VideoDetails v JOIN Posts i ON i.ID = v.PostID WHERE v.Platform = 'TMDB' AND v.VideoID = (j.value ->> 'type') || '/' || (j.value ->> 'id') AND NOT i.InTrash)
-          AND NOT EXISTS (SELECT 1 FROM Feeds s WHERE s.Platform = 'TMDB' AND s.PlatformID = (j.value ->> 'type') || '/' || (j.value ->> 'id') AND s.TrashedAt IS NULL)
-        GROUP BY j.value ->> 'type', j.value ->> 'id'
-      ORDER BY day, name`,
-    tables: ['Feeds', 'TitleCache', 'Posts', 'VideoDetails', 'PostBodies', 'People', 'PersonIdentities'],
-    bind: (p) => [p.country ?? 'US', p.today ?? '', p.now ?? 0],
-    shape: 'rows',
-  },
-
-  // ------------------------------------------------------------------ what TMDB knows (R13)
-  // One entry this device keeps (TitleCache): a movie, a show, a season or a person.
-  'tmdb.cached': {
-    sql: `SELECT Body AS body, FetchedAt AS fetchedAt FROM TitleCache WHERE Kind = ?1 AND TmdbID = ?2 AND Country = ?3`,
-    tables: ['TitleCache'],
-    bind: (p) => [p.kind ?? '', String(p.id ?? ''), p.country ?? ''],
-    shape: 'row',
-  },
-
-  // The person in People who is this TMDB person, if you've said so.
-  'people.byTmdb': {
-    sql: `SELECT p.Key AS key, p.Name AS name, p.FollowedAt AS followedAt FROM PersonIdentities x JOIN People p ON p.ID = x.PersonID
-      WHERE x.Kind = 'TMDB' AND x.Value = ?1 AND x.Answer = 'Yes' AND p.TrashedAt IS NULL LIMIT 1`,
-    tables: ['People', 'PersonIdentities'],
-    bind: (p) => [String(p.id ?? '')],
-    shape: 'row',
-  },
-  // Someone in People with this name and no TMDB person yet: Same person?
-  'people.byName': {
-    sql: `SELECT p.Key AS key, p.Name AS name FROM People p WHERE lower(trim(p.Name)) = lower(trim(?1)) AND p.TrashedAt IS NULL
-        AND NOT EXISTS (SELECT 1 FROM PersonIdentities x WHERE x.PersonID = p.ID AND x.Kind = 'TMDB' AND x.Answer = 'Yes') LIMIT 1`,
-    tables: ['People', 'PersonIdentities'],
-    bind: (p) => [p.name ?? ''],
-    shape: 'row',
-  },
-  // TMDB's people you follow, whose credits this device keeps current.
-  'people.tmdbFollowed': {
-    sql: `SELECT DISTINCT x.Value AS id FROM PersonIdentities x JOIN People p ON p.ID = x.PersonID
-      WHERE x.Kind = 'TMDB' AND x.Answer = 'Yes' AND p.FollowedAt IS NOT NULL AND p.TrashedAt IS NULL`,
-    tables: ['People', 'PersonIdentities'],
-    bind: () => [],
-    shape: 'rows',
-  },
-
   // ------------------------------------------------------------------ settings
   // Every setting you changed: the library's, then this device's own (device 1).
   'settings.all': {
@@ -2976,7 +4876,626 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // Credit (Finances, Round 3).
+  'credit.scores': {
+    sql: `SELECT x.Key AS key, x.Score, x.Model, x.Bureau, x.Source, x.ScoredDate, x.CreatedAt
+      FROM CreditScores x
+      WHERE x.TrashedAt IS NULL ORDER BY x.ScoredDate DESC LIMIT 5000`,
+    tables: ['CreditScores'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'credit.reports': {
+    sql: `SELECT x.Key AS key, x.Bureau, x.PulledDate, x.Source, x.IssuesFound, x.NextFreeDate, x.CreatedAt
+      FROM CreditReports x
+      WHERE x.TrashedAt IS NULL ORDER BY x.PulledDate DESC LIMIT 5000`,
+    tables: ['CreditReports'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'credit.freezes': {
+    sql: `SELECT x.Key AS key, x.Bureau, x.Status, x.ChangedDate, x.ThawUntil, x.Notes, x.CreatedAt
+      FROM CreditFreezes x
+      WHERE x.TrashedAt IS NULL ORDER BY CASE x.Status WHEN 'Thawed' THEN 0 WHEN 'Not Frozen' THEN 1 ELSE 2 END, x.Bureau LIMIT 5000`,
+    tables: ['CreditFreezes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'credit.disputes': {
+    sql: `SELECT x.Key AS key, x.Item, x.Bureau, x.SentDate, x.ResponseDueDate, x.Outcome, x.Notes, x.CreatedAt
+      FROM CreditDisputes x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Outcome <> 'Waiting', x.SentDate DESC LIMIT 5000`,
+    tables: ['CreditDisputes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Free Stuff (Finances, Round 3).
+  'freestuff.opportunities': {
+    sql: `SELECT x.Key AS key, x.Name, x.OpportunityType, x.URL, x.EstimatedValue, x.EntryFrequency, x.EndDate, x.Eligibility, x.Status, x.Notes, x.CreatedAt
+      FROM FreeOpportunities x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Won', 'Ended'), x.EndDate IS NULL, x.EndDate, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['FreeOpportunities'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'freestuff.wins': {
+    sql: `SELECT x.Key AS key, x.Prize, r_FreeOpportunityID.Key AS FreeOpportunityID, r_FreeOpportunityID.Name AS FreeOpportunityName, x.WonDate, x.Value, x.TaxFormExpected, x.ReceivedDate, x.CreatedAt
+      FROM FreeWins x LEFT JOIN FreeOpportunities r_FreeOpportunityID ON r_FreeOpportunityID.ID = x.FreeOpportunityID
+      WHERE x.TrashedAt IS NULL ORDER BY x.WonDate DESC LIMIT 5000`,
+    tables: ['FreeWins', 'FreeOpportunities'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.freeOpportunitiesNames': {
+    sql: `SELECT Key AS key, Name AS name FROM FreeOpportunities WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['FreeOpportunities'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Income (Finances, Round 3).
+  'income.sources': {
+    sql: `SELECT x.Key AS key, x.Name, x.IncomeType, x.ExpectedAmount, x.Frequency, x.StartDate, x.EndDate, x.TaxForm, x.Notes, x.CreatedAt
+      FROM IncomeSources x
+      WHERE x.TrashedAt IS NULL ORDER BY x.EndDate IS NOT NULL, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['IncomeSources'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'income.stubs': {
+    sql: `SELECT x.Key AS key, r_IncomeSourceID.Key AS IncomeSourceID, r_IncomeSourceID.Name AS IncomeSourceName, x.PayDate, x.PeriodStart, x.PeriodEnd, x.Gross, x.FederalIncomeTax, x.StateIncomeTax, x.LocalIncomeTax, x.SocialSecurityTax, x.MedicareTax, x.RetirementContribution, x.HealthInsurance, x.OtherDeductions, x.Net, x.Hours, x.CreatedAt
+      FROM PayStubs x LEFT JOIN IncomeSources r_IncomeSourceID ON r_IncomeSourceID.ID = x.IncomeSourceID
+      WHERE x.TrashedAt IS NULL ORDER BY x.PayDate DESC LIMIT 5000`,
+    tables: ['PayStubs', 'IncomeSources'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.incomeSourcesNames': {
+    sql: `SELECT Key AS key, Name AS name FROM IncomeSources WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['IncomeSources'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Liabilities (Finances, Round 3).
+  'liabilities.debts': {
+    sql: `SELECT x.Key AS key, x.Name, x.AccountType, x.LastFour, x.InterestRate, x.CreditLimit, x.Notes, x.CreatedAt
+      FROM Accounts x
+      WHERE x.TrashedAt IS NULL AND (x.AccountType IN ('Credit Card', 'Loan', 'Mortgage') AND x.IsClosed = 0) ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'liabilities.terms': {
+    sql: `SELECT x.Key AS key, r_AccountID.Key AS AccountID, r_AccountID.Name AS AccountName, x.LoanType, x.StatementBalance, x.StatementDate, x.MinimumPayment, x.PaymentDueDay, x.OriginalAmount, x.TermMonths, x.StartDate, x.PayoffDate, x.Servicer, x.Notes, x.CreatedAt
+      FROM LoanDetails x LEFT JOIN Accounts r_AccountID ON r_AccountID.ID = x.AccountID
+      WHERE x.TrashedAt IS NULL ORDER BY x.StatementBalance DESC LIMIT 5000`,
+    tables: ['LoanDetails', 'Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.accountsNames': {
+    sql: `SELECT Key AS key, Name AS name FROM Accounts WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Accounts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Nutrition (Food, Round 3).
+  'nutrition.targets': {
+    sql: `SELECT x.Key AS key, x.Nutrient, x.Direction, x.Amount, x.Notes, x.CreatedAt
+      FROM NutritionTargets x
+      WHERE x.TrashedAt IS NULL ORDER BY CASE x.Nutrient WHEN 'Calories' THEN 0 WHEN 'Protein' THEN 1 WHEN 'Carbohydrates' THEN 2 WHEN 'Fat' THEN 3 WHEN 'Fiber' THEN 4 WHEN 'Sugar' THEN 5 ELSE 6 END LIMIT 5000`,
+    tables: ['NutritionTargets'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Sides (Food, Round 3).
+  // Snacks (Food, Round 3).
+  // Beverages (Food, Round 3).
+  // Dental (Health, Round 3).
+  'dental.treatments': {
+    sql: `SELECT x.Key AS key, x.Procedure, x.Tooth, x.Status, x.PlannedDate, x.DoneDate, x.Cost, x.InsurancePays, x.Notes, x.CreatedAt
+      FROM DentalTreatments x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Done', 'Declined'), coalesce(x.PlannedDate, x.DoneDate) DESC LIMIT 5000`,
+    tables: ['DentalTreatments'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Hygiene (Health, Round 3).
+  'hygiene.routines': {
+    sql: `SELECT x.Key AS key, x.Name, x.Schedule, x.Steps, x.LastDoneDate, x.Notes, x.CreatedAt
+      FROM CareRoutines x
+      WHERE x.TrashedAt IS NULL ORDER BY CASE x.Schedule WHEN 'Morning' THEN 0 WHEN 'Evening' THEN 1 WHEN 'Daily' THEN 2 WHEN 'Weekly' THEN 3 WHEN 'Monthly' THEN 4 ELSE 5 END, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['CareRoutines'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'hygiene.products': {
+    sql: `SELECT x.Key AS key, x.Name, x.ProductType, x.BrandName, x.OpenedDate, x.ReplaceDate, x.Price, x.StoreName, x.Notes, x.CreatedAt
+      FROM CareProducts x
+      WHERE x.TrashedAt IS NULL ORDER BY x.ReplaceDate IS NULL, x.ReplaceDate, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['CareProducts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'hygiene.visits': {
+    sql: `SELECT x.Key AS key, x.VisitType, x.PlaceName, x.VisitAt, x.Cost, x.Tip, x.RepeatEveryWeeks, x.Notes, x.CreatedAt
+      FROM GroomingVisits x
+      WHERE x.TrashedAt IS NULL ORDER BY x.VisitAt DESC LIMIT 5000`,
+    tables: ['GroomingVisits'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Mental (Health, Round 3).
+  'mental.coping': {
+    sql: `SELECT x.Key AS key, x.Name, x.ToolType, x.Steps, x.HelpfulRating, x.CreatedAt
+      FROM CopingTools x
+      WHERE x.TrashedAt IS NULL ORDER BY CASE x.ToolType WHEN 'Warning Sign' THEN 0 WHEN 'Calming' THEN 1 WHEN 'Movement' THEN 2 WHEN 'Grounding' THEN 3 WHEN 'Distraction' THEN 4 WHEN 'Safe Place' THEN 5 WHEN 'Reach Out' THEN 6 WHEN 'Professional' THEN 7 ELSE 8 END, x.HelpfulRating DESC LIMIT 5000`,
+    tables: ['CopingTools'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Institutions (Government, Round 3).
+  'institutions.bodies': {
+    sql: `SELECT x.Key AS key, r_OrganizationID.Key AS OrganizationID, r_OrganizationID.Name AS OrganizationName, x.BodyType, x.Branch, x.JurisdictionLevel, x.PlaceName, x.WebsiteURL, x.Phone, x.Services, x.CreatedAt
+      FROM GovernmentBodies x LEFT JOIN Organizations r_OrganizationID ON r_OrganizationID.ID = x.OrganizationID
+      WHERE x.TrashedAt IS NULL ORDER BY CASE x.JurisdictionLevel WHEN 'National' THEN 0 WHEN 'State' THEN 1 WHEN 'County' THEN 2 WHEN 'Local' THEN 3 ELSE 4 END, x.Branch LIMIT 5000`,
+    tables: ['GovernmentBodies', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.organizationsNames': {
+    sql: `SELECT Key AS key, Name AS name FROM Organizations WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Laws (Government, Round 3).
+  'laws.bills': {
+    sql: `SELECT x.Key AS key, x.Name, x.LawType, x.Citation, x.Body, x.Status, x.IntroducedDate, x.EnactedDate, x.Summary, x.FullTextURL, x.CreatedAt
+      FROM Laws x
+      WHERE x.TrashedAt IS NULL AND (x.LawType NOT IN ('Regulation', 'Executive Order', 'Ballot Measure')) ORDER BY x.Status IN ('Failed', 'Repealed', 'Struck Down', 'Vetoed'), x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Laws'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'laws.policies': {
+    sql: `SELECT x.Key AS key, x.Name, x.LawType, x.Citation, x.Body, x.Status, x.IntroducedDate, x.EnactedDate, x.Summary, x.FullTextURL, x.CreatedAt
+      FROM Laws x
+      WHERE x.TrashedAt IS NULL AND (x.LawType IN ('Regulation', 'Executive Order')) ORDER BY x.Status IN ('Failed', 'Repealed', 'Struck Down', 'Vetoed'), x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Laws'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'laws.rights': {
+    sql: `SELECT x.Key AS key, x.Name, x.Topic, x.PlaceName, x.Summary, x.SourceURL, x.CreatedAt
+      FROM Rights x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Topic, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Rights'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'laws.cases': {
+    sql: `SELECT x.Key AS key, x.Name, x.Court, x.DocketNumber, x.Citation, x.Status, x.FiledDate, x.DecidedDate, x.Outcome, x.OpinionURL, x.CreatedAt
+      FROM CourtCases x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status <> 'Pending', x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['CourtCases'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Elections (Government, Round 3).
+  'elections.upcoming': {
+    sql: `SELECT x.Key AS key, x.Name, x.ElectionType, x.ElectionDate, x.JurisdictionLevel, x.PlaceName, x.RegistrationDeadline, x.MailBallotRequestDeadline, x.EarlyVotingStart, x.EarlyVotingEnd, x.InfoURL, x.ResultsURL, x.CreatedAt
+      FROM Elections x
+      WHERE x.TrashedAt IS NULL ORDER BY x.ElectionDate < date('now'), x.ElectionDate LIMIT 5000`,
+    tables: ['Elections'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'elections.candidates': {
+    sql: `SELECT x.Key AS key, x.Name, r_ElectionID.Key AS ElectionID, r_ElectionID.Name AS ElectionName, x.Office, x.Party, x.IsIncumbent, x.Outcome, x.WebsiteURL, x.Notes, x.CreatedAt
+      FROM Candidates x LEFT JOIN Elections r_ElectionID ON r_ElectionID.ID = x.ElectionID
+      WHERE x.TrashedAt IS NULL ORDER BY x.Outcome <> 'Pending', x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Candidates', 'Elections'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'elections.measures': {
+    sql: `SELECT x.Key AS key, x.Name, x.LawType, x.Citation, x.Body, x.Status, x.IntroducedDate, x.EnactedDate, x.Summary, x.FullTextURL, x.CreatedAt
+      FROM Laws x
+      WHERE x.TrashedAt IS NULL AND (x.LawType = 'Ballot Measure') ORDER BY x.Status IN ('Failed', 'Repealed', 'Struck Down', 'Vetoed'), x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Laws'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.electionsNames': {
+    sql: `SELECT Key AS key, Name AS name FROM Elections WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Elections'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Knowledge (Education, Round 3).
+  'knowledge.museums': {
+    sql: `SELECT x.Key AS key, x.Name, x.AttractionType, x.PlaceName, x.Address, x.Cost, x.FreeDays, x.Status, x.VisitedDate, x.WebsiteURL, x.Phone, x.Notes, x.CreatedAt
+      FROM Attractions x
+      WHERE x.TrashedAt IS NULL AND (x.AttractionType IN ('Museum', 'Art Museum', 'History Museum', 'Science Center', 'Natural History Museum', 'Children’s Museum', 'Historic Site', 'Zoo or Aquarium', 'Botanical Garden', 'Planetarium')) ORDER BY x.Status = 'Been', x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Attractions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'knowledge.cards': {
+    sql: `SELECT x.Key AS key, x.Name, x.CardLastFour, x.PlaceName, x.ExpiresDate, x.Lends, x.WebsiteURL, x.CatalogURL, x.Notes, x.CreatedAt
+      FROM LibraryCards x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['LibraryCards'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'knowledge.loans': {
+    sql: `SELECT x.Key AS key, x.Title, r_LibraryCardID.Key AS LibraryCardID, r_LibraryCardID.Name AS LibraryCardName, x.Format, x.Status, x.BorrowedDate, x.DueDate, x.ReturnedDate, x.Renewals, x.Notes, x.CreatedAt
+      FROM LibraryLoans x LEFT JOIN LibraryCards r_LibraryCardID ON r_LibraryCardID.ID = x.LibraryCardID
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status = 'Returned', x.DueDate IS NULL, x.DueDate LIMIT 5000`,
+    tables: ['LibraryLoans', 'LibraryCards'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'knowledge.datasets': {
+    sql: `SELECT x.Key AS key, x.Name, x.PublisherName, x.Topic, x.Format, x.UpdateFrequency, x.License, x.DataURL, x.LastCheckedDate, x.Notes, x.CreatedAt
+      FROM Datasets x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Topic, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Datasets'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.libraryCardsNames': {
+    sql: `SELECT Key AS key, Name AS name FROM LibraryCards WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['LibraryCards'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Movies (Entertainment, Round 3).
+  'movies.cinemas': {
+    sql: `SELECT x.Key AS key, x.Name, x.VenueType, x.PlaceName, x.Address, x.Phone, x.WebsiteURL, x.CalendarURL, x.IsFavorite, x.Notes, x.CreatedAt
+      FROM Venues x
+      WHERE x.TrashedAt IS NULL AND (x.VenueType IN ('Cinema', 'Drive-in')) ORDER BY x.IsFavorite DESC, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Venues'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'movies.filmmakers': {
+    sql: `SELECT x.Key AS key, x.Name, x.Role, x.KnownFor, x.WebsiteURL, x.Notes, x.CreatedAt
+      FROM Creators x
+      WHERE x.TrashedAt IS NULL AND (x.Role IN ('Actor', 'Director', 'Writer', 'Composer', 'Studio')) ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Creators'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Radio (Entertainment, Round 3).
+  'radio.stations': {
+    sql: `SELECT x.Key AS key, x.Name, x.CallSign, x.Band, x.Frequency, x.PlaceName, x.Genre, x.StreamURL, x.WebsiteURL, x.IsFavorite, x.Notes, x.CreatedAt
+      FROM RadioStations x
+      WHERE x.TrashedAt IS NULL ORDER BY x.IsFavorite DESC, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['RadioStations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'radio.hosts': {
+    sql: `SELECT x.Key AS key, x.Name, x.Role, x.KnownFor, x.WebsiteURL, x.Notes, x.CreatedAt
+      FROM Creators x
+      WHERE x.TrashedAt IS NULL AND (x.Role = 'Host') ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Creators'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Stand-up (Entertainment, Round 3).
+  'standup.comics': {
+    sql: `SELECT x.Key AS key, x.Name, x.Role, x.KnownFor, x.WebsiteURL, x.Notes, x.CreatedAt
+      FROM Creators x
+      WHERE x.TrashedAt IS NULL AND (x.Role = 'Comedian') ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Creators'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'standup.shows': {
+    sql: `SELECT x.Key AS key, x.Name, x.ShowType, x.Performer, r_VenueID.Key AS VenueID, r_VenueID.Name AS VenueName, x.StartsAt, x.EndsOn, x.Status, x.TicketPrice, x.Seats, x.TicketURL, x.Notes, x.CreatedAt
+      FROM Shows x LEFT JOIN Venues r_VenueID ON r_VenueID.ID = x.VenueID
+      WHERE x.TrashedAt IS NULL AND (x.ShowType IN ('Comedy show', 'Open mic')) ORDER BY x.Status IN ('Went', 'Skipped'), x.StartsAt IS NULL, x.StartsAt LIMIT 5000`,
+    tables: ['Shows', 'Venues'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'standup.specials': {
+    sql: `SELECT x.Key AS key, x.Name, x.ComedianName, x.ReleaseYear, x.WhereToWatch, x.WatchURL, x.Status, x.Rating, x.Notes, x.CreatedAt
+      FROM Specials x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status = 'Watched', x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Specials'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'standup.clubs': {
+    sql: `SELECT x.Key AS key, x.Name, x.VenueType, x.PlaceName, x.Address, x.Phone, x.WebsiteURL, x.CalendarURL, x.IsFavorite, x.Notes, x.CreatedAt
+      FROM Venues x
+      WHERE x.TrashedAt IS NULL AND (x.VenueType = 'Comedy club') ORDER BY x.IsFavorite DESC, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Venues'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.venuesNames': {
+    sql: `SELECT Key AS key, Name AS name FROM Venues WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Venues'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Television (Entertainment, Round 3).
+  'television.people': {
+    sql: `SELECT x.Key AS key, x.Name, x.Role, x.KnownFor, x.WebsiteURL, x.Notes, x.CreatedAt
+      FROM Creators x
+      WHERE x.TrashedAt IS NULL AND (x.Role IN ('Actor', 'Writer', 'Director', 'Host')) ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Creators'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'television.networks': {
+    sql: `SELECT x.Key AS key, x.Name, x.Role, x.KnownFor, x.WebsiteURL, x.Notes, x.CreatedAt
+      FROM Creators x
+      WHERE x.TrashedAt IS NULL AND (x.Role IN ('Network', 'Studio')) ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Creators'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Theater (Entertainment, Round 3).
+  'theater.productions': {
+    sql: `SELECT x.Key AS key, x.Name, x.ShowType, x.Performer, r_VenueID.Key AS VenueID, r_VenueID.Name AS VenueName, x.StartsAt, x.EndsOn, x.Status, x.TicketPrice, x.Seats, x.TicketURL, x.Notes, x.CreatedAt
+      FROM Shows x LEFT JOIN Venues r_VenueID ON r_VenueID.ID = x.VenueID
+      WHERE x.TrashedAt IS NULL AND (x.ShowType IN ('Play', 'Musical', 'Opera', 'Dance')) ORDER BY x.Status IN ('Went', 'Skipped'), x.StartsAt IS NULL, x.StartsAt LIMIT 5000`,
+    tables: ['Shows', 'Venues'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'theater.companies': {
+    sql: `SELECT x.Key AS key, x.Name, x.Role, x.KnownFor, x.WebsiteURL, x.Notes, x.CreatedAt
+      FROM Creators x
+      WHERE x.TrashedAt IS NULL AND (x.Role IN ('Theater company', 'Playwright')) ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Creators'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'theater.stages': {
+    sql: `SELECT x.Key AS key, x.Name, x.VenueType, x.PlaceName, x.Address, x.Phone, x.WebsiteURL, x.CalendarURL, x.IsFavorite, x.Notes, x.CreatedAt
+      FROM Venues x
+      WHERE x.TrashedAt IS NULL AND (x.VenueType IN ('Theater', 'Amphitheater', 'Concert hall')) ORDER BY x.IsFavorite DESC, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Venues'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Regulations (Local, Round 3).
+  'regulations.rules': {
+    sql: `SELECT x.Key AS key, x.Name, x.Topic, x.Level, x.PlaceName, x.Summary, x.Penalty, x.SourceURL, x.CheckedDate, x.CreatedAt
+      FROM LocalRules x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Topic, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['LocalRules'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'regulations.permits': {
+    sql: `SELECT x.Key AS key, x.Name, x.PermitType, x.Issuer, x.PermitNumber, x.Status, x.AppliedDate, x.IssuedDate, x.ExpiresDate, x.Fee, x.InfoURL, x.Notes, x.CreatedAt
+      FROM Permits x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Expired', 'Denied'), x.ExpiresDate IS NULL, x.ExpiresDate LIMIT 5000`,
+    tables: ['Permits'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Locals (Local, Round 3).
+  'locals.services': {
+    sql: `SELECT x.Key AS key, x.Name, x.ServiceType, x.ContactName, x.Phone, x.WebsiteURL, x.PlaceName, x.LastUsedDate, x.Rating, x.LicenseChecked, x.LicenseNumber, x.Notes, x.CreatedAt
+      FROM LocalServices x
+      WHERE x.TrashedAt IS NULL ORDER BY x.ServiceType, x.Rating DESC, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['LocalServices'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'locals.groups': {
+    sql: `SELECT x.Key AS key, x.Name, x.GroupType, x.PlaceName, x.MeetingSchedule, x.Phone, x.WebsiteURL, x.IsMember, x.Notes, x.CreatedAt
+      FROM CommunityGroups x
+      WHERE x.TrashedAt IS NULL ORDER BY x.IsMember DESC, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['CommunityGroups'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // History (Local, Round 3).
+  'heritage.places': {
+    sql: `SELECT x.Key AS key, x.Name, x.SiteType, x.PlaceName, x.Period, x.NRHPReferenceNumber, x.Status, x.VisitedDate, x.WebsiteURL, x.Story, x.CreatedAt
+      FROM HistoricPlaces x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status = 'Visited', x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['HistoricPlaces'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'heritage.stories': {
+    sql: `SELECT x.Key AS key, x.Title, x.PlaceName, x.Period, x.Story, x.SourceName, x.SourceURL, x.CreatedAt
+      FROM HistoryNotes x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Period, x.Title COLLATE NOCASE LIMIT 5000`,
+    tables: ['HistoryNotes'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Attractions (Local, Round 3).
+  'attractions.places': {
+    sql: `SELECT x.Key AS key, x.Name, x.AttractionType, x.PlaceName, x.Address, x.Cost, x.FreeDays, x.Status, x.VisitedDate, x.WebsiteURL, x.Phone, x.Notes, x.CreatedAt
+      FROM Attractions x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status = 'Been', x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Attractions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'attractions.events': {
+    sql: `SELECT x.Key AS key, x.Name, x.EventType, x.PlaceName, x.StartsAt, x.EndsOn, x.Cost, x.Price, x.Status, x.InfoURL, x.Notes, x.CreatedAt
+      FROM LocalEvents x
+      WHERE x.TrashedAt IS NULL ORDER BY x.Status IN ('Went', 'Skipped'), x.StartsAt LIMIT 5000`,
+    tables: ['LocalEvents'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Fauna (Nature, Round 3).
+  'fauna.species': {
+    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.ConservationStatus, x.Hazard, x.ListStatus, x.INaturalistTaxonID, x.InfoURL, x.Notes, x.CreatedAt
+      FROM Species x
+      WHERE x.TrashedAt IS NULL AND (x.Kingdom = 'Animalia') ORDER BY x.ListStatus = 'Seen', x.CommonName COLLATE NOCASE LIMIT 5000`,
+    tables: ['Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'fauna.sightings': {
+    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.Count, x.ObservationURL, x.Notes, x.CreatedAt
+      FROM Sightings x LEFT JOIN Species r_SpeciesID ON r_SpeciesID.ID = x.SpeciesID
+      WHERE x.TrashedAt IS NULL AND (r_SpeciesID.Kingdom = 'Animalia') ORDER BY x.SeenAt DESC LIMIT 5000`,
+    tables: ['Sightings', 'Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.speciesNames': {
+    sql: `SELECT Key AS key, CommonName AS name FROM Species WHERE TrashedAt IS NULL ORDER BY CommonName COLLATE NOCASE LIMIT 5000`,
+    tables: ['Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Flora (Nature, Round 3).
+  'flora.species': {
+    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.ConservationStatus, x.Hazard, x.ListStatus, x.INaturalistTaxonID, x.InfoURL, x.Notes, x.CreatedAt
+      FROM Species x
+      WHERE x.TrashedAt IS NULL AND (x.Kingdom = 'Plantae') ORDER BY x.ListStatus = 'Seen', x.CommonName COLLATE NOCASE LIMIT 5000`,
+    tables: ['Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'flora.sightings': {
+    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.Count, x.ObservationURL, x.Notes, x.CreatedAt
+      FROM Sightings x LEFT JOIN Species r_SpeciesID ON r_SpeciesID.ID = x.SpeciesID
+      WHERE x.TrashedAt IS NULL AND (r_SpeciesID.Kingdom = 'Plantae') ORDER BY x.SeenAt DESC LIMIT 5000`,
+    tables: ['Sightings', 'Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Fungi (Nature, Round 3).
+  'fungi.species': {
+    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.ConservationStatus, x.Hazard, x.ListStatus, x.INaturalistTaxonID, x.InfoURL, x.Notes, x.CreatedAt
+      FROM Species x
+      WHERE x.TrashedAt IS NULL AND (x.Kingdom = 'Fungi') ORDER BY x.ListStatus = 'Seen', x.CommonName COLLATE NOCASE LIMIT 5000`,
+    tables: ['Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'fungi.sightings': {
+    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.Count, x.ObservationURL, x.Notes, x.CreatedAt
+      FROM Sightings x LEFT JOIN Species r_SpeciesID ON r_SpeciesID.ID = x.SpeciesID
+      WHERE x.TrashedAt IS NULL AND (r_SpeciesID.Kingdom = 'Fungi') ORDER BY x.SeenAt DESC LIMIT 5000`,
+    tables: ['Sightings', 'Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Microbes (Nature, Round 3).
+  'microbes.species': {
+    sql: `SELECT x.Key AS key, x.CommonName, x.ScientificName, x.Kingdom, x.TaxonGroup, x.NativeStatus, x.ConservationStatus, x.Hazard, x.ListStatus, x.INaturalistTaxonID, x.InfoURL, x.Notes, x.CreatedAt
+      FROM Species x
+      WHERE x.TrashedAt IS NULL AND (x.Kingdom IN ('Chromista', 'Protozoa', 'Bacteria')) ORDER BY x.ListStatus = 'Seen', x.CommonName COLLATE NOCASE LIMIT 5000`,
+    tables: ['Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'microbes.sightings': {
+    sql: `SELECT x.Key AS key, r_SpeciesID.Key AS SpeciesID, r_SpeciesID.CommonName AS SpeciesName, x.SeenAt, x.PlaceName, x.Count, x.ObservationURL, x.Notes, x.CreatedAt
+      FROM Sightings x LEFT JOIN Species r_SpeciesID ON r_SpeciesID.ID = x.SpeciesID
+      WHERE x.TrashedAt IS NULL AND (r_SpeciesID.Kingdom IN ('Chromista', 'Protozoa', 'Bacteria')) ORDER BY x.SeenAt DESC LIMIT 5000`,
+    tables: ['Sightings', 'Species'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Sources (Personal, Round 3).
+  'sources.bookmarks': {
+    sql: `SELECT x.Key AS key, x.Name, x.URL, x.Description, x.IsFavorite, x.IsRead, x.Notes, x.CreatedAt
+      FROM Bookmarks x
+      WHERE x.TrashedAt IS NULL ORDER BY x.IsFavorite DESC, x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['Bookmarks'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Apps (Technology, Round 3).
+  'apps.apps': {
+    sql: `SELECT x.Key AS key, x.Name, x.SoftwareType, r_DeveloperOrganizationID.Key AS DeveloperOrganizationID, r_DeveloperOrganizationID.Name AS DeveloperOrganizationName, x.LicenseModel, x.OpenSourceLicense, x.WebsiteURL, x.RepositoryURL, x.Description, x.CreatedAt
+      FROM SoftwareProducts x LEFT JOIN Organizations r_DeveloperOrganizationID ON r_DeveloperOrganizationID.ID = x.DeveloperOrganizationID
+      WHERE x.TrashedAt IS NULL AND (x.SoftwareType <> 'Operating System') ORDER BY x.Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['SoftwareProducts', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'apps.licenses': {
+    sql: `SELECT x.Key AS key, r_SoftwareProductID.Key AS SoftwareProductID, r_SoftwareProductID.Name AS SoftwareProductName, x.LicenseType, x.LicenseKeyLastFour, x.Seats, x.PurchaseDate, x.ExpirationDate, x.Cost, x.BillingFrequency, x.Notes, x.CreatedAt
+      FROM SoftwareLicenses x LEFT JOIN SoftwareProducts r_SoftwareProductID ON r_SoftwareProductID.ID = x.SoftwareProductID
+      WHERE x.TrashedAt IS NULL ORDER BY x.ExpirationDate IS NULL, x.ExpirationDate LIMIT 5000`,
+    tables: ['SoftwareLicenses', 'SoftwareProducts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.softwareProductsNames': {
+    sql: `SELECT Key AS key, Name AS name FROM SoftwareProducts WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 5000`,
+    tables: ['SoftwareProducts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Systems (Technology, Round 3).
+  'systems.systems': {
+    sql: `SELECT x.Key AS key, r_SoftwareProductID.Key AS SoftwareProductID, r_SoftwareProductID.Name AS SoftwareProductName, x.VersionNumber, x.ReleaseChannel, x.ReleaseDate, x.EndOfSupportDate, x.IsLTS, x.ReleaseNotesURL, x.CreatedAt
+      FROM SoftwareVersions x LEFT JOIN SoftwareProducts r_SoftwareProductID ON r_SoftwareProductID.ID = x.SoftwareProductID
+      WHERE x.TrashedAt IS NULL AND (r_SoftwareProductID.SoftwareType = 'Operating System') ORDER BY x.EndOfSupportDate IS NULL, x.EndOfSupportDate LIMIT 5000`,
+    tables: ['SoftwareVersions', 'SoftwareProducts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'systems.devices': {
+    sql: `SELECT x.Key AS key, r_HardwareItemID.Key AS HardwareItemID, COALESCE(r_HardwareItemID.Name, (SELECT TRIM(COALESCE(o.Name || ' ', '') || m.Name) FROM HardwareModels m LEFT JOIN Organizations o ON o.ID = m.ManufacturerOrganizationID WHERE m.ID = r_HardwareItemID.HardwareModelID)) AS HardwareItemName, r_SoftwareVersionID.Key AS SoftwareVersionID, (SELECT p.Name || ' ' || r_SoftwareVersionID.VersionNumber FROM SoftwareProducts p WHERE p.ID = r_SoftwareVersionID.SoftwareProductID) AS SoftwareVersionName, r_SoftwareVersionID.EndOfSupportDate, x.InstalledDate, x.IsAutoUpdate, x.CreatedAt
+      FROM SoftwareInstallations x LEFT JOIN HardwareItems r_HardwareItemID ON r_HardwareItemID.ID = x.HardwareItemID LEFT JOIN SoftwareVersions r_SoftwareVersionID ON r_SoftwareVersionID.ID = x.SoftwareVersionID
+      WHERE x.TrashedAt IS NULL ORDER BY HardwareItemName COLLATE NOCASE, x.InstalledDate DESC LIMIT 5000`,
+    tables: ['SoftwareInstallations', 'HardwareItems', 'HardwareModels', 'Organizations', 'SoftwareVersions', 'SoftwareProducts'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.hardwareItemsNames': {
+    sql: `SELECT h.Key AS key, COALESCE(h.Name, (SELECT TRIM(COALESCE(o.Name || ' ', '') || m.Name) FROM HardwareModels m LEFT JOIN Organizations o ON o.ID = m.ManufacturerOrganizationID WHERE m.ID = h.HardwareModelID)) AS name FROM HardwareItems h WHERE h.TrashedAt IS NULL AND h.Status NOT IN ('Retired', 'Lost', 'Sold') ORDER BY name COLLATE NOCASE LIMIT 5000`,
+    tables: ['HardwareItems', 'HardwareModels', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'r3.softwareVersionsNames': {
+    sql: `SELECT v.Key AS key, p.Name || ' ' || v.VersionNumber AS name FROM SoftwareVersions v JOIN SoftwareProducts p ON p.ID = v.SoftwareProductID WHERE v.TrashedAt IS NULL AND p.SoftwareType = 'Operating System' ORDER BY name COLLATE NOCASE LIMIT 5000`,
+    tables: ['SoftwareVersions', 'SoftwareProducts'],
+    bind: () => [],
+    shape: 'rows',
+  },
 };
+
+// The in-depth design's new tables (db/v2/spec-queries.js, written by scripts/spec-app.mjs): each tab's rows and
+// each table's names. A hand-written query of the same name wins.
+for (const [name, q] of Object.entries(SPEC_QUERIES)) QUERIES[name] ??= q;
+// What links to a person, an organization, a home… (db/v2/link-queries.js, written by scripts/spec-app.mjs).
+for (const [name, q] of Object.entries(LINK_QUERIES)) QUERIES[name] ??= q;
+
+// Round 3 modules that show part of another module's rows (Sides shows Recipes' sides): the
+// other module's query, kept to these rows by one more condition on its own last WHERE.
+/** @param {string} base the other module's query @param {string} where */
+const narrowed = (base, where) => {
+  const q = QUERIES[/** @type {keyof typeof QUERIES} */ (base)], sql = /** @type {string} */ (q.sql), i = sql.lastIndexOf(' WHERE ');
+  return { ...q, sql: `${sql.slice(0, i)} WHERE (${where}) AND ${sql.slice(i + 7)}` };
+};
+/** @type {Record<string, typeof QUERIES[keyof typeof QUERIES]>} */
+const NARROWED = {
+  'sides.recipes': narrowed('recipes.list', "r.MealType = 'Side'"),
+  'snacks.recipes': narrowed('recipes.list', "r.MealType IN ('Snack', 'Dessert')"),
+  'beverages.recipes': narrowed('recipes.list', "r.MealType = 'Beverage'"),
+  'dental.doctors': narrowed('medical.doctors', "d.Specialty IN ('Dentist', 'Orthodontist')"),
+  'dental.appointments': narrowed('medical.appointments', "a.AppointmentType = 'Dental Cleaning' OR dr.Specialty IN ('Dentist', 'Orthodontist')"),
+  'mental.doctors': narrowed('medical.doctors', "d.Specialty IN ('Therapist', 'Psychiatrist')"),
+  'mental.appointments': narrowed('medical.appointments', "a.AppointmentType = 'Therapy' OR dr.Specialty IN ('Therapist', 'Psychiatrist')"),
+  'mental.conditions': narrowed('medical.conditions', "c.ConditionType = 'Mental Health'"),
+};
+Object.assign(QUERIES, NARROWED);
 
 // A category from the panel (?cat= in a section's address): the lists, and Mark all read,
 // keep to what's filed under it, its subcategories included (two levels: CategoryTree).

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devices · Seymour</title>
+<meta name="description" content="Your devices, when their updates end and their warranties, and which online accounts have 2-step sign-in.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/legal.css">
+</head>
+<body>
+<a class="skip" href="#help">Skip to the page</a>
+<header>
+  <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
+  <nav aria-label="Seymour's help and policies">
+    <a href="/help/">Help</a>
+    <a href="/privacy">Privacy policy</a>
+    <a href="/terms">Terms of use</a>
+    <a href="/about">About</a>
+  </nav>
+</header>
+<main id="help">
+<p class="crumb"><a href="/help/">Help</a></p>
+<h1>Devices</h1>
+<p class="updated">Last updated December 16, 2026</p>
+
+<p class="short">Devices keeps your devices with when their makers stop sending updates and when their warranties end, and lists your online accounts with whether each has 2-step sign-in. It never stores passwords.</p>
+<h2 id="how-do-i">How do I…</h2>
+<h3 id="add">Add a device</h3>
+<p>Press <strong>Add a device</strong> and type its maker and model, such as Apple and iPhone 15, and pick its kind. Everything else is optional. Devices of the same model share one model, so its kind and when its updates end are said once.</p>
+<h3 id="updates">See which devices no longer get updates</h3>
+<p>Add <strong>Updates end</strong>: when the maker stops sending software and security updates, often called end of support on the maker's own site. A year or a month is fine. Or press <strong>Look up end of updates</strong> after typing the maker and model: Seymour asks endoflife.date, a free, community-kept list of phones, tablets, watches and computers (and Windows and macOS), and fills in the date when the maker has published one. Apple doesn't publish one for iPhones it still updates, so that stays empty. A device whose updates have ended is marked <em>No more updates</em>, and one whose updates end within six months is marked <em>Updates end soon</em>. Seymour never guesses this date: without one, nothing is shown.</p>
+<h3 id="releases">See a device's newest update</h3>
+<p>Follow the device's release feed in <a href="/help/updates">Updates</a>, such as a router's firmware releases, then pick it as the device's <strong>Release feed</strong>. Its newest release shows on the device's card.</p>
+<h3 id="warranty">Keep warranties in view</h3>
+<p>Add <strong>Warranty ends</strong>, with where and when you bought it. A warranty that ends within 60 days is marked <em>Warranty ends soon</em>. The serial number helps with a warranty claim.</p>
+<h3 id="past">Retire a device</h3>
+<p><strong>Retire</strong> moves a device to <strong>Past</strong>, where you keep its record. <strong>Use again</strong> brings it back.</p>
+<h3 id="accounts">Check your accounts' 2-step sign-in</h3>
+<p>On <strong>Accounts</strong>, add the online accounts that matter, such as email and your bank, and say whether 2-step sign-in is on (a code, key or passkey as well as the password). Accounts without it are marked <em>No 2-step</em>. You can note the entry's name in your password manager so you can find it; Seymour has no place for the password itself, and you shouldn't put one in Notes.</p>
+<h3 id="breaches">See which accounts' sites had a data breach</h3>
+<p>Give an account its <strong>Website</strong> (or name it exactly as the site is known) and Seymour checks it against the public list of breached sites kept by Have I Been Pwned. A breach after your last password change is marked <em>Breach: change this password</em> in red; one before it is shown quietly. The list comes to your device at most once a week and is matched here, so nothing about your accounts is sent.</p>
+<h3 id="password-check">Check whether a password has leaked</h3>
+<p>At the top of <strong>Accounts</strong>, type a password under <strong>Is a password in known leaks?</strong> and press <strong>Check</strong>. Seymour scrambles it on your device (SHA-1) and sends only the first 5 of the 40 characters to Pwned Passwords, which answers with every leaked password starting the same way; the match is found on your device. The password is never sent or kept, and the field clears at once. A password found in leaks shouldn't be used anywhere.</p>
+<h3 id="table">Change many at once</h3>
+<p>Each tab has a Table view: click values to change them, then click outside the table to save, with Undo. See <a href="/help/getting-around#change-many-at-once">Getting around</a>.</p>
+<h2 id="privacy">What's shared</h2>
+<p>Nothing leaves your devices except through your own sync and the three checks above: the maker and model you look up go to endoflife.date, 5 characters of a password's fingerprint go to Pwned Passwords, and the breach list is fetched whole, with no cookies. To keep this from someone who picks up your device, lock Seymour in Settings, Privacy. See <a href="/privacy">the privacy policy</a>.</p>
+
+</main>
+<footer>
+  <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
+  <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>
+</footer>
+</body>
+</html>

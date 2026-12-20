@@ -15,6 +15,9 @@ import { useWords } from '../words.js';
 import { permission, allow } from '../notify.js';
 import { money, storeOf, priceNumber } from '../product-price.js';
 import { readProduct, checkProduct, pricesOf } from '../products.js';
+import { startAdd, takeStart } from '../start-add.js';
+import { route, href, navigate } from '../router.js';
+import { today, daysBetween } from '@db/v2/records.js';
 import '../jobs.css';
 
 /** @typedef {import('../products.js').ProductRow} ProductRow */
@@ -23,19 +26,37 @@ const dayOf = (/** @type {number | null} */ at) => (at ? new Intl.DateTimeFormat
 
 export function ProductsScreen() {
   const ready = useWords('products');
-  const rows = /** @type {ProductRow[] | null} */ (useQuery('products.list').result.value ?? null);
+  const all = /** @type {ProductRow[] | null} */ (useQuery('products.list').result.value ?? null);
   const [adding, setAdding] = useState(false);
   const [perm, setPerm] = useState(permission());
-  if (!ready || rows === null) return <div class="fr-screen fr-jobs" />;
+  const [typed, setTyped] = useState('');
+  // Follow anything (app/start-add.js): a product page's link typed in Add.
+  const asked = startAdd.value;
+  useEffect(() => {
+    if (all === null || !ready || asked?.module !== 'products') return;
+    const s = takeStart('products');
+    if (s) { setTyped(String(s.values.link ?? '')); setAdding(true); }
+  }, [all === null, ready, asked]);
+  if (!ready || all === null) return <div class="fr-screen fr-jobs" />;
+  const tab = route.value.params.tab;
+  if (tab === 'wishlist' || tab === 'purchases') {
+    return (
+      <div class="fr-screen fr-jobs fr-products">
+        <ScreenHead title={t('frame.section.products')} sub={t(`frame.products.${tab}.sub`)} add={{ label: t('frame.products.add'), onClick: () => { setAdding(true); navigate('/products'); } }} />
+        {tab === 'wishlist' ? <Wishlist watched={all} onWatch={(link) => { setTyped(link); setAdding(true); navigate('/products'); }} /> : <Purchases products={all} />}
+      </div>
+    );
+  }
+  const rows = all.filter((p) => !p.status || p.status === 'Watching');
   const targets = rows.some((p) => p.target != null);
   return (
     <div class="fr-screen fr-jobs fr-products">
       <ScreenHead title={t('frame.section.products')} sub={t('frame.products.sub')}
-        actions={rows.length ? <button type="button" class="fr-btn" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name="plus" />{t('frame.products.add')}</button> : undefined} />
+        add={{ label: t('frame.products.add'), expanded: adding || !rows.length, onClick: () => { if (rows.length) setAdding(!adding); else /** @type {HTMLInputElement | null} */ (document.querySelector('.fr-products input'))?.focus(); } }} />
       {(adding || !rows.length) && (
         <>
           {!rows.length && <Empty title={t('frame.products.empty.title')} text={t('frame.products.empty.text')} />}
-          <AddProduct onDone={() => setAdding(false)} onCancel={rows.length ? () => setAdding(false) : undefined} />
+          <AddProduct key={typed} start={typed} onDone={() => setAdding(false)} onCancel={rows.length ? () => setAdding(false) : undefined} />
         </>
       )}
       {targets && perm === 'default' && (
@@ -52,13 +73,13 @@ export function ProductsScreen() {
   );
 }
 
-/** Adding one: its link, read now, shown, then kept with an optional target. @param {{ onDone: () => void, onCancel?: () => void }} props */
-function AddProduct({ onDone, onCancel }) {
-  const [link, setLink] = useState('');
+/** Adding one: its link, read now, shown, then kept with an optional target. @param {{ onDone: () => void, onCancel?: () => void, start?: string }} props */
+function AddProduct({ onDone, onCancel, start = '' }) {
+  const [link, setLink] = useState(start);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const input = useRef(/** @type {HTMLInputElement | null} */ (null));
-  useEffect(() => { if (onCancel) input.current?.focus(); }, []);
+  useEffect(() => { if (onCancel || start) input.current?.focus(); }, []);
   const add = async (/** @type {Event} */ e) => {
     e.preventDefault();
     let url = link.trim();
@@ -147,9 +168,125 @@ function ProductCard({ p }) {
         <button type="button" class="fr-btn" disabled={busy} onClick={async () => { setBusy(true); const r = await checkProduct(p).catch(() => ({ problem: 'unreachable' })); setBusy(false); say('problem' in r ? t(`frame.products.problem.${r.problem}`) : t('frame.products.checkedNow', { price: money(r.price, r.currency, locale) })); }}>
           {t(busy ? 'frame.products.reading' : 'frame.products.checkNow')}
         </button>
+        <button type="button" class="fr-btn" onClick={async () => {
+          await library.change(store.boughtProduct(p, today(), Date.now()));
+          say(t('frame.products.boughtSaid', { title: p.title }), () => library.change(store.unboughtProduct(p.key, Date.now())), t('frame.products.undo'));
+        }}><Icon name="done" />{t('frame.products.bought')}</button>
         <ConfirmButton label={t('frame.products.remove')} confirm={t('frame.products.removeConfirm', { title: p.title })}
           onConfirm={() => { library.change(store.removeProduct(p.key)); say(t('frame.products.removed', { title: p.title })); }} />
       </form>
     </li>
+  );
+}
+
+/** The first https link in some words, if any. @param {unknown} x */
+const linkIn = (x) => /https:\/\/[^\s\u003c\u003e"']+/.exec(String(x ?? ''))?.[0] ?? null;
+
+/**
+ * Wishlist (prototype Shopping, Wishlist): what's on your Wishlist lists and the gift ideas not
+ * bought yet, each with Watch price, which opens Add with its link when Seymour knows it.
+ * @param {{ watched: ProductRow[], onWatch: (link: string) => void }} props
+ */
+function Wishlist({ watched, onWatch }) {
+  const rows = /** @type {any[] | null} */ (useQuery('products.wishlist').result.value ?? null);
+  const locale = getFormatLocale();
+  if (!rows) return null;
+  if (!rows.length) {
+    return (
+      <Empty title={t('frame.products.wishlist.empty.title')} text={t('frame.products.wishlist.empty.text')}>
+        <p class="fr-empty__actions">
+          <a class="fr-btn fr-btn--primary" href={href('/lists')}><Icon name="checklist" />{t('frame.products.wishlist.toLists')}</a>
+          <a class="fr-btn" href={href('/gifts')}><Icon name="gift" />{t('frame.products.wishlist.toGifts')}</a>
+        </p>
+      </Empty>
+    );
+  }
+  const urls = new Set(watched.map((p) => p.url));
+  return (
+    <>
+      <ul class="fr-resume__list fr-records__summary" aria-label={t('frame.hub.wishlist')}>
+        {rows.map((w) => {
+          const link = w.url ?? linkIn(w.notes) ?? linkIn(w.name);
+          const isWatched = Boolean(link && urls.has(link));
+          return (
+            <li key={`${w.kind}:${w.key}`} class="fr-resume__row fr-recalls__card fr-records__card">
+              <div class="fr-recalls__main">
+                <div class="fr-resume__name fr-records__name">{w.name}{isWatched && <span class="fr-badge fr-recalls__badge fr-records__badge--ok">{t('frame.products.wishlist.watched')}</span>}</div>
+                <div class="fr-resume__meta">{[
+                  w.kind === 'gift' ? (w.person ? t('frame.products.wishlist.giftFor', { name: w.person }) : t('frame.products.wishlist.gift')) : t('frame.products.wishlist.onList', { list: w.list }),
+                  w.price != null ? t('frame.products.wishlist.about', { price: money(w.price, 'USD', locale) }) : null,
+                ].filter(Boolean).join(' · ')}</div>
+                {!isWatched && (
+                  <div class="fr-resume__actions">
+                    <button type="button" class="fr-btn" onClick={() => onWatch(link ?? '')}><Icon name="eye" />{t('frame.products.wishlist.watch')}</button>
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p class="fr-hint">{t('frame.products.wishlist.note')}</p>
+    </>
+  );
+}
+
+/**
+ * Purchases (prototype Shopping, Purchases): what you've bought, newest first: products you
+ * marked Bought it, things you own with a purchase date or a warranty, and your devices; what
+ * waiting for a lower price saved, and warranties ending soon.
+ * @param {{ products: ProductRow[] }} props
+ */
+function Purchases({ products }) {
+  const rows = /** @type {any[] | null} */ (useQuery('products.purchases').result.value ?? null);
+  const locale = getFormatLocale();
+  if (!rows) return null;
+  if (!rows.length) return <Empty title={t('frame.products.purchases.empty.title')} text={t('frame.products.purchases.empty.text')} />;
+  const now = today();
+  const year = now.slice(0, 4);
+  const fromProduct = new Map(products.map((p) => [store.boughtKey(p.key), p]));
+  /** What waiting saved on a bought product: its first price seen less what it was bought at. @param {any} r */
+  const saved = (r) => {
+    const p = fromProduct.get(r.key);
+    if (!p || r.price == null) return 0;
+    const first = pricesOf(p)[0]?.price;
+    return first != null && first > r.price ? Math.round((first - r.price) * 100) / 100 : 0;
+  };
+  const ending = (/** @type {any} */ r) => r.warranty && r.warranty >= now && 90 >= daysBetween(now, r.warranty);
+  const savedYear = rows.filter((r) => String(r.purchased ?? '').startsWith(year)).reduce((s, r) => s + saved(r), 0);
+  const day = (/** @type {string} */ d) => new Date(`${d.length === 4 ? `${d}-07-01` : d.length === 7 ? `${d}-15` : d}T12:00`).toLocaleDateString(locale, d.length === 4 ? { year: 'numeric' } : d.length === 7 ? { month: 'short', year: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+  return (
+    <>
+      <dl class="fr-stats fr-records__stats">
+        <div class="fr-stat"><dt>{t('frame.products.purchases.saved')}</dt><dd class="fr-num">{money(savedYear, 'USD', locale)}<span class="fr-records__note">{t('frame.products.purchases.thisYear', { year })}</span></dd></div>
+        <div class="fr-stat"><dt>{t('frame.products.purchases.ending')}</dt><dd class="fr-num">{rows.filter(ending).length}<span class="fr-records__note">{t('frame.products.purchases.in90')}</span></dd></div>
+      </dl>
+      <ul class="fr-resume__list fr-records__summary" aria-label={t('frame.hub.purchases')}>
+        {rows.map((r) => {
+          const s = saved(r);
+          const left = r.warranty ? daysBetween(now, r.warranty) : null;
+          return (
+            <li key={`${r.kind}:${r.key}`} class={`fr-resume__row fr-recalls__card fr-records__card ${ending(r) ? 'fr-records__card--warn' : ''}`}>
+              <div class="fr-recalls__main">
+                <div class="fr-resume__name fr-records__name">{r.name}
+                  {s > 0 && <span class="fr-badge fr-recalls__badge fr-records__badge--ok">{t('frame.products.purchases.savedBadge', { amount: money(s, r.currency ?? 'USD', locale) })}</span>}
+                  {ending(r) && <span class="fr-badge fr-recalls__badge fr-records__badge--warn">{t('frame.products.purchases.endsIn', { n: left ?? 0 })}</span>}
+                </div>
+                <div class="fr-resume__meta">{[
+                  r.kind === 'device' ? t('frame.products.purchases.device') : fromProduct.has(r.key) ? t('frame.products.purchases.watched') : t('frame.products.purchases.thing'),
+                  r.purchased ? t('frame.products.purchases.on', { date: day(r.purchased) }) : null,
+                  r.price != null ? money(r.price, r.currency ?? 'USD', locale) : null, r.store,
+                  r.warranty ? t(r.warranty >= now ? 'frame.products.purchases.warranty' : 'frame.products.purchases.warrantyEnded', { date: day(r.warranty) }) : null,
+                ].filter(Boolean).join(' · ')}</div>
+                <div class="fr-resume__actions">
+                  <a class="fr-btn fr-btn--quiet" href={href(r.kind === 'device' ? '/devices' : '/recalls/belongings')}><Icon name="edit" />{t(r.kind === 'device' ? 'frame.products.purchases.inDevices' : 'frame.products.purchases.inRecalls')}</a>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p class="fr-hint">{t('frame.products.purchases.note')}</p>
+    </>
   );
 }

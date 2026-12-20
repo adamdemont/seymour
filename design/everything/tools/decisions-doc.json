@@ -1,0 +1,177 @@
+[
+[
+"F-01",
+"Core layer, always on: Inbox, Calendar, Tasks, People, Places, Organizations, Things, Files, Notes, Lists (move out of Personal and Local)",
+"Approve: one shared person, place or file for every area"
+],
+[
+"F-03",
+"Productivity (was Personal) keeps Goals, Habits (own module), Journal, Memories",
+"Approve"
+],
+[
+"F-04",
+"One module contract: manifest with tables, tabs, tools, datasets, links, rules, Plus flag",
+"Approve: makes adding modules routine"
+],
+[
+"F-05",
+"Turning a module off hides it, never deletes; links say \"Turn on X\"",
+"Approve"
+],
+[
+"F-06",
+"First-run starter sets (Everything, Money and paperwork, Family and home, Work and career, Just the basics)",
+"Approve, with Just the basics preselected"
+],
+[
+"F-07",
+"Sensitive modules off by default with their own lock (Recovery, Reproductive health, Immigration, Dating)",
+"Approve"
+],
+[
+"F-08",
+"Single-word groups A to Z after Core; 1 to 10 tabs per module",
+"Approve"
+],
+[
+"F-09a",
+"Career R\u00e9sum\u00e9 splits into Profile (facts) and R\u00e9sum\u00e9s (documents)",
+"Approve"
+],
+[
+"F-09b",
+"Health Medical splits into Care and Medicines",
+"Approve"
+],
+[
+"F-10",
+"Home group returns (reverses the Round 3 drop): Homes, Upkeep, Utilities, Belongings, Vehicles, Wardrobe, Mail, Moving, House hunting",
+"Approve: Local was carrying household things"
+],
+[
+"F-13",
+"Family group: Household, Parenting, Caregiving, Family tree, Pets (from Health)",
+"Approve"
+],
+[
+"F-14",
+"Legal group: Documents (from Government), Legal matters, Contracts, Estate, Immigration",
+"Approve"
+],
+[
+"F-16",
+"One Subscriptions list in Finances; Technology > Apps shows it",
+"Approve"
+],
+[
+"F-18",
+"School, medical and tax records are views of Core > Files",
+"Approve"
+],
+[
+"F-19",
+"Savings, payoff, nutrition and fitness targets each link to one Goal",
+"Approve"
+],
+[
+"F-21",
+"Studios, labels, publishers, producers and troupes tabs become a Creators filter",
+"Approve"
+],
+[
+"F-22",
+"Sides and Snacks fold into Meals",
+"Approve"
+],
+[
+"F-23",
+"Local: Travel, Getting around, Weather, Community, Rules, History, Things to do",
+"Approve"
+],
+[
+"F-24",
+"Technology adds Security and privacy, and Digital life",
+"Approve"
+],
+[
+"F-25",
+"Fungi and Microbes become one module",
+"Approve"
+],
+[
+"F-26",
+"Credit and Liabilities merge into Debt and credit",
+"Approve"
+],
+[
+"F-27",
+"Social group: Friends, Dating, Gatherings, Gifts",
+"Approve"
+],
+[
+"F-28",
+"Finances adds Retirement and Giving",
+"Approve"
+],
+[
+"F-29",
+"Safety group: Emergency plans, Alerts, Scams, Neighborhood",
+"Approve"
+],
+[
+"F-30",
+"Business group for side gigs: Clients, Invoices, Products, Operations",
+"Approve"
+],
+[
+"F-31",
+"Hobbies group: Crafts, Collections, Photography, Creative work",
+"Approve"
+],
+[
+"F-32",
+"New modules: Work, Benefits, Military and veterans, Eyes and ears, Recovery, Reproductive health, Access needs, Getting around, Outdoors, Memories",
+"Approve"
+],
+[
+"P-01",
+"18 life areas plus Core, rather than folding Business, Legal, Safety, Social and Hobbies into other groups (13)",
+"Approve 18: each is a place people look for on its own"
+],
+[
+"P-02",
+"Send commons the proposal: 65 new tables, new columns and list values",
+"Approve: commons thread drafts it for your review, adds nothing until you merge"
+],
+[
+"P-03",
+"Sync and backups encrypted by default (passphrase at setup, with a recovery kit file)",
+"Approve"
+],
+[
+"P-04",
+"Reproductive health device-only by default",
+"Approve"
+],
+[
+"P-05",
+"Admin console built daily into a new private GitHub repo ($0)",
+"Approve; Cloudflare Access only if you want it on the web"
+],
+[
+"P-06",
+"Household sharing: free through your own shared folder; end-to-end encrypted sharing as a Plus extra",
+"Approve, decided when income reopens"
+],
+[
+"P-07",
+"Comic Vine and Ravelry (non-commercial terms) stay off",
+"Approve until their terms are checked"
+],
+[
+"P-08",
+"AI help only through the person's own AI account, free",
+"Approve"
+]
+]

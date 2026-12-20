@@ -16,7 +16,7 @@ money ([decision 1](decisions/0001-no-running-costs.md)). Which services, and wh
 | SeatGeek | Event search | Free; limits not published | Dropped from the rebuild; its key was removed from Cloudflare November 18 |
 | Stack Exchange | Forum search and threads | 10,000 calls a day with a key (300 without) | Set up |
 | Marginalia Search | Finding blogs by name | Free key for non-commercial use, by email | Set up October 30 |
-| TMDB | Movies, TV and stand-up: details, posters, where to watch | Free key for non-commercial use; the commercial plan is $149 a month | Set up November 17 (personal use); asked by email on October 25 and November 7 whether a free public app qualifies |
+| TMDB | Movies, TV and stand-up details | Commercial plan $149 a month | Dropped (Adam, December 15: no TMDB). Nothing in Seymour reads it: `TMDB_READ_TOKEN` can be deleted from Cloudflare, and the TMDB app from its settings |
 | IGDB, through Twitch | Games: details and covers | Free with a Twitch app; 4 requests a second | Dropped from the rebuild; its keys were removed from Cloudflare November 18 |
 | Box | Sync to Box, like Google Drive and OneDrive | Free app registration | Dropped December 3, 2026, before launch: `BOX_CLIENT_ID` and `BOX_CLIENT_SECRET` can be deleted from Cloudflare, and the Box app from Box's developer console |
 | Kagi Small Web | Finding blogs and YouTube channels by name | An open list, MIT license, no key | Nothing to do |
@@ -235,7 +235,9 @@ contact@marginalia-search.com:
 When the key arrives, add it to Cloudflare as **`MARGINALIA_API_KEY`**. Done October 30:
 Marginalia sent the key by email, and `/api/health` shows `marginalia: true`.
 
-### 7. TMDB
+### 7. TMDB (dropped)
+
+Dropped December 15, 2026 (no TMDB in Seymour). What follows is kept as a record.
 
 1. Sign in at https://www.themoviedb.org with the Seymour address, or create an account
    with it.
@@ -266,6 +268,21 @@ Not used by the rebuild; kept here as a record of how it was set up.
 Dropped December 3, 2026, before launch (Box offers no permission narrower than all your
 files). Delete `BOX_CLIENT_ID` and `BOX_CLIENT_SECRET` from Cloudflare, and the Seymour app
 in https://app.box.com/developers/console.
+
+### 10. Open government data for the in-depth tools (December 19, 2026)
+
+Four free keys, each a Cloudflare secret on the Worker. Until one is added, its tool says plainly that
+it waits for the key (the relay answers `not_set_up`, and `/api/config` lists `open.<service>.ready`).
+Answers are cut to what the tool shows and kept in Cloudflare's edge cache, so there is no cost.
+
+| Secret | Tool | Where to get it |
+| --- | --- | --- |
+| `FMCSA_WEBKEY` | Moving > Check a mover | Sign in with Login.gov at https://mobile.fmcsa.dot.gov/QCDevsite/login, then My WebKeys > Get a new WebKey |
+| `NREL_API_KEY` | Utilities > Solar estimate (PVWatts v8) | https://developer.nlr.gov/signup/ (developer.nrel.gov stopped working May 29, 2026) |
+| `NASA_FIRMS_MAP_KEY` | Alerts > Earthquakes and fires near you | https://firms.modaps.eosdis.nasa.gov/api/map_key/ |
+| `NPS_API_KEY` | Outdoors > Before you go (park alerts) | https://www.nps.gov/subjects/developer/get-started.htm |
+
+CISA's Known Exploited Vulnerabilities catalog (Security > Vulnerability watch) needs no key.
 
 ## Return addresses for cloud storage
 

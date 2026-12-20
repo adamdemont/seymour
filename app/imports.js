@@ -13,7 +13,6 @@ import { readTaskExport, readTaskFiles } from '@core/task-io.js';
 import { readZip, isZip } from '@core/zip.js';
 import { readJournalFiles } from '@core/journal-io.js';
 import { readSavedExport } from '@core/saved-io.js';
-import { readWatchHistory } from '@core/watch-import.js';
 import { importOpml, sectionOf } from '@db/v2/opml.js';
 import { readOvercast, antennaPodShows, readStarred } from '@core/history-io.js';
 import { cleanForLibrary } from '@core/clean.js';
@@ -29,7 +28,7 @@ import { checkDue, fetchFeed } from './checker.js';
  * @typedef {{ title: string, meta: string }} Row
  * @typedef {{ reader: string, app: string, kind: string, lands: Land[], history: string[], dupes: number, sample: Row[],
  *   build?: (off: Record<string, boolean>) => Promise<{ changes: any[], what: string }>,
- *   handoff?: 'backup' | 'watch', choices?: ('tasks' | 'links')[], as?: Record<string, Plan> }} Plan
+ *   handoff?: 'backup', choices?: ('tasks' | 'links')[], as?: Record<string, Plan> }} Plan
  */
 
 /** Parts that stay out unless you ask for them; the rest come in unless left out. */
@@ -414,14 +413,11 @@ async function zipFiles(file) {
   return files;
 }
 
-/** A zip: movie and show history (Letterboxd, Trakt) goes on to Movies and shows; journals (Day One, Journey, Daylio, Markdown notes) and tasks (Google Takeout, Notion) come in here. @param {File} file @returns {Promise<Plan | null>} */
+/** A zip: journals (Day One, Journey, Daylio, Markdown notes) and tasks (Google Takeout, Notion) come in here. @param {File} file @returns {Promise<Plan | null>} */
 async function zipPlan(file) {
   const files = await zipFiles(file);
   const journal = readJournalFiles(files);
   if (journal && journal.from !== 'markdown' && journal.entries.length) return journalPlan(journal);
-  let watch = null;
-  try { watch = readWatchHistory(files.filter((f) => /\.(csv|json)$/i.test(f.name))); } catch { /* not history */ }
-  if (watch) return { reader: 'watch', app: t(`frame.imp.app.watch.${watch.app}`), kind: t('frame.imp.kind.watch'), lands: [], history: [], dupes: 0, sample: [], handoff: 'watch' };
   const tasks = readTaskFiles(files);
   if (tasks.from && tasks.tasks.length) return tasksPlan(tasks);
   // Notes last: a Notion export holds Markdown pages beside its databases.
@@ -450,8 +446,6 @@ export async function readAny(file) {
   if (overcast) return historyPlan('Overcast', overcast);
   const opml = await opmlPlan(text, file.name);
   if (opml) return opml;
-  const watch = /\.(csv|json)$/i.test(file.name) ? readWatchHistory([{ name: file.name, text }]) : null;
-  if (watch) return { reader: 'watch', app: t(`frame.imp.app.watch.${watch.app}`), kind: t('frame.imp.kind.watch'), lands: [], history: [], dupes: 0, sample: [], handoff: 'watch' };
   const journal = /\.(csv|json|md|markdown)$/i.test(file.name) ? readJournalFiles([{ name: file.name, text, modified: file.lastModified || null }]) : null;
   if (journal && journal.entries.length) return journalPlan(journal);
   const starred = readStarred(text);

@@ -112,7 +112,8 @@ export function PersonDates({ p }) {
             {touch?.lastAt ? ` · ${t('frame.pdates.touchLast', { when: when(touch.lastAt, now) })}` : ''}
           </span>
         </span>
-        <select class="fr-select" value={current} onChange={(e) => every(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
+        {/* Not until what's set is known: a choice made sooner would start a second task. */}
+        <select class="fr-select" value={current} disabled={touch == null} onChange={(e) => every(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
           {EVERY.map(([r, w]) => <option key={w} value={r}>{t(`frame.pdates.every.${w}`)}</option>)}
         </select>
       </label>

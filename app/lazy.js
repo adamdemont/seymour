@@ -50,12 +50,25 @@ export function lazyScreen(load, words = []) {
  * Fetches every screen, and the catalog's parts, while the app is idle, a few seconds after
  * the library has opened: on a first visit over a slow connection, fetching them sooner
  * shares the line with the library's own download and holds back the first screen's
- * contents by seconds (speed pass, November 30).
+ * contents by seconds (speed pass, November 30). A few at a time, never all at once: with
+ * hundreds of pieces asked for together, a screen you open meanwhile waits behind every one
+ * of them (December 19, a phone-sized check where Saved stayed blank for 30 seconds); a few
+ * at a time, the one you open goes straight to the front.
  * @param {Promise<unknown>} [ready] settles once the library is open
+ * @param {number} [atOnce] how many pieces are on their way at a time
  */
-export function preloadScreens(ready = Promise.resolve()) {
-  const go = () => { for (const get of all) get().catch(() => {}); preloadWords(); };
+export function preloadScreens(ready = Promise.resolve(), atOnce = 4) {
   const idle = /** @type {any} */ (globalThis).requestIdleCallback;
+  const go = () => {
+    /** @type {(() => Promise<unknown>)[]} */
+    const queue = [...all, ...preloadWords()];
+    const next = () => {
+      const get = queue.shift();
+      if (!get) return;
+      get().catch(() => {}).then(() => (idle ? idle(next, { timeout: 1000 }) : setTimeout(next, 0)));
+    };
+    for (let i = 0; i < atOnce; i++) next();
+  };
   const later = () => setTimeout(() => (idle ? idle(go) : go()), 2000);
   ready.then(later, later);
 }

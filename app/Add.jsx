@@ -4,7 +4,6 @@
 // section's own Add (which starts it in that section). Social handles, channel names and
 // podcast search come with their sections' slices.
 
-import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { when } from '@core/time.js';
@@ -32,28 +31,61 @@ import { FollowSocial, AddSocialPost, ImportFollows } from './AddSocial.jsx';
 import { lazyScreen } from './lazy.js';
 import { socialAddress, accountsNamed } from './social-finder.js';
 
-/** Adding a movie or show (R13), loaded when it's first chosen. */
-const AddWatch = lazyScreen(() => import('./AddWatch.jsx').then((m) => m.AddWatch));
 const StarterSheet = lazyScreen(() => import('./Starters.jsx').then((m) => m.StarterSheet));
 
-/** Open with the section it was opened from, if any; null when closed. */
-/** Add open: from a section, and with words or an address to find at once (Search's Follow). */
-export const addOpen = signal(/** @type {null | { section?: string, text?: string, mode?: 'movie' | 'starters' }} */ (null));
+import { addOpen } from './add-open.js';
+import { hintsFor } from './module-hints.js';
+import { startAdd } from './start-add.js';
+import { isOn, switchOff } from './sections-on.js';
+export { addOpen };
+
+/** Modules whose screen opens its own add form with what was typed (app/start-add.js). */
+const TAKES = new Set(['gifts', 'books', 'pets', 'medical', 'devices', 'websites', 'updates', 'weather', 'places', 'sports', 'products', 'documents', 'trips', 'flights']);
+
+/**
+ * Follow anything (December 16): the modules that could keep what's typed, offered as you
+ * type (app/module-hints.js), worked out on this device. Choosing one turns its module on
+ * when it's off and opens its add form with what you typed.
+ * @param {{ text: string, onPick: (h: import('./module-hints.js').Hint) => void }} props
+ */
+function ModuleHints({ text, onPick }) {
+  const hints = hintsFor(text);
+  if (!hints.length) return null;
+  return (
+    <div class="fr-add__keep">
+      <h3 class="fr-add__keephead" id="fr-add-keep">{t('frame.add.keepIn')}</h3>
+      <ul class="fr-options" aria-labelledby="fr-add-keep">
+        {hints.map((h) => (
+          <li key={`${h.module}:${h.tab}`}>
+            <button type="button" class="fr-option" onClick={() => onPick(h)}>
+              <Icon name={h.module} />
+              <span class="fr-option__text">
+                <span class="fr-option__title">{t(`frame.add.hint.${h.why}`)}</span>
+                <span class="fr-hint">{t(`frame.add.hint.${h.why}.text`)}{isOn(h.module) ? '' : `. ${t('frame.add.turnsOn', { module: t(`frame.section.${h.module}`) })}`}</span>
+              </span>
+              <Icon name="chev" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** The ways into a section's Add, when it has more than one: mode, icon, words. */
-const PICKS = /** @type {Record<string, ['feed' | 'article' | 'topic' | 'page' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie', string, string][]>} */ ({
+const PICKS = /** @type {Record<string, ['feed' | 'article' | 'topic' | 'page' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import', string, string][]>} */ ({
   social: [['account', 'social', 'frame.addSocial.pick.account'], ['post', 'ext', 'frame.addSocial.pick.post'], ['import', 'people', 'frame.addSocial.pick.import']],
   forums: [['forum', 'forums', 'frame.addForum.pick.forum'], ['thread', 'ext', 'frame.addForum.pick.thread']],
   events: [['feed', 'events', 'frame.addEvent.pick.calendar'], ['event', 'ext', 'frame.addEvent.pick.event']],
   articles: [['feed', 'articles', 'frame.addArticle.pick.feed'], ['article', 'ext', 'frame.addArticle.pick.article'], ['topic', 'search', 'frame.addArticle.pick.topic'], ['page', 'eye', 'frame.addArticle.pick.page']],
   podcasts: [['show', 'podcasts', 'frame.addPodcast.pick.show'], ['episode', 'ext', 'frame.addPodcast.pick.episode']],
-  videos: [['feed', 'videos', 'frame.addVideo.pick.channel'], ['movie', 'events', 'frame.addVideo.pick.movie']],
+  videos: [['feed', 'videos', 'frame.addVideo.pick.channel']],
 });
 
 const KIND = { articles: 'Site', events: 'Calendar', forums: 'Forum', social: 'Account', podcasts: 'Show', videos: 'Channel' };
 const WELL_KNOWN = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/index.xml', '/feed.json'];
 
-/** @typedef {{ url: string, feed: any, result: any, section: string, platform: string | null, following: { key: string, section: string } | null, name?: string }} Found */
+/** @typedef {{ url: string, feed: any, result: any, section: string, platform: string | null, following: { key: string, section: string } | null, name?: string, kind?: string }} Found */
 /** @typedef {Awaited<ReturnType<typeof searchByName>> & { forums: import('./forum-finder.js').NamedForum[], people: Awaited<ReturnType<typeof accountsNamed>> }} Named */
 
 /** Watch a page for changes (6.10; app/AddPageWatch.jsx), loaded when it's chosen. @param {{ onClose: () => void, start?: string }} props */
@@ -80,7 +112,7 @@ function guessByAddressThenContent(url, feed) {
 }
 
 /** The feeds at what was pasted: the address itself, the feeds a page names, then the usual places. @param {string} raw @param {string | null} [section] */
-async function find(raw, section = null) {
+export async function find(raw, section = null) {
   // A YouTube handle on its own ("@name") is its channel's page.
   const handle = /^@[\w.-]{3,}$/.test(raw.trim()) ? `https://www.youtube.com/${raw.trim()}` : null;
   // A calendar as people paste it: webcal, Google Calendar, Meetup; Facebook and Eventbrite say why not.
@@ -135,10 +167,10 @@ export async function followFound(f) {
   const now = Date.now();
   const name = f.name ?? (f.section === 'forums' ? forumName(f.feed.title) || new URL(f.url).hostname.replace(/^www\./, '') : f.feed.title || new URL(f.url).hostname);
   const s = await store.followSource({ section: /** @type {any} */ ({ articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' })[f.section],
-    kind: /** @type {any} */ (KIND)[f.section], name, address: f.url, format: f.feed.format === 'RSS 1.0' ? 'RSS' : f.feed.format, website: f.feed.link ?? undefined,
+    kind: f.kind ?? /** @type {any} */ (KIND)[f.section], name, address: f.url, format: f.feed.format === 'RSS 1.0' ? 'RSS' : f.feed.format, website: f.feed.link ?? undefined,
     platform: f.platform ?? undefined, imageUrl: f.feed.image ?? undefined, now });
   await library.change(s.changes);
-  let added = await storeNew({ key: s.key, section: f.section, kind: /** @type {any} */ (KIND)[f.section], name, address: f.url, platform: f.platform }, f.feed, now);
+  let added = await storeNew({ key: s.key, section: f.section, kind: f.kind ?? /** @type {any} */ (KIND)[f.section], name, address: f.url, platform: f.platform }, f.feed, now);
   await noteChecked(s.key, f.result, now);
   if (f.section === 'events') await refreshEventDates().catch(() => 0);
   // A YouTube channel starts with its newest 50, not only the feed's 15 (best effort).
@@ -248,7 +280,7 @@ export function AddSheet() {
   const [done, setDone] = useState(/** @type {{ name: string, added: number, key: string, section: string, items?: number } | null} */ (null));
   // A section with more than one way in asks first (prototype round 1): Articles (a blog, or
   // one article from a link), Podcasts (a show, or one episode from a link).
-  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'topic' | 'page' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie' | 'starters'} */ ('feed'));
+  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'topic' | 'page' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'starters'} */ ('feed'));
   const [threadStart, setThreadStart] = useState('');
   const [pageStart, setPageStart] = useState('');
   const [socialStart, setSocialStart] = useState('');
@@ -260,7 +292,8 @@ export function AddSheet() {
       reset();
       d.showModal();
       // Opened with something to find (Search's Follow): it's typed in and found at once.
-      if (open.text) { setText(open.text); setTimeout(() => formRef.current?.requestSubmit(), 60); }
+      // A Follow anything example opens with its words typed in and its modules offered, unfound (find: false).
+      if (open.text) { setText(open.text); if (open.find !== false) setTimeout(() => formRef.current?.requestSubmit(), 60); }
     }
     if (!open && d.open) d.close();
   }, [open]);
@@ -333,6 +366,13 @@ export function AddSheet() {
     setError(r.error);
     setPhase(r.found.length ? 'found' : 'idle');
   };
+  /** Follow anything: hands what was typed to a module, switched on if it was off. @param {import('./module-hints.js').Hint} h */
+  const keepIn = (h) => {
+    if (!isOn(h.module)) switchOff(h.module, true);
+    if (TAKES.has(h.module)) startAdd.value = { module: h.module, tab: h.tab, values: h.values ?? {} };
+    close();
+    navigate(h.tab ? `/${h.module}/${h.tab}` : `/${h.module}`);
+  };
   /** A community found by name, looked on for its forum's feed: shown to follow, or why not. @param {string} site */
   const lookForForum = async (site) => {
     setBusy(site);
@@ -375,10 +415,9 @@ export function AddSheet() {
   const title = mode === 'article' ? t('frame.addArticle.heading') : mode === 'topic' ? t('frame.addTopic.heading') : mode === 'page' ? t('frame.watchPage.heading') : mode === 'show' ? t('frame.addPodcast.showHeading') : mode === 'episode' ? t('frame.addPodcast.episodeHeading')
     : mode === 'event' ? t('frame.addEvent.heading') : mode === 'forum' ? t('frame.addForum.heading') : mode === 'thread' ? t('frame.addForum.threadHeading')
     : mode === 'account' ? t('frame.addSocial.heading') : mode === 'post' ? t('frame.addSocial.postHeading') : mode === 'import' ? t('frame.addSocial.importHeading')
-    : mode === 'movie' ? t('frame.watch.add')
     : mode === 'starters' ? (section ? t('frame.add.startersIn', { section: t(`frame.section.${section}`) }) : t('frame.add.startersTitle'))
     : mode === 'feed' && fromArticles ? t('frame.addArticle.followHeading')
-    : mode === 'feed' && section === 'events' ? t('frame.addEvent.followHeading') : t('frame.add.title');
+    : mode === 'feed' && section === 'events' ? t('frame.addEvent.followHeading') : t(section ? 'frame.add.title' : 'frame.add.anything');
   const back = (picks && mode !== 'pick' && phase !== 'done') || (!picks && ['article', 'account', 'post', 'starters'].includes(mode))
     ? <button type="button" class="fr-btn fr-btn--quiet fr-back" onClick={() => setMode(picks ? 'pick' : 'feed')}><Icon name="back" />{picks ? t('frame.addArticle.allWays') : t('frame.addArticle.backToFind')}</button>
     : null;
@@ -415,7 +454,6 @@ export function AddSheet() {
       )}
       {mode === 'account' && <FollowSocial onClose={close} start={socialStart} onPost={(url) => { setSocialStart(url); setMode('post'); }} />}
       {mode === 'post' && <AddSocialPost onClose={close} start={socialStart} />}
-      {mode === 'movie' && <AddWatch onClose={close} start={text} />}
       {mode === 'starters' && <StarterSheet onClose={close} section={section || null} />}
       {mode === 'import' && <ImportFollows onClose={close} />}
       {mode === 'forum' && <FollowForum onClose={close} onThread={(address) => { setThreadStart(address); setMode('thread'); }} />}
@@ -446,6 +484,7 @@ export function AddSheet() {
             <button type="submit" class="fr-btn fr-btn--primary" disabled={phase === 'finding'}>{phase === 'finding' ? t('frame.add.finding') : t('frame.add.find')}</button>
           </form>
           {error && <p class="fr-error" id="fr-add-error" role="alert">{t(`frame.add.error.${error}`)}</p>}
+          {!section && !found.length && phase !== 'finding' && <ModuleHints text={text} onPick={keepIn} />}
           {!section && !text.trim() && !named && !found.length && (
             <p class="fr-add__starters"><span class="fr-hint">{t('frame.add.notSure')}</span> <button type="button" class="fr-link" onClick={() => setMode('starters')}>{t('frame.add.starters')}</button></p>
           )}

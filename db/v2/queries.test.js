@@ -426,7 +426,7 @@ test('Tasks: smart lists, a blocked task, favorites, subtasks counted, tags, sea
   assert.equal(rows.find((r) => r.title === 'Plan the trip').blocked, 1, 'blocked while its blocker is open');
   d.change(store.taskStatus(free.key, 'Done', NOW + 2, null, 'Open'));
   assert.equal(d.ops.query('tasks.list', at).find((r) => r.title === 'Plan the trip').blocked, 0, 'and wakes when it completes');
-  assert.deepEqual(d.ops.query('tasks.counts', at), { open: 5, today: 2, overdue: 1, upcoming: 2, anytime: 0, someday: 1, waiting: 0, doing: 0, fromposts: 0, favorites: 0, bills: 0, habits: 0, done: 1 });
+  assert.deepEqual(d.ops.query('tasks.counts', at), { open: 5, today: 2, overdue: 1, upcoming: 2, anytime: 0, someday: 1, waiting: 0, doing: 0, fromposts: 0, modules: 0, favorites: 0, bills: 0, habits: 0, done: 1 });
   assert.deepEqual(d.ops.query('tasks.events', { key: free.key }).map((e) => e.kind), ['Done', 'Created']);
   d.change(store.taskStatus(free.key, 'Open', NOW + 3, null, 'Done'));
   assert.equal(d.ops.query('tasks.events', { key: free.key })[0].kind, 'Reopened');
@@ -468,48 +468,6 @@ test('the Journal: the timeline searched and filtered, links named, On this day,
   const pick = d.ops.query('journal.pick', { fts: 'story*', like: '%story%' });
   assert.deepEqual(pick.map((r) => [r.tbl, r.name]), [['Posts', 'Story time']]);
   assert.ok(d.ops.query('journal.pick', {}).some((r) => r.tbl === 'Tasks' && r.name === 'Bring the kids'), 'nothing typed: the latest of each');
-});
-
-test('Movies and shows: a show\'s next episode and what\'s left, movies on the watchlist and watched, Coming soon, and Videos\' own lists without them', async () => {
-  const d = await syncDevice(0, { now: () => NOW });
-  const show = await store.followShow({ id: 7, name: 'The Lighthouse Keepers', imageUrl: 'https://img.example/p.jpg', overview: 'Three families.', now: NOW });
-  const eps = await Promise.all([[1, 1, '2025-01-01'], [1, 2, '2025-01-08'], [2, 1, '2025-06-01'], [2, 2, '2025-06-01']].map(([s, n, day]) =>
-    store.storeEpisode({ key: show.key, id: 7, name: 'The Lighthouse Keepers' }, { season: Number(s), n: Number(n), title: `Ep ${s}.${n}`, airDate: String(day), runtime: 50 }, NOW)));
-  const movie = await store.addTitle({ id: 603, name: 'Quiet Water', runtime: 100, poster: 'https://img.example/q.jpg', watchlist: true, now: NOW });
-  const soon = await store.addTitle({ id: 604, name: 'Night Garden', releaseDay: '2026-12-05', watchlist: true, now: NOW });
-  const seen = await store.addTitle({ id: 605, name: 'Copper Town', watchedAt: NOW - DAY, now: NOW });
-  const special = await store.addTitle({ id: 606, name: 'Small Talk', special: true, now: NOW });
-  d.change([...show.changes, ...eps.map((e) => e.change), ...movie.changes, ...soon.changes, ...seen.changes, ...special.changes]);
-  d.change(store.markRead([eps[0].key], NOW));
-  const shows = d.ops.query('screen.shows', {});
-  assert.equal(shows.length, 1);
-  assert.equal(shows[0].nextTitle, 'Ep 1.2');
-  assert.equal(shows[0].left, 3);
-  assert.equal(shows[0].nextVideoId, 'tv/7/1/2');
-  // Two episodes the same day stay in their order.
-  assert.deepEqual(d.ops.query('screen.episodes', { key: show.key }).map((e) => e.title), ['Ep 1.1', 'Ep 1.2', 'Ep 2.1', 'Ep 2.2']);
-  d.change(store.markRead([eps[1].key, eps[2].key, eps[3].key], NOW));
-  assert.equal(d.ops.query('screen.shows', {})[0].nextKey, null, 'caught up');
-  assert.deepEqual(d.ops.query('screen.titles', { which: 'watchlist' }).map((t) => t.title).sort(), ['Night Garden', 'Quiet Water']);
-  assert.deepEqual(d.ops.query('screen.titles', { which: 'watched' }).map((t) => t.title), ['Copper Town']);
-  assert.equal(d.ops.query('screen.title', { videoId: 'movie/606' }).kind, 'Special');
-  // Watched from the watchlist: read and Done.
-  d.change(store.watched(movie.key, NOW + 1));
-  const q = d.ops.query('screen.title', { key: movie.key });
-  assert.ok(q.readAt && q.doneAt);
-  assert.deepEqual(d.ops.query('screen.titles', { which: 'watchlist' }).map((t) => t.title), ['Night Garden']);
-  const w = d.ops.query('screen.watched', {}).map((t) => t.title);
-  assert.equal(w[0], 'Quiet Water');
-  assert.equal(w[w.length - 1], 'Copper Town');
-  assert.equal(w.length, 6);
-  // Coming soon: the show's next episode as TMDB told this device, and a movie still to come.
-  d.ops.titleCache('c1', [{ kind: 'tv', id: '7', country: 'US', body: { name: 'The Lighthouse Keepers', network: 'PBS', next: { season: 3, episode: 1, title: 'Low Tide', airDate: '2026-11-20' }, providers: { stream: ['PBS Passport'] } } }]);
-  const coming = d.ops.query('screen.coming', { country: 'US', today: '2026-11-14', now: NOW });
-  assert.deepEqual(coming.map((c) => [c.what, c.name, c.day]), [['episode', 'The Lighthouse Keepers', '2026-11-20'], ['Movie', 'Night Garden', '2026-12-05']]);
-  assert.equal(coming[0].provider, 'PBS Passport');
-  // Videos' own lists: no episodes, movies or specials, and no TMDB shows among the channels.
-  assert.deepEqual(d.ops.query('videos.list', { unwatched: false }).filter((v) => ['Episode', 'Movie', 'Special'].includes(v.kind)), []);
-  assert.deepEqual(d.ops.query('videos.channels', {}), []);
 });
 
 test('private categories (0.19): what is filed in one, or under it, is kept off Home, and flagged for notifications', async () => {

@@ -249,11 +249,6 @@ sync, so it clears everywhere.
 
 - `UpNext` is the one queue the player plays from; each section's queue view is a slice of
   it (0.8).
-- `ItemRatings` holds your rating of a movie or special in half stars, 1 to 10 (11.14,
-  added November 26).
-- `ItemViewings` holds each time you watched a movie or special again after the first
-  (`Posts.ReadAt`), on its day (`ItemViewings.WatchedAt`); removing one sets
-  `ItemViewings.RemovedAt` (11.15, added November 26).
 - `SavedViews` (commons) holds a table's filters, sort, columns and layout under a name in its Views
   menu (0.6).
 - `MutedWords` holds a phrase with its scope (`MutedWords.Sections`, empty for everywhere)
@@ -278,13 +273,34 @@ sync, so it clears everywhere.
 - `JobSearches` holds "tell me about new jobs like these" (added December 11): its name
   (`JobSearches.Name`), the search (`JobSearches.Query`), and what it has told you about
   (`JobSearches.Seen`, `JobSearches.Hits`, `JobSearches.CheckedAt`).
-- `JobApplications` holds the jobs you're tracking (added December 11; commons' shape since
-  December 15): the job (`JobApplications.JobTitle`, `JobApplications.Company`,
-  `JobApplications.Location`, `JobApplications.PlaceKey`, `JobApplications.JobURL`, `JobApplications.Pay`), the board job
-  it came from (`JobApplications.BoardJob`), where it stands (`JobApplications.Status`,
-  `JobApplications.StatusAt`, `JobApplications.AppliedAt`, `JobApplications.Priority`), your
-  next step (`JobApplications.NextStep`, `JobApplications.NextAt`), who you talked to
-  (`JobApplications.Contact`) and notes (`JobApplications.Notes`).
+- `JobApplications` holds the jobs you're going for (added December 11; commons' shape since
+  December 15, all of commons' columns December 16): the job (`JobApplications.JobTitle`, its
+  organization `JobApplications.OrganizationID`, `JobApplications.Location`, `JobApplications.WorkArrangement`,
+  `JobApplications.EmploymentType`, `JobApplications.JobURL`, `JobApplications.JobDescription`), Seymour's own
+  `JobApplications.ExperienceLevel` and `JobApplications.Schedule` (from Adam's postings sheet; asked of commons),
+  pay as a range (`JobApplications.SalaryMin`, `JobApplications.SalaryMax`, `JobApplications.SalaryPeriod`), where you
+  found it (`JobApplications.Source`, the board job `JobApplications.BoardJob`), what you sent
+  (`JobApplications.ResumeID`, `JobApplications.CoverLetterID`), where it stands (`JobApplications.Status`,
+  `JobApplications.StatusAt`, `JobApplications.Priority`, `JobApplications.ApplicationDeadline`,
+  `JobApplications.AppliedDate`, `JobApplications.ClosedDate`, `JobApplications.ClosedReason`), your next step
+  (`JobApplications.NextStep`, `JobApplications.NextAt`) and notes (`JobApplications.Notes`). The references you gave
+  are `ApplicationReferences` (`ApplicationReferences.WorkReferenceID`, keyed "<application>><reference>").
+- Interviews (commons, December 16): `Interviews` (`Interviews.JobApplicationID`, `Interviews.InterviewType`,
+  `Interviews.Status`, `Interviews.ScheduledAt`, `Interviews.DurationMinutes`, `Interviews.MeetingURL`,
+  `Interviews.ThankYouSentAt`, `Interviews.SelfRating`), who was there in `InterviewParticipants`
+  (`InterviewParticipants.PersonID`), the question bank `InterviewQuestions` (`InterviewQuestions.Question`,
+  `InterviewQuestions.QuestionType`, `InterviewQuestions.PreparedAnswer`, `InterviewQuestions.AskedBy` (commons 1.24.0):
+  an interviewer, or you) and which were asked in `InterviewQuestionsAsked`. References are `WorkReferences`
+  (`WorkReferences.ReferencePersonID`, `WorkReferences.Relationship`, `WorkReferences.PermissionDate`,
+  `WorkReferences.IsActive`), reached by `PersonEmails` (`PersonEmails.Email`) and `PersonPhones`
+  (`PersonPhones.Phone`). `Industries` is commons' NAICS list (`Industries.Code`, `Industries.Name`); a row is made
+  the first time an organization picks it (`Organizations.IndustryID`), from core/industries.json.
+- Résumé versions (commons, December 16): `Resumes` (`Resumes.Name`, `Resumes.Summary`, `Resumes.IsDefault`), the
+  entries on each in `ResumeItems` (one of `ResumeItems.PersonOrganizationID`, `ResumeItems.AchievementID`,
+  `ResumeItems.PersonSkillID`, `ResumeItems.PersonCertificationID`, `ResumeItems.PersonEducationID`; keyed
+  "<résumé>><entry>"), and `CoverLetters` (`CoverLetters.Name`, `CoverLetters.Content` with blanks each application
+  fills in). A job also keeps (commons 1.24.0) `PersonOrganizations.SupervisorPersonID` and
+  `PersonOrganizations.ReasonForLeaving`, and a person `People.LinkedInSlug`.
 - `ApplicationStatusHistory` holds each status a tracked job reached, one row each (commons'
   table, [commons.md](commons.md)): `ApplicationStatusHistory.Status` and
   `ApplicationStatusHistory.ChangedAt`, keyed by the job and the moment.
@@ -308,6 +324,182 @@ sync, so it clears everywhere.
   `RecordTopics.EntityKey`, `RecordTopics.CategoryID` and `RecordTopics.IsPrimary`.
 - `Interests` holds what you want gathered (commons 1.16.0): `Interests.Name`, `Interests.Keywords`
   (comma-separated), `Interests.CategoryID`, `Interests.IsFollowing` and `Interests.SortOrder`.
+- `PersonDocuments` holds government-issued documents (commons 1.17.0): `PersonDocuments.Category` (ID,
+  License or Permit, Record), `PersonDocuments.DocumentType`, `PersonDocuments.Name`, the issuing place as a
+  places-API key (`PersonDocuments.IssuingPlaceKey`, such as `state:US-FL`), `PersonDocuments.DocumentLastFour`
+  (never more than four characters), `PersonDocuments.IssueDate`, `PersonDocuments.ExpirationDate`,
+  `PersonDocuments.RenewalLeadDays`, `PersonDocuments.RenewalURL`, where the paper is kept
+  (`PersonDocuments.KeptAt`), `PersonDocuments.Status` and `PersonDocuments.Notes`. An empty
+  `PersonDocuments.PersonID` means the library's owner. Scans would go in commons' Attachments (not in Seymour
+  yet); a trip links to a document with `RecordLinks`. It syncs with the journal kind, so it can stay on one device.
+  `PersonDocuments.RenewalRuleID` is the commons rule it was matched to, when there is one.
+- `DocumentRenewalRules` is commons' standard list (1.18.1) of how long a document lasts and how to renew it, per
+  `DocumentRenewalRules.DocumentType`, `DocumentRenewalRules.IssuingPlaceKey` and `DocumentRenewalRules.Variant`
+  (the Trusted Traveler program): `DocumentRenewalRules.SuggestedLeadDays`, `DocumentRenewalRules.RenewEarliestMonths`,
+  `DocumentRenewalRules.RenewalURL`, `DocumentRenewalRules.Notes` and when its official source
+  (`DocumentRenewalRules.SourceURL`) was last confirmed (`DocumentRenewalRules.CheckedAt`). Its rows are seeded in
+  the schema, identical on every device, so it never syncs and its IDs mean the same rule everywhere. Empty means
+  the source doesn't say; Seymour never fills in a guess.
+- `Lists` and `ListItems` are commons' lists (Lists module): `Lists.Name`, `Lists.ListType` (Checklist, Wishlist,
+  Reading List and the rest) and `Lists.IsOrdered` for a ranking; each item is plain `ListItems.Text`, or points at
+  a row by `ListItems.EntityType` and `ListItems.EntityKey`, with `ListItems.SortOrder` and `ListItems.IsChecked`.
+  A list goes to the Trash with its items; they sync with the tasks kind.
+- Career and education (Résumé and Schools) use commons 1.18.1's tables, with an empty `PersonID` meaning you:
+  `Organizations` (any organization, keyed by its name, `Organizations.Name`, with `Organizations.WebsiteURL` and the
+  rest of commons' columns), jobs held in `PersonOrganizations` (`PersonOrganizations.JobTitle`,
+  `PersonOrganizations.OrganizationID`, `PersonOrganizations.EmploymentType`, `PersonOrganizations.StartDate`,
+  `PersonOrganizations.EndDate`, `PersonOrganizations.Description`, `PersonOrganizations.Location`,
+  `PersonOrganizations.PlaceKey` and `PersonOrganizations.WorkArrangement`; remote work keeps PlaceKey empty), `Skills` and `PersonSkills` (`PersonSkills.Proficiency`,
+  `PersonSkills.YearsOfExperience`), `Achievements` (`Achievements.AchievementType`, `Achievements.Name`, linked to a
+  job or school), `Certifications` and `PersonCertifications` (`PersonCertifications.Status`,
+  `PersonCertifications.IssueDate`, `PersonCertifications.ExpirationDate`; a renewal is a new row), and schools in
+  `PersonEducation` (`PersonEducation.Credential`, `PersonEducation.OrganizationID`, `PersonEducation.StartDate`,
+  `PersonEducation.EndDate`, `PersonEducation.Location`, `PersonEducation.PlaceKey`, `PersonEducation.WorkArrangement`). They sync with the journal kind.
+- `Courses` (commons, offered by an organization: `Courses.Name`, `Courses.CourseURL`, `Courses.DurationHours`) and the
+  ones you take in `PersonCourses` (`PersonCourses.Status`, `PersonCourses.StartDate`, `PersonCourses.CompletedDate`,
+  `PersonCourses.ProgressPercent` and `PersonCourses.NextStep`), with the course's field of study in `Courses.SubjectID`.
+- `Subjects` (commons, the CIP 2020 fields of study: `Subjects.Code`, `Subjects.Name`), a row made the first time one is
+  picked, keyed `subject:<code>`; a school's major and minor in `PersonEducationSubjects`
+  (`PersonEducationSubjects.PersonEducationID`, `PersonEducationSubjects.SubjectID`, `PersonEducationSubjects.SubjectType`).
+- `Exams` (commons: `Exams.Name`, `Exams.Code`, `Exams.OrganizationID` who runs it, `Exams.CertificationID` the
+  certification it leads to, `Exams.PassingScore`, `Exams.MaxScore`) and each sitting in `PersonExams`
+  (`PersonExams.Status`, `PersonExams.ScheduledAt`, `PersonExams.Score`; a retake is a new row).
+- `RecurringTransactions` (commons, Bills) holds the bills and subscriptions you pay (`RecurringTransactions.PayeeName`,
+  `RecurringTransactions.Amount` signed with money out negative, `RecurringTransactions.Frequency`,
+  `RecurringTransactions.NextDueDate`, `RecurringTransactions.IsAutoPay`, `RecurringTransactions.IsActive`), with
+  `RecurringTransactions.RecurringType`, `RecurringTransactions.Notes`, `RecurringTransactions.NewAmount` and
+  `RecurringTransactions.NewAmountDate` (set together). Marking one paid moves `NextDueDate` on.
+- Maintenance (commons): `Homes` (`Homes.Name`, `Homes.HomeType`, `Homes.Ownership`, `Homes.YearBuilt`, `Homes.PlaceKey`), `Appliances`
+  (`Appliances.ApplianceType`, `Appliances.FilterSize`, `Appliances.ManualURL`), `MaintenanceSchedules` (`MaintenanceSchedules.Name`,
+  `MaintenanceSchedules.IntervalDays`, `MaintenanceSchedules.DueMonth`, `MaintenanceSchedules.DueDay`, `MaintenanceSchedules.LastDoneDate`, `MaintenanceSchedules.NextDueDate`) and
+  `MaintenanceLogs` (`MaintenanceLogs.Description`, `MaintenanceLogs.DoneDate`, `MaintenanceLogs.Cost`,
+  `MaintenanceLogs.ProviderOrganizationID`). Doing a job logs it and sets its next due date.
+- Watchlist (commons): `Works` (`Works.WorkType`, `Works.Name`, `Works.ReleaseDate`, `Works.WikidataID`, `Works.IMDbSlug`), keyed by
+  their source (`tvmaze:<show>`, `wikidata:<Q id>`); `WorkParts` (`WorkParts.ParentWorkID`, `WorkParts.ChildWorkID`, `WorkParts.Position`)
+  tie a series to a season to an episode; `PersonWorks` (`PersonWorks.Status`, `PersonWorks.Rating`, `PersonWorks.ProgressWorkID`,
+  `PersonWorks.TimesCompleted`) is what you watch and how far you've got; `MovieDetails` (`MovieDetails.RuntimeMinutes`),
+  `TVSeriesDetails` (`TVSeriesDetails.Status`, `TVSeriesDetails.LastAirDate`), `TVEpisodeDetails` (`TVEpisodeDetails.AirDate`),
+  `WorkReleases` (`WorkReleases.ReleaseDate`, `WorkReleases.CountryCode`, `WorkReleases.IsPrimary`, from Wikidata) and
+  `WorkAvailability` (`WorkAvailability.OrganizationID`, `WorkAvailability.AvailabilityType`: where you watch it, as you noted).
+  `WorkCache` keeps a show's whole episode list from TVmaze on each device only.
+- Vehicles (commons): `VehicleMakes` and `VehicleModels` (`VehicleModels.VehicleType`), keyed by name; `Vehicles`
+  (`Vehicles.ModelYear`, `Vehicles.Trim`, `Vehicles.Nickname`, `Vehicles.FuelType`, `Vehicles.LicensePlate`, `Vehicles.Status`);
+  and, with each vehicle, `OdometerReadings` (`OdometerReadings.Odometer`), `ServiceRecords` (`ServiceRecords.ServiceType`,
+  `ServiceRecords.ServiceDate`, `ServiceRecords.Cost`), `ServiceReminders` (`ServiceReminders.IntervalMiles`,
+  `ServiceReminders.IntervalMonths`, `ServiceReminders.LastDoneDate`), `FuelLogs` (`FuelLogs.Gallons`, `FuelLogs.TotalCost`,
+  `FuelLogs.IsFullTank`) and `VehicleRegistrations` (`VehicleRegistrations.RegistrationType`,
+  `VehicleRegistrations.ExpirationDate`). Mileage and the next service are worked out, never stored.
+- Recalls (commons): `Brands` (`Brands.Name`, `Brands.OrganizationID`), keyed by name (`brand:<name>`); `Belongings`
+  (`Belongings.Name`, `Belongings.Category`, `Belongings.BrandID`, `Belongings.ModelNumber`, `Belongings.PurchaseDate`), the things
+  you own to check (no serial number is asked for); and `Recalls` (`Recalls.Source`, `Recalls.CampaignNumber`, `Recalls.Component`,
+  `Recalls.Summary`, `Recalls.IssuedDate`, `Recalls.Hazard`, `Recalls.Remedy`, `Recalls.URL`, `Recalls.Status`, `Recalls.RepairedDate`)
+  for a vehicle (`Recalls.VehicleID`, from NHTSA, kept as found) or a thing (`Recalls.BelongingID`, from CPSC, kept only once you say
+  whether it's yours), keyed `recall:<source>:<campaign>:<vehicle or thing key>`. `Appliances.BrandID` and `Appliances.BelongingID`
+  are commons links not used yet. What CPSC offers for a brand is kept on each device only, until the next day's check.
+- Records modules (December 16) write their tables through one checked layer (`db/v2/records.js`, fields listed in
+  `db/v2/record-tables.js`) and share one screen (`app/RecordsScreen.jsx`). Pets (commons): `Pets` (`Pets.Name`,
+  `Pets.Species`, `Pets.Breed`, `Pets.Birthdate`, `Pets.DeathDate`, `Pets.MicrochipID`); `Vaccinations` (`Vaccinations.VaccineName`,
+  `Vaccinations.DateGiven`, `Vaccinations.NextDueDate`) and `Appointments` (`Appointments.AppointmentType`, `Appointments.Status`,
+  `Appointments.ScheduledAt`) belong to a pet (`Vaccinations.PetID`, `Appointments.PetID`), a person (`Vaccinations.PersonID`), or,
+  with neither, to you (commons wants exactly one; Seymour's one person has no `People` row). A vaccine's next due date is its
+  latest dose's. Collections (commons): `Collections` (`Collections.Name`, keyed `collection:<name>`) hold `CollectibleItems`
+  (`CollectibleItems.CollectionID`, `CollectibleItems.Status`: Keeping, For Sale, Listed, or gone as Sold, Gifted, Lost;
+  `CollectibleItems.BrandID` is not used yet). Garden (commons): `Plantings` join a `Gardens` row (keyed `garden:<name>`) and a
+  `PlantSpecies` row (keyed `species:<common name>`), both fixed once added; `PlantCareSchedules` (`PlantCareSchedules.IntervalDays`,
+  `PlantCareSchedules.NextDueDate`) and `PlantCareLogs` (`PlantCareLogs.DoneAt`; a job done from its schedule is keyed
+  `<schedule key>@<day>`) belong to a planting. Typing a new name for a ref makes that row (`create` in `app/RecordsScreen.jsx`).
+  Medical (commons): `PersonMedications` (`PersonMedications.Dosage`, `PersonMedications.Frequency`, `PersonMedications.Status`,
+  Seymour's own `PersonMedications.NextRefillDate` until commons has it) name a `Medications` row (`Medications.Name`,
+  `Medications.MedicationType`, keyed `medicine:<name>`); `MedicationDoses` (`MedicationDoses.TakenAt`, keyed `<medicine key>@<ms>`)
+  log what was taken; `MedicalConditions` (`MedicalConditions.ConditionType`, allergies included) and `HealthMeasurements`
+  (`HealthMeasurements.MeasurementType`, `HealthMeasurements.Value`, `HealthMeasurements.Unit`, `HealthMeasurements.MeasuredAt`; a
+  blood pressure reading's diastolic row is keyed `<systolic key>:dia`). Your own appointments are `Appointments` with no pet.
+  Doctors and places of care (commons, Round 2, library format 33): `Doctors` (`Doctors.PersonID`, `Doctors.Specialty`, `Doctors.NPI`,
+  keyed `doctor:<person key>`) work at an `Establishments` row (`Establishments.Name`, `Establishments.AddressText` (commons 1.25.0; it was Seymour's own `Address`
+  until December 19), `Establishments.Phone`, keyed `place:<name>`), run by an `Organizations` row (`Establishments.OrganizationID`; an
+  office known only by its address is keyed `office:<street>` and isn't offered as a company). `MedicalFacilities`
+  (`MedicalFacilities.FacilityType`, keyed `<place key>>care`) makes a place a place of care. `Appointments.DoctorID`,
+  `Appointments.EstablishmentID`, `PersonMedications.PrescribedByDoctorID`, `PersonMedications.PharmacyEstablishmentID` and
+  `MedicalConditions.DiagnosedByDoctorID` tie your records to them. Names, numbers and addresses come from the public provider
+  registry (NPPES) only when you look one up.
+  Insurance and Investments (commons, Round 2, library format 34): `InsurancePolicies` (`InsurancePolicies.PolicyType`,
+  `InsurancePolicies.ProviderOrganizationID`, `InsurancePolicies.Premium`, `InsurancePolicies.PremiumFrequency`, `InsurancePolicies.RenewalDate`,
+  only `InsurancePolicies.LastFour` of a policy number) cover people (`InsuredPeople`, family from Contacts), pets (`InsuredPets`) and
+  `Assets` (`InsuredAssets`), each keyed `<policy key>><what it covers>`. `Assets` (`Assets.AssetType`, `Assets.PurchasePrice`,
+  `Assets.LoanAccountID`) are worth their newest `AssetValuations` row (`AssetValuations.Value`, keyed `<asset key>@<date>`); a vehicle,
+  home, belonging or collectible points to its asset (`Vehicles.AssetID`, `Homes.AssetID`, `Belongings.AssetID`,
+  `CollectibleItems.AssetID`, the asset keyed `asset:<its key>`). `Investments` (`Investments.Symbol`, `Investments.Quantity`,
+  `Investments.CostBasis`, `Investments.CurrentPrice`, `Investments.PriceAsOf`, keyed `<account key>><symbol>`) sit in `Accounts`;
+  `AccountBalances` (`AccountBalances.BalanceDate`, `AccountBalances.Balance`, keyed `<account key>@<date>`) are statement balances, and
+  `SavingsGoals` (`SavingsGoals.TargetAmount`, `SavingsGoals.AccountID`) follow an account. `Appointments.InsurancePolicyID` is the plan a
+  visit was billed to; `Transactions.InvestmentID` waits for buy and sell rows.
+  Textbooks (Seymour's own, Round 2, library format 37): `CourseBooks` puts a book (`CourseBooks.WorkID`, a `Works` row as in
+  Books) on a course (`CourseBooks.CourseID`), keyed `<course key>><book key>`, with `CourseBooks.Requirement`,
+  `CourseBooks.HaveStatus`, `CourseBooks.ISBN13` (always 13 digits), `CourseBooks.Price`, `CourseBooks.ReturnBy` for a rental, and
+  `CourseBooks.Notes`.
+  Fitness (commons): `Workouts` (`Workouts.WorkoutType`, `Workouts.StartedAt`, `Workouts.DurationMinutes`, `Workouts.DistanceMiles`)
+  and `SleepLog` (`SleepLog.SleepStart`, `SleepLog.SleepEnd`, `SleepLog.Quality`). Rows with no `PersonID` (and no `PetID`) are yours.
+  Recipes, Groceries and Meals (commons): `Recipes` (`Recipes.Name`, `Recipes.Instructions`) keep their ingredients as
+  `RecipeIngredients`, one row a line as written (`RecipeIngredients.Name`, `RecipeIngredients.SortOrder`, keyed `<recipe key>#<line>`);
+  `PlannedMeals` (`PlannedMeals.MealDate`, `PlannedMeals.MealType`, `PlannedMeals.RecipeID` or `PlannedMeals.Name`) sit in a
+  `MealPlans` row for their year (keyed `mealplan:<year>`). One `ShoppingLists` row (keyed `shopping:list`) holds
+  `ShoppingListItems` (`ShoppingListItems.IsChecked`, `ShoppingListItems.Aisle`); checked items put away become `PantryItems`
+  (`PantryItems.ExpirationDate`, `PantryItems.LowStockThreshold`). `FoodLog` (`FoodLog.Name`, `FoodLog.EatenAt`, `FoodLog.RecipeID`)
+  is what you ate; a planned meal eaten is keyed `<planned meal key>@ate`.
+  Foods, Cuisines and Restaurants (commons, Round 2, library format 35): `Foods` (`Foods.Name`, `Foods.FoodType` Food or Beverage,
+  `Foods.BrandID`, `Foods.UPC`, `Foods.ServingDescription`, `Foods.Description` for its Nutri-Score and NOVA group) are packaged foods
+  looked up on Open Food Facts, keyed `food:<barcode>`, with their `Brands` (keyed `brand:<name>`, run by an `Organizations` row);
+  `ShoppingListItems.FoodID`, `PantryItems.FoodID`, `FoodLog.FoodID`, `PlannedMeals.FoodID`, `RecipeIngredients.FoodID` and
+  `MedicalConditions.FoodID` (a food allergy) point to one. `Cuisines` (`Cuisines.Name`, `Cuisines.ParentID`, keyed `cuisine:<name>`)
+  are shared by `Recipes.CuisineID` and restaurants: a restaurant is an `Establishments` row whose `Establishments.EstablishmentType`
+  is Restaurant (keyed `place:<name>`), its cuisine an `EstablishmentCuisines` row keyed `<place key>><cuisine key>`. A visit is a
+  `Reviews` row (`Reviews.EntityType` Establishments, `Reviews.EntityKey` the restaurant's key, `Reviews.Rating` one to five,
+  `Reviews.Title` what you had, `Reviews.Body`, `Reviews.ReviewedAt`); `Reviews.EntityID` and `Reviews.IsVerified` wait for other uses.
+  Budget and Taxes (commons): `Accounts` (`Accounts.AccountType`, `Accounts.LastFour`, never a whole number;
+  `Accounts.OpeningBalance`) hold `Transactions` (`Transactions.TransactionDate`, `Transactions.Amount`, negative for spending as a
+  bank shows it; `Transactions.PayeeName`, `Transactions.IsTaxDeductible`). A bank file's rows are keyed
+  `tx:<account>:<date>:<cents>:<payee>:<n>` (or by the bank's `Transactions.ExternalID`), so importing a file twice adds only what's new.
+  One `Budgets` row, keyed `budget:monthly`, repeats every month; its `BudgetLines` (`BudgetLines.Name`, `BudgetLines.PlannedAmount`,
+  negative, `BudgetLines.RollsOver`) are the spending lines, and Seymour's own `Transactions.BudgetLineID` files a transaction
+  under one (Seymour's `Categories` file what you follow). `TaxDocuments` (`TaxDocuments.TaxYear`, `TaxDocuments.DocumentType`,
+  `TaxDocuments.IssuerOrganizationID`, `TaxDocuments.ReceivedDate`) and `TaxReturns` (`TaxReturns.Jurisdiction`,
+  `TaxReturns.Status`, `TaxReturns.RefundOrAmountOwed`) with no `PersonID` are yours.
+  Devices and Websites (commons): `HardwareItems` (`HardwareItems.Status`, `HardwareItems.WarrantyEndDate`,
+  `HardwareItems.SerialNumber`) are your devices, each on a `HardwareModels` row keyed `model:<maker>:<model>`
+  (`HardwareModels.ManufacturerOrganizationID`, `HardwareModels.EndOfSupportDate`, when updates stop, said once for every device
+  of that model). `HardwareCategories` is a standard list seeded the same on every device, so it never syncs. A device's release
+  feed is a `RecordLinks` row to a `Feeds` row. `OnlineAccounts` (`OnlineAccounts.MFAEnabled`, `OnlineAccounts.PasswordManagerEntry`)
+  never hold a password. `Websites` (`Websites.URL`, `Websites.Status`) and `Domains` (`Domains.ExpirationDate`,
+  `Domains.IsAutoRenew`); whether a site answers is kept on the device that asked, not in the library.
+  Gifts (commons): `Occasions` (`Occasions.OccasionType`, `Occasions.MonthDay` for a yearly one, `Occasions.OccasionDate` when it
+  began, `Occasions.PersonID`); `GiftIdeas` (`GiftIdeas.ForPersonID`, `GiftIdeas.EstimatedPrice`, `GiftIdeas.Status`); `Gifts`
+  (`Gifts.Direction`, `Gifts.Description`, `Gifts.ThankYouSentAt`); an idea given becomes the gift keyed `<idea key>@given`.
+  Notebook: `Notes` (commons; `Notes.Content` as plain text, `Notes.IsPinned`, `Notes.IsArchived`), each maybe about one row named by
+  `Notes.EntityType` (its table) and `Notes.EntityKey` (its Key).
+  Books and Games (commons): a book or game is a `Works` row (`Works.WorkType` 'Book' or 'Video Game'; a book found on Open
+  Library is keyed `book:ol-<work id>`, else by its title and first author), and you and it a `PersonWorks` row
+  (`PersonWorks.Status`, `PersonWorks.ProgressValue` as the page you're on or minutes played, `PersonWorks.Rating` 1-10 shown
+  as five stars, `PersonWorks.Platform`, Seymour's own column). A book's authors are `WorkCredits` with only `WorkCredits.CreditedAs`
+  (no `People` row, so authors never mix with your contacts), and your copy is one `BookEditions` row keyed `<work key>>copy`
+  (`BookEditions.Format`, `BookEditions.PageCount`).
+  Music (commons): an artist you follow is an `Interests` row keyed `artist:mb-<MusicBrainz id>` (else by its name), with
+  `Interests.Name` and its name again in `Interests.Keywords`; an album is a `Works` row (`Works.WorkType` 'Album', keyed
+  `album:mb-<release group id>`) with `Works.ReleaseDate`, its artists as `WorkCredits` (role Primary Artist, `CreditedAs` only), and
+  you and it a `PersonWorks` row (Want to hear is `Status` 'Want To', Heard is 'Completed'). The artists' album lists from
+  MusicBrainz aren't stored in the library: each device keeps them a day in localStorage (`seymour.music`).
+  Trips and Flights (commons): a `Trips` row with `Trips.StartDate` and `Trips.EndDate` (whole days) and `Trips.Status`; its
+  plans are `ItineraryItems`, its bookings `Reservations` (`Reservations.ConfirmationCode` keeps the last four characters only,
+  `Reservations.CancellationDeadline` shows in Dates ahead), and what to pack `PackingItems` (`PackingItems.IsPacked`). A flight is
+  a `Reservations` row of type Flight with one `FlightSegments` row per leg; `FlightSegments.DepartureAt` and `ArrivalAt` are UTC
+  milliseconds worked out from the airports' own clocks, each airport an `Airports` row keyed `airport:<IATA code>`, made from
+  `core/airports.json` the first time a flight uses it, with its `Airports.TimeZone`.
+- `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
+  `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
+  `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`). Career's Network (Round 2) shows
+  the contacts whose `Contacts.Relationship` is Coworker, Client, Mentor or Recruiter (the last two Seymour's own options),
+  each talk's `Interactions.OrganizationID` and `Interactions.JobApplicationID`, and the references (`WorkReferences`). Where
+  someone works now is their `PersonOrganizations` row keyed `work:<person key>` (`PersonOrganizations.PersonID` set, never
+  you), which Jobs counts as the people you know at an organization.
 
 ### Projects and Tasks
 
@@ -328,6 +520,12 @@ sync, so it clears everywhere.
 - **Goals (added November 26).** `Goals` holds what your projects add up to: a name, why,
   an area, by when, and Active, Paused or Done. `ProjectGoals` holds the goal a project is
   under, one at most. A goal's progress is counted from its projects' tasks, never stored.
+  Since the Goals module (Round 2, December 16, library format 36), `Goals.MeasureType` says what a
+  goal counts instead: Tasks (its projects'), Books finished, Workouts, Miles, Journal days,
+  Courses completed or Restaurants tried for the first time, from `Goals.StartDate` (the day,
+  for rows dated as written) and `Goals.StartsAt` (that day's start where you are, for rows
+  timed in milliseconds) up to `Goals.TargetValue`; `Goals.CompletedAt` is when it was marked Done.
+  The count is worked out from those modules' rows, never stored.
 - **Trips (added November 26).** `ProjectTrips` makes a project a trip: its first and last
   day (`ProjectTrips.StartsOn`, `ProjectTrips.EndsOn`) and where (`ProjectTrips.Place`).
   The trip's day-by-day view is worked out from events, tasks, journal entries and
@@ -385,8 +583,6 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `HabitDays` | Done, Skip or Rest (its day is fixed) |
 | `TagItemOrder` | position, switched on and off |
 | `UpNext` | position, switched on and off |
-| `ItemRatings` | rating, switched on and off |
-| `ItemViewings` | removed (when it was is fixed) |
 | `People` | name, note, follow, trash |
 | `PersonIdentities` | person, answer |
 | `Highlights` | text, anchor, color, trash |
@@ -412,13 +608,13 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `ProjectOptions` | parent, defaults, switched on and off |
 | `TaskTemplates` | name, about, active, sections, trash |
 | `TaskTemplateItems` | task, order, trash |
-| `Goals` | name, why, area, due, status, position, trash |
+| `Goals` | name, why, area, due, status (with completed), position, trash, measure (measure, target, starts) |
 | `ProjectGoals` | goal, switched on and off |
 | `ProjectTrips` | days (first and last together), place, switched on and off |
 | `Conflicts` | resolved (its versions are fixed) |
 
 Not synced: `DeviceSettings`, `ThreadPosts`, `EventDates`, `ItemOutLinks`, `EpisodePeople`,
-`OfflineCopies`, `TitleCache`, the logs, the running totals, and the sync bookkeeping tables
+`OfflineCopies`, `WorkCache`, the logs, the running totals, and the sync bookkeeping tables
 (`SyncClock`, `SyncHeld`, `SyncWaiting`, `SyncApplied`, `SyncSeen`, `SyncOutbox`, `SyncState`,
 `SyncHeldIn`, which keeps what other devices sent to a kind this device keeps to itself), which
 work as [sync.md](sync.md) describes. A test checks that every column of a synced table
@@ -600,3 +796,192 @@ Version 2 is created fresh. Once libraries exist on it, a change adds a numbered
 run by the library worker on open, and raises `PRAGMA user_version`; a column only a newer
 version uses is ignored by older ones, and sync never fails on a value it doesn't know,
 since option lists are checked by the app, not the database.
+
+- Credit (Finances, Round 3, December 17): `CreditScores` (A credit score you saw: the score, its model and bureau, where and when (Seymour’s own until commons has one)); `CreditReports` (A credit report you pulled: the bureau, when, where from, and what was wrong (Seymour’s own until commons has one)); `CreditFreezes` (A credit freeze at one bureau: frozen, thawed (until when) or not; never its PIN (Seymour’s own until commons has one)); `CreditDisputes` (A dispute you sent a bureau: what, when, when its answer is due, and how it ended (Seymour’s own until commons has one)).
+
+- Free Stuff (Finances, Round 3, December 17): `FreeOpportunities` (Something free you could get: money owed to you, a settlement, a help program, a giveaway, sweepstakes, contest, sample, rebate or birthday freebie, with its link, worth, how often you can enter, deadline and who can (Seymour’s own until commons has one)); `FreeWins` (Something you won or got free: when, its worth, and the tax form to expect (Seymour’s own until commons has one)).
+
+- Income (Finances, Round 3, December 17): `IncomeSources` (Where money comes from: a job, gig, benefits, pension, rent or interest, with its usual amount, how often, and its tax form (Seymour’s own until commons has one)); `PayStubs` (A pay stub: gross, taxes and deductions withheld, and take-home (Seymour’s own until commons has one)).
+
+- Liabilities (Finances, Round 3, December 17): `LoanDetails` (What a debt costs: its kind, balance and when, minimum payment and due day, what was borrowed over what term, and the servicer (Seymour’s own until commons has one; the account itself is Accounts)).
+
+- Nutrition (Food, Round 3, December 17): `NutritionTargets` (A daily nutrition target: which nutrient, at least, at most or about, and how much (Seymour’s own until commons has one)).
+
+- Sides (Food, Round 3, December 17): no new tables.
+
+- Snacks (Food, Round 3, December 17): no new tables.
+
+- Beverages (Food, Round 3, December 17): no new tables.
+
+- Dental (Health, Round 3, December 17): `DentalTreatments` (A dental treatment planned or done: which, the tooth, status, dates, cost and what insurance pays (Seymour’s own until commons has one)).
+
+- Hygiene (Health, Round 3, December 17): `CareRoutines` (A personal care routine (skin, hair, teeth, nails, shaving): when, its steps, and when you last did it (Seymour’s own until commons has one)); `CareProducts` (A personal care product you use: kind, brand, when opened, when to replace it, price and where you buy it (Seymour’s own until commons has one)); `GroomingVisits` (A grooming visit: haircut, barber, nails and more, where, when, cost and tip, and how often (Seymour’s own until commons has one)).
+
+- Mental (Health, Round 3, December 17): `CopingTools` (Something that helps you through a hard time, in a personal coping and safety plan: warning signs, calming steps, people and lines to reach (Seymour’s own until commons has one)).
+
+- Institutions (Government, Round 3, December 17): `GovernmentBodies` (A government body (legislature, department, agency, court or commission): its branch, level, where, website and what it does for you. Commons’ GovernmentBodies, with a place’s name where commons links Countries, States, Counties and Localities (Seymour’s own shape until it uses the places tables)).
+
+- Laws (Government, Round 3, December 17): `Laws` (A law, bill, regulation, order or ballot measure you follow: its number, where, status and dates, a plain summary and the full text. Commons’ Laws, with the body’s name where commons links GovernmentBodies); `Rights` (A right you have, in plain words: what it’s about, where it applies and its source (Seymour’s own; a commons gap)); `CourtCases` (A court case you follow: the court, docket and citation, status, dates, outcome and opinion. Commons’ CourtCases, with the court’s name where commons links GovernmentBodies).
+
+- Elections (Government, Round 3, December 17): `Elections` (An election where you vote: its day, level and place, and the deadlines to register, ask for a mail ballot and vote early. Commons’ Elections, with a place’s name where commons links Countries, States, Counties and Localities); `Candidates` (A candidate you follow: the election, office, party, whether they hold it now, and the outcome (Seymour’s own until it uses commons’ Candidacies with People and Offices)).
+
+- Knowledge (Education, Round 3, December 17): `Attractions` (A museum, park, landmark or other place to visit: its kind, where, cost and free days, whether you’ve been, and its website (Seymour’s own; commons’ Establishments has no museum, park or attraction kinds yet)); `LibraryCards` (A library card: the library, the card’s last four only, where, when it expires, what the library lends free, and its site and catalog (Seymour’s own; commons’ Memberships is shaped for paid plans)); `LibraryLoans` (Something borrowed from a library, or on hold: title, library, format, status, borrowed and due dates and renewals (Seymour’s own until commons has one)); `Datasets` (A public dataset you use or follow: who publishes it, topic, format, how often it’s updated, its license, page, and when you last looked (Seymour’s own until commons has one)).
+
+- Movies (Entertainment, Round 3, December 17): `Venues` (A place for shows: a cinema, comedy club, theater, concert hall or arena, where it is, its site and what’s-on page (Seymour’s own; commons’ Establishments has no cinema or comedy club kinds)); `Creators` (A person or company behind what you watch and hear that you follow: an actor, director, comedian, host, playwright, studio, network or theater company (Seymour’s own; commons credits them on Works through WorkCredits)).
+
+- Radio (Entertainment, Round 3, December 17): `RadioStations` (A radio station you listen to, on air or online: call letters, band and frequency, where, what it plays, and its stream and site (Seymour’s own; a commons gap)).
+
+- Stand-up (Entertainment, Round 3, December 17): `Shows` (A live show you want to see or have tickets for: a comedy show, play, musical, opera or dance, who’s in it, the venue, when, the run’s end, status, price and seats (Seymour’s own; commons’ Events with an EventType)); `Specials` (A stand-up special to watch or that you’ve watched: the comic, year, where to watch, your stars (Seymour’s own until it uses commons’ Works of the kind Stand-up Special)).
+
+- Television (Entertainment, Round 3, December 17): no new tables.
+
+- Theater (Entertainment, Round 3, December 17): no new tables.
+
+- Regulations (Local, Round 3, December 17): `LocalRules` (A local rule to remember: what it’s about, whose rule (HOA, city, county, state, landlord), where, what it says, the penalty and its source (Seymour’s own; a commons gap)); `Permits` (A permit or license you need or have: what for, kind, who issues it, its number, status, dates and fee (Seymour’s own; a commons gap)).
+
+- Locals (Local, Round 3, December 17): `LocalServices` (A local business or person you rely on: plumber, mechanic, sitter and more, who to ask for, phone, when you last used them, your stars and whether you checked their license (Seymour’s own; commons’ Establishments with Reviews)); `CommunityGroups` (A community group near you: neighborhood association, food bank, mutual aid, club, volunteer or support group, when it meets, how to reach it and whether you’re part of it (Seymour’s own; commons’ Organizations)).
+
+- History (Local, Round 3, December 17): `HistoricPlaces` (A historic place near you or that you’ve been to: its kind, where, when it’s from, its National Register number, whether you’ve visited, a page about it and its story (Seymour’s own; a commons gap)); `HistoryNotes` (A piece of local history you found or were told: where, when, the story and its source (Seymour’s own until commons has one)).
+
+- Attractions (Local, Round 3, December 17): `LocalEvents` (A local event you might go to: a festival, market, parade, meeting or class, where and when, cost, and whether you’re going (Seymour’s own; commons’ Events with a place)).
+
+- Fauna (Nature, Round 3, December 17): `Species` (A species you follow, have seen or want to: common and scientific names, kingdom and group, whether it’s native or invasive where you are, its conservation status, any danger, your list, and its iNaturalist number and page (Seymour’s own; a commons gap)); `Sightings` (Something living you saw: which species, when, where, how many, your notes and a link to your iNaturalist or eBird record (Seymour’s own; a commons gap)).
+
+- Flora (Nature, Round 3, December 17): no new tables.
+
+- Fungi (Nature, Round 3, December 17): no new tables.
+
+- Microbes (Nature, Round 3, December 17): no new tables.
+
+- Sources (Personal, Round 3, December 17): `Bookmarks` (A site or page you keep, with or without a feed: its name, address, what it’s for, whether it’s a favorite or read, and your notes (commons Bookmarks, without the user, organization, author, post and image links Seymour doesn’t use yet)).
+
+- Apps (Technology, Round 3, December 17): `SoftwareProducts` (An operating system, app or other software you use or are looking at: its name, kind, who makes it, what it costs, its license, website and source code, and what you use it for (commons SoftwareProducts, without its image)); `SoftwareLicenses` (A license or subscription for an app: which app, its kind, the last four characters of its key (never the whole key), seats, when it was bought and renews or ends, what it costs and how often, and notes (commons SoftwareLicenses, without the user and vendor)).
+
+- Systems (Technology, Round 3, December 17): `SoftwareVersions` (A version of an operating system: which system, its version, channel, when it came out and when its security updates end (from endoflife.date when looked up), whether it is long-term support, and its release notes (commons SoftwareVersions)); `SoftwareInstallations` (Which device runs which system version: the device, the version, when it was put on, and whether it updates itself (commons SoftwareInstallations, without its license)).
+
+<!-- BEGIN spec tables (scripts/spec-app.mjs; do not edit by hand) -->
+
+## The in-depth design's tables (December 19)
+
+Each new module of the design (design/everything/specs) keeps its rows in tables of its own, written by
+`scripts/spec-app.mjs`. Every one has Key, RowTab (the tab a row was added from, when tables are shared), TrashedAt,
+CreatedAt and UpdatedAt.
+
+- Organizations (Core): no new tables.
+- Files (Core): `Attachments` (Every file in one place with type, person, date and what it's attached to; text in scans is searchable (read on the device)).
+- Clients and time (Business): `Clients` (Each client with contact, payment terms and status); `BillableTime` (Hours worked per client with a timer; unbilled time rolls into the next invoice); `ServiceRates` (Your hourly, flat and per-unit rates).
+- Invoices (Business): `Invoices` (Each invoice from draft to paid); `Estimates` (Quotes that become invoices when accepted); `InvoicePayments` (Money received against invoices; links to the deposit in Banking).
+- Products (Business): `InventoryItems` (What you make or resell, with cost, stock and reorder point); `ItemSales` (Each sale with marketplace fees and shipping, so profit is real).
+- Operations (Business): `BusinessRegistrations` (Business name (DBA or LLC), state registration, EIN (last four), sales tax permit and local license, with renewals).
+- Profile (Career): `PersonOccupations` (The titles you go by now, went by, and want next, matched to standard occupations so pay and skills data can be found); `PersonLanguages` (Languages you speak, read or sign, and how well).
+- Work (Career): `WorkBenefits` (Health, dental, vision, retirement match, HSA or FSA, life and disability, tuition help, EAP, with your elections and what each is worth); `WorkTimeOff` (Vacation, sick and personal days taken and planned, with balances (from your pay stub)); `WorkReviews` (Each review with rating, feedback, goals and the raise or promotion that came with it).
+- Household (Family): `Chores` (Chores with who, how often, when last done and points (for kids' allowance)); `AllowanceLedger` (Kids' allowance and chore points turned into money, with saving and giving jars).
+- Parenting (Family): `Pregnancies` (Due date, week by week, visits and tests on the usual timeline, and the hospital bag list); `ChildMilestones` (Firsts and CDC developmental milestones by age, with a note to bring to the doctor); `ChildCareProviders` (Daycare, preschool, sitters and camps: license, hours, cost, who may pick up).
+- Caregiving (Family): `CareLogs` (Visits, symptoms, calls with doctors and what was decided, shared with other caregivers); `CalendarEvents` (Appointments, visits and who covers which day).
+- Family tree (Family): `PersonRelationships` (Your family tree: people, how they're related, life events and the sources that prove them. Import or export GEDCOM); `GenealogySources` (Census pages, certificates, obituaries and records behind your family tree); `FamilyTrees` (One or more trees; living people stay private); `DNAMatches` (Matches you choose to record from your DNA test site (never raw DNA files), with shared centimorgans).
+- Retirement (Finances): no new tables.
+- Giving (Finances): `Donations` (Each gift with charity, amount, method, receipt and whether it's tax-deductible); `VolunteerShifts` (Hours volunteered (miles driven for charity are deductible; time is not)).
+- Politics (Government): `Events` (Upcoming and past debates for races on your ballot, with where to watch and full transcripts); `Ideologies` (Political ideologies explained neutrally, with their history and parties that identify with them); `PoliticalParties` (Parties with ballot access in your state, their platforms (linked, not summarized by Seymour) and how to contact them).
+- Benefits (Government): `BenefitCases` (Each program with case number (last four), office, caseworker, amount and renewal date).
+- Military and veterans (Government): `MilitaryService` (Branch, dates, job (MOS, rating or AFSC), rank, discharge and where the DD-214 is kept); `VAClaims` (Disability claims and ratings, education and home loan benefits, with status and decision dates).
+- Medicines (Health): `PersonEstablishments` (Your pharmacies with hours and which prescriptions are at each).
+- Eyes and ears (Health): `VisionPrescriptions` (Glasses and contact lens prescriptions (yours to take anywhere) with expiration).
+- Recovery (Health): `Habits` (What you're quitting or cutting back, since when, and money and time saved); `MoodLog` (When cravings hit, what triggered them and what helped).
+- Reproductive health (Health): `CycleLog` (Period days, flow and symptoms, with predictions made on the device. Never synced unless you turn it on).
+- Access needs (Health): `AccessNeeds` (What helps you at work, school, the doctor and when traveling, written once to share).
+- Crafts and DIY (Hobbies): `CraftProjects` (Each project with craft, pattern, materials, progress and photos); `SupplyStash` (Yarn, fabric, wood, filament and other supplies with amount, color and where it's stored).
+- Photography (Hobbies): no new tables.
+- Creative work (Hobbies): `PracticeSessions` (Minutes practiced or written, by skill, with notes); `CreativeSubmissions` (Where you sent work or applied to perform, with status and fees (like job applications)).
+- Homes (Home): `Leases` (Your lease or HOA: rent, deposit, renewal and notice dates, rules, and move-in photos for getting your deposit back); `Rooms` (Rooms with size and paint color, so inventory, chores and projects can say where); `SmartDevices` (Thermostats, cameras, locks, plugs and hubs: where they are and their firmware (never their passwords)).
+- Upkeep (Home): `HomeProjects` (Ideas to finished projects with budget, contractor and permit).
+- Utilities (Home): `ServiceSubscriptions` (Your internet and phone plans, speed you pay for versus what you get, and cheaper options); `UtilityAccounts` (Electric, gas, water, trash, internet and phone for each home, linked to their bills); `MeterReadings` (Monthly use and cost from your bills (typed or imported from the utility's Green Button download)).
+- Belongings (Home): `TransactionItems` (Recent purchases with their return-by date; a reminder comes a week before).
+- Wardrobe (Home): `Outfits` (Combinations you like, for work, interviews and events); `PersonSizes` (Clothing and shoe sizes for you and family (for gifts, kids growing out of things, online orders)).
+- Mail (Home): `MailItems` (Every package with carrier and tracking link; delivered packages become belongings or returns); `OptOuts` (Free official ways to stop junk mail, prescreened credit offers, telemarketing and catalogs).
+- Moving (Home): `MovingBoxes` (Numbered boxes with room and contents, so unpacking (and finding the coffee maker) is easy).
+- House hunting (Home): `HomeSearches` (What you're looking for: rent or buy, where, budget, bedrooms, must-haves); `PropertyListings` (Places you're considering (paste the listing link), with your notes and facts Seymour looks up).
+- Legal matters (Legal): `LegalMatters` (Each legal problem: what kind, court and case number, your lawyer or legal aid, and status); `MatterDeadlines` (Every date that matters: answer due, hearing, appeal window, payment due; reminders at 14, 7 and 2 days); `LegalMatterDocuments` (Filings, letters, evidence and agreements for each matter, with dates).
+- Contracts (Legal): `Contracts` (Every agreement with its type, dates, auto-renew and the last day to cancel); `ContractObligations` (What each side agreed to do, and by when).
+- Estate (Legal): `EstateDocuments` (The documents everyone should have, whether you have each one, where the original is, and when it was last reviewed); `Beneficiaries` (Who receives each account and policy. These override a will, so they must be current).
+- Immigration (Legal): `ImmigrationCases` (Each USCIS, State Department or immigration court case with its receipt number and status); `TravelDocuments` (Visa, green card, work permit and I-94 with expiration dates (last four only)).
+- Getting around (Local): `TransitPasses` (Transit passes, bike-share memberships, toll tags and parking permits with balance and renewal); `SavedRoutes` (Trips you make often, with each way to get there and how long it takes).
+- Outdoors (Nature): `Outings` (Hikes, camping trips, paddles and rides with distance, people and photos).
+- Habits (Productivity): `HabitCheckIns` (Each time you did a habit, with how much); `HabitChallenges` (30-day and custom challenges built on a habit).
+- Memories (Productivity): `MediaFiles` (Photos and videos from your libraries (read on the device from a folder or an export), with people and places); `MediaAlbums` (Albums by event, year or person; shareable as a file).
+- Preparedness (Safety): `EmergencyPlans` (Meeting places, an out-of-area contact, evacuation routes, and who picks up kids and pets).
+- Alerts (Safety): no new tables.
+- Scams (Safety): `ScamChecks` (Paste a message, email or describe a call; Seymour checks it against the warning signs on the device and says what to do).
+- Neighborhood (Safety): no new tables.
+- Friends (Social): no new tables.
+- Dating (Social): `Dates` (Who, where and when, with a safety check-in sent to a friend you choose).
+- Gatherings (Social): `GatheringGuests` (Invitations, RSVPs, plus-ones, dietary needs and what they're bringing).
+- Security and privacy (Technology): no new tables.
+- Digital life (Technology): `DataExports` (When you last downloaded your data from Google, Apple, Meta, Microsoft, Amazon and others, and where the file is); `ScreenTime` (Weekly screen time you type or import from your phone's report, with your own targets).
+- Names the new tables point at, kept for picking: `DNATests`, `ITServices`, `VolunteerOpportunities`.
+
+### Tabs on the app's own tables
+
+Some tabs of the design keep their rows in a table the app already had (`APP_TABS` in
+`scripts/spec-app-map.js`). Columns the tab needs that the table lacked are added to it (marked `-- spec column`
+in db/v2/schema.sql, never required); a tab that shares the table with other tabs sets RowTab, or a value such
+as AccountType, on the rows it adds and shows only those.
+
+- `business.invoices.expenses`: `Transactions`, rows with RowTab business.invoices.expenses, Status Pending; adds `ScheduleCLine`.
+- `business.operations.insurance`: `InsurancePolicies`, rows with RowTab business.operations.insurance, Status Active.
+- `career.profile.certifications`: `PersonCertifications`, rows with RowTab career.profile.certifications; adds `CEHoursRequired`.
+- `career.profile.contact`: `People`, rows with RowTab career.profile.contact; adds `KnownBy`, `Pronouns`, `WebsiteURL`, `WorkAuthorization`, `ClearanceLevel`, `ClearanceStatus`, `VeteranPreference`, `FederalStatus`, `IsWillingToRelocate`, `EarliestStartDate`.
+- `career.profile.experience`: `PersonOrganizations`, every row; adds `PlaceName`, `JobTitleID`, `MilitaryBranch`, `MilitaryCode`, `HoursPerWeek`, `FederalSeries`, `FederalGrade`, `EndingPay`, `PayPeriod`, `MayContactSupervisor`.
+- `career.profile.licenses`: `PersonCertifications`, rows with RowTab career.profile.licenses; adds `JurisdictionPlaceKey`, `JurisdictionName`, `CEHoursRequired`, `RenewalFee`.
+- `career.profile.skills`: `PersonSkills`, every row; adds `LastUsedYear`.
+- `career.work.job`: `PersonOrganizations`, every row.
+- `career.work.oneonones`: `Notes`, rows with RowTab career.work.oneonones, Format Plain Text; adds `MeetingDate`.
+- `career.work.wins`: `Achievements`, rows with RowTab career.work.wins.
+- `core.organizations.all`: `Organizations`, every row.
+- `family.caregiving.recipients`: `People`, rows with RowTab family.caregiving.recipients.
+- `family.parenting.activities`: `PersonEducation`, rows with RowTab family.parenting.activities; adds `GradeLevel`, `SupportPlan`, `TeacherPersonID`.
+- `family.parenting.checkups`: `Appointments`, rows with AppointmentType Checkup, RowTab family.parenting.checkups; adds `VisitAge`.
+- `family.parenting.kids`: `People`, rows with RowTab family.parenting.kids; adds `Birthdate`.
+- `finances.giving.charities`: `Organizations`, rows with OrganizationType Nonprofit.
+- `finances.retirement.pensions`: `IncomeSources`, rows with IncomeType Pension; adds `PayerOrganizationID`.
+- `finances.retirement.retirement`: `Accounts`, rows with AccountType Retirement; adds `RetirementPlanType`, `ContributionPercent`, `EmployerMatch`, `VestedDate`, `MonthlyBenefitEstimate`, `Beneficiaries`, `BeneficiariesCheckedDate`.
+- `finances.retirement.ssa`: `IncomeSources`, rows with IncomeType Benefits.
+- `government.benefits.papers`: `Tasks`, rows with RowTab government.benefits.papers.
+- `government.politics.policies`: `Interests`, rows with RowTab government.politics.policies; adds `ExplainerURL`, `CostEstimateURL`, `MyView`.
+- `government.politics.rights`: `Rights`, every row; adds `PlaceKey`, `WhereToComplainURL`, `CheckedDate`.
+- `health.access.equipment`: `Belongings`, rows with RowTab health.access.equipment.
+- `health.access.requests`: `Tasks`, rows with RowTab health.access.requests; adds `RelatedOrganizationID`.
+- `health.medicines.conditions`: `MedicalConditions`, every row; adds `IsServiceConnected`.
+- `health.medicines.doses`: `MedicationDoses`, every row.
+- `health.medicines.medicines`: `PersonMedications`, every row.
+- `health.medicines.vaccines`: `Vaccinations`, every row; adds `EstablishmentID`.
+- `health.recovery.meetings`: `CommunityGroups`, rows with GroupType Support Group.
+- `health.reproductive.contraception`: `PersonMedications`, rows with RowTab health.reproductive.contraception, Status Active.
+- `health.reproductive.screenings`: `Appointments`, rows with RowTab health.reproductive.screenings.
+- `health.vision.aids`: `Belongings`, rows with RowTab health.vision.aids.
+- `health.vision.exams`: `Appointments`, rows with RowTab health.vision.exams; adds `IsRxCopyReceived`.
+- `hobbies.creative.works`: `Works`, rows with RowTab hobbies.creative.works; adds `CreativeStatus`, `WordCount`, `FileURL`.
+- `hobbies.photography.gear`: `Belongings`, rows with RowTab hobbies.photography.gear.
+- `hobbies.photography.spots`: `SavedPlaces`, rows with RowTab hobbies.photography.spots; adds `PlaceName`, `BestTime`.
+- `home.belongings.items`: `Belongings`, every row; adds `RoomID`.
+- `home.homes.homes`: `Homes`, every row; adds `PlaceName`, `LandlordPersonID`.
+- `home.moving.movers`: `LocalServices`, rows with ServiceType Mover, RowTab home.moving.movers; adds `USDOTNumber`, `QuoteAmount`, `QuoteType`.
+- `home.upkeep.appliances`: `Appliances`, every row.
+- `home.upkeep.log`: `MaintenanceLogs`, every row.
+- `home.upkeep.upkeep`: `MaintenanceSchedules`, every row.
+- `home.wardrobe.closet`: `Belongings`, rows with Category Clothing; adds `ClothingType`, `Seasons`, `Color`, `Size`, `LastWornDate`.
+- `legal.estate.digital`: `OnlineAccounts`, rows with Status Active; adds `LegacySetting`, `LegacyWish`, `LegacyPersonID`.
+- `nature.outdoors.gear`: `Belongings`, rows with RowTab nature.outdoors.gear.
+- `nature.outdoors.plans`: `Trips`, rows with RowTab nature.outdoors.plans, Status Planning; adds `EmergencyPersonID`.
+- `safety.alerts.settings`: `Watches`, every row.
+- `safety.neighborhood.checklist`: `Tasks`, rows with RowTab safety.neighborhood.checklist.
+- `safety.preparedness.alarms`: `Belongings`, rows with RowTab safety.preparedness.alarms; adds `RoomID`, `LastTestedDate`, `ManufacturedDate`.
+- `safety.preparedness.kits`: `PantryItems`, rows with RowTab safety.preparedness.kits; adds `KitName`.
+- `safety.preparedness.prepare`: `PantryItems`, rows with RowTab safety.preparedness.prepare; adds `KeptAt`, `ForHazards`, `IsReady`.
+- `safety.scams.recovery`: `Tasks`, rows with RowTab safety.scams.recovery; adds `Reference`, `DoneDate`.
+- `social.dating.ideas`: `ListItems`, rows with RowTab social.dating.ideas; adds `PriceLevel`, `Source`.
+- `social.friends.circles`: `Contacts`, rows with Relationship Friend; adds `Circles`, `WhatsNew`.
+- `social.gatherings.timeline`: `Tasks`, rows with RowTab social.gatherings.timeline.
+- `technology.digitallife.social`: `OnlineAccounts`, rows with RowTab technology.digitallife.social; adds `PrivacyCheckedDate`.
+- `technology.security.accounts`: `OnlineAccounts`, every row.
+
+<!-- END spec tables -->

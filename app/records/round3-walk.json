@@ -1,0 +1,4003 @@
+[
+ {
+  "id": "credit",
+  "title": "Credit",
+  "tabs": [
+   {
+    "id": "scores",
+    "label": "Scores",
+    "add": "Add a credit score",
+    "query": "credit.scores",
+    "fields": [
+     {
+      "col": "Score",
+      "label": "Score",
+      "kind": "whole",
+      "value": 575
+     },
+     {
+      "col": "Model",
+      "label": "Scoring model",
+      "kind": "choice",
+      "value": "FICO 9"
+     },
+     {
+      "col": "Bureau",
+      "label": "From which bureau’s data",
+      "kind": "choice",
+      "value": "Experian"
+     },
+     {
+      "col": "Source",
+      "label": "Where you saw it",
+      "kind": "text",
+      "value": "Sample where you saw it"
+     },
+     {
+      "col": "ScoredDate",
+      "label": "Date",
+      "kind": "date",
+      "value": "2026-12-01"
+     }
+    ]
+   },
+   {
+    "id": "reports",
+    "label": "Reports",
+    "add": "Add a credit report",
+    "query": "credit.reports",
+    "fields": [
+     {
+      "col": "Bureau",
+      "label": "Bureau",
+      "kind": "choice",
+      "value": "Experian"
+     },
+     {
+      "col": "PulledDate",
+      "label": "Pulled on",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Source",
+      "label": "Where you got it",
+      "kind": "text",
+      "value": "Sample where you got it"
+     },
+     {
+      "col": "IssuesFound",
+      "label": "What was wrong",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "NextFreeDate",
+      "label": "Next free report",
+      "kind": "date",
+      "value": "2026-12-01"
+     }
+    ]
+   },
+   {
+    "id": "freezes",
+    "label": "Freezes",
+    "add": "Add a credit freeze",
+    "query": "credit.freezes",
+    "fields": [
+     {
+      "col": "Bureau",
+      "label": "Bureau",
+      "kind": "choice",
+      "value": "Experian"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "Thawed"
+     },
+     {
+      "col": "ChangedDate",
+      "label": "Since",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "disputes",
+    "label": "Disputes",
+    "add": "Add a dispute",
+    "query": "credit.disputes",
+    "fields": [
+     {
+      "col": "Item",
+      "label": "What you disputed",
+      "kind": "text",
+      "value": "Sample what you disputed"
+     },
+     {
+      "col": "Bureau",
+      "label": "Bureau",
+      "kind": "choice",
+      "value": "Experian"
+     },
+     {
+      "col": "SentDate",
+      "label": "Sent on",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "ResponseDueDate",
+      "label": "Answer due",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Outcome",
+      "label": "Outcome",
+      "kind": "choice",
+      "value": "Escalated"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free help",
+    "resources": 6
+   }
+  ]
+ },
+ {
+  "id": "freestuff",
+  "title": "Free Stuff",
+  "tabs": [
+   {
+    "id": "opportunities",
+    "label": "Opportunities",
+    "add": "Add something free",
+    "query": "freestuff.opportunities",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "OpportunityType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Money Owed"
+     },
+     {
+      "col": "URL",
+      "label": "Link",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "EstimatedValue",
+      "label": "Worth, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "EntryFrequency",
+      "label": "Can enter",
+      "kind": "choice",
+      "value": "Daily"
+     },
+     {
+      "col": "EndDate",
+      "label": "Ends",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Eligibility",
+      "label": "Who can",
+      "kind": "text",
+      "value": "Sample who can"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "Entering"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "wins",
+    "label": "Wins",
+    "add": "Add a win",
+    "query": "freestuff.wins",
+    "fields": [
+     {
+      "col": "Prize",
+      "label": "What you got",
+      "kind": "text",
+      "value": "Sample what you got"
+     },
+     {
+      "col": "FreeOpportunityID",
+      "label": "From",
+      "kind": "ref",
+      "value": "Sample freeopportunities",
+      "as": "FreeOpportunityName"
+     },
+     {
+      "col": "WonDate",
+      "label": "Won on",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Value",
+      "label": "Worth, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "TaxFormExpected",
+      "label": "Tax form",
+      "kind": "choice",
+      "value": "1099-MISC"
+     },
+     {
+      "col": "ReceivedDate",
+      "label": "Received on",
+      "kind": "date",
+      "value": "2026-12-01"
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free help",
+    "resources": 7
+   }
+  ]
+ },
+ {
+  "id": "income",
+  "title": "Income",
+  "tabs": [
+   {
+    "id": "sources",
+    "label": "Sources",
+    "add": "Add an income source",
+    "query": "income.sources",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "IncomeType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Self-employment"
+     },
+     {
+      "col": "ExpectedAmount",
+      "label": "Usually, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "Frequency",
+      "label": "How often",
+      "kind": "choice",
+      "value": "Weekly"
+     },
+     {
+      "col": "StartDate",
+      "label": "Since",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "EndDate",
+      "label": "Ended",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "TaxForm",
+      "label": "Tax form",
+      "kind": "choice",
+      "value": "1099-NEC"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "stubs",
+    "label": "Pay stubs",
+    "add": "Add a pay stub",
+    "query": "income.stubs",
+    "fields": [
+     {
+      "col": "IncomeSourceID",
+      "label": "From",
+      "kind": "ref",
+      "value": "Sample incomesources",
+      "as": "IncomeSourceName"
+     },
+     {
+      "col": "PayDate",
+      "label": "Paid on",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "PeriodStart",
+      "label": "Pay period from",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "PeriodEnd",
+      "label": "Pay period to",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Gross",
+      "label": "Gross, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "FederalIncomeTax",
+      "label": "Federal tax, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "StateIncomeTax",
+      "label": "State tax, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "LocalIncomeTax",
+      "label": "Local income tax, $",
+      "kind": "money",
+      "value": 12.5
+     },
+     {
+      "col": "SocialSecurityTax",
+      "label": "Social Security, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "MedicareTax",
+      "label": "Medicare, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "RetirementContribution",
+      "label": "Retirement, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "HealthInsurance",
+      "label": "Health insurance, $",
+      "kind": "money",
+      "value": 12.5
+     },
+     {
+      "col": "OtherDeductions",
+      "label": "Other deductions, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "Net",
+      "label": "Take-home, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "Hours",
+      "label": "Hours",
+      "kind": "number",
+      "value": 200
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "liabilities",
+  "title": "Liabilities",
+  "tabs": [
+   {
+    "id": "debts",
+    "label": "Debts",
+    "add": "Add a debt",
+    "query": "liabilities.debts",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "AccountType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Loan"
+     },
+     {
+      "col": "LastFour",
+      "label": "Last four",
+      "kind": "last4",
+      "value": "4321"
+     },
+     {
+      "col": "InterestRate",
+      "label": "APR, %",
+      "kind": "number",
+      "value": 50
+     },
+     {
+      "col": "CreditLimit",
+      "label": "Credit limit, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "terms",
+    "label": "Terms",
+    "add": "Add a balance",
+    "query": "liabilities.terms",
+    "fields": [
+     {
+      "col": "AccountID",
+      "label": "Debt",
+      "kind": "ref",
+      "value": "Sample accounts",
+      "as": "AccountName"
+     },
+     {
+      "col": "LoanType",
+      "label": "Kind of debt",
+      "kind": "choice",
+      "value": "Mortgage"
+     },
+     {
+      "col": "StatementBalance",
+      "label": "Balance, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "StatementDate",
+      "label": "As of",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "MinimumPayment",
+      "label": "Minimum payment, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "PaymentDueDay",
+      "label": "Due day of the month",
+      "kind": "whole",
+      "value": 16
+     },
+     {
+      "col": "OriginalAmount",
+      "label": "Borrowed, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "TermMonths",
+      "label": "Term, months",
+      "kind": "whole",
+      "value": 240
+     },
+     {
+      "col": "StartDate",
+      "label": "Started",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "PayoffDate",
+      "label": "Paid off on",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Servicer",
+      "label": "Servicer",
+      "kind": "text",
+      "value": "Sample servicer"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "payoff",
+    "label": "Payoff plan",
+    "view": true
+   },
+   {
+    "id": "cards",
+    "label": "Credit cards",
+    "view": true
+   },
+   {
+    "id": "help",
+    "label": "Free help",
+    "resources": 5
+   }
+  ]
+ },
+ {
+  "id": "nutrition",
+  "title": "Nutrition",
+  "tabs": [
+   {
+    "id": "today",
+    "label": "Today",
+    "view": true
+   },
+   {
+    "id": "targets",
+    "label": "Targets",
+    "add": "Add a target",
+    "query": "nutrition.targets",
+    "fields": [
+     {
+      "col": "Nutrient",
+      "label": "Nutrient",
+      "kind": "choice",
+      "value": "Protein"
+     },
+     {
+      "col": "Direction",
+      "label": "Aim for",
+      "kind": "choice",
+      "value": "At least"
+     },
+     {
+      "col": "Amount",
+      "label": "Amount a day",
+      "kind": "number",
+      "value": 50000
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "log",
+    "label": "Log",
+    "add": "Add a meal",
+    "query": "food.log",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "What you ate",
+      "kind": "text",
+      "value": "Sample what you ate",
+      "nocheck": true
+     },
+     {
+      "col": "Calories",
+      "label": "Calories",
+      "kind": "whole",
+      "value": 10000,
+      "nocheck": true
+     },
+     {
+      "col": "ProteinGrams",
+      "label": "Protein, g",
+      "kind": "number",
+      "value": 1000
+     },
+     {
+      "col": "CarbGrams",
+      "label": "Carbohydrates, g",
+      "kind": "number",
+      "value": 1000
+     },
+     {
+      "col": "FatGrams",
+      "label": "Fat, g",
+      "kind": "number",
+      "value": 1000
+     },
+     {
+      "col": "FiberGrams",
+      "label": "Fiber, g",
+      "kind": "number",
+      "value": 250
+     },
+     {
+      "col": "SugarGrams",
+      "label": "Sugar, g",
+      "kind": "number",
+      "value": 1000
+     },
+     {
+      "col": "SodiumMg",
+      "label": "Sodium, mg",
+      "kind": "number",
+      "value": 50000
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free help",
+    "resources": 7
+   }
+  ]
+ },
+ {
+  "id": "sides",
+  "title": "Sides",
+  "tabs": [
+   {
+    "id": "recipes",
+    "label": "Sides",
+    "add": "Add a side",
+    "query": "sides.recipes",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name",
+      "nocheck": true
+     },
+     {
+      "col": "PrepMinutes",
+      "label": "Prep (minutes)",
+      "kind": "whole",
+      "value": 5000,
+      "nocheck": true
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Ideas",
+    "resources": 2
+   }
+  ]
+ },
+ {
+  "id": "snacks",
+  "title": "Snacks",
+  "tabs": [
+   {
+    "id": "recipes",
+    "label": "Snacks",
+    "add": "Add a snack",
+    "query": "snacks.recipes",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name",
+      "nocheck": true
+     },
+     {
+      "col": "PrepMinutes",
+      "label": "Prep (minutes)",
+      "kind": "whole",
+      "value": 5000,
+      "nocheck": true
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Ideas",
+    "resources": 2
+   }
+  ]
+ },
+ {
+  "id": "beverages",
+  "title": "Beverages",
+  "tabs": [
+   {
+    "id": "recipes",
+    "label": "Drinks",
+    "add": "Add a drink",
+    "query": "beverages.recipes",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name",
+      "nocheck": true
+     },
+     {
+      "col": "PrepMinutes",
+      "label": "Prep (minutes)",
+      "kind": "whole",
+      "value": 5000,
+      "nocheck": true
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Ideas",
+    "resources": 2
+   }
+  ]
+ },
+ {
+  "id": "dental",
+  "title": "Dental",
+  "tabs": [
+   {
+    "id": "doctors",
+    "label": "Dentists",
+    "add": "Add a dentist",
+    "query": "dental.doctors",
+    "fields": [
+     {
+      "col": "PersonID",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample Provider",
+      "nocheck": true
+     }
+    ]
+   },
+   {
+    "id": "appointments",
+    "label": "Visits",
+    "add": "Add a visit",
+    "query": "dental.appointments",
+    "fields": [
+     {
+      "col": "ScheduledAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30",
+      "nocheck": true
+     }
+    ]
+   },
+   {
+    "id": "treatments",
+    "label": "Treatments",
+    "add": "Add a treatment",
+    "query": "dental.treatments",
+    "fields": [
+     {
+      "col": "Procedure",
+      "label": "Treatment",
+      "kind": "choice",
+      "value": "Cleaning"
+     },
+     {
+      "col": "Tooth",
+      "label": "Tooth or area",
+      "kind": "text",
+      "value": "Sample tooth or area"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "Scheduled"
+     },
+     {
+      "col": "PlannedDate",
+      "label": "Planned for",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "DoneDate",
+      "label": "Done on",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Cost",
+      "label": "Cost, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "InsurancePays",
+      "label": "Insurance pays, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Low-cost care",
+    "resources": 5
+   }
+  ]
+ },
+ {
+  "id": "hygiene",
+  "title": "Hygiene",
+  "tabs": [
+   {
+    "id": "routines",
+    "label": "Routines",
+    "add": "Add a routine",
+    "query": "hygiene.routines",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Routine",
+      "kind": "text",
+      "value": "Sample routine"
+     },
+     {
+      "col": "Schedule",
+      "label": "When",
+      "kind": "choice",
+      "value": "Evening"
+     },
+     {
+      "col": "Steps",
+      "label": "Steps",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "LastDoneDate",
+      "label": "Last done",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "products",
+    "label": "Products",
+    "add": "Add a product",
+    "query": "hygiene.products",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Product",
+      "kind": "text",
+      "value": "Sample product"
+     },
+     {
+      "col": "ProductType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Toothpaste"
+     },
+     {
+      "col": "BrandName",
+      "label": "Brand",
+      "kind": "text",
+      "value": "Sample brand"
+     },
+     {
+      "col": "OpenedDate",
+      "label": "Opened on",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "ReplaceDate",
+      "label": "Replace by",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Price",
+      "label": "Price, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "StoreName",
+      "label": "Where you buy it",
+      "kind": "text",
+      "value": "Sample where you buy it"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "visits",
+    "label": "Grooming",
+    "add": "Add a visit",
+    "query": "hygiene.visits",
+    "fields": [
+     {
+      "col": "VisitType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Barber"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "VisitAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30"
+     },
+     {
+      "col": "Cost",
+      "label": "Cost, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "Tip",
+      "label": "Tip, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "RepeatEveryWeeks",
+      "label": "Every how many weeks",
+      "kind": "whole",
+      "value": 26
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free help",
+    "resources": 5
+   }
+  ]
+ },
+ {
+  "id": "mental",
+  "title": "Mental",
+  "tabs": [
+   {
+    "id": "help",
+    "label": "Get help now",
+    "resources": 7
+   },
+   {
+    "id": "coping",
+    "label": "Coping plan",
+    "add": "Add to your plan",
+    "query": "mental.coping",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "What helps",
+      "kind": "text",
+      "value": "Sample what helps"
+     },
+     {
+      "col": "ToolType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Warning Sign"
+     },
+     {
+      "col": "Steps",
+      "label": "How",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "HelpfulRating",
+      "label": "How much it helps",
+      "kind": "whole",
+      "value": 3
+     }
+    ]
+   },
+   {
+    "id": "doctors",
+    "label": "Therapists",
+    "add": "Add a therapist",
+    "query": "mental.doctors",
+    "fields": [
+     {
+      "col": "PersonID",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample Provider",
+      "nocheck": true
+     }
+    ]
+   },
+   {
+    "id": "appointments",
+    "label": "Sessions",
+    "add": "Add a session",
+    "query": "mental.appointments",
+    "fields": [
+     {
+      "col": "ScheduledAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30",
+      "nocheck": true
+     }
+    ]
+   },
+   {
+    "id": "conditions",
+    "label": "Conditions",
+    "add": "Add a condition",
+    "query": "mental.conditions",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name",
+      "nocheck": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "institutions",
+  "title": "Institutions",
+  "tabs": [
+   {
+    "id": "bodies",
+    "label": "Agencies",
+    "add": "Add an agency",
+    "query": "institutions.bodies",
+    "fields": [
+     {
+      "col": "OrganizationID",
+      "label": "Name",
+      "kind": "ref",
+      "value": "Sample organizations",
+      "as": "OrganizationName"
+     },
+     {
+      "col": "BodyType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Legislature"
+     },
+     {
+      "col": "Branch",
+      "label": "Branch",
+      "kind": "choice",
+      "value": "Legislative"
+     },
+     {
+      "col": "JurisdictionLevel",
+      "label": "Level",
+      "kind": "choice",
+      "value": "International"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Phone",
+      "label": "Phone",
+      "kind": "text",
+      "value": "Sample phone"
+     },
+     {
+      "col": "Services",
+      "label": "What it does for you",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Find one",
+    "resources": 5
+   }
+  ]
+ },
+ {
+  "id": "laws",
+  "title": "Laws",
+  "tabs": [
+   {
+    "id": "bills",
+    "label": "Bills",
+    "add": "Add a bill or law",
+    "query": "laws.bills",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "LawType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Constitution"
+     },
+     {
+      "col": "Citation",
+      "label": "Number or citation",
+      "kind": "text",
+      "value": "Sample number or citation"
+     },
+     {
+      "col": "Body",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "In Committee"
+     },
+     {
+      "col": "IntroducedDate",
+      "label": "Introduced",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "EnactedDate",
+      "label": "Enacted",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "Summary",
+      "label": "Summary",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "FullTextURL",
+      "label": "Full text",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "policies",
+    "label": "Rules and orders",
+    "add": "Add a rule or order",
+    "query": "laws.policies",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "LawType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Regulation"
+     },
+     {
+      "col": "Citation",
+      "label": "Number or citation",
+      "kind": "text",
+      "value": "Sample number or citation"
+     },
+     {
+      "col": "Body",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "In Force"
+     },
+     {
+      "col": "IntroducedDate",
+      "label": "Introduced",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "EnactedDate",
+      "label": "Enacted",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "Summary",
+      "label": "Summary",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "FullTextURL",
+      "label": "Full text",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "rights",
+    "label": "Your rights",
+    "add": "Add a right",
+    "query": "laws.rights",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Right",
+      "kind": "text",
+      "value": "Sample right"
+     },
+     {
+      "col": "Topic",
+      "label": "About",
+      "kind": "choice",
+      "value": "Tenant"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where it applies",
+      "kind": "text",
+      "value": "Sample where it applies"
+     },
+     {
+      "col": "Summary",
+      "label": "What it means",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "SourceURL",
+      "label": "Source",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "cases",
+    "label": "Court cases",
+    "add": "Add a court case",
+    "query": "laws.cases",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Case",
+      "kind": "text",
+      "value": "Sample case"
+     },
+     {
+      "col": "Court",
+      "label": "Court",
+      "kind": "text",
+      "value": "Sample court"
+     },
+     {
+      "col": "DocketNumber",
+      "label": "Docket number",
+      "kind": "text",
+      "value": "Sample docket number"
+     },
+     {
+      "col": "Citation",
+      "label": "Citation",
+      "kind": "text",
+      "value": "Sample citation"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "Decided"
+     },
+     {
+      "col": "FiledDate",
+      "label": "Filed",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "DecidedDate",
+      "label": "Decided",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "Outcome",
+      "label": "Outcome",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "OpinionURL",
+      "label": "Opinion or docket",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free help",
+    "resources": 6
+   }
+  ]
+ },
+ {
+  "id": "elections",
+  "title": "Elections",
+  "tabs": [
+   {
+    "id": "upcoming",
+    "label": "Elections",
+    "add": "Add an election",
+    "query": "elections.upcoming",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "ElectionType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Primary"
+     },
+     {
+      "col": "ElectionDate",
+      "label": "Election day",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "JurisdictionLevel",
+      "label": "Level",
+      "kind": "choice",
+      "value": "National"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "RegistrationDeadline",
+      "label": "Register by",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "MailBallotRequestDeadline",
+      "label": "Ask for a mail ballot by",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "EarlyVotingStart",
+      "label": "Early voting starts",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "EarlyVotingEnd",
+      "label": "Early voting ends",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "InfoURL",
+      "label": "Election office page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "ResultsURL",
+      "label": "Results page",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "candidates",
+    "label": "Candidates",
+    "add": "Add a candidate",
+    "query": "elections.candidates",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "Office",
+      "label": "Running for",
+      "kind": "text",
+      "value": "Sample running for"
+     },
+     {
+      "col": "Party",
+      "label": "Party",
+      "kind": "text",
+      "value": "Sample party"
+     },
+     {
+      "col": "IsIncumbent",
+      "label": "Holds it now",
+      "kind": "check",
+      "value": true
+     },
+     {
+      "col": "Outcome",
+      "label": "Outcome",
+      "kind": "choice",
+      "value": "Won"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Campaign site",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "measures",
+    "label": "Ballot measures",
+    "add": "Add a ballot measure",
+    "query": "elections.measures",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "Citation",
+      "label": "Number or citation",
+      "kind": "text",
+      "value": "Sample number or citation"
+     },
+     {
+      "col": "Body",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "In Committee"
+     },
+     {
+      "col": "IntroducedDate",
+      "label": "Introduced",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "EnactedDate",
+      "label": "Enacted",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "Summary",
+      "label": "Summary",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "FullTextURL",
+      "label": "Full text",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "How to vote",
+    "resources": 5
+   }
+  ]
+ },
+ {
+  "id": "knowledge",
+  "title": "Knowledge",
+  "tabs": [
+   {
+    "id": "museums",
+    "label": "Museums",
+    "add": "Add a museum",
+    "query": "knowledge.museums",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "AttractionType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Art Museum"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Address",
+      "label": "Address",
+      "kind": "text",
+      "value": "Sample address"
+     },
+     {
+      "col": "Cost",
+      "label": "Cost",
+      "kind": "choice",
+      "value": "Pay what you wish"
+     },
+     {
+      "col": "FreeDays",
+      "label": "Free or discount days",
+      "kind": "text",
+      "value": "Sample free or discount days"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "Been"
+     },
+     {
+      "col": "VisitedDate",
+      "label": "Last visit",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Phone",
+      "label": "Phone",
+      "kind": "text",
+      "value": "Sample phone"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "cards",
+    "label": "Library cards",
+    "add": "Add a library card",
+    "query": "knowledge.cards",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Library",
+      "kind": "text",
+      "value": "Sample library"
+     },
+     {
+      "col": "CardLastFour",
+      "label": "Card, last four",
+      "kind": "last4",
+      "value": "4321"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "ExpiresDate",
+      "label": "Card expires",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Lends",
+      "label": "What it lends free",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "CatalogURL",
+      "label": "Catalog",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "loans",
+    "label": "Borrowed",
+    "add": "Add a loan or hold",
+    "query": "knowledge.loans",
+    "fields": [
+     {
+      "col": "Title",
+      "label": "Title",
+      "kind": "text",
+      "value": "Sample title"
+     },
+     {
+      "col": "Format",
+      "label": "Format",
+      "kind": "choice",
+      "value": "E-book"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "On Hold"
+     },
+     {
+      "col": "BorrowedDate",
+      "label": "Borrowed",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "DueDate",
+      "label": "Due",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "ReturnedDate",
+      "label": "Returned on",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Renewals",
+      "label": "Times renewed",
+      "kind": "whole",
+      "value": 10
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "datasets",
+    "label": "Datasets",
+    "add": "Add a dataset",
+    "query": "knowledge.datasets",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "PublisherName",
+      "label": "Published by",
+      "kind": "text",
+      "value": "Sample published by"
+     },
+     {
+      "col": "Topic",
+      "label": "Topic",
+      "kind": "choice",
+      "value": "Money"
+     },
+     {
+      "col": "Format",
+      "label": "Format",
+      "kind": "choice",
+      "value": "CSV"
+     },
+     {
+      "col": "UpdateFrequency",
+      "label": "Updated",
+      "kind": "choice",
+      "value": "Weekly"
+     },
+     {
+      "col": "License",
+      "label": "License",
+      "kind": "text",
+      "value": "Sample license"
+     },
+     {
+      "col": "DataURL",
+      "label": "Dataset page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "LastCheckedDate",
+      "label": "Last looked",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Notes",
+      "label": "What you use it for",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free",
+    "resources": 16
+   }
+  ]
+ },
+ {
+  "id": "movies",
+  "title": "Movies",
+  "tabs": [
+   {
+    "id": "movies",
+    "label": "Movies",
+    "view": true
+   },
+   {
+    "id": "coming",
+    "label": "Coming out",
+    "view": true
+   },
+   {
+    "id": "cinemas",
+    "label": "Cinemas",
+    "add": "Add a cinema",
+    "query": "movies.cinemas",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "VenueType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Cinema"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Address",
+      "label": "Address",
+      "kind": "text",
+      "value": "Sample address"
+     },
+     {
+      "col": "Phone",
+      "label": "Phone",
+      "kind": "text",
+      "value": "Sample phone"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "CalendarURL",
+      "label": "Showtimes or calendar page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "IsFavorite",
+      "label": "A favorite",
+      "kind": "check",
+      "value": true
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "filmmakers",
+    "label": "Filmmakers",
+    "add": "Add a filmmaker",
+    "query": "movies.filmmakers",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "Role",
+      "label": "Role",
+      "kind": "choice",
+      "value": "Director"
+     },
+     {
+      "col": "KnownFor",
+      "label": "Known for",
+      "kind": "text",
+      "value": "Sample known for"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website or page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free",
+    "resources": 8
+   }
+  ]
+ },
+ {
+  "id": "radio",
+  "title": "Radio",
+  "tabs": [
+   {
+    "id": "stations",
+    "label": "Stations",
+    "add": "Add a station",
+    "query": "radio.stations",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Station",
+      "kind": "text",
+      "value": "Sample station"
+     },
+     {
+      "col": "CallSign",
+      "label": "Call letters",
+      "kind": "text",
+      "value": "Sample call"
+     },
+     {
+      "col": "Band",
+      "label": "Band",
+      "kind": "choice",
+      "value": "AM"
+     },
+     {
+      "col": "Frequency",
+      "label": "Frequency",
+      "kind": "text",
+      "value": "Sample frequency"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Genre",
+      "label": "What it plays",
+      "kind": "text",
+      "value": "Sample what it plays"
+     },
+     {
+      "col": "StreamURL",
+      "label": "Stream link",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "IsFavorite",
+      "label": "A favorite",
+      "kind": "check",
+      "value": true
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "hosts",
+    "label": "Hosts",
+    "add": "Add a host",
+    "query": "radio.hosts",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "KnownFor",
+      "label": "Known for",
+      "kind": "text",
+      "value": "Sample known for"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website or page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Find stations",
+    "resources": 6
+   }
+  ]
+ },
+ {
+  "id": "standup",
+  "title": "Stand-up",
+  "tabs": [
+   {
+    "id": "comics",
+    "label": "Comics",
+    "add": "Add a comic",
+    "query": "standup.comics",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "KnownFor",
+      "label": "Known for",
+      "kind": "text",
+      "value": "Sample known for"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website or page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "shows",
+    "label": "Shows",
+    "add": "Add a show",
+    "query": "standup.shows",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Show",
+      "kind": "text",
+      "value": "Sample show"
+     },
+     {
+      "col": "ShowType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Comedy show"
+     },
+     {
+      "col": "Performer",
+      "label": "Who",
+      "kind": "text",
+      "value": "Sample who"
+     },
+     {
+      "col": "VenueID",
+      "label": "Venue",
+      "kind": "ref",
+      "value": "Sample venues",
+      "as": "VenueName"
+     },
+     {
+      "col": "StartsAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30"
+     },
+     {
+      "col": "EndsOn",
+      "label": "Runs until",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "Have tickets"
+     },
+     {
+      "col": "TicketPrice",
+      "label": "Ticket price, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "Seats",
+      "label": "Seats",
+      "kind": "text",
+      "value": "Sample seats"
+     },
+     {
+      "col": "TicketURL",
+      "label": "Tickets page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "specials",
+    "label": "Specials",
+    "add": "Add a special",
+    "query": "standup.specials",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Special",
+      "kind": "text",
+      "value": "Sample special"
+     },
+     {
+      "col": "ComedianName",
+      "label": "Comic",
+      "kind": "text",
+      "value": "Sample comic"
+     },
+     {
+      "col": "ReleaseYear",
+      "label": "Year",
+      "kind": "whole",
+      "value": 2000
+     },
+     {
+      "col": "WhereToWatch",
+      "label": "Where to watch",
+      "kind": "text",
+      "value": "Sample where to watch"
+     },
+     {
+      "col": "WatchURL",
+      "label": "Link to watch",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "Want to watch"
+     },
+     {
+      "col": "Rating",
+      "label": "Your stars",
+      "kind": "whole",
+      "value": 3
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "clubs",
+    "label": "Clubs",
+    "add": "Add a club",
+    "query": "standup.clubs",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Address",
+      "label": "Address",
+      "kind": "text",
+      "value": "Sample address"
+     },
+     {
+      "col": "Phone",
+      "label": "Phone",
+      "kind": "text",
+      "value": "Sample phone"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "CalendarURL",
+      "label": "Showtimes or calendar page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "IsFavorite",
+      "label": "A favorite",
+      "kind": "check",
+      "value": true
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free",
+    "resources": 5
+   }
+  ]
+ },
+ {
+  "id": "television",
+  "title": "Television",
+  "tabs": [
+   {
+    "id": "shows",
+    "label": "Shows",
+    "view": true
+   },
+   {
+    "id": "coming",
+    "label": "New episodes",
+    "view": true
+   },
+   {
+    "id": "people",
+    "label": "People",
+    "add": "Add a person",
+    "query": "television.people",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "Role",
+      "label": "Role",
+      "kind": "choice",
+      "value": "Actor"
+     },
+     {
+      "col": "KnownFor",
+      "label": "Known for",
+      "kind": "text",
+      "value": "Sample known for"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website or page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "networks",
+    "label": "Networks",
+    "add": "Add a network or studio",
+    "query": "television.networks",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "Role",
+      "label": "Role",
+      "kind": "choice",
+      "value": "Network"
+     },
+     {
+      "col": "KnownFor",
+      "label": "Known for",
+      "kind": "text",
+      "value": "Sample known for"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website or page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free TV",
+    "resources": 8
+   }
+  ]
+ },
+ {
+  "id": "theater",
+  "title": "Theater",
+  "tabs": [
+   {
+    "id": "productions",
+    "label": "Productions",
+    "add": "Add a production",
+    "query": "theater.productions",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Show",
+      "kind": "text",
+      "value": "Sample show"
+     },
+     {
+      "col": "ShowType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Play"
+     },
+     {
+      "col": "Performer",
+      "label": "Who",
+      "kind": "text",
+      "value": "Sample who"
+     },
+     {
+      "col": "VenueID",
+      "label": "Venue",
+      "kind": "ref",
+      "value": "Sample venues",
+      "as": "VenueName"
+     },
+     {
+      "col": "StartsAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30"
+     },
+     {
+      "col": "EndsOn",
+      "label": "Runs until",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "Have tickets"
+     },
+     {
+      "col": "TicketPrice",
+      "label": "Ticket price, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "Seats",
+      "label": "Seats",
+      "kind": "text",
+      "value": "Sample seats"
+     },
+     {
+      "col": "TicketURL",
+      "label": "Tickets page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "companies",
+    "label": "Companies",
+    "add": "Add a company or playwright",
+    "query": "theater.companies",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "Role",
+      "label": "Role",
+      "kind": "choice",
+      "value": "Theater company"
+     },
+     {
+      "col": "KnownFor",
+      "label": "Known for",
+      "kind": "text",
+      "value": "Sample known for"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website or page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "stages",
+    "label": "Stages",
+    "add": "Add a stage",
+    "query": "theater.stages",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "VenueType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Theater"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Address",
+      "label": "Address",
+      "kind": "text",
+      "value": "Sample address"
+     },
+     {
+      "col": "Phone",
+      "label": "Phone",
+      "kind": "text",
+      "value": "Sample phone"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "CalendarURL",
+      "label": "Showtimes or calendar page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "IsFavorite",
+      "label": "A favorite",
+      "kind": "check",
+      "value": true
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free and cheap",
+    "resources": 5
+   }
+  ]
+ },
+ {
+  "id": "locals",
+  "title": "Locals",
+  "tabs": [
+   {
+    "id": "services",
+    "label": "Services",
+    "add": "Add a service",
+    "query": "locals.services",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Business or person",
+      "kind": "text",
+      "value": "Sample business or person"
+     },
+     {
+      "col": "ServiceType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Electrician"
+     },
+     {
+      "col": "ContactName",
+      "label": "Who to ask for",
+      "kind": "text",
+      "value": "Sample who to ask for"
+     },
+     {
+      "col": "Phone",
+      "label": "Phone",
+      "kind": "text",
+      "value": "Sample phone"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "LastUsedDate",
+      "label": "Last used",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Rating",
+      "label": "Your stars",
+      "kind": "whole",
+      "value": 3
+     },
+     {
+      "col": "LicenseChecked",
+      "label": "License checked with the state",
+      "kind": "check",
+      "value": true
+     },
+     {
+      "col": "LicenseNumber",
+      "label": "License number",
+      "kind": "text",
+      "value": "Sample license number"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "groups",
+    "label": "Community",
+    "add": "Add a group",
+    "query": "locals.groups",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Group",
+      "kind": "text",
+      "value": "Sample group"
+     },
+     {
+      "col": "GroupType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Neighborhood Association"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "MeetingSchedule",
+      "label": "When it meets or is open",
+      "kind": "text",
+      "value": "Sample when it meets or is open"
+     },
+     {
+      "col": "Phone",
+      "label": "Phone",
+      "kind": "text",
+      "value": "Sample phone"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "IsMember",
+      "label": "You’re part of it",
+      "kind": "check",
+      "value": true
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Find help",
+    "resources": 5
+   }
+  ]
+ },
+ {
+  "id": "attractions",
+  "title": "Attractions",
+  "tabs": [
+   {
+    "id": "places",
+    "label": "Places to go",
+    "add": "Add a place to go",
+    "query": "attractions.places",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "AttractionType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Museum"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Address",
+      "label": "Address",
+      "kind": "text",
+      "value": "Sample address"
+     },
+     {
+      "col": "Cost",
+      "label": "Cost",
+      "kind": "choice",
+      "value": "Pay what you wish"
+     },
+     {
+      "col": "FreeDays",
+      "label": "Free or discount days",
+      "kind": "text",
+      "value": "Sample free or discount days"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "Been"
+     },
+     {
+      "col": "VisitedDate",
+      "label": "Last visit",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Phone",
+      "label": "Phone",
+      "kind": "text",
+      "value": "Sample phone"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "events",
+    "label": "Events",
+    "add": "Add an event",
+    "query": "attractions.events",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Event",
+      "kind": "text",
+      "value": "Sample event"
+     },
+     {
+      "col": "EventType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Fair"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "StartsAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30"
+     },
+     {
+      "col": "EndsOn",
+      "label": "Last day",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Cost",
+      "label": "Cost",
+      "kind": "choice",
+      "value": "Paid"
+     },
+     {
+      "col": "Price",
+      "label": "Price, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "Going"
+     },
+     {
+      "col": "InfoURL",
+      "label": "Event page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free and cheap",
+    "resources": 7
+   }
+  ]
+ },
+ {
+  "id": "heritage",
+  "title": "History",
+  "tabs": [
+   {
+    "id": "places",
+    "label": "Historic places",
+    "add": "Add a historic place",
+    "query": "heritage.places",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Place",
+      "kind": "text",
+      "value": "Sample place"
+     },
+     {
+      "col": "SiteType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Historic Home"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Period",
+      "label": "When it’s from",
+      "kind": "text",
+      "value": "Sample when it’s from"
+     },
+     {
+      "col": "NRHPReferenceNumber",
+      "label": "National Register number",
+      "kind": "text",
+      "value": "Sample national regi"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "Visited"
+     },
+     {
+      "col": "VisitedDate",
+      "label": "Visited",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website or page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Story",
+      "label": "The story",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "stories",
+    "label": "Stories",
+    "add": "Add a story",
+    "query": "heritage.stories",
+    "fields": [
+     {
+      "col": "Title",
+      "label": "Title",
+      "kind": "text",
+      "value": "Sample title"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Period",
+      "label": "When",
+      "kind": "text",
+      "value": "Sample when"
+     },
+     {
+      "col": "Story",
+      "label": "The story",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "SourceName",
+      "label": "Source",
+      "kind": "text",
+      "value": "Sample source"
+     },
+     {
+      "col": "SourceURL",
+      "label": "Source link",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Archives",
+    "resources": 6
+   }
+  ]
+ },
+ {
+  "id": "regulations",
+  "title": "Regulations",
+  "tabs": [
+   {
+    "id": "rules",
+    "label": "Rules",
+    "add": "Add a rule",
+    "query": "regulations.rules",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Rule",
+      "kind": "text",
+      "value": "Sample rule"
+     },
+     {
+      "col": "Topic",
+      "label": "About",
+      "kind": "choice",
+      "value": "Water Use"
+     },
+     {
+      "col": "Level",
+      "label": "Whose rule",
+      "kind": "choice",
+      "value": "HOA"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where it applies",
+      "kind": "text",
+      "value": "Sample where it applies"
+     },
+     {
+      "col": "Summary",
+      "label": "What it says",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "Penalty",
+      "label": "Fine or penalty",
+      "kind": "text",
+      "value": "Sample fine or penalty"
+     },
+     {
+      "col": "SourceURL",
+      "label": "Source",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "CheckedDate",
+      "label": "Last checked",
+      "kind": "date",
+      "value": "2026-12-01"
+     }
+    ]
+   },
+   {
+    "id": "permits",
+    "label": "Permits",
+    "add": "Add a permit",
+    "query": "regulations.permits",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "What for",
+      "kind": "text",
+      "value": "Sample what for"
+     },
+     {
+      "col": "PermitType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Electrical"
+     },
+     {
+      "col": "Issuer",
+      "label": "Issued by",
+      "kind": "text",
+      "value": "Sample issued by"
+     },
+     {
+      "col": "PermitNumber",
+      "label": "Permit number",
+      "kind": "text",
+      "value": "Sample permit number"
+     },
+     {
+      "col": "Status",
+      "label": "Status",
+      "kind": "choice",
+      "value": "Applied"
+     },
+     {
+      "col": "AppliedDate",
+      "label": "Applied",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "IssuedDate",
+      "label": "Issued on",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "ExpiresDate",
+      "label": "Expires",
+      "kind": "date",
+      "value": "2026-12-01"
+     },
+     {
+      "col": "Fee",
+      "label": "Fee, $",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "InfoURL",
+      "label": "Permit page",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Find your codes",
+    "resources": 6
+   }
+  ]
+ },
+ {
+  "id": "fauna",
+  "title": "Fauna",
+  "tabs": [
+   {
+    "id": "species",
+    "label": "Species",
+    "add": "Add an animal",
+    "query": "fauna.species",
+    "fields": [
+     {
+      "col": "CommonName",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "ScientificName",
+      "label": "Scientific name",
+      "kind": "text",
+      "value": "Sample scientific name"
+     },
+     {
+      "col": "TaxonGroup",
+      "label": "Group",
+      "kind": "text",
+      "value": "Sample group"
+     },
+     {
+      "col": "NativeStatus",
+      "label": "Native where you are?",
+      "kind": "choice",
+      "value": "Introduced"
+     },
+     {
+      "col": "ConservationStatus",
+      "label": "Conservation status",
+      "kind": "choice",
+      "value": "Near Threatened"
+     },
+     {
+      "col": "Hazard",
+      "label": "Danger",
+      "kind": "choice",
+      "value": "Stings or Bites"
+     },
+     {
+      "col": "ListStatus",
+      "label": "Your list",
+      "kind": "choice",
+      "value": "Seen"
+     },
+     {
+      "col": "INaturalistTaxonID",
+      "label": "iNaturalist taxon number",
+      "kind": "text",
+      "value": "Sample inaturalist t"
+     },
+     {
+      "col": "InfoURL",
+      "label": "Page about it",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "sightings",
+    "label": "Sightings",
+    "add": "Add a sighting",
+    "query": "fauna.sightings",
+    "fields": [
+     {
+      "col": "SpeciesID",
+      "label": "What you saw",
+      "kind": "ref",
+      "value": "Sample species",
+      "as": "SpeciesName"
+     },
+     {
+      "col": "SeenAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Count",
+      "label": "How many",
+      "kind": "whole",
+      "value": 50000
+     },
+     {
+      "col": "ObservationURL",
+      "label": "Your iNaturalist or eBird record",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Field guides",
+    "resources": 6
+   }
+  ]
+ },
+ {
+  "id": "fungi",
+  "title": "Fungi",
+  "tabs": [
+   {
+    "id": "species",
+    "label": "Species",
+    "add": "Add a fungus",
+    "query": "fungi.species",
+    "fields": [
+     {
+      "col": "CommonName",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "ScientificName",
+      "label": "Scientific name",
+      "kind": "text",
+      "value": "Sample scientific name"
+     },
+     {
+      "col": "TaxonGroup",
+      "label": "Group",
+      "kind": "text",
+      "value": "Sample group"
+     },
+     {
+      "col": "NativeStatus",
+      "label": "Native where you are?",
+      "kind": "choice",
+      "value": "Introduced"
+     },
+     {
+      "col": "ConservationStatus",
+      "label": "Conservation status",
+      "kind": "choice",
+      "value": "Near Threatened"
+     },
+     {
+      "col": "Hazard",
+      "label": "Danger",
+      "kind": "choice",
+      "value": "Stings or Bites"
+     },
+     {
+      "col": "ListStatus",
+      "label": "Your list",
+      "kind": "choice",
+      "value": "Seen"
+     },
+     {
+      "col": "INaturalistTaxonID",
+      "label": "iNaturalist taxon number",
+      "kind": "text",
+      "value": "Sample inaturalist t"
+     },
+     {
+      "col": "InfoURL",
+      "label": "Page about it",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "sightings",
+    "label": "Finds",
+    "add": "Add a sighting",
+    "query": "fungi.sightings",
+    "fields": [
+     {
+      "col": "SpeciesID",
+      "label": "What you saw",
+      "kind": "ref",
+      "value": "Sample species",
+      "as": "SpeciesName"
+     },
+     {
+      "col": "SeenAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Count",
+      "label": "How many",
+      "kind": "whole",
+      "value": 50000
+     },
+     {
+      "col": "ObservationURL",
+      "label": "Your iNaturalist or eBird record",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Safety and ID",
+    "resources": 5
+   }
+  ]
+ },
+ {
+  "id": "microbes",
+  "title": "Microbes",
+  "tabs": [
+   {
+    "id": "help",
+    "label": "Advisories",
+    "resources": 6
+   },
+   {
+    "id": "species",
+    "label": "Species",
+    "add": "Add a microbe",
+    "query": "microbes.species",
+    "fields": [
+     {
+      "col": "CommonName",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "ScientificName",
+      "label": "Scientific name",
+      "kind": "text",
+      "value": "Sample scientific name"
+     },
+     {
+      "col": "Kingdom",
+      "label": "Kingdom",
+      "kind": "choice",
+      "value": "Chromista"
+     },
+     {
+      "col": "TaxonGroup",
+      "label": "Group",
+      "kind": "text",
+      "value": "Sample group"
+     },
+     {
+      "col": "NativeStatus",
+      "label": "Native where you are?",
+      "kind": "choice",
+      "value": "Introduced"
+     },
+     {
+      "col": "ConservationStatus",
+      "label": "Conservation status",
+      "kind": "choice",
+      "value": "Near Threatened"
+     },
+     {
+      "col": "Hazard",
+      "label": "Danger",
+      "kind": "choice",
+      "value": "Stings or Bites"
+     },
+     {
+      "col": "ListStatus",
+      "label": "Your list",
+      "kind": "choice",
+      "value": "Seen"
+     },
+     {
+      "col": "INaturalistTaxonID",
+      "label": "iNaturalist taxon number",
+      "kind": "text",
+      "value": "Sample inaturalist t"
+     },
+     {
+      "col": "InfoURL",
+      "label": "Page about it",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "sightings",
+    "label": "Blooms",
+    "add": "Add a sighting",
+    "query": "microbes.sightings",
+    "fields": [
+     {
+      "col": "SpeciesID",
+      "label": "What you saw",
+      "kind": "ref",
+      "value": "Sample species",
+      "as": "SpeciesName"
+     },
+     {
+      "col": "SeenAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Count",
+      "label": "How many",
+      "kind": "whole",
+      "value": 50000
+     },
+     {
+      "col": "ObservationURL",
+      "label": "Your iNaturalist or eBird record",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "flora",
+  "title": "Flora",
+  "tabs": [
+   {
+    "id": "species",
+    "label": "Species",
+    "add": "Add a plant species",
+    "query": "flora.species",
+    "fields": [
+     {
+      "col": "CommonName",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "ScientificName",
+      "label": "Scientific name",
+      "kind": "text",
+      "value": "Sample scientific name"
+     },
+     {
+      "col": "TaxonGroup",
+      "label": "Group",
+      "kind": "text",
+      "value": "Sample group"
+     },
+     {
+      "col": "NativeStatus",
+      "label": "Native where you are?",
+      "kind": "choice",
+      "value": "Introduced"
+     },
+     {
+      "col": "ConservationStatus",
+      "label": "Conservation status",
+      "kind": "choice",
+      "value": "Near Threatened"
+     },
+     {
+      "col": "Hazard",
+      "label": "Danger",
+      "kind": "choice",
+      "value": "Stings or Bites"
+     },
+     {
+      "col": "ListStatus",
+      "label": "Your list",
+      "kind": "choice",
+      "value": "Seen"
+     },
+     {
+      "col": "INaturalistTaxonID",
+      "label": "iNaturalist taxon number",
+      "kind": "text",
+      "value": "Sample inaturalist t"
+     },
+     {
+      "col": "InfoURL",
+      "label": "Page about it",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "sightings",
+    "label": "Sightings",
+    "add": "Add a sighting",
+    "query": "flora.sightings",
+    "fields": [
+     {
+      "col": "SpeciesID",
+      "label": "What you saw",
+      "kind": "ref",
+      "value": "Sample species",
+      "as": "SpeciesName"
+     },
+     {
+      "col": "SeenAt",
+      "label": "When",
+      "kind": "datetime",
+      "value": "2026-12-01T19:30"
+     },
+     {
+      "col": "PlaceName",
+      "label": "Where",
+      "kind": "text",
+      "value": "Sample where"
+     },
+     {
+      "col": "Count",
+      "label": "How many",
+      "kind": "whole",
+      "value": 50000
+     },
+     {
+      "col": "ObservationURL",
+      "label": "Your iNaturalist or eBird record",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Field guides",
+    "resources": 6
+   }
+  ]
+ },
+ {
+  "id": "sources",
+  "title": "Sources",
+  "tabs": [
+   {
+    "id": "following",
+    "label": "Following",
+    "view": true
+   },
+   {
+    "id": "bookmarks",
+    "label": "Bookmarks",
+    "add": "Add a bookmark",
+    "query": "sources.bookmarks",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "URL",
+      "label": "Address",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Description",
+      "label": "What it’s for",
+      "kind": "long",
+      "value": "A note for the walk."
+     },
+     {
+      "col": "IsFavorite",
+      "label": "Favorite",
+      "kind": "check",
+      "value": true
+     },
+     {
+      "col": "IsRead",
+      "label": "Read",
+      "kind": "check",
+      "value": true
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "categories",
+    "label": "Categories and tags",
+    "view": true
+   }
+  ]
+ },
+ {
+  "id": "apps",
+  "title": "Apps",
+  "tabs": [
+   {
+    "id": "apps",
+    "label": "Apps",
+    "add": "Add an app",
+    "query": "apps.apps",
+    "fields": [
+     {
+      "col": "Name",
+      "label": "Name",
+      "kind": "text",
+      "value": "Sample name"
+     },
+     {
+      "col": "SoftwareType",
+      "label": "Kind",
+      "kind": "choice",
+      "value": "Application"
+     },
+     {
+      "col": "DeveloperOrganizationID",
+      "label": "Made by",
+      "kind": "ref",
+      "value": "Sample organizations",
+      "as": "DeveloperOrganizationName"
+     },
+     {
+      "col": "LicenseModel",
+      "label": "Cost",
+      "kind": "choice",
+      "value": "Freeware"
+     },
+     {
+      "col": "WebsiteURL",
+      "label": "Website or web app",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "RepositoryURL",
+      "label": "Source code",
+      "kind": "url",
+      "value": "https://example.org/"
+     },
+     {
+      "col": "Description",
+      "label": "What you use it for",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "licenses",
+    "label": "Licenses",
+    "add": "Add a license",
+    "query": "apps.licenses",
+    "fields": [
+     {
+      "col": "SoftwareProductID",
+      "label": "App",
+      "kind": "ref",
+      "value": "Sample softwareproducts",
+      "as": "SoftwareProductName"
+     },
+     {
+      "col": "LicenseType",
+      "label": "Kind of license",
+      "kind": "choice",
+      "value": "Perpetual"
+     },
+     {
+      "col": "LicenseKeyLastFour",
+      "label": "Key’s last four",
+      "kind": "last4",
+      "value": "4321"
+     },
+     {
+      "col": "Seats",
+      "label": "Devices or people",
+      "kind": "whole",
+      "value": 50000
+     },
+     {
+      "col": "PurchaseDate",
+      "label": "Bought",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "ExpirationDate",
+      "label": "Renews or ends",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "Cost",
+      "label": "Cost",
+      "kind": "money",
+      "value": 25
+     },
+     {
+      "col": "BillingFrequency",
+      "label": "How often",
+      "kind": "choice",
+      "value": "Monthly"
+     },
+     {
+      "col": "Notes",
+      "label": "Notes",
+      "kind": "long",
+      "value": "A note for the walk."
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Free alternatives",
+    "resources": 6
+   }
+  ]
+ },
+ {
+  "id": "systems",
+  "title": "Systems",
+  "seed": [
+   {
+    "o": "put",
+    "t": "Organizations",
+    "k": "org:walk-maker",
+    "v": {
+     "Name": "Sample Maker",
+     "TrashedAt": null,
+     "CreatedAt": 1765000000000
+    }
+   },
+   {
+    "o": "put",
+    "t": "HardwareModels",
+    "k": "model:walk-laptop",
+    "v": {
+     "ManufacturerOrganizationID": "org:walk-maker",
+     "HardwareCategoryID": 1,
+     "Name": "Sample Laptop",
+     "TrashedAt": null,
+     "CreatedAt": 1765000000000
+    }
+   },
+   {
+    "o": "put",
+    "t": "HardwareItems",
+    "k": "device:walk-laptop",
+    "v": {
+     "HardwareModelID": "model:walk-laptop",
+     "Status": "In Use",
+     "TrashedAt": null,
+     "CreatedAt": 1765000000000
+    }
+   }
+  ],
+  "tabs": [
+   {
+    "id": "systems",
+    "label": "Your systems",
+    "add": "Add a system",
+    "query": "systems.systems",
+    "fields": [
+     {
+      "col": "SoftwareProductID",
+      "label": "System",
+      "kind": "ref",
+      "value": "Sample softwareproducts",
+      "as": "SoftwareProductName"
+     },
+     {
+      "col": "VersionNumber",
+      "label": "Version",
+      "kind": "text",
+      "value": "Sample version"
+     },
+     {
+      "col": "ReleaseChannel",
+      "label": "Channel",
+      "kind": "choice",
+      "value": "Beta"
+     },
+     {
+      "col": "ReleaseDate",
+      "label": "Came out",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "EndOfSupportDate",
+      "label": "Support ends",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "IsLTS",
+      "label": "Long-term support",
+      "kind": "check",
+      "value": true
+     },
+     {
+      "col": "ReleaseNotesURL",
+      "label": "Release notes",
+      "kind": "url",
+      "value": "https://example.org/"
+     }
+    ]
+   },
+   {
+    "id": "devices",
+    "label": "On your devices",
+    "add": "Add a system to a device",
+    "query": "systems.devices",
+    "fields": [
+     {
+      "col": "HardwareItemID",
+      "label": "Device",
+      "kind": "pick",
+      "value": "Sample Maker Sample Laptop",
+      "as": "HardwareItemName"
+     },
+     {
+      "col": "SoftwareVersionID",
+      "label": "System",
+      "kind": "pick",
+      "value": "Sample softwareproducts Sample version",
+      "as": "SoftwareVersionName"
+     },
+     {
+      "col": "InstalledDate",
+      "label": "Installed",
+      "kind": "partial",
+      "value": "2026-11"
+     },
+     {
+      "col": "IsAutoUpdate",
+      "label": "Updates itself",
+      "kind": "check",
+      "value": true
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Security and support",
+    "resources": 6
+   }
+  ]
+ }
+]

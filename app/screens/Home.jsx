@@ -10,31 +10,32 @@ import { when, exact, formatDate, localDay, partOfDay, sameDayBefore } from '@co
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { href, navigate } from '../router.js';
-import { pref, setPref } from '../prefs.js';
+import { pref, setPref, loaded as prefsLoaded } from '../prefs.js';
 import { myContent, isOn } from '../sections-on.js';
 import { Icon } from '../Icon.jsx';
 import { useMenuDismiss } from '../ui.jsx';
 import { say } from '../toast.jsx';
 import { clock as nowClock } from '../Panel.jsx';
 import { useAttention } from '../attention.js';
-import { addOpen } from '../Add.jsx';
+import { addOpen } from '../add-open.js';
 import { play, clock, current, playing, toggle, skip, next, time, length } from '../player.js';
 import { today, entryTitle, entryPath, excerptOf } from '../journal.js';
 import { playSpeed, minutesLeftAt } from '../speed-time.js';
 import { openEntryForm } from '../AddForms.jsx';
 import { days, dueWords, minutesWords, isDone, toggleDone, taskPath } from '../tasks.js';
 import { WORDS_A_MINUTE } from '../articles.js';
-import { codeOf, comingWords, comingPath, seasonAndNumber } from '@core/screen.js';
 import { dayOf as eventDay, countdown } from '../events.js';
 import { online } from '../app-shell.js';
-import { country } from '../tmdb.js';
-import { Welcome } from '../Starters.jsx';
 import { Guide } from '../Guide.jsx';
+import { quietGuide } from '../guide-watch.js';
 import { singleKeys } from '../rows.js';
 import { lookOpen, lookDay, LOOK_COUNT } from '../look.js';
-import { CheckIn } from '../CheckIn.jsx';
+import { TodayEntry } from '../TodayEntry.jsx';
 import { BillsDue } from '../TaskAmount.jsx';
 import { Briefing } from '../Briefing.jsx';
+import { ChangedCard } from './Changed.jsx';
+import { ForecastCard, TripCard, JobsCard, MoneyCard } from '../HomeCards.jsx';
+import { datesAhead, windowOf, DATE_MODULES } from '../dates-ahead.js';
 
 const DAY = 86_400_000;
 const CONTENT = ['articles', 'events', 'forums', 'social', 'podcasts', 'videos'];
@@ -45,24 +46,29 @@ const CONTENT = ['articles', 'events', 'forums', 'social', 'podcasts', 'videos']
  * @type {{ type: string, on: boolean, size: number, filterable?: boolean }[]}
  */
 export const WIDGETS = [
+  // The prototype's Today (December 16): what's coming, the trip, the forecast, what's due, reading, Up next, the job search, money, then dates.
   { type: 'attention', on: true, size: 3 },
-  { type: 'continue', on: true, size: 3 },
+  { type: 'coming', on: true, size: 1 },
+  { type: 'trip', on: true, size: 1 },
+  { type: 'forecast', on: true, size: 1 },
+  { type: 'tasks', on: true, size: 1 },
   { type: 'picks', on: true, size: 2 },
   { type: 'upnext', on: true, size: 1 },
-  { type: 'tasks', on: true, size: 1 },
-  { type: 'coming', on: true, size: 1 },
-  { type: 'nextwatch', on: true, size: 1 },
-  { type: 'comingsoon', on: true, size: 1 },
-  { type: 'counts', on: true, size: 3 },
-  { type: 'newest', on: true, size: 2, filterable: true },
-  { type: 'saved', on: true, size: 1 },
+  { type: 'jobs', on: true, size: 1 },
+  { type: 'money', on: true, size: 1 },
+  { type: 'dates', on: true, size: 2 },
+  { type: 'journal', on: true, size: 1 },
+  { type: 'continue', on: false, size: 3 },
+  { type: 'counts', on: false, size: 3 },
+  { type: 'newest', on: false, size: 2, filterable: true },
+  { type: 'saved', on: false, size: 1 },
   { type: 'people', on: true, size: 1 },
   { type: 'onthisday', on: true, size: 1 },
-  { type: 'section-videos', on: true, size: 3, filterable: true },
-  { type: 'section-podcasts', on: true, size: 2, filterable: true },
-  { type: 'minutes', on: true, size: 1 },
-  { type: 'bytag', on: true, size: 2 },
-  { type: 'notes', on: true, size: 1 },
+  { type: 'section-videos', on: false, size: 3, filterable: true },
+  { type: 'section-podcasts', on: false, size: 2, filterable: true },
+  { type: 'minutes', on: false, size: 1 },
+  { type: 'bytag', on: false, size: 2 },
+  { type: 'notes', on: false, size: 1 },
   { type: 'section-articles', on: false, size: 2, filterable: true },
   { type: 'section-events', on: false, size: 1, filterable: true },
   { type: 'section-forums', on: false, size: 2, filterable: true },
@@ -71,12 +77,13 @@ export const WIDGETS = [
   { type: 'stats', on: false, size: 2 },
   { type: 'quickadd', on: false, size: 1 },
   { type: 'car', on: false, size: 1 },
-  { type: 'journal', on: false, size: 1 },
   { type: 'countdown', on: false, size: 1 },
   { type: 'bills', on: false, size: 1 },
   { type: 'briefing', on: false, size: 2 },
 ];
 export const WIDGET = Object.fromEntries(WIDGETS.map((w) => [w.type, w]));
+/** Widgets that join a saved layout switched on: new kinds of thing you'd want to see at once. */
+const JOIN_ON = new Set(['dates', 'trip', 'forecast', 'jobs', 'money']);
 
 /** @typedef {{ id: string, type: string, on: boolean, size: number, filter?: string | null }} Placed */
 
@@ -84,9 +91,14 @@ export const WIDGET = Object.fromEntries(WIDGETS.map((w) => [w.type, w]));
 export function layout() {
   const mine = /** @type {Placed[] | null} */ (pref('home.layout'));
   if (Array.isArray(mine) && mine.length) {
-    // A widget added to Seymour since the layout was saved joins it, off.
+    // A widget added to Seymour since the layout was saved joins it, off (Dates ahead, on).
     const have = new Set(mine.map((w) => w.type));
-    return [...mine.filter((w) => WIDGET[w.type]), ...WIDGETS.filter((w) => !have.has(w.type)).map((w) => ({ id: w.type, type: w.type, on: false, size: w.size }))];
+    const kept = mine.filter((w) => WIDGET[w.type]);
+    const added = WIDGETS.filter((w) => !have.has(w.type)).map((w) => ({ id: w.type, type: w.type, on: JOIN_ON.has(w.type), size: w.size }));
+    // One that joins on goes near the top, after Needs attention, where it'll be seen.
+    const top = added.filter((w) => w.on), rest = added.filter((w) => !w.on);
+    const at = kept.findIndex((w) => w.type === 'attention') + 1;
+    return [...kept.slice(0, at), ...top, ...kept.slice(at), ...rest];
   }
   return WIDGETS.map((w) => ({ id: w.type, type: w.type, on: w.on, size: w.size }));
 }
@@ -95,7 +107,7 @@ export function layout() {
 export function widgetPath(w) {
   if (w.type.startsWith('section-')) return `/${w.type.slice(8)}`;
   return ({
-    attention: '/needs-attention', continue: '/podcasts', picks: '/home', nextwatch: '/videos/watch/next', comingsoon: '/videos/watch/coming', upnext: '/queue', tasks: '/tasks', coming: '/events', counts: '/home', newest: '/articles',
+    attention: '/needs-attention', continue: '/podcasts', trip: '/trips', forecast: '/weather', jobs: '/jobs/applications', money: '/bills', picks: '/home', upnext: '/queue', tasks: '/tasks', coming: '/events', dates: '/modules', counts: '/home', newest: '/articles',
     saved: '/saved', bytag: '/saved', people: '/people', onthisday: '/journal', journal: '/journal', notes: '/saved/notes', bycat: '/home', stats: '/articles', quickadd: '/home', minutes: '/home', car: '/car',
     countdown: '/events', bills: '/tasks', briefing: '/home',
   })[w.type] ?? '/home';
@@ -194,58 +206,6 @@ function UpNext() {
   );
 }
 
-/** Next to watch (R13): each show's next episode, Watched to tick it; then movies from your watchlist that are out. */
-function NextWatch() {
-  // A paused show (the module research, Library quick win 4) waits out of it.
-  const shows = /** @type {any[]} */ (useQuery('screen.shows').result.value ?? []).filter((x) => x.nextKey && x.status !== 'Paused');
-  const now = Date.now();
-  const list = /** @type {any[]} */ (useQuery('screen.titles', { which: 'watchlist' }).result.value ?? []).filter((x) => !x.readAt && !(x.releaseAt > now)).slice(0, 2);
-  if (!shows.length && !list.length) return <p class="fr-wempty">{t('frame.home.nextwatch.empty')}</p>;
-  return (
-    <ul class="fr-wlist">
-      {shows.slice(0, 5).map((x) => {
-        const code = codeOf(seasonAndNumber(x.nextVideoId));
-        return (
-          <li key={x.key} class="fr-wrow fr-wrow--split">
-            <a href={href(`/videos/show/${encodeURIComponent(x.key)}`)}>
-              <span class="fr-wrow__title">{x.name}</span>
-              <span class="fr-rows__meta">{[code, x.nextTitle, x.nextDuration ? minutesWords(Math.round(x.nextDuration / 60)) : ''].filter(Boolean).join(' · ')}</span>
-            </a>
-            <button type="button" class="fr-iconbtn" aria-label={t('frame.home.nextwatch.watched', { name: x.name, code })} onClick={() => library.change(store.markRead(x.nextKey, Date.now()))}><Icon name="check" /></button>
-          </li>
-        );
-      })}
-      {list.map((x) => (
-        <li key={x.key} class="fr-wrow">
-          <a href={href(`/videos/title/${encodeURIComponent(x.key)}`)}>
-            <span class="fr-wrow__title">{x.title}</span>
-            <span class="fr-rows__meta">{[t('frame.home.nextwatch.fromList'), x.duration ? minutesWords(Math.round(x.duration / 60)) : ''].filter(Boolean).join(' · ')}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Coming soon (R13): the next episodes and new seasons of the shows you follow, and movies on your watchlist still to come out. */
-function ComingSoon() {
-  const day = localDay();
-  const rows = /** @type {any[]} */ (useQuery('screen.coming', { country: country(), today: day, now: Date.parse(day) }).result.value ?? []);
-  if (!rows.length) return <p class="fr-wempty">{t('frame.home.comingsoon.empty')}</p>;
-  return (
-    <ul class="fr-wlist">
-      {rows.slice(0, 6).map((c) => (
-        <li key={`${c.what}-${c.key}`} class="fr-wrow">
-          <a href={href(comingPath(c))}>
-            <span class="fr-wrow__title">{c.name}</span>
-            <span class="fr-rows__meta">{comingWords(c)}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function Tasks() {
   const at = days();
   const rows = /** @type {any[]} */ (useQuery('home.tasks', { until: at.today + 4 * DAY, now: Math.floor(Date.now() / 60_000) * 60_000 }).result.value ?? []);
@@ -335,6 +295,48 @@ function Coming() {
           </ul>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** At most this many rows in Dates ahead; the rest are counted. */
+const DATES_SHOWN = 8;
+
+/**
+ * Dates ahead (December 16): what's coming up in your modules, from the dates they keep
+ * (app/dates-ahead.js): renewals, refills, vaccines, visits, warranties, domains, upkeep,
+ * harvests, releases and occasions. A switched-off module's dates stay off Home.
+ */
+function DatesAhead() {
+  const day = today();
+  const win = windowOf(day);
+  const rows = /** @type {any[]} */ (useQuery('home.dates', win).result.value ?? []);
+  const list = datesAhead(rows, day, Date.now()).filter((r) => isOn(r.module));
+  if (!list.length) return <p class="fr-wempty">{t('frame.home.dates.empty')}</p>;
+  const more = list.length - DATES_SHOWN;
+  /** @param {number} n */
+  const away = (n) => (n === 0 ? t('frame.home.today') : n === 1 ? t('frame.home.tomorrow') : n < 0 ? t('frame.home.dates.late', { n: -n }) : t('frame.home.dates.in', { n }));
+  return (
+    <div>
+      <ul class="fr-wlist">
+        {list.slice(0, DATES_SHOWN).map((r) => (
+          <li key={`${r.module}:${r.key}`} class="fr-wrow">
+            <a href={href(r.tab ? `/${r.module}/${r.tab}` : `/${r.module}`)}>
+              <span class="fr-wrow__title">
+                {r.late ? <><span class="fr-badge fr-badge--warn">{t('frame.home.dates.lateBadge')}</span>{' '}</> : null}
+                {r.whose ? t('frame.home.dates.whose', { name: r.name ?? '', whose: r.whose }) : r.name}
+              </span>
+              <span class="fr-rows__meta">
+                {t(`frame.home.dates.kind.${r.kind}`)} · {away(r.days)}{' · '}
+                {r.at != null ? formatDate({ weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }, new Date(r.at))
+                  : formatDate({ weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }, new Date(`${r.date}T00:00:00Z`))}
+                {' · '}{t(`frame.section.${r.module}`)}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {more > 0 ? <p class="fr-wsub">{t('frame.home.dates.more', { n: more })}</p> : null}
     </div>
   );
 }
@@ -460,67 +462,6 @@ function OnThisDayWidget() {
         </li>
       ))}
     </ul>
-  );
-}
-
-/**
- * A quick line to today's entry (14.3; the module research, Journal quick wins): typed on
- * Home, it goes at the end of today's latest entry as a paragraph of its own, or starts
- * today's entry when there's none, without leaving Home.
- * @param {string} day
- * @param {string | null} into the entry to add to, if any
- * @param {string} line
- */
-async function addLine(day, into, line) {
-  const words = line.trim();
-  if (!words) return null;
-  if (into) {
-    const e = /** @type {any} */ (await library.query('journal.item', { key: into }));
-    if (e && !e.trashedAt) {
-      const body = String(e.body ?? '').replace(/\s+$/, '');
-      await library.change(store.editJournalEntry(into, { body: body ? `${body}\n\n${words}` : words }));
-      return into;
-    }
-  }
-  const made = store.addJournalEntry({ date: day, body: words, status: pref('journal.newStatus') === 'Draft' ? 'Draft' : 'Final', now: Date.now() });
-  await library.change(made.changes);
-  return made.key;
-}
-
-/** Today's entry: how today's going, what you've written today, or a start. */
-function TodayEntry() {
-  const day = today();
-  const rows = /** @type {any[]} */ (useQuery('journal.list', { day, limit: 3 }).result.value ?? []).filter((r) => !r.private);
-  const [line, setLine] = useState('');
-  const add = async (/** @type {Event} */ e) => {
-    e.preventDefault();
-    const key = await addLine(day, rows[0]?.key ?? null, line);
-    if (!key) return;
-    setLine('');
-    say(t('frame.home.lineAdded'), () => navigate(entryPath(key)), t('frame.home.lineOpen'));
-  };
-  return (
-    <>
-      <CheckIn day={day} today compact />
-      <form class="fr-addform fr-wline" onSubmit={add}>
-        <input class="fr-input" value={line} placeholder={t('frame.home.linePlaceholder')} aria-label={t('frame.home.line')}
-          onInput={(e) => setLine(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
-        <button type="submit" class="fr-btn" disabled={!line.trim()}>{t('frame.home.lineAdd')}</button>
-      </form>
-      {rows.length > 0 && (
-        <ul class="fr-wlist">
-          {rows.map((e) => (
-            <li key={e.key} class="fr-wrow">
-              <a href={href(entryPath(e.key))}>
-                <span class="fr-wrow__title">{entryTitle(e)}</span>
-                <span class="fr-rows__meta">{t('frame.journal.words', { n: e.words ?? 0 })}{e.status === 'Draft' ? ` · ${t('frame.journal.draft')}` : ''}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      <button type="button" class="fr-btn" onClick={() => openEntryForm(day)}><Icon name="plus" />{rows.length ? t('frame.home.journalMore') : t('frame.home.journalStart')}</button>
-    </>
   );
 }
 
@@ -664,8 +605,7 @@ export function WidgetBody({ w, lastLooked }) {
     case 'upnext': return <UpNext />;
     case 'tasks': return <Tasks />;
     case 'coming': return <Coming />;
-    case 'nextwatch': return <NextWatch />;
-    case 'comingsoon': return <ComingSoon />;
+    case 'dates': return <DatesAhead />;
     case 'counts': return <Counts />;
     case 'newest': return <Newest w={w} lastLooked={lastLooked} />;
     case 'picks': return <Picks />;
@@ -683,6 +623,10 @@ export function WidgetBody({ w, lastLooked }) {
     case 'quickadd': return <QuickAdd />;
     case 'minutes': return <Minutes />;
     case 'car': return <Car />;
+    case 'forecast': return <ForecastCard />;
+    case 'trip': return <TripCard />;
+    case 'jobs': return <JobsCard />;
+    case 'money': return <MoneyCard />;
     default: return w.type.startsWith('section-') && CONTENT.includes(w.type.slice(8)) ? <Section w={w} /> : null;
   }
 }
@@ -697,7 +641,7 @@ export function widgetName(w, filterName) {
 /** The section a widget shows, so it hides while that section is switched off (Settings, Sections); Home for the rest. @param {Placed} w */
 function sectionOfWidget(w) {
   if (w.type.startsWith('section-')) return w.type.slice(8);
-  return /** @type {Record<string, string>} */ ({ tasks: 'tasks', bills: 'tasks', journal: 'journal', coming: 'events', nextwatch: 'videos', comingsoon: 'videos' })[w.type] ?? 'home';
+  return /** @type {Record<string, string>} */ ({ tasks: 'tasks', bills: 'tasks', journal: 'journal', coming: 'events', forecast: 'weather', trip: 'trips', jobs: 'jobs', money: 'bills' })[w.type] ?? 'home';
 }
 
 function useHidden() {
@@ -710,7 +654,9 @@ function useHidden() {
   const otd = /** @type {any[]} */ (useQuery('journal.onThisDay', { today: day }).result.value ?? []);
   const otdNotes = /** @type {any[]} */ (useQuery('notes.onThisDay', { days: sameDayBefore(day), limit: 5 }).result.value ?? []);
   return (/** @type {Placed} */ w) => !isOn(sectionOfWidget(w)) || (w.type === 'attention' && !a.count) || (w.type === 'people' && !people.length)
-    || (w.type === 'onthisday' && ((!otd.length && !otdNotes.length) || pref('journal.onThisDay') === false));
+    || (w.type === 'onthisday' && ((!otd.length && !otdNotes.length) || pref('journal.onThisDay') === false))
+    // Dates ahead: only once a module it gathers from is on.
+    || (w.type === 'dates' && !DATE_MODULES.some(isOn));
 }
 
 /** Saves this device's layout. @param {Placed[]} next */
@@ -849,8 +795,16 @@ export function HomeScreen() {
   const cats = /** @type {any[]} */ (useQuery('panel.categories').result.value ?? []);
   const tags = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
   const srcs = /** @type {any[]} */ (useQuery('panel.sources').result.value ?? []);
-  // Nothing in the library at all yet, and Welcome not put away: Welcome in place of the empty widgets.
-  const newcomer = useQuery('home.empty').result.value === 1 && !pref('start.dismissed');
+  // A new library goes to first-run setup once (the prototype Adam approved, December 16):
+  // Today itself is always the dashboard, never replaced by a welcome.
+  const emptyNow = useQuery('home.empty').result.value;
+  const empty = emptyNow === 1;
+  const setupDue = !quietGuide() && (!prefsLoaded.value || (!pref('setup.done') && !pref('start.dismissed')));
+  useEffect(() => { if (empty && prefsLoaded.value && setupDue) navigate('/setup', { replace: true }); }, [empty, prefsLoaded.value]);
+  // Until it's known whether a new library goes to Setup, Today waits, so it never flashes first.
+  const [patient, setPatient] = useState(true); // at most a few seconds: a library that's slow or can't open still gets Today
+  useEffect(() => { const id = setTimeout(() => setPatient(false), 4000); return () => clearTimeout(id); }, []);
+  const waiting = patient && setupDue && (emptyNow === undefined || empty);
   const shared = /** @type {any} */ (pref('home.sharedLayout'));
   const list = layout();
   const hour = new Date().getHours();
@@ -875,7 +829,7 @@ export function HomeScreen() {
     const added = new MutationObserver(watch);
     added.observe(g, { childList: true });
     return () => { seen.disconnect(); added.disconnect(); g.classList.remove('is-packed'); for (const slot of /** @type {HTMLElement[]} */ ([...g.children])) slot.style.gridRowEnd = ''; };
-  }, [phone, newcomer]);
+  }, [phone]);
   // Drag a widget to move it, on a computer.
   const dragged = useRef(/** @type {string | null} */ (null));
   const drop = (/** @type {string} */ onto) => {
@@ -907,22 +861,22 @@ export function HomeScreen() {
   };
   const today = formatDate({ weekday: 'long', month: 'long', day: 'numeric' }, new Date());
   const greet = t(`frame.home.${partOfDay(hour)}`);
-  const line = [t('frame.home.newItems', { n: fresh.length }), counts.tasks ? t('frame.home.tasksDue', { n: counts.tasks }) : '', counts.events ? t('frame.home.eventsSoon', { n: counts.events }) : '',
+  const line = [fresh.length ? t('frame.home.newItems', { n: fresh.length }) : '', counts.tasks ? t('frame.home.tasksDue', { n: counts.tasks }) : '', counts.events ? t('frame.home.eventsSoon', { n: counts.events }) : '',
     queue.length ? t('frame.home.queuedLine', { time: minutesWords(queue.reduce((a, x) => a + leftAt(x).min, 0)) || t('frame.home.aMinute') }) : ''].filter(Boolean).join(', ');
   const offline = !online.value;
-  const quiet = ['tasks', ...CONTENT].every((id) => !counts[id]);
   const offer = shared && shared.at > Number(pref('home.sharedSeen')) && JSON.stringify(shared.layout) !== JSON.stringify(list);
+  if (waiting) return <div class="fr-screen fr-home" aria-busy="true" />;
   return (
     <div class="fr-screen fr-home">
       <div class="fr-head">
         <div>
-          <h1 class="fr-head__title" id="fr-title" tabIndex={-1}>{t('frame.home.hello', { greet, today })}</h1>
-{!newcomer &&           <p class="fr-head__sub">{line}. <span class="fr-muted">{offline ? t('frame.home.offline') : updated ? t('frame.home.updated', { when: when(updated, Date.now()) }) : ''}</span></p>}
+          <h1 class="fr-head__title" id="fr-title" tabIndex={-1}>{t('frame.home.greet', { greet })}</h1>
+          <p class="fr-head__sub">{[today, line].filter(Boolean).join('. ')}. <span class="fr-muted">{offline ? t('frame.home.offline') : updated ? t('frame.home.updated', { when: when(updated, Date.now()) }) : ''}</span></p>
         </div>
         <div class="fr-toolbar">
           {fresh.length > 0 && <button type="button" class="fr-btn" onClick={catchUp}><Icon name="check" />{t('frame.home.catchUp')}</button>}
-          {/* Nothing to arrange yet while Welcome is up. */}
-          {!newcomer && <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { customizing.value = true; }}><Icon name="settings" />{t('frame.home.customize')}</button>}
+          <button type="button" class="fr-btn" onClick={() => { customizing.value = true; }}><Icon name="edit" />{t('frame.home.customize')}</button>
+          <a class="fr-btn fr-btn--primary" href={href('/follow')}><Icon name="plus" />{t('frame.section.follow')}</a>
         </div>
       </div>
       {offer && (
@@ -934,11 +888,15 @@ export function HomeScreen() {
           </span>
         </div>
       )}
-      {newcomer && <Welcome />}
+      {!pref('home.tipHidden') && (
+        <p class="fr-tipbar" role="note"><Icon name="tip" /><span><b>{t('frame.home.tip.title')}</b> {t('frame.home.tip.text')}</span>
+          <button type="button" class="fr-iconbtn" aria-label={t('frame.home.tip.hide')} onClick={() => setPref('home.tipHidden', true)}><Icon name="close" /></button></p>
+      )}
       {/* Getting started (app/Guide.jsx): after Welcome, until its steps are done or it's hidden. */}
-      {!newcomer && <Guide />}
-      {quiet && !newcomer && <p class="fr-caughtup"><Icon name="check" /> <span><b>{t('frame.home.nothingNew')}</b> {t('frame.home.nothingNewText')}</span></p>}
-      {!newcomer && <div class="fr-wgrid" ref={grid}>
+      {!pref('setup.done') && <Guide />}
+      {/* What changed, first on Today (modules redesign, December 15; design round 1, screen 1). */}
+      <ChangedCard />
+      <div class="fr-wgrid" ref={grid}>
         {shown.map((w, i) => (
           <div key={w.id} class="fr-wslot" style={{ '--w-size': String(w.size) }} draggable={!phone}
             onDragStart={(e) => { dragged.current = w.id; e.dataTransfer?.setData('text/x-seymour-widget', w.id); }}
@@ -946,8 +904,8 @@ export function HomeScreen() {
             <Widget w={w} list={list} count={countOf(w)} lastLooked={lastLooked} name={widgetName(w, filterName)} index={i} phone={phone} />
           </div>
         ))}
-      </div>}
-      {!newcomer && <p class="fr-hint">{t('frame.home.hint')}</p>}
+      </div>
+      <p class="fr-hint">{t('frame.home.hint')}</p>
       <Customize list={list} filterName={filterName} cats={cats} tags={tags} srcs={srcs} />
     </div>
   );

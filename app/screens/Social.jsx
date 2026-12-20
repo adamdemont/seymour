@@ -26,7 +26,7 @@ import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { rowOf } from '../rows.js';
 import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
-import { addOpen } from '../Add.jsx';
+import { addOpen } from '../add-open.js';
 import { say } from '../toast.jsx';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
 import { SinceNote, SinceLine, withLine } from '../Since.jsx';
@@ -528,10 +528,9 @@ function SocialScreenHere() {
   const add = () => { addOpen.value = { section: 'social' }; };
   return (
     <div class={`fr-screen fr-social${totals?.items === 0 ? ' is-blank' : ''}`}>
-      <ScreenHead title={titleWith('social', cat.name)} sub={sub} actions={<>
+      <ScreenHead add={{ label: t('frame.social.addOne'), onClick: add }} title={titleWith('social', cat.name)} sub={sub} actions={<>
         {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'social'; }}>{t('frame.pileOpen')}</button>}
         {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => markAllRead(f.source || null, cat.key)}>{t('frame.forums.markAll')}</button>}
-        <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
       <CategoryChip section="social" name={cat.name} />
       <SinceNote section="social" rows={rows} arrived={arrived} />
@@ -569,7 +568,7 @@ function SocialScreenHere() {
       </Filters>
       {totals && totals.items === 0 && (
         <Empty title={t('frame.social.none')} text={t('frame.social.noneText')}>
-          <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
+          <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.social.addOne')}</button>
         </Empty>
       )}
       {Boolean(totals?.items) && !rows.length && (f.unread && !narrowed

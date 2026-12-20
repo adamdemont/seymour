@@ -42,11 +42,11 @@ let libraryName = 'default';
 // that moment would allow. These two options make a failed try let go and change nothing,
 // and the next one try afresh (checked by workers/pool.test.js).
 const SAFE_RETRIES = { preserveOnInitFailure: true, forceReinitIfPreviouslyFailed: true };
-/** @template T @param {() => Promise<T>} fn */
+/** @template T @param {(last: boolean) => Promise<T>} fn */
 async function retrying(fn, tries = 8) {
   let error;
   for (let i = 0; i < tries; i += 1) {
-    try { return await fn(); } catch (e) { error = e; await new Promise((r) => setTimeout(r, 150 * (i + 1))); }
+    try { return await fn(i === tries - 1); } catch (e) { error = e; await new Promise((r) => setTimeout(r, 150 * (i + 1))); }
   }
   throw error;
 }
@@ -67,7 +67,10 @@ async function open({ library = 'default', record = 'Normal' } = {}) {
   libraryName = library;
   sqlite3 ??= await sqlite3InitModule();
   let attempts = 0;
-  pool = await retrying(() => { attempts += 1; return sqlite3.installOpfsSAHPoolVfs({ name: POOL, initialCapacity: 8, ...SAFE_RETRIES }); });
+  // A page going away (a reload, another address) lets go of the files a moment after the next
+  // page's worker starts: the tries before the last say nothing of a file still held (verbosity 0),
+  // so the console only hears of a hand-over that never came.
+  pool = await retrying((last) => { attempts += 1; return sqlite3.installOpfsSAHPoolVfs({ name: POOL, initialCapacity: 8, verbosity: last ? 1 : 0, ...SAFE_RETRIES }); });
   await pool.reserveMinimumCapacity(POOL_FILES);
   db = openFile(library);
   // A library in an older format starts afresh (format 3, December 15: Seymour's tables moved
@@ -156,7 +159,7 @@ const OPS = {
   clearFetched: ({ requestId, what }) => ops?.clearFetched(requestId, what),
   eventDates: ({ requestId, writes }) => ops?.eventDates(requestId, writes),
   threadPosts: ({ requestId, writes }) => ops?.threadPosts(requestId, writes),
-  titleCache: ({ requestId, writes }) => ops?.titleCache(requestId, writes),
+  workCache: ({ requestId, writes }) => ops?.workCache(requestId, writes),
   offlineCache: ({ requestId, limit }) => ops?.offlineCache(requestId, { limit }),
   logEvent: ({ code, params, extra }) => ops?.logEvent(code, params, extra),
   logProblem: ({ code, params, extra }) => ops?.logProblem(code, params, extra),
@@ -203,12 +206,12 @@ const OPS = {
   readAntennaPod: ({ file }) => readAntennaPod(file),
   importUndo: ({ requestId, id }) => ops?.importUndo(requestId, id),
   // Backup and Restore (R14 step 4): the file goes to the page as a Blob, and comes back as one.
-  backupOut: ({ device }) => ops?.backupOut({ device }),
+  backupOut: ({ device, passphrase }) => ops?.backupOut({ device, passphrase: typeof passphrase === 'string' ? passphrase.slice(0, 1024) : '' }),
   backupPeek: ({ file }) => ops?.backupPeek(file),
   // Automatic backups in the cloud (round 9, item 2): listed, made when due or asked, and one read back for Restore.
   cloudBackups: async ({ make, every, keep, device }) => ops?.cloudBackups(ops?.syncConfig() ? await place() : null, { make, every, keep, device }),
   cloudBackupRead: async ({ name }) => ops?.cloudBackupRead(ops?.syncConfig() ? await place() : null, name),
-  restoreBackup: async ({ file }) => ops?.restoreBackup(file, ops?.syncConfig() ? await place() : null),
+  restoreBackup: async ({ file, passphrase }) => ops?.restoreBackup(file, ops?.syncConfig() ? await place() : null, typeof passphrase === 'string' ? passphrase.slice(0, 1024) : ''),
   wipe,
 };
 

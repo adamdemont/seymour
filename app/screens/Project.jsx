@@ -59,7 +59,8 @@ export function ProjectScreen() {
   useEffect(() => { if (p) setNotes(p.notes ?? ''); }, [p?.key, p?.notes]);
   useEffect(() => { if (p) setArea(p.area ?? ''); }, [p?.key, p?.area]);
 
-  if (p === undefined) return <div class="fr-screen" aria-busy="true" />;
+  // While it loads, the page still has its heading (read out as Projects), so it's never a page with none.
+  if (p === undefined) return <div class="fr-screen" aria-busy="true"><h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{t('frame.section.projects')}</h1></div>;
   if (p === null || p.trashedAt) {
     return (
       <div class="fr-screen">
