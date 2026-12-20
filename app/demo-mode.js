@@ -22,14 +22,15 @@ export const DEMO = typeof document !== 'undefined' && read();
 export const LIBRARY = DEMO ? { library: 'demo', name: 'seymour-library-v2-demo' } : { library: 'default', name: 'seymour-library-v2' };
 
 /** Every Seymour tab on this device reloads when demo mode changes in any of them. */
-if (typeof BroadcastChannel !== 'undefined' && typeof document !== 'undefined') {
-  new BroadcastChannel(CHANNEL).onmessage = () => { if (read() !== DEMO) location.reload(); };
-}
+// One channel for both: a message never comes back to the channel that sent it, so the tab that
+// switched goes where it was sent instead of reloading in the middle of going there.
+const channel = typeof BroadcastChannel !== 'undefined' && typeof document !== 'undefined' ? new BroadcastChannel(CHANNEL) : null;
+if (channel) channel.onmessage = () => { if (read() !== DEMO) location.reload(); };
 
 /** Turns demo mode on or off on this device, then reloads every tab (this one at `to`). @param {boolean} on @param {string} [to] */
 export function setDemo(on, to = '/home') {
   try { if (on) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch { return; }
-  try { new BroadcastChannel(CHANNEL).postMessage(on); } catch { /* one tab */ }
+  try { channel?.postMessage(on); } catch { /* one tab */ }
   location.assign(to);
 }
 

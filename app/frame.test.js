@@ -13674,6 +13674,8 @@ test('Demo mode (December 20): every tab of every module has sample rows, nothin
   assert.equal(/** @type {any[]} */ (await lib('spec.crafts.projects')).length, 0);
   await page.goto(`${served.origin}/settings/help`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Try the demo' }).click();
+  // Straight to Today in the demo (never a blank page, never Setup while it fills).
+  await page.waitForURL(/\/home$/, { timeout: 20_000 });
   await page.waitForFunction(() => /** @type {any} */ (window).seymour?.demo?.lastFill, null, { timeout: 300_000 });
   const fill = await page.evaluate(() => /** @type {any} */ (window).seymour.demo.lastFill);
   assert.deepEqual(fill.missing, [], 'tabs the demo left empty');
@@ -13682,6 +13684,7 @@ test('Demo mode (December 20): every tab of every module has sample rows, nothin
   await page.waitForFunction(() => /made-up/.test(document.querySelector('.fr-demo')?.textContent ?? ''), null, { timeout: 60_000 });
   assert.match(String(await banner.textContent()), /Demo mode.*made-up sample data/);
   assert.ok(/** @type {any[]} */ (await lib('spec.crafts.projects')).length > 0);
+  assert.equal(new URL(page.url()).pathname, '/home');
   // Every screen in the panel, every one of its tabs: rows, never an empty state.
   const ids = await page.locator('.fr-panel a[data-section]').evaluateAll((as) => [...new Set(as.map((a) => String(a.getAttribute('data-section'))))]);
   assert.ok(ids.length > 100, `screens in the panel: ${ids.length}`);

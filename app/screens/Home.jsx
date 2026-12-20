@@ -2,6 +2,7 @@
 // each answering one question and opening the table it summarizes. Nothing is
 // recommended: everything comes from what you follow, your tasks and your taxonomy.
 
+import { DEMO } from '../demo-mode.js';
 import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
@@ -799,7 +800,8 @@ export function HomeScreen() {
   // Today itself is always the dashboard, never replaced by a welcome.
   const emptyNow = useQuery('home.empty').result.value;
   const empty = emptyNow === 1;
-  const setupDue = !quietGuide() && (!prefsLoaded.value || (!pref('setup.done') && !pref('start.dismissed')));
+  // The demo library is set up already (app/demo/fill.js), even while it's still filling.
+  const setupDue = !DEMO && !quietGuide() && (!prefsLoaded.value || (!pref('setup.done') && !pref('start.dismissed')));
   useEffect(() => { if (empty && prefsLoaded.value && setupDue) navigate('/setup', { replace: true }); }, [empty, prefsLoaded.value]);
   // Until it's known whether a new library goes to Setup, Today waits, so it never flashes first.
   const [patient, setPatient] = useState(true); // at most a few seconds: a library that's slow or can't open still gets Today
