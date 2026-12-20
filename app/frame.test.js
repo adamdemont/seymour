@@ -14322,6 +14322,39 @@ test('In-depth tools (December 19): open-data tools check a mover, estimate sola
   assert.deepEqual(errors.filter((e) => !/503/.test(e)), []);
 });
 
+test('In-depth tools (December 19): public records check the water serving a place and its flood zone, sending only the town or a rounded point', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/utilities');
+  const base = page.url().replace(/\/utilities.*$/, '');
+  const json = (/** @type {any} */ body, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
+  const asked = /** @type {string[]} */ ([]);
+  await page.route('**/api/svc/places/about?**', (r) => r.fulfill(json({ ref: 'locality:gn1', town: 'Sampleton', state: { code: 'NY', name: 'New York' }, country: 'US', districts: [], holidays: [] })));
+  await page.route('**/api/svc/water?**', (r) => { asked.push(r.request().url()); return r.fulfill(json({ systems: [{ id: 'NY0000001', name: 'SAMPLETON WATER DEPT', people: 12000, source: 'surface', violations: 3, healthBased: 1, open: 1, last: '2026-02-01', lastHealth: '2025-07-01' }], since: '2016' })); });
+  await page.route('**/api/svc/flood?**', (r) => { asked.push(r.request().url()); return r.fulfill(json({ flood: { zone: 'AE', subtype: null, highRisk: true, baseFloodFeet: 9 } })); });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'SavedPlaces', k: 'place:home', v: { Name: 'Home', Latitude: 40.71234, Longitude: -74.00567, PlaceKey: 'locality:gn1', CreatedAt: Date.now() } },
+  ]);
+
+  await page.locator('.fr-spectools__btn', { hasText: 'Check my water' }).click();
+  const water = page.getByRole('dialog', { name: 'Check my water' });
+  await water.getByRole('button', { name: 'Check the water' }).click();
+  await water.getByRole('heading', { name: 'SAMPLETON WATER DEPT' }).waitFor();
+  await water.getByText('1 (latest 2025-07-01)').waitFor();
+  await water.getByText('Surface water (rivers, lakes or reservoirs)').waitFor();
+  assert.match(asked[0], /\/api\/svc\/water\?city=Sampleton&state=NY$/);
+  await water.getByRole('button', { name: 'Close' }).click();
+
+  await page.goto(`${base}/homes`);
+  await page.locator('.fr-spectools__btn', { hasText: 'Look up this address' }).click();
+  const facts = page.getByRole('dialog', { name: 'Look up this address' });
+  await facts.getByText('Only a rounded point is sent', { exact: false }).first().waitFor();
+  await facts.getByRole('button', { name: 'Look up the flood zone' }).click();
+  await facts.getByText('Yes (a Special Flood Hazard Area)').waitFor();
+  await facts.getByText('9 feet').waitFor();
+  assert.match(asked[1], /\/api\/svc\/flood\?lat=40\.712&lon=-74\.006$/);
+  assert.equal(await facts.getByRole('link', { name: 'FEMA Flood Map Service Center' }).getAttribute('href'), 'https://msc.fema.gov/portal/search');
+  assert.deepEqual(errors, []);
+});
+
 test('In-depth tools (December 19): on-device tools point out contract clauses, compare listings by the month and sum up a year', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/contracts');
   const base = page.url().replace(/\/contracts.*$/, '');

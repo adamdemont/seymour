@@ -4,7 +4,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
-import { trimCarrier, trimFires, trimKev, trimSolar, openRequest } from '../src/open-data.js';
+import { trimCarrier, trimFires, trimFlood, trimKev, trimSolar, trimWater, waterSystemsOf, openRequest } from '../src/open-data.js';
 
 const O = 'https://seymourfeeds.com';
 const KEYS = { FMCSA_WEBKEY: 'fm-key', NREL_API_KEY: 'nr-key', NASA_FIRMS_MAP_KEY: 'fi-key', NPS_API_KEY: 'np-key' };
@@ -25,7 +25,7 @@ test('a keyed service says it isn\'t set up until its key is added, and /api/con
   assert.equal((await r.json()).error, 'not_set_up');
   assert.deepEqual(seen, []);
   const config = await (await worker.fetch(new Request(`${O}/api/config`), { ...base, NPS_API_KEY: 'x' }, { waitUntil() {} })).json();
-  assert.deepEqual(config.open, { movers: { ready: false }, solar: { ready: false }, fires: { ready: false }, parks: { ready: true }, kev: { ready: true } });
+  assert.deepEqual(config.open, { movers: { ready: false }, solar: { ready: false }, fires: { ready: false }, parks: { ready: true }, kev: { ready: true }, flood: { ready: true }, water: { ready: true } });
   assert.doesNotMatch(JSON.stringify(config), /np-key|"x"/);
 });
 
@@ -67,4 +67,44 @@ test('solar, fires, parks and KEV ask only what they need and keep only what too
   ] }, 'sample router');
   assert.deepEqual(kev.map((v) => [v.cve, v.ransomware]), [['CVE-2026-0001', true]]);
   assert.equal(trimCarrier({}), null);
+});
+
+test('the flood zone at a point comes from FEMA\'s map at about 100 yards, in FEMA\'s words, with no key', async () => {
+  reply = () => Response.json({ features: [{ attributes: { FLD_ZONE: 'AE', ZONE_SUBTY: null, SFHA_TF: 'T', STATIC_BFE: 9, DFIRM_ID: '12071C' } }] });
+  const r = await ask('/api/svc/flood?lat=26.64012&lon=-81.87055', base);
+  assert.equal(r.status, 200);
+  const body = await r.json();
+  assert.deepEqual(body.flood, { zone: 'AE', subtype: null, highRisk: true, baseFloodFeet: 9 });
+  assert.match(seen[0], /^https:\/\/hazards\.fema\.gov\/arcgis\/rest\/services\/public\/NFHL\/MapServer\/28\/query\?geometry=-81\.871,26\.64&/);
+  assert.equal(trimFlood({ features: [] }), null);
+  assert.equal(trimFlood({ error: { code: 500 } }), undefined);
+  assert.deepEqual(trimFlood({ features: [{ attributes: { FLD_ZONE: 'X', ZONE_SUBTY: 'AREA OF MINIMAL FLOOD HAZARD', SFHA_TF: 'F', STATIC_BFE: -9999 } }] }),
+    { zone: 'X', subtype: 'AREA OF MINIMAL FLOOD HAZARD', highRisk: false, baseFloodFeet: null });
+  assert.equal((await ask('/api/svc/flood?lat=north&lon=1', base)).status, 400);
+});
+
+test('a town\'s water systems come from EPA with ten years of violations, and no one\'s name', async () => {
+  const year = new Date().getUTCFullYear();
+  reply = (url) => {
+    if (url.includes('geographic_area')) return Response.json([
+      { pwsid: 'XX0000001', pws_type_code: 'CWS', pws_activity_code: 'A' }, { pwsid: 'XX0000002', pws_type_code: 'TNCWS', pws_activity_code: 'A' },
+      { pwsid: 'XX0000003', pws_type_code: 'CWS', pws_activity_code: 'I' }, { pwsid: 'XX0000001', pws_type_code: 'CWS', pws_activity_code: 'A' },
+    ]);
+    if (url.includes('water_system')) return Response.json([{ pwsid: 'XX0000001', pws_name: 'SAMPLE CITY WATER', population_served_count: 5000, primary_source_code: 'SW', admin_name: 'PAT SAMPLE', phone_number: '555-0100' }]);
+    return Response.json([
+      { compl_per_begin_date: `${year - 1}-03-01 00:00:00`, is_health_based_ind: 'Y', compliance_status_code: 'R' },
+      { compl_per_begin_date: `${year}-01-01 00:00:00`, is_health_based_ind: 'N', compliance_status_code: 'O' },
+      { compl_per_begin_date: `${year - 20}-01-01 00:00:00`, is_health_based_ind: 'Y', compliance_status_code: 'R' },
+    ]);
+  };
+  const r = await ask('/api/svc/water?city=Sample%20City&state=xx', base);
+  assert.equal(r.status, 200);
+  const body = await r.json();
+  assert.deepEqual(body.systems, [{ id: 'XX0000001', name: 'SAMPLE CITY WATER', people: 5000, source: 'surface', violations: 2, healthBased: 1, open: 1, last: `${year}-01-01`, lastHealth: `${year - 1}-03-01` }]);
+  assert.equal(body.since, String(year - 10));
+  assert.doesNotMatch(JSON.stringify(body), /PAT SAMPLE|555-0100/);
+  assert.match(seen[0], /sdwis\.geographic_area\/city_served\/equals\/SAMPLE%20CITY\/and\/state_served\/equals\/XX\//);
+  assert.deepEqual(waterSystemsOf([{ pwsid: 'bad id', pws_type_code: 'CWS', pws_activity_code: 'A' }]), []);
+  assert.equal(trimWater([], [], '2000'), null);
+  assert.equal((await ask('/api/svc/water?city=x&state=Florida', base)).status, 400);
 });

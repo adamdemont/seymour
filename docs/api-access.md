@@ -284,6 +284,17 @@ Answers are cut to what the tool shows and kept in Cloudflare's edge cache, so t
 
 CISA's Known Exploited Vulnerabilities catalog (Security > Vulnerability watch) needs no key.
 
+These need no key either (added late December 19, 2026):
+
+| Route | Tool | Source | What is sent |
+| --- | --- | --- | --- |
+| `/api/svc/water?city=&state=` | Utilities > Check my water | EPA's Safe Drinking Water Information System, through the Envirofacts data service (`data.epa.gov/dmapservice/sdwis.*`) | The town and state |
+| `/api/svc/flood?lat=&lon=` | Homes > Look up this address | FEMA's National Flood Hazard Layer (`hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28`) | A point rounded to three places (about 100 yards) |
+
+The water answer lists the town's active community water systems (up to four), each with its violations
+in the last ten years (health-based, other, and not yet resolved). Operators' names and phone numbers
+are left out. Both answers are kept at the edge (water a week, flood zones 30 days).
+
 ## Return addresses for cloud storage
 
 Signing in to Google Drive, OneDrive and Dropbox sends you to the provider's own page,
