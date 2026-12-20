@@ -14495,7 +14495,7 @@ test('In-depth tools (December 19): bikes near a place come from the bike-share 
   await page.locator('.fr-spectools__btn', { hasText: 'Bikes near me' }).click();
   const bk = page.getByRole('dialog', { name: 'Bikes near me' });
   await bk.getByRole('button', { name: 'Find bikes' }).click();
-  await bk.getByRole('heading', { name: 'Sample Bike Share (Sampleton)' }).waitFor();
+  await bk.getByRole('heading', { name: 'Sample Bike Share', exact: true }).waitFor();
   await bk.getByText('4 bikes, 1 electric, 9 open docks').waitFor();
   await bk.getByText('Park Pl (0.4 mi)').waitFor();
   await bk.getByText('3 within a quarter mile, nearest 0.1 mi').waitFor();

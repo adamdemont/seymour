@@ -102,7 +102,9 @@ function Bikes() {
       </form>
       <p class="fr-hint" role="status">{got?.state === 'loading' ? t('frame.transit.bk.looking') : got?.state === 'failed' ? t('frame.transit.bk.failed') : systems && !systems.length ? t('frame.transit.bk.noSystem') : systems && !found.length ? t('frame.transit.bk.noneNear') : ''}</p>
       {found.map((s) => (
-        <Facts key={s.name} heading={t('frame.transit.bk.h', { name: s.name, city: s.city })} rows={[
+        // The catalog's city can be one town of a system that covers several (Citi Bike is listed in Jersey
+        // City), so the town is named only when two systems share a name.
+        <Facts key={`${s.name} ${s.city}`} heading={found.filter((o) => o.name === s.name).length > 1 ? t('frame.transit.bk.h', { name: s.name, city: s.city }) : s.name} rows={[
           ...(s.stations ?? []).map((x) => {
             const label = `${x.name} (${mi(x.miles)})`;
             const now = !x.renting ? t('frame.transit.bk.closed') : [
