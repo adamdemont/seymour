@@ -25,19 +25,38 @@ done, then here.
   so only Seymour sees the ZIP code you type.
 - Your library starts fresh with this update (format 51), as with earlier ones.
 
+## Easier to find your way (December 20, 2026)
+
+- **Find anything** (top of the panel, the search button on a phone, or Ctrl+K): type a few
+  letters of any module, any of its tabs, a group, a setting or a source. It knows other
+  names too: budget finds Banking, doctor finds Medical, car finds Vehicles. Before you type,
+  it offers the modules you opened last. Anything else searches your library.
+- **A shorter panel**: groups start folded, except Core and the group you're in, so you see
+  nineteen groups instead of every module. Each group has its own icon and color. The
+  modules you opened lately sit under Today.
+- **A phone bar for every day**: Today, Inbox, Tasks, Changes (what changed since you last looked) and More. Modules and
+  Settings are in More.
+- **Clearer names**: Care is Medical, Mental is Mental health, Business's Products is
+  Inventory (so it isn't confused with Shopping), and Local's Rules and History are Local
+  rules and Local history.
+- **Modules** reads left to right, with a row of group links at the top to jump to one.
+- Recently opened modules are kept on this device only, never synced, and not kept while
+  history is paused. Settings, Privacy clears them.
+
 ## One home for every list (December 20, 2026)
 
 - **No more repeated tabs**: a list that showed in two modules now lives in one. Profile's
   Experience, Skills and Certifications are Résumés' tabs; Politics' Rights are Laws' Your
-  rights; Security and privacy's Accounts are Devices' (with the breach and password checks); Medicines is part of Care, for doses,
-  vaccines and pharmacies, with your medications and conditions in Care. Old links open the
+  rights; Security and privacy's Accounts are Devices' (with the breach and password checks); Medicines is part of Medical, for doses,
+  vaccines and pharmacies, with your medications and conditions in Medical. Old links open the
   list's home, and nothing you added moved or changed.
 - **Shared lists say so**: a tab that shows part of another module's list (your current job,
   out of all your jobs; your camera gear, out of everything you own) says where the whole
   list is, with a link, and the whole list names the modules that show parts of it.
-- **Tabs that open another module say which**: Mental's Mood reads "Mood ↗ in Journal".
+- **Tabs that open another module say which**: Mental health's Mood reads "Mood ↗ in Journal".
 - Résumés' Titles tab is now **Titles held**, so it isn't confused with Profile's Titles, and
   Banking's Credit tab is **Cards and loans**, so it isn't confused with your credit reports.
+
 ## Themes rebuilt: each its own look, switched in one tap (December 20, 2026)
 
 - **Switch themes from anywhere**: the palette button (top of the screen on a phone, the foot

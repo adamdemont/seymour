@@ -7,6 +7,7 @@ import { setCatalog } from '@core/catalog.js';
 import en from './catalog/en.js';
 import './styles/tokens.css';
 import './frame.css';
+import './layout.css';
 import { Frame } from './Frame.jsx';
 import { library } from './library.js';
 import { effect } from '@preact/signals';

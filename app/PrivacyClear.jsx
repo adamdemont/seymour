@@ -11,6 +11,7 @@ import { say } from './toast.jsx';
 import { useSync, placeName, disconnect, clearThisDevice } from './sync.js';
 import { library, useQuery } from './library.js';
 import { pref, setPref } from './prefs.js';
+import { recent, clearRecent } from './recent.js';
 
 /** A place kept in each of these sections, forgotten, with Undo putting each back. @param {{ key: string, progress: number }[]} rows @param {string} done */
 async function forget(rows, done) {
@@ -43,6 +44,8 @@ export function PrivacyClear() {
   const playback = /** @type {{ key: string, progress: number }[]} */ (useQuery('privacy.progress', { sections: ['Podcasts', 'Videos'] }).result.value ?? []);
   const searches = /** @type {string[]} */ (pref('search.recent') ?? []);
   const clearSearches = () => { const was = searches; setPref('search.recent', []); say(t('frame.clear.searchesDone'), () => setPref('search.recent', was), t('frame.undo')); };
+  const opened = recent.value;
+  const clearOpened = () => { const was = opened; clearRecent(); say(t('frame.clear.recentDone'), () => { recent.value = was; try { localStorage.setItem('seymour.recent', JSON.stringify(was)); } catch { /* kept for this visit */ } }, t('frame.undo')); };
   const clearAll = async () => {
     if (asked !== 'all-again') { setAsked(asked === 'all' ? 'all-again' : 'all'); return; }
     setBusy(true);
@@ -62,6 +65,7 @@ export function PrivacyClear() {
     <section class="fr-setcard" aria-labelledby="group-clear">
       <h2 class="fr-setcard__title" id="group-clear">{t('frame.clear.title')}</h2>
       <HistoryRow label={t('frame.clear.searches')} help={t('frame.clear.searchesHelp', { n: searches.length })} n={searches.length} go={clearSearches} />
+      <HistoryRow label={t('frame.clear.recent')} help={t('frame.clear.recentHelp', { n: opened.length })} n={opened.length} go={clearOpened} />
       <HistoryRow label={t('frame.clear.reading')} help={t('frame.clear.readingHelp', { n: reading.length })} n={reading.length} go={() => forget(reading, 'frame.clear.readingDone')} />
       <HistoryRow label={t('frame.clear.playback')} help={t('frame.clear.playbackHelp', { n: playback.length })} n={playback.length} go={() => forget(playback, 'frame.clear.playbackDone')} />
       <div class="fr-setrow">

@@ -103,4 +103,5 @@ export const PARTS = /** @type {const} */ ({
   feedback: 'frame.fb.',
   guide: 'frame.guide.',
   modules: 'frame.mod.',
+  go: 'frame.goalso.',
 });

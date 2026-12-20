@@ -91,7 +91,7 @@ SEY.group({
       links: [{ to: 'food.nutrition', how: 'Calories in and out; protein for strength goals.' }, { to: 'local.attractions', how: 'Parks and trails.' }, { to: 'finances.expenses', how: 'Gym membership and how often you go.' }, { to: 'personal.goals', how: 'Fitness goals.' }, { to: 'nature.fauna', how: 'Wildlife seen on hikes goes to sightings.' }, { to: 'pets', how: 'Dog walks count for both.' }],
       premium: [], income: ['None.'] },
     // --------------------------------------------------------------------------- Personal Care
-    { id: 'personalcare', name: 'Personal Care', icon: 'sparkles', pitch: 'Hygiene and grooming routines, products with opened and replace-by dates, haircuts and salon visits, and skin checks.',
+    { id: 'personalcare', name: 'Personal care', icon: 'sparkles', pitch: 'Hygiene and grooming routines, products with opened and replace-by dates, haircuts and salon visits, and skin checks.',
       tabs: [
         { id: 'routines', name: 'Routines', table: 'CareRoutines', from: 'commons', view: 'cards', about: 'Morning and evening routines, shaving, skincare, hair, nails: steps and when last done.',
           cols: [['Name', 'text', 'Routine', '', 'req list'], ['Schedule', 'text', 'When', 'Daily AM, weekly, every 3 months…', 'list'], ['Steps', 'long', 'Steps', '', 'list'], ['LastDoneDate', 'date', 'Last done', '', 'list'], ['PersonID', 'ref:People', 'For', 'Kids\' routines too.', 'auto=contacts']],
@@ -163,7 +163,7 @@ SEY.group({
       links: [{ to: 'nature.microbes', how: 'What causes common infections.' }, { to: 'finances.insurance', how: 'Deductibles, claims and EOBs.' }, { to: 'finances.liabilities', how: 'Medical debt and charity care.' }, { to: 'food.nutrition', how: 'Allergies and diets; supplements.' }, { to: 'pets', how: 'Pets use the same medicines, vaccines and visits.' }, { to: 'personal.contacts', how: 'Emergency contacts and caregivers.' }, { to: 'government.documents', how: 'Advance directives and insurance cards.' }, { to: 'local.weather', how: 'Heat, air quality and pollen alerts.' }],
       premium: ['Encrypted cloud backup of records and refill push reminders.'], income: ['None. No pharmaceutical or provider advertising, ever.'] },
     // ---------------------------------------------------------------------------------- Mental
-    { id: 'mental', name: 'Mental', icon: 'brain', pitch: 'Gentle check-ins on mood, sleep and energy, a safety plan, coping tools, therapy and support near you, and 988 always one tap away.',
+    { id: 'mental', name: 'Mental health', icon: 'brain', pitch: 'Gentle check-ins on mood, sleep and energy, a safety plan, coping tools, therapy and support near you, and 988 always one tap away.',
       tabs: [
         { id: 'checkins', name: 'Check-ins', table: 'MoodLog', from: 'commons', view: 'timeline', about: 'How you feel, in a tap or two, whenever you want; never a streak.',
           cols: [['LoggedAt', 'datetime', 'When', '', 'req list'], ['Mood', 'pick:Great|Good|Okay|Low|Awful', 'Mood', '', 'req list'], ['Energy', 'pick:High|Medium|Low', 'Energy', '', 'list'], ['Feelings', 'tags', 'Feelings', 'Calm, anxious, grateful, irritable…', 'new list'], ['Notes', 'text', 'Notes', 'Private.', 'priv']],
