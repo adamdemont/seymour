@@ -13878,7 +13878,7 @@ for (const sid of Object.keys(OWN_FILES)) test(`In-depth tools (December 19): ${
   const M = DESIGN_MODULES.find((x) => x.sid === sid);
   const { page, errors } = await open(`/${sid}`, { bypassCSP: true }); // bypassed only so axe can run
   if (M?.sensitive) await page.evaluate((id) => /** @type {any} */ (window).seymour.setPref('sections.on', [id]), sid);
-  await page.waitForSelector(`.fr-panel a[data-section="${sid}"]`);
+  await page.waitForSelector(`.fr-panel a[data-section="${topOfSection(sid)?.section ?? sid}"]`);
   await page.locator('.fr-screen h1').waitFor();
   await page.waitForTimeout(300);
   const names = await page.locator('.fr-spectools__btn').allInnerTexts();
