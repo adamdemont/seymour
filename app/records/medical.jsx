@@ -163,7 +163,7 @@ export const MEDICAL = {
     {
       id: 'medicines', table: 'PersonMedications', query: 'medical.medicines', icon: 'pill',
       fields: [
-        { col: 'MedicationID', pick: 'medical.medicineNames', hint: true, create: { table: 'Medications', col: 'Name', prefix: 'medicine' } },
+        { col: 'MedicationID', pick: 'medical.medicineNames', hint: true, create: { table: 'Medications', col: 'Name', prefix: 'medicine' }, lookup: 'medicationNames' },
         { col: 'MedicationType', virtual: KIND, words: true },
         { col: 'Dosage', hint: true }, { col: 'Frequency', words: true }, { col: 'Instructions', hint: true, table: false },
         { col: 'LastFilledDate', hint: true, table: false }, { col: 'DaysSupply', hint: true, table: false }, { col: 'NextRefillDate', hint: true }, { col: 'RefillsRemaining', hint: true }, { col: 'StartDate', table: false }, { col: 'EndDate', table: false }, { col: 'Status', words: true },
