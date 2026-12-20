@@ -35,12 +35,12 @@ export function useOpen(path) {
   return got;
 }
 
-/** A saved place's ZIP code and town from commons' places data (by its places key), or null. @param {string} ref @returns {Promise<{ zip: string | null, town: string | null, state: string | null } | null>} */
+/** A saved place's ZIP code, town, county and state from commons' places data (by its places key), or null. @param {string} ref @returns {Promise<{ zip: string | null, town: string | null, county: string | null, state: string | null } | null>} */
 export async function placeFacts(ref) {
   const a = await openAsk(`/api/svc/places/about?ref=${encodeURIComponent(ref)}`);
   if (a.state !== 'ok' || a.body?.country !== 'US') return null;
   const zip = /^\d{5}$/.test(String(a.body.zip ?? '')) ? String(a.body.zip) : null;
-  return { zip, town: a.body.town ?? null, state: a.body.state?.code ?? null };
+  return { zip, town: a.body.town ?? null, county: typeof a.body.county === 'string' && a.body.county ? a.body.county : null, state: a.body.state?.code ?? null };
 }
 
 /**

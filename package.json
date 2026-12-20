@@ -45,8 +45,10 @@
   },
   "dependencies": {
     "@mozilla/readability": "0.6.0",
+    "@tesseract.js-data/eng": "1.0.0",
     "fast-xml-parser": "5.12.1",
     "maplibre-gl": "^6.19.0",
+    "tesseract.js": "7.0.0",
     "zxing-wasm": "3.1.9"
   }
 }

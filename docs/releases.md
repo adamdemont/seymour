@@ -21,7 +21,16 @@ done, then here.
   number, and Seymour finds the product in the free Open Facts databases. The photo is read
   on your device; only the number goes out. Food, drinks and beauty products are found most
   often; for anything else, type what it is.
-- **Not yet**: the hazard risk for your area, and reading a scanned page's text.
+- **Words in your scans**: Seymour reads the words on pages you photograph, on your device,
+  suggests the paper's date and kind from them, and Find words in your files (Files, Tools)
+  finds a scan by any word on it. The first scan downloads the reader (about 7 MB) once.
+- **Bring your habits from Loop** (Productivity, Habits, Tools): choose the zip from Loop
+  Habit Tracker's Export as CSV and your habits come in with every day you marked done or
+  skipped, amounts for the ones you measure, and their notes. Bringing the same export in
+  again adds nothing twice, and Undo in Settings takes it all out.
+- **What to plan for here** (Safety, Preparedness, Tools): the kinds of disaster FEMA has
+  declared in your county since the 1950s, how often and when last, with Ready.gov's guides.
+  Only the county and state are asked about.
 
 ## Themes, and your own (December 20, 2026)
 
