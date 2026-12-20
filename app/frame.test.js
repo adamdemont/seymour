@@ -1775,7 +1775,7 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), await page.evaluate(() => (matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'daylight')));
   await page.locator(`.fr-tgrid .fr-tcard[data-value="${'light'}"]`).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
-  assert.match(await page.locator('.fr-setrow', { hasText: 'Theme' }).innerText(), /This device/);
+  assert.match(await page.locator('.fr-setrow:has(#setting-appearance-theme-label)').innerText(), /This device/);
   await page.waitForSelector('.fr-panel [data-section="feeds"] .fr-count');
   await page.locator('#setting-panel-showCounts').uncheck();
   await page.waitForFunction(() => !document.querySelector('.fr-panel .fr-count'));

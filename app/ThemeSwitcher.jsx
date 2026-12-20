@@ -53,7 +53,7 @@ export function ThemeCard({ option, saved, checked, onPick, onLook, onLeave, tab
   return (
     <button type="button" role="radio" aria-checked={checked} class={`fr-tcard ${option === 'system' ? 'fr-tcard--system' : ''}`} data-value={saved ? `saved:${saved.id}` : option}
       data-theme={id === 'custom' ? 'custom' : id ?? themeIdOf('system')} style={yours?.style} {...(yours?.attrs ?? {})} tabIndex={tabIndex}
-      onClick={onPick} onPointerEnter={enter} onPointerLeave={leave} onFocus={() => onLook?.()}>
+      onClick={() => { clearTimeout(timer.current); onPick(); }} onPointerEnter={enter} onPointerLeave={leave} onFocus={() => onLook?.()}>
       <span class="fr-tcard__mock" aria-hidden="true">
         <span class="fr-tcard__nav"><i /><i class="is-on" /><i /><i /></span>
         <span class="fr-tcard__body">
@@ -78,6 +78,8 @@ export function ThemeCard({ option, saved, checked, onPick, onLook, onLeave, tab
 export function ThemeGrid({ onLook, onMake, labelledBy }) {
   const chosen = pref('appearance.theme');
   const custom = pref('appearance.custom');
+  // Leaving the screen (or closing the switcher) never leaves a preview behind.
+  useEffect(() => () => onLook?.(null), []);
   const saved = /** @type {Saved[]} */ (pref('appearance.saved') ?? []);
   const look = (/** @type {string} */ option, /** @type {any} */ c = undefined) => onLook?.({ option, custom: c });
   const pick = async (/** @type {string} */ option, /** @type {Saved | undefined} */ s = undefined) => {
