@@ -29,6 +29,7 @@ import { holidaysBetween } from '../core/holidays.js';
 import { SPEC_MODULES as DESIGN_MODULES } from './spec/manifest.js';
 import { OWN_FILES } from './spec/own.js';
 import { HOMES } from './modules/one-home.js';
+import { topOfSection } from './modules/registry.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -13793,7 +13794,8 @@ for (const M of DESIGN_MODULES) test(`In-depth modules (December 19): ${M.key}, 
   };
   // A sensitive module (Recovery, Dating…) starts off: turned on here as a person would in Settings.
   if (M.sensitive) await page.evaluate((id) => /** @type {any} */ (window).seymour.setPref('sections.on', [id]), M.sid);
-  await page.waitForSelector(`.fr-panel a[data-section="${M.sid}"]`);
+  // A module folded into another (Medicines in Care) is listed under that one.
+  await page.waitForSelector(`.fr-panel a[data-section="${topOfSection(M.sid)?.section ?? M.sid}"]`);
   /** @type {{ id: string, query: string, before: number }[]} */ const added = [];
   // A tab whose list lives in another module isn't shown here (app/modules/one-home.js): its home's own walk covers it.
   for (const [i, T] of M.tabs.filter((x) => x.query && !HOMES[`${M.sid}/${x.id}`]).entries()) {
