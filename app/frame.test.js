@@ -3413,6 +3413,83 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
   await context.close();
 });
 
+test('Fields stay one line tall in every form (Sports\' Follow a team was a column of ovals); the new themes pass the color checks', { skip: skip || ENGINE !== 'chromium', timeout: 180_000 }, async () => {
+  const { page, context, errors } = await open('/sports', { bypassCSP: true });
+  const tall = () => page.evaluate(() => [...document.querySelectorAll('main input.fr-input, main select.fr-input, main .fr-select')].filter((e) => /** @type {HTMLElement} */ (e).offsetParent)
+    .map((e) => ({ h: e.getBoundingClientRect().height, r: parseFloat(getComputedStyle(e).borderTopLeftRadius) })).filter((x) => x.h > 46 || x.r > 20));
+  await page.waitForSelector('.fr-sports__form .fr-input');
+  assert.deepEqual(await tall(), []);
+  for (const theme of ['sky', 'graphite', 'dusk', 'contrastDark']) {
+    await page.evaluate((th) => /** @type {any} */ (window).seymour.setPref('appearance.theme', th), theme);
+    await page.waitForFunction((th) => document.documentElement.dataset.theme === th, theme === 'contrastDark' ? 'contrast-dark' : theme);
+    for (const path of ['/sports', '/settings/appearance']) {
+      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, path);
+      await page.waitForSelector('main h1', { timeout: 15_000 });
+      await page.waitForTimeout(500);
+      if (!(await page.evaluate(() => Boolean(/** @type {any} */ (window).axe)))) await page.addScriptTag({ content: AXE });
+      await settled(page);
+      const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['color-contrast'] }));
+      assert.deepEqual(r.violations.flatMap((/** @type {any} */ x) => x.nodes.slice(0, 4).map((/** @type {any} */ n) => `${theme} ${path}: ${n.target.join(' ')}: ${n.any?.[0]?.message ?? ''}`)), []);
+    }
+  }
+  // Square and round corners: fields still never pills.
+  for (const corners of ['square', 'round']) {
+    await page.evaluate((c) => /** @type {any} */ (window).seymour.setPref('appearance.corners', c), corners);
+    await page.waitForFunction((c) => document.documentElement.dataset.corners === c, corners);
+    await page.evaluate(() => { history.pushState(null, '', '/sports'); dispatchEvent(new PopStateEvent('popstate')); });
+    await page.waitForSelector('.fr-sports__form .fr-input');
+    assert.deepEqual(await tall(), [], corners);
+  }
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Make your own theme: start from a theme, pick colors that fall short and see them made readable, a live preview, a theme code, then Use this theme', { skip: skip || ENGINE !== 'chromium', timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/settings/appearance', { bypassCSP: true });
+  await page.locator('button', { hasText: 'Make your own theme' }).click();
+  const maker = page.locator('dialog.fr-tmaker[open]');
+  await maker.waitFor();
+  await page.selectOption('#tm-from', 'paper');
+  await page.waitForFunction(() => /** @type {HTMLInputElement} */ (document.querySelector('#tm-canvas')).value === '#f1efe9');
+  // Pale text on a pale ground: moved until it reads, and listed.
+  await page.fill('#tm-ink', '#c8c8c8');
+  await maker.locator('.fr-tmaker__accent[aria-label="Teal"]').click();
+  await maker.locator('.fr-tmaker__check', { hasText: 'Text: #c8c8c8 became' }).waitFor();
+  assert.match(await maker.locator('.fr-tmaker__check').innerText(), /All 66 color pairs are easy to read/);
+  // The preview takes the colors and the corners at once; the page doesn't, yet.
+  await maker.locator('.fr-seg [role="radio"]', { hasText: 'Square' }).click();
+  const preview = maker.locator('.fr-tpreview');
+  assert.equal(await preview.evaluate((e) => getComputedStyle(e).getPropertyValue('--accent').trim()), '#0f7470');
+  assert.equal(await preview.evaluate((e) => getComputedStyle(e).borderTopLeftRadius), '3px');
+  assert.notEqual(await page.evaluate(() => document.documentElement.dataset.theme), 'custom');
+  if (!(await page.evaluate(() => Boolean(/** @type {any} */ (window).axe)))) await page.addScriptTag({ content: AXE });
+  const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog.fr-tmaker'), { runOnly: ['color-contrast', 'label', 'button-name', 'aria-allowed-attr', 'nested-interactive'] }));
+  assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${x.id}: ${x.nodes[0].target.join(' ')}`), []);
+  // A pasted code that isn't one is refused; a real one fills the colors.
+  await maker.locator('button', { hasText: 'Paste a theme code' }).click();
+  await page.fill('#tm-code', 'canvas=#000000');
+  await maker.locator('button', { hasText: 'Use the code' }).click();
+  await maker.locator('.fr-error', { hasText: 'isn’t a Seymour theme code' }).waitFor();
+  await page.fill('#tm-code', 'seymour-theme canvas=#19141f surface=#211a29 ink=#ede5f3 accent=#c33c68');
+  await maker.locator('button', { hasText: 'Use the code' }).click();
+  await page.waitForFunction(() => /** @type {HTMLInputElement} */ (document.querySelector('#tm-surface')).value === '#211a29');
+  // Use this theme: on the page, kept on this device, and a card of its own in Theme.
+  await maker.locator('button', { hasText: 'Use this theme' }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'custom' && document.documentElement.dataset.corners === 'square');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()), '#19141f');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'dark');
+  await page.locator('.fr-themes__pick[data-value="custom"][aria-checked="true"]').waitFor();
+  assert.equal(await page.locator('#setting-appearance-accent').count(), 0, 'your theme has its own accent');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'custom');
+  // A built-in theme again takes your colors off the page; Your theme stays to pick.
+  await page.locator('.fr-themes__pick[data-value="light"]').click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight' && !document.documentElement.style.getPropertyValue('--canvas'));
+  await page.locator('.fr-themes__pick[data-value="custom"]').waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Undo stays as long as Settings, General says; Advanced has how long to wait for an answer', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/settings/general');
   const seed = await seedChanges();

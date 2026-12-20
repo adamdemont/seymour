@@ -8,7 +8,7 @@ import json
 import os
 import sys
 from colorlib import contrast, over, to_oklch, solve
-from themes import ORDER, NAMES, LIGHT, DARK, HC, ACCENT, T, TYPES
+from themes import ORDER, NAMES, LIGHT, DARK, HC, HC_DARK, ACCENT, T, TYPES
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tokens.json')
 MARGIN = 0.05  # solve a little past each floor, so rounding never lands on the line
@@ -29,13 +29,19 @@ def fit(hexv, grounds, target, dark):
 ADJUSTED = []
 for t in ORDER:
     v = V[t]
-    dark = t in DARK
-    hc = t in HC
+    dark = t in DARK or t in HC_DARK
+    hc = t in HC or t in HC_DARK
     text = 7.0 if hc else 4.5
     grounds = [v['canvas'], v['surface'], v['surface2']]
     before = dict(v)
     v['rulestrong'] = fit(v['rulestrong'], grounds, 3.0, dark)
-    if hc:
+    if t in HC_DARK:
+        # A light green fill under black labels; the fill is also the link color, 7:1 on every ground.
+        v['accent'] = solve(aH, aC, grounds + [over('#7ee08f', 0.16, v['surface'])], 7.6, dark_side=True)
+        v['accentsoft'] = over(v['accent'], 0.16, v['surface'])
+        v['accenttext'] = v['accent']
+        v['onaccent'] = v['canvas']
+    elif hc:
         v['accent'] = solve(aH, aC, ['#ffffff', v['surface2'], over('#005d1e', 0.08, '#ffffff')], 7.3, dark_side=False)
         v['accentsoft'] = over(v['accent'], 0.08, v['surface'])
         v['accenttext'] = v['accent']
@@ -69,16 +75,20 @@ def type_grounds(ts):
     for t in ts:
         v = V[t]
         out |= {v['canvas'], v['surface'], v['surface2'], v['accentsoft'],
-                over('#000000' if t not in DARK else '#ffffff', 0.06, v['surface'])}
+                over('#000000' if t not in DARK and t not in HC_DARK else '#ffffff', 0.06, v['surface'])}
     return sorted(out)
 
 
-GROUP_GROUNDS = {'light': type_grounds(LIGHT), 'dark': type_grounds(DARK), 'hc': type_grounds(HC)}
-GROUP_TARGET = {'light': 3.0, 'dark': 3.0, 'hc': 4.5}
+GROUP_GROUNDS = {'light': type_grounds(LIGHT), 'dark': type_grounds(DARK), 'hc': type_grounds(HC), 'hcdark': type_grounds(HC_DARK)}
+GROUP_TARGET = {'light': 3.0, 'dark': 3.0, 'hc': 4.5, 'hcdark': 4.5}
+
+
+def group(t):
+    return 'hc' if t in HC else 'hcdark' if t in HC_DARK else 'light' if t in LIGHT else 'dark'
 TYPE_VALUES, TYPE_NOTES = {}, {}
 for key, feed, item, hexv, hc in TYPES:
     vals, kept = {}, []
-    for grp, dark in (('light', False), ('dark', True), ('hc', False)):
+    for grp, dark in (('light', False), ('dark', True), ('hc', False), ('hcdark', True)):
         target, grounds = GROUP_TARGET[grp], GROUP_GROUNDS[grp]
         if hexv and all(contrast(hexv, g) >= target for g in grounds):
             vals[grp] = hexv
@@ -103,10 +113,10 @@ def check(t, name, fg, bg, floor, why):
 REPORT = {}
 for t in ORDER:
     v = V[t]
-    hc = t in HC
+    hc = t in HC or t in HC_DARK
     text = 7.0 if hc else 4.5
     grounds = {'canvas': v['canvas'], 'surface': v['surface'], 'surface-2': v['surface2']}
-    hover = over('#000000' if t in LIGHT or hc else '#ffffff', 0.06, v['surface'])
+    hover = over('#000000' if t in LIGHT or t in HC else '#ffffff', 0.06, v['surface'])
     rows = []
     for k in ('ink', 'ink2', 'muted'):
         for gn, g in list(grounds.items()) + [('accent-soft', v['accentsoft']), ('hover', hover)]:
@@ -124,7 +134,7 @@ for t in ORDER:
             rows.append((k, gn, check(t, f'{k} on {gn}', v[k], g, text, 'status text')))
         rows.append(('ink', k + '-soft', check(t, f'ink on {k}-soft', v['ink'], v[k + 'soft'], text, 'notice body')))
     rows.append(('on-danger', 'danger', check(t, 'on-danger on danger', v['ondanger'], v['danger'], text, 'danger button label')))
-    grp = 'hc' if hc else 'light' if t in LIGHT else 'dark'
+    grp = group(t)
     for key, *_ in TYPES:
         for gn, g in list(grounds.items()) + [('accent-soft', v['accentsoft'])]:
             rows.append((f'type-{key}', gn, check(t, f'type-{key} on {gn}', TYPE_VALUES[key][grp], g, GROUP_TARGET[grp], 'type icon')))
@@ -137,7 +147,7 @@ def per(k):
 
 def tones(key):
     vals = TYPE_VALUES[key]
-    return {t: vals['hc' if t in HC else 'light' if t in LIGHT else 'dark'] for t in ORDER}
+    return {t: vals[group(t)] for t in ORDER}
 
 
 color = [
@@ -169,10 +179,10 @@ for key, feed, item, hexv, hc in TYPES:
     kept = TYPE_NOTES[key]
     if hexv is None:
         src = 'New in Phase 2.'
-    elif kept == ['light', 'dark', 'hc'] or set(kept) >= {'light', 'dark'}:
+    elif set(kept) >= {'light', 'dark'}:
         src = f'Your {hexv.upper()}, unchanged.'
     else:
-        where = {'light': 'the light themes', 'dark': 'the dark themes', 'hc': 'High contrast'}
+        where = {'light': 'the light themes', 'dark': 'the dark themes', 'hc': 'High contrast', 'hcdark': 'High contrast dark'}
         keep_txt = ' and '.join(where[k] for k in kept) if kept else None
         src = f'Your {hexv.upper()}' + (f', exact in {keep_txt}' if keep_txt else '') + '; a tone of the same hue elsewhere, where it fell below 3:1.'
     color.append({
@@ -278,7 +288,7 @@ print('accent per theme:', {t: (V[t]['accent'], V[t]['accenttext'], V[t]['accent
 print('\ntype tones (light / dark / hc):')
 for key, feed, item, hexv, hc in TYPES:
     vals = TYPE_VALUES[key]
-    print(f'  {key:12} {str(hexv):9} {vals["light"]} {vals["dark"]} {vals["hc"]}  kept={TYPE_NOTES[key]}')
+    print(f'  {key:12} {str(hexv):9} {vals["light"]} {vals["dark"]} {vals["hc"]} {vals["hcdark"]}  kept={TYPE_NOTES[key]}')
 print('\nadjusted to meet floors:', *ADJUSTED, sep='\n  ')
 print(f'\n{len(FAIL)} failing pairs')
 for x in FAIL:

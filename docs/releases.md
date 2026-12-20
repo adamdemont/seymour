@@ -4,6 +4,19 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Themes, and your own (December 20, 2026)
+
+- **Four new themes**: Sky (a cool light), Graphite (a neutral dark), Dusk (a warm dark) and
+  High contrast dark, twelve in all, each checked pair by pair (design/build_tokens.py).
+- **Make your own theme** (Settings, Appearance): start from any theme, pick the background,
+  panels, text and accent (and optionally secondary text, edges and the status colors), with
+  a live preview. Every color is held to the same floors as the built-in themes (WCAG 2.2 AA;
+  7:1 text with More contrast); one that falls short moves just enough, and the maker lists
+  it. A theme code copies the colors as words for another device. Kept on this device only.
+- **Font, headings and corners** for any theme, and a Largest text size.
+- **Fields fixed**: every text field and dropdown is one line tall with the design system's
+  corners (Sports' Follow a team showed them as tall ovals).
+
 ## The full build: every life area, with tools (December 19, 2026)
 
 - **Core and eighteen life areas, 115 modules**: Core (always there) plus Business, Career,
