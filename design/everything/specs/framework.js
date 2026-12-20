@@ -101,7 +101,7 @@
   });
   decide('F-09b', 'Health > Medical splits into Care (doctors, visits, results, records, bills) and Medicines.', () => {
     moveTabs('health', 'medical', ['medicines', 'doses', 'conditions', 'vaccines'], 'health.medicines', ['refills', 'label']);
-    const c = M('health', 'medical'); c.id = 'care'; c.name = 'Care'; c.icon = 'stethoscope'; c.pitch = 'Doctors, appointments, test results, records, preventive care and medical bills for you and your family, plus free and low-cost care near you.';
+    const c = M('health', 'medical'); c.id = 'care'; c.name = 'Medical'; c.icon = 'stethoscope'; c.pitch = 'Doctors, appointments, test results, records, preventive care and medical bills for you and your family, plus free and low-cost care near you.';
     note('health.medical', 'health.care');
   });
 
@@ -162,8 +162,10 @@
     const r = meals.tabs.find((t) => t.id === 'recipes'); r.about = (r.about || '') + ' Course chips filter it: Main, Side, Sauce, Snack, Baking, Breakfast, Dessert, Drink.';
   });
   decide('F-23', 'Local is about where you are and where you go: Travel, Getting around, Weather, Community, Rules, History and Things to do.', () => {
-    const rn = { regulations: ['Rules', 'Local rules and ordinances that affect you, and checks on the licensed pros you hire.'], locals: ['Community', null], attractions: ['Things to do', null] };
+    const rn = { regulations: ['Local rules', 'Local rules and ordinances that affect you, and checks on the licensed pros you hire.'], locals: ['Community', null], attractions: ['Things to do', null] };
     for (const [id, [name, pitch]] of Object.entries(rn)) { const m = M('local', id); m.name = name; if (pitch) m.pitch = pitch; }
+    // Layout pass (December 20): names that stand alone in Go anywhere and on Today, not only under their group.
+    M('local', 'history').name = 'Local history';
     const w = M('local', 'weather'); const be = w.tabs.findIndex((t) => t.id === 'prepare'); if (be >= 0) { const [t] = w.tabs.splice(be, 1); M('safety', 'preparedness').tabs.push(t); note('local.weather.prepare', 'safety.preparedness.prepare'); }
     for (const id of ['disaster-help', 'kit']) takeTools('local', 'weather', [id]).forEach((t) => { M('safety', 'preparedness').tools.push(t); note('local.weather.' + id, 'safety.preparedness.' + id); });
     takeTools('local', 'weather', ['quakes']).forEach((t) => { M('safety', 'alerts').tools.push(t); note('local.weather.quakes', 'safety.alerts.quakes'); });

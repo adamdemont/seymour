@@ -106,7 +106,7 @@ export const JOBS = {
     const active = all.applications.filter((a) => ACTIVE.includes(a.Status)).length;
     const soon = all.interviews.filter((i) => i.Status === 'Scheduled' && i.ScheduledAt >= Date.now() - 3_600_000).length;
     if (!all.applications.length) return t('frame.jobs.subEmpty');
-    return soon ? t('frame.jobs.subInterviews', { n: active, i: soon }) : t('frame.jobs.subActive', { n: active });
+    return soon ? t('frame.jobs.subInterviews', { n: soon, lead: t('frame.jobs.subInProgress', { n: active }) }) : t('frame.jobs.subActive', { n: active });
   },
   intro: () => <Industries />,
   tabs: [

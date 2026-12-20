@@ -1,13 +1,15 @@
-// Go anywhere (round 9, item 3; Ctrl+K, or ⌘K on a Mac, and Go to at the top of More):
-// type a few letters of a screen, a setting, a source, a category, a tag or something to do,
-// and go there. It finds names, not your library; the last line always offers Search.
-// Arrows move, Enter goes, Escape closes.
+// Go anywhere (round 9, item 3; Ctrl+K, or ⌘K on a Mac, the header's search button, Find
+// anything at the top of the panel and Go to at the top of More): type a few letters of a module,
+// one of its tabs, a group, a screen, a setting, a source, a category, a tag or something to do,
+// and go there. Before you type, it offers the modules you opened last. A module is found by its
+// other names too (budget finds Banking: app/catalog/en-go.js) and by what it does. It finds names,
+// not your library; the last line always offers Search. Arrows move, Enter goes, Escape closes.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { navigate } from './router.js';
 import { useQuery } from './library.js';
-import { SECTIONS } from './sections.js';
+import { SECTIONS, BY_ID } from './sections.js';
 import { GROUPS, SETTINGS, PARTS } from './settings-list.js';
 import { useWords } from './words.js';
 import { goOpen } from './go.js';
@@ -21,11 +23,17 @@ import { syncNow } from './sync.js';
 import { Icon } from './Icon.jsx';
 import { lockSet, lockEverywhere } from './lock.js';
 import { pref, setPref } from './prefs.js';
+import { TOP, MODULES, isBuilt } from './modules/registry.js';
+import { GROUPS as MOD_GROUPS } from './modules/registry.js';
+import { GROUP_ICON } from './modules/group-looks.js';
+import { isOn } from './sections-on.js';
+import { recent } from './recent.js';
+import { GO_TABS } from './go-tabs.js';
 
-/** @typedef {{ group: string, name: string, sub?: string, hint?: string, path?: string, focus?: string, run?: () => void }} Place */
+/** @typedef {{ group: string, name: string, sub?: string, hint?: string, path?: string, focus?: string, scroll?: string, icon?: string, also?: string, what?: string, run?: () => void }} Place */
 
-const ORDER = ['screens', 'do', 'settings', 'sources', 'taxonomy'];
-const MOST = 12;
+const ORDER = ['recent', 'modules', 'groups', 'tabs', 'screens', 'do', 'settings', 'sources', 'taxonomy'];
+const MOST = 14;
 
 /** Screens that aren't sections, by where they are. */
 const MORE_SCREENS = [['needsAttention', '/needs-attention'], ['following', '/following'], ['people', '/people'], ['watches', '/watches'], ['unfiled', '/unfiled'], ['bring', '/bring'], ['trash', '/trash']];
@@ -41,6 +49,26 @@ function focusWhenThere(id, tries = 40) {
   if (tries > 0) setTimeout(() => focusWhenThere(id, tries - 1), 50);
 }
 
+/** Scrolls an element into view once the screen that has it is drawn (it may load first). @param {string} id */
+function scrollWhenThere(id, tries = 40) {
+  const el = document.getElementById(id);
+  if (el) { el.scrollIntoView({ block: 'start' }); /** @type {HTMLElement | null} */ (el.querySelector('h2, a, button'))?.focus({ preventScroll: true }); return; }
+  if (tries > 0) setTimeout(() => scrollWhenThere(id, tries - 1), 50);
+}
+
+/** A module section's place: its name, its group, its other names and what it does. @param {string} section @param {string} group @param {boolean} words */
+function modulePlace(section, group, words) {
+  const m = MODULES.find((x) => x.section === section);
+  const on = isOn(section);
+  const what = words && m ? t(`frame.mod.${m.id}.what`) : '';
+  const also = words ? t(`frame.goalso.${section}`) : '';
+  return /** @type {Place} */ ({
+    group, name: t(`frame.section.${section}`), sub: `${t(`frame.group.${m?.group ?? 'core'}`)}${on ? '' : ` · ${t('frame.go.off')}`}`,
+    path: on || !m ? `/${section}` : `/modules/${m.id}`, icon: section,
+    also: also.startsWith('frame.goalso.') ? '' : also, what: what.startsWith('frame.mod.') ? '' : what,
+  });
+}
+
 /** The theme switcher, and each theme by name, so typing "sepia" or "dark" switches at once (December 20). */
 function themePlaces() {
   const go = (/** @type {string} */ o) => () => { setPref('appearance.theme', o); };
@@ -50,11 +78,30 @@ function themePlaces() {
   ];
 }
 
-/** Every place and action, in the order they're offered. @param {{ sources: any[], categories: any[], tags: any[], settingWords: boolean }} lib @returns {Place[]} */
-function places({ sources, categories, tags, settingWords }) {
+/** Every place and action, in the order they're offered. @param {{ sources: any[], categories: any[], tags: any[], settingWords: boolean, modWords: boolean }} lib @returns {Place[]} */
+function places({ sources, categories, tags, settingWords, modWords }) {
   /** @type {Place[]} */ const out = [];
-  for (const s of SECTIONS) out.push({ group: 'screens', name: t(`frame.section.${s.id}`), hint: s.id === 'search' ? '/' : s.key ? `g ${s.key}` : '', path: `/${s.id}` });
-  for (const id of ['changed', 'modules']) out.push({ group: 'screens', name: t(`frame.section.${id}`), hint: '', path: `/${id}` });
+  // The modules you opened last, offered before you type (cleared in Settings, Privacy).
+  for (const id of recent.value) if (MODULES.some((m) => m.section === id) || id in BY_ID) out.push(modulePlace(id, 'recent', false));
+  // Every module (and the views inside one, such as Articles in Inbox), then each group, then each tab.
+  const listed = new Set();
+  for (const m of MODULES) {
+    if (!isBuilt(m) || typeof m.section !== 'string' || listed.has(m.section)) continue;
+    listed.add(m.section);
+    out.push(modulePlace(m.section, 'modules', modWords));
+  }
+  for (const g of MOD_GROUPS) {
+    const n = TOP.filter((m) => m.group === g && isBuilt(m)).length;
+    if (n) out.push({ group: 'groups', name: t(`frame.group.${g}`), sub: t('frame.go.groupOf', { n }), path: '/modules', scroll: `modgroup-${g}`, icon: GROUP_ICON[g] });
+  }
+  for (const tab of GO_TABS) {
+    if (!listed.has(tab.s) || !isOn(tab.s)) continue;
+    out.push({ group: 'tabs', name: tab.label, sub: t(`frame.section.${tab.s}`), path: tab.path, icon: tab.s });
+  }
+  // The spine's screens, in the panel's order, then any other section that isn't a module.
+  const spine = ['home', 'changed', 'search', 'modules', 'settings'];
+  for (const id of spine) out.push({ group: 'screens', name: t(`frame.section.${id}`), hint: id === 'search' ? '/' : BY_ID[id]?.key ? `g ${BY_ID[id].key}` : '', path: `/${id}`, icon: id });
+  for (const s of SECTIONS) if (!listed.has(s.id) && !spine.includes(s.id)) out.push({ group: 'screens', name: t(`frame.section.${s.id}`), hint: s.key ? `g ${s.key}` : '', path: `/${s.id}` });
   for (const [id, path] of MORE_SCREENS) out.push({ group: 'screens', name: t(`frame.screen.${id}`), path });
   out.push(
     { group: 'do', name: t('frame.go.add'), hint: 'a', run: () => { addOpen.value = {}; } },
@@ -82,19 +129,47 @@ function places({ sources, categories, tags, settingWords }) {
   return out;
 }
 
-/** The places that match what's typed: every word somewhere in the name (or where it is), names that start with it first. @param {Place[]} all @param {string} q */
+/** Folds accents and case, so resume finds Résumés. @param {string} s */
+const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/**
+ * The places that match what's typed: every word somewhere in the name or where it is, names that
+ * start with it first; then a module's other names (budget finds Banking), then what it does.
+ * Before anything's typed: the modules you opened last, then the screens and things to do.
+ * @param {Place[]} all @param {string} q
+ */
 export function matching(all, q) {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return all.filter((p) => p.group === 'screens' || p.group === 'do').slice(0, MOST);
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  if (!words.length) {
+    const mine = all.filter((p) => p.group === 'recent');
+    return [...mine, ...all.filter((p) => p.group === 'screens' || p.group === 'do')].slice(0, MOST);
+  }
   const scored = [];
+  const seen = new Set();
   for (const p of all) {
-    const name = p.name.toLowerCase();
-    const text = `${name} ${(p.sub ?? '').toLowerCase()}`;
-    if (!words.every((w) => text.includes(w))) continue;
-    const score = (name.startsWith(words[0]) ? 0 : name.split(/[\s›·-]+/).some((w) => w.startsWith(words[0])) ? 1 : 2) * 10 + ORDER.indexOf(p.group);
-    scored.push({ p, score });
+    if (p.group === 'recent') continue;
+    const name = fold(p.name);
+    const text = `${name} ${fold(p.sub ?? '')}`;
+    const also = fold(p.also ?? '');
+    const what = fold(p.what ?? '');
+    let rank;
+    if (words.every((w) => text.includes(w))) rank = name.startsWith(words[0]) ? 0 : name.split(/[\s›·,-]+/).some((w) => w.startsWith(words[0])) ? 1 : 2;
+    else if (also && words.every((w) => `${text} ${also}`.includes(w))) rank = also.split(/,\s*/).some((w) => w.startsWith(words.join(' '))) ? 3 : 4;
+    else if (what && words.every((w) => `${text} ${what}`.includes(w))) rank = 5;
+    else continue;
+    const key = `${p.path ?? ''}|${p.name}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    scored.push({ p, score: rank * 10 + ORDER.indexOf(p.group) });
   }
   return scored.sort((a, b) => a.score - b.score || a.p.name.length - b.p.name.length).slice(0, MOST).map((x) => x.p);
+}
+
+/** The group color class for a place's icon. @param {Place} p */
+function groupClass(p) {
+  if (p.group === 'groups') return `fr-g-${p.scroll?.replace('modgroup-', '') ?? ''}`;
+  const s = p.icon ? MODULES.find((m) => m.section === p.icon) : null;
+  return s ? `fr-g-${s.group}` : '';
 }
 
 /** The sheet. */
@@ -104,6 +179,7 @@ export function GoSheet() {
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
   const settingWords = useWords('settings');
+  const modWords = useWords('modules', 'go');
   const sources = /** @type {any[]} */ (useQuery('panel.sources').result.value ?? []);
   const categories = /** @type {any[]} */ (useQuery('panel.categories').result.value ?? []);
   const tags = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
@@ -116,7 +192,7 @@ export function GoSheet() {
     if (open && !d.open) { setQ(''); setAt(0); d.showModal(); input.current?.focus(); }
     if (!open && d.open) d.close();
   });
-  const hits = matching(places({ sources, categories, tags, settingWords }), q);
+  const hits = matching(places({ sources, categories, tags, settingWords, modWords }), q);
   /** @type {Place} */
   const search = { group: 'search', name: q.trim() ? t('frame.go.searchFor', { q: q.trim() }) : t('frame.go.searchAll'), hint: '/', path: q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : '/search' };
   const all = [...hits, search];
@@ -129,6 +205,7 @@ export function GoSheet() {
     if (p.run) p.run();
     if (p.path) navigate(p.path);
     if (p.focus) focusWhenThere(p.focus);
+    if (p.scroll) scrollWhenThere(p.scroll);
   };
   const onKey = (/** @type {KeyboardEvent} */ e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setAt((now + 1) % all.length); }
@@ -156,6 +233,7 @@ export function GoSheet() {
           return [head, (
             <li key={`${p.group}-${p.path ?? p.name}-${i}`} id={`fr-go-${i}`} role="option" aria-selected={i === now} class="fr-go__item"
               onClick={() => go(p)} onMouseMove={() => { if (i !== now) setAt(i); }}>
+              {p.icon ? <span class={`fr-go__icon ${groupClass(p)}`}><Icon name={p.icon} /></span> : null}
               <span class="fr-go__name">{p.name}{p.sub ? <span class="fr-go__sub">{p.sub}</span> : null}</span>
               {p.hint ? <kbd>{p.hint}</kbd> : null}
             </li>

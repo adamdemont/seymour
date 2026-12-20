@@ -22,6 +22,7 @@ import { sqlite } from '../db/testing.js';
 import { zipOf } from '../scripts/zip-testing.js';
 import { readZip } from '../core/zip.js';
 import { GROUPS } from './settings-list.js';
+import { GROUPS as MOD_GROUPS } from './modules/registry.js';
 import { holidaysBetween } from '../core/holidays.js';
 // Imported here, never with a top-level await further down: node:test runs the file's after() (closing the
 // browser) as soon as the file's first part has loaded, so tests made after an await were left with a
@@ -716,7 +717,7 @@ function steady(page) {
 const CLASSIC_HOME = /** @type {[string, boolean, number][]} */ ([['attention', true, 3], ['dates', true, 3], ['continue', true, 3], ['picks', true, 2], ['upnext', true, 1], ['tasks', true, 1], ['coming', true, 1], ['counts', true, 3], ['newest', true, 2], ['saved', true, 1], ['people', true, 1], ['onthisday', true, 1], ['section-videos', true, 3], ['section-podcasts', true, 2], ['minutes', true, 1], ['bytag', true, 2], ['notes', true, 1], ['section-articles', false, 2], ['section-events', false, 1], ['section-forums', false, 2], ['section-social', false, 1], ['bycat', false, 1], ['stats', false, 2], ['quickadd', false, 1], ['car', false, 1], ['journal', false, 1], ['countdown', false, 1], ['bills', false, 1], ['briefing', false, 2], ['trip', false, 1], ['forecast', false, 1], ['jobs', false, 1], ['money', false, 1]])
   .map(([type, on, size]) => ({ id: type, type, on, size }));
 
-async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false, guide = false, classic = false, timezoneId = /** @type {string | undefined} */ (undefined) } = {}) {
+async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false, guide = false, classic = false, folded = false, timezoneId = /** @type {string | undefined} */ (undefined) } = {}) {
   // The service worker answers requests the tests' fakes need to see, so it's off unless a test is about it.
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP, serviceWorkers: worker ? 'allow' : 'block', hasTouch: touch, ...(timezoneId ? { timezoneId } : {}) });
   // Getting started and the tips stay away unless a test is about them (app/guide-watch.js, quietGuide).
@@ -745,6 +746,9 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
     throw new Error(`The library didn't open in ${ENGINE}: ${said.slice(0, 5).join(' | ') || 'nothing logged'}`, { cause: e });
   });
   if (classic) await page.evaluate((l) => /** @type {any} */ (window).seymour.setPref('home.layout', l), CLASSIC_HOME);
+  // The panel's groups start folded but Core and the one you're in (layout pass, December 20); most tests
+  // reach a module through the panel, so they open every group, as someone who opened them would.
+  if (!folded) await page.evaluate((groups) => /** @type {any} */ (window).seymour.setPref('panel.folds', Object.fromEntries(groups.map((g) => [`group:${g}`, false]))), [...MOD_GROUPS]);
   return { page, context, outside, errors };
 }
 
@@ -807,13 +811,20 @@ async function axeFinds(page, label) {
 const entries = (/** @type {any} */ page, /** @type {string} */ sel) => page.locator(sel).evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.replace(/\s+/g, ' ').trim()));
 
 test('the frame opens at Today with the spine, the module groups and Settings, under the policy', { skip }, async () => {
-  const { page, context, outside, errors } = await open('/');
+  const { page, context, outside, errors } = await open('/', { folded: true });
   assert.equal(new URL(page.url()).pathname, '/home');
   assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
-    // The spine, then Core and the 18 life areas A to Z (the in-depth design, December 19), each with its modules in
-    // the design's order. Sensitive modules (Dating, Immigration, Recovery, Reproductive health) start off.
+    // Find anything, the spine, then Core open and the 18 life areas A to Z folded (layout pass, December 20), Modules and Settings.
+    ['home', 'changed', 'follow', 'feeds', 'events', 'tasks', 'contacts', 'places', 'organizations', 'files', 'notebook', 'lists', 'modules', 'settings']);
+  assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
+    ['Core', 'Business', 'Career', 'Education', 'Entertainment', 'Family', 'Finances', 'Food', 'Government', 'Health', 'Hobbies', 'Home', 'Legal', 'Local', 'Nature', 'Productivity', 'Safety', 'Social', 'Technology']);
+  await page.locator('.fr-panel button.fr-find').waitFor();
+  // Every group open: each module in the design's order. Sensitive modules (Dating, Immigration, Recovery, Reproductive health) start off.
+  await page.evaluate((groups) => /** @type {any} */ (window).seymour.setPref('panel.folds', Object.fromEntries(groups.map((g) => [`group:${g}`, false]))), [...MOD_GROUPS]);
+  await page.waitForSelector('.fr-panel a[data-section="digitallife"]');
+  assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
     [
-      'home', 'changed', 'search', 'follow', 'feeds', 'events', 'tasks', 'contacts', 'places', 'organizations', 'files', 'notebook', 'lists', 'clients', 'invoices',
+      'home', 'changed', 'follow', 'feeds', 'events', 'tasks', 'contacts', 'places', 'organizations', 'files', 'notebook', 'lists', 'clients', 'invoices',
       'inventory', 'operations', 'profile', 'resume', 'network', 'jobs', 'work', 'schools', 'courses', 'knowledge', 'games', 'books', 'movies', 'music',
       'podcasts', 'radio', 'sports', 'standup', 'television', 'theater', 'household', 'parenting', 'caregiving', 'familytree', 'pets', 'budget', 'bills',
       'products', 'income', 'liabilities', 'insurance', 'investments', 'retirement', 'taxes', 'freestuff', 'giving', 'restaurants', 'groceries', 'nutrition', 'meals',
@@ -822,8 +833,6 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
       'moving', 'househunting', 'documents', 'matters', 'contracts', 'estate', 'trips', 'transit', 'weather', 'locals', 'regulations', 'heritage',
       'attractions', 'fauna', 'flora', 'fungi', 'outdoors', 'goals', 'habits', 'journal', 'memories', 'preparedness', 'alerts', 'scams', 'neighborhood', 'friends', 'gatherings',
       'gifts', 'devices', 'systems', 'apps', 'security', 'digitallife', 'modules', 'settings']);
-  assert.deepEqual(await page.locator('.fr-panel button.fr-group--mod').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.trim())),
-    ['CORE', 'BUSINESS', 'CAREER', 'EDUCATION', 'ENTERTAINMENT', 'FAMILY', 'FINANCES', 'FOOD', 'GOVERNMENT', 'HEALTH', 'HOBBIES', 'HOME', 'LEGAL', 'LOCAL', 'NATURE', 'PRODUCTIVITY', 'SAFETY', 'SOCIAL', 'TECHNOLOGY']);
   assert.equal(await page.locator('.fr-panel a[aria-current="page"]').getAttribute('data-section'), 'home');
   assert.equal(await page.title(), 'Today · Seymour');
   // Seymour's own fonts, from its own address.
@@ -1061,21 +1070,37 @@ test('A category, a tag and Unfiled: everything filed there from every section, 
   await context.close();
 });
 
-test('the panel\'s groups fold and stay folded; the panel collapses and stays collapsed', { skip }, async () => {
-  const { page, context, errors } = await open('/home');
-  await page.locator('.fr-panel button.fr-group--mod', { hasText: 'Career' }).click();
-  await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="jobs"]'));
+test('the panel\'s groups start folded but Core and the one you\'re in, open and fold and stay so; the panel collapses and stays collapsed', { skip }, async () => {
+  const { page, context, errors } = await open('/home', { folded: true });
+  const career = page.locator('.fr-panel button.fr-group--mod', { hasText: 'Career' });
+  assert.equal(await career.getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.locator('.fr-panel a[data-section="jobs"]').count(), 0);
+  assert.equal(await page.locator('.fr-panel a[data-section="tasks"]').count(), 1, 'Core is open');
+  await career.click();
+  await page.waitForSelector('.fr-panel a[data-section="jobs"]');
+  // Going into a module opens its group, and Opened lately offers it.
+  await page.locator('.fr-panel a[data-section="jobs"]').click();
+  await page.waitForURL(/\/jobs$/);
+  await page.goto(served.origin + '/home', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-recent a[data-section="jobs"]');
+  await page.waitForSelector('.fr-panel button.fr-group--mod.fr-g-career[aria-expanded="true"]');
+  await career.click();
+  await page.waitForSelector('.fr-panel button.fr-group--mod.fr-g-career[aria-expanded="false"]');
+  await page.waitForFunction(() => !document.querySelector('.fr-panel .fr-modgroup:not(.fr-recent) a[data-section="jobs"]'));
   await page.locator('.fr-panel button[aria-label="Collapse the panel"]').click();
   await page.waitForSelector('.fr.fr--collapsed');
   // Both are kept on this device.
   await page.waitForTimeout(300);
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector('.fr.fr--collapsed');
-  assert.equal(await page.locator('.fr-panel button.fr-group--mod', { hasText: 'Career' }).getAttribute('aria-expanded'), 'false');
-  assert.equal(await page.locator('.fr-panel a[data-section="jobs"]').count(), 0);
-  assert.ok(await page.locator('.fr-panel a[data-section="schools"]').count() === 1, 'other groups stay open');
+  assert.equal(await career.getAttribute('aria-expanded'), 'false');
+  assert.ok(await career.isVisible(), 'the icons-only panel keeps each group as its icon');
+  assert.equal(await page.locator('.fr-panel a[data-section="schools"]').count(), 0, 'other groups stay folded');
   const panel = await page.locator('.fr-panel').boundingBox();
   assert.equal(Math.round(panel?.width ?? 0), 64);
+  // Opening a module in a folded group opens it, so the panel shows where you are.
+  await page.goto(served.origin + '/schools', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-panel .fr-modgroup:not(.fr-recent) a[data-section="schools"]');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -1098,7 +1123,7 @@ test('Modules: every module by group, each with its About page; What changed sta
 test('on a phone: a header, the bottom bar, and More with the panel\'s tabs; nothing scrolls sideways', { skip }, async () => {
   const { page, context, errors } = await open('/home', { width: 390, height: 844 });
   assert.equal(await page.locator('.fr-panel').isVisible(), false);
-  assert.deepEqual(await entries(page, '.fr-tabbar a'), ['Today', 'Search', 'What changed', 'Modules', 'More']);
+  assert.deepEqual(await entries(page, '.fr-tabbar a'), ['Today', 'Inbox', 'Tasks', 'What changed', 'More']);
   await page.locator('.fr-tabbar a', { hasText: 'More' }).click();
   assert.equal(new URL(page.url()).pathname, '/more');
   assert.equal(await page.locator('.fr-more button.fr-group--mod').count(), 19);
@@ -1106,9 +1131,13 @@ test('on a phone: a header, the bottom bar, and More with the panel\'s tabs; not
   assert.equal(await page.locator('.fr-header__title').textContent(), 'Podcasts');
   // Podcasts lives under More: More is lit, as the place you're in, not as this page.
   assert.equal(await page.locator('.fr-tabbar a[aria-current="true"]').textContent(), 'More');
-  // Modules lights Modules (design round 1, C4).
+  // Modules is at the top of More's list and in Settings now (layout pass, December 20): More stays lit.
   await page.evaluate(() => { history.pushState(null, '', '/modules/recalls'); dispatchEvent(new PopStateEvent('popstate')); });
-  assert.equal(await page.locator('.fr-tabbar a[aria-current]').textContent(), 'Modules');
+  assert.equal(await page.locator('.fr-tabbar a[aria-current]').textContent(), 'More');
+  // The header's search opens Find anything.
+  await page.locator('.fr-header button[aria-label="Find anything"]').click();
+  await page.locator('dialog.fr-go[open]').waitFor();
+  await page.keyboard.press('Escape');
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(width <= 390, `the page is ${width} pixels wide`);
   assert.deepEqual(errors, []);
@@ -2144,7 +2173,7 @@ test('Today\'s picks: the newest unread from each source, the sources you open m
   await context.close();
 });
 
-test('Go anywhere: Ctrl+K finds a source, a category, a setting and something to do by a few letters; arrows and Enter; Search for anything else; Go to on a phone', { skip, timeout: 90_000 }, async () => {
+test('Go anywhere: Ctrl+K finds a module by any name, a tab, a group, a source, a category, a setting and something to do; arrows and Enter; Search for anything else; Find anything on a phone', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
@@ -2155,15 +2184,33 @@ test('Go anywhere: Ctrl+K finds a source, a category, a setting and something to
     if (typed) await page.keyboard.type(typed);
   };
   const options = () => page.locator('.fr-go__item .fr-go__name').allInnerTexts();
-  // Opened with nothing typed: the screens first.
+  // Opened with nothing typed: the spine's screens first.
   await go('');
-  assert.deepEqual((await options()).slice(0, 3), ['Today', 'Search', 'Saved']);
+  assert.deepEqual((await options()).slice(0, 3), ['Today', 'What changed', 'Search']);
   assert.equal(await page.locator('.fr-go__item[aria-selected="true"] .fr-go__name').innerText(), 'Today');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await page.waitForSelector('dialog.fr-go[open]', { state: 'detached' }).catch(() => {});
-  assert.equal(new URL(page.url()).pathname, '/saved');
+  assert.equal(new URL(page.url()).pathname, '/search');
+  // A module by another name for it (layout pass, December 20): budget finds Banking, in Finances.
+  await go('budget');
+  assert.match((await options())[0], /^Banking\nFinances$/);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => location.pathname === '/budget');
+  // A module's tab, by its name.
+  await go('transactions');
+  assert.ok((await options()).some((o) => /^Transactions\nBanking$/.test(o)), (await options()).join(' | '));
+  await page.keyboard.press('Escape');
+  // A group, which opens Modules at it.
+  await go('finances');
+  assert.match((await options())[0], /^Finances\nGroup · \d+ modules$/);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => location.pathname === '/modules');
+  // Before anything's typed, the module opened last comes first.
+  await go('');
+  assert.equal((await options())[0], 'Banking\nFinances');
+  await page.keyboard.press('Escape');
   // One Escape closes it, even with words typed (a search field's own Escape only emptied them).
   await go('deep');
   await page.keyboard.press('Escape');
@@ -2215,10 +2262,10 @@ test('Go anywhere: Ctrl+K finds a source, a category, a setting and something to
 test('the keys: a number and g then a letter go to sections, ? opens help for the screen, a opens Add', { skip }, async () => {
   const { page, context, errors } = await open('/following');
   await page.locator('body').click();
-  await page.keyboard.press('4');
+  await page.keyboard.press('3');
   await page.waitForFunction(() => location.pathname === '/follow');
-  await page.keyboard.press('5');
-  await page.waitForFunction(() => location.pathname === '/feeds'); // Inbox, Core's first module
+  await page.keyboard.press('4');
+  await page.waitForFunction(() => location.pathname === '/feeds'); // Inbox, Core's first module (Search is / and g s)
   await page.keyboard.press('g');
   await page.keyboard.press('l');
   await page.waitForFunction(() => location.pathname === '/journal');
@@ -6678,11 +6725,11 @@ test('Switching a module off (December 16): from its menu in the panel, Feeds go
   await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
   await page.waitForSelector('.fr-panel a[data-section="events"]');
   assert.equal(await events.isChecked(), true);
-  // Tasks off: the phone's bottom bar is the spine's, so it stays as it is.
+  // Tasks off: it leaves the phone's bottom bar (layout pass, December 20: Tasks is in the bar), the spine stays.
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Tasks"))').getByRole('switch').uncheck();
   await page.setViewportSize({ width: 400, height: 800 });
   await page.waitForSelector('.fr-tabbar');
-  assert.deepEqual(await page.locator('.fr-tabbar a span:not(.fr-count)').allInnerTexts(), ['Today', 'Search', 'What changed', 'Modules', 'More']);
+  assert.deepEqual(await page.locator('.fr-tabbar a > span:not(.fr-count)').allInnerTexts(), ['Today', 'Inbox', 'What changed', 'More']);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -9595,6 +9642,10 @@ test('Search: as you type, grouped by section with words marked, your things as 
   const task = store.addTask({ title: 'Buy a nebula filter', now: NOW });
   await lib('change', [...seed.changes, ...show.changes, ep.change, old.change, ...task.changes, ...store.favorite(seed.keys.a1, NOW)]);
   await lib('change', [{ o: 'set', t: 'Posts', k: ep.key, v: { 'PostBodies.Transcript': '0|Ana|Welcome back\n12.4|Ana|tonight the ring nebula is high in the south' } }]);
+  // Things you could follow look up a YouTube channel by name 0.9 s after typing stops; the relay answers a name with
+  // no channel 404, which the browser logs. Whether a lookup starts before a step moves on is timing (found
+  // December 20), and isn't what this test is about: here no name is a channel, answered quietly.
+  await page.route('**/api/svc/youtube/channel?*', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
   // The / key goes to Search, its box ready.
   await page.keyboard.press('/');
   await page.waitForSelector('.fr-bigsearch input:focus');
@@ -13730,7 +13781,10 @@ test('Demo mode (December 20): every tab of every module has sample rows, nothin
   assert.match(String(await banner.textContent()), /Demo mode.*made-up sample data/);
   assert.ok(/** @type {any[]} */ (await lib('spec.crafts.projects')).length > 0);
   assert.equal(new URL(page.url()).pathname, '/home');
-  // Every screen in the panel, every one of its tabs: rows, never an empty state.
+  // Every screen in the panel, every one of its tabs: rows, never an empty state. The demo library has its own
+  // settings, so its groups start folded (layout pass, December 20): open them all.
+  await page.evaluate((groups) => /** @type {any} */ (window).seymour.setPref('panel.folds', Object.fromEntries(groups.map((g) => [`group:${g}`, false]))), [...MOD_GROUPS]);
+  await page.waitForSelector('.fr-panel a[data-section="digitallife"]');
   const ids = await page.locator('.fr-panel a[data-section]').evaluateAll((as) => [...new Set(as.map((a) => String(a.getAttribute('data-section'))))]);
   assert.ok(ids.length > 100, `screens in the panel: ${ids.length}`);
   /** @type {string[]} */ const empty = [];

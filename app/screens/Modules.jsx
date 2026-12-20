@@ -15,6 +15,7 @@ import { SWITCHABLE } from '../sections.js';
 import { isOn, switchModule } from '../sections-on.js';
 import { GROUPS, MODULES, MODULE, TOP, isBuilt, sectionsOf } from '../modules/registry.js';
 import { useWords } from '../words.js';
+import { GROUP_ICON } from '../modules/group-looks.js';
 import { lockRecord, lockSet } from '../lock.js';
 import '../modules.css';
 
@@ -110,11 +111,17 @@ export function ModulesScreen() {
         </label>
       </div>
       <LockNote />
+      {/* Jump to a group (layout pass, December 20): nineteen groups make a long page on a phone. */}
+      {groups.length > 1 && (
+        <ul class="fr-modules__jump" aria-label={t('frame.mod.jump')}>
+          {groups.map(({ g }) => <li key={g} class={`fr-g-${g}`}><a href={`#modgroup-${g}`} onClick={(e) => { e.preventDefault(); const h = document.getElementById(`modgroup-${g}`); h?.scrollIntoView({ block: 'start' }); h?.focus({ preventScroll: true }); }}><Icon name={GROUP_ICON[g]} />{t(`frame.group.${g}`)}</a></li>)}
+        </ul>
+      )}
       {!groups.length && <p class="fr-hint">{f ? t('frame.mod.noMatch', { q: q.trim() }) : t(show === 'off' ? 'frame.mod.noneOff' : 'frame.mod.noneOn')}</p>}
       <div class="fr-modules__groups">
         {groups.map(({ g, list }) => (
           <section key={g} class={`fr-setcard fr-modgroupcard fr-g-${g}`} aria-labelledby={`modgroup-${g}`}>
-            <h2 class="fr-setcard__title" id={`modgroup-${g}`}><span class="fr-modgroupcard__dot" aria-hidden="true" />{t(`frame.group.${g}`)}</h2>
+            <h2 class="fr-setcard__title" id={`modgroup-${g}`} tabIndex={-1}><span class="fr-modgroupcard__icon" aria-hidden="true"><Icon name={GROUP_ICON[g]} /></span>{t(`frame.group.${g}`)}</h2>
             <p class="fr-modgroupcard__blurb">{t(`frame.mod.group.${g}`)}</p>
             <ul class="fr-mods">{list.map((m) => <ModRow key={m.id} m={m} />)}</ul>
           </section>
