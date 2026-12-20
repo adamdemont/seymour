@@ -7,9 +7,10 @@
 
 import * as store from '../../db/v2/store.js';
 import { addBill } from '../../db/v2/store-bills.js';
-import { addVehicle } from '../../db/v2/store-vehicles.js';
+import { addVehicle, logService, logFuel } from '../../db/v2/store-vehicles.js';
+import { addEducation } from '../../db/v2/store-career.js';
 import { addBelonging } from '../../db/v2/store-recalls.js';
-import { addPlace, addWatch, addProduct, addDocument, addList, addInterest, addJobApplication } from '../../db/v2/store-more.js';
+import { addPlace, addWatch, addProduct, addDocument, addList, addInterest, addJobApplication, addJobBoard, addJobSearch } from '../../db/v2/store-more.js';
 import { addContact } from '../../db/v2/store-contacts.js';
 import { addShow, addMovie } from '../../db/v2/store-watch.js';
 
@@ -68,9 +69,10 @@ const EVENTS = [
 
 /**
  * The core demo rows, as changes. @param {number} now @param {string} today YYYY-MM-DD
+ * @param {{ episodes?: string[] }} [kept] gets the podcast episodes' keys (Downloads shows two as downloaded)
  * @returns {Promise<import('@db/v2/store.js').Change[]>}
  */
-export async function coreChanges(now, today) {
+export async function coreChanges(now, today, kept = {}) {
   /** @type {import('@db/v2/store.js').Change[]} */ const out = [];
   const cats = /** @type {Record<string, string>} */ ({});
   for (const [i, name] of ['Local news', 'Science and tech', 'Screens', 'Listening'].entries()) {
@@ -92,7 +94,7 @@ export async function coreChanges(now, today) {
   out.push(...store.markRead(articleKeys.slice(-4), now - HOUR), ...store.favorite(articleKeys[0], now - 2 * HOUR), ...store.tagItem(articleKeys[0], tag.key, true, now));
   for (const s of SHOWS) {
     const src = await source('Podcasts', 'Show', s.name, s.site, cats.Listening); out.push(...src.changes);
-    for (const [ago, title, minutes] of s.items) await item(src, 'Podcasts', cats.Listening, { title, url: `${s.site}ep/${n + 1}`, publishedAt: now - Number(ago) * HOUR, summary: `<p>${title}.</p>`, details: { AudioURL: `${s.site}audio/${n + 1}.mp3`, AudioType: 'audio/mpeg', DurationSeconds: Number(minutes) * 60 } });
+    for (const [ago, title, minutes] of s.items) (kept.episodes ??= []).push(await item(src, 'Podcasts', cats.Listening, { title, url: `${s.site}ep/${n + 1}`, publishedAt: now - Number(ago) * HOUR, summary: `<p>${title}.</p>`, details: { AudioURL: `${s.site}audio/${n + 1}.mp3`, AudioType: 'audio/mpeg', DurationSeconds: Number(minutes) * 60 } }));
   }
   for (const s of VIDEOS) {
     const src = await source('Videos', 'Channel', s.name, s.site, cats.Screens); out.push(...src.changes);
@@ -146,7 +148,28 @@ export async function coreChanges(now, today) {
   out.push(...addDocument({ category: 'License or Permit', type: "Driver's License", name: 'Ohio driver\'s license', number: '2001', expires: iso(now + 25 * DAY), leadDays: 45, now }).changes);
   out.push(...addBill({ payee: 'Hawkins Power and Light', type: 'Bill', amount: 84.12, variable: true, frequency: 'Monthly', due: iso(now + 6 * DAY), autopay: true }, now).changes);
   out.push(...addBill({ payee: 'Paramount+ (for the 1959 series)', type: 'Subscription', amount: 7.99, frequency: 'Monthly', due: iso(now + 12 * DAY) }, now).changes);
-  out.push(...addVehicle({ year: 1958, make: { name: 'Plymouth', exists: false }, model: { name: 'Fury', exists: false }, nickname: 'Christine', color: 'Red and white', mileage: 41958 }, now, today).changes);
+  const car = addVehicle({ year: 1958, make: { name: 'Plymouth', exists: false }, model: { name: 'Fury', exists: false }, nickname: 'Christine', color: 'Red and white', mileage: 41958 }, now, today);
+  out.push(...car.changes);
+  // Its service and fill-ups (Vehicles, Service and Fuel).
+  for (const [ago, type, about, cost, miles] of /** @type {[number, string, string, number, number][]} */ ([
+    [12, 'Oil Change', 'She ran rough until the oil was changed. Then she ran a little too well.', 49.95, 41800], [140, 'Tire Rotation', 'Darnell\'s Garage. Paid in cash.', 35, 39200], [300, 'Brakes', 'New pads. The old ones looked chewed.', 289.5, 36100],
+  ])) out.push(...logService({ vehicleKey: car.key, date: iso(now - ago * DAY), odometer: miles, type, description: about, cost }, now - ago * DAY).changes);
+  for (const [ago, gallons, total, miles] of [[3, 14.2, 46.73, 41950], [10, 13.8, 44.02, 41610], [18, 15.1, 49.83, 41290]]) {
+    out.push(...logFuel({ vehicleKey: car.key, at: now - ago * DAY, odometer: miles, gallons, total }, now - ago * DAY).changes);
+  }
+  // Records (Documents), a mood a day for the last two weeks (Journal, Mood), a school whose own site has events (Schools).
+  out.push(...addDocument({ category: 'Record', type: 'Vehicle Title', name: 'Title for Christine (1958 Plymouth Fury)', number: '1958', issued: '1978-04-01', keptAt: 'Fireproof box, garage shelf', now }).changes);
+  out.push(...addDocument({ category: 'Record', type: 'Birth Certificate', name: 'Birth certificate', number: '0451', issued: '1985-10-26', keptAt: 'Safe deposit box, Peaksville Savings', now }).changes);
+  for (let d = 1; d <= 14; d++) out.push(...store.checkIn(iso(now - d * DAY), { mood: 1 + ((d * 3 + 1) % 5), energy: 1 + ((d * 2 + 2) % 5) }, false, now - d * DAY));
+  out.push(...addEducation({ school: { name: 'Miskatonic University', exists: false, website: 'https://miskatonic.example.com/' }, credential: 'Bachelor\'s', start: '2019-09', expected: iso(now + 160 * DAY), about: 'Folklore and comparative literature. Library card renewed every term.' }, now).changes);
+  const campus = await source('Events', 'Calendar', 'Miskatonic University Events', 'https://miskatonic.example.com/', null); out.push(...campus.changes);
+  for (const [days, title, place] of /** @type {[number, string, string][]} */ ([[3, 'Library open house: the restricted stacks (guided only)', 'Orne Library'], [9, 'Guest lecture: what the Antarctic expedition found', 'Hall of Sciences'], [16, 'Arkham film night: From Beyond', 'Student union']])) {
+    const start = new Date(now + days * DAY); start.setHours(18, 30, 0, 0);
+    await item(campus, 'Events', null, { title, url: `https://miskatonic.example.com/events/${n + 1}`, publishedAt: now - 4 * DAY, details: { StartsAt: start.getTime(), EndsAt: start.getTime() + 90 * 60_000, Place: place } });
+  }
+  // A company followed for its openings (their jobs are made up on this device, app/job-boards.js), and a saved search.
+  out.push(...addJobBoard({ company: 'Massive Dynamic', ats: 'greenhouse', org: 'massivedynamic', now }).changes);
+  out.push(...addJobSearch({ name: 'Systems administrator, Columbus', query: { q: 'systems administrator', where: 'Columbus', remote: false, board: null }, seen: [], now }).changes);
   out.push(...addBelonging({ name: 'Stand mixer (it\'s a cookbook!)', category: 'Appliances', purchased: iso(now - 300 * DAY), warranty: iso(now + 65 * DAY) }, now).changes);
   out.push(...addProduct({ url: 'https://shop.example.com/talky-tina-replica', title: 'Talky Tina replica doll', store: 'Peaksville General Store', price: 59.59, target: 45, inStock: true, now }).changes);
   out.push(...addInterest({ name: 'The Twilight Zone', keywords: ['twilight zone', 'rod serling', 'fifth dimension'], now }).changes);

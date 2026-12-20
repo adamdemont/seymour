@@ -32,8 +32,12 @@ export async function fillDemo({ force = false } = {}) {
       const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       // The core rows; if one can't be made, the modules still fill (and the browser test says what failed).
       try {
-        const changes = await coreChanges(now, today);
+        /** @type {{ episodes?: string[] }} */ const kept = {};
+        const changes = await coreChanges(now, today, kept);
         for (let i = 0; i < changes.length; i += 200) await library.change(changes.slice(i, i + 200));
+        // Two episodes shown as downloaded (Podcasts, Downloads): rows only, nothing fetched; playing one streams its address as usual.
+        const sizes = [38_412_288, 27_262_976];
+        await library.offline((kept.episodes ?? []).slice(0, 2).map((item, i) => ({ o: 'put', item, kind: 'Audio', v: { Reason: 'You', Status: 'Done', ContentType: 'audio/mpeg', Bytes: sizes[i], TotalBytes: sizes[i], CompletedAt: now - (i + 1) * 3_600_000 } })));
       } catch (e) { coreError = String(/** @type {any} */ (e)?.message ?? e); console.warn('Demo mode, core rows:', coreError); }
       await setPref('setup.done', true);
       await setPref('sections.on', [...new Set([...(pref('sections.on') ?? []), ...OPT_IN])]);

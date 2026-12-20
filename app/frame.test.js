@@ -13690,6 +13690,8 @@ test('Demo mode (December 20): every tab of every module has sample rows, nothin
     await page.goto(`${served.origin}/${id}`, { waitUntil: 'domcontentloaded' });
     await page.locator('.fr-screen h1').first().waitFor({ timeout: 20_000 }).catch(() => {});
     await page.waitForTimeout(400);
+    // A module's tabs can come a moment after its heading: wait for them (a screen without tabs has none to wait for).
+    await page.locator('.fr-modtabs a').first().waitFor({ timeout: 3000 }).catch(() => {});
     const tabs = await page.locator('.fr-modtabs a').evaluateAll((as) => as.map((a) => /** @type {HTMLAnchorElement} */ (a).pathname));
     for (const path of tabs.length ? tabs.filter((x) => x.startsWith(`/${id}`)) : [`/${id}`]) {
       if (path !== `/${id}` || tabs.length) { await page.goto(`${served.origin}${path}`, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(400); }
