@@ -10,7 +10,9 @@
 
 const pick = (/** @type {readonly any[]} */ xs, /** @type {number} */ i) => xs[((i % xs.length) + xs.length) % xs.length];
 
-export const PEOPLE = ['Alex Morgan', 'Sam Rivera', 'Jordan Patel', 'Casey Nguyen', 'Riley Brooks', 'Taylor Kim', 'Morgan Diaz', 'Jamie Okafor', 'Avery Chen', 'Drew Santos'];
+// A person a row names when its hand-picked row doesn't (a gift's recipient): household-name characters,
+// as Adam asked (December 20), each from a franchise the hand-picked rows don't use.
+export const PEOPLE = ['Kevin Arnold', 'Daria Morgendorffer', 'Steve Urkel', 'Murphy Brown', 'Valerie Frizzle', 'Carmen Sandiego', 'Doug Funnie', 'Lizzie McGuire', 'Laverne DeFazio', 'Mork'];
 export const ORGS = ['Riverside Credit Union', 'Main Street Clinic', 'Northgate Services', 'Lakeview Supply Co.', 'Hillcrest Partners', 'Summit Insurance Group', 'Oak Park Library'];
 export const PLACES = ['Columbus, OH', 'Dayton, OH', 'Cleveland, OH', 'Cincinnati, OH', 'Toledo, OH'];
 const THINGS = ['Spare charger', 'Storage bin', 'Desk lamp', 'Toolbox', 'Travel mug'];
