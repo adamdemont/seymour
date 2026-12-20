@@ -4,6 +4,24 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Easier to find your way (December 20, 2026)
+
+- **Find anything** (top of the panel, the search button on a phone, or Ctrl+K): type a few
+  letters of any module, any of its tabs, a group, a setting or a source. It knows other
+  names too: budget finds Banking, doctor finds Medical, car finds Vehicles. Before you type,
+  it offers the modules you opened last. Anything else searches your library.
+- **A shorter panel**: groups start folded, except Core and the group you're in, so you see
+  nineteen groups instead of every module. Each group has its own icon and color. The
+  modules you opened lately sit under Today.
+- **A phone bar for every day**: Today, Inbox, Tasks, What changed and More. Modules and
+  Settings are in More.
+- **Clearer names**: Care is Medical, Mental is Mental health, Business's Products is
+  Inventory (so it isn't confused with Shopping), and Local's Rules and History are Local
+  rules and Local history.
+- **Modules** reads left to right, with a row of group links at the top to jump to one.
+- Recently opened modules are kept on this device only, never synced, and not kept while
+  history is paused. Settings, Privacy clears them.
+
 ## Files you keep, and more tools that need no sign-up (December 20, 2026)
 
 - **Keep files in Seymour** (Core, Files, Scan or add files): photograph pages with your

@@ -115,6 +115,7 @@ const FILES = {
     feedback: () => import('./catalog/en-feedback.js'),
     guide: () => import('./catalog/en-guide.js'),
     modules: () => import('./catalog/en-modules.js'),
+    go: () => import('./catalog/en-go.js'),
   },
 };
 

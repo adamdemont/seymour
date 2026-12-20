@@ -1,0 +1,44 @@
+/* Layout pass (December 20): the panel's groups read as places you go (icon in the group's color,
+   plain-case name, a full-height row), Find anything at the top, Opened lately, group icons on the
+   Modules screen and in Go anywhere, and Modules in rows that read left to right. */
+
+/* Find anything: looks like a search box, opens Go anywhere. */
+.fr-find { border: 1px solid var(--rule) !important; background: var(--surface) !important; color: var(--muted); margin: 2px 0 6px; }
+.fr-find:hover { border-color: var(--muted) !important; color: var(--ink); }
+.fr-find__key { font: inherit; font-size: 0.72rem; color: var(--muted); border: 1px solid var(--rule); border-radius: var(--radius-sm); padding: 1px 6px; flex: none; }
+.fr--collapsed .fr-panel .fr-find { border-color: transparent !important; background: none !important; }
+.fr--collapsed .fr-panel .fr-find__key { display: none; }
+
+/* A group heading is a row like an entry: icon, name, count when folded, twisty. */
+.fr-panel .fr-group--mod, .fr-more .fr-group--mod { min-height: 36px; padding: 7px 10px; gap: 10px; font-size: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); border-radius: var(--radius-lg); }
+.fr-group--mod::before { content: none; }
+.fr-group__icon { display: inline-flex; color: var(--g); flex: none; }
+.fr-group__icon .fr-icon { width: 20px; height: 20px; }
+.fr-group--mod[aria-expanded="true"] { color: var(--ink); }
+.fr-group--mod .fr-group__n { font-size: 0.78rem; color: var(--muted); }
+/* Its modules sit under it, indented a step, with a line in the group's color. */
+.fr-modgroup:has(> .fr-group--mod[aria-expanded="true"]) > .fr-row { margin-left: 14px; border-left: 2px solid color-mix(in srgb, var(--g) 45%, transparent); padding-left: 2px; }
+.fr-modgroup { margin-top: 2px; }
+/* The icons-only panel keeps each group as its icon, so every module stays one click or two away. */
+.fr--collapsed .fr-panel .fr-group--mod { display: flex; justify-content: center; padding: 7px 0; }
+.fr--collapsed .fr-panel .fr-modgroup > .fr-row { margin-left: 0; border-left: 0; padding-left: 0; }
+
+/* Opened lately: a quiet label over up to four modules. */
+.fr-group--label { cursor: default; margin: 6px 0 0; }
+.fr-group--label:hover { background: none; }
+.fr-recent > .fr-row .fr-entry > .fr-icon { color: var(--g, var(--muted)); }
+
+/* Go anywhere: each module, tab and group with its icon in its group's color. */
+.fr-go__icon { display: inline-flex; flex: none; color: var(--g, var(--muted)); }
+.fr-go__icon .fr-icon { width: 18px; height: 18px; }
+.fr-go__item .fr-go__name { flex: 1; min-width: 0; }
+
+/* Modules: groups in rows, read left to right like the panel (columns read down, then across). */
+.fr-modules__groups { columns: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px; align-items: start; }
+.fr-modgroupcard { margin: 0; }
+.fr-modgroupcard__icon { display: inline-flex; color: var(--g); }
+.fr-modgroupcard__icon .fr-icon { width: 22px; height: 22px; }
+.fr-modules__jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.fr-modules__jump a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--rule); border-radius: var(--radius-md); color: var(--ink); text-decoration: none; font-size: 0.85rem; min-height: 32px; }
+.fr-modules__jump a:hover { border-color: var(--g); }
+.fr-modules__jump .fr-icon { width: 16px; height: 16px; color: var(--g); }

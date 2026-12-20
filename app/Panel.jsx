@@ -1,11 +1,12 @@
-// The navigation panel, as in the prototype Adam approved (December 16): Today, What changed,
-// Search, Follow anything, then the fourteen groups with every module that's on, A to Z, with
-// gray counts; Modules and Settings; the status line at its foot. On a phone the same list
+// The navigation panel, as in the prototype Adam approved (December 16), made easier to scan
+// (layout pass, December 20): Find anything (Ctrl+K), Today, What changed, Follow anything, the
+// modules you opened lately, then the groups, each with its icon and color, folded except Core and
+// the one you're in, with every module that's on and gray counts; Modules and Settings; the status line at its foot. On a phone the same list
 // fills the More screen (MoreScreen). Categories and sources live in Feeds (TaxonomyTab and
 // SourcesTab are its Sources tab's lists).
 
 import { Fragment } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
 import { TimerPill } from './TaskTimer.jsx';
@@ -22,7 +23,12 @@ import { addOpen } from './add-open.js';
 import { helpOpen } from './Help.jsx';
 import { route, href } from './router.js';
 import { SECTIONS, CONTENT } from './sections.js';
-import { GROUPS, TOP, sectionsOf } from './modules/registry.js';
+import { GROUPS, TOP, MODULES, sectionsOf, topOfSection } from './modules/registry.js';
+import { GROUP_ICON } from './modules/group-looks.js';
+import { sectionOfScreen } from './sections.js';
+import { recent } from './recent.js';
+import { goOpen } from './go.js';
+import { isOn } from './sections-on.js';
 import { useChangedCount } from './changed.js';
 import { myContent, myFixed } from './sections-on.js';
 import { menuOf } from './panel-menu.js';
@@ -165,6 +171,7 @@ function GroupHead({ id, open, n }) {
   return (
     <button type="button" class={`fr-group fr-group--mod fr-g-${id}`} aria-expanded={open} onClick={() => setFold(`group:${id}`, open)}
       title={pref('panel.collapsed') ? name : undefined}>
+      <span class="fr-group__icon"><Icon name={GROUP_ICON[/** @type {import('./modules/registry.js').Group} */ (id)] ?? 'modules'} /></span>
       <span class="fr-entry__name">{name}</span>
       {!open && n > 0 && pref('panel.showCounts') ? <span class="fr-group__n">{num(n)}</span> : null}
       <span class={`fr-twisty ${open ? 'is-open' : ''}`} aria-hidden="true"><Icon name="chev" /></span>
@@ -204,9 +211,55 @@ function ModuleEntry({ m, counts }) {
 /** The panel's entries in its order (open groups only), for the 1 to 9 keys. */
 export function panelOrder() {
   const on = new Set([...myContent(), ...myFixed()]);
-  const mods = GROUPS.flatMap((g) => (folded(`group:${g}`, false) ? [] : TOP.filter((m) => m.group === g && m.section && on.has(m.section))
+  const mods = GROUPS.flatMap((g) => (!groupOpen(g) ? [] : TOP.filter((m) => m.group === g && m.section && on.has(m.section))
     .map((m) => /** @type {string} */ (m.section))));
-  return ['home', 'changed', 'search', 'follow', ...mods, 'modules', 'settings'];
+  return ['home', 'changed', 'follow', ...mods, 'modules', 'settings'];
+}
+
+/** The group of the screen showing, if it's a module's. */
+function groupHere() {
+  const r = route.value;
+  const s = sectionOfScreen(r.screen, r.params) ?? r.path.split('/')[1] ?? '';
+  return s ? topOfSection(s)?.group ?? null : null;
+}
+
+/**
+ * Whether a group shows its modules (layout pass, December 20): Core and the group you're in are
+ * open; the rest start folded, so the panel is nineteen headings you can scan rather than 115
+ * modules (Hick's law); one you open stays open until you fold it.
+ * @param {string} g
+ */
+function groupOpen(g) {
+  return !folded(`group:${g}`, g !== 'core' && g !== groupHere());
+}
+
+/** The modules you opened last, under Today (layout pass, December 20): back to one in one click. @param {{ counts: Record<string, number> }} props */
+function RecentEntries({ counts }) {
+  // Not the one you're in (it's lit in its group), nor Core's (always in view).
+  const r = route.value;
+  const here = sectionOfScreen(r.screen, r.params) ?? r.path.split('/')[1] ?? '';
+  const mods = recent.value.filter((s) => s !== here).map((s) => MODULES.find((m) => m.section === s)).filter((m) => m && !m.partOf && m.group !== 'core' && isOn(/** @type {string} */ (m.section))).slice(0, 4);
+  if (!mods.length) return null;
+  return (
+    <div class="fr-modgroup fr-recent" role="group" aria-label={t('frame.go.group.recent')}>
+      <p class="fr-group fr-group--label" aria-hidden="true"><span class="fr-entry__name">{t('frame.go.group.recent')}</span></p>
+      {mods.map((m) => <ModuleEntry key={`r-${m?.id}`} m={/** @type {any} */ (m)} counts={counts} />)}
+    </div>
+  );
+}
+
+/** Find anything (Go anywhere, Ctrl+K): at the top of the panel, where people look for search. */
+function FindButton() {
+  const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+  return (
+    <div class="fr-row">
+      <button type="button" class="fr-entry fr-find" onClick={() => { goOpen.value = true; }} aria-keyshortcuts="Control+K Meta+K" title={pref('panel.collapsed') ? t('frame.go.find') : undefined}>
+        <Icon name="search" />
+        <span class="fr-entry__name">{t('frame.go.find')}</span>
+        <kbd class="fr-find__key" aria-hidden="true">{mac ? '⌘K' : 'Ctrl K'}</kbd>
+      </button>
+    </div>
+  );
 }
 
 /**
@@ -222,17 +275,21 @@ function SectionsTab() {
   /** @type {Record<string, number>} */ const counts = Object.fromEntries(countRows.map((r) => [r.section, r.count]));
   const changed = useChangedCount();
   const on = new Set([...myContent(), ...myFixed()]);
+  // Going into a module whose group you folded opens the group, so the panel shows where you are.
+  const here = groupHere();
+  useEffect(() => { if (here && pref('panel.folds')?.[`group:${here}`] === true) setFold(`group:${here}`, false); }, [here]);
   return (
     <div class="fr-list">
+      <FindButton />
       <SectionEntry id="home" counts={counts} />
       <SpineEntry id="changed" n={changed} />
-      <SectionEntry id="search" counts={counts} />
       <SpineEntry id="follow" />
+      <RecentEntries counts={counts} />
       {GROUPS.map((g) => {
         // In the registry's order: each group's modules as Adam ordered them (Round 3), not A to Z.
         const mods = TOP.filter((m) => m.group === g && m.section && on.has(m.section)).map((m) => ({ m }));
         if (!mods.length) return null;
-        const open = !folded(`group:${g}`, false);
+        const open = groupOpen(g);
         const n = mods.reduce((a, { m }) => a + countOf(m, counts), 0);
         return (
           <div key={g} class={`fr-modgroup fr-g-${g}`} role="group" aria-label={t(`frame.group.${g}`)}>

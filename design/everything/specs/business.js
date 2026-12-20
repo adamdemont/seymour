@@ -64,7 +64,7 @@ SEY.group({
       links: [{ to: 'finances.income', how: 'Business income in the household picture.' }, { to: 'finances.taxes', how: 'Schedule C and quarterly payments.' }, { to: 'finances.banking', how: 'Deposits and business account.' }],
       premium: ['Invoice reminders sent by email on your behalf (Premium, costs per email).'], income: [] },
     // ---------------------------------------------------------------------------------- Inventory
-    { id: 'inventory', name: 'Products', icon: 'boxes', pitch: 'For makers and resellers: products, cost and stock, where each is listed, what sold, and true profit after fees and shipping.',
+    { id: 'inventory', name: 'Inventory', icon: 'boxes', pitch: 'For makers and resellers: products, cost and stock, where each is listed, what sold, and true profit after fees and shipping.',
       tabs: [
         { id: 'items', name: 'Products', table: 'InventoryItems', from: 'commons', view: 'cards', about: 'What you make or resell, with cost, stock and reorder point.',
           cols: [['SKU', 'text', 'SKU', '', 'req list'], ['Name', 'text', 'Product', '', 'req list'], ['UnitCost', 'money', 'Cost each', 'Materials or what you paid.', 'list'], ['ReorderPoint', 'num', 'Reorder at', '', 'list'], ['IsActive', 'bool', 'Active', '', 'list']],

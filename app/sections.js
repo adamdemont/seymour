@@ -102,8 +102,13 @@ export const SECTIONS = [
 export const BY_ID = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
 export const FIXED = SECTIONS.filter((s) => !s.content && s.id !== 'settings').map((s) => s.id);
 export const CONTENT = SECTIONS.filter((s) => s.content).map((s) => s.id);
-/** The phone's bottom bar: Today, Search, What changed and Modules, then More (design round 1, C4; December 15). */
-export const TAB_BAR = ['home', 'search', 'changed', 'modules'];
+/**
+ * The phone's bottom bar, then More (layout pass, December 20): the places used every day (Today,
+ * Inbox, Tasks, What changed) a thumb away. Search is the header's Find anything; Modules (switching
+ * modules on and off, used rarely) is at the top of More and in Settings. Was Today, Search, What
+ * changed and Modules (design round 1, C4; December 15).
+ */
+export const TAB_BAR = ['home', 'feeds', 'tasks', 'changed'];
 
 /** The content sections in your order: any you dragged, then the rest in the default order. */
 export function contentOrder(/** @type {unknown} */ saved) {

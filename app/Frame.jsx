@@ -38,6 +38,8 @@ import { locked } from './lock.js';
 import { ModuleGate, asksFor } from './ModuleLock.jsx';
 import { useChangedCount } from './changed.js';
 import { SPEC_MODULES } from './spec/index.js';
+import { noteVisit } from './recent.js';
+import { MODULES } from './modules/registry.js';
 
 // Each screen loads when it's first opened, so the first download stays small (R10 step 0).
 const FollowingScreen = lazyScreen(() => import('./screens/Following.jsx').then((m) => m.FollowingScreen));
@@ -318,7 +320,7 @@ function MoreScreen() {
   return (
     <div class="fr-screen fr-more">
       <h1 class="sy-visually-hidden" id="fr-title">{t('frame.screen.more')}</h1>
-      <button type="button" class="fr-btn fr-go-btn" onClick={() => { goOpen.value = true; }}><Icon name="search" />{t('frame.go.button')}</button>
+      <button type="button" class="fr-btn fr-go-btn" onClick={() => { goOpen.value = true; }}><Icon name="search" />{t('frame.go.find')}</button>
       <PanelTabs where="more" />
       <div class="fr-rule" role="presentation" />
       <StatusLine />
@@ -487,7 +489,14 @@ export function tabOf(path, tabs) {
   return tabs.find((id) => id === first) ?? null;
 }
 
-/** The phone's bottom bar: Today, Search, What changed, Modules and More (design round 1, C4). */
+/** A bar tab's count: a module's own and its views' (Inbox counts Articles, Forums and Social). @param {string} id @param {Record<string, number>} counts */
+function barCount(id, counts) {
+  const m = MODULES.find((x) => x.section === id && !x.partOf);
+  if (!m) return counts[id] ?? 0;
+  return [id, ...MODULES.filter((x) => x.partOf === m.id && x.section !== 'saved' && x.section !== 'projects').map((x) => x.section)].reduce((a, s) => a + (counts[/** @type {string} */ (s)] ?? 0), 0);
+}
+
+/** The phone's bottom bar: Today, Inbox, Tasks, What changed and More (layout pass, December 20; was Today, Search, What changed, Modules). */
 function TabBar() {
   const { now, todayEnd } = clock();
   const counts = Object.fromEntries(/** @type {any[]} */ (useQuery('panel.sectionCounts', { now, todayEnd }).result.value ?? []).map((r) => [r.section, r.count]));
@@ -501,7 +510,7 @@ function TabBar() {
         <a key={id} href={href(`/${id}`)} aria-current={here === id ? 'page' : under === id ? 'true' : undefined}>
           <Icon name={id} />
           <span>{t(`frame.section.${id}`)}</span>
-          <Count n={id === 'changed' ? changed : counts[id] ?? 0} what={t(`frame.count.${id}`)} />
+          <Count n={id === 'changed' ? changed : barCount(id, counts)} what={t(`frame.count.${id}`)} />
         </a>
       ))}
       <a href={href('/more')} aria-current={here === 'more' ? 'page' : !under ? 'true' : undefined}>
@@ -586,6 +595,9 @@ export function Frame() {
     main?.scrollTo(0, 0);
     const title = document.getElementById('fr-title');
     if (title && document.activeElement && !document.activeElement.closest('.fr-panel, .fr-tabbar, .fr-more')) title.focus({ preventScroll: true });
+    // The module you're in, for Opened lately (Go anywhere and the panel).
+    const s = sectionOfScreen(r.screen, r.params) ?? r.path.split('/')[1] ?? '';
+    if (MODULES.some((m) => m.section === s)) noteVisit(s);
   }, [r.path]);
   const collapsed = !!pref('panel.collapsed');
   return (
@@ -597,7 +609,8 @@ export function Frame() {
           <button type="button" class="fr-iconbtn" aria-label={t('frame.back')} onClick={() => history.back()}><Icon name="back" /></button>
         )}
         <p class="fr-header__title" aria-hidden="true">{r.screen === 'more' ? t('frame.brand') : name}</p>
-        {r.screen !== 'search' && <a class="fr-iconbtn" href={href('/search')} aria-label={t('frame.section.search')}><Icon name="search" /></a>}
+        {/* Find anything (Go anywhere): modules, tabs, settings, and a search of your library as its last line (layout pass, December 20). */}
+        {r.screen !== 'search' && <button type="button" class="fr-iconbtn" aria-label={t('frame.go.find')} onClick={() => { goOpen.value = true; }}><Icon name="search" /></button>}
         {/* On a section's screen, its own Add, which the screen's head leaves to this one on a phone (polish pass, November 23). */}
         <button type="button" class="fr-iconbtn" aria-label={t(r.screen === 'section' && r.params.section ? 'frame.add.title' : 'frame.add.anything')} onClick={() => { addOpen.value = r.screen === 'section' && r.params.section ? { section: r.params.section } : {}; }}><Icon name="plus" /></button>
         {/* Help with this screen, one tap away on every screen of a phone (Adam's review, December 3). */}
