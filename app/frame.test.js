@@ -4795,6 +4795,45 @@ test('Vehicles (December 15): off until turned on; a car with mileage and an oil
   assert.deepEqual(errors, []);
 });
 
+test('Vehicles and Utilities forms (December 20): makes and models come from NHTSA\'s list as you type, a model sets its kind; an electric account offers the power companies serving your home\'s area, sending only its place', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/vehicles');
+  await page.getByRole('button', { name: 'Add a vehicle' }).first().click();
+  const form = page.getByRole('dialog', { name: 'Add a vehicle' });
+  const options = (/** @type {string} */ id) => page.evaluate((id) => [...(document.getElementById(id)?.querySelectorAll('option') ?? [])].map((o) => [o.value, o.label]), id);
+  await form.getByLabel('Make').fill('hon');
+  await page.waitForFunction(() => [...(document.getElementById('fr-makes')?.querySelectorAll('option') ?? [])].some((o) => o.value === 'Honda'));
+  await form.getByLabel('Make').fill('Honda');
+  await page.waitForFunction(() => (document.getElementById('fr-models')?.querySelectorAll('option').length ?? 0) > 10);
+  const models = await options('fr-models');
+  assert.ok(models.some(([v]) => v === 'Civic'), models.slice(0, 20).join(' | '));
+  await form.getByRole('combobox', { name: /^Kind/ }).selectOption('Truck');
+  await form.getByLabel('Model').fill('Civic');
+  assert.equal(await form.getByRole('combobox', { name: /^Kind/ }).inputValue(), 'Car');
+
+  await page.goto(page.url().replace(/\/vehicles.*$/, '/utilities'));
+  /** @type {string[]} */ const asked = [];
+  await page.route('**/api/svc/places/about?**', (r) => {
+    asked.push(new URL(r.request().url()).searchParams.get('ref') ?? '');
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ref: 'postal:US-12345', zip: '12345', country: 'US', districts: [], holidays: [], electricUtilities: [{ eiaId: null, name: 'Sampleton Power & Light', ownership: 'Investor Owned', residentialRate: 0.1371, rateYear: 2024 }, { eiaId: null, name: 'Sample Rural Electric Co-op', ownership: 'Cooperative', residentialRate: 0.1189, rateYear: 2024 }] }) });
+  });
+  await page.waitForFunction(() => Boolean(/** @type {any} */ (window).seymour?.library));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'Homes', k: 'home:main', v: { Name: 'Main house', PlaceKey: 'postal:US-12345', PlaceName: 'Sampleton', CreatedAt: Date.now() } },
+  ]);
+  await page.locator('.fr-modtabs a', { hasText: /^Utilities/ }).first().click();
+  await page.getByRole('button', { name: 'Add a utility' }).first().click();
+  const add = page.getByRole('dialog', { name: 'Add a utility' });
+  const find = add.getByRole('button', { name: 'Find the power companies for my home' });
+  await add.getByRole('combobox', { name: /^Utility/ }).selectOption('Gas');
+  assert.equal(await find.count(), 0);
+  await add.getByRole('combobox', { name: /^Utility/ }).selectOption('Electric');
+  await find.click();
+  await add.getByRole('button', { name: /Sample Rural Electric Co-op/ }).click();
+  assert.equal(await add.getByLabel(/^Provider/).inputValue(), 'Sample Rural Electric Co-op');
+  assert.deepEqual(asked, ['postal:US-12345']);
+  assert.deepEqual(errors, []);
+});
+
 test('Movies and Television (December 15; split December 17): a show from TVmaze picks up after the last episode watched, Watched moves on (Undo puts it back); a movie from Wikidata comes out in Coming out; the old Watchlist address opens Movies', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/television');
   // Every module is on from the start (December 16).

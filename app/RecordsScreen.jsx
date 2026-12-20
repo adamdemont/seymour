@@ -145,7 +145,8 @@ import { linksFor, loadStateLinks } from './spec/form-rules.js';
  * `before` and `first`: its id makes the row's key). Words: frame.<module>.lookup (the button) and
  * frame.<module>.lookupFailed, or a tab's own (words: that key, and the same key ending Failed), where a module has more than one lookup.
  * credit: words naming the catalog and its license, shown under what it found, where its license asks for credit.
- * @typedef {{ after: string, query: (v: { [col: string]: any }) => string, find: LookupFind, words?: string, credit?: string }} Lookup
+ * when: whether the form shows it at all, from what it says so far (power companies for an electric account only).
+ * @typedef {{ after: string, query: (v: { [col: string]: any }) => string, find: LookupFind, words?: string, credit?: string, when?: (v: { [col: string]: any }) => boolean }} Lookup
  * @typedef {{ id: string, name: string, detail: string, values: { [col: string]: any } }} LookupHit
  */
 /**
@@ -582,7 +583,7 @@ function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
                 onChange={(label, key) => { set(f.col, label || null); change((was) => ({ ...was, [/** @type {string} */ (f.place)]: key })); }} />
               : <RecordField m={m} f={withList(f)} spec={f.virtual ?? spec.fields[f.col]} value={v[f.col]} bad={bad.includes(f.col)} picks={picks} onChange={(x) => set(f.col, x)}
                 smart={smart.get(f.col)} lists={lists} rows={rows} formId={id} />}
-            {tab.lookup?.after === f.col && <LookupPanel m={m} lookup={tab.lookup} v={v} onPick={(hit) => { change((was) => ({ ...was, ...hit.values, _from: hit })); setBad([]); }} />}
+            {tab.lookup?.after === f.col && (!tab.lookup.when || tab.lookup.when(v)) && <LookupPanel m={m} lookup={tab.lookup} v={v} onPick={(hit) => { change((was) => ({ ...was, ...hit.values, _from: hit })); setBad([]); }} />}
           </Fragment>
         ));
         if (sec.id === 'more') {

@@ -266,8 +266,36 @@ function WaterCheck() {
   );
 }
 
+/**
+ * The electric utilities that serve a home's town or ZIP code, with their average home rate
+ * (December 20): from commons' places data through Seymour's relay (utility rates by ZIP from the
+ * National Laboratory of the Rockies, formerly NREL, out of EIA-861; CC BY 4.0). Only the place
+ * goes, never the street address. q is the home picked in the form, or the first home with a place.
+ * @param {string} q @param {AbortSignal} signal
+ * @returns {Promise<import('../../RecordsScreen.jsx').LookupHit[]>}
+ */
+async function findPower(q, signal) {
+  const homes = /** @type {{ key: string, PlaceKey: string | null, MoveOutDate: string | null }[]} */ (await library.query('spec.homes.homes', {}));
+  const home = homes.find((h) => h.key === q && h.PlaceKey) ?? homes.find((h) => h.PlaceKey && !h.MoveOutDate) ?? homes.find((h) => h.PlaceKey);
+  if (!home?.PlaceKey) throw new Error('No home with a place');
+  const a = await openAsk(`/api/svc/places/about?ref=${encodeURIComponent(home.PlaceKey)}`, signal);
+  if (a.state !== 'ok') { if (signal.aborted) return []; throw new Error("The places data didn't answer"); }
+  const list = /** @type {{ name: string, ownership: string | null, residentialRate: number | null, rateYear: number | null }[]} */ (Array.isArray(a.body?.electricUtilities) ? a.body.electricUtilities : []);
+  return list.filter((u) => typeof u.name === 'string' && u.name).map((u) => ({
+    id: u.name, name: u.name,
+    detail: [u.ownership, u.residentialRate ? t('frame.utilities.power.rate', { cents: (u.residentialRate * 100).toFixed(1), year: u.rateYear ?? '' }) : null].filter(Boolean).join(' · '),
+    values: { ProviderOrganizationID: u.name },
+  }));
+}
+
 /** @type {import('../modules.js').OwnCode} */
 export default {
+  tabs: {
+    // An electric account's company, from the utilities that serve your home's area.
+    utilities: {
+      tab: { lookup: { after: 'ProviderOrganizationID', when: (v) => v.UtilityType === 'Electric', query: (v) => String(v.HomeID || 'home'), find: findPower, words: 'frame.utilities.power.find', credit: 'frame.utilities.power.credit' } },
+    },
+  },
   tools: {
     speed: { Sheet: Speed, icon: 'gauge', uses: ['mlab'] },
     solar: { Sheet: Solar, icon: 'zap', uses: [] },

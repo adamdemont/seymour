@@ -2,6 +2,10 @@
 
 /** @type {Record<string, import('../../../../core/catalog.js').Entry>} */
 export default {
+  'frame.utilities.power.find': 'Find the power companies for my home',
+  'frame.utilities.power.findFailed': 'Couldn’t find them. Add your home and its town or ZIP code in Homes first, or type the company’s name.',
+  'frame.utilities.power.rate': 'about {cents}¢ a kWh at home ({year})',
+  'frame.utilities.power.credit': 'Utilities and average rates: National Laboratory of the Rockies (formerly NREL), from EIA-861, CC BY 4.0.',
   'frame.utilities.tool.solar.about': 'What rooftop solar could make at one of your places in a year (PVWatts, from the National Laboratory of the Rockies), and what that’s worth at your electric rate.',
   'frame.utilities.sl.first': 'Add a place in My places (Places) to estimate solar there.',
   'frame.utilities.sl.place': 'Place',

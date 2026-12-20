@@ -4,6 +4,15 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Cars and power companies, filled in (December 20, 2026)
+
+- **Car makes and models as you type**: adding a vehicle in Car care now suggests from about
+  2,100 makes and their models from the US Department of Transportation's list, and picking a
+  model sets whether it's a car, SUV, truck or motorcycle.
+- **Find the power companies for my home**: adding an electric account in Utilities offers
+  the companies that serve your home's area, with their average home rate. Only your home's
+  town or ZIP code is asked, never your address.
+
 ## Forms that know what they're asking (December 20, 2026)
 
 - **The fields an expert would ask for**: about 300 new fields across the modules, from a
