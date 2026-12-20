@@ -26,8 +26,8 @@ function Bring({ close }) {
   const [busy, setBusy] = useState(false);
   const pick = async (/** @type {Event} */ e) => {
     const input = /** @type {HTMLInputElement} */ (e.currentTarget);
+    // The input keeps showing the file chosen; choosing the same one again reads it again.
     const f = input.files?.[0] ?? null;
-    input.value = '';
     if (!f) return;
     setFile(f); setPlan(undefined); setBusy(true);
     const p = await readAny(f).catch(() => null);
@@ -49,7 +49,7 @@ function Bring({ close }) {
       <Steps id="habits.loop" heading={t('frame.habits.lp.how')} items={STEPS.map((id) => ({ id, text: t(`frame.habits.lp.${id}`) }))} />
       <div class="fr-toolfile">
         <label class="fr-label" for="fr-loop-file">{t('frame.habits.lp.file')}</label>
-        <input id="fr-loop-file" type="file" accept=".zip,application/zip" onChange={pick} />
+        <input id="fr-loop-file" type="file" accept=".zip,application/zip" onChange={pick} onClick={(e) => { /** @type {HTMLInputElement} */ (e.currentTarget).value = ''; }} />
       </div>
       {busy && !plan && <p class="fr-hint" role="status" aria-busy="true">{t('frame.imp.reading')}</p>}
       {file && plan === null && <Nothing text={t('frame.habits.lp.notLoop', { file: file.name })} />}
