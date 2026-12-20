@@ -13,7 +13,7 @@ done, then here.
 - **A shorter panel**: groups start folded, except Core and the group you're in, so you see
   nineteen groups instead of every module. Each group has its own icon and color. The
   modules you opened lately sit under Today.
-- **A phone bar for every day**: Today, Inbox, Tasks, What changed and More. Modules and
+- **A phone bar for every day**: Today, Inbox, Tasks, Changes (what changed since you last looked) and More. Modules and
   Settings are in More.
 - **Clearer names**: Care is Medical, Mental is Mental health, Business's Products is
   Inventory (so it isn't confused with Shopping), and Local's Rules and History are Local

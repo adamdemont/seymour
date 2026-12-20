@@ -153,6 +153,8 @@ export default {
   'frame.notFound.search': 'Search for it',
   'frame.section.home': 'Today',
   'frame.section.changed': 'What changed',
+  // The phone bar's short label, so it fits on one line at 390px (layout pass, December 20).
+  'frame.tabbar.short.changed': 'Changes',
   'frame.section.modules': 'Modules',
   'frame.section.search': 'Search',
   'frame.section.saved': 'Saved',

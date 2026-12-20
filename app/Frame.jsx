@@ -506,6 +506,13 @@ function barCount(id, counts) {
   return [id, ...MODULES.filter((x) => x.partOf === m.id && x.section !== 'saved' && x.section !== 'projects').map((x) => x.section)].reduce((a, s) => a + (counts[/** @type {string} */ (s)] ?? 0), 0);
 }
 
+/** A bottom-bar label: a short one where the full name would wrap on a phone (What changed: Changes). @param {string} id */
+function bar(id) {
+  const key = `frame.tabbar.short.${id}`;
+  const words = t(key);
+  return words === key ? t(`frame.section.${id}`) : words;
+}
+
 /** The phone's bottom bar: Today, Inbox, Tasks, What changed and More (layout pass, December 20; was Today, Search, What changed, Modules). */
 function TabBar() {
   const { now, todayEnd } = clock();
@@ -519,7 +526,7 @@ function TabBar() {
       {myTabBar().map((id) => (
         <a key={id} href={href(`/${id}`)} aria-current={here === id ? 'page' : under === id ? 'true' : undefined}>
           <Icon name={id} />
-          <span>{t(`frame.section.${id}`)}</span>
+          <span>{bar(id)}</span>
           <Count n={id === 'changed' ? changed : barCount(id, counts)} what={t(`frame.count.${id}`)} />
         </a>
       ))}
