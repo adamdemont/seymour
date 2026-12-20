@@ -41,6 +41,9 @@ const https = (v) => (typeof v === 'string' && /^https:\/\/[^\s"<>]{1,490}$/.tes
 /** @param {unknown} v */
 const yes = (v) => v === true || v === 'Y' || v === 'y' || v === 'true';
 
+/** A key as pasted into Cloudflare, without the space or line break a copy from an email can carry. @param {any} env @param {string} name */
+const keyOf = (env, name) => String(env?.[name] ?? '').trim();
+
 /** Which service a path asks, or null. @param {string} pathname */
 export function openRoute(pathname) {
   if (pathname === '/api/svc/movers/check') return 'movers';
@@ -68,8 +71,8 @@ export function openRequest(q, url, env) {
   if (q === 'movers') {
     const dot = (p.get('usdot') ?? '').replace(/\D/g, '');
     const mc = (p.get('mc') ?? '').replace(/^MC-?/i, '').replace(/\D/g, '');
-    if (dot && /^\d{1,8}$/.test(dot)) return { href: `${OPEN.fmcsa}/${dot}?webKey=${encodeURIComponent(env.FMCSA_WEBKEY)}`, cacheKey: `dot:${dot}` };
-    if (mc && /^\d{1,8}$/.test(mc)) return { href: `${OPEN.fmcsa}/docket-number/${mc}?webKey=${encodeURIComponent(env.FMCSA_WEBKEY)}`, cacheKey: `mc:${mc}` };
+    if (dot && /^\d{1,8}$/.test(dot)) return { href: `${OPEN.fmcsa}/${dot}?webKey=${encodeURIComponent(keyOf(env, 'FMCSA_WEBKEY'))}`, cacheKey: `dot:${dot}` };
+    if (mc && /^\d{1,8}$/.test(mc)) return { href: `${OPEN.fmcsa}/docket-number/${mc}?webKey=${encodeURIComponent(keyOf(env, 'FMCSA_WEBKEY'))}`, cacheKey: `mc:${mc}` };
     return { refuse: 'Give a USDOT number or an MC number (digits).' };
   }
   if (q === 'solar') {
@@ -80,7 +83,7 @@ export function openRequest(q, url, env) {
     if (!(kw >= 0.05 && kw <= 500) || !(tilt >= 0 && tilt <= 90) || !(azimuth >= 0 && azimuth < 360)) return { refuse: 'Size is 0.05 to 500 kW, tilt 0 to 90, facing 0 to 359.' };
     const k = Math.round(kw * 10) / 10;
     const args = `system_capacity=${k}&module_type=0&losses=14&array_type=1&tilt=${Math.round(tilt)}&azimuth=${Math.round(azimuth)}&lat=${lat}&lon=${lon}`;
-    return { href: `${OPEN.pvwatts}?api_key=${encodeURIComponent(env.NREL_API_KEY)}&${args}`, cacheKey: args };
+    return { href: `${OPEN.pvwatts}?api_key=${encodeURIComponent(keyOf(env, 'NREL_API_KEY'))}&${args}`, cacheKey: args };
   }
   if (q === 'fires') {
     const lat = coord(p.get('lat'), 90); const lon = coord(p.get('lon'), 180);
@@ -88,13 +91,15 @@ export function openRequest(q, url, env) {
     // About 60 miles each way: a degree of latitude is 69 miles; longitude shrinks toward the poles.
     const dLat = 0.9; const dLon = Math.min(10, 0.9 / Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
     const box = [lon - dLon, lat - dLat, lon + dLon, lat + dLat].map((n) => n.toFixed(2)).join(',');
-    return { href: `${OPEN.firms}/${encodeURIComponent(env.NASA_FIRMS_MAP_KEY)}/VIIRS_SNPP_NRT/${box}/2`, cacheKey: `${lat},${lon}` };
+    // NOAA-20: Suomi NPP stopped sending data on November 2, 2026 (earthdata.nasa.gov, "Transitioning from
+    // S-NPP VIIRS"), so VIIRS_SNPP_NRT answers with no fires anywhere.
+    return { href: `${OPEN.firms}/${encodeURIComponent(keyOf(env, 'NASA_FIRMS_MAP_KEY'))}/VIIRS_NOAA20_NRT/${box}/2`, cacheKey: `${lat},${lon}` };
   }
   if (q === 'parks') {
     const park = (p.get('park') ?? '').trim().toLowerCase();
     const words = str(p.get('q'), 80);
-    if (/^[a-z]{4,10}$/.test(park)) return { href: `${OPEN.nps}/alerts?parkCode=${park}&limit=50&api_key=${encodeURIComponent(env.NPS_API_KEY)}`, cacheKey: `alerts:${park}` };
-    if (words) return { href: `${OPEN.nps}/parks?q=${encodeURIComponent(words)}&limit=10&fields=&api_key=${encodeURIComponent(env.NPS_API_KEY)}`, cacheKey: `parks:${words.toLowerCase()}` };
+    if (/^[a-z]{4,10}$/.test(park)) return { href: `${OPEN.nps}/alerts?parkCode=${park}&limit=50&api_key=${encodeURIComponent(keyOf(env, 'NPS_API_KEY'))}`, cacheKey: `alerts:${park}` };
+    if (words) return { href: `${OPEN.nps}/parks?q=${encodeURIComponent(words)}&limit=10&fields=&api_key=${encodeURIComponent(keyOf(env, 'NPS_API_KEY'))}`, cacheKey: `parks:${words.toLowerCase()}` };
     return { refuse: 'Give a park code (four to ten letters) or words to find a park.' };
   }
   if (q === 'kev') {
@@ -174,7 +179,7 @@ export function trimKev(data, words) {
 }
 
 const CREDIT = {
-  movers: 'Federal Motor Carrier Safety Administration (QCMobile)', solar: 'PVWatts, National Laboratory of the Rockies', fires: 'NASA FIRMS (VIIRS S-NPP, near real time)',
+  movers: 'Federal Motor Carrier Safety Administration (QCMobile)', solar: 'PVWatts, National Laboratory of the Rockies', fires: 'NASA FIRMS (VIIRS NOAA-20, near real time)',
   parks: 'National Park Service', kev: 'CISA Known Exploited Vulnerabilities catalog',
 };
 
@@ -200,7 +205,7 @@ export async function openData(_request, env, ctx, url, q) {
   const ask = openRequest(q, url, env);
   if (ask.refuse) return refuse(400, 'invalid_request', ask.refuse);
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const key = new Request(`${url.origin}/api/svc/open/cache?v=2&q=${q}&k=${encodeURIComponent(/** @type {string} */ (ask.cacheKey))}${ask.words ? `&w=${encodeURIComponent(ask.words)}` : ''}`);
+  const key = new Request(`${url.origin}/api/svc/open/cache?v=3&q=${q}&k=${encodeURIComponent(/** @type {string} */ (ask.cacheKey))}${ask.words ? `&w=${encodeURIComponent(ask.words)}` : ''}`);
   const kept = cache ? await cache.match(key) : null;
   if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
   const r = await get(/** @type {string} */ (ask.href), q === 'fires');
