@@ -11,6 +11,7 @@
 //   banks.json       FDIC banks and NCUA credit unions (commons FinancialInstitutions, public domain): [name, state]
 //   medicationNames.json  RxNorm prescribable ingredient and brand names (commons MedicationNames, NLM): [RxCUI, name]
 //   breeds.json      dog and cat breeds (commons AnimalBreeds, Wikidata, CC0): [species, name]
+//   vehicles.json    vehicle makes and their models (commons VehicleMakes/VehicleModels, NHTSA vPIC, public domain): [make, [[model, type], ...]]
 //
 // Religious rows are left out (core/no-religion.js). A row's value is commons' code or ID, which
 // never changes. Run after commons' lists change:
@@ -58,6 +59,22 @@ const lists = {
   breeds: rows(read('schemas/home-and-life/animal-breeds.seed.sql'), 'AnimalBreeds').filter((r) => !isReligious(String(r.Name))).map((r) => [r.Species, r.Name]),
   genres: rows(read('schemas/media-and-entertainment/entertainment.seed.sql'), 'Genres').filter((r) => !isReligious(String(r.Name))).map((r) => [String(r.ID), r.Name, r.Medium ?? '']),
 };
+// Vehicle makes in the order commons lists them (best known first), names in title case
+// (NHTSA writes HONDA): words of three letters or fewer stay as written (BMW, GMC), a few as the maker writes them.
+const MAKE_AS = { KIA: 'Kia', RAM: 'Ram', MINI: 'MINI', SMART: 'smart', MCLAREN: 'McLaren', DELOREAN: 'DeLorean' };
+const titled = (/** @type {string} */ s) => MAKE_AS[s] ?? s.toLowerCase().replace(/[a-z0-9]+/g, (w, i) => (w.length <= 3 && !/[aeiou]/.test(w)) || (w.length <= 2) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1));
+// NHTSA's vehicle kinds → Seymour's (db/v2/store-vehicles.js VEHICLE_TYPES): a multipurpose vehicle is an SUV or a van.
+const KIND = { Car: 'Car', MPV: 'SUV', Truck: 'Truck', Motorcycle: 'Motorcycle' };
+{
+  const sql = read('schemas/home-and-life/vehicles.seed.sql');
+  /** @type {Map<number, [string, [string, string][]]>} */ const makes = new Map();
+  for (const m of rows(sql, 'VehicleMakes')) if (!isReligious(String(m.Name))) makes.set(Number(m.ID), [titled(String(m.Name)), []]);
+  for (const r of rows(sql, 'VehicleModels')) {
+    const make = makes.get(Number(r.VehicleMakeID));
+    if (make && !isReligious(String(r.Name))) make[1].push([String(r.Name), KIND[String(r.VehicleType)] ?? 'Other']);
+  }
+  lists.vehicles = [...makes.values()].filter(([, ms]) => ms.length);
+}
 // Job titles under a religious occupation go too (a title's parent is its occupation).
 const kept = new Set(lists.jobTitles.map((r) => r[0]));
 lists.jobTitles = lists.jobTitles.filter((r) => r[3] == null || kept.has(String(r[3]))).map(([id, name, code, parent]) => [id, name, code || '', parent == null ? '' : String(parent)]);

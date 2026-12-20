@@ -4,7 +4,8 @@
 // miles per gallon). Mileage, what's due and fuel economy are worked out from what you log.
 
 import { cleanVin, decodeVin } from '../vin.js';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { closest } from '../form-smart.js';
 import { t } from '@core/catalog.js';
 import * as cars from '@db/v2/store-vehicles.js';
 import { library, useQuery } from '../library.js';
@@ -271,6 +272,16 @@ function WhichVehicle({ vehicles, value, onChange }) {
   );
 }
 
+/**
+ * Every make and model NHTSA lists (commons VehicleMakes/VehicleModels, vPIC, public domain;
+ * core/lists/vehicles.json from scripts/standard-lists.mjs), loaded the first time the form opens.
+ * @typedef {[string, [string, string][]][]} MakeList
+ * @type {Promise<MakeList> | null}
+ */
+let makeList = null;
+const loadMakes = () => (makeList ??= import('../../core/lists/vehicles.json').then((m) => /** @type {MakeList} */ (/** @type {unknown} */ (m.default))).catch(() => { makeList = null; return []; }));
+const same = (/** @type {string} */ a, /** @type {string} */ b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 /** @param {{ open: boolean, vehicle: Vehicle | null, onClose: () => void }} props */
 function VehicleForm({ open, vehicle, onClose }) {
   const names = /** @type {{ key: string, make: string, model: string, type: string }[]} */ (useQuery('vehicles.names').result.value ?? []);
@@ -287,7 +298,16 @@ function VehicleForm({ open, vehicle, onClose }) {
   const [starters, setStarters] = useState(/** @type {string[]} */ ([]));
   const [vin, setVin] = useState('');
   const [vinSaid, setVinSaid] = useState(/** @type {{ busy?: boolean, text: string, bad?: boolean }} */ ({ text: '' }));
-  const makes = [...new Set(names.map((n) => n.make))];
+  const [list, setList] = useState(/** @type {MakeList} */ ([]));
+  useEffect(() => { if (open) loadMakes().then(setList); }, [open]);
+  // Your own makes first, then NHTSA's that match what's typed (after two letters).
+  const own = [...new Set(names.map((n) => n.make))];
+  const makes = [...own, ...closest(list.map(([m]) => /** @type {const} */ ([m, ''])), make).map(([m]) => m).filter((m) => !own.some((o) => same(o, m)))];
+  const listed = list.find(([m]) => same(m, make))?.[1] ?? [];
+  const ownModels = names.filter((n) => cars.makeKey(n.make) === cars.makeKey(make)).map((n) => n.model);
+  const models = [...ownModels.map((m) => /** @type {[string, string]} */ ([m, ''])), ...listed.filter(([m]) => !ownModels.some((o) => same(o, m)))];
+  // Picking one of NHTSA's models sets its kind (car, SUV, truck, motorcycle).
+  const pickModel = (/** @type {string} */ m) => { setModel(m); const hit = listed.find(([x]) => same(x, m)); if (hit && cars.VEHICLE_TYPES.includes(/** @type {any} */ (hit[1]))) setType(hit[1]); };
   // A VIN fills the form in from NHTSA's decoder (app/vin.js); the VIN isn't kept.
   const fromVin = async () => {
     const clean = cleanVin(vin);
@@ -335,8 +355,8 @@ function VehicleForm({ open, vehicle, onClose }) {
         <datalist id="fr-makes">{makes.map((m) => <option key={m} value={m} />)}</datalist>
       </Field>
       <Field label={t('frame.vehicles.model')}>
-        <input class="fr-input" type="text" value={model} maxLength={100} required autoComplete="off" list="fr-models" placeholder="CR-V" onInput={(e) => setModel(val(e))} />
-        <datalist id="fr-models">{names.filter((n) => cars.makeKey(n.make) === cars.makeKey(make)).map((n) => <option key={n.key} value={n.model} />)}</datalist>
+        <input class="fr-input" type="text" value={model} maxLength={100} required autoComplete="off" list="fr-models" placeholder="CR-V" onInput={(e) => pickModel(val(e))} />
+        <datalist id="fr-models">{models.map(([m, kind]) => <option key={m} value={m} label={kind ? t(`frame.vehicles.vtype.${kind}`) : undefined} />)}</datalist>
       </Field>
       <Field label={t('frame.vehicles.trim')}><input class="fr-input" type="text" value={trim} maxLength={100} autoComplete="off" placeholder="EX" onInput={(e) => setTrim(val(e))} /></Field>
       <Field label={t('frame.vehicles.kind')}>
