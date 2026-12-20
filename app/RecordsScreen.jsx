@@ -32,7 +32,7 @@ import { ModuleTabs } from './ModuleTabs.jsx';
 import { EditTable, useView } from './EditTable.jsx';
 import { when as partialWhen } from './partial-dates.js';
 import { DROPDOWN_MAX, loadList } from './spec/lists.js';
-import { smartOf, smartDefaults, tidyValue, historyOf, sectionsOf } from './form-smart.js';
+import { smartOf, smartDefaults, tidyValue, historyOf, sectionsOf, closest, SEARCHED } from './form-smart.js';
 import { withFormExtras } from './spec/form-extras-apply.js';
 import { linksFor, loadStateLinks } from './spec/form-rules.js';
 
@@ -71,7 +71,7 @@ import { linksFor, loadStateLinks } from './spec/form-rules.js';
  *   suggest?: (typed: string, picks: { [query: string]: { key: string, name: string }[] }) => { value: string, label: string }[], as?: string, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean, place?: string,
  *   typeMax?: number, loose?: boolean, label?: (p: any) => string, aka?: string[], importOnly?: boolean, sheet?: (cell: string) => string | null | undefined,
  *   choices?: readonly (readonly [string, string])[], checks?: readonly string[], fills?: (value: any, v: { [col: string]: any }) => { [col: string]: any } | null | undefined,
- *   more?: boolean, size?: import('./form-smart.js').Size, section?: import('./form-smart.js').Section, list?: string }} FormField
+ *   more?: boolean, size?: import('./form-smart.js').Size, section?: import('./form-smart.js').Section, list?: string, lookup?: string }} FormField
  * list: a standard list to pick from by its name (app/spec/lists.js: states, currencies), loaded when the form opens.
  * more: under More details (fields most people never change). size and section: where it sits, where app/form-smart.js's
  * rules (by what the field is) would put it elsewhere.
@@ -656,6 +656,16 @@ function LookupPanel({ m, lookup, v, onPick }) {
 }
 
 /**
+ * A standard list's closest names for a name typed into a pick (a school, a medicine), less the ones
+ * already in your own list. @param {FormField} f @param {string} typed
+ * @param {{ [query: string]: { key: string, name: string }[] }} picks @param {Map<string, readonly (readonly [string, string])[]> | undefined} lists
+ */
+function lookedUp(f, typed, picks, lists) {
+  const mine = new Set((picks[f.pick ?? ''] ?? []).map((p) => p.name.toLowerCase()));
+  return closest(lists?.get(f.lookup ?? '') ?? [], typed, 20).filter(([v]) => !mine.has(v.toLowerCase()));
+}
+
+/**
  * One field of the form, by its kind.
  * @param {{ m: RecordModule, f: FormField, spec: import('@db/v2/records.js').FieldSpec, value: any, bad: boolean, picks: { [query: string]: { key: string, name: string }[] }, onChange: (v: any) => void,
  *   smart?: import('./form-smart.js').Smart, lists?: Map<string, readonly (readonly [string, string])[]>, rows?: any[], formId?: string }} props
@@ -745,7 +755,8 @@ function RecordField({ m, f, spec, value, bad, picks, onChange, smart, lists, ro
     input = (
       <>
         <input class="fr-input" type="text" value={s} autoComplete="off" list={list} maxLength={spec.type === 'text' ? spec.max : 120} placeholder={f.placeholder} onInput={(e) => onChange(val(e))} {...common} />
-        <datalist id={list}>{f.suggest ? f.suggest(s, picks).map((o) => <option key={o.value} value={o.value} label={o.label} />) : (picks[f.pick ?? ''] ?? []).map((p) => <option key={p.key} value={p.name} />)}</datalist>
+        <datalist id={list}>{f.suggest ? f.suggest(s, picks).map((o) => <option key={o.value} value={o.value} label={o.label} />) : (picks[f.pick ?? ''] ?? []).map((p) => <option key={p.key} value={p.name} />)}
+          {f.lookup && lookedUp(f, s, picks, lists).map(([v, where]) => <option key={`l-${v}-${where}`} value={v} label={where || undefined} />)}</datalist>
       </>
     );
   } else if (spec.type === 'choice' || spec.type === 'ref') {
@@ -766,7 +777,10 @@ function RecordField({ m, f, spec, value, bad, picks, onChange, smart, lists, ro
     // A url box takes what's typed as text, then adds https:// when you leave it (app/form-smart.js), so "example.com" is never refused.
     const kind = f.loose || smart?.tidy === 'url' ? 'text' : smart?.type ?? { date: 'date', datetime: 'datetime-local', time: 'time', month: 'month', url: 'url', whole: 'number', number: 'number', money: 'text' }[/** @type {string} */ (spec.type)] ?? 'text';
     // Suggestions as you type: a standard list (units, colors) or what you've written in earlier rows.
-    const words = smart?.suggest ? (lists?.get(smart.suggest) ?? []).map((c) => c[1]) : smart?.history && rows ? historyOf(rows, f.col) : [];
+    // A long list (colleges, banks, medicine names) offers the closest names to what's typed, with where or what they are beside them.
+    const found = smart?.suggest && SEARCHED.has(smart.suggest) ? closest(lists?.get(smart.suggest) ?? [], s) : null;
+    const words = found ? found.map((c) => c[0]) : smart?.suggest ? (lists?.get(smart.suggest) ?? []).map((c) => c[1]) : smart?.history && rows ? historyOf(rows, f.col) : [];
+    const beside = found ? new Map(found.map((c) => [c[0], c[1]])) : null;
     const sug = words.length ? `${formId ?? 'fr-rec'}-${f.col}-sug` : undefined;
     const box = (
       <input class="fr-input" type={/** @type {any} */ (kind)} value={s} autoComplete="off" placeholder={f.placeholder ?? (smart?.tidy ? t(`frame.form.ph.${smart.tidy}`) : undefined)} list={sug}
@@ -782,7 +796,7 @@ function RecordField({ m, f, spec, value, bad, picks, onChange, smart, lists, ro
         {smart?.prefix || smart?.suffix
           ? <span class="fr-affix">{smart.prefix && <span class="fr-affix__pre" aria-hidden="true" data-text={smart.prefix} />}{box}{smart.suffix && <span class="fr-affix__post" aria-hidden="true" data-text={smart.suffix} />}</span>
           : box}
-        {sug && <datalist id={sug}>{words.map((w) => <option key={w} value={w} />)}</datalist>}
+        {sug && <datalist id={sug}>{words.map((w, i) => <option key={`${i}-${w}`} value={w} label={beside?.get(w) || undefined} />)}</datalist>}
       </>
     );
   }

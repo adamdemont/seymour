@@ -68,7 +68,35 @@ const SUGGESTED = /** @type {[RegExp, string][]} */ ([
   [/^(Color|PaintColor|Colors)$/, 'colors'],
   [/^(Relationship|RelationshipType|Relation)$/, 'relationships'],
   [/^(Size|ShoeSize|ShirtSize|PantsSize|DressSize)$/, 'sizes'],
+  [/^Breed$/, 'breeds'],
+  [/^(MedicationName|DrugName|MedicineName)$/, 'medicationNames'],
+  [/^(Bank|BankName|Lender|LenderName|Servicer|CreditUnion|InstitutionName|FinancialInstitution)$/, 'banks'],
+  [/^(School|SchoolName|College|CollegeName|University)$/, 'colleges'],
 ]);
+
+/** Lists too long to offer whole: they offer the closest names once two letters are typed. */
+export const SEARCHED = new Set(['breeds', 'medicationNames', 'banks', 'colleges']);
+
+/**
+ * The closest names in a long list for what's typed: names that start with it first, then names
+ * with a word that does, then any that hold it; at most `max`.
+ * @param {readonly (readonly [string, string])[]} list @param {string} typed @param {number} [max]
+ * @returns {(readonly [string, string])[]}
+ */
+export function closest(list, typed, max = 30) {
+  const q = typed.trim().toLowerCase();
+  if (q.length < 2) return [];
+  /** @type {(readonly [string, string])[][]} */ const tiers = [[], [], []];
+  for (const c of list) {
+    const n = c[0].toLowerCase(), i = n.indexOf(q);
+    if (i < 0) continue;
+    const tier = i === 0 ? 0 : /[\s(-]/.test(n[i - 1]) ? 1 : 2;
+    if (tiers[0].length >= max) break;
+    tiers[tier].push(c);
+  }
+  // Within each kind of match, the shortest name first ("Beagle" before "Beaglier").
+  return tiers.flatMap((x) => x.sort((a, b) => a[0].length - b[0].length)).slice(0, max);
+}
 
 /** Whether a choice's options are all short (a dropdown that fits a third of the row). @param {readonly string[] | undefined} o */
 const shortOptions = (o) => Boolean(o && o.length && o.every((x) => x.length <= 16));
@@ -76,7 +104,7 @@ const shortOptions = (o) => Boolean(o && o.length && o.every((x) => x.length <= 
 /**
  * What one field gets, from its column and its kind. A module's own field can say otherwise
  * (size, section, more), and what the module already gives it (a list, a pick, options) wins.
- * @param {{ col: string, wide?: boolean, more?: boolean, size?: Size, section?: Section, choices?: unknown, pick?: string, create?: unknown, suggest?: unknown, place?: string, checks?: unknown, options?: readonly string[], loose?: boolean }} f
+ * @param {{ col: string, wide?: boolean, more?: boolean, size?: Size, section?: Section, choices?: unknown, pick?: string, create?: unknown, suggest?: unknown, place?: string, checks?: unknown, options?: readonly string[], loose?: boolean, lookup?: string }} f
  * @param {FieldSpec} spec
  * @returns {Smart}
  */
@@ -90,6 +118,7 @@ export function smartOf(f, spec) {
     if (!s.choices) for (const [re, name] of SUGGESTED) if (re.test(col)) { s.suggest = name; break; }
     if (!s.choices && !s.suggest && !NO_HISTORY.test(col) && !spec.last4 && !spec.digits && (spec.max ?? 200) <= 120) s.history = true;
   }
+  if (f.lookup) { s.suggest = f.lookup; s.history = false; }
   // Kind of input, keyboard, unit and tidying.
   if (spec.type === 'text' && PHONE.test(col)) Object.assign(s, { type: 'tel', inputMode: 'tel', tidy: 'phone' });
   else if (spec.type === 'text' && EMAIL.test(col)) Object.assign(s, { type: 'email', inputMode: 'email', tidy: 'email' });

@@ -84,3 +84,14 @@ test('long forms in sections, short ones in their own order; a section of one jo
   const long = sectionsOf(['A', 'D1', 'B', 'M', 'D2', 'N', 'C', 'E'].map((col) => ({ col })), s);
   assert.deepEqual(long.map((x) => [x.id, x.fields.map((f) => f.col)]), [['main', ['A', 'B', 'E', 'M', 'N']], ['when', ['D1', 'D2']], ['more', ['C']]]);
 });
+
+test('a long list offers the closest names to what is typed (December 20)', async () => {
+  const { closest, smartOf } = await import('./form-smart.js');
+  const list = /** @type {const} */ ([['Florida Gulf Coast University', 'Fort Myers, FL'], ['University of Florida', 'Gainesville, FL'], ['Floridian Tech', 'Miami, FL'], ['Bayflorida', 'X']]);
+  assert.deepEqual(closest(list, 'f'), [], 'one letter is too little');
+  assert.deepEqual(closest(list, 'flor').map((c) => c[0]), ['Floridian Tech', 'Florida Gulf Coast University', 'University of Florida', 'Bayflorida']);
+  assert.equal(closest(list, 'flor', 2).length, 2);
+  assert.equal(smartOf({ col: 'Breed' }, { type: 'text', max: 100 }).suggest, 'breeds');
+  assert.equal(smartOf({ col: 'Servicer' }, { type: 'text', max: 100 }).suggest, 'banks');
+  assert.equal(smartOf({ col: 'MedicationID', lookup: 'medicationNames' }, { type: 'ref' }).suggest, 'medicationNames');
+});

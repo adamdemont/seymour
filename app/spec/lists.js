@@ -77,6 +77,11 @@ const LOADERS = {
   colors: async () => plain(COLORS),
   relationships: async () => plain(RELATIONSHIPS),
   sizes: async () => plain(SIZES),
+  // Names looked up as you type (December 20, commons 1.31; app/form-smart.js SEARCHED): the name goes in the box, the rest shows beside it.
+  colleges: async () => ((await import('../../core/lists/colleges.json')).default).map((/** @type {string[]} */ [n, where]) => /** @type {Choice} */ ([n, where])),
+  banks: async () => ((await import('../../core/lists/banks.json')).default).map((/** @type {string[]} */ [n, where]) => /** @type {Choice} */ ([n, where])),
+  medicationNames: async () => ((await import('../../core/lists/medicationNames.json')).default).map((/** @type {string[]} */ [, n]) => /** @type {Choice} */ ([n, ''])),
+  breeds: async () => ((await import('../../core/lists/breeds.json')).default).map((/** @type {string[]} */ [species, n]) => /** @type {Choice} */ ([n, species])),
 };
 
 /** "America/New_York: Eastern Time": the zone and its name in the reader's language. @param {string} z */

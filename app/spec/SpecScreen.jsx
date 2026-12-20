@@ -18,6 +18,9 @@ import { loadList, socOf } from './lists.js';
 import { linksFor, fillsFor, loadStateLinks } from './form-rules.js';
 import { OWN } from './modules.js';
 import { OWN_FILES } from './own.js';
+
+/** Standard lists a typed name is looked up in, by the design's source or by table and column (app/spec/lists.js). */
+const LOOKUPS = /** @type {Record<string, string>} */ ({ rxnorm: 'medicationNames', 'Medications.Name': 'medicationNames' });
 import { ToolStrip, FreeHelp } from './Tools.jsx';
 
 /** @typedef {import('./manifest.js').SpecModule} SpecModule */
@@ -93,6 +96,9 @@ export function specModule(M, lists, loaded) {
       if (f.kind === 'long') ff.wide = true;
       // Commons' columns the design didn't ask for, and the design's own "adv" ones: under More details.
       if (f.adv) ff.more = true;
+      // A name a standard list knows (December 20, commons 1.31): medicine names from RxNorm, as you type.
+      const look = LOOKUPS[f.auto ?? ''] ?? LOOKUPS[`${f.ref ?? T.table}.${f.refName ?? f.col}`];
+      if (look) ff.lookup = look;
       // A file is a link to where it's kept (your Drive, Dropbox or iCloud), said in its box.
       if (f.kind === 'file') ff.placeholder = t('frame.form.ph.file');
       if (f.addOnly) ff.addOnly = true;
