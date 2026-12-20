@@ -2,6 +2,7 @@
 // tablet or a computer; on a phone a header, the main area and the bottom bar, with More
 // opening the panel's tabs as a screen. The main area shows the screen the address names.
 
+import { DemoBanner } from './DemoBanner.jsx';
 import { formatsShown } from './formats.js';
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
@@ -603,6 +604,7 @@ export function Frame() {
         <button type="button" class="fr-iconbtn fr-help" aria-label={t('frame.help.title')} onClick={() => { helpOpen.value = true; }}><span aria-hidden="true">?</span></button>
       </header>
       <main class="fr-main" id="fr-main" tabIndex={-1}>
+        <DemoBanner />
         <AppNotice />
         <Screen key={formatsShown.value} />
       </main>

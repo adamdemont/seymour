@@ -5,6 +5,7 @@
 // is the same one Modules, Weather, Settings and Add make later. The step survives a trip
 // to a cloud's sign-in page (kept in this tab's session).
 
+import { DemoTry } from '../DemoBanner.jsx';
 import { useState } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
 import { useQuery } from '../library.js';
@@ -119,8 +120,10 @@ function Hello({ onStart }) {
       <div class="fr-setup__go">
         <button type="button" class="fr-btn fr-btn--primary" onClick={onStart}>{t('frame.setup.start')}</button>
         <button type="button" class="fr-btn" onClick={finishSetup}>{t('frame.setup.skipAll')}</button>
+        <DemoTry />
       </div>
       <p class="fr-hint">{t('frame.setup.helloNote')}</p>
+      <p class="fr-hint">{t('frame.demo.tryAbout')}</p>
     </div>
   );
 }

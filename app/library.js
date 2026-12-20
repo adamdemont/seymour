@@ -7,10 +7,11 @@ import { Library } from '@core/library-tab.js';
 import { queryHook } from '@core/query-hook.js';
 import { TABLES } from 'virtual:query-tables';
 import workerUrl from '@workers/library-v2.js?worker&url';
+import { LIBRARY } from './demo-mode.js';
 
-/** The one library the frame talks to. */
+/** The one library the frame talks to: the person's own, or in demo mode the demo's (app/demo-mode.js). */
 export const library = typeof document !== 'undefined'
-  ? new Library({ worker: workerUrl, name: 'seymour-library-v2' }).start()
+  ? new Library({ worker: workerUrl, ...LIBRARY }).start()
   : /** @type {Library} */ (/** @type {unknown} */ (null));
 
 /**

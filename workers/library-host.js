@@ -71,7 +71,9 @@ async function open({ library = 'default', record = 'Normal' } = {}) {
   // page's worker starts: the tries before the last say nothing of a file still held (verbosity 0),
   // so the console only hears of a hand-over that never came.
   pool = await retrying((last) => { attempts += 1; return sqlite3.installOpfsSAHPoolVfs({ name: POOL, initialCapacity: 8, verbosity: last ? 1 : 0, ...SAFE_RETRIES }); });
-  await pool.reserveMinimumCapacity(POOL_FILES);
+  // Room beside every file already there: the demo library (app/demo-mode.js) shares the pool
+  // with the person's own, so its files and theirs never compete for the same few slots.
+  await pool.reserveMinimumCapacity(Math.max(POOL_FILES, pool.getFileCount() + POOL_FILES));
   db = openFile(library);
   // A library in an older format starts afresh (format 3, December 15: Seymour's tables moved
   // onto commons, and Seymour has one tester, so there's no migration; docs/commons.md). Read

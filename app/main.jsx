@@ -33,6 +33,7 @@ import { startAppShell } from './app-shell.js';
 import { startSyncing, startDeviceCopy, startClearListening } from './sync.js';
 import { mediaElement } from './player.js';
 import { startLock } from './lock.js';
+import { DEMO } from './demo-mode.js';
 
 setCatalog('en-US', en);
 // The theme, text size, contrast and motion: as the device is set, or as Settings says (app/looks.js).
@@ -53,16 +54,15 @@ effect(() => {
 startTrashEmptying();
 startRequestsLog();
 startTagClearing();
-startKeeping();
+// Demo mode (app/demo-mode.js): the sample library never fetches, syncs, notifies or counts.
+if (!DEMO) startKeeping();
 // Once the library is open: what can wait for it (the other screens, the offline copy).
 const libraryOpen = new Promise((done) => {
   const stop = effect(() => { if (library.state.value?.open) { done(undefined); queueMicrotask(() => stop()); } });
   setTimeout(done, 30000); // a library that never opens still gets its screens
 });
 preloadScreens(libraryOpen);
-startChecking();
-startReminders();
-startNotify();
+if (!DEMO) { startChecking(); startReminders(); startNotify(); }
 startBadge();
 startOccasions();
 startKeys();
@@ -70,9 +70,7 @@ startRows();
 startPanelMenu();
 startSince();
 startAppShell(libraryOpen);
-startSyncing();
-startDeviceCopy();
-startClearListening();
+if (!DEMO) { startSyncing(); startDeviceCopy(); startClearListening(); }
 // The first build kept its library in a storage pool of its own ('seymour'); Seymour now
 // starts fresh on version 2, as decided, so that pool's files are let go once this tab is
 // in charge of the new library (no tab of the first build can be open any more).
@@ -92,11 +90,14 @@ const gestures = () => import('./gestures.js').then((m) => { m.startGestures(); 
 document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement) e.target.classList.add('is-broken'); }, true);
 // Lock Seymour (0.19): with a passcode set, the lock is up before Seymour is drawn.
 startLock();
+// Demo mode: the sample rows, written the first time the demo library opens (and again after an
+// update that adds modules), loaded only in demo mode.
+if (DEMO) libraryOpen.then(() => import('./demo/fill.js')).then((m) => { /** @type {any} */ (window).seymour.demo = m; return m.fillDemo(); }).catch((e) => console.warn('Demo mode:', e?.message ?? String(e)));
 render(<Frame />, /** @type {HTMLElement} */ (document.getElementById('app')));
 if (globalThis.matchMedia?.('(pointer: coarse)').matches) setTimeout(() => { gestures().catch(() => {}); }, 1500);
 // Usage counts (app/usage.js): loaded after the app opens; it sends nothing unless they're turned on.
-setTimeout(() => { import('./usage.js').then((m) => m.startUsage()).catch(() => {}); }, 4000);
+if (!DEMO) setTimeout(() => { import('./usage.js').then((m) => m.startUsage()).catch(() => {}); }, 4000);
 // Watches (app/watches.js): loaded after the app opens; checks only when there are watches.
-setTimeout(() => { import('./watches.js').then((m) => m.startWatches()).catch(() => {}); }, 6000);
+if (!DEMO) setTimeout(() => { import('./watches.js').then((m) => m.startWatches()).catch(() => {}); }, 6000);
 // Getting started and the tips (app/guide-watch.js): loaded after the app opens.
 setTimeout(() => { import('./guide-watch.js').then((m) => m.startGuideWatch()).catch(() => {}); }, 1200);
