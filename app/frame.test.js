@@ -14639,6 +14639,35 @@ test('In-depth tools (December 19): Files keeps photographed pages as one PDF an
   assert.deepEqual(errors, []);
 });
 
+test('In-depth tools (December 19): Files reads the words on photographed pages on the device, suggests the date and kind, and finds the file by them', { skip, timeout: 180_000 }, async () => {
+  const { page, context, errors } = await open('/files');
+  // A page to photograph: plain words, drawn by the browser.
+  const paper = await context.newPage();
+  await paper.setViewportSize({ width: 900, height: 600 });
+  await paper.setContent('<body style="margin:40px;background:#fff;color:#000;font:32px/1.5 Arial,sans-serif"><p>Sample Clinic</p><p>Statement date: December 5, 2026</p><p>Patient: Sample Person</p><p>Total due: $40.00</p></body>');
+  const png = await paper.screenshot();
+  await paper.close();
+  await page.locator('.fr-spectools__btn', { hasText: 'Scan or add files' }).click();
+  const sc = page.getByRole('dialog', { name: 'Scan or add files' });
+  await sc.locator('input[type=file][capture]').setInputFiles({ name: 'page.png', mimeType: 'image/png', buffer: png });
+  await sc.getByText(/^Read \d+ words from the pages/).waitFor({ timeout: 120_000 });
+  assert.equal(await sc.getByLabel('Date').inputValue(), '2026-12-05');
+  assert.equal(await sc.getByLabel('Kind').inputValue(), 'Medical');
+  await sc.getByLabel('Name').fill('Clinic visit');
+  await sc.getByRole('button', { name: 'Keep it in Seymour' }).click();
+  await page.getByText('Kept 1 file in Files.').waitFor();
+  const rows = /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('spec.files.vault')));
+  assert.match(String(rows.find((r) => r.FileName === 'Clinic visit.pdf')?.Description), /Sample Clinic/);
+  await page.locator('.fr-spectools__btn', { hasText: 'Find words in your files' }).click();
+  const fd = page.getByRole('dialog', { name: 'Find words in your files' });
+  await fd.getByLabel('Words to find').fill('sample clinic');
+  await fd.getByText('1 file has those words.').waitFor();
+  await fd.getByText('Clinic visit.pdf').waitFor();
+  await fd.getByLabel('Words to find').fill('mortgage');
+  await fd.getByText('0 files have those words.').waitFor();
+  assert.deepEqual(errors, []);
+});
+
 test('In-depth tools (December 19): Belongings reads a barcode photo on the device, finds the product in Open Facts and adds it', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/belongings');
   // Open Facts answers as the test says (only the barcode's number is ever sent); this one is in the household database.
