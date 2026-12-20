@@ -14322,6 +14322,29 @@ test('In-depth tools (December 19): open-data tools check a mover, estimate sola
   assert.deepEqual(errors.filter((e) => !/503/.test(e)), []);
 });
 
+test('In-depth tools (December 19): pack for a trip from the closet, onto the trip\'s packing list', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/wardrobe');
+  const now = Date.now();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'Trips', k: 'trip:beach', v: { Name: 'Beach week', Status: 'Booked', StartDate: '2099-07-10', EndDate: '2099-07-12', CreatedAt: now } },
+    { o: 'put', t: 'Belongings', k: 'cl:1', v: { Name: 'Linen shirt', Category: 'Clothing', ClothingType: 'Top', Seasons: '["Summer"]', CreatedAt: now } },
+    { o: 'put', t: 'Belongings', k: 'cl:2', v: { Name: 'Wool sweater', Category: 'Clothing', ClothingType: 'Top', Seasons: '["Winter"]', CreatedAt: now } },
+    { o: 'put', t: 'Belongings', k: 'cl:3', v: { Name: 'Shorts', Category: 'Clothing', ClothingType: 'Bottom', Seasons: '["Summer"]', CreatedAt: now } },
+  ]);
+  await page.locator('.fr-spectools__btn', { hasText: 'Pack for a trip' }).click();
+  const pack = page.getByRole('dialog', { name: 'Pack for a trip' });
+  await pack.getByText('3 days in Summer', { exact: false }).waitFor();
+  await pack.getByText('Linen shirt').waitFor();
+  assert.equal(await pack.getByText('Wool sweater').count(), 0);
+  await pack.getByRole('button', { name: /^Add \d+ to the trip’s packing list$/ }).click();
+  await page.getByText('to the packing list for Beach week', { exact: false }).waitFor();
+  await pack.getByRole('button', { name: 'Already on the packing list' }).waitFor();
+  const rows = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('travel.packing'));
+  const names = (/** @type {any[]} */ (rows.result ?? rows)).map((r) => r.Name);
+  assert.ok(names.includes('Linen shirt') && names.includes('Shorts'), names.join(' | '));
+  assert.deepEqual(errors, []);
+});
+
 test('In-depth tools (December 19): public records check the water serving a place and its flood zone, sending only the town or a rounded point', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/utilities');
   const base = page.url().replace(/\/utilities.*$/, '');

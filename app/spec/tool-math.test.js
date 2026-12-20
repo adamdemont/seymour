@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { benefitAt, carrierOf, saferLink, coolingOffEnds, dayTotals, freeTimes, overdue, fullAgeMonths, greenButton, parseMatch, rotated, milesBetween, refillsDue, quakesNear, clauses, monthlyPayment } from './tool-math.js';
+import { benefitAt, carrierOf, saferLink, coolingOffEnds, dayTotals, freeTimes, overdue, fullAgeMonths, greenButton, parseMatch, rotated, milesBetween, refillsDue, quakesNear, clauses, monthlyPayment, packFor } from './tool-math.js';
 
 test('employer matches as people write them', () => {
   assert.deepEqual(parseMatch('50% up to 6%'), { rate: 0.5, upTo: 6 });
@@ -140,4 +140,29 @@ test('saferLink opens a mover on FMCSA SAFER by USDOT or MC number', () => {
   assert.equal(saferLink('mc-123456'), `${at}MC_MX&query_string=123456`);
   assert.equal(saferLink('MC123456'), `${at}MC_MX&query_string=123456`);
   assert.equal(saferLink('no number'), null);
+});
+
+test('packFor picks clothes for a trip\'s days and season from the closet', () => {
+  const closet = [
+    { Name: 'Linen shirt', ClothingType: 'Top', Seasons: '["Summer"]', LastWornDate: '2026-07-01' },
+    { Name: 'Wool sweater', ClothingType: 'Top', Seasons: '["Winter","Fall"]' },
+    { Name: 'Plain tee', ClothingType: 'Top', Seasons: null, LastWornDate: '2026-08-01' },
+    { Name: 'Shorts', ClothingType: 'Bottom', Seasons: 'Summer' },
+    { Name: 'Parka', ClothingType: 'Outerwear', Seasons: 'Winter' },
+    { Name: 'Running shorts', ClothingType: 'Activewear' },
+  ];
+  const summer = packFor(closet, '2027-07-10', '2027-07-12');
+  assert.equal(summer.days, 3);
+  assert.equal(summer.season, 'Summer');
+  const tops = summer.lines.find((l) => l.type === 'Top');
+  assert.deepEqual(tops?.items.map((c) => c.Name), ['Plain tee', 'Linen shirt']);
+  assert.equal(tops?.count, 3);
+  assert.equal(summer.lines.find((l) => l.type === 'Outerwear'), undefined);
+  assert.equal(summer.lines.find((l) => l.type === 'Activewear')?.count, 1);
+  const winter = packFor(closet, '2027-01-05', '2027-01-20');
+  assert.equal(winter.season, 'Winter');
+  assert.equal(winter.lines.find((l) => l.type === 'Top')?.count, 7);
+  assert.equal(winter.lines.find((l) => l.type === 'Bottom')?.count, 4);
+  assert.deepEqual(winter.lines.find((l) => l.type === 'Outerwear')?.items.map((c) => c.Name), ['Parka']);
+  assert.equal(packFor([], '2027-04-01', null).days, 1);
 });
