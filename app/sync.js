@@ -250,6 +250,12 @@ export async function syncNow() {
       Promise.all([import('./cloud-backups.js'), library.query('sync.status')])
         .then(([m, st]) => m.backupIfDue(/** @type {any} */ (st)?.folder?.deviceName || deviceNameGuess())).catch(() => {});
     }
+    // Files kept in Seymour: their bytes up and down through the cloud folder, a few at a time
+    // (workers/library-ops.js cloudFiles), every few minutes, or straight on while some wait.
+    if (r && !r.error && (filesLeft || Date.now() - filesAt > 5 * 60_000)) {
+      filesAt = Date.now();
+      library.cloudFiles().then((f) => { filesLeft = Number(/** @type {any} */ (f)?.left) || 0; if (filesLeft) setTimeout(() => syncNow(), 1000); }, () => { filesLeft = 0; });
+    }
     if (r?.restartedBy != null) say(t('frame.sync.restoredElsewhere', { device: r.restartedBy || t('frame.sync.anotherDevice') }));
     if (r?.error?.code === 'removed') { // another device removed this one: Sync and devices says so
       await forgetPlace();
@@ -258,6 +264,10 @@ export async function syncNow() {
     return r;
   } catch { return null; } finally { syncing.value = false; }
 }
+
+/** When Files' bytes last went through the cloud, and how many waited then. */
+let filesAt = 0;
+let filesLeft = 0;
 
 /** An automatic sync: not while on mobile data when Settings says to wait for Wi-Fi (app/mobile-data.js). Sync now always syncs. */
 const autoSync = () => (syncWaits(pref('sync.mobileData'), /** @type {any} */ (navigator).connection) ? null : syncNow());

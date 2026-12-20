@@ -60,6 +60,7 @@ Personal/
   snapshots/<stamp>-<device>.vector.json         which changes that snapshot includes
   media/<item key>.<ext>                         only if "Sync media files" is on (off by default)
   backups/Seymour backup <YYYY-MM-DD>.seymour    automatic backups (on by default: weekly, 4 kept), locked like the rest
+  files/<row key>.seyfile                        files kept in Files (scans, PDFs, photos), locked like the rest
   calendar/seymour-<tasks|events>.ics            calendar feeds that are on (never encrypted: calendar apps read them)
   shared/list-<id>.json                          shared reading lists (never encrypted: seymourfeeds.com/list reads them)
 ```
@@ -71,6 +72,18 @@ the last was, so other syncs don't ask the cloud); one a day at most, the oldest
 deleted. They're encrypted with the library's key when it has a passphrase, and setting
 or removing one locks or unlocks them to match. Removing Seymour's folder from the cloud
 removes them, the calendar feeds and the shared reading lists too.
+
+**Files** (December 20, `cloudFiles` in workers/library-ops.js) keeps the bytes of files
+added in Files on the device, in the browser's Cache Storage (`seymour-files`, one entry
+per SHA-256, app/file-store.js); the Attachments row that syncs holds only the name, type,
+size and checksum. After a sync, a device sends the files it has that the cloud doesn't
+(`files/<row key>.seyfile`, framed like every other file and encrypted with the library's
+key when it has a passphrase) and brings down the ones it lacks, checking each against
+the row's checksum before keeping it. The header names only the library, never the
+file's name, type or checksum. At most 12 go each way per sync, and the rest go a second
+later. Setting or removing a passphrase locks or unlocks them with the backups. A file
+whose row is deleted and emptied from the Trash stays in the cloud until Seymour's folder
+is removed (a later cleanup can prune them).
 
 - **A folder on this computer** (Chrome and Edge on computers) is a folder your own sync
   app carries to your other computers: Syncthing, or the desktop apps of Dropbox,

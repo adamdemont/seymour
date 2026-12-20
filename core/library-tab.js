@@ -431,6 +431,7 @@ export class Library {
   backupPeek(/** @type {Blob} */ file) { return this.request('backupPeek', { file }); }
   /** Automatic backups in the cloud: listed, and made when due or asked. @param {{ make?: 'due' | 'now' | false, every?: number, keep?: number, device?: string }} o */
   cloudBackups(o = {}) { return this.request('cloudBackups', o, { write: true }); }
+  cloudFiles() { return this.request('cloudFiles', {}, { write: true }); }
   /** One of the cloud's backups, as a file for Restore. @param {string} name */
   cloudBackupRead(name) { return this.request('cloudBackupRead', { name }); }
   /** Replaces this library with a backup, once the whole file checks out (not while it syncs). */

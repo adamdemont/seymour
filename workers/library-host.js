@@ -212,6 +212,8 @@ const OPS = {
   backupPeek: ({ file }) => ops?.backupPeek(file),
   // Automatic backups in the cloud (round 9, item 2): listed, made when due or asked, and one read back for Restore.
   cloudBackups: async ({ make, every, keep, device }) => ops?.cloudBackups(ops?.syncConfig() ? await place() : null, { make, every, keep, device }),
+  // Files kept in Seymour (December 20): their bytes through the cloud folder, a few each sync.
+  cloudFiles: async () => ops?.cloudFiles(ops?.syncConfig() ? await place() : null),
   cloudBackupRead: async ({ name }) => ops?.cloudBackupRead(ops?.syncConfig() ? await place() : null, name),
   restoreBackup: async ({ file, passphrase }) => ops?.restoreBackup(file, ops?.syncConfig() ? await place() : null, typeof passphrase === 'string' ? passphrase.slice(0, 1024) : ''),
   wipe,
