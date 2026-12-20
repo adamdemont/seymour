@@ -969,11 +969,11 @@ test('Feeds: the newest posts from every feed in one list, Unread, one source, a
   await context.close();
 });
 
-test('Settings: the prototype\'s nine groups, every old address landing in its group, and eight themes', { skip, timeout: 60_000 }, async () => {
+test('Settings: the prototype\'s nine groups, every old address landing in its group, and twelve themes (your own once made)', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/settings');
   await page.waitForSelector('.fr-snav__item');
   assert.deepEqual(await entries(page, '.fr-snav__item'), ['Appearance', 'Sync and devices', 'App lock and privacy', 'Notifications', 'Your places', 'Modules', 'Your data', 'Help and tips', 'About Seymour']);
-  assert.equal(await page.locator('.fr-themes__pick').count(), 9);
+  assert.equal(await page.locator('.fr-themes__pick').count(), 13);
   await page.locator('.fr-themes__pick[data-value="forest"]').click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'forest');
   await page.goto(served.origin + '/settings/io', { waitUntil: 'networkidle' });
