@@ -26,4 +26,8 @@ export default {
   'frame.sources.chip.bookmarks.all': 'All',
   'frame.sources.chip.bookmarks.favorites': 'Favorites',
   'frame.sources.tab.categories': 'Categories and tags',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.sources.f.Tags": "Tags",
+  "frame.sources.f.Author": "Author",
+  // END forms pass
 };

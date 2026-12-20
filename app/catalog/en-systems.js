@@ -52,4 +52,8 @@ export default {
   'frame.systems.endedOn': 'Support ended {date}',
   'frame.systems.noUpdates': 'No more security updates',
   'frame.systems.updatesSoon': 'Support ends soon',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.systems.f.LicenseLastFour": "License (last 4)",
+  "frame.systems.f.Notes": "Notes",
+  // END forms pass
 };

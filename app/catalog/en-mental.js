@@ -51,4 +51,9 @@ export default {
   'frame.mental.empty.conditions.title': 'No conditions',
   'frame.mental.empty.conditions.text': 'Add a condition you live with, such as anxiety or depression, with who diagnosed it. Medical shows it too.',
   'frame.mental.tab.mood': 'Mood',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.mental.f.WhenToUse": "When it helps",
+  "frame.mental.f.Minutes": "Takes",
+  "frame.mental.f.SourceURL": "Where it came from",
+  // END forms pass
 };

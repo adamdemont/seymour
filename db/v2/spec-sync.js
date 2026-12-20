@@ -421,6 +421,9 @@ export const SPEC_SYNC_ORDER = ["AccessNeeds","AllowanceLedger","Attachments","B
 /** How the columns this script added to the app's own tables sync (merged into SPEC). */
 /** @type {Record<string, { groups: Record<string, string[]>, refs?: Record<string, string> }>} */
 export const SPEC_SYNC_APP = {
+  AccountBalances: {
+    groups: { specContributions: ["Contributions"], specNotes: ["Notes"] },
+  },
   Accounts: {
     groups: { specRetirementPlanType: ["RetirementPlanType"], specContributionPercent: ["ContributionPercent"], specEmployerMatch: ["EmployerMatch"], specVestedDate: ["VestedDate"], specMonthlyBenefitEstimate: ["MonthlyBenefitEstimate"], specBeneficiaries: ["Beneficiaries"], specBeneficiariesCheckedDate: ["BeneficiariesCheckedDate"], specBalance: ["Balance"], specBalanceDate: ["BalanceDate"], specContributionType: ["ContributionType"], specYearToDate: ["YearToDate"], specInvestedIn: ["InvestedIn"], specExpenseRatio: ["ExpenseRatio"], specAccountLastFour: ["AccountLastFour"] },
   },
@@ -438,11 +441,63 @@ export const SPEC_SYNC_APP = {
     groups: { specAidKind: ["AidKind"], specStoreName: ["StoreName"], specRowTab: ["RowTab"], specEquipmentKind: ["EquipmentKind"], specSupplierName: ["SupplierName"], specCoveredBy: ["CoveredBy"], specServiceDue: ["ServiceDue"], specGearKind: ["GearKind"], specRoomID: ["RoomID"], specCondition: ["Condition"], specClothingType: ["ClothingType"], specSeasons: ["Seasons"], specColor: ["Color"], specSize: ["Size"], specLastWornDate: ["LastWornDate"], specMaterial: ["Material"], specCareInstructions: ["CareInstructions"], specOccasion: ["Occasion"], specOutdoorGearKind: ["OutdoorGearKind"], specWeightOunces: ["WeightOunces"], specLastTestedDate: ["LastTestedDate"], specManufacturedDate: ["ManufacturedDate"], specAlarmKind: ["AlarmKind"], specBatteryChangedDate: ["BatteryChangedDate"] },
     refs: { RoomID: "Rooms" },
   },
+  Bookmarks: {
+    groups: { specTags: ["Tags"], specAuthor: ["Author"] },
+  },
+  BudgetLines: {
+    groups: { specKind: ["Kind"], specNotes: ["Notes"] },
+  },
+  CareRoutines: {
+    groups: { specTimeOfDay: ["TimeOfDay"], specMinutes: ["Minutes"] },
+  },
+  CollectibleItems: {
+    groups: { specPurchaseDate: ["PurchaseDate"], specPurchasePrice: ["PurchasePrice"], specEstimatedValue: ["EstimatedValue"], specAcquiredFrom: ["AcquiredFrom"] },
+  },
+  Collections: {
+    groups: { specStartedYear: ["StartedYear"], specStorageLocation: ["StorageLocation"], specInsuredValue: ["InsuredValue"], specGoal: ["Goal"] },
+  },
   CommunityGroups: {
     groups: { specFormat: ["Format"], specMeetingURL: ["MeetingURL"], specProgram: ["Program"] },
   },
   Contacts: {
     groups: { specCircles: ["Circles"], specWhatsNew: ["WhatsNew"], specHowWeMet: ["HowWeMet"], specBirthday: ["Birthday"], specInterests: ["Interests"] },
+  },
+  CopingTools: {
+    groups: { specWhenToUse: ["WhenToUse"], specMinutes: ["Minutes"], specSourceURL: ["SourceURL"] },
+  },
+  CoverLetters: {
+    groups: { specOrganizationID: ["OrganizationID"], specJobTitle: ["JobTitle"], specTone: ["Tone"], specSentDate: ["SentDate"] },
+    refs: { OrganizationID: "Organizations" },
+  },
+  Creators: {
+    groups: { specBirthdate: ["Birthdate"], specHometown: ["Hometown"], specSocialURL: ["SocialURL"], specWikipediaURL: ["WikipediaURL"], specIsFavorite: ["IsFavorite"] },
+  },
+  CreditDisputes: {
+    groups: { specCreditor: ["Creditor"], specMethod: ["Method"], specTrackingNumber: ["TrackingNumber"] },
+  },
+  CreditFreezes: {
+    groups: { specMethod: ["Method"], specConfirmationLastFour: ["ConfirmationLastFour"] },
+  },
+  CreditReports: {
+    groups: { specAccounts: ["Accounts"], specHardInquiries: ["HardInquiries"], specFileURL: ["FileURL"] },
+  },
+  CreditScores: {
+    groups: { specNotes: ["Notes"] },
+  },
+  Establishments: {
+    groups: { specPriceLevel: ["PriceLevel"], specHours: ["Hours"], specReservations: ["Reservations"], specDietOptions: ["DietOptions"], specNotes: ["Notes"] },
+  },
+  FreeWins: {
+    groups: { specNotes: ["Notes"] },
+  },
+  Gardens: {
+    groups: { specSizeSqFt: ["SizeSqFt"], specSunlight: ["Sunlight"], specSoilType: ["SoilType"], specIrrigation: ["Irrigation"], specLastFrostDate: ["LastFrostDate"] },
+  },
+  Gifts: {
+    groups: { specStoreName: ["StoreName"], specThankYouSent: ["ThankYouSent"], specNotes: ["Notes"] },
+  },
+  HistoryNotes: {
+    groups: { specYear: ["Year"], specPeopleNamed: ["PeopleNamed"] },
   },
   Homes: {
     groups: { specPlaceName: ["PlaceName"], specLandlordPersonID: ["LandlordPersonID"], specPurchasePrice: ["PurchasePrice"], specParcelNumber: ["ParcelNumber"] },
@@ -457,7 +512,10 @@ export const SPEC_SYNC_APP = {
     refs: { InsurerOrganizationID: "Organizations" },
   },
   Interests: {
-    groups: { specExplainerURL: ["ExplainerURL"], specCostEstimateURL: ["CostEstimateURL"], specMyView: ["MyView"], specTopic: ["Topic"], specRowTab: ["RowTab"] },
+    groups: { specExplainerURL: ["ExplainerURL"], specCostEstimateURL: ["CostEstimateURL"], specMyView: ["MyView"], specTopic: ["Topic"], specRowTab: ["RowTab"], specGenre: ["Genre"], specOrigin: ["Origin"], specActiveSince: ["ActiveSince"], specWebsiteURL: ["WebsiteURL"], specNotes: ["Notes"] },
+  },
+  Investments: {
+    groups: { specPurchaseDate: ["PurchaseDate"], specNotes: ["Notes"] },
   },
   ListItems: {
     groups: { specPriceLevel: ["PriceLevel"], specSource: ["Source"], specRowTab: ["RowTab"] },
@@ -476,8 +534,11 @@ export const SPEC_SYNC_APP = {
     refs: { TreatingDoctorID: "Doctors" },
   },
   Notes: {
-    groups: { specMeetingDate: ["MeetingDate"], specWithPersonID: ["WithPersonID"], specActionItems: ["ActionItems"], specNextMeetingDate: ["NextMeetingDate"], specRowTab: ["RowTab"] },
+    groups: { specMeetingDate: ["MeetingDate"], specWithPersonID: ["WithPersonID"], specActionItems: ["ActionItems"], specNextMeetingDate: ["NextMeetingDate"], specRowTab: ["RowTab"], specTags: ["Tags"], specSourceURL: ["SourceURL"] },
     refs: { WithPersonID: "People" },
+  },
+  NutritionTargets: {
+    groups: { specUnit: ["Unit"], specReason: ["Reason"] },
   },
   OnlineAccounts: {
     groups: { specLegacySetting: ["LegacySetting"], specLegacyWish: ["LegacyWish"], specLegacyPersonID: ["LegacyPersonID"], specAccountType: ["AccountType"], specHasPasskey: ["HasPasskey"], specRecoveryPhoneLastFour: ["RecoveryPhoneLastFour"], specPrivacyCheckedDate: ["PrivacyCheckedDate"], specProfileURL: ["ProfileURL"], specVisibility: ["Visibility"], specLastPostDate: ["LastPostDate"], specRowTab: ["RowTab"] },
@@ -485,6 +546,10 @@ export const SPEC_SYNC_APP = {
   },
   Organizations: {
     groups: { specPhone: ["Phone"], specEmail: ["Email"], specAddressText: ["AddressText"], specAccountLastFour: ["AccountLastFour"], specCustomerSince: ["CustomerSince"], specNotes: ["Notes"], specEIN: ["EIN"], specCause: ["Cause"] },
+  },
+  PackingItems: {
+    groups: { specForPersonID: ["ForPersonID"], specBagName: ["BagName"], specIsCarryOn: ["IsCarryOn"] },
+    refs: { ForPersonID: "People" },
   },
   PantryItems: {
     groups: { specKitName: ["KitName"], specCategory: ["Category"], specRowTab: ["RowTab"], specKeptAt: ["KeptAt"], specForHazards: ["ForHazards"], specIsReady: ["IsReady"] },
@@ -509,11 +574,41 @@ export const SPEC_SYNC_APP = {
   PersonSkills: {
     groups: { specLastUsedYear: ["LastUsedYear"] },
   },
+  PersonWorks: {
+    groups: { specFormat: ["Format"], specLabel: ["Label"] },
+  },
+  Pets: {
+    groups: { specColor: ["Color"], specWeightLb: ["WeightLb"], specVetName: ["VetName"], specVetPhone: ["VetPhone"], specLicenseTag: ["LicenseTag"], specDiet: ["Diet"], specAllergies: ["Allergies"] },
+  },
+  PlantCareLogs: {
+    groups: { specAmount: ["Amount"], specProduct: ["Product"] },
+  },
+  PlantCareSchedules: {
+    groups: { specAmount: ["Amount"], specNotes: ["Notes"] },
+  },
+  Resumes: {
+    groups: { specTargetJobTitle: ["TargetJobTitle"], specFormat: ["Format"], specUpdatedDate: ["UpdatedDate"] },
+  },
+  Reviews: {
+    groups: { specPartySize: ["PartySize"], specSpent: ["Spent"], specOrdered: ["Ordered"], specWouldReturn: ["WouldReturn"] },
+  },
   Rights: {
     groups: { specPlaceKey: ["PlaceKey"], specWhereToComplainURL: ["WhereToComplainURL"], specCheckedDate: ["CheckedDate"] },
   },
   SavedPlaces: {
     groups: { specPlaceName: ["PlaceName"], specBestTime: ["BestTime"], specSpotKind: ["SpotKind"], specNotes: ["Notes"], specRowTab: ["RowTab"] },
+  },
+  ShoppingListItems: {
+    groups: { specStoreName: ["StoreName"], specNotes: ["Notes"] },
+  },
+  Sightings: {
+    groups: { specWeather: ["Weather"], specHabitat: ["Habitat"], specBehavior: ["Behavior"], specPhotoURL: ["PhotoURL"], specIsConfident: ["IsConfident"] },
+  },
+  SleepLog: {
+    groups: { specAwakenings: ["Awakenings"], specFeltRested: ["FeltRested"], specCaffeine: ["Caffeine"], specScreens: ["Screens"] },
+  },
+  SoftwareInstallations: {
+    groups: { specLicenseLastFour: ["LicenseLastFour"], specNotes: ["Notes"] },
   },
   Tasks: {
     groups: { specPaperKind: ["PaperKind"], specSendTo: ["SendTo"], specSentDate: ["SentDate"], specSentHow: ["SentHow"], specRowTab: ["RowTab"], specRelatedOrganizationID: ["RelatedOrganizationID"], specReference: ["Reference"], specDoneDate: ["DoneDate"], specSafetyArea: ["SafetyArea"], specOwnerPersonID: ["OwnerPersonID"] },
@@ -527,7 +622,7 @@ export const SPEC_SYNC_APP = {
     refs: { EmergencyPersonID: "People" },
   },
   Vaccinations: {
-    groups: { specEstablishmentID: ["EstablishmentID"], specManufacturer: ["Manufacturer"], specSite: ["Site"], specProofURL: ["ProofURL"] },
+    groups: { specEstablishmentID: ["EstablishmentID"], specManufacturer: ["Manufacturer"], specSite: ["Site"], specProofURL: ["ProofURL"], specClinicName: ["ClinicName"] },
     refs: { EstablishmentID: "Establishments" },
   },
   Works: {

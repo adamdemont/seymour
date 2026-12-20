@@ -276,3 +276,56 @@ SEY.deepen([
       social: [['ProfileURL', 'url', 'Profile', '', 'new'], ['Visibility', 'pick:Public|Friends|Private', 'Who sees it', '', 'new'], ['LastPostDate', 'date', 'Last posted', '', 'new']],
       screen: [['Device', 'text', 'Device', '', 'new'], ['Pickups', 'int', 'Pickups', '', 'new']] } },
 ]);
+
+// The app's own hand-built forms, the same way: each module's experts, one form at a time (SEY.handForms;
+// `to` is the app module and tab, `table` the app table that keeps them).
+SEY.handForms([
+  // Entertainment: the people behind what you watch and listen to.
+  ...['radio.hosts', 'standup.comics', 'movies.filmmakers', 'television.people', 'television.networks', 'theater.companies'].map((to) => ({ to, table: 'Creators',
+    cols: [['Birthdate', 'date', 'Born', '', 'new adv'], ['Hometown', 'text', 'From', '', 'new'], ['SocialURL', 'url', 'Social profile', '', 'new'], ['WikipediaURL', 'url', 'Wikipedia', '', 'new adv'], ['IsFavorite', 'bool', 'A favorite', '', 'new']] })),
+  { to: 'music.artists', table: 'Interests',
+    cols: [['Genre', 'text', 'Genre', '', 'new'], ['Origin', 'text', 'From', 'Where the artist or band is from.', 'new'], ['ActiveSince', 'year', 'Active since', '', 'new'], ['WebsiteURL', 'url', 'Website', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']] },
+  { to: 'music.albums', table: 'PersonWorks', cols: [['Format', 'pick:Streaming|Vinyl|CD|Cassette|Digital download|Other', 'Format', '', 'new'], ['Label', 'text', 'Label', '', 'new adv']] },
+  { to: 'collections.collections', table: 'Collections',
+    cols: [['StartedYear', 'year', 'Collecting since', '', 'new'], ['StorageLocation', 'text', 'Kept in', '', 'new'], ['InsuredValue', 'money', 'Insured for', '', 'new'], ['Goal', 'text', 'Goal', 'Like "every state quarter".', 'new']] },
+  { to: 'collections.items', table: 'CollectibleItems', cols: [['PurchaseDate', 'date', 'Got it', '', 'new'], ['PurchasePrice', 'money', 'Paid', '', 'new'], ['EstimatedValue', 'money', 'Worth now', '', 'new'], ['AcquiredFrom', 'text', 'From', 'A shop, show, auction or person.', 'new']] },
+  // Finances.
+  { to: 'budget.categories', table: 'BudgetLines',
+    cols: [['Kind', 'pick:Needs|Wants|Savings|Debt|Giving|Income', 'Kind', 'Needs, wants and savings (the 50/30/20 split).', 'new'], ['Notes', 'text', 'Notes', '', 'new']] },
+  { to: 'credit.scores', table: 'CreditScores', cols: [['Notes', 'text', 'Notes', '', 'new']] },
+  { to: 'credit.reports', table: 'CreditReports', cols: [['Accounts', 'int', 'Accounts listed', '', 'new'], ['HardInquiries', 'int', 'Hard inquiries', '', 'new'], ['FileURL', 'file', 'Report', '', 'new']] },
+  { to: 'credit.freezes', table: 'CreditFreezes', cols: [['Method', 'pick:Online|Phone|Mail', 'Done by', '', 'new'], ['ConfirmationLastFour', 'last4', 'Confirmation (last 4)', 'Keep the PIN itself in your password manager.', 'new']] },
+  { to: 'credit.disputes', table: 'CreditDisputes', cols: [['Creditor', 'text', 'Creditor or collector', '', 'new'], ['Method', 'pick:Online|Mail (certified)|Phone', 'Sent by', '', 'new'], ['TrackingNumber', 'text', 'Certified mail tracking', '', 'new']] },
+  { to: 'investments.balances', table: 'AccountBalances', cols: [['Contributions', 'money', 'Put in since last', '', 'new'], ['Notes', 'text', 'Notes', '', 'new']] },
+  { to: 'investments.holdings', table: 'Investments', cols: [['PurchaseDate', 'date', 'Bought', '', 'new'], ['Notes', 'text', 'Notes', '', 'new']] },
+  { to: 'liabilities.debts', table: 'Accounts', cols: [['OrganizationID', 'ref:Organizations', 'Lender', '', 'new'], ['OpeningDate', 'date', 'Opened', '', 'new']] },
+  { to: 'freestuff.wins', table: 'FreeWins', cols: [['Notes', 'text', 'Notes', '', 'new']] },
+  { to: 'gifts.given', table: 'Gifts', cols: [['StoreName', 'text', 'From', 'The store or site.', 'new'], ['ThankYouSent', 'bool', 'Thank-you sent', '', 'new'], ['Notes', 'text', 'Notes', '', 'new']] },
+  // Food and health.
+  { to: 'groceries.list', table: 'ShoppingListItems', cols: [['StoreName', 'text', 'Store', '', 'new'], ['EstimatedPrice', 'money', 'About', '', 'new'], ['Notes', 'text', 'Notes', 'A brand, size or a coupon.', 'new']] },
+  { to: 'fitness.sleep', table: 'SleepLog', cols: [['Awakenings', 'int', 'Times woke up', '', 'new'], ['FeltRested', 'pick:Yes|Somewhat|No', 'Felt rested', '', 'new'], ['Caffeine', 'bool', 'Caffeine after noon', '', 'new'], ['Screens', 'bool', 'Screens in the last hour', '', 'new']] },
+  { to: 'nutrition.targets', table: 'NutritionTargets', cols: [['Unit', 'text', 'Unit', '', 'new'], ['Reason', 'text', 'Why', 'A doctor\'s advice, a goal.', 'new']] },
+  { to: 'mental.coping', table: 'CopingTools', cols: [['WhenToUse', 'text', 'When it helps', '', 'new'], ['Minutes', 'int', 'Takes', '', 'new'], ['SourceURL', 'url', 'Where it came from', '', 'new adv']] },
+  { to: 'hygiene.routines', table: 'CareRoutines', cols: [['TimeOfDay', 'pick:Morning|Evening|Any time', 'When', '', 'new'], ['Minutes', 'int', 'Takes', '', 'new']] },
+  { to: 'pets.pets', table: 'Pets', cols: [['Color', 'text', 'Color and markings', '', 'new'], ['WeightLb', 'num', 'Weight', '', 'new'], ['VetName', 'text', 'Vet', '', 'new'], ['VetPhone', 'phone', 'Vet phone', '', 'new'], ['LicenseTag', 'text', 'License tag', '', 'new adv'], ['Diet', 'text', 'Food', '', 'new'], ['Allergies', 'text', 'Allergies', '', 'new']] },
+  { to: 'pets.vaccines', table: 'Vaccinations', cols: [['Manufacturer', 'text', 'Maker', '', 'new adv'], ['ClinicName', 'text', 'Given at', '', 'new']] },
+  // Garden and nature.
+  { to: 'garden.gardens', table: 'Gardens',
+    cols: [['SizeSqFt', 'int', 'Size (sq ft)', '', 'new'], ['Sunlight', 'pick:Full sun|Part sun|Part shade|Full shade', 'Sun', '', 'new'], ['SoilType', 'pick:Loam|Clay|Sand|Silt|Potting mix|Raised bed mix|Unknown', 'Soil', '', 'new'], ['Irrigation', 'pick:By hand|Hose|Drip|Sprinkler|Rain only', 'Watered by', '', 'new'], ['LastFrostDate', 'date', 'Last spring frost', 'Planting dates count from it.', 'new']] },
+  { to: 'garden.care', table: 'PlantCareSchedules', cols: [['Amount', 'text', 'How much', 'Like 1 inch of water or 1 tbsp fertilizer.', 'new'], ['Notes', 'text', 'Notes', '', 'new']] },
+  { to: 'garden.history', table: 'PlantCareLogs', cols: [['Amount', 'text', 'How much', '', 'new'], ['Product', 'text', 'Product used', '', 'new']] },
+  ...['fauna', 'flora', 'fungi', 'microbes'].map((m) => ({ to: `${m}.sightings`, table: 'Sightings',
+    cols: [['Weather', 'text', 'Weather', '', 'new'], ['Habitat', 'text', 'Habitat', 'Woods, wetland, backyard…', 'new'], ['Behavior', 'text', 'What it was doing', '', 'new'], ['PhotoURL', 'file', 'Photo', '', 'new'], ['IsConfident', 'bool', 'Sure of the ID', '', 'new']] })),
+  // Learning, work and things.
+  { to: 'resume.letters', table: 'CoverLetters',
+    cols: [['OrganizationID', 'ref:Organizations', 'For', '', 'new'], ['JobTitle', 'text', 'Job', '', 'new'], ['Tone', 'pick:Formal|Warm|Brief', 'Tone', '', 'new'], ['SentDate', 'date', 'Sent', '', 'new']] },
+  { to: 'resume.resumes', table: 'Resumes', cols: [['TargetJobTitle', 'text', 'Aimed at', 'The job title this version targets.', 'new'], ['Format', 'pick:Chronological|Hybrid|Federal|Academic CV', 'Format', '', 'new'], ['UpdatedDate', 'date', 'Last updated', '', 'new']] },
+  { to: 'notebook.notes', table: 'Notes', cols: [['Tags', 'tags', 'Tags', '', 'new'], ['SourceURL', 'url', 'Source', '', 'new adv']] },
+  { to: 'systems.devices', table: 'SoftwareInstallations', cols: [['LicenseLastFour', 'last4', 'License (last 4)', '', 'new adv'], ['Notes', 'text', 'Notes', '', 'new']] },
+  { to: 'trips.packing', table: 'PackingItems', cols: [['ForPersonID', 'ref:People', 'For', '', 'new'], ['BagName', 'text', 'Bag', '', 'new'], ['IsCarryOn', 'bool', 'Carry-on', '', 'new']] },
+  { to: 'restaurants.places', table: 'Establishments', cols: [['PriceLevel', 'pick:$|$$|$$$|$$$$', 'Price', '', 'new'], ['Hours', 'text', 'Hours', '', 'new'], ['Reservations', 'pick:Not needed|Recommended|Required', 'Reservations', '', 'new'], ['DietOptions', 'checks:Vegetarian|Vegan|Gluten-free|Dairy-free|Nut-free|Kids menu', 'Good for', '', 'new'], ['Notes', 'long', 'Notes', '', 'new']] },
+  { to: 'restaurants.visits', table: 'Reviews', cols: [['PartySize', 'int', 'Party of', '', 'new'], ['Spent', 'money', 'Spent', '', 'new'], ['Ordered', 'text', 'What you had', '', 'new'], ['WouldReturn', 'bool', 'Would go back', '', 'new']] },
+  { to: 'heritage.stories', table: 'HistoryNotes', cols: [['Year', 'year', 'Year', '', 'new'], ['PeopleNamed', 'text', 'People in it', '', 'new']] },
+  { to: 'laws.rights', table: 'Rights', cols: [['WhereToComplain', 'url', 'Where to complain', '', 'new'], ['CheckedDate', 'date', 'Checked', '', 'new']] },
+  { to: 'sources.bookmarks', table: 'Bookmarks', cols: [['Tags', 'tags', 'Tags', '', 'new'], ['Author', 'text', 'Author', '', 'new adv']] },
+]);

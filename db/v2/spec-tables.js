@@ -1170,6 +1170,10 @@ export const SPEC_TABLES = {
 /** The app's own tables' fields the design's tabs write (merged into TABLES where it lacks them). */
 /** @type {Record<string, import('./records.js').TableSpec>} */
 export const SPEC_APP_TABLES = {
+  AccountBalances: { name: "BalanceDate", fields: {
+    Contributions: { type: 'money', min: 0, max: 100000000 },
+    Notes: { type: 'text', max: 300 },
+  } },
   Accounts: { name: "Name", fields: {
     Name: { type: 'text', max: 300, required: true },
     RetirementPlanType: { type: 'choice', options: ["401(k)","403(b)","457(b)","TSP","Traditional IRA","Roth IRA","SEP or Solo 401(k)","Pension","Social Security","HSA","Other"] },
@@ -1264,6 +1268,30 @@ export const SPEC_APP_TABLES = {
     BatteryChangedDate: { type: 'date' },
     RowTab: { type: 'text', max: 100 },
   } },
+  Bookmarks: { name: "Name", fields: {
+    Tags: { type: 'text', max: 1000 },
+    Author: { type: 'text', max: 300 },
+  } },
+  BudgetLines: { name: "Name", fields: {
+    Kind: { type: 'choice', options: ["Needs","Wants","Savings","Debt","Giving","Income"] },
+    Notes: { type: 'text', max: 300 },
+  } },
+  CareRoutines: { name: "Name", fields: {
+    TimeOfDay: { type: 'choice', options: ["Morning","Evening","Any time"] },
+    Minutes: { type: 'whole', min: 0, max: 1000000000 },
+  } },
+  CollectibleItems: { name: "Name", fields: {
+    PurchaseDate: { type: 'date' },
+    PurchasePrice: { type: 'money', min: 0, max: 100000000 },
+    EstimatedValue: { type: 'money', min: 0, max: 100000000 },
+    AcquiredFrom: { type: 'text', max: 300 },
+  } },
+  Collections: { name: "Name", fields: {
+    StartedYear: { type: 'whole', min: 1000, max: 2200 },
+    StorageLocation: { type: 'text', max: 300 },
+    InsuredValue: { type: 'money', min: 0, max: 100000000 },
+    Goal: { type: 'text', max: 300 },
+  } },
   CommunityGroups: { name: "Name", fields: {
     Name: { type: 'text', max: 300, required: true },
     MeetingSchedule: { type: 'text', max: 300 },
@@ -1282,6 +1310,67 @@ export const SPEC_APP_TABLES = {
     HowWeMet: { type: 'text', max: 300 },
     Birthday: { type: 'partial' },
     Interests: { type: 'text', max: 300 },
+  } },
+  CopingTools: { name: "Name", fields: {
+    WhenToUse: { type: 'text', max: 300 },
+    Minutes: { type: 'whole', min: 0, max: 1000000000 },
+    SourceURL: { type: 'url' },
+  } },
+  CoverLetters: { name: "Name", fields: {
+    OrganizationID: { type: 'ref', ref: "Organizations" },
+    JobTitle: { type: 'text', max: 300 },
+    Tone: { type: 'choice', options: ["Formal","Warm","Brief"] },
+    SentDate: { type: 'date' },
+  } },
+  Creators: { name: "Name", fields: {
+    Birthdate: { type: 'date' },
+    Hometown: { type: 'text', max: 300 },
+    SocialURL: { type: 'url' },
+    WikipediaURL: { type: 'url' },
+    IsFavorite: { type: 'check' },
+  } },
+  CreditDisputes: { name: "Item", fields: {
+    Creditor: { type: 'text', max: 300 },
+    Method: { type: 'choice', options: ["Online","Mail (certified)","Phone"] },
+    TrackingNumber: { type: 'text', max: 300 },
+  } },
+  CreditFreezes: { name: "Bureau", fields: {
+    Method: { type: 'choice', options: ["Online","Phone","Mail"] },
+    ConfirmationLastFour: { type: 'text', max: 4, last4: true },
+  } },
+  CreditReports: { name: "Bureau", fields: {
+    Accounts: { type: 'whole', min: 0, max: 1000000000 },
+    HardInquiries: { type: 'whole', min: 0, max: 1000000000 },
+    FileURL: { type: 'url' },
+  } },
+  CreditScores: { name: "Score", fields: {
+    Notes: { type: 'text', max: 300 },
+  } },
+  Establishments: { name: "Name", fields: {
+    PriceLevel: { type: 'choice', options: ["$","$$","$$$","$$$$"] },
+    Hours: { type: 'text', max: 300 },
+    Reservations: { type: 'choice', options: ["Not needed","Recommended","Required"] },
+    DietOptions: { type: 'text', max: 1000, checks: ["Vegetarian","Vegan","Gluten-free","Dairy-free","Nut-free","Kids menu"] },
+    Notes: { type: 'long', max: 10000 },
+  } },
+  FreeWins: { name: "Prize", fields: {
+    Notes: { type: 'text', max: 300 },
+  } },
+  Gardens: { name: "Name", fields: {
+    SizeSqFt: { type: 'whole', min: 0, max: 1000000000 },
+    Sunlight: { type: 'choice', options: ["Full sun","Part sun","Part shade","Full shade"] },
+    SoilType: { type: 'choice', options: ["Loam","Clay","Sand","Silt","Potting mix","Raised bed mix","Unknown"] },
+    Irrigation: { type: 'choice', options: ["By hand","Hose","Drip","Sprinkler","Rain only"] },
+    LastFrostDate: { type: 'date' },
+  } },
+  Gifts: { name: "Description", fields: {
+    StoreName: { type: 'text', max: 300 },
+    ThankYouSent: { type: 'check' },
+    Notes: { type: 'text', max: 300 },
+  } },
+  HistoryNotes: { name: "Title", fields: {
+    Year: { type: 'whole', min: 1000, max: 2200 },
+    PeopleNamed: { type: 'text', max: 300 },
   } },
   Homes: { name: "Name", fields: {
     Name: { type: 'text', max: 300, required: true },
@@ -1337,6 +1426,15 @@ export const SPEC_APP_TABLES = {
     IsFollowing: { type: 'check' },
     Topic: { type: 'choice', options: ["Economy","Taxes","Health care","Education","Environment","Energy","Housing","Immigration","Criminal justice","Civil rights","Foreign policy","Veterans","Labor","Technology","Transportation","Other"] },
     RowTab: { type: 'text', max: 100 },
+    Genre: { type: 'text', max: 300 },
+    Origin: { type: 'text', max: 300 },
+    ActiveSince: { type: 'whole', min: 1000, max: 2200 },
+    WebsiteURL: { type: 'url' },
+    Notes: { type: 'long', max: 10000 },
+  } },
+  Investments: { name: "Name", fields: {
+    PurchaseDate: { type: 'date' },
+    Notes: { type: 'text', max: 300 },
   } },
   ListItems: { name: "Text", fields: {
     Text: { type: 'text', max: 300, required: true },
@@ -1409,6 +1507,12 @@ export const SPEC_APP_TABLES = {
     ActionItems: { type: 'long', max: 10000 },
     NextMeetingDate: { type: 'date' },
     RowTab: { type: 'text', max: 100 },
+    Tags: { type: 'text', max: 1000 },
+    SourceURL: { type: 'url' },
+  } },
+  NutritionTargets: { name: "Nutrient", fields: {
+    Unit: { type: 'text', max: 300 },
+    Reason: { type: 'text', max: 300 },
   } },
   OnlineAccounts: { name: "Username", fields: {
     OrganizationID: { type: 'ref', ref: "Organizations", required: true },
@@ -1446,6 +1550,11 @@ export const SPEC_APP_TABLES = {
     Notes: { type: 'long', max: 10000 },
     EIN: { type: 'text', max: 60 },
     Cause: { type: 'choice', options: ["Animals","Arts and culture","Children and youth","Civil rights","Disaster relief","Education","Environment","Food and hunger","Health","Housing","International","Medical research","Mental health","Seniors","Veterans","Other"] },
+  } },
+  PackingItems: { name: "Name", fields: {
+    ForPersonID: { type: 'ref', ref: "People" },
+    BagName: { type: 'text', max: 300 },
+    IsCarryOn: { type: 'check' },
   } },
   PantryItems: { name: "Name", fields: {
     Name: { type: 'text', max: 300, required: true },
@@ -1570,6 +1679,38 @@ export const SPEC_APP_TABLES = {
     YearsOfExperience: { type: 'number', min: -1000000000000, max: 1000000000000 },
     LastUsedYear: { type: 'whole', min: 1000, max: 2200 },
   } },
+  PersonWorks: { name: "Status", fields: {
+    Format: { type: 'choice', options: ["Streaming","Vinyl","CD","Cassette","Digital download","Other"] },
+    Label: { type: 'text', max: 300 },
+  } },
+  Pets: { name: "Name", fields: {
+    Color: { type: 'text', max: 300 },
+    WeightLb: { type: 'number', min: -1000000000000, max: 1000000000000 },
+    VetName: { type: 'text', max: 300 },
+    VetPhone: { type: 'text', max: 40 },
+    LicenseTag: { type: 'text', max: 300 },
+    Diet: { type: 'text', max: 300 },
+    Allergies: { type: 'text', max: 300 },
+  } },
+  PlantCareLogs: { name: "CareType", fields: {
+    Amount: { type: 'text', max: 300 },
+    Product: { type: 'text', max: 300 },
+  } },
+  PlantCareSchedules: { name: "CareType", fields: {
+    Amount: { type: 'text', max: 300 },
+    Notes: { type: 'text', max: 300 },
+  } },
+  Resumes: { name: "Name", fields: {
+    TargetJobTitle: { type: 'text', max: 300 },
+    Format: { type: 'choice', options: ["Chronological","Hybrid","Federal","Academic CV"] },
+    UpdatedDate: { type: 'date' },
+  } },
+  Reviews: { name: "Title", fields: {
+    PartySize: { type: 'whole', min: 0, max: 1000000000 },
+    Spent: { type: 'money', min: 0, max: 100000000 },
+    Ordered: { type: 'text', max: 300 },
+    WouldReturn: { type: 'check' },
+  } },
   Rights: { name: "Name", fields: {
     Name: { type: 'text', max: 300, required: true },
     Topic: { type: 'choice', options: ["Tenant","Worker","Consumer","Voting","Disability","Privacy","Police","Health Care","Education","Immigration","Other","Work","Housing","Veterans","Health","Speech"] },
@@ -1590,6 +1731,27 @@ export const SPEC_APP_TABLES = {
     Latitude: { type: 'number', min: -1000000000000, max: 1000000000000, required: true },
     Longitude: { type: 'number', min: -1000000000000, max: 1000000000000, required: true },
     RowTab: { type: 'text', max: 100 },
+  } },
+  ShoppingListItems: { name: "Name", fields: {
+    StoreName: { type: 'text', max: 300 },
+    Notes: { type: 'text', max: 300 },
+  } },
+  Sightings: { name: "PlaceName", fields: {
+    Weather: { type: 'text', max: 300 },
+    Habitat: { type: 'text', max: 300 },
+    Behavior: { type: 'text', max: 300 },
+    PhotoURL: { type: 'url' },
+    IsConfident: { type: 'check' },
+  } },
+  SleepLog: { name: "SleepEnd", fields: {
+    Awakenings: { type: 'whole', min: 0, max: 1000000000 },
+    FeltRested: { type: 'choice', options: ["Yes","Somewhat","No"] },
+    Caffeine: { type: 'check' },
+    Screens: { type: 'check' },
+  } },
+  SoftwareInstallations: { name: "InstalledDate", fields: {
+    LicenseLastFour: { type: 'text', max: 4, last4: true },
+    Notes: { type: 'text', max: 300 },
   } },
   Tasks: { name: "Title", fields: {
     Title: { type: 'text', max: 300, required: true },
@@ -1643,6 +1805,7 @@ export const SPEC_APP_TABLES = {
     LotNumber: { type: 'text', max: 300 },
     Site: { type: 'choice', options: ["Left arm","Right arm","Left thigh","Right thigh","Oral","Nasal","Other"] },
     ProofURL: { type: 'url' },
+    ClinicName: { type: 'text', max: 300 },
   } },
   Watches: { name: "Name", fields: {
     Name: { type: 'text', max: 300, required: true },

@@ -178,4 +178,19 @@ export default {
   'frame.resume.me.phone': 'Phone',
   'frame.resume.me.location': 'City and state',
   'frame.resume.me.linkedin': 'LinkedIn profile',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.resume.f.Tone": "Tone",
+  "frame.resume.o.Tone.Formal": "Formal",
+  "frame.resume.o.Tone.Warm": "Warm",
+  "frame.resume.o.Tone.Brief": "Brief",
+  "frame.resume.f.SentDate": "Sent",
+  "frame.resume.f.TargetJobTitle": "Aimed at",
+  "frame.resume.f.TargetJobTitle.hint": "The job title this version targets.",
+  "frame.resume.f.Format": "Format",
+  "frame.resume.o.Format.Chronological": "Chronological",
+  "frame.resume.o.Format.Hybrid": "Hybrid",
+  "frame.resume.o.Format.Federal": "Federal",
+  "frame.resume.o.Format.Academic CV": "Academic CV",
+  "frame.resume.f.UpdatedDate": "Last updated",
+  // END forms pass
 };

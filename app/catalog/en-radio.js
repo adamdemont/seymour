@@ -64,4 +64,10 @@ export default {
   'frame.radio.f.CreatorsNotes': 'Notes',
   'frame.radio.m.KnownFor': 'Known for {v}',
   'frame.radio.tab.help': 'Find stations',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.radio.f.Birthdate": "Born",
+  "frame.radio.f.Hometown": "From",
+  "frame.radio.f.SocialURL": "Social profile",
+  "frame.radio.f.WikipediaURL": "Wikipedia",
+  // END forms pass
 };

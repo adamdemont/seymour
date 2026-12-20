@@ -25,6 +25,8 @@ export interface AccountBalancesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Contributions: number | null;
+  Notes: string | null;
   /** Links to Accounts. */
   AccountID: number;
   /** Date: 1985, 1985-09 or 1985-09-09. */
@@ -583,6 +585,8 @@ export interface BookmarksRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Tags: string | null;
+  Author: string | null;
   Name: string;
   URL: string | null;
   /** Short excerpt. */
@@ -625,6 +629,8 @@ export interface BudgetLinesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Kind: string | null;
+  Notes: string | null;
   /** Links to Budgets. */
   BudgetID: number;
   /** Links to Categories. */
@@ -803,6 +809,8 @@ export interface CareRoutinesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  TimeOfDay: string | null;
+  Minutes: number | null;
   Name: string;
   /** Options: Morning, Evening, Daily, Weekly, Monthly, As Needed. */
   Schedule: string;
@@ -987,6 +995,10 @@ export interface CollectibleItemsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  PurchaseDate: string | null;
+  PurchasePrice: number | null;
+  EstimatedValue: number | null;
+  AcquiredFrom: string | null;
   /** Links to Collections. */
   CollectionID: number | null;
   Name: string;
@@ -1023,6 +1035,10 @@ export interface CollectionsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  StartedYear: number | null;
+  StorageLocation: string | null;
+  InsuredValue: number | null;
+  Goal: string | null;
   /** e.g. Vinyl Records. */
   Name: string;
   /** Options: Trading Cards, Coins, Stamps, Comics, Records, Books, Toys, Antiques, Art, Memorabilia, Other. */
@@ -1165,6 +1181,9 @@ export interface CopingToolsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  WhenToUse: string | null;
+  Minutes: number | null;
+  SourceURL: string | null;
   Name: string;
   /** Options: Warning Sign, Calming, Movement, Distraction, Grounding, Reach Out, Professional, Safe Place, Reason to Live, Other. */
   ToolType: string;
@@ -1260,6 +1279,11 @@ export interface CoverLettersRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  OrganizationID: number | null;
+  JobTitle: string | null;
+  /** Options: Formal, Warm, Direct. */
+  Tone: string | null;
+  SentDate: string | null;
   /** Links to People. */
   PersonID: number | null;
   Name: string;
@@ -1328,6 +1352,11 @@ export interface CreatorsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Birthdate: string | null;
+  Hometown: string | null;
+  SocialURL: string | null;
+  WikipediaURL: string | null;
+  IsFavorite: number | null;
   Name: string;
   Role: string;
   KnownFor: string | null;
@@ -1346,6 +1375,9 @@ export interface CreditDisputesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Creditor: string | null;
+  Method: string | null;
+  TrackingNumber: string | null;
   /** What's wrong, e.g. Late payment reported in March 2026. */
   Item: string;
   /** Options: Equifax, Experian, TransUnion, ChexSystems, NCTUE, Innovis. */
@@ -1370,6 +1402,8 @@ export interface CreditFreezesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Method: string | null;
+  ConfirmationLastFour: string | null;
   /** Options: Equifax, Experian, TransUnion, ChexSystems, NCTUE, Innovis. */
   Bureau: string;
   /** Options: Frozen, Thawed, Not Frozen, Fraud alert. Colors: green, orange, gray. */
@@ -1392,6 +1426,10 @@ export interface CreditReportsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Accounts: number | null;
+  HardInquiries: number | null;
+  /** The report, in private storage. */
+  FileURL: string | null;
   /** Options: Equifax, Experian, TransUnion, ChexSystems, NCTUE, Innovis, Tenant screening, Employment screening. */
   Bureau: string;
   /** Date: 1985, 1985-09 or 1985-09-09. */
@@ -1415,6 +1453,7 @@ export interface CreditScoresRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Notes: string | null;
   Score: number;
   /** Options: FICO 8, FICO 9, FICO 10, FICO 10T, FICO Bankcard, FICO Auto, VantageScore 3, VantageScore 4, Other. */
   Model: string | null;
@@ -1840,6 +1879,12 @@ export interface EstablishmentsRow {
   ID: number;
   /** Stable identity shared across apps (e.g. a commons key); never changes once set. */
   Key: string;
+  /** Options: $, $$, $$$, $$$$. */
+  PriceLevel: string | null;
+  Hours: string | null;
+  Reservations: string | null;
+  DietOptions: string | null;
+  Notes: string | null;
   /** Wikidata item, e.g. Q42. */
   WikidataID: string | null;
   /** Links to Organizations. The operator. */
@@ -2219,6 +2264,7 @@ export interface FreeWinsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Notes: string | null;
   Prize: string;
   /** Links to FreeOpportunities. */
   FreeOpportunityID: number | null;
@@ -2270,6 +2316,11 @@ export interface GardensRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  SizeSqFt: number | null;
+  Sunlight: string | null;
+  SoilType: string | null;
+  Irrigation: string | null;
+  LastFrostDate: string | null;
   Name: string;
   /** Options: In-Ground, Raised Beds, Container, Greenhouse, Indoor, Community Plot. */
   GardenType: string | null;
@@ -2357,6 +2408,9 @@ export interface GiftsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  StoreName: string | null;
+  ThankYouSent: number | null;
+  Notes: string | null;
   /** Options: Given, Received. */
   Direction: string;
   /** Links to People. The giver or recipient. */
@@ -2729,6 +2783,8 @@ export interface HistoryNotesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Year: number | null;
+  PeopleNamed: string | null;
   Title: string;
   /** As written, e.g. the old mill on Bay Street. */
   PlaceName: string | null;
@@ -3100,6 +3156,11 @@ export interface InterestsRow {
   MyView: string | null;
   Topic: string | null;
   RowTab: string | null;
+  Genre: string | null;
+  Origin: string | null;
+  ActiveSince: number | null;
+  WebsiteURL: string | null;
+  Notes: string | null;
   Name: string;
   /** Links to Categories. */
   CategoryID: number | null;
@@ -3241,6 +3302,8 @@ export interface InvestmentsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  PurchaseDate: string | null;
+  Notes: string | null;
   /** Links to Accounts. */
   AccountID: number;
   /** Options: Stock, ETF, Mutual Fund, Bond, Crypto, CD, Other. */
@@ -4312,6 +4375,8 @@ export interface NotesRow {
   ActionItems: string | null;
   NextMeetingDate: string | null;
   RowTab: string | null;
+  Tags: string | null;
+  SourceURL: string | null;
   /** Table name, e.g. Contacts; empty for a standalone note. */
   EntityType: string | null;
   EntityID: number | null;
@@ -4338,6 +4403,8 @@ export interface NutritionTargetsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Unit: string | null;
+  Reason: string | null;
   Nutrient: string;
   /** Options: At Least, At Most, About. */
   Direction: string;
@@ -4578,6 +4645,9 @@ export interface PackingItemsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  ForPersonID: number | null;
+  BagName: string | null;
+  IsCarryOn: number | null;
   /** Links to Trips. */
   TripID: number;
   /** Links to People. Whose bag. */
@@ -5243,6 +5313,9 @@ export interface PersonWorksRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  /** Options: Hardcover, Paperback, E-book, Audiobook, Library loan. */
+  Format: string | null;
+  Label: string | null;
   /** Links to People. */
   PersonID: number | null;
   /** Links to Works. */
@@ -5280,6 +5353,13 @@ export interface PetsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Color: string | null;
+  WeightLb: number | null;
+  VetName: string | null;
+  VetPhone: string | null;
+  LicenseTag: string | null;
+  Diet: string | null;
+  Allergies: string | null;
   Name: string;
   /** Options: Dog, Cat, Bird, Fish, Rabbit, Reptile, Horse, Small mammal, Other. */
   Species: string;
@@ -5337,6 +5417,8 @@ export interface PlantCareLogsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Amount: string | null;
+  Product: string | null;
   /** Links to Plantings. */
   PlantingID: number;
   /** Options: Water, Fertilize, Prune, Repot, Mist, Rotate, Spray, Observation. */
@@ -5358,6 +5440,8 @@ export interface PlantCareSchedulesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Amount: string | null;
+  Notes: string | null;
   /** Links to Plantings. */
   PlantingID: number;
   /** Options: Water, Fertilize, Prune, Repot, Mist, Rotate, Spray, Pest check, Mulch, Cover for frost. */
@@ -6031,6 +6115,9 @@ export interface ResumesRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  TargetJobTitle: string | null;
+  Format: string | null;
+  UpdatedDate: string | null;
   /** Links to People. */
   PersonID: number | null;
   Name: string;
@@ -6055,6 +6142,10 @@ export interface ReviewsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  PartySize: number | null;
+  Spent: number | null;
+  Ordered: string | null;
+  WouldReturn: number | null;
   EntityType: string;
   EntityID: number | null;
   /** The row's text key, for tables keyed by text (e.g. a Key or slug); use instead of EntityID. */
@@ -6401,6 +6492,8 @@ export interface ShoppingListItemsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  StoreName: string | null;
+  Notes: string | null;
   /** Links to ShoppingLists. */
   ShoppingListID: number;
   Name: string;
@@ -6468,6 +6561,12 @@ export interface SightingsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Weather: string | null;
+  Habitat: string | null;
+  Behavior: string | null;
+  /** In private storage. */
+  PhotoURL: string | null;
+  IsConfident: number | null;
   /** Links to Species. */
   SpeciesID: number;
   /** UTC milliseconds since 1970. */
@@ -6510,6 +6609,10 @@ export interface SleepLogRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  Awakenings: number | null;
+  FeltRested: string | null;
+  Caffeine: number | null;
+  Screens: number | null;
   /** Links to People. Empty means the app's own user (single-user apps have no People row for "me"). */
   PersonID: number | null;
   /** UTC milliseconds since 1970. */
@@ -6559,6 +6662,8 @@ export interface SoftwareInstallationsRow {
   ID: number;
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
+  LicenseLastFour: string | null;
+  Notes: string | null;
   /** Links to HardwareItems. */
   HardwareItemID: number;
   /** Links to SoftwareVersions. */
@@ -7400,6 +7505,7 @@ export interface VaccinationsRow {
   Manufacturer: string | null;
   Site: string | null;
   ProofURL: string | null;
+  ClinicName: string | null;
   /** Links to People. */
   PersonID: number | null;
   /** Links to Pets. */

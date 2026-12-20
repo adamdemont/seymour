@@ -104,4 +104,8 @@ export default {
   'frame.laws.f.OpinionURL': 'Opinion or docket',
   'frame.laws.open.OpinionURL': 'Read it',
   'frame.laws.tab.help': 'Free help',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.laws.f.WhereToComplainURL": "Where to complain",
+  "frame.laws.f.CheckedDate": "Checked",
+  // END forms pass
 };

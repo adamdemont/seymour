@@ -71,4 +71,20 @@ export default {
   'frame.music.stat.toHear': 'To hear',
   'frame.music.stat.year': 'Heard in {year}',
   'frame.music.stat.stars': 'Average stars',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.music.f.Genre": "Genre",
+  "frame.music.f.Origin": "From",
+  "frame.music.f.Origin.hint": "Where the artist or band is from.",
+  "frame.music.f.ActiveSince": "Active since",
+  "frame.music.f.WebsiteURL": "Website",
+  "frame.music.f.Notes": "Notes",
+  "frame.music.f.Format": "Format",
+  "frame.music.o.Format.Streaming": "Streaming",
+  "frame.music.o.Format.Vinyl": "Vinyl",
+  "frame.music.o.Format.CD": "CD",
+  "frame.music.o.Format.Cassette": "Cassette",
+  "frame.music.o.Format.Digital download": "Digital download",
+  "frame.music.o.Format.Other": "Other",
+  "frame.music.f.Label": "Label",
+  // END forms pass
 };

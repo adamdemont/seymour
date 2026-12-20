@@ -59,4 +59,9 @@ export default {
   'frame.nutrition.today.pct': '{pct}% of your target',
   'frame.nutrition.today.over': 'Over',
   'frame.nutrition.today.short': 'Not yet',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.nutrition.f.Unit": "Unit",
+  "frame.nutrition.f.Reason": "Why",
+  "frame.nutrition.f.Reason.hint": "A doctor's advice, a goal.",
+  // END forms pass
 };

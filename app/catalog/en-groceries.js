@@ -62,4 +62,10 @@ export default {
   'frame.groceries.nova': 'NOVA group {n}',
   'frame.groceries.offPage': 'On Open Food Facts',
   'frame.groceries.offCredit': 'From Open Food Facts, a free database anyone can add to (Open Database License). Only what you typed was sent.',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.groceries.f.StoreName": "Store",
+  "frame.groceries.f.EstimatedPrice": "About",
+  "frame.groceries.f.Notes": "Notes",
+  "frame.groceries.f.Notes.hint": "A brand, size or a coupon.",
+  // END forms pass
 };

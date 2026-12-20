@@ -86,4 +86,8 @@ export default {
   'frame.liabilities.cards.one': '{pct}% used: {owed} of {limit}',
   'frame.liabilities.cards.high': 'Over 30%',
   'frame.liabilities.cards.ok': 'Under 30%',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.liabilities.f.OrganizationID": "Lender",
+  "frame.liabilities.f.OpeningDate": "Opened",
+  // END forms pass
 };

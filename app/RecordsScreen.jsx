@@ -33,6 +33,7 @@ import { EditTable, useView } from './EditTable.jsx';
 import { when as partialWhen } from './partial-dates.js';
 import { DROPDOWN_MAX, loadList } from './spec/lists.js';
 import { smartOf, smartDefaults, tidyValue, historyOf, sectionsOf } from './form-smart.js';
+import { withFormExtras } from './spec/form-extras-apply.js';
 import { linksFor, loadStateLinks } from './spec/form-rules.js';
 
 /** @typedef {import('@db/v2/store.js').Change} Change */
@@ -70,7 +71,8 @@ import { linksFor, loadStateLinks } from './spec/form-rules.js';
  *   suggest?: (typed: string, picks: { [query: string]: { key: string, name: string }[] }) => { value: string, label: string }[], as?: string, addOnly?: boolean, virtual?: import('@db/v2/records.js').FieldSpec, optional?: boolean, place?: string,
  *   typeMax?: number, loose?: boolean, label?: (p: any) => string, aka?: string[], importOnly?: boolean, sheet?: (cell: string) => string | null | undefined,
  *   choices?: readonly (readonly [string, string])[], checks?: readonly string[], fills?: (value: any, v: { [col: string]: any }) => { [col: string]: any } | null | undefined,
- *   more?: boolean, size?: import('./form-smart.js').Size, section?: import('./form-smart.js').Section }} FormField
+ *   more?: boolean, size?: import('./form-smart.js').Size, section?: import('./form-smart.js').Section, list?: string }} FormField
+ * list: a standard list to pick from by its name (app/spec/lists.js: states, currencies), loaded when the form opens.
  * more: under More details (fields most people never change). size and section: where it sits, where app/form-smart.js's
  * rules (by what the field is) would put it elsewhere.
  * choices: a standard list to pick from (a state, a country, a currency), as [kept value, words shown]; a long one is typed into with suggestions.
@@ -185,7 +187,9 @@ export const moment = (ms) => (typeof ms === 'number' ? new Date(ms).toLocaleStr
 const optionWord = (m, f, o) => (f.words ? t(`frame.${m.id}.o.${f.col}.${o}`) : o);
 
 /** @param {{ m: RecordModule }} props */
-export function RecordsScreen({ m }) {
+export function RecordsScreen({ m: given }) {
+  // The forms pass's fields on this module's forms (app/spec/form-extras-apply.js).
+  const m = withFormExtras(given);
   const ready = useWords(/** @type {any} */ (m.id));
   // Every tab's rows (their counts show on the tabs), and the rows a ref can pick from.
   const results = m.tabs.map((x) => /** @type {any[] | null} */ (useQuery(x.query).result.value ?? null));
@@ -506,12 +510,12 @@ function RecordForm({ m, tab, row, prefill, rows, picks, onClose }) {
   const [lists, setLists] = useState(/** @type {Map<string, readonly (readonly [string, string])[]>} */ (new Map()));
   useEffect(() => {
     let on = true;
-    const names = [...new Set([...smart.values()].flatMap((x) => [x.choices, x.suggest]).filter((x) => typeof x === 'string'))];
+    const names = [...new Set([...smart.values()].flatMap((x) => [x.choices, x.suggest]).concat(tab.fields.map((f) => f.list)).filter((x) => typeof x === 'string'))];
     Promise.all(names.map((n) => loadList(/** @type {string} */ (n)).then((c) => /** @type {const} */ ([n, c]), () => /** @type {const} */ ([n, []])))).then((x) => { if (on && x.length) setLists(new Map(/** @type {any} */ (x))); });
     return () => { on = false; };
   }, [tab]);
   /** A field with what its kind adds (a list to pick from). @param {FormField} f @returns {FormField} */
-  const withList = (f) => { const c = smart.get(f.col)?.choices; const l = c ? lists.get(c) : null; return l && l.length && !f.choices ? { ...f, choices: l } : f; };
+  const withList = (f) => { const c = f.list ?? smart.get(f.col)?.choices; const l = c ? lists.get(c) : null; return l && l.length && !f.choices ? { ...f, choices: l } : f; };
   const named = (/** @type {FormField} */ f, /** @type {unknown} */ k) => (f.create ? (picks[f.pick ?? ''] ?? []).find((p) => p.key === k)?.name ?? null : k);
   const multi = (/** @type {unknown} */ x) => { if (Array.isArray(x)) return x; try { const v = JSON.parse(String(x ?? '[]')); return Array.isArray(v) ? v : []; } catch { return []; } };
   const start = () => (row ? { ...Object.fromEntries(tab.fields.map((f) => [f.col, f.virtual?.type === 'multi' ? multi(row[f.col]) : named(f, row[f.col] ?? null)])),

@@ -101,4 +101,15 @@ export default {
   'frame.pets.minutes': '{n} min',
   'frame.pets.markDone': 'Mark done',
   'frame.pets.doneSaid': 'Marked {pet}’s visit done.',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.pets.f.Color": "Color and markings",
+  "frame.pets.f.WeightLb": "Weight",
+  "frame.pets.f.VetName": "Vet",
+  "frame.pets.f.VetPhone": "Vet phone",
+  "frame.pets.f.LicenseTag": "License tag",
+  "frame.pets.f.Diet": "Food",
+  "frame.pets.f.Allergies": "Allergies",
+  "frame.pets.f.Manufacturer": "Maker",
+  "frame.pets.f.ClinicName": "Given at",
+  // END forms pass
 };

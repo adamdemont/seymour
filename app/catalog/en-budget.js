@@ -179,4 +179,14 @@ export default {
   'frame.budget.credit.transunion.what': 'Free. Lift it for a day when you apply for credit yourself.',
   'frame.budget.credit.theft': 'Report identity theft (IdentityTheft.gov)',
   'frame.budget.credit.theft.what': 'The FTC’s free step-by-step plan if someone used your information.',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.budget.f.Kind": "Kind",
+  "frame.budget.f.Kind.hint": "Needs, wants and savings (the 50/30/20 split).",
+  "frame.budget.o.Kind.Needs": "Needs",
+  "frame.budget.o.Kind.Wants": "Wants",
+  "frame.budget.o.Kind.Savings": "Savings",
+  "frame.budget.o.Kind.Debt": "Debt",
+  "frame.budget.o.Kind.Giving": "Giving",
+  "frame.budget.o.Kind.Income": "Income",
+  // END forms pass
 };

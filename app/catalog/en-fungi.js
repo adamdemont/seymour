@@ -78,4 +78,12 @@ export default {
   'frame.fungi.lookup': 'Look up in iNaturalist',
   'frame.fungi.lookupFailed': 'iNaturalist didn’t answer. Try again, or type the names yourself.',
   'frame.fungi.lookupCredit': 'Names from iNaturalist, a free project of the California Academy of Sciences and National Geographic.',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.fungi.f.Weather": "Weather",
+  "frame.fungi.f.Habitat": "Habitat",
+  "frame.fungi.f.Habitat.hint": "Woods, wetland, backyard…",
+  "frame.fungi.f.Behavior": "What it was doing",
+  "frame.fungi.f.PhotoURL": "Photo",
+  "frame.fungi.f.IsConfident": "Sure of the ID",
+  // END forms pass
 };

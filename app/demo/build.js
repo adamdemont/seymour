@@ -13,6 +13,7 @@ import { QUERIES } from '../../db/v2/queries.js';
 import { recordChanges } from '../record-save.js';
 import { SPEC_MODULES } from '../spec/manifest.js';
 import { specModule } from '../spec/SpecScreen.jsx';
+import { withFormExtras } from '../spec/form-extras-apply.js';
 import { loadList } from '../spec/lists.js';
 import { OWN_FILES } from '../spec/own.js';
 import { DESIGN_ROWS } from './design-rows.js';
@@ -38,7 +39,7 @@ export async function allModules() {
   const files = /** @type {Record<string, () => Promise<any>>} */ (import.meta.glob('../records/*.jsx'));
   for (const load of Object.values(files)) {
     const mod = /** @type {Record<string, any>} */ (await load());
-    for (const x of Object.values(mod)) if (x && typeof x === 'object' && typeof x.id === 'string' && Array.isArray(x.tabs) && x.tabs.every((/** @type {any} */ t) => t && typeof t.query === 'string')) out.push(x);
+    for (const x of Object.values(mod)) if (x && typeof x === 'object' && typeof x.id === 'string' && Array.isArray(x.tabs) && x.tabs.every((/** @type {any} */ t) => t && typeof t.query === 'string')) out.push(withFormExtras(x));
   }
   for (const M of SPEC_MODULES) {
     const names = [...new Set(M.tabs.flatMap((x) => x.fields.map((f) => f.list ?? '').filter(Boolean)))];
@@ -47,6 +48,8 @@ export async function allModules() {
     const own = file ? (await file().catch(() => ({ default: {} }))).default : {};
     out.push(specModule(M, /** @type {any} */ (lists), own));
   }
+  // A field picked from a standard list by name (the forms pass's fields) gets that list, so its sample is one of it.
+  for (const m of out) for (const T of m.tabs) for (const f of T.fields) if (f.list && !f.choices) f.choices = await loadList(f.list).catch(() => []);
   // One of each (a module two screens share appears once).
   return [...new Map(out.map((m) => [m.id, m])).values()];
 }

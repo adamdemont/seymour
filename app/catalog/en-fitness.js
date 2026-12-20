@@ -62,4 +62,13 @@ export default {
   'frame.fitness.stat.quality': 'How well, this week',
   'frame.fitness.stat.of5': 'Out of 5',
   'frame.fitness.stat.none': 'None',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.fitness.f.Awakenings": "Times woke up",
+  "frame.fitness.f.FeltRested": "Felt rested",
+  "frame.fitness.o.FeltRested.Yes": "Yes",
+  "frame.fitness.o.FeltRested.Somewhat": "Somewhat",
+  "frame.fitness.o.FeltRested.No": "No",
+  "frame.fitness.f.Caffeine": "Caffeine after noon",
+  "frame.fitness.f.Screens": "Screens in the last hour",
+  // END forms pass
 };

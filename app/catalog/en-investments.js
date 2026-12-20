@@ -169,4 +169,7 @@ export default {
   'frame.investments.there': 'You’re there',
   'frame.investments.act.reached': 'Mark reached',
   'frame.investments.saidReached': 'Goal reached. Well done.',
+  // BEGIN forms pass (scripts/spec-app.mjs from design/everything/specs/forms.js; do not edit by hand)
+  "frame.investments.f.Contributions": "Put in since last",
+  // END forms pass
 };

@@ -1581,6 +1581,11 @@ CREATE TABLE IF NOT EXISTS Interests (
   MyView TEXT, -- spec column
   Topic TEXT CHECK (Topic IS NULL OR Topic IN ('Economy', 'Taxes', 'Health care', 'Education', 'Environment', 'Energy', 'Housing', 'Immigration', 'Criminal justice', 'Civil rights', 'Foreign policy', 'Veterans', 'Labor', 'Technology', 'Transportation', 'Other')), -- spec column
   RowTab TEXT, -- spec column
+  Genre TEXT, -- spec column
+  Origin TEXT, -- spec column
+  ActiveSince INTEGER, -- spec column
+  WebsiteURL TEXT, -- spec column
+  Notes TEXT, -- spec column
   Name TEXT NOT NULL,
   CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL,
   Keywords TEXT,                   -- comma-separated
@@ -1998,6 +2003,9 @@ CREATE INDEX IF NOT EXISTS PersonPhonesByPerson ON PersonPhones (PersonID);
 CREATE TABLE IF NOT EXISTS Resumes (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  TargetJobTitle TEXT, -- spec column
+  Format TEXT CHECK (Format IS NULL OR Format IN ('Chronological', 'Hybrid', 'Federal', 'Academic CV')), -- spec column
+  UpdatedDate TEXT CHECK (UpdatedDate IS NULL OR UpdatedDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
   Name TEXT NOT NULL,
   Summary TEXT,
@@ -2029,6 +2037,10 @@ CREATE INDEX IF NOT EXISTS ResumeItemsByResume ON ResumeItems (ResumeID);
 CREATE TABLE IF NOT EXISTS CoverLetters (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  OrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL, -- spec column
+  JobTitle TEXT, -- spec column
+  Tone TEXT CHECK (Tone IS NULL OR Tone IN ('Formal', 'Warm', 'Brief')), -- spec column
+  SentDate TEXT CHECK (SentDate IS NULL OR SentDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
   Name TEXT NOT NULL,
   Content TEXT,                    -- may hold {Organization}, {Job title}, {Hiring manager}, {Today}, {My name}
@@ -2473,6 +2485,8 @@ CREATE INDEX IF NOT EXISTS WorkPartsByChild ON WorkParts (ChildWorkID);
 CREATE TABLE IF NOT EXISTS PersonWorks (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Format TEXT CHECK (Format IS NULL OR Format IN ('Streaming', 'Vinyl', 'CD', 'Cassette', 'Digital download', 'Other')), -- spec column
+  Label TEXT, -- spec column
   PersonID INTEGER REFERENCES People (ID),
   WorkID INTEGER NOT NULL REFERENCES Works (ID),
   Status TEXT NOT NULL DEFAULT 'Want To' CHECK (Status IN ('Want To', 'In Progress', 'On Hold', 'Completed', 'Dropped')),
@@ -2745,6 +2759,13 @@ CREATE INDEX IF NOT EXISTS RecallsByBelonging ON Recalls (BelongingID);
 CREATE TABLE IF NOT EXISTS Pets (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Color TEXT, -- spec column
+  WeightLb REAL, -- spec column
+  VetName TEXT, -- spec column
+  VetPhone TEXT, -- spec column
+  LicenseTag TEXT, -- spec column
+  Diet TEXT, -- spec column
+  Allergies TEXT, -- spec column
   Name TEXT NOT NULL,
   Species TEXT NOT NULL CHECK (Species IN ('Dog', 'Cat', 'Bird', 'Fish', 'Rabbit', 'Reptile', 'Horse', 'Other')),
   Breed TEXT,
@@ -2797,6 +2818,7 @@ CREATE TABLE IF NOT EXISTS Vaccinations (
   Manufacturer TEXT, -- spec column
   Site TEXT CHECK (Site IS NULL OR Site IN ('Left arm', 'Right arm', 'Left thigh', 'Right thigh', 'Oral', 'Nasal', 'Other')), -- spec column
   ProofURL TEXT, -- spec column
+  ClinicName TEXT, -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   PetID INTEGER REFERENCES Pets (ID) ON DELETE CASCADE,
   VaccineName TEXT NOT NULL,
@@ -2819,6 +2841,10 @@ CREATE INDEX IF NOT EXISTS VaccinationsByPet ON Vaccinations (PetID);
 CREATE TABLE IF NOT EXISTS Collections (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- collection:<name>
+  StartedYear INTEGER, -- spec column
+  StorageLocation TEXT, -- spec column
+  InsuredValue REAL, -- spec column
+  Goal TEXT, -- spec column
   Name TEXT NOT NULL,
   CollectionType TEXT CHECK (CollectionType IS NULL OR CollectionType IN ('Trading Cards', 'Coins', 'Stamps', 'Comics', 'Records', 'Books', 'Toys', 'Antiques', 'Art', 'Memorabilia', 'Other')),
   Description TEXT,
@@ -2829,6 +2855,10 @@ CREATE TABLE IF NOT EXISTS Collections (
 CREATE TABLE IF NOT EXISTS CollectibleItems (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  PurchaseDate TEXT CHECK (PurchaseDate IS NULL OR PurchaseDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  PurchasePrice REAL, -- spec column
+  EstimatedValue REAL, -- spec column
+  AcquiredFrom TEXT, -- spec column
   CollectionID INTEGER REFERENCES Collections (ID) ON DELETE SET NULL,
   Name TEXT NOT NULL,
   Category TEXT,
@@ -2857,6 +2887,11 @@ CREATE INDEX IF NOT EXISTS CollectibleItemsByCollection ON CollectibleItems (Col
 CREATE TABLE IF NOT EXISTS Gardens (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- garden:<name>
+  SizeSqFt INTEGER, -- spec column
+  Sunlight TEXT CHECK (Sunlight IS NULL OR Sunlight IN ('Full sun', 'Part sun', 'Part shade', 'Full shade')), -- spec column
+  SoilType TEXT CHECK (SoilType IS NULL OR SoilType IN ('Loam', 'Clay', 'Sand', 'Silt', 'Potting mix', 'Raised bed mix', 'Unknown')), -- spec column
+  Irrigation TEXT CHECK (Irrigation IS NULL OR Irrigation IN ('By hand', 'Hose', 'Drip', 'Sprinkler', 'Rain only')), -- spec column
+  LastFrostDate TEXT CHECK (LastFrostDate IS NULL OR LastFrostDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   Name TEXT NOT NULL,
   GardenType TEXT CHECK (GardenType IS NULL OR GardenType IN ('In-Ground', 'Raised Beds', 'Container', 'Greenhouse', 'Indoor', 'Community Plot')),
   HardinessZone TEXT,
@@ -2903,6 +2938,8 @@ CREATE INDEX IF NOT EXISTS PlantingsBySpecies ON Plantings (PlantSpeciesID);
 CREATE TABLE IF NOT EXISTS PlantCareSchedules (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Amount TEXT, -- spec column
+  Notes TEXT, -- spec column
   PlantingID INTEGER NOT NULL REFERENCES Plantings (ID) ON DELETE CASCADE,
   CareType TEXT NOT NULL CHECK (CareType IN ('Water', 'Fertilize', 'Prune', 'Repot', 'Mist', 'Rotate', 'Spray')),
   IntervalDays INTEGER NOT NULL,
@@ -2915,6 +2952,8 @@ CREATE INDEX IF NOT EXISTS PlantCareSchedulesByPlanting ON PlantCareSchedules (P
 CREATE TABLE IF NOT EXISTS PlantCareLogs (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Amount TEXT, -- spec column
+  Product TEXT, -- spec column
   PlantingID INTEGER NOT NULL REFERENCES Plantings (ID) ON DELETE CASCADE,
   CareType TEXT NOT NULL CHECK (CareType IN ('Water', 'Fertilize', 'Prune', 'Repot', 'Mist', 'Rotate', 'Spray', 'Observation')),
   DoneAt INTEGER NOT NULL,         -- UTC milliseconds
@@ -3026,6 +3065,11 @@ CREATE TABLE IF NOT EXISTS MedicalConditions (
 CREATE TABLE IF NOT EXISTS Establishments (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  PriceLevel TEXT CHECK (PriceLevel IS NULL OR PriceLevel IN ('$', '$$', '$$$', '$$$$')), -- spec column
+  Hours TEXT, -- spec column
+  Reservations TEXT CHECK (Reservations IS NULL OR Reservations IN ('Not needed', 'Recommended', 'Required')), -- spec column
+  DietOptions TEXT, -- spec column
+  Notes TEXT, -- spec column
   WikidataID TEXT,
   OrganizationID INTEGER NOT NULL REFERENCES Organizations (ID) ON DELETE CASCADE,
   BrandID INTEGER REFERENCES Brands (ID) ON DELETE SET NULL,
@@ -3111,6 +3155,10 @@ CREATE INDEX IF NOT EXISTS WorkoutsByStart ON Workouts (StartedAt);
 CREATE TABLE IF NOT EXISTS SleepLog (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Awakenings INTEGER, -- spec column
+  FeltRested TEXT CHECK (FeltRested IS NULL OR FeltRested IN ('Yes', 'Somewhat', 'No')), -- spec column
+  Caffeine INTEGER CHECK (Caffeine IS NULL OR Caffeine IN (0, 1)), -- spec column
+  Screens INTEGER CHECK (Screens IS NULL OR Screens IN (0, 1)), -- spec column
   PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
   SleepStart INTEGER,              -- UTC milliseconds
   SleepEnd INTEGER NOT NULL,       -- UTC milliseconds
@@ -3219,6 +3267,8 @@ CREATE TABLE IF NOT EXISTS ShoppingLists (
 CREATE TABLE IF NOT EXISTS ShoppingListItems (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  StoreName TEXT, -- spec column
+  Notes TEXT, -- spec column
   ShoppingListID INTEGER NOT NULL REFERENCES ShoppingLists (ID) ON DELETE CASCADE,
   Name TEXT NOT NULL,
   Quantity REAL,
@@ -3306,6 +3356,10 @@ CREATE INDEX IF NOT EXISTS EstablishmentCuisinesByCuisine ON EstablishmentCuisin
 CREATE TABLE IF NOT EXISTS Reviews (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  PartySize INTEGER, -- spec column
+  Spent REAL, -- spec column
+  Ordered TEXT, -- spec column
+  WouldReturn INTEGER CHECK (WouldReturn IS NULL OR WouldReturn IN (0, 1)), -- spec column
   EntityType TEXT NOT NULL,
   EntityID INTEGER,
   EntityKey TEXT,
@@ -3382,6 +3436,8 @@ CREATE TABLE IF NOT EXISTS Budgets (
 CREATE TABLE IF NOT EXISTS BudgetLines (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- line:<name>
+  Kind TEXT CHECK (Kind IS NULL OR Kind IN ('Needs', 'Wants', 'Savings', 'Debt', 'Giving', 'Income')), -- spec column
+  Notes TEXT, -- spec column
   BudgetID INTEGER NOT NULL REFERENCES Budgets (ID) ON DELETE CASCADE,
   CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL,
   AccountID INTEGER REFERENCES Accounts (ID) ON DELETE SET NULL,
@@ -3573,6 +3629,8 @@ CREATE INDEX IF NOT EXISTS AssetValuationsByAsset ON AssetValuations (AssetID, V
 CREATE TABLE IF NOT EXISTS Investments (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- <account key>><symbol>, or <account key>>holding:<name>
+  PurchaseDate TEXT CHECK (PurchaseDate IS NULL OR PurchaseDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  Notes TEXT, -- spec column
   AccountID INTEGER NOT NULL REFERENCES Accounts (ID) ON DELETE CASCADE,
   InvestmentType TEXT NOT NULL CHECK (InvestmentType IN ('Stock', 'ETF', 'Mutual Fund', 'Bond', 'Crypto', 'CD', 'Other')),
   Symbol TEXT,
@@ -3591,6 +3649,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS InvestmentsAccountSymbol ON Investments (Accou
 CREATE TABLE IF NOT EXISTS AccountBalances (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- <account key>@<date>
+  Contributions REAL, -- spec column
+  Notes TEXT, -- spec column
   AccountID INTEGER NOT NULL REFERENCES Accounts (ID) ON DELETE CASCADE,
   BalanceDate TEXT NOT NULL CHECK (BalanceDate GLOB '[0-9][0-9][0-9][0-9]*'),
   Balance REAL NOT NULL,           -- what you owe is negative, as a statement shows it
@@ -3787,6 +3847,9 @@ CREATE INDEX IF NOT EXISTS GiftIdeasByPerson ON GiftIdeas (ForPersonID);
 CREATE TABLE IF NOT EXISTS Gifts (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  StoreName TEXT, -- spec column
+  ThankYouSent INTEGER CHECK (ThankYouSent IS NULL OR ThankYouSent IN (0, 1)), -- spec column
+  Notes TEXT, -- spec column
   Direction TEXT NOT NULL CHECK (Direction IN ('Given', 'Received')),
   PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   OccasionID INTEGER REFERENCES Occasions (ID) ON DELETE SET NULL,
@@ -3810,6 +3873,8 @@ CREATE TABLE IF NOT EXISTS Notes (
   ActionItems TEXT, -- spec column
   NextMeetingDate TEXT CHECK (NextMeetingDate IS NULL OR NextMeetingDate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
   RowTab TEXT, -- spec column
+  Tags TEXT, -- spec column
+  SourceURL TEXT, -- spec column
   EntityType TEXT,                 -- a table, when the note is about one of its rows
   EntityID INTEGER,
   EntityKey TEXT,                  -- that row's Key
@@ -3909,6 +3974,9 @@ CREATE INDEX IF NOT EXISTS ItineraryItemsByReservation ON ItineraryItems (Reserv
 CREATE TABLE IF NOT EXISTS PackingItems (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  ForPersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL, -- spec column
+  BagName TEXT, -- spec column
+  IsCarryOn INTEGER CHECK (IsCarryOn IS NULL OR IsCarryOn IN (0, 1)), -- spec column
   TripID INTEGER NOT NULL REFERENCES Trips (ID) ON DELETE CASCADE,
   PersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
   Name TEXT NOT NULL,
@@ -3970,6 +4038,7 @@ CREATE INDEX IF NOT EXISTS FlightSegmentsByDepartureAt ON FlightSegments (Depart
 CREATE TABLE IF NOT EXISTS CreditScores (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Notes TEXT, -- spec column
   Score INTEGER NOT NULL CHECK (Score BETWEEN 250 AND 900),
   Model TEXT CHECK (Model IS NULL OR Model IN ('FICO 8', 'FICO 9', 'FICO 10', 'FICO Bankcard', 'FICO Auto', 'VantageScore 3', 'VantageScore 4', 'Other', 'FICO 10T')),
   Bureau TEXT CHECK (Bureau IS NULL OR Bureau IN ('Equifax', 'Experian', 'TransUnion')),
@@ -3985,6 +4054,9 @@ CREATE TABLE IF NOT EXISTS CreditScores (
 CREATE TABLE IF NOT EXISTS CreditReports (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Accounts INTEGER, -- spec column
+  HardInquiries INTEGER, -- spec column
+  FileURL TEXT, -- spec column
   Bureau TEXT NOT NULL DEFAULT 'Equifax' CHECK (Bureau IN ('Equifax', 'Experian', 'TransUnion', 'ChexSystems', 'NCTUE', 'Innovis', 'Tenant screening', 'Employment screening')),
   PulledDate TEXT NOT NULL CHECK (PulledDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
   Source TEXT CHECK (Source IS NULL OR length(Source) <= 120),
@@ -4000,6 +4072,8 @@ CREATE TABLE IF NOT EXISTS CreditReports (
 CREATE TABLE IF NOT EXISTS CreditFreezes (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Method TEXT CHECK (Method IS NULL OR Method IN ('Online', 'Phone', 'Mail')), -- spec column
+  ConfirmationLastFour TEXT CHECK (ConfirmationLastFour IS NULL OR length(ConfirmationLastFour) <= 4), -- spec column
   Bureau TEXT NOT NULL DEFAULT 'Equifax' CHECK (Bureau IN ('Equifax', 'Experian', 'TransUnion', 'ChexSystems', 'NCTUE', 'Innovis')),
   Status TEXT NOT NULL DEFAULT 'Frozen' CHECK (Status IN ('Frozen', 'Thawed', 'Not Frozen', 'Fraud alert')),
   ChangedDate TEXT CHECK (ChangedDate IS NULL OR ChangedDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
@@ -4015,6 +4089,9 @@ CREATE TABLE IF NOT EXISTS CreditFreezes (
 CREATE TABLE IF NOT EXISTS CreditDisputes (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Creditor TEXT, -- spec column
+  Method TEXT CHECK (Method IS NULL OR Method IN ('Online', 'Mail (certified)', 'Phone')), -- spec column
+  TrackingNumber TEXT, -- spec column
   Item TEXT NOT NULL CHECK (length(Item) <= 200),
   Bureau TEXT CHECK (Bureau IS NULL OR Bureau IN ('Equifax', 'Experian', 'TransUnion', 'ChexSystems', 'NCTUE', 'Innovis')),
   SentDate TEXT NOT NULL CHECK (SentDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
@@ -4051,6 +4128,7 @@ CREATE TABLE IF NOT EXISTS FreeOpportunities (
 CREATE TABLE IF NOT EXISTS FreeWins (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Notes TEXT, -- spec column
   Prize TEXT NOT NULL CHECK (length(Prize) <= 200),
   FreeOpportunityID INTEGER REFERENCES FreeOpportunities (ID) ON DELETE SET NULL,
   WonDate TEXT NOT NULL CHECK (WonDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
@@ -4146,6 +4224,8 @@ CREATE INDEX IF NOT EXISTS LoanDetailsByAccount ON LoanDetails (AccountID);
 CREATE TABLE IF NOT EXISTS NutritionTargets (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Unit TEXT, -- spec column
+  Reason TEXT, -- spec column
   Nutrient TEXT NOT NULL DEFAULT 'Calories' CHECK (Nutrient IN ('Calories', 'Protein', 'Carbohydrates', 'Fat', 'Fiber', 'Sugar', 'Sodium')),
   Direction TEXT NOT NULL DEFAULT 'About' CHECK (Direction IN ('At least', 'At most', 'About')),
   Amount REAL NOT NULL CHECK (Amount BETWEEN 0 AND 100000),
@@ -4178,6 +4258,8 @@ CREATE TABLE IF NOT EXISTS DentalTreatments (
 CREATE TABLE IF NOT EXISTS CareRoutines (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  TimeOfDay TEXT CHECK (TimeOfDay IS NULL OR TimeOfDay IN ('Morning', 'Evening', 'Any time')), -- spec column
+  Minutes INTEGER, -- spec column
   Name TEXT NOT NULL CHECK (length(Name) <= 200),
   Schedule TEXT NOT NULL DEFAULT 'Morning' CHECK (Schedule IN ('Morning', 'Evening', 'Daily', 'Weekly', 'Monthly', 'As Needed')),
   Steps TEXT CHECK (Steps IS NULL OR length(Steps) <= 2000),
@@ -4228,6 +4310,9 @@ CREATE TABLE IF NOT EXISTS GroomingVisits (
 CREATE TABLE IF NOT EXISTS CopingTools (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  WhenToUse TEXT, -- spec column
+  Minutes INTEGER, -- spec column
+  SourceURL TEXT, -- spec column
   Name TEXT NOT NULL CHECK (length(Name) <= 200),
   ToolType TEXT NOT NULL DEFAULT 'Calming' CHECK (ToolType IN ('Warning Sign', 'Calming', 'Movement', 'Distraction', 'Grounding', 'Reach Out', 'Professional', 'Safe Place', 'Other', 'Reason to Live')),
   Steps TEXT CHECK (Steps IS NULL OR length(Steps) <= 2000),
@@ -4461,6 +4546,11 @@ CREATE TABLE IF NOT EXISTS Venues (
 CREATE TABLE IF NOT EXISTS Creators (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Birthdate TEXT CHECK (Birthdate IS NULL OR Birthdate GLOB '[0-9][0-9][0-9][0-9]*'), -- spec column
+  Hometown TEXT, -- spec column
+  SocialURL TEXT, -- spec column
+  WikipediaURL TEXT, -- spec column
+  IsFavorite INTEGER CHECK (IsFavorite IS NULL OR IsFavorite IN (0, 1)), -- spec column
   Name TEXT NOT NULL CHECK (length(Name) <= 200),
   Role TEXT NOT NULL DEFAULT 'Actor' CHECK (Role IN ('Actor', 'Director', 'Writer', 'Composer', 'Studio', 'Network', 'Comedian', 'Host', 'Playwright', 'Theater company', 'Musician', 'Other')),
   KnownFor TEXT CHECK (KnownFor IS NULL OR length(KnownFor) <= 300),
@@ -4649,6 +4739,8 @@ CREATE TABLE IF NOT EXISTS HistoricPlaces (
 CREATE TABLE IF NOT EXISTS HistoryNotes (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Year INTEGER, -- spec column
+  PeopleNamed TEXT, -- spec column
   Title TEXT NOT NULL CHECK (length(Title) <= 300),
   PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
   Period TEXT CHECK (Period IS NULL OR length(Period) <= 80),
@@ -4707,6 +4799,11 @@ CREATE TABLE IF NOT EXISTS Species (
 CREATE TABLE IF NOT EXISTS Sightings (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Weather TEXT, -- spec column
+  Habitat TEXT, -- spec column
+  Behavior TEXT, -- spec column
+  PhotoURL TEXT, -- spec column
+  IsConfident INTEGER CHECK (IsConfident IS NULL OR IsConfident IN (0, 1)), -- spec column
   SpeciesID INTEGER NOT NULL REFERENCES Species (ID) ON DELETE CASCADE,
   SeenAt INTEGER NOT NULL,
   PlaceName TEXT CHECK (PlaceName IS NULL OR length(PlaceName) <= 200),
@@ -4725,6 +4822,8 @@ CREATE INDEX IF NOT EXISTS SightingsBySpecies ON Sightings (SpeciesID);
 CREATE TABLE IF NOT EXISTS Bookmarks (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  Tags TEXT, -- spec column
+  Author TEXT, -- spec column
   Name TEXT NOT NULL CHECK (length(Name) <= 200),
   URL TEXT CHECK (URL IS NULL OR URL GLOB 'https://*'),
   Description TEXT CHECK (Description IS NULL OR length(Description) <= 1000),
@@ -4801,6 +4900,8 @@ CREATE INDEX IF NOT EXISTS SoftwareVersionsBySoftwareProduct ON SoftwareVersions
 CREATE TABLE IF NOT EXISTS SoftwareInstallations (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
+  LicenseLastFour TEXT CHECK (LicenseLastFour IS NULL OR length(LicenseLastFour) <= 4), -- spec column
+  Notes TEXT, -- spec column
   HardwareItemID INTEGER NOT NULL REFERENCES HardwareItems (ID) ON DELETE CASCADE,
   SoftwareVersionID INTEGER NOT NULL REFERENCES SoftwareVersions (ID) ON DELETE CASCADE,
   InstalledDate TEXT CHECK (InstalledDate IS NULL OR InstalledDate GLOB '[0-9][0-9][0-9][0-9]*'),
