@@ -38,7 +38,7 @@ test('the repository uses American spelling', () => {
       if (/\(its API's spelling\)/.test(line)) return;
       // Names of things, spelled as their owners spell them.
       // Commons stores the option "Cancelled" (its value, kept as commons spells it); Seymour shows it as "Canceled".
-      const m = line.replace(/Catalogue of Life/g, '').replace(/"frame\.[\w.]+\.Cancelled": "Canceled"/g, '').replace(/(["'])Cancelled\1/g, '').match(BRITISH);
+      const m = line.replace(/Catalogue of Life|Earl Grey|Grey\\?'s Anatomy/g, '').replace(/"frame\.[\w.]+\.Cancelled": "Canceled"/g, '').replace(/(["'])Cancelled\1/g, '').match(BRITISH);
       if (m) found.push(`${rel}:${i + 1}: ${m[0]}`);
     });
   }

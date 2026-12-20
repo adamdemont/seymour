@@ -2,7 +2,7 @@
 // what they sent in every content section, tasks and projects, the journal, people, lists, places,
 // documents, bills, a vehicle, things you own, products and watches. Written with the same store
 // functions the screens use, so the rows are exactly what a person's would be. Every source, story and
-// person is a fictional pop culture reference (The Twilight Zone first among them); addresses are on
+// person is a pop culture reference, from many corners (CORE_REFS says which); addresses are on
 // example domains, so nothing is ever fetched for them (and Demo Mode fetches nothing anyway).
 
 import * as store from '../../db/v2/store.js';
@@ -20,52 +20,63 @@ const iso = (/** @type {number} */ ms) => new Date(ms).toISOString().slice(0, 10
 
 /** [hours ago, title, summary] by source. */
 const ARTICLES = [
-  { name: 'The Castle Rock Gazette', site: 'https://castlerockgazette.example.com/', cat: 'Local news', items: [
-    [0.5, 'Town meeting tables vote on the new Needful Things storefront', 'Shoppers say every item seems to be exactly what they always wanted. The council wants to know the price.'],
-    [6, 'Dog days: Cujo-proofing your garden fence', 'A local carpenter shares a sturdier gate design after a busy summer.'],
-    [30, 'Library adds late hours, and a mysterious extra floor'],
+  { name: 'The Daily Planet', site: 'https://dailyplanet.example.com/', cat: 'Local news', items: [
+    [0.5, 'Flying man catches falling helicopter over Centennial Park', 'Witnesses describe a blur in a red cape. Our reporter on the scene, C. Kent, somehow missed it.'],
+    [6, 'LexCorp breaks ground on another tower downtown', 'The company says the new tower is for "the public good." The council has questions.'],
+    [30, 'City desk: the Daily Planet globe gets a fresh coat of paint'],
   ] },
-  { name: 'Night Vale Community Radio Transcripts', site: 'https://nightvale.example.com/', cat: 'Local news', items: [
-    [2, 'Traffic report: the dog park remains closed, and you should not think about it', 'Also, a glow cloud over the high school. All hail.'],
-    [26, 'Weather: a pleasant song', 'And now, the weather.'],
+  { name: 'The Cabot Cove Gazette', site: 'https://cabotcove.example.com/', cat: 'Local news', items: [
+    [3, 'Local author\'s new mystery tops the library\'s holds list', 'J.B. Fletcher says the book is fiction. The sheriff isn\'t so sure.'],
+    [50, 'Harbor festival returns, with extra deputies'],
   ] },
-  { name: 'Willoughby Weekly', site: 'https://willoughby.example.com/', cat: 'Local news', items: [
-    [3, 'Band concert at the gazebo returns this Saturday', 'Peaceful, relaxed, a place where a man can slow down to a walk.'],
-    [50, 'Station platform restored to its 1888 look'],
+  { name: 'Aperture Science Bulletin', site: 'https://aperture.example.com/', cat: 'Science and tech', items: [
+    [1, 'Test chamber 19 reopens after renovations', 'Participants who finish will receive cake. Our lawyers ask us to add: probably.'],
+    [20, 'Why we retired the neurotoxin (for now)'],
   ] },
-  { name: 'Weyland-Yutani Quarterly', site: 'https://weyland-yutani.example.com/', cat: 'Science and tech', items: [
-    [1, 'Building better worlds: terraforming on LV-426 ahead of schedule', 'A company update with a suspicious lack of crew interviews.'],
-    [20, 'Why our science officers are the best you can hire'],
+  { name: 'Black Mesa Research Notes', site: 'https://blackmesa.example.com/', cat: 'Science and tech', items: [
+    [4, 'Anomalous materials lab back online after "the incident"', 'The sample cart has been replaced. Please stop pushing it into the beam.'],
+    [40, 'Reminder: the tram runs every 15 minutes, hazard suits required'],
   ] },
-  { name: 'The Miskatonic Review', site: 'https://miskatonic.example.com/', cat: 'Science and tech', items: [
-    [4, 'Antarctic expedition report: the mountains of madness, measured', 'The geology department asks readers not to look too closely at the appendix.'],
-    [40, 'A careful reading of the Pnakotic Manuscripts'],
-  ] },
-  { name: 'Twilight Zone Rewatch', site: 'https://tzrewatch.example.com/', cat: 'Screens', items: [
-    [0.8, 'Rewatching "Time Enough at Last": the cruelest pair of broken glasses on TV', 'Henry Bemis finally has all the time in the world. We talk about the ending.'],
-    [8, 'Why "Nightmare at 20,000 Feet" still works, from 1963 to the 1983 movie', 'Two Bobs, one gremlin, and the wing of a plane.'],
-    [33, 'The 1985 revival\'s best hour: "Shatterday"'],
-    [60, 'Jordan Peele\'s 2019 season, ranked'],
+  { name: 'Cult TV Rewatch', site: 'https://cultrewatch.example.com/', cat: 'Screens', items: [
+    [0.8, 'Firefly at 25: still canceled too soon', 'Fourteen episodes, one movie, and a lot of fans who will never forgive the network.'],
+    [8, 'Rewatching "Nightmare at 20,000 Feet": there\'s something on the wing', 'William Shatner, a storm, and a gremlin only one passenger can see. It still works.'],
+    [33, 'Every TV robot, ranked: from Lost in Space to Red Dwarf\'s Kryten'],
+    [60, 'Why Mystery Men deserved a sequel'],
   ] },
 ];
 const SHOWS = [
-  { name: 'Signpost Up Ahead', site: 'https://signpost.example.com/', items: [[5, 'The Monsters Are Due on Maple Street, at 65', 42], [80, 'Talky Tina and the haunted toy', 38]] },
-  { name: 'Kolchak\'s Notebook', site: 'https://kolchak.example.com/', items: [[12, 'The Night Strangler, revisited', 51], [100, 'Monsters of the week, 1974', 47]] },
+  { name: 'Welcome to Night Vale', site: 'https://nightvalepod.example.com/', items: [[5, 'The Glow Cloud', 24], [80, 'Pilot', 22]] },
+  { name: 'The Magnus Archives', site: 'https://magnusarchives.example.com/', items: [[12, 'Statement of a man who found a door that should not be there', 31], [100, 'The Boneturner\'s Tale', 28]] },
 ];
 const VIDEOS = [
-  { name: 'Practical Effects Workshop', site: 'https://practicalfx.example.com/', items: [[9, 'Building a gremlin puppet, the 1963 way', 940], [70, 'How Forbidden Planet made Robby the Robot', 1260]] },
+  { name: 'Practical Effects Workshop', site: 'https://practicalfx.example.com/', items: [[9, 'Stop motion like Ray Harryhausen: the skeleton fight from Jason and the Argonauts', 940], [70, 'How they built the xenomorph suit for Alien', 1260]] },
 ];
 const THREADS = [
-  { name: 'The Fifth Dimension Forum', site: 'https://fifthdimension.example.com/', items: [[2, 'Best opening narration of all six seasons?', 128], [15, 'Episodes to show someone who has never seen the show', 64]] },
+  { name: 'The Wheel of Time Forum', site: 'https://wheeloftime.example.com/', items: [[2, 'Best audiobook narrators for the whole series?', 128], [15, 'Is it worth pushing through book 10?', 64]] },
 ];
 const SOCIAL = [
-  { name: '@talkytina@spooky.example', site: 'https://spooky.example.com/@talkytina', items: [[1, 'My name is Talky Tina, and I\'m going to be so nice to you.'], [10, 'Reminder: be kind to your dolls.']] },
+  { name: '@kermit@muppets.example', site: 'https://muppets.example.com/@kermit', items: [[1, 'It\'s not easy being green. Recycling goes out Tuesday.'], [10, 'Rainbow Connection on repeat again. No regrets.']] },
 ];
 const EVENTS = [
-  [3, 19, 'Twilight Zone marathon at the Homewood Bijou', 'Homewood Bijou Theater'],
-  [9, 20, 'Stargazing on the Maple Street green', 'Maple Street green'],
-  [16, 18, 'Rocky Horror Picture Show singalong', 'The Overlook Ballroom'],
+  [3, 19, 'League night at the Bedrock Bowl-O-Rama', 'Bedrock Bowl-O-Rama'],
+  [9, 20, 'Stargazing at the old quarry', 'Slate Rock quarry'],
+  [16, 18, 'Rocky Horror Picture Show singalong', 'Riverside Theater'],
 ];
+
+/** Where each core row's reference is from, by part of the app (scripts/demo.test.js counts these with the tabs' rows). */
+export const CORE_REFS = {
+  articles: ['Superman', 'Murder, She Wrote', 'Portal', 'Half-Life', 'Firefly', 'The Twilight Zone (Nightmare at 20,000 Feet)', 'Mystery Men'],
+  podcasts: ['Welcome to Night Vale', 'The Magnus Archives'], videos: ['Jason and the Argonauts', 'Alien'], forums: ['The Wheel of Time'],
+  social: ['The Muppets'], events: ['The Flintstones', 'The Rocky Horror Picture Show'],
+  tasks: ['National Lampoon\'s Vacation (Christmas Vacation)', 'Julie & Julia', 'Be Kind Rewind', 'Tamagotchi', 'Gilligan\'s Island'],
+  journal: ['Bridget Jones\'s Diary', 'Doogie Howser, M.D.', 'Diary of a Wimpy Kid'],
+  people: ['Anchorman', 'Pee-wee\'s Playhouse', 'The Big Bang Theory', 'King of the Hill', 'Uncle Buck'],
+  lists: ['Scream', 'cult movie list'], places: ['The Andy Griffith Show'], watches: ['Galaxy Quest'],
+  bills: ['The Flintstones', 'Mystery Science Theater 3000'], vehicles: ['Christine'], documents: ['Christine', 'It\'s a Wonderful Life'],
+  schools: ['H. P. Lovecraft'], jobs: ['Fringe'], products: ['Child\'s Play'], interests: ['Mothman'],
+  shows: ['Firefly', 'The Outer Limits', 'Kolchak: The Night Stalker', 'Sapphire & Steel'], movies: ['Galaxy Quest', 'Forbidden Planet', 'Carnival of Souls', 'The Quiet Earth'],
+  sports: ['Saved by the Bell', 'The Mighty Ducks'],
+};
 
 /**
  * The core demo rows, as changes. @param {number} now @param {string} today YYYY-MM-DD
@@ -108,46 +119,46 @@ export async function coreChanges(now, today, kept = {}) {
     const src = await source('Social', 'Account', s.name, s.site, null); out.push(...src.changes);
     for (const [ago, text] of s.items) await item(src, 'Social', null, { title: text, url: `${s.site}/${n + 1}`, publishedAt: now - Number(ago) * HOUR, content: `<p>${text}</p>`, details: { Network: 'Mastodon', Account: s.name, Likes: 13 } });
   }
-  const cal = await source('Events', 'Calendar', 'Homewood Events', 'https://homewood.example.com/', null); out.push(...cal.changes);
+  const cal = await source('Events', 'Calendar', 'Bedrock Community Events', 'https://bedrock.example.com/', null); out.push(...cal.changes);
   for (const [days, hour, title, place] of EVENTS) {
     const start = new Date(now + Number(days) * DAY); start.setHours(Number(hour), 0, 0, 0);
-    await item(cal, 'Events', null, { title, url: `https://homewood.example.com/e/${n + 1}`, publishedAt: now - 5 * DAY, details: { StartsAt: start.getTime(), EndsAt: start.getTime() + 2 * HOUR, Place: place } });
+    await item(cal, 'Events', null, { title, url: `https://bedrock.example.com/e/${n + 1}`, publishedAt: now - 5 * DAY, details: { StartsAt: start.getTime(), EndsAt: start.getTime() + 2 * HOUR, Place: place } });
   }
 
   // Projects and tasks.
-  const p1 = store.addProject({ name: 'Fallout shelter, Maple Street', notes: 'Room for everyone this time.', dueAt: now + 21 * DAY, now: now - 9 * DAY });
-  const p2 = store.addProject({ name: 'Read everything in the bank vault', notes: 'Time enough, at last.', now: now - 30 * DAY });
+  const p1 = store.addProject({ name: 'Holiday lights, Griswold level', notes: '25,000 imported Italian twinkle lights. Check the breaker first.', dueAt: now + 21 * DAY, now: now - 9 * DAY });
+  const p2 = store.addProject({ name: 'Cook through Mastering the Art of French Cooking', notes: '524 recipes. Butter, mostly.', now: now - 30 * DAY });
   out.push(...p1.changes, ...p2.changes);
   for (const [title, due, project, priority] of /** @type {[string, number | null, string | null, number][]} */ ([
-    ['Buy spare reading glasses (two pairs)', 2, p2.key, 3], ['Stock the shelter with canned goods', 5, p1.key, 2], ['Return Fahrenheit 451 to Willoughby library', 1, null, 1],
-    ['Check the wing bolts before the flight', 0, null, 3], ['Call Mr. Dingle about the moving van', 8, null, 0], ['Rewatch "Walking Distance"', null, null, 0],
+    ['Test every strand of lights before the ladder goes up', 2, p1.key, 3], ['Measure the ceiling before buying the tree', 5, p1.key, 2], ['Master boeuf bourguignon', 9, p2.key, 1],
+    ['Return the VHS tapes (be kind, rewind)', 0, null, 3], ['Feed the Tamagotchi', 1, null, 0], ['Ask the Professor to fix the radio', null, null, 0],
   ])) out.push(...store.addTask({ title, dueAt: due == null ? null : now + due * DAY, priority, projectKey: project, now: now - 2 * DAY }).changes);
 
   // Journal.
   for (const [ago, title, body] of /** @type {[number, string, string][]} */ ([
-    [0, 'A stop at Willoughby', 'Fell asleep on the 5:25 and dreamed of a town where the band plays in the park. Woke up two stops late.'],
-    [2, 'The doll said something', 'Talky Tina is back on the high shelf. The kids say it was a joke. Nobody is laughing.'],
-    [6, 'Maple Street, after the lights went out', 'Neighbors were strange tonight. We all calmed down once the power came back.'],
+    [0, 'Weight 132 lb, cups of coffee 4, v.g.', 'Resolved to be calmer this year. Burned the soup. Still v.g. on the whole.'],
+    [2, 'Learned something today', 'Typed my journal at midnight like Doogie Howser. Lesson: the small stuff is most of the stuff.'],
+    [6, 'This is NOT a diary', 'It\'s a journal. Write that down. Actually, I just did.'],
   ])) out.push(...store.addJournalEntry({ date: iso(now - ago * DAY), title, body, status: 'Final', now: now - ago * DAY }).changes);
 
   // People and keeping in touch.
-  for (const [name, rel] of [['Mr. Bevis', 'Friend'], ['Nan Adams', 'Friend'], ['Martin Sloan', 'Family'], ['Agnes Grep', 'Coworker']]) {
+  for (const [name, rel] of [['Ron Burgundy', 'Friend'], ['Pee-wee Herman', 'Friend'], ['Sheldon Cooper', 'Coworker'], ['Dale Gribble', 'Friend'], ['Buck Russell', 'Family']]) {
     const person = store.addPerson({ name, now: now - 40 * DAY }); out.push(...person.changes);
     out.push(...addContact({ name, personKey: person.key, relationship: rel, every: 30 }, now - 40 * DAY).changes);
   }
 
   // Lists.
-  out.push(...addList({ name: 'Shelter checklist', type: 'Checklist', items: ['Water, 14 gallons', 'Canned peaches', 'Hand-crank radio', 'Board games (Arkham Horror)', 'Spare reading glasses'], now }).changes);
-  out.push(...addList({ name: 'Episodes to show a first-timer', type: 'List', items: ['Time Enough at Last', 'Eye of the Beholder', 'Nightmare at 20,000 Feet', 'To Serve Man', 'Living Doll'], now }).changes);
+  out.push(...addList({ name: 'How to survive a horror movie', type: 'Checklist', items: ['Never say "I\'ll be right back"', 'Don\'t go into the basement', 'Keep the car keys in your hand', 'Check the back seat', 'Answer no unknown calls asking your favorite scary movie'], now }).changes);
+  out.push(...addList({ name: 'Cult movies to show a first-timer', type: 'List', items: ['Labyrinth', 'Big Trouble in Little China', 'The Iron Giant', 'Pan\'s Labyrinth', 'They Live'], now }).changes);
 
   // Places and watches, documents, bills, a car, things owned, a product, an interest, a job.
   out.push(...addPlace({ name: 'Home', label: 'Columbus, Ohio', lat: 39.9612, lon: -82.9988, country: 'US', now }).changes);
-  out.push(...addPlace({ name: 'Mom\'s place', label: 'Twin Peaks, Washington (well, North Bend)', lat: 47.4957, lon: -121.7868, country: 'US', now }).changes);
-  out.push(...addWatch({ kind: 'Words', name: 'Twilight Zone revival news', target: { words: ['twilight zone'], sections: ['Articles'] }, now }).changes);
+  out.push(...addPlace({ name: 'Mom\'s place', label: 'Mayberry, North Carolina (well, Mount Airy)', lat: 36.4993, lon: -80.6073, country: 'US', now }).changes);
+  out.push(...addWatch({ kind: 'Words', name: 'Galaxy Quest series news', target: { words: ['galaxy quest'], sections: ['Articles'] }, now }).changes);
   out.push(...addDocument({ category: 'ID', type: 'Passport', name: 'Passport', number: '1138', expires: iso(now + 200 * DAY), leadDays: 90, now }).changes);
   out.push(...addDocument({ category: 'License or Permit', type: "Driver's License", name: 'Ohio driver\'s license', number: '2001', expires: iso(now + 25 * DAY), leadDays: 45, now }).changes);
-  out.push(...addBill({ payee: 'Hawkins Power and Light', type: 'Bill', amount: 84.12, variable: true, frequency: 'Monthly', due: iso(now + 6 * DAY), autopay: true }, now).changes);
-  out.push(...addBill({ payee: 'Paramount+ (for the 1959 series)', type: 'Subscription', amount: 7.99, frequency: 'Monthly', due: iso(now + 12 * DAY) }, now).changes);
+  out.push(...addBill({ payee: 'Bedrock Power and Light', type: 'Bill', amount: 84.12, variable: true, frequency: 'Monthly', due: iso(now + 6 * DAY), autopay: true }, now).changes);
+  out.push(...addBill({ payee: 'MST3K Gizmoplex', type: 'Subscription', amount: 4.99, frequency: 'Monthly', due: iso(now + 12 * DAY) }, now).changes);
   const car = addVehicle({ year: 1958, make: { name: 'Plymouth', exists: false }, model: { name: 'Fury', exists: false }, nickname: 'Christine', color: 'Red and white', mileage: 41958 }, now, today);
   out.push(...car.changes);
   // Its service and fill-ups (Vehicles, Service and Fuel).
@@ -159,7 +170,7 @@ export async function coreChanges(now, today, kept = {}) {
   }
   // Records (Documents), a mood a day for the last two weeks (Journal, Mood), a school whose own site has events (Schools).
   out.push(...addDocument({ category: 'Record', type: 'Vehicle Title', name: 'Title for Christine (1958 Plymouth Fury)', number: '1958', issued: '1978-04-01', keptAt: 'Fireproof box, garage shelf', now }).changes);
-  out.push(...addDocument({ category: 'Record', type: 'Birth Certificate', name: 'Birth certificate', number: '0451', issued: '1985-10-26', keptAt: 'Safe deposit box, Peaksville Savings', now }).changes);
+  out.push(...addDocument({ category: 'Record', type: 'Birth Certificate', name: 'Birth certificate', number: '0451', issued: '1986-03-14', keptAt: 'Safe deposit box, Bailey Building and Loan', now }).changes);
   for (let d = 1; d <= 14; d++) out.push(...store.checkIn(iso(now - d * DAY), { mood: 1 + ((d * 3 + 1) % 5), energy: 1 + ((d * 2 + 2) % 5) }, false, now - d * DAY));
   out.push(...addEducation({ school: { name: 'Miskatonic University', exists: false, website: 'https://miskatonic.example.com/' }, credential: 'Bachelor\'s', start: '2019-09', expected: iso(now + 160 * DAY), about: 'Folklore and comparative literature. Library card renewed every term.' }, now).changes);
   const campus = await source('Events', 'Calendar', 'Miskatonic University Events', 'https://miskatonic.example.com/', null); out.push(...campus.changes);
@@ -170,14 +181,14 @@ export async function coreChanges(now, today, kept = {}) {
   // A company followed for its openings (their jobs are made up on this device, app/job-boards.js), and a saved search.
   out.push(...addJobBoard({ company: 'Massive Dynamic', ats: 'greenhouse', org: 'massivedynamic', now }).changes);
   out.push(...addJobSearch({ name: 'Systems administrator, Columbus', query: { q: 'systems administrator', where: 'Columbus', remote: false, board: null }, seen: [], now }).changes);
-  out.push(...addBelonging({ name: 'Stand mixer (it\'s a cookbook!)', category: 'Appliances', purchased: iso(now - 300 * DAY), warranty: iso(now + 65 * DAY) }, now).changes);
-  out.push(...addProduct({ url: 'https://shop.example.com/talky-tina-replica', title: 'Talky Tina replica doll', store: 'Peaksville General Store', price: 59.59, target: 45, inStock: true, now }).changes);
-  out.push(...addInterest({ name: 'The Twilight Zone', keywords: ['twilight zone', 'rod serling', 'fifth dimension'], now }).changes);
+  out.push(...addBelonging({ name: 'Stand mixer', category: 'Appliances', purchased: iso(now - 300 * DAY), warranty: iso(now + 65 * DAY) }, now).changes);
+  out.push(...addProduct({ url: 'https://shop.example.com/good-guys-doll', title: 'Good Guys doll (talks, probably friendly)', store: 'Play Pals Toys', price: 59.99, target: 45, inStock: true, now }).changes);
+  out.push(...addInterest({ name: 'Cryptids', keywords: ['bigfoot', 'loch ness', 'mothman', 'chupacabra'], now }).changes);
   out.push(...addJobApplication({ title: 'Systems Administrator', company: 'Massive Dynamic', location: 'Columbus, OH', url: 'https://massivedynamic.example.com/jobs/1138', arrangement: 'Hybrid', now }).changes);
 
   // Shows and movies on the watchlist (ids far above any catalog's, and Demo Mode never asks a catalog).
   for (const [i, [name, premiered, ended, status, network, summary, eps]] of /** @type {[string, string, string | null, string, string, string, number][]} */ ([
-    ['The Twilight Zone', '1959-10-02', '1964-06-19', 'Completed', 'CBS', 'Ordinary people step into the fifth dimension, one half hour at a time.', 3],
+    ['Firefly', '2002-09-20', '2002-12-20', 'Completed', 'FOX', 'A small crew on a Firefly-class ship takes any job that keeps them flying.', 3],
     ['The Outer Limits', '1963-09-16', '1965-01-16', 'In Progress', 'ABC', 'There is nothing wrong with your television set.', 2],
     ['Kolchak: The Night Stalker', '1974-09-13', '1975-03-28', 'Want To', 'ABC', 'A Chicago reporter keeps finding monsters his editor won\'t print.', 1],
     ['Sapphire & Steel', '1979-07-10', '1982-08-31', 'On Hold', 'ITV', 'Two mysterious agents mend breaks in time.', 1],
@@ -187,7 +198,7 @@ export async function coreChanges(now, today, kept = {}) {
     out.push(...addShow({ id, name, premiered, ended, status: 'Ended', network, runtime: 25, imdb: null, site: null, summary: `<p>${summary}</p>`, episodes }, { status, last: status === 'In Progress' ? episodes[0] : null }, now, today).changes);
   }
   for (const [i, [name, year, status, about]] of /** @type {[string, string, string, string][]} */ ([
-    ['Twilight Zone: The Movie', '1983-06-24', 'Completed', 'Four stories, including a new "Nightmare at 20,000 Feet".'],
+    ['Galaxy Quest', '1999-12-25', 'Completed', 'The cast of a canceled space show gets drafted by real aliens. Never give up, never surrender.'],
     ['Forbidden Planet', '1956-03-15', 'Want To', 'A starship crew finds a scientist, his daughter and a very polite robot.'],
     ['Carnival of Souls', '1962-09-26', 'Want To', 'After a car accident, a young musician keeps seeing a pale stranger.'],
     ['The Quiet Earth', '1985-10-17', 'In Progress', 'A scientist wakes to find everyone else gone.'],
@@ -197,8 +208,8 @@ export async function coreChanges(now, today, kept = {}) {
 
   // Teams: each one's schedule is a calendar, followed like one (Sports).
   for (const [name, league, site, games] of /** @type {[string, string, string, [number, string, string][]][]} */ ([
-    ['Hawkins High Tigers', 'College', 'https://hawkinstigers.example.com/', [[-6, 'Tigers 52, Riverdale Bulldogs 49', 'Hawkins High gym'], [4, 'Tigers at Shermer Wildcats', 'Shermer High'], [11, 'Tigers vs. Hill Valley Hornets', 'Hawkins High gym']]],
-    ['Holyhead Harpies', 'Other', 'https://holyheadharpies.example.com/', [[-3, 'Harpies 260, Chudley Cannons 30', 'Holyhead pitch'], [8, 'Harpies vs. Puddlemere United', 'Puddlemere pitch']]],
+    ['Bayside Tigers', 'College', 'https://baysidetigers.example.com/', [[-6, 'Tigers 52, Valley Bulldogs 49', 'Bayside High gym'], [4, 'Tigers at Shermer Wildcats', 'Shermer High'], [11, 'Tigers vs. Rydell Rams', 'Bayside High gym']]],
+    ['District 5 Ducks', 'Other', 'https://district5ducks.example.com/', [[-3, 'Ducks 4, Hawks 3', 'District 5 rink'], [8, 'Ducks vs. Team Iceland', 'Junior Goodwill Games arena']]],
   ])) {
     const team = await source('Events', 'Team', name, site, null);
     out.push(...team.changes, ...store.editSource(team.key, { options: { league } }));
