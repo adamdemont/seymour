@@ -7,15 +7,17 @@ done, then here.
 ## Themes, and your own (December 20, 2026)
 
 - **Four new themes**: Sky (a cool light), Graphite (a neutral dark), Dusk (a warm dark) and
-  High contrast dark, twelve in all, each checked pair by pair (design/build_tokens.py).
+  High contrast dark, twelve in all.
 - **Make your own theme** (Settings, Appearance): start from any theme, pick the background,
-  panels, text and accent (and optionally secondary text, edges and the status colors), with
-  a live preview. Every color is held to the same floors as the built-in themes (WCAG 2.2 AA;
-  7:1 text with More contrast); one that falls short moves just enough, and the maker lists
-  it. A theme code copies the colors as words for another device. Kept on this device only.
-- **Font, headings and corners** for any theme, and a Largest text size.
-- **Fields fixed**: every text field and dropdown is one line tall with the design system's
-  corners (Sports' Follow a team showed them as tall ovals).
+  panels, text and accent (and, if you like, secondary text, edges and the status colors),
+  and see a small Seymour in them as you go. Seymour keeps every color readable: one that
+  would be hard to read is moved just enough, and it tells you which. Copy a theme code to
+  use it on another device or share it.
+- **Font, headings and corners**: Atkinson Hyperlegible, your device's font, Literata or
+  monospace; Fraunces, Literata or your device's font for titles; square, soft or round
+  corners. A new Largest text size.
+- **Fields fixed**: text boxes and dropdowns are one line tall everywhere again (Sports'
+  Follow a team showed them as tall ovals).
 
 ## The full build: every life area, with tools (December 19, 2026)
 
