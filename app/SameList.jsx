@@ -10,7 +10,7 @@ import { isOn } from './sections-on.js';
 
 /** Which tab of its module a home address is, for its words; a module's whole list has none. */
 const TAB_OF = /** @type {Record<string, string>} */ ({
-  '/resume': 'experience', '/resume/achievements': 'achievements', '/resume/certifications': 'certifications', '/security': 'accounts',
+  '/resume': 'experience', '/resume/achievements': 'achievements', '/resume/certifications': 'certifications', '/devices/accounts': 'accounts',
   '/network/log': 'log', '/budget/accounts': 'accounts', '/budget/tx': 'tx', '/income': 'sources', '/insurance': 'policies',
   '/belongings': 'inventory', '/groceries/pantry': 'pantry', '/medical/appointments': 'appointments', '/medical': 'medicines', '/medical/conditions': 'conditions',
   '/locals/groups': 'groups', '/locals': 'services', '/trips': 'upcoming', '/contacts/friends': 'friends', '/contacts/work': 'work', '/habits': 'habits', '/schools': 'schools', '/investments/goals': 'goals', '/medical/doctors': 'doctors',

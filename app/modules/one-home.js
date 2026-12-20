@@ -30,11 +30,10 @@ export const HOMES = {
   'medicines/conditions': '/medical/conditions',
   // Government: Politics' Rights were Laws' Your rights.
   'politics/rights': '/laws/rights',
-  // Technology: Devices' Accounts were Security and privacy's Accounts.
-  'devices/accounts': '/security',
+  // Technology: Security and privacy's Accounts were Devices' Accounts (which check breaches and passwords).
+  'security/accounts': '/devices/accounts',
   // Links to another module's tab that a second module also linked to.
   'knowledge/textbooks': '/courses/textbooks',
-  'budget/credit': '/credit',
   'notebook/highlights': '/saved/notes',
 };
 
@@ -53,8 +52,8 @@ export const SHARED = {
   'work/oneonones': { home: '/notebook', how: 'part' },
   'profile/licenses': { home: '/resume/certifications', how: 'part' },
   'profile/contact': { home: '/contacts', how: 'part' },
-  'estate/digital': { home: '/security', how: 'same' },
-  'digitallife/social': { home: '/security', how: 'part' },
+  'estate/digital': { home: '/devices/accounts', how: 'same' },
+  'digitallife/social': { home: '/devices/accounts', how: 'part' },
   'organizations/contacts': { home: '/network/log', how: 'from' },
   'jobs/organizations': { home: '/organizations', how: 'part' },
   'giving/charities': { home: '/organizations', how: 'part' },

@@ -8,14 +8,15 @@ done, then here.
 
 - **No more repeated tabs**: a list that showed in two modules now lives in one. Profile's
   Experience, Skills and Certifications are Résumés' tabs; Politics' Rights are Laws' Your
-  rights; Devices' Accounts are Security and privacy's; Medicines is part of Care, for doses,
+  rights; Security and privacy's Accounts are Devices' (with the breach and password checks); Medicines is part of Care, for doses,
   vaccines and pharmacies, with your medications and conditions in Care. Old links open the
   list's home, and nothing you added moved or changed.
 - **Shared lists say so**: a tab that shows part of another module's list (your current job,
   out of all your jobs; your camera gear, out of everything you own) says where the whole
   list is, with a link, and the whole list names the modules that show parts of it.
 - **Tabs that open another module say which**: Mental's Mood reads "Mood ↗ in Journal".
-- Résumés' Titles tab is now **Titles held**, so it isn't confused with Profile's Titles.
+- Résumés' Titles tab is now **Titles held**, so it isn't confused with Profile's Titles, and
+  Banking's Credit tab is **Cards and loans**, so it isn't confused with your credit reports.
 
 ## Files you keep, and more tools that need no sign-up (December 20, 2026)
 

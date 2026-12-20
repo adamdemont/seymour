@@ -6122,7 +6122,7 @@ test('Finances, Round 2 (December 16): a card’s limit used in Credit, crypto p
   await form.getByLabel(/^Interest rate/).fill('24');
   await form.getByRole('button', { name: 'Add an account' }).click();
   await page.locator('.fr-records__card', { hasText: 'Visa' }).waitFor();
-  await page.locator('.fr-modtabs a', { hasText: 'Credit' }).click();
+  await page.locator('.fr-modtabs a', { hasText: 'Cards and loans' }).click();
   const card = page.locator('.fr-records__summary li', { hasText: 'Visa' });
   await card.getByText('30% of $5,000.00 used').waitFor();
   assert.match(await card.innerText(), /about \$30\.00 interest a month/);
