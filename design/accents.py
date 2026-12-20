@@ -10,7 +10,7 @@ listed: it's the themes' own.
 import json
 import os
 from colorlib import contrast, over, to_oklch, solve
-from themes import ORDER, DARK, HC
+from themes import ORDER, DARK, HC, HC_DARK
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOK = json.load(open(os.path.join(HERE, 'tokens.json')))
@@ -45,6 +45,10 @@ def tones(base, t):
     _, C, H = to_oklch(base)
     surface = v('surface', t)
     grounds = [v('canvas', t), surface, v('surface-2', t)]
+    if t in HC_DARK:
+        # Light fills under black labels, the fill also the link color: 7:1 on every ground.
+        accent = solve(H, C, grounds + [over(base, 0.16, surface)], 7.6, dark_side=True)
+        return {'accent': accent, 'on-accent': v('canvas', t), 'accent-text': accent, 'accent-soft': over(accent, 0.16, surface)}
     if t in HC:
         accent = solve(H, C, ['#ffffff', v('surface-2', t), over(base, 0.08, '#ffffff')], 7.3, dark_side=False)
         soft = over(accent, 0.08, surface)

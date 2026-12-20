@@ -1,14 +1,18 @@
-"""The eight Seymour themes. Canvas, surface and ink come from the Seymour prototype's themes
+"""The twelve Seymour themes. Canvas, surface and ink come from the Seymour prototype's themes
 (Paper, Meadow and Forest in full); the rest is filled in and checked by build_tokens.py."""
 
-ORDER = ['midnight', 'daylight', 'paper', 'sepia', 'meadow', 'night', 'forest', 'contrast']
+ORDER = ['midnight', 'daylight', 'paper', 'sepia', 'meadow', 'night', 'forest', 'contrast',
+         'sky', 'graphite', 'dusk', 'contrast-dark']
 NAMES = {
     'midnight': 'Midnight', 'daylight': 'Daylight', 'paper': 'Paper', 'sepia': 'Sepia',
     'meadow': 'Meadow', 'night': 'Night', 'forest': 'Forest', 'contrast': 'High contrast',
+    # December 20: a cool light, a neutral dark, a warm dark and a dark high contrast.
+    'sky': 'Sky', 'graphite': 'Graphite', 'dusk': 'Dusk', 'contrast-dark': 'High contrast dark',
 }
-LIGHT = ['daylight', 'paper', 'sepia', 'meadow']
-DARK = ['midnight', 'night', 'forest']
+LIGHT = ['daylight', 'paper', 'sepia', 'meadow', 'sky']
+DARK = ['midnight', 'night', 'forest', 'graphite', 'dusk']
 HC = ['contrast']
+HC_DARK = ['contrast-dark']  # 7:1 text like High contrast, on black
 
 ACCENT = '#267937'  # the default accent; any color can be chosen, with a contrast check
 
@@ -76,6 +80,38 @@ T = {
         hover='rgba(0, 0, 0, 0.08)', scrim='rgba(0, 0, 0, 0.7)',
         danger='#8a1a10', warn='#5c3b00', ok='#1d4d25',
         shadow='0 0 0 1px #000000',
+    ),
+    'sky': dict(
+        canvas='#e4ecf3', surface='#f8fbfd', surface2='#edf3f8',
+        ink='#132130', ink2='#2a3a4b', muted='#4c5e71', faint='#8d9eaf',
+        rule='#d0dce7', rulestrong='#7a8a9b',
+        hover='rgba(19, 33, 48, 0.05)', scrim='rgba(12, 22, 34, 0.45)',
+        danger='#a52f22', warn='#835600', ok='#2f6b3c',
+        shadow='0 18px 40px -14px rgba(20, 40, 65, 0.3), 0 2px 6px rgba(20, 40, 65, 0.08)',
+    ),
+    'graphite': dict(
+        canvas='#161616', surface='#1e1e1e', surface2='#262626',
+        ink='#ececec', ink2='#c9c9c9', muted='#a0a0a0', faint='#6b6b6b',
+        rule='#2f2f2f', rulestrong='#6f6f6f',
+        hover='rgba(236, 236, 236, 0.06)', scrim='rgba(0, 0, 0, 0.64)',
+        danger='#f08070', warn='#e0ae58', ok='#72c58b',
+        shadow='0 20px 44px -12px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.45)',
+    ),
+    'dusk': dict(
+        canvas='#19141f', surface='#211a29', surface2='#292133',
+        ink='#ede5f3', ink2='#d0c4db', muted='#a797b5', faint='#6f6181',
+        rule='#33293e', rulestrong='#706284',
+        hover='rgba(237, 229, 243, 0.06)', scrim='rgba(6, 2, 10, 0.66)',
+        danger='#f2837a', warn='#e2b15e', ok='#72c98c',
+        shadow='0 20px 44px -12px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.45)',
+    ),
+    'contrast-dark': dict(
+        canvas='#000000', surface='#000000', surface2='#1a1a1a',
+        ink='#ffffff', ink2='#ffffff', muted='#d9d9d9', faint='#a6a6a6',
+        rule='#8c8c8c', rulestrong='#ffffff',
+        hover='rgba(255, 255, 255, 0.12)', scrim='rgba(0, 0, 0, 0.8)',
+        danger='#ff9d91', warn='#ffd27a', ok='#8fe3a2',
+        shadow='0 0 0 1px #ffffff',
     ),
 }
 

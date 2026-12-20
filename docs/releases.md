@@ -4,6 +4,21 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Themes, and your own (December 20, 2026)
+
+- **Four new themes**: Sky (a cool light), Graphite (a neutral dark), Dusk (a warm dark) and
+  High contrast dark, twelve in all.
+- **Make your own theme** (Settings, Appearance): start from any theme, pick the background,
+  panels, text and accent (and, if you like, secondary text, edges and the status colors),
+  and see a small Seymour in them as you go. Seymour keeps every color readable: one that
+  would be hard to read is moved just enough, and it tells you which. Copy a theme code to
+  use it on another device or share it.
+- **Font, headings and corners**: Atkinson Hyperlegible, your device's font, Literata or
+  monospace; Fraunces, Literata or your device's font for titles; square, soft or round
+  corners. A new Largest text size.
+- **Fields fixed**: text boxes and dropdowns are one line tall everywhere again (Sports'
+  Follow a team showed them as tall ovals).
+
 ## The full build: every life area, with tools (December 19, 2026)
 
 - **Core and eighteen life areas, 115 modules**: Core (always there) plus Business, Career,

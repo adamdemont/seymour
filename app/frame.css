@@ -1755,8 +1755,8 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-option__mark { width: 24px; height: 24px; color: var(--accent-text); }
 /* Native controls (checkboxes, selects, scrollbars) follow the chosen theme, not the
    device's light or dark setting: a Paper page on a phone set to dark had dark controls. */
-[data-theme="midnight"], [data-theme="night"], [data-theme="forest"] { color-scheme: dark; }
-[data-theme="daylight"], [data-theme="paper"], [data-theme="sepia"], [data-theme="meadow"], [data-theme="contrast"] { color-scheme: light; }
+[data-theme="midnight"], [data-theme="night"], [data-theme="forest"], [data-theme="graphite"], [data-theme="dusk"], [data-theme="contrast-dark"] { color-scheme: dark; }
+[data-theme="daylight"], [data-theme="paper"], [data-theme="sepia"], [data-theme="meadow"], [data-theme="sky"], [data-theme="contrast"] { color-scheme: light; }
 /* Welcome's interests, each with its picture (Font Awesome Free), the check once chosen. */
 .fr-start__chips .fr-chip { display: inline-flex; align-items: center; gap: 6px; }
 .fr-start__topic { width: 14px; height: 14px; color: var(--accent-text); }
@@ -2398,7 +2398,7 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-themes__swatch { display: flex; gap: 4px; width: 100%; height: 34px; padding: 5px; border-radius: var(--radius-sm); background: var(--canvas); border: 1px solid var(--rule); }
 .fr-themes__swatch > span:first-child { flex: 1; border-radius: 3px; background: var(--surface); }
 .fr-themes__swatch > span:last-child { width: 30%; border-radius: 3px; background: var(--accent); }
-.fr-themes__swatch:not([data-theme]) { background: linear-gradient(135deg, #e9ecef 50%, #0c1424 50%); }
+.fr-themes__swatch:not([data-theme], .fr-themes__swatch--mine) { background: linear-gradient(135deg, #e9ecef 50%, #0c1424 50%); }
 
 /* Today's module cards (app/HomeCards.jsx): the forecast and a small meter. */
 .fr-hcard-wx__where { margin: 0 0 6px; font-weight: 600; }
@@ -2500,3 +2500,115 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-devices__checks .fr-hint[role="status"]:empty { display: none; }
 /* Trips and Flights (Round 2): where advisories and airport delays come from, under the tabs. */
 .fr-trips__credit { margin: 0 0 10px; }
+
+/* Fields (December 20). One shape for every text field and select, the design system's
+   (design/tokens.json: fields take radius-md, never a pill). A pill on a field that grew
+   tall made an oval: Sports' Follow a team, where a 240px flex size meant for a row became
+   the field's height in a column. A single-line field is now always one line tall,
+   whatever its row or column asks for. */
+.fr-input, .fr-select { border-radius: calc(var(--radius-md) + 2px); transition: border-color 0.12s, box-shadow 0.12s; }
+textarea.fr-input, .fr-formfield textarea { border-radius: calc(var(--radius-md) + 2px); }
+input.fr-input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select.fr-input { min-block-size: 2.5rem; max-block-size: 2.5rem; }
+.fr-select { max-block-size: 2.5rem; }
+[data-controls="large"] :is(input.fr-input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select.fr-input) { min-block-size: max(44px, 2.75rem); max-block-size: max(44px, 2.75rem); }
+[data-controls="large"] .fr-select { max-block-size: none; }
+.fr-sports__form .fr-sports__f > .fr-input { flex: none; }
+:is(.fr-input, .fr-select):hover:not(:disabled, :focus) { border-color: var(--ink-2); }
+:is(.fr-input, .fr-select, .fr-formfield textarea):focus-visible { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); outline-offset: 2px; }
+.fr-input::placeholder, .fr-formfield textarea::placeholder { color: var(--muted); opacity: 1; }
+:is(.fr-input, .fr-select):disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Corners (December 20; Settings, Appearance): Soft is the design system's; Square sets the
+   steps near 0 and squares the pills; Round softens everything more. Fields follow radius-md,
+   so they never become pills in any setting. On the page and on the theme maker's preview. */
+[data-corners="square"], :root[data-corners="square"] { --radius-sm: 2px; --radius-md: 2px; --radius-lg: 3px; --radius-full: 4px; }
+[data-corners="round"], :root[data-corners="round"] { --radius-sm: 6px; --radius-md: 10px; --radius-lg: 18px; }
+:is([data-corners="square"], [data-corners="round"]) :is(.fr-sheet, .fr-setcard, .fr-card) { border-radius: var(--radius-lg); }
+
+/* The defaults again, for the theme maker's preview inside a page set otherwise. */
+.fr-tpreview[data-corners="soft"] { --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px; --radius-full: 9999px; }
+.fr-tpreview[data-font="atkinson"] { --font-ui: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.fr-tpreview[data-headings="fraunces"] { --font-display: "Fraunces", Georgia, serif; }
+.fr-tpreview[data-density="standard"] { --fr-cell-y: 9px; }
+
+/* Fonts (December 20): the interface's face and the headings', on any theme. Atkinson
+   Hyperlegible Next and Fraunces are the defaults; the others are served here (Literata) or the device's own. */
+:root[data-font="system"], [data-font="system"] { --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+:root[data-font="serif"], [data-font="serif"] { --font-ui: "Literata", Georgia, "Times New Roman", serif; }
+:root[data-font="mono"], [data-font="mono"] { --font-ui: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+:root[data-headings="same"], [data-headings="same"] { --font-display: var(--font-ui); }
+:root[data-headings="serif"], [data-headings="serif"] { --font-display: "Literata", Georgia, serif; }
+:root[data-headings="system"], [data-headings="system"] { --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+/* The theme cards: a custom card shows your colors; the maker sits under them. */
+.fr-themes__pick--make { border-style: dashed; }
+.fr-themes__swatch--make { display: grid; place-items: center; color: var(--accent-text); background: var(--surface-2); }
+.fr-themes__swatch--make > svg { width: 20px; height: 20px; }
+.fr-themes__picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* The theme maker (Settings, Appearance → Make your own theme). */
+.fr-tmaker { width: min(1080px, calc(100vw - 24px)); }
+.fr-tmaker[open] { display: flex; flex-direction: column; }
+.fr-tmaker .fr-sheet__head { flex: none; border-bottom: 1px solid var(--rule); padding-bottom: 10px; }
+.fr-tmaker .fr-sheet__body { overflow: auto; padding-top: 14px; min-height: 0; }
+.fr-tmaker__hex { display: block; min-width: 0; }
+.fr-tmaker__hex .fr-input { width: 100%; }
+.fr-tmaker__lbl { font-weight: 600; min-width: 7rem; }
+.fr-tmaker .fr-sheet__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; }
+.fr-tmaker__controls { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.fr-tmaker__group { border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 12px 14px; margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.fr-tmaker__group > legend { font-weight: 700; padding: 0 4px; }
+.fr-tmaker__row { display: grid; grid-template-columns: minmax(0, 1fr) auto 7.5rem; align-items: center; gap: 10px; }
+.fr-tmaker__row > label { font-weight: 600; }
+.fr-tmaker__row .fr-input { flex: none; min-width: 0; font-family: var(--font-mono); font-size: 0.85rem; }
+.fr-tmaker__swatch { inline-size: 44px; block-size: 36px; padding: 2px; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--surface); cursor: pointer; }
+.fr-tmaker__line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.fr-tmaker__line > .fr-label, .fr-tmaker__line > label { font-weight: 600; min-width: 7rem; }
+.fr-tmaker__accents { display: flex; flex-wrap: wrap; gap: 6px; }
+.fr-tmaker__accent { inline-size: 32px; block-size: 32px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--rule-strong); }
+.fr-tmaker__accent[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.fr-tmaker__check { border-radius: var(--radius-lg); padding: 10px 12px; background: var(--ok-soft); color: var(--ink); display: flex; gap: 8px; align-items: flex-start; }
+.fr-tmaker__check--moved { background: var(--warn-soft); }
+.fr-tmaker__check ul { margin: 4px 0 0; padding-left: 18px; }
+.fr-tmaker__check .fr-icon { flex: none; margin-top: 1px; }
+.fr-tmaker__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.fr-tmaker__previewwrap { position: sticky; top: 0; display: flex; flex-direction: column; gap: 6px; }
+.fr-tmaker__caption { margin: 0; color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+/* The preview is a small Seymour in your theme: its own colors, font, corners, size and density. */
+.fr-tpreview { background: var(--canvas); color: var(--ink); font-family: var(--font-ui); border: 1px solid var(--rule-strong); border-radius: var(--radius-lg); overflow: hidden; display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); min-height: 380px; font-size: var(--tp-size, 0.9375rem); line-height: 1.45; }
+.fr-tpreview__panel { background: var(--surface); border-right: 1px solid var(--rule); padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; }
+.fr-tpreview__brand { display: flex; align-items: center; gap: 6px; font: 600 1.05em/1 var(--font-display); padding: 4px 6px 10px; }
+.fr-tpreview__brand img { width: 20px; height: 20px; border-radius: 5px; }
+.fr-tpreview__nav { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: var(--radius-md); color: var(--ink-2); font-size: 0.9em; }
+.fr-tpreview__nav[aria-current] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.fr-tpreview__nav i { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.fr-tpreview__main { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.fr-tpreview__title { margin: 0; font: 600 1.35em/1.2 var(--font-display); }
+.fr-tpreview__tabs { display: flex; gap: 14px; border-bottom: 1px solid var(--rule); font-size: 0.88em; font-weight: 600; color: var(--muted); }
+.fr-tpreview__tabs span { padding-bottom: 6px; }
+.fr-tpreview__tabs span:first-child { color: var(--ink); border-bottom: 2px solid var(--accent-text); }
+.fr-tpreview__card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.fr-tpreview__fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.fr-tpreview__fields .fr-input { flex: 1 1 8rem; }
+.fr-tpreview__row { display: flex; align-items: center; gap: 8px; padding: var(--fr-cell-y, 9px) 4px; border-bottom: 1px solid var(--rule); font-size: 0.92em; }
+.fr-tpreview__row:last-child { border-bottom: 0; }
+.fr-tpreview__row b { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-tpreview__row small { color: var(--muted); font-size: 0.85em; }
+.fr-tpreview__dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+.fr-tpreview__type { inline-size: 10px; block-size: 10px; border-radius: 3px; background: var(--c); flex: none; }
+.fr-tpreview__notes { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.82em; font-weight: 600; }
+.fr-tpreview__notes span { padding: 3px 8px; border-radius: var(--radius-full); }
+.fr-tpreview a { color: var(--accent-text); text-decoration: underline; }
+.fr-tpreview .fr-btn { font-size: 0.88em; }
+@media (max-width: 799px) {
+  .fr-tmaker .fr-sheet__body { grid-template-columns: minmax(0, 1fr); }
+  .fr-tmaker__previewwrap { order: -1; z-index: 2; background: var(--surface); margin: -14px -16px 0; padding: 8px 16px 10px; border-bottom: 1px solid var(--rule); }
+  .fr-tmaker__caption { display: none; }
+  .fr-tpreview__tabs, .fr-tpreview__fields, .fr-tpreview__main > p { display: none; }
+  .fr-tpreview__main { padding: 10px 12px; gap: 8px; }
+  .fr-tpreview__nav:nth-child(n + 4) { display: none; }
+  .fr-tpreview { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .fr-tpreview__panel { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--rule); padding: 6px; }
+  .fr-tpreview__brand { padding: 4px 6px; flex-basis: 100%; }
+  .fr-tpreview__row:nth-child(n + 2) { display: none; }
+}
