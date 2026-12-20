@@ -15,10 +15,11 @@
 .fr-toolsteps__done > .fr-check span { text-decoration: line-through; color: var(--muted); }
 .fr-toolsteps__note { margin-left: 28px; }
 .fr-toolsteps__link { margin-left: 28px; }
-.fr-toolfacts__list { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; }
+/* The label keeps at least 45% of the row and a long answer wraps, so a sentence answer never covers its label on a phone. */
+.fr-toolfacts__list { margin: 0; display: grid; grid-template-columns: minmax(45%, 1fr) minmax(0, max-content); gap: 6px 16px; }
 .fr-toolfacts__list > div { display: contents; }
 .fr-toolfacts__list dt { color: var(--muted); }
-.fr-toolfacts__list dd { margin: 0; text-align: right; font-weight: 600; }
+.fr-toolfacts__list dd { margin: 0; text-align: right; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
 .fr-toolfacts__bad dd { color: var(--danger); }
 .fr-toolletter__text { width: 100%; min-height: 14em; font-family: inherit; line-height: 1.5; }
 .fr-toolletter__actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
