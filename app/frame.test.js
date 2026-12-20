@@ -28,6 +28,7 @@ import { holidaysBetween } from '../core/holidays.js';
 // browser nothing closed, and their checks never ended (December 19).
 import { SPEC_MODULES as DESIGN_MODULES } from './spec/manifest.js';
 import { OWN_FILES } from './spec/own.js';
+import { HOMES } from './modules/one-home.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -815,7 +816,7 @@ test('the frame opens at Today with the spine, the module groups and Settings, u
       'inventory', 'operations', 'profile', 'resume', 'network', 'jobs', 'work', 'schools', 'courses', 'knowledge', 'games', 'books', 'movies', 'music',
       'podcasts', 'radio', 'sports', 'standup', 'television', 'theater', 'household', 'parenting', 'caregiving', 'familytree', 'pets', 'budget', 'bills',
       'products', 'income', 'liabilities', 'insurance', 'investments', 'retirement', 'taxes', 'freestuff', 'giving', 'restaurants', 'groceries', 'nutrition', 'meals',
-      'beverages', 'civic', 'institutions', 'politics', 'elections', 'laws', 'benefits', 'service', 'medical', 'medicines', 'dental', 'vision', 'fitness', 'mental',
+      'beverages', 'civic', 'institutions', 'politics', 'elections', 'laws', 'benefits', 'service', 'medical', 'dental', 'vision', 'fitness', 'mental',
       'access', 'hygiene', 'crafts', 'collections', 'photography', 'creative', 'homes', 'upkeep', 'utilities', 'belongings', 'vehicles', 'wardrobe', 'mail',
       'moving', 'househunting', 'documents', 'matters', 'contracts', 'estate', 'trips', 'transit', 'weather', 'locals', 'regulations', 'heritage',
       'attractions', 'fauna', 'flora', 'fungi', 'outdoors', 'goals', 'habits', 'journal', 'memories', 'preparedness', 'alerts', 'scams', 'neighborhood', 'friends', 'gatherings',
@@ -13794,7 +13795,8 @@ for (const M of DESIGN_MODULES) test(`In-depth modules (December 19): ${M.key}, 
   if (M.sensitive) await page.evaluate((id) => /** @type {any} */ (window).seymour.setPref('sections.on', [id]), M.sid);
   await page.waitForSelector(`.fr-panel a[data-section="${M.sid}"]`);
   /** @type {{ id: string, query: string, before: number }[]} */ const added = [];
-  for (const [i, T] of M.tabs.filter((x) => x.query).entries()) {
+  // A tab whose list lives in another module isn't shown here (app/modules/one-home.js): its home's own walk covers it.
+  for (const [i, T] of M.tabs.filter((x) => x.query && !HOMES[`${M.sid}/${x.id}`]).entries()) {
     const add = words[`frame.${M.sid}.add.${T.id}`];
     await goTo(T.id); // a summary tab (Now, Who to tell) can come first
     const before = /** @type {any[]} */ (await lib(T.query)).length;

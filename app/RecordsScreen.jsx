@@ -27,7 +27,9 @@ import { PlaceField } from './PlaceField.jsx';
 import { draftOf, clearDraft, keepDraft } from './drafts.js';
 import { addTaskFromRecord } from './AddTask.jsx';
 import { useWords } from './words.js';
-import { route } from './router.js';
+import { route, navigate } from './router.js';
+import { shownTabs, homeOf } from './modules/one-home.js';
+import { isOn } from './sections-on.js';
 import { ModuleTabs } from './ModuleTabs.jsx';
 import { EditTable, useView } from './EditTable.jsx';
 import { when as partialWhen } from './partial-dates.js';
@@ -191,7 +193,12 @@ export function RecordsScreen({ m }) {
   const [shownN, setShownN] = useState(PAGE);
   const [chosen, setChosen] = useState(/** @type {{ [tab: string]: string }} */ ({}));
   const [importing, setImporting] = useState(/** @type {RecordTab | null} */ (null));
-  const tab = m.tabs.find((x) => x.id === route.value.params.tab) ?? m.tabs[0];
+  // A tab whose list lives in another module opens it there (app/modules/one-home.js); the rest show as always.
+  const shown = shownTabs(m.id, m.tabs, isOn);
+  const askedTab = route.value.params.tab;
+  const moved = askedTab ? homeOf(m.id, askedTab, isOn) : null;
+  useEffect(() => { if (moved) navigate(moved, { replace: true }); }, [moved]);
+  const tab = shown.find((x) => x.id === askedTab) ?? shown[0] ?? m.tabs[0];
   const loading = !ready || results.some(isNull) || pickRows.some(isNull);
   // Follow anything (app/start-add.js): Add asked this module to add what was typed.
   const asked = startAdd.value;
@@ -233,7 +240,7 @@ export function RecordsScreen({ m }) {
         )}
         add={tab.headAdd ? { label: t(tab.headAdd.label), onClick: tab.headAdd.open } : addable ? { label: t(`frame.${m.id}.add.${addTab.id}`), onClick: () => setForm({ tab: addTab, row: null }) } : null} />
       <ModuleTabs base={`/${m.id}`} module={m.about ?? m.id} label={t(`frame.section.${m.id}`)} current={tab.id}
-        tabs={[...m.tabs.map((x) => ({ id: x.id, label: t(`frame.${m.id}.tab.${x.id}`), n: x.count ? x.count(all[x.id]) ?? undefined : all[x.id].length })), ...(m.links ?? []).map((l) => ({ id: l.id, label: t(`frame.${m.id}.tab.${l.id}`), to: l.to }))]}
+        tabs={[...shown.map((x) => ({ id: x.id, label: t(`frame.${m.id}.tab.${x.id}`), n: x.count ? x.count(all[x.id]) ?? undefined : all[x.id].length })), ...shownTabs(m.id, m.links ?? [], isOn).map((l) => ({ id: l.id, label: t(`frame.${m.id}.tab.${l.id}`), to: l.to }))]}
         view={canTable ? { value: view, onChange: setView } : undefined} />
       {m.intro?.(all)}
       {tab.head?.(rows, all)}

@@ -2612,3 +2612,12 @@ input.fr-input:not([type="checkbox"], [type="radio"], [type="range"], [type="col
   .fr-tpreview__brand { padding: 4px 6px; flex-basis: 100%; }
   .fr-tpreview__row:nth-child(n + 2) { display: none; }
 }
+
+/* Layout (December 20): one home for every list (app/modules/one-home.js, app/SameList.jsx). */
+.fr-modtabs__tab--away { color: var(--muted); }
+.fr-modtabs__tab--away:hover { color: var(--ink); }
+.fr-modtabs__in { font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+.fr-modtabs__in::before { content: "↗ " / ""; }
+.fr-samelist { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 4px; padding: 8px 12px; border-radius: var(--radius-md); background: var(--accent-soft); color: var(--ink); font-size: 0.9rem; line-height: 1.45; }
+.fr-samelist .fr-icon { flex: none; inline-size: 1rem; block-size: 1rem; margin-top: 0.15rem; color: var(--accent-text); }
+.fr-samelist a { color: var(--accent-text); font-weight: 600; white-space: nowrap; }
