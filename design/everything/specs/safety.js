@@ -36,7 +36,7 @@ SEY.group({
       tools: [
         { id: 'print', name: 'One-page plan', status: 'works', about: 'The plan, contacts, medicines and allergies, pets, and insurance numbers (last four) on one page; also saved offline.', uses: ['plan', 'core.people', 'health.medicines', 'family.pets'] },
         { id: 'grab', name: 'Grab and go papers', status: 'works', about: 'Which documents to take (from Legal > Documents and Core > Files) and a reminder to keep copies in the encrypted backup.', uses: ['legal.documents', 'core.files'] },
-        { id: 'hazards', name: 'What to plan for here', status: 'works', about: 'The hazards for your county (floods, tornadoes, winter storms, earthquakes, wildfire) from FEMA\'s National Risk Index, with Ready.gov steps for each.', uses: ['fema_nri', 'ready_gov_guides'] },
+        { id: 'hazards', name: 'What to plan for here', status: 'works', about: 'The disasters FEMA has declared in your county since the 1950s (hurricanes, floods, storms, fires, winter weather), how often and when last, with Ready.gov\'s guide for each.', uses: ['openfema', 'ready_gov_guides'] },
       ],
       see: ['ready_gov', 'red_cross', 'fema_disaster', 'nfpa_safety', 'noaa_weather_radio'],
       data: ['fema_nri', 'ready_gov_guides', 'openfema'],

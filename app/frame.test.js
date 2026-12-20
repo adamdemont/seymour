@@ -14687,6 +14687,35 @@ test('In-depth tools (December 19): Files keeps photographed pages as one PDF an
   assert.deepEqual(errors, []);
 });
 
+test('In-depth tools (December 19): Files reads the words on photographed pages on the device, suggests the date and kind, and finds the file by them', { skip, timeout: 180_000 }, async () => {
+  const { page, context, errors } = await open('/files');
+  // A page to photograph: plain words, drawn by the browser.
+  const paper = await context.newPage();
+  await paper.setViewportSize({ width: 900, height: 600 });
+  await paper.setContent('<body style="margin:40px;background:#fff;color:#000;font:32px/1.5 Arial,sans-serif"><p>Sample Clinic</p><p>Statement date: December 5, 2026</p><p>Patient: Sample Person</p><p>Total due: $40.00</p></body>');
+  const png = await paper.screenshot();
+  await paper.close();
+  await page.locator('.fr-spectools__btn', { hasText: 'Scan or add files' }).click();
+  const sc = page.getByRole('dialog', { name: 'Scan or add files' });
+  await sc.locator('input[type=file][capture]').setInputFiles({ name: 'page.png', mimeType: 'image/png', buffer: png });
+  await sc.getByText(/^Read \d+ words from the pages/).waitFor({ timeout: 120_000 });
+  assert.equal(await sc.getByLabel('Date').inputValue(), '2026-12-05');
+  assert.equal(await sc.getByLabel('Kind').inputValue(), 'Medical');
+  await sc.getByLabel('Name').fill('Clinic visit');
+  await sc.getByRole('button', { name: 'Keep it in Seymour' }).click();
+  await page.getByText('Kept 1 file in Files.').waitFor();
+  const rows = /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('spec.files.vault')));
+  assert.match(String(rows.find((r) => r.FileName === 'Clinic visit.pdf')?.Description), /Sample Clinic/);
+  await page.locator('.fr-spectools__btn', { hasText: 'Find words in your files' }).click();
+  const fd = page.getByRole('dialog', { name: 'Find words in your files' });
+  await fd.getByLabel('Words to find').fill('sample clinic');
+  await fd.getByText('1 file has those words.').waitFor();
+  await fd.getByText('Clinic visit.pdf').waitFor();
+  await fd.getByLabel('Words to find').fill('mortgage');
+  await fd.getByText('0 files have those words.').waitFor();
+  assert.deepEqual(errors, []);
+});
+
 test('In-depth tools (December 19): Belongings reads a barcode photo on the device, finds the product in Open Facts and adds it', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/belongings');
   // Open Facts answers as the test says (only the barcode's number is ever sent); this one is in the household database.
@@ -14722,6 +14751,99 @@ test('In-depth tools (December 19): Belongings reads a barcode photo on the devi
   await bc.getByText('That isn’t a store barcode number.', { exact: false }).waitFor();
   assert.equal(asked.length, n);
   assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): Habits brings in a Loop Habit Tracker CSV export with its history, once however often it comes in, and Undo takes it out', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/habits');
+  // Synthetic habits in the shape Loop's exporter writes (core/loop-io.js names its source).
+  const loop = Buffer.from(zipOf({
+    'Habits.csv': 'Position,Name,Type,Question,Description,FrequencyNumerator,FrequencyDenominator,Color,Unit,Target Type,Target Value,Archived?\n001,Stretch,YES_NO,Did you stretch today?,,1,1,#1976D2,,,,false\n002,Run,NUMERICAL,How far did you run?,,3,7,#388E3C,miles,AT_LEAST,2.0,false\n003,Old habit,YES_NO,,,1,1,#757575,,,,true\n',
+    '001 Stretch/Checkmarks.csv': 'Date,Value,Notes\n2026-12-03,YES_MANUAL,\n2026-12-02,YES_AUTO,\n2026-12-01,SKIP,sore\n2026-11-30,YES_MANUAL,\n',
+    '001 Stretch/Scores.csv': 'Date,Score\n2026-12-03,0.5000\n',
+    '002 Run/Checkmarks.csv': 'Date,Value,Notes\n2026-12-03,3200,windy\n2026-12-02,0,\n',
+    '003 Old habit/Checkmarks.csv': 'Date,Value,Notes\n2025-01-01,YES_MANUAL,\n',
+    'Checkmarks.csv': 'Date,Stretch,Run,Old habit,\n2026-12-03,YES_MANUAL,3200,NO,\n',
+  }));
+  const bringLoop = async () => {
+    await page.locator('.fr-spectools__btn', { hasText: 'Bring your habits' }).click();
+    const sh = page.getByRole('dialog', { name: 'Bring your habits' });
+    await sh.getByText('Under Database, tap Export as CSV.').waitFor();
+    await sh.getByLabel('Loop’s export (zip)').setInputFiles({ name: 'Loop Habits CSV 2026-12-04.zip', mimeType: 'application/zip', buffer: loop });
+    await sh.getByRole('button', { name: 'Bring it in' }).waitFor();
+    return sh;
+  };
+  let sh = await bringLoop();
+  assert.match(await sh.locator('.fr-toolfacts').innerText(), /Habits\s+2[\s\S]*Check-ins\s+4/);
+  await sh.getByRole('button', { name: 'Bring it in' }).click();
+  await page.getByText('Brought in 2 habits from Loop').waitFor();
+  const q = (/** @type {string} */ id) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.query(x), id);
+  let habits = /** @type {any[]} */ (await q('spec.habits.habits'));
+  const run = habits.find((h) => h.Name === 'Run');
+  assert.deepEqual([run?.Frequency, run?.TargetPerPeriod, run?.Unit, run?.HabitType], ['Weekly', 2, 'miles', 'Build']);
+  assert.ok(habits.find((h) => h.Name === 'Stretch' && h.Frequency === 'Daily' && h.StartDate === '2026-11-30'));
+  assert.ok(!habits.some((h) => h.Name === 'Old habit'), 'archived habits stay out unless asked');
+  let checks = /** @type {any[]} */ (await q('spec.habits.checkins'));
+  assert.deepEqual(checks.map((c) => `${c.HabitIDName} ${c.CheckInDate} ${c.Status} ${c.Amount}`).sort(), ['Run 2026-12-03 Done 3.2', 'Stretch 2026-11-30 Done 1', 'Stretch 2026-12-01 Skipped 0', 'Stretch 2026-12-03 Done 1']);
+  // The same export again: nothing added twice.
+  sh = await bringLoop();
+  await sh.getByText('2 of these habits are here already', { exact: false }).waitFor();
+  await sh.getByRole('button', { name: 'Bring it in' }).click();
+  await page.getByText('Brought in 2 habits from Loop').waitFor();
+  habits = /** @type {any[]} */ (await q('spec.habits.habits'));
+  checks = /** @type {any[]} */ (await q('spec.habits.checkins'));
+  assert.equal(habits.filter((h) => h.Name === 'Run' || h.Name === 'Stretch').length, 2);
+  assert.equal(checks.length, 4);
+  // Undo from Recent imports takes out the first import's rows; the second made none.
+  const recent = /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('imports.recent', { now: Date.now() })));
+  assert.equal(recent.length, 2);
+  await page.evaluate((id) => /** @type {any} */ (window).seymour.library.importUndo(id), recent.find((r) => r.what === '2 habits' && r.id === Math.min(...recent.map((x) => x.id))).id);
+  assert.equal((/** @type {any[]} */ (await q('spec.habits.checkins'))).length, 0);
+  // A zip that isn't Loop's says what to choose.
+  sh = page.getByRole('dialog', { name: 'Bring your habits' });
+  await page.locator('.fr-spectools__btn', { hasText: 'Bring your habits' }).click();
+  await sh.getByLabel('Loop’s export (zip)').setInputFiles({ name: 'other.zip', mimeType: 'application/zip', buffer: Buffer.from(zipOf({ 'notes.txt': 'hello' })) });
+  await sh.getByText('isn’t a Loop Habit Tracker CSV export', { exact: false }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('In-depth tools (December 19): Preparedness shows what to plan for at a place from FEMA’s disaster declarations for its county, sending only the county and state', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/preparedness');
+  const json = (/** @type {any} */ body, status = 200) => ({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+  const asked = /** @type {string[]} */ ([]);
+  await page.route('**/api/svc/places/about?**', (r) => r.fulfill(json({ ref: 'locality:gn1', zip: '12345', town: 'Sampleton', county: 'Sample County', state: { code: 'NY', name: 'New York' }, country: 'US', districts: [], holidays: [] })));
+  let fema = 0;
+  await page.route(/^https:\/\/www\.fema\.gov\/api\/open\/v2\/DisasterDeclarationsSummaries\?/, (r) => {
+    asked.push(r.request().url());
+    fema += 1;
+    if (fema === 2) return r.fulfill(json({ error: 'busy' }, 503));
+    return r.fulfill(json({ DisasterDeclarationsSummaries: [
+      { disasterNumber: 4900, declarationDate: '2026-08-02T00:00:00.000Z', incidentType: 'Flood', declarationTitle: 'SEVERE STORMS AND FLOODING', designatedArea: 'Sample County' },
+      { disasterNumber: 4900, declarationDate: '2026-08-02T00:00:00.000Z', incidentType: 'Flood', declarationTitle: 'SEVERE STORMS AND FLOODING', designatedArea: 'Statewide' },
+      { disasterNumber: 4700, declarationDate: '2023-03-01T00:00:00.000Z', incidentType: 'Flood', declarationTitle: 'SAMPLE RIVER FLOODING', designatedArea: 'Sample County' },
+      { disasterNumber: 3500, declarationDate: '2011-01-10T00:00:00.000Z', incidentType: 'Snowstorm', declarationTitle: 'SEVERE WINTER STORM', designatedArea: 'Statewide' },
+    ] }));
+  });
+  await page.locator('.fr-spectools__btn', { hasText: 'What to plan for here' }).click();
+  const hz = page.getByRole('dialog', { name: 'What to plan for here' });
+  await hz.getByText('Add a place in My places', { exact: false }).waitFor();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [
+    { o: 'put', t: 'SavedPlaces', k: 'place:home', v: { Name: 'Home', Latitude: 40.71234, Longitude: -74.00567, PlaceKey: 'locality:gn1', CreatedAt: Date.now() } },
+  ]);
+  await hz.getByRole('button', { name: 'Show what happens here' }).click();
+  await hz.getByRole('heading', { name: 'Disasters declared in Sample County, NY' }).waitFor();
+  await hz.getByText('2 times, last Aug 2026 (Severe Storms and Flooding)').waitFor();
+  await hz.getByText('1 time, last Jan 2011 (Severe Winter Storm)').waitFor();
+  assert.equal(await hz.locator('.fr-toolfacts dd').first().innerText(), '3');
+  const sent = new URL(asked[0]);
+  assert.equal(sent.searchParams.get('$filter'), "state eq 'NY' and (designatedArea eq 'Sample County' or designatedArea eq 'Statewide')");
+  assert.ok(!asked[0].includes('Sampleton') && !asked[0].includes('40.7'), 'only the county and state go out');
+  // FEMA busy: said plainly, and asking again works.
+  await hz.getByRole('button', { name: 'Show what happens here' }).click();
+  await hz.getByText('Couldn’t reach FEMA’s records just now.', { exact: false }).waitFor();
+  await hz.getByRole('button', { name: 'Show what happens here' }).click();
+  await hz.getByRole('heading', { name: 'Disasters declared in Sample County, NY' }).waitFor();
+  await hz.getByRole('link', { name: 'Ready.gov: how to prepare for each kind' }).waitFor();
+  assert.deepEqual(errors.filter((e) => !/status of 503/.test(e)), [], 'only the busy answer the test sent');
 });
 
 test('In-depth tools (December 19): on-device tools point out contract clauses, compare listings by the month and sum up a year', { skip, timeout: 120_000 }, async () => {

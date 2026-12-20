@@ -36,6 +36,8 @@ export default {
   "frame.files.tool.scan.about": "Camera scan with edge detection and text recognition on the device; Seymour suggests the kind, person, date and where to attach it.",
   "frame.files.tool.keep": "What can I shred?",
   "frame.files.tool.keep.about": "Files past their keep-until date (tax records 3 to 7 years, pay stubs until the W-2 matches), with the IRS or warranty rule shown. Nothing is deleted without your OK; Trash keeps it 30 days.",
+  "frame.files.tool.find": "Find words in your files",
+  "frame.files.tool.find.about": "Search the names of your files and the text read from your scans, on the device.",
   "frame.files.tool.export": "Export everything",
   "frame.files.tool.export.about": "All files with a folder per module and an index, as a zip, any time."
 };

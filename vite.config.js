@@ -38,6 +38,8 @@ export default defineConfig({
       '@db': new URL('./db', import.meta.url).pathname,
       '@security': new URL('./security', import.meta.url).pathname,
       '@sync': new URL('./sync', import.meta.url).pathname,
+      // Tesseract's browser build (app/ocr.js); its types are app/ocr-engine.d.ts.
+      '@ocr-engine': new URL('./node_modules/tesseract.js/dist/tesseract.esm.min.js', import.meta.url).pathname,
     },
   },
   build: {
