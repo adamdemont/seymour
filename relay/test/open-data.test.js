@@ -48,7 +48,13 @@ test('solar, fires, parks and KEV ask only what they need and keep only what too
   assert.equal(trimSolar({ outputs: { ac_annual: 1, ac_monthly: [1] } }), null);
 
   const csv = 'latitude,longitude,bright_ti4,acq_date,acq_time,confidence,frp\n40.80,-74.10,330,2026-12-18,0412,n,5.1\n42.00,-74.00,300,2026-12-18,0412,h,9\n';
-  assert.deepEqual(trimFires(csv, 40.71, -74.01).map((f) => [f.miles, f.confidence]), [[8, 'nominal'], [89, 'high']]);
+  assert.deepEqual(trimFires(csv, 40.71, -74.01)?.map((f) => [f.miles, f.confidence]), [[8, 'nominal'], [89, 'high']]);
+  // A bad or not-yet-active key answers in words, which is no answer, not "no fires".
+  assert.equal(trimFires('Invalid MAP_KEY.', 40.71, -74.01), null);
+  reply = () => new Response('Invalid MAP_KEY.');
+  const badKey = await ask('/api/svc/fires?lat=40.71&lon=-74.01');
+  assert.equal(badKey.status, 502);
+  assert.equal((await badKey.json()).error, 'unavailable');
   const fireAsk = openRequest('fires', new URL(`${O}/api/svc/fires?lat=40.71&lon=-74.01`), KEYS);
   assert.match(/** @type {string} */ (fireAsk.href), /\/api\/area\/csv\/fi-key\/VIIRS_SNPP_NRT\/-75\.\d\d,39\.81,-72\.\d\d,41\.61\/2$/);
 

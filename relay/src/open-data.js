@@ -128,14 +128,16 @@ export function trimSolar(data) {
 
 /**
  * FIRMS' CSV, as detections near the point: each with where, when and how sure, nearest first.
- * Columns are found by their header names. @param {string} csv @param {number} lat @param {number} lon
+ * Columns are found by their header names; null when the answer isn't FIRMS CSV (a bad key answers in words).
+ * @param {string} csv @param {number} lat @param {number} lon
  */
 export function trimFires(csv, lat, lon) {
   const lines = String(csv).trim().split(/\r?\n/);
   const head = (lines.shift() ?? '').split(',').map((h) => h.trim().toLowerCase());
   const at = (/** @type {string} */ n) => head.indexOf(n);
   const [iLat, iLon, iDate, iTime, iConf] = ['latitude', 'longitude', 'acq_date', 'acq_time', 'confidence'].map(at);
-  if (iLat < 0 || iLon < 0) return [];
+  // FIRMS answers a bad key or request with a line of text, not CSV: that's no answer, not "no fires".
+  if (iLat < 0 || iLon < 0) return null;
   const r = (/** @type {number} */ d) => (d * Math.PI) / 180;
   const out = [];
   for (const line of lines.slice(0, 5000)) {
@@ -198,7 +200,7 @@ export async function openData(_request, env, ctx, url, q) {
   const ask = openRequest(q, url, env);
   if (ask.refuse) return refuse(400, 'invalid_request', ask.refuse);
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const key = new Request(`${url.origin}/api/svc/open/cache?v=1&q=${q}&k=${encodeURIComponent(/** @type {string} */ (ask.cacheKey))}${ask.words ? `&w=${encodeURIComponent(ask.words)}` : ''}`);
+  const key = new Request(`${url.origin}/api/svc/open/cache?v=2&q=${q}&k=${encodeURIComponent(/** @type {string} */ (ask.cacheKey))}${ask.words ? `&w=${encodeURIComponent(ask.words)}` : ''}`);
   const kept = cache ? await cache.match(key) : null;
   if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
   const r = await get(/** @type {string} */ (ask.href), q === 'fires');
@@ -208,7 +210,11 @@ export async function openData(_request, env, ctx, url, q) {
   /** @type {any} */ let body;
   if (q === 'movers') body = { carrier: trimCarrier(r.data) };
   else if (q === 'solar') { const s = trimSolar(r.data); if (!s) return refuse(502, 'unavailable', 'PVWatts sent no estimate for that place.'); body = s; }
-  else if (q === 'fires') body = { fires: trimFires(String(r.data), Number(url.searchParams.get('lat')), Number(url.searchParams.get('lon'))) };
+  else if (q === 'fires') {
+    const fires = trimFires(String(r.data), Number(url.searchParams.get('lat')), Number(url.searchParams.get('lon')));
+    if (!fires) return refuse(502, 'unavailable', 'NASA FIRMS sent no fire list (its key may not be active yet).');
+    body = { fires };
+  }
   else if (q === 'parks') body = url.searchParams.get('park') ? { alerts: trimParks(r.data, 'alerts') } : { parks: trimParks(r.data, 'parks') };
   else body = { vulnerabilities: trimKev(r.data, /** @type {string} */ (ask.words)) };
   body.credit = /** @type {Record<string, string>} */ (CREDIT)[q];
