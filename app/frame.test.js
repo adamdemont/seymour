@@ -937,15 +937,15 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await second.context.close();
 });
 
-test('Modules: 111 of 115 on (the four sensitive ones start off), All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
+test('Modules: 110 of 114 on (the four sensitive ones start off; Medicines is part of Care), All, On and Off, and a module with views switches them together', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/modules');
   await page.waitForSelector('.fr-mod');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^111 of 115 on\./);
-  assert.equal(await page.locator('.fr-mod').count(), 115);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^110 of 114 on\./);
+  assert.equal(await page.locator('.fr-mod').count(), 114);
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Inbox"))').getByRole('switch').uncheck();
   await page.getByRole('button', { name: /^Off/ }).click();
   assert.deepEqual(await page.locator('.fr-mod .fr-mod__name').allInnerTexts(), ['Inbox', 'Recovery', 'Reproductive health', 'Immigration', 'Dating']);
-  assert.match(await page.locator('.fr-head__sub').innerText(), /^110 of 115 on\./);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^109 of 114 on\./);
   await page.waitForFunction(() => !document.querySelector('.fr-panel a[data-section="feeds"]'));
   await page.getByRole('button', { name: /^All/ }).click();
   await page.locator('.fr-mod:has(.fr-mod__name:text-is("Inbox"))').getByRole('switch').check();
