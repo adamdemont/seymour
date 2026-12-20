@@ -899,7 +899,7 @@ test('Setup: a new library opens Setup; a starting point picks its modules and t
   await page.getByRole('heading', { name: 'What should Seymour help with?' }).waitFor();
   // Everything is every module but the four sensitive ones, which you turn on yourself.
   await page.getByRole('button', { name: /^Everything/ }).click();
-  await page.getByRole('button', { name: 'Continue with 111 modules' }).waitFor();
+  await page.getByRole('button', { name: 'Continue with 110 modules' }).waitFor();
   assert.equal(await page.locator('.fr-chip.is-on', { hasText: 'Dating' }).count(), 0);
   await page.getByRole('button', { name: /^Just the basics/ }).click();
   await page.getByRole('button', { name: 'Continue with 16 modules' }).click();
