@@ -4828,6 +4828,7 @@ test('Vehicles and Utilities forms (December 20): makes and models come from NHT
   assert.equal(await find.count(), 0);
   await add.getByRole('combobox', { name: /^Utility/ }).selectOption('Electric');
   await find.click();
+  await add.getByText('Cooperative · about 11.9¢ a kWh at home (2024)').waitFor();
   await add.getByRole('button', { name: /Sample Rural Electric Co-op/ }).click();
   assert.equal(await add.getByLabel(/^Provider/).inputValue(), 'Sample Rural Electric Co-op');
   assert.deepEqual(asked, ['postal:US-12345']);

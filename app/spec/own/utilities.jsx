@@ -283,7 +283,7 @@ async function findPower(q, signal) {
   const list = /** @type {{ name: string, ownership: string | null, residentialRate: number | null, rateYear: number | null }[]} */ (Array.isArray(a.body?.electricUtilities) ? a.body.electricUtilities : []);
   return list.filter((u) => typeof u.name === 'string' && u.name).map((u) => ({
     id: u.name, name: u.name,
-    detail: [u.ownership, u.residentialRate ? t('frame.utilities.power.rate', { cents: (u.residentialRate * 100).toFixed(1), year: u.rateYear ?? '' }) : null].filter(Boolean).join(' · '),
+    detail: [u.ownership, u.residentialRate ? t('frame.utilities.power.rate', { cents: (u.residentialRate * 100).toFixed(1), year: u.rateYear ? String(u.rateYear) : '' }) : null].filter(Boolean).join(' · '),
     values: { ProviderOrganizationID: u.name },
   }));
 }
