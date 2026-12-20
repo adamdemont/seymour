@@ -17,8 +17,11 @@ done, then here.
   WHO charts under 2 and the CDC charts from 2 to 20, with percentiles and BMI.
 - **Near you**: shared bikes and docks nearby, home price trends by ZIP code, fair market
   rent, a neighborhood's census numbers, your drinking water system and flood zone.
-- **Not yet**: finding a product by its barcode, the hazard risk for your area, and
-  scanning a page's text.
+- **Add belongings by barcode** (Home, Belongings): photograph the barcode, or type its
+  number, and Seymour finds the product in the free Open Facts databases. The photo is read
+  on your device; only the number goes out. Food, drinks and beauty products are found most
+  often; for anything else, type what it is.
+- **Not yet**: the hazard risk for your area, and reading a scanned page's text.
 
 ## Themes, and your own (December 20, 2026)
 

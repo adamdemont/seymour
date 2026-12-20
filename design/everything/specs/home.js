@@ -109,12 +109,12 @@ SEY.group({
           rows: [['Winter boots', 'Target, 2026-12-10', '2027-03-10', 'Keeping'], ['Bluetooth speaker', 'Best Buy, 2026-12-05', '2026-12-19', 'Returning']] },
       ],
       tools: [
-        { id: 'scan', name: 'Add by barcode or receipt photo', status: 'works', about: 'Scan a barcode (UPCitemdb) or a receipt photo; Seymour reads it on the device and fills item, store, price and date.', uses: ['items', 'upc_lookup'] },
+        { id: 'scan', name: 'Add by barcode', status: 'works', about: 'Photograph a barcode; Seymour reads it on the device and finds the product in the free Open Facts databases (food, beauty and household products), or you type what it is.', uses: ['items', 'open_food_facts', 'open_beauty_facts', 'open_products_facts'] },
         { id: 'claim-list', name: 'Insurance claim list', status: 'works', about: 'A claim-ready list by room with photos, receipts and values; also counts how much your policy needs to cover.', uses: ['items', 'finances.insurance'] },
         { id: 'sell-give', name: 'Sell, give or recycle', status: 'works', about: 'For things you don\'t use: estimated resale value, Buy Nothing groups, donation (with a receipt for Giving) or recycling.', uses: ['items', 'finances.giving'] },
       ],
       see: ['cpsc_p', 'buy_nothing', 'ftc_warranties', 'naic_home_inventory'],
-      data: ['upc_lookup', 'cpsc_recalls', 'manualslib'],
+      data: ['open_food_facts', 'open_beauty_facts', 'open_products_facts', 'cpsc_recalls', 'manualslib'],
       links: [{ to: 'finances.insurance', how: 'What the policy must cover.' }, { to: 'finances.shopping', how: 'Purchases become belongings.' }, { to: 'finances.investments', how: 'Valuable items count in net worth (Assets).' }, { to: 'technology.devices', how: 'Devices are belongings with support dates.' }, { to: 'hobbies.collections', how: 'Collections are belongings with grades and values.' }, { to: 'home.moving', how: 'Packing list by box.' }],
       premium: ['Encrypted photo backup of receipts and serials.'], income: [] },
     // ---------------------------------------------------------------------------------- Vehicles

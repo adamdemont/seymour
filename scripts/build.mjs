@@ -36,7 +36,8 @@ for (const entry of readdirSync(spikes, { withFileTypes: true })) {
 // The page is kept as '/', where Cloudflare serves it: '/index.html' is a redirect there,
 // and a browser won't open a page the worker answers with a redirect.
 const files = ['/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
-for (const name of readdirSync(join(dist, 'assets'))) if (!name.endsWith('.map')) files.push(`/assets/${name}`);
+// The barcode reader (app/barcode.js, ~1 MB) only loads for someone scanning without the browser's own.
+for (const name of readdirSync(join(dist, 'assets'))) if (!name.endsWith('.map') && !name.startsWith('zxing_reader')) files.push(`/assets/${name}`);
 for (const name of readdirSync(join(dist, 'fonts'))) if (name.endsWith('.woff2')) files.push(`/fonts/${name}`);
 const onDisk = (/** @type {string} */ f) => join(dist, f === '/' ? 'index.html' : f);
 const version = createHash('sha256').update(files.map((f) => readFileSync(onDisk(f))).reduce((a, b) => Buffer.concat([a, b]))).digest('hex').slice(0, 12);

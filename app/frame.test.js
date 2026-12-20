@@ -14639,6 +14639,43 @@ test('In-depth tools (December 19): Files keeps photographed pages as one PDF an
   assert.deepEqual(errors, []);
 });
 
+test('In-depth tools (December 19): Belongings reads a barcode photo on the device, finds the product in Open Facts and adds it', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/belongings');
+  // Open Facts answers as the test says (only the barcode's number is ever sent); this one is in the household database.
+  /** @type {string[]} */ const asked = [];
+  await page.route(/^https:\/\/world\.open(food|beauty|products)facts\.org\//, (route) => {
+    const url = route.request().url();
+    asked.push(url);
+    const product = url.includes('openproductsfacts') ? { product_name: 'Sample stand mixer', brands: 'Sample Brand', quantity: '5 qt' } : null;
+    return route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(product ? { code: '0036000291452', status: 1, product } : { code: '0036000291452', status: 0 }) });
+  });
+  await page.locator('.fr-spectools__btn', { hasText: 'Add by barcode' }).click();
+  const bc = page.getByRole('dialog', { name: 'Add by barcode' });
+  // A UPC-A barcode (036000291452) as a picture: read by the reader that loads when the browser has none of its own.
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAcQAAADcCAAAAADLxo6BAAAE5klEQVR4XmP8z0AYMAKVgNTBaJgORigDWY4RzTh0ORgfWRmyG7CZic8+Qm7B5jZkN8DsRnY3ul+R3QSyj5C/kc3EZz4DUrjC2DDzsYU3rphiYhgFQz4ERiNxGCTi0UgcjcTRsngwhMBoThzNiaM5cTQnjqYBqoTAaHE6WpyOZqXR4nQ0DYwWp6NpABICo3XiaJ04mhdG68TRNDBaJ46mgdE6cdikgdGGzWjDZrRAG23YjKaB0YbNaBoYbdiMNmxGc8HgCYHR1ulo63Q0P462TkfTwGjrdDQNjLZOR1uno7lgtHU6mgaoGAKjXYzRLsZohhoMITCaE0dz4mhOHM2Jo2lgtLM/mgYgITBaJ47WiaN5YbROHE0Do3XiaBoYrROHTRoYbdiMNmxGC7TRhs1oGhht2IymgdGGzWjDZjQXDJ4QGG2djrZOR/PjaOt0NA2Mtk5H08Bo63S0dTqaC0Zbp6NpgIohMNrFGO1ijGaowRACozlxNCeO5sTRnDiaBkY7+6NpABICo3XiaJ04mhdG68TRNDBaJ46mgdE6cdikgdGGzWjDZrRAG23YjKaB0YbNaBoYbdiMNmxGc8HgCYHR1ulo63Q0P462TkfTwGjrdDQNjLZOR1uno7lgtHU6mgaoGAKjXYzRLsZohhoMITCaE0dz4mhOHM2Jo2lgtLM/mgYgITBaJ47WiaN5YbROHE0Do3XiaBoYrROHTRoYbdiMNmxGC7TRhs1oGhht2IymgdGGzWjDZjQXDJ4QGG2djrZOR/PjaOt0NA2Mtk5H08Bo63S0dTqaC0Zbp6NpgIohMNrFGO1ijGaowRACozlxNCeO5sTRnDiaBkY7+6NpABICo3XiaJ04mhdG68TRNDBaJ46mgdE6cdikgdGGzWjDZrRAG23YjKaB0YbNaBoYbdiMNmxGc8HgCYHR1ulo63Q0P462TkfTwGjrdDQNjLZOR1uno7lgtHU6mgaoGAKjXYzRLsZohhoMITCaE0dz4mhOHM2Jo2lgtLM/mgYgITBaJ47WiaN5YbROHE0Do3XiaBoYrROHTRoYbdiMNmxGC7TRhs1oGhht2IymgdGGzWjDZjQXDJ4QGG2djrZOR/PjaOt0NA2Mtk5H08Bo63S0dTqaC0Zbp6NpgIohMNrFGO1ijGaowRACozlxNCeO5sTRnDiaBkY7+6NpABICo3XiaJ04mhdG68TRNDBaJ46mgdE6cdikgdGGzWjDZrRAG23YjKaB0YbNaBoYbdiMNmxGc8HgCYHR1ulo63Q0P462TkfTwGjrdDQNjLZOR1uno7lgtHU6mgaoGAKjXYzRLsZohhoMITCaE0dz4mhOHM2Jo2lgtLM/mgYgITBaJ47WiaN5YbROHE0Do3XiaBoYrROHTRoYbdiMNmxGC7TRhs1oGhht2IymgdGGzWjDZjQXDJ4QGG2djrZOR/PjaOt0NA2Mtk5H08Bo63S0dTqaC0Zbp6NpgIohMNrFGO1ijGaowRACLNR2xH8sBsLE0GkGPGpBUuhmIfNJkYNZQ6x+dLuJses/iX6hZriPFqejxelocToYQmA0J47mxNGcOJoTR9MAVUJgtDgdLU5Hs9JocTqaBkaL09E0AAmB0TpxtE4czQujdeJoGhitE0fTwGidOGzSwGjDZrRhM1qgjTZsRtPAaMNmNA2MNmyGTRoAAJErNKWWQnAqAAAAAElFTkSuQmCC', 'base64');
+  await bc.locator('input[type=file][capture]').setInputFiles({ name: 'barcode.png', mimeType: 'image/png', buffer: png });
+  await bc.getByText('Sample stand mixer', { exact: true }).waitFor({ timeout: 30_000 });
+  assert.equal(await bc.getByLabel('Item').inputValue(), 'Sample Brand Sample stand mixer');
+  await bc.getByRole('link', { name: 'See it on Open Products Facts' }).waitFor();
+  assert.ok(asked.length >= 1 && asked.every((u) => /\/api\/v2\/product\/0?036000291452\.json\?fields=/.test(u)), 'only the barcode goes out');
+  await bc.getByLabel('Kind').selectOption({ label: 'Kitchenware' });
+  await bc.getByLabel('Paid').fill('279');
+  await bc.getByRole('button', { name: 'Add to your belongings' }).click();
+  await page.getByText('Added Sample Brand Sample stand mixer to your belongings.').waitFor();
+  const rows = /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('spec.belongings.items')));
+  const row = rows.find((r) => r.Name === 'Sample Brand Sample stand mixer');
+  assert.equal(row?.Category, 'Kitchenware');
+  assert.equal(row?.PurchasePrice, 279);
+  // A number typed with a wrong last digit is caught before anything is asked.
+  await page.locator('.fr-spectools__btn', { hasText: 'Add by barcode' }).click();
+  const n = asked.length;
+  await bc.getByLabel('Or type the number under the bars').fill('036000291453');
+  await bc.getByRole('button', { name: 'Look it up' }).click();
+  await bc.getByText('That isn’t a store barcode number.', { exact: false }).waitFor();
+  assert.equal(asked.length, n);
+  assert.deepEqual(errors, []);
+});
+
 test('In-depth tools (December 19): on-device tools point out contract clauses, compare listings by the month and sum up a year', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/contracts');
   const base = page.url().replace(/\/contracts.*$/, '');
