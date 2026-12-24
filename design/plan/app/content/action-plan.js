@@ -27,10 +27,10 @@ export const phases = [
 ];
 
 export const rounds = [
-  { key: 'look', name: '1. First look, 10 minutes', about: 'Does it make sense without anyone explaining it?' },
-  { key: 'ties', name: '2. Does it connect?, 12 minutes', about: 'One thing you enter should show up everywhere it matters.' },
-  { key: 'help', name: '3. Does it help?, 12 minutes', about: 'Tools that work something out for you from what the family keeps.' },
-  { key: 'safe', name: '4. Is it safe and yours?, 6 minutes', about: 'Privacy, undo and leaving with your data.' },
+  { key: 'look', name: '1. First look (10 minutes)', about: 'Does it make sense without anyone explaining it?' },
+  { key: 'ties', name: '2. Does it connect? (12 minutes)', about: 'One thing you enter should show up everywhere it matters.' },
+  { key: 'help', name: '3. Does it help? (12 minutes)', about: 'Tools that work something out for you from what the family keeps.' },
+  { key: 'safe', name: '4. Is it safe and yours? (6 minutes)', about: 'Privacy, undo and leaving with your data.' },
 ];
 
 export const first = [
