@@ -279,17 +279,6 @@
    "CardPlan": "Gift",
    "BudgetAmount": 300,
    "TraditionText": "One gift each, opened after the marathon."
-  },
-  {
-   "Key": "d2-occ-william",
-   "PersonID": "p-william",
-   "Name": "The day we lost Dad",
-   "OccasionType": "Memorial",
-   "OccasionDate": "2024-05-31",
-   "IsYearly": true,
-   "IsQuiet": true,
-   "CardPlan": "None",
-   "TraditionText": "A gift to the train stop restoration he loved."
   }
  ],
  "Brands": [
@@ -693,7 +682,8 @@
    "CashValue": 4180,
    "CashValueAsOfDate": "today-8m",
    "PaidHow": "Not sure",
-   "Notes": "Found in Dad's desk. Nobody knows which month it started or how it gets paid."
+   "Notes": "Found in Dad's desk. Nobody knows which month it started or how it gets paid.",
+   "OwnerPersonID": "p-agatha"
   },
   {
    "Key": "d2-pol-auto-old",
@@ -727,7 +717,7 @@
    "Notes": "One month, to cover the gap between jobs."
   },
   {
-   "Key": "d2-pol-travel",
+   "Key": "d2-pol-travel", "TripID": "x-trip-overlook",
    "ProviderOrganizationID": "d2-org-outlands",
    "PolicyType": "Travel",
    "Name": "Overlook trip cover",
@@ -736,8 +726,8 @@
    "Premium": 118,
    "PremiumFrequency": "One-time",
    "CoverageAmount": 3200,
-   "StartDate": "today-10m",
-   "EndDate": "today-290",
+   "StartDate": "today-11m",
+   "EndDate": "today-324",
    "EndReason": "Trip or term finished",
    "SourceType": "Bought directly",
    "PaidHow": "Paid in full"
@@ -920,6 +910,7 @@
   },
   {
    "Key": "d2-ia-ring",
+   "BelongingID": "tp-b-ring",
    "PolicyID": "d2-pol-home",
    "Name": "Grandma's opal ring",
    "InsuredValue": 2400,
@@ -1935,6 +1926,7 @@
   },
   {
    "Key": "d2-inc-bike",
+   "BelongingID": "g3-b-bike",
    "IncidentType": "Theft",
    "Summary": "Elliott's bike gone from the garage",
    "DiscoveredDate": "today-5m",
@@ -2361,7 +2353,8 @@
    "DeductibleAmount": 250,
    "CoinsuranceAmount": 187.2,
    "YouOwe": 437.2,
-   "MatchStatus": "Matches the bill"
+   "MatchStatus": "Matches the bill",
+   "EstablishmentID": "est-vet"
   }
  ],
  "PriorAuthorizations": [
@@ -2673,7 +2666,8 @@
    "EventKind": "Appointment",
    "EstablishmentID": "d2-est-blood",
    "EntityType": "BloodDonations",
-   "EntityKey": "d2-blood-next"
+   "EntityKey": "d2-blood-next",
+   "DateField": "DonatedDate"
   }
  ],
  "MembershipPlans": [
@@ -2836,7 +2830,8 @@
    "OfferKind": "Birthday offer",
    "StoreText": "The Orpheum Cinema",
    "ExpirationDate": "today-20",
-   "Status": "Expired"
+   "Status": "Expired",
+   "OrganizationID": "org-orpheum"
   },
   {
    "Key": "d2-cpn-app",
@@ -3703,7 +3698,8 @@
    "DomainRegisteredDate": "today-3m",
    "ContactFoundText": "Form only",
    "PaymentAsked": "Card",
-   "PriceSeemsTooLow": true
+   "PriceSeemsTooLow": true,
+   "SignKinds": "Price far too low, New website, No address or phone"
   },
   {
    "Key": "d2-scam-prize",
@@ -3713,7 +3709,8 @@
    "WarningSigns": "Asks for a $49 fee first, never entered, answer tonight",
    "Verdict": "Likely scam",
    "PaymentAsked": "Gift cards",
-   "Amount": 49
+   "Amount": 49,
+   "SignKinds": "Rushes you, You pay first, You never entered"
   },
   {
    "Key": "d2-scam-charity",
@@ -3724,7 +3721,8 @@
    "Verdict": "Likely scam",
    "OrganizationID": "d2-org-ninelife",
    "LooksLikeOrganizationID": "d2-org-rescue",
-   "PaymentAsked": "Cash app"
+   "PaymentAsked": "Cash app",
+   "SignKinds": "Wants gift cards or crypto or a wire, Look-alike name or address"
   }
  ],
  "MoneyDisputes": [
@@ -3821,7 +3819,8 @@
    "Key": "d2-gc-mystery",
    "AcceptedText": "The Orpheum Cinema",
    "KeptAtText": "Found in a coat pocket",
-   "IsPhysical": true
+   "IsPhysical": true,
+   "OrganizationID": "org-orpheum"
   },
   {
    "Key": "d2-gc-rebate",
@@ -4155,6 +4154,7 @@
   },
   {
    "Key": "d2-want-fridge",
+   "ReplacesBelongingID": "g1-b-fridge",
    "Name": "New refrigerator",
    "HomeID": "home-maple",
    "RoomID": "room-kitchen",
@@ -4451,7 +4451,9 @@
    "Status": "Purchased",
    "OccasionID": "d2-occ-swap",
    "NeededByDate": "today+6",
-   "HowIKnow": "From their wish list"
+   "HowIKnow": "From their wish list",
+   "ProjectID": "k-proj-scope",
+   "ProductID": "x-prod-scope"
   },
   {
    "Key": "d2-idea-morgan",
@@ -4555,6 +4557,7 @@
   },
   {
    "Key": "d2-gift-newt-kit",
+   "BelongingID": "tp-b-bugkit",
    "Direction": "Received",
    "PersonID": "p-agatha",
    "OurPersonID": "p-newt",
@@ -5128,7 +5131,7 @@
    "HonoreePersonID": "p-william",
    "NotifyPersonID": "p-agatha",
    "NotifiedDate": "today-80",
-   "OccasionID": "d2-occ-william",
+   "OccasionID": "k-occ-dad",
    "GivingPlanShareID": "d2-share-stop",
    "TaxYear": 2026
   },
@@ -5195,7 +5198,7 @@
   },
   {
    "Key": "d2-don-roundup",
-   "RecipientText": "Checkout round-up, Soylent Market",
+   "RecipientText": "Checkout round-up at Soylent Market",
    "Amount": 0.87,
    "DonationDate": "today-22",
    "Method": "Store round-up",
@@ -5302,6 +5305,7 @@
  "SentDocuments": [
   {
    "Key": "d2-doc-letter",
+   "TemplateID": "tp-tpl-giftreceipt",
    "Name": "Request for a gift letter",
    "EntityType": "Donations",
    "EntityKey": "d2-don-rescue",
@@ -5817,7 +5821,8 @@
    "DiscountPercent": 5,
    "UseAtText": "Soylent Market",
    "ProofNeeded": "ID that shows age",
-   "Status": "Using"
+   "Status": "Using",
+   "UseAtOrganizationID": "org-soylent-market"
   },
   {
    "Key": "d2-mb-student",
@@ -5829,7 +5834,8 @@
    "ProofNeeded": "School ID",
    "ProofRenewDate": "today+9m",
    "Status": "To check",
-   "MaximumAge": 18
+   "MaximumAge": 18,
+   "UseAtOrganizationID": "org-orpheum"
   },
   {
    "Key": "d2-mb-alumni",

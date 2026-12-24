@@ -66,7 +66,7 @@ use PersonEducation | One person's time at one school: past, now or possible, fo
 +HasHoldOnRecords BOOLEAN! =false | The school won't release your transcript until something is settled.
 +HoldReason TEXT | Why the school is holding your records or registration.
 +NextRegistrationDate DATE | When you can sign up for the next term.
-@date NextRegistrationDate | Starts | 7 | Class registration opens
+@date NextRegistrationDate | Due | 7 | Class registration opens
 +OnlineAccountID -> OnlineAccounts | Your school portal in Security. Never the password.
 ~OrganizationID -> Organizations | Empty for homeschool or self-taught; describe it instead.
 +PortalEndsDate DATE | The day your school email, portal and files shut off, often months after you leave. Save what you need first.
@@ -577,7 +577,7 @@ table SchoolForms | A paper the school wants: physical, shots record, emergency 
 @list PersonEducationID DueDate NeedsSignatureFrom
 @group Signing: SignedByPersonID SignedDate SecondSignerPersonID SecondSignedDate
 @group Sending: SentDate SentHow FormURL SentDocumentID
-@group Goes with: SchoolYearID CalendarEventID SchoolFeeID ExpirationDate PriorFormID SchoolRuleID
+@group Goes with: SchoolYearID CalendarEventID SchoolFeeID ExpirationDate PriorFormID SchoolRuleID PersonMedicationID
 @label PersonEducationID | School and student
 @label SignedByPersonID | Signed by
 @label SignedDate | Signed on
@@ -610,8 +610,10 @@ FormURL TEXT | The blank form, or where to fill it in online.
 Notes TEXT
 PriorFormID -> SchoolForms | Last year's copy, so its answers carry over.
 SchoolRuleID -> SchoolRules | The state rule that asks for it.
+PersonMedicationID -> PersonMedications | For medicine at school: the dose, the doctor and the refill date come from here, so nobody copies them by hand. When the medicine changes, the form needs to be redone.
 @label PriorFormID | Last year's form
 @label SchoolRuleID | State rule
+@label PersonMedicationID | Which medicine
 
 table SchoolFees | What school costs, bill by bill: tuition, supplies, trips, sports, lunch money. The yearly total adds these up.
 @home B01
@@ -620,13 +622,22 @@ table SchoolFees | What school costs, bill by bill: tuition, supplies, trips, sp
 @subtitle PersonEducationID, Status
 @date DueDate | Due | 7 | School payment due
 @date PaidDate | Happened
-@money Amount | Planned | DueDate
-@money AmountPaid | Spent | PaidDate
+# A bill is owed until it is paid. Part paid: what is left. Disputed: only a price until it is settled.
+@money LeftToPay | Owed | DueDate | Status = Due, Partly paid | not PaidByPersonID
+@money Amount | Owed | DueDate | Status = Due | not LeftToPay | not PaidByPersonID
+@money LeftToPay | Owed | DueDate | Status = Due, Partly paid | PaidByPersonID.IsMe
+@money Amount | Owed | DueDate | Status = Due | not LeftToPay | PaidByPersonID.IsMe
+@money LeftToPay | Owed | DueDate | Status = Due, Partly paid | PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
+@money Amount | Owed | DueDate | Status = Due | not LeftToPay | PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
+@money Amount | Price | DueDate | not Status = Due
+@money AmountPaid | Spent | PaidDate | not PaidByPersonID
+@money AmountPaid | Spent | PaidDate | PaidByPersonID.IsMe
+@money AmountPaid | Spent | PaidDate | PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
 @money RefundAmount | Refunded | RefundDate
 @done Status = Paid, Waived, Refunded, Not going
 @basic Name FeeType PersonEducationID Amount DueDate Status AmountPaid PaidDate
 @list PersonEducationID Amount DueDate
-@group Paying: PayURL PaidByPersonID AccountID TransactionID IsWaiverAsked AidAmount
+@group Paying: PayURL PaidByPersonID AccountID TransactionID IsWaiverAsked AidAmount LeftToPay
 @group Money back: RefundAmount RefundDate
 @group Taxes: CountsForTaxes TaxYear
 @group Goes with: SchoolYearID TermID PersonCourseID
@@ -664,6 +675,8 @@ Notes TEXT
 AidAmount DECIMAL(12,2) | Grants and loans the school took off first. Only what is left for you to pay goes above, so nothing counts twice.
 @label AidAmount | Paid by aid
 @money AidAmount | Price
+LeftToPay DECIMAL(12,2) | When part of it is paid, what is still due.
+@label LeftToPay | Still to pay
 
 table SchoolRecords | Transcripts, diplomas, report cards and proof of enrollment: your copy, or a request for an official one.
 @home B01
@@ -730,8 +743,10 @@ use SchoolApplications | One application to one school: deadline, fee, what's in
 @date ReplyByDate | Deadline | 14 | Tell the school yes or no
 @date DepositDueDate | Due | 10 | Deposit due
 @date SubmittedDate | Happened
-@money Fee | Spent | SubmittedDate
-@money DepositAmount | Spent | DepositPaidDate
+@money Fee | Spent | SubmittedDate | SubmittedDate | not HasFeeWaiver
+@money Fee | Planned | DeadlineDate | not SubmittedDate | not HasFeeWaiver
+@money DepositAmount | Spent | DepositPaidDate | DepositPaidDate
+@money DepositAmount | Planned | DepositDueDate | not DepositPaidDate
 @done Status = Denied, Not going, Withdrew, Not applying
 @done Status = Submitted, Complete at the school, Interview, Deferred, Waitlisted, Admitted, Enrolled for DeadlineDate
 @done SubmittedDate for DeadlineDate
@@ -931,7 +946,7 @@ PositionText TEXT! | Your part, in 50 characters or less, e.g. Captain, stage ma
 OrganizationText TEXT | The group's full name, in 100 characters or less.
 DescriptionText TEXT | What you did and what came of it, in 150 characters or less. Lead with a verb and a number.
 LongDescriptionText TEXT | A longer version for forms that give more room, often 350 characters.
-GradesText TEXT | The grades you did it in, e.g. 9, 10, 11.
+GradesText TEXT | The grades you did it in.
 WhenInYear TEXT [During the school year, During breaks, All year] | When you did it.
 HoursPerWeek DECIMAL(4,1) | An honest average. Forms ask for it.
 WeeksPerYear INTEGER | Out of 52.
@@ -947,6 +962,7 @@ Notes TEXT
 check HoursPerWeek IS NULL OR HoursPerWeek BETWEEN 0 AND 168
 check WeeksPerYear IS NULL OR WeeksPerYear BETWEEN 0 AND 52
 @date HonorDate | Happened
+@many GradesText | 9, 10, 11, 12, After 12th
 
 table Essays | Your essay bank: whole essays and reusable pieces by theme. Word counts show as you type.
 @home B01
@@ -1106,7 +1122,7 @@ use PersonScholarships | A scholarship or grant you found, applied for or won, w
 @date DecisionDate | Happened | 0 | Scholarship decided
 @date RenewByDate | Renews | 30 | Renew scholarship
 @date SubmittedDate | Happened
-@money AwardedAmount | Planned | DecisionDate
+@money AwardedAmount | Price | DecisionDate
 @done Status = Not awarded, Turned down, Ended, Skipped
 @done Status = Submitted, Finalist, Won for DeadlineDate
 @done SubmittedDate for DeadlineDate
@@ -1183,7 +1199,7 @@ table AidForms | One year's FAFSA, CSS Profile or state form: opens, due, signed
 @also D09 E06
 @title FormType, AidYear
 @subtitle PersonID, Status
-@date OpensDate | Starts | 7 | Aid form opens
+@date OpensDate | FollowUp | 7 | Aid form opens
 @date StateDeadlineDate | Deadline | 30 | State aid deadline
 @date FederalDeadlineDate | Deadline | 30 | Federal aid deadline
 @date VerifyByDate | Deadline | 14 | Prove your numbers by
@@ -1392,7 +1408,7 @@ use StudentAid | One line of aid: a grant, scholarship, job or loan, offered and
 @subtitle OrganizationID, Status
 @date DisbursementDate | Expected | 7 | Aid pays out
 @date SubmittedDate | Happened
-@money AcceptedAmount | Planned | DisbursementDate
+@money AcceptedAmount | Price | DisbursementDate
 @done Status = Declined, Canceled
 @basic AidType Name OrganizationID PersonID AidYear Amount AcceptedAmount Status
 @list Amount AcceptedAmount Status DisbursementDate
@@ -2480,7 +2496,7 @@ use CourseBooks | Books and materials a course asks for, and whether you have th
 @part Courses
 @date ReturnBy | ReturnBy | 7 | Return the textbook
 @date AccessExpiresDate | Expires | 14 | Book access code ends
-@money Price | Spent | GotDate
+@money Price | Spent | GotDate | not BelongingID.PurchasePrice
 @done SoldDate
 @done HaveStatus = Returned, Sold, Skipped
 @basic CourseID WorkID Name Requirement HaveStatus HowGot Price ReturnBy
@@ -2520,7 +2536,7 @@ use CourseBooks | Books and materials a course asks for, and whether you have th
 +TransactionID -> Transactions
 +check WorkID IS NOT NULL OR Name IS NOT NULL
 +unique CourseID, WorkID, PersonCourseID
-@money SoldForAmount | Earned | SoldDate
+@money SoldForAmount | Refunded | SoldDate
 +EditionText TEXT | The edition the class uses, e.g. 7th edition.
 +OlderEditionOK TEXT [Yes, No, Ask the teacher] | An older edition can cost a few dollars instead of a hundred.
 +BestPrice DECIMAL(10,2) | The lowest price you've found so far.
@@ -2839,7 +2855,7 @@ use PersonExams | One try at one exam: sign-up, fee, voucher, what to bring, sco
 @date ScoreExpiresDate | Expires | 90 | Exam score ends
 @date ListExpiresDate | Expires | 30 | Job list ends
 @date ScoresDueDate | Expected | 0 | Scores come out
-@money Fee | Spent | FeePaidDate
+@money Fee | Spent | FeePaidDate | not HasFeeWaiver | not PaidBy = Employer, School, Fee waiver, Grant
 @money RefundAmount | Refunded | RefundDate
 @date RetakeFromDate | Starts | 7 | You can take it again
 @blur Score VoucherLastFour
@@ -3098,6 +3114,7 @@ MissedDayRule TEXT! =Spread it out [Spread it out, Move everything back, Ask me]
 Status TEXT! =Going [Going, Paused, Done, Dropped]
 Notes TEXT
 check TargetDate >= StartDate
+@many FreeDays | Mon, Tue, Wed, Thu, Fri, Sat, Sun
 
 table StudyPlanSteps | One day's piece of a study plan. A missed one moves by the plan's rule and keeps its first date.
 @home B02
@@ -4143,7 +4160,7 @@ SortOrder INTEGER
 
 # ------------------------------------------------------------ added to shared tables
 extend CalendarEvents
-+SchoolDayKind TEXT [First day, Last day, No school, Break, Half day, Delay or closing, Exams, Conference, Report cards, Picture day, Dress-up day, Field trip, School event] | From the school calendar. No-school days can ask who is watching the kids.
++SchoolDayKind TEXT [First day, Last day, No school, Break, Half day, Delay or closing, Exams, Conference, Report cards, Picture day, Dress-up day, Field trip, School event] | From the school calendar. No school and Break count as closed days for that school, so a piano lesson there can skip them, and each one can ask who is watching the kids.
 @also B01 B02
 
 extend Notes

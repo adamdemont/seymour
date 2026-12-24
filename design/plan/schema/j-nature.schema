@@ -1489,6 +1489,9 @@ RouteAttachmentID -> Attachments | The trail's own line, as a GPX file.
 @label OpenMonthsText | When it is open
 @label MotorsAllowed | Motors allowed
 @label RouteAttachmentID | Trail line file
+@many BestMonths | Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec
+SavedPlaceID -> SavedPlaces | Save it as a place to watch its weather and alerts.
+@label SavedPlaceID | Saved place
 
 table TrailPoints | A point along a trail or a day out: water, camp, junction, view, bail-out, parking. With how reliable it was and when you last saw it.
 @home J01
@@ -1525,7 +1528,8 @@ use Outings | A hike, paddle, ride, climb, dive, fishing or camping day, planned
 @also J02 J03 F03 I01 K04
 @title Name
 @subtitle OutingType, OutingDate
-@date OutingDate | Starts | 2 | Outing
+@date OutingDate | Appointment | 2 | Outing
+@done Status = Idea for OutingDate
 @blur Latitude Longitude
 @basic Name OutingType OutingDate TrailID EstablishmentID Miles DurationMinutes HowIFelt Notes
 @list OutingDate OutingType Miles EstablishmentID Status
@@ -1683,12 +1687,15 @@ table CampStays | A campsite booked, wanted or stayed at: site, dates, rules, wa
 @also I01
 @title 'Camping', EstablishmentID, SiteText, ArriveDate
 @subtitle Status, BookingOpensAt
-@date ArriveDate | Starts | 7 | Camping
+@date ArriveDate | Appointment | 7 | Camping
+@done Status = Wanted, Waiting for booking day for ArriveDate, LeaveDate
 @date LeaveDate | Ends | 0 | Check out
-@date BookingOpensAt | Deadline | 2 | Booking opens
+@date BookingOpensAt | Due | 2 | Booking opens
 @date CancelByDate | CancelBy | 3 | Last day to cancel
 @date RefundExpectedDate | Expected | 0 | Camping refund should be back
-@money TotalCost | Spent | PaidDate
+@money TotalCost | Spent | PaidDate | PaidDate
+@money TotalCost | Planned | ArriveDate | not PaidDate | Status = Wanted, Waiting for booking day, Booked
+@money TotalCost | Owed | LeaveDate | not PaidDate | Status = Stayed
 @money RefundAmount | Refunded | RefundedDate
 @basic EstablishmentID CampType SiteText Status ArriveDate LeaveDate TotalCost ConfirmationNumber Notes
 @list Status CampType LeaveDate WouldReturn
@@ -3015,7 +3022,7 @@ use PlantSpecies | How to grow one kind of plant: sun, water, spacing, timing. I
 +SoilPHHigh DECIMAL(3,1)
 +SoilText TEXT
 +RotationYears INTEGER | Years before the same family goes back in a bed.
-+BloomMonths TEXT | e.g. Apr to Jun.
++BloomMonths TEXT | Months it flowers.
 +PollinationText TEXT | e.g. Needs a second apple that blooms at the same time.
 +GoodForWildlife TEXT | Who it feeds or shelters: monarchs, bees, songbirds.
 +PropagationText TEXT | How it is best multiplied.
@@ -3028,7 +3035,7 @@ use PlantSpecies | How to grow one kind of plant: sun, water, spacing, timing. I
 +HarvestSignText TEXT | Garden crops: how to tell it is ready, e.g. firm and fully colored; garlic when half the leaves are brown.
 +SeedKeepsYears INTEGER | How long seed of this kind usually keeps in a cool dry place.
 +SowAgainEveryDays INTEGER | For a steady supply, e.g. 14 for lettuce. Empty if you sow it once.
-+PruneMonths TEXT | e.g. 2,3. Month numbers.
++PruneMonths TEXT | Best months to prune.
 +PruneText TEXT | How to prune it, and what not to cut, e.g. blooms on last year's wood: cut right after flowers fade.
 +TreeGrowthFactor DECIMAL(3,1) | Trees: inches across the trunk times this is a rough age.
 +LivesYears INTEGER | How long it usually lives.
@@ -3045,6 +3052,8 @@ use PlantSpecies | How to grow one kind of plant: sun, water, spacing, timing. I
 @label PotGallons | Smallest pot (gallons)
 @label WaterInchesPerWeek | Water a week (inches)
 @label CheckedDate | Last checked
+@many PruneMonths | Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec
+@many BloomMonths | Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec
 
 table PlantCompanions | Plants that do well, or badly, side by side.
 @home J04
@@ -3136,7 +3145,7 @@ use GardenBeds | A bed, row, trellis or group of pots, placed on the garden's gr
 @title Name
 @basic GardenID Name BedKind WidthFeet LengthFeet Sunlight SunHours Notes
 @list BedKind Sunlight WidthFeet LengthFeet
-@group On the plan: LeftFeet TopFeet TurnDegrees HeightInches
+@group On the plan: LeftFeet TopFeet TurnDegrees HeightInches BelongingID
 @group Soil: SoilType HasLeadConcern RemovedDate
 @label WidthFeet | Width (feet)
 @label LengthFeet | Length (feet)
@@ -3160,6 +3169,8 @@ use GardenBeds | A bed, row, trellis or group of pots, placed on the garden's gr
 +FrostExposure TEXT [Average, Frosts first, Sheltered] | Cold air sinks: a low corner frosts first, a bed by a south wall last.
 +CoverKind TEXT [Open, Row cover, Cold frame, Low tunnel, Greenhouse] | What is over it right now. Tonight's frost list leaves out what is already covered.
 +WaterAccessText TEXT | e.g. Hose reaches; can only.
++BelongingID -> Belongings | The planter, trough or raised bed kit you bought. Its price, age and maker stay there.
+@label BelongingID | The planter itself
 @label FrostExposure | Frost here
 @label CoverKind | Covered by
 @label WaterAccessText | Water
@@ -3380,7 +3391,7 @@ use PlantCareSchedules | What a plant, bed or lawn needs and how often. The date
 +GardenBedID -> GardenBeds
 +LawnID -> Lawns
 +WinterIntervalDays INTEGER | Most houseplants drink far less in winter.
-+MonthsActive TEXT | Comma-separated month numbers when it only applies part of the year, e.g. 3,4,5.
++MonthsActive TEXT | When it only applies part of the year. Empty = all year.
 +AmountText TEXT | e.g. 1 cup, until it drains.
 +ProductID -> Products
 +AdjustsForRain BOOLEAN! =true | Skips when enough rain fell. Outdoor plants only.
@@ -3398,6 +3409,7 @@ use PlantCareSchedules | What a plant, bed or lawn needs and how often. The date
 +SitterNote TEXT | e.g. 1 cup, only if the top inch is dry. Shut the door: toxic to cats.
 ~NextDueDate DATE | Move it any time. It moves on by itself when you log the care.
 @done PlantingID.Status = Done, Died, Given away
+@many MonthsActive | Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec
 
 use PlantCareLogs | What was done or noticed, and by whom. Skipped for rain counts too.
 @home J04
@@ -4060,6 +4072,7 @@ table IrrigationZones | One watering zone: sprinklers, drip or a hose, when it r
 @subtitle ZoneKind, HomeID, WinterizeDate
 @date WinterizeDate | Due | 14 | Drain the sprinklers
 @date BackflowTestDate | Due | 30 | Backflow test
+@done IsOn = 0 for WinterizeDate
 @basic Name ZoneKind HomeID LawnID GardenBedID RunMinutes RunDays StartTime IsOn
 @list ZoneKind RunDays RunMinutes IsOn
 @group What it waters: GardenID ZoneNumber ControllerBelongingID
@@ -4087,7 +4100,7 @@ ZoneNumber INTEGER
 GallonsPerMinute DECIMAL(6,2)
 InchesPerHour DECIMAL(4,2) | From a tuna-can test.
 RunMinutes INTEGER
-RunDays TEXT | Comma-separated: Mon, Thu.
+RunDays TEXT | Days it waters.
 StartTime TEXT | Local time, HH:MM.
 RainSkipInches DECIMAL(3,1) =0.5 | Seymour skips the reminder; a controller on the wall still does what it's set to.
 WaterSource TEXT [City water, Well, Reclaimed, Rain barrel, Lake or canal]
@@ -4105,6 +4118,7 @@ HeadCount INTEGER
 @label BackflowTestedDate | Last backflow test
 @label BackflowLocalServiceID | Backflow tester
 @label HeadCount | Sprinkler heads
+@many RunDays | Mon, Tue, Wed, Thu, Fri, Sat, Sun
 
 table IrrigationRuns | Each time a zone ran or was skipped, and the water it used.
 @home J04
@@ -4828,7 +4842,7 @@ GroupSizeMost INTEGER
 NeedsAdult BOOLEAN! =true
 AllergyText TEXT | e.g. Mold, latex, asthma, oats. Checked against the allergies you keep.
 CanDoIndoors BOOLEAN! =true
-SeasonMonths TEXT | e.g. 4,5,6. Empty means any time.
+SeasonMonths TEXT | Empty = any time.
 SupplyText TEXT | One per line, so they can go on a list.
 StepsText TEXT
 LookEveryHours INTEGER
@@ -4840,6 +4854,7 @@ NatureGuideID -> NatureGuides
 SourceName TEXT
 SourceURL TEXT
 CheckedDate DATE
+@many SeasonMonths | Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec
 
 table NatureExperiments | A home or classroom nature project: grow slime mold, race it through a maze, a pond in a jar, a soil jar. Question, steps, safety and result.
 @done Status = Done, Failed
@@ -4848,7 +4863,7 @@ table NatureExperiments | A home or classroom nature project: grow slime mold, r
 @also B02 G02 J05 J04
 @title Name
 @subtitle Status, StartedDate
-@date StartedDate | Starts
+@date StartedDate | Starts | 0 | Experiment starts
 @date NextCheckDate | Due | 0 | Look at the experiment
 @basic Name ExperimentKind Question StartedDate NextCheckDate Status ForPersonID SafetyText
 @list ExperimentKind Status StartedDate ForPersonID

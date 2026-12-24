@@ -16,3 +16,78 @@ test('claim money paid to the shop is not a refund to you', () => { assert.deepE
 test('rent is a cost for a tenant and not for a landlord', () => {
   for (const p of s.all('RentPayments')) { const role = s.get('Leases', p.LeaseID).MyRole; const spent = s.money.get(`RentPayments|${p.Key}`).some((m) => m.MoneyKind === 'Spent'); if (role === 'Landlord') assert.equal(spent, false); }
 });
+// What a record counts as, as "Field Kind Amount" lines. Rows are named by table and key.
+const rows = (t, key) => (s.money.get(`${t}|${key}`) ?? []).filter((m) => m.Amount).map((m) => `${m.MoneyField} ${m.MoneyKind} ${m.Amount}`);
+const real = (t, key) => rows(t, key).filter((x) => !/ (Price|Saved) /.test(x));
+const id = (t, key) => s.byKey(t, key).ID; const now = (t, set) => real(t, s.save(t, set).Key);
+const me = id('People', 'p-rowan'); const partner = id('People', 'p-morgan'); const mom = id('People', 'p-agatha'); const friend = id('People', 'p-tina');
+test('no amount on any record counts twice', () => { for (const [k, l] of s.money) assert.equal(new Set(l.map((m) => m.MoneyField)).size, l.length, k); });
+test('a bounced rent check never counts, and the money that replaced it does', () => {
+  assert.deepEqual(real('RentPayments', 'g1-pay-2'), []); assert.deepEqual([...real('RentPayments', 'g1-pay-3'), ...real('RentPayments', 'g1-pay-4')], ['Amount Spent 500', 'Amount Spent 365']);
+  const LeaseID = id('Leases', 'g1-le-elm2'); for (const PaymentStatus of ['Pending', 'Bounced', 'Refunded']) assert.deepEqual(now('RentPayments', { LeaseID, Amount: 9, PaidDate: today(), PaymentStatus }), []);
+});
+test('borrowed, rented and leased things are neither bought nor owned', () => {
+  for (const HeldAs of ['Borrowed', 'Rented or leased', "Landlord's", "Employer's", 'Keeping for someone']) assert.deepEqual(now('Belongings', { Name: 'Loaner', HeldAs, PurchasePrice: 50, EstimatedValue: 40, PurchaseDate: today() }), [], HeldAs);
+  assert.deepEqual(now('Belongings', { Name: 'Mine', HeldAs: 'Owned', PurchasePrice: 50, EstimatedValue: 40, PurchaseDate: today() }), ['PurchasePrice Spent 50', 'EstimatedValue Owned 40']);
+  assert.deepEqual(now('Vehicles', { Nickname: 'Leased car', HeldAs: 'Leased', PurchasePrice: 30000, PurchaseDate: today() }), []);
+});
+test('a bill someone else pays is not ours, and one a partner pays is', () => {
+  assert.deepEqual(real('MedicalBills', 'f-mb-labs-ag'), []); const bill = (p) => now('MedicalBills', { ProviderName: 'Clinic', LeftToPay: 80, PaidByPersonID: p });
+  assert.deepEqual([bill(null), bill(me), bill(partner), bill(mom)], [['LeftToPay Owed 80'], ['LeftToPay Owed 80'], ['LeftToPay Owed 80'], []]);
+  const debt = (x) => now('DebtCollections', { OriginalCreditorText: 'Old bill', AmountYouAgree: 60, WhoseDebt: 'Mine', ...x });
+  assert.deepEqual([debt({}), debt({ PaidByPersonID: mom }), debt({ Status: 'Settled' }), debt({ WhoseDebt: 'Not mine' }), debt({ MedicalBillID: id('MedicalBills', 'f-mb-newt-er') })], [['AmountYouAgree Owed 60'], [], [], [], []]);
+});
+test('of a shared cost only your part counts, whoever paid', () => {
+  assert.deepEqual(real('RecordCosts', 'd1-cost-cabin-food'), ['MyShareAmount Spent 42']); assert.deepEqual(real('RecordCosts', 'k-cost-1'), ['MyShareAmount Spent 100']); assert.deepEqual(real('RecordCosts', 'i-cost-rosfly'), ['MyShareAmount Spent 306.2']);
+  assert.deepEqual(real('RecordCosts', 'h-cost-8'), ['MyShareAmount Spent 34', 'OwedBackAmount OwedToYou 51']);
+  const base = { EntityType: 'Vehicles', EntityKey: car.Key, CostDate: today(), Amount: 70 };
+  assert.deepEqual([now('RecordCosts', { ...base, PaidByPersonID: friend }), now('RecordCosts', { ...base, OwedBackAmount: 70, ReimbursedAt: `${today()} 09:00` }), now('RecordCosts', { ...base, PaidByPersonID: partner })], [[], [], ['Amount Spent 70']]);
+});
+test('a plan, a hope or a claim is not money spent or owed', () => {
+  assert.deepEqual(real('PetServiceVisits', 'g5-vi-3'), ['Cost Planned 45']); assert.deepEqual(real('ActivitySignups', 'c2-as-comets-spring'), ['Fee Planned 90']); assert.deepEqual(real('ActivitySignups', 'c2-as-razor'), ['NextPaymentAmount Planned 70']);
+  assert.deepEqual(real('TicketPackages', 'c2-pkg-kings'), []); assert.deepEqual(real('Rebates', 'd2-reb-filters'), []); assert.deepEqual(real('GovernmentCases', 'e4-case-hubcap'), []); assert.deepEqual(real('StagePerformances', 'c2-perf-spot'), []);
+  for (const t of ['NegotiationPlans', 'NegotiationRounds', 'LegalMatters', 'MatterClaims', 'DivisionItems', 'SupportOrders', 'Contracts', 'EstateItems', 'SurvivorMoneyLines']) for (const r of s.all(t)) assert.ok(!rows(t, r.Key).some((x) => / (Planned|Owed|OwedToYou|Owned) /.test(x)), `${t} ${r.Key}`);
+});
+test('what is on another bill already is not added again', () => {
+  const VehicleID = car.ID; const log = (EnergyType) => now('FuelLogs', { VehicleID, FilledAt: `${today()} 08:00`, EnergyType, TotalCost: 7 });
+  assert.deepEqual([log('Fuel'), log('Home charge'), log('Free charge')], [['TotalCost Spent 7'], [], []]);
+  assert.equal(['g1-qp-p1', 'g1-qp-p2'].flatMap((k) => real('ServiceQuotePayments', k)).length, 0); assert.deepEqual(real('MaintenanceLogs', 'g1-ml-panel'), ['Cost Spent 1900']);
+  const PayStubID = s.all('PayStubs')[0].ID; assert.deepEqual(now('TimeEntries', { WorkDate: today(), PersonOrganizationID: id('PersonOrganizations', 'a1-job-care'), EarnedAmount: 60, PaidDate: today(), PayStubID }), []);
+});
+test('what you still owe goes down as you pay, and stops when it is settled', () => {
+  assert.deepEqual(real('AssociationNotices', 'e7-not-2').sort(), ['AmountPaid Spent 25', 'LeftToPay Owed 25']); assert.deepEqual(real('LoanDetails', 'd1-loan-store'), []); assert.deepEqual(real('Leases', 'g1-le-elm1'), []); assert.deepEqual(real('Leases', 'g1-le-elm2'), []);
+  assert.deepEqual(real('TimeEntries', 'a1-te-12'), ['EarnedAmount OwedToYou 60']); assert.deepEqual(real('MoneyDisputes', 'd1-disp-pump'), []);
+});
+test('selling your own used thing is not income, and selling what you made is', () => {
+  assert.deepEqual(real('ItemSales', 'g6-sale-falcon'), []); assert.deepEqual(real('ItemSales', 'c1-sale-mitts').sort(), ['SalePrice Earned 28', 'SalesTaxCollected Owed 1.89']); assert.deepEqual(real('CourseBooks', 'b-bk-6').sort(), ['Price Spent 64', 'SoldForAmount Refunded 30']);
+});
+test('a foreign price is converted once, on its own row', () => {
+  for (const c of s.all('RecordCosts').filter((x) => x.PaidCurrencyCode)) assert.ok(Math.abs(c.PaidAmount * c.ExchangeRate - c.Amount) < 0.01, c.Key);
+  for (const r of s.all('Reservations').filter((x) => x.CostInTheirCurrency)) assert.ok(Math.abs(r.CostInTheirCurrency * r.ExchangeRate - r.Cost) < 0.01, r.Key);
+  assert.equal(s.one('Settings', { SettingKey: 'currency' }).SettingValue, 'USD');
+});
+test('a gift counts when it is given, and a friend\'s part comes off', () => {
+  assert.deepEqual([real('Gifts', 'd2-gift-scope'), real('GiftClaims', 'd2-claim-2')], [['Cost Spent 140'], ['ShareAmount Refunded 40']]);
+  const gift = (x) => now('Gifts', { Description: 'Scarf', Cost: 20, GiftDate: today(), Direction: 'Given', Status: 'Given', ...x });
+  assert.deepEqual([gift({}), gift({ Status: 'Planned' }), gift({ Status: 'Returned' }), gift({ Direction: 'Received', Status: 'Received' })], [['Cost Spent 20'], ['Cost Planned 20'], [], []]);
+});
+test('a thing that went back whole costs nothing, and its refund is not taken off again', () => {
+  assert.deepEqual(now('Belongings', { Name: 'Blender', HeldAs: 'Owned', Status: 'Returned', PurchasePrice: 90, PurchaseDate: today() }), []);
+  assert.deepEqual(real('Returns', 'd2-ret-blender'), ['ReturnCost Spent 15']); assert.deepEqual(now('Returns', { Status: 'Kept it', RefundReceived: 12, RefundDate: today() }), ['RefundReceived Refunded 12']);
+});
+test('money lost to a scam counts once, and not when an order has it', () => { assert.deepEqual(real('ScamChecks', 'e4-scam-2'), ['AmountLost Spent 89']); assert.deepEqual(real('ScamChecks', 'd2-scam-drone'), []); });
+test('a charge made twice and sent back leaves the real price', () => { assert.equal(total(costLines(s, new Set(['Permits|e7-per-shed', 'RecordCosts|e-cost-permit2', 'GovernmentCases|e4-case-refund']))), 85); assert.equal(total(costLines(s, new Set(['Permits|e7-per-camp', 'RecordCosts|e7-cost-campback']))), 0); });
+test('no bank payment is counted for more than it was', () => {
+  const tx = new Map(s.all('Transactions').map((t) => [t.ID, t])); const sums = new Map(); for (const l of costLines(s, [...s.money.keys()])) if (tx.has(l.TransactionKey) && l.MoneyKind === 'Spent') sums.set(l.TransactionKey, (sums.get(l.TransactionKey) ?? 0) + l.Amount);
+  for (const [k, v] of sums) { const t = tx.get(k); if (t.Amount < 0) assert.ok(v <= -t.Amount + 0.01, `${t.Key}: ${v} of ${t.Amount}`); }
+});
+test('what another person buys, owns or gets done is not our money', () => {
+  assert.deepEqual([real('Belongings', 'tp-b-cuff'), real('Belongings', 'g3-b-desk'), real('GroomingVisits', 'f-gv-a1'), real('EstateDocuments', 'h3-doc-tod'), real('InsurancePolicies', 'd2-pol-mom-life'), real('DentalTreatments', 'f-dt-ag-crown4'), real('Surgeries', 'f-su-agatha-cataract')], [[], [], [], [], [], [], []]);
+  assert.deepEqual(real('GroomingVisits', 'f-gv-e').sort(), ['Cost Spent 22', 'Tip Spent 5']);
+  const BelongingID = s.save('Belongings', { Name: 'Shawl', HeldAs: 'Owned', OwnerPersonID: mom, PurchasePrice: 30, PurchaseDate: today() }).ID; assert.deepEqual(now('Gifts', { Description: 'Shawl', Direction: 'Given', Status: 'Given', Cost: 30, GiftDate: today(), PersonID: mom, BelongingID }), ['Cost Spent 30']);
+});
+test('a bill part paid is what is left, a fine is owed once you choose to pay, and advice is only a price', () => {
+  assert.deepEqual(real('SchoolFees', 'b-fee-6').sort(), ['AmountPaid Spent 15', 'LeftToPay Owed 15']); assert.deepEqual(real('SchoolFees', 'b-fee-9'), ['Amount Owed 972']); assert.deepEqual(real('SchoolFees', 'b-fee-10'), []);
+  const fine = (x) => now('FineTickets', { TicketType: 'Parking', FineAmount: 40, ...x }); assert.deepEqual([fine({}), fine({ MyChoice: 'Pay' }), fine({ Status: 'Guilty', MyChoice: 'Fight' }), fine({ Status: 'Dismissed' })], [['FineAmount Planned 40'], ['FineAmount Owed 40'], ['FineAmount Owed 40'], []]);
+  assert.deepEqual([real('DentalTreatments', 'f-dt-crown19'), real('DentalTreatments', 'f-dt-onlay19')], [[], []]); assert.deepEqual(real('Outages', 'i-out-storm'), []); assert.deepEqual(real('Outages', 'l-out-net'), ['CreditAsked OwedToYou 5']);
+});

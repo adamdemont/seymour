@@ -7,7 +7,7 @@ use People | Everyone: you, family, contacts, doctors, authors, artists, officia
 @group Name: Prefix MiddleName Suffix BirthName NamePronunciation Pronouns
 @group Birth and remembrance: IsBirthYearKnown IsBirthdateGuess BirthLocalityKey DeathDate IsDeceased DeathLocalityKey RemembranceMode
 @group Talking with them: PreferredLanguageCode TimeZone
-@group Kind of person: PersonKind IsMe
+@group Kind of person: PersonKind IsMe SharesMyMoney
 @group On the web: WebsiteURL LinkedInSlug WikipediaSlug IMDbSlug WikidataID PhotoImageURL Slug
 @home K07
 @also A03 G02 F05 E02 I04 C03 C04 C05
@@ -55,6 +55,8 @@ use People | Everyone: you, family, contacts, doctors, authors, artists, officia
 @label WikidataID | Wikidata number
 @label WebsiteURL | Website
 @label IsMe | This is me
++SharesMyMoney BOOLEAN! =false | On for a partner, and for a child whose costs you pay. What they pay or owe then counts as yours. Leave it off for anyone who pays their own way.
+@label SharesMyMoney | Counts as our money
 
 use Contacts | A person in your address book: how you know them and how you stay in touch. Birthday, phones and addresses sit on the person.
 @basic PersonID Relationship ReachOutEveryDays PreferredMethod BestTimeText WhatsNew
@@ -189,6 +191,8 @@ table RecordPeople | Who was part of any record: who came along, who paid, who i
 @blur RoleText Note
 @also K07
 @part People
+@money ShareAmount | Owed | SettledDate | Role = Owes | not EntityType = RecordCosts | not IsSettled | PersonID.IsMe
+@money ShareAmount | OwedToYou | SettledDate | Role = Owes | not EntityType = RecordCosts | not IsSettled | not PersonID.IsMe | not PersonID.SharesMyMoney
 EntityType TEXT!
 EntityKey TEXT!
 PersonID -> People!
@@ -412,6 +416,7 @@ use Establishments | One real place you can go: a store, clinic, park office, th
 @label WebsiteURL | Website
 @label IsClosedForGood | Closed for good
 @label OrderURL | Order from
+@many LendingFormats | Print, Large print, E-book, Audiobook, Films, Music, Games, Tools, Museum passes, Wi-Fi hotspots, Instruments, Telescopes, Seeds, Toys
 use PersonEstablishments
 @basic EstablishmentID Status IsFavorite Notes
 @list Status IsFavorite LastVisitedDate WorthIt
@@ -449,6 +454,7 @@ use PersonEstablishments
 ~PersonID -> People | Empty means you.
 @label IsFavorite | Favorite
 @label GoodForText | Good for
+@many Accessibility | Step-free entry, Elevator, Accessible restroom, Accessible parking, Wide aisles, Seats with backs, Captions, Audio description, Hearing loop, Sign language, Quiet space, Sensory-friendly hours, Large print
 use Addresses | A street address, written once and used by homes, people and offices. Changing it here changes it everywhere.
 @basic AddressLine1 AddressLine2 CityText StateKey PostalCodeText
 @list StateKey PostalCodeText CountryKey
@@ -620,17 +626,18 @@ table ClosedDays | A day a whole group closes: federal offices, banks, the mail,
 @title Name, WhoCloses
 @subtitle ClosedDate
 Name TEXT! | e.g. Labor Day.
-WhoCloses TEXT! [Federal offices, State offices, County offices, City offices, Courts, Schools, Banks, Mail, Stock markets, Trash pickup, One office] | One office is for a single place with its own list, such as your water board.
+WhoCloses TEXT! [Federal offices, State offices, County offices, City offices, Courts, Schools, Banks, Mail, Stock markets, Trash pickup, One office] | One office is for a single place with its own list, such as your water board. No-school days and breaks on a school's own calendar already count for Schools, so they need no row here.
 HolidayDate DATE! | The day itself.
 ClosedDate DATE! | The day they really close. A Saturday holiday closes federal offices on Friday, but banks stay open that Friday.
 ClosesEarlyAt TEXT | Open, but only until this time, e.g. 13:00.
 PlaceKey TEXT | The country, state or town it covers.
-OrganizationID -> Organizations | For One office.
+OrganizationID -> Organizations | The one office, court, school district or hauler whose list it is. Empty = all of that kind in the place.
 SourceURL TEXT | The official list.
 CheckedDate DATE | When it was compared with that list. Empty = worked out from the rule, not compared yet.
 Notes TEXT
 index ClosedDate, WhoCloses
 unique WhoCloses, ClosedDate, PlaceKey where OrganizationID IS NULL
+unique OrganizationID, WhoCloses, ClosedDate where OrganizationID IS NOT NULL
 check WhoCloses <> 'One office' OR OrganizationID IS NOT NULL
 @label WhoCloses | Who is closed
 @label HolidayDate | The holiday
@@ -671,7 +678,7 @@ use CalendarEvents | Anything on your calendar: appointments, interviews, classe
 @basic Title StartAt EndAt IsAllDay CalendarID EventKind EstablishmentID LocationText Notes
 @list StartAt LocationText EventKind Status
 @group Getting there: HowItHappens AddressID MeetingURL CallInText TravelMode TravelMinutes TravelTimeFrom ArriveEarlyMinutes GetReadyMinutes RecoverMinutes FromSavedPlaceID LeaveByAt
-@group Who and what for: ForPersonID CoveredByPersonID OrganizationID EntityType EntityKey EventID TripID MyAnswer AnswerByDate BringText PrepareURL ConfirmationNumber
+@group Who and what for: ForPersonID CoveredByPersonID OrganizationID EntityType EntityKey DateField EventID TripID MyAnswer AnswerByDate BringText PrepareURL ConfirmationNumber
 @group Repeats and time: RecurrenceRule RepeatUntilDate SkipHolidays DayOffGroup SeriesKey IsTimeSet ArriveUntilAt TimeZone EndTimeZone SchoolDayKind
 @group Canceling or moving it: Status CancelByAt CancelFee WhoCanceled CanceledAt MovedToEventID IsFlexible IsHeld TimeOfferID
 @group How it shows: ShowAs Color IsPrivate CoverTitle LifeArea IsTimeBlock Description ExternalID
@@ -735,7 +742,7 @@ use CalendarEvents | Anything on your calendar: appointments, interviews, classe
 @label PrepareURL | Check-in or forms
 @label RecurrenceRule | Repeats
 @label SkipHolidays | When it lands on a holiday
-+DayOffGroup TEXT [Federal offices, State offices, County offices, City offices, Courts, Schools, Banks, Mail, Stock markets, Trash pickup] | Whose days off count, e.g. Schools for a piano lesson at school. Empty = federal offices.
++DayOffGroup TEXT [Federal offices, State offices, County offices, City offices, Courts, Schools, Banks, Mail, Stock markets, Trash pickup, My job] | Whose days off count, e.g. Schools for a piano lesson at school. My job uses the holidays your job keeps. Empty = federal offices.
 @label DayOffGroup | Whose holidays
 @label IsTimeSet | The time is set
 @label ArriveUntilAt | Or any time until
@@ -766,13 +773,14 @@ use CalendarEvents | Anything on your calendar: appointments, interviews, classe
 @label AnswerByDate | Answer by
 @label EndTimeZone | Time zone where it ends
 use TaskTemplates | A saved set of steps (moving out, a new baby, 90 days at a new job) that becomes real tasks, dated from the day you start.
-@basic Name TemplateKind Description DateMeans
+@basic Name TemplateKind ForChangeType Description DateMeans
 @list TemplateKind CategoryID IsYearly
 @home K03
 @title Name
 @subtitle TemplateKind
 +TemplateKind TEXT! =Checklist [Checklist, Life event, Project, Routine, Prep]
 +ModuleCode TEXT
++ForChangeType TEXT [Moving, New baby, Marriage, Divorce, New job, Job loss, Illness, Retirement, A death, New pet, Buying a home, Leaving home, Disaster, Pregnancy, Adoption, Separation, Moving in together, Caring for someone, Name change, Back to school, Selling a home, Starting a business, Taking in a child, Breakup, Losing a pet, New driver, Other] | The big change this list belongs to. Start that change once, and every list that belongs to it is offered together: insurance, papers, money, the kids, the pets.
 +IsBuiltIn BOOLEAN! =false
 +SourceURL TEXT | Where its advice comes from.
 @label TemplateKind | Kind
@@ -781,6 +789,7 @@ use TaskTemplates | A saved set of steps (moving out, a new baby, 90 days at a n
 @label IsActive | Offer it
 @label MatchWords | Words that suggest it
 ~Description TEXT | When to use it, in a sentence.
+@label ForChangeType | Goes with this big change
 @label ModuleCode | Module
 @label IsBuiltIn | Comes with Seymour
 @label SourceURL | Page it came from
@@ -897,8 +906,8 @@ use Projects | One project engine: home repairs, crafts, job searches, school pr
 @also C02 G01 A01 B01
 @subtitle ProjectKind, Status
 @date DueDate | Due | 3 | Project due
-@date StartDate | Starts
-@money Budget | Planned | StartDate
+@date StartDate | Starts | 0 | Project starts
+@money Budget | Price | StartDate
 ~Status TEXT! =Not started [Not started, In progress, On hold, Completed, Canceled]
 +ProjectKind TEXT! =General [General, Home, Craft, Work, School, Move, Legal, Event, Garden, Technology, Other]
 +HomeID -> Homes
@@ -941,7 +950,7 @@ use Tasks | Everything to do, from every module, in one list. A rule or template
 @group Repeats: RecurrenceRule RepeatFrom RepeatUntilDate LastCompletedAt
 @group Doing it: EstimateMinutes EnergyLevel MinimumText Contexts EstablishmentID SavedPlaceID HomeID PhoneNumber RelatedURL Reference CanWait IsFavorite IsPrivate
 @group Waiting for someone: WaitingFor WaitingOnID WaitingOnOrganizationID WaitingSinceDate NudgeOnDate AssignmentStatus AssignedAt
-@group What it's about: RelatedPersonID RelatedOrganizationID EntityType EntityKey GoalID LifeArea ModuleCode ParentTaskID ProjectSectionID CalendarEventID
+@group What it's about: RelatedPersonID RelatedOrganizationID EntityType EntityKey DateField GoalID LifeArea ModuleCode ParentTaskID ProjectSectionID CalendarEventID
 @group Kept by Seymour: CompletedAt ActualMinutes PostponedCount OriginalDueDate StuckAnswer StuckAskedAt TaskTemplateID ErrandStopID SortOrder SortKey
 @done Status = Completed, Canceled
 @done CompletedAt
@@ -991,7 +1000,7 @@ use Tasks | Everything to do, from every module, in one list. A rule or template
 @label RepeatFrom | Count the next one from
 @label RepeatUntilDate | Repeats until
 @label IfDayOff | On a weekend or holiday
-+DayOffGroup TEXT [Federal offices, State offices, County offices, City offices, Courts, Schools, Banks, Mail, Stock markets, Trash pickup] | Whose days off count, e.g. Banks for a payment, County offices for the tax counter. They don't all close on the same day. Empty = federal offices.
++DayOffGroup TEXT [Federal offices, State offices, County offices, City offices, Courts, Schools, Banks, Mail, Stock markets, Trash pickup, My job] | Whose days off count, e.g. Banks for a payment, County offices for the tax counter. They don't all close on the same day. My job uses the holidays your job keeps. Empty = federal offices.
 @label DayOffGroup | Closed when these are closed
 @label DoOnDate | Day you'll do it
 @label StartDate | Hide until
@@ -1019,7 +1028,7 @@ use Tasks | Everything to do, from every module, in one list. A rule or template
 @label OriginalDueDate | First due date
 @label CalendarEventID | On the calendar
 ~Description TEXT | Steps, links, anything that helps you start.
-~Contexts TEXT | Separated by commas, e.g. Errands, Calls, Computer, Home.
+~Contexts TEXT | Where you can do it, or what it takes.
 ~DueDate DATETIME | The day it must be done. Leave empty when there isn't one.
 ~AssignedToPersonID -> People | Leave empty when it's you.
 @label EntityType | Kind of record
@@ -1035,6 +1044,7 @@ use Tasks | Everything to do, from every module, in one list. A rule or template
 @label StuckAnswer | When it was stuck
 @label PostponedCount | Times moved
 @label TaskTemplateID | Started from
+@many Contexts | Home, Errands, Calls, Computer, Phone, Work, School, Outside, Car, With someone, Quiet time, Anywhere
 use TaskCompletions
 @basic TaskID CompletedAt Result MinutesSpent CompletedByPersonID Notes
 @list CompletedAt Result CompletedByPersonID MinutesSpent
@@ -1052,6 +1062,8 @@ use TaskCompletions
 @label MinutesSpent | Took (minutes)
 @label ForDueDate | For the turn due on
 @label Result | How it went
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
+@label TransactionID | Bank payment
 use TaskDependencies
 @basic TaskID BlockedByTaskID WaitDays
 @list BlockedByTaskID WaitDays
@@ -1436,14 +1448,24 @@ use Interests | Subjects you follow. Feeds, free classes, events, jobs, books an
 +PersonID -> People | Whose interest; empty = yours. A child's finds camps, classes, books and gifts for them, and stays out of your daily page.
 @label PersonID | Whose
 use RecordTopics
-@basic TopicID CategoryID IsPrimary
-@list EntityType IsPrimary
+@basic InterestID TopicID CategoryID IsPrimary
+@list InterestID EntityType IsPrimary AddedBy
 @home K01
-@title TopicID, CategoryID
+@title InterestID, TopicID, CategoryID
 @label IsPrimary | Main topic
 ~CategoryID -> Categories | One of your own categories, in place of a standard topic.
 @label EntityType | Kind of record
 @label EntityKey | Which one
+-check TopicID IS NOT NULL OR CategoryID IS NOT NULL
++InterestID -> Interests | One of your own subjects, such as Space and telescopes. Its page then gathers books, trips, projects, gifts and articles together.
++AddedBy TEXT =You [You, Word match, Rule, Import] | Word match = Seymour suggested it from the subject's words and you kept it.
++IsWrong BOOLEAN! =false | You said it isn't about this, so the suggestion stays away.
+@label InterestID | Subject
+@label AddedBy | Filed by
+@label IsWrong | Not about this
++check InterestID IS NOT NULL OR TopicID IS NOT NULL OR CategoryID IS NOT NULL
++unique? EntityType, EntityKey, InterestID
++index InterestID
 use Lists | One list engine: groceries, packing, gifts, watchlists, rankings, anything.
 @basic Name ListType DueDate EstablishmentID ForPersonID Description
 @list ListType DueDate EstablishmentID ForPersonID
@@ -1613,6 +1635,7 @@ use ExternalLinks
 @label EntityType | Kind of record
 @label EntityKey | Which one
 @label SortOrder | Order
+@many Checklist | Photo, Headline, About, Work history, Education, Skills, Links, Contact details, Recommendations, Samples
 use ExternalIDs | A row's IDs at other services, for matching and syncing. Public IDs only, never a government, member or account number.
 @basic Scheme Value URL
 @list URL IsPrimary
@@ -1717,9 +1740,9 @@ use Products | Something that is sold, once: price history, recalls, reviews, ma
 table RecordCosts | A cost or income on any record, with or without a bank transaction behind it. Yearly cost reads this.
 @basic Amount CostKind CostDate Description TransactionID EntityType EntityKey
 @list CostDate Amount OrganizationID
-@group Who paid: PaidByPersonID OrganizationID AccountID SplitMethod PeopleGroupID
-@group Money back: IsReimbursable ReimbursedAt ReimbursementTransactionID RefundOfCostID
-@group How it counts: IsTaxRelevant IsEstimate CoversFromDate CoversUntilDate CoversField TransactionSplitID PlannedAsKind
+@group Who paid: PaidByPersonID OrganizationID AccountID SplitMethod MyShareAmount PeopleGroupID
+@group Money back: IsReimbursable OwedBackAmount ReimbursedAt ReimbursementTransactionID RefundOfCostID
+@group How it counts: CategoryID IsTaxRelevant IncomeSourceID ScheduleCLine IsEstimate CoversFromDate CoversUntilDate CoversField TransactionSplitID PlannedAsKind
 @group In another currency: PaidAmount PaidCurrencyCode ExchangeRate
 @blur Description
 @home X
@@ -1727,7 +1750,11 @@ table RecordCosts | A cost or income on any record, with or without a bank trans
 @title CostKind, Description
 @subtitle CostDate, SplitMethod
 @date CostDate | Happened
-@money Amount | Spent | CostDate
+@money Amount | Spent | CostDate | not MyShareAmount | not ReimbursedAt | not IsEstimate | not PaidByPersonID
+@money Amount | Spent | CostDate | not MyShareAmount | not ReimbursedAt | not IsEstimate | PaidByPersonID.IsMe
+@money Amount | Spent | CostDate | not MyShareAmount | not ReimbursedAt | not IsEstimate | PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
+@money MyShareAmount | Spent | CostDate | not IsEstimate
+@money OwedBackAmount | OwedToYou | CostDate | not ReimbursedAt | not IsEstimate
 EntityType TEXT!
 EntityKey TEXT!
 CostDate DATE! =today
@@ -1735,15 +1762,15 @@ Amount DECIMAL(12,2)! | A refund, a sale or money back is a minus number, so yea
 CostKind TEXT! =Other [Purchase, Repair, Service, Fuel, Supplies, Fee, Insurance, Tax, Subscription, Food, Medical, Travel, Lesson, Donation, Refund, Rebate, Sale, Insurance payout, Labor, Parts, Registration, Tuition, Storage, Interest, Other]
 Description TEXT | e.g. Front brake pads.
 TransactionID -> Transactions | The bank transaction it is part of; the amount is counted once.
-PaidByPersonID -> People | Leave empty when it was you.
+PaidByPersonID -> People | Leave empty when it was you. What someone else pays is not your cost, unless you fill in your part.
 IsReimbursable BOOLEAN! =false | A boss, a friend or an account will pay it back.
-ReimbursedAt DATETIME
+ReimbursedAt DATETIME | The day all of it came back to you: then it cost you nothing. If it came from your own health account, put the whole amount in your part: it's still your money.
 IsTaxRelevant BOOLEAN! =false | Gathered for you at tax time.
 index EntityType, CostDate
 OrganizationID -> Organizations | Who was paid.
 CoversFromDate DATE | For something paid ahead, such as a year of insurance: yearly cost spreads it over these dates.
 CoversUntilDate DATE
-IsEstimate BOOLEAN! =false | You don't remember exactly. Totals say "about".
+IsEstimate BOOLEAN! =false | A guess waiting for the real number. It stays out of what you spent until you clear this. Costs still to come go in planned costs.
 RefundOfCostID -> RecordCosts | The cost this money came back from, even months later.
 @label CostKind | What kind
 @label CostDate | Date
@@ -1767,6 +1794,16 @@ RefundOfCostID -> RecordCosts | The cost this money came back from, even months 
 @label PlannedAsKind | Trip budget line
 @label PaidAmount | Amount in their currency
 @label PaidCurrencyCode | Their currency
+MyShareAmount DECIMAL(12,2) | Your part, when others share it. Only this part counts as yours, whoever paid. Empty = all of it.
+OwedBackAmount DECIMAL(12,2) | What others still have to pay you back for this. It stops once it's paid back. Leave it empty for a group: the group keeps its own balance.
+@label MyShareAmount | Your part
+@label OwedBackAmount | Others owe you
+CategoryID -> Categories | Only for cash with no bank payment here, so it still reaches the budget. Otherwise the payment's own category counts.
+IncomeSourceID -> IncomeSources | The side work a cash cost was for. A bank payment already says so.
+ScheduleCLine TEXT [Advertising, Car and truck, Commissions and fees, Contract labor, Equipment, Insurance, Interest, Legal and professional, Office, Rent, Repairs, Supplies, Taxes and licenses, Software, Travel, Meals, Phone and internet, Utilities, Wages, Other] | The line on Schedule C, for a cash cost of side work.
+@label CategoryID | Budget category
+@label IncomeSourceID | Cost of side work
+@label ScheduleCLine | Business cost type
 use Homes
 @basic Name AddressID HomeUse HomeType Ownership MoveInDate
 @list HomeUse HomeType Ownership AddressID
@@ -1855,7 +1892,7 @@ use StorageLocations
 use Trips
 @basic Name TripKind Status StartDate EndDate EstimatedCost Notes
 @list Status StartDate EndDate EstimatedCost
-@group Choosing dates: IsDateFlexible DecideByDate SeasonFromMonth SeasonUntilMonth DaysNeeded WorkTimeOffID
+@group Choosing dates: IsDateFlexible DecideByDate SeasonFromMonth SeasonUntilMonth DaysNeeded
 @group Getting there: HomeID VehicleID MaxDriveHoursPerDay HoursBetweenStops EmergencyPersonID Accessibility
 @group Why this trip: Purpose EventID PersonOrganizationID InspiredByURL Description CopiedFromTripID
 @group Money: SavingsGoalID CurrencyCode
@@ -1875,7 +1912,6 @@ use Trips
 @label SeasonUntilMonth | Best until month
 @label InspiredByURL | Where the idea came from
 @label PersonOrganizationID | Job it's for
-@label WorkTimeOffID | Time off work
 @label EventID | Event it's for
 @label EmergencyPersonID | Emergency contact for this trip
 @label MaxDriveHoursPerDay | Most driving in a day (hours)
@@ -1917,7 +1953,7 @@ Condition TEXT | JSON the changed row must match.
 Mode TEXT! =Ask first [Ask first, By itself] | By itself makes the change and shows an undo. Ask first waits for your yes.
 IsOn BOOLEAN! =true
 IsBuiltIn BOOLEAN! =true | Off for rules you make.
-ModuleCodes TEXT | Comma-separated; the rule sleeps when a module it needs is off.
+ModuleCodes TEXT | The rule sleeps when a module it needs is off.
 AcceptedCount INTEGER! =0
 DeclinedCount INTEGER! =0
 LastRanAt DATETIME
@@ -1954,6 +1990,7 @@ CopiedFromRuleID -> Rules | The ready-made rule yours started from.
 @label OncePer | Speak up once for each
 @label OncePerField | Which field
 @label LookFirst | What it checks first
+@many ModuleCodes | A01, A02, A03, A04, B01, B02, B03, C01, C02, C03, C04, C05, C06, C07, C08, C09, C10, C11, D01, D02, D03, D04, D05, D06, D07, D08, D09, E01, E02, E03, E04, E05, E06, E07, F01, F02, F03, F04, F05, F06, F07, G01, G02, G03, G04, G05, G06, H01, H02, H03, I01, I02, I03, I04, I05, J01, J03, J04, J05, J06, K01, K02, K03, K04, K05, K06, K07, L01, L02, L03, L04, X
 table RuleActions | What a rule does, in order.
 @basic RuleID ActionType TargetTable MessageText IsOptional
 @list MessageText IsOptional DelayDays
@@ -2134,8 +2171,8 @@ table LifeChanges | A big change you started (move, baby, marriage, divorce, job
 @also G02 G04 A01 H03 D06 E06
 @title ChangeType, Name
 @subtitle PersonID, Status, EventDate
-@date EventDate | Happened
-ChangeType TEXT! [Moving, New baby, Marriage, Divorce, New job, Job loss, Illness, Retirement, A death, New pet, Buying a home, Leaving home, Disaster, Pregnancy, Adoption, Separation, Moving in together, Caring for someone, Name change, Back to school, Selling a home, Starting a business, Other]
+@date EventDate | Starts | 14 | The day it happens
+ChangeType TEXT! [Moving, New baby, Marriage, Divorce, New job, Job loss, Illness, Retirement, A death, New pet, Buying a home, Leaving home, Disaster, Pregnancy, Adoption, Separation, Moving in together, Caring for someone, Name change, Back to school, Selling a home, Starting a business, Taking in a child, Breakup, Losing a pet, New driver, Other]
 Name TEXT | e.g. Moving to Maple Street.
 PersonID -> People | Who it is about, if not you.
 EventDate DATE | Steps are dated around it. A guess is fine; move it and they move too.
@@ -2233,9 +2270,9 @@ Width TEXT! =Medium [Small, Medium, Wide, Full]
 IsHidden BOOLEAN! =false
 IsCollapsed BOOLEAN! =false
 SourceKind TEXT! =One list [One list, Several lists, Every cost and income, Every date, A saved view, Nothing] | Several lists reads DashboardCardSources. Every cost and Every date read the amounts and dates of all modules.
-MoneyKinds TEXT | For Every cost and income: comma-separated, e.g. Spent, Owed. Kept apart, never added to what you own.
-DateKinds TEXT | For Every date: comma-separated, e.g. Starts, Ends, Happened.
-ModuleCodes TEXT | Comma-separated; empty = every module that is on and allowed in memories.
+MoneyKinds TEXT | For Every cost and income. Each kind keeps its own total, never added to what you own.
+DateKinds TEXT | For Every date. Empty = all of them.
+ModuleCodes TEXT | Empty = every module that is on and allowed in memories.
 IncludesConnected BOOLEAN! =true | For a card about one record: also counts records that link to it (its fuel, repairs, insurance).
 SkipsTransfers BOOLEAN! =true | Counts a bank transaction and the record it paid for once, and leaves out moves between your own accounts.
 DateField TEXT | Which date puts a record in the period, e.g. DoneDate.
@@ -2293,6 +2330,9 @@ SortOrder INTEGER | The order on a phone, where cards sit in one column.
 @label SortOrder | Order
 HidesWhenEmpty BOOLEAN! =false | Leaves the page until it has something to show, so Home stays short.
 @label HidesWhenEmpty | Hide when empty
+@many ModuleCodes | A01, A02, A03, A04, B01, B02, B03, C01, C02, C03, C04, C05, C06, C07, C08, C09, C10, C11, D01, D02, D03, D04, D05, D06, D07, D08, D09, E01, E02, E03, E04, E05, E06, E07, F01, F02, F03, F04, F05, F06, F07, G01, G02, G03, G04, G05, G06, H01, H02, H03, I01, I02, I03, I04, I05, J01, J03, J04, J05, J06, K01, K02, K03, K04, K05, K06, K07, L01, L02, L03, L04, X
+@many MoneyKinds | Spent, Refunded, Earned, Owed, OwedToYou, Owned, Price, Planned, Saved
+@many DateKinds | Expires, Due, Renews, CancelBy, ReturnBy, Starts, Ends, Happened, Birthday, Anniversary, FollowUp, Appointment, Expected, Service, SupportEnds, Deadline
 table DashboardCardSources | One list that a card draws from, when it draws from several: fuel, repairs and insurance for a car, or jobs, homes and schools as lanes on a timeline.
 @basic DashboardCardID Label SourceTable MeasureField MeasureType DateField
 @list SourceTable MeasureField IsSubtracted
@@ -2377,11 +2417,11 @@ use SavedViews
 @label SortOrder | Order
 @label ModuleCode | Module
 table PatternFindings | Two things that moved together in your own records, how strong it looks and how many days it rests on. Never called a cause.
-@basic Summary SeriesA SeriesB SampleDays Confidence UserVerdict
+@basic Summary FirstCountKindID SecondCountKindID SeriesA SeriesB SampleDays Confidence UserVerdict
 @list Confidence SampleDays UserVerdict FoundAt
 @home X
 @blur Summary
-@also F06 F07 F02 K04
+@also F06 F07 F02 F05 F03 K04 I05 J01
 @title Summary
 @subtitle UserVerdict
 SeriesA TEXT! | e.g. SleepLog.HoursSlept.
@@ -2407,6 +2447,12 @@ check SampleDays >= 0
 @label FoundAt | Noticed on
 PersonID -> People | Whose numbers these are, when they aren't yours, e.g. a child's sleep and headaches.
 @label PersonID | Whose numbers
+@label FirstCountKindID | First thing counted
+@label SecondCountKindID | Second thing counted
+FirstCountKindID -> CountKinds | How the first number is read each day, down to which symptom. Any two in the list can be compared.
+SecondCountKindID -> CountKinds
+@label EventDays | Days it happened
+EventDays INTEGER | For things that only happen now and then: 7 days with a migraine out of 45. Under 5 is always Too early, however neatly they line up.
 
 # ------------------------------------------------------------ letters, packets, appeals
 table Templates | Letters, packets, pages and wallet cards you can copy, change and save. Each fills in from your records, and is offered on every kind of record its blanks know how to read.
@@ -2476,6 +2522,7 @@ table TemplateFields | Each blank in a template: where it fills from, what kind 
 @basic TemplateID FieldName Label FieldType FillFrom Question IsRequired
 @list FillFrom FieldType IsRequired
 @group Where it fills from: SourceTable SourceField FormulaText DefaultText WhenEmpty
+@group A list of rows: MatchesRecord Filters LineText HowMany
 @group Asking you: OptionsText HelpText IsPrivate SortOrder
 @home X
 @part Templates
@@ -2484,18 +2531,22 @@ TemplateID -> Templates!
 FieldName TEXT! | The name between the braces: {{AmountCharged}}.
 Label TEXT! | In plain words, e.g. Amount they charged.
 SourceTable TEXT | The table the value starts from.
-SourceField TEXT | A field, or a path through links: PayeeOrganizationID.Name. "title" is a record's name, "mailing" an address written out for an envelope, and Custom.FieldName one of your own fields.
+SourceField TEXT | A field, or a path through links: PayeeOrganizationID.Name. "title" is a record's name, "mailing" an address written out for an envelope, "phone" a person's main number, and Custom.FieldName one of your own fields.
 Question TEXT | Asked when Seymour doesn't know, e.g. When did you first call them?
 IsRequired BOOLEAN! =false | The letter can't be finished without it.
 SortOrder INTEGER
 unique TemplateID, FieldName
-FillFrom TEXT! =Ask me [Ask me, The record, Me, Recipient, A person on the record, My home, Today, Worked out, Fixed words] | Whose value it is. The record is the one you started the letter from.
+FillFrom TEXT! =Ask me [Ask me, The record, Me, Recipient, A person on the record, My home, Today, Worked out, Fixed words, Rows about it] | Whose value it is. The record is the one you started the letter from. Rows about it writes a short list, one line for each row.
 FieldType TEXT! =Text [Text, Long text, Number, Money, Date, Yes or no, Choice, Person, Organization, Address, Phone, Email, List] | Money is written without a minus sign: spending is negative in Transactions, never in a letter.
 OptionsText TEXT | One per line, for Choice.
 FormulaText TEXT | For Worked out: e.g. {today + 14 days} or {AmountCharged - AmountAgreed}.
 DefaultText TEXT | Used when nothing else fills it.
 HelpText TEXT | Where to find it, e.g. top right of the bill.
 IsPrivate BOOLEAN! =false | Asks before it fills: a birth date, a diagnosis, the last four of an account.
+MatchesRecord TEXT | For Rows about it: a field of the list, then a field of the record, e.g. LeaseID = ID, or PersonID = PersonID. The left side can follow links. The right side can also be My home, Me or My family. An empty person means you, unless the row or the record names a pet. A person or pet left empty on both sides counts as a match.
+Filters TEXT | JSON, e.g. {"Status": "Active"}. A path through a link works too, e.g. {"AccountID.IsClosed": false}.
+LineText TEXT | How one row reads, e.g. "- {Description}: {AmountKept}. {MyAnswer}". Starting with a dash puts each row on its own line; otherwise commas join them. Commas, colons and periods split it into pieces, and a piece whose blanks are all empty is left out with the mark before it. Words before a colon go with the blank after it, e.g. "Missed: {MissedText}". Empty = the name of each row.
+HowMany INTEGER | Keeps the newest ones and prints them oldest first. A list with an order of its own keeps the first ones, in that order. Empty = all of them.
 WhenEmpty TEXT! =Ask me [Ask me, Leave a line to write on, Leave it out]
 @label TemplateID | Letter or packet
 @label FieldName | Name of the blank
@@ -2512,6 +2563,10 @@ WhenEmpty TEXT! =Ask me [Ask me, Leave a line to write on, Leave it out]
 @label IsPrivate | Ask before filling
 @label IsRequired | Needed
 @label SortOrder | Order
+@label MatchesRecord | Only rows for this record
+@label Filters | Only include
+@label LineText | How each line reads
+@label HowMany | At most (lines)
 table TemplateFieldSources | Where the same blank fills from when the letter starts from another kind of record: a cancel letter works from a contract, a subscription or a membership.
 @basic TemplateFieldID SourceTable SourceField
 @list TemplateFieldID SortOrder
@@ -2530,25 +2585,28 @@ unique TemplateFieldID, SourceTable, SourceField
 table TemplateParts | What a packet includes: kinds of files, lists and pages, in order.
 @basic TemplateID Label PartType DocumentType HowMany IsRequired
 @list PartType DocumentType IsRequired
-@group Which ones: SourceTable Filters MonthsBack ColumnsText IncludesTemplateID AppliesWhen
+@group Which ones: SourceTable MatchesRecord Filters OneOfGroup MatchWords MonthsBack ColumnsText IncludesTemplateID AppliesWhen
 @group For you: HelpText CoversPrivate SortOrder
 @home X
 @part Templates
 @title Label
 TemplateID -> Templates!
 Label TEXT! | e.g. Last two pay stubs.
-PartType TEXT! [File, List, Page, Letter, Photo set, Cover page, Questions, Timeline]
+PartType TEXT! [File, List, Page, Letter, Photo set, Cover page, Questions, Timeline] | File = the files saved on each row it comes from, or the files themselves when it comes from Files.
 SourceTable TEXT
 DocumentType TEXT | For a file: which kind, as in Files.
-Filters TEXT | JSON, e.g. {"TaxYear": "{year}"}.
+Filters TEXT | JSON, e.g. {"TaxYear": "{year}"}. {year} is the tax year you are working on; on a date it means any day in that year.
 IsRequired BOOLEAN! =true | Off = nice to have.
 SortOrder INTEGER
 IncludesTemplateID -> Templates | The letter or page that makes this part.
 HowMany INTEGER | e.g. 2 for the last two pay stubs. Empty = all that match.
-MonthsBack INTEGER | How old it may be, e.g. 3. Older ones count as missing.
+MonthsBack INTEGER | How old it may be, e.g. 3. Older ones count as missing. For a job or a stay, the end date counts.
 ColumnsText TEXT | For List: the fields to print, comma-separated.
 HelpText TEXT | How to get it when it's missing.
 AppliesWhen TEXT | JSON condition, e.g. {"isSelfEmployed": true}. The names are in Fit questions. Parts that don't fit you are left out.
+MatchesRecord TEXT | Which rows belong to the record the packet starts from: a field of the list, then a field of the record, e.g. PersonID = PersonID, or TripID = ID. The left side can follow links, e.g. IncomeSourceID.PersonID = PersonID. The right side can also be My home, Me or My family. An empty person means you, unless the row or the record names a pet. A person or pet left empty on both sides counts as a match. Empty = all of them, so fill it in for anything about one person.
+OneOfGroup TEXT | Papers with the same words here can stand in for each other, e.g. Proof of address. One of them is enough.
+MatchWords TEXT | e.g. power, gas, water, electric.
 CoversPrivate BOOLEAN! =false | Black out account and ID numbers on this part first.
 @label TemplateID | Packet
 @label Label | What it is
@@ -2563,6 +2621,9 @@ CoversPrivate BOOLEAN! =false | Black out account and ID numbers on this part fi
 @label AppliesWhen | Only when
 @label HelpText | How to get it
 @label CoversPrivate | Black out numbers
+@label MatchesRecord | Only rows for this record
+@label OneOfGroup | Any one of
+@label MatchWords | Words in a file's name that match
 @label IsRequired | Needed
 @label SortOrder | Order
 table SentDocuments | A letter or packet you made: the finished copy, who got it, how it went and when an answer is due.
@@ -2830,12 +2891,14 @@ ExpectedDate DATE | When the refund, part or repair should come.
 @label FixKind | What was done
 @label FixedDate | Fixed on
 @label TaskID | Its task
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
+@label TransactionID | Bank payment
 use ScamChecks | One check for any offer, call, listing, job or email that asks for money or details.
 @basic Channel Summary SenderName PaymentAsked Verdict WhatHappened
 @list Verdict Channel ReceivedAt AmountLost
 @group Who it was: ReceivedAt SenderContact OrganizationID LooksLikeOrganizationID LooksLikeText PersonID
 @group The website or link: LinkURL WebsiteDomain DomainRegisteredDate ContactFoundText OfficialListResult PriceSeemsTooLow
-@group Warning signs: WarningSigns Amount AnswersJSON
+@group Warning signs: WarningSigns Amount AnswersJSON SignKinds
 @group If money or details went out: AmountLost RecoveredAmount ReportedTo ReportedDate
 @group Connected to: EntityType EntityKey
 @home X
@@ -2843,6 +2906,12 @@ use ScamChecks | One check for any offer, call, listing, job or email that asks 
 @title Summary
 @also L04 A04 G04 E06 D04 D07 D08
 @subtitle OrganizationID, Verdict
+@money AmountLost | Spent | ReceivedAt | not EntityType = Orders, Reservations, Tickets, ServiceSubscriptions, Listings, ItemSales, PersonScholarships | not PersonID
+@money AmountLost | Spent | ReceivedAt | not EntityType = Orders, Reservations, Tickets, ServiceSubscriptions, Listings, ItemSales, PersonScholarships | PersonID.IsMe
+@money AmountLost | Spent | ReceivedAt | not EntityType = Orders, Reservations, Tickets, ServiceSubscriptions, Listings, ItemSales, PersonScholarships | PersonID.SharesMyMoney | not PersonID.IsMe
+@money RecoveredAmount | Refunded | ReceivedAt | not EntityType = Orders, Reservations, Tickets, ServiceSubscriptions, Listings, ItemSales, PersonScholarships | not PersonID
+@money RecoveredAmount | Refunded | ReceivedAt | not EntityType = Orders, Reservations, Tickets, ServiceSubscriptions, Listings, ItemSales, PersonScholarships | PersonID.IsMe
+@money RecoveredAmount | Refunded | ReceivedAt | not EntityType = Orders, Reservations, Tickets, ServiceSubscriptions, Listings, ItemSales, PersonScholarships | PersonID.SharesMyMoney | not PersonID.IsMe
 ~Channel TEXT [Call, Text, Email, Social media, Letter, In person, Website, Other]
 ~Verdict TEXT [Likely scam, Not sure, Likely real] | Seymour gives reasons, never a promise that something is safe.
 +EntityType TEXT
@@ -2880,6 +2949,13 @@ use ScamChecks | One check for any offer, call, listing, job or email that asks 
 ~AmountLost DECIMAL(12,2) | What left your hands. Call the bank first, today.
 @label EntityType | Kind of record
 @label EntityKey | Which one
+~ReportedTo TEXT | Everyone you told.
+@many ReportedTo | FTC, FBI IC3, Social Security inspector general, Postal inspectors, IRS inspector general, State attorney general, Police, Bank, Platform, The real company
++SignKinds TEXT | The signs you saw, in the same words as Scam signs. Your own words go in Warning signs.
+@label SignKinds | Signs of a scam
+@many SignKinds | Wants gift cards or crypto or a wire, Says they're someone you know or trust, Rushes you, Threatens arrest or losing something, Says there's a problem or a prize, Sends a check and wants some back, Tells you to keep it secret, Asks for a password or code or full number, Wants to control your computer, You pay first, Interview only by chat, Won't let you see it first, A buyer pays too much, You never entered, Price far too low, Look-alike name or address, New website, No address or phone, Called out of the blue
+~WarningSigns TEXT | In words, e.g. what they said or wrote.
+# Counts here only when no order, booking or sale carries it already.
 
 # ------------------------------------------------------------ outside facts
 table OutsideServices | Every service Seymour can ask, what it is for, exactly what is sent, and your switch for it.
@@ -3895,7 +3971,8 @@ LeftDate DATE | Sharing stops that day. What they typed stays.
 @label LeftDate | Left on
 @label PersonID | Person
 table SharedScopes | What is shared: a module, a list or one record, with whom and how.
-@basic HouseholdMemberID ModuleCode EntityType EntityKey Access UntilDate
+@basic HouseholdMemberID ModuleCode OnlyAboutPersonID OnlyAboutPetID EntityType EntityKey Access UntilDate
+@group Keeping something from them: HidesWhatGoesWithIt WhyText
 @list HouseholdMemberID EntityKey UntilDate
 @home X
 @part HouseholdMembers
@@ -3906,7 +3983,11 @@ HouseholdMemberID -> HouseholdMembers!
 ModuleCode TEXT
 EntityType TEXT
 EntityKey TEXT
-Access TEXT! =View [View, Add, Edit] | View, add new ones, or change yours too.
+Access TEXT! =View [View, Add, Edit, Never] | View, add new ones, or change yours too. Never keeps one record, list or module from this one person, whatever else you share with them: a surprise party, news you have not told them yet. It wins over every other share.
+OnlyAboutPersonID -> People | Narrows a whole module to one person: your sister sees Mom's health records and nobody else's, the other parent sees only your child's. You can pick yourself.
+OnlyAboutPetID -> Pets | Narrows a whole module to one pet, for a sitter or a walker.
+HidesWhatGoesWithIt BOOLEAN! =true | For Never: its calendar event, payments, files and reminders stay hidden from them too. Nothing says something was left out.
+WhyText TEXT | For you only. It is never sent, e.g. Surprise party. Until the day, set the Until date and it shows by itself after.
 check ModuleCode IS NOT NULL OR EntityKey IS NOT NULL
 KeyNumber INTEGER! =1 | Which key this share uses. A new one is made when someone leaves, so they can't read what comes after.
 LeavesOutPrivate BOOLEAN! =true | Private, hidden, locked and device-only records are not shared, and nothing says that something was left out.
@@ -3917,6 +3998,11 @@ UntilDate DATE | For a while only, such as a sitter's weekend.
 @label EntityType | Or one kind of record
 @label EntityKey | Or just this one
 @label Access | They can
+@label OnlyAboutPersonID | Only about this person
+@label OnlyAboutPetID | Only about this pet
+@label HidesWhatGoesWithIt | Hide what goes with it too
+@label WhyText | Why, for you
+@blur WhyText
 @label LeavesOutPrivate | Leave out private records
 @label FromDate | From
 @label UntilDate | Until
@@ -3966,7 +4052,7 @@ ProviderType TEXT! [On this device, My own account, Seymour Premium]
 ModelName TEXT | Filled in from the service.
 KeyLastFour TEXT | Last four only. Never the full number.
 IsOn BOOLEAN! =false | Even when on, nothing goes out until you press Send.
-AllowedModules TEXT | Comma-separated codes.
+AllowedModules TEXT | Only these modules can be read. Empty = none.
 MonthlyLimit INTEGER | Requests stop at this number, so a bill can't surprise you.
 @label ProviderType | Whose AI
 @label ModelName | Model
@@ -3974,6 +4060,7 @@ MonthlyLimit INTEGER | Requests stop at this number, so a bill can't surprise yo
 @label AllowedModules | May read these modules
 @label MonthlyLimit | Most requests a month
 @label IsOn | On
+@many AllowedModules | A01, A02, A03, A04, B01, B02, B03, C01, C02, C03, C04, C05, C06, C07, C08, C09, C10, C11, D01, D02, D03, D04, D05, D06, D07, D08, D09, E01, E02, E03, E04, E05, E06, E07, F01, F02, F03, F04, F05, F06, F07, G01, G02, G03, G04, G05, G06, H01, H02, H03, I01, I02, I03, I04, I05, J01, J03, J04, J05, J06, K01, K02, K03, K04, K05, K06, K07, L01, L02, L03, L04, X
 table AIRequests | Exactly what was sent, what came back, and what it cost. Nothing goes without you pressing Send.
 @device
 @basic AIConnectionID Purpose SentText Status

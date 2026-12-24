@@ -156,7 +156,9 @@
     {"Key":"c1-w-myhaiku","WorkType":"Poem","Name":"Night Bus","ReleaseDate":"today-9m","IsMine":true},
     {"Key":"c1-w-outer","WorkType":"TV Series","Name":"The Outer Limits","ReleaseDate":"1963-09-16","EndDate":"1965-01-16","WikipediaSlug":"The_Outer_Limits_(1963_TV_series)"},
     {"Key":"c1-w-glasshand","WorkType":"TV Episode","Name":"Demon with a Glass Hand","ReleaseDate":"1964-10-17","WikipediaSlug":"Demon_with_a_Glass_Hand"},
-    {"Key":"c1-w-toaster","WorkType":"Video game","Name":"Haunted Toaster","Description":"Made up. It pops at 3 a.m."}
+    {"Key":"c1-w-toaster","WorkType":"Video game","Name":"Haunted Toaster","Description":"Made up. It pops at 3 a.m."},
+    {"Key":"bm-w-kitchen","WorkType":"Book","Name":"The Haunted Kitchen: Small Frights to Bake"},
+    {"Key":"bm-w-dracula","WorkType":"Book","Name":"Dracula","ReleaseDate":"1897","WikipediaSlug":"Dracula"}
   ],
   "WorkParts": [
     {"Key":"c1-wp-arts-1","ParentWorkID":"c1-w-earthsea","ChildWorkID":"w-earthsea","Position":1,"StoryPosition":1},
@@ -181,7 +183,8 @@
     {"Key":"c1-wr-ions-7","WorkID":"c1-w-echoes","RelationType":"Expansion","RelatedWorkID":"c1-w-outerwilds"},
     {"Key":"c2-wr-sfa-112","WorkID":"c2-w-sfa-112","RelationType":"Reference","RelatedWorkID":"c2-w-tz-time"},
     {"Key":"c1-wr-ions-8","WorkID":"c1-w-sequelfilm","RelationType":"Sequel","RelatedWorkID":"c1-w-quietfilm"},
-    {"Key":"c1-wr-ions-21","WorkID":"c1-w-mysong","RelationType":"Sample","RelatedWorkID":"c1-w-carnival","AtSeconds":72,"OtherAtSeconds":2490,"Note":"The organ from the church scene, slowed down. The film is in the public domain, so I can."}
+    {"Key":"c1-wr-ions-21","WorkID":"c1-w-mysong","RelationType":"Sample","RelatedWorkID":"c1-w-carnival","AtSeconds":72,"OtherAtSeconds":2490,"Note":"The organ from the church scene, slowed down. The film is in the public domain, so I can."},
+    {"Key":"bm-wr-dracula","WorkID":"c2-w-dracula","RelationType":"Adaptation","RelatedWorkID":"bm-w-dracula"}
   ],
   "WorkReleases": [
     {"Key":"c1-wr-ases-1","WorkID":"c1-w-quietfilm","ReleaseType":"Theatrical","ReleaseDate":"today+23","CountryCode":"US","OrganizationID":"org-cayuga","IsPrimary":true,"WasDate":"today-40","Note":"Moved from the fall."},
@@ -350,11 +353,12 @@
     {"Key":"c1-wa-lity-10","WorkID":"c1-w-echoes","OrganizationID":"c1-org-steam","AvailabilityType":"Buy new","Format":"Download","Price":14.99,"CheckedDate":"today-1"}
   ],
   "WorkLocations": [
-    {"Key":"c1-wl-ions-1","WorkID":"c1-w-carnival","LocationType":"Filmed at","PlaceName":"Saltair Pavilion, Great Salt Lake","SceneText":"The empty dance hall.","VisitAccess":"No"},
-    {"Key":"c1-wl-ions-2","WorkID":"c1-w-bladerunner","LocationType":"Filmed at","PlaceName":"Bradbury Building, Los Angeles","SceneText":"The apartment building with the iron stairs.","VisitAccess":"From outside"},
-    {"Key":"c1-wl-ions-3","WorkID":"c1-w-notld","LocationType":"Filmed at","PlaceName":"Evans City Cemetery, Pennsylvania","SceneText":"The opening scene. Two hours and change from home.","VisitAccess":"Yes","VisitID":"c1-v-evans"},
+    {"Key":"c1-wl-ions-1","WorkID":"c1-w-carnival","LocationType":"Filmed at","PlaceName":"Saltair Pavilion, Great Salt Lake","SceneText":"The empty dance hall.","VisitAccess":"No","PlaceKey":"state:US-UT"},
+    {"Key":"c1-wl-ions-2","WorkID":"c1-w-bladerunner","LocationType":"Filmed at","PlaceName":"Bradbury Building, Los Angeles","SceneText":"The apartment building with the iron stairs.","VisitAccess":"From outside","PlaceKey":"state:US-CA"},
+    {"Key":"c1-wl-ions-3","WorkID":"c1-w-notld","LocationType":"Filmed at","PlaceName":"Evans City Cemetery, Pennsylvania","SceneText":"The opening scene. Two hours and change from home.","VisitAccess":"Yes","VisitID":"c1-v-evans","PlaceKey":"state:US-PA"},
     {"Key":"c1-wl-ions-4","WorkID":"c1-w-wrinkle","LocationType":"Set in","PlaceName":"Camazotz"},
-    {"Key":"c1-wl-ions-5","WorkID":"c1-w-mystory","LocationType":"Written at","PlaceName":"The Busy Bee Cafe","EstablishmentID":"est-diner","SceneText":"Second booth, bottomless coffee."}
+    {"Key":"c1-wl-ions-5","WorkID":"c1-w-mystory","LocationType":"Written at","PlaceName":"The Busy Bee Cafe","EstablishmentID":"est-diner","SceneText":"Second booth, bottomless coffee."},
+    {"Key":"bm-wl-whitby","WorkID":"bm-w-dracula","LocationType":"Set in","PlaceName":"Whitby, England","PlaceKey":"country:GB","SceneText":"The ship comes in with nobody at the wheel, and the abbey stands above it.","VisitAccess":"Yes"}
   ],
   "PersonWorks": [
     {"Key":"c1-pw-shiver","WorkID":"c1-w-shiver","Status":"Completed","Rating":9,"AddedDate":"today-20"},
@@ -394,7 +398,8 @@
     {"Key":"c1-pw-deltron","WorkID":"c1-w-deltron","Status":"Want to","WhyAdded":"A rap opera set in the year 3030.","FoundInEntityType":"WorkSuggestions","FoundInEntityKey":"c1-sg-deltron","AddedDate":"today-6"},
     {"Key":"c1-pw-archandroid","WorkID":"c1-w-archandroid","Status":"Want to","Priority":"Soon","AddedDate":"today-33"},
     {"Key":"c1-pw-newt-hollow","PersonID":"p-newt","WorkID":"c1-w-hollow","Status":"Want to","GamingPlatformID":"c1-gp-switch","WantedForm":"Physical","TargetPrice":25,"WhyAdded":"She wants to unwrap it.","AddedDate":"today-20"},
-    {"Key":"c1-pw-ell-f451","PersonID":"p-elliott","WorkID":"b-w-f451","Status":"In progress","ProgressValue":71,"ProgressUnit":"Page","ProgressAt":"today-1 21:40","AddedDate":"today-9","WhyAdded":"English 10"}
+    {"Key":"c1-pw-ell-f451","PersonID":"p-elliott","WorkID":"b-w-f451","Status":"In progress","ProgressValue":71,"ProgressUnit":"Page","ProgressAt":"today-1 21:40","AddedDate":"today-9","WhyAdded":"English 10"},
+    {"Key":"bm-pw-dracula","WorkID":"bm-w-dracula","Status":"Want to","AddedDate":"today-20"}
   ],
   "WorkRuns": [
     {"Key":"c1-run-notld0","WorkID":"c1-w-notld","Status":"Finished","FinishedDate":"today-10m","SeenIn":"Home","Format":"Stream","ServiceOrganizationID":"c1-org-archive","Rating":8},
@@ -422,12 +427,12 @@
     {"Key":"c1-run-newt-wrinkle","WorkID":"c1-w-wrinkle","PersonID":"p-newt","Status":"In progress","IsReadAloud":true,"StartedDate":"today-24","Format":"Paperback"},
     {"Key":"c1-run-isolation","WorkID":"c1-w-isolation","Status":"Stopped","StartedDate":"today-15m","FinishedDate":"today-14m","GamingPlatformID":"c1-gp-ps4","Format":"Console","StopText":"Medical wing."},
     {"Key":"c1-run-ziggy","WorkID":"c1-w-ziggy","FinishedDate":"today-3","Format":"Vinyl","WorkCopyID":"c1-cp-ziggy","Rating":10},
-    {"Key":"c1-run-notld","WorkID":"c1-w-notld","FinishedDate":"today-60","PeopleGroupID":"c1-gr-couple","SeenIn":"Drive-in","EventID":"c1-e-drivein","Rating":8,"Format":"Film projection"}
+    {"Key":"c1-run-notld","WorkID":"c1-w-notld","FinishedDate":"today-60","PeopleGroupID":"k-grp-couple","SeenIn":"Drive-in","EventID":"c1-e-drivein","Rating":8,"Format":"Film projection"}
   ],
   "WorkSittings": [
     {"Key":"c1-ws-ings-1","WorkRunID":"c1-run-quiet","SatAt":"today-19 21:00","Minutes":45,"FromValue":1,"ToValue":38,"Unit":"Page","Feeling":"Liked it"},
     {"Key":"c1-ws-ings-2","WorkRunID":"c1-run-quiet","SatAt":"today-9 20:30","Minutes":80,"FromValue":38,"ToValue":121,"Unit":"Page","RecapText":"Ada gets off a stop early. The conductor knows her name. The clock at the depot has no hands."},
-    {"Key":"c1-ws-ings-3","WorkRunID":"c1-run-quiet","SatAt":"today-2 21:00","Minutes":50,"FromValue":121,"ToValue":188,"Unit":"Page","RecapText":"The mapmaker lied. Ada kept the ticket stub. Next: the freight yard.","PlaceName":"Office"},
+    {"Key":"c1-ws-ings-3","WorkRunID":"c1-run-quiet","SatAt":"today-2 21:00","Minutes":50,"FromValue":121,"ToValue":188,"Unit":"Page","RecapText":"The mapmaker lied. Ada kept the ticket stub. Next: the freight yard.","PlaceName":"Office","GroupMeetingID":"c1-gm-quiet"},
     {"Key":"c1-ws-ings-4","WorkRunID":"c1-run-piranesi-2","SatAt":"today-16 07:35","Minutes":25,"FromValue":0,"ToValue":7.5,"Unit":"Percent","PlaybackSpeed":1.25,"PlaceName":"Car"},
     {"Key":"c1-ws-ings-5","WorkRunID":"c1-run-piranesi-2","SatAt":"today-1 21:40","Minutes":40,"FromValue":49,"ToValue":61,"Unit":"Percent","PlaybackSpeed":1.25,"RecapText":"He found the torn-up diary pages. The Other is not a friend."},
     {"Key":"c1-ws-ings-6","WorkRunID":"c1-run-newt-wrinkle","SatAt":"today-24 19:45","Minutes":20,"FromValue":0,"ToValue":1,"Unit":"Chapter","ReadByPersonID":"p-rowan","Feeling":"Loved it","CountsForSchool":true,"SignedByPersonID":"p-morgan"},
@@ -520,7 +525,9 @@
     {"Key":"c1-fc-carpenter","Role":"Director","CreatorPersonID":"c1-p-carpenter","FollowedSinceDate":"today-1y","LeavesOutSmallWork":true},
     {"Key":"c1-fc-carpenter-m","Role":"Musician","CreatorPersonID":"c1-p-carpenter","KnownFor":"He writes his own scores","FollowedSinceDate":"today-1y"},
     {"Key":"c1-fc-cayuga","Role":"Studio","CreatorOrganizationID":"org-cayuga","TellAboutShows":false,"FollowedSinceDate":"today-2m"},
-    {"Key":"c1-fc-ejiofor","Role":"Narrator","CreatorPersonID":"c1-p-ejiofor","KnownFor":"Reading Piranesi","TellAboutShows":false,"FollowedSinceDate":"today-14"}
+    {"Key":"c1-fc-ejiofor","Role":"Narrator","CreatorPersonID":"c1-p-ejiofor","KnownFor":"Reading Piranesi","TellAboutShows":false,"FollowedSinceDate":"today-14"},
+    {"Key":"c1-fc-monae-n","CreatorPersonID":"c1-p-monae","PersonID":"p-newt","Role":"Musician","TellAboutShows":false,"Notes":"Sings it in the bath."},
+    {"Key":"c1-fc-gremlins-e","CreatorOrganizationID":"c1-org-gremlins","PersonID":"p-elliott","Role":"Band","MaxMiles":30,"Notes":"A gift idea every time they press a record."}
   ],
   "Belongings": [
     {"Key":"c1-b-crib","HomeID":"home-maple","RoomID":"room-living","Name":"Dad's cribbage board","Category":"Toys and games","PurchaseDate":"2024-06","HowIGotIt":"Inherited","IsHeirloom":true,"Story":"William carved the initials. The cards are newer."},
@@ -539,7 +546,7 @@
     {"Key":"c1-b-quarter","Name":"2003 Alabama quarter","Category":"Collectible","HomeID":"home-maple","RoomID":"room-elliott","OwnerPersonID":"p-elliott","HowIGotIt":"Found","PurchaseDate":"today-9m"},
     {"Key":"c1-b-robot","Name":"Tin robot, wind-up","Category":"Collectible","HomeID":"home-maple","RoomID":"room-office","PurchasePrice":42,"PurchaseDate":"today-8m","HowIGotIt":"Estate or yard sale","Condition":"Fair","Story":"Walks in circles, like the one in the attic of every story."},
     {"Key":"c1-b-guitar","Name":"Acoustic guitar","Category":"Instrument","HomeID":"home-maple","RoomID":"room-elliott","OwnerPersonID":"p-elliott","PurchasePrice":279,"PurchaseDate":"today-14m","HowIGotIt":"Bought new","GotAtEstablishmentID":"c1-est-music","SerialNumber":"NX-01701","EstimatedValue":220},
-    {"Key":"c1-b-theremin","Name":"Theremin","Category":"Instrument","HomeID":"home-maple","RoomID":"room-basement","HeldAs":"Rented or leased","LenderPersonID":"c1-p-odell","ReturnToOwnerDate":"today+3m","ReplacementCost":420},
+    {"Key":"c1-b-theremin","ContractID":"c1-k-theremin","Name":"Theremin","Category":"Instrument","HomeID":"home-maple","RoomID":"room-basement","HeldAs":"Rented or leased","LenderPersonID":"c1-p-odell","ReturnToOwnerDate":"today+3m","ReplacementCost":420},
     {"Key":"c1-b-sewing","Name":"Sewing machine","Category":"Tools","HomeID":"home-maple","RoomID":"room-office","PurchasePrice":219,"PurchaseDate":"2019-11-29","HowIGotIt":"Bought new","ModelNumber":"LV-426","WarrantyEndDate":"2024-11-29"},
     {"Key":"c1-b-needles","Name":"Circular needle set","Category":"Tools","HomeID":"home-maple","RoomID":"room-living","PurchasePrice":54,"PurchaseDate":"2021-02","HowIGotIt":"Bought new"},
     {"Key":"c1-b-camera","Name":"Mirrorless camera","Category":"Electronics","HomeID":"home-maple","RoomID":"room-office","PurchasePrice":640,"PurchaseDate":"today-1y","HowIGotIt":"Bought used"},
@@ -597,7 +604,7 @@
   ],
   "LibraryCards": [
     {"Key":"c1-lc-old","Name":"Oakdale, from before the move","PersonID":"p-rowan","CardLastFour":"1964","ExpiresDate":"today+11","StoppedUsingDate":"today-4y"},
-    {"Key":"c1-lc-rowan","Name":"Serling, mine","LibraryOrganizationID":"org-serling","EstablishmentID":"est-library","PersonID":"p-rowan","CardLastFour":"1959","ExpiresDate":"today+25","CatalogURL":"https://library.example.org/catalog","Lends":"Books, e-books, films, games, tools, museum passes","MaxHolds":25,"FinesOwed":0,"FinesAsOfDate":"today-5"},
+    {"Key":"c1-lc-rowan","Name":"Serling, mine","LibraryOrganizationID":"org-serling","EstablishmentID":"est-library","PersonID":"p-rowan","CardLastFour":"1959","ExpiresDate":"today+25","CatalogURL":"https://library.example.org/catalog","Lends":"Books, E-books, Films, Games, Tools, Museum passes","MaxHolds":25,"FinesOwed":0,"FinesAsOfDate":"today-5"},
     {"Key":"c1-lc-newt","Name":"Serling, Newt's","LibraryOrganizationID":"org-serling","EstablishmentID":"est-library","PersonID":"p-newt","CardLastFour":"0426","ExpiresDate":"today+8m","MaxHolds":10},
     {"Key":"c1-lc-mom","Name":"Mentor Lagoons, Mom's","LibraryOrganizationID":"c1-org-mentorlib","PersonID":"p-agatha","CardLastFour":"1952","ExpiresDate":"today+14m","FinesOwed":3.5,"FinesAsOfDate":"today-12","Notes":"I renew hers online for her.","MaxLoans":20}
   ],
@@ -612,7 +619,8 @@
     {"Key":"c1-ll-lostcarrie","Title":"The book that turned up under the car seat","Status":"Lost","LibraryCardID":"c1-lc-rowan","BorrowedDate":"today-9m","DueDate":"today-8m","FeeCharged":24.95,"FeePaidDate":"today-6m","FeeStatus":"Refunded","Notes":"Paid for it, then found it. The library gave the money back.","FeePaid":24.95,"FeeRefunded":24.95,"FeeRefundedDate":"today-5m","FeeKind":"Lost"},
     {"Key":"c1-ll-mommystery","Title":"Large print mysteries, three","Status":"Checked out","LibraryCardID":"c1-lc-mom","PersonID":"p-agatha","ItemCount":3,"BorrowedDate":"today-24","DueDate":"today-3","Notes":"Overdue. In the tote by her door."},
     {"Key":"c1-ll-dune","Title":"The museum pass","Status":"Hold paused","LibraryCardID":"c1-lc-rowan","Format":"Museum pass","HoldDate":"today-20","HoldPauseUntilDate":"today+30","HoldPosition":6,"HoldPositionDate":"today-5","CopiesCount":2},
-    {"Key":"c1-ll-scope","Title":"Telescope","Status":"On hold","LibraryCardID":"c1-lc-rowan","Format":"Other","PersonID":"p-elliott","HoldDate":"today-30","HoldPosition":3,"HoldPositionDate":"today-2","EstimatedReadyDate":"today+35"}
+    {"Key":"c1-ll-scope","Title":"Telescope","Status":"On hold","LibraryCardID":"c1-lc-rowan","Format":"Other","PersonID":"p-elliott","HoldDate":"today-30","HoldPosition":3,"HoldPositionDate":"today-2","EstimatedReadyDate":"today+35"},
+    {"Key":"bm-ll-kitchen","LibraryCardID":"c1-lc-rowan","Title":"The Haunted Kitchen: Small Frights to Bake","Format":"Book","Status":"Checked out","BorrowedDate":"today-9","DueDate":"today+12","Renewals":0,"WorkID":"bm-w-kitchen","PersonID":null,"Notes":"For Newt's cupcakes. Due three days after the party."}
   ],
   "BelongingLoans": [
     {"Key":"c1-bl-hill","BelongingID":"c1-b-hill","WorkID":"c1-w-hillhouse","Direction":"I lent it","PersonID":"p-bemis","LentDate":"today-41","DueBackDate":"today-6","ConditionOut":"Fair, spine taped","Status":"Out"},
@@ -621,7 +629,7 @@
     {"Key":"c1-bl-pandemic","BelongingID":"c1-b-pandemic","WorkID":"c1-w-pandemic","Direction":"I lent it","PersonID":"p-ash","LentDate":"today-5m","ReturnedDate":"today-4m","Status":"Returned","MissingBack":"Two yellow cubes, later found in his truck"}
   ],
   "Playlists": [
-    {"Key":"c1-pl-roadsong","Name":"Night drive past the last stop","PlaylistKind":"Playlist","Description":"For Ecto, after ten."},
+    {"Key":"c1-pl-roadsong","Name":"Night drive past the last stop","PlaylistKind":"Playlist","Description":"For Ecto, after ten.","TripID":"c2-trip-cincy"},
     {"Key":"c1-pl-gremlins","Name":"Gremlins at The Bronze","PlaylistKind":"Setlist","EventID":"c1-e-gremlins2"},
     {"Key":"c1-pl-spooky","Name":"Spooky season, clean","PlaylistKind":"Mix","ForPersonID":"p-newt","IsCleanOnly":true,"AgeGroup":"Kids"},
     {"Key":"c1-pl-practice","Name":"Elliott's practice order","PlaylistKind":"Practice","ForPersonID":"p-elliott"},
@@ -641,25 +649,21 @@
   ],
   "PeopleGroups": [
     {"Key":"c1-gr-stitch","Name":"Knit Wits at the yarn shop","GroupType":"Craft circle","MyStatus":"Trying it out","UsualDayText":"Thursdays","UsualTime":"18:00","UsualEstablishmentID":"c1-est-yarn","MeetsWhere":"A set place","WhatToBring":"Anything half finished","HobbyID":"c1-h-knit"},
-    {"Key":"c1-gr-books","Name":"The Obsolete Readers","GroupType":"Book club","UsualDayText":"First Tuesday","UsualTime":"19:00","MeetsWhere":"Homes in turn","WhatToBring":"The book, or a good excuse"},
+    {"Key":"c1-gr-books","Name":"The Obsolete Readers","GroupType":"Book club","UsualDayText":"First Tuesday","UsualTime":"19:00","MeetsWhere":"Homes in turn","WhatToBring":"The book and a snack, or a good excuse","OrganizationID":"org-serling","MyStatus":"Member","MyRole":"Host in the spring","JoinedDate":"today-14m","ReachOutEveryDays":30,"MeetingRule":"FREQ=MONTHLY;BYDAY=1TU","DuesAmount":10,"DuesFrequency":"Yearly","DuesDueDate":"today+8","ContactPersonID":"p-bemis","ChatText":"Group text"},
     {"Key":"c1-gr-games","Name":"Maple Street Game Night","GroupType":"Game group","UsualDayText":"Every other Friday","UsualTime":"19:30","UsualEstablishmentID":"c1-est-gamecafe","MeetsWhere":"Varies"},
-    {"Key":"c1-gr-couple","Name":"Rowan and Morgan","GroupType":"Couple","MailingName":"Rowan and Morgan Castle","UsualDayText":"Nights Morgan is off"},
     {"Key":"c1-gr-family","Name":"Castle movie night","GroupType":"Watch group","UsualDayText":"Saturday","MeetsWhere":"A set place"},
     {"Key":"c1-gr-oldband","Name":"Cassette Futurists","GroupType":"Band","MyStatus":"Left","JoinedDate":"2003","LeftDate":"2006","IsActive":false,"Notes":"Two gigs. One was a birthday."}
   ],
   "PeopleGroupMembers": [
-    {"Key":"c1-pgm-bers-1","PeopleGroupID":"c1-gr-books","PersonID":"p-rowan","HostOrder":1,"Role":"Member"},
-    {"Key":"c1-pgm-bers-2","PeopleGroupID":"c1-gr-books","PersonID":"p-bemis","HostOrder":2,"Role":"Organizer"},
-    {"Key":"c1-pgm-bers-3","PeopleGroupID":"c1-gr-books","PersonID":"p-tina","HostOrder":3,"Role":"Member"},
+    {"Key":"c1-pgm-bers-1","PeopleGroupID":"c1-gr-books","PersonID":"p-rowan","HostOrder":1,"Role":"Member","JoinedDate":"today-14m"},
+    {"Key":"c1-pgm-bers-2","PeopleGroupID":"c1-gr-books","PersonID":"p-bemis","HostOrder":2,"Role":"Organizer","JoinedDate":"2019"},
     {"Key":"c1-pgm-bers-4","PeopleGroupID":"c1-gr-books","PersonID":"p-gart","HostOrder":4,"Role":"Member"},
-    {"Key":"c1-pgm-bers-5","PeopleGroupID":"c1-gr-books","PersonID":"p-ripley","HostOrder":5,"Role":"Member","LeftDate":"today-3m"},
+    {"Key":"c1-pgm-bers-5","PeopleGroupID":"c1-gr-books","PersonID":"p-ripley","HostOrder":5,"Role":"Member","LeftDate":"today-3m","RoleText":"Snacks"},
     {"Key":"c1-pgm-bers-6","PeopleGroupID":"c1-gr-games","PersonID":"p-rowan","HostOrder":1,"Role":"Member"},
     {"Key":"c1-pgm-bers-7","PeopleGroupID":"c1-gr-games","PersonID":"p-ash","HostOrder":2,"Role":"Member"},
     {"Key":"c1-pgm-bers-8","PeopleGroupID":"c1-gr-games","PersonID":"p-ripley","HostOrder":3,"Role":"Member"},
     {"Key":"c1-pgm-bers-9","PeopleGroupID":"c1-gr-games","PersonID":"p-sam","HostOrder":4,"Role":"Member"},
     {"Key":"c1-pgm-bers-10","PeopleGroupID":"c1-gr-games","PersonID":"p-morgan","HostOrder":5,"Role":"Member"},
-    {"Key":"c1-pgm-bers-11","PeopleGroupID":"c1-gr-couple","PersonID":"p-rowan","Role":"Member"},
-    {"Key":"c1-pgm-bers-12","PeopleGroupID":"c1-gr-couple","PersonID":"p-morgan","Role":"Member"},
     {"Key":"c1-pgm-bers-13","PeopleGroupID":"c1-gr-family","PersonID":"p-rowan","Role":"Member"},
     {"Key":"c1-pgm-bers-14","PeopleGroupID":"c1-gr-family","PersonID":"p-morgan","Role":"Member"},
     {"Key":"c1-pgm-bers-15","PeopleGroupID":"c1-gr-family","PersonID":"p-elliott","Role":"Member"},
@@ -822,10 +826,10 @@
     {"Key":"c1-play-el2","WorkID":"c1-w-outerwilds","PlayedDate":"today-2","Minutes":85,"GamingPlatformID":"c1-gp-pc","Result":"Just played","Notes":"Five more minutes, four times."},
     {"Key":"c1-play-el1","WorkID":"c1-w-stardew","PlayedDate":"today-1","Minutes":50,"GamingPlatformID":"c1-gp-switch","GameSaveID":"c1-gs-farm-e","Result":"Just played"},
     {"Key":"c1-play-cribnow","WorkID":"c1-w-cribbage","PlayedDate":"today","IsRunning":true,"StartedAt":"now-35m","PlaceText":"Kitchen table","Result":"Not finished","RoundCount":3},
-    {"Key":"c1-play-carc1","WorkID":"c1-w-carcassonne","PlayedDate":"today-52","Minutes":40,"Result":"Winner","PlaceText":"Home","WorkCopyID":"c1-cp-carcassonne","Rating":8},
+    {"Key":"c1-play-carc1", "SavedPlaceID": "place-home","WorkID":"c1-w-carcassonne","PlayedDate":"today-52","Minutes":40,"Result":"Winner","WorkCopyID":"c1-cp-carcassonne","Rating":8},
     {"Key":"c1-play-pan1","WorkID":"c1-w-pandemic","PlayedDate":"today-38","Minutes":55,"Result":"Lost together","DifficultyText":"Five epidemics","PeopleGroupID":"c1-gr-games","PlaceText":"Ash's kitchen","RecapText":"One turn short. Every time."},
     {"Key":"c1-play-betr1","WorkID":"c1-w-betrayal","PlayedDate":"today-66","Minutes":85,"Result":"Winner","PeopleGroupID":"c1-gr-games","Rating":9,"RecapText":"Sam was the traitor. Nobody was surprised but Sam."},
-    {"Key":"c1-play-crib","WorkID":"c1-w-cribbage","PlayedDate":"today-15","Minutes":60,"PlayCount":3,"PlaceText":"Mom's house","Result":"Just played","Notes":"Three quick ones with Mom. No scores kept."},
+    {"Key":"c1-play-crib", "SavedPlaceID": "place-mom","WorkID":"c1-w-cribbage","PlayedDate":"today-15","Minutes":60,"PlayCount":3,"Result":"Just played","Notes":"Three quick ones with Mom. No scores kept."},
     {"Key":"c1-play-learn","WorkID":"c1-w-betrayal","PlayedDate":"today-11m","Minutes":100,"CountsForStats":false,"Result":"Not finished","Notes":"Learning game with the used copy."},
     {"Key":"c1-play-ow1","WorkID":"c1-w-outerwilds","PlayedDate":"today-14","Minutes":75,"GamingPlatformID":"c1-gp-pc","WorkCopyID":"c1-cp-ow","GameSaveID":"c1-gs-ow","Result":"Just played","WorkRunID":"c1-run-ow"},
     {"Key":"c1-play-ow2","WorkID":"c1-w-outerwilds","PlayedDate":"today-2","StartedAt":"today-2 20:15","EndedAt":"today-2 21:10","Minutes":55,"GamingPlatformID":"c1-gp-pc","GameSaveID":"c1-gs-ow","Result":"Just played","Rating":10,"WorkRunID":"c1-run-ow"},
@@ -960,7 +964,7 @@
     {"Key":"c1-tm-p4","TournamentID":"c1-tn-pong","RoundNumber":2,"MatchNumber":2,"BracketSide":"Main","EntrantAID":"c1-te-7","EntrantBID":"c1-te-9","ScheduledAt":"today-125 18:00","ScoreA":21,"ScoreB":19,"WinnerEntrantID":"c1-te-7","Status":"Played"},
     {"Key":"c1-tm-p3","TournamentID":"c1-tn-pong","RoundNumber":1,"MatchNumber":2,"BracketSide":"Main","EntrantAID":"c1-te-9","EntrantBID":"c1-te-6","ScheduledAt":"today-138 18:30","ScoreA":15,"ScoreB":21,"WinnerEntrantID":"c1-te-6","Status":"Played"},
     {"Key":"c1-tm-final","TournamentID":"c1-tn-crib","RoundNumber":2,"Status":"Waiting","BracketSide":"Final"},
-    {"Key":"c1-tm-s1","TournamentID":"c1-tn-crib","RoundNumber":1,"EntrantAID":"c1-te-1","EntrantBID":"c1-te-4","Status":"Scheduled","MatchNumber":1,"ScheduledAt":"today+9 13:00","WinnerToMatchID":"c1-tm-final","EstablishmentID":"c1-est-gamecafe","TableText":"Table 2"},
+    {"Key":"c1-tm-s1", "CalendarEventID": "x-ce-crib","TournamentID":"c1-tn-crib","RoundNumber":1,"EntrantAID":"c1-te-1","EntrantBID":"c1-te-4","Status":"Scheduled","MatchNumber":1,"ScheduledAt":"today+9 13:00","WinnerToMatchID":"c1-tm-final","EstablishmentID":"c1-est-gamecafe","TableText":"Table 2"},
     {"Key":"c1-tm-s2","TournamentID":"c1-tn-crib","RoundNumber":1,"EntrantAID":"c1-te-2","EntrantBID":"c1-te-3","Status":"Postponed","MatchNumber":2,"ScheduledAt":"today+16 14:00","WinnerToMatchID":"c1-tm-final","Notes":"Mom has a doctor visit that day."},
     {"Key":"c1-tm-p1","TournamentID":"c1-tn-pong","RoundNumber":1,"EntrantAID":"c1-te-5","EntrantBID":"c1-te-7","Status":"Played","ScoreA":21,"ScoreB":17,"WinnerEntrantID":"c1-te-5","ScheduledAt":"today-140 18:00"},
     {"Key":"c1-tm-p2","TournamentID":"c1-tn-pong","RoundNumber":2,"EntrantAID":"c1-te-5","EntrantBID":"c1-te-6","Status":"Forfeit","WinnerEntrantID":"c1-te-5"},
@@ -968,9 +972,9 @@
   ],
   "Hobbies": [
     {"Key":"c1-h-knit","Name":"Knitting","HobbyType":"Making","Status":"Active","StartedDate":"2015","YearlyBudget":240,"HourlyRate":15,"UsesPatterns":true,"UsesGear":true,"WhyText":"My hands stop arguing with my head.","SortOrder":1,"MarkupPercent":20,"ShoppingListID":"c1-l-yarnshop","HobbyIdeaID":"c1-hi-knit"},
-    {"Key":"c1-h-write","Name":"Writing stories","HobbyType":"Writing","Status":"Active","StartedDate":"2001","UsesSupplies":false,"SortOrder":2},
-    {"Key":"c1-h-photo","Name":"Night photography","HobbyType":"Photography","Status":"Trying","StartedDate":"today-1y","UsesGear":true,"UsesSupplies":false,"YearlyBudget":150,"SortOrder":3,"HobbyIdeaID":"c1-hi-photo"},
-    {"Key":"c1-h-collect","Name":"Comics and odd toys","HobbyType":"Collecting","Status":"Active","StartedDate":"1995","UsesCollection":true,"UsesProjects":false},
+    {"Key":"c1-h-write","Name":"Writing stories","HobbyType":"Writing","Status":"Active","StartedDate":"2001","UsesSupplies":false,"SortOrder":2,"InterestID":"c1-int-weird"},
+    {"Key":"c1-h-photo","Name":"Night photography","HobbyType":"Photography","Status":"Trying","StartedDate":"today-1y","UsesGear":true,"UsesSupplies":false,"YearlyBudget":150,"SortOrder":3,"HobbyIdeaID":"c1-hi-photo","InterestID":"b-int-space"},
+    {"Key":"c1-h-collect","Name":"Comics and odd toys","HobbyType":"Collecting","Status":"Active","StartedDate":"1995","UsesCollection":true,"UsesProjects":false,"InterestID":"x-int-comics"},
     {"Key":"c1-h-guitar","Name":"Guitar","HobbyType":"Music","Status":"Active","PersonID":"p-elliott","StartedDate":"today-14m","UsesPractice":true,"UsesGear":true,"UsesProjects":false},
     {"Key":"c1-h-theremin","Name":"Theremin","HobbyType":"Music","Status":"Want to try","UsesPractice":true,"WhyText":"You play it by not touching it."},
     {"Key":"c1-h-quilt","Name":"Quilting","HobbyType":"Making","Status":"Winding down","StartedDate":"2017","UsesPatterns":true,"Notes":"Finish the commission, then pass the fabric on."},
@@ -993,7 +997,7 @@
     {"Key":"c1-cr-quilt","ProjectID":"c1-prj-quilt","Craft":"Quilting","Stage":"Finishing touches","HobbyID":"c1-h-quilt","EstimateHours":40,"HourlyRate":18,"Size":"40 by 50 inches","Designer":"My own layout","FinishingDays":4,"MarkupPercent":25,"CareText":"Cold wash, low heat, no bleach. It gets softer.","StorageLocationID":"g3-loc-paint"},
     {"Key":"c1-cr-shelf","ProjectID":"c1-prj-shelf","Craft":"Woodworking","Stage":"Finished","EstimateHours":6,"LessonsLearned":"Measure the wall, not the memory of the wall.","ShowInGallery":true,"GalleryCaption":"Pine, wall to wall, almost level","GalleryOrder":2},
     {"Key":"c1-cr-sweater","ProjectID":"c1-prj-sweater","Craft":"Knitting","Stage":"Unraveled","HobbyID":"c1-h-knit","PatternURL":"https://patterns.example.com/plain-gray","LessonsLearned":"Swatch."},
-    {"Key":"c1-cr-mitts","ProjectID":"c1-prj-mitts","Craft":"Knitting","Stage":"Finished","HobbyID":"c1-h-knit","QuantityMade":3,"EstimateHours":12,"ShowInGallery":true,"GalleryCaption":"Slime green, thumbs free","GalleryOrder":3}
+    {"Key":"c1-cr-mitts","ProjectID":"c1-prj-mitts","Craft":"Knitting","Stage":"Finished","HobbyID":"c1-h-knit","QuantityMade":3,"EstimateHours":12,"ShowInGallery":true,"GalleryCaption":"Slime green, thumbs free","GalleryOrder":3,"GiftID":"c1-g-mitts-tina"}
   ],
   "SupplyStash": [
     {"Key":"c1-ss-dye","Name":"Fabric dye","SupplyType":"Ink or dye","Quantity":2,"Unit":"ounces","Color":"Midnight blue","ColorHex":"#1B2340","Cost":5.5,"QuantityBought":2,"HobbyID":"c1-h-quilt","StorageLocationID":"g3-loc-paint","BoughtDate":"today-60","PetsAndKidsSafe":"Unknown","Status":"Have it"},
@@ -1222,9 +1226,9 @@
     {"Key":"c1-pls-ries-2","WorkID":"c1-w-usagi","EstablishmentID":"c1-est-comics","UsualPrice":4.99,"Status":"Paused","AddedDate":"today-9m","Notes":"Paused until he catches up.","PersonID":"p-elliott","BoxText":"Box 42"}
   ],
   "Challenges": [
-    {"Key":"c1-chl-books","Name":"12 books this year","ChallengeKind":"Reading and watching","CountWhat":"Titles","TargetCount":12,"Status":"Active","WorkType":"Book","StartDate":"today-9m","EndDate":"today+3m","GoalID":"c1-goal-books"},
+    {"Key":"c1-chl-books","Name":"12 books this year","ChallengeKind":"Reading and watching","CountWhat":"Titles","TargetCount":12,"Status":"Active","WorkType":"Book","StartDate":"today-9m","EndDate":"today+3m","GoalID":"k-goal-books"},
     {"Key":"c1-chl-summer","Name":"Newt's summer reading sheet","ChallengeKind":"Reading and watching","CountWhat":"Minutes","TargetCount":600,"Status":"Finished","WorkType":"Book","PersonID":"p-newt","OrganizationID":"org-serling","StartDate":"today-190","EndDate":"today-120","FinishedDate":"today-131","RewardText":"A paperback of her choice and a pencil shaped like a rocket","RewardDoneAt":"today-130 11:00"},
-    {"Key":"c1-chl-horror","Name":"Thirty-one spooky films","ChallengeKind":"Reading and watching","CountWhat":"Titles","TargetCount":31,"Status":"Missed","WorkType":"Movie","PeopleGroupID":"c1-gr-couple","StartDate":"today-85","EndDate":"today-55","Notes":"We got to nineteen. A good nineteen."},
+    {"Key":"c1-chl-horror","Name":"Thirty-one spooky films","ChallengeKind":"Reading and watching","CountWhat":"Titles","TargetCount":31,"Status":"Missed","WorkType":"Movie","PeopleGroupID":"k-grp-couple","StartDate":"today-85","EndDate":"today-55","Notes":"We got to nineteen. A good nineteen."},
     {"Key":"c1-chl-theme","Name":"Five books off the beaten track","ChallengeKind":"Reading and watching","CountWhat":"Prompts","TargetCount":5,"Status":"Active","WorkType":"Book","StartDate":"today-4m","EndDate":"today+8m"},
     {"Key":"c1-chl-noyarn","Name":"No new yarn","ChallengeKind":"Money","CountWhat":"Days","TargetCount":60,"Status":"Active","MoneyStyle":"No-spend category","StartDate":"today-30","EndDate":"today+30","AllowedText":"One ball of white for the hat."},
     {"Key":"c1-chl-school","Name":"Newt's school reading log","ChallengeKind":"Reading and watching","CountWhat":"Minutes","TargetCount":100,"TargetEvery":"Week","WorkType":"Book","PersonID":"p-newt","Status":"Active","StartDate":"today-3m","EndDate":"today+5m","CountsRepeats":true}
@@ -1272,12 +1276,12 @@
     {"Key":"c1-mem-orpheum","Name":"Orpheum Night Owls","MembershipType":"Cinema","PricePaid":14,"BillingInterval":"Monthly","Status":"Active","StartDate":"today-4m","RenewalDate":"today+6","AutoRenew":true,"PrimaryPersonID":"p-rowan","Notes":"Pays off at two films."}
   ],
   "Marathons": [
-    {"Key":"c1-mar-alien","Name":"Two Aliens and a cat","StartAt":"today+12 17:00","CalendarEventID":"c1-ev-marathon","PeopleGroupID":"c1-gr-couple","MustEndAt":"today+12 23:30","BreakMinutes":10,"SkipCredits":true,"Notes":"Kids are at Mom's."},
+    {"Key":"c1-mar-alien","Name":"Two Aliens and a cat","StartAt":"today+12 17:00","CalendarEventID":"c1-ev-marathon","PeopleGroupID":"k-grp-couple","MustEndAt":"today+12 23:30","BreakMinutes":10,"SkipCredits":true,"Notes":"Kids are at Mom's."},
     {"Key":"c1-mar-idea","Name":"All of Earthsea on audio, one snow day","Notes":"No date yet. Needs snow."}
   ],
   "MarathonItems": [
     {"Key":"c1-mi-tems-1","MarathonID":"c1-mar-alien","SortOrder":1,"ItemType":"Watch","WorkID":"w-alien"},
-    {"Key":"c1-mi-tems-2","MarathonID":"c1-mar-alien","SortOrder":2,"ItemType":"Meal","Label":"Pizza arrives","Minutes":35},
+    {"Key":"c1-mi-tems-2","MarathonID":"c1-mar-alien","SortOrder":2,"ItemType":"Meal","Label":"Pizza arrives","Minutes":35,"RecipeID":"f-re-chili"},
     {"Key":"c1-mi-tems-3","MarathonID":"c1-mar-alien","SortOrder":3,"ItemType":"Watch","WorkID":"w-aliens","WorkCopyID":"c1-cp-aliens"},
     {"Key":"c1-mi-tems-4","MarathonID":"c1-mar-alien","SortOrder":4,"ItemType":"Break","Label":"Walk K-9","Minutes":15,"WasSkipped":false,"MustKeep":true},
     {"Key":"c1-mi-tems-5","MarathonID":"c1-mar-idea","SortOrder":1,"ItemType":"Watch","WorkID":"c1-w-earthsea"}
@@ -1311,7 +1315,7 @@
   "AwardPicks": [
     {"Key":"c1-ap-icks-1","AwardNominationID":"c1-an-w2","PickType":"Will win"},
     {"Key":"c1-ap-icks-2","AwardNominationID":"c1-an-w1","PickType":"Should win"},
-    {"Key":"c1-ap-icks-3","AwardNominationID":"c1-an-w1","PersonID":"p-tina","PickType":"Will win"},
+    {"Key":"c1-ap-icks-3","AwardNominationID":"c1-an-w1","PersonID":"p-tina","PickType":"Will win","PeopleGroupID":"c1-gr-family"},
     {"Key":"c1-ap-icks-4","AwardNominationID":"c1-an-w3","VoterName":"The night custodian","PickType":"Will win"}
   ],
   "AlbumDetails": [
@@ -1372,7 +1376,7 @@
     {"Key":"c1-ev-marathon","CalendarID":"cal-family","Title":"Two Aliens and a cat","StartAt":"today+12 17:00","EndAt":"today+12 23:15","EventKind":"Social"}
   ],
   "Tasks": [
-    {"Key":"c1-t-pickup","Name":"Pick up The Left Hand of Darkness","DueDate":"today+3 18:00","EstablishmentID":"est-library","EntityType":"LibraryLoans","EntityKey":"c1-ll-lefthand"},
+    {"Key":"c1-t-pickup","Name":"Pick up The Left Hand of Darkness","DueDate":"today+3 18:00","EstablishmentID":"est-library","EntityType":"LibraryLoans","EntityKey":"c1-ll-lefthand","DateField":"PickupByDate"},
     {"Key":"c1-t-crown","Name":"Hat: crown decreases","DueDate":"today+5 21:00","ProjectID":"c1-prj-hat","EnergyLevel":"Low"},
     {"Key":"c1-t-bind","Name":"Quilt: bind three more sides","DueDate":"today+8 21:00","ProjectID":"c1-prj-quilt"},
     {"Key":"c1-t-momsbooks","Name":"Return Mom's overdue mysteries","DueDate":"today 18:00","RelatedPersonID":"p-agatha","Priority":"High","EntityType":"LibraryLoans","EntityKey":"c1-ll-mommystery"},
@@ -1383,7 +1387,6 @@
     {"Key":"c1-oc-newt","PersonID":"p-newt","Name":"Newt's birthday hat day","OccasionType":"Other","OccasionDate":"today+15","IsYearly":false}
   ],
   "Goals": [
-    {"Key":"c1-goal-books","Name":"Read 12 books","MeasureType":"Books","TargetValue":12,"CurrentValue":4,"Status":"In progress","StartDate":"today-9m","TargetDate":"today+3m","LifeArea":"Fun"}
   ],
   "Interests": [
     {"Key":"c1-int-weird","Name":"Weird fiction","Keywords":"weird fiction, cosmic horror, uncanny"}
@@ -1408,7 +1411,8 @@
     {"Key":"c1-rc-osts-3","CostDate":"today-75","Amount":10,"CostKind":"Travel","Description":"Parking","EntityType":"Events","EntityKey":"c1-e-gremlins"},
     {"Key":"c1-rc-osts-4","CostDate":"today-75","Amount":35,"CostKind":"Purchase","Description":"T-shirt","EntityType":"Events","EntityKey":"c1-e-gremlins"},
     {"Key":"c1-rc-osts-5","CostDate":"today-1","Amount":22,"CostKind":"Food","Description":"Snacks for six","EntityType":"GroupMeetings","EntityKey":"c1-gm-games","PeopleGroupID":"c1-gr-games","SplitMethod":"Evenly"},
-    {"Key":"c1-rc-osts-6","CostDate":"today-88","Amount":12.99,"CostKind":"Supplies","Description":"New strings","EntityType":"HobbyGear","EntityKey":"c1-hg-guitar"}
+    {"Key":"c1-rc-osts-6","CostDate":"today-88","Amount":12.99,"CostKind":"Supplies","Description":"New strings","EntityType":"HobbyGear","EntityKey":"c1-hg-guitar"},
+    {"Key":"c1-cost-fair-tags","EntityType":"Events","EntityKey":"c1-e-fair","CostDate":"today-18","Amount":8.5,"CostKind":"Supplies","Description":"Price tags and a cash box, cash","CategoryID":"d1-cat-side","IncomeSourceID":"c1-inc-craft","ScheduleCLine":"Supplies","IsTaxRelevant":true}
   ],
   "RecordPeople": [
     {"Key":"c1-rp-ople-1","PersonID":"p-morgan","Role":"With","EntityType":"WorkRuns","EntityKey":"c1-run-alien-3"},
@@ -1486,7 +1490,7 @@
   ],
   "RegularEvents": [
     {"Key":"c1-re-maker","Name":"Learn to use the laser cutter","RegularKind":"Class","EstablishmentID":"est-library","DayOfWeek":"Saturday","WeekOfMonth":"Second","NextDate":"today+16","StartTime":"10:00","EndTime":"12:00","SkillLevel":"Beginner","CostText":"Free with a library card","SignUpMethod":"Online","IsActive":true,"LastConfirmedDate":"today-15"},
-    {"Key":"c1-re-cafe","Name":"Learn a new game night","RegularKind":"Game night","EstablishmentID":"c1-est-gamecafe","DayOfWeek":"Wednesday","WeekOfMonth":"Every week","NextDate":"today+7","StartTime":"18:30","EndTime":"21:30","SkillLevel":"All levels","CostText":"Free with a snack","IsActive":true,"LastConfirmedDate":"today-20"}
+    {"Key":"c1-re-cafe","Name":"Learn a new game night","RegularKind":"Game night","EstablishmentID":"c1-est-gamecafe","DayOfWeek":"Wednesday","WeekOfMonth":"Every week","NextDate":"today+7","StartTime":"18:30","EndTime":"21:30","SkillLevel":"All levels","CostText":"Free with a snack","IsActive":true,"LastConfirmedDate":"today-20","PeopleGroupID":"c1-gr-games"}
   ],
   "PersonEstablishments": [
     {"Key":"c1-pest-cafe","EstablishmentID":"c1-est-gamecafe","Status":"Regular","IsFavorite":true,"Notes":"Ask Meg for the back table. Wall of loaner games.","NoiseLevel":"Easy to talk"}
@@ -1580,7 +1584,7 @@
     {"Key":"c1-lr-night","FromTime":"23:30","UntilTime":"06:00","PersonID":"p-elliott","Reason":"Sleep","LeaveOutOf":"Both","Notes":"He falls asleep to one album on repeat. Four hundred plays is not love."}
   ],
   "ScamChecks": [
-    {"Key":"c1-scam-tin","ReceivedAt":"today-4 08:12","Channel":"Social media","Summary":"Offered $35, then said a check for $350 was in the mail and his cousin would collect the robot","WarningSigns":"Overpays, asks for the difference back, will not meet","Verdict":"Likely scam","SenderName":"tin_man_1956","Amount":350,"PaymentAsked":"Check","WhatHappened":"I did not answer","EntityType":"Listings","EntityKey":"c1-ls-robot"}
+    {"Key":"c1-scam-tin","ReceivedAt":"today-4 08:12","Channel":"Social media","Summary":"Offered $35, then said a check for $350 was in the mail and his cousin would collect the robot","WarningSigns":"Overpays, asks for the difference back, will not meet","Verdict":"Likely scam","SenderName":"tin_man_1956","Amount":350,"PaymentAsked":"Check","WhatHappened":"I did not answer","EntityType":"Listings","EntityKey":"c1-ls-robot","SignKinds":"Won't let you see it first, A buyer pays too much"}
   ],
   "StorePolicies": [
     {"Key":"c1-sp-steam","OrganizationID":"c1-org-steam","AppliesTo":"Everything","ReturnDays":14,"CountsFrom":"The day you bought it","MostUseHours":2,"OpenedText":"Both must be true: bought in the last 14 days and played under two hours.","PolicyURL":"https://store.steampowered.com/steam_refunds/"}

@@ -242,8 +242,9 @@ use TicketTypes | Prices and on-sale times for one event: fan presale, general s
 @label EstimatedFees | Fees per ticket, about
 @label MaxPerOrder | Most per order
 @label IsActive | Still offered
-@date SalesStartAt | Starts | 1 | Tickets on sale
+@date SalesStartAt | Appointment | 1 | Tickets on sale
 @date SalesEndAt | Deadline | 1 | Sale ends
+@done IsActive = 0
 @money Price | Price
 -CurrencyCode, QuantityAvailable
 ~Price DECIMAL(10,2) | Lowest price, before fees. Empty when not announced.
@@ -294,10 +295,11 @@ use Tickets | Each ticket or pass you hold: whose it is, the seat, and whether i
 @label SoldDate | Sold on
 @date TransferByAt | Deadline | 1 | Transfer or return by
 @date ExpirationDate | Expires | 14 | Ticket expires
-@money PricePaid | Spent | BoughtDate | not PersonEventID.TotalPaid
+@money PricePaid | Spent | BoughtDate | not PersonEventID.TotalPaid | not TicketPackageID
 @money SoldForAmount | Refunded | SoldDate
-@money PaidBackAmount | Refunded | PaidBackDate
-@money RefundAmount | Refunded | RefundDate
+@money PaidBackAmount | Refunded | PaidBackDate | PaidBackDate
+@money PaidBackAmount | OwedToYou | BoughtDate | not PaidBackDate
+@money RefundAmount | Refunded | RefundDate | not PersonEventID.RefundAmount
 @blur SeatText AttendeeName
 -EventRegistrationID, TicketTypeID, Code, SeatID
 ~Status TEXT! =Held [On order, Held, Used, Transferred, Gave away, For sale, Sold, Refunded, Lost, Expired]
@@ -594,7 +596,7 @@ table NightOutPlans | Everything around one night out: dinner, sitter, ride and 
 @label MeetingPointText | Where to meet if separated
 @label LeaveHomeAt | Leave home
 @date LeaveHomeAt | Starts | 0 | Leave home
-@money BudgetAmount | Planned
+@money BudgetAmount | Price
 @blur LeaveHomeAt
 @label PeopleCount | How many of you
 @label DinnerEach | Dinner, each
@@ -654,7 +656,7 @@ table WatchParties | Watching or listening together, in one room or in several c
 @label SeatingText | Extra seating
 @label HouseNotes | About the house
 @label PeopleGroupID | Your usual group
-@date PressPlayAt | Starts | 1 | Press play
+@date PressPlayAt | Appointment | 1 | Press play
 @blur MeetingURL HouseNotes
 Name TEXT
 PartyEventID -> Events | The gathering you host, with its guests, replies and menu.
@@ -977,7 +979,7 @@ extend PersonWorks
 +EpisodesPerWeek DECIMAL(4,1) | Your plan for a show. Empty uses your real pace.
 +PromiseText TEXT | For watching together, e.g. Not without me.
 +NextWatchDate DATE | The next night you plan to watch it.
-@date NextWatchDate | Starts | 0 | Watch together
+@date NextWatchDate | Appointment | 0 | Watch together
 +EpisodeOrder TEXT [As aired, Story order, Disc order] | Decides which episode is "next". Empty means as aired.
 +CountsSpecials BOOLEAN! =false | On = specials and shorts count toward finishing the show.
 
@@ -1206,7 +1208,7 @@ RadioStationID -> RadioStations
 PlaylistID -> Playlists | Or a playlist.
 WorkID -> Works
 WakeTime TEXT | Local time, HH:MM.
-RepeatDays TEXT | iCalendar days, e.g. MO,TU,WE; empty for once.
+RepeatDays TEXT | Which days, by the two letters calendars use. Empty = once.
 AfterMinutes INTEGER | For fade out: minutes from when you start it.
 FadeMinutes INTEGER! =5 | How slowly the sound rises or falls.
 VolumePercent INTEGER
@@ -1216,6 +1218,7 @@ IsOn BOOLEAN! =true
 LastRangAt DATETIME
 check AlarmKind <> 'Wake' OR WakeTime IS NOT NULL
 check AlarmKind <> 'Fade out' OR AfterMinutes IS NOT NULL
+@many RepeatDays | MO, TU, WE, TH, FR, SA, SU
 
 table RadioContacts | A radio hobbyist's log: who or what you heard, on which frequency and mode, with signal reports and confirmation cards.
 @home C07
@@ -1542,7 +1545,7 @@ use SportsSeasons
 @label IsCurrent | This season now
 @date StartDate | Starts | 7 | Season starts
 @date PlayoffsStartDate | Starts | 3 | Playoffs start
-@date EndDate | Ends
+@date EndDate | Ends | 0 | Season ends
 +PlayoffsStartDate DATE
 +IsCurrent BOOLEAN! =false
 
@@ -1585,7 +1588,7 @@ use FollowedTeams | Teams you follow: how to watch, which games reach your calen
 @home C08
 @part SportsTeams
 @title SportsTeamID
-@basic SportsTeamID CalendarRule WatchOrganizationID AlertStart AlertFinal
+@basic SportsTeamID PersonID CalendarRule WatchOrganizationID AlertStart AlertFinal
 @list CalendarRule WatchOn AlertFinal
 @group How to watch: WatchOn RadioStationID BlackoutText CalendarID WatchSubscriptionID
 @group Alerts: AlertClose AlertEveryScore AlertMiles
@@ -1601,6 +1604,7 @@ use FollowedTeams | Teams you follow: how to watch, which games reach your calen
 @label AlertEveryScore | Tell me every score
 @label AlertFinal | Tell me the final
 @label AlertMiles | Tell me about games within, miles
+@label PersonID | Whose team
 @label SinceDate | Fan since
 @label SortOrder | Order on your page
 @label WatchSubscriptionID | Plan you keep for them
@@ -1613,9 +1617,13 @@ use FollowedTeams | Teams you follow: how to watch, which games reach your calen
 +AlertClose BOOLEAN! =false | A close game near the end.
 +AlertFinal BOOLEAN! =false | Says only "game over" while a spoiler shield is on.
 +AlertMiles INTEGER | Tell me about games within this many miles.
++PersonID -> People | Whose team it is. Empty = you. Two fans at home each get their own row, with their own alerts.
 +SinceDate DATE | A fan since.
 +SortOrder INTEGER | 1 shows first.
 +Notes TEXT
+-unique? SportsTeamID
++unique SportsTeamID where PersonID IS NULL
++unique? SportsTeamID, PersonID
 +AlertEveryScore BOOLEAN! =false | Best for low-scoring sports such as soccer and hockey.
 +BlackoutText TEXT | e.g. Home games are blocked on the league's service here; use the antenna or radio.
 +WatchSubscriptionID -> ServiceSubscriptions | Fill in when you pay for a service mostly to watch them. Its cost then joins what sports cost you this year.
@@ -2153,10 +2161,18 @@ table ActivitySignups | A season, class, camp or club that you or a child signed
 @date RefundByDate | CancelBy | 3 | Last day for a refund
 @date UniformReturnByDate | ReturnBy | 5 | Turn in the uniform
 @date StartDate | Starts | 3 | Starts
-@date EndDate | Ends
+@date EndDate | Ends | 0 | Activity ends
 @date PacketPickupByDate | Deadline | 2 | Pick up your race packet
 @date RefundDueDate | Expected | 0 | Refund should be here
-@money Fee | Spent | PaidDate
+@money Fee | Spent | PaidDate | PaidDate | not PaidByPersonID
+@money Fee | Owed | FeeDueDate | not PaidDate | Status = Signed up, Underway | not NextPaymentAmount | not PaidByPersonID
+@money Fee | Planned | FeeDueDate | not PaidDate | Status = Thinking about it, Waitlisted | not NextPaymentAmount | not PaidByPersonID
+@money Fee | Spent | PaidDate | PaidDate | PaidByPersonID.IsMe
+@money Fee | Owed | FeeDueDate | not PaidDate | Status = Signed up, Underway | not NextPaymentAmount | PaidByPersonID.IsMe
+@money Fee | Planned | FeeDueDate | not PaidDate | Status = Thinking about it, Waitlisted | not NextPaymentAmount | PaidByPersonID.IsMe
+@money Fee | Spent | PaidDate | PaidDate | PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
+@money Fee | Owed | FeeDueDate | not PaidDate | Status = Signed up, Underway | not NextPaymentAmount | PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
+@money Fee | Planned | FeeDueDate | not PaidDate | Status = Thinking about it, Waitlisted | not NextPaymentAmount | PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
 @money RefundAmount | Refunded | RefundDate
 @blur PickupRulesText
 @label TryoutAt | Tryout
@@ -2511,7 +2527,7 @@ table ServicePauses | A streaming service you are pausing, leaving or starting, 
 @label TaskID | Task
 @date ActOnDate | CancelBy | 3 | Change this service
 @date LastDayDate | Ends | 3 | Last day of service
-@date ReturnDate | Starts | 7 | Turn the service back on
+@date ReturnDate | FollowUp | 3 | Turn the service back on
 @label CameBackDate | Came back on
 OrganizationID -> Organizations! | The service.
 ServiceSubscriptionID -> ServiceSubscriptions | Its price, renewal date and cancel steps are there.
@@ -2755,10 +2771,12 @@ table StagePerformances | A time you performed: open mic, show, recital or play,
 @label CostAmount | What it cost you
 @label CalendarEventID | On your calendar
 @label ClipURL | Clip you posted
-@date PerformedAt | Happened
+@date PerformedAt | Appointment | 1 | On stage
+@done SpotStatus = Asked for it, Performed, Bumped, Didn't get on, I canceled, They canceled for PerformedAt
 @date PerformedDate | Happened
 @money CostAmount | Spent | PerformedAt
-@money PaidAmount | Earned | PaidDate
+@money PaidAmount | Earned | PaidDate | PaidDate
+@money PaidAmount | OwedToYou | PaidDate | not PaidDate | SpotStatus = Performed
 @label SpotStatus | Did it happen?
 @label GuestsBrought | Guests you brought
 @label IncomeSourceID | Side work it counts toward
@@ -2953,7 +2971,7 @@ table ProductionStops | Each city on a tour, with dates and when tickets go on s
 @label OnSaleAt | Tickets on sale
 @label TicketURL | Ticket link
 @label IsNearMe | Near you
-@date OnSaleAt | Starts | 1 | Tickets on sale
+@date OnSaleAt | Appointment | 1 | Tickets on sale
 @date FirstDate | Starts | 14 | Show comes to town
 @date LastDate | Ends | 7 | Last performance here
 TheaterProductionID -> TheaterProductions!
@@ -3250,7 +3268,8 @@ table TicketPackages | A season ticket or subscription, compared with buying onl
 @date BuyByDate | Deadline | 7 | Buy by
 @date ExchangeByDate | Deadline | 3 | Exchange tickets by
 @date NextPaymentDate | Due | 5 | Next season ticket payment
-@money TotalPrice | Spent | PaidDate
+@money TotalPrice | Spent | PaidDate | PaidDate
+@money TotalPrice | Price | BuyByDate | not PaidDate
 @money RefundAmount | Refunded | RefundDate
 @money NextPaymentAmount | Planned | NextPaymentDate
 Name TEXT! | e.g. 2026-27 five-show subscription.
@@ -3534,8 +3553,8 @@ table ProductionItems | Props, costumes, set pieces and gear a show needs, where
 @label TaskID | Task
 @date NeededByDate | Due | 5 | Needed by
 @date ReturnByDate | ReturnBy | 5 | Give it back
-@money Cost | Spent | GotDate
-@money BudgetAmount | Planned | NeededByDate
+@money Cost | Spent | GotDate | not BelongingID.PurchasePrice
+@money BudgetAmount | Planned | NeededByDate | not Cost
 TheaterProductionID -> TheaterProductions!
 ItemKind TEXT! [Prop, Costume, Set piece, Lighting, Sound, Makeup or wig, Food on stage, Script or music, Other] | Rented scripts and scores usually have to go back clean by a date.
 Name TEXT!

@@ -14,19 +14,54 @@
 #                                       price of the car is already on the car. Escrow is not either: it counts when the
 #                                       tax or insurance it saves for is paid.
 #   PropertyTaxPayments.AmountPaid      by you or from escrow. PropertyTaxes.TaxAmount is the same money as a yearly bill: Price.
-#   EstimatedTaxPayments.Amount         only what was paid. SuggestedAmount is the plan: Planned.
-#   TaxReturns.AmountPaid, PreparerFee  tax sent with the return, and the preparer.
+#   EstimatedTaxPayments.Amount         only what was paid. SuggestedAmount is the plan: Planned until paid.
+#   TaxReturns.AmountPaid, PreparerFee  tax sent with the return, and the preparer on PreparerPaidDate.
+#   TaxReturns.RefundOrAmountOwed       a refund on its way: OwedToYou from filing until it lands. Never Refunded, see below.
 #   TaxReturns.AmountOnPlan             tax put on a payment plan counts once, the day the plan starts, like a car bought
 #                                       with a loan. The plan is then an account with LoanDetails: its interest and fees
 #                                       cost, its principal doesn't.
 #   TaxNotices.AmountPaid               tax sent because of a letter, not with a return.
 # Nothing here is Refunded: tax withheld from pay never counted as Spent, so a tax refund must not lower spending. It is
-# not income either. A store refund is Refunded on its Returns row (Shopping), or a minus RecordCosts line.
+# not income either. A thing that went back to the store
+# stops counting on its own row (Belongings and Gifts, Status = Returned); only money back on something you kept is Refunded on
+# its Returns row. A cost row that comes back is a minus RecordCosts line.
+# Gifts.Cost counts on the day it is given, unless it became a belonging here, which counts it.
 #
-# These feed Earned: PayStubs.Net (IncomeSources.ExpectedAmount is only Planned), InvestmentPayouts.Amount once it arrived
-# (ExpectedAmount before; dividends, interest and capital gains only, since a return of capital is your own money),
+# These feed Earned: PayStubs.Net (IncomeSources.ExpectedAmount is a guess: Price), InvestmentPayouts.Amount once it arrived
+# (ExpectedAmount before is Price; dividends, interest and capital gains only, since a return of capital is your own money),
 # LoanPayments.InterestReceived. Selling shares or a car turns a thing into cash, so proceeds and
-# sale prices are Price; the gain is worked out from cost.
+# sale prices are Price; the gain is worked out from cost. Selling your own used things (ItemSales) is the same: Price. It is
+# Earned only when it belongs to side work, a hobby that earns, or something you made.
+#
+# WHOSE MONEY. A cost counts when nobody is named as the payer, when it was you, or when it was a person marked "Counts as our
+# money" (People.SharesMyMoney: a spouse with joint money, a child you pay for). Three lines say it on each amount:
+#   not PaidByPersonID / PaidByPersonID.IsMe / PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
+# What anyone else paid stays on the record, so the history is whole, and adds nothing to your totals or your debts.
+# A row about one person with no payer column (a haircut, a will, their belongings, dental work) is taken as paid by that person.
+# When you paid for a parent or a friend, it is a gift or a RecordCosts row on that record.
+#
+# SHARED COSTS. RecordCosts.Amount is what was paid. MyShareAmount is your part: when it is filled only that part is Spent.
+# OwedBackAmount is what others owe you until ReimbursedAt. Fully paid back with no part of your own: nothing is Spent. When a
+# friend paid, your part is Owed on RecordPeople until settled. Settlements is only the two of you getting even.
+#
+# WHEN AN AMOUNT STARTS AND STOPS
+#   - Not paid yet is not Spent. It is Owed when you have to pay it, Planned when you only mean to.
+#   - Planned is one real purchase or visit still ahead, and it ends when it is bought, canceled or dropped. Budgets, limits,
+#     goals, offers, quotes, claims and what-if numbers are Price: adding them up means nothing.
+#   - OwedToYou is money somebody agreed to send. What you hope for (a claim not answered, a rebate not sent in) is Price.
+#   - Work somebody advised (dental, a repair quote) is Price until you say yes: two offices may advise two fixes for one tooth.
+#   - A bill part paid is its LeftToPay. A fine is Owed once you choose to pay or a court says so, Planned while you may fight it.
+#   - Bounced, failed, canceled, waived and denied payments count nowhere. Rent counts only when it was received.
+#   - A deposit is not Spent. It is OwedToYou until it comes back; what they kept is Spent that day (DepositDeductions).
+#   - Paying with a gift card, airline credit or store credit is still a cost of the thing bought. Getting the credit was the
+#     refund, so both count and the total comes out right. Only cards still ready to spend count as value.
+#   - Things borrowed, rented or leased are not purchases: their price is only for the insurance list.
+#
+# OTHER CURRENCIES. Every amount with a @money line is in your own currency (Settings, currency). The foreign amount, its
+# currency and the rate sit beside it on the row, and it is converted once, on the day it was paid, and never again.
+# The amount the bank posted wins over any rate; the bank's foreign fee is its own cost. Never add two currencies together and never
+# show a total in a foreign one. Accounts.CurrencyCode is the one place a balance itself is foreign: net worth converts it with the
+# newest exchange rate in Facts (FactKey exchange-rate-cad, value = your currency for one of theirs), and says how old the rate is.
 #
 # These must NOT feed yearly cost, because the same money is counted somewhere else:
 #   RecurringTransactions, ExpectedPayments   the schedule and the bill (signed, so no @money line). When a bill is paid:
@@ -553,7 +588,9 @@ table MoneyDisputes | A charge, withdrawal or transfer you say is wrong: stolen 
 @date AnswerDueDate | Deadline | 0 | Bank must answer by
 @date DiscoveredDate | Happened
 @date ConfirmByDate | Deadline | 3 | Send it in writing by
-@money StillOwed | OwedToYou | DiscoveredDate
+@money StillOwed | OwedToYou | DiscoveredDate | not Status = Temporary credit, Lost | not PersonID
+@money StillOwed | OwedToYou | DiscoveredDate | not Status = Temporary credit, Lost | PersonID.IsMe
+@money StillOwed | OwedToYou | DiscoveredDate | not Status = Temporary credit, Lost | PersonID.SharesMyMoney | not PersonID.IsMe
 @money AmountLost | Price | DiscoveredDate
 @basic Name DisputeType AmountLost AccountID PaymentCardID DiscoveredDate ReportByDate Status
 @list AmountLost Status ReportByDate AnswerDueDate OrganizationID
@@ -567,6 +604,7 @@ table MoneyDisputes | A charge, withdrawal or transfer you say is wrong: stolen 
 @done ReportedDate for ReportByDate
 @done ConfirmedInWritingDate for ConfirmByDate
 @done ResolvedDate for AnswerDueDate
+@money AmountReturned | Price | ResolvedDate
 Name TEXT! | e.g. Gas station charge I didn't make.
 DisputeType TEXT! [Lost or stolen card, Card number used, Account drained, Tricked into sending money, Account opened in my name, Charged twice, Wrong amount, Never arrived, Canceled but still charged, Bank error, I don't recognize it, Forged or changed check, Cash machine gave the wrong amount, Other]
 AccountID -> Accounts
@@ -604,6 +642,7 @@ CheckID -> ChecksAndMoneyOrders | The check that was forged, changed or cashed b
 @label CheckID | The check
 MostYouOwe DECIMAL(10,2) | The most the law lets them hold you to, for how you paid and how fast you told them, e.g. 50.
 @label MostYouOwe | Most you can lose
+# Shopping on an order is counted from the bank, never from the order, so money back lowers nothing here.
 
 table MaturityTerms | The fixed-term part of a CD or bond: when it matures, what leaving early costs and the days you have to choose.
 @home D01
@@ -940,12 +979,12 @@ use Budgets | A spending plan, in the style that suits you. Changing style start
 +BasedOnFromDate DATE | The spending it was proposed from.
 +BasedOnUntilDate DATE | The last day of that spending.
 +LeftoverRule TEXT [Roll over, Move to savings, Start fresh] | At the end of each period.
-@money BaseMonthlyIncome | Planned
+@money BaseMonthlyIncome | Price
 use BudgetLines | One category, envelope or job for your dollars, with its amount each period.
 @home D02
 @part Budgets
 @title Name
-@money PlannedAmount | Planned
+@money PlannedAmount | Price
 @basic BudgetID Name CategoryID PlannedAmount LineType BudgetGroup RollsOver
 @list PlannedAmount BudgetGroup LineType RollsOver
 @group How it fills: FillStyle SavingsGoalID SuggestedAmount ExtraOrder ExtraPercent
@@ -1050,7 +1089,7 @@ use SavingsGoals | A pot of money with a name: emergency fund, a car, holidays, 
 @title Name
 @subtitle Status, TargetAmount
 @date TargetDate | Due | 14 | Savings goal date
-@money TargetAmount | Planned | TargetDate
+@money TargetAmount | Price | TargetDate
 @basic Name TargetAmount TargetDate AccountID StartingAmount SetAsideAmount SetAsideEvery
 @list TargetAmount TargetDate Status SetAsideAmount
 @group What it's for: GoalType GoalID ForPersonID RecurringTransactionID TargetMonths
@@ -1236,8 +1275,8 @@ use LoanDetails | What a debt costs and how it is paid, for a card, loan or mort
 @date RateResetDate | Starts | 60 | Rate changes
 @date MortgageInsuranceEndsDate | FollowUp | 30 | Ask to drop mortgage insurance
 @date PayoffQuoteUntilDate | Expires | 3 | Payoff quote ends
-@money BalanceOwedToYou | OwedToYou | StatementDate
-@money StatementBalance | Owed | StatementDate | AccountID.IsInNetWorth
+@money BalanceOwedToYou | OwedToYou | StatementDate | not PaidOffDate
+@money StatementBalance | Owed | StatementDate | AccountID.IsInNetWorth | not PaidOffDate
 @basic AccountID LoanType StatementBalance StatementDate PaymentAmount PaymentDueDay OtherPersonID
 @list StatementBalance PaymentAmount PayoffDate ServicerOrganizationID
 @group The loan: OriginalAmount StartDate TermMonths InterestType RateResetDate PayoffDate IsSecured BalanceOwedToYou FriendlyTerms DrawEndsDate RateBasedOn RateCapPercent
@@ -1311,9 +1350,15 @@ table LoanPayments | How one payment was divided: principal, interest, escrow an
 @title PaymentDate
 @date PaymentDate | Happened
 @money InterestReceived | Earned | PaymentDate
-@money MortgageInsuranceAmount | Spent | PaymentDate
-@money FeeAmount | Spent | PaymentDate
-@money InterestAmount | Spent | PaymentDate
+@money MortgageInsuranceAmount | Spent | PaymentDate | not PaidByPersonID
+@money MortgageInsuranceAmount | Spent | PaymentDate | PaidByPersonID.IsMe
+@money MortgageInsuranceAmount | Spent | PaymentDate | PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
+@money FeeAmount | Spent | PaymentDate | not PaidByPersonID
+@money FeeAmount | Spent | PaymentDate | PaidByPersonID.IsMe
+@money FeeAmount | Spent | PaymentDate | PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
+@money InterestAmount | Spent | PaymentDate | not PaidByPersonID
+@money InterestAmount | Spent | PaymentDate | PaidByPersonID.IsMe
+@money InterestAmount | Spent | PaymentDate | PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
 @blur Amount
 @basic LoanDetailID PaymentDate Amount PrincipalAmount InterestAmount ExtraPrincipal
 @list Amount PrincipalAmount InterestAmount BalanceAfter
@@ -1486,6 +1531,7 @@ table CreditCardDetails | The card's own terms: statement day, annual fee and re
 @part Accounts
 @title AccountID
 @date AnnualFeeDate | Renews | 30 | Annual fee
+@done AccountID.ClosedDate
 @date RewardsExpireDate | Expires | 30 | Rewards expire
 @money AnnualFee | Price | AnnualFeeDate
 @basic AccountID Network StatementCloseDay AnnualFee AnnualFeeDate RewardsType
@@ -1496,6 +1542,7 @@ table CreditCardDetails | The card's own terms: statement day, annual fee and re
 @label ForeignFeePercent | Fee abroad (percent)
 @label DowngradeTo | Card to switch to
 @label KeepDecision | Keep it?
+@money SecurityDeposit | OwedToYou | DepositReturnedDate | not DepositReturnedDate
 AccountID -> Accounts! unique
 Network TEXT [Visa, Mastercard, American Express, Discover, Store only]
 StatementCloseDay INTEGER | Card use is usually reported around this day. 31 = the last day.
@@ -1630,7 +1677,7 @@ use PayoffPlans | How you'll pay off debts: smallest first, highest rate first, 
 @also D02
 @title Name
 @subtitle StartDate, Method
-@date StartDate | Starts
+@date StartDate | Starts | 0 | Debt plan starts
 @basic Name Method ExtraPerMonth StartDate RollsPayments
 @list Method ExtraPerMonth StartDate IsActive
 @label RollsPayments | Roll payments to the next debt
@@ -1639,7 +1686,7 @@ use PayoffPlans | How you'll pay off debts: smallest first, highest rate first, 
 ~Method TEXT! =Smallest first [Smallest first, Highest rate first, Custom] | Smallest first gives quick wins. Highest rate first costs the least.
 +RollsPayments BOOLEAN! =true | When one is paid, its payment goes to the next.
 +Notes TEXT
-@money ExtraPerMonth | Planned | StartDate
+@money ExtraPerMonth | Price | StartDate
 ~ExtraPerMonth DECIMAL(12,2) | On top of every minimum payment.
 table PayoffPlanDebts | Which debts a plan covers, and in what order.
 @home D03
@@ -1669,7 +1716,7 @@ table PayoffPlanExtras | Extra money you expect to put toward debt once: a tax r
 @label AccountID | Goes to this debt
 @done PaidDate
 @date ExpectedDate | Expected | 7 | Extra money for your debt plan
-@money Amount | Planned | ExpectedDate
+@money Amount | Price | ExpectedDate
 PayoffPlanID -> PayoffPlans!
 Label TEXT! | e.g. Tax refund.
 Amount DECIMAL(12,2)!
@@ -1842,10 +1889,12 @@ table DebtCollections | A debt someone is collecting: whether it's really yours,
 @date TimeLimitDate | Ends | 0 | May be too old to sue on
 @date SettlementByDate | Due | 5 | Settlement payment
 @money AmountClaimed | Price | FirstContactDate
-@money AmountYouAgree | Owed | FirstContactDate | not WhoseDebt = Not mine
+@money AmountYouAgree | Owed | FirstContactDate | not WhoseDebt = Not mine | not MedicalBillID.LeftToPay | not PaidByPersonID
+@money AmountYouAgree | Owed | FirstContactDate | not WhoseDebt = Not mine | not MedicalBillID.LeftToPay | PaidByPersonID.IsMe
+@money AmountYouAgree | Owed | FirstContactDate | not WhoseDebt = Not mine | not MedicalBillID.LeftToPay | PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
 @basic CollectorOrganizationID OriginalCreditorText AmountClaimed WhoseDebt NoticeReceivedDate DisputeByDate Status
 @list AmountClaimed Status DisputeByDate WhoseDebt
-@group The debt: OriginalCreditorOrganizationID AccountID MedicalBillID PersonID FirstContactDate LastPaymentDate IsOnCreditReport FirstMissedDate ReferenceLastFour
+@group The debt: OriginalCreditorOrganizationID AccountID MedicalBillID PersonID PaidByPersonID FirstContactDate LastPaymentDate IsOnCreditReport FirstMissedDate ReferenceLastFour
 @group Your letters: ProofAskedDate ProofReceivedDate StopContactDate
 @group Too old to sue: StateKey TimeLimitYears LegalTimeLimitID TimeLimitDate
 @group If they sue: SuedDate AnswerSuitByDate SuitAnsweredDate LegalMatterID
@@ -1861,7 +1910,7 @@ table DebtCollections | A debt someone is collecting: whether it's really yours,
 @label TimeLimitYears | Time limit in years
 @label StateKey | State
 @label LegalTimeLimitID | State rule
-@done Status = Paid, Dropped
+@done Status = Paid, Settled, Dropped
 @done PaidOffDate
 @done ProofAskedDate for DisputeByDate
 @done SuitAnsweredDate for AnswerSuitByDate
@@ -1872,7 +1921,7 @@ AccountID -> Accounts | The old account, if you have it here.
 MedicalBillID -> MedicalBills
 PersonID -> People | Who they say owes it; empty means you.
 AmountClaimed DECIMAL(12,2) | Don't pay or promise anything until they prove it.
-AmountYouAgree DECIMAL(12,2) | What is truly yours and still unpaid. Make it zero once it's paid, or when the same medical bill is already in Seymour.
+AmountYouAgree DECIMAL(12,2) | What is truly yours and still unpaid. It stops counting once it's paid or settled, or while the same medical bill still shows an amount left.
 WhoseDebt TEXT! =Not sure [Mine, Not mine, Partly mine, Not sure] | Not sure is a fine answer. Ask for proof.
 FirstContactDate DATE
 NoticeReceivedDate DATE | The written notice with the amount and your rights.
@@ -1899,6 +1948,8 @@ FirstMissedDate DATE | The first payment you missed and never caught up. A colle
 @label FirstMissedDate | First missed payment
 ReferenceLastFour TEXT | Last four of the number on their letter. Never the full number.
 @label ReferenceLastFour | Their reference, last four
+PaidByPersonID -> People | Someone else has to pay it, e.g. Mom pays her own. It then stays out of what you owe.
+@label PaidByPersonID | Someone else pays it
 extend MedicalBills
 +ItemizedBillAskedDate DATE
 +CharityCareAppliedDate DATE | Nonprofit hospitals must have a policy; ask even if a bill is in collections.
@@ -2106,7 +2157,7 @@ table InvestmentPayouts | A dividend or interest payment, expected or received, 
 @also D09
 @title SecurityID, AccountID, PayoutType, PayDate
 @date PayDate | Expected | 0 | Payout should arrive
-@money ExpectedAmount | Planned | PayDate
+@money ExpectedAmount | Price | PayDate
 @money Amount | Earned | PayDate | PayoutType = Dividend, Interest, Capital gain
 @basic AccountID SecurityID PayoutType PayDate ExpectedAmount Amount IsReceived
 @list ExpectedAmount Amount IsReceived
@@ -2137,6 +2188,7 @@ table InvestmentPlans | Your rules, written in calm times, and the mix you chose
 @title Name
 @subtitle PersonID
 @date ReviewDate | Due | 7 | Review your plan
+@done IsActive = 0
 @basic Name PersonID PlanText DriftLimitPercent ReviewDate
 @list PersonID ReviewDate IsActive
 @label PlanText | Your rules
@@ -2595,10 +2647,10 @@ use Assets | A big thing you own that counts in net worth: home, land, vehicle, 
 use AssetValuations | What a home, vehicle, collectible or other thing was worth on a day, and who said so. The newest one counts.
 @home D07
 @also G01
-@title AssetID, CollectibleItemID, ValuationDate, Source
+@title AssetID, CollectibleItemID, BelongingID, VehicleID, ValuationDate, Source
 @date ValuationDate | Happened
 @blur Value
-@basic AssetID CollectibleItemID ValuationDate Value Source
+@basic AssetID BelongingID VehicleID CollectibleItemID ValuationDate Value Source
 @list Value AppraiserOrganizationID
 @label AssetID | What was valued
 @label CollectibleItemID | Collectible
@@ -2615,7 +2667,11 @@ use AssetValuations | What a home, vehicle, collectible or other thing was worth
 +CurrencyCode TEXT | Three letters, e.g. USD.
 @money Value | Price | ValuationDate
 @also C02 D06
-+check AssetID IS NOT NULL OR CollectibleItemID IS NOT NULL
++BelongingID -> Belongings | A ring, painting or piano you had looked at. The newest one becomes what it is worth now on its own page.
++VehicleID -> Vehicles | A price guide or dealer offer for a car, boat or bike. Use Investments and assets instead when it is listed there.
+@label BelongingID | A thing at home
+@label VehicleID | A vehicle
++check AssetID IS NOT NULL OR CollectibleItemID IS NOT NULL OR BelongingID IS NOT NULL OR VehicleID IS NOT NULL
 ~Value DECIMAL(14,2)! | The whole thing, not just your share.
 extend Homes
 ~AssetID -> Assets | Its value and loan, for an owned home.
@@ -2627,8 +2683,8 @@ use IncomeSources | Where money comes from: a job, side work, benefits, pension,
 @title Name
 @subtitle IncomeType
 @date EndDate | Ends | 14 | Income ends
-@date StartDate | Starts
-@money ExpectedAmount | Planned
+@date StartDate | Starts | 0 | Income starts
+@money ExpectedAmount | Price
 @basic Name IncomeType PersonID ExpectedAmount Frequency StartDate DepositAccountID
 @list IncomeType ExpectedAmount Frequency EndDate
 @group Who pays: PayerOrganizationID PersonOrganizationID AccountID RentalPropertyID EndDate CurrencyCode
@@ -2749,7 +2805,9 @@ use TaxReturns | One return for one year and place: status, key numbers, refund 
 @date FiledDate | Happened
 @date RefundExpectedDate | Expected | 0 | Tax refund should arrive
 @date PaidDate | Happened
-@money AmountPaid | Spent | PaidDate
+@money AmountPaid | Spent | PaidDate | not PersonID
+@money AmountPaid | Spent | PaidDate | PersonID.IsMe
+@money AmountPaid | Spent | PaidDate | PersonID.SharesMyMoney | not PersonID.IsMe
 @blur RefundOrAmountOwed AdjustedGrossIncome TaxableIncome TotalTax TotalPayments Notes
 @basic TaxYear Jurisdiction PlaceName FilingStatus Status DueDate FiledDate RefundOrAmountOwed
 @list Status RefundOrAmountOwed FiledDate PersonID
@@ -2777,6 +2835,9 @@ use TaxReturns | One return for one year and place: status, key numbers, refund 
 @done Status = Filed, Accepted for DueDate, ExtendedDueDate
 @done FiledDate for DueDate, ExtendedDueDate
 @done RefundReceivedDate for RefundExpectedDate
+@money RefundOrAmountOwed | OwedToYou | RefundExpectedDate | Status = Filed, Accepted | RefundMethod = Direct deposit, Paper check | not RefundReceivedDate | not PersonID
+@money RefundOrAmountOwed | OwedToYou | RefundExpectedDate | Status = Filed, Accepted | RefundMethod = Direct deposit, Paper check | not RefundReceivedDate | PersonID.IsMe
+@money RefundOrAmountOwed | OwedToYou | RefundExpectedDate | Status = Filed, Accepted | RefundMethod = Direct deposit, Paper check | not RefundReceivedDate | PersonID.SharesMyMoney | not PersonID.IsMe
 ~FilingStatus TEXT [Single, Married filing jointly, Married filing separately, Head of household, Qualifying surviving spouse]
 -FileURL
 -unique? PersonID, TaxYear, Jurisdiction, StateKey
@@ -2812,7 +2873,12 @@ use TaxReturns | One return for one year and place: status, key numbers, refund 
 +KeepUntilDate DATE | Filled from the official rule. Home and investment papers can need longer.
 +KeepReason TEXT | Why that long.
 +Notes TEXT
-@money PreparerFee | Spent | FiledDate
+@money PreparerFee | Spent | PreparerPaidDate | PreparerPaidDate | not PersonID
+@money PreparerFee | Planned | DueDate | not PreparerPaidDate | not PersonID
+@money PreparerFee | Spent | PreparerPaidDate | PreparerPaidDate | PersonID.IsMe
+@money PreparerFee | Planned | DueDate | not PreparerPaidDate | PersonID.IsMe
+@money PreparerFee | Spent | PreparerPaidDate | PreparerPaidDate | PersonID.SharesMyMoney | not PersonID.IsMe
+@money PreparerFee | Planned | DueDate | not PreparerPaidDate | PersonID.SharesMyMoney | not PersonID.IsMe
 ~RefundOrAmountOwed DECIMAL(12,2) | A refund is a plain number. What you owe is a minus number. As it says on the return.
 +AcceptedDate DATE | When they said it went through. Refund time counts from here.
 +RefundExpectedDate DATE | About 21 days after it's accepted; longer on paper or with some credits.
@@ -2826,9 +2892,13 @@ use TaxReturns | One return for one year and place: status, key numbers, refund 
 +AmountOnPlan DECIMAL(12,2) | The tax you put on the plan. It counts as spent once, on the day the plan starts, like something bought with a loan. After that only the plan's interest and fees are a new cost.
 @label AmountOnPlan | Tax put on the plan
 +PaymentPlanStartDate DATE
-@money AmountOnPlan | Spent | PaymentPlanStartDate
+@money AmountOnPlan | Spent | PaymentPlanStartDate | not PersonID
+@money AmountOnPlan | Spent | PaymentPlanStartDate | PersonID.IsMe
+@money AmountOnPlan | Spent | PaymentPlanStartDate | PersonID.SharesMyMoney | not PersonID.IsMe
 +PreparerFeeTransactionID -> Transactions | The payment to the preparer.
 @label PreparerFeeTransactionID | Preparer's payment
++PreparerPaidDate DATE | The day you paid the preparer, even before the return was filed.
+@label PreparerPaidDate | Preparer paid on
 table TaxCarryovers | Something a return leaves for a later year: a leftover loss, credit or gift, or the after-tax part of an IRA. Easy to lose when you change tax programs.
 @home D09
 @also D07 D05 B01
@@ -3040,8 +3110,12 @@ use EstimatedTaxPayments | Quarterly tax payments for income with nothing withhe
 @subtitle PersonID, PaidDate
 @date DueDate | Due | 14 | Estimated tax due
 @date PaidDate | Happened
-@money SuggestedAmount | Planned | DueDate
-@money Amount | Spent | PaidDate
+@money SuggestedAmount | Planned | DueDate | not PersonID
+@money SuggestedAmount | Planned | DueDate | PersonID.IsMe
+@money SuggestedAmount | Planned | DueDate | PersonID.SharesMyMoney | not PersonID.IsMe
+@money Amount | Spent | PaidDate | not PaidHow = From last refund, Payroll withholding | not PersonID
+@money Amount | Spent | PaidDate | not PaidHow = From last refund, Payroll withholding | PersonID.IsMe
+@money Amount | Spent | PaidDate | not PaidHow = From last refund, Payroll withholding | PersonID.SharesMyMoney | not PersonID.IsMe
 @basic TaxYear Quarter Jurisdiction DueDate SuggestedAmount Amount PaidDate
 @list DueDate SuggestedAmount Amount PaidDate
 @group Paying it: PaidHow ConfirmationNumber TransactionID AccountID
@@ -3207,7 +3281,9 @@ TaxNoticeTypeID -> TaxNoticeTypes | What this kind of letter means, from the off
 AmountPaid DECIMAL(12,2) | What you really paid on it: tax, penalty and interest together. Leave it empty when the payment is already on the return.
 @label AmountPaid | You paid
 PaidDate DATE
-@money AmountPaid | Spent | PaidDate
+@money AmountPaid | Spent | PaidDate | not PersonID
+@money AmountPaid | Spent | PaidDate | PersonID.IsMe
+@money AmountPaid | Spent | PaidDate | PersonID.SharesMyMoney | not PersonID.IsMe
 check AmountPaid IS NULL OR PaidDate IS NOT NULL
 table HomeOffices | A home office for one side business in one year.
 @home D09

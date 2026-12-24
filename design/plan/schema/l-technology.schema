@@ -226,7 +226,7 @@ use HardwareItems | Every device: phones, computers, printers, routers, sensors,
 @title Name
 @subtitle HardwareModelID, Status
 @date SupportEndsDate | SupportEnds | 180 | Updates end
-@date UnlockFromDate | Starts | 0 | Ask the carrier to unlock this phone
+@date UnlockFromDate | FollowUp | 0 | Ask the carrier to unlock this phone
 @done CarrierUnlocked = Yes, Not a phone for UnlockFromDate
 @blur IMEI SerialNumber AssetTag ReturnTrackingNumber LocationText
 @basic Name HardwareCategoryID HardwareModelID Status AssignedPersonID BelongingID StartedUsingDate
@@ -325,6 +325,7 @@ use SmartDevices | What a smart home device or wearable adds: battery, hub, app,
 @part HardwareItems
 @title HardwareItemID
 @date NextBatteryDate | Due | 7 | Change the battery
+@done HardwareItemID.Status = Lost, Stolen, Gone
 @date BatteryChangedDate | Happened
 @basic HardwareItemID DeviceType PowerSource BatteryType BatteryChangedDate HubItemID
 @list DeviceType BatteryPercent NextBatteryDate LastSeenAt
@@ -663,7 +664,7 @@ table HardwareBuilds | A computer you're planning or putting together: purpose, 
 @title Name
 @subtitle Status, TargetDate
 @date TargetDate | Due | 14 | Build finished
-@money Budget | Planned | TargetDate | not ProjectID
+@money Budget | Price | TargetDate | not ProjectID
 @basic Name Purpose Status Budget TargetDate
 @list Status Purpose Budget TargetDate
 @label HardwareItemID | Finished computer
@@ -1352,7 +1353,7 @@ use SoftwareLicenses | What you bought and for how many devices. Where the key i
 @date ExpirationDate | Expires | 30 | License ends
 @date UpdatesUntilDate | SupportEnds | 30 | Free updates end
 @date PurchaseDate | Happened
-@money Cost | Spent | PurchaseDate
+@money Cost | Spent | PurchaseDate | not ServiceSubscriptionID
 @money RefundAmount | Refunded | RefundedDate
 @date RefundByDate | ReturnBy | 2 | Last day for a refund
 @basic SoftwareProductID LicenseType PurchaseDate Cost Seats OnlineAccountID KeyKeptWhere
@@ -1505,8 +1506,9 @@ extend Outages
 +WorkaroundText TEXT | e.g. used the phone's hotspot.
 +CreditAsked DECIMAL(8,2)
 +CreditExpectedDate DATE
-@money CreditAsked | OwedToYou | CreditExpectedDate
-+CreditStatus TEXT [Not asked, Asked, Promised, Received, Refused] | Refused ends the reminder and stops counting it as owed to you.
+@money CreditAsked | OwedToYou | CreditExpectedDate | CreditStatus = Promised
+@money CreditAsked | Price | CreditExpectedDate | not CreditStatus = Promised
++CreditStatus TEXT [Not asked, Asked, Promised, Received, Refused] | It counts as owed to you once they promise it.
 
 use DataExports | Getting your data out of a big service: when you last did, where the file is, and when to do it again.
 @done Status = Saved for DownloadUntilDate
@@ -2141,6 +2143,7 @@ table NetworkEquipment | What a modem, router, switch or extender adds: care dat
 @part HardwareItems
 @title HardwareItemID, EquipmentRole
 @date NextCareDate | Due | 0 | Router care
+@done HardwareItemID.Status = Lost, Stolen, Gone
 @date LastRestartDate | Happened
 @basic HardwareItemID EquipmentRole NetworkID AdminAddress LightsText NextCareDate
 @list NetworkID WiFiGeneration NextCareDate LastRestartDate
@@ -2807,13 +2810,14 @@ SoftwareProductID -> SoftwareProducts
 OnlineAccountID -> OnlineAccounts
 FromTime TEXT | 24-hour, e.g. 21:00.
 UntilTime TEXT | 24-hour, e.g. 07:00. Earlier than From means the next morning.
-DaysText TEXT | Which days, with commas: Sun, Mon, Tue. Empty = every day.
+DaysText TEXT | Empty = every day.
 MinutesPerDay INTEGER
 Details TEXT
 IsOn BOOLEAN! =false | Off until you've really switched it on there.
 SetDate DATE
 ReviewDate DATE
 EndedDate DATE | Outgrown or replaced. It stops asking.
+@many DaysText | Mon, Tue, Wed, Thu, Fri, Sat, Sun
 
 table TripConnections | How you'll be online on a trip: roaming, a travel SIM, a pocket hotspot. Cost, dates and which phone.
 @done Status = Installed, Working, Finished, Refunded for InstallByDate

@@ -140,13 +140,6 @@
    "ParentOrganizationID": "org-city"
   },
   {
-   "Key": "e-org-court",
-   "Name": "Willoughby Municipal Court",
-   "OrganizationType": "Government agency",
-   "Phone": "440-555-0125",
-   "WebsiteURL": "https://willoughby.example.org/court"
-  },
-  {
    "Key": "e-org-water",
    "Name": "Chagrin Valley Water District",
    "OrganizationType": "Government agency",
@@ -351,7 +344,8 @@
    "Name": "Driver License Office, Willoughby Plaza",
    "EstablishmentType": "Government office",
    "Phone": "440-555-0132",
-   "HoursText": "Mon to Fri 8 to 5, Sat 8 to 12"
+   "HoursText": "Mon to Fri 8 to 5, Sat 8 to 12",
+   "OrganizationID": "g6-org-bmv"
   },
   {
    "Key": "e-est-pantry",
@@ -439,7 +433,7 @@
    "FirstName": "Walter",
    "LastName": "Jameson",
    "PersonKind": "Public figure",
-   "Description": "State representative. Former history professor."
+   "Description": "State representative. Taught Rowan history at Miskatonic before he ran. Plays professors on stage, and has for a very long time."
   },
   {
    "Key": "e-p-adams",
@@ -518,13 +512,6 @@
    "LastName": "Sykes",
    "PersonKind": "Public figure",
    "Description": "Ran for U.S. House District 22. Teaches mathematics."
-  },
-  {
-   "Key": "e-p-nan",
-   "FirstName": "Nan",
-   "LastName": "Adams",
-   "PersonKind": "Public figure",
-   "Description": "Won the council seat at large. Buyer for a store."
   },
   {
    "Key": "e-p-loomis",
@@ -766,7 +753,7 @@
   },
   {
    "Key": "e4-body-court",
-   "OrganizationID": "e-org-court",
+   "OrganizationID": "h-org-municourt",
    "BodyType": "Court",
    "JurisdictionLevel": "Local",
    "CountryKey": "country:US",
@@ -1901,7 +1888,7 @@
    "DriverPersonID": "p-rowan"
   },
   {
-   "Key": "e2-vote-5",
+   "Key": "e2-vote-5", "PollingPlaceEstablishmentID": "e-est-elections",
    "ElectionID": "e2-el-special",
    "Status": "Planning",
    "Method": "Early in person",
@@ -1913,7 +1900,7 @@
    "PersonDocumentID": "e6-doc-license"
   },
   {
-   "Key": "e2-vote-6",
+   "Key": "e2-vote-6", "PollingPlaceEstablishmentID": "e-est-elections",
    "ElectionID": "e2-el-special",
    "PersonID": "p-morgan",
    "Status": "Planning",
@@ -2151,13 +2138,13 @@
    "Key": "e2-cand-nan",
    "ElectionID": "e2-el-gen",
    "OfficeID": "e1-seat-atlarge",
-   "PersonID": "e-p-nan",
+   "PersonID": "x-p-nan",
    "BallotContestID": "e2-con-large",
    "BallotOrder": 1,
    "VotesReceived": 4806,
    "VotePercent": 52.24,
    "Outcome": "Won",
-   "OccupationText": "Store buyer"
+   "OccupationText": "Hiring manager"
   },
   {
    "Key": "e2-cand-loomis",
@@ -6585,7 +6572,8 @@
    "PaidDate": "today-5",
    "LetterNumber": 2,
    "FineByRules": 25,
-   "RuleQuotedText": "Rule 9. A second letter carries a fine."
+   "RuleQuotedText": "Rule 9. A second letter carries a fine.",
+   "LeftToPay": 25
   },
   {
    "Key": "e7-not-3",
@@ -6698,6 +6686,7 @@
   },
   {
    "Key": "e4-svc-records",
+   "TemplateID": "x-tpl-records",
    "Task": "Ask the city for records",
    "Level": "City",
    "GovernmentBodyID": "e4-body-city",
@@ -6707,6 +6696,7 @@
   },
   {
    "Key": "e4-svc-cfpb",
+   "TemplateID": "tp-tpl-complaint",
    "Task": "Complain about a bank, card or debt collector",
    "Level": "Federal",
    "GovernmentBodyID": "e4-body-cfpb",
@@ -6730,6 +6720,7 @@
   },
   {
    "Key": "e4-svc-school",
+   "TemplateID": "tp-tpl-official",
    "Task": "Change a school rule",
    "Level": "Special district",
    "GovernmentBodyID": "e4-body-schools",
@@ -6740,6 +6731,7 @@
   },
   {
    "Key": "e4-svc-ftc",
+   "TemplateID": "tp-tpl-complaint",
    "Task": "Complain about a store or a scam",
    "Level": "Federal",
    "PlaceKey": "country:US",
@@ -6769,6 +6761,7 @@
   },
   {
    "Key": "e4-svc-dot",
+   "TemplateID": "tp-tpl-travel",
    "Task": "Complain about an airline",
    "Level": "Federal",
    "PlaceKey": "country:US",
@@ -6795,6 +6788,7 @@
   },
   {
    "Key": "e4-svc-insure",
+   "TemplateID": "tp-tpl-lookagain",
    "Task": "Complain about an insurance company",
    "Level": "State",
    "PlaceKey": "state:US-OH",
@@ -6808,6 +6802,7 @@
   },
   {
    "Key": "e4-svc-ohag",
+   "TemplateID": "tp-tpl-complaint",
    "Task": "Complain about a business to the state",
    "Level": "State",
    "PlaceKey": "state:US-OH",
@@ -6847,6 +6842,7 @@
   },
   {
    "Key": "e4-svc-wage",
+   "TemplateID": "tp-tpl-payroll",
    "Task": "Complain about missing pay",
    "Level": "Federal",
    "PlaceKey": "country:US",
@@ -6873,6 +6869,7 @@
   },
   {
    "Key": "e4-svc-foia",
+   "TemplateID": "x-tpl-records",
    "Task": "Ask a federal agency for records",
    "Level": "Federal",
    "PlaceKey": "country:US",
@@ -7056,6 +7053,7 @@
   },
   {
    "Key": "e4-svc-decide-drugs",
+   "TemplateID": "tp-tpl-official",
    "Task": "Lower the price of a prescription",
    "Level": "Federal",
    "PlaceKey": "country:US",
@@ -7067,6 +7065,7 @@
   },
   {
    "Key": "e4-svc-decide-rent",
+   "TemplateID": "tp-tpl-official",
    "Task": "Change the rules on rent or deposits",
    "Level": "State",
    "PlaceKey": "state:US-OH",
@@ -7078,6 +7077,7 @@
   },
   {
    "Key": "e4-svc-decide-waterrate",
+   "TemplateID": "tp-tpl-official",
    "Task": "Change the water rate",
    "Level": "Special district",
    "GovernmentBodyID": "e4-body-water",
@@ -7090,6 +7090,7 @@
   },
   {
    "Key": "e4-svc-decide-propertytax",
+   "TemplateID": "tp-tpl-official",
    "Task": "Lower the property tax",
    "Level": "County",
    "GovernmentBodyID": "e4-body-auditor",
@@ -7102,6 +7103,7 @@
   },
   {
    "Key": "e4-svc-decide-cityrule",
+   "TemplateID": "tp-tpl-official",
    "Task": "Change a city rule",
    "Level": "City",
    "GovernmentBodyID": "e4-body-council",
@@ -7126,6 +7128,7 @@
   },
   {
    "Key": "e4-svc-decide-assoc",
+   "TemplateID": "tp-tpl-association",
    "Task": "Change an association rule",
    "Level": "Private association",
    "GovernmentBodyID": "e4-body-other",
@@ -7196,7 +7199,7 @@
    "OfficeType": "City or town hall",
    "GovernmentBodyID": "e4-body-city",
    "AppointmentRule": "Walk in",
-   "PaymentTypes": "Card with a fee, check, cash"
+   "PaymentTypes": "Cash, Check, Card with a fee"
   },
   {
    "Key": "e4-off-aud",
@@ -7213,7 +7216,7 @@
    "EstablishmentID": "e-est-bmv",
    "OfficeType": "Driver licensing",
    "AppointmentRule": "Either",
-   "PaymentTypes": "Card or cash, no checks",
+   "PaymentTypes": "Cash, Card",
    "LeastBusyText": "Tuesday mid-morning",
    "CheckInURL": "https://bmv.example.org/line"
   },
@@ -7691,6 +7694,7 @@
   },
   {
    "Key": "e6-doc-death",
+   "StorageLocationID": "k-stor-box",
    "Name": "Dad's death certificate",
    "DocumentType": "Death certificate",
    "PersonID": "p-william",
@@ -7786,14 +7790,15 @@
   },
   {
    "Key": "e7-per-dog",
-   "Name": "K-9 dog license",
+   "Name": "K-9 dog license for 2027",
    "PermitType": "Pet license",
    "Status": "Need to apply",
    "PetID": "pet-k9",
    "IssuerOrganizationID": "e-org-auditor",
    "GovernmentServiceID": "e4-svc-dogtag",
-   "ExpiresDate": "today+7",
-   "Fee": 20
+   "Fee": 20,
+   "PersonDocumentID": "g5-pd-license",
+   "Notes": "The county sells next year's tag from December 1 to January 31. After that the fee doubles."
   },
   {
    "Key": "e7-per-block",
@@ -7899,10 +7904,11 @@
    "SayText": "I dispute this debt. Please send me proof of it in writing.",
    "AskForText": "The amount, the first lender and proof that it is yours.",
    "AvoidText": "Do not give a bank account number. A small payment can restart the clock on an old debt.",
-   "TemplateID": "x-tpl-second"
+   "TemplateID": "tp-tpl-debt"
   },
   {
    "Key": "e5-r-deposit",
+   "TemplateID": "tp-tpl-depositback",
    "Name": "Get your deposit back",
    "Topic": "Housing",
    "PlaceKey": "state:US-OH",
@@ -7920,6 +7926,7 @@
   },
   {
    "Key": "e5-r-deposit-us",
+   "TemplateID": "tp-tpl-depositback",
    "Name": "Security deposits",
    "Topic": "Housing",
    "PlaceKey": "country:US",
@@ -7949,6 +7956,7 @@
   },
   {
    "Key": "e5-r-records",
+   "TemplateID": "tp-tpl-healthrecords",
    "Name": "See your medical records",
    "Topic": "Health care",
    "PlaceKey": "country:US",
@@ -8129,6 +8137,7 @@
   },
   {
    "Key": "e5-r-refund",
+   "TemplateID": "tp-tpl-complaint",
    "Name": "A store refuses a refund",
    "Topic": "Consumer",
    "PlaceKey": "country:US",
@@ -8143,6 +8152,7 @@
   },
   {
    "Key": "e5-r-cooling",
+   "TemplateID": "h-tpl-cancel",
    "Name": "Cancel a sale made at your door",
    "Topic": "Consumer",
    "PlaceKey": "country:US",
@@ -8157,6 +8167,7 @@
   },
   {
    "Key": "e5-r-credit",
+   "TemplateID": "tp-tpl-credit",
    "Name": "Fix a mistake on a credit report",
    "Topic": "Credit and debt",
    "PlaceKey": "country:US",
@@ -8187,6 +8198,7 @@
   },
   {
    "Key": "e5-r-flight",
+   "TemplateID": "tp-tpl-travel",
    "Name": "Your flight is canceled",
    "Topic": "Travel",
    "PlaceKey": "country:US",
@@ -8245,6 +8257,7 @@
   },
   {
    "Key": "e5-r-school-iep",
+   "TemplateID": "tp-tpl-evaluation",
    "Name": "Help at school for a disability",
    "Topic": "Education",
    "PlaceKey": "country:US",
@@ -8273,6 +8286,7 @@
   },
   {
    "Key": "e5-r-pay",
+   "TemplateID": "tp-tpl-payroll",
    "Name": "You were not paid what you earned",
    "Topic": "Work",
    "PlaceKey": "country:US",
@@ -8346,6 +8360,7 @@
   },
   {
    "Key": "e5-r-accommodate",
+   "TemplateID": "tp-tpl-accommodation",
    "Name": "Ask for a change that lets you do your job",
    "Topic": "Disability",
    "PlaceKey": "country:US",
@@ -8388,6 +8403,7 @@
   },
   {
    "Key": "e5-r-data",
+   "TemplateID": "tp-tpl-mydata",
    "Name": "See or delete what a company knows about you",
    "Topic": "Privacy",
    "PlaceKey": "country:US",
@@ -8431,6 +8447,7 @@
   },
   {
    "Key": "e5-r-benefit-appeal",
+   "TemplateID": "tp-tpl-hearing",
    "Name": "Appeal when a benefit is denied or cut",
    "Topic": "Benefits",
    "PlaceKey": "country:US",
@@ -9447,9 +9464,27 @@
    "CostDate": "today-8",
    "Amount": 25,
    "CostKind": "Fee",
-   "Description": "Part of the fine, paid under protest",
-   "PaidByPersonID": "p-agatha",
+   "Description": "Part of Mom's fine, paid under protest",
    "CoversField": "AmountPaid"
+  },
+  {
+   "Key": "e7-cost-campback",
+   "EntityType": "Permits",
+   "EntityKey": "e7-per-camp",
+   "CostDate": "today-5m",
+   "Amount": -24,
+   "CostKind": "Fee",
+   "Description": "Camping fee sent back, storm closed the river"
+  },
+  {
+   "Key": "e-cost-permit2",
+   "EntityType": "GovernmentCases",
+   "EntityKey": "e4-case-refund",
+   "CostDate": "today-75",
+   "Amount": 85,
+   "CostKind": "Fee",
+   "Description": "Shed permit charged a second time by mistake",
+   "TransactionID": "e-txn-permit2"
   }
  ],
  "Attachments": [
@@ -9938,6 +9973,7 @@
    "EstablishmentID": "e-est-ssa",
    "EntityType": "GovernmentCases",
    "EntityKey": "e4-case-w2",
+   "DateField": "AppointmentAt",
    "BringText": "Original W-2, photo ID",
    "LeaveByAt": "today+5 09:50"
   },
@@ -9964,7 +10000,8 @@
    "CoverTitle": "Phone call",
    "ForPersonID": "p-ash",
    "EntityType": "BenefitCases",
-   "EntityKey": "e6-case-snap"
+   "EntityKey": "e6-case-snap",
+   "DateField": "InterviewAt"
   },
   {
    "Key": "e-cal-council",
@@ -10021,7 +10058,8 @@
    "PaymentAsked": "Gift cards",
    "LooksLikeOrganizationID": "e-org-ssa",
    "AmountLost": 0,
-   "ReportedTo": "Social Security inspector general"
+   "ReportedTo": "Social Security inspector general",
+   "SignKinds": "Wants gift cards or crypto or a wire, Threatens arrest or losing something, Tells you to keep it secret"
   },
   {
    "Key": "e4-scam-2",
@@ -10040,6 +10078,7 @@
  "SentDocuments": [
   {
    "Key": "e6-sent-hearing",
+   "TemplateID": "tp-tpl-hearing",
    "Name": "Hearing request, Medicare Savings Program",
    "EntityType": "Appeals",
    "EntityKey": "e6-appeal-msp",
@@ -10048,6 +10087,7 @@
   },
   {
    "Key": "e6-sent-snap",
+   "TemplateID": "tp-pkt-benefits",
    "Name": "Ash's renewal packet",
    "EntityType": "BenefitCases",
    "EntityKey": "e6-case-snap",
@@ -14656,7 +14696,7 @@
  ],
  "TripDestinations": [
   {
-   "Key": "e7-dest-toronto",
+   "Key": "e7-dest-toronto", "TimeZone": "America/Toronto", "CurrencyCode": "CAD",
    "TripID": "l-trip-toronto",
    "Name": "Toronto",
    "PlaceKey": "state:CA-ON",
@@ -14755,6 +14795,7 @@
    "RemedyType": "Bag fee back",
    "PaidWithinText": "It should come by itself once your bag report is on file.",
    "Key": "e5-prt-bag-us",
+   "TemplateID": "tp-tpl-travel",
    "Name": "Bag 12 hours late inside the US",
    "RouteKind": "Inside the country",
    "DelayFromMinutes": 720
@@ -14771,6 +14812,7 @@
    "RemedyType": "Bag fee back",
    "PaidWithinText": "It should come by itself once your bag report is on file.",
    "Key": "e5-prt-bag-abroad",
+   "TemplateID": "tp-tpl-travel",
    "Name": "Bag 15 hours late, flight of 12 hours or less abroad",
    "RouteKind": "Between countries",
    "DelayFromMinutes": 900,
@@ -14788,6 +14830,7 @@
    "RemedyType": "Bag fee back",
    "PaidWithinText": "It should come by itself once your bag report is on file.",
    "Key": "e5-prt-bag-far",
+   "TemplateID": "tp-tpl-travel",
    "Name": "Bag 30 hours late, flight over 12 hours abroad",
    "RouteKind": "Between countries",
    "DelayFromMinutes": 1800
@@ -14801,6 +14844,7 @@
    "CheckedDate": "2026-12-24",
    "RightID": "e5-r-flight",
    "Key": "e5-prt-bag-cost",
+   "TemplateID": "tp-tpl-travel",
    "Name": "What a late, lost or damaged bag cost you, inside the US",
    "DisruptionType": "Late bag",
    "RouteKind": "Inside the country",

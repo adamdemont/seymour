@@ -123,7 +123,7 @@
    "Name": "Tell a landlord you are moving out",
    "TemplateType": "Letter",
    "Purpose": "Notice",
-   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Notice that I am moving out of {{HomeAddress}}\n\nDear {{RecipientName}}:\n\nThis letter is my written notice that I am ending my lease and moving out of {{HomeAddress}}. My last day in the home will be {{MoveOutDate}}.\n\n{{#LeaseEndDate}}My lease ends on {{LeaseEndDate}}{{#NoticeDays}} and asks for {{NoticeDays}} days of notice{{/NoticeDays}}. {{/LeaseEndDate}}I will pay rent through my last day and return all keys on or before it.\n\nI would like to walk through the home with you before I leave so that we can agree on its condition. Please tell me which of these times works for you: {{WalkThroughTimes}}.\n\nPlease send my security deposit of {{DepositAmount}}, with a written list of any deductions, to my new address:\n\n{{NewAddress}}\n\n{{#DepositRule}}{{DepositRule}}\n\n{{/DepositRule}}You can reach me at the phone number above. Thank you.\n\nSincerely,\n\n{{MyName}}",
+   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Notice that I am moving out of {{HomeAddress}}\n\nDear {{RecipientName}}:\n\nThis letter is my written notice that I am ending my lease and moving out of {{HomeAddress}}. My last day in the home will be {{MoveOutDate}}.\n\n{{#LeaseEndDate}}My lease ends on {{LeaseEndDate}}. {{/LeaseEndDate}}{{#NoticeDays}}The lease asks for {{NoticeDays}} days of notice. {{/NoticeDays}}I will pay rent through my last day and return all keys on or before it.\n\nI would like to walk through the home with you before I leave so that we can agree on its condition. Please tell me which of these times works for you: {{WalkThroughTimes}}.\n\nPlease send my security deposit of {{DepositAmount}}, with a written list of any deductions, to my new address:\n\n{{NewAddress}}\n\n{{#DepositRule}}{{DepositRule}}\n\n{{/DepositRule}}You can reach me at the phone number above. Thank you.\n\nSincerely,\n\n{{MyName}}",
    "ModuleCode": "G04",
    "AppliesToTable": "Leases",
    "Tone": "Neutral",
@@ -224,13 +224,14 @@
    "Name": "Emergency wallet card",
    "TemplateType": "Wallet card",
    "Purpose": "Emergency",
-   "Body": "**{{MyName}}**, born {{Birthdate}}\nCall first: {{ContactOne}}\nThen: {{ContactTwo}}\n{{#Allergies}}Allergies: {{Allergies}}\n{{/Allergies}}{{#Medicines}}Medicines: {{Medicines}}\n{{/Medicines}}Pets at home alone: {{Pets}}",
+   "Body": "**{{MyName}}**, born {{Birthdate}}\nCall, in this order:\n{{CallList}}\n{{#Allergies}}Allergies: {{Allergies}}\n{{/Allergies}}{{#Medicines}}Medicines: {{Medicines}}\n{{/Medicines}}Pets at home alone: {{Pets}}",
    "ModuleCode": "F05",
    "AppliesToTable": "People",
    "IsBuiltIn": true,
    "LibraryKey": "card-emergency",
    "Description": "For when nobody can unlock your phone.",
-   "PageSize": "Wallet card"
+   "PageSize": "Wallet card",
+   "AdviceText": "Make one for each person in the home, children and parents too."
   },
   {
    "Key": "x-tpl-sitter",
@@ -331,7 +332,8 @@
    "Purpose": "Handover",
    "CopiedFromTemplateID": "x-pkt-doctor",
    "Version": 3,
-   "LastUsedAt": "now-21d"
+   "LastUsedAt": "now-21d",
+   "AppliesToTable": "People"
   },
   {
    "Key": "x-tpl-meeting",
@@ -1902,8 +1904,8 @@
    "TemplateID": "x-tpl-wallet",
    "FieldName": "MyName",
    "SortOrder": 1,
-   "Label": "Your name",
-   "FillFrom": "Me",
+   "Label": "Name",
+   "FillFrom": "The record",
    "SourceTable": "People",
    "SourceField": "title",
    "IsRequired": true
@@ -1914,7 +1916,7 @@
    "FieldName": "Birthdate",
    "SortOrder": 2,
    "Label": "Birth date",
-   "FillFrom": "Me",
+   "FillFrom": "The record",
    "SourceTable": "People",
    "SourceField": "Birthdate",
    "FieldType": "Date",
@@ -1923,27 +1925,17 @@
   {
    "Key": "x-tpl-wallet-contactone",
    "TemplateID": "x-tpl-wallet",
-   "FieldName": "ContactOne",
+   "FieldName": "CallList",
    "SortOrder": 3,
-   "Label": "First person to call",
-   "FillFrom": "Me",
+   "Label": "Who to call, in order",
+   "FillFrom": "Rows about it",
    "SourceTable": "EmergencyContacts",
-   "SourceField": "title",
-   "FieldType": "Person",
-   "Question": "Who should they call first?",
-   "IsRequired": true
-  },
-  {
-   "Key": "x-tpl-wallet-contacttwo",
-   "TemplateID": "x-tpl-wallet",
-   "FieldName": "ContactTwo",
-   "SortOrder": 4,
-   "Label": "Second person",
-   "FillFrom": "Me",
-   "SourceTable": "EmergencyContacts",
-   "SourceField": "title",
-   "FieldType": "Person",
-   "Question": "Who should they call next?"
+   "FieldType": "List",
+   "Question": "Who should they call, and at what numbers?",
+   "IsRequired": true,
+   "MatchesRecord": "ForPersonID = ID",
+   "LineText": "- {ContactPersonID.title}: {ContactPersonID.phone}",
+   "HowMany": 3
   },
   {
    "Key": "x-tpl-wallet-allergies",
@@ -1951,12 +1943,14 @@
    "FieldName": "Allergies",
    "SortOrder": 5,
    "Label": "Allergies",
-   "FillFrom": "Me",
+   "FillFrom": "Rows about it",
    "SourceTable": "Allergies",
-   "SourceField": "Name",
    "FieldType": "List",
    "IsPrivate": true,
-   "WhenEmpty": "Leave it out"
+   "WhenEmpty": "Leave it out",
+   "MatchesRecord": "PersonID = ID",
+   "Filters": "{\"Status\": \"Active\", \"OnEmergencyCard\": 1}",
+   "LineText": "{Name}"
   },
   {
    "Key": "x-tpl-wallet-medicines",
@@ -1964,12 +1958,14 @@
    "FieldName": "Medicines",
    "SortOrder": 6,
    "Label": "Medicines",
-   "FillFrom": "Me",
+   "FillFrom": "Rows about it",
    "SourceTable": "PersonMedications",
-   "SourceField": "MedicationID.title",
    "FieldType": "List",
    "IsPrivate": true,
-   "WhenEmpty": "Leave it out"
+   "WhenEmpty": "Leave it out",
+   "MatchesRecord": "PersonID = ID",
+   "Filters": "{\"Status\": \"Active\"}",
+   "LineText": "{MedicationID.title} {Dosage}"
   },
   {
    "Key": "x-tpl-wallet-pets",
@@ -1977,11 +1973,13 @@
    "FieldName": "Pets",
    "SortOrder": 7,
    "Label": "Pets",
-   "FillFrom": "My home",
+   "FillFrom": "Rows about it",
    "SourceTable": "Pets",
-   "SourceField": "Name",
    "FieldType": "List",
-   "DefaultText": "none"
+   "DefaultText": "none",
+   "MatchesRecord": "HomeID = My home",
+   "Filters": "{\"Status\": \"With us\"}",
+   "LineText": "{Name}"
   },
   {
    "Key": "x-tpl-sitter-homename",
@@ -2583,6 +2581,7 @@
    "PartType": "File",
    "SortOrder": 2,
    "SourceTable": "PersonDocuments",
+   "MatchesRecord": "PersonID = Me",
    "DocumentType": "ID",
    "Filters": "{\"Category\": \"ID\", \"Status\": \"Active\"}",
    "HowMany": 1,
@@ -2600,7 +2599,8 @@
    "HowMany": 2,
    "MonthsBack": 2,
    "CoversPrivate": true,
-   "HelpText": "Download them from your payroll site."
+   "HelpText": "Download them from your payroll site.",
+   "MatchesRecord": "IncomeSourceID.PersonID = Me"
   },
   {
    "Key": "x-pkt-rent-4",
@@ -2609,6 +2609,7 @@
    "PartType": "List",
    "SortOrder": 4,
    "SourceTable": "PersonAddresses",
+   "MatchesRecord": "PersonID = Me",
    "ColumnsText": "AddressID,ValidFromDate,ValidUntilDate"
   },
   {
@@ -2618,6 +2619,7 @@
    "PartType": "List",
    "SortOrder": 5,
    "SourceTable": "PersonOrganizations",
+   "MatchesRecord": "PersonID = Me",
    "Filters": "{\"RoleKind\": \"Job\"}",
    "ColumnsText": "OrganizationID,JobTitle,StartDate,EndDate",
    "MonthsBack": 36
@@ -2628,11 +2630,13 @@
    "Label": "References",
    "PartType": "List",
    "SortOrder": 6,
-   "SourceTable": "RecordPeople",
-   "ColumnsText": "PersonID,RoleText",
+   "SourceTable": "WorkReferences",
+   "ColumnsText": "ReferencePersonID,Relationship",
    "HowMany": 3,
    "IsRequired": false,
-   "HelpText": "A past landlord counts most."
+   "HelpText": "A past landlord counts most. Only people who said yes are listed.",
+   "MatchesRecord": "PersonID = Me",
+   "Filters": "{\"IsActive\": 1, \"Status\": \"Agreed\"}"
   },
   {
    "Key": "x-pkt-rent-7",
@@ -2643,7 +2647,8 @@
    "SourceTable": "Pets",
    "ColumnsText": "Name,Species,Breed",
    "IsRequired": false,
-   "AppliesWhen": "{\"hasPets\": true}"
+   "AppliesWhen": "{\"hasPets\": true}",
+   "Filters": "{\"Status\": \"With us\"}"
   },
   {
    "Key": "x-pkt-tax-1",
@@ -2652,6 +2657,7 @@
    "PartType": "File",
    "SortOrder": 1,
    "SourceTable": "TaxDocuments",
+   "MatchesRecord": "PersonID = Me",
    "DocumentType": "Tax form",
    "Filters": "{\"TaxYear\": \"{year}\"}",
    "HelpText": "Forms come by January 31, some in February. Seymour marks the late ones."
@@ -2674,7 +2680,7 @@
    "PartType": "List",
    "SortOrder": 3,
    "SourceTable": "RecordCosts",
-   "Filters": "{\"IsTaxRelevant\": 1}",
+   "Filters": "{\"IsTaxRelevant\": 1, \"CostDate\": \"{year}\"}",
    "ColumnsText": "CostDate,CostKind,Description,Amount"
   },
   {
@@ -2706,11 +2712,12 @@
    "PartType": "Questions",
    "SortOrder": 6,
    "SourceTable": "Notes",
-   "Filters": "{\"NoteKind\": \"Question\", \"AnsweredAt\": null}",
+   "Filters": "{\"NoteKind\": \"Question\", \"AnsweredAt\": null, \"EntityType\": \"TaxReturns\"}",
    "IsRequired": false
   },
   {
    "Key": "x-pkt-loan-1",
+   "IncludesTemplateID": "tp-tpl-explain",
    "TemplateID": "x-pkt-loan",
    "Label": "Letter that explains anything unusual",
    "PartType": "Letter",
@@ -2725,6 +2732,7 @@
    "PartType": "File",
    "SortOrder": 2,
    "SourceTable": "PersonDocuments",
+   "MatchesRecord": "PersonID = Me",
    "DocumentType": "ID",
    "Filters": "{\"Category\": \"ID\", \"Status\": \"Active\"}",
    "HowMany": 1,
@@ -2741,7 +2749,8 @@
    "DocumentType": "Statement",
    "HowMany": 2,
    "MonthsBack": 2,
-   "CoversPrivate": true
+   "CoversPrivate": true,
+   "MatchesRecord": "IncomeSourceID.PersonID = Me"
   },
   {
    "Key": "x-pkt-loan-4",
@@ -2750,6 +2759,7 @@
    "PartType": "File",
    "SortOrder": 4,
    "SourceTable": "TaxDocuments",
+   "MatchesRecord": "PersonID = Me",
    "DocumentType": "Tax form",
    "Filters": "{\"DocumentType\": \"W-2\"}",
    "HowMany": 2,
@@ -2766,7 +2776,8 @@
    "HowMany": 2,
    "MonthsBack": 3,
    "CoversPrivate": true,
-   "HelpText": "Lenders want every page, even blank ones."
+   "HelpText": "Lenders want every page, even blank ones.",
+   "Filters": "{\"AccountType\": [\"Checking\", \"Savings\"], \"IsClosed\": 0, \"IsInNetWorth\": 1}"
   },
   {
    "Key": "x-pkt-loan-6",
@@ -2775,10 +2786,12 @@
    "PartType": "List",
    "SortOrder": 6,
    "SourceTable": "Accounts",
-   "ColumnsText": "Name,AccountType,LastFour"
+   "ColumnsText": "Name,AccountType,LastFour",
+   "Filters": "{\"IsClosed\": 0, \"IsInNetWorth\": 1}"
   },
   {
    "Key": "x-pkt-doctor-1",
+   "IncludesTemplateID": "x-tpl-wallet",
    "TemplateID": "x-pkt-doctor",
    "Label": "One-page summary",
    "PartType": "Page",
@@ -2792,6 +2805,7 @@
    "PartType": "List",
    "SortOrder": 2,
    "SourceTable": "PersonMedications",
+   "MatchesRecord": "PersonID = ID",
    "Filters": "{\"Status\": [\"Active\", \"As needed\"]}",
    "ColumnsText": "MedicationID,Dosage,Frequency,PrescribedByDoctorID"
   },
@@ -2802,6 +2816,7 @@
    "PartType": "List",
    "SortOrder": 3,
    "SourceTable": "Allergies",
+   "MatchesRecord": "PersonID = ID",
    "Filters": "{\"Status\": \"Active\"}",
    "ColumnsText": "Name,UsualReaction,Severity"
   },
@@ -2812,6 +2827,7 @@
    "PartType": "List",
    "SortOrder": 4,
    "SourceTable": "Vaccinations",
+   "MatchesRecord": "PersonID = ID",
    "ColumnsText": "VaccineName,DateGiven",
    "IsRequired": false
   },
@@ -2823,17 +2839,22 @@
    "SortOrder": 5,
    "DocumentType": "Lab result",
    "MonthsBack": 12,
-   "IsRequired": false
+   "IsRequired": false,
+   "SourceTable": "Attachments",
+   "MatchesRecord": "PersonID = ID",
+   "Filters": "{\"EntityType\": [\"People\", \"Appointments\", \"MedicalConditions\"]}"
   },
   {
    "Key": "x-pkt-doctor-6",
    "TemplateID": "x-pkt-doctor",
    "Label": "Insurance card, both sides",
-   "PartType": "File",
+   "PartType": "List",
    "SortOrder": 6,
-   "DocumentType": "Insurance card",
-   "HowMany": 1,
-   "CoversPrivate": false
+   "CoversPrivate": false,
+   "SourceTable": "InsuranceCards",
+   "MatchesRecord": "PersonID = ID",
+   "Filters": "{\"CardType\": \"Medical\"}",
+   "ColumnsText": "InsurancePolicyID,MemberLastFour,FrontAttachmentID,BackAttachmentID"
   },
   {
    "Key": "x-pkt-doctor-7",
@@ -2842,6 +2863,7 @@
    "PartType": "Questions",
    "SortOrder": 7,
    "SourceTable": "Notes",
+   "MatchesRecord": "EntityKey = ID",
    "Filters": "{\"NoteKind\": \"Question\", \"AnsweredAt\": null}"
   },
   {
@@ -2851,6 +2873,7 @@
    "PartType": "Timeline",
    "SortOrder": 1,
    "SourceTable": "MatterEvents",
+   "MatchesRecord": "LegalMatterID = ID",
    "ColumnsText": "HappenedDate,Headline"
   },
   {
@@ -2860,6 +2883,7 @@
    "PartType": "File",
    "SortOrder": 2,
    "SourceTable": "SentDocuments",
+   "MatchesRecord": "EntityKey = ID",
    "DocumentType": "Letter"
   },
   {
@@ -2869,7 +2893,10 @@
    "PartType": "File",
    "SortOrder": 3,
    "DocumentType": "Contract",
-   "HowMany": 1
+   "HowMany": 1,
+   "SourceTable": "Attachments",
+   "MatchesRecord": "EntityKey = EntityKey",
+   "HelpText": "The one saved on the record this matter is about."
   },
   {
    "Key": "x-pkt-lawyer-4",
@@ -2878,7 +2905,10 @@
    "PartType": "Photo set",
    "SortOrder": 4,
    "DocumentType": "Photo",
-   "IsRequired": false
+   "IsRequired": false,
+   "SourceTable": "EvidenceItems",
+   "MatchesRecord": "LegalMatterID = ID",
+   "Filters": "{\"EvidenceType\": \"Photo\"}"
   },
   {
    "Key": "x-pkt-lawyer-5",
@@ -2886,8 +2916,9 @@
    "Label": "Who is involved",
    "PartType": "List",
    "SortOrder": 5,
-   "SourceTable": "RecordPeople",
-   "ColumnsText": "PersonID,Role,RoleText"
+   "SourceTable": "LegalMatterPeople",
+   "MatchesRecord": "LegalMatterID = ID",
+   "ColumnsText": "PersonID,OrganizationID,Role"
   },
   {
    "Key": "x-pkt-lawyer-6",
@@ -2896,6 +2927,7 @@
    "PartType": "Questions",
    "SortOrder": 6,
    "SourceTable": "Notes",
+   "MatchesRecord": "EntityKey = ID",
    "Filters": "{\"NoteKind\": \"Question\", \"AnsweredAt\": null}"
   },
   {
@@ -2905,8 +2937,9 @@
    "PartType": "List",
    "SortOrder": 1,
    "SourceTable": "PersonMedications",
-   "Filters": "{\"PersonID\": \"p-agatha\", \"Status\": [\"Active\", \"As needed\"]}",
-   "ColumnsText": "MedicationID,Dosage,Frequency"
+   "Filters": "{\"Status\": [\"Active\", \"As needed\"]}",
+   "ColumnsText": "MedicationID,Dosage,Frequency",
+   "MatchesRecord": "PersonID = ID"
   },
   {
    "Key": "x-pkt-mom-2",
@@ -2916,7 +2949,9 @@
    "SortOrder": 2,
    "DocumentType": "Will or directive",
    "HowMany": 1,
-   "HelpText": "Signed copy is in the blue folder."
+   "HelpText": "Signed copy is in the blue folder.",
+   "SourceTable": "Attachments",
+   "MatchesRecord": "PersonID = ID"
   },
   {
    "Key": "x-pkt-mom-3",
@@ -2927,7 +2962,10 @@
    "DocumentType": "Medical",
    "HowMany": 1,
    "MonthsBack": 24,
-   "IsRequired": false
+   "IsRequired": false,
+   "SourceTable": "Attachments",
+   "MatchesRecord": "PersonID = ID",
+   "MatchWords": "glasses"
   },
   {
    "Key": "x-pkt-mom-4",
@@ -2935,7 +2973,7 @@
    "Label": "Thank-you or question letter",
    "PartType": "Letter",
    "SortOrder": 4,
-   "IncludesTemplateID": "x-tpl-second",
+   "IncludesTemplateID": "tp-tpl-thanks",
    "IsRequired": false
   }
  ],
@@ -2965,8 +3003,8 @@
    "Key": "x-p-nan",
    "FirstName": "Nan",
    "LastName": "Adams",
-   "PersonKind": "Private",
-   "Description": "Hiring manager at Cyberdyne Systems. Drove across the country once."
+   "PersonKind": "Public figure",
+   "Description": "Hiring manager at Cyberdyne Systems. Won the council seat at large. Drove across the country once."
   }
  ],
  "Contacts": [
@@ -3649,7 +3687,7 @@
    "EstimatedCost": 2100,
    "CurrencyCode": "USD",
    "BestPart": "The hedge maze, once we found the way out",
-   "WouldRepeat": "No",
+   "WouldRepeat": "Maybe",
    "LessonsLearned": "Ask what happened to the last caretaker."
   }
  ],
@@ -4207,6 +4245,19 @@
    "EventKind": "Service visit",
    "LocationText": "Basement",
    "DidHappen": "Yes"
+  },
+  {
+   "Key": "x-ev-surprise",
+   "CalendarID": "cal-me",
+   "Title": "Surprise party for Morgan",
+   "StartAt": "today+40 19:00",
+   "EndAt": "today+40 22:00",
+   "EventKind": "Social",
+   "EstablishmentID": "est-bronze",
+   "CoverTitle": "Staff meeting",
+   "LifeArea": "Fun",
+   "ForPersonID": "p-morgan",
+   "Notes": "For making charge nurse. Sam keeps the cake. Elliott knows. Newt does not, on purpose."
   }
  ],
  "TaskTemplates": [
@@ -4271,7 +4322,8 @@
    "QuestionText": "Do you have pets?",
    "WhyText": "Adds the vet, the carrier and the new tag to your steps.",
    "ReadFromTable": "Pets",
-   "SortOrder": 1
+   "SortOrder": 1,
+   "ReadFromFilters": "{\"Status\": [\"With us\", \"Fostering\"]}"
   },
   {
    "Key": "x-fq-haschildren",
@@ -4279,7 +4331,7 @@
    "QuestionText": "Are there children at home?",
    "WhyText": "Adds school records, forms and rides.",
    "ReadFromTable": "FamilyMembers",
-   "ReadFromFilters": "{\"IsChild\": 1}",
+   "ReadFromFilters": "{\"IsChild\": 1, \"IsActive\": 1}",
    "SortOrder": 2
   },
   {
@@ -4297,7 +4349,8 @@
    "QuestionText": "Do you have a car?",
    "WhyText": "Adds the license, title, plates and insurance.",
    "ReadFromTable": "Vehicles",
-   "SortOrder": 4
+   "SortOrder": 4,
+   "ReadFromFilters": "{\"Status\": \"Active\"}"
   },
   {
    "Key": "x-fq-isselfemployed",
@@ -4547,6 +4600,7 @@
    "ModuleCode": "D03",
    "EntityType": "SentDocuments",
    "EntityKey": "x-sent-dispute2",
+   "DateField": "ReplyDueDate",
    "CanWait": false,
    "WaitingFor": "An answer about the double charge",
    "WaitingSinceDate": "today-32",
@@ -5179,6 +5233,104 @@
    "RelationType": "Related",
    "RelationText": "Has a key to",
    "ReverseText": "Key is with"
+  },
+  {
+   "Key": "bm-rl-1",
+   "FromEntityType": "Sightings",
+   "FromEntityKey": "j-si-vomit",
+   "RelationType": "Led to",
+   "ToEntityType": "Projects",
+   "ToEntityKey": "j-prj-fair",
+   "Note": "Newt asked if it could think. It turned into the science fair."
+  },
+  {
+   "Key": "bm-rl-2",
+   "FromEntityType": "Works",
+   "FromEntityKey": "b-w-cosmos",
+   "RelationType": "Led to",
+   "ToEntityType": "SchoolApplications",
+   "ToEntityKey": "b-app-summer",
+   "Note": "He finished it in four nights and asked about the summer session."
+  },
+  {
+   "Key": "bm-rl-4",
+   "FromEntityType": "DishNotes",
+   "FromEntityKey": "i-dish-6",
+   "RelationType": "Led to",
+   "ToEntityType": "Recipes",
+   "ToEntityKey": "bm-re-tofu",
+   "Note": "Now it is a Tuesday supper."
+  },
+  {
+   "Key": "bm-rl-5",
+   "FromEntityType": "Trips",
+   "FromEntityKey": "i-trip-light",
+   "RelationType": "Led to",
+   "ToEntityType": "ActivityIdeas",
+   "ToEntityKey": "i-idea-stars",
+   "Note": "The guide said Saturn shows from the lake."
+  },
+  {
+   "Key": "bm-rl-6",
+   "FromEntityType": "Trips",
+   "FromEntityKey": "x-trip-overlook",
+   "RelationType": "Led to",
+   "ToEntityType": "Trips",
+   "ToEntityKey": "i-trip-overlook",
+   "Note": "Same hotel, better boots."
+  },
+  {
+   "Key": "bm-rl-7",
+   "FromEntityType": "Events",
+   "FromEntityKey": "c1-e-gremlins",
+   "RelationType": "Led to",
+   "ToEntityType": "Events",
+   "ToEntityKey": "c1-e-gremlins2",
+   "Note": "Loved the first one. Tickets to the next."
+  },
+  {
+   "Key": "bm-rl-8",
+   "FromEntityType": "KnowledgeCards",
+   "FromEntityKey": "b-kc-petrichor",
+   "RelationType": "From",
+   "ToEntityType": "WeatherDays",
+   "ToEntityKey": "i-wd-off14",
+   "Note": "It rained and Newt asked what the smell is called."
+  },
+  {
+   "Key": "bm-rl-9",
+   "FromEntityType": "PersonEvents",
+   "FromEntityKey": "c2-pe-5k",
+   "RelationType": "Led to",
+   "ToEntityType": "Goals",
+   "ToEntityKey": "f-go-5k",
+   "Note": "31:42 with two walk breaks. Next time, none."
+  },
+  {
+   "Key": "bm-rl-3",
+   "FromEntityType": "Works",
+   "FromEntityKey": "c2-w-tz-willoughby",
+   "RelationType": "Led to",
+   "ToEntityType": "WalkingTours",
+   "ToEntityKey": "i-tour-downtown",
+   "Note": "We went looking for the station."
+  },
+  {
+   "Key": "bm-rl-10",
+   "FromEntityType": "PersonEvents",
+   "FromEntityKey": "c2-pe-dracula",
+   "RelationType": "Led to",
+   "ToEntityType": "PersonWorks",
+   "ToEntityKey": "bm-pw-dracula",
+   "Note": "After the play, I wanted the book."
+  },
+  {
+   "Key": "bm-rl-11",
+   "FromEntityType": "Trips",
+   "FromEntityKey": "i-trip-whitby",
+   "RelationType": "Inspired by",
+   "ToEntityType": "Works",
+   "ToEntityKey": "bm-w-dracula"
   }
  ],
  "RecordPeople": [
@@ -5482,6 +5634,324 @@
    "EntityKey": "x-mod-boxes",
    "CategoryID": "x-cat-hobby",
    "IsPrimary": true
+  },
+  {
+   "Key": "bm-rt-01",
+   "EntityType": "Works",
+   "EntityKey": "b-w-cosmos",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-02",
+   "EntityType": "Works",
+   "EntityKey": "c1-w-outerwilds",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-03",
+   "EntityType": "Subjects",
+   "EntityKey": "b-subj-astro",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-04",
+   "EntityType": "Courses",
+   "EntityKey": "b-co-astro",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-05",
+   "EntityType": "SchoolApplications",
+   "EntityKey": "b-app-summer",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-06",
+   "EntityType": "ActivitySignups",
+   "EntityKey": "c2-as-camp",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-07",
+   "EntityType": "KnowledgeCards",
+   "EntityKey": "b-kc-titan",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-08",
+   "EntityType": "KnowledgeCards",
+   "EntityKey": "b-kc-europa",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-09",
+   "EntityType": "Belongings",
+   "EntityKey": "d2-bel-scope",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-10",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-telescope",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-11",
+   "EntityType": "LibraryLoans",
+   "EntityKey": "c1-ll-scope",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-12",
+   "EntityType": "SavingsGoals",
+   "EntityKey": "d1-goal-telescope",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-13",
+   "EntityType": "ActivityIdeas",
+   "EntityKey": "i-idea-stars",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-14",
+   "EntityType": "SkyEvents",
+   "EntityKey": "i-sky-quad",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-15",
+   "EntityType": "Outings",
+   "EntityKey": "j-out-idea",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-16",
+   "EntityType": "SavedPlaces",
+   "EntityKey": "j-place-dark",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-18",
+   "EntityType": "Posts",
+   "EntityKey": "k-post-jupiter",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-19",
+   "EntityType": "CalendarEvents",
+   "EntityKey": "k-ce-planetarium",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-20",
+   "EntityType": "Events",
+   "EntityKey": "c2-ev-orch",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-21",
+   "EntityType": "CustomRecords",
+   "EntityKey": "x-box-4",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-22",
+   "EntityType": "Projects",
+   "EntityKey": "k-proj-scope",
+   "InterestID": "b-int-space",
+   "AddedBy": "You"
+  },
+  {
+   "Key": "bm-rt-23",
+   "EntityType": "Decisions",
+   "EntityKey": "k-dec-scope",
+   "InterestID": "b-int-space",
+   "AddedBy": "You"
+  },
+  {
+   "Key": "bm-rt-24",
+   "EntityType": "GiftIdeas",
+   "EntityKey": "d2-idea-elliott",
+   "InterestID": "b-int-space",
+   "AddedBy": "You"
+  },
+  {
+   "Key": "bm-rt-25",
+   "EntityType": "BuyingGuides",
+   "EntityKey": "d2-bg-telescope",
+   "InterestID": "b-int-space",
+   "AddedBy": "You"
+  },
+  {
+   "Key": "bm-rt-26",
+   "EntityType": "Works",
+   "EntityKey": "c2-w-bake",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match",
+   "IsWrong": true
+  },
+  {
+   "Key": "bm-rt-27",
+   "EntityType": "SoftwareProducts",
+   "EntityKey": "k-sw-nebula",
+   "InterestID": "b-int-space",
+   "AddedBy": "Word match",
+   "IsWrong": true
+  },
+  {
+   "Key": "bm-rt-28",
+   "EntityType": "Projects",
+   "EntityKey": "j-prj-fair",
+   "InterestID": "x-int-newt",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-29",
+   "EntityType": "NatureExperiments",
+   "EntityKey": "j-ne-grow",
+   "InterestID": "x-int-newt",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-30",
+   "EntityType": "Species",
+   "EntityKey": "j-sp-physarum",
+   "InterestID": "x-int-newt",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-31",
+   "EntityType": "Sightings",
+   "EntityKey": "j-si-vomit",
+   "InterestID": "x-int-newt",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-32",
+   "EntityType": "Establishments",
+   "EntityKey": "j-est-dig",
+   "InterestID": "x-int-newt",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-33",
+   "EntityType": "Belongings",
+   "EntityKey": "j-bel-crinoid",
+   "InterestID": "x-int-newt",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-34",
+   "EntityType": "Gifts",
+   "EntityKey": "d2-gift-newt-kit",
+   "InterestID": "x-int-newt",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-35",
+   "EntityType": "Gifts",
+   "EntityKey": "d2-gift-dice",
+   "InterestID": "x-int-newt",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-36",
+   "EntityType": "SportsTeams",
+   "EntityKey": "c2-tm-slimes",
+   "InterestID": "x-int-newt",
+   "AddedBy": "Word match",
+   "IsWrong": true
+  },
+  {
+   "Key": "bm-rt-37",
+   "EntityType": "Works",
+   "EntityKey": "c1-w-hillhouse",
+   "InterestID": "c1-int-weird",
+   "AddedBy": "You"
+  },
+  {
+   "Key": "bm-rt-38",
+   "EntityType": "Works",
+   "EntityKey": "c1-w-picnic",
+   "InterestID": "c1-int-weird",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-39",
+   "EntityType": "Works",
+   "EntityKey": "c1-w-piranesi",
+   "InterestID": "c1-int-weird",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-40",
+   "EntityType": "Works",
+   "EntityKey": "c1-w-whogoes",
+   "InterestID": "c1-int-weird",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-41",
+   "EntityType": "Works",
+   "EntityKey": "c1-w-stalker",
+   "InterestID": "c1-int-weird",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-42",
+   "EntityType": "Works",
+   "EntityKey": "c1-w-isolation",
+   "InterestID": "c1-int-weird",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-43",
+   "EntityType": "Works",
+   "EntityKey": "c1-w-mystory",
+   "InterestID": "c1-int-weird",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-44",
+   "EntityType": "PeopleGroups",
+   "EntityKey": "c1-gr-books",
+   "InterestID": "c1-int-weird",
+   "AddedBy": "You"
+  },
+  {
+   "Key": "bm-rt-45",
+   "EntityType": "Events",
+   "EntityKey": "c2-ev-library",
+   "InterestID": "c1-int-weird",
+   "AddedBy": "Word match"
+  },
+  {
+   "Key": "bm-rt-17",
+   "EntityType": "Feeds",
+   "EntityKey": "k-feed-vera-video",
+   "InterestID": "b-int-space",
+   "AddedBy": "You"
   }
  ],
  "Lists": [
@@ -5782,7 +6252,8 @@
    "CostDate": "today-40",
    "Amount": 12,
    "CostKind": "Service",
-   "Description": "Car wash, cash"
+   "Description": "Car wash, cash",
+   "CategoryID": "d1-cat-car"
   },
   {
    "Key": "x-cost-christine",
@@ -5812,7 +6283,9 @@
    "Amount": 138.6,
    "CostKind": "Food",
    "Description": "Dinner for three, I paid",
-   "SplitMethod": "Evenly"
+   "SplitMethod": "Evenly",
+   "MyShareAmount": 46.2,
+   "OwedBackAmount": 26.2
   },
   {
    "Key": "x-cost-pump",
@@ -7166,13 +7639,14 @@
    "Amount": 400,
    "AmountLost": 0,
    "WhatHappened": "I shared details",
-   "ReportedTo": "Bank, reportfraud.ftc.gov",
+   "ReportedTo": "FTC, Bank",
    "LooksLikeText": "A big software company",
    "AnswersJSON": "{\"AskedForMoney\": \"Yes\", \"Hurry\": \"Yes\", \"KeepSecret\": \"Yes\", \"FoundThemMyself\": \"No\"}",
    "EntityType": "People",
    "EntityKey": "p-agatha",
    "SenderContact": "A 440 number, probably faked",
-   "ReportedDate": "today-18"
+   "ReportedDate": "today-18",
+   "SignKinds": "Wants gift cards or crypto or a wire, Tells you to keep it secret, Wants to control your computer"
   },
   {
    "Key": "x-scam-job",
@@ -7183,7 +7657,8 @@
    "Verdict": "Likely scam",
    "ContactFoundText": "Email only",
    "PaymentAsked": "Check",
-   "WhatHappened": "I did not answer"
+   "WhatHappened": "I did not answer",
+   "SignKinds": "Sends a check and wants some back, No address or phone"
   },
   {
    "Key": "x-scam-parking",
@@ -7663,7 +8138,7 @@
    "ColumnStart": 1,
    "RowStart": 1,
    "SourceKind": "Every date",
-   "DateKinds": "Due,Deadline,Appointment,FollowUp,Expires",
+   "DateKinds": "Expires, Due, FollowUp, Appointment, Deadline",
    "PeriodType": "This week",
    "Width": "Wide",
    "MaxItems": 8,
@@ -7733,7 +8208,7 @@
    "ColumnStart": 1,
    "RowStart": 6,
    "SourceKind": "Every date",
-   "DateKinds": "Happened,Birthday,Anniversary",
+   "DateKinds": "Happened, Birthday, Anniversary",
    "IsCollapsed": true,
    "SortOrder": 6
   },
@@ -7903,7 +8378,7 @@
    "ColumnStart": 1,
    "RowStart": 7,
    "SourceKind": "Every date",
-   "DateKinds": "Happened,Starts,Ends",
+   "DateKinds": "Starts, Ends, Happened",
    "Width": "Full",
    "GroupByPeriod": "Month",
    "SortOrder": 7
@@ -8025,7 +8500,7 @@
    "RowStart": 2,
    "SourceKind": "Every date",
    "PeriodType": "Next 14 days",
-   "DateKinds": "Due,Expires,Renews,CancelBy,Appointment,Birthday",
+   "DateKinds": "Expires, Due, Renews, CancelBy, Birthday, Appointment",
    "Width": "Medium",
    "SortOrder": 7
   },
@@ -8195,37 +8670,51 @@
   {
    "Key": "x-pf-1",
    "SeriesA": "SleepLog.HoursSlept",
-   "SeriesB": "MoodLog.Mood",
-   "LagDays": 1,
-   "SampleDays": 74,
-   "Strength": 0.41,
-   "Confidence": "Moderate",
-   "Summary": "After nights with more sleep, you tended to log a better mood the next day.",
-   "FromDate": "today-3m",
-   "UntilDate": "today-6",
-   "UserVerdict": "Makes sense",
-   "FoundAt": "now-6d"
+   "SeriesB": "SymptomLog.Severity",
+   "LagDays": 0,
+   "SampleDays": 42,
+   "Strength": 0.014,
+   "Confidence": "Weak",
+   "Summary": "Short nights and stomach aches don't move together. One thing to cross off the list.",
+   "FromDate": "today-45",
+   "UntilDate": "today-1",
+   "UserVerdict": "Not useful",
+   "FoundAt": "now-6d",
+   "FirstCountKindID": "k-ck-sleep",
+   "SecondCountKindID": "bm-ck-stomach",
+   "EventDays": 10
   },
   {
    "Key": "x-pf-2",
-   "SeriesA": "WeatherObservations.PressureInHg",
+   "SeriesA": "WeatherDays.PressureChangeInHg",
    "SeriesB": "SymptomLog.Severity",
-   "SampleDays": 22,
-   "Confidence": "Too early",
-   "Summary": "Only 22 paired days so far. Headaches and pressure need at least 30.",
-   "FoundAt": "now-6d"
+   "SampleDays": 45,
+   "Confidence": "Moderate",
+   "Summary": "Days when the air pressure at home fell and migraine days often happen together.",
+   "FoundAt": "now-6d",
+   "FirstCountKindID": "bm-ck-pressure",
+   "SecondCountKindID": "bm-ck-migraine",
+   "LagDays": 0,
+   "EventDays": 7,
+   "Strength": -0.583,
+   "UserVerdict": "Watching",
+   "FromDate": "today-45",
+   "UntilDate": "today-1"
   },
   {
    "Key": "x-pf-3",
-   "PersonID": "p-newt",
-   "SeriesA": "SleepLog.HoursSlept",
-   "SeriesB": "SymptomLog.Severity",
-   "LagDays": 1,
-   "SampleDays": 38,
-   "Confidence": "Weak",
-   "Strength": -0.24,
-   "Summary": "After short nights, Newt had a headache a little more often.",
-   "FoundAt": "now-4d"
+   "SeriesA": "Outings.OutingDate",
+   "SeriesB": "MoodLog.Mood",
+   "LagDays": 0,
+   "SampleDays": 44,
+   "Confidence": "Too early",
+   "Summary": "Only 2 days outside in 45. It takes at least 5 to compare them with your mood.",
+   "FoundAt": "now-4d",
+   "FirstCountKindID": "bm-ck-outside",
+   "SecondCountKindID": "bm-ck-mood",
+   "EventDays": 2,
+   "FromDate": "today-45",
+   "UntilDate": "today-1"
   }
  ],
  "Rules": [
@@ -8275,7 +8764,7 @@
    "OncePerField": "ReplacedByCardID",
    "LookFirst": "[{\"sum\": \"still\", \"table\": \"PaymentPlaces\", \"field\": \"ID\"}]",
    "IsBuiltIn": false,
-   "ModuleCodes": "D01,D02"
+   "ModuleCodes": "D01, D02"
   },
   {
    "Key": "x-rule-offer",
@@ -8289,7 +8778,7 @@
    "TriggerField": "Status",
    "TriggerValue": "Accepted",
    "IsBuiltIn": false,
-   "ModuleCodes": "A04,G02"
+   "ModuleCodes": "A04, G02"
   }
  ],
  "RuleActions": [
@@ -8739,6 +9228,15 @@
    "DefaultValue": "0",
    "Description": "Blurs amounts, names and health details until you tap them.",
    "Scope": "This device"
+  },
+  {
+   "Key": "d1-set-currency",
+   "SettingKey": "currency",
+   "SettingLabel": "Your own currency",
+   "SettingValue": "USD",
+   "DataType": "Text",
+   "DefaultValue": "USD",
+   "Description": "Every total is in this money. What a shop abroad charged is kept beside it, with the rate that day."
   }
  ],
  "GapQuestions": [
@@ -9387,6 +9885,15 @@
    "PersonID": "p-elliott",
    "Role": "Teen",
    "Status": "Declined"
+  },
+  {
+   "Key": "x-hm-dana",
+   "PersonID": "h-p-dana",
+   "Role": "Adult",
+   "Status": "Active",
+   "JoinedDate": "today-2m",
+   "KeyCheckedAt": "today-60 19:00",
+   "PublicKeyText": "sample-key-dana"
   }
  ],
  "SharedScopes": [
@@ -9410,6 +9917,31 @@
    "Access": "View",
    "FromDate": "today+3",
    "UntilDate": "today+4"
+  },
+  {
+   "Key": "x-ss-mom",
+   "HouseholdMemberID": "x-hm-dana",
+   "ModuleCode": "F05",
+   "OnlyAboutPersonID": "p-agatha",
+   "Access": "Add",
+   "WhyText": "Dana takes Mom's Tuesday visits"
+  },
+  {
+   "Key": "x-ss-k9",
+   "HouseholdMemberID": "x-hm-casey",
+   "ModuleCode": "G05",
+   "OnlyAboutPetID": "pet-k9",
+   "FromDate": "today+3",
+   "UntilDate": "today+4"
+  },
+  {
+   "Key": "x-ss-never",
+   "HouseholdMemberID": "x-hm-morgan",
+   "EntityType": "CalendarEvents",
+   "EntityKey": "x-ev-surprise",
+   "Access": "Never",
+   "UntilDate": "today+40",
+   "WhyText": "Surprise party"
   }
  ],
  "ShareLinks": [
@@ -9447,7 +9979,7 @@
    "ProviderType": "My own account",
    "KeyLastFour": "2001",
    "IsOn": false,
-   "AllowedModules": "A04,X",
+   "AllowedModules": "A04, X",
    "MonthlyLimit": 30
   }
  ],

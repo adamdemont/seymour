@@ -6847,7 +6847,8 @@
    "ModuleCode": "D06",
    "IsBuiltIn": true,
    "DateMeans": "Start date",
-   "Description": "What to tell each insurer. Goes with the life change \"Other\"."
+   "Description": "What to tell each insurer. Goes with the life change \"Other\".",
+   "ForChangeType": "New driver"
   },
   {
    "Key": "d2-tt-moving",
@@ -6856,7 +6857,8 @@
    "ModuleCode": "D06",
    "IsBuiltIn": true,
    "DateMeans": "Start date",
-   "Description": "What to tell each insurer. Goes with the life change \"Moving\"."
+   "Description": "What to tell each insurer. Goes with the life change \"Moving\".",
+   "ForChangeType": "Moving"
   },
   {
    "Key": "d2-tt-marriage",
@@ -6865,7 +6867,8 @@
    "ModuleCode": "D06",
    "IsBuiltIn": true,
    "DateMeans": "Start date",
-   "Description": "What to tell each insurer. Goes with the life change \"Marriage\"."
+   "Description": "What to tell each insurer. Goes with the life change \"Marriage\".",
+   "ForChangeType": "Marriage"
   },
   {
    "Key": "d2-tt-new-baby",
@@ -6874,7 +6877,8 @@
    "ModuleCode": "D06",
    "IsBuiltIn": true,
    "DateMeans": "Start date",
-   "Description": "What to tell each insurer. Goes with the life change \"New baby\"."
+   "Description": "What to tell each insurer. Goes with the life change \"New baby\".",
+   "ForChangeType": "New baby"
   },
   {
    "Key": "d2-tt-new-job",
@@ -6883,7 +6887,8 @@
    "ModuleCode": "D06",
    "IsBuiltIn": true,
    "DateMeans": "Start date",
-   "Description": "What to tell each insurer. Goes with the life change \"New job\"."
+   "Description": "What to tell each insurer. Goes with the life change \"New job\".",
+   "ForChangeType": "New job"
   },
   {
    "Key": "d2-tt-lost-a-job",
@@ -6892,7 +6897,8 @@
    "ModuleCode": "D06",
    "IsBuiltIn": true,
    "DateMeans": "Start date",
-   "Description": "What to tell each insurer. Goes with the life change \"Job loss\"."
+   "Description": "What to tell each insurer. Goes with the life change \"Job loss\".",
+   "ForChangeType": "Job loss"
   },
   {
    "Key": "d2-tt-divorce",
@@ -6901,7 +6907,8 @@
    "ModuleCode": "D06",
    "IsBuiltIn": true,
    "DateMeans": "Start date",
-   "Description": "What to tell each insurer. Goes with the life change \"Divorce\"."
+   "Description": "What to tell each insurer. Goes with the life change \"Divorce\".",
+   "ForChangeType": "Divorce"
   },
   {
    "Key": "d2-tt-retirement",
@@ -6910,7 +6917,8 @@
    "ModuleCode": "D06",
    "IsBuiltIn": true,
    "DateMeans": "Start date",
-   "Description": "What to tell each insurer. Goes with the life change \"Retirement\"."
+   "Description": "What to tell each insurer. Goes with the life change \"Retirement\".",
+   "ForChangeType": "Retirement"
   },
   {
    "Key": "d2-tt-new-pet",
@@ -6919,7 +6927,8 @@
    "ModuleCode": "D06",
    "IsBuiltIn": true,
    "DateMeans": "Start date",
-   "Description": "What to tell each insurer. Goes with the life change \"New pet\"."
+   "Description": "What to tell each insurer. Goes with the life change \"New pet\".",
+   "ForChangeType": "New pet"
   },
   {
    "Key": "d2-tt-photo-walk",
@@ -6947,7 +6956,7 @@
   {
    "Key": "d2-tt-new-driver-umbrella",
    "TaskTemplateID": "d2-tt-new-driver",
-   "Name": "Tell them there is a new driver, and check the car limits it needs",
+   "Name": "Tell the umbrella policy about the new driver, and check the car limits it needs",
    "DueOffsetDays": 7,
    "SortOrder": 2,
    "ModuleCode": "D06",
@@ -6967,7 +6976,7 @@
   {
    "Key": "d2-tt-moving-homeowners",
    "TaskTemplateID": "d2-tt-moving",
-   "Name": "Start a policy at the new home before closing",
+   "Name": "Start a home policy at the new place before closing",
    "Description": "End this one only after the sale",
    "DueOffsetDays": -14,
    "SortOrder": 1,
@@ -6978,7 +6987,7 @@
   {
    "Key": "d2-tt-moving-renters",
    "TaskTemplateID": "d2-tt-moving",
-   "Name": "Move the policy, and ask if boxes in the truck are covered",
+   "Name": "Move the renters policy, and ask if boxes in the truck are covered",
    "DueOffsetDays": -7,
    "SortOrder": 2,
    "ModuleCode": "D06",
@@ -6988,7 +6997,7 @@
   {
    "Key": "d2-tt-moving-auto",
    "TaskTemplateID": "d2-tt-moving",
-   "Name": "Ask how the new address changes the price, and get new cards",
+   "Name": "Ask the car insurer how the new address changes the price, and get new cards",
    "DueOffsetDays": 7,
    "SortOrder": 3,
    "ModuleCode": "D06",
@@ -6998,7 +7007,7 @@
   {
    "Key": "d2-tt-moving-pet",
    "TaskTemplateID": "d2-tt-moving",
-   "Name": "Tell them the new ZIP code, since it sets the price",
+   "Name": "Tell the pet insurer the new ZIP code, since it sets the price",
    "DueOffsetDays": 7,
    "SortOrder": 4,
    "ModuleCode": "D06",
@@ -7008,7 +7017,7 @@
   {
    "Key": "d2-tt-moving-umbrella",
    "TaskTemplateID": "d2-tt-moving",
-   "Name": "Give them the new home and car policy numbers",
+   "Name": "Give the umbrella policy the new home and car policy numbers",
    "DueOffsetDays": 14,
    "SortOrder": 5,
    "ModuleCode": "D06",
@@ -7028,7 +7037,7 @@
   {
    "Key": "d2-tt-moving-any",
    "TaskTemplateID": "d2-tt-moving",
-   "Name": "Give them the new address",
+   "Name": "Give every insurer the new address",
    "DueOffsetDays": 14,
    "SortOrder": 7,
    "ModuleCode": "D06",
@@ -7038,7 +7047,7 @@
   {
    "Key": "d2-tt-marriage-auto",
    "TaskTemplateID": "d2-tt-marriage",
-   "Name": "List the other driver, and ask for the married rate",
+   "Name": "List your spouse on the car policy, and ask for the married rate",
    "DueOffsetDays": 14,
    "SortOrder": 1,
    "ModuleCode": "D06",
@@ -7048,7 +7057,7 @@
   {
    "Key": "d2-tt-marriage-health",
    "TaskTemplateID": "d2-tt-marriage",
-   "Name": "Add a spouse, or compare both jobs",
+   "Name": "Add your spouse to the health plan, or compare both jobs",
    "DueOffsetDays": 30,
    "SortOrder": 2,
    "ModuleCode": "D06",
@@ -7058,7 +7067,7 @@
   {
    "Key": "d2-tt-marriage-dental",
    "TaskTemplateID": "d2-tt-marriage",
-   "Name": "Add a spouse",
+   "Name": "Add your spouse to the dental plan",
    "DueOffsetDays": 30,
    "SortOrder": 3,
    "ModuleCode": "D06",
@@ -7068,7 +7077,7 @@
   {
    "Key": "d2-tt-marriage-life",
    "TaskTemplateID": "d2-tt-marriage",
-   "Name": "Change the beneficiary and check the amount",
+   "Name": "Change who gets the life insurance, and check the amount",
    "DueOffsetDays": 30,
    "SortOrder": 4,
    "ModuleCode": "D06",
@@ -7078,7 +7087,7 @@
   {
    "Key": "d2-tt-marriage-homeowners",
    "TaskTemplateID": "d2-tt-marriage",
-   "Name": "Add the spouse, and list any ring by name",
+   "Name": "Add your spouse to the home policy, and list any ring by name",
    "DueOffsetDays": 30,
    "SortOrder": 5,
    "ModuleCode": "D06",
@@ -7088,7 +7097,7 @@
   {
    "Key": "d2-tt-marriage-umbrella",
    "TaskTemplateID": "d2-tt-marriage",
-   "Name": "Add the spouse",
+   "Name": "Add your spouse to the umbrella policy",
    "DueOffsetDays": 30,
    "SortOrder": 6,
    "ModuleCode": "D06",
@@ -7098,7 +7107,7 @@
   {
    "Key": "d2-tt-new-baby-short-term-disability",
    "TaskTemplateID": "d2-tt-new-baby",
-   "Name": "Ask what it pays during leave",
+   "Name": "Ask what short-term disability pays during leave",
    "DueOffsetDays": -60,
    "SortOrder": 1,
    "ModuleCode": "D06",
@@ -7108,7 +7117,7 @@
   {
    "Key": "d2-tt-new-baby-health",
    "TaskTemplateID": "d2-tt-new-baby",
-   "Name": "Add the baby",
+   "Name": "Make sure the baby is on the plan, back to the birth",
    "Description": "Cover goes back to the birth if you ask in time",
    "DueOffsetDays": 30,
    "SortOrder": 2,
@@ -7119,7 +7128,7 @@
   {
    "Key": "d2-tt-new-baby-dental",
    "TaskTemplateID": "d2-tt-new-baby",
-   "Name": "Ask when to add the baby",
+   "Name": "Ask the dental plan when to add the baby",
    "DueOffsetDays": 30,
    "SortOrder": 3,
    "ModuleCode": "D06",
@@ -7129,7 +7138,7 @@
   {
    "Key": "d2-tt-new-baby-life",
    "TaskTemplateID": "d2-tt-new-baby",
-   "Name": "Check the amount and the beneficiaries",
+   "Name": "Check the life insurance amount and who gets it",
    "Description": "A young child can't be paid directly",
    "DueOffsetDays": 60,
    "SortOrder": 4,
@@ -7140,7 +7149,7 @@
   {
    "Key": "d2-tt-new-job-auto",
    "TaskTemplateID": "d2-tt-new-job",
-   "Name": "Tell them the new commute",
+   "Name": "Tell the car insurer the new commute",
    "DueOffsetDays": 14,
    "SortOrder": 1,
    "ModuleCode": "D06",
@@ -7150,7 +7159,7 @@
   {
    "Key": "d2-tt-new-job-health",
    "TaskTemplateID": "d2-tt-new-job",
-   "Name": "Pick the new plan",
+   "Name": "Pick a health plan at the new job",
    "Description": "Overlap by a day so there is no gap",
    "DueOffsetDays": 30,
    "SortOrder": 2,
@@ -7161,7 +7170,7 @@
   {
    "Key": "d2-tt-new-job-dental",
    "TaskTemplateID": "d2-tt-new-job",
-   "Name": "Pick the new plan, and ask about waiting periods",
+   "Name": "Pick a dental plan, and ask about waiting periods",
    "DueOffsetDays": 30,
    "SortOrder": 3,
    "ModuleCode": "D06",
@@ -7171,8 +7180,8 @@
   {
    "Key": "d2-tt-new-job-short-term-disability",
    "TaskTemplateID": "d2-tt-new-job",
-   "Name": "This one ends with the old job",
-   "Description": "Sign up at the new one",
+   "Name": "Sign up for short-term disability at the new job",
+   "Description": "The old one ends with the old job",
    "DueOffsetDays": 30,
    "SortOrder": 4,
    "ModuleCode": "D06",
@@ -7182,7 +7191,7 @@
   {
    "Key": "d2-tt-new-job-life",
    "TaskTemplateID": "d2-tt-new-job",
-   "Name": "Ask for the new job's plan, and keep your own",
+   "Name": "Ask for the new job's life insurance, and keep your own",
    "DueOffsetDays": 60,
    "SortOrder": 5,
    "ModuleCode": "D06",
@@ -7192,7 +7201,7 @@
   {
    "Key": "d2-tt-lost-a-job-health",
    "TaskTemplateID": "d2-tt-lost-a-job",
-   "Name": "Ask for the last day of cover in writing",
+   "Name": "Ask for the last day of health cover in writing",
    "Description": "Compare COBRA with the Marketplace",
    "DueOffsetDays": 0,
    "SortOrder": 1,
@@ -7203,7 +7212,7 @@
   {
    "Key": "d2-tt-lost-a-job-short-term-disability",
    "TaskTemplateID": "d2-tt-lost-a-job",
-   "Name": "Ask if you can take it with you",
+   "Name": "Ask if you can take short-term disability with you",
    "DueOffsetDays": 0,
    "SortOrder": 2,
    "ModuleCode": "D06",
@@ -7213,7 +7222,7 @@
   {
    "Key": "d2-tt-lost-a-job-auto",
    "TaskTemplateID": "d2-tt-lost-a-job",
-   "Name": "No commute can lower the price",
+   "Name": "Tell the car insurer you no longer commute, since it can lower the price",
    "DueOffsetDays": 14,
    "SortOrder": 3,
    "ModuleCode": "D06",
@@ -7233,7 +7242,7 @@
   {
    "Key": "d2-tt-lost-a-job-dental",
    "TaskTemplateID": "d2-tt-lost-a-job",
-   "Name": "COBRA can keep dental alone",
+   "Name": "Ask about keeping dental alone through COBRA",
    "DueOffsetDays": 60,
    "SortOrder": 5,
    "ModuleCode": "D06",
@@ -7253,7 +7262,7 @@
   {
    "Key": "d2-tt-divorce-life",
    "TaskTemplateID": "d2-tt-divorce",
-   "Name": "Change the beneficiary, unless the court order says to keep it",
+   "Name": "Change who gets the life insurance, unless the court order says to keep it",
    "DueOffsetDays": 30,
    "SortOrder": 2,
    "ModuleCode": "D06",
@@ -7263,7 +7272,7 @@
   {
    "Key": "d2-tt-divorce-homeowners",
    "TaskTemplateID": "d2-tt-divorce",
-   "Name": "Fix the names on the policy",
+   "Name": "Fix the names on the home policy",
    "DueOffsetDays": 30,
    "SortOrder": 3,
    "ModuleCode": "D06",
@@ -7273,7 +7282,7 @@
   {
    "Key": "d2-tt-divorce-health",
    "TaskTemplateID": "d2-tt-divorce",
-   "Name": "Tell the plan within 60 days, so a former spouse can choose COBRA",
+   "Name": "Tell the health plan within 60 days, so a former spouse can choose COBRA",
    "DueOffsetDays": 60,
    "SortOrder": 4,
    "ModuleCode": "D06",
@@ -7283,7 +7292,7 @@
   {
    "Key": "d2-tt-divorce-any",
    "TaskTemplateID": "d2-tt-divorce",
-   "Name": "Check whose name and whose bank account is on it",
+   "Name": "Check whose name and whose bank account is on each policy",
    "DueOffsetDays": 30,
    "SortOrder": 5,
    "ModuleCode": "D06",
@@ -7293,7 +7302,7 @@
   {
    "Key": "d2-tt-retirement-health",
    "TaskTemplateID": "d2-tt-retirement",
-   "Name": "Ask for the last day",
+   "Name": "Ask when job health cover ends",
    "Description": "At 65 or older, sign up for Medicare Part B within 8 months of when work ends",
    "DueOffsetDays": 0,
    "SortOrder": 1,
@@ -7304,8 +7313,7 @@
   {
    "Key": "d2-tt-retirement-dental",
    "TaskTemplateID": "d2-tt-retirement",
-   "Name": "Medicare does not cover most dental care",
-   "Description": "Compare plans",
+   "Name": "Compare dental plans, since Medicare does not cover most dental care",
    "DueOffsetDays": 0,
    "SortOrder": 2,
    "ModuleCode": "D06",
@@ -7315,7 +7323,7 @@
   {
    "Key": "d2-tt-retirement-short-term-disability",
    "TaskTemplateID": "d2-tt-retirement",
-   "Name": "This one ends with the job",
+   "Name": "Short-term disability ends with the job",
    "DueOffsetDays": 0,
    "SortOrder": 3,
    "ModuleCode": "D06",
@@ -7325,7 +7333,7 @@
   {
    "Key": "d2-tt-retirement-auto",
    "TaskTemplateID": "d2-tt-retirement",
-   "Name": "Ask for the lower miles and age rates",
+   "Name": "Ask the car insurer for the lower miles and age rates",
    "DueOffsetDays": 14,
    "SortOrder": 4,
    "ModuleCode": "D06",
@@ -7345,7 +7353,7 @@
   {
    "Key": "d2-tt-new-pet-homeowners",
    "TaskTemplateID": "d2-tt-new-pet",
-   "Name": "Tell them about a dog",
+   "Name": "Tell the home insurer about a dog",
    "Description": "Some breeds change the liability cover",
    "DueOffsetDays": 14,
    "SortOrder": 1,
@@ -7356,7 +7364,7 @@
   {
    "Key": "d2-tt-new-pet-umbrella",
    "TaskTemplateID": "d2-tt-new-pet",
-   "Name": "Tell them about a dog",
+   "Name": "Tell the umbrella policy about a dog",
    "DueOffsetDays": 14,
    "SortOrder": 2,
    "ModuleCode": "D06",
@@ -7366,7 +7374,7 @@
   {
    "Key": "d2-tt-new-pet-pet",
    "TaskTemplateID": "d2-tt-new-pet",
-   "Name": "Compare before the first vet visit, since old conditions are left out",
+   "Name": "Compare pet insurance before the first vet visit, since old conditions are left out",
    "DueOffsetDays": 14,
    "SortOrder": 3,
    "ModuleCode": "D06",

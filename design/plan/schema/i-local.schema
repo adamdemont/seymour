@@ -26,7 +26,6 @@ extend Trips
 +MaxDriveHoursPerDay DECIMAL(4,1)
 +HoursBetweenStops DECIMAL(3,1) | How often you want to stop, e.g. 2.
 +PersonOrganizationID -> PersonOrganizations | The job, for a work trip you'll be paid back for.
-+WorkTimeOffID -> WorkTimeOff | The time off you asked for.
 +SavingsGoalID -> SavingsGoals | Where you're setting money aside for it.
 +EventID -> Events | The wedding, game or show the trip is for.
 +CopiedFromTripID -> Trips
@@ -290,7 +289,7 @@ CurrencyCode TEXT | Three letters, e.g. GBP.
 TippingText TEXT | e.g. About 10 percent if service isn't already on the bill.
 UsualTipPercent INTEGER | Zero when nobody expects one. Used in the trip budget.
 CashText TEXT | e.g. Cards work almost everywhere; carry coins for lockers.
-PlugTypesText TEXT | Letters, e.g. G.
+PlugTypesText TEXT | The letters used around the world for plug shapes.
 NeedsPlugAdapter BOOLEAN | Adds one to the packing list.
 Voltage INTEGER | The United States is 120. Check hair tools before you plug them in at 230.
 TapWater TEXT! =Not sure [Safe to drink, Boil it or buy bottled, Depends on the place, Not sure]
@@ -305,6 +304,7 @@ AdviceURL TEXT
 SourceName TEXT
 SourceURL TEXT
 CheckedDate DATE | Empty = not compared with a source yet, and the page says so.
+@many PlugTypesText | A, B, C, D, E, F, G, H, I, J, K, L, M, N
 
 use Airports | Airports, added the first time you use one.
 @home I01
@@ -334,12 +334,13 @@ use Airports | Airports, added the first time you use one.
 +LoungeNotes TEXT | Lounges you can use, where they are and which card gets you in.
 
 use Reservations | Anything booked or being considered: flights, stays, cars, trains, tours, tables and waitlists. Compare choices, then mark the one you book.
-@done TripID.Status = Canceled
+@done TripID.Status = Canceled for StartAt, EndAt, HoldUntilAt, BookingOpensAt
 @home I01
 @also I02 K02 D02 K06
 @title Name
 @subtitle ReservationType
-@date StartAt | Starts | 1 | Booking starts
+@date StartAt | Appointment | 1 | Booking starts
+@done Status = Considering for StartAt, EndAt
 @date EndAt | Ends | 0 | Booking ends
 @date CancellationDeadline | CancelBy | 3 | Last day to cancel free
 @date BalanceDueDate | Due | 7 | Balance due
@@ -352,7 +353,7 @@ use Reservations | Anything booked or being considered: flights, stays, cars, tr
 @done Status = Canceled for BalanceDueDate
 @done IsPaid for BalanceDueDate
 @done Status = Confirmed, Changed for HoldUntilAt
-@date BookingOpensAt | Starts | 1 | Booking opens
+@date BookingOpensAt | Due | 2 | Booking opens
 @done Status = Confirmed, Changed, Waitlisted, Canceled, Completed, No-show for BookingOpensAt
 @done BookedOnDate for BookingOpensAt
 @done RefundReceivedDate for RefundDueDate
@@ -497,7 +498,7 @@ table ReservationLegs | One part of a train, bus or ferry booking when you chang
 @part Reservations
 @title LegKind, ServiceNumber, FromText, ToText
 @subtitle DepartAt, Status
-@date DepartAt | Starts | 1 | Leaves
+@date DepartAt | Appointment | 1 | Leaves
 @done Status = Left, Arrived, Missed, Canceled
 @done ReservationID.Status = Considering, Canceled, Completed, No-show
 @basic ReservationID LegKind ServiceNumber FromText DepartAt ToText ArriveAt Status
@@ -689,7 +690,7 @@ use FlightSegments | Each leg of a flight, with terminals, gates and what really
 @also K02
 @part Reservations
 @title FlightNumber, DepartureAirportID, ArrivalAirportID
-@date DepartureAt | Starts | 1 | Flight leaves
+@date DepartureAt | Appointment | 1 | Flight leaves
 @date CheckInOpensAt | Due | 0 | Check-in opens
 @done Status = Departed, Arrived, Diverted, Missed, Canceled
 @date LastBagDropAt | Due | 0 | Last bag drop
@@ -984,7 +985,7 @@ table TravelDisruptions | A delay, cancellation, bumped seat or lost bag: what h
 @date CreditExpiresDate | Expires | 45 | Travel credit ends
 @money AmountOwed | Price | HappenedAt
 @money StillOwed | OwedToYou | HappenedAt
-@money AmountReceived | Refunded | ReceivedDate
+@money AmountReceived | Refunded | ReceivedDate | not ReservationID.RefundReceived
 @done Status = Paid, Refused, Closed for ClaimDeadlineDate, ReplyDueDate
 @done Status = Filed, Complaint made for ClaimDeadlineDate
 @done FiledDate for ClaimDeadlineDate
@@ -1027,7 +1028,7 @@ RemedyChosen TEXT [Refund, New flight, Voucher or credit, Cash, Hotel and meals,
 RuleText TEXT | The rule or promise you're relying on.
 RuleURL TEXT
 AmountOwed DECIMAL(10,2) | What you think they owe, before anything comes back.
-ExtraCosts DECIMAL(10,2) | Hotel, meals, clothes. Keep the receipts.
+ExtraCosts DECIMAL(10,2) | Hotel, meals, clothes: the total to claim. Log each one under costs, so it counts, and keep the receipts.
 ReportNumberText TEXT | The bag report or case reference they gave you.
 ClaimDeadlineDate DATE | Bag claims can be due within days. Check the rule.
 FiledDate DATE
@@ -1061,7 +1062,7 @@ use ItineraryItems | One stop or activity in a trip or day out, in order, with t
 @done Status = Done, Skipped
 @done ReservationID for BookByDate, BookingOpensAt
 @date BookByDate | Deadline | 7 | Book this stop
-@date BookingOpensAt | Starts | 1 | Booking opens
+@date BookingOpensAt | Due | 2 | Booking opens
 @basic TripID Name ItemType PlanDate StartAt EstablishmentID Status Notes
 @list PlanDate StartAt ItemType Status Cost
 @group Time: EndAt DurationMinutes TimeZone IsFixed SortOrder
@@ -1904,6 +1905,8 @@ IsSafeForMe TEXT [Yes, With changes, No, Not sure] | For the person who eats it.
 FoodID -> Foods | To log it in your food diary.
 Notes TEXT
 index EstablishmentID, Verdict
+@label RecipeID | My version at home
+RecipeID -> Recipes | The recipe you use to make it yourself, or the one you want to try.
 
 table ActivityIdeas | Things to do, saved for the right day: rainy, free, with kids, on a date, when you're tired. With when you last did it.
 @home I02
@@ -2112,7 +2115,7 @@ table ShareOffers | Something to lend, borrow, swap or help with, from you, a ne
 @done EndedDate
 @basic Direction ItemName OfferType Terms PersonID AvailableUntilDate
 @list Terms PersonID AvailableUntilDate IsActive
-@group Who has it: OrganizationID EstablishmentID PeopleGroupID BelongingID SourceURL
+@group Who has it: OrganizationID EstablishmentID PeopleGroupID BelongingID VehicleID SourceURL
 @group Terms: ConditionsText Price Quantity PromisedToPersonID
 @group Dates: ReadyDate LastUsedDate EndedDate IsActive
 @group Seeds and plants: SpeciesID PlantingID SeedID PropagationID CareNote
@@ -2130,6 +2133,8 @@ Direction TEXT! [I can offer, They can offer, I'm looking for]
 OfferType TEXT! =Thing [Thing, Skill or help, Ride, Time, Space, Plants or food, Other]
 ItemName TEXT! | e.g. Extension ladder, jump start, dog walking.
 BelongingID -> Belongings | Your own thing.
+VehicleID -> Vehicles | A trailer, truck, kayak or bike you lend. Check your insurance covers someone else using it.
+@label VehicleID | Or a vehicle
 PersonID -> People | The neighbor or friend.
 OrganizationID -> Organizations | A library or tool library.
 EstablishmentID -> Establishments | Where to pick it up.
@@ -2189,7 +2194,7 @@ use LocalServices | A plumber, sitter, mechanic, vet or other pro you trust: who
 +LicenseLookupURL TEXT
 +LicenseExpiresDate DATE | As the state's lookup page shows it.
 +InsuranceCheckedDate DATE | You saw proof of their insurance.
-+LanguagesText TEXT | Languages they speak, e.g. Spanish.
++LanguagesText TEXT | Languages they speak.
 @label LanguagesText | Languages spoken
 +BackgroundCheckedDate DATE | For sitters and caregivers.
 ~Name TEXT! | The person or the business.
@@ -2199,6 +2204,7 @@ use LocalServices | A plumber, sitter, mechanic, vet or other pro you trust: who
 ~LicenseCheckedDate DATE | When you saw it was active.
 ~OrganizationID -> Organizations | The company, when it has a page here with calls, bills and reviews.
 +BookAheadText TEXT | e.g. Two weeks in spring, same day for leaks.
+@many LanguagesText | English, Spanish, American Sign Language, Arabic, Cantonese, French, German, Haitian Creole, Hindi, Italian, Japanese, Korean, Mandarin, Polish, Portuguese, Russian, Tagalog, Ukrainian, Vietnamese
 
 table ServiceRecommendations | Who recommended a service, or warned you, and what they said.
 @home I03
@@ -2463,6 +2469,10 @@ Notes TEXT
 atmostone PetID, BelongingID
 ApproachText TEXT | e.g. Shy. Don't chase her, call us and stay in sight.
 HoldUntilDate DATE | For something you found: how long you'll keep it. Some places set a time by law.
+EstablishmentID -> Establishments | The place to call first.
+SavedPlaceID -> SavedPlaces | When it was at home, work or Mom's.
+@label EstablishmentID | Last seen at
+@label SavedPlaceID | Or a place of yours
 
 table LostFoundPosts | Each place you posted or called about it, and each sighting reported back.
 @done TakenDownDate
@@ -2905,6 +2915,8 @@ ArchiveOrganizationID -> Organizations | The archive or society you gave a copy 
 DonatedDate DATE
 @date RestrictUntilDate | Ends | 0 | May be shared now
 LanguageCode TEXT | The language they speak in, e.g. es.
+HistoricPlaceID -> HistoricPlaces | The house, shop or street it is about, so the recording shows on its page.
+@label HistoricPlaceID | About this place
 
 table ArchiveGifts | Papers, photos or an object offered to a museum, library or archive: what they answered, what you signed and what you kept a right to.
 @home I04
@@ -3263,7 +3275,7 @@ use WeatherForecasts | The latest forecast for each of your places, by hour and 
 @subtitle PeriodType
 @basic SavedPlaceID ForecastFor PeriodType HighF LowF PrecipitationChancePercent Conditions
 @list HighF LowF PrecipitationChancePercent WindSpeedMph
-@group Temperature and air: TemperatureF FeelsLikeF HumidityPercent DewPointF UVIndex AirQualityIndex MainPollutant
+@group Temperature and air: TemperatureF FeelsLikeF HumidityPercent DewPointF UVIndex AirQualityIndex MainPollutant PressureChangeInHg
 @group Rain, snow and storms: PrecipitationKind PrecipitationInches SnowInches IceInches ThunderChancePercent
 @group Wind and sky: WindSpeedMph WindGustMph WindDirectionDegrees CloudCoverPercent VisibilityMiles
 @group About this forecast: Provider IssuedAt PeriodName IsDaytime Details PlaceKey
@@ -3315,6 +3327,8 @@ use WeatherForecasts | The latest forecast for each of your places, by hour and 
 ~Details TEXT | The forecasters' own words.
 ~HighF DECIMAL(5,1) | For a day.
 +PrecipitationKind TEXT [Rain, Snow, Sleet, Freezing rain, Mix]
+@label PressureChangeInHg | Change in air pressure (inches)
++PressureChangeInHg DECIMAL(4,2) | Over that day, compared with the day before. A fall of 0.2 or more is one people with headaches or sore joints often notice.
 
 use WeatherAlerts | Official watches, warnings and advisories.
 @done Status = Replaced, Canceled, Ended
@@ -3327,7 +3341,7 @@ use WeatherAlerts | Official watches, warnings and advisories.
 @list AlertLevel OnsetAt ExpiresAt Status
 @group What it says: Headline Description Severity Urgency Certainty
 @group When: EffectiveAt OnsetAt EndsAt
-@group Updates: Status WhatChanged ReplacesAlertID SenderName ExternalID PlaceKey
+@group Updates: Status WhatChanged StormID ReplacesAlertID SenderName ExternalID PlaceKey
 @label Event | Alert
 @label AlertLevel | Level
 @label HazardType | Kind of weather
@@ -3339,6 +3353,7 @@ use WeatherAlerts | Official watches, warnings and advisories.
 @label SenderName | From
 @label Instructions | What to do
 @label ReplacesAlertID | Updates this alert
+@label StormID | Part of this storm
 @label ExternalID | Official number
 @label PlaceKey | County or state
 ~ExternalID TEXT unique? | The source's own ID, so it is never added twice.
@@ -3348,6 +3363,7 @@ use WeatherAlerts | Official watches, warnings and advisories.
 +OnsetAt DATETIME | When the weather itself starts.
 +EndsAt DATETIME | When it should be over; can be later than the alert.
 +ReplacesAlertID -> WeatherAlerts | The earlier version it updates.
++StormID -> Storms | The storm you follow that it belongs to. The watch, the warning and the storm then read as one thing, not three.
 +Status TEXT! =Active [Active, Replaced, Canceled, Ended] | Forecasters sometimes cancel one early.
 +WhatChanged TEXT | Compared with the version before.
 +index HazardType, ExpiresAt
@@ -3552,7 +3568,7 @@ table Storms | A named storm or hurricane you're following.
 @also G01 D06
 @title Name, SeasonYear
 @subtitle Status, ArrivalAt
-@date ArrivalAt | Starts | 1 | Storm could arrive
+@date ArrivalAt | Expected | 2 | Storm could arrive
 @done Status = Passed, Dismissed
 @basic Name SeasonYear StormType SavedPlaceID Status Notes
 @list StormType Status SavedPlaceID

@@ -314,7 +314,7 @@ table JobHolidays | A holiday or closed day at one job, for one year: off with p
 @part PersonOrganizations
 @title Name, HolidayDate
 @subtitle PersonOrganizationID, PayRule
-@date HolidayDate | Happened
+@date HolidayDate | Starts | 1 | Holiday at work
 @basic PersonOrganizationID Name HolidayDate PayRule
 @list HolidayDate PayRule WorkStatus
 @group If it isn't midnight to midnight: StartsDayBefore FromTime EndsDayAfter UntilTime
@@ -466,7 +466,8 @@ use Shifts | One shift on one day, from a pattern or typed in, with swaps and on
 @also F07 K02
 @title PersonOrganizationID, Role, StartAt
 @subtitle Status
-@date StartAt | Starts | 1 | Shift starts
+@date StartAt | Appointment | 1 | Shift starts
+@done Status = Offered for StartAt
 @done Status = Completed, Canceled, Called out, Called off by work, Sent home early, Missed
 @done Status = Scheduled for AnswerByDate
 @date AnswerByDate | Due | 1 | Answer about this shift
@@ -510,8 +511,10 @@ use TimeEntries | Your own record of hours worked: clocked or typed, breaks miss
 @title PersonOrganizationID, WorkDate
 @subtitle Status, EntryType
 @date WorkDate | Happened
-@money EarnedAmount | Earned | WorkDate
-@money TipsAmount | Earned | WorkDate
+@money EarnedAmount | Earned | PaidDate | PaidDate | not PayStubID | not InvoiceLineID
+@money EarnedAmount | OwedToYou | WorkDate | not PaidDate | not PayStubID | not InvoiceLineID
+@money TipsAmount | Earned | PaidDate | PaidDate | not PayStubID | not InvoiceLineID
+@money TipsAmount | OwedToYou | WorkDate | not PaidDate | not PayStubID | not InvoiceLineID
 @money PlatformFee | Spent | WorkDate
 @basic PersonOrganizationID WorkDate ClockInAt ClockOutAt HoursTyped BreakMinutes EarnedAmount TipsAmount WorkText
 @list EntryType HoursTyped EarnedAmount PaidDate
@@ -655,7 +658,7 @@ use WorkTimeOff | Time off planned, asked for or taken.
 @done Status = Requested, Approved for AskByDate
 @basic PersonOrganizationID TimeOffType StartDate EndDate Hours Status TimeOffTypeID Notes
 @list EndDate Hours Status
-@group Asking for it: AskByDate RequestedDate ApprovedByPersonID DenialReason
+@group Asking for it: TripID AskByDate RequestedDate ApprovedByPersonID DenialReason
 @group While you're out: DayPart CoveredByPersonID HandoverID CalendarEventID
 @group Protected leave: IsProtectedLeave IsIntermittent ForPersonID PaidHow PapersDueDate PapersSentDate InsuranceClaimID
 @label CalendarEventID | On your calendar
@@ -678,6 +681,7 @@ use WorkTimeOff | Time off planned, asked for or taken.
 @label PapersDueDate | Papers due
 @label PapersSentDate | Papers sent
 @label InsuranceClaimID | Paid through this claim
+@label TripID | For this trip
 -BalanceAfterHours
 ~TimeOffType TEXT! =Vacation [Vacation, Sick, Personal, Holiday, Comp time, Parental, Family or medical leave, Bereavement, Jury duty, Voting, Volunteer, Unpaid, Other]
 ~PersonOrganizationID -> PersonOrganizations!
@@ -700,6 +704,7 @@ use WorkTimeOff | Time off planned, asked for or taken.
 +PapersDueDate DATE | When they want the doctor's form or other proof. For family and medical leave it is often 15 days after they ask.
 +PapersSentDate DATE
 +InsuranceClaimID -> InsuranceClaims | The claim that pays while you're out, such as a work injury or a disability policy.
++TripID -> Trips | The trip it is for. Everyone who works asks for their own, and the trip shows who still has to.
 extend SavedRoutes
 @also A04
 +JobOfferID -> JobOffers | For a job you're still weighing.
@@ -814,12 +819,12 @@ use WorkBenefits | A benefit from a job, union or association: what it's worth, 
 @also A03 D06 D07 B02 F06 D04
 @title Name, PersonOrganizationID
 @subtitle Status, EnrollByDate
-@date EnrollOpensDate | Starts | 7 | Benefit sign-up opens
+@date EnrollOpensDate | FollowUp | 7 | Benefit sign-up opens
 @date EnrollByDate | Deadline | 14 | Enroll in benefits
 @date UseByDate | Expires | 60 | Use this benefit
 @date EligibleFromDate | Starts | 7 | Benefit opens to you
 @date EndDate | Ends | 30 | Coverage ends
-@money EmployeeCostPerYear | Planned
+@money EmployeeCostPerYear | Price
 @money EmployerValuePerYear | Saved
 @done Status = Waived, Not eligible
 @done Status = Used up for UseByDate
@@ -889,6 +894,7 @@ table WorkExpenses | Money or miles you spent for work: what you're owed, whethe
 @done SubmittedDate for SubmitByDate
 @done IsDenied for SubmitByDate
 @money StillOwed | OwedToYou | ExpenseDate
+@money Amount | Spent | ExpenseDate | IsDenied | IsPersonalMoney | not ExpenseType = Miles, Per diem
 @basic PersonOrganizationID ExpenseDate ExpenseType Description Amount Miles IsPersonalMoney SubmittedDate
 @list StillOwed ExpenseType SubmittedDate PaidBackDate
 @group Getting paid back: SubmitByDate ExpenseReportID StillOwed PaidBackAmount PaidBackDate IsDenied DenialReason
@@ -1779,13 +1785,14 @@ TargetPay DECIMAL(12,2)
 PayPeriod TEXT [Hourly, Yearly]
 HasDriversLicense BOOLEAN
 HasReliableTransport BOOLEAN
-ShiftsAccepted TEXT | Comma-separated, e.g. Days, Weekends.
+ShiftsAccepted TEXT | Pick every kind you would take.
 IsOver18 BOOLEAN
 RecordAnswerText TEXT | Your wording if a form asks about a criminal record.
 UpdatedByYouDate DATE
 check TravelPercent IS NULL OR TravelPercent BETWEEN 0 AND 100
 AvailableText TEXT | e.g. two weeks after an offer.
 NeedsSponsorshipLater TEXT [Yes, No, Not sure] | Most applications ask this second question: will you need a work visa now or later?
+@many ShiftsAccepted | Days, Evenings, Nights, Weekends, Holidays, On call, Rotating, Split shifts
 
 # ============================================================ résumés, letters, references, public pages
 use Resumes | One version of your résumé, portfolio or CV. It holds choices, not copies: fix a date in your history and every version updates.
@@ -2062,11 +2069,11 @@ table Favors | Help given, received, offered, asked for or promised between you 
 @also K07 A04 A02
 @title HelpType, PersonID, PersonText
 @subtitle HelpDate
-@date HelpDate | Happened
+@date HelpDate | Appointment | 1 | Help
 @date ThankByDate | Due | 0 | Say thank you
 @date TellByDate | FollowUp | 0 | Tell them how it turned out
 @done Status = Let go
-@done Status = Done for DueDate
+@done Status = Done for DueDate, HelpDate
 @done ThankedDate for ThankByDate
 @done ToldOutcomeDate for TellByDate
 @basic Direction PersonID PersonText HelpType WhatText HelpDate Status DueDate
@@ -2127,14 +2134,14 @@ PersonText TEXT | A name, when they aren't in your contacts.
 DueDate DATE
 Hours DECIMAL(6,2)
 Miles DECIMAL(7,1)
-Cost DECIMAL(10,2)
+Cost DECIMAL(10,2) | What it cost you: gas, a gift card, lunch. Money you lent is its own loan, under debts.
 CalendarEventID -> CalendarEvents
 MealNotes TEXT | Allergies, dish to return, drop-off time.
 Quantity INTEGER | How many cuttings, plants or packets.
 GotInReturnText TEXT
 WarningGiven BOOLEAN! =false | You passed on the plant's pet and child warnings.
 @date DueDate | Due | 1 | Help you promised
-@money Cost | Spent | HelpDate
+@money Cost | Spent | HelpDate | Status = Done
 @also D05 I03 G02 J04
 @blur WhatText PersonText
 OrganizationID -> Organizations
@@ -2341,8 +2348,8 @@ use JobSearches | A saved search: titles, pay floor, distance, schedule. Runs wh
 ~CurrencyCode TEXT | Three letters, e.g. USD.
 ~PersonID -> People | Empty = you.
 ~WorkArrangement TEXT [On-site, Hybrid, Remote, Any]
-~EmploymentType TEXT | One or more, comma-separated: Full-time, Part-time, Contract, Temporary, Internship, Apprenticeship.
-~HiringPaths TEXT | Federal jobs: comma-separated, e.g. Public, Federal employees, Students, People with disabilities.
+~EmploymentType TEXT | Pick one or more. Empty = any.
+~HiringPaths TEXT | Federal jobs only: every group you are in, as the federal job site lists them.
 ~CheckFrequency TEXT! =Daily [Daily, Weekly, Only when I ask]
 +SalaryPeriod TEXT! =Yearly [Hourly, Yearly]
 +HideWithoutPay BOOLEAN! =false
@@ -2358,6 +2365,8 @@ use JobSearches | A saved search: titles, pay floor, distance, schedule. Runs wh
 +ExcludeEmployers TEXT | Comma-separated, as postings write them. Your employer now is a good one to add.
 +HideAgencies BOOLEAN! =false
 ~Keywords TEXT | e.g. librarian, archivist, records.
+@many EmploymentType | Full-time, Part-time, Contract, Temporary, Per diem, Seasonal, Internship, Apprenticeship, Freelance
+@many HiringPaths | Public, Federal employees, Internal to an agency, Students, Recent graduates, People with disabilities, Family of overseas employees, Native Americans, Peace Corps and AmeriCorps, Senior executives, Special authorities
 table JobSearchSources | Which places a saved search looks. None listed = every source that is on.
 @home A04
 @part JobSearches
@@ -2596,7 +2605,7 @@ table LayoffNotices | A public mass-layoff (WARN) notice: who, where, how many a
 @also A01 E04 K01
 @title EmployerText, NoticeDate
 @subtitle EffectiveDate, OrganizationID
-@date EffectiveDate | Happened
+@date EffectiveDate | Ends | 14 | Jobs end
 @basic EmployerText StateKey NoticeDate EffectiveDate WorkersAffected LayoffType
 @list EffectiveDate WorkersAffected LayoffType PlaceKey
 @label OrganizationID | Company
@@ -3193,7 +3202,10 @@ MyCost DECIMAL(10,2) | Most employers pay for these. Ask to be paid back.
 Notes TEXT
 SortOrder INTEGER
 check JobOfferID IS NOT NULL OR JobApplicationID IS NOT NULL
-@money MyCost | Spent | DoneDate
+@money MyCost | Spent | DoneDate | DoneDate
+@money MyCost | Planned | DueDate | not DoneDate
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
+@label TransactionID | Bank payment
 table WorkSearchActivities | What you did to find work, week by week, in the form unemployment offices ask for. Applications and interviews fill in by themselves.
 @home A04
 @also E06

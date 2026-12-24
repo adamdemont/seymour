@@ -445,7 +445,7 @@ table WorkRuns | One time through a work: a read or reread, a viewing, a listen,
 @subtitle Status, SeenIn
 @date FinishedDate | Happened
 @blur Thoughts
-@money TicketCost | Spent | FinishedDate
+@money TicketCost | Spent | FinishedDate | not EventID
 @basic WorkID FinishedDate Rating Thoughts Format SeenIn EstablishmentID
 @list Rating Format SeenIn EstablishmentID
 @group When and who: Status StartedDate PersonID PeopleGroupID IsReadAloud StopText CompletionLevel DifficultyText IsRepeat FavoriteCharacterID
@@ -510,6 +510,8 @@ check EventID IS NULL OR TicketCost IS NULL
 check FinishedDate IS NULL OR StartedDate IS NULL OR substr(FinishedDate, 1, min(length(FinishedDate), length(StartedDate))) >= substr(StartedDate, 1, min(length(FinishedDate), length(StartedDate)))
 unique? ImportID, SourceRowText
 index WorkID, FinishedDate
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
+@label TransactionID | Bank payment
 
 table WorkSittings | One sitting with a book, audiobook, show or album: how long, how far, and a few lines to pick up from.
 @home C03
@@ -753,7 +755,7 @@ VersionText TEXT | e.g. Extended cut.
 HasClosedCaptions BOOLEAN
 CaptionQuality TEXT [Good, Usable, Bad, Out of sync]
 HasAudioDescription BOOLEAN | A voice that describes what is on screen.
-SubtitleLanguages TEXT | e.g. English, Spanish.
+SubtitleLanguages TEXT | Languages of the captions.
 DubLanguageCode TEXT | The language the voices were replaced in, e.g. es.
 DubQuality TEXT [Good, Usable, Bad]
 HasFlashingLights BOOLEAN
@@ -761,15 +763,17 @@ WorksForUs TEXT [Yes, Mostly, No]
 CheckedDate DATE =today
 Notes TEXT
 check ServiceOrganizationID IS NOT NULL OR WorkCopyID IS NOT NULL OR VersionText IS NOT NULL
+@many SubtitleLanguages | English, Spanish, Arabic, Cantonese, French, German, Haitian Creole, Hindi, Italian, Japanese, Korean, Mandarin, Polish, Portuguese, Russian, Tagalog, Ukrainian, Vietnamese
 
 use FollowedCreators | Authors, artists, bands, directors, comedians, studios and labels you follow. Their new work and dates come to you, in date order.
 @home C05
 @also C01 C03 C04 C06 C09 C10 C11 K01
 @title CreatorPersonID, CreatorOrganizationID
-@basic CreatorPersonID CreatorOrganizationID Role TellAboutNewWork TellAboutShows MaxMiles
+@basic CreatorPersonID CreatorOrganizationID Role PersonID TellAboutNewWork TellAboutShows MaxMiles
 @list Role IsFollowing LastSeenReleaseDate NextWorkText
 @label CreatorPersonID | Person
 @label CreatorOrganizationID | Or band or company
+@label PersonID | Who follows them
 @label TellAboutNewWork | Tell me about new work
 @label TellAboutShows | Tell me about shows
 @label MaxMiles | Miles you'd go
@@ -780,6 +784,7 @@ use FollowedCreators | Authors, artists, bands, directors, comedians, studios an
 @label LeavesOutSmallWork | Skip shorts and cameos
 @label NextWorkText | Coming, they say
 ~Role TEXT! [Author, Artist, Actor, Director, Writer, Composer, Songwriter, Music producer, Comedian, Host, Playwright, Musician, Band, Record label, Studio, Network, Publisher, Game designer, Game studio, Theater company, Poet, Illustrator, Narrator, Translator, Orchestra, Other] | What you follow them for.
++PersonID -> People | Who follows them. Empty = you. A child's favorites fill gift ideas and tickets without crowding your own list.
 +FollowedSinceDate DATE =today
 +TellAboutNewWork BOOLEAN! =true
 +TellAboutShows BOOLEAN! =true | Dates near your saved places.
@@ -790,8 +795,10 @@ use FollowedCreators | Authors, artists, bands, directors, comedians, studios an
 +LeavesOutSmallWork BOOLEAN! =false | Leave shorts and cameos out of "you've seen 12 of 30".
 +NextWorkText TEXT | What they say is coming, before it has a page or a date, e.g. A sequel, late next year.
 +Notes TEXT
-+unique? CreatorPersonID, Role
-+unique? CreatorOrganizationID, Role
++unique CreatorPersonID, Role where PersonID IS NULL
++unique CreatorOrganizationID, Role where PersonID IS NULL
++unique? CreatorPersonID, Role, PersonID
++unique? CreatorOrganizationID, Role, PersonID
 
 # ------------------------------------------------------------ copies, editions, lending
 table WorkCopies | A copy you have: a book on a shelf, a disc, a cartridge, a record, or a download in a store account. A physical copy is also a Belonging, which holds its place, price and value.
@@ -802,7 +809,7 @@ table WorkCopies | A copy you have: a book on a shelf, a disc, a cartridge, a re
 @also C01 C03 C05 G03
 @title WorkID, Format, EditionText
 @subtitle StoreOrganizationID, Status
-@money PricePaid | Spent | GotDate
+@money PricePaid | Spent | GotDate | not BelongingID.PurchasePrice
 @date GotDate | Happened
 @date DigitalCodeEndsDate | Expires | 30 | Digital code runs out
 @date ExpectedDate | Expected | 0 | Preorder arrives
@@ -1013,11 +1020,15 @@ use LibraryCards
 +OnlineAccountID -> OnlineAccounts
 +FinesOwed DECIMAL(8,2) | As the library's site shows it.
 +FinesAsOfDate DATE
-@money FinesOwed | Owed | FinesAsOfDate
+@money FinesOwed | Owed | FinesAsOfDate | not PersonID
+@money FinesOwed | Owed | FinesAsOfDate | PersonID.IsMe
+@money FinesOwed | Owed | FinesAsOfDate | PersonID.SharesMyMoney | not PersonID.IsMe
 ~CatalogURL TEXT | The search page. Seymour opens it for a book you want.
 ~CardLastFour TEXT | Last four only. Never the full number.
 +MaxLoans INTEGER | The most you can have out at once.
 +StoppedUsingDate DATE | For an old card, after a move. It stops reminding you.
+~Lends TEXT | What this card gets you free.
+@many Lends | Books, E-books, Audiobooks, Films, Music, Games, Tools, Museum passes, Wi-Fi hotspots, Instruments, Telescopes, Seeds, Toys, Libby, Kanopy, Hoopla
 table LibraryLoanRules | What one library card allows for one kind of item: how long you keep it, how often it renews, how long a hold waits. Seymour fills in due dates from these.
 @home C03
 @also C04 C01 C05 C02
@@ -1399,6 +1410,10 @@ use GamePlays | Each time a game is played: a board game night or an hour on the
 +index WorkID, PlayedDate
 +PlayCount INTEGER! =1 | Several quick games in a row, logged as one. Use one entry a game when you keep score.
 +check PlayCount >= 1
++EstablishmentID -> Establishments | A game café, a club or a store.
++SavedPlaceID -> SavedPlaces | Home, Mom's or a friend's.
+@label EstablishmentID | Played at
+@label SavedPlaceID | Or a place of yours
 table GamePlayPlayers | One player in one play: turn order, team, score and whether they won. Win rates per person come from here.
 @home C01
 @also K07 G02
@@ -1765,7 +1780,7 @@ table TournamentMatches | One match: who plays whom, when, the score, and where 
 @also K02
 @part Tournaments
 @title 'Round', RoundNumber, EntrantAID, EntrantBID
-@date ScheduledAt | Starts | 1 | Match
+@date ScheduledAt | Appointment | 1 | Match
 @basic TournamentID EntrantAID EntrantBID ScoreA ScoreB WinnerEntrantID ScheduledAt
 @list ScheduledAt ScoreA ScoreB Status
 @group When and where: Status TableText EstablishmentID CalendarEventID
@@ -1900,7 +1915,7 @@ table Hobbies | A hobby you have, want to try or are winding down, and which too
 @also C05 B02
 @title Name
 @subtitle Status
-@money YearlyBudget | Planned
+@money YearlyBudget | Price
 @basic Name HobbyType Status WhyText StartedDate
 @list HobbyType YearlyBudget PersonID
 @group Tools to show: UsesProjects UsesSupplies UsesPatterns UsesCollection UsesPractice UsesGear UsesEvents
@@ -2166,7 +2181,7 @@ table Patterns | A pattern, plan, kit or tutorial you can make from, with its fi
 @also K06
 @title Name
 @subtitle Craft, Difficulty
-@money PricePaid | Spent | GotDate
+@money PricePaid | Spent | GotDate | not BelongingID.PurchasePrice
 @basic Name Craft Status Difficulty SourceURL AttachmentID DesignerName
 @list Status Difficulty EstimateHours
 @group What it asks for: SizesText FinishedSizeText GaugeText ToolSizeText TechniquesText EstimateHours
@@ -2527,7 +2542,8 @@ table PhotoShoots | A planned photo outing: where, what light, what to bring, an
 @also I05 I01
 @title Name
 @subtitle Status, ShootDate
-@date ShootDate | Starts | 2 | Photo shoot
+@date ShootDate | Appointment | 2 | Photo shoot
+@done Status = Idea for ShootDate
 @basic Name ShootDate ShootType SavedPlaceID LightWanted Status
 @list ShootDate LightWanted SavedPlaceID
 @group Light and water: BestStartAt BestEndAt TideWanted WaterStationID MaxCloudPercent FacingText
@@ -2873,11 +2889,21 @@ use ItemSales | Something you sold: price, fees, shipping and what you cleared.
 @date ShipByDate | Due | 1 | Ship what you sold
 @date SalesTaxDueDate | Due | 7 | Send the sales tax you collected
 @date PayoutExpectedDate | Expected | 0 | Sale money arrives
-@money SalePrice | Earned | SaleDate
-@money ShippingCharged | Earned | SaleDate
+@money SalePrice | Earned | SaleDate | IncomeSourceID
+@money SalePrice | Earned | SaleDate | not IncomeSourceID | IsHobbyIncome
+@money SalePrice | Earned | SaleDate | not IncomeSourceID | not IsHobbyIncome | ProjectID
+@money SalePrice | Price | SaleDate | not IncomeSourceID | not IsHobbyIncome | not ProjectID
+@money ShippingCharged | Earned | SaleDate | IncomeSourceID
+@money ShippingCharged | Earned | SaleDate | not IncomeSourceID | IsHobbyIncome
+@money ShippingCharged | Earned | SaleDate | not IncomeSourceID | not IsHobbyIncome | ProjectID
+@money ShippingCharged | Price | SaleDate | not IncomeSourceID | not IsHobbyIncome | not ProjectID
 @money MarketplaceFees | Spent | SaleDate
 @money ShippingCost | Spent | SaleDate
-@money RefundedAmount | Spent | RefundedDate
+@money RefundedAmount | Spent | RefundedDate | IncomeSourceID
+@money RefundedAmount | Spent | RefundedDate | not IncomeSourceID | IsHobbyIncome
+@money RefundedAmount | Spent | RefundedDate | not IncomeSourceID | not IsHobbyIncome | ProjectID
+@money RefundedAmount | Price | RefundedDate | not IncomeSourceID | not IsHobbyIncome | not ProjectID
+@money SalesTaxCollected | Owed | SalesTaxDueDate | not SalesTaxSentDate
 @basic SaleDate SalePrice CollectibleItemID BelongingID ProjectID MarketplaceOrganizationID ShipByDate
 @list SalePrice BuyerName ShipByDate PayoutReceivedDate
 @group What else: SupplyStashID ListingID Quantity EventID
@@ -2910,7 +2936,7 @@ use ItemSales | Something you sold: price, fees, shipping and what you cleared.
 ~ShippingCost DECIMAL(8,2) | What the postage and box cost you.
 ~ShippingCharged DECIMAL(8,2) | What the buyer paid you for shipping.
 ~CurrencyCode TEXT! =USD | Three letters, e.g. USD.
-~SalePrice DECIMAL(10,2) | Empty when you don't remember, or it was a trade.
+~SalePrice DECIMAL(10,2) | Empty when you don't remember, or it was a trade. Selling your own used things isn't income; it counts as income when you made it, or picked an income source.
 ~CollectibleItemID -> CollectibleItems | Pick one: a collectible, a belonging, a piece you made or supplies.
 ~OrderNumber TEXT | The marketplace's order number.
 +BelongingID -> Belongings
@@ -3027,8 +3053,8 @@ table Commissions | Something you were asked to make for pay: the request, depos
 @title Name
 @subtitle Status, CustomerPersonID
 @date DueDate | Due | 14 | Commission due
-@money DepositAmount | Earned | DepositPaidDate
-@money BalancePaidAmount | Earned | BalancePaidDate
+@money DepositAmount | Earned | DepositPaidDate | DepositPaidDate | not InvoiceID
+@money BalancePaidAmount | Earned | BalancePaidDate | BalancePaidDate | not InvoiceID
 @money Price | Price
 @money RefundedAmount | Spent | RefundedDate
 @money ShippingCost | Spent | DeliveredDate
@@ -3164,7 +3190,8 @@ use CreativeSubmissions | Where you sent a piece or applied to perform, what it 
 @date CallClosesDate | Deadline | 7 | Submissions close
 @date RightsReturnDate | Ends | 30 | Rights come back to you
 @date PaymentExpectedDate | Expected | 0 | Payment for your piece
-@money Fee | Spent | SubmittedDate
+@money Fee | Spent | SubmittedDate | SubmittedDate
+@money Fee | Planned | CallClosesDate | not SubmittedDate | Status = Planned
 @money PaymentAmount | Earned | PaymentDate
 @basic WorkID OrganizationID Status SubmittedDate ExpectedReplyDate Fee
 @list Status SubmittedDate ExpectedReplyDate
@@ -3556,7 +3583,7 @@ table Marathons | Several films or episodes back to back, with breaks and meals,
 @also C10
 @title Name
 @subtitle StartAt
-@date StartAt | Starts | 1 | Marathon
+@date StartAt | Appointment | 1 | Marathon
 @basic Name StartAt PeopleGroupID MustEndAt BreakMinutes
 @list StartAt MustEndAt PeopleGroupID
 @label StartAt | Starts
@@ -3859,7 +3886,7 @@ table SheetMusic | Sheet music, tabs and chord charts you have, or free public-d
 @also K06 C02
 @title Name
 @subtitle ScoreType
-@money PricePaid | Spent | GotDate
+@money PricePaid | Spent | GotDate | not BelongingID.PurchasePrice
 @basic Name ScoreType InstrumentText KeyText AttachmentID ComposerText
 @list InstrumentText KeyText Difficulty
 @group Who wrote it: WorkID ComposerPersonID ArrangedByText

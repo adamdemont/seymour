@@ -113,6 +113,20 @@
    "OrganizationType": "Company",
    "Phone": "440-555-0125",
    "MyStatus": "Used before"
+  },
+  {
+   "Key": "g1-org-sparks",
+   "Name": "Strickfaden Electric",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0143",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "g1-org-tuttle",
+   "Name": "Tuttle Heating and Air",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0136",
+   "MyStatus": "Using"
   }
  ],
  "People": [
@@ -136,7 +150,7 @@
    "FirstName": "Erich",
    "LastName": "Streator",
    "PersonKind": "Private",
-   "Description": "Christie's father. Lives in Euclid."
+   "Description": "Tina's ex-husband, and Christie and Wyatt's father. Lives in Euclid."
   },
   {
    "Key": "g2-p-aide",
@@ -304,6 +318,32 @@
    "PersonID": "p-morgan",
    "RelatedPersonID": "p-newt",
    "RelationshipType": "Child"
+  },
+  {
+   "Key": "g2-rel-wyatt1",
+   "PersonID": "p-tina",
+   "RelatedPersonID": "g2-p-wyatt",
+   "RelationshipType": "Child"
+  },
+  {
+   "Key": "g2-rel-wyatt2",
+   "PersonID": "g2-p-erich",
+   "RelatedPersonID": "g2-p-wyatt",
+   "RelationshipType": "Child"
+  },
+  {
+   "Key": "g2-rel-wyatt3",
+   "PersonID": "g2-p-christie",
+   "RelatedPersonID": "g2-p-wyatt",
+   "RelationshipType": "Sibling"
+  },
+  {
+   "Key": "g2-rel-tinaex",
+   "PersonID": "p-tina",
+   "RelatedPersonID": "g2-p-erich",
+   "RelationshipType": "Spouse",
+   "StartDate": "2012-05",
+   "Notes": "Living apart since last year. The end date goes in when the divorce is final."
   }
  ],
  "PersonPhones": [
@@ -403,7 +443,8 @@
   {
    "Key": "g6-est-exam",
    "Name": "Driver exam station, Mentor",
-   "EstablishmentType": "Government office"
+   "EstablishmentType": "Government office",
+   "OrganizationID": "g6-org-bmv"
   },
   {
    "Key": "g6-est-fuel",
@@ -446,7 +487,8 @@
    "LicenseExpiresDate": "today+7m",
    "InsuranceCheckedDate": "today-5m",
    "LastUsedDate": "today-71",
-   "Notes": "Harry answers his own phone. Hates paperwork, so ask twice for the receipt."
+   "Notes": "Harry answers his own phone. Hates paperwork, so ask twice for the receipt.",
+   "OrganizationID": "g1-org-tuttle"
   },
   {
    "Key": "g1-ls-nautilus",
@@ -463,7 +505,7 @@
   },
   {
    "Key": "g1-ls-usher",
-   "Name": "Usher Remodeling",
+   "Name": "Belasco Remodeling",
    "ServiceType": "General contractor",
    "PlaceKey": "postal:US-44094",
    "Phone": "440-555-0138",
@@ -492,7 +534,8 @@
    "WouldUseAgain": "Yes",
    "LicenseNumber": "EL-55012",
    "LicenseCheckedDate": "today-9m",
-   "LastUsedDate": "today-9m"
+   "LastUsedDate": "today-9m",
+   "OrganizationID": "g1-org-sparks"
   },
   {
    "Key": "g4-ls-planet",
@@ -544,7 +587,8 @@
    "WouldUseAgain": "Yes",
    "RateText": "$125 an hour",
    "LastUsedDate": "today-46",
-   "HourlyRate": 125
+   "HourlyRate": 125,
+   "OrganizationID": "org-hvgarage"
   },
   {
    "Key": "g6-ls-tires",
@@ -1747,7 +1791,8 @@
    "ClosedDate": "today-9m",
    "Fee": 75,
    "HomeID": "home-maple",
-   "PulledBy": "Contractor"
+   "PulledBy": "Contractor",
+   "ContractorOrganizationID": "g1-org-sparks"
   },
   {
    "Key": "g1-permit-bath",
@@ -2373,6 +2418,15 @@
    "Cost": 189,
    "LocalServiceID": "g6-ls-tires",
    "Odometer": 66890
+  },
+  {
+   "Key": "g6-ml-nail",
+   "VehicleID": "car-ecto",
+   "ShopVisitID": "g6-sv-trip",
+   "Description": "Patched a nail hole, left rear tire",
+   "DoneDate": "today-6m",
+   "Cost": 28,
+   "WorkType": "Repair"
   }
  ],
  "PartsUsed": [
@@ -2480,7 +2534,8 @@
    "BelongingID": "g1-b-panel",
    "StartDate": "today-9m",
    "EndDate": "today+3m",
-   "CoveredText": "Labor"
+   "CoveredText": "Labor",
+   "ProviderOrganizationID": "g1-org-sparks"
   },
   {
    "Key": "g3-w-tv",
@@ -2527,7 +2582,7 @@
    "Budget": 14500,
    "StartDate": "today-1m",
    "DueDate": "today+105",
-   "NextStepText": "Pick a contractor before the Usher quote runs out"
+   "NextStepText": "Pick a contractor before the Belasco quote runs out"
   },
   {
    "Key": "g1-proj-attic",
@@ -2809,7 +2864,8 @@
    "Status": "Done",
    "DecidedDate": "today-10m",
    "Rating": 5,
-   "PaysBy": "Check"
+   "PaysBy": "Check",
+   "OrganizationID": "g1-org-sparks"
   },
   {
    "Key": "g6-sq-brakes",
@@ -2866,7 +2922,8 @@
    "TotalHighAmount": 910,
    "QuoteType": "Estimate",
    "IsWritten": true,
-   "Status": "Received"
+   "Status": "Received",
+   "OrganizationID": "org-herriot"
   }
  ],
  "ServiceQuoteLines": [
@@ -3047,7 +3104,8 @@
    "PaidDate": "today-10m",
    "PaidBy": "Card",
    "PaymentType": "Deposit",
-   "IsWorkDone": true
+   "IsWorkDone": true,
+   "MaintenanceLogID": "g1-ml-panel"
   },
   {
    "Key": "g1-qp-p2",
@@ -3059,7 +3117,8 @@
    "PaidBy": "Check",
    "PaymentType": "Final balance",
    "IsWorkDone": true,
-   "HasLienWaiver": true
+   "HasLienWaiver": true,
+   "MaintenanceLogID": "g1-ml-panel"
   },
   {
    "Key": "g1-qp-u1",
@@ -3489,7 +3548,9 @@
    "Status": "Ended",
    "NewRentAmount": 865,
    "RentChangeDate": "2015-09-01",
-   "RentChangeToldDate": "2015-07-20"
+   "RentChangeToldDate": "2015-07-20",
+   "DepositReturnedDate": "2015-09-01",
+   "DepositDeductionsText": "Rolled into the new lease."
   },
   {
    "Key": "g1-le-elm2",
@@ -3521,7 +3582,8 @@
    "DepositReturnedAmount": 0,
    "DepositDeductionsText": "Kept all $925, pet deposit too, for claw marks on a door. The move-in photo shows the same marks. A judge gave it back.",
    "ContractID": "h1-lease-elm",
-   "DepositTimeLimitID": "e7-lim-1"
+   "DepositTimeLimitID": "e7-lim-1",
+   "DepositReturnedDate": "2020-06-12"
   },
   {
    "Key": "g1-le-sublet",
@@ -3819,7 +3881,7 @@
    "ComparedToInspectionID": "g1-pi-in"
   },
   {
-   "Key": "g4-pi-buyer",
+   "Key": "g4-pi-buyer", "ReportAttachmentID": "x-file-inspect",
    "InspectionType": "Buyer",
    "InspectionDate": "2019-05-04",
    "HomeID": "home-maple",
@@ -4463,7 +4525,8 @@
    "EventDate": "1960-03",
    "PersonName": "Les Goodman",
    "Details": "First owners. His car started by itself once and the neighbors never let it go.",
-   "HowSure": "Family or neighbor story"
+   "HowSure": "Family or neighbor story",
+   "PersonID": "i-p-les"
   },
   {
    "Key": "g1-hh-3",
@@ -4879,6 +4942,18 @@
    "QuantityHave": 0,
    "VehicleID": "car-ecto",
    "ItemKind": "Warmth"
+  },
+  {
+   "Key": "bm-ek-epi",
+   "EmergencyPlanID": "g1-ep-maple",
+   "Name": "Newt's epinephrine pens",
+   "KitType": "Go-bag",
+   "ForPersonID": "p-newt",
+   "QuantityNeeded": 2,
+   "QuantityHave": 2,
+   "ItemKind": "Medicine",
+   "PersonMedicationID": "f-pm-newt-epi",
+   "Notes": "They hang by the door. Grab them on the way out."
   }
  ],
  "RentalUnits": [
@@ -5949,6 +6024,23 @@
    "StartDate": "today+175",
    "EndDate": "today+179",
    "Fee": 285
+  },
+  {
+   "Key": "g2-as-camp26",
+   "PersonID": "p-newt",
+   "ActivityName": "Crystal Lake Day Camp, six weeks",
+   "ActivityKind": "Camp",
+   "OrganizationID": "g2-org-crystal",
+   "EstablishmentID": "g2-est-camp",
+   "Status": "Finished",
+   "StartDate": "today-163",
+   "EndDate": "today-122",
+   "Fee": 980,
+   "PaidDate": "today-165",
+   "TransactionID": "d1-txn-camp",
+   "CountsAsChildCare": 1,
+   "WouldDoAgain": "Yes",
+   "HowItWent": "Nothing in the lake. He checked."
   }
  ],
  "Carpools": [
@@ -5957,7 +6049,7 @@
    "Name": "Swim carpool with Tina",
    "ActivitySignupID": "g2-as-swim",
    "OrganizerPersonID": "p-tina",
-   "DaysText": "Wednesdays",
+   "DaysText": "Wed",
    "SeatsNeeded": 2,
    "RulesText": "Boosters stay in the car. Text when both are inside. Sick by noon means no ride."
   },
@@ -5967,18 +6059,17 @@
    "ActivitySignupID": "g2-as-robot",
    "OrganizationID": "org-sunnydale",
    "OrganizerPersonID": "p-rowan",
-   "DaysText": "Thursdays",
+   "DaysText": "Thu",
    "SeatsNeeded": 3
   }
  ],
  "Rides": [
   {
-   "Key": "g2-rd-1",
+   "Key": "g2-rd-1", "ToEstablishmentID": "c2-e-pool",
    "RiderPersonID": "p-newt",
    "PickupAt": "today+6 17:05",
    "Direction": "There",
    "FromEstablishmentID": "g2-est-den",
-   "ToText": "Pool",
    "DriverPersonID": "p-tina",
    "BackupPersonID": "p-rowan",
    "CarpoolID": "g2-cl-swim",
@@ -5986,23 +6077,20 @@
    "Status": "Confirmed"
   },
   {
-   "Key": "g2-rd-2",
+   "Key": "g2-rd-2", "FromEstablishmentID": "c2-e-pool", "ToSavedPlaceID": "place-home",
    "RiderPersonID": "p-newt",
    "PickupAt": "today+6 18:20",
    "Direction": "Back",
-   "FromText": "Pool",
-   "ToText": "Home",
    "DriverPersonID": "p-rowan",
    "VehicleID": "car-ecto",
    "CarpoolID": "g2-cl-swim",
    "Status": "Planned"
   },
   {
-   "Key": "g2-rd-3",
+   "Key": "g2-rd-3", "FromEstablishmentID": "c2-e-pool",
    "RiderPersonID": "g2-p-christie",
    "PickupAt": "today+6 18:20",
    "Direction": "Back",
-   "FromText": "Pool",
    "ToText": "Tina's house",
    "DriverPersonID": "p-rowan",
    "VehicleID": "car-ecto",
@@ -6011,33 +6099,30 @@
    "Notes": "Needs a booster too"
   },
   {
-   "Key": "g2-rd-4",
+   "Key": "g2-rd-4", "ToSavedPlaceID": "place-home",
    "RiderPersonID": "p-elliott",
    "PickupAt": "today 17:00",
    "Direction": "Back",
    "FromEstablishmentID": "est-school",
-   "ToText": "Home",
    "HowTheyGo": "Walk",
    "Status": "Planned"
   },
   {
-   "Key": "g2-rd-5",
+   "Key": "g2-rd-5", "ToSavedPlaceID": "place-home",
    "RiderPersonID": "p-elliott",
    "PickupAt": "today-7 17:00",
    "Direction": "Back",
    "FromEstablishmentID": "est-school",
-   "ToText": "Home",
    "DriverPersonID": "p-morgan",
    "VehicleID": "car-ecto",
    "Status": "Home",
    "Notes": "45 minutes late, robot fire (small)"
   },
   {
-   "Key": "g2-rd-6",
+   "Key": "g2-rd-6", "FromSavedPlaceID": "place-mom",
    "RiderPersonID": "p-agatha",
    "PickupAt": "today+3 13:15",
    "Direction": "There",
-   "FromText": "Mom's house",
    "ToEstablishmentID": "est-medbay",
    "DriverPersonID": "p-rowan",
    "BackupPersonID": "p-sam",
@@ -6047,11 +6132,10 @@
    "Notes": "Bring the cane from the back seat"
   },
   {
-   "Key": "g2-rd-7",
+   "Key": "g2-rd-7", "ToEstablishmentID": "c2-e-pool",
    "RiderPersonID": "p-newt",
    "PickupAt": "today-6 17:05",
    "Direction": "There",
-   "ToText": "Pool",
    "DriverPersonID": "p-tina",
    "CarpoolID": "g2-cl-swim",
    "Status": "Canceled",
@@ -6219,13 +6303,14 @@
    "ExchangeTime": "18:00",
    "ExchangeText": "School pickup on Friday, so no handoff at the door",
    "ExchangeEstablishmentID": "est-elementary",
-   "StartDate": "2024-06-01",
+   "StartDate": "today-7m",
    "HolidayRulesText": "New Year with Tina in odd years",
    "MyCostSharePercent": 50,
    "Notes": "Kept for Tina, with her say-so, so we know which house to drive to.",
    "SummerPatternType": "Alternate weeks",
    "SummerFromMonthDay": "06-05",
-   "SummerUntilMonthDay": "08-18"
+   "SummerUntilMonthDay": "08-18",
+   "LegalMatterID": "h2-tina"
   },
   {
    "Key": "g2-cu-old",
@@ -6234,7 +6319,7 @@
    "OtherParentPersonID": "g2-p-erich",
    "PatternType": "As agreed",
    "StartDate": "2023-09",
-   "EndDate": "2024-05-31"
+   "EndDate": "today-7m"
   },
   {
    "Key": "g2-cu-wyatt",
@@ -6245,9 +6330,10 @@
    "AnchorDate": "today-13",
    "FirstParentPersonID": "g2-p-erich",
    "ExchangeTime": "18:00",
-   "StartDate": "2024-06-01",
+   "StartDate": "today-7m",
    "FollowsScheduleID": "g2-cu-christie",
-   "Notes": "Same plan as Christie, so it is changed in one place."
+   "Notes": "Same plan as Christie, so it is changed in one place.",
+   "LegalMatterID": "h2-tina"
   }
  ],
  "CustodyDays": [
@@ -6537,6 +6623,7 @@
   {
    "Key": "g2-tr-oct",
    "Name": "Wedding anniversary haunted hayride",
+   "OccasionID": "k-occ-wed",
    "NextDate": "today+10m",
    "StartedYear": 2011,
    "StoryText": "Married October 30. It seemed right.",
@@ -6551,7 +6638,7 @@
    "StoryText": "We watch one he loved. He always gave away the ending."
   },
   {
-   "Key": "g2-tr-friday",
+   "Key": "g2-tr-friday", "SavedPlaceID": "place-home",
    "Name": "Friday pizza and one bad movie",
    "SeasonText": "Fridays",
    "Repeats": "Every week",
@@ -7587,6 +7674,7 @@
   },
   {
    "Key": "g3-su-area51",
+   "ContractID": "tp-con-unit",
    "OrganizationID": "g3-org-area51",
    "EstablishmentID": "g3-est-area51",
    "UnitLabel": "Unit 214",
@@ -7771,6 +7859,8 @@
  "DeclutterItems": [
   {
    "Key": "g3-dc-posters",
+   "BelongingID": "tp-b-posters",
+   "ListingID": "tp-ls-posters",
    "ItemText": "Duplicate movie posters, one tube",
    "Quantity": 22,
    "Decision": "Sell",
@@ -8781,7 +8871,8 @@
    "EarnestOutcome": "Went toward closing",
    "CostsReceivedDate": "2019-06-10",
    "WalkThroughAt": "2019-06-13T17:30:00",
-   "LoanQuoteID": "g4-lq-2019"
+   "LoanQuoteID": "g4-lq-2019",
+   "OtherSidePersonID": "g4-p-carol"
   }
  ],
  "HousingScenarios": [
@@ -8851,6 +8942,7 @@
    "Priority": "High",
    "EntityType": "ServiceQuotes",
    "EntityKey": "g1-sq-usher",
+   "DateField": "ValidUntilDate",
    "ModuleCode": "G01"
   },
   {
@@ -8875,7 +8967,7 @@
   {
    "Key": "g1-ce-usher",
    "CalendarID": "cal-family",
-   "Title": "Usher Remodeling, final questions",
+   "Title": "Belasco Remodeling, final questions",
    "StartAt": "today+2 16:00",
    "EventKind": "Service visit",
    "EntityType": "ServiceQuotes",
@@ -8890,6 +8982,7 @@
    "EventKind": "Appointment",
    "EntityType": "PropertyListings",
    "EntityKey": "g4-pl-senior",
+   "DateField": "TourAt",
    "DidHappen": "Yes"
   },
   {
@@ -10368,7 +10461,8 @@
    "PromisedAt": "today-46 16:00",
    "LoanerText": "None. Walked to work.",
    "TaxAndFees": 38.5,
-   "FixedIt": "Yes"
+   "FixedIt": "Yes",
+   "TransactionID": "d1-txn-brakes-1"
   },
   {
    "Key": "g6-sv-tires",
@@ -10419,6 +10513,7 @@
   },
   {
    "Key": "g6-vr-1",
+   "StorageLocationID": "tp-loc-glove",
    "VehicleID": "car-ecto",
    "RegistrationType": "Registration",
    "StateKey": "state:US-OH",
@@ -10473,6 +10568,7 @@
   },
   {
    "Key": "g6-vr-5",
+   "StorageLocationID": "d1-loc-safe",
    "VehicleID": "car-christine",
    "RegistrationType": "Title",
    "StateKey": "state:US-OH",
@@ -11567,7 +11663,8 @@
    "EntityType": "PropertyListings",
    "EntityKey": "g4-pl-fairy",
    "WhatHappened": "I answered",
-   "Amount": 900
+   "Amount": 900,
+   "SignKinds": "Wants gift cards or crypto or a wire, You pay first, Won't let you see it first, Price far too low"
   }
  ],
  "Decisions": [

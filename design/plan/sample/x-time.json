@@ -1,0 +1,193 @@
+{
+  "DateRules": [
+    {"Key":"x-dr-emergency-plans-nextpractice","Name":"Practice the emergency plan","EntityType":"EmergencyPlans","DateField":"NextPracticeDate","RepeatEvery":6,"RepeatUnit":"Months","LastDoneField":"LastPracticedDate","SetBy":"Seymour"},
+    {"Key":"x-dr-family-safety-plans-nextpractice","Name":"Practice the family safety plan","EntityType":"FamilySafetyPlans","DateField":"NextPracticeDate","RepeatEvery":6,"RepeatUnit":"Months","LastDoneField":"LastPracticeDate","SetBy":"Seymour"},
+    {"Key":"x-dr-house-guide-entries-nextcheck","Name":"Test this again","EntityType":"HouseGuideEntries","DateField":"NextCheckDate","RepeatEvery":6,"RepeatUnit":"Months","LastDoneField":"LastCheckedDate","SetBy":"Seymour"},
+    {"Key":"x-dr-property-inspections-next","Name":"Take new proof photos","EntityType":"PropertyInspections","DateField":"NextDate","RepeatEvery":1,"RepeatUnit":"Years","LastDoneField":"InspectionDate","WhyText":"New proof before next storm season beats old proof after it.","SetBy":"Seymour"},
+    {"Key":"x-dr-place-hazards-review","Name":"Look at this risk again","EntityType":"PlaceHazards","DateField":"ReviewDate","RepeatEvery":1,"RepeatUnit":"Years","SetBy":"Seymour"},
+    {"Key":"x-dr-local-rules-checkagain","Name":"Check this rule again","EntityType":"LocalRules","DateField":"CheckAgainDate","RepeatEvery":1,"RepeatUnit":"Years","LastDoneField":"CheckedDate","NoticeDays":7,"SetBy":"Seymour"},
+    {"Key":"x-dr-irrigation-zones-winterize","Name":"Drain the sprinklers","EntityType":"IrrigationZones","DateField":"WinterizeDate","RepeatEvery":1,"RepeatUnit":"Years","LastDoneField":"WinterizedDate","RepeatFrom":"Due date","SetBy":"Seymour"},
+    {"Key":"x-dr-irrigation-zones-backflowtest","Name":"Backflow test","EntityType":"IrrigationZones","DateField":"BackflowTestDate","RepeatEvery":1,"RepeatUnit":"Years","LastDoneField":"BackflowTestedDate","RepeatFrom":"Due date","SetBy":"Seymour"},
+    {"Key":"x-dr-soil-tests-retest","Name":"Test the soil again","EntityType":"SoilTests","DateField":"RetestDate","RepeatEvery":3,"RepeatUnit":"Years","LastDoneField":"TestDate","SetBy":"Seymour"},
+    {"Key":"x-dr-tree-checks-nextcheck","Name":"Check the tree","EntityType":"TreeChecks","DateField":"NextCheckDate","RepeatEvery":1,"RepeatUnit":"Years","LastDoneField":"CheckDate","SetBy":"Seymour"},
+    {"Key":"x-dr-community-plots-renewal","Name":"Renew the plot","EntityType":"CommunityPlots","DateField":"RenewalDate","RepeatEvery":1,"RepeatUnit":"Years","RepeatFrom":"Due date","SetBy":"Seymour"},
+    {"Key":"x-dr-t-v-lineups-nextrescan","Name":"Rescan channels","EntityType":"TVLineups","DateField":"NextRescanDate","RepeatEvery":6,"RepeatUnit":"Months","LastDoneField":"LastRescanDate","SetBy":"Seymour"},
+    {"Key":"x-dr-offline-maps-refreshby","Name":"Refresh this map","EntityType":"OfflineMaps","DateField":"RefreshByDate","RepeatEvery":1,"RepeatUnit":"Years","LastDoneField":"DownloadedDate","SetBy":"Seymour"},
+    {"Key":"x-dr-drive-details-nextcheck","Name":"Check this drive","EntityType":"DriveDetails","DateField":"NextCheckDate","RepeatEvery":3,"RepeatUnit":"Months","LastDoneField":"LastCheckedDate","SetBy":"Seymour"},
+    {"Key":"x-dr-file-copies-checkagain","Name":"Check this copy","EntityType":"FileCopies","DateField":"CheckAgainDate","RepeatEvery":6,"RepeatUnit":"Months","LastDoneField":"LastSeenDate","SetBy":"Seymour"},
+    {"Key":"x-dr-library-exports-nextdue","Name":"Make a fresh backup","EntityType":"LibraryExports","DateField":"NextDueDate","RepeatEvery":1,"RepeatUnit":"Months","LastDoneField":"ExportedAt","NoticeDays":2,"SetBy":"You","WhyText":"A copy older than a month would lose too much."},
+    {"Key":"x-dr-software-installations-nextpermission","Name":"Review what this app can see","EntityType":"SoftwareInstallations","DateField":"NextPermissionReviewDate","RepeatEvery":6,"RepeatUnit":"Months","SetBy":"Seymour"},
+    {"Key":"x-dr-a-i-tools-nextreview","Name":"Check this AI tool's policy again","EntityType":"AITools","DateField":"NextReviewDate","RepeatEvery":6,"RepeatUnit":"Months","SetBy":"Seymour"},
+    {"Key":"x-dr-self-hosted-apps-nextup","Name":"Update this app","EntityType":"SelfHostedApps","DateField":"NextUpdateDate","RepeatEvery":1,"RepeatUnit":"Months","SetBy":"Seymour"},
+    {"Key":"x-dr-port-forwards-review","Name":"Still need this open port?","EntityType":"PortForwards","DateField":"ReviewDate","RepeatEvery":3,"RepeatUnit":"Months","SetBy":"Seymour"},
+    {"Key":"x-dr-child-access-rules-review","Name":"Still the right rule?","EntityType":"ChildAccessRules","DateField":"ReviewDate","RepeatEvery":3,"RepeatUnit":"Months","SetBy":"Seymour"},
+    {"Key":"x-dr-online-accounts-nextreview","Name":"Check this account","EntityType":"OnlineAccounts","DateField":"NextReviewDate","RepeatEvery":1,"RepeatUnit":"Years","SetBy":"Seymour"},
+    {"Key":"x-dr-recovery-items-nextcheck","Name":"Is it still there?","EntityType":"RecoveryItems","DateField":"NextCheckDate","RepeatEvery":1,"RepeatUnit":"Years","LastDoneField":"CheckedDate","SetBy":"Seymour"},
+    {"Key":"x-dr-access-grants-review","Name":"Should they still have access?","EntityType":"AccessGrants","DateField":"ReviewDate","RepeatEvery":3,"RepeatUnit":"Months","SetBy":"Seymour"},
+    {"Key":"x-dr-identity-locks-nextcheck","Name":"Is this lock still on?","EntityType":"IdentityLocks","DateField":"NextCheckDate","RepeatEvery":1,"RepeatUnit":"Years","SetBy":"Seymour"},
+    {"Key":"x-dr-opt-outs-recheck","Name":"Did they really remove you?","EntityType":"OptOuts","DateField":"RecheckDate","RepeatEvery":3,"RepeatUnit":"Months","SetBy":"Seymour"},
+    {"Key":"x-dr-social-accounts-checkagain","Name":"Check your public profiles","EntityType":"SocialAccounts","DateField":"CheckAgainDate","RepeatEvery":6,"RepeatUnit":"Months","LastDoneField":"LastCheckedDate","SetBy":"Seymour"},
+    {"Key":"x-dr-estate-plans-nextreview","Name":"Look over your plan","EntityType":"EstatePlans","DateField":"NextReviewDate","RepeatEvery":1,"RepeatUnit":"Years","LastDoneField":"LastReviewedDate","NoticeDays":14,"SetBy":"Seymour"},
+    {"Key":"x-dr-estate-documents-review","Name":"Look over this document","EntityType":"EstateDocuments","DateField":"ReviewDate","RepeatEvery":3,"RepeatUnit":"Years","SetBy":"Seymour"},
+    {"Key":"x-dr-guardian-choices-askagain","Name":"Check in with the guardian","EntityType":"GuardianChoices","DateField":"AskAgainDate","RepeatEvery":2,"RepeatUnit":"Years","LastDoneField":"AskedDate","SetBy":"Seymour"},
+    {"Key":"x-dr-beneficiaries-checkagain","Name":"Check who is named","EntityType":"Beneficiaries","DateField":"CheckAgainDate","RepeatEvery":1,"RepeatUnit":"Years","LastDoneField":"CheckedDate","NoticeDays":7,"SetBy":"You"},
+    {"Key":"x-dr-life-insurance-needs-review","Name":"Look at life insurance again","EntityType":"LifeInsuranceNeeds","DateField":"ReviewDate","RepeatEvery":1,"RepeatUnit":"Years","LastDoneField":"AsOfDate","SetBy":"Seymour"},
+    {"Key":"x-dr-investment-plans-review","Name":"Review your plan","EntityType":"InvestmentPlans","DateField":"ReviewDate","RepeatEvery":1,"RepeatUnit":"Years","RepeatFrom":"Due date","SetBy":"Seymour"},
+    {"Key":"x-dr-withholding-forms-nextcheck","Name":"Check your withholding","EntityType":"WithholdingForms","DateField":"NextCheckDate","RepeatEvery":1,"RepeatUnit":"Years","RepeatFrom":"Due date","SetBy":"Seymour"},
+    {"Key":"x-dr-lost-account-searches-nextsearch","Name":"Search for unclaimed money again","EntityType":"LostAccountSearches","DateField":"NextSearchDate","RepeatEvery":1,"RepeatUnit":"Years","LastDoneField":"SearchedDate","SetBy":"Seymour"},
+    {"Key":"x-dr-charity-profiles-checkagain","Name":"Check the charity again","EntityType":"CharityProfiles","DateField":"CheckAgainDate","RepeatEvery":1,"RepeatUnit":"Years","LastDoneField":"CheckedDate","SetBy":"Seymour"},
+    {"Key":"x-dr-person-sizes-checkagain","Name":"Measure again","EntityType":"PersonSizes","DateField":"CheckAgainDate","RepeatEvery":6,"RepeatUnit":"Months","LastDoneField":"MeasuredDate","SetBy":"Seymour"},
+    {"Key":"x-dr-voter-registrations-nextcheck","Name":"Check your voter registration","EntityType":"VoterRegistrations","DateField":"NextCheckDate","RepeatEvery":6,"RepeatUnit":"Months","LastDoneField":"LastCheckedDate","SetBy":"Seymour"},
+    {"Key":"x-dr-crisis-plans-reviewdue","Name":"Read over your plan","EntityType":"CrisisPlans","DateField":"ReviewDueDate","RepeatEvery":6,"RepeatUnit":"Months","LastDoneField":"LastReviewedDate","ShowOn":"Reminders only","SetBy":"Seymour"},
+    {"Key":"x-dr-emergency-cards-reviewdue","Name":"Check the emergency card","EntityType":"EmergencyCards","DateField":"ReviewDueDate","RepeatEvery":6,"RepeatUnit":"Months","SetBy":"Seymour"},
+    {"Key":"x-dr-bedroom-checks-nextcheck","Name":"Bedroom check","EntityType":"BedroomChecks","DateField":"NextCheckDate","RepeatEvery":3,"RepeatUnit":"Months","LastDoneField":"CheckedDate","SetBy":"Seymour"},
+    {"Key":"x-dr-access-needs-review","Name":"Access need review","EntityType":"AccessNeeds","DateField":"ReviewDate","RepeatEvery":1,"RepeatUnit":"Years","SetBy":"Seymour"},
+    {"Key":"x-dr-pets-chipcheck","Name":"Confirm the chip has your address","EntityType":"Pets","DateField":"ChipCheckDate","RepeatEvery":1,"RepeatUnit":"Years","SetBy":"Seymour"},
+    {"Key":"x-dr-household-agreements-review","Name":"Look at the agreement again","EntityType":"HouseholdAgreements","DateField":"ReviewDate","RepeatEvery":6,"RepeatUnit":"Months","SetBy":"Seymour"},
+    {"Key":"x-dr-support-plans-annualreview","Name":"Yearly plan review","EntityType":"SupportPlans","DateField":"AnnualReviewDate","RepeatEvery":1,"RepeatUnit":"Years","RepeatFrom":"Due date","IfDayOff":"Day before","DayOffGroup":"Schools","SetBy":"Seymour"},
+    {"Key":"x-dr-quick-facts-checkagain","Name":"Still right?","EntityType":"QuickFacts","DateField":"CheckAgainDate","RepeatEvery":1,"RepeatUnit":"Years","SetBy":"Seymour"},
+    {"Key":"x-dr-auditions-audition","Name":"Audition","EntityType":"Auditions","DateField":"AuditionAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-errand-runs-run","Name":"Errands","EntityType":"ErrandRuns","DateField":"RunDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-government-cases-appointment","Name":"Appointment","EntityType":"GovernmentCases","DateField":"AppointmentAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-group-meetings-meeting","Name":"Meeting","EntityType":"GroupMeetings","DateField":"MeetingAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-negotiation-plans-talk","Name":"Talk or mediation","EntityType":"NegotiationPlans","DateField":"TalkDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-oral-histories-appointment","Name":"Interview","EntityType":"OralHistories","DateField":"AppointmentAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-period-reviews-meeting","Name":"Money meeting","EntityType":"PeriodReviews","DateField":"MeetingDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-permit-inspections-scheduled","Name":"Inspection","EntityType":"PermitInspections","DateField":"ScheduledAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-person-exams-scheduled","Name":"Exam day","EntityType":"PersonExams","DateField":"ScheduledAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-rides-pickup","Name":"Pick-up","EntityType":"Rides","DateField":"PickupAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-school-meetings-meeting","Name":"School meeting","EntityType":"SchoolMeetings","DateField":"MeetingAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-voting-history-planned","Name":"Your plan to vote","EntityType":"VotingHistory","DateField":"PlannedAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-work-reviews-review","Name":"Review","EntityType":"WorkReviews","DateField":"ReviewDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-sitter-visits-start","Name":"Sitter comes","EntityType":"SitterVisits","DateField":"StartAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-pet-service-visits-start","Name":"Pet appointment","EntityType":"PetServiceVisits","DateField":"StartAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-shop-visits-droppedoff","Name":"Shop visit","EntityType":"ShopVisits","DateField":"DroppedOffAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-dates-start","Name":"Date","EntityType":"Dates","DateField":"StartAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-marathons-start","Name":"Marathon","EntityType":"Marathons","DateField":"StartAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-reservations-start","Name":"Booking starts","EntityType":"Reservations","DateField":"StartAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-outings-outing","Name":"Outing","EntityType":"Outings","DateField":"OutingDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-camp-stays-arrive","Name":"Camping","EntityType":"CampStays","DateField":"ArriveDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-photo-shoots-shoot","Name":"Photo shoot","EntityType":"PhotoShoots","DateField":"ShootDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-shifts-start","Name":"Shift starts","EntityType":"Shifts","DateField":"StartAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-sign-up-slots-needed","Name":"Your sign-up","EntityType":"SignUpSlots","DateField":"NeededAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-work-time-off-start","Name":"Time off","EntityType":"WorkTimeOff","DateField":"StartDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-program-days-planned","Name":"Workout planned","EntityType":"ProgramDays","DateField":"PlannedDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-tournament-matches-scheduled","Name":"Match","EntityType":"TournamentMatches","DateField":"ScheduledAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-stage-performances-performed","Name":"On stage","EntityType":"StagePerformances","DateField":"PerformedAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-blood-donations-doned","Name":"Give blood","EntityType":"BloodDonations","DateField":"DonatedDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-volunteer-shifts-shift","Name":"Volunteer shift","EntityType":"VolunteerShifts","DateField":"ShiftDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-property-inspections-inspection","Name":"Inspection","EntityType":"PropertyInspections","DateField":"InspectionDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-favors-help","Name":"Help","EntityType":"Favors","DateField":"HelpDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-planned-meals-meal","Name":"Planned meal","EntityType":"PlannedMeals","DateField":"MealDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-person-works-nextwch","Name":"Watch together","EntityType":"PersonWorks","DateField":"NextWatchDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-itinerary-items-start","Name":"On your plan","EntityType":"ItineraryItems","DateField":"StartAt","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-hard-date-plans-plan","Name":"A day to go easy","EntityType":"HardDatePlans","DateField":"PlanDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-body-clock-plans-start","Name":"Start shifting your sleep","EntityType":"BodyClockPlans","DateField":"StartDate","SameAsLink":"CalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-benefit-cases-interview","Name":"Benefits interview","EntityType":"BenefitCases","DateField":"InterviewAt","SameAsLink":"InterviewCalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-fitness-programs-event","Name":"Race or event day","EntityType":"FitnessPrograms","DateField":"EventDate","SameAsLink":"EventCalendarEventID","SameAsField":"StartAt","SetBy":"Seymour"},
+    {"Key":"x-dr-calendar-events-start","Name":"Going to a public event","EntityType":"CalendarEvents","DateField":"StartAt","SameAsLink":"EventID","SameAsField":"StartTime","SetBy":"Seymour"},
+    {"Key":"x-dr-parts-and-refills-nextdue","Name":"Replace this part","EntityType":"PartsAndRefills","DateField":"NextDueDate","SameAsLink":"MaintenanceScheduleID","SameAsField":"NextDueDate","SetBy":"Seymour"},
+    {"Key":"x-dr-warranties-end","Name":"Warranty ends","EntityType":"Warranties","DateField":"EndDate","SameAsLink":"BelongingID","SameAsField":"WarrantyEndDate","SetBy":"Seymour"},
+    {"Key":"x-dr-software-installations-supportends","Name":"Updates end","EntityType":"SoftwareInstallations","DateField":"SupportEndsDate","SameAsLink":"HardwareItemID","SameAsField":"SupportEndsDate","SetBy":"Seymour"},
+    {"Key":"x-dr-policy-terms-decideby","Name":"Decide about the renewal","EntityType":"PolicyTerms","DateField":"DecideByDate","SameAsLink":"InsurancePolicyID","SameAsField":"CancelByDate","SetBy":"Seymour"},
+    {"Key":"x-dr-learner-driver-plans-permitexpires","Name":"Learner permit ends","EntityType":"LearnerDriverPlans","DateField":"PermitExpiresDate","SameAsLink":"PersonDocumentID","SameAsField":"ExpirationDate","SetBy":"Seymour"},
+    {"Key":"x-dr-insured-assets-coverageend","Name":"Cover on this item ends","EntityType":"InsuredAssets","DateField":"CoverageEndDate","SameAsLink":"PolicyID","SameAsField":"EndDate","SetBy":"Seymour"},
+    {"Key":"x-dr-credit-disputes-responsedue","Name":"Answer due","EntityType":"CreditDisputes","DateField":"ResponseDueDate","SameAsLink":"SentDocumentID","SameAsField":"ReplyDueDate","SetBy":"Seymour"},
+    {"Key":"x-dr-forgiveness-filings-answerexpected","Name":"Check on your forgiveness form","EntityType":"ForgivenessFilings","DateField":"AnswerExpectedDate","SameAsLink":"SentDocumentID","SameAsField":"ReplyDueDate","SetBy":"Seymour"},
+    {"Key":"x-dr-service-pauses-acton","Name":"Change this service","EntityType":"ServicePauses","DateField":"ActOnDate","SameAsLink":"TaskID","SameAsField":"DueDate","SetBy":"Seymour"},
+    {"Key":"x-dr-matter-deadlines-due","Name":"Legal deadline","EntityType":"MatterDeadlines","DateField":"DueDate","SameAsLink":"TaskID","SameAsField":"DueDate","SetBy":"Seymour"},
+    {"Key":"x-dr-advisory-matches-upby","Name":"Update now","EntityType":"AdvisoryMatches","DateField":"UpdateByDate","SameAsLink":"TaskID","SameAsField":"DueDate","SetBy":"Seymour"},
+    {"Key":"x-dr-breach-matches-actby","Name":"Act on this breach","EntityType":"BreachMatches","DateField":"ActByDate","SameAsLink":"TaskID","SameAsField":"DueDate","SetBy":"Seymour"},
+    {"Key":"x-dr-moves-movein","Name":"Move in","EntityType":"Moves","DateField":"MoveInDate","SameAsLink":"LifeChangeID","SameAsField":"EventDate","SetBy":"Seymour"},
+    {"Key":"x-dr-hardware-build-parts-returnby","Name":"Last day to return this part","EntityType":"HardwareBuildParts","DateField":"ReturnByDate","SameAsLink":"OrderID","SameAsField":"ReturnByDate","SetBy":"Seymour"},
+    {"Key":"x-dr-utility-rates-until","Name":"Rate ends","EntityType":"UtilityRates","DateField":"UntilDate","SameAsLink":"UtilityAccountID","SameAsField":"ContractEndDate","SetBy":"Seymour"},
+    {"Key":"x-dr-person-documents-expirion","Name":"Expires","EntityType":"PersonDocuments","DateField":"ExpirationDate","NoticeDays":180,"ShowOn":"Reminders and calendar","SetBy":"You","WhyText":"Passports take a while, and some countries want months left on them."},
+    {"Key":"x-dr-trip-destinations-arrival","Name":"Arrive","EntityType":"TripDestinations","DateField":"ArrivalDate","ShowOn":"Calendar only","SetBy":"Seymour"},
+    {"Key":"x-dr-trip-destinations-departure","Name":"Leave","EntityType":"TripDestinations","DateField":"DepartureDate","ShowOn":"Calendar only","WhyText":"The trip itself says when you are home again.","SetBy":"Seymour"},
+    {"Key":"x-dr-saved-places-until","Name":"Stop watching this place","EntityType":"SavedPlaces","DateField":"UntilDate","ShowOn":"Neither","WhyText":"It turns itself off. Nothing for you to do.","SetBy":"Seymour"},
+    {"Key":"x-dr-flashcards-due","Name":"Card to review","EntityType":"Flashcards","DateField":"DueDate","ShowOn":"Reminders only","NoticeDays":0,"SetBy":"Seymour","ShowAsOne":true},
+    {"Key":"x-dr-plan-year-limits-planyearend","Name":"Yearly benefits start over","EntityType":"PlanYearLimits","DateField":"PlanYearEndDate","SetBy":"Seymour","ShowAsOne":true},
+    {"Key":"x-dr-chores-nextdue","Name":"Chore due","EntityType":"Chores","DateField":"NextDueDate","SetBy":"Seymour","ShowAsOne":true},
+    {"Key":"x-dr-pet-care-schedules-nextdue","Name":"Pet care due","EntityType":"PetCareSchedules","DateField":"NextDueDate","SetBy":"Seymour","ShowAsOne":true},
+    {"Key":"x-dr-plant-care-schedules-nextdue","Name":"Plant care","EntityType":"PlantCareSchedules","DateField":"NextDueDate","SetBy":"Seymour","ShowAsOne":true},
+    {"Key":"x-dr-pantry-items-expirion","Name":"Use soon","EntityType":"PantryItems","DateField":"ExpirationDate","SetBy":"Seymour","ShowAsOne":true},
+    {"Key":"x-dr-care-products-replace","Name":"Time to replace","EntityType":"CareProducts","DateField":"ReplaceDate","SetBy":"Seymour","ShowAsOne":true},
+    {"Key":"x-dr-bread-bake-steps-planned","Name":"Dough step","EntityType":"BreadBakeSteps","DateField":"PlannedAt","SetBy":"Seymour","ShowAsOne":true}
+  ],
+  "WhoToTellGuides": [
+    {"Key":"x-wt-s-license","Name":"The new state's license office","ForChange":"A move to another state","PlaceType":"Vehicle or license","Timing":"First weeks","HowTo":"In person","HowURL":"https://www.usa.gov/state-motor-vehicle-services","WhatToDo":"Get a new one","WhyText":"Each state sets its own number of days for new residents.","FitsTable":"PersonDocuments","FitsField":"DocumentType","FitsValue":"Driver's license","FitsStateField":"IssuingPlaceKey","SortOrder":1,"SourceURL":"https://www.usa.gov/state-motor-vehicle-services"},
+    {"Key":"x-wt-s-permit","Name":"A permit for a learner","ForChange":"A move to another state","PlaceType":"Vehicle or license","Timing":"First weeks","HowTo":"In person","HowURL":"https://www.usa.gov/state-motor-vehicle-services","WhatToDo":"Get a new one","WhyText":"Practice hours may or may not count in the new state. Ask before the next lesson.","FitsTable":"LearnerDriverPlans","FitsStateField":"StateKey","SortOrder":2,"SourceURL":"https://www.usa.gov/state-motor-vehicle-services"},
+    {"Key":"x-wt-s-plates","Name":"Plates and registration","ForChange":"A move to another state","PlaceType":"Vehicle or license","Timing":"First weeks","HowTo":"In person","HowURL":"https://www.usa.gov/state-motor-vehicle-services","WhatToDo":"Get a new one","WhyText":"Some states want an inspection or an emissions test first.","FitsTable":"VehicleRegistrations","FitsStateField":"StateKey","SortOrder":3,"SourceURL":"https://www.usa.gov/state-motor-vehicle-services"},
+    {"Key":"x-wt-s-vote","Name":"Register to vote in the new state","ForChange":"A move to another state","PlaceType":"Vote","Timing":"First weeks","HowTo":"Online","HowURL":"https://vote.gov/","WhatToDo":"Get a new one","WhyText":"The old registration does not come with you.","FitsTable":"VoterRegistrations","FitsStateField":"StateKey","SortOrder":4,"SourceURL":"https://vote.gov/"},
+    {"Key":"x-wt-s-health","Name":"Health plan","ForChange":"A move to another state","PlaceType":"Insurance","Timing":"First week","HowTo":"Call","HowURL":"https://www.healthcare.gov/quick-guide/dates-and-deadlines/","WhatToDo":"Have it looked over","WhyText":"Most plans cover doctors in one area. A move can open a short time to pick a new one.","FitsTable":"InsurancePolicies","FitsField":"PolicyType","FitsValue":"Health","SortOrder":5,"SourceURL":"https://www.healthcare.gov/quick-guide/dates-and-deadlines/"},
+    {"Key":"x-wt-s-auto","Name":"Car insurance","ForChange":"A move to another state","PlaceType":"Insurance","Timing":"First week","HowTo":"Call","WhatToDo":"Change the address","WhyText":"The lowest coverage allowed and the price are set state by state.","FitsTable":"InsurancePolicies","FitsField":"PolicyType","FitsValue":"Auto","SortOrder":6,"SourceURL":"https://content.naic.org/cis_consumer_information.htm"},
+    {"Key":"x-wt-s-prolicense","Name":"A work license","ForChange":"A move to another state","PlaceType":"Work","Timing":"First weeks","HowTo":"Online","WhatToDo":"Transfer","WhyText":"A nurse, a notary or a teacher is licensed by one state. Ask what the new one accepts before the first day of work.","FitsTable":"PersonCertifications","FitsStateField":"JurisdictionPlaceKey","SortOrder":7,"SourceURL":"https://www.careeronestop.org/toolkit/training/find-local-training.aspx"},
+    {"Key":"x-wt-s-stateform","Name":"State tax form at work","ForChange":"A move to another state","PlaceType":"Work","Timing":"First weeks","HowTo":"In person","HowURL":"https://www.usa.gov/state-taxes","WhatToDo":"Get a new one","WhyText":"Pay is taxed by the state you work and live in, from the first check.","FitsTable":"WithholdingForms","FitsStateField":"StateKey","SortOrder":9,"SourceURL":"https://www.usa.gov/state-taxes"},
+    {"Key":"x-wt-s-taxes","Name":"Two state tax returns for the year you move","ForChange":"A move to another state","PlaceType":"Government benefits","Timing":"Later","HowTo":"With my taxes","HowURL":"https://www.usa.gov/state-taxes","WhatToDo":"Just tell","WhyText":"You usually file part of the year with each state.","FitsTable":"TaxReturns","FitsStateField":"StateKey","SortOrder":10,"SourceURL":"https://www.usa.gov/state-taxes"},
+    {"Key":"x-wt-s-iep","Name":"A support plan at school","ForChange":"A move to another state","PlaceType":"School","Timing":"First week","HowTo":"In person","WhatToDo":"Transfer","WhyText":"The new school has to give similar help while it decides. Bring a copy the first day.","FitsTable":"SupportPlans","FitsStateField":"StateKey","SortOrder":11,"SourceURL":"https://sites.ed.gov/idea/"},
+    {"Key":"x-wt-s-benefits","Name":"Food, cash or medical help from the state","ForChange":"A move to another state","PlaceType":"Government benefits","Timing":"First week","HowTo":"Call","HowURL":"https://www.usa.gov/state-social-services","WhatToDo":"Close","WhyText":"State benefits do not move. Close the old case and apply in the new state.","FitsTable":"BenefitCases","FitsStateField":"BenefitProgramID.StateKey","SortOrder":12,"SourceURL":"https://www.usa.gov/state-social-services"},
+    {"Key":"x-wt-s-pets","Name":"Shots, tags and the chip","ForChange":"A move to another state","PlaceType":"Pet chip or vet","Timing":"First weeks","HowTo":"Call","WhatToDo":"Get a new one","WhyText":"The new state may want a health paper from the vet for the trip, and the new county sells its own dog license. Change the address on the chip too.","FitsTable":"Pets","SortOrder":13,"SourceURL":"https://www.aphis.usda.gov/pet-travel"}
+  ],
+  "Moves": [
+    {"Key":"x-move-co","Name":"Colorado, if Morgan takes the clinic job","FromHomeID":"home-maple","MoveType":"Long distance","DestinationPlaceKey":"state:US-CO","ReasonText":"A clinic near Sidewinder asked Morgan twice. Nobody has packed anything.","MoveOutDate":"today+14m","MoveInDate":"today+14m","HowMoving":"Movers","EmployerPays":"Part","DistanceMiles":1330,"Status":"On hold"}
+  ],
+  "PlacesToTell": [
+    {"Key":"x-pt-co-nurse","MoveID":"x-move-co","Name":"Nurse license, Colorado","EntityType":"PersonCertifications","EntityKey":"a2-pcert-rn","PlaceType":"Work","Importance":"Before you move","WhyText":"No first shift without it.","HowTo":"Online","WhatToDo":"Transfer","Status":"To do","WhoToTellGuideID":"x-wt-s-prolicense"}
+  ],
+  "ClosedDays": [
+    {"Key":"x-cd-lib-eve","Name":"Christmas Eve","WhoCloses":"One office","HolidayDate":"2026-12-24","ClosedDate":"2026-12-24","ClosesEarlyAt":"13:00","OrganizationID":"org-serling","Notes":"From the sign on the library door."},
+    {"Key":"x-cd-lib-nye","Name":"New Year's Eve","WhoCloses":"One office","HolidayDate":"2026-12-31","ClosedDate":"2026-12-31","ClosesEarlyAt":"13:00","OrganizationID":"org-serling","Notes":"From the sign on the library door."},
+    {"Key":"x-cd-trash-ny","Name":"New Year's Day","WhoCloses":"Trash pickup","HolidayDate":"2027-01-01","ClosedDate":"2027-01-01","OrganizationID":"org-city","Notes":"A Friday, so Tuesday pickup stays put."}
+  ],
+  "SavedPlaces": [
+    {"Key":"x-sp-owen","Name":"Uncle Owen's place, Arizona","PlaceKey":"state:US-AZ","TimeZone":"America/Phoenix","PlaceType":"Travel","AlertsOn":true,"WantsTravelAlerts":true,"FromDate":"today+194","UntilDate":"today+199","Notes":"Arizona keeps one clock all year, so in July it is three hours behind home, not two."}
+  ],
+  "Trips": [
+    {"Key":"x-trip-west","Name":"Two weeks out west to Uncle Owen's","Description":"The long way there, the museum Tina talks about, and a porch at the end.","Purpose":"Family","TripKind":"Road trip","Status":"Planning","StartDate":"today+189","EndDate":"today+203","DaysNeeded":15,"DecideByDate":"today+3m","EstimatedCost":3800,"CurrencyCode":"USD","HomeID":"home-maple","VehicleID":"car-ecto","MaxDriveHoursPerDay":7,"HoursBetweenStops":2.5,"EmergencyPersonID":"p-agatha","WillDoLaundry":true,"DressiestPlan":"Casual"}
+  ],
+  "TripDestinations": [
+    {"Key":"x-dest-stl","TripID":"x-trip-west","Name":"St. Louis","SortOrder":1,"ArrivalDate":"today+189","DepartureDate":"today+190","StateKey":"state:US-MO","PlaceKey":"state:US-MO","CountryKey":"country:US","TimeZone":"America/Chicago","CurrencyCode":"USD","StopKind":"Stay"},
+    {"Key":"x-dest-santafe","TripID":"x-trip-west","Name":"Santa Fe","SortOrder":2,"ArrivalDate":"today+191","DepartureDate":"today+193","StateKey":"state:US-NM","PlaceKey":"state:US-NM","CountryKey":"country:US","TimeZone":"America/Denver","CurrencyCode":"USD","StopKind":"Stay"},
+    {"Key":"x-dest-owen","TripID":"x-trip-west","Name":"Uncle Owen's place","SortOrder":3,"ArrivalDate":"today+194","DepartureDate":"today+199","StateKey":"state:US-AZ","PlaceKey":"state:US-AZ","CountryKey":"country:US","TimeZone":"America/Phoenix","CurrencyCode":"USD","StopKind":"Stay","SavedPlaceID":"x-sp-owen"},
+    {"Key":"x-dest-roswell","TripID":"x-trip-west","Name":"Roswell","SortOrder":4,"ArrivalDate":"today+200","DepartureDate":"today+201","StateKey":"state:US-NM","PlaceKey":"state:US-NM","CountryKey":"country:US","TimeZone":"America/Denver","CurrencyCode":"USD","StopKind":"Stay","Notes":"Newt wants the hat."}
+  ],
+  "TripTravelers": [
+    {"Key":"x-trav-west-rowan","TripID":"x-trip-west","PersonID":"p-rowan","Role":"Organizer","EmergencyPersonID":"p-agatha"},
+    {"Key":"x-trav-west-morgan","TripID":"x-trip-west","PersonID":"p-morgan","Role":"Traveler"},
+    {"Key":"x-trav-west-elliott","TripID":"x-trip-west","PersonID":"p-elliott","Role":"Child"},
+    {"Key":"x-trav-west-newt","TripID":"x-trip-west","PersonID":"p-newt","Role":"Child"},
+    {"Key":"x-trav-west-k9","TripID":"x-trip-west","PetID":"pet-k9","Role":"Not going","Notes":"Stays home with Sam. Arizona in July is no place for paws."}
+  ],
+  "WorkTimeOff": [
+    {"Key":"x-off-west-rowan","PersonOrganizationID":"job-library","TimeOffType":"Vacation","TimeOffTypeID":"a1-tot-lib-vac","TripID":"x-trip-west","StartDate":"today+189","EndDate":"today+203","Hours":75,"Status":"Planned","AskByDate":"today+2m","DayPart":"All day","Notes":"Ten workdays, not counting the Monday the library is closed for the Fourth."},
+    {"Key":"x-off-west-morgan","PersonOrganizationID":"a2-job-arkham","TimeOffType":"Vacation","TimeOffTypeID":"a1-tot-ark","TripID":"x-trip-west","StartDate":"today+189","EndDate":"today+203","Hours":72,"Status":"Requested","RequestedDate":"today-3","DayPart":"All day","Notes":"Six shifts."}
+  ],
+  "MailRequests": [
+    {"Key":"x-mq-west","HomeID":"home-maple","RequestType":"Hold mail","Carrier":"USPS","StartDate":"today+189","EndDate":"today+203","TripID":"x-trip-west","ResumeHow":"Deliver it all","Status":"To do"}
+  ],
+  "SitterVisits": [
+    {"Key":"x-sv-west","SitType":"Mixed","SitterPersonID":"p-sam","HomeID":"home-maple","TripID":"x-trip-west","StartAt":"today+189 08:00","EndAt":"today+203 18:00","WhereWeAreText":"On the road, then Uncle Owen's","ReachMeText":"Rowan by text. Three hours behind once we are in Arizona.","CanGiveMedicine":true,"CanApproveCare":true,"CareSpendingLimit":500,"PayPer":"Visit","Status":"Asked","WaterFromText":"Green can. The back beds have their own timer."}
+  ],
+  "BreakPlanWeeks": [
+    {"Key":"x-bw-west-1","BreakPlanID":"g2-bp-summer","PersonID":"p-newt","WeekStartDate":"today+189","CoveredByType":"Trip","TripID":"x-trip-west","IsConfirmed":false},
+    {"Key":"x-bw-west-2","BreakPlanID":"g2-bp-summer","PersonID":"p-newt","WeekStartDate":"today+196","CoveredByType":"Trip","TripID":"x-trip-west","IsConfirmed":false}
+  ],
+  "PlannedCosts": [
+    {"Key":"x-pc-newt","OccasionID":"k-occ-newt","PlanYear":2027,"CostType":"Food","Description":"Pizza and a cake for eight","PlannedAmount":95,"DueDate":"today+16"}
+  ],
+  "CalendarEvents": [
+    {"Key":"x-ce-crib","CalendarID":"cal-family","Title":"Cribbage cup, first match","StartAt":"today+9 13:00","EndAt":"today+9 14:30","EstablishmentID":"c1-est-gamecafe","EventKind":"Game","EntityType":"TournamentMatches","EntityKey":"c1-tm-s1","DateField":"ScheduledAt"}
+  ],
+  "PhotoShoots": [
+    {"Key":"x-ps-maze","Name":"The hedge maze at first light","ShootType":"Landscape","TripID":"i-trip-overlook","SavedPlaceID":"i-sp-overlook","ShootDate":"today+38","LightWanted":"Golden hour morning","Status":"Planned","Notes":"Before anyone else walks in the snow."}
+  ],
+  "MealPlans": [
+    {"Key":"x-mp-west","Name":"On the road out west","StartDate":"today+189","EndDate":"today+203","PlanKind":"Trip","TripID":"x-trip-west","BudgetAmount":700,"Notes":"Cooler lunches, dinners out, one big pot of chili at Owen's."}
+  ],
+  "Journals": [
+    {"Key":"x-jr-garden","Name":"The back yard, year by year","JournalType":"Garden","GardenID":"j-g-back","FontStyle":"Handwritten","PromptKind":"Reflective","SortOrder":9}
+  ],
+  "Attachments": [
+    {"Key":"x-file-inspect","FileName":"maple-street-inspection-2019.pdf","Name":"Inspection report, 22 Maple Street","MediaType":"application/pdf","DocumentType":"Report","DocumentDate":"2019-05-04","PageCount":38,"EntityType":"PropertyInspections","EntityKey":"g4-pi-buyer"}
+  ]
+}

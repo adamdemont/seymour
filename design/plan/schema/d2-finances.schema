@@ -20,12 +20,16 @@ use InsurancePolicies | Every insurance policy you or your family have or had: h
 @money Premium | Price | RenewalDate
 @money CoverageAmount | Price
 @blur LastFour Notes
-@money CashValue | Owned | CashValueAsOfDate
-@money PolicyLoanBalance | Owed | CashValueAsOfDate
+@money CashValue | Owned | CashValueAsOfDate | Status = Pending, Active | not OwnerPersonID
+@money CashValue | Owned | CashValueAsOfDate | Status = Pending, Active | OwnerPersonID.IsMe
+@money CashValue | Owned | CashValueAsOfDate | Status = Pending, Active | OwnerPersonID.SharesMyMoney | not OwnerPersonID.IsMe
+@money PolicyLoanBalance | Owed | CashValueAsOfDate | Status = Pending, Active | not OwnerPersonID
+@money PolicyLoanBalance | Owed | CashValueAsOfDate | Status = Pending, Active | OwnerPersonID.IsMe
+@money PolicyLoanBalance | Owed | CashValueAsOfDate | Status = Pending, Active | OwnerPersonID.SharesMyMoney | not OwnerPersonID.IsMe
 @basic PolicyType ProviderOrganizationID Name LastFour StartDate RenewalDate Premium PremiumFrequency PaidHow
 @list PolicyType ProviderOrganizationID RenewalDate Premium Status
 @group What it covers: Deductible OutOfPocketMax CoverageAmount RequiredAutoLimit RequiredHomeLimit PaysClaimsAs ReimbursePercent WontCoverText AnnualMilesDeclared TripID
-@group Paying for it: EmployerPaysAmount TaxCreditAmount InstallmentFee NextPremiumDueDate GracePeriodDays PaidByPersonID PaidFromAccountID RecurringTransactionID CurrencyCode
+@group Paying for it: EmployerPaysAmount TaxCreditAmount InstallmentFee NextPremiumDueDate GracePeriodDays PaidByPersonID PaidFromAccountID RecurringTransactionID CurrencyCode OwnerPersonID
 @group Health plans: HealthPlanType NetworkName NeedsReferral FindDoctorURL IsHSAEligible PlanYearStartMonth NurseLinePhone
 @group Life and disability: LifeType TermYears RateClass ConvertByDate CashValue CashValueAsOfDate PolicyLoanBalance BenefitPercent WaitingPeriodDays BenefitMonths
 @group Who to call: ClaimsPhone ClaimsURL MemberPhone RoadsidePhone AgentPersonID AgentOrganizationID OnlineAccountID
@@ -114,6 +118,8 @@ use InsurancePolicies | Every insurance policy you or your family have or had: h
 +RequiredHomeLimit DECIMAL(14,2) | Umbrella: the least home liability you must carry, e.g. 300000.
 +RateClass TEXT | Life insurance: the health group that set the price, e.g. Preferred, no tobacco. It can be asked for again after you quit.
 +PaidByPersonID -> People | e.g. A daughter who pays her mom's drug plan.
++OwnerPersonID -> People | Whose policy it is, such as a parent's you look after. Empty = you. Its cash value then stays out of yours.
+@label OwnerPersonID | Policy belongs to
 
 use InsuredPeople | Who is on a policy, in what role, and when their cover starts and stops. The grid of people by policies reads this.
 @home D06
@@ -525,7 +531,7 @@ table EnrollmentPeriods | A window to join or change cover for one person: Medic
 @also E06 A01 F05 G02
 @title EnrollmentType, PersonID
 @subtitle Status, StartDate
-@date StartDate | Starts | 14 | Enrollment opens
+@date StartDate | FollowUp | 14 | Enrollment opens
 @date EndDate | Deadline | 30 | Enrollment closes
 @date CoverageStartDate | Starts | 3 | New cover starts
 @basic EnrollmentType PersonID StartDate EndDate Status ReasonText
@@ -873,7 +879,9 @@ table ClaimPayments | Money paid on a claim, to you or straight to a shop, lende
 @part InsuranceClaims
 @title PaymentType, Amount
 @date PaidDate | Happened
-@money Amount | Refunded | PaidDate | not PaidTo = Repair shop, Doctor or hospital, Someone else
+@money Amount | Refunded | PaidDate | not PaidTo = Repair shop, Doctor or hospital, Someone else | not PaymentType = Benefit, Total loss
+@money Amount | Earned | PaidDate | not PaidTo = Repair shop, Doctor or hospital, Someone else | PaymentType = Benefit
+@money Amount | Price | PaidDate | PaymentType = Total loss
 @basic InsuranceClaimID Amount PaidDate PaymentType PaidTo
 @list PaidDate PaidTo CheckDepositByDate DepositedDate
 @label InsuranceClaimID | Claim
@@ -901,10 +909,12 @@ table BenefitStatements | The insurer's statement about one health, dental, visi
 @list YouOwe MatchStatus PersonID StatementDate
 @group How they got there: NetworkSide AllowedAmount OtherPlanPaid DeductibleAmount CopayAmount CoinsuranceAmount NotCoveredAmount
 @group Why they paid less: ReasonCode ReasonText DenialCodeID
-@group Goes with: StatementDate InsuranceClaimID MedicalBillID ReplacesStatementID
+@group Goes with: DoctorID EstablishmentID StatementDate InsuranceClaimID MedicalBillID ReplacesStatementID
 @label InsurancePolicyID | Plan
 @label ProviderText | Doctor or place
 @label ServiceDate | Date of care
+@label DoctorID | Which doctor
+@label EstablishmentID | Which office
 @label BilledAmount | What they charged
 @label AllowedAmount | Agreed price
 @label YouOwe | You may owe
@@ -919,6 +929,8 @@ PersonID -> People | Who it is for. Empty = you.
 StatementDate DATE | Printed near the top.
 ServiceDate DATE | The day of the visit, not the day it was mailed.
 ProviderText TEXT | As printed.
+DoctorID -> Doctors | Then the statement also shows on the doctor's page, beside the visit.
+EstablishmentID -> Establishments | The clinic, hospital, dentist or vet.
 NetworkSide TEXT [Preferred network, In network, Out of network, Not sure]
 BilledAmount DECIMAL(12,2) | The full price before the plan's discount. Almost nobody pays this.
 AllowedAmount DECIMAL(12,2) | The price the plan and provider agreed on.
@@ -1186,7 +1198,7 @@ PlanOrder INTEGER | Its place in the household plan. Empty = not in the plan.
 SavingsGoalID -> SavingsGoals | The savings you're building for it.
 BudgetLineID -> BudgetLines
 WaitForSaleUntilDate DATE | Seymour reminds you when the usual sale starts.
-SaleMonthsText TEXT | e.g. November, January.
+SaleMonthsText TEXT | Months it usually goes on sale.
 ReplacesBelongingID -> Belongings | What you own now that it would replace.
 UsesPerYear INTEGER | Honest guess; gives the price per use.
 TriedFirst TEXT [Not yet, Own something like it, Asked a neighbor, Library or tool library, Looked at used, Nothing fits] | What you checked before paying full price.
@@ -1197,6 +1209,7 @@ UsedIsOK BOOLEAN! =false | Secondhand or refurbished is welcome. Shown on a shar
 ImageURL TEXT | Filled in from the link when the page shares one.
 @label BuyingGuideID | Kind of thing it is
 BuyingGuideID -> BuyingGuides | Brings the usual sale months, a fair wait before buying, and whether used is safe.
+@many SaleMonthsText | January, February, March, April, May, June, July, August, September, October, November, December
 
 use Orders | One purchase: an online order, a store receipt, a phone order or something bought from a person. Its lines are TransactionItems; each card charge and refund links here, even when one order is charged in parts.
 @done Status = Canceled, Returned
@@ -1305,8 +1318,11 @@ use Returns | A return or exchange: how it goes back, by when, and whether the r
 @subtitle Status, OrganizationID, SendByDate, ReturnMethod
 @date SendByDate | ReturnBy | 4 | Send the return
 @date RefundExpectedDate | Expected | 0 | Refund should be here
-@money RefundExpected | OwedToYou | RefundExpectedDate
-@money RefundReceived | Refunded | RefundDate
+@money RefundExpected | OwedToYou | RefundExpectedDate | Status = Approved, Sent back, Received by store
+# A thing that went back whole stops counting where it was bought (Belongings, Gifts), so its refund is not taken off twice.
+@money RefundReceived | Refunded | RefundDate | Status = Kept it
+@money RefundReceived | Refunded | RefundDate | not Status = Kept it | RefundTo = Store credit | GiftID.Direction = Received
+@money ReturnCost | Spent | SentDate
 @basic OrderID OrganizationID Reason Status ReturnMethod SendByDate LabelAttachmentID RefundExpected
 @list OrganizationID Status SendByDate RefundExpected RefundExpectedDate
 @group Sending it back: ReturnReference DropOffEstablishmentID StartedDate SentDate ReturnCost
@@ -1370,10 +1386,13 @@ table PurchaseProblems | A purchase that went wrong and your steps with the sell
 @date SellerReplyDueDate | FollowUp | 0 | Seller should have answered
 @date StartedDate | Happened
 @money AmountWanted | Price | StartedDate
-@money AmountRecovered | Refunded | ClosedDate
+# It lowers what the thing cost. With no thing named, nothing here counted the purchase, so there is nothing to lower.
+@money AmountRecovered | Refunded | ClosedDate | BelongingID
+@money AmountRecovered | Refunded | ClosedDate | VehicleID | not BelongingID
+@money AmountRecovered | Price | ClosedDate | not BelongingID | not VehicleID
 @basic ProblemType OrganizationID SellerText OrderID WhatHappened WhatIWant AmountWanted SellerReplyDueDate
 @list Stage AmountWanted StartedDate SellerReplyDueDate
-@group What it is about: TransactionItemID TransactionID BelongingID WarrantyID StartedDate
+@group What it is about: TransactionItemID TransactionID BelongingID VehicleID WarrantyID StartedDate
 @group Going higher: Stage AgencyText AgencyFiledDate MoneyDisputeID LegalMatterID ScamCheckID GovernmentCaseID
 @group How it ended: Outcome AmountRecovered ClosedDate
 @label OrganizationID | Seller
@@ -1392,6 +1411,8 @@ OrderID -> Orders
 TransactionItemID -> TransactionItems
 TransactionID -> Transactions | The charge in question.
 BelongingID -> Belongings | If you still have the thing.
+VehicleID -> Vehicles | A car, boat or bike with something wrong the seller should fix. Its repair visits are the proof.
+@label VehicleID | Which vehicle
 OrganizationID -> Organizations
 SellerText TEXT
 WhatHappened TEXT | Dates and plain facts. The letter uses this.
@@ -1421,7 +1442,7 @@ use GiftCards | Gift cards, store credit and prepaid cards you can still spend. 
 @subtitle CodeLastFour
 @date ExpiresAt | Expires | 30 | Gift card expires
 @date FeesStartDate | Deadline | 14 | Fees start on unused money
-@money Balance | Owned
+@money Balance | Owned | BalanceCheckedDate | Status = Ready to spend
 @basic OrganizationID AcceptedText CardKind Balance ExpiresAt CodeLastFour KeptAtText
 @list Balance ExpiresAt KeptAtText Status
 @group Balance: InitialBalance BalanceCheckedDate BalanceCheckURL FeesStartDate PricePaid CurrencyCode
@@ -1930,7 +1951,13 @@ use Gifts | A gift given or received: bought, wrapped, given, and whether the th
 @subtitle PersonID, Status, GiftDate
 @date GiftDate | Happened
 @date ThankYouDueDate | Due | 0 | Send a thank-you
-@money Cost | Price | GiftDate
+@money Cost | Spent | GiftDate | Direction = Given | Status = Bought, Wrapped, Given | not BelongingID
+@money Cost | Spent | GiftDate | Direction = Given | Status = Bought, Wrapped, Given | BelongingID.OwnerPersonID | not BelongingID.OwnerPersonID.IsMe | not BelongingID.OwnerPersonID.SharesMyMoney
+@money Cost | Planned | GiftDate | Direction = Given | Status = Planned
+@money Cost | Price | GiftDate | Direction = Received
+@money Cost | Price | GiftDate | Direction = Given | BelongingID | not Status = Planned | not BelongingID.OwnerPersonID
+@money Cost | Price | GiftDate | Direction = Given | BelongingID | not Status = Planned | BelongingID.OwnerPersonID.IsMe
+@money Cost | Price | GiftDate | Direction = Given | BelongingID | not Status = Planned | BelongingID.OwnerPersonID.SharesMyMoney | not BelongingID.OwnerPersonID.IsMe
 @date ReadyByDate | Due | 3 | Wrap or mail the gift
 @basic Direction PersonID FromOrToText Description OccasionID GiftDate Cost Status
 @list Direction PersonID GiftDate Status Cost
@@ -1985,7 +2012,7 @@ table GiftClaims | Who is buying what from a wish list or for the same person, s
 @also G02
 @title GiftIdeaID, PlannedPurchaseID, ClaimedByPersonID, ClaimedByText, Status
 @subtitle RevealDate
-@date RevealDate | Happened | 0 | Safe to show
+@date RevealDate | Starts | 0 | Safe to show
 @basic GiftIdeaID PlannedPurchaseID HiddenFromPersonID ClaimedByPersonID ClaimedByText Status RevealDate
 @list HiddenFromPersonID ShareAmount RevealDate
 @label GiftIdeaID | Gift idea
@@ -1996,6 +2023,16 @@ table GiftClaims | Who is buying what from a wish list or for the same person, s
 @label ShareAmount | Their part
 @label GiftID | The gift
 @label ShowOnItsWay | Say "something is on its way"
+@money ShareAmount | Refunded | SharePaidDate | GiftID | ClaimedByText
+@money ShareAmount | Refunded | SharePaidDate | GiftID | ClaimedByPersonID | not ClaimedByText | not ClaimedByPersonID.IsMe | not ClaimedByPersonID.SharesMyMoney
+@money ShareAmount | OwedToYou | | not SharePaidDate | GiftID | Status = Chipping in | ClaimedByText
+@money ShareAmount | OwedToYou | | not SharePaidDate | GiftID | Status = Chipping in | ClaimedByPersonID | not ClaimedByText | not ClaimedByPersonID.IsMe | not ClaimedByPersonID.SharesMyMoney
+@money ShareAmount | Spent | SharePaidDate | not GiftID | not ClaimedByPersonID | not ClaimedByText
+@money ShareAmount | Spent | SharePaidDate | not GiftID | ClaimedByPersonID.IsMe
+@money ShareAmount | Spent | SharePaidDate | not GiftID | ClaimedByPersonID.SharesMyMoney | not ClaimedByPersonID.IsMe
+@money ShareAmount | Owed | | not SharePaidDate | Status = Chipping in | not GiftID | not ClaimedByPersonID | not ClaimedByText
+@money ShareAmount | Owed | | not SharePaidDate | Status = Chipping in | not GiftID | ClaimedByPersonID.IsMe
+@money ShareAmount | Owed | | not SharePaidDate | Status = Chipping in | not GiftID | ClaimedByPersonID.SharesMyMoney | not ClaimedByPersonID.IsMe
 GiftIdeaID -> GiftIdeas | Fill this or the wish list item, not both.
 PlannedPurchaseID -> PlannedPurchases | An item from a household member's own wish list.
 HiddenFromPersonID -> People! | They never see this row, only "something is on its way" if you allow it.
@@ -2014,6 +2051,7 @@ oneof GiftIdeaID, PlannedPurchaseID
 SharePaidDate DATE | Empty while someone still means to chip in.
 SharePaidHow TEXT [Cash, Check, Payment app, Card, Other]
 TransactionID -> Transactions | When their share came to you, or yours went to them.
+# With a gift here, you bought it and their part comes back to you. Without one, someone else buys and the part is yours.
 table GiftSwapNames | Who draws whom in a gift swap, with people who should never draw each other. Seymour does the drawing and can hide the result from you too.
 @home D08
 @blur GivesToPersonID LastYearPersonID WishText
@@ -2059,9 +2097,13 @@ use Donations | Everything you gave: cash, goods, stock, miles and payroll gifts
 @subtitle AcknowledgmentNeededDate, Method
 @date DonationDate | Happened
 @date AcknowledgmentNeededDate | Deadline | 45 | Receipt letter needed for taxes
-@money Amount | Spent | DonationDate
+@money Amount | Spent | DonationDate | not DonorPersonID
+@money Amount | Spent | DonationDate | DonorPersonID.IsMe
+@money Amount | Spent | DonationDate | DonorPersonID.SharesMyMoney | not DonorPersonID.IsMe
 @money FairMarketValue | Price | DonationDate
-@money SiteTipAmount | Spent | DonationDate
+@money SiteTipAmount | Spent | DonationDate | not DonorPersonID
+@money SiteTipAmount | Spent | DonationDate | DonorPersonID.IsMe
+@money SiteTipAmount | Spent | DonationDate | DonorPersonID.SharesMyMoney | not DonorPersonID.IsMe
 @basic RecipientOrganizationID RecipientText DonationDate Method Amount FairMarketValue CauseType AcknowledgmentStatus
 @list Amount FairMarketValue Method CauseType AcknowledgmentStatus
 @group Goods, stock and miles: DonationPlaceID Miles InvestmentID SharesGiven CostBasis IsHeldOverAYear
@@ -2149,7 +2191,7 @@ table DonationItems | One thing in a bag or box you donated, with its condition 
 @basic DonationID Name ItemType Quantity Condition ClaimedValue
 @list ItemType Quantity Condition ClaimedValue
 @group Working out the value: LowValue HighValue ValueSource AppraisalAttachmentID DonationValueGuideID SoldForAmount
-@group Where you got it: BelongingID AcquiredHow AcquiredDate OriginalCost
+@group Where you got it: BelongingID VehicleID AcquiredHow AcquiredDate OriginalCost
 @label DonationID | Donation
 @label Name | What it is
 @label ItemType | Kind of thing
@@ -2162,6 +2204,8 @@ table DonationItems | One thing in a bag or box you donated, with its condition 
 DonationID -> Donations!
 Name TEXT! | e.g. Winter coat, wool.
 BelongingID -> Belongings | Marks the item as given away.
+VehicleID -> Vehicles | A car, boat or RV you donated. Its page then shows it left you and when to tell the state.
+@label VehicleID | From your vehicles
 ItemType TEXT! =Other [Women's clothing, Men's clothing, Children's clothing, Shoes, Bedding and linens, Furniture, Kitchen, Small appliance, Large appliance, Electronics, Computer, Books and media, Toys, Sports, Tools, Decor, Baby gear, Vehicle, Food, Art or collectible, Other] | For a car, you can usually claim only what the charity sold it for. They send a form.
 Quantity INTEGER! =1
 Condition TEXT! =Good [Like new, Good, Fair, Poor] | Clothes and household goods must be in good condition or better to deduct.
@@ -2490,7 +2534,7 @@ use VolunteerShifts | Each time you volunteered or signed up: hours, role, who c
 @also I03 A02 B01 K02 G02 H02
 @title VolunteerOpportunityID, OrganizationID, OrganizationText, ShiftDate
 @subtitle PersonID, Status
-@date ShiftDate | Happened | 1 | Volunteer shift
+@date ShiftDate | Appointment | 1 | Volunteer shift
 @basic OrganizationID OrganizationText VolunteerOpportunityID ShiftDate Hours PersonID WhatIDid CountsFor
 @list PersonID Hours Status CountsFor
 @group Time and miles: StartTime EndTime MilesDriven
@@ -2583,7 +2627,8 @@ table BloodDonations | Each blood, platelet or plasma donation, and the first da
 @also F05 K02
 @title DonationType, DonatedDate
 @subtitle PersonID, Status, NextEligibleDate
-@date DonatedDate | Happened
+@date DonatedDate | Appointment | 1 | Give blood
+@done Status = Gave, Turned away, Stopped early for DonatedDate
 @date NextEligibleDate | Starts | 3 | You can give blood again
 @date DeferralEndDate | Ends | 3 | Your wait to give ends
 @basic DonationType DonatedDate EstablishmentID PersonID Status NextEligibleDate
@@ -2950,9 +2995,9 @@ table SettlementDetails | The legal facts of one class action settlement: who is
 @part FreeOpportunities
 @title CaseName
 @date OptOutDate | Deadline | 14 | Last day to leave the settlement
-@date FinalHearingDate | Happened | 0 | Final hearing
+@date FinalHearingDate | Expected | 0 | Final hearing
 @date PaymentExpectedDate | Expected | 0 | Settlement payment due
-@money ExpectedPayout | OwedToYou | PaymentExpectedDate
+@money ExpectedPayout | OwedToYou | PaymentExpectedDate | ClaimFiledDate | not PaidDate
 @basic FreeOpportunityID CaseName OfficialURL CoveredText ProofLevel ClaimFiledDate OptOutDate ExpectedPayout
 @list ClaimFiledDate OptOutDate PaymentExpectedDate ExpectedPayout
 @group Who is in it: WhoIsIncluded BoughtFromDate BoughtUntilDate DefendantOrganizationID
@@ -3029,8 +3074,8 @@ table Rebates | Money back you must ask for: mail-in, energy and store rebates, 
 @subtitle VehicleID, Status, SubmitByDate
 @date SubmitByDate | Deadline | 10 | Send the rebate
 @date ExpectedDate | Expected | 0 | Rebate should have come
-@date PriceProtectedUntilDate | Ends | 2 | Last day for a price adjustment
-@money AmountExpected | OwedToYou | ExpectedDate
+@date PriceProtectedUntilDate | Deadline | 5 | Last day for a price adjustment
+@money AmountExpected | OwedToYou | ExpectedDate | Status = Sent, Approved
 @money AmountReceived | Refunded | ReceivedDate
 @basic Name RebateType OrganizationID AmountExpected SubmitByDate Status WhatToSend FormURL
 @list Status AmountExpected SubmitByDate ExpectedDate

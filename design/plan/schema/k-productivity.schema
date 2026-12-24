@@ -888,6 +888,8 @@ extend CalendarEvents
 +FileVersion INTEGER! =0 | Goes up each time you change the time, place or status, so a calendar file you sent earlier updates instead of adding a second one.
 @label InfoURL | Web page
 @label FileVersion | Times changed
++DateField TEXT | The date on that record this event stands for, e.g. WalkThroughAt. The two show once, and moving either one moves the other.
+@label DateField | Which date on it
 table CalendarEventChanges | One date of a repeating event that was moved, changed, called off or missed, or that has its own notes, without touching the rest.
 @home K02
 @part CalendarEvents
@@ -984,6 +986,8 @@ table CalendarEventRepeats | Every coming date of a repeating event after its fi
 @device
 @title CalendarEventID
 @date StartAt | Appointment | 1 | Starts
+@done CalendarEventID.Status = Canceled
+@done CalendarEventID.MyAnswer = Not going
 @basic CalendarEventID StartAt EndAt
 @list StartAt EndAt
 @label CalendarEventID | Repeating event
@@ -1018,7 +1022,7 @@ use EventAttendees | Who else is on a calendar event and what they answered.
 +check PersonID IS NOT NULL OR NameText IS NOT NULL OR OrganizationID IS NOT NULL OR Email IS NOT NULL
 ~Email TEXT | For the invitation, when they aren't in Contacts.
 
-use Occasions | A yearly date worth remembering that isn't already on a person: an anniversary, a graduation, a holiday you celebrate, a memorial. Birthdays come from the person.
+use Occasions | A yearly date worth remembering: an anniversary, a graduation, a holiday you celebrate, a memorial. Birthdays, wedding days and the day someone died already come from the person. Add one here only to plan it, and the two show as one line.
 @home K02
 @blur Name Notes
 @also K07 D08 G02
@@ -1226,7 +1230,7 @@ table Gatherings | A gathering you host, from a birthday dinner to a wedding: th
 @title EventID, GatheringType
 @subtitle HomeID, RSVPByDate
 @date RSVPByDate | Deadline | 3 | Replies due
-@money BudgetAmount | Planned
+@money BudgetAmount | Price
 @done RepliesClosedAt
 @basic EventID GatheringType ForPersonID HomeID GuestTarget RSVPByDate BudgetAmount
 @list HomeID ForPersonID GuestTarget RSVPByDate
@@ -1471,9 +1475,9 @@ extend Projects
 +ReviewEveryDays INTEGER | How often to look it over so it doesn't stall, e.g. 7.
 +NextReviewDate DATE | Moves on by itself each time you look it over.
 @date NextReviewDate | FollowUp | 0 | Look this project over
-table CountKinds | Things Seymour can count from your records, for a goal or a habit: books finished, miles walked, places visited, service hours. Pick one and progress keeps itself; add your own for anything else.
+table CountKinds | Things Seymour can count from your records, for a goal, a habit or a pattern: books finished, miles walked, hours slept, headaches, pressure drops. Pick one and progress keeps itself; add your own for anything else.
 @home K03
-@also A01 A04 B02 C03 D05 F03 G01 I01
+@also A01 A04 B02 C03 D05 F03 F05 F06 F07 G01 I01 I05
 @reference
 @title Name
 @subtitle Unit, UsedFor
@@ -1494,19 +1498,25 @@ table CountKinds | Things Seymour can count from your records, for a goal or a h
 @label SortOrder | Order
 Name TEXT! | e.g. Books finished.
 CountTable TEXT! | The table it reads, e.g. Workouts.
-CountMethod TEXT! =Count [Count, Count different, Sum, Latest, Average] | Count different = each one once, such as parks visited.
+CountMethod TEXT! =Count [Count, Count different, Sum, Latest, Average, Highest] | Count different = each one once, such as parks visited. Highest = the worst headache of the day.
 CountField TEXT | The number to add up, or for Count different the field that must differ, e.g. DistanceMiles.
 CountDateField TEXT! | Which date puts it in the period, e.g. StartedAt.
-CountPersonField TEXT | The field that says whose it is, e.g. PersonID. Empty in that field means you.
+CountPersonField TEXT | The field that says whose it is, e.g. PersonID. Empty in that field means you. One step away is written with a dot: PersonMedicationID.PersonID. No field here means it is the same for everyone, like the weather.
 CountFilters TEXT | JSON, as in SavedViews. A field on the linked record is written with a dot: {"WorkID.WorkType": "Book"}.
 Unit TEXT! | e.g. books, miles, hours.
-UsedFor TEXT! =Both [Goals, Habits, Both]
+UsedFor TEXT! =Both [Goals, Habits, Both, Patterns only]
 ModuleCode TEXT | Where those records live. Hidden while that module is off.
 SuggestedTarget DECIMAL(12,2) | Yours to change; not a rule.
 IsBuiltIn BOOLEAN! =true
 IsOn BOOLEAN! =true
 SortOrder INTEGER
 check CountMethod = 'Count' OR CountField IS NOT NULL
+@label IsForPatterns | Compare it day by day
+@label EmptyDayMeans | A day with nothing saved
+@label BetterWhen | Better when it is
+IsForPatterns BOOLEAN! =false | Offered when you look for things that move together: sleep, mood, headaches, pressure, tests, time outside.
+EmptyDayMeans TEXT! =Not known [Not known, None that day, None if the food log is whole] | A day with no headache saved is a day without one. A day with no mood saved is just missing, and is left out.
+BetterWhen TEXT [Higher, Lower, Depends] | So a two-week test knows which way is good news.
 extend Goals
 +PersonID -> People | Whose goal; empty = yours. Only their books, miles or hours count.
 +CountKindID -> CountKinds | What it counts from your records. It fills in the count choices below, and yours beat it.
@@ -1576,6 +1586,8 @@ extend Tasks
 @label TimeZone | Due time's zone
 @date SomedayReviewDate | FollowUp | 0 | Someday: still want to?
 @date RepeatUntilDate | Ends | 0 | Last time
++DateField TEXT | The date on that record this task meets, e.g. RespondByDate. The two show once, and when that date moves the task moves with it.
+@label DateField | Which date on it
 extend TaskCompletions
 +Result TEXT! =Done [Done, Partly, Skipped this time] | Skipped moves a repeating task to its next date without pretending it was done. Counts of finished things leave it out.
 +ForDueDate DATE | Which turn this was, when it was done early or late.
@@ -1722,6 +1734,7 @@ use Habits | Something you do again and again, want to stop, or only want to cou
 +check EndDate IS NULL OR StartDate IS NULL OR EndDate >= StartDate
 ~Why TEXT | Shown on the days you don't feel like it.
 ~ShowStreak BOOLEAN! =false | Off to start, since a broken streak makes some people quit.
+@many WeekdaysText | Mon, Tue, Wed, Thu, Fri, Sat, Sun
 use HabitCheckIns | How a habit went on one day.
 @home K03
 @blur Notes
@@ -1765,6 +1778,7 @@ EveryDays INTEGER
 TargetMeans TEXT! =At least [At least, At most, Exactly]
 WhyText TEXT | e.g. Four was easy; the doctor said five.
 unique HabitID, FromDate
+@many WeekdaysText | Mon, Tue, Wed, Thu, Fri, Sat, Sun
 table HabitTaps | Each tap of a counter, with its time, so the history shows when and not only how many.
 @home K03
 @also K05
@@ -2003,9 +2017,10 @@ IsLocked BOOLEAN! =false | Asks for its own passkey or password check, apart fro
 HideTitles BOOLEAN! =false | Lists show only the date.
 IsHiddenFromMemories BOOLEAN! =false | Stays out of "On this day" and year in review.
 ReminderTime TEXT | Local HH:MM.
-ReminderDaysText TEXT | Which days it reminds you, e.g. Mon, Thu. Empty = every day.
+ReminderDaysText TEXT | Which days it reminds you. Empty = every day.
 SortOrder INTEGER
 IsArchived BOOLEAN! =false
+@many ReminderDaysText | Mon, Tue, Wed, Thu, Fri, Sat, Sun
 use JournalEntries | What you wrote, dated by the day it's about. Photos and sound are files on it; people, places and records are links.
 @home K04
 @blur Name Content PlaceName Latitude Longitude PromptText
@@ -2452,7 +2467,7 @@ extend Lists
 +CoverAttachmentID -> Attachments
 +LifeArea TEXT [Work, Family, Health, Home, Friends, Learning, Fun, Errands, Rest, Volunteering, Travel, Other]
 +CategoryID -> Categories | Its folder.
-@money BudgetAmount | Planned | DueDate
+@money BudgetAmount | Price | DueDate
 extend ListItems
 @date DueDate | Due | 1 | List item due
 +Purpose TEXT [Buy, Do, Tell, Ask, Bring, Return, Give, Pack, See, Other]
@@ -2772,10 +2787,13 @@ table FileCopies | Where each paper or file is kept: the original and every copy
 @also H03 I05
 @title Label, KeptWhere, PlaceText
 @date CheckAgainDate | FollowUp | 0 | Check this copy
+@date NeedByDate | Due | 3 | Get them their copy
+@done CopyStatus = There now for NeedByDate
 @basic Label AttachmentID PersonDocumentID KeptWhere PlaceText IsOriginal
-@list IsOriginal WithPersonID LastSeenDate CheckAgainDate
+@list CopyStatus IsOriginal WithPersonID LastSeenDate CheckAgainDate
 @group What it is: EntityType EntityKey OwnerPersonID LibraryExportID IsCertified IsEncrypted
 @group Where it is: StorageLocationID WithPersonID WithOrganizationID HowToGetIt
+@group Who still needs one: CopyStatus ReasonText NeedByDate
 @group Dates: CopiedDate GivenDate ReturnedDate LastSeenDate CheckAgainDate IsMissing
 @label Label | What paper
 @label AttachmentID | The file
@@ -2798,6 +2816,9 @@ table FileCopies | Where each paper or file is kept: the original and every copy
 @label LastSeenDate | Last seen
 @label CheckAgainDate | Check it again on
 @label IsMissing | Can't find it
+@label CopyStatus | Where this copy stands
+@label ReasonText | Why they need it
+@label NeedByDate | Get it to them by
 AttachmentID -> Attachments
 PersonDocumentID -> PersonDocuments
 LibraryExportID -> LibraryExports | A whole backup.
@@ -2806,8 +2827,11 @@ PlaceText TEXT | e.g. Top drawer, blue folder.
 StorageLocationID -> StorageLocations
 WithPersonID -> People | A relative, a lawyer or a neighbor who keeps it.
 IsOriginal BOOLEAN! =false | The paper itself, not a copy.
+CopyStatus TEXT! =There now [There now, Should get one, They asked for one, Old version to swap] | When a will, policy or power of attorney is replaced, every copy of the old one turns to Old version to swap.
+ReasonText TEXT | e.g. She speaks for me at the hospital, so her copy has to be the signed one.
+NeedByDate DATE | Before a surgery, a trip or a first day of school.
 IsEncrypted BOOLEAN | Copies on a drive should be.
-CopiedDate DATE =today
+CopiedDate DATE | The day this copy was made. Empty while someone still needs one.
 CheckAgainDate DATE | Drives fail; once a year is enough.
 Notes TEXT
 check AttachmentID IS NOT NULL OR PersonDocumentID IS NOT NULL OR LibraryExportID IS NOT NULL
@@ -3451,7 +3475,7 @@ use MailItems | Letters, cards and packages, sent or received.
 @date ExpectedDate | Expected | 0 | Package expected
 @date SentDate | Happened
 @date DeliveredDate | Happened
-@money PostageCost | Spent | SentDate
+@money PostageCost | Spent | SentDate | SentDate
 @basic Direction MailType PersonID FromName Description Status ExpectedDate RespondByDate
 @list Direction Status ExpectedDate RespondByDate
 @group Tracking: Carrier TrackingNumber TrackingURL MailClass BoxCount SentDate DeliveredDate ExpectedUntilDate ArrivalWindowText
@@ -3558,3 +3582,52 @@ source your-ai | Your own AI account | | key kept on the device | Your provider'
 source maps-link | Directions in your maps app | | none | | free, link only | The stops you tap
 source irs-recordkeeping | IRS advice on how long to keep records | https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records | none | Public domain (not confirmed) | free | Nothing; ships with Seymour
 source usa-gov | USA.gov help replacing vital documents | https://www.usa.gov/replace-vital-documents | none | Public domain (not confirmed) | free, link only | Nothing until you tap it
+
+table DateRules | How Seymour treats each kind of date: how early it speaks up, how the next one is worked out, and which other date it always matches. One row covers every record of that kind. A reminder on one record, or that record's own "every", wins over it.
+@home X
+@also K02 K03
+@title Name
+@subtitle NoticeDays
+@basic Name EntityType DateField NoticeDays ShowOn RepeatEvery RepeatUnit
+@list NoticeDays ShowOn RepeatEvery RepeatUnit
+@group Which date: EntityType DateField ShowAsOne
+@group Comes round again: RepeatEvery RepeatUnit RepeatFrom LastDoneField IfDayOff DayOffGroup
+@group The same date elsewhere: SameAsLink SameAsField
+@group Kept by Seymour: SetBy WhyText
+Name TEXT! | In plain words, e.g. Practice the emergency plan.
+EntityType TEXT! | The kind of record, e.g. EmergencyPlans.
+DateField TEXT! | The date on it, e.g. NextPracticeDate.
+NoticeDays INTEGER | How many days ahead it speaks up. Empty = Seymour's usual for that date.
+ShowOn TEXT! =Reminders and calendar [Reminders and calendar, Reminders only, Calendar only, Neither] | Neither still keeps the date on its record.
+ShowAsOne BOOLEAN! =false | Several due at once make one line with a count, such as 8 cards to review. Off for people, money and anything with its own consequences.
+RepeatEvery INTEGER | e.g. 6, for every 6 months. Empty = the record says how often, or it happens once.
+RepeatUnit TEXT [Days, Weeks, Months, Years]
+RepeatFrom TEXT! =Completion [Due date, Completion] | Completion counts from the day you did it. Due date keeps its place in the year.
+LastDoneField TEXT | The field that says when it was last done, e.g. LastPracticedDate. Filling it in moves the next date.
+IfDayOff TEXT! =Keep the date [Keep the date, Day before, Day after] | When it lands on a weekend or holiday.
+DayOffGroup TEXT [Federal offices, State offices, County offices, City offices, Courts, Schools, Banks, Mail, Stock markets, Trash pickup, My job] | Whose days off count. My job uses the holidays your job keeps. Empty = federal offices.
+SameAsLink TEXT | The link to another record that holds this same date, e.g. CalendarEventID. The two show as one line, and moving either one moves the other.
+SameAsField TEXT | The date there, e.g. StartAt.
+SetBy TEXT! =You [Seymour, You] | Seymour's own rows can be changed; yours are kept when it updates.
+WhyText TEXT | Why this notice or this often, when there is a reason.
+unique EntityType, DateField
+check (RepeatEvery IS NULL) = (RepeatUnit IS NULL)
+check (SameAsLink IS NULL) = (SameAsField IS NULL)
+check NoticeDays IS NULL OR NoticeDays >= 0
+check RepeatEvery IS NULL OR RepeatEvery > 0
+@label Name | This date
+@label EntityType | Kind of record
+@label DateField | Which date
+@label NoticeDays | Tell me this many days ahead
+@label ShowOn | Show it on
+@label RepeatEvery | Comes round every
+@label RepeatUnit | Days, weeks, months or years
+@label RepeatFrom | Counts from
+@label LastDoneField | Last done is kept in
+@label IfDayOff | If it lands on a day off
+@label DayOffGroup | Whose days off
+@label SameAsLink | Same date as (link)
+@label SameAsField | Same date as (field)
+@label ShowAsOne | One line for all of them
+@label SetBy | Set by
+@label WhyText | Why

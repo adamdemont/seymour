@@ -97,10 +97,11 @@ use Doctors | A clinician: dentist, doctor, therapist, pharmacist or vet. Name a
 +Credentials TEXT | e.g. MD, DDS, LCSW.
 +FocusText TEXT | What they are known for or work with most, e.g. grief, children, sleep trouble, talk therapy (CBT). Helps you pick between two.
 +OrganizationID -> Organizations | The practice or health system.
-+LanguagesText TEXT | e.g. English, Spanish.
++LanguagesText TEXT | Languages they speak with patients.
 +ListingCheckedDate DATE | When the public listing was last read.
 +Notes TEXT
 ~AcceptingNewPatients BOOLEAN | As the office told you. Listings are often out of date, so call.
+@many LanguagesText | English, Spanish, American Sign Language, Arabic, Cantonese, French, German, Haitian Creole, Hindi, Italian, Japanese, Korean, Mandarin, Polish, Portuguese, Russian, Tagalog, Ukrainian, Vietnamese
 
 use PatientDoctors | The care team: who sees whom, and offices you are thinking about. Works for a named clinician or a whole office.
 @basic CareRole DoctorID EstablishmentID OrganizationID PersonID TreatsText Status VisitEveryMonths
@@ -234,7 +235,7 @@ use Appointments | The health part of one calendar event: reason, prep, what the
 @done Status = Completed, Canceled, Rescheduled, No-show, Left without being seen for StopEatingAt, StopDrinkingAt, VisitDate
 @done FollowUpAppointmentID for FollowUpDate
 @done Status = Canceled, Rescheduled for FollowUpDate
-@date StopDrinkingAt | Starts | 1 | Stop drinking
+@date StopDrinkingAt | Due | 1 | Stop drinking
 @label InterpreterStatus | Interpreter or captions
 @home F05
 @blur AppointmentType Reason Notes WhatTheySaid WhatChanged PrepText PregnancyID
@@ -276,7 +277,7 @@ use Appointments | The health part of one calendar event: reason, prep, what the
 +ExpectedCost DECIMAL(10,2) | Copay or quote.
 +HasVisitSummary BOOLEAN! =false | You have the printed or portal summary.
 +IsPortalChecked BOOLEAN! =false | Results and notes often show up there days before anyone calls.
-@date StopEatingAt | Starts | 1 | Stop eating
+@date StopEatingAt | Due | 1 | Stop eating
 +SentDocumentID -> SentDocuments | The medicine list or report you brought.
 +IsPaperworkDone BOOLEAN! =false | The forms they sent ahead, so you don't fill them in the waiting room.
 +FollowUpAppointmentID -> Appointments | The next visit, once it's booked.
@@ -397,7 +398,10 @@ table Surgeries | A surgery, procedure or hospital stay, past or planned: who, w
 @subtitle SurgeryType
 @date SurgeryDate | Appointment | 14 | Surgery
 @date RestrictionsUntilDate | Ends | 3 | Limits end
-@money EstimatedCost | Planned | SurgeryDate
+@money EstimatedCost | Planned | SurgeryDate | Status = Planned | not PersonID
+@money EstimatedCost | Planned | SurgeryDate | Status = Planned | PersonID.IsMe
+@money EstimatedCost | Planned | SurgeryDate | Status = Planned | PersonID.SharesMyMoney | not PersonID.IsMe
+@money EstimatedCost | Price | SurgeryDate | not Status = Planned
 PersonID -> People
 PetID -> Pets
 Name TEXT! | e.g. Right knee replacement, wisdom teeth.
@@ -957,8 +961,8 @@ use PersonMedications | The medicine list: one medicine one person (or pet) take
 @label SavingsCardName | Copay or savings card
 @done Status = Stopped, Finished
 @done Status = Active, As needed for StartDate, PausedUntilDate
-@date PausedUntilDate | Starts | 1 | Start this medicine again
-@date StartDate | Starts | 1 | New medicine starts
+@date PausedUntilDate | Due | 1 | Start this medicine again
+@date StartDate | Due | 1 | New medicine starts
 @date SavingsCardExpiresDate | Expires | 30 | Medicine savings card ends
 @blur SavingsCardName
 @label MaxDaysPerWeek | Most days in a week
@@ -1138,7 +1142,9 @@ table MedicationFills | One fill or bottle: quantity, refills left, lot, expirat
 @subtitle DaysSupply
 @date ExpirationDate | Expires | 30 | Medicine expires
 @date FilledDate | Happened
-@money PricePaid | Spent | FilledDate
+@money PricePaid | Spent | FilledDate | not FillStatus = Never picked up | not PaidByPersonID
+@money PricePaid | Spent | FilledDate | not FillStatus = Never picked up | PaidByPersonID.IsMe
+@money PricePaid | Spent | FilledDate | not FillStatus = Never picked up | PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
 PersonMedicationID -> PersonMedications!
 FilledDate DATE! =today
 Quantity DECIMAL(10,2) | e.g. 90 tablets.
@@ -1164,6 +1170,8 @@ check DaysSupply IS NULL OR DaysSupply > 0
 FillStatus TEXT! =Picked up [Asked for, Waiting on the prescriber, Waiting on insurance, On order, Ready, On the way, Picked up, Never picked up] | Where a refill is stuck, so you know who to call.
 ReadyDate DATE | When the pharmacy or the mail said.
 PickUpByDate DATE | Pharmacies put it back on the shelf after a week or two.
+PaidByPersonID -> People | Leave empty when it was you. What someone else pays stays out of your costs.
+@label PaidByPersonID | Who paid
 
 table MedicinePrices | One price you were quoted for a medicine: which pharmacy, how many, with a card, a plan or cash, and how long it holds. Compare them side by side before you fill.
 @basic MedicationID PersonMedicationID EstablishmentID PriceKind Quantity Price PriceDate
@@ -1418,7 +1426,8 @@ use Vaccinations | Every shot with its date, lot and proof. Prints for school, w
 @also B01 G02 G05 I01
 @title VaccineName, DoseNumber
 @subtitle PersonID, DateGiven
-@date DateGiven | Happened
+@date DateGiven | Appointment | 1 | Vaccine
+@done Status = Given, Immune by blood test, Had the illness, Exempt for DateGiven
 @date NextDueDate | Due | 30 | Next dose
 @date ProofExpiresDate | Expires | 30 | Vaccine proof ends
 -oneof PersonID, PetID
@@ -1776,6 +1785,8 @@ use MedicalBills | One bill checked against the visit, the estimate and the insu
 @date DisputeByDate | Deadline | 14 | Last day to dispute
 @date ServiceDate | Happened
 @money LeftToPay | Owed | DueDate | not PaidByPersonID
+@money LeftToPay | Owed | DueDate | PaidByPersonID.IsMe
+@money LeftToPay | Owed | DueDate | PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
 -CurrencyCode
 ~BilledAmount DECIMAL(12,2) | Before any discount.
 ~AmountOwed DECIMAL(12,2) | Your share on this bill.
@@ -2018,7 +2029,9 @@ table HealthDevices | Equipment for health, worn, used or implanted: hearing aid
 @date NextServiceDate | Service | 7 | Device care due
 @date ReplaceByDate | Due | 60 | Time to replace
 @date RentalEndDate | ReturnBy | 7 | Return rented equipment
-@money PurchasePrice | Spent | PlacedDate
+@money PurchasePrice | Spent | PlacedDate | not BelongingID.PurchasePrice | not PaidByPersonID
+@money PurchasePrice | Spent | PlacedDate | not BelongingID.PurchasePrice | PaidByPersonID.IsMe
+@money PurchasePrice | Spent | PlacedDate | not BelongingID.PurchasePrice | PaidByPersonID.SharesMyMoney | not PaidByPersonID.IsMe
 PersonID -> People
 PetID -> Pets
 Name TEXT! | e.g. Mom's walker, left hearing aid.
@@ -2067,6 +2080,8 @@ Status TEXT! =In use [Ordered, In use, Spare, In repair, Returned, Replaced, Rem
 OnEmergencyCard BOOLEAN! =false
 Notes TEXT
 atmostone PersonID, PetID
+PaidByPersonID -> People | Leave empty when it was you. What someone else pays stays out of your costs.
+@label PaidByPersonID | Who paid
 table HealthDeviceSettings | A setting on a device and when it changed: pressure, programs, pump rates.
 @basic HealthDeviceID SettingName SettingValue SetDate
 @list SetDate SetByDoctorID IsCurrent
@@ -2581,7 +2596,11 @@ use DentalTreatments | Dental work advised or done: which teeth, how soon, the f
 @done Status = Done, Declined, No longer needed for PlannedDate
 @done DoneDate for PlannedDate
 @money Cost | Price | PlannedDate
-@money PatientPays | Planned | PlannedDate
+# Advice is only a price until you say yes: two offices may advise two fixes for one tooth.
+@money PatientPays | Planned | PlannedDate | Status = Planned, Scheduled, Started | not PersonID
+@money PatientPays | Planned | PlannedDate | Status = Planned, Scheduled, Started | PersonID.IsMe
+@money PatientPays | Planned | PlannedDate | Status = Planned, Scheduled, Started | PersonID.SharesMyMoney | not PersonID.IsMe
+@money PatientPays | Price | PlannedDate | Status = Recommended
 @home F01
 @blur Procedure WhyText Notes DeclineReason
 @also F05 D06
@@ -2744,7 +2763,8 @@ table OrthodonticPlans | Braces, aligners or a retainer from start to finish.
 @done Status = Done, Stopped
 @done Status = Retainer for PlannedEndDate, NextChangeDate
 @money TotalFee | Price | StartDate
-@money YourShare | Planned | StartDate
+@money YourShare | Planned | StartDate | Status = Considering
+@money YourShare | Price | StartDate | not Status = Considering
 @home F01
 @also G02 D02
 @title ApplianceType, PersonID
@@ -3014,8 +3034,9 @@ use NutritionTargets | A daily goal for one nutrient, with who set it.
 +PerMeal BOOLEAN! =false | e.g. carbs each meal.
 +SourceURL TEXT
 +ShowNumbers BOOLEAN! =true | Off in no-numbers mode.
-+DaysText TEXT | e.g. Mon, Wed, Fri for training days. Empty = every day.
++DaysText TEXT | e.g. training days only. Empty = every day.
 ~EndDate DATE | Empty = until you change it.
+@many DaysText | Mon, Tue, Wed, Thu, Fri, Sat, Sun
 
 table NutrientGuidelines | The published daily amount of a nutrient for an age, sex or pregnancy. Label Daily Values are one number for everyone over 4; these fit the person.
 @home F02
@@ -3828,7 +3849,8 @@ table Fasts | A stretch without food: before a test, before surgery, or by choic
 @also F05
 @title FastKind, StartedAt
 @subtitle PersonID
-@date StartedAt | Happened
+@date StartedAt | Appointment | 1 | Fast starts
+@done EndedAt for StartedAt
 PersonID -> People
 FastKind TEXT! =My choice [My choice, Before a test, Before surgery]
 AppointmentID -> Appointments
@@ -4066,12 +4088,12 @@ use FitnessPrograms | A routine, training plan or physical therapy sheet you fol
 @label MedicalConditionID | Condition
 @done Status = Finished, Dropped
 @done Status = Active for PausedUntilDate
-@date PausedUntilDate | Starts | 0 | Ready to move again?
+@date PausedUntilDate | FollowUp | 0 | Ready to move again?
 @home F03
 @also F05 K02
 @title Name
 @subtitle PersonID, Status, EventDate
-@date EventDate | Starts | 30 | Race or event day
+@date EventDate | Appointment | 14 | Race or event day
 @date EndDate | Ends | 7 | Program ends
 ~Goal TEXT [Get moving, Strength, Endurance, Weight, Mobility, Balance, Recovery (PT), Event, Back after a break, Other]
 +ProgramKind TEXT! =Routine [Routine, Training plan, Physical therapy, Stretch and balance, Short workouts, Easy return, Desk breaks]
@@ -4685,7 +4707,10 @@ use CareProducts | One bottle, tube or brush: opened, replace-by, price, and wou
 @subtitle ProductType
 @date ReplaceDate | Due | 0 | Time to replace
 @date ExpirationDate | Expires | 30 | Product expires
-@money Price | Spent | PurchasedDate
+# Someone else pays for their own. If you paid, add a cost row here.
+@money Price | Spent | PurchasedDate | not PersonID
+@money Price | Spent | PurchasedDate | PersonID.IsMe
+@money Price | Spent | PurchasedDate | PersonID.SharesMyMoney | not PersonID.IsMe
 -CurrencyCode
 ~ProductType TEXT! =Skin care [Toothpaste, Toothbrush, Floss, Mouthwash, Shampoo, Conditioner, Hair care, Hair color, Soap, Body wash, Deodorant, Lotion, Sunscreen, Skin care, Makeup, Makeup tools, Razor, Shaving, Nail care, Scent, Period product, Contact lens case, Loofah or sponge, Baby care, Incontinence, Other]
 ~ReplaceDate DATE | Worked out from when you opened it; change it any time.
@@ -4750,7 +4775,7 @@ use CareRoutines | A routine for a person or the whole home: morning, after scho
 ~Schedule TEXT! =Morning [Morning, Evening, Daily, Chosen days, Weekly, Every two weeks, Monthly, Each season, As needed]
 +RoutineKind TEXT! =Personal care [Personal care, Teeth, Skin, Hair, Wind-down, Child, Teen, Caregiving, Household, After school, Homework, Meals, Nap, Bath, Bedtime, Medicine]
 +TimeText TEXT | Local time, HH:MM.
-+DaysText TEXT | For chosen days, with commas: Mon, Wed, Fri.
++DaysText TEXT | For chosen days.
 +NextDueDate DATE | For weekly and longer routines.
 +IsForHousehold BOOLEAN! =false | A shared prompt with nobody's name on it.
 +PromptText TEXT | The words the reminder uses, e.g. "Fresh towels day".
@@ -4763,6 +4788,9 @@ use CareRoutines | A routine for a person or the whole home: morning, after scho
 +SetByDoctorID -> Doctors
 +UntilDate DATE | For one with an end, e.g. a week of salt water rinses after a tooth is out.
 +MedicalConditionID -> MedicalConditions | e.g. eczema, head lice, a healing wound.
+@many DaysText | Mon, Tue, Wed, Thu, Fri, Sat, Sun
++WorkDays TEXT! =Any day [Any day, Work days only, Days off only] | Follows the shifts of the person it is for.
+@label WorkDays | On work days or days off
 table CareRoutineSteps | One step, with its product, picture and whether it is part of the two-minute version.
 @basic CareRoutineID StepText StepKind CareProductID IsShortVersion DaysText
 @list CareProductID IsShortVersion DaysText HelpNeeded
@@ -4803,9 +4831,10 @@ HelpNeeded TEXT [None, Reminder, Some help, Full help]
 ShowOnBoard BOOLEAN! =true | On the morning board and their own page.
 ShowToSitters BOOLEAN! =true
 @also G02
-DaysText TEXT | e.g. Mon, Thu for a strong cream you don't use every night. Empty = every time.
+DaysText TEXT | e.g. two days for a strong cream you don't use every night. Empty = every time.
 WaitMinutes INTEGER | e.g. 10 for a cream to sink in.
 PersonMedicationID -> PersonMedications | Ticking the step logs the dose too, once.
+@many DaysText | Mon, Tue, Wed, Thu, Fri, Sat, Sun
 table CareStepLogs | A step done on a day. A day counts when every short-version step is done.
 @title CareRoutineStepID, LogDate
 @basic CareRoutineStepID LogDate Status PersonID
@@ -4851,8 +4880,13 @@ use GroomingVisits | The details of a haircut, nails or similar visit. Time and 
 @title VisitType, VisitDate
 @subtitle PersonID, NextVisitDate
 @date NextVisitDate | FollowUp | 7 | Book the next one
-@money Cost | Spent | VisitDate
-@money Tip | Spent | VisitDate
+# Someone else pays for their own. If you paid, add a cost row here.
+@money Cost | Spent | VisitDate | not PersonID
+@money Cost | Spent | VisitDate | PersonID.IsMe
+@money Cost | Spent | VisitDate | PersonID.SharesMyMoney | not PersonID.IsMe
+@money Tip | Spent | VisitDate | not PersonID
+@money Tip | Spent | VisitDate | PersonID.IsMe
+@money Tip | Spent | VisitDate | PersonID.SharesMyMoney | not PersonID.IsMe
 -VisitAt, EstablishmentID, PlaceName, CurrencyCode
 ~VisitType TEXT! =Haircut [Haircut, Barber, Beard, Wash and style, Color, Braids or locs, Nails, Brows, Lashes, Waxing, Massage, Facial, Makeup, Tattoo or piercing, Other]
 +CalendarEventID -> CalendarEvents | Two children, or a cut and nails, can share one event. Empty for an old visit with no time.
@@ -5081,6 +5115,8 @@ extend UtilityAccounts
 @label MedicalListStatus | On their medical need list
 @label MedicalListRenewDate | Medical need form ends
 @date MedicalListRenewDate | Renews | 30 | Renew the medical need form with the power company
+@done StopDate for MedicalListRenewDate
+@done MedicalListStatus = Not needed, Refused for MedicalListRenewDate
 +MedicalListStatus TEXT [Not needed, Not asked yet, Form sent, On the list, Refused] | Many power companies keep a list of homes with medical equipment, warn them first and are slower to shut them off. A doctor signs the form. It is not a promise of power.
 +MedicalListRenewDate DATE | Most ask for a new form every year.
 # The numbers health tools compare with (a dispute limit, days to answer a request, hours a plan wants) are rows here, never typed into a tool.
@@ -5707,11 +5743,12 @@ MinutesPerDay INTEGER
 ItemsPerDay INTEGER
 FromTimeText TEXT | Not between these times, HH:MM.
 UntilTimeText TEXT | HH:MM.
-DaysText TEXT | Which days, with commas: Sun, Mon, Tue. Empty = every day.
+DaysText TEXT | Empty = every day.
 EnoughText TEXT | What the stop page says.
 InsteadCopingToolID -> CopingTools | What to do instead.
 IsStrict BOOLEAN! =false | False: you can carry on with one tap.
 IsOn BOOLEAN! =true
+@many DaysText | Mon, Tue, Wed, Thu, Fri, Sat, Sun
 table DigitalUseDays | Minutes and items by module for one day on this device, only to keep your own limits.
 @basic UseDate ModuleCode Minutes ItemsSeen
 @list Minutes StopsShown StopsKept
@@ -5876,7 +5913,7 @@ ScheduleKind TEXT! =Usual [Usual, Weekend, Shift, Child, Travel]
 GoalHours DECIMAL(4,2) | Most adults need 7 or more, says the CDC.
 BedTimeText TEXT | HH:MM.
 WakeTimeText TEXT | HH:MM. Keeping this the same every day helps most.
-DaysText TEXT | The evenings it covers, with commas: Sun, Mon, Tue, Wed, Thu. Empty = every night.
+DaysText TEXT | The evenings it covers. Empty = every night.
 GetReadyMinutes INTEGER | Morning time before you leave, for the ideal bedtime.
 WindDownRoutineID -> CareRoutines
 QuietFromText TEXT | Quiet hours for the home, HH:MM.
@@ -5892,6 +5929,7 @@ IsActive BOOLEAN! =true
 FromDate DATE | When it only holds for a while: a school year, a summer, the weeks with a newborn.
 UntilDate DATE
 ShiftPatternID -> ShiftPatterns | For changing shifts: this is the schedule to use on the days this pattern has a shift.
+@many DaysText | Mon, Tue, Wed, Thu, Fri, Sat, Sun
 # content WakeWindows | How long babies and children are usually awake between sleeps, by age, with the source. Ships as a content file, not a table.
 #   AgeText TEXT!
 #   FromAgeMonths INTEGER!
@@ -6083,7 +6121,7 @@ table BodyClockPlans | A light, nap and bedtime plan for a shift change or a lon
 @also A01 I01
 @title Name
 @subtitle PersonID, Status, StartDate
-@date StartDate | Starts | 1 | Start shifting your sleep
+@date StartDate | Appointment | 1 | Start shifting your sleep
 Name TEXT!
 PersonID -> People
 PlanKind TEXT! [Shift change, Jet lag, New school time, Clock change]
@@ -6207,3 +6245,5 @@ source epa-uv | EPA UV index forecast | https://data.epa.gov/dmapservice/getEnvi
 source airnow | AirNow air quality | https://docs.airnowapi.org | free key | Credit the local agencies and AirNow, say data are preliminary, show unaltered; old ZIP code services ended September 30, 2026, so use /aq/forecast/current and /aq/observation/current/ziplatlong (checked Dec 24, 2026) | free | A ZIP code
 source own-ai | Your own AI account | | your account | | what your provider charges | Only the text you see and send
 source phone-app | The later Seymour phone app | | none | | later | Nothing leaves the phone
+@label CountKindID | Counted by
+CountKindID -> CountKinds | How the number is read each day, from the same list goals, habits and patterns use.

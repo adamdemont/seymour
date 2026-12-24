@@ -75,7 +75,7 @@ table CommitteeSeats | Who sits on which committee, and in what role.
 @home E01
 @part OfficeHolders
 @title OfficeHolderID, GovernmentBodyID
-@date EndDate | Ends
+@date EndDate | Ends | 0 | Committee seat ends
 @basic OfficeHolderID GovernmentBodyID Role StartDate
 @list Role StartDate EndDate
 @label OfficeHolderID | Official
@@ -460,7 +460,7 @@ use Elections | One election, with every deadline that applies to your address.
 @date EarlyVotingStart | Starts | 3 | Early voting starts
 @date EarlyVotingEnd | Ends | 3 | Early voting ends
 @date OverseasBallotReturnDeadline | Deadline | 21 | Ballot from abroad due
-@date CertificationDate | Happened
+@date CertificationDate | Expected | 0 | Results should be official
 @basic Name ElectionDate ElectionType JurisdictionLevel RegistrationDeadline MailBallotReturnDeadline EarlyVotingStart Status
 @list ElectionDate RegistrationDeadline EarlyVotingStart ResultsStatus
 @group Registering: RegistrationReceivedByDate RegistrationMailRule HasSameDayRegistration
@@ -750,7 +750,7 @@ table VotingSites | A place to vote or drop off a ballot in one election, with i
 @also I01
 @title SiteType, EstablishmentID
 @subtitle OpensDate
-@date OpensDate | Starts
+@date OpensDate | Starts | 1 | Voting opens here
 @basic ElectionID EstablishmentID SiteType OpensDate ClosesDate HoursText IsMine
 @list OpensDate ClosesDate HoursText IsMine
 @label EstablishmentID | Place
@@ -779,7 +779,7 @@ WaitURL TEXT
 SourceURL TEXT | The page this came from, so you can check it.
 CheckedDate DATE | When this was last compared with the source.
 index ElectionID, SiteType
-@date ClosesDate | Ends
+@date ClosesDate | Ends | 1 | Last day to vote here
 
 use VotingHistory | One person and one election: the plan, the mail ballot's progress and whether it counted. Never who they voted for.
 @home E02
@@ -1157,7 +1157,7 @@ table CivicOpenings | A way to take part: an open board seat, a petition, a poll
 @title Name
 @subtitle DeadlineDate, OrganizationID
 @date DeadlineDate | Deadline | 14 | Apply or file by
-@date OpensDate | Starts
+@date OpensDate | FollowUp | 0 | You can apply now
 @money FilingFee | Planned | DeadlineDate
 @money PayAmount | Price
 @blur Notes MyStatus
@@ -1682,11 +1682,12 @@ AppointmentURL TEXT
 LeastBusyText TEXT | What people report, e.g. Tuesday mid-morning.
 BusiestText TEXT | Times to avoid.
 SecurityText TEXT | e.g. No phones in the courthouse.
-PaymentTypes TEXT | e.g. Card with a fee, check, no cash.
+PaymentTypes TEXT | What they take at the window.
 LanguagesText TEXT | Staff or free phone interpreters, e.g. Spanish, sign language on request.
 SourceURL TEXT | The page this came from, so you can check it.
 CheckedDate DATE | When this was last compared with the source.
 CheckInURL TEXT | Join the line from home, or see the wait right now.
+@many PaymentTypes | Cash, Check, Money order, Card, Card with a fee, Phone wallet, Online only
 
 table OfficeServices | Which errands an office does; not every branch does every one.
 @home E04
@@ -1726,7 +1727,8 @@ table GovernmentCases | Anything you sent a government office and are waiting on
 @date AppointmentAt | Appointment | 1 | Appointment
 @date SentDate | Happened
 @date DecisionDate | Happened
-@money Fee | Spent | SentDate
+@money Fee | Spent | SentDate | SentDate
+@money Fee | Planned | SendByDate | not SentDate
 @basic Name CaseType Status GovernmentBodyID SentDate NextStepText NextStepDate CaseNumberLastFour
 @list Status GovernmentBodyID SentDate NextStepDate
 @group How it was sent: GovernmentServiceID FormName SendByDate SentMethod MailTrackingNumber ReceivedDate StatusURL
@@ -1777,7 +1779,8 @@ table GovernmentCases | Anything you sent a government office and are waiting on
 @done RespondedDate for RespondByDate
 @done AmountReceivedDate for PromisedByDate
 @date PromisedByDate | Expected | 0 | They said it would be done
-@money AmountExpected | OwedToYou | PromisedByDate
+@money AmountExpected | OwedToYou | PromisedByDate | Status = Approved, Partly approved
+@money AmountExpected | Price | SentDate | not Status = Approved, Partly approved
 @money AmountReceived | Refunded | AmountReceivedDate
 Name TEXT! | e.g. Renew my passport.
 CaseType TEXT! [Application, Renewal, Mailed form, Correction, Report a problem, Complaint, Help from an official, Payment or refund, Claim for damage, Request, Other] | Pick the closest one.
@@ -2086,11 +2089,12 @@ use Permits | A permit tied to a home, project, vehicle, pet, event or business.
 @date ExpiresDate | Expires | 30 | Permit expires
 @date AppliedDate | Happened
 @date IssuedDate | Happened
-@money Fee | Spent | AppliedDate
+@money Fee | Spent | AppliedDate | not Status = Need to apply
+@money Fee | Planned | ExpectedByDate | Status = Need to apply
 @basic Name PermitType Status AppliedDate ExpiresDate Fee HomeID PulledBy
 @list Status PermitType ExpiresDate Fee
 @group What it is for: PersonID ProjectID VehicleID PetID CalendarEventID TripID OutingID OutdoorUse
-@group The office: IssuerOrganizationID GovernmentServiceID LocalRuleID PermitNumber InfoURL
+@group The office: PersonDocumentID IssuerOrganizationID GovernmentServiceID LocalRuleID PermitNumber InfoURL
 @group The work: ContractorOrganizationID PlansNeeded PostedAtText
 @group Dates and money: IssuedDate ClosedDate CurrencyCode TransactionID
 @group Notes: Notes
@@ -2103,6 +2107,7 @@ use Permits | A permit tied to a home, project, vehicle, pet, event or business.
 @label CalendarEventID | On your calendar
 @label GovernmentServiceID | How to apply
 @label LocalRuleID | Rule that requires it
+@label PersonDocumentID | The tag or card
 @label PulledBy | Who applied for it
 @label ContractorOrganizationID | Contractor
 @label PlansNeeded | Plans they want to see
@@ -2121,6 +2126,7 @@ use Permits | A permit tied to a home, project, vehicle, pet, event or business.
 +TripID -> Trips
 +GovernmentServiceID -> GovernmentServices
 +LocalRuleID -> LocalRules | The rule that requires it.
++PersonDocumentID -> PersonDocuments | The dog tag, card or paper this gets you or renews. Its end date is the one that counts, so leave Expires empty here and you are reminded once.
 +PulledBy TEXT [Me, Contractor, Landlord, Other] | The one who pulls it is usually the one responsible.
 +ContractorOrganizationID -> Organizations
 +PlansNeeded TEXT | Drawings, survey, neighbor notice.
@@ -2703,7 +2709,9 @@ use BenefitCases | One help program for you or someone you help: application, am
 +check DepositDayOfMonth IS NULL OR DepositDayOfMonth BETWEEN 1 AND 31
 +index PersonID, Status
 @date BalanceMustSpendByDate | Expires | 30 | Food benefits expire
-@money OverpaymentAmount | Owed
+@money OverpaymentAmount | Owed | OverpaymentRespondByDate | not OverpaymentSettledDate | not PersonID
+@money OverpaymentAmount | Owed | OverpaymentRespondByDate | not OverpaymentSettledDate | PersonID.IsMe
+@money OverpaymentAmount | Owed | OverpaymentRespondByDate | not OverpaymentSettledDate | PersonID.SharesMyMoney | not PersonID.IsMe
 @date KeepBenefitsByDate | Deadline | 5 | Ask by now to keep benefits during the appeal
 ~CaseNumberLastFour TEXT | Last four only. Never the full number.
 +PapersSentDate DATE | When you sent the proof they asked for. Empty it if they ask again.
@@ -2717,6 +2725,8 @@ use BenefitCases | One help program for you or someone you help: application, am
 ~CaseworkerName TEXT | When you haven't added a page for them.
 ~CaseworkerPhone TEXT | Their direct line, if they gave you one.
 ~ApprovedDate DATE | The date on the approval letter.
++OverpaymentSettledDate DATE | Paid back, forgiven, or they agreed they were wrong. Then it stops counting as owed.
+@label OverpaymentSettledDate | Overpayment settled on
 
 table BenefitAmounts | What one benefit paid from one date: the first award, a yearly raise, a cut after a change. The letter that said so sits beside it.
 @home E06
@@ -3637,7 +3647,8 @@ table AssociationNotices | A letter, fine, vote or approval between you and your
 @title NoticeType, Summary
 @date RespondByDate | Deadline | 5 | Answer the association by
 @date NoticeDate | Happened
-@money FineAmount | Owed | RespondByDate
+@money FineAmount | Price | RespondByDate
+@money LeftToPay | Owed | RespondByDate
 @basic HomeAssociationID NoticeType Summary NoticeDate RespondByDate Status FineAmount
 @list Status RespondByDate FineAmount
 @group Their letter: LetterNumber RuleQuotedText FineByRules FixByDate
@@ -3720,3 +3731,5 @@ source snap-retailers | USDA SNAP retailer locations | https://www.fna.usda.gov/
 source propublica-nonprofits | ProPublica Nonprofit Explorer | https://projects.propublica.org/nonprofits/api/v2 | none | Must credit ProPublica; no charging people to see the data, reselling it or selling ads against it (checked Dec 24, 2026) | free | An organization name or its tax ID
 source lobbying | Federal lobbying disclosures | https://lda.gov/api/v1 | none (15 requests a minute; free key gives 120) | Public data; show the date retrieved and that the Senate cannot vouch for it after download (checked Dec 24, 2026) | free | An organization name
 source own-ai | An AI account you connect yourself | | your own | | your own | Only the text you see and approve before sending
+LeftToPay DECIMAL(10,2) | What is still unpaid. It goes down as you pay, and to 0 when they drop it.
+@label LeftToPay | Still to pay

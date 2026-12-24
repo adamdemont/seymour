@@ -150,7 +150,7 @@
     {"Key":"b-sr-us-move","PlaceKey":"country:US","RuleTopic":"Moving with a plan","Name":"New school must give similar help right away","WhatItSays":"When a child with an IEP moves to a new district during the school year, the new school gives similar services, with the parents consulted, until it takes on the old plan or writes its own.","ExceptionsText":"After a move to another state, the new school may also test the child again first.","LawCited":"34 CFR 300.323(e), (f)","SourceURL":"https://www.law.cornell.edu/cfr/text/34/300.323","CheckedDate":"2026-12-24","AppliesTo":"Child with an IEP or being tested for one"}
   ],
   "SchoolYears": [
-    {"Key":"b-sy-newt","PersonEducationID":"b-ed-newt","YearLabel":"2026-27","GradeLevel":"4th grade","StartDate":"today-4m","EndDate":"today+5m","HomeroomTeacherPersonID":"b-p-foley","HomeroomText":"Room 12","GettingThere":"Car line","GettingHome":"Bus","BusNumber":"7","BusStopText":"Maple and Vine","BusDropoffTime":"15:52","AfterSchoolText":"Tuesdays and Thursdays at the after school club until 5:30","AfterSchoolOrganizationID":"b-org-beacon","LunchPlan":"Mixed","LunchBalance":4.35,"LunchBalanceDate":"today-6","LunchLowAmount":10,"LunchPayURL":"https://lunch.sunnydale.example.org","DeviceIssued":"Tablet and charger","AbsencesAllowed":10,"LunchPrice":2.85,"SchoolDaysCount":176},
+    {"Key":"b-sy-newt","DeviceBelongingID":"tp-b-schooltab","PersonEducationID":"b-ed-newt","YearLabel":"2026-27","GradeLevel":"4th grade","StartDate":"today-4m","EndDate":"today+5m","HomeroomTeacherPersonID":"b-p-foley","HomeroomText":"Room 12","GettingThere":"Car line","GettingHome":"Bus","BusNumber":"7","BusStopText":"Maple and Vine","BusDropoffTime":"15:52","AfterSchoolText":"Tuesdays and Thursdays at the after school club until 5:30","AfterSchoolOrganizationID":"b-org-beacon","LunchPlan":"Mixed","LunchBalance":4.35,"LunchBalanceDate":"today-6","LunchLowAmount":10,"LunchPayURL":"https://lunch.sunnydale.example.org","DeviceIssued":"Tablet and charger","AbsencesAllowed":10,"LunchPrice":2.85,"SchoolDaysCount":176},
     {"Key":"b-sy-newt-3","PersonEducationID":"b-ed-newt","YearLabel":"2025-26","GradeLevel":"3rd grade","StartDate":"today-16m","EndDate":"today-7m","HomeroomText":"Room 9","GettingThere":"Bus","GettingHome":"Bus","BusNumber":"7","LunchPlan":"Buys lunch","AbsencesAllowed":10},
     {"Key":"b-sy-ell","PersonEducationID":"b-ed-elliott","YearLabel":"2026-27","GradeLevel":"10th grade","StartDate":"today-4m","EndDate":"today+5m","CounselorPersonID":"b-p-cuberle","HomeroomText":"Room 217","LockerText":"Locker 1408, second floor by the lab","GettingThere":"Walk","GettingHome":"Stays after school","AfterSchoolText":"Astronomy club Wednesdays, home by 5","LunchPlan":"Buys lunch","LunchBalance":22.1,"LunchBalanceDate":"today-6","LunchLowAmount":10,"DeviceIssued":"Chromebook, charger, graphing calculator","AbsencesAllowed":10,"SchoolDaysCount":176},
     {"Key":"b-sy-ell-9","PersonEducationID":"b-ed-elliott","YearLabel":"2025-26","GradeLevel":"9th grade","StartDate":"today-16m","EndDate":"today-7m","CounselorPersonID":"b-p-cuberle","GettingThere":"Bus","GettingHome":"Bus","BusNumber":"19","AbsencesAllowed":10}
@@ -162,7 +162,7 @@
     {"Key":"b-tr-cert2","PersonEducationID":"b-ed-cert","TermID":"b-term-cliff-sp26","AsOfDate":"today-7m","TermGPA":3.3,"GPA":3.65,"CreditsTried":6,"CreditsEarned":3,"AllCreditsTried":9,"AllCreditsEarned":6,"Standing":"Good standing","AidStanding":"On warning","Notes":"I dropped one class in March. Six of nine is right at the line."}
   ],
   "OfficeContacts": [
-    {"Key":"b-oc-1","OrganizationID":"b-org-hillvalley","RoleName":"Teacher","PersonID":"b-p-foley","SchoolYearID":"b-sy-newt","Email":"foley@hillvalley.example.org","BestWay":"School app","AppName":"Hill Valley Connect","BestTimeText":"Before 8 or after 3:45","SortOrder":1},
+    {"Key":"b-oc-1","OrganizationID":"b-org-hillvalley","RoleName":"Teacher","PersonID":"b-p-foley","SchoolYearID":"b-sy-newt","Email":"walsh@hillvalley.example.org","BestWay":"School app","AppName":"Hill Valley Connect","BestTimeText":"Before 8 or after 3:45","SortOrder":1},
     {"Key":"b-oc-2","OrganizationID":"b-org-hillvalley","RoleName":"Attendance line","NameText":"Voicemail, checked all morning","Phone":"440-555-0144","BestWay":"Call","HandlesText":"Absences and late arrivals","SortOrder":2},
     {"Key":"b-oc-3","OrganizationID":"b-org-hillvalley","RoleName":"Nurse","NameText":"Annie W.","Phone":"440-555-0142","Extension":"4","BestWay":"Call","HandlesText":"Medicine, shots, the ice pack","SortOrder":3},
     {"Key":"b-oc-4","OrganizationID":"org-sunnydale","RoleName":"Bus office","NameText":"Transportation desk","Phone":"440-555-0146","BestWay":"Call","BestTimeText":"After 9, when the buses are back"},
@@ -177,7 +177,7 @@
     {"Key":"b-fee-3","PersonEducationID":"b-ed-newt","SchoolYearID":"b-sy-newt","Name":"Lunch money, December","FeeType":"Lunch money","Amount":40,"Status":"Paid","AmountPaid":40,"PaidDate":"today-24","PaidByPersonID":"p-morgan","AccountID":"acct-checking"},
     {"Key":"b-fee-4","PersonEducationID":"b-ed-elliott","SchoolYearID":"b-sy-ell","Name":"Chromebook insurance","FeeType":"Technology","Amount":25,"DueDate":"today-3m","Status":"Waived","IsWaiverAsked":true,"Notes":"Asked the office. They drop it for a second child."},
     {"Key":"b-fee-5","PersonEducationID":"b-ed-elliott","SchoolYearID":"b-sy-ell","Name":"Marching band uniform","FeeType":"Uniform","Amount":120,"DueDate":"today-3m","Status":"Refunded","AmountPaid":120,"PaidDate":"today-3m","RefundAmount":90,"RefundDate":"today-2m","Notes":"Quit after two weeks. They kept $30 for cleaning."},
-    {"Key":"b-fee-6","PersonEducationID":"b-ed-elliott","SchoolYearID":"b-sy-ell","PersonCourseID":"b-pc-phys","Name":"Physics lab fee","FeeType":"Required fee","Amount":30,"DueDate":"today-8","Status":"Partly paid","AmountPaid":15,"PaidDate":"today-20","Notes":"Paid half in cash. Ask for a receipt."},
+    {"Key":"b-fee-6","PersonEducationID":"b-ed-elliott","SchoolYearID":"b-sy-ell","PersonCourseID":"b-pc-phys","Name":"Physics lab fee","FeeType":"Required fee","Amount":30,"DueDate":"today-8","Status":"Partly paid","AmountPaid":15,"PaidDate":"today-20","Notes":"Paid half in cash. Ask for a receipt.","LeftToPay":15},
     {"Key":"b-fee-7","PersonEducationID":"b-ed-cert","TermID":"b-term-cliff-fa","Name":"Fall tuition, 1 of 2","FeeType":"Tuition","Amount":486,"DueDate":"today-4m","Status":"Paid","AmountPaid":486,"PaidDate":"today-4m","AccountID":"acct-card","CountsForTaxes":"Yes","TaxYear":"year+0"},
     {"Key":"b-fee-8","PersonEducationID":"b-ed-cert","TermID":"b-term-cliff-fa","Name":"Fall tuition, 2 of 2","FeeType":"Tuition","Amount":486,"DueDate":"today-2m","Status":"Paid","AmountPaid":486,"PaidDate":"today-2m","AccountID":"acct-checking","CountsForTaxes":"Yes","TaxYear":"year+0"},
     {"Key":"b-fee-9","PersonEducationID":"b-ed-cert","TermID":"b-term-cliff-sp","Name":"Spring tuition, 6 credits","FeeType":"Tuition","Amount":972,"DueDate":"today+12","Status":"Due","CountsForTaxes":"Yes","PayURL":"https://my.cliffordville.example.edu/pay","AidAmount":375},
@@ -190,7 +190,8 @@
     {"Key":"b-form-4","PersonEducationID":"b-ed-elliott","SchoolYearID":"b-sy-ell","FormType":"Work permit","Name":"Work permit for a summer job","Status":"Waiting on someone","NeedsSignatureFrom":"Doctor","DueDate":"today+4m","FormURL":"https://sunnydalehigh.example.org/permits","SchoolRuleID":"b-sr-oh-work"},
     {"Key":"b-form-5","PersonEducationID":"b-ed-newt","SchoolYearID":"b-sy-newt","FormType":"Vaccine record","Name":"Shot record","DueDate":"today+12","Status":"Sent back","NeedsSignatureFrom":"Doctor","SentDate":"today-12","SentHow":"Backpack","Notes":"The nurse says page 2 is missing."},
     {"Key":"b-form-6","PersonEducationID":"b-ed-newt","SchoolYearID":"b-sy-newt","FormType":"Report card to sign","Name":"First trimester report card","DueDate":"today-26","Status":"Sent","NeedsSignatureFrom":"Parent","SignedByPersonID":"p-morgan","SignedDate":"today-28","SentDate":"today-27","SentHow":"Backpack"},
-    {"Key":"b-form-2old","PersonEducationID":"b-ed-newt","SchoolYearID":"b-sy-newt-3","FormType":"Emergency card","Name":"Emergency card 2025-26","DueDate":"today-16m","Status":"Replaced","NeedsSignatureFrom":"Both parents","SignedByPersonID":"p-rowan","SignedDate":"today-16m","SentDate":"today-16m","SentHow":"Backpack"}
+    {"Key":"b-form-2old","PersonEducationID":"b-ed-newt","SchoolYearID":"b-sy-newt-3","FormType":"Emergency card","Name":"Emergency card 2025-26","DueDate":"today-16m","Status":"Replaced","NeedsSignatureFrom":"Both parents","SignedByPersonID":"p-rowan","SignedDate":"today-16m","SentDate":"today-16m","SentHow":"Backpack"},
+    {"Key":"b-form-7","PersonEducationID":"b-ed-newt","SchoolYearID":"b-sy-newt","FormType":"Medicine at school","Name":"EpiPen at school 2026-27","DueDate":"today-4m","Status":"Accepted","NeedsSignatureFrom":"Doctor","SignedByPersonID":"f-p-crane","SignedDate":"today-4m","SentDate":"today-4m","SentHow":"In person","ExpirationDate":"today+5m","PersonMedicationID":"f-pm-newt-epi","Notes":"Two pens in the nurse's office. A new form when she moves to the bigger dose."}
   ],
   "SchoolRecords": [
     {"Key":"b-rec-1","PersonEducationID":"b-ed-hs","RecordType":"Diploma","Status":"Lost","Notes":"Last seen before the move from Elm Street."},
@@ -239,7 +240,7 @@
     {"Key":"b-co-staffspan","OrganizationID":"b-org-lingo","Name":"Spanish for Library Staff","SubjectID":"b-subj-spanish","LanguageID":"b-lang-es","TaughtInLanguageID":"b-lang-en","CourseKind":"Language","Level":"Beginner","DurationHours":24,"Cost":89,"LowIncomePrice":29,"CertificateCost":0,"CertificateValue":"Nice to have","FreeAlternativeID":"b-co-playlist","AccessText":"Captions and transcripts","CourseURL":"https://babelfish.example.com/library","CheckedDate":"today-3m"},
     {"Key":"b-co-playlist","Name":"Spanish at the front desk (my playlist)","LanguageID":"b-lang-es","CourseKind":"Playlist","IsFree":true,"DurationHours":3.5,"Description":"Twelve short videos put in order.","CertificateValue":"Little or none"},
     {"Key":"b-co-tutor","Name":"Spanish conversation with Inés","LanguageID":"b-lang-es","CourseKind":"Tutoring","EstablishmentID":"est-library","ScheduleText":"Every other Thursday, 5:30 to 6:15 PM","Cost":25,"PlaceKey":"postal:US-44094","Description":"Price is for one session.","CostPer":"Each time"},
-    {"Key":"b-co-sat","Name":"SAT prep from library books","CourseKind":"Exam prep","IsFree":true,"DurationHours":30},
+    {"Key":"b-co-sat","Name":"SAT prep from library books","CourseKind":"Exam prep","IsFree":true,"DurationHours":30,"LibraryCardID":"c1-lc-rowan"},
     {"Key":"b-co-eng9","OrganizationID":"b-org-sunnyhs","CourseKind":"School class","CourseCode":"ENG 110","Name":"Honors English 9","SubjectID":"b-subj-english","Credits":1,"SchoolLevel":"Honors"},
     {"Key":"b-co-alg1","OrganizationID":"b-org-sunnyhs","CourseKind":"School class","CourseCode":"MTH 110","Name":"Algebra 1","SubjectID":"b-subj-math","Credits":1,"SchoolLevel":"Regular"},
     {"Key":"b-co-bio","OrganizationID":"b-org-sunnyhs","CourseKind":"School class","CourseCode":"SCI 110","Name":"Honors Biology","Credits":1,"SchoolLevel":"Honors"},
@@ -252,7 +253,7 @@
     {"Key":"b-co-astro","OrganizationID":"b-org-sunnyhs","CourseKind":"School class","CourseCode":"SCI 330","Name":"Astronomy","SubjectID":"b-subj-astro","Credits":0.5,"SchoolLevel":"Regular"},
     {"Key":"b-co-miskfilm","OrganizationID":"org-miskatonic","CourseCode":"EXT 60","Name":"Care of Film and Sound (online)","SubjectID":"b-subj-archives","Credits":3,"Cost":390,"Level":"Intermediate","CourseKind":"School class","NextStartDate":"today+40","CheckedDate":"today-15"},
     {"Key":"b-co-arcprac","OrganizationID":"b-org-arcadia","CourseCode":"LIS 290","Name":"Field Work in Archives","SubjectID":"b-subj-archives","Credits":3,"Cost":1090,"Level":"Intermediate","CourseKind":"School class"},
-    {"Key":"b-co-signpost","Name":"Numbers stations, from the podcast","CourseKind":"Podcast","IsFree":true,"DurationHours":3},
+    {"Key":"b-co-signpost","Name":"Numbers stations, from the podcast","CourseKind":"Podcast","IsFree":true,"DurationHours":3,"WorkID":"k-w-pod"},
     {"Key":"b-co-wound","OrganizationID":"b-org-cliffordville","CourseCode":"NUR 88","Name":"Wound Care Update for Nurses","CourseKind":"Workshop","Level":"Intermediate","DurationHours":12,"Cost":240,"CEUs":12,"RecognizedByText":"State nursing board"}
   ],
   "CourseBooks": [
@@ -313,14 +314,14 @@
   "PersonSubjects": [
     {"Key":"b-ps-es","LanguageID":"b-lang-es","Reason":"A third of the people at the desk on Saturdays speak Spanish first","LevelNow":"Beginner","CEFRLevel":"A2","TargetCEFRLevel":"B1","StartedDate":"today-9m","TargetDate":"today+6m","WeeklyMinutesGoal":90,"Status":"Learning"},
     {"Key":"b-ps-ase","LanguageID":"b-lang-ase","Reason":"Two of our regulars sign, and I only know thank you","LevelNow":"New to it","Status":"Someday"},
-    {"Key":"b-ps-astro","PersonID":"p-elliott","SubjectID":"b-subj-astro","Reason":"Wants to see Saturn's rings with his own telescope","LevelNow":"Beginner","TargetLevel":"Advanced","StartedDate":"2024","Status":"Learning"},
+    {"Key":"b-ps-astro","PersonID":"p-elliott","SubjectID":"b-subj-astro","Reason":"Wants to see Saturn's rings with his own telescope","LevelNow":"Beginner","TargetLevel":"Advanced","StartedDate":"2024","Status":"Learning","InterestID":"b-int-space"},
     {"Key":"b-ps-sour","TopicText":"Sourdough bread","LevelNow":"Beginner","Status":"Dropped","Reason":"The starter got away from me"},
     {"Key":"b-ps-read","PersonID":"p-newt","SubjectID":"b-subj-reading","Reason":"So she can read to Casey instead of the other way around","LevelNow":"Beginner","WeeklyMinutesGoal":100,"Status":"Learning"}
   ],
   "PersonCourses": [
     {"Key":"b-pc-arc101","CourseID":"b-co-arc101","PersonEducationID":"b-ed-cert","TermID":"b-term-cliff-fa25","Status":"Completed","StartDate":"today-16m","CompletedDate":"today-12m","Credits":3,"FinalGrade":"A","GradePoints":4,"CertificateAttachmentID":"b-att-badge","OfferOnResume":"Yes","CourseFormat":"Hybrid","Funding":"Employer"},
     {"Key":"b-pc-arc120","CourseID":"b-co-arc120","PersonEducationID":"b-ed-cert","TermID":"b-term-cliff-sp26","Status":"Completed","StartDate":"today-11m","CompletedDate":"today-7m","Credits":3,"FinalGrade":"B+","GradePoints":3.3,"CourseFormat":"Hybrid"},
-    {"Key":"b-pc-arc150","CourseID":"b-co-arc150","ClassID":"b-cl-arc150","PersonEducationID":"b-ed-cert","TermID":"b-term-cliff-fa","InstructorPersonID":"b-p-armitage","LearningPathID":"b-lp-cert","Status":"In progress","StartDate":"today-4m","DueDate":"today-6","Credits":3,"PostedGrade":"91.2%","PostedGradeDate":"today-8","GoalGrade":"A-","WeeklyMinutesGoal":240,"WhyText":"The library has four hundred unlabeled reels and I want to know what's on them.","Notes":"Final grade not posted yet."},
+    {"Key":"b-pc-arc150","CourseID":"b-co-arc150","ClassID":"b-cl-arc150","PersonEducationID":"b-ed-cert","TermID":"b-term-cliff-fa","InstructorPersonID":"b-p-armitage","LearningPathID":"b-lp-cert","Status":"In progress","StartDate":"today-4m","DueDate":"today-6","Credits":3,"PostedGrade":"91.2%","PostedGradeDate":"today-8","GoalGrade":"A-","WeeklyMinutesGoal":240,"WhyText":"The library has four hundred unlabeled reels and I want to know what's on them.","Notes":"Final grade not posted yet.","GoalID":"a4-goal-archives"},
     {"Key":"b-pc-lib210","CourseID":"b-co-lib210","PersonEducationID":"b-ed-cert","TermID":"b-term-cliff-fa","Status":"Incomplete","StartDate":"today-4m","DueDate":"today+38","Credits":3,"NextStep":"Finish the interview with Agatha","Notes":"Dr. Armitage gave me until the end of next month."},
     {"Key":"b-pc-arc160","CourseID":"b-co-arc160","PersonEducationID":"b-ed-cert","TermID":"b-term-cliff-sp","Status":"Waitlisted","StartDate":"today+19","Credits":3,"WaitlistRank":"3"},
     {"Key":"b-pc-arc190","CourseID":"b-co-arc190","PersonEducationID":"b-ed-cert","TermID":"b-term-cliff-sp","Status":"Planned","StartDate":"today+19","Credits":3},
@@ -646,7 +647,7 @@
     {"Key":"b-sch-5","Name":"Miskatonic Alumni Return Scholarship","ProviderOrganizationID":"org-miskatonic","Amount":2000,"Status":"Turned down","SubmittedDate":"2018-01-14","DecisionDate":"2018-03-13"}
   ],
   "ScamChecks": [
-    {"Key":"b-scam-1","ReceivedAt":"today-45 16:00","Channel":"Letter","Summary":"Guaranteed $10,000 scholarship for a $49 holding fee","WarningSigns":"Guaranteed money, a fee to apply, no phone number, answer in 48 hours","Verdict":"Likely scam","AmountLost":0,"EntityType":"PersonScholarships","EntityKey":"b-sch-3"}
+    {"Key":"b-scam-1","ReceivedAt":"today-45 16:00","Channel":"Letter","Summary":"Guaranteed $10,000 scholarship for a $49 holding fee","WarningSigns":"Guaranteed money, a fee to apply, no phone number, answer in 48 hours","Verdict":"Likely scam","AmountLost":0,"EntityType":"PersonScholarships","EntityKey":"b-sch-3","SignKinds":"Rushes you, You pay first, No address or phone"}
   ],
   "AidForms": [
     {"Key":"b-aid-1","FormType":"FAFSA","AidYear":"2026-27","Status":"Done","OpensDate":"today-14m","SubmittedDate":"today-9m","ProcessedDate":"today-9m","CorrectedDate":"today-8m","TaxYearUsed":2024,"DependentAnswer":"No","IncomeBand":"Over $110K","StudentAidIndex":18420,"FederalDeadlineDate":"today+6m","Notes":"First sent with the wrong number of people in the house. Fixed it.","CorrectByDate":"2027-09-12","FamilySize":4},
@@ -848,9 +849,9 @@
     {"Key":"b-lrn-ell","PersonID":"p-elliott","PageTint":"Dark","SessionMinutes":40,"BreakMinutes":10,"BestTimeOfDay":"Not sure"}
   ],
   "StudyPlans": [
-    {"Key":"b-pl-daa","Name":"Pass the archives exam this time","PersonExamID":"b-pe-daa2","LearningPathID":"b-lp-cert","StartDate":"today-20","TargetDate":"today+24","HoursNeeded":16,"MinutesPerSession":45,"FreeDays":"Mon,Tue,Thu,Sun","TimeOfDay":"Evening","BufferDays":3},
-    {"Key":"b-pl-sat","Name":"SAT, slowly","PersonID":"p-elliott","PersonCourseID":"b-pc-sat","StartDate":"today-3m","Status":"Paused","FreeDays":"Sat,Sun","MissedDayRule":"Move everything back","Notes":"No date on purpose."},
-    {"Key":"b-pl-cosmos","Name":"Finish Cosmos before the summer session","PersonID":"p-elliott","WorkID":"b-w-cosmos","StartDate":"today-10","TargetDate":"today+5m","MinutesPerSession":20,"TimeOfDay":"Any time"}
+    {"Key":"b-pl-daa","Name":"Pass the archives exam this time","PersonExamID":"b-pe-daa2","LearningPathID":"b-lp-cert","StartDate":"today-20","TargetDate":"today+24","HoursNeeded":16,"MinutesPerSession":45,"FreeDays":"Mon, Tue, Thu, Sun","TimeOfDay":"Evening","BufferDays":3},
+    {"Key":"b-pl-sat","Name":"SAT, slowly","PersonID":"p-elliott","PersonCourseID":"b-pc-sat","StartDate":"today-3m","Status":"Paused","FreeDays":"Sat, Sun","MissedDayRule":"Move everything back","Notes":"No date on purpose."},
+    {"Key":"b-pl-cosmos","Name":"Finish Cosmos before the summer session","PersonID":"p-elliott","WorkID":"b-w-cosmos","StartDate":"today-10","TargetDate":"today+5m","MinutesPerSession":20,"TimeOfDay":"Any time","FreeDays":"Mon, Tue, Wed, Thu, Fri"}
   ],
   "StudyPlanSteps": [
     {"Key":"b-st-1","StudyPlanID":"b-pl-daa","PlannedDate":"today-12","StepText":"Describe and arrange: review","StepKind":"New","Status":"Done","PlannedMinutes":45,"SortOrder":1,"ExamObjectiveID":"b-eo-1"},
@@ -868,7 +869,7 @@
     {"Key":"b-ses-3","StartedAt":"today-1 21:30","Minutes":50,"Method":"Practice problems","StudyPlanStepID":"b-st-4","PersonExamID":"b-pe-daa2","FocusRating":5,"WhatILearned":"Checksums tell you something changed, not what."},
     {"Key":"b-ses-4","StartedAt":"today-6 17:30","Minutes":45,"Method":"With a tutor","PersonCourseID":"b-pc-tutor","LanguageID":"b-lang-es","PlaceKind":"Library","TimerStyle":"Typed in later"},
     {"Key":"b-ses-5","StartedAt":"today-3 12:15","Minutes":15,"Method":"Speaking","LanguageID":"b-lang-es","PersonCourseID":"b-pc-tutor","PlaceKind":"Work","Notes":"Real patron, real sentence."},
-    {"Key":"b-ses-6","StartedAt":"today-14 19:00","Minutes":120,"Method":"Hands-on lab","PersonCourseID":"b-pc-arc150","AssignmentID":"b-as-1","PlannedMinutes":60,"DistractionText":"Found a reel labeled DO NOT PLAY"},
+    {"Key":"b-ses-6","StartedAt":"today-14 19:00","Minutes":120,"Method":"Hands-on lab","PersonCourseID":"b-pc-arc150","AssignmentID":"b-as-1","PlannedMinutes":60,"DistractionText":"Found a reel labeled DO NOT PLAY","SkillID":"a-sk-archives"},
     {"Key":"b-ses-7","StartedAt":"today-2 16:30","Minutes":35,"Method":"Took notes","PersonID":"p-elliott","PersonCourseID":"b-pc-eng10","AssignmentID":"b-as-6","FocusRating":4},
     {"Key":"b-ses-8","StartedAt":"today-16 20:00","Minutes":25,"Method":"With a group","PersonID":"p-elliott","PersonCourseID":"b-pc-phys","FocusRating":2,"PeopleGroupID":"b-grp-phys"},
     {"Key":"b-ses-9","StartedAt":"today-1 08:00","Minutes":10,"Method":"Math facts","PersonID":"p-newt","PersonCourseID":"b-pc-math4","PlaceKind":"Home"},
@@ -985,7 +986,7 @@
     {"Key":"b-qq-5","PracticeQuizID":"b-qz-4","SortOrder":1,"QuestionType":"Type the answer","QuestionText":"Name the force that is missing from this picture.","AttachmentID":"b-att-boxes","RightAnswer":"Friction","YourAnswer":"Gravity","IsRight":false,"TopicText":"Free-body diagrams"}
   ],
   "TeachBacks": [
-    {"Key":"b-tb-1","TopicText":"Why two copies on one drive aren't a backup","ExplanationText":"Because the thing that kills one kills the other.","ExplainedDate":"today-4","AskAgainDate":"today+3","HowItWent":"Some gaps","GapsText":"Couldn't say how often to check them","StudySessionID":"b-ses-2"},
+    {"Key":"b-tb-1","TopicText":"Why two copies on one drive aren't a backup","ExplanationText":"Because the thing that kills one kills the other.","ExplainedDate":"today-4","AskAgainDate":"today+3","HowItWent":"Some gaps","GapsText":"Couldn't say how often to check them","StudySessionID":"b-ses-2","KnowledgeCardID":"b-kc-fixity"},
     {"Key":"b-tb-2","PersonID":"p-elliott","TopicText":"Why falling things fall at the same rate","ExplanationText":"The heavy one gets pulled harder but is harder to move, so it evens out. Unless it's a feather.","ExplainedDate":"today-9","AskAgainDate":"today-2","HowItWent":"Easy","PersonCourseID":"b-pc-phys","LessonID":"b-ls-p1","AskedAgainDate":"today-2"},
     {"Key":"b-tb-3","PersonID":"p-elliott","TopicText":"Why falling things fall at the same rate","ExplanationText":"More pull, more stubbornness, same speed. Air is the troublemaker.","ExplainedDate":"today-2","Round":2,"EarlierTeachBackID":"b-tb-2","HowItWent":"Easy"},
     {"Key":"b-tb-4","TopicText":"What a finding aid is for","ExplanationText":"It is the map to a collection, so nobody has to open every box.","ExplainedDate":"today-8","AskAgainDate":"today-1","HowItWent":"Some gaps","GapsText":"Forgot the part about how it is arranged"}
@@ -1107,7 +1108,7 @@
     {"Key":"b-hl-usda","NumberKind":"Free expert","Label":"USDA Meat and Poultry Hotline","Phone":"1-888-674-6854","WebsiteURL":"https://www.fsis.usda.gov","Topic":"Food safety","WhoAnswers":"Food safety specialists","WhatToHaveReady":"What it is, how long it was out, and how warm","OpenDays":"Weekdays","OpensAt":"10:00","ClosesAt":"18:00","TimeZone":"America/New_York","HoursText":"Weekdays 10 AM to 6 PM Eastern. Thanksgiving Day 8 AM to 2 PM.","LanguagesText":"English and Spanish","SourceURL":"https://www.fsis.usda.gov/node/3377","CheckedDate":"2026-12-24","IsBuiltIn":true}
   ],
   "Interests": [
-    {"Key":"b-int-space","Name":"Space and telescopes","IsFollowing":true,"Keywords":"astronomy, planets, moons"},
+    {"Key":"b-int-space","Name":"Space and telescopes","IsFollowing":true,"Keywords":"astronomy, telescope, planets, moons, meteor shower","CategoryID":"k-cat-sky","Priority":"More"},
     {"Key":"b-int-words","Name":"Good words","IsFollowing":true}
   ],
   "ClaimChecks": [
@@ -1173,8 +1174,8 @@
     {"Key":"b-ev-planet","CalendarID":"b-cal-school","Title":"4th grade planetarium trip","StartAt":"today+20 09:00","EndAt":"today+20 14:00","EventKind":"Class","SchoolDayKind":"School event","ForPersonID":"p-newt","BringText":"Bag lunch, a sweater"},
     {"Key":"b-ev-eyes","CalendarID":"cal-family","Title":"Newt: eye doctor","StartAt":"today-22 10:45","EndAt":"today-22 11:45","EventKind":"Appointment","ForPersonID":"p-newt"},
     {"Key":"b-ev-conf","CalendarID":"cal-family","Title":"Conference with Miss Walsh","StartAt":"today-29 17:15","EndAt":"today-29 17:35","EventKind":"Meeting","SchoolDayKind":"Conference","EstablishmentID":"est-elementary","EntityType":"SchoolYears","EntityKey":"b-sy-newt","OutcomeNotes":"Good year so far. Ask about the missed reading sessions."},
-    {"Key":"b-ev-iep","CalendarID":"cal-family","Title":"Yearly plan meeting for Newt","StartAt":"today+27 15:30","EndAt":"today+27 16:30","EventKind":"Meeting","EstablishmentID":"est-elementary","EntityType":"SupportPlans","EntityKey":"b-sp-newt","IsPrivate":true,"BringText":"Service log, report card, questions","CoverTitle":"School meeting"},
-    {"Key":"b-ev-exam","CalendarID":"cal-me","Title":"Archives exam, second try","StartAt":"today+24 10:00","EndAt":"today+24 12:00","EventKind":"Deadline","EstablishmentID":"b-est-testing","EntityType":"PersonExams","EntityKey":"b-pe-daa2","BringText":"Photo ID, both pairs of glasses","TravelMinutes":35},
+    {"Key":"b-ev-iep","CalendarID":"cal-family","Title":"Yearly plan meeting for Newt","StartAt":"today+27 15:30","EndAt":"today+27 16:30","EventKind":"Meeting","EstablishmentID":"est-elementary","EntityType":"SupportPlans","EntityKey":"b-sp-newt","DateField":"AnnualReviewDate","IsPrivate":true,"BringText":"Service log, report card, questions","CoverTitle":"School meeting"},
+    {"Key":"b-ev-exam","CalendarID":"cal-me","Title":"Archives exam, second try","StartAt":"today+24 10:00","EndAt":"today+24 12:00","EventKind":"Deadline","EstablishmentID":"b-est-testing","EntityType":"PersonExams","EntityKey":"b-pe-daa2","DateField":"ScheduledAt","BringText":"Photo ID, both pairs of glasses","TravelMinutes":35},
     {"Key":"b-ev-interview","CalendarID":"cal-family","Title":"Video interview, summer astronomy session","StartAt":"today+33 16:00","EndAt":"today+33 16:20","EventKind":"Interview","ForPersonID":"p-elliott","MeetingURL":"https://meet.example.org/arcadia"},
     {"Key":"b-ev-tutor","CalendarID":"cal-me","Title":"Spanish with Inés","StartAt":"today+6 17:30","EndAt":"today+6 18:15","EventKind":"Class","EstablishmentID":"est-library","EntityType":"PersonCourses","EntityKey":"b-pc-tutor"},
     {"Key":"b-ev-teacher","CalendarID":"b-cal-school","Title":"No school: teacher work day","StartAt":"today+25 08:00","IsAllDay":true,"SchoolDayKind":"No school","EventKind":"Other"},
@@ -1182,10 +1183,10 @@
     {"Key":"b-ev-spring","CalendarID":"b-cal-school","Title":"Spring break","StartAt":"today+95 08:00","EndAt":"today+101 15:00","IsAllDay":true,"SchoolDayKind":"Break","EventKind":"Other"}
   ],
   "Tasks": [
-    {"Key":"b-task-essay","Name":"Finish the 1938 essay","DueDate":"today+4 21:00","AssignedToPersonID":"p-elliott","EntityType":"Assignments","EntityKey":"b-as-6","ModuleCode":"B02","Status":"In progress","EstimateMinutes":180},
-    {"Key":"b-task-prompt","Name":"Cut the summer session essay to 350 words","DueDate":"today+20 20:00","AssignedToPersonID":"p-elliott","EntityType":"ApplicationRequirements","EntityKey":"b-ar-2","ModuleCode":"B01"},
+    {"Key":"b-task-essay","Name":"Finish the 1938 essay","DueDate":"today+4 21:00","AssignedToPersonID":"p-elliott","EntityType":"Assignments","EntityKey":"b-as-6","DateField":"DueAt","ModuleCode":"B02","Status":"In progress","EstimateMinutes":180},
+    {"Key":"b-task-prompt","Name":"Cut the summer session essay to 350 words","DueDate":"today+20 20:00","AssignedToPersonID":"p-elliott","EntityType":"ApplicationRequirements","EntityKey":"b-ar-2","DateField":"DueDate","ModuleCode":"B01"},
     {"Key":"b-task-shots","Name":"Get page 2 of Newt's shot record","DueDate":"today+6 12:00","EntityType":"SchoolForms","EntityKey":"b-form-5","ModuleCode":"B01","Priority":"High","CanWait":false},
-    {"Key":"b-task-register","Name":"Sign up for the practicum","DueDate":"today+4 09:00","EntityType":"PersonEducation","EntityKey":"b-ed-cert","ModuleCode":"B01","Priority":"High"},
+    {"Key":"b-task-register","Name":"Sign up for the practicum","DueDate":"today+4 09:00","EntityType":"PersonEducation","EntityKey":"b-ed-cert","DateField":"NextRegistrationDate","ModuleCode":"B01","Priority":"High"},
     {"Key":"b-task-minutes","Name":"Write to the school about missed reading minutes","DueDate":"today+3 20:00","EntityType":"SupportPlans","EntityKey":"b-sp-newt","ModuleCode":"B01","IsPrivate":true},
     {"Key":"b-task-lab","Name":"Hand in the falling bodies lab","DueDate":"today+11 08:00","AssignedToPersonID":"p-elliott","EntityType":"Submissions","EntityKey":"b-sb-4","ModuleCode":"B02","Priority":"High"}
   ],
@@ -1207,8 +1208,8 @@
     {"Key":"b-att-pwn","FileName":"written-decision-newt.pdf","Name":"School's written decision on Newt's plan","DocumentType":"School","EntityType":"SchoolMeetings","EntityKey":"b-sm-first","DocumentDate":"today-330","PersonID":"p-newt","CapturedFrom":"Scan"}
   ],
   "SentDocuments": [
-    {"Key":"b-doc-eval","Name":"Request to test Newt for reading help","EntityType":"SupportPlans","EntityKey":"b-sp-newt","RecipientOrganizationID":"org-sunnydale","Status":"Answered","SentDate":"today-15m","SentMethod":"Certified mail","RepliedDate":"today-14m","ReplySummary":"Agreed to test. Consent form enclosed.","FinalText":"I am asking in writing for a full evaluation of my daughter, Rebecca Castle, for a learning disability in reading."},
-    {"Key":"b-doc-santa","Name":"Transcript request to Santa Mira district","EntityType":"SchoolRecords","EntityKey":"b-rec-2","RecipientOrganizationID":"b-org-santadist","Status":"Sent","SentDate":"today-34","SentMethod":"Mail","ReplyDueDate":"today-4"},
+    {"Key":"b-doc-eval","TemplateID":"tp-tpl-evaluation","Name":"Request to test Newt for reading help","EntityType":"SupportPlans","EntityKey":"b-sp-newt","RecipientOrganizationID":"org-sunnydale","Status":"Answered","SentDate":"today-15m","SentMethod":"Certified mail","RepliedDate":"today-14m","ReplySummary":"Agreed to test. Consent form enclosed.","FinalText":"I am asking in writing for a full evaluation of my daughter, Rebecca Castle, for a learning disability in reading."},
+    {"Key":"b-doc-santa","TemplateID":"tp-tpl-transcript","Name":"Transcript request to Santa Mira district","EntityType":"SchoolRecords","EntityKey":"b-rec-2","RecipientOrganizationID":"b-org-santadist","Status":"Sent","SentDate":"today-34","SentMethod":"Mail","ReplyDueDate":"today-4"},
     {"Key":"b-doc-bus","Name":"What we agreed about bus 7","EntityType":"SchoolMeetings","EntityKey":"b-sm-bus","RecipientOrganizationID":"b-org-hillvalley","Status":"Sent","SentDate":"today-18","SentMethod":"Email"}
   ],
   "Interactions": [

@@ -67,9 +67,10 @@
   },
   {
    "Key": "a-org-courier",
-   "Name": "The Willoughby Courier",
+   "Name": "Willoughby Courier and Star",
    "OrganizationType": "Publisher",
-   "MyStatus": "Used before"
+   "MyStatus": "Used before",
+   "IsClosedForGood": true
   },
   {
    "Key": "a-org-verify",
@@ -237,18 +238,10 @@
   },
   {
    "Key": "a-p-foley",
-   "FirstName": "Marsha",
-   "LastName": "White",
+   "FirstName": "Harriet",
+   "LastName": "Foley",
    "PersonKind": "Private",
    "Description": "Head of Special Collections, Miskatonic University"
-  },
-  {
-   "Key": "a-p-jameson",
-   "FirstName": "Walter",
-   "LastName": "Jameson",
-   "PersonKind": "Private",
-   "Prefix": "Professor",
-   "Description": "Taught history at Miskatonic. Oddly well informed about 1863."
   },
   {
    "Key": "a-p-sloan",
@@ -274,7 +267,8 @@
    "Key": "a3-p-tully",
    "FirstName": "Louis",
    "LastName": "Tully",
-   "Description": "Keeps the books at the historical society. Throws a good party."
+   "Description": "Keeps the books at the historical society, does taxes, and runs the Tuesday mic at The Bronze. Throws a good party.",
+   "PersonKind": "Private"
   }
  ],
  "PersonPhones": [
@@ -395,7 +389,7 @@
   },
   {
    "Key": "a3-c-jameson",
-   "PersonID": "a-p-jameson",
+   "PersonID": "e-p-jameson",
    "Relationship": "Mentor",
    "HowWeMet": "Senior seminar",
    "ReachOutEveryDays": 180,
@@ -2664,8 +2658,8 @@
    "Key": "a1-off-4",
    "PersonOrganizationID": "job-library",
    "TimeOffType": "Vacation",
-   "StartDate": "today+3m",
-   "EndDate": "today+3m",
+   "StartDate": "today+95",
+   "EndDate": "today+99",
    "Hours": 37.5,
    "Status": "Planned",
    "TimeOffTypeID": "a1-tot-lib-vac",
@@ -2676,8 +2670,8 @@
    "Key": "a1-off-5",
    "PersonOrganizationID": "a2-job-arkham",
    "TimeOffType": "Vacation",
-   "StartDate": "today+3m",
-   "EndDate": "today+3m",
+   "StartDate": "today+95",
+   "EndDate": "today+97",
    "Hours": 36,
    "Status": "Requested",
    "TimeOffTypeID": "a1-tot-ark",
@@ -2688,8 +2682,8 @@
    "Key": "a1-off-6",
    "PersonOrganizationID": "a2-job-arkham",
    "TimeOffType": "Vacation",
-   "StartDate": "today-2m",
-   "EndDate": "today-2m",
+   "StartDate": "today-61",
+   "EndDate": "today-60",
    "Hours": 24,
    "Status": "Canceled",
    "TimeOffTypeID": "a1-tot-ark",
@@ -2739,8 +2733,8 @@
    "Key": "a1-off-10",
    "PersonOrganizationID": "job-library",
    "TimeOffType": "Jury duty",
-   "StartDate": "today-8m",
-   "EndDate": "today-8m",
+   "StartDate": "today-244",
+   "EndDate": "today-243",
    "Hours": 15,
    "Status": "Taken",
    "Notes": "Two days, never called to a room",
@@ -3662,6 +3656,7 @@
  "SentDocuments": [
   {
    "Key": "a1-doc-handover",
+   "TemplateID": "tp-tpl-handover",
    "Name": "If I am out Tuesday",
    "EntityType": "PersonOrganizations",
    "EntityKey": "job-library",
@@ -4639,7 +4634,7 @@
    "PayPeriod": "Yearly",
    "HasDriversLicense": true,
    "HasReliableTransport": true,
-   "ShiftsAccepted": "Days, Some evenings",
+   "ShiftsAccepted": "Days, Evenings",
    "IsOver18": true,
    "UpdatedByYouDate": "today-30",
    "AvailableText": "Two weeks after an offer",
@@ -4947,7 +4942,7 @@
   },
   {
    "Key": "a2-ref-jameson",
-   "ReferencePersonID": "a-p-jameson",
+   "ReferencePersonID": "e-p-jameson",
    "Relationship": "Professor",
    "Status": "Agreed",
    "ReferenceType": "Academic",
@@ -5004,6 +4999,7 @@
  "CoverLetters": [
   {
    "Key": "a2-cl-misk",
+   "TemplateID": "tp-tpl-cover",
    "Name": "Miskatonic, Special Collections",
    "RecipientPersonID": "a-p-foley",
    "Tone": "Warm",
@@ -5013,6 +5009,7 @@
   },
   {
    "Key": "a2-cl-cyber",
+   "TemplateID": "tp-tpl-cover",
    "Name": "Cyberdyne, records",
    "RecipientPersonID": "a-p-barnes",
    "Tone": "Direct",
@@ -5022,6 +5019,7 @@
   },
   {
    "Key": "a4-cl-inns",
+   "TemplateID": "tp-tpl-cover",
    "Name": "Innsmouth, adult services",
    "RecipientText": "Hiring committee",
    "Tone": "Warm"
@@ -5505,7 +5503,7 @@
   },
   {
    "Key": "a3-ment-jameson",
-   "PersonID": "a-p-jameson",
+   "PersonID": "e-p-jameson",
    "Role": "They mentor me",
    "Status": "Finished",
    "StartDate": "2005",
@@ -5679,7 +5677,7 @@
   {
    "Key": "a3-gm-6",
    "PeopleGroupID": "a3-grp-wider",
-   "PersonID": "a-p-jameson"
+   "PersonID": "e-p-jameson"
   },
   {
    "Key": "a3-gm-7",
@@ -6359,7 +6357,8 @@
    "WarningSigns": "Check to deposit, chat-only interview, look-alike address",
    "EntityType": "JobListings",
    "EntityKey": "a4-l-skynet",
-   "LinkURL": "https://cyberdyne-jobs.example.net/apply"
+   "LinkURL": "https://cyberdyne-jobs.example.net/apply",
+   "SignKinds": "Sends a check and wants some back, Interview only by chat, Look-alike name or address"
   }
  ],
  "LayoffNotices": [
@@ -6784,7 +6783,8 @@
    "EndAt": "today+21 14:45",
    "EventKind": "Meeting",
    "EntityType": "WorkReviews",
-   "EntityKey": "a1-rev-lib-next"
+   "EntityKey": "a1-rev-lib-next",
+   "DateField": "ReviewDate"
   },
   {
    "Key": "a1-cal-off",
@@ -6796,6 +6796,7 @@
    "IsAllDay": true,
    "EntityType": "WorkTimeOff",
    "EntityKey": "a1-off-3",
+   "DateField": "StartDate",
    "CoverTitle": "Off"
   },
   {
@@ -6808,7 +6809,8 @@
    "ForPersonID": "p-morgan",
    "EstablishmentID": "a-est-arkham",
    "EntityType": "Shifts",
-   "EntityKey": "a1-sh-7"
+   "EntityKey": "a1-sh-7",
+   "DateField": "StartAt"
   }
  ],
  "Interviews": [
@@ -6877,7 +6879,7 @@
    "Status": "They didn't show",
    "RoundNumber": 2,
    "ScheduledAt": "today-16 15:00",
-   "Notes": "Sat on the call alone for 20 minutes. Marsha called later, mortified, and skipped it."
+   "Notes": "Sat on the call alone for 20 minutes. Harriet called later, mortified, and skipped it."
   },
   {
    "Key": "a4-iv-inns",
@@ -7564,7 +7566,8 @@
    "CostDate": "today-25",
    "Amount": 118.4,
    "Description": "Bus and one night at the inn",
-   "IsReimbursable": true
+   "IsReimbursable": true,
+   "OwedBackAmount": 118.4
   }
  ],
  "QuizResults": [
@@ -7858,6 +7861,7 @@
  "Rights": [
   {
    "Key": "a1-r-ot",
+   "TemplateID": "tp-tpl-payroll",
    "Name": "Overtime after 40 hours in a week",
    "Topic": "Work",
    "PlaceKey": "country:US",
@@ -7904,6 +7908,7 @@
   },
   {
    "Key": "a1-r-final",
+   "TemplateID": "tp-tpl-payroll",
    "Name": "Final pay (Ohio)",
    "Topic": "Work",
    "PlaceKey": "state:US-OH",
@@ -7997,6 +8002,7 @@
   },
   {
    "Key": "a4-r-ada",
+   "TemplateID": "tp-tpl-accommodation",
    "Name": "Changes that let you apply and interview",
    "Topic": "Disability",
    "PlaceKey": "country:US",

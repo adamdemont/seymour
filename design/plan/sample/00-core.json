@@ -117,6 +117,70 @@
    "Name": "City of Willoughby",
    "OrganizationType": "Government agency",
    "Phone": "440-555-0100"
+  },
+  {
+   "Key": "org-soylent-market",
+   "Name": "Soylent Market",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0182",
+   "MyStatus": "Using",
+   "ParentOrganizationID": "a-org-soylent"
+  },
+  {
+   "Key": "org-soma",
+   "Name": "Soma Pharmacy",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0178",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-busybee",
+   "Name": "The Busy Bee Cafe",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0184",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-littleshop",
+   "Name": "Little Shop Dental",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0176",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-herriot",
+   "Name": "Herriot Animal Clinic",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0174",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-orpheum",
+   "Name": "The Orpheum Cinema",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0188",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-hvgarage",
+   "Name": "Hill Valley Garage",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0186",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-bronze",
+   "Name": "The Bronze",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0189",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-fortress",
+   "Name": "Fortress Fitness",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0131",
+   "MyStatus": "Using"
   }
  ],
  "Addresses": [
@@ -174,7 +238,8 @@
    "IsMe": true,
    "PersonKind": "Private",
    "Pronouns": "they/them",
-   "TimeZone": "America/New_York"
+   "TimeZone": "America/New_York",
+   "SharesMyMoney": true
   },
   {
    "Key": "p-morgan",
@@ -182,7 +247,8 @@
    "LastName": "Castle",
    "Birthdate": "1985-03-14",
    "PersonKind": "Private",
-   "Description": "Rowan's spouse. Night shift nurse."
+   "Description": "Rowan's spouse. Night shift nurse.",
+   "SharesMyMoney": true
   },
   {
    "Key": "p-elliott",
@@ -190,7 +256,8 @@
    "LastName": "Castle",
    "Birthdate": "2011-06-11",
    "PersonKind": "Private",
-   "Description": "Collects comics, wants a telescope."
+   "Description": "Collects comics, wants a telescope.",
+   "SharesMyMoney": true
   },
   {
    "Key": "p-newt",
@@ -198,7 +265,8 @@
    "LastName": "Castle",
    "KnownBy": "Newt",
    "Birthdate": "2017-01-08",
-   "PersonKind": "Private"
+   "PersonKind": "Private",
+   "SharesMyMoney": true
   },
   {
    "Key": "p-agatha",
@@ -336,7 +404,7 @@
    "ThermostatNotes": "68 by day, 62 at night. The dial in the living room runs the whole house."
   },
   {
-   "Key": "home-elm",
+   "Key": "home-elm", "PlaceKey": "postal:US-44094",
    "Name": "1428 Elm Street",
    "AddressID": "addr-elm",
    "HomeType": "Apartment",
@@ -346,7 +414,7 @@
    "HomeUse": "Past home"
   },
   {
-   "Key": "home-agatha",
+   "Key": "home-agatha", "PlaceKey": "postal:US-44060",
    "Name": "Mom's house",
    "AddressID": "addr-agatha",
    "HomeType": "House",
@@ -656,19 +724,22 @@
    "Key": "est-vet",
    "Name": "Herriot Animal Clinic",
    "EstablishmentType": "Vet clinic",
-   "Phone": "440-555-0174"
+   "Phone": "440-555-0174",
+   "OrganizationID": "org-herriot"
   },
   {
    "Key": "est-dentist",
    "Name": "Little Shop Dental",
    "EstablishmentType": "Dental office",
-   "Phone": "440-555-0176"
+   "Phone": "440-555-0176",
+   "OrganizationID": "org-littleshop"
   },
   {
    "Key": "est-pharmacy",
    "Name": "Soma Pharmacy",
    "EstablishmentType": "Pharmacy",
-   "Phone": "440-555-0178"
+   "Phone": "440-555-0178",
+   "OrganizationID": "org-soma"
   },
   {
    "Key": "est-acme",
@@ -681,7 +752,8 @@
    "Key": "est-grocer",
    "Name": "Soylent Market",
    "EstablishmentType": "Store",
-   "Phone": "440-555-0182"
+   "Phone": "440-555-0182",
+   "OrganizationID": "org-soylent-market"
   },
   {
    "Key": "est-school",
@@ -702,30 +774,37 @@
    "Name": "The Busy Bee Cafe",
    "EstablishmentType": "Restaurant",
    "Phone": "440-555-0184",
-   "PriceLevel": "$"
+   "PriceLevel": "$",
+   "OrganizationID": "org-busybee"
   },
   {
    "Key": "est-garage",
    "Name": "Hill Valley Garage",
    "EstablishmentType": "Garage",
-   "Phone": "440-555-0186"
+   "Phone": "440-555-0186",
+   "OrganizationID": "org-hvgarage"
   },
   {
    "Key": "est-cinema",
    "Name": "The Orpheum Cinema",
    "EstablishmentType": "Cinema",
-   "Phone": "440-555-0188"
+   "Phone": "440-555-0188",
+   "OrganizationID": "org-orpheum"
   },
   {
-   "Key": "est-bronze", "Latitude": 41.641, "Longitude": -81.407,
+   "Key": "est-bronze",
+   "Latitude": 41.641,
+   "Longitude": -81.407,
    "Name": "The Bronze",
    "EstablishmentType": "Venue",
-   "Phone": "440-555-0189"
+   "Phone": "440-555-0189",
+   "OrganizationID": "org-bronze"
   },
   {
    "Key": "est-park",
    "Name": "Chagrin River Park",
-   "EstablishmentType": "Park"
+   "EstablishmentType": "Park",
+   "OrganizationID": "e-org-metro"
   },
   {
    "Key": "est-overlook",
@@ -737,7 +816,8 @@
   {
    "Key": "est-polling",
    "Name": "Willoughby Community Center",
-   "EstablishmentType": "Polling place"
+   "EstablishmentType": "Polling place",
+   "OrganizationID": "org-city"
   }
  ],
  "SavedPlaces": [
@@ -756,7 +836,7 @@
    "HardinessZone": "6b"
   },
   {
-   "Key": "place-mom",
+   "Key": "place-mom", "CountyKey": "county:US-39085",
    "Name": "Mom's house",
    "AddressID": "addr-agatha",
    "HomeID": "home-agatha",
@@ -765,7 +845,7 @@
    "TimeZone": "America/New_York"
   },
   {
-   "Key": "place-library",
+   "Key": "place-library", "PlaceKey": "postal:US-44094", "CountyKey": "county:US-39085",
    "Name": "Work",
    "EstablishmentID": "est-library",
    "PlaceType": "Work",
@@ -862,6 +942,8 @@
  "Vehicles": [
   {
    "Key": "car-ecto",
+   "PhotoAttachmentID": "tp-at-ecto",
+   "ContractID": "tp-con-ecto",
    "Nickname": "Ecto",
    "ModelYear": 2019,
    "MakeModelText": "Subaru Outback",

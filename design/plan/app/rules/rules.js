@@ -1,6 +1,51 @@
-// The 43 connection rules Adam approved on December 23, as data. `say` is the reason shown to the person; `look` finds
-// what the rule needs before it speaks; `do` is what happens (after a yes, or by itself with undo).
+// The connection rules, as data: the first 43 were approved on December 23; the later ones follow people, pets and
+// companies through a life. `say` is the reason shown to the person; `look` finds what the rule needs before it speaks;
+// `do` is what happens (after a yes, or by itself with undo).
 const LIVE_JOB = ['RoleKind', 'in', ['Job', 'Gig or side work', 'Self-employment', 'Internship']];
+// The jobs a person may hold for the family. When they can't any more, each kind becomes one task, not one per record.
+const holds = (table, col, more = []) => [{ exists: { table, where: [[col, 'is', '{who.ID}'], ...more] } }];
+const rolesOf = [
+  ['EmergencyContacts', 'ContactPersonID', [], 'Pick a new emergency contact in place of {who.FirstName}', 7, 'K07'],
+  ['PickupPermissions', 'AllowedPersonID', [['Permission', 'isnt', 'Not allowed']], 'Tell the school or child care that {who.FirstName} no longer picks up', 3, 'B01'],
+  ['CareTeamMembers', 'PersonID', [['IsActive', 'is', 1]], 'Find who takes over what {who.FirstName} did on the care team', 7, 'F06'],
+  ['Contacts', 'PersonID', [['IsKeyHolder', 'is', 1]], 'Get the house key {who.FirstName} had, and pick a new key holder', 14, 'G01'],
+  ['AccessGrants', 'PersonID', [['Decision', 'notin', ['Removed']]], 'Take {who.FirstName} off shared sign-ins and accounts', 7, 'L04'],
+  ['GuardianChoices', 'GuardianPersonID', [], 'Choose a guardian in place of {who.FirstName}', 30, 'H03'],
+  ['Beneficiaries', 'PersonID', [], 'Change the accounts and policies that go to {who.FirstName}', 30, 'H03'],
+  ['EstateDocumentPeople', 'PersonID', [], 'Update the papers that give {who.FirstName} a job', 30, 'H03'],
+  ['OnlineAccounts', 'LegacyPersonID', [], 'Pick who takes over your online accounts in place of {who.FirstName}', 30, 'L04'],
+  ['TrustedReleases', 'TrustedPersonID', [], 'Pick someone else to get your emergency pages in place of {who.FirstName}', 30, 'H03'],
+  ['HelperPermissions', 'HelperPersonID', [['EndedEarlyDate', 'empty']], 'Tell the office that {who.FirstName} no longer speaks for you', 7, 'E06'],
+].map(([table, col, more, Name, days, ModuleCode]) => ({ add: 'Tasks', if: holds(table, col, more), set: { Name, RelatedPersonID: '{who}', DueDate: `{today + ${days} days}`, ModuleCode } }));
+// Every checklist that belongs to a big change, from any module, as one project. `v` names the Life change row. A step
+// that needs children, pets, a lease or a kind of policy is added only when you have one.
+const stepsFor = (v) => {
+  // A step whose day has passed is still worth doing, so it waits a week instead of starting out late.
+  const task = (DueDate, when) => ({ add: 'Tasks', if: [['today', when, `{${v}.EventDate + step.DueOffsetDays days}`]], unless: [['ProjectID', 'is', '{plan.ID}'], ['Name', 'is', '{step.Name}']], set: { Name: '{step.Name}', Description: '{step.Description}', Priority: '{step.Priority}', ProjectID: '{plan}', TaskTemplateID: '{step.TaskTemplateID}', ModuleCode: '{step.ModuleCode}', RelatedURL: '{step.LinkURL}', DueDate } });
+  const tasks = [task(`{${v}.EventDate + step.DueOffsetDays days}`, 'onOrBefore'), task('{today + 7 days}', 'after')];
+  const list = (when, needs) => ({ each: 'step', table: 'TaskTemplateItems', where: [['TaskTemplateID.ForChangeType', 'is', `{${v}.ChangeType}`], ['TaskTemplateID.IsActive', 'is', 1], when], sort: 'SortOrder', limit: 200, ...(needs ? { if: [needs] } : {}), do: tasks });
+  return [
+    // A checklist started a moment ago may have opened the project already.
+    { find: 'plan', table: 'Projects', where: [['EntityType', 'is', 'LifeChanges'], ['EntityKey', 'is', `{${v}.Key}`]] },
+    { add: 'Projects', as: 'plan', if: [['plan.ID', 'empty']], set: { Name: `{${v}.Name | {${v}.ChangeType}}`, Status: 'In progress', StartDate: '{today}', LifeArea: 'Family' }, about: v },
+    list(['AppliesWhen', 'empty']),
+    list(['AppliesWhen', 'has', 'hasChildren'], { exists: { table: 'FamilyMembers', where: [['IsChild', 'is', 1], ['IsActive', 'is', 1]] } }),
+    list(['AppliesWhen', 'has', 'hasPets'], { exists: { table: 'Pets', where: [['Status', 'in', ['With us', 'Fostering']]] } }),
+    list(['AppliesWhen', 'has', 'rentsHome'], { exists: { table: 'Leases', where: [['Status', 'is', 'Active']] } }),
+    list(['AppliesWhen', 'has', 'hasPolicy'], { exists: { table: 'InsurancePolicies', where: [['Status', 'is', 'Active']] } }),
+    { each: 'policy', table: 'InsurancePolicies', where: [['Status', 'is', 'Active']], do: [list(['AppliesWhen', 'has', '"{policy.PolicyType}"'])] },
+    { change: v, set: { ProjectID: '{plan}' } }];
+};
+// Where a name can be typed before the person or company has a page: [table, typed column, link column, other link].
+const TYPED_PERSON = [['Transactions', 'PayeeName', 'PayeePersonID', 'PayeeOrganizationID'], ['RecurringTransactions', 'PayeeName', 'PayeePersonID', 'PayeeOrganizationID'], ['Favors', 'PersonText', 'PersonID'], ['Gifts', 'FromOrToText', 'PersonID'], ['GiftIdeas', 'ForText', 'ForPersonID'], ['GatheringGuests', 'GuestName', 'PersonID'], ['InterviewParticipants', 'PersonName', 'PersonID'], ['Interactions', 'RepresentativeName', 'ContactPersonID'], ['Attachments', 'ReceivedFromText', 'ReceivedFromPersonID'], ['Leases', 'LandlordName', 'LandlordPersonID', 'LandlordOrganizationID'], ['HomeOffers', 'OtherSideName', 'OtherSidePersonID'], ['HomeHistoryEvents', 'PersonName', 'PersonID'], ['LegalMatterPeople', 'NameText', 'PersonID', 'OrganizationID'], ['Beneficiaries', 'NameText', 'PersonID', 'OrganizationID'], ['EstateDocumentPeople', 'NameText', 'PersonID', 'OrganizationID'], ['Posts', 'AuthorName', 'AuthorPersonID'], ['LocalServices', 'Name', 'ContactPersonID', 'OrganizationID']];
+const TYPED_ORG = [['Establishments', 'Name', 'OrganizationID'], ['LocalServices', 'Name', 'OrganizationID', 'ContactPersonID'], ['Transactions', 'PayeeName', 'PayeeOrganizationID', 'PayeePersonID'], ['RecurringTransactions', 'PayeeName', 'PayeeOrganizationID', 'PayeePersonID'], ['ExpectedPayments', 'Name', 'PayeeOrganizationID', 'PayeePersonID'], ['ServiceQuotes', 'ProviderName', 'OrganizationID'], ['MedicalBills', 'ProviderName', 'OrganizationID'], ['GiftCards', 'AcceptedText', 'OrganizationID'], ['Discounts', 'StoreText', 'OrganizationID'], ['MemberBenefits', 'UseAtText', 'UseAtOrganizationID'], ['Contracts', 'OtherPartyText', 'OtherPartyOrganizationID', 'OtherPartyPersonID'], ['Leases', 'LandlordName', 'LandlordOrganizationID', 'LandlordPersonID'], ['ChecksAndMoneyOrders', 'PayeeName', 'PayeeOrganizationID', 'PayeePersonID']];
+const typed = ([table, text, link, other], name) => ({ table, where: [[text, 'sameText', name], [link, 'empty'], ...(other ? [[other, 'empty']] : [])], limit: 1000 });
+const findTyped = (list, name) => list.map((x, i) => ({ sum: `n${i}`, ...typed(x, name), field: 'ID' }));
+const anyTyped = (list) => [{ any: list.map((x, i) => [[`n${i}.count`, 'gt', 0]]) }];
+const linkTyped = (list, name, who = '{row}') => list.map((x) => ({ each: 'old', ...typed(x, name), do: [{ change: 'old', set: { [x[2]]: who } }] }));
+// For R-42, where the row is the child's family page.
+const NEWBORN = [['PersonID.Birthdate', 'within', [-60, 0]]];
+const NO_LIST = { missing: { table: 'LifeChanges', where: [['PersonID', 'is', '{PersonID}'], ['ProjectID', 'filled']] } };
 export const rules = [
   { key: 'R-01', name: 'New job, new paperwork', when: 'You accept a job offer', then: 'Starts the first 90 days plan, adds the job and its pay, updates income, opens an insurance check and asks for the new address.', why: 'Those four always change with a job, and benefit choices often have a short deadline.', modules: ['A04', 'A01', 'D02', 'D06'], mode: 'Ask first',
     trigger: { table: 'JobOffers', event: 'any', if: [['Status', 'is', 'Accepted'], { changed: 'Status' }] },
@@ -42,10 +87,15 @@ export const rules = [
       { add: 'RecordReminders', set: { Label: '{CertificationID.Name}: six months left. Check your credits.', DateField: 'ExpirationDate', RemindAt: '{ExpirationDate - 6 months}' }, about: 'row' },
       { add: 'RecordReminders', set: { Label: '{CertificationID.Name} expires in a month', DateField: 'ExpirationDate', RemindAt: '{ExpirationDate - 1 month}', Priority: 'Important' }, about: 'row' },
       { add: 'Tasks', if: [['CEHoursRequired', 'gt', 0]], set: { Name: 'Find courses for {CEHoursRequired} credit hours: {CertificationID.Name}', DueDate: '{ExpirationDate - 6 months}', ModuleCode: 'B02' }, about: 'row' }] },
-  { key: 'R-06', name: 'New address, everyone told', when: 'Your address changes', then: 'Makes the list of who needs the new address, then rechecks officials, polling place, weather, local rules and taxes.', why: 'Each of these depends on where you live.', modules: ['G04', 'E01', 'E02', 'I05', 'E07', 'D09'], mode: 'Ask first',
+  { key: 'R-06', name: 'New address, everyone told', when: 'Your address changes', then: 'Moves the family who live with you, makes the list of who needs the new address, then rechecks officials, polling place, weather, local rules and taxes.', why: 'Each of these depends on where you live.', modules: ['G04', 'E01', 'E02', 'I05', 'E07', 'D09'], mode: 'Ask first',
     trigger: { table: 'PersonAddresses', event: 'added', if: [['PersonID.IsMe', 'is', 1], ['AddressType', 'is', 'Home']] },
-    say: 'You have a new home address: {AddressID.title}. Make the list of everyone to tell and recheck what depends on where you live?',
+    say: 'You have a new home address: {AddressID.title}. Move the family members who live with you too, make the list of everyone to tell, and recheck what depends on where you live?',
     do: [
+      { find: 'old', table: 'PersonAddresses', where: [['PersonID', 'is', '{PersonID}'], ['ID', 'isnt', '{row.ID}'], ['AddressType', 'is', 'Home'], ['ValidUntilDate', 'empty']], sort: 'ValidFromDate down' },
+      { each: 'mate', table: 'PersonAddresses', where: [['AddressID', 'is', '{old.AddressID | 0}'], ['PersonID', 'isnt', '{PersonID}'], ['AddressType', 'is', 'Home'], ['ValidUntilDate', 'empty'], { exists: { table: 'FamilyMembers', where: [['PersonID', 'is', '{PersonID}'], ['IsActive', 'is', 1]] } }], do: [
+        { add: 'PersonAddresses', unless: [['PersonID', 'is', '{mate.PersonID}'], ['AddressID', 'is', '{row.AddressID}']], set: { PersonID: '{mate.PersonID}', AddressID: '{row.AddressID}', AddressType: 'Home', ValidFromDate: '{row.ValidFromDate | {today}}' } },
+        { change: 'mate', set: { ValidUntilDate: '{row.ValidFromDate | {today}}' } }] },
+      { change: 'old', if: [['old.ID', 'filled']], set: { ValidUntilDate: '{row.ValidFromDate | {today}}' } },
       { find: 'move', table: 'Moves', where: [['MoveInDate', 'filled'], ['MoveInDate', 'onOrAfter', '{today - 60 days}']] },
       { add: 'Moves', as: 'move', if: [['move.ID', 'empty']], set: { Name: 'Move to {AddressID.title}', MoveInDate: '{ValidFromDate | {today}}' } },
       { each: 'acct', table: 'Accounts', where: [['IsClosed', 'is', 0], ['OrganizationID', 'filled']], do: [{ add: 'PlacesToTell', set: { MoveID: '{move}', OrganizationID: '{acct.OrganizationID}', Name: '{acct.OrganizationID.Name}', Importance: 'Soon' }, unless: [['OrganizationID', 'is', '{acct.OrganizationID}'], ['Status', 'is', 'To do']] }] },
@@ -157,9 +207,9 @@ export const rules = [
       { add: 'Tasks', if: [['eob.ID', 'filled'], ['AmountOwed', 'gt', '{eob.YouOwe}']], set: { Name: 'Call {ProviderName}: the bill is higher than the insurer says', Description: 'Bill ${AmountOwed}, insurer says ${eob.YouOwe}. Ask for an itemized bill.', DueDate: '{today + 7 days}', ModuleCode: 'F05', IsPrivate: true }, about: 'row' },
       { add: 'Tasks', if: [['eob.ID', 'empty']], set: { Name: 'Wait for the insurer\'s statement before paying {ProviderName}', DueDate: '{today + 21 days}', ModuleCode: 'F05', IsPrivate: true }, about: 'row' }] },
   { key: 'R-20', name: 'Use it before January', when: 'Yearly dental or vision benefits are unused in October', then: 'Reminds you what is left and offers the dentist\'s number.', why: 'Many plans reset in January and unused benefits are lost.', modules: ['F01', 'D06', 'K02'], mode: 'By itself',
-    trigger: { daily: true, table: 'PlanYearLimits', if: [['LimitType', 'in', ['Yearly benefit maximum', 'Allowance']], ['InsurancePolicyID.Status', 'is', 'Active'], ['LimitAmount', 'gt', '{StatedUsedAmount | 0}'], ['today', 'month', [10, 11, 12]], ['PlanYearEndDate', 'after', '{today}']], once: '{PlanYearEndDate}' },
-    say: '{InsurancePolicyID.title}: ${LimitAmount} for the year, ${StatedUsedAmount | 0} used so far. What is left ends {PlanYearEndDate}.',
-    do: [{ add: 'Tasks', set: { Name: 'Book a visit before {InsurancePolicyID.Name} resets', DueDate: '{today + 14 days}', ModuleCode: 'F01' }, about: 'row' }] },
+    trigger: { daily: true, table: 'PlanYearLimits', if: [['LimitType', 'in', ['Yearly benefit maximum', 'Allowance']], ['InsurancePolicyID.Status', 'is', 'Active'], ['InsurancePolicyID.PolicyType', 'in', ['Dental', 'Vision']], ['PlanYearStartDate', 'onOrBefore', '{today}'], ['LimitAmount', 'gt', '{StatedUsedAmount | 0}'], ['today', 'month', [10, 11, 12]], ['PlanYearEndDate', 'after', '{today}']], once: '{PlanYearEndDate}' },
+    say: '{InsurancePolicyID.title}, for {PersonID.FirstName | you}: ${LimitAmount} for the year, ${StatedUsedAmount | 0} used so far. What is left ends {PlanYearEndDate}.',
+    do: [{ add: 'Tasks', set: { Name: 'Book a visit for {PersonID.FirstName | yourself} before {InsurancePolicyID.Name} resets', RelatedPersonID: '{PersonID}', DueDate: '{today + 14 days}', ModuleCode: 'F01' }, about: 'row' }] },
   { key: 'R-21', name: 'After two bad nights', when: 'You sleep badly two nights in a row', then: 'Offers a lighter day: a slow day plan and only the tasks that cannot wait.', why: 'A plan that ignores a bad night gets dropped.', modules: ['F07', 'F03', 'K03'], mode: 'Ask first',
     trigger: { table: 'SleepLog', event: 'any', if: [['PersonID', 'empty'], ['HoursSlept', 'filled'], ['HoursSlept', 'lt', 6], ['SleepKind', 'is', 'Night'], ['SleepDate', 'within', [-1, 0]], { exists: { table: 'SleepLog', where: [['PersonID', 'empty'], ['SleepDate', 'is', '{SleepDate - 1 day}'], ['HoursSlept', 'filled'], ['HoursSlept', 'lt', 6]] } }], once: '{SleepDate}' },
     say: 'Two short nights in a row. Make today a slow day and hide what can wait?',
@@ -237,7 +287,7 @@ export const rules = [
     say: '{PersonID.title} is at {EventID.EstablishmentID.Name | {EventID.PlaceName}} on {EventID.StartTime}, and you are free.',
     do: [{ add: 'PersonEvents', unless: [['EventID', 'is', '{EventID}']], set: { EventID: '{EventID}', Status: 'Interested' } }] },
   { key: 'R-33', name: 'Two weeks to a birthday', when: 'A birthday is two weeks away', then: 'Shows gift ideas you saved, sizes and past gifts.', why: 'Two weeks is enough to order.', modules: ['K07', 'D08', 'K02'], mode: 'By itself',
-    trigger: { daily: true, table: 'People', if: [['PersonKind', 'is', 'Private'], ['IsMe', 'is', 0], ['Birthdate', 'yearly', [0, 14]], ['DeathDate', 'empty'], ['RemembranceMode', 'notin', ['Quiet', 'Remember']], { exists: { table: 'Contacts', where: [['PersonID', 'is', '{ID}'], ['IsNoContact', 'is', 0]] } }], once: '{year}' },
+    trigger: { daily: true, table: 'People', if: [['PersonKind', 'is', 'Private'], ['IsMe', 'is', 0], ['Birthdate', 'yearly', [0, 14]], ['DeathDate', 'empty'], ['IsDeceased', 'isnt', 1], ['RemembranceMode', 'notin', ['Quiet', 'Remember']], { missing: { table: 'Contacts', where: [['PersonID', 'is', '{ID}'], { any: [[['IsNoContact', 'is', 1]], [['ArchivedAt', 'filled']]] }] } }, { any: [[{ exists: { table: 'Contacts', where: [['PersonID', 'is', '{ID}']] } }], [{ exists: { table: 'FamilyMembers', where: [['PersonID', 'is', '{ID}'], ['IsActive', 'is', 1]] } }], [{ exists: { table: 'PersonRelationships', where: [['RelatedPersonID', 'is', '{ID}'], ['PersonID.IsMe', 'is', 1], ['EndDate', 'empty'], ['RelationshipType', 'isnt', 'Ex-spouse or ex-partner']] } }]] }], once: '{year}' },
     look: [{ sum: 'ideas', table: 'GiftIdeas', where: [['ForPersonID', 'is', '{row.ID}'], ['Status', 'in', ['Idea', 'Chosen']]], field: 'ID' }],
     say: '{title} has a birthday within two weeks. You saved {ideas.count} gift ideas.', do: [{ add: 'Tasks', set: { Name: 'Birthday gift or card for {FirstName}', DueDate: '{today + 4 days}', RelatedPersonID: '{row}', ModuleCode: 'D08' }, about: 'row' }] },
   { key: 'R-34', name: 'You caught up', when: 'You log a visit or call with someone', then: 'Resets the stay-in-touch reminder and keeps what mattered for next time.', why: 'You already did it, so the reminder should know.', modules: ['K07', 'A03'], mode: 'By itself',
@@ -288,23 +338,128 @@ export const rules = [
       { each: 'bill', table: 'RecurringTransactions', where: [['ToAccountID', 'is', '{row.AccountID}'], ['IsActive', 'is', 1]], do: [{ change: 'bill', set: { IsActive: false, EndDate: '{row.PaidOffDate}' } }] },
       { change: 'goal', if: [['goal.ID', 'filled'], ['PaymentAmount', 'filled']], set: { SetAsideAmount: '{PaymentAmount}', SetAsideEvery: 'Month' } },
       { add: 'Tasks', if: [['LoanType', 'in', ['Auto', 'Mortgage']]], set: { Name: 'Get the title or lien release for {AccountID.Name}', DueDate: '{today + 60 days}', ModuleCode: 'K06' }, about: 'row' }] },
-  { key: 'R-42', name: 'A child joins the family', when: 'A baby or child is added', then: 'Creates checkup and vaccine dates, and reviews insurance, taxes, benefits and guardians.', why: 'Adding a child to insurance has a short deadline.', modules: ['G02', 'F05', 'D06', 'D09', 'H03'], mode: 'Ask first',
+  { key: 'R-42', name: 'A child joins the family', when: 'A baby or child is added', then: 'Creates checkup and vaccine dates, and reviews insurance, taxes, benefits and guardians. A newborn also gets the new baby list.', why: 'Adding a child to insurance has a short deadline.', modules: ['G02', 'F05', 'D06', 'D09', 'H03'], mode: 'Ask first',
     trigger: { table: 'FamilyMembers', event: 'added', if: [['IsChild', 'is', 1]] },
     say: 'Set up {PersonID.FirstName}: checkups, insurance, taxes, benefits and a guardian choice?',
     do: [
-      { add: 'PreventiveCare', set: { PersonID: '{PersonID}', Name: 'Well-child checkup and vaccines', NextDueDate: '{today + 14 days}', EverySource: 'Guideline' } },
-      { add: 'EnrollmentPeriods', set: { EnrollmentType: 'Special enrollment', PersonID: '{PersonID}', StartDate: '{today}', EndDate: '{PersonID.Birthdate + 30 days | {today + 30 days}}', DateSource: 'Worked out from a birthday', ReasonText: 'Job plans usually allow at least 30 days after a birth or adoption.' } },
-      { add: 'TaxDependents', set: { PersonID: '{PersonID}', TaxYear: '{year}', Relationship: 'Child' } },
-      { add: 'Tasks', set: { Name: 'Choose a guardian for {PersonID.FirstName} and put it in writing', DueDate: '{today + 60 days}', ModuleCode: 'H03' }, about: 'row' },
-      { add: 'Tasks', set: { Name: 'Add {PersonID.FirstName} to health insurance', Priority: 'High', CanWait: false, DueDate: '{today + 10 days}', ModuleCode: 'D06' }, about: 'row' }] },
-  { key: 'R-43', name: 'Someone died', when: 'Someone dies', then: 'Opens the step-by-step page and quietly stops birthday and stay-in-touch reminders.', why: 'A cheerful reminder that week would be cruel.', modules: ['H03', 'K07', 'K02'], mode: 'Ask first',
-    trigger: { table: 'People', event: 'changed', if: [['PersonKind', 'is', 'Private'], ['DeathDate', 'filled'], { changed: 'DeathDate' }] },
+      { add: 'PreventiveCare', unless: [['PersonID', 'is', '{PersonID}'], ['Name', 'is', 'Well-child checkup and vaccines']], set: { PersonID: '{PersonID}', Name: 'Well-child checkup and vaccines', NextDueDate: '{today + 14 days}', EverySource: 'Guideline' } },
+      { find: 'joined', table: 'LifeChanges', where: [['ChangeType', 'in', ['Adoption', 'Taking in a child']], ['PersonID', 'is', '{PersonID}'], ['EventDate', 'within', [-60, 60]]] },
+      // A newborn: a list started while waiting becomes this baby's, dated from the birth. If there was none, one starts now.
+      { find: 'waiting', table: 'LifeChanges', where: [['ChangeType', 'is', 'New baby'], ['PersonID', 'empty'], ['EventDate', 'within', [-60, 120]]] },
+      { change: 'waiting', if: NEWBORN, set: { PersonID: '{PersonID}', EventDate: '{PersonID.Birthdate}' } },
+      { add: 'LifeChanges', if: [...NEWBORN, ['joined.ID', 'empty']], unless: [['ChangeType', 'is', 'New baby'], ['PersonID', 'is', '{PersonID}']], set: { ChangeType: 'New baby', Name: '{PersonID.FirstName} is here', PersonID: '{PersonID}', EventDate: '{PersonID.Birthdate}', Status: 'Underway' } },
+      { each: 'baby', table: 'LifeChanges', where: [['ChangeType', 'is', 'New baby'], ['PersonID', 'is', '{PersonID}'], ['ProjectID', 'empty']], do: [{ checklist: 'new-baby', date: '{baby.EventDate}', about: 'baby' }, ...stepsFor('baby')] },
+      { add: 'EnrollmentPeriods', if: [['joined.ID', 'empty'], ['PersonID.Birthdate', 'within', [-60, 0]]], unless: [['PersonID', 'is', '{PersonID}'], ['EnrollmentType', 'is', 'Special enrollment']], set: { EnrollmentType: 'Special enrollment', PersonID: '{PersonID}', StartDate: '{PersonID.Birthdate}', EndDate: '{PersonID.Birthdate + 30 days}', DateSource: 'Worked out from a birthday', ReasonText: 'Job plans must allow at least 30 days after a birth. The Marketplace allows 60.' } },
+      { add: 'EnrollmentPeriods', if: [['joined.ID', 'filled']], unless: [['PersonID', 'is', '{PersonID}'], ['EnrollmentType', 'is', 'Special enrollment']], set: { EnrollmentType: 'Special enrollment', PersonID: '{PersonID}', LifeChangeID: '{joined}', StartDate: '{joined.EventDate}', EndDate: '{joined.EventDate + 30 days}', DateSource: 'Worked out from an event', ReasonText: 'Job plans must allow at least 30 days after an adoption or placement. The Marketplace allows 60.' } },
+      { add: 'TaxDependents', unless: [['PersonID', 'is', '{PersonID}'], ['TaxYear', 'is', '{year}']], set: { PersonID: '{PersonID}', TaxYear: '{year}', Relationship: 'Child' } },
+      { add: 'Tasks', if: [NO_LIST, { missing: { table: 'GuardianChoices', where: [['ChildPersonID', 'is', '{PersonID}']] } }], set: { Name: 'Choose a guardian for {PersonID.FirstName} and put it in writing', DueDate: '{today + 60 days}', ModuleCode: 'H03' }, about: 'row' },
+      { add: 'Tasks', if: [NO_LIST, { any: [[['joined.ID', 'filled']], [['PersonID.Birthdate', 'within', [-60, 0]]]] }], set: { Name: 'Add {PersonID.FirstName} to health insurance', Priority: 'High', CanWait: false, DueDate: '{today + 10 days}', ModuleCode: 'D06' }, about: 'row' }] },
+  { key: 'R-43', name: 'Someone died', when: 'Someone dies', then: 'Opens the step-by-step page, quietly stops birthday, card, medicine and stay-in-touch reminders, and lists the jobs they held for you.', why: 'A cheerful reminder that week would be cruel.', modules: ['H03', 'K07', 'K02'], mode: 'Ask first',
+    trigger: { table: 'People', event: 'changed', if: [['PersonKind', 'is', 'Private'], { any: [[['DeathDate', 'filled'], { changed: 'DeathDate' }], [['IsDeceased', 'is', 1], { changed: 'IsDeceased' }]] }] },
     say: 'We are sorry about {FirstName}. Quiet the reminders, and open the steps if you are the one handling things?',
     do: [
-      { change: 'row', set: { RemembranceMode: 'Quiet' } },
-      { each: 'contact', table: 'Contacts', where: [['PersonID', 'is', '{row.ID}']], do: [{ change: 'contact', set: { ReachOutEveryDays: null, NextReachOutDate: null } }] },
+      { find: 'who', table: 'People', where: [['ID', 'is', '{row.ID}']] },
+      { change: 'row', set: { RemembranceMode: 'Quiet', IsDeceased: true } },
+      ...rolesOf,
+      { each: 'contact', table: 'Contacts', where: [['PersonID', 'is', '{row.ID}']], do: [{ change: 'contact', set: { ReachOutEveryDays: null, NextReachOutDate: null, NextDetailsCheckDate: null, GetsHolidayCard: false, IsKeyHolder: false } }] },
+      { each: 'family', table: 'FamilyMembers', where: [['PersonID', 'is', '{row.ID}']], do: [{ change: 'family', set: { IsActive: false } }] },
+      { each: 'shared', table: 'HouseholdMembers', where: [['PersonID', 'is', '{row.ID}'], ['Status', 'notin', ['Left', 'Declined']]], do: [{ change: 'shared', set: { Status: 'Left', LeftDate: '{today}' } }] },
       { each: 'occasion', table: 'Occasions', where: [['PersonID', 'is', '{row.ID}']], do: [{ change: 'occasion', set: { IsQuiet: true } }] },
       { each: 'reminder', table: 'RecordReminders', where: [['EntityType', 'is', 'People'], ['EntityKey', 'is', '{row.Key}']], do: [{ change: 'reminder', set: { IsOn: false } }] },
-      { add: 'LifeChanges', set: { ChangeType: 'A death', PersonID: '{row}', EventDate: '{DeathDate}', Status: 'Planning' } },
+      { each: 'med', table: 'PersonMedications', where: [['PersonID', 'is', '{row.ID}'], ['Status', 'in', ['Not started', 'Active', 'As needed', 'Paused']]], do: [{ change: 'med', set: { Status: 'Stopped', EndDate: '{DeathDate | {today}}', NextRefillDate: null } }] },
+      { each: 'check', table: 'PreventiveCare', where: [['PersonID', 'is', '{row.ID}'], ['Status', 'notin', ['Declined', 'Not for me']]], do: [{ change: 'check', set: { Status: 'Not for me', NextDueDate: null } }] },
+      { add: 'Tasks', if: [{ exists: { table: 'Appointments', where: [['PersonID', 'is', '{row.ID}'], ['Status', 'in', ['To book', 'Scheduled']]] } }], set: { Name: "Cancel {FirstName}'s doctor visits", RelatedPersonID: '{row}', DueDate: '{today + 5 days}', ModuleCode: 'F05' } },
+      { add: 'LifeChanges', unless: [['ChangeType', 'is', 'A death'], ['PersonID', 'is', '{row.ID}']], set: { ChangeType: 'A death', PersonID: '{row}', EventDate: '{DeathDate | {today}}', Status: 'Planning' } },
       { checklist: 'someone-died', date: '{today}', about: 'row' }] },
+  { key: 'R-44', name: 'No contact, everywhere', when: 'You mark someone as no contact', then: 'Stops nudges, cards and sharing with them, and lists each place that still counts on them.', why: 'Old lists still send people to someone you no longer want called.', modules: ['K07', 'L04', 'B01', 'H03'], mode: 'Ask first',
+    trigger: { table: 'Contacts', event: 'any', if: [['IsNoContact', 'is', 1], { changed: 'IsNoContact' }] },
+    look: [{ find: 'who', table: 'People', where: [['ID', 'is', '{row.PersonID}']], needed: true }],
+    say: 'Stop reminders, cards and sharing with {who.FirstName}, and list where they are still named?',
+    do: [
+      { change: 'row', set: { ReachOutEveryDays: null, NextReachOutDate: null, NextDetailsCheckDate: null, GetsHolidayCard: false } },
+      ...rolesOf,
+      { each: 'occasion', table: 'Occasions', where: [['PersonID', 'is', '{who.ID}']], do: [{ change: 'occasion', set: { IsQuiet: true } }] },
+      { each: 'shared', table: 'HouseholdMembers', where: [['PersonID', 'is', '{who.ID}'], ['Status', 'in', ['Invited', 'Active']]], do: [{ change: 'shared', set: { Status: 'Paused' } }] }] },
+  { key: 'R-45', name: 'Just married', when: 'You add a spouse', then: 'Opens the insurance window and starts one list from every module: papers, taxes, who gets what.', why: 'Health plans give a short window, and the old names on accounts still win.', modules: ['G02', 'D06', 'D09', 'H03', 'E04'], mode: 'Ask first',
+    trigger: { table: 'PersonRelationships', event: 'any', if: [['RelationshipType', 'is', 'Spouse'], { changed: 'RelationshipType' }, ['EndDate', 'empty'], ['StartDate', 'within', [-60, 365]], { any: [[['PersonID.IsMe', 'is', 1]], [['RelatedPersonID.IsMe', 'is', 1]]] }, { missing: { table: 'LifeChanges', where: [['ChangeType', 'is', 'Marriage'], ['EventDate', 'onOrAfter', '{StartDate - 1 year}']] } }] },
+    look: [{ find: 'who', table: 'People', where: [['ID', 'in', ['{row.PersonID}', '{row.RelatedPersonID}']], ['IsMe', 'is', 0]], needed: true }],
+    say: 'You and {who.FirstName}, from {StartDate}. Start one list for the papers, insurance, taxes and accounts?',
+    do: [
+      { add: 'LifeChanges', as: 'life', set: { ChangeType: 'Marriage', Name: 'Marrying {who.FirstName}', PersonID: '{who}', EventDate: '{StartDate}', Status: 'Underway' } },
+      { add: 'EnrollmentPeriods', set: { EnrollmentType: 'Special enrollment', PersonID: '{who}', LifeChangeID: '{life}', StartDate: '{StartDate}', EndDate: '{StartDate + 30 days}', DateSource: 'Worked out from an event', ReasonText: 'Job plans must allow at least 30 days after a wedding. The Marketplace allows 60.' } },
+      ...stepsFor('life')] },
+  { key: 'R-46', name: 'A marriage or partnership ends', when: 'You end it on the family page', then: 'Pauses what you share with them, quiets their reminders and starts the list that fits.', why: 'Sharing and sign-ins keep running long after the day it ended.', modules: ['G02', 'L04', 'D06', 'H02', 'H03'], mode: 'Ask first',
+    trigger: { table: 'PersonRelationships', event: 'changed', if: [{ any: [[['PersonID.IsMe', 'is', 1]], [['RelatedPersonID.IsMe', 'is', 1]]] }, { any: [[['RelationshipType', 'in', ['Spouse', 'Partner']], ['EndDate', 'filled'], { changed: 'EndDate' }], [['RelationshipType', 'is', 'Ex-spouse or ex-partner'], { changed: 'RelationshipType' }]] }] },
+    look: [{ find: 'who', table: 'People', where: [['ID', 'in', ['{row.PersonID}', '{row.RelatedPersonID}']], ['IsMe', 'is', 0], ['IsDeceased', 'isnt', 1], ['DeathDate', 'empty']], needed: true }],
+    say: 'Pause sharing with {who.FirstName}, quiet the reminders and start a list, one step at a time?',
+    do: [
+      { each: 'shared', table: 'HouseholdMembers', where: [['PersonID', 'is', '{who.ID}'], ['Status', 'in', ['Invited', 'Active']]], do: [{ change: 'shared', set: { Status: 'Paused' } }] },
+      { each: 'occasion', table: 'Occasions', where: [{ any: [[['PersonID', 'is', '{who.ID}'], ['OccasionType', 'is', 'Anniversary']], [['OtherPersonID', 'is', '{who.ID}']]] }], do: [{ change: 'occasion', set: { IsQuiet: true } }] },
+      { add: 'LifeChanges', as: 'life', if: [['RelationshipType', 'is', 'Partner']], set: { ChangeType: 'Breakup', PersonID: '{who}', EventDate: '{EndDate | {today}}', Status: 'Underway' } },
+      { add: 'LifeChanges', as: 'life', if: [['RelationshipType', 'is', 'Spouse']], set: { ChangeType: 'Separation', PersonID: '{who}', EventDate: '{EndDate | {today}}', Status: 'Underway' } },
+      { find: 'court', table: 'LegalMatters', where: [['MatterType', 'is', 'Divorce or custody']] },
+      { add: 'LifeChanges', as: 'life', if: [['RelationshipType', 'is', 'Ex-spouse or ex-partner'], ['court.ID', 'filled']], set: { ChangeType: 'Divorce', PersonID: '{who}', EventDate: '{EndDate | {today}}', Status: 'Underway' } },
+      { add: 'LifeChanges', as: 'life', if: [['RelationshipType', 'is', 'Ex-spouse or ex-partner'], ['court.ID', 'empty']], set: { ChangeType: 'Breakup', PersonID: '{who}', EventDate: '{EndDate | {today}}', Status: 'Underway' } },
+      ...stepsFor('life')] },
+  { key: 'R-47', name: 'One change, one list', when: 'You start a big change', then: 'Gathers the checklists every module keeps for it into one project, dated from the day.', why: 'Insurance, papers, school and pets each have a step, and no one page would show them all.', modules: ['G02', 'K03', 'D06', 'H03'], mode: 'Ask first',
+    trigger: { table: 'LifeChanges', event: 'any', if: [['Status', 'in', ['Planning', 'Underway']], ['ProjectID', 'empty'], ['EventDate', 'filled'], { changed: 'EventDate' }, ['EventDate', 'within', [-120, 730]], ['ChangeType', 'notin', ['Moving', 'New pet', 'New job', 'Job loss', 'Buying a home', 'A death']], { exists: { table: 'TaskTemplateItems', where: [['TaskTemplateID.ForChangeType', 'is', '{ChangeType}'], ['TaskTemplateID.IsActive', 'is', 1]] } }] },
+    look: [{ sum: 'steps', table: 'TaskTemplateItems', where: [['TaskTemplateID.ForChangeType', 'is', '{row.ChangeType}'], ['TaskTemplateID.IsActive', 'is', 1]], field: 'ID', limit: 200 }],
+    say: '{Name | {ChangeType}}, {EventDate}. Put the steps that fit you on one list, out of {steps.count} from every module?',
+    do: [
+      { checklist: 'new-baby', if: [['ChangeType', 'is', 'New baby']], date: '{EventDate}', about: 'row' },
+      { checklist: 'retiring', if: [['ChangeType', 'is', 'Retirement']], date: '{EventDate}', about: 'row' },
+      ...stepsFor('row')] },
+  { key: 'R-48', name: 'A pet is gone', when: 'A pet dies or goes to a new home', then: 'Stops feeding, walk, medicine and checkup reminders at once. Photos and records stay.', why: 'A reminder to feed them would hurt.', modules: ['G05', 'F05', 'K02'], mode: 'By itself',
+    trigger: { table: 'Pets', event: 'changed', if: [['Status', 'in', ['Died', 'Rehomed']], { changed: 'Status' }] },
+    say: 'Reminders for {Name} are off. Photos, records and the vet history stay.',
+    do: [
+      { change: 'row', if: [['LeftDate', 'empty']], set: { LeftDate: '{DeathDate | {today}}' } },
+      { each: 'care', table: 'PetCareSchedules', where: [['PetID', 'is', '{row.ID}'], ['IsActive', 'is', 1]], do: [{ change: 'care', set: { IsActive: false, EndDate: '{today}', NextDueDate: null } }] },
+      { each: 'med', table: 'PersonMedications', where: [['PetID', 'is', '{row.ID}'], ['Status', 'in', ['Not started', 'Active', 'As needed', 'Paused']]], do: [{ change: 'med', set: { Status: 'Stopped', EndDate: '{today}', NextRefillDate: null } }] },
+      { each: 'check', table: 'PreventiveCare', where: [['PetID', 'is', '{row.ID}'], ['Status', 'notin', ['Declined', 'Not for me']]], do: [{ change: 'check', set: { Status: 'Not for me', NextDueDate: null } }] },
+      { each: 'occasion', table: 'Occasions', where: [['PetID', 'is', '{row.ID}']], do: [{ change: 'occasion', set: { IsQuiet: true } }] },
+      { each: 'reminder', table: 'RecordReminders', where: [['EntityType', 'is', 'Pets'], ['EntityKey', 'is', '{row.Key}']], do: [{ change: 'reminder', set: { IsOn: false } }] }] },
+  { key: 'R-49', name: 'When a pet dies', when: 'You mark that a pet died', then: 'Offers a short list for later: telling the children, deliveries, the chip, the license and insurance.', why: 'Food keeps arriving and the license keeps renewing until someone says stop.', modules: ['G05', 'G02', 'D02', 'D06'], mode: 'Ask first',
+    trigger: { table: 'Pets', event: 'changed', if: [['Status', 'is', 'Died'], { changed: 'Status' }] },
+    say: 'We are sorry about {Name}. When you are ready, keep a short list of what is left to do?',
+    do: [
+      { add: 'LifeChanges', as: 'life', set: { ChangeType: 'Losing a pet', Name: 'Remembering {Name}', EventDate: '{DeathDate | {today}}', Status: 'Underway' }, about: 'row' },
+      ...stepsFor('life')] },
+  { key: 'R-50', name: 'Your pet is missing', when: 'You mark a pet as lost', then: 'Starts the lost report with their chip and markings, and lists the calls to make today.', why: 'The first day matters most, and the chip only helps if its phone number is right.', modules: ['G05', 'I03', 'K07'], mode: 'Ask first',
+    trigger: { table: 'Pets', event: 'any', if: [['Status', 'is', 'Lost'], { changed: 'Status' }] },
+    say: 'Start a lost report for {Name} and list who to call first?',
+    do: [
+      { add: 'LostFoundReports', as: 'report', unless: [['PetID', 'is', '{row.ID}'], ['Status', 'in', ['Looking', 'Sighted']]], set: { ReportKind: 'Lost pet', PetID: '{row}', Description: '{Name}, {ColorText | {Breed | {Species}}}. {MarkingsText}', LastSeenAt: '{now}', ApproachText: '{EscapeRiskText}', PhotoAttachmentID: '{PhotoAttachmentID}' } },
+      { add: 'Tasks', set: { Name: 'Tell the chip company {Name} is lost, and check your phone number there', DueDate: '{today}', Priority: 'High', CanWait: false, RelatedURL: '{ChipRegistryURL}', ModuleCode: 'G05' }, about: 'row' },
+      { add: 'Tasks', set: { Name: 'Call the shelters and {VetEstablishmentID.Name | your vet} about {Name}', DueDate: '{today}', Priority: 'High', CanWait: false, ModuleCode: 'G05' }, about: 'row' },
+      { add: 'Tasks', set: { Name: 'Ask the neighbors to check garages and sheds for {Name}', DueDate: '{today}', Priority: 'High', CanWait: false, ModuleCode: 'I03' }, about: 'row' }] },
+  // `yearly` over 400 days is true for any full date, so a birthday with only a year or a month is left out.
+  { key: 'R-51', name: 'Ages that change the rules', when: 'A family member has a birthday on file', then: 'Sets a quiet reminder before each age that changes something, such as 13, 18, 26 or 65.', why: 'At 18 a parent can no longer just call the doctor, and few people hear that in time.', modules: ['G02', 'D06', 'H03', 'E06'], mode: 'By itself',
+    trigger: { table: 'FamilyMembers', event: 'any', if: [['IsActive', 'is', 1], ['PersonID.Birthdate', 'yearly', [0, 400]], ['PersonID.Birthdate', 'after', '{today - 72 years}'], ['PersonID.IsDeceased', 'isnt', 1], { exists: { table: 'AgeSteps' } }], once: '{PersonID.Birthdate}' },
+    say: 'Seymour will speak up before each age that changes something for {PersonID.FirstName}.',
+    do: [[['IsChild', 'is', 1], ['WhoItFits', 'in', ['Everyone', 'Children']], ['AgeMonths', 'lte', 312]], [['IsChild', 'isnt', 1], ['WhoItFits', 'in', ['Everyone', 'Workers and retirees']], ['AgeMonths', 'gt', 312]]].map(([who, fits, ages]) => (
+      { each: 'step', table: 'AgeSteps', if: [who], where: [fits, ages], do: [{ add: 'RecordReminders', if: [['today', 'before', '{row.PersonID.Birthdate + step.TellAtMonths months}']], unless: [['EntityKey', 'is', '{row.PersonID.Key}'], ['Label', 'is', '{row.PersonID.FirstName}: {step.Name}']], set: { EntityType: 'People', EntityKey: '{row.PersonID.Key}', DateField: 'Birthdate', Label: '{row.PersonID.FirstName}: {step.Name}', DetailText: '{step.WhatChanges} {step.WhatToDo}', RemindAt: '{row.PersonID.Birthdate + step.TellAtMonths months}', Priority: 'Quiet' } }] })) },
+  { key: 'R-52', name: 'A name finds its person', when: 'You add a person', then: 'Links the older records where you only typed their name.', why: 'One page can gather everything only if the old records point at it.', modules: ['K07', 'X'], mode: 'Ask first',
+    trigger: { table: 'People', event: 'added', if: [['PersonKind', 'is', 'Private'], ['FirstName', 'filled'], ['LastName', 'filled']], then: anyTyped(TYPED_PERSON) },
+    look: findTyped(TYPED_PERSON, '{row.FirstName} {row.LastName}'),
+    say: 'You typed "{FirstName} {LastName}" in older records. Link them to this page?',
+    do: linkTyped(TYPED_PERSON, '{row.FirstName} {row.LastName}') },
+  { key: 'R-53', name: 'A name finds its company', when: 'You add a company', then: 'Links its place and the older payments, bills, quotes and gift cards where you only typed its name.', why: 'What you spent there and what they owe you belong on one page.', modules: ['K07', 'D02', 'D08'], mode: 'Ask first',
+    trigger: { table: 'Organizations', event: 'added', if: [['Name', 'filled']], then: anyTyped(TYPED_ORG) },
+    look: findTyped(TYPED_ORG, '{row.Name}'),
+    say: 'You typed "{Name}" in older records. Link them to this company?',
+    do: linkTyped(TYPED_ORG, '{row.Name}') },
+  { key: 'R-54', name: 'A place finds its company', when: 'You add a place with the same name as a company you have', then: 'Links the place to the company.', why: 'Then the store you visit and the company that bills you are one page.', modules: ['K07', 'I02'], mode: 'By itself',
+    trigger: { table: 'Establishments', event: 'added', if: [['OrganizationID', 'empty']] },
+    look: [{ find: 'company', table: 'Organizations', where: [['Name', 'sameText', '{row.Name}'], ['IsClosedForGood', 'isnt', 1]], needed: true }],
+    say: '{Name} is linked to the company you already had.',
+    do: [{ change: 'row', set: { OrganizationID: '{company}' } }] },
+  { key: 'R-55', name: 'The pro you picked gets a page', when: 'You choose a quote from a local pro', then: 'Makes one company page for them and links the quote, the payments and the bills that already carry their name.', why: 'From here on there are calls, a contract, payments and a warranty. They belong in one place.', modules: ['G01', 'K07', 'D01', 'H01'], mode: 'By itself',
+    trigger: { table: 'ServiceQuotes', event: 'any', if: [['Status', 'is', 'Chosen'], { changed: 'Status' }, ['LocalServiceID', 'filled'], ['LocalServiceID.OrganizationID', 'empty'], ['LocalServiceID.ContactPersonID', 'empty']] },
+    look: [{ find: 'pro', table: 'LocalServices', where: [['ID', 'is', '{row.LocalServiceID}']], needed: true }, { find: 'company', table: 'Organizations', where: [['Name', 'sameText', '{pro.Name}'], ['IsClosedForGood', 'isnt', 1]] }],
+    say: '{pro.Name} has a page now. Calls, the contract, payments and the warranty for {JobText} will gather there.',
+    do: [
+      { add: 'Organizations', as: 'company', if: [['company.ID', 'empty']], set: { Name: '{pro.Name}', OrganizationType: 'Company', Phone: '{pro.Phone | }', MyStatus: 'Using' } },
+      { change: 'row', set: { OrganizationID: '{company}' } },
+      ...linkTyped(TYPED_ORG, '{pro.Name}', '{company}')] },
 ];

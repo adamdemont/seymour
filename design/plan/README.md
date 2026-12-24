@@ -23,9 +23,10 @@ use Vehicles | optional new description     start from commons' table (always lo
 @also D02 I01                               modules that show part of it
 @title ModelYear, VehicleModelID, Nickname  columns that name a row (links use the linked row's name; 'text' is literal)
 @subtitle LicensePlate
-@money Amount | Spent | PaidDate | LeaseID.MyRole = Tenant   counted only when this is true (also: not IsPlanned)
+@money Amount | Spent | PaidDate | LeaseID.MyRole = Tenant   counted only when this is true (also: not IsPlanned; several: | A = x | not B)
 @basic Nickname, ModelYear, MakeModelText        what a form shows first, in this order; the rest sits under More
 @list MakeModelText, Status, PurchaseDate      columns a list shows after the title
+@many UsualDays | Mon, Tue, Wed, Thu, Fri, Sat, Sun    a TEXT column where a person can pick several; kept as "Mon, Wed"
 @group Money: PurchasePrice PayoffAmount      a small heading under More
 @label MakeModelText | Make and model         when the column name reads badly
 @title A, B | C                               C is used when A and B are both empty

@@ -1052,6 +1052,7 @@
   },
   {
    "Key": "l-bel-modem",
+   "ContractID": "h1-internet",
    "Name": "The Monolith (modem)",
    "Category": "Electronics",
    "HomeID": "home-maple",
@@ -1220,6 +1221,7 @@
   },
   {
    "Key": "l-bel-work",
+   "PersonOrganizationID": "job-library",
    "Name": "Library laptop (Overdue)",
    "Category": "Electronics",
    "HeldAs": "Employer's",
@@ -1229,6 +1231,7 @@
   },
   {
    "Key": "l-bel-bishop",
+   "PersonOrganizationID": "job-weyland",
    "Name": "Bishop (Weyland laptop)",
    "Category": "Electronics",
    "HeldAs": "Employer's",
@@ -6485,7 +6488,8 @@
    "LooksLikeText": "A big computer company",
    "ReportedTo": "FTC",
    "PersonID": "p-agatha",
-   "SenderContact": "A local-looking number"
+   "SenderContact": "A local-looking number",
+   "SignKinds": "Wants gift cards or crypto or a wire, Wants to control your computer, Called out of the blue"
   },
   {
    "Key": "l-scam-parcel",
@@ -6498,7 +6502,8 @@
    "OfficialListResult": "Not on it",
    "LooksLikeText": "The post office",
    "WarningSigns": "New website, small fee, urgent",
-   "Verdict": "Likely scam"
+   "Verdict": "Likely scam",
+   "SignKinds": "Rushes you, You pay first, New website"
   },
   {
    "Key": "l-scam-rekall",
@@ -6864,6 +6869,7 @@
    "DueDate": "today+1 20:00",
    "EntityType": "BreachMatches",
    "EntityKey": "l-bm-rowan",
+   "DateField": "ActByDate",
    "ModuleCode": "L04",
    "Priority": "High",
    "CanWait": false,
@@ -6875,6 +6881,7 @@
    "DueDate": "today+2 21:00",
    "EntityType": "AdvisoryMatches",
    "EntityKey": "l-am-nar",
+   "DateField": "UpdateByDate",
    "ModuleCode": "L04",
    "Priority": "High",
    "EstimateMinutes": 15
@@ -6885,6 +6892,7 @@
    "DueDate": "today+4 19:00",
    "EntityType": "UpgradePlans",
    "EntityKey": "l-up-hal2",
+   "DateField": "PlannedDate",
    "ModuleCode": "L02",
    "EstimateMinutes": 90
   },
@@ -6894,6 +6902,7 @@
    "DueDate": "today+3 18:00",
    "EntityType": "OnlineAccounts",
    "EntityKey": "l-acc-memex",
+   "DateField": "NextReviewDate",
    "ModuleCode": "L04",
    "Priority": "High",
    "EstimateMinutes": 10
@@ -6913,6 +6922,7 @@
    "DueDate": "today+2 09:00",
    "EntityType": "SmartDevices",
    "EntityKey": "l-smart-leak",
+   "DateField": "NextBatteryDate",
    "ModuleCode": "L01",
    "CanWait": false,
    "EstimateMinutes": 5
