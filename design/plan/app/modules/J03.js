@@ -1,4 +1,5 @@
 // Animals (J03): what you saw, what it was, birds, the yard, cameras, bugs, and what to do when something bites or is hurt.
+import { tidy } from './tidy.js';
 import { today, key, MONTHS, choices } from './nature.js';
 import * as A from './nature-animals.js';
 
@@ -11,7 +12,7 @@ const months = ['', ...MONTHS]; const land = { Kingdom: 'Animalia' };
 const trait = (kind, group = land) => choices(kind, group);
 const seen = [['SpeciesID.Kingdom', 'is', 'Animalia']];
 
-export default {
+const mod = {
   code: 'J03', icon: 'ape', blurb: 'What you saw, what it was, and what to do when it bites, breaks in or needs help.',
   glance: [
     { label: 'Life list', kind: 'tool', tool: 'life' },
@@ -56,7 +57,7 @@ export default {
     { key: 'camera', name: 'Sort a camera card', icon: 'camera', about: 'Groups bursts into visits, fixes the clock and says when the batteries run out.', features: ['J03-23'], fields: [{ key: 'cam', label: 'Camera', type: 'row', table: 'TrailCameras', default: key('TrailCameras', 'j-tc-hal') }, { key: 'files', label: 'New card, one picture to a line', type: 'textarea', help: 'Name, date and time. Leave it empty to see the pictures already saved.', default: A.CARD }], run: A.camera },
     { key: 'bug', name: 'What bug is this?', icon: 'bug', about: 'How worried to be, and the gentlest thing that works.', features: ['J03-19'], fields: [pick('legs', 'Legs or wings', A.bugOpts('Legs or wings'), { default: 'Many legs' }), pick('size', 'Size', A.bugOpts('Size')), pick('color', 'Color', A.bugOpts('Main color')), pick('room', 'Where', A.bugOpts('Room in the house'), { default: 'Bathroom' }), pick('sign', 'What it left', A.bugOpts('Web or other sign'))], run: A.bug },
     { key: 'bite', name: 'Bitten or stung', icon: 'siren', about: 'Wasp or bee sting, tick, snake, spider, bat or dog bite. What to do first, when to call, and a date to stop watching.', features: ['J03-15'], fields: [pick('kind', 'What happened', A.BITES, { buttons: true }), { key: 'person', label: 'Who', type: 'row', table: 'People', where: [['Key', 'in', ['p-rowan', 'p-elliott', 'p-newt', 'p-agatha']]], default: key('People', 'p-newt') }, day('day', 'When'), num('hours', 'Hours the tick was on', 'Your best guess.'), text('body', 'Where on the body')], run: A.bite },
-    { key: 'rescue', name: 'Hurt or baby animal?', icon: 'heart-handshake', about: 'Leave it, watch it, or call. Most babies alone are not lost.', features: ['J03-14'], fields: [pick('animal', 'Animal', A.helpGroups, { default: 'Rabbit' }), pick('what', 'What is going on', A.helpWhat), text('see', 'What you see')], run: A.rescue },
+    { key: 'rescue', name: 'Hurt or baby animal?', icon: 'heart-handshake', about: 'A baby bird, bunny or fawn alone, or an injured animal: leave it, watch it, or call. Most babies alone are not lost.', features: ['J03-14'], fields: [pick('animal', 'Animal', A.helpGroups, { default: 'Rabbit' }), pick('what', 'What is going on', A.helpWhat), text('see', 'What you see')], run: A.rescue },
     { key: 'danger', name: 'Dangerous animals here', icon: 'triangle-alert', about: 'Snakes, ticks, spiders and big animals: what lives in your state, when it is out, and how far to stay back.', features: ['J03-15'], fields: [{ key: 'which', label: 'Animal', type: 'row', table: 'Species', where: [['Key', 'in', ['j-sp-copperhead', 'j-sp-rattler', 'j-sp-massasauga', 'j-sp-widow', 'j-sp-wasp', 'j-sp-bear', 'j-sp-tick', 'j-sp-raccoon', 'j-sp-mouse']]], optional: true }, pick('month', 'Month', months, { default: () => MONTHS[Number(today().slice(5, 7)) - 1] })], run: A.dangerHere },
     { key: 'counts', name: 'Join a wildlife count', icon: 'binoculars', about: 'What starts next, what it takes, and the time you gave this year.', features: ['J03-20'], fields: [{ key: 'project', label: 'Project', type: 'row', table: 'ScienceProjects', where: [['Status', 'isnt', 'Not for me']], optional: true }], run: A.counts },
     { key: 'protected', name: 'Endangered near me', icon: 'shield', about: 'Which ones, why, and what helps. Sample copy of the state list.', features: ['J03-21'], fields: [pick('which', 'Animal', A.protectedList)], run: A.protectedHere },
@@ -79,3 +80,4 @@ export default {
     'J03-28': { s: 'works', go: 'tool:regular', try: 'Countess the fox: usual hours, camera visits and her kit Igor. The six o\'clock hummingbird shows as not seen lately.' },
   },
 };
+export default tidy(mod, { seen: ['log', 'Sightings'] }, ['back', 'life', 'targets', 'near', 'yard', 'yard-year', 'danger', 'counts', 'protected', 'nest']);

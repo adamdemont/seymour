@@ -1,3 +1,4 @@
+import { foldAfter } from './groups.js';
 import { letterFor } from '../core/letters.js';
 import { SAME, find, cityHall, kindOf, seenOn, townOf, addTo, asDay, best, bodyName, by, daysBetween, flat, guideFor, hits, holderOf, homePlace, honor, idOf, inDays, issueName, key, lawName, letter, lines, link, list, low, many, myVotes, nice, num, org, party, person, phoneOf, real, same, seat, serving, signOff, sum, trim, uniqLinks, usd, when, who } from './civic.js';
 
@@ -23,7 +24,7 @@ export default {
     { label: 'Follow up with an official', kind: 'next', table: 'Interactions', where: [['OfficeHolderID', 'filled'], ['Outcome', 'isnt', 'Resolved']], field: 'FollowUpDate' },
     { label: 'Agreed and differed', kind: 'tool', tool: 'match' },
   ],
-  tabs: [
+  tabs: foldAfter({ officials: 2, votes: 2, money: 1 }, [
     { id: 'officials', name: 'My officials', blocks: [{ tool: 'find' }, { name: 'People you follow', table: 'OfficeHolders', view: 'cards', where: [['EndDate', 'empty'], ['IsFollowing', 'is', 1]], sort: 'OfficeID', show: ['OfficeID.Title', 'PoliticalPartyID', 'TermEndsDate', 'LeadershipRole', 'MyNotes'] }, { name: 'Everyone else', table: 'OfficeHolders', view: 'list', where: [['EndDate', 'empty'], ['IsFollowing', 'isnt', 1]], sort: 'OfficeID', show: ['OfficeID.Title', 'HowObtained', 'StartDate', 'TermEndsDate'] }] },
     { id: 'contact', name: 'Write and call', blocks: [{ tool: 'write' }, { name: 'What you said and what they promised', table: 'Interactions', view: 'list', where: [['OfficeHolderID', 'filled']], sort: 'InteractionDate down', show: ['MyAsk', 'PromisedText', 'PromisedByDate', 'FollowUpDate', 'Outcome'], add: { InteractionType: 'Call' } }, { name: 'Offices and phones', table: 'OfficeHolderOffices', view: 'table', group: 'OfficeHolderID', sort: 'SortOrder', show: ['OfficeType', 'Phone', 'HoursText', 'TakesCasework'] }] },
     { id: 'votes', name: 'Votes', blocks: [{ tool: 'voted' }, { name: 'Every vote on file', table: 'Votes', view: 'list', where: [['IsProcedural', 'isnt', 1]], sort: 'VoteDate down', show: ['VoteDate', 'PlainText', 'Result', 'YeaCount', 'NayCount'], add: false }, { name: 'Votes about how a meeting runs', table: 'Votes', view: 'list', where: [['IsProcedural', 'is', 1]], sort: 'VoteDate down', show: ['VoteDate', 'Result', 'HowTaken'], add: false }] },
@@ -33,7 +34,7 @@ export default {
     { id: 'seats', name: 'Seats and judges', blocks: [{ tool: 'seat' }, { name: 'Every seat', table: 'Offices', view: 'table', group: 'GovernmentBodyID', show: ['Title', 'HowFilled', 'TermLengthYears', 'PayAmount', 'PayPer'] }, { name: 'Judges on your courts', table: 'OfficeHolders', view: 'cards', where: [['OfficeID.Title', 'is', 'Judge']], show: ['OfficeID', 'HowObtained', 'StartDate', 'TermEndsDate'] }] },
     { id: 'money', name: 'Money', blocks: [{ tool: 'funds' }, { name: 'Filings', table: 'OfficialDisclosures', view: 'table', group: 'PersonID', sort: 'DueDate down', show: ['DisclosureType', 'PeriodText', 'DueDate', 'FiledDate', 'ReadDate', 'WhatINoticed'] }, { tool: 'filings' }] },
     { id: 'statements', name: 'Statements', blocks: [{ tool: 'follow-posts' }, { name: 'In their own words', table: 'PublicStatements', view: 'list', where: [['PersonID', 'filled']], sort: 'StatedDate down', show: ['PersonID', 'StatementType', 'StatedDate', 'WhereSaid'] }, { name: 'Official posts', table: 'Posts', view: 'list', where: [['PostKind', 'is', 'Press release']], sort: 'PublishedAt down', show: ['FeedID', 'PublishedAt'], add: false }] },
-  ],
+  ]),
   actions: {
     OfficeHolders: [
       { label: 'Follow', icon: 'bell', if: [['IsFollowing', 'isnt', 1], ['EndDate', 'empty']], do: [{ change: 'row', set: { IsFollowing: 1 } }] },
@@ -52,7 +53,7 @@ export default {
     OfficialDisclosures: [{ label: 'I read it today', icon: 'check', if: [['ReadDate', 'empty']], do: [{ change: 'row', set: { ReadDate: '{today}' } }] }],
   },
   tools: [
-    { key: 'find', name: 'Who speaks for this address', icon: 'map-pin', about: 'Every seat for one address, from federal to local, with the gaps marked.', features: ['E01-01', 'E01-02'],
+    { key: 'find', words: 'mayor council senator representative congressman', name: 'Who speaks for this address', icon: 'map-pin', about: 'Every seat for one address, from federal to local, with the gaps marked.', features: ['E01-01', 'E01-02'],
       fields: [{ key: 'place', label: 'Address', type: 'row', table: 'SavedPlaces', where: [['Key', 'in', ['place-home', 'place-mom']]], default: ({ store }) => homePlace(store)?.ID }],
       run(v, { store, today }) {
         const place = store.get('SavedPlaces', v.place) ?? homePlace(store); const home = place?.Key === 'place-home';
@@ -95,7 +96,7 @@ export default {
         const sent = c.PrivacyFormSentDate; const promise = store.where('Interactions', (i) => i.OfficeHolderID === h.ID && i.EntityKey === c.Key).sort(by((i) => i.InteractionDate, true))[0];
         return { headline: wrong ? `${who(store, h)} works at the wrong level for this` : sent ? `Privacy form sent ${nice(sent)}` : 'Sign the privacy form first', warn: wrong ? (fed ? 'This is a federal agency. Ask your U.S. representative or a U.S. senator.' : 'This is a state or local office. Ask your state representative, or the mayor for a city case.') : undefined, lines: flat({ label: 'Waiting', value: waited === null ? 'Not sent yet' : many(waited, 'day'), note: c.FairToAskDate ? `Fair to ask since ${nice(c.FairToAskDate)}` : undefined }, of && { label: 'Casework phone', value: of.Phone, note: flat(of.CaseworkerName && `Ask for ${of.CaseworkerName}`, of.HoursText).join('. ') || undefined }, promise?.PromisedText && { label: 'They promised', value: promise.PromisedText, note: promise.PromisedByDate ? `By ${nice(promise.PromisedByDate)}` : undefined }), steps: ['Sign the privacy form on the office\'s own site. No office can ask without it.', 'Send the letter below with the form.', 'Call back in a week. Be kind to the caseworker, who is on your side.', 'It is free. An office can ask for an answer. It cannot order a yes.'], ...made, links: uniqLinks(link('Privacy form', h.PrivacyFormURL), link('Casework page', h.CaseworkURL, hFed ? 'https://www.house.gov/representatives/find-your-representative' : 'https://www.usa.gov/elected-officials', 'Find the office page')), save: wrong ? undefined : { label: sent ? 'Remind me to check back in a week' : 'I sent the form today', rows: [{ table: 'GovernmentCases', id: c.ID, set: { HelpedByOfficeHolderID: h.ID, PrivacyFormSentDate: sent ?? today, NextStepText: `Call ${who(store, h)}'s office for news`, NextStepDate: addTo(today, 7, 'days') } }] } };
       } },
-    { key: 'seat', name: 'What does this office do?', icon: 'badge-info', about: 'What the seat controls, what it cannot do, the pay, and how to replace someone.', features: ['E01-05'],
+    { key: 'seat', words: 'mayor council', name: 'What does this office do?', icon: 'badge-info', about: 'What the seat controls, what it cannot do, the pay, and how to replace someone.', features: ['E01-05'],
       fields: [{ key: 'seat', label: 'Seat', type: 'row', table: 'Offices', sort: 'Name', default: ({ store }) => idOf(store, 'Offices', 'e1-seat-mayor') }],
       run(v, { store, today }) {
         const o = store.get('Offices', v.seat); if (!o) return { headline: 'Pick a seat' }; const g = guideFor(store, o); const h = holderOf(store, o.ID, today); const general = !o.WhatItDoes && !o.WhatItControls;

@@ -1,3 +1,4 @@
+import { tidyModule } from './short.js';
 import { byKey } from './tech.js';
 import { KIDS, SYSTEMS, TARGETS, aiTools, appHelp, beforeUpdate, bug, canIt, command, convert, getData, instead, kidsApp, licenses, overlap, permissions, project, reinstall, selfHosted, settings, techBill, shortcuts, site, snippet, status, switchTo, systemsList, trials, updates, whichApp } from './software.js';
 
@@ -6,7 +7,7 @@ const dev = (k, o = {}) => ({ key: 'item', label: 'Device', type: 'row', table: 
 const app = (k, o = {}) => ({ key: 'app', label: 'App or system', type: 'row', table: 'SoftwareProducts', sort: 'Name', default: k ? byKey('SoftwareProducts', k) : null, ...o });
 const OPEN = ['Status', 'notin', ['Resolved', 'Closed']]; const RUNNING = ['SoftwareProductID.SoftwareType', 'isnt', 'Operating system'];
 
-export default {
+const mod = {
   code: 'L02', icon: 'app-window',
   blurb: 'What runs on every device, what needs an update, what you pay for and how to get your things out.',
   glance: [
@@ -149,3 +150,20 @@ export default {
     'L02-28': { s: 'works', go: 'tool:settings', try: 'Pick the Orac setting an update put back and press "I set it again". Then log a new one with why.' },
   },
 };
+
+export default tidyModule(mod, {
+  open: {
+    apps: ['tool:updates', 'Every app and system'],
+    paid: ['tool:trials', 'tool:tech-bill'],
+    help: ['tool:status', 'tool:app-help'],
+    data: ['tool:get-data', 'tool:permissions'],
+    kids: ['tool:kids-app', 'tool:ai-tools'],
+    code: ['tool:site', 'Names you own or look after'],
+  },
+  join: [
+    { key: 'overlap', name: 'Pay less for apps', about: 'Two apps that do one job, and free choices for what you pay for.', parts: [['overlap', 'Two apps, one job'], ['instead', 'Free instead']], label: 'Look for' },
+    { key: 'command', name: 'Command helper', about: 'Say it in plain words, or fill in one you saved. Works with no internet.', parts: [['command', 'Find a command'], ['snippet', 'Use one I saved']], label: 'Do this' },
+  ],
+  words: { trials: 'cancel subscription free trial', updates: 'update software', status: 'app website not working down', 'get-data': 'download my photos google takeout', 'kids-app': 'app for kids safe game', bug: 'crash', overlap: 'cheaper save money apps' },
+  groups: { 'Help': 'status app-help shortcuts bug which-app', 'Updates': 'updates systems can-it before-update', 'What it costs': 'trials tech-bill licenses overlap', 'My data and new devices': 'get-data permissions reinstall switch settings convert', 'Kids and AI': 'kids-app ai-tools', 'Websites and code': 'site self-hosted command project' },
+});

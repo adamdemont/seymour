@@ -187,7 +187,7 @@ export function first(v, { store: s }) {
   return {
     warn: safety.length ? `${top.car}: ${top.what}. ${/[.]$/.test(top.why) ? top.why : `${top.why}.`}` : null,
     headline: safety.length ? `${top.what} first${safety.length > 1 ? `, then ${plural(safety.length - 1, 'more safety item', 'more safety items')}` : ''}.` : l.length ? `Nothing dangerous on record. ${plural(l.length, 'thing')} to get to.` : ['MaintenanceSchedules', 'MaintenanceLogs', 'PersonDocuments'].some((x) => s.where(x, (r) => r.VehicleID && (!c || r.VehicleID === c.ID)).length) ? `${c ? NAME(s, c) : 'Everything'} is in good shape on paper.` : 'Nothing to check yet. Add the mileage, the VIN and the last oil change.',
-    table: { cols: ['What', 'Vehicle', 'Why', 'When'], rows: l.slice(0, 14).map((x) => [x.what, x.car, x.why, x.when]) },
+    lines: l.slice(0, 14).map((x) => ({ label: `${x.car}: ${x.what}`, value: x.when, note: x.why })),
     links: [NHTSA],
   };
 }

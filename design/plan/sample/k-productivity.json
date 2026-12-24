@@ -2517,9 +2517,9 @@
 "Key": "k-ce-night2",
 "CalendarID": "k-cal-morgan",
 "Title": "Night shift",
-"StartAt": "today+1 19:00",
+"StartAt": "today+20 19:00",
 "EventKind": "Work",
-"EndAt": "today+2 07:00"
+"EndAt": "today+21 07:00"
 },
 {
 "Key": "k-ce-groc",
@@ -3061,10 +3061,10 @@
 "ShiftPatterns": [
 {
 "Key": "k-shift-morgan",
-"Name": "Nights, 4 on 3 off",
+"Name": "Nights, four-week schedule",
 "PersonID": "p-morgan",
 "CalendarID": "k-cal-morgan",
-"CycleDays": 7,
+"CycleDays": 28,
 "StartDate": "today-27",
 "TimeZone": "America/New_York",
 "WrittenThroughDate": "today+56"
@@ -3103,7 +3103,7 @@
 {
 "Key": "k-spd-m2",
 "ShiftPatternID": "k-shift-morgan",
-"DayNumber": 2,
+"DayNumber": 4,
 "Label": "Night",
 "StartTime": "19:00",
 "EndTime": "07:00",
@@ -3112,7 +3112,7 @@
 {
 "Key": "k-spd-m3",
 "ShiftPatternID": "k-shift-morgan",
-"DayNumber": 3,
+"DayNumber": 8,
 "Label": "Night",
 "StartTime": "19:00",
 "EndTime": "07:00",
@@ -3121,7 +3121,7 @@
 {
 "Key": "k-spd-m4",
 "ShiftPatternID": "k-shift-morgan",
-"DayNumber": 4,
+"DayNumber": 20,
 "Label": "Night",
 "StartTime": "19:00",
 "EndTime": "07:00",
@@ -3130,21 +3130,25 @@
 {
 "Key": "k-spd-m5",
 "ShiftPatternID": "k-shift-morgan",
-"DayNumber": 5,
-"Label": "Off",
-"IsOff": true
+"DayNumber": 22,
+"Label": "Night",
+"StartTime": "19:00",
+"EndTime": "07:00",
+"UnpaidBreakMinutes": 30
 },
 {
 "Key": "k-spd-m6",
 "ShiftPatternID": "k-shift-morgan",
-"DayNumber": 6,
-"Label": "Off",
-"IsOff": true
+"DayNumber": 25,
+"Label": "Night",
+"StartTime": "19:00",
+"EndTime": "07:00",
+"UnpaidBreakMinutes": 30
 },
 {
 "Key": "k-spd-m7",
 "ShiftPatternID": "k-shift-morgan",
-"DayNumber": 7,
+"DayNumber": 28,
 "Label": "Off",
 "IsOff": true
 },

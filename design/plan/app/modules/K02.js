@@ -1,3 +1,4 @@
+import { tidyModule } from './short.js';
 import { DAYS, PATTERNS, addTo, and, asDay, at, avoids, busySpans, by, clock, closedOn, dayOf, daysOff, OFF_GROUPS, daysBetween, defaultsFor, dow, eventChoices, first, fromDay, hm, isBusy, isMine, kindOf, makeIcs, mins, minutesOf, nextOf, nice, niceTime, noonUTC, occurrences, openTimes, pl, placeOf, readIcs, readWords, realDays, saysRule, short, span, usd, weekday, when, whose, zoneTime } from './events.js';
 
 const KINDS = ['Appointment', 'Interview', 'Class', 'Work', 'Family', 'Social', 'Travel', 'Show', 'Game', 'Deadline', 'Service visit', 'Birthday', 'Meeting', 'Volunteer', 'Holiday', 'Other'];
@@ -139,7 +140,7 @@ const tools = [
     fields: [{ key: 'days', label: 'Look ahead', type: 'select', options: [{ value: 7, label: 'A week' }, { value: 14, label: '2 weeks' }, { value: 30, label: 'A month' }], default: 14 }, { key: 'one', label: 'This one is fine', type: 'select', options: ({ store, today }) => [{ value: null, label: 'None' }, ...clashes(store, today, addTo(today, 30, 'day')).map((c) => ({ value: `${c.a.e.Key}|${c.b.e.Key}`, label: `${c.a.title} and ${c.b.title}, ${short(c.a.day)}` }))], default: null }],
     run(v, { store, today: t }) {
       const to = addTo(t, Number(v.days) || 14, 'day'); const l = clashes(store, t, to); const days = new Map(); for (const { from, to: z, x } of busySpans(store, t, to)) if (x.day >= t) { const d = days.get(x.day) ?? { n: 0, m: 0 }; d.n++; d.m += (z - from) / 6e4; days.set(x.day, d); } const heavy = [...days].filter(([, d]) => d.m > 600 || d.n >= 6).sort(by((x) => x[0])); const pick = l.find((c) => `${c.a.e.Key}|${c.b.e.Key}` === v.one) ?? clashes(store, t, addTo(t, 30, 'day')).find((c) => `${c.a.e.Key}|${c.b.e.Key}` === v.one); const fix = (c) => (c.a.e.IsHeld || c.b.e.IsHeld ? 'Let the hold go' : c.a.e.IsFlexible ? `Move ${c.a.title}` : c.b.e.IsFlexible ? `Move ${c.b.title}` : c.a.e.Status === 'Tentative' || c.b.e.Status === 'Tentative' ? 'Say no to the maybe' : c.real ? 'Someone else takes one' : 'Leave one early'); const real = l.filter((c) => c.real); const early = occurrences(store, t, to).filter((x) => x.at && x.end && !x.missed && isMine(store, x.e) && closes(store, x) && x.end > closes(store, x) && x.end > clock.now());
-      return { headline: early.length && early[0].day === t ? `Today ${early[0].title} runs past closing` : real.length ? `${dow(real[0].a.day)}: ${real[0].a.title} or ${real[0].b.title}?` : l.length ? `${pl(l.length, 'plan')} too close together` : early.length ? `${dow(early[0].day)}: ${early[0].title} runs past closing` : 'No clashes', lines: [...early.map((x) => ({ label: `${x.title}, ${dow(x.day)}`, value: `Closes at ${niceTime(closes(store, x))}`, note: `Your calendar has it until ${niceTime(x.end)}. Which one is right?` })), ...(l.length ? [{ label: 'In all', value: `${pl(real.length, 'double booking')}, ${l.length - real.length} too close` }] : []), ...heavy.slice(0, 5).map(([d, x]) => ({ label: dow(d), value: `${pl(x.n, 'thing')}, ${mins(x.m)}`, note: 'A full day. Move one thing if you can.' }))], table: l.length ? { cols: ['Day', 'These two', 'Kind', 'Try'], rows: l.slice(0, 25).map((c) => [dow(c.a.day), `${c.a.title} (${niceTime(c.a.at)}) and ${c.b.title} (${niceTime(c.b.at)})`, c.real ? 'Same time' : 'No time for the trip', fix(c)]) } : undefined, steps: l.length ? ['An event someone else covers, or one marked Free, never counts.', 'Where no end was typed, an hour is counted.'] : undefined, save: pick ? { label: 'This one is fine, stop asking', rows: [{ table: 'SuggestionMutes', set: { SuggestionKind: 'Clash', EntityType: 'CalendarEvents', EntityKey: pick.a.e.Key, OtherEntityKey: pick.b.e.Key, MutedUntilDate: addTo(pick.a.day, 1, 'day'), Label: `${pick.a.title} and ${pick.b.title}` } }] } : undefined };
+      return { headline: early.length && early[0].day === t ? `Today ${early[0].title} runs past closing` : real.length ? `${dow(real[0].a.day)}: ${real[0].a.title} or ${real[0].b.title}?` : l.length ? `${pl(l.length, 'plan')} too close together` : early.length ? `${dow(early[0].day)}: ${early[0].title} runs past closing` : 'No clashes', lines: [...early.map((x) => ({ label: `${x.title}, ${dow(x.day)}`, value: `Closes at ${niceTime(closes(store, x))}`, note: `Your calendar has it until ${niceTime(x.end)}. Which one is right?` })), ...(l.length ? [{ label: 'In all', value: `${pl(real.length, 'double booking')}, ${l.length - real.length} too close` }] : []), ...(heavy.length ? [{ label: heavy.length > 1 ? 'Full days' : 'A full day', value: heavy.slice(0, 5).map(([d]) => dow(d)).join(', '), note: `The fullest is ${dow([...heavy].sort((a, b) => b[1].m - a[1].m)[0][0])}, with ${mins(Math.max(...heavy.map((h) => h[1].m)))} planned. Move one thing if you can.` }] : [])], table: l.length ? { cols: ['Day', 'These two', 'Kind', 'Try'], rows: l.slice(0, 25).map((c) => [dow(c.a.day), `${c.a.title} (${niceTime(c.a.at)}) and ${c.b.title} (${niceTime(c.b.at)})`, c.real ? 'Same time' : 'No time for the trip', fix(c)]) } : undefined, steps: l.length ? ['An event someone else covers, or one marked Free, never counts.', 'Where no end was typed, an hour is counted.'] : undefined, save: pick ? { label: 'This one is fine, stop asking', rows: [{ table: 'SuggestionMutes', set: { SuggestionKind: 'Clash', EntityType: 'CalendarEvents', EntityKey: pick.a.e.Key, OtherEntityKey: pick.b.e.Key, MutedUntilDate: addTo(pick.a.day, 1, 'day'), Label: `${pick.a.title} and ${pick.b.title}` } }] } : undefined };
     } },
   { key: 'backward', resultFirst: true, name: 'Plan backward', icon: 'undo-2', about: 'Pick the finish. Each step gets its latest safe day, and you see if you are already late.', features: ['K02-16'],
     fields: [{ key: 'project', label: 'Project', type: 'row', table: 'Projects', where: [['Status', 'isnt', 'Completed']], default: ({ store }) => store.byKey('Projects', 'k-proj-party')?.ID }, { key: 'end', label: 'Finish by', type: 'date', help: 'Empty uses the project\'s own date.' }, { key: 'spare', label: 'Spare days before the finish', type: 'number', default: 1 }],
@@ -186,7 +187,7 @@ const tools = [
 ];
 
 const ahead = [['StartAt', 'gte', '{now}'], ['Status', 'isnt', 'Canceled']];
-export default {
+const mod = {
   code: 'K02', icon: 'calendar-days', blurb: 'Every date that matters, when to leave for it, what to bring and who is coming.',
   glance: [
     { label: 'Next up', kind: 'tool', tool: 'days' },
@@ -287,3 +288,20 @@ export default {
     'K02-25': { s: 'works', go: 'tool:buffers', try: 'Give appointments 30 quiet minutes after. The list shows which ones change and which keep their own.' },
   },
 };
+
+export default tidyModule(mod, {
+  open: {
+    ahead: ['tool:days', 'tool:quick'],
+    month: ['Your events by month', 'Your calendars'],
+    prep: ['tool:prep'],
+    find: ['tool:find', 'Times you offered'],
+    days: ['tool:birthdays', 'Countdowns'],
+    hosting: ['tool:host', 'tool:day-of'],
+  },
+  join: [
+    { key: 'find', name: 'Find a time', about: 'Your open times as text to paste, in their time zone too. Then turn the one they picked into the event.', parts: [['find', 'Offer some times'], ['picked', 'They picked one']], label: 'Do this' },
+    { key: 'bring', name: 'Calendar files', about: 'Bring in a calendar from a school, a team or your old app, or send dates to another one.', parts: [['bring', 'Bring one in'], ['send', 'Send dates out']], label: 'Do this' },
+  ],
+  words: { birthdays: 'whose birthday is next anniversary', days: 'schedule this week plans', leave: 'when should i leave late', host: 'party invite friends dinner guests', find: 'meet lunch schedule time', countdown: 'how many days until', shifts: 'rotation work schedule nights', bring: 'ics google calendar import sports team school', holidays: 'three day weekend closed' },
+  groups: { 'Every day': 'days quick leave prep clashes', 'Things that repeat': 'repeat once shifts', 'Days to remember': 'birthdays holidays countdown', 'With other people': 'find host day-of seats big', 'Make room': 'blocks buffers backward time', 'Other calendars': 'bring' },
+});

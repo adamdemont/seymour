@@ -27,4 +27,6 @@ export const oneOf = (n) => {
 /** "an" or "a" goes by sound: an hour, a utility bill, an HSA receipt, a TV channel. */
 export const aAn = (s) => (/^(hour|honor|heir)/i.test(s) || /^(HSA|IT|AI|ID|FSA|RV|MRI|SMS)\b/.test(s) || (/^[aeiou]/i.test(s) && !/^(uni[tvqfo]|us(e|ed|er|ual)\b|util|euro|one\b)/i.test(s)) ? 'an' : 'a');
 /** One of them with its article: "a place", "an event". */
+/** Someone's, or your: a new library's one person is called You. */
+export const whose = (n) => (n === 'You' ? 'your' : `${n}'s`);
 export const aOne = (n) => `${aAn(oneOf(n))} ${oneOf(n)}`;

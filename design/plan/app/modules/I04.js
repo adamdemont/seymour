@@ -1,3 +1,4 @@
+import { tidy } from './tidy.js';
 import { hunt, here, hunts, HOLDINGS, kids, left, names, nations, onThisDay, pastChoices, pastOn, SETS, shouldBeIn, tour, tripLayer, walks, whereLook } from './history.js';
 import { graves, house, maps, nextTalk, notebook, openQuestion, page0, papers, PRESERVE, preserve, talk, thenNow, townLine, typeIt } from './history-do.js';
 import { placeField } from './community.js';
@@ -7,7 +8,7 @@ const text = (key, label, o = {}) => ({ key, label, type: 'text', ...o }); const
 const key = (table, k) => ({ store }) => store.byKey(table, k)?.ID ?? null;
 const RANGE = (l, d) => ({ options: l.map((n) => ({ value: String(n), label: n === 1 ? '1 mile' : `${n} miles` })), default: String(d) });
 
-export default {
+const mod = {
   code: 'I04', icon: 'landmark',
   blurb: 'What happened here, who lived in your house, and the voices worth recording while you can.',
   glance: [
@@ -113,3 +114,4 @@ export default {
     'I04-21': { s: 'net', go: 'tool:then-now', try: 'Erie Street in 1910, last month, and the planned building with the last day to speak up.', gap: 'Planned projects are ones you saved. The real app also reads city posts where a feed exists.' },
   },
 };
+export default tidy(mod, { tours: ['tour'] }, ['here', 'left', 'today', 'timeline', 'house', 'tour', 'graves', 'then-now', 'nations', 'events', 'notebook']);

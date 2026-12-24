@@ -186,8 +186,11 @@ export function stillBlank(tpl, list) { const out = new Set([...fill(`${tpl.Subj
 
 // ---- Where a letter starts from ------------------------------------------------------------------------------------------
 /** The kinds of record a template can start from, the usual one first. */
+let starts = null;
 export function startTables(store, tpl) {
-  const ids = new Set(store.where('TemplateFields', { TemplateID: tpl.ID }).map((f) => f.ID)); const l = [tpl.AppliesToTable, ...store.where('TemplateFieldSources', (x) => ids.has(x.TemplateFieldID)).map((x) => x.SourceTable)]; return [...new Set(l.filter((t) => t && store.tables.has(t)))];
+  // Both lists are read once per change: a record's page asks this for every template.
+  if (starts?.rev !== store.rev || starts.store !== store) { const of = new Map(); for (const f of store.all('TemplateFields')) of.set(f.ID, f.TemplateID); const by = new Map(); for (const x of store.all('TemplateFieldSources')) { const t = of.get(x.TemplateFieldID); if (t === undefined) continue; if (!by.has(t)) by.set(t, []); by.get(t).push(x.SourceTable); } starts = { rev: store.rev, store, by }; }
+  return [...new Set([tpl.AppliesToTable, ...(starts.by.get(tpl.ID) ?? [])].filter((t) => t && store.tables.has(t)))];
 }
 const OVER = /^(Lost|Rejected|Replaced|Done|Closed|Canceled|Cancelled|Ended|Resolved|Withdrawn|Finished|Paid|Expired|Denied by me|Archived|Told|Not needed)$/;
 const wordsOf = (store, table, row) => ` ${store.title(table, row)} ${store.t(table).columns.filter((c) => c.type === 'TEXT' && !/Key$|EntityType$|URL$/.test(c.name) && row[c.name]).map((c) => row[c.name]).join(' ')} `.toLowerCase();

@@ -1,3 +1,4 @@
+import { tidyModule } from './short.js';
 import { html } from '../vendor/preact.js';
 import { FeedReader } from './reader.js';
 import { occurrences } from './events.js';
@@ -237,7 +238,7 @@ const tools = [
 ];
 
 const read = { change: 'row', set: { ReadAt: '{now}', KeepUnread: 0 } };
-export default {
+const mod = {
   code: 'K01', icon: 'rss', blurb: 'Everyone you follow in one place: news, shows, videos, forums and newsletters, in time order and with an end.',
   glance: [
     { label: 'New for you', kind: 'count', table: 'Posts', where: [...fresh, ['FeedID.SourceID.IsHiddenFromCounts', 'is', 0]], note: 'posts' },
@@ -355,3 +356,17 @@ export default {
     'K01-35': { s: 'works', go: 'tool:report', try: 'Read the card for Willoughby Gazette: how much it posts, how much you open, and what you pay. Then decide.' },
   },
 };
+
+export default tidyModule(mod, {
+  open: {
+    today: ['tool:page', 'tool:for-us'],
+    saved: ['To read', 'What you marked'],
+    sources: ['tool:follow', 'Needs a look', 'Who you follow'],
+    rules: ['Rules', 'Muted'],
+  },
+  join: [
+    { key: 'bring', name: 'Move my feeds (RSS, OPML)', about: 'Bring feeds in from another reader, or take yours to one.', parts: [['bring', 'Bring them in'], ['take', 'Take them out']], label: 'Do this' },
+  ],
+  words: { follow: 'subscribe rss podcast channel', bring: 'opml import feedly inoreader', mute: 'block hide', read: 'news' },
+  groups: { 'Read': 'read page queue search for-us', 'Follow and keep': 'follow keep packs page-watch', 'Less noise': 'mute rule why stories', 'Do something with it': 'make around share marks', 'Look after it': 'fix report settings stats bring' },
+});

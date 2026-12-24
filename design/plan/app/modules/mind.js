@@ -71,8 +71,8 @@ const part = (h) => (h < 5 ? 'Night' : h < 12 ? 'Morning' : h < 17 ? 'Afternoon'
 const CHECK = {
   key: 'check-in', icon: 'smile', name: 'How are you?', about: 'Three taps and it is saved. Words are optional.', features: ['F06-02', 'F06-12', 'F06-06'],
   fields: [scale('mood', 'Mood', MOOD, 4), scale('energy', 'Energy', ['Empty', 'Low', 'Some', 'Good', 'Lots']), scale('stress', 'Stress', ['None', 'A little', 'Some', 'A lot', 'Too much'], 2),
-    { key: 'feel', label: 'One word for it', type: 'select', options: FEEL, optional: true, default: () => null }, { key: 'doing', label: 'What you were doing', type: 'select', optional: true, default: () => null, options: ({ store }) => ['', ...new Set([...store.all('MoodActivities').map((a) => a.ActivityText), ...DOING])] },
-    { key: 'after', label: 'It left you', type: 'select', options: ['Same', 'Lifted up', 'Drained'] }, { key: 'note', label: 'Anything else', type: 'textarea', optional: true }],
+    { key: 'more', label: 'Say more', type: 'checkbox' }, { key: 'feel', when: (v) => v.more, label: 'One word for it', type: 'select', options: FEEL, optional: true, default: () => null }, { key: 'doing', when: (v) => v.more, label: 'What you were doing', type: 'select', optional: true, default: () => null, options: ({ store }) => ['', ...new Set([...store.all('MoodActivities').map((a) => a.ActivityText), ...DOING])] },
+    { key: 'after', when: (v) => v.more, label: 'It left you', type: 'select', options: ['Same', 'Lifted up', 'Drained'] }, { key: 'note', when: (v) => v.more, label: 'Anything else', type: 'textarea', optional: true }],
   run(v, { store: s, today: day }) {
     const now = clock.now(); const mood = num(v.mood, 3); const low = mood <= 2; const D = daily(s); const td = s.where('MoodLog', (m) => mine(s, null)(m) && asDay(m.LoggedAt) === day); const week = [...D].filter(([d]) => daysBetween(d, day) < 7 && d <= day).map(([, x]) => x); const best = helps(s).filter((h) => h.t.EffortLevel === 'Tiny' || num(h.t.Minutes, 99) <= 15).slice(0, 2); const good = low ? goodThings(s, day) : [];
     if (danger(v.note)) return first();

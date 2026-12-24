@@ -1,3 +1,4 @@
+import { tidyModule } from './short.js';
 import { usd, pl, and, cap, by, plain, addTo, asDay, daysBetween, nice, sh, wd, cut, low, lines, uniq, meId, full, short, byKey, tidy, quiet, covered, PHONE, readCsv, age, agoText, clockAt, atTime } from './own.js';
 import { mailing } from '../core/letters.js';
 
@@ -56,7 +57,7 @@ const tname = (s, T) => cap(s.t(T).meta?.label ?? s.t(T).label ?? T.replace(/([a
 const BASIC = { 'New job': ['Call or text', 'Ask about the first week, not the pay.'], Promotion: ['Text', 'Say what you saw them do to earn it.'], 'Lost a job': ['Call', 'Listen first. Offer one exact thing.'], Moved: ['Card', 'A card tests the new address.'], Baby: ['Help with a chore', 'Offer one exact chore.'], Engaged: ['Call', 'Let them tell the story.'], Wedding: ['Card', 'Put the date on your calendar.'], Separated: ['Call', 'Don\'t pick a side. Ask how they are.'], Divorced: ['Text', 'Ask how they are, and ask again next month.'], Loss: ['Call', 'Say their name. You don\'t need the right words.'], 'New school': ['Text', 'Ask in week three, when it gets real.'], Illness: ['Call', 'Offer one exact thing, such as a ride on Tuesday.'], Recovery: ['Visit', 'Keep it short. Bring something easy.'], Graduated: ['Card', 'Write one sentence they can keep.'], Retired: ['Call', 'Ask what Monday was like.'], 'New pet': ['Text', 'Ask for a photo.'], Trip: ['Text', 'Ask for one good story.'], Award: ['Text', 'Say it the day you hear.'], Other: ['Text', 'Ask how it is going.'] };
 const TALK = { Saw: 'Visit', Called: 'Call', Texted: 'Text', Wrote: 'Email', 'Video call': 'Video call' };
 
-export default {
+const mod = {
   code: 'K07', icon: 'contact-round', blurb: 'The people in your life: how to reach them, what they told you, and when you last talked.',
   glance: [
     { label: 'Good time to reach out', kind: 'tool', tool: 'week' },
@@ -67,7 +68,7 @@ export default {
   tabs: [
     { id: 'people', name: 'People', blocks: [
       { tool: 'remember-who' },
-      { name: 'Contacts', table: 'Contacts', view: 'cards', sort: 'PersonID', where: [['ArchivedAt', 'empty'], ['Relationship', 'notin', ['Service provider', 'Recruiter']]], show: ['Relationship', 'PreferredMethod', 'ReachOutEveryDays', 'WhatsNew'], add: { Relationship: 'Friend' } },
+      { name: 'Contacts', table: 'Contacts', view: 'cards', sort: 'PersonID', where: [['ArchivedAt', 'empty'], ['Relationship', 'notin', ['Service provider', 'Recruiter']]], show: ['WhatsNew', 'Relationship', 'PreferredMethod'], add: { Relationship: 'Friend' } },
       { tool: 'person' },
     ] },
     { id: 'touch', name: 'Stay in touch', blocks: [
@@ -217,3 +218,15 @@ export default {
 function due(s) { const t = asDay(Date.now()); return s.where('Contacts', (c) => c.ReachOutEveryDays && !c.ArchivedAt && !c.IsNoContact && !(c.ReachOutPausedUntilDate > t) && !s.get('People', c.PersonID)?.DeathDate).map((c) => { const last = lastTalk(s, c.PersonID); const next = c.NextReachOutDate ?? (last ? addTo(last.InteractionDate, c.ReachOutEveryDays, 'days') : t); return { c, last, next }; }).filter((x) => x.next <= addTo(t, 7, 'days')).sort(by((x) => x.next)); }
 function stale(s) { const t = asDay(Date.now()); return s.where('Contacts', (c) => !c.ArchivedAt && !c.IsNoContact && !['Service provider', 'Recruiter', 'Professional', 'Client'].includes(c.Relationship)).map((c) => { const p = s.get('People', c.PersonID); const asked = s.where('DetailChecks', (d) => d.PersonID === c.PersonID).sort(by((d) => d.AskedDate, -1))[0]; const why = asked?.Status === 'No answer' ? 'No answer last time' : c.NextDetailsCheckDate && c.NextDetailsCheckDate <= addTo(t, 14, 'days') ? 'Time to check' : !c.DetailsCheckedDate && !placeOf(s, c.PersonID, t) ? 'No address yet' : c.DetailsCheckedDate && daysBetween(c.DetailsCheckedDate, t) > 365 ? 'Over a year old' : null; return { p, c, why }; }).filter((x) => x.p && x.why && !x.p.DeathDate).sort(by((x) => ['Time to check', 'No answer last time', 'Over a year old', 'No address yet'].indexOf(x.why))); }
 function helpers(s) { const out = []; for (const l of s.all('LocalServices')) out.push({ name: l.Name, kind: l.ServiceType, what: l.ServiceType, phone: l.Phone ?? (l.ContactPersonID ? phones(s, l.ContactPersonID)[0]?.Phone : null), last: l.LastUsedDate, bad: l.Status === 'Avoid' || l.WouldUseAgain === 'No' }); for (const d of s.all('Doctors')) { const c = s.where('PatientDoctors', (x) => x.DoctorID === d.ID && x.Status !== 'Past' && !x.EndDate)[0]; if (c && d.PersonID) out.push({ name: full(s, d.PersonID), kind: 'Health', what: d.Specialty ?? c.CareRole ?? 'Health care', phone: phones(s, d.PersonID)[0]?.Phone ?? (d.EstablishmentID ? s.get('Establishments', d.EstablishmentID)?.Phone : null), last: null, bad: false }); } for (const c of s.where('Contacts', (x) => !x.ArchivedAt && (x.Relationship === 'Service provider' || (x.HourlyRate && x.Relationship === 'Professional') || x.Relationship === 'Doctor or caregiver'))) if (!s.where('LocalServices', { ContactPersonID: c.PersonID }).length) out.push({ name: full(s, c.PersonID), kind: c.TeachingRole ? 'Teacher' : c.Relationship === 'Doctor or caregiver' ? 'Health' : 'Babysitter', what: c.TeachingRole ?? c.CanHelpWith ?? (c.HourlyRate ? 'Babysitter' : 'Helper'), phone: phones(s, c.PersonID)[0]?.Phone, last: lastTalk(s, c.PersonID)?.InteractionDate, bad: false }); return out.sort(by((x) => `${x.kind}|${x.name}`)); }
+
+export default tidyModule(mod, {
+  open: {
+    people: ['tool:remember-who', 'Contacts'],
+    touch: ['tool:week', 'tool:log'],
+    before: ['tool:before', 'What is going on'],
+    groups: ['Groups', 'Emergency contacts', 'tool:services'],
+    tidy: ['tool:merge', 'tool:share'],
+  },
+  words: { 'remember-who': 'forgot name cannot remember her name', kind: 'sympathy condolences died sick what to say', cards: 'christmas holiday cards addresses', owed: 'borrowed favor promise', week: 'stay in touch call friends', services: 'plumber doctor sitter mechanic number' },
+  groups: { 'Find someone': 'remember-who person services connected call-order', 'Stay in touch': 'week log before note like', 'Be kind': 'kind owed cards', 'Write to many': 'copy-all labels check', 'Keep it tidy': 'share bring-in merge let-go', 'Dating': 'date' },
+});

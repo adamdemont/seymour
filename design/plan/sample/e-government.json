@@ -5037,7 +5037,7 @@
    "PlaceKey": "state:US-CO",
    "Answer": "No",
    "LimitsText": "No holding a phone while driving. Hands-free is allowed for adults.",
-   "SourceURL": "https://www.codot.gov/safety",
+   "SourceURL": "https://www.codot.gov/news/2024/october/new-2025-law-bans-holding-phones-while-driving",
    "Question": "Can I hold my phone while driving?"
   },
   {
@@ -5070,7 +5070,7 @@
    "PlaceKey": "state:US-MI",
    "Answer": "No",
    "LimitsText": "No holding a phone while driving. Hands-free is allowed for adults.",
-   "SourceURL": "https://www.michigan.gov/msp",
+   "SourceURL": "https://www.michigan.gov/msp/divisions/ohsp/ohsp-traffic-safety-programs/distracted-driving",
    "Question": "Can I hold my phone while driving?"
   },
   {
@@ -5080,9 +5080,10 @@
    "Level": "State",
    "PlaceKey": "state:CA-ON",
    "Answer": "No",
-   "LimitsText": "No holding a phone while driving. Hands-free is allowed with a full license.",
-   "SourceURL": "https://www.ontario.ca/page/official-mto-drivers-handbook",
-   "Question": "Can I hold my phone while driving?"
+   "LimitsText": "No holding a phone while driving, even at a red light. Hands-free is allowed.",
+   "SourceURL": "https://www.ontario.ca/page/distracted-driving",
+   "Question": "Can I hold my phone while driving?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-oh-car-insurance-minimums",
@@ -5104,8 +5105,9 @@
    "PlaceKey": "state:US-CO",
    "Answer": "Yes with limits",
    "LimitsText": "$25,000 for one person hurt, $50,000 for everyone hurt, $15,000 for property.",
-   "SourceURL": "https://doi.colorado.gov",
-   "Question": "How much car insurance do I need?"
+   "SourceURL": "https://doi.colorado.gov/insurance-products/auto-insurance",
+   "Question": "How much car insurance do I need?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-ny-car-insurance-minimums",
@@ -5114,8 +5116,8 @@
    "Level": "State",
    "PlaceKey": "state:US-NY",
    "Answer": "Yes with limits",
-   "LimitsText": "$25,000 for one person hurt, $50,000 for everyone hurt, $10,000 for property, and no-fault coverage.",
-   "SourceURL": "https://dmv.ny.gov",
+   "LimitsText": "$25,000 for one person hurt, $50,000 for everyone hurt, $10,000 for property, and no-fault coverage. If someone dies, $50,000 for one person and $100,000 for everyone.",
+   "SourceURL": "https://dmv.ny.gov/insurance/insurance-requirements",
    "Question": "How much car insurance do I need?"
   },
   {
@@ -5125,9 +5127,10 @@
    "Level": "State",
    "PlaceKey": "state:US-PA",
    "Answer": "Yes with limits",
-   "LimitsText": "$15,000 for one person hurt, $30,000 for everyone hurt, $5,000 for property, and medical coverage.",
-   "SourceURL": "https://www.pa.gov/agencies/insurance",
-   "Question": "How much car insurance do I need?"
+   "LimitsText": "$15,000 for one person hurt, $30,000 for everyone hurt, $5,000 for property, and $5,000 of medical coverage.",
+   "SourceURL": "https://www.pa.gov/agencies/insurance/consumer-help-center/learn-about-insurance/auto-insurance",
+   "Question": "How much car insurance do I need?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-mi-car-insurance-minimums",
@@ -5160,8 +5163,9 @@
    "PlaceKey": "state:US-CO",
    "Answer": "Yes with limits",
    "LimitsText": "One person on the call has to agree, and that can be you.",
-   "SourceURL": "https://leg.colorado.gov",
-   "Question": "Can I record a phone call?"
+   "SourceURL": "https://www.justia.com/documents/50-state-surveys-recording-calls-and-conversations.pdf",
+   "Question": "Can I record a phone call?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-ny-recording-calls",
@@ -5183,8 +5187,9 @@
    "PlaceKey": "state:US-PA",
    "Answer": "Yes with limits",
    "LimitsText": "Everyone on the call has to agree.",
-   "SourceURL": "https://www.palegis.us",
-   "Question": "Can I record a phone call?"
+   "SourceURL": "https://www.justia.com/documents/50-state-surveys-recording-calls-and-conversations.pdf",
+   "Question": "Can I record a phone call?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-mi-recording-calls",
@@ -5193,9 +5198,10 @@
    "Level": "State",
    "PlaceKey": "state:US-MI",
    "Answer": "It depends",
-   "LimitsText": "Courts have read the law more than one way. Ask everyone first.",
-   "SourceURL": "https://www.legislature.mi.gov",
-   "Question": "Can I record a phone call?"
+   "LimitsText": "The law asks for everyone to agree. One court read it more loosely. Ask everyone first.",
+   "SourceURL": "https://www.justia.com/documents/50-state-surveys-recording-calls-and-conversations.pdf",
+   "Question": "Can I record a phone call?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-oh-cannabis",
@@ -5292,11 +5298,12 @@
    "Level": "State",
    "PlaceKey": "state:US-CO",
    "Answer": "Yes with limits",
-   "LimitsText": "Two barrels, 110 gallons in all, for the garden only.",
-   "SourceURL": "https://extension.colostate.edu",
+   "LimitsText": "Two barrels, 110 gallons in all, for outdoor use only. Homes with four units or fewer.",
+   "SourceURL": "https://extension.colostate.edu/resource/rainwater-collection-in-colorado/",
    "LimitNumber": 110,
    "LimitUnit": "gallons",
-   "Question": "Can I collect rainwater?"
+   "Question": "Can I collect rainwater?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-oh-vehicle-inspection",
@@ -5317,8 +5324,9 @@
    "PlaceKey": "state:US-NY",
    "Answer": "Permit needed",
    "LimitsText": "Every year at a licensed shop.",
-   "SourceURL": "https://dmv.ny.gov",
-   "Question": "Does my car need an inspection?"
+   "SourceURL": "https://dmv.ny.gov/inspection/inspection-requirements",
+   "Question": "Does my car need an inspection?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-pa-vehicle-inspection",
@@ -5350,8 +5358,9 @@
    "PlaceKey": "state:US-CO",
    "Answer": "It depends",
    "LimitsText": "Only in some Front Range counties.",
-   "SourceURL": "https://dmv.colorado.gov",
-   "Question": "Does my car need an inspection?"
+   "SourceURL": "https://dmv.colorado.gov/gas-vehicles",
+   "Question": "Does my car need an inspection?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-oh-car-seats",
@@ -5373,8 +5382,9 @@
    "PlaceKey": "state:US-CO",
    "Answer": "Yes with limits",
    "LimitsText": "A car seat or booster until 9. The youngest ride facing back, in the back seat.",
-   "SourceURL": "https://csp.colorado.gov",
-   "Question": "When can a child stop using a booster?"
+   "SourceURL": "https://www.iihs.org/research-areas/seat-belts/seat-belt-law-table",
+   "Question": "When can a child stop using a booster?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-on-car-seats",
@@ -5385,7 +5395,8 @@
    "Answer": "Yes with limits",
    "LimitsText": "A seat by weight, then a booster until 8, 80 pounds or 4 feet 9 inches.",
    "SourceURL": "https://www.ontario.ca/page/choosing-child-car-seat",
-   "Question": "When can a child stop using a booster?"
+   "Question": "When can a child stop using a booster?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-oh-teen-drivers",
@@ -5561,8 +5572,9 @@
    "PlaceKey": "state:US-OH",
    "Question": "Can I set off fireworks?",
    "Answer": "Yes with limits",
-   "LimitsText": "Adults, on listed holidays, unless the city has opted out.",
-   "SourceURL": "https://com.ohio.gov"
+   "LimitsText": "18 and over, on listed holidays, unless the city has banned them.",
+   "SourceURL": "https://com.ohio.gov/wps/portal/gov/com/divisions-and-programs/state-fire-marshal/fireworks/guides-and-resources/consumer-information-on-ohios-fireworks-laws",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-oh-burning",
@@ -5678,8 +5690,9 @@
    "PlaceKey": "state:CA-ON",
    "Question": "What is the alcohol limit for drivers?",
    "Answer": "Yes with limits",
-   "LimitsText": "Alcohol limit 0.08, with a roadside suspension from 0.05. None at all for drivers 21 and under. Signs are in kilometers.",
-   "SourceURL": "https://www.ontario.ca/page/impaired-driving"
+   "LimitsText": "Alcohol limit 0.08, with a roadside suspension from 0.05. None at all for drivers 21 and under.",
+   "SourceURL": "https://www.ontario.ca/page/impaired-driving",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-co-knives",
@@ -5725,7 +5738,8 @@
    "Question": "When can a child stop using a booster?",
    "Answer": "Yes with limits",
    "LimitsText": "Facing back until 2, a car seat until 4, then a booster until 8.",
-   "SourceURL": "https://trafficsafety.ny.gov"
+   "SourceURL": "https://www.iihs.org/research-areas/seat-belts/seat-belt-law-table",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-pa-car-seats",
@@ -5736,7 +5750,8 @@
    "Question": "When can a child stop using a booster?",
    "Answer": "Yes with limits",
    "LimitsText": "Facing back until 2, a car seat until 4, then a booster until 8.",
-   "SourceURL": "https://www.pa.gov/agencies/penndot"
+   "SourceURL": "https://www.iihs.org/research-areas/seat-belts/seat-belt-law-table",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-mi-car-seats",
@@ -5747,7 +5762,8 @@
    "Question": "When can a child stop using a booster?",
    "Answer": "Yes with limits",
    "LimitsText": "Facing back until 2, a harness until 5, then a booster until 8 or 4 feet 9 inches.",
-   "SourceURL": "https://www.michigan.gov/msp"
+   "SourceURL": "https://www.iihs.org/research-areas/seat-belts/seat-belt-law-table",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-co-teen",
@@ -5770,7 +5786,8 @@
    "Question": "When can a teen drive?",
    "Answer": "Yes with limits",
    "LimitsText": "A permit at 16, held 6 months, with 50 hours of practice, 15 at night. New York City has its own rules.",
-   "SourceURL": "https://dmv.ny.gov"
+   "SourceURL": "https://dmv.ny.gov/new-york-state-drivers-manual-practice-tests/chapter-1-driver-licenses",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-pa-teen",
@@ -5780,8 +5797,9 @@
    "PlaceKey": "state:US-PA",
    "Question": "When can a teen drive?",
    "Answer": "Yes with limits",
-   "LimitsText": "A permit at 16, held 6 months, with 65 hours of practice.",
-   "SourceURL": "https://www.pa.gov/agencies/dmv"
+   "LimitsText": "A permit at 16, held 6 months, with 65 hours of practice, 10 at night and 5 in bad weather.",
+   "SourceURL": "https://www.pa.gov/content/dam/copapwp-pagov/en/penndot/documents/public/dvspubsforms/bdl/bdl-manuals/pa-drivers-manual-non-commercial/english/pub%2095.pdf",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-mi-teen",
@@ -5792,7 +5810,8 @@
    "Question": "When can a teen drive?",
    "Answer": "Yes with limits",
    "LimitsText": "A first license from 14 years 9 months after a class, with 50 hours of practice, 10 at night.",
-   "SourceURL": "https://www.michigan.gov/sos"
+   "SourceURL": "https://www.michigan.gov/sos/license-id/new-drivers-under-18",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-oh-registration",
@@ -5836,7 +5855,8 @@
    "Question": "What is the alcohol limit for drivers?",
    "Answer": "Yes with limits",
    "LimitsText": "Alcohol limit 0.08 for adults, 0.02 under 21.",
-   "SourceURL": "https://www.pa.gov/agencies/penndot"
+   "SourceURL": "https://www.pa.gov/content/dam/copapwp-pagov/en/penndot/documents/public/dvspubsforms/bdl/bdl-manuals/pa-drivers-manual-non-commercial/english/pub%2095.pdf",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-mi-driving",
@@ -5846,8 +5866,9 @@
    "PlaceKey": "state:US-MI",
    "Question": "What is the alcohol limit for drivers?",
    "Answer": "Yes with limits",
-   "LimitsText": "Alcohol limit 0.08 for adults, 0.02 under 21.",
-   "SourceURL": "https://www.michigan.gov/msp"
+   "LimitsText": "Alcohol limit 0.08 for adults. Under 21, no driving after any drinking.",
+   "SourceURL": "https://www.michigan.gov/sos/-/media/Project/Websites/sos/Resources/Forms-and-publications/WEDMK/WEDMK.pdf",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-ny-registration",
@@ -5857,8 +5878,9 @@
    "PlaceKey": "state:US-NY",
    "Question": "When do I renew my plates?",
    "Answer": "Yes with limits",
-   "LimitsText": "Every two years.",
-   "SourceURL": "https://dmv.ny.gov"
+   "LimitsText": "Every two years for most cars.",
+   "SourceURL": "https://dmv.ny.gov/book/export/html/1566",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-pa-registration",
@@ -5880,7 +5902,8 @@
    "Question": "When do I renew my plates?",
    "Answer": "Yes with limits",
    "LimitsText": "By your birthday, for one or two years.",
-   "SourceURL": "https://www.michigan.gov/sos"
+   "SourceURL": "https://www.michigan.gov/sos/vehicle/license-plates/plates-and-tabs",
+   "CheckedDate": "2026-12-24"
   }
  ],
  "LegalTimeLimits": [
@@ -6017,7 +6040,7 @@
    "LimitUnit": "Years",
    "CountsFrom": "The day you were hurt",
    "LawCited": "Colo. Rev. Stat. 13-80-102",
-   "SourceURL": "https://leg.colorado.gov",
+   "SourceURL": "https://law.justia.com/codes/colorado/title-13/limitation-of-actions/article-80/section-13-80-102",
    "ExceptionsText": "Three years for most car crashes."
   },
   {
@@ -6041,7 +6064,8 @@
    "LimitUnit": "Years",
    "CountsFrom": "The day you were hurt",
    "LawCited": "42 Pa. C.S. 5524",
-   "SourceURL": "https://www.palegis.us"
+   "SourceURL": "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/42/00.055..HTM",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-mi-sue-over-an-injury",
@@ -6126,7 +6150,8 @@
    "LimitUnit": "Days",
    "CountsFrom": "The day the judgment was entered",
    "LawCited": "Ohio App. R. 4(A)",
-   "SourceURL": "https://www.supremecourt.ohio.gov"
+   "SourceURL": "https://supremecourt.ohio.gov/docs/LegalResources/Rules/appellate/AppellateProcedure.pdf",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-us-ftca",
@@ -6175,7 +6200,8 @@
    "LimitUnit": "Years",
    "CountsFrom": "The day the contract was broken",
    "LawCited": "42 Pa. C.S. 5525",
-   "SourceURL": "https://www.palegis.us"
+   "SourceURL": "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/42/00.055..HTM",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-mi-contract",
@@ -6315,7 +6341,8 @@
    "CountsFrom": "The day you get the letter",
    "WhoseClock": "You",
    "RightID": "e5-r-benefit-appeal",
-   "SourceURL": "https://www.ssa.gov/apply/appeal-decision-we-made"
+   "SourceURL": "https://www.ssa.gov/apply/appeal-decision-we-made/request-reconsideration",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-medicaid-answer",
@@ -9206,7 +9233,7 @@
    "WhatItGives": "Pays the Part B premium for people with low income.",
    "ApplyHow": "County office",
    "RenewEveryMonths": 12,
-   "SourceURL": "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
+   "SourceURL": "https://www.medicare.gov/medicare-savings-programs",
    "WhoQualifies": "People on Medicare with monthly income up to $1,816 alone or $2,455 as a couple in 2026. Some states allow more.",
    "ApplyURL": "https://benefits.ohio.gov",
    "AppealDays": 90,
@@ -9369,13 +9396,14 @@
    "Key": "e6-prog-lifeline",
    "Name": "Lifeline",
    "ProgramType": "Phone or internet",
-   "WhatItGives": "$9.25 off a phone or internet bill each month.",
+   "WhatItGives": "Up to $9.25 off a phone or internet bill each month.",
    "WhoQualifies": "Income up to 135 percent of the poverty line, or on SNAP, Medicaid, SSI or some others.",
-   "SourceURL": "https://www.lifelinesupport.org",
+   "SourceURL": "https://www.fcc.gov/lifeline-consumers",
    "RenewEveryMonths": 12,
    "CaseProgram": "Lifeline",
    "UpToPovertyPercent": 135,
-   "CountsSavings": false
+   "CountsSavings": false,
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e6-prog-extrahelp",
@@ -11644,7 +11672,7 @@
    "MailTrackingURL": "https://elections.ny.gov",
    "RegisterURL": "https://vote.gov",
    "RegisterText": "The office needs your form 10 days before.",
-   "PrimaryText": "Only members of a party vote in its primary. You must join well ahead.",
+   "PrimaryText": "Only members of a party vote in its primary. To switch parties, the county board needs your form by February 14.",
    "VotingMethodText": "The most votes wins in most races. New York City uses ranked choice in city primaries.",
    "MailVotingText": "Any voter may ask to vote early by mail.",
    "IDRuleText": "Most voters do not show ID. Some first-time voters do.",
@@ -11652,7 +11680,7 @@
    "TimeOffText": "You may take up to two hours off with pay if your shift leaves too little time.",
    "PollWorkerURL": "https://www.eac.gov/help-america-vote",
    "AccessText": "Every polling place in a federal election must have a machine you can use on your own. You may bring a helper, but not your boss or your union.",
-   "SourceURL": "https://elections.ny.gov",
+   "SourceURL": "https://elections.ny.gov/frequently-asked-questions",
    "RegisterDaysBefore": 10,
    "SameDayRegistration": "Unknown",
    "PrimaryType": "Closed",
@@ -15043,7 +15071,8 @@
    "ClassHours": 5,
    "AppliesUnderAge": 18,
    "LocalRuleID": "e7-rs-ny-teen",
-   "SourceURL": "https://dmv.ny.gov"
+   "SourceURL": "https://dmv.ny.gov/new-york-state-drivers-manual-practice-tests/chapter-1-driver-licenses",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-ldr-pa",
@@ -15053,10 +15082,11 @@
    "HoldMonths": 6,
    "PracticeHours": 65,
    "NightHours": 10,
-   "ClassText": "No class, though it can bring the full license sooner.",
+   "ClassText": "A class can bring the full license sooner.",
    "AppliesUnderAge": 18,
    "LocalRuleID": "e7-rs-pa-teen",
-   "SourceURL": "https://www.pa.gov/agencies/dmv"
+   "SourceURL": "https://www.pa.gov/content/dam/copapwp-pagov/en/penndot/documents/public/dvspubsforms/bdl/bdl-manuals/pa-drivers-manual-non-commercial/english/pub%2095.pdf",
+   "CheckedDate": "2026-12-24"
   }
  ],
  "LocalRuleNumbers": [

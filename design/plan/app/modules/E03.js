@@ -1,3 +1,4 @@
+import { foldAfter } from './groups.js';
 import { lines as dueLines } from '../core/reminders.js';
 import { recordsHit, seenOn, stepsOf, wordFor, addTo, asDay, best, bodyName, by, cap, daysBetween, flat, hits, idOf, inDays, issueName, key, lawName, lines, link, list, low, many, nice, num, org, person, plain, real, same, sum, trim, uniqLinks, usd } from './civic.js';
 
@@ -38,7 +39,7 @@ export default {
     { label: 'Check on a promise', kind: 'next', table: 'PublicStatements', where: [['StatementType', 'is', 'Promise']], field: 'CheckBackDate' },
     { label: 'Next to act on', kind: 'next', table: 'CivicOpenings', where: [['MyStatus', 'notin', ['Passed', 'Ended', 'Not chosen']]], field: 'DeadlineDate' },
   ],
-  tabs: [
+  tabs: foldAfter({ issues: 2, 'my-views': 1, news: 1, parties: 1 }, [
     { id: 'issues', name: 'Issues', blocks: [{ tool: 'issue' }, { name: 'All issues', table: 'Issues', view: 'cards', sort: 'Name', show: ['OneLine', 'CheckedDate'] }, { tool: 'both-sides' }] },
     { id: 'following', name: 'Following', blocks: [{ tool: 'gather' }, { name: 'What you follow', table: 'Interests', view: 'list', where: [['IssueID', 'filled']], show: ['IssueID', 'Keywords', 'IsFollowing'] }, { tool: 'my-household' }] },
     { id: 'my-views', name: 'My views', blocks: [{ tool: 'my-view' }, { name: 'How your views have moved', table: 'Positions', view: 'timeline', date: 'RecordedDate', show: ['Stance', 'StanceText', 'WhyText', 'WhatChangedText', 'HowSure'] }, { tool: 'values' }] },
@@ -48,7 +49,7 @@ export default {
     { id: 'messages', name: 'Ads and mail', blocks: [{ tool: 'who-paid' }, { name: 'Messages you saved', table: 'PoliticalMessages', view: 'list', sort: 'SeenDate down', show: ['Channel', 'SeenDate', 'PaidForByText', 'FindingText', 'WhatIDid'] }, { name: 'Paid lobbying on file', table: 'LobbyingEngagements', view: 'table', show: ['ClientOrganizationID', 'Issues', 'Amount', 'PeriodStart'] }] },
     { id: 'involved', name: 'Get involved', blocks: [{ tool: 'involved' }, { name: 'Openings and petitions', table: 'CivicOpenings', view: 'board', group: 'MyStatus', sort: 'DeadlineDate', show: ['OpeningType', 'DeadlineDate', 'TimeText'] }] },
     { id: 'budget', name: 'Public money', blocks: [{ tool: 'budget' }, { name: 'Every budget line', table: 'PublicBudgetLines', view: 'table', group: 'Direction', sort: 'Amount down', show: ['PlaceKey', 'FiscalYear', 'Amount', 'AmountKind'] }] },
-  ],
+  ]),
   actions: {
     Issues: [
       { label: 'Follow this issue', icon: 'bell', if: [{ missing: { table: 'Interests', where: [['IssueID', 'is', '{row}'], ['IsFollowing', 'is', 1]] } }], do: [{ add: 'Interests', set: { Name: '{Name}', IssueID: '{row}', Keywords: '{Keywords}', IsFollowing: 1 } }, { add: 'Watches', about: 'row', set: { Name: 'New on {Name}', WatchType: 'Words', Query: '{Keywords | Name}', CheckIntervalMinutes: 1440, IsActive: 1 } }] },

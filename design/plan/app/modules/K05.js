@@ -1,3 +1,4 @@
+import { tidyModule } from './short.js';
 import { usd, r1, pl, and, cap, sum, by, plain, addTo, asDay, daysBetween, nice, sh, wd, cut, low, json, uniq, meId, mine, full, short, byKey, tidy, covered, quiet, looksSecret, toCsv, findPerson } from './own.js';
 import { fitsYou } from '../core/letters.js';
 import { viewRows } from '../core/query.js';
@@ -45,7 +46,7 @@ const SMART = {
 const factText = (s, f) => { if (f.ReadsField) { const r = s.byKey(f.EntityType, f.EntityKey); return r ? String(r[f.ReadsField] ?? '') : ''; } return `${f.ValueText ?? ''}${f.Unit ? ` ${f.Unit}` : ''}`; };
 const about = (s, f) => (f.PersonID ? short(s, f.PersonID) : f.EntityKey ? s.titleByKey(f.EntityType, f.EntityKey) : null);
 
-export default {
+const mod = {
   code: 'K05', icon: 'list', blurb: 'Every kind of list, from groceries to top tens, plus the small facts you always forget.',
   glance: [
     { label: 'Next list with a day', kind: 'next', table: 'Lists', field: 'DueDate', where: OPEN },
@@ -217,3 +218,14 @@ export default {
     'K05-17': { s: 'works', go: 'tool:see', try: 'Agatha has a casserole dish to return, a question and some news. Add a line for her, then switch to Samwise for the drill.' },
   },
 };
+
+export default tidyModule(mod, {
+  open: {
+    mine: ['With a day coming up', 'All lists'],
+    again: ['tool:again', 'tool:ready'],
+    choose: ['tool:pick', 'tool:decide'],
+    more: ['tool:smart', 'tool:print'],
+  },
+  words: { add: 'grocery groceries shopping list buy', left: 'grocery store shopping list', decide: 'choose cannot decide pros cons', facts: 'size filter plate number remember', ready: 'packing checklist' },
+  groups: { 'Every day': 'add left facts see tally', 'Use it again': 'again ready print', 'Make up my mind': 'pick decide rank', 'Do more with a list': 'columns smart know send-on' },
+});

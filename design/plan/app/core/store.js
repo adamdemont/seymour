@@ -100,7 +100,7 @@ export class Store {
     if (t.name === 'PlaceNames') learnPlace(row); if (this.loading) return;
     const k = `${t.name}|${row.Key}`; const r = registryRows(t, row, this.tables, (a, b) => this.get(a, b));
     this.rev++; this.records.set(k, r.record); this.dates.set(k, r.dates); this.money.set(k, r.money);
-    if (r.search) this.search.set(k, `${r.search.Title ?? ''} ${r.search.Body}`.toLowerCase()); else this.search.delete(k);
+    if (r.search) { const x = `${r.search.Title ?? ''} ${r.search.Body}`.toLowerCase(); const j = x.match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu); this.search.set(k, j ? `${x} ${[...new Set(j)].map((w) => w.replaceAll('-', '')).join(' ')}` : x); } // K-9 is found by k9, Wi-Fi by wifi else this.search.delete(k);
   }
   /** A renamed company, person or place renames every row named after it. */
   retitle(n, row, old, depth = 0) {
@@ -183,8 +183,8 @@ export class Store {
   }
   find(text, limit = 60) {
     const ws = text.toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return [];
-    const out = []; const hid = this.hidden(); const { noSearch, locked } = this.marks();
-    for (const [k, s] of this.search) if (ws.every((w) => s.includes(w))) { if (hid.has(k) || noSearch.has(k)) continue; if (locked.size) { const i = k.indexOf('|'); if (this.isShut(k.slice(0, i), this.byKey(k.slice(0, i), k.slice(i + 1)))) continue; } const r = this.records.get(k); const ti = (r.Title || '').toLowerCase(); out.push({ ...r, score: (ti.startsWith(ws[0]) ? 4 : 0) + ws.filter((w) => ti.includes(w)).length * 2 }); }
+    const out = []; const flat = ws.join(' ').replaceAll('-', ''); const hid = this.hidden(); const { noSearch, locked } = this.marks();
+    for (const [k, s] of this.search) if (ws.every((w) => s.includes(w))) { if (hid.has(k) || noSearch.has(k)) continue; if (locked.size) { const i = k.indexOf('|'); if (this.isShut(k.slice(0, i), this.byKey(k.slice(0, i), k.slice(i + 1)))) continue; } const r = this.records.get(k); const ti = (r.Title || '').toLowerCase(); out.push({ ...r, score: (ti.startsWith(ws[0]) ? 4 : 0) + ws.filter((w) => ti.includes(w)).length * 2 + (ti.replaceAll('-', '') === flat ? 6 : 0) + (MAIN.has(r.EntityType) && ws.every((w) => ti.replaceAll('-', '').includes(w.replaceAll('-', ''))) ? 5 : 0) }); }
     return out.sort((a, b) => b.score - a.score || (b.UpdatedAt ?? 0) - (a.UpdatedAt ?? 0)).slice(0, limit);
   }
   /** A surprise someone is keeping from you (a gift another person already bought) stays out of sight until its day, with everything that would give it away. */
@@ -215,6 +215,8 @@ export class Store {
     this.recording = true; this.quiet = false;
   }
 }
+/** The people and things themselves come before the papers about them. */
+const MAIN = new Set(['People', 'Pets', 'Vehicles', 'Homes', 'Trips', 'Belongings', 'Projects']);
 const taken = (rows, row, cols) => { for (const r of rows.values()) if (r.ID !== row.ID && cols.every((c) => r[c] === row[c])) return true; return false; };
 /** Loads sample rows: { Table: [{ Key, Field: value or "@key" }] }. Dates may be written as today+3, now-2h, year-1. */
 export function loadSample(store, files, onError) { for (const _ of sampleSteps(store, files, onError)); }

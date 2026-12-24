@@ -1,6 +1,6 @@
 import { addTo, asDay, clock, daysBetween, nice, niceTime, today } from '../core/dates.js';
 import { steady, example, dotMap } from './live-fun.js';
-import { and, atTime, pl } from './entertainment.js';
+import { byTab, and, atTime, pl } from './entertainment.js';
 
 const title = (store, r) => (r ? store.title('RadioStations', r) : '');
 // Distance and direction between two points, in miles and degrees.
@@ -40,7 +40,7 @@ const grid = (p) => { const a = p.lon + 180; const b = p.lat + 90; const L = (n)
 const fromGrid = (g) => { const s = String(g ?? '').trim().toUpperCase(); if (!/^[A-R]{2}\d\d([A-X]{2})?$/.test(s)) return null; const c = (i) => s.charCodeAt(i) - 65; return { lon: c(0) * 20 - 180 + Number(s[2]) * 2 + (s[4] ? c(4) / 12 + 1 / 24 : 1), lat: c(1) * 10 - 90 + Number(s[3]) + (s[5] ? c(5) / 24 + 1 / 48 : 0.5) }; };
 const usd = (n) => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
 
-export default steady({
+export default byTab(steady({
   code: 'C07', icon: 'radio',
   blurb: 'Your stations as big buttons, what is on the air, and the frequency that matters when the power goes out.',
   glance: [
@@ -61,15 +61,15 @@ export default steady({
       { name: 'Stations to turn to', table: 'RadioStations', view: 'cards', where: [['IsEmergencyStation', 'is', 1]], show: ['Frequency', 'Band', 'RequestPhone'], add: { IsEmergencyStation: 1 }, addName: 'a station' },
     ] },
     { id: 'reception', name: 'Reception', blocks: [
-      { name: 'What reaches us', table: 'RadioReception', view: 'table', show: ['TimeOfDay', 'ExpectedQuality', 'HeardQuality', 'DistanceMiles', 'AntennaText', 'Notes'], where: [['SavedPlaceID', 'filled']], addName: 'a reception note' },
-      { name: 'On the road', table: 'RadioReception', view: 'list', sort: 'RouteOrder', where: [['SavedPlaceID', 'empty']], show: ['FromMile', 'ToMile', 'ExpectedQuality', 'HeardQuality'], addName: 'a stretch of road' },
+      { name: 'What reaches us', table: 'RadioReception', view: 'list', show: ['TimeOfDay', 'ExpectedQuality', 'HeardQuality', 'DistanceMiles', 'AntennaText', 'Notes'], where: [['SavedPlaceID', 'filled']], addName: 'a reception note' },
+      { name: 'On the road', fold: true, table: 'RadioReception', view: 'list', sort: 'RouteOrder', where: [['SavedPlaceID', 'empty']], show: ['FromMile', 'ToMile', 'ExpectedQuality', 'HeardQuality'], addName: 'a stretch of road' },
     ] },
     { id: 'songs', name: 'Songs I heard', blocks: [{ name: 'Heard on the radio', table: 'SongsHeard', view: 'list', sort: 'HeardAt down', where: [['SourceKind', 'is', 'Radio']], show: ['Status', 'RadioStationID', 'ClueText', 'LyricText'], add: { SourceKind: 'Radio' }, addName: 'a song' }, { tool: 'song' }] },
     { id: 'log', name: 'Radio log', blocks: [
       { tool: 'log-contact' },
       { name: 'Everything you logged', table: 'RadioContacts', view: 'timeline', date: 'LoggedAt', show: ['LogKind', 'FrequencyMHz', 'Mode', 'PlaceText', 'MyCallSign', 'IsConfirmed'], addName: 'a contact', note: 'Ham contacts, shortwave, scanner and faraway stations.' },
-      { tool: 'ham-log' },
-      { name: 'Who may use which band', table: 'RadioBands', view: 'table', group: 'Service', sort: 'SortOrder', show: ['LowMHz', 'HighMHz', 'WhoMayTransmit', 'UseText', 'CheckedDate'], add: false, note: 'Listening is open to anyone. These rules are about talking.' },
+      { tool: 'ham-log', fold: true },
+      { name: 'Who may use which band', fold: true, table: 'RadioBands', view: 'table', group: 'Service', sort: 'SortOrder', show: ['LowMHz', 'HighMHz', 'WhoMayTransmit', 'UseText', 'CheckedDate'], add: false, note: 'Listening is open to anyone. These rules are about talking.' },
     ] },
     { id: 'alarms', name: 'Alarms', table: 'RadioAlarms', view: 'cards', show: ['WakeTime', 'RepeatDays', 'AfterMinutes', 'FadeMinutes', 'IsOn'], addName: 'a radio alarm', note: 'These work only while Seymour stays open. Set a phone alarm too for anything that matters.' },
     { id: 'support', name: 'Contests and support', blocks: [
@@ -178,7 +178,7 @@ export default steady({
         if (v.fee) return { headline: 'Do not enter this one', warn: 'A real contest never asks you to pay to enter or to collect a prize. That is a common scam sign.', links: [{ label: 'FTC: how to spot a scam', url: 'https://consumer.ftc.gov/scams' }] };
         return { headline: at ? `Listen ${nice(at, { short: true, weekday: true })} at ${niceTime(at)}` : 'Add the day and time to listen', ...(rules ? {} : { warn: 'No link to the official rules yet. Read who can enter and how often you can win before you call.' }), lines: [{ label: 'Call', value: s.RequestPhone ?? 'Ask the station for the contest line' }, { label: 'When you hear', value: v.cue || 'The cue they name' }], table: { cols: ['Already saved', 'Listen on', 'Cue', 'Ends'], rows: l.map((f) => [f.Name, f.OpensAt ? `${nice(f.OpensAt, { short: true })}, ${niceTime(f.OpensAt)}` : 'Not set', f.ListenForText ?? '', nice(f.EndDate, { short: true })]) }, links: s.ContestsURL ? [{ label: `${title(store, s)}: contests page`, url: s.ContestsURL }] : [], steps: ['A prize counts as income on your taxes at its fair value. Keep the letter that comes with it.'], ...(v.name && at ? { save: { label: 'Save with my free stuff', rows: [{ table: 'FreeOpportunities', set: { Name: v.name, OpportunityType: 'Contest', RadioStationID: s.ID, OpensAt: at, ListenForText: v.cue || null, EntryPhone: s.RequestPhone ?? null, RulesURL: rules, EndDate: v.date, Status: 'Planning' } }] } } : {}) };
       } },
-    { key: 'membership', name: 'What does my membership really give?', icon: 'heart-handshake', about: 'What you pay in a year, the part that counts as a gift, and the perks you have not used.', features: ['C07-09'],
+    { key: 'membership', resultFirst: true, name: 'What does my membership really give?', icon: 'heart-handshake', about: 'What you pay in a year, the part that counts as a gift, and the perks you have not used.', features: ['C07-09'],
       fields: [{ key: 'opt', label: 'Membership', type: 'row', table: 'SupportOptions', where: [['RadioStationID', 'filled']] }, { key: 'gift', label: 'What the thank-you gifts are worth', type: 'money', help: 'The station’s receipt states this. Empty = the amount saved with the membership.' }],
       run(v, { store }) {
         const o = store.get('SupportOptions', v.opt); if (!o) return { headline: 'Pick a membership' }; const yr = Number(o.Price ?? 0) * ({ Month: 12, Year: 1, Once: 1 }[o.PricePer] ?? 1); const gift = v.gift ?? o.GiftValue ?? null; const ded = o.IsTaxDeductible ? Math.max(0, yr - Number(gift ?? 0)) : 0;
@@ -208,5 +208,5 @@ export default steady({
     'C07-13': { s: 'works', go: 'tool:log-contact', try: 'K4QRM brings up two earlier contacts with Elaine Marsh. Type 14.2 as the frequency and it says your General license does not cover it. Then bring in the two contacts from the pasted log below.' },
     'C07-14': { s: 'works', go: 'tool:road-dial', try: 'For the long weekend in Cincinnati, stations are listed by the mile where each comes in and fades. Save them to the trip.' },
   },
-});
+}));
 function practice(store, s, min) { return { Skill: `Listening in ${language(s.LanguageCode)}`, Minutes: min, FocusText: title(store, s) }; }

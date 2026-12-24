@@ -1,4 +1,5 @@
 // Learning: courses, grades, study cards, quizzes, study plans, languages, practice and a child's corner.
+import { tidyModule } from './short.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, toDay } from '../core/dates.js';
 import { html } from '../vendor/preact.js';
 import { readIcs } from './events.js';
@@ -107,7 +108,8 @@ const mod = {
       { tool: 'study' },
     ] },
     { id: 'courses', name: 'Courses', blocks: [
-      { name: 'Everything you are learning', table: 'PersonCourses', view: 'list', group: 'Status', sort: 'StartDate down', show: ['PersonID', 'ProgressPercent', 'NextStep', 'WhyText', 'DueDate'] },
+      { name: 'Everything you are learning', table: 'PersonCourses', view: 'list', group: 'Status', sort: 'StartDate down', where: [['Status', 'notin', ['Completed', 'Dropped']]], show: ['PersonID', 'ProgressPercent', 'NextStep', 'WhyText'] },
+      { name: 'Finished or dropped', table: 'PersonCourses', view: 'list', group: 'Status', sort: 'StartDate down', where: [['Status', 'in', ['Completed', 'Dropped']]], show: ['PersonID', 'NextStep', 'WhyText'], add: { Status: 'Completed' } },
       { name: 'Lessons', table: 'Lessons', view: 'tree', parent: 'ParentLessonID', sort: 'SortOrder', show: ['LessonKind', 'LengthMinutes', 'CourseID', 'ClassID'] },
       { name: 'How each lesson went', table: 'LessonProgress', view: 'list', group: 'Status', show: ['HowClear', 'StoppedAtPage', 'PersonCourseID'] },
       { name: 'Books and materials', table: 'CourseBooks', view: 'table', show: ['CourseID', 'Requirement', 'HaveStatus', 'HowGot', 'Price', 'ReturnBy'] },
@@ -121,7 +123,7 @@ const mod = {
     ] },
     { id: 'grades', name: 'Grades', blocks: [
       { tool: 'running-grade' },
-      { name: 'Turned in and graded', table: 'Submissions', view: 'table', sort: 'GradedAt down', show: ['PersonCourseID', 'Status', 'PointsEarned', 'ScorePercent', 'Feedback'] },
+      { name: 'Turned in and graded', table: 'Submissions', view: 'table', sort: 'GradedAt down', show: ['ScorePercent', 'PersonCourseID', 'Feedback'] },
       { tool: 'mistake-cards' },
       { name: 'What counts for how much', table: 'GradeCategories', view: 'table', show: ['ClassID', 'PersonCourseID', 'WeightPercent', 'DropLowest'] },
       { name: 'Letter grades', table: 'GradeScaleSteps', view: 'table', group: 'OrganizationID', sort: 'SortOrder', show: ['Letter', 'MinimumPercent', 'Points', 'WeightedPoints', 'MeaningText'] },
@@ -447,4 +449,19 @@ const mod = {
   },
 };
 
-export default asPages(mod, { 'reading-sheet': 'Reading sheet', 'study-group': 'Study group plan', 'study-plan': 'Study plan', 'teach-back': 'In my own words' });
+export default tidyModule(asPages(mod, { 'reading-sheet': 'Reading sheet', 'study-group': 'Study group plan', 'study-plan': 'Study plan', 'teach-back': 'In my own words' }), {
+  open: {
+    courses: ['Everything you are learning'],
+    grades: ['tool:running-grade', 'Turned in and graded'],
+    cards: ['Decks', 'Languages on the go'],
+    plan: ['Study plans', 'Exams'],
+    kids: ['tool:math-facts', 'tool:reading-sheet'],
+  },
+  join: [
+    { key: 'note-cards', name: 'Make cards from what you have', about: 'Class notes, a line you marked or a graded paper turns into study cards.', parts: [['note-cards', 'Class notes'], ['highlight-card', 'A line I marked'], ['mistake-cards', 'Points I lost']], label: 'Make them from' },
+    { key: 'course-from-list', name: 'Turn anything into a course', about: 'A playlist, a syllabus or a podcast becomes lessons with lengths and dates.', parts: [['course-from-list', 'A list or a syllabus'], ['course-from-feed', 'A podcast or a feed']], label: 'Start from' },
+    { key: 'find-course', name: 'Find a course, class or tutor', about: 'Free courses online, and the official finders for classes and homework help near you.', parts: [['find-course', 'Free online'], ['find-class', 'Near me']], label: 'Look' },
+  ],
+  words: { study: 'flashcards flash cards homework', quiz: 'test me', 'running-grade': 'what grade do i need passing', 'study-plan': 'exam test finals', 'find-course': 'homework help tutor ged free class learn', 'math-facts': 'times tables multiplication kids', 'reading-sheet': 'reading log minutes', 'ce-credits': 'continuing education license hours', 'note-cards': 'flashcards' },
+  groups: { 'Study now': 'study quiz focus practice teach-back words', 'Grades and plans': 'running-grade study-plan cert-ready test-days ce-credits', 'Find something to learn': 'find-course ready-paths worth-it course-from-list', 'Make and share cards': 'note-cards cards-in-out study-group', 'For children and readers': 'math-facts reading-sheet reading-comfort', 'Look back': 'what-helped certificate' },
+});

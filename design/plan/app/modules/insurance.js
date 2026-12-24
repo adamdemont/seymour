@@ -2,6 +2,7 @@
 import { addTo, clock, daysBetween, nice, today } from '../core/dates.js';
 import { day, numOr, PER_YEAR, plural, r2, sum, usd, usd0 } from '../core/finance.js';
 import { figures } from '../core/taxfigures.js';
+import { whose } from '../core/names.js';
 import { list, meId, name, years } from './health.js';
 
 const FREQ = { Monthly: 12, Quarterly: 4, 'Twice a year': 2, Yearly: 1, 'One-time': 0 };
@@ -126,7 +127,7 @@ export function lifeChange(v, { store: s, today: t }) {
     save: { label: `Make ${plural(l.length + (win ? 1 : 0), 'task')}`, rows: [{ table: 'LifeChanges', set: { ChangeType: type, Name: what, EventDate: d, StartedAt: clock.now(), Status: soon ? 'Planning' : 'Underway' } }, ...(win ? [{ table: 'EnrollmentPeriods', set: { EnrollmentType: rule?.EnrollmentType ?? 'New hire enrollment', EnrollmentRuleID: rule?.ID ?? null, StartDate: d, EndDate: win, DateSource: 'Worked out from an event', ReasonText: what, LifeChangeID: '@0', Status: soon ? 'Coming up' : 'Open' } }, task(`Choose cover before the window closes (${what.toLowerCase()})`, win, null)] : []), ...l.map((x) => task(l.some((q) => q !== x && q.text === x.text) ? `${x.p.Name}: ${x.text.charAt(0).toLowerCase()}${x.text.slice(1)}` : x.text, x.due, x.p, x.more ? { Description: x.more } : {}))] } };
 }
 export function windows(v, { store: s, today: t }) {
-  const id = v.who ?? meId(s); const b = s.get('People', id)?.Birthdate; const y = Number(t.slice(0, 4)); if (!b || b.length < 7) return { headline: `Add ${name(s, id)}'s birthday first. A month is enough.` };
+  const id = v.who ?? meId(s); const b = s.get('People', id)?.Birthdate; const y = Number(t.slice(0, 4)); if (!b || b.length < 7) return { headline: `Add ${whose(name(s, id))} birthday first. A month is enough.` };
   // Medicare treats a birthday on the 1st as the month before.
   const rule = (type, more = {}) => s.where('EnrollmentRules', { EnrollmentType: type, ...more })[0] ?? null; const R = { first: rule('Medicare first enrollment'), yearly: rule('Medicare yearly open enrollment'), late: rule('Medicare general enrollment'), swap: rule('Medicare Advantage open enrollment'), work: s.where('EnrollmentRules', (r) => r.OpenedBy === 'Losing job cover' && r.MonthsAfter)[0], gap: rule('Medigap open enrollment') }; const market = s.where('EnrollmentRules', (r) => r.EnrollmentType === 'Marketplace open enrollment' && r.ClosesDate).sort((p, q) => cmp(p.ClosesDate, q.ClosesDate)).filter((r) => r.ClosesDate >= t)[0] ?? null; const each = (r, yr) => (r?.OpensMonthDay ? `${day(`${yr}-${r.OpensMonthDay}`)} to ${day(`${yr}-${r.ClosesMonthDay}`)}` : 'Ask Medicare for the dates'); const wide = (r) => [r?.WhatItAllows, r && says(r)].filter(Boolean).join(' ');
   let m = `${Number(b.slice(0, 4)) + 65}-${b.slice(5, 7)}-01`; if (b.length === 10 && b.endsWith('-01')) m = addTo(m, -1, 'month');

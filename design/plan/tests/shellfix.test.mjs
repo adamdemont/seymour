@@ -25,3 +25,8 @@ test('search leaves out hidden and locked records', () => {
   s.hideLocked = true; assert.equal(s.title('Tasks', n), 'A locked record'); s.opened = { [`Tasks|${n.Key}`]: Date.now() + 6e4 }; assert.equal(s.title('Tasks', n), 'Zanzibar tickets'); assert.equal(hits(), 1);
 });
 test('private words never show', () => assert.equal(plainText('Code is {{private:gate}}.'), 'Code is [private].'));
+
+test('everyday words find a tool, and a near-miss word does not', async () => {
+  const { toolsFor } = await import('../app/core/goals.js'); const G06 = (await import('../app/modules/G06.js')).default; const F07 = (await import('../app/modules/F07.js')).default; const mods = [['G06', G06], ['F07', F07]];
+  assert.ok(toolsFor('flat tire', mods).some((t) => t.code === 'G06')); assert.ok(!toolsFor('tires', mods).some((t) => t.code === 'F07')); assert.deepEqual(toolsFor('the and', mods), []);
+});

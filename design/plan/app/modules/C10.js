@@ -1,6 +1,6 @@
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { steady, example, dotMap } from './live-fun.js';
-import { owned, and, by, cap, familyIds, mins, pl, plain, r1, readCsv, setting, sum, tally } from './entertainment.js';
+import { byTab, owned, and, by, cap, familyIds, mins, pl, plain, r1, readCsv, setting, sum, tally } from './entertainment.js';
 
 const usd = (n) => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })}`;
 const yes = (x) => x === true || x === 1 || x === 'true';
@@ -92,7 +92,7 @@ function readTitle(row, cols) {
 }
 const SAMPLE = 'Title,Date\n"Pale Harbor: Season 3: Low Tide",12/20/2026\n"The Last Depot: Season 1: Return Fare",3/2/2025\n"The Last Depot: Season 2: Departures",12/19/2026\n"Holiday Special",12/18/2026';
 
-export default steady({
+export default byTab(steady({
   code: 'C10', icon: 'tv',
   blurb: 'Where you are in every show, who you promised to wait for, and whether the next one ends on a cliffhanger.',
   glance: [
@@ -104,38 +104,38 @@ export default steady({
     { id: 'watching', name: 'Watching', blocks: [
       { tool: 'next' },
       { name: 'In the middle of', table: 'PersonWorks', view: 'cards', sort: 'ProgressAt down', where: [['WorkID.WorkType', 'is', 'TV Series'], ['Status', 'in', ['In progress', 'Repeating']]], show: ['ProgressWorkID', 'PeopleGroupID', 'PersonID', 'NextWatchDate'], add: { Status: 'In progress' }, addName: 'a show' },
-      { name: 'Waiting for me', table: 'PersonWorks', view: 'list', group: 'Status', where: [['WorkID.WorkType', 'is', 'TV Series'], ['Status', 'in', ['Want to', 'On hold']], ['PersonID', 'me']], show: ['Priority', 'WhyAdded', 'PausedUntilDate', 'WaitForAll'], add: { Status: 'Want to' }, addName: 'a show to watch' },
-      { tool: 'import' },
+      { name: 'Waiting for me', fold: true, table: 'PersonWorks', view: 'list', group: 'Status', where: [['WorkID.WorkType', 'is', 'TV Series'], ['Status', 'in', ['Want to', 'On hold']], ['PersonID', 'me']], show: ['Priority', 'WhyAdded', 'PausedUntilDate', 'WaitForAll'], add: { Status: 'Want to' }, addName: 'a show to watch' },
+      { tool: 'import', fold: true },
     ] },
     { id: 'tonight', name: 'Tonight and coming', blocks: [
       { tool: 'tonight' },
       { tool: 'coming' },
-      { name: 'Episodes on the way', table: 'TVEpisodeDetails', view: 'timeline', date: 'AirsAt', where: [['AirsAt', 'within', [0, 60]]], show: ['EpisodeKind'], add: false },
+      { name: 'Episodes on the way', fold: true, table: 'TVEpisodeDetails', view: 'timeline', date: 'AirsAt', where: [['AirsAt', 'within', [0, 60]]], show: ['EpisodeKind'], add: false },
     ] },
     { id: 'together', name: 'Watching together', blocks: [
       { tool: 'together' },
       { name: 'Shows we share', table: 'PersonWorks', view: 'cards', where: [['PeopleGroupID', 'filled'], ['WorkID.WorkType', 'is', 'TV Series']], show: ['PeopleGroupID', 'ProgressWorkID', 'PromiseText', 'NextWatchDate'], add: { Status: 'In progress' }, addName: 'a show we share' },
-      { tool: 'party' },
-      { name: 'Watch parties', table: 'WatchParties', view: 'cards', where: [['WorkID', 'filled']], show: ['PressPlayAt', 'IsRemote', 'PausesText', 'Status'], add: { Status: 'Planning' }, addName: 'a watch party' },
+      { tool: 'party', fold: true },
+      { name: 'Watch parties', fold: true, table: 'WatchParties', view: 'cards', where: [['WorkID', 'filled']], show: ['PressPlayAt', 'IsRemote', 'PausesText', 'Status'], add: { Status: 'Planning' }, addName: 'a watch party' },
     ] },
     { id: 'start', name: 'Worth starting?', blocks: [
       { tool: 'before' },
       { tool: 'finish' },
-      { tool: 'leaving' },
-      { name: 'Renewed or canceled', table: 'TVSeriesDetails', view: 'list', group: 'Status', sort: 'StatusDate down', show: ['EndsOnCliffhanger', 'StatusDate', 'ReturnDate', 'StatusSourceURL'], addName: 'a show’s status' },
+      { tool: 'leaving', fold: true },
+      { name: 'Renewed or canceled', fold: true, table: 'TVSeriesDetails', view: 'list', group: 'Status', sort: 'StatusDate down', show: ['EndsOnCliffhanger', 'StatusDate', 'ReturnDate', 'StatusSourceURL'], addName: 'a show’s status' },
     ] },
     { id: 'remember', name: 'Remember it', blocks: [
       { tool: 'rate' },
       { tool: 'recap' },
-      { tool: 'who' },
-      { name: 'What I watched', table: 'WorkRuns', view: 'list', sort: 'FinishedDate down', where: [['WorkID.WorkType', 'is', 'TV Episode'], ['PersonID', 'me']], show: ['Rating', 'Thoughts', 'PeopleGroupID'], add: { Status: 'Finished' }, addName: 'a watched episode' },
-      { tool: 'year' },
+      { tool: 'who', fold: true },
+      { name: 'What I watched', fold: true, table: 'WorkRuns', view: 'list', sort: 'FinishedDate down', where: [['WorkID.WorkType', 'is', 'TV Episode'], ['PersonID', 'me']], show: ['Rating', 'Thoughts', 'PeopleGroupID'], add: { Status: 'Finished' }, addName: 'a watched episode' },
+      { tool: 'year', fold: true },
     ] },
     { id: 'services', name: 'Services', blocks: [
       { tool: 'services' },
       { tool: 'pause' },
-      { name: 'Pauses and returns', table: 'ServicePauses', view: 'list', group: 'Status', sort: 'ActOnDate down', show: ['Decision', 'ActOnDate', 'ReturnDate', 'CameBackDate', 'MonthlyCost', 'ReturnForWorkID'], addName: 'a service change' },
-      { name: 'My place in each show', table: 'ServicePauseWorks', view: 'list', group: 'ServicePauseID', show: ['ProgressWorkID', 'EpisodesLeft', 'MinutesLeft', 'PeopleGroupID', 'ReturnedAt'], addName: 'a saved place' },
+      { name: 'Pauses and returns', fold: true, table: 'ServicePauses', view: 'list', group: 'Status', sort: 'ActOnDate down', show: ['Decision', 'ActOnDate', 'ReturnDate', 'CameBackDate', 'MonthlyCost', 'ReturnForWorkID'], addName: 'a service change' },
+      { name: 'My place in each show', fold: true, table: 'ServicePauseWorks', view: 'list', group: 'ServicePauseID', show: ['ProgressWorkID', 'EpisodesLeft', 'MinutesLeft', 'PeopleGroupID', 'ReturnedAt'], addName: 'a saved place' },
     ] },
     { id: 'kids', name: 'Kids', blocks: [
       { tool: 'kids' },
@@ -144,15 +144,15 @@ export default steady({
     ] },
     { id: 'antenna', name: 'Antenna', blocks: [
       { tool: 'antenna' },
-      { name: 'Channels', table: 'TVChannels', view: 'list', group: 'TVLineupID', sort: 'ChannelNumber', show: ['ReceivedSignal', 'BroadcastBand', 'DistanceMiles', 'IsWanted'], addName: 'a channel' },
-      { name: 'Every scan', table: 'AntennaScans', view: 'list', sort: 'ScannedAt down', show: ['PlacedText', 'ChannelsFound', 'HeightFeet', 'HasAmplifier', 'ReasonText', 'IsKept'], addName: 'a scan' },
-      { name: 'Ways I get TV', table: 'TVLineups', view: 'cards', show: ['LineupType', 'AntennaPlacedText', 'ChannelsFound', 'NextRescanDate'], addName: 'a lineup' },
+      { name: 'Channels', fold: true, table: 'TVChannels', view: 'list', group: 'TVLineupID', sort: 'ChannelNumber', show: ['ReceivedSignal', 'BroadcastBand', 'DistanceMiles', 'IsWanted'], addName: 'a channel' },
+      { name: 'Every scan', fold: true, table: 'AntennaScans', view: 'list', sort: 'ScannedAt down', show: ['PlacedText', 'ChannelsFound', 'HeightFeet', 'HasAmplifier', 'ReasonText', 'IsKept'], addName: 'a scan' },
+      { name: 'Ways I get TV', fold: true, table: 'TVLineups', view: 'cards', show: ['LineupType', 'AntennaPlacedText', 'ChannelsFound', 'NextRescanDate'], addName: 'a lineup' },
     ] },
     { id: 'hidden', name: 'Spoilers and quits', blocks: [
       { tool: 'shield' },
       { name: 'Spoiler shields', table: 'SpoilerShields', view: 'cards', where: [['WorkID', 'filled']], show: ['PersonID', 'HideWhat', 'EndsWhen', 'ExtraWords', 'IsOn'], addName: 'a spoiler shield' },
-      { tool: 'stop' },
-      { name: 'Quit list', table: 'PersonWorks', view: 'list', where: [['Status', 'is', 'Dropped'], ['WorkID.WorkType', 'in', TV]], show: ['StoppedReason', 'StoppedText', 'ProgressWorkID', 'PersonID'], add: { Status: 'Dropped', IsHiddenFromPicks: 1 }, addName: 'a show I quit' },
+      { tool: 'stop', fold: true },
+      { name: 'Quit list', fold: true, table: 'PersonWorks', view: 'list', where: [['Status', 'is', 'Dropped'], ['WorkID.WorkType', 'in', TV]], show: ['StoppedReason', 'StoppedText', 'ProgressWorkID', 'PersonID'], add: { Status: 'Dropped', IsHiddenFromPicks: 1 }, addName: 'a show I quit' },
     ] },
   ],
   actions: {
@@ -184,7 +184,7 @@ export default steady({
     ],
   },
   tools: [
-    { key: 'next', name: 'What’s next', icon: 'circle-play', about: 'Your exact place, the next episode, and one step to mark an episode, a season or the whole show.', features: ['C10-01'],
+    { key: 'next', resultFirst: true, name: 'What’s next', icon: 'circle-play', about: 'Your exact place, the next episode, and one step to mark an episode, a season or the whole show.', features: ['C10-01'],
       fields: [{ key: 'show', label: 'Show', type: 'select', options: rowOptions((p, s) => ACTIVE.includes(p.Status) && (inMine(s, p) || p.ProgressWorkID)) }, { key: 'mark', label: 'Mark as watched', type: 'select', options: ['Nothing yet', 'The next one', 'The rest of the season', 'Everything that is out'], default: 'Nothing yet' }, { key: 'when', label: 'When', type: 'select', options: ['Today', 'Yesterday', 'I don’t know'], default: 'Today', when: (v) => v.mark && v.mark !== 'Nothing yet' }],
       run(v, { store }) {
         const pw = store.get('PersonWorks', Number(v.show)); if (!pw) return { headline: 'Add a show to start' };
@@ -211,7 +211,7 @@ export default steady({
           ...(cal ? { steps: ['That one is already on your calendar.' ]} : clash ? { warn: `${clash.Title} is at the same time, ${niceTime(clash.StartAt)}.` } : {}),
           ...(pick && !cal && cid ? { save: { label: 'Put it on my calendar', rows: [{ table: 'CalendarEvents', set: { CalendarID: cid, Title: `${pick.show}: ${pick.e.name}`, StartAt: pick.e.when, EndAt: pick.e.when + (pick.e.min || 60) * 6e4, EventKind: 'Show', EntityType: 'Works', EntityKey: pick.e.w.Key } }] } } : {}) };
       } },
-    { key: 'coming', name: 'Premieres, returns and finales', icon: 'calendar-days', about: 'What starts, comes back and ends, and a switch to wait until the whole season is out.', features: ['C10-03'],
+    { key: 'coming', resultFirst: true, name: 'Premieres, returns and finales', icon: 'calendar-days', about: 'What starts, comes back and ends, and a switch to wait until the whole season is out.', features: ['C10-03'],
       fields: [{ key: 'days', label: 'Look ahead, days', type: 'number', default: 30 }, { key: 'show', label: 'Change one show', type: 'select', options: rowOptions((p, s) => inMine(s, p) && ACTIVE.includes(p.Status) && !['Ended', 'Canceled'].includes(info(s, p.WorkID).Status)) }, { key: 'how', label: 'How to follow it', type: 'select', options: ['Leave it as it is', 'Every week', 'Wait until the season is finished'], default: 'Leave it as it is' }],
       run(v, { store }) {
         const end = Math.max(1, Number(v.days) || 30); const seen = new Set(); const l = []; const inside = (d) => d && String(d).length === 10 && d >= today() && daysBetween(today(), d) <= end;
@@ -236,7 +236,7 @@ export default steady({
           for (const r of add) sets.push({ table: 'WorkRuns', set: { WorkID: r.e.id, PersonID: who === store.me()?.ID ? null : who, Status: 'Finished', FinishedDate: r.x.day, Rating: r.x.rating, SourceRowText: r.x.raw, ImportID: '@0' } }); for (const r of odd) sets.push({ table: 'ImportProblems', set: { ImportID: '@0', RowNumber: res.indexOf(r) + 2, RawRow: r.x.raw || 'Empty row', ProblemText: r.why, ProblemKind: r.st === 'Unsure' ? 'Not on the list' : 'Can\'t read it' } }); }
         return { headline: `${add.length} to add, ${dup.length} already here, ${odd.length} to look at`, table: { cols: ['Row in the file', 'Date', 'Result', 'Why'], rows: res.slice(0, 60).map((r) => [r.x.raw || 'Empty', r.x.day ? nice(r.x.day, { short: true }) : 'None', r.st, r.why]) }, steps: [`These go in as ${first(store, who)}’s viewing. A shared profile can’t say who was watching, so pick the person first.`], ...(add.length ? { save: { label: `Add ${pl(add.length, 'episode')}`, rows: sets } } : {}) };
       } },
-    { key: 'together', name: 'Can I watch without them?', icon: 'users', about: 'Everyone has their own place in the same show. See who is ahead, who is behind, and what you promised.', features: ['C10-10'],
+    { key: 'together', resultFirst: true, name: 'Can I watch without them?', icon: 'users', about: 'Everyone has their own place in the same show. See who is ahead, who is behind, and what you promised.', features: ['C10-10'],
       fields: [{ key: 'show', label: 'Show', type: 'select', options: ({ store }) => [...new Set(shows(store).filter((p) => p.PeopleGroupID).map((p) => p.WorkID))].sort(by((id) => (shows(store).some((p) => p.WorkID === id && p.PromiseText) ? 0 : 1))).map((id) => ({ value: id, label: work(store, id).Name })) }, { key: 'night', label: 'Next night together', type: 'date' }],
       run(v, { store }) {
         const id = Number(v.show); const l = shows(store).filter((p) => p.WorkID === id && p.Status !== 'Dropped').sort((a, b) => place(store, b) - place(store, a)); if (!l.length) return { headline: 'Share a show with someone first' }; const g = l.find((p) => p.PeopleGroupID && p.PromiseText && inMine(store, p)) ?? l.find((p) => p.PeopleGroupID && inMine(store, p)); const mine = l.find((p) => !p.PeopleGroupID && isMe(store, p.PersonID)); const n = g && nextOf(store, g);
@@ -255,7 +255,7 @@ export default steady({
         return { headline: left <= 0 ? 'Press play now' : days ? `${pl(days, 'day')} and ${pl(h, 'hour')} to go` : h ? `${pl(h, 'hour')} and ${m} min to go` : `${m} min to go`, lines: [{ label: 'You', value: at(ms) }, ...f.filter((x) => x.tz || p.IsRemote).map((x) => ({ label: x.n, value: x.tz ? zoneTime(ms, x.tz, myTz) : 'Ask where they’ll be', note: x.tz ? zone(x.tz) : 'No time zone saved' })), ...(p.PausesText ? [{ label: 'Breaks', value: p.PausesText }] : [])], text: msg, ...(lost.length ? { warn: `Seymour doesn’t know the time zone for ${and(lost.map((x) => x.n))}. Add it on their page.` } : {}),
           ...(ms !== p.PressPlayAt ? { save: { label: 'Move the party', rows: [{ table: 'WatchParties', id: p.ID, set: { PressPlayAt: ms } }, ...(p.PartyEventID && store.get('Events', p.PartyEventID) ? [{ table: 'Events', id: p.PartyEventID, set: { StartTime: store.get('Events', p.PartyEventID).StartTime + ms - (p.PressPlayAt ?? ms), ...(store.get('Events', p.PartyEventID).EndTime ? { EndTime: store.get('Events', p.PartyEventID).EndTime + ms - (p.PressPlayAt ?? ms) } : {}) } }] : [])] } } : {}) };
       } },
-    { key: 'before', name: 'Before you start it', icon: 'shield-question', about: 'Renewed, ended or canceled, and a warning if it stops on a cliffhanger.', features: ['C10-06'],
+    { key: 'before', resultFirst: true, name: 'Before you start it', icon: 'shield-question', about: 'Renewed, ended or canceled, and a warning if it stops on a cliffhanger.', features: ['C10-06'],
       fields: [{ key: 'show', label: 'Show', type: 'select', options: ({ store }) => showOptions((w, s) => s.one('TVSeriesDetails', { WorkID: w.ID }))({ store }).sort((a, b) => rank(store, a.value) - rank(store, b.value)) }, { key: 'go', label: 'My answer', type: 'select', options: ['Still thinking', 'Start it anyway', 'Skip it'], default: 'Still thinking' }],
       run(v, { store }) {
         const id = Number(v.show); const w = work(store, id); if (!w) return { headline: 'Add a show to check' }; const d = info(store, id); const over = ['Ended', 'Canceled'].includes(d.Status); const cliff = d.EndsOnCliffhanger ?? 'Unknown'; const pw = shows(store).find((p) => p.WorkID === id && !p.PeopleGroupID && isMe(store, p.PersonID)); const total = airedCount(store, id);
@@ -264,7 +264,7 @@ export default steady({
         return { headline: d.Status === 'Canceled' ? (cliff === 'Yes' ? 'Canceled, and it ends on a cliffhanger' : 'Canceled') : d.Status === 'Ended' ? (cliff === 'No' ? 'Finished, with a real ending' : 'Finished') : d.Status === 'Renewed' ? `Renewed${d.ReturnDate ? `, back ${d2(d.ReturnDate)}` : ''}` : d.Status ?? 'Nobody has said', lines: [{ label: 'Does it end well?', value: over ? { Yes: 'No, it stops on a cliffhanger', No: 'Yes, it wraps up', Partly: 'Mostly' }[cliff] ?? 'Unknown' : 'Too soon to say' }, ...(d.StatusDate ? [{ label: 'Announced', value: nice(d.StatusDate, { short: true }) }] : []), ...(total ? [{ label: 'How much there is', value: `${pl(total, 'episode')}, about ${mins(total * (d.EpisodeRuntimeMinutes ?? 0))}` }] : []), ...(d.ContentRating ? [{ label: 'Rating', value: d.ContentRating }] : []), { label: 'Where', value: whereText(store, id) }, ...(friend ? [{ label: `${friend} told you about it`, value: pw.WhyAdded ?? '' }] : [])],
           ...(warn ? { warn } : {}), ...(d.StatusSourceURL ? { links: [{ label: 'Where this came from', url: d.StatusSourceURL }] } : {}), ...(set ? { save: { label: v.go === 'Skip it' ? 'Skip it' : 'Start it', rows: [{ table: 'PersonWorks', ...(pw ? { id: pw.ID } : {}), set: { WorkID: id, ...set } }] } } : {}) };
       } },
-    { key: 'finish', name: 'Time to finish', icon: 'hourglass', about: 'Hours left, and the day you’ll be done at your pace.', features: ['C10-12'],
+    { key: 'finish', resultFirst: true, name: 'Time to finish', icon: 'hourglass', about: 'Hours left, and the day you’ll be done at your pace.', features: ['C10-12'],
       fields: [{ key: 'show', label: 'Show', type: 'select', options: ({ store }) => rowOptions((p, s) => inMine(s, p) && ACTIVE.includes(p.Status) && leftOf(s, p).count > 0)({ store }).sort((a, b) => (store.get('PersonWorks', a.value).PausedUntilDate && 1 || 0) - (store.get('PersonWorks', b.value).PausedUntilDate && 1 || 0) || (store.get('PersonWorks', b.value).EpisodesPerWeek ?? 0) - (store.get('PersonWorks', a.value).EpisodesPerWeek ?? 0)) }, { key: 'pace', label: 'Episodes a week', type: 'number', help: 'Leave it empty to use your plan or your last 30 days.' }],
       run(v, { store }) {
         const pw = store.get('PersonWorks', Number(v.show)); if (!pw) return { headline: 'Start a show first' }; const l = leftOf(store, pw); const since = addTo(today(), -30, 'days'); const ids = new Set(eps(store, pw.WorkID).map((e) => e.id)); const recent = store.where('WorkRuns', (r) => ids.has(r.WorkID) && (pw.PeopleGroupID ? r.PeopleGroupID === pw.PeopleGroupID : watchedBy(store, r, pw.PersonID ?? store.me()?.ID)) && String(asDay(r.FinishedDate)).length === 10 && asDay(r.FinishedDate) >= since).length;
@@ -290,7 +290,7 @@ export default steady({
         return { headline: rate(e) ? `You gave ${e.name} ${r1(rate(e))} of 10` : `${e.name} has no rating yet`, lines: [...(pw ? [{ label: 'The whole show', value: `${r1(pw.Rating)} of 10`, note: 'Your own number, not an average' }] : []), ...seasons.map((s) => ({ label: `Season ${s}`, value: `${rated.filter((x) => x.e.d.SeasonNumber === s).length} rated, average ${r1(sum(rated.filter((x) => x.e.d.SeasonNumber === s), (x) => x.r) / rated.filter((x) => x.e.d.SeasonNumber === s).length)}` })), ...(rated.length > 1 && low.r !== hi.r ? [{ label: 'Best and worst', value: `${hi.e.name}, ${r1(hi.r)}`, note: `${low.e.name}, ${r1(low.r)}` }] : []), ...(run?.Thoughts ? [{ label: 'You wrote', value: run.Thoughts }] : []), ...quotes.map((q) => ({ label: q.AtSeconds ? `At ${Math.floor(q.AtSeconds / 60)} min` : 'A line', value: `“${q.Quote}”` }))],
           ...(rated.length ? { chart: { kind: 'bar', items: rated.map((x) => ({ label: x.e.code, value: x.r })) } } : {}), ...(bad ? { warn: 'Use a number from 1 to 10.' } : rows.length ? { save: { label: 'Save it', rows } } : {}) };
       } },
-    { key: 'recap', name: 'Last time on', icon: 'rewind', about: 'Short summaries up to where you stopped, and never one episode further.', features: ['C10-14'],
+    { key: 'recap', resultFirst: true, name: 'Last time on', icon: 'rewind', about: 'Short summaries up to where you stopped, and never one episode further.', features: ['C10-14'],
       fields: [{ key: 'show', label: 'Show', type: 'select', options: ({ store }) => rowOptions((p, s) => inMine(s, p) && p.ProgressWorkID)({ store }).sort((a, b) => away(store, b.value) - away(store, a.value)) }, { key: 'recap', label: 'My own recap', type: 'textarea', rows: 2 }],
       run(v, { store }) {
         const pw = store.get('PersonWorks', Number(v.show)); if (!pw) return { headline: 'Start a show first' }; const n = place(store, pw); const l = eps(store, pw.WorkID).filter((e) => e.n <= n); const e = l.at(-1); const seas = l.filter((x) => x.d.SeasonNumber === e?.d.SeasonNumber); const first1 = seas[0]?.d.EpisodeNumber ?? 1; const none = seas.filter((x) => !x.w.Description); const d = info(store, pw.WorkID); const gone = away(store, pw.ID); const nx = nextOf(store, pw);
@@ -313,14 +313,14 @@ export default steady({
         const months = M.map((m, i) => ({ label: m, value: r1(sum(dated.filter((r) => Number(asDay(r.FinishedDate).slice(5, 7)) === i + 1), mn) / 60) })).filter((x) => x.value);
         return { headline: `${r1(sum(l, mn) / 60)} hours, ${pl(l.length, 'episode')}`, lines: [{ label: 'Most watched', value: work(store, names[0][0])?.Name, note: pl(names[0][1], 'episode') }, { label: 'Shows', value: String(names.length) }, ...(best ? [{ label: 'Longest streak', value: pl(best, 'day'), note: best > 1 ? `Ending ${nice(bEnd, { short: true })}` : undefined }] : []), ...(faces[0] ? [{ label: 'Faces you saw most', value: and(faces.slice(0, 3).map(([id, n]) => `${personName(store, id)} (${n})`)) }] : []), ...(top ? [{ label: 'Best episode', value: work(store, top.WorkID).Name, note: `${r1(top.Rating)} of 10` }] : []), ...(l.length > dated.length ? [{ label: 'No exact day', value: pl(l.length - dated.length, 'episode'), note: 'Counted in the year, not in a month or a streak' }] : []), ...(none ? [{ label: 'No date at all', value: pl(none, 'episode'), note: 'Not counted in any year' }] : [])], ...(months.length ? { chart: { kind: 'bar', items: months } } : {}), steps: ['The chart shows hours by month.'] };
       } },
-    { key: 'services', name: 'Which services do I need?', icon: 'layers', about: 'What each one gives you, and what you’d save and lose by dropping two.', features: ['C10-11'],
+    { key: 'services', resultFirst: true, name: 'Which services do I need?', icon: 'layers', about: 'What each one gives you, and what you’d save and lose by dropping two.', features: ['C10-11'],
       fields: [{ key: 'a', label: 'Drop', type: 'select', options: ({ store }) => video(store).filter((s) => yearly(s) > 0).sort((x, y) => onService(store, x.OrganizationID).length - onService(store, y.OrganizationID).length).map((s) => ({ value: s.ID, label: s.Name })) }, { key: 'b', label: 'And maybe', type: 'select', options: ({ store }) => [{ value: '', label: 'Nothing else' }, ...video(store).filter((s) => yearly(s) > 0).map((s) => ({ value: s.ID, label: s.Name }))], default: '' }],
       run(v, { store }) {
         const l = video(store); if (!l.length) return { headline: 'No TV services saved yet' }; const drop = [...new Set([Number(v.a), Number(v.b)])].filter(Boolean).map((id) => store.get('ServiceSubscriptions', id)).filter(Boolean); const gone = new Set(drop.map((s) => s.OrganizationID)); const since = addTo(today(), -90, 'days'); const keep = (id) => offers(store, id).some((a) => !gone.has(a.OrganizationID) && have(store, a));
         const lost = [...new Map(drop.flatMap((s) => onService(store, s.OrganizationID)).map((p) => [p.WorkID, p])).values()].filter((p) => !keep(p.WorkID)); const seen = (o) => store.where('WorkRuns', (r) => r.ServiceOrganizationID === o && r.Status === 'Finished' && asDay(r.FinishedDate) >= since).length; const teams = (o) => store.where('FollowedTeams', { WatchOrganizationID: o }).map((f) => store.get('SportsTeams', f.SportsTeamID)?.Name); const paid = l.filter((s) => yearly(s) > 0); const free = l.filter((s) => !yearly(s) && s.BundleSubscriptionID && drop.some((d) => d.ID === s.BundleSubscriptionID)); const t = drop.flatMap((s) => teams(s.OrganizationID)); const wait = onService(store, drop[0]?.OrganizationID).length;
         return { headline: drop.length ? `Save ${usd(Math.round(sum(drop, yearly) * 100) / 100)} a year, lose ${pl(lost.length, 'title')}` : 'Pick one to drop', table: { cols: ['Service', 'A month', 'Waiting', 'Watched, 90 days'], rows: paid.map((s) => [s.Name, usd(yearly(s) / 12), String(onService(store, s.OrganizationID).length), String(seen(s.OrganizationID))]) }, lines: [...lost.map((p) => ({ label: 'You’d lose', value: work(store, p.WorkID).Name, note: `${p.Status}${p.PeopleGroupID ? `, ${whoName(store, p)}` : ''}` })), ...t.map((x) => ({ label: 'You’d also lose', value: `Games: ${x}` })), ...free.map((s) => ({ label: 'Goes with it', value: s.Name, note: 'It came free with this plan' }))], steps: [wait ? 'Leaving doesn’t have to be for good. Pause a service below saves your place in each show.' : 'Nothing you want is only there.' ]};
       } },
-    { key: 'pause', name: 'Pause a service', icon: 'circle-pause', about: 'Saves your exact place in every show there, and what to finish first, before you cancel.', features: ['C10-20'],
+    { key: 'pause', resultFirst: true, name: 'Pause a service', icon: 'circle-pause', about: 'Saves your exact place in every show there, and what to finish first, before you cancel.', features: ['C10-20'],
       fields: [{ key: 'svc', label: 'Service', type: 'select', options: ({ store }) => video(store).filter((s) => yearly(s) > 0).sort((a, b) => String(a.RenewalDate ?? '9').localeCompare(String(b.RenewalDate ?? '9'))).map((s) => ({ value: s.ID, label: s.Name })) }, { key: 'back', label: 'Come back around', type: 'date', default: () => addTo(today(), 3, 'months') }],
       run(v, { store }) {
         const s = store.get('ServiceSubscriptions', Number(v.svc)); if (!s) return { headline: 'No TV services saved yet' }; const o = s.OrganizationID; const l = shows(store).filter((p) => ACTIVE.includes(p.Status) && !p.IsHiddenFromPicks && offers(store, p.WorkID).some((a) => a.OrganizationID === o && a.AvailabilityType === 'Subscription')).map((p) => ({ p, l: leftOf(store, p), end: offers(store, p.WorkID).find((a) => a.OrganizationID === o)?.EndDate })); const last = s.RenewalDate && s.RenewalDate >= today() ? s.RenewalDate : null; const days = last ? Math.max(1, daysBetween(today(), last)) : 30;
@@ -329,7 +329,7 @@ export default steady({
         const rows = [{ table: 'ServicePauses', ...(plan ? { id: plan.ID } : {}), set: { OrganizationID: o, ServiceSubscriptionID: s.ID, ...(plan ? {} : { Decision: 'Pause', Reason: 'Taking turns', Status: 'Planned', ActOnDate: last ? addTo(last, -1, 'days') : today() }), LastDayDate: last, ReturnDate: v.back || null, MonthlyCost: Math.round(m * 100) / 100, WantedCount: l.length } }, ...l.map((x) => { const w = same(x); return { table: 'ServicePauseWorks', ...(w ? { id: w.ID } : {}), set: { ServicePauseID: plan ? plan.ID : '@0', ...set(x) } }; })];
         return { headline: `${pl(l.length, 'place')} to save${last ? `, last day ${d2(last)}` : ''}`, lines: [{ label: 'Finish first', value: fin.length ? and(fin.map((x) => work(store, x.p.WorkID).Name)) : 'Nothing fits', note: `Counting up to ${mins(nightly(store))} a night for ${pl(days, 'day')}` }, ...(gap ? [{ label: 'You’d save', value: usd(Math.round(m * gap * 100) / 100), note: `About ${pl(gap, 'month')} off` }] : []), ...(plan ? [{ label: 'Already planned', value: `${plan.Decision} on ${d2(plan.ActOnDate)}`, note: plan.OfferText ?? undefined }] : [])], table: { cols: ['Show', 'Whose place', 'Stopped at', 'Left'], rows: l.map((x) => [work(store, x.p.WorkID).Name, whoName(store, x.p), placeText(store, x.p), x.l.count ? `${pl(x.l.count, 'episode')}, ${mins(x.l.minutes)}` : 'Caught up']) }, steps: ['Seymour can’t cancel for you. Use the service’s own page, then press It’s done under Pauses and returns.'], ...(s.CancelURL ? { links: [{ label: 'Their cancel page', url: s.CancelURL }] } : {}), ...(mine.length ? { save: { label: plan ? 'Update the saved places' : 'Save my places', rows } } : {}) };
       } },
-    { key: 'kids', name: 'One more episode?', icon: 'baby', about: 'Each child’s own list, their limit for today, and how many they’ve had.', features: ['C10-08'],
+    { key: 'kids', resultFirst: true, name: 'One more episode?', icon: 'baby', about: 'Each child’s own list, their limit for today, and how many they’ve had.', features: ['C10-08'],
       fields: [{ key: 'kid', label: 'Child', type: 'select', options: ({ store }) => [...new Set(store.where('ChildApprovals', (a) => TV.includes(work(store, a.WorkID)?.WorkType)).map((a) => a.PersonID))].sort(by((id) => (store.where('HouseholdAgreementRules', (r) => r.AppliesToPersonID === id && r.LimitUnit === 'episodes a day').length ? 0 : 1))).map((id) => ({ value: id, label: first(store, id) })) }, { key: 'day', label: 'Today is', type: 'select', options: ['A school day', 'A weekend or day off'], default: () => ([0, 6].includes(new Date(clock.now()).getDay()) ? 'A weekend or day off' : 'A school day') }, { key: 'ep', label: 'Log one they watched', type: 'select', options: ({ store }) => [{ value: '', label: 'Nothing new' }, ...epOptions((e, s, st) => st.where('ChildApprovals', (a) => a.WorkID === s.ID && ['Yes', 'With limits', 'With a grown-up'].includes(a.Decision)).length)({ store })], default: '' }],
       run(v, { store }) {
         const id = Number(v.kid); const n = store.get('People', id) && first(store, id); if (!n) return { headline: 'Add an approved show first' }; const kind = v.day === 'A school day' ? ['School day', 'Every day'] : ['Weekend', 'Holiday or vacation', 'Every day']; const rule = store.where('HouseholdAgreementRules', (r) => r.AppliesToPersonID === id && r.LimitUnit === 'episodes a day' && (!r.DayKind || kind.includes(r.DayKind)))[0]; const had = store.where('WorkRuns', (r) => r.PersonID === id && asDay(r.FinishedDate) === today() && work(store, r.WorkID)?.WorkType === 'TV Episode'); const left = rule ? rule.LimitNumber - had.length : null;
@@ -350,7 +350,7 @@ export default steady({
           ...(odd.length ? { warn: `Say clear, breaks up or nothing after the channel: ${odd.map((h) => h.x).join(', ')}.` } : {}),
           ...(n > 0 ? { save: { label: 'Save this scan', rows: [{ table: 'AntennaScans', set: { TVLineupID: t.ID, ScannedAt: clock.now(), PlacedText: spot || (keep && t.AntennaPlacedText) || 'Another spot', PointDegrees: t.PointDegrees ?? null, HeightFeet: Number(v.feet) || null, HasAmplifier: yes(v.amp) ? 1 : 0, ChannelsFound: n, IsKept: keep ? 1 : 0 } }, ...(keep ? scans.filter((x) => x.IsKept).map((x) => ({ table: 'AntennaScans', id: x.ID, set: { IsKept: 0 } })) : []), ...heard.filter((h, i) => h.c && h.sig && heard.findIndex((q) => q.c === h.c) === i).flatMap((h) => [{ table: 'AntennaScanChannels', set: { AntennaScanID: '@0', TVChannelID: h.c.ID, ReceivedSignal: h.sig } }, ...(keep ? [{ table: 'TVChannels', id: h.c.ID, set: { ReceivedSignal: h.sig, CheckedDate: today() } }] : [])]), { table: 'TVLineups', id: t.ID, set: { LastRescanDate: today(), NextRescanDate: addTo(today(), 6, 'months'), ...(keep ? { ChannelsFound: n, ...(spot ? { AntennaPlacedText: spot } : {}) } : {}) } }] } } : {}) };
       } },
-    { key: 'shield', name: 'Spoiler shield', icon: 'eye-off', about: 'Folds posts in your feeds that could spoil a show, until you catch up.', features: ['C10-13'],
+    { key: 'shield', resultFirst: true, name: 'Spoiler shield', icon: 'eye-off', about: 'Folds posts in your feeds that could spoil a show, until you catch up.', features: ['C10-13'],
       fields: [{ key: 'show', label: 'Show', type: 'select', options: ({ store }) => [...new Set(myShows(store).filter((p) => p.Status !== 'Dropped').map((p) => p.WorkID))].sort((a, b) => (hideOn(store, b) ? 1 : 0) - (hideOn(store, a) ? 1 : 0) || behind(store, b) - behind(store, a)).map((id) => ({ value: id, label: work(store, id).Name })) }, { key: 'words', label: 'More words to watch for', type: 'text', help: 'Separate them with commas.' }],
       run(v, { store }) {
         const id = Number(v.show); const w = work(store, id); if (!w) return { headline: 'Start a show first' }; const s = hideOn(store, id); const b = behind(store, id); const c = clues(store, id, v.words); const up = b <= 0; const from = addTo(today(), -45, 'days'); const l = store.where('Posts', (p) => asDay(p.PublishedAt) >= from && !p.WorkID && !p.RemovedAt && !(p.HiddenAt && p.HiddenBy === 'You')).map((p) => ({ p, why: spoils(p, c) })).filter((x) => x.why); const open = l.filter((x) => !x.p.HiddenAt); const shut = l.filter((x) => x.p.HiddenAt && x.p.HiddenBy === 'Mute'); const extra = c.words.join('\n');
@@ -386,7 +386,7 @@ export default steady({
     'C10-20': { s: 'works', go: 'tool:pause', try: 'Nostromo Video has three places to save, and says Haunted, Utilities Included fits before the last day. Under Pauses and returns, open Second Sight Plus and press I’m back.' },
     'C10-21': { s: 'works', go: 'tool:stop', try: 'Pick a show and a reason, and it moves to the Quit list with your place kept. The Krell Machine is already there. Pick it to give it another chance.' },
   },
-});
+}));
 
 /** Shows with a warning come first when deciding what to start. */
 function rank(store, id) { const p = myShows(store).find((x) => x.WorkID === Number(id)); return p?.Status === 'Want to' ? (info(store, Number(id)).EndsOnCliffhanger === 'Yes' ? 0 : 1) : 2; }

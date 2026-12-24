@@ -6,8 +6,8 @@ export function fold(m, specs) {
     const parts = spec.parts.map(([k, label]) => ({ t: m.tools.find((t) => t.key === k), label })); const field = spec.field ?? 'show'; const fields = []; const maps = [];
     for (const { t, label } of parts) { const map = {}; for (const f of t.fields ?? []) { const same = fields.find((x) => x.key === f.key); if (same && same.type === f.type && same.table === f.table && same.label === f.label) { map[f.key] = f.key; same.uses.push(label); } else { const k = same ? `${t.key}-${f.key}` : f.key; map[f.key] = k; fields.push({ ...f, key: k, uses: [label] }); } } maps.push(map); }
     const names = parts.map((p) => p.label); const all = (f) => f.uses.length === names.length;
-    // `when` hides a field that the picked page doesn't use, once the tool page supports it. Until then its help line says where it counts.
-    const out = fields.map(({ uses, ...f }) => ({ ...f, ...(all({ uses }) ? {} : { when: (v) => uses.includes(v[field] ?? names[0]), help: [f.help, `For ${uses.join(' and ').toLowerCase()}.`].filter(Boolean).join(' ') }) }));
+    // `when` hides a field that the picked page doesn't use.
+    const out = fields.map(({ uses, ...f }) => ({ ...f, ...(all({ uses }) ? {} : { when: (v) => uses.includes(v[field] ?? names[0]) }) }));
     const pick = { key: field, label: spec.label ?? 'Show', type: 'select', options: names, default: names[0], buttons: true };
     const tool = { ...parts[0].t, resultFirst: false, key: spec.key, name: spec.name, about: spec.about, icon: spec.icon ?? parts[0].t.icon, features: [...new Set(parts.flatMap((p) => p.t.features))], fields: [pick, ...out], run: (v, c) => { const i = Math.max(0, names.indexOf(v[field])); return parts[i].t.run(Object.fromEntries(Object.entries(maps[i]).map(([a, b]) => [a, v[b]])), c); } };
     const at = m.tools.indexOf(parts[0].t); m.tools.splice(at, 1, tool); m.tools = m.tools.filter((t) => t === tool || !parts.some((p) => p.t === t));

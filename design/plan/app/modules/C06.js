@@ -1,6 +1,6 @@
 import { asDay, daysBetween, nice, today } from '../core/dates.js';
 import { steady, example, span } from './live-fun.js';
-import { childIds } from './entertainment.js';
+import { byTab, childIds } from './entertainment.js';
 
 // Small helpers for sound: seconds in, words out.
 const len = (sec) => { const m = Math.round(Number(sec ?? 0) / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr ${m % 60 ? `${m % 60} min` : ''}`.trim(); };
@@ -34,7 +34,7 @@ function leftIn(store, ep) {
 }
 const plainTitle = (s) => String(s ?? '').toLowerCase().replace(/^(from the archive|holiday rerun|rerun|encore|best of)[:,]?\s*/, '').replace(/^\d+[.:]\s*/, '').replace(/,? again$/, '').replace(/[^a-z0-9 ]/g, '').trim();
 
-export default steady({
+export default byTab(steady({
   code: 'C06', icon: 'mic',
   blurb: 'Every show you follow, what is next in your ears, and what you said you would do about it.',
   glance: [
@@ -47,14 +47,14 @@ export default steady({
     { id: 'next', name: 'Up next', blocks: [
       { tool: 'queue' },
       { name: 'New this week', table: 'PodcastEpisodeDetails', view: 'list', sort: 'PublishedAt down', where: [['PublishedAt', 'within', [-7, 0]], ['DuplicateOfWorkID', 'empty']], show: ['SeriesWorkID', 'PublishedAt', 'EpisodeType'], add: false, note: 'Reruns you already heard are left out.' },
-      { name: 'Change the list', table: 'PlaylistItems', view: 'list', sort: 'SortOrder', where: [['PlaylistID.PlaylistKind', 'is', 'Queue']], show: ['AddedBy', 'PlayAs'], addName: 'a thing to hear', note: 'Articles and videos you saved to hear can sit in the same line.' },
+      { name: 'Change the list', fold: true, table: 'PlaylistItems', view: 'list', sort: 'SortOrder', where: [['PlaylistID.PlaylistKind', 'is', 'Queue']], show: ['LengthSeconds', 'Note'], addName: 'a thing to hear', note: 'Articles and videos you saved to hear can sit in the same line.' },
     ] },
     { id: 'shows', name: 'Shows', table: 'PodcastSeriesDetails', view: 'cards', addName: 'a podcast', show: ['Status', 'ReleaseFrequency', 'TypicalMinutes', 'AgeGroup', 'NextEpisodeDate'], empty: 'Paste a show’s link in the tool "Follow or bring in shows".' },
     { id: 'episodes', name: 'Episodes', table: 'PodcastEpisodeDetails', view: 'list', sort: 'PublishedAt down', group: 'SeriesWorkID', addName: 'an episode', show: ['PublishedAt', 'EpisodeNumber', 'EpisodeType', 'DuplicateReason'] },
     { id: 'moments', name: 'Moments', blocks: [
       { name: 'Bookmarks and clips', table: 'Highlights', view: 'list', addName: 'a bookmark', where: [['EntityType', 'is', 'Works'], ['AtSeconds', 'filled']], show: ['EntityKey', 'HighlightKind'], note: 'A moment you marked, with where it is. Films and episodes share this list.', add: { EntityType: 'Works', HighlightKind: 'Bookmark' } },
-      { name: 'Chapters', table: 'WorkChapters', addName: 'a chapter', view: 'list', sort: 'StartSeconds', group: 'WorkID', show: ['ChapterKind', 'Origin', 'IsSkipped'] },
-      { name: 'Transcripts', table: 'WorkTranscripts', addName: 'a transcript', view: 'list', show: ['Origin', 'LanguageCode', 'FullText'] },
+      { name: 'Chapters', fold: true, table: 'WorkChapters', addName: 'a chapter', view: 'list', sort: 'StartSeconds', group: 'WorkID', show: ['ChapterKind', 'Origin', 'IsSkipped'] },
+      { name: 'Transcripts', fold: true, table: 'WorkTranscripts', addName: 'a transcript', view: 'list', show: ['Origin', 'LanguageCode', 'FullText'] },
     ] },
     { id: 'lists', name: 'Smart lists', blocks: [
       { name: 'Lists that fill themselves', table: 'Playlists', view: 'cards', addName: 'a smart list', where: [['IsSmart', 'is', 1]], show: ['Description', 'MaxMinutes', 'ForPersonID', 'AgeGroup', 'IsCleanOnly'], add: { IsSmart: 1, PlaylistKind: 'Playlist' } },
@@ -64,7 +64,7 @@ export default steady({
     { id: 'history', name: 'History', blocks: [
       { name: 'What you heard', table: 'WorkRuns', view: 'timeline', date: 'StartedDate', where: [['WorkID.WorkType', 'is', 'Podcast episode']], show: ['Status', 'FinishedDate', 'Format'], add: false },
       { tool: 'listening-stats' },
-      { name: 'Each sitting', table: 'WorkSittings', view: 'list', sort: 'SatAt down', where: [['WorkRunID.WorkID.WorkType', 'is', 'Podcast episode']], show: ['Minutes', 'PlaybackSpeed'], add: false },
+      { name: 'Each sitting', fold: true, table: 'WorkSittings', view: 'list', sort: 'SatAt down', where: [['WorkRunID.WorkID.WorkType', 'is', 'Podcast episode']], show: ['Minutes', 'PlaybackSpeed'], add: false },
     ] },
     { id: 'support', name: 'Support', blocks: [
       { name: 'Ways to support shows', table: 'SupportOptions', addName: 'a way to support a show', view: 'board', group: 'MyStatus', where: [['WorkID', 'filled']], show: ['WorkID', 'Price', 'PricePer'] },
@@ -92,7 +92,7 @@ export default steady({
     ],
   },
   tools: [
-    { key: 'queue', resultFirst: true, name: 'What fits in the time you have', icon: 'list-music', about: 'How long your Up next line really takes at your speeds, and which episodes fit the drive.', features: ['C06-03', 'C06-08'],
+    { key: 'queue', resultFirst: true, name: 'What fits in the time you have', icon: 'list-music', about: 'How long your podcasts really take at your speeds, and which episodes fit the drive.', features: ['C06-03', 'C06-08'],
       fields: [
         { key: 'minutes', label: 'Minutes you have', type: 'number', default: 45, help: 'A commute, a walk, a sink full of dishes.' },
         { key: 'order', label: 'Put them in this order', type: 'select', options: ['My order', 'Finish what I started first', 'Shortest first', 'Newest first'] },
@@ -151,7 +151,7 @@ export default steady({
         const feeds = store.where('Feeds', (f) => f.FeedType === 'Podcast' && f.Status === 'Following' && f.FeedURL); const out = feeds.filter((f) => v.private || !f.IsPrivate); const left = feeds.length - out.length;
         return { headline: `${out.length} shows`, ...(left ? { lines: [{ label: 'Private feeds left out', value: String(left) }] } : {}), ...(v.private && feeds.some((f) => f.IsPrivate) ? { warn: 'This file now holds private addresses. Keep it to yourself.' } : {}), text: `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n<head><title>Podcasts from Seymour</title></head>\n<body>\n${out.map((f) => `<outline type="rss" text="${x(f.Name)}" xmlUrl="${x(f.FeedURL)}"/>`).join('\n')}\n</body>\n</opml>`, steps: ['Press Copy, save it as podcasts.opml, then open it in the other player.'] };
       } },
-    { key: 'listening-stats', name: 'Listening in numbers', icon: 'chart-column', about: 'Hours heard, time your speed saved, and which shows got them.', features: ['C06-06'],
+    { key: 'listening-stats', resultFirst: true, name: 'Listening in numbers', icon: 'chart-column', about: 'Hours heard, time your speed saved, and which shows got them.', features: ['C06-06'],
       fields: [{ key: 'span', label: 'Look at', type: 'select', options: ['Last 12 months', 'Last 30 days', 'Everything'] }],
       run(v, { store }) {
         const back = { 'Last 30 days': 30, Everything: 1e6 }[v.span] ?? 365; const l = store.where('WorkSittings', (s) => { const r = store.get('WorkRuns', s.WorkRunID); return r && mine(store)(r) && store.get('Works', r.WorkID)?.WorkType === 'Podcast episode' && daysBetween(asDay(s.SatAt), today()) <= back; });
@@ -161,7 +161,7 @@ export default steady({
         const min = l.reduce((s, x) => s + (x.Minutes ?? 0), 0); const saved = l.reduce((s, x) => s + (x.SecondsSaved ?? 0), 0);
         return { headline: `${len(min * 60)} heard`, lines: [{ label: 'Episodes finished', value: String(runs.length) }, { label: 'Time saved', value: len(saved), note: 'By speed and shorter silences' }, { label: 'Days you listened', value: String(new Set(l.map((s) => asDay(s.SatAt))).size) }], chart: { kind: 'bar', items: [...by].sort((a, b) => b[1] - a[1]).map(([label, value]) => ({ label, value })) }, steps: ['Bars are minutes for each show. Episodes brought in without a length count as finished but add no minutes.'] };
       } },
-    { key: 'smart-list', name: 'Build a list that fills itself', icon: 'sparkles', about: 'Pick the rules, see today’s matches, then keep the list.', features: ['C06-10', 'C06-03'],
+    { key: 'smart-list', resultFirst: true, name: 'Build a list that fills itself', icon: 'sparkles', about: 'Pick the rules, see today’s matches, then keep the list.', features: ['C06-10', 'C06-03'],
       fields: [{ key: 'name', label: 'Call it', type: 'text', default: 'Short ones for dishes' }, { key: 'max', label: 'No longer than, minutes', type: 'number', default: 30 }, { key: 'days', label: 'Came out in the last, days', type: 'number', default: 30 }, { key: 'show', label: 'From', type: 'select', options: showOptions }, { key: 'word', label: 'Mentions this word', type: 'text' }, { key: 'fresh', label: 'Only what I have not started', type: 'checkbox', default: true }, { key: 'clean', label: 'Leave out episodes marked explicit', type: 'checkbox' }],
       run(v, { store }) {
         const w = String(v.word ?? '').toLowerCase().trim(); const hit = episodes(store).filter((e) => (!v.max || (e.DurationSeconds ?? 1e9) <= v.max * 60) && (!v.days || (e.PublishedAt && daysBetween(asDay(e.PublishedAt), today()) <= v.days)) && (!v.show || showOf(store, e) === Number(v.show)) && (!v.fresh || !started(store, e.WorkID)) && (!v.clean || !e.IsExplicit) && !e.DuplicateOfWorkID && (!w || `${name(store, e.WorkID)} ${store.get('Works', e.WorkID)?.Description ?? ''} ${notesOf(store, e.WorkID)}`.toLowerCase().includes(w)));
@@ -268,7 +268,7 @@ export default steady({
   features: {
     'C06-01': { s: 'net', go: 'tool:bring-in', try: 'Clear the box and paste https://attic.example.com/feed.xml. It shows as one new show; press Follow it, then find it under Shows.', gap: 'Searching the open directory by name and loading the new show’s episodes need the internet. Here you paste the link, and the search opens Podcast Index.' },
     'C06-02': { s: 'partly', go: 'tool:resume', try: 'Episode 112 opens at 23:22 in the chapter The library steps. Type 45:30 and the chapter changes to Was it fair; type 60 as the sleep timer to see where it stops.', gap: 'The places, chapters, speeds, skips and sleep timer all work out, but no sound plays here, because the sample shows are made up.' },
-    'C06-03': { s: 'works', go: 'tab:next', try: 'Read the time left at the top. Change the order to Shortest first, press Keep this order, and see the list below change.' },
+    'C06-03': { s: 'works', go: 'tab:next', try: 'Read the time left at the top. Change the order to Shortest first, press Keep this order, then open Change the list to see the new order.' },
     'C06-04': { s: 'partly', go: 'tool:downloads', try: 'See which finished episode goes now. Type 0.05 as the limit and a warning says not everything fits.', gap: 'The plan and the cleanup work on the records. Real sound files are not saved, because the sample shows are made up.' },
     'C06-05': { s: 'works', go: 'tool:bring-in', try: 'The sample OPML has three shows: one you follow, one new and one with a broken address. Then open Take my shows and history out and copy both files.' },
     'C06-06': { s: 'works', go: 'tool:listening-stats', try: 'See the hours heard and the time saved, with a bar for each show. Switch to Last 30 days and the August episode drops out.' },
@@ -288,4 +288,4 @@ export default steady({
     'C06-21': { s: 'works', go: 'tool:car-ride', try: 'For Newt and 40 minutes it picks Goodnight, Robot and says why the others stay home. Type 90 and The Signpost Up Ahead joins; say no grown-up listens and it drops out again.' },
     'C06-22': { s: 'works', go: 'tool:heard-it', try: 'Two shows had Ginny Grimdark as a guest. The table groups them, longest first, with what you already heard.' },
   },
-});
+}));

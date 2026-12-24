@@ -1,5 +1,5 @@
 import { fold } from './fold.js';
-import { usd, r1, pl, and, mins, cap, day, sum, by, first, isMine, same, name, age, plain, findPerson, readCsv, agoText, saidNo, notNow, OWNED, GONE, owned, rating, checked, kidField, childIds, returnRule, addTo, asDay, daysBetween, today } from './entertainment.js';
+import { byTab, usd, r1, pl, and, mins, cap, day, sum, by, first, isMine, same, name, age, plain, findPerson, readCsv, agoText, saidNo, notNow, OWNED, GONE, owned, rating, checked, kidField, childIds, returnRule, addTo, asDay, daysBetween, today } from './entertainment.js';
 import { html } from '../ui/base.js';
 import { steady, example, Roller, TurnTimer } from './live-fun.js';
 
@@ -56,17 +56,17 @@ const mod = steady({
       { name: 'On the shelf', table: 'WorkCopies', addName: 'a game you own', view: 'list', sort: 'GotDate down', where: [isGame, ['Form', 'is', 'Physical'], ['Status', 'in', [...OWNED, 'Ordered']]], show: ['Format', 'BelongingID.RoomID', 'MissingText'], add: { Status: 'Have it', Form: 'Physical', Format: 'Board or card game' }, empty: 'Add your first boxed game.' },
       { name: 'Downloads', table: 'WorkCopies', addName: 'a download', view: 'list', sort: 'GotDate down', where: [isGame, ['Form', 'isnt', 'Physical'], ['Status', 'in', [...OWNED, 'Ordered']]], show: ['GamingPlatformID', 'StoreOrganizationID'], add: { Status: 'Have it', Form: 'Digital', Format: 'Digital game' }, okEmpty: true, empty: 'No downloads yet. Bring in a game library adds them all at once.' },
       { name: 'Lent and borrowed', table: 'BelongingLoans', addName: 'a loan', view: 'list', sort: 'LentDate down', where: [isGame], show: ['Direction', 'PersonID', 'Status', 'ConditionOut', 'MissingBack'], add: { Direction: 'I lent it' }, empty: 'No games are out.' },
-      { tool: 'refund' },
-      { name: 'Sold, traded, returned or gone', table: 'WorkCopies', view: 'list', sort: 'StatusDate down', where: [isGame, ['Status', 'in', GONE]], show: ['Status', 'StatusDate', 'Format', 'GamingPlatformID', 'RefundedAmount'], add: false }] },
+      { tool: 'refund', fold: true },
+      { name: 'Sold, traded, returned or gone', fold: true, table: 'WorkCopies', view: 'list', sort: 'StatusDate down', where: [isGame, ['Status', 'in', GONE]], show: ['Status', 'StatusDate', 'Format', 'GamingPlatformID', 'RefundedAmount'], add: false }] },
     { id: 'plays', name: 'Play log', blocks: [
       { name: 'On the table now', table: 'GamePlays', addName: 'a game in progress', view: 'cards', where: [['IsRunning', 'is', 1]], show: ['PlaceText', 'RoundCount', 'StartedAt'], add: { IsRunning: 1 }, okEmpty: true, empty: 'No game is running. Start one here, or log a finished one below.' },
-      { name: 'Every play', table: 'GamePlays', addName: 'a play', view: 'timeline', date: 'PlayedDate', where: [['IsRunning', 'is', 0]], show: ['Result', 'PlaceText', 'RecapText'], empty: 'Log a game after you play it.' },
-      { tool: 'win-rates' }] },
+      { name: 'Every play', table: 'GamePlays', addName: 'a play', view: 'timeline', date: 'PlayedDate', where: [['IsRunning', 'is', 0]], show: ['Minutes', 'PlaceText', 'RecapText'], empty: 'Log a game after you play it.' },
+      { tool: 'win-rates', fold: true }] },
     { id: 'nights', name: 'Game nights', blocks: [
       { name: 'Coming up', table: 'GroupMeetings', addName: 'a game night', view: 'list', sort: 'MeetingAt', where: [['PeopleGroupID.GroupType', 'is', 'Game group'], ['MeetingAt', 'onOrAfter', '{today}'], ['Status', 'notin', ['Canceled', 'Skipped']]], show: ['WorkID', 'HostPersonID', 'SnackPersonID', 'Status'], empty: 'Plan the next game night.' },
       { tool: 'night-planner' },
-      { name: 'Votes on what to play', table: 'GroupPolls', addName: 'a vote', view: 'list', where: [['PickKind', 'is', 'Play']], show: ['Status', 'PeopleCount', 'MaxMinutes'], add: { PickKind: 'Play', PollType: 'Choice' } },
-      { name: 'Past and skipped nights', table: 'GroupMeetings', view: 'list', sort: 'MeetingAt down', where: [['PeopleGroupID.GroupType', 'is', 'Game group'], ['MeetingAt', 'before', '{today}']], show: ['Status', 'HostPersonID', 'OutcomeText'], add: false }] },
+      { name: 'Votes on what to play', fold: true, table: 'GroupPolls', addName: 'a vote', view: 'list', where: [['PickKind', 'is', 'Play']], show: ['Status', 'PeopleCount', 'MaxMinutes'], add: { PickKind: 'Play', PollType: 'Choice' } },
+      { name: 'Past and skipped nights', fold: true, table: 'GroupMeetings', view: 'list', sort: 'MeetingAt down', where: [['PeopleGroupID.GroupType', 'is', 'Game group'], ['MeetingAt', 'before', '{today}']], show: ['Status', 'HostPersonID', 'OutcomeText'], add: false }] },
     { id: 'campaigns', name: 'Campaigns', blocks: [
       { name: 'Your campaigns', table: 'GameCampaigns', addName: 'a campaign', view: 'cards', sort: 'StartedDate down', show: ['Status', 'MyRole', 'LeaderPersonID', 'WhereWeAre'], empty: 'Start a notebook for a long-running game.' },
       { name: 'Sessions', table: 'GamePlays', addName: 'a session', view: 'timeline', date: 'PlayedDate', where: [['GameCampaignID', 'filled']], show: ['RecapText'] },
@@ -78,16 +78,16 @@ const mod = steady({
     { id: 'puzzles', name: 'Puzzles', blocks: [
       { name: 'Your puzzles', table: 'Puzzles', view: 'cards', sort: 'Name', show: ['PuzzleType', 'Status', 'PieceCount', 'MissingPieces', 'MissingText'], empty: 'Add a jigsaw, or the crossword you do every morning.' },
       { tool: 'puzzle-streaks' },
-      { name: 'Solved', table: 'PuzzleSolves', addName: 'a solve', view: 'list', sort: 'SolvedDate down', show: ['PersonID', 'Minutes', 'Result', 'GuessCount'] }] },
+      { name: 'Solved', fold: true, table: 'PuzzleSolves', addName: 'a solve', view: 'list', sort: 'SolvedDate down', show: ['PersonID', 'Minutes', 'Result', 'GuessCount'] }] },
     { id: 'leagues', name: 'Leagues', blocks: [
       { name: 'Tournaments and leagues', table: 'Tournaments', addName: 'a tournament or league', view: 'cards', sort: 'StartDate down', show: ['Status', 'FormatType', 'PrizeText', 'StartDate'], empty: 'Start a bracket for the family, the club or the office.' },
       { tool: 'league' },
       { name: 'Matches to play', table: 'TournamentMatches', addName: 'a match', view: 'list', sort: 'ScheduledAt', where: [['Status', 'in', ['Waiting', 'Scheduled', 'Postponed']]], show: ['EntrantAID', 'EntrantBID', 'ScheduledAt', 'Status'] }] },
     { id: 'coming', name: 'Coming and nearby', blocks: [
       { name: 'Release dates for what you play on', table: 'WorkReleases', addName: 'a release date', view: 'list', sort: 'ReleaseDate', where: ({ store: s }) => [isGame, ['IsCanceled', 'is', 0], { any: [[['GamingPlatformID', 'empty']], [['GamingPlatformID', 'in', myPlatforms(s)]]] }], note: 'Only platforms on your device list or in your library.', show: ['ReleaseType', 'GamingPlatformID', 'DateIsEstimate', 'PreorderFromDate'], add: { ReleaseType: 'Release' } },
-      { name: 'Expansions', table: 'WorkRelations', addName: 'an expansion', view: 'list', where: [['WorkID.WorkType', 'in', GAMES], ['RelationType', 'in', ['Expansion', 'Standalone expansion']]], show: ['WorkID', 'RelatedWorkID', 'AnnouncedDate'] },
+      { name: 'Expansions', fold: true, table: 'WorkRelations', addName: 'an expansion', view: 'list', where: [['WorkID.WorkType', 'in', GAMES], ['RelationType', 'in', ['Expansion', 'Standalone expansion']]], show: ['WorkID', 'RelatedWorkID', 'AnnouncedDate'] },
       { name: 'Game nights, conventions and tournaments', table: 'Events', addName: 'a game event', view: 'list', sort: 'StartTime down', where: [['EventType', 'in', ['Game night', 'Convention', 'Tournament']]], show: ['EstablishmentID', 'StartTime', 'CostText'] },
-      { name: 'Arcades, game cafes and shops', table: 'Establishments', addName: 'a place to play', view: 'cards', where: [['SpecialtyType', 'in', ['Arcade', 'Game café', 'Game store', 'Comic shop', 'Hobby shop']]], show: ['SpecialtyType', 'Phone', 'TypicalCostPerPerson'] },
+      { name: 'Arcades, game cafes and shops', fold: true, table: 'Establishments', addName: 'a place to play', view: 'cards', where: [['SpecialtyType', 'in', ['Arcade', 'Game café', 'Game store', 'Comic shop', 'Hobby shop']]], show: ['SpecialtyType', 'Phone', 'TypicalCostPerPerson'] },
       { name: 'Every week', table: 'RegularEvents', addName: 'a weekly night', view: 'list', where: [['RegularKind', 'in', ['Game night', 'Trivia night']]], show: ['DayOfWeek', 'StartTime', 'EstablishmentID', 'CostText'] }] },
   ],
   actions: {
@@ -108,7 +108,7 @@ const mod = steady({
     TournamentMatches: ['A', 'B'].map((x) => ({ label: x === 'A' ? 'First side won' : 'Second side won', icon: 'trophy', if: [['EntrantAID', 'filled'], ['EntrantBID', 'filled'], ['WinnerEntrantID', 'empty']], do: [{ change: 'row', set: { WinnerEntrantID: `{Entrant${x}ID}`, Status: 'Played' } }, { find: 'next', table: 'TournamentMatches', where: [['ID', 'is', '{row.WinnerToMatchID}']] }, { if: [['row.MatchNumber', 'is', 1]], change: 'next', set: { EntrantAID: `{row.Entrant${x}ID}` } }, { if: [['row.MatchNumber', 'isnt', 1]], change: 'next', set: { EntrantBID: `{row.Entrant${x}ID}` } }], done: 'Saved. The winner moves to the next match.' })),
   },
   tools: [
-    { key: 'tonight', resultFirst: true, name: 'What should we play tonight?', icon: 'dices', about: 'Picks from games you have that fit the people, the time and the mood.', features: ['C01-03'],
+    { key: 'tonight', resultFirst: true, name: 'What should we play tonight?', icon: 'dices', about: 'Board, card and video games you have that fit the people, the time and the mood.', features: ['C01-03'],
       fields: [{ key: 'n', label: 'How many players', type: 'number', default: 2 }, { key: 'time', label: 'Minutes you have, with set-up', type: 'number', default: 90 }, { key: 'kind', label: 'Kind', type: 'select', options: ['Any', 'Tabletop', 'Video'] }, { key: 'mood', label: 'Mood', type: 'select', options: ['Any', 'Relaxing', 'Cozy', 'Funny', 'Tense', 'Scary', 'Adventurous'] }, { key: 'energy', label: 'Energy', type: 'select', options: ['Any', 'Light', 'Medium', 'Deep'], help: 'Light leaves out games with a lot of rules or reading.' }, { key: 'kid', label: 'Youngest player', ...kidField({ optional: true }), help: 'Leave empty when it is all grown-ups.' }, { key: 'teach', label: 'Someone is new to it', type: 'checkbox', help: 'Adds the time it takes to teach.' }],
       run(v, { store: s }) {
         if (!v.n) return { headline: 'Say how many people are playing.' };
@@ -165,14 +165,14 @@ const mod = steady({
         const out = sum(plays, (g) => g.PlayCount) - real.length; const learning = s.where('GamePlays', (g) => !g.CountsForStats && (!v.game || g.WorkID === v.game)).length; const few = rows[0][1].n < 3;
         return { headline: `${rows[0][0]}: ${Math.round((rows[0][1].w / rows[0][1].n) * 100)}% of ${pl(rows[0][1].n, 'game')}`, table: { cols: [v.by ?? 'Person', 'Wins', 'Plays', 'Win rate'], rows: rows.map(([k, x]) => [k, x.w, x.n, `${Math.round((x.w / x.n) * 100)}%`]) }, lines: [{ label: 'Plays counted', value: String(real.length) }, { label: 'Played with no winner kept', value: String(out), note: 'Quick games logged as one count as plays, not wins.' }, { label: 'Learning games left out', value: String(learning) }], ...(few ? { warn: 'Only a few games so far, so treat this as bragging, not proof.' } : {}) };
       } },
-    { key: 'puzzle-streaks', name: 'Puzzle streaks and times', icon: 'flame', about: 'Days in a row, best and usual time for every puzzle you do.', features: ['C01-06'],
+    { key: 'puzzle-streaks', resultFirst: true, name: 'Puzzle streaks and times', icon: 'flame', about: 'Days in a row, best and usual time for every puzzle you do.', features: ['C01-06'],
       fields: [{ key: 'who', label: 'Who', type: 'row', table: 'People', optional: true, where: [['PersonKind', 'is', 'Private'], ['DeathDate', 'empty']], default: null, help: 'Empty = you.' }],
       run(v, { store: s }) {
         const rows = []; for (const p of s.all('Puzzles')) { const l = s.where('PuzzleSolves', (x) => x.PuzzleID === p.ID && same(s, x.PersonID, v.who)); const ok = l.filter((x) => /^Solved/.test(x.Result)); if (!l.length) continue; const days = new Set(ok.map((x) => x.SolvedDate)); const run = (from) => { let n = 0; let d = from; while (days.has(d)) { n++; d = addTo(d, -1, 'day'); } return n; }; const now = p.IsDaily ? run(today()) || run(addTo(today(), -1, 'day')) : null; const best = p.IsDaily ? Math.max(0, ...[...days].map(run)) : null; const t = ok.filter((x) => x.Minutes).map((x) => x.Minutes); rows.push({ p, ok, now, best, t, miss: l.length - ok.length }); }
         if (!rows.length) return { headline: 'No puzzles logged for them yet.' }; rows.sort((a, b) => (b.now ?? -1) - (a.now ?? -1)); const top = rows[0];
         return { headline: top.now ? `${top.p.Name}: ${pl(top.now, 'day')} in a row` : 'No streak right now. Today is a fine day to start one.', table: { cols: ['Puzzle', 'Streak now', 'Longest', 'Solved', 'Best time', 'Usual time'], rows: rows.map((r) => [r.p.Name, r.now === null ? 'Not a daily' : pl(r.now, 'day'), r.best === null ? '' : pl(r.best, 'day'), r.ok.length, r.t.length ? mins(Math.min(...r.t)) : '', r.t.length ? mins(sum(r.t) / r.t.length) : '']) }, lines: s.where('Puzzles', (p) => p.MissingPieces && p.Status === 'Have it').map((p) => ({ label: p.Name, value: `${pl(p.MissingPieces, 'piece')} missing`, note: `${p.MissingText ?? ''} Say so before you swap it or give it away.`.trim() })) };
       } },
-    { key: 'night-planner', name: 'Game night check', icon: 'party-popper', about: 'Who said yes, which games fit that many, how the vote stands, and whether a snack could hurt anyone.', features: ['C01-07'],
+    { key: 'night-planner', resultFirst: true, name: 'Game night check', icon: 'party-popper', about: 'Who said yes, which games fit that many, how the vote stands, and whether a snack could hurt anyone.', features: ['C01-07'],
       fields: [{ key: 'ev', label: 'Game night', type: 'row', table: 'Events', where: [['EventType', 'in', ['Game night', 'Gathering']], ['StartTime', 'onOrAfter', '{today}']] }],
       run(v, { store: s }) {
         const e = s.get('Events', v.ev); if (!e) return { headline: 'Add an event with the kind Game night, then invite people to it.' }; const gs = s.where('GatheringGuests', { EventID: e.ID }); const nm = (g) => (g.PersonID ? first(s, g.PersonID) : g.GuestName ?? 'A guest'); const yes = gs.filter((g) => g.RSVP === 'Yes'); const maybe = gs.filter((g) => g.RSVP === 'Maybe'); const n = sum(yes, (g) => g.AdultCount + g.ChildCount) || yes.length; const count = Math.max(n, yes.length);
@@ -244,7 +244,7 @@ const mod = steady({
         const lines = [...(by1 ? [{ label: 'Last day', value: day(by1), note: left < 0 ? 'That day has passed.' : left === 0 ? 'That is today.' : `${pl(left, 'day')} left` }] : []), ...(lim ? [{ label: 'Time played', value: `${mins(used)} of ${mins(lim)}`, note: over ? 'Over the limit.' : 'From your play log. The store goes by its own clock.' }] : []), ...(c.PricePaid !== null ? [{ label: 'You paid', value: usd(c.PricePaid) }] : []), ...(p ? [{ label: `${name(s, 'Organizations', shop)}'s rule`, value: p.ReturnDays ? pl(p.ReturnDays, 'day') : 'No number of days saved', note: [p.OpenedText, `${checked(p.CheckedDate)}.`].filter(Boolean).join(' ') }] : [])];
         return { headline: !by1 ? `No return rule saved for ${t}` : left < 0 ? `Too late to return ${t}` : over ? `${t} is past the play limit, so ask and see` : `Yes. ${t} can go back until ${day(by1)}`, lines, steps: !by1 ? ['Add the store\'s return rule under Shopping, or type a last day on the copy.'] : left >= 0 && !over ? ['Ask for the refund on the store\'s own page before that day.'] : [], links: p?.PolicyURL ? [{ label: `${name(s, 'Organizations', shop)}'s refund page`, url: p.PolicyURL }] : [], ...(by1 && !c.ReturnByDate && left >= 0 ? { save: { label: 'Remind me before the last day', rows: [{ table: 'WorkCopies', id: c.ID, set: { ReturnByDate: by1 } }] } } : {}) };
       } },
-    { key: 'league', name: 'Bracket and standings', icon: 'list-ordered', about: 'Builds the schedule, takes a score, moves the winner on and keeps the table.', features: ['C01-17'],
+    { key: 'league', resultFirst: true, name: 'Bracket and standings', icon: 'list-ordered', about: 'Builds the schedule, takes a score, moves the winner on and keeps the table.', features: ['C01-17'],
       fields: [{ key: 't', label: 'Tournament', type: 'row', table: 'Tournaments' }, { key: 'a', label: 'Next match, first score', type: 'number' }, { key: 'b', label: 'Next match, second score', type: 'number' }],
       run(v, { store: s }) {
         const t = s.get('Tournaments', v.t); if (!t) return { headline: 'Add a tournament and who is in it.' }; const en = s.where('TournamentEntrants', { TournamentID: t.ID }).sort(by((e) => e.SeedNumber ?? 99)); const ms = s.where('TournamentMatches', { TournamentID: t.ID }).sort((x, y) => x.RoundNumber - y.RoundNumber || (x.MatchNumber ?? 9) - (y.MatchNumber ?? 9)); const all = /every|League/.test(t.FormatType); const act = en.filter((e) => !e.WithdrewDate);
@@ -280,8 +280,8 @@ const mod = steady({
     'C01-10': { s: 'works', go: 'tool:time-left', try: 'See your minutes a week and when Outer Wilds would be done. Type 300 as the pace and more games fit. Stardew Valley is left out because it has no ending.' },
     'C01-11': { s: 'works', go: 'tool:rules', try: 'Type traitor. The settled answer for Betrayal shows at the top. Clear it and pick Cribbage for the official rules link.' },
     'C01-12': { s: 'works', go: 'tab:campaigns', try: 'See two sessions of The Bell at Mistfall and its people, places and quests nested. The clue about the bell is secret, so it is not in the list until you open it and press Tell the table.' },
-    'C01-13': { s: 'net', gap: 'Dates are sample copies or ones you type. The real app checks them for you.', go: 'tab:coming', try: 'Last Stop: Willoughby shows its early access date and platform. Echoes of the Eye is listed as an expansion of Outer Wilds.' },
-    'C01-14': { s: 'link', gap: 'Shows the places and nights you saved. It does not promise a full list of what is nearby.', go: 'tab:coming', try: 'Scroll to Arcades, game cafes and shops for Meeple of Earth and Flynn\'s Arcade, then to Every week for the Wednesday game night.' },
+    'C01-13': { s: 'net', gap: 'Dates are sample copies or ones you type. The real app checks them for you.', go: 'tab:coming', try: 'Last Stop: Willoughby shows its early access date and platform. Open Expansions: Echoes of the Eye is listed for Outer Wilds.' },
+    'C01-14': { s: 'link', gap: 'Shows the places and nights you saved. It does not promise a full list of what is nearby.', go: 'tab:coming', try: 'Open Arcades, game cafes and shops for Meeple of Earth and Flynn\'s Arcade, then to Every week for the Wednesday game night.' },
     'C01-15': { s: 'works', go: 'tool:kid-time', try: 'Pick Elliott. One day in the last week is over the 60 minutes you agreed, and Outer Wilds is allowed with limits. Pick Newt to see Hollow Knight waiting for your answer.' },
     'C01-16': { s: 'works', go: 'tool:cost-per-hour', try: 'See the cost an hour for every game. Then pick Outer Wilds: $14.99 over imported and logged hours.' },
     'C01-17': { s: 'works', go: 'tool:league', try: 'Pick Maple Street Cribbage Cup and type 2 and 1 as the scores. Saving moves the winner into the final. Pick Garage Ping-Pong League for full standings.' },
@@ -291,6 +291,6 @@ const mod = steady({
     'C01-21': { s: 'works', go: 'tab:library', try: 'Under Lent and borrowed, Sam still has Carcassonne and it is overdue. Pandemic came back with two yellow cubes missing, noted on the loan.' },
   },
 });
-export default fold(mod, [
+export default byTab(fold(mod, [
   { key: 'dice', name: 'Dice, coin and turn timer', about: 'Roll, flip, pick who goes first, or give everyone the same time.', parts: [['dice', 'Dice and coin'], ['turns', 'Turn timer']] },
-]);
+]));

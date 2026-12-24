@@ -1,5 +1,6 @@
 // A brand-new library: what a tool says before anything it needs is there. Never "all is well" about nothing, and always the next step.
 import { oneOf, tableName } from '../core/names.js';
+import { inGroups } from './groups.js';
 
 // Tools whose answer would sound like good news with nothing entered: the list they need, and the honest words instead.
 const NEEDS = {
@@ -39,6 +40,52 @@ const where = (m, table) => { const t = tabFor(m, table); return t ? `Add ${/^[a
 
 const HOME = { headline: 'Start with your home', lines: [{ label: 'Rent or own', value: 'Both work', note: 'The address, rooms and lease can wait.' }], save: { label: 'Add my home', rows: [{ table: 'Homes', set: { Name: 'My home', HomeUse: 'Main home' } }] } };
 
+/** What each tab opens with. The first names stay open in this order; "~name" sits there folded; every other list or tool folds to one line below. Tool keys or list names. */
+const OPEN = {
+  G01: { month: ['month', '~ready', 'Packages and letters'], upkeep: ['Coming up'], guide: ['trouble', 'Shutoffs and emergencies'], systems: ['Appliances and systems'], rooms: ['Rooms', '~paint'], projects: ['Home projects', 'project'], problems: ['Open now', 'fix'], bills: ['jump', 'Accounts'] },
+  G02: { today: ['board', '~pickup', '~two-of-us', '~kid-page', '~list'], us: ['two-of-us', '~on-my-own', '~far-apart', '~load', '~away'], week: ['Family calendar', '~week', '~activities'], chores: ['Waiting for your OK', 'payday', '~rewards', '~Chores'], people: ['Family', 'person', '~change'], kids: ['sitter', '~two-homes', '~milestones', '~growth', '~baby', '~planner', '~pickup-list'], care: ['parent', '~far-apart', '~breaks', '~visit'], rules: ['meeting', '~agreement', '~tradition'], tree: ['tree', '~interview', '~story'] },
+  G03: { things: ['inventory', 'capture', '~Everything at home'], find: ['where', 'Shelves, bins and drawers', 'Boxes never opened'], cover: ['recall', 'Ending next'], go: ['five', 'For sale'], closet: ['closet', '~Clothes', 'Outfits'], fix: ['repair', '~care', '~setup'], proof: ['claim'] },
+  G04: { move: ['next', 'plan'], places: ['compare', 'Places you saved'], tours: ['tour', 'Every visit'], apply: ['Applications', 'packet', '~roommates', '~starter'], buy: ['afford', 'Offers', '~buying'], tell: ['Who needs the new address', 'tell'], day: ['day'], cost: ['budget', 'Quotes'] },
+  G05: { today: ['first', 'today', 'Your pets', '~emergency', '~safe', '~chocolate'], safe: ['emergency', 'safe', '~chocolate', 'Who to call'], health: ['due', 'Medicines', 'Vet visits'], food: ['food', 'What they eat'], learning: ['training', 'Skills'], papers: ['evacuate', '~license', 'Licenses and tags'], money: ['costs', 'visits'], habitats: ['Homes', 'tank'] },
+  G06: { garage: ['first', '~roadside', '~light', '~crash', 'Your vehicles'], care: ['next', 'Service history'], papers: ['papers', 'glove-box'], drivers: ['teen', 'car-seat'], buy: ['Cars you looked at', 'look-over', '~compare', '~sale-safe', '~bill-of-sale'], seasons: ['season', 'boat', '~bike'] },
+  F01: { visits: ['who-is-due', 'Coming up'], chart: ['tooth-chart', 'Teeth to watch'], braces: ['wear-time', 'Braces and aligners'] },
+  F02: { recipes: ['The recipe box'], pantry: ['use-soon', '~power-cut', 'Everything we have'], shop: ['shopping-list', 'Grocery lists'], log: ['log-it', 'week-in-food', '~carbs-and-sugar', '~drinks', '~food-without-numbers'], people: ['check-a-dish', 'Food allergies and intolerances'], goals: ['carbs-and-sugar', 'goals'], hosting: ['dish-list', 'What is on the menu'], guides: ['safe-food', 'recall-check'] },
+  F03: { week: ['active-week', 'Coming up'], log: ['log-it', 'repeat-last'], exercises: ['find-exercise', 'other-ways'], programs: ['Ours', 'missed-a-day'], therapy: ['therapy-round', 'sore-spot'], progress: ['next-weights', 'bests'], outside: ['best-window'], gear: ['shoes', 'gym-cost'], together: ['challenge'] },
+  F04: { today: ['todays-care', 'replace-soon'], shelf: ['open-or-finish', '~What we have', 'shelf-cleanout'], labels: ['check-a-label', 'Avoid, careful, look for'], hair: ['show-the-barber', 'next-cut'], skin: ['spot-check'], kids: ['for-kids', 'teen-guide'], helping: ['care-log', 'Care notes'], home: ['fresh-linens', 'house-nudge'] },
+  F05: { medicines: ['todays-doses', '~can-i-take-another', '~What everyone takes', '~refills'], visits: ['Coming up', '~before-visit', '~after-visit', '~questions-to-ask'], help: ['first-aid', '~emergency-card', '~find-care', 'Numbers to call'], tracking: ['readings', '~log-symptom'], prevention: ['whats-due'], profile: ['family-care', 'One profile each'], gear: ['equipment'], paperwork: ['Medical bills', 'bill-check'], private: ['cycle'] },
+  F06: { today: ['check-in', 'low-day'], help: ['help-now', 'safety-plan'], calm: ['calm', 'What helps me'], thoughts: ['thought-record', 'gratitude'], patterns: ['patterns', 'early-signs'], care: ['therapy', 'Sessions'], recovery: ['craving', 'recovery'], people: ['People I look out for', 'hard-date', '~loved-one', '~grief'] },
+  F07: { diary: ['diary', 'trend'], tonight: ['bedtime', 'wind-down'], helps: ['what-affects', 'One change at a time'], house: ['household', "Everyone's hours"], breathing: ['snoring-check'], hours: ['body-clock', 'Plans'] },
+};
+// The Tools page of each module, under a few plain headings, the most urgent first.
+const GROUPS = {
+  G01: { 'Right now': 'trouble month fraud mail', 'Look after it': 'ready season wear clean fix pros packet', 'The house book': 'book manual paint floor plan history smart internet', Projects: 'project quotes remodel', 'Bills and energy': 'jump energy solar water', 'Rent, own or rent out': 'lease repair mortgage rental guests ask' },
+  G02: { Us: 'two-of-us on-my-own far-apart load away', 'This week': 'board week pickup activities payday rewards kid-page list', Kids: 'sitter planner two-homes milestones growth baby pickup-list', 'Parents and guests': 'parent breaks visit', 'House rules and big changes': 'meeting agreement tradition change', 'Family story': 'person tree interview story gedcom records health-tree dna' },
+  G03: { 'Find it': 'where parts label tag', 'List it': 'inventory capture name receipt value', 'Is it covered or recalled': 'recall warranty claim theft', 'Look after it': 'repair care setup storage', 'Lend it or let it go': 'lending five one-out sell heirs', Clothes: 'closet pack' },
+  G04: { 'Find a place': 'compare scam tour questions street listing cities', Rent: 'packet roommates starter deposit', 'Buy or sell': 'afford rent-buy buying findings selling', 'The move': 'next plan boxes lighten tell services day first-month kids-pets', 'Money and trouble': 'budget movers claim help abroad' },
+  G05: { 'Something is wrong': 'emergency chocolate safe first lost evacuate', 'Every day': 'today due food recalls record vet-visit training behavior wellbeing', 'Money and helpers': 'costs insurance help-paying visits sitter', Papers: 'license travel', 'New, old and remembered': 'adopt meet birthday remember', 'Tanks, hens and hives': 'tank flock hive' },
+  G06: { 'On the road': 'roadside light crash parked stations', 'Keep it running': 'first next ideas tires recalls diy', 'At the shop': 'shop-sheet fair-price repair-or-replace', 'What it costs': 'mpg real-cost', 'Papers and drivers': 'papers glove-box teen car-seat history', 'Buy or sell': 'look-over compare vin crash-facts sale-safe bill-of-sale', 'Boats, bikes and seasons': 'boat bike season' },
+  F01: { 'It hurts': 'tooth-pain dental-emergency', Visits: 'who-is-due before-my-visit comfort-card move-my-x-rays', 'My teeth': 'tooth-chart one-tooth this-week kids-teeth wear-time', Money: 'my-share what-was-that-code compare-plans second-opinion-packet use-it-or-lose-it dental-spending find-affordable-care' },
+  F02: { 'Eat tonight': 'the-week cook-with-what-i-have cooking-mode scale-and-swap lunch-ideas cook-with-a-kid', 'Shop and save': 'shopping-list cheapest-store good-price meal-costs in-season freezer-day', 'Is it safe': 'check-a-dish safe-food recall-check barcode use-soon leftovers power-cut allergy-card pregnancy-and-baby', Health: 'carbs-and-sugar goals log-it drinks week-in-food food-without-numbers symptom-detective elimination weight-trend fasting for-the-clinic', 'Recipes and guests': 'read-a-recipe recipe-book dish-list big-meal ask-for-a-menu' },
+  F03: { Today: 'active-week quick-session log-it repeat-last desk-breaks best-window', 'It hurts, or I stopped': 'sore-spot other-ways therapy-round therapy-report falls-check easy-return missed-a-day', 'Exercises and plans': 'find-exercise start-a-program plan-to-event guided coach-draft', 'How I am doing': 'next-weights bests training-load my-zones then-and-now challenge', 'Places and gear': 'places-to-move gym-cost shoes plates read-a-route read-a-file' },
+  F04: { 'Every day': 'todays-care for-kids teen-guide sunscreen', 'What I use': 'check-a-label replace-soon open-or-finish shelf-cleanout year-of-care wash-bag', Skin: 'spot-check skin-diary suspects patch-test', Hair: 'show-the-barber next-cut hair-color', 'Home and helping': 'fresh-linens house-nudge care-log free-help' },
+  F05: { 'Something is wrong': 'first-aid find-care emergency-card rescue-ready', Medicines: 'todays-doses can-i-take-another refills add-a-medicine label-check which-pill medicine-chart list-checkup pay-less old-medicine time-zones', Visits: 'before-visit questions-to-ask after-visit book-a-visit surgery-planner doctor-report clinician-page', 'Track it': 'readings log-symptom symptom-timeline test-results explain-result condition-page cycle pregnancy', 'Stay well': 'whats-due shot-record allergy-history eyes hearing equipment access-card', 'Papers and bills': 'bill-check before-the-reset get-records import-records family-care trials' },
+  F06: { 'Right now': 'help-now calm safety-plan craving', 'A hard day': 'low-day check-in worry-time one-thing enough thought-record', 'Getting help': 'find-support therapy mood-meds phq-9 gad-7', 'What I notice': 'patterns early-signs what-helps helped-before gratitude reflect', People: 'loved-one boundaries grief hard-date', 'Staying off something': 'recovery', Privacy: 'extra-lock' },
+  F07: { Tonight: 'bedtime wind-down sounds caffeine night-mode', 'After a bad night': 'tired-today nap easing', 'What helps': 'diary trend what-affects bedroom sleep-window dreams', Breathing: 'snoring-check machine clinic-diary', 'Everyone at home': 'household child-sleep body-clock import-sleep' },
+};
+// These already have an answer from what you keep. On a phone it shows first, and the choices wait behind "Change".
+const ANSWER_FIRST = { G04: 'afford', F01: 'who-is-due tooth-chart this-week wear-time dental-spending', F02: 'the-week shopping-list use-soon goals week-in-food dish-list', F03: 'active-week best-window next-weights bests shoes gym-cost', F04: 'todays-care replace-soon show-the-barber next-cut fresh-linens house-nudge', F05: 'refills whats-due family-care equipment', F06: 'patterns early-signs hard-date', F07: 'bedtime trend household body-clock what-affects' };
+/** Puts the few things people come for first and folds the rest. A name that is not on the tab but is a tool of the module joins it. */
+export function layOut(m) {
+  if (GROUPS[m.code]) m.tools = inGroups(GROUPS[m.code], m.tools);
+  for (const t of m.tools) if (ANSWER_FIRST[m.code]?.split(' ').includes(t.key)) t.resultFirst = true;
+  const tools = new Set(m.tools.map((t) => t.key));
+  for (const t of m.tabs) {
+    const want = OPEN[m.code]?.[t.id]; if (!want || !t.blocks) continue; const rest = [...t.blocks];
+    const top = want.map((w) => { const shut = w.startsWith('~'); const n = shut ? w.slice(1) : w; const i = rest.findIndex((b) => (b.tool ?? b.name) === n); const b = i >= 0 ? rest.splice(i, 1)[0] : tools.has(n) ? { tool: n } : null; return b && { ...b, fold: shut }; }).filter(Boolean);
+    t.blocks = [...top, ...rest.map((b) => ({ ...b, fold: true }))];
+  }
+  return m;
+}
 /** Wraps a module so every tool copes with an empty library. With rows in place it changes nothing. */
 export function startWith(m) {
   for (const t of m.tools) {
@@ -55,5 +102,5 @@ export function startWith(m) {
       return r;
     };
   }
-  return m;
+  return layOut(m);
 }

@@ -42,7 +42,25 @@ export const Badge = ({ code, size = 34 }) => html`<span class="mbadge" style=${
 export { tableName, oneOf, aOne, plainText };
 export const label = (t, c) => fieldLabel(typeof t === 'string' ? app.store.t(t) : t, c);
 /** A label beside a value that already says its unit: "Takes: 10 min". */
-export const shown = (t, c) => (/(Minutes?|Miles)$/.test(c) ? label(t, c).replace(/ ?\((?:in )?(?:minutes|miles)\)$/i, '') : label(t, c));
+// What a number is measured in, read from the column's name. The label gives up the unit when the value carries it: "Weight 8.4 lb", not "Weight pounds 8.4".
+const UNITS = [[/SquareFeet$/, 'sq ft', 'square feet'], [/CubicFeet$/, 'cu ft', 'cubic feet'], [/Feet$/, 'ft', 'feet'], [/Inches$/, 'in', 'inches'], [/FluidOunces$/, 'fl oz', 'fluid ounces'], [/Ounces$/, 'oz', 'ounces'], [/Pounds$/, 'lb', 'pounds'], [/Grams$/, 'g', 'grams'], [/Mg$/, 'mg', 'mg'], [/Gallons$/, 'gal', 'gallons'], [/(?:Temperature|Temp\w*)F$/, '°F', 'f'], [/Mph$/, 'mph', 'mph'], [/Watts$/, 'W', 'watts'], [/Amps$/, 'A', 'amps'], [/Volts$/, 'V', 'volts'], [/KWh$/, 'kWh', 'k ?wh'], [/PSI$/, 'PSI', 'psi'], [/BPM$/, 'BPM', 'bpm'], [/Mbps$/, 'Mbps', 'mbps'], [/HeartRate$|^PulseRate$/, 'a minute', null], [/^(?!.*(?:Per|Tax))\w*(?:Odometer\w*|Mileage)$/, 'miles', null]];
+// Percents whose names don't say so.
+const PERCENTS = new Set('Accounts.InterestRate StudentAid.InterestRate Securities.ExpenseRatio InstrumentDetails.HumidityMin InstrumentDetails.HumidityMax MushroomGrows.TargetHumidityLow MushroomGrows.TargetHumidityHigh MushroomGrowGuides.HumidityLow MushroomGrowGuides.HumidityHigh FermentReadings.Brix'.split(' '));
+export const isPercent = (t, c, row = null) => /Percent/.test(c) || PERCENTS.has(`${t.name}.${c}`) || (t.name === 'Discounts' && c === 'Value' && /Percent/i.test(row?.DiscountType ?? '')) || (t.name === 'FreelanceTerms' && c === 'Rate' && row?.RateType === 'Percent');
+const isPercentName = (c) => /Percent$/.test(c); const unitMemo = new Map();
+const unitOf = (t, c) => {
+  const k = `${t.name}.${c}`; if (unitMemo.has(k)) return unitMemo.get(k); let l = (isPercentName(c) ? label(t, c).replace(/(?<=\w{3}) percent$/i, '') : label(t, c)).replace(/ ?\((?:in )?(?:minutes|miles|percent|%)\)$/i, ''); let unit = null; const col = t.byName.get(c);
+  if (col && /^(DECIMAL|REAL|INTEGER)/.test(col.type) && !col.references && !/^Is|Year/.test(c)) for (const [re, u, word] of UNITS) if (re.test(c)) { const cut = word ? l.replace(new RegExp(`(?:,? ?\\((?:in )?${word}\\)|,? (?:in )?${word})$`, 'i'), '') : l; if (!word || cut === l ? !(u === 'miles' && /\bmiles?\b/i.test(l)) && !(word && new RegExp(`\\b${word}\\b`, 'i').test(l)) : cut.length > 2 && !/\b(how many|max|min|most|least|over|above|left|right|top|rain|snow|ice|hail|the|of|in|per)$/i.test(cut)) { unit = u; l = cut; } else if (cut !== l && /\b(max|min|most|least|over|above|left|right|top)$/i.test(cut)) unit = null; break; }
+  const out = { unit, label: l }; unitMemo.set(k, out); return out;
+};
+export const shown = (t, c) => unitOf(t, c).label;
+/** Is this a phone-sized window? Lower blocks fold and lists start shorter there. */
+export const isPhone = () => innerWidth < 700;
+/** One line that opens to more. body is a function, so nothing inside is drawn until it is opened; it stays as you left it while Seymour is open. */
+export function Fold({ k, name, count = null, hint = null, open = false, icon = null, body }) {
+  const [on, set] = useState(app.ui.folds?.[k] ?? open);
+  return html`<section class=${`fold ${on ? 'on' : ''}`}><button type="button" class="foldb" aria-expanded=${on} onClick=${() => { app.ui.folds = { ...app.ui.folds, [k]: !on }; set(!on); }}>${icon && html`<${Icon} name=${icon} size=${19} />`}<span><b>${name}</b>${!on && hint && html`<small>${hint}</small>`}</span>${count !== null && html`<span class="count">${count}</span>`}<${Icon} name=${on ? 'chevron-up' : 'chevron-down'} size=${18} /></button>${on && html`<div class="foldin">${body()}</div>`}</section>`;
+}
 
 export const isMoney = moneyColumn;
 export const money = (n, cents = null) => { const v = Number(n); const c = cents ?? (Math.abs(v) < 1000 && !Number.isInteger(v)); return `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: c ? 2 : 0, maximumFractionDigits: c ? 2 : 0 })}`; };
@@ -58,7 +76,7 @@ export function text(t, col, row) {
   if (c.type === 'DATE') return nice(v, { short: true });
   if (c.type === 'DATETIME') return isDayOnly(t.name, col, row) ? nice(utcDay(v), { short: true }) : `${nice(v, { short: true })}, ${niceTime(v)}`;
   if (/ModuleCodes$/.test(col)) return String(v).split(/\s*,\s*/).map((x) => app.plan.mods[x]?.name ?? x).join(', ');
-  if (isMoney(t, c, row)) return abroad(t, c, row) ? `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${abroad(t, c, row)}` : money(v, !Number.isInteger(Number(v))); if (/Seconds$/.test(col) && !/ThirtySeconds$/.test(col)) { const n = Math.round(Number(v)); const p = (x) => String(x).padStart(2, '0'); return n >= 3600 ? `${Math.floor(n / 3600)}:${p(Math.floor(n / 60) % 60)}:${p(n % 60)}` : `${Math.floor(n / 60)}:${p(n % 60)}`; } if (/Bytes$/.test(col)) return v > 1e9 ? `${num((v / 1e9).toFixed(1))} GB` : v > 1e6 ? `${num((v / 1e6).toFixed(1))} MB` : `${Math.ceil(v / 1e3)} KB`; if (/Percent/.test(col)) return `${num(v)}%`;
+  if (isMoney(t, c, row)) return abroad(t, c, row) ? `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${abroad(t, c, row)}` : money(v, !Number.isInteger(Number(v))); if (/Seconds$/.test(col) && !/ThirtySeconds$/.test(col)) { const n = Math.round(Number(v)); const p = (x) => String(x).padStart(2, '0'); return n >= 3600 ? `${Math.floor(n / 3600)}:${p(Math.floor(n / 60) % 60)}:${p(n % 60)}` : `${Math.floor(n / 60)}:${p(n % 60)}`; } if (/Bytes$/.test(col)) return v > 1e9 ? `${num((v / 1e9).toFixed(1))} GB` : v > 1e6 ? `${num((v / 1e6).toFixed(1))} MB` : `${Math.ceil(v / 1e3)} KB`; if (isPercent(t, col, row)) return `${num(v)}%`; const u = unitOf(t, col).unit; if (u) return `${num(v)}${u === '°F' ? '' : ' '}${u === 'miles' && Number(v) === 1 ? 'mile' : u}`;
   if (/Minutes?$|Miles$/.test(col) && /^(DECIMAL|REAL|INTEGER)/.test(c.type)) return /Miles$/.test(col) ? `${num(v)} ${Number(v) === 1 ? 'mile' : 'miles'}` : v >= 120 && v % 60 === 0 ? `${v / 60} hours` : `${num(v)} min`;
   if (/^(DECIMAL|REAL|INTEGER)/.test(c.type)) return /^Year|Year$/.test(col) ? String(v) : num(v);
   if (/EntityType$/.test(col)) return app.store.tables.has(v) ? tableName(v) : v;

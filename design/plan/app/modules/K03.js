@@ -1,4 +1,5 @@
 // Tasks (K03): what to do and when, with projects, habits, goals, errands and a kind way to let things go.
+import { tidyModule } from './short.js';
 import { current, titleFor, sayWhen, weight, adults } from '../core/reminders.js';
 import { fitsYou } from '../core/letters.js';
 import { readCsv, plain, tally, sum } from './entertainment.js';
@@ -157,13 +158,13 @@ const tools = [
     } },
 ];
 
-export default {
+const mod = {
   code: 'K03', icon: 'list-checks', blurb: 'What to do, when it fits, and what can wait. Built for tired days too.',
   glance: [{ kind: 'tool', tool: 'now', label: 'Fits right now' }, { kind: 'next', table: 'Tasks', field: 'DueDate', label: 'Next due', where: [...LIVE, MINE] }, { kind: 'count', table: 'Tasks', label: 'Late', where: [...LIVE, MINE, ['DueDate', 'within', [-900, -1]]] }, { kind: 'count', table: 'Tasks', label: 'Waiting for others', where: [...OPEN, ['WaitingFor', 'filled']] }],
   tabs: [
     { id: 'today', name: 'Today', note: "A short list on purpose. When it is done, you are done.", blocks: [
       { name: "Today's list", table: 'DayPlanItems', view: 'list', sort: 'SortOrder', where: [['DayPlanID.PlanDate', 'within', [0, 0]]], show: ['TaskID.EstimateMinutes', 'WhyText', 'Result'], add: false, empty: 'No plan yet. "Plan a day" picks a few that fit.' },
-      { name: 'Due today or late', table: 'Tasks', view: 'list', sort: 'DueDate', where: [...LIVE, MINE, ['DueDate', 'within', [-400, 0]]], show: ['DueDate', 'ProjectID', 'EstimateMinutes'], addName: 'task' },
+      { name: 'Due today or late', table: 'Tasks', view: 'list', sort: 'DueDate', where: [...LIVE, MINE, ['DueDate', 'within', [-400, 0]]], show: ['ProjectID', 'EstimateMinutes'], addName: 'task' },
       { tool: 'done' },
       { tool: 'capture' },
       { tool: 'plan' },
@@ -175,7 +176,7 @@ export default {
       { name: 'Resting or finished', table: 'Projects', view: 'list', where: [['Status', 'in', ['On hold', 'Completed']]], show: ['Status', 'PauseReason', 'CompletedAt'], add: false },
     ] },
     { id: 'tasks', name: 'All tasks', blocks: [
-      { name: 'Open tasks', table: 'Tasks', view: 'list', sort: 'DueDate', where: [...LIVE, ['ParentTaskID', 'empty']], show: ['DueDate', 'Priority', 'AssignedToPersonID', 'ProjectID'], addName: 'task' },
+      { name: 'Open tasks', table: 'Tasks', view: 'list', sort: 'DueDate', where: [...LIVE, ['ParentTaskID', 'empty']], show: ['ProjectID', 'AssignedToPersonID', 'Priority'], addName: 'task' },
       { name: 'By how far along', table: 'Tasks', view: 'board', group: 'Status', where: [['IsSomeday', 'isnt', 1], ['ProjectID.Name', 'filled']], show: ['DueDate', 'ProjectID'], add: false },
       { name: 'Moved again and again', table: 'Tasks', view: 'list', sort: 'PostponedCount down', where: [...LIVE, ['PostponedCount', 'gte', 3]], show: ['PostponedCount', 'OriginalDueDate'], add: false, note: 'Open "Why is this stuck?" for one kind question.' },
       { name: 'On the calendar', table: 'Tasks', view: 'calendar', date: 'DueDate', where: LIVE, add: false },
@@ -256,3 +257,18 @@ export default {
     'K03-27': { s: 'works', go: 'tool:errands', try: 'Plan Saturday\'s loop: the post office that closes at noon comes first and the cold food comes last.' },
   },
 };
+
+export default tidyModule(mod, {
+  open: {
+    today: ["Today's list", 'Due today or late', 'tool:capture'],
+    projects: ['Under way'],
+    tasks: ['Open tasks'],
+    habits: ['tool:check', 'My habits and theirs'],
+    later: ['Someday', 'tool:finished'],
+  },
+  join: [
+    { key: 'template', name: 'Templates', about: 'Start from ready-made steps with dates, or keep a finished project to use again.', parts: [['template', 'Start from one'], ['keep-steps', 'Make one from a project']], label: 'Do this' },
+  ],
+  words: { break: 'overwhelmed cannot start stuck', load: 'too much overwhelmed busy', capture: 'remind me to do add task', now: 'what should i do bored', errands: 'shopping trip stops', review: 'week plan', plan: 'today day' },
+  groups: { 'Right now': 'capture now do done plan errands here', 'When it is too much': 'break stuck load someday', 'Projects': 'template life order suggested when-then', 'With other people': 'nudge hand', 'Habits and goals': 'check goal', 'Look back': 'review finished', 'Set up': 'bring' },
+});

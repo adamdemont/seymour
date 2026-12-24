@@ -1,3 +1,4 @@
+import { tidy } from './tidy.js';
 import { flyerText, eventChoices, groupsTool, helpNear, NEEDS, newsTool, placeField, readFlyer, STREET_WHEN, streetTool, townTool, tradeOptions, volunteer, whatsOn, whereGoes, whoToCall } from './community.js';
 import { bestSaleDay, blockGroup, blockTool, borrowTool, helpers, kits, lostTool, measureOptions, newHere, newNeighbor, numbersTool, openReport, riders, ridesTool, roadsTool, saleDays, saleRoute, shopOptions, shopsTool, sirenTool, slotOptions, SOUNDS, startTool, visitOptions, welcomeTool } from './community-do.js';
 import { homeField, residents } from './house.js';
@@ -7,7 +8,7 @@ const text = (key, label, o = {}) => ({ key, label, type: 'text', ...o }); const
 const LIVE = ['Status', 'in', ['Current', 'Seen']];
 const LOCALKINDS = ['Road work', 'Road closed', 'Detour', 'Boil water', 'Water shutoff', 'Power work', 'School closing', 'Meeting', 'Sale or market', 'Flyer', 'For sale', 'Help wanted', 'Planned project', 'Safety', 'News', 'Other'];
 
-export default {
+const mod = {
   code: 'I03', icon: 'store',
   blurb: 'Your town on one page: pickup days, who to call, the neighbors, and what is going on.',
   glance: [
@@ -70,7 +71,7 @@ export default {
   },
   tools: [
     { key: 'town', name: 'My town page', icon: 'store', about: 'Trash day and recycling pickup with holidays counted, what is open now, who to call, and what is still blank.', features: ['I03-01', 'I03-23'], fields: [placeField()], run: townTool },
-    { key: 'where-goes', name: 'Which bin?', icon: 'recycle', about: 'Type a thing and see its bin or drop-off, and what to do to it first.', features: ['I03-01'], fields: [text('item', 'What is it?', { default: 'paint' }), placeField({ label: 'Whose rules' })], run: whereGoes },
+    { key: 'where-goes', name: 'Which bin?', icon: 'recycle', about: 'Trash, recycling or drop-off: type a thing and see where it goes, the day it is picked up, and what to do to it first.', features: ['I03-01'], fields: [text('item', 'What is it?', { default: 'paint' }), placeField({ label: 'Whose rules' })], run: whereGoes },
     { key: 'news', name: 'News for each place', icon: 'newspaper', about: 'Papers, city, school and library posts together, for home or for Mom\'s town.', features: ['I03-02'], fields: [placeField(), text('url', 'Add a paper or a city page', { help: 'Paste its address.' })], run: newsTool },
     { key: 'groups', name: 'My groups', icon: 'users', about: 'The next meeting, dues, your role and who to call, for every club and league.', features: ['I03-03'], fields: [row('group', 'Open one', 'PeopleGroups', { optional: true, default: null, where: [['MyStatus', 'filled']] })], run: groupsTool },
     { key: 'who-to-call', name: 'Who do I call?', icon: 'phone-call', about: 'The best person for the job from your own list, who vouched for them, and who to avoid.', features: ['I03-04'], fields: [pick('type', 'What do you need?', tradeOptions, { default: 'Plumber' }), yes('now', 'It cannot wait')], run: whoToCall },
@@ -120,3 +121,4 @@ export default {
     'I03-23': { s: 'works', go: 'tool:shops', try: 'Fix the hours for Pho Fighters: Every day, 11 to 8, and save. The list now says it closes at 8.' },
   },
 };
+export default tidy(mod, { town: ['town', 'where-goes'] }, ['town', 'news', 'groups', 'whats-on', 'numbers', 'sales', 'shops', 'street', 'roads', 'help-near']);

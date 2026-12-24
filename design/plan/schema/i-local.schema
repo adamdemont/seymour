@@ -1750,17 +1750,59 @@ table PlaceFeatures | One thing a place has or lacks that matters to you: a chan
 @list Details CheckedDate
 @label EstablishmentID | Place
 @label HasIt | Has it?
+@label MeasuredInches | Measured (inches)
 @label CheckedDate | Last checked
 EstablishmentID -> Establishments!
-Feature TEXT! [Stroller friendly, Changing table, Adult changing table, High chairs, Kids menu, Playground, Fenced area, Nursing room, Dogs on leash, Dogs off leash, Dog patio, Water for dogs, Step-free entrance, Ramp, Elevator, Accessible restroom, Accessible parking, Wide aisles, Wheelchairs to borrow, Beach wheelchair, Paved path, Seats with backs, Seating along the way, Chairs without arms, Handrails, Hearing loop, Captions, Sign language, Braille or audio guide, Low noise, Low light, Sensory kit, Quiet room, Strong smells, Flashing lights, Shade, Drinking water, Restrooms, Showers, Picnic tables, Grills, Camping, Boat launch, Swimming, Splash pad, Fishing, Bike rack, Free parking, Transit nearby, Vehicle charging, Wi-Fi, Outdoor seating, Air conditioning, Power outlets, Family restroom, All-gender restroom, Restroom without buying, Lockers, Coat check, Outside food allowed, Reentry allowed, Takes reservations, Private room, Live music, Cash only, Vegetarian choices, Vegan choices, Gluten-free choices, Separate fryer, Suits a diet, Other] | One feature per entry. Suits a diet: pick which one below.
+Feature TEXT! [Stroller friendly, Changing table, Adult changing table, High chairs, Kids menu, Playground, Fenced area, Nursing room, Dogs on leash, Dogs off leash, Dog patio, Water for dogs, Step-free entrance, Ramp, Elevator, Accessible restroom, Accessible parking, Wide aisles, Wheelchairs to borrow, Beach wheelchair, Paved path, Seats with backs, Seating along the way, Chairs without arms, Handrails, Hearing loop, Captions, Sign language, Braille or audio guide, Low noise, Low light, Sensory kit, Quiet room, Strong smells, Flashing lights, Shade, Drinking water, Restrooms, Doorways, Room to turn, Roll-in shower, Shower seat, Grab bars, Bed height, Room under the bed, Beds with room beside, Light for the door and alarm, Showers, Picnic tables, Grills, Camping, Boat launch, Swimming, Splash pad, Fishing, Bike rack, Free parking, Transit nearby, Vehicle charging, Wi-Fi, Outdoor seating, Air conditioning, Power outlets, Family restroom, All-gender restroom, Restroom without buying, Lockers, Coat check, Outside food allowed, Reentry allowed, Takes reservations, Private room, Live music, Cash only, Vegetarian choices, Vegan choices, Gluten-free choices, Separate fryer, Suits a diet, Other] | One feature per entry. Suits a diet: pick which one below.
 HasIt TEXT! =Yes [Yes, Partly, No, Not sure] | Not sure is never treated as yes.
 Details TEXT | e.g. Three steps at the front, ramp on the left side.
+MeasuredInches DECIMAL(6,2) | A number you measured or they read to you, e.g. 34 for the narrowest doorway.
 SetBy TEXT! =You [You, The place, Open data]
 CheckedDate DATE | When you or they last checked.
 DietID -> Diets | For Suits a diet, e.g. low sodium. One entry for each diet.
 @label DietID | Which diet
 unique? EstablishmentID, Feature, DietID
 index Feature, HasIt
+
+table AccessChecks | One thing to ask or measure before someone counts on a place: a door's width, a shower with no lip, a light for the fire alarm. The words to say on the phone are here too.
+@home I02
+@also I01 F05 C11
+@reference
+@title Name
+@subtitle ForWhom, WhereItCounts
+@basic Name Feature ForWhom WhereItCounts QuestionText WhyText
+@list ForWhom WhereItCounts AtLeastInches
+@group More: IsMustHave AtLeastInches AtMostInches MeasureText SortOrder
+@group Where this comes from: SourceName SourceURL CheckedDate
+@label Feature | Saved on the place as
+@label ForWhom | For someone with
+@label WhereItCounts | Where it counts
+@label QuestionText | What to ask
+@label WhyText | Why it matters
+@label IsMustHave | Can stop the visit
+@label AtLeastInches | At least (inches)
+@label AtMostInches | At most (inches)
+@label MeasureText | How to measure it
+@label SortOrder | Order
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+Name TEXT!
+Feature TEXT! | The same word the place's own list uses, e.g. Step-free entrance.
+@many ForWhom | A wheelchair, A walker or cane, Hearing loss, Low vision
+ForWhom TEXT! | One or more of the choices.
+WhereItCounts TEXT! =Anywhere [Anywhere, Room for the night]
+QuestionText TEXT! | One plain question for the phone.
+WhyText TEXT
+IsMustHave BOOLEAN! =1
+AtLeastInches DECIMAL(6,2)
+AtMostInches DECIMAL(6,2)
+MeasureText TEXT
+SortOrder INTEGER
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE
+unique Name
 
 table AccessNeedFeatures | What a place must have for one person's need, picked once, so every place can say it works, works partly, or ask first.
 @home F05

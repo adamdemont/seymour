@@ -1,14 +1,15 @@
+import { tidyModule } from './short.js';
 import { ALERTS, BREACHES, FIXED, GRANTS, HOLDERS, INCIDENTS, JOBS, MATCHES, NEEDFIX, PEOPLE, PLACES, PRACTICE, SITUATIONS, WHAT, access, aliases, border, breach, brokers, byKey, checkup, clicked, close, current, family, freeze, hacked, importList, leaked, link, monthly, number, privacy, recovery, scam, seymour, twoStep, unlocks, unsafe, urgent, weakest } from './security.js';
 
 const LIVE = ['Status', 'notin', ['Closed', 'Service shut down']];
 const account = (k, o = {}) => ({ key: 'acc', label: 'Account', type: 'row', table: 'OnlineAccounts', where: [LIVE], sort: 'Name', ...(k ? { default: byKey('OnlineAccounts', k) } : { optional: true }), ...o });
 const pick = (key, label, f, o = {}) => ({ key, label, type: 'select', options: ({ store }) => f(store), ...o });
 
-export default {
+const mod = {
   code: 'L04', icon: 'shield-check',
   blurb: 'Stop scams, close open doors and get back in when something goes wrong. No passwords are ever kept here.',
   glance: [
-    { label: 'This month', kind: 'tool', tool: 'monthly' },
+    { label: 'Locks to turn on', kind: 'count', table: 'IdentityLocks', where: [['Status', 'is', 'To do']] },
     { label: 'Safety checkup', kind: 'tool', tool: 'checkup' },
     { label: 'Update now', kind: 'tool', tool: 'urgent' },
     { label: 'Biggest key', kind: 'tool', tool: 'unlocks' },
@@ -133,3 +134,19 @@ export default {
     'L04-27': { s: 'works', go: 'tool:monthly', try: 'The first jobs come from your own records. Pick one, save, and a new one moves up.' },
   },
 };
+
+export default tidyModule(mod, {
+  open: {
+    help: ['tool:scam'],
+    checkup: ['tool:checkup', 'tool:urgent'],
+    accounts: ['tool:weakest', 'Every account'],
+    locks: ['tool:freeze', 'tool:number'],
+    privacy: ['tool:access', 'tool:brokers'],
+    family: ['tool:family', 'tool:unsafe'],
+  },
+  join: [
+    { key: 'checkup', name: 'Safety checkup', about: 'Ten steps, biggest payoff first, or five one-minute jobs for this month.', parts: [['checkup', 'The ten steps'], ['monthly', 'This month']], label: 'Do' },
+  ],
+  words: { scam: 'scam text texted toll package message phone call suspicious spam', clicked: 'clicked bad link gave code', hacked: 'account hacked locked out facebook email', link: 'link safe website real', freeze: 'identity theft stolen credit freeze', leaked: 'password hacked', breach: 'data breach letter notice', number: 'sim swap phone number', unsafe: 'abuse tracking spying partner', recovery: 'locked out lost code', family: 'grandparent elderly parents safe' },
+  groups: { 'Something happened': 'clicked scam link hacked breach unsafe', 'Get safer': 'checkup urgent two-step leaked', 'Lock it': 'freeze number recovery', 'Your accounts': 'weakest unlocks access close import', 'Privacy': 'privacy brokers aliases border seymour', 'Your family': 'family current' },
+});

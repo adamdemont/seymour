@@ -1,3 +1,4 @@
+import { tidyModule } from './short.js';
 import { today } from '../core/dates.js';
 import { byKey } from './tech.js';
 import { dark, EASIER, FIXES, HOWTO, PLUGS, RELATIVES, backups, batteries, bench, build, cable, easier, familyHelp, first, fit, fix, guideSearch, health, howTo, letGo, loaned, lost, manual, newDevice, parts, power, repairGuide, repairOr, safetyNet, server, sheet, vintage } from './hardware.js';
@@ -7,7 +8,7 @@ const dev = (k, o = {}) => ({ key: 'item', label: 'Device', type: 'row', table: 
 const KIND = 'HardwareCategoryID.KindGroup'; const personal = { where: [HAVE, [KIND, 'in', ['Computer', 'Phone or tablet']]] };
 const kinds = (table, col, only) => ({ store }) => store.t(table).byName.get(col).options.filter((x) => !only || only.includes(x));
 
-export default {
+const mod = {
   code: 'L01', icon: 'monitor-smartphone',
   blurb: 'Every device in the house: what is wrong, what is backed up, what fits it, and how to let it go safely.',
   glance: [
@@ -147,3 +148,19 @@ export default {
     'L01-27': { s: 'partly', go: 'tool:guide-search', try: 'Search for "panel" or "toner". Your own marks come first, then your notes and reset steps.', gap: 'It searches names, notes, marks and any saved text. Reading the words in a scanned PDF comes later.' },
   },
 };
+
+export default tidyModule(mod, {
+  open: {
+    devices: ['tool:first', 'Every device'],
+    fix: ['tool:fix', 'tool:how-to'],
+    backups: ['tool:backups', 'tool:health'],
+    parts: ['tool:batteries', 'tool:parts'],
+    'coming-going': ['tool:new-device', 'tool:let-go'],
+    server: ['tool:server', 'tool:dark'],
+  },
+  join: [
+    { key: 'manual', name: 'Manuals', about: 'The guide for one device and its reset steps, or a search through every guide you keep.', parts: [['manual', 'For one device'], ['guide-search', 'Search them all']], label: 'Look' },
+  ],
+  words: { fix: 'printer computer laptop frozen slow broken will not turn on', lost: 'phone stolen missing', backups: 'back up photos copy', batteries: 'dead battery smoke alarm', cables: 'charger cord usb', 'family-help': 'mom dad grandma computer help', easier: 'text bigger large print hearing vision', 'let-go': 'sell recycle old phone', dark: 'power outage blackout' },
+  groups: { 'Something is wrong': 'fix lost first repair-or repair-guide', 'How do I?': 'how-to easier manual family-help', 'Keep it safe': 'backups protection health bench', 'Parts and power': 'batteries parts cables fit power dark', 'Coming and going': 'new-device let-go loaned device', 'For the enthusiast': 'server build vintage' },
+});

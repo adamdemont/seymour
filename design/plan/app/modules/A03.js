@@ -1,3 +1,4 @@
+import { tidyModule } from './short.js';
 import { addTo, daysBetween, nice, toDay } from '../core/dates.js';
 import { asPages, fileButton } from './paper.js';
 import { letterFor } from '../core/letters.js';
@@ -265,4 +266,13 @@ const mod = {
   },
 };
 
-export default asPages(mod, { draft: 'Message', reference: 'Reference request' });
+export default tidyModule(asPages(mod, { draft: 'Message', reference: 'Reference request' }), {
+  open: {
+    people: ['tool:reach', 'Your work contacts'],
+    talks: ['What you talked about', 'tool:log'],
+    mentors: ['Mentors and mentees', 'tool:mentor'],
+    profiles: ['Cards to share', 'Associations and unions'],
+  },
+  words: { reach: 'network stay in touch coworkers', thanks: 'thank you note work', scan: 'business card' },
+  groups: { 'Who to write to': 'reach who thanks give news', 'Write it': 'draft intro reference', 'After you talk': 'log event scan mentor recruiter', 'Keep it in order': 'circles map profiles card members events chat linkedin' },
+});

@@ -1,4 +1,5 @@
 // Dietary: the week's meals, the recipe box, the pantry, the shopping list, the food log and who can eat what.
+import { CARBS } from './carbs.js';
 import { startWith } from './start.js';
 import { BODY } from './food-body.js';
 import { KITCHEN } from './food-kitchen.js';
@@ -96,7 +97,7 @@ export default startWith({
       { label: 'It bothered me', icon: 'thumbs-down', if: [['Verdict', 'is', 'Not yet'], ['Phase', 'is', 'Bring back']], do: [{ change: 'row', set: { Verdict: 'Reaction', EndDate: '{today}' } }] },
     ],
   },
-  tools: [...KITCHEN, ...BODY],
+  tools: [CARBS, ...KITCHEN, ...BODY],
   features: {
     'F02-01': { s: 'works', go: 'tool:check-a-dish', try: 'The monster cupcakes come up first. Newt gets "Check first" because of the candy eyes. Switch the recipe to Peanut butter cookies, the originals, and it turns to No for Newt.' },
     'F02-02': { s: 'net', go: 'tool:barcode', try: 'The sample number finds black beans and checks them for all five people. Press the button to put a can in the pantry.', gap: 'No camera here, and only barcodes already saved are found. The real app looks up new ones in Open Food Facts.' },
@@ -116,7 +117,7 @@ export default startWith({
     'F02-16': { s: 'works', go: 'tool:lunch-ideas', try: 'Newt gets five lunches with no peanuts, and broccoli or black beans as the tiny try. Pick Elliott and see his instead.' },
     'F02-17': { s: 'works', go: 'tool:pregnancy-and-baby', try: 'Type grapes for a baby under 1, then coffee for Pregnancy. In the table, see that Newt had a rash with egg in 2017 and with peanut in 2018, and which allergens were never logged.' },
     'F02-18': { s: 'net', go: 'tool:in-season', try: 'Pick July and see blueberries, then October and see butternut squash with the soup beside it. The farmers market shows its hours.', gap: 'The calendar is a general one for the Midwest and Northeast. Live market listings come from the USDA in the real app.' },
-    'F02-19': { s: 'works', go: 'tool:goals', try: 'See Rowan\'s fiber, protein and caffeine against each goal. Pick Agatha and see sodium against the 1,500 mg her doctor set. Choose Calcium under Start watching and she gets 1,200 mg, the number for her age.' },
+    'F02-19': { s: 'works', go: 'tool:goals', try: 'See Rowan\'s fiber, protein and caffeine against each goal. Pick Agatha and see sodium against the 1,500 mg her doctor set. Choose Calcium under Start watching and she gets 1,200 mg, the number for her age. Then open Carbs and blood sugar: her meals over 60 grams of carbs went up far more than the rest.' },
     'F02-20': { s: 'works', go: 'tool:scale-and-swap', try: 'The cookies for 36 show 1 1/2 cups of sunflower seed butter and 384 grams. Flax and applesauce are offered for the egg.' },
     'F02-21': { s: 'works', go: 'tool:symptom-detective', try: 'Stomach ache after dinner points to pizza, with the count on ordinary evenings beside it. Switch to Migraine and it says it is too early to say.' },
     'F02-22': { s: 'works', go: 'tool:cheapest-store', try: 'See this week\'s list at Soylent Market and Big Trouble Warehouse Club, with the price for a pound. Then open Is that a good price and try eggs at $3.' },

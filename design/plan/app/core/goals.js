@@ -27,7 +27,7 @@ const G = [
   [/\b(leak\w*|burst pipe|smell gas|gas smell|no heat|furnace|toilet (is|won't|over)|clogged|fuga)\b/, [['t-G01--trouble', 'Something is wrong right now', 'What to shut off, then who to call.'], ['t-G01--repair', 'Ask the landlord for a repair', '']]],
   [/\b(rent (went up|increase|is going up)|raised (my|our|the) rent)\b/, [['t-E05--tenant', 'Renter and landlord rights', 'How much notice you are owed.'], ['t-G04--afford', 'What can I afford?', '']]],
   [/\b(need|find|get|hire) (a |an )?(lawyer|attorney)\b|\bnecesito (un )?abogado\b/, [['t-H02--find-help', 'Free and low-cost help', 'Legal aid near you.'], ['t-H02--lawyer', 'Check a lawyer', '']]],
-  [/\b(ask for|got|get|want) a raise\b/, [['t-A01--raise-case', 'Ask for a raise', 'Your wins and the numbers on one page.'], ['t-A01--raises', 'Raises against prices', '']]],
+  [/\b(ask for|got|get|want) a raise\b/, [['t-A01--raise-case', 'Ask for a raise', 'Your wins and the numbers on one page.'], ['t-A01--pay-fair', 'Is my pay fair?', 'Next to others nearby, and next to prices.']]],
   [/\bcall(ing)? (in|out) sick\b|\bsick days?\b/, [['t-A01--time-off', 'Time off planner', 'Sick days left, at each job.']]],
   [/\b(is|am|are|feel\w*|got) (very |really |so )?sick\b|\bfever\b|\bfiebre\b/, [['t-F05--log-symptom', 'Log a symptom', 'Write down when it began and how bad, for the doctor.'], ['x-emergency', 'Emergency page', 'If it is hard to breathe or wake up, call 911 first.']]],
   [/\bcut my (hours|pay)\b/, [['t-A01--rights', 'Work rights quick guide', ''], ['t-A01--hours', 'Hours and overtime check', ''], ['m-E06', 'Benefits', 'Less pay can mean more help.']]],
@@ -56,6 +56,7 @@ const G = [
   [/\b(seizures?|stroke|chest pain|can.?t breathe|convulsi\w*)\b/, [['x-emergency', 'Emergency page', 'Call 911 first. Then this page has what the crew will ask.'], ['m-F05', 'Medical', '']]],
   [/\b(can.?t sleep|insomnia|awake|no puedo dormir)\b/, [['t-F07--bedtime', "Tonight's bedtime", ''], ['t-F07--sleep-window', 'Sleep window for insomnia', '']]],
   [/\b(stress\w*|anxious|anxiety|panic|depress\w*|overwhelm\w*|sad|ansiedad|triste)\b/, [['m-F06--help', 'Help now', 'Breathing, people to call and 988. No password.'], ['t-F06--what-helps', 'What sets me off, what helps', '']]],
+  [/\b(invite|party|have (people|friends|company) over|guests?)\b/, [['m-I02', 'Leisure', 'Invitations, who is coming and what to bring.'], ['t-F02--the-week', 'The week in dinners', 'From what is in the house and who eats what.']]],
   [/\b(what.?s for dinner|what (should|can) (i|we) (cook|eat|make)|dinner|cena|cenar)\b/, [['t-F02--the-week', 'The week in dinners', 'From what is in the house and who eats what.'], ['m-F02', 'Dietary', '']]],
   [/\b(bored|nothing to do|what should (i|we) (watch|play|do)|aburrid\w*)\b/, [['t-C04--tonight', 'What can I watch tonight?', ''], ['t-C01--tonight', 'What should we play tonight?', ''], ['t-I02--cheap', 'Free and cheap this week', '']]],
   [/\b(what (should|do) i do (now|next|first)|where do i start|too much to do|por d[oó]nde empiezo)\b/, [['t-X--next', 'What should I do next?', 'One thing that fits the time and energy you have.'], ['x-reminders', 'Reminders', '']]],
@@ -63,6 +64,9 @@ const G = [
   [/\b(cancel|unsubscribe|cancelar)\b.*\b(subscription|membership|service|gym|suscripci[oó]n)?\b/, [['t-D02--cancel', 'How to cancel', 'The steps, the words and the date it must be done by.'], ['x-letters-x-tpl-cancel', 'Cancel a contract or service', 'A letter that fills itself in.']]],
   [/\b(due|overdue|past due|deadlines?|to-?do list|vence|pendiente)\b/, [['x-reminders', 'Reminders', 'Everything due, by day, and what is late.']]],
   [/\bpay\b.*\bbill\b|\bbills?\b.*\bpay\b|\bpagar\b/, [['t-D02--pay-bill', 'Mark a bill paid', 'Pick the bill. Its next date moves by itself.'], ['m-D02--bills', 'Bills', 'What is coming, and from which account.']]],
+  [/\b(wi-?fi|internet)\b.*\b(slow|down|out|not working|broken)\b|\b(slow|no) (wi-?fi|internet)\b/, [['m-L03', 'Networks', 'Speed, dead spots and what to try first.']]],
+  [/\bon (my|our) wi-?fi\b/, [['t-L03--who', 'Who is on my Wi-Fi?', 'Every device, and the ones you do not know.']]],
+  [/\b(called|texted|emailed)\b.*\b(bank|irs|social security|police|microsoft|prize)\b/, [['t-L04--scam', 'Is this a scam?', 'Check before you call back or pay.']]],
   [/\b(vote|voting|election|votar|elecci[oó]n\w*)\b/, [['t-E02--sites', 'Where and when to vote', ''], ['t-E02--voter-id', 'What ID do I need?', '']]],
   [/\b(export|download) (my )?(data|everything|library)|\bback ?up\b|\bcopia de seguridad\b|\bdelete (my )?(data|everything|library)|\bstart (over|empty)|empty library|empezar de cero/, [['x-backup', 'Backup and devices', 'Save an encrypted copy, or start empty.'], ['x-trash', 'Trash', 'Things you deleted.']]],
   [/\bdelete (my |an )?account|close (my |an )?account/, [['t-L04--close', 'Close an old account', ''], ['x-backup', 'Backup and devices', 'Seymour has no account to delete: your library is only on your devices.']]],
@@ -73,4 +77,13 @@ const ES = { abogado: 'lawyer', agua: 'water', alergia: 'allergy', alergias: 'al
 export function inEnglish(q) { let n = 0; const out = q.toLowerCase().split(/\s+/).map((w) => { const k = w.replace(/[¿?¡!.,]/g, ''); if (Object.hasOwn(ES, k)) { n++; return ES[k]; } return /^(mi|mis|el|la|los|las|de|del|un|una|cuando|cuándo|es|para|con|y)$/.test(k) ? '' : k; }).filter(Boolean).join(' '); return n ? out : null; }
 /** Places that fit what the words describe: [{ to, name, why }], best first, at most three. */
 export function goalsFor(q, most = 3) { const w = q.toLowerCase().replace(/[’`]/g, "'").normalize('NFD').replace(/\p{M}/gu, ''); if (w.trim().length < 3) return []; const out = []; for (const [re, l] of G) if (re.test(w)) { for (const [to, name, why] of l) if (!out.some((x) => x.to === to)) out.push({ to, name, why }); break; } return out.slice(0, most); }
+/** Tools by the everyday words each one carries: the more words of the question fit, the higher. mods: { code: module }. */
+const SMALL = new Set('my the and for his her our your last night today went with ate has can cant cannot what how who does get got new some any need want have did does many cost find about over near good best due week much spend spent someone something this that from are was were should'.split(' '));
+const CUT = new WeakMap();
+export function toolsFor(q, mods, most = 3) {
+  const w = [...new Set(q.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/wi-fi/g, 'wifi').replace(/['’]/g, '').split(/[^a-z0-9]+/).filter((x) => x.length > 2 && !SMALL.has(x)))]; if (!w.length) return [];
+  const stem = (x) => (x.length > 4 ? x.replace(/ies$/, 'y').replace(/(?<=[^s])s$|ing$/, '').replace(/(?<=(?:s|x|ch|sh))e$/, '') : x.replace(/(?<=\w{3})s$/, '')); const has = (l, x) => { const a = stem(x); return l.some((y) => y === x || stem(y) === a || (x.length > 4 && y.startsWith(x))); }; const cut = (x) => x.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/wi-fi/g, 'wifi').replace(/['’]/g, '').split(/[^a-z0-9]+/);
+  const out = []; for (const [code, m] of mods) for (const t of m.tools ?? []) { let got = CUT.get(t); if (!got) CUT.set(t, got = [cut(`${t.words ?? ''} ${t.name}`), cut(t.about ?? '')]); const [own, about] = got; let n = 0; let hit = 0; for (const x of w) { if (has(own, x)) { n += 2; hit++; } else if (has(about, x)) { n += 1; hit++; } } if (n > 1 && hit * 2 >= w.length) out.push({ n: n + hit / 10, whole: hit === w.length, to: `t-${code}--${t.key}`, name: t.name, why: t.about, code }); }
+  return out.sort((a, b) => b.n - a.n).slice(0, most);
+}
 export const GOALS = G;

@@ -1,4 +1,5 @@
 // Knowledge: look anything up, saved cards, questions, words, library cards, how-to pages, sources, claims, data and timelines.
+import { tidyModule } from './short.js';
 import { addTo, asDay, clock, daysBetween, nice, toDay } from '../core/dates.js';
 import { asPages } from './paper.js';
 import { html } from '../vendor/preact.js';
@@ -481,4 +482,16 @@ const mod = {
   },
 };
 
-export default asPages(mod, { 'works-cited': 'Works cited', timeline: 'Timeline', 'fact-check': 'Fact check' });
+export default tidyModule(asPages(mod, { 'works-cited': 'Works cited', timeline: 'Timeline', 'fact-check': 'Fact check' }), {
+  open: {
+    cards: ['Saved cards', 'Words you saved'],
+    questions: ['tool:answer', 'Things you wonder about'],
+    'how-to': ['tool:how-to', 'Your how-to pages'],
+    sources: ['Papers', 'Claims you are checking'],
+  },
+  join: [
+    { key: 'cite', name: 'Cite a source', about: 'One source, or the finished list for a paper. Seven styles, and what is still missing.', parts: [['cite', 'One source'], ['works-cited', 'The whole list']], label: 'Cite' },
+  ],
+  words: { 'look-up': 'convert ounces cups define dictionary calculator', cite: 'citation bibliography mla apa website', 'fact-check': 'true false hoax rumor', 'free-copy': 'free book ebook library', 'card-finder': 'museum pass library card', 'how-to': 'fix repair broken' },
+  groups: { 'Look it up': 'look-up name-card how-to ask-who answer', 'Is it true?': 'fact-check source-check compare', 'For a paper': 'papers cite data timeline', 'Learn a little': 'daily weekly-quiz save-word levels', 'Get it free': 'free-copy card-finder', 'Keep it': 'subject shelf' },
+});

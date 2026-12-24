@@ -1,3 +1,4 @@
+import { tidyModule } from './short.js';
 import { byKey } from './tech.js';
 import { KIDS } from './software.js';
 import { CARRIERS, FAILS, HOW, ONMAP, addresses, credit, deadSpots, enough, guestCard, kids, kit, mainRooms, map, mobile, moving, network, outage, publicWifi, records, remote, routerCare, signal, slow, smart, speed, travel, who, wired, wrong, TROUBLE } from './networks.js';
@@ -8,7 +9,7 @@ const line = (o = {}) => ({ key: 'line', label: 'Phone line', type: 'row', table
 const how = { key: 'how', label: 'Connected by', type: 'select', options: HOW }; const change = { key: 'change', label: 'What you changed first', type: 'text', help: 'Such as "moved the router". Then you can see if it helped.' };
 const IN_USE = ['Status', 'notin', ['Gone', 'Stolen', 'Lost']];
 
-export default {
+const mod = {
   code: 'L03', icon: 'network',
   blurb: 'Say what is wrong with the internet, Wi-Fi or phone, and get the steps. The rest is here when you want it.',
   glance: [
@@ -131,3 +132,17 @@ export default {
     'L03-24': { s: 'works', go: 'tool:kit', try: 'The modem is rented for $14 a month. Change the price of your own and see the month it pays off.' },
   },
 };
+
+export default tidyModule(mod, {
+  open: {
+    networks: ['tool:guest-card', 'tool:router-care'],
+    phones: ['tool:mobile', 'Phone lines'],
+    kids: ['tool:kids', 'Rules that are set'],
+    advanced: ['tool:map'],
+  },
+  join: [
+    { key: 'speed', name: 'Is it fast enough?', about: 'Every speed test beside the plan you pay for, and what your house needs at once.', parts: [['speed', 'What we really get'], ['enough', 'What we need']], label: 'Show' },
+  ],
+  words: { wrong: 'internet wifi not working no signal', slow: 'wifi slow buffering', outage: 'internet down out', 'guest-card': 'wifi password guest visitors', who: 'stranger neighbor using wifi', mobile: 'cheaper phone plan data', 'dead-spots': 'weak wifi upstairs', kids: 'screen time parental controls bedtime', travel: 'roaming abroad phone' },
+  groups: { 'Something is wrong': 'wrong slow outage dead-spots speed credit', 'Your Wi-Fi': 'guest-card who router-care kit network', 'Phones and trips': 'mobile signal travel moving public', 'Kids': 'kids', 'For the network person': 'map wired smart addresses records remote' },
+});

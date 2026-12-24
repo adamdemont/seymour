@@ -1,3 +1,4 @@
+import { tidyModule } from './short.js';
 import { usd, r1, pl, and, cap, sum, by, tally, name, plain, addTo, asDay, daysBetween, nice, sh, low, lines, json, uniq, meId, full, short, byKey, size, wordsOf, tidy, quiet, cut, age, covered } from './own.js';
 import { fitsYou, packetParts, packetNeeds, startTables, bestRow, coverPage } from '../core/letters.js';
 
@@ -44,10 +45,10 @@ function keepFor(s, a, t) {
 const HIDE = [['Social Security numbers', /\b\d{3}-\d{2}-\d{4}\b/g], ['Card and account numbers', /\b(?:\d[ -]?){11,18}\d\b|(?<=(?:account|acct|member|policy|routing|license)[^\d\n]{0,14})[A-Z]{0,3}\d{6,}\b/gi], ['Phone numbers', /\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b/g], ['Email addresses', /[\w.+-]+@[\w-]+\.[\w.]+/g], ['Birth dates', /(?<=(?:born|birth(?: ?date)?|dob)[^\d\n]{0,10})\d{1,2}\/\d{1,2}\/\d{2,4}/gi], ['Street addresses', /\b\d{1,5} [A-Z][a-z]+(?: [A-Z][a-z]+)? (?:Street|St|Avenue|Ave|Road|Rd|Lane|Ln|Drive|Dr|Court|Ct)\b/g]];
 const DEMO = 'Rental application copy\nName: Rowan Castle\nBorn: 09/12/1984\n22 Maple Street, Willoughby\nPhone 440-555-0100\nChecking account 000123456789\nPay every two weeks, $1,942.00';
 
-export default {
+const mod = {
   code: 'K06', icon: 'folder-open', blurb: 'Your papers, IDs and photos of things: found fast, filed with one press, and shredded when it is time.',
   glance: [
-    { label: 'Next to end', kind: 'next', table: 'PersonDocuments', field: 'ExpirationDate', where: [['Status', 'notin', ['Replaced']]] },
+    { label: 'Next ID to end', kind: 'next', table: 'PersonDocuments', field: 'ExpirationDate', where: [['Status', 'notin', ['Replaced']]] },
     { label: 'Waiting to be filed', kind: 'count', table: 'Attachments', where: [['FiledStatus', 'isnt', 'Filed']] },
     { label: 'Safe to shred', kind: 'tool', tool: 'shred' },
     { label: 'Papers you may be missing', kind: 'tool', tool: 'missing' },
@@ -199,3 +200,18 @@ export default {
 };
 /** One letter different at most: enough for a word a scanner misread. */
 function off(a, b) { if (a.length === b.length) { let n = 0; for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) n += 1; return n; } const [x, y] = a.length < b.length ? [a, b] : [b, a]; let i = 0; let j = 0; let n = 0; while (i < x.length && j < y.length) { if (x[i] === y[j]) { i += 1; j += 1; } else { n += 1; j += 1; } } return n + y.length - j; }
+
+export default tidyModule(mod, {
+  open: {
+    files: ['tool:find', 'Folders'],
+    ids: ['tool:expiring', 'IDs, licenses and records'],
+    inbox: ['Waiting', 'tool:pile'],
+    paper: ['tool:shred', 'Drawers'],
+    send: ['tool:packet', 'Forms'],
+  },
+  join: [
+    { key: 'same', name: 'Repeats and versions', about: 'Files that are the same inside, and the newest of several versions.', parts: [['same', 'Repeats and big files'], ['versions', 'Versions of one file']], label: 'Look at' },
+  ],
+  words: { find: 'document paper lost scan search', ids: 'passport license birth certificate where is', expiring: 'renew runs out expire', missing: 'birth certificate social security card replace', shred: 'throw away old papers keep taxes', packet: 'apartment rental application documents', 'black-out': 'redact', emergency: 'fire flood evacuate go bag papers' },
+  groups: { 'Find it': 'find given used-in things', 'IDs and end dates': 'expiring ids missing proof', 'File it': 'file-it pile', 'Send it safely': 'packet black-out fill', 'Less paper': 'shred drawers same', 'Be ready': 'emergency take-all' },
+});

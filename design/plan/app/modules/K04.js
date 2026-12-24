@@ -1,3 +1,4 @@
+import { tidyModule } from './short.js';
 import { finishedIn } from './tasks.js';
 import { r1, pl, and, cap, sum, by, tally, name, plain, addTo, asDay, daysBetween, nice, today, sh, wd, cut, low, lines, json, uniq, meId, mine, full, short, byKey, wordsOf, tidy, covered, quiet, markFor, findPerson } from './own.js';
 
@@ -104,7 +105,7 @@ function nextQuestions(s, st) {
 
 const hiddenNote = (s) => { const n = s.where('Journals', (j) => j.IsLocked).length; return n ? `${pl(n, 'locked journal')} left out` : null; };
 
-export default {
+const mod = {
   code: 'K04', icon: 'notebook-pen', blurb: 'Your days in your own words, kept private: entries, notes, memories, letters to later and the story of your life.',
   glance: [
     { label: 'Entries this year', kind: 'tool', tool: 'habit', note: 'locked journals not counted' },
@@ -368,3 +369,20 @@ export default {
 function near(s, d, list = null) { const all = list ?? memories(s).filter((m) => m.date.slice(0, 4) < d.slice(0, 4)); const y = d.slice(0, 4); return all.filter((m) => { const md = m.date.slice(5) === '02-29' ? '02-28' : m.date.slice(5); const n = Math.abs(daysBetween(`${y}-${md}`, d)); return Math.min(n, 365 - n) <= 3; }); }
 function shots(s, tr) { const a = tr.StartDate?.length === 10 ? tr.StartDate : null; const b = tr.EndDate?.length === 10 ? tr.EndDate : a; return s.where('Attachments', (x) => x.DocumentType === 'Photo' && !x.IsSensitive && ((x.EntityType === 'Trips' && x.EntityKey === tr.Key) || (a && !x.EntityKey && asDay(x.TakenAt) >= a && asDay(x.TakenAt) <= b))).sort(by((x) => x.TakenAt ?? 0)); }
 function sleepHours(x) { return x.HoursSlept ?? (x.SleepStart && x.SleepEnd ? (x.SleepEnd - x.SleepStart) / 36e5 : 0); }
+
+export default tidyModule(mod, {
+  open: {
+    today: ['tool:write', 'Latest entries'],
+    entries: ['tool:find', 'Every entry'],
+    notes: ['Pinned', 'tool:note', 'Everything else'],
+    story: ['tool:story', 'Chapters'],
+    later: ['tool:answer', 'Letters'],
+    journals: ['Your journals', 'tool:prompt'],
+  },
+  join: [
+    { key: 'lock', name: 'Cover private words', about: 'Lock or hide a whole journal, or cover one part of one entry.', parts: [['lock', 'A whole journal'], ['hide-words', 'Part of an entry']], label: 'Cover' },
+    { key: 'bring-in', name: 'Move my journal', about: 'Bring in entries from another journal, or take yours with you.', parts: [['bring-in', 'Bring one in'], ['take-out', 'Take mine out']], label: 'Do this' },
+  ],
+  words: { write: 'diary journal today feelings', decided: 'decision choice', story: 'memoir life story parent grandparent', seal: 'letter future self', 'bring-in': 'day one import export journal' },
+  groups: { 'Write': 'write start-me prompt note paper', 'Look back': 'find on-this-day five-years habit trends best-of where-was-i', 'Life story': 'story book photos', 'To your later self': 'ask answer seal', 'Decisions': 'decided look-back', 'Private, and yours to take': 'lock bring-in' },
+});

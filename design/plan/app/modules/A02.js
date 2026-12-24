@@ -1,3 +1,4 @@
+import { tidyModule } from './short.js';
 import { addTo, asDay, daysBetween, nice, toDay } from '../core/dates.js';
 import { asPages } from './paper.js';
 import { placeName } from '../core/places.js';
@@ -216,4 +217,13 @@ const mod = {
   },
 };
 
-export default asPages(mod, { resume: 'Resume', 'first-resume': 'Resume', federal: 'Federal resume', references: 'References', portfolio: 'Portfolio', cite: 'Awards and citations', year: 'Career in review' });
+export default tidyModule(asPages(mod, { resume: 'Resume', 'first-resume': 'Resume', federal: 'Federal resume', references: 'References', portfolio: 'Portfolio', cite: 'Awards and citations', year: 'Career in review' }), {
+  open: {
+    work: ['Jobs'],
+    resumes: ['tool:resume'],
+    wins: ['Finish these', 'Ready to use'],
+    skills: ['Your skills', 'Licenses and certificates'],
+  },
+  words: { resume: 'resume cv write make', 'first-resume': 'resume teen teenager no experience', check: 'resume review scan', federal: 'resume government usajobs', 'ten-years': 'background check work history', references: 'reference list' },
+  groups: { 'Write a résumé': 'resume first-resume federal check truth', 'Fill in a form': 'copy ten-years references', 'Prove it': 'done stories skills gaps portfolio cite', 'Look back': 'year pay-history employer', 'Set up': 'import renew' },
+});

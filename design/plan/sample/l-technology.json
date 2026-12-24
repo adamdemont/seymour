@@ -11316,7 +11316,10 @@
    "AskText": "Did they say not to tell family or the bank?",
    "LookFor": "do not tell\ndon't tell\nkeep this between\nsecret",
    "WhyText": "They know family would stop it.",
-   "SortOrder": 7
+   "SortOrder": 7,
+   "SourceName": "FTC, Scammers use fake emergencies",
+   "SourceURL": "https://consumer.ftc.gov/articles/scammers-use-fake-emergencies-steal-your-money",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-number",
@@ -11327,7 +11330,10 @@
    "AskText": "Did they ask for a password, a code you were sent, a PIN or a full number?",
    "LookFor": "verify your\none-time code\npassword\npin\nsocial security number",
    "WhyText": "Nobody real needs a code that was sent to you.",
-   "SortOrder": 8
+   "SortOrder": 8,
+   "SourceName": "FTC, Spam text messages",
+   "SourceURL": "https://consumer.ftc.gov/articles/how-recognize-and-report-spam-text-messages",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-package",
@@ -11509,7 +11515,10 @@
    "AskText": "Is there a fee, tax or shipping to get it?",
    "LookFor": "processing fee\nsmall fee\nrelease your\nclaim your prize",
    "WhyText": "A real prize is free.",
-   "WhatToDo": "Don't pay. Look for official rules."
+   "WhatToDo": "Don't pay. Look for official rules.",
+   "SourceName": "FTC, How to avoid a scam",
+   "SourceURL": "https://consumer.ftc.gov/articles/how-avoid-scam",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-never",
@@ -11539,7 +11548,10 @@
    "AskText": "Is someone in the family hurt or in jail and begging you not to tell?",
    "LookFor": "bail\nin jail\naccident\ndon't tell mom",
    "WhyText": "A voice can be copied from a video.",
-   "WhatToDo": "Ask for the family code word. Then call them back on the number you have."
+   "WhatToDo": "Ask for the family code word. Then call them back on the number you have.",
+   "SourceName": "FTC, Scammers use fake emergencies",
+   "SourceURL": "https://consumer.ftc.gov/articles/scammers-use-fake-emergencies-steal-your-money",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-love",

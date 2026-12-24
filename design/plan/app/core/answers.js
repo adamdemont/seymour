@@ -10,7 +10,7 @@ const has = (r, re) => re.test(r);
 const dollars = (n) => `$${Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 /** The words a name goes by, longest first, so "K-9" and "Ecto" both work. */
 const called = (r) => [r.Nickname, r.KnownBy, r.FirstName, r.Name].filter((x) => x && x.length > 1);
-const within = (q, name) => new RegExp(`(^|[^\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}('s|s')?($|[^\\p{L}\\p{N}])`, 'iu').test(q);
+const within = (q, name) => q.toLowerCase().includes(name.toLowerCase()) && new RegExp(`(^|[^\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}('s|s')?($|[^\\p{L}\\p{N}])`, 'iu').test(q);
 
 export function answers(store, q, { person = null, code = () => null, skip = new Set() } = {}) {
   const out = []; const now = today(); const w = q.toLowerCase(); if (w.trim().length < 3) return out; const { noSearch } = store.marks();
@@ -49,8 +49,14 @@ function apart(a, b, most) {
   return p[b.length];
 }
 let words = null;
+const addWords = (m, r) => { for (const k of new Set((r.Title ?? '').toLowerCase().split(/[^\p{L}]+/u))) if (k.length > 3) m.set(k, (m.get(k) ?? 0) + 1); };
+/** Gets the family's words ready a little at a time while the search box is open, so a misspelled word never makes a slow phone wait. */
+export function warmWords(store) {
+  if (words?.rev === store.rev) return () => {}; const rev = store.rev; const m = new Map(); const it = store.records.values(); let stop = false;
+  const step = () => { if (stop || store.rev !== rev) return; const t = performance.now(); while (performance.now() - t < 12) { const x = it.next(); if (x.done) { words = { rev, m }; return; } addWords(m, x.value); } setTimeout(step, 4); }; setTimeout(step, 60); return () => { stop = true; };
+}
 /** The word the family really uses that is closest to a misspelled one, or null. */
 export function nearWord(store, x) {
-  if (x.length < 4 || /\d/.test(x)) return null; if (words?.rev !== store.rev) { const m = new Map(); for (const r of store.records.values()) for (const k of new Set((r.Title ?? '').toLowerCase().split(/[^\p{L}]+/u))) if (k.length > 3) m.set(k, (m.get(k) ?? 0) + 1); words = { rev: store.rev, m }; }
-  const most = x.length > 6 ? 2 : 1; const ok = (k, d) => d < 2 || (k[0] === x[0] && Math.abs(k.length - x.length) < 2); let best = null; for (const [k, n] of words.m) { const d = apart(x, k, most); if (d <= most && ok(k, d)) { const s = d * 1000 + (k[0] === x[0] ? 0 : 500) - Math.min(n, 400); if (!best || s < best.s) best = { k, s }; } } return best?.k ?? null;
+  if (x.length < 4 || /\d/.test(x)) return null; if (words?.rev !== store.rev) { const m = new Map(); for (const r of store.records.values()) addWords(m, r); words = { rev: store.rev, m }; } if (words.last?.x === x) return words.last.to;
+  const most = x.length > 6 ? 2 : 1; const ok = (k, d) => d < 2 || (k[0] === x[0] && Math.abs(k.length - x.length) < 2); let best = null; for (const [k, n] of words.m) { if (Math.abs(k.length - x.length) > most) continue; const d = apart(x, k, most); if (d <= most && ok(k, d)) { const s = d * 1000 + (k[0] === x[0] ? 0 : 500) - Math.min(n, 400); if (!best || s < best.s) best = { k, s }; } } words.last = { x, to: best?.k ?? null }; return words.last.to;
 }

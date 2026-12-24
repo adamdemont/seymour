@@ -1,4 +1,4 @@
-import { inGroups } from './groups.js';
+import { foldAfter, inGroups } from './groups.js';
 import { noMinus } from '../core/finance.js';
 import { today } from '../core/dates.js';
 import { birthdays, byAge, dayPick, days, kin, library, libraryAsk, LIBRARY_ASKS, perks, points, spend, workYear } from './free.js';
@@ -22,7 +22,7 @@ export default {
     { label: 'Next to claim', kind: 'next', table: 'FreeWins', field: 'ClaimByDate', where: [['ReceivedDate', 'empty']] },
     { label: 'Points', kind: 'tool', tool: 'points' },
   ],
-  tabs: [
+  tabs: foldAfter({ perks: 2, library: 2, points: 2, claims: 1, help: 1 }, [
     { id: 'soon', name: 'Soon', blocks: [{ tool: 'due' }, { name: 'Everything we are after', table: 'FreeOpportunities', view: 'board', group: 'Status', where: [['Status', 'in', ['Found', 'Planning', 'Entering', 'Waiting']], ['OpportunityType', 'notin', HELPS]], show: ['OpportunityType', 'EstimatedValue', 'EndDate'], add: { Status: 'Found' } }] },
     { id: 'days', name: 'Free days', blocks: [{ tool: 'days' }, { name: 'Free entry hours', table: 'OpeningHours', view: 'list', where: [['HoursKind', 'is', 'Free entry']], show: ['EstablishmentID', 'WeekOfMonth', 'Who', 'CheckedDate'], add: { HoursKind: 'Free entry' } }] },
     { id: 'perks', name: 'Perks we have', blocks: [{ tool: 'perks' }, { name: 'Every perk', table: 'MemberBenefits', view: 'cards', group: 'SourceType', where: [['Status', 'notin', ['Ended', 'Not offered', 'Not worth it']]], sort: 'YearlyValue down', show: ['Status', 'YearlyValue', 'LimitText', 'LastUsedDate'] }, { tool: 'age' }, { name: 'Passes and prices anyone can ask for', table: 'PublicPerks', view: 'cards', sort: 'SortOrder', show: ['WhoQualifies', 'PriceOnce', 'PriceYearly', 'ProofNeeded', 'CheckedDate'], add: false }] },
@@ -32,7 +32,7 @@ export default {
     { id: 'offers', name: 'Offers', blocks: [{ tool: 'enter' }, { tool: 'birthday' }, { tool: 'samples' }, { name: 'Every offer', table: 'FreeOpportunities', view: 'table', where: [['OpportunityType', 'in', [...LOTS, 'Birthday', 'Signup offer', 'Sample', 'Product testing', 'Software or service']]], show: ['OpportunityType', 'Status', 'EstimatedValue', 'EndDate'], sort: 'EndDate' }] },
     { id: 'help', name: 'Help and swaps', blocks: [{ tool: 'help' }, { name: 'Free helpers saved', table: 'FreeOpportunities', view: 'cards', group: 'HelpTopic', where: [['OpportunityType', 'in', HELPS]], show: ['Phone', 'ProofNeeded', 'EstablishmentID'], add: { OpportunityType: 'Help program' } }, { tool: 'swap' }, { name: 'Swap and gifting groups', table: 'PeopleGroups', view: 'list', where: [['GroupType', 'is', 'Swap or gifting group']], show: ['UsualDayText', 'PlaceName', 'RulesText'], add: { GroupType: 'Swap or gifting group', MyStatus: 'Member' } }] },
     { id: 'tally', name: 'Added up', blocks: [{ tool: 'tally' }, { name: 'Month by month', table: 'FreeWins', view: 'chart', date: 'WonDate', amount: 'Value', chart: 'bar', per: 'month', add: false }, { name: 'Every win', table: 'FreeWins', view: 'list', sort: 'WonDate down', show: ['WinType', 'Value', 'WonDate', 'IsTaxable'], add: { WonDate: today() } }] },
-  ],
+  ]),
   actions: {
     FreeOpportunities: [change('I asked for it', 'send', [['Status', 'in', ['Found', 'Planning']], ['OpportunityType', 'notin', LOTS]], { Status: 'Applied', AppliedDate: '{today}' }), { label: 'We got it', icon: 'party-popper', open: true, if: [['Status', 'notin', ['Received', 'Won', ...NOTNOW]]], do: [{ change: 'row', set: { Status: 'Received', ArrivedDate: '{today}' } }, { add: 'FreeWins', set: { FreeOpportunityID: '{ID}', Prize: '{Name}', WonDate: '{today}', Value: '{EstimatedValue}', PersonID: '{ForPersonID}', OrganizationID: '{OrganizationID}', WinType: 'Other' } }] }, change('Skip it', 'x', [['Status', 'in', ['Found', 'Planning', 'Entering']]], { Status: 'Passed' }), change('Review sent', 'star', [['ReviewDueDate', 'filled'], ['ReviewSentDate', 'empty']], { ReviewSentDate: '{today}' })],
     MemberBenefits: [change('Used it today', 'check', [['Status', 'notin', ['Ended', 'Not offered']]], { LastUsedDate: '{today}', Status: 'Using' }), change('Yes, we have it', 'thumbs-up', [['Status', 'in', ['To check', 'Could have it']]], { Status: 'Have it', CheckedDate: '{today}' }), change('They don\'t offer it', 'x', [['Status', 'in', ['To check', 'Could have it']]], { Status: 'Not offered', CheckedDate: '{today}' })],

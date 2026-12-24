@@ -70,3 +70,9 @@ export function returnRule(store, orgId, kinds = []) {
 export { addTo, asDay, daysBetween, nice, today };
 /** A setting by its key, or what to use when nobody set one. */
 export const setting = (store, key, usual = null) => store.one('Settings', { SettingKey: key })?.SettingValue ?? usual;
+
+/** Lists a module's tools under the tab that shows them, in tab order, so a long list reads as short ones. Tools no tab shows go last. */
+export function byTab(m) {
+  const at = new Map(m.tabs.flatMap((t, i) => (t.blocks ?? []).filter((b) => b.tool).map((b, j) => [b.tool, { group: t.name, n: i * 100 + j }])).reverse()); const n = (t) => at.get(t.key)?.n ?? 9999;
+  m.tools = m.tools.map((t) => ({ ...t, group: at.get(t.key)?.group ?? 'More' })).sort((a, b) => n(a) - n(b)); return m;
+}

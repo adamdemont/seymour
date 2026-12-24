@@ -1,4 +1,5 @@
 // Geography (J01): land, trails, rocks, sky, camping, caves, climbing and everything wet.
+import { tidy } from './tidy.js';
 import { today, key, homeId, placeField, MONTHS, choices } from './nature.js';
 import * as L from './nature-land.js';
 import * as W from './nature-water.js';
@@ -15,7 +16,7 @@ const outing = (def, more = {}) => ({ key: 'outing', label: 'Which trip', type: 
 const fish = { key: 'fish', label: 'Fish', type: 'row', table: 'Species', where: [['TaxonGroup', 'is', 'Fish']], default: key('Species', 'j-sp-steelhead') };
 const months = ['', ...MONTHS];
 
-export default {
+const mod = {
   code: 'J01', icon: 'mountain', blurb: 'Trails, water, rocks and stars, and getting home from all of them.',
   glance: [
     { label: 'Next trip', kind: 'next', table: 'Outings', field: 'OutingDate', where: [['Status', 'is', 'Planned']] },
@@ -49,7 +50,7 @@ export default {
     { key: 'today', name: 'Outside today', icon: 'sun', about: 'Is it a good day to go outside? Weather, daylight, a walk you know, water, stars and closures.', features: ['J01-03'], resultFirst: true, fields: [day('day', 'Day', { help: 'Empty = today.' })], run: O.outsideToday },
     { key: 'ground', name: 'The ground under us', icon: 'layers', about: 'Rock, soil, radon, sinkholes, where rain goes, drought and maps, for one place. Sample copies of the maps.', features: ['J01-01', 'J01-16', 'J01-17', 'J01-18', 'J01-31', 'J01-33'], fields: O.groundFields, run: O.ground },
     { key: 'totals', name: 'Miles, peaks and parks', icon: 'footprints', about: 'Miles you really walked or paddled, and the places on your lists. A saved visit checks a place off.', features: ['J01-03', 'J01-06'], fields: [pick('kind', 'What to count', O.counts, { buttons: true, default: 'On foot' }), pick('year', 'Year', ({ store: s }) => ['', ...[...new Set(s.all('Outings').map((o) => String(o.OutingDate ?? '').slice(0, 4)).filter(Boolean))].sort().reverse()], { default: () => today().slice(0, 4) })], run: O.tallyUp },
-    { key: 'find-trail', name: 'Find a hike', icon: 'map', about: 'An easy trail, a dog-friendly one, or an accessible trail for a wheelchair or stroller. From the trails you saved. A fact nobody checked never counts as yes.', features: ['J01-04'], fields: [num('miles', 'No longer than, miles'), pick('hard', 'No harder than', ['', 'Easy', 'Moderate', 'Hard'], { buttons: true }), yes('dog', 'The dog comes'), yes('wheels', 'Wheelchair or stroller'), yes('shade', 'Shade'), yes('toilet', 'A restroom')], run: L.findTrail },
+    { key: 'find-trail', name: 'Find a hike', icon: 'map', about: 'An easy trail, a dog-friendly one, or an accessible trail for a wheelchair or stroller. From the trails you saved, for today or this weekend. A fact nobody checked never counts as yes.', features: ['J01-04'], fields: [num('miles', 'No longer than, miles'), pick('hard', 'No harder than', ['', 'Easy', 'Moderate', 'Hard'], { buttons: true }), yes('dog', 'The dog comes'), yes('wheels', 'Wheelchair or stroller'), yes('shade', 'Shade'), yes('toilet', 'A restroom')], run: L.findTrail },
     { key: 'plan', name: 'Leave a trip plan', icon: 'clipboard-list', about: 'One page for the person who will miss you: where, which car, and when to call for help.', features: ['J01-05'], fields: [outing(), day('day', 'Day', { help: 'Empty = the day on the trip.' }), text('out', 'Leave at', 'Such as 6:30.'), text('back', 'Back by', 'Such as 11:30.'), num('wait', 'Minutes late before they call', null, { default: 90 }), { key: 'contact', label: 'Who gets the page', type: 'row', table: 'People', default: key('People', 'p-morgan') }, num('people', 'How many of you', null, { default: 1 }), text('route', 'Exact route')], run: L.tripPlan },
     { key: 'before', name: 'Before you go', icon: 'bell-ring', about: 'Alerts for a trip, what a place was like last time, and how to leave it better.', features: ['J01-07', 'J01-45', 'J01-46'], fields: [pick('about', 'About', O.abouts, { default: (c) => O.abouts(c)[0]?.value ?? null })], run: O.beforeGo },
     { key: 'quakes', name: 'Earthquakes and volcanoes', icon: 'activity', about: 'How big, how far, and a place to say you felt it. Sample copy.', features: ['J01-08'], fields: [placeField(), num('miles', 'Within miles', null, { default: 50 }), num('size', 'This size or more', null, { default: 1.5 }), text('felt', 'Did you feel it?', 'What moved, and for how long.')], run: L.quakes },
@@ -126,3 +127,4 @@ export default {
     'J01-46': { s: 'works', go: 'tool:before', try: 'Pick Good manners: Cave, then Turtle beach. The short list changes, and the last cleanup is at the bottom.' },
   },
 };
+export default tidy(mod, { trips: ['today', 'Coming up'], 'fish-dive': ['Catches', 'fish'] }, ['totals', 'find-trail', 'water-now', 'tides', 'beach', 'month', 'dark', 'quakes', 'ground', 'before', 'float']);

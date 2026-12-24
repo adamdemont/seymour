@@ -1,4 +1,5 @@
 // Schools: children's school days, forms and fees, applying, paying for it, degree progress and support plans.
+import { tidyModule } from './short.js';
 import { addTo, asDay, daysBetween, fromDay, nice, niceTime, toDay } from '../core/dates.js';
 import { letterFor } from '../core/letters.js';
 import { costKeys, costLines } from '../core/money.js';
@@ -202,7 +203,7 @@ const mod = {
   tabs: [
     { id: 'kids', name: 'Children', blocks: [
       { tool: 'school-day' },
-      { name: 'Report cards', table: 'ReportCardGrades', view: 'table', group: 'PersonEducationID', sort: 'PostedDate down', show: ['GradeText', 'Percent', 'EffortText', 'CommentText', 'IsMarkedWrong'] },
+      { name: 'Report cards', table: 'ReportCardGrades', view: 'table', group: 'PersonEducationID', sort: 'PostedDate down', show: ['GradeText', 'Percent', 'CommentText'] },
       { name: 'Days missed', table: 'Attendance', view: 'timeline', date: 'SessionDate', where: [['Status', 'isnt', 'Present']], show: ['Status', 'Reason', 'ExcusedAs', 'WorkToMakeUp'], note: 'Late days, half days and why.' },
       { tool: 'absences' },
       { name: 'Meetings and what was agreed', table: 'SchoolMeetings', view: 'list', group: 'Status', sort: 'MeetingAt down', show: ['PersonEducationID', 'MeetingAt', 'OfficeContactID', 'AgreedText', 'FollowUpDate'], add: { Status: 'Planned', MeetingKind: 'Parent conference' } },
@@ -692,4 +693,21 @@ lines: l.map((x) => ({ label: x.what, value: x.due ? nice(x.due) : 'Not known ye
   },
 };
 
-export default asPages(mod, { 'homeschool': 'Homeschool record', 'my-school': 'Note to the teacher', 'contact-sheet': 'School contacts', 'form-packet': 'School form answers', 'ask-recommendation': 'Recommendation', 'meeting-notes': 'Meeting notes', 'ask-meeting': 'Meeting request', 'aid-letter': 'Financial aid letter', 'transcript-request': 'Transcript request', 'school-clock': 'Letter to the school' });
+export default tidyModule(asPages(mod, { 'homeschool': 'Homeschool record', 'my-school': 'Note to the teacher', 'contact-sheet': 'School contacts', 'form-packet': 'School form answers', 'ask-recommendation': 'Recommendation', 'meeting-notes': 'Meeting notes', 'ask-meeting': 'Meeting request', 'aid-letter': 'Financial aid letter', 'transcript-request': 'Transcript request', 'school-clock': 'Letter to the school' }), {
+  open: {
+    kids: ['tool:school-day', 'Meetings and what was agreed'],
+    student: ['tool:my-school', 'tool:degree-progress'],
+    forms: ['Papers the school wants', 'To pay'],
+    applying: ['Applications', 'Pieces still to send'],
+    paying: ['Aid forms', 'Scholarships'],
+    support: ['Plans', 'What was promised', 'tool:service-gap'],
+    schools: ['Every school', 'tool:homeschool'],
+  },
+  join: [
+    { key: 'ask-meeting', name: 'Meet with the school', about: 'The note that asks for a meeting, then what was said and who promised what.', parts: [['ask-meeting', 'Ask for one'], ['meeting-notes', 'Write down what was said']], label: 'Do this' },
+    { key: 'school-bills', name: 'School bills and costs', about: 'What is still open, soonest first, and what a year of school adds up to.', parts: [['school-bills', 'Still to pay'], ['school-cost', 'The whole year']] },
+    { key: 'cheapest-credits', name: 'Credits for less', about: 'The same class at a lower price, and credit for what you already know.', parts: [['cheapest-credits', 'A cheaper place'], ['credit-finder', 'What I already know']], label: 'Look for' },
+  ],
+  words: { 'school-day': 'lunch money bus teacher kid child', 'form-packet': 'school form due permission slip', 'days-off': 'no school snow day break childcare', absences: 'absent missed school sick note', 'service-gap': 'iep 504 speech special education', 'school-clock': 'iep 504 evaluation testing', 'four-years': 'afford college cost tuition', 'aid-letter': 'college financial aid', 'scholarship-check': 'scholarships money for college', fafsa: 'financial aid college', 'my-school': 'homework due student classes', 'compare-colleges': 'which college choose', 'ask-meeting': 'teacher conference counselor', homeschool: 'home school hours log' },
+  groups: { 'Children in school': 'school-day days-off absences ask-meeting new-year near-schools', 'Forms and bills': 'form-packet contact-sheet school-bills', 'Extra support': 'service-gap school-clock', 'Teach at home': 'homeschool', 'In high school or college': 'my-school gpa-what-if degree-progress cheapest-credits', 'Apply': 'application-ready essay-fit ask-recommendation compare-colleges transcript-request accredited', 'Pay for it': 'fafsa scholarship-check aid-letter four-years loan-view', 'Afterward': 'alumni' },
+});
