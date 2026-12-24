@@ -194,6 +194,7 @@
 },
 {
 "Key": "k-c-ilse",
+"MessageApp": "Signal",
 "PersonID": "k-p-ilse",
 "Relationship": "Friend",
 "ReachOutEveryDays": 60,
@@ -323,6 +324,7 @@
 "Sources": [
 {
 "Key": "k-src-gazette",
+"MostPerDay": 8,
 "Name": "Willoughby Gazette",
 "SourceKind": "Publication",
 "OrganizationID": "k-org-gazette",
@@ -494,6 +496,8 @@
 },
 {
 "Key": "k-feed-vera-video",
+"IncludeShorts": false,
+"OriginalName": "NightSkyLakeErie Official",
 "SourceID": "k-src-vera",
 "Name": "Night Sky Over Lake Erie",
 "FeedType": "Videos",
@@ -2459,6 +2463,8 @@
 },
 {
 "Key": "k-ce-tina2",
+"MyAnswer": "Not answered yet",
+"AnswerByDate": "today+3",
 "CalendarID": "cal-me",
 "Title": "Tina's birthday drinks",
 "StartAt": "today+9 20:00",
@@ -2532,6 +2538,7 @@
 },
 {
 "Key": "k-ce-dayoff",
+"ShowAs": "Free",
 "CalendarID": "cal-me",
 "Title": "Day off, nothing planned",
 "StartAt": "today+13",
@@ -2715,6 +2722,8 @@
 },
 {
 "Key": "k-at-7",
+"ProposedStartAt": "today+9 19:00",
+"IsOptional": true,
 "CalendarEventID": "k-ce-bookclub",
 "PersonID": "p-tina",
 "Response": "Declined"
@@ -2819,6 +2828,7 @@
 },
 {
 "Key": "k-cd-reunion",
+"IsYearly": false,
 "Name": "Family reunion",
 "TargetDate": "today+200",
 "CountAs": "Weeks"
@@ -3272,6 +3282,9 @@
 },
 {
 "Key": "k-proj-scan",
+"StepsInOrder": true,
+"ReviewEveryDays": 14,
+"NextReviewDate": "today+5",
 "Name": "Go paperless",
 "Status": "In progress",
 "StartDate": "today-2m",
@@ -3323,6 +3336,9 @@
 "Gatherings": [
 {
 "Key": "k-gath-newt",
+"KidsWelcome": true,
+"GiftNote": "No gifts, please. A drawing of a monster is perfect.",
+"ParkingText": "Park on Elm; the driveway is for the cake.",
 "EventID": "k-ev-newt",
 "GatheringType": "Birthday",
 "CalendarEventID": "k-ce-party",
@@ -3340,6 +3356,7 @@
 },
 {
 "Key": "k-gath-dinner",
+"RepliesClosedAt": "now-30d",
 "EventID": "k-ev-dinner",
 "GatheringType": "Potluck",
 "HomeID": "home-maple",
@@ -3397,6 +3414,7 @@
 "GatheringGuests": [
 {
 "Key": "k-gg-1",
+"NudgedAt": "now-5d",
 "EventID": "k-ev-newt",
 "PersonID": "k-p-mila",
 "RSVP": "Yes",
@@ -4577,6 +4595,7 @@
 },
 {
 "Key": "k-hab-read",
+"TimeOfDay": "Evening",
 "Name": "Read before bed",
 "HabitType": "Build",
 "Frequency": "Daily",
@@ -4597,6 +4616,8 @@
 },
 {
 "Key": "k-hab-water",
+"TargetMeans": "At least",
+"TimeOfDay": "Any time",
 "Name": "Glasses of water",
 "HabitType": "Count",
 "Frequency": "Daily",
@@ -4606,6 +4627,7 @@
 },
 {
 "Key": "k-hab-piano",
+"EndDate": "today+60",
 "Name": "Practice piano",
 "PersonID": "p-newt",
 "HabitType": "Build",
@@ -4799,6 +4821,7 @@
 },
 {
 "Key": "k-hc-soda-24",
+"SetOffText": "Long shift, vending machine",
 "HabitID": "k-hab-soda",
 "CheckInDate": "today-24",
 "Status": "Slipped"
@@ -5145,6 +5168,7 @@
 },
 {
 "Key": "k-hc-soda-11",
+"SetOffText": "Popcorn without a drink",
 "HabitID": "k-hab-soda",
 "CheckInDate": "today-11",
 "Status": "Slipped",
@@ -5639,6 +5663,25 @@
 "TripKind": "Trip"
 }
 ],
+"Templates": [
+{
+"Key": "k-jt-three",
+"Name": "Three good things",
+"TemplateType": "Note",
+"ModuleCode": "K04",
+"Body": "1.\n2.\n3.",
+"IsBuiltIn": true,
+"LastUsedAt": "now-3d"
+},
+{
+"Key": "k-jt-dream",
+"Name": "Dream",
+"TemplateType": "Note",
+"ModuleCode": "K04",
+"Body": "Where I was:\nWho was there:\nWhat it felt like:",
+"IsBuiltIn": true
+}
+],
 "Journals": [
 {
 "Key": "k-jr-daily",
@@ -5658,6 +5701,7 @@
 },
 {
 "Key": "k-jr-newt",
+"ReminderDaysText": "Sun",
 "Name": "For Newt",
 "JournalType": "Baby or child",
 "PersonID": "p-newt",
@@ -5667,6 +5711,7 @@
 },
 {
 "Key": "k-jr-dreams",
+"TemplateID": "k-jt-dream",
 "Name": "Dreams",
 "JournalType": "Dreams",
 "IsLocked": true,
@@ -5716,6 +5761,10 @@
 "LifeStories": [
 {
 "Key": "k-ls-mom",
+"AskEvery": "Every two weeks",
+"AskHow": "In person",
+"NextQuestionDate": "today+6",
+"FinishByDate": "today+7m",
 "Name": "Agatha Castle, in her own words",
 "PersonID": "p-agatha",
 "DedicationText": "For Elliott and Newt",
@@ -5814,6 +5863,7 @@
 "JournalEntries": [
 {
 "Key": "k-je-yest",
+"EntryTime": "21:40",
 "JournalID": "k-jr-daily",
 "EntryDate": "today-1",
 "TimeZone": "America/New_York",
@@ -5913,6 +5963,8 @@
 },
 {
 "Key": "k-je-dream",
+"StartedFrom": "Template",
+"TemplateID": "k-jt-dream",
 "JournalID": "k-jr-dreams",
 "EntryDate": "today-5",
 "TimeZone": "America/New_York",
@@ -6071,6 +6123,7 @@
 },
 {
 "Key": "k-dec-house",
+"FeltThen": "Excited",
 "Name": "Buy on Maple Street?",
 "Method": "Just decide",
 "Status": "Looked back",
@@ -6320,6 +6373,7 @@
 },
 {
 "Key": "k-note-idea",
+"CategoryID": "k-cat-fix",
 "Name": "Display idea",
 "Content": "A shelf of books last checked out in 1959",
 "NoteKind": "Idea"
@@ -6478,6 +6532,7 @@
 },
 {
 "Key": "k-li-g7",
+"OutOfStockDate": "today-3",
 "ListID": "k-list-groc",
 "Text": "Soylent Green? Ask what is in it",
 "SortOrder": 7,
@@ -7268,6 +7323,9 @@
 },
 {
 "Key": "k-form-gym",
+"SentDate": "today-30",
+"SentHow": "Handed in",
+"ConfirmationText": "Front desk stamped it",
 "Name": "Swim class waiver",
 "PersonID": "p-newt",
 "Status": "Accepted",
@@ -7368,6 +7426,7 @@
 "PersonIdentities": [
 {
 "Key": "k-pid-1",
+"ProfileURL": "https://social.example.org/@vera",
 "PersonID": "k-p-vera",
 "IdentityType": "Handle",
 "ValueText": "vera@social.example.org",
@@ -7619,6 +7678,8 @@
 "MailItems": [
 {
 "Key": "k-mail-ilse",
+"MailClass": "Ground",
+"BoxCount": 1,
 "Direction": "Sent",
 "MailType": "Package",
 "PersonID": "k-p-ilse",
@@ -7655,6 +7716,7 @@
 },
 {
 "Key": "k-mail-letter",
+"MailClass": "First-Class",
 "Direction": "Received",
 "MailType": "Letter",
 "PersonID": "p-bemis",
@@ -7706,12 +7768,14 @@
 },
 {
 "Key": "k-cl-last",
+"MailedDate": "today-12m",
 "Name": "Yearly cards, last year",
 "CardYear": "year-1",
 "MailByDate": "today-12m"
 },
 {
 "Key": "k-cl-party",
+"MailedDate": "today-2",
 "Name": "Newt's party invitations",
 "EventID": "k-ev-newt",
 "MailByDate": "today-2",
@@ -7815,6 +7879,7 @@
 },
 {
 "Key": "k-date-2",
+"AppName": "An app that no longer exists",
 "PersonName": "Someone named Paul",
 "StartAt": "2008-11-14",
 "MetVia": "App",

@@ -332,6 +332,16 @@
    "CopiedFromTemplateID": "x-pkt-doctor",
    "Version": 3,
    "LastUsedAt": "now-21d"
+  },
+  {
+   "Key": "x-tpl-meeting",
+   "Name": "Family meeting notes",
+   "TemplateType": "Note",
+   "Purpose": "Other",
+   "ModuleCode": "K04",
+   "Description": "The same four headings every Sunday.",
+   "Body": "## What went well\n\n## Who needs a ride\n\n## Money this week\n\n## Next movie night\n",
+   "IsBuiltIn": false
   }
  ],
  "TemplateFields": [
@@ -2940,7 +2950,8 @@
    "IsDeceased": true,
    "PersonKind": "Private",
    "RemembranceMode": "Quiet",
-   "Description": "William's aunt. Nobody wrote down the year she died, only that it was before the big snow."
+   "Description": "William's aunt. Nobody wrote down the year she died, only that it was before the big snow.",
+   "PhotoAttachmentID": "x-att-vera"
   },
   {
    "Key": "x-p-casey",
@@ -2965,7 +2976,10 @@
    "Relationship": "Service provider",
    "PreferredMethod": "Text",
    "HourlyRate": 16,
-   "HowWeMet": "Library teen book club"
+   "HowWeMet": "Library teen book club",
+   "IntroducedByPersonID": "p-morgan",
+   "GreetingText": "Hi Casey",
+   "MessageApp": "Signal"
   },
   {
    "Key": "x-c-nan",
@@ -2981,7 +2995,8 @@
    "PersonID": "x-p-casey",
    "Phone": "440-555-0117",
    "PhoneType": "Mobile",
-   "IsPrimary": true
+   "IsPrimary": true,
+   "Label": "Text first, she never picks up"
   },
   {
    "Key": "x-ph-rowan-old",
@@ -2998,6 +3013,14 @@
    "PhoneType": "Work",
    "Extension": "42",
    "CanText": false
+  },
+  {
+   "Key": "x-ph-mccoy-fax",
+   "PersonID": "p-mccoy",
+   "Phone": "440-555-0131",
+   "PhoneType": "Fax",
+   "CanText": false,
+   "Label": "For the permission form"
   }
  ],
  "PersonEmails": [
@@ -3082,7 +3105,8 @@
    "Phone": "440-555-0118",
    "MyStatus": "Used before",
    "NoticeAddressID": "x-addr-elm-office",
-   "FormerNames": "Krueger Property Management"
+   "FormerNames": "Krueger Property Management",
+   "AvoidReason": "Kept our deposit until a judge said otherwise."
   },
   {
    "Key": "x-org-gym",
@@ -3091,7 +3115,8 @@
    "Phone": "440-555-0119",
    "MyStatus": "Used before",
    "MailingAddressID": "x-addr-city",
-   "PhoneTreeNotes": "Press 0 twice, then say \"cancel\""
+   "PhoneTreeNotes": "Press 0 twice, then say \"cancel\"",
+   "SignInURL": "https://thunderdome.example.com/members"
   },
   {
    "Key": "x-org-willis",
@@ -3109,7 +3134,9 @@
    "Phone": "440-555-0121",
    "HoursText": "Tue to Sun 11 to 7",
    "PriceLevel": "$$",
-   "ParkingNotes": "Lot behind the building"
+   "ParkingNotes": "Lot behind the building",
+   "EntranceNotes": "Red door in the alley, down six steps",
+   "Email": "counter@comics.example.com"
   },
   {
    "Key": "x-est-roastery",
@@ -3156,7 +3183,9 @@
    "VisitCount": 40,
    "LastVisitedDate": "today-6",
    "SeatNotes": "The booth with the fortune machine",
-   "CostPerPerson": 14
+   "CostPerPerson": 14,
+   "WhyILikeIt": "The fortune machine in the booth. Don't feed it.",
+   "IsLocalSupport": true
   },
   {
    "Key": "x-pe-roastery",
@@ -3172,7 +3201,6 @@
    "VisitDate": "today-9",
    "EstablishmentID": "x-est-comics",
    "Purpose": "Leisure",
-   "Cost": 31.47,
    "Miles": 6.2,
    "Rating": 5,
    "CrowdLevel": "Quiet",
@@ -3357,7 +3385,10 @@
    "BringText": "Blue folder, glasses, list of medicines",
    "IsPrivate": true,
    "CancelByAt": "today+4 17:00",
-   "CancelFee": 40
+   "CancelFee": 40,
+   "HowItHappens": "In person",
+   "ArriveEarlyMinutes": 15,
+   "PrepareURL": "https://eyes.example.com/forms"
   },
   {
    "Key": "x-ev-hearing",
@@ -3369,7 +3400,10 @@
    "EventKind": "Meeting",
    "ForPersonID": "p-agatha",
    "OrganizationID": "org-city",
-   "IsPrivate": true
+   "IsPrivate": true,
+   "HowItHappens": "Phone",
+   "CallInText": "They call Mom at home, between 1:30 and 2",
+   "ShowAs": "Busy"
   },
   {
    "Key": "x-ev-con",
@@ -3522,7 +3556,8 @@
    "GoalID": "x-goal-papers",
    "Priority": "High",
    "NextStepText": "Get the signed form back from the eye doctor",
-   "LifeArea": "Family"
+   "LifeArea": "Family",
+   "OutcomeText": "Anyone in the family could find a paper in two minutes"
   },
   {
    "Key": "x-proj-basement",
@@ -3545,7 +3580,9 @@
    "StartDate": "today-5m",
    "GoalID": "x-goal-boxes",
    "TaskTemplateID": "x-tt-boxes",
-   "LifeArea": "Fun"
+   "LifeArea": "Fun",
+   "StepsInOrder": true,
+   "OutcomeText": "Every box has a label and a list"
   }
  ],
  "Tasks": [
@@ -3562,7 +3599,9 @@
    "WaitingFor": "An answer about the double charge",
    "WaitingSinceDate": "today-32",
    "WaitingOnOrganizationID": "org-gringotts",
-   "NudgeOnDate": "today+2"
+   "NudgeOnDate": "today+2",
+   "IfDayOff": "Day after",
+   "PhoneNumber": "440-555-0140"
   },
   {
    "Key": "x-task-form",
@@ -3675,7 +3714,8 @@
   {
    "Key": "x-td-2",
    "TaskID": "x-task-label",
-   "BlockedByTaskID": "x-task-bag"
+   "BlockedByTaskID": "x-task-bag",
+   "WaitDays": 1
   }
  ],
  "Interactions": [
@@ -3696,7 +3736,10 @@
    "PromiseKept": "No",
    "Direction": "I reached out",
    "EntityType": "SentDocuments",
-   "EntityKey": "x-sent-dispute1"
+   "EntityKey": "x-sent-dispute1",
+   "ContactUsedText": "440-555-0140, option 4, then billing",
+   "FollowUpDate": "today-46",
+   "FollowedUpAt": "today-45 12:05"
   },
   {
    "Key": "x-int-gym",
@@ -3837,7 +3880,9 @@
    "OriginalKept": "Yes",
    "ExpirationDate": "today+4m",
    "EntityType": "People",
-   "EntityKey": "p-agatha"
+   "EntityKey": "p-agatha",
+   "ReplacesAttachmentID": "x-att-rx-old",
+   "PaperNumber": 41
   },
   {
    "Key": "x-att-labs",
@@ -3904,6 +3949,38 @@
    "CapturedFrom": "Made in Seymour",
    "EntityType": "Dashboards",
    "EntityKey": "x-dash-2025"
+  },
+  {
+   "Key": "x-att-vera",
+   "Name": "Aunt Vera on the dock",
+   "FileName": "vera-dock-1998.jpg",
+   "DocumentType": "Photo",
+   "StoryDate": "1998-07",
+   "FileURL": "device:x-att-vera",
+   "MediaType": "image/jpeg",
+   "CapturedFrom": "Scan",
+   "OriginalKept": "Yes",
+   "PaperNumber": 12,
+   "PictureText": "A woman in a straw hat, laughing at something behind the camera",
+   "EntityType": "People",
+   "EntityKey": "x-p-vera"
+  },
+  {
+   "Key": "x-att-rx-old",
+   "Name": "Mom's glasses prescription, the one before",
+   "FileName": "agatha-glasses-rx-old.jpg",
+   "DocumentType": "Medical",
+   "DocumentDate": "today-44m",
+   "FileURL": "device:x-att-rx-old",
+   "PersonID": "p-agatha",
+   "IsSensitive": true,
+   "FolderID": "x-fold-mom-health",
+   "CapturedFrom": "Scan",
+   "OriginalKept": "Shredded",
+   "ExpirationDate": "today-20m",
+   "IsReplaced": true,
+   "EntityType": "People",
+   "EntityKey": "p-agatha"
   }
  ],
  "RecordFiles": [
@@ -3975,7 +4052,8 @@
    "Name": "Case file for the library",
    "Content": "A shelf of books people left behind, with a guess about each owner.",
    "NoteKind": "Idea",
-   "NoteDate": "today-30"
+   "NoteDate": "today-30",
+   "Color": "Yellow"
   },
   {
    "Key": "x-note-fam",
@@ -3983,6 +4061,17 @@
    "Content": "- Newt picks the movie\n- Elliott owes the garage a sweep\n- No talking to dolls after nine",
    "NoteKind": "Meeting",
    "NoteDate": "today-7"
+  },
+  {
+   "Key": "x-note-ask-city",
+   "Name": "Ask the assessor",
+   "Content": "Which three sales did you use, and can we see the cards for them?",
+   "NoteKind": "Question",
+   "NoteDate": "today-20",
+   "AskOrganizationID": "org-city",
+   "SourceURL": "https://assessor.example.org/how-values-work",
+   "EntityType": "Appeals",
+   "EntityKey": "x-app-assess-2"
   }
  ],
  "RecordLinks": [
@@ -4442,7 +4531,8 @@
    "BudgetAmount": 60,
    "LifeArea": "Fun",
    "EntityType": "Trips",
-   "EntityKey": "x-trip-con"
+   "EntityKey": "x-trip-con",
+   "Color": "Purple"
   },
   {
    "Key": "x-list-specialist",
@@ -4451,6 +4541,15 @@
    "DueDate": "today+6",
    "EntityType": "CalendarEvents",
    "EntityKey": "x-ev-specialist"
+  },
+  {
+   "Key": "x-list-party",
+   "Name": "Newt's space party",
+   "ListType": "Shopping",
+   "DueDate": "today-50",
+   "Color": "Blue",
+   "FinishedAt": "now-51d",
+   "BudgetAmount": 45
   }
  ],
  "ListItems": [
@@ -4495,6 +4594,31 @@
    "IsChecked": true,
    "CheckedAt": "now-1d",
    "ForPersonID": "p-agatha"
+  },
+  {
+   "Key": "x-li-6",
+   "ListID": "x-list-party",
+   "Text": "Star-shaped plates",
+   "Quantity": 12,
+   "EstablishmentID": "est-grocer",
+   "SubstituteText": "Any blue ones",
+   "Price": 4.5,
+   "SortOrder": 1,
+   "OutOfStockDate": "today-52",
+   "IsChecked": true,
+   "Notes": "Got the blue ones"
+  },
+  {
+   "Key": "x-li-7",
+   "ListID": "x-list-party",
+   "Text": "Lemonade mix",
+   "Quantity": 2,
+   "Unit": "cans",
+   "EstablishmentID": "est-grocer",
+   "IsChecked": true,
+   "CheckedAt": "now-52d",
+   "Price": 6.98,
+   "SortOrder": 2
   }
  ],
  "Reviews": [
@@ -4638,6 +4762,7 @@
    "AccountID": "acct-card",
    "TransactionDate": "today-3",
    "Amount": 149.99,
+   "PayeeOrganizationID": "org-acme",
    "PayeeName": "Acme Hardware",
    "OriginalText": "CREDIT ADJ ACME HDWE",
    "Status": "Pending",
@@ -4647,12 +4772,12 @@
  "RecordCosts": [
   {
    "Key": "x-cost-ins",
-   "EntityType": "Vehicles",
-   "EntityKey": "car-ecto",
+   "EntityType": "InsurancePolicies",
+   "EntityKey": "d2-pol-umbrella",
    "CostDate": "today-7m",
-   "Amount": 1128,
+   "Amount": 248,
    "CostKind": "Insurance",
-   "Description": "Ecto, twelve months paid at once",
+   "Description": "Umbrella policy, twelve months paid at once",
    "OrganizationID": "org-umbrella",
    "CoversFromDate": "today-7m",
    "CoversUntilDate": "today+5m"
@@ -4660,31 +4785,12 @@
   {
    "Key": "x-cost-reg",
    "EntityType": "Vehicles",
-   "EntityKey": "car-ecto",
+   "EntityKey": "car-christine",
    "CostDate": "today-2m",
    "Amount": 74.5,
    "CostKind": "Registration",
-   "Description": "Plates for the year",
+   "Description": "Historical plates for Christine, one time",
    "IsTaxRelevant": false
-  },
-  {
-   "Key": "x-cost-tires",
-   "EntityType": "Vehicles",
-   "EntityKey": "car-ecto",
-   "CostDate": "today-5m",
-   "Amount": 612.4,
-   "CostKind": "Parts",
-   "Description": "Four tires"
-  },
-  {
-   "Key": "x-cost-tires-back",
-   "EntityType": "Vehicles",
-   "EntityKey": "car-ecto",
-   "CostDate": "today-4m",
-   "Amount": -70,
-   "CostKind": "Rebate",
-   "Description": "Tire maker rebate, a month later",
-   "RefundOfCostID": "x-cost-tires"
   },
   {
    "Key": "x-cost-wash",
@@ -5050,6 +5156,19 @@
    "FieldType": "Date",
    "DateMeaning": "Just a date",
    "SortOrder": 1
+  },
+  {
+   "Key": "x-cf-roomleft",
+   "CustomModuleID": "x-mod-boxes",
+   "FieldName": "RoomLeft",
+   "Label": "Room left",
+   "FieldType": "Worked out",
+   "FormulaText": "300 - {IssueCount}",
+   "Unit": "issues",
+   "SortOrder": 30,
+   "SectionName": "The box",
+   "ShowInTable": true,
+   "HelpText": "About how many more will fit."
   }
  ],
  "CustomValues": [
@@ -5977,7 +6096,6 @@
    "Source": "Other",
    "URL": "https://recalls.example.com/tt-126",
    "Hazard": "Small parts, and batteries a child could swallow.",
-   "Remedy": "Refund",
    "RecallKind": "Product",
    "LotNumbers": "1101 to 1163",
    "SoldFromDate": "2025-03",
@@ -6012,7 +6130,8 @@
    "FixedDate": "today-128",
    "FixKind": "Refunded",
    "RefundAmount": 24.99,
-   "NoticeSentDate": "today-149"
+   "NoticeSentDate": "today-149",
+   "ExpectedDate": "today-130"
   },
   {
    "Key": "x-rm-soup",
@@ -6042,7 +6161,8 @@
    "AnswersJSON": "{\"AskedForMoney\": \"Yes\", \"Hurry\": \"Yes\", \"KeepSecret\": \"Yes\", \"FoundThemMyself\": \"No\"}",
    "EntityType": "People",
    "EntityKey": "p-agatha",
-   "SenderContact": "A 440 number, probably faked"
+   "SenderContact": "A 440 number, probably faked",
+   "ReportedDate": "today-18"
   },
   {
    "Key": "x-scam-job",
@@ -6349,7 +6469,8 @@
    "ModuleCode": "X",
    "Filters": "{\"Status\": [\"Sent\", \"No answer\"]}",
    "Sort": "ReplyDueDate ASC",
-   "ViewType": "Table"
+   "ViewType": "Table",
+   "ColorByField": "Status"
   },
   {
    "Key": "x-sv-costmonth",
@@ -6373,6 +6494,17 @@
    "Filters": "{\"NoteKind\": \"Question\", \"AnsweredAt\": null}",
    "GroupByField": "AskPersonID",
    "ViewType": "Cards"
+  },
+  {
+   "Key": "x-sv-projects",
+   "Name": "Projects on a line",
+   "TableName": "Projects",
+   "ModuleCode": "K03",
+   "ViewType": "Timeline",
+   "DateField": "StartDate",
+   "EndDateField": "DueDate",
+   "ColorByField": "ProjectKind",
+   "PeriodType": "This year"
   }
  ],
  "Dashboards": [
@@ -6477,7 +6609,8 @@
    "SourceKind": "A saved view",
    "SavedViewID": "x-sv-answers",
    "Width": "Medium",
-   "SortOrder": 3
+   "SortOrder": 3,
+   "HidesWhenEmpty": true
   },
   {
    "Key": "x-dash-home-c4",
@@ -7619,6 +7752,18 @@
    "FormatVersion": "11",
    "RecordCount": 5400,
    "RestoredAt": "now-169d",
+   "DeviceID": "x-dev-laptop"
+  },
+  {
+   "Key": "x-ex-0",
+   "ExportKind": "Full export",
+   "FileName": "castle-summer.seymour",
+   "ExportedAt": "now-180d",
+   "FormatVersion": "11",
+   "RecordCount": 5320,
+   "KeptAtText": "Blue USB stick in the fire safe",
+   "NextDueDate": "today-90",
+   "ReplacedByExportID": "x-ex-1",
    "DeviceID": "x-dev-laptop"
   }
  ],

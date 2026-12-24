@@ -22,7 +22,7 @@
     {"Key":"b-est-testing","Name":"Tenth Precinct Testing Center","EstablishmentType":"Office","Phone":"216-555-0129","ParkingNotes":"Two hours free with a stamp"}
   ],
   "People": [
-    {"Key":"b-p-foley","FirstName":"Helen","LastName":"Foley","PersonKind":"Private","Description":"Newt's 4th grade teacher."},
+    {"Key":"b-p-foley","FirstName":"Nora","LastName":"Walsh","PersonKind":"Private","Description":"Newt's 4th grade teacher."},
     {"Key":"b-p-fowler","FirstName":"Ellis","LastName":"Fowler","PersonKind":"Private","Description":"Teaches English at Sunnydale High. Quotes poetry at the bell."},
     {"Key":"b-p-brundle","FirstName":"Seth","LastName":"Brundle","PersonKind":"Private","Description":"Physics teacher. Careful with equipment these days."},
     {"Key":"b-p-cuberle","FirstName":"Marilyn","LastName":"Cuberle","PersonKind":"Private","Description":"School counselor, 10th grade, last names A to F."},
@@ -35,7 +35,6 @@
   "Works": [
     {"Key":"b-w-cosmos","WorkType":"Book","Name":"Cosmos","ReleaseDate":"1980"},
     {"Key":"b-w-f451","WorkType":"Book","Name":"Fahrenheit 451","ReleaseDate":"1953","WikipediaSlug":"Fahrenheit_451"},
-    {"Key":"b-w-frank","WorkType":"Book","Name":"Frankenstein","OriginalName":"Frankenstein; or, The Modern Prometheus","ReleaseDate":"1818-01-01"},
     {"Key":"b-w-robot","WorkType":"Book","Name":"The Wild Robot","ReleaseDate":"2016"}
   ],
   "Calendars": [
@@ -73,7 +72,7 @@
     {"Key":"b-ed-newt","PersonID":"p-newt","OrganizationID":"b-org-hillvalley","EstablishmentID":"est-elementary","SchoolType":"Elementary school","EducationStatus":"Attending","StartDate":"2022-08-24","ExpectedEndDate":"2028-06","PortalURL":"https://portal.sunnydale.example.org","StudentIDLastFour":"0426"},
     {"Key":"b-ed-elliott","PersonID":"p-elliott","OrganizationID":"b-org-sunnyhs","EstablishmentID":"est-school","SchoolType":"High school","Credential":"High school diploma","EducationStatus":"Attending","StartDate":"2025-08-25","ExpectedEndDate":"2029-05-27","GPA":3.41,"GPAScale":4,"WeightedGPA":3.68,"ClassRankText":"61 of 288","CreditsEarned":6.5,"CreditsNeeded":21,"PassingGrade":"D","AdvisorPersonID":"b-p-cuberle","PortalURL":"https://portal.sunnydale.example.org","StudentIDLastFour":"1138"},
     {"Key":"b-ed-ell-elem","PersonID":"p-elliott","OrganizationID":"b-org-hillvalley","EstablishmentID":"est-elementary","SchoolType":"Elementary school","EducationStatus":"Attended","StartDate":"2019-08","EndDate":"2022-06","LeftReason":"Finished 5th grade. Started here in 3rd grade after we moved."},
-    {"Key":"b-ed-cert","OrganizationID":"b-org-cliffordville","EstablishmentID":"b-est-cliff","SchoolType":"Community college","Credential":"Certificate","DegreeTitle":"Certificate in Digital Archives","EducationStatus":"Attending","StartDate":"today-16m","ExpectedEndDate":"today+5m","WorkArrangement":"Hybrid","StudyLoad":"Less than half time","GPA":3.65,"GPAScale":4,"CreditsEarned":6,"CreditsNeeded":18,"CatalogYear":"2025-26","PassingGrade":"C","AdvisorPersonID":"b-p-armitage","StudentIDLastFour":"2022","NextRegistrationDate":"today+4","PortalURL":"https://my.cliffordville.example.edu","TranscriptURL":"https://my.cliffordville.example.edu/transcript"},
+    {"Key":"b-ed-cert","OrganizationID":"b-org-cliffordville","EstablishmentID":"b-est-cliff","SchoolType":"Community college","Credential":"Certificate","DegreeTitle":"Certificate in Digital Archives","EducationStatus":"Attending","StartDate":"today-16m","ExpectedEndDate":"today+5m","WorkArrangement":"Hybrid","StudyLoad":"Less than half time","GPA":3.65,"GPAScale":4,"CreditsEarned":6,"CreditsNeeded":18,"CatalogYear":"2025-26","PassingGrade":"C","AdvisorPersonID":"b-p-armitage","StudentIDLastFour":"2022","NextRegistrationDate":"today+4","PortalURL":"https://my.cliffordville.example.edu","TranscriptURL":"https://my.cliffordville.example.edu/transcript","PortalEndsDate":"today+11m"},
     {"Key":"b-ed-mlis","OrganizationID":"b-org-arcadia","SchoolType":"Graduate school","Credential":"Master's","DegreeTitle":"Master of Library and Information Science","EducationStatus":"Graduated","StartDate":"2018-08","EndDate":"2020-12-12","WorkArrangement":"Remote","GPA":3.82,"GPAScale":4,"CreditsEarned":37,"CreditsNeeded":37,"Description":"Evenings and weekends while working full time."},
     {"Key":"b-ed-ba","OrganizationID":"org-miskatonic","SchoolType":"University","Credential":"Bachelor's","DegreeTitle":"Bachelor of Arts in English","EducationStatus":"Graduated","StartDate":"2003-09","EndDate":"2007-05-19","GPA":3.36,"GPAScale":4,"Honors":"Dean's list, two terms","Location":"Arkham, Massachusetts","Description":"Student worker in rare books. Night shifts, no incidents worth writing down."},
     {"Key":"b-ed-hs","OrganizationID":"b-org-santamira","SchoolType":"High school","Credential":"High school diploma","EducationStatus":"Graduated","StartDate":"1999-09","EndDate":"2003-06","Location":"Santa Mira, California"},
@@ -153,8 +152,8 @@
   ],
   "SchoolApplications": [
     {"Key":"b-app-cert","OrganizationID":"b-org-cliffordville","Program":"Certificate in Digital Archives","Term":"Fall 2025","Status":"Enrolled","ApplicantKind":"Adult or part-time","HowToApply":"School's own site","SubmittedDate":"today-18m","Fee":0,"HasFeeWaiver":true,"FeeWaiverReason":"Library workers apply free","DecisionDate":"today-17m","PersonEducationID":"b-ed-cert","DecisionPlan":"Rolling"},
-    {"Key":"b-app-midwich","PersonID":"p-newt","OrganizationID":"b-org-midwich","Program":"5th grade","Term":"Fall 2027","Status":"Waitlisted","ApplicantKind":"Grades 1 to 12","DecisionPlan":"Random draw","HowToApply":"School's own site","DeadlineDate":"today-40","SubmittedDate":"today-41","Fee":0,"DecisionExpectedDate":"today-9","DecisionDate":"today-10","WaitlistRank":"14 of 80","PersonEducationID":"b-ed-midwich","DecisionNotes":"They call through the summer. Keep the phone on."},
-    {"Key":"b-app-summer","PersonID":"p-elliott","OrganizationID":"b-org-arcadia","Program":"High school summer astronomy session","Term":"Summer 2027","Status":"In progress","ApplicantKind":"Grades 1 to 12","HowToApply":"School's own site","DeadlineDate":"today+26","Fee":25,"DecisionExpectedDate":"today+3m","TestRule":"Not looked at","PersonEducationID":"b-ed-arcadia-ell","PortalURL":"https://arcadia.example.edu/summer","InterviewEventID":"b-ev-interview"},
+    {"Key":"b-app-midwich","PersonID":"p-newt","OrganizationID":"b-org-midwich","Program":"5th grade","Term":"Fall 2027","Status":"Waitlisted","ApplicantKind":"Grades 1 to 12","DecisionPlan":"Random draw","HowToApply":"School's own site","DeadlineDate":"today-40","SubmittedDate":"today-41","Fee":0,"DecisionExpectedDate":"today-9","DecisionDate":"today-10","WaitlistRank":"14 of 80","PersonEducationID":"b-ed-midwich","DecisionNotes":"They call through the summer. Keep the phone on.","InterestSentDate":"today-8"},
+    {"Key":"b-app-summer","PersonID":"p-elliott","OrganizationID":"b-org-arcadia","Program":"High school summer astronomy session","Term":"Summer 2027","Status":"In progress","ApplicantKind":"Grades 1 to 12","HowToApply":"School's own site","DeadlineDate":"today+26","Fee":25,"DecisionExpectedDate":"today+3m","TestRule":"Not looked at","PersonEducationID":"b-ed-arcadia-ell","PortalURL":"https://arcadia.example.edu/summer","InterviewEventID":"b-ev-interview","ScoresTheyUse":"Not sure"},
     {"Key":"b-app-mlis","OrganizationID":"b-org-arcadia","Program":"Library and Information Science","Term":"Fall 2018","Status":"Enrolled","ApplicantKind":"Graduate","DeadlineDate":"2018-02-01","SubmittedDate":"2018-01-22","Fee":60,"DecisionDate":"2018-03-30","ReplyByDate":"2018-04-15","DepositAmount":100,"DepositPaidDate":"2018-04-10","IsDepositRefundable":false,"PersonEducationID":"b-ed-mlis"},
     {"Key":"b-app-misk-grad","OrganizationID":"org-miskatonic","Program":"Rare Books and Manuscripts","Term":"Fall 2018","Status":"Not going","ApplicantKind":"Graduate","DeadlineDate":"2018-01-15","SubmittedDate":"2018-01-14","Fee":75,"DecisionDate":"2018-03-13","DecisionNotes":"They said yes. On-site only, and the reading room keeps odd hours."}
   ],
@@ -189,8 +188,8 @@
     {"Key":"b-co-sat","Name":"SAT prep from library books","CourseKind":"Exam prep","IsFree":true,"DurationHours":30}
   ],
   "CourseBooks": [
-    {"Key":"b-bk-1","CourseID":"b-co-arc150","Name":"Metadata workbook, spiral bound","PersonCourseID":"b-pc-arc150","Requirement":"Required","HaveStatus":"Have","HowGot":"Used","Price":22.5,"GotDate":"today-4m"},
-    {"Key":"b-bk-2","CourseID":"b-co-arc160","Name":"Cotton gloves and film cleaning kit","PersonCourseID":"b-pc-arc160","Requirement":"Required","HaveStatus":"Need","Notes":"Ask the lab for a loan before buying."},
+    {"Key":"b-bk-1","CourseID":"b-co-arc150","Name":"Metadata workbook, spiral bound","PersonCourseID":"b-pc-arc150","Requirement":"Required","HaveStatus":"Have","HowGot":"Used","Price":22.5,"GotDate":"today-4m","EditionText":"3rd edition","OlderEditionOK":"Yes"},
+    {"Key":"b-bk-2","CourseID":"b-co-arc160","Name":"Cotton gloves and film cleaning kit","PersonCourseID":"b-pc-arc160","Requirement":"Required","HaveStatus":"Need","Notes":"Ask the lab for a loan before buying.","BestPrice":31.4},
     {"Key":"b-bk-3","CourseID":"b-co-eng10","WorkID":"b-w-f451","PersonCourseID":"b-pc-eng10","Requirement":"Required","HaveStatus":"Borrowed","HowGot":"School gave it","GotDate":"today-21","ReturnBy":"today+25"},
     {"Key":"b-bk-4","CourseID":"b-co-phys","Name":"Physics textbook, online access","PersonCourseID":"b-pc-phys","Requirement":"Required","HaveStatus":"Have","HowGot":"Access code","AccessExpiresDate":"today+6m"},
     {"Key":"b-bk-5","CourseID":"b-co-read4","WorkID":"b-w-robot","PersonCourseID":"b-pc-read4","Requirement":"Recommended","HaveStatus":"Borrowed","HowGot":"Library","GotDate":"today-12","ReturnBy":"today+3"},
@@ -246,7 +245,7 @@
     {"Key":"b-cl-tutor","CourseID":"b-co-tutor","Name":"Thursday Spanish with Inés","EstablishmentID":"est-library","MeetingSchedule":"Every other Thu 5:30 to 6:15 PM","Status":"Active"},
     {"Key":"b-cl-phys","CourseID":"b-co-phys","TermID":"b-term-hs-q2","Name":"Honors Physics, period 3","SectionCode":"220-3","EstablishmentID":"est-school","RoomText":"Lab 2","Status":"Active","LatePolicy":"Half credit after one day","CalendarID":"b-cal-school"},
     {"Key":"b-cl-eng10","CourseID":"b-co-eng10","TermID":"b-term-hs-q2","Name":"English 10, period 5","SectionCode":"210-5","EstablishmentID":"est-school","RoomText":"114","Status":"Active","CalendarID":"b-cal-school"},
-    {"Key":"b-cl-4th","Name":"Miss Foley's 4th grade","EstablishmentID":"est-elementary","RoomText":"Room 12","Status":"Active","Description":"One room and one teacher for most subjects."}
+    {"Key":"b-cl-4th","Name":"Miss Walsh's 4th grade","EstablishmentID":"est-elementary","RoomText":"Room 12","Status":"Active","Description":"One room and one teacher for most subjects."}
   ],
   "ClassMeetings": [
     {"Key":"b-cmt-1","ClassID":"b-cl-arc150","DayOfWeek":"Tuesday","StartTime":"18:00","EndTime":"20:45","RoomText":"B-13"},
@@ -308,26 +307,26 @@
     {"Key":"b-gs-hv1","OrganizationID":"b-org-hillvalley","Letter":"1","MeaningText":"Needs help","SortOrder":4}
   ],
   "Assignments": [
-    {"Key":"b-as-1","ClassID":"b-cl-arc150","GradeCategoryID":"b-gc-2","Title":"Describe one unlabeled reel","AssignmentType":"Project","AssignedAt":"today-50 18:00","DueAt":"today-13 23:59","PointsPossible":100,"EstimateMinutes":480,"AllowLateSubmissions":true},
-    {"Key":"b-as-2","ClassID":"b-cl-arc150","GradeCategoryID":"b-gc-1","Title":"Exercise 9: dates you aren't sure of","DueAt":"today-20 18:00","PointsPossible":20},
-    {"Key":"b-as-3","ClassID":"b-cl-arc150","GradeCategoryID":"b-gc-3","Title":"Final exam","AssignmentType":"Final exam","DueAt":"today-9 18:00","PointsPossible":100},
+    {"Key":"b-as-1","ClassID":"b-cl-arc150","GradeCategoryID":"b-gc-2","Title":"Describe one unlabeled reel","AssignmentType":"Project","AssignedAt":"today-50 18:00","DueAt":"today-13 23:59","PointsPossible":100,"EstimateMinutes":480,"AllowLateSubmissions":true,"DoneDate":"today-14"},
+    {"Key":"b-as-2","ClassID":"b-cl-arc150","GradeCategoryID":"b-gc-1","Title":"Exercise 9: dates you aren't sure of","DueAt":"today-20 18:00","PointsPossible":20,"DoneDate":"today-19"},
+    {"Key":"b-as-3","ClassID":"b-cl-arc150","GradeCategoryID":"b-gc-3","Title":"Final exam","AssignmentType":"Final exam","DueAt":"today-9 18:00","PointsPossible":100,"DoneDate":"today-9","WhereText":"Room 118, any seat","LengthMinutes":120,"CoversText":"Weeks 1 to 14","AllowedText":"One page of notes"},
     {"Key":"b-as-4","ClassID":"b-cl-phys","GradeCategoryID":"b-gc-5","Title":"Falling bodies lab report","AssignmentType":"Lab","DueAt":"today-2 08:00","PointsPossible":50,"IsGroupWork":true,"MaterialsText":"Stopwatch, tape measure, two melons"},
-    {"Key":"b-as-5","ClassID":"b-cl-phys","GradeCategoryID":"b-gc-6","Title":"Unit 4 test: energy","AssignmentType":"Test","DueAt":"today-15 09:22","PointsPossible":80},
-    {"Key":"b-as-6","ClassID":"b-cl-eng10","Title":"Essay: who was afraid in 1938?","AssignmentType":"Essay","DueAt":"today+4 23:59","PointsPossible":100,"EstimateMinutes":300,"Instructions":"1,000 words on the War of the Worlds broadcast. Five sources, MLA style.","TurnInURL":"https://portal.sunnydale.example.org/turnin"},
+    {"Key":"b-as-5","ClassID":"b-cl-phys","GradeCategoryID":"b-gc-6","Title":"Unit 4 test: energy","AssignmentType":"Test","DueAt":"today-15 09:22","PointsPossible":80,"DoneDate":"today-15","LengthMinutes":42,"CoversText":"Unit 4, no projectiles","AllowedText":"Calculator and formula sheet"},
+    {"Key":"b-as-6","ClassID":"b-cl-eng10","Title":"Essay: who was afraid in 1938?","AssignmentType":"Essay","DueAt":"today+4 23:59","PointsPossible":100,"EstimateMinutes":300,"Instructions":"1,000 words on the War of the Worlds broadcast. Five sources, MLA style.","TurnInURL":"https://portal.sunnydale.example.org/turnin","ClosesAt":"today+7 23:59"},
     {"Key":"b-as-7","ClassID":"b-cl-eng10","Title":"Read Fahrenheit 451, part 2","AssignmentType":"Reading","DueAt":"today+12 12:06"},
     {"Key":"b-as-8","ClassID":"b-cl-4th","Title":"Reading log, 20 minutes a night","AssignmentType":"Reading","DueAt":"today+11 08:40"},
     {"Key":"b-as-9","ClassID":"b-cl-4th","Title":"Planet poster","AssignmentType":"Project","DueAt":"today+16 08:40","MaterialsText":"Poster board, glitter (not on the cat)"},
-    {"Key":"b-as-10","PersonCourseID":"b-pc-alg2","GradeCategoryID":"b-gc-7","Title":"Chapter 5 test","AssignmentType":"Test","DueAt":"today-11 10:55","PointsPossible":100},
+    {"Key":"b-as-10","PersonCourseID":"b-pc-alg2","GradeCategoryID":"b-gc-7","Title":"Chapter 5 test","AssignmentType":"Test","DueAt":"today-11 10:55","PointsPossible":100,"DoneDate":"today-11","CoversText":"Chapter 5","AllowedText":"Calculator"},
     {"Key":"b-as-11","PersonCourseID":"b-pc-lib210","Title":"Recorded interview with a family member","AssignmentType":"Project","DueAt":"today+38 23:59","PointsPossible":100,"EstimateMinutes":360}
   ],
   "Submissions": [
     {"Key":"b-sb-1","AssignmentID":"b-as-1","PersonCourseID":"b-pc-arc150","Status":"Graded","SubmittedAt":"today-14 22:41","PointsEarned":94,"GradedAt":"today-9 10:00","GradedByPersonID":"b-p-armitage","Feedback":"Careful work. I would not play reel 6 again.","MinutesSpent":505},
     {"Key":"b-sb-2","AssignmentID":"b-as-2","PersonCourseID":"b-pc-arc150","Status":"Graded","SubmittedAt":"today-19 09:00","PointsEarned":16,"LatePenaltyPercent":10,"Feedback":"One day late."},
     {"Key":"b-sb-3","AssignmentID":"b-as-3","PersonCourseID":"b-pc-arc150","Status":"Submitted","SubmittedAt":"today-9 20:12"},
-    {"Key":"b-sb-4","AssignmentID":"b-as-4","PersonCourseID":"b-pc-phys","Status":"Missing","MayRedoUntilDate":"today+13","Feedback":"Where is your half? Your partner turned hers in."},
+    {"Key":"b-sb-4","AssignmentID":"b-as-4","PersonCourseID":"b-pc-phys","Status":"Missing","MayRedoUntilDate":"today+13","Feedback":"Where is your half? Your partner turned hers in.","RedoPlan":"Will redo"},
     {"Key":"b-sb-5","AssignmentID":"b-as-5","PersonCourseID":"b-pc-phys","Status":"Graded","PointsEarned":71,"ClassAveragePercent":81,"SubmittedAt":"today-15 10:48"},
-    {"Key":"b-sb-6","AssignmentID":"b-as-6","PersonCourseID":"b-pc-eng10","Status":"Working on it","EssayID":"b-es-1938","TaskID":"b-task-essay","FileURL":"https://docs.example.org/1938-essay"},
-    {"Key":"b-sb-7","AssignmentID":"b-as-10","PersonCourseID":"b-pc-alg2","Status":"Returned","LetterGrade":"C","ScorePercent":74,"MayRedoUntilDate":"today+19"},
+    {"Key":"b-sb-6","AssignmentID":"b-as-6","PersonCourseID":"b-pc-eng10","Status":"Working on it","EssayID":"b-es-1938","TaskID":"b-task-essay","FileURL":"https://docs.example.org/1938-essay","ExtendedUntilDate":"today+5","GuessPercent":88},
+    {"Key":"b-sb-7","AssignmentID":"b-as-10","PersonCourseID":"b-pc-alg2","Status":"Returned","LetterGrade":"C","ScorePercent":74,"MayRedoUntilDate":"today+19","RedoPlan":"Not decided"},
     {"Key":"b-sb-8","AssignmentID":"b-as-9","PersonCourseID":"b-pc-read4","Status":"Not submitted"}
   ],
   "ReportCardGrades": [
@@ -376,9 +375,9 @@
     {"Key":"b-peo-4","ExamObjectiveID":"b-eo-4","Readiness":"Not started"}
   ],
   "PersonExams": [
-    {"Key":"b-pe-daa1","ExamID":"b-ex-daa","ExamType":"Certification","PersonCertificationID":"b-pcert-daa","Status":"Failed","ScheduledAt":"today-80 10:00","EstablishmentID":"b-est-testing","Score":66,"MaxScore":100,"Fee":175,"FeePaidDate":"today-3m","PaidBy":"Employer","RetakeFromDate":"today-20","Notes":"Four points short."},
+    {"Key":"b-pe-daa1","ExamID":"b-ex-daa","ExamType":"Certification","PersonCertificationID":"b-pcert-daa","Status":"Failed","ScheduledAt":"today-80 10:00","EstablishmentID":"b-est-testing","Score":66,"MaxScore":100,"PaidBy":"Employer","RetakeFromDate":"today-20","Notes":"Four points short."},
     {"Key":"b-pe-daa0","ExamID":"b-ex-daa","ExamType":"Certification","PersonCertificationID":"b-pcert-daa","Status":"Canceled","ScheduledAt":"today-110 10:00","EstablishmentID":"b-est-testing","Fee":175,"FeePaidDate":"today-5m","RefundAmount":125,"RefundDate":"today-3m","PaidBy":"You","Notes":"Newt was sick. They kept $50."},
-    {"Key":"b-pe-daa2","ExamID":"b-ex-daa","ExamType":"Certification","PersonCertificationID":"b-pcert-daa","Status":"Scheduled","ScheduledAt":"today+24 10:00","EstablishmentID":"b-est-testing","CalendarEventID":"b-ev-exam","ChangeByDate":"today+17","VoucherLastFour":"7G2Q","VoucherExpiresDate":"today+40","PaidBy":"Employer","TargetScore":75,"WhatToBring":"Photo ID that matches my registration, second pair of glasses","AccommodationStatus":"Not needed"},
+    {"Key":"b-pe-daa2","ExamID":"b-ex-daa","ExamType":"Certification","PersonCertificationID":"b-pcert-daa","Status":"Scheduled","ScheduledAt":"today+24 10:00","EstablishmentID":"b-est-testing","CalendarEventID":"b-ev-exam","ChangeByDate":"today+17","VoucherLastFour":"7G2Q","VoucherExpiresDate":"today+40","PaidBy":"Employer","TargetScore":75,"WhatToBring":"Photo ID that matches my registration, second pair of glasses","AccommodationStatus":"Not needed","RoomText":"Room B, seat given at the desk"},
     {"Key":"b-pe-psat","PersonID":"p-elliott","ExamID":"b-ex-psat","ExamType":"College admission","Status":"Taken","ScheduledAt":"today-70 08:00","EstablishmentID":"est-school","PaidBy":"School","Score":1190,"MaxScore":1520},
     {"Key":"b-pe-satp","PersonID":"p-elliott","ExamID":"b-ex-sat","ExamType":"College admission","Status":"Taken","ScheduledAt":"today-35 09:00","IsPractice":true,"Score":1170,"MaxScore":1600,"TargetScore":1330,"Notes":"Kitchen table, timer on, dog barking."},
     {"Key":"b-pe-sat","PersonID":"p-elliott","ExamID":"b-ex-sat","ExamType":"College admission","Status":"Planning","TargetScore":1330,"Notes":"Spring of 11th grade. No date yet."},
@@ -455,7 +454,7 @@
   ],
   "AidOffers": [
     {"Key":"b-of-cert","PersonEducationID":"b-ed-cert","OrganizationID":"b-org-cliffordville","AidYear":"2026-27","LetterDate":"today-6m","Status":"Accepted","Residency":"In state","LivingPlan":"With family","TuitionAndFees":1944,"BooksAndSupplies":180,"TravelCost":220,"IsCostMissing":true,"YearsToFinish":1,"PriorOfferID":"b-of-cert0"},
-    {"Key":"b-of-cert0","PersonEducationID":"b-ed-cert","OrganizationID":"b-org-cliffordville","AidYear":"2026-27","LetterDate":"today-7m","ReplyByDate":"today-6m","Status":"Asked for more","Residency":"Out of state","TuitionAndFees":4410,"YearsToFinish":1,"Notes":"They had us living in another state. Fixed in the second letter."},
+    {"Key":"b-of-cert0","PersonEducationID":"b-ed-cert","OrganizationID":"b-org-cliffordville","AidYear":"2026-27","LetterDate":"today-7m","ReplyByDate":"today-6m","Status":"Replaced","Residency":"Out of state","TuitionAndFees":4410,"YearsToFinish":1,"Notes":"They had us living in another state. Fixed in the second letter."},
     {"Key":"b-of-arc","PersonID":"p-elliott","PersonEducationID":"b-ed-arcadia-ell","OrganizationID":"b-org-arcadia","AidYear":"2029-30","LetterDate":"today-20","Status":"Estimated","Residency":"In state","LivingPlan":"On campus","TuitionAndFees":13120,"HousingAndFood":12460,"BooksAndSupplies":1050,"PersonalCost":1800,"LoanRatePercent":6.5,"Notes":"From the school's price calculator, not a real offer."},
     {"Key":"b-of-sol","PersonID":"p-elliott","PersonEducationID":"b-ed-solaris-ell","OrganizationID":"b-org-solaris","AidYear":"2029-30","LetterDate":"today-19","Status":"Estimated","Residency":"Same price for all","LivingPlan":"On campus","TuitionAndFees":63400,"HousingAndFood":17300,"BooksAndSupplies":1200,"TravelCost":600,"PersonalCost":1900,"LoanRatePercent":6.5}
   ],
@@ -479,6 +478,11 @@
     {"Key":"b-ar-8","AidFormID":"b-aid-2","RequirementType":"W-2 or pay stub","Name":"Both of our W-2s","Status":"Ready"},
     {"Key":"b-ar-9","AidFormID":"b-aid-2","RequirementType":"Account sign-in","Name":"Morgan's StudentAid.gov account","Status":"Received"},
     {"Key":"b-ar-10","SchoolApplicationID":"b-app-midwich","RequirementType":"Proof of address","Status":"Received","SentDate":"today-41","ReceivedDate":"today-39"}
+  ],
+  "ApplicationActivities": [
+    {"Key":"b-aa-1","PersonID":"p-elliott","ActivityKind":"Club","PositionText":"Telescope lead","OrganizationText":"Sunnydale High Astronomy Club","DescriptionText":"Ran 11 public viewing nights for 240 neighbors. Fixed the club's telescope with $18 of parts.","GradesText":"9, 10","WhenInYear":"All year","HoursPerWeek":3,"WeeksPerYear":40,"WillContinue":"Yes","PersonEducationID":"b-ed-elliott","SortOrder":1},
+    {"Key":"b-aa-2","PersonID":"p-elliott","ActivityKind":"Family duties","PositionText":"Looks after younger sister","OrganizationText":"Home","DescriptionText":"Meets Newt's bus, makes a snack and helps with 20 minutes of reading on days our parents work late.","GradesText":"9, 10","WhenInYear":"During the school year","HoursPerWeek":4,"WeeksPerYear":36,"WillContinue":"Yes","SortOrder":2},
+    {"Key":"b-aa-3","PersonID":"p-elliott","IsHonor":true,"PositionText":"Second place, county science fair","OrganizationText":"Lake County Science Fair","GradesText":"9","HonorLevel":"County or region","HonorDate":"today-9m","PersonEducationID":"b-ed-elliott","SortOrder":3}
   ],
   "Essays": [
     {"Key":"b-es-sky","PersonID":"p-elliott","Name":"The night the power went out","PieceType":"Full essay","Theme":"Why this subject","Status":"Ready","Body":"Every light on Maple Street went out at 6:43. The neighbors came outside and started guessing whose fault it was. I looked up instead. I had never seen the whole sky from my own yard before, and by the time the lights came back I had counted eleven satellites and lost track of the argument."},
@@ -504,9 +508,9 @@
     {"Key":"b-v-midwich","VisitDate":"today-52","PlaceName":"Midwich STEM Magnet School","Purpose":"School","Rating":3,"Miles":22,"WouldReturn":"Maybe"}
   ],
   "CampusVisits": [
-    {"Key":"b-cv-1","VisitID":"b-v-arcadia","PersonEducationID":"b-ed-arcadia-ell","VisitType":"Tour","MetPersonID":"b-p-trenton","ClassSatIn":"Astronomy 1101, 240 seats","LikedMost":"The planetarium, and students run the shows","WorriedAbout":"First-year classes are huge","FeltLike":"Could see myself there","FoodRating":3,"HousingRating":3,"SafetyRating":4,"AccessRating":5,"HasSignedIn":true,"FollowUpDate":"today+6"},
+    {"Key":"b-cv-1","VisitID":"b-v-arcadia","PersonEducationID":"b-ed-arcadia-ell","VisitType":"Tour","MetPersonID":"b-p-trenton","ClassSatIn":"Astronomy 1101, 240 seats","LikedMost":"The planetarium, and students run the shows","WorriedAbout":"First-year classes are huge","FeltLike":"Could see myself there","FoodRating":3,"HousingRating":3,"SafetyRating":4,"AccessRating":5,"HasSignedIn":true,"FollowUpDate":"today-41","FollowedUpDate":"today-40"},
     {"Key":"b-cv-2","VisitID":"b-v-solaris","PersonEducationID":"b-ed-solaris-ell","VisitType":"Online tour","LikedMost":"Undergraduates get telescope time","WorriedAbout":"Everyone on the call had already published something","FeltLike":"Maybe","HasSignedIn":true},
-    {"Key":"b-cv-3","VisitID":"b-v-midwich","PersonEducationID":"b-ed-midwich","VisitType":"Open house","LikedMost":"The robotics room","WorriedAbout":"The children were very quiet and all looked up at once","FeltLike":"Maybe","SafetyRating":4,"AccessRating":4}
+    {"Key":"b-cv-3","VisitID":"b-v-midwich","PersonEducationID":"b-ed-midwich","VisitType":"Open house","LikedMost":"The robotics room","WorriedAbout":"The children were very quiet and all looked up at once","FeltLike":"Maybe","SafetyRating":4,"AccessRating":4,"FollowUpDate":"today+6"}
   ],
   "SupportPlans": [
     {"Key":"b-sp-newt","PersonEducationID":"b-ed-newt","PlanType":"IEP","Status":"Active","RequestedDate":"today-15m","RequestDocumentID":"b-doc-eval","ConsentDate":"today-14m","EvaluationDueDate":"today-12m","EvaluationDoneDate":"today-12m","EligibilityText":"Specific learning disability, reading","StartDate":"today-11m","AnnualReviewDate":"today+27","ReevaluationDueDate":"today+24m","CaseManagerPersonID":"b-p-grep","StateKey":"state:US-OH","StrengthsText":"Big vocabulary, remembers whole stories, brave","ConcernsText":"Missed sessions in October. Reading out loud in front of the class.","SettingText":"Regular class with help outside it 30 minutes a day","HasSummerServices":false,"HasTransitionPlan":false,"ParentAgrees":"Partly","Notes":"We agreed to the services and not to the group size."},
@@ -582,7 +586,7 @@
   "FlashcardDecks": [
     {"Key":"b-dk-es","Name":"Spanish at the desk","DeckKind":"Words","LanguageID":"b-lang-es","NewCardsPerDay":5},
     {"Key":"b-dk-es-ph","Name":"Whole sentences","DeckKind":"Phrases","LanguageID":"b-lang-es","ParentDeckID":"b-dk-es"},
-    {"Key":"b-dk-daa","Name":"Archives exam","DeckKind":"Exam prep","ExamID":"b-ex-daa","SubjectID":"b-subj-archives"},
+    {"Key":"b-dk-daa","Name":"Archives exam","DeckKind":"Exam prep","ExamID":"b-ex-daa","SubjectID":"b-subj-archives","ReadyByDate":"today+22","RememberPercent":90,"MostReviewsPerDay":60,"NewCardOrder":"Mixed"},
     {"Key":"b-dk-newt","Name":"Newt's times tables","DeckKind":"Math facts","PersonID":"p-newt","IsForChild":true,"NewCardsPerDay":3},
     {"Key":"b-dk-saved","Name":"Things I saved","DeckKind":"Saved knowledge"},
     {"Key":"b-dk-sat","Name":"SAT words","DeckKind":"Words","PersonID":"p-elliott","IsPaused":true,"License":"Shared by a classmate","SourceURL":"https://decks.example.org/sat"}
@@ -590,13 +594,13 @@
   "Flashcards": [
     {"Key":"b-fc-1","FlashcardDeckID":"b-dk-es","Front":"la biblioteca","Back":"the library","DueDate":"today+30","IntervalDays":42,"EaseFactor":2.5,"State":"Review","CorrectStreak":6,"PartOfSpeech":"Noun","Example":"La biblioteca abre a las nueve.","LastReviewedAt":"today-12 21:00"},
     {"Key":"b-fc-2","FlashcardDeckID":"b-dk-es","Front":"el préstamo","Back":"the loan","DueDate":"today","IntervalDays":4,"EaseFactor":2.5,"State":"Review","CorrectStreak":2,"PartOfSpeech":"Noun","Hint":"Not la librería, that's a bookstore","LastReviewedAt":"today-4 21:20"},
-    {"Key":"b-fc-3","FlashcardDeckID":"b-dk-es","Front":"devolver","Back":"to return (a thing)","DueDate":"today-2","IntervalDays":3,"EaseFactor":1.8,"State":"Relearning","CorrectStreak":0,"PartOfSpeech":"Verb","LapseCount":3,"OtherAnswers":"to give back","LastReviewedAt":"today-5 21:00"},
+    {"Key":"b-fc-3","FlashcardDeckID":"b-dk-es","Front":"devolver","Back":"to return (a thing)","DueDate":"today-2","IntervalDays":3,"EaseFactor":1.8,"State":"Relearning","CorrectStreak":0,"PartOfSpeech":"Verb","LapseCount":3,"OtherAnswers":"to give back","LastReviewedAt":"today-5 21:00","HiddenUntilDate":"today+1"},
     {"Key":"b-fc-4","FlashcardDeckID":"b-dk-es","Front":"los anteojos","Back":"the glasses","DueDate":"today+23","IntervalDays":30,"EaseFactor":2.5,"State":"Review","CorrectStreak":5,"PartOfSpeech":"Noun","OtherAnswers":"eyeglasses\nspectacles","Example":"Sus anteojos están en la mesa, señor Bemis.","LastReviewedAt":"today-7 21:00"},
     {"Key":"b-fc-5","FlashcardDeckID":"b-dk-es","Front":"el bibliotecario","Back":"the librarian","DueDate":"today+1","IntervalDays":1,"EaseFactor":2.5,"State":"Learning","CorrectStreak":1,"PartOfSpeech":"Noun","CardType":"Both ways"},
     {"Key":"b-fc-6","FlashcardDeckID":"b-dk-es-ph","Front":"¿En qué puedo {{ayudarle}}?","DueDate":"today","IntervalDays":7,"EaseFactor":2.5,"State":"Review","CorrectStreak":3,"CardType":"Fill in the blank","LastReviewedAt":"today-7 21:05"},
     {"Key":"b-fc-7","FlashcardDeckID":"b-dk-daa","Front":"What does a checksum prove?","Back":"That a file has or hasn't changed since the last check. It doesn't say what changed.","DueDate":"today+1","IntervalDays":2,"EaseFactor":2.5,"State":"Learning","CorrectStreak":1,"ExamObjectiveID":"b-eo-5","LastReviewedAt":"today-1 21:40"},
     {"Key":"b-fc-8","FlashcardDeckID":"b-dk-daa","Front":"Three copies, two kinds of storage, one ___","Back":"somewhere else","DueDate":"today+9","IntervalDays":14,"EaseFactor":2.5,"State":"Review","CorrectStreak":4,"ExamObjectiveID":"b-eo-3","LastReviewedAt":"today-5 21:00"},
-    {"Key":"b-fc-9","FlashcardDeckID":"b-dk-newt","Front":"7 × 8","Back":"56","DueDate":"today","IntervalDays":1,"EaseFactor":1.5,"State":"Relearning","CorrectStreak":0,"LapseCount":4,"CardType":"Type the answer","LastReviewedAt":"today-1 08:05"},
+    {"Key":"b-fc-9","FlashcardDeckID":"b-dk-newt","Front":"7 × 8","Back":"56","DueDate":"today","IntervalDays":1,"EaseFactor":1.5,"State":"Relearning","CorrectStreak":0,"LapseCount":4,"CardType":"Type the answer","LastReviewedAt":"today-1 08:05","Flag":"Too hard","Stability":1.2,"Difficulty":8.9},
     {"Key":"b-fc-10","FlashcardDeckID":"b-dk-newt","Front":"6 × 6","Back":"36","DueDate":"today+12","IntervalDays":15,"EaseFactor":2.5,"State":"Review","CorrectStreak":5,"CardType":"Type the answer","LastReviewedAt":"today-3 08:05"},
     {"Key":"b-fc-11","FlashcardDeckID":"b-dk-saved","Front":"What is petrichor?","Back":"The smell of rain on dry ground","DueDate":"today+5","IntervalDays":8,"EaseFactor":2.5,"State":"Review","CorrectStreak":2,"GlossaryTermID":"b-gl-petrichor","KnowledgeCardID":"b-kc-petrichor","SourceEntityType":"GlossaryTerms","SourceEntityKey":"b-gl-petrichor","MadeBy":"Ready-made"},
     {"Key":"b-fc-12","FlashcardDeckID":"b-dk-sat","Front":"laconic","Back":"using few words","EaseFactor":2.5,"State":"Paused","CorrectStreak":0,"PartOfSpeech":"Adjective"}
@@ -624,7 +628,7 @@
   ],
   "TeachBacks": [
     {"Key":"b-tb-1","TopicText":"Why two copies on one drive aren't a backup","ExplanationText":"Because the thing that kills one kills the other.","ExplainedDate":"today-4","AskAgainDate":"today+3","HowItWent":"Some gaps","GapsText":"Couldn't say how often to check them","StudySessionID":"b-ses-2"},
-    {"Key":"b-tb-2","PersonID":"p-elliott","TopicText":"Why falling things fall at the same rate","ExplanationText":"The heavy one gets pulled harder but is harder to move, so it evens out. Unless it's a feather.","ExplainedDate":"today-9","AskAgainDate":"today-2","HowItWent":"Easy","PersonCourseID":"b-pc-phys","LessonID":"b-ls-p1"},
+    {"Key":"b-tb-2","PersonID":"p-elliott","TopicText":"Why falling things fall at the same rate","ExplanationText":"The heavy one gets pulled harder but is harder to move, so it evens out. Unless it's a feather.","ExplainedDate":"today-9","AskAgainDate":"today-2","HowItWent":"Easy","PersonCourseID":"b-pc-phys","LessonID":"b-ls-p1","AskedAgainDate":"today-2"},
     {"Key":"b-tb-3","PersonID":"p-elliott","TopicText":"Why falling things fall at the same rate","ExplanationText":"More pull, more stubbornness, same speed. Air is the troublemaker.","ExplainedDate":"today-2","Round":2,"EarlierTeachBackID":"b-tb-2","HowItWent":"Easy"}
   ],
   "KnowledgeCards": [
@@ -690,14 +694,14 @@
   ],
   "BibliographyEntries": [
     {"Key":"b-be-broadcast","SourceType":"Other","Title":"The War of the Worlds","ContainerTitle":"The Mercury Theatre on the Air","Publisher":"CBS Radio","PublishedDate":"1938-10-30","FilledFrom":"You","MissingText":"Where the recording was heard"},
-    {"Key":"b-be-frank","SourceType":"Book","Title":"Frankenstein","OriginalDate":"1818","Publisher":"Unknown edition from the basement","WorkID":"b-w-frank","FilledFrom":"You","MissingText":"Edition and year of this copy"},
+    {"Key":"b-be-frank","SourceType":"Book","Title":"Frankenstein","OriginalDate":"1818","Publisher":"Unknown edition from the basement","WorkID":"c1-w-frankenstein","FilledFrom":"You","MissingText":"Edition and year of this copy"},
     {"Key":"b-be-interview","SourceType":"Interview","Title":"Interview about listening to the radio as a girl","PublishedDate":"today-6","FilledFrom":"You","PlaceText":"Mentor, Ohio"},
     {"Key":"b-be-testing","SourceType":"Journal article","Title":"Test-Enhanced Learning: Taking Memory Tests Improves Long-Term Retention","ContainerTitle":"Psychological Science","PublishedDate":"2006","Volume":"17","Issue":"3","Pages":"249-255","DOI":"10.1111/j.1467-9280.2006.01693.x","SavedPaperID":"b-pp-testing","FilledFrom":"Crossref"},
-    {"Key":"b-be-page","SourceType":"Web page","Title":"Caring for home movies","ContainerTitle":"Guild of Archive Workers","PublisherOrganizationID":"b-org-guild","URL":"https://guild.example.org/home-movies","AccessedDate":"today-20","FilledFrom":"The page itself","MissingText":"No author found"}
+    {"Key":"b-be-page","SourceType":"Web page","Title":"Caring for home movies","ContainerTitle":"Guild of Archive Workers","PublisherOrganizationID":"b-org-guild","URL":"https://guild.example.org/home-movies","AccessedDate":"today-20","FilledFrom":"The page itself","MissingText":"No author found","SavedCopyURL":"https://archive.example.org/home-movies","ShortTitle":"Caring for home movies"}
   ],
   "BibliographyItems": [
-    {"Key":"b-bi-1","BibliographyID":"b-bib-1938","BibliographyEntryID":"b-be-broadcast","SortOrder":1,"AnnotationText":"The show itself. Notice how often it says it is a play."},
-    {"Key":"b-bi-2","BibliographyID":"b-bib-1938","BibliographyEntryID":"b-be-interview","SortOrder":2,"AnnotationText":"Grandma was not born yet in 1938, so this is about later shows. Say so in the essay."},
+    {"Key":"b-bi-1","BibliographyID":"b-bib-1938","BibliographyEntryID":"b-be-broadcast","SortOrder":1,"AnnotationText":"The show itself. Notice how often it says it is a play.","UsedForText":"The show told listeners it was a play"},
+    {"Key":"b-bi-2","BibliographyID":"b-bib-1938","BibliographyEntryID":"b-be-interview","SortOrder":2,"AnnotationText":"Grandma was not born yet in 1938, so this is about later shows. Say so in the essay.","Use":"Might use"},
     {"Key":"b-bi-3","BibliographyID":"b-bib-1938","BibliographyEntryID":"b-be-frank","SortOrder":3,"PagesCited":"12"},
     {"Key":"b-bi-4","BibliographyID":"b-bib-reel","BibliographyEntryID":"b-be-page","SortOrder":1}
   ],
@@ -782,7 +786,7 @@
     {"Key":"b-ev-exams","CalendarID":"b-cal-school","Title":"High school semester exams","StartAt":"today+21 07:35","EndAt":"today+25 11:30","SchoolDayKind":"Exams","EventKind":"Class"},
     {"Key":"b-ev-planet","CalendarID":"b-cal-school","Title":"4th grade planetarium trip","StartAt":"today+20 09:00","EndAt":"today+20 14:00","EventKind":"Class","SchoolDayKind":"School event","ForPersonID":"p-newt","BringText":"Bag lunch, a sweater"},
     {"Key":"b-ev-eyes","CalendarID":"cal-family","Title":"Newt: eye doctor","StartAt":"today-22 10:45","EndAt":"today-22 11:45","EventKind":"Appointment","ForPersonID":"p-newt"},
-    {"Key":"b-ev-conf","CalendarID":"cal-family","Title":"Conference with Miss Foley","StartAt":"today-29 17:15","EndAt":"today-29 17:35","EventKind":"Meeting","SchoolDayKind":"Conference","EstablishmentID":"est-elementary","EntityType":"SchoolYears","EntityKey":"b-sy-newt","OutcomeNotes":"Good year so far. Ask about the missed reading sessions."},
+    {"Key":"b-ev-conf","CalendarID":"cal-family","Title":"Conference with Miss Walsh","StartAt":"today-29 17:15","EndAt":"today-29 17:35","EventKind":"Meeting","SchoolDayKind":"Conference","EstablishmentID":"est-elementary","EntityType":"SchoolYears","EntityKey":"b-sy-newt","OutcomeNotes":"Good year so far. Ask about the missed reading sessions."},
     {"Key":"b-ev-iep","CalendarID":"cal-family","Title":"Yearly plan meeting for Newt","StartAt":"today+27 15:30","EndAt":"today+27 16:30","EventKind":"Meeting","EstablishmentID":"est-elementary","EntityType":"SupportPlans","EntityKey":"b-sp-newt","IsPrivate":true,"BringText":"Service log, report card, questions","CoverTitle":"School meeting"},
     {"Key":"b-ev-exam","CalendarID":"cal-me","Title":"Archives exam, second try","StartAt":"today+24 10:00","EndAt":"today+24 12:00","EventKind":"Deadline","EstablishmentID":"b-est-testing","EntityType":"PersonExams","EntityKey":"b-pe-daa2","BringText":"Photo ID, both pairs of glasses","TravelMinutes":35},
     {"Key":"b-ev-interview","CalendarID":"cal-family","Title":"Video interview, summer astronomy session","StartAt":"today+33 16:00","EndAt":"today+33 16:20","EventKind":"Interview","ForPersonID":"p-elliott","MeetingURL":"https://meet.example.org/arcadia"},

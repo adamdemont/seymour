@@ -6,16 +6,14 @@
     {"Key":"d1-org-pension","Name":"Public Employees Retirement Office","OrganizationType":"Government agency","Phone":"614-555-0133","MyStatus":"Using"},
     {"Key":"d1-org-loans","Name":"Moonbase Loan Servicing","OrganizationType":"Company","Phone":"800-555-0147","PhoneTreeNotes":"Say \"representative\" twice, then 3.","MyStatus":"Using"},
     {"Key":"d1-org-oldloans","Name":"Jupiter Mining Loan Company","OrganizationType":"Company","MyStatus":"Used before"},
-    {"Key":"d1-org-power","Name":"Frankenstein Light and Gas","OrganizationType":"Company","Phone":"440-555-0191","MyStatus":"Using"},
-    {"Key":"d1-org-mobile","Name":"Tricorder Mobile","OrganizationType":"Company","Phone":"800-555-0163","MyStatus":"Using"},
+    {"Key":"d1-org-power","Name":"Frankenstein Light and Gas","OrganizationType":"Company","Phone":"440-555-0191","MyStatus":"Using","WebsiteURL":"https://franklg.example.com","PhoneTreeNotes":"Say \"outage\" twice, then your street name."},
+    {"Key":"d1-org-mobile","Name":"Tricorder Mobile","OrganizationType":"Company","Phone":"800-555-0163","MyStatus":"Using","FraudPhone":"800-555-0148"},
     {"Key":"d1-org-siren","Name":"Siren Song Music","OrganizationType":"Streaming service","MyStatus":"Considering"},
-    {"Key":"d1-org-gazette","Name":"The Willoughby Gazette","OrganizationType":"Publisher","Phone":"440-555-0192","MyStatus":"Using"},
     {"Key":"d1-org-crypt","Name":"Crypt Comics Box","OrganizationType":"Company","MyStatus":"Used before"},
     {"Key":"d1-org-nostromo","Name":"Nostromo Fitness","OrganizationType":"Company","Phone":"440-555-0193","MyStatus":"Used before"},
     {"Key":"d1-org-cloud","Name":"Cloud City Storage","OrganizationType":"Company","MyStatus":"Using"},
     {"Key":"d1-org-afterschool","Name":"Time Tunnel After School","OrganizationType":"Nonprofit","Phone":"440-555-0143","MyStatus":"Using"},
     {"Key":"d1-org-collector","Name":"Soylent Recovery Partners","OrganizationType":"Company","Phone":"800-555-0199","MyStatus":"Avoiding","AvoidReason":"Trying to collect a gym bill we never owed"},
-    {"Key":"d1-org-irs","Name":"Internal Revenue Service","OrganizationType":"Government agency","WebsiteURL":"https://www.irs.gov"},
     {"Key":"d1-org-ohiotax","Name":"Ohio Department of Taxation","OrganizationType":"Government agency","WebsiteURL":"https://tax.ohio.gov"},
     {"Key":"d1-org-county","Name":"Lake County Treasurer","OrganizationType":"Government agency"}
   ],
@@ -69,10 +67,10 @@
     {"Key":"d1-rate-sav-2","AccountID":"acct-savings","RatePercent":1.25,"StartDate":"today-74","Notes":"Cut with no letter. Found it on the statement."},
     {"Key":"d1-rate-card-1","AccountID":"acct-card","RateType":"Purchases","RatePercent":22.99,"StartDate":"today-14m"},
     {"Key":"d1-rate-card-2","AccountID":"acct-card","RateType":"Cash advance","RatePercent":29.99,"StartDate":"today-14m"},
-    {"Key":"d1-rate-card-3","AccountID":"acct-card","RateType":"Promo","RatePercent":0,"StartDate":"today-128","EndDate":"today+42","Notes":"On the refrigerator only."}
+    {"Key":"d1-rate-card-3","AccountID":"acct-card","RateType":"Promo","RatePercent":0,"StartDate":"today-128","EndDate":"today+42","Notes":"On the chest freezer only."}
   ],
   "PaymentCards": [
-    {"Key":"d1-card-debit-r","AccountID":"acct-checking","Name":"Rowan's debit card","CardType":"Debit","LastFour":"1959","HolderPersonID":"p-rowan","ExpirationDate":"today+30"},
+    {"Key":"d1-card-debit-r","AccountID":"acct-checking","Name":"Rowan's debit card","CardType":"Debit","LastFour":"1959","HolderPersonID":"p-rowan","ExpirationDate":"today+30","DailyCashLimit":500,"DailySpendingLimit":2500},
     {"Key":"d1-card-debit-m","AccountID":"acct-checking","Name":"Morgan's debit card","CardType":"Debit","LastFour":"1985","HolderPersonID":"p-morgan","ExpirationDate":"today+19m"},
     {"Key":"d1-card-old","AccountID":"acct-card","Name":"Gringotts card (old number)","CardType":"Credit","LastFour":"0713","HolderPersonID":"p-rowan","Status":"Number stolen","LostDate":"today-24","ReplacedByCardID":"d1-card-new","Notes":"Never left the wallet. The number was used at a gas pump."},
     {"Key":"d1-card-new","AccountID":"acct-card","Name":"Gringotts card","CardType":"Credit","LastFour":"0934","HolderPersonID":"p-rowan","ExpirationDate":"today+4y"},
@@ -128,7 +126,7 @@
     {"Key":"d1-line-pets","BudgetID":"d1-bud-now","Name":"Jonesy and K-9","PlannedAmount":60,"BudgetGroup":"Needs","CategoryID":"d1-cat-pets","SortOrder":13},
     {"Key":"d1-line-dining","BudgetID":"d1-bud-now","Name":"Eating out","PlannedAmount":230,"BudgetGroup":"Wants","CategoryID":"d1-cat-dining","AlertPercent":90,"SortOrder":14},
     {"Key":"d1-line-fun","BudgetID":"d1-bud-now","Name":"Fun","PlannedAmount":160,"BudgetGroup":"Wants","CategoryID":"d1-cat-fun","SortOrder":15},
-    {"Key":"d1-line-gifts","BudgetID":"d1-bud-now","Name":"Gifts","PlannedAmount":150,"BudgetGroup":"Wants","CategoryID":"d1-cat-gifts","RollsOver":true,"SortOrder":16},
+    {"Key":"d1-line-gifts","BudgetID":"d1-bud-now","Name":"Gifts","PlannedAmount":150,"BudgetGroup":"Wants","CategoryID":"d1-cat-gifts","RollsOver":true,"SortOrder":16,"FillStyle":"Fill up to the amount"},
     {"Key":"d1-line-comics","BudgetID":"d1-bud-now","Name":"Elliott's comics","PlannedAmount":25,"BudgetGroup":"Wants","CategoryID":null,"ForPersonID":"p-elliott","ParentLineID":"d1-line-fun","IsCashEnvelope":true,"AccountID":"d1-acct-cash","SortOrder":17},
     {"Key":"d1-line-loans","BudgetID":"d1-bud-now","Name":"Car and school loans","PlannedAmount":307,"BudgetGroup":"Savings and debt","CategoryID":"d1-cat-interest","LineType":"Debt payment","ExtraOrder":2,"ExtraPercent":50,"SortOrder":18},
     {"Key":"d1-line-rainy","BudgetID":"d1-bud-now","Name":"Rainy day fund","PlannedAmount":400,"BudgetGroup":"Savings and debt","CategoryID":null,"LineType":"Savings","SavingsGoalID":"d1-goal-rainy","ExtraOrder":1,"ExtraPercent":50,"SortOrder":19},
@@ -231,7 +229,7 @@
     {"Key":"d1-txn-carloan-2-in","AccountID":"acct-carloan","TransactionDate":"today-136","Amount":172.96,"PayeeName":"Payment received","IsTransfer":true,"TransferTransactionID":"d1-txn-carloan-2"},
     {"Key":"d1-txn-pay-rowan-2","AccountID":"acct-checking","TransactionDate":"today-131","Amount":3377.96,"EnteredBy":"Import","PayeeName":"Serling Public Library","PayeeOrganizationID":"org-serling","CategoryID":"d1-cat-income","IncomeSourceID":"d1-inc-rowan","PersonOrganizationID":"job-library","RecurringTransactionID":"d1-rec-pay-rowan","OriginalText":"SERLING PUB LIB PAYROLL PPD"},
     {"Key":"d1-txn-groc-6","AccountID":"acct-card","TransactionDate":"today-131","Amount":-251.93,"EnteredBy":"Import","PayeeName":"Soylent Market","EstablishmentID":"est-grocer","CategoryID":"d1-cat-groceries","PaymentCardID":"d1-card-old","SpentByPersonID":"p-rowan","CategoryRuleID":"d1-rule-groc","OriginalText":"SOYLENT MKT 0182 WILLOUGHBY OH"},
-    {"Key":"d1-txn-fridge","AccountID":"acct-card","TransactionDate":"today-127","Amount":-899,"PayeeName":"Acme Hardware","PayeeOrganizationID":"org-acme","EstablishmentID":"est-acme","CategoryID":"d1-cat-housing","IsOneTime":true,"SalesTaxAmount":60.76,"Notes":"Refrigerator, 0% for the first months."},
+    {"Key":"d1-txn-fridge","AccountID":"acct-card","TransactionDate":"today-127","Amount":-899,"PayeeName":"Acme Hardware","PayeeOrganizationID":"org-acme","EstablishmentID":"est-acme","CategoryID":"d1-cat-housing","IsOneTime":true,"SalesTaxAmount":60.76,"Notes":"Chest freezer, 0% for the first months."},
     {"Key":"d1-txn-gas-3","AccountID":"acct-card","TransactionDate":"today-126","Amount":-39.65,"EnteredBy":"Import","PayeeName":"Fury Road Fuel","CategoryID":"d1-cat-fuel","PaymentCardID":"d1-card-old","SpentByPersonID":"p-rowan","CategoryRuleID":"d1-rule-fuel","OriginalText":"FURY ROAD FUEL 88"},
     {"Key":"d1-txn-interest-1","AccountID":"acct-savings","TransactionDate":"today-124","Amount":37.4,"PayeeName":"Interest","PayeeOrganizationID":"org-bedford","CategoryID":"d1-cat-income","IncomeSourceID":"d1-inc-interest"},
     {"Key":"d1-txn-groc-7","AccountID":"acct-card","TransactionDate":"today-122","Amount":-208.86,"EnteredBy":"Import","PayeeName":"Soylent Market","EstablishmentID":"est-grocer","CategoryID":"d1-cat-groceries","PaymentCardID":"d1-card-old","SpentByPersonID":"p-rowan","CategoryRuleID":"d1-rule-groc","OriginalText":"SOYLENT MKT 0182 WILLOUGHBY OH"},
@@ -259,7 +257,7 @@
     {"Key":"d1-txn-gas-4","AccountID":"acct-card","TransactionDate":"today-104","Amount":-45.02,"EnteredBy":"Import","PayeeName":"Fury Road Fuel","CategoryID":"d1-cat-fuel","PaymentCardID":"d1-card-morgan","SpentByPersonID":"p-morgan","CategoryRuleID":"d1-rule-fuel","OriginalText":"FURY ROAD FUEL 88"},
     {"Key":"d1-txn-cinema","AccountID":"acct-card","TransactionDate":"today-102","Amount":-46,"PayeeName":"The Orpheum Cinema","EstablishmentID":"est-cinema","CategoryID":"d1-cat-fun"},
     {"Key":"d1-txn-pay-rowan-3","AccountID":"acct-checking","TransactionDate":"today-100","Amount":3377.96,"EnteredBy":"Import","PayeeName":"Serling Public Library","PayeeOrganizationID":"org-serling","CategoryID":"d1-cat-income","IncomeSourceID":"d1-inc-rowan","PersonOrganizationID":"job-library","RecurringTransactionID":"d1-rec-pay-rowan","OriginalText":"SERLING PUB LIB PAYROLL PPD"},
-    {"Key":"d1-txn-est-tax","AccountID":"acct-checking","TransactionDate":"today-99","Amount":-60,"PayeeName":"Internal Revenue Service","PayeeOrganizationID":"d1-org-irs","CategoryID":"d1-cat-taxes","IncomeSourceID":"d1-inc-books"},
+    {"Key":"d1-txn-est-tax","AccountID":"acct-checking","TransactionDate":"today-99","Amount":-60,"PayeeName":"Internal Revenue Service","PayeeOrganizationID":"e-org-irs","CategoryID":"d1-cat-taxes","IncomeSourceID":"d1-inc-books"},
     {"Key":"d1-txn-groc-10","AccountID":"acct-card","TransactionDate":"today-95","Amount":-256.37,"EnteredBy":"Import","PayeeName":"Soylent Market","EstablishmentID":"est-grocer","CategoryID":"d1-cat-groceries","PaymentCardID":"d1-card-old","SpentByPersonID":"p-rowan","CategoryRuleID":"d1-rule-groc","OriginalText":"SOYLENT MKT 0182 WILLOUGHBY OH"},
     {"Key":"d1-txn-pay-morgan-7","AccountID":"acct-checking","TransactionDate":"today-90","Amount":1400,"EnteredBy":"Import","PayeeName":"Arkham General Hospital","PayeeOrganizationID":"a-org-arkham","CategoryID":"d1-cat-income","IncomeSourceID":"a1-inc-arkham","PersonOrganizationID":"a2-job-arkham","OriginalText":"ARKHAM GENERAL DIR DEP","RecurringTransactionID":"d1-rec-pay-morgan","Notes":"Payroll lost the split form. Three whole checks went to the other account first."},
     {"Key":"d1-txn-lend-ash","AccountID":"acct-checking","TransactionDate":"today-90","Amount":-300,"IsTransfer":true,"TransferTransactionID":"d1-txn-lend-ash-in","PayeeName":"Ash Williams","PayeePersonID":"p-ash","Notes":"Lent, not spent."},
@@ -323,7 +321,7 @@
     {"Key":"d1-txn-yardsale","TransactionDate":"today-48","Amount":-15,"PayeeName":"Yard sale on Maple Street","CategoryID":"d1-cat-fun","SpentByPersonID":"p-elliott","Notes":"Telescope case, paid from a coat pocket. No account."},
     {"Key":"d1-txn-cardpay-5","AccountID":"acct-checking","TransactionDate":"today-48","Amount":-1305.56,"IsTransfer":true,"TransferTransactionID":"d1-txn-cardpay-5-in","EnteredBy":"Import","PayeeName":"Gringotts Card Services","PayeeOrganizationID":"org-gringotts","RecurringTransactionID":"d1-rec-card","OriginalText":"GRINGOTTS CARD AUTOPAY","CategoryRuleID":"d1-rule-card","Status":"Reconciled","ReconciliationID":"d1-recon-2"},
     {"Key":"d1-txn-cardpay-5-in","AccountID":"acct-card","TransactionDate":"today-48","Amount":1305.56,"IsTransfer":true,"TransferTransactionID":"d1-txn-cardpay-5","PayeeName":"Payment, thank you"},
-    {"Key":"d1-txn-water-2","AccountID":"acct-checking","TransactionDate":"today-47","Amount":-118.4,"EnteredBy":"Import","PayeeName":"City of Willoughby Water","PayeeOrganizationID":"org-city","CategoryID":"d1-cat-utilities","RecurringTransactionID":"d1-rec-water","Status":"Reconciled","ReconciliationID":"d1-recon-2"},
+    {"Key":"d1-txn-water-2","AccountID":"acct-checking","TransactionDate":"today-47","Amount":-118.4,"EnteredBy":"Import","PayeeName":"City of Willoughby Water","PayeeOrganizationID":"org-city","CategoryID":"d1-cat-utilities","RecurringTransactionID":"d1-rec-water","Status":"Reconciled","ReconciliationID":"d1-recon-2","CheckNumber":"1202"},
     {"Key":"d1-txn-internet-5","AccountID":"acct-card","TransactionDate":"today-46","Amount":-75,"EnteredBy":"Import","PayeeName":"Monolith Broadband","PayeeOrganizationID":"org-monolith","CategoryID":"d1-cat-phone","RecurringTransactionID":"d1-rec-internet","OriginalText":"MONOLITH BROADBAND 0001"},
     {"Key":"d1-txn-carloan-5","AccountID":"acct-checking","TransactionDate":"today-44","Amount":-189,"EnteredBy":"Import","PayeeName":"Bedford Falls Building and Loan","PayeeOrganizationID":"org-bedford","RecurringTransactionID":"d1-rec-carloan","OriginalText":"BEDFORD FALLS AUTO LN","Status":"Reconciled","ReconciliationID":"d1-recon-2"},
     {"Key":"d1-txn-carloan-5-in","AccountID":"acct-carloan","TransactionDate":"today-44","Amount":175.09,"PayeeName":"Payment received","IsTransfer":true,"TransferTransactionID":"d1-txn-carloan-5"},
@@ -381,9 +379,9 @@
     {"Key":"d1-txn-dining-3","AccountID":"acct-card","TransactionDate":"today-8","Amount":-47.9,"PayeeName":"The Busy Bee Cafe","EstablishmentID":"est-diner","CategoryID":"d1-cat-dining","PaymentCardID":"d1-card-new"},
     {"Key":"d1-txn-pay-morgan-13","AccountID":"acct-checking","TransactionDate":"today-6","Amount":1400,"EnteredBy":"Import","PayeeName":"Arkham General Hospital","PayeeOrganizationID":"a-org-arkham","CategoryID":"d1-cat-income","IncomeSourceID":"a1-inc-arkham","PersonOrganizationID":"a2-job-arkham","OriginalText":"ARKHAM GENERAL DIR DEP","PayStubID":"a1-stub-3","RecurringTransactionID":"d1-rec-pay-morgan","ImportID":"d1-import-1"},
     {"Key":"d1-txn-pay-morgan-13-own","AccountID":"d1-acct-morgan","TransactionDate":"today-6","Amount":855.02,"EnteredBy":"Import","PayeeName":"Arkham General Hospital","PayeeOrganizationID":"a-org-arkham","CategoryID":"d1-cat-income","IncomeSourceID":"a1-inc-arkham","PersonOrganizationID":"a2-job-arkham","OriginalText":"ARKHAM GENERAL DIR DEP","PayStubID":"a1-stub-3"},
-    {"Key":"d1-txn-groc-20","AccountID":"acct-card","TransactionDate":"today-5","Amount":-234.17,"EnteredBy":"Import","PayeeName":"Soylent Market","EstablishmentID":"est-grocer","CategoryID":"d1-cat-groceries","PaymentCardID":"d1-card-morgan","SpentByPersonID":"p-morgan","CategoryRuleID":"d1-rule-groc","OriginalText":"SOYLENT MKT 0182 WILLOUGHBY OH"},
-    {"Key":"d1-txn-lesson","AccountID":"acct-checking","TransactionDate":"today-4","Amount":-45,"PayeeName":"Piano teacher","CategoryID":"d1-cat-kids","Notes":"Newt's lessons. The check cleared."},
-    {"Key":"d1-txn-gas-hold","AccountID":"acct-card","TransactionDate":"today-1","Amount":-1,"EnteredBy":"Import","PayeeName":"Fury Road Fuel","CategoryID":"d1-cat-fuel","Status":"Pending","PaymentCardID":"d1-card-new","Notes":"A $1 hold. The real amount replaces it in a day or two."}
+    {"Key":"d1-txn-groc-20","AccountID":"acct-card","TransactionDate":"today-5","Amount":-234.17,"EnteredBy":"Import","PayeeName":"Soylent Market","EstablishmentID":"est-grocer","CategoryID":"d1-cat-groceries","PaymentCardID":"d1-card-morgan","SpentByPersonID":"p-morgan","CategoryRuleID":"d1-rule-groc","OriginalText":"SOYLENT MKT 0182 WILLOUGHBY OH","IsReviewed":false},
+    {"Key":"d1-txn-lesson","AccountID":"acct-checking","TransactionDate":"today-4","Amount":-45,"PayeeName":"Piano teacher","CategoryID":"d1-cat-kids","Notes":"Newt's lessons. The check cleared.","CheckNumber":"1204"},
+    {"Key":"d1-txn-gas-hold","AccountID":"acct-card","TransactionDate":"today-1","Amount":-1,"EnteredBy":"Import","PayeeName":"Fury Road Fuel","CategoryID":"d1-cat-fuel","Status":"Pending","PaymentCardID":"d1-card-new","Notes":"A $1 hold. The real amount replaces it in a day or two.","IsReviewed":false}
   ],
   "Reconciliations": [
     {"Key":"d1-recon-1","AccountID":"acct-checking","StatementDate":"today-54","StatementStartDate":"today-84","StartingBalance":8789.54,"EndingBalance":6230.85,"Status":"Locked","LockedAt":"today-50 20:15"},
@@ -430,13 +428,13 @@
     {"Key":"d1-rec-carloan","AccountID":"acct-checking","PayeeName":"Bedford Falls Building and Loan","PayeeOrganizationID":"org-bedford","RecurringType":"Loan payment","Amount":-189,"NextDueDate":"today+16","PaymentMethod":"Autopay from bank","IsAutoPay":true,"ToAccountID":"acct-carloan","PayPriority":"Transportation","IsEssential":true,"EntityType":"Vehicles","EntityKey":"car-ecto","BudgetLineID":"d1-line-loans"},
     {"Key":"d1-rec-student","AccountID":"acct-checking","PayeeName":"Moonbase Loan Servicing","PayeeOrganizationID":"d1-org-loans","RecurringType":"Loan payment","Amount":-118,"NextDueDate":"today+11","PaymentMethod":"Autopay from bank","IsAutoPay":true,"ToAccountID":"d1-acct-student","PayPriority":"Debt","BudgetLineID":"d1-line-loans","ForPersonID":"p-morgan"},
     {"Key":"d1-rec-phone","AccountID":"acct-checking","PayeeName":"Tricorder Mobile","PayeeOrganizationID":"d1-org-mobile","RecurringType":"Bill","Amount":-92,"NextDueDate":"today+2","PaymentMethod":"Autopay from bank","IsAutoPay":true,"CategoryID":"d1-cat-phone","ServiceSubscriptionID":"d1-sub-phone","BudgetLineID":"d1-line-phone","IsEssential":true,"PayPriority":"Utilities"},
-    {"Key":"d1-rec-power","AccountID":"acct-checking","PayeeName":"Frankenstein Light and Gas","PayeeOrganizationID":"d1-org-power","RecurringType":"Bill","NextDueDate":"today+4","IsVariableAmount":true,"LowAmount":-118.42,"HighAmount":-188.4,"CategoryID":"d1-cat-utilities","PaymentMethod":"I pay online","PayURL":"https://power.example.com/pay","PayPriority":"Utilities","IsEssential":true,"GraceDays":10,"BudgetLineID":"d1-line-utilities","DueDateRequest":"Worth asking","RequestedDueDay":18,"StartDate":"2019-06"},
-    {"Key":"d1-rec-water","AccountID":"acct-checking","PayeeName":"City of Willoughby Water","PayeeOrganizationID":"org-city","RecurringType":"Bill","NextDueDate":"today+44","Frequency":"Quarterly","IsVariableAmount":true,"LowAmount":-118.4,"HighAmount":-131.75,"CategoryID":"d1-cat-utilities","PaymentMethod":"Check","PayPriority":"Utilities","IsEssential":true,"BudgetLineID":"d1-line-utilities"},
-    {"Key":"d1-rec-carins","AccountID":"acct-checking","PayeeName":"Umbrella Insurance Group","PayeeOrganizationID":"org-umbrella","RecurringType":"Insurance","Amount":-96,"NextDueDate":"today+10","PaymentMethod":"Autopay from bank","IsAutoPay":true,"CategoryID":"d1-cat-insurance","PayPriority":"Insurance","IsEssential":true,"BudgetLineID":"d1-line-insurance"},
+    {"Key":"d1-rec-power","AccountID":"acct-checking","PayeeName":"Frankenstein Light and Gas","PayeeOrganizationID":"d1-org-power","RecurringType":"Bill","NextDueDate":"today+4","IsVariableAmount":true,"LowAmount":-118.42,"HighAmount":-188.4,"CategoryID":"d1-cat-utilities","PaymentMethod":"I pay online","PayURL":"https://power.example.com/pay","PayPriority":"Utilities","IsEssential":true,"GraceDays":10,"BudgetLineID":"d1-line-utilities","DueDateRequest":"Worth asking","RequestedDueDay":18,"StartDate":"2019-06","BillComesBy":"Email"},
+    {"Key":"d1-rec-water","AccountID":"acct-checking","PayeeName":"City of Willoughby Water","PayeeOrganizationID":"org-city","RecurringType":"Bill","NextDueDate":"today+44","Frequency":"Quarterly","IsVariableAmount":true,"LowAmount":-118.4,"HighAmount":-131.75,"CategoryID":"d1-cat-utilities","PaymentMethod":"Check","PayPriority":"Utilities","IsEssential":true,"BudgetLineID":"d1-line-utilities","BillComesBy":"Mail"},
+    {"Key":"d1-rec-carins","AccountID":"acct-checking","PayeeName":"Umbrella Insurance Group","PayeeOrganizationID":"org-umbrella","RecurringType":"Insurance","Amount":-96,"NextDueDate":"today+10","PaymentMethod":"Autopay from bank","IsAutoPay":true,"CategoryID":"d1-cat-insurance","PayPriority":"Insurance","IsEssential":true,"BudgetLineID":"d1-line-insurance","EntityType":"InsurancePolicies","EntityKey":"d2-pol-auto"},
     {"Key":"d1-rec-internet","AccountID":"acct-card","PayeeName":"Monolith Broadband","PayeeOrganizationID":"org-monolith","RecurringType":"Bill","Amount":-75,"NextDueDate":"today+14","PaymentCardID":"d1-card-new","PaymentMethod":"Autopay on card","IsAutoPay":true,"CategoryID":"d1-cat-phone","ServiceSubscriptionID":"d1-sub-internet","BudgetLineID":"d1-line-phone","IsEssential":true,"PayPriority":"Utilities"},
     {"Key":"d1-rec-holodeck","AccountID":"acct-card","PayeeName":"Holodeck Plus","PayeeOrganizationID":"org-holodeck","RecurringType":"Subscription","Amount":-17.99,"NextDueDate":"today+6","PaymentCardID":"d1-card-new","PaymentMethod":"Autopay on card","IsAutoPay":true,"CategoryID":"d1-cat-subs","ServiceSubscriptionID":"d1-sub-holodeck","IsEssential":false},
     {"Key":"d1-rec-afterschool","AccountID":"acct-checking","PayeeName":"Time Tunnel After School","PayeeOrganizationID":"d1-org-afterschool","RecurringType":"Bill","Amount":-240,"NextDueDate":"today+8","EndDate":"today+5m","CategoryID":"d1-cat-kids","ForPersonID":"p-newt","PaymentMethod":"Bill pay","IsTaxDeductible":true,"BudgetLineID":"d1-line-kids"},
-    {"Key":"d1-rec-braces","AccountID":"acct-checking","PayeeName":"Little Shop Dental","RecurringType":"Bill","Amount":-185,"NextDueDate":"today+9","CategoryID":"d1-cat-health","ForPersonID":"p-elliott","EstablishmentID":"est-dentist","PaymentMethod":"Autopay from bank","IsAutoPay":true,"StartDate":"today-14m","EndDate":"today+10m","BudgetLineID":"d1-line-health","Notes":"No interest. Twenty-four payments."},
+    {"Key":"d1-rec-braces","AccountID":"acct-checking","PayeeName":"Little Shop Dental","RecurringType":"Bill","EntityType":"OrthodonticPlans","EntityKey":"f-op-elliott","Amount":-185,"NextDueDate":"today+9","CategoryID":"d1-cat-health","ForPersonID":"p-elliott","EstablishmentID":"est-dentist","PaymentMethod":"Autopay from bank","IsAutoPay":true,"StartDate":"today-14m","EndDate":"today+10m","BudgetLineID":"d1-line-health","Notes":"No interest. Twenty-four payments."},
     {"Key":"d1-rec-card","AccountID":"acct-checking","PayeeName":"Gringotts Card Services","PayeeOrganizationID":"org-gringotts","RecurringType":"Loan payment","NextDueDate":"today+12","PaymentMethod":"Autopay from bank","IsAutoPay":true,"IsVariableAmount":true,"ToAccountID":"acct-card","PayPriority":"Debt"},
     {"Key":"d1-rec-gym","AccountID":"acct-card","PayeeName":"Nostromo Fitness","PayeeOrganizationID":"d1-org-nostromo","RecurringType":"Subscription","Amount":-29,"PaymentCardID":"d1-card-old","IsActive":false,"StartDate":"today-20m","EndDate":"today-9m","ServiceSubscriptionID":"d1-sub-gym","Notes":"Ended, so there is no next date."},
     {"Key":"d1-rec-cloud","AccountID":"acct-card","PayeeName":"Cloud City Storage","PayeeOrganizationID":"d1-org-cloud","RecurringType":"Subscription","Amount":-23.88,"NextDueDate":"today+63","Frequency":"Yearly","Status":"Suggested","ServiceSubscriptionID":"d1-sub-cloud","MatchText":"CLOUD CITY"}
@@ -473,16 +471,16 @@
     {"Key":"d1-exp-brakes","Name":"Brakes on Ecto","DueDate":"today-40","AmountDue":-612,"Status":"Paid","AmountPaid":-612,"PaidDate":"today-25","CategoryID":"d1-cat-carcare","EstablishmentID":"est-garage","EntityType":"Vehicles","EntityKey":"car-ecto","PromisedDate":"today-25","Notes":"Half down, half two weeks later. Two payments name this bill."},
     {"Key":"d1-exp-dentist","Name":"Newt's filling, our share","DueDate":"today-2","AmountDue":-84,"Status":"Late","CategoryID":"d1-cat-health","AccountID":"d1-acct-hsa","EstablishmentID":"est-dentist","PaymentMethod":"I pay online","Notes":"The bill slid under the piano."},
     {"Key":"d1-exp-snow","Name":"Our part of the shared snow blower tune-up","DueDate":"today+5","AmountDue":-40,"PayeePersonID":"p-sam","PaymentMethod":"Cash","CategoryID":"d1-cat-repairs"},
-    {"Key":"d1-exp-gazette","Name":"Willoughby Gazette, one year","DueDate":"today+19","AmountDue":-78,"PayeeOrganizationID":"d1-org-gazette","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-gazette","CategoryID":"d1-cat-subs"},
+    {"Key":"d1-exp-gazette","Name":"Willoughby Gazette, one year","DueDate":"today+19","AmountDue":-78,"PayeeOrganizationID":"k-org-gazette","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-gazette","CategoryID":"d1-cat-subs"},
     {"Key":"d1-exp-tires","Name":"New tires for Ecto","DueDate":"today+4m","AmountDue":-640,"IsEstimate":true,"CategoryID":"d1-cat-carcare","EntityType":"Vehicles","EntityKey":"car-ecto"}
   ],
   "ServiceSubscriptions": [
     {"Key":"d1-sub-holodeck","Name":"Holodeck Plus","OrganizationID":"org-holodeck","SubscriptionType":"TV and movies","Cost":17.99,"CurrencyCode":"USD","BillingFrequency":"Monthly","PlanName":"Two screens","StartDate":"2022-10","RenewalDate":"today+6","PaymentCardID":"d1-card-new","AccountID":"acct-card","CancelMethod":"Online","CancelSteps":"Account, Plan, End program. Ignore the sad hologram.","CancelTested":"Easy","PauseOption":"Yes","LastUsedDate":"today-1","UsageLevel":"Daily","WorthIt":"Keep","MaxUsers":2},
     {"Key":"d1-sub-kids","Name":"Holodeck Kids","OrganizationID":"org-holodeck","SubscriptionType":"Kids","Cost":0,"CurrencyCode":"USD","BillingFrequency":"Free","BundleSubscriptionID":"d1-sub-holodeck","PaymentMethodText":"Through another plan","PersonID":"p-newt","UsageLevel":"Weekly"},
     {"Key":"d1-sub-siren","Name":"Siren Song Music","OrganizationID":"d1-org-siren","SubscriptionType":"Music","Cost":0,"CurrencyCode":"USD","BillingFrequency":"Monthly","PlanName":"Family","Status":"Trial","StartDate":"today-27","TrialEndDate":"today+3","RenewalDate":"today+3","PriceAfterTrial":16.99,"ChargesAfterTrial":true,"PaymentMethodText":"Google Play","PersonID":"p-elliott","CancelMethod":"Through the app store","CancelByDate":"today+2","UsageLevel":"Hardly ever","WorthIt":"Cancel next"},
-    {"Key":"d1-sub-internet","Name":"Monolith Broadband","OrganizationID":"org-monolith","SubscriptionType":"Internet","Cost":75,"CurrencyCode":"USD","BillingFrequency":"Monthly","PlanName":"500 down, 50 up","SpeedPaidMbps":500,"SpeedMeasuredMbps":412,"StartDate":"2019-06-20","RenewalDate":"today+14","PaymentCardID":"d1-card-new","AccountID":"acct-card","HomeID":"home-maple","PromoEndDate":"today-80","CancelMethod":"Phone","CancelTested":"Took a call","WorthIt":"Review","ProviderPhone":"440-555-0190"},
-    {"Key":"d1-sub-phone","Name":"Tricorder Mobile","OrganizationID":"d1-org-mobile","SubscriptionType":"Mobile phone","Cost":92,"CurrencyCode":"USD","BillingFrequency":"Monthly","PlanName":"Three lines","RenewalDate":"today+2","AccountID":"acct-checking","MaxUsers":3,"UsageLevel":"Daily","WorthIt":"Keep"},
-    {"Key":"d1-sub-gazette","Name":"The Willoughby Gazette","OrganizationID":"d1-org-gazette","SubscriptionType":"News and magazines","Cost":78,"CurrencyCode":"USD","BillingFrequency":"Yearly","PlanName":"Sunday paper and website","RenewalDate":"today+19","NoticeDays":10,"CancelByDate":"today+9","PaymentCardID":"d1-card-old","CancelMethod":"Phone","WorthIt":"Review","Notes":"Still has the old card number."},
+    {"Key":"d1-sub-internet","Name":"Monolith Broadband","OrganizationID":"org-monolith","SubscriptionType":"Internet","Cost":75,"CurrencyCode":"USD","BillingFrequency":"Monthly","PlanName":"500 down, 50 up","SpeedPaidMbps":500,"SpeedMeasuredMbps":412,"StartDate":"2019-06-20","RenewalDate":"today+14","PaymentCardID":"d1-card-new","AccountID":"acct-card","HomeID":"home-maple","PromoEndDate":"today-80","CancelMethod":"Phone","CancelTested":"Took a call","WorthIt":"Review","ProviderPhone":"440-555-0190","ITServiceID":"l-svc-net","ContractID":"h1-internet"},
+    {"Key":"d1-sub-phone","Name":"Tricorder Mobile","OrganizationID":"d1-org-mobile","SubscriptionType":"Mobile phone","Cost":92,"CurrencyCode":"USD","BillingFrequency":"Monthly","PlanName":"Three lines","RenewalDate":"today+2","AccountID":"acct-checking","MaxUsers":3,"UsageLevel":"Daily","WorthIt":"Keep","ITServiceID":"l-svc-mobile"},
+    {"Key":"d1-sub-gazette","Name":"The Willoughby Gazette","OrganizationID":"k-org-gazette","SubscriptionType":"News and magazines","Cost":78,"CurrencyCode":"USD","BillingFrequency":"Yearly","PlanName":"Sunday paper and website","RenewalDate":"today+19","NoticeDays":10,"CancelByDate":"today+9","PaymentCardID":"d1-card-old","CancelMethod":"Phone","WorthIt":"Review","Notes":"Still has the old card number."},
     {"Key":"d1-sub-cloud","Name":"Cloud City Storage","OrganizationID":"d1-org-cloud","SubscriptionType":"Cloud storage","Cost":23.88,"CurrencyCode":"USD","BillingFrequency":"Yearly","PlanName":"200 GB","RenewalDate":"today+63","PaymentCardID":"d1-card-morgan","StoredDataNotes":"Photos from 2011 on. Copy them before leaving."},
     {"Key":"d1-sub-crypt","Name":"Crypt Comics Box","OrganizationID":"d1-org-crypt","SubscriptionType":"Boxes and supplies","Cost":24,"CurrencyCode":"USD","BillingFrequency":"Monthly","PlanName":"Three issues a month","Status":"Paused","PersonID":"p-elliott","PausedUntilDate":"today+27","PauseOption":"Yes","Notes":"Paused until the stack by the bed is read."},
     {"Key":"d1-sub-gym","Name":"Nostromo Fitness","OrganizationID":"d1-org-nostromo","SubscriptionType":"Fitness","Cost":29,"CurrencyCode":"USD","BillingFrequency":"Monthly","PlanName":"Off-peak","Status":"Canceled","StartDate":"today-20m","CanceledDate":"today-10m","EndDate":"today-9m","AccessEndsDate":"today-9m","CancelMethod":"Letter","CancelSteps":"Certified letter to the desk. They count 30 days from the day it arrives.","CancelTested":"Hard","CancelConfirmation":"NF-0180286","CancelReason":"Not using it"},
@@ -497,8 +495,8 @@
   "PaymentPlaces": [
     {"Key":"d1-place-internet","OrganizationID":"org-monolith","PaymentCardID":"d1-card-new","RecurringTransactionID":"d1-rec-internet","ServiceSubscriptionID":"d1-sub-internet","Status":"Updated","UpdatedDate":"today-19","FirstRightDate":"today-16"},
     {"Key":"d1-place-holodeck","OrganizationID":"org-holodeck","PaymentCardID":"d1-card-new","RecurringTransactionID":"d1-rec-holodeck","ServiceSubscriptionID":"d1-sub-holodeck","Status":"Updated","UpdatedDate":"today-19"},
-    {"Key":"d1-place-gazette","OrganizationID":"d1-org-gazette","PaymentCardID":"d1-card-old","MoveToCardID":"d1-card-new","ServiceSubscriptionID":"d1-sub-gazette","Status":"Needs update","UpdateHow":"Call. The website form eats card numbers."},
-    {"Key":"d1-place-toll","PlaceName":"Highway toll tag","PaymentCardID":"d1-card-old","MoveToCardID":"d1-card-new","Status":"Needs update","Importance":"Move first","UpdateURL":"https://tolls.example.org"},
+    {"Key":"d1-place-gazette","OrganizationID":"k-org-gazette","PaymentCardID":"d1-card-old","MoveToCardID":"d1-card-new","ServiceSubscriptionID":"d1-sub-gazette","Status":"Needs update","UpdateHow":"Call. The website form eats card numbers."},
+    {"Key":"d1-place-toll","PlaceName":"Highway toll tag","PaymentCardID":"d1-card-old","MoveToCardID":"d1-card-new","Status":"Needs update","Importance":"Move first","UpdateURL":"https://tolls.example.org","CheckByDate":"today+9"},
     {"Key":"d1-place-wallet","PlaceName":"Rowan's phone wallet","PaymentCardID":"d1-card-new","Status":"Updated","UpdatedDate":"today-20"},
     {"Key":"d1-place-pay-rowan","OrganizationID":"org-serling","Direction":"Gets paid","AccountID":"acct-checking","IncomeSourceID":"d1-inc-rowan","RecurringTransactionID":"d1-rec-pay-rowan","Importance":"Move first","UpdateHow":"Ask payroll for the direct deposit form."},
     {"Key":"d1-place-pay-rowan-sav","OrganizationID":"org-serling","Direction":"Gets paid","AccountID":"acct-savings","IncomeSourceID":"d1-inc-rowan","Notes":"$400 of each paycheck."},
@@ -527,9 +525,9 @@
     {"Key":"d1-check-order","CheckNumber":"MO-22081","PayeeName":"Crystal Lake Day Camp","Amount":75,"IssuedDate":"today-46","CheckType":"Money order","FeeAmount":1.95,"Status":"Lost","Notes":"Camp never got it. The stub is in the desk; the trace form is started."}
   ],
   "MoneyDisputes": [
-    {"Key":"d1-disp-pump","Name":"Gas pump charge we didn't make","DisputeType":"Card number used","AccountID":"acct-card","PaymentCardID":"d1-card-old","OrganizationID":"org-gringotts","PaymentMethod":"Credit card","HappenedDate":"today-26","DiscoveredDate":"today-24","StatementSentDate":"today-10","ReportByDate":"today+50","ReportedDate":"today-24","ConfirmedInWritingDate":"today-22","AnswerDueDate":"today+66","AmountLost":88.17,"TemporaryCreditDate":"today-15","Status":"Temporary credit","Notes":"We have never been to Christmas Falls."},
-    {"Key":"d1-disp-mystery","Name":"What is CASTLE ROCK SVC?","DisputeType":"I don't recognize it","AccountID":"d1-acct-mom","PersonID":"p-agatha","OrganizationID":"org-bedford","PaymentMethod":"Debit card","HappenedDate":"today-7","DiscoveredDate":"today-1","AmountLost":39.99,"ReportByDate":"today+1","Notes":"On Mom's checking. Ask her first; time limits for debit cards are short."},
-    {"Key":"d1-disp-gym","Name":"Gym charged after we quit","DisputeType":"Canceled but still charged","AccountID":"acct-card","OrganizationID":"d1-org-nostromo","PaymentMethod":"Credit card","DiscoveredDate":"today-8m","ReportedDate":"today-8m","AmountLost":29,"AmountReturned":29,"Status":"Won","ResolvedDate":"today-7m"}
+    {"Key":"d1-disp-pump","Name":"Gas pump charge we didn't make","DisputeType":"Card number used","AccountID":"acct-card","PaymentCardID":"d1-card-old","OrganizationID":"org-gringotts","PaymentMethod":"Credit card","HappenedDate":"today-26","DiscoveredDate":"today-24","StatementSentDate":"today-10","ReportByDate":"today+50","ReportedDate":"today-24","ConfirmedInWritingDate":"today-22","AnswerDueDate":"today+66","AmountLost":88.17,"TemporaryCreditDate":"today-15","Status":"Temporary credit","Notes":"We have never been to Christmas Falls.","StillOwed":88.17,"ConfirmByDate":"today-10"},
+    {"Key":"d1-disp-mystery","Name":"What is CASTLE ROCK SVC?","DisputeType":"I don't recognize it","AccountID":"d1-acct-mom","PersonID":"p-agatha","OrganizationID":"org-bedford","PaymentMethod":"Debit card","HappenedDate":"today-7","DiscoveredDate":"today-1","AmountLost":39.99,"ReportByDate":"today+1","Notes":"On Mom's checking. Ask her first; time limits for debit cards are short.","StillOwed":39.99},
+    {"Key":"d1-disp-gym","Name":"Gym charged after we quit","DisputeType":"Canceled but still charged","AccountID":"acct-card","OrganizationID":"d1-org-nostromo","PaymentMethod":"Credit card","DiscoveredDate":"today-8m","ReportedDate":"today-8m","AmountLost":29,"AmountReturned":29,"Status":"Won","ResolvedDate":"today-7m","StillOwed":0}
   ],
   "MaturityTerms": [
     {"Key":"d1-term-cd","AccountID":"d1-acct-cd","TermType":"CD","StartDate":"today-353","MaturityDate":"today+12","FaceValue":5000,"RatePercent":4.1,"PaysInterest":"At maturity","PenaltyMonths":3,"GraceDays":7,"DecideByDate":"today+19","AutoRenews":true,"PlanAtMaturity":"Not decided"},
@@ -555,7 +553,7 @@
     {"Key":"d1-goal-telescope","Name":"Elliott's telescope","GoalType":"Child's own","AccountID":"acct-savings","SortOrder":3,"ForPersonID":"p-elliott","TargetAmount":320,"TargetDate":"today+6m","StartingAmount":40,"SetAsideAmount":4,"SetAsideEvery":"Week","MatchPercent":50,"MatchLimitPerMonth":20,"MatchPersonID":"p-morgan"},
     {"Key":"d1-goal-sidetax","Name":"Tax set aside for book repair","GoalType":"Set-aside for a bill","AccountID":"acct-savings","SortOrder":4,"StartingAmount":0},
     {"Key":"d1-goal-cabin","Name":"Lake cabin week","GoalType":"Travel","AccountID":"acct-savings","SortOrder":5,"TargetAmount":1400,"TargetDate":"today+7m","Status":"Paused"},
-    {"Key":"d1-goal-fridge","Name":"New refrigerator","GoalType":"Big purchase","AccountID":"acct-savings","SortOrder":6,"TargetAmount":899,"Status":"Canceled","Notes":"The old one died first."}
+    {"Key":"d1-goal-fridge","Name":"New chest freezer","GoalType":"Big purchase","AccountID":"acct-savings","SortOrder":6,"TargetAmount":899,"Status":"Canceled","Notes":"The old one died first."}
   ],
   "SavingsGoalEntries": [
     {"Key":"d1-ge-rainy-4","SavingsGoalID":"d1-goal-rainy","EntryDate":"today-70","Amount":400,"TransactionID":"d1-txn-pay-rowan-4-sav"},
@@ -596,7 +594,7 @@
     {"Key":"d1-loan-carloan","AccountID":"acct-carloan","LoanType":"Auto","InterestType":"Fixed","PaymentAmount":189,"MinimumPayment":189,"PaymentFrequency":"Monthly","StatementBalance":3231.64,"StatementDate":"today-24","OriginalAmount":14000,"TermMonths":96,"StartDate":"2020-08-08","ExtraGoesTo":"Not sure","IsSecured":true,"PayoffDate":"today+17m"},
     {"Key":"d1-loan-card","AccountID":"acct-card","LoanType":"Credit card","StatementBalance":1855.39,"StatementDate":"today-40","InterestType":"Variable","MinimumPayment":40,"IsSecured":false},
     {"Key":"d1-loan-student","AccountID":"d1-acct-student","LoanType":"Student","InterestType":"Fixed","PaymentAmount":118,"MinimumPayment":118,"PaymentFrequency":"Monthly","StatementBalance":11470.7,"StatementDate":"today-24","OriginalAmount":24600,"StartDate":"2014-08","ServicerOrganizationID":"d1-org-loans","PreviousServicerOrganizationID":"d1-org-oldloans","ServicerSinceDate":"today-14m","Notes":"After the move, one payment was missing for two months. It showed up."},
-    {"Key":"d1-loan-ash","AccountID":"d1-acct-ash","LoanType":"Family or friend","OriginalAmount":300,"StartDate":"today-90","OtherPersonID":"p-ash","InterestType":"No interest","PaymentAmount":50,"PaymentFrequency":"When they can","FriendlyTerms":"$50 a month when he can. No interest. No chainsaws as collateral."},
+    {"Key":"d1-loan-ash","AccountID":"d1-acct-ash","LoanType":"Family or friend","OriginalAmount":300,"StartDate":"today-90","OtherPersonID":"p-ash","InterestType":"No interest","PaymentAmount":50,"PaymentFrequency":"When they can","FriendlyTerms":"$50 a month when he can. No interest. No chainsaws as collateral.","BalanceOwedToYou":200,"StatementDate":"today-30"},
     {"Key":"d1-loan-store","AccountID":"d1-acct-store","LoanType":"Credit card","InterestType":"Variable","StatementBalance":0,"EndedHow":"Paid off","PaidOffDate":"today-101","ProofDueDate":"today-3","Notes":"Still waiting for the closing letter."}
   ],
   "LoanPayments": [
@@ -623,8 +621,12 @@
     {"Key":"d1-promo-couch","AccountID":"d1-acct-store","PromoType":"Deferred interest","StartingAmount":640,"RemainingAmount":0,"StartDate":"today-17m","EndDate":"today-5m","RateAfterPercent":29.99,"IsPaidOff":true}
   ],
   "CreditCardDetails": [
-    {"Key":"d1-cc-gringotts","AccountID":"acct-card","Network":"Visa","StatementCloseDay":14,"AnnualFee":95,"AnnualFeeDate":"today+26","TargetUsePercent":20,"ForeignFeePercent":3,"RewardsType":"Points","RewardsBalance":18450,"RewardsBalanceDate":"today-10","CentsPerPoint":1,"BonusText":"20,000 points for spending $1,000 in 90 days","BonusValue":200,"BonusSpendNeeded":1000,"BonusByDate":"2018-05-01","BonusReceivedDate":"2018-04-20","DowngradeTo":"Gringotts Basic","KeepDecision":"Ask for an offer"},
+    {"Key":"d1-cc-gringotts","AccountID":"acct-card","Network":"Visa","StatementCloseDay":14,"AnnualFee":95,"AnnualFeeDate":"today+26","TargetUsePercent":20,"ForeignFeePercent":3,"RewardsType":"Points","RewardsBalance":18450,"RewardsBalanceDate":"today-10","CentsPerPoint":1,"DowngradeTo":"Gringotts Basic","KeepDecision":"Ask for an offer"},
     {"Key":"d1-cc-store","AccountID":"d1-acct-store","Network":"Store only","AnnualFee":0,"KeepDecision":"Close"}
+  ],
+  "AccountBonuses": [
+    {"Key":"d1-bonus-card","AccountID":"acct-card","Name":"20,000 points for a new card","Amount":200,"WhatItTakes":"Spend $1,000 in 90 days","SpendNeeded":1000,"StartDate":"2018-02-01","ByDate":"2018-05-01","ReceivedDate":"2018-04-20"},
+    {"Key":"d1-bonus-cd","AccountID":"d1-acct-brokerage","Name":"$100 for moving an old plan here","Amount":100,"WhatItTakes":"Move $5,000 or more and leave it for a year","DepositNeeded":5000,"StartDate":"today-20","ByDate":"today+40","ExpectedDate":"today+70","KeepOpenUntilDate":"today+13m","IsTaxable":true,"Notes":"Only if we move the freight plan anyway."}
   ],
   "CardPerks": [
     {"Key":"d1-perk-groc","AccountID":"acct-card","Name":"3% on groceries","PerkType":"Rewards rate","CategoryID":"d1-cat-groceries","EarnPercent":3,"CapAmount":6000,"CapPeriod":"Year","YearlyValue":160},
@@ -637,12 +639,16 @@
     {"Key":"d1-use-stream-2","CardPerkID":"d1-perk-stream","UsedDate":"today-24","Value":5,"TransactionID":"d1-txn-holodeck-6","Status":"Claimed"}
   ],
   "PayoffPlans": [
-    {"Key":"d1-plan-snow","Name":"Clear the car, then the school loan","Method":"Smallest first","ExtraPerMonth":60,"StartDate":"today-54","OneTimeExtra":1200,"OneTimeExtraDate":"today+4m","Notes":"The extra is part of the tax refund."}
+    {"Key":"d1-plan-snow","Name":"Clear the car, then the school loan","Method":"Smallest first","ExtraPerMonth":60,"StartDate":"today-54"}
   ],
   "PayoffPlanDebts": [
     {"Key":"d1-pd-carloan","PayoffPlanID":"d1-plan-snow","AccountID":"acct-carloan","SortOrder":1,"ExtraPerMonth":60,"StartingBalance":3406.73,"IsIncluded":true},
     {"Key":"d1-pd-student","PayoffPlanID":"d1-plan-snow","AccountID":"d1-acct-student","SortOrder":2,"StartingBalance":11545.12,"IsIncluded":true},
     {"Key":"d1-pd-mortgage","PayoffPlanID":"d1-plan-snow","AccountID":"acct-mortgage","SortOrder":3,"StartingBalance":146914.43,"IsIncluded":false}
+  ],
+  "PayoffPlanExtras": [
+    {"Key":"d1-extra-refund","PayoffPlanID":"d1-plan-snow","Label":"Part of the tax refund","Amount":1200,"ExpectedDate":"today+4m","AccountID":"acct-carloan"},
+    {"Key":"d1-extra-pay","PayoffPlanID":"d1-plan-snow","Label":"Morgan's third paycheck","Amount":300,"ExpectedDate":"today+38","Notes":"Two months a year have three."}
   ],
   "LoanQuotes": [
     {"Key":"d1-quote-refi","Name":"Magrathea, 15 years","QuoteType":"Refinance","OrganizationID":"d1-org-magrathea","AmountBorrowed":146500,"RatePercent":5.625,"APRPercent":5.98,"TermMonths":180,"MonthlyPayment":1206.77,"UpfrontCosts":3150,"ReplacesAccountID":"acct-mortgage","EntityType":"Homes","EntityKey":"home-maple","QuotedDate":"today-18","ExpirationDate":"today+6","IsHardCheck":false,"Notes":"Our 3.875% is better. Kept so we stop wondering."},
@@ -696,6 +702,9 @@
     {"Key":"d1-price-cyb-1","SecurityID":"d1-sec-cyb","PriceDate":"today-1","Price":118.2},
     {"Key":"d1-price-tz2050-9","SecurityID":"d1-sec-tz2050","PriceDate":"today-9","Price":21.08}
   ],
+  "SecuritySplits": [
+    {"Key":"d1-split-cyb","SecurityID":"d1-sec-cyb","SplitDate":"today-9m","NewShares":4,"OldShares":1,"IsApplied":true}
+  ],
   "SecurityMixes": [
     {"Key":"d1-mix-1","SecurityID":"d1-sec-tzix","AssetClass":"US stock","Percent":100},
     {"Key":"d1-mix-2","SecurityID":"d1-sec-tz2050","AssetClass":"US stock","Percent":54},
@@ -723,12 +732,12 @@
     {"Key":"d1-sale-wyut","InvestmentLotID":"d1-lot-wyut-1","SoldDate":"today-35","Quantity":10,"Proceeds":311.5,"CostUsed":370,"IsLongTerm":true,"TransactionID":"d1-txn-sell","WashSaleStatus":"Cleared","WashSaleUntilDate":"today-5","TaxYear":2026,"TaxDocumentID":"d1-doc-1099b-26"}
   ],
   "InvestmentPayouts": [
-    {"Key":"d1-out-tz-1","SecurityID":"d1-sec-tzix","AccountID":"d1-acct-brokerage","PayoutType":"Dividend","ExDate":"today-25","PayDate":"today-21","PerShare":0.2975,"Amount":23.8,"IsReceived":true,"TransactionID":"d1-txn-dividend","TaxTreatment":"Qualified","TaxYear":2026},
-    {"Key":"d1-out-tz-2","SecurityID":"d1-sec-tzix","AccountID":"d1-acct-brokerage","PayoutType":"Dividend","PayDate":"today+70","PerShare":0.24,"Amount":20.16},
-    {"Key":"d1-out-cd","AccountID":"d1-acct-cd","PayoutType":"Interest","PayDate":"today+12","Amount":205,"TaxTreatment":"Ordinary"}
+    {"Key":"d1-out-tz-1","SecurityID":"d1-sec-tzix","AccountID":"d1-acct-brokerage","PayoutType":"Dividend","ExDate":"today-25","PayDate":"today-21","PerShare":0.2975,"Amount":23.8,"IsReceived":true,"TransactionID":"d1-txn-dividend","TaxTreatment":"Qualified","TaxYear":2026,"ExpectedAmount":23.8},
+    {"Key":"d1-out-tz-2","SecurityID":"d1-sec-tzix","AccountID":"d1-acct-brokerage","PayoutType":"Dividend","PayDate":"today+70","PerShare":0.24,"ExpectedAmount":20.16},
+    {"Key":"d1-out-cd","AccountID":"d1-acct-cd","PayoutType":"Interest","PayDate":"today+12","TaxTreatment":"Ordinary","ExpectedAmount":205}
   ],
   "InvestmentPlans": [
-    {"Key":"d1-iplan","Name":"Slow and boring","PersonID":"p-rowan","PlanText":"Buy the whole market, a little each month. No tips from the break room.","WhenItDropsText":"You have seen this episode. It ends fine if you sit still.","PauseDays":7,"RebalanceHow":"With new money","ReviewDate":"today+6"}
+    {"Key":"d1-iplan","Name":"Slow and boring","PersonID":"p-rowan","PlanText":"Buy the whole market, a little each month. No tips from the break room.","WhenItDropsText":"You have seen this episode. It ends fine if you sit still.","PauseDays":7,"RebalanceHow":"With new money","ReviewDate":"today+6","CompareSecurityID":"d1-sec-tzix"}
   ],
   "InvestmentPlanTargets": [
     {"Key":"d1-target-1","InvestmentPlanID":"d1-iplan","AssetClass":"US stock","TargetPercent":60},
@@ -759,6 +768,10 @@
     {"Key":"d1-con-529-gran","AccountID":"d1-acct-529","ContributionDate":"today-45","Amount":100,"TaxYear":2026,"ContributedBy":"Family or friend","FromPersonID":"p-agatha","Notes":"Instead of a sweater."},
     {"Key":"d1-con-hsa","AccountID":"d1-acct-hsa","ContributionDate":"today-6","Amount":75,"TaxYear":2026,"TaxTreatment":"Before tax","FromPersonID":"p-morgan","PayStubID":"a1-stub-3"}
   ],
+  "HSAReceipts": [
+    {"Key":"d1-hsar-glasses","AccountID":"d1-acct-hsa","Description":"Rowan's reading glasses","Amount":148,"PaidDate":"today-64","PersonID":"p-rowan"},
+    {"Key":"d1-hsar-filling","AccountID":"d1-acct-hsa","Description":"Elliott's X-ray, our share","Amount":62.5,"PaidDate":"today-5m","PersonID":"p-elliott","PaidBackDate":"today-4m","PaidBackAmount":62.5}
+  ],
   "RetirementIncomeEstimates": [
     {"Key":"d1-rie-r62","IncomeKind":"Pension","StartAge":62,"MonthlyAmount":1010,"AccountID":"d1-acct-pension","PersonID":"p-rowan","StatementDate":"today-160","SurvivorPercent":50,"IsFullAge":false},
     {"Key":"d1-rie-r67","IncomeKind":"Pension","StartAge":67,"MonthlyAmount":1480,"AccountID":"d1-acct-pension","PersonID":"p-rowan","StatementDate":"today-160","SurvivorPercent":50,"IsFullAge":true},
@@ -778,7 +791,7 @@
     {"Key":"d1-lost-2","SiteName":"Ohio unclaimed funds","SearchType":"Unclaimed property","PersonID":"p-agatha","SearchedForText":"Agatha Castle, Mentor","SearchedDate":"today-35","Result":"Possible match","AmountText":"Over $100","FollowUpDate":"today+1","Notes":"An old utility deposit, maybe."}
   ],
   "StockGrants": [
-    {"Key":"d1-grant-wy","PersonOrganizationID":"job-weyland","SecurityID":"d1-sec-wyut","AccountID":"d1-acct-brokerage","GrantType":"Restricted stock units","GrantDate":"2019-02-24","Quantity":100,"Notes":"The second half would have vested five days after the layoff."}
+    {"Key":"d1-grant-wy","PersonOrganizationID":"job-weyland","SecurityID":"d1-sec-wyut","AccountID":"d1-acct-brokerage","GrantType":"Restricted stock units","GrantDate":"2019-02-24","Quantity":100,"Notes":"The second half would have vested five days after the layoff.","Status":"Forfeited"}
   ],
   "StockVests": [
     {"Key":"d1-vest-1","StockGrantID":"d1-grant-wy","VestDate":"2020-02-14","Quantity":50,"Status":"Vested","PriceAtVest":37,"SharesHeldForTax":12,"TaxHeld":444,"InvestmentLotID":"d1-lot-wyut-1"},
@@ -809,11 +822,14 @@
     {"Key":"d1-it4-rowan","IncomeSourceID":"d1-inc-rowan","FormType":"State form","StateKey":"state:US-OH","StateAllowances":2,"EffectiveDate":"2021-03-01"}
   ],
   "TaxReturns": [
-    {"Key":"d1-ret-25-fed","PersonID":"p-rowan","SpousePersonID":"p-morgan","FilingStatus":"Married filing jointly","TaxYear":2025,"Jurisdiction":"Federal","Status":"Accepted","DueDate":"2026-04-15","FiledDate":"2026-04-02","FiledWith":"IRS Free File","RefundOrAmountOwed":4070,"AdjustedGrossIncome":113706,"DeductionType":"Standard","DeductionAmount":31500,"TaxableIncome":81853,"TotalTax":5214,"TotalPayments":9284,"RefundMethod":"Direct deposit","RefundReceivedDate":"2026-04-21","AmendByDate":"2029-04-15","KeepUntilDate":"2029-04-16","KeepReason":"Three years from the due date","ResidencyType":"Full year"},
-    {"Key":"d1-ret-25-ohio","PersonID":"p-rowan","SpousePersonID":"p-morgan","FilingStatus":"Married filing jointly","TaxYear":2025,"Jurisdiction":"State","Status":"Accepted","StateKey":"state:US-OH","PlaceName":"Ohio","DueDate":"2026-04-15","FiledDate":"2026-04-02","FiledWith":"State's own site","RefundOrAmountOwed":84,"RefundMethod":"Paper check","RefundTransactionID":"d1-txn-ohio-refund","RefundReceivedDate":"today-150","RefundStatusText":"The first check never came. They sent another.","ResidencyType":"Full year"},
-    {"Key":"d1-ret-25-city","PersonID":"p-rowan","SpousePersonID":"p-morgan","FilingStatus":"Married filing jointly","TaxYear":2025,"Jurisdiction":"Local","Status":"Accepted","StateKey":"state:US-OH","PlaceName":"Willoughby","DueDate":"2026-04-15","FiledDate":"2026-04-10","FiledWith":"Paper","RefundOrAmountOwed":-31,"ResidencyType":"Full year"},
+    {"Key":"d1-ret-25-fed","PersonID":"p-rowan","SpousePersonID":"p-morgan","FilingStatus":"Married filing jointly","TaxYear":2025,"Jurisdiction":"Federal","Status":"Accepted","DueDate":"2026-04-15","FiledDate":"2026-04-02","FiledWith":"IRS Free File","RefundOrAmountOwed":4070,"AdjustedGrossIncome":113706,"DeductionType":"Standard","DeductionAmount":31500,"TaxableIncome":81853,"TotalTax":5214,"TotalPayments":9284,"RefundMethod":"Direct deposit","RefundReceivedDate":"2026-04-21","AmendByDate":"2029-04-15","KeepUntilDate":"2029-04-16","KeepReason":"Three years from the due date","ResidencyType":"Full year","AcceptedDate":"2026-04-03","RefundExpectedDate":"2026-04-24","RefundAccountID":"acct-checking"},
+    {"Key":"d1-ret-25-ohio","PersonID":"p-rowan","SpousePersonID":"p-morgan","FilingStatus":"Married filing jointly","TaxYear":2025,"Jurisdiction":"State","Status":"Accepted","StateKey":"state:US-OH","PlaceName":"Ohio","DueDate":"2026-04-15","FiledDate":"2026-04-02","FiledWith":"State's own site","RefundOrAmountOwed":84,"RefundMethod":"Paper check","RefundTransactionID":"d1-txn-ohio-refund","RefundReceivedDate":"today-150","RefundStatusText":"The first check never came. They sent another.","ResidencyType":"Full year","AcceptedDate":"2026-04-04","RefundReceivedAmount":84},
+    {"Key":"d1-ret-25-city","PersonID":"p-rowan","SpousePersonID":"p-morgan","FilingStatus":"Married filing jointly","TaxYear":2025,"Jurisdiction":"Local","Status":"Accepted","StateKey":"state:US-OH","PlaceName":"Willoughby","DueDate":"2026-04-15","FiledDate":"2026-04-10","FiledWith":"Paper","RefundOrAmountOwed":-31,"ResidencyType":"Full year","AmountPaid":31,"PaidDate":"2026-04-10"},
     {"Key":"d1-ret-26-fed","PersonID":"p-rowan","SpousePersonID":"p-morgan","FilingStatus":"Married filing jointly","TaxYear":2026,"Jurisdiction":"Federal","Status":"Not started","DueDate":"2027-04-15","PreparerPersonID":"d1-p-preparer","FiledWith":"Paid preparer","Notes":"The side business got big enough to ask someone."},
     {"Key":"d1-ret-20-fed","PersonID":"p-rowan","SpousePersonID":"p-morgan","FilingStatus":"Married filing jointly","TaxYear":2020,"Jurisdiction":"Federal","Status":"Accepted","DueDate":"2021-05-17","FiledDate":"2021-05-03","KeepUntilDate":"2024-05-17","KeepReason":"Safe to shred now"}
+  ],
+  "TaxCarryovers": [
+    {"Key":"d1-carry-loss","TaxReturnID":"d1-ret-25-fed","CarryoverType":"Long-term capital loss","Amount":140,"Notes":"From the last of the freight stock. The preparer will ask."}
   ],
   "TaxDocuments": [
     {"Key":"d1-doc-w2r-25","TaxYear":2025,"TaxReturnID":"d1-ret-25-fed","DocumentType":"W-2","Status":"Received","PersonID":"p-rowan","IssuerOrganizationID":"org-serling","IncomeSourceID":"d1-inc-rowan","HowItComes":"Mail","Amount":44050,"ReceivedDate":"2026-01-27"},
@@ -869,19 +885,23 @@
     {"Key":"d1-te-item","Name":"Joint, itemized","TaxYear":2026,"FilingStatus":"Married filing jointly","EstimatedDate":"today-12","Wages":45147,"SpouseWages":74131,"SelfEmploymentProfit":1640,"InterestAndDividends":70,"Withheld":2892,"SpouseWithheld":7535,"EstimatedPayments":105,"Credits":4400,"FiguresYear":2026,"DeductionType":"Itemized","ItemizedTotal":12400,"EstimatedTax":9053,"RefundOrOwed":1479,"Notes":"Worse. Stop saving receipts for this one."}
   ],
   "TaxNotices": [
-    {"Key":"d1-notice-real","NoticeCode":"CP11","OrganizationID":"d1-org-irs","TaxReturnID":"d1-ret-25-fed","TaxYear":2025,"PersonID":"p-rowan","NoticeDate":"today-17","ReceivedDate":"today-11","ReplyByDate":"today+4","WhatItSays":"They changed a number on the return and say we owe a little.","AmountTheySay":38.4,"Status":"Checking","RealOrFake":"Real","Notes":"Shows in the online account too."},
-    {"Key":"d1-notice-fake","OrganizationID":"d1-org-irs","NoticeDate":"today-40","ReceivedDate":"today-36","WhatItSays":"Pay with gift cards within the hour or a robot comes.","DoYouAgree":"No","Status":"Settled","RealOrFake":"Fake","ResolvedDate":"today-36"}
+    {"Key":"d1-notice-real","NoticeCode":"CP11","OrganizationID":"e-org-irs","TaxReturnID":"d1-ret-25-fed","TaxYear":2025,"PersonID":"p-rowan","NoticeDate":"today-17","ReceivedDate":"today-11","ReplyByDate":"today+4","WhatItSays":"They changed a number on the return and say we owe a little.","AmountTheySay":38.4,"Status":"Checking","RealOrFake":"Real","Notes":"Shows in the online account too."},
+    {"Key":"d1-notice-fake","OrganizationID":"e-org-irs","NoticeDate":"today-40","ReceivedDate":"today-36","WhatItSays":"Pay with gift cards within the hour or a robot comes.","DoYouAgree":"No","Status":"Settled","RealOrFake":"Fake","ResolvedDate":"today-36"}
   ],
   "HomeOffices": [
     {"Key":"d1-office-26","IncomeSourceID":"d1-inc-books","HomeID":"home-maple","RoomID":"room-basement","TaxYear":2026,"OfficeSquareFeet":90,"HomeSquareFeet":1840,"FromDate":"2026-01-01","Notes":"The bench and shelves only. The laundry does not count."}
+  ],
+  "BusinessEquipment": [
+    {"Key":"d1-equip-press","IncomeSourceID":"d1-inc-books","Name":"Cast iron book press","Cost":320,"FirstUsedDate":"2024-04-06","WriteOffHow":"All in the first year","WrittenOffSoFar":320,"WrittenOffThroughYear":2024},
+    {"Key":"d1-equip-lamp","IncomeSourceID":"d1-inc-books","Name":"Magnifier lamp","Cost":84,"FirstUsedDate":"today-3m","BusinessPercent":75,"Notes":"The other quarter is jigsaw puzzles."}
   ],
   "PropertyTaxes": [
     {"Key":"d1-ptax-25","HomeID":"home-maple","OrganizationID":"d1-org-county","JurisdictionPlaceKey":"county:US-39085","TaxYear":2025,"AssessedDate":"2025-01-01","MarketValue":226000,"AssessedValue":79100,"TaxableValue":79100,"TaxAmount":3012.4,"IsPaidByEscrow":true},
     {"Key":"d1-ptax-24","HomeID":"home-maple","OrganizationID":"d1-org-county","JurisdictionPlaceKey":"county:US-39085","TaxYear":2024,"AssessedDate":"2024-01-01","MarketValue":198500,"AssessedValue":69475,"TaxableValue":69475,"TaxAmount":2874.6,"IsPaidByEscrow":true}
   ],
   "PropertyTaxPayments": [
-    {"Key":"d1-ptp-1","PropertyTaxID":"d1-ptax-25","DueDate":"2026-02-18","Amount":1506.2,"PaidDate":"2026-02-09"},
-    {"Key":"d1-ptp-2","PropertyTaxID":"d1-ptax-25","DueDate":"2026-07-15","Amount":1506.2,"PaidDate":"2026-07-06"}
+    {"Key":"d1-ptp-1","PropertyTaxID":"d1-ptax-25","DueDate":"2026-02-18","Amount":1506.2,"PaidDate":"2026-02-09","AmountPaid":1506.2},
+    {"Key":"d1-ptp-2","PropertyTaxID":"d1-ptax-25","DueDate":"2026-07-15","Amount":1506.2,"PaidDate":"2026-07-06","AmountPaid":1506.2}
   ],
   "PropertyTaxExemptions": [
     {"Key":"d1-pte-home","HomeID":"home-maple","ExemptionType":"Primary home","Status":"Approved","StartYear":2019},
@@ -892,7 +912,7 @@
     {"Key":"d1-file-escrow","EntityType":"RecurringTransactions","EntityKey":"d1-rec-mortgage","FileName":"escrow-letter.pdf","Name":"Escrow is going up","DocumentType":"Letter","DocumentDate":"today-29","OrganizationID":"org-bedford","CapturedFrom":"Scan"},
     {"Key":"d1-file-w2","EntityType":"TaxDocuments","EntityKey":"d1-doc-w2r-25","FileName":"w2-2025-library.pdf","Name":"W-2 for 2025, library","DocumentType":"Tax form","DocumentDate":"2026-01-27","PersonID":"p-rowan","OrganizationID":"org-serling","KeepUntilDate":"2029-04-16","IsSensitive":true},
     {"Key":"d1-file-collector","EntityType":"DebtCollections","EntityKey":"d1-debt-gym","FileName":"collector-notice.jpg","Name":"Collector notice","DocumentType":"Letter","DocumentDate":"today-28","OrganizationID":"d1-org-collector","AmountShown":174,"CapturedFrom":"Scan"},
-    {"Key":"d1-file-fridge","EntityType":"Transactions","EntityKey":"d1-txn-fridge","FileName":"fridge-receipt.jpg","Name":"Refrigerator receipt","DocumentType":"Receipt","DocumentDate":"today-127","AmountShown":899,"CapturedFrom":"Scan"}
+    {"Key":"d1-file-fridge","EntityType":"Transactions","EntityKey":"d1-txn-fridge","FileName":"freezer-receipt.jpg","Name":"Chest freezer receipt","DocumentType":"Receipt","DocumentDate":"today-127","AmountShown":899,"CapturedFrom":"Scan"}
   ],
   "SentDocuments": [
     {"Key":"d1-letter-equifax","Name":"Dispute letter about the gym debt","EntityType":"CreditDisputes","EntityKey":"d1-cd-gym","RecipientText":"Equifax disputes","Status":"Sent","SentDate":"today-22","SentMethod":"Certified mail","ReplyDueDate":"today+8"},
@@ -911,12 +931,40 @@
     {"Key":"d1-call-loan","OrganizationID":"d1-org-loans","InteractionType":"Call","InteractionDate":"today-33","Topic":"Two missing forgiveness payments","EntityType":"LoanDetails","EntityKey":"d1-loan-student","Outcome":"Waiting on them","PromisedText":"A recount","PromisedByDate":"today+2","ReferenceNumber":"MB-1999"}
   ],
   "RecordCosts": [
-    {"Key":"d1-cost-brakes-1","EntityType":"Vehicles","EntityKey":"car-ecto","CostDate":"today-40","Amount":300,"CostKind":"Repair","Description":"Brakes, first half","TransactionID":"d1-txn-brakes-1"},
-    {"Key":"d1-cost-brakes-2","EntityType":"Vehicles","EntityKey":"car-ecto","CostDate":"today-25","Amount":312,"CostKind":"Repair","Description":"Brakes, the rest","TransactionID":"d1-txn-brakes-2"},
     {"Key":"d1-cost-k9","EntityType":"Pets","EntityKey":"pet-k9","CostDate":"today-17","Amount":38.26,"CostKind":"Food","Description":"Dog food","TransactionID":"d1-txn-cart","TransactionSplitID":"d1-split-cart-2"},
     {"Key":"d1-cost-jonesy","EntityType":"Pets","EntityKey":"pet-jonesy","CostDate":"today-77","Amount":124,"CostKind":"Medical","Description":"Yearly checkup","TransactionID":"d1-txn-vet"},
     {"Key":"d1-cost-roof","EntityType":"Homes","EntityKey":"home-maple","CostDate":"today-83","Amount":650,"CostKind":"Repair","Description":"Gutters and flashing","TransactionID":"d1-txn-roof"},
-    {"Key":"d1-cost-dinner","EntityType":"Establishments","EntityKey":"est-diner","CostDate":"today-56","Amount":96.4,"CostKind":"Food","Description":"Dinner with Tina","TransactionID":"d1-txn-dinner","PaidByPersonID":"p-rowan","SplitMethod":"Evenly","ReimbursementTransactionID":"d1-txn-dinner-tina"}
+    {"Key":"d1-cost-dinner","EntityType":"Establishments","EntityKey":"est-diner","CostDate":"today-56","Amount":96.4,"CostKind":"Food","Description":"Dinner with Tina","TransactionID":"d1-txn-dinner","PaidByPersonID":"p-rowan","SplitMethod":"Evenly","ReimbursementTransactionID":"d1-txn-dinner-tina"},
+    {"Key":"d1-cost-bill-phone-1","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-phone","CostDate":"today-180","Amount":92,"CostKind":"Subscription","Description":"Tricorder Mobile","TransactionID":"d1-txn-phone-1"},
+    {"Key":"d1-cost-bill-holodeck-1","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-holodeck","CostDate":"today-176","Amount":15.99,"CostKind":"Subscription","Description":"Holodeck Plus","TransactionID":"d1-txn-holodeck-1"},
+    {"Key":"d1-cost-bill-carins-1","EntityType":"InsurancePolicies","EntityKey":"d2-pol-auto","CostDate":"today-172","Amount":91,"CostKind":"Insurance","Description":"Umbrella Insurance Group","TransactionID":"d1-txn-carins-1"},
+    {"Key":"d1-cost-bill-internet-1","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-internet","CostDate":"today-168","Amount":65,"CostKind":"Subscription","Description":"Monolith Broadband","TransactionID":"d1-txn-internet-1"},
+    {"Key":"d1-cost-bill-phone-2","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-phone","CostDate":"today-150","Amount":92,"CostKind":"Subscription","Description":"Tricorder Mobile","TransactionID":"d1-txn-phone-2"},
+    {"Key":"d1-cost-bill-holodeck-2","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-holodeck","CostDate":"today-146","Amount":15.99,"CostKind":"Subscription","Description":"Holodeck Plus","TransactionID":"d1-txn-holodeck-2"},
+    {"Key":"d1-cost-bill-carins-2","EntityType":"InsurancePolicies","EntityKey":"d2-pol-auto","CostDate":"today-142","Amount":91,"CostKind":"Insurance","Description":"Umbrella Insurance Group","TransactionID":"d1-txn-carins-2"},
+    {"Key":"d1-cost-bill-internet-2","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-internet","CostDate":"today-138","Amount":65,"CostKind":"Subscription","Description":"Monolith Broadband","TransactionID":"d1-txn-internet-2"},
+    {"Key":"d1-cost-bill-phone-3","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-phone","CostDate":"today-119","Amount":92,"CostKind":"Subscription","Description":"Tricorder Mobile","TransactionID":"d1-txn-phone-3"},
+    {"Key":"d1-cost-bill-holodeck-3","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-holodeck","CostDate":"today-115","Amount":15.99,"CostKind":"Subscription","Description":"Holodeck Plus","TransactionID":"d1-txn-holodeck-3"},
+    {"Key":"d1-cost-bill-carins-3","EntityType":"InsurancePolicies","EntityKey":"d2-pol-auto","CostDate":"today-111","Amount":96,"CostKind":"Insurance","Description":"Umbrella Insurance Group","TransactionID":"d1-txn-carins-3"},
+    {"Key":"d1-cost-bill-internet-3","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-internet","CostDate":"today-107","Amount":65,"CostKind":"Subscription","Description":"Monolith Broadband","TransactionID":"d1-txn-internet-3"},
+    {"Key":"d1-cost-bill-phone-4","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-phone","CostDate":"today-89","Amount":92,"CostKind":"Subscription","Description":"Tricorder Mobile","TransactionID":"d1-txn-phone-4"},
+    {"Key":"d1-cost-bill-holodeck-4","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-holodeck","CostDate":"today-85","Amount":17.99,"CostKind":"Subscription","Description":"Holodeck Plus","TransactionID":"d1-txn-holodeck-4"},
+    {"Key":"d1-cost-bill-carins-4","EntityType":"InsurancePolicies","EntityKey":"d2-pol-auto","CostDate":"today-81","Amount":96,"CostKind":"Insurance","Description":"Umbrella Insurance Group","TransactionID":"d1-txn-carins-4"},
+    {"Key":"d1-cost-bill-internet-4","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-internet","CostDate":"today-77","Amount":75,"CostKind":"Subscription","Description":"Monolith Broadband","TransactionID":"d1-txn-internet-4"},
+    {"Key":"d1-cost-bill-phone-5","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-phone","CostDate":"today-58","Amount":92,"CostKind":"Subscription","Description":"Tricorder Mobile","TransactionID":"d1-txn-phone-5"},
+    {"Key":"d1-cost-bill-holodeck-5","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-holodeck","CostDate":"today-54","Amount":17.99,"CostKind":"Subscription","Description":"Holodeck Plus","TransactionID":"d1-txn-holodeck-5"},
+    {"Key":"d1-cost-bill-carins-5","EntityType":"InsurancePolicies","EntityKey":"d2-pol-auto","CostDate":"today-50","Amount":96,"CostKind":"Insurance","Description":"Umbrella Insurance Group","TransactionID":"d1-txn-carins-5"},
+    {"Key":"d1-cost-bill-internet-5","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-internet","CostDate":"today-46","Amount":75,"CostKind":"Subscription","Description":"Monolith Broadband","TransactionID":"d1-txn-internet-5"},
+    {"Key":"d1-cost-bill-phone-6","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-phone","CostDate":"today-28","Amount":92,"CostKind":"Subscription","Description":"Tricorder Mobile","TransactionID":"d1-txn-phone-6"},
+    {"Key":"d1-cost-bill-holodeck-6","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-holodeck","CostDate":"today-24","Amount":17.99,"CostKind":"Subscription","Description":"Holodeck Plus","TransactionID":"d1-txn-holodeck-6"},
+    {"Key":"d1-cost-bill-carins-6","EntityType":"InsurancePolicies","EntityKey":"d2-pol-auto","CostDate":"today-20","Amount":96,"CostKind":"Insurance","Description":"Umbrella Insurance Group","TransactionID":"d1-txn-carins-6"},
+    {"Key":"d1-cost-bill-braces-1","EntityType":"OrthodonticPlans","EntityKey":"f-op-elliott","CostDate":"today-173","Amount":185,"CostKind":"Medical","Description":"Braces payment","TransactionID":"d1-txn-braces-1"},
+    {"Key":"d1-cost-bill-braces-2","EntityType":"OrthodonticPlans","EntityKey":"f-op-elliott","CostDate":"today-143","Amount":185,"CostKind":"Medical","Description":"Braces payment","TransactionID":"d1-txn-braces-2"},
+    {"Key":"d1-cost-bill-braces-3","EntityType":"OrthodonticPlans","EntityKey":"f-op-elliott","CostDate":"today-112","Amount":185,"CostKind":"Medical","Description":"Braces payment","TransactionID":"d1-txn-braces-3"},
+    {"Key":"d1-cost-bill-braces-4","EntityType":"OrthodonticPlans","EntityKey":"f-op-elliott","CostDate":"today-82","Amount":185,"CostKind":"Medical","Description":"Braces payment","TransactionID":"d1-txn-braces-4"},
+    {"Key":"d1-cost-bill-braces-5","EntityType":"OrthodonticPlans","EntityKey":"f-op-elliott","CostDate":"today-51","Amount":185,"CostKind":"Medical","Description":"Braces payment","TransactionID":"d1-txn-braces-5"},
+    {"Key":"d1-cost-bill-braces-6","EntityType":"OrthodonticPlans","EntityKey":"f-op-elliott","CostDate":"today-21","Amount":185,"CostKind":"Medical","Description":"Braces payment","TransactionID":"d1-txn-braces-6"},
+    {"Key":"d1-cost-bill-internet-6","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-internet","CostDate":"today-16","Amount":75,"CostKind":"Subscription","Description":"Monolith Broadband","TransactionID":"d1-txn-internet-6"}
   ],
   "RecordPeople": [
     {"Key":"d1-rp-tina","EntityType":"RecordCosts","EntityKey":"d1-cost-dinner","PersonID":"p-tina","Role":"Owes","ShareAmount":48.2,"IsSettled":true},
@@ -938,8 +986,11 @@
   "TransactionItems": [
     {"Key":"d1-it-boots","TransactionID":"d1-txn-boots","Name":"Work boots, size 9","Quantity":1,"Amount":90,"ReturnStatus":"Refunded","RefundTransactionID":"d1-txn-boots-refund","ReturnReason":"Pinched","IsTaxed":true,"ForPersonID":"p-morgan","CategoryID":"d1-cat-clothes"},
     {"Key":"d1-it-tarp","TransactionID":"d1-txn-boots","Name":"Blue tarp, 10 by 12 ft","Quantity":1,"Amount":39.04,"ReturnStatus":"Keeping","IsTaxed":true,"CategoryID":"d1-cat-repairs"},
-    {"Key":"d1-it-fridge","TransactionID":"d1-txn-fridge","Name":"Refrigerator, 18 cubic feet","Quantity":1,"Amount":838.24,"WarrantyEndDate":"today+8m","IsTaxed":true},
+    {"Key":"d1-it-fridge","TransactionID":"d1-txn-fridge","Name":"Chest freezer, 18 cubic feet","Quantity":1,"Amount":838.24,"WarrantyEndDate":"today+8m","IsTaxed":true,"BelongingID":"d1-bel-freezer"},
     {"Key":"d1-it-gift","TransactionID":"d1-txn-gifts","Name":"Cordless drill","Quantity":1,"Amount":119,"ReturnByDate":"today+18","ReturnStatus":"Keeping"},
     {"Key":"d1-it-food","TransactionID":"d1-txn-cart","Name":"Dog food, 28 lb bag","Quantity":1,"Amount":38.26,"TransactionSplitID":"d1-split-cart-2","CategoryID":"d1-cat-pets"}
+  ],
+  "Belongings": [
+    {"Key":"d1-bel-freezer","HomeID":"home-maple","RoomID":"room-basement","Name":"Chest freezer, 18 cubic feet","Category":"Appliance","PurchaseDate":"today-127","PurchasePrice":899,"TransactionItemID":"d1-it-fridge","GotAtEstablishmentID":"est-acme","HowIGotIt":"Bought new"}
   ]
 }

@@ -2,15 +2,6 @@
  "_about": "Home, family, belongings, a move being planned, pets and vehicles for the Castle household. Everyone here is made up.",
  "Organizations": [
   {
-   "Key": "g1-org-electric",
-   "Name": "Maple Street Power and Light",
-   "OrganizationType": "Company",
-   "Phone": "440-555-0110",
-   "WebsiteURL": "https://msplight.example.com",
-   "MyStatus": "Using",
-   "PhoneTreeNotes": "Say \"outage\" to skip the menu"
-  },
-  {
    "Key": "g1-org-gas",
    "Name": "Kelvin Gas Company",
    "OrganizationType": "Company",
@@ -18,23 +9,11 @@
    "MyStatus": "Using"
   },
   {
-   "Key": "g1-org-elm",
-   "Name": "Elm Street Rentals",
-   "OrganizationType": "Company",
-   "Phone": "440-555-0113",
-   "MyStatus": "Used before"
-  },
-  {
    "Key": "g1-org-title",
    "Name": "Monkey's Paw Title Agency",
    "OrganizationType": "Company",
    "Phone": "440-555-0114",
    "MyStatus": "Used before"
-  },
-  {
-   "Key": "g1-org-recorder",
-   "Name": "Lake County Recorder",
-   "OrganizationType": "Government agency"
   },
   {
    "Key": "g2-org-kickcan",
@@ -176,14 +155,14 @@
   },
   {
    "Key": "g4-p-dana",
-   "FirstName": "Dana",
-   "LastName": "Barrett",
+   "FirstName": "Peter",
+   "LastName": "Venkman",
    "PersonKind": "Private",
    "Description": "Real estate agent who found us Maple Street in 2019."
   },
   {
    "Key": "g4-p-carol",
-   "FirstName": "Carol Anne",
+   "FirstName": "Steve",
    "LastName": "Freeling",
    "PersonKind": "Private",
    "Description": "Sold us the house. Left a note about the TV static."
@@ -929,12 +908,12 @@
    "RoomID": "room-basement",
    "ModelNumber": "50-GAL-NG",
    "PurchaseDate": "2022-02-11",
-   "PurchasePrice": 1450,
    "WarrantyEndDate": "2028-02-11",
    "StaysWithHome": true,
    "HowIGotIt": "Bought new",
    "Condition": "Good",
-   "HomeID": "home-maple"
+   "HomeID": "home-maple",
+   "ReplacementCost": 1450
   },
   {
    "Key": "g1-b-sump",
@@ -985,9 +964,9 @@
    "RoomID": "room-basement",
    "StaysWithHome": true,
    "PurchaseDate": "today-9m",
-   "PurchasePrice": 1900,
    "Condition": "New",
-   "HomeID": "home-maple"
+   "HomeID": "home-maple",
+   "ReplacementCost": 1900
   },
   {
    "Key": "g3-b-sofa",
@@ -1202,7 +1181,9 @@
    "OwnerPersonID": "p-elliott",
    "StorageLocationID": "g3-loc-bin7",
    "Status": "Stored",
-   "HomeID": "home-maple"
+   "HomeID": "home-maple",
+   "GrabFirst": true,
+   "LocationNote": "Top shelf, blue box"
   },
   {
    "Key": "g3-b-crib",
@@ -1217,7 +1198,7 @@
   },
   {
    "Key": "g3-b-tent",
-   "Name": "Tent, 4 person",
+   "Name": "Pop-up canopy, 10 by 10 feet",
    "Category": "Sports and outdoor",
    "StorageLocationID": "g3-loc-sam",
    "Status": "Stored",
@@ -1234,7 +1215,8 @@
    "NeedsDetails": true,
    "HowIGotIt": "Came with the home",
    "Status": "Stored",
-   "HomeID": "home-maple"
+   "HomeID": "home-maple",
+   "LocationNote": "Behind the holiday boxes, facing the wall"
   },
   {
    "Key": "g3-b-watch",
@@ -1247,7 +1229,8 @@
    "HowIGotIt": "Gift",
    "EstimatedValue": 350,
    "ValueAsOfDate": "today-5",
-   "Story": "Dad gave it to her when the theater had a good year. It ran backward for a week in 1986."
+   "Story": "Dad gave it to her when the theater had a good year. It ran backward for a week in 1986.",
+   "GrabFirst": true
   },
   {
    "Key": "g3-b-coat",
@@ -1689,7 +1672,8 @@
    "RecurrenceRule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=TU",
    "NextDate": "today+12",
    "SetOutByTime": "07:00",
-   "OrganizationID": "org-city"
+   "OrganizationID": "org-city",
+   "AssignedToPersonID": "p-elliott"
   }
  ],
  "MaintenanceSchedules": [
@@ -2006,8 +1990,8 @@
    "LocalServiceID": "g6-ls-garage",
    "EstablishmentID": "est-garage",
    "Odometer": 71480,
-   "Cost": 438.2,
-   "LaborCost": 212.5,
+   "Cost": 527.5,
+   "LaborCost": 301.8,
    "WorkType": "Repair",
    "ProblemID": "g6-pb-brakes",
    "DidFixIt": "Yes",
@@ -2055,6 +2039,28 @@
    "Cost": 17.99,
    "MinutesTaken": 10,
    "WorkType": "Upkeep"
+  },
+  {
+   "Key": "g6-ml-tires22",
+   "Description": "Four new tires",
+   "DoneDate": "2022-07-09",
+   "VehicleID": "car-ecto",
+   "WorkType": "Replacement",
+   "ServiceType": "Tires",
+   "Cost": 712,
+   "LocalServiceID": "g6-ls-tires",
+   "Odometer": 34100
+  },
+  {
+   "Key": "g6-ml-tire1",
+   "Description": "One new tire after a nail",
+   "DoneDate": "today-7m",
+   "VehicleID": "car-ecto",
+   "WorkType": "Replacement",
+   "ServiceType": "Tires",
+   "Cost": 189,
+   "LocalServiceID": "g6-ls-tires",
+   "Odometer": 66890
   }
  ],
  "PartsUsed": [
@@ -2341,15 +2347,6 @@
    "Amount": 225,
    "CostKind": "Fee",
    "Description": "Adoption"
-  },
-  {
-   "Key": "g6-rc-plate",
-   "EntityType": "Vehicles",
-   "EntityKey": "car-ecto",
-   "CostDate": "today-344",
-   "Amount": 64.5,
-   "CostKind": "Fee",
-   "Description": "Registration"
   },
   {
    "Key": "g6-rc-ins",
@@ -2956,13 +2953,13 @@
    "StartDate": "2013-08-31",
    "EndDate": "2015-08-31",
    "MonthlyRent": 780,
-   "SecurityDeposit": 780,
+   "SecurityDeposit": 725,
    "RentDueDay": 31,
    "GraceDays": 5,
    "LateFee": 40,
    "NoticeDays": 60,
    "PaymentMethod": "Check",
-   "LandlordOrganizationID": "g1-org-elm",
+   "LandlordOrganizationID": "x-org-elm",
    "Status": "Ended"
   },
   {
@@ -2974,7 +2971,7 @@
    "StartDate": "2015-09-01",
    "EndDate": "2019-06-30",
    "MonthlyRent": 865,
-   "SecurityDeposit": 780,
+   "SecurityDeposit": 725,
    "RentDueDay": 1,
    "GraceDays": 5,
    "LateFee": 40,
@@ -2985,16 +2982,16 @@
    "NoticeGivenDate": "2019-05-20",
    "HowToGiveNotice": "In writing, to the office",
    "PaymentMethod": "Bank transfer",
-   "LandlordOrganizationID": "g1-org-elm",
+   "LandlordOrganizationID": "x-org-elm",
    "Status": "Ended",
    "IsRentersInsuranceRequired": true,
    "KeysReturnedDate": "2019-06-28",
    "ForwardingAddressSentDate": "2019-06-28",
    "DepositDueBackDate": "2019-07-30",
    "DepositRuleText": "Ohio: 30 days after the lease ends and you give a forwarding address in writing",
-   "DepositReturnedDate": "2019-08-19",
-   "DepositReturnedAmount": 815,
-   "DepositDeductionsText": "Kept 165 for a door they called scratched. The move-in photo shows the same scratches."
+   "DepositReturnedAmount": 0,
+   "DepositDeductionsText": "Kept all $925, pet deposit too, for claw marks on a door. The move-in photo shows the same marks. A judge gave it back.",
+   "ContractID": "h1-lease-elm"
   }
  ],
  "LeaseRules": [
@@ -3074,21 +3071,24 @@
    "LeaseID": "g1-le-elm2",
    "ChargeType": "Rent",
    "Amount": 865,
-   "DueDate": "2019-04-01"
+   "DueDate": "2019-04-01",
+   "PaidDate": "2019-04-01"
   },
   {
    "Key": "g1-ch-1p",
    "LeaseID": "g1-le-elm2",
    "ChargeType": "Pet rent",
    "Amount": 20,
-   "DueDate": "2019-04-01"
+   "DueDate": "2019-04-01",
+   "PaidDate": "2019-04-01"
   },
   {
    "Key": "g1-ch-2",
    "LeaseID": "g1-le-elm2",
    "ChargeType": "Rent",
    "Amount": 865,
-   "DueDate": "2019-05-01"
+   "DueDate": "2019-05-01",
+   "PaidDate": "2019-05-09"
   },
   {
    "Key": "g1-ch-3",
@@ -3104,7 +3104,8 @@
    "LeaseID": "g1-le-elm2",
    "ChargeType": "Rent",
    "Amount": 865,
-   "DueDate": "2019-06-01"
+   "DueDate": "2019-06-01",
+   "PaidDate": "2019-06-01"
   }
  ],
  "RentPayments": [
@@ -3355,7 +3356,7 @@
    "Key": "g1-ua-electric",
    "HomeID": "home-maple",
    "UtilityType": "Electric",
-   "ProviderOrganizationID": "g1-org-electric",
+   "ProviderOrganizationID": "d1-org-power",
    "AccountLastFour": "0302",
    "HasAutoPay": true,
    "StartDate": "2019-06-15",
@@ -3367,8 +3368,8 @@
    "MonthlyBaseCharge": 4,
    "ContractEndDate": "today+26",
    "EarlyEndFee": 50,
-   "OutageURL": "https://msplight.example.com/outage",
-   "Phone": "440-555-0110"
+   "OutageURL": "https://franklg.example.com/outage",
+   "Phone": "440-555-0191"
   },
   {
    "Key": "g1-ua-gas",
@@ -3413,7 +3414,7 @@
    "Key": "g1-ua-mom-electric",
    "HomeID": "home-agatha",
    "UtilityType": "Electric",
-   "ProviderOrganizationID": "g1-org-electric",
+   "ProviderOrganizationID": "d1-org-power",
    "PaidBy": "Family member",
    "HolderPersonID": "p-agatha",
    "AccountLastFour": "1952",
@@ -3425,7 +3426,7 @@
    "Key": "g1-ua-elm",
    "HomeID": "home-elm",
    "UtilityType": "Electric",
-   "ProviderOrganizationID": "g1-org-electric",
+   "ProviderOrganizationID": "d1-org-power",
    "StartDate": "2013-08-31",
    "StopDate": "2019-06-30",
    "StopRequestedDate": "2019-06-10",
@@ -3446,7 +3447,8 @@
    "UsageUnit": "kWh",
    "Amount": 103.02,
    "DueDate": "today-378",
-   "PaidDate": "today-380"
+   "PaidDate": "today-380",
+   "PaidAmount": 103.02
   },
   {
    "Key": "g1-ub-e12",
@@ -3457,7 +3459,8 @@
    "UsageUnit": "kWh",
    "Amount": 115.32,
    "DueDate": "today-348",
-   "PaidDate": "today-350"
+   "PaidDate": "today-350",
+   "PaidAmount": 115.32
   },
   {
    "Key": "g1-ub-e11",
@@ -3468,7 +3471,8 @@
    "UsageUnit": "kWh",
    "Amount": 117.91,
    "DueDate": "today-318",
-   "PaidDate": "today-320"
+   "PaidDate": "today-320",
+   "PaidAmount": 117.91
   },
   {
    "Key": "g1-ub-e10",
@@ -3479,7 +3483,8 @@
    "UsageUnit": "kWh",
    "Amount": 109.98,
    "DueDate": "today-288",
-   "PaidDate": "today-290"
+   "PaidDate": "today-290",
+   "PaidAmount": 109.98
   },
   {
    "Key": "g1-ub-e09",
@@ -3490,7 +3495,8 @@
    "UsageUnit": "kWh",
    "Amount": 94.61,
    "DueDate": "today-258",
-   "PaidDate": "today-260"
+   "PaidDate": "today-260",
+   "PaidAmount": 94.61
   },
   {
    "Key": "g1-ub-e08",
@@ -3501,7 +3507,8 @@
    "UsageUnit": "kWh",
    "Amount": 84.58,
    "DueDate": "today-228",
-   "PaidDate": "today-230"
+   "PaidDate": "today-230",
+   "PaidAmount": 84.58
   },
   {
    "Key": "g1-ub-e07",
@@ -3512,7 +3519,8 @@
    "UsageUnit": "kWh",
    "Amount": 89.75,
    "DueDate": "today-198",
-   "PaidDate": "today-200"
+   "PaidDate": "today-200",
+   "PaidAmount": 89.75
   },
   {
    "Key": "g1-ub-e06",
@@ -3523,73 +3531,84 @@
    "UsageUnit": "kWh",
    "Amount": 124.06,
    "DueDate": "today-168",
-   "PaidDate": "today-170"
+   "PaidDate": "today-170",
+   "PaidAmount": 124.06
   },
   {
    "Key": "g1-ub-e05",
    "UtilityAccountID": "g1-ua-electric",
    "PeriodStartDate": "today-188",
    "PeriodEndDate": "today-159",
-   "Usage": 908,
+   "Usage": 945,
    "UsageUnit": "kWh",
-   "Amount": 150.91,
+   "Amount": 156.9,
    "DueDate": "today-138",
-   "PaidDate": "today-140"
+   "PaidDate": "today-148",
+   "TransactionID": "d1-txn-power-2",
+   "PaidAmount": 156.9
   },
   {
    "Key": "g1-ub-e04",
    "UtilityAccountID": "g1-ua-electric",
    "PeriodStartDate": "today-158",
    "PeriodEndDate": "today-129",
-   "Usage": 861,
+   "Usage": 898,
    "UsageUnit": "kWh",
-   "Amount": 143.31,
+   "Amount": 149.35,
    "DueDate": "today-108",
-   "PaidDate": "today-110",
-   "JumpReason": "Hot July, and Aunt Frida slept with the window unit on"
+   "PaidDate": "today-117",
+   "JumpReason": "Hot July, and Aunt Frida slept with the window unit on",
+   "TransactionID": "d1-txn-power-3",
+   "PaidAmount": 149.35
   },
   {
    "Key": "g1-ub-e03",
    "UtilityAccountID": "g1-ua-electric",
    "PeriodStartDate": "today-128",
    "PeriodEndDate": "today-99",
-   "Usage": 602,
+   "Usage": 707,
    "UsageUnit": "kWh",
-   "Amount": 101.4,
+   "Amount": 118.42,
    "DueDate": "today-78",
-   "PaidDate": "today-80"
+   "PaidDate": "today-87",
+   "TransactionID": "d1-txn-power-4",
+   "PaidAmount": 118.42
   },
   {
    "Key": "g1-ub-e02",
    "UtilityAccountID": "g1-ua-electric",
    "PeriodStartDate": "today-98",
    "PeriodEndDate": "today-69",
-   "Usage": 541,
+   "Usage": 759,
    "UsageUnit": "kWh",
-   "Amount": 91.53,
+   "Amount": 126.77,
    "DueDate": "today-48",
-   "PaidDate": "today-50"
+   "PaidDate": "today-56",
+   "TransactionID": "d1-txn-power-5",
+   "PaidAmount": 126.77
   },
   {
    "Key": "g1-ub-e01",
    "UtilityAccountID": "g1-ua-electric",
    "PeriodStartDate": "today-68",
    "PeriodEndDate": "today-39",
-   "Usage": 597,
+   "Usage": 1032,
    "UsageUnit": "kWh",
-   "Amount": 100.59,
+   "Amount": 171.06,
    "DueDate": "today-18",
-   "PaidDate": "today-20"
+   "PaidDate": "today-26",
+   "TransactionID": "d1-txn-power-6",
+   "PaidAmount": 171.06
   },
   {
    "Key": "g1-ub-e00",
    "UtilityAccountID": "g1-ua-electric",
    "PeriodStartDate": "today-38",
    "PeriodEndDate": "today-9",
-   "Usage": 811,
+   "Usage": 1140,
    "UsageUnit": "kWh",
-   "Amount": 135.22,
-   "DueDate": "today+12",
+   "Amount": 188.4,
+   "DueDate": "today+4",
    "JumpReason": "Outdoor lights and a space heater in the garage"
   },
   {
@@ -3601,7 +3620,8 @@
    "UsageUnit": "MCF",
    "Amount": 64.04,
    "DueDate": "today-49",
-   "PaidDate": "today-51"
+   "PaidDate": "today-51",
+   "PaidAmount": 64.04
   },
   {
    "Key": "g1-ub-g2",
@@ -3615,7 +3635,8 @@
    "PaidDate": "today-20",
    "IsEstimatedReading": true,
    "OriginalAmount": 171.3,
-   "Notes": "They guessed 14 MCF. We sent a photo of the meter and they redid the bill."
+   "Notes": "They guessed 14 MCF. We sent a photo of the meter and they redid the bill.",
+   "PaidAmount": 124.12
   },
   {
    "Key": "g1-ub-g1",
@@ -3636,7 +3657,8 @@
    "UsageUnit": "1000 gallons",
    "Amount": 188.6,
    "DueDate": "today-2m",
-   "PaidDate": "today-2m"
+   "PaidDate": "today-2m",
+   "PaidAmount": 188.6
   },
   {
    "Key": "g1-ub-w0",
@@ -3735,7 +3757,7 @@
    "Direction": "Received",
    "MailType": "Letter",
    "LetterType": "Notice",
-   "OrganizationID": "g1-org-recorder",
+   "OrganizationID": "i-org-county",
    "Description": "Deed copy offer. Looks official, is an ad.",
    "DeliveredDate": "today-8",
    "Status": "Delivered",
@@ -4038,7 +4060,8 @@
    "NextPracticeDate": "today-1m",
    "GoBagLocationID": "g3-loc-hall",
    "SchoolPlanText": "Hill Valley Elementary lets children go only to people on the card, with ID.",
-   "OutageText": "Lanterns in the hall closet. Do not blame the neighbors."
+   "OutageText": "Lanterns in the hall closet. Do not blame the neighbors.",
+   "RadioStationID": "c2-rs-nwr"
   },
   {
    "Key": "g1-ep-mom",
@@ -4047,6 +4070,7 @@
    "LocalContactPersonID": "p-rowan",
    "OutOfAreaContactPersonID": "g2-p-frida",
    "HelpNeededText": "Walks with a cane. Needs a hand on stairs.",
+   "RadioStationID": "c2-rs-nwr",
    "NextPracticeDate": "today+2m"
   }
  ],
@@ -4537,7 +4561,8 @@
    "SpendPercent": 50,
    "SavePercent": 40,
    "GivePercent": 10,
-   "StartDate": "today-2y"
+   "StartDate": "today-2y",
+   "InterestPercent": 2
   },
   {
    "Key": "g2-ap-newt",
@@ -6115,7 +6140,9 @@
    "DressLevel": "Business",
    "FitsNow": "Yes",
    "WashHow": "Dry clean only",
-   "IronHow": "Steam only"
+   "IronHow": "Steam only",
+   "CareState": "At the cleaner",
+   "LastWashedDate": "today-3"
   },
   {
    "Key": "g3-cd-sweater",
@@ -6128,7 +6155,8 @@
    "WashHow": "Hand wash",
    "DryHow": "Lay flat",
    "Bleach": "Never",
-   "WashAfterWears": 4
+   "WashAfterWears": 4,
+   "LastWashedDate": "today-20"
   },
   {
    "Key": "g3-cd-boots",
@@ -6731,7 +6759,7 @@
   {
    "Key": "g4-pt-3",
    "MoveID": "g4-move-mom",
-   "OrganizationID": "g1-org-electric",
+   "OrganizationID": "d1-org-power",
    "PlaceType": "Home and utilities",
    "Importance": "Before you move",
    "EntityType": "UtilityAccounts",
@@ -6941,7 +6969,11 @@
    "Rating": 3,
    "ListingURL": "https://harmonycourt.example.com/104",
    "SeenDate": "today-14",
-   "Notes": "Everyone smiled the whole time. The whole time."
+   "Notes": "Everyone smiled the whole time. The whole time.",
+   "UtilitiesIncludedText": "Heat, water and trash",
+   "RequiredFeesMonthly": 45,
+   "FreeRentMonths": 1,
+   "ListedDate": "today-60"
   },
   {
    "Key": "g4-pl-loft",
@@ -7115,7 +7147,12 @@
    "ClosingDate": "2019-06-14",
    "WireCheckedByPhone": true,
    "TitleOrganizationID": "g1-org-title",
-   "OtherSideName": "Carol Anne Freeling"
+   "OtherSideName": "Steve Freeling",
+   "EarnestDueDate": "2019-04-27",
+   "EarnestPaidDate": "2019-04-26",
+   "InspectionClearedDate": "2019-05-04",
+   "AppraisalClearedDate": "2019-05-17",
+   "FinancingClearedDate": "2019-05-29"
   }
  ],
  "HousingScenarios": [
@@ -7644,7 +7681,9 @@
    "DoneByPersonID": "p-elliott",
    "PetID": "pet-k9",
    "Minutes": 25,
-   "Miles": 1.1
+   "Miles": 1.1,
+   "PottyResult": "Both",
+   "StoolLook": "Normal"
   },
   {
    "Key": "g5-pl-6",
@@ -7762,6 +7801,14 @@
  ],
  "PetHabitats": [
   {
+   "Key": "j-hab-tank",
+   "Name": "R'lyeh aquarium",
+   "HabitatType": "Freshwater tank",
+   "HomeID": "home-maple",
+   "TestedWaterID": "j-tw-tank",
+   "IsActive": true
+  },
+  {
    "Key": "g5-ha-gecko",
    "Name": "Gizmo's tank",
    "HabitatType": "Terrarium",
@@ -7793,7 +7840,9 @@
    "Name": "Sam's hive by the apple tree",
    "HabitatType": "Hive",
    "OwnerPersonID": "p-sam",
-   "SetUpDate": "2024-04"
+   "SetUpDate": "2024-04",
+   "QueenYear": 2025,
+   "QueenMarkText": "Blue dot"
   }
  ],
  "PetHabitatReadings": [
@@ -7883,7 +7932,9 @@
    "FramesOfBees": 6,
    "MitesPer100Bees": 4,
    "TreatmentText": "Sam treated for mites the next day",
-   "Temperament": "Nervous"
+   "Temperament": "Nervous",
+   "QueenCells": "Empty cups",
+   "BoxesText": "2 deep, 1 super"
   }
  ],
  "PetTrainingSkills": [
@@ -7962,7 +8013,8 @@
    "Cost": 62,
    "Tip": 12,
    "PetLikedIt": "Fine",
-   "NextVisitDate": "today+9"
+   "NextVisitDate": "today+9",
+   "WhatWeAskedFor": "Nails and a bath. Skip the bow. He has asked."
   },
   {
    "Key": "g5-vi-2",
@@ -8218,7 +8270,8 @@
    "TotalCost": 36.83,
    "FuelGrade": "Regular",
    "EstablishmentID": "g6-est-fuel",
-   "IsFullTank": true
+   "IsFullTank": true,
+   "CityPercent": 80
   },
   {
    "Key": "g6-fu-2",
@@ -8366,13 +8419,15 @@
    "Odometer": 71480,
    "ConcernsText": "Squeal from the front when braking slowly. Worse in rain.",
    "ApprovedText": "Oil change, front pads and rotors. Call before anything else.",
-   "ApprovedLimit": 520,
+   "ApprovedLimit": 620,
    "KeepOldParts": true,
    "EstimateTotal": 499,
-   "FinalTotal": 522.7,
-   "DifferenceText": "Shop fee they forgot to list. Asked, they left it, we noted it.",
+   "FinalTotal": 612,
+   "DifferenceText": "The rotors were worn past turning. They called first.",
    "AdvisorName": "Marty",
-   "Status": "Done"
+   "Status": "Done",
+   "PromisedAt": "today-46 16:00",
+   "LoanerText": "None. Walked to work."
   },
   {
    "Key": "g6-sv-tires",
@@ -8382,7 +8437,8 @@
    "DroppedOffAt": "today+3 09:00",
    "ConcernsText": "Tire light on since the cold night. Rear right looks low.",
    "ApprovedLimit": 60,
-   "Status": "Planned"
+   "Status": "Planned",
+   "PromisedAt": "today+3 11:00"
   }
  ],
  "VehicleRegistrations": [
@@ -8408,7 +8464,7 @@
    "ExpirationDate": "today-344",
    "Cost": 62,
    "IssuerOrganizationID": "g6-org-bmv",
-   "Status": "Expired"
+   "Status": "Replaced"
   },
   {
    "Key": "g6-vr-2",
@@ -8519,7 +8575,8 @@
    "SeasonPressureText": "Check when it drops below freezing",
    "Cost": 712,
    "InstalledByServiceID": "g6-ls-tires",
-   "Notes": "One was lost to a nail"
+   "Notes": "One was lost to a nail",
+   "MaintenanceLogID": "g6-ml-tires22"
   },
   {
    "Key": "g6-ti-2",
@@ -8537,7 +8594,8 @@
    "InstalledOdometer": 66890,
    "WarrantyMiles": 60000,
    "RearPressurePSI": 33,
-   "Cost": 189
+   "Cost": 189,
+   "MaintenanceLogID": "g6-ml-tire1"
   },
   {
    "Key": "g6-ti-3",
@@ -8644,7 +8702,10 @@
    "SeenAt": "today+9 10:00",
    "TitleStatus": "Clean",
    "Status": "Contacted",
-   "Notes": "For Elliott to share, if he passes and saves half"
+   "Notes": "For Elliott to share, if he passes and saves half",
+   "RatedMPG": 30,
+   "InsuranceYearly": 1980,
+   "DealerExtrasText": "Window etching, $299. No thank you."
   }
  ],
  "VehicleStorageSeasons": [
@@ -8658,7 +8719,8 @@
    "IsBatteryOnCharger": true,
    "HasFuelStabilizer": true,
    "InsuranceChangedText": "Storage coverage since the first of the month. Change it back before the first drive.",
-   "Odometer": 43198
+   "Odometer": 43198,
+   "Status": "Put away"
   },
   {
    "Key": "g6-ss-0",
@@ -8667,7 +8729,8 @@
    "WakeUpDate": "today-8m",
    "WhereText": "Garage",
    "Odometer": 43211,
-   "Notes": "Came out with 13 fewer miles than she went in with."
+   "Notes": "Came out with 13 fewer miles than she went in with.",
+   "Status": "Back in use"
   }
  ],
  "CarSeats": [
@@ -8837,6 +8900,67 @@
    "Label": "Tell Umbrella that Elliott has his permit",
    "RemindAt": "today+1 09:00",
    "Priority": "Important"
+  }
+ ],
+ "ChoreRewards": [
+  {
+   "Key": "g2-rw-movie",
+   "Name": "Pick the Friday movie",
+   "PointsCost": 10,
+   "LimitText": "Nothing Newt would have to leave the room for"
+  },
+  {
+   "Key": "g2-rw-late",
+   "Name": "Stay up 20 minutes later",
+   "PointsCost": 5,
+   "ForPersonID": "p-newt",
+   "LimitText": "Not on school nights"
+  },
+  {
+   "Key": "g2-rw-arcade",
+   "Name": "Two hours at the arcade",
+   "PointsCost": 150,
+   "LimitText": "Once a month"
+  }
+ ],
+ "ChoreRewardClaims": [
+  {
+   "Key": "g2-rc-1",
+   "ChoreRewardID": "g2-rw-movie",
+   "PersonID": "p-elliott",
+   "PointsUsed": 10,
+   "ClaimedAt": "today-1 18:20",
+   "Status": "Given",
+   "AnsweredByPersonID": "p-morgan",
+   "Notes": "Picked the one with the shark. Again."
+  },
+  {
+   "Key": "g2-rc-2",
+   "ChoreRewardID": "g2-rw-late",
+   "PersonID": "p-newt",
+   "PointsUsed": 5,
+   "ClaimedAt": "today-1 19:55"
+  }
+ ],
+ "CustodyHolidays": [
+  {
+   "Key": "g2-ch-newyear",
+   "CustodyScheduleID": "g2-cu-christie",
+   "Name": "New Year's Eve and Day",
+   "WhoseTurn": "Me in odd years",
+   "StartMonthDay": "12-31",
+   "DayCount": 2,
+   "TimesText": "10 AM to 6 PM the next day",
+   "SortOrder": 1
+  },
+  {
+   "Key": "g2-ch-bday",
+   "CustodyScheduleID": "g2-cu-christie",
+   "Name": "Christie's birthday",
+   "WhoseTurn": "Split the day",
+   "DayCount": 1,
+   "TimesText": "Cake at both houses. Nobody mentions the other cake.",
+   "SortOrder": 2
   }
  ]
 }

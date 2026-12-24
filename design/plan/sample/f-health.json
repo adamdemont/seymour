@@ -84,7 +84,7 @@
     {"Key":"f-hp-morgan","PersonID":"p-morgan","SexAtBirth":"Female","BloodType":"A+","BloodTypeSource":"Lab result","OrganDonor":"Yes","PreferredPharmacyID":"est-pharmacy","TobaccoUse":"Never","AlcoholUse":"Sometimes","CycleStage":"Irregular","TypicalCycleDays":30,"TypicalPeriodDays":3,"ReviewDueDate":"today+5m"},
     {"Key":"f-hp-elliott","PersonID":"p-elliott","BloodType":"Not sure","PreferredHospitalID":"f-est-hospital","TobaccoUse":"Never","AlcoholUse":"None","ReviewDueDate":"today+7m"},
     {"Key":"f-hp-newt","PersonID":"p-newt","BloodType":"Not sure","PreferredHospitalID":"f-est-hospital","CommunicationText":"Ask her doll Casey first, then ask her. Tell her before you touch her.","EmergencyNotes":"PEANUT ALLERGY. Two epinephrine pens in the orange pouch. Use one, then call 911.","ReviewDueDate":"today+3m"},
-    {"Key":"f-hp-agatha","PersonID":"p-agatha","SexAtBirth":"Female","BloodType":"A-","BloodTypeSource":"Told by a clinician","OrganDonor":"Not decided","PreferredHospitalID":"f-est-hospital","PreferredPharmacyID":"est-pharmacy","CommunicationText":"Hearing is weak on the left. Face her, speak low and slow, and write numbers down.","TobaccoUse":"Used to","TobaccoKind":"Cigarettes","TobaccoQuitDate":"1995","PacksPerDay":1,"TobaccoYears":22,"AlcoholUse":"None","CycleStage":"Menopause","RoutineBloodThinner":false,"AntibioticBeforeDental":"Not sure","EmergencyNotes":"Medicine list is on the fridge. Call Rowan, 440-555-0101.","ReviewDueDate":"today-6"}
+    {"Key":"f-hp-agatha","PersonID":"p-agatha","SexAtBirth":"Female","BloodType":"A-","BloodTypeSource":"Told by a clinician","OrganDonor":"Not decided","PreferredHospitalID":"f-est-hospital","PreferredPharmacyID":"est-pharmacy","CommunicationText":"Hearing is weak on the left. Face her, speak low and slow, and write numbers down.","TobaccoUse":"Used to","TobaccoKind":"Cigarettes","TobaccoQuitDate":"1995","PacksPerDay":1,"TobaccoYears":22,"AlcoholUse":"None","CycleStage":"Menopause","RoutineBloodThinner":false,"AntibioticBeforeDental":"Not sure","EmergencyNotes":"Medicine list is on the fridge. Call Rowan, 440-555-0101.","ReviewDueDate":"today-6","PillBoxFilledUntilDate":"today+3"}
   ],
   "PatientDoctors": [
     {"Key":"f-pd-rowan-mccoy","DoctorID":"f-dr-mccoy","CareRole":"Primary care","IsPrimary":true,"StartDate":"2019","VisitEveryMonths":12,"CostPerSession":30,"TakesInsurance":"Yes","EstablishmentID":"est-medbay","PortalURL":"https://sickbay.example.com/portal"},
@@ -237,7 +237,7 @@
     {"Key":"f-pm-topiramate","MedicationID":"f-md-topiramate","PharmacyEstablishmentID":"est-pharmacy","HelpLevel":"On their own","Dosage":"2 tablets (50 mg)","Frequency":"At bedtime","Route":"By mouth","DoseUnit":"tablet","PrescribedByDoctorID":"f-dr-bennell","StartDate":"today-9m","ReasonText":"Fewer migraines","MedicalConditionID":"f-mc-migraine","ReplacesPersonMedicationID":"f-pm-propranolol","QuantityOnHand":30,"NextRefillDate":"today+8","Notes":"Paused for two weeks in summer; fingers tingle."},
     {"Key":"f-pm-magnesium","MedicationID":"f-md-magnesium","Dosage":"1 tablet (400 mg)","Frequency":"Daily","Route":"By mouth","DoseUnit":"tablet","StartDate":"today-6m","ReasonText":"Dr. Bennell suggested it for migraines","QuantityOnHand":60},
     {"Key":"f-pm-prednisone","MedicationID":"f-md-pred","PharmacyEstablishmentID":"est-pharmacy","HelpLevel":"On their own","Dosage":"Steps down over 6 days","Frequency":"Other","Status":"Finished","Route":"By mouth","StartDate":"today-13m","EndDate":"today-13m","StopReason":"Finished","ReasonText":"Asthma flare","MedicalConditionID":"f-mc-asthma"},
-    {"Key":"f-pm-newt-epi","MedicationID":"f-md-epi","PersonID":"p-newt","PharmacyEstablishmentID":"est-pharmacy","Dosage":"1 injection (0.15 mg) in the outer thigh","Frequency":"As needed","Status":"As needed","Route":"Injection","DoseUnit":"injection","PrescribedByDoctorID":"f-dr-crane","StartDate":"2020-05-12","ReasonText":"Peanut reaction","IsCritical":true,"QuantityOnHand":4,"HelpLevel":"Someone gives it","Notes":"She changes to the 0.3 mg pen at 66 pounds. Ask at the next visit."},
+    {"Key":"f-pm-newt-epi","MedicationID":"f-md-epi","PersonID":"p-newt","PharmacyEstablishmentID":"est-pharmacy","Dosage":"1 injection (0.15 mg) in the outer thigh","Frequency":"As needed","Status":"As needed","Route":"Injection","DoseUnit":"injection","PrescribedByDoctorID":"f-dr-crane","StartDate":"2020-05-12","ReasonText":"Peanut reaction","IsCritical":true,"QuantityOnHand":4,"HelpLevel":"Someone gives it","Notes":"She changes to the 0.3 mg pen at 66 pounds. Ask at the next visit.","SavingsCardName":"Maker copay card","SavingsCardExpiresDate":"today+27"},
     {"Key":"f-pm-newt-cetirizine","MedicationID":"f-md-cetirizine","PersonID":"p-newt","Dosage":"5 ml","Frequency":"As needed","Status":"As needed","Route":"By mouth","DoseUnit":"ml","HelpLevel":"Someone gives it","ReasonText":"Mild hives only. Never instead of the pen."},
     {"Key":"f-pm-elliott-ibuprofen","MedicationID":"f-md-ibuprofen","PersonID":"p-elliott","Dosage":"1 tablet (200 mg)","Frequency":"As needed","Status":"As needed","Route":"By mouth","DoseUnit":"tablet","MinHoursBetween":6,"ReasonText":"Sore teeth after the braces are tightened","TakeWith":"With food"}
   ],
@@ -264,11 +264,13 @@
     {"Key":"f-mf2-lis-1","PersonMedicationID":"f-pm-ag-lisinopril","FilledDate":"today-110","Quantity":90,"DaysSupply":90,"PricePaid":4.5,"PharmacyEstablishmentID":"est-pharmacy","RefillsLeft":1,"PaidWith":"Insurance","LotNumber":"A1961","ExpirationDate":"today+9m"},
     {"Key":"f-mf2-lis-0","PersonMedicationID":"f-pm-ag-lisinopril","FilledDate":"today-200","Quantity":90,"DaysSupply":90,"PricePaid":4.5,"PharmacyEstablishmentID":"est-pharmacy","RefillsLeft":2,"PaidWith":"Insurance","IsFinished":true,"DisposedHow":"Used up"},
     {"Key":"f-mf2-sum-1","PersonMedicationID":"f-pm-sumatriptan","FilledDate":"today-36","Quantity":9,"DaysSupply":30,"PricePaid":18,"PharmacyEstablishmentID":"est-pharmacy","CashPrice":64,"RefillsLeft":2,"PaidWith":"Discount card","ExpirationDate":"today+1y","Notes":"The discount card beat the insurance price that day."},
-    {"Key":"f-mf2-sum-2","PersonMedicationID":"f-pm-sumatriptan","FilledDate":"today-8","Quantity":6,"DaysSupply":20,"PricePaid":18,"PharmacyEstablishmentID":"est-pharmacy","CashPrice":64,"RefillsLeft":1,"PaidWith":"Insurance","QuantityOwed":3,"Notes":"They were short. Three more on Friday."},
+    {"Key":"f-mf2-sum-2","PersonMedicationID":"f-pm-sumatriptan","FilledDate":"today-8","Quantity":6,"DaysSupply":20,"PricePaid":18,"PharmacyEstablishmentID":"est-pharmacy","CashPrice":64,"RefillsLeft":1,"PaidWith":"Insurance","QuantityOwed":3,"Notes":"They were short. Three more on Friday.","FillStatus":"Picked up"},
     {"Key":"f-mf2-epi-1","PersonMedicationID":"f-pm-newt-epi","FilledDate":"today-6m","Quantity":4,"PricePaid":35,"PharmacyEstablishmentID":"est-pharmacy","CashPrice":310,"RefillsLeft":0,"PaidWith":"Insurance","LotNumber":"W0315","ExpirationDate":"today+27","Notes":"Two boxes of two: school and home."},
     {"Key":"f-mf2-ser-1","PersonMedicationID":"f-pm-sertraline","FilledDate":"today-4","Quantity":30,"DaysSupply":30,"PricePaid":9,"PharmacyEstablishmentID":"est-pharmacy","RefillsLeft":4,"PaidWith":"Health account"},
     {"Key":"f-mf2-alb-1","PersonMedicationID":"f-pm-albuterol","FilledDate":"today-5m","Quantity":200,"PricePaid":28,"PharmacyEstablishmentID":"est-pharmacy","RefillsLeft":1,"PaidWith":"Insurance","ExpirationDate":"today+8m"},
-    {"Key":"f-mf2-asp-old","PersonMedicationID":"f-pm-ag-aspirin","FilledDate":"2023-05","Quantity":120,"DaysSupply":120,"PricePaid":6.49,"PharmacyEstablishmentID":"est-pharmacy","ExpirationDate":"today-3m","DisposedHow":"Take-back site","IsFinished":true}
+    {"Key":"f-mf2-asp-old","PersonMedicationID":"f-pm-ag-aspirin","FilledDate":"2023-05","Quantity":120,"DaysSupply":120,"PricePaid":6.49,"PharmacyEstablishmentID":"est-pharmacy","ExpirationDate":"today-3m","DisposedHow":"Take-back site","IsFinished":true},
+    {"Key":"f-mf2-lev-wait","PersonMedicationID":"f-pm-ag-levothyroxine","FillStatus":"Waiting on the prescriber","FilledDate":"today-2","ReadyDate":"today+1","PharmacyEstablishmentID":"est-pharmacy","RefillsLeft":0,"Notes":"No refills left. They faxed the office twice."},
+    {"Key":"f-mf2-lis-ready","PersonMedicationID":"f-pm-ag-lisinopril","FillStatus":"Ready","FilledDate":"today-3","ReadyDate":"today-2","PickUpByDate":"today+8","Quantity":90,"DaysSupply":90,"RefillsLeft":0,"PharmacyEstablishmentID":"est-pharmacy"}
   ],
   "MedicationChanges": [
     {"Key":"f-ch-ser-start","PersonMedicationID":"f-pm-sertraline","ChangeDate":"today-5m","ChangeType":"Started","ToText":"25 mg","Reason":"Worry most days for months","OrderedByDoctorID":"f-dr-mccoy","AppointmentID":"f-ap-rowan-checkup","FeltAfterText":"Queasy for a week, then fine."},
@@ -423,7 +425,7 @@
     {"Key":"f-ht-may","Name":"The end of May","TriggerType":"Date or memory","AboutPersonID":"p-william","Certainty":"Sure","IsPrivate":true}
   ],
   "HealthMeasurements": [
-    {"Key":"f-hm-ag-bp122-s","MeasurementType":"Blood pressure systolic","Value":158,"Unit":"mmHg","MeasuredAt":"today-122 08:30","PersonID":"p-agatha","ReadingGroupKey":"ag-122","Situation":"Resting","BodySide":"Right","HealthDeviceID":"f-hd-cuff","MedicalConditionID":"f-mc-agatha-bp"},
+    {"Key":"f-hm-ag-bp122-s","MeasurementType":"Blood pressure systolic","Value":158,"Unit":"mmHg","MeasuredAt":"today-122 08:30","PersonID":"p-agatha","ReadingGroupKey":"ag-122","Situation":"Resting","BodySide":"Right","HealthDeviceID":"f-hd-cuff","MedicalConditionID":"f-mc-agatha-bp","HadIrregularBeat":false},
     {"Key":"f-hm-ag-bp122-d","MeasurementType":"Blood pressure diastolic","Value":88,"Unit":"mmHg","MeasuredAt":"today-122 08:30","PersonID":"p-agatha","ReadingGroupKey":"ag-122","Situation":"Resting","BodySide":"Right","HealthDeviceID":"f-hd-cuff","MedicalConditionID":"f-mc-agatha-bp"},
     {"Key":"f-hm-ag-bp119-s","MeasurementType":"Blood pressure systolic","Value":151,"Unit":"mmHg","MeasuredAt":"today-119 08:30","PersonID":"p-agatha","ReadingGroupKey":"ag-119","Situation":"Resting","BodySide":"Right","HealthDeviceID":"f-hd-cuff","MedicalConditionID":"f-mc-agatha-bp"},
     {"Key":"f-hm-ag-bp119-d","MeasurementType":"Blood pressure diastolic","Value":86,"Unit":"mmHg","MeasuredAt":"today-119 08:30","PersonID":"p-agatha","ReadingGroupKey":"ag-119","Situation":"Resting","BodySide":"Right","HealthDeviceID":"f-hd-cuff","MedicalConditionID":"f-mc-agatha-bp"},
@@ -571,9 +573,9 @@
     {"Key":"f-pn-0450","Code":"0450","CodeSystem":"Hospital revenue","PlainName":"Emergency room","WhatItIs":"The room and staff, billed apart from the doctor.","ServiceClass":"Medical","UsualCoverageText":"Usually one copay for the visit."}
   ],
   "MedicalBills": [
-    {"Key":"f-mb-er","ProviderName":"Elsewhere General Hospital","ServiceDate":"today-13m","OrganizationID":"f-org-hospital","EstablishmentID":"f-est-hospital","AppointmentID":"f-ap-er-rowan","SurgeryID":"f-su-asthma","BillDate":"today-12m","BilledAmount":3140,"InsurancePaid":1890,"DiscountAmount":760,"AmountOwed":490,"LeftToPay":0,"Status":"Paid","NetworkStatus":"In network","AccountLastFour":"7734","PaidDate":"today-10m","ItemizedBillAskedDate":"today-11m","Notes":"Billed two breathing treatments twice. Took three calls. Refund came a month after I paid."},
+    {"Key":"f-mb-er","ProviderName":"Elsewhere General Hospital","ServiceDate":"today-13m","OrganizationID":"f-org-hospital","EstablishmentID":"f-est-hospital","AppointmentID":"f-ap-er-rowan","SurgeryID":"f-su-asthma","BillDate":"today-12m","BilledAmount":3140,"InsurancePaid":1890,"DiscountAmount":760,"AmountOwed":490,"LeftToPay":0,"Status":"Paid","NetworkStatus":"In network","AccountLastFour":"7734","PaidDate":"today-10m","ItemizedBillAskedDate":"today-11m","Notes":"Billed two breathing treatments twice. Took three calls. Refund came a month after I paid.","RefundDueAmount":0,"RefundExpectedDate":"today-10m","RefundReceivedDate":"today-10m"},
     {"Key":"f-mb-er-doc","ProviderName":"Willoughby Emergency Physicians","ServiceDate":"today-13m","OrganizationID":"f-org-emt","AppointmentID":"f-ap-er-rowan","BilledAmount":812,"InsurancePaid":280,"AmountOwed":532,"LeftToPay":0,"Status":"Written off","NetworkStatus":"Out of network","IsSurprise":true,"DisputeRuleText":"Emergency care at an in-network hospital: they can only ask for the in-network share.","PaidDate":"today-9m"},
-    {"Key":"f-mb-newt-er","ProviderName":"Elsewhere General Hospital","PersonID":"p-newt","ServiceDate":"today-214","OrganizationID":"f-org-hospital","AppointmentID":"f-ap-newt-er","BillDate":"today-160","BilledAmount":2675,"InsurancePaid":1480,"DiscountAmount":615,"AmountOwed":580,"LeftToPay":290,"DueDate":"today+6","Status":"Payment plan","PlanMonthlyAmount":58,"PlanEndDate":"today+5m","NetworkStatus":"In network","AccountLastFour":"0214"},
+    {"Key":"f-mb-newt-er","ProviderName":"Elsewhere General Hospital","PersonID":"p-newt","ServiceDate":"today-214","OrganizationID":"f-org-hospital","AppointmentID":"f-ap-newt-er","BillDate":"today-160","BilledAmount":2675,"InsurancePaid":1480,"DiscountAmount":615,"AmountOwed":580,"LeftToPay":290,"DueDate":"today+6","Status":"Payment plan","PlanMonthlyAmount":58,"PlanEndDate":"today+5m","NetworkStatus":"In network","AccountLastFour":"0214","PayURL":"https://pay.elsewhere.example.com"},
     {"Key":"f-mb-labs-ag","ProviderName":"Sickbay Family Medicine","PersonID":"p-agatha","OrganizationID":"org-medbay","ServiceDate":"today-185","BillDate":"today-15","BilledAmount":146,"AmountOwed":146,"LeftToPay":146,"DueDate":"today+15","Status":"Waiting on insurance","Notes":"Sent to her old plan. Gave them the new card by phone."},
     {"Key":"f-mb-dent-rowan","ProviderName":"Little Shop Dental","ServiceDate":"today-48","EstablishmentID":"est-dentist","AppointmentID":"f-ap-rowan-dent","BilledAmount":214,"InsurancePaid":190,"AmountOwed":24,"LeftToPay":24,"DueDate":"today-2","Status":"New"}
   ],
@@ -618,7 +620,8 @@
     {"Key":"f-vp-rowan","DoctorID":"f-dr-eckles","EstablishmentID":"f-est-eye","PrescriptionType":"Glasses","ExamDate":"today-280","ExpirationDate":"today+85","RightSphere":-2.25,"RightCylinder":-0.5,"RightAxis":170,"LeftSphere":-2.5,"LeftCylinder":-0.75,"LeftAxis":10,"PupillaryDistanceMm":63,"IsCopyReceived":true,"AppointmentID":"f-ap-eye","RightVisionText":"20/20 with glasses","LeftVisionText":"20/20 with glasses"},
     {"Key":"f-vp-rowan-computer","DoctorID":"f-dr-eckles","EstablishmentID":"f-est-eye","PrescriptionType":"Computer glasses","ExamDate":"today-280","ExpirationDate":"today+85","RightSphere":-1.5,"LeftSphere":-1.75,"PupillaryDistanceMm":61,"IsCopyReceived":true},
     {"Key":"f-vp-rowan-contacts","DoctorID":"f-dr-eckles","EstablishmentID":"f-est-eye","PrescriptionType":"Contacts","ExamDate":"today-280","ExpirationDate":"today+85","RightSphere":-2.25,"LeftSphere":-2.5,"RightBaseCurve":8.6,"LeftBaseCurve":8.6,"RightDiameterMm":14.2,"LeftDiameterMm":14.2,"ReplaceSchedule":"Every two weeks","ContactBrand":"Glasnost Aqua"},
-    {"Key":"f-vp-agatha","DoctorID":"f-dr-eckles","EstablishmentID":"f-est-eye","PersonID":"p-agatha","ExamDate":"today-16m","ExpirationDate":"today+8m","RightEye":"+1.75 -0.50 x 90","LeftEye":"+1.50 sphere","RightAdd":2.5,"LeftAdd":2.5,"IsCopyReceived":false,"Notes":"Do not refill until after the surgery."}
+    {"Key":"f-vp-agatha","DoctorID":"f-dr-eckles","EstablishmentID":"f-est-eye","PersonID":"p-agatha","ExamDate":"today-16m","ExpirationDate":"today+8m","RightEye":"+1.75 -0.50 x 90","LeftEye":"+1.50 sphere","RightAdd":2.5,"LeftAdd":2.5,"IsCopyReceived":false,"Notes":"Do not refill until after the surgery."},
+    {"Key":"f-vp-rowan-old","PrescriptionType":"Glasses","ExamDate":"today-34m","ExpirationDate":"today-10m","RightSphere":-2,"LeftSphere":-2.25,"DoctorID":"f-dr-eckles","IsCopyReceived":true,"IsNextSettled":true}
   ],
   "HearingTests": [
     {"Key":"f-he-agatha","PersonID":"p-agatha","TestDate":"today-75","EstablishmentID":"est-medbay","AppointmentID":"f-ap-hear","RightResult":"Mild loss","LeftResult":"Moderate loss","RightWordPercent":88,"LeftWordPercent":68,"HasRinging":true,"SummaryText":"High sounds most, on both sides."},
@@ -686,7 +689,7 @@
     {"Key":"f-pr-newt","PersonID":"p-morgan","DueDate":"2017-01-12","DueDateFrom":"Ultrasound","Status":"Born","EndDate":"2017-01-08","BirthPlaceEstablishmentID":"f-est-hospital","PartnerPersonID":"p-rowan","SupportPersonID":"p-rowan","PediatricianDoctorID":"f-dr-phlox","RhType":"Positive","SurgeryID":"f-su-newt-birth","KickGoalText":"10 kicks in 2 hours, same time each day","BirthPlan":"Dim lights. Rowan stays. No surprises."}
   ],
   "PregnancyBabies": [
-    {"Key":"f-pb-newt","PregnancyID":"f-pr-newt","BabyLabel":"The Tribble","PersonID":"p-newt","BornAt":"2017-01-08T04:12:00","WeightPounds":7,"WeightOunces":2.5,"LengthInches":19.5}
+    {"Key":"f-pb-newt","PregnancyID":"f-pr-newt","BabyLabel":"The Tribble","PersonID":"p-newt","BornAt":"2017-01-08T04:12:00","WeightPounds":7,"WeightOunces":2.5,"LengthInches":19.5,"DeliveryType":"Vaginal with help","HeadInches":13.5}
   ],
   "PregnancyTimers": [
     {"Key":"f-pt-1","PregnancyID":"f-pr-newt","TimerType":"Kicks","StartedAt":"2016-12-20T21:00:00","EndedAt":"2016-12-20T21:35:00","KickCount":10},
@@ -737,15 +740,20 @@
     {"Key":"f-th-newt-e","PersonID":"p-newt","ToothCode":"E","Status":"Fell out","ToothSet":"Baby","CameOutDate":"today-16m"},
     {"Key":"f-th-newt-f","PersonID":"p-newt","ToothCode":"F","Status":"Fell out","ToothSet":"Baby","CameOutDate":"today-15m"},
     {"Key":"f-th-newt-a","PersonID":"p-newt","ToothCode":"A","Status":"Loose","ToothSet":"Baby"},
-    {"Key":"f-th-newt-b","PersonID":"p-newt","ToothCode":"B","Status":"Fell out","ToothSet":"Baby","CameOutDate":"today-2m"},
+    {"Key":"f-th-newt-b","PersonID":"p-newt","ToothCode":"B","Status":"Fell out","ToothSet":"Baby","CameOutDate":"today-2m","ToothFairyLeft":"Two gold dollars and a receipt"},
     {"Key":"f-th-elliott-6","PersonID":"p-elliott","ToothCode":"6","Status":"Present","ToothSet":"Adult","WatchText":"The bracket that keeps coming off"},
     {"Key":"f-th-elliott-4","PersonID":"p-elliott","ToothCode":"4","Status":"Never formed","ToothSet":"Adult","Notes":"The baby tooth is still holding its place."}
   ],
+  "GumChecks": [
+    {"Key":"f-gc-19-a","ToothID":"f-th-19","CheckedDate":"today-48","AppointmentID":"f-ap-rowan-dent","DeepestPocketMm":4,"IsBleeding":true,"Notes":"A little gum trouble around the cracked filling."},
+    {"Key":"f-gc-30-a","ToothID":"f-th-30","CheckedDate":"today-48","AppointmentID":"f-ap-rowan-dent","DeepestPocketMm":3},
+    {"Key":"f-gc-19-0","ToothID":"f-th-19","CheckedDate":"today-14m","DeepestPocketMm":3}
+  ],
   "DentalTreatments": [
     {"Key":"f-dt-clean","Procedure":"Cleaning","Status":"Done","DoctorID":"f-dr-mushnik","AppointmentID":"f-ap-rowan-dent","DoneDate":"today-48","Cost":98,"InsurancePays":98,"PatientPays":0,"ProcedureNameID":"f-pn-d1110","CodeText":"D1110","ServiceClass":"Preventive"},
-    {"Key":"f-dt-crown19","Procedure":"Crown","Status":"Recommended","DoctorID":"f-dr-mushnik","Tooth":"Lower left first molar","TreatmentPlanID":"f-tp-mushnik","RecommendedDate":"today-48","PlannedDate":"today+9","Urgency":"Soon","WhyText":"The crack could split the tooth.","OtherChoiceText":"A large filling, which may not last","Cost":1285,"InsurancePays":642.5,"PatientPays":642.5,"ProcedureNameID":"f-pn-d2740","CodeText":"D2740","ServiceClass":"Major","MaterialText":"Ceramic","PreapprovalStatus":"Asked"},
-    {"Key":"f-dt-onlay19","Procedure":"Other","Status":"Recommended","DoctorID":"f-dr-levy","Tooth":"Lower left first molar","TreatmentPlanID":"f-tp-levy","RecommendedDate":"today-20","Urgency":"Within a year","Cost":960,"InsurancePays":480,"PatientPays":480,"ServiceClass":"Major","Notes":"An onlay: covers part of the tooth."},
-    {"Key":"f-dt-crown30","Procedure":"Crown","Status":"Done","Tooth":"Lower right first molar","DoneDate":"2018-11","Cost":1150,"WarrantyEndDate":"2023-11"},
+    {"Key":"f-dt-crown19","Procedure":"Crown","Status":"Recommended","DoctorID":"f-dr-mushnik","Tooth":"Lower left first molar","TreatmentPlanID":"f-tp-mushnik","RecommendedDate":"today-48","PlannedDate":"today+9","Urgency":"Soon","WhyText":"The crack could split the tooth.","OtherChoiceText":"A large filling, which may not last","Cost":1285,"InsurancePays":642.5,"PatientPays":642.5,"ProcedureNameID":"f-pn-d2740","CodeText":"D2740","ServiceClass":"Major","MaterialText":"Ceramic","PreapprovalStatus":"Asked","ShadeText":"A3"},
+    {"Key":"f-dt-onlay19","Procedure":"Other","Status":"Recommended","DoctorID":"f-dr-levy","Tooth":"Lower left first molar","TreatmentPlanID":"f-tp-levy","RecommendedDate":"today-20","Urgency":"Within a year","Cost":960,"InsurancePays":480,"PatientPays":480,"ServiceClass":"Major","Notes":"An onlay: covers part of the tooth.","ShadeText":"A3"},
+    {"Key":"f-dt-crown30","Procedure":"Crown","Status":"Done","Tooth":"Lower right first molar","DoneDate":"2018-11","Cost":1150,"WarrantyEndDate":"2023-11","ShadeText":"A3"},
     {"Key":"f-dt-wisdom","Procedure":"Wisdom teeth","Status":"Done","DoneDate":"2006","Notes":"Nobody has the bill."},
     {"Key":"f-dt-guard","Procedure":"Night guard","Status":"Done","DoctorID":"f-dr-mushnik","DoneDate":"2023-02","Cost":385,"InsurancePays":0,"PatientPays":385},
     {"Key":"f-dt-newt-seal","Procedure":"Sealant","Status":"Done","PersonID":"p-newt","DoneDate":"today-18m","Cost":55,"InsurancePays":55,"Tooth":"Back molars"},
@@ -767,13 +775,14 @@
     {"Key":"f-tp-knee","Name":"Knee plan from Sarah","DoctorID":"f-dr-harding","MedicalConditionID":"f-mc-knee","PlanDate":"today-5m","Status":"Underway","WhatTheySaid":"Strengthen the hip and thigh for 12 weeks before anyone talks about a scan."}
   ],
   "OrthodonticPlans": [
-    {"Key":"f-op-elliott","PersonID":"p-elliott","DoctorID":"f-dr-meacham","ApplianceType":"Metal braces","StartDate":"today-9m","PlannedEndDate":"today+13m","RubberBandText":"3/16 inch, medium. Upper hook to lower molar, both sides, all night.","GoalHoursPerDay":12,"TotalFee":5400,"InsurancePays":1500,"DownPayment":900,"MonthlyPayment":150,"PaymentCount":20,"Notes":"He chose black bands. Of course."},
+    {"Key":"f-op-elliott","PersonID":"p-elliott","DoctorID":"f-dr-meacham","ApplianceType":"Metal braces","StartDate":"today-9m","PlannedEndDate":"today+13m","RubberBandText":"3/16 inch, medium. Upper hook to lower molar, both sides, all night.","GoalHoursPerDay":12,"TotalFee":5400,"InsurancePays":1500,"DownPayment":900,"MonthlyPayment":150,"PaymentCount":20,"Notes":"He chose black bands. Of course.","YourShare":3900},
     {"Key":"f-op-rowan","DoctorID":"f-dr-mushnik","ApplianceType":"Aligners","BrandName":"Clearly","Status":"Stopped","StartDate":"2022-02","TotalTrays":14,"CurrentTray":9,"DaysPerTray":14,"GoalHoursPerDay":22,"TotalFee":2400,"Notes":"Stopped at tray 9 when the headaches got worse. It may not have been the trays."}
   ],
   "AlignerTrays": [
     {"Key":"f-tr2-1","OrthodonticPlanID":"f-op-rowan","TrayNumber":1,"StartDate":"2022-02-01","EndDate":"2022-02-15","FitText":"Tight"},
     {"Key":"f-tr2-2","OrthodonticPlanID":"f-op-rowan","TrayNumber":2,"StartDate":"2022-02-15","EndDate":"2022-03-01","FitText":"Good"},
-    {"Key":"f-tr2-3","OrthodonticPlanID":"f-op-rowan","TrayNumber":3,"StartDate":"2022-03-01","EndDate":"2022-03-09","FitText":"Lost or broken","Notes":"K-9 got it. Moved on to tray 4 early."}
+    {"Key":"f-tr2-3","OrthodonticPlanID":"f-op-rowan","TrayNumber":3,"StartDate":"2022-03-01","EndDate":"2022-03-09","FitText":"Lost or broken","Notes":"K-9 got it. Moved on to tray 4 early."},
+    {"Key":"f-tr2-r2","OrthodonticPlanID":"f-op-rowan","RoundNumber":2,"TrayNumber":1,"StartDate":"2022-06-10","EndDate":"2022-06-24","FitText":"Gap","Notes":"New scan, new trays, back to number 1."}
   ],
   "OrthodonticDays": [
     {"Key":"f-od-8","OrthodonticPlanID":"f-op-elliott","LogDate":"today-8","HoursWorn":11,"WoreRubberBands":true},
@@ -798,7 +807,7 @@
   "Foods": [
     {"Key":"f-fd-peanut-butter","Name":"Peanut butter","FoodGroup":"Protein","ServingSize":2,"ServingUnit":"tbsp","GramsPerServing":32,"IngredientsText":"Peanuts, salt"},
     {"Key":"f-fd-egg","Name":"Egg, large","FoodGroup":"Protein","ServingSize":1,"ServingUnit":"egg","GramsPerServing":50,"GramsEach":50,"StoreSection":"Dairy","DataFrom":"USDA"},
-    {"Key":"f-fd-toast","Name":"Whole wheat toast","FoodGroup":"Grains","ServingSize":1,"ServingUnit":"slice","GramsPerServing":32,"StoreSection":"Bakery"},
+    {"Key":"f-fd-toast","Name":"Whole wheat toast","FoodGroup":"Grains","ServingSize":1,"ServingUnit":"slice","GramsPerServing":32,"StoreSection":"Bakery","IsFavorite":true},
     {"Key":"f-fd-oatmeal","Name":"Oatmeal, cooked","FoodGroup":"Grains","ServingSize":1,"ServingUnit":"cup","GramsPerServing":234,"GramsPerCup":234,"DataFrom":"USDA"},
     {"Key":"f-fd-coffee","Name":"Coffee, brewed","FoodGroup":"Drinks","ServingSize":8,"ServingUnit":"fl oz","GramsPerServing":237,"FoodType":"Beverage","DataFrom":"USDA"},
     {"Key":"f-fd-wine","Name":"Red wine","FoodGroup":"Drinks","ServingSize":5,"ServingUnit":"fl oz","GramsPerServing":147,"FoodType":"Beverage"},
@@ -982,7 +991,7 @@
     {"Key":"f-cl-chicken","RecipeID":"f-re-sheet-chicken","CookedAt":"today-16 17:45","ServingsMade":4,"Rating":3,"ChangesText":"Too long; dry"}
   ],
   "FermentationBatches": [
-    {"Key":"f-fb-starter","Name":"Audrey Too","FermentType":"Sourdough starter","StartedAt":"today-400 09:00","Status":"Active","LastFedAt":"today-3 08:00","TemperatureF":70,"KeptWhere":"Fridge","Notes":"FEED ME, every Sunday."}
+    {"Key":"f-fb-starter","Name":"Audrey Too","FermentType":"Sourdough starter","StartedAt":"today-400 09:00","Status":"Active","LastFedAt":"today-3 08:00","TemperatureF":70,"KeptWhere":"Fridge","Notes":"FEED ME, every Sunday.","FeedEveryDays":7,"NextFeedDate":"today+4"}
   ],
   "PantryItems": [
     {"Key":"f-pa-chili","Name":"Black bean chili","Location":"Fridge","IsLeftover":true,"ServingsLeft":4,"RecipeID":"f-re-chili","CookLogID":"f-cl-chili","ExpirationDate":"today+2","DateKind":"From the guide"},
@@ -1042,6 +1051,11 @@
     {"Key":"f-fx-tandem","Name":"Heel-to-toe stand","ExerciseType":"Balance","Difficulty":"Beginner","Instructions":"One foot right in front of the other, near a counter. Hold.","MeasuredBy":"Time","IsLowImpact":true,"IsQuiet":true},
     {"Key":"f-fx-neck","Name":"Seated neck stretch","ExerciseType":"Flexibility","Difficulty":"Beginner","Instructions":"Ear toward shoulder. Breathe out.","MeasuredBy":"Time","IsSeated":true,"IsQuiet":true}
   ],
+  "MyExercises": [
+    {"Key":"f-mx-goblet","FitnessExerciseID":"f-fx-goblet","PinnedNote":"Heels down. Stop above parallel for the knee.","UsualRestSeconds":90,"StepPounds":5,"IsFavorite":true},
+    {"Key":"f-mx-row","FitnessExerciseID":"f-fx-row","SetupText":"Knee on the bench, elbow close","UsualRestSeconds":60},
+    {"Key":"f-mx-lunge","FitnessExerciseID":"f-fx-lunge","IsHidden":true,"PinnedNote":"Not until Sarah says so."}
+  ],
   "ExerciseAnatomy": [
     {"Key":"f-ea-1","FitnessExerciseID":"f-fx-goblet","AnatomyID":"f-an-quad","Role":"Primary"},
     {"Key":"f-ea-2","FitnessExerciseID":"f-fx-goblet","AnatomyID":"f-an-glute","Role":"Secondary"},
@@ -1087,7 +1101,7 @@
     {"Key":"f-pd3-desk","FitnessProgramID":"f-pg-desk","Name":"Neck and stand","SessionType":"Mobility"}
   ],
   "ProgramExercises": [
-    {"Key":"f-px-1","ProgramDayID":"f-pd3-knee","FitnessExerciseID":"f-fx-clam","SortOrder":1,"Sets":3,"RepsMin":10,"RepsMax":15,"BodySide":"Both","MaxPain":3,"CueText":"Hips stacked. No rolling back."},
+    {"Key":"f-px-1","ProgramDayID":"f-pd3-knee","FitnessExerciseID":"f-fx-clam","SortOrder":1,"Sets":3,"RepsMin":10,"RepsMax":15,"BodySide":"Both","MaxPain":3,"CueText":"Hips stacked. No rolling back.","TempoText":"2 up, 2 down"},
     {"Key":"f-px-2","ProgramDayID":"f-pd3-knee","FitnessExerciseID":"f-fx-stepdown","SortOrder":2,"Sets":3,"RepsMin":8,"RepsMax":8,"BodySide":"Right","MaxPain":3,"CueText":"Slow. Knee over the second toe."},
     {"Key":"f-px-3","ProgramDayID":"f-pd3-knee","FitnessExerciseID":"f-fx-chair-sq","SortOrder":3,"Sets":2,"RepsMin":10,"RepsMax":12},
     {"Key":"f-px-4","ProgramDayID":"f-pd3-mom","FitnessExerciseID":"f-fx-tandem","SortOrder":1,"Sets":3,"HoldSeconds":20,"CueText":"One hand on the counter."},
@@ -1110,8 +1124,8 @@
     {"Key":"f-be-2","BodyLimitID":"f-bl2-knee","FitnessExerciseID":"f-fx-goblet","Choice":"Lighter"}
   ],
   "SleepLog": [
-    {"Key":"f-sg-45","SleepDate":"today-45","InBedAt":"today-46 22:55","LightsOutAt":"today-46 23:05","SleepStart":"today-46 23:15","SleepEnd":"today-45 07:02","OutOfBedAt":"today-45 07:12","MinutesToFallAsleep":10,"AwakeMinutes":15,"HoursSlept":7.55,"Quality":4,"Rested":3,"SleptWhere":"Own bed","SleepAid":"Sound","LastScreenAt":"today-46 22:20","RoomTemperatureF":66,"HealthDataSourceID":"f-ds-watch","ExternalKey":"n45","IsLeftOut":false},
-    {"Key":"f-sg-44","SleepDate":"today-44","InBedAt":"today-45 22:45","LightsOutAt":"today-45 22:55","SleepStart":"today-45 23:50","SleepEnd":"today-44 05:42","OutOfBedAt":"today-44 05:52","MinutesToFallAsleep":55,"AwakeMinutes":10,"HoursSlept":5.7,"Quality":2,"Rested":2,"SleptWhere":"Own bed","SleepAid":"None","LastScreenAt":"today-45 22:50","RoomTemperatureF":67,"HealthDataSourceID":"f-ds-watch","ExternalKey":"n44","IsLeftOut":false},
+    {"Key":"f-sg-45","SleepDate":"today-45","InBedAt":"today-46 22:55","LightsOutAt":"today-46 23:05","SleepStart":"today-46 23:15","SleepEnd":"today-45 07:02","OutOfBedAt":"today-45 07:12","MinutesToFallAsleep":10,"AwakeMinutes":15,"HoursSlept":7.55,"Quality":4,"Rested":3,"SleptWhere":"Own bed","SleepAid":"Sound","LastScreenAt":"today-46 22:20","RoomTemperatureF":66,"HealthDataSourceID":"f-ds-watch","ExternalKey":"n45","IsLeftOut":false,"WokeBy":"Alarm"},
+    {"Key":"f-sg-44","SleepDate":"today-44","InBedAt":"today-45 22:45","LightsOutAt":"today-45 22:55","SleepStart":"today-45 23:50","SleepEnd":"today-44 05:42","OutOfBedAt":"today-44 05:52","MinutesToFallAsleep":55,"AwakeMinutes":10,"HoursSlept":5.7,"Quality":2,"Rested":2,"SleptWhere":"Own bed","SleepAid":"None","LastScreenAt":"today-45 22:50","RoomTemperatureF":67,"HealthDataSourceID":"f-ds-watch","ExternalKey":"n44","IsLeftOut":false,"WokeBy":"Someone"},
     {"Key":"f-sg-43","SleepDate":"today-43","InBedAt":"today-44 22:45","LightsOutAt":"today-44 22:55","SleepStart":"today-44 23:10","SleepEnd":"today-43 07:06","OutOfBedAt":"today-43 07:16","MinutesToFallAsleep":15,"AwakeMinutes":15,"HoursSlept":7.69,"Quality":5,"Rested":4,"SleptWhere":"Own bed","SleepAid":"None","LastScreenAt":"today-44 22:10","RoomTemperatureF":67,"HealthDataSourceID":"f-ds-watch","ExternalKey":"n43","IsLeftOut":false},
     {"Key":"f-sg-42","SleepDate":"today-42","InBedAt":"today-43 22:30","LightsOutAt":"today-43 22:40","SleepStart":"today-43 22:55","SleepEnd":"today-42 07:06","OutOfBedAt":"today-42 07:16","MinutesToFallAsleep":15,"AwakeMinutes":10,"HoursSlept":8.03,"Quality":5,"Rested":5,"SleptWhere":"Own bed","SleepAid":"Sound","LastScreenAt":"today-43 21:55","RoomTemperatureF":67,"HealthDataSourceID":"f-ds-watch","ExternalKey":"n42","IsLeftOut":false},
     {"Key":"f-sg-41","SleepDate":"today-41","InBedAt":"today-42 22:45","LightsOutAt":"today-42 22:55","SleepStart":"today-42 23:10","SleepEnd":"today-41 06:18","OutOfBedAt":"today-41 06:28","MinutesToFallAsleep":15,"AwakeMinutes":5,"HoursSlept":7.05,"Quality":4,"Rested":3,"SleptWhere":"Own bed","SleepAid":"None","LastScreenAt":"today-42 22:10","RoomTemperatureF":68,"HealthDataSourceID":"f-ds-watch","ExternalKey":"n41","IsLeftOut":false},
@@ -1407,6 +1421,11 @@
     {"Key":"f-fa-9","PersonID":"p-agatha","Name":"Pancakes with the family","EatenAt":"today-1 17:50","MealType":"Dinner","SodiumMg":880,"IsEstimate":true,"EstablishmentID":"est-diner"},
     {"Key":"f-fn-1","PersonID":"p-newt","Name":"Sunflower butter sandwich","EatenAt":"today-1 12:05","MealType":"Lunch","AmountText":"Half; the rest came home","FoodID":"f-fd-sunbutter"}
   ],
+  "FoodLogDays": [
+    {"Key":"f-fld-3","LogDate":"today-3","IsWholeDay":true,"DayWas":"Usual"},
+    {"Key":"f-fld-2","LogDate":"today-2","IsWholeDay":false,"Notes":"Forgot everything after lunch."},
+    {"Key":"f-fld-20","LogDate":"today-20","IsWholeDay":true,"DayWas":"Holiday or party","Notes":"There was pie."}
+  ],
   "DailyActivity": [
     {"Key":"f-da-45","ActivityDate":"today-45","Steps":8060,"Miles":3.75,"ActiveMinutes":46,"FloorsClimbed":6,"RestingHeartRate":63,"HeartRateVariability":47,"HealthDataSourceID":"f-ds-watch","IsLeftOut":false},
     {"Key":"f-da-44","ActivityDate":"today-44","Steps":4696,"Miles":2.18,"ActiveMinutes":15,"FloorsClimbed":13,"RestingHeartRate":65,"HeartRateVariability":38,"HealthDataSourceID":"f-ds-watch","IsLeftOut":false},
@@ -1501,6 +1520,12 @@
     {"Key":"f-mo-3","LoggedAt":"today-3 20:40","Mood":4,"Energy":4,"Stress":3,"Anxiety":3,"DayPart":"Evening","Situation":"At home","IsLowDay":false},
     {"Key":"f-mo-2","LoggedAt":"today-2 20:40","Mood":4,"Energy":4,"Stress":3,"Anxiety":3,"DayPart":"Evening","Situation":"At home","IsLowDay":false},
     {"Key":"f-mo-1","LoggedAt":"today-1 20:40","Mood":3,"Energy":4,"Stress":3,"Anxiety":2,"DayPart":"Evening","Situation":"At home","IsLowDay":false}
+  ],
+  "MoodActivities": [
+    {"Key":"f-ma-43-1","MoodLogID":"f-mo-43","ActivityText":"time outside","FeltAfter":"Lifted up","EntityType":"Workouts","EntityKey":"f-wk-43"},
+    {"Key":"f-ma-43-2","MoodLogID":"f-mo-43","ActivityText":"family","FeltAfter":"Lifted up"},
+    {"Key":"f-ma-41-1","MoodLogID":"f-mo-41","ActivityText":"work","FeltAfter":"Drained"},
+    {"Key":"f-ma-44-1","MoodLogID":"f-mo-44","ActivityText":"scrolling","FeltAfter":"Drained"}
   ],
   "MoodFeelings": [
     {"Key":"f-fe2-45-0","Feeling":"calm","MoodLogID":"f-mo-45","StrengthBefore":40},
@@ -1705,8 +1730,8 @@
     {"Key":"f-we-28-1","WorkoutID":"f-wk-s28","FitnessExerciseID":"f-fx-row","FitnessEquipmentID":"f-fe-dumbbell","SortOrder":1,"PainRating":0},
     {"Key":"f-we-13-0","WorkoutID":"f-wk-s13","FitnessExerciseID":"f-fx-goblet","FitnessEquipmentID":"f-fe-dumbbell","SortOrder":0,"PainRating":3,"SwappedFromExerciseID":"f-fx-lunge"},
     {"Key":"f-we-13-1","WorkoutID":"f-wk-s13","FitnessExerciseID":"f-fx-row","FitnessEquipmentID":"f-fe-dumbbell","SortOrder":1,"PainRating":0},
-    {"Key":"f-we-5-0","WorkoutID":"f-wk-s5","FitnessExerciseID":"f-fx-goblet","FitnessEquipmentID":"f-fe-dumbbell","SortOrder":0,"PainRating":3,"SwappedFromExerciseID":"f-fx-lunge"},
-    {"Key":"f-we-5-1","WorkoutID":"f-wk-s5","FitnessExerciseID":"f-fx-row","FitnessEquipmentID":"f-fe-dumbbell","SortOrder":1,"PainRating":0}
+    {"Key":"f-we-5-0","WorkoutID":"f-wk-s5","FitnessExerciseID":"f-fx-goblet","FitnessEquipmentID":"f-fe-dumbbell","SortOrder":0,"PainRating":3,"SwappedFromExerciseID":"f-fx-lunge","SupersetKey":"A"},
+    {"Key":"f-we-5-1","WorkoutID":"f-wk-s5","FitnessExerciseID":"f-fx-row","FitnessEquipmentID":"f-fe-dumbbell","SortOrder":1,"PainRating":0,"SupersetKey":"A"}
   ],
   "WorkoutSets": [
     {"Key":"f-st-42-0-1","WorkoutExerciseID":"f-we-42-0","SetNumber":1,"Reps":10,"WeightPounds":15,"RestSeconds":75},
@@ -1784,12 +1809,12 @@
   ],
   "CareProducts": [
     {"Key":"f-cp-brush","Name":"Soft toothbrush","ProductType":"Toothbrush","OpenedDate":"today-95","ReplaceEveryDays":90,"ReplaceDate":"today-5","Price":4.5,"PurchasedDate":"today-5m","UsesPerWeek":14},
-    {"Key":"f-cp-paste","Name":"Fluoride toothpaste, bubblegum","ProductType":"Toothpaste","PersonID":"p-newt","OpenedDate":"today-40","Price":3.99,"PurchasedDate":"today-41","HowItWorks":"Works great"},
+    {"Key":"f-cp-paste","Name":"Fluoride toothpaste, bubblegum","ProductType":"Toothpaste","PersonID":"p-newt","OpenedDate":"today-40","Price":3.99,"PurchasedDate":"today-41","HowItWorks":"Works great","AmountLeft":"Low"},
     {"Key":"f-cp-lotion-old","Name":"Dune Dreams lotion","ProductType":"Lotion","ProductID":"f-pr2-lotion-old","Status":"Gave up","HowItWorks":"Irritates","WouldRebuy":"No","Price":17,"PurchasedDate":"today-5m","OpenedDate":"today-154","FinishedDate":"today-150","ScentText":"Lavender and regret"},
     {"Key":"f-cp-lotion-new","Name":"Plain Jane lotion","ProductType":"Lotion","ProductID":"f-pr2-lotion-new","OpenedDate":"today-140","MonthsGoodOpened":12,"ReplaceDate":"today+7m","HowItWorks":"Works great","WouldRebuy":"Yes","Price":9.5,"PurchasedDate":"today-140","SizeOunces":16},
-    {"Key":"f-cp-sunscreen","Name":"Daywalker mineral sunscreen","ProductType":"Sunscreen","ProductID":"f-pr2-sunscreen","SPF":50,"SizeOunces":3,"ExpirationDate":"today+20","IsInTravelKit":true,"IsShared":true,"OpenedDate":"today-6m","Price":15.99,"PurchasedDate":"today-7m"},
+    {"Key":"f-cp-sunscreen","Name":"Daywalker mineral sunscreen","ProductType":"Sunscreen","ProductID":"f-pr2-sunscreen","SPF":50,"SizeOunces":3,"ExpirationDate":"today+20","IsInTravelKit":true,"IsShared":true,"OpenedDate":"today-6m","Price":15.99,"PurchasedDate":"today-7m","AmountLeft":"Half"},
     {"Key":"f-cp-sunscreen-2","Name":"Backup sunscreen","ProductType":"Sunscreen","Status":"Unopened","SPF":30,"ExpirationDate":"today-2m","Price":8,"PurchasedDate":"today-26m"},
-    {"Key":"f-cp-mascara","Name":"Black mascara","ProductType":"Makeup","PersonID":"p-morgan","OpenedDate":"today-4m","MonthsGoodOpened":3,"ReplaceDate":"today-1m","Price":11,"PurchasedDate":"today-4m"},
+    {"Key":"f-cp-mascara","Name":"Black mascara","ProductType":"Makeup","PersonID":"p-morgan","OpenedDate":"today-4m","MonthsGoodOpened":3,"ReplaceDate":"today-1m","Price":11,"PurchasedDate":"today-4m","AmountLeft":"Low"},
     {"Key":"f-cp-deo","Name":"Unscented deodorant","ProductType":"Deodorant","HowItWorks":"OK","HowIUseIt":"At night, not after shaving","Price":6.25,"PurchasedDate":"today-2m","OpenedDate":"today-2m"},
     {"Key":"f-cp-dye","Name":"Box color, deep auburn","ProductType":"Hair color","Status":"Unopened","ShadeText":"Deep auburn","Price":10.99,"PurchasedDate":"today-4"},
     {"Key":"f-cp-ag-bodywash","Name":"No-rinse body wash","ProductType":"Body wash","PersonID":"p-agatha","Price":7.5,"PurchasedDate":"today-1m"}
@@ -1807,7 +1832,7 @@
     {"Key":"f-cs-n1","CareRoutineID":"f-cr-night","SortOrder":1,"StepText":"Brush","StepKind":"Brush teeth","IsShortVersion":true,"MaxMinutes":2,"CareProductID":"f-cp-brush"},
     {"Key":"f-cs-n2","CareRoutineID":"f-cr-night","SortOrder":2,"StepText":"Floss","StepKind":"Floss","MaxMinutes":2},
     {"Key":"f-cs-n3","CareRoutineID":"f-cr-night","SortOrder":3,"StepText":"Night guard in","StepKind":"Night guard","IsShortVersion":true},
-    {"Key":"f-cs-n4","CareRoutineID":"f-cr-night","SortOrder":4,"StepText":"Wash face, plain lotion","StepKind":"Wash face","CareProductID":"f-cp-lotion-new"},
+    {"Key":"f-cs-n4","CareRoutineID":"f-cr-night","SortOrder":4,"StepText":"Wash face, plain lotion","StepKind":"Wash face","CareProductID":"f-cp-lotion-new","WaitMinutes":5},
     {"Key":"f-cs-m1","CareRoutineID":"f-cr-morning","SortOrder":1,"StepText":"Teeth, face, deodorant","StepKind":"Brush teeth","IsShortVersion":true,"MaxMinutes":2},
     {"Key":"f-cs-w1","CareRoutineID":"f-cr-wind","SortOrder":1,"StepText":"Lights low","StepKind":"Lights low","StepTime":"21:45","IsShortVersion":true},
     {"Key":"f-cs-w2","CareRoutineID":"f-cr-wind","SortOrder":2,"StepText":"Phone in the kitchen","StepKind":"Screens off","StepTime":"22:00"},
@@ -1876,11 +1901,11 @@
     {"Key":"f-gv-e","CalendarEventID":"f-ev-hair-kids","VisitType":"Haircut","PersonID":"p-elliott","VisitDate":"today-23","StylistPersonID":"f-p-kim","Cost":22,"Tip":5,"HowItWent":"Fine"},
     {"Key":"f-gv-n","CalendarEventID":"f-ev-hair-kids","VisitType":"Haircut","PersonID":"p-newt","VisitDate":"today-23","StylistPersonID":"f-p-kim","Cost":18,"Tip":5,"AskedForText":"An inch, and the braid","HowItWent":"Loved it"},
     {"Key":"f-gv-next","CalendarEventID":"f-ev-hair-next","VisitType":"Beard","VisitDate":"today+9","StylistPersonID":"f-p-kim","Cost":20},
-    {"Key":"f-gv-old","VisitType":"Color","VisitDate":"2019-05","Cost":140,"HowItWent":"Not again","Notes":"Green. For a week."}
+    {"Key":"f-gv-old","VisitType":"Color","VisitDate":"2019-05","Cost":140,"HowItWent":"Not again","Notes":"Green. For a week.","ColorText":"Blue, on the box"}
   ],
   "SunscreenLog": [
-    {"Key":"f-ss-1","CareProductID":"f-cp-sunscreen","AppliedAt":"today-160 11:00","ReapplyAt":"today-160 12:20","SPF":50,"UVIndex":8,"IsInWater":true},
-    {"Key":"f-ss-2","PersonID":"p-newt","CareProductID":"f-cp-sunscreen","AppliedAt":"today-160 11:05","ReapplyAt":"today-160 12:20","SPF":50,"UVIndex":8,"IsInWater":true}
+    {"Key":"f-ss-1","CareProductID":"f-cp-sunscreen","AppliedAt":"today-160 11:00","ReapplyAt":"today-160 12:20","SPF":50,"UVIndex":8,"IsInWater":true,"EndedAt":"today-160 12:15"},
+    {"Key":"f-ss-2","PersonID":"p-newt","CareProductID":"f-cp-sunscreen","AppliedAt":"today-160 11:05","ReapplyAt":"today-160 12:20","SPF":50,"UVIndex":8,"IsInWater":true,"EndedAt":"today-160 12:15"}
   ],
   "CareLogs": [
     {"Key":"f-lg-1","PersonID":"p-agatha","LoggedAt":"today-3 10:15","EntryType":"Hands-on care","CareTask":"Bathing","ByPersonID":"p-rowan","HelpLevel":"Some help","HowTheyFelt":"Fine","SkinText":"Clear","Minutes":30,"CareRoutineID":"f-cr-mom-bath"},
@@ -2022,11 +2047,11 @@
     {"Key":"f-bch-2","RoomID":"room-elliott","CheckedDate":"today-95","TemperatureF":69,"LightLevel":"Some","NoiseLevel":"Quiet","FixText":"The lava lamp","NextCheckDate":"today+3m"}
   ],
   "SleepMachineNights": [
-    {"Key":"f-sn-1","HealthDeviceID":"f-hd-cpap","NightDate":"today-1","HoursUsed":7.1,"EventsPerHour":1.8,"LeakText":"Good","LeakLitersPerMinute":7,"MaskFit":"Good","PressureText":"7 to 12"},
+    {"Key":"f-sn-1","HealthDeviceID":"f-hd-cpap","NightDate":"today-1","HoursUsed":7.1,"EventsPerHour":1.8,"LeakText":"Good","LeakLitersPerMinute":7,"MaskFit":"Good","PressureText":"7 to 12","CentralEventsPerHour":0.3},
     {"Key":"f-sn-2","HealthDeviceID":"f-hd-cpap","NightDate":"today-2","HoursUsed":5.2,"EventsPerHour":3.4,"LeakText":"Some","LeakLitersPerMinute":18,"MaskFit":"OK","PressureText":"7 to 12","SleepLogID":"f-sm-ag"},
     {"Key":"f-sn-3","HealthDeviceID":"f-hd-cpap","NightDate":"today-3","HoursUsed":6.4,"EventsPerHour":2.6,"LeakText":"Good","LeakLitersPerMinute":9,"MaskFit":"Good","PressureText":"7 to 12"},
     {"Key":"f-sn-4","HealthDeviceID":"f-hd-cpap","NightDate":"today-4","HoursUsed":7.3,"EventsPerHour":1.9,"LeakText":"Good","LeakLitersPerMinute":8,"MaskFit":"Good","PressureText":"7 to 12"},
-    {"Key":"f-sn-5","HealthDeviceID":"f-hd-cpap","NightDate":"today-5","HoursUsed":3.1,"EventsPerHour":6.2,"LeakText":"High","LeakLitersPerMinute":34,"MaskFit":"Bad","PressureText":"7 to 12","ProblemText":"Took it off in her sleep"},
+    {"Key":"f-sn-5","HealthDeviceID":"f-hd-cpap","NightDate":"today-5","HoursUsed":3.1,"EventsPerHour":6.2,"LeakText":"High","LeakLitersPerMinute":34,"MaskFit":"Bad","PressureText":"7 to 12","ProblemText":"Took it off in her sleep","CentralEventsPerHour":0.8},
     {"Key":"f-sn-6","HealthDeviceID":"f-hd-cpap","NightDate":"today-6","HoursUsed":6.8,"EventsPerHour":2.1,"LeakText":"Good","LeakLitersPerMinute":8,"MaskFit":"Good","PressureText":"7 to 12"},
     {"Key":"f-sn-7","HealthDeviceID":"f-hd-cpap","NightDate":"today-7","HoursUsed":7.1,"EventsPerHour":1.8,"LeakText":"Good","LeakLitersPerMinute":7,"MaskFit":"Good","PressureText":"7 to 12"},
     {"Key":"f-sn-8","HealthDeviceID":"f-hd-cpap","NightDate":"today-8","HoursUsed":5.2,"EventsPerHour":3.4,"LeakText":"Some","LeakLitersPerMinute":18,"MaskFit":"OK","PressureText":"7 to 12"},

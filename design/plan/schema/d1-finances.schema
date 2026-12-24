@@ -1,50 +1,102 @@
 # FINANCES part 1: Banking, Budgeting, Credit, Investments, Taxes.
 #
-# How money is counted once:
-# 1. Transactions is the only cash ledger. "What did I spend" and budgets read Transactions (or their splits) and nothing
-#    else. Amounts are signed (in is positive), so Transactions is not registered in RecordMoney.
-# 2. RecordMoney answers "what did this car, pet or trip cost": it reads each record's own amounts. The two are never added.
-# 3. RecordCosts ties money to any record. TransactionID (and TransactionSplitID for part of a receipt) says which cash
-#    movement it is. CoversField says it is the payment for an amount already on the record, so that amount shows once.
-#    A row with no transaction is cash you never logged, or money someone else paid; "all spending" can add only those.
-# 4. Moves between your accounts, card payments and loan principal are transfers, not spending. Interest and fees are.
-# 5. RecurringTransactions is the schedule, ExpectedPayments is each date on it, Transactions is what really happened.
-#    ServiceSubscriptions, policies, leases and utilities state a price; only their schedule reaches the budget.
+# HOW MONEY IS COUNTED ONCE
+# There are two questions, two sources, and they are never added together.
+#   A. "What did I spend, earn, budget?"  Reads Transactions (their splits when there are any) and nothing else.
+#      Transactions are what was really paid. Amounts are signed, so Transactions has no @money line at all.
+#      Left out: IsTransfer lines, and lines on cards' and loans' own accounts that only move money. A refund lowers the
+#      category of the payment it is for. Cash with no transaction is added only from RecordCosts rows with no transaction.
+#   B. "What does this car, pet, home or year of it cost me?"  Yearly cost = Spent minus Refunded in RecordMoney, over the
+#      records linked to that thing. Two rows naming the same TransactionID (and the same split) are one payment.
+#
+# In this file only these lines feed yearly cost (Spent). Each is money really gone, on the day it went:
+#   LoanPayments.InterestAmount, FeeAmount, MortgageInsuranceAmount   the cost of borrowing. Principal is not a cost: the
+#                                       price of the car is already on the car. Escrow is not either: it counts when the
+#                                       tax or insurance it saves for is paid.
+#   PropertyTaxPayments.AmountPaid      by you or from escrow. PropertyTaxes.TaxAmount is the same money as a yearly bill: Price.
+#   EstimatedTaxPayments.Amount         only what was paid. SuggestedAmount is the plan: Planned.
+#   TaxReturns.AmountPaid, PreparerFee  tax sent with the return, and the preparer.
+# Nothing here is Refunded: tax withheld from pay never counted as Spent, so a tax refund must not lower spending. It is
+# not income either. A store refund is Refunded on its Returns row (Shopping), or a minus RecordCosts line.
+#
+# These feed Earned: PayStubs.Net (IncomeSources.ExpectedAmount is only Planned), InvestmentPayouts.Amount once it arrived
+# (ExpectedAmount before), LoanPayments.InterestReceived. Selling shares or a car turns a thing into cash, so proceeds and
+# sale prices are Price; the gain is worked out from cost.
+#
+# These must NOT feed yearly cost, because the same money is counted somewhere else:
+#   RecurringTransactions, ExpectedPayments   the schedule and the bill (signed, so no @money line). When a bill is paid:
+#       - its record has its own payment row with a TransactionID (property tax, estimated tax, a loan payment, a gift,
+#         rent, a utility bill, a fill-up...): that row is the cost, and nothing else is written;
+#       - otherwise (a subscription, policy, medical bill, class): one RecordCosts row on that record, with the
+#         TransactionID. RecordCosts is Spent (x-core), so the plan's own price stays Price.
+#       - insurance paid from escrow has no transaction of yours: one RecordCosts row on the policy, with no transaction.
+#   ServiceSubscriptions.Cost, CreditCardDetails.AnnualFee, PriceChanges   what it costs by the calendar: Price.
+#   TransactionItems.Amount, ChecksAndMoneyOrders.Amount   part of, or another view of, a Transaction: Price.
+#   Assets.PurchasePrice and SalePrice   the vehicle, belonging or home has the same purchase on its own page: Price.
+#   AccountContributions, SavingsGoalEntries, Settlements   your own money moving, or two people getting even. Price or none.
+#   HSAReceipts, BusinessEquipment.Cost, TaxItemEntries   a tax view of a cost recorded elsewhere: Price or none.
+#   TaxNotices.AmountTheySay, DebtCollections.AmountClaimed   somebody's claim, not a debt: Price.
+#   LoanQuotes, RetirementIncomeEstimates, AccountBonuses   offers side by side; adding them up means nothing: Price.
+# RecordCosts.CoversField says a cost row pays an amount already on the record, so only one of the two counts.
+#
+# Owed and OwedToYou: LoanDetails.StatementBalance is the debt; promo balances are inside it (Price). Money lent is
+# LoanDetails.BalanceOwedToYou. A dispute counts StillOwed, which is zero once settled, not the amount first lost.
+# DebtCollections.AmountYouAgree is what is truly yours and unpaid: zero once paid, or when the medical bill is here.
+# Net worth never reads RecordMoney: it reads account balances, holdings and asset values, so a CD's face value is Price.
 
 # ============================================================ BANKING
 use Accounts | Every place your money or debt sits: bank, card, loan, brokerage, cash, app. Last four only. Balance = opening balance plus transactions; a stated balance is kept beside it.
-@done ClosedDate
 @home D01
 @also D03 D07 D02 H03 G02 B01 E06
 @title Name, LastFour
 @subtitle AccountType, OrganizationID
-@blur OpeningBalance CreditLimit LastFour
+@blur OpeningBalance CreditLimit LastFour Notes HeirNotes
 @date ClosedDate | Happened
 @date RateEndsDate | Ends | 30 | Rate ends
+@basic Name AccountType OrganizationID LastFour OpeningBalance OpeningDate IsSpendable
+@list OrganizationID AccountType InterestRate UsedFor IsClosed
+@group How it counts: BalanceFrom IsInNetWorth IsEmergencyMoney SyncMethod CurrencyCode
+@group Rates, limits and fees: InterestRate RateEndsDate CreditLimit AutopayType LowBalanceAlert MinimumBalance MonthlyFee FeeWaiverText OverdraftChoice FreeWithdrawalsPerMonth
+@group Bank details: OpenedDate RoutingNumber AccountURL IsClosed ClosedDate
+@group Whose it is and how safe: OwnershipType InsuredBy InsuranceCheckedDate BeneficiariesCheckedDate OwnerOrganizationID PersonOrganizationID
+@group Adviser: AdvisorPersonID AdvisorFeePercent AdvisorCheckedDate
+@group If you couldn't: HeirNotes StorageLocationID IsPrivate
+@label OrganizationID | Bank or company
+@label IsSpendable | Everyday money
+@label BalanceFrom | Work out the balance from
+@label IsInNetWorth | Count in net worth
+@label IsEmergencyMoney | Emergency money
+@label AccountURL | Sign-in page
+@label PersonOrganizationID | Job it came from
+@label OwnerOrganizationID | Club or nonprofit it belongs to
+@label HeirNotes | How someone would reach it
+@label SyncMethod | How transactions get here
+@label AutopayType | Autopay pays
+@done ClosedDate for RateEndsDate
 -PromoAPREndDate, RetirementPlanType, ContributionPercent, EmployerMatch, VestedDate, MonthlyBenefitEstimate
 ~AccountType TEXT! [Checking, Savings, Money market, CD, Credit card, Store card, Line of credit, Loan, Mortgage, Investment, Retirement, College savings, Custodial, HSA, FSA, Cash, Crypto wallet, Payment app, Prepaid card, Benefits card, Money owed to me, Other]
 ~OpeningBalance DECIMAL(14,2)! =0 | What you had that day. Money you owe is negative.
 ~OpeningDate DATE | The day the opening balance was true. Transactions count from here.
 ~InterestRate DECIMAL(6,3) | Today's main rate, percent: APY for savings, APR for debt. Rate history is in Account rates.
 ~SyncMethod TEXT [Import files, Typed in]
-~AutopayType TEXT [Off, Minimum, Statement balance, Full balance, Fixed amount]
+~AutopayType TEXT [Off, Minimum, Statement balance, Full balance, Fixed amount] | What the automatic payment covers. Minimum means interest still builds.
 +BalanceFrom TEXT! =Transactions [Transactions, Last stated balance, Holdings] | How today's balance is worked out. Pick last stated balance for a pension, workplace plan or loan you only check now and then; holdings for shares (uninvested cash is added).
 +OwnerOrganizationID -> Organizations | The club or nonprofit whose money it is, when you only sign for it.
 +RoutingNumber TEXT | The bank's own nine digits, printed on every check. Direct deposit forms ask for it. Never your account number.
 +OpenedDate DATE | When you opened it; credit age uses it.
 +OwnershipType TEXT [Just me, Joint, Trust, Custodial, Retirement, Business, Someone else's] | How the bank has it. Deposit insurance counts by this.
-+InsuredBy TEXT [FDIC, NCUA, SIPC, Not insured, Not sure]
-+InsuranceCheckedDate DATE
++InsuredBy TEXT [FDIC, NCUA, SIPC, Not insured, Not sure] | FDIC for banks, NCUA for credit unions, SIPC for brokerages. Apps and crypto are usually not insured.
++InsuranceCheckedDate DATE | When you last matched the bank to the official list.
 +IsSpendable BOOLEAN! =false | Counts toward safe to spend and money until payday.
-+IsInNetWorth BOOLEAN! =true
++IsInNetWorth BOOLEAN! =true | Off for money that isn't yours, such as a club's account.
 +IsEmergencyMoney BOOLEAN! =false | Counts toward your months of expenses covered.
 +IsPrivate BOOLEAN! =false | Left out of anything shared with a partner.
 +UsedFor TEXT | e.g. Bills, House fund.
 +LowBalanceAlert DECIMAL(12,2) | Tell me before it drops under this.
 +MinimumBalance DECIMAL(12,2) | Needed to avoid a fee.
-+MonthlyFee DECIMAL(8,2)
++MonthlyFee DECIMAL(8,2) | What they charge each month when you don't meet the rule below.
 +FeeWaiverText TEXT | e.g. Free with $500 direct deposit.
-+OverdraftChoice TEXT [Declined with no fee, Pulls from savings, Bank pays and charges, Not sure]
++OverdraftChoice TEXT [Declined with no fee, Pulls from savings, Bank pays and charges, Not sure] | What happens when a payment is more than you have.
 +RateEndsDate DATE | A bonus or teaser savings rate ends.
 +AdvisorPersonID -> People | Who manages it.
 +AdvisorFeePercent DECIMAL(5,3) | Yearly, percent of the balance.
@@ -59,17 +111,25 @@ use Accounts | Every place your money or debt sits: bank, card, loan, brokerage,
 -unique? Name
 +check RoutingNumber IS NULL OR length(RoutingNumber) = 9
 ~LastFour TEXT | Last four only. Never the full number.
++FreeWithdrawalsPerMonth INTEGER | Some savings accounts charge after six a month.
+~CreditLimit DECIMAL(14,2) | Cards and lines of credit: the most you can owe.
+~IsClosed BOOLEAN! =false | Kept with its history; left out of lists and totals.
 
 use AccountHolders | Whose names are on an account, who owes it and who actually pays it.
+@blur Notes
 @home D01
 @also D03 G02
 @part Accounts
 @title PersonID, Role
+@basic AccountID PersonID Role IsResponsible IsPaying SharePercent
+@list IsResponsible IsPaying SharePercent EndDate
+@label IsResponsible | Legally owes it
+@label IsPaying | Really pays it
 ~Role TEXT! =Joint [Primary, Joint, Authorized user, Cosigner, Custodian, Child, Trustee, Power of attorney, Signer] | Signer: can sign for it, but it isn't their money.
 +IsResponsible BOOLEAN! =true | Legally owes the debt. An authorized user usually doesn't.
 +IsPaying BOOLEAN! =false | Makes the payments in real life.
 +SharePercent DECIMAL(5,2) | Their share, when you split it.
-+StartDate DATE
++StartDate DATE | When they were added.
 +EndDate DATE | When they came off the account.
 +Notes TEXT
 
@@ -79,22 +139,27 @@ use AccountBalances | What the bank said the balance was on a day. Net worth by 
 @part Accounts
 @title AccountID, BalanceDate
 @blur Balance
+@basic AccountID BalanceDate Balance AvailableBalance HoldingsValue
+@list Balance AvailableBalance Source
 ~Balance DECIMAL(14,2)! | The whole account. Money you owe is negative, as on the account.
 ~BalanceDate DATE! =today
-~Source TEXT [Statement, Typed in, Import, Worked out]
+~Source TEXT [Statement, Typed in, Import, Worked out] | Where the number came from.
 +AvailableBalance DECIMAL(14,2) | After pending items and holds.
 +HoldingsValue DECIMAL(14,2) | Investment accounts: the part in shares and funds. The rest is cash.
++CreditLimit DECIMAL(12,2) | Cards: the limit that day, so past card use stays right after a raise.
 table AccountRates | An account's rate over time, so a cut, a variable loan or a new promo is on record.
 @home D01
 @also D03
 @part Accounts
 @title RateType, RatePercent
 @date EndDate | Ends | 30 | Rate ends
+@basic AccountID RateType RatePercent StartDate EndDate
+@list AccountID StartDate EndDate
 AccountID -> Accounts!
-RateType TEXT! =Main [Main, Purchases, Cash advance, Balance transfer, Penalty, Promo]
-RatePercent DECIMAL(6,3)!
+RateType TEXT! =Main [Main, Purchases, Cash advance, Balance transfer, Penalty, Promo] | Main is the everyday rate. A card can have several at once.
+RatePercent DECIMAL(6,3)! | APY for savings, APR for debt.
 StartDate DATE! =today
-EndDate DATE
+EndDate DATE | For a promo or teaser rate. Empty = still in force.
 Notes TEXT
 unique AccountID, RateType, StartDate
 
@@ -102,13 +167,16 @@ use FinancialInstitutions | Insured banks and credit unions, from the official l
 @home D01
 @reference
 @title Name
+@basic Name InstitutionType City StateCode WebsiteURL
+@list InstitutionType City StateCode
+@label FDICCertNumber | FDIC certificate number
+@label NCUACharterNumber | NCUA charter number
 extend Organizations
 +FinancialInstitutionID -> FinancialInstitutions | Matched to the official list, so insurance can be confirmed.
 +FraudPhone TEXT | Their official number for a lost card or fraud, from the back of the card or their own site.
 +FraudPhoneCheckedDate DATE
 
 table PaymentCards | A plastic or virtual card on an account. A joint holder or authorized user has their own.
-@done Status = Stolen, Closed
 @home D01
 @blur LastFour ExpirationDate
 @also D03 L04
@@ -116,18 +184,27 @@ table PaymentCards | A plastic or virtual card on an account. A joint holder or 
 @subtitle AccountID
 @date ExpirationDate | Expires | 45 | Card expires
 @date LostDate | Happened
+@basic AccountID Name CardType LastFour HolderPersonID ExpirationDate Status
+@list HolderPersonID Status ExpirationDate CardType
+@label HolderPersonID | Whose card
+@label ReplacedByCardID | Replaced by
+@done Status = Lost, Stolen, Number stolen, Expired, Closed for ExpirationDate
+@done ReplacedByCardID for ExpirationDate
 AccountID -> Accounts!
 Name TEXT! | e.g. Blue debit card.
-CardType TEXT! =Credit [Debit, Credit, ATM only, Prepaid, Virtual, Benefits]
+CardType TEXT! =Credit [Debit, Credit, ATM only, Prepaid, Virtual, Benefits] | Virtual: a number made for one store or website.
 LastFour TEXT | Last four only. Never the full number.
 HolderPersonID -> People | Empty means you.
 ExpirationDate DATE | Month and year is enough.
 Status TEXT! =Active [On its way, Active, Locked, Lost, Stolen, Number stolen, Damaged, Expired, Closed] | Number stolen: you still have the card, someone else used its number.
-LostDate DATE
-ReplacedByCardID -> PaymentCards
+LostDate DATE | The day you noticed. Your rights on a debit card depend on how fast you report it.
+ReplacedByCardID -> PaymentCards | The new card. Everything saved on the old one can move to it at once.
 Notes TEXT
 check LastFour IS NULL OR length(LastFour) <= 4
 check ReplacedByCardID IS NULL OR ReplacedByCardID <> ID
+DailyCashLimit DECIMAL(10,2) | The most an ATM gives you in a day. Raise it before you need it.
+DailySpendingLimit DECIMAL(12,2) | Debit cards often refuse a big purchase over this. Ask the bank first.
+LockHow TEXT | Where the lock switch is, e.g. App, Cards, Freeze.
 
 table PaymentPlaces | Every place a card or bank account is saved: subscriptions, bills, stores, toll tags, direct deposits. The list you need when a card is lost or you change banks.
 @home D01
@@ -135,6 +212,19 @@ table PaymentPlaces | Every place a card or bank account is saved: subscriptions
 @title PlaceName, OrganizationID
 @subtitle Status, UpdatedDate
 @date UpdatedDate | Happened
+@date CheckByDate | FollowUp | 0 | Check that the change worked
+@basic OrganizationID PlaceName Direction AccountID PaymentCardID Importance Status
+@list Status AccountID PaymentCardID Importance
+@group Moving it: MoveToAccountID MoveToCardID UpdateURL UpdateHow AskedDate CheckByDate UpdatedDate FirstRightDate
+@group What it pays: RecurringTransactionID ServiceSubscriptionID IncomeSourceID
+@label PlaceName | Place, if it has no page
+@label Direction | Pays or gets paid
+@label UpdateURL | Page to change it
+@label UpdateHow | How to change it
+@label FirstRightDate | First payment the new way
+@label RecurringTransactionID | Bill or paycheck
+@done FirstRightDate
+@done Status = Gone
 PlaceName TEXT | When the company has no page.
 OrganizationID -> Organizations
 Direction TEXT! =Pays [Pays, Gets paid] | Gets paid: a direct deposit or refund lands here.
@@ -146,16 +236,17 @@ IncomeSourceID -> IncomeSources
 UpdateURL TEXT | The page where you change it.
 UpdateHow TEXT | e.g. Ask payroll for the direct deposit form.
 Importance TEXT! =Normal [Move first, Normal, Can wait] | Pay and rent move first.
-Status TEXT! =Current [Current, Needs update, Asked, Updated, Remove it, Gone]
+Status TEXT! =Current [Current, Needs update, Asked, Updated, Remove it, Gone] | Needs update: it still has an old card or account.
 MoveToAccountID -> Accounts
-MoveToCardID -> PaymentCards
-AskedDate DATE
-UpdatedDate DATE
+MoveToCardID -> PaymentCards | The card it should use from now on.
+AskedDate DATE | When you asked them to change it.
+UpdatedDate DATE | When they said it was changed.
 FirstRightDate DATE | The first payment that went through the new way. Keep the old account open until then.
 Notes TEXT
 check PlaceName IS NOT NULL OR OrganizationID IS NOT NULL
 check AccountID IS NOT NULL OR PaymentCardID IS NOT NULL
 index Status
+CheckByDate DATE | When to look that the next payment used the new card or account.
 
 use Transactions | Every movement of money, once. In is positive, out is negative.
 @home D01
@@ -164,14 +255,38 @@ use Transactions | Every movement of money, once. In is positive, out is negativ
 @subtitle CategoryID, AccountID
 @date TransactionDate | Happened
 @blur Amount PayeeName OriginalText Notes
+@basic Amount PayeeName TransactionDate CategoryID AccountID Notes
+@list Amount CategoryID AccountID Status
+@group What it was for: PayeeOrganizationID PayeePersonID EstablishmentID SpentByPersonID OrderID IsOneTime IsBudgetHidden BudgetLineID RecurringTransactionID ExpectedPaymentID IsPrivate
+@group Transfers, refunds and problems: IsTransfer TransferTransactionID RefundOfTransactionID MoneyDisputeID FeeType IsReviewed
+@group From the bank: Status PostedDate CheckNumber OriginalText PaymentCardID EnteredBy ImportID ExternalID MatchKey CategoryRuleID ReconciliationID ForeignAmount ForeignCurrencyCode
+@group Taxes and side work: IsTaxDeductible IncomeSourceID ScheduleCLine BusinessPercent SalesTaxAmount Hours
+@group Pay: PayStubID PersonOrganizationID
+@group Investing: InvestmentID InvestmentAction Quantity UnitPrice TradeFee
+@label PayeeName | Paid to or from
+@label PayeeOrganizationID | Company
+@label PayeePersonID | Person
+@label EstablishmentID | Place
+@label SpentByPersonID | Who spent it
+@label PersonOrganizationID | Job it's from
+@label TransferTransactionID | Other side of the transfer
+@label IsBudgetHidden | Leave out of budgets
+@label IsOneTime | Unusual, one time only
+@label ScheduleCLine | Business cost type
+@label ForeignAmount | Amount in the other currency
+@label ForeignCurrencyCode | Other currency
+@label ExternalID | Bank's own ID
+@label MatchKey | Repeat check
+@label ExpectedPaymentID | Bill it paid
+@label RecurringTransactionID | Schedule it belongs to
 ~AccountID -> Accounts | Empty = cash you don't track in an account, or an account you'll pick later.
 ~Amount DECIMAL(14,2)! | In is positive, out is negative.
 -ReceiptURL, Miles
-~Status TEXT! =Cleared [Pending, Cleared, Reconciled]
+~Status TEXT! =Cleared [Pending, Cleared, Reconciled] | Pending can still change. Reconciled is locked to a statement.
 ~Notes TEXT
 ~ScheduleCLine TEXT [Advertising, Car and truck, Commissions and fees, Contract labor, Equipment, Insurance, Interest, Legal and professional, Office, Rent, Repairs, Supplies, Taxes and licenses, Software, Travel, Meals, Phone and internet, Utilities, Wages, Other] | The line on Schedule C for side work.
 +OriginalText TEXT | Exactly what the bank wrote. Rules match on this; it never changes.
-+EnteredBy TEXT! =You [You, Import, Schedule]
++EnteredBy TEXT! =You [You, Import, Schedule] | Typed by you, read from a file, or made by a schedule.
 +ImportID -> Imports
 +MatchKey TEXT | Worked out from date, amount and bank text, to catch a repeat when the bank gives no ID.
 +CategoryRuleID -> CategoryRules | The rule that sorted it. Shown on the transaction.
@@ -181,29 +296,41 @@ use Transactions | Every movement of money, once. In is positive, out is negativ
 +ExpectedPaymentID -> ExpectedPayments | The bill this helped pay, when it took more than one payment.
 +RefundOfTransactionID -> Transactions | What this money back is for. It lowers that category.
 +FeeType TEXT [Overdraft, Maintenance, ATM, Transfer, Wire, Foreign transaction, Late, Annual, Cash advance, Interest charge, Minimum balance, Other] | Set when it's a fee.
-+InvestmentAction TEXT [Buy, Sell, Dividend, Reinvested dividend, Interest, Capital gain payout, Fee, Contribution, Withdrawal, Shares moved in, Shares moved out, Return of capital]
-+TradeFee DECIMAL(10,2)
++InvestmentAction TEXT [Buy, Sell, Dividend, Reinvested dividend, Interest, Capital gain payout, Fee, Contribution, Withdrawal, Shares moved in, Shares moved out, Return of capital] | What it did in an investment account.
++TradeFee DECIMAL(10,2) | Commission or fee on a buy or sale.
 +ReconciliationID -> Reconciliations | Locked by this statement.
 +MoneyDisputeID -> MoneyDisputes
 +SpentByPersonID -> People | Who in the household spent it.
 +BusinessPercent DECIMAL(5,2) | The part that is for side work, e.g. 40 for a shared phone.
-+SalesTaxAmount DECIMAL(10,2)
++SalesTaxAmount DECIMAL(10,2) | From the receipt. Only matters if you itemize or it's a big purchase.
 +ForeignAmount DECIMAL(14,2)
 +ForeignCurrencyCode TEXT | Three letters, e.g. EUR.
 +IsOneTime BOOLEAN! =false | Unusual; left out of averages and trends.
 +IsBudgetHidden BOOLEAN! =false | In the ledger, left out of budgets.
-+IsPrivate BOOLEAN! =false
++IsPrivate BOOLEAN! =false | A partner sees the total, not what it was.
 +index TransactionDate
 +index AccountID, TransactionDate
 +index MatchKey
 +check BusinessPercent IS NULL OR BusinessPercent BETWEEN 0 AND 100
 +check RefundOfTransactionID IS NULL OR RefundOfTransactionID <> ID
++CheckNumber TEXT | The number on a paper check, from the bank or your checkbook.
++IsReviewed BOOLEAN! =true | Off for new lines from a file until you've looked at them. The To review list shows the rest.
+~PostedDate DATE | The day the bank finished it, often a day or two later.
+~PayeeName TEXT | The name you'd say, e.g. Corner market. The bank's own wording is kept below.
+~IsTaxDeductible BOOLEAN! =false | Marks it for the tax list. Seymour checks the rules later.
+~Hours DECIMAL(6,2) | Side work: hours this pay was for.
 use TransactionSplits | One payment divided by category, person or purpose. Parts add up to the whole.
 @home D01
 @also D02 D09
 @part Transactions
 @title CategoryID, Amount, Notes
 @blur Amount
+@basic TransactionID CategoryID Amount Notes ForPersonID
+@list ForPersonID BudgetLineID IsTaxDeductible IsTransfer
+@label ForPersonID | Who it was for
+@label ScheduleCLine | Business cost type
+@label TransferTransactionID | Other side of the transfer
+@label IsTransfer | Moved, not spent
 ~Amount DECIMAL(14,2)! | Signed like the payment: spending is negative.
 ~CategoryID -> Categories
 +BudgetLineID -> BudgetLines
@@ -214,8 +341,8 @@ use TransactionSplits | One payment divided by category, person or purpose. Part
 +IsTransfer BOOLEAN! =false | e.g. cash back at the register, or loan principal.
 +TransferTransactionID -> Transactions | The other side of a moved part: cash back landing in Cash, principal landing on the loan.
 +SortOrder INTEGER
+~Notes TEXT | e.g. The birthday part.
 use TransactionItems | The lines on a receipt: what each thing cost, when it can go back, and what it became in your home.
-@done CanceledDate
 @home D08
 @blur Name TrackingNumber
 @also D01 G03 F02
@@ -224,13 +351,28 @@ use TransactionItems | The lines on a receipt: what each thing cost, when it can
 @date ReturnByDate | ReturnBy | 5 | Last day to return
 @date WarrantyEndDate | Expires | 30 | Warranty ends
 @money Amount | Price
+@basic Name Amount Quantity TransactionID ReturnByDate WarrantyEndDate
+@list Amount ReturnStatus ReturnByDate BelongingID
+@group About the item: ProductID UnitPrice Unit SizeText Color CategoryID ForPersonID BelongingID IsTaxed
+@group Order and delivery: OrderID TrackingNumber CanceledDate
+@group Returning it: IsReturnable ReturnStatus ReturnReason RefundTransactionID TransactionSplitID
+@label TransactionID | Payment
+@label BelongingID | In your home inventory
+@label RefundTransactionID | Refund
+@label TransactionSplitID | Part of the payment
+@done ReturnStatus = Returned, Refunded, Keeping for ReturnByDate
+@done ReturnStatus = Returned, Refunded for WarrantyEndDate
+@done BelongingID for WarrantyEndDate
+@done CanceledDate
 -ReceiptURL, StoreName
 +Unit TEXT | e.g. each, lb, oz.
 +CategoryID -> Categories
 +BelongingID -> Belongings | Once it's in your home inventory, the warranty lives there.
-+IsTaxed BOOLEAN
++IsTaxed BOOLEAN | Sales tax was charged on it.
 +TransactionSplitID -> TransactionSplits
 +RefundTransactionID -> Transactions
+~Amount DECIMAL(12,2) | The line's total on the receipt. The payment itself is what counts as spent.
+~UnitPrice DECIMAL(12,2) | Price for one.
 extend RecordCosts
 +TransactionSplitID -> TransactionSplits | When only part of a payment was for this.
 +AccountID -> Accounts | What paid for it, when there's no transaction.
@@ -242,11 +384,23 @@ use CategoryRules | "If it says X, call it Y." Rules run in order; each transact
 @also D02
 @title MatchText, RenameTo
 @subtitle MatchType
+@basic MatchText MatchType RenameTo CategoryID AccountID
+@list CategoryID AccountID IsActive TimesUsed
+@group Only when: Direction AmountMin AmountMax IsActive SortOrder
+@group It also sets: PayeeOrganizationID BudgetLineID TagID MarkAsTransfer FeeType IsTaxDeductible IncomeSourceID
+@group How it's doing: LearnedFrom TimesUsed LastUsedAt
+@label MatchText | When the bank's text says
+@label MatchType | Match
+@label RenameTo | Call it
+@label AccountID | Only in this account
+@label AmountMin | At least
+@label AmountMax | No more than
+@label SortOrder | Order it's tried in
 ~AmountMax DECIMAL(14,2) | Only when the amount is no more than this.
 ~AmountMin DECIMAL(14,2) | Only when the amount is at least this.
-~CategoryID -> Categories
+~CategoryID -> Categories | Empty = only rename it.
 +MatchType TEXT! =Contains [Contains, Starts with, Exactly]
-+Direction TEXT! =Either [Money out, Money in, Either]
++Direction TEXT! =Either [Money out, Money in, Either] | Money out or in. A refund can need its own rule.
 +PayeeOrganizationID -> Organizations
 +BudgetLineID -> BudgetLines
 +TagID -> Tags
@@ -262,20 +416,29 @@ table BankFileLayouts | How one bank's download looks and where it hides the but
 @home D01
 @title Name
 @subtitle OrganizationID, FileType
+@basic Name OrganizationID AccountID FileType DownloadURL DownloadSteps
+@list OrganizationID FileType LastFileEndDate
+@group Reading the file: HeaderText SkipRows ColumnMap DateFormat AmountStyle
+@group Next time: LastFileEndDate MaxDaysPerFile LastUsedAt IsBuiltIn
+@label HeaderText | First line of the file
+@label ColumnMap | Which column is which
+@label AmountStyle | How spending is shown
+@label MaxDaysPerFile | Most days in one file
+@label IsBuiltIn | Came with Seymour
 Name TEXT! | e.g. Credit union checking CSV.
 OrganizationID -> Organizations
 AccountID -> Accounts
-FileType TEXT! [CSV, OFX, QFX, QIF, Excel, PDF]
+FileType TEXT! [CSV, OFX, QFX, QIF, Excel, PDF] | OFX or QFX is best when the bank offers it: it carries the bank's own ID, so nothing repeats.
 HeaderText TEXT | The first line of the file; how Seymour knows it again.
 SkipRows INTEGER! =0 | Lines at the top of the file before the real rows.
 ColumnMap TEXT | JSON: their column to Seymour's.
 DateFormat TEXT | e.g. MM/DD/YYYY.
-AmountStyle TEXT [One signed column, One column with spending as positive, Separate in and out columns]
-DownloadURL TEXT
+AmountStyle TEXT [One signed column, One column with spending as positive, Separate in and out columns] | Some banks write spending as a minus number, some as a plus.
+DownloadURL TEXT | The bank's download page.
 DownloadSteps TEXT | Where the button is, in steps.
 MaxDaysPerFile INTEGER | Some banks stop at 90 days.
 IsBuiltIn BOOLEAN! =false
-LastUsedAt DATETIME
+LastUsedAt DATETIME | The last time a file from this bank was read.
 LastFileEndDate DATE | Download from here next time.
 extend Imports
 @also D01 D07
@@ -290,19 +453,21 @@ table Reconciliations | One statement matched line by line, then locked.
 @subtitle Status
 @date StatementDate | Happened
 @blur StartingBalance EndingBalance
+@basic AccountID StatementDate StartingBalance EndingBalance
+@list EndingBalance Status LockedAt
+@label AdjustmentTransactionID | Correction
 AccountID -> Accounts!
 StatementDate DATE! | The statement's closing date.
 StatementStartDate DATE
-StartingBalance DECIMAL(14,2)!
-EndingBalance DECIMAL(14,2)!
-Status TEXT! =Matching [Matching, Balanced, Locked, Reopened]
+StartingBalance DECIMAL(14,2)! | From the statement. Seymour fills it from the last one you matched.
+EndingBalance DECIMAL(14,2)! | From the statement. Money you owe is negative.
+Status TEXT! =Matching [Matching, Balanced, Locked, Reopened] | Balanced means the difference is zero. Locked keeps those lines from changing by accident.
 LockedAt DATETIME
 AdjustmentTransactionID -> Transactions | A correction you accepted when it wouldn't balance.
 Notes TEXT
 unique AccountID, StatementDate
 
 table ChecksAndMoneyOrders | Paper payments you wrote or were given: number, payee, cleared or not, and what to do if one is lost.
-@done Status = Cleared, Stopped, Refunded, Void
 @home D01
 @blur CheckNumber PayeeName MemoText
 @title CheckType, CheckNumber, PayeeName
@@ -311,8 +476,19 @@ table ChecksAndMoneyOrders | Paper payments you wrote or were given: number, pay
 @date StaleAfterDate | Expires | 14 | Bank may refuse it after this
 @date HoldUntilDate | Starts | 0 | Deposit can be spent
 @date StopEndsDate | Expires | 14 | Stop payment ends
-@money Amount | Planned | IssuedDate
-Direction TEXT! =Written [Written, Received]
+@money Amount | Price | IssuedDate
+@basic Direction CheckType CheckNumber PayeeName Amount IssuedDate AccountID
+@list Amount Status IssuedDate Direction
+@group Who and what for: PayeeOrganizationID PayeePersonID MemoText ExpectedPaymentID MailItemID IssuerOrganizationID FeeAmount
+@group What happened: Status DepositedDate HoldUntilDate ClearedDate TransactionID StaleAfterDate
+@group Lost or stopped: StopDate StopEndsDate ReplacedByID
+@label IssuerOrganizationID | Bought from
+@label ReplacedByID | Replaced by
+@label ExpectedPaymentID | Bill it pays
+@label MailItemID | Envelope
+@done Status = Cleared, Stopped, Refunded, Void, Bounced for StaleAfterDate, HoldUntilDate
+@done Status = Cleared, Refunded, Void for StopEndsDate
+Direction TEXT! =Written [Written, Received] | One you wrote, or one you were given.
 CheckType TEXT! =Personal check [Personal check, Cashier's check, Certified check, Money order, Traveler's check]
 CheckNumber TEXT | For a money order, the serial number on your stub; you need it to trace a lost one.
 AccountID -> Accounts | The account it draws on, or where it was deposited.
@@ -321,17 +497,17 @@ PayeeName TEXT | Who it is made out to. For one you were given, who it is from.
 PayeeOrganizationID -> Organizations
 PayeePersonID -> People
 Amount DECIMAL(12,2)!
-FeeAmount DECIMAL(8,2)
-MemoText TEXT
+FeeAmount DECIMAL(8,2) | What the money order or cashier's check itself cost. It is inside the payment, so it isn't added again.
+MemoText TEXT | The words on the memo line.
 IssuedDate DATE! =today
-Status TEXT! =Out [Out, Mailed, Deposited, Cleared, Lost, Stopped, Refund asked, Refunded, Void, Bounced]
+Status TEXT! =Out [Out, Mailed, Deposited, Cleared, Lost, Stopped, Refund asked, Refunded, Void, Bounced] | Out means nobody has cashed it yet, so the money is still spoken for.
 MailItemID -> MailItems | The envelope it went in.
 DepositedDate DATE
 HoldUntilDate DATE | When the bank lets you spend a check you deposited.
 ClearedDate DATE
 StaleAfterDate DATE | Most banks may refuse a personal check after six months.
-StopDate DATE
-StopEndsDate DATE
+StopDate DATE | When you asked the bank not to pay it.
+StopEndsDate DATE | A stop payment often runs out after six months; renew it if the check is still missing.
 TransactionID -> Transactions
 ReplacedByID -> ChecksAndMoneyOrders
 ExpectedPaymentID -> ExpectedPayments | The bill it pays.
@@ -339,7 +515,6 @@ Notes TEXT
 index Status
 
 table MoneyDisputes | A charge, withdrawal or transfer you say is wrong: stolen card, scam, double charge, never arrived, identity used. The clock and the claim in one place.
-@done Status = Won, Closed
 @home D01
 @blur ReportNumberLastFour Notes
 @also D03 D08 L04
@@ -348,7 +523,21 @@ table MoneyDisputes | A charge, withdrawal or transfer you say is wrong: stolen 
 @date ReportByDate | Deadline | 5 | Report to the bank by
 @date AnswerDueDate | Deadline | 0 | Bank must answer by
 @date DiscoveredDate | Happened
-@money AmountLost | OwedToYou | DiscoveredDate
+@date ConfirmByDate | Deadline | 3 | Send it in writing by
+@money StillOwed | OwedToYou | DiscoveredDate
+@money AmountLost | Price | DiscoveredDate
+@basic Name DisputeType AmountLost AccountID PaymentCardID DiscoveredDate ReportByDate Status
+@list AmountLost Status ReportByDate AnswerDueDate OrganizationID
+@group What happened: HappenedDate PaymentMethod PersonID OrderID ScamCheckID StatementSentDate
+@group Reporting it: ReportedDate ConfirmByDate ConfirmedInWritingDate OrganizationID IsFTCReported IsPoliceReported ReportNumberLastFour
+@group The answer: AnswerDueDate TemporaryCreditDate AmountReturned StillOwed ResolvedDate LegalMatterID
+@label IsFTCReported | Reported to the FTC
+@label StillOwed | Still owed to you
+@label ReportNumberLastFour | Report number, last four
+@done Status = Won, Partly won, Closed
+@done ReportedDate for ReportByDate
+@done ConfirmedInWritingDate for ConfirmByDate
+@done ResolvedDate for AnswerDueDate
 Name TEXT! | e.g. Gas station charge I didn't make.
 DisputeType TEXT! [Lost or stolen card, Card number used, Account drained, Tricked into sending money, Account opened in my name, Charged twice, Wrong amount, Never arrived, Canceled but still charged, Bank error, I don't recognize it, Other]
 AccountID -> Accounts
@@ -359,13 +548,13 @@ PaymentMethod TEXT [Credit card, Debit card, Bank transfer, Wire, Payment app, C
 HappenedDate DATE
 DiscoveredDate DATE! =today
 StatementSentDate DATE | The date limits count from the first statement showing it.
-ReportByDate DATE
+ReportByDate DATE | Filled from how you paid: two business days for a lost debit card, 60 days from the statement for most others.
 ReportedDate DATE
-ConfirmedInWritingDate DATE
-AnswerDueDate DATE
-AmountLost DECIMAL(12,2)
-TemporaryCreditDate DATE
-AmountReturned DECIMAL(12,2)
+ConfirmedInWritingDate DATE | When your letter went. A phone call alone can lose you some rights.
+AnswerDueDate DATE | When the bank has to decide or give a temporary credit.
+AmountLost DECIMAL(12,2) | The whole amount in question.
+TemporaryCreditDate DATE | They can take this back if you lose, so don't spend it yet.
+AmountReturned DECIMAL(12,2) | What you have for good.
 Status TEXT! =To report [To report, Reported, Temporary credit, Won, Partly won, Lost, Appealing, Closed]
 IsFTCReported BOOLEAN! =false | Reported at IdentityTheft.gov or ReportFraud.ftc.gov.
 IsPoliceReported BOOLEAN! =false
@@ -375,6 +564,8 @@ OrderID -> Orders
 LegalMatterID -> LegalMatters
 ResolvedDate DATE
 Notes TEXT
+ConfirmByDate DATE | Banks may want it in writing within 10 business days of your call.
+StillOwed DECIMAL(12,2) | What you're still waiting to get back. Zero once it's settled.
 
 table MaturityTerms | The fixed-term part of a CD or bond: when it matures, what leaving early costs and the days you have to choose.
 @home D01
@@ -385,30 +576,44 @@ table MaturityTerms | The fixed-term part of a CD or bond: when it matures, what
 @date MaturityDate | Ends | 30 | Matures
 @date DecideByDate | Deadline | 5 | Last day to choose
 @date CallableDate | Starts | 14 | Can be called
-@money FaceValue | Owned | MaturityDate
+@money FaceValue | Price | MaturityDate
+@basic TermType AccountID InvestmentID StartDate MaturityDate FaceValue RatePercent
+@list MaturityDate FaceValue RatePercent PlanAtMaturity
+@group When it matures: GraceDays DecideByDate PlanAtMaturity AutoRenews EndedDate
+@group Leaving early: PenaltyMonths PenaltyText PenaltyFreeDate
+@group Interest: PaysInterest FixedRatePercent RateChangesDate CallableDate
+@group Paper bond: SerialNumber Registration
+@label TermType | Kind
+@label InvestmentID | Holding, for a bond
+@label FaceValue | Amount
+@label Registration | Names on the bond
+@label CallableDate | They can pay it off early from
+@done EndedDate
+@done PlanAtMaturity = Renew for DecideByDate
 AccountID -> Accounts | A bank CD.
 InvestmentID -> Investments | A bond or a CD held at a brokerage.
 TermType TEXT! [CD, No-penalty CD, Treasury bill, Treasury note, Treasury bond, Inflation-protected Treasury, Savings bond Series EE, Savings bond Series I, Municipal bond, Corporate bond, Other]
-StartDate DATE!
+StartDate DATE! | When you opened it, or the issue month on the bond.
 MaturityDate DATE
-FaceValue DECIMAL(14,2)
-RatePercent DECIMAL(6,3)
+FaceValue DECIMAL(14,2) | A CD's deposit, or the amount printed on the bond. It is already in the account's balance, so it isn't added again.
+RatePercent DECIMAL(6,3) | Yearly, percent.
 FixedRatePercent DECIMAL(6,3) | Series I: the part that never changes.
 RateChangesDate DATE | Series I: every six months from issue.
 PaysInterest TEXT [Monthly, Quarterly, Twice a year, At maturity]
 PenaltyMonths INTEGER | Months of interest lost for leaving early.
-PenaltyText TEXT
+PenaltyText TEXT | In the bank's words, when it isn't plain months of interest.
 PenaltyFreeDate DATE | Savings bonds: five years after issue.
 GraceDays INTEGER | Days after maturity to move the money, often 7 to 10.
-DecideByDate DATE
-AutoRenews BOOLEAN
+DecideByDate DATE | Maturity plus the grace days. After this many banks lock it up for another term.
+AutoRenews BOOLEAN | Rolls into a new term by itself unless you say no.
 PlanAtMaturity TEXT [Renew, Cash out, Move to a better rate, Not decided]
-CallableDate DATE
+CallableDate DATE | The company may end the bond early from this day.
 SerialNumber TEXT | Paper savings bonds: in full, blurred. The Treasury asks for it to replace a lost bond.
 Registration TEXT | The names on the bond, e.g. Ana or Ben.
 Notes TEXT
 oneof AccountID, InvestmentID
 @date RateChangesDate | Renews | 7 | New rate
+EndedDate DATE | When you cashed it or moved the money. A renewal is a new row.
 
 # ============================================================ BILLS, SUBSCRIPTIONS, BUDGETS
 use RecurringTransactions | The schedule: each bill, paycheck, transfer or subscription payment that repeats. The dates themselves are Expected payments.
@@ -419,18 +624,41 @@ use RecurringTransactions | The schedule: each bill, paycheck, transfer or subsc
 @date EndDate | Ends | 14 | Last payment
 @date NewAmountDate | Starts | 14 | New amount starts
 @blur Amount NewAmount
+@basic PayeeName Amount Frequency NextDueDate RecurringType AccountID IsAutoPay CategoryID
+@list Amount NextDueDate Frequency IsAutoPay
+@group Dates: StartDate EndDate PausedUntilDate WeekendRule RecurrenceRule DueDateRequest RequestedDueDay IsActive
+@group Amount: IsVariableAmount LowAmount HighAmount NewAmount NewAmountDate
+@group Paying it: PaymentMethod PaymentCardID ToAccountID PayURL AccountLastFour BillComesBy GraceDays LateFee PayPriority HardshipPlan CancelURL
+@group What it's for: PayeeOrganizationID PayeePersonID EstablishmentID ForPersonID ServiceSubscriptionID IncomeSourceID PersonOrganizationID SavingsGoalID BudgetLineID IsEssential IsTaxDeductible
+@group Finding it in the bank: MatchText AmountTolerancePercent Status
+@label PayeeName | Paid to or from
+@label ToAccountID | Money lands in
+@label IsAutoPay | Pays itself
+@label PayURL | Pay page
+@label CancelURL | Cancel page
+@label MatchText | Bank's words for it
+@label AmountTolerancePercent | Match within percent
+@label PayPriority | If money is short, pay it
+@label HardshipPlan | Deal you made when money was short
+@label PersonOrganizationID | Job
+@label RecurrenceRule | Exact repeat rule
+@label IsActive | Still going
+@label IsEssential | Must be paid
+@label DueDateRequest | Moving the due date
+@label RequestedDueDay | Day you'd like
+@done Status = Not repeating
 ~Amount DECIMAL(14,2) | Signed: positive = money in. Empty when it varies or you don't know yet.
 ~Frequency TEXT! =Monthly [Weekly, Every two weeks, Twice a month, Every four weeks, Monthly, Every two months, Quarterly, Twice a year, Yearly, Every two years, Irregular]
 ~RecurringType TEXT! =Bill [Bill, Subscription, Paycheck, Other income, Transfer, Savings, Loan payment, Insurance, Rent or mortgage, Tax, Giving]
 ~NextDueDate DATE | Kept from the next expected payment, which carries the reminder. Empty when it has ended or comes at no set time.
 +StartDate DATE | The first payment, if you know it. How long you've been a customer helps when you ask for a better price.
 +RecurrenceRule TEXT | iCalendar RRULE when Frequency isn't enough, e.g. the 5th and the 20th.
-+WeekendRule TEXT [Same day, Business day before, Business day after]
++WeekendRule TEXT [Same day, Business day before, Business day after] | What happens when the date lands on a weekend or holiday.
 +ToAccountID -> Accounts | For transfers, savings, and card or loan payments: where the money lands.
 +PaymentCardID -> PaymentCards | The card it's charged to.
 +EstablishmentID -> Establishments | The place itself, when the payee is one garage, clinic or class.
 +PaymentMethod TEXT [Autopay from bank, Autopay on card, I pay online, Bill pay, Check, Money order, Cash, Taken from paycheck, Other]
-+ServiceSubscriptionID -> ServiceSubscriptions
++ServiceSubscriptionID -> ServiceSubscriptions | The plan it pays for. The price is kept there; each payment is counted from here.
 +IncomeSourceID -> IncomeSources
 +SavingsGoalID -> SavingsGoals
 +BudgetLineID -> BudgetLines
@@ -438,24 +666,28 @@ use RecurringTransactions | The schedule: each bill, paycheck, transfer or subsc
 +EntityKey TEXT
 +ForPersonID -> People
 +LowAmount DECIMAL(14,2) | Smallest it has been, for a variable bill.
-+HighAmount DECIMAL(14,2)
++HighAmount DECIMAL(14,2) | The most it has been.
 +MatchText TEXT | Words the bank uses, so the payment is matched by itself.
 +AmountTolerancePercent DECIMAL(5,2)! =10 | How far off an amount can be and still match.
 +Status TEXT! =Confirmed [Suggested, Confirmed, Not repeating] | Suggested: found in your transactions, waiting for you.
-+GraceDays INTEGER
-+LateFee DECIMAL(8,2)
++GraceDays INTEGER | Days after the due date before a late fee.
++LateFee DECIMAL(8,2) | What they add when it's late.
 +PayURL TEXT
 +DueDateRequest TEXT [Not asked, Worth asking, Asked, Moved, Refused] | Asking to move the due date closer to payday.
 +RequestedDueDay INTEGER | Day of the month, 1 to 31.
 +IsEssential BOOLEAN | Kept in the bare-bones budget.
-+IsTaxDeductible BOOLEAN! =false
-+PausedUntilDate DATE
++IsTaxDeductible BOOLEAN! =false | Each payment is marked for the tax list.
++PausedUntilDate DATE | On hold until this day, such as a gym freeze.
 @date PausedUntilDate | Starts | 7 | Starts again
 +check RequestedDueDay IS NULL OR RequestedDueDay BETWEEN 1 AND 31
++AccountLastFour TEXT | Last four of your number with them, for when you call. Never the full number.
++BillComesBy TEXT [Mail, Email, Their website, Text, No bill comes]
+~AccountID -> Accounts | Where the money comes from, or lands when it's pay.
+~IsVariableAmount BOOLEAN! =false | Changes each time, such as power or water.
+~IsAutoPay BOOLEAN! =false | You don't have to do anything, but the money has to be there.
+~NewAmountDate DATE | When the new amount starts.
 
 table ExpectedPayments | One bill, paycheck or transfer on its date: what was due, what happened, and the confirmation number. One-time bills and planned costs live here too.
-@done Status = Paid, Skipped, Canceled
-@done PaidDate for DueDate
 @home D02
 @also D01 D03 K02
 @title Name, DueDate
@@ -463,12 +695,25 @@ table ExpectedPayments | One bill, paycheck or transfer on its date: what was du
 @date DueDate | Due | 5 | Due
 @date PromisedDate | Deadline | 2 | You promised to pay by
 @blur AmountDue AmountPaid ConfirmationNumber
+@basic Name DueDate AmountDue Status PayeeOrganizationID AccountID
+@list AmountDue Status PaidDate PaymentMethod
+@group When you paid: PaidDate AmountPaid TransactionID ConfirmationNumber PaymentMethod ScheduledDate PaidByPersonID
+@group If it's late: PromisedDate LateFeeCharged MinimumDue
+@group What it's for: RecurringTransactionID CategoryID PayeePersonID EstablishmentID IsEstimate
+@label PayeeOrganizationID | Company
+@label PayeePersonID | Person
+@label EstablishmentID | Place
+@label RecurringTransactionID | Part of this schedule
+@label PaidByPersonID | Someone else is paying
+@done Status = Paid, Skipped, Canceled
+@done Status = Extended for DueDate
+@done PaidDate
 RecurringTransactionID -> RecurringTransactions | Empty for a one-time bill.
-Name TEXT!
+Name TEXT! | e.g. Water bill, New tires.
 DueDate DATE!
 AmountDue DECIMAL(14,2) | Signed: money in is positive. Empty until the bill comes.
-IsEstimate BOOLEAN! =false
-Status TEXT! =Upcoming [Upcoming, Scheduled, Paid, Partly paid, Late, Extended, Skipped, Canceled]
+IsEstimate BOOLEAN! =false | The bill hasn't come yet; this is a guess from past ones.
+Status TEXT! =Upcoming [Upcoming, Scheduled, Paid, Partly paid, Late, Extended, Skipped, Canceled] | Scheduled: the bank will send it. Extended: they agreed to a later date.
 PayeeOrganizationID -> Organizations | Who a one-time bill is from.
 PayeePersonID -> People
 EstablishmentID -> Establishments | The place itself: a garage, clinic or dentist.
@@ -478,10 +723,10 @@ CategoryID -> Categories
 EntityType TEXT | A one-time bill's record, e.g. a medical bill or a tax installment. Home shows the two as one date.
 EntityKey TEXT
 ScheduledDate DATE | When you told the bank to send it.
-PaidDate DATE
+PaidDate DATE | The day it was paid in full. A part payment only changes the amount paid so far.
 AmountPaid DECIMAL(14,2) | So far, signed like the amount due.
 TransactionID -> Transactions | The payment. When a bill took several, each payment names the bill instead.
-ConfirmationNumber TEXT
+ConfirmationNumber TEXT | The number they gave you. Worth a photo too.
 MinimumDue DECIMAL(12,2) | Cards: the least you can pay, as a plain positive amount.
 LateFeeCharged DECIMAL(8,2) | What they really charged.
 PromisedDate DATE | The new date you agreed on when money was short.
@@ -492,8 +737,6 @@ unique? RecurringTransactionID, DueDate
 index Status, DueDate
 
 use ServiceSubscriptions | Every subscription and plan you pay for, or get free for now: price, trial end, last used and how to cancel. The one list for the whole app.
-@done Status = Canceled
-@done CanceledDate
 @home D02
 @blur AccountLastFour CancelConfirmation
 @also L02 L03 C04 C05 C10 C01 C03 C06 F03 H01 G01 K01
@@ -507,9 +750,37 @@ use ServiceSubscriptions | Every subscription and plan you pay for, or get free 
 @date AccessEndsDate | Ends | 3 | Access ends
 @date PausedUntilDate | Starts | 5 | Starts charging again
 @money Cost | Price | RenewalDate
+@basic Name SubscriptionType Cost BillingFrequency RenewalDate Status TrialEndDate PaymentCardID
+@list Cost BillingFrequency RenewalDate Status WorthIt
+@group Price: PriceAfterTrial ChargesAfterTrial PromoEndDate PriceAfterPromo SetupFee EquipmentFee CurrencyCode IsAutoRenew BundleSubscriptionID
+@group Who pays and who uses it: OrganizationID BilledByOrganizationID PaymentMethodText AccountID PersonID MaxUsers AccountLastFour ManageURL ProviderPhone OnlineAccountID
+@group Do you still use it: LastUsedDate UsageLevel WorthIt PauseOption PausedUntilDate
+@group Canceling: CancelByDate NoticeDays CancelMethod CancelURL CancelSteps CancelTested EarlyEndFee ContractEndDate StoredDataNotes CanceledDate CancelConfirmation CancelReason AccessEndsDate EndDate
+@group Internet and phone: SpeedPaidMbps SpeedMeasuredMbps UploadPaidMbps DataCapGB HomeID
+@group Linked to: ITServiceID SoftwareProductID ContractID EstablishmentID
+@label OrganizationID | Company
+@label PlanName | Plan
+@label MaxUsers | People or screens allowed
+@label BundleSubscriptionID | Included with
+@label SpeedPaidMbps | Download speed you pay for (Mbps)
+@label SpeedMeasuredMbps | Download speed you get (Mbps)
+@label UploadPaidMbps | Upload speed you pay for (Mbps)
+@label DataCapGB | Data limit (GB)
+@label PaymentMethodText | Billed through
+@label CancelTested | How hard it was
+@label StoredDataNotes | Save before you leave
+@label WorthIt | Your decision
+@label EarlyEndFee | Fee for leaving early
+@label PersonID | Whose it is
+@label ITServiceID | Catalog entry
+@label EndDate | Fully over
+@done Status = Canceled for TrialEndDate, RenewalDate, CancelByDate, PromoEndDate, ContractEndDate, PausedUntilDate
+@done CanceledDate for TrialEndDate, RenewalDate, CancelByDate, PromoEndDate, ContractEndDate, PausedUntilDate
+@done Status = Canceling for TrialEndDate, RenewalDate, CancelByDate
+@done EndDate
 ~CurrencyCode TEXT | Three letters, e.g. USD.
 ~ITServiceID -> ITServices | The catalog entry, for software, internet and hosting.
-~Status TEXT! =Active [Considering, Trial, Active, Paused, Canceling, Canceled]
+~Status TEXT! =Active [Considering, Trial, Active, Paused, Canceling, Canceled] | Canceling: you've asked, and it still runs until the paid time is up.
 ~BillingFrequency TEXT [Weekly, Monthly, Every two months, Quarterly, Twice a year, Yearly, Every two years, One-time, Free]
 ~Cost DECIMAL(10,2) | What each bill is, with tax if you know it.
 ~EndDate DATE | When it was fully over.
@@ -525,24 +796,24 @@ use ServiceSubscriptions | Every subscription and plan you pay for, or get free 
 +HomeID -> Homes | For service at one address.
 +MaxUsers INTEGER
 +TrialEndDate DATE | When it starts charging.
-+PriceAfterTrial DECIMAL(10,2)
++PriceAfterTrial DECIMAL(10,2) | What it charges when the trial is over.
 +PromoEndDate DATE
-+PriceAfterPromo DECIMAL(10,2)
++PriceAfterPromo DECIMAL(10,2) | The regular price once the deal ends.
 +SetupFee DECIMAL(8,2)
-+EarlyEndFee DECIMAL(8,2)
++EarlyEndFee DECIMAL(8,2) | What it costs to leave before the contract is up.
 +NoticeDays INTEGER | Days of notice they need before renewal.
 +CancelByDate DATE | Renewal date less the notice days.
-+CancelMethod TEXT [Online, In the app, Through the app store, Phone, Chat, Email, Letter, In person, Other, Not sure]
++CancelMethod TEXT [Online, In the app, Through the app store, Phone, Chat, Email, Letter, In person, Other, Not sure] | How they let you leave.
 +CancelSteps TEXT | What worked, step by step.
 +CancelTested TEXT [Easy, Took a call, Hard, Not tried]
-+CanceledDate DATE
-+CancelConfirmation TEXT
++CanceledDate DATE | The day you canceled.
++CancelConfirmation TEXT | The number or words that prove it. Keep a screenshot too.
 +CancelReason TEXT [Too expensive, Not using it, Found better, Only wanted the trial, Moving, Finished what I wanted, Other]
-+AccessEndsDate DATE
-+PauseOption TEXT [Yes, No, Not sure]
++AccessEndsDate DATE | You've paid until this day, so use it until then.
++PauseOption TEXT [Yes, No, Not sure] | Some let you stop for a month or more without canceling.
 +PausedUntilDate DATE
 +LastUsedDate DATE | From your watch, listen or play log when it can tell; otherwise when you say so.
-+UsageLevel TEXT [Daily, Weekly, Monthly, Hardly ever, Never]
++UsageLevel TEXT [Daily, Weekly, Monthly, Hardly ever, Never] | Be honest. Nobody else sees it.
 +WorthIt TEXT [Keep, Review, Cancel next]
 +StoredDataNotes TEXT | What to download before you leave.
 +ContractID -> Contracts
@@ -551,6 +822,11 @@ use ServiceSubscriptions | Every subscription and plan you pay for, or get free 
 +index Status, SubscriptionType
 +check BundleSubscriptionID IS NULL OR BundleSubscriptionID <> ID
 ~AccountLastFour TEXT | Last four only. Never the full number.
+~RenewalDate DATE | The next time it charges.
+~PlanName TEXT | e.g. Family, two screens.
+~IsAutoRenew BOOLEAN! =true | Charges again by itself.
+~ContractEndDate DATE | Before this day leaving may cost extra.
+~DataCapGB INTEGER | Data you can use in a month before it slows or costs more.
 
 table PriceChanges | Each time a bill or subscription changed price: before, after, why, and what you did.
 @home D02
@@ -559,16 +835,25 @@ table PriceChanges | Each time a bill or subscription changed price: before, aft
 @subtitle ServiceSubscriptionID, Answer
 @date EffectiveDate | Starts | 14 | New price starts
 @money YearlyDifference | Price | EffectiveDate
+@basic RecurringTransactionID ServiceSubscriptionID OldAmount NewAmount Frequency EffectiveDate Reason
+@list OldAmount NewAmount YearlyDifference Answer
+@label RecurringTransactionID | Bill
+@label ServiceSubscriptionID | Subscription
+@label InteractionID | Call
+@label FoundBy | Who noticed
+@label Answer | What you did
+@label PromiseEndsDate | Deal ends
+@done Answer = Keep it, Negotiate, Downgrade, Cancel for EffectiveDate
 RecurringTransactionID -> RecurringTransactions
 ServiceSubscriptionID -> ServiceSubscriptions
 OldAmount DECIMAL(12,2) | As a plain positive amount.
-NewAmount DECIMAL(12,2)!
+NewAmount DECIMAL(12,2)! | As a plain positive amount.
 Frequency TEXT! =Monthly [Weekly, Every two weeks, Twice a month, Every four weeks, Monthly, Every two months, Quarterly, Twice a year, Yearly, Every two years]
 YearlyDifference DECIMAL(12,2) | Kept for speed: the change times payments a year.
-EffectiveDate DATE! =today
+EffectiveDate DATE! =today | The first bill at the new price.
 Reason TEXT! =Price increase [Price increase, Trial ended, Promo ended, You negotiated, Plan change, Tax or fee, Used more, Other]
-FoundBy TEXT! =Seymour [Seymour, You, Their notice]
-Answer TEXT [Keep it, Negotiate, Downgrade, Cancel, Not looked at]
+FoundBy TEXT! =Seymour [Seymour, You, Their notice] | Seymour spots it when a payment is higher than the last one.
+Answer TEXT [Keep it, Negotiate, Downgrade, Cancel, Not looked at] | Pick one and the reminder stops.
 InteractionID -> Interactions | The call where you got it lowered.
 PromiseEndsDate DATE | When the negotiated price runs out.
 Notes TEXT
@@ -580,53 +865,86 @@ use Budgets | A spending plan, in the style that suits you. Changing style start
 @title Name
 @subtitle BudgetStyle, PeriodType
 @date EndDate | Ends | 7 | Plan ends
+@basic Name BudgetStyle PeriodType StartDate BelongsTo
+@list BudgetStyle PeriodType StartDate IsActive
+@group Income: IncomeMethod BaseMonthlyIncome
+@group How it divides: NeedsPercent WantsPercent SavingsPercent LeftoverRule StartDay
+@group Sharing: PeopleGroupID HomeID
+@group Where it came from: CopiedFromBudgetID BasedOnFromDate BasedOnUntilDate
+@label BudgetStyle | Style
+@label PeriodType | Covers a
+@label BelongsTo | Whose plan
+@label PeopleGroupID | Who shares it
+@label BaseMonthlyIncome | Monthly income it's built on
+@label LeftoverRule | What happens to leftovers
+@label StartDay | Month starts on day
 ~CurrencyCode TEXT! =USD | Three letters, e.g. USD.
 ~StartDate DATE! =today
 ~PeriodType TEXT! =Monthly [Weekly, Monthly, Quarterly, Yearly, Custom]
-+BudgetStyle TEXT! =Just track [Every dollar a job, 50/30/20, Envelopes, Pay yourself first, Just track]
++BudgetStyle TEXT! =Just track [Every dollar a job, 50/30/20, Envelopes, Pay yourself first, Just track] | Just track asks nothing of you. You can switch any time; past months stay as they were.
 +BelongsTo TEXT! =Mine [Mine, Ours, Theirs]
 +PeopleGroupID -> PeopleGroups | How a shared plan divides the bills.
 +HomeID -> Homes
 +IncomeMethod TEXT! =Expected pay [Expected pay, Lowest month, Average month, Last month's income]
 +BaseMonthlyIncome DECIMAL(12,2) | What the plan assumes. For uneven income, your lowest month.
 +NeedsPercent DECIMAL(5,2) | For 50/30/20, your own split.
-+WantsPercent DECIMAL(5,2)
-+SavingsPercent DECIMAL(5,2)
++WantsPercent DECIMAL(5,2) | Of take-home pay.
++SavingsPercent DECIMAL(5,2) | Of take-home pay, with extra debt payments.
 +StartDay INTEGER | The day of the month a period starts, e.g. your payday.
 +CopiedFromBudgetID -> Budgets
 +BasedOnFromDate DATE | The spending it was proposed from.
-+BasedOnUntilDate DATE
-+LeftoverRule TEXT [Roll over, Move to savings, Start fresh]
++BasedOnUntilDate DATE | The last day of that spending.
++LeftoverRule TEXT [Roll over, Move to savings, Start fresh] | At the end of each period.
 @money BaseMonthlyIncome | Planned
 use BudgetLines | One category, envelope or job for your dollars, with its amount each period.
 @home D02
 @part Budgets
 @title Name
 @money PlannedAmount | Planned
+@basic BudgetID Name CategoryID PlannedAmount LineType BudgetGroup RollsOver
+@list PlannedAmount BudgetGroup LineType RollsOver
+@group How it fills: FillStyle SavingsGoalID SuggestedAmount ExtraOrder ExtraPercent
+@group How it's spent: AccountID IsCashEnvelope AlertPercent
+@group Who sees it: ForPersonID IsPrivate
+@label RollsOver | Keep what's left
+@label BudgetGroup | Group
+@label LineType | Kind of line
+@label AlertPercent | Tell me at percent used
+@label ExtraOrder | Order for extra money
+@label ExtraPercent | Share of extra money
+@label ParentLineID | Part of
+@label IsCashEnvelope | Cash envelope
 ~AccountID -> Accounts | The cash envelope or account this line spends from, if only one.
 ~PlannedAmount DECIMAL(12,2)! | A plain positive amount each period. The line type says whether it's coming in or going out.
 ~BudgetGroup TEXT [Income, Needs, Wants, Savings and debt]
 -unique? BudgetID, CategoryID
 +unique BudgetID, CategoryID where ForPersonID IS NULL
-+ParentLineID -> BudgetLines
-+LineType TEXT! =Spending [Income, Spending, Savings, Debt payment, Set-aside]
++ParentLineID -> BudgetLines | Put a small line under a bigger one, e.g. Coffee under Eating out.
++LineType TEXT! =Spending [Income, Spending, Savings, Debt payment, Set-aside] | Set-aside: money for a bill that comes a few times a year.
 +IsCashEnvelope BOOLEAN! =false
-+SavingsGoalID -> SavingsGoals
++SavingsGoalID -> SavingsGoals | Money here goes into this pot.
 +ForPersonID -> People | A partner's or child's own line.
 +IsPrivate BOOLEAN! =false | A partner sees the total, not what it was.
 +SuggestedAmount DECIMAL(12,2) | The average Seymour found when it made the plan.
 +ExtraOrder INTEGER | When more comes in than planned, who gets it first.
-+ExtraPercent DECIMAL(5,2)
++ExtraPercent DECIMAL(5,2) | Of whatever comes in above the plan.
 +Notes TEXT
++FillStyle TEXT! =Add the full amount [Add the full amount, Fill up to the amount] | Fill up to: leftovers count, so a line with $30 left of $100 only needs $70 next month.
+~Name TEXT! | e.g. Groceries.
 table BudgetPeriods | One line's amount in one period. Written when it differs from the usual plan and when a period closes, so past months never change.
 @home D02
 @part BudgetLines
 @title BudgetLineID, PeriodStartDate
+@basic BudgetLineID PeriodStartDate PlannedAmount CarriedIn Notes
+@list PlannedAmount CarriedIn IsClosed
+@label BudgetLineID | Budget line
+@label CarriedIn | Left from before
+@label IsClosed | Finished
 BudgetLineID -> BudgetLines!
 PeriodStartDate DATE!
-PlannedAmount DECIMAL(12,2)!
+PlannedAmount DECIMAL(12,2)! | For this period only.
 CarriedIn DECIMAL(12,2)! =0 | Left over, or overspent, from the period before.
-IsClosed BOOLEAN! =false
+IsClosed BOOLEAN! =false | The period is over, so its numbers no longer move.
 Notes TEXT | Why this month was different.
 unique BudgetLineID, PeriodStartDate
 table BudgetMoves | Money given to a line or moved between lines, so you can see where it went.
@@ -634,24 +952,41 @@ table BudgetMoves | Money given to a line or moved between lines, so you can see
 @title Reason, MovedDate
 @date MovedDate | Happened
 @blur Amount
+@basic Amount FromBudgetLineID ToBudgetLineID PeriodStartDate Reason
+@list Amount FromBudgetLineID ToBudgetLineID
+@label FromBudgetLineID | From
+@label ToBudgetLineID | To
+@label PeriodStartDate | For the period starting
 PeriodStartDate DATE!
 FromBudgetLineID -> BudgetLines | Empty = money waiting for a job.
-ToBudgetLineID -> BudgetLines
+ToBudgetLineID -> BudgetLines | Empty = back to money waiting for a job.
 Amount DECIMAL(12,2)!
 MovedDate DATE! =today
-Reason TEXT
+Reason TEXT | e.g. The car needed it more.
 TransactionID -> Transactions | The paycheck it came from, or the cash withdrawal that filled an envelope.
 check FromBudgetLineID IS NOT NULL OR ToBudgetLineID IS NOT NULL
 check Amount > 0
 
 use SavingsGoals | A pot of money with a name: emergency fund, a car, holidays, a child's college. Several can share one account.
-@done Status = Canceled
 @home D01
 @also D02 D07 G02 I01 K03
 @title Name
 @subtitle Status, TargetAmount
 @date TargetDate | Due | 14 | Savings goal date
 @money TargetAmount | Planned | TargetDate
+@basic Name TargetAmount TargetDate AccountID StartingAmount SetAsideAmount SetAsideEvery
+@list TargetAmount TargetDate Status SetAsideAmount
+@group What it's for: GoalType GoalID ForPersonID RecurringTransactionID TargetMonths
+@group Match: MatchPercent MatchLimitPerMonth MatchPersonID
+@group Progress: Status ReachedDate CurrencyCode SortOrder
+@label TargetMonths | Months of expenses to cover
+@label MatchPersonID | Who matches it
+@label RecurringTransactionID | Bill it's saving for
+@label ForPersonID | Whose pot
+@label SetAsideAmount | Put in
+@label SetAsideEvery | Every
+@label GoalID | Part of this goal
+@done Status = Reached, Canceled for TargetDate
 ~CurrencyCode TEXT! =USD | Three letters, e.g. USD.
 ~TargetAmount DECIMAL(12,2) | Empty = saving with no set target, or a target worked out from months of expenses.
 ~Status TEXT! =Active [Active, Reached, Paused, Canceled]
@@ -663,24 +998,30 @@ use SavingsGoals | A pot of money with a name: emergency fund, a car, holidays, 
 +SetAsideEvery TEXT [Payday, Week, Month]
 +RecurringTransactionID -> RecurringTransactions | The bill it's saving for.
 +MatchPercent DECIMAL(6,2) | A parent's or program's match, e.g. 50.
-+MatchLimitPerMonth DECIMAL(10,2)
++MatchLimitPerMonth DECIMAL(10,2) | The most the match adds in a month.
 +MatchPersonID -> People
 +EntityType TEXT | What it's for: a trip, a home project, a vehicle.
 +EntityKey TEXT
 +SortOrder INTEGER
-+ReachedDate DATE
++ReachedDate DATE | The day you made it.
 @date ReachedDate | Happened
+~AccountID -> Accounts | Where the money sits. Several pots can share one account.
+~StartingAmount DECIMAL(12,2)! =0 | What was already in it when you made the pot.
 table SavingsGoalEntries | Money put into or taken from a pot.
 @home D01
 @part SavingsGoals
 @title EntryType, EntryDate
 @date EntryDate | Happened
-@money Amount | Saved | EntryDate
+@money Amount | Price | EntryDate
+@basic SavingsGoalID Amount EntryDate EntryType Notes
+@list Amount SavingsGoalID FromPersonID
+@label SavingsGoalID | Savings goal
+@label FromPersonID | From
 SavingsGoalID -> SavingsGoals!
 EntryDate DATE! =today
 Amount DECIMAL(12,2)! | Negative when you take some out.
-EntryType TEXT! =You [You, Match, Interest, Gift, Round-up, Challenge, Moved from another pot, Used, Other]
-TransactionID -> Transactions
+EntryType TEXT! =You [You, Match, Interest, Gift, Round-up, Challenge, Moved from another pot, Used, Other] | Used: you spent it on what it was for.
+TransactionID -> Transactions | The transfer behind it. It isn't spending.
 FromPersonID -> People
 Notes TEXT
 check Amount <> 0
@@ -692,12 +1033,17 @@ table Settlements | One person paying another back. It evens the score and is ne
 @subtitle Method
 @date SettledDate | Happened
 @blur Amount
+@basic FromPersonID ToPersonID Amount SettledDate Method
+@list Amount Method PeopleGroupID
+@label FromPersonID | Who paid
+@label ToPersonID | Who was paid
+@label PeopleGroupID | Group
 PeopleGroupID -> PeopleGroups
 FromPersonID -> People!
 ToPersonID -> People!
 Amount DECIMAL(12,2)!
 SettledDate DATE! =today
-Method TEXT [Cash, Payment app, Bank transfer, Check, Traded favors, Forgiven, Other]
+Method TEXT [Cash, Payment app, Bank transfer, Check, Traded favors, Forgiven, Other] | Forgiven or a favor counts too: the score is even.
 TransactionID -> Transactions
 Notes TEXT
 check Amount > 0
@@ -709,6 +1055,25 @@ table MoneyScenarios | A "what if" with its assumptions kept beside it: new rent
 @also D03 D07 G04 A01
 @title Name
 @subtitle PersonID, StartDate
+@basic Name ScenarioType StartDate MonthsAhead MonthlyIncome MonthlySpending
+@list ScenarioType StartDate MyDecision IsFavorite
+@group Your numbers: MonthlySaving StartingBalance HourlyPay ExtraHoursPerWeek HouseholdSize
+@group Retirement: StopWorkAge PlanToAge WithdrawalPercent ClaimAge PartnerClaimAge PersonID PartnerPersonID
+@group How money grows: ReturnLowPercent ReturnMiddlePercent ReturnHighPercent InflationPercent
+@group What it's about: HabitID JobOfferID PersonOrganizationID MyDecision IsFavorite
+@label MonthsAhead | Look ahead (months)
+@label ReturnLowPercent | Growth if things go badly
+@label ReturnMiddlePercent | Growth in ordinary times
+@label ReturnHighPercent | Growth if things go well
+@label InflationPercent | Prices rise by
+@label WithdrawalPercent | Take out each year
+@label ClaimAge | Social Security starts at age
+@label PartnerClaimAge | Partner's Social Security starts at age
+@label StopWorkAge | Stop work at age
+@label PlanToAge | Money must last to age
+@label PersonID | Who it's about
+@label PartnerPersonID | Partner
+@label PersonOrganizationID | Job
 Name TEXT!
 ScenarioType TEXT! =What if [What if, Earning more, On track for retirement, Income in retirement, Financial independence, Social Security timing, Cost of a habit]
 StartDate DATE! =today
@@ -716,15 +1081,15 @@ MonthsAhead INTEGER | How far it looks, e.g. 12.
 PersonID -> People | Whose age it uses; empty means you.
 PartnerPersonID -> People
 MonthlyIncome DECIMAL(12,2) | Filled from your records; change it to try something.
-MonthlySpending DECIMAL(12,2)
-MonthlySaving DECIMAL(12,2)
-StartingBalance DECIMAL(14,2)
+MonthlySpending DECIMAL(12,2) | Filled from your last few months; change it to try something.
+MonthlySaving DECIMAL(12,2) | What you put away each month.
+StartingBalance DECIMAL(14,2) | What you have today, from your accounts.
 StopWorkAge INTEGER
 PlanToAge INTEGER | How long the money must last.
 ReturnLowPercent DECIMAL(5,2) | Yearly growth if things go badly.
 ReturnMiddlePercent DECIMAL(5,2)
 ReturnHighPercent DECIMAL(5,2)
-InflationPercent DECIMAL(5,2)
+InflationPercent DECIMAL(5,2) | How much more things cost each year, so results read in today's dollars.
 WithdrawalPercent DECIMAL(5,2) | The share you take out in the first year. Seymour also shows a point above and below.
 ClaimAge INTEGER | Social Security start age.
 PartnerClaimAge INTEGER
@@ -734,7 +1099,7 @@ EntityKey TEXT
 IsFavorite BOOLEAN! =false
 Notes TEXT
 HabitID -> Habits | The habit it prices, to cut back or keep on purpose.
-ExtraHoursPerWeek DECIMAL(5,2)
+ExtraHoursPerWeek DECIMAL(5,2) | Hours you'd add, or give back as a minus number.
 HouseholdSize INTEGER | How many people live and eat together.
 JobOfferID -> JobOffers
 PersonOrganizationID -> PersonOrganizations
@@ -744,13 +1109,19 @@ table MoneyScenarioChanges | One thing that changes in a "what if".
 @home D02
 @part MoneyScenarios
 @title Label
+@basic MoneyScenarioID Label Amount Frequency StartDate
+@list Amount Frequency StartDate EndDate
+@label Label | What changes
+@label MoneyScenarioID | What if
+@label TimesPerPeriod | How many times
+@label ReplacesRecurringTransactionID | Takes the place of
 MoneyScenarioID -> MoneyScenarios!
 Label TEXT! | e.g. New rent.
 Amount DECIMAL(12,2)! | The difference: money in is positive.
 Frequency TEXT! =Monthly [Once, Daily, Weekly, Every two weeks, Monthly, Yearly]
 TimesPerPeriod DECIMAL(5,1)! =1 | e.g. 5 coffees a week.
-StartDate DATE
-EndDate DATE
+StartDate DATE | Empty = from the first month.
+EndDate DATE | Empty = it goes on.
 CategoryID -> Categories
 ReplacesRecurringTransactionID -> RecurringTransactions | The bill it takes the place of.
 SortOrder INTEGER
@@ -758,17 +1129,23 @@ table MoneyScenarioAccounts | How a scenario treats each account: the order you 
 @home D07
 @part MoneyScenarios
 @title AccountID
+@basic MoneyScenarioID AccountID MonthlyAdd ReturnPercent DrawOrder
+@list MonthlyAdd ReturnPercent DrawOrder IsIncluded
+@label MoneyScenarioID | What if
+@label DrawOrder | Order you spend it in
+@label MonthlyAdd | Add each month
+@label ReturnPercent | Growth a year (percent)
 MoneyScenarioID -> MoneyScenarios!
 AccountID -> Accounts!
-DrawOrder INTEGER
+DrawOrder INTEGER | 1 is spent first.
 MonthlyAdd DECIMAL(12,2)
-ReturnPercent DECIMAL(5,2)
+ReturnPercent DECIMAL(5,2) | Empty = use the scenario's growth.
 IsIncluded BOOLEAN! =true
 unique MoneyScenarioID, AccountID
 
 # ============================================================ CREDIT AND DEBT
 use LoanDetails | What a debt costs and how it is paid, for a card, loan or mortgage, and for money you lent or borrowed between friends.
-@done PaidOffDate
+@blur Notes
 @home D03
 @also D01 G01 G06 B01 F05 K07
 @title AccountID, LoanType
@@ -776,14 +1153,39 @@ use LoanDetails | What a debt costs and how it is paid, for a card, loan or mort
 @date PayoffDate | Ends | 30 | Paid off by
 @date ProofDueDate | Deadline | 0 | Payoff proof should have arrived
 @date RateResetDate | Starts | 60 | Rate changes
+@date MortgageInsuranceEndsDate | FollowUp | 30 | Ask to drop mortgage insurance
+@date PayoffQuoteUntilDate | Expires | 3 | Payoff quote ends
+@money BalanceOwedToYou | OwedToYou | StatementDate
 @money StatementBalance | Owed | StatementDate
+@basic AccountID LoanType StatementBalance StatementDate PaymentAmount PaymentDueDay OtherPersonID
+@list StatementBalance PaymentAmount PayoffDate ServicerOrganizationID
+@group The loan: OriginalAmount StartDate TermMonths InterestType RateResetDate PayoffDate IsSecured BalanceOwedToYou FriendlyTerms
+@group Payments: MinimumPayment PaymentFrequency LastPaymentDate ExtraGoesTo HasPrepaymentPenalty IsDeferred DeferredUntilDate
+@group Mortgage: EscrowMonthly MortgageInsuranceMonthly MortgageInsuranceEndsDate
+@group Who you pay: ServicerOrganizationID PreviousServicerOrganizationID ServicerSinceDate
+@group Paying it off: PayoffQuoteAmount PayoffQuoteUntilDate PaidOffDate EndedHow ProofDueDate PayoffLetterDate LienReleaseDate
+@label StatementBalance | What you owe
+@label BalanceOwedToYou | What they owe you
+@label OtherPersonID | Friend or relative
+@label ServicerOrganizationID | Company you pay
+@label PreviousServicerOrganizationID | Company you paid before
+@label ServicerSinceDate | Pay them since
+@label HasPrepaymentPenalty | Charges for paying early
+@label IsSecured | Backed by something
+@label IsDeferred | On hold
+@label EscrowMonthly | Taxes and insurance, monthly
+@label MortgageInsuranceMonthly | Mortgage insurance, monthly
+@label MortgageInsuranceEndsDate | Mortgage insurance can end
+@label TermMonths | Length in months
+@done PaidOffDate for PayoffDate, RateResetDate, DeferredUntilDate, MortgageInsuranceEndsDate, PayoffQuoteUntilDate
+@done PayoffLetterDate for ProofDueDate
 -CollectionStatus, ValidationSentDate, ProofURL
-~StatementBalance DECIMAL(14,2) | What you owe, as they stated it: a plain positive amount.
+~StatementBalance DECIMAL(14,2) | What you owe, as they stated it: a plain positive amount, zero once it's paid off. Leave empty when you lent the money.
 ~LoanType TEXT! [Mortgage, Auto, Student, Personal, Medical, Credit card, Buy now pay later, Home equity, Family or friend, Tax debt, Other]
 ~PayoffDate DATE | Planned finish. The real one is Paid off date.
 +OtherPersonID -> People | The friend or relative on the other side.
-+InterestType TEXT [Fixed, Variable, No interest]
-+RateResetDate DATE
++InterestType TEXT [Fixed, Variable, No interest] | Variable can go up with the market.
++RateResetDate DATE | When a variable or starter rate next changes.
 +PaymentAmount DECIMAL(12,2) | The regular payment.
 +PaymentFrequency TEXT [Weekly, Every two weeks, Twice a month, Monthly, When they can]
 +EscrowMonthly DECIMAL(10,2) | Taxes and insurance inside a mortgage payment.
@@ -792,11 +1194,11 @@ use LoanDetails | What a debt costs and how it is paid, for a card, loan or mort
 +ExtraGoesTo TEXT [Principal, Next payment, Not sure] | Ask the lender; it changes how much extra payments help.
 +IsSecured BOOLEAN | Something can be taken if it isn't paid.
 +IsDeferred BOOLEAN! =false | Payments are on hold.
-+DeferredUntilDate DATE
++DeferredUntilDate DATE | Interest may still be building.
 @date DeferredUntilDate | Starts | 30 | Payments start again
 +PreviousServicerOrganizationID -> Organizations | Who you paid before the loan was moved.
 +ServicerSinceDate DATE | When payments started going to the new company. Check that the first ones were counted.
-+EndedHow TEXT [Paid off, Refinanced, Forgiven, Settled for less, Canceled, Other]
++EndedHow TEXT [Paid off, Refinanced, Forgiven, Settled for less, Canceled, Other] | Forgiven debt can count as income at tax time.
 +PaidOffDate DATE
 @date PaidOffDate | Happened
 +PayoffLetterDate DATE | When the paid-in-full letter came.
@@ -804,26 +1206,51 @@ use LoanDetails | What a debt costs and how it is paid, for a card, loan or mort
 +ProofDueDate DATE | When to chase the letter if it hasn't come.
 +FriendlyTerms TEXT | What you agreed, in words both of you can keep.
 +Notes TEXT
++BalanceOwedToYou DECIMAL(12,2) | Only when you lent the money: what they still owe you.
++MortgageInsuranceEndsDate DATE | When you can ask to drop PMI, usually at 80 percent of the original value.
++PayoffQuoteAmount DECIMAL(14,2) | What it takes to pay it off today, with interest to that day. Ask for it in writing.
++PayoffQuoteUntilDate DATE | The quote is only good through this day.
++check StatementBalance IS NULL OR BalanceOwedToYou IS NULL
+~OriginalAmount DECIMAL(14,2) | What was borrowed at the start.
+~StatementDate DATE | The day that balance was true.
+~MinimumPayment DECIMAL(12,2) | The least you can pay this month.
 table LoanPayments | How one payment was divided: principal, interest, escrow and any extra. Interest saved is worked out from the extra.
 @home D03
 @also G01 G06 D09
 @part LoanDetails
 @title PaymentDate
 @date PaymentDate | Happened
+@money InterestReceived | Earned | PaymentDate
+@money MortgageInsuranceAmount | Spent | PaymentDate
+@money FeeAmount | Spent | PaymentDate
+@money InterestAmount | Spent | PaymentDate
 @blur Amount
+@basic LoanDetailID PaymentDate Amount PrincipalAmount InterestAmount ExtraPrincipal
+@list Amount PrincipalAmount InterestAmount BalanceAfter
+@label LoanDetailID | Loan
+@label PrincipalAmount | Went to the balance
+@label InterestAmount | Went to interest
+@label EscrowAmount | Went to taxes and insurance
+@label FeeAmount | Went to fees
+@label ExtraPrincipal | Extra you paid
+@label BalanceAfter | Left to pay
+@label PaidByPersonID | Who paid
+@label CountsTowardForgiveness | Counts toward forgiveness
 LoanDetailID -> LoanDetails!
 PaymentDate DATE! =today
-Amount DECIMAL(12,2)!
-PrincipalAmount DECIMAL(12,2)
-InterestAmount DECIMAL(12,2)
-EscrowAmount DECIMAL(12,2)
+Amount DECIMAL(12,2)! | The whole payment. Only interest, fees and mortgage insurance count as a cost; the rest is money moved.
+PrincipalAmount DECIMAL(12,2) | This part lowers what you owe.
+InterestAmount DECIMAL(12,2) | What the lender charged you.
+EscrowAmount DECIMAL(12,2) | Held by the lender for property tax and home insurance. It counts as spent when they pay those bills.
 FeeAmount DECIMAL(10,2)
 ExtraPrincipal DECIMAL(12,2)! =0 | Paid beyond what was due.
 BalanceAfter DECIMAL(14,2) | As they stated it.
-PaidByPersonID -> People
+PaidByPersonID -> People | Empty means you.
 TransactionID -> Transactions
-CountsTowardForgiveness BOOLEAN! =false
+CountsTowardForgiveness BOOLEAN! =false | Your own log, to catch one the servicer misses.
 index LoanDetailID, PaymentDate
+MortgageInsuranceAmount DECIMAL(10,2) | PMI, when the statement shows it apart from escrow.
+InterestReceived DECIMAL(10,2) | On money you lent: the interest they paid you.
 table StudentLoanDetails | The student part of a loan: program, plan, forgiveness progress and the yearly paperwork date.
 @home D03
 @also B01
@@ -831,19 +1258,28 @@ table StudentLoanDetails | The student part of a loan: program, plan, forgivenes
 @title LoanProgram
 @date RecertifyByDate | Deadline | 45 | Recertify income
 @date GraceEndDate | Ends | 60 | First payment nears
+@basic LoanDetailID LoanProgram RepaymentStatus RepaymentPlan RecertifyByDate ForgivenessProgram
+@list RepaymentStatus RepaymentPlan RecertifyByDate PaymentsCounted
+@group School: SchoolOrganizationID PersonEducationID StudentAidID StudentPersonID CosignerPersonID IsFederal
+@group Dates: GraceEndDate PauseEndsDate PlanChangeDate NextEmployerFormDate
+@group Forgiveness: PaymentsRequired PaymentsCounted CountCheckedDate EmployerPersonOrganizationID EmployerFormSentDate
+@label LoanDetailID | Loan
+@label EmployerPersonOrganizationID | Qualifying job
+@label SchoolOrganizationID | School
+@done RepaymentStatus = Paid off, Forgiven, Discharged
 LoanDetailID -> LoanDetails! unique
-IsFederal BOOLEAN! =true
+IsFederal BOOLEAN! =true | Private loans don't get federal plans or forgiveness.
 LoanProgram TEXT [Direct subsidized, Direct unsubsidized, PLUS for parents, PLUS for graduates, Consolidation, Perkins, Older federal loan (FFEL), Private]
 SchoolOrganizationID -> Organizations
 RepaymentPlan TEXT | As the servicer names it. Plans change by law, so the name is typed, and the guide shows today's.
-RecertifyByDate DATE
-GraceEndDate DATE
-ForgivenessProgram TEXT [None, Public service, Income-driven, Teacher, Disability, School closed or misled, State program, Employer program, Other]
+RecertifyByDate DATE | Send your income again by this day, or the payment can jump.
+GraceEndDate DATE | Payments start after this.
+ForgivenessProgram TEXT [None, Public service, Income-driven, Teacher, Disability, School closed or misled, State program, Employer program, Other] | Applying is always free at the official site.
 PaymentsRequired INTEGER | e.g. 120 for public service.
 PaymentsCounted INTEGER | As the servicer states it.
-CountCheckedDate DATE
+CountCheckedDate DATE | When you last compared their count with yours.
 EmployerPersonOrganizationID -> PersonOrganizations | The qualifying employer.
-EmployerFormSentDate DATE
+EmployerFormSentDate DATE | Send it every year and when you change jobs.
 Notes TEXT
 table PromoBalances | A zero-percent or deferred-interest balance and the day the deal ends. One card can have several.
 @done IsPaidOff
@@ -852,14 +1288,22 @@ table PromoBalances | A zero-percent or deferred-interest balance and the day th
 @title PromoType, AccountID
 @subtitle EndDate
 @date EndDate | Deadline | 45 | Pay it off before the promo ends
-@money RemainingAmount | Owed | EndDate
+@money RemainingAmount | Price | EndDate
+@basic AccountID PromoType StartingAmount RemainingAmount EndDate MonthlyPayment
+@list RemainingAmount EndDate MonthlyPayment IsPaidOff
+@label StartingAmount | Amount at the start
+@label RemainingAmount | Left to pay
+@label RateAfterPercent | Rate after it ends
+@label InterestIfLate | Interest you'd owe if late
+@label FeePercent | Transfer fee (percent)
+@label IsPaidOff | Paid off
 AccountID -> Accounts!
-PromoType TEXT! [0% on purchases, 0% balance transfer, Deferred interest, Low rate, Pay later plan]
+PromoType TEXT! [0% on purchases, 0% balance transfer, Deferred interest, Low rate, Pay later plan] | Deferred interest: miss the end date by a dollar and all the interest from day one is charged.
 StartingAmount DECIMAL(12,2)!
-RemainingAmount DECIMAL(12,2) | As the last statement shows it.
+RemainingAmount DECIMAL(12,2) | As the last statement shows it. It is part of the card's balance, so it isn't added again.
 StartDate DATE
-EndDate DATE!
-RateAfterPercent DECIMAL(6,3)
+EndDate DATE! | Aim to finish a full statement earlier.
+RateAfterPercent DECIMAL(6,3) | Yearly, percent.
 FeePercent DECIMAL(5,2) | Transfer fee.
 InterestIfLate DECIMAL(12,2) | Deferred interest already piling up, from the statement.
 MonthlyPayment DECIMAL(12,2) | What you decided to pay.
@@ -868,36 +1312,72 @@ OrderID -> Orders
 IsPaidOff BOOLEAN! =false
 Notes TEXT
 check EndDate >= StartDate
-table CreditCardDetails | The card's own terms: statement day, annual fee, rewards and any sign-up bonus.
-@done BonusReceivedDate for BonusByDate
+table CreditCardDetails | The card's own terms: statement day, annual fee and rewards.
 @home D03
 @also D08
 @part Accounts
 @title AccountID
 @date AnnualFeeDate | Renews | 30 | Annual fee
 @date RewardsExpireDate | Expires | 30 | Rewards expire
-@date BonusByDate | Deadline | 21 | Spend by, for the bonus
 @money AnnualFee | Price | AnnualFeeDate
+@basic AccountID Network StatementCloseDay AnnualFee AnnualFeeDate RewardsType
+@list AnnualFee AnnualFeeDate RewardsBalance KeepDecision
+@label StatementCloseDay | Statement closes on day
+@label TargetUsePercent | Keep use under (percent)
+@label CentsPerPoint | One point is worth (cents)
+@label ForeignFeePercent | Fee abroad (percent)
+@label DowngradeTo | Card to switch to
+@label KeepDecision | Keep it?
 AccountID -> Accounts! unique
 Network TEXT [Visa, Mastercard, American Express, Discover, Store only]
 StatementCloseDay INTEGER | Card use is usually reported around this day. 31 = the last day.
 AnnualFee DECIMAL(8,2)
-AnnualFeeDate DATE
+AnnualFeeDate DATE | The next time it's charged. You usually have about 30 days after it to cancel.
 TargetUsePercent DECIMAL(5,2)! =30 | Keep use under this share of the limit.
 ForeignFeePercent DECIMAL(5,2)
 RewardsType TEXT [Cash back, Points, Miles, None]
 RewardsBalance DECIMAL(14,2)
-RewardsBalanceDate DATE
+RewardsBalanceDate DATE | When you last looked.
 CentsPerPoint DECIMAL(6,3) | What a point is worth to you.
-RewardsExpireDate DATE
-BonusText TEXT
-BonusValue DECIMAL(10,2)
-BonusSpendNeeded DECIMAL(12,2)
-BonusByDate DATE
-BonusReceivedDate DATE | Stops the reminder.
+RewardsExpireDate DATE | Some points end after a year or two without use.
 DowngradeTo TEXT | The no-fee card you could switch to.
 KeepDecision TEXT [Keep, Ask for an offer, Downgrade, Close, Not decided]
 check StatementCloseDay IS NULL OR StatementCloseDay BETWEEN 1 AND 31
+table AccountBonuses | A bonus for opening a card or bank account: what you have to do, by when, and how long to stay so they don't take it back.
+@home D03
+@also D01 D02
+@title Name
+@subtitle AccountID, ByDate
+@basic AccountID Name Amount WhatItTakes SpendNeeded ByDate
+@list Amount ByDate ReceivedDate KeepOpenUntilDate
+@group The rules: DepositNeeded StartDate KeepOpenUntilDate IsTaxable
+@group What happened: ExpectedDate ReceivedDate GivenUpDate TransactionID
+@label Amount | Worth
+@label SpendNeeded | Spend at least
+@label DepositNeeded | Deposit at least
+@label IsTaxable | Counts as income
+@done ReceivedDate for ByDate, ExpectedDate
+@done GivenUpDate for ByDate, ExpectedDate
+@date ByDate | Deadline | 21 | Finish what the bonus needs
+@date ExpectedDate | Expected | 0 | Bonus should arrive
+@date ReceivedDate | Happened
+@date KeepOpenUntilDate | Starts | 7 | Safe to close or change this account
+@money Amount | Price | ReceivedDate
+AccountID -> Accounts!
+Name TEXT! | e.g. 20,000 points for new cards.
+Amount DECIMAL(10,2) | In dollars. For points, what they're worth to you.
+WhatItTakes TEXT | In their words, e.g. $1,000 of purchases in 90 days.
+SpendNeeded DECIMAL(12,2) | Seymour counts your purchases toward this. Fees and transfers don't count.
+DepositNeeded DECIMAL(12,2) | Banks often want direct deposits. Moving your own money may not count.
+StartDate DATE | The day the clock started, usually the day you were approved.
+ByDate DATE
+ExpectedDate DATE | When they said it would show up.
+ReceivedDate DATE
+KeepOpenUntilDate DATE | Close it sooner and many banks take the bonus back.
+GivenUpDate DATE | You decided it isn't worth it.
+IsTaxable BOOLEAN! =false | A bank bonus usually is. A card bonus you spent money for usually isn't.
+TransactionID -> Transactions
+Notes TEXT
 table CardPerks | What a card gives you: a rate on groceries, a warranty, a yearly credit. You enter them; no card ads.
 @done ActivatedDate for ActivateByDate
 @home D03
@@ -906,7 +1386,19 @@ table CardPerks | What a card gives you: a rate on groceries, a warranty, a year
 @subtitle ActivateByDate, OrganizationID
 @date EndDate | Expires | 14 | Perk ends
 @date ActivateByDate | Deadline | 5 | Turn it on
-@money YearlyValue | Planned
+@money YearlyValue | Price
+@basic AccountID Name PerkType EarnPercent CategoryID CreditAmount CreditEvery EndDate
+@list PerkType EarnPercent CreditAmount EndDate
+@group Rules and limits: OrganizationID CapAmount CapPeriod StartDate NeedsActivation ActivateByDate ActivatedDate
+@group What it's worth: YearlyValue WarrantyExtraMonths HowToClaim
+@label OrganizationID | Only at
+@label EarnPercent | You get back (percent)
+@label CapAmount | Up to this much spending
+@label CapPeriod | Each
+@label CreditAmount | Credit
+@label CreditEvery | Every
+@label WarrantyExtraMonths | Extra warranty (months)
+@label NeedsActivation | Must be turned on
 AccountID -> Accounts!
 Name TEXT! | e.g. 3% on groceries.
 PerkType TEXT! [Rewards rate, Statement credit, Longer warranty, Purchase protection, Return protection, Rental car coverage, Trip coverage, Phone coverage, Lounge access, Free bags, Discount, Other]
@@ -915,30 +1407,37 @@ OrganizationID -> Organizations | Only at this store.
 EarnPercent DECIMAL(6,3) | Cash back, or points per dollar times what a point is worth.
 CapAmount DECIMAL(12,2) | Spending that earns the higher rate.
 CapPeriod TEXT [Month, Quarter, Year]
-CreditAmount DECIMAL(10,2)
+CreditAmount DECIMAL(10,2) | Money back they give you, e.g. $10 a month at one store.
 CreditEvery TEXT [Month, Quarter, Six months, Year]
 WarrantyExtraMonths INTEGER
 YearlyValue DECIMAL(10,2) | What it's really worth to you.
 StartDate DATE | Rotating categories.
 EndDate DATE
-NeedsActivation BOOLEAN! =false
+NeedsActivation BOOLEAN! =false | You have to turn it on each time, or it doesn't count.
 ActivateByDate DATE
 ActivatedDate DATE
-HowToClaim TEXT
+HowToClaim TEXT | e.g. Pay the whole phone bill with this card; claim online within 60 days.
 Notes TEXT
 table BenefitUses | One time you used a perk or benefit: a card credit, a counseling session, a class paid for, a museum pass. What is left this year is worked out.
 @home D04
 @title CardPerkID, UsedDate
 @date UsedDate | Happened
 @money Value | Saved | UsedDate
+@basic CardPerkID MemberBenefitID WorkBenefitID UsedDate Value
+@list Value MemberBenefitID WorkBenefitID Status
+@label CardPerkID | Card perk
+@label MemberBenefitID | Member benefit
+@label WorkBenefitID | Benefit from work
+@label UnitsUsed | How many used
+@label PersonCourseID | Class it paid for
 CardPerkID -> CardPerks
 UsedDate DATE! =today
-Value DECIMAL(10,2)
+Value DECIMAL(10,2) | What it saved you.
 TransactionID -> Transactions
 Notes TEXT
 MemberBenefitID -> MemberBenefits
 WorkBenefitID -> WorkBenefits
-UnitsUsed DECIMAL(5,1)
+UnitsUsed DECIMAL(5,1) | e.g. 2 of 6 counseling visits.
 PersonCourseID -> PersonCourses
 Status TEXT [Claimed, Received, Denied]
 @also A01
@@ -950,24 +1449,53 @@ use PayoffPlans | How you'll pay off debts: smallest first, highest rate first, 
 @title Name
 @subtitle StartDate, Method
 @date StartDate | Starts
+@basic Name Method ExtraPerMonth StartDate RollsPayments
+@list Method ExtraPerMonth StartDate IsActive
+@label RollsPayments | Roll payments to the next debt
+@label Method | Which debt first
 ~CurrencyCode TEXT | Three letters, e.g. USD.
-~Method TEXT! =Smallest first [Smallest first, Highest rate first, Custom]
-+OneTimeExtra DECIMAL(12,2) | e.g. a tax refund.
-+OneTimeExtraDate DATE
+~Method TEXT! =Smallest first [Smallest first, Highest rate first, Custom] | Smallest first gives quick wins. Highest rate first costs the least.
 +RollsPayments BOOLEAN! =true | When one is paid, its payment goes to the next.
 +Notes TEXT
 @money ExtraPerMonth | Planned | StartDate
+~ExtraPerMonth DECIMAL(12,2) | On top of every minimum payment.
 table PayoffPlanDebts | Which debts a plan covers, and in what order.
 @home D03
 @part PayoffPlans
 @title AccountID
+@basic PayoffPlanID AccountID SortOrder ExtraPerMonth IsIncluded
+@list StartingBalance ExtraPerMonth SortOrder
+@label PayoffPlanID | Plan
+@label AccountID | Debt
+@label SortOrder | Order
 PayoffPlanID -> PayoffPlans!
 AccountID -> Accounts!
-SortOrder INTEGER
-ExtraPerMonth DECIMAL(12,2)
+SortOrder INTEGER | Used when you pick your own order.
+ExtraPerMonth DECIMAL(12,2) | Only when you fix an amount for this one debt.
 StartingBalance DECIMAL(14,2) | Snapshot from the day you made the plan.
 IsIncluded BOOLEAN! =true
 unique PayoffPlanID, AccountID
+table PayoffPlanExtras | Extra money you expect to put toward debt once: a tax refund, a bonus, a month with three paychecks.
+@home D03
+@also D02
+@part PayoffPlans
+@title Label, ExpectedDate
+@basic PayoffPlanID Label Amount ExpectedDate AccountID
+@list Amount AccountID PaidDate
+@label Label | Where it comes from
+@label PayoffPlanID | Plan
+@label AccountID | Goes to this debt
+@done PaidDate
+@date ExpectedDate | Expected | 7 | Extra money for your debt plan
+@money Amount | Planned | ExpectedDate
+PayoffPlanID -> PayoffPlans!
+Label TEXT! | e.g. Tax refund.
+Amount DECIMAL(12,2)!
+ExpectedDate DATE!
+AccountID -> Accounts | Empty = the next debt in your order.
+PaidDate DATE | When you really sent it. The payment itself is on the loan.
+Notes TEXT
+check Amount > 0
 table LoanQuotes | A loan you're thinking about, or one you already have run again: payment, total cost and when a refinance pays for itself.
 @home D03
 @also G01 G06 G04 D08
@@ -975,12 +1503,27 @@ table LoanQuotes | A loan you're thinking about, or one you already have run aga
 @subtitle Status, QuotedDate
 @date ExpirationDate | Expires | 5 | Offer ends
 @date QuotedDate | Happened
-@money AmountBorrowed | Planned | QuotedDate
+@money AmountBorrowed | Price | QuotedDate
+@basic Name QuoteType OrganizationID AmountBorrowed RatePercent APRPercent TermMonths MonthlyPayment
+@list APRPercent MonthlyPayment TermMonths Status
+@group Costs: Price DownPayment UpfrontCosts TaxesAndInsuranceMonthly
+@group The offer: Status QuotedDate ExpirationDate IsHardCheck
+@group What it's for: ReplacesAccountID OpenedAccountID
+@label OrganizationID | Lender
+@label APRPercent | APR (percent)
+@label RatePercent | Interest rate (percent)
+@label TermMonths | Months to pay
+@label Price | Price of what you're buying
+@label IsHardCheck | They checked your credit
+@label ReplacesAccountID | Loan it would replace
+@label OpenedAccountID | Account it became
+@label TaxesAndInsuranceMonthly | Taxes and insurance, monthly
+@done Status = Denied, Taken, Passed for ExpirationDate
 Name TEXT! | e.g. Credit union, 60 months.
 QuoteType TEXT! [Mortgage, Refinance, Auto, Home equity, Personal, Purchase on a card, Pay later plan, Other]
 OrganizationID -> Organizations
 Price DECIMAL(14,2) | What the thing costs.
-DownPayment DECIMAL(14,2)
+DownPayment DECIMAL(14,2) | What you pay yourself at the start.
 AmountBorrowed DECIMAL(14,2)
 RatePercent DECIMAL(6,3) | Interest rate. Empty until they tell you.
 APRPercent DECIMAL(6,3) | With fees; compare offers on this.
@@ -993,7 +1536,7 @@ EntityType TEXT | What it's for: a listing, a car, a product.
 EntityKey TEXT
 QuotedDate DATE! =today
 ExpirationDate DATE
-Status TEXT! =Comparing [Comparing, Applied, Preapproved, Approved, Denied, Taken, Passed]
+Status TEXT! =Comparing [Comparing, Applied, Preapproved, Approved, Denied, Taken, Passed] | Applying for several home or car loans within two weeks usually counts as one credit check.
 IsHardCheck BOOLEAN | This one counts as a credit inquiry.
 OpenedAccountID -> Accounts | The account it became.
 Notes TEXT
@@ -1006,25 +1549,38 @@ use CreditReports | A credit report you pulled from one bureau, and how far you 
 @subtitle PersonID
 @date NextFreeDate | Starts | 0 | Free report ready
 @date PulledDate | Happened
+@basic Bureau PulledDate PersonID ReviewStatus IssuesFound NextFreeDate
+@list PersonID ReviewStatus NextFreeDate
+@label PersonID | Whose report
+@label PulledDate | Date you got it
+@label OrderedHow | How you got it
 ~PulledDate DATE! =today
 -FileURL
 +ReviewStatus TEXT! =To read [To read, Reading, Looks right, Has errors]
-+ReviewedDate DATE
++ReviewedDate DATE | When you finished reading it.
 +OrderedHow TEXT [Online, Phone, Mail]
 table CreditReportItems | One line of a report, checked: right, wrong, not mine or too old.
 @home D03
 @blur Label ProblemText
 @part CreditReports
 @title Label, Finding
+@basic CreditReportID Section Label Finding ProblemText
+@list Section ProblemText FallsOffDate
+@label CreditReportID | Report
+@label Section | Part of the report
+@label Label | Line
+@label Finding | Is it right?
+@label FallsOffDate | Should drop off
+@label FirstLateDate | First late payment
 CreditReportID -> CreditReports!
 Section TEXT! [Personal details, Accounts, Collections, Public records, Inquiries]
 Label TEXT! | e.g. Store card ending 1234.
 AccountID -> Accounts | Yours, when it matches.
 OrganizationID -> Organizations
 Finding TEXT! =To check [To check, Looks right, Wrong, Not mine, Too old to report]
-ProblemText TEXT
+ProblemText TEXT | What's wrong, in your words. It goes in the letter.
 FirstLateDate DATE | Most negative items count seven years from here.
-FallsOffDate DATE
+FallsOffDate DATE | Worked out from the first late date. If it's still there after this, dispute it.
 CreditDisputeID -> CreditDisputes
 SortOrder INTEGER
 @date FallsOffDate | Ends | 0 | Should drop off your report
@@ -1034,9 +1590,15 @@ use CreditScores | A score as you saw it, with the model and bureau named. Two c
 @title Score, Model, ScoredDate
 @subtitle PersonID
 @date ScoredDate | Happened
+@basic Score Model Bureau ScoredDate Source PersonID
+@list Bureau Source PersonID
+@label PersonID | Whose score
+@label ReasonsText | Reasons they gave
+@label IsFromLender | A lender showed it
 ~ScoredDate DATE! =today
 +ReasonsText TEXT | The reasons listed with it.
-+IsFromLender BOOLEAN! =false
++IsFromLender BOOLEAN! =false | The one that counted for a real application.
+~Model TEXT [FICO 8, FICO 9, FICO 10, FICO 10T, FICO Bankcard, FICO Auto, VantageScore 3, VantageScore 4, Other] | FICO and VantageScore use the same range but aren't the same score.
 use CreditDisputes | An error you're fighting with a bureau or a lender: the letter, the proof and the day an answer is due.
 @done AnsweredDate
 @home D03
@@ -1046,18 +1608,27 @@ use CreditDisputes | An error you're fighting with a bureau or a lender: the let
 @subtitle PersonID, SentDate
 @date ResponseDueDate | Deadline | 0 | Answer due
 @date SentDate | Happened
-~SentDate DATE
-+DisputeWith TEXT! =Bureau [Bureau, Lender or collector, Both]
+@basic Item Bureau DisputeWith ErrorType SentDate ResponseDueDate
+@list Outcome SentDate ResponseDueDate NextStep
+@group The error: PersonID CreditReportID AccountID OrganizationID MoneyDisputeID
+@group The answer: Outcome AnsweredDate NextStep SentDocumentID
+@label Item | What's wrong
+@label ResponseDueDate | Answer due
+@label OrganizationID | Company that reported it
+@label SentDocumentID | Letter you sent
+@label MoneyDisputeID | Theft or fraud case
+~SentDate DATE | Certified mail gives you proof of the day.
++DisputeWith TEXT! =Bureau [Bureau, Lender or collector, Both] | You can send it to both on the same day.
 +OrganizationID -> Organizations | The company that reported it.
 +ErrorType TEXT [Not mine, Wrong balance, Wrong status, Wrong dates, Listed twice, Too old, Wrong personal details, Identity theft, Other]
 +SentDocumentID -> SentDocuments
 +MoneyDisputeID -> MoneyDisputes
 +AnsweredDate DATE
 +NextStep TEXT [Wait, Send more proof, Dispute with lender, Add a statement, Complain to CFPB, Ask a lawyer, Done]
+~ResponseDueDate DATE | Usually 30 days after they get it, 45 in some cases.
 table DebtCollections | A debt someone is collecting: whether it's really yours, whether it's too old, your letters and any lawsuit.
-@done Status = Paid, Settled, Dropped
 @home D03
-@blur OriginalCreditorText Notes
+@blur OriginalCreditorText Notes MedicalBillID
 @also H02 F05 E05
 @title 'Collection', CollectorOrganizationID, OriginalCreditorText
 @subtitle PersonID, Status, DisputeByDate
@@ -1065,20 +1636,43 @@ table DebtCollections | A debt someone is collecting: whether it's really yours,
 @date AnswerSuitByDate | Deadline | 10 | Answer the lawsuit by
 @date TimeLimitDate | Ends | 0 | May be too old to sue on
 @date SettlementByDate | Due | 5 | Settlement payment
+@money AmountClaimed | Price | FirstContactDate
 @money AmountYouAgree | Owed | FirstContactDate
+@basic CollectorOrganizationID OriginalCreditorText AmountClaimed WhoseDebt NoticeReceivedDate DisputeByDate Status
+@list AmountClaimed Status DisputeByDate WhoseDebt
+@group The debt: OriginalCreditorOrganizationID AccountID MedicalBillID PersonID FirstContactDate LastPaymentDate IsOnCreditReport
+@group Your letters: ProofAskedDate ProofReceivedDate StopContactDate
+@group Too old to sue: StateKey TimeLimitYears LegalTimeLimitID TimeLimitDate
+@group If they sue: SuedDate AnswerSuitByDate SuitAnsweredDate LegalMatterID
+@group Settling: AmountYouAgree SettlementAmount SettlementByDate PaidOffDate
+@label CollectorOrganizationID | Who is collecting
+@label OriginalCreditorText | Who it was first owed to
+@label OriginalCreditorOrganizationID | First company, if it has a page
+@label AmountClaimed | They say you owe
+@label AmountYouAgree | You agree you owe
+@label WhoseDebt | Is it yours?
+@label StopContactDate | Told them to stop
+@label TimeLimitDate | May be too old after
+@label TimeLimitYears | Time limit in years
+@label StateKey | State
+@label LegalTimeLimitID | State rule
+@done Status = Paid, Dropped
+@done PaidOffDate
+@done ProofAskedDate for DisputeByDate
+@done SuitAnsweredDate for AnswerSuitByDate
 CollectorOrganizationID -> Organizations
 OriginalCreditorOrganizationID -> Organizations
 OriginalCreditorText TEXT
 AccountID -> Accounts | The old account, if you have it here.
 MedicalBillID -> MedicalBills
 PersonID -> People | Who they say owes it; empty means you.
-AmountClaimed DECIMAL(12,2)
-AmountYouAgree DECIMAL(12,2)
-WhoseDebt TEXT! =Not sure [Mine, Not mine, Partly mine, Not sure]
+AmountClaimed DECIMAL(12,2) | Don't pay or promise anything until they prove it.
+AmountYouAgree DECIMAL(12,2) | What is truly yours and still unpaid. Make it zero once it's paid, or when the same medical bill is already in Seymour.
+WhoseDebt TEXT! =Not sure [Mine, Not mine, Partly mine, Not sure] | Not sure is a fine answer. Ask for proof.
 FirstContactDate DATE
 NoticeReceivedDate DATE | The written notice with the amount and your rights.
 DisputeByDate DATE | 30 days from the notice.
-ProofAskedDate DATE
+ProofAskedDate DATE | Ask within 30 days and they must stop collecting until they answer.
 ProofReceivedDate DATE
 StopContactDate DATE | When you told them in writing to stop.
 LastPaymentDate DATE | A new payment can restart the clock in many states.
@@ -1086,15 +1680,16 @@ StateKey TEXT | The state whose time limit applies.
 TimeLimitYears DECIMAL(4,1)
 LegalTimeLimitID -> LegalTimeLimits | The state rule it came from, with its source.
 LegalMatterID -> LegalMatters | If it became a court case.
-TimeLimitDate DATE
+TimeLimitDate DATE | They can still ask after this, but usually can't win in court.
 IsOnCreditReport BOOLEAN
 SuedDate DATE
-AnswerSuitByDate DATE
-SettlementAmount DECIMAL(12,2)
+AnswerSuitByDate DATE | Miss this and they can win without proving anything.
+SettlementAmount DECIMAL(12,2) | Get it in writing before you pay.
 SettlementByDate DATE
 PaidOffDate DATE
 Status TEXT! =New [New, Asked for proof, Disputed, Negotiating, Paying, Paid, Settled, Sued, Dropped, Too old to sue]
 Notes TEXT
+SuitAnsweredDate DATE | When you filed your answer with the court.
 extend MedicalBills
 +ItemizedBillAskedDate DATE
 +CharityCareAppliedDate DATE | Nonprofit hospitals must have a policy; ask even if a bill is in collections.
@@ -1105,9 +1700,21 @@ table Securities | One stock, fund, bond, metal or coin, whichever accounts hold
 @home D07
 @title Symbol, Name
 @subtitle SecurityType
+@basic Name Symbol SecurityType LastPrice LastPriceDate IsWatching
+@list SecurityType LastPrice LastPriceDate IsWatching
+@group Fees and payouts: ExpenseRatio OtherFeePercent DividendPerShare DividendFrequency
+@group Watch list: WatchReason WatchedSinceDate
+@group Details: OrganizationID IndustryID Unit PriceSource CUSIP CurrencyCode
+@label ExpenseRatio | Yearly fund fee (percent)
+@label OtherFeePercent | Other fee (percent)
+@label DividendPerShare | Yearly payout for each share
+@label OrganizationID | Company or fund family
+@label IsWatching | On your watch list
+@label Unit | Counted in
+@label CUSIP | CUSIP number
 Name TEXT!
-Symbol TEXT unique?
-SecurityType TEXT! [Stock, ETF, Mutual fund, Target-date fund, Money market fund, Bond, CD, Savings bond, Crypto, Metal, Private shares, Annuity, Not sure, Other]
+Symbol TEXT unique? | e.g. the letters you'd look it up by. Many workplace funds have none.
+SecurityType TEXT! [Stock, ETF, Mutual fund, Target-date fund, Money market fund, Bond, CD, Savings bond, Crypto, Metal, Private shares, Annuity, Not sure, Other] | Not sure is fine; the statement usually says.
 OrganizationID -> Organizations | The company or fund family.
 ExpenseRatio DECIMAL(5,3) | Yearly percent the fund keeps.
 OtherFeePercent DECIMAL(5,3) | Sales load or plan fee.
@@ -1116,29 +1723,58 @@ DividendFrequency TEXT [Monthly, Quarterly, Twice a year, Yearly, None]
 LastPrice DECIMAL(18,8) | Kept for speed: the newest price row.
 LastPriceDate DATE
 PriceSource TEXT! =You [You, Import, Online]
-Unit TEXT! =share [share, coin, ounce, bond]
+Unit TEXT! =share [share, coin, ounce, bond] | Metals count in ounces.
 IndustryID -> Industries
 IsWatching BOOLEAN! =false | On your watch list.
 WatchReason TEXT | Why you're curious.
 WatchedSinceDate DATE
 Notes TEXT
 index IsWatching
+CUSIP TEXT | Nine characters on a statement that name this exact fund or bond. Matches a file when there's no symbol.
+CurrencyCode TEXT! =USD | The money its price is in. Three letters.
 table SecurityPrices | A price on a day.
 @home D07
 @part Securities
 @title PriceDate, Price
+@basic SecurityID PriceDate Price
+@list SecurityID Source
+@label SecurityID | Stock or fund
 SecurityID -> Securities!
 PriceDate DATE!
-Price DECIMAL(18,8)!
+Price DECIMAL(18,8)! | For one share, coin, ounce or bond.
 Source TEXT! =You [You, Import, Online]
 unique SecurityID, PriceDate
+table SecuritySplits | A stock split, so old prices, share counts and costs still line up.
+@home D07
+@part Securities
+@title NewShares, 'for', OldShares, SplitDate
+@basic SecurityID SplitDate NewShares OldShares
+@list SecurityID IsApplied
+@label NewShares | Shares after
+@label OldShares | Shares before
+@label SecurityID | Stock or fund
+@label IsApplied | Your shares are updated
+@date SplitDate | Happened
+SecurityID -> Securities!
+SplitDate DATE!
+NewShares DECIMAL(12,6)! | In a 2 for 1 split, this is 2.
+OldShares DECIMAL(12,6)! =1 | In a 2 for 1 split, this is 1. A reverse split has the bigger number here.
+IsApplied BOOLEAN! =false | Off when your share count already came from a statement after the split.
+CashForPart DECIMAL(10,2) | Paid to you for a leftover part of a share.
+unique SecurityID, SplitDate
+check NewShares > 0
+check OldShares > 0
 table SecurityMixes | What a fund is made of, so a target-date fund counts as part stock and part bond.
 @home D07
 @part Securities
 @title AssetClass, Percent
+@basic SecurityID AssetClass Percent
+@list SecurityID
+@label SecurityID | Fund
+@label AssetClass | Kind of investment
 SecurityID -> Securities!
 AssetClass TEXT! [US stock, International stock, Bonds, Cash, Real estate, Metals, Crypto, Other]
-Percent DECIMAL(5,2)!
+Percent DECIMAL(5,2)! | From the fund's own page. All parts should add up to 100.
 unique SecurityID, AssetClass
 check Percent BETWEEN 0 AND 100
 use Investments | How much of a stock, fund, bond or coin one account holds.
@@ -1146,14 +1782,23 @@ use Investments | How much of a stock, fund, bond or coin one account holds.
 @title SecurityID, Name
 @subtitle AccountID
 @blur Quantity CostBasis
+@basic AccountID SecurityID Quantity CostBasis Name
+@list AccountID Quantity CostBasis
+@label SecurityID | Stock or fund
+@label Name | Your own name for it
+@label CostBasis | What you paid
+@label ReinvestsDividends | Payouts buy more shares
+@label ForGoalID | Saving for
+@label QuantityCheckedDate | Last checked
+@label AcquiredFrom | How you got it
 ~CurrencyCode TEXT | Three letters, e.g. USD.
 -InvestmentType, Symbol, OrganizationID, CurrentPrice, PriceAsOf, ExpenseRatio
 ~Name TEXT | Your own label, e.g. Old 401(k) fund.
 ~Quantity DECIMAL(18,8)! =0 | Kept from buys and sells, or typed.
 ~CostBasis DECIMAL(14,2) | What you paid. Worked out from lots when you have them.
 +SecurityID -> Securities!
-+QuantityCheckedDate DATE
-+ReinvestsDividends BOOLEAN! =false
++QuantityCheckedDate DATE | When you last matched it to the statement.
++ReinvestsDividends BOOLEAN! =false | Each payout becomes a small purchase with its own date and cost.
 +ForGoalID -> SavingsGoals
 +AcquiredFrom TEXT [Bought, Work, Gift, Inherited, Moved from another account]
 +unique? AccountID, SecurityID
@@ -1165,31 +1810,50 @@ table InvestmentLots | One purchase of shares: date and cost. Holding period, ga
 @title InvestmentID, AcquiredDate
 @date AcquiredDate | Happened
 @blur CostTotal
+@basic InvestmentID AcquiredDate Quantity CostTotal AcquiredBy
+@list Quantity CostTotal AcquiredBy
+@label InvestmentID | Holding
+@label AcquiredDate | Date you got it
+@label CostTotal | What you paid
+@label AcquiredBy | How you got it
+@label OriginalOwnerDate | Date the giver got it
+@label AdjustedCost | Cost for taxes
 InvestmentID -> Investments!
 AcquiredDate DATE | A year alone is fine.
-Quantity DECIMAL(18,8)!
+Quantity DECIMAL(18,8)! | Shares in this one purchase, after any split.
 CostTotal DECIMAL(14,2) | With fees. Empty when you don't know; ask the broker, or look up the price on that day.
-AcquiredBy TEXT! =Bought [Bought, Reinvested, Vested, Gift, Inherited, Moved in, Split, Other]
+AcquiredBy TEXT! =Bought [Bought, Reinvested, Vested, Gift, Inherited, Moved in, Split, Other] | Inherited shares usually take the price on the day the person died.
 OriginalOwnerDate DATE | A gift keeps the giver's date.
 TransactionID -> Transactions
 AdjustedCost DECIMAL(14,2) | After a wash sale or return of capital.
 Notes TEXT
 check Quantity > 0
 table InvestmentSales | Shares sold from a lot: proceeds, gain or loss, long or short term, and a wash sale flag.
-@done SoldDate
 @home D07
 @also D09
 @title InvestmentLotID, SoldDate
 @date SoldDate | Happened
-@money Proceeds | Earned | SoldDate
+@money Proceeds | Price | SoldDate
+@basic InvestmentLotID SoldDate Quantity Proceeds CostUsed
+@list Proceeds CostUsed IsLongTerm WashSaleStatus
+@label InvestmentLotID | Purchase it came from
+@label Proceeds | What you got
+@label CostUsed | What those shares cost
+@label IsLongTerm | Held over a year
+@label WashSaleStatus | Wash sale
+@label WashSaleUntilDate | Safe to buy again after
+@label WashSaleLotID | Shares bought too soon
+@label DisallowedLoss | Loss you can't claim yet
+@label TaxDocumentID | Tax form
+@done WashSaleStatus = None, Applies, Cleared for WashSaleUntilDate
 InvestmentLotID -> InvestmentLots!
 SoldDate DATE! =today
-Quantity DECIMAL(18,8)!
-Proceeds DECIMAL(14,2)! | After fees.
+Quantity DECIMAL(18,8)! | Shares sold from this purchase. A sale that used two purchases is two rows.
+Proceeds DECIMAL(14,2)! | After fees. The gain or loss is this less what the shares cost, and only that is income.
 CostUsed DECIMAL(14,2) | What the sold shares cost you, taken from the lot. Empty when the cost isn't known.
 IsLongTerm BOOLEAN! =false | Held more than one year.
 TransactionID -> Transactions
-WashSaleStatus TEXT! =None [None, Watch for 30 days, Applies, Cleared]
+WashSaleStatus TEXT! =None [None, Watch for 30 days, Applies, Cleared] | Selling at a loss and buying the same thing within 30 days before or after puts the loss off.
 WashSaleUntilDate DATE | Buying the same thing by this day can block the loss.
 WashSaleLotID -> InvestmentLots | The lot bought too close to the sale.
 DisallowedLoss DECIMAL(14,2) | The part of the loss you can't claim this year.
@@ -1202,48 +1866,77 @@ table InvestmentPayouts | A dividend or interest payment, expected or received, 
 @home D07
 @also D09
 @title SecurityID, AccountID, PayoutType, PayDate
-@date PayDate | Happened
+@date PayDate | Expected | 0 | Payout should arrive
+@money ExpectedAmount | Planned | PayDate
 @money Amount | Earned | PayDate
+@basic AccountID SecurityID PayoutType PayDate ExpectedAmount Amount IsReceived
+@list ExpectedAmount Amount IsReceived
+@label SecurityID | Stock or fund
+@label PayoutType | Kind
+@label ExDate | Own it before
+@label PerShare | For each share
+@label IsReceived | Arrived
+@label TaxTreatment | How it's taxed
+@done IsReceived
 SecurityID -> Securities
 AccountID -> Accounts!
-PayoutType TEXT! [Dividend, Interest, Capital gain, Return of capital]
-ExDate DATE
+PayoutType TEXT! [Dividend, Interest, Capital gain, Return of capital] | Return of capital is your own money coming back, so record it but don't count it as income.
+ExDate DATE | The ex-dividend date: buy on or after it and you miss this payout.
 PayDate DATE!
 PerShare DECIMAL(12,5) | Dollars for each share.
-Amount DECIMAL(12,2)
+Amount DECIMAL(12,2) | What really arrived. Empty until it does.
 IsReceived BOOLEAN! =false
 TransactionID -> Transactions
-TaxTreatment TEXT [Qualified, Ordinary, Tax-free federal, Tax-free federal and state, In a tax-sheltered account]
+TaxTreatment TEXT [Qualified, Ordinary, Tax-free federal, Tax-free federal and state, In a tax-sheltered account] | The year-end form tells you.
 TaxYear INTEGER
 @also K02
+ExpectedAmount DECIMAL(12,2) | Shares times the payout, or balance times the rate.
+check IsReceived = 1 OR Amount IS NULL
 
 table InvestmentPlans | Your rules, written in calm times, and the mix you chose.
 @home D07
 @title Name
 @subtitle PersonID
 @date ReviewDate | Due | 7 | Review your plan
+@basic Name PersonID PlanText DriftLimitPercent ReviewDate
+@list PersonID ReviewDate IsActive
+@label PlanText | Your rules
+@label WhenItDropsText | Note to yourself for bad days
+@label PauseDays | Days to wait before selling
+@label DriftLimitPercent | Tell me when it's off by (points)
+@label RebalanceHow | Get back on track by
+@label CompareSecurityID | Compare with
 Name TEXT!
 PersonID -> People
 PlanText TEXT | Why you invest and what you will not do.
 WhenItDropsText TEXT | What you want to tell yourself when prices fall. Shown before you log a sale.
 PauseDays INTEGER! =3 | Wait this long before selling in a panic.
 DriftLimitPercent DECIMAL(5,2)! =5 | Tell me when any part is this many points off.
-RebalanceHow TEXT [With new money, By moving money, Not decided]
-ReviewDate DATE
+RebalanceHow TEXT [With new money, By moving money, Not decided] | New money first avoids selling and the tax on it.
+ReviewDate DATE | Once a year is plenty.
 IsActive BOOLEAN! =true
+CompareSecurityID -> Securities | One plain index fund to measure yourself against.
 table InvestmentPlanTargets | The share you chose for each kind of investment.
 @home D07
 @part InvestmentPlans
 @title AssetClass, TargetPercent
+@basic InvestmentPlanID AssetClass TargetPercent
+@list InvestmentPlanID
+@label InvestmentPlanID | Plan
+@label AssetClass | Kind of investment
+@label TargetPercent | Share you want (percent)
 InvestmentPlanID -> InvestmentPlans!
 AssetClass TEXT! [US stock, International stock, Bonds, Cash, Real estate, Metals, Crypto, Other]
-TargetPercent DECIMAL(5,2)!
+TargetPercent DECIMAL(5,2)! | All rows of a plan should add up to 100.
 unique InvestmentPlanID, AssetClass
 check TargetPercent BETWEEN 0 AND 100
 table InvestmentPlanAccounts | Which accounts a plan covers. None listed means all of them.
 @home D07
 @part InvestmentPlans
 @title AccountID
+@basic InvestmentPlanID AccountID
+@list InvestmentPlanID
+@label InvestmentPlanID | Plan
 InvestmentPlanID -> InvestmentPlans!
 AccountID -> Accounts!
 unique InvestmentPlanID, AccountID
@@ -1255,6 +1948,21 @@ table RetirementDetails | The plan behind a retirement, HSA or college account: 
 @title AccountID, PlanType
 @date FullyVestedDate | Starts | 60 | Fully vested
 @date FirstWithdrawalDate | Deadline | 90 | First required withdrawal
+@basic AccountID PlanType ContributionPercent ContributionPerPaycheck OwnerPersonID ForPersonID IsActivePlan
+@list ContributionPercent VestedPercent OwnerPersonID IsActivePlan
+@group Match and vesting: MatchEvery MatchNotes VestedPercent FullyVestedDate ServiceYears CoverageLevel
+@group Later: FirstWithdrawalDate InheritedFromPersonID RolledIntoAccountID PlanContactText
+@label OwnerPersonID | Whose account
+@label ForPersonID | For which child
+@label PlanType | Kind of plan
+@label IsActivePlan | Still paying in
+@label ContributionPercent | You put in (percent of pay)
+@label ContributionPerPaycheck | You put in (each paycheck)
+@label VestedPercent | Match that's yours to keep (percent)
+@label CoverageLevel | Health plan covers
+@label RolledIntoAccountID | Moved into
+@label PlanContactText | Who to call
+@done RolledIntoAccountID
 AccountID -> Accounts! unique
 PlanType TEXT! [401(k), Roth 401(k), 403(b), 457(b), TSP, Traditional IRA, Roth IRA, Inherited IRA, SEP IRA, SIMPLE IRA, Solo 401(k), Pension, Cash balance plan, HSA, 529, ABLE, Coverdell, Custodial (UTMA or UGMA), Not sure, Other]
 OwnerPersonID -> People | Empty means you. Limits count per person.
@@ -1263,21 +1971,28 @@ IsActivePlan BOOLEAN! =true | Still paying in.
 ContributionPercent DECIMAL(5,2)
 ContributionPerPaycheck DECIMAL(10,2)
 CoverageLevel TEXT [Just me, Family] | HSA limits depend on it.
-MatchEvery TEXT [Paycheck, Year]
-MatchNotes TEXT
-VestedPercent DECIMAL(5,2)
-FullyVestedDate DATE
+MatchEvery TEXT [Paycheck, Year] | If it's each paycheck, putting it all in early in the year can lose match.
+MatchNotes TEXT | Anything odd about how they match.
+VestedPercent DECIMAL(5,2) | Your own money is always 100 percent yours. This is about the employer's part.
+FullyVestedDate DATE | From this day you keep all of the match if you leave.
 ServiceYears DECIMAL(5,2) | Pension: years of work it counts, from the last statement.
-RolledIntoAccountID -> Accounts
+RolledIntoAccountID -> Accounts | Where the money went when you moved it.
 InheritedFromPersonID -> People
 FirstWithdrawalDate DATE | Required withdrawals start here.
-PlanContactText TEXT
+PlanContactText TEXT | e.g. HR, or the plan's phone number.
 check ContributionPercent IS NULL OR ContributionPercent BETWEEN 0 AND 100
 check VestedPercent IS NULL OR VestedPercent BETWEEN 0 AND 100
 table MatchTiers | One step of an employer match, e.g. 100% of the first 3%, then 50% of the next 2%.
 @home D07
 @part RetirementDetails
 @title MatchPercent, '% match on', OfPayPercent, '% of pay'
+@basic RetirementDetailID MatchPercent OfPayPercent DollarCap
+@list DollarCap SortOrder
+@label RetirementDetailID | Plan
+@label MatchPercent | They match (percent)
+@label OfPayPercent | Of the next (percent of pay)
+@label DollarCap | Most in a year
+@label SortOrder | Step
 RetirementDetailID -> RetirementDetails!
 SortOrder INTEGER! =1 | One step is enough for a simple match.
 MatchPercent DECIMAL(6,2)! | e.g. 100.
@@ -1289,12 +2004,18 @@ table AccountContributions | Money put into a retirement, HSA or college account
 @also D09 A01 B01
 @title AccountID, Amount, ContributionDate
 @date ContributionDate | Happened
-@money Amount | Saved | ContributionDate
+@money Amount | Price | ContributionDate
+@basic AccountID Amount ContributionDate TaxYear ContributedBy
+@list ContributedBy TaxYear TaxTreatment
+@label ContributedBy | Who put it in
+@label TaxTreatment | Before or after tax
+@label IsYearTotal | This is a total for the year
+@label FromPersonID | Gift from
 AccountID -> Accounts!
 ContributionDate DATE! =today
-Amount DECIMAL(12,2)!
+Amount DECIMAL(12,2)! | It moves into your own account, so it isn't spending.
 ContributedBy TEXT! =You [You, Employer match, Employer other, Spouse, Family or friend, Rollover]
-TaxTreatment TEXT [Before tax, Roth, After tax]
+TaxTreatment TEXT [Before tax, Roth, After tax] | Roth: taxed now, usually tax-free later.
 TaxYear INTEGER! | IRA and HSA money put in before the April deadline can count for last year.
 IsYearTotal BOOLEAN! =false | A year-to-date figure from a statement; it stands in for that year's separate entries.
 FromPersonID -> People
@@ -1302,59 +2023,125 @@ PayStubID -> PayStubs
 TransactionID -> Transactions
 Notes TEXT
 index AccountID, TaxYear
+table HSAReceipts | A medical cost you paid yourself and could pay back to yourself from an HSA or FSA, this month or years from now.
+@home D07
+@also F05 D09 D01
+@title Description, PaidDate
+@basic Description Amount PaidDate PersonID AccountID AttachmentID
+@list Amount PersonID PaidBackDate ClaimByDate
+@group Paying yourself back: ClaimByDate PaidBackDate PaidBackAmount PaidBackTransactionID IsUsedOnTaxes
+@label AccountID | HSA or FSA
+@label PersonID | Who it was for
+@label AttachmentID | Receipt
+@label TransactionID | How you paid
+@label PaidBackTransactionID | Money back
+@done PaidBackDate
+@done IsUsedOnTaxes
+@date PaidDate | Happened
+@date ClaimByDate | Deadline | 30 | Last day to claim it
+@blur Description
+@money Amount | Price | PaidDate
+AccountID -> Accounts
+Description TEXT! | e.g. New glasses.
+Amount DECIMAL(12,2)! | What you paid. The cost is already counted where you paid it; this is only what you may take back.
+PaidDate DATE! =today | An HSA can only pay for costs from after the account was opened.
+PersonID -> People | Empty means you.
+EntityType TEXT | The medical bill, refill or visit it came from.
+EntityKey TEXT
+TransactionID -> Transactions
+AttachmentID -> Attachments | Keep it. Paper receipts fade, so take a photo.
+ClaimByDate DATE | FSAs have a last day. An HSA has none, so leave it empty.
+PaidBackDate DATE
+PaidBackAmount DECIMAL(12,2)
+PaidBackTransactionID -> Transactions
+IsUsedOnTaxes BOOLEAN! =false | Taken as a tax deduction, so it can't also be paid back.
+Notes TEXT
+index PaidBackDate
 table RetirementIncomeEstimates | What Social Security or a pension says it would pay each month at a given age.
 @home D07
 @also E06
 @title IncomeKind, StartAge
 @subtitle PersonID, StatementDate
 @date StatementDate | Happened
-@money MonthlyAmount | Planned
+@money MonthlyAmount | Price
+@basic IncomeKind PersonID StartAge MonthlyAmount StatementDate
+@list MonthlyAmount PersonID StatementDate
+@label IncomeKind | Kind of income
+@label StartAge | If you start at age
+@label IsFullAge | Your full retirement age
+@label SurvivorPercent | Spouse keeps (percent)
+@label HasYearlyIncreases | Goes up with prices
 PersonID -> People | Empty means you.
-IncomeKind TEXT! =Social Security [Social Security, Spouse's benefit, Survivor's benefit, Pension, Annuity]
+IncomeKind TEXT! =Social Security [Social Security, Spouse's benefit, Survivor's benefit, Pension, Annuity] | Add one row for each starting age on the statement.
 AccountID -> Accounts | The pension.
 StartAge DECIMAL(4,1)! | e.g. 62, 67, 70.
 IsFullAge BOOLEAN! =false
 MonthlyAmount DECIMAL(10,2)! | As their statement shows it.
-SurvivorPercent DECIMAL(5,2)
+SurvivorPercent DECIMAL(5,2) | Pensions: what your spouse would still get after you die.
 HasYearlyIncreases BOOLEAN
 StatementDate DATE
 Notes TEXT
 use Beneficiaries | Who gets an account or policy. This beats a will, so check it after any big change.
 @home D07
-@blur NameText Relationship
+@blur NameText Relationship Notes
 @also H03 D06 G02 D01
 @title PersonID, OrganizationID, NameText
 @subtitle BeneficiaryType, AccountID, InsurancePolicyID, Status
 @date CheckedDate | Happened
+@basic PersonID OrganizationID NameText AccountID InsurancePolicyID BeneficiaryType SharePercent
+@list AccountID InsurancePolicyID SharePercent BeneficiaryType CheckedDate
+@group Checked and confirmed: Status CheckedDate CheckAgainDate IsConfirmedInWriting FormAttachmentID
+@group Special cases: Relationship PerStirpes IsMinor ManagerPersonID SpouseConsent TrustDocumentID
+@label PersonID | Person
+@label OrganizationID | Charity
+@label NameText | Trust or other name
+@label InsurancePolicyID | Policy
+@label BeneficiaryType | First choice or backup
+@label PerStirpes | Their children inherit their share
+@label IsConfirmedInWriting | Seen it in writing
+@label ManagerPersonID | Who manages it for them
 ~PersonID -> People
 +OrganizationID -> Organizations | A charity.
 +NameText TEXT | A trust, an estate, or someone with no page.
 +PerStirpes BOOLEAN | If this person dies first, their share goes to their children.
 +IsConfirmedInWriting BOOLEAN! =false | You have seen the company's own record.
-+CheckAgainDate DATE
++CheckAgainDate DATE | Once a year, and after a marriage, birth, divorce or death.
 @date CheckAgainDate | FollowUp | 14 | Check who is named
 +check PersonID IS NOT NULL OR OrganizationID IS NOT NULL OR NameText IS NOT NULL
+~SharePercent DECIMAL(5,2) | All first choices together should make 100.
+~CheckedDate DATE | When you last looked at the company's own record.
 table LostAccountSearches | An official place you searched for an old plan or forgotten money, and what it said. The one search log for the app.
-@done ClaimFiledDate
 @home D07
-@blur ClaimLastFour SearchedForText
+@blur ClaimLastFour SearchedForText Notes PersonAddressID
 @also A02 D04
 @title SiteName, SearchedForText
 @subtitle PersonID, SearchedDate
 @date SearchedDate | Happened
 @date FollowUpDate | FollowUp | 0 | Check your claim
+@basic SiteName SearchType PersonID SearchedForText SearchedDate Result
+@list Result SearchedDate AmountText FollowUpDate
+@group Where you looked: SiteURL StateKey PersonAddressID PersonOrganizationID OrganizationID NextSearchDate
+@group If you found something: AmountText AmountFound HolderText ClaimFiledDate ClaimLastFour ProofNeeded FollowUpDate AccountID
+@label SiteName | Site you searched
+@label SiteURL | Site's address
+@label SearchedForText | Name you searched
+@label PersonID | Whose money
+@label PersonOrganizationID | Old job
+@label AmountText | Amount shown
+@label ClaimLastFour | Claim number, last four
+@done Result = Nothing found, Claimed, Not mine for FollowUpDate
 SiteName TEXT! | e.g. Retirement Savings Lost and Found.
 SiteURL TEXT
 SearchType TEXT! =Old employer plan [Old employer plan, Pension, Unclaimed property, Savings bond, Bank account, Life insurance]
 PersonID -> People | Whose name was searched; empty means you.
 PersonOrganizationID -> PersonOrganizations | The old job.
 OrganizationID -> Organizations
-SearchedForText TEXT
+SearchedForText TEXT | Try maiden names, old addresses and common misspellings.
 SearchedDate DATE! =today
 Result TEXT! =Nothing found [Nothing found, Possible match, Found, Claimed, Not mine]
-AmountText TEXT
+AmountText TEXT | As the site shows it, e.g. Over $100.
 AccountID -> Accounts | Once it's yours again.
-FollowUpDate DATE
+FollowUpDate DATE | When to see how the claim is going. Real claims are free; never pay someone to search.
 Notes TEXT
 
 table StockGrants | Stock from work: what was granted, when it becomes yours and what leaving would cost.
@@ -1364,45 +2151,75 @@ table StockGrants | Stock from work: what was granted, when it becomes yours and
 @subtitle GrantDate
 @date ExpirationDate | Expires | 90 | Options expire
 @date GrantDate | Happened
+@basic GrantType PersonOrganizationID GrantDate Quantity StrikePrice ExpirationDate
+@list Quantity StrikePrice ExpirationDate Status
+@label PersonOrganizationID | Job
+@label SecurityID | Company stock
+@label AccountID | Account it lands in
+@label StrikePrice | Your price for each share
+@label DaysToExerciseAfterLeaving | Days to use them after you leave
+@label Quantity | Shares granted
+@done Status = Used up, Forfeited, Expired
 PersonOrganizationID -> PersonOrganizations
 SecurityID -> Securities
 AccountID -> Accounts
-GrantType TEXT! [Restricted stock units, Incentive options, Nonqualified options, Employee purchase plan, Restricted stock, Phantom or appreciation rights, Other]
+GrantType TEXT! [Restricted stock units, Incentive options, Nonqualified options, Employee purchase plan, Restricted stock, Phantom or appreciation rights, Other] | Restricted stock units become shares on each vest date. Options let you buy at a set price.
 GrantDate DATE!
 Quantity DECIMAL(14,4)!
-StrikePrice DECIMAL(14,4)
+StrikePrice DECIMAL(14,4) | Options: what you pay for one share, whatever it's worth that day.
 DiscountPercent DECIMAL(5,2) | Purchase plan.
-ExpirationDate DATE
+ExpirationDate DATE | Unused options are worth nothing after this.
 DaysToExerciseAfterLeaving INTEGER | Often 90. Unused options are lost after this.
 Notes TEXT
+Status TEXT! =Open [Open, All vested, Used up, Forfeited, Expired]
 table StockVests | One vesting date: shares, value, taxes held and shares you kept.
 @home D07
 @also D09 A01
 @part StockGrants
 @title VestDate, Quantity
 @date VestDate | Starts | 14 | Shares vest
+@basic StockGrantID VestDate Quantity Status PriceAtVest SharesHeldForTax
+@list Status PriceAtVest TaxHeld
+@label StockGrantID | Grant
+@label PriceAtVest | Share price that day
+@label SharesHeldForTax | Shares kept back for tax
+@label TaxHeld | Tax taken out
+@label InvestmentLotID | Shares you kept
+@done Status = Vested, Exercised, Forfeited, Expired
 StockGrantID -> StockGrants!
 VestDate DATE!
-Quantity DECIMAL(14,4)!
-Status TEXT! =Planned [Planned, Vested, Exercised, Forfeited, Expired]
+Quantity DECIMAL(14,4)! | Shares that become yours that day.
+Status TEXT! =Planned [Planned, Vested, Exercised, Forfeited, Expired] | Forfeited: you left before the date.
 PriceAtVest DECIMAL(14,4) | Price of one share that day.
 SharesHeldForTax DECIMAL(14,4)
 TaxHeld DECIMAL(12,2) | Shares or dollars held back for tax.
-ExercisedDate DATE
+ExercisedDate DATE | Options: the day you bought the shares.
 InvestmentLotID -> InvestmentLots | The shares that landed.
-PayStubID -> PayStubs
+PayStubID -> PayStubs | The paycheck that shows it as income.
 unique StockGrantID, VestDate
 
 use Assets | A big thing you own that counts in net worth: home, land, vehicle, jewelry, a business. The thing's own page holds the rest.
-@done SoldDate
 @home D07
 @also G01 G06 G03
 @title Name
 @subtitle AssetType
 @date PurchaseDate | Happened
 @date SoldDate | Happened
-@money PurchasePrice | Spent | PurchaseDate
-@money SalePrice | Earned | SoldDate
+@money PurchasePrice | Price | PurchaseDate
+@money SalePrice | Price | SoldDate
+@basic Name AssetType PurchaseDate PurchasePrice HowAcquired OwnedPercent
+@list AssetType PurchasePrice PurchaseDate IsSold
+@group Value: IsInNetWorth CostBasis RevalueEvery NextValueDate LoanAccountID CurrencyCode
+@group Details: Identifier AddressID
+@group Selling it: IsSold SoldDate SalePrice SellingCosts
+@label LoanAccountID | Loan on it
+@label OwnedPercent | Your share (percent)
+@label IsInNetWorth | Count in net worth
+@label RevalueEvery | Update its value every
+@label CostBasis | Cost for taxes
+@label Identifier | Model or description
+@done SoldDate
+@done RevalueEvery = Never for NextValueDate
 ~CurrencyCode TEXT | Three letters, e.g. USD.
 ~AssetType TEXT! [Real estate, Land, Vehicle, Boat or RV, Electronics, Jewelry, Art, Collectible, Furniture, Business, Equipment, Other]
 ~Identifier TEXT | Model or description that tells it apart. Not a full ID number.
@@ -1410,19 +2227,28 @@ use Assets | A big thing you own that counts in net worth: home, land, vehicle, 
 +IsInNetWorth BOOLEAN! =true
 +HowAcquired TEXT [Bought, Gift, Inherited, Built, Other]
 +CostBasis DECIMAL(14,2) | Purchase price plus improvements, for a sale's tax.
-+SellingCosts DECIMAL(12,2)
++SellingCosts DECIMAL(12,2) | Agent, repairs and closing costs. They lower the gain.
 +RevalueEvery TEXT [Month, Quarter, Year, Never]
-+NextValueDate DATE
++NextValueDate DATE | When to look again at what it's worth.
 @date NextValueDate | FollowUp | 0 | Update its value
 +check OwnedPercent BETWEEN 0 AND 100
+~PurchasePrice DECIMAL(14,2) | Money turned into a thing you own. It isn't added to spending from here.
+~LoanAccountID -> Accounts | What you own outright is its value less this loan.
 use AssetValuations | What a home, vehicle, collectible or other thing was worth on a day, and who said so. The newest one counts.
 @home D07
 @also G01
 @title AssetID, CollectibleItemID, ValuationDate, Source
 @date ValuationDate | Happened
 @blur Value
+@basic AssetID CollectibleItemID ValuationDate Value Source
+@list Value AppraiserOrganizationID
+@label AssetID | What was valued
+@label CollectibleItemID | Collectible
+@label AppraiserOrganizationID | Appraiser
+@label IndexKey | Price index used
+@label SourceURL | Where you saw it
 ~ValuationDate DATE! =today
-~Source TEXT [Purchase, Appraisal, Tax assessment, Agent's estimate, Price index, Sold prices, Price guide, Dealer offer, Your estimate, Market, Other]
+~Source TEXT [Purchase, Appraisal, Tax assessment, Agent's estimate, Price index, Sold prices, Price guide, Dealer offer, Your estimate, Market, Other] | An appraisal or a real sale beats any website's guess.
 +IndexKey TEXT | The public index and area used.
 +SourceURL TEXT
 +Notes TEXT
@@ -1432,6 +2258,7 @@ use AssetValuations | What a home, vehicle, collectible or other thing was worth
 @money Value | Price | ValuationDate
 @also C02 D06
 +check AssetID IS NOT NULL OR CollectibleItemID IS NOT NULL
+~Value DECIMAL(14,2)! | The whole thing, not just your share.
 extend Homes
 ~AssetID -> Assets | Its value and loan, for an owned home.
 
@@ -1444,28 +2271,60 @@ use IncomeSources | Where money comes from: a job, side work, benefits, pension,
 @date EndDate | Ends | 14 | Income ends
 @date StartDate | Starts
 @money ExpectedAmount | Planned
+@basic Name IncomeType PersonID ExpectedAmount Frequency StartDate DepositAccountID
+@list IncomeType ExpectedAmount Frequency EndDate
+@group Who pays: PayerOrganizationID PersonOrganizationID AccountID RentalPropertyID EndDate CurrencyCode
+@group Taxes: TaxForm IsTaxable HasWithholding SetAsidePercent SetAsideGoalID StateKey
+@group Side business: BusinessName BusinessStartDate BusinessCode IsHobby LowestMonth
+@label PersonID | Whose income
+@label PayerOrganizationID | Who pays it
+@label PersonOrganizationID | Job
+@label DepositAccountID | Lands in
+@label HasWithholding | Tax is taken out
+@label SetAsidePercent | Save for tax (percent)
+@label SetAsideGoalID | Tax savings pot
+@label StateKey | State
+@label TaxForm | Tax form you get
+@label LowestMonth | Lowest month
+@label RentalPropertyID | Rental home
+@label IsHobby | A hobby, not a business
 ~Frequency TEXT [Weekly, Every two weeks, Twice a month, Monthly, Quarterly, Yearly, Irregular]
-~TaxForm TEXT [W-2, 1099-NEC, 1099-K, 1099-MISC, 1099-INT, 1099-DIV, 1099-B, 1099-R, 1099-G, SSA-1099, K-1, None]
+~TaxForm TEXT [W-2, 1099-NEC, 1099-K, 1099-MISC, 1099-INT, 1099-DIV, 1099-B, 1099-R, 1099-G, SSA-1099, K-1, None] | What they send in January.
 ~IncomeType TEXT! =Job [Job, Self-employment, Gig, Benefits, Unemployment, Social Security, Pension, Retirement withdrawal, Rental, Interest, Dividends, Child support, Alimony, Sale of things, Gift, Other]
 +AccountID -> Accounts | The pension or brokerage it comes from.
 +RentalPropertyID -> Properties
 +StateKey TEXT | The state it's earned in; matters when you live in one and work in another.
-+IsTaxable BOOLEAN! =true
++IsTaxable BOOLEAN! =true | Child support and most gifts aren't.
 +HasWithholding BOOLEAN! =true | False means setting tax aside yourself.
 +SetAsidePercent DECIMAL(5,2) | Side work: share of each payment to save for tax.
-+SetAsideGoalID -> SavingsGoals
-+BusinessName TEXT
++SetAsideGoalID -> SavingsGoals | Where that share is put until tax time.
++BusinessName TEXT | Empty = your own name.
 +BusinessStartDate DATE
 +BusinessCode TEXT | The activity code on Schedule C.
 +IsHobby BOOLEAN! =false | Income counts, most costs don't.
 +LowestMonth DECIMAL(12,2) | Kept from the last 12 months, for uneven pay.
 use PayStubs | One paycheck's numbers. Year to date, limits, withholding and proof of income read these.
+@blur Notes
 @home D09
 @also A01 D07 E06 G04
 @part IncomeSources
 @title IncomeSourceID, PayDate
 @date PayDate | Happened
 @money Net | Earned | PayDate
+@basic IncomeSourceID PayDate Net Gross FederalIncomeTax Hours
+@list Net Gross Hours ProblemStatus
+@group Taxes taken out: StateIncomeTax LocalIncomeTax SocialSecurityTax MedicareTax StateKey
+@group Other money taken out: RetirementContribution HSAContribution HealthInsurance OtherDeductions EmployerMatch
+@group Hours and extra pay: PeriodStartDate PeriodEndDate Overtime OvertimeHours Tips
+@group Year so far: GrossYearToDate FederalTaxYearToDate NetYearToDate
+@group Checked: TransactionID CheckedAt ProblemText ProblemStatus
+@label IncomeSourceID | Job
+@label Net | Take-home pay
+@label Gross | Pay before anything comes out
+@label TransactionID | Deposit
+@label FederalIncomeTax | Federal income tax
+@label HSAContribution | Health savings (HSA)
+@label StateKey | State
 ~TransactionID -> Transactions | The deposit. When pay is divided between accounts, each deposit names this stub.
 ~PayDate DATE! =today
 ~Gross DECIMAL(12,2) | Pay before anything comes out. Empty when all you know is the deposit.
@@ -1475,14 +2334,17 @@ use PayStubs | One paycheck's numbers. Year to date, limits, withholding and pro
 +PeriodStartDate DATE
 +PeriodEndDate DATE
 +Tips DECIMAL(10,2)
-+Overtime DECIMAL(10,2)
++Overtime DECIMAL(10,2) | Dollars, not hours.
 +OvertimeHours DECIMAL(6,2)
 +HSAContribution DECIMAL(10,2)
 +EmployerMatch DECIMAL(10,2) | Not part of net.
-+GrossYearToDate DECIMAL(12,2)
++GrossYearToDate DECIMAL(12,2) | From the last column. It lets you skip stubs and still have the year.
 +FederalTaxYearToDate DECIMAL(12,2)
 +StateKey TEXT
 +Notes TEXT
+~Net DECIMAL(12,2)! | What landed in the bank. If you know nothing else, this is enough.
+~OtherDeductions DECIMAL(12,2) | Everything else that came out, added up.
+~RetirementContribution DECIMAL(12,2) | Your part. It's your own money, moved.
 table WithholdingForms | What you put on a W-4 or state form at each job, and when. The check compares it with the year so far.
 @home D09
 @also A01
@@ -1490,25 +2352,33 @@ table WithholdingForms | What you put on a W-4 or state form at each job, and wh
 @subtitle EffectiveDate
 @date EffectiveDate | Happened
 @date NextCheckDate | FollowUp | 0 | Check your withholding
+@basic IncomeSourceID FormType EffectiveDate FilingStatus ExtraPerPaycheck NextCheckDate
+@list FilingStatus ExtraPerPaycheck EffectiveDate NextCheckDate
+@label IncomeSourceID | Job
+@label HasTwoJobsBox | Two jobs box is checked
+@label DependentsAmount | Dependents (step 3)
+@label OtherIncome | Other income (step 4a)
+@label Deductions | Deductions (step 4b)
+@label ExtraPerPaycheck | Extra each paycheck (step 4c)
+@label IsExempt | Claimed exempt
+@label StateKey | State
+@label StateAllowances | State allowances
 IncomeSourceID -> IncomeSources!
-FormType TEXT! =W-4 [W-4, State form, W-4P, W-4V]
+FormType TEXT! =W-4 [W-4, State form, W-4P, W-4V] | W-4P is for a pension, W-4V for Social Security or unemployment.
 StateKey TEXT
 FilingStatus TEXT [Single or married filing separately, Married filing jointly, Head of household]
 HasTwoJobsBox BOOLEAN! =false
-DependentsAmount DECIMAL(10,2)
+DependentsAmount DECIMAL(10,2) | In dollars, as on the form.
 OtherIncome DECIMAL(12,2)
 Deductions DECIMAL(12,2)
 ExtraPerPaycheck DECIMAL(10,2)
 StateAllowances INTEGER
-IsExempt BOOLEAN! =false
-EffectiveDate DATE! =today
-NextCheckDate DATE
+IsExempt BOOLEAN! =false | Nothing is held back. It ends every February.
+EffectiveDate DATE! =today | The first paycheck it changed.
+NextCheckDate DATE | Halfway through the year is a good time. Move it on after each check.
 Notes TEXT
 
 use TaxReturns | One return for one year and place: status, key numbers, refund and how long to keep it.
-@done Status = Rejected, Not needed
-@done Status = Filed, Accepted for DueDate
-@done FiledDate for DueDate, ExtendedDueDate, AmendByDate
 @home D09
 @title TaxYear, PlaceName, Jurisdiction, 'return'
 @subtitle Status
@@ -1517,7 +2387,36 @@ use TaxReturns | One return for one year and place: status, key numbers, refund 
 @date AmendByDate | Deadline | 60 | Last day to amend for a refund
 @date KeepUntilDate | Ends | 0 | Safe to shred
 @date FiledDate | Happened
-@blur RefundOrAmountOwed AdjustedGrossIncome TaxableIncome TotalTax TotalPayments
+@date RefundExpectedDate | Expected | 0 | Tax refund should arrive
+@date PaidDate | Happened
+@money AmountPaid | Spent | PaidDate
+@blur RefundOrAmountOwed AdjustedGrossIncome TaxableIncome TotalTax TotalPayments Notes
+@basic TaxYear Jurisdiction PlaceName FilingStatus Status DueDate FiledDate RefundOrAmountOwed
+@list Status RefundOrAmountOwed FiledDate PersonID
+@group Who and where: PersonID SpousePersonID StateKey LocalPlaceKey ResidencyType ResidentFromDate ResidentUntilDate
+@group Filing: FiledWith PreparerPersonID PreparerOrganizationID PreparerFee ExtensionFiledDate ExtendedDueDate AcceptedDate
+@group Key numbers: AdjustedGrossIncome DeductionType DeductionAmount TaxableIncome TotalTax TotalPayments
+@group Your refund: RefundMethod RefundAccountID RefundExpectedDate RefundCheckedDate RefundStatusText RefundReceivedDate RefundReceivedAmount RefundTransactionID
+@group What you owed: AmountPaid PaidDate PaymentTransactionID PaymentPlanMonthly
+@group Keeping and fixing it: OriginalReturnID AmendByDate KeepUntilDate KeepReason
+@label Jurisdiction | Federal, state or local
+@label PlaceName | State, city or county
+@label RefundOrAmountOwed | Refund, or what you owe
+@label PersonID | Whose return
+@label SpousePersonID | Spouse
+@label PreparerPersonID | Who did it
+@label PreparerOrganizationID | Company that did it
+@label RefundStatusText | What the site said
+@label OriginalReturnID | Return it corrects
+@label PaymentPlanMonthly | Payment plan, monthly
+@label StateKey | State
+@label LocalPlaceKey | City or county on the map
+@label ResidentFromDate | Lived there from
+@label ResidentUntilDate | Lived there until
+@done Status = Not needed for DueDate, ExtendedDueDate, AmendByDate
+@done Status = Filed, Accepted for DueDate, ExtendedDueDate
+@done FiledDate for DueDate, ExtendedDueDate
+@done RefundReceivedDate for RefundExpectedDate
 ~FilingStatus TEXT [Single, Married filing jointly, Married filing separately, Head of household, Qualifying surviving spouse]
 -FileURL
 -unique? PersonID, TaxYear, Jurisdiction, StateKey
@@ -1527,18 +2426,17 @@ use TaxReturns | One return for one year and place: status, key numbers, refund 
 +PlaceName TEXT | For a state or local return: Ohio, or the city, county or school district.
 +LocalPlaceKey TEXT | A places key for the city or county of a local return.
 +DueDate DATE
-+ExtensionFiledDate DATE
++ExtensionFiledDate DATE | More time to send the return. What you owe is still due on the first date.
 +ExtendedDueDate DATE | More time to file, not to pay.
-+ResidencyType TEXT [Full year, Part year, Nonresident]
++ResidencyType TEXT [Full year, Part year, Nonresident] | Part year when you moved in or out of the state.
 +ResidentFromDate DATE
 +ResidentUntilDate DATE
 +AdjustedGrossIncome DECIMAL(14,2) | Last year's is asked for when you e-file.
-+TaxableIncome DECIMAL(14,2)
-+DeductionType TEXT [Standard, Itemized]
++TaxableIncome DECIMAL(14,2) | After deductions.
++DeductionType TEXT [Standard, Itemized] | Standard is a flat amount. Itemized adds up your own list.
 +DeductionAmount DECIMAL(12,2)
-+TotalTax DECIMAL(12,2)
++TotalTax DECIMAL(12,2) | The tax for the whole year, before what was already paid.
 +TotalPayments DECIMAL(12,2) | Withheld plus estimated payments.
-+CapitalLossCarryover DECIMAL(12,2)
 +PreparerPersonID -> People
 +PreparerOrganizationID -> Organizations
 +PreparerFee DECIMAL(10,2)
@@ -1546,30 +2444,73 @@ use TaxReturns | One return for one year and place: status, key numbers, refund 
 +RefundReceivedDate DATE
 +RefundTransactionID -> Transactions
 +PaymentTransactionID -> Transactions | What you paid, when you owed.
-+RefundCheckedDate DATE
++RefundCheckedDate DATE | The official page updates once a day at most.
 +RefundStatusText TEXT | What the official site said.
 +PaymentPlanMonthly DECIMAL(10,2)
 +OriginalReturnID -> TaxReturns | For an amended return.
-+AmendByDate DATE
-+KeepUntilDate DATE
-+KeepReason TEXT
++AmendByDate DATE | Usually three years after you filed.
++KeepUntilDate DATE | Filled from the official rule. Home and investment papers can need longer.
++KeepReason TEXT | Why that long.
 +Notes TEXT
 @money PreparerFee | Spent | FiledDate
+~RefundOrAmountOwed DECIMAL(12,2) | A refund is a plain number. What you owe is a minus number. As it says on the return.
++AcceptedDate DATE | When they said it went through. Refund time counts from here.
++RefundExpectedDate DATE | About 21 days after it's accepted; longer on paper or with some credits.
++RefundAccountID -> Accounts | Where it should land.
++RefundReceivedAmount DECIMAL(12,2) | What came, when it isn't what you expected. They must write to say why.
++AmountPaid DECIMAL(12,2) | What you paid with the return, as a plain amount.
++PaidDate DATE
+~FiledDate DATE | The day you sent it. Clear it if the return is rejected, so the due date comes back.
+table TaxCarryovers | Something a return leaves for a later year: a leftover loss, credit or gift, or the after-tax part of an IRA. Easy to lose when you change tax programs.
+@home D09
+@also D07 D05 B01
+@title CarryoverType, Amount
+@subtitle TaxReturnID
+@basic TaxReturnID CarryoverType Amount LastYearToUse
+@list LastYearToUse UsedOnReturnID StateKey
+@label CarryoverType | Kind
+@label TaxReturnID | From this return
+@label UsedOnReturnID | Used on this return
+@label StateKey | State
+@label LastYearToUse | Last tax year you can use it
+@blur Amount
+TaxReturnID -> TaxReturns!
+CarryoverType TEXT! [Short-term capital loss, Long-term capital loss, Giving over the limit, Rental or passive loss, Business loss, Home office costs, Education credit, Energy credit, Foreign tax credit, After-tax money in an IRA, Other]
+Amount DECIMAL(12,2)! | As the return shows it, a plain positive amount.
+LastYearToUse INTEGER | Giving lasts five more years. Most losses never run out, so leave it empty.
+UsedOnReturnID -> TaxReturns | The next return, once you've used it. What's left then is a new row there.
+StateKey TEXT | Only when a state keeps its own number.
+Notes TEXT
+unique? TaxReturnID, CarryoverType, StateKey
 use TaxDocuments | Each form you should get, checked off as it comes. Last year's list shows what's missing.
-@done Status = Not needed
 @home D09
 @also A01 D07 D03 K06
 @title TaxYear, DocumentType, IssuerOrganizationID, IssuerName
 @subtitle Status, PersonID
-@date ExpectedByDate | Due | 0 | Form should be here
+@date ExpectedByDate | Expected | 0 | Form should be here
 @date ReceivedDate | Happened
 @blur Amount
+@basic DocumentType TaxYear IssuerOrganizationID IssuerName Status ExpectedByDate PersonID
+@list Status ExpectedByDate PersonID Amount
+@group When it comes: ReceivedDate HowItComes LastYearDocumentID CorrectionOfID
+@group What it's about: IncomeSourceID AccountID TaxReturnID StateKey
+@label DocumentType | Form
+@label IssuerOrganizationID | Who sends it
+@label IssuerName | Who sends it, if no page
+@label PersonID | Whose form
+@label LastYearDocumentID | Last year's
+@label CorrectionOfID | Corrects this one
+@label StateKey | State
+@label Amount | Main amount
+@label TaxReturnID | Used on this return
+@done Status = Received, Corrected, Not needed for ExpectedByDate
+@done ReceivedDate for ExpectedByDate
 -FileURL
 ~PersonID -> People | Empty means you.
 ~DocumentType TEXT! [W-2, W-2c, 1099-NEC, 1099-MISC, 1099-K, 1099-INT, 1099-DIV, 1099-OID, 1099-B, 1099-DA, 1099-S, 1099-R, 1099-Q, 1099-SA, 1099-G, 1099-C, SSA-1099, K-1, 1098, 1098-E, 1098-T, 1098-C, 1095-A, 1095-B, 1095-C, 5498, 5498-SA, State form, Year-end statement, Child care statement, Gift letter, Property tax bill, Other]
 +IssuerName TEXT
-+Status TEXT! =Expected [Expected, Received, Late, Asked for it, Wrong, Corrected, Not needed]
-+ExpectedByDate DATE
++Status TEXT! =Expected [Expected, Received, Late, Asked for it, Wrong, Corrected, Not needed] | Wrong: ask for a corrected one, and add that as a new form.
++ExpectedByDate DATE | Most must be sent by January 31; brokers get until mid February.
 +HowItComes TEXT [Mail, Online account, Email]
 +IncomeSourceID -> IncomeSources
 +AccountID -> Accounts
@@ -1580,10 +2521,18 @@ use TaxDocuments | Each form you should get, checked off as it comes. Last year'
 +CorrectionOfID -> TaxDocuments
 +Notes TEXT
 +index TaxYear, Status
+~Amount DECIMAL(14,2) | The biggest box, just to tell it apart. Each box can be listed below.
 table TaxDocumentAmounts | The boxes on a form, so this year can sit next to last year and the estimate can add them up.
 @home D09
 @part TaxDocuments
 @title BoxCode, Label
+@basic TaxDocumentID BoxCode Label Amount ValueText
+@list Amount ValueText StateKey
+@label TaxDocumentID | Form
+@label BoxCode | Box
+@label Label | What it says
+@label ValueText | Code or word
+@label StateKey | State
 TaxDocumentID -> TaxDocuments!
 BoxCode TEXT! | e.g. 1, 2, 12a.
 Label TEXT! | e.g. Wages.
@@ -1596,21 +2545,35 @@ use TaxItems | One deduction, credit or adjustment for a year: whether it fits y
 @also D05 F05 G01 B01
 @title Item, TaxYear
 @subtitle PersonID, ItemType
-@blur Amount
+@blur Amount AnswersJSON Notes
+@basic Item ItemType TaxYear Amount Eligibility PersonID
+@list ItemType Amount Eligibility IsClaimed
+@group Where it goes: TaxReturnID Jurisdiction StateKey ForPersonID NeedsItemizing IsClaimed
+@group Does it fit you: AnswersJSON OpenQuestion SourceURL SourceCheckedDate ItemKey
+@label Item | Deduction or credit
+@label Eligibility | Does it fit you?
+@label ForPersonID | About which child or student
+@label NeedsItemizing | Only if you itemize
+@label AnswersJSON | Your answers
+@label OpenQuestion | Question for your preparer
+@label ItemKey | Its page in Seymour
+@label SourceURL | Official page
+@label IsClaimed | On your return
+@label StateKey | State
 ~CurrencyCode TEXT | Three letters, e.g. USD.
-~ItemType TEXT! =Deduction [Deduction, Credit, Adjustment, Business expense, Exclusion]
+~ItemType TEXT! =Deduction [Deduction, Credit, Adjustment, Business expense, Exclusion] | A credit cuts the tax itself. A deduction cuts the income that's taxed.
 ~Amount DECIMAL(12,2) | Your own total when you don't list entries.
 ~Eligibility TEXT! =Check [Likely, Check, Not this year]
 +ItemKey TEXT | e.g. child-care-credit; opens the shipped page for that year.
 +Jurisdiction TEXT! =Federal [Federal, State, Local]
 +StateKey TEXT
 +ForPersonID -> People | The child or student it's about.
-+NeedsItemizing BOOLEAN! =false
++NeedsItemizing BOOLEAN! =false | It only helps when your list beats the standard deduction.
 +AnswersJSON TEXT | Your answers to the plain questions.
 +OpenQuestion TEXT | What to ask your preparer.
 +SourceURL TEXT
 +SourceCheckedDate DATE
-+IsClaimed BOOLEAN
++IsClaimed BOOLEAN | You really used it on the return.
 table TaxItemEntries | One gift, bill, trip or receipt behind a deduction, with its proof. Each record counts once per item.
 @home D09
 @also D05 F05 G01 G06 D08
@@ -1618,9 +2581,14 @@ table TaxItemEntries | One gift, bill, trip or receipt behind a deduction, with 
 @title Description, EntryDate
 @date EntryDate | Happened
 @blur Amount
+@basic TaxItemID EntryDate Description Amount ProofStatus
+@list Amount ProofStatus ProofNeeded
+@label TaxItemID | Deduction or credit
+@label AttachmentID | Proof
+@label IsReimbursed | Someone paid you back
 TaxItemID -> TaxItems!
 EntryDate DATE! =today
-Description TEXT!
+Description TEXT! | e.g. Coats to the shelter.
 Amount DECIMAL(12,2)! | For miles: miles times that date's rate, worked out when added.
 EntityType TEXT | The donation, transaction, medical bill or trip it comes from.
 EntityKey TEXT
@@ -1632,21 +2600,30 @@ Notes TEXT
 unique? TaxItemID, EntityType, EntityKey
 table TaxDependents | Who can be claimed in a year, and by whom. Handles shared custody and a parent you support.
 @home D09
-@blur AgreementText TheirIncome
+@blur AgreementText TheirIncome Notes
 @also G02
 @title PersonID, TaxYear
+@basic PersonID TaxYear ClaimedBy Relationship NightsWithYou
+@list ClaimedBy NightsWithYou ChildCareCost
+@label ClaimedBy | Who claims them
+@label ClaimedByPersonID | Name of who claims them
+@label NightsWithYou | Nights with you
+@label SupportPercent | You pay for (percent)
+@label TheirIncome | Their own income
+@label AgreementText | What you agreed
+@label HasReleaseForm | Have the release form
 PersonID -> People!
 TaxYear INTEGER! | The year you claim them for.
 Relationship TEXT [Child, Stepchild, Foster child, Grandchild, Sibling, Parent, Other relative, Not related]
 ClaimedBy TEXT! =You [You, Other parent, Someone else, Nobody, Not decided]
 ClaimedByPersonID -> People
 NightsWithYou INTEGER | Of the year.
-SupportPercent DECIMAL(5,2)
-IsStudent BOOLEAN
+SupportPercent DECIMAL(5,2) | How much of their living costs you cover.
+IsStudent BOOLEAN | Full time for part of five months.
 TheirIncome DECIMAL(12,2)
 AgreementText TEXT | e.g. Even years, per the custody order.
 HasReleaseForm BOOLEAN | Form 8332 from the other parent.
-ChildCareCost DECIMAL(12,2)
+ChildCareCost DECIMAL(12,2) | Paid so you could work, for the child care credit. Get the provider's tax ID on paper.
 Notes TEXT
 unique PersonID, TaxYear
 use EstimatedTaxPayments | Quarterly tax payments for income with nothing withheld.
@@ -1658,15 +2635,27 @@ use EstimatedTaxPayments | Quarterly tax payments for income with nothing withhe
 @subtitle PersonID, PaidDate
 @date DueDate | Due | 14 | Estimated tax due
 @date PaidDate | Happened
+@money SuggestedAmount | Planned | DueDate
 @money Amount | Spent | PaidDate
+@basic TaxYear Quarter Jurisdiction DueDate SuggestedAmount Amount PaidDate
+@list DueDate SuggestedAmount Amount PaidDate
+@group Paying it: PaidHow ConfirmationNumber TransactionID AccountID
+@group Whose and where: PersonID PlaceKey CurrencyCode
+@label SuggestedAmount | Amount to pay
+@label Amount | Amount you paid
+@label PersonID | Whose taxes
+@label PlaceKey | State or city
+@label AccountID | Paid from
 ~CurrencyCode TEXT | Three letters, e.g. USD.
 +DueDate DATE
 +SuggestedAmount DECIMAL(12,2) | From your income so far.
 +AccountID -> Accounts
-+PaidHow TEXT [Bank payment on the official site, Card, Check, Payroll withholding, From last refund]
++PaidHow TEXT [Bank payment on the official site, Card, Check, Payroll withholding, From last refund] | From last refund: they kept it, so no money left your bank.
 +Notes TEXT
 -ConfirmationLastFour
 +ConfirmationNumber TEXT | The payment confirmation. Never your tax ID.
+~Amount DECIMAL(12,2) | What you really paid. Empty until then.
++check Amount IS NULL OR Amount = 0 OR PaidDate IS NOT NULL
 table TaxDeadlines | Tax dates that apply to you, from the shipped list for that year and your state, with what you did.
 @done Status = Done, Not for me
 @home D09
@@ -1674,15 +2663,20 @@ table TaxDeadlines | Tax dates that apply to you, from the shipped list for that
 @reference
 @title Name
 @date DueDate | Deadline | 14 | Tax date
+@basic Name DueDate TaxYear Status DeadlineKey JurisdictionPlaceKey SourceURL SourceCheckedDate
+@list DueDate Status Reason
+@label DeadlineKey | Seymour's own name for it
+@label JurisdictionPlaceKey | Place
+@label SourceURL | Official page
 DeadlineKey TEXT! | e.g. us-2027-04-15-return.
 Name TEXT!
 TaxYear INTEGER!
 JurisdictionPlaceKey TEXT! | country:US, or a state or city.
-DueDate DATE!
+DueDate DATE! | The official date, already moved for weekends and holidays.
 Reason TEXT | Why it applies to you.
 SourceURL TEXT!
 SourceCheckedDate DATE!
-Status TEXT! =Coming [Coming, Done, Extended, Not for me]
+Status TEXT! =Coming [Coming, Done, Extended, Not for me] | Not for me hides it for this year.
 DoneDate DATE
 TaskID -> Tasks
 unique DeadlineKey
@@ -1720,6 +2714,18 @@ table TaxEstimates | A running estimate, or a side-by-side of filing choices, wi
 @subtitle EstimatedDate, DeductionType
 @date EstimatedDate | Happened
 @blur EstimatedTax RefundOrOwed
+@basic Name TaxYear FilingStatus DeductionType Wages Withheld
+@list FilingStatus DeductionType EstimatedTax RefundOrOwed
+@group Income: SpouseWages SelfEmploymentProfit InterestAndDividends CapitalGains OtherIncome
+@group What lowers it: Adjustments ItemizedTotal Credits
+@group Already paid: SpouseWithheld EstimatedPayments
+@group Result: EstimatedTax RefundOrOwed FiguresYear EstimatedDate IsRunning JurisdictionPlaceKey
+@label RefundOrOwed | Refund, or what you'd owe
+@label IsRunning | Keep it up to date
+@label JurisdictionPlaceKey | Place
+@label FiguresYear | Tax figures from
+@label Withheld | Tax held from pay
+@label SpouseWithheld | Tax held from spouse's pay
 Name TEXT! | e.g. Joint, itemized.
 TaxYear INTEGER!
 JurisdictionPlaceKey TEXT! =country:US
@@ -1729,13 +2735,13 @@ EstimatedDate DATE! =today
 Wages DECIMAL(14,2) | Filled from pay stubs and carried to year end; change any of them.
 SelfEmploymentProfit DECIMAL(14,2) | Income minus costs.
 InterestAndDividends DECIMAL(14,2)
-CapitalGains DECIMAL(14,2)
+CapitalGains DECIMAL(14,2) | Profit from things you sold, less losses.
 OtherIncome DECIMAL(14,2)
-Adjustments DECIMAL(14,2)
-ItemizedTotal DECIMAL(14,2)
-Credits DECIMAL(12,2)
-Withheld DECIMAL(12,2)
-EstimatedPayments DECIMAL(12,2)
+Adjustments DECIMAL(14,2) | Things that count even if you don't itemize, such as student loan interest or an HSA.
+ItemizedTotal DECIMAL(14,2) | Mortgage interest, giving, state tax and big medical bills together.
+Credits DECIMAL(12,2) | These cut the tax dollar for dollar.
+Withheld DECIMAL(12,2) | Federal tax from every paycheck, carried to year end.
+EstimatedPayments DECIMAL(12,2) | Paid to the government yourself, four times a year.
 SpouseWages DECIMAL(14,2)
 SpouseWithheld DECIMAL(12,2)
 EstimatedTax DECIMAL(12,2) | Snapshot of the result.
@@ -1745,15 +2751,30 @@ IsRunning BOOLEAN! =false | The one that updates through the year.
 Notes TEXT
 unique TaxYear, JurisdictionPlaceKey, Name
 table TaxNotices | A letter from a tax agency: which one, what it says you owe, how long you have and your reply.
-@done Status = Paid, Settled
 @home D09
-@blur WhatItSays
+@blur WhatItSays Notes
 @also H02 E04
 @title 'Tax notice', NoticeCode, OrganizationID
 @subtitle PersonID, Status, NoticeDate
 @date ReplyByDate | Deadline | 14 | Reply by
 @date NoticeDate | Happened
-@money AmountTheySay | Owed | ReplyByDate
+@money AmountTheySay | Price | ReplyByDate
+@basic NoticeCode OrganizationID NoticeDate WhatItSays AmountTheySay ReplyByDate Status
+@list Status ReplyByDate AmountTheySay TaxYear
+@group Is it right: RealOrFake DoYouAgree TaxYear TaxReturnID Jurisdiction StateKey PersonID ReceivedDate
+@group Your answer: SentDocumentID TransactionID ResolvedDate
+@label NoticeCode | Notice number
+@label OrganizationID | Who sent it
+@label AmountTheySay | They say you owe
+@label RealOrFake | Real or fake?
+@label DoYouAgree | Do you agree?
+@label SentDocumentID | Your letter
+@label TransactionID | Payment
+@label StateKey | State
+@label PersonID | Whose notice
+@done Status = Paid, Settled
+@done Status = Replied, Payment plan, Appealing for ReplyByDate
+@done RealOrFake = Fake
 NoticeCode TEXT | The number in the corner, e.g. CP2000.
 OrganizationID -> Organizations | IRS, or the state or local agency.
 Jurisdiction TEXT! =Federal [Federal, State, Local]
@@ -1763,9 +2784,9 @@ TaxYear INTEGER
 PersonID -> People
 NoticeDate DATE
 ReceivedDate DATE
-ReplyByDate DATE
-WhatItSays TEXT
-AmountTheySay DECIMAL(12,2)
+ReplyByDate DATE | Printed on the letter. Replying on time keeps your right to appeal.
+WhatItSays TEXT | In your own words.
+AmountTheySay DECIMAL(12,2) | Not a debt until you've checked it. A payment is recorded when you make it.
 DoYouAgree TEXT! =Not sure [Yes, Partly, No, Not sure]
 Status TEXT! =New [New, Checking, Replied, Paid, Payment plan, Appealing, Settled]
 RealOrFake TEXT! =Not checked [Not checked, Real, Fake] | Check it in your official online account; agencies don't start with a call or text.
@@ -1778,25 +2799,79 @@ table HomeOffices | A home office for one side business in one year.
 @also G01 A01
 @title TaxYear, IncomeSourceID
 @subtitle HomeID, Method
+@basic IncomeSourceID TaxYear HomeID RoomID OfficeSquareFeet Method
+@list Method OfficeSquareFeet HomeID
+@label IncomeSourceID | Side business
+@label IsOnlyForWork | Used only for work
 IncomeSourceID -> IncomeSources!
 HomeID -> Homes
 RoomID -> Rooms
 TaxYear INTEGER!
-Method TEXT! =Simplified [Simplified, Actual costs]
-OfficeSquareFeet INTEGER
+Method TEXT! =Simplified [Simplified, Actual costs] | Simplified is a flat rate for each square foot. Actual costs needs your home's bills.
+OfficeSquareFeet INTEGER | Length times width of the part you work in.
 HomeSquareFeet INTEGER | Filled from the home.
 FromDate DATE
-UntilDate DATE
+UntilDate DATE | Empty = through December.
 IsOnlyForWork BOOLEAN! =true | Must be used only and regularly for the business.
 Notes TEXT
 unique IncomeSourceID, HomeID, TaxYear
+table BusinessEquipment | A computer, tool or appliance bought for side work or a rental, and how much of its cost has been written off so far.
+@home D09
+@also G03 G04 A01
+@title Name
+@subtitle IncomeSourceID, FirstUsedDate
+@basic Name IncomeSourceID Cost FirstUsedDate BusinessPercent WriteOffHow
+@list Cost BusinessPercent WriteOffHow WrittenOffSoFar
+@group Writing it off: WriteOffYears WrittenOffSoFar WrittenOffThroughYear StoppedDate SalePrice
+@group The thing itself: BelongingID VehicleID TransactionID
+@label IncomeSourceID | Side business or rental
+@label BusinessPercent | Used for work (percent)
+@label WriteOffHow | How it's written off
+@label WriteOffYears | Over how many years
+@label WrittenOffSoFar | Written off so far
+@label BelongingID | In your home inventory
+@label StoppedDate | Sold or stopped using for work
+@date FirstUsedDate | Happened
+@date StoppedDate | Happened
+@money Cost | Price | FirstUsedDate
+IncomeSourceID -> IncomeSources!
+Name TEXT!
+Cost DECIMAL(12,2)! | The full price. The payment is what counts as spent; this is only for taxes.
+FirstUsedDate DATE! | The day it was ready to use for work, not the day you bought it.
+BusinessPercent DECIMAL(5,2)! =100 | More than half is needed to write it all off at once.
+WriteOffHow TEXT! =Not decided [Not decided, All in the first year, Spread over years]
+WriteOffYears INTEGER | Often 5 for computers and cars, 7 for furniture and tools.
+WrittenOffSoFar DECIMAL(12,2) | From your last return. Next year needs it, and so does selling it.
+WrittenOffThroughYear INTEGER | The last tax year in that number.
+StoppedDate DATE
+SalePrice DECIMAL(12,2) | Selling for more than what's left can be taxed.
+TransactionID -> Transactions
+BelongingID -> Belongings
+VehicleID -> Vehicles
+Notes TEXT
+check BusinessPercent BETWEEN 0 AND 100
 table PropertyTaxes | One year of tax on a home, land or vehicle: what they say it's worth, the bill and your appeal window.
 @home D09
 @also G01 G06
 @title 'Property tax', TaxYear, HomeID, AssetID
 @subtitle AppealByDate, OrganizationID
 @date AppealByDate | Deadline | 21 | Assessment appeal ends
-@money TaxAmount | Owed | AssessedDate
+@money TaxAmount | Price | AssessedDate
+@basic HomeID AssetID TaxYear TaxAmount MarketValue AppealByDate
+@list TaxAmount MarketValue AppealByDate AppealChoice
+@group The assessment: AssessedDate AssessedValue TaxableValue OrganizationID JurisdictionPlaceKey ParcelLookupURL
+@group The bill: SpecialFees IsPaidByEscrow AppealChoice
+@label HomeID | Home
+@label AssetID | Land or vehicle
+@label TaxAmount | Tax for the year
+@label MarketValue | What they say it's worth
+@label AssessedValue | Value they tax
+@label TaxableValue | Value after exemptions
+@label IsPaidByEscrow | Mortgage company pays it
+@label ParcelLookupURL | County's page for it
+@label JurisdictionPlaceKey | County or city
+@label AppealChoice | Appealing it?
+@done AppealChoice = Appealing, Not appealing
 HomeID -> Homes
 AssetID -> Assets
 OrganizationID -> Organizations | The assessor or tax collector.
@@ -1804,48 +2879,61 @@ JurisdictionPlaceKey TEXT
 TaxYear INTEGER!
 AssessedDate DATE
 MarketValue DECIMAL(14,2) | What they say it's worth.
-AssessedValue DECIMAL(14,2)
+AssessedValue DECIMAL(14,2) | Many places tax only part of what it's worth.
 TaxableValue DECIMAL(14,2) | After exemptions.
-TaxAmount DECIMAL(12,2)
+TaxAmount DECIMAL(12,2) | The whole year's bill. Each installment below is what counts when it's paid.
 SpecialFees DECIMAL(10,2) | Trash or road charges on the bill; often not deductible.
-IsPaidByEscrow BOOLEAN! =false
-AppealByDate DATE
+IsPaidByEscrow BOOLEAN! =false | Part of your mortgage payment is saved up for this.
+AppealByDate DATE | Often only a few weeks after the letter comes.
 ParcelLookupURL TEXT
 Notes TEXT
 check HomeID IS NOT NULL OR AssetID IS NOT NULL
+AppealChoice TEXT! =Not decided [Not decided, Appealing, Not appealing]
 table PropertyTaxPayments | Each installment of a property tax bill.
-@done PaidDate
 @home D09
 @part PropertyTaxes
 @title DueDate
 @date DueDate | Due | 21 | Property tax due
 @date DiscountByDate | Deadline | 7 | Pay early for the discount
-@money Amount | Spent | PaidDate
+@money AmountPaid | Spent | PaidDate
+@money Amount | Planned | DueDate
+@basic PropertyTaxID DueDate Amount AmountPaid PaidDate
+@list Amount AmountPaid PaidDate
+@label PropertyTaxID | Property tax bill
+@label Amount | Amount due
+@done PaidDate
 PropertyTaxID -> PropertyTaxes!
 DueDate DATE!
-Amount DECIMAL(12,2)!
+Amount DECIMAL(12,2)! | What this installment asks for.
 DiscountByDate DATE
 DiscountPercent DECIMAL(5,2)
-PaidDate DATE
-TransactionID -> Transactions
+PaidDate DATE | The day you or the mortgage company paid it.
+TransactionID -> Transactions | Empty when the mortgage company paid it for you.
 unique PropertyTaxID, DueDate
+AmountPaid DECIMAL(12,2) | What was really paid, after any discount or late charge. Empty until then.
+check AmountPaid IS NULL OR PaidDate IS NOT NULL
 table PropertyTaxExemptions | A cut in property tax you may qualify for, and whether you applied.
-@done Status = Not for me, Ended
-@done Status = Applied, Approved for ApplyByDate
 @home D09
 @also G01 E06
 @title ExemptionType, HomeID
 @subtitle Status, ApplyByDate
 @date ApplyByDate | Deadline | 30 | Apply by
 @date RenewByDate | Deadline | 30 | Renew by
+@basic HomeID ExemptionType Status ApplyByDate AmountOff
+@list Status ApplyByDate AmountOff RenewByDate
+@label ExemptionType | Kind of cut
+@label AmountOff | Amount it takes off
+@label SourceURL | Official page
+@done Status = Not for me, Ended
+@done Status = Applied, Approved, Denied for ApplyByDate
 HomeID -> Homes!
-ExemptionType TEXT! [Primary home, Senior, Disability, Surviving spouse, Low income, Solar, Farm or land, Historic, Other]
+ExemptionType TEXT! [Primary home, Senior, Disability, Surviving spouse, Low income, Solar, Farm or land, Historic, Other] | Primary home is often called homestead. Many people qualify and never ask.
 Status TEXT! =Check [Check, Applied, Approved, Denied, Not for me, Ended]
 AmountOff DECIMAL(12,2) | Taken off the value or the bill, as they state it.
 ApplyByDate DATE
 AppliedDate DATE
-RenewByDate DATE
-StartYear INTEGER
+RenewByDate DATE | Some have to be asked for again every year.
+StartYear INTEGER | The first tax year it counts.
 SourceURL TEXT
 Notes TEXT
 extend AllowanceLedger
@@ -1861,21 +2949,21 @@ extend VehicleTrips
 +ReasonText TEXT | Why you went. The tax record needs it.
 
 # ============================================================ OUTSIDE SOURCES
-source fdic | FDIC BankFind | https://api.fdic.gov/banks | none | Public domain | free | A bank name or certificate number
-source fdic-rates | FDIC national rates | https://www.fdic.gov/national-rates-and-rate-caps | none | Public domain | free, copied monthly into shipped content | Nothing
-source ncua | NCUA credit union list | https://mapping.ncua.gov | none | Public domain | free, copied into shipped content | Nothing
-source bls | BLS Consumer Price Index | https://api.bls.gov/publicAPI/v1 | none (25 requests a day) | Public domain | free | An index and dates
-source fhfa | FHFA House Price Index | https://www.fhfa.gov/data/hpi | none | Public domain | free, copied each quarter into shipped content | Nothing
-source sec-edgar | SEC company and fund filings | https://data.sec.gov | none | Public domain | free | A company number
-source end-of-day-prices | End-of-day stock and fund prices | https://www.alphavantage.co | your own free key | Personal use under their terms (verify) | free, small daily limit | A ticker symbol, never how many you own
-source investor-check | FINRA BrokerCheck and SEC adviser search | https://brokercheck.finra.org | none | Link only | free | Nothing until you tap it
-source credit-official | AnnualCreditReport.com and the bureaus' freeze pages | https://www.annualcreditreport.com | none | Link only | free | Nothing until you tap it
-source cfpb | Consumer Financial Protection Bureau help and complaints | https://www.consumerfinance.gov | none | Link only | free | Nothing until you tap it
-source identitytheft-gov | FTC IdentityTheft.gov | https://www.identitytheft.gov | none | Link only | free | Nothing until you tap it
-source studentaid | Federal Student Aid | https://studentaid.gov | none | Link only | free | Nothing until you tap it
-source irs | IRS pages, refund status, online account, withholding estimator and local help finder | https://www.irs.gov | none | Link only; yearly figures copied into shipped content with their date | free | Nothing until you tap it
+source fdic | FDIC BankFind | https://api.fdic.gov/banks | none | Public domain; a key is optional for now (checked Dec 24, 2026) | free | A bank name or certificate number
+source fdic-rates | FDIC national rates | https://www.fdic.gov/national-rates-and-rate-caps | none | Public domain (not confirmed) | free, copied monthly into shipped content | Nothing
+source ncua | NCUA credit union list | https://mapping.ncua.gov | none | Public domain (not confirmed) | free, copied into shipped content | Nothing
+source bls | BLS Consumer Price Index | https://api.bls.gov/publicAPI/v1 | none (25 requests a day) | Public domain (checked Dec 24, 2026) | free | An index and dates
+source fhfa | FHFA House Price Index | https://www.fhfa.gov/data/hpi | none | Public domain (checked Dec 24, 2026) | free, copied each quarter into shipped content | Nothing
+source sec-edgar | SEC company and fund filings | https://data.sec.gov | none | Public domain; request limit and app-name rule not read (not confirmed) | free | A company number
+source end-of-day-prices | End-of-day stock and fund prices | https://www.alphavantage.co | your own free key | Personal, non-commercial use only; no passing data to others (checked Dec 24, 2026) | free, 25 requests a day; more is paid | A ticker symbol, never how many you own
+source investor-check | FINRA BrokerCheck and SEC adviser search | https://brokercheck.finra.org | none | Link only (checked Dec 24, 2026) | free | Nothing until you tap it
+source credit-official | AnnualCreditReport.com and the bureaus' freeze pages | https://www.annualcreditreport.com | none | Link only (checked Dec 24, 2026) | free | Nothing until you tap it
+source cfpb | Consumer Financial Protection Bureau help and complaints | https://www.consumerfinance.gov | none | Link only; published complaint stories ended August 2026 (checked Dec 24, 2026) | free | Nothing until you tap it
+source identitytheft-gov | FTC IdentityTheft.gov | https://www.identitytheft.gov | none | Link only (not confirmed) | free | Nothing until you tap it
+source studentaid | Federal Student Aid | https://studentaid.gov | none | Link only; loans are moving to the Treasury Department during 2026, so recheck links (checked Dec 24, 2026) | free | Nothing until you tap it
+source irs | IRS pages, refund status, online account, withholding estimator and local help finder | https://www.irs.gov | none | Link only; yearly figures copied into shipped content with their date (checked Dec 24, 2026) | free | Nothing until you tap it
 source state-tax | Your state tax department | | none | Link only | free | Nothing until you tap it
-source ssa | Social Security statement and estimator | https://www.ssa.gov/myaccount | none | Link only | free | Nothing until you tap it
-source treasurydirect | TreasuryDirect savings bond value and redemption pages | https://www.treasurydirect.gov | none | Link only | free | Nothing until you tap it
-source lost-plans | Labor Department lost and found, PBGC and state unclaimed property | https://lostandfound.dol.gov | none | Link only | free | Nothing until you tap it
-source help-211 | 211 local help | https://www.211.org | none | Link only | free | Nothing until you tap it
+source ssa | Social Security statement and estimator | https://www.ssa.gov/myaccount | none | Link only (checked Dec 24, 2026) | free | Nothing until you tap it
+source treasurydirect | TreasuryDirect savings bond value and redemption pages | https://www.treasurydirect.gov | none | Link only (checked Dec 24, 2026) | free | Nothing until you tap it
+source lost-plans | Labor Department lost and found, PBGC and state unclaimed property | https://lostandfound.dol.gov | none | Link only (checked Dec 24, 2026) | free | Nothing until you tap it
+source help-211 | 211 local help | https://www.211.org | none | Link only (checked Dec 24, 2026) | free | Nothing until you tap it

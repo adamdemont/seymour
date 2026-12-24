@@ -51,15 +51,6 @@
    "MyStatus": "Using"
   },
   {
-   "Key": "l-org-subspace",
-   "Name": "Subspace Mobile",
-   "OrganizationType": "Company",
-   "WebsiteURL": "https://subspace.example.com",
-   "Phone": "800-555-0147",
-   "FraudPhone": "800-555-0148",
-   "MyStatus": "Using"
-  },
-  {
    "Key": "l-org-tardis",
    "Name": "Blue Box Wireless",
    "OrganizationType": "Company",
@@ -189,13 +180,6 @@
    "HomeID": "home-maple",
    "RoomID": "room-office",
    "ContentsText": "Chargers and cables, in labeled bags"
-  },
-  {
-   "Key": "l-sto-safe",
-   "Name": "Fire safe",
-   "LocationType": "Safe",
-   "HomeID": "home-maple",
-   "RoomID": "room-basement"
   },
   {
    "Key": "l-sto-mom",
@@ -423,7 +407,9 @@
    "SupportCheckedDate": "today-40",
    "LaunchPrice": 999,
    "WattsInUse": 85,
-   "WattsStandby": 1.5
+   "WattsStandby": 1.5,
+   "RepairScore": 8,
+   "BatterySwap": "You can do it"
   },
   {
    "Key": "l-mod-prose",
@@ -452,7 +438,9 @@
    "SupportSource": "Seven years of updates, from the announcement",
    "SupportCheckedDate": "today-60",
    "LaunchPrice": 799,
-   "WattsInUse": 6
+   "WattsInUse": 6,
+   "RepairScore": 5,
+   "BatterySwap": "A shop can"
   },
   {
    "Key": "l-mod-knightlite",
@@ -998,7 +986,7 @@
    "Name": "Pod Bay backup drive",
    "Category": "Electronics",
    "HomeID": "home-maple",
-   "StorageLocationID": "l-sto-safe",
+   "StorageLocationID": "d1-loc-safe",
    "PurchaseDate": "2024-01-06",
    "PurchasePrice": 129.99,
    "Status": "Stored"
@@ -1018,7 +1006,7 @@
    "Name": "The Outer Limits",
    "Category": "Electronics",
    "HomeID": "home-maple",
-   "RoomID": "room-living",
+   "RoomID": "room-basement",
    "ModelNumber": "CV-55OL",
    "PurchaseDate": "2021-11-26",
    "PurchasePrice": 448,
@@ -1320,7 +1308,7 @@
    "HardwareModelID": "l-mod-monolith",
    "BelongingID": "l-bel-modem",
    "IsShared": true,
-   "ServiceSubscriptionID": "l-sub-internet",
+   "ServiceSubscriptionID": "d1-sub-internet",
    "StartedUsingDate": "2019-06-18",
    "ReturnHow": "Drop off at the Monolith counter with the power cord, or ask for a prepaid box",
    "ReplacementCharge": 150,
@@ -1611,7 +1599,9 @@
    "LastSeenAt": "now-5h",
    "WorksWithoutInternet": "Yes",
    "IsSafetyDevice": true,
-   "IfItFails": "It still beeps by itself; no message reaches a phone."
+   "IfItFails": "It still beeps by itself; no message reaches a phone.",
+   "LowAtPercent": 25,
+   "SetupCodeWhere": "On the device"
   },
   {
    "Key": "l-smart-door",
@@ -1647,7 +1637,8 @@
    "FirmwareVersion": "1.9.4",
    "LastSeenAt": "now-1h",
    "WorksWithoutInternet": "Partly",
-   "IfItFails": "Turn the dial by hand. The schedule keeps running."
+   "IfItFails": "Turn the dial by hand. The schedule keeps running.",
+   "SetupCodeWhere": "Saved photo"
   },
   {
    "Key": "l-smart-bell",
@@ -1663,7 +1654,8 @@
    "LastSeenAt": "now-1h",
    "WorksWithoutInternet": "Partly",
    "IfItFails": "The chime still rings; no picture.",
-   "ServiceSubscriptionID": "l-sub-video"
+   "ServiceSubscriptionID": "l-sub-video",
+   "SetupCodeWhere": "Lost"
   },
   {
    "Key": "l-smart-feeder",
@@ -2293,7 +2285,8 @@
    "OrderedDate": "today-25",
    "ReturnByDate": "today+5",
    "OrderID": "l-ord-parts",
-   "SellerOrganizationID": "l-org-discovery"
+   "SellerOrganizationID": "l-org-discovery",
+   "ShippingAndTax": 14.85
   },
   {
    "Key": "l-bp-gpu",
@@ -2354,7 +2347,8 @@
    "SoftwareProductID": "l-sw-win",
    "Price": 0,
    "Status": "Considering",
-   "FitNotes": "Or the free one."
+   "FitNotes": "Or the free one.",
+   "BuyAtOrBelow": 60
   }
  ],
  "Orders": [
@@ -2483,7 +2477,7 @@
    "Name": "Commodore 64 user's guide",
    "GuideType": "User guide",
    "HardwareModelID": "l-mod-c64",
-   "PaperCopyLocationID": "l-sto-safe",
+   "PaperCopyLocationID": "d1-loc-safe",
    "Notes": "Dad's pencil notes in the margins"
   },
   {
@@ -2699,7 +2693,8 @@
    "ForWhat": "Our own movies and home videos",
    "WebsiteURL": "https://jellyfin.org",
    "DataKeptWhere": "On the device",
-   "HasAds": false
+   "HasAds": false,
+   "RunsOn": "Windows, Mac, Linux, Android, web"
   },
   {
    "Key": "l-sw-libre",
@@ -2713,7 +2708,8 @@
    "WebsiteURL": "https://www.libreoffice.org",
    "WorksOffline": true,
    "DataKeptWhere": "On the device",
-   "ExportFormats": "ODF, DOCX, XLSX, PDF"
+   "ExportFormats": "ODF, DOCX, XLSX, PDF",
+   "RunsOn": "Windows, Mac, Linux"
   },
   {
    "Key": "l-sw-python",
@@ -3307,7 +3303,9 @@
    "PasswordManagerEntry": "Lazarus Backup",
    "UpdatesUntilDate": "today+20",
    "MovesToNewDevice": "After signing out the old one",
-   "ForVersionText": "Version 5 only"
+   "ForVersionText": "Version 5 only",
+   "RegisteredTo": "Rowan Castle",
+   "DownloadURL": "https://lazarus.example.com/version7"
   },
   {
    "Key": "l-lic-slug",
@@ -3347,10 +3345,10 @@
   },
   {
    "Key": "l-svc-mobile",
-   "ProviderOrganizationID": "l-org-subspace",
-   "Name": "Subspace Mobile",
+   "ProviderOrganizationID": "d1-org-mobile",
+   "Name": "Tricorder Mobile",
    "ServiceType": "Mobile",
-   "StatusURL": "https://subspace.example.com/status",
+   "StatusURL": "https://tricorder.example.com/status",
    "StatusPageFormat": "Web page only"
   },
   {
@@ -3396,46 +3394,6 @@
   }
  ],
  "ServiceSubscriptions": [
-  {
-   "Key": "l-sub-internet",
-   "Name": "Home internet",
-   "ITServiceID": "l-svc-net",
-   "OrganizationID": "org-monolith",
-   "PlanName": "Monolith 500",
-   "SubscriptionType": "Internet",
-   "Status": "Active",
-   "StartDate": "2019-06-18",
-   "RenewalDate": "today+12",
-   "Cost": 69.99,
-   "BillingFrequency": "Monthly",
-   "HomeID": "home-maple",
-   "AccountID": "acct-checking",
-   "SpeedPaidMbps": 500,
-   "UploadPaidMbps": 20,
-   "SpeedMeasuredMbps": 388,
-   "EquipmentFee": 14,
-   "ProviderPhone": "440-555-0190",
-   "PromoEndDate": "today+42",
-   "PriceAfterPromo": 89.99,
-   "CancelMethod": "Phone",
-   "WorthIt": "Review",
-   "LastUsedDate": "today"
-  },
-  {
-   "Key": "l-sub-mobile",
-   "Name": "Family phone plan",
-   "ITServiceID": "l-svc-mobile",
-   "OrganizationID": "l-org-subspace",
-   "PlanName": "Hailing Frequencies 3-line",
-   "SubscriptionType": "Mobile phone",
-   "Status": "Active",
-   "StartDate": "2020-09",
-   "RenewalDate": "today+8",
-   "Cost": 112,
-   "BillingFrequency": "Monthly",
-   "MaxUsers": 5,
-   "AccountID": "acct-card"
-  },
   {
    "Key": "l-sub-memex",
    "Name": "Memex Drive 2 TB",
@@ -3571,7 +3529,7 @@
    "EndedAt": "today-17 01:15",
    "ReportedAt": "today-18 19:05",
    "ReferenceNumber": "MB-1959-22",
-   "ServiceSubscriptionID": "l-sub-internet",
+   "ServiceSubscriptionID": "d1-sub-internet",
    "ITServiceID": "l-svc-net",
    "NetworkID": "l-net-home",
    "WhoseProblem": "Theirs",
@@ -3590,7 +3548,7 @@
    "Problem": "Slow",
    "StartedAt": "today-3 19:00",
    "EndedAt": "today-3 23:00",
-   "ServiceSubscriptionID": "l-sub-internet",
+   "ServiceSubscriptionID": "d1-sub-internet",
    "NetworkID": "l-net-home",
    "WhoseProblem": "Unknown",
    "FoundBy": "You"
@@ -3644,11 +3602,11 @@
    "PromisedByDate": "today+3",
    "Outcome": "Waiting on them",
    "EntityType": "ServiceSubscriptions",
-   "EntityKey": "l-sub-internet"
+   "EntityKey": "d1-sub-internet"
   },
   {
    "Key": "l-int-carrier",
-   "OrganizationID": "l-org-subspace",
+   "OrganizationID": "d1-org-mobile",
    "InteractionType": "Chat",
    "InteractionDate": "today-70",
    "Topic": "Turned on the number transfer lock",
@@ -3684,7 +3642,8 @@
    "ExportFormat": "ZIP",
    "SizeGB": 61.4,
    "LastExportDate": "today-370",
-   "NextExportDate": "today-5"
+   "NextExportDate": "today-5",
+   "ExpectedDate": "today-1"
   },
   {
    "Key": "l-exp-rekall",
@@ -3749,7 +3708,7 @@
    "Key": "l-tix-net",
    "Name": "Evening slowdowns",
    "NetworkID": "l-net-home",
-   "ServiceSubscriptionID": "l-sub-internet",
+   "ServiceSubscriptionID": "d1-sub-internet",
    "ProviderOrganizationID": "org-monolith",
    "TicketType": "Service trouble",
    "Status": "Open",
@@ -3888,7 +3847,8 @@
    "Explanation": "Adds up each folder, sorts biggest first, shows ten.",
    "PlatformProductID": "l-sw-mothos",
    "UseCount": 14,
-   "LastUsedAt": "now-4d"
+   "LastUsedAt": "now-4d",
+   "ShortName": ";big"
   },
   {
    "Key": "l-snip-2",
@@ -3926,7 +3886,9 @@
    "OptOutURL": "https://orac.example.com/privacy",
    "PolicyCheckedDate": "today-6m",
    "NextReviewDate": "today+2",
-   "WorkAllows": "With limits"
+   "WorkAllows": "With limits",
+   "RemembersChats": "Off",
+   "LimitText": "40 long questions a day"
   },
   {
    "Key": "l-ai-elliott",
@@ -3948,7 +3910,8 @@
    "Hours": 19.5,
    "TargetHours": 14,
    "Pickups": 410,
-   "TopSoftwareProductID": "l-sw-craft"
+   "TopSoftwareProductID": "l-sw-craft",
+   "NotificationsPerDay": 96
   },
   {
    "Key": "l-scr-2",
@@ -3974,7 +3937,8 @@
    "WeekStartDate": "today-9",
    "Hours": 17,
    "TargetHours": 15,
-   "Pickups": 290
+   "Pickups": 290,
+   "NotificationsPerDay": 61
   },
   {
    "Key": "l-scr-5",
@@ -3983,6 +3947,39 @@
    "Hours": 6.5,
    "TargetHours": 7,
    "TopSoftwareProductID": "l-sw-craft"
+  }
+ ],
+ "ScreenTimeApps": [
+  {
+   "Key": "l-sta-1",
+   "ScreenTimeID": "l-scr-1",
+   "SoftwareProductID": "l-sw-craft",
+   "Hours": 8.5,
+   "DailyLimitMinutes": 60,
+   "LimitWorked": "Asked for more time"
+  },
+  {
+   "Key": "l-sta-2",
+   "ScreenTimeID": "l-scr-1",
+   "SoftwareProductID": "l-sw-chat",
+   "Hours": 4.2,
+   "LimitWorked": "No limit set"
+  },
+  {
+   "Key": "l-sta-3",
+   "ScreenTimeID": "l-scr-1",
+   "AppText": "Video apps",
+   "Hours": 5,
+   "DailyLimitMinutes": 45,
+   "LimitWorked": "Yes"
+  },
+  {
+   "Key": "l-sta-4",
+   "ScreenTimeID": "l-scr-4",
+   "SoftwareProductID": "l-sw-social",
+   "Hours": 6.3,
+   "DailyLimitMinutes": 30,
+   "LimitWorked": "Ignored"
   }
  ],
  "Domains": [
@@ -4017,7 +4014,8 @@
    "OnlineAccountID": "l-acc-planet",
    "RenewalCost": 14,
    "IsTransferLocked": true,
-   "SendsMail": false
+   "SendsMail": false,
+   "GraceDays": 30
   },
   {
    "Key": "l-dom-poems",
@@ -4136,7 +4134,8 @@
    "SoftwareProductID": "l-sw-jelly",
    "Relationship": "Following",
    "Visibility": "Public",
-   "LicenseText": "GPL-2.0"
+   "LicenseText": "GPL-2.0",
+   "WhyText": "It runs our movie nights, so we want to know before an update breaks one."
   },
   {
    "Key": "l-repo-reports",
@@ -4163,7 +4162,10 @@
    "Status": "Running",
    "UpdatedDate": "today-2m",
    "NextUpdateDate": "today+3",
-   "UpdateNotes": "Take a snapshot first. Last time the hub had to be paired again."
+   "UpdateNotes": "Take a snapshot first. Last time the hub had to be paired again.",
+   "LastStatus": "Up",
+   "LastCheckedAt": "today-1 08:00",
+   "ConfigPath": "/srv/hass/config"
   },
   {
    "Key": "l-app-jelly",
@@ -4180,7 +4182,9 @@
    "DependsOnID": "l-app-proxy",
    "Status": "Running",
    "StartedDate": "2023-08-01",
-   "NextUpdateDate": "today+1m"
+   "NextUpdateDate": "today+1m",
+   "LastStatus": "Slow",
+   "LastCheckedAt": "today-1 08:00"
   },
   {
    "Key": "l-app-proxy",
@@ -4255,7 +4259,8 @@
    "LastRestoreTestDate": "today-11m",
    "RestoreTestResult": "Partly",
    "NextRestoreTestDate": "today+1m",
-   "SizeGB": 720
+   "SizeGB": 720,
+   "DeletedAfterDaysOff": 180
   },
   {
    "Key": "l-bak-kitt",
@@ -4338,7 +4343,7 @@
    "AutomaticFromAddress": "192.168.42.100",
    "AutomaticUntilAddress": "192.168.42.199",
    "DNSServers": "9.9.9.9",
-   "ServiceSubscriptionID": "l-sub-internet",
+   "ServiceSubscriptionID": "d1-sub-internet",
    "HomeID": "home-maple",
    "SavedPlaceID": "place-home",
    "AutoJoins": true,
@@ -4360,7 +4365,8 @@
    "IsIsolated": true,
    "HomeID": "home-maple",
    "PasswordManagerEntry": "Guest Wi-Fi",
-   "PasswordChangedDate": "today-2m"
+   "PasswordChangedDate": "today-2m",
+   "HowGuestsJoin": "Scan the card on the fridge."
   },
   {
    "Key": "l-net-iot",
@@ -4387,11 +4393,11 @@
   },
   {
    "Key": "l-net-mobile",
-   "Name": "Subspace Mobile",
+   "Name": "Tricorder Mobile",
    "NetworkType": "Mobile",
    "ConnectsBy": "Mobile",
-   "ServiceSubscriptionID": "l-sub-mobile",
-   "OrganizationID": "l-org-subspace"
+   "ServiceSubscriptionID": "d1-sub-phone",
+   "OrganizationID": "d1-org-mobile"
   },
   {
    "Key": "l-net-bt",
@@ -4493,7 +4499,8 @@
    "AutomaticPortOpening": "Off",
    "WiFiGeneration": "Wi-Fi 6",
    "MaxMbps": 2400,
-   "PlacementNotes": "Second floor office covers all but the garage and the far yard."
+   "PlacementNotes": "Second floor office covers all but the garage and the far yard.",
+   "LightsText": "Blue = fine. Amber = the modem has no internet."
   },
   {
    "Key": "l-eq-modem",
@@ -4504,7 +4511,9 @@
    "LastRestartDate": "today-3",
    "MaxMbps": 1000,
    "WiFiGeneration": "None",
-   "IsApprovedByProvider": true
+   "IsApprovedByProvider": true,
+   "LightsText": "Solid white = fine. Blinking white = connecting. Red = no internet.",
+   "IsBridged": true
   },
   {
    "Key": "l-eq-switch",
@@ -4822,7 +4831,7 @@
    "TestedAt": "today-3 20:30",
    "ConnectedBy": "Wired",
    "NetworkID": "l-net-home",
-   "ServiceSubscriptionID": "l-sub-internet",
+   "ServiceSubscriptionID": "d1-sub-internet",
    "TestTool": "speed.example.com",
    "HardwareItemID": "l-dev-hal",
    "RoomID": "room-office",
@@ -4830,14 +4839,16 @@
    "UploadMbps": 18.4,
    "PingMs": 31,
    "JitterMs": 9,
-   "HouseWas": "Quiet"
+   "HouseWas": "Quiet",
+   "PingWhileBusyMs": 48,
+   "TestServer": "Sunnydale"
   },
   {
    "Key": "l-test-2",
    "TestedAt": "today-2 07:15",
    "ConnectedBy": "Wired",
    "NetworkID": "l-net-home",
-   "ServiceSubscriptionID": "l-sub-internet",
+   "ServiceSubscriptionID": "d1-sub-internet",
    "TestTool": "speed.example.com",
    "HardwareItemID": "l-dev-hal",
    "RoomID": "room-office",
@@ -4852,7 +4863,7 @@
    "TestedAt": "today-2 07:25",
    "ConnectedBy": "Wi-Fi 5 GHz",
    "NetworkID": "l-net-home",
-   "ServiceSubscriptionID": "l-sub-internet",
+   "ServiceSubscriptionID": "d1-sub-internet",
    "TestTool": "speed.example.com",
    "HardwareItemID": "l-dev-kitt",
    "RoomID": "room-kitchen",
@@ -4861,14 +4872,16 @@
    "UploadMbps": 19,
    "SignalDBM": -66,
    "MapX": 22,
-   "MapY": 70
+   "MapY": 70,
+   "PingWhileBusyMs": 140,
+   "TestServer": "Sunnydale"
   },
   {
    "Key": "l-test-4",
    "TestedAt": "today-2 07:35",
    "ConnectedBy": "Wi-Fi 2.4 GHz",
    "NetworkID": "l-net-home",
-   "ServiceSubscriptionID": "l-sub-internet",
+   "ServiceSubscriptionID": "d1-sub-internet",
    "TestTool": "speed.example.com",
    "HardwareItemID": "l-dev-kitt",
    "RoomID": "room-garage",
@@ -4882,7 +4895,7 @@
    "TestedAt": "today-90 20:15",
    "ConnectedBy": "Wired",
    "NetworkID": "l-net-home",
-   "ServiceSubscriptionID": "l-sub-internet",
+   "ServiceSubscriptionID": "d1-sub-internet",
    "TestTool": "speed.example.com",
    "RoomID": "room-office",
    "DownloadMbps": 402,
@@ -4931,8 +4944,8 @@
    "Key": "l-line-rowan",
    "LineName": "Mine",
    "PersonPhoneID": "ph-1",
-   "ServiceSubscriptionID": "l-sub-mobile",
-   "CarrierOrganizationID": "l-org-subspace",
+   "ServiceSubscriptionID": "d1-sub-phone",
+   "CarrierOrganizationID": "d1-org-mobile",
    "HardwareItemID": "l-dev-kitt",
    "SIMType": "eSIM",
    "LineCost": 40,
@@ -4951,8 +4964,8 @@
    "LineName": "Morgan's",
    "PersonID": "p-morgan",
    "PersonPhoneID": "ph-2",
-   "ServiceSubscriptionID": "l-sub-mobile",
-   "CarrierOrganizationID": "l-org-subspace",
+   "ServiceSubscriptionID": "d1-sub-phone",
+   "CarrierOrganizationID": "d1-org-mobile",
    "HardwareItemID": "l-dev-ziggy",
    "SIMType": "eSIM",
    "LineCost": 40,
@@ -4962,15 +4975,19 @@
    "TransferLock": "Off",
    "SIMChangeLock": "Not checked",
    "CarrierCodeSet": "Not checked",
-   "LocksCheckedDate": "today-70"
+   "LocksCheckedDate": "today-70",
+   "PromoCredit": 15,
+   "PromoCreditEndDate": "today+26m",
+   "UpgradeFromDate": "today+14m",
+   "EmergencyAddress": "Set"
   },
   {
    "Key": "l-line-elliott",
    "LineName": "Elliott's",
    "PersonID": "p-elliott",
    "PersonPhoneID": "l-ph-elliott",
-   "ServiceSubscriptionID": "l-sub-mobile",
-   "CarrierOrganizationID": "l-org-subspace",
+   "ServiceSubscriptionID": "d1-sub-phone",
+   "CarrierOrganizationID": "d1-org-mobile",
    "HardwareItemID": "l-dev-elphone",
    "SIMType": "Physical",
    "LineCost": 20,
@@ -4985,7 +5002,8 @@
    "LineType": "Home phone",
    "SIMType": "None",
    "CarrierOrganizationID": "org-monolith",
-   "TransferLock": "Not offered"
+   "TransferLock": "Not offered",
+   "EmergencyAddress": "Old address"
   },
   {
    "Key": "l-line-old",
@@ -4998,7 +5016,7 @@
  "DataUse": [
   {
    "Key": "l-data-1",
-   "ServiceSubscriptionID": "l-sub-mobile",
+   "ServiceSubscriptionID": "d1-sub-phone",
    "PhoneLineID": "l-line-elliott",
    "PeriodStartDate": "today-23",
    "PeriodEndDate": "today+7",
@@ -5008,7 +5026,7 @@
   },
   {
    "Key": "l-data-2",
-   "ServiceSubscriptionID": "l-sub-mobile",
+   "ServiceSubscriptionID": "d1-sub-phone",
    "PhoneLineID": "l-line-elliott",
    "PeriodStartDate": "today-53",
    "PeriodEndDate": "today-24",
@@ -5017,7 +5035,7 @@
   },
   {
    "Key": "l-data-3",
-   "ServiceSubscriptionID": "l-sub-mobile",
+   "ServiceSubscriptionID": "d1-sub-phone",
    "PhoneLineID": "l-line-rowan",
    "PeriodStartDate": "today-23",
    "PeriodEndDate": "today+7",
@@ -5026,7 +5044,7 @@
   },
   {
    "Key": "l-data-4",
-   "ServiceSubscriptionID": "l-sub-mobile",
+   "ServiceSubscriptionID": "d1-sub-phone",
    "PhoneLineID": "l-line-rowan",
    "PeriodStartDate": "today-53",
    "PeriodEndDate": "today-24",
@@ -5035,7 +5053,7 @@
   },
   {
    "Key": "l-data-home",
-   "ServiceSubscriptionID": "l-sub-internet",
+   "ServiceSubscriptionID": "d1-sub-internet",
    "PeriodStartDate": "today-23",
    "UsedGB": 684
   }
@@ -5058,7 +5076,9 @@
    "OfferEndDate": "today+6",
    "CheckedDate": "today-2",
    "Verdict": "Best so far",
-   "ReplacesSubscriptionID": "l-sub-internet"
+   "ReplacesSubscriptionID": "d1-sub-internet",
+   "NeedsAutoPay": true,
+   "SignUpReward": "$100 gift card after 90 days"
   },
   {
    "Key": "l-plan-5g",
@@ -5083,8 +5103,9 @@
    "ConnectionType": "Mobile",
    "Verdict": "Looking",
    "CheckedDate": "today-8",
-   "ReplacesSubscriptionID": "l-sub-mobile",
-   "CoverageNotes": "Four bars at Mom's, where ours gets two"
+   "ReplacesSubscriptionID": "d1-sub-phone",
+   "CoverageNotes": "Four bars at Mom's, where ours gets two",
+   "OverageText": "Slows down, no extra charge"
   }
  ],
  "RemoteAccess": [
@@ -5285,13 +5306,15 @@
    "ValidFromDate": "today+47",
    "ValidUntilDate": "today+57",
    "Status": "Bought",
-   "Notes": "Codes still come to the home number by text."
+   "Notes": "Codes still come to the home number by text.",
+   "StartsCounting": "When first used there",
+   "CanTopUp": true
   },
   {
    "Key": "l-tc-roam",
    "TripID": "l-trip-toronto",
    "ConnectionType": "Home plan roaming",
-   "OrganizationID": "l-org-subspace",
+   "OrganizationID": "d1-org-mobile",
    "PhoneLineID": "l-line-morgan",
    "HardwareItemID": "l-dev-ziggy",
    "Price": 30,
@@ -5351,7 +5374,8 @@
    "LegacyPersonID": "p-morgan",
    "OpenedDate": "2009",
    "LastUsedDate": "today",
-   "NextReviewDate": "today+3"
+   "NextReviewDate": "today+3",
+   "PasswordStrength": "Strong"
   },
   {
    "Key": "l-acc-knight",
@@ -5473,7 +5497,8 @@
    "PersonOrganizationID": "job-friends",
    "Importance": "Work",
    "MFAEnabled": true,
-   "Notes": "Hand over to the next treasurer."
+   "Notes": "Hand over to the next treasurer.",
+   "PasswordStrength": "Weak"
   },
   {
    "Key": "l-acc-library",
@@ -5563,7 +5588,8 @@
    "LastUsedDate": "2024-04",
    "CloseURL": "https://triffid.example.com/account/delete",
    "CloseDifficulty": "Easy",
-   "PasswordReuse": "Used elsewhere too"
+   "PasswordReuse": "Used elsewhere too",
+   "SignInByDate": "today+50"
   }
  ],
  "AccountSignInMethods": [
@@ -5771,7 +5797,7 @@
    "Name": "Main email backup codes",
    "ItemType": "Backup codes on paper",
    "OnlineAccountID": "l-acc-memex",
-   "StorageLocationID": "l-sto-safe",
+   "StorageLocationID": "d1-loc-safe",
    "CodesLeft": 7,
    "MadeDate": "2024-02",
    "CheckedDate": "today-11m",
@@ -5783,7 +5809,7 @@
    "Name": "Password manager emergency kit",
    "ItemType": "Password manager emergency kit",
    "OnlineAccountID": "l-acc-keep",
-   "StorageLocationID": "l-sto-safe",
+   "StorageLocationID": "d1-loc-safe",
    "HasSpare": true,
    "TellPersonID": "p-morgan",
    "MadeDate": "2023-03",
@@ -5804,7 +5830,7 @@
    "Key": "l-ri-freeze",
    "Name": "Credit freeze sign-in sheet",
    "ItemType": "Recovery sheet",
-   "StorageLocationID": "l-sto-safe",
+   "StorageLocationID": "d1-loc-safe",
    "Status": "In place",
    "NextCheckDate": "today+8m"
   }
@@ -5932,7 +5958,10 @@
    "NoticeDate": "today-12",
    "ActByDate": "today+1",
    "PasswordChangedDate": "today-10",
-   "TaskID": "l-task-breach"
+   "TaskID": "l-task-breach",
+   "MonitoringOffer": "One year, from the company",
+   "MonitoringSignedUpDate": "today-6",
+   "MonitoringEndDate": "today+12m"
   },
   {
    "Key": "l-bm-mom",
@@ -6128,7 +6157,7 @@
    "LockKind": "Phone transfer",
    "Status": "On",
    "PhoneLineID": "l-line-rowan",
-   "OrganizationID": "l-org-subspace",
+   "OrganizationID": "d1-org-mobile",
    "SetDate": "today-70"
   },
   {
@@ -6177,7 +6206,9 @@
    "Priority": 1,
    "SubmittedDate": "today-38",
    "RecheckDate": "today+7",
-   "EmailAliasID": "l-alias-optout"
+   "EmailAliasID": "l-alias-optout",
+   "ReplyByDate": "today+38",
+   "WhatItShowed": "Two old addresses and Mom's name"
   },
   {
    "Key": "l-opt-3",

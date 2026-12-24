@@ -1,8 +1,8 @@
 {
   "People": [
-    {"Key": "c2-p-martin", "FirstName": "Martin", "LastName": "Sloan", "PersonKind": "Public figure", "Description": "Co-host of Submitted for Approval. Grew up in Homewood and can't stop going back."},
-    {"Key": "c2-p-helen", "FirstName": "Helen", "LastName": "Foley", "PersonKind": "Public figure", "Description": "Co-host of Submitted for Approval. Schoolteacher, remembers everything."},
-    {"Key": "c2-p-dana", "FirstName": "Dana", "LastName": "Barrett", "PersonKind": "Private", "Description": "Coaches the Blue Comets. Plays cello."},
+    {"Key": "c2-p-martin", "FirstName": "Martin", "LastName": "Homewood", "PersonKind": "Public figure", "Description": "Co-host of Submitted for Approval. Grew up in Homewood and can't stop going back."},
+    {"Key": "c2-p-helen", "FirstName": "Willa", "LastName": "Foley", "PersonKind": "Public figure", "Description": "Co-host of Submitted for Approval. Schoolteacher, remembers everything."},
+    {"Key": "c2-p-dana", "FirstName": "Dana", "LastName": "Barrett", "PersonKind": "Private", "Description": "Coaches the Blue Comets, plays cello. Bought a quilt for her new baby."},
     {"Key": "c2-p-marcie", "FirstName": "Marcia", "LastName": "Cole", "PersonKind": "Private", "KnownBy": "Marcie", "Description": "Team parent for the Blue Comets. Works at the department store."},
     {"Key": "c2-p-coachbob", "FirstName": "Bob", "LastName": "Wilson", "PersonKind": "Private", "Description": "Junior varsity basketball coach at Sunnydale High. Nervous flyer."},
     {"Key": "c2-p-ginny", "FirstName": "Ginny", "LastName": "Grimdark", "PersonKind": "Public figure", "Description": "Stand-up comic. Deadpan, mostly about haunted rentals."},
@@ -170,12 +170,9 @@
     {"Key": "c2-wc-ginny-late", "WorkID": "c2-w-ginny-late", "PersonID": "c2-p-ginny", "CreditRole": "Comedian"}
   ],
   "PeopleGroups": [
-    {"Key": "c2-g-couple", "Name": "Rowan and Morgan", "GroupType": "Watch group", "UsualDayText": "Nights Morgan is off", "IsActive": true},
     {"Key": "c2-g-porch", "Name": "The Maple Street porch", "GroupType": "Watch group", "Notes": "Henry, Tina and whoever's lights are on.", "IsActive": true}
   ],
   "PeopleGroupMembers": [
-    {"Key": "c2-gm-couple-rowan", "PeopleGroupID": "c2-g-couple", "PersonID": "p-rowan", "Role": "Member"},
-    {"Key": "c2-gm-couple-morgan", "PeopleGroupID": "c2-g-couple", "PersonID": "p-morgan", "Role": "Member"},
     {"Key": "c2-gm-porch-rowan", "PeopleGroupID": "c2-g-porch", "PersonID": "p-rowan", "Role": "Member"},
     {"Key": "c2-gm-porch-bemis", "PeopleGroupID": "c2-g-porch", "PersonID": "p-bemis", "Role": "Member"},
     {"Key": "c2-gm-porch-tina", "PeopleGroupID": "c2-g-porch", "PersonID": "p-tina", "Role": "Member"},
@@ -183,7 +180,7 @@
   ],
   "PersonWorks": [
     {"Key": "c2-pw-tz-porch", "WorkID": "w-tz", "PeopleGroupID": "c2-g-porch", "Status": "In progress", "ProgressWorkID": "c2-w-tz-monsters", "ProgressUnit": "Episode", "ProgressAt": "today-20 21:00", "NextWatchDate": "today+7", "WhyAdded": "Henry had never seen the one with the glasses. He has now."},
-    {"Key": "c2-pw-pale-us", "WorkID": "c2-w-pale", "PeopleGroupID": "c2-g-couple", "Status": "In progress", "ProgressWorkID": "c2-w-pale-s3e7", "PromiseText": "Not without me. Signed, Morgan.", "NextWatchDate": "today+1", "ServiceOrganizationID": "org-holodeck"},
+    {"Key": "c2-pw-pale-us", "WorkID": "c2-w-pale", "PeopleGroupID": "c1-gr-couple", "Status": "In progress", "ProgressWorkID": "c2-w-pale-s3e7", "PromiseText": "Not without me. Signed, Morgan.", "NextWatchDate": "today+1", "ServiceOrganizationID": "org-holodeck"},
     {"Key": "c2-pw-upkeep", "WorkID": "c2-w-upkeep", "Status": "On hold", "Rating": 8, "ServiceOrganizationID": "c2-o-nostromo", "EpisodesPerWeek": 4, "PausedUntilDate": "today+3m", "WhyAdded": "Gart said it was his old job, with lasers."},
     {"Key": "c2-pw-krell", "WorkID": "c2-w-krell", "Status": "Dropped", "StoppedReason": "Bad ending ahead", "StoppedText": "Found out it was canceled on a cliffhanger.", "IsHiddenFromPicks": true},
     {"Key": "c2-pw-tz-doll-newt", "WorkID": "c2-w-tz-doll", "PersonID": "p-newt", "Status": "Dropped", "StoppedReason": "Too intense", "StoppedText": "Casey the doll slept in the hall that night."},
@@ -202,7 +199,7 @@
     {"Key": "c2-run-tz-time", "WorkID": "c2-w-tz-time", "PeopleGroupID": "c2-g-porch", "Status": "Finished", "StartedDate": "today-41", "FinishedDate": "today-41", "Rating": 10, "Thoughts": "Henry took his glasses off and held them the whole time.", "Format": "Disc", "SeenIn": "Someone's home"},
     {"Key": "c2-run-tz-monsters", "WorkID": "c2-w-tz-monsters", "PeopleGroupID": "c2-g-porch", "Status": "Finished", "StartedDate": "today-20", "FinishedDate": "today-20", "Rating": 9, "Format": "Disc", "SeenIn": "Home"},
     {"Key": "c2-run-tz-nightmare", "WorkID": "c2-w-tz-nightmare", "PersonID": "p-elliott", "Status": "Finished", "FinishedDate": "year-1", "Thoughts": "Watched some time last year; nobody wrote down when.", "Format": "Stream", "SeenIn": "Plane"},
-    {"Key": "c2-run-pale-7", "WorkID": "c2-w-pale-s3e7", "PeopleGroupID": "c2-g-couple", "Status": "Finished", "StartedDate": "today-6", "FinishedDate": "today-6", "Rating": 8, "Format": "Stream", "SeenIn": "Home", "ServiceOrganizationID": "org-holodeck"},
+    {"Key": "c2-run-pale-7", "WorkID": "c2-w-pale-s3e7", "PeopleGroupID": "c1-gr-couple", "Status": "Finished", "StartedDate": "today-6", "FinishedDate": "today-6", "Rating": 8, "Format": "Stream", "SeenIn": "Home", "ServiceOrganizationID": "org-holodeck"},
     {"Key": "c2-run-sfa-111", "WorkID": "c2-w-sfa-111", "Status": "Finished", "StartedDate": "today-11", "FinishedDate": "today-10", "Format": "Stream"},
     {"Key": "c2-run-sfa-112", "WorkID": "c2-w-sfa-112", "Status": "In progress", "StartedDate": "today-1", "Format": "Download"}
   ],
@@ -252,8 +249,8 @@
   ],
   "PodcastShowSettings": [
     {"Key": "c2-pss-sfa", "SeriesWorkID": "c2-w-sfa", "PlaybackSpeed": 1.25, "SkipIntroSeconds": 45, "TrimSilence": "Gentle", "AutoDownload": "New episodes", "KeepDownloads": 5, "RemoveAfterListening": "After a day", "AddToQueue": "At the top", "PlayOrder": "Newest first", "ShowOnly": "Everything"},
-    {"Key": "c2-pss-kaiju", "SeriesWorkID": "c2-w-kaiju", "PlaybackSpeed": 1.5, "AddToQueue": "Never", "ShowOnly": "Only my words", "OnlyWords": "transit\nbridges\nlibrary", "SkipAnswer": "Show less", "SkipAskedDate": "today-25"},
-    {"Key": "c2-pss-tapes", "SeriesWorkID": "c2-w-tapes", "PlaybackSpeed": 1, "AutoDownload": "Queued only", "PlayOrder": "Oldest first", "SkipReruns": false},
+    {"Key": "c2-pss-kaiju", "SeriesWorkID": "c2-w-kaiju", "PlaybackSpeed": 1.5, "AddToQueue": "Never", "ShowOnly": "Only my words", "OnlyWords": "transit\nbridges\nlibrary", "SkipAnswer": "Show less", "SkipAskedDate": "today-25", "MinMinutes": 10, "SkipTrailers": true, "SkipBackSeconds": 15},
+    {"Key": "c2-pss-tapes", "SeriesWorkID": "c2-w-tapes", "PlaybackSpeed": 1, "AutoDownload": "Queued only", "PlayOrder": "Oldest first", "SkipReruns": false, "AddToQueue": "Ask me first"},
     {"Key": "c2-pss-robot", "SeriesWorkID": "c2-w-robot", "PlaybackSpeed": 0.9, "LevelVolume": true, "AutoDownload": "New episodes", "KeepDownloads": 10, "RemoveAfterListening": "Never", "SkipOutroSeconds": 30}
   ],
   "WorkChapters": [
@@ -265,7 +262,7 @@
     {"Key": "c2-ch-stacks-1", "WorkID": "c2-w-stacks-41", "Position": 1, "StartSeconds": 1322, "Title": "My part starts", "Origin": "You"}
   ],
   "WorkTranscripts": [
-    {"Key": "c2-tr-112", "WorkID": "c2-w-sfa-112", "LanguageCode": "en", "Origin": "Published", "SourceURL": "https://sfa.example.com/112.vtt", "FullText": "HELEN: He finally has the time. MARTIN: And the books. HELEN: And no optometrist for four hundred miles.", "TimedJSON": "[{\"at\":95,\"who\":\"Helen\",\"text\":\"He finally has the time.\"},{\"at\":98,\"who\":\"Martin\",\"text\":\"And the books.\"},{\"at\":101,\"who\":\"Helen\",\"text\":\"And no optometrist for four hundred miles.\"}]"},
+    {"Key": "c2-tr-112", "WorkID": "c2-w-sfa-112", "LanguageCode": "en", "Origin": "Published", "SourceURL": "https://sfa.example.com/112.vtt", "FullText": "HELEN: He finally has the time. MARTIN: And the books. HELEN: And no optometrist for four hundred miles.", "TimedJSON": "[{\"at\":95,\"who\":\"Willa\",\"text\":\"He finally has the time.\"},{\"at\":98,\"who\":\"Martin\",\"text\":\"And the books.\"},{\"at\":101,\"who\":\"Willa\",\"text\":\"And no optometrist for four hundred miles.\"}]"},
     {"Key": "c2-tr-stacks-41", "WorkID": "c2-w-stacks-41", "LanguageCode": "en", "Origin": "You added it", "FullText": "HOST: What is the strangest bookmark you have found? ROWAN: A slice of bacon. It was a cookbook, so I suppose it was research."}
   ],
   "Playlists": [
@@ -338,7 +335,7 @@
     {"Key": "c2-rp-6", "RadioStationID": "c2-rs-kab", "SetName": "Work", "Position": 1, "ButtonLabel": "KAB, quietly", "Color": "#7c3aed"}
   ],
   "SavedRoutes": [
-    {"Key": "c2-route-mom", "Name": "Home to Mom's", "FromSavedPlaceID": "place-home", "ToSavedPlaceID": "place-mom", "Minutes": 14, "RouteKind": "Family visit"}
+    
   ],
   "Trips": [
     {"Key": "c2-trip-cincy", "Name": "Long weekend in Cincinnati", "Purpose": "Leisure", "TripKind": "Road trip", "Status": "Planning", "StartDate": "today+51", "EndDate": "today+54", "VehicleID": "car-ecto", "EstimatedCost": 640}
@@ -349,7 +346,7 @@
     {"Key": "c2-rr-mom-nwr", "RadioStationID": "c2-rs-nwr", "SavedPlaceID": "place-mom", "ExpectedQuality": "Fair", "HeardQuality": "Barely", "HeardAt": "today-50 14:00", "Notes": "Basement gets nothing. Moved it to the upstairs hall."},
     {"Key": "c2-rr-trip-pub", "RadioStationID": "c2-rs-pub", "TripID": "c2-trip-cincy", "RouteOrder": 1, "FromMile": 0, "ToMile": 62, "ExpectedQuality": "Strong"},
     {"Key": "c2-rr-trip-wkrp", "RadioStationID": "c2-rs-wkrp", "TripID": "c2-trip-cincy", "RouteOrder": 2, "FromMile": 205, "ToMile": 265, "ExpectedQuality": "Fair"},
-    {"Key": "c2-rr-route-pub", "RadioStationID": "c2-rs-pub", "SavedRouteID": "c2-route-mom", "RouteOrder": 1, "FromMile": 0, "ToMile": 8.4, "ExpectedQuality": "Strong", "HeardQuality": "Some static", "HeardAt": "today-6 10:20", "AntennaText": "Car", "Notes": "Drops out under the rail bridge every time."}
+    {"Key": "c2-rr-route-pub", "RadioStationID": "c2-rs-pub", "SavedRouteID": "i-route-mom", "RouteOrder": 1, "FromMile": 0, "ToMile": 6.7, "ExpectedQuality": "Strong", "HeardQuality": "Some static", "HeardAt": "today-6 10:20", "AntennaText": "Car", "Notes": "Drops out under the rail bridge every time."}
   ],
   "RadioScheduleSlots": [
     {"Key": "c2-slot-stardust", "RadioStationID": "c2-rs-kab", "TimeZone": "America/New_York", "WorkID": "c2-w-stardust", "DayOfWeek": "Weekdays", "StartTime": "23:00", "EndTime": "23:30", "RemindMe": true, "MinutesBefore": 10, "CheckedDate": "today-40"},
@@ -382,7 +379,7 @@
     {"Key": "c2-ev-garg-1", "Name": "Tides at Gargoyles", "EventType": "Sports match", "EstablishmentID": "c2-e-ballpark", "StartTime": "today-230 19:05", "TimeZone": "America/New_York", "Status": "Completed", "EndTime": "today-230 21:50", "TicketURL": "https://gargoyles.example.com/tickets"},
     {"Key": "c2-ev-garg-2", "Name": "Sharks at Gargoyles", "EventType": "Sports match", "EstablishmentID": "c2-e-ballpark", "StartTime": "today-170 13:05", "TimeZone": "America/New_York", "Status": "Completed", "OriginalStartTime": "today-171 19:05", "Notes": "Rained out the night before; same tickets."},
     {"Key": "c2-ev-garg-3", "Name": "Shapes at Gargoyles", "EventType": "Sports match", "EstablishmentID": "c2-e-ballpark", "StartTime": "today-118 19:05", "TimeZone": "America/New_York", "Status": "Completed"},
-    {"Key": "c2-ev-garg-4", "Name": "Gargoyles opening day", "EventType": "Sports match", "EstablishmentID": "c2-e-ballpark", "StartTime": "today+103 16:05", "TimeZone": "America/New_York", "Status": "Scheduled", "TicketURL": "https://gargoyles.example.com/tickets", "IsTimeSet": false},
+    {"Key": "c2-ev-garg-4", "Name": "Gargoyles opening day", "EventType": "Sports match", "EstablishmentID": "c2-e-ballpark", "StartTime": "today+103 16:05", "TimeZone": "America/New_York", "Status": "Scheduled", "TicketURL": "https://gargoyles.example.com/tickets", "IsTimeSet": false, "PromotionText": "Bobblehead night, first 2,000 fans", "SeatingKind": "Assigned seats"},
     {"Key": "c2-ev-krak-1", "Name": "Huskies at Krakens", "EventType": "Sports match", "EstablishmentID": "c2-e-arena", "StartTime": "today-18 19:00", "TimeZone": "America/New_York", "Status": "Completed"},
     {"Key": "c2-ev-krak-2", "Name": "Krakens at Huskies", "EventType": "Sports match", "StartTime": "today-1 21:00", "TimeZone": "America/New_York", "Status": "Completed", "PlaceName": "Outpost 31, somewhere cold"},
     {"Key": "c2-ev-krak-3", "Name": "Huskies at Krakens, holiday game", "EventType": "Sports match", "EstablishmentID": "c2-e-arena", "StartTime": "today+3 19:00", "TimeZone": "America/New_York", "Status": "Scheduled", "CostText": "$22 to $80"},
@@ -400,7 +397,7 @@
     {"Key": "c2-ev-winter", "Name": "Great Lakes Winter Games", "EventType": "Multi-day sports event", "StartTime": "today+30 09:00", "EndTime": "today+37 21:00", "TimeZone": "America/New_York", "Status": "Scheduled", "PlaceName": "Several rinks along the lake", "InfoURL": "https://wintergames.example.org"},
     {"Key": "c2-ev-winter-curl", "Name": "Winter Games: curling final", "EventType": "Sports match", "ParentEventID": "c2-ev-winter", "StartTime": "today+36 14:00", "TimeZone": "America/New_York", "Status": "Scheduled", "IsTimeSet": true, "EstablishmentID": "c2-e-ice"},
     {"Key": "c2-ev-winter-hock", "Name": "Winter Games: women's hockey semifinal", "EventType": "Sports match", "ParentEventID": "c2-ev-winter", "StartTime": "today+35 19:00", "TimeZone": "America/New_York", "Status": "Scheduled", "IsTimeSet": false, "EstablishmentID": "c2-e-arena"},
-    {"Key": "c2-ev-ginny", "Name": "Ginny Grimdark: Security Deposit", "EventType": "Stand-up show", "TimeZone": "America/New_York", "EstablishmentID": "c2-e-crypt", "StartTime": "today+16 20:00", "DoorsAt": "today+16 19:00", "EndTime": "today+16 21:40", "TicketURL": "https://crypt.example.com/ginny", "AgeLimitText": "21 and up", "CostText": "$28 to $45"},
+    {"Key": "c2-ev-ginny", "Name": "Ginny Grimdark: Security Deposit", "EventType": "Stand-up show", "TimeZone": "America/New_York", "EstablishmentID": "c2-e-crypt", "StartTime": "today+16 20:00", "DoorsAt": "today+16 19:00", "EndTime": "today+16 21:40", "TicketURL": "https://crypt.example.com/ginny", "AgeLimitText": "21 and up", "CostText": "$28 to $45", "PhoneRule": "Locked in a pouch", "SeatingKind": "Seated by staff"},
     {"Key": "c2-ev-ginny-early", "Name": "Ginny Grimdark, last spring", "EventType": "Stand-up show", "TimeZone": "America/New_York", "EstablishmentID": "c2-e-crypt", "StartTime": "today-250 19:30", "Status": "Completed"},
     {"Key": "c2-ev-dex", "Name": "Dex Vortigern, late show", "EventType": "Stand-up show", "TimeZone": "America/New_York", "EstablishmentID": "c2-e-crypt", "StartTime": "today-95 22:00", "Status": "Completed", "AgeLimitText": "18+"},
     {"Key": "c2-ev-mic-1", "Name": "Tuesday mic at The Bronze", "EventType": "Open mic", "TimeZone": "America/New_York", "EstablishmentID": "est-bronze", "RegularEventID": "c2-re-mic", "StartTime": "today-44 20:00", "Status": "Completed", "IsFree": true},
@@ -503,7 +500,7 @@
   ],
   "TeamRosters": [
     {"Key": "c2-ros-newt", "TeamID": "c2-tm-comets", "PersonID": "p-newt", "SeasonID": "c2-sn-u10-fall", "Position": "Forward", "JerseyNumber": "8", "Status": "Active", "StartDate": "today-110", "EndDate": "today-47"},
-    {"Key": "c2-ros-carol", "TeamID": "c2-tm-comets", "PersonID": "c2-p-carol", "SeasonID": "c2-sn-u10-fall", "Position": "Goalkeeper", "JerseyNumber": "29", "Status": "Active"},
+    {"Key": "c2-ros-carol", "TeamID": "c2-tm-comets", "PersonID": "c2-p-carol", "SeasonID": "c2-sn-u10-fall", "Position": "Goalkeeper", "JerseyNumber": "29", "Status": "Active", "ParentPersonID": "c2-p-marcie"},
     {"Key": "c2-ros-max", "TeamID": "c2-tm-comets", "NameText": "Max (number 7)", "SeasonID": "c2-sn-u10-fall", "JerseyNumber": "7", "Status": "Active"},
     {"Key": "c2-ros-dana", "TeamID": "c2-tm-comets", "PersonID": "c2-p-dana", "SeasonID": "c2-sn-u10-fall", "Role": "Head coach"},
     {"Key": "c2-ros-marcie", "TeamID": "c2-tm-comets", "PersonID": "c2-p-marcie", "SeasonID": "c2-sn-u10-fall", "Role": "Team parent"},
@@ -524,13 +521,13 @@
     {"Key": "c2-md-krak-1", "EventID": "c2-ev-krak-1", "SportID": "c2-sport-hockey", "LeagueID": "c2-lg-nshl", "SeasonID": "c2-sn-nshl", "MatchType": "Regular season", "IsFinal": true, "EndedHow": "Shootout"},
     {"Key": "c2-md-krak-2", "EventID": "c2-ev-krak-2", "SportID": "c2-sport-hockey", "LeagueID": "c2-lg-nshl", "SeasonID": "c2-sn-nshl", "MatchType": "Regular season", "IsFinal": true, "EndedHow": "Regular time", "LastCheckedAt": "now-2h"},
     {"Key": "c2-md-krak-3", "EventID": "c2-ev-krak-3", "SportID": "c2-sport-hockey", "LeagueID": "c2-lg-nshl", "SeasonID": "c2-sn-nshl", "MatchType": "Regular season", "IsFinal": false},
-    {"Key": "c2-md-com-1", "EventID": "c2-ev-com-1", "SportID": "c2-sport-soccer", "LeagueID": "c2-lg-u10", "SeasonID": "c2-sn-u10-fall", "MatchType": "Regular season", "IsFinal": true, "IsMine": true, "SurfaceText": "Grass, mostly"},
+    {"Key": "c2-md-com-1", "EventID": "c2-ev-com-1", "SportID": "c2-sport-soccer", "LeagueID": "c2-lg-u10", "SeasonID": "c2-sn-u10-fall", "MatchType": "Regular season", "IsFinal": true, "IsMine": true, "SurfaceText": "Grass, mostly", "FieldText": "Field 4, behind the pool", "WearText": "Blue shirt", "ArriveMinutesEarly": 20},
     {"Key": "c2-md-com-2", "EventID": "c2-ev-com-2", "SportID": "c2-sport-soccer", "LeagueID": "c2-lg-u10", "SeasonID": "c2-sn-u10-fall", "MatchType": "Regular season", "IsFinal": true, "IsMine": true, "EndedHow": "Tie"},
     {"Key": "c2-md-com-3", "EventID": "c2-ev-com-3", "SportID": "c2-sport-soccer", "LeagueID": "c2-lg-u10", "SeasonID": "c2-sn-u10-fall", "MatchType": "Regular season", "IsFinal": false, "IsMine": true},
     {"Key": "c2-md-com-4", "EventID": "c2-ev-com-4", "SportID": "c2-sport-soccer", "LeagueID": "c2-lg-u10", "SeasonID": "c2-sn-u10-fall", "MatchType": "Tournament", "IsFinal": true, "IsMine": true, "Round": "Third-place game"},
     {"Key": "c2-md-raz-1", "EventID": "c2-ev-raz-1", "SportID": "c2-sport-basketball", "LeagueID": "c2-lg-hs", "SeasonID": "c2-sn-hs", "MatchType": "Regular season", "IsFinal": true, "IsMine": true},
     {"Key": "c2-md-raz-2", "EventID": "c2-ev-raz-2", "SportID": "c2-sport-basketball", "LeagueID": "c2-lg-hs", "SeasonID": "c2-sn-hs", "MatchType": "Practice match", "IsFinal": true, "IsMine": true},
-    {"Key": "c2-md-raz-3", "EventID": "c2-ev-raz-3", "SportID": "c2-sport-basketball", "LeagueID": "c2-lg-hs", "SeasonID": "c2-sn-hs", "MatchType": "Regular season", "IsFinal": false, "IsMine": true},
+    {"Key": "c2-md-raz-3", "EventID": "c2-ev-raz-3", "SportID": "c2-sport-basketball", "LeagueID": "c2-lg-hs", "SeasonID": "c2-sn-hs", "MatchType": "Regular season", "IsFinal": false, "IsMine": true, "WearText": "White away jersey", "ArriveMinutesEarly": 45},
     {"Key": "c2-md-5k", "EventID": "c2-ev-5k", "SportID": "c2-sport-running", "MatchType": "Race", "IsFinal": true, "IsMine": true, "CourseText": "Out and back along the river", "WorkoutID": "c2-wo-5k"},
     {"Key": "c2-md-5k-last", "EventID": "c2-ev-5k-last", "SportID": "c2-sport-running", "MatchType": "Race", "IsFinal": true, "IsMine": true},
     {"Key": "c2-md-swim", "EventID": "c2-ev-swim", "SportID": "c2-sport-swimming", "MatchType": "Meet", "IsFinal": true, "IsMine": true, "Notes": "Disqualified for one-handed touch. She has filed an appeal with me."},
@@ -538,7 +535,7 @@
     {"Key": "c2-md-winter-curl", "EventID": "c2-ev-winter-curl", "SportID": "c2-sport-curling", "MatchType": "Final", "Round": "Final"},
     {"Key": "c2-md-winter-hock", "EventID": "c2-ev-winter-hock", "SportID": "c2-sport-hockey", "MatchType": "Tournament", "Round": "Semifinal"},
     {"Key": "c2-md-cincy", "EventID": "c2-ev-cincy", "SportID": "c2-sport-baseball", "MatchType": "Exhibition"},
-    {"Key": "c2-md-golf", "EventID": "c2-ev-golf", "SportID": "c2-sport-golf", "MatchType": "Friendly", "IsFinal": true, "IsMine": true, "CourseText": "White tees"},
+    {"Key": "c2-md-golf", "EventID": "c2-ev-golf", "SportID": "c2-sport-golf", "MatchType": "Friendly", "IsFinal": true, "IsMine": true, "CourseText": "White tees", "CourseRating": 69.8, "SlopeRating": 121, "CourseYards": 6120},
     {"Key": "c2-md-tennis", "EventID": "c2-ev-tennis", "SportID": "c2-sport-tennis", "MatchType": "Pickup", "IsFinal": true, "IsMine": true}
   ],
   "MatchParticipants": [
@@ -572,7 +569,7 @@
     {"Key": "c2-mp-raz-2-2", "EventID": "c2-ev-raz-2", "SideText": "The seniors", "Score": 47},
     {"Key": "c2-mp-raz-3-1", "EventID": "c2-ev-raz-3", "TeamID": "c2-tm-razor", "IsHome": false},
     {"Key": "c2-mp-raz-3-2", "EventID": "c2-ev-raz-3", "TeamID": "c2-tm-hillv", "IsHome": true},
-    {"Key": "c2-mp-5k-1", "EventID": "c2-ev-5k", "PersonID": "p-rowan", "DisciplineText": "5K", "TimeSeconds": 1902, "Placement": 88, "AgeGroupText": "Open 40-44", "AgeGroupPlace": 9},
+    {"Key": "c2-mp-5k-1", "EventID": "c2-ev-5k", "PersonID": "p-rowan", "DisciplineText": "5K", "TimeSeconds": 1902, "Placement": 88, "AgeGroupText": "Open 40-44", "AgeGroupPlace": 9, "BibNumber": "313", "FieldSize": 412},
     {"Key": "c2-mp-5k-2", "EventID": "c2-ev-5k", "PersonID": "p-ash", "DisciplineText": "5K", "TimeSeconds": 1684, "Placement": 47},
     {"Key": "c2-mp-5k-last-1", "EventID": "c2-ev-5k-last", "PersonID": "p-rowan", "DisciplineText": "5K", "TimeSeconds": 2045, "Placement": 131},
     {"Key": "c2-mp-swim-1", "EventID": "c2-ev-swim", "PersonID": "p-newt", "DisciplineText": "25-yard freestyle", "TimeSeconds": 24.81, "Placement": 5, "AgeGroupText": "Girls 9-10", "AgeGroupPlace": 5},
@@ -635,10 +632,10 @@
     {"Key": "c2-ps-krak-1-1-3", "MatchParticipantID": "c2-mp-krak-1-1", "PeriodNumber": 3, "PeriodLabel": "3", "Score": 1},
     {"Key": "c2-ps-krak-1-1-4", "MatchParticipantID": "c2-mp-krak-1-1", "PeriodNumber": 4, "PeriodLabel": "OT", "Score": 0},
     {"Key": "c2-ps-krak-1-1-5", "MatchParticipantID": "c2-mp-krak-1-1", "PeriodNumber": 5, "PeriodLabel": "Shootout", "Score": 1},
-    {"Key": "c2-ps-golf-1", "MatchParticipantID": "c2-mp-golf-1", "PeriodNumber": 1, "Score": 6, "Par": 4},
-    {"Key": "c2-ps-golf-2", "MatchParticipantID": "c2-mp-golf-1", "PeriodNumber": 2, "Score": 5, "Par": 4},
+    {"Key": "c2-ps-golf-1", "MatchParticipantID": "c2-mp-golf-1", "PeriodNumber": 1, "Score": 6, "Par": 4, "Putts": 3, "FairwayHit": "Missed right", "PenaltyStrokes": 1, "StrokeIndex": 5},
+    {"Key": "c2-ps-golf-2", "MatchParticipantID": "c2-mp-golf-1", "PeriodNumber": 2, "Score": 5, "Par": 4, "Putts": 2, "FairwayHit": "Hit", "StrokeIndex": 11},
     {"Key": "c2-ps-golf-3", "MatchParticipantID": "c2-mp-golf-1", "PeriodNumber": 3, "Score": 7, "Par": 5},
-    {"Key": "c2-ps-golf-4", "MatchParticipantID": "c2-mp-golf-1", "PeriodNumber": 4, "Score": 4, "Par": 3},
+    {"Key": "c2-ps-golf-4", "MatchParticipantID": "c2-mp-golf-1", "PeriodNumber": 4, "Score": 4, "Par": 3, "Putts": 2, "FairwayHit": "Par 3", "StrokeIndex": 17},
     {"Key": "c2-ps-golf-5", "MatchParticipantID": "c2-mp-golf-1", "PeriodNumber": 5, "Score": 6, "Par": 4},
     {"Key": "c2-ps-golf-6", "MatchParticipantID": "c2-mp-golf-1", "PeriodNumber": 6, "Score": 6, "Par": 4},
     {"Key": "c2-ps-golf-7", "MatchParticipantID": "c2-mp-golf-1", "PeriodNumber": 7, "Score": 5, "Par": 3},
@@ -693,7 +690,7 @@
     {"Key": "c2-mc-ankle", "Name": "Sprained ankle", "ConditionType": "Injury", "Status": "Managed", "Severity": "Mild", "BodySide": "Left", "OnsetDate": "today-9"}
   ],
   "SportsInjuries": [
-    {"Key": "c2-inj-ell", "MedicalConditionID": "c2-mc-concussion", "SportID": "c2-sport-basketball", "EventID": "c2-ev-raz-2", "ActivitySignupID": "c2-as-razor", "InjuredAt": "today-29 16:40", "WhatHappened": "Went up for a rebound, came down on a senior's elbow. Said he was fine. Asked twice what day it was.", "IsHeadInjury": true, "LostConsciousness": false, "LeftGame": true, "FirstAidText": "Sat out, ice, dark room at home", "WitnessPersonID": "c2-p-coachbob", "ReportedToText": "Coach on the spot, school nurse the next morning", "CoachToldAt": "today-29 16:45", "SchoolToldAt": "today-28 07:50", "ClearedDate": "today-9", "ClearedByPersonID": "c2-p-shaw", "ClearanceAttachmentID": "c2-att-clear", "ReturnedDate": "today-8"},
+    {"Key": "c2-inj-ell", "MedicalConditionID": "c2-mc-concussion", "SportID": "c2-sport-basketball", "EventID": "c2-ev-raz-2", "ActivitySignupID": "c2-as-razor", "InjuredAt": "today-29 16:40", "WhatHappened": "Went up for a rebound, came down on a senior's elbow. Said he was fine. Asked twice what day it was.", "IsHeadInjury": true, "LostConsciousness": false, "LeftGame": true, "FirstAidText": "Sat out, ice, dark room at home", "WitnessPersonID": "c2-p-coachbob", "ReportedToText": "Coach on the spot, school nurse the next morning", "CoachToldAt": "today-29 16:45", "SchoolToldAt": "today-28 07:50", "ClearedDate": "today-9", "ClearedByPersonID": "c2-p-shaw", "ClearanceAttachmentID": "c2-att-clear", "ReturnedDate": "today-8", "BackToSchoolDate": "today-26", "SchoolChangesText": "Extra time on tests and a quiet lunch for a week"},
     {"Key": "c2-inj-me", "MedicalConditionID": "c2-mc-ankle", "SportID": "c2-sport-curling", "EventID": "c2-ev-curl-1", "InjuredAt": "today-9 19:55", "WhatHappened": "Stepped on the ice with the wrong shoe.", "LeftGame": false, "FirstAidText": "A bag of frozen peas and some dignity", "NextCheckDate": "today+2"}
   ],
   "ReturnToPlaySteps": [
@@ -714,9 +711,9 @@
     {"Key": "c2-att-mic2", "FileName": "bronze-mic.m4a", "EntityType": "StagePerformances", "EntityKey": "c2-perf-mic2", "Name": "Bronze mic recording", "DocumentType": "Audio", "DurationSeconds": 282}
   ],
   "ActivitySignups": [
-    {"Key": "c2-as-comets", "PersonID": "p-newt", "ActivityName": "Under-10 soccer, fall", "ActivityKind": "Team sport", "AgeGroupText": "Under 10", "SportID": "c2-sport-soccer", "SportsTeamID": "c2-tm-comets", "LeagueID": "c2-lg-u10", "SeasonID": "c2-sn-u10-fall", "OrganizationID": "org-city", "EstablishmentID": "c2-e-fields", "CalendarID": "c2-cal-comets", "Status": "Finished", "SignUpURL": "https://willoughby.example.gov/rec", "StartDate": "today-110", "EndDate": "today-47", "Fee": 85, "FeeHelpAmount": 0, "FeeDueDate": "today-130", "PaidDate": "today-133", "RefundAmount": 12, "RefundDate": "today-60", "CoachPersonID": "c2-p-dana", "TeamParentPersonID": "c2-p-marcie", "JerseyNumber": "8", "UniformSize": "Youth M", "UniformStatus": "To return", "UniformReturnByDate": "today+6", "FormsStatus": "Accepted", "VolunteerHoursNeeded": 2, "PickupRulesText": "Rowan, Morgan, Agatha or Diane, at field 3.", "WeatherLineText": "Text from Marcie by 7:30", "WouldDoAgain": "Yes", "Notes": "City refunded $12 for the game that was never made up.", "HowItWent": "From scared of the ball to scared of nothing."},
+    {"Key": "c2-as-comets", "PersonID": "p-newt", "ActivityName": "Under-10 soccer, fall", "ActivityKind": "Team sport", "AgeGroupText": "Under 10", "SportID": "c2-sport-soccer", "SportsTeamID": "c2-tm-comets", "LeagueID": "c2-lg-u10", "SeasonID": "c2-sn-u10-fall", "OrganizationID": "org-city", "EstablishmentID": "c2-e-fields", "CalendarID": "c2-cal-comets", "Status": "Finished", "SignUpURL": "https://willoughby.example.gov/rec", "StartDate": "today-110", "EndDate": "today-47", "Fee": 85, "FeeHelpAmount": 0, "FeeDueDate": "today-130", "PaidDate": "today-133", "RefundAmount": 12, "RefundDate": "today-60", "CoachPersonID": "c2-p-dana", "TeamParentPersonID": "c2-p-marcie", "JerseyNumber": "8", "UniformSize": "Youth M", "UniformStatus": "To return", "UniformReturnByDate": "today+6", "FormsStatus": "Accepted", "VolunteerHoursNeeded": 2, "PickupRulesText": "Rowan, Morgan, Agatha or Diane, at field 3.", "WeatherLineText": "Text from Marcie by 7:30", "WouldDoAgain": "Yes", "Notes": "City refunded $12 for the game that was never made up.", "HowItWent": "From scared of the ball to scared of nothing.", "TeamAppText": "Text group, run by the team parent"},
     {"Key": "c2-as-comets-spring", "PersonID": "p-newt", "ActivityName": "Under-10 soccer, spring", "AgeGroupText": "Under 10", "SportID": "c2-sport-soccer", "LeagueID": "c2-lg-u10", "SeasonID": "c2-sn-u10-spring", "OrganizationID": "org-city", "Status": "Thinking about it", "SignUpOpensDate": "today+5", "SignUpDueDate": "today+45", "StartDate": "today+98", "Fee": 90, "RefundByDate": "today+80", "WouldDoAgain": "Yes"},
-    {"Key": "c2-as-razor", "PersonID": "p-elliott", "ActivityName": "Junior varsity basketball", "SportID": "c2-sport-basketball", "SportsTeamID": "c2-tm-razor", "SeasonID": "c2-sn-hs", "OrganizationID": "org-sunnydale", "EstablishmentID": "est-school", "Status": "Underway", "StartDate": "today-35", "EndDate": "today+58", "Fee": 140, "FeeDueDate": "today+5", "CoachPersonID": "c2-p-coachbob", "JerseyNumber": "42", "UniformSize": "Adult S", "UniformStatus": "Have it", "FormsStatus": "Accepted", "PhysicalExpirationDate": "today+21", "PaidByPersonID": "p-morgan", "GearListID": "c2-ls-gear"},
+    {"Key": "c2-as-razor", "PersonID": "p-elliott", "ActivityName": "Junior varsity basketball", "SportID": "c2-sport-basketball", "SportsTeamID": "c2-tm-razor", "SeasonID": "c2-sn-hs", "OrganizationID": "org-sunnydale", "EstablishmentID": "est-school", "Status": "Underway", "StartDate": "today-35", "EndDate": "today+58", "Fee": 140, "FeeDueDate": "today+5", "CoachPersonID": "c2-p-coachbob", "JerseyNumber": "42", "UniformSize": "Adult S", "UniformStatus": "Have it", "FormsStatus": "Accepted", "PhysicalExpirationDate": "today+21", "PaidByPersonID": "p-morgan", "GearListID": "c2-ls-gear", "TeamAppText": "The school athletics page"},
     {"Key": "c2-as-swim", "PersonID": "p-newt", "ActivityName": "Black Lagoon swim team, winter", "ActivityKind": "Individual sport", "SportID": "c2-sport-swimming", "OrganizationID": "c2-o-swim", "EstablishmentID": "c2-e-pool", "Status": "Underway", "StartDate": "today-50", "EndDate": "today+60", "Fee": 210, "FeeHelpAmount": 50, "PaidDate": "today-52", "FormsStatus": "To do", "FormsDueDate": "today+3", "UniformStatus": "Ordered", "UniformSize": "26", "ScheduleText": "Mondays and Saturdays, 5 to 6 PM", "BringText": "Goggles, dry socks, a snack that isn't blue"},
     {"Key": "c2-as-camp", "PersonID": "p-elliott", "ActivityName": "Summer space camp", "ActivityKind": "Camp", "Status": "Canceled by them", "StartDate": "today-170", "EndDate": "today-166", "Fee": 425, "PaidDate": "today-280", "RefundAmount": 425, "RefundDate": "today-150", "Notes": "Not enough sign-ups. Refund took six weeks."},
     {"Key": "c2-as-ballet", "PersonID": "p-newt", "ActivityName": "Beginning ballet", "ActivityKind": "Class", "Status": "Dropped", "StartDate": "today-300", "EndDate": "today-240", "Fee": 96, "PaidDate": "today-305", "WouldDoAgain": "No", "Notes": "Said the mirrors were watching her."},
@@ -729,6 +726,7 @@
     {"Key": "c2-rc-ginny-food", "EntityType": "NightOutPlans", "EntityKey": "c2-no-ginny", "CostDate": "today-250", "Amount": 26, "CostKind": "Food", "Description": "Pierogi, two orders"}
   ],
   "CalendarEvents": [
+    {"Key": "c2-ce-spot", "CalendarID": "cal-family", "Title": "Eight minutes at the Bronze", "StartAt": "today+28 19:30", "EndAt": "today+28 22:00", "EstablishmentID": "est-bronze"},
     {"Key": "c2-ce-swim", "CalendarID": "cal-family", "Title": "Newt's swim practice", "StartAt": "today+2 17:00", "EndAt": "today+2 18:00", "EventKind": "Class", "EstablishmentID": "c2-e-pool", "EntityType": "ActivitySignups", "EntityKey": "c2-as-swim", "ForPersonID": "p-newt", "BringText": "Goggles, dry socks", "SeriesKey": "c2-swim"},
     {"Key": "c2-ce-raz3", "CalendarID": "cal-family", "Title": "Elliott at Hill Valley", "StartAt": "today+4 17:30", "EndAt": "today+4 19:00", "EventKind": "Game", "LocationText": "Hill Valley High School gym", "EventID": "c2-ev-raz-3", "ForPersonID": "p-elliott"},
     {"Key": "c2-ce-call-read", "CalendarID": "cal-family", "Title": "Little Shop read-through", "StartAt": "today-28 18:30", "EndAt": "today-28 21:00", "EventKind": "Other", "EstablishmentID": "c2-e-homewood", "EntityType": "TheaterProductions", "EntityKey": "c2-tp-shop"},
@@ -769,7 +767,7 @@
     {"Key": "c2-pe-wolves94", "EventID": "c2-ev-wolves94", "Status": "Went", "TicketCount": 2, "Seats": "Section 104, behind the dugout", "HighlightText": "Dad caught a foul ball in his hat.", "Notes": "Summer of 1994. The month is a guess from the scorecard."},
     {"Key": "c2-pe-garg-1", "EventID": "c2-ev-garg-1", "Status": "Went", "TicketPrice": 16, "TicketCount": 4, "FeesTotal": 9.4, "TotalPaid": 73.4, "PurchaseDate": "today-245", "Seats": "Section 112, Row F, seats 9-12", "SellerOrganizationID": "c2-o-tickets", "OrderNumber": "GRG-2291", "TicketDeal": "Full price", "HighlightText": "Newt on the big screen, asleep."},
     {"Key": "c2-pe-garg-2", "EventID": "c2-ev-garg-2", "Status": "Went", "TicketPrice": 16, "TicketCount": 2, "TotalPaid": 36.7, "PurchaseDate": "today-190", "Seats": "Section 112, Row F, seats 9-10", "DidLeaveEarly": true, "Notes": "Left in the 8th. Elliott had a book to finish."},
-    {"Key": "c2-pe-garg-3", "EventID": "c2-ev-garg-3", "Status": "Went", "TicketCount": 4, "TicketDeal": "Gift", "Priority": "Must see", "Notes": "Gart's work had a box.", "VisitID": "c2-vis-garg3", "ScoreShownAt": "today-118 21:40"},
+    {"Key": "c2-pe-garg-3", "EventID": "c2-ev-garg-3", "Status": "Went", "TicketCount": 4, "TicketDeal": "Gift", "Priority": "Must see", "Notes": "Gart's work had a box.", "VisitID": "c2-vis-garg3", "ScoreShownAt": "today-118 21:40", "SouvenirText": "A foam gargoyle hand, now in the car"},
     {"Key": "c2-pe-garg-4", "EventID": "c2-ev-garg-4", "Status": "Interested", "Priority": "Must see", "BuyByDate": "today+60"},
     {"Key": "c2-pe-krak-1", "EventID": "c2-ev-krak-1", "Status": "Went", "TicketCount": 4, "PurchaseDate": "today-40", "Notes": "Ticket prices are on each ticket, because we ended up selling one."},
     {"Key": "c2-pe-krak-2", "EventID": "c2-ev-krak-2", "Status": "Will watch", "Notes": "Recorded it. Nobody tell me."},
@@ -905,7 +903,7 @@
     {"Key": "c2-ss-garg", "SportsTeamID": "c2-tm-garg", "IsOn": false, "EndsWhen": "I turn it off"}
   ],
   "TVLineups": [
-    {"Key": "c2-tvl-antenna", "Name": "Antenna at home", "LineupType": "Antenna", "PostalCodeKey": "postal:US-44094", "SavedPlaceID": "place-home", "AntennaNeeded": "Attic", "AntennaBelongingID": "c2-b-antenna", "AntennaPlacedText": "Attic, north gable", "PointDegrees": 235, "LastRescanDate": "today-6m", "NextRescanDate": "today+1"},
+    {"Key": "c2-tvl-antenna", "Name": "Antenna at home", "LineupType": "Antenna", "PostalCodeKey": "postal:US-44094", "SavedPlaceID": "place-home", "AntennaNeeded": "Attic", "AntennaBelongingID": "c2-b-antenna", "AntennaPlacedText": "Attic, north gable", "PointDegrees": 235, "LastRescanDate": "today-6m", "NextRescanDate": "today+1", "HeightFeet": 22, "HasAmplifier": false, "ChannelsFound": 31},
     {"Key": "c2-tvl-stream", "Name": "Holodeck Plus live channels", "LineupType": "Streaming", "ProviderOrganizationID": "org-holodeck"},
     {"Key": "c2-tvl-mom", "Name": "Antenna at Mom's", "LineupType": "Antenna", "SavedPlaceID": "place-mom", "AntennaNeeded": "Unknown", "AntennaPlacedText": "Behind the piano", "Notes": "She unplugs it when it storms."}
   ],
@@ -919,7 +917,7 @@
     {"Key": "c2-ch-mom", "TVLineupID": "c2-tvl-mom", "Name": "WZAZ", "ChannelNumber": "5.1", "ReceivedSignal": "Clear"}
   ],
   "ServicePauses": [
-    {"Key": "c2-svp-nostromo", "OrganizationID": "c2-o-nostromo", "ServiceSubscriptionID": "c2-sub-nostromo", "Decision": "Cancel", "Reason": "Taking turns", "Status": "Planned", "DecidedDate": "today-3", "ActOnDate": "today+3", "LastDayDate": "today+4", "ReturnDate": "today+3m", "ReturnForWorkID": "c2-w-upkeep", "WantedCount": 3, "LeavingSoonCount": 1, "MonthlyCost": 9.99, "TaskID": "c2-task-nostromo"},
+    {"Key": "c2-svp-nostromo", "OrganizationID": "c2-o-nostromo", "ServiceSubscriptionID": "c2-sub-nostromo", "Decision": "Cancel", "Reason": "Taking turns", "Status": "Planned", "DecidedDate": "today-3", "ActOnDate": "today+3", "LastDayDate": "today+4", "ReturnDate": "today+3m", "ReturnForWorkID": "c2-w-upkeep", "WantedCount": 3, "LeavingSoonCount": 1, "MonthlyCost": 9.99, "TaskID": "c2-task-nostromo", "OfferText": "Two months at half price if I stay"},
     {"Key": "c2-svp-holo", "OrganizationID": "org-holodeck", "Decision": "Pause", "Reason": "Nothing to watch", "Status": "Back again", "DecidedDate": "today-13m", "ActOnDate": "today-13m", "LastDayDate": "today-12m", "ReturnDate": "today-9m", "MonthlyCost": 13.99, "Notes": "Three months off saved about $42."},
     {"Key": "c2-svp-holo-keep", "OrganizationID": "org-holodeck", "Decision": "Keep", "Reason": "A show is starting", "Status": "Done", "DecidedDate": "today-70", "MonthlyCost": 15.99},
     {"Key": "c2-svp-nos-1", "OrganizationID": "c2-o-nostromo", "Decision": "Start", "Reason": "A show is starting", "Status": "Done", "DecidedDate": "today-8m", "ActOnDate": "today-8m", "MonthlyCost": 9.99}
@@ -927,7 +925,7 @@
   "ServicePauseWorks": [
     {"Key": "c2-spw-upkeep", "ServicePauseID": "c2-svp-nostromo", "WorkID": "c2-w-upkeep", "EpisodesLeft": 22, "MinutesLeft": 528, "MinutesIn": 11, "WantBefore": false},
     {"Key": "c2-spw-krell", "ServicePauseID": "c2-svp-nostromo", "WorkID": "c2-w-krell", "EpisodesLeft": 2, "MinutesLeft": 96, "ProgressWorkID": "c2-w-krell-1"},
-    {"Key": "c2-spw-pale", "ServicePauseID": "c2-svp-holo", "WorkID": "c2-w-pale", "PeopleGroupID": "c2-g-couple", "EpisodesLeft": 6, "MinutesLeft": 312, "ReturnedAt": "today-265 20:30", "WantBefore": true}
+    {"Key": "c2-spw-pale", "ServicePauseID": "c2-svp-holo", "WorkID": "c2-w-pale", "PeopleGroupID": "c1-gr-couple", "EpisodesLeft": 6, "MinutesLeft": 312, "ReturnedAt": "today-265 20:30", "WantBefore": true}
   ],
   "Interactions": [
     {"Key": "c2-int-refund", "OrganizationID": "c2-o-tickets", "InteractionType": "Call", "InteractionDate": "today-16", "Topic": "Refund for the canceled theremin concert", "RepresentativeName": "Biff", "ReferenceNumber": "R-0417", "PromisedText": "Money back on the card in 14 days", "PromisedByDate": "today-2", "Outcome": "Waiting on them", "EntityType": "PersonEvents", "EntityKey": "c2-pe-orch"}
@@ -955,8 +953,8 @@
     {"Key": "c2-pn-players", "NoteKind": "Family friendly", "OrganizationID": "c2-o-players", "Note": "Improv nights are safe for Newt.", "NotedDate": "today-160"}
   ],
   "Jokes": [
-    {"Key": "c2-jk-bacon", "Title": "Bacon bookmark", "Premise": "People use anything as a bookmark, including breakfast.", "Status": "Keeper", "TopicText": "Library", "CleanLevel": "Clean", "LengthSeconds": 70, "IdeaDate": "today-300", "CameFromText": "It was in a cookbook, page 112."},
-    {"Key": "c2-jk-quiet", "Title": "The quiet room", "Premise": "The loudest person in the building is always in the quiet room.", "Status": "Working on it", "TopicText": "Library", "CleanLevel": "Clean", "LengthSeconds": 55, "IdeaDate": "today-120"},
+    {"Key": "c2-jk-bacon", "Title": "Bacon bookmark", "Premise": "People use anything as a bookmark, including breakfast.", "Status": "Keeper", "TopicText": "Library", "CleanLevel": "Clean", "LengthSeconds": 70, "IdeaDate": "today-300", "CameFromText": "It was in a cookbook, page 112.", "JokeKind": "Story", "WorksBestAs": "Closer"},
+    {"Key": "c2-jk-quiet", "Title": "The quiet room", "Premise": "The loudest person in the building is always in the quiet room.", "Status": "Working on it", "TopicText": "Library", "CleanLevel": "Clean", "LengthSeconds": 55, "IdeaDate": "today-120", "JokeKind": "Observation", "WorksBestAs": "Opener"},
     {"Key": "c2-jk-nights", "Title": "Married to nights", "Premise": "My spouse works nights, so we are two ghosts haunting one house.", "Status": "Tried it", "TopicText": "Marriage", "CleanLevel": "Clean", "LengthSeconds": 80, "IdeaDate": "today-90"},
     {"Key": "c2-jk-due", "Title": "Overdue since 1987", "Premise": "A man returned a book from 1987 and asked if there was a fee.", "Status": "Keeper", "TopicText": "Library", "CleanLevel": "Clean", "LengthSeconds": 65, "IdeaDate": "today-280"},
     {"Key": "c2-jk-bacon2", "Title": "The bacon was overdue", "Premise": "Callback for the closer.", "Status": "Tried it", "CallbackToJokeID": "c2-jk-bacon", "CleanLevel": "Clean", "LengthSeconds": 20},
@@ -994,7 +992,7 @@
     {"Key": "c2-perf-mic1", "PerformedAt": "today-44 20:40", "EventID": "c2-ev-mic-1", "EstablishmentID": "est-bronze", "RegularEventID": "c2-re-mic", "ComedySetID": "c2-set-five", "SlotNumber": 7, "MinutesGiven": 5, "MinutesUsed": 5.6, "AudienceCount": 22, "AudienceText": "Mostly other comics", "HowItWent": "Mixed", "WhatWorked": "Overdue book", "WhatToChange": "Ran the light. Cut the marriage bit.", "CostAmount": 14},
     {"Key": "c2-perf-mic2", "PerformedAt": "today-16 21:25", "EventID": "c2-ev-mic-2", "EstablishmentID": "est-bronze", "RegularEventID": "c2-re-mic", "ComedySetID": "c2-set-five", "SlotNumber": 11, "MinutesGiven": 5, "MinutesUsed": 4.7, "AudienceCount": 35, "HowItWent": "Killed it", "WhatWorked": "Bacon callback", "WasAskedBack": true, "BookedByPersonID": "c2-p-tully", "RecordingAttachmentID": "c2-att-mic2", "CostAmount": 12},
     {"Key": "c2-perf-mic0", "PerformedAt": "today-72 20:00", "EstablishmentID": "est-bronze", "RegularEventID": "c2-re-mic", "HowItWent": "Didn't get on", "MinutesUsed": 0, "CostAmount": 11, "Notes": "Name never came out of the hat. The hat seemed pleased."},
-    {"Key": "c2-perf-spot", "PerformedAt": "today+28 19:30", "PerformanceKind": "Booked spot", "EstablishmentID": "est-bronze", "ComedySetID": "c2-set-five", "MinutesGiven": 8, "PaidAmount": 40, "BookedByPersonID": "c2-p-tully"},
+    {"Key": "c2-perf-spot", "PerformedAt": "today+28 19:30", "PerformanceKind": "Booked spot", "EstablishmentID": "est-bronze", "ComedySetID": "c2-set-five", "MinutesGiven": 8, "PaidAmount": 40, "BookedByPersonID": "c2-p-tully", "CalendarEventID": "c2-ce-spot"},
     {"Key": "c2-perf-witch", "PerformedAt": "today-265 19:00", "PersonID": "p-elliott", "PerformanceKind": "Play or musical", "EventID": "c2-ev-macbeth", "EstablishmentID": "est-school", "ProductionPersonID": "c2-prp-witch3", "HowItWent": "Good", "AudienceCount": 140},
     {"Key": "c2-perf-college", "PerformedDate": "2004", "PerformanceKind": "Improv", "AudienceText": "A dorm lounge", "HowItWent": "Rough", "Notes": "Before kids. Somebody has a tape."}
   ],
@@ -1022,7 +1020,7 @@
     {"Key": "c2-tp-dracula", "WorkID": "c2-w-dracula", "ProductionName": "Miskatonic drama department", "CompanyOrganizationID": "org-miskatonic", "ProductionType": "College", "Status": "Closed", "MyStatus": "Seen", "OpeningDate": "today-62", "ClosingDate": "today-48", "LowPrice": 0, "HighPrice": 12},
     {"Key": "c2-tp-macbeth", "WorkID": "c2-w-macbeth", "ProductionName": "Sunnydale High spring play", "EstablishmentID": "est-school", "CompanyOrganizationID": "org-sunnydale", "ProductionType": "School", "Status": "Closed", "MyStatus": "Seen", "MyRole": "Parent helper", "OpeningDate": "today-265", "ClosingDate": "today-263", "RuntimeMinutes": 95},
     {"Key": "c2-tp-arsenic", "WorkID": "c2-w-arsenic", "ProductionName": "Homewood summer comedy", "EstablishmentID": "c2-e-homewood", "CompanyOrganizationID": "c2-o-players", "ProductionType": "Community", "Status": "Announced", "MyStatus": "Want to see", "OpeningDate": "today+5m"},
-    {"Key": "c2-tp-ourtown", "WorkID": "c2-w-ourtown", "ProductionName": "Lakefront revival", "ProductionType": "Regional", "Status": "Previews", "MyStatus": "Want to see", "PreviewDate": "today-4", "OpeningDate": "today+3", "ClosingDate": "today+20", "LowPrice": 32, "HighPrice": 78, "EstablishmentID": "c2-e-kings", "TicketURL": "https://kingsrow.example.com/ourtown"}
+    {"Key": "c2-tp-ourtown", "WorkID": "c2-w-ourtown", "ProductionName": "Lakefront revival", "ProductionType": "Regional", "Status": "Previews", "MyStatus": "Want to see", "PreviewDate": "today-4", "OpeningDate": "today+3", "ClosingDate": "today+20", "LowPrice": 32, "HighPrice": 78, "EstablishmentID": "c2-e-kings", "TicketURL": "https://kingsrow.example.com/ourtown", "PerformanceDaysText": "Wednesday to Sunday, dark Monday and Tuesday"}
   ],
   "ProductionStops": [
     {"Key": "c2-stop-cle", "TheaterProductionID": "c2-tp-rocky", "EstablishmentID": "c2-e-kings", "FirstDate": "today+20", "LastDate": "today+27", "OnSaleAt": "today-60 10:00", "IsNearMe": true, "Status": "On sale", "TicketURL": "https://kingsrow.example.com/rocky"},
@@ -1042,7 +1040,7 @@
     {"Key": "c2-prp-seymour", "TheaterProductionID": "c2-tp-shop", "NameText": "Theo Bemis", "CharacterID": "c2-char-seymour", "RoleText": "Seymour", "BillingOrder": 1, "StartDate": "today-30"},
     {"Key": "c2-prp-audrey", "TheaterProductionID": "c2-tp-shop", "NameText": "Wendy Carr", "CharacterID": "c2-char-audrey", "RoleText": "Audrey", "BillingOrder": 2, "StartDate": "today-30"},
     {"Key": "c2-prp-orin", "TheaterProductionID": "c2-tp-shop", "PersonID": "c2-p-orin", "CharacterID": "c2-char-orin", "RoleText": "Orin Scrivello and everyone else", "BillingOrder": 3, "StartDate": "today-30"},
-    {"Key": "c2-prp-plant", "TheaterProductionID": "c2-tp-shop", "PersonID": "p-elliott", "Department": "Cast", "CharacterID": "c2-char-plant", "RoleText": "Audrey II, puppeteer", "BillingOrder": 5, "StartDate": "today-30", "MeasurementsText": "Height 5 ft 7 in, reach 66 in"},
+    {"Key": "c2-prp-plant", "TheaterProductionID": "c2-tp-shop", "PersonID": "p-elliott", "Department": "Cast", "CharacterID": "c2-char-plant", "RoleText": "Audrey II, puppeteer", "BillingOrder": 5, "StartDate": "today-30", "MeasurementsText": "Height 5 ft 7 in, reach 66 in", "BioText": "Elliott is a sophomore. This is his first plant."},
     {"Key": "c2-prp-under", "TheaterProductionID": "c2-tp-shop", "NameText": "Moss Cassidy", "RoleText": "Ensemble", "IsUnderstudy": true, "CoversRoleText": "Seymour", "BillingOrder": 8},
     {"Key": "c2-prp-dir", "TheaterProductionID": "c2-tp-shop", "PersonID": "c2-p-audrey", "Department": "Creative team", "RoleText": "Director"},
     {"Key": "c2-prp-sm", "TheaterProductionID": "c2-tp-shop", "PersonID": "c2-p-hicks", "Department": "Stage management", "RoleText": "Stage manager"},
@@ -1130,9 +1128,9 @@
     {"Key": "c2-mono-puck", "Title": "If we shadows have offended", "WorkID": "c2-w-dream", "CharacterText": "Puck", "LocationText": "Act 5, scene 1", "LengthSeconds": 60, "Tone": "Comic", "Period": "Classical", "Status": "Learning"}
   ],
   "Auditions": [
-    {"Key": "c2-aud-elliott", "TheaterProductionID": "c2-tp-shop", "AuditionKind": "Musical", "PersonID": "p-elliott", "OrganizationID": "c2-o-players", "EstablishmentID": "c2-e-homewood", "RoleText": "Ensemble", "Format": "In person", "AuditionAt": "today-40 18:00", "CallbackAt": "today-37 18:00", "HearByDate": "today-33", "Status": "Accepted", "OfferedRoleText": "Audrey II, puppeteer", "ProductionPersonID": "c2-prp-plant", "CastingPersonID": "c2-p-audrey", "AskedForText": "16 bars and dance shoes", "WoreText": "Green hoodie. Fate.", "FeedbackText": "Strong arms, stays still"},
+    {"Key": "c2-aud-elliott", "TheaterProductionID": "c2-tp-shop", "AuditionKind": "Musical", "PersonID": "p-elliott", "OrganizationID": "c2-o-players", "EstablishmentID": "c2-e-homewood", "RoleText": "Ensemble", "Format": "In person", "AuditionAt": "today-40 18:00", "CallbackAt": "today-37 18:00", "HearByDate": "today-33", "Status": "Accepted", "OfferedRoleText": "Audrey II, puppeteer", "ProductionPersonID": "c2-prp-plant", "CastingPersonID": "c2-p-audrey", "AskedForText": "16 bars and dance shoes", "WoreText": "Green hoodie. Fate.", "FeedbackText": "Strong arms, stays still", "SubmittedThroughText": "Sign-up sheet in the lobby"},
     {"Key": "c2-aud-arsenic", "TheaterProductionID": "c2-tp-arsenic", "RoleText": "Officer O'Hara", "OrganizationID": "c2-o-players", "EstablishmentID": "c2-e-homewood", "Format": "In person", "AuditionAt": "today+9 19:00", "Status": "Planning", "AskedForText": "One-minute comic piece", "CastingPersonID": "c2-p-audrey", "CalendarEventID": "c2-ce-aud"},
-    {"Key": "c2-aud-tape", "ProjectText": "Regional mattress commercial", "AuditionKind": "Commercial", "RoleText": "Tired parent", "Format": "Self-tape", "SubmitByDate": "today+3", "HearByDate": "today+17", "Status": "Planning", "PayText": "$250 flat"},
+    {"Key": "c2-aud-tape", "ProjectText": "Regional mattress commercial", "AuditionKind": "Commercial", "RoleText": "Tired parent", "Format": "Self-tape", "SubmitByDate": "today+3", "HearByDate": "today+17", "Status": "Planning", "PayText": "$250 flat", "UnionStatus": "Nonunion", "DatesText": "One day of filming, date to come"},
     {"Key": "c2-aud-hexagon", "ProjectText": "Hexagon Talent Search", "AuditionKind": "Film or TV", "PersonID": "p-elliott", "OrganizationID": "c2-o-hexagon", "AuditionAt": "today-85 14:00", "Status": "Withdrawn", "Notes": "Wanted $395 for photos first.", "ScamCheckID": "c2-scam-hex"},
     {"Key": "c2-aud-dracula", "TheaterProductionID": "c2-tp-dracula", "RoleText": "Renfield", "AuditionAt": "today-130 19:00", "Status": "Not cast", "FeedbackText": "Too convincing", "Cost": 22}
   ],
@@ -1165,5 +1163,15 @@
   ],
   "Rides": [
     {"Key": "c2-ride-raz", "RiderPersonID": "p-elliott", "PickupAt": "today+4 16:15", "Direction": "There", "FromEstablishmentID": "est-school", "ToText": "Hill Valley High School gym", "DriverPersonID": "p-rowan", "VehicleID": "car-ecto", "SignUpSlotID": "c2-slot-drive", "CalendarEventID": "c2-ce-raz3", "Status": "Planned", "Notes": "Taking the turn Morgan swapped for."}
+  ],
+  "TeamAttendance": [
+    {"Key": "c2-ta-newt", "TeamRosterID": "c2-ros-newt", "EventID": "c2-ev-com-1", "Reply": "Coming", "Attended": true, "PositionText": "Forward, both halves", "LineupOrder": 3, "MinutesPlayed": 38},
+    {"Key": "c2-ta-carol", "TeamRosterID": "c2-ros-carol", "EventID": "c2-ev-com-1", "Reply": "Late", "Attended": true, "PositionText": "Goalkeeper", "LineupOrder": 1, "MinutesPlayed": 44},
+    {"Key": "c2-ta-max", "TeamRosterID": "c2-ros-max", "EventID": "c2-ev-com-1", "Reply": "Can't come", "Attended": false, "Notes": "Piano recital"},
+    {"Key": "c2-ta-elliott", "TeamRosterID": "c2-ros-elliott", "EventID": "c2-ev-raz-3", "Reply": "Coming"}
+  ],
+  "ProductionCues": [
+    {"Key": "c2-cue-14", "TheaterProductionID": "c2-tp-shop", "ProductionSceneID": "c2-scn-feed", "CueNumber": "14", "CueKind": "Light", "PageText": "41", "CueLineText": "\"Feed me!\" (the first one)", "StandbyText": "When the shop bell rings", "WhatHappens": "Green light creeps up on the plant", "RunByProductionPersonID": "c2-prp-under", "SecondsLong": 4, "Status": "Set", "SortOrder": 14},
+    {"Key": "c2-cue-14b", "TheaterProductionID": "c2-tp-shop", "ProductionSceneID": "c2-scn-feed", "CueNumber": "14.5", "CueKind": "Sound", "PageText": "41", "CueLineText": "The plant's mouth opens", "WhatHappens": "Low rumble under the band", "SortOrder": 15, "Notes": "Added after the first run. The rumble started on its own once."}
   ]
 }

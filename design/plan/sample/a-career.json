@@ -211,8 +211,8 @@
   },
   {
    "Key": "a-p-adams",
-   "FirstName": "Nan",
-   "LastName": "Adams",
+   "FirstName": "Alicia",
+   "LastName": "Vane",
    "PersonKind": "Private",
    "Description": "Recruiter. Drives everywhere, always calling from the road."
   },
@@ -232,8 +232,8 @@
   },
   {
    "Key": "a-p-foley",
-   "FirstName": "Helen",
-   "LastName": "Foley",
+   "FirstName": "Marsha",
+   "LastName": "White",
    "PersonKind": "Private",
    "Description": "Head of Special Collections, Miskatonic University"
   },
@@ -858,10 +858,10 @@
    "MembershipStatus": "Member",
    "ChapterOrganizationID": "a-org-local22",
    "StartDate": "2016-08",
-   "DuesAmount": 1.4,
    "DuesPeriod": "Percent of pay",
    "ContractEndDate": "today+5m",
-   "MemberNumberLastFour": "0022"
+   "MemberNumberLastFour": "0022",
+   "DuesPercent": 1.4
   },
   {
    "Key": "a3-job-gart-old",
@@ -961,7 +961,10 @@
    "NoticePeriodDays": 14,
    "OutsideWorkRule": "Ask first",
    "HoursPerDay": 7.5,
-   "PayrollPortalURL": "https://pay.library.example.org"
+   "PayrollPortalURL": "https://pay.library.example.org",
+   "PayPeriodEndDate": "today",
+   "ClockRounding": "Nearest 15 minutes",
+   "Color": "#15803d"
   },
   {
    "Key": "a1-emp-arkham",
@@ -979,7 +982,10 @@
    "UnionRoleID": "a3-mem-union",
    "HoursPerDay": 12,
    "BadgeLastFour": "2200",
-   "HRPortalURL": "https://staff.arkham.example.com"
+   "HRPortalURL": "https://staff.arkham.example.com",
+   "PayPeriodEndDate": "today+1",
+   "ClockRounding": "Nearest 6 minutes",
+   "Color": "#2563eb"
   },
   {
    "Key": "a1-emp-weyland",
@@ -1205,7 +1211,8 @@
    "StartDate": "today-5m",
    "ChangeReason": "Union contract",
    "PaidHoursPerWeek": 36,
-   "RoleText": "Floor nurse"
+   "RoleText": "Floor nurse",
+   "LevelText": "Step 8"
   },
   {
    "Key": "a1-pay-ark-charge",
@@ -1341,7 +1348,7 @@
    "Net": 2113.98,
    "Hours": 72,
    "OvertimeHours": 0,
-   "Overtime": 0.0,
+   "Overtime": 0,
    "EmployerMatch": 94.82,
    "GrossYearToDate": 77371.24,
    "NetYearToDate": 52847.16,
@@ -1399,7 +1406,7 @@
    "Net": 2255.02,
    "Hours": 72,
    "OvertimeHours": 0,
-   "Overtime": 0.0,
+   "Overtime": 0,
    "EmployerMatch": 100.66,
    "GrossYearToDate": 84135.64,
    "NetYearToDate": 57396.38,
@@ -1430,8 +1437,8 @@
    "Label": "NIGHT DIFF",
    "Hours": 72,
    "Rate": 4.5,
-   "Amount": 324.0,
-   "YearToDateAmount": 7614.0,
+   "Amount": 324,
+   "YearToDateAmount": 7614,
    "SortOrder": 2
   },
   {
@@ -1441,8 +1448,8 @@
    "Label": "WKND DIFF",
    "Hours": 24,
    "Rate": 3,
-   "Amount": 72.0,
-   "YearToDateAmount": 1692.0,
+   "Amount": 72,
+   "YearToDateAmount": 1692,
    "SortOrder": 3
   },
   {
@@ -1450,8 +1457,8 @@
    "PayStubID": "a1-stub-1",
    "LineType": "Deduction before tax",
    "Label": "MED FAM",
-   "Amount": 148.0,
-   "YearToDateAmount": 3700.0,
+   "Amount": 148,
+   "YearToDateAmount": 3700,
    "SortOrder": 4,
    "WorkBenefitID": "a1-ben-health"
   },
@@ -1460,8 +1467,8 @@
    "PayStubID": "a1-stub-1",
    "LineType": "Deduction before tax",
    "Label": "HSA",
-   "Amount": 75.0,
-   "YearToDateAmount": 1875.0,
+   "Amount": 75,
+   "YearToDateAmount": 1875,
    "SortOrder": 5,
    "WorkBenefitID": "a1-ben-hsa"
   },
@@ -1558,8 +1565,8 @@
    "Label": "NIGHT DIFF",
    "Hours": 76,
    "Rate": 4.5,
-   "Amount": 342.0,
-   "YearToDateAmount": 7956.0,
+   "Amount": 342,
+   "YearToDateAmount": 7956,
    "SortOrder": 2
   },
   {
@@ -1569,8 +1576,8 @@
    "Label": "WKND DIFF",
    "Hours": 24,
    "Rate": 3,
-   "Amount": 72.0,
-   "YearToDateAmount": 1764.0,
+   "Amount": 72,
+   "YearToDateAmount": 1764,
    "SortOrder": 3
   },
   {
@@ -1581,7 +1588,7 @@
    "Hours": 4,
    "Rate": 57.6,
    "Amount": 230.4,
-   "YearToDateAmount": 2880.0,
+   "YearToDateAmount": 2880,
    "SortOrder": 4
   },
   {
@@ -1589,8 +1596,8 @@
    "PayStubID": "a1-stub-2",
    "LineType": "Deduction before tax",
    "Label": "MED FAM",
-   "Amount": 148.0,
-   "YearToDateAmount": 3848.0,
+   "Amount": 148,
+   "YearToDateAmount": 3848,
    "SortOrder": 5,
    "WorkBenefitID": "a1-ben-health"
   },
@@ -1599,8 +1606,8 @@
    "PayStubID": "a1-stub-2",
    "LineType": "Deduction before tax",
    "Label": "HSA",
-   "Amount": 75.0,
-   "YearToDateAmount": 1950.0,
+   "Amount": 75,
+   "YearToDateAmount": 1950,
    "SortOrder": 6,
    "WorkBenefitID": "a1-ben-hsa"
   },
@@ -1697,8 +1704,8 @@
    "Label": "NIGHT DIFF",
    "Hours": 72,
    "Rate": 4.5,
-   "Amount": 324.0,
-   "YearToDateAmount": 8280.0,
+   "Amount": 324,
+   "YearToDateAmount": 8280,
    "SortOrder": 2
   },
   {
@@ -1708,8 +1715,8 @@
    "Label": "WKND DIFF",
    "Hours": 12,
    "Rate": 3,
-   "Amount": 36.0,
-   "YearToDateAmount": 1800.0,
+   "Amount": 36,
+   "YearToDateAmount": 1800,
    "SortOrder": 3
   },
   {
@@ -1728,8 +1735,8 @@
    "PayStubID": "a1-stub-3",
    "LineType": "Deduction before tax",
    "Label": "MED FAM",
-   "Amount": 148.0,
-   "YearToDateAmount": 3996.0,
+   "Amount": 148,
+   "YearToDateAmount": 3996,
    "SortOrder": 5,
    "WorkBenefitID": "a1-ben-health"
   },
@@ -1738,8 +1745,8 @@
    "PayStubID": "a1-stub-3",
    "LineType": "Deduction before tax",
    "Label": "HSA",
-   "Amount": 75.0,
-   "YearToDateAmount": 2025.0,
+   "Amount": 75,
+   "YearToDateAmount": 2025,
    "SortOrder": 6,
    "WorkBenefitID": "a1-ben-hsa"
   },
@@ -1939,7 +1946,8 @@
    "ShiftType": "Overtime",
    "Role": "Charge nurse",
    "PayRateID": "a1-pay-ark-charge",
-   "Notes": "Answer Janet by Friday"
+   "Notes": "Answer Janet by Friday",
+   "AnswerByDate": "today+2"
   },
   {
    "Key": "a1-sh-11",
@@ -2066,17 +2074,18 @@
    "ClientID": "a1-cl-corry",
    "ProjectID": "a1-proj-corry",
    "PayRateID": "a1-pay-owl",
-   "WorkText": "Called the county recorder"
+   "WorkText": "Called the county recorder, on hold most of it",
+   "IsBillable": false
   },
   {
    "Key": "a1-te-10",
    "PersonOrganizationID": "a1-job-nightowl",
    "WorkDate": "today-2",
    "HoursTyped": 4,
-   "EarnedAmount": 164.4,
    "ClientID": "a1-cl-cayuga",
    "PayRateID": "a1-pay-owl2",
-   "WorkText": "Proofread 8,220 words of \"The Obsolete Hour\""
+   "WorkText": "Proofread 8,220 words of \"The Obsolete Hour\"",
+   "InvoiceLineID": "a1-invl-5"
   },
   {
    "Key": "a1-te-11",
@@ -2111,7 +2120,8 @@
    "EarnedAmount": 90,
    "PlatformFee": 18,
    "PaidDate": "today-25",
-   "WorkText": "Transcription through an app. It kept 20 percent."
+   "WorkText": "Transcription through an app. It kept 20 percent.",
+   "GigCount": 3
   }
  ],
  "TimeOffTypes": [
@@ -2322,7 +2332,8 @@
    "IsProtectedLeave": true,
    "IsIntermittent": true,
    "TimeOffTypeID": "a1-tot-lib-sick",
-   "Notes": "Half days for Mom's appointments"
+   "Notes": "Half days for Mom's appointments",
+   "DayPart": "Some hours"
   },
   {
    "Key": "a1-off-10",
@@ -2393,7 +2404,9 @@
    "Total": 400.5,
    "AmountPaid": 200,
    "SentDate": "today-30",
-   "Notes": "Paying in two parts, his idea."
+   "Notes": "Paying in two parts, his idea.",
+   "BalanceDue": 200.5,
+   "ReminderSentDate": "today-7"
   },
   {
    "Key": "a1-inv-2",
@@ -2405,7 +2418,8 @@
    "Total": 310,
    "AmountPaid": 310,
    "SentDate": "today-75",
-   "PONumber": "CP-88"
+   "PONumber": "CP-88",
+   "PaidDate": "today-47"
   },
   {
    "Key": "a1-inv-3",
@@ -2439,7 +2453,8 @@
    "AmountPaid": 180,
    "SentDate": "today-5m",
    "Discount": 0,
-   "Notes": "Paid in full, then I refunded 40 for a chapter they cut."
+   "Notes": "Paid in full, then I refunded 40 for a chapter they cut.",
+   "PaidDate": "today-4m"
   }
  ],
  "InvoiceLines": [
@@ -2458,7 +2473,8 @@
    "Quantity": 1,
    "UnitPrice": 18,
    "SortOrder": 2,
-   "WorkExpenseID": "a1-exp-deed"
+   "WorkExpenseID": "a1-exp-deed",
+   "ServiceDate": "today-40"
   },
   {
    "Key": "a1-invl-3",
@@ -2504,7 +2520,8 @@
    "PaymentDate": "today-47",
    "Amount": 310,
    "Method": "Bank transfer",
-   "TransactionID": "a1-txn-cayuga"
+   "TransactionID": "a1-txn-cayuga",
+   "Fee": 3.1
   },
   {
    "Key": "a1-ip-3",
@@ -2616,7 +2633,8 @@
    "EmployeeCostPerYear": 624,
    "CostPeriod": "Monthly",
    "EmployerValuePerYear": 480,
-   "ProviderOrganizationID": "org-umbrella"
+   "ProviderOrganizationID": "org-umbrella",
+   "EnrolledDate": "today-2m"
   },
   {
    "Key": "a1-ben-lib-eap",
@@ -2727,7 +2745,10 @@
    "TransactionID": "a1-txn-hotel",
    "ExpenseReportID": "a1-er-conf",
    "PaidBackAmount": 189.5,
-   "PaidBackDate": "today-3m"
+   "PaidBackDate": "today-3m",
+   "SubmittedDate": "today-110",
+   "ReceiptStatus": "Have it",
+   "ChargeToText": "Staff training"
   },
   {
    "Key": "a1-exp-hotelback",
@@ -2737,7 +2758,8 @@
    "Description": "Resort fee the hotel took back off",
    "Amount": -22,
    "OrganizationID": "org-overlook",
-   "Notes": "Came a month later. I owe the library this 22."
+   "Notes": "Came a month later. I owe the library this 22.",
+   "StillOwed": -22
   },
   {
    "Key": "a1-exp-miles",
@@ -2751,7 +2773,9 @@
    "VehicleTripID": "a1-vt-conf",
    "ExpenseReportID": "a1-er-conf",
    "PaidBackAmount": 52.2,
-   "PaidBackDate": "today-3m"
+   "PaidBackDate": "today-3m",
+   "SubmittedDate": "today-110",
+   "ReceiptStatus": "Not needed"
   },
   {
    "Key": "a1-exp-dinner",
@@ -2763,7 +2787,9 @@
    "ExpenseReportID": "a1-er-conf",
    "IsDenied": true,
    "DenialReason": "Over the 35 dollar dinner limit",
-   "Notes": "Should have split it by person."
+   "Notes": "Should have split it by person.",
+   "SubmittedDate": "today-110",
+   "ReceiptStatus": "Have it"
   },
   {
    "Key": "a1-exp-cocoa",
@@ -2777,7 +2803,10 @@
    "SubmitByDate": "today+6",
    "PaidBackAmount": 50,
    "PaidBackDate": "today-15",
-   "Notes": "The 50 up front covered part."
+   "Notes": "The 50 up front covered part.",
+   "StillOwed": 24.15,
+   "ReceiptStatus": "Lost",
+   "ChargeToText": "Outreach"
   },
   {
    "Key": "a1-exp-guild",
@@ -2799,7 +2828,8 @@
    "IsTaxRelevant": true,
    "PaidBackAmount": 9,
    "PaidBackDate": "today-14",
-   "Notes": "Half came with his first payment"
+   "Notes": "Half came with his first payment",
+   "StillOwed": 9
   },
   {
    "Key": "a1-exp-shoes",
@@ -2810,7 +2840,10 @@
    "Amount": 128,
    "IsTaxRelevant": false,
    "Notes": "Shoe allowance is 100 a year. Sent the receipt.",
-   "SubmitByDate": "today+10"
+   "SubmitByDate": "today+10",
+   "StillOwed": 100,
+   "SubmittedDate": "today-1m",
+   "ReceiptStatus": "Have it"
   },
   {
    "Key": "a1-exp-company",
@@ -2989,6 +3022,17 @@
    "FromPersonID": "p-gart",
    "Channel": "In person",
    "CanQuote": true
+  },
+  {
+   "Key": "a1-fb-ripley",
+   "PersonOrganizationID": "job-weyland",
+   "ReceivedDate": "2021-03",
+   "FeedbackType": "Public recommendation",
+   "Text": "Calm when 60 trucks are not where they should be.",
+   "FromPersonID": "p-ripley",
+   "Channel": "Other",
+   "CanQuote": true,
+   "SourceURL": "https://profiles.example.com/rcastle"
   }
  ],
  "Goals": [
@@ -3048,7 +3092,8 @@
    "RequestText": "Extra time on timed math tests",
    "RequestedDate": "today-20",
    "ReplyDueDate": "today+2",
-   "Status": "They want papers"
+   "Status": "They want papers",
+   "PapersDueDate": "today+9"
   },
   {
    "Key": "a4-acc-interview",
@@ -3114,7 +3159,7 @@
    "EquipmentText": "Laptop, headset, badge",
    "RehireAnswer": "Yes",
    "AgreedReferenceText": "Dates, title, and \"eligible for rehire\"",
-   "LifeChangeID": "a1-life-layoff",
+   "LifeChangeID": "x-lc-layoff",
    "ExitTalkNotes": "Gart walked me out himself."
   },
   {
@@ -3125,15 +3170,7 @@
    "RehireAnswer": "Yes"
   }
  ],
- "LifeChanges": [
-  {
-   "Key": "a1-life-layoff",
-   "ChangeType": "Job loss",
-   "Name": "Laid off from Weyland-Yutani",
-   "EventDate": "2021-02-19",
-   "Status": "Done"
-  }
- ],
+ "LifeChanges": [],
  "SentDocuments": [
   {
    "Key": "a1-doc-handover",
@@ -3181,37 +3218,8 @@
    "WhereText": "Basement, if you dare"
   }
  ],
- "SavedRoutes": [
-  {
-   "Key": "a1-route-lib",
-   "Name": "To the library",
-   "FromSavedPlaceID": "place-home",
-   "ToSavedPlaceID": "place-library",
-   "Minutes": 9,
-   "PersonOrganizationID": "job-library",
-   "PersonID": "p-rowan",
-   "DaysPerMonth": 21,
-   "RouteKind": "Commute"
-  }
- ],
- "RouteOptions": [
-  {
-   "Key": "a1-ro-lib-car",
-   "SavedRouteID": "a1-route-lib",
-   "Mode": "Drive",
-   "Minutes": 9,
-   "Miles": 2.6,
-   "VehicleID": "car-ecto",
-   "IsUsual": true
-  },
-  {
-   "Key": "a1-ro-lib-bike",
-   "SavedRouteID": "a1-route-lib",
-   "Mode": "Bike",
-   "Minutes": 17,
-   "Miles": 2.4
-  }
- ],
+ "SavedRoutes": [],
+ "RouteOptions": [],
  "NegotiationPlans": [
   {
    "Key": "a1-neg-raise",
@@ -3374,6 +3382,17 @@
    "MetricUnit": "nurses",
    "Readiness": "Ready to use",
    "Competency": "Leadership"
+  },
+  {
+   "Key": "a2-ach-grant",
+   "Name": "Small grant to tape longtime residents",
+   "PersonOrganizationID": "job-library",
+   "AchievementType": "Grant",
+   "AchievedDate": "today-10m",
+   "AmountAwarded": 1500,
+   "IssuerOrganizationID": "a-org-historical",
+   "Role": "Wrote it",
+   "Readiness": "Ready to use"
   }
  ],
  "PublicationDetails": [
@@ -3600,7 +3619,7 @@
    "Key": "a2-pcert-rn-old",
    "PersonID": "p-morgan",
    "CertificationID": "a2-cert-rn",
-   "Status": "Expired",
+   "Status": "Renewed",
    "LicenseKind": "Professional license",
    "IssueDate": "2023-10-10",
    "ExpirationDate": "2025-10-31",
@@ -3704,7 +3723,8 @@
    "Hours": 4.5,
    "Status": "Earned",
    "CreditRequirementID": "a1-cr-gen",
-   "ProviderOrganizationID": "a-org-union"
+   "ProviderOrganizationID": "a-org-union",
+   "ReportByDate": "today+7m"
   },
   {
    "Key": "a1-cc-3",
@@ -3752,7 +3772,8 @@
    "Key": "a2-pl-epo",
    "PersonID": "p-bemis",
    "LanguageID": "a-lang-epo",
-   "ReadingLevel": "Fluent"
+   "ReadingLevel": "Fluent",
+   "CEFRLevel": "C1"
   }
  ],
  "Attachments": [
@@ -3888,7 +3909,8 @@
    "HasReliableTransport": true,
    "ShiftsAccepted": "Days, Some evenings",
    "IsOver18": true,
-   "UpdatedByYouDate": "today-30"
+   "UpdatedByYouDate": "today-30",
+   "AvailableText": "Two weeks after an offer"
   },
   {
    "Key": "a2-wp-morgan",
@@ -3914,7 +3936,9 @@
    "Template": "Classic",
    "Headline": "Reference librarian and records keeper",
    "Summary": "Sixteen years of finding things people thought were gone: papers, trucks, grandfathers.",
-   "LastCheckedAt": "today-20 21:10"
+   "LastCheckedAt": "today-20 21:10",
+   "FontName": "Georgia",
+   "AccentColor": "#15803d"
   },
   {
    "Key": "a2-res-records",
@@ -3935,7 +3959,8 @@
    "ResumeFormat": "Federal (2 pages)",
    "ResumeLength": "Two pages",
    "CopiedFromResumeID": "a2-res-main",
-   "ShowAddress": "Full address"
+   "ShowAddress": "Full address",
+   "DateStyle": "01/2024"
   },
   {
    "Key": "a2-res-port",
@@ -4448,7 +4473,8 @@
    "IntroducedDate": "today-20",
    "Reason": "Martin wants archive work",
    "Status": "Made",
-   "CheckBackDate": "today+1"
+   "CheckBackDate": "today+1",
+   "BothAgreed": true
   },
   {
    "Key": "a3-intro-3",
@@ -4741,7 +4767,9 @@
    "ExcludeWords": "intern, sales",
    "MaxCommuteMinutes": 45,
    "LastRunAt": "now-9h",
-   "LastSeenAt": "today-1 21:00"
+   "LastSeenAt": "today-1 21:00",
+   "ExcludeEmployers": "Serling Public Library, Soylent",
+   "HideAgencies": true
   },
   {
    "Key": "a4-se-fed",
@@ -4853,7 +4881,8 @@
    "Status": "Seen",
    "Schedule": "Two evenings, every third Saturday",
    "LocationText": "Innsmouth branch, by the harbor",
-   "WhoMayApply": "County residents get five extra points"
+   "WhoMayApply": "County residents get five extra points",
+   "ContactText": "Library personnel desk, 555-0131"
   },
   {
    "Key": "a4-l-bureau",
@@ -5287,7 +5316,8 @@
    "ResumeID": "a2-res-main",
    "CoverLetterID": "a4-cl-inns",
    "ConfirmationNumber": "INN-0118",
-   "BoardOrder": 1
+   "BoardOrder": 1,
+   "ApplicationDeadline": "today+11"
   },
   {
    "Key": "a4-app-bureau",
@@ -5297,7 +5327,8 @@
    "Source": "Job board",
    "ResumeID": "a2-res-fed",
    "MinutesSpent": 40,
-   "BoardOrder": 1
+   "BoardOrder": 1,
+   "ApplicationDeadline": "today+4"
   },
   {
    "Key": "a4-app-soylent",
@@ -5345,7 +5376,8 @@
    "Status": "Saved",
    "Source": "Networking",
    "Priority": "High",
-   "WhyInterested": "Sleep, in the dark, like a person"
+   "WhyInterested": "Sleep, in the dark, like a person",
+   "ApplicationDeadline": "today+3"
   }
  ],
  "ApplicationStatusHistory": [
@@ -5498,7 +5530,8 @@
    "DocumentType": "Writing sample",
    "Status": "Needed",
    "WorkSampleID": "a2-ws-audio",
-   "Name": "Something to show on interview day"
+   "Name": "Something to show on interview day",
+   "NeededByDate": "today+5"
   },
   {
    "Key": "a4-ad-5",
@@ -5506,7 +5539,9 @@
    "DocumentType": "Transcript",
    "Status": "Needed",
    "IsRequired": true,
-   "Name": "Library science transcript"
+   "Name": "Library science transcript",
+   "RequestedDate": "today-3",
+   "NeededByDate": "today+3"
   },
   {
    "Key": "a4-ad-6",
@@ -5646,7 +5681,8 @@
    "ScheduledAt": "today-19 11:00",
    "CalendarEventID": "a4-cal-phone",
    "SelfRating": 4,
-   "PayDiscussed": "I said 70. She said \"in the range.\""
+   "PayDiscussed": "I said 70. She said \"in the range.\"",
+   "Outcome": "Next round"
   },
   {
    "Key": "a4-iv-cy-2",
@@ -5661,7 +5697,8 @@
    "BadSigns": "Third manager in four years",
    "ThankYouSentAt": "today-11 09:00",
    "HearBackDate": "today-5",
-   "Notes": "Moved once already, their calendar."
+   "Notes": "Moved once already, their calendar.",
+   "Outcome": "Next round"
   },
   {
    "Key": "a4-iv-cy-3",
@@ -5673,7 +5710,8 @@
    "CalendarEventID": "a4-cal-panel",
    "AccommodationRequestID": "a4-acc-interview",
    "ThankYouDueDate": "today+6",
-   "PrepNotes": "Read the keep-or-shred news. Ask who had the job last, and where they went."
+   "PrepNotes": "Read the keep-or-shred news. Ask who had the job last, and where they went. They want a one-page plan for old files beforehand.",
+   "WorkDueDate": "today+3"
   },
   {
    "Key": "a4-iv-mi-1",
@@ -5685,7 +5723,8 @@
    "CalendarEventID": "a4-cal-misk",
    "SelfRating": 5,
    "GoodSigns": "They let me into the locked room",
-   "ThankYouSentAt": "today-23 08:30"
+   "ThankYouSentAt": "today-23 08:30",
+   "Outcome": "Offer"
   },
   {
    "Key": "a4-iv-mi-2",
@@ -5694,7 +5733,7 @@
    "Status": "They didn't show",
    "RoundNumber": 2,
    "ScheduledAt": "today-16 15:00",
-   "Notes": "Sat on the call alone for 20 minutes. Helen called later, mortified, and skipped it."
+   "Notes": "Sat on the call alone for 20 minutes. Marsha called later, mortified, and skipped it."
   },
   {
    "Key": "a4-iv-inns",
@@ -5953,7 +5992,8 @@
    "HealthPremiumMonthly": 210,
    "HealthDeductible": 1500,
    "RetirementMatchTerms": "8 percent after one year",
-   "StartDate": "today+45"
+   "StartDate": "today+45",
+   "LevelText": "Grade 21"
   },
   {
    "Key": "a4-offer-library",
