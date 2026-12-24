@@ -2614,7 +2614,7 @@ use FreeOpportunities | Something free you could get, use or enter: samples, bir
 +PlaceKey TEXT
 +EventID -> Events
 +CalendarEventID -> CalendarEvents
-+HelpTopic TEXT [Tax, Legal, Health care, Dental, Vision, Mental health, Prescriptions, Food, Housing, Utilities, Jobs, Immigration, Medicare choices, Debt, Repairs, Other] | For free help from people, such as tax sites or legal aid.
++HelpTopic TEXT [Tax, Legal, Health care, Dental, Vision, Mental health, Prescriptions, Food, Housing, Utilities, Jobs, Immigration, Medicare choices, Debt, Repairs, Diapers and period products, Showers and laundry, Other] | For free help from people, such as tax sites or legal aid.
 +Phone TEXT
 +ProofNeeded TEXT | e.g. Library card, photo ID, last year's return.
 +UseByDate DATE | Once you have it, the last day it works.

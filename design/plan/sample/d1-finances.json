@@ -26,6 +26,8 @@
     {"Key":"d1-fi-bedford","InstitutionType":"Bank","FDICCertNumber":"00026","Name":"Bedford Falls Building and Loan","City":"Willoughby","StateCode":"OH","ZIPCode":"44094"}
   ],
   "Accounts": [
+    {"Key":"d1-acct-plain","OrganizationID":"d1-org-magrathea","Name":"Magrathea Everyday card","AccountType":"Credit card","LastFour":"4200","OpeningBalance":0,"OpeningDate":"today-41","OpenedDate":"today-41","CreditLimit":4000,"InterestRate":17.49,"AutopayType":"Full balance","OwnershipType":"Just me"},
+    {"Key":"d1-acct-cosign","OrganizationID":"d1-org-magrathea","Name":"Ash's truck loan (I co-signed)","AccountType":"Loan","LastFour":"0981","OpeningBalance":-6850,"OpeningDate":"today-250","InterestRate":8.9,"BalanceFrom":"Last stated balance","IsInNetWorth":false,"OwnershipType":"Joint","Notes":"Ash drives it and pays it. My name is on it too."},
     {"Key":"d1-acct-cash","Name":"Cash in wallets and envelopes","AccountType":"Cash","OpeningBalance":60,"OpeningDate":"today-182","OwnershipType":"Joint","IsSpendable":true,"UsedFor":"Farmers market, yard sales, tooth fairy"},
     {"Key":"d1-acct-app","Name":"Payment app","AccountType":"Payment app","OpeningBalance":0,"OpeningDate":"today-182","InsuredBy":"Not sure","IsSpendable":true,"Notes":"Move it to the bank. Money left here may not be insured."},
     {"Key":"d1-acct-cd","Name":"12-month certificate","AccountType":"CD","OpeningBalance":5000,"OpeningDate":"today-353","BalanceFrom":"Last stated balance","OrganizationID":"d1-org-magrathea","LastFour":"4242","OpenedDate":"today-353","InterestRate":4.1,"OwnershipType":"Joint","InsuredBy":"NCUA","InsuranceCheckedDate":"today-353"},
@@ -48,6 +50,10 @@
     {"Key":"d1-loc-safe","Name":"Fire safe","LocationType":"Safe","HomeID":"home-maple","RoomID":"room-office","ContentsText":"Bonds, deeds, tax returns"}
   ],
   "AccountHolders": [
+    {"Key":"d1-hold-14","AccountID":"d1-acct-plain","PersonID":"p-rowan","Role":"Primary","IsResponsible":true,"IsPaying":true},
+    {"Key":"d1-hold-15","AccountID":"d1-acct-cosign","PersonID":"p-ash","Role":"Primary","IsResponsible":true,"IsPaying":true,"StartDate":"today-250"},
+    {"Key":"d1-hold-16","AccountID":"d1-acct-cosign","PersonID":"p-rowan","Role":"Cosigner","IsResponsible":true,"IsPaying":false,"SharePercent":0,"StartDate":"today-250","Notes":"The lender drops a co-signer after 24 payments on time. Ask in writing."},
+    {"Key":"d1-hold-17","AccountID":"d1-acct-hsa","PersonID":"p-morgan","Role":"Primary"},
     {"Key":"d1-hold-1","AccountID":"acct-checking","PersonID":"p-rowan","Role":"Primary","SharePercent":50},
     {"Key":"d1-hold-2","AccountID":"acct-checking","PersonID":"p-morgan","Role":"Joint","SharePercent":50},
     {"Key":"d1-hold-3","AccountID":"acct-card","PersonID":"p-rowan","Role":"Primary","IsPaying":true},
@@ -55,6 +61,7 @@
     {"Key":"d1-hold-5","AccountID":"acct-mortgage","PersonID":"p-rowan","Role":"Primary","IsPaying":true,"SharePercent":50},
     {"Key":"d1-hold-6","AccountID":"acct-mortgage","PersonID":"p-morgan","Role":"Joint","IsPaying":true,"SharePercent":50},
     {"Key":"d1-hold-7","AccountID":"d1-acct-morgan","PersonID":"p-morgan","Role":"Primary"},
+    {"Key":"d1-hold-18","AccountID":"acct-carloan","PersonID":"p-rowan","Role":"Primary","IsPaying":true},
     {"Key":"d1-hold-8","AccountID":"d1-acct-student","PersonID":"p-morgan","Role":"Primary","IsPaying":true},
     {"Key":"d1-hold-9","AccountID":"d1-acct-mom","PersonID":"p-agatha","Role":"Primary"},
     {"Key":"d1-hold-10","AccountID":"d1-acct-mom","PersonID":"p-rowan","Role":"Power of attorney","IsResponsible":false,"StartDate":"2024-08-12","Notes":"The bank has the form on file."},
@@ -106,7 +113,7 @@
     {"Key":"d1-cat-side","Name":"Book repair costs","CategoryLevel":"Category","ModuleCode":"D02","SortOrder":25}
   ],
   "Budgets": [
-    {"Key":"d1-bud-now","Name":"Castle family plan","BudgetStyle":"Every dollar a job","BelongsTo":"Ours","StartDate":"today-54","HomeID":"home-maple","IncomeMethod":"Expected pay","BaseMonthlyIncome":6145,"StartDay":1,"CopiedFromBudgetID":"d1-bud-old","BasedOnFromDate":"today-145","BasedOnUntilDate":"today-55","LeftoverRule":"Roll over"},
+    {"Key":"d1-bud-now","Name":"Castle family plan","BudgetStyle":"Every dollar a job","BelongsTo":"Ours","StartDate":"today-54","HomeID":"home-maple","IncomeMethod":"Expected pay","BaseMonthlyIncome":6145,"StartDay":1,"CopiedFromBudgetID":"d1-bud-old","BasedOnFromDate":"today-145","BasedOnUntilDate":"today-55","LeftoverRule":"Roll over","PeopleGroupID":"k-grp-couple"},
     {"Key":"d1-bud-old","Name":"Just watching","BudgetStyle":"Just track","BelongsTo":"Ours","StartDate":"today-13m","EndDate":"today-55","IsActive":false,"HomeID":"home-maple","Notes":"A year of watching taught us that lunch is a bill."},
     {"Key":"d1-bud-elliott","Name":"Elliott's allowance plan","BudgetStyle":"Envelopes","BelongsTo":"Theirs","PeriodType":"Weekly","StartDate":"today-60"}
   ],
@@ -184,6 +191,22 @@
     {"Key":"d1-split-cart-4","TransactionID":"d1-txn-cart","SortOrder":4,"Amount":-40,"IsTransfer":true,"Notes":"Cash back","TransferTransactionID":"d1-txn-cashback"}
   ],
   "Transactions": [
+    {"Key":"d1-txn-pipe-fix","AccountID":"acct-checking","TransactionDate":"today-285","Amount":-5210,"PayeeName":"Drywall and pipe repair","CategoryID":"d1-cat-repairs","IsOneTime":true,"Notes":"What the claim check was for."},
+    {"Key":"d1-txn-cardextra-1","AccountID":"acct-checking","TransactionDate":"today-95","Amount":-1626.42,"PayeeName":"Gringotts Card Services","IsTransfer":true,"TransferTransactionID":"d1-txn-cardextra-1-in","OriginalText":"GRINGOTTS CARD WEB PMT","EnteredBy":"Import","PayeeOrganizationID":"org-gringotts"},
+    {"Key":"d1-txn-cardextra-1-in","AccountID":"acct-card","TransactionDate":"today-95","Amount":1626.42,"PayeeName":"Payment, thank you","IsTransfer":true,"TransferTransactionID":"d1-txn-cardextra-1"},
+    {"Key":"d1-txn-cardextra-2","AccountID":"acct-checking","TransactionDate":"today-35","Amount":-704.84,"PayeeName":"Gringotts Card Services","IsTransfer":true,"TransferTransactionID":"d1-txn-cardextra-2-in","OriginalText":"GRINGOTTS CARD WEB PMT","EnteredBy":"Import","PayeeOrganizationID":"org-gringotts","Status":"Reconciled","ReconciliationID":"d1-recon-2"},
+    {"Key":"d1-txn-cardextra-2-in","AccountID":"acct-card","TransactionDate":"today-35","Amount":704.84,"PayeeName":"Payment, thank you","IsTransfer":true,"TransferTransactionID":"d1-txn-cardextra-2"},
+    {"Key":"d1-txn-loose-out","AccountID":"acct-checking","TransactionDate":"today-5","Amount":-60,"PayeeName":"Online transfer","OriginalText":"ONLINE XFER 0817","EnteredBy":"Import","IsReviewed":false},
+    {"Key":"d1-txn-loose-in","AccountID":"acct-savings","TransactionDate":"today-4","Amount":60,"PayeeName":"Online transfer","OriginalText":"ONLINE XFER 0817","EnteredBy":"Import","IsReviewed":false},
+    {"Key":"d1-txn-savfee","AccountID":"acct-savings","TransactionDate":"today-12","Amount":-5,"PayeeName":"Monthly service fee","OriginalText":"MONTHLY SERVICE FEE","EnteredBy":"Import","CategoryID":"d1-cat-fees"},
+    {"Key":"d1-txn-bee-hold","AccountID":"acct-checking","TransactionDate":"today-2","Amount":-38,"PayeeName":"The Busy Bee Cafe","OriginalText":"BUSY BEE CAFE","EnteredBy":"Import","Status":"Pending","CategoryID":"d1-cat-dining","Notes":"Before the tip."},
+    {"Key":"d1-txn-photos-1","AccountID":"d1-acct-morgan","TransactionDate":"today-103","Amount":-12.99,"PayeeName":"Deja Vu Photo Books","OriginalText":"DEJA VU PHOTO 8841"},
+    {"Key":"d1-txn-photos-2","AccountID":"d1-acct-morgan","TransactionDate":"today-73","Amount":-12.99,"PayeeName":"Deja Vu Photo Books","OriginalText":"DEJA VU PHOTO 9012"},
+    {"Key":"d1-txn-photos-3","AccountID":"d1-acct-morgan","TransactionDate":"today-42","Amount":-12.99,"PayeeName":"Deja Vu Photo Books","OriginalText":"DEJA VU PHOTO 9377"},
+    {"Key":"d1-txn-photos-4","AccountID":"d1-acct-morgan","TransactionDate":"today-12","Amount":-13.99,"PayeeName":"Deja Vu Photo Books","OriginalText":"DEJA VU PHOTO 9608"},
+    {"Key":"d1-txn-nebula-1","AccountID":"d1-acct-morgan","TransactionDate":"today-384","Amount":-21,"PayeeName":"Nebula Domain Names","OriginalText":"NEBULA NAMES RENEWAL"},
+    {"Key":"d1-txn-nebula-2","AccountID":"d1-acct-morgan","TransactionDate":"today-19","Amount":-24,"PayeeName":"Nebula Domain Names","OriginalText":"NEBULA NAMES RENEWAL"},
+    {"Key":"d1-txn-plain-1","AccountID":"d1-acct-plain","TransactionDate":"today-20","Amount":-86.4,"PayeeName":"Hill Valley Outfitters","CategoryID":"d1-cat-kids","OriginalText":"HILL VALLEY OUTFTRS"},
     {"Key":"d1-txn-phone-1","AccountID":"acct-checking","TransactionDate":"today-180","Amount":-92,"EnteredBy":"Import","PayeeName":"Tricorder Mobile","PayeeOrganizationID":"d1-org-mobile","CategoryID":"d1-cat-phone","RecurringTransactionID":"d1-rec-phone","OriginalText":"TRICORDER MOBILE AUTOPAY"},
     {"Key":"d1-txn-power-1","AccountID":"acct-checking","TransactionDate":"today-178","Amount":-142.18,"EnteredBy":"Import","PayeeName":"Frankenstein Light and Gas","PayeeOrganizationID":"d1-org-power","CategoryID":"d1-cat-utilities","RecurringTransactionID":"d1-rec-power","OriginalText":"FRANKENSTEIN L&G EPAY"},
     {"Key":"d1-txn-holodeck-1","AccountID":"acct-card","TransactionDate":"today-176","Amount":-15.99,"EnteredBy":"Import","PayeeName":"Holodeck Plus","PayeeOrganizationID":"org-holodeck","CategoryID":"d1-cat-subs","RecurringTransactionID":"d1-rec-holodeck","OriginalText":"HOLODECK PLUS.EXAMPLE"},
@@ -371,7 +394,7 @@
     {"Key":"d1-txn-carloan-6-in","AccountID":"acct-carloan","TransactionDate":"today-14","Amount":175.8,"PayeeName":"Payment received","IsTransfer":true,"TransferTransactionID":"d1-txn-carloan-6"},
     {"Key":"d1-txn-groc-19","AccountID":"acct-card","TransactionDate":"today-14","Amount":-196.75,"EnteredBy":"Import","PayeeName":"Soylent Market","EstablishmentID":"est-grocer","CategoryID":"d1-cat-groceries","PaymentCardID":"d1-card-new","SpentByPersonID":"p-rowan","CategoryRuleID":"d1-rule-groc","OriginalText":"SOYLENT MKT 0182 WILLOUGHBY OH"},
     {"Key":"d1-txn-gifts","AccountID":"acct-card","TransactionDate":"today-12","Amount":-164.2,"PayeeName":"Acme Hardware","PayeeOrganizationID":"org-acme","EstablishmentID":"est-acme","CategoryID":"d1-cat-gifts","IsPrivate":true,"PaymentCardID":"d1-card-morgan","SpentByPersonID":"p-morgan","Notes":"Do not let Rowan look."},
-    {"Key":"d1-txn-invest","AccountID":"acct-checking","TransactionDate":"today-10","Amount":-250,"IsTransfer":true,"TransferTransactionID":"d1-txn-invest-in","PayeeName":"Tyrell Brokerage","PayeeOrganizationID":"d1-org-tyrell"},
+    {"Key":"d1-txn-invest","AccountID":"acct-checking","TransactionDate":"today-10","Amount":-250,"IsTransfer":true,"TransferTransactionID":"d1-txn-invest-in","PayeeName":"Tyrell Brokerage","PayeeOrganizationID":"d1-org-tyrell","BudgetLineID":"d1-line-invest"},
     {"Key":"d1-txn-invest-in","AccountID":"d1-acct-brokerage","TransactionDate":"today-10","Amount":250,"IsTransfer":true,"TransferTransactionID":"d1-txn-invest","PayeeName":"From checking","InvestmentAction":"Contribution"},
     {"Key":"d1-txn-pay-rowan-6","AccountID":"acct-checking","TransactionDate":"today-9","Amount":2977.96,"EnteredBy":"Import","PayeeName":"Serling Public Library","PayeeOrganizationID":"org-serling","CategoryID":"d1-cat-income","IncomeSourceID":"d1-inc-rowan","PersonOrganizationID":"job-library","RecurringTransactionID":"d1-rec-pay-rowan","OriginalText":"SERLING PUB LIB PAYROLL PPD","PayStubID":"d1-stub-rowan-6","ImportID":"d1-import-1"},
     {"Key":"d1-txn-pay-rowan-6-sav","AccountID":"acct-savings","TransactionDate":"today-9","Amount":400,"EnteredBy":"Import","PayeeName":"Serling Public Library","PayeeOrganizationID":"org-serling","CategoryID":"d1-cat-income","IncomeSourceID":"d1-inc-rowan","PersonOrganizationID":"job-library","PayStubID":"d1-stub-rowan-6","Notes":"Pay divided between two accounts."},
@@ -384,26 +407,29 @@
     {"Key":"d1-txn-gas-hold","AccountID":"acct-card","TransactionDate":"today-1","Amount":-1,"EnteredBy":"Import","PayeeName":"Fury Road Fuel","CategoryID":"d1-cat-fuel","Status":"Pending","PaymentCardID":"d1-card-new","Notes":"A $1 hold. The real amount replaces it in a day or two.","IsReviewed":false}
   ],
   "Reconciliations": [
-    {"Key":"d1-recon-1","AccountID":"acct-checking","StatementDate":"today-54","StatementStartDate":"today-84","StartingBalance":8789.54,"EndingBalance":6230.85,"Status":"Locked","LockedAt":"today-50 20:15"},
-    {"Key":"d1-recon-2","AccountID":"acct-checking","StatementDate":"today-24","StatementStartDate":"today-53","StartingBalance":6230.85,"EndingBalance":8328.99,"Status":"Locked","LockedAt":"today-19 21:05"},
+    {"Key":"d1-recon-4","AccountID":"acct-checking","StatementDate":"today-3","StatementStartDate":"today-23","StartingBalance":7168.23,"EndingBalance":8934.38,"Status":"Matching","Notes":"Off by $27 so far."},
+    {"Key":"d1-recon-1","AccountID":"acct-checking","StatementDate":"today-54","StatementStartDate":"today-84","StartingBalance":8153.62,"EndingBalance":5594.93,"Status":"Locked","LockedAt":"today-50 20:15"},
+    {"Key":"d1-recon-2","AccountID":"acct-checking","StatementDate":"today-24","StatementStartDate":"today-53","StartingBalance":5594.93,"EndingBalance":7168.23,"Status":"Locked","LockedAt":"today-19 21:05"},
     {"Key":"d1-recon-3","AccountID":"d1-acct-newt","StatementDate":"today-21","StatementStartDate":"today-51","StartingBalance":86.5,"EndingBalance":96.5,"Status":"Reopened","AdjustmentTransactionID":"d1-txn-recon","Notes":"Was off by $2. Fixed with one correction line."}
   ],
   "AccountBalances": [
-    {"Key":"d1-bal-checking-85","AccountID":"acct-checking","BalanceDate":"today-85","Balance":8789.54,"Source":"Statement"},
+    {"Key":"d1-bal-card-10","AccountID":"acct-card","BalanceDate":"today-10","Balance":-1712.48,"Source":"Statement"},
+    {"Key":"d1-bal-cosign","AccountID":"d1-acct-cosign","BalanceDate":"today-38","Balance":-5912.4,"Source":"Typed in"},
+    {"Key":"d1-bal-checking-85","AccountID":"acct-checking","BalanceDate":"today-85","Balance":8153.62,"Source":"Statement"},
     {"Key":"d1-bal-savings-85","AccountID":"acct-savings","BalanceDate":"today-85","Balance":8637.4,"Source":"Statement"},
     {"Key":"d1-bal-mortgage-85","AccountID":"acct-mortgage","BalanceDate":"today-85","Balance":-147237.38,"Source":"Statement"},
-    {"Key":"d1-bal-checking-54","AccountID":"acct-checking","BalanceDate":"today-54","Balance":6230.85,"Source":"Statement"},
+    {"Key":"d1-bal-checking-54","AccountID":"acct-checking","BalanceDate":"today-54","Balance":5594.93,"Source":"Statement"},
     {"Key":"d1-bal-savings-54","AccountID":"acct-savings","BalanceDate":"today-54","Balance":10887.4,"Source":"Statement"},
     {"Key":"d1-bal-mortgage-54","AccountID":"acct-mortgage","BalanceDate":"today-54","Balance":-146914.43,"Source":"Statement"},
-    {"Key":"d1-bal-checking-24","AccountID":"acct-checking","BalanceDate":"today-24","Balance":8328.99,"Source":"Statement"},
+    {"Key":"d1-bal-checking-24","AccountID":"acct-checking","BalanceDate":"today-24","Balance":7168.23,"Source":"Statement"},
     {"Key":"d1-bal-savings-24","AccountID":"acct-savings","BalanceDate":"today-24","Balance":11315.55,"Source":"Statement"},
     {"Key":"d1-bal-mortgage-24","AccountID":"acct-mortgage","BalanceDate":"today-24","Balance":-146590.44,"Source":"Statement"},
     {"Key":"d1-bal-carloan-24","AccountID":"acct-carloan","BalanceDate":"today-24","Balance":-3231.64,"Source":"Statement"},
     {"Key":"d1-bal-student-24","AccountID":"d1-acct-student","BalanceDate":"today-24","Balance":-11470.7,"Source":"Statement"},
-    {"Key":"d1-bal-card-101","AccountID":"acct-card","BalanceDate":"today-101","Balance":-2550.88,"Source":"Statement"},
-    {"Key":"d1-bal-card-70","AccountID":"acct-card","BalanceDate":"today-70","Balance":-1754.56,"Source":"Statement"},
-    {"Key":"d1-bal-card-40","AccountID":"acct-card","BalanceDate":"today-40","Balance":-1855.39,"Source":"Statement"},
-    {"Key":"d1-bal-card-1","AccountID":"acct-card","BalanceDate":"today-1","Balance":-1856.94,"Source":"Typed in"},
+    {"Key":"d1-bal-card-101","AccountID":"acct-card","BalanceDate":"today-101","Balance":-4177.3,"Source":"Statement"},
+    {"Key":"d1-bal-card-70","AccountID":"acct-card","BalanceDate":"today-70","Balance":-2361.91,"Source":"Statement"},
+    {"Key":"d1-bal-card-40","AccountID":"acct-card","BalanceDate":"today-40","Balance":-2560.23,"Source":"Statement"},
+    {"Key":"d1-bal-card-1","AccountID":"acct-card","BalanceDate":"today-1","Balance":-1951.7,"Source":"Typed in"},
     {"Key":"d1-bal-cd-12","AccountID":"d1-acct-cd","BalanceDate":"today-12","Balance":5191.6,"Source":"Statement"},
     {"Key":"d1-bal-hsa-24","AccountID":"d1-acct-hsa","BalanceDate":"today-24","Balance":1391.15,"Source":"Statement"},
     {"Key":"d1-bal-morgan-4","AccountID":"d1-acct-morgan","BalanceDate":"today-4","Balance":7046.31,"Source":"Typed in"},
@@ -422,7 +448,7 @@
     {"Key":"d1-stub-rowan-6","IncomeSourceID":"d1-inc-rowan","PayDate":"today-9","PeriodStartDate":"today-39","PeriodEndDate":"today-10","Gross":4281.88,"FederalIncomeTax":250,"StateIncomeTax":78,"LocalIncomeTax":85.64,"MedicareTax":62.09,"RetirementContribution":428.19,"Net":3377.96,"Hours":162.5,"EmployerMatch":599.46,"GrossYearToDate":50163.78,"FederalTaxYearToDate":2892,"StateKey":"state:US-OH","TransactionID":"d1-txn-pay-rowan-6","Notes":"No Social Security tax: this job pays into the public pension instead."}
   ],
   "RecurringTransactions": [
-    {"Key":"d1-rec-pay-rowan","AccountID":"acct-checking","PayeeName":"Serling Public Library","PayeeOrganizationID":"org-serling","RecurringType":"Paycheck","Amount":3377.96,"NextDueDate":"today+21","CategoryID":"d1-cat-income","IncomeSourceID":"d1-inc-rowan","PersonOrganizationID":"job-library","WeekendRule":"Business day before","MatchText":"SERLING PUB LIB","StartDate":"2021-03-31","Notes":"$400 of it goes straight to savings."},
+    {"Key":"d1-rec-pay-rowan","AccountID":"acct-checking","PayeeName":"Serling Public Library","PayeeOrganizationID":"org-serling","RecurringType":"Paycheck","Amount":2977.96,"NextDueDate":"today+21","CategoryID":"d1-cat-income","IncomeSourceID":"d1-inc-rowan","PersonOrganizationID":"job-library","WeekendRule":"Business day before","MatchText":"SERLING PUB LIB","StartDate":"2021-03-31","Notes":"What reaches checking. Another $400 goes straight to savings."},
     {"Key":"d1-rec-pay-morgan","AccountID":"acct-checking","PayeeName":"Arkham General Hospital","PayeeOrganizationID":"a-org-arkham","RecurringType":"Paycheck","Amount":1400,"NextDueDate":"today+8","Frequency":"Every two weeks","Notes":"A set $1,400 of each check. The rest goes to the other account.","CategoryID":"d1-cat-income","IncomeSourceID":"a1-inc-arkham","PersonOrganizationID":"a2-job-arkham","MatchText":"ARKHAM GENERAL","AmountTolerancePercent":50},
     {"Key":"d1-rec-mortgage","AccountID":"acct-checking","PayeeName":"Bedford Falls Building and Loan","PayeeOrganizationID":"org-bedford","RecurringType":"Rent or mortgage","Amount":-1148,"NextDueDate":"today+7","PaymentMethod":"Autopay from bank","IsAutoPay":true,"ToAccountID":"acct-mortgage","PayPriority":"Housing","IsEssential":true,"GraceDays":15,"LateFee":39.92,"BudgetLineID":"d1-line-mortgage","NewAmount":-1171.4,"NewAmountDate":"today+38","StartDate":"2019-08","Notes":"Escrow goes up. The letter is in Files."},
     {"Key":"d1-rec-carloan","AccountID":"acct-checking","PayeeName":"Bedford Falls Building and Loan","PayeeOrganizationID":"org-bedford","RecurringType":"Loan payment","Amount":-189,"NextDueDate":"today+16","PaymentMethod":"Autopay from bank","IsAutoPay":true,"ToAccountID":"acct-carloan","PayPriority":"Transportation","IsEssential":true,"EntityType":"Vehicles","EntityKey":"car-ecto","BudgetLineID":"d1-line-loans"},
@@ -440,6 +466,9 @@
     {"Key":"d1-rec-cloud","AccountID":"acct-card","PayeeName":"Cloud City Storage","PayeeOrganizationID":"d1-org-cloud","RecurringType":"Subscription","Amount":-23.88,"NextDueDate":"today+63","Frequency":"Yearly","Status":"Suggested","ServiceSubscriptionID":"d1-sub-cloud","MatchText":"CLOUD CITY"}
   ],
   "ExpectedPayments": [
+    {"Key":"d1-exp-cosign-last","Name":"Ash's truck loan","DueDate":"today-40","AmountDue":-170,"AccountID":"d1-acct-cosign","Status":"Paid","PaidDate":"today-36","AmountPaid":-170,"PaidByPersonID":"p-ash","Notes":"Ash sent a picture of the receipt."},
+    {"Key":"d1-exp-cosign-now","Name":"Ash's truck loan","DueDate":"today-9","AmountDue":-170,"AccountID":"d1-acct-cosign","Status":"Late","Notes":"He says it went out. Nothing shows yet."},
+    {"Key":"d1-exp-plain-next","Name":"Magrathea Everyday card payment","DueDate":"today+15","AmountDue":-86.4,"AccountID":"acct-checking","MinimumDue":25},
     {"Key":"d1-exp-phone-last","Name":"Tricorder Mobile","DueDate":"today-28","AmountDue":-92,"RecurringTransactionID":"d1-rec-phone","AccountID":"acct-checking","Status":"Paid","PaidDate":"today-28","AmountPaid":-92,"TransactionID":"d1-txn-phone-6"},
     {"Key":"d1-exp-phone-next","Name":"Tricorder Mobile","DueDate":"today+2","AmountDue":-92,"RecurringTransactionID":"d1-rec-phone","AccountID":"acct-checking","Status":"Scheduled","ScheduledDate":"today+1"},
     {"Key":"d1-exp-power-last","Name":"Frankenstein Light and Gas","DueDate":"today-26","AmountDue":-171.06,"RecurringTransactionID":"d1-rec-power","AccountID":"acct-checking","Status":"Paid","PaidDate":"today-26","AmountPaid":-171.06,"TransactionID":"d1-txn-power-6","ConfirmationNumber":"FLG-31818"},
@@ -461,11 +490,11 @@
     {"Key":"d1-exp-braces-last","Name":"Elliott's braces","DueDate":"today-21","AmountDue":-185,"RecurringTransactionID":"d1-rec-braces","AccountID":"acct-checking","Status":"Paid","PaidDate":"today-21","AmountPaid":-185,"TransactionID":"d1-txn-braces-6"},
     {"Key":"d1-exp-braces-next","Name":"Elliott's braces","DueDate":"today+9","AmountDue":-185,"RecurringTransactionID":"d1-rec-braces","AccountID":"acct-checking"},
     {"Key":"d1-exp-card-last","Name":"Gringotts card payment","DueDate":"today-18","AmountDue":-1556.39,"RecurringTransactionID":"d1-rec-card","AccountID":"acct-checking","Status":"Paid","PaidDate":"today-18","AmountPaid":-1556.39,"TransactionID":"d1-txn-cardpay-6","MinimumDue":40},
-    {"Key":"d1-exp-card-next","Name":"Gringotts card payment","DueDate":"today+12","AmountDue":-1424.87,"RecurringTransactionID":"d1-rec-card","AccountID":"acct-checking","MinimumDue":35},
+    {"Key":"d1-exp-card-next","Name":"Gringotts card payment","DueDate":"today+12","AmountDue":-1563.48,"RecurringTransactionID":"d1-rec-card","AccountID":"acct-checking","MinimumDue":35,"Notes":"The December statement, less the part of the freezer that can still wait at 0%."},
     {"Key":"d1-exp-pay-morgan-last","Name":"Morgan's pay","DueDate":"today-6","AmountDue":1400,"RecurringTransactionID":"d1-rec-pay-morgan","AccountID":"acct-checking","Status":"Paid","PaidDate":"today-6","AmountPaid":1400,"TransactionID":"d1-txn-pay-morgan-13"},
     {"Key":"d1-exp-pay-morgan-next","Name":"Morgan's pay","DueDate":"today+8","AmountDue":1400,"RecurringTransactionID":"d1-rec-pay-morgan","AccountID":"acct-checking","IsEstimate":true},
-    {"Key":"d1-exp-pay-rowan-last","Name":"Rowan's pay","DueDate":"today-9","AmountDue":3377.96,"RecurringTransactionID":"d1-rec-pay-rowan","AccountID":"acct-checking","Status":"Paid","PaidDate":"today-9","AmountPaid":3377.96,"Notes":"Arrived as two deposits. Both name the same pay stub.","TransactionID":"d1-txn-pay-rowan-6"},
-    {"Key":"d1-exp-pay-rowan-next","Name":"Rowan's pay","DueDate":"today+21","AmountDue":3377.96,"RecurringTransactionID":"d1-rec-pay-rowan","AccountID":"acct-checking"},
+    {"Key":"d1-exp-pay-rowan-last","Name":"Rowan's pay","DueDate":"today-9","AmountDue":2977.96,"RecurringTransactionID":"d1-rec-pay-rowan","AccountID":"acct-checking","Status":"Paid","PaidDate":"today-9","AmountPaid":2977.96,"Notes":"The other $400 went straight to savings. Both deposits name the same pay stub.","TransactionID":"d1-txn-pay-rowan-6"},
+    {"Key":"d1-exp-pay-rowan-next","Name":"Rowan's pay","DueDate":"today+21","AmountDue":2977.96,"RecurringTransactionID":"d1-rec-pay-rowan","AccountID":"acct-checking"},
     {"Key":"d1-exp-water-last","Name":"Water and sewer","DueDate":"today-47","AmountDue":-118.4,"RecurringTransactionID":"d1-rec-water","AccountID":"acct-checking","Status":"Paid","PaidDate":"today-47","AmountPaid":-118.4,"TransactionID":"d1-txn-water-2"},
     {"Key":"d1-exp-water-next","Name":"Water and sewer","DueDate":"today+44","AmountDue":-125,"RecurringTransactionID":"d1-rec-water","AccountID":"acct-checking","IsEstimate":true},
     {"Key":"d1-exp-brakes","Name":"Brakes on Ecto","DueDate":"today-40","AmountDue":-612,"Status":"Paid","AmountPaid":-612,"PaidDate":"today-25","CategoryID":"d1-cat-carcare","EstablishmentID":"est-garage","EntityType":"Vehicles","EntityKey":"car-ecto","PromisedDate":"today-25","Notes":"Half down, half two weeks later. Two payments name this bill."},
@@ -510,8 +539,9 @@
     {"Key":"d1-rule-overdraft","MatchText":"OVERDRAFT","SortOrder":5,"FeeType":"Overdraft","CategoryID":"d1-cat-fees","LearnedFrom":"Built in"}
   ],
   "BankFileLayouts": [
-    {"Key":"d1-layout-bedford","Name":"Bedford Falls checking CSV","OrganizationID":"org-bedford","AccountID":"acct-checking","FileType":"CSV","HeaderText":"Date,Description,Debit,Credit,Balance","SkipRows":2,"ColumnMap":"{\"Date\":\"TransactionDate\",\"Description\":\"OriginalText\",\"Debit\":\"AmountOut\",\"Credit\":\"AmountIn\",\"Balance\":\"Balance\"}","DateFormat":"MM/DD/YYYY","AmountStyle":"Separate in and out columns","DownloadSteps":"Accounts, Everyday checking, the small arrow by Statements.","MaxDaysPerFile":90,"LastUsedAt":"today-2 19:30","LastFileEndDate":"today-2"},
-    {"Key":"d1-layout-gringotts","Name":"Gringotts card file","OrganizationID":"org-gringotts","AccountID":"acct-card","FileType":"QFX","HeaderText":"OFXHEADER:100","AmountStyle":"One signed column","LastFileEndDate":"today-1"}
+    {"Key":"d1-layout-magrathea","Name":"Magrathea activity CSV","OrganizationID":"d1-org-magrathea","AccountID":"d1-acct-morgan","FileType":"CSV","HeaderText":"Transaction Date,Posted Date,Description,Category,Amount","SkipRows":0,"ColumnMap":"{\"Transaction Date\":\"TransactionDate\",\"Posted Date\":\"PostedDate\",\"Description\":\"OriginalText\",\"Amount\":\"Amount\"}","DateFormat":"YYYY-MM-DD","AmountStyle":"One column with spending as positive","DownloadURL":"https://magrathea.example.com/history","DownloadSteps":"History, More, Export. It gives 12 months at a time.","MaxDaysPerFile":365},
+    {"Key":"d1-layout-bedford","Name":"Bedford Falls checking CSV","OrganizationID":"org-bedford","AccountID":"acct-checking","FileType":"CSV","HeaderText":"Date,Description,Debit,Credit,Balance","SkipRows":2,"ColumnMap":"{\"Date\":\"TransactionDate\",\"Description\":\"OriginalText\",\"Debit\":\"AmountOut\",\"Credit\":\"AmountIn\",\"Balance\":\"Balance\"}","DateFormat":"MM/DD/YYYY","AmountStyle":"Separate in and out columns","DownloadSteps":"Accounts, Everyday checking, the small arrow by Statements.","MaxDaysPerFile":90,"LastUsedAt":"today-2 19:30","LastFileEndDate":"today-2","DownloadURL":"https://bedfordfalls.example.com/accounts"},
+    {"Key":"d1-layout-gringotts","Name":"Gringotts card file","OrganizationID":"org-gringotts","AccountID":"acct-card","FileType":"QFX","HeaderText":"OFXHEADER:100","AmountStyle":"One signed column","LastFileEndDate":"today-1","DownloadURL":"https://gringotts.example.com/statements","DownloadSteps":"Statements, the gear on the right, Download activity, then pick QFX. Phones hide it: ask for the full site.","MaxDaysPerFile":180}
   ],
   "Imports": [
     {"Key":"d1-import-1","FileName":"checking-export.csv","FormatKey":"bank-csv","SourceApp":"Bedford Falls","ImportedAt":"today-2 19:30","Status":"Done","RowsRead":16,"RowsAdded":12,"RowsMatched":4,"RowsSkipped":0,"AccountID":"acct-checking","BankFileLayoutID":"d1-layout-bedford","FromDate":"today-32","UntilDate":"today-2"}
@@ -570,6 +600,7 @@
     {"Key":"d1-ge-tax-3","SavingsGoalID":"d1-goal-sidetax","EntryDate":"today-36","Amount":46}
   ],
   "Settlements": [
+    {"Key":"d1-settle-cabin","PeopleGroupID":"k-grp-cabin","FromPersonID":"p-rowan","ToPersonID":"p-tina","Amount":100,"SettledDate":"today-12","Method":"Payment app","Notes":"My third of the deposit."},
     {"Key":"d1-settle-tina","FromPersonID":"p-tina","ToPersonID":"p-rowan","Amount":48.2,"SettledDate":"today-54","Method":"Payment app","TransactionID":"d1-txn-dinner-tina","Notes":"Half of dinner."},
     {"Key":"d1-settle-sam","FromPersonID":"p-rowan","ToPersonID":"p-sam","Amount":12,"SettledDate":"today-29","Method":"Cash","Notes":"Gas for the shared snow blower."},
     {"Key":"d1-settle-morgan","FromPersonID":"p-morgan","ToPersonID":"p-rowan","Amount":20,"SettledDate":"today-14","Method":"Traded favors","Notes":"Paid in dishes."}
@@ -590,14 +621,19 @@
     {"Key":"d1-wa-3","MoneyScenarioID":"d1-what-retire","AccountID":"d1-acct-529","IsIncluded":false}
   ],
   "LoanDetails": [
+    {"Key":"d1-loan-cosign","AccountID":"d1-acct-cosign","LoanType":"Auto","OriginalAmount":6850,"TermMonths":48,"StartDate":"today-250","StatementBalance":5912.4,"StatementDate":"today-38","MinimumPayment":170,"PaymentAmount":170,"PaymentFrequency":"Monthly","InterestType":"Fixed","IsSecured":true,"OtherPersonID":"p-ash"},
     {"Key":"d1-loan-mortgage","AccountID":"acct-mortgage","LoanType":"Mortgage","InterestType":"Fixed","PaymentAmount":1148,"MinimumPayment":1148,"PaymentFrequency":"Monthly","StatementBalance":146590.44,"StatementDate":"today-24","OriginalAmount":169800,"TermMonths":360,"StartDate":"2019-06-15","EscrowMonthly":349.6,"HasPrepaymentPenalty":false,"ExtraGoesTo":"Principal","IsSecured":true,"PayoffDate":"2049-07","LastPaymentDate":"today-23"},
     {"Key":"d1-loan-carloan","AccountID":"acct-carloan","LoanType":"Auto","InterestType":"Fixed","PaymentAmount":189,"MinimumPayment":189,"PaymentFrequency":"Monthly","StatementBalance":3231.64,"StatementDate":"today-24","OriginalAmount":14000,"TermMonths":96,"StartDate":"2020-08-08","ExtraGoesTo":"Not sure","IsSecured":true,"PayoffDate":"today+17m"},
-    {"Key":"d1-loan-card","AccountID":"acct-card","LoanType":"Credit card","StatementBalance":1855.39,"StatementDate":"today-40","InterestType":"Variable","MinimumPayment":40,"IsSecured":false},
+    {"Key":"d1-loan-card","AccountID":"acct-card","LoanType":"Credit card","StatementBalance":1712.48,"StatementDate":"today-10","InterestType":"Variable","MinimumPayment":40,"IsSecured":false},
     {"Key":"d1-loan-student","AccountID":"d1-acct-student","LoanType":"Student","InterestType":"Fixed","PaymentAmount":118,"MinimumPayment":118,"PaymentFrequency":"Monthly","StatementBalance":11470.7,"StatementDate":"today-24","OriginalAmount":24600,"StartDate":"2014-08","ServicerOrganizationID":"d1-org-loans","PreviousServicerOrganizationID":"d1-org-oldloans","ServicerSinceDate":"today-14m","Notes":"After the move, one payment was missing for two months. It showed up."},
     {"Key":"d1-loan-ash","AccountID":"d1-acct-ash","LoanType":"Family or friend","OriginalAmount":300,"StartDate":"today-90","OtherPersonID":"p-ash","InterestType":"No interest","PaymentAmount":50,"PaymentFrequency":"When they can","FriendlyTerms":"$50 a month when he can. No interest. No chainsaws as collateral.","BalanceOwedToYou":200,"StatementDate":"today-30"},
     {"Key":"d1-loan-store","AccountID":"d1-acct-store","LoanType":"Credit card","InterestType":"Variable","StatementBalance":0,"EndedHow":"Paid off","PaidOffDate":"today-101","ProofDueDate":"today-3","Notes":"Still waiting for the closing letter."}
   ],
   "LoanPayments": [
+    {"Key":"d1-lp-cosign-1","LoanDetailID":"d1-loan-cosign","PaymentDate":"today-70","Amount":170,"PaidByPersonID":"p-ash"},
+    {"Key":"d1-lp-cosign-2","LoanDetailID":"d1-loan-cosign","PaymentDate":"today-36","Amount":170,"PaidByPersonID":"p-ash"},
+    {"Key":"d1-lp-extra-house","LoanDetailID":"d1-loan-mortgage","PaymentDate":"today-610","Amount":900,"PrincipalAmount":900,"ExtraPrincipal":900},
+    {"Key":"d1-lp-extra-car","LoanDetailID":"d1-loan-carloan","PaymentDate":"today-600","Amount":400,"PrincipalAmount":400,"ExtraPrincipal":400},
     {"Key":"d1-lp-mortgage-3","LoanDetailID":"d1-loan-mortgage","PaymentDate":"today-114","Amount":1148,"PrincipalAmount":321.91,"InterestAmount":476.49,"EscrowAmount":349.6,"BalanceAfter":147237.38,"TransactionID":"d1-txn-mortgage-3"},
     {"Key":"d1-lp-mortgage-4","LoanDetailID":"d1-loan-mortgage","PaymentDate":"today-84","Amount":1148,"PrincipalAmount":322.95,"InterestAmount":475.45,"EscrowAmount":349.6,"BalanceAfter":146914.43,"TransactionID":"d1-txn-mortgage-4"},
     {"Key":"d1-lp-mortgage-5","LoanDetailID":"d1-loan-mortgage","PaymentDate":"today-53","Amount":1148,"PrincipalAmount":323.99,"InterestAmount":474.41,"EscrowAmount":349.6,"BalanceAfter":146590.44,"TransactionID":"d1-txn-mortgage-5"},
@@ -621,14 +657,19 @@
     {"Key":"d1-promo-couch","AccountID":"d1-acct-store","PromoType":"Deferred interest","StartingAmount":640,"RemainingAmount":0,"StartDate":"today-17m","EndDate":"today-5m","RateAfterPercent":29.99,"IsPaidOff":true}
   ],
   "CreditCardDetails": [
+    {"Key":"d1-cc-plain","AccountID":"d1-acct-plain","Network":"Mastercard","StatementCloseDay":22,"TargetUsePercent":20,"ForeignFeePercent":0,"RewardsType":"Cash back","KeepDecision":"Keep"},
     {"Key":"d1-cc-gringotts","AccountID":"acct-card","Network":"Visa","StatementCloseDay":14,"AnnualFee":95,"AnnualFeeDate":"today+26","TargetUsePercent":20,"ForeignFeePercent":3,"RewardsType":"Points","RewardsBalance":18450,"RewardsBalanceDate":"today-10","CentsPerPoint":1,"DowngradeTo":"Gringotts Basic","KeepDecision":"Ask for an offer"},
     {"Key":"d1-cc-store","AccountID":"d1-acct-store","Network":"Store only","AnnualFee":0,"KeepDecision":"Close"}
   ],
   "AccountBonuses": [
+    {"Key":"d1-bonus-plain","AccountID":"d1-acct-plain","Name":"$150 for a new card","Amount":150,"WhatItTakes":"Spend $500 in 90 days","SpendNeeded":500,"StartDate":"today-41","ByDate":"today+49","KeepOpenUntilDate":"today+324"},
     {"Key":"d1-bonus-card","AccountID":"acct-card","Name":"20,000 points for a new card","Amount":200,"WhatItTakes":"Spend $1,000 in 90 days","SpendNeeded":1000,"StartDate":"2018-02-01","ByDate":"2018-05-01","ReceivedDate":"2018-04-20"},
     {"Key":"d1-bonus-cd","AccountID":"d1-acct-brokerage","Name":"$100 for moving an old plan here","Amount":100,"WhatItTakes":"Move $5,000 or more and leave it for a year","DepositNeeded":5000,"StartDate":"today-20","ByDate":"today+40","ExpectedDate":"today+70","KeepOpenUntilDate":"today+13m","IsTaxable":true,"Notes":"Only if we move the freight plan anyway."}
   ],
   "CardPerks": [
+    {"Key":"d1-perk-flat","AccountID":"d1-acct-plain","Name":"1.5% on everything","PerkType":"Rewards rate","EarnPercent":1.5},
+    {"Key":"d1-perk-base","AccountID":"acct-card","Name":"1 point on everything else","PerkType":"Rewards rate","EarnPercent":1},
+    {"Key":"d1-perk-return","AccountID":"d1-acct-plain","Name":"90 days to return almost anything","PerkType":"Return protection","HowToClaim":"File it in the app with the receipt."},
     {"Key":"d1-perk-groc","AccountID":"acct-card","Name":"3% on groceries","PerkType":"Rewards rate","CategoryID":"d1-cat-groceries","EarnPercent":3,"CapAmount":6000,"CapPeriod":"Year","YearlyValue":160},
     {"Key":"d1-perk-stream","AccountID":"acct-card","Name":"$5 a month toward streaming","PerkType":"Statement credit","OrganizationID":"org-holodeck","CreditAmount":5,"CreditEvery":"Month","NeedsActivation":true,"ActivatedDate":"today-10m","YearlyValue":60},
     {"Key":"d1-perk-warranty","AccountID":"acct-card","Name":"One more year of warranty","PerkType":"Longer warranty","WarrantyExtraMonths":12,"HowToClaim":"Call the number on the back, with the receipt."},
@@ -931,6 +972,8 @@
     {"Key":"d1-call-loan","OrganizationID":"d1-org-loans","InteractionType":"Call","InteractionDate":"today-33","Topic":"Two missing forgiveness payments","EntityType":"LoanDetails","EntityKey":"d1-loan-student","Outcome":"Waiting on them","PromisedText":"A recount","PromisedByDate":"today+2","ReferenceNumber":"MB-1999"}
   ],
   "RecordCosts": [
+    {"Key":"d1-cost-cabin-food","EntityType":"Trips","EntityKey":"k-trip-cabin","CostDate":"today-6","Amount":126,"CostKind":"Food","Description":"Groceries for the cabin","PaidByPersonID":"p-rowan","PeopleGroupID":"k-grp-cabin","SplitMethod":"Evenly"},
+    {"Key":"d1-cost-cabin-gas","EntityType":"Trips","EntityKey":"k-trip-cabin","CostDate":"today-5","Amount":48,"CostKind":"Fuel","Description":"Gas up and back","PaidByPersonID":"p-ash","PeopleGroupID":"k-grp-cabin","SplitMethod":"Evenly"},
     {"Key":"d1-cost-k9","EntityType":"Pets","EntityKey":"pet-k9","CostDate":"today-17","Amount":38.26,"CostKind":"Food","Description":"Dog food","TransactionID":"d1-txn-cart","TransactionSplitID":"d1-split-cart-2"},
     {"Key":"d1-cost-jonesy","EntityType":"Pets","EntityKey":"pet-jonesy","CostDate":"today-77","Amount":124,"CostKind":"Medical","Description":"Yearly checkup","TransactionID":"d1-txn-vet"},
     {"Key":"d1-cost-roof","EntityType":"Homes","EntityKey":"home-maple","CostDate":"today-83","Amount":650,"CostKind":"Repair","Description":"Gutters and flashing","TransactionID":"d1-txn-roof"},
@@ -967,6 +1010,12 @@
     {"Key":"d1-cost-bill-internet-6","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-internet","CostDate":"today-16","Amount":75,"CostKind":"Subscription","Description":"Monolith Broadband","TransactionID":"d1-txn-internet-6"}
   ],
   "RecordPeople": [
+    {"Key":"d1-rp-cab-food-rowan","EntityType":"RecordCosts","EntityKey":"d1-cost-cabin-food","PersonID":"p-rowan","Role":"Owes","ShareAmount":42},
+    {"Key":"d1-rp-cab-food-tina","EntityType":"RecordCosts","EntityKey":"d1-cost-cabin-food","PersonID":"p-tina","Role":"Owes","ShareAmount":42},
+    {"Key":"d1-rp-cab-food-ash","EntityType":"RecordCosts","EntityKey":"d1-cost-cabin-food","PersonID":"p-ash","Role":"Owes","ShareAmount":42},
+    {"Key":"d1-rp-cab-gas-rowan","EntityType":"RecordCosts","EntityKey":"d1-cost-cabin-gas","PersonID":"p-rowan","Role":"Owes","ShareAmount":16},
+    {"Key":"d1-rp-cab-gas-tina","EntityType":"RecordCosts","EntityKey":"d1-cost-cabin-gas","PersonID":"p-tina","Role":"Owes","ShareAmount":16},
+    {"Key":"d1-rp-cab-gas-ash","EntityType":"RecordCosts","EntityKey":"d1-cost-cabin-gas","PersonID":"p-ash","Role":"Owes","ShareAmount":16},
     {"Key":"d1-rp-tina","EntityType":"RecordCosts","EntityKey":"d1-cost-dinner","PersonID":"p-tina","Role":"Owes","ShareAmount":48.2,"IsSettled":true},
     {"Key":"d1-rp-rowan","EntityType":"RecordCosts","EntityKey":"d1-cost-dinner","PersonID":"p-rowan","Role":"Paid","ShareAmount":48.2,"IsSettled":true},
     {"Key":"d1-rp-holo","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-holodeck","PersonID":"p-agatha","Role":"Covered","RoleText":"Uses our second screen"}
@@ -992,5 +1041,66 @@
   ],
   "Belongings": [
     {"Key":"d1-bel-freezer","HomeID":"home-maple","RoomID":"room-basement","Name":"Chest freezer, 18 cubic feet","Category":"Appliance","PurchaseDate":"today-127","PurchasePrice":899,"TransactionItemID":"d1-it-fridge","GotAtEstablishmentID":"est-acme","HowIGotIt":"Bought new"}
+  ],
+  "Challenges": [
+    {"Key":"d1-chl-quiet","Name":"Fourteen quiet days","ChallengeKind":"Money","MoneyStyle":"No-spend days","CountWhat":"Days","TargetCount":14,"StartDate":"today-20","EndDate":"today+10","Status":"Active","StepAmount":5,"SavingsGoalID":"d1-goal-telescope","AllowedText":"Groceries, gas and bills"},
+    {"Key":"d1-chl-52","Name":"A little more each week","ChallengeKind":"Money","MoneyStyle":"52 weeks","CountWhat":"Dollars","TargetCount":1378,"TargetAmount":1378,"StepAmount":1,"StartDate":"today-60","EndDate":"today+304","Status":"Active","SavingsGoalID":"d1-goal-cabin"}
+  ],
+  "ChallengeEntries": [
+    {"Key":"d1-che-1","ChallengeID":"d1-chl-quiet","EntryDate":"today-8","Result":"Kept","Notes":"The cafe was Grandma's treat. I paid, she paid me back in pie."},
+    {"Key":"d1-che-52-1","ChallengeID":"d1-chl-52","EntryDate":"today-60","Amount":1,"Result":"Kept"},
+    {"Key":"d1-che-52-2","ChallengeID":"d1-chl-52","EntryDate":"today-53","Amount":2,"Result":"Kept"},
+    {"Key":"d1-che-52-3","ChallengeID":"d1-chl-52","EntryDate":"today-46","Amount":3,"Result":"Kept"},
+    {"Key":"d1-che-52-4","ChallengeID":"d1-chl-52","EntryDate":"today-39","Amount":4,"Result":"Kept"},
+    {"Key":"d1-che-52-5","ChallengeID":"d1-chl-52","EntryDate":"today-32","Amount":5,"Result":"Kept"},
+    {"Key":"d1-che-52-6","ChallengeID":"d1-chl-52","EntryDate":"today-25","Amount":6,"Result":"Kept"},
+    {"Key":"d1-che-52-7","ChallengeID":"d1-chl-52","EntryDate":"today-18","Amount":7,"Result":"Kept"}
+  ],
+  "PeriodReviews": [
+    {"Key":"d1-pr-year","PeriodStartDate":"year-1","ReviewType":"Money: year-end","MoneyIn":76420,"MoneyOut":68915,"Saved":4100,"DebtPaid":5480,"WentWell":"Paid the store card down","WasHardText":"The pipe","NextFocusText":"Watch where lunch money goes"}
+  ],
+  "CategoryTotals": [
+    {"Key":"d1-ct-groceries-2024","CategoryID":"d1-cat-groceries","PeriodDate":"2024","Amount":10120,"Source":"Old app"},
+    {"Key":"d1-ct-groceries-2025","CategoryID":"d1-cat-groceries","PeriodDate":"2025","Amount":10486,"Source":"Old app"},
+    {"Key":"d1-ct-groceries-m","CategoryID":"d1-cat-groceries","PeriodDate":"today-12m","Amount":905,"Source":"Old app"},
+    {"Key":"d1-ct-dining-2024","CategoryID":"d1-cat-dining","PeriodDate":"2024","Amount":1580,"Source":"Old app"},
+    {"Key":"d1-ct-dining-2025","CategoryID":"d1-cat-dining","PeriodDate":"2025","Amount":1705,"Source":"Old app"},
+    {"Key":"d1-ct-dining-m","CategoryID":"d1-cat-dining","PeriodDate":"today-12m","Amount":148,"Source":"Old app"},
+    {"Key":"d1-ct-utilities-2024","CategoryID":"d1-cat-utilities","PeriodDate":"2024","Amount":2010,"Source":"Old app"},
+    {"Key":"d1-ct-utilities-2025","CategoryID":"d1-cat-utilities","PeriodDate":"2025","Amount":2094,"Source":"Old app"},
+    {"Key":"d1-ct-utilities-m","CategoryID":"d1-cat-utilities","PeriodDate":"today-12m","Amount":171,"Source":"Old app"},
+    {"Key":"d1-ct-fuel-2024","CategoryID":"d1-cat-fuel","PeriodDate":"2024","Amount":1490,"Source":"Old app"},
+    {"Key":"d1-ct-fuel-2025","CategoryID":"d1-cat-fuel","PeriodDate":"2025","Amount":1452,"Source":"Old app"},
+    {"Key":"d1-ct-fuel-m","CategoryID":"d1-cat-fuel","PeriodDate":"today-12m","Amount":121,"Source":"Old app"},
+    {"Key":"d1-ct-phone-2024","CategoryID":"d1-cat-phone","PeriodDate":"2024","Amount":1860,"Source":"Old app"},
+    {"Key":"d1-ct-phone-2025","CategoryID":"d1-cat-phone","PeriodDate":"2025","Amount":1884,"Source":"Old app"},
+    {"Key":"d1-ct-phone-m","CategoryID":"d1-cat-phone","PeriodDate":"today-12m","Amount":157,"Source":"Old app"},
+    {"Key":"d1-ct-insurance-2024","CategoryID":"d1-cat-insurance","PeriodDate":"2024","Amount":1020,"Source":"Old app"},
+    {"Key":"d1-ct-insurance-2025","CategoryID":"d1-cat-insurance","PeriodDate":"2025","Amount":1092,"Source":"Old app"},
+    {"Key":"d1-ct-insurance-m","CategoryID":"d1-cat-insurance","PeriodDate":"today-12m","Amount":91,"Source":"Old app"},
+    {"Key":"d1-ct-health-2024","CategoryID":"d1-cat-health","PeriodDate":"2024","Amount":1910,"Source":"Old app"},
+    {"Key":"d1-ct-health-2025","CategoryID":"d1-cat-health","PeriodDate":"2025","Amount":2380,"Source":"Old app"},
+    {"Key":"d1-ct-health-m","CategoryID":"d1-cat-health","PeriodDate":"today-12m","Amount":185,"Source":"Old app"},
+    {"Key":"d1-ct-kids-2024","CategoryID":"d1-cat-kids","PeriodDate":"2024","Amount":3105,"Source":"Old app"},
+    {"Key":"d1-ct-kids-2025","CategoryID":"d1-cat-kids","PeriodDate":"2025","Amount":3260,"Source":"Old app"},
+    {"Key":"d1-ct-kids-m","CategoryID":"d1-cat-kids","PeriodDate":"today-12m","Amount":265,"Source":"Old app"},
+    {"Key":"d1-ct-gifts-2024","CategoryID":"d1-cat-gifts","PeriodDate":"2024","Amount":840,"Source":"Old app"},
+    {"Key":"d1-ct-gifts-2025","CategoryID":"d1-cat-gifts","PeriodDate":"2025","Amount":910,"Source":"Old app"},
+    {"Key":"d1-ct-gifts-m","CategoryID":"d1-cat-gifts","PeriodDate":"today-12m","Amount":520,"Source":"Old app"},
+    {"Key":"d1-ct-clothes-2024","CategoryID":"d1-cat-clothes","PeriodDate":"2024","Amount":760,"Source":"Old app"},
+    {"Key":"d1-ct-clothes-2025","CategoryID":"d1-cat-clothes","PeriodDate":"2025","Amount":705,"Source":"Old app"},
+    {"Key":"d1-ct-clothes-m","CategoryID":"d1-cat-clothes","PeriodDate":"today-12m","Amount":64,"Source":"Old app"}
+  ],
+  "Facts": [
+    {"Key":"d1-fact-savrate","FactKey":"national-rate-savings","Label":"National average savings rate","ValueNumber":0.43,"Unit":"percent","AsOfDate":"2026-12","SourceName":"FDIC, by way of the St. Louis Fed","SourceURL":"https://fred.stlouisfed.org/series/SNDR","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-cpi-2023","FactKey":"cpi-u","Label":"National price index, 2023 average","ValueNumber":304.7,"Unit":"1982-84 = 100","AsOfDate":"2023","SourceName":"Bureau of Labor Statistics","SourceURL":"https://www.bls.gov/cpi/","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-cpi-2024","FactKey":"cpi-u","Label":"National price index, 2024 average","ValueNumber":313.7,"Unit":"1982-84 = 100","AsOfDate":"2024","SourceName":"Bureau of Labor Statistics","SourceURL":"https://www.bls.gov/cpi/","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-cpi-2025","FactKey":"cpi-u","Label":"National price index, 2025 average","ValueNumber":321.9,"Unit":"1982-84 = 100","AsOfDate":"2025","SourceName":"Bureau of Labor Statistics","SourceURL":"https://www.bls.gov/cpi/","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-food","FactKey":"cpi-food-at-home-change","Label":"Food at home, change in the year to December","ValueNumber":2.4,"Unit":"percent","AsOfDate":"2025","SourceName":"Bureau of Labor Statistics","SourceURL":"https://www.bls.gov/cpi/","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-insured","FactKey":"deposit-insurance-limit","Label":"Deposit insurance limit","ValueNumber":250000,"Unit":"dollars for each person, bank and ownership type","AsOfDate":"2026","SourceName":"FDIC","SourceURL":"https://www.fdic.gov/resources/deposit-insurance","FetchedAt":"now-1d"}
+  ],
+  "PeopleGroupMembers": [
+    {"Key":"d1-pgm-r","PeopleGroupID":"k-grp-couple","PersonID":"p-rowan","Role":"Member","MonthlyIncome":3377.96},
+    {"Key":"d1-pgm-m","PeopleGroupID":"k-grp-couple","PersonID":"p-morgan","Role":"Member","MonthlyIncome":4810.55}
   ]
 }

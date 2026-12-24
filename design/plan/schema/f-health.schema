@@ -2324,7 +2324,7 @@ use DentalTreatments | Dental work advised or done: which teeth, how soon, the f
 @date PlannedDate | Due | 7 | Dental work planned
 @date WarrantyEndDate | Expires | 30 | Dental work warranty ends
 -CurrencyCode
-~Procedure TEXT! [Exam, Cleaning, Deep cleaning, X-rays, Fluoride, Sealant, Filling, Crown, Root canal, Extraction, Wisdom teeth, Implant, Bridge, Dentures, Gum treatment, Braces, Aligners, Retainer, Night guard, Space keeper, Whitening, Veneer, Bonding, Emergency care, Other]
+~Procedure TEXT! [Exam, Cleaning, Deep cleaning, X-rays, Fluoride, Sealant, Filling, Onlay, Crown, Root canal, Extraction, Wisdom teeth, Implant, Bridge, Dentures, Gum treatment, Braces, Aligners, Retainer, Night guard, Space keeper, Whitening, Veneer, Bonding, Emergency care, Other]
 ~Tooth TEXT | As written, e.g. upper left. Tapped teeth are linked.
 ~Status TEXT! =Planned [Recommended, Planned, Scheduled, Done, Declined, No longer needed]
 ~Cost DECIMAL(10,2) | The office's fee.
@@ -2629,7 +2629,7 @@ table FoodPreferences | How someone feels about a food: loves, eats, learning, d
 @label FoodID | Matches this food
 @home F02
 @also G02 D08
-@title FoodName, Feeling
+@title FoodName
 @subtitle PersonID
 PersonID -> People
 FoodID -> Foods
@@ -2652,7 +2652,7 @@ table FoodTries | One try of a new food: a child learning to like it, or a baby'
 @label FoodID | Matches this food
 @home F02
 @also G02 F05
-@title FoodName, HowMuch, TriedAt
+@title FoodName, TriedAt
 @subtitle PersonID
 @date TriedAt | Happened
 PersonID -> People
@@ -2996,8 +2996,8 @@ use PlannedMeals | One meal on the plan. Who is eating is under people.
 @done HowItWent = As planned, Swapped, Ate out instead, Skipped
 @home F02
 @also G02 K02
-@title MealDate, MealType, Name, RecipeID, FoodID
-@subtitle EstablishmentID
+@title Name, RecipeID, MealDate
+@subtitle MealType, EstablishmentID
 @date MealDate | Starts | 0 | Planned meal
 ~MealDate DATE! =today
 ~MealPlanID -> MealPlans | Empty = a single meal, with no plan around it.
@@ -3097,8 +3097,8 @@ use PantryItems | What is on hand, where, and by when to use it. Leftovers and f
 @done Status = Used up, Thrown out, Given away
 @home F02
 @also G01 D08
-@title Name, Location
-@subtitle Status, ExpirationDate
+@title Name
+@subtitle Location, Status, ExpirationDate
 @date ExpirationDate | Expires | 3 | Use soon
 @money Price | Price | PurchasedDate
 ~LowStockThreshold DECIMAL(10,2) | Tells you to buy more below this.
@@ -3335,7 +3335,7 @@ table MyFitnessEquipment | What you can use, and where: home, gym, work or a hot
 @label Quantity | How many
 @home F03
 @also G03
-@title FitnessEquipmentID, KeptWhere
+@title FitnessEquipmentID
 @subtitle EstablishmentID
 FitnessEquipmentID -> FitnessEquipment!
 BelongingID -> Belongings
@@ -3607,7 +3607,7 @@ use Workouts | Any movement you did: gym, run, yoga, yard work, a walk with the 
 @home F03
 @blur Notes AvgHeartRate RouteAttachmentID
 @also F07 G05 J01
-@title WorkoutType, Name, StartedAt
+@title WorkoutType, Name
 @subtitle PersonID
 @date StartedAt | Happened
 ~AvgHeartRate INTEGER | Beats a minute.
@@ -4053,6 +4053,7 @@ ShowToSitters BOOLEAN! =true
 DaysText TEXT | e.g. Mon, Thu for a strong cream you don't use every night. Empty = every time.
 WaitMinutes INTEGER | e.g. 10 for a cream to sink in.
 table CareStepLogs | A step done on a day. A day counts when every short-version step is done.
+@title CareRoutineStepID, LogDate
 @basic CareRoutineStepID LogDate Status PersonID
 @list PersonID DoneAt
 @label LogDate | Day

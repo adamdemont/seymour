@@ -258,6 +258,18 @@
    "LastName": "Corry",
    "PersonKind": "Private",
    "Description": "Night Owl client. Lives a long way from anyone."
+  },
+  {
+   "Key": "a3-p-crane",
+   "FirstName": "Marion",
+   "LastName": "Crane",
+   "Description": "Runs the city records office. Drove through a storm to get to the conference."
+  },
+  {
+   "Key": "a3-p-tully",
+   "FirstName": "Louis",
+   "LastName": "Tully",
+   "Description": "Keeps the books at the historical society. Throws a good party."
   }
  ],
  "PersonPhones": [
@@ -306,6 +318,27 @@
    "Email": "hfoley@miskatonic.example.edu",
    "EmailType": "Work",
    "IsPrimary": true
+  },
+  {
+   "Key": "a3-em-ripley",
+   "PersonID": "p-ripley",
+   "Email": "ellen.ripley@example.com",
+   "EmailType": "Personal",
+   "IsPrimary": 1
+  },
+  {
+   "Key": "a3-em-crane",
+   "PersonID": "a3-p-crane",
+   "Email": "marion.crane@example.org",
+   "EmailType": "Work",
+   "IsPrimary": 1
+  },
+  {
+   "Key": "a3-em-sloan",
+   "PersonID": "a-p-sloan",
+   "Email": "martin.sloan@example.com",
+   "EmailType": "Personal",
+   "IsPrimary": 1
   }
  ],
  "Contacts": [
@@ -377,6 +410,27 @@
    "Relationship": "Client",
    "HowWeMet": "Answered my card at the historical society",
    "PreferredMethod": "Email"
+  },
+  {
+   "Key": "a3-c-crane",
+   "PersonID": "a3-p-crane",
+   "Relationship": "Professional",
+   "HowWeMet": "Sat next to me at the retention talk",
+   "MetOnDate": "today-4m",
+   "MetAtEventID": "a3-ev-records",
+   "ReachOutEveryDays": 90,
+   "NextReachOutDate": "today-2",
+   "LookingFor": "Someone to teach a class on old maps",
+   "CanHelpWith": "City and county hiring"
+  },
+  {
+   "Key": "a3-c-tully",
+   "PersonID": "a3-p-tully",
+   "Relationship": "Professional",
+   "HowWeMet": "Volunteer night at the historical society",
+   "ReachOutEveryDays": 180,
+   "NextReachOutDate": "today+40",
+   "CanHelpWith": "Knows every small museum on the lake"
   }
  ],
  "Industries": [
@@ -450,7 +504,11 @@
    "EducationNeeded": "Master's",
    "ExperienceNeeded": "None",
    "LicenseOftenRequired": false,
-   "FactsCheckedDate": "today-40"
+   "FactsCheckedDate": "today-40",
+   "InterestCode": "SCI",
+   "OutlookPercent": 3,
+   "OutlookYears": "2023 to 2033",
+   "OpeningsPerYear": 13500
   },
   {
    "Key": "a-jt-archivist",
@@ -458,7 +516,10 @@
    "Name": "Archivists",
    "DutiesText": "Judges, orders, preserves and opens historical records.",
    "EducationNeeded": "Master's",
-   "FactsCheckedDate": "today-40"
+   "FactsCheckedDate": "today-40",
+   "InterestCode": "ICA",
+   "OutlookPercent": 10,
+   "OutlookYears": "2023 to 2033"
   },
   {
    "Key": "a-jt-nurse",
@@ -469,18 +530,74 @@
    "ExperienceNeeded": "None",
    "TrainingNeeded": "None",
    "LicenseOftenRequired": true,
-   "FactsCheckedDate": "today-40"
+   "FactsCheckedDate": "today-40",
+   "InterestCode": "SIC",
+   "OutlookPercent": 6,
+   "OutlookYears": "2023 to 2033",
+   "OpeningsPerYear": 194500,
+   "IsBrightOutlook": true
   },
   {
    "Key": "a-jt-dispatcher",
    "Code": "43-5032",
    "Name": "Dispatchers, Except Police, Fire, and Ambulance",
-   "EducationNeeded": "High school diploma"
+   "EducationNeeded": "High school diploma",
+   "InterestCode": "CSE",
+   "DutiesText": "Sends drivers and crews where they are needed, tracks them, and fixes the plan when it breaks."
   },
   {
    "Key": "a-jt-libtech",
    "Code": "25-4031",
-   "Name": "Library Technicians"
+   "Name": "Library Technicians",
+   "InterestCode": "CSR",
+   "DutiesText": "Checks materials in and out, shelves and repairs them, helps people find things.",
+   "EducationNeeded": "Some college"
+  },
+  {
+   "Key": "a-jt-paralegal",
+   "Code": "23-2011",
+   "Name": "Paralegals and Legal Assistants",
+   "DutiesText": "Finds facts and past cases, writes drafts, and keeps the case file in order.",
+   "EducationNeeded": "Associate",
+   "ExperienceNeeded": "None",
+   "InterestCode": "CIE",
+   "OutlookPercent": 1,
+   "OutlookYears": "2023 to 2033",
+   "FactsCheckedDate": "today-1m"
+  },
+  {
+   "Key": "a-jt-historian",
+   "Code": "19-3093",
+   "Name": "Historians",
+   "DutiesText": "Studies old records, checks them against each other, and writes down what really happened.",
+   "EducationNeeded": "Master's",
+   "ExperienceNeeded": "None",
+   "InterestCode": "IAS",
+   "OutlookPercent": 3,
+   "OutlookYears": "2023 to 2033",
+   "FactsCheckedDate": "today-1m"
+  },
+  {
+   "Key": "a-jt-museum",
+   "Code": "25-4013",
+   "Name": "Museum Technicians and Conservators",
+   "DutiesText": "Cleans, repairs, mounts and moves things in a collection, and keeps a record of each one.",
+   "EducationNeeded": "Bachelor's",
+   "ExperienceNeeded": "None",
+   "InterestCode": "RAI",
+   "FactsCheckedDate": "today-1m"
+  },
+  {
+   "Key": "a-jt-coordinator",
+   "Code": "25-9031",
+   "Name": "Instructional Coordinators",
+   "DutiesText": "Plans what is taught, trains teachers, and checks whether it works.",
+   "EducationNeeded": "Master's",
+   "ExperienceNeeded": "5 years or more",
+   "InterestCode": "SIE",
+   "OutlookPercent": 2,
+   "OutlookYears": "2023 to 2033",
+   "FactsCheckedDate": "today-1m"
   }
  ],
  "LocalWages": [
@@ -527,6 +644,97 @@
    "Hourly90": 45.6,
    "AnnualMedian": 59700,
    "SourceURL": "https://wages.example.org/made-up-sample"
+  },
+  {
+   "Key": "a4-wage-rn-area",
+   "JobTitleID": "a-jt-nurse",
+   "PlaceKey": "metro:cbsa-17410",
+   "SurveyYear": 2025,
+   "Hourly10": 31.2,
+   "Hourly25": 35.8,
+   "HourlyMedian": 40.6,
+   "Hourly75": 46.9,
+   "Hourly90": 53,
+   "AnnualMedian": 84450,
+   "SourceURL": "https://wages.example.org/made-up-sample"
+  },
+  {
+   "Key": "a4-wage-para",
+   "JobTitleID": "a-jt-paralegal",
+   "PlaceKey": "metro:cbsa-17410",
+   "SurveyYear": 2025,
+   "SourceURL": "https://wages.example.org/made-up-sample",
+   "AnnualMedian": 59070.0,
+   "Hourly10": 18.6,
+   "Hourly25": 23.1,
+   "HourlyMedian": 28.4,
+   "Hourly75": 35.2,
+   "Hourly90": 43.9
+  },
+  {
+   "Key": "a4-wage-hist",
+   "JobTitleID": "a-jt-historian",
+   "PlaceKey": "metro:cbsa-17410",
+   "SurveyYear": 2025,
+   "SourceURL": "https://wages.example.org/made-up-sample",
+   "AnnualMedian": 65730.0,
+   "Hourly10": 17.2,
+   "Hourly25": 23.8,
+   "HourlyMedian": 31.6,
+   "Hourly75": 42.5,
+   "Hourly90": 54.1
+  },
+  {
+   "Key": "a4-wage-mus",
+   "JobTitleID": "a-jt-museum",
+   "PlaceKey": "metro:cbsa-17410",
+   "SurveyYear": 2025,
+   "SourceURL": "https://wages.example.org/made-up-sample",
+   "AnnualMedian": 45340.0,
+   "Hourly10": 14.9,
+   "Hourly25": 17.6,
+   "HourlyMedian": 21.8,
+   "Hourly75": 27.3,
+   "Hourly90": 34.6
+  },
+  {
+   "Key": "a4-wage-coord",
+   "JobTitleID": "a-jt-coordinator",
+   "PlaceKey": "metro:cbsa-17410",
+   "SurveyYear": 2025,
+   "SourceURL": "https://wages.example.org/made-up-sample",
+   "AnnualMedian": 73010.0,
+   "Hourly10": 21.4,
+   "Hourly25": 27.9,
+   "HourlyMedian": 35.1,
+   "Hourly75": 44.2,
+   "Hourly90": 52.8
+  },
+  {
+   "Key": "a4-wage-disp",
+   "JobTitleID": "a-jt-dispatcher",
+   "PlaceKey": "metro:cbsa-17410",
+   "SurveyYear": 2025,
+   "SourceURL": "https://wages.example.org/made-up-sample",
+   "AnnualMedian": 47220.0,
+   "Hourly10": 15.8,
+   "Hourly25": 18.9,
+   "HourlyMedian": 22.7,
+   "Hourly75": 28.1,
+   "Hourly90": 35.0
+  },
+  {
+   "Key": "a4-wage-tech",
+   "JobTitleID": "a-jt-libtech",
+   "PlaceKey": "metro:cbsa-17410",
+   "SurveyYear": 2025,
+   "SourceURL": "https://wages.example.org/made-up-sample",
+   "AnnualMedian": 38060.0,
+   "Hourly10": 12.4,
+   "Hourly25": 14.8,
+   "HourlyMedian": 18.3,
+   "Hourly75": 22.6,
+   "Hourly90": 27.9
   }
  ],
  "Skills": [
@@ -596,43 +804,69 @@
    "Key": "a4-jts-1",
    "JobTitleID": "a-jt-librarian",
    "SkillID": "a-sk-reference",
-   "IsToolOrSoftware": false
+   "IsToolOrSoftware": false,
+   "Importance": 4.6
   },
   {
    "Key": "a4-jts-2",
    "JobTitleID": "a-jt-librarian",
    "SkillID": "a-sk-cataloging",
-   "IsToolOrSoftware": false
+   "IsToolOrSoftware": false,
+   "Importance": 3.9
   },
   {
    "Key": "a4-jts-3",
    "JobTitleID": "a-jt-librarian",
    "SkillID": "a-sk-teaching",
-   "IsToolOrSoftware": false
+   "IsToolOrSoftware": false,
+   "Importance": 4.1
   },
   {
    "Key": "a4-jts-4",
    "JobTitleID": "a-jt-archivist",
    "SkillID": "a-sk-archives",
-   "IsToolOrSoftware": false
+   "IsToolOrSoftware": false,
+   "Importance": 4.7
   },
   {
    "Key": "a4-jts-5",
    "JobTitleID": "a-jt-archivist",
    "SkillID": "a-sk-records",
-   "IsToolOrSoftware": false
+   "IsToolOrSoftware": false,
+   "Importance": 4.4
   },
   {
    "Key": "a4-jts-6",
    "JobTitleID": "a-jt-archivist",
    "SkillID": "a-sk-excel",
-   "IsToolOrSoftware": true
+   "IsToolOrSoftware": true,
+   "Importance": 3.6
   },
   {
    "Key": "a4-jts-7",
    "JobTitleID": "a-jt-nurse",
    "SkillID": "a-sk-calm",
-   "IsToolOrSoftware": false
+   "IsToolOrSoftware": false,
+   "Importance": 4.5
+  },
+  {
+   "Key": "a4-jts-8",
+   "JobTitleID": "a-jt-archivist",
+   "SkillID": "a-sk-cataloging",
+   "Importance": 4.0
+  },
+  {
+   "Key": "a4-jts-9",
+   "JobTitleID": "a-jt-archivist",
+   "SkillID": "a-sk-python",
+   "Importance": 2.6,
+   "IsToolOrSoftware": true
+  },
+  {
+   "Key": "a4-jts-10",
+   "JobTitleID": "a-jt-archivist",
+   "SkillID": "a-sk-teaching",
+   "Importance": 3.1
   }
  ],
  "Occupations": [
@@ -942,6 +1176,21 @@
    "JobTitle": "Friend of the library member",
    "RoleKind": "Association membership",
    "MembershipStatus": "Lapsed"
+  },
+  {
+   "Key": "a3-po-crane",
+   "PersonID": "a3-p-crane",
+   "OrganizationID": "org-city",
+   "JobTitle": "Records officer",
+   "StartDate": "2014",
+   "Location": "Willoughby, OH"
+  },
+  {
+   "Key": "a3-po-tully",
+   "PersonID": "a3-p-tully",
+   "OrganizationID": "a-org-historical",
+   "JobTitle": "Bookkeeper",
+   "Location": "Willoughby, OH"
   }
  ],
  "Employees": [
@@ -954,15 +1203,15 @@
    "EmployeeNumberLastFour": "0412",
    "BadgeLastFour": "1959",
    "WorkspaceText": "First floor, reference desk; locker 12",
-   "PayFrequency": "Every two weeks",
-   "NextPayDate": "today+7",
+   "PayFrequency": "Monthly",
+   "NextPayDate": "today+22",
    "OvertimeStatus": "Paid overtime",
    "TaxStatus": "W-2 employee",
    "NoticePeriodDays": 14,
    "OutsideWorkRule": "Ask first",
    "HoursPerDay": 7.5,
    "PayrollPortalURL": "https://pay.library.example.org",
-   "PayPeriodEndDate": "today",
+   "PayPeriodEndDate": "today+20",
    "ClockRounding": "Nearest 15 minutes",
    "Color": "#15803d"
   },
@@ -2130,23 +2379,25 @@
    "PersonOrganizationID": "job-library",
    "Name": "Vacation",
    "LeaveKind": "Vacation",
-   "EarnHours": 4.327,
+   "EarnHours": 9.375,
    "AccrualHoursPerYear": 112.5,
    "MaximumHours": 225,
    "CarryoverHours": 75,
    "UseByDate": "today+7",
    "PaidOutOnLeaving": "Yes",
    "SmallestHours": 0.5,
-   "Notes": "Goes up at five years, this March."
+   "Notes": "Goes up at five years, this March.",
+   "EarnMethod": "Every month"
   },
   {
    "Key": "a1-tot-lib-sick",
    "PersonOrganizationID": "job-library",
    "Name": "Sick",
    "LeaveKind": "Sick",
-   "EarnHours": 3.462,
+   "EarnHours": 7.5,
    "AccrualHoursPerYear": 90,
-   "PaidOutOnLeaving": "No"
+   "PaidOutOnLeaving": "No",
+   "EarnMethod": "Every month"
   },
   {
    "Key": "a1-tot-lib-float",
@@ -2547,7 +2798,9 @@
    "Amount": 310,
    "PayeeName": "Cayuga Pictures",
    "PayeeOrganizationID": "org-cayuga",
-   "PersonOrganizationID": "a1-job-nightowl"
+   "PersonOrganizationID": "a1-job-nightowl",
+   "Status": "Reconciled",
+   "ReconciliationID": "d1-recon-2"
   },
   {
    "Key": "a1-txn-hotel",
@@ -2603,7 +2856,7 @@
    "EmployeeCostPerYear": 4100,
    "EmployerValuePerYear": 2460,
    "Election": "5 percent",
-   "Notes": "They match half of the first 6 percent. I am leaving 1 percent behind."
+   "Notes": "They match 60 percent of the first 5 percent, then half of the next 1. I stop at 5, so I am leaving a little behind."
   },
   {
    "Key": "a1-ben-tuition",
@@ -3124,7 +3377,8 @@
    "ReportedToPersonID": "a-p-tyler",
    "ReportedHow": "Form",
    "ResponseDueDate": "today-4",
-   "RecordingExists": "Cameras nearby"
+   "RecordingExists": "Cameras nearby",
+   "WrittenAt": "today-26 08:15"
   }
  ],
  "RecordPeople": [
@@ -3216,6 +3470,25 @@
    "NameText": "Mr. Harkins",
    "HandlesText": "Boiler, locks, the light that hums",
    "WhereText": "Basement, if you dare"
+  },
+  {
+   "Key": "a1-oc-lib-hr",
+   "PersonOrganizationID": "job-library",
+   "RoleName": "Human resources",
+   "NameText": "Front office",
+   "Phone": "440-555-0113",
+   "BestWay": "In person",
+   "BestTimeText": "Mornings, before the mail",
+   "HandlesText": "Vision forms, time off, expense reports",
+   "WhereText": "Behind the circulation desk"
+  },
+  {
+   "Key": "a1-oc-lib-tech",
+   "PersonOrganizationID": "job-library",
+   "RoleName": "Tech help",
+   "PersonID": "a-p-sloan",
+   "BestWay": "Chat",
+   "HandlesText": "Printers, public computers, the scanner"
   }
  ],
  "SavedRoutes": [],
@@ -3393,6 +3666,69 @@
    "IssuerOrganizationID": "a-org-historical",
    "Role": "Wrote it",
    "Readiness": "Ready to use"
+  },
+  {
+   "Key": "a2-ach-files",
+   "Name": "Indexed forty years of newspaper clippings",
+   "PersonOrganizationID": "a2-job-courier",
+   "AchievementType": "Accomplishment",
+   "AchievedDate": "2009-03",
+   "Situation": "The paper was closing and the clipping room had no list.",
+   "Action": "Sorted 3,100 folders by name, street and year with one intern.",
+   "Result": "The county library took the whole file and still uses the index.",
+   "MetricType": "Volume",
+   "MetricValue": 3100,
+   "MetricUnit": "folders",
+   "Readiness": "Ready to use",
+   "ResumeWording": "Sorted and indexed 3,100 clipping folders in ten months so a county library could take them whole"
+  },
+  {
+   "Key": "a2-ach-late",
+   "Name": "Cut late loads by a third",
+   "PersonOrganizationID": "job-weyland",
+   "AchievementType": "Accomplishment",
+   "AchievedDate": "2016-11",
+   "Competency": "Problem solving",
+   "Situation": "One load in eight was late and nobody could say why.",
+   "Action": "Kept a spreadsheet of every late truck for a season, then moved two pickup windows.",
+   "Result": "Late loads fell from 12 percent to 8.",
+   "Metric": "from 12 percent to 8",
+   "MetricType": "Speed",
+   "MetricValue": 33,
+   "MetricUnit": "percent fewer late loads",
+   "Readiness": "Ready to use",
+   "ResumeWording": "Cut late loads by a third by tracking every delay in one spreadsheet and moving two pickup windows"
+  },
+  {
+   "Key": "a2-ach-keep",
+   "Name": "Wrote the keep-or-shred schedule for the library office",
+   "PersonOrganizationID": "job-library",
+   "AchievementType": "Accomplishment",
+   "AchievedDate": "2025-02",
+   "Competency": "Initiative",
+   "Situation": "Ninety boxes of old office paper filled the room we needed for maps.",
+   "Action": "Read the state rules, wrote a schedule, and got the director to sign it.",
+   "Result": "61 boxes left the building with a record of each one.",
+   "MetricType": "Volume",
+   "MetricValue": 90,
+   "MetricUnit": "boxes reviewed",
+   "Readiness": "Ready to use",
+   "ResumeWording": "Wrote and ran a records retention schedule covering 90 boxes; cleared 61 with a signed log"
+  },
+  {
+   "Key": "a2-ach-class",
+   "Name": "Taught evening computer classes for adults",
+   "PersonOrganizationID": "job-library",
+   "AchievementType": "Accomplishment",
+   "AchievedDate": "2024-05",
+   "Competency": "Communication",
+   "Action": "Planned and taught 36 classes.",
+   "Result": "210 people came, and 40 came back to help teach.",
+   "MetricType": "People helped",
+   "MetricValue": 210,
+   "MetricUnit": "people",
+   "Readiness": "Ready to use",
+   "ResumeWording": "Planned and taught 36 evening computer classes for 210 adults"
   }
  ],
  "PublicationDetails": [
@@ -3485,6 +3821,21 @@
    "PersonID": "a-p-foley",
    "SkillID": "a-sk-archives",
    "Proficiency": "Expert"
+  },
+  {
+   "Key": "a2-ps-xl",
+   "PersonID": "p-rowan",
+   "SkillID": "a-sk-excel",
+   "Proficiency": "Advanced",
+   "WantsToUseMore": "Some"
+  },
+  {
+   "Key": "a2-ps-teach",
+   "PersonID": "p-rowan",
+   "SkillID": "a-sk-teaching",
+   "Proficiency": "Advanced",
+   "IsStrength": true,
+   "WantsToUseMore": "Yes"
   }
  ],
  "RecordSkills": [
@@ -3575,6 +3926,83 @@
    "EntityKey": "a2-vol-repair",
    "SkillRole": "Used",
    "IsMain": false
+  },
+  {
+   "Key": "a2-rs-20",
+   "SkillID": "a-sk-records",
+   "EntityType": "Achievements",
+   "EntityKey": "a2-ach-files",
+   "SkillRole": "Proves"
+  },
+  {
+   "Key": "a2-rs-21",
+   "SkillID": "a-sk-dispatch",
+   "EntityType": "Achievements",
+   "EntityKey": "a2-ach-late",
+   "SkillRole": "Proves"
+  },
+  {
+   "Key": "a2-rs-22",
+   "SkillID": "a-sk-excel",
+   "EntityType": "Achievements",
+   "EntityKey": "a2-ach-late",
+   "SkillRole": "Proves"
+  },
+  {
+   "Key": "a2-rs-23",
+   "SkillID": "a-sk-records",
+   "EntityType": "Achievements",
+   "EntityKey": "a2-ach-keep",
+   "SkillRole": "Proves"
+  },
+  {
+   "Key": "a2-rs-24",
+   "SkillID": "a-sk-teaching",
+   "EntityType": "Achievements",
+   "EntityKey": "a2-ach-class",
+   "SkillRole": "Proves"
+  },
+  {
+   "Key": "a2-rs-25",
+   "SkillID": "a-sk-dispatch",
+   "EntityType": "Achievements",
+   "EntityKey": "a2-ach-route",
+   "SkillRole": "Proves"
+  },
+  {
+   "Key": "a2-rs-26",
+   "SkillID": "a-sk-calm",
+   "EntityType": "Achievements",
+   "EntityKey": "a2-ach-route",
+   "SkillRole": "Proves"
+  },
+  {
+   "Key": "a2-rs-27",
+   "SkillID": "a-sk-budget",
+   "EntityType": "Achievements",
+   "EntityKey": "a2-ach-books",
+   "SkillRole": "Proves"
+  },
+  {
+   "Key": "a2-rs-28",
+   "SkillID": "a-sk-records",
+   "EntityType": "PersonOrganizations",
+   "EntityKey": "job-library",
+   "SkillRole": "Used"
+  },
+  {
+   "Key": "a2-rs-29",
+   "SkillID": "a-sk-teaching",
+   "EntityType": "PersonOrganizations",
+   "EntityKey": "job-library",
+   "SkillRole": "Used"
+  },
+  {
+   "Key": "a2-rs-30",
+   "SkillID": "a-sk-archives",
+   "EntityType": "Achievements",
+   "EntityKey": "a2-ach-podcast",
+   "SkillRole": "Proves"
   }
  ],
  "Certifications": [
@@ -4221,7 +4649,7 @@
    "ResumeID": "a2-res-port",
    "PageTitle": "Rowan Castle, archives and audio",
    "Slug": "rowan-castle-archive",
-   "IsOn": false,
+   "IsOn": true,
    "TurnOffDate": "today+2m",
    "PublishedAt": "today-70 10:00",
    "ViewCount": 14,
@@ -4327,6 +4755,27 @@
    "EstablishmentID": "est-polling",
    "IsFree": true,
    "HostOrganizationID": "a-org-jobcenter"
+  },
+  {
+   "Key": "a3-ev-guild",
+   "EventType": "Networking",
+   "Name": "Library Guild winter social",
+   "StartTime": "today+18 17:30",
+   "EndTime": "today+18 19:30",
+   "PlaceName": "Guild hall, Painesville, Ohio",
+   "IsFree": true,
+   "HostOrganizationID": "a-org-guild",
+   "Description": "New members bring a book they never returned."
+  },
+  {
+   "Key": "a3-ev-webinar",
+   "EventType": "Webinar",
+   "Name": "Writing your first archives grant",
+   "StartTime": "today+25 12:00",
+   "EndTime": "today+25 13:00",
+   "IsFree": true,
+   "HostOrganizationID": "a-org-guild",
+   "OnlineURL": "https://guild.example.org/webinars/grant"
   }
  ],
  "PersonEvents": [
@@ -4410,6 +4859,79 @@
    "Topic": "What Soylent is like inside",
    "Outcome": "Advice",
    "Notes": "She says run."
+  },
+  {
+   "Key": "a1-int-romney0",
+   "ContactPersonID": "a-p-wordsworth",
+   "InteractionType": "Meeting",
+   "InteractionDate": "today-22",
+   "Topic": "Weekly one-on-one",
+   "EntityType": "PersonOrganizations",
+   "EntityKey": "job-library",
+   "AgreedText": "Map drawer hours go on the calendar",
+   "MyPromiseText": "Count history room visits by Friday",
+   "PromiseKept": "Yes",
+   "NextTopicText": "Saturday cover"
+  },
+  {
+   "Key": "a1-int-janet",
+   "ContactPersonID": "a-p-tyler",
+   "InteractionType": "Meeting",
+   "InteractionDate": "today-12",
+   "Topic": "Charge shifts",
+   "EntityType": "PersonOrganizations",
+   "EntityKey": "a2-job-arkham",
+   "PromisedText": "The step 9 pay sheet",
+   "PromisedByDate": "today+4",
+   "NextTopicText": "Missing overtime on the last stub"
+  },
+  {
+   "Key": "a3-int-crane",
+   "ContactPersonID": "a3-p-crane",
+   "InteractionType": "Event",
+   "InteractionDate": "today-4m",
+   "Topic": "How the city decides what to keep",
+   "Outcome": "Advice",
+   "MyPromiseText": "Send her the map class outline",
+   "PromiseKept": "Not yet",
+   "NextTopicText": "The class on old maps"
+  },
+  {
+   "Key": "a3-int-armitage",
+   "ContactPersonID": "b-p-armitage",
+   "InteractionType": "Informational interview",
+   "InteractionDate": "today-9",
+   "DurationMinutes": 30,
+   "Topic": "How he got from the desk to the archives",
+   "Outcome": "Advice",
+   "Notes": "Small archives hire people who can write grants. Volunteer first, then ask.",
+   "OfferedText": "A tour of the college vault",
+   "MyPromiseText": "Tell him how the class project turns out",
+   "PromisedByDate": "today+20",
+   "FollowUpDate": "today+20"
+  },
+  {
+   "Key": "a3-int-sloan",
+   "ContactPersonID": "a-p-sloan",
+   "InteractionType": "Coffee",
+   "InteractionDate": "today-11",
+   "Topic": "His first finding aid",
+   "Outcome": "Favor given",
+   "Notes": "Good eye. Rushes the dates.",
+   "MyPromiseText": "Bring him the style guide",
+   "PromiseKept": "Yes",
+   "NextTopicText": "Which archive class to take first"
+  },
+  {
+   "Key": "a3-int-ripley",
+   "ContactPersonID": "p-ripley",
+   "InteractionType": "Call",
+   "InteractionDate": "today-19",
+   "Topic": "What Millicent cares about",
+   "Outcome": "Referral",
+   "Notes": "Short answers. Show the log sheet.",
+   "OfferedText": "Will walk me to the door on panel day",
+   "NextTopicText": "Her cat"
   }
  ],
  "Tasks": [
@@ -4451,6 +4973,44 @@
    "Content": "Can the map drawer move upstairs before spring floods?",
    "NoteKind": "Question",
    "AskPersonID": "a-p-wordsworth"
+  },
+  {
+   "Key": "a1-note-sunday",
+   "EntityType": "PersonOrganizations",
+   "EntityKey": "job-library",
+   "Content": "Who covers the desk the week of spring break?",
+   "NoteKind": "Question",
+   "NoteDate": "today-4",
+   "AskPersonID": "a-p-wordsworth"
+  },
+  {
+   "Key": "a1-note-reset",
+   "EntityType": "PersonOrganizations",
+   "EntityKey": "job-library",
+   "Content": "Can the 45 minutes after closing go on the timesheet?",
+   "NoteKind": "Question",
+   "NoteDate": "today-9",
+   "AskPersonID": "a-p-wordsworth",
+   "AnsweredAt": "today-8 16:20",
+   "AnswerText": "Yes. Write it down from now on."
+  },
+  {
+   "Key": "a1-note-open",
+   "EntityType": "PersonOrganizations",
+   "EntityKey": "job-library",
+   "Name": "Opening the desk",
+   "Content": "Lights, heat, both printers, then the microfilm lamp. Leave the lamp ten minutes before you touch it.",
+   "NoteKind": "Instruction",
+   "NoteDate": "today-3m"
+  },
+  {
+   "Key": "a1-note-printer",
+   "EntityType": "PersonOrganizations",
+   "EntityKey": "job-library",
+   "Name": "The printer by the window",
+   "Content": "Open tray two, close it firmly, then print one page. It only wants to be noticed.",
+   "NoteKind": "Instruction",
+   "NoteDate": "today-5m"
   }
  ],
  "Introductions": [
@@ -4683,6 +5243,20 @@
    "GroupType": "Professional group",
    "CircleLevel": "Close",
    "ReachOutEveryDays": 30
+  },
+  {
+   "Key": "a3-grp-active",
+   "Name": "Career, active",
+   "GroupType": "Professional group",
+   "ReachOutEveryDays": 90,
+   "CircleLevel": "Active"
+  },
+  {
+   "Key": "a3-grp-wider",
+   "Name": "Career, wider",
+   "GroupType": "Professional group",
+   "ReachOutEveryDays": 180,
+   "CircleLevel": "Wider"
   }
  ],
  "PeopleGroupMembers": [
@@ -4695,6 +5269,41 @@
    "Key": "a3-gm-2",
    "PeopleGroupID": "a3-grp-close",
    "PersonID": "a-p-barnes"
+  },
+  {
+   "Key": "a3-gm-3",
+   "PeopleGroupID": "a3-grp-active",
+   "PersonID": "p-ripley"
+  },
+  {
+   "Key": "a3-gm-4",
+   "PeopleGroupID": "a3-grp-active",
+   "PersonID": "a-p-foley"
+  },
+  {
+   "Key": "a3-gm-5",
+   "PeopleGroupID": "a3-grp-active",
+   "PersonID": "a-p-bookman"
+  },
+  {
+   "Key": "a3-gm-6",
+   "PeopleGroupID": "a3-grp-wider",
+   "PersonID": "a-p-jameson"
+  },
+  {
+   "Key": "a3-gm-7",
+   "PeopleGroupID": "a3-grp-wider",
+   "PersonID": "a-p-corry"
+  },
+  {
+   "Key": "a3-gm-8",
+   "PeopleGroupID": "a3-grp-active",
+   "PersonID": "a3-p-crane"
+  },
+  {
+   "Key": "a3-gm-9",
+   "PeopleGroupID": "a3-grp-wider",
+   "PersonID": "a3-p-tully"
   }
  ],
  "JobSources": [
@@ -4840,7 +5449,7 @@
    "ListingURL": "https://cyberdyne.example.com/careers/rim",
    "ApplyURL": "https://cyberdyne.example.com/careers/rim/apply",
    "LocationText": "Mayfield Heights, OH",
-   "Description": "Bring thirty years of paper into order. Write the keep-or-shred schedule. Work with legal. Must be comfortable telling machines no.",
+   "Description": "Bring thirty years of paper into order. You will arrange, index and describe company records, write the keep-or-shred schedule, and run it with the legal team. You will teach staff how to file, answer research questions under deadline, and keep a clean spreadsheet of every box. Python or similar is a plus. Must be comfortable telling machines no.",
    "MatchGroup": "cyberdyne|records information manager|mayfield heights",
    "LastSeenDate": "today"
   },
@@ -5169,6 +5778,82 @@
    "ProofEntityType": "PersonEducation",
    "ProofEntityKey": "b-ed-mlis",
    "SortOrder": 1
+  },
+  {
+   "Key": "a4-req-cy-4",
+   "JobListingID": "a4-l-cyberdyne",
+   "RequirementText": "Writes and runs a retention schedule",
+   "RequirementType": "Skill",
+   "Importance": "Required",
+   "SkillID": "a-sk-records",
+   "MyMatch": "Have proof",
+   "ProofEntityType": "Achievements",
+   "ProofEntityKey": "a2-ach-keep",
+   "SortOrder": 4
+  },
+  {
+   "Key": "a4-req-cy-5",
+   "JobListingID": "a4-l-cyberdyne",
+   "RequirementText": "Strong with spreadsheets",
+   "RequirementType": "Skill",
+   "Importance": "Required",
+   "SkillID": "a-sk-excel",
+   "MyMatch": "Not sure",
+   "SortOrder": 5
+  },
+  {
+   "Key": "a4-req-cy-6",
+   "JobListingID": "a4-l-cyberdyne",
+   "RequirementText": "Python or similar",
+   "RequirementType": "Skill",
+   "Importance": "Preferred",
+   "SkillID": "a-sk-python",
+   "MyMatch": "Partly",
+   "SortOrder": 6
+  },
+  {
+   "Key": "a4-req-inns-1",
+   "JobListingID": "a4-l-inns",
+   "RequirementText": "Master of library science",
+   "RequirementType": "Education",
+   "Importance": "Required",
+   "MyMatch": "Have proof",
+   "ProofEntityType": "PersonEducation",
+   "ProofEntityKey": "b-ed-mlis",
+   "SortOrder": 1
+  },
+  {
+   "Key": "a4-req-inns-2",
+   "JobListingID": "a4-l-inns",
+   "RequirementText": "Plans programs for adults",
+   "RequirementType": "Skill",
+   "Importance": "Required",
+   "SkillID": "a-sk-teaching",
+   "MyMatch": "Not sure",
+   "SortOrder": 2
+  },
+  {
+   "Key": "a4-req-inns-3",
+   "JobListingID": "a4-l-inns",
+   "RequirementText": "Works two evenings a week",
+   "RequirementType": "Schedule",
+   "Importance": "Required",
+   "MyMatch": "Partly",
+   "AnswerText": "One evening is easy. Two if Morgan is off.",
+   "SortOrder": 3
+  },
+  {
+   "Key": "a4-req-bur-2",
+   "JobListingID": "a4-l-bureau",
+   "RequirementText": "One year of reference work at the next lower grade",
+   "RequirementType": "Experience",
+   "Importance": "Required",
+   "SkillID": "a-sk-reference",
+   "YearsNeeded": 1,
+   "MyMatch": "Have proof",
+   "ProofEntityType": "PersonOrganizations",
+   "ProofEntityKey": "job-library",
+   "SortOrder": 2
   }
  ],
  "JobListingFlags": [
@@ -5834,6 +6519,108 @@
    "Question": "What was the last thing you decided not to shred?",
    "QuestionType": "Company-specific",
    "AskedBy": "Me"
+  },
+  {
+   "Key": "a4-q-about",
+   "QuestionType": "General",
+   "Question": "Tell me about yourself.",
+   "IsBuiltIn": true,
+   "Tip": "Ninety seconds. Now, before, and why this job.",
+   "PreparedAnswer": "I run the reference desk and the local history room. Before that I kept sixty trucks moving. I like finding what others gave up on."
+  },
+  {
+   "Key": "a4-q-whyus",
+   "QuestionType": "General",
+   "Question": "Why do you want to work here?",
+   "IsBuiltIn": true,
+   "Tip": "Name one thing they do that you looked up."
+  },
+  {
+   "Key": "a4-q-conflict",
+   "QuestionType": "Behavioral",
+   "Question": "Tell me about a disagreement with a coworker.",
+   "IsBuiltIn": true,
+   "Tip": "Say what you did, not what they did wrong.",
+   "PracticeNext": true
+  },
+  {
+   "Key": "a4-q-mistake",
+   "QuestionType": "Behavioral",
+   "Question": "Tell me about a mistake you made at work.",
+   "IsBuiltIn": true,
+   "Tip": "Pick a real one. Spend most of the time on the fix."
+  },
+  {
+   "Key": "a4-q-deadline",
+   "QuestionType": "Behavioral",
+   "Question": "Tell me about a time you had too little time.",
+   "IsBuiltIn": true,
+   "SkillID": "a-sk-dispatch"
+  },
+  {
+   "Key": "a4-q-teach",
+   "QuestionType": "Behavioral",
+   "Question": "Describe teaching something hard to someone.",
+   "IsBuiltIn": true,
+   "SkillID": "a-sk-teaching"
+  },
+  {
+   "Key": "a4-q-first90",
+   "QuestionType": "Situational",
+   "Question": "What would you do in your first 90 days?",
+   "IsBuiltIn": true,
+   "Tip": "Listen first, then one early win, then a plan."
+  },
+  {
+   "Key": "a4-q-records",
+   "QuestionType": "Technical",
+   "Question": "How do you decide what to keep and what to shred?",
+   "IsBuiltIn": true,
+   "Tip": "Start with the law, then the use, then the space.",
+   "SkillID": "a-sk-records"
+  },
+  {
+   "Key": "a4-q-gap",
+   "QuestionType": "Hard questions",
+   "Question": "I see a gap here. What happened?",
+   "IsBuiltIn": true,
+   "Tip": "One honest sentence, then back to the job."
+  },
+  {
+   "Key": "a4-q-age",
+   "QuestionType": "Illegal or off limits",
+   "Question": "What year did you graduate?",
+   "IsBuiltIn": true,
+   "Tip": "You can say: I have the degree the job asks for."
+  },
+  {
+   "Key": "a4-q-payhope",
+   "QuestionType": "Pay",
+   "Question": "What pay are you looking for?",
+   "IsBuiltIn": true,
+   "Tip": "Ask for their range first.",
+   "PreparedAnswer": "What range did you set for this role? I am sure we can find a number that fits."
+  },
+  {
+   "Key": "a4-q-askgood",
+   "QuestionType": "General",
+   "Question": "What would make the first year a success?",
+   "IsBuiltIn": true,
+   "AskedBy": "Me"
+  },
+  {
+   "Key": "a4-q-askteam",
+   "QuestionType": "General",
+   "Question": "Who would I work with every day?",
+   "IsBuiltIn": true,
+   "AskedBy": "Me"
+  },
+  {
+   "Key": "a4-q-asknext",
+   "QuestionType": "General",
+   "Question": "What happens next, and by when?",
+   "IsBuiltIn": true,
+   "AskedBy": "Me"
   }
  ],
  "InterviewQuestionStories": [
@@ -6246,6 +7033,435 @@
    "RangeName": "Watch it",
    "ChangeToTry": "No extra shifts for two weeks",
    "DidItHelp": "A little"
+  },
+  {
+   "Key": "a1-quiz-0",
+   "QuizKey": "burnout-six",
+   "QuizType": "Burnout",
+   "PersonID": "p-morgan",
+   "PersonOrganizationID": "a2-job-arkham",
+   "TakenAt": "today-66 09:00",
+   "TotalScore": 23,
+   "RangeName": "Watch it",
+   "ChangeToTry": "Ask Janet for every other weekend",
+   "DidItHelp": "Yes"
+  },
+  {
+   "Key": "a1-quiz-2",
+   "QuizKey": "burnout-six",
+   "QuizType": "Burnout",
+   "PersonID": "p-rowan",
+   "PersonOrganizationID": "job-library",
+   "TakenAt": "today-40 20:30",
+   "TotalScore": 14,
+   "RangeName": "Doing all right",
+   "ChangeToTry": "Leave by six on Tuesdays"
+  }
+ ],
+ "MatchTiers": [
+  {
+   "Key": "a1-match-2",
+   "RetirementDetailID": "d1-ret-403b",
+   "SortOrder": 2,
+   "MatchPercent": 50,
+   "OfPayPercent": 1
+  }
+ ],
+ "Facts": [
+  {
+   "Key": "a1-cpi-2007",
+   "FactKey": "cpi-u-2007",
+   "Label": "Consumer price index, 2007 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 207.342,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2007",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2008",
+   "FactKey": "cpi-u-2008",
+   "Label": "Consumer price index, 2008 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 215.303,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2008",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2009",
+   "FactKey": "cpi-u-2009",
+   "Label": "Consumer price index, 2009 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 214.537,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2009",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2010",
+   "FactKey": "cpi-u-2010",
+   "Label": "Consumer price index, 2010 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 218.056,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2010",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2011",
+   "FactKey": "cpi-u-2011",
+   "Label": "Consumer price index, 2011 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 224.939,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2011",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2012",
+   "FactKey": "cpi-u-2012",
+   "Label": "Consumer price index, 2012 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 229.594,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2012",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2013",
+   "FactKey": "cpi-u-2013",
+   "Label": "Consumer price index, 2013 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 232.957,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2013",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2014",
+   "FactKey": "cpi-u-2014",
+   "Label": "Consumer price index, 2014 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 236.736,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2014",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2015",
+   "FactKey": "cpi-u-2015",
+   "Label": "Consumer price index, 2015 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 237.017,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2015",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2016",
+   "FactKey": "cpi-u-2016",
+   "Label": "Consumer price index, 2016 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 240.007,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2016",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2017",
+   "FactKey": "cpi-u-2017",
+   "Label": "Consumer price index, 2017 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 245.12,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2017",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2018",
+   "FactKey": "cpi-u-2018",
+   "Label": "Consumer price index, 2018 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 251.107,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2018",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2019",
+   "FactKey": "cpi-u-2019",
+   "Label": "Consumer price index, 2019 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 255.657,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2019",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2020",
+   "FactKey": "cpi-u-2020",
+   "Label": "Consumer price index, 2020 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 258.811,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2020",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2021",
+   "FactKey": "cpi-u-2021",
+   "Label": "Consumer price index, 2021 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 270.97,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2021",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2022",
+   "FactKey": "cpi-u-2022",
+   "Label": "Consumer price index, 2022 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 292.655,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2022",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2023",
+   "FactKey": "cpi-u-2023",
+   "Label": "Consumer price index, 2023 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 304.702,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2023",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2024",
+   "FactKey": "cpi-u-2024",
+   "Label": "Consumer price index, 2024 average",
+   "PlaceKey": "country:US",
+   "ValueNumber": 313.689,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2024",
+   "SourceName": "Bureau of Labor Statistics, CPI-U yearly average",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2025",
+   "FactKey": "cpi-u-2025",
+   "Label": "Consumer price index, 2025, rounded sample",
+   "PlaceKey": "country:US",
+   "ValueNumber": 322,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2025",
+   "SourceName": "Rounded sample figure. Check the real one at bls.gov",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  },
+  {
+   "Key": "a1-cpi-2026",
+   "FactKey": "cpi-u-2026",
+   "Label": "Consumer price index, 2026, rounded sample",
+   "PlaceKey": "country:US",
+   "ValueNumber": 331,
+   "Unit": "1982 to 1984 is 100",
+   "AsOfDate": "2026",
+   "SourceName": "Rounded sample figure. Check the real one at bls.gov",
+   "SourceURL": "https://www.bls.gov/cpi/"
+  }
+ ],
+ "Rights": [
+  {
+   "Key": "a1-r-ot",
+   "Name": "Overtime after 40 hours in a week",
+   "Topic": "Work",
+   "PlaceKey": "country:US",
+   "Summary": "Most hourly workers must get at least one and a half times their regular pay for hours over 40 in a workweek. Some salaried and special jobs are left out.",
+   "SourceURL": "https://www.dol.gov/agencies/whd/overtime",
+   "CheckedDate": "today-1m",
+   "Situation": "Work pay problem",
+   "DeadlineText": "Back pay claims usually go back 2 years, or 3 if it was on purpose",
+   "HelpText": "Contractors are not covered, but being called one does not make you one. The Labor Department looks at the real work.",
+   "WhereToComplainURL": "https://www.dol.gov/agencies/whd/contact/complaints"
+  },
+  {
+   "Key": "a1-r-breaks",
+   "Name": "Breaks at work (Ohio)",
+   "Topic": "Work",
+   "PlaceKey": "state:US-OH",
+   "Summary": "Ohio does not make employers give adults a meal or rest break. Workers under 18 get 30 minutes after five hours in a row.",
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-4109.07",
+   "CheckedDate": "today-1m",
+   "Situation": "Work pay problem",
+   "HelpText": "A union contract or your handbook may promise more. If you work through an unpaid break, that time should be paid."
+  },
+  {
+   "Key": "a1-r-breaks-us",
+   "Name": "Short breaks count as paid time",
+   "Topic": "Work",
+   "PlaceKey": "country:US",
+   "Summary": "Federal law does not require breaks. When an employer gives short ones, usually 5 to 20 minutes, they are paid.",
+   "SourceURL": "https://www.dol.gov/agencies/whd/workhours/breaks",
+   "CheckedDate": "today-1m",
+   "Situation": "Work pay problem",
+   "WhereToComplainURL": "https://www.dol.gov/agencies/whd/contact/complaints"
+  },
+  {
+   "Key": "a1-r-pump",
+   "Name": "Time and a private place to pump milk",
+   "Topic": "Work",
+   "PlaceKey": "country:US",
+   "Summary": "Most nursing workers get break time and a private place that is not a bathroom, for one year after the birth.",
+   "SourceURL": "https://www.dol.gov/agencies/whd/pump-at-work",
+   "CheckedDate": "today-1m",
+   "Situation": "Accommodation",
+   "DeadlineText": "One year after the birth"
+  },
+  {
+   "Key": "a1-r-final",
+   "Name": "Final pay (Ohio)",
+   "Topic": "Work",
+   "PlaceKey": "state:US-OH",
+   "Summary": "Pay for the first half of a month is due by the 1st of the next month. Pay for the second half is due by the 15th of the next month. Leaving does not change that.",
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-4113.15",
+   "CheckedDate": "today-1m",
+   "Situation": "Work pay problem",
+   "DeadlineText": "The next regular payday is the usual rule",
+   "HelpText": "Unused vacation is paid only if the policy or contract says so."
+  },
+  {
+   "Key": "a1-r-fmla",
+   "Name": "Up to 12 weeks of job-protected leave",
+   "Topic": "Work",
+   "PlaceKey": "country:US",
+   "Summary": "For your own serious illness, a new child or a close relative who needs care. It is unpaid. You need a year on the job, 1,250 hours, and 50 workers within 75 miles.",
+   "SourceURL": "https://www.dol.gov/agencies/whd/fmla",
+   "CheckedDate": "today-1m",
+   "Situation": "Fired or punished",
+   "DeadlineText": "Ask 30 days ahead when you can",
+   "WhereToComplainURL": "https://www.dol.gov/agencies/whd/contact/complaints"
+  },
+  {
+   "Key": "a1-r-harass",
+   "Name": "Work without harassment or unfair treatment",
+   "Topic": "Work",
+   "PlaceKey": "country:US",
+   "Summary": "Harassment or punishment over race, sex, pregnancy, national origin, disability, age 40 and up and more is against the law. So is punishing you for speaking up.",
+   "SourceURL": "https://www.eeoc.gov/harassment",
+   "CheckedDate": "today-1m",
+   "Situation": "Fired or punished",
+   "DeadlineText": "180 days to file a federal charge, 300 where a state agency covers it, as in Ohio",
+   "HelpText": "Write down dates, words and witnesses the same day.",
+   "WhereToComplainURL": "https://www.eeoc.gov/filing-charge-discrimination",
+   "IsQuickCard": true
+  },
+  {
+   "Key": "a1-r-safe",
+   "Name": "Report unsafe work",
+   "Topic": "Work",
+   "PlaceKey": "country:US",
+   "Summary": "You can ask for a safety inspection without your name being shared, and you may not be punished for it.",
+   "SourceURL": "https://www.osha.gov/workers",
+   "CheckedDate": "today-1m",
+   "Situation": "Unsafe work",
+   "DeadlineText": "30 days to report being punished for it",
+   "HelpText": "In danger right now? Leave if you can and call 911.",
+   "WhereToComplainURL": "https://www.osha.gov/workers/file-complaint"
+  },
+  {
+   "Key": "a1-r-talkpay",
+   "Name": "Talk about pay with coworkers",
+   "Topic": "Work",
+   "PlaceKey": "country:US",
+   "Summary": "Most private-sector workers may talk about pay and working conditions with each other. Government jobs follow other rules.",
+   "SourceURL": "https://www.nlrb.gov",
+   "CheckedDate": "today-1m",
+   "Situation": "Fired or punished",
+   "DeadlineText": "6 months to file a charge"
+  },
+  {
+   "Key": "a4-r-fair-oh",
+   "Name": "Public employers and past convictions (Ohio)",
+   "Topic": "Work",
+   "PlaceKey": "state:US-OH",
+   "Summary": "State, county and city employers in Ohio may not ask about convictions on the job application. They can ask later.",
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-9.73",
+   "CheckedDate": "today-1m",
+   "Situation": "Old case",
+   "HelpText": "A private employer may still ask. Have a short, true answer ready."
+  },
+  {
+   "Key": "a4-r-fair-us",
+   "Name": "Federal jobs and past convictions",
+   "Topic": "Work",
+   "PlaceKey": "country:US",
+   "Summary": "Federal agencies and their contractors usually must wait until they offer you the job before asking about criminal history.",
+   "SourceURL": "https://www.opm.gov",
+   "CheckedDate": "today-1m",
+   "Situation": "Old case"
+  },
+  {
+   "Key": "a4-r-report",
+   "Name": "A bad background check",
+   "Topic": "Work",
+   "PlaceKey": "country:US",
+   "Summary": "Before an employer turns you down over a background report, they must give you a copy and time to point out mistakes.",
+   "SourceURL": "https://consumer.ftc.gov/articles/background-checks-what-job-applicants-employees-should-know",
+   "CheckedDate": "today-1m",
+   "Situation": "Old case"
+  },
+  {
+   "Key": "a4-r-ada",
+   "Name": "Changes that let you apply and interview",
+   "Topic": "Disability",
+   "PlaceKey": "country:US",
+   "Summary": "Employers with 15 or more workers must make reasonable changes for a disability, in hiring too. You ask; you do not have to share a diagnosis up front.",
+   "SourceURL": "https://www.ada.gov",
+   "CheckedDate": "today-1m",
+   "Situation": "Accommodation",
+   "HelpText": "The Job Accommodation Network answers questions free at askjan.org.",
+   "WhereToComplainURL": "https://www.eeoc.gov/filing-charge-discrimination"
+  }
+ ],
+ "Posts": [
+  {
+   "Key": "a3-post-cyber",
+   "FeedID": "k-feed-gazette",
+   "ExternalID": "gz-cyber-1",
+   "Name": "Cyberdyne to open its paper archive to visitors",
+   "Summary": "Head of records Millicent Barnes says thirty years of files will be sorted by summer.",
+   "PostURL": "https://gazette.example.com/cyberdyne-archive",
+   "PublishedAt": "today-3 08:00",
+   "OrganizationID": "org-cyberdyne"
+  },
+  {
+   "Key": "a3-post-bluesun",
+   "FeedID": "k-feed-gazette",
+   "ExternalID": "gz-bluesun-1",
+   "Name": "Blue Sun Logistics wins county shipping award",
+   "Summary": "Director of operations Gart Williams thanked the night crew.",
+   "PostURL": "https://gazette.example.com/blue-sun-award",
+   "PublishedAt": "today-5 07:30",
+   "OrganizationID": "a-org-bluesun"
   }
  ]
 }

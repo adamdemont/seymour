@@ -2966,6 +2966,7 @@
  "Transactions": [
   {
    "Key": "d2-txn-dish-1",
+   "CategoryID": "d1-cat-housing",
    "AccountID": "acct-card",
    "OrderID": "d2-ord-dish",
    "TransactionDate": "today-5m",
@@ -2976,6 +2977,7 @@
   },
   {
    "Key": "d2-txn-dish-2",
+   "CategoryID": "d1-cat-housing",
    "AccountID": "acct-card",
    "OrderID": "d2-ord-dish",
    "TransactionDate": "today-139",
@@ -2986,6 +2988,7 @@
   },
   {
    "Key": "d2-txn-arkham-1",
+   "CategoryID": "d1-cat-clothes",
    "AccountID": "acct-card",
    "OrderID": "d2-ord-arkham",
    "TransactionDate": "today-18",
@@ -2995,6 +2998,7 @@
   },
   {
    "Key": "d2-txn-arkham-2",
+   "CategoryID": "d1-cat-clothes",
    "AccountID": "acct-card",
    "OrderID": "d2-ord-arkham",
    "TransactionDate": "today-15",
@@ -3004,6 +3008,7 @@
   },
   {
    "Key": "d2-txn-shoes",
+   "CategoryID": "d1-cat-clothes",
    "AccountID": "acct-card",
    "OrderID": "d2-ord-shoes",
    "TransactionDate": "today-4m",
@@ -3013,6 +3018,7 @@
   },
   {
    "Key": "d2-txn-phones",
+   "CategoryID": "d1-cat-kids",
    "AccountID": "acct-card",
    "OrderID": "d2-ord-phones",
    "TransactionDate": "today-8m",
@@ -3023,6 +3029,7 @@
   },
   {
    "Key": "d2-txn-grocer",
+   "CategoryID": "d1-cat-groceries",
    "AccountID": "acct-card",
    "OrderID": "d2-ord-grocer",
    "TransactionDate": "today-2",
@@ -3033,6 +3040,7 @@
   },
   {
    "Key": "d2-txn-drone",
+   "CategoryID": "d1-cat-gifts",
    "AccountID": "acct-card",
    "OrderID": "d2-ord-drone",
    "TransactionDate": "today-47",
@@ -3043,6 +3051,7 @@
   },
   {
    "Key": "d2-txn-filters",
+   "CategoryID": "d1-cat-repairs",
    "AccountID": "acct-card",
    "OrderID": "d2-ord-filters",
    "TransactionDate": "today-8",
@@ -3052,6 +3061,7 @@
   },
   {
    "Key": "d2-txn-lamp",
+   "CategoryID": "d1-cat-housing",
    "AccountID": "acct-card",
    "OrderID": "d2-ord-lamp",
    "TransactionDate": "today-12",
@@ -3062,6 +3072,7 @@
   },
   {
    "Key": "d2-txn-blender",
+   "CategoryID": "d1-cat-housing",
    "AccountID": "acct-card",
    "OrderID": "d2-ord-blender",
    "TransactionDate": "today-4m",
@@ -3081,6 +3092,7 @@
   },
   {
    "Key": "d2-txn-pipe-1",
+   "CategoryID": "d1-cat-repairs",
    "AccountID": "acct-checking",
    "TransactionDate": "today-370",
    "Amount": 4310,
@@ -3090,6 +3102,7 @@
   },
   {
    "Key": "d2-txn-pipe-2",
+   "CategoryID": "d1-cat-repairs",
    "AccountID": "acct-checking",
    "TransactionDate": "today-298",
    "Amount": 900,
@@ -3099,6 +3112,7 @@
   },
   {
    "Key": "d2-txn-k9",
+   "CategoryID": "d1-cat-pets",
    "AccountID": "acct-checking",
    "TransactionDate": "today-194",
    "Amount": 748.8,
@@ -3108,6 +3122,7 @@
   },
   {
    "Key": "d2-txn-food",
+   "CategoryID": "d1-cat-gifts",
    "AccountID": "acct-card",
    "TransactionDate": "today-11m",
    "Amount": -300,
@@ -3117,6 +3132,7 @@
   },
   {
    "Key": "d2-txn-rescue",
+   "CategoryID": "d1-cat-pets",
    "AccountID": "acct-card",
    "TransactionDate": "today-3m",
    "Amount": -250,
@@ -3126,6 +3142,7 @@
   },
   {
    "Key": "d2-txn-neighbor",
+   "CategoryID": "d1-cat-gifts",
    "AccountID": "acct-card",
    "TransactionDate": "today-2m",
    "Amount": -57.5,

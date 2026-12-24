@@ -4517,7 +4517,8 @@
    "Amount": -130,
    "PayeeName": "U.S. Department of State",
    "PayeeOrganizationID": "e-org-state",
-   "Status": "Cleared"
+   "Status": "Reconciled",
+   "ReconciliationID": "d1-recon-2"
   }
  ],
  "RecordCosts": [

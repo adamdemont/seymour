@@ -37,7 +37,7 @@ export const oneOf = (n) => { const s = tableName(n); const w = s.split(' '); co
 export const label = (t, c) => fieldLabel(typeof t === 'string' ? app.store.t(t) : t, c);
 
 const MONEYISH = /(Amount|Cost|Costs|Price|Total|Balance|Fee|Fees|Value|Paid|Pay|Limit|Deposit|Rent|Premium|Deductible|Budget|Salary|Wage|Income|Tax|Owed|Payment|Refund|Tip|Spent|Earned|Estimate|Received|Worth|Proceeds|Interest|Principal|Monthly|Yearly)$/;
-const NOTMONEY = /(Percent|Percentage|Rate|Hours|Miles|Pounds|Gallons|Ounces|Score|Inches|Feet|Points|Quantity|Count|Days|Minutes|Number)$/;
+const NOTMONEY = /(^Points.*|Percent|Percentage|Rate|Hours|Miles|Pounds|Gallons|Ounces|Score|Inches|Feet|Points|Quantity|Count|Days|Minutes|Number)$/;
 export const isMoney = (t, c) => /^DECIMAL\(\d+,2\)$/.test(c.type) && !NOTMONEY.test(c.name) && (t.meta.money.some((m) => m.col === c.name) || MONEYISH.test(c.name));
 export const money = (n, cents = null) => { const v = Number(n); const c = cents ?? (Math.abs(v) < 1000 && !Number.isInteger(v)); return `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: c ? 2 : 0, maximumFractionDigits: c ? 2 : 0 })}`; };
 export const num = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 4 });
@@ -50,7 +50,7 @@ export function text(t, col, row) {
   if (c.type === 'BOOLEAN') return v ? 'Yes' : 'No';
   if (c.type === 'DATE') return nice(v, { short: true });
   if (c.type === 'DATETIME') return `${nice(v, { short: true })}, ${niceTime(v)}`;
-  if (isMoney(t, c)) return money(v); if (/Percent/.test(col)) return `${num(v)}%`;
+  if (isMoney(t, c)) return money(v, !Number.isInteger(Number(v))); if (/Seconds$/.test(col)) { const n = Math.round(Number(v)); const p = (x) => String(x).padStart(2, '0'); return n >= 3600 ? `${Math.floor(n / 3600)}:${p(Math.floor(n / 60) % 60)}:${p(n % 60)}` : `${Math.floor(n / 60)}:${p(n % 60)}`; } if (/Bytes$/.test(col)) return v > 1e9 ? `${num((v / 1e9).toFixed(1))} GB` : v > 1e6 ? `${num((v / 1e6).toFixed(1))} MB` : `${Math.ceil(v / 1e3)} KB`; if (/Percent/.test(col)) return `${num(v)}%`;
   if (/^(DECIMAL|REAL|INTEGER)/.test(c.type)) return /Year$/.test(col) ? String(v) : num(v);
   if (/EntityType$/.test(col)) return app.store.tables.has(v) ? tableName(v) : v;
   if (/EntityKey$/.test(col)) { const ty = row[col.replace(/Key$/, 'Type')]; return ty ? app.store.titleByKey(ty, v) ?? '' : v; }
@@ -122,9 +122,16 @@ export function Bars({ items, money: m = false, onPick, unit = '' }) {
   return html`<div class="bars">${items.map((i) => { const B = onPick ? 'button' : 'div'; return html`<${B} class="bar" onClick=${onPick && (() => onPick(i))} style=${i.color ? { '--c': i.color } : {}}><span class="bl">${i.label}</span><span class="bt"><i class=${i.value < 0 ? 'neg' : ''} style=${{ width: `${(Math.abs(i.value) / max) * 100}%` }} /></span><span class="bv">${m ? money(i.value) : `${num(i.value)}${unit}`}</span><//>`; })}</div>`;
 }
 export function Line({ items, money: m = false }) {
-  const w = 640; const h = 200; const vals = items.map((i) => i.value); const lo = Math.min(0, ...vals); const hi = Math.max(...vals, lo + 1); const x = (i) => 8 + (i / Math.max(1, items.length - 1)) * (w - 16); const y = (v) => h - 26 - ((v - lo) / (hi - lo)) * (h - 50); const f = (v) => (m ? money(v) : num(v)); const [at, set] = useState(items.length - 1); const cur = items[Math.min(at, items.length - 1)]; const every = Math.ceil(items.length / 8);
+  const w = 640; const h = 200; const vals = items.map((i) => i.value); const low = Math.min(...vals); const top = Math.max(...vals); const lo = low > 0 && low > top * 0.5 ? low - Math.max((top - low) * 0.4, top * 0.02) : Math.min(0, low); const hi = Math.max(...vals, lo + 1); const x = (i) => 8 + (i / Math.max(1, items.length - 1)) * (w - 16); const y = (v) => h - 26 - ((v - lo) / (hi - lo)) * (h - 50); const f = (v) => (m ? money(v) : num(v)); const [at, set] = useState(items.length - 1); const cur = items[Math.min(at, items.length - 1)]; const every = Math.ceil(items.length / 8);
   if (!items.length) return null;
   return html`<figure class="line"><figcaption><b>${f(cur.value)}</b> ${cur.label}</figcaption><svg viewBox=${`0 0 ${w} ${h}`} role="img" aria-label=${items.map((i) => `${i.label} ${f(i.value)}`).join(', ')} onPointerMove=${(e) => { const r = e.currentTarget.getBoundingClientRect(); set(Math.max(0, Math.min(items.length - 1, Math.round(((e.clientX - r.left) / r.width) * (items.length - 1))))); }}><line x1="8" x2=${w - 8} y1=${y(lo)} y2=${y(lo)} class="axis" /><polyline points=${items.map((i, k) => `${x(k)},${y(i.value)}`).join(' ')} />${items.map((i, k) => html`<circle cx=${x(k)} cy=${y(i.value)} r=${k === at ? 6 : 3} />${k % every === 0 && html`<text x=${x(k)} y=${h - 6} text-anchor=${k === 0 ? 'start' : k === items.length - 1 ? 'end' : 'middle'}>${i.label}</text>`}`)}</svg></figure>`;
+}
+let qrMaker = null;
+/** A code a phone camera can read: a contact card, a guest Wi-Fi login. Made on the device. */
+export function QR({ text: q }) {
+  const [ok, set] = useState(!!qrMaker); useEffect(() => { if (!qrMaker) import('../vendor/qrcode.js').then((m) => { m.qrcode.stringToBytes = (x) => [...new TextEncoder().encode(x)]; qrMaker = m.qrcode; set(true); }); }, []); if (!ok) return null;
+  const c = qrMaker(0, 'M'); c.addData(q); c.make(); const n = c.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (c.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`;
+  return html`<svg class="qr" role="img" aria-label="A code to scan with a phone camera" viewBox=${`0 0 ${n + 8} ${n + 8}`} shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff" /><path d=${d} fill="#000" /></svg>`;
 }
 export const isOn = (code) => app.store.one('ModuleSettings', { ModuleCode: code })?.IsOn !== 0;
 export const setting = (k, d = null) => app.store.one('Settings', { SettingKey: k })?.SettingValue ?? d;

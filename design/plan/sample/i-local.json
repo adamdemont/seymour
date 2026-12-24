@@ -43,7 +43,7 @@
     {"Key": "i-est-garfield", "Name": "James A. Garfield National Historic Site", "EstablishmentType": "Museum", "PlaceKey": "county:US-39085", "ParkCode": "jaga", "IndoorOutdoor": "Both", "TypicalMinutes": 90, "WebsiteURL": "https://www.nps.gov/jaga", "AlertsURL": "https://www.nps.gov/jaga/planyourvisit/conditions.htm", "HoursCheckedDate": "today-40"},
     {"Key": "i-est-pho", "Name": "Pho Fighters", "EstablishmentType": "Restaurant", "Phone": "440-555-0129", "PriceLevel": "$", "TypicalCostPerPerson": 16, "OrderURL": "https://phofighters.example.com/order"},
     {"Key": "i-est-taco", "Name": "Taco Belle Reve", "EstablishmentType": "Restaurant", "Phone": "440-555-0130", "PriceLevel": "$", "IsClosedForGood": true},
-    {"Key": "i-est-arcade", "Name": "Flynn's Arcade", "EstablishmentType": "Venue", "Phone": "440-555-0127", "IndoorOutdoor": "Indoor", "TypicalCostPerPerson": 14, "TypicalMinutes": 120},
+    {"Key": "i-est-arcade", "Name": "Flynn's Arcade", "EstablishmentType": "Venue", "SpecialtyType": "Arcade", "Phone": "440-555-0127", "IndoorOutdoor": "Indoor", "TypicalCostPerPerson": 14, "TypicalMinutes": 120},
     {"Key": "i-est-histsoc", "Name": "Willoughby Past and Future Society reading room", "EstablishmentType": "Museum", "OrganizationID": "i-org-histsoc", "Phone": "440-555-0133", "HoursText": "Thursdays 1 to 4", "AdmissionCost": "Free"},
     {"Key": "i-est-tools", "Name": "Tyrell Tool Library", "EstablishmentType": "Library", "OrganizationID": "i-org-chippewa", "Phone": "440-555-0144", "HoursText": "Sat 9 to 1"},
     {"Key": "i-est-kennel", "Name": "Cujo's Country Kennel", "EstablishmentType": "Vet clinic", "Phone": "440-555-0136", "ReservationURL": "https://kennel.example.com"},
@@ -277,7 +277,7 @@
     {"Key": "i-phr-hello", "LanguageCode": "fr", "English": "Hello", "Translation": "Bonjour", "Pronunciation": "bohn-ZHOOR", "Situation": "Greetings", "TripID": "i-trip-montreal", "SortOrder": 1},
     {"Key": "i-phr-thanks", "LanguageCode": "fr", "English": "Thank you very much", "Translation": "Merci beaucoup", "Pronunciation": "mair-SEE boh-KOO", "Situation": "Greetings", "TripID": "i-trip-montreal", "SortOrder": 2},
     {"Key": "i-phr-bill", "LanguageCode": "fr", "English": "The check, please", "Translation": "L'addition, s'il vous plaît", "Pronunciation": "lah-dee-SYOHN seel voo PLEH", "Situation": "Food", "TripID": "i-trip-montreal", "SortOrder": 3},
-    {"Key": "i-phr-nuts", "LanguageCode": "fr", "English": "I'm allergic to walnuts", "Translation": "Je suis allergique aux noix", "Pronunciation": "zhuh swee ah-lair-ZHEEK oh nwah", "Situation": "Allergy", "TripID": "i-trip-montreal", "PersonID": "p-newt", "IsOnEmergencyCard": true, "CheckedByText": "Elliott's French teacher"},
+    {"Key": "i-phr-nuts", "LanguageCode": "fr", "English": "I'm allergic to peanuts", "Translation": "Je suis allergique aux arachides", "Pronunciation": "zhuh swee ah-lair-ZHEEK oh zah-rah-SHEED", "Situation": "Allergy", "TripID": "i-trip-montreal", "PersonID": "p-newt", "IsOnEmergencyCard": true, "CheckedByText": "Elliott's French teacher"},
     {"Key": "i-phr-help", "LanguageCode": "fr", "English": "Help!", "Translation": "Au secours !", "Pronunciation": "oh suh-KOOR", "Situation": "Emergency", "TripID": "i-trip-montreal", "IsOnEmergencyCard": true}
   ],
   "HelpLines": [

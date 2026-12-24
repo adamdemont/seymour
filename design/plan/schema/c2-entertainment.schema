@@ -705,9 +705,10 @@ use PodcastEpisodeDetails | One episode of a show you follow. Its feed's post br
 @home C06
 @also K01 C07 B02
 @part Works
-@title WorkID, EpisodeNumber
-@basic WorkID EpisodeNumber SeasonNumber PublishedAt DurationSeconds EpisodeType
-@list PublishedAt DurationSeconds EpisodeType IsExplicit
+@title WorkID
+@basic WorkID SeriesWorkID EpisodeNumber SeasonNumber PublishedAt DurationSeconds EpisodeType
+@list SeriesWorkID PublishedAt EpisodeNumber EpisodeType IsExplicit
+@label SeriesWorkID | Podcast
 @group From the show's feed: IsExplicit AudioURL FileSizeBytes TranscriptURL ChaptersURL EpisodeGUID
 @group Heard it before: DuplicateOfWorkID DuplicateReason IsNotRepeat StoryKey StorySetBy
 @label WorkID | Episode
@@ -726,6 +727,7 @@ use PodcastEpisodeDetails | One episode of a show you follow. Its feed's post br
 @label StoryKey | Story group
 @label StorySetBy | Grouped by
 @date PublishedAt | Happened
++SeriesWorkID -> Works | The show it belongs to, kept here so lists can group and filter by show.
 +PublishedAt DATETIME
 +FileSizeBytes INTEGER | Kept by Seymour, shown as MB or GB.
 +TranscriptURL TEXT
@@ -2122,6 +2124,7 @@ extend TVSeriesDetails
 +AirDay TEXT [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Weekdays, All at once, Varies]
 +AirTime TEXT | The network's local time, HH:MM.
 +TimeZone TEXT | IANA, for that time.
++EpisodesOut INTEGER | How many regular episodes have aired so far, so time left can be counted before every episode is loaded.
 @date ReturnDate | Starts | 7 | Show returns
 @date SeasonEndsDate | Ends | 0 | Season is complete
 
@@ -2132,6 +2135,7 @@ extend TVEpisodeDetails
 
 table ServicePauses | A streaming service you are pausing, leaving or starting, why, and when to come back. One row each time, so taking turns shows what it saved.
 @done Status = Done, Back again, Gone for good for ActOnDate
+@done Status = Done, Back again, Gone for good for LastDayDate
 @done Status = Back again, Gone for good
 @done Decision = Keep
 @home C10
@@ -2529,6 +2533,8 @@ use TheaterProductions | One staging of a play or musical: a Broadway run, a tou
 @label ProjectID | Project
 @label CheckedDate | Last checked
 @label PerformanceDaysText | Days it plays
+@done Status = Previews, Running, Closing soon for PreviewDate
+@done Status = Running, Closing soon for OpeningDate
 @date PreviewDate | Starts | 7 | Previews begin
 @date OpeningDate | Starts | 14 | Opens
 @date ClosingDate | Ends | 21 | Last chance to see it
@@ -2562,6 +2568,7 @@ use TheaterProductions | One staging of a play or musical: a Broadway run, a tou
 table ProductionStops | Each city on a tour, with dates and when tickets go on sale.
 @done Status = Played, Canceled
 @done Status = Moved for FirstDate, LastDate, OnSaleAt
+@done Status = On sale, Playing for OnSaleAt
 @home C11
 @also I01 I02
 @part TheaterProductions

@@ -49,6 +49,8 @@
   },
   {
    "Key": "org-gringotts",
+   "FraudPhone": "440-555-0156",
+   "FraudPhoneCheckedDate": "today-24",
    "Name": "Gringotts Card Services",
    "OrganizationType": "Company",
    "Phone": "440-555-0153",
@@ -679,7 +681,7 @@
    "Phone": "440-555-0188"
   },
   {
-   "Key": "est-bronze",
+   "Key": "est-bronze", "Latitude": 41.641, "Longitude": -81.407,
    "Name": "The Bronze",
    "EstablishmentType": "Venue",
    "Phone": "440-555-0189"
@@ -745,7 +747,8 @@
    "RoleKind": "Job",
    "StartDate": "2021-03-01",
    "WorkArrangement": "On-site",
-   "HoursPerWeek": 37.5
+   "HoursPerWeek": 37.5,
+   "SupervisorPersonID": "a3-p-crane"
   },
   {
    "Key": "job-weyland",
@@ -882,6 +885,10 @@
    "OrganizationID": "org-bedford",
    "Name": "Rainy day savings",
    "AccountType": "Savings",
+   "MonthlyFee": 5,
+   "MinimumBalance": 300,
+   "FeeWaiverText": "No monthly fee with $300 or more in the account.",
+   "OpenedDate": "2011-06",
    "LastFour": "1964",
    "OpeningBalance": 8600,
    "OpeningDate": "today-13m",
@@ -892,6 +899,7 @@
   {
    "Key": "acct-card",
    "OrganizationID": "org-gringotts",
+   "OpenedDate": "2018-02-01",
    "Name": "Gringotts Rewards card",
    "AccountType": "Credit card",
    "LastFour": "0934",

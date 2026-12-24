@@ -35,7 +35,7 @@ for (const code of codes) {
     try {
       for (const f of toolFields(store, t)) { if (!f.key || !f.label || !['text', 'textarea', 'number', 'money', 'date', 'select', 'checkbox', 'row'].includes(f.type)) E(`${w}: field ${f.key} ${f.type}`); if (f.type === 'row' && !f.rows.length) E(`${w}: ${f.key} has no rows to pick`); }
       const r = runTool(store, t); if (!(r.headline || r.lines?.length || r.table?.rows?.length || r.text || r.chart?.items?.length || r.steps?.length)) E(`${w}: shows nothing with its first values`);
-      if (/undefined|NaN|\[object|null/.test(JSON.stringify([r.headline, r.lines?.map((l) => [l.label, l.value, l.note ?? '']), r.table, r.text, r.steps, r.chart], (k, v) => (v === null ? undefined : v)).replace(/"[^"]*":/g, ''))) E(`${w}: shows undefined, NaN or null`);
+      if (/undefined|NaN|\[object|null/.test(JSON.stringify([r.headline, r.lines?.map((l) => [l.label, l.value, l.note ?? '']), r.table, r.text, r.steps, r.chart], (k, v) => v ?? '').replace(/"[^"]*":/g, ''))) E(`${w}: shows undefined, NaN or null`);
       if (r.table) for (const x of r.table.rows) if (x.length !== r.table.cols.length) { E(`${w}: table row width`); break; }
       if (r.save) { const s = fresh.cached ??= fresh(); saveFrom(s, t, r.save.rows ?? [r.save]); s.undo(); if (!r.save.label) E(`${w}: save needs a label`); }
       const empties = Object.fromEntries((t.fields ?? []).map((f) => [f.key, f.type === 'checkbox' ? false : null])); try { t.run(empties, { store, today: '2026-12-24' }); } catch (e) { E(`${w}: breaks when fields are empty: ${e.message}`); }

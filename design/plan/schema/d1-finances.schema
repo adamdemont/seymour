@@ -947,6 +947,22 @@ CarriedIn DECIMAL(12,2)! =0 | Left over, or overspent, from the period before.
 IsClosed BOOLEAN! =false | The period is over, so its numbers no longer move.
 Notes TEXT | Why this month was different.
 unique BudgetLineID, PeriodStartDate
+table CategoryTotals | What a category cost in a month or year before your imports begin, typed in or brought from an old app, so this year has something to stand beside.
+@home D02
+@title CategoryID, PeriodDate
+@blur Amount
+@basic CategoryID PeriodDate Amount Source
+@list Amount PeriodDate Source
+@label PeriodDate | Month or year
+@label MonthsMissing | Months missing
+@money Amount | Price
+CategoryID -> Categories!
+PeriodDate DATE! | A year on its own, or any day in the month it covers.
+Amount DECIMAL(14,2)! | The whole month or year, as a plus number.
+Source TEXT! =Typed in [Typed in, Old app, Worked out]
+MonthsMissing INTEGER | Months of that year with no records. A year with gaps is left out of comparisons.
+Notes TEXT
+unique CategoryID, PeriodDate
 table BudgetMoves | Money given to a line or moved between lines, so you can see where it went.
 @home D02
 @title Reason, MovedDate

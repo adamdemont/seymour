@@ -325,7 +325,7 @@ use PersonWorks | Your shelf entry for any work: want to, in progress, finished 
 ~Rating DECIMAL(3,1) | 1 to 10, shown as stars: 7 is three and a half, 8.5 is four and a quarter.
 -StartedDate, FinishedDate, TimesCompleted, OwnedFormat, Platform, Store, HasBackup, Format, Access, RenewalDate, SeenIn
 ~ProgressWorkID -> Works | The part you are on: an episode, a book in the series, an issue.
-~ProgressValue DECIMAL(8,2) | How far, in the unit below.
+~ProgressValue DECIMAL(8,1) | How far, in the unit below.
 +ProgressUnit TEXT [Page, Percent, Minutes, Chapter, Episode, Track, Volume, Issue]
 +ProgressAt DATETIME | When you last moved on.
 ~IsFavorite BOOLEAN! =false | Loved it.
@@ -462,8 +462,8 @@ table WorkSittings | One sitting with a book, audiobook, show or album: how long
 WorkRunID -> WorkRuns! | The time through it that this belongs to.
 SatAt DATETIME! =now
 Minutes INTEGER
-FromValue DECIMAL(8,2) | Empty = where you stopped last time.
-ToValue DECIMAL(8,2) | Where you stopped.
+FromValue DECIMAL(8,1) | Empty = where you stopped last time.
+ToValue DECIMAL(8,1) | Where you stopped.
 Unit TEXT =Page [Page, Percent, Minutes, Chapter, Episode, Track, Volume, Issue]
 RecapText TEXT | Three lines for next time. Shown when you open it again.
 Feeling TEXT [Loved it, Liked it, So-so, Bored, Upset by it]
@@ -516,7 +516,7 @@ StoryDateText TEXT | When it happens in the story.
 SortOrder DECIMAL(9,2)
 AtSeconds INTEGER | The moment in a film or episode.
 RevealWorkID -> Works | The book or episode that gives it away.
-RevealAtValue DECIMAL(8,2) | Hidden from anyone who hasn't reached this point.
+RevealAtValue DECIMAL(8,1) | Hidden from anyone who hasn't reached this point.
 RevealUnit TEXT [Page, Percent, Minutes, Chapter, Episode] | When a reader counts another way and it can't be converted, the note stays hidden and Seymour asks where they are.
 AttachmentID -> Attachments | A still, map or family tree.
 CourseID -> Courses | When it is for a class.
@@ -1060,7 +1060,7 @@ WorkID -> Works | What it is about.
 HostPersonID -> People
 PlaceText TEXT | When it isn't on the calendar event yet.
 DueThroughText TEXT | e.g. Read to the end of Part 2.
-DueThroughValue DECIMAL(8,2) | The page or chapter, so your pace can be worked out.
+DueThroughValue DECIMAL(8,1) | The page or chapter, so your pace can be worked out.
 DueThroughUnit TEXT [Page, Percent, Chapter]
 SnackPersonID -> People
 AgendaText TEXT

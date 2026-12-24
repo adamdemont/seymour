@@ -1949,7 +1949,7 @@ use Submissions | What one person did with one assignment: turned in or not, the
 +RedoPlan TEXT [Not decided, Will redo, Redone, Not redoing]
 ~SubmittedAt DATETIME | When you turned it in.
 ~Content TEXT | What you wrote, if it was typed here.
-~PointsEarned DECIMAL(8,2) | The score you got, out of the points possible.
+~PointsEarned DECIMAL(8,3) | The score you got, out of the points possible.
 ~Feedback TEXT | What the teacher wrote.
 ~GradedByPersonID -> People | Who graded it.
 ~GradedAt DATETIME | When the grade came back.
