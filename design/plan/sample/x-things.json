@@ -579,7 +579,7 @@
    "FieldValues": "{\"HoldReason\": \"Open claim\"}",
    "ActsOn": "Each matching record",
    "MatchTable": "Attachments",
-   "MatchFilters": "{\"EntityType\": \"InsuranceClaims\", \"EntityKey\": \"{ID}\"}"
+   "MatchFilters": "{\"EntityType\": \"InsuranceClaims\", \"EntityKey\": \"{Key}\"}"
   },
   {
    "Key": "tp-ra-will-1",
@@ -590,7 +590,7 @@
    "FieldValues": "{\"CopyStatus\": \"Old version to swap\"}",
    "ActsOn": "Each matching record",
    "MatchTable": "FileCopies",
-   "MatchFilters": "{\"EntityType\": \"EstateDocuments\", \"EntityKey\": \"{ReplacesDocumentID}\"}"
+   "MatchFilters": "{\"EntityType\": \"EstateDocuments\", \"EntityKey\": \"{ReplacesDocumentID.Key}\"}"
   },
   {
    "Key": "tp-ra-jobend-1",

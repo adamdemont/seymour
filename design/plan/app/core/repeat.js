@@ -24,7 +24,7 @@ export const nextRepeat = (rule, start, after) => repeatDays(rule, start, addTo(
 export function eventsBetween(store, from, to) {
   const out = []; const moved = new Set(store.all('CalendarEvents').filter((e) => e.SeriesKey && !e.RecurrenceRule).map((e) => `${e.SeriesKey}|${dayOf('CalendarEvents', e, 'StartAt')}`));
   for (const e of store.all('CalendarEvents')) {
-    if (e.Status === 'Canceled' || e.CanceledAt || e.DidHappen === 'Moved') continue; const a = dayOf('CalendarEvents', e, 'StartAt'); if (!a || a > to) continue;
+    if (store.secret('CalendarEvents', e) || e.Status === 'Canceled' || e.CanceledAt || e.DidHappen === 'Moved') continue; const a = dayOf('CalendarEvents', e, 'StartAt'); if (!a || a > to) continue;
     const b = e.EndAt ? dayOf('CalendarEvents', e, 'EndAt') : a; const len = Math.min(60, Math.max(0, daysBetween(a, b))); const whole = isDayOnly('CalendarEvents', 'StartAt', e); const add = (day) => { const until = len ? addTo(day, len, 'day') : day; if (until < from || day > to) return; const x = new Date(e.StartAt); out.push({ e, day, until, whole, at: whole ? null : day === a ? e.StartAt : fromDay(day, 0) + (x.getHours() * 60 + x.getMinutes()) * 6e4 }); };
     if (!e.RecurrenceRule) { add(a); continue; }
     for (const d of repeatDays(e.RecurrenceRule, a, addTo(from, -len - 7, 'day'), e.RepeatUntilDate && e.RepeatUntilDate < to ? e.RepeatUntilDate : to)) {

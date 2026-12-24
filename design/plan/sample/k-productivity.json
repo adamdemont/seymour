@@ -2,6 +2,13 @@
 "_about": "Productivity: the Castle family week by week. Everyone and everything here is made up.",
 "People": [
 {
+ "Key": "k-p-marshaw",
+ "FirstName": "Marsha",
+ "LastName": "W.",
+ "PersonKind": "Private",
+ "Description": "Came in twice from an old phone"
+},
+{
 "Key": "k-p-vera",
 "FirstName": "Vera",
 "LastName": "Kovacs",
@@ -157,6 +164,13 @@
 ],
 "PersonPhones": [
 {
+ "Key": "k-ph-marshaw",
+ "PersonID": "k-p-marshaw",
+ "Phone": "(440) 555-0122",
+ "PhoneType": "Mobile",
+ "IsPrimary": true
+},
+{
 "Key": "k-ph-nora",
 "PersonID": "k-p-nora",
 "Phone": "440-555-0121",
@@ -182,6 +196,12 @@
 }
 ],
 "Contacts": [
+{
+ "Key": "k-c-marshaw",
+ "PersonID": "k-p-marshaw",
+ "Relationship": "Acquaintance",
+ "MetPlaceName": "The department store, ninth floor"
+},
 {
 "Key": "k-c-marsha",
 "PersonID": "k-p-marsha",
@@ -1393,6 +1413,134 @@
 ],
 "PostBodies": [
 {
+"Key": "k-pb-bridge3",
+"PostID": "k-post-bridge3",
+"LanguageCode": "en",
+"FullText": "Eleven shop owners on Depot Street asked the city on Tuesday to finish the bridge in six weeks, not ten.\n\n\"People will drive around us, and then they will learn to,\" said Ash Williams, who runs the hardware counter at the corner. He called the plan \"the acme of bad planning\" and then asked that it not be printed.\n\nThe city notice says the deck has to come off in one piece, which is why the whole street must close. An engineer told the crowd that night work could save about two weeks and would cost more.\n\nDrivers will be sent along Euclid Avenue. The Busy Bee Cafe plans to stay open and to put a sign on the detour.\n\nA public hearing is set at City Hall. Anyone may speak for three minutes. Written comments count too, and can be left at the front desk.",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-paywall",
+"PostID": "k-post-paywall",
+"LanguageCode": "en",
+"FullText": "The Rialto on Erie Street has been dark since 2009. The marquee still says TWO SHOWS NIGHTLY. Neighbors say the bulbs come on some evenings, though the power company shows no account.\n\nCounty records list the owner as a company with one name, one address and no telephone. The address is the cinema.\n\nThree people have asked to buy it. Each got the same letter back, typed, which says the owner is waiting for the end of the picture.\n\nTaxes are paid every January, in full, by a cashier's check. The clerk who takes it says she has never seen who brings it in. \"It is on the counter when I open,\" she said.\n\nThe city can't take a building whose taxes are paid and whose roof doesn't leak. An inspector went through it in June. The roof is sound. The seats are clean. The projector, she wrote, was warm.\n\nA group of neighbors would like to run it for one weekend a month. They meet at the library on the first Monday.",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-diner",
+"PostID": "k-post-diner",
+"LanguageCode": "en",
+"FullText": "The Busy Bee Cafe opened with four stools and a borrowed griddle. This week it turns sixty, and coffee is sixty cents until Sunday.\n\nThe napkin holder in the corner booth is the same one from the first day. It is the kind that tells fortunes for a penny. The staff ask people to stop after one question.\n\n\"Everybody who sits there asks when they will leave town,\" said the owner. \"Then they order pie and stay.\"\n\nThe kitchen will serve the first menu all week: eggs, hash, tomato soup and a grilled cheese. Seniors get the booth nearest the door.",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-mannequin",
+"PostID": "k-post-mannequin",
+"LanguageCode": "en",
+"FullText": "Shoppers have noticed that the mannequins in the department store windows are never in the same place two days running.\n\nThe window dresser says she sets them on Monday and leaves them alone. The night guard says he hears the elevator stop at the ninth floor. The store has eight.\n\nManagement calls it a fun mystery for the season. The one in the green coat was seen on Thursday on the third floor, near gloves, looking at the price tags.",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-snow2",
+"PostID": "k-post-snow2",
+"LanguageCode": "en",
+"FullText": "7:40 AM. Schools in Willoughby and Mentor are closed. So is the library until noon.\n\n7:15 AM. Euclid Avenue is open, one lane each way. Depot Street has a car across it. Nobody is hurt.\n\n6:50 AM. The parking ban holds until 7 tomorrow morning. Cars on the street may be towed.\n\n6:10 AM. Eleven inches at the depot clock, and still coming down. Check on a neighbor before you dig out the car.",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-mail1",
+"PostID": "k-post-mail1",
+"LanguageCode": "en",
+"FullText": "Good morning, Willoughby.\n\nTHE BRIDGE. Ten weeks, starting next month. Shop owners want six. The hearing is at City Hall, and you can speak for three minutes.\n\nTHE BAGELS. The bakery on Erie Street is out of everything seeds by eight. Go early or make peace with plain.\n\nTHE OWL. The one that lives on the depot clock has not been seen since the storm. If it is on your porch, the Gazette would like a word.\n\nTHE WEATHER. Clear by night. Gloves.",
+"FullTextFetchedAt": "now-1h",
+"Content": "Bridges, bagels and a missing owl."
+},
+{
+"Key": "k-pb-hearing",
+"PostID": "k-post-bridge2",
+"LanguageCode": "en",
+"FullText": "CITY OF WILLOUGHBY. NOTICE OF PUBLIC HEARING.\n\nSubject: closing of the Depot Street bridge for repairs.\nWhere: City Hall, council chamber. The side door has a ramp.\nWhen: 7 PM.\n\nThe City will replace the bridge deck. The street will close for about ten weeks. Traffic will use Euclid Avenue.\n\nAny person may speak for three minutes. Written comments are accepted until noon on the day of the hearing. For an interpreter, call the City Clerk two days before.",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-attic",
+"PostID": "k-post-attic",
+"LanguageCode": "en",
+"FullText": "An attic hatch with no cover can lose as much heat as a small open window.\n\nYou need a sheet of rigid foam board, a roll of foam weatherstrip, construction glue made for foam, and two hook-and-eye latches.\n\n1. Cut the foam board to the size of the hatch and glue it to the back. Two layers beat one.\n2. Run the weatherstrip around the frame where the hatch sits.\n3. Add the latches so the hatch pulls tight against the strip.\n4. On a cold day, hold a tissue near the edge. If it moves, press the strip again.\n\nWear a mask and long sleeves near old insulation. If yours looks like loose gray pebbles, leave it alone and have it tested first.",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-weyland",
+"PostID": "k-post-weyland",
+"LanguageCode": "en",
+"FullText": "The loading dock team moved 212 crates in one shift in January, a record for the north building.\n\n\"We changed the order, not the people,\" said the floor lead. Heavy loads went first, while everyone was fresh, and the last hour was kept for the odd shapes.\n\nPictured, left to right: the whole second shift, and one cat that is not on the payroll.",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-thread1",
+"PostID": "k-post-thread1",
+"LanguageCode": "en",
+"FullText": "Our dryer thumps in time, like a heart under the floor. It gets louder when the house is quiet. Heat is fine, clothes dry, nothing is loose that I can see. It is eleven years old. What do I check first?",
+"FullTextFetchedAt": "now-1h",
+"Content": "Our dryer thumps in time, like a heart under the floor. What do I check first?"
+},
+{
+"Key": "k-pb-thread2",
+"PostID": "k-post-thread2",
+"LanguageCode": "en",
+"FullText": "It was my grandmother's, and it is braver than I am. The cord is cracked and one side doesn't brown. New toasters are cheap, but this one opens with four screws. Has anyone rewired one and lived to be smug about it?",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-ep3",
+"PostID": "k-post-ep3",
+"LanguageCode": "en",
+"FullText": "A keeper on the coast logs two shadows on the lamp room wall. One of them clocks out at six. With H. Bemis, who reads the log aloud.\n\nIn this one: 2:10 the log, 14:30 the second shadow, 31:05 a letter from a listener in Mentor.",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-toot3",
+"PostID": "k-post-toot3",
+"LanguageCode": "en",
+"FullText": "What is the strangest thing you have seen up there? A) A satellite that blinked back. B) The moon, twice. C) My own porch light. 214 replies so far, some of them spooky.",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-stream",
+"PostID": "k-post-stream",
+"LanguageCode": "en",
+"FullText": "Tonight at nine we point the big telescope at Jupiter and take questions. If it clouds over we will read your letters. Captions are on.",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-cicadas",
+"PostID": "k-post-cicadas",
+"LanguageCode": "en",
+"FullText": "Six books and two long articles about insects that wait seventeen years to be loud. Start with the short one.",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-nebula42",
+"PostID": "k-post-nebula42",
+"LanguageCode": "en",
+"FullText": "New in 4.2:\n- Night colors that follow your lamp.\n- The library opens about twice as fast on old tablets.\n- Page numbers from the paper edition, when the publisher gives them.\nFixed: the clock that ran backward in the reading timer.",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-job",
+"PostID": "k-post-job",
+"LanguageCode": "en",
+"FullText": "Serling Public Library is looking for a part-time archivist for the local history room. Twenty hours a week. You will sort, scan and describe forty years of donated boxes, and help visitors find their street. A degree in library science or two years in an archive. The room is quiet. The boxes are not always.",
+"FullTextFetchedAt": "now-1h"
+},
+{
+"Key": "k-pb-jupiter",
+"PostID": "k-post-jupiter",
+"LanguageCode": "en",
+"Content": "Look south after dinner. The brightest dot that doesn't twinkle is Jupiter.",
+"TranscriptText": "Face south after dinner and wait two minutes for your eyes. The brightest dot that does not twinkle is Jupiter. Steady your elbows on a car roof and any binoculars will show its moons, like beads on a string. Come back tomorrow and the beads will have moved."
+},
+{
 "Key": "k-pb-bridge1",
 "PostID": "k-post-bridge1",
 "LanguageCode": "en",
@@ -2056,6 +2204,26 @@
 ],
 "RecordMarks": [
 {
+ "Key": "k-mk-k-je-dream",
+ "EntityType": "JournalEntries",
+ "EntityKey": "k-je-dream",
+ "BlurChoice": "Always",
+ "IsHiddenFromSearch": true,
+ "IsLocked": true
+},
+{
+ "Key": "k-mk-k-letter-self",
+ "EntityType": "LaterLetters",
+ "EntityKey": "k-letter-self",
+ "BlurChoice": "Always"
+},
+{
+ "Key": "k-mk-k-letter-newt",
+ "EntityType": "LaterLetters",
+ "EntityKey": "k-letter-newt",
+ "BlurChoice": "Always"
+},
+{
 "Key": "k-mark-p1",
 "EntityType": "Posts",
 "EntityKey": "k-post-ep3",
@@ -2377,6 +2545,7 @@
 "Key": "k-ce-sleep",
 "CalendarID": "cal-family",
 "Title": "Mila sleeps over",
+"ShowAs": "Free",
 "StartAt": "today+2 17:00",
 "EventKind": "Social",
 "Notes": "Mila is at her dad's this week. He drops off.",
@@ -3417,6 +3586,16 @@
 "AddressID": "addr-agatha",
 "WentWellText": "Everyone told one story"
 }
+],
+"ServiceQuotes": [
+{"Key": "k-sq-shelter", "JobText": "Picnic shelter 2, all day", "EventID": "k-ev-reunion", "VendorType": "Venue", "ProviderName": "Willoughby Parks and Recreation", "QuotedDate": "today-20", "TotalAmount": 85, "DepositAmount": 40, "QuoteType": "Fixed price", "IsWritten": true, "Status": "Chosen", "DecidedDate": "today-18", "IncludesText": "Eight tables, two grills, one outlet", "TermsText": "Full refund up to 30 days before"},
+{"Key": "k-sq-food", "JobText": "Cookout for 40", "EventID": "k-ev-reunion", "VendorType": "Catering", "ProviderName": "The Busy Bee Cafe", "QuotedDate": "today-9", "ValidUntilDate": "today+30", "TotalAmount": 380, "DepositAmount": 100, "QuoteType": "Estimate", "IsWritten": true, "Status": "Received", "IncludesText": "Chicken, corn, slaw, pie. They bring plates.", "MealsNeeded": 0},
+{"Key": "k-sq-food2", "JobText": "Cookout for 40", "EventID": "k-ev-reunion", "VendorType": "Catering", "ProviderName": "Smokehouse on Erie", "QuotedDate": "today-11", "TotalAmount": 520, "QuoteType": "Estimate", "Status": "Received", "IncludesText": "Meat and buns only"},
+{"Key": "k-sq-photo", "JobText": "One hour of family pictures", "EventID": "k-ev-reunion", "VendorType": "Photography", "ProviderName": "Dana Holland", "QuotedDate": "today-6", "TotalAmount": 90, "QuoteType": "Fixed price", "Status": "Asked", "MealsNeeded": 1}
+],
+"ServiceQuotePayments": [
+{"Key": "k-sqp-1", "ServiceQuoteID": "k-sq-shelter", "Milestone": "Deposit", "Amount": 40, "DueDate": "today-18", "PaidDate": "today-18", "PaidBy": "Card", "PaymentType": "Deposit", "IsRefundable": true, "SortOrder": 1},
+{"Key": "k-sqp-2", "ServiceQuoteID": "k-sq-shelter", "Milestone": "The rest", "Amount": 45, "DueDate": "today+5m", "PaymentType": "Final balance", "SortOrder": 2}
 ],
 "EventTables": [
 {
@@ -4636,7 +4815,7 @@
 ],
 "Habits": [
 {
-"Key": "k-hab-walk",
+"Key": "k-hab-walk", "ShowStreak": true,
 "Name": "Walk 25 minutes",
 "HabitType": "Build",
 "Frequency": "Times a week",
@@ -5692,6 +5871,12 @@
 ],
 "RecordPeople": [
 {
+ "Key": "k-rp-hammer",
+ "EntityType": "JournalEntries",
+ "EntityKey": "k-je-hammer",
+ "PersonID": "k-p-lew"
+},
+{
 "Key": "k-rp-1",
 "EntityType": "Tasks",
 "EntityKey": "k-t-insurance",
@@ -5973,6 +6158,26 @@
 }
 ],
 "JournalEntries": [
+{
+ "Key": "k-je-hammer",
+ "JournalID": "k-jr-daily",
+ "EntryDate": "today-2y",
+ "Status": "Final",
+ "Name": "Arch, one more time",
+ "Content": "Arch had a new name, a new coat and the same old story.",
+ "TimeZone": "America/New_York",
+ "WordCount": 12
+},
+{
+ "Key": "k-je-lamp",
+ "JournalID": "k-jr-daily",
+ "EntryDate": "today-3y",
+ "Status": "Final",
+ "Name": "The lamp",
+ "Content": "The hall lamp came on by itself again. Newt said thank you to it, so now we all do.",
+ "TimeZone": "America/New_York",
+ "WordCount": 18
+},
 {
 "Key": "k-je-yest",
 "EntryTime": "21:40",
@@ -6508,6 +6713,38 @@
 ],
 "Lists": [
 {
+ "Key": "k-list-kit",
+ "Name": "Emergency kit for home",
+ "Description": "Enough to manage on your own for several days",
+ "ListType": "Checklist",
+ "IsTemplate": true,
+ "LibraryKey": "emergency-kit",
+ "IsBuiltIn": true,
+ "GroupItemsBy": "Section",
+ "SourceName": "Ready.gov, Build a Kit",
+ "SourceURL": "https://www.ready.gov/kit"
+},
+{
+ "Key": "k-list-firstapt",
+ "Name": "First apartment",
+ "Description": "What you need the first week, and what can wait",
+ "ListType": "Checklist",
+ "IsTemplate": true,
+ "LibraryKey": "first-apartment",
+ "IsBuiltIn": true,
+ "GroupItemsBy": "Section"
+},
+{
+ "Key": "k-list-hike",
+ "Name": "Day hike",
+ "Description": "For a few hours on a marked trail",
+ "ListType": "Packing",
+ "IsTemplate": true,
+ "LibraryKey": "day-hike",
+ "IsBuiltIn": true,
+ "GroupItemsBy": "Section"
+},
+{
 "Key": "k-list-groc",
 "Name": "Soylent Market",
 "ListType": "Groceries",
@@ -6598,6 +6835,264 @@
 }
 ],
 "ListItems": [
+{
+ "Key": "k-list-kit-1",
+ "ListID": "k-list-kit",
+ "Text": "Water, one gallon a person a day for several days",
+ "SectionName": "Food and water",
+ "SortOrder": 1,
+ "Purpose": "Buy"
+},
+{
+ "Key": "k-list-kit-2",
+ "ListID": "k-list-kit",
+ "Text": "Food that keeps, for several days",
+ "SectionName": "Food and water",
+ "SortOrder": 2,
+ "Purpose": "Buy"
+},
+{
+ "Key": "k-list-kit-3",
+ "ListID": "k-list-kit",
+ "Text": "Manual can opener",
+ "SectionName": "Food and water",
+ "SortOrder": 3,
+ "Purpose": "Buy"
+},
+{
+ "Key": "k-list-kit-4",
+ "ListID": "k-list-kit",
+ "Text": "Flashlight",
+ "SectionName": "Light and news",
+ "SortOrder": 4,
+ "Purpose": "Buy"
+},
+{
+ "Key": "k-list-kit-5",
+ "ListID": "k-list-kit",
+ "Text": "Battery or hand-crank radio",
+ "SectionName": "Light and news",
+ "SortOrder": 5,
+ "Purpose": "Buy"
+},
+{
+ "Key": "k-list-kit-6",
+ "ListID": "k-list-kit",
+ "Text": "Extra batteries",
+ "SectionName": "Light and news",
+ "SortOrder": 6,
+ "Purpose": "Buy"
+},
+{
+ "Key": "k-list-kit-7",
+ "ListID": "k-list-kit",
+ "Text": "Phone chargers and a backup battery",
+ "SectionName": "Light and news",
+ "SortOrder": 7,
+ "Purpose": "Buy"
+},
+{
+ "Key": "k-list-kit-8",
+ "ListID": "k-list-kit",
+ "Text": "First aid kit",
+ "SectionName": "Safety",
+ "SortOrder": 8,
+ "Purpose": "Buy"
+},
+{
+ "Key": "k-list-kit-9",
+ "ListID": "k-list-kit",
+ "Text": "Whistle to signal for help",
+ "SectionName": "Safety",
+ "SortOrder": 9,
+ "Purpose": "Buy"
+},
+{
+ "Key": "k-list-kit-10",
+ "ListID": "k-list-kit",
+ "Text": "Wrench or pliers to turn off utilities",
+ "SectionName": "Safety",
+ "SortOrder": 10,
+ "Purpose": "Buy"
+},
+{
+ "Key": "k-list-kit-11",
+ "ListID": "k-list-kit",
+ "Text": "Local maps on paper",
+ "SectionName": "Safety",
+ "SortOrder": 11,
+ "Purpose": "Buy"
+},
+{
+ "Key": "k-list-kit-12",
+ "ListID": "k-list-kit",
+ "Text": "Prescription medicines",
+ "SectionName": "Your family",
+ "SortOrder": 12,
+ "Purpose": "Pack"
+},
+{
+ "Key": "k-list-kit-13",
+ "ListID": "k-list-kit",
+ "Text": "Copies of important papers in a waterproof bag",
+ "SectionName": "Your family",
+ "SortOrder": 13,
+ "Purpose": "Pack"
+},
+{
+ "Key": "k-list-kit-14",
+ "ListID": "k-list-kit",
+ "Text": "Pet food and extra water",
+ "SectionName": "Your family",
+ "SortOrder": 14,
+ "Purpose": "Pack",
+ "AppliesWhen": "{\"hasPets\": true}"
+},
+{
+ "Key": "k-list-firstapt-1",
+ "ListID": "k-list-firstapt",
+ "Text": "See the unit in person and run the taps",
+ "SectionName": "Before you sign",
+ "SortOrder": 1,
+ "Purpose": "Do"
+},
+{
+ "Key": "k-list-firstapt-2",
+ "ListID": "k-list-firstapt",
+ "Text": "Ask which utilities are included",
+ "SectionName": "Before you sign",
+ "SortOrder": 2,
+ "Purpose": "Ask"
+},
+{
+ "Key": "k-list-firstapt-3",
+ "ListID": "k-list-firstapt",
+ "Text": "Take dated photos of every room",
+ "SectionName": "Move-in day",
+ "SortOrder": 3,
+ "Purpose": "Do"
+},
+{
+ "Key": "k-list-firstapt-4",
+ "ListID": "k-list-firstapt",
+ "Text": "Find the breaker box and the water shutoff",
+ "SectionName": "Move-in day",
+ "SortOrder": 4,
+ "Purpose": "Do"
+},
+{
+ "Key": "k-list-firstapt-5",
+ "ListID": "k-list-firstapt",
+ "Text": "Sheets, towels and toilet paper",
+ "SectionName": "First night",
+ "SortOrder": 5,
+ "Purpose": "Pack"
+},
+{
+ "Key": "k-list-firstapt-6",
+ "ListID": "k-list-firstapt",
+ "Text": "A lamp, a pan and one good knife",
+ "SectionName": "First night",
+ "SortOrder": 6,
+ "Purpose": "Pack"
+},
+{
+ "Key": "k-list-firstapt-7",
+ "ListID": "k-list-firstapt",
+ "Text": "Test the smoke alarm",
+ "SectionName": "First week",
+ "SortOrder": 7,
+ "Purpose": "Do"
+},
+{
+ "Key": "k-list-firstapt-8",
+ "ListID": "k-list-firstapt",
+ "Text": "Change your address",
+ "SectionName": "First week",
+ "SortOrder": 8,
+ "Purpose": "Do"
+},
+{
+ "Key": "k-list-firstapt-9",
+ "ListID": "k-list-firstapt",
+ "Text": "Anything that only matches something else",
+ "SectionName": "Can wait",
+ "SortOrder": 9,
+ "Purpose": "Buy"
+},
+{
+ "Key": "k-list-hike-1",
+ "ListID": "k-list-hike",
+ "Text": "Tell someone where and when you will be back",
+ "SectionName": "Before you go",
+ "SortOrder": 1,
+ "Purpose": "Tell"
+},
+{
+ "Key": "k-list-hike-2",
+ "ListID": "k-list-hike",
+ "Text": "Check the weather and trail alerts",
+ "SectionName": "Before you go",
+ "SortOrder": 2,
+ "Purpose": "Do"
+},
+{
+ "Key": "k-list-hike-3",
+ "ListID": "k-list-hike",
+ "Text": "Water and more than you think",
+ "SectionName": "In the pack",
+ "SortOrder": 3,
+ "Purpose": "Pack"
+},
+{
+ "Key": "k-list-hike-4",
+ "ListID": "k-list-hike",
+ "Text": "Food",
+ "SectionName": "In the pack",
+ "SortOrder": 4,
+ "Purpose": "Pack"
+},
+{
+ "Key": "k-list-hike-5",
+ "ListID": "k-list-hike",
+ "Text": "Map you can read without a signal",
+ "SectionName": "In the pack",
+ "SortOrder": 5,
+ "Purpose": "Pack"
+},
+{
+ "Key": "k-list-hike-6",
+ "ListID": "k-list-hike",
+ "Text": "Rain layer and a warm layer",
+ "SectionName": "In the pack",
+ "SortOrder": 6,
+ "Purpose": "Pack"
+},
+{
+ "Key": "k-list-hike-7",
+ "ListID": "k-list-hike",
+ "Text": "Headlamp",
+ "SectionName": "In the pack",
+ "SortOrder": 7,
+ "Purpose": "Pack"
+},
+{
+ "Key": "k-list-hike-8",
+ "ListID": "k-list-hike",
+ "Text": "First aid kit",
+ "SectionName": "In the pack",
+ "SortOrder": 8,
+ "Purpose": "Pack"
+},
+{
+ "Key": "k-list-hike-9",
+ "ListID": "k-list-hike",
+ "Text": "Leash and bags",
+ "SectionName": "In the pack",
+ "SortOrder": 9,
+ "Purpose": "Pack",
+ "AppliesWhen": "{\"hasPets\": true}"
+},
 {
 "Key": "k-li-g1",
 "ListID": "k-list-groc",
@@ -7280,6 +7775,176 @@
 }
 ],
 "Attachments": [
+{
+ "Key": "k-att-stmt1",
+ "MediaType": "application/pdf",
+ "Name": "Bank statement, last fall",
+ "FileName": "statement-bedford-fall.pdf",
+ "DocumentType": "Statement",
+ "SizeBytes": 210000,
+ "DocumentDate": "today-15m",
+ "OriginalKept": "Yes",
+ "CapturedFrom": "Scan",
+ "OrganizationID": "org-bedford",
+ "ReceivedBy": "Mail",
+ "ReceivedDate": "today-15m",
+ "WhatIDidText": "Matched it, then filed it",
+ "RetentionRuleID": "k-ret-bank"
+},
+{
+ "Key": "k-att-stmt2",
+ "MediaType": "application/pdf",
+ "Name": "Bank statement, last month",
+ "FileName": "statement-bedford-recent.pdf",
+ "DocumentType": "Statement",
+ "SizeBytes": 214000,
+ "DocumentDate": "today-1m",
+ "OriginalKept": "Yes",
+ "CapturedFrom": "Scan",
+ "OrganizationID": "org-bedford",
+ "ReceivedBy": "Mail",
+ "ReceivedDate": "today-25",
+ "RetentionRuleID": "k-ret-bank"
+},
+{
+ "Key": "k-att-pile1",
+ "MediaType": "application/pdf",
+ "FileName": "scan-0091.pdf",
+ "SizeBytes": 380000,
+ "PageCount": 1,
+ "CapturedFrom": "Scan",
+ "FiledStatus": "Waiting",
+ "ReceivedDate": "today-2",
+ "ReceivedBy": "Mail",
+ "OriginalKept": "Yes",
+ "FullText": "Hill Valley Elementary School\nPermission slip: maple sugar farm\nStudent: Newt Castle\nPlease return by Friday"
+},
+{
+ "Key": "k-att-pile2",
+ "MediaType": "application/pdf",
+ "FileName": "scan-0092.pdf",
+ "SizeBytes": 290000,
+ "PageCount": 1,
+ "CapturedFrom": "Scan",
+ "FiledStatus": "Waiting",
+ "ReceivedDate": "today-2",
+ "OriginalKept": "Yes",
+ "FullText": "To whoever lives here now\nThe cellar door sticks in July. Lift, then push.\nIt was a good house to us."
+},
+{
+ "Key": "k-att-recital",
+ "MediaType": "video/mp4",
+ "Name": "Newt's recital",
+ "FileName": "recital.mp4",
+ "DocumentType": "Video",
+ "SizeBytes": 412000000,
+ "DurationSeconds": 388,
+ "TakenAt": "now-200d",
+ "EntityType": "People",
+ "EntityKey": "p-newt",
+ "Checksum": "sample-recital-1"
+},
+{
+ "Key": "k-att-recital2",
+ "MediaType": "video/mp4",
+ "Name": "Newt's recital, from Morgan's phone",
+ "FileName": "recital (1).mp4",
+ "DocumentType": "Video",
+ "SizeBytes": 412000000,
+ "DurationSeconds": 388,
+ "TakenAt": "now-200d",
+ "Checksum": "sample-recital-1"
+},
+{
+ "Key": "k-att-dock",
+ "Name": "The dock at breakfast",
+ "FileName": "cabin-0398.jpg",
+ "DocumentType": "Photo",
+ "MediaType": "image/jpeg",
+ "SizeBytes": 3300000,
+ "TakenAt": "now-307h",
+ "EntityType": "Trips",
+ "EntityKey": "k-trip-cabin"
+},
+{
+ "Key": "k-att-loon1",
+ "Name": "Loon, first try",
+ "FileName": "cabin-0412.jpg",
+ "DocumentType": "Photo",
+ "MediaType": "image/jpeg",
+ "SizeBytes": 2900000,
+ "TakenAt": "now-290h",
+ "EntityType": "Trips",
+ "EntityKey": "k-trip-cabin"
+},
+{
+ "Key": "k-att-loon2",
+ "Name": "Loon, second try",
+ "FileName": "cabin-0413.jpg",
+ "DocumentType": "Photo",
+ "MediaType": "image/jpeg",
+ "SizeBytes": 3600000,
+ "TakenAt": "now-290h",
+ "EntityType": "Trips",
+ "EntityKey": "k-trip-cabin"
+},
+{
+ "Key": "k-att-loon3",
+ "Name": "Loon, leaving",
+ "FileName": "cabin-0414.jpg",
+ "DocumentType": "Photo",
+ "MediaType": "image/jpeg",
+ "SizeBytes": 2700000,
+ "TakenAt": "now-290h",
+ "EntityType": "Trips",
+ "EntityKey": "k-trip-cabin"
+},
+{
+ "Key": "k-att-cards",
+ "Name": "Newt winning at cards",
+ "FileName": "cabin-0420.jpg",
+ "DocumentType": "Photo",
+ "MediaType": "image/jpeg",
+ "SizeBytes": 3100000,
+ "TakenAt": "now-284h",
+ "EntityType": "Trips",
+ "EntityKey": "k-trip-cabin"
+},
+{
+ "Key": "k-att-stove",
+ "Name": "The stove, finally lit",
+ "FileName": "cabin-0423.jpg",
+ "DocumentType": "Photo",
+ "MediaType": "image/jpeg",
+ "SizeBytes": 3000000,
+ "TakenAt": "now-282h",
+ "EntityType": "Trips",
+ "EntityKey": "k-trip-cabin"
+},
+{
+ "Key": "k-att-lakelast",
+ "Name": "The lake on the last morning",
+ "FileName": "cabin-0431.jpg",
+ "DocumentType": "Photo",
+ "MediaType": "image/jpeg",
+ "SizeBytes": 3400000,
+ "TakenAt": "now-268h",
+ "EntityType": "Trips",
+ "EntityKey": "k-trip-cabin"
+},
+{
+ "Key": "k-att-dadbook",
+ "Name": "Dad's shop notebook",
+ "FileName": "dad-notebook.pdf",
+ "DocumentType": "Letter",
+ "MediaType": "application/pdf",
+ "SizeBytes": 4100000,
+ "PageCount": 2,
+ "CapturedFrom": "Scan",
+ "OriginalKept": "Yes",
+ "StoryDate": "1976-03-02",
+ "PersonID": "p-william"
+},
 {
 "Key": "k-att-insurance",
 "Name": "Home insurance policy",
@@ -9077,6 +9742,14 @@
 ],
 "AttachmentPages": [
 {
+ "Key": "k-pg-dad1",
+ "AttachmentID": "k-att-dadbook",
+ "PageNumber": 1,
+ "FullText": "Fixed the jukebax at the Busy Bee. Plays one song. The girl at the counter laughed, so I left the rest broken.",
+ "ReadQuality": "Handwriting",
+ "ReadBy": "This device"
+},
+{
 "Key": "k-pg-1",
 "AttachmentID": "k-att-insurance",
 "PageNumber": 1,
@@ -9377,6 +10050,15 @@
 "WhyText": "Passports take weeks, not days",
 "AskWhen": "{\"howGoing\":\"Fly\"}",
 "SortOrder": 41
+}
+],
+"PersonEmails": [
+{
+ "Key": "k-em-marshaw",
+ "PersonID": "k-p-marshaw",
+ "Email": "marsha.white@example.com",
+ "EmailType": "Personal",
+ "IsPrimary": true
 }
 ]
 }

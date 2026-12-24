@@ -616,7 +616,7 @@ table DeviceReadings | One reading from a device: battery health, free space, te
 HardwareItemID -> HardwareItems!
 ReadAt DATETIME! =now
 ReadingType TEXT! [Battery health, Battery cycles, Battery capacity, Battery life, Free storage, Total storage, Memory in use, Processor temperature, Graphics temperature, Drive temperature, Drive health, Drive hours, Data written, Fan speed, Processor score, Graphics score, Drive read speed, Drive write speed, Startup time, Frame rate, Pages printed, Battery runtime, Other]
-Value DECIMAL(14,2)!
+Value DECIMAL(14,3)!
 Unit TEXT | e.g. percent, GB, °F, points, MB per second.
 Conditions TEXT [Idle, Everyday use, Full load, After restart, Not noted] | Compare like with like: a temperature under full load isn't one at rest.
 TestName TEXT | The exact test and version. Scores compare only within one test.

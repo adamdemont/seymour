@@ -8055,7 +8055,7 @@
    "Name": "Letters waiting for an answer",
    "TableName": "SentDocuments",
    "ModuleCode": "X",
-   "Filters": "{\"Status\": [\"Sent\", \"No answer\"]}",
+   "Filters": "{\"Status\": [\"Sent\", \"No answer\"], \"ReplyDueDate\": \"filled\"}",
    "Sort": "ReplyDueDate ASC",
    "ViewType": "Table",
    "ColorByField": "Status"
@@ -8856,7 +8856,7 @@
    "ActsOn": "Each matching record",
    "MatchFilters": "{\"PaymentCardID\": \"{ID}\", \"Status\": \"Active\"}",
    "UnlessFilters": "{\"Name\": \"Move {Name} to the new card\"}",
-   "FieldValues": "{\"Name\": \"Move {Name} to the new card\", \"DueDate\": \"{today + 7 days}\"}",
+   "FieldValues": "{\"Name\": \"Move {PlaceName} to the new card\", \"DueDate\": \"{today + 7 days}\"}",
    "MatchTable": "ServiceSubscriptions"
   },
   {
@@ -8876,7 +8876,7 @@
    "ActsOn": "Each matching record",
    "MatchTable": "PaymentPlaces",
    "MatchFilters": "{\"PaymentCardID\": \"{ID}\", \"ServiceSubscriptionID\": null, \"Status\": [\"Current\", \"Needs update\"]}",
-   "UnlessFilters": "{\"Name\": \"Move {Name} to the new card\"}",
+   "UnlessFilters": "{\"Name\": \"Move {PlaceName} to the new card\"}",
    "FieldValues": "{\"Name\": \"Move {Name} to the new card\", \"DueDate\": \"{today + 7 days}\"}"
   }
  ],
@@ -9534,7 +9534,7 @@
    "LibraryVersion": "12",
    "WaitingChanges": 14,
    "FirstSeenAt": "now-500d",
-   "OpensBlurred": true
+   "OpensBlurred": false
   },
   {
    "Key": "x-dev-phone",
@@ -9550,6 +9550,7 @@
   {
    "Key": "x-dev-tablet",
    "Name": "Newt's old tablet",
+   "OpensBlurred": true,
    "Platform": "Android",
    "PersonID": "p-newt",
    "IsSharedDevice": true,

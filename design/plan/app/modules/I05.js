@@ -114,7 +114,7 @@ export default {
     'I05-16': { s: 'works', go: 'tool:move-plans', try: 'Pick one of the runs or the gutter job. The table shows which days pass, and one button moves it when no one else is involved.' },
     'I05-17': { s: 'net', go: 'tool:storm', try: 'Read when the followed storm reaches home and Mom\'s, then open Hyde to see how a hurricane is explained.', gap: 'Sample updates. The official cone map opens on the hurricane center\'s page.' },
     'I05-18': { s: 'partly', go: 'tool:hazards', try: 'See which hazards the policy may leave out, then save the questions as one call to the insurer.', gap: 'Flood zone and county risk open the official maps. You type in what they say.' },
-    'I05-19': { s: 'works', go: 'tool:after-storm', try: 'Tick "Wants all the money first". The answer turns to a scam warning, and you can write the visit down.' },
+    'I05-19': { s: 'works', go: 'tool:after-storm', try: 'Tick "Wants all the money, or most of it, first". The answer turns to a scam warning, and you can write the visit down.' },
     'I05-20': { s: 'net', go: 'tool:compare', try: 'Find the day marked less sure for snow. It tells you to plan for the higher number.', gap: 'Both forecasts are sample copies.' },
     'I05-21': { s: 'works', go: 'tool:log', try: 'Type 0.4 inches of rain and save. Your reading is kept beside the official one, never over it.' },
     'I05-22': { s: 'net', go: 'tool:climate', try: 'Compare home with the Colorado place, month by month. Then clear the second place to see rain and wet days.', gap: 'Sample numbers. The real ones come from the national climate office.' },

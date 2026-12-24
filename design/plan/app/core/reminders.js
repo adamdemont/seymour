@@ -30,7 +30,7 @@ const askOf = (l) => ASK.find(([re]) => re.test(l.label)) ?? [null, 'Did it come
 /** Small facts about a few tables that a date alone can't say. Returns changes to the line, or null to leave it out. */
 const TUNE = {
   Tasks: (r, l) => (r.IsSomeday || r.Status === 'On hold' || (r.StartDate && r.StartDate > today()) ? null : { priority: r.Priority, canWait: r.CanWait === 1, timed: r.HasDueTime ? r.DueDate : null, who: r.AssignedToPersonID, ...(l.field === 'DueDate' && (r.WaitingOnID || r.WaitingOnOrganizationID || r.WaitingFor) ? { waiting: true } : {}) }),
-  RecordReminders: (r) => ({ priority: { Important: 'High', Quiet: 'Low' }[r.Priority] ?? 'Medium', timed: r.RemindAt, who: r.ForPersonID, plain: true, routine: r.RecurrenceRule === 'FREQ=DAILY' && r.Priority !== 'Important', about: r.EntityType && [r.EntityType, r.EntityKey] }),
+  RecordReminders: (r, l, s) => ({ priority: { Important: 'High', Quiet: 'Low' }[r.Priority] ?? 'Medium', timed: r.RemindAt, who: adults(s).has(r.ForPersonID) ? r.ForPersonID : null, plain: true, routine: r.RecurrenceRule === 'FREQ=DAILY' && r.Priority !== 'Important', about: r.EntityType && [r.EntityType, r.EntityKey] }),
   ExpectedPayments: (r) => (Number(r.AmountDue) > 0 ? { kind: 'Expected', label: 'Payment to you' } : r.Status === 'Scheduled' && r.DueDate >= today() ? { quiet: true, label: 'Autopay' } : { label: 'Payment due' }),
   Interactions: (r, l, s) => { const who = s.title('People', s.get('People', r.ContactPersonID)) || s.title('Organizations', s.get('Organizations', r.OrganizationID)); return l.field === 'PromisedByDate' ? (r.PromisedText ? { title: r.PromisedText, sub: who && `${who} promised this`, ask: ['Did they do it?', 'They did'] } : r.MyPromiseText ? { title: r.MyPromiseText, sub: who && `You promised ${who}`, kind: 'Due', label: 'Due' } : { sub: who }) : l.field === 'FollowUpDate' ? { title: `Follow up${who ? ` with ${who}` : ''}`, sub: r.Topic, label: 'Follow up' } : {}; },
   SentDocuments: (r) => ({ ask: ['Did they answer?', 'They did'], about: r.EntityType && [r.EntityType, r.EntityKey] }),
@@ -41,6 +41,22 @@ const TUNE = {
   WeatherAlerts: () => null, JobHolidays: () => null, SpoilerShields: () => null, RecordMarks: () => null, SuggestionMutes: () => null, Mutes: () => null, FeedRules: () => null, AvoidedTopics: () => null, Watches: () => null,
 };
 const PEOPLE = ['PersonID', 'ForPersonID', 'AssignedToPersonID', 'ChildPersonID', 'StudentPersonID', 'MemberPersonID'];
+/** Who does this one, when the record says it's another grown-up: they said they'd handle it, or it's their own (their shift, their class). Null means it's yours. What you do for a child or a parent stays yours, and so does a gift for anyone. */
+const DOERS = ['AssignedToPersonID', 'AssignedPersonID', 'HandledByPersonID', 'ResponsiblePersonID', 'TreatedByPersonID', 'DeciderPersonID'];
+const grownUps = (store, me) => {
+  const fam = store.where('FamilyMembers', (m) => m.IsActive !== 0); const no = new Set([me, ...fam.filter((m) => m.IsChild || m.IsCaredFor).map((m) => m.PersonID)]);
+  return new Set([...fam, ...store.where('HouseholdMembers', (m) => (m.Status ?? 'Active') === 'Active' && ['Owner', 'Partner', 'Adult'].includes(m.Role))].map((m) => m.PersonID).filter((id) => id && !no.has(id)));
+};
+export const adults = (store) => { if (store.adultMemo?.rev !== store.rev) { const me = store.me()?.ID; store.adultMemo = { rev: store.rev, set: grownUps(store, me) }; } return store.adultMemo.set; };
+export function doer(store, table, row, depth = 0) {
+  if (!row || /^Dates$|Gift|Thank|Occasion|Relationship|Wish|PersonUpdates|LaterLetters|Access|SharedScopes|Beneficiar/.test(table)) return null; const meId = store.me()?.ID; const t = store.t(table); const grown = adults(store);
+  for (const c of DOERS) if (row[c]) return row[c] === meId ? null : row[c];
+  if (table === 'CalendarEvents') { if (row.CoveredByPersonID) return row.CoveredByPersonID === meId ? null : row.CoveredByPersonID; const c = store.get('Calendars', row.CalendarID)?.PersonID; if (c && grown.has(c)) return c; const about = row.EntityType && depth < 2 && store.byKey(row.EntityType, row.EntityKey); return about ? doer(store, row.EntityType, about, depth + 1) : null; }
+  for (const c of ['PersonID', 'MemberPersonID', 'StudentPersonID']) if (row[c]) return grown.has(row[c]) ? row[c] : null;
+  if (row.ForPersonID && grown.has(row.ForPersonID) && ['Shifts', 'RecordReminders'].includes(table)) return row.ForPersonID;
+  if (depth < 2) for (const c of t.columns) if (c.references && c.required && row[c.name] && !['People', 'Organizations', 'Homes', 'Lists', 'Calendars'].includes(c.references)) { const p = doer(store, c.references, store.get(c.references, row[c.name]), depth + 1); if (p) return p; }
+  return null;
+}
 const RANK = { Tasks: 1, CalendarEvents: 1, ExpectedPayments: 2, RecordReminders: 0 };
 
 /** Which day a reminder set by hand counts for. */
@@ -55,13 +71,13 @@ export function lines(store) {
     if (d.IsDone) continue; const born = !!d.MonthDay; if (!LIVE.has(d.DateKind) && !(born || (d.LeadDays && d.DateKind === 'Starts'))) continue;
     let date = born ? yearly(d.MonthDay) : d.DateValue; if (date.length !== 10 || date < lo || date > hi) continue; if (d.DateKind === 'Starts' && date < now) continue;
     const rule = rules.by.get(`${d.EntityType}|${d.DateField}`); if (rule && (rule.ShowOn === 'Neither' || rule.ShowOn === 'Calendar only')) continue;
-    const k = id(d.EntityType, d.EntityKey, d.DateField); if (done.has(`${k}|${date}`)) continue; const row = store.byKey(d.EntityType, d.EntityKey); if (!row) continue;
+    const k = id(d.EntityType, d.EntityKey, d.DateField); if (done.has(`${k}|${date}`)) continue; const row = store.byKey(d.EntityType, d.EntityKey); if (!row || store.secret(d.EntityType, row)) continue;
     if (born && d.DateKind === 'Anniversary' && d.EntityType === 'PersonRelationships' && ['PersonID', 'RelatedPersonID'].some((c) => store.get('People', row[c])?.DeathDate)) continue;
     if (d.DateKind === 'Birthday' && (row.DeathDate || row.Status === 'Deceased')) continue;
     const how = row.IfDayOff ?? rule?.IfDayOff; const open = openDay(store, date, how, row.DayOffGroup ?? rule?.DayOffGroup ?? null); const mine = own.get(k) ?? [];
     let l = { id: k, table: d.EntityType, key: d.EntityKey, field: d.DateField, kind: d.DateKind, label: d.Label, set: date, date: open.day, moved: open.why, lead: rule?.NoticeDays ?? d.LeadDays ?? 7, code: d.ModuleCode, row, routine: !!rule?.ShowAsOne, also: [], reminders: mine, yearly: born };
     const tune = TUNE[d.EntityType]; if (tune) { const x = tune(row, l, store); if (!x) continue; Object.assign(l, x); }
-    if (l.who === undefined) { const p = PEOPLE.find((c) => row[c]); l.whose = p ? row[p] : null; }
+    if (l.who === undefined) { const p = PEOPLE.find((c) => row[c]); l.whose = p ? row[p] : null; if (!l.yearly) l.who = doer(store, l.table, row); }
     l.from = mine.length ? mine.map((r) => (r.RemindAt ? toDay(r.RemindAt) : addTo(l.date, -Math.ceil((r.MinutesBefore ?? 0) / 1440), 'day'))).sort()[0] : addTo(l.date, -l.lead, 'day');
     if (mine.some((r) => r.Priority === 'Important')) l.priority = 'High'; if (mine.some((r) => r.SnoozedUntil > clock.now())) l.asleep = Math.max(...mine.map((r) => r.SnoozedUntil ?? 0)); if (mine.length) { l.note = mine.find((r) => r.Label !== l.label)?.Label ?? null; for (const r of mine) used.add(r.Key); }
     all.set(k, l); const rk = `${d.EntityType}|${d.EntityKey}`; if (!byRecord.has(rk)) byRecord.set(rk, []); byRecord.get(rk).push(l);

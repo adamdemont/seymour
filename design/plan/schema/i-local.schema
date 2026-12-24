@@ -1616,7 +1616,7 @@ IsBuiltIn BOOLEAN! =false | Came with Seymour and is updated for you. Your own c
 table HelpLines | Every number and chat to reach for help, once: emergency, police non-emergency, poison help, crisis and listening lines, power outage, embassy, librarians, legal and money help. Checked against official pages and kept for offline use.
 @home I03
 @also I01 I05 G01 X
-@title NumberKind, Label
+@title Label | NumberKind
 @subtitle OrganizationID
 @basic NumberKind Label Phone TextNumber WhatFor SavedPlaceID IsOnEmergencyCard
 @list Phone TextNumber HoursText
@@ -2109,7 +2109,7 @@ NearSavedPlaceID -> SavedPlaces | Whose neighbor they are. Empty = your own home
 table ShareOffers | Something to lend, borrow, swap or help with, from you, a neighbor, a tool library or a group.
 @home I03
 @also G03 D04 D05 D08 J04
-@title ItemName, Direction
+@title ItemName
 @subtitle PersonID, ReadyDate
 @date AvailableUntilDate | Ends | 3 | Offer ends
 @done EndedDate
@@ -2424,7 +2424,7 @@ table LostFoundReports | A lost or found pet or thing: the facts for the flyer, 
 @home I03
 @blur HeldBackDetail ContactText PlaceText Latitude Longitude PoliceReportText
 @also G05 G03
-@title ReportKind, Description
+@title Description
 @subtitle PetID, Status, LastSeenAt
 @date LastSeenAt | Happened
 @money RewardAmount | Price
@@ -2479,7 +2479,7 @@ table LostFoundPosts | Each place you posted or called about it, and each sighti
 @home I03
 @blur Latitude Longitude
 @part LostFoundReports
-@title WhereText, EntryKind
+@title WhereText | EntryKind
 @date FollowUpDate | FollowUp | 0 | Check back
 @basic LostFoundReportID EntryKind WhereText HappenedAt FollowUpDate Notes
 @list HappenedAt FollowUpDate TakenDownDate
@@ -2787,7 +2787,7 @@ Notes TEXT
 table RecordHoldings | One set of old records and who keeps it: deeds, directories, a newspaper run, photos, burial cards. With the years it covers and how to see it.
 @home I04
 @also G02 B03 G01
-@title HoldingKind, Name
+@title Name
 @subtitle EstablishmentID, PlaceKey
 @basic Name HoldingKind EstablishmentID PlaceKey FromDate UntilDate HowToSee URL
 @list HoldingKind EstablishmentID FromDate UntilDate HowToSee
@@ -2807,7 +2807,7 @@ table RecordHoldings | One set of old records and who keeps it: deeds, directori
 @label AppointmentText | Before you go
 @label CheckedDate | Last checked
 Name TEXT! | e.g. Willoughby city directories.
-HoldingKind TEXT! [Deeds, Tax rolls, City directories, Census, Newspapers, Maps, Photos, Building permits, Probate files, Birth, marriage or death, Burial records, School records, Business records, Letters and papers, Recorded interviews, Books, Other]
+HoldingKind TEXT! [Deeds, Tax rolls, City directories, Census, Newspapers, Maps, Photos, Building permits, Probate files, Birth and death records, Marriage records, Burial records, School records, Business records, Letters and papers, Recorded interviews, Books, Other]
 EstablishmentID -> Establishments | The archive, library or courthouse, with its hours.
 OrganizationID -> Organizations | For an online collection with no front door.
 PlaceKey TEXT | The town or county it's about.
@@ -2977,7 +2977,7 @@ Notes TEXT
 table PhotoPairs | The same spot then and now: an old picture, your retake, and what is planned there next.
 @home I04
 @also C02 G01 E07
-@title 'Then and now', Title, PlaceName
+@title Title | PlaceName
 @subtitle HomeID, Status, RetakenDate
 @date RetakenDate | Happened
 @basic Title PlaceName OldAttachmentID OldPhotoDate Status NewAttachmentID

@@ -27,7 +27,7 @@ export const A = ({ to, children, cls = '', ...r }) => html`<a href=${`#${to}`} 
 
 /** Every date in the library, flat, once per change. */
 let flat = null; let flatRev = -1;
-export function allDates() { if (flatRev !== app.store.rev || !flat) { flat = []; for (const l of app.store.dates.values()) for (const d of l) flat.push(d); flatRev = app.store.rev; } return flat; }
+export function allDates() { if (flatRev !== app.store.rev || !flat) { flat = []; const hid = app.store.hidden(); for (const l of app.store.dates.values()) for (const d of l) if (!hid.has(`${d.EntityType}|${d.EntityKey}`)) flat.push(d); flatRev = app.store.rev; } return flat; }
 export const modName = (c) => app.plan.mods[c]?.name ?? 'Everywhere';
 export const groupOf = (code) => app.plan.mods[code]?.group;
 export const colorVar = (code) => `var(--g-${(groupOf(code) ?? 'Productivity').toLowerCase()})`;

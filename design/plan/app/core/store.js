@@ -6,6 +6,9 @@ import { clock, today, toDay, fromDay, asDay, isDayOnly, dayOnlyCols, noonUTC, u
 
 const QUIET = new Set(['RecordChanges', 'ChangeBatches', 'RuleRuns', 'Notifications', 'Logs', 'RecordMarks', 'ModuleSettings', 'Settings', 'Rules', 'RuleActions', 'RecentSearches', 'OutsideRequests']);
 const ROLES = { People: new Set(['Doctors', 'OfficeHolders', 'PatientDoctors', 'Employees', 'HouseholdMembers', 'Contacts']), Organizations: new Set(['Establishments', 'LocalServices', 'PersonOrganizations', 'PersonEducation', 'SchoolDetails', 'GovernmentBodies', 'PeopleGroups', 'LoyaltyPrograms', 'MembershipPlans', 'ServiceSubscriptions', 'OnlineAccounts', 'InsurancePolicies']) };
+// Where a surprise leads next, besides everything that points at it.
+const SURPRISE = { GiftIdeas: [['ProjectID', 'Projects']], Gifts: [['GiftIdeaID', 'GiftIdeas'], ['TransactionItemID', 'TransactionItems'], ['OrderID', 'Orders'], ['TransactionID', 'Transactions'], ['BelongingID', 'Belongings'], ['MailItemID', 'MailItems'], ['ProjectID', 'Projects']], TransactionItems: [['OrderID', 'Orders'], ['TransactionID', 'Transactions'], ['BelongingID', 'Belongings']], RecordLinks: [] };
+const NONE = new Set();
 export class Problem extends Error { constructor(field, message) { super(message); this.field = field; } }
 export const uuid = () => (globalThis.crypto?.randomUUID?.() ?? `k-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`);
 
@@ -24,7 +27,8 @@ export class Store {
   t(n) { const t = this.tables.get(n); if (!t) throw new Error(`No table ${n}`); return t; }
   get(n, id) { return id === null || id === undefined ? null : this.data.get(n).rows.get(id) ?? null; }
   byKey(n, key) { const d = this.data.get(n); return d ? d.rows.get(d.keys.get(key)) ?? null : null; }
-  all(n, { trashed = false } = {}) { const out = []; for (const r of this.data.get(n).rows.values()) if (trashed || !r.TrashedAt) out.push(r); return out; }
+  /** Every row of a table, less what is a surprise for you. Payments stay, so balances still add up; the lists that show them leave them out. */
+  all(n, { trashed = false } = {}) { const out = []; const hid = this.quiet || n === 'People' || n === 'Transactions' ? null : this.hidden(); for (const r of this.data.get(n).rows.values()) if ((trashed || !r.TrashedAt) && !(hid?.size && hid.has(`${n}|${r.Key}`))) out.push(r); return out; }
   where(n, f, o) { return this.all(n, o).filter(typeof f === 'function' ? f : (r) => Object.entries(f).every(([k, v]) => (r[k] ?? null) === (v ?? null))); }
   one(n, f) { return this.where(n, f)[0] ?? null; }
   me() { return this.one('People', { IsMe: 1 }); }
@@ -52,7 +56,7 @@ export class Store {
   /** Adds or changes one row. */
   save(n, input, { id = null, key = null } = {}) {
     const t = this.t(n); const d = this.data.get(n); const old = id ? d.rows.get(id) : null;
-    const row = old ? { ...old } : { ID: d.next, Key: key ?? uuid(), TrashedAt: null, CreatedAt: clock.now(), ...Object.fromEntries(t.columns.map((c) => [c.name, null])), ...this.defaults(t) };
+    const row = old ? { ...old } : { ID: d.next, Key: key ?? uuid(), TrashedAt: null, CreatedAt: clock.now(), ...(t.blank ??= Object.fromEntries(t.columns.map((c) => [c.name, null]))), ...this.defaults(t) };
     for (const [k, v] of Object.entries(input)) {
       if (k === 'TrashedAt' || k === 'CreatedAt') { row[k] = v; continue; }
       const c = t.byName.get(k); if (!c) throw new Problem(k, `${n} has no field ${k}.`);
@@ -65,19 +69,19 @@ export class Store {
     for (const o of t.oneOf) if (o.filter((c) => row[c] !== null).length !== 1) throw new Problem(o[0], `Fill exactly one of ${o.join(', ')}.`);
     for (const o of t.atMostOne) if (o.filter((c) => row[c] !== null).length > 1) throw new Problem(o[0], `Fill only one of ${o.join(', ')}.`);
     for (const chk of t.checks) { const m = /^(\w+ IS NOT NULL(?: OR \w+ IS NOT NULL)+)$/.exec(chk); if (m) { const cs = chk.split(' OR ').map((x) => x.split(' ')[0]); if (!cs.some((c) => row[c] !== null)) throw new Problem(cs[0], `Fill at least one of ${cs.join(', ')}.`); } }
-    for (const u of [...t.unique, ...t.uniqueWhenPresent, ...t.columns.filter((c) => c.unique || c.uniqueWhenPresent).map((c) => [c.name])]) if (u.every((c) => row[c] !== null) && [...d.rows.values()].some((r) => r.ID !== row.ID && u.every((c) => r[c] === row[c]))) throw new Problem(u[0], 'That one is already in the list.');
+    for (const u of [...t.unique, ...t.uniqueWhenPresent, ...t.columns.filter((c) => c.unique || c.uniqueWhenPresent).map((c) => [c.name])]) if (u.every((c) => row[c] !== null) && taken(d.rows, row, u)) throw new Problem(u[0], 'That one is already in the list.');
     row.UpdatedAt = clock.now();
     if (!old) d.next = row.ID + 1;
     d.rows.set(row.ID, row); d.keys.set(row.Key, row.ID); this.touched?.(n, row.Key);
     this.index(t, row);
-    if (old && this.incoming.has(n)) { this.retitle(n, row, old); this.recount(n, row, old); }
+    if (old && !this.loading && this.incoming.has(n)) { this.retitle(n, row, old); this.recount(n, row, old); }
     this.track(n, old, row);
     for (const f of this.after) f(n, row, old, this);
     this.changed(n, row, old);
     return row;
   }
   index(t, row) {
-    if (t.name === 'PlaceNames') learnPlace(row);
+    if (t.name === 'PlaceNames') learnPlace(row); if (this.loading) return;
     const k = `${t.name}|${row.Key}`; const r = registryRows(t, row, this.tables, (a, b) => this.get(a, b));
     this.rev++; this.records.set(k, r.record); this.dates.set(k, r.dates); this.money.set(k, r.money);
     if (r.search) this.search.set(k, `${r.search.Title ?? ''} ${r.search.Body}`.toLowerCase()); else this.search.delete(k);
@@ -135,7 +139,7 @@ export class Store {
   undo(batchId = this.lastBatch) {
     const b = this.get('ChangeBatches', batchId); const ch = this.undoable?.get(batchId); if (!b || !ch || b.UndoneAt) return false;
     this.restore(ch); const rec = this.recording; this.recording = false; this.save('ChangeBatches', { UndoneAt: clock.now() }, { id: batchId });
-    for (const r of this.where('RuleRuns', { ChangeBatchID: batchId })) this.save('RuleRuns', { Status: 'Undone' }, { id: r.ID });
+    for (const r of this.where('Imports', { ChangeBatchID: batchId })) this.save('Imports', { Status: 'Undone' }, { id: r.ID }); for (const r of this.where('RuleRuns', { ChangeBatchID: batchId })) this.save('RuleRuns', { Status: 'Undone' }, { id: r.ID });
     this.recording = rec; this.changed(null); return true;
   }
   trash(n, id) { return this.save(n, { TrashedAt: clock.now() }, { id }); }
@@ -163,12 +167,29 @@ export class Store {
   }
   find(text, limit = 60) {
     const ws = text.toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return [];
-    const out = [];
-    for (const [k, s] of this.search) if (ws.every((w) => s.includes(w))) { const r = this.records.get(k); if (r.EntityType === 'GiftClaims' && this.secret('GiftClaims', this.byKey('GiftClaims', r.EntityKey))) continue; const ti = (r.Title || '').toLowerCase(); out.push({ ...r, score: (ti.startsWith(ws[0]) ? 4 : 0) + ws.filter((w) => ti.includes(w)).length * 2 }); }
+    const out = []; const hid = this.hidden();
+    for (const [k, s] of this.search) if (ws.every((w) => s.includes(w))) { if (hid.has(k)) continue; const r = this.records.get(k); const ti = (r.Title || '').toLowerCase(); out.push({ ...r, score: (ti.startsWith(ws[0]) ? 4 : 0) + ws.filter((w) => ti.includes(w)).length * 2 }); }
     return out.sort((a, b) => b.score - a.score || (b.UpdatedAt ?? 0) - (a.UpdatedAt ?? 0)).slice(0, limit);
   }
-  /** A surprise someone is keeping from you (a gift another person already bought) stays out of sight until its day. */
-  secret(n, row) { return n === 'GiftClaims' && !!row.HiddenFromPersonID && row.HiddenFromPersonID === this.me()?.ID && (!row.RevealDate || row.RevealDate > today()); }
+  /** A surprise someone is keeping from you (a gift another person already bought) stays out of sight until its day, with everything that would give it away. */
+  secret(n, row, who = null) { return !!row && (who ? this.surprises(who) : this.hidden()).has(`${n}|${row.Key}`); }
+  hidden() { if (this.meMemo?.rev !== this.rev) this.meMemo = { rev: this.rev, id: this.me()?.ID }; return this.meMemo.id ? this.surprises(this.meMemo.id) : NONE; }
+  /** The whole thread of every surprise kept from one person: the idea, its project, order, item, thing, tasks, dates and files. Their own wish list stays visible; only who is buying it is hidden. */
+  surprises(who) {
+    const day = today(); const memo = (this.surpriseMemo ??= new Map()); const was = memo.get(who); if (was?.rev === this.rev && was.day === day) return was.set;
+    if (![...this.data.get('GiftClaims')?.rows.values() ?? []].some((c) => c.HiddenFromPersonID === who)) return NONE;
+    const set = new Set(); let next = []; const hide = (n, r) => { if (!r || set.has(`${n}|${r.Key}`)) return; set.add(`${n}|${r.Key}`); next.push([n, r]); }; const products = new Set();
+    for (const c of this.data.get('GiftClaims')?.rows.values() ?? []) if (!c.TrashedAt && c.HiddenFromPersonID === who && !(c.RevealDate && c.RevealDate <= day)) { hide('GiftClaims', c); hide('Gifts', this.get('Gifts', c.GiftID)); hide('Transactions', this.get('Transactions', c.TransactionID)); hide('GiftIdeas', this.get('GiftIdeas', c.GiftIdeaID)); }
+    for (let depth = 0; next.length && depth < 5; depth++) {
+      const now = next; next = []; const ids = new Map(); const keys = new Set();
+      for (const [n, r] of now) { keys.add(`${n}|${r.Key}`); if (!ids.has(n)) ids.set(n, new Set()); ids.get(n).add(r.ID); if (n === 'GiftIdeas' && r.ProductID) products.add(this.get('Products', r.ProductID)?.Key); for (const [col, to] of SURPRISE[n] ?? []) hide(to, this.get(to, r[col])); }
+      for (const [n, set2] of ids) for (const { table, col } of this.incoming.get(n) ?? []) if (!QUIET.has(table)) for (const r of this.data.get(table).rows.values()) if (set2.has(r[col])) hide(table, r);
+      for (const { table, type, key } of this.poly) if (!QUIET.has(table)) for (const r of this.data.get(table).rows.values()) if (r[key] && (keys.has(`${r[type]}|${r[key]}`) || (table === 'Watches' && r[type] === 'Products' && products.has(r[key])))) hide(table, r);
+    }
+    // The list of changes would name it too.
+    for (const c of this.data.get('RecordChanges')?.rows.values() ?? []) if (set.has(`${c.EntityType}|${c.EntityKey}`)) { const b = this.get('ChangeBatches', c.ChangeBatchID); if (b) set.add(`ChangeBatches|${b.Key}`); }
+    memo.set(who, { rev: this.rev, day, set }); return set;
+  }
   dump() { return Object.fromEntries([...this.data].filter(([, d]) => d.rows.size).map(([n, d]) => [n, [...d.rows.values()]])); }
   load(o) {
     this.recording = false; this.quiet = true;
@@ -178,9 +199,11 @@ export class Store {
     this.recording = true; this.quiet = false;
   }
 }
+const taken = (rows, row, cols) => { for (const r of rows.values()) if (r.ID !== row.ID && cols.every((c) => r[c] === row[c])) return true; return false; };
 /** Loads sample rows: { Table: [{ Key, Field: value or "@key" }] }. Dates may be written as today+3, now-2h, year-1. */
 export function loadSample(store, files, onError = (m) => { throw new Error(m); }) {
-  store.recording = false; store.quiet = true;
+  // Titles, dates and search words are worked out once, at the end, when every linked row is there.
+  store.recording = false; store.quiet = true; store.loading = true;
   const rows = files.flatMap((f) => Object.entries(f).filter(([n]) => n[0] !== '_').flatMap(([n, l]) => l.map((r) => ({ n, r }))));
   const later = [];
   const rel = (v) => {
@@ -208,6 +231,6 @@ export function loadSample(store, files, onError = (m) => { throw new Error(m); 
     queue = next;
   }
   for (const { n, row, wait } of later) for (const [k, kk] of Object.entries(wait)) { const hit = store.byKey(store.t(n).byName.get(k).references, kk); if (!hit) onError(`${n} ${row.Key}.${k}: no row "${kk}" in ${store.t(n).byName.get(k).references}`, { n, r: row }); else store.save(n, { [k]: hit.ID }, { id: row.ID }); }
-  for (const [n, d] of store.data) for (const r of d.rows.values()) store.index(store.t(n), r);
+  store.loading = false; for (const [n, d] of store.data) for (const r of d.rows.values()) store.index(store.t(n), r);
   store.recording = true; store.quiet = false;
 }

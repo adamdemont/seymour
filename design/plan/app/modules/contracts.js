@@ -164,7 +164,7 @@ export function agree(v, { store, today: t }) {
 }
 
 // ---- Who fixes it ---------------------------------------------------------------------------------------------------------
-const thingOf = (store, w) => (w.BelongingID ? { k: `b${w.BelongingID}`, n: store.title('Belongings', w.BelongingID) } : w.VehicleID ? { k: `v${w.VehicleID}`, n: store.title('Vehicles', w.VehicleID) } : { k: `w${w.ID}`, n: w.Name.split(',')[0] });
+const thingOf = (store, w) => (w.BelongingID ? { k: `b${w.BelongingID}`, n: store.title('Belongings', store.get('Belongings', w.BelongingID)) } : w.VehicleID ? { k: `v${w.VehicleID}`, n: store.title('Vehicles', store.get('Vehicles', w.VehicleID)) } : { k: `w${w.ID}`, n: w.Name.split(',')[0] });
 export const things = ({ store }) => { const m = new Map(); for (const w of store.all('Warranties')) { const x = thingOf(store, w); if (!m.has(x.k)) m.set(x.k, x.n); } return [...m].map(([value, label]) => ({ value, label })).sort(by((x) => x.label)); };
 export function covered(v, { store, today: t }) {
   const l = store.all('Warranties').filter((w) => thingOf(store, w).k === v.thing); if (!l.length) return { headline: 'Pick a thing.' }; const live = (w) => !w.StoppedDate && (w.IsLifetime || !w.EndDate || w.EndDate >= t) && (!w.StartDate || w.StartDate <= t); const on = l.filter(live).sort(by((w) => num(w.ServiceFee) * 1e4 + (w.WarrantyType === 'Maker\'s warranty' ? 0 : 1))); const next = l.find((w) => w.StartDate > t); const w = on[0]; const care = l.filter((x) => live(x) && x.KeepValidByDate >= t); const claims = l.flatMap((x) => store.where('WarrantyClaims', { WarrantyID: x.ID })).sort(by((x) => x.ClaimDate, true)); const n = thingOf(store, l[0]).n;

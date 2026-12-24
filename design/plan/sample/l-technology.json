@@ -2706,7 +2706,9 @@
    "Notes": "Two bolts left over. The desk has not said why.",
    "EntityType": "Rooms",
    "EntityKey": "room-office"
-  }
+  },
+    {"Key":"l-guide-libre","Name":"LibreOffice help","SoftwareProductID":"l-sw-libre","GuideURL":"https://help.libreoffice.org","Notes":"Writer, Page styles has the envelope trick."},
+    {"Key":"l-guide-win","Name":"Windows help and learning","SoftwareProductID":"l-sw-win","GuideURL":"https://support.microsoft.com/windows"}
  ],
  "Attachments": [
   {
@@ -3398,7 +3400,11 @@
    "SoftwareProductID": "l-sw-log4j",
    "Scheme": "Flaw list",
    "Value": "Apache Log4j2"
-  }
+  },
+    {"Key":"l-si-libre-apt","SoftwareProductID":"l-sw-libre","Scheme":"apt","Value":"libreoffice"},
+    {"Key":"l-si-libre-flat","SoftwareProductID":"l-sw-libre","Scheme":"Flathub","Value":"org.libreoffice.LibreOffice"},
+    {"Key":"l-si-py-apt","SoftwareProductID":"l-sw-python","Scheme":"apt","Value":"python3"},
+    {"Key":"l-si-py-winget","SoftwareProductID":"l-sw-python","Scheme":"winget","Value":"Python.Python.3.12"}
  ],
  "SoftwareAlternatives": [
   {
@@ -3896,7 +3902,8 @@
    "OrganizationID": "l-org-discovery",
    "WebsiteURL": "https://discovery.example.com/news",
    "WhyFollow": "To know when HAL can move to version 10"
-  }
+  },
+    {"Key":"l-src-scams","Name":"Lagoon County consumer office (sample)","WebsiteURL":"https://consumer.lagoon.example.org","WhyFollow":"Plain alerts to pass on to Mom"}
  ],
  "Feeds": [
   {
@@ -3907,7 +3914,8 @@
    "FeedURL": "https://discovery.example.com/heuristic/releases.xml",
    "FeedFormat": "RSS",
    "Status": "Following"
-  }
+  },
+    {"Key":"l-feed-scams","SourceID":"l-src-scams","FeedType":"Government","Name":"Lagoon County consumer office: scam alerts (sample)","WebsiteURL":"https://consumer.lagoon.example.org","FeedURL":"https://consumer.lagoon.example.org/alerts.xml","FeedFormat":"RSS","Status":"Following"}
  ],
  "Outages": [
   {
@@ -7158,7 +7166,8 @@
    "NoteKind": "Question",
    "Content": "Does Mom want the same big keyboard on a new one?",
    "AskPersonID": "p-agatha"
-  }
+  },
+    {"Key":"l-note-libre","EntityType":"SoftwareProducts","EntityKey":"l-sw-libre","Name":"One page sideways","NoteKind":"Instruction","Content":"Insert, More breaks, Manual break. Pick the Landscape page style. Do the same to go back."}
  ],
  "Lists": [
   {
@@ -10711,7 +10720,11 @@
    "SoftwareProductID": "l-sw-stepford",
    "PlatformProductID": "l-sw-heur",
    "WorksAs": "In the browser only"
-  }
+  },
+    {"Key":"l-sp-py-win","SoftwareProductID":"l-sw-python","PlatformProductID":"l-sw-win","WorksAs":"Full app"},
+    {"Key":"l-sp-laz-win","SoftwareProductID":"l-sw-backup","PlatformProductID":"l-sw-win","WorksAs":"Not at all","Notes":"Windows has its own file backup."},
+    {"Key":"l-sp-auth-ios","SoftwareProductID":"l-sw-auth","PlatformProductID":"l-sw-ios","WorksAs":"Full app","Notes":"Move the codes by hand; they do not copy."},
+    {"Key":"l-sp-soc-ios","SoftwareProductID":"l-sw-social","PlatformProductID":"l-sw-ios","WorksAs":"Full app"}
  ],
  "SpeedNeeds": [
   {
@@ -11490,5 +11503,11 @@
    "PayeeOrganizationID": "l-org-tardis",
    "Notes": "Canada data for the Toronto trip"
   }
- ]
+ ],
+  "Posts": [
+    {"Key":"l-post-parcel","ExternalID":"parcel","FeedID":"l-feed-scams","Name":"Fake parcel texts ask for a small fee","Summary":"A text says a parcel is waiting and wants two dollars to release it. The page steals your card number. Look up the parcel on the carrier's own site.","PostURL":"https://consumer.lagoon.example.org/parcel","PublishedAt":"today-1 09:00","PostType":"Official notice"},
+    {"Key":"l-post-virus","ExternalID":"virus","FeedID":"l-feed-scams","Name":"Pop-ups and calls about a computer virus","Summary":"A caller or a loud pop-up says your computer has a virus. Nobody real calls about that. Close the browser and hang up.","PostURL":"https://consumer.lagoon.example.org/virus","PublishedAt":"today-5 09:00","PostType":"Official notice"},
+    {"Key":"l-post-voice","ExternalID":"voice","FeedID":"l-feed-scams","Name":"A grandchild's voice can be copied","Summary":"Callers use a copied voice and beg for bail money. Hang up, call the grandchild yourself, and ask for the family word.","PostURL":"https://consumer.lagoon.example.org/voice","PublishedAt":"today-12 09:00","PostType":"Official notice"},
+    {"Key":"l-post-toll","ExternalID":"toll","FeedID":"l-feed-scams","Name":"Unpaid toll texts are going around","Summary":"The text gives a deadline and a link. Check your toll account by typing its address yourself.","PostURL":"https://consumer.lagoon.example.org/toll","PublishedAt":"today-20 09:00","PostType":"Official notice"}
+  ]
 }

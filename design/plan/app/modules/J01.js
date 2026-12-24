@@ -18,7 +18,7 @@ export default {
   code: 'J01', icon: 'mountain', blurb: 'Trails, water, rocks and stars, and getting home from all of them.',
   glance: [
     { label: 'Next trip', kind: 'next', table: 'Outings', field: 'OutingDate', where: [['Status', 'is', 'Planned']] },
-    { label: 'Miles walked', kind: 'sum', table: 'Outings', field: 'Miles', where: [['Status', 'is', 'Done'], ['OutingDate', 'gte', '{year}-01-01']], money: false, unit: 'miles', note: 'this year, land and water' },
+    { label: 'Miles walked', kind: 'sum', table: 'Outings', field: 'Miles', where: [['Status', 'is', 'Done'], ['OutingDate', 'onOrAfter', '{year}-01-01'], ['OutingType', 'in', L.FOOT]], money: false, unit: 'miles', note: 'on foot, this year' },
     { label: 'Best stars', kind: 'tool', tool: 'dark' },
     { label: 'River', kind: 'tool', tool: 'river' },
   ],

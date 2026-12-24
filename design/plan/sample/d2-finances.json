@@ -240,6 +240,12 @@
   },
   {
    "Key": "d2-est-museum",
+   "Latitude": 41.69,
+   "Longitude": -81.34,
+   "IndoorOutdoor": "Indoor",
+   "TypicalMinutes": 120,
+   "AdmissionPrice": 12,
+   "AdmissionPer": "Person",
    "OrganizationID": "d2-org-museum",
    "Name": "Lake County Museum of Unnatural History",
    "EstablishmentType": "Museum",

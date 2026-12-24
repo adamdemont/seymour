@@ -24,12 +24,19 @@ export function mailing(store, id) {
 }
 const phoneNow = (store, personId) => { const p = store.where('PersonPhones', (x) => x.PersonID === personId && !x.IsOld && x.PhoneType !== 'Fax').sort((a, b) => (b.IsPrimary ?? 0) - (a.IsPrimary ?? 0))[0]; return p ? `${p.Phone}${p.Extension ? `, ext. ${p.Extension}` : ''}` : null; };
 const homeAddress = (store, personId) => store.where('PersonAddresses', (x) => x.PersonID === personId && !x.IsSecret && current(x)).sort((a, b) => (b.IsPrimary ?? 0) - (a.IsPrimary ?? 0))[0]?.AddressID ?? null;
-/** One of your own fields: "Custom.Condition". */
-function customValue(store, table, row, name) {
-  const f = store.one('CustomFields', { TableName: table, FieldName: name }); const v = f && store.one('CustomValues', { CustomFieldID: f.ID, EntityType: table, EntityKey: row.Key }); if (!v) return null;
+/** What one value of your own field says, in words: a day, a person, an amount, a choice, a linked record. */
+function customText(store, f, v) {
   const when = v.ValueDate ?? v.ValueDueDate ?? v.ValueYearlyDate ?? v.ValueAt; if (when) return nice(when); if (v.ValuePersonID) return store.title('People', store.get('People', v.ValuePersonID)); const m = v.MoneySpent ?? v.MoneyEarned ?? v.MoneyOwned ?? v.MoneyOwed ?? v.MoneyOwedToYou; if (m !== null && m !== undefined) return usd(m);
-  return v.ValueText ?? (v.ValueNumber === null ? null : f.FieldType === 'Yes or no' ? (v.ValueNumber ? 'Yes' : 'No') : plainNumber(v.ValueNumber));
+  if (v.CustomFieldOptionID) { const o = store.get('CustomFieldOptions', v.CustomFieldOptionID); return o ? store.title('CustomFieldOptions', o) : null; } if (v.ValueEntityKey) return store.titleByKey(v.ValueEntityType, v.ValueEntityKey); if (v.AttachmentID) { const a = store.get('Attachments', v.AttachmentID); return a && store.title('Attachments', a); }
+  return v.ValueText ?? (v.ValueNumber === null ? null : f.FieldType === 'Yes or no' ? (v.ValueNumber ? 'Yes' : 'No') : `${plainNumber(v.ValueNumber)}${f.Unit ? ` ${f.Unit}` : f.FieldType === 'Rating' ? ' of 5' : ''}`);
 }
+/** Your own fields on one record, in their order: [{ field, text }]. A field that takes several is joined. */
+export function customOf(store, table, row) {
+  const by = new Map(); for (const v of store.where('CustomValues', { EntityType: table, EntityKey: row.Key }).sort(byOrder)) { const f = store.get('CustomFields', v.CustomFieldID); const t = f && customText(store, f, v); if (t) by.set(f, [...(by.get(f) ?? []), t]); }
+  return [...by].sort(([a], [b]) => (a.SortOrder ?? 99) - (b.SortOrder ?? 99)).map(([field, l]) => ({ field, text: l.join(', ') }));
+}
+/** One of your own fields: "Custom.Condition". */
+function customValue(store, table, row, name) { return customOf(store, table, row).find((x) => x.field.FieldName === name)?.text ?? null; }
 /**
  * Follows a path such as "AccountID.OrganizationID.title" from a row and says what it found: the words, the stored value and
  * whether it came from a list of choices. A path may end in .title, .mailing (an address for an envelope) or .phone.

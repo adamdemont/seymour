@@ -7,7 +7,7 @@ import { list, meId, plural } from './health.js';
 
 export { list, plural };
 export const sh = (v) => nice(v, { short: true });
-export const low = (t) => (t ? t[0].toLowerCase() + t.slice(1) : t);
+export const low = (t) => (t && !/^([A-Z][A-Z0-9]|I\b)/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
 export const cap = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 /** "Kitchen table" goes in the middle of a sentence without its capital, but "HDMI" and "Slab" keep theirs. */
 export const n1 = (x, d = 0) => (Number(x) || 0).toLocaleString('en-US', { maximumFractionDigits: d });
@@ -65,7 +65,7 @@ export function walk(s, key, { about = null, item = null } = {}) {
     const x = { t, key: t.StepKey, state: 'later', proof: null, still: [] }; out.push(x);
     if (t.StepKind === "Don't") { x.state = 'never'; continue; }
     if (t.StepKind === 'Stop and get help' && !targets.has(t.StepKey)) { x.state = 'stop'; continue; }
-    const tick = ticks.get(t.StepKey); const when = parse(t.DoneWhen); const world = when?.some((c) => !Array.isArray(c)); const alone = world && !/\{(?!today)/.test(t.DoneWhen); const fresh = tick && ['Done', 'Skipped', 'Not for me'].includes(tick.Status) && !(t.LookAgainMonths && tick.DoneAt && daysBetween(asDay(addTo(tick.DoneAt, t.LookAgainMonths, 'month')), today()) > 0);
+    const tick = ticks.get(t.StepKey); const when = parse(t.DoneWhen); const world = when?.some((c) => !Array.isArray(c)); const alone = world && !/\{(?!today)[A-Za-z]/.test(t.DoneWhen); const fresh = tick && ['Done', 'Skipped', 'Not for me'].includes(tick.Status) && !(t.LookAgainMonths && tick.DoneAt && daysBetween(asDay(addTo(tick.DoneAt, t.LookAgainMonths, 'month')), today()) > 0);
     x.tick = tick ?? null; x.expired = !!(tick && ['Done'].includes(tick.Status) && !fresh);
     if (when && (alone || row) && holds(ctx, when)) { x.state = 'done'; x.proof = 'Your records show it'; } else if (fresh && tick.Status !== 'Done') { x.state = 'done'; x.proof = tick.Status === 'Skipped' ? 'Skipped' : 'Not for me'; } else if (fresh && !world) { x.state = 'done'; x.proof = tick.DoneAt ? `You ticked it ${sh(tick.DoneAt)}` : 'You ticked it'; } else {
       for (const c of when ?? []) if (c.missing && (alone || row)) try { x.still.push(...pick(ctx, c.missing).map((r) => s.title(c.missing.table, r))); } catch { /* a test on a record we don't have */ }

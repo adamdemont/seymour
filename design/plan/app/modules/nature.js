@@ -96,7 +96,7 @@ export const nameOf = (sp) => (sp ? `${sp.CommonName}${sp.ScientificName ? ` (${
 // ---------------------------------------------------------------- guides and steps
 export const guide = (s, k) => s.where('NatureGuides', { GuideKey: k })[0] ?? s.byKey('NatureGuides', k);
 export const guideSteps = (s, g) => (g ? s.where('NatureGuideSteps', { NatureGuideID: g.ID }).sort((a, b) => a.SortOrder - b.SortOrder) : []);
-export const stepLine = (x) => `${x.StepKind === "Don't" ? "Don't: " : x.StepKind === 'Good to know' ? 'Good to know: ' : ''}${x.StepText}${x.WhyText ? ` ${x.WhyText}` : ''}`;
+export const stepLine = (x) => `${x.StepKind === "Don't" ? "Don't: " : x.StepKind === 'Good to know' ? 'Good to know: ' : ''}${x.StepText}${x.WhyText ? `${/[.!?]$/.test(x.StepText) ? '' : '.'} ${x.WhyText}` : ''}`;
 export const inMonth = (a, b, md) => (!a || !b ? null : a <= b ? md >= a && md <= b : md >= a || md <= b);
 export const md = (day) => asDay(day).slice(5, 10);
 export const mdNice = (m) => (m ? nice(`2000-${m}`).replace(/, 2000$/, '') : '');

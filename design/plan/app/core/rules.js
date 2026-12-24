@@ -1,6 +1,8 @@
 // "When this, then that." Rules are data (rules/*.json). Each one watches a table, checks its conditions, then asks or
 // acts. Everything it does is one step you can undo, and every run keeps the reason.
-import { addTo, today, asDay, daysBetween, nice, clock } from './dates.js';
+import { addTo, today, asDay, daysBetween, nice, clock, toDay } from './dates.js';
+import { fits } from './query.js';
+import { savedRule, scheduledDay, isOwn } from './myrules.js';
 
 export const at = (ctx, path) => {
   if (path === 'today') return today(); if (path === 'now') return clock.now(); if (path === 'year') return Number(today().slice(0, 4));
@@ -42,8 +44,12 @@ const OPS = {
   me: (a, b, ctx) => { const id = ctx.store.me()?.ID; const mine = a === null || a === undefined || a === id; return b === false ? !mine : mine; },
   month: (_, b) => b.includes(Number(today().slice(5, 7))),
 };
+/** Filters with their {blanks} filled in. A link may be named by the other record's Key or its ID. */
+const filled = (ctx, f) => (typeof f === 'string' ? (f.includes('{') ? value(ctx, f) ?? '(nothing)' : f) : Array.isArray(f) ? f.map((x) => filled(ctx, x)) : f && typeof f === 'object' ? Object.fromEntries(Object.entries(f).map(([k, v]) => [k, filled(ctx, v)])) : f);
 export function test(ctx, conds = []) {
   return conds.every((c) => {
+    // The same filters a saved view uses: {"Status": ["Sold", "Lost"], "CoverageEndDate": null}.
+    if (c.fits) { const me = c.on ? ctx.vars[c.on] : ctx.vars.self ?? ctx.vars.row; return fits(ctx.store, me.table, me.row, filled(ctx, c.fits)); }
     if (c.any) return c.any.some((x) => test(ctx, x));
     if (c.exists || c.missing) { const q = c.exists || c.missing; const n = pick(ctx, q).length; return c.exists ? n >= (q.atLeast ?? 1) : n === 0; }
     if (c.changed) return !ctx.old || ctx.old[c.changed] !== ctx.vars.row.row[c.changed];
@@ -53,7 +59,7 @@ export function test(ctx, conds = []) {
 }
 /** Rows of a table that match; inside `where`, plain names are that table's own columns and {…} reads the rule's row. */
 export function pick(ctx, { table, where = [], sort = null, limit = 50 }) {
-  const list = ctx.store.all(table).filter((r) => test({ ...ctx, vars: { ...ctx.vars, self: { table, row: r } }, old: null }, where.map((c) => (Array.isArray(c) ? [c[0], c[1], Array.isArray(c[2]) ? c[2].map((x) => value(ctx, x)) : value(ctx, c[2])] : c))));
+  const list = ctx.store.all(table).filter((r) => test({ ...ctx, vars: { ...ctx.vars, self: { table, row: r } }, old: null }, where.map((c) => (Array.isArray(c) ? [c[0], c[1], Array.isArray(c[2]) ? c[2].map((x) => value(ctx, x)) : value(ctx, c[2])] : c.fits ? { fits: filled(ctx, c.fits) } : c))));
   if (sort) { const [f, dir] = sort.split(' '); list.sort((a, b) => ((a[f] ?? '') < (b[f] ?? '') ? -1 : 1) * (dir === 'down' ? -1 : 1)); }
   return list.slice(0, limit);
 }
@@ -67,9 +73,11 @@ export function steps(ctx, list, did) {
       if (s.unless && pick(ctx, { table: s.add, where: s.unless }).length) continue;
       const set = Object.fromEntries(Object.entries(s.set).map(([k, v]) => [k, value(ctx, v)]).filter(([, v]) => v !== null && v !== ''));
       if (s.about) { const a = ctx.vars[s.about]; set.EntityType = a.table; set.EntityKey = a.row.Key; }
+      if (s.once && ctx.store.one(s.add, set)) continue;
       const row = ctx.store.save(s.add, set); did.rows.push({ table: s.add, key: row.Key }); if (s.as) ctx.vars[s.as] = { table: s.add, row }; continue;
     }
     if (s.change) { const x = ctx.vars[s.change]; if (!x?.row) continue; const set = Object.fromEntries(Object.entries(s.set).map(([k, v]) => [k, value(ctx, v)])); const now = ctx.store.get(x.table, x.row.ID); if (Object.entries(set).every(([k, v]) => now[k] === v)) continue; x.row = ctx.store.save(x.table, set, { id: x.row.ID }); did.rows.push({ table: x.table, key: x.row.Key, changed: true }); continue; }
+    if (s.mark) { const x = ctx.vars[s.mark]; if (!x?.row) continue; const w = { EntityType: x.table, EntityKey: x.row.Key }; const m = ctx.store.save('RecordMarks', { ...w, ...s.set }, { id: ctx.store.one('RecordMarks', w)?.ID ?? null }); did.rows.push({ table: 'RecordMarks', key: m.Key }); continue; }
     if (s.link) { const [a, b] = s.link.map((n) => ctx.vars[n]); if (!a?.row || !b?.row) continue; const w = { FromEntityType: a.table, FromEntityKey: a.row.Key, ToEntityType: b.table, ToEntityKey: b.row.Key, RelationType: s.as ?? 'Related' }; if (!ctx.store.one('RecordLinks', w)) { const r = ctx.store.save('RecordLinks', w); did.rows.push({ table: 'RecordLinks', key: r.Key }); } continue; }
     if (s.checklist) { did.rows.push(...startChecklist(ctx.store, s.checklist, value(ctx, s.date ?? '{today}'), s.about ? ctx.vars[s.about] : null)); continue; }
     throw new Error(`unknown step ${JSON.stringify(s).slice(0, 80)}`);
@@ -84,45 +92,60 @@ export function startChecklist(store, key, day, about = null) {
   return out;
 }
 
+/** What a ready-made rule's row can say about itself, so the page can show it and a copy keeps it. */
+const facts = (r) => { const c = (r.trigger.if ?? []).find((x) => x.changed)?.changed ?? null; const v = c && (r.trigger.if ?? []).find((x) => x[0] === c && x[1] === 'is')?.[2]; const once = /^\{(\w+)\}$/.exec(r.trigger.once ?? '')?.[1]; return { TriggerField: c, TriggerValue: typeof v === 'string' && !v.includes('{') ? v : null, OncePer: once === 'today' ? 'Day' : r.trigger.once ? 'New value' : 'Record', OncePerField: once && once !== 'today' ? once : null, LookFirst: r.look?.length ? JSON.stringify(r.look) : null }; };
 export class RuleEngine {
   constructor(store, rules) {
     this.store = store; this.rules = rules; this.busy = false;
     const rec = store.recording; store.recording = false;
-    for (const r of rules) if (!store.one('Rules', { RuleKey: r.key })) store.save('Rules', { RuleKey: r.key, Name: r.name, WhenText: r.when, ThenText: r.then, WhyText: r.why, TriggerTable: r.trigger.table, TriggerEvent: r.trigger.daily ? 'Daily check' : r.trigger.event === 'added' ? 'Added' : 'Changed', Condition: JSON.stringify(r.trigger.if ?? []), Mode: r.mode, ModuleCodes: r.modules.join(',') }, { key: `rule-${r.key}` });
+    for (const r of rules) if (!store.one('Rules', { RuleKey: r.key })) store.save('Rules', { RuleKey: r.key, Name: r.name, WhenText: r.when, ThenText: r.then, WhyText: r.why, TriggerTable: r.trigger.table, TriggerEvent: r.trigger.daily ? 'Daily check' : r.trigger.event === 'added' ? 'Added' : 'Changed', Condition: JSON.stringify(r.trigger.if ?? []), ...facts(r), Mode: r.mode, ModuleCodes: r.modules.join(',') }, { key: `rule-${r.key}` });
     store.recording = rec;
     store.after.push((n, row, old) => { if (!this.busy && store.recording !== false) this.onWrite(n, row, old); });
   }
-  isOn(r) { const x = this.store.byKey('Rules', `rule-${r.key}`); if (!x?.IsOn) return false; return r.modules.slice(0, 1).every((m) => this.store.one('ModuleSettings', { ModuleCode: m })?.IsOn !== 0); }
-  onWrite(n, row, old) { if (row.TrashedAt) return; for (const r of this.rules) if (!r.trigger.daily && r.trigger.table === n && !(r.trigger.event === 'added' && old) && !(r.trigger.event === 'changed' && !old)) this.consider(r, row, old); }
+  /** The ready-made rules and yours. Yours are read again whenever one of them, or one of their steps, changes. */
+  every() {
+    const own = []; for (const x of this.store.data.get('Rules').rows.values()) if (!x.TrashedAt && isOwn(x)) own.push(x); const seen = [...own, ...this.store.data.get('RuleActions').rows.values()];
+    if (seen.length !== this.seen?.length || seen.some((x, i) => x !== this.seen[i])) { this.seen = seen; this.list = [...this.rules, ...own.map((x) => { try { return savedRule(this.store, x, this.rules); } catch { return null; } }).filter(Boolean)]; } return this.list;
+  }
+  rowOf(r) { return r.id ? this.store.get('Rules', r.id) : this.store.byKey('Rules', `rule-${r.key}`); }
+  ruleOf(row) { return row && this.every().find((r) => (r.id ? r.id === row.ID : r.key === row.RuleKey && row.Key === `rule-${r.key}`)); }
+  isOn(r) { const x = this.rowOf(r); if (!x?.IsOn || x.TrashedAt || x.PausedUntilDate > today()) return false; return (r.id ? r.modules : r.modules.slice(0, 1)).every((m) => this.store.one('ModuleSettings', { ModuleCode: m })?.IsOn !== 0); }
+  onWrite(n, row, old) { const gone = !!row.TrashedAt; if (gone && (!old || old.TrashedAt)) return; for (const r of this.every()) if (!r.trigger.daily && r.trigger.table === n && gone === (r.trigger.event === 'trashed') && !(r.trigger.event === 'added' && old) && !(r.trigger.event === 'changed' && !old)) this.consider(r, row, old); }
   /** The once-a-day pass, for rules about time passing. */
-  daily() { let n = 0; for (const r of this.rules) if (r.trigger.daily) for (const row of this.store.all(r.trigger.table)) n += this.consider(r, row, null) ? 1 : 0; return n; }
+  daily() {
+    let n = 0; for (const r of this.every()) { if (!r.trigger.daily) continue;
+      if (r.trigger.schedule) { const x = this.rowOf(r); const day = scheduledDay(r.trigger.schedule, x.CreatedAt); const about = x.EntityKey ? this.store.byKey(x.EntityType, x.EntityKey) : x; if (day && about) n += this.consider({ ...r, trigger: { ...r.trigger, table: x.EntityKey ? x.EntityType : 'Rules', once: day } }, about, null) ? 1 : 0; continue; }
+      for (const row of this.store.all(r.trigger.table)) n += this.consider(r, row, null) ? 1 : 0; } return n;
+  }
+  /** Ideas waiting for an answer: not put off, and about something still here. */
+  waiting() { const t = clock.now(); return this.store.where('RuleRuns', { Status: 'Suggested' }).filter((r) => { const x = this.store.byKey(r.EntityType, r.EntityKey); return x && !(r.SnoozedUntil > t) && !this.store.secret(r.EntityType, x) && (!x.TrashedAt || this.ruleOf(this.store.get('Rules', r.RuleID))?.trigger.event === 'trashed'); }); }
   consider(r, row, old) {
-    if (!this.isOn(r)) return null;
+    if (r.only && r.only !== row.Key) return null; if (!this.isOn(r)) return null;
     const ctx = { store: this.store, vars: { row: { table: r.trigger.table, row }, before: { table: r.trigger.table, row: old } }, old };
     if (!test(ctx, r.trigger.if)) return null;
     const dedupe = `${r.key}|${row.Key}|${r.trigger.once ? value(ctx, r.trigger.once) : ''}`;
     if (this.store.one('RuleRuns', { DedupeKey: dedupe })) return null;
     if (this.store.where('SuggestionMutes', (m) => m.SuggestionKind === r.key && (!m.EntityKey || m.EntityKey === row.Key) && (!m.MutedUntilDate || m.MutedUntilDate >= today())).length) return null;
+    const rule = this.rowOf(r); if (rule.RestDays && this.store.where('RuleRuns', (x) => x.RuleID === rule.ID && x.EntityKey === row.Key && x.Status !== 'Undone' && daysBetween(toDay(x.CreatedAt), today()) < rule.RestDays).length) return null;
     for (const s of r.look ?? []) if (steps(ctx, [s], { rows: [], counts: {} }) === false) return null;
     if (r.trigger.then && !test(ctx, r.trigger.then)) return null;
-    const rule = this.store.byKey('Rules', `rule-${r.key}`);
-    const run = this.store.save('RuleRuns', { RuleID: rule.ID, EntityType: r.trigger.table, EntityKey: row.Key, Status: 'Suggested', Explanation: value(ctx, r.say), DedupeKey: dedupe });
-    if (r.mode === 'By itself') this.act(run.ID, old);
+    const run = this.store.save('RuleRuns', { RuleID: rule.ID, EntityType: r.trigger.table, EntityKey: row.Key, Status: 'Suggested', Explanation: value(ctx, r.say), DedupeKey: dedupe, ...(r.wait ? { SnoozedUntil: addTo(clock.now(), r.wait, 'day') } : {}) });
+    if (rule.Mode === 'By itself') this.act(run.ID, old);
     return run;
   }
   /** Does what the rule says, as one undoable step. */
-  act(runId, old = null) {
-    const run = this.store.get('RuleRuns', runId); const rule = this.store.get('Rules', run.RuleID); const r = this.rules.find((x) => x.key === rule.RuleKey);
+  act(runId, old = null, skip = []) {
+    const run = this.store.get('RuleRuns', runId); const rule = this.store.get('Rules', run.RuleID); const r = this.ruleOf(rule);
     const row = this.store.byKey(run.EntityType, run.EntityKey); if (!r || !row) return null;
     const did = { rows: [], counts: {} }; const was = this.busy; this.busy = true;
     try {
       const ctx = { store: this.store, vars: { row: { table: run.EntityType, row }, before: { table: run.EntityType, row: old } }, old };
-      const go = () => { for (const s of r.look ?? []) steps(ctx, [s], did); steps(ctx, r.do, did); };
+      const go = () => { for (const s of r.look ?? []) steps(ctx, [s], did); steps(ctx, r.do.filter((x) => !skip.includes(x.step)), did); };
       const outer = this.store.batch; const who = this.store.who; this.store.batch = null;
       this.store.group(run.Explanation, 'Rule', go, 'Rule'); this.store.batch = outer; this.store.who = who;
-      this.store.save('RuleRuns', { Status: r.mode === 'By itself' ? 'Done' : 'Accepted', AnsweredAt: clock.now(), ChangeBatchID: did.rows.length ? this.store.lastBatch : null }, { id: runId });
+      this.store.save('RuleRuns', { Status: rule.Mode === 'By itself' ? 'Done' : 'Accepted', AnsweredAt: clock.now(), ChangeBatchID: did.rows.length ? this.store.lastBatch : null }, { id: runId });
       this.store.save('Rules', { LastRanAt: clock.now(), AcceptedCount: rule.AcceptedCount + 1 }, { id: rule.ID });
-    } catch (e) { this.store.save('RuleRuns', { Status: 'Failed', Explanation: `${run.Explanation} (${e.message})` }, { id: runId }); if (this.strict) throw e; } finally { this.busy = was; }
+    } catch (e) { this.store.save('RuleRuns', { Status: 'Failed', ProblemText: e.message }, { id: runId }); if (this.strict) throw e; } finally { this.busy = was; }
     return did;
   }
   decline(runId) { const run = this.store.get('RuleRuns', runId); const rule = this.store.get('Rules', run.RuleID); this.store.save('RuleRuns', { Status: 'Declined', AnsweredAt: clock.now() }, { id: runId }); this.store.save('Rules', { DeclinedCount: rule.DeclinedCount + 1 }, { id: rule.ID }); }

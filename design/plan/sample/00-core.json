@@ -706,6 +706,8 @@
  "Establishments": [
   {
    "Key": "est-library",
+   "Latitude": 41.6421,
+   "Longitude": -81.4042,
    "OrganizationID": "org-serling",
    "AddressID": "addr-library",
    "Name": "Serling Public Library, Main",
@@ -771,6 +773,8 @@
   },
   {
    "Key": "est-diner",
+   "Latitude": 41.6402,
+   "Longitude": -81.4065,
    "Name": "The Busy Bee Cafe",
    "EstablishmentType": "Restaurant",
    "Phone": "440-555-0184",
@@ -802,6 +806,8 @@
   },
   {
    "Key": "est-park",
+   "Latitude": 41.664,
+   "Longitude": -81.418,
    "Name": "Chagrin River Park",
    "EstablishmentType": "Park",
    "OrganizationID": "e-org-metro"
