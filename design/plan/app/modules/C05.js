@@ -1,3 +1,4 @@
+import { fold } from './fold.js';
 import { usd, r1, pl, and, mins, cap, day, sum, by, tally, isMine, name, plain, readCsv, toCsv, clockAt, atTime, agoText, creditOf, OWNED, owned, same, first, familyIds, addTo, asDay, daysBetween, nice, today } from './entertainment.js';
 import { html } from '../ui/base.js';
 import { steady, example, Metronome, Tuner } from './live-fun.js';
@@ -57,7 +58,7 @@ function readHistory(text) {
 }
 const sampleHistory = ({ store: s }) => { const old = s.byKey('Listens', 'c1-l-tens-1'); const t0 = old?.ListenedAt ?? Date.now() - 9 * 864e5; const one = (at, t, a, al, ms) => ({ ts: new Date(at).toISOString(), ip_addr: '192.0.2.44', platform: 'a phone', ms_played: ms, master_metadata_track_name: t, master_metadata_album_artist_name: a, master_metadata_album_album_name: al, skipped: ms < 3e4 }); return JSON.stringify([one(t0, 'Starman', 'David Bowie', 'The Rise and Fall of Ziggy Stardust and the Spiders from Mars', 250000), one(t0 + 864e5, 'Orbit Lullaby', 'Gateway Station', 'Gateway Station', 244000), one(t0 + 864e5 + 3e5, 'Airlock Waltz', 'Gateway Station', 'Gateway Station', 198000), one(t0 + 2 * 864e5, 'Seat 7A', 'The Gremlins on the Wing', 'Something on the Wing', 9000)], null, 1); };
 
-export default steady({
+const mod = steady({
   code: 'C05', icon: 'music', blurb: 'New music, shows, records, playlists, practice and everything you have heard live.',
   glance: [
     { label: 'Next show', kind: 'next', table: 'Events', field: 'StartTime', where: [['EventType', 'in', SHOWS], ['StartTime', 'onOrAfter', '{today}'], ['Status', 'isnt', 'Canceled']] },
@@ -226,7 +227,7 @@ export default steady({
       fields: [{ key: 'w', label: 'Look for', type: 'text', default: example('Moonlight Sonata') }, { key: 'i', label: 'Instrument', type: 'text', default: example('Theremin') }, { key: 'k', label: 'Key', type: 'text' }, { key: 'd', label: 'Level', type: 'select', options: ['', 'Beginner', 'Easy', 'Medium', 'Hard', 'Very hard'] }],
       run(v, { store: s }) {
         const l = s.where('SheetMusic', (x) => !v.w || plain(x.Name).includes(plain(v.w))); const shelf = s.all('SheetMusic').sort(by((x) => x.InstrumentText ?? 'zz')); const has = l.some((x) => plain(x.InstrumentText) === plain(v.i));
-        return { headline: l.length ? `You have ${pl(l.length, 'copy', 'copies')} of ${v.w || 'sheet music'}` : `Nothing saved for ${v.w}`, table: { cols: ['Your sheet music', 'For', 'Key', 'Level', 'Where'], rows: (l.length ? l : shelf).map((x) => [x.Name, x.InstrumentText ?? '', x.KeyText ?? '', x.Difficulty ?? '', x.BelongingID ? name(s, 'Rooms', s.get('Belongings', x.BelongingID)?.RoomID) || 'On paper' : x.AttachmentID ? 'A file' : 'Not filed']) }, steps: ['A piece can be public domain while a new edition of it is not. Check the date and the rules in your country before you copy.'], links: [{ label: `Search IMSLP for ${v.w || 'scores'}`, url: q('https://imslp.org/index.php?title=Special:Search&search=', v.w ?? '') }, { label: 'Mutopia Project', url: 'https://www.mutopiaproject.org' }, { label: 'Choral Public Domain Library', url: 'https://www.cpdl.org' }, { label: 'What is public domain? U.S. Copyright Office', url: 'https://www.copyright.gov' }], ...(v.w && !has ? { save: { label: `Save a copy for ${v.i || 'me'}`, table: 'SheetMusic', set: { Name: v.w, ScoreType: 'Sheet music', InstrumentText: v.i || null, KeyText: v.k || null, Difficulty: v.d || null, GotDate: today(), RightsStatus: 'Unknown', WorkID: l[0]?.WorkID ?? null } } } : {}) };
+        return { headline: l.length ? `You have ${pl(l.length, 'copy', 'copies')} of ${v.w || 'sheet music'}` : v.w ? `Nothing saved for ${v.w}` : 'No sheet music saved yet', table: { cols: ['Your sheet music', 'For', 'Key', 'Level', 'Where'], rows: (l.length ? l : shelf).map((x) => [x.Name, x.InstrumentText ?? '', x.KeyText ?? '', x.Difficulty ?? '', x.BelongingID ? name(s, 'Rooms', s.get('Belongings', x.BelongingID)?.RoomID) || 'On paper' : x.AttachmentID ? 'A file' : 'Not filed']) }, steps: ['A piece can be public domain while a new edition of it is not. Check the date and the rules in your country before you copy.'], links: [{ label: `Search IMSLP for ${v.w || 'scores'}`, url: q('https://imslp.org/index.php?title=Special:Search&search=', v.w ?? '') }, { label: 'Mutopia Project', url: 'https://www.mutopiaproject.org' }, { label: 'Choral Public Domain Library', url: 'https://www.cpdl.org' }, { label: 'What is public domain? U.S. Copyright Office', url: 'https://www.copyright.gov' }], ...(v.w && !has ? { save: { label: `Save a copy for ${v.i || 'me'}`, table: 'SheetMusic', set: { Name: v.w, ScoreType: 'Sheet music', InstrumentText: v.i || null, KeyText: v.k || null, Difficulty: v.d || null, GotDate: today(), RightsStatus: 'Unknown', WorkID: l[0]?.WorkID ?? null } } } : {}) };
       } },
     { key: 'care', name: 'Strings and instrument care', icon: 'wrench', about: 'Strings come due by months or by hours played, whichever is first.', features: ['C05-09'],
       fields: [{ key: 'i', label: 'Instrument', type: 'row', table: 'InstrumentDetails', default: ({ store: s }) => s.byKey('InstrumentDetails', 'c1-id-guitar')?.ID ?? null }, { key: 'h', label: 'Change strings every so many hours', type: 'number', help: 'Empty = the hours saved with this instrument.' }],
@@ -303,3 +304,6 @@ export default steady({
     'C05-23': { s: 'works', go: 'tool:practice', try: 'Elliott’s Starman climbs toward 100 beats, with the chorus jump first, and the minutes are saved to that spot. Type 88 as today’s clean speed and save it.' },
   },
 });
+export default fold(mod, [
+  { key: 'connect', name: 'Who made it, and what to hear next', about: 'Follow one album to the next, or see who wrote and played on it.', parts: [['connect', 'What to hear next'], ['who', 'Who wrote and played']] },
+]);

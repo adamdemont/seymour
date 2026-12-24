@@ -201,7 +201,7 @@ export default steady({
           ...(promised ? { warn: `You promised: “${promised.PromiseText}” ${whoName(store, promised)} are at ${placeText(store, promised)}.` } : v.mark && v.mark !== 'Nothing yet' && !todo.length ? { warn: 'Nothing that has aired is left to mark.' } : {}),
           ...(rows ? { steps: [`This marks ${pl(todo.length, 'episode')} for ${kid ? first(store, pw.PersonID) : pw.PeopleGroupID ? whoName(store, pw) : 'you'}${day ? '' : ', with no date'}.`], save: { label: `Mark ${pl(todo.length, 'episode')} watched`, rows } } : {}) };
       } },
-    { key: 'tonight', resultFirst: true, name: 'Tonight', icon: 'moon-star', about: 'New episodes today for shows someone here is watching, in your own time zone, beside the games you marked.', features: ['C10-02'],
+    { key: 'tonight', resultFirst: true, name: 'Tonight', icon: 'moon-star', about: 'What to watch tonight: new episodes of your shows and the games you marked, in your own time zone. For a film, see Movies.', features: ['C10-02'],
       fields: [{ key: 'save', label: 'Save me the time for', type: 'select', options: ({ store }) => [{ value: '', label: 'Nothing' }, ...tonightList(store).map((x) => ({ value: x.e.id, label: `${x.show}: ${x.e.name}` }))], default: '' }],
       run(v, { store }) {
         const l = tonightList(store); const held = heldToday(store); const games = store.where('PersonEvents', (p) => isMe(store, p.PersonID) && ['Will watch', 'Going'].includes(p.Status)).map((p) => store.get('Events', p.EventID)).filter((e) => e?.StartTime && asDay(e.StartTime) === today()); const pick = l.find((x) => x.e.id === Number(v.save));

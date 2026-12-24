@@ -1,6 +1,6 @@
 import { byKey } from './tech.js';
 import { KIDS } from './software.js';
-import { CARRIERS, FAILS, HOW, ONMAP, addresses, credit, deadSpots, enough, guestCard, kids, kit, mainRooms, map, mobile, moving, network, outage, publicWifi, records, remote, routerCare, signal, slow, smart, speed, travel, who, wired } from './networks.js';
+import { CARRIERS, FAILS, HOW, ONMAP, addresses, credit, deadSpots, enough, guestCard, kids, kit, mainRooms, map, mobile, moving, network, outage, publicWifi, records, remote, routerCare, signal, slow, smart, speed, travel, who, wired, wrong, TROUBLE } from './networks.js';
 
 const room = (k, o = {}) => ({ key: 'room', label: 'Room', type: 'row', table: 'Rooms', where: mainRooms, sort: 'Name', default: byKey('Rooms', k), ...o });
 const homeNet = { key: 'net', label: 'Network', type: 'row', table: 'Networks', where: [['NetworkType', 'is', 'Home']], default: byKey('Networks', 'l-net-home') };
@@ -10,23 +10,56 @@ const IN_USE = ['Status', 'notin', ['Gone', 'Stolen', 'Lost']];
 
 export default {
   code: 'L03', icon: 'network',
-  blurb: 'Why it is slow, who is on your Wi-Fi, what plugs in where, and how to get the speed you pay for.',
+  blurb: 'Say what is wrong with the internet, Wi-Fi or phone, and get the steps. The rest is here when you want it.',
   glance: [
     { label: 'Your internet', kind: 'tool', tool: 'speed' },
     { label: 'On your Wi-Fi', kind: 'tool', tool: 'who' },
-    { label: 'Phones', kind: 'tool', tool: 'mobile' },
     { label: 'Router care', kind: 'next', table: 'NetworkEquipment', field: 'NextCareDate' },
   ],
   tabs: [
-    { id: 'networks', name: 'Your networks', blocks: [{ tool: 'slow' }, { name: 'Every network you use', table: 'Networks', view: 'cards', group: 'NetworkType', where: [['Status', 'isnt', 'Forgotten']], show: ['SSID', 'Security', 'ServiceSubscriptionID', 'EstablishmentID', 'LastUsedDate'], addName: 'a network' }, { tool: 'network' }, { tool: 'public' }] },
-    { id: 'speed', name: 'Slow or down', blocks: [{ tool: 'outage' }, { tool: 'speed' }, { tool: 'dead-spots' }, { tool: 'enough' }, { tool: 'credit' }, { name: 'Every outage', table: 'Outages', view: 'timeline', date: 'StartedAt', where: [['OutageKind', 'in', ['Internet', 'Mobile', 'Phone']]], show: ['Problem', 'WhoseProblem', 'CauseText', 'CreditAsked', 'CreditStatus'], addName: 'an outage', add: { OutageKind: 'Internet', Problem: 'Down' } }, { name: 'Every test', table: 'ConnectionTests', view: 'table', sort: 'TestedAt down', show: ['TestedAt', 'RoomID', 'ConnectedBy', 'DownloadMbps', 'UploadMbps', 'SignalDBM', 'ChangeText'], add: false }] },
-    { id: 'map', name: 'Map', blocks: [{ tool: 'map' }, { tool: 'wired' }, { name: 'Cables', table: 'NetworkLinks', view: 'table', show: ['CableGrade', 'LengthFeet', 'MeasuredMbps', 'Status', 'Notes'], addName: 'a cable' }, { name: 'Wall jacks', table: 'WallJacks', view: 'cards', show: ['RoomID', 'JackType', 'WorkState', 'WhereText'], addName: 'a jack' }] },
-    { id: 'devices', name: 'Devices', blocks: [{ tool: 'who' }, { name: 'Every device seen', table: 'NetworkDevices', view: 'list', group: 'Trust', sort: 'LastSeenAt down', show: ['NetworkID', 'ConnectsBy', 'IPAddress', 'LastSeenAt', 'WhatIFound'], addName: 'a device', add: { AddedFrom: 'You' } }, { tool: 'guest-card' }, { tool: 'smart' }, { name: 'What talks to what', table: 'SmartDevices', view: 'list', group: 'Radio', show: ['HubItemID', 'WorksWithoutInternet', 'IfItFails', 'LastSeenAt'], add: false }] },
-    { id: 'router', name: 'Router', blocks: [{ tool: 'router-care' }, { tool: 'kit' }, { name: 'Your boxes', table: 'NetworkEquipment', view: 'cards', show: ['EquipmentRole', 'FirmwareVersion', 'UpdatesItself', 'NextCareDate', 'LightsText'], addName: 'a box' }] },
-    { id: 'phones', name: 'Phones', blocks: [{ tool: 'mobile' }, { name: 'Phone lines', table: 'PhoneLines', view: 'cards', where: [['Status', 'isnt', 'Canceled']], show: ['PersonID', 'HardwareItemID', 'LineCost', 'DataAllowanceGB', 'TransferLock'], addName: 'a line' }, { tool: 'signal' }, { name: 'Data used each month', table: 'DataUse', view: 'table', where: [['PhoneLineID', 'filled']], sort: 'PeriodStartDate down', show: ['PhoneLineID', 'PeriodStartDate', 'UsedGB', 'HotspotGB', 'OverageCost'], addName: 'a month' }, { name: 'Plans you are looking at', table: 'ServicePlanOptions', view: 'cards', show: ['ServiceKind', 'MonthlyPrice', 'PriceAfterPromo', 'DownloadMbps', 'Verdict', 'OfferEndDate'], addName: 'a plan' }] },
-    { id: 'kids', name: 'Kids', blocks: [{ tool: 'kids' }, { name: 'Rules that are set', table: 'ChildAccessRules', view: 'cards', group: 'PersonID', show: ['RuleType', 'HardwareItemID', 'IsOn', 'DaysText', 'Details', 'ReviewDate'], addName: 'a rule' }, { name: 'Screen time by week', table: 'ScreenTime', view: 'table', sort: 'WeekStartDate down', show: ['PersonID', 'WeekStartDate', 'Hours', 'TargetHours', 'TopSoftwareProductID'], addName: 'a week' }] },
-    { id: 'moves', name: 'Travel and moving', blocks: [{ tool: 'travel' }, { name: 'Connections for trips', table: 'TripConnections', view: 'cards', show: ['TripID', 'HardwareItemID', 'DataGB', 'Price', 'Status', 'InstallByDate'], addName: 'a travel plan' }, { tool: 'moving' }] },
-    { id: 'advanced', name: 'Addresses', note: 'For the person who runs the network. Everyone else can skip it.', blocks: [{ tool: 'addresses' }, { name: 'Open doors', table: 'PortForwards', view: 'table', show: ['OutsidePort', 'Protocol', 'IsOpen', 'AllowedFrom', 'Reason', 'ReviewDate'], addName: 'an open port' }, { tool: 'remote' }, { name: 'Checks from outside', note: 'A sample. Checking your own address from outside is a later step.', table: 'OpenDoorChecks', view: 'list', sort: 'CheckedAt down', show: ['PortNumber', 'ServiceGuess', 'Verdict', 'CheckedAt', 'Notes'], add: false }, { tool: 'records' }, { name: 'The words, in plain English', table: 'TechTerms', view: 'list', group: 'TermKind', show: ['PlainText', 'Verdict', 'RiskText', 'InsteadText', 'CheckedDate'], add: false }] },
+    { id: 'wrong', name: 'What is wrong?', blocks: [
+      { tool: 'wrong' },
+      { name: 'Every outage', table: 'Outages', view: 'timeline', date: 'StartedAt', where: [['OutageKind', 'in', ['Internet', 'Mobile', 'Phone']]], show: ['Problem', 'WhoseProblem', 'CauseText', 'CreditAsked', 'CreditStatus'], addName: 'an outage', add: { OutageKind: 'Internet', Problem: 'Down' } },
+    ] },
+    { id: 'networks', name: 'Your Wi-Fi', blocks: [
+      { tool: 'guest-card' },
+      { name: 'Every network you use', table: 'Networks', view: 'cards', group: 'NetworkType', where: [['Status', 'isnt', 'Forgotten']], show: ['SSID', 'Security', 'ServiceSubscriptionID', 'EstablishmentID', 'LastUsedDate'], addName: 'a network' },
+      { tool: 'network' },
+      { tool: 'router-care' },
+      { tool: 'kit' },
+      { name: 'Your boxes', table: 'NetworkEquipment', view: 'cards', show: ['EquipmentRole', 'FirmwareVersion', 'UpdatesItself', 'NextCareDate', 'LightsText'], addName: 'a box' },
+    ] },
+    { id: 'devices', name: 'Devices', blocks: [
+      { tool: 'who' },
+      { name: 'Every device seen', table: 'NetworkDevices', view: 'list', group: 'Trust', sort: 'LastSeenAt down', show: ['NetworkID', 'ConnectsBy', 'IPAddress', 'LastSeenAt', 'WhatIFound'], addName: 'a device', add: { AddedFrom: 'You' } },
+    ] },
+    { id: 'phones', name: 'Phones and trips', blocks: [
+      { tool: 'mobile' },
+      { name: 'Phone lines', table: 'PhoneLines', view: 'cards', where: [['Status', 'isnt', 'Canceled']], show: ['PersonID', 'HardwareItemID', 'LineCost', 'DataAllowanceGB', 'TransferLock'], addName: 'a line' },
+      { tool: 'signal' },
+      { name: 'Data used each month', table: 'DataUse', view: 'table', where: [['PhoneLineID', 'filled']], sort: 'PeriodStartDate down', show: ['PhoneLineID', 'PeriodStartDate', 'UsedGB', 'HotspotGB', 'OverageCost'], addName: 'a month' },
+      { name: 'Plans you are looking at', table: 'ServicePlanOptions', view: 'cards', show: ['ServiceKind', 'MonthlyPrice', 'PriceAfterPromo', 'DownloadMbps', 'Verdict', 'OfferEndDate'], addName: 'a plan' },
+      { tool: 'travel' },
+      { name: 'Connections for trips', table: 'TripConnections', view: 'cards', show: ['TripID', 'HardwareItemID', 'DataGB', 'Price', 'Status', 'InstallByDate'], addName: 'a travel plan' },
+      { tool: 'moving' },
+    ] },
+    { id: 'kids', name: 'Kids', blocks: [
+      { tool: 'kids' },
+      { name: 'Rules that are set', table: 'ChildAccessRules', view: 'cards', group: 'PersonID', show: ['RuleType', 'HardwareItemID', 'IsOn', 'DaysText', 'Details', 'ReviewDate'], addName: 'a rule' },
+      { name: 'Screen time by week', table: 'ScreenTime', view: 'table', sort: 'WeekStartDate down', show: ['PersonID', 'WeekStartDate', 'Hours', 'TargetHours', 'TopSoftwareProductID'], addName: 'a week' },
+    ] },
+    { id: 'advanced', name: 'For the network person', note: "For the person who runs the network. Everyone else can skip it.", blocks: [
+      { tool: 'map' },
+      { tool: 'wired' },
+      { name: 'Cables', table: 'NetworkLinks', view: 'table', show: ['CableGrade', 'LengthFeet', 'MeasuredMbps', 'Status', 'Notes'], addName: 'a cable' },
+      { name: 'Wall jacks', table: 'WallJacks', view: 'cards', show: ['RoomID', 'JackType', 'WorkState', 'WhereText'], addName: 'a jack' },
+      { name: 'What talks to what', table: 'SmartDevices', view: 'list', group: 'Radio', show: ['HubItemID', 'WorksWithoutInternet', 'IfItFails', 'LastSeenAt'], add: false },
+      { name: 'Every test', table: 'ConnectionTests', view: 'table', sort: 'TestedAt down', show: ['TestedAt', 'RoomID', 'ConnectedBy', 'DownloadMbps', 'UploadMbps', 'SignalDBM', 'ChangeText'], add: false },
+      { tool: 'addresses' },
+      { name: 'Open doors', table: 'PortForwards', view: 'table', show: ['OutsidePort', 'Protocol', 'IsOpen', 'AllowedFrom', 'Reason', 'ReviewDate'], addName: 'an open port' },
+      { name: 'Checks from outside', note: 'A sample. Checking your own address from outside is a later step.', table: 'OpenDoorChecks', view: 'list', sort: 'CheckedAt down', show: ['PortNumber', 'ServiceGuess', 'Verdict', 'CheckedAt', 'Notes'], add: false },
+      { name: 'The words, in plain English', table: 'TechTerms', view: 'list', group: 'TermKind', show: ['PlainText', 'Verdict', 'RiskText', 'InsteadText', 'CheckedDate'], add: false },
+    ] },
   ],
   actions: {
     Networks: [
@@ -46,6 +79,7 @@ export default {
     ServicePlanOptions: [{ label: 'Best so far', icon: 'star', if: [['Verdict', 'is', 'Looking']], do: [{ change: 'row', set: { Verdict: 'Best so far' } }] }, { label: 'Rule it out', icon: 'x', if: [['Verdict', 'in', ['Looking', 'Best so far']]], do: [{ change: 'row', set: { Verdict: 'Ruled out' } }] }],
   },
   tools: [
+    { key: 'wrong', name: 'What is wrong?', icon: 'circle-help', about: 'Pick what you see: no internet, slow, one room, one device, no signal or a stranger on the Wi-Fi. You get the steps. For when the internet is down or not working.', features: ['L03-02', 'L03-06'], fields: [{ key: 'what', label: 'What do you see?', type: 'select', buttons: true, options: TROUBLE, default: ({ store }) => TROUBLE[store.where('Outages', (o) => !o.EndedAt && o.OutageKind === 'Internet').length ? 0 : 1] }, room('room-garage', { help: 'Only for "Bad in one room".' })], run: wrong },
     { key: 'slow', resultFirst: true, name: 'Why is it slow?', icon: 'gauge', about: 'From the street to the room: finds which part is slow, then the steps for it.', features: ['L03-02'], fields: [{ key: 'where', label: 'Where', type: 'select', options: ['At home, on Wi-Fi', 'By cable', 'Away, on my phone'] }, homeNet, room('room-garage'), line({ help: 'Only for "Away, on my phone".' })], run: slow },
     { key: 'outage', name: 'The internet is out', icon: 'cloud-off', about: 'What to check, who to call and how to use your phone instead. Works with no internet.', features: ['L03-06'], fields: [homeNet, { key: 'what', label: 'Right now', type: 'select', options: ['Working through it', 'It just went down', 'It is back'] }], run: outage },
     { key: 'speed', resultFirst: true, name: 'Speed log', icon: 'chart-column', about: 'Every test by room, beside the plan you pay for.', features: ['L03-03'], fields: [room('room-office'), how, { key: 'down', label: 'Download (Mbps)', type: 'number' }, { key: 'up', label: 'Upload (Mbps)', type: 'number' }, { key: 'ping', label: 'Ping (ms)', type: 'number' }, { key: 'busy', label: 'Was the house busy?', type: 'checkbox' }, change], run: speed },
@@ -72,7 +106,7 @@ export default {
   ],
   features: {
     'L03-01': { s: 'works', go: 'tool:network', try: 'Pick Maple Street for the plan, boxes and addresses. Then pick Tricorder Mobile: the same page shows phone lines instead.' },
-    'L03-02': { s: 'works', go: 'tool:slow', try: "Pick the garage, then the kitchen, and see each part from the street in. Then pick \"Away, on my phone\" and Elliott's line: it used up its data." },
+    'L03-02': { s: 'works', go: 'tab:wrong', try: "Press each answer under What do you see? and read the steps. Then open Why is it slow? under Tools: pick the garage, then the kitchen, and see each part from the street in. Then pick \"Away, on my phone\" and Elliott's line: it used up its data." },
     'L03-03': { s: 'link', go: 'tool:speed', try: 'Open the speed test, type what it says and save. The bar for that room changes at once.', gap: 'The test runs on their site. You type the numbers in.' },
     'L03-04': { s: 'works', go: 'tool:router-care', try: "Pick Narcissus: a known flaw comes first. Then pick Mom's router, which still has the sign-in from its sticker." },
     'L03-05': { s: 'works', go: 'tool:mobile', try: "Elliott went over his 5 GB. The other plan looks cheaper, but Morgan's phone credits are counted against it." },

@@ -56,6 +56,10 @@
   "Subjects": [
     {"Key":"b-subj-english","Code":"23.0101","Name":"English Language and Literature, General"},
     {"Key":"b-subj-library","Code":"25.0101","Name":"Library and Information Science"},
+    {"Key":"b-subj-science","Code":"40.0101","Name":"Physical Sciences, General"},
+    {"Key":"b-subj-social","Code":"45.0101","Name":"Social Sciences, General"},
+    {"Key":"b-subj-arts","Code":"50.0101","Name":"Visual and Performing Arts, General"},
+    {"Key":"b-subj-pe","Code":"31.0501","Name":"Sports, Kinesiology, and Physical Education/Fitness, General"},
     {"Key":"b-subj-archives","Code":"25.0103","Name":"Archives/Archival Administration"},
     {"Key":"b-subj-astro","Code":"40.0201","Name":"Astronomy"},
     {"Key":"b-subj-physics","Code":"40.0801","Name":"Physics, General"},

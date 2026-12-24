@@ -75,15 +75,41 @@ const mod = {
     { label: 'References who said yes', kind: 'count', table: 'WorkReferences', where: [['Status', 'is', 'Agreed']] },
   ],
   tabs: [
-    { id: 'work', name: 'Work record', blocks: [{ name: 'Jobs', table: 'PersonOrganizations', view: 'list', sort: 'StartDate down', where: JOB_WHERE, show: ['StartDate', 'EndDate', 'Location', 'HoursPerWeek', 'SupervisorPersonID', 'EndType'], add: { RoleKind: 'Job' } }, { name: 'Volunteer and board work', table: 'PersonOrganizations', view: 'list', where: [['RoleKind', 'in', ['Volunteer role', 'Board or officer', 'Public office']]], show: ['StartDate', 'HoursPerWeek', 'SupervisorText'], add: { RoleKind: 'Volunteer role' } }, { name: 'What happened to old employers', table: 'OrganizationChanges', view: 'table', show: ['ChangeType', 'ChangeDate', 'SuccessorOrganizationID', 'OldName', 'RecordsContactPhone'] }] },
-    { id: 'wins', name: 'Accomplishments', blocks: [{ name: 'Finish these', table: 'Achievements', view: 'list', sort: 'AchievedDate down', where: [['Readiness', 'isnt', 'Ready to use']], show: ['Readiness', 'AchievedDate', 'PersonOrganizationID'], add: false, empty: 'Every one has a number. Well done.' }, { name: 'Ready to use', table: 'Achievements', view: 'list', sort: 'AchievedDate down', where: [['Readiness', 'is', 'Ready to use']], show: ['ResumeWording', 'AchievementType', 'AchievedDate', 'Competency', 'PersonOrganizationID'] }] },
-    { id: 'resumes', name: 'Résumés', blocks: [{ tool: 'resume' }, { tool: 'first-resume' }, { name: 'Versions', table: 'Resumes', view: 'cards', show: ['ResumeFormat', 'ResumeLength', 'TargetJobTitleID', 'Headline', 'Notes'] }, { name: 'Which version went where', table: 'ApplicationDocuments', view: 'table', sort: 'SentAt down', where: [['DocumentType', 'is', 'Résumé']], show: ['JobApplicationID', 'ResumeID', 'Status', 'SentAt', 'AttachmentID'] }, { name: 'Public page', table: 'PublicPages', view: 'list', show: ['IsOn', 'TurnOffDate', 'ViewCount', 'LastViewedAt'] }] },
-    { id: 'skills', name: 'Skills', blocks: [{ tool: 'skills' }, { name: 'Your skills', table: 'PersonSkills', view: 'list', group: 'Proficiency', where: [['PersonID', 'me']], show: ['TargetProficiency', 'WantsToUseMore', 'LastUsedYear'] }, { name: 'Languages', table: 'PersonLanguages', view: 'list', show: ['Proficiency', 'ReadingLevel', 'WritingLevel'] }] },
-    { id: 'licenses', name: 'Licenses', blocks: [{ name: 'Licenses and certificates', table: 'PersonCertifications', view: 'list', group: 'Status', sort: 'ExpirationDate up', show: ['ExpirationDate', 'LateUntilDate', 'PersonID', 'CredentialLastFour', 'RenewalFee'] }, { tool: 'renew' }, { name: 'Being ended by the issuer', table: 'Certifications', view: 'table', where: [['RetiresOn', 'filled']], show: ['RetiresOn'], okEmpty: true, add: false, empty: 'None of yours. If an issuer retires one, its last date shows here.' }] },
-    { id: 'timeline', name: 'Timeline', blocks: [{ tool: 'gaps' }, { name: 'Jobs and roles', table: 'PersonOrganizations', view: 'timeline', date: 'StartDate', where: [['PersonID', 'me'], ['StartDate', 'filled']], show: ['EndDate', 'EmploymentType'], add: false }, { name: 'Schools', table: 'PersonEducation', view: 'timeline', date: 'StartDate', where: [['EducationStatus', 'in', ['Attending', 'Graduated', 'Attended']], ['PersonID', 'me']], show: ['EndDate', 'Credential'], add: false }, { name: 'Time between jobs', table: 'CareerGaps', view: 'list', sort: 'StartDate down', show: ['PersonID', 'StartDate', 'EndDate', 'Wording', 'ConfirmedByPersonID', 'ShowOnResume'] }] },
-    { id: 'references', name: 'References', table: 'WorkReferences', view: 'cards', sort: 'SortOrder up', where: [['ReferencePersonID.IsDeceased', 'isnt', 1]], show: ['PersonID', 'Status', 'Relationship', 'TalkingPoints', 'LastAskedDate', 'AskAgainDate'] },
-    { id: 'samples', name: 'Portfolio', blocks: [{ name: 'In your portfolio', table: 'Achievements', view: 'gallery', where: [['IsInPortfolio', 'is', 1]], show: ['Role', 'AchievedDate'], add: { IsInPortfolio: 1, AchievementType: 'Project' } }, { name: 'Work samples', table: 'WorkSamples', view: 'list', show: ['SharingRule', 'SampleType', 'MyPart', 'SampleURL'] }, { name: 'Articles and talks', table: 'PublicationDetails', view: 'table', show: ['PublishStatus', 'ContainerTitle', 'MyAuthorRole', 'RevisionDueDate'] }] },
-    { id: 'answers', name: 'Ready answers', table: 'WorkProfiles', view: 'cards', show: ['WorkAuthorization', 'SearchStatus', 'AvailableText', 'LowestPay', 'TargetPay', 'ShiftsAccepted', 'WillRelocate', 'UpdatedByYouDate'], note: 'The things every application asks, answered once.' },
+    { id: 'work', name: 'Work record', blocks: [
+      { name: 'Jobs', table: 'PersonOrganizations', view: 'list', sort: 'StartDate down', where: JOB_WHERE, show: ['StartDate', 'EndDate', 'Location', 'HoursPerWeek', 'SupervisorPersonID', 'EndType'], add: { RoleKind: 'Job' } },
+      { name: 'Volunteer and board work', table: 'PersonOrganizations', view: 'list', where: [['RoleKind', 'in', ['Volunteer role', 'Board or officer', 'Public office']]], show: ['StartDate', 'HoursPerWeek', 'SupervisorText'], add: { RoleKind: 'Volunteer role' } },
+      { name: 'What happened to old employers', table: 'OrganizationChanges', view: 'table', show: ['ChangeType', 'ChangeDate', 'SuccessorOrganizationID', 'OldName', 'RecordsContactPhone'] },
+      { tool: 'gaps' },
+      { name: 'Jobs and roles', table: 'PersonOrganizations', view: 'timeline', date: 'StartDate', where: [['PersonID', 'me'], ['StartDate', 'filled']], show: ['EndDate', 'EmploymentType'], add: false },
+      { name: 'Schools', table: 'PersonEducation', view: 'timeline', date: 'StartDate', where: [['EducationStatus', 'in', ['Attending', 'Graduated', 'Attended']], ['PersonID', 'me']], show: ['EndDate', 'Credential'], add: false },
+      { name: 'Time between jobs', table: 'CareerGaps', view: 'list', sort: 'StartDate down', show: ['PersonID', 'StartDate', 'EndDate', 'Wording', 'ConfirmedByPersonID', 'ShowOnResume'] },
+    ] },
+    { id: 'resumes', name: 'Résumés', blocks: [
+      { tool: 'resume' },
+      { tool: 'first-resume' },
+      { name: 'Versions', table: 'Resumes', view: 'cards', show: ['ResumeFormat', 'ResumeLength', 'TargetJobTitleID', 'Headline', 'Notes'] },
+      { name: 'Which version went where', table: 'ApplicationDocuments', view: 'table', sort: 'SentAt down', where: [['DocumentType', 'is', 'Résumé']], show: ['JobApplicationID', 'ResumeID', 'Status', 'SentAt', 'AttachmentID'] },
+      { name: 'Public page', table: 'PublicPages', view: 'list', show: ['IsOn', 'TurnOffDate', 'ViewCount', 'LastViewedAt'] },
+      { name: 'Ready answers', table: 'WorkProfiles', view: 'cards', show: ['WorkAuthorization', 'SearchStatus', 'AvailableText', 'LowestPay', 'TargetPay', 'ShiftsAccepted', 'WillRelocate', 'UpdatedByYouDate'], note: 'The things every application asks, answered once.' },
+    ] },
+    { id: 'wins', name: 'Wins and samples', blocks: [
+      { name: 'Finish these', table: 'Achievements', view: 'list', sort: 'AchievedDate down', where: [['Readiness', 'isnt', 'Ready to use']], show: ['Readiness', 'AchievedDate', 'PersonOrganizationID'], add: false, empty: 'Every one has a number. Well done.' },
+      { name: 'Ready to use', table: 'Achievements', view: 'list', sort: 'AchievedDate down', where: [['Readiness', 'is', 'Ready to use']], show: ['ResumeWording', 'AchievementType', 'AchievedDate', 'Competency', 'PersonOrganizationID'] },
+      { name: 'In your portfolio', table: 'Achievements', view: 'gallery', where: [['IsInPortfolio', 'is', 1]], show: ['Role', 'AchievedDate'], add: { IsInPortfolio: 1, AchievementType: 'Project' } },
+      { name: 'Work samples', table: 'WorkSamples', view: 'list', show: ['SharingRule', 'SampleType', 'MyPart', 'SampleURL'] },
+      { name: 'Articles and talks', table: 'PublicationDetails', view: 'table', show: ['PublishStatus', 'ContainerTitle', 'MyAuthorRole', 'RevisionDueDate'] },
+    ] },
+    { id: 'skills', name: 'Skills and licenses', blocks: [
+      { tool: 'skills' },
+      { name: 'Your skills', table: 'PersonSkills', view: 'list', group: 'Proficiency', where: [['PersonID', 'me']], show: ['TargetProficiency', 'WantsToUseMore', 'LastUsedYear'] },
+      { name: 'Languages', table: 'PersonLanguages', view: 'list', show: ['Proficiency', 'ReadingLevel', 'WritingLevel'] },
+      { name: 'Licenses and certificates', table: 'PersonCertifications', view: 'list', group: 'Status', sort: 'ExpirationDate up', show: ['ExpirationDate', 'LateUntilDate', 'PersonID', 'CredentialLastFour', 'RenewalFee'] },
+      { tool: 'renew' },
+      { name: 'Being ended by the issuer', table: 'Certifications', view: 'table', where: [['RetiresOn', 'filled']], show: ['RetiresOn'], okEmpty: true, add: false, empty: 'None of yours. If an issuer retires one, its last date shows here.' },
+    ] },
+    { id: 'references', name: 'References', blocks: [
+      { name: 'References', table: 'WorkReferences', view: 'cards', sort: 'SortOrder up', where: [['ReferencePersonID.IsDeceased', 'isnt', 1]], show: ['PersonID', 'Status', 'Relationship', 'TalkingPoints', 'LastAskedDate', 'AskAgainDate'] },
+    ] },
   ],
   actions: {
     PersonCertifications: [
@@ -120,7 +146,7 @@ const mod = {
           fileName: `${person(store, b.who)} resume`, table: b.targeted ? { cols: ['Bullet picked', 'Why'], rows: b.used.slice(0, 8).map((x) => [clip(x.a.Name, 70), x.s.sk.length ? `Shows ${list(x.s.sk.map(nm)).toLowerCase()}` : x.s.w.length > 1 ? 'Uses their words' : 'Best from that job']) } : null, text: b.text,
           save: { label: 'Save as a new version', rows: [{ table: 'Resumes', set: { Name: b.targeted ? clip(`For ${name}`, 80) : `${nameOnly(store, b.who)}, general`, PersonID: b.who, TargetJobTitleID: b.want.jt?.ID ?? null, Headline: b.r?.Headline ?? null, Summary: b.r?.Summary ?? null, CopiedFromResumeID: b.r?.ID ?? null, ResumeFormat: 'Hybrid', ResumeLength: b.pages > 1 ? 'Two pages' : 'One page', LastCheckedAt: Date.now() } }, ...sections.map((s, i) => ({ table: 'ResumeSections', set: { ResumeID: '@0', SectionType: s, Heading: s === 'Certifications' ? 'Licenses and certificates' : s, IsShown: 1, SortOrder: i + 1 } })), ...b.jobs.map((j, i) => ({ table: 'ResumeItems', set: { ResumeID: '@0', ResumeSectionID: '@2', PersonOrganizationID: j.ID, SortOrder: i * 10, IsShown: 1 } })), ...b.used.map((x, i) => ({ table: 'ResumeItems', set: { ResumeID: '@0', ResumeSectionID: '@2', AchievementID: x.a.ID, SortOrder: b.jobs.findIndex((j) => j.ID === x.a.PersonOrganizationID) * 10 + i + 1, IsShown: 1 } }))] } };
       } },
-    { key: 'first-resume', name: 'First résumé', about: 'For a teen or anyone who has not had a job. Answer three questions and get a page to hand over.', icon: 'sprout', features: ['A02-03'], fields: [{ ...whoPick('Who is it for'), default: ({ store }) => { const y = workFolk(store).filter((id) => !rolesOf(store, id).length); return y[0] ?? store.me()?.ID ?? null; } },
+    { key: 'first-resume', name: 'First résumé', about: 'A first resume for a teen or anyone who has not had a job. Answer three questions and get a page to hand over.', icon: 'sprout', features: ['A02-03'], fields: [{ ...whoPick('Who is it for'), default: ({ store }) => { const y = workFolk(store).filter((id) => !rolesOf(store, id).length); return y[0] ?? store.me()?.ID ?? null; } },
       { key: 'did', label: 'What have you done? One on a line', type: 'textarea', default: ({ store }) => { const id = workFolk(store).find((x) => !rolesOf(store, x).length); return winsOf(store, id).length ? null : 'Watched two cousins after school\nMowed lawns for three neighbors'; }, help: 'Babysitting, yard work, a club, a team, a fair, helping at a relative\'s shop. Add how many and how often.' },
       { key: 'good', label: 'What do people count on you for?', type: 'text', default: 'being on time, staying calm, learning fast' }, { key: 'free', label: 'When can you work?', type: 'text', default: 'After 3:30 PM on school days, and weekends' }],
       run: (v, { store, today }) => {
@@ -166,9 +192,9 @@ const mod = {
     'A02-01': { s: 'works', go: 'tab:work', try: 'Open Dispatch coordinator to see dates, supervisor and pay in one place. "Fill in an application" lists what is still blank.' },
     'A02-02': { s: 'works', go: 'tab:wins', try: '"Story night drew a full room" waits at the top for a number. Open it, add one, then press "It is ready to use".' },
     'A02-03': { s: 'partly', go: 'tool:resume', try: 'Aim it at the Cyberdyne posting and read why each bullet was picked. Press Save for Word and open the file. Then pick Morgan or Elliott as the person.', gap: 'The Word file is a page that Word opens, and Print can save a PDF. A true .docx and a one-press PDF come in the real app.' },
-    'A02-04': { s: 'works', go: 'tab:licenses', try: 'Basic Life Support is Renewing. In Renew a license, start the new entry and it is linked to the old one. Pick the nursing license to see how many credits are left first.' },
+    'A02-04': { s: 'works', go: 'tab:skills', try: 'Basic Life Support is Renewing. In Renew a license, start the new entry and it is linked to the old one. Pick the nursing license to see how many credits are left first.' },
     'A02-05': { s: 'works', go: 'tool:import', try: 'The sample LinkedIn file has three jobs. Two are already here, so only Night cook at Twilight Diner would be added.' },
-    'A02-06': { s: 'works', go: 'tab:timeline', try: 'Read the gaps found at the top, then follow jobs and schools down the page from newest to oldest.' },
+    'A02-06': { s: 'works', go: 'tab:work', try: 'Read the gaps found at the top, then follow jobs and schools down the page from newest to oldest.' },
     'A02-07': { s: 'works', go: 'tool:skills', try: 'Freight dispatching shows Rusty because it was last used in 2021. Records management shows several proofs.' },
     'A02-08': { s: 'works', go: 'tool:references', try: 'Romney Wordsworth is left off because he does not know about the search. Walter Jameson is due to be asked again.' },
     'A02-09': { s: 'net', go: 'tool:cite', try: 'Switch from APA to Chicago and the article on train timetables changes style. The paper still being revised is listed under Not out yet.', gap: 'Pasting a DOI makes a link to the official record. Filling in the title and authors by itself needs the internet service.' },
@@ -186,7 +212,7 @@ const mod = {
     'A02-22': { s: 'premium', go: 'record:PublicPages:a2-page-port', try: 'See the page address, its view count and the day it turns off. Press "Turn the page off" to stop it.', gap: 'Nothing is really published from the prototype. The settings and the off switch are here.' },
     'A02-23': { s: 'partly', go: 'tool:copy', try: 'Pick Dispatch coordinator. Month and year are split the way application sites ask, and blanks are named at the top.', gap: 'It copies the whole job at once. The panel that sits beside a website, one field at a time, comes with the real app.' },
     'A02-24': { s: 'works', go: 'tool:gaps', try: 'The years at home with a baby already have words. Read what to put on paper and what to say if they ask. Pick Morgan to see hers.' },
-    'A02-25': { s: 'works', go: 'tab:samples', try: 'Three work samples, each marked Yes, Ask first or No. "Winter route planner" belongs to Blue Sun, so it never goes out. Pick Morgan in the portfolio page for her checklist.' },
+    'A02-25': { s: 'works', go: 'tab:wins', try: 'Three work samples, each marked Yes, Ask first or No. "Winter route planner" belongs to Blue Sun, so it never goes out. Pick Morgan in the portfolio page for her checklist.' },
   },
 };
 

@@ -1,4 +1,5 @@
 // Residence: what is due, how the house works, who to call, and what it all costs.
+import { startWith } from './start.js';
 import { addTo, today } from '../core/dates.js';
 import { homeField, home0, residents, TROUBLE, emergency, seasonPlan, thisMonth, HAZARDS, seasonScore, wearOut, findManual, FIXES, fixIt, packet, clean, guestPage, mail, paint, floor, roomPlan, pros } from './house.js';
 import { elec, mortgageOf, billJump, energy, solar, water, internet, quotes, projectNow, remodel, mortgage, lease, repairLetter, houseBook, rental, records, fraud, smart, askHouse } from './house-money.js';
@@ -13,7 +14,7 @@ const fixNow = ({ store }) => { const l = FIXES({ store }); const open = store.w
 /** The home project under way, before any that is waiting or done. */
 const projectOn = ({ store }) => { const l = store.where('Projects', { ProjectKind: 'Home' }); return (l.find((p) => p.Status === 'In progress') ?? l.find((p) => p.Status !== 'Completed') ?? l[0])?.ID ?? null; };
 
-export default {
+export default startWith({
   code: 'G01', icon: 'house',
   blurb: 'Your home on one page: what is due, where the shutoffs are, who to call and what it costs.',
   glance: [
@@ -117,4 +118,4 @@ export default {
     'G01-30': { s: 'works', go: 'tool:packet', try: 'The basement crack grew an inch and a half and is drawn as a line. Type what you see today and save it as a new look.' },
     'G01-31': { s: 'works', go: 'tool:ready', try: 'See the score for the cold and the three jobs left. Pick the car check, say it is done and save. Then try Power outage.' },
   },
-};
+});

@@ -18,6 +18,7 @@ export function updateList(s, now = today()) {
   return out.sort((a, b) => a.rank - b.rank || (a.days ?? 9e5) - (b.days ?? 9e5));
 }
 export function updates(v, { store: s }) {
+  if (!s.all('SoftwareInstallations').length) return { headline: 'Nothing to check yet', steps: ['Add a device under Hardware, then the system it runs here.', 'You can turn on automatic updates today without Seymour. It is the best single step.'] };
   const l = updateList(s).filter((x) => !v.item || x.h.ID === v.item); const act = l.filter((x) => x.rank < 9); const gone = act.filter((x) => x.rank === 0);
   return { headline: act.length ? `${plural(act.length, 'thing')} to update or plan for` : 'Everything is up to date, as far as we know', warn: gone.length ? `${list(gone.map((x) => `${x.h.Name} runs ${verName(s, x.v) ?? x.p.Name}`))}, which gets no more security fixes.` : null, lines: act.map((x) => ({ label: `${verName(s, x.v) ?? x.p.Name} on ${x.h.Name}`, value: x.rank === 0 ? `Ended ${sh(x.end)}` : x.newer ? `${x.newer.VersionNumber} is out` : `Ends ${until(x.end)}`, note: say(x.newer?.ChangesText, x.newer?.KnownProblems && `Known trouble: ${low(x.newer.KnownProblems)}`, x.plan && `Your check says: ${low(x.plan.Verdict)}. ${x.plan.VerdictReason ?? ''}`, x.rank && x.end && x.newer ? `Updates for the one you have end ${sh(x.end)}` : null) })), links: url(act.map((x) => x.newer).filter(Boolean).map((n) => ({ label: `What is new in ${verName(s, n)}`, url: n.ReleaseNotesURL }))) };
 }

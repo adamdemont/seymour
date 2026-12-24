@@ -1,4 +1,5 @@
 // Fungus (J05): mushrooms, molds, yeasts and lichens. It names, warns and records. It never says a wild one is safe.
+import { fold } from './fold.js';
 import { today, key, choices } from './nature.js';
 import * as F from './nature-fungus.js';
 import { answers } from './nature-plants.js';
@@ -13,7 +14,7 @@ const trait = (kind, group = 'Mushrooms') => choices(kind, (x) => x.TaxonGroup =
 const find = (def, more = {}) => row('find', 'Your find', 'Sightings', def, { optional: true, where: [['Key', 'in', ['j-si-chicken', 'j-si-meadow', 'j-si-white', 'j-si-turkey']]], ...more });
 const PLANT = [['ProblemType', 'is', 'Fungus or disease']]; const BREWS = ['Kombucha', 'Yogurt', 'Sauerkraut', 'Kimchi', 'Pickles', 'Kefir', 'Water kefir', 'Hot sauce', 'Vinegar', 'Koji', 'Miso', 'Tempeh', 'Cheese', 'Beer', 'Wine', 'Cider', 'Mead', 'Sake', 'Other'];
 
-export default {
+const mod = {
   code: 'J05', icon: 'shrub', blurb: 'Finds, molds, bread and brews. It never says a wild mushroom is safe to eat.',
   glance: [
     { label: 'Fungi you found', kind: 'tool', tool: 'life' },
@@ -79,3 +80,6 @@ export default {
     'J05-17': { s: 'works', go: 'tool:brew', try: 'The orchard cider works out to 6% alcohol. Pick the kombucha to see if it is time to taste.' },
   },
 };
+export default fold(mod, [
+  { key: 'never', name: 'Never eat it from an app', about: 'Why no app can say a mushroom is safe, and the people near you who can look at it.', parts: [['never', 'Why not'], ['club', 'People who know']] },
+]);

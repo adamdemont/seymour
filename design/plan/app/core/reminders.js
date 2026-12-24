@@ -78,7 +78,7 @@ export function lines(store) {
     let l = { id: k, table: d.EntityType, key: d.EntityKey, field: d.DateField, kind: d.DateKind, label: d.Label, set: date, date: open.day, moved: open.why, lead: rule?.NoticeDays ?? d.LeadDays ?? 7, code: d.ModuleCode, row, routine: !!rule?.ShowAsOne, also: [], reminders: mine, yearly: born };
     const tune = TUNE[d.EntityType]; if (tune) { const x = tune(row, l, store); if (!x) continue; Object.assign(l, x); }
     if (l.who === undefined) { const p = PEOPLE.find((c) => row[c]); l.whose = p ? row[p] : null; if (!l.yearly) l.who = doer(store, l.table, row); }
-    l.from = mine.length ? mine.map((r) => (r.RemindAt ? toDay(r.RemindAt) : addTo(l.date, -Math.ceil((r.MinutesBefore ?? 0) / 1440), 'day'))).sort()[0] : addTo(l.date, -l.lead, 'day');
+    l.from = mine.length ? mine.map((r) => (r.RemindAt ? toDay(r.RemindAt) : addTo(l.date, -Math.ceil((r.MinutesBefore ?? 0) / 1440), 'day'))).sort()[0] : addTo(l.date, -l.lead, 'day'); if (l.table === 'Tasks' && l.priority === 'High' && !mine.length && l.from === l.date) l.from = addTo(l.date, -1, 'day'); // High tasks show the day before
     if (mine.some((r) => r.Priority === 'Important')) l.priority = 'High'; if (mine.some((r) => r.SnoozedUntil > clock.now())) l.asleep = Math.max(...mine.map((r) => r.SnoozedUntil ?? 0)); if (mine.length) { l.note = mine.find((r) => r.Label !== l.label)?.Label ?? null; for (const r of mine) used.add(r.Key); }
     all.set(k, l); const rk = `${d.EntityType}|${d.EntityKey}`; if (!byRecord.has(rk)) byRecord.set(rk, []); byRecord.get(rk).push(l);
   }
@@ -164,6 +164,8 @@ export function forHome(store, { limit = 8, must = false } = {}) {
   }
   const top = []; const rest = []; const per = {}; for (const l of list) { const c = (per[l.table] = (per[l.table] ?? 0) + 1); const m = l.code === 'X' || l.table === 'Tasks' ? 0 : (per[l.code] = (per[l.code] ?? 0) + 1); if (top.length < limit && l.score >= 20 && c <= (l.table === 'Tasks' ? 3 : 2) && m <= 2) top.push(l); else rest.push(l); }
   const routine = new Map(); for (const l of open) if (l.routine && l.n <= 0) routine.set(l.table, (routine.get(l.table) ?? 0) + 1);
+  // What you marked High and is due by tomorrow is never left out: it takes the place of the lightest line that can wait.
+  if (!must) for (const l of rest.filter((x) => x.table === 'Tasks' && x.priority === 'High' && x.n >= 0 && x.n <= 1 && !x.waiting).slice(0, 3)) { const out = top.filter((x) => !(x.priority === 'High' && x.n <= 1)).sort((a, b) => (a.n < 2) - (b.n < 2) || a.score - b.score)[0]; if (out && top.length >= limit) { top.splice(top.indexOf(out), 1); rest.unshift(out); } rest.splice(rest.indexOf(l), 1); top.push(l); }
   top.sort((a, b) => Math.max(a.n, 0) - Math.max(b.n, 0) || b.score - a.score);
   return { alerts: warn, small, top, rest, routine: [...routine].map(([table, n]) => ({ table, n })) };
 }

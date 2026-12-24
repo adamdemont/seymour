@@ -98,7 +98,7 @@ const tools = [
       const rows = days.map((d) => ({ d, x: patternDay(store, p, d) })); const custody = p.PatternType === 'Custody'; const on = rows.filter((r) => r.x?.l.length && !r.x.off); const hours = on.reduce((s, r) => s + r.x.l.reduce((q, y) => q + (y.StartTime && !y.IsAllDay ? ((hm(y.EndTime) - hm(y.StartTime) + 1440) % 1440) - (y.UnpaidBreakMinutes ?? 0) : 0), 0), 0) / 60; const after = p.WrittenThroughDate ? addTo(p.WrittenThroughDate, 1, 'day') : t; const write = custody ? [] : Array.from({ length: 28 }, (_, i) => addTo(after < t ? t : after, i, 'day')).flatMap((d) => { const x = patternDay(store, p, d); return x && !x.off ? x.l.filter((y) => y.StartTime).map((y) => ({ d, y })) : []; }); const cal = p.CalendarID ?? myCal(store)?.ID; const nowDay = patternDay(store, p, t);
       return { headline: custody ? `${p.Name.split(':')[0]} is ${(nowDay?.l[0]?.Label ?? 'not on the plan').toLowerCase()} today` : `${on.length} days on in 28, about ${Math.round(hours / 4)} hours a week`, table: { cols: ['Day', 'Cycle', ''], rows: rows.map(({ d, x }) => [dow(d), x ? `${x.n} of ${x.len}` : '', !x ? 'Outside the pattern' : x.off ? `Off, ${x.off}` : x.l.length ? x.l.map(shiftText).join(', then ') : 'Off']) }, lines: [...(p.Notes ? [{ label: 'Note', value: p.Notes }] : []), ...(p.EndDate ? [{ label: 'Last day', value: short(p.EndDate) }] : []), ...(p.WrittenThroughDate && !custody ? [{ label: 'On the calendar through', value: short(p.WrittenThroughDate) }] : [])], save: write.length ? { label: `Write ${pl(write.length, 'more shift')} on the calendar`, rows: [...write.map(({ d, y }) => { const s = at(d, hm(y.StartTime)); const e = hm(y.EndTime); return { table: 'CalendarEvents', set: { CalendarID: cal, Title: y.Label ?? p.Name, StartAt: s, EndAt: at(e <= hm(y.StartTime) ? addTo(d, 1, 'day') : d, e), EventKind: 'Work', EstablishmentID: y.EstablishmentID, LocationText: y.PlaceText, EntityType: 'ShiftPatterns', EntityKey: p.Key } }; }), { table: 'ShiftPatterns', id: p.ID, set: { WrittenThroughDate: addTo(after < t ? t : after, 27, 'day') } }] } : undefined };
     } },
-  { key: 'find', resultFirst: true, name: 'Find a time', icon: 'calendar-search', about: 'Your open times as text you can paste, in their time zone too. Ask to hold them until they answer.', features: ['K02-13'],
+  { key: 'find', resultFirst: true, name: 'Find a time', icon: 'calendar-search', about: 'A time to meet: your open times as text you can paste, in their time zone too. Ask to hold them until they answer.', features: ['K02-13'],
     fields: [{ key: 'who', label: 'With', type: 'row', table: 'People', where: [['PersonKind', 'isnt', 'Public figure'], ['DeathDate', 'empty'], ['IsMe', 'isnt', 1]], optional: true, default: ({ store }) => store.byKey('People', 'k-p-ilse')?.ID }, { key: 'what', label: 'For', type: 'text', default: 'A call' }, { key: 'len', label: 'Minutes', type: 'number', default: 45 }, { key: 'days', label: 'Within', type: 'select', options: [{ value: 7, label: 'A week' }, { value: 14, label: '2 weeks' }, { value: 30, label: 'A month' }], default: 14 }, { key: 'hold', label: 'Hold these times until they answer', type: 'checkbox', default: true }],
     run(v, { store, today: t }) {
       const p = store.get('People', v.who); const len = Math.max(5, Math.min(720, Number(v.len) || 45)); const call = /call|phone|video|chat/i.test(v.what ?? ''); const ask = { from: t, to: addTo(t, Number(v.days) || 14, 'day'), minutes: len, call, perDay: 2, most: 5 }; let l = openTimes(store, { ...ask, person: p }); const mineOnly = !l.length; if (mineOnly) l = openTimes(store, ask); const zone = p?.TimeZone ?? store.where('AvailabilityRules', { PersonID: p?.ID ?? -1 })[0]?.TimeZone ?? null; const far = zone && zone !== (store.me()?.TimeZone ?? 'America/New_York'); const who = p ? first(store, p.ID) : null; if (!l.length) return { headline: 'No open time that long', steps: ['Try fewer minutes or more days.', 'Your open hours are on the Find a time tab.'] };
@@ -195,15 +195,47 @@ export default {
     { label: 'Answers to wait for', kind: 'count', table: 'TimeOffers', where: [['Status', 'is', 'Sent']], note: 'times you offered' },
   ],
   tabs: [
-    { id: 'ahead', name: 'Ahead', blocks: [{ tool: 'days' }, { tool: 'quick' }, { name: 'Coming up', table: 'CalendarEvents', view: 'list', sort: 'StartAt', where: [...ahead, ['StartAt', 'within', [0, 45]]], show: EVENT_LIST }] },
-    { id: 'month', name: 'Month', note: 'Events only. The shared calendar, in the menu, adds bills, renewals and every other date.', blocks: [{ name: 'Your events by month', table: 'CalendarEvents', view: 'calendar', date: 'StartAt', where: [['Status', 'isnt', 'Canceled']], show: EVENT_LIST }, { name: 'Things that repeat', table: 'CalendarEvents', view: 'list', where: [['RecurrenceRule', 'filled']], show: ['StartAt', 'SkipHolidays', 'RepeatUntilDate', 'ForPersonID'] }, { name: 'One-time changes', table: 'CalendarEventChanges', view: 'list', sort: 'OriginalStartAt down', show: ['ChangeType', 'OriginalStartAt', 'NewStartAt', 'CoveredByPersonID', 'Reason'] }] },
-    { id: 'prep', name: 'Appointments', blocks: [{ tool: 'prep' }, { name: 'Appointments and visits ahead', table: 'CalendarEvents', view: 'cards', sort: 'StartAt', where: [...ahead, ['EventKind', 'in', ['Appointment', 'Interview', 'Service visit']]], show: ['StartAt', 'EstablishmentID', 'LeaveByAt', 'BringText', 'CancelByAt'] }, { name: 'Your usual habits by kind', table: 'EventDefaults', view: 'table', show: ['EventKind', 'MatchWords', 'GetReadyMinutes', 'ArriveEarlyMinutes', 'RecoverMinutes', 'BringText'] }] },
-    { id: 'days', name: 'Birthdays and days', blocks: [{ tool: 'birthdays' }, { name: 'Occasions', table: 'Occasions', view: 'cards', show: ['OccasionType', 'OccasionDate', 'PersonID', 'CardPlan', 'TraditionText'], add: { IsYearly: 1 } }, { name: 'Countdowns', table: 'Countdowns', view: 'list', sort: 'TargetDate', show: ['TargetDate', 'Direction', 'CountAs', 'ShowOnHome'] }, { tool: 'holidays' }] },
-    { id: 'find', name: 'Find a time', blocks: [{ tool: 'find' }, { name: 'Times you offered', table: 'TimeOffers', view: 'list', sort: 'SentAt down', show: ['PersonID', 'PeopleGroupID', 'Status', 'SlotsText', 'AnswerByDate'] }, { name: 'When you are open', table: 'AvailabilityRules', view: 'table', show: ['PersonID', 'DayOfWeek', 'StartTime', 'EndTime', 'RuleType', 'TimeZone'] }] },
-    { id: 'hosting', name: 'Hosting', blocks: [{ tool: 'host' }, { name: 'Gatherings', table: 'Gatherings', view: 'cards', show: ['GatheringType', 'EventID', 'Theme', 'GuestTarget', 'BudgetAmount', 'RSVPByDate'] }, { name: 'Menu', table: 'EventMenuItems', view: 'list', group: 'EventID', sort: 'SortOrder', show: ['Course', 'MadeByPersonID', 'BroughtByGuestID', 'ContainsText', 'Status'] }, { tool: 'day-of' }, { name: 'Quotes from vendors', table: 'ServiceQuotes', view: 'list', where: [['EventID', 'filled']], show: ['EventID', 'VendorType', 'TotalAmount', 'Status'] }, { name: 'Payments', table: 'ServiceQuotePayments', view: 'list', where: [['ServiceQuoteID.EventID', 'filled']], sort: 'DueDate', show: ['ServiceQuoteID', 'Amount', 'DueDate', 'PaidDate'] }, { name: 'Tables', table: 'EventTables', view: 'list', show: ['EventID', 'SeatCount', 'Shape'] }] },
-    { id: 'milestones', name: 'Milestones', note: 'The days that made you who you are. Open one to add its story, the people and the photos.', table: 'LifeEvents', view: 'timeline', date: 'EventDate', where: [['IsMilestone', 'is', 1]], show: ['PersonID', 'EventType', 'PlaceName', 'StoryText'], add: { IsMilestone: 1, EventType: 'Milestone' } },
-    { id: 'shifts', name: 'Shifts', blocks: [{ tool: 'shifts' }, { name: 'Patterns', table: 'ShiftPatterns', view: 'cards', show: ['PatternType', 'PersonID', 'CycleDays', 'StartDate', 'EndDate'] }] },
-    { id: 'calendars', name: 'Calendars', blocks: [{ name: 'Your calendars', table: 'Calendars', view: 'list', sort: 'Name', show: ['CalendarKind', 'PersonID', 'IsVisible', 'CountsAsBusy'] }, { tool: 'bring' }, { tool: 'send' }] },
+    { id: 'ahead', name: 'Ahead', blocks: [
+      { tool: 'days' },
+      { tool: 'quick' },
+      { name: 'Coming up', table: 'CalendarEvents', view: 'list', sort: 'StartAt', where: [...ahead, ['StartAt', 'within', [0, 45]]], show: EVENT_LIST },
+    ] },
+    { id: 'month', name: 'Calendars and shifts', note: "Events only. The shared calendar, in the menu, adds bills, renewals and every other date.", blocks: [
+      { name: 'Your events by month', table: 'CalendarEvents', view: 'calendar', date: 'StartAt', where: [['Status', 'isnt', 'Canceled']], show: EVENT_LIST },
+      { name: 'Things that repeat', table: 'CalendarEvents', view: 'list', where: [['RecurrenceRule', 'filled']], show: ['StartAt', 'SkipHolidays', 'RepeatUntilDate', 'ForPersonID'] },
+      { name: 'One-time changes', table: 'CalendarEventChanges', view: 'list', sort: 'OriginalStartAt down', show: ['ChangeType', 'OriginalStartAt', 'NewStartAt', 'CoveredByPersonID', 'Reason'] },
+      { name: 'Your calendars', table: 'Calendars', view: 'list', sort: 'Name', show: ['CalendarKind', 'PersonID', 'IsVisible', 'CountsAsBusy'] },
+      { tool: 'bring' },
+      { tool: 'send' },
+      { tool: 'shifts' },
+      { name: 'Patterns', table: 'ShiftPatterns', view: 'cards', show: ['PatternType', 'PersonID', 'CycleDays', 'StartDate', 'EndDate'] },
+    ] },
+    { id: 'prep', name: 'Appointments', blocks: [
+      { tool: 'prep' },
+      { name: 'Appointments and visits ahead', table: 'CalendarEvents', view: 'cards', sort: 'StartAt', where: [...ahead, ['EventKind', 'in', ['Appointment', 'Interview', 'Service visit']]], show: ['StartAt', 'EstablishmentID', 'LeaveByAt', 'BringText', 'CancelByAt'] },
+      { name: 'Your usual habits by kind', table: 'EventDefaults', view: 'table', show: ['EventKind', 'MatchWords', 'GetReadyMinutes', 'ArriveEarlyMinutes', 'RecoverMinutes', 'BringText'] },
+    ] },
+    { id: 'find', name: 'Find a time', blocks: [
+      { tool: 'find' },
+      { name: 'Times you offered', table: 'TimeOffers', view: 'list', sort: 'SentAt down', show: ['PersonID', 'PeopleGroupID', 'Status', 'SlotsText', 'AnswerByDate'] },
+      { name: 'When you are open', table: 'AvailabilityRules', view: 'table', show: ['PersonID', 'DayOfWeek', 'StartTime', 'EndTime', 'RuleType', 'TimeZone'] },
+    ] },
+    { id: 'days', name: 'Birthdays and days', blocks: [
+      { tool: 'birthdays' },
+      { name: 'Occasions', table: 'Occasions', view: 'cards', show: ['OccasionType', 'OccasionDate', 'PersonID', 'CardPlan', 'TraditionText'], add: { IsYearly: 1 } },
+      { name: 'Countdowns', table: 'Countdowns', view: 'list', sort: 'TargetDate', show: ['TargetDate', 'Direction', 'CountAs', 'ShowOnHome'] },
+      { tool: 'holidays' },
+      { name: 'Milestones', note: 'The days that made you who you are. Open one to add its story, the people and the photos.', table: 'LifeEvents', view: 'timeline', date: 'EventDate', where: [['IsMilestone', 'is', 1]], show: ['PersonID', 'EventType', 'PlaceName', 'StoryText'], add: { IsMilestone: 1, EventType: 'Milestone' } },
+    ] },
+    { id: 'hosting', name: 'Hosting', blocks: [
+      { tool: 'host' },
+      { name: 'Gatherings', table: 'Gatherings', view: 'cards', show: ['GatheringType', 'EventID', 'Theme', 'GuestTarget', 'BudgetAmount', 'RSVPByDate'] },
+      { name: 'Menu', table: 'EventMenuItems', view: 'list', group: 'EventID', sort: 'SortOrder', show: ['Course', 'MadeByPersonID', 'BroughtByGuestID', 'ContainsText', 'Status'] },
+      { tool: 'day-of' },
+      { name: 'Quotes from vendors', table: 'ServiceQuotes', view: 'list', where: [['EventID', 'filled']], show: ['EventID', 'VendorType', 'TotalAmount', 'Status'] },
+      { name: 'Payments', table: 'ServiceQuotePayments', view: 'list', where: [['ServiceQuoteID.EventID', 'filled']], sort: 'DueDate', show: ['ServiceQuoteID', 'Amount', 'DueDate', 'PaidDate'] },
+      { name: 'Tables', table: 'EventTables', view: 'list', show: ['EventID', 'SeatCount', 'Shape'] },
+    ] },
   ],
   actions: {
     CalendarEvents: [
@@ -241,7 +273,7 @@ export default {
     'K02-09': { s: 'works', go: 'tool:holidays', try: 'Look at a year ahead, then pick Banks. Juneteenth 2027 is a Saturday, and banks stay open that Friday.' },
     'K02-10': { s: 'works', go: 'tool:countdown', try: 'Count to the family reunion in days, then in workdays. Keep it, and it shows on your home page.' },
     'K02-11': { s: 'works', go: 'tool:shifts', try: 'See Morgan\'s four nights on and three off. Pick Mila\'s pattern to see whose week it is, or clear it and make your own.' },
-    'K02-12': { s: 'works', go: 'tab:milestones', try: 'Scroll back through the years. Open one to read its story, then add a milestone of your own.' },
+    'K02-12': { s: 'works', go: 'tab:days', try: 'Scroll back through the years. Open one to read its story, then add a milestone of your own.' },
     'K02-13': { s: 'works', go: 'tool:find', try: 'Choose Ilse and the times show in her time zone too. Then see "They picked one" turn a hold with Tina into lunch.' },
     'K02-14': { s: 'works', go: 'tool:host', try: 'Open Newt\'s birthday party: heads, who has not answered and who can\'t have peanuts. Write down a reply and the count changes.' },
     'K02-15': { s: 'works', go: 'tool:clashes', try: 'Find the two dinners booked on the same evening, and what to move. Say one pair is fine and it stops asking.' },

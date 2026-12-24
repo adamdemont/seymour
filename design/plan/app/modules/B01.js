@@ -5,6 +5,7 @@ import { costKeys, costLines } from '../core/money.js';
 import { placeName } from '../core/places.js';
 import { checked, homeState, sources } from './career.js';
 import { asPages } from './paper.js';
+import { homeschool, homeschoolFields, mySchool, mySchoolFields } from './student.js';
 
 // ---------- small helpers, also used by Learning (B02) and Knowledge (B03)
 export const usd = (n, cents = false) => (n < 0 ? '-' : '') + `$${Math.abs(Number(n) || 0).toLocaleString('en-US', cents ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 })}`;
@@ -185,7 +186,7 @@ const shortOn = (text, day) => {
 };
 const nextShort = (text, day) => { for (let i = 1; i < 45; i++) { const d = addTo(day, i, 'days'); if (shortOn(text, d)) return d; } return null; };
 const GRADES = ['Preschool', 'Pre-K', 'Kindergarten', '1st grade', '2nd grade', '3rd grade', '4th grade', '5th grade', '6th grade', '7th grade', '8th grade', '9th grade', '10th grade', '11th grade', '12th grade'];
-const KIDS = [['EducationStatus', 'is', 'Attending'], ['SchoolType', 'in', ['Preschool', 'Elementary school', 'Middle school', 'High school', 'K-12 school']]];
+const KIDS = [['EducationStatus', 'is', 'Attending'], ['SchoolType', 'in', ['Preschool', 'Elementary school', 'Middle school', 'High school', 'K-12 school', 'Homeschool']]];
 const childPick = (label = 'Child') => ({ key: 'child', label, type: 'select', buttons: true, options: ({ store }) => store.all('PersonEducation').filter((e) => e.EducationStatus === 'Attending' && KIDS[1][2].includes(e.SchoolType)).map((e) => ({ value: e.ID, label: first(store, e.PersonID) })), default: ({ store }) => idOf(store, 'PersonEducation', 'b-ed-newt') ?? store.all('PersonEducation').find((e) => e.EducationStatus === 'Attending' && KIDS[1][2].includes(e.SchoolType))?.ID ?? null });
 const newest = (store, e) => store.where('SchoolYears', { PersonEducationID: e?.ID ?? -1 }).sort(by((y) => y.StartDate ?? '', -1))[0] ?? null;
 
@@ -209,28 +210,25 @@ const mod = {
       { tool: 'new-year' },
       { name: 'Written down when it happened', table: 'IncidentReports', view: 'timeline', date: 'HappenedAt', where: [['PersonEducationID', 'filled']], show: ['LocationText', 'ReportedToText', 'ResponseText'], add: { IncidentType: 'School' } },
     ] },
-    { id: 'calendar', name: 'School calendar', blocks: [
-      { name: 'The year', table: 'CalendarEvents', view: 'calendar', date: 'StartAt', where: [['SchoolDayKind', 'filled']], show: ['SchoolDayKind'] },
-      { tool: 'days-off' },
+    { id: 'student', name: 'For a student', blocks: [
+      { tool: 'my-school' },
+      { tool: 'degree-progress' },
+      { name: 'Grades and standing, term by term', table: 'TermRecords', view: 'table', group: 'PersonEducationID', sort: 'AsOfDate down', show: ['TermGPA', 'GPA', 'AllCreditsEarned', 'Standing', 'AidStanding'] },
+      { name: 'Requirements', table: 'DegreeRequirements', view: 'table', group: 'PersonEducationID', sort: 'SortOrder', show: ['RequirementType', 'CreditsNeeded', 'ClassesNeeded', 'MinimumGrade', 'PersonEducationSubjectID', 'Status'] },
+      { name: 'Credit from elsewhere', table: 'CreditTransfers', view: 'list', group: 'Status', show: ['PersonEducationID', 'CreditsHoped', 'CreditsGranted', 'ProofNeeded', 'SavedAmount'] },
+      { name: 'Same class, other school', table: 'CourseMatches', view: 'table', show: ['MatchingCourseID', 'CreditsCounted', 'SureHow', 'MinimumGrade'] },
     ] },
-    { id: 'forms', name: 'Forms and fees', blocks: [
+    { id: 'forms', name: 'Forms, dates and contacts', blocks: [
       { name: 'Papers the school wants', table: 'SchoolForms', view: 'list', sort: 'DueDate', where: [['Status', 'in', OPEN_FORM]], show: ['PersonEducationID', 'Status', 'NeedsSignatureFrom', 'FormType'], empty: 'Nothing to sign.' },
       { name: 'To pay', table: 'SchoolFees', view: 'list', sort: 'DueDate', where: [['Status', 'in', ['Due', 'Partly paid', 'Disputed']]], show: ['PersonEducationID', 'Amount', 'AmountPaid', 'Status'] },
       { name: 'Supply list', table: 'ListItems', view: 'checklist', done: 'IsChecked', where: [['ListID.EntityType', 'in', ['PersonEducation', 'SchoolYears']]], show: ['Quantity', 'ListID'], add: false, note: 'This is an ordinary shopping list, so it also shows in Shopping.' },
       { name: 'Paid, waived and refunded', table: 'SchoolFees', view: 'table', sort: 'PaidDate down', where: [['Status', 'in', ['Paid', 'Waived', 'Refunded']]], show: ['FeeType', 'PersonEducationID', 'AmountPaid', 'RefundAmount', 'PaidDate', 'CountsForTaxes'] },
       { name: 'Turned in', table: 'SchoolForms', view: 'table', sort: 'SentDate down', where: [['Status', 'in', ['Sent', 'Accepted']]], show: ['PersonEducationID', 'Status', 'SignedByPersonID', 'SentDate', 'ExpirationDate'] },
+      { name: 'The year', table: 'CalendarEvents', view: 'calendar', date: 'StartAt', where: [['SchoolDayKind', 'filled']], show: ['SchoolDayKind'] },
+      { tool: 'days-off' },
+      { name: 'Contacts', table: 'OfficeContacts', view: 'table', group: 'OrganizationID', sort: 'SortOrder', where: [['OrganizationID', 'filled'], ['IsOutOfDate', 'is', 0]], show: ['HandlesText', 'BestWay', 'Phone', 'Extension', 'Email', 'BestTimeText'], note: 'Who to call and how they like to be reached. A page to print is under Tools.' },
     ] },
-    { id: 'contacts', name: 'Contacts', table: 'OfficeContacts', view: 'table', group: 'OrganizationID', sort: 'SortOrder', where: [['OrganizationID', 'filled'], ['IsOutOfDate', 'is', 0]], show: ['HandlesText', 'BestWay', 'Phone', 'Extension', 'Email', 'BestTimeText'], note: 'Who to call and how they like to be reached. A page to print is under Tools.' },
-    { id: 'schools', name: 'Schools', blocks: [
-      { name: 'Every school', table: 'PersonEducation', view: 'list', group: 'EducationStatus', sort: 'StartDate down', show: ['PersonID', 'StartDate', 'EndDate', 'GPA', 'LeftReason'] },
-      { name: 'Facts about each school', table: 'SchoolDetails', view: 'cards', show: ['SchoolKind', 'DayStartsAt', 'AbsencePhone', 'StudentsPerTeacher', 'StudentCount'] },
-      { name: 'Schools for an address', table: 'SchoolZones', view: 'table', group: 'EntityKey', show: ['AssignedHow', 'HowSure', 'Miles', 'BusReaches', 'CheckedDate'] },
-      { name: 'Transcripts, diplomas and records', table: 'SchoolRecords', view: 'list', group: 'Status', show: ['PersonEducationID', 'AsOfDate', 'RequestedDate', 'RequestedFromOrganizationID', 'Fee'] },
-      { name: 'Who approves them', table: 'SchoolAccreditations', view: 'table', show: ['Status', 'RecognizedBy', 'LookAlikeName', 'NextReviewDate'] },
-      { name: 'Approvers and who recognizes them', table: 'AccreditingAgencies', view: 'table', sort: 'Name', show: ['FieldsText', 'RecognizedBy', 'EndedDate', 'CheckedDate'], add: false },
-      { name: 'What graduates still get', table: 'MemberBenefits', view: 'list', where: [['SourceType', 'is', 'School or alumni']], show: ['UseAtOrganizationID', 'BenefitType', 'Status', 'HowToUse'], add: { SourceType: 'School or alumni', BenefitType: 'Library access', Status: 'To check' } },
-    ] },
-    { id: 'applying', name: 'Applying', blocks: [
+    { id: 'applying', name: 'Applying to college', blocks: [
       { name: 'Applications', table: 'SchoolApplications', view: 'board', group: 'Status', show: ['PersonID', 'Program', 'DeadlineDate', 'WaitlistRank'], add: { Status: 'Planning' } },
       { name: 'Pieces still to send', table: 'ApplicationRequirements', view: 'list', sort: 'DueDate', where: [['Status', 'in', ['Not started', 'Working on it', 'Ready', 'Sent']]], show: ['Status', 'SchoolApplicationID', 'PersonScholarshipID', 'AidFormID', 'WordLimit'], note: '"Sent" and "Received" are two different things, so a lost paper stands out.' },
       { name: 'Essay bank', table: 'Essays', view: 'cards', group: 'Theme', show: ['PieceType', 'Status'] },
@@ -247,13 +245,6 @@ const mod = {
       { name: 'Student loans', table: 'StudentLoanDetails', view: 'cards', show: ['SchoolOrganizationID', 'RepaymentPlan', 'ForgivenessProgram', 'PaymentsCounted', 'RecertifyByDate'], add: false, note: 'The loan itself lives in Credit, so nothing is typed twice.' },
       { name: 'Aid limits, rates and dates', table: 'StudentAidRules', view: 'table', group: 'RuleKind', sort: 'AidYear down', show: ['AidYear', 'StudentLevel', 'StudentStatus', 'Amount', 'Percent', 'RuleDate', 'CheckedDate'], add: false },
     ] },
-    { id: 'degree', name: 'Degree progress', blocks: [
-      { tool: 'degree-progress' },
-      { name: 'Grades and standing, term by term', table: 'TermRecords', view: 'table', group: 'PersonEducationID', sort: 'AsOfDate down', show: ['TermGPA', 'GPA', 'AllCreditsEarned', 'Standing', 'AidStanding'] },
-      { name: 'Requirements', table: 'DegreeRequirements', view: 'table', group: 'PersonEducationID', sort: 'SortOrder', show: ['RequirementType', 'CreditsNeeded', 'ClassesNeeded', 'MinimumGrade', 'PersonEducationSubjectID', 'Status'] },
-      { name: 'Credit from elsewhere', table: 'CreditTransfers', view: 'list', group: 'Status', show: ['PersonEducationID', 'CreditsHoped', 'CreditsGranted', 'ProofNeeded', 'SavedAmount'] },
-      { name: 'Same class, other school', table: 'CourseMatches', view: 'table', show: ['MatchingCourseID', 'CreditsCounted', 'SureHow', 'MinimumGrade'] },
-    ] },
     { id: 'support', name: 'Support plans', blocks: [
       { name: 'Plans', table: 'SupportPlans', view: 'cards', show: ['PersonEducationID', 'Status', 'CaseManagerPersonID', 'AnnualReviewDate', 'EligibilityText'] },
       { name: 'What was promised', table: 'SupportPlanServices', view: 'list', sort: 'SortOrder', show: ['ServiceKind', 'MinutesPromised', 'TimesPromised', 'PromisedPer', 'HappeningAsPlanned'] },
@@ -263,6 +254,16 @@ const mod = {
       { name: 'Goals', table: 'SupportPlanGoals', view: 'list', sort: 'SortOrder', show: ['Area', 'StartingValue', 'TargetValue', 'Unit', 'Status'] },
       { name: 'Progress reports', table: 'SupportGoalProgress', view: 'timeline', date: 'ProgressDate', show: ['SupportPlanGoalID', 'Value', 'OnTrack', 'ProgressText'] },
       { name: 'Session log', table: 'SupportServiceLog', view: 'timeline', date: 'SessionDate', show: ['Status', 'Minutes', 'Reason', 'ToldByText'] },
+    ] },
+    { id: 'schools', name: 'Schools and homeschool', blocks: [
+      { name: 'Every school', table: 'PersonEducation', view: 'list', group: 'EducationStatus', sort: 'StartDate down', show: ['PersonID', 'StartDate', 'EndDate', 'GPA', 'LeftReason'] },
+      { tool: 'homeschool' },
+      { name: 'Facts about each school', table: 'SchoolDetails', view: 'cards', show: ['SchoolKind', 'DayStartsAt', 'AbsencePhone', 'StudentsPerTeacher', 'StudentCount'] },
+      { name: 'Schools for an address', table: 'SchoolZones', view: 'table', group: 'EntityKey', show: ['AssignedHow', 'HowSure', 'Miles', 'BusReaches', 'CheckedDate'] },
+      { name: 'Transcripts, diplomas and records', table: 'SchoolRecords', view: 'list', group: 'Status', show: ['PersonEducationID', 'AsOfDate', 'RequestedDate', 'RequestedFromOrganizationID', 'Fee'] },
+      { name: 'Who approves them', table: 'SchoolAccreditations', view: 'table', show: ['Status', 'RecognizedBy', 'LookAlikeName', 'NextReviewDate'] },
+      { name: 'Approvers and who recognizes them', table: 'AccreditingAgencies', view: 'table', sort: 'Name', show: ['FieldsText', 'RecognizedBy', 'EndedDate', 'CheckedDate'], add: false },
+      { name: 'What graduates still get', table: 'MemberBenefits', view: 'list', where: [['SourceType', 'is', 'School or alumni']], show: ['UseAtOrganizationID', 'BenefitType', 'Status', 'HowToUse'], add: { SourceType: 'School or alumni', BenefitType: 'Library access', Status: 'To check' } },
     ] },
   ],
   actions: {
@@ -306,10 +307,12 @@ const mod = {
     ],
   },
   tools: [
+    { key: 'my-school', name: 'My classes and what is due', resultFirst: true, icon: 'graduation-cap', about: 'For a student: what is missing, what is due, every grade now, and a note to the teacher.', features: ['B01-17', 'B01-15'], fields: mySchoolFields, run: mySchool },
+    { key: 'homeschool', name: 'Homeschool days and hours', icon: 'house', about: 'Log what you taught, count days and hours by subject, see your state\'s rule and print the record.', features: ['B01-17'], fields: homeschoolFields, run: homeschool },
     { key: 'school-day', name: 'One child, one page', resultFirst: true, icon: 'backpack', about: 'Teacher, classes, bus, lunch money, papers, homework and missed days for one child.', features: ['B01-17', 'B01-05'],
       fields: [childPick(), { key: 'day', label: 'Day', type: 'date', default: ({ today }) => today }],
       run(v, { store, today }) {
-        const e = store.get('PersonEducation', v.child); if (!e) return { headline: 'Pick a child to see the school day.' };
+        const e = store.get('PersonEducation', v.child); if (!e) return { headline: store.all('PersonEducation').length ? 'Pick a child to see the school day.' : 'Start a school year for your child', steps: store.all('PersonEducation').length ? undefined : ['Press "Start a school year" under Tools: the child, the school and the grade.', 'Teaching at home? Open Schools and homeschool and log the first day.', 'Are you the student? Open For a student.'] };
         const day = v.day ?? today; const y = yearOf(store, e, day); const d = store.one('SchoolDetails', { OrganizationID: e.OrganizationID }); const who = first(store, e.PersonID); const person = (id) => store.title('People', store.get('People', id));
         const cal = d?.CalendarID ? store.where('CalendarEvents', { CalendarID: d.CalendarID }).filter((c) => c.SchoolDayKind) : []; const on = cal.find((c) => OFF.includes(c.SchoolDayKind) && asDay(c.StartAt) <= day && (asDay(c.EndAt) ?? asDay(c.StartAt)) >= day); const off = weekend(day) || ['No school', 'Break'].includes(on?.SchoolDayKind);
         const mine = store.where('PersonCourses', { PersonEducationID: e.ID }).filter((p) => p.Status === 'In progress'); const turn = rotation(store, e.OrganizationID, day); const meets = store.where('ClassMeetings', (m) => mine.some((p) => p.ClassID === m.ClassID) && (!m.DayOfWeek || m.DayOfWeek === dayName(day)) && (!m.RotationDay || !turn || m.RotationDay === turn)).sort(by((m) => m.StartTime ?? ''));
@@ -668,16 +671,16 @@ lines: l.map((x) => ({ label: x.what, value: x.due ? nice(x.due) : 'Not known ye
     'B01-05': { s: 'partly', go: 'tool:days-off', try: 'Paste 2027-02-15 No school: Presidents Day. It joins the list as No school, and one button adds it to the school calendar.', gap: 'You paste the calendar file or type the days. Following a calendar link by itself needs the real app.' },
     'B01-06': { s: 'net', go: 'tool:accredited', try: 'Type Solarus Technical Institute. It warns that the name is easy to confuse with Solaris Institute of Technology.', gap: 'Checks a small sample copy. The federal database loads in the real app and is linked here.' },
     'B01-07': { s: 'works', go: 'tool:transcript-request', try: 'Santa Mira High School is picked. It says the school closed, who has the records now, and writes the letter to them.' },
-    'B01-08': { s: 'works', go: 'tool:alumni', try: 'Pick Miskatonic University and press Add them to check. The new rows show under Schools, What graduates still get.' },
+    'B01-08': { s: 'works', go: 'tool:alumni', try: 'Pick Miskatonic University and press Add them to check. The new rows show under Schools and homeschool, What graduates still get.' },
     'B01-09': { s: 'works', go: 'tool:school-cost', try: 'See this school year\'s total by person and by kind, with refunds taken off. School bills to pay lists what is still open, soonest first, and matches the number at the top of Schools.' },
     'B01-10': { s: 'works', go: 'record:CampusVisits:b-cv-1', try: 'Open Elliott\'s campus visit: the class he sat in, what he liked, his worry and the ratings. It also shows as a row in Compare colleges.' },
     'B01-11': { s: 'net', go: 'tool:compare-colleges', try: 'Change the family income to $48K to $75K and watch the yearly prices change. Then set the visit to Not at all and see the scores move.', gap: 'Uses a sample copy for made-up colleges. The real College Scorecard numbers load in the real app.' },
     'B01-12': { s: 'works', go: 'tool:aid-letter', try: 'Solaris Institute of Technology is picked. Grants count as free money, the loan does not, and you see what is left to pay.' },
     'B01-13': { s: 'works', go: 'tool:essay-fit', try: 'Pick an Arcadia prompt, then paste a draft that names Miskatonic University. You get the word count and a wrong-school warning.' },
     'B01-14': { s: 'works', go: 'tool:credit-finder', try: 'Rowan\'s old jobs and classes show up as things to ask Cliffordville about, and one button adds them all to the list.' },
-    'B01-15': { s: 'works', go: 'tool:gpa-what-if', try: 'Set Elliott\'s Algebra 2 to A and see his average go up. For credits left, open Degree progress and switch the what-if to Library and Information Science.' },
+    'B01-15': { s: 'works', go: 'tool:gpa-what-if', try: 'Set Elliott\'s Algebra 2 to A and see his average go up. For credits left, open For a student and switch the what-if to Library and Information Science.' },
     'B01-16': { s: 'net', go: 'tool:near-schools', try: 'Your home is picked, and the assigned schools come first with miles and bus. Choose 4th grade to narrow the list, or pick a listing to see what its ad claims.', gap: 'Shows a sample copy. Looking up any address needs the real app, so the federal search is linked.' },
-    'B01-17': { s: 'works', go: 'tab:kids', try: 'Newt\'s page shows her teacher, bus, lunch balance, papers to sign and a question to ask. Pick Sunnydale High for Elliott. Under it, missed hours are set against Ohio\'s limits, with a note to send.' },
+    'B01-17': { s: 'works', go: 'tab:kids', try: 'For a student\'s own page, open the For a student tab: Elliott sees the missing lab report first and a note to his teacher. On this tab, Newt\'s page shows her teacher, bus, lunch balance, papers to sign and a question to ask. Pick Sunnydale High for Elliott. Under it, missed hours are set against Ohio\'s limits, with a note to send.' },
     'B01-18': { s: 'works', go: 'tool:loan-view', try: 'Morgan\'s loan shows 74 of 120 payments counted and about when it could be forgiven. Type a payment of 300 and the loan is gone first.' },
     'B01-19': { s: 'works', go: 'tool:cheapest-credits', try: 'With the Cliffordville certificate picked, ARC 160 is $390 at Miskatonic and $486 at home, with a reminder to get it in writing.' },
     'B01-20': { s: 'works', go: 'tool:service-gap', try: 'Newt\'s reading help shows the minutes owed this year, and the letter to her case manager lists each missed day. When must the school answer shows every date the school owes you.' },
@@ -689,4 +692,4 @@ lines: l.map((x) => ({ label: x.what, value: x.due ? nice(x.due) : 'Not known ye
   },
 };
 
-export default asPages(mod, { 'contact-sheet': 'School contacts', 'form-packet': 'School form answers', 'ask-recommendation': 'Recommendation', 'meeting-notes': 'Meeting notes', 'ask-meeting': 'Meeting request', 'aid-letter': 'Financial aid letter', 'transcript-request': 'Transcript request', 'school-clock': 'Letter to the school' });
+export default asPages(mod, { 'homeschool': 'Homeschool record', 'my-school': 'Note to the teacher', 'contact-sheet': 'School contacts', 'form-packet': 'School form answers', 'ask-recommendation': 'Recommendation', 'meeting-notes': 'Meeting notes', 'ask-meeting': 'Meeting request', 'aid-letter': 'Financial aid letter', 'transcript-request': 'Transcript request', 'school-clock': 'Letter to the school' });

@@ -1,4 +1,5 @@
 // Plants (J04): house plants, the garden, the lawn and trees, and the wild ones you meet.
+import { fold } from './fold.js';
 import { today, key, MONTHS, choices } from './nature.js';
 import * as P from './nature-plants.js';
 import { askAI, watchers } from './nature-animals.js';
@@ -14,7 +15,7 @@ const HITS = ['Houseplant', 'Garden plant', 'Lawn']; const alive = ['Status', 'i
 const ends = (label, icon, status, reason) => ({ label, icon, if: [alive], do: [{ change: 'row', set: { Status: status, EndReason: reason, EndedDate: '{today}' } }] });
 const crop = (def, more = {}) => row('crop', 'Crop', 'PlantSpecies', def, { where: [['PlantType', 'in', ['Vegetable', 'Herb', 'Fruit', 'Flower']]], ...more });
 
-export default {
+const mod = {
   code: 'J04', icon: 'sprout', blurb: 'Every plant you keep, what it needs next, and whether it can hurt anyone.',
   glance: [
     { label: 'Due now', kind: 'tool', tool: 'care' },
@@ -107,3 +108,8 @@ export default {
     'J04-29': { s: 'works', go: 'tool:away', try: 'The Overlook trip makes a day by day list for the sitter, with where each plant is and what is toxic.' },
   },
 };
+export default fold(mod, [
+  { key: 'care', name: 'What needs doing', about: 'Water, feed and turn: what is due today, and how every plant is doing. Damp soil means wait.', parts: [['care', 'Due now'], ['mine', 'Every plant']] },
+  { key: 'frost', name: 'Frost, heat and your zone', about: 'What to cover tonight, and when frost ends and starts here.', parts: [['frost', 'What to cover'], ['zone', 'Zone and frost dates']] },
+  { key: 'money', name: 'The garden year', about: 'Did the garden pay, and how this year went beside last.', parts: [['money', 'Did it pay?'], ['year', 'Year beside year']] },
+]);

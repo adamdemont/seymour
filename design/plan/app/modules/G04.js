@@ -1,3 +1,4 @@
+import { startWith } from './start.js';
 import { today } from '../core/dates.js';
 import { LIVE, RENTFLAGS, nextMove, overview, plan, tell, compare, rentScam, tour, questions, street, listing, packet, afford, rentBuy, budget, boxes, dayPage, lighten, services, firstMonth, starter, kidsPets, movers, claim, deposit, findings, buying, selling, cities, abroad, roommates, help } from './moving.js';
 
@@ -7,7 +8,7 @@ const place = (k = 'g4-pl-senior', o = {}) => ({ key: 'place', label: 'Place', t
 const num = (k, label, help) => ({ key: k, label, type: 'number', ...(help ? { help } : {}) }); const cash = (k, label, help) => ({ key: k, label, type: 'money', ...(help ? { help } : {}) }); const yes = (k, label) => ({ key: k, label, type: 'checkbox' }); const text = (k, label, help) => ({ key: k, label, type: 'text', ...(help ? { help } : {}) }); const pick = (k, label, options, d = null, o = {}) => ({ key: k, label, type: 'select', options, default: d, ...o });
 const FIVE = ['1', '2', '3', '4', '5'];
 
-export default {
+export default startWith({
   code: 'G04', icon: 'truck',
   blurb: 'Find a place, spot the scams, pack once, and get your deposit back.',
   glance: [
@@ -105,4 +106,4 @@ export default {
     'G04-29': { s: 'works', go: 'tool:questions', try: "One answer was only said out loud, and the email asks for it in writing. Type your own question and answer, and save." },
     'G04-30': { s: 'works', go: 'tool:listing', try: "Harmony Court's ad changed: rent up, and electric no longer included. Paste any text and it shows each line that differs." },
   },
-};
+});

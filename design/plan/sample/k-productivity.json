@@ -2477,11 +2477,11 @@
 "Key": "k-ce-night1",
 "CalendarID": "k-cal-morgan",
 "Title": "Night shift",
-"StartAt": "today+0 19:00",
+"StartAt": "today+4 19:00",
 "EventKind": "Work",
 "EntityType": "ShiftPatterns",
 "EntityKey": "k-shift-morgan",
-"EndAt": "today+1 07:00"
+"EndAt": "today+5 07:00"
 },
 {
 "Key": "k-ce-ptcall",
@@ -3065,7 +3065,7 @@
 "PersonID": "p-morgan",
 "CalendarID": "k-cal-morgan",
 "CycleDays": 7,
-"StartDate": "today-28",
+"StartDate": "today-27",
 "TimeZone": "America/New_York",
 "WrittenThroughDate": "today+56"
 },
@@ -3075,7 +3075,7 @@
 "PersonOrganizationID": "job-library",
 "CalendarID": "k-cal-work",
 "CycleDays": 14,
-"StartDate": "today-4m",
+"StartDate": "today-115",
 "EndDate": "today+12",
 "SkipHolidays": true,
 "Notes": "New schedule starts after the holidays"

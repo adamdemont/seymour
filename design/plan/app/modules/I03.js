@@ -69,7 +69,7 @@ export default {
     HelpLines: [{ label: 'I checked this number', icon: 'phone', okSame: true, do: [{ change: 'row', set: { CheckedDate: '{today}' } }] }],
   },
   tools: [
-    { key: 'town', name: 'My town page', icon: 'store', about: 'The next pickup with holidays counted, what is open now, who to call, and what is still blank.', features: ['I03-01', 'I03-23'], fields: [placeField()], run: townTool },
+    { key: 'town', name: 'My town page', icon: 'store', about: 'Trash day and recycling pickup with holidays counted, what is open now, who to call, and what is still blank.', features: ['I03-01', 'I03-23'], fields: [placeField()], run: townTool },
     { key: 'where-goes', name: 'Which bin?', icon: 'recycle', about: 'Type a thing and see its bin or drop-off, and what to do to it first.', features: ['I03-01'], fields: [text('item', 'What is it?', { default: 'paint' }), placeField({ label: 'Whose rules' })], run: whereGoes },
     { key: 'news', name: 'News for each place', icon: 'newspaper', about: 'Papers, city, school and library posts together, for home or for Mom\'s town.', features: ['I03-02'], fields: [placeField(), text('url', 'Add a paper or a city page', { help: 'Paste its address.' })], run: newsTool },
     { key: 'groups', name: 'My groups', icon: 'users', about: 'The next meeting, dues, your role and who to call, for every club and league.', features: ['I03-03'], fields: [row('group', 'Open one', 'PeopleGroups', { optional: true, default: null, where: [['MyStatus', 'filled']] })], run: groupsTool },

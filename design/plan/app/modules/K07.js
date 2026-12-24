@@ -68,44 +68,49 @@ export default {
     { id: 'people', name: 'People', blocks: [
       { tool: 'remember-who' },
       { name: 'Contacts', table: 'Contacts', view: 'cards', sort: 'PersonID', where: [['ArchivedAt', 'empty'], ['Relationship', 'notin', ['Service provider', 'Recruiter']]], show: ['Relationship', 'PreferredMethod', 'ReachOutEveryDays', 'WhatsNew'], add: { Relationship: 'Friend' } },
-      { tool: 'person' }] },
+      { tool: 'person' },
+    ] },
     { id: 'touch', name: 'Stay in touch', blocks: [
       { tool: 'week' },
       { tool: 'log' },
-      { name: 'Talks and visits', table: 'Interactions', view: 'timeline', date: 'InteractionDate', limit: 25, where: [['ContactPersonID', 'filled']], show: ['InteractionType', 'Topic', 'Outcome'], add: { InteractionDate: '{today}' } }] },
+      { name: 'Talks and visits', table: 'Interactions', view: 'timeline', date: 'InteractionDate', limit: 25, where: [['ContactPersonID', 'filled']], show: ['InteractionType', 'Topic', 'Outcome'], add: { InteractionDate: '{today}' } },
+    ] },
     { id: 'before', name: 'Before I see them', blocks: [
       { tool: 'before' },
       { tool: 'like' },
-      { tool: 'note' }] },
-    { id: 'owed', name: 'Owed', blocks: [
-      { tool: 'owed' },
-      { name: 'Favors, both ways', table: 'Favors', view: 'board', group: 'Status', where: [['Status', 'in', ['Offered', 'Asked for', 'Promised', 'Planned', 'Done']]], show: ['PersonID', 'Direction', 'DueDate'], add: { Status: 'Promised' } }] },
-    { id: 'news', name: 'Their news', blocks: [
+      { tool: 'note' },
       { tool: 'kind' },
       { name: 'What is going on', table: 'PersonUpdates', view: 'timeline', date: 'UpdateDate', show: ['PersonID', 'UpdateType', 'NextStepText', 'FollowUpDate'], add: { UpdateDate: '{today}' } },
-      { name: 'Kind next steps', table: 'KindSteps', view: 'list', group: 'UpdateType', sort: 'DaysAfter', show: ['HowToReach', 'DaysAfter', 'SampleWords', 'AvoidText'], add: { IsOn: 1 } }] },
-    { id: 'groups', name: 'Groups', blocks: [
+      { name: 'Kind next steps', table: 'KindSteps', view: 'list', group: 'UpdateType', sort: 'DaysAfter', show: ['HowToReach', 'DaysAfter', 'SampleWords', 'AvoidText'], add: { IsOn: 1 } },
+    ] },
+    { id: 'owed', name: 'Owed', blocks: [
+      { tool: 'owed' },
+      { name: 'Favors, both ways', table: 'Favors', view: 'board', group: 'Status', where: [['Status', 'in', ['Offered', 'Asked for', 'Promised', 'Planned', 'Done']]], show: ['PersonID', 'Direction', 'DueDate'], add: { Status: 'Promised' } },
+    ] },
+    { id: 'groups', name: 'Groups and cards', blocks: [
       { tool: 'copy-all' },
       { name: 'Groups', table: 'PeopleGroups', view: 'cards', where: [['GroupType', 'notin', ['Splitting costs']]], show: ['GroupType', 'UsualDayText', 'UsualTime', 'ReachOutEveryDays'], add: { GroupType: 'Friends' } },
       { tool: 'call-order' },
       { name: 'Emergency contacts', table: 'EmergencyContacts', view: 'list', sort: 'CallOrder', group: 'ForPersonID', show: ['CanDecideMedical', 'CanPickUp', 'KnowsMedicines', 'IsOutOfArea', 'AgreedDate'], add: { CallOrder: 1 } },
-      { tool: 'services' }] },
-    { id: 'mail', name: 'Cards', blocks: [
+      { tool: 'services' },
       { tool: 'cards' },
       { tool: 'labels' },
       { name: 'Card lists', table: 'CardLists', view: 'cards', sort: 'MailByDate down', show: ['MailByDate', 'MailedDate', 'LabelSheetID', 'StartAtLabel'], add: {} },
       { tool: 'check' },
-      { name: 'Letters and packages with people', table: 'MailItems', view: 'list', sort: 'SentDate down', where: [['PersonID', 'filled']], show: ['Direction', 'PersonID', 'MailType', 'Status', 'RespondByDate'], add: { Direction: 'Sent' } }] },
+      { name: 'Letters and packages with people', table: 'MailItems', view: 'list', sort: 'SentDate down', where: [['PersonID', 'filled']], show: ['Direction', 'PersonID', 'MailType', 'Status', 'RespondByDate'], add: { Direction: 'Sent' } },
+    ] },
     { id: 'tidy', name: 'Tidy', blocks: [
       { tool: 'share' },
       { name: 'Your cards to share', table: 'ShareCards', view: 'cards', show: ['PersonID', 'Headline', 'TimesShared', 'LastSharedAt'], add: {} },
       { tool: 'bring-in' },
       { tool: 'merge' },
       { tool: 'let-go' },
-      { tool: 'connected' }] },
-    { id: 'dates', name: 'Dating', note: 'Never on your home page, never in memories.', blocks: [
+      { tool: 'connected' },
+    ] },
+    { id: 'dates', name: 'Dating', note: "Never on your home page, never in memories.", blocks: [
       { tool: 'date' },
-      { name: 'Dates', table: 'Dates', view: 'timeline', date: 'StartAt', show: ['PlaceName', 'Status', 'Rating', 'SeeAgain'], add: { Status: 'Planned' } }] },
+      { name: 'Dates', table: 'Dates', view: 'timeline', date: 'StartAt', show: ['PlaceName', 'Status', 'Rating', 'SeeAgain'], add: { Status: 'Planned' } },
+    ] },
   ],
   actions: {
     Contacts: [
@@ -134,7 +139,7 @@ export default {
     ],
   },
   tools: [
-    { key: 'remember-who', name: 'Who was that?', about: 'Type what you remember, not the name. A trade, who told you, where you met.', icon: 'search', features: ['K07-18'], fields: [{ key: 'q', label: 'What you remember', type: 'text', default: 'the plumber Sam told me about' }],
+    { key: 'remember-who', name: 'Who was that?', about: 'Type what you remember, not the name. A trade, who told you, where you met.', icon: 'search', features: ['K07-18'], fields: [{ key: 'q', label: 'What you remember', type: 'text', default: ({ store }) => (store.all('Contacts').length ? 'the plumber Sam told me about' : '') }],
       run: quiet((v, { store: s }) => { const ws = plain(v.q).split(' ').filter((w) => w.length > 1 && !FILL.has(w)); if (!ws.length) return ask('Type a word or two you remember'); const l = memory(s).map((x) => { const hit = new Map(); let n = 0; for (const w of ws) { const stem = w.length > 5 ? w.slice(0, -1) : w; const b = x.bits.find(([, t]) => ` ${plain(t)}`.includes(` ${stem}`)); if (b) { hit.set(b[0], b[1]); n += b[0] === 'Name' ? 1.2 : 1; } } return { ...x, n, hit }; }).filter((x) => x.n >= Math.max(1, ws.length * 0.5)).sort(by((x) => x.n, -1)).slice(0, 8); const top = l[0]; const ph = top && (top.T === 'People' ? phones(s, top.r.ID)[0]?.Phone : top.r.Phone); return { headline: top ? top.title : 'No match for that', table: { cols: ['Who', 'Why'], rows: l.map((x) => [x.title, [...x.hit].filter(([k]) => k !== 'Name').map(([k, t]) => `${k}: ${cut(t, 60)}`).join('; ') || 'By name']) }, lines: tidy([ph && { label: 'Phone', value: ph }, { label: 'Looked for', value: ws.join(', ') }]), steps: top ? [] : ['Try a different word: the town, the shop or who introduced you.'] }; }) },
     { key: 'person', resultFirst: true, name: 'Everything about a person', about: 'What you share across all of Seymour: loans, gifts, plans, photos, tasks and talks.', icon: 'user-round', features: ['K07-05', 'K07-01'], fields: [{ key: 'who', label: 'Who?', type: 'select', options: everyone, default: byKey('People', 'p-bemis') }],
       run: quiet((v, { store: s, today: t }) => { const p = s.get('People', v.who); if (!p) return ask('Pick someone'); const l = s.related('People', p).filter((x) => !['Contacts', 'PersonPhones', 'PersonEmails', 'PersonAddresses', 'PersonIdentities', 'RecordPeople', 'PeopleGroupMembers', 'ShareLinks'].includes(x.table)); const g = new Map(); for (const x of l) g.set(x.table, [...(g.get(x.table) ?? []), x.row]); const rows = [...g].sort((a, b) => b[1].length - a[1].length); const last = lastTalk(s, p.ID); const a = age(p); const bd = p.Birthdate?.length === 10 ? p.Birthdate : null; const pl1 = placeOf(s, p.ID, t); return { headline: `${full(s, p.ID)}: ${pl(l.length, 'record')} in ${pl(rows.length, 'place')}`, table: { cols: ['Where', 'How many', 'Such as'], rows: rows.slice(0, 12).map(([T, r]) => [tname(s, T), String(r.length), cut(uniq(r.slice(0, 3).map((x) => s.title(T, x))).join('; '), 90)]) }, lines: tidy([rows.length > 12 && { label: 'More', value: `${rows.length - 12} other places, on their page` }, { label: 'You are', value: kindOf(s, p.ID) }, p.NamePronunciation && { label: 'Say it', value: p.NamePronunciation }, p.Pronouns && { label: 'Pronouns', value: p.Pronouns }, bd && { label: 'Birthday', value: nice(bd).replace(p.IsBirthYearKnown ? '' : /, \d{4}$/, ''), note: a !== null && p.IsBirthYearKnown ? `${a} now` : null }, { label: 'Phone', value: phones(s, p.ID)[0]?.Phone }, { label: 'Email', value: emails(s, p.ID)[0]?.Email }, pl1 && !pl1.IsSecret && { label: 'Address', value: mailing(s, pl1.AddressID)?.replace(/\n/g, ', ') }, last && { label: 'Last talked', value: agoText(last.InteractionDate), note: last.Topic }]), steps: ['Open their page to see and change all of it.'] }; }) },

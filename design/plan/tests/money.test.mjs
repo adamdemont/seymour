@@ -124,7 +124,7 @@ test('the official figures come from their table, not from code', async () => {
   const f = q.one('OfficialFigures', (x) => x.Name === 'Standard deduction' && x.FigureYear === 2026 && x.FilingStatus === 'Married filing jointly'); q.save('OfficialFigures', { Value: 33000 }, { id: f.ID });
   has(await tool('D09', 'deductions', {}, q), '$33,000 standard');
 });
-test('the refund counts pay stubs with no year-to-date total', async () => { has(await tool('D09', 'estimate'), 'Refund of about $5,588'); });
+test('the refund counts pay stubs with no year-to-date total', async () => { has(await tool('D09', 'estimate'), 'Refund of about $5,558'); });
 test('both halves of a year with two mileage rates are shown with their days', async () => { const r = await tool('D09', 'figures', { year: '2026', group: 'Mileage' }); has(r, 'Business, Jan 1 to Jun 30'); has(r, 'Business, Jul 1 to Dec 31'); });
 test('a required withdrawal is the balance over the divisor, less what came out', async () => { assert.equal(Math.round((31880 / 25.5 - 800) * 100) / 100, 450.2); has(await tool('D07', 'must-take', { year: '2026' }), '$450.20'); });
 test('net worth is what is owned less what is owed', async () => { const r = await tool('D07', 'net-worth'); has(r, '$232,654.48'); assert.equal(Math.round((395428.82 - 162774.34) * 100), 23265448); has(r, '$395,428.82'); has(r, '$162,774.34'); });
@@ -140,3 +140,6 @@ test('the same number is the same on every money screen', async () => {
   assert.match(val(run(d7, 'net-worth'), 'Everything you owe'), new RegExp(owed.toLocaleString('en-US').replace('.', '\\.')));
   assert.match(run(d1, 'emergency').lines[0].note, /less what is saved for something else/); assert.match(run(d7, 'limits').warn, /not working with an HSA/);
 });
+test('a line of credit never makes card use look lower', async () => { const r = await tool('D03', 'card-use'); has(r, '18% of your limits'); assert.equal(Math.round((2057.1 / 11500) * 100), 18); });
+test('gifts without the charity letter are left out in Taxes and in Giving alike', async () => { has(await tool('D05', 'deduction', { year: '2026' }), '$555.87'); has(await tool('D09', 'estimate'), '-$556'); });
+test('a spoken deal has less time in small claims than a written one', async () => { has(await tool('H02', 'small-claims', { about: 'A written deal' }), '6 years'); has(await tool('H02', 'small-claims', { about: 'A spoken deal' }), '4 years'); });

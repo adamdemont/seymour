@@ -1,3 +1,4 @@
+import { fold } from './fold.js';
 import { usd, r1, pl, and, mins, cap, day, sum, by, tally, first, isMine, same, name, age, plain, readCsv, toCsv, clockAt, inYear, agoText, creditOf, genresOf, stars, saidNo, notNow, shelfOf, GONE, OWNED, owned, rating, checked, childIds, familyIds, addTo, asDay, daysBetween, nice, today } from './entertainment.js';
 import { steady, example } from './live-fun.js';
 
@@ -24,7 +25,7 @@ const RESULT = { 'Want to': 'On your list', 'In progress': 'Started', 'On hold':
 const ord = (n) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th'}`;
 const WORDY = [...WATCH, 'Book', 'Short story', 'Poem', 'Graphic novel', 'Album', 'Video game', 'Tabletop game', 'Play', 'Musical', 'Magazine', 'Comic issue'];
 
-export default steady({
+const mod = steady({
   code: 'C04', icon: 'clapperboard', blurb: 'What to watch, where it is, who it suits, and every film you have seen.',
   glance: [
     { label: 'Films to see', kind: 'count', table: 'PersonWorks', where: [['Status', 'in', ['Want to', 'On hold']], ['PersonID', 'me'], ['WorkID.WorkType', 'in', FILMS]], note: 'on the list' },
@@ -104,7 +105,7 @@ export default steady({
     Marathons: [{ label: 'Try it next week', icon: 'calendar-plus', if: [['StartAt', 'empty']], do: [{ change: 'row', set: { StartAt: '{now + 7 days}' } }], done: 'Penciled in for a week from now. Fix the day and time on its page.', open: true }],
   },
   tools: [
-    { key: 'tonight', resultFirst: true, name: 'What can I watch tonight?', icon: 'popcorn', about: 'Films from your list that fit your time, your energy and what you already pay for.', features: ['C04-01', 'C04-11', 'C04-06'],
+    { key: 'tonight', resultFirst: true, name: 'What can I watch tonight?', icon: 'popcorn', about: 'Films from your list that fit your time, your energy and what you already pay for. For your shows, see Tonight under Television.', features: ['C04-01', 'C04-11', 'C04-06'],
       fields: [{ key: 'min', label: 'Minutes you have', type: 'number', default: 130 }, { key: 'how', label: 'Show', type: 'select', options: ['What I can see right now', 'Only free', 'Everything on the list'] }, { key: 'energy', label: 'Energy', type: 'select', options: ['Any', 'Light', 'Medium', 'Deep'] }, { key: 'kid', label: 'The children are watching too', type: 'checkbox' }],
       run(v, { store: s }) {
         const own = (x) => x.copy || x.how === 'Library'; const l = films(s).concat(s.where('PersonWorks', (p) => p.PeopleGroupID && isFilm(s, p.WorkID))).filter((p) => ['Want to', 'In progress', 'On hold'].includes(p.Status) && !saidNo(s, p.WorkID, p)); const rows = l.map((p) => { const w = work(s, p.WorkID); const left = run(s, w.ID) === null ? null : run(s, w.ID) - (p.ProgressUnit === 'Minutes' ? p.ProgressValue ?? 0 : 0); const pl2 = places(s, w.ID); const now = pl2.filter((x) => x.now && (v.how !== 'Only free' || x.free || x.how === 'Library' || x.copy)); const bad = access(s, w.ID).some((a) => a.WorksForUs === 'No'); const end = now.some(own) ? null : now.map((x) => x.end).filter(Boolean).sort().at(-1); const kid = !v.kid || kidsHere(s).every((k) => { const d = decided(s, k.ID, w.ID); return d ? !['No', 'Not yet', 'Asked for'].includes(d.Decision) : (rate(s, info(s, w.ID)?.ContentRating).age ?? 99) <= age(k); }); return { p, w, left, now, all: pl2, bad, end, kid, n: (end && daysBetween(today(), end) <= 14 ? 30 : 0) + ({ 'Next up': 20, Soon: 10 }[p.Priority] ?? 0) + (p.Status === 'In progress' ? 5 : 0) - (p.Status === 'On hold' ? 15 : 0) }; }).filter((x) => !(x.w.ReleaseDate > today()) && (!v.min || x.left === null || x.left <= v.min) && (v.how === 'Everything on the list' || x.now.length) && (!v.energy || v.energy === 'Any' || x.p.EnergyNeeded === v.energy) && x.kid).sort((a, b) => b.n - a.n);
@@ -251,3 +252,7 @@ export default steady({
     'C04-22': { s: 'works', go: 'tool:heard', try: 'See who suggests well, by your stars. Pick Ash for a text about The Thing. Finishing a film in I watched a film writes the thank-you too.' },
   },
 });
+export default fold(mod, [
+  { key: 'services', name: 'Where can I watch it?', about: 'Which of your streaming services has it, what is free, and which service to rest this month.', parts: [['services', 'Who has it'], ['free', 'Free films'], ['rotate', 'Rest a service']] },
+  { key: 'ready', name: 'Is it right for us?', about: 'OK for the children, and which version has captions that work.', parts: [['ready', 'OK for the children'], ['captions', 'Captions and versions']] },
+]);

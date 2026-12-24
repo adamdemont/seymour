@@ -186,7 +186,7 @@ export function first(v, { store: s }) {
   const l = firstThings(s, v.car); const safety = l.filter((x) => x.n >= 80); const top = l[0]; const c = v.car ? s.get('Vehicles', v.car) : null;
   return {
     warn: safety.length ? `${top.car}: ${top.what}. ${/[.]$/.test(top.why) ? top.why : `${top.why}.`}` : null,
-    headline: safety.length ? `${top.what} first${safety.length > 1 ? `, then ${plural(safety.length - 1, 'more safety item', 'more safety items')}` : ''}.` : l.length ? `Nothing dangerous on record. ${plural(l.length, 'thing')} to get to.` : `${c ? NAME(s, c) : 'Everything'} is in good shape on paper.`,
+    headline: safety.length ? `${top.what} first${safety.length > 1 ? `, then ${plural(safety.length - 1, 'more safety item', 'more safety items')}` : ''}.` : l.length ? `Nothing dangerous on record. ${plural(l.length, 'thing')} to get to.` : ['MaintenanceSchedules', 'MaintenanceLogs', 'PersonDocuments'].some((x) => s.where(x, (r) => r.VehicleID && (!c || r.VehicleID === c.ID)).length) ? `${c ? NAME(s, c) : 'Everything'} is in good shape on paper.` : 'Nothing to check yet. Add the mileage, the VIN and the last oil change.',
     table: { cols: ['What', 'Vehicle', 'Why', 'When'], rows: l.slice(0, 14).map((x) => [x.what, x.car, x.why, x.when]) },
     links: [NHTSA],
   };
@@ -199,7 +199,7 @@ export function recalls(v, { store: s }) {
   const cars = s.where('Vehicles', (r) => HAVE.includes(r.Status) && [...ROAD, 'Trailer'].includes(r.VehicleType));
   return {
     warn: open.length ? `${NAME(s, open[0].v)}: ${open[0].r?.Summary ?? 'open recall'} ${open[0].r?.Hazard ?? ''}`.trim() : null,
-    headline: open.length ? `${plural(open.length, 'recall')} to check. The repair is free at any dealer of that brand.` : 'No open recalls on record.',
+    headline: open.length ? `${plural(open.length, 'recall')} to check. The repair is free at any dealer of that brand.` : 'No recall is saved here. Check the VIN to be sure.',
     lines: cars.map((c) => ({ label: NAME(s, c), value: c.VIN ? 'VIN saved' : 'No VIN yet', note: c.VIN ? 'Copy it into the NHTSA page below' : 'Read it at the bottom of the windshield, driver side. Only the VIN gives a sure answer.' })),
     table: { cols: ['Recall', 'Vehicle', 'Match', 'Status', 'Date'], rows: l.map((x) => [x.r?.Component ?? 'Recall', NAME(s, x.v), x.m.Confidence, x.m.Status, sh(x.m.FixedDate ?? x.r?.IssuedDate ?? x.m.CheckedDate) || 'No date']) },
     steps: ['Type the VIN at the NHTSA page. It lists recalls that are not repaired yet on that exact car.', 'If yours is there, call a dealer for the brand and ask for a recall repair. It costs nothing, even if you bought the car used.', 'If the notice says do not drive, or to park outside, do that today.', 'If a dealer says no or tries to charge you, report it to NHTSA at 888-327-4236.'],
@@ -249,12 +249,12 @@ export function realCost(v, { store: s }) {
 }
 export function repairOr(v, { store: s }) {
   const car = s.get('Vehicles', v.car); if (!car) return { headline: 'Pick a vehicle.' }; const y = yearOf(s, car); const cost = numOr(v.cost, 0); const life = Math.max(0.5, numOr(v.years, 3)); const price = numOr(v.price, 0); const sell = numOr(v.sell, y.value ?? 0); const apr = numOr(v.apr, 7); const life2 = 10;
-  const loan = owed(s, car.LoanAccountID); const need = Math.max(0, price - Math.max(0, sell - loan)); const pay = need ? payment(need, apr, 60) : 0; const keep = cost / life + Math.max(y.upkeep, 600); const swap = need / life2 + need * apr / 100 / 2 + 400; const ratio = sell ? cost / sell : 0;
+  const loan = owed(s, car.LoanAccountID); const need = Math.max(0, price - Math.max(0, sell - loan)); const pay = need ? payment(need, apr, 60) : 0; const keep = cost / life + Math.max(y.upkeep, 600); const swap = (pay ? pay * 60 : 0) / life2 + 400; const ratio = sell ? cost / sell : 0;
   const danger = !!v.unsafe; const fix = keep <= swap;
   return {
     warn: danger ? 'You said it is not safe to drive. Park it until it is repaired or gone, whichever you choose.' : null,
     headline: !cost ? 'Type what the repair costs.' : Math.abs(keep - swap) < 150 ? 'About even. Pick the one that lets you sleep.' : fix ? `Repairing looks better by about ${usd0(swap - keep)} a year.` : `Replacing looks better by about ${usd0(keep - swap)} a year.`,
-    lines: [{ label: 'Keep it and repair', value: `${usd0(keep)} a year`, note: `${usd0(cost)} spread over ${plural(life, 'more year')}, plus usual repairs (at least $600 a year)` }, { label: 'Replace it', value: `${usd0(swap)} a year`, note: `${usd0(need)} after selling yours${loan ? ` and paying off ${usd0(loan)}` : ''}, spread over ${life2} years, plus interest and $400 of upkeep` }, ...(pay ? [{ label: 'The payment you would start', value: `${usd0(pay)} a month`, note: `60 months at ${apr}%. This repair equals ${(cost / pay).toFixed(1)} payments.` }] : []), ...(sell ? [{ label: 'The repair against what it is worth', value: `${Math.round(ratio * 100)}%`, note: ratio > 0.5 ? 'Over half its value. Get a second opinion first.' : 'Under half its value' }] : [])],
+    lines: [{ label: 'Keep it and repair', value: `${usd0(keep)} a year`, note: `${usd0(cost)} spread over ${plural(life, 'more year')}, plus usual repairs (at least $600 a year)` }, { label: 'Replace it', value: `${usd0(swap)} a year`, note: `${usd0(need)} after selling yours${loan ? ` and paying off ${usd0(loan)}` : ''}, spread over ${life2} years, plus ${usd0(Math.max(0, pay * 60 - need))} of loan interest, and $400 a year of upkeep` }, ...(pay ? [{ label: 'The payment you would start', value: `${usd0(pay)} a month`, note: `60 months at ${apr}%. This repair equals ${(cost / pay).toFixed(1)} payments.` }] : []), ...(sell ? [{ label: 'The repair against what it is worth', value: `${Math.round(ratio * 100)}%`, note: ratio > 0.5 ? 'Over half its value. Get a second opinion first.' : 'Under half its value' }] : [])],
     steps: ['Ask the shop what else is close to failing. One more big job can change the answer.', 'Get a second price on anything over $1,000.', 'Rust in the frame, a flood, or a slipping transmission usually ends the math.'],
     ...(cost ? { save: { label: 'Keep this decision', rows: [{ table: 'RepairDecisions', set: { VehicleID: car.ID, ProblemText: v.what || 'Repair', RepairCost: cost, ExtraYearsIfRepaired: life, ReplacementCost: price || null, ReplacementLifeYears: life2, Decision: fix ? 'Repair' : 'Replace', DecidedDate: today(), SafetyConcernText: danger ? 'Not safe to drive as it is' : null } }] } } : {}),
   };

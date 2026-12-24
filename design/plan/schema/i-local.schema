@@ -1920,7 +1920,7 @@ table ActivityIdeas | Things to do, saved for the right day: rainy, free, with k
 @group Good for: Status IsGoodForKids MinimumAge IsGoodForDates IsGoodForFriends IsGoodAlone IsGoodForDogs PeopleNeeded EnergyLevel
 @group Best time: SeasonFromMonth SeasonUntilMonth TimeOfDay WeatherLimitID RepeatAfterDays SnoozedUntilDate
 @group Where and cost: SavedPlaceID CostPerPerson WhatToBring FreeOpportunityID
-@group Where it came from: WantedByPersonID SourceURL Description
+@group Where it came from: WantedByPersonID SourceURL Description IsBuiltIn
 @label EstablishmentID | Place
 @label SavedPlaceID | Or one of your places
 @label IndoorOutdoor | Indoors or outdoors
@@ -1970,6 +1970,8 @@ PeopleNeeded INTEGER | The fewest people it works with, e.g. 4 for doubles.
 LastDoneDate DATE | Filled in from a visit. Set it yourself for things done at home, so it isn't suggested again too soon.
 EntityType TEXT | When the idea is something you already have here: a trail, a game, a recipe, a walking tour.
 EntityKey TEXT
+IsBuiltIn BOOLEAN! =false
+@label IsBuiltIn | Came with Seymour
 @label LastDoneDate | Last did it
 @label EntityType | It's one of your
 @label EntityKey | Which one

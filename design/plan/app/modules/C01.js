@@ -1,3 +1,4 @@
+import { fold } from './fold.js';
 import { usd, r1, pl, and, mins, cap, day, sum, by, first, isMine, same, name, age, plain, findPerson, readCsv, agoText, saidNo, notNow, OWNED, GONE, owned, rating, checked, kidField, childIds, returnRule, addTo, asDay, daysBetween, today } from './entertainment.js';
 import { html } from '../ui/base.js';
 import { steady, example, Roller, TurnTimer } from './live-fun.js';
@@ -41,7 +42,7 @@ const entrant = (s, id) => { const e = s.get('TournamentEntrants', id); return !
 /** Everyone plays everyone: one seat stays, the rest turn. An odd number gives one bye a round. */
 function roundRobin(ids) { const l = [...ids]; if (l.length % 2) l.push(null); const out = []; for (let r = 0; r < l.length - 1; r++) { for (let i = 0; i < l.length / 2; i++) out.push({ r: r + 1, n: i + 1, a: l[i], b: l[l.length - 1 - i] }); l.splice(1, 0, l.pop()); } return out; }
 
-export default steady({
+const mod = steady({
   code: 'C01', icon: 'gamepad-2', blurb: 'Every game you own or want, who played, who won, and what fits tonight.',
   glance: [
     { label: 'Games you have', kind: 'count', table: 'WorkCopies', where: [isGame, ['Status', 'in', OWNED]], note: 'copies, boxed and digital' },
@@ -290,3 +291,6 @@ export default steady({
     'C01-21': { s: 'works', go: 'tab:library', try: 'Under Lent and borrowed, Sam still has Carcassonne and it is overdue. Pandemic came back with two yellow cubes missing, noted on the loan.' },
   },
 });
+export default fold(mod, [
+  { key: 'dice', name: 'Dice, coin and turn timer', about: 'Roll, flip, pick who goes first, or give everyone the same time.', parts: [['dice', 'Dice and coin'], ['turns', 'Turn timer']] },
+]);

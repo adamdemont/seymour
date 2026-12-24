@@ -55,40 +55,44 @@ export default {
   ],
   tabs: [
     { id: 'mine', name: 'My lists', blocks: [
-      { tool: 'add' },
       { name: 'With a day coming up', table: 'ListItems', view: 'checklist', done: 'IsChecked', group: 'ListID', sort: 'SortOrder', where: [['ListID.DueDate', 'within', [-1, 14]], ['ListID.FinishedAt', 'empty'], ['ListID.IsTemplate', 'is', 0], ['IsSkippedThisTime', 'is', 0]], show: ['Quantity', 'Unit', 'SectionName', 'ForPersonID', 'EstimatedPrice'], add: false },
+      { tool: 'add' },
       { name: 'All lists', table: 'Lists', view: 'cards', sort: 'LastUsedAt down', where: [['IsTemplate', 'is', 0], ['IsBuiltIn', 'is', 0], ['FinishedAt', 'empty']], show: ['ListType', 'DueDate', 'ForPersonID', 'EntityKey', 'BudgetAmount'], add: { ListType: 'Checklist' } },
-      { name: 'Finished', table: 'Lists', view: 'list', where: [['FinishedAt', 'filled']], show: ['ListType', 'FinishedAt', 'BudgetAmount'], add: false, okEmpty: true }] },
+      { name: 'Finished', table: 'Lists', view: 'list', where: [['FinishedAt', 'filled']], show: ['ListType', 'FinishedAt', 'BudgetAmount'], add: false, okEmpty: true },
+    ] },
     { id: 'facts', name: 'I always forget', blocks: [
       { tool: 'facts' },
       { name: 'Pinned', table: 'QuickFacts', view: 'cards', where: [['IsPinned', 'is', 1]], show: ['EntityKey', 'PersonID', 'LastCopiedAt'], add: { IsPinned: 1 } },
-      { name: 'All facts', table: 'QuickFacts', view: 'list', group: 'FactKind', sort: 'Label', show: ['Unit', 'PersonID', 'EntityKey', 'PageText', 'CheckAgainDate'], add: { FactKind: 'Other' } }] },
+      { name: 'All facts', table: 'QuickFacts', view: 'list', group: 'FactKind', sort: 'Label', show: ['Unit', 'PersonID', 'EntityKey', 'PageText', 'CheckAgainDate'], add: { FactKind: 'Other' } },
+    ] },
+    { id: 'people', name: 'For people', blocks: [
+      { tool: 'see' },
+      { name: 'Tell, ask, bring, return', table: 'ListItems', view: 'checklist', done: 'IsChecked', group: 'Purpose', where: [['Purpose', 'in', ['Tell', 'Ask', 'Bring', 'Return', 'Give']], ['ListID.IsBuiltIn', 'is', 0]], show: ['ForPersonID', 'ForPersonName', 'DueDate', 'ListID'], add: false },
+    ] },
     { id: 'again', name: 'Use again', blocks: [
       { tool: 'again' },
       { name: 'Lists you reuse', table: 'Lists', view: 'cards', sort: 'TimesUsed down', where: [{ any: [[['IsTemplate', 'is', 1]], [['ResetEvery', 'filled']]] }, ['IsBuiltIn', 'is', 0]], show: ['ListType', 'TimesUsed', 'LastUsedAt', 'ResetEvery'], add: { IsTemplate: 1, ResetEvery: 'Each use' } },
       { tool: 'ready' },
-      { name: 'Ready-made lists', table: 'Lists', view: 'list', where: [['IsBuiltIn', 'is', 1]], show: ['Description', 'ListType', 'SourceName'], add: false }] },
-    { id: 'choose', name: 'Choose', blocks: [
+      { name: 'Ready-made lists', table: 'Lists', view: 'list', where: [['IsBuiltIn', 'is', 1]], show: ['Description', 'ListType', 'SourceName'], add: false },
+    ] },
+    { id: 'choose', name: 'Choose and count', blocks: [
       { tool: 'pick' },
       { tool: 'decide' },
       { tool: 'rank' },
-      { name: 'Ranked', table: 'Lists', view: 'cards', where: [['ListType', 'is', 'Ranking']], show: ['Description', 'ModuleCode'], add: { ListType: 'Ranking', IsOrdered: 1, NumberStyle: 'Numbers', SortBy: 'Rank' } }] },
-    { id: 'counts', name: 'Counts', blocks: [
+      { name: 'Ranked', table: 'Lists', view: 'cards', where: [['ListType', 'is', 'Ranking']], show: ['Description', 'ModuleCode'], add: { ListType: 'Ranking', IsOrdered: 1, NumberStyle: 'Numbers', SortBy: 'Rank' } },
       { tool: 'tally' },
       { name: 'What you count', table: 'Habits', view: 'cards', where: [['HabitType', 'in', ['Count', 'Break']], ['IsArchived', 'is', 0]], show: ['HabitType', 'Unit', 'TargetPerPeriod', 'SinceDate'], add: { HabitType: 'Count' } },
-      { name: 'Latest taps', table: 'HabitTaps', view: 'list', sort: 'TappedAt down', limit: 12, show: ['HabitID', 'Amount', 'TappedAt', 'Notes'], add: false }] },
-    { id: 'tables', name: 'Columns', blocks: [
-      { tool: 'columns' },
-      { name: 'Columns you added', table: 'ListColumns', view: 'list', group: 'ListID', sort: 'SortOrder', show: ['ColumnType', 'Unit', 'ShowTotal'], add: { ColumnType: 'Text' } }] },
-    { id: 'people', name: 'For people', blocks: [
-      { tool: 'see' },
-      { name: 'Tell, ask, bring, return', table: 'ListItems', view: 'checklist', done: 'IsChecked', group: 'Purpose', where: [['Purpose', 'in', ['Tell', 'Ask', 'Bring', 'Return', 'Give']], ['ListID.IsBuiltIn', 'is', 0]], show: ['ForPersonID', 'ForPersonName', 'DueDate', 'ListID'], add: false }] },
-    { id: 'more', name: 'Smart lists and copies', blocks: [
+      { name: 'Latest taps', table: 'HabitTaps', view: 'list', sort: 'TappedAt down', limit: 12, show: ['HabitID', 'Amount', 'TappedAt', 'Notes'], add: false },
+    ] },
+    { id: 'more', name: 'More', blocks: [
       { tool: 'smart' },
       { name: 'Lists that fill themselves', table: 'Lists', view: 'list', where: [['SavedViewID', 'filled']], show: ['SavedViewID', 'ListType', 'MaxItems'], add: false },
       { tool: 'know' },
       { tool: 'send-on' },
-      { tool: 'print' }] },
+      { tool: 'print' },
+      { tool: 'columns' },
+      { name: 'Columns you added', table: 'ListColumns', view: 'list', group: 'ListID', sort: 'SortOrder', show: ['ColumnType', 'Unit', 'ShowTotal'], add: { ColumnType: 'Text' } },
+    ] },
   ],
   actions: {
     ListItems: [

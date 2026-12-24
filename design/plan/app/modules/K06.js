@@ -53,47 +53,50 @@ export default {
     { label: 'Papers you may be missing', kind: 'tool', tool: 'missing' },
   ],
   tabs: [
-    { id: 'ending', name: 'Ending soon', blocks: [
-      { tool: 'expiring' },
-      { name: 'Files with an end date', table: 'Attachments', view: 'timeline', date: 'ExpirationDate', where: [['ExpirationDate', 'filled'], ['IsReplaced', 'is', 0]], show: ['DocumentType', 'PersonID', 'OrganizationID'], add: false }] },
-    { id: 'ids', name: 'IDs and papers', blocks: [
-      { tool: 'ids' },
-      { name: 'IDs, licenses and records', table: 'PersonDocuments', view: 'cards', sort: 'ExpirationDate', group: 'Category', where: [['Status', 'isnt', 'Replaced']], show: ['PersonID', 'DocumentLastFour', 'ExpirationDate', 'Status', 'StorageLocationID'], add: { Status: 'Active' } },
-      { tool: 'missing' },
-      { tool: 'proof' }] },
-    { id: 'files', name: 'All files', blocks: [
+    { id: 'files', name: 'Find a file', blocks: [
       { tool: 'find' },
       { name: 'Folders', table: 'FileFolders', view: 'tree', parent: 'ParentFolderID', sort: 'SortOrder', show: [], add: {} },
       { name: 'Newest', table: 'Attachments', view: 'list', sort: 'DocumentDate down', limit: 40, where: [['IsReplaced', 'is', 0], ['DocumentType', 'notin', ['Photo', 'Video', 'Audio']]], show: ['DocumentType', 'FolderID', 'EntityKey', 'DocumentDate', 'PersonID'], add: {} },
       { tool: 'used-in' },
-      { tool: 'given' }] },
+      { tool: 'given' },
+      { tool: 'things' },
+      { name: 'Photos of what you own', table: 'Attachments', view: 'gallery', where: [['EntityType', 'in', ['Belongings', 'Rooms', 'Vehicles', 'Homes']], ['DocumentType', 'is', 'Photo']], show: ['EntityKey', 'TakenAt'], add: { DocumentType: 'Photo' } },
+    ] },
+    { id: 'ids', name: 'IDs and end dates', blocks: [
+      { tool: 'ids' },
+      { name: 'IDs, licenses and records', table: 'PersonDocuments', view: 'cards', sort: 'ExpirationDate', group: 'Category', where: [['Status', 'isnt', 'Replaced']], show: ['PersonID', 'DocumentLastFour', 'ExpirationDate', 'Status', 'StorageLocationID'], add: { Status: 'Active' } },
+      { tool: 'missing' },
+      { tool: 'proof' },
+      { tool: 'expiring' },
+      { name: 'Files with an end date', table: 'Attachments', view: 'timeline', date: 'ExpirationDate', where: [['ExpirationDate', 'filled'], ['IsReplaced', 'is', 0]], show: ['DocumentType', 'PersonID', 'OrganizationID'], add: false },
+    ] },
     { id: 'inbox', name: 'To file', blocks: [
       { tool: 'file-it' },
       { tool: 'pile' },
       { name: 'Waiting', table: 'Attachments', view: 'list', where: [['FiledStatus', 'isnt', 'Filed']], show: ['FiledStatus', 'DocumentType', 'CapturedFrom', 'ReceivedDate', 'OrganizationID'], add: { FiledStatus: 'Waiting' }, okEmpty: true, empty: 'Nothing is waiting. Every file has a home.' },
-      { name: 'What it learned', table: 'FilingHints', view: 'list', sort: 'TimesUsed down', show: ['DocumentType', 'ModuleCode', 'LearnedFrom', 'TimesUsed', 'TimesCorrected'], add: { LearnedFrom: 'You' } }] },
-    { id: 'paper', name: 'Shredding', blocks: [
+      { name: 'What it learned', table: 'FilingHints', view: 'list', sort: 'TimesUsed down', show: ['DocumentType', 'ModuleCode', 'LearnedFrom', 'TimesUsed', 'TimesCorrected'], add: { LearnedFrom: 'You' } },
+    ] },
+    { id: 'paper', name: 'Shredding and space', blocks: [
       { tool: 'shred' },
       { tool: 'drawers' },
       { name: 'Drawers', table: 'PaperDrawers', view: 'board', group: 'Status', show: ['SheetGuess', 'ShredCount', 'PlannedDate', 'KeepOnPaperText'], add: { Status: 'Not started' } },
       { name: 'How long to keep things', table: 'RetentionRules', view: 'list', group: 'CountsFrom', show: ['KeepYears', 'KeepMonths', 'KeepPaperOriginal', 'OnlyWhenText', 'CheckedDate'], add: { IsYourChange: 1 } },
-      { name: 'Where copies and originals are', table: 'FileCopies', view: 'list', group: 'KeptWhere', show: ['EntityKey', 'CopyStatus', 'WithPersonID', 'WithOrganizationID', 'NeedByDate'], add: {} }] },
+      { name: 'Where copies and originals are', table: 'FileCopies', view: 'list', group: 'KeptWhere', show: ['EntityKey', 'CopyStatus', 'WithPersonID', 'WithOrganizationID', 'NeedByDate'], add: {} },
+      { tool: 'same' },
+      { tool: 'versions' },
+      { tool: 'take-all' },
+    ] },
     { id: 'send', name: 'Send and sign', blocks: [
       { tool: 'packet' },
       { tool: 'black-out' },
       { tool: 'fill' },
-      { name: 'Forms', table: 'FilledForms', view: 'board', group: 'Status', show: ['PersonID', 'OrganizationID', 'DueDate', 'SentBackWhy'], add: { Status: 'Filling' } }] },
+      { name: 'Forms', table: 'FilledForms', view: 'board', group: 'Status', show: ['PersonID', 'OrganizationID', 'DueDate', 'SentBackWhy'], add: { Status: 'Filling' } },
+    ] },
     { id: 'emergency', name: 'Emergency', blocks: [
       { tool: 'emergency' },
       { name: 'In the folder', table: 'Attachments', view: 'cards', where: [['InEmergencyFolder', 'is', 1]], show: ['DocumentType', 'ExpirationDate', 'PersonID'], add: false },
-      { name: 'Kept on this device', table: 'OfflineCopies', view: 'list', where: [['KeptBecause', 'in', ['Emergency folder', 'Trip']]], show: ['EntityKey', 'CopyKind', 'Status', 'SizeBytes', 'KeptAt'], add: false }] },
-    { id: 'space', name: 'Space', blocks: [
-      { tool: 'same' },
-      { tool: 'versions' },
-      { tool: 'take-all' }] },
-    { id: 'things', name: 'Photos', blocks: [
-      { tool: 'things' },
-      { name: 'Photos of what you own', table: 'Attachments', view: 'gallery', where: [['EntityType', 'in', ['Belongings', 'Rooms', 'Vehicles', 'Homes']], ['DocumentType', 'is', 'Photo']], show: ['EntityKey', 'TakenAt'], add: { DocumentType: 'Photo' } }] },
+      { name: 'Kept on this device', table: 'OfflineCopies', view: 'list', where: [['KeptBecause', 'in', ['Emergency folder', 'Trip']]], show: ['EntityKey', 'CopyKind', 'Status', 'SizeBytes', 'KeptAt'], add: false },
+    ] },
   ],
   actions: {
     Attachments: [
@@ -132,7 +135,7 @@ export default {
         return { headline: miss.length ? `${miss.length} of ${out.length} missing` : `All ${out.length} are here`, table: { cols: ['Paper', 'You have it?', 'Why it matters', 'Who gives it'], rows: out.map(({ n, hit }) => [n.Name, hit ? (hit.Status === 'Requested' ? 'On its way' : 'Yes') : 'Not here yet', n.WhyText, n.OfficeText ?? '']) }, lines: tidy([f && { label: 'Start with', value: f.Name, note: f.NeedToBringText ? `Bring: ${f.NeedToBringText}` : null }, f?.FeeText && { label: 'Cost', value: f.FeeText }, f?.UsualWaitText && { label: 'Usual wait', value: f.UsualWaitText }]), links: miss.filter((x) => x.n.GetURL).map(({ n }) => ({ label: `${n.Name}, ${n.SourceName ?? 'official page'}${n.CheckedDate ? '' : ' (not checked yet)'}`, url: n.GetURL })), steps: miss.length ? ['If you have it at home, add it under IDs and papers and this list gets shorter.'] : [], save: f ? { label: `Make a task for the ${low(f.Name).replace(/^certified /, '')}`, rows: [{ table: 'Tasks', set: { Name: `Get: ${f.Name}`, RelatedURL: f.GetURL, RelatedPersonID: id === meId(s) ? null : id } }] } : undefined }; } },
     { key: 'proof', resultFirst: true, name: 'Show what is current', about: 'One clean screen of licenses and certificates that are good today, to hold up at a desk.', icon: 'badge-check', features: ['K06-12'], fields: [{ key: 'who', label: 'Whose', type: 'select', options: ({ store: s }) => uniq([meId(s), ...s.all('PersonDocuments').map((d) => d.PersonID), ...s.all('PersonCertifications').map((c) => c.PersonID)]).filter(Boolean).map((id) => ({ value: id, label: id === meId(s) ? 'Me' : short(s, id) })), default: ({ store: s }) => meId(s) }, { key: 'what', label: 'Show', type: 'select', options: ['All', 'Licenses and IDs', 'Training and certificates'], default: 'All' }],
       run(v, { store: s, today: t }) { const id = Number(v.who) || meId(s); const own = (r) => (r.PersonID ?? meId(s)) === id; const l = [...(v.what === 'Training and certificates' ? [] : s.where('PersonDocuments', (d) => own(d) && ['ID', 'License or permit'].includes(d.Category) && ['Active', 'Renewing'].includes(d.Status) && d.DocumentType !== 'Pet license').map((d) => ({ n: d.Name ?? d.DocumentType, d: d.ExpirationDate, four: d.DocumentLastFour }))), ...(v.what === 'Licenses and IDs' ? [] : s.where('PersonCertifications', own).map((c) => ({ n: s.title('PersonCertifications', c), d: c.ExpirationDate, four: null })))]; const ok = l.filter((x) => !x.d || x.d >= t); const old = l.filter((x) => x.d && x.d < t); return { headline: `${full(s, id)}: ${pl(ok.length, 'current paper')}`, table: { cols: ['Paper', 'Good until', 'Last four'], rows: ok.sort(by((x) => x.d ?? '9')).map((x) => [x.n, x.d ? nice(x.d) : 'No end date', x.four ?? '']) }, lines: tidy([{ label: 'As of', value: nice(t) }, old.length && { label: 'Not shown, already ended', value: old.map((x) => x.n).join(', ') }]), steps: ['This is your own record. A desk that needs proof may still ask for the card itself.'] }; } },
-    { key: 'find', name: 'Find it by what it says', about: 'Searches the words inside your files, not only their names.', icon: 'search', features: ['K06-02'], fields: [{ key: 'q', label: 'Words', type: 'text', default: 'jukebox' }, { key: 'kind', label: 'Kind', type: 'select', options: ({ store: s }) => ['Any', ...uniq(s.all('Attachments').map((a) => a.DocumentType).filter(Boolean)).sort()], default: 'Any' }],
+    { key: 'find', name: 'Find it by what it says', about: 'Searches the words inside your files, not only their names.', icon: 'search', features: ['K06-02'], fields: [{ key: 'q', label: 'Words', type: 'text', default: ({ store }) => (store.all('Attachments').length ? 'jukebox' : '') }, { key: 'kind', label: 'Kind', type: 'select', options: ({ store: s }) => ['Any', ...uniq(s.all('Attachments').map((a) => a.DocumentType).filter(Boolean)).sort()], default: 'Any' }],
       run: quiet((v, { store: s }) => { const q = wordsOf(v.q); if (!q.length) return ask('Type a word that is printed on it'); const near = (w, t) => t.includes(` ${w}`) || (w.length > 5 && t.split(' ').some((x) => Math.abs(x.length - w.length) <= 1 && x[0] === w[0] && off(x, w) <= 1)); const hit = []; for (const a of s.all('Attachments')) { if (v.kind !== 'Any' && a.DocumentType !== v.kind) continue; const top = ` ${plain([nm(a), a.FileName, a.Description, a.OrganizationID && name(s, 'Organizations', a.OrganizationID), about(s, a)].filter(Boolean).join(' '))} `; if (q.every((w) => top.includes(` ${w}`))) { hit.push([nm(a), 'Its name or link', a.DocumentType ?? '']); continue; } const parts = [{ p: null, t: [a.FullText, a.PictureText].filter(Boolean).join(' ') }, ...pagesOf(s, a).map((p) => ({ p: p.PageNumber, t: p.FullText ?? '' }))]; const x = parts.find((y) => y.t && q.every((w) => near(w, ` ${plain(y.t)} `))); if (x) hit.push([nm(a), `${x.p ? `Page ${x.p}: ` : ''}${cut(x.t, 90)}`, a.DocumentType ?? '']); } const read = s.all('Attachments').filter((a) => wordsIn(s, a)).length; return { headline: hit.length ? `${pl(hit.length, 'file')} found` : 'No file says that', table: { cols: ['File', 'Where it says it', 'Kind'], rows: hit.slice(0, 30) }, lines: [{ label: 'Files with words read', value: `${read} of ${s.all('Attachments').length}`, note: 'Close spellings count too, since readers misread letters' }] }; }) },
     { key: 'used-in', resultFirst: true, name: 'One file, many places', about: 'Attach one file to a car, a claim and a tax year with no extra copies.', icon: 'link', features: ['K06-07'], fields: [{ key: 'file', label: 'File', type: 'select', options: files((a) => !a.IsReplaced), default: byKey('Attachments', 'k-att-insurance') }, { key: 'to', label: 'Also belongs to', type: 'text', help: 'Type a name, such as Ecto or a trip.' }],
       run: quiet((v, { store: s }) => { const a = s.get('Attachments', v.file); if (!a) return ask('Pick a file'); const at = []; if (a.EntityKey) at.push([about(s, a) ?? 'A record', cap(tableOf(s, a.EntityType)), 'Its main home']); for (const r of s.where('RecordFiles', { AttachmentID: a.ID })) at.push([s.titleByKey(r.EntityType, r.EntityKey) ?? 'A record', cap(tableOf(s, r.EntityType)), r.Role ?? 'Attached']); for (const [T, t] of s.tables) { if (['AttachmentPages', 'RecordFiles', 'Attachments', 'FileCopies', 'OfflineCopies'].includes(T)) continue; const cs = t.columns.filter((c) => c.references === 'Attachments'); for (const c of cs) for (const r of s.where(T, (x) => x[c.name] === a.ID)) at.push([s.title(T, r), cap(tableOf(s, T)), 'Used there']); }
@@ -178,7 +181,7 @@ export default {
     'K06-08': { s: 'works', go: 'tool:missing', try: 'See which common papers are here and which are not, each with an official page. Then pick someone else in the family.' },
     'K06-09': { s: 'partly', go: 'tool:emergency', try: 'Home insurance is in. Pick another paper to add, then look at what is still missing.', gap: 'Copying to a drive and holding files with no signal come with the real app.' },
     'K06-10': { s: 'works', go: 'tab:files', try: 'Open House in the folder tree to find Manuals inside it. Tags are on their own page and work on every kind of record.' },
-    'K06-11': { s: 'works', go: 'tab:things', try: 'Raise the amount to see the most valuable things with no picture, then scroll through the ones that have one.' },
+    'K06-11': { s: 'works', go: 'tab:files', try: 'Raise the amount to see the most valuable things with no picture, then scroll through the ones that have one.' },
     'K06-12': { s: 'works', go: 'tool:proof', try: 'Your current papers are on one screen with their end dates. Pick Agatha to show her parking placard at a desk.' },
     'K06-13': { s: 'works', go: 'tool:file-it', try: 'A waiting paper is read as a bill, with the sender and amount. Change the kind if you disagree, then file it.' },
     'K06-14': { s: 'works', go: 'tool:shred', try: 'Old bank statements are ready. Choose Everything on paper to see what stays, and why.' },

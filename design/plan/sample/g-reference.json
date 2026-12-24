@@ -1242,7 +1242,8 @@
    "CallTrade": "Plumber",
    "Difficulty": "Easy",
    "IsBuiltIn": true,
-   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SourceName": "EPA WaterSense: fix a leak. The flapper steps are Seymour's wording",
+   "SourceURL": "https://www.epa.gov/watersense/fix-leak-week",
    "SortOrder": 1
   },
   {
@@ -1511,7 +1512,7 @@
    "Key": "g1-art-fix-toilet-keeps-running-1",
    "ArticleID": "g1-art-fix-toilet-keeps-running",
    "SortOrder": 1,
-   "StepText": "Lift the tank lid and set it somewhere flat."
+   "StepText": "Not sure it leaks? Put a few drops of food coloring in the tank. Color in the bowl after 10 minutes means a leak. Flush right after. Then lift the lid and set it somewhere flat."
   },
   {
    "Key": "g1-art-fix-toilet-keeps-running-2",

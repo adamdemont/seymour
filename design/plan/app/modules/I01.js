@@ -1,3 +1,4 @@
+import { fold } from './fold.js';
 import { today } from '../core/dates.js'; import { STATES } from '../core/places.js';
 import { tripField, tripTool, readyTool, daysTool, packTool, budget, paperTool, cancelTool, MON } from './travel.js';
 import { sampleMail, confirmTool, flyTool, WHATS, rightsTool, stayTool, nextDrive, driveTool, clocksTool, leaveTool, splitTool, tripPoll, voteTool, pointsTool, workRoute, commuteTool, busStop, transitTool, passTool, coverTool, farTrip, landTool, cardTool, folkTool, ideasTool, lastTrip, copyTool, lessonTool, beenTool } from './travel-more.js';
@@ -9,7 +10,7 @@ const LIVE = ['Status', 'in', ['Planning', 'Booked', 'In progress']]; const HELD
 const TRAVEL = ['Flight', 'Lodging', 'Car rental', 'Train', 'Bus', 'Ferry', 'Cruise', 'Campsite', 'Gear rental', 'Pet boarding', 'Tour'];
 const HELP = ['Wheelchair', 'Boarding early', 'Help with hearing', 'Help with vision', 'Quiet space', 'Car seat', 'Crib', 'Service animal', 'Pet in cabin', 'Special meal', 'Oxygen or medical device', 'Child flying alone', 'Step-free room', 'Other'];
 
-export default {
+const mod = {
   code: 'I01', icon: 'luggage',
   blurb: 'One page for each trip: days, bookings, bags, papers, money, weather, people and pets.',
   glance: [
@@ -75,7 +76,7 @@ export default {
     { key: 'points', name: 'Points or cash?', icon: 'coins', about: 'What a point buys here, what ends soon and what never arrived.', features: ['I01-26'], fields: [row('member', 'Program', 'LoyaltyMemberships', { default: key('LoyaltyMemberships', 'i-lm-oceanic'), where: [['LoyaltyProgramID.ProgramType', 'in', ['Airline', 'Hotel', 'Car rental', 'Rail']]] }), money('cash', 'Cash price'), num('points', 'Price in points'), money('fees', 'Fees with points'), num('balance', 'New balance')], run: pointsTool },
     { key: 'land', name: 'Customs, money and phrases', icon: 'languages', about: 'Tipping, plugs, water, driving, the emergency number and a few kind words.', features: ['I01-18', 'I01-09'], fields: [tripField({ default: farTrip }), row('guide', 'Or a country', 'CountryGuides', { optional: true }), num('amount', 'Change this much of their money')], run: landTool },
     { key: 'card', name: 'Emergency card to carry', icon: 'id-card', about: 'Emergency number, embassy, allergies and medicines in the local language. No card or passport numbers.', features: ['I01-34'], fields: [tripField({ default: farTrip }), row('person', 'For', 'People', { optional: true, where: [['SharesMyMoney', 'is', 1]], help: 'Empty = you.' })], run: cardTool },
-    { key: 'folk', name: 'Children, pets and access', icon: 'accessibility', about: 'What each traveler needs, who to ask and by when, and a consent letter.', features: ['I01-17'], fields: [trip, row('who', 'Ask for help for', 'TripTravelers', { optional: true, where: [['TripID.Status', 'in', ['Planning', 'Booked']]] }), pick('help', 'Kind of help', HELP, { default: null }), text('detail', 'Details')], run: folkTool },
+    { key: 'folk', name: 'Wheelchair, children and pets', icon: 'accessibility', about: 'Access help on a trip, car seats and pet rules. What each traveler needs, who to ask and by when, and a consent letter.', features: ['I01-17'], fields: [trip, row('who', 'Ask for help for', 'TripTravelers', { optional: true, where: [['TripID.Status', 'in', ['Planning', 'Booked']]] }), pick('help', 'Kind of help', HELP, { default: null }), text('detail', 'Details')], run: folkTool },
     { key: 'commute', name: 'Your usual way to work', icon: 'route', about: 'Minutes, bad days and the true cost of each way to go.', features: ['I01-14'], fields: [row('route', 'Route', 'SavedRoutes', { default: workRoute }), text('arrive', 'Be there by', { help: 'Such as 9:00 AM. Empty = the usual time.' }), date('day', 'On', { optional: true })], run: commuteTool },
     { key: 'transit', name: 'Next bus, and the best fare', icon: 'bus', about: 'The next one you can catch from your timetable, bike docks, and pass or single rides.', features: ['I01-27', 'I01-20'], fields: [row('stop', 'Stop or dock', 'TransitStops', { default: busStop }), row('person', 'Who is riding', 'People', { optional: true, help: 'Empty = you. Age can lower the fare.' }), num('rides', 'Rides a month')], run: transitTool },
     { key: 'passes', name: 'Parking, tolls and passes', icon: 'square-parking', about: 'When to start walking back, tag balances and permits that end soon.', features: ['I01-21'], fields: [row('pass', 'Pass or tag', 'TransitPasses', { optional: true, where: [['Status', 'is', 'Active']] }), money('balance', 'New balance'), yes('leave', 'I am back at the car')], run: passTool },
@@ -120,3 +121,6 @@ export default {
     'I01-34': { s: 'works', go: 'tool:card', try: 'Pick Montréal for the emergency card. It has 911, the consulate, allergies in French and medicines to print.' },
   },
 };
+export default fold(mod, [
+  { key: 'ready', name: 'Get ready', about: 'What is left before you go: tasks, papers, cover you already have, the house, clocks and jet lag.', parts: [['ready', 'What is left'], ['papers', 'Papers'], ['cover', 'Already covered'], ['leave', 'Lock up the house'], ['clocks', 'Clocks and jet lag']] },
+]);

@@ -95,3 +95,5 @@ export function openCosts(store) {
 }
 /** The one record that fits a payment: the same amount to the cent, within five days. Two that fit are no answer. */
 export function costFor(open, amount, date) { const l = open.filter((o) => o.amount === cents(-amount) && Math.abs(daysBetween(o.date, date)) <= 5); return l.length === 1 ? l[0] : null; }
+/** Money of these kinds between two days, each payment counted once. */
+export const spentBetween = (store, kinds, a, b) => { let x = 0; for (const l of store.money.values()) for (const m of l) if (kinds.includes(m.MoneyKind) && m.MoneyDate >= a && m.MoneyDate <= b && !(m.TransactionKey && m.EntityType !== 'Transactions')) x += m.Amount; return cents(x); };

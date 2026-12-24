@@ -79,15 +79,35 @@ const mod = {
     { label: 'Next mentor talk', kind: 'next', table: 'Mentorships', field: 'NextMeetingDate', where: [['Status', 'is', 'Active']], note: 'bring one question' },
   ],
   tabs: [
-    { id: 'people', name: 'People', blocks: [{ tool: 'reach' }, { name: 'Your work contacts', table: 'Contacts', view: 'list', sort: 'NextReachOutDate down', where: NET, show: ['Relationship', 'HowWeMet', 'CanHelpWith', 'LookingFor', 'NextReachOutDate'], add: { Relationship: 'Professional' } }] },
-    { id: 'talks', name: 'Conversations', blocks: [{ tool: 'log' }, { name: 'What you talked about', table: 'Interactions', view: 'list', sort: 'InteractionDate down', where: TALK, show: ['InteractionDate', 'Topic', 'Outcome', 'OfferedText', 'MyPromiseText', 'NextTopicText'], add: { InteractionType: 'Coffee' } }] },
-    { id: 'circles', name: 'Circles', blocks: [{ tool: 'circles' }, { name: 'Your circles', table: 'PeopleGroups', view: 'cards', sort: 'ReachOutEveryDays up', where: [['CircleLevel', 'filled']], show: ['CircleLevel', 'ReachOutEveryDays'], add: { GroupType: 'Professional group', CircleLevel: 'Active', ReachOutEveryDays: 90 }, note: 'Close, active and wider. Change how often each one comes around.' }, { tool: 'map' }] },
-    { id: 'thanks', name: 'Thanks and introductions', blocks: [{ tool: 'thanks' }, { name: 'Who helped, and how', table: 'Favors', view: 'list', sort: 'HelpDate down', where: [['HelpType', 'in', ['Referral', 'Reference', 'Introduction', 'Advice', 'Job lead', 'Interview help', 'Résumé review', 'Article or tip', 'Work']]], show: ['Direction', 'HelpDate', 'WhatText', 'ThankedDate', 'ToldOutcomeDate'] }, { name: 'Introductions', table: 'Introductions', view: 'list', sort: 'IntroducedDate down', show: ['Direction', 'Status', 'Reason', 'CheckBackDate'] }] },
-    { id: 'mentors', name: 'Mentors', blocks: [{ name: 'Mentors and mentees', table: 'Mentorships', view: 'cards', sort: 'NextMeetingDate up', show: ['Status', 'FocusText', 'NextMeetingDate', 'MeetEveryDays', 'GroundRules', 'WhatChanged'] }, { tool: 'mentor' }] },
-    { id: 'recruiters', name: 'Recruiters', blocks: [{ tool: 'recruiter' }, { name: 'Who sent you where', table: 'RecruiterSubmissions', view: 'table', sort: 'SubmittedDate down', show: ['OrganizationID', 'EmployerText', 'Status', 'SubmittedDate', 'RightsEndDate'] }, { name: 'Recruiters you know', table: 'Contacts', view: 'cards', where: [['Relationship', 'is', 'Recruiter']], show: ['RecruiterType', 'Specialties', 'Rating', 'NextReachOutDate'], add: { Relationship: 'Recruiter' } }] },
-    { id: 'events', name: 'Events', blocks: [{ tool: 'events' }, { tool: 'event' }, { name: 'Why you went, and who you met', table: 'PersonEvents', view: 'list', where: [['Goal', 'filled']], show: ['Status', 'Goal', 'MetText'] }] },
-    { id: 'members', name: 'Memberships', blocks: [{ name: 'Associations and unions', table: 'PersonOrganizations', view: 'cards', sort: 'RenewalDate up', where: [['RoleKind', 'in', ['Union membership', 'Association membership']]], show: ['PersonID', 'MembershipStatus', 'DuesAmount', 'DuesPeriod', 'RenewalDate', 'ContractEndDate'], add: { RoleKind: 'Association membership', MembershipStatus: 'Member' } }, { tool: 'members' }] },
-    { id: 'profiles', name: 'Profiles and card', blocks: [{ tool: 'profiles' }, { name: 'Your public profiles', table: 'SocialAccounts', view: 'cards', show: ['Status', 'Headline', 'Purpose', 'LastCheckedDate', 'ProblemText'] }, { name: 'Cards to share', table: 'ShareCards', view: 'list', show: ['Headline', 'NoteText', 'TimesShared', 'LastSharedAt'] }] },
+    { id: 'people', name: 'People', blocks: [
+      { tool: 'reach' },
+      { name: 'Your work contacts', table: 'Contacts', view: 'list', sort: 'NextReachOutDate down', where: NET, show: ['Relationship', 'HowWeMet', 'CanHelpWith', 'LookingFor', 'NextReachOutDate'], add: { Relationship: 'Professional' } },
+      { name: 'Your circles', table: 'PeopleGroups', view: 'cards', sort: 'ReachOutEveryDays up', where: [['CircleLevel', 'filled']], show: ['CircleLevel', 'ReachOutEveryDays'], add: { GroupType: 'Professional group', CircleLevel: 'Active', ReachOutEveryDays: 90 }, note: 'Close, active and wider. Change how often each one comes around.' },
+    ] },
+    { id: 'talks', name: 'Talks and events', blocks: [
+      { tool: 'log' },
+      { name: 'What you talked about', table: 'Interactions', view: 'list', sort: 'InteractionDate down', where: TALK, show: ['InteractionDate', 'Topic', 'Outcome', 'OfferedText', 'MyPromiseText', 'NextTopicText'], add: { InteractionType: 'Coffee' } },
+      { name: 'Why you went, and who you met', table: 'PersonEvents', view: 'list', where: [['Goal', 'filled']], show: ['Status', 'Goal', 'MetText'] },
+    ] },
+    { id: 'thanks', name: 'Thanks and introductions', blocks: [
+      { tool: 'thanks' },
+      { name: 'Who helped, and how', table: 'Favors', view: 'list', sort: 'HelpDate down', where: [['HelpType', 'in', ['Referral', 'Reference', 'Introduction', 'Advice', 'Job lead', 'Interview help', 'Résumé review', 'Article or tip', 'Work']]], show: ['Direction', 'HelpDate', 'WhatText', 'ThankedDate', 'ToldOutcomeDate'] },
+      { name: 'Introductions', table: 'Introductions', view: 'list', sort: 'IntroducedDate down', show: ['Direction', 'Status', 'Reason', 'CheckBackDate'] },
+    ] },
+    { id: 'mentors', name: 'Mentors and recruiters', blocks: [
+      { name: 'Mentors and mentees', table: 'Mentorships', view: 'cards', sort: 'NextMeetingDate up', show: ['Status', 'FocusText', 'NextMeetingDate', 'MeetEveryDays', 'GroundRules', 'WhatChanged'] },
+      { tool: 'mentor' },
+      { tool: 'recruiter' },
+      { name: 'Who sent you where', table: 'RecruiterSubmissions', view: 'table', sort: 'SubmittedDate down', show: ['OrganizationID', 'EmployerText', 'Status', 'SubmittedDate', 'RightsEndDate'] },
+      { name: 'Recruiters you know', table: 'Contacts', view: 'cards', where: [['Relationship', 'is', 'Recruiter']], show: ['RecruiterType', 'Specialties', 'Rating', 'NextReachOutDate'], add: { Relationship: 'Recruiter' } },
+    ] },
+    { id: 'profiles', name: 'Memberships and card', blocks: [
+      { name: 'Cards to share', table: 'ShareCards', view: 'list', show: ['Headline', 'NoteText', 'TimesShared', 'LastSharedAt'] },
+      { tool: 'profiles' },
+      { name: 'Your public profiles', table: 'SocialAccounts', view: 'cards', show: ['Status', 'Headline', 'Purpose', 'LastCheckedDate', 'ProblemText'] },
+      { name: 'Associations and unions', table: 'PersonOrganizations', view: 'cards', sort: 'RenewalDate up', where: [['RoleKind', 'in', ['Union membership', 'Association membership']]], show: ['PersonID', 'MembershipStatus', 'DuesAmount', 'DuesPeriod', 'RenewalDate', 'ContractEndDate'], add: { RoleKind: 'Association membership', MembershipStatus: 'Member' } },
+      { tool: 'members' },
+    ] },
   ],
   actions: {
     Introductions: [

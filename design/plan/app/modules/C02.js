@@ -1,3 +1,4 @@
+import { fold } from './fold.js';
 import { usd, r1, pl, and, mins, cap, day, sum, by, first, name, plain, toCsv, checked, addTo, asDay, daysBetween, nice, today } from './entertainment.js';
 import { html } from '../ui/base.js';
 import { steady, example, BigCounter, ColorFromPhoto } from './live-fun.js';
@@ -39,7 +40,7 @@ const tradeThing = (s, i) => i.ItemText ?? (i.CollectibleItemID ? s.get('Collect
 const SWITCH = { UsesProjects: 'Projects', UsesSupplies: 'Supplies', UsesPatterns: 'Patterns', UsesCollection: 'Collection', UsesPractice: 'Practice', UsesGear: 'Gear', UsesEvents: 'Events' };
 const made = (s) => s.where('CraftProjects', (c) => c.ShowInGallery && c.Stage === 'Finished').sort(by((c) => c.GalleryOrder ?? 99));
 
-export default steady({
+const mod = steady({
   code: 'C02', icon: 'palette', blurb: 'Things you make, collect and practice, from the first skein to the finished shawl.',
   glance: [
     { label: 'On the go', kind: 'count', table: 'CraftProjects', where: [['Stage', 'in', ['In progress', 'Finishing touches']]], note: 'projects started' },
@@ -307,3 +308,6 @@ export default steady({
     'C02-25': { s: 'works', go: 'tool:wind-down', try: 'Quilting is winding down. The commission comes first, then one supply at a time. Choose Sell it and press the button to make a draft listing, then Undo.' },
   },
 });
+export default fold(mod, [
+  { key: 'worth', name: 'What is my collection worth?', about: 'Records, comics, cards or coins: the total, the gaps in your cover, and a list for your insurer.', parts: [['worth', 'What it is worth'], ['insurer', 'A list for my insurer']] },
+]);

@@ -1,8 +1,9 @@
 // Dietary: the week's meals, the recipe box, the pantry, the shopping list, the food log and who can eat what.
+import { startWith } from './start.js';
 import { BODY } from './food-body.js';
 import { KITCHEN } from './food-kitchen.js';
 
-export default {
+export default startWith({
   code: 'F02', icon: 'utensils',
   blurb: 'What to cook, what to buy, what to use up, and who can eat it.',
   glance: [
@@ -133,4 +134,4 @@ export default {
     'F02-34': { s: 'works', go: 'tool:cook-with-a-kid', try: 'Sunflower butter cookies with Newt: she measures, rolls and presses, and the oven stays with the grown-up. Try Butternut soup and see the sharp steps marked.' },
     'F02-35': { s: 'works', go: 'tool:dish-list', try: 'Newt\'s birthday party lists each dish with who makes it, what is in it and which courses are missing. Pick Potluck for the book club to compare.' },
   },
-};
+});

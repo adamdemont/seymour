@@ -1,3 +1,4 @@
+import { inGroups } from './groups.js';
 import { addTo, today } from '../core/dates.js';
 import { moneyMoves } from './money-moves.js';
 import { noMinus, usd } from '../core/finance.js';
@@ -36,7 +37,7 @@ export default {
     ServiceSubscriptions: [{ label: 'Remind me before it charges', icon: 'bell', if: [['Status', 'is', 'Trial'], ['TrialEndDate', 'filled']], do: [{ add: 'RecordReminders', set: { EntityType: 'ServiceSubscriptions', EntityKey: '{row.Key}', Label: 'Cancel {Name} or start paying', RemindAt: '{TrialEndDate - 2 days}' } }] }, { label: 'Used it today', icon: 'check', if: [['Status', 'is', 'Active']], okSame: true, do: [{ change: 'row', set: { LastUsedDate: '{today}' } }] }, { label: 'Bring it back', icon: 'play', if: [['Status', 'is', 'Paused']], do: [{ change: 'row', set: { Status: 'Active', PausedUntilDate: null } }] }],
     PriceChanges: [{ label: 'Keep it', icon: 'check', if: [['Answer', 'in', ['Not looked at', 'Negotiate']]], do: [{ change: 'row', set: { Answer: 'Keep it' } }] }],
   },
-  tools: [
+  tools: inGroups({ 'Right now': 'safe moves short pay-bill insights', 'Make a plan': 'propose month style uneven envelopes', 'Bills and subscriptions': 'subs repeats cancel free-month increases negotiate', 'Look ahead': 'pay-dates odd what-if', 'Money with others': 'settle couple ours', 'Habits and looking back': 'challenge habit meeting year-end trends' }, [
     { key: 'safe', name: 'Safe to spend today', icon: 'wallet', about: 'One number, with every part of it shown.', features: ['D02-04'], fields: [{ key: 'want', label: 'What if I spend', type: 'money' }, { key: 'cards', label: 'Hold back what is on the cards', type: 'checkbox', default: true }], run: safe },
     { key: 'moves', name: 'Best money moves now', icon: 'list-ordered', about: 'What your own banking, credit, giving, investing and tax records say is worth doing, in one order.', features: ['D02-15'], fields: [], run: moneyMoves },
     { key: 'insights', name: 'What changed', icon: 'sparkles', about: 'This month so far against the same days of your last three, in plain words.', features: ['D02-15'], fields: [], run: insights },
@@ -64,7 +65,7 @@ export default {
     { key: 'meeting', name: 'Monthly money meeting', icon: 'messages-square', about: "A 15-minute agenda built from this month's numbers.", features: ['D02-10'], fields: [{ key: 'well', label: 'What went well', type: 'text' }, { key: 'decision', label: 'One decision', type: 'text' }, { key: 'who', label: 'Who does it', type: 'row', table: 'People', optional: true, where: [['Key', 'in', ['p-rowan', 'p-morgan']]] }], run: meeting },
     { key: 'year-end', name: 'Year-end money review', icon: 'calendar-check', about: 'Totals, wins, the biggest changes and one goal.', features: ['D02-19'], fields: [{ key: 'year', label: 'Year', type: 'number', help: 'Empty = this year.' }, { key: 'well', label: 'One line about the year', type: 'text' }, { key: 'goal', label: 'One goal for next year', type: 'text' }], run: yearEnd },
     { key: 'trends', name: 'My own cost of living', icon: 'chart-spline', about: 'What your categories cost over the years, beside the national index.', features: ['D02-21'], fields: [], run: trends },
-  ],
+  ]),
   features: {
     'D02-01': { s: 'works', go: 'tool:propose', try: "Pick 10% less on wants. Groceries stays at its real average while Eating out and Fun drop. Save it and open Plan." },
     'D02-02': { s: 'works', go: 'tool:pay-bill', try: "Frankenstein Light and Gas is picked. Pay 100 of it: the rest stays owed. Then pay all of it with a confirmation number and see it leave the list." },

@@ -1,8 +1,9 @@
 // Fitness: the week in minutes, the log, the exercise library, programs, therapy, progress, going outside, gear and friends.
+import { startWith } from './start.js';
 import { DO } from './fit-do.js';
 import { SEE } from './fit-see.js';
 
-export default {
+export default startWith({
   code: 'F03', icon: 'dumbbell',
   blurb: 'Move a little more, skip what hurts, and see it add up.',
   glance: [
@@ -109,7 +110,7 @@ export default {
     'F03-07': { s: 'works', go: 'tool:bests', try: 'One-arm dumbbell row shows 15 lb and about 21 lb for one. The 2009 5K in 28:42 is still there, marked as typed in.' },
     'F03-08': { s: 'net', go: 'tool:places-to-move', try: 'Pick Paths and trails and tick Step-free. Riverbend Path shows as 1.6 miles, paved and wheelchair friendly.', gap: 'Shows places already on file. Finding new ones near you needs the live places search.' },
     'F03-09': { s: 'partly', go: 'tool:then-and-now', try: 'Keep the two dates. Waist shows 37.5 in then and 36.25 in now, and two progress photos are listed to compare.', gap: 'Photos are listed by date and pose. The slider between two photos and the lock on each look come with the real app.' },
-    'F03-10': { s: 'partly', go: 'tool:falls-check', try: 'Keep Agatha\'s answers. Two yeses say to tell a clinician, with safety steps. Then open Stretch and balance, step by step for the clocked session.', gap: 'The clock and the words to say are written out. The live countdown and the voice need the real app.' },
+    'F03-10': { s: 'partly', go: 'tool:falls-check', try: 'Agatha\'s last answers show. Press Yes for unsteady and worry: two yeses say to tell a clinician, with safety steps. Then open Stretch and balance, step by step for the clocked session.', gap: 'The clock and the words to say are written out. The live countdown and the voice need the real app.' },
     'F03-11': { s: 'net', go: 'tool:best-window', try: 'Pick each session in the list. A day with snow or too much cold says to do it inside and gives the reason, using Rowan\'s asthma limits.', gap: 'Uses a sample forecast. The real app reads the National Weather Service and AirNow.' },
     'F03-12': { s: 'works', go: 'tool:gym-cost', try: 'Look at Fortress Fitness: 7 visits in three months for $102 is $14.57 a visit, more than the $12 day pass. The cancel-by day is shown.' },
     'F03-13': { s: 'works', go: 'tool:shoes', try: 'See the gray walking shoes at 81 percent of 400 miles, marked as getting worn. Pick a pair to give it the runs that have no shoes.' },
@@ -127,4 +128,4 @@ export default {
     'F03-25': { s: 'works', go: 'tool:easy-return', try: 'Pick Surgery. It says to get cleared first. Tick A clinician cleared me and a plan starts at half of your usual minutes.' },
     'F03-26': { s: 'partly', go: 'tool:desk-breaks', try: 'Pick 3 breaks. It spreads them over the desk shift. Pick 2 for times you said not now and it stops for the day.', gap: 'It saves the reminders. Pop-ups while the app is closed need the real app.' },
   },
-};
+});

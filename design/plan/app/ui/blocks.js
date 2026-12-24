@@ -1,18 +1,19 @@
 // A block shows one table's rows: as a list, table, cards, board, calendar, timeline, checklist, chart, gallery or tree,
 // with search, filters, sorting, grouping, picking many rows, and copies. Every module's tabs are made of these.
-import { html, useState, useMemo, useEffect, useRef, app, Icon, A, Val, Blur, Badge, Empty, Bars, Line, link, go, text, label, tableName, oneOf, aOne, isMoney, isBlurred, money, num, when, tone, toast, copy, openSheet, SheetHead, closeSheet, colorVar, homeOf, markOf, Seg } from './base.js';
+import { shown, html, useState, useMemo, useEffect, useRef, app, Icon, A, Val, Blur, Badge, Empty, Bars, Line, link, go, text, label, tableName, oneOf, aOne, isMoney, isBlurred, money, num, when, tone, toast, copy, openSheet, SheetHead, closeSheet, colorVar, homeOf, markOf, Seg } from './base.js';
 import { rowsFor, canDo, doAction } from '../core/query.js';
 import { asDay, today, nice, addTo, fromDay, toDay, dayOf } from '../core/dates.js';
 import { finishTask, reopenTask } from '../core/reminders.js';
-import { titleOf } from '../core/registry.js';
+import { jobAt, titleOf } from '../core/registry.js';
 import { openForm, Field } from './record.js';
 
 export const VIEW = { list: ['List', 'list'], table: ['Table', 'table-2'], cards: ['Cards', 'layout-grid'], gallery: ['Tiles', 'images'], board: ['Board', 'square-kanban'], calendar: ['Calendar', 'calendar-days'], timeline: ['Timeline', 'milestone'], checklist: ['Checklist', 'list-checks'], chart: ['Chart', 'chart-column'], tree: ['Tree', 'list-tree'] };
 const lookup = (row, path, t) => { let v = row; let x = t; const p = path.split('.'); p.forEach((k, i) => { if (!v) return; const c = x.byName.get(k); if (i < p.length - 1) { v = app.store.get(c.references, v[k]); x = app.store.t(c.references); } }); return { t: x, row: v, col: p.at(-1) }; };
+const jobName = (l) => { const c = l.t.byName.get(l.col); return c?.references === 'PersonOrganizations' && l.row[l.col] ? jobAt('PersonOrganizations', app.store.get('PersonOrganizations', l.row[l.col]), app.store.tables, (a, b) => app.store.get(a, b)) : null; };
 const shut = (t, row) => app.store.isShut(t.name, row);
-export const textAt = (t, path, row) => { if (shut(t, row)) return ''; const l = lookup(row, path, t); return l.row ? text(l.t, l.col, l.row) : ''; };
-const ValAt = ({ t, path, row, plain }) => { if (shut(t, row)) return null; const l = lookup(row, path, t); return l.row ? html`<${Val} t=${l.t} col=${l.col} row=${l.row} plain=${plain} />` : null; };
-const labelAt = (t, path) => { const p = path.split('.'); if (p.length === 1) return label(t, p[0]); let x = t; for (const k of p.slice(0, -1)) x = app.store.t(x.byName.get(k).references); return label(x, p.at(-1)); };
+export const textAt = (t, path, row) => { if (shut(t, row)) return ''; const l = lookup(row, path, t); return l.row ? jobName(l) ?? text(l.t, l.col, l.row) : ''; };
+const ValAt = ({ t, path, row, plain }) => { if (shut(t, row)) return null; const l = lookup(row, path, t); const j = plain && l.row && jobName(l); if (j) return html`<${Blur} on=${isBlurred(l.t, l.col, l.row)}>${j}<//>`; return l.row ? html`<${Val} t=${l.t} col=${l.col} row=${l.row} plain=${plain} />` : null; };
+const labelAt = (t, path) => { const p = path.split('.'); if (p.length === 1) return shown(t, p[0]); let x = t; for (const k of p.slice(0, -1)) x = app.store.t(x.byName.get(k).references); return shown(x, p.at(-1)); };
 /** The next date on a record that still needs someone, for the badge at the right of a row. */
 export function nextDate(table, row) { if (app.store.isShut(table, row)) return null; const l = (app.store.dates.get(`${table}|${row.Key}`) ?? []).filter((d) => !d.IsDone && !['Happened', 'Birthday', 'Anniversary'].includes(d.DateKind) && d.DateValue.length === 10 && d.DateValue >= (d.DateKind === 'Starts' ? today() : addTo(today(), -400, 'days'))); return l.sort((a, b) => (a.DateValue < b.DateValue ? -1 : 1))[0] ?? null; }
 export function DateBadge({ d }) { if (!d) return null; const late = d.DateValue < today(); const soon = !late && d.DateValue <= addTo(today(), d.LeadDays ?? 7, 'days'); return html`<span class=${`dbadge ${late ? 'late' : soon ? 'soon' : ''}`} title=${`${d.Label}: ${nice(d.DateValue)}`}><small>${d.Label}</small>${when(d.DateValue)}</span>`; }

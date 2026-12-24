@@ -56,7 +56,7 @@ const tools = [
       const l = pickPage(store, { days: Math.max(1, Math.min(60, Number(v.days) || 3)) }); if (!l.length) return { headline: 'Nothing new worth a page', steps: ['Go back more days, or give an interest some key words.'] }; const have = new Set(kept.map((i) => i.PostID)); const add = l.filter((x) => !have.has(x.p.ID)); const n0 = kept.length;
       return { headline: `${pl(l.length, 'post')}, about ${mins(l.reduce((s, x) => s + (lengthOf(store, x.p) ?? 40), 0))}, then done`, table: { cols: ['Post', 'From', 'Interest', 'Why it is here'], rows: l.map((x) => [x.p.Name, sourceName(store, x.p), x.section, x.why]) }, steps: ['Each interest has its own number of picks. Change it on the interest.', 'A story shows once, and a source at most three times.'], save: add.length ? { label: d ? `Add ${pl(add.length, 'post')} to today's page` : "Make this today's page", rows: d ? [...add.map((x, i) => ({ table: 'DigestItems', set: { DigestID: d.ID, PostID: x.p.ID, InterestID: x.interest?.ID ?? null, SortOrder: n0 + i + 1, WhyText: x.why } })), ...(d.FinishedAt ? [{ table: 'Digests', id: d.ID, set: { FinishedAt: null } }] : [])] : [{ table: 'Digests', set: { DigestDate: t, OpenedAt: clock.now() } }, ...add.map((x, i) => ({ table: 'DigestItems', set: { DigestID: '@0', PostID: x.p.ID, InterestID: x.interest?.ID ?? null, SortOrder: i + 1, WhyText: x.why } }))] } : undefined };
     } },
-  { key: 'follow', name: 'Follow anything', icon: 'rss', about: 'Paste a site, channel, account or newsletter. See what you already have and where its feeds live.', features: ['K01-01', 'K01-30', 'K01-08'],
+  { key: 'follow', name: 'Follow anything', icon: 'rss', about: 'Paste a site, channel, account or newsletter (RSS or not). See what you already have and where its feeds live.', features: ['K01-01', 'K01-30', 'K01-08'],
     fields: [{ key: 'url', label: 'Address', type: 'text', default: 'https://nightsky.example.com', help: 'Any page of the site will do.' }, { key: 'name', label: 'Call it', type: 'text' }, { key: 'kind', label: 'What it is', type: 'select', options: ['Site', 'Person', 'Show', 'Company', 'Publication', 'Community', 'Store', 'Government office'], default: 'Site' }, { key: 'why', label: 'Why you follow it', type: 'text' }],
     run(v, { store, today: t }) {
       const url = tidy(v.url ?? ''); if (!url) return { headline: 'Paste an address', steps: ['A home page, a channel, a public account or a feed address all work.'] }; const host = hostOf(url);
@@ -179,7 +179,7 @@ const tools = [
       const fix = v.do && v.do !== 'What Seymour suggests' ? v.do : idea(x); const done = x.h ? [{ table: 'FeedHealth', id: x.h.ID, set: { FixDismissedAt: clock.now(), Health: 'Not checked', FailuresInRow: 0, LastError: null } }] : []; const sid = x.f.SourceID; const rows = { 'Use the new address': [{ table: 'Feeds', id: x.f.ID, set: { FeedURL: x.h?.SuggestedURL, PreviousURLs: [x.f.PreviousURLs, x.f.FeedURL].filter(Boolean).join('\n') } }, ...done], 'Show only the best': [{ table: 'Sources', id: sid, set: { NotifyMode: 'In the daily page', MostPerDay: 3 } }, ...done], 'Show 3 a day': [{ table: 'Sources', id: sid, set: { MostPerDay: 3 } }, ...done], 'Check less often': [{ table: 'Feeds', id: x.f.ID, set: { FetchIntervalMinutes: 1440 } }, ...done], 'Pause it': [{ table: 'Feeds', id: x.f.ID, set: { Status: 'Paused' } }, ...done], 'Stop following': [{ table: 'Feeds', id: x.f.ID, set: { Status: 'Stopped' } }, ...done] }[fix];
       return { headline: `${x.f.Name}: ${fix.toLowerCase()}`, lines: [{ label: 'State', value: x.state, note: why(x) }, ...(x.h?.LastSuccessAt ? [{ label: 'Last worked', value: ago(x.h.LastSuccessAt) }] : []), ...(x.h?.SuggestedURL ? [{ label: 'New address', value: x.h.SuggestedURL, note: 'The old one is kept, so nothing comes in twice' }] : [])], steps: rows ? undefined : [store.get('Sources', sid)?.WebsiteURL ? `Open ${store.get('Sources', sid).WebsiteURL} and sign in, then copy the new feed address into the feed.` : 'Open its site to find the new feed address.'], save: rows ? { label: fix, rows } : undefined };
     } },
-  { key: 'bring', name: 'Bring in from another reader', icon: 'file-input', about: 'Paste an OPML file from any reader. Folders stay folders, repeats are skipped.', features: ['K01-16'],
+  { key: 'bring', name: 'Bring in from another reader', icon: 'file-input', about: 'Bring your feeds (RSS) from any reader: paste its OPML file. Folders stay folders, repeats are skipped.', features: ['K01-16'],
     fields: [{ key: 'text', label: 'OPML file', type: 'textarea', default: SAMPLE_OPML, help: 'Most readers call it Export feeds. Open the file and paste all of it.' }],
     run(v, { store, today: t }) {
       const l = readOpml(v.text); if (!l.length) return { headline: 'Paste an OPML file', steps: ['In your old reader, look for Export or OPML in its settings.', 'Open the file in any text app, copy everything and paste it here.'] }; const known = new Set(store.all('Feeds').flatMap((f) => [f.FeedURL, ...String(f.PreviousURLs ?? '').split('\n')]).filter(Boolean).map(tidy)); const seen = new Set(); const rows = []; const save = []; const cats = new Map(); const srcs = new Map(); let n = 0;
@@ -246,13 +246,42 @@ export default {
     { label: 'Feeds to look at', kind: 'count', table: 'FeedHealth', where: [['Health', 'notin', ['Fine', 'Not checked']]], note: 'on the Sources tab' },
   ],
   tabs: [
-    { id: 'new', name: 'Read', blocks: [{ tool: 'read' }] },
-    { id: 'today', name: "Today's page", note: 'A page with an end. When you reach it, you are done.', blocks: [{ tool: 'page' }, { tool: 'for-us' }, { name: 'What picks them', table: 'Interests', view: 'table', where: [['IsFollowing', 'is', 1]], show: ['Priority', 'PicksPerDay', 'Keywords', 'ShowInDigest'], sort: 'Name', add: { IsFollowing: 1, ShowInDigest: 1 } }, { name: 'Pages so far', table: 'Digests', view: 'list', sort: 'DigestDate down', show: ['DigestKind', 'OpenedAt', 'FinishedAt'], add: false }] },
-    { id: 'saved', name: 'Saved', blocks: [{ name: 'To read', table: 'Posts', view: 'cards', sort: 'SavedAt down', where: [['SavedAt', 'filled'], ['DoneAt', 'empty']], show: ['WhySaved', 'FeedID.SourceID', 'PostType', 'SavedAt'], add: false }, { tool: 'keep' }, { name: 'What you marked', table: 'Highlights', view: 'list', where: [['EntityType', 'is', 'Posts']], show: ['Note', 'Color', 'ColorMeaning', 'ReviewDueDate'], add: false }, { name: 'Up next', table: 'PlaylistItems', view: 'list', where: [['PlaylistID.PlaylistKind', 'is', 'Queue']], sort: 'SortOrder', show: ['PlayAs', 'AddedBy'], add: false }, { name: 'Finished', table: 'Posts', view: 'list', sort: 'DoneAt down', where: [['DoneAt', 'filled']], show: ['FeedID.SourceID', 'DoneAt', 'WhySaved'], add: false }] },
-    { id: 'stories', name: 'Stories', blocks: [{ tool: 'stories' }, { name: 'Stories in your feeds', table: 'Stories', view: 'cards', sort: 'LastPostedAt down', show: ['IsFollowing', 'LastPostedAt', 'MatchedBy', 'Notes'], add: { MatchedBy: 'You', IsFollowing: 1 } }, { name: 'Tucked under another post', table: 'Posts', view: 'list', where: [['MainPostID', 'filled']], show: ['MainPostID', 'PostType', 'PublishedAt'], add: false }] },
-    { id: 'sources', name: 'Sources', blocks: [{ name: 'Who you follow', table: 'Sources', view: 'list', group: 'CategoryID', sort: 'Name', where: [['IsOn', 'is', 1]], show: ['SourceKind', 'Priority', 'NotifyMode', 'WhyFollow'], add: { SourceKind: 'Site' } }, { tool: 'follow' }, { name: 'Every feed', table: 'Feeds', view: 'table', sort: 'Name', where: [['Status', 'in', ['Following', 'Paused']]], show: ['SourceID', 'FeedType', 'Status', 'FetchIntervalMinutes'] }, { name: 'Needs a look', table: 'FeedHealth', view: 'list', where: [['Health', 'notin', ['Fine', 'Not checked']]], show: ['FeedID', 'Health', 'LastError', 'SuggestedFix', 'LastSuccessAt'], add: false }, { name: 'Found, not followed', table: 'Feeds', view: 'list', where: [['Status', 'in', ['Offered', 'Stopped']]], show: ['SourceID', 'FeedType', 'Status'], add: false }, { name: 'Newsletters', table: 'Feeds', view: 'list', where: [['FeedType', 'is', 'Newsletter']], show: ['SenderEmail', 'InboxAddress', 'Status'], add: false }] },
-    { id: 'rules', name: 'Rules and mutes', blocks: [{ name: 'Rules', table: 'FeedRules', view: 'list', sort: 'SortOrder', show: ['IsActive', 'SourceID', 'FeedID', 'PostType', 'MatchCount'] }, { name: 'Muted', table: 'Mutes', view: 'list', where: [['AppliesTo', 'isnt', 'Memories'], { any: [[['UntilDate', 'empty']], [['UntilDate', 'onOrAfter', '{today}']]] }], show: ['MuteType', 'SourceID', 'FeedID', 'UntilDate'] }, { name: 'Searches and pages you watch', table: 'Watches', view: 'list', where: [['WatchType', 'in', ['Page change', 'Search']]], show: ['WatchType', 'LastValue', 'LastCheckedAt', 'ChecksRunOn'] }, { name: 'Hidden posts, and who hid them', table: 'Posts', view: 'list', where: [['HiddenAt', 'filled']], sort: 'HiddenAt down', show: ['HiddenBy', 'FeedRuleID', 'FeedID.SourceID'], add: false }] },
-    { id: 'habits', name: 'How I read', blocks: [{ tool: 'stats' }, { name: 'What Seymour learned', table: 'ReadingSignals', view: 'table', sort: 'Weight down', show: ['SignalType', 'Weight', 'OpenCount', 'SkipCount', 'YourSay'], add: false }, { tool: 'report' }] },
+    { id: 'new', name: 'Read', blocks: [
+      { tool: 'read' },
+    ] },
+    { id: 'today', name: "Today's page", note: "A page with an end. When you reach it, you are done.", blocks: [
+      { tool: 'page' },
+      { tool: 'for-us' },
+      { name: 'What picks them', table: 'Interests', view: 'table', where: [['IsFollowing', 'is', 1]], show: ['Priority', 'PicksPerDay', 'Keywords', 'ShowInDigest'], sort: 'Name', add: { IsFollowing: 1, ShowInDigest: 1 } },
+      { name: 'Pages so far', table: 'Digests', view: 'list', sort: 'DigestDate down', show: ['DigestKind', 'OpenedAt', 'FinishedAt'], add: false },
+      { tool: 'stories' },
+      { name: 'Stories in your feeds', table: 'Stories', view: 'cards', sort: 'LastPostedAt down', show: ['IsFollowing', 'LastPostedAt', 'MatchedBy', 'Notes'], add: { MatchedBy: 'You', IsFollowing: 1 } },
+      { name: 'Tucked under another post', table: 'Posts', view: 'list', where: [['MainPostID', 'filled']], show: ['MainPostID', 'PostType', 'PublishedAt'], add: false },
+    ] },
+    { id: 'saved', name: 'Saved', blocks: [
+      { name: 'To read', table: 'Posts', view: 'cards', sort: 'SavedAt down', where: [['SavedAt', 'filled'], ['DoneAt', 'empty']], show: ['WhySaved', 'FeedID.SourceID', 'PostType', 'SavedAt'], add: false },
+      { tool: 'keep' },
+      { name: 'What you marked', table: 'Highlights', view: 'list', where: [['EntityType', 'is', 'Posts']], show: ['Note', 'Color', 'ColorMeaning', 'ReviewDueDate'], add: false },
+      { name: 'Up next', table: 'PlaylistItems', view: 'list', where: [['PlaylistID.PlaylistKind', 'is', 'Queue']], sort: 'SortOrder', show: ['PlayAs', 'AddedBy'], add: false },
+      { name: 'Finished', table: 'Posts', view: 'list', sort: 'DoneAt down', where: [['DoneAt', 'filled']], show: ['FeedID.SourceID', 'DoneAt', 'WhySaved'], add: false },
+    ] },
+    { id: 'sources', name: 'Sources', blocks: [
+      { name: 'Who you follow', table: 'Sources', view: 'list', group: 'CategoryID', sort: 'Name', where: [['IsOn', 'is', 1]], show: ['SourceKind', 'Priority', 'NotifyMode', 'WhyFollow'], add: { SourceKind: 'Site' } },
+      { tool: 'follow' },
+      { name: 'Every feed', table: 'Feeds', view: 'table', sort: 'Name', where: [['Status', 'in', ['Following', 'Paused']]], show: ['SourceID', 'FeedType', 'Status', 'FetchIntervalMinutes'] },
+      { name: 'Needs a look', table: 'FeedHealth', view: 'list', where: [['Health', 'notin', ['Fine', 'Not checked']]], show: ['FeedID', 'Health', 'LastError', 'SuggestedFix', 'LastSuccessAt'], add: false },
+      { name: 'Found, not followed', table: 'Feeds', view: 'list', where: [['Status', 'in', ['Offered', 'Stopped']]], show: ['SourceID', 'FeedType', 'Status'], add: false },
+      { name: 'Newsletters', table: 'Feeds', view: 'list', where: [['FeedType', 'is', 'Newsletter']], show: ['SenderEmail', 'InboxAddress', 'Status'], add: false },
+    ] },
+    { id: 'rules', name: 'Rules and habits', blocks: [
+      { name: 'Rules', table: 'FeedRules', view: 'list', sort: 'SortOrder', show: ['IsActive', 'SourceID', 'FeedID', 'PostType', 'MatchCount'] },
+      { name: 'Muted', table: 'Mutes', view: 'list', where: [['AppliesTo', 'isnt', 'Memories'], { any: [[['UntilDate', 'empty']], [['UntilDate', 'onOrAfter', '{today}']]] }], show: ['MuteType', 'SourceID', 'FeedID', 'UntilDate'] },
+      { name: 'Searches and pages you watch', table: 'Watches', view: 'list', where: [['WatchType', 'in', ['Page change', 'Search']]], show: ['WatchType', 'LastValue', 'LastCheckedAt', 'ChecksRunOn'] },
+      { name: 'Hidden posts, and who hid them', table: 'Posts', view: 'list', where: [['HiddenAt', 'filled']], sort: 'HiddenAt down', show: ['HiddenBy', 'FeedRuleID', 'FeedID.SourceID'], add: false },
+      { tool: 'stats' },
+      { name: 'What Seymour learned', table: 'ReadingSignals', view: 'table', sort: 'Weight down', show: ['SignalType', 'Weight', 'OpenCount', 'SkipCount', 'YourSay'], add: false },
+      { tool: 'report' },
+    ] },
   ],
   actions: {
     Posts: [
@@ -321,7 +350,7 @@ export default {
     'K01-30': { s: 'partly', go: 'tool:follow', try: 'Paste https://nightsky.example.com. It lists every feed Vera has and offers the photo feed you don\'t follow yet.', gap: 'For a source it knows, it lists what was found. For a new one it can\'t open the page from here.' },
     'K01-31': { s: 'works', go: 'tab:new', try: 'Under By kind on the left, pick Listen and watch, then Jobs, deals, releases. Every post also says what it is in the list.' },
     'K01-32': { s: 'works', go: 'tab:new', try: 'Under By kind, open a video for its chapters and transcript, then a forum thread for its replies, all in the same place.' },
-    'K01-33': { s: 'works', go: 'tab:stories', try: 'Scroll to Tucked under another post. Vera\'s "New video" post sits under the video itself, and you can keep it apart.' },
+    'K01-33': { s: 'works', go: 'tab:today', try: 'Scroll to Tucked under another post. Vera\'s "New video" post sits under the video itself, and you can keep it apart.' },
     'K01-34': { s: 'works', go: 'tool:settings', try: 'Look at Willoughby Gazette: Morning Dispatch says Same for almost everything. Change the source once and both follow.' },
     'K01-35': { s: 'works', go: 'tool:report', try: 'Read the card for Willoughby Gazette: how much it posts, how much you open, and what you pay. Then decide.' },
   },

@@ -1,3 +1,4 @@
+import { startWith } from './start.js';
 import { today } from '../core/dates.js';
 import { HAVE, LIGHTS, TROUBLE, FLAGS, serviceIdeas, gloveBox, lookOver, first, nextService, mpg, tires, recalls, vin, realCost, repairOr, fairPrice, shopSheet, diy, light, roadside, crash, parked, papers, compareCars, saleSafe, billOfSale, history, crashFacts, stations, boat, bike, season, teen, carSeat } from './cars.js';
 
@@ -7,7 +8,7 @@ const MINE = ['Status', 'in', HAVE]; const ROAD = ['VehicleType', 'in', ['Car', 
 const car = (o = {}) => ({ key: 'car', label: 'Vehicle', type: 'row', table: 'Vehicles', where: [MINE], default: ecto, ...o });
 const motor = (o) => car({ where: [MINE, ROAD], ...o });
 
-export default {
+export default startWith({
   code: 'G06', icon: 'car',
   blurb: 'What is unsafe, what is due, what it really costs, and what to do on the side of the road.',
   glance: [
@@ -102,4 +103,4 @@ export default {
     'G06-23': { s: 'net', go: 'tool:crash-facts', try: "Ecto, the Mazda3 and the Honda Fit side by side. The Family Truckster has 41 complaints, most about its headlights. Change the miles a year and the gas cost moves.", gap: 'Any other year and model, and owner complaints, come live from NHTSA. A few cars are saved here, and none are checked yet.' },
     'G06-24': { s: 'works', go: 'tool:season', try: "Waking Christine: insurance back on first, and a warning about her tires. Make it a checklist, then find the tasks in Projects." },
   },
-};
+});

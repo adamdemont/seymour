@@ -4,6 +4,7 @@ import { nice, niceTime, asDay, today, daysBetween, isDayOnly, utcDay } from '..
 import { isPlaceKey, placeName } from '../core/places.js';
 import { fieldLabel, moneyColumn, abroad, plainText } from '../core/registry.js';
 import { tableName, oneOf, aOne } from '../core/names.js';
+import { scoreCover } from '../core/spoilers.js';
 export { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect };
 
 /** Everything the screens share. main.js fills it in. */
@@ -40,6 +41,8 @@ export const Badge = ({ code, size = 34 }) => html`<span class="mbadge" style=${
 
 export { tableName, oneOf, aOne, plainText };
 export const label = (t, c) => fieldLabel(typeof t === 'string' ? app.store.t(t) : t, c);
+/** A label beside a value that already says its unit: "Takes: 10 min". */
+export const shown = (t, c) => (/(Minutes?|Miles)$/.test(c) ? label(t, c).replace(/ ?\((?:in )?(?:minutes|miles)\)$/i, '') : label(t, c));
 
 export const isMoney = moneyColumn;
 export const money = (n, cents = null) => { const v = Number(n); const c = cents ?? (Math.abs(v) < 1000 && !Number.isInteger(v)); return `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: c ? 2 : 0, maximumFractionDigits: c ? 2 : 0 })}`; };
@@ -48,7 +51,7 @@ export const when = (v) => { const s = asDay(v); if (!s || s.length < 10) return
 /** A value as text, for lists, search, copies and tooltips. */
 export function text(t, col, row) {
   const c = t.byName.get(col); const v = row[col]; if (!c) return col === 'title' ? app.store.title(t.name, row) : String(v ?? '');
-  if (v === null || v === undefined || v === '') return '';
+  if (v === null || v === undefined || v === '') return ''; const shh = scoreCover(app.store, t.name, col, row); if (shh) return shh;
   if (t.name === 'LaterLetters' && c.type === 'TEXT' && /^(Content|Body|Text|LetterText)$/.test(col) && row.OpenOnDate > today()) return `Sealed until ${nice(row.OpenOnDate)}`;
   if (c.references) return app.store.title(c.references, app.store.get(c.references, v));
   if (c.type === 'BOOLEAN') return v ? 'Yes' : 'No';
@@ -56,6 +59,7 @@ export function text(t, col, row) {
   if (c.type === 'DATETIME') return isDayOnly(t.name, col, row) ? nice(utcDay(v), { short: true }) : `${nice(v, { short: true })}, ${niceTime(v)}`;
   if (/ModuleCodes$/.test(col)) return String(v).split(/\s*,\s*/).map((x) => app.plan.mods[x]?.name ?? x).join(', ');
   if (isMoney(t, c, row)) return abroad(t, c, row) ? `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${abroad(t, c, row)}` : money(v, !Number.isInteger(Number(v))); if (/Seconds$/.test(col) && !/ThirtySeconds$/.test(col)) { const n = Math.round(Number(v)); const p = (x) => String(x).padStart(2, '0'); return n >= 3600 ? `${Math.floor(n / 3600)}:${p(Math.floor(n / 60) % 60)}:${p(n % 60)}` : `${Math.floor(n / 60)}:${p(n % 60)}`; } if (/Bytes$/.test(col)) return v > 1e9 ? `${num((v / 1e9).toFixed(1))} GB` : v > 1e6 ? `${num((v / 1e6).toFixed(1))} MB` : `${Math.ceil(v / 1e3)} KB`; if (/Percent/.test(col)) return `${num(v)}%`;
+  if (/Minutes?$|Miles$/.test(col) && /^(DECIMAL|REAL|INTEGER)/.test(c.type)) return /Miles$/.test(col) ? `${num(v)} ${Number(v) === 1 ? 'mile' : 'miles'}` : v >= 120 && v % 60 === 0 ? `${v / 60} hours` : `${num(v)} min`;
   if (/^(DECIMAL|REAL|INTEGER)/.test(c.type)) return /^Year|Year$/.test(col) ? String(v) : num(v);
   if (/EntityType$/.test(col)) return app.store.tables.has(v) ? tableName(v) : v;
   if (/EntityKey$/.test(col)) { const ty = row[col.replace(/Key$/, 'Type')]; return ty ? app.store.titleByKey(ty, v) ?? '' : v; }

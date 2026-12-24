@@ -1,4 +1,5 @@
 // Medical: medicines, visits, symptoms, results, checkups, help, gear, paperwork and the private pages.
+import { startWith } from './start.js';
 import { MED } from './med.js';
 import { CLINIC } from './clinic.js';
 import { BODY } from './vitals.js';
@@ -6,7 +7,7 @@ import { HELP } from './help.js';
 import { MORE } from './health-more.js';
 
 const ASK = { label: 'Ask about this', icon: 'message-circle-question', do: [{ add: 'Notes', set: { NoteKind: 'Question', Content: 'About {title}: what should I know?', NoteDate: '{today}' }, about: 'row' }] };
-export default {
+export default startWith({
   code: 'F05', icon: 'heart-pulse',
   blurb: 'Medicines, visits, results and the people who look after you, for the whole family.',
   glance: [
@@ -185,4 +186,4 @@ export default {
     'F05-36': { s: 'works', go: 'tool:get-records', try: 'The skin test request is past its 30 days, so the second letter is written. Clear the first box to write a new request to Sickbay.' },
     'F05-37': { s: 'works', go: 'tool:allergy-history', try: 'See Newt\'s two peanut reactions, how fast each came, and the records it is marked in. Pick Sulfa antibiotics to see one nobody ever tested.' },
   },
-};
+});

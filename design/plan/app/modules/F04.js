@@ -1,7 +1,8 @@
 // Hygiene: routines, the shelf, labels, hair, skin, laundry, travel and hands-on care.
+import { startWith } from './start.js';
 import { CARE } from './care.js';
 
-export default {
+export default startWith({
   code: 'F04', icon: 'sparkles',
   blurb: 'Small daily care, kept easy: routines, products, hair, skin and helping hands.',
   glance: [
@@ -115,4 +116,4 @@ export default {
     'F04-20': { s: 'works', go: 'tool:shelf-cleanout', try: 'Pick Under the sink. It says what to toss and why. Set About to buy to Shampoo and it says you have 2 unopened.' },
     'F04-21': { s: 'works', go: 'tool:patch-test', try: 'Keep the hair color test and pick Blister or swelling. Washing it off and when to call 911 come first, and saving marks the product Irritates.' },
   },
-};
+});

@@ -1,4 +1,5 @@
 // Belongings: what we own, where it is, what covers it, and when to let it go.
+import { startWith } from './start.js';
 import { residents } from './house.js';
 import { HAVE, LOOK, SHOWS, HARM, CURVES, roomsOf, covered, inventory, claim, capture, namePile, warranty, recall } from './things.js';
 import { DECIDE, TAG, CARES, sampleReceipt, fromReceipt, whereIs, lending, fiveOptions, five, oneOut, tag, careFor, parts, storage, repair } from './things-do.js';
@@ -10,7 +11,7 @@ const someone = (first) => ({ store }) => [{ value: '', label: first }, ...resid
 const FIND = { find: 'thing', table: 'Belongings', where: [['ID', 'is', '{BelongingID}']] };
 const gone = (Decision, Status) => ({ change: 'thing', if: [['row.Decision', 'is', Decision]], set: { Status, StatusDate: '{today}' } });
 
-export default {
+export default startWith({
   code: 'G03', icon: 'package',
   blurb: 'Everything you own: where it is, what covers it, who has it and what it would cost to replace.',
   glance: [
@@ -117,4 +118,4 @@ export default {
     'G03-27': { s: 'works', go: 'tool:setup', try: 'Take the outdoor lights down: last month\'s steps play backward, ending with which shelf they go on.' },
     'G03-28': { s: 'works', go: 'tool:one-out', try: 'The green sweater came in, so the other green sweater, which needs mending, could go. Tick the box to stop asking about clothes.' },
   },
-};
+});

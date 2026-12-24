@@ -39,6 +39,7 @@ export function needs(s, now = today()) {
   return out.sort((a, b) => a.rank - b.rank);
 }
 export function first(v, { store: s }) {
+  if (!live(s).length) return { headline: 'Add your first device', steps: ['Start with your phone and the computer that holds your photos.', 'Press Add a device below. A name and what kind it is are enough.', 'Something broken right now? Open Fix it and how to. It works with nothing entered.'] };
   const l = needs(s).filter((x) => !v.item || x.h?.ID === v.item); const n = l.filter((x) => x.rank <= 3).length;
   return { headline: l.length ? `${n ? `${plural(n, 'thing')} soon` : 'Nothing urgent'}, ${l.length - n} that can wait` : 'Nothing needs you', warn: l[0]?.rank === 1 ? `${l[0].label}. ${l[0].note ?? ''}`.trim() : null, lines: [...l.slice(0, 7).map((x) => ({ label: x.label, value: x.value, note: x.note || null })), ...(l.length > 7 ? [{ label: `And ${l.length - 7} more`, value: 'Can wait', note: `${list(l.slice(7, 12).map((x) => x.label.split(':')[0]))}${l.length > 12 ? ' and others' : ''}.` }] : [])] };
 }
@@ -88,7 +89,7 @@ export function backups(v, { store: s }) {
   if (j && v.did === 'I opened a file from it') save = { label: 'The copy opens', rows: [{ table: 'BackupJobs', id: j.ID, set: { LastRestoreTestDate: today(), RestoreTestResult: 'Worked', NextRestoreTestDate: addTo(today(), 6, 'month'), LastCheckedAt: clock.now() } }] };
   if (j && v.did === 'It failed') save = { label: 'Mark it failing and add a task', rows: [{ table: 'BackupJobs', id: j.ID, set: { Status: 'Failing', LastCheckedAt: clock.now() } }, { table: 'Tasks', set: { Name: `Fix the backup: ${j.Name}`, DueDate: today(), Priority: 'High', Status: 'Not started', ModuleCode: 'L01', EntityType: 'BackupJobs', EntityKey: j.Key } }] };
   const steps = j?.RestoreSteps ? j.RestoreSteps.split(/,\s*|\n/).map(cap) : [];
-  return { headline: `${whole} of ${src.size} have three copies, two kinds, one away`, warn: worst ? `${worst} has no working copy right now.` : null, lines, steps: v.did && v.did !== 'Just looking' && steps.length ? steps : [], ...(st && v.did !== 'Just looking' ? {} : {}), ...(save ? { save } : {}) };
+  return { headline: src.size ? `${whole} of ${src.size} have three copies, two kinds, one away` : 'Add the device that holds your photos first', warn: worst ? `${worst} has no working copy right now.` : null, lines, steps: v.did && v.did !== 'Just looking' && steps.length ? steps : [], ...(st && v.did !== 'Just looking' ? {} : {}), ...(save ? { save } : {}) };
 }
 
 const range = (s, h, type) => { const m = type === 'Free storage' ? 'Free storage share' : type; const l = s.where('ReadingRanges', { Measure: m }); return l.find((r) => r.HardwareCategoryID === h?.HardwareCategoryID) ?? l.find((r) => !r.HardwareCategoryID) ?? null; };
@@ -284,6 +285,7 @@ export function repairGuide(v, { store: s }) {
 }
 /** How the device is protected, for the whole house at once. */
 export function safetyNet(v, { store: s }) {
+  if (!live(s).length) return { headline: 'Add a device to check it' };
   const l = live(s).filter((h) => h.Status === 'In use' && ['Computer', 'Phone or tablet', 'Wearable'].includes(kindOf(s, h))); const ok = (x) => ['On', 'Yes', 'Face or fingerprint', 'Code only', 'Not offered'].includes(x); const COL = { FindDevice: 'Can be found', StorageEncrypted: 'Encrypted', ScreenLock: 'Screen lock', AutoUpdates: 'Updates itself' }; const gaps = l.flatMap((h) => Object.keys(COL).filter((c) => !ok(h[c])).map((c) => ({ h, c })));
   return { headline: gaps.length ? `${plural(gaps.length, 'gap')} on ${plural(new Set(gaps.map((g) => g.h.ID)).size, 'device')}` : 'Every device is covered', table: { cols: ['Device', ...Object.values(COL)], rows: l.map((h) => [h.Name, ...Object.keys(COL).map((c) => h[c])]) }, lines: gaps.filter((g) => ['No', 'None', 'Off'].includes(g.h[g.c])).map((g) => ({ label: `${g.h.Name}: ${low(COL[g.c])}`, value: g.h[g.c], note: { FindDevice: 'Turn it on before you need it. It cannot be turned on afterward.', StorageEncrypted: 'Without this, a thief can read the drive in another computer.', ScreenLock: 'Set a code of six digits or more.', AutoUpdates: 'Turn it on, or put a day on the calendar.' }[g.c] })) };
 }

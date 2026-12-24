@@ -52,13 +52,15 @@ export function day(v, type, whole = false) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 /** A row's name. lookup(table, id) returns the linked row. */
+/** A job named inside another record is known by the employer alone: "Serling Public Library", not the whole job title again. */
+export const jobAt = (table, row, tables, lookup) => (table === 'PersonOrganizations' && row?.OrganizationID ? lookup('Organizations', row.OrganizationID)?.Name ?? null : null);
 export function titleOf(t, row, tables, lookup, parts = null, depth = 0) {
   const got = (parts ?? t.meta.title ?? guessTitle(t)).map((n) => {
     if (/^['"]/.test(n)) return { x: n.slice(1, -1), said: true };
     const c = t.columns.find((x) => x.name === n); const v = row[n];
     if (!c || v === null || v === undefined || v === '') return null;
     if (!c.references) return c.type === 'DATETIME' || c.type === 'DATE' ? { x: nice(day(v, c.type, isDayOnly(t.name, n, row)), { short: true }), apart: true } : { x: isPlaceKey(v) ? placeName(v) : /^DECIMAL\(\d+,2\)$/.test(c.type) && /(Price|Amount|Cost|Rent|Balance|Fee|Total)$/.test(n) ? `${Number(v) < 0 ? '-' : ''}$${Math.abs(Number(v)).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(v)) ? 0 : 2, maximumFractionDigits: 2 })}` : plainText(String(v)) };
-    const r = tables.get(c.references); const linked = depth < 3 && r ? lookup(c.references, v) : null; const x = linked && titleOf(r, linked, tables, lookup, null, depth + 1);
+    const r = tables.get(c.references); const linked = depth < 3 && r ? lookup(c.references, v) : null; const x = linked && (jobAt(c.references, linked, tables, lookup) ?? titleOf(r, linked, tables, lookup, null, depth + 1));
     return x ? { x, apart: true } : null;
   }).filter((p) => p?.x);
   // Another record's name or a date stands apart with a comma: "The Obsolete Readers, Feb 3, 2027". A part already said is left out.

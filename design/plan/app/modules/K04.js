@@ -117,20 +117,43 @@ export default {
       { tool: 'write' },
       { tool: 'start-me' },
       { tool: 'on-this-day' },
-      { name: 'Latest entries', table: 'JournalEntries', view: 'list', sort: 'EntryDate down', limit: 8, where: [['JournalID.IsLocked', 'is', 0]], show: ['JournalID', 'MoodLogID', 'WeatherText', 'PlaceName'], add: false }] },
-    { id: 'entries', name: 'Entries', note: 'Locked journals are left out. Open Journals to see them.', blocks: [
+      { name: 'Latest entries', table: 'JournalEntries', view: 'list', sort: 'EntryDate down', limit: 8, where: [['JournalID.IsLocked', 'is', 0]], show: ['JournalID', 'MoodLogID', 'WeatherText', 'PlaceName'], add: false },
+    ] },
+    { id: 'entries', name: 'Entries', note: "Locked journals are left out. Open Journals to see them.", blocks: [
       { tool: 'find' },
       { name: 'Every entry', table: 'JournalEntries', view: 'timeline', date: 'EntryDate', where: [['JournalID.IsLocked', 'is', 0]], show: ['JournalID', 'PlaceName', 'WeatherText'], add: { Status: 'Final' }, empty: 'Write your first entry on the Today page.' },
       { name: 'By month', table: 'JournalEntries', view: 'calendar', date: 'EntryDate', where: [['JournalID.IsLocked', 'is', 0]], add: false },
-      { tool: 'trends' }] },
-    { id: 'line', name: 'One line a day', blocks: [
+      { tool: 'trends' },
       { tool: 'five-years' },
-      { name: 'All your lines', table: 'JournalEntries', view: 'timeline', date: 'EntryDate', where: [['EntryKind', 'is', 'One line'], ['JournalID.IsLocked', 'is', 0]], show: ['Content', 'JournalID'], add: false }] },
-    { id: 'notes', name: 'Notes', blocks: [
+      { name: 'All your lines', table: 'JournalEntries', view: 'timeline', date: 'EntryDate', where: [['EntryKind', 'is', 'One line'], ['JournalID.IsLocked', 'is', 0]], show: ['Content', 'JournalID'], add: false },
+    ] },
+    { id: 'notes', name: 'Notes and decisions', blocks: [
       { tool: 'note' },
       { name: 'Pinned', table: 'Notes', view: 'cards', where: [['IsPinned', 'is', 1], ['IsArchived', 'is', 0]], show: ['NoteKind', 'AskPersonID', 'EntityKey', 'NoteDate'], add: { IsPinned: 1 }, okEmpty: true },
       { name: 'Questions to ask', table: 'Notes', view: 'checklist', done: 'AnsweredAt', group: 'AskPersonID', where: [['NoteKind', 'is', 'Question'], ['IsArchived', 'is', 0], ['AnsweredAt', 'empty']], show: ['EntityKey', 'NoteDate'], add: { NoteKind: 'Question' } },
-      { name: 'Everything else', table: 'Notes', view: 'list', sort: 'NoteDate down', where: [['NoteKind', 'isnt', 'Question'], ['IsArchived', 'is', 0]], show: ['NoteKind', 'NoteDate', 'EntityKey', 'CategoryID'], add: { NoteKind: 'Note' } }] },
+      { name: 'Everything else', table: 'Notes', view: 'list', sort: 'NoteDate down', where: [['NoteKind', 'isnt', 'Question'], ['IsArchived', 'is', 0]], show: ['NoteKind', 'NoteDate', 'EntityKey', 'CategoryID'], add: { NoteKind: 'Note' } },
+      { tool: 'look-back' },
+      { name: 'Still deciding', table: 'Decisions', view: 'list', sort: 'DecideByDate', where: [['Status', 'is', 'Thinking']], show: ['Method', 'DecideByDate', 'EntityKey', 'BudgetAmount'], add: { Status: 'Thinking' } },
+      { name: 'Decided', table: 'Decisions', view: 'timeline', date: 'DecidedDate', where: [['DecidedDate', 'filled']], show: ['Status', 'ChosenOptionID', 'Outcome'], add: false },
+    ] },
+    { id: 'story', name: 'Life story', blocks: [
+      { tool: 'story' },
+      { name: 'Stories underway', table: 'LifeStories', view: 'cards', show: ['PersonID', 'Status', 'AskEvery', 'NextQuestionDate', 'FinishByDate'], add: { Status: 'Underway' } },
+      { name: 'Chapters', table: 'StoryChapters', view: 'list', group: 'LifeStoryID', sort: 'SortOrder', show: ['Status', 'LifeStage', 'FromDate', 'UntilDate'], add: { Status: 'Not started' } },
+      { tool: 'book' },
+      { tool: 'where-was-i' },
+      { tool: 'best-of' },
+      { tool: 'photos' },
+      { name: 'Photo memories', table: 'JournalEntries', view: 'gallery', sort: 'EntryDate down', where: [['EntryKind', 'in', ['Photo memories', 'Year in review']], ['JournalID.IsLocked', 'is', 0]], show: ['EntryDate', 'TripID', 'PlaceName'], add: false },
+      { tool: 'paper' },
+    ] },
+    { id: 'later', name: 'For later', blocks: [
+      { tool: 'answer' },
+      { tool: 'ask' },
+      { name: 'Questions waiting', table: 'LaterQuestions', view: 'list', sort: 'AskOnDate', where: [['AnsweredAt', 'empty']], show: ['AskedDate', 'AskOnDate', 'AskAgainInMonths'], add: { AskedDate: '{today}' }, note: 'Your guess stays out of this list so it can still surprise you.' },
+      { tool: 'seal' },
+      { name: 'Letters', table: 'LaterLetters', view: 'list', sort: 'OpenOnDate', show: ['ToPersonID', 'ToText', 'OpenOnDate', 'OpenWhenText', 'OpenedAt'] },
+    ] },
     { id: 'journals', name: 'Journals', blocks: [
       { name: 'Your journals', table: 'Journals', view: 'cards', sort: 'IsArchived', show: ['JournalType', 'PersonID', 'TripID', 'IsLocked', 'IsArchived'], add: { JournalType: 'Daily' } },
       { tool: 'lock' },
@@ -138,29 +161,8 @@ export default {
       { tool: 'prompt' },
       { name: 'Prompts', table: 'JournalPrompts', view: 'list', group: 'PromptKind', sort: 'LastShownDate', where: [['PromptKind', 'notin', ['Interview']]], show: ['IsOn', 'IsFavorite', 'TimesUsed', 'ForJournalType'], add: { PromptKind: 'Reflective' } },
       { tool: 'bring-in' },
-      { tool: 'take-out' }] },
-    { id: 'story', name: 'Life story', blocks: [
-      { tool: 'story' },
-      { name: 'Stories underway', table: 'LifeStories', view: 'cards', show: ['PersonID', 'Status', 'AskEvery', 'NextQuestionDate', 'FinishByDate'], add: { Status: 'Underway' } },
-      { name: 'Chapters', table: 'StoryChapters', view: 'list', group: 'LifeStoryID', sort: 'SortOrder', show: ['Status', 'LifeStage', 'FromDate', 'UntilDate'], add: { Status: 'Not started' } },
-      { tool: 'book' },
-      { tool: 'where-was-i' }] },
-    { id: 'later', name: 'For later', blocks: [
-      { tool: 'answer' },
-      { tool: 'ask' },
-      { name: 'Questions waiting', table: 'LaterQuestions', view: 'list', sort: 'AskOnDate', where: [['AnsweredAt', 'empty']], show: ['AskedDate', 'AskOnDate', 'AskAgainInMonths'], add: { AskedDate: '{today}' }, note: 'Your guess stays out of this list so it can still surprise you.' },
-      { tool: 'seal' },
-      { name: 'Letters', table: 'LaterLetters', view: 'list', sort: 'OpenOnDate', show: ['ToPersonID', 'ToText', 'OpenOnDate', 'OpenWhenText', 'OpenedAt'] }] },
-    { id: 'decide', name: 'Decisions', blocks: [
-      { tool: 'look-back' },
-      { tool: 'decided' },
-      { name: 'Still deciding', table: 'Decisions', view: 'list', sort: 'DecideByDate', where: [['Status', 'is', 'Thinking']], show: ['Method', 'DecideByDate', 'EntityKey', 'BudgetAmount'], add: { Status: 'Thinking' } },
-      { name: 'Decided', table: 'Decisions', view: 'timeline', date: 'DecidedDate', where: [['DecidedDate', 'filled']], show: ['Status', 'ChosenOptionID', 'Outcome'], add: false }] },
-    { id: 'year', name: 'Photos and years', blocks: [
-      { tool: 'best-of' },
-      { tool: 'photos' },
-      { name: 'Photo memories', table: 'JournalEntries', view: 'gallery', sort: 'EntryDate down', where: [['EntryKind', 'in', ['Photo memories', 'Year in review']], ['JournalID.IsLocked', 'is', 0]], show: ['EntryDate', 'TripID', 'PlaceName'], add: false },
-      { tool: 'paper' }] },
+      { tool: 'take-out' },
+    ] },
   ],
   actions: {
     JournalEntries: [
@@ -196,13 +198,13 @@ export default {
       { key: 'words', label: 'What happened?', type: 'textarea', help: 'On a phone or computer, the microphone on your keyboard types as you talk.' }, { key: 'title', label: 'Title, if you want one', type: 'text' }, { key: 'mood', label: 'How was it?', type: 'select', options: MOODS, buttons: true, default: 'Skip' }, { key: 'who', label: 'Who was there?', type: 'text', help: 'First names, with commas.' },
       { key: 'day', label: 'The day it is about', type: 'date', default: () => today() }, { key: 'journal', label: 'Journal', type: 'row', table: 'Journals', where: JOUR, default: byKey('Journals', 'k-jr-daily') }, { key: 'place', label: 'Where', type: 'text', default: ({ store: s }) => homeRow(s)?.Name ?? null }],
       run(v, { store: s, today: t }) {
-        const j = s.get('Journals', v.journal); if (!j) return ask('Make a journal first', { steps: ['Open the Journals page here and add one. Daily is a good start.'] }); const d = v.day ?? t; const text = String(v.words ?? '').trim(); const n = count(text); const w = weatherFor(s, d); const same = s.where('JournalEntries', (e) => e.JournalID === j.ID && e.EntryDate === d); const { out, no } = peopleIn(s, v.who); const m = Number(String(v.mood ?? '').slice(0, 1)) || null; const pr = s.where('JournalPrompts', (p) => p.IsOn && p.PromptKind === (j.PromptKind ?? 'Reflective') && !p.ForJournalType).sort(by((p) => p.LastShownDate ?? ''))[0];
+        const fresh = !s.all('Journals').length; const j = s.get('Journals', v.journal) ?? (fresh ? { Name: 'My days', JournalType: 'Daily' } : null); if (!j) return ask('Pick a journal'); const d = v.day ?? t; const text = String(v.words ?? '').trim(); const n = count(text); const w = weatherFor(s, d); const same = s.where('JournalEntries', (e) => e.JournalID === j.ID && e.EntryDate === d); const { out, no } = peopleIn(s, v.who); const m = Number(String(v.mood ?? '').slice(0, 1)) || null; const pr = s.where('JournalPrompts', (p) => p.IsOn && p.PromptKind === (j.PromptKind ?? 'Reflective') && !p.ForJournalType).sort(by((p) => p.LastShownDate ?? ''))[0];
         const about = tidy([{ label: 'Weather that day', value: w ?? 'Not saved', note: w ? 'From your weather log' : 'You can type it on the entry\'s page' }, out.length && { label: 'With', value: and(out.map((p) => short(s, p.ID))) }, no.length && { label: 'Not in your contacts', value: and(no), note: 'Their names stay in your words only' }, same.length && { label: 'Already written that day', value: pl(same.length, 'entry', 'entries'), note: covered(s) ? null : same.map((e) => titleE(s, e)).join('; ') }]);
         if (d > t) return ask('Pick today or a day that has happened'); if (!n) return { headline: wd(d), lines: [...(j.StarterText ? [{ label: 'You usually start with', value: j.StarterText }] : pr ? [{ label: 'If you are stuck', value: pr.PromptText }] : []), ...about] };
         const place = s.where('SavedPlaces', (p) => plain(p.Name) === plain(v.place))[0]; const rows = []; if (m) rows.push({ table: 'MoodLog', set: { LoggedAt: d === t ? Date.now() : `${d}T20:00:00`, Mood: m } });
-        rows.push({ table: 'JournalEntries', set: { JournalID: j.ID, EntryDate: d, Name: v.title || null, Content: text, WordCount: n, TimeZone: zone(s), WeatherText: w, TemperatureF: wEvery(s, d)?.HighF ?? null, PlaceName: v.place || null, ...(place ? { SavedPlaceID: place.ID } : {}), ...(m ? { MoodLogID: '@0' } : {}), EntryKind: j.JournalType === 'One line a day' ? 'One line' : 'Entry' } }); const at = `@${rows.length - 1}.Key`;
+        if (fresh) rows.push({ table: 'Journals', set: { Name: j.Name, JournalType: 'Daily' } }); const jid = j.ID ?? `@${rows.length - 1}`; rows.push({ table: 'JournalEntries', set: { JournalID: jid, EntryDate: d, Name: v.title || null, Content: text, WordCount: n, TimeZone: zone(s), WeatherText: w, TemperatureF: wEvery(s, d)?.HighF ?? null, PlaceName: v.place || null, ...(place ? { SavedPlaceID: place.ID } : {}), ...(m ? { MoodLogID: '@0' } : {}), EntryKind: j.JournalType === 'One line a day' ? 'One line' : 'Entry' } }); const at = `@${rows.length - 1}.Key`;
         for (const p of out) rows.push({ table: 'RecordPeople', set: { EntityType: 'JournalEntries', EntityKey: at, PersonID: p.ID } });
-        return { headline: `${pl(n, 'word')} for ${wd(d)}`, lines: [...about, { label: 'Goes in', value: j.Name }], steps: ['Keep it, then add photos or sound from the entry\'s own page.'], save: { label: 'Keep this entry', rows } };
+        return { headline: `${pl(n, 'word')} for ${wd(d)}`, lines: [...about, { label: 'Goes in', value: j.Name, note: fresh ? 'A new journal, made for you. You can rename it.' : undefined }], steps: ['Keep it, then add photos or sound from the entry\'s own page.'], save: { label: 'Keep this entry', rows } };
       } },
     { key: 'start-me', name: 'Start me off', about: 'A draft of the day from your calendar, walks, calls, tasks and photos. Keep it or don\'t.', icon: 'sparkles', features: ['K04-02'], fields: [{ key: 'day', label: 'Which day?', type: 'date', default: () => addTo(today(), -1, 'days') }, { key: 'skip', label: 'Leave out tasks', type: 'checkbox', default: false }, { key: 'journal', label: 'Journal', type: 'row', table: 'Journals', where: JOUR, default: byKey('Journals', 'k-jr-daily') }],
       run: quiet((v, { store: s, today: t }) => {

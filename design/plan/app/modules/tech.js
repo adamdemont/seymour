@@ -76,7 +76,8 @@ export function walk(s, key, { about = null, item = null } = {}) {
     if (t.StepKind === 'Stop and get help' && !targets.has(t.StepKey)) { x.state = 'stop'; continue; }
     const tick = ticks.get(t.StepKey); const when = parse(t.DoneWhen); const world = when?.some((c) => !Array.isArray(c)); const alone = world && !/\{(?!today)[A-Za-z]/.test(t.DoneWhen); const fresh = tick && ['Done', 'Skipped', 'Not for me'].includes(tick.Status) && !(t.LookAgainMonths && tick.DoneAt && daysBetween(asDay(addTo(tick.DoneAt, t.LookAgainMonths, 'month')), today()) > 0);
     x.tick = tick ?? null; x.expired = !!(tick && ['Done'].includes(tick.Status) && !fresh);
-    if (when && (alone || row) && holds(ctx, when)) { x.state = 'done'; x.proof = 'Your records show it'; } else if (fresh && tick.Status !== 'Done') { x.state = 'done'; x.proof = tick.Status === 'Skipped' ? 'Skipped' : 'Not for me'; } else if (fresh && !world) { x.state = 'done'; x.proof = tick.DoneAt ? `You ticked it ${sh(tick.DoneAt)}` : 'You ticked it'; } else {
+    const unknown = when?.some((c) => c.missing && !s.all(c.missing.table).length); // nothing written down proves nothing
+    if (when && !unknown && (alone || row) && holds(ctx, when)) { x.state = 'done'; x.proof = 'Your records show it'; } else if (fresh && tick.Status !== 'Done') { x.state = 'done'; x.proof = tick.Status === 'Skipped' ? 'Skipped' : 'Not for me'; } else if (fresh && !world) { x.state = 'done'; x.proof = tick.DoneAt ? `You ticked it ${sh(tick.DoneAt)}` : 'You ticked it'; } else {
       for (const c of when ?? []) if (c.missing && (alone || row)) try { x.still.push(...pick(ctx, c.missing).map((r) => s.title(c.missing.table, r))); } catch { /* a test on a record we don't have */ }
       if (fresh) x.ticked = true; x.state = open ? 'later' : 'now'; open = true;
     }

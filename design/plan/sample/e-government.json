@@ -5911,6 +5911,18 @@
    "CheckedDate": "2026-12-24"
   },
   {
+   "Key": "e7-lim-2s",
+   "Name": "Sue over a spoken deal",
+   "LimitTopic": "Sue over a contract",
+   "PlaceKey": "state:US-OH",
+   "LimitNumber": 4,
+   "LimitUnit": "Years",
+   "CountsFrom": "The day the contract was broken",
+   "LawCited": "Ohio Rev. Code 2305.07",
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-2305.07",
+   "CheckedDate": "2026-12-24"
+  },
+  {
    "Key": "e7-lim-3",
    "Name": "Sue over an injury",
    "LimitTopic": "Sue over an injury",
@@ -6894,7 +6906,7 @@
    "Level": "Private association",
    "ServiceKind": "Report a problem",
    "PlaceKey": "postal:US-44094",
-   "Keywords": "power is out, electricity, electric, blackout, wire, outage",
+   "Keywords": "power is out, electricity, electric, blackout, wire, outage, power line down, line down, downed line",
    "WhoDecidesText": "Call the electric company on your bill. For a wire on the ground, stay far back and call 911 first.",
    "NotHandledByText": "City hall cannot turn your power back on.",
    "ProblemKind": "Other"
@@ -6973,7 +6985,7 @@
    "Level": "Federal",
    "ServiceKind": "Get help",
    "PlaceKey": "country:US",
-   "Keywords": "green card, citizenship, visa, naturalization, uscis, status",
+   "Keywords": "green card, citizenship, visa, naturalization, uscis, status, renew green card, i-90, work permit, papers",
    "TaskURL": "https://egov.uscis.gov",
    "Phone": "800-375-5283",
    "WhatToBring": "The receipt number, 3 letters and 10 numbers",
@@ -7108,7 +7120,7 @@
    "FeeNotes": "Plus $40 for each re-inspection.",
    "NormalWaitDays": 10,
    "AppointmentRule": "Walk in",
-   "Keywords": "permit, shed, roof, fence, deck",
+   "Keywords": "permit, shed, roof, fence, deck, neighbor built a fence, property line, garage",
    "WhatToBring": "A drawing with sizes\nHow far it sits from each lot line\nThe contractor's registration, if you hired one\nPayment"
   },
   {
@@ -7121,7 +7133,7 @@
    "FormName": "DTE 105A",
    "Fee": 0,
    "WhatToBring": "Photo ID, last tax return, proof of age, and the death certificate if you are widowed.",
-   "Keywords": "property tax, homestead, senior, widow",
+   "Keywords": "property tax, homestead, senior, widow, property tax too high, lower my tax",
    "CanDoOnline": false
   },
   {
@@ -7251,7 +7263,7 @@
    "TaskURL": "https://www.ohioattorneygeneral.gov",
    "CanDoOnline": true,
    "Phone": "800-282-0515",
-   "Keywords": "contractor, repair, car dealer, store, business",
+   "Keywords": "contractor, repair, car dealer, store, business, company cheated me, cheated, ripped off, warranty",
    "Fee": 0
   },
   {
@@ -7329,7 +7341,7 @@
    "ServiceKind": "Renew",
    "TaskURL": "https://www.bmv.ohio.gov",
    "CanDoOnline": true,
-   "Keywords": "driver license, id card, renew, bmv",
+   "Keywords": "driver license, id card, renew, bmv, lost license, lost my license, replace",
    "DocumentType": "Driver's license",
    "WhatToBring": "Your current license\nGlasses if you need them\nProof of your new address if you moved",
    "FeeNotes": "The fee depends on how many years you choose. See the state page."
@@ -7355,12 +7367,35 @@
    "TaskURL": "https://willoughby.example.org/report",
    "CanDoOnline": true,
    "Phone": "440-555-0100",
-   "Keywords": "trash, garbage, recycling, missed pickup",
+   "Keywords": "trash, garbage, recycling, missed pickup, not picked up, missed, bin",
    "CheckedDate": "today-1m",
    "Fee": 0,
    "GovernmentBodyID": "e4-body-city",
    "NormalWaitDays": 2,
    "ProblemKind": "Trash or dumping"
+  },
+  {
+   "Key": "e4-svc-heat",
+   "Task": "Get help with a heating or electric bill",
+   "Level": "State",
+   "PlaceKey": "state:US-OH",
+   "CanDoOnline": 1,
+   "TaskURL": "https://energyhelp.ohio.gov",
+   "ServiceKind": "Apply",
+   "Keywords": "heating bill, gas bill, electric bill, energy help, liheap, heap, shutoff, paying, help paying, furnace",
+   "WhoDecidesText": "The state runs the winter help program. A local community action agency takes the form. Call 211 for yours.",
+   "NotHandledByText": "The utility company can set up a payment plan, but it does not run this program."
+  },
+  {
+   "Key": "e4-svc-unsafe-rental",
+   "Task": "Report a rental the landlord will not fix",
+   "Level": "City",
+   "PlaceKey": "postal:US-44094",
+   "CanDoOnline": 0,
+   "ServiceKind": "Report a problem",
+   "Keywords": "landlord, no heat, wont fix, mold, repairs, unsafe, inspector, housing code, rental",
+   "WhoDecidesText": "Ask city hall for the housing or building inspector. In some places the health department does it.",
+   "NotHandledByText": "The police do not order repairs. Gas smell or no heat in freezing weather? Call the gas company or 911 first."
   },
   {
    "Key": "e4-svc-streetlight",
@@ -7371,7 +7406,7 @@
    "TaskURL": "https://willoughby.example.org/report",
    "CanDoOnline": true,
    "Phone": "440-555-0100",
-   "Keywords": "streetlight, light, dark, lamp",
+   "Keywords": "streetlight, light, dark, lamp, street light, street light out, lamp post",
    "CheckedDate": "today-1m",
    "Fee": 0,
    "GovernmentBodyID": "e4-body-city",

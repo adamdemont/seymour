@@ -21,8 +21,6 @@ export default {
   blurb: 'Who speaks for you, from the U.S. House to the water board, how to reach them, and what they did with your vote.',
   glance: [
     { label: 'Follow up with an official', kind: 'next', table: 'Interactions', where: [['OfficeHolderID', 'filled'], ['Outcome', 'isnt', 'Resolved']], field: 'FollowUpDate' },
-    { label: 'Officials you follow', kind: 'count', table: 'OfficeHolders', where: [['IsFollowing', 'is', 1], ['EndDate', 'empty']] },
-    { label: 'Next term to end', kind: 'next', table: 'OfficeHolders', where: [['EndDate', 'empty']], field: 'TermEndsDate' },
     { label: 'Agreed and differed', kind: 'tool', tool: 'match' },
   ],
   tabs: [
@@ -77,7 +75,7 @@ export default {
         const h = o && holderOf(store, o.ID, today); const ph = phoneOf(store, h)?.Phone ?? sv.Phone ?? store.get('GovernmentBodies', sv.GovernmentBodyID)?.TrustedPhone; const level = store.get('GovernmentBodies', o?.GovernmentBodyID ?? sv.GovernmentBodyID); const body = bodyName(store, level?.ID) || `${sv.Level} office`; const board = !o && sv.ServiceKind === 'Decide a policy' ? body : null;
         return { headline: h ? (who(store, h).startsWith(o.Title) ? who(store, h) : `${o.Title}: ${who(store, h)}`) : o ? o.Name : body, lines: flat({ label: 'Closest match', value: sv.Task, note: sv.WhoDecidesText ?? undefined }, (o || board) && { label: 'Office with the power', value: body, note: level?.JurisdictionLevel ? `${level.JurisdictionLevel === 'National' ? 'Federal' : level.JurisdictionLevel} level` : undefined }, ph && { label: 'Phone', value: ph }, sv.NotHandledByText && { label: 'Not this office', value: sv.NotHandledByText }, o?.WhatItControls && { label: 'This seat also decides', value: list(lines(o.WhatItControls).map((x) => low(trim(x)))) }), links: uniqLinks(h && official(h), link('Do it online', sv.TaskURL)), save: h && kindOf(store, o)?.Level !== 'Court' ? { label: 'Add a task to call them', rows: [{ table: 'Tasks', set: { Name: `Call ${who(store, h)} about: ${q}`, DueDate: addTo(today, 2, 'days'), ...(ph ? { Description: `Phone ${ph}` } : {}) } }] } : undefined };
       } },
-    { key: 'write', name: 'Write or call', icon: 'pen-line', about: 'A short, respectful message in your own words, ready for the form, the phone or the mail.', features: ['E01-03', 'E01-06'],
+    { key: 'write', resultFirst: true, name: 'Write or call', icon: 'pen-line', about: 'A short, respectful message in your own words, ready for the form, the phone or the mail.', features: ['E01-03', 'E01-06'],
       fields: [HOLDER('To'), { key: 'how', label: 'How', type: 'select', options: ['Message', 'Call script', 'Letter'], buttons: true }, { key: 'about', label: 'About', type: 'select', options: ABOUT, default: ({ store }) => `L${idOf(store, 'Laws', 'e7-law-hb1959')}` }, { key: 'ask', label: 'What do you want them to do?', type: 'text', default: 'Sign back on to the bill and ask for a vote' }, { key: 'why', label: 'Why it matters to you, one or two lines', type: 'textarea', default: 'My spouse is a night nurse. One night last spring she had nine patients.' }],
       run(v, { store, today }) {
         const h = store.get('OfficeHolders', v.who); if (!h) return { headline: 'Pick an official to write to' };

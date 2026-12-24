@@ -1,9 +1,10 @@
 // Mental: help now, check-ins, calm, thoughts, therapy, recovery, grief, people, focus and the page that keeps it private.
+import { startWith } from './start.js';
 import { MIND } from './mind.js';
 import { MINDFUL } from './mindful.js';
 
 const CRISIS = 'Thinking about suicide or hurting yourself? Call or text 988, free, day and night. In danger now: 911.';
-export default {
+export default startWith({
   code: 'F06', icon: 'heart-handshake',
   blurb: 'Help now, a kind check-in, and small tools for hard days. Call or text 988 any time.',
   glance: [
@@ -130,4 +131,4 @@ export default {
     'F06-25': { s: 'works', go: 'tool:helped-before', try: 'See earlier low days that got better within two days, with what Rowan did and wrote. Hide one with "Not this one" and it stays hidden.' },
     'F06-26': { s: 'works', go: 'tool:hard-date', try: 'See the plan for the day Rowan\'s father died, who to call, and how last year went. Make it a slow day, or name a new date.' },
   },
-};
+});

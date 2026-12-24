@@ -1,3 +1,4 @@
+import { startWith } from './start.js';
 import { today } from '../core/dates.js';
 import { HERE, signNames, overview, safe, emergency, todayCare, due, record, vetVisit, food, recalls, costs, insurance, helpPaying, sitter, lost, evac, license, travel, visits, training, behavior, wellbeing, adopt, meet, remember, flock, hive, tank, birthday } from './pets.js';
 
@@ -8,7 +9,7 @@ const pet = (sp = 'Dog', o = {}) => ({ key: 'pet', label: 'Pet', type: 'row', ta
 const all = pet(null, { label: 'Pet, or all of them', optional: true, default: null });
 const num = (k, label, help) => ({ key: k, label, type: 'number', ...(help ? { help } : {}) }); const yes = (k, label) => ({ key: k, label, type: 'checkbox' }); const text = (k, label, help) => ({ key: k, label, type: 'text', ...(help ? { help } : {}) });
 
-export default {
+export default startWith({
   code: 'G05', icon: 'paw-print',
   blurb: 'Poison and emergencies first. Then who fed whom, what is due, and a good long life.',
   glance: [
@@ -95,4 +96,4 @@ export default {
     'G05-25': { s: 'works', go: 'tool:meet', try: "Pick Cat and Baby. You already own a carrier, and one house plant should move first. Make it a project with dates." },
     'G05-26': { s: 'partly', go: 'tool:birthday', try: "K-9's birthday is in February, with the same pose as last year. Pick Jonesy to start one for him.", gap: 'Showing last year\'s pose faintly over the camera needs the phone app.' },
   },
-};
+});

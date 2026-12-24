@@ -1,9 +1,10 @@
 // Sleep: the diary, tonight, what helps, children, breathing and the machine, the bedroom, new hours and the clinic page.
+import { startWith } from './start.js';
 import { SLEEP } from './sleep.js';
 import { SLEEPING } from './sleeping.js';
 
 const ME = [['PersonID', 'me'], ['IsLeftOut', 'isnt', 1]];
-export default {
+export default startWith({
   code: 'F07', icon: 'moon',
   blurb: 'How everyone sleeps, what helps, and a kinder tonight.',
   glance: [
@@ -111,4 +112,4 @@ export default {
     'F07-21': { s: 'works', go: 'tool:clinic-diary', try: 'See fourteen nights in the grid clinics know, with averages. Tick "Leave the name off", then copy or print it.' },
     'F07-22': { s: 'works', go: 'tool:tired-today', try: 'See three things that must happen, three small wins and an earlier bedtime. Save, and the tasks that can wait move to tomorrow.' },
   },
-};
+});

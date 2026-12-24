@@ -1,3 +1,4 @@
+import { fold } from './fold.js';
 import { usd, r1, pl, and, mins, cap, day, sum, by, tally, first, isMine, same, name, plain, readCsv, toCsv, clockAt, inYear, agoText, creditOf, genresOf, stars, saidNo, notNow, shelfOf, OWNED, owned, checked, addTo, asDay, daysBetween, nice, today } from './entertainment.js';
 import { steady, example } from './live-fun.js';
 import { fits } from '../core/query.js';
@@ -54,7 +55,7 @@ const club = (s) => s.where('PeopleGroups', (g) => g.GroupType === 'Book club' &
 const kids = (s) => s.where('WorkRuns', (r) => r.PersonID && r.IsReadAloud).map((r) => r.PersonID);
 const EXT = ['Book', 'Short story']; const HIDDEN = 'Hidden for now';
 
-export default steady({
+const mod = steady({
   code: 'C03', icon: 'book-open', blurb: 'What you are reading, what to read next, and how to get it for free.',
   glance: [
     { label: 'Reading now', kind: 'count', table: 'PersonWorks', where: [['Status', 'is', 'In progress'], ['PersonID', 'me'], ['PeopleGroupID', 'empty'], ['WorkID.WorkType', 'in', BOOKS]], note: 'books at once' },
@@ -294,3 +295,6 @@ export default steady({
     'C03-27': { s: 'works', go: 'tool:sheet', try: 'Newt\'s sheet lists each bedtime reading, who read it and who signed. Press Sign, then copy the page for her teacher. Below it, Reading for school shows how much Elliott must read a day to finish Fahrenheit 451.' },
   },
 });
+export default fold(mod, [
+  { key: 'topics', name: 'Before I start this book', about: 'Hard subjects to know about first, and which edition to get.', parts: [['topics', 'What to know'], ['editions', 'Which edition']] },
+]);

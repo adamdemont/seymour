@@ -1,4 +1,5 @@
 // Family: the day, the week, chores and pay, sitters, two homes, caring for a parent, house rules and the family story.
+import { startWith } from './start.js';
 import { addTo, today } from '../core/dates.js';
 import { activities, agreement, awayPlan, board, breaks, cared, dueChores, everyone, isKid, kidPage, kids, load, LOOK_AWAY, meeting, missing, parentDay, payday, pickup, pickupList, planner, rewards, RULE_SETS, shareList, sitterSheet, tradition, twoHomes, visit, week } from './family.js';
 import { residents } from './house.js';
@@ -10,7 +11,7 @@ const OPEN_RIDE = ['Planned', 'Confirmed', 'Picked up'];
 const kid = (k = 'p-newt', more = {}) => ({ key: 'child', label: 'Child', type: 'select', options: kids, default: key('People', k), ...more });
 const adults = ({ store }) => [LOOK, ...everyone({ store }).filter((x) => ![...kids({ store }), ...cared({ store })].some((k) => k.value === x.value))];
 
-export default {
+export default startWith({
   code: 'G02', icon: 'users',
   blurb: 'Who is where, who drives, who did what, and the stories worth keeping.',
   glance: [
@@ -123,4 +124,4 @@ export default {
     'G02-29': { s: 'works', go: 'tool:visit', try: "Frida's visit remembers how she slept last time. Dinners are checked against tree nuts, and one tap makes a get-ready list." },
     'G02-30': { s: 'works', go: 'tool:interview', try: "Newt's answers at 8 and 9 sit side by side. Type something she just said and it is kept with her age." },
   },
-};
+});

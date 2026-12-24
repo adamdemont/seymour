@@ -1,4 +1,5 @@
 // Dental: visits, the tooth chart, treatment plans, braces, daily care and what the plan will pay.
+import { startWith } from './start.js';
 import { addTo, asDay, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { checked, guides, guideSteps, sourceLine, sourceLinks } from './facts.js';
 import { C911, callNow, family, list, meId, mine, name, num, plural, range, sh, tel, usd, who, years } from './health.js';
@@ -49,7 +50,7 @@ const COVER = { Preventive: 'Dental cleaning and exams', Diagnostic: 'Dental cle
 const finders = (s) => s.where('HelpLines', (h) => h.Topic === 'Health' && h.WebsiteURL && /dent/i.test(`${h.WhatFor} ${h.Label}`)).map((h) => ({ label: h.Label, url: h.WebsiteURL }));
 const mouthGuides = (s) => guides(s, 'Teeth and mouth');
 
-export default {
+export default startWith({
   code: 'F01', icon: 'toothbrush',
   blurb: 'Everyone\'s teeth: who is due, what was done, what is next and what it will really cost.',
   glance: [
@@ -145,7 +146,7 @@ export default {
         l.sort((a, b) => (b.late ? 1 : 0) - (a.late ? 1 : 0) || ((a.p?.NextDueDate ?? '9') < (b.p?.NextDueDate ?? '9') ? -1 : 1));
         const state = (x) => (x.held ? `Held ${sh(startOf(s, x.held))}, call to book` : x.n ? `Booked ${sh(startOf(s, x.n))}, ${niceTime(startOf(s, x.n))}` : !x.p ? 'No date set' : x.late ? 'Overdue' : x.soon ? 'Due soon' : 'Up to date');
         const late = l.filter((x) => x.late); const need = v.who === 'all' ? l : v.who && v.who !== 'due' ? l.filter((x) => x.id === v.who) : l.filter((x) => (x.late || x.soon) && !x.held);
-        const office = s.get('Establishments', v.office); const out = { headline: late.length ? `${late.map((x) => name(s, x.id)).join(' and ')} ${late.length > 1 ? 'are' : 'is'} overdue` : need.length ? `${need.map((x) => name(s, x.id)).join(' and ')} due soon` : 'Everyone is up to date', table: { cols: ['Person', 'Last cleaning', 'Next due', 'Now'], rows: l.map((x) => [name(s, x.id), x.p?.LastDoneDate ? sh(x.p.LastDoneDate) : 'Not recorded', x.p?.NextDueDate ? sh(x.p.NextDueDate) : 'Not set', state(x)]) } };
+        const office = s.get('Establishments', v.office); const out = { headline: late.length ? `${late.map((x) => name(s, x.id)).join(' and ')} ${late.length > 1 ? 'are' : 'is'} overdue` : need.length ? `${need.map((x) => name(s, x.id)).join(' and ')} due soon` : l.every((x) => !x.p?.NextDueDate) ? 'No cleaning dates yet. Add the last one to see who is due' : 'Everyone is up to date', table: { cols: ['Person', 'Last cleaning', 'Next due', 'Now'], rows: l.map((x) => [name(s, x.id), x.p?.LastDoneDate ? sh(x.p.LastDoneDate) : 'Not recorded', x.p?.NextDueDate ? sh(x.p.NextDueDate) : 'Not set', state(x)]) } };
         const mins = num(v.mins, 45); const [h, m] = String(v.start ?? '15:30').split(':').map(Number);
         if (!need.length || !office || !v.day || String(v.day).length !== 10 || mins < 5) return out;
         const at = (i) => { const d = new Date(fromDay(v.day)); d.setHours(h, m + i * mins, 0, 0); return d.getTime(); }; const cal = s.byKey('Calendars', 'cal-family') ?? s.all('Calendars')[0]; if (!cal) return out;
@@ -350,4 +351,4 @@ export default {
     'F01-19': { s: 'works', go: 'tool:second-opinion-packet', try: 'Pick the crown plan. With "leave out" on, the first dentist\'s advice is missing from the page. Turn it off and it appears.' },
     'F01-20': { s: 'works', go: 'tool:what-was-that-code', try: 'Type D0274. It explains four bitewing X-rays and shows the $24 line on your own bill marked "should be covered".' },
   },
-};
+});
