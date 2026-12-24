@@ -1,6 +1,7 @@
 // Shared pieces: drawing (preact + htm), icons, wording, moving between screens, messages and small controls.
 import { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } from '../vendor/preact.js';
 import { nice, niceTime, asDay, today, daysBetween } from '../core/dates.js';
+import { isPlaceKey, placeName } from '../core/places.js';
 import { fieldLabel } from '../core/registry.js';
 export { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect };
 
@@ -54,7 +55,7 @@ export function text(t, col, row) {
   if (/EntityType$/.test(col)) return app.store.tables.has(v) ? tableName(v) : v;
   if (/EntityKey$/.test(col)) { const ty = row[col.replace(/Key$/, 'Type')]; return ty ? app.store.titleByKey(ty, v) ?? '' : v; }
   if (col === 'ModuleCode') return app.plan.mods[v]?.name ?? v;
-  return String(v);
+  return isPlaceKey(v) ? placeName(v) : String(v);
 }
 /** Should this be covered? Fields marked private always are while Privacy mode is on; a module can ask for more. */
 export function isBlurred(t, col, row) {

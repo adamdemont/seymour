@@ -6,7 +6,7 @@ const plan = json('plan.json'); const want = process.argv.slice(2).filter((x) =>
 const tables = json('out/tables.json'); const files = readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`));
 const fresh = () => { const s = new Store(tables); loadSample(s, files, () => {}); return s; };
 let store = fresh(); const VIEWS = ['list', 'table', 'cards', 'board', 'calendar', 'timeline', 'checklist', 'chart', 'gallery', 'tree'];
-const SCREENS = ['home', 'search', 'calendar', 'reminders', 'money', 'year', 'timeline', 'people', 'places', 'rules', 'trash', 'settings', 'privacy', 'letters', 'files', 'tags', 'modules', 'history', 'backup', 'inbox', 'gaps', 'emergency', 'ai', 'import', 'themes'];
+const SCREENS = ['home', 'search', 'calendar', 'reminders', 'money', 'year', 'timeline', 'people', 'places', 'rules', 'trash', 'settings', 'privacy', 'letters', 'files', 'tags', 'modules', 'history', 'backup', 'inbox', 'gaps', 'emergency', 'ai', 'import', 'themes', 'life', 'plan', 'testing', 'details', 'fields'];
 const STATUS = ['works', 'partly', 'link', 'net', 'phone', 'premium', 'ai'];
 const BANNED = /\b(church|bible|prayer|worship|mosque|synagogue|veteran|military|army|navy|gambl|fantasy league|betting|casino|lottery)/i;
 const icons = '/tmp/feat/luc/package/icons'; const count = {}; let bad = 0; let tabsN = 0; let toolsN = 0;

@@ -1,0 +1,6 @@
+// Names for the place keys a record can hold. The real app asks the places service for the rest (data.adamdemont.com).
+const L = 'AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colorado|CT Connecticut|DE Delaware|DC District of Columbia|FL Florida|GA Georgia|HI Hawaii|ID Idaho|IL Illinois|IN Indiana|IA Iowa|KS Kansas|KY Kentucky|LA Louisiana|ME Maine|MD Maryland|MA Massachusetts|MI Michigan|MN Minnesota|MS Mississippi|MO Missouri|MT Montana|NE Nebraska|NV Nevada|NH New Hampshire|NJ New Jersey|NM New Mexico|NY New York|NC North Carolina|ND North Dakota|OH Ohio|OK Oklahoma|OR Oregon|PA Pennsylvania|PR Puerto Rico|RI Rhode Island|SC South Carolina|SD South Dakota|TN Tennessee|TX Texas|UT Utah|VT Vermont|VA Virginia|WA Washington|WV West Virginia|WI Wisconsin|WY Wyoming';
+export const STATES = L.split('|').map((x) => ({ code: x.slice(0, 2), name: x.slice(3), key: `state:US-${x.slice(0, 2)}` }));
+const more = { 'country:US': 'United States', 'country:CA': 'Canada', 'country:GB': 'United Kingdom', 'county:US-39085': 'Lake County, Ohio', 'county:US-39035': 'Cuyahoga County, Ohio', 'metro:cbsa-17410': 'Greater Cleveland' };
+export const isPlaceKey = (v) => typeof v === 'string' && /^(state|county|postal|country|metro|city):/.test(v);
+export const placeName = (v) => STATES.find((s) => s.key === v)?.name ?? more[v] ?? v.replace(/^[a-z]+:(US-)?/, '');

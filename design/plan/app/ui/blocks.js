@@ -14,7 +14,7 @@ const labelAt = (t, path) => { const p = path.split('.'); if (p.length === 1) re
 export function nextDate(table, row) { const l = (app.store.dates.get(`${table}|${row.Key}`) ?? []).filter((d) => !d.IsDone && !['Happened', 'Birthday', 'Anniversary'].includes(d.DateKind) && d.DateValue.length === 10 && d.DateValue >= addTo(today(), -400, 'days')); return l.sort((a, b) => (a.DateValue < b.DateValue ? -1 : 1))[0] ?? null; }
 export function DateBadge({ d }) { if (!d) return null; const late = d.DateValue < today(); const soon = !late && d.DateValue <= addTo(today(), d.LeadDays ?? 7, 'days'); return html`<span class=${`dbadge ${late ? 'late' : soon ? 'soon' : ''}`} title=${`${d.Label}: ${nice(d.DateValue)}`}><small>${d.Label}</small>${when(d.DateValue)}</span>`; }
 export const Title = ({ table, row }) => { const t = app.store.t(table); return html`<${Blur} on=${markOf(table, row.Key)?.BlurChoice === 'Always' || (app.ui.privacy && (t.meta.title ?? []).some((c) => isBlurred(t, c, row)))}>${app.store.title(table, row)}<//>`; };
-const facts = (t, cols, row) => cols.map((c) => ({ c, s: textAt(t, c, row) })).filter((x) => x.s !== '');
+const facts = (t, cols, row) => cols.map((c) => ({ c, s: textAt(t, c, row) })).filter((x) => x.s !== '' && x.s !== 'No' && !/^#[0-9a-f]{6}$/i.test(x.s));
 const Mark = ({ table, row }) => { const m = markOf(table, row.Key); return html`${m?.IsPinned ? html`<${Icon} name="pin" size=${14} cls="mk" />` : null}${m?.IsStarred ? html`<${Icon} name="star" size=${14} cls="mk fill" />` : null}`; };
 
 export function RowLine({ table, row, show, picked, onPick, extra, code }) {

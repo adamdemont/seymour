@@ -1,3 +1,5 @@
+import { nice } from './dates.js';
+import { isPlaceKey, placeName } from './places.js';
 // What a saved row adds to the shared registry: its name, its dates, its amounts and its search words.
 // The app's one write function calls this for every row, in the same transaction, on every device. Pure: no database.
 export function guessTitle(t) {
@@ -31,14 +33,18 @@ export function day(v, type) {
 }
 /** A row's name. lookup(table, id) returns the linked row. */
 export function titleOf(t, row, tables, lookup, parts = null, depth = 0) {
-  const out = (parts ?? t.meta.title ?? guessTitle(t)).map((n) => {
-    if (/^['"]/.test(n)) return n.slice(1, -1);
+  const got = (parts ?? t.meta.title ?? guessTitle(t)).map((n) => {
+    if (/^['"]/.test(n)) return { x: n.slice(1, -1), said: true };
     const c = t.columns.find((x) => x.name === n); const v = row[n];
     if (!c || v === null || v === undefined || v === '') return null;
-    if (!c.references) return c.type === 'DATETIME' ? day(v, c.type) : String(v);
-    const r = tables.get(c.references); const linked = depth < 3 && r ? lookup(c.references, v) : null;
-    return linked ? titleOf(r, linked, tables, lookup, null, depth + 1) : null;
-  }).filter(Boolean).filter((x, i, l) => !i || x.toLowerCase() !== l[i - 1].toLowerCase()).join(' ').trim();
+    if (!c.references) return c.type === 'DATETIME' || c.type === 'DATE' ? { x: nice(day(v, c.type), { short: true }), apart: true } : { x: isPlaceKey(v) ? placeName(v) : String(v) };
+    const r = tables.get(c.references); const linked = depth < 3 && r ? lookup(c.references, v) : null; const x = linked && titleOf(r, linked, tables, lookup, null, depth + 1);
+    return x ? { x, apart: true } : null;
+  }).filter((p) => p?.x);
+  // Another record's name or a date stands apart with a comma: "The Obsolete Readers, Feb 3, 2027". A part already said is left out.
+  let out = ''; let last = null;
+  for (const p of got) { if (out && ` ${out.replaceAll(',', '')} `.toLowerCase().includes(` ${p.x} `.toLowerCase())) continue; out += out ? (!p.said && !last.said && (p.apart || last.apart) ? ', ' : ' ') + p.x : p.x; last = p; }
+  out = out.trim();
   if (!out && !parts) for (const other of t.meta.titleElse ?? []) { const x = titleOf(t, row, tables, lookup, other, depth); if (x) return x; }
   return out || null;
 }

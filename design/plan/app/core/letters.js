@@ -30,7 +30,16 @@ function mineOf(store, table) {
 }
 const byOrder = (a, b) => (a.SortOrder ?? 0) - (b.SortOrder ?? 0);
 /** The blanks of a template with first answers from the record you picked. */
+const double = (body) => (body ?? '').replace(/(^|[^{])\{(\w+)\}(?!\})/g, '$1{{$2}}');
 export function blanks(store, tpl, table = null, row = null) {
+  const list = made(store, tpl, table, row); const have = new Set(list.map((b) => b.key));
+  for (const [, k] of double(tpl.Body).matchAll(/\{\{#?(\w+)\}\}/g)) {
+    if (have.has(k)) continue; have.add(k); const c = table && store.t(table).byName.has(k); const me = k === 'MyName' ? store.title('People', store.me()) : null; const v = me ?? (c && row ? readPath(store, table, row, k) : null);
+    list.push({ key: k, label: k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ ([A-Z])/g, (x) => x.toLowerCase()), value: v ?? '', from: v ? (me ? 'your details' : store.title(table, row)) : null, help: null, long: /Text|Description|Outcome/.test(k), needed: true, empty: null, options: null });
+  }
+  return list;
+}
+function made(store, tpl, table, row) {
   return store.where('TemplateFields', { TemplateID: tpl.ID }).sort(byOrder).map((f) => {
     let v = null; let from = null;
     if (f.FillFrom === 'Today') { v = nice(today()); from = 'today'; }
@@ -50,7 +59,7 @@ export function blanks(store, tpl, table = null, row = null) {
 export function fill(body, list) {
   const by = Object.fromEntries(list.map((b) => [b.key, b]));
   const blank = (k) => (by[k]?.empty === 'Leave it out' ? '' : by[k]?.empty === 'Leave a line to write on' ? '____________________' : `[${by[k]?.label ?? k}]`);
-  return (body ?? '').replace(/\{\{#(\w+)\}\}([\s\S]*?)\{\{\/\1\}\}/g, (_, k, x) => (by[k]?.value ? x : '')).replace(/\{\{(\w+)\}\}/g, (_, k) => by[k]?.value || blank(k)).replace(/\n{3,}/g, '\n\n').trim();
+  return double(body).replace(/\{\{#(\w+)\}\}([\s\S]*?)\{\{\/\1\}\}/g, (_, k, x) => (by[k]?.value ? x : '')).replace(/\{\{(\w+)\}\}/g, (_, k) => by[k]?.value || blank(k)).replace(/\n{3,}/g, '\n\n').trim();
 }
 /** What a packet needs and which of it you already have. */
 export function packetParts(store, tpl) {
