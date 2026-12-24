@@ -25,6 +25,7 @@ source official-page | A venue's, team's or show's official page | | none | Link
 
 # ------------------------------------------------------------ public events, shared by the whole app
 use Events | Concerts, games, plays, comedy, fairs, readings, public meetings and debates, plus gatherings you host. What blocks your own time is a Calendar event; your plan for one of these is in Your event plans.
+@done Status = Completed, Canceled
 @home I02
 @also C02 C03 C04 C05 C08 C09 C11 A03 A04 D04 E01 E02 E04 I03 K02
 @title Name
@@ -79,6 +80,7 @@ use EventParticipants | Who is on the bill, at the table or in the cast that nig
 +check SetEndAt IS NULL OR SetStartAt IS NULL OR SetEndAt >= SetStartAt
 
 use PersonEvents | Your side of an event, or a family member's: interested, going, will watch, went. Tickets, cost, seat and how it was.
+@done Status = Went, Watched, Skipped, Could not go
 @home I02
 @blur OrderNumber Seats
 @also C05 C08 C09 C11 A03 D02 E02 E04 I03 K02 K04
@@ -87,7 +89,7 @@ use PersonEvents | Your side of an event, or a family member's: interested, goin
 @date BuyByDate | Deadline | 2 | Buy tickets by
 @date RefundDueDate | FollowUp | 0 | Refund should be here
 @money TotalPaid | Spent | PurchaseDate
-@money RefundAmount | Earned | RefundDate
+@money RefundAmount | Refunded | RefundDate
 -CurrencyCode, PresaleDate, HasTwoDrinkMinimum
 ~PersonID -> People | Empty means you.
 ~Status TEXT! =Interested [Interested, Waitlisted, Going, Went, Will watch, Watched, Skipped, Could not go]
@@ -134,6 +136,8 @@ use TicketTypes | Prices and on-sale times for one event: fan presale, general s
 +EstimatedFees DECIMAL(8,2) | Per ticket, once you have seen the checkout page.
 
 use Tickets | Each ticket or pass you hold: whose it is, the seat, and whether it was used, given away, sold or refunded.
+@done Status = Used, Gave away, Sold, Refunded
+@done SoldDate
 @home I02
 @blur SeatText AttendeeName
 @also C05 C08 C09 C11 C04
@@ -144,7 +148,7 @@ use Tickets | Each ticket or pass you hold: whose it is, the seat, and whether i
 @money PricePaid | Spent | BoughtDate
 @money SoldForAmount | Earned | SoldDate
 @money PaidBackAmount | Earned | PaidBackDate
-@money RefundAmount | Earned | RefundDate
+@money RefundAmount | Refunded | RefundDate
 -EventRegistrationID, TicketTypeID, Code, SeatID
 ~Status TEXT! =Held [On order, Held, Used, Transferred, Gave away, For sale, Sold, Refunded, Lost, Expired]
 ~AttendeePersonID -> People | Who uses it. Empty means you.
@@ -301,6 +305,7 @@ check SoundRating IS NULL OR SoundRating BETWEEN 1 AND 5
 index EstablishmentID, SectionText
 
 table NightOutPlans | Everything around one night out: dinner, sitter, ride and what it will all cost.
+@done Status = Done, Canceled
 @home C09
 @also I02 C05 C08 C11 C04 G02 D02
 @title PersonEventID, CalendarEventID, Name
@@ -328,6 +333,7 @@ Notes TEXT
 check PersonEventID IS NOT NULL OR CalendarEventID IS NOT NULL OR Name IS NOT NULL
 
 table WatchParties | Watching or listening together, in one room or in several cities: when to press play, where, and what to put on.
+@done Status = Done, Canceled
 @home C08
 @also C10 C04 K02 I02
 @title Name, WatchedEventID, WorkID
@@ -372,6 +378,7 @@ oneof WorkID, SportsTeamID, LeagueID, EventID
 
 # ------------------------------------------------------------ podcasts
 use PodcastSeriesDetails | What makes a podcast different from other works: its schedule and who it suits. Following it is a Source and its feed; each episode is a work too, brought in by its post.
+@done Status = Ended
 @home C06
 @part Works
 @title WorkID
@@ -458,6 +465,7 @@ FetchedAt DATETIME! =now
 unique WorkID, LanguageCode
 
 table SupportOptions | Official ways to support a show, station, performer or theater: what it costs, what you get, and whether you do.
+@done StoppedDate
 @home C06
 @also C07 C09 C11 D05 D02
 @title Name
@@ -944,6 +952,8 @@ RemindMe BOOLEAN! =true
 check SportID IS NOT NULL OR SportsTeamID IS NOT NULL OR PersonID IS NOT NULL OR CountryKey IS NOT NULL OR WordsText IS NOT NULL
 
 table ActivitySignups | A season, class, camp or club that you or a child signed up for: fee, forms, uniform, coach and dates.
+@done Status = Signed up, Finished, Dropped, Not picked, Canceled by them
+@done PaidDate for FeeDueDate, FormsDueDate
 @home C08
 @also G02 F03 B02 I03 D02
 @title ActivityName, SportsTeamID, PersonID
@@ -958,7 +968,7 @@ table ActivitySignups | A season, class, camp or club that you or a child signed
 @date StartDate | Starts | 3 | Starts
 @date EndDate | Ends
 @money Fee | Spent | PaidDate
-@money RefundAmount | Earned | RefundDate
+@money RefundAmount | Refunded | RefundDate
 PersonID -> People | Empty means you.
 ActivityName TEXT!
 ActivityKind TEXT! =Team sport [Team sport, Individual sport, Lessons, Class, Camp, Club, Tryout, Race, Other]
@@ -1016,6 +1026,7 @@ extend PersonEstablishments
 -OpenMicNight
 
 table SportsInjuries | How a sports injury happened and the way back to play. The medical side is in Medical, once.
+@done ReturnedDate
 @home C08
 @blur Notes WhatHappened FirstAidText ReportedToText
 @also F05 G02 F03 D06
@@ -1129,6 +1140,7 @@ extend TVEpisodeDetails
 @date AirsAt | Starts | 0 | New episode
 
 table ServicePauses | A streaming service you are pausing, leaving or starting, why, and when to come back. One row each time, so taking turns shows what it saved.
+@done Status = Done, Gone for good
 @home C10
 @also C04 D02
 @title OrganizationID
@@ -1324,6 +1336,7 @@ use TheaterDetails | What to know about a play or musical: length, breaks, age g
 +IsPublicDomain BOOLEAN
 
 use TheaterProductions | One staging of a play or musical: a Broadway run, a tour, or your town's community production.
+@done Status = Closed, Canceled
 @home C11
 @title WorkID, ProductionName, EstablishmentID
 @subtitle ProductionType
@@ -1356,6 +1369,7 @@ use TheaterProductions | One staging of a play or musical: a Broadway run, a tou
 +Notes TEXT
 
 table ProductionStops | Each city on a tour, with dates and when tickets go on sale.
+@done Status = Played, Canceled
 @home C11
 @also I01 I02
 @part TheaterProductions
@@ -1474,6 +1488,7 @@ Notes TEXT
 check TheaterProductionID IS NOT NULL OR EstablishmentID IS NOT NULL OR OrganizationID IS NOT NULL OR EventID IS NOT NULL
 
 table TicketPackages | A season ticket or subscription, compared with buying only the shows you'd really attend.
+@done Status = Bought, Declined, Ended
 @home C11
 @also C08 C05 D02
 @title Name
@@ -1482,7 +1497,7 @@ table TicketPackages | A season ticket or subscription, compared with buying onl
 @date BuyByDate | Deadline | 7 | Buy by
 @date ExchangeByDate | Deadline | 3 | Exchange tickets by
 @money TotalPrice | Spent | PaidDate
-@money RefundAmount | Earned | RefundDate
+@money RefundAmount | Refunded | RefundDate
 Name TEXT! | e.g. 2026-27 five-show subscription.
 OrganizationID -> Organizations | The theater, team or orchestra.
 EstablishmentID -> Establishments
@@ -1541,6 +1556,8 @@ IsOverdone BOOLEAN! =false | Casting people see it too often.
 Notes TEXT
 
 table Auditions | Every audition: the call, what you brought, the callback and how it ended.
+@done Status = Turned it down, Not cast, Withdrawn
+@done Status = Submitted, Accepted for SubmitByDate
 @home C11
 @also A04 C09 C05
 @title RoleText, TheaterProductionID, ProjectText
@@ -1614,6 +1631,7 @@ check WorkID IS NOT NULL OR MonologueID IS NOT NULL OR TheaterProductionID IS NO
 index TheaterProductionID, SceneText, SortOrder
 
 table ProductionItems | Props, costumes, set pieces and gear a show needs, where each comes from and where it goes back.
+@done Status = Returned
 @home C11
 @also G03 K03 C02
 @part TheaterProductions

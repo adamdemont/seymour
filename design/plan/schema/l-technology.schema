@@ -107,6 +107,7 @@ SettingsText TEXT | Settings that worked.
 
 # ------------------------------------------------------------ L01 hardware: the devices
 use HardwareItems | Every device: phones, computers, printers, routers, sensors, watches. What's in your care is also a Belonging, where the price, room, warranty and return date live.
+@done Status = Stolen, Gone
 @home L01
 @also G03 G01 G02 A01 L03 L04 C01
 @title Name
@@ -262,6 +263,7 @@ KeepAtLeast INTEGER | Tells you to buy more below this.
 Notes TEXT
 check Quantity >= 0
 table PartsAndRefills | The exact part, filter, bulb, battery, ink or refill a home, device, appliance, car or pet item takes: its number, what's on hand, what not to buy, and when it was changed.
+@done Status = Installed
 @home L01
 @also D08 G01 G03 G06 C02
 @title PartName, PartNumber
@@ -362,6 +364,7 @@ Notes TEXT
 
 # ------------------------------------------------------------ L01 building a computer
 table HardwareBuilds | A computer you're planning or putting together: purpose, budget and parts.
+@done Status = Done, Dropped
 @home L01
 @also D08 C01
 @title Name
@@ -378,6 +381,7 @@ ForPersonID -> People
 HardwareItemID -> HardwareItems | The finished computer.
 AssemblyNotes TEXT
 table HardwareBuildParts | One part of a build: what you picked, the price, and whether it arrived.
+@done Status = Arrived, Installed, Returned
 @home L01
 @part HardwareBuilds
 @title PartRole, PartName, HardwareModelID
@@ -565,6 +569,7 @@ unique SoftwareProductID, AlternativeProductID
 check SoftwareProductID <> AlternativeProductID
 
 use SoftwareInstallations | One app or system on one device: version, who uses it, and whether to put it back after a reset.
+@done Status = Installed, Removed
 @home L02
 @also L01
 @part HardwareItems
@@ -656,7 +661,7 @@ extend ServiceSubscriptions
 extend Outages
 @also L02 L04
 ~OutageKind TEXT! =Power [Power, Water, Gas, Internet, Phone, Heat or air, Mobile, Online service, My website]
-@date CreditExpectedDate | FollowUp | 0 | Outage credit due
+@date CreditExpectedDate | Expected | 0 | Outage credit due
 +Problem TEXT! =Down [Down, Slow, Drops in and out, Sign-in fails, No signal, Certificate error, Other]
 +ServiceName TEXT | When the service has no page yet.
 +ServiceSubscriptionID -> ServiceSubscriptions | The plan that failed.
@@ -669,7 +674,7 @@ extend Outages
 +WorkaroundText TEXT | e.g. used the phone's hotspot.
 +CreditAsked DECIMAL(8,2)
 +CreditExpectedDate DATE
-@money CreditAsked | Owed | StartedAt
+@money CreditAsked | OwedToYou | StartedAt
 
 use DataExports | Getting your data out of a big service: when you last did, where the file is, and when to do it again.
 @home L02
@@ -689,6 +694,7 @@ use DataExports | Getting your data out of a big service: when you last did, whe
 +OpenedDate DATE | When you last opened it to be sure.
 
 use SupportTickets | A problem, bug report or feature request: what you asked, what they said, how it ended. Your household's tech help too.
+@done Status = Resolved, Closed
 @home L02
 @also L01 L03 G02
 @title Name
@@ -742,6 +748,7 @@ Status TEXT! =In place [In place, Undone, Reset by an update]
 RepeatOnNewDevice BOOLEAN! =true
 GuideKey TEXT | The built-in page that suggested it.
 table UpgradePlans | One system or big app update on one device: can it take it, is it backed up, and how to go back.
+@done FinishedAt for PlannedDate
 @home L02
 @also L01
 @title HardwareItemID, ToVersionID
@@ -827,6 +834,7 @@ use ScreenTime | Weekly screen time, typed in or read from the phone's report, w
 
 # ------------------------------------------------------------ L02 websites, code, hosted apps
 use Domains | Your web addresses: renewal, who runs each part, and locks against theft.
+@done Status = Ended
 @home L02
 @also L03
 @title Name
@@ -867,6 +875,7 @@ WasExpected TEXT! =Not reviewed [Yes, No, Not reviewed]
 Notes TEXT
 unique DomainID, RecordType, HostName, RecordValue
 use Websites | Sites you run: where each is hosted, its code, its certificate and who to call.
+@done Status = Retired
 @home L02
 @title Name
 @subtitle Status, LaunchedDate
@@ -896,6 +905,7 @@ use Repositories | Code projects you own, help with or follow.
 +IsArchived BOOLEAN! =false | No longer maintained.
 +HardwareItemID -> HardwareItems | Where your local copy is.
 table SelfHostedApps | An app you run yourself: its machine, address, version, backup and how to update it.
+@done Status = Stopped, Retired
 @home L02
 @blur LocalURL PublicURL
 @also L03 L01
@@ -1116,6 +1126,7 @@ check Bars IS NULL OR Bars BETWEEN 0 AND 5
 index NetworkID, TestedAt
 
 table PhoneLines | Each phone line: who uses it, on which phone, what it costs, and the locks that keep it yours.
+@done Status = Canceled
 @home L03
 @blur LineName
 @also L04 D02 G02 K07
@@ -1264,6 +1275,7 @@ SetDate DATE
 ReviewDate DATE
 
 table TripConnections | How you'll be online on a trip: roaming, a travel SIM, a pocket hotspot. Cost, dates and which phone.
+@done Status = Bought, Installed, Finished, Refunded
 @home L03
 @also I01
 @title ConnectionType, PlanName
@@ -1290,6 +1302,8 @@ Notes TEXT | Offline maps saved, home line's data switched off, codes sent by te
 
 # ------------------------------------------------------------ L04 accounts and how they connect
 use OnlineAccounts | Every login you have: which email it uses, how you sign in, whether you could get back in, and how much depends on it. Never passwords.
+@done Status = Closed
+@done ClosedDate
 @home L04
 @also L02 D01 E04 H03 A03 K07
 @title Name
@@ -1367,6 +1381,7 @@ SignedOutDate DATE
 unique OnlineAccountID, HardwareItemID, Role
 
 table RecoveryItems | Security keys, printed backup codes and recovery sheets: where each is and who knows. Never what's on them.
+@done Status = Used up, Replaced
 @home L04
 @blur WhereText Name
 @also H03 G03
@@ -1391,6 +1406,7 @@ Status TEXT! =In place [In place, Moved, Used up, Lost, Replaced]
 check CodesLeft IS NULL OR CodesLeft >= 0
 
 table AccessGrants | Who or what else can get in: family plans, shared logins, connected apps, shared locations, ex-partners and old roommates.
+@done RemovedDate
 @home L04
 @blur HolderText SeesText Notes
 @also L02 G02 H03
@@ -1460,6 +1476,7 @@ Summary TEXT
 SourceName TEXT
 SourceURL TEXT
 table BreachMatches | A breach that touches one of your accounts, emails or a family member, and what you changed.
+@done Status = Done, Not affected
 @home L04
 @also D03 G02
 @title DataBreachID, OnlineAccountID
@@ -1487,6 +1504,7 @@ TaskID -> Tasks
 unique? DataBreachID, OnlineAccountID
 
 table SecurityIncidents | Something went wrong: a clicked link, a shared code, a hacked account, a lost phone. What happened, what they got, who was told, and how it ended.
+@done Status = Resolved
 @home L04
 @blur WhatHappened WhatTheyGot PoliceReportNumber ReportNumberLastFour LastSeenText Lesson
 @also D01 D03 L01 H02 D06
@@ -1521,6 +1539,7 @@ ResolvedDate DATE
 Lesson TEXT | What would have stopped it.
 
 table IdentityLocks | Each lock on your identity: credit bureaus, bank screening files, tax identity, job checks, government logins, home title alerts, phone transfer. Set, lifted for now, or still to do. Never a sign-in or code.
+@done Status = Not offered, Not for me
 @home L04
 @blur Notes
 @also D03 D09 E04 G01
@@ -1576,9 +1595,10 @@ extend ScamChecks
 +LinkURL TEXT | The address, saved as plain text so it can't be tapped.
 +LooksLikeText TEXT | The real name it imitates, when that company has no page here.
 +OfficialListResult TEXT [On the official list, Not on it, No list for this]
-+FromPhoneText TEXT
 
 use OptOuts | Ways to stop data brokers, junk mail, credit offers and sales calls: what's done, what to check again.
+@done Status = Done
+@done DoneDate for RecheckDate
 @home L04
 @blur ListingURL Notes
 @also E05 K07
@@ -1620,6 +1640,7 @@ use AdvisoryAffectedVersions
 @part SecurityAdvisories
 @title SoftwareVersionID
 table AdvisoryMatches | A flaw that may be on one of your devices, apps or websites, and whether you've updated.
+@done Status = Fixed, Not affected
 @home L04
 @also L01 L02
 @title SecurityAdvisoryID, 'on', HardwareItemID, SelfHostedAppID, WebsiteID

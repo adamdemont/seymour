@@ -49,6 +49,7 @@ use WorkRelations | How two works are connected: sequel, adaptation, cover, samp
 +Note TEXT
 +SourceURL TEXT
 use WorkReleases | Every dated release: theaters, streaming, disc, a new edition, a console version, a tour cast album.
+@done IsCanceled
 @home C04
 @also C01 C03 C05 C10 K02
 @part Works
@@ -75,6 +76,8 @@ use Franchises | A world that spans many works: films, shows, books and games to
 @also C01 C03 C10
 @title Name
 ~WikipediaSlug TEXT | The end of its Wikipedia address, e.g. Solar_eclipse.
++IsFollowing BOOLEAN! =false | Tells you when a new part of this world is announced or out.
++WhyFollowing TEXT
 use WorkFranchises | A work's place in a franchise, by release and by story.
 @home C04
 @part Franchises
@@ -149,6 +152,7 @@ unique WorkID, LocationType, PlaceName
 
 # ------------------------------------------------------------ you and a work
 use PersonWorks | Your shelf entry for any work: want to, in progress, finished or dropped, your rating, why you added it and where you are.
+@done Status = Completed, Dropped
 @home C04
 @also C01 C03 C05 C06 C07 C09 C10 C11
 @title WorkID
@@ -416,6 +420,7 @@ use FollowedCreators | Authors, artists, bands, directors, comedians, studios an
 
 # ------------------------------------------------------------ copies, editions, lending
 table WorkCopies | A copy you have: a book on a shelf, a disc, a cartridge, a record, or a download in a store account. A physical copy is also a Belonging, which holds its place, price and value.
+@done Status = Returned, Sold, Given away, Access ended
 @home C04
 @also C01 C03 C05 G03
 @title WorkID, Format, EditionText
@@ -518,6 +523,7 @@ use LibraryCards
 @money FinesOwed | Owed | FinesAsOfDate
 ~CardLastFour TEXT | Last four only. Never the full number.
 use LibraryLoans | Something borrowed from a library or on hold: a book, film, game, tool or museum pass, with its place in line.
+@done Status = Returned, Canceled
 @home C03
 @also C04 C01 C05 C02
 @title Title
@@ -563,7 +569,7 @@ use PlaylistItems
 @home C05
 @also C06
 @part Playlists
-@title TitleText, WorkID
+@title TitleText | WorkID | PostID
 ~SortOrder INTEGER! =0
 -MediaFileID
 +TitleText TEXT | As the service wrote it, kept even if it is never matched.
@@ -578,6 +584,7 @@ use PlaylistItems
 
 # ------------------------------------------------------------ meeting to do it together
 table GroupMeetings | One meeting of a group: a book club, study group, game night, band or the family. Who hosts, what to do by then, and what was decided.
+@done Status = Skipped, Canceled
 @home K07
 @also C01 K02
 @title PeopleGroupID, MeetingAt
@@ -830,6 +837,7 @@ BackupAttachmentID -> Attachments
 IsCurrent BOOLEAN! =true
 
 table Tournaments | A bracket or league for family, friends or the office, for any game or sport.
+@done Status = Finished, Canceled
 @home C01
 @also C08 K02
 @title Name
@@ -873,6 +881,7 @@ PersonID -> People!
 IsCaptain BOOLEAN! =false
 unique TournamentEntrantID, PersonID
 table TournamentMatches | One match: who plays whom, when, the score, and where the winner goes next.
+@done Status = Played, Canceled
 @home C01
 @also K02
 @part Tournaments
@@ -968,6 +977,7 @@ use CraftProjects | The making side of a project: craft, pattern, size, who it i
 +GalleryCaption TEXT
 +GalleryOrder INTEGER
 use SupplyStash | Craft supplies you have: yarn, fabric, wood, filament, paint. How much is left, color and lot, and where it is.
+@done Status = Used up, Gave away, Sold
 @home C02
 @also G03 G01 D08
 @title Name, Color
@@ -1004,6 +1014,7 @@ use SupplyStash | Craft supplies you have: yarn, fabric, wood, filament, paint. 
 +Notes TEXT
 +index SupplyType, Status
 table ProjectSupplies | What a project needs and what it used: from your stash, or still to buy.
+@done Status = Bought, Used
 @home C02
 @also G01 D08
 @part Projects
@@ -1168,6 +1179,7 @@ IsBuiltIn BOOLEAN! =false
 unique InstrumentType, Name
 
 table PracticePieces | A song, scene or drawing you are learning: how far along, the speed you've reached and what trips you.
+@done Status = Dropped
 @home C05
 @also C02 B02
 @title Name, WorkID
@@ -1244,6 +1256,7 @@ SharePercent INTEGER
 SortOrder INTEGER
 
 table PhotoShoots | A planned photo outing: where, what light, what to bring, and the pictures after.
+@done Status = Done
 @home C02
 @also I05 I01
 @title Name
@@ -1347,6 +1360,7 @@ use CollectibleItems | One collected item, or one you want: grade, set, and what
 +index Status, CollectionID
 +TradedAwayItemID -> CollectibleItems | What you gave for it, when it was a trade.
 use Listings | Something you have up for sale: a collectible, a belonging or a piece you made.
+@done Status = Ended, Sold, Canceled
 -MarketplaceID
 @home C02
 @also G03
@@ -1399,6 +1413,8 @@ use ItemSales | Something you sold: price, fees, shipping and what you cleared.
 +MarketplaceOrganizationID -> Organizations
 
 table Commissions | Something you were asked to make for pay: the request, deposit, due date and balance.
+@done Status = Paid, Declined, Canceled
+@done Status = Accepted, Delivered for DueDate
 @home C02
 @also D09 D02
 @title Name
@@ -1477,6 +1493,7 @@ ChangedText TEXT
 FeedbackFromPersonID -> People
 FeedbackText TEXT
 use CreativeSubmissions | Where you sent a piece or applied to perform, what it cost, the answer and which rights you gave.
+@done Status = Declined, Withdrawn
 @home C02
 @also C09 C11 C05
 @title WorkID, OrganizationID
@@ -1554,6 +1571,7 @@ AddedDate DATE =today
 StoppedDate DATE
 Notes TEXT
 table Challenges | A light, time-boxed challenge, alone or with friends: 24 books, 30 days without soda, no-spend days, miles in May, the library's summer sheet.
+@done Status = Finished, Stopped
 @home K03
 @also C04 C01 C05 K03 G02
 @title Name
@@ -1628,6 +1646,7 @@ use MovieDetails
 +PublicDomainUS BOOLEAN
 +ParentGuideURL TEXT
 use TVSeriesDetails
+@done Status = Renewed, Ended, Canceled
 @home C10
 @part Works
 @title WorkID

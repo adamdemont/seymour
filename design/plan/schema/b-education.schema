@@ -5,6 +5,7 @@
 
 # ============================================================ B01 the school
 use PersonEducation | One person's time at one school: past, now or possible, for you or your child. A résumé reads the finished ones.
+@done EndDate
 @home B01
 @also A02 G02
 @title OrganizationID, DegreeTitle, PersonID
@@ -37,7 +38,7 @@ use PersonEducation | One person's time at one school: past, now or possible, fo
 +NextRegistrationDate DATE | When you can sign up for the next term.
 @date NextRegistrationDate | Starts | 7 | Class registration opens
 +OnlineAccountID -> OnlineAccounts | Your school portal in Security. Never the password.
-
+~OrganizationID -> Organizations | Empty for homeschool or self-taught; describe it instead.
 table SchoolDetails | Facts about a school that hold for everyone who goes there: hours, calendar, records office, closing, basic numbers.
 @home B01
 @also G04 G02
@@ -78,6 +79,7 @@ Notes TEXT
 @money TranscriptFee | Price
 
 table SchoolAccreditations | Who approves a school or program, whether that approver is recognized, and when you checked. Look before you pay.
+@done Status = Ended
 @home B01
 @also D08
 @title OrganizationID, ProgramName, AccreditorName
@@ -220,6 +222,9 @@ IsOutOfDate BOOLEAN! =false
 check OrganizationID IS NOT NULL OR PersonOrganizationID IS NOT NULL
 
 table SchoolForms | A paper the school wants: physical, shots record, emergency card, permission slip. Seymour fills what it knows.
+@done Status = Not needed
+@done Status = Signed, Sent, Accepted, Sent back for DueDate
+@done SentDate for DueDate
 @home B01
 @also G02 K06 F05
 @title Name
@@ -249,6 +254,8 @@ FormURL TEXT
 Notes TEXT
 
 table SchoolFees | What school costs, bill by bill: tuition, supplies, trips, sports, lunch money. The yearly total adds these up.
+@done Status = Paid, Waived, Refunded, Not going
+@done PaidDate for DueDate
 @home B01
 @also D02 D09 G02
 @title Name
@@ -257,7 +264,7 @@ table SchoolFees | What school costs, bill by bill: tuition, supplies, trips, sp
 @date PaidDate | Happened
 @money Amount | Planned | DueDate
 @money AmountPaid | Spent | PaidDate
-@money RefundAmount | Saved | RefundDate
+@money RefundAmount | Refunded | RefundDate
 PersonEducationID -> PersonEducation!
 SchoolYearID -> SchoolYears
 TermID -> Terms
@@ -281,6 +288,7 @@ TaxYear INTEGER
 Notes TEXT
 
 table SchoolRecords | Transcripts, diplomas, report cards and proof of enrollment: your copy, or a request for an official one.
+@done Status = Refused
 @home B01
 @also K06 A02 G04
 @title RecordType, PersonEducationID
@@ -311,13 +319,15 @@ Notes TEXT
 
 # ------------------------------------------------------------ getting in
 use SchoolApplications | One application to one school: deadline, fee, what's in and what they said. Covers college, trade, private, magnet and preschool.
+@done Status = Not going, Withdrew, Not applying
+@done Status = Submitted for DeadlineDate
 @home B01
 @blur ApplicationIDLastFour DecisionNotes FeeWaiverReason
 @also K03
 @title OrganizationID, Program, Term
 @subtitle Status
 @date DeadlineDate | Deadline | 30 | Application due
-@date DecisionExpectedDate | FollowUp | 0 | Decision expected
+@date DecisionExpectedDate | Expected | 0 | Decision expected
 @date DecisionDate | Happened | 0 | Decision came
 @date ReplyByDate | Deadline | 14 | Tell the school yes or no
 @date DepositDueDate | Due | 10 | Deposit due
@@ -350,6 +360,9 @@ use SchoolApplications | One application to one school: deadline, fee, what's in
 +TransactionID -> Transactions | The fee you paid.
 
 table ApplicationRequirements | One thing an application asks for, with its own date and status. Works for schools, scholarships and aid forms.
+@done Status = Waived, Not needed
+@done Status = Sent, Received for DueDate
+@done SentDate for DueDate
 @home B01
 @also K03
 @title RequirementType, Name
@@ -427,6 +440,7 @@ Status TEXT! =Open [Open, Fixed, Skipped]
 CommentDate DATE =today
 
 table RecommendationRequests | Who you asked for a recommendation, when it's due, what you handed them, and the thank-you. One letter can serve many applications.
+@done Status = Sent for DueDate
 @home B01
 @also A03 K03 K07
 @title RecommenderPersonID, ForWhat
@@ -480,12 +494,14 @@ check AccessRating IS NULL OR AccessRating BETWEEN 1 AND 5
 
 # ------------------------------------------------------------ paying for it
 use PersonScholarships | A scholarship or grant you found, applied for or won, with its rules and whether it asks for money.
+@done Status = Found, Won, Not awarded, Turned down, Ended, Skipped
+@done Status = Submitted for DeadlineDate
 @home B01
 @also D04 D09
 @title Name
 @subtitle Status
 @date DeadlineDate | Deadline | 21 | Scholarship due
-@date DecisionExpectedDate | FollowUp | 0 | Scholarship decision
+@date DecisionExpectedDate | Expected | 0 | Scholarship decision
 @date DecisionDate | Happened | 0 | Scholarship decided
 @date RenewByDate | Renews | 30 | Renew scholarship
 @date SubmittedDate | Happened
@@ -515,6 +531,7 @@ use PersonScholarships | A scholarship or grant you found, applied for or won, w
 +ThankYouDocumentID -> SentDocuments
 
 table AidForms | One year's FAFSA, CSS Profile or state form: opens, due, signed, sent and what came back.
+@done Status = Done, Not filing
 @home B01
 @blur IncomeBand StudentAidIndex
 @also D09 E06
@@ -564,6 +581,7 @@ SignedDate DATE
 Notes TEXT
 
 table AidFormSchools | Each school that gets the form, with its own priority date and whether it arrived.
+@done ReceivedDate
 @home B01
 @title OrganizationID, AidFormID
 @part AidForms
@@ -577,9 +595,10 @@ ReceivedDate DATE | The school says it has it.
 OfferExpectedDate DATE
 MissingText TEXT | What they still want from you.
 unique AidFormID, OrganizationID
-@date OfferExpectedDate | FollowUp | 0 | Aid offer expected
+@date OfferExpectedDate | Expected | 0 | Aid offer expected
 
 table AidOffers | One school's award letter for one year in plain numbers: what it costs, what's free, what's work, what's a loan.
+@done Status = Declined
 @home B01
 @also D03 D02
 @title OrganizationID, AidYear
@@ -726,6 +745,7 @@ check CourseID <> MatchingCourseID
 
 # ------------------------------------------------------------ support plans
 table SupportPlans | An IEP, 504 plan, early help plan or college accommodation plan, with the dates the school has to meet.
+@done Status = Ended, Not eligible
 @home B01
 @also E05 G02 F05
 @title PlanType, PersonEducationID
@@ -904,6 +924,9 @@ CheckedDate DATE
 unique CourseID, CertificationID, HowItCounts, StateKey
 
 use PersonCourses | Each class or course someone takes, once: school classes, online courses, self-study, tutoring. Grades, notes, study time and credits hang on it.
+@done Status = Completed, Dropped
+@done PaidDate for DueDate
+@done CompletedDate
 @home B02
 @also B01 A01 A02 G02
 @title CourseID, TermID
@@ -914,7 +937,7 @@ use PersonCourses | Each class or course someone takes, once: school classes, on
 @date RefundByDate | CancelBy | 3 | Last day for a refund
 @date AccessEndsDate | Expires | 14 | Course access ends
 @money Cost | Spent | PaidDate
-@money RefundAmount | Saved | RefundDate
+@money RefundAmount | Refunded | RefundDate
 @blur FinalGrade, PostedGrade
 ~CEUs DECIMAL(5,1) | Continuing education units.
 ~Status TEXT! =Planned [Planned, Waitlisted, In progress, Paused, Incomplete, Completed, Dropped] | Incomplete is a grade the school is holding open. Colors: gray, blue, green, red.
@@ -958,6 +981,7 @@ use PersonCourses | Each class or course someone takes, once: school classes, on
 +Notes TEXT
 
 use Classes | One section of a course in one term: its times, room and online link.
+@done Status = Completed, Canceled
 @home B02
 @also B01 G02
 @title Name, SectionCode
@@ -1077,6 +1101,7 @@ use Assignments | Homework, tests, papers and projects with due dates, points an
 +oneof ClassID, PersonCourseID
 
 use Submissions | What one person did with one assignment: turned in or not, the score and the teacher's words.
+@done Status = Returned
 @home B02
 @also B01
 @title AssignmentID, Status
@@ -1150,6 +1175,7 @@ use Attendance | Days missed, late or left early, for a whole day or one class, 
 +unique? PersonEducationID, ClassID, SessionDate
 
 use CourseBooks | Books and materials a course asks for, and whether you have them. Look for a free copy before buying.
+@done SoldDate
 @home B02
 @also B01 C03 D08
 @title WorkID, Name
@@ -1178,6 +1204,7 @@ use CourseBooks | Books and materials a course asks for, and whether you have th
 
 # ============================================================ B02 what you want to learn, paths, exams
 use PersonSubjects | What someone wants to learn and why: a subject, a language or a skill, with where they are and where they want to be.
+@done Status = Dropped
 @home B02
 @also A02 C02 K01
 @title SubjectID, LanguageID, SkillID, TopicText
@@ -1203,6 +1230,8 @@ use Languages | Every language, by its English and own name.
 @title Name
 
 table LearningPaths | An ordered route to a goal made of free things first: first coding job, GED, citizenship test, one certification.
+@done Status = Done, Dropped
+@done CompletedDate
 @home B02
 @also A04 B03
 @title Name
@@ -1299,6 +1328,8 @@ unique? ExamObjectiveID, PersonID
 unique ExamObjectiveID where PersonID IS NULL
 
 use PersonExams | One try at one exam: sign-up, fee, voucher, what to bring, score and when the score runs out.
+@done Status = Canceled
+@done Status = Registered for RegisterByDate
 @home B02
 @also B01 A02
 @title ExamID, ScheduledAt
@@ -1311,7 +1342,7 @@ use PersonExams | One try at one exam: sign-up, fee, voucher, what to bring, sco
 @date ListExpiresDate | Expires | 30 | Job list ends
 @date ScoresDueDate | FollowUp | 0 | Scores come out
 @money Fee | Spent | FeePaidDate
-@money RefundAmount | Saved | RefundDate
+@money RefundAmount | Refunded | RefundDate
 @date RetakeFromDate | Starts | 7 | You can take it again
 @blur Score VoucherLastFour
 ~PersonID -> People | Who takes it. Empty means you.
@@ -1423,6 +1454,7 @@ use StudySessions | Time spent studying: a timer run, a class, math facts with a
 +check FocusRating IS NULL OR FocusRating BETWEEN 1 AND 5
 
 table StudyPlans | A plan to be ready by a date: how much there is, which days you're free, and what to do when you miss one.
+@done Status = Done, Dropped
 @home B02
 @also K02 K03
 @title Name
@@ -1448,6 +1480,7 @@ Notes TEXT
 check TargetDate >= StartDate
 
 table StudyPlanSteps | One day's piece of a study plan. A missed one moves by the plan's rule and keeps its first date.
+@done Status = Done, Skipped
 @home B02
 @title PlannedDate, StepText, LessonID
 @subtitle Status, StudyPlanID
@@ -1701,6 +1734,7 @@ use GlossaryTerms | Words you didn't know, with the meaning that fits where you 
 +SourceLicense TEXT | e.g. CC BY-SA 4.0, public domain.
 
 use Articles | How-to pages you write or save: reset the breaker, put up the tent, file a claim. Found by what you need done or the thing they belong to.
+@done Status = Archived
 @home B03
 @also G01 L01 L02
 @title Title

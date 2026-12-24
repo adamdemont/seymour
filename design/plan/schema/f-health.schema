@@ -116,6 +116,7 @@ use MedicalFacilities | The health side of a place: walk-ins, emergency care, sl
 
 # ============================================================ F05 visits
 use Appointments | The health part of one calendar event: reason, prep, what they said. Time, place, travel, confirmation number and cancel-by are on the event.
+@done Status = Completed, Canceled, No-show
 @home F05
 @blur AppointmentType Reason Notes WhatTheySaid WhatChanged PrepText
 @also F01 F06 F07 G02 G05 K02
@@ -159,6 +160,7 @@ use Appointments | The health part of one calendar event: reason, prep, what the
 +SentDocumentID -> SentDocuments | The medicine list or report you brought.
 
 table VisitInstructions | One thing you were told to do after a visit or before a procedure, in their words, and the task, medicine change or booking it became.
+@done Status = Done, Not needed
 @home F05
 @blur InstructionText
 @also F01 K03
@@ -202,6 +204,7 @@ LastSharedDate DATE
 WorkedWell TEXT [Yes, Partly, No, Not tried]
 
 table Surgeries | A surgery, procedure or hospital stay, past or planned: who, where, instructions, time off and recovery.
+@done Status = Done, Canceled
 @home F05
 @blur AnesthesiaNotes WarningSignsText AlternativesText Name OutcomeText Notes RestrictionsText
 @also F01 G02 A01 G05
@@ -245,6 +248,7 @@ atmostone PersonID, PetID
 
 # ============================================================ F05 conditions, allergies, symptoms
 use MedicalConditions | A diagnosis, injury or disability for one person or pet. Allergies have their own table.
+@done Status = Resolved, Ruled out
 @home F05
 @blur Name PlainName CodeText Severity Notes DiagnosedDate
 @also F01 F02 F06 G02 G05
@@ -308,6 +312,7 @@ SourceURL TEXT
 #   CheckedSource TEXT
 
 table Allergies | One allergy, intolerance or bad drug reaction for a person or pet. Recipes, pantry scans, medicines, menus, care products and sitter pages all check against it.
+@done Status = Ruled out
 @home F05
 @blur Name UsualReaction Notes
 @also F01 F02 F04 G02 G05 I01 I02
@@ -527,6 +532,7 @@ use MedicationNutrients | Vitamins and minerals in one dose, so supplements coun
 @title NutrientID
 
 use PersonMedications | The medicine list: one medicine one person (or pet) takes, why, how, and who ordered it. Times, refills and dose changes hang on it.
+@done Status = Stopped, Finished
 @home F05
 @blur MedicationID Dosage ReasonText StopNotes Instructions AppearanceText Notes PrescriptionLastFour
 @also F01 F02 F06 F07 G02 G05 I01
@@ -623,6 +629,7 @@ use MedicationDoses | Each dose taken, late, skipped or missed. Gaps are worked 
 +check HelpedRating IS NULL OR HelpedRating BETWEEN 1 AND 5
 
 table MedicationFills | One fill or bottle: quantity, refills left, lot, expiration and what it cost.
+@done IsFinished
 @home F05
 @blur PricePaid Notes
 @also D08 G05
@@ -715,6 +722,7 @@ SourceURL TEXT!
 SourceDate DATE
 
 table PreventiveCare | What a person or pet should have done and when it is next due: cleanings, eye exams, screenings, shots, skin checks. Rows start from guidelines or a clinician's word.
+@done Status = Not for me, Declined
 @home F05
 @blur Name LastResultText DecisionText
 @also F01 F04 F07 G02 G05
@@ -904,6 +912,8 @@ SourceURL TEXT
 unique CodeSystem, Code
 
 use MedicalBills | One bill checked against the visit, the estimate and the insurer's statement, and what you are doing about it. Payments are costs on the bill.
+@done Status = Paid, Written off
+@done PaidDate for DueDate
 @home F05
 @blur ProviderName AccountLastFour Notes
 @also F01 D02 D03 D06 G05
@@ -1023,6 +1033,7 @@ LoudnessDb INTEGER! | The quietest sound heard.
 unique HearingTestID, Ear, FrequencyHz
 
 table HealthDevices | Equipment for health, worn, used or implanted: hearing aids, sleep machine, dentures, night guard, crutches, pacemaker, pump.
+@done Status = Returned, Replaced, Removed
 @home F05
 @blur Name SerialNumber DeviceIdentifier
 @also F01 F07 F03 G02 G03 E05
@@ -1123,6 +1134,7 @@ Notes TEXT
 atmostone PersonID, PetID
 
 use AccessNeeds | What makes a place or task work for a person, written once to share.
+@done Status = Refused, No longer needed
 @home F05
 @blur Accommodation Notes ShareText
 @also A01 B01 E05 F03 G02 I01
@@ -1167,6 +1179,7 @@ use CycleLog | One day of a cycle: flow, temperature and tests. Symptoms that da
 +HotFlashes INTEGER | How many that day.
 +IsPillFreeDay BOOLEAN! =false
 table BirthControl | A birth control method, when it started, and when to replace or repeat it. Stays on this device, and in your own encrypted backup, unless you turn on sync-cycle in Settings.
+@done EndDate
 @home F05
 @device
 @title Method
@@ -1185,6 +1198,7 @@ StopReason TEXT
 Notes TEXT
 
 use Pregnancies | A pregnancy: dates, care team, birth place and preferences. Stays on this device, and in your own encrypted backup, unless you turn on sync-pregnancy in Settings.
+@done Status = Ended
 @home F05
 @device
 @also G02
@@ -1240,6 +1254,7 @@ Notes TEXT
 
 # ============================================================ F05 body map and imports
 table BodySpots | A mole, mark, wound or patch of skin you keep an eye on, pinned to the body map.
+@done Status = Removed
 @home F04
 @blur Name Notes
 @also F05
@@ -1336,6 +1351,8 @@ Notes TEXT
 unique? PersonID, ToothCode
 unique ToothCode where PersonID IS NULL
 use DentalTreatments | Dental work advised or done: which teeth, how soon, the fee, and what insurance should pay.
+@done Status = Done, Declined, No longer needed
+@done DoneDate for PlannedDate
 @home F01
 @blur Procedure WhyText Notes DeclineReason
 @also F05 D06
@@ -1377,6 +1394,7 @@ ToothID -> Teeth!
 SurfacesText TEXT | Letters from the plan: M, O, D, B, L, I.
 unique DentalTreatmentID, ToothID
 table TreatmentPlans | A written plan from a dentist or doctor, with its price, second opinion and what you decided.
+@done Status = Done, Declined
 @home F01
 @blur Name WhatTheySaid PlainSummary Notes
 @also F05 D02
@@ -1403,6 +1421,7 @@ PaymentPlanText TEXT
 SentDocumentID -> SentDocuments | The packet you handed over.
 Notes TEXT
 table OrthodonticPlans | Braces, aligners or a retainer from start to finish.
+@done Status = Done, Stopped
 @home F01
 @also G02 D02
 @title ApplianceType, PersonID
@@ -1431,6 +1450,7 @@ PaymentCount INTEGER
 RetainerText TEXT
 Notes TEXT
 table AlignerTrays | One tray: when it went in, when the next is due, and how it fit.
+@done EndDate
 @home F01
 @part OrthodonticPlans
 @title TrayNumber
@@ -1710,6 +1730,7 @@ use MealPlans | A plan for a week, a party, or a freezer-cooking day.
 +TripID -> Trips
 +Notes TEXT
 use PlannedMeals | One meal on the plan. Who is eating is under people.
+@done IsCooked
 @home F02
 @also G02 K02
 @title MealDate, MealType, Name, RecipeID, FoodID
@@ -1745,6 +1766,7 @@ TemperatureF INTEGER
 AssignedPersonID -> People
 DoneAt DATETIME
 use FermentationBatches | A starter or a batch: sourdough, kombucha, yogurt, pickles. When it was fed and how it is doing.
+@done Status = Done
 @home F02
 @also C02
 @title Name
@@ -1752,6 +1774,7 @@ use FermentationBatches | A starter or a batch: sourdough, kombucha, yogurt, pic
 @date StartedAt | Happened
 +PantryItemID -> PantryItems | Where the finished jars are.
 use PantryItems | What is on hand, where, and by when to use it. Leftovers and freezer meals too.
+@done Status = Used up, Thrown out, Given away
 @home F02
 @also G01 D08
 @title Name, Location
@@ -1844,6 +1867,7 @@ SafetyReadAt DATETIME | You read who shouldn't fast without a clinician.
 FeltText TEXT [Fine, Hungry, Dizzy, Shaky, Stopped early]
 Notes TEXT
 table EliminationDiets | A remove, wait and bring back plan to find what bothers someone.
+@done Status = Done, Stopped
 @home F02
 @blur Reason ConclusionText
 @also F05
@@ -1860,6 +1884,7 @@ Status TEXT! =Planning [Planning, Removing, Waiting, Bringing back, Done, Stoppe
 NextStepDate DATE
 ConclusionText TEXT
 table EliminationSteps | One food in the plan: out, waiting, back in, and the verdict.
+@done EndDate
 @home F02
 @part EliminationDiets
 @title FoodName, Phase
@@ -1935,6 +1960,7 @@ OtherExerciseID -> FitnessExercises!
 VersionType TEXT! [Easier, Harder, Seated, One arm, Low impact, No equipment, Same muscles]
 unique FitnessExerciseID, OtherExerciseID, VersionType
 use FitnessPrograms | A routine, training plan or physical therapy sheet you follow.
+@done Status = Finished, Dropped
 @home F03
 @also F05 K02
 @title Name
@@ -1960,6 +1986,7 @@ use FitnessPrograms | A routine, training plan or physical therapy sheet you fol
 +ClearedByDoctorID -> Doctors | Who said it's fine to start again.
 +Notes TEXT
 table ProgramDays | One session of a program. Training plans give it a date and a calendar block; routines leave the date empty and reuse it.
+@done Status = Done, Skipped
 @home F03
 @also K02
 @part FitnessPrograms
@@ -2202,6 +2229,7 @@ SetByDoctorID -> Doctors
 Notes TEXT
 unique? PersonID, IngredientID
 use CareProducts | One bottle, tube or brush: opened, replace-by, price, and would you buy it again.
+@done Status = Finished, Gave up, Thrown out, Given away
 @home F04
 @also F01 G03 D08 I01
 @title BrandName, Name
@@ -2400,6 +2428,8 @@ extend CareLogs
 @also F04 F05
 
 # ============================================================ F06 Mental
+-BloodPressure
++HealthMeasurementID -> HealthMeasurements | A blood pressure, weight or sugar reading taken now.
 use MoodLog | A five-second check-in: mood, energy, stress. Words are optional.
 @home F06
 @blur Mood Energy Stress Anxiety Notes Situation Intensity IsLowDay
@@ -2561,6 +2591,7 @@ CravingLogID -> CravingLog
 ToldPersonID -> People
 AmountSpent DECIMAL(8,2)
 table Worries | A worry parked for later. See how many never happened.
+@done ClosedAt
 @home F06
 @blur WorryText Notes
 @also F07 K03
@@ -2882,6 +2913,7 @@ ProblemText TEXT
 ImportID -> Imports
 unique HealthDeviceID, NightDate
 table SleepPrograms | Working through better sleep week by week with a sleep window, best with a clinician.
+@done Status = Finished, Stopped
 @home F07
 @blur Notes
 @also F05
@@ -2912,6 +2944,7 @@ AgreedWithClinician BOOLEAN! =false
 Notes TEXT
 unique SleepProgramID, WeekNumber
 table BodyClockPlans | A light, nap and bedtime plan for a shift change or a long flight.
+@done Status = Done, Stopped
 @home F07
 @also A01 I01
 @title Name

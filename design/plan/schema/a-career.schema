@@ -215,6 +215,7 @@ extend ShiftPatternDays
 +ShiftType TEXT! =Regular [Regular, On call, Training, Overtime]
 +WorkArrangement TEXT [On-site, Remote, On the road] | Marks your remote days.
 use Shifts | One shift on one day, from a pattern or typed in, with swaps and on-call.
+@done Status = Completed, Canceled
 @home A01
 @also F07 K02
 @title PersonOrganizationID, Role, StartAt
@@ -296,6 +297,7 @@ use TimeOffBalances | A balance as your stub or HR page showed it on a day. Seym
 +PayStubID -> PayStubs
 +unique TimeOffTypeID, AsOfDate
 use WorkTimeOff | Time off planned, asked for or taken.
+@done Status = Canceled
 @home A01
 @blur TimeOffType Notes DenialReason
 @also K02 I01 G02 F05
@@ -336,13 +338,14 @@ use Clients | A person or company you do side work for: how they pay and how lon
 +PersonOrganizationID -> PersonOrganizations | The side work it belongs to.
 +ContractID -> Contracts
 use Invoices | A bill you sent for side work, what has been paid and what is late. Paid and overdue are worked out from payments and the due date.
+@done Status = Written off, Void
 @home A01
 @also D09 H01 C02 D02
 @title InvoiceNumber, ClientID
 @subtitle Status, IssueDate
 @date DueDate | FollowUp | 0 | Invoice should be paid
 @date IssueDate | Happened
-@money Total | Owed | DueDate
+@money Total | OwedToYou | DueDate
 ~CurrencyCode TEXT! =USD | Three letters, e.g. USD.
 ~DueDate DATE
 -EstimateID, Subtotal, DiscountTotal, TaxTotal, SentAt, PaidAt
@@ -370,6 +373,7 @@ use InvoicePayments
 
 # ============================================================ benefits, expenses
 use WorkBenefits | A benefit from a job, union or association: what it's worth, what you chose, what you've used and the date to claim it.
+@done Status = Waived, Not eligible, Used up, Ended
 @home A01
 @also A03 D06 D07 B02 F06 D04
 @title Name, PersonOrganizationID
@@ -404,13 +408,14 @@ use WorkBenefits | A benefit from a job, union or association: what it's worth, 
 +AccountID -> Accounts | The 401(k), HSA or FSA. Its match, your share and vesting are kept there.
 +index PersonOrganizationID, Status
 table WorkExpenses | Money or miles you spent for work: what you're owed, whether you sent it in, and whether it came back.
+@done PaidBackDate
 @home A01
 @also D09 G06 D02
 @title Description, ExpenseDate
 @subtitle OrganizationID
 @date ExpenseDate | Happened
 @date SubmitByDate | Deadline | 7 | Send in this expense
-@money Amount | Owed | ExpenseDate
+@money Amount | OwedToYou | ExpenseDate
 PersonOrganizationID -> PersonOrganizations!
 ExpenseDate DATE! =today
 ExpenseType TEXT! =Other [Miles, Travel, Per diem, Lodging, Meals, Supplies, Equipment, Phone or internet, Training, License or dues, Uniform, Parking or tolls, Client gift, Other]
@@ -433,13 +438,14 @@ IsTaxRelevant BOOLEAN! =false | Unpaid costs that may count at tax time, mostly 
 Notes TEXT
 index PersonOrganizationID, PaidBackDate
 table ExpenseReports | A batch of expenses you sent in together, and the payment that answered it.
+@done Status = Paid
 @home A01
 @also D02
 @title Name
 @subtitle Status, SubmittedDate
 @date SubmittedDate | Happened
 @money AdvanceAmount | Owed | SubmittedDate
-@date ExpectedDate | FollowUp | 0 | Expense report should be paid
+@date ExpectedDate | Expected | 0 | Expense report should be paid
 PersonOrganizationID -> PersonOrganizations!
 Name TEXT! | e.g. June travel.
 Status TEXT! =Building [Building, Submitted, Approved, Sent back, Paid]
@@ -454,6 +460,7 @@ Notes TEXT
 
 # ============================================================ reviews, feedback, wellbeing, records
 use WorkReviews | A performance review: the period, your self-review, what they said, and the goals set. The raise is a pay row linked to it.
+@done Status = Done, Never happened
 @home A01
 @blur Feedback EmployeeResponse Improvements
 @also A02
@@ -531,6 +538,7 @@ extend IncidentReports
 +ResponseText TEXT
 +PriorIncidentID -> IncidentReports | The earlier time, when it keeps happening.
 table AccommodationRequests | A change you asked for because of a disability, pregnancy or health need: at work, for an interview, at school or at home.
+@done Status = Withdrawn
 @home A01
 @also A04 E05 F05 B01
 @title RequestText
@@ -555,6 +563,8 @@ OutcomeText TEXT
 ReviewDate DATE
 Notes TEXT
 table JobSeparations | Leaving a job, by choice or not: notice, last pay, unused leave, health coverage choice, equipment, unemployment.
+@done FinalPayReceivedDate for FinalPayDueDate
+@done EquipmentReturnedDate for EquipmentReturnByDate
 @home A01
 @blur ReasonGiven ExitTalkNotes AgreedReferenceText Notes
 @also A02 D06 D07 E06 H02
@@ -681,6 +691,7 @@ use Certifications
 +CreditsPerCycle DECIMAL(6,1) | Continuing education the issuer asks for each time.
 +CycleMonths INTEGER | How often it renews, when that differs from how long it lasts.
 use PersonCertifications | A certification or professional license you hold or are working toward, with renewal, credits and proof. A renewal is a new row.
+@done Status = Let go
 @home A02
 @blur CredentialLastFour HasRestriction
 @also A01 A04 B02 K06
@@ -725,6 +736,9 @@ HoursMostAllowed DECIMAL(5,1) | A cap, e.g. at most 10 hours online.
 SourceURL TEXT
 unique PersonCertificationID, CreditType
 table ContinuingCredits | Credits earned toward one license. One course can count toward two licenses, so each gets its own line.
+@done Status = Rejected
+@done Status = Accepted for ReportByDate
+@done CompletedDate
 @home A01
 @also B02 A02
 @title ActivityName, Hours
@@ -902,6 +916,7 @@ use ResumeItems | One entry picked for one résumé, with its own wording if you
 +IsShown BOOLEAN! =true
 +oneof PersonOrganizationID, PersonEducationID, PersonCertificationID, PersonSkillID, PersonLanguageID, AchievementID, CareerGapID, PersonCourseID, WorkSampleID
 use WorkReferences | Someone who will speak for you: how they know you, what they'll cover, when they said yes and when you last asked.
+@done Status = Declined
 @home A02
 @also A03 A04
 @title ReferencePersonID, Relationship
@@ -981,6 +996,7 @@ extend Goals
 extend Events
 +HostOrganizationID -> Organizations | Who runs it: a chapter, a company, a library.
 table Introductions | Who introduced whom, and whether it went anywhere.
+@done Status = Led to something, Went nowhere, Declined
 @home A03
 @title IntroducerPersonID, IntroducedPersonID, IntroducedText
 @subtitle Status, IntroducedDate
@@ -1002,6 +1018,7 @@ Notes TEXT
 check IntroducedPersonID IS NOT NULL OR IntroducedText IS NOT NULL
 check IntroducerPersonID IS NULL OR IntroducedPersonID IS NULL OR IntroducerPersonID <> IntroducedPersonID
 table Favors | Help given, received, offered, asked for or promised between you and someone: a ride, a referral, a reference, money, a thing to return. Did it happen, did you thank them, and how did it turn out?
+@done Status = Done, Let go
 @home K07
 @also K07 A04 A02
 @title HelpType, PersonID, PersonText
@@ -1052,6 +1069,7 @@ Notes TEXT
 @also A03 K03 D03
 index Status, DueDate
 table Mentorships | A mentor, mentee or accountability partner: what you're working on and how often you meet. Goals, notes and tasks attach to it.
+@done Status = Finished
 @home A03
 @also B02 A01
 @title Role, PersonID
@@ -1071,6 +1089,7 @@ GroundRules TEXT | How you like to meet, what stays private.
 WhatChanged TEXT | What came of it.
 Notes TEXT
 table RecruiterSubmissions | Each time a recruiter put you forward for a role, so two never send you to the same employer.
+@done Status = Not chosen
 @home A03
 @also A04
 @title RecruiterPersonID, OrganizationID, JobTitleText
@@ -1095,6 +1114,7 @@ Status TEXT! =Asked me [Asked me, I said no, Submitted, Interviewing, Offer, Not
 Notes TEXT
 index OrganizationID
 use SocialAccounts | Your public professional profiles: LinkedIn, a portfolio, a code site. Checked once a year so they agree with each other.
+@done Status = Not used, Closed
 @home A03
 @also L04 A02
 @title Platform, Handle
@@ -1296,6 +1316,8 @@ index StateKey, NoticeDate
 
 # ============================================================ applying, interviewing, deciding
 use JobApplications | Your side of one opening: where it stands, what you sent, who helped and what's next.
+@done Status = Declined, Rejected, Withdrawn
+@done ClosedDate
 @home A04
 @blur ConfirmationNumber PayAsked RejectionNotes
 @also A02 A03 E06 K03
@@ -1343,6 +1365,7 @@ use ApplicationContacts
 ~Role TEXT! =Recruiter [Recruiter, Hiring manager, Referrer, Coworker there, Human resources, Other]
 +Notes TEXT
 use ApplicationReferences
+@done BriefedDate
 @home A04
 @also A02 A03
 @part JobApplications
@@ -1385,6 +1408,7 @@ AchievementID -> Achievements
 Status TEXT! =To write [To write, Draft, Ready, Sent]
 SortOrder INTEGER
 use Interviews | One round of an interview. The time, place, video link and travel are on its calendar event.
+@done Status = Completed, Canceled, They didn't show
 @home A04
 @also K02 A03
 @title InterviewType, JobApplicationID
@@ -1472,6 +1496,7 @@ FeedbackText TEXT
 AIRequestID -> AIRequests
 check Rating IS NULL OR Rating BETWEEN 1 AND 5
 use JobOffers | An offer or counteroffer with everything needed to compare: pay, bonus, benefits, time off, place. Also a counter from the job you have.
+@done Status = Declined, Rescinded
 @home A04
 @also A01 D02 D06 D09
 @title JobTitleText, OrganizationID, OfferDate
@@ -1559,6 +1584,7 @@ index ActivityDate
 
 # ============================================================ exploring careers
 use CareerOptions | An occupation you're curious about or working toward, and where you stand with it.
+@done Status = Ruled out
 @home A04
 @also B02 A02
 @title JobTitleID, Status
@@ -1575,6 +1601,7 @@ use CareerOptions | An occupation you're curious about or working toward, and wh
 +GoalID -> Goals
 +check InterestRating IS NULL OR InterestRating BETWEEN 1 AND 5
 table SkillGaps | One skill between you and a target job, how you'll get it and how long it may take.
+@done Status = Done
 @home A04
 @also B02 A02
 @title SkillID, CertificationID, CareerOptionID

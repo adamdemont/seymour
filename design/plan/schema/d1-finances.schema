@@ -13,6 +13,7 @@
 
 # ============================================================ BANKING
 use Accounts | Every place your money or debt sits: bank, card, loan, brokerage, cash, app. Last four only. Balance = opening balance plus transactions; a stated balance is kept beside it.
+@done ClosedDate
 @home D01
 @also D03 D07 D02 H03 G02 B01 E06
 @title Name, LastFour
@@ -107,6 +108,7 @@ extend Organizations
 +FraudPhoneCheckedDate DATE
 
 table PaymentCards | A plastic or virtual card on an account. A joint holder or authorized user has their own.
+@done Status = Stolen, Closed
 @home D01
 @blur LastFour ExpirationDate
 @also D03 L04
@@ -213,6 +215,7 @@ use TransactionSplits | One payment divided by category, person or purpose. Part
 +TransferTransactionID -> Transactions | The other side of a moved part: cash back landing in Cash, principal landing on the loan.
 +SortOrder INTEGER
 use TransactionItems | The lines on a receipt: what each thing cost, when it can go back, and what it became in your home.
+@done CanceledDate
 @home D08
 @blur Name TrackingNumber
 @also D01 G03 F02
@@ -233,7 +236,7 @@ extend RecordCosts
 +AccountID -> Accounts | What paid for it, when there's no transaction.
 +CoversField TEXT | The amount on the record this pays, e.g. Cost. Then only one of the two counts.
 +ReimbursementTransactionID -> Transactions
-
+~Amount DECIMAL(12,2)! | What it cost. A refund or money back is its own line with a minus sign.
 use CategoryRules | "If it says X, call it Y." Rules run in order; each transaction shows which one sorted it.
 @home D01
 @also D02
@@ -299,6 +302,7 @@ Notes TEXT
 unique AccountID, StatementDate
 
 table ChecksAndMoneyOrders | Paper payments you wrote or were given: number, payee, cleared or not, and what to do if one is lost.
+@done Status = Cleared, Stopped, Refunded, Void
 @home D01
 @blur CheckNumber PayeeName MemoText
 @title CheckType, CheckNumber, PayeeName
@@ -335,6 +339,7 @@ Notes TEXT
 index Status
 
 table MoneyDisputes | A charge, withdrawal or transfer you say is wrong: stolen card, scam, double charge, never arrived, identity used. The clock and the claim in one place.
+@done Status = Won, Closed
 @home D01
 @blur ReportNumberLastFour Notes
 @also D03 D08 L04
@@ -343,7 +348,7 @@ table MoneyDisputes | A charge, withdrawal or transfer you say is wrong: stolen 
 @date ReportByDate | Deadline | 5 | Report to the bank by
 @date AnswerDueDate | Deadline | 0 | Bank must answer by
 @date DiscoveredDate | Happened
-@money AmountLost | Owed | DiscoveredDate
+@money AmountLost | OwedToYou | DiscoveredDate
 Name TEXT! | e.g. Gas station charge I didn't make.
 DisputeType TEXT! [Lost or stolen card, Card number used, Account drained, Tricked into sending money, Account opened in my name, Charged twice, Wrong amount, Never arrived, Canceled but still charged, Bank error, I don't recognize it, Other]
 AccountID -> Accounts
@@ -449,6 +454,8 @@ use RecurringTransactions | The schedule: each bill, paycheck, transfer or subsc
 +check RequestedDueDay IS NULL OR RequestedDueDay BETWEEN 1 AND 31
 
 table ExpectedPayments | One bill, paycheck or transfer on its date: what was due, what happened, and the confirmation number. One-time bills and planned costs live here too.
+@done Status = Paid, Skipped, Canceled
+@done PaidDate for DueDate
 @home D02
 @also D01 D03 K02
 @title Name, DueDate
@@ -485,6 +492,8 @@ unique? RecurringTransactionID, DueDate
 index Status, DueDate
 
 use ServiceSubscriptions | Every subscription and plan you pay for, or get free for now: price, trial end, last used and how to cancel. The one list for the whole app.
+@done Status = Canceled
+@done CanceledDate
 @home D02
 @blur AccountLastFour CancelConfirmation
 @also L02 L03 C04 C05 C10 C01 C03 C06 F03 H01 G01 K01
@@ -636,6 +645,7 @@ check FromBudgetLineID IS NOT NULL OR ToBudgetLineID IS NOT NULL
 check Amount > 0
 
 use SavingsGoals | A pot of money with a name: emergency fund, a car, holidays, a child's college. Several can share one account.
+@done Status = Canceled
 @home D01
 @also D02 D07 G02 I01 K03
 @title Name
@@ -758,6 +768,7 @@ unique MoneyScenarioID, AccountID
 
 # ============================================================ CREDIT AND DEBT
 use LoanDetails | What a debt costs and how it is paid, for a card, loan or mortgage, and for money you lent or borrowed between friends.
+@done PaidOffDate
 @home D03
 @also D01 G01 G06 B01 F05 K07
 @title AccountID, LoanType
@@ -835,6 +846,7 @@ EmployerPersonOrganizationID -> PersonOrganizations | The qualifying employer.
 EmployerFormSentDate DATE
 Notes TEXT
 table PromoBalances | A zero-percent or deferred-interest balance and the day the deal ends. One card can have several.
+@done IsPaidOff
 @home D03
 @also D08
 @title PromoType, AccountID
@@ -857,6 +869,7 @@ IsPaidOff BOOLEAN! =false
 Notes TEXT
 check EndDate >= StartDate
 table CreditCardDetails | The card's own terms: statement day, annual fee, rewards and any sign-up bonus.
+@done BonusReceivedDate for BonusByDate
 @home D03
 @also D08
 @part Accounts
@@ -886,6 +899,7 @@ DowngradeTo TEXT | The no-fee card you could switch to.
 KeepDecision TEXT [Keep, Ask for an offer, Downgrade, Close, Not decided]
 check StatementCloseDay IS NULL OR StatementCloseDay BETWEEN 1 AND 31
 table CardPerks | What a card gives you: a rate on groceries, a warranty, a yearly credit. You enter them; no card ads.
+@done ActivatedDate for ActivateByDate
 @home D03
 @also D08 I01 G03
 @title Name
@@ -1024,6 +1038,7 @@ use CreditScores | A score as you saw it, with the model and bureau named. Two c
 +ReasonsText TEXT | The reasons listed with it.
 +IsFromLender BOOLEAN! =false
 use CreditDisputes | An error you're fighting with a bureau or a lender: the letter, the proof and the day an answer is due.
+@done AnsweredDate
 @home D03
 @blur Item Notes
 @also H02
@@ -1040,6 +1055,7 @@ use CreditDisputes | An error you're fighting with a bureau or a lender: the let
 +AnsweredDate DATE
 +NextStep TEXT [Wait, Send more proof, Dispute with lender, Add a statement, Complain to CFPB, Ask a lawyer, Done]
 table DebtCollections | A debt someone is collecting: whether it's really yours, whether it's too old, your letters and any lawsuit.
+@done Status = Paid, Settled, Dropped
 @home D03
 @blur OriginalCreditorText Notes
 @also H02 F05 E05
@@ -1160,6 +1176,7 @@ AdjustedCost DECIMAL(14,2) | After a wash sale or return of capital.
 Notes TEXT
 check Quantity > 0
 table InvestmentSales | Shares sold from a lot: proceeds, gain or loss, long or short term, and a wash sale flag.
+@done SoldDate
 @home D07
 @also D09
 @title InvestmentLotID, SoldDate
@@ -1318,6 +1335,7 @@ use Beneficiaries | Who gets an account or policy. This beats a will, so check i
 @date CheckAgainDate | FollowUp | 14 | Check who is named
 +check PersonID IS NOT NULL OR OrganizationID IS NOT NULL OR NameText IS NOT NULL
 table LostAccountSearches | An official place you searched for an old plan or forgotten money, and what it said. The one search log for the app.
+@done ClaimFiledDate
 @home D07
 @blur ClaimLastFour SearchedForText
 @also A02 D04
@@ -1376,6 +1394,7 @@ PayStubID -> PayStubs
 unique StockGrantID, VestDate
 
 use Assets | A big thing you own that counts in net worth: home, land, vehicle, jewelry, a business. The thing's own page holds the rest.
+@done SoldDate
 @home D07
 @also G01 G06 G03
 @title Name
@@ -1487,6 +1506,9 @@ NextCheckDate DATE
 Notes TEXT
 
 use TaxReturns | One return for one year and place: status, key numbers, refund and how long to keep it.
+@done Status = Rejected, Not needed
+@done Status = Filed, Accepted for DueDate
+@done FiledDate for DueDate, ExtendedDueDate, AmendByDate
 @home D09
 @title TaxYear, PlaceName, Jurisdiction, 'return'
 @subtitle Status
@@ -1534,6 +1556,7 @@ use TaxReturns | One return for one year and place: status, key numbers, refund 
 +Notes TEXT
 @money PreparerFee | Spent | FiledDate
 use TaxDocuments | Each form you should get, checked off as it comes. Last year's list shows what's missing.
+@done Status = Not needed
 @home D09
 @also A01 D07 D03 K06
 @title TaxYear, DocumentType, IssuerOrganizationID, IssuerName
@@ -1627,6 +1650,7 @@ ChildCareCost DECIMAL(12,2)
 Notes TEXT
 unique PersonID, TaxYear
 use EstimatedTaxPayments | Quarterly tax payments for income with nothing withheld.
+@done PaidDate
 @home D09
 @blur ConfirmationNumber
 @also D02
@@ -1644,6 +1668,7 @@ use EstimatedTaxPayments | Quarterly tax payments for income with nothing withhe
 -ConfirmationLastFour
 +ConfirmationNumber TEXT | The payment confirmation. Never your tax ID.
 table TaxDeadlines | Tax dates that apply to you, from the shipped list for that year and your state, with what you did.
+@done Status = Done, Not for me
 @home D09
 @also K02
 @reference
@@ -1720,6 +1745,7 @@ IsRunning BOOLEAN! =false | The one that updates through the year.
 Notes TEXT
 unique TaxYear, JurisdictionPlaceKey, Name
 table TaxNotices | A letter from a tax agency: which one, what it says you owe, how long you have and your reply.
+@done Status = Paid, Settled
 @home D09
 @blur WhatItSays
 @also H02 E04
@@ -1788,6 +1814,7 @@ ParcelLookupURL TEXT
 Notes TEXT
 check HomeID IS NOT NULL OR AssetID IS NOT NULL
 table PropertyTaxPayments | Each installment of a property tax bill.
+@done PaidDate
 @home D09
 @part PropertyTaxes
 @title DueDate
@@ -1803,6 +1830,8 @@ PaidDate DATE
 TransactionID -> Transactions
 unique PropertyTaxID, DueDate
 table PropertyTaxExemptions | A cut in property tax you may qualify for, and whether you applied.
+@done Status = Not for me, Ended
+@done Status = Applied, Approved for ApplyByDate
 @home D09
 @also G01 E06
 @title ExemptionType, HomeID

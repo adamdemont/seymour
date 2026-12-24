@@ -46,11 +46,12 @@ CREATE TABLE RecordDates (
   DateValue TEXT NOT NULL, -- 1985, 1985-09 or 1985-09-09
   MonthDay TEXT, -- 09-09, for things that come around each year
   LeadDays INTEGER, -- how early Seymour mentions it unless you choose
+  IsDone INTEGER NOT NULL DEFAULT 0 CHECK (IsDone IN (0, 1)),
   ModuleCode TEXT,
   PRIMARY KEY (EntityType, EntityKey, DateField),
   FOREIGN KEY (EntityType, EntityKey) REFERENCES Records (EntityType, EntityKey) ON DELETE CASCADE
 ) STRICT, WITHOUT ROWID;
-CREATE INDEX ix_RecordDates_When ON RecordDates (DateValue, DateKind);
+CREATE INDEX ix_RecordDates_When ON RecordDates (IsDone, DateValue, DateKind);
 CREATE INDEX ix_RecordDates_Kind ON RecordDates (DateKind, DateValue);
 CREATE INDEX ix_RecordDates_Yearly ON RecordDates (MonthDay) WHERE MonthDay IS NOT NULL;
 -- Every amount on any record, for yearly cost, net worth and the year in review.

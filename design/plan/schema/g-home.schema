@@ -189,6 +189,7 @@ use MaintenanceSchedules | Recurring upkeep for a home, an appliance, a vehicle,
 +check IntervalDays IS NOT NULL OR IntervalMonths IS NOT NULL OR IntervalMiles IS NOT NULL OR IntervalHours IS NOT NULL OR IntervalUses IS NOT NULL OR DueMonth IS NOT NULL
 
 use MaintenanceLogs | Service history for everything: what was done to the house, a vehicle, a device, gear or a thing, by whom, the cost, and the promise on the work. A shop visit can hold several jobs.
+@done DoneDate for ReadyByDate
 @home G01
 @also G03 G04
 @title Description, DoneDate
@@ -254,6 +255,7 @@ extend LocalServices
 @also G01 G05 G06 G02
 
 table ServiceQuotes | One quote or estimate for a job, and the pro you picked: a remodel, a car repair, movers, vet care, a caterer or photographer. Compare them line by line.
+@done Status = Done, Declined, Canceled
 @home G01
 @also G04 G06 G05 H01
 @title ProviderName, LocalServiceID, JobText
@@ -324,6 +326,7 @@ Notes TEXT
 SortOrder INTEGER
 
 table ServiceQuotePayments | What you pay and when, tied to finished work, so you never pay far ahead.
+@done PaidDate
 @home G01
 @part ServiceQuotes
 @title Milestone
@@ -408,6 +411,7 @@ IsCurrent BOOLEAN! =true
 Notes TEXT
 
 table Problems | Anything going wrong at home, with a vehicle, or with a plant, lawn, tank or pond: a leak, a noise, a warning light, a pest, yellow leaves. When it began, how it changed and how it ended.
+@done Status = Fixed, Lost it
 @home G01
 @also G04 D06 H02 G03
 @title Title
@@ -468,6 +472,7 @@ SeenByPersonID -> People
 IsWorse BOOLEAN
 
 use Leases | A lease: term, rent, deposit, notice and rules. Works when you rent a place and when you rent one out.
+@done Status = Ended
 @home G01
 @blur LandlordName DepositHeldAtText
 @also H01 G04 D02 H02
@@ -540,6 +545,7 @@ use LeaseTenants | Everyone on a lease, with their share.
 +MovedOutDate DATE
 
 use RentCharges | Rent and fees as they come due, for a tenant or a landlord.
+@done IsWaived
 @home G01
 @also D02
 @part Leases
@@ -565,6 +571,8 @@ use RentPayments | Rent paid or received. Kept in the lease's own history, so pa
 +PaymentStatus TEXT! =Received [Pending, Received, Bounced, Refunded] | Only received payments count toward the rent.
 
 use MaintenanceRequests | A repair you asked a landlord for, or a tenant asked you for, with proof and dates.
+@done Status = Completed, Refused, Canceled
+@done CompletedAt
 @home G01
 @also H02 E05
 @title Description
@@ -692,6 +700,7 @@ use UtilityAccounts | Electric, gas, water, internet and other home services: pr
 ~AccountLastFour TEXT | Last four only. Never the full number.
 
 table UtilityBills | One bill: the days it covers, how much was used and what it cost. Jumps are found by comparing use per day.
+@done PaidDate
 @home G01
 @also D02
 @part UtilityAccounts
@@ -725,6 +734,7 @@ use MeterReadings | Your own meter readings, to check a bill or find a leak.
 ~Unit TEXT | Filled from the utility account, e.g. kWh, therms, gallons, CCF.
 
 table MailRequests | A vacation hold or mail forwarding you asked the post office or a carrier for.
+@done Status = Ended
 @home G01
 @blur StartDate EndDate ConfirmationNumber
 @also G04 I01 K07
@@ -827,6 +837,7 @@ RotationDegrees INTEGER! =0 | 0 to 359, clockwise.
 SwingsIn BOOLEAN | For doors.
 
 table CheckAnswers | Your answers to a ready-made checklist: is the house ready for winter, what to look at on a tour, what to ask before you sign. The questions ship with Seymour; you can add your own.
+@done DoneDate for DueDate
 @home X
 @also I05
 @title CheckText
@@ -936,6 +947,7 @@ extend IncomeSources
 ~RentalPropertyID -> Homes | The home you rent out.
 
 table HomeStays | Someone staying at your home: a relative, a friend or a paying guest.
+@done Status = Finished, Canceled
 @home G02
 @blur GuestName ArrivalText StartDate EndDate PayoutAmount
 @also G01 F05 F02 D09
@@ -1126,6 +1138,7 @@ Notes TEXT
 index PersonID, StartedAt
 check EndedAt IS NULL OR EndedAt >= StartedAt
 table MilkStash | Pumped milk in the fridge or freezer, oldest first.
+@done Status = Used, Thrown away, Donated
 @home G02
 @also F02
 @title PumpedAt, AmountOunces
@@ -1140,6 +1153,7 @@ Status TEXT! =Stored [Stored, Used, Thrown away, Donated]
 UsedAt DATETIME
 
 use ChildCareProviders | Daycare, preschool, sitters, nannies and camps for a child.
+@done Status = Ended
 @home G02
 @blur Schedule TaxIDLastFour Notes
 @also B01 D09 E06
@@ -1205,6 +1219,7 @@ SeatsNeeded INTEGER
 RulesText TEXT | Boosters, waiting time, sick days.
 IsActive BOOLEAN! =true
 table Rides | One ride for one person, a child or a parent you help: when, from where, who drives and who steps in.
+@done Status = Canceled
 @home G02
 @blur PickupAt FromText ToText MessageText
 @also K02 B01
@@ -1277,6 +1292,7 @@ Notes TEXT
 index BreakPlanID, WeekStartDate
 
 table SitterVisits | One time someone looks after your children, a relative, the house or the pets, with the sheet you gave them.
+@done Status = Done, Canceled
 @home G02
 @blur WhereWeAreText ReachMeText StartAt EndAt
 @also G05 G01 K02
@@ -1348,6 +1364,7 @@ MinutesLate INTEGER
 Notes TEXT | Facts only: a judge may read it.
 unique CustodyScheduleID, CustodyDate
 table CustodySwaps | A request to trade days: asked, answered and when.
+@done Status = Refused
 @home G02
 @blur ReasonText AnswerText
 @also H02
@@ -1367,6 +1384,7 @@ Status TEXT! =Asked [Asked, Agreed, Refused, Taken back]
 AnsweredDate DATE
 AnswerText TEXT
 table SharedChildCosts | A child's cost you asked the other parent to share: the ask, the answer and the payback. Amount and receipt are on the cost; shares are on its people.
+@done Status = Dropped
 @home G02
 @blur AnswerText Notes
 @also D02 H02
@@ -1387,6 +1405,7 @@ Notes TEXT
 unique RecordCostID, ChildPersonID
 
 table HouseholdAgreements | Rules everyone agreed to: house rules, screens, driving, roommates. Versions are kept.
+@done Status = Replaced, Ended
 @home G02
 @also G04 L02 G06 H01
 @title Name
@@ -1517,7 +1536,7 @@ use CareLogs | A shared log for someone you care for: visits, meals, mood, falls
 @subtitle PersonID, HelpLevel
 @date LoggedAt | Happened
 @date FollowUpDate | FollowUp | 0 | Care follow-up
-@blur Notes BloodPressure ToiletResult SkinText WasHurt HowTheyFelt PainLevel Mood SleepText
+@blur Notes ToiletResult SkinText WasHurt HowTheyFelt PainLevel Mood SleepText
 ~LoggedAt DATETIME! =now
 ~EntryType TEXT [Visit, Call, Symptom, Medication, Appointment, Fall, Hands-on care, Decision, Other]
 +SleepText TEXT
@@ -1552,6 +1571,7 @@ UntilDate DATE
 Notes TEXT
 check PersonID IS NOT NULL OR OrganizationID IS NOT NULL
 table CaregiverBreaks | Time off for the caregiver: who covers, what it costs and who pays.
+@done Status = Canceled
 @home G02
 @blur HowIFeltAfter Notes
 @also F06 E06
@@ -1593,7 +1613,7 @@ use LifeEvents | A birth, marriage, move or other event in someone's life, with 
 @home G02
 @blur Description StoryText
 @also I04 K04
-@title EventType, PersonID
+@title Name | EventType, PersonID
 @subtitle EventDate, EstablishmentID
 -EventYear
 ~EventType TEXT! [Birth, Marriage, Divorce, Residence, Immigration, Emigration, Naturalization, Occupation, Education, Census, Death, Burial, Name change, Adoption, Engagement, Separation, Retirement, Travel, Milestone, Other]
@@ -1642,6 +1662,7 @@ use DNAMatches | A DNA match: shared amount, likely link and whether you wrote t
 
 # ============================================================ BELONGINGS
 use Belongings | Every physical thing you own, borrow or keep for someone, once. Devices, games, instruments, gear, appliances, clothes and pots add their details in their own tables.
+@done Status = Sold, Given away, Donated, Thrown away, Stolen, Returned
 @home G03
 @also G01 G04 L01 C01 C02 C05 D06 F03 J05
 @title Name
@@ -1783,9 +1804,10 @@ use InventoryItems | Supplies and general spares on the shelf: batteries, bulbs,
 +check QuantityOnHand >= 0
 
 table BelongingLoans | Something you lent or borrowed: who has it, since when, and its condition out and back.
+@done Status = Returned, Let it go
 @home G03
 @also K07 G02 I03
-@title 'Loan', BelongingID, ItemText, VehicleID, PersonID
+@title 'Loan', BelongingID, ItemText, VehicleID, WorkID, PersonID
 @subtitle Status, LentDate
 @date DueBackDate | Due | 1 | Due back
 @date LentDate | Happened
@@ -1810,6 +1832,7 @@ check BelongingID IS NOT NULL OR VehicleID IS NOT NULL OR ItemText IS NOT NULL
 check PersonID IS NOT NULL OR OrganizationID IS NOT NULL
 
 table DeclutterItems | A thing, or a pile, you're deciding about: keep, sell, give, recycle or trash, and where it goes.
+@done DoneDate
 @home G03
 @also G04 D05 D04
 @title ItemText, BelongingID
@@ -1846,7 +1869,8 @@ extend Listings
 +MeetEstablishmentID -> Establishments | A police station lot or a bank is safest.
 +BuyerPersonID -> People
 +ScamCheckID -> ScamChecks
-+check CollectibleItemID IS NOT NULL OR BelongingID IS NOT NULL OR ProjectID IS NOT NULL OR VehicleID IS NOT NULL
++SupplyStashID -> SupplyStash | Leftover yarn, wood or paint you are selling.
++check CollectibleItemID IS NOT NULL OR BelongingID IS NOT NULL OR ProjectID IS NOT NULL OR SupplyStashID IS NOT NULL OR VehicleID IS NOT NULL
 @date LowerPriceDate | FollowUp | 0 | Lower the price?
 
 table ComparablePrices | What similar ones sell for, as you saw them: a used sofa, a car, a home like yours, a repair part.
@@ -1946,6 +1970,7 @@ extend DamageItems
 
 # ============================================================ MOVING
 table Moves | One move, from planning to the deposit back: homes, dates, truck, movers and money.
+@done Status = Done, Canceled
 @home G04
 @blur MoverShipmentNumber KeysText
 @also G01 K03 D02
@@ -2023,6 +2048,9 @@ check MoveID IS NOT NULL OR TripID IS NOT NULL OR HomeOfferID IS NOT NULL OR Pla
 index PlanYear, OccasionID
 
 table PlacesToTell | One office, company or person to tell about a move, a new name or a death: what they need, whether you told them, and whether it is done.
+@done Status = Done, Not needed
+@done DoneDate for DoByDate
+@done SentDate for DoByDate
 @home K07
 @also K07 E04 D01 D06
 @title OrganizationID, PersonID, Name
@@ -2142,6 +2170,7 @@ ConsText TEXT
 check MyScore IS NULL OR MyScore BETWEEN 1 AND 5
 
 use PropertyListings | A place for rent or sale: one you're considering, or your own that you list.
+@done Status = Closed
 @home G04
 @also G01 D09
 @title AddressText, HomeID, ListingType, Price
@@ -2225,6 +2254,7 @@ Notes TEXT
 check PropertyListingID IS NOT NULL OR PlacesConsideredID IS NOT NULL
 check OverallRating IS NULL OR OverallRating BETWEEN 1 AND 5
 use RentalApplications | An application to rent: yours for a place, or one you received as a landlord.
+@done Status = Withdrawn
 @home G04
 @blur MonthlyIncome DeniedReason
 @also K06 G01
@@ -2253,6 +2283,7 @@ use RentalApplications | An application to rent: yours for a place, or one you r
 +check PropertyListingID IS NOT NULL OR RentalUnitID IS NOT NULL
 
 table HomeOffers | An offer to buy a home, yours or one made to you, with every deadline to closing.
+@done Status = Closed, Rejected, Withdrawn
 @home G04
 @also D03 H01 D06
 @title PropertyListingID, OfferPrice
@@ -2335,6 +2366,7 @@ Notes TEXT
 
 # ============================================================ PETS
 use Pets | A pet, or a group you count together (a flock, a school of fish, a hive).
+@done Status = Rehomed, Died
 @home G05
 @also G02 K07
 @title Name
@@ -2636,6 +2668,7 @@ ByPersonID -> People
 check Successes IS NULL OR Tries IS NULL OR Successes <= Tries
 
 table PetServiceVisits | One visit from or to a groomer, walker, sitter, trainer or boarding place, and how the pet liked it.
+@done Status = Done, Canceled, No-show
 @home G05
 @title ServiceType, PetID, StartAt
 @subtitle EstablishmentID, Status
@@ -2730,6 +2763,7 @@ use VehicleModels
 @title VehicleMakeID, Name
 ~VehicleType TEXT! [Car, SUV, Truck, Van, MPV, Motorcycle, RV, Boat, Trailer, ATV, Personal watercraft, Golf cart, Other] | MPV is the federal class for SUVs, minivans and crossovers.
 use Vehicles | A car, truck, motorcycle, bike, scooter, boat, trailer or RV you own, lease or drive.
+@done Status = Sold, Totaled, Stolen, Returned
 @home G06
 @also D06 I01 D02
 @title Nickname, ModelYear, VehicleModelID, MakeModelText
@@ -2819,6 +2853,7 @@ use OdometerReadings | Miles or engine hours on a day. Every fill-up, service an
 +check Odometer IS NOT NULL OR EngineHours IS NOT NULL
 
 table ShopVisits | One trip to the shop: what you asked for, what you approved, the estimate and the final bill.
+@done Status = Done, Canceled
 @home G06
 @also K02
 @title 'Shop visit', VehicleID, DroppedOffAt
@@ -2843,6 +2878,7 @@ TransactionID -> Transactions
 Status TEXT! =Planned [Planned, At the shop, Waiting on parts, Done, Canceled]
 Notes TEXT
 use VehicleRegistrations | Registration, inspection, emissions, permits and title, each with its dates.
+@done Status = Not needed
 @home G06
 @blur DocumentLastFour
 @also E03 K06
@@ -2870,7 +2906,7 @@ use VehicleTrips | A mileage log entry for work, medical care, a charity or your
 @title Purpose, ToText, TripDate
 @subtitle PersonID, OrganizationID
 @date TripDate | Happened
-@money ReimbursedAmount | Earned | TripDate
+@money ReimbursedAmount | Refunded | TripDate
 ~EndOdometer INTEGER | Miles.
 ~StartOdometer INTEGER | Miles.
 +FromText TEXT
@@ -2885,6 +2921,7 @@ use VehicleTrips | A mileage log entry for work, medical care, a charity or your
 +ReimbursedAmount DECIMAL(8,2)
 
 table TireSets | A set of tires: size, age, miles and the right pressure.
+@done Status = Replaced, Sold
 @home G06
 @also G03
 @part Vehicles
@@ -2937,6 +2974,7 @@ extend ParkingSessions
 +AttachmentID -> Attachments | A photo of the sign or the spot.
 
 table VehicleCandidates | A vehicle you might buy: price, miles, title, test drive, ratings and recalls.
+@done Status = Bought, Ruled out
 @home G06
 @blur VIN
 @also D08 D03

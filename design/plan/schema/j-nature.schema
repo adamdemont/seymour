@@ -232,6 +232,7 @@ Status TEXT! =Regular [Regular, Not seen lately, Moved on, Died]
 Notes TEXT
 
 table HabitatFeatures | Something you put out for wildlife: feeder, bath, nest box, bat house, bee hotel, brush pile, native bed.
+@done Status = Gone
 @home J03
 @blur LocationText
 @also J04 G01
@@ -380,6 +381,7 @@ index PersonID, HappenedAt
 index PetID, HappenedAt
 
 table ScienceProjects | A count, survey or reporting project you can help: when it runs, how to join, and whether you have.
+@done Status = Done, Not for me
 @home J03
 @also J02 J05 J06 D05
 @title Name
@@ -400,6 +402,7 @@ Status TEXT! =Interested [Interested, Joined, Done, Not for me]
 Notes TEXT
 
 table NatureReports | A report you sent about nature: a banded bird, an invasive plant, a bloom, a fish kill, a hurt animal, a count. With who got it and what came back.
+@done Status = Answered, Closed
 @home J03
 @also J01 J02 J04 J05 J06 E04 D05 I05
 @title ReportKind, SubjectText, SpeciesID
@@ -531,6 +534,7 @@ CheckedDate DATE
 Notes TEXT
 
 use Outings | A hike, paddle, ride, climb, dive, fishing or camping day, planned or done. Who came, what you saw, what it cost and how it was hang on it.
+@done Status = Done, Canceled
 @home J01
 @also J02 J03 F03 I01 K04
 @title Name
@@ -586,6 +590,8 @@ IsPlannedRoute BOOLEAN! =false | The route to follow, not where you went. Turn a
 StartHiddenFeet INTEGER | How much of each end to leave out of exports, so home isn't shown.
 
 table CampStays | A campsite booked, wanted or stayed at: site, dates, rules, water and fire, and which site you'd ask for again.
+@done Status = Canceled
+@done Status = Booked for BookingOpensAt
 @home J01
 @blur ConfirmationNumber ArriveDate LeaveDate SiteText
 @also I01
@@ -797,6 +803,7 @@ check TryCount >= 1
 check Rating IS NULL OR Rating BETWEEN 1 AND 5
 
 table CaveVisitDetails | The cave side of an outing: permit, lights, cleaning before and after to protect bats, and what you noticed.
+@done CleanedAfterDate
 @home J01
 @also J03
 @part Outings
@@ -1073,6 +1080,7 @@ index DiveDate
 check Rating IS NULL OR Rating BETWEEN 1 AND 5
 
 table TestedWaters | Water you look after and test: a well, tap, pond, pool, hot tub, aquarium or rain barrel.
+@done Status = Gone
 @home J02
 @also G01 G05 J06 J03
 @title Name
@@ -1250,6 +1258,7 @@ KidsCanReach TEXT! =Yes [Yes, No]
 Notes TEXT
 
 use Plantings | Every plant you grow: a houseplant, a tree, a row of beans, a pot on the porch. Its care, problems, pictures and harvests hang on it.
+@done Status = Done, Died, Given away
 @home J04
 @also G01 G05 G02
 @title Nickname, SpeciesID, Variety
@@ -1586,6 +1595,7 @@ RetestDate DATE
 atmostone GardenID, GardenBedID, LawnID, CompostPileID
 
 table CompostPiles | A compost pile, tumbler, worm bin or leaf pile.
+@done Status = Used, Stopped
 @home J04
 @also J06
 @title Name
@@ -1871,6 +1881,7 @@ ChangeNextTime TEXT
 check Rating IS NULL OR Rating BETWEEN 1 AND 5
 
 table BreadBakeSteps | Each step of a bake with its planned and real time.
+@done DoneAt
 @home J05
 @part BreadBakes
 @title StepName
@@ -1942,6 +1953,7 @@ Notes TEXT
 check Magnification IS NULL OR Magnification > 0
 
 table NatureExperiments | A home or classroom nature project: grow slime mold, race it through a maze, a pond in a jar, a soil jar. Question, steps, safety and result.
+@done Status = Done
 @home J06
 @also B02 G02 J05 J04
 @title Name

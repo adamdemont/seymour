@@ -16,8 +16,8 @@ const PLACES = new Set('Continents WorldRegions Countries Regions States Countie
 export const BANNED = /militar|veteran|\bVA\b|DD-214|SF-180|\bGI Bill\b|religio|worship|church|baptism|\bfaith\b|\bprayer|casino|lotter|gambl|sportsbook|fantasy (league|team)|\bbets?\b|betting|TMDB|Blue Star/i;
 export const SECRET = /password(?!less)|passcode|\bPIN\b|CVV|SSN|SocialSecurityNumber|AccountNumber$|CardNumber$|SecretKey|PrivateKey|RecoveryCode$|SeedPhrase/;
 
-export const DATE_KINDS = ['Expires', 'Due', 'Renews', 'CancelBy', 'ReturnBy', 'Starts', 'Ends', 'Happened', 'Birthday', 'Anniversary', 'FollowUp', 'Appointment', 'Service', 'SupportEnds', 'Deadline'];
-export const MONEY_KINDS = ['Spent', 'Earned', 'Owed', 'Owned', 'Price', 'Planned', 'Saved'];
+export const DATE_KINDS = ['Expires', 'Due', 'Renews', 'CancelBy', 'ReturnBy', 'Starts', 'Ends', 'Happened', 'Birthday', 'Anniversary', 'FollowUp', 'Appointment', 'Expected', 'Service', 'SupportEnds', 'Deadline'];
+export const MONEY_KINDS = ['Spent', 'Earned', 'Owed', 'OwedToYou', 'Owned', 'Price', 'Planned', 'Saved', 'Refunded'];
 
 const clone = (x) => structuredClone(x);
 function fromCommons(t) {
@@ -121,9 +121,13 @@ export function loadPlan({ dir = path.join(HERE, 'schema'), lenient = false } = 
           const p = v.split(/\s*\|\s*/);
           if (k === 'home') t.meta.home = v.trim();
           else if (k === 'also') t.meta.also.push(...v.split(/[\s,]+/).filter(Boolean));
-          else if (k === 'title') t.meta.title = v.split(/\s*,\s*/);
+          else if (k === 'title') { const [a, ...more] = v.split(/\s*\|\s*/).map((x) => x.split(/\s*,\s*/)); t.meta.title = a; if (more.length) t.meta.titleElse = more; } // "A, B | C": C when A and B are empty
           else if (k === 'subtitle') t.meta.subtitle = v.split(/\s*,\s*/);
           else if (k === 'date') t.meta.dates.push({ col: p[0], kind: p[1], lead: p[2] ? Number(p[2]) : null, label: p[3] || null, at });
+          else if (k === 'basic' || k === 'list') t.meta[k] = v.split(/[\s,]+/).filter(Boolean); // the fields a form shows first; the columns a list shows
+          else if (k === 'group') { const m = /^([^:]+):\s*(.+)$/.exec(v.trim()); if (!m) err(`can't read @group ${v}`); else (t.meta.groups ??= []).push({ name: m[1].trim(), cols: m[2].split(/[\s,]+/).filter(Boolean) }); }
+          else if (k === 'label') (t.meta.labels ??= {})[p[0]] = p[1];
+          else if (k === 'done') { const m = /^(\w+)(?:\s*=\s*(.+?))?(?:\s+for\s+([A-Z]\w+(?:,\s*\w+)*))?$/.exec(v.trim()); if (!m) err(`can't read @done ${v}`); else (t.meta.done ??= []).push({ col: m[1], is: m[2] ? m[2].split(/\s*,\s*/) : null, dates: m[3] ? m[3].split(/\s*,\s*/) : null, at }); } // these dates stop needing you
           else if (k === 'money') t.meta.money.push({ col: p[0], kind: p[1], date: p[2] || null, at });
           else if (k === 'blur') t.meta.blur.push(...v.split(/[\s,]+/).filter(Boolean));
           else if (k === 'part') t.meta.partOf = v.trim(); // a row that only makes sense inside its parent

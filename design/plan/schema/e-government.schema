@@ -75,6 +75,7 @@ use Offices | One elected or appointed seat, whoever holds it: what it does, its
 +index StateKey
 
 use OfficeHolders | A person in a seat, with dates. Phones and email sit on the person; past holders stay for the record.
+@done EndDate
 @home E01
 @blur MyNotes
 @also E02 E03 H02
@@ -208,6 +209,7 @@ extend Interactions
 
 # ------------------------------------------------------------ elections
 use Elections | One election, with every deadline that applies to your address.
+@done Status = Canceled
 @home E02
 @also K02 E01
 @title Name
@@ -290,6 +292,7 @@ use Elections | One election, with every deadline that applies to your address.
 #   Conditions TEXT | e.g. Student ID from a state school only.
 
 table VoterRegistrations | Your voter registration, or a family member's: where, what the state's lookup said, and when you last checked.
+@done Status = Canceled
 @home E02
 @also G04 E05
 @title 'Voter registration', PersonID
@@ -340,6 +343,7 @@ index ElectionID, SiteType
 @date ClosesDate | Ends
 
 use VotingHistory | One person and one election: the plan, the mail ballot's progress and whether it counted. Never who they voted for.
+@done Status = Skipped, Not eligible
 @home E02
 @also G02 K02
 @title ElectionID, PersonID
@@ -514,6 +518,7 @@ check IssueID IS NOT NULL OR LawID IS NOT NULL OR VoteID IS NOT NULL OR StanceTe
 check HowSure IS NULL OR HowSure BETWEEN 1 AND 5
 
 table PublicStatements | Something an official, candidate or party said, in their own words with a link: a position, a platform line or a promise to check on later.
+@done OutcomeDate
 @home E03
 @also E01 E02
 @title StatementType, QuoteText
@@ -540,6 +545,7 @@ OutcomeDate DATE
 check PersonID IS NOT NULL OR PoliticalPartyID IS NOT NULL
 
 table CivicOpenings | A way to take part: an open board seat, a petition, a poll worker job or an office to run for, with its deadline.
+@done AppliedDate
 @home E03
 @also E02 I03 A04
 @title Name
@@ -788,6 +794,9 @@ extend Establishments
 @also E06
 
 table GovernmentCases | Anything you sent a government office and are waiting on: an application, form, request, complaint or a pothole report. Calls about it are Interactions.
+@done Status = Fixed, Closed, Withdrawn
+@done Status = Sent, Received, Approved for SendByDate
+@done SentDate for NextStepDate
 @home E04
 @blur CaseNumberLastFour OutcomeText Notes MailTrackingNumber Latitude Longitude LocationText
 @also E01 E06 H02 G01 K06
@@ -898,6 +907,7 @@ AttachmentID -> Attachments
 
 # ------------------------------------------------------------ IDs and papers
 use PersonDocuments | IDs, licenses, certificates and vital records: when each expires, how to renew it and where the paper is. Last four only. Transcripts, wills, work certifications and library cards have their own lists.
+@done Status = Stolen, Replaced, Not for me
 @home K06
 @also E04 E02 I01 G02 G04 J01 E06
 @title Name, DocumentType, PersonID
@@ -908,7 +918,7 @@ use PersonDocuments | IDs, licenses, certificates and vital records: when each e
 @blur DocumentLastFour NameOnDocument ClassText
 ~Category TEXT! =ID [ID, License or permit, Record]
 ~PersonID -> People | Whose it is; empty means you.
-~DocumentType TEXT! [Passport, Passport card, Driver's license, Learner's permit, State ID, REAL ID, Trusted traveler, Visa, Residence permit, Work permit, International driving permit, Hunting license, Fishing license, Boating license, Pilot license, Park pass, Professional license, Firearm permit, Disabled parking permit, Business license, Voter registration, Birth certificate, Social Security card, Medicare card, Marriage certificate, Divorce decree, Death certificate, Adoption record, Naturalization certificate, Certificate of citizenship, Name change order, Vehicle title, Property deed, Credential evaluation, Immunization record, Student ID, Work ID, Other]
+~DocumentType TEXT! [Passport, Passport card, Driver's license, Learner's permit, State ID, REAL ID, Trusted traveler, Visa, Residence permit, Work permit, International driving permit, Amateur radio license, Hunting license, Fishing license, Boating license, Pilot license, Park pass, Professional license, Firearm permit, Disabled parking permit, Business license, Voter registration, Birth certificate, Social Security card, Medicare card, Marriage certificate, Divorce decree, Death certificate, Adoption record, Naturalization certificate, Certificate of citizenship, Name change order, Vehicle title, Property deed, Credential evaluation, Immunization record, Student ID, Work ID, Other]
 ~Status TEXT! =Active [Active, Expired, Renewing, Lost, Stolen, Replaced, Surrendered, Need to get, Requested, Not for me] | The papers most adults need start as Need to get.
 -IssuingCountryKey, IssuingStateKey, ReviewDate
 +StartRenewalDate DATE | Worked out: the expiration date less the days it takes to renew, so nothing lapses.
@@ -930,7 +940,7 @@ use PersonDocuments | IDs, licenses, certificates and vital records: when each e
 +RequestedDate DATE
 +ExpectedDate DATE
 +TaskID -> Tasks
-@date ExpectedDate | FollowUp | 0 | Has it come?
+@date ExpectedDate | Expected | 0 | Has it come?
 @money Fee | Planned | RequestedDate
 @also H03
 +RenewalRuleKey TEXT | The shipped renewal rule that fills the renewal page and lead days.
@@ -952,6 +962,8 @@ use PersonDocuments | IDs, licenses, certificates and vital records: when each e
 #   GracePeriodText TEXT | What still works after it expires.
 
 use Permits | A permit tied to a home, project, vehicle, pet, event or business. Personal licenses and IDs are in PersonDocuments.
+@done Status = Closed, Canceled
+@done ClosedDate
 @home E07
 @also G01 G05 I03 G04 E04
 @title Name
@@ -977,6 +989,7 @@ use Permits | A permit tied to a home, project, vehicle, pet, event or business.
 +ClosedDate DATE | Final inspection passed. An open permit can hold up a sale.
 +TransactionID -> Transactions
 table PermitInspections | One inspection a permit needs, in order, and how it went.
+@done Status = Not needed
 @home E07
 @also G01
 @part Permits
@@ -1045,6 +1058,7 @@ use Rights | A right or a duty in plain words: where it applies, who enforces it
 #   unique RightID, LanguageCode, URL
 
 table IncidentReports | What happened, written down while it is fresh: names, times and exact words, for a complaint, a claim or a lawyer.
+@done ReportedDate for ReportByDate
 @home E05
 @also H02 A01 G01 I01 D06
 @title IncidentType, Title
@@ -1177,6 +1191,8 @@ BenefitCaseID -> BenefitCases | Once you apply.
 unique PrivateQuizID, BenefitProgramID
 
 use BenefitCases | One help program for you or someone you help: application, amount, deposit day, renewal and office. Last four of the case number only.
+@done Status = Ended
+@done Status = Submitted for ApplyByDate
 @home E06
 @also D02 G02 F02 G04 K06
 @title Program, ProgramName, PersonID
@@ -1184,7 +1200,7 @@ use BenefitCases | One help program for you or someone you help: application, am
 @date ApplyByDate | Deadline | 30 | Last day to apply
 @date OverpaymentRespondByDate | Deadline | 10 | Appeal or ask for a waiver by
 @date RenewalDate | Renews | 45 | Renewal papers due
-@date NextDepositDate | Happened | 0 | Next deposit
+@date NextDepositDate | Expected | 0 | Next deposit
 @date InterviewAt | Appointment | 1 | Benefits interview
 @date AnswerDueDate | FollowUp | 0 | They should have answered
 @date PapersDueDate | Deadline | 7 | Papers due
@@ -1255,6 +1271,7 @@ use BenefitCases | One help program for you or someone you help: application, am
 ~CaseNumberLastFour TEXT | Last four only. Never the full number.
 
 table BenefitCertifications | One week you certified for unemployment: hours, earnings, job contacts and whether it paid.
+@done Status = Paid
 @home E06
 @also A04
 @part BenefitCases
@@ -1277,6 +1294,7 @@ Notes TEXT
 unique BenefitCaseID, WeekEndingDate
 
 table BenefitChangeReports | A change you may have to tell a program about, by when, and proof that you did.
+@done ReportedDate
 @home E06
 @blur ChangeType DetailText OldAmount NewAmount NewBenefitAmount ConfirmationText
 @also A01 G02 G04
@@ -1302,6 +1320,7 @@ NewBenefitAmount DECIMAL(10,2) | What they set it to.
 NewAmountFromDate DATE
 
 table HelperPermissions | Who may act for whom with an office: the form, what it allows and when it ends. For helping a parent, or letting an official's office ask about your case.
+@done EndedEarlyDate
 @home E06
 @blur WhatItAllows Notes
 @also G02 E01 H03 F05
@@ -1368,6 +1387,7 @@ unique DisasterNumber, CountyKey
 
 # ------------------------------------------------------------ laws, rules and local answers
 use Laws | A bill, law, rule, ordinance, constitution, charter or ballot measure. Sections nest under their law; the text itself is in LawVersions.
+@done Status = Withdrawn
 @home E07
 @also E01 E02 E03 E05 I04
 @title Citation, Name
@@ -1467,6 +1487,7 @@ use PersonVotes | How each official you can see voted. Kept for your officials a
 +ReasonURL TEXT
 
 use CourtCases | A public court case or ruling you follow. Your own cases are LegalMatters.
+@done Status = Dismissed, Settled
 @home E07
 @also E05 H02
 @title Name, Citation
@@ -1518,7 +1539,7 @@ table LegalTimeLimits | A typical time limit to sue, appeal, answer or return a 
 @title Name
 @subtitle PlaceKey
 Name TEXT! | e.g. Return a security deposit.
-LimitTopic TEXT! [Sue over a contract, Sue over an injury, Collect a debt, Return a deposit, Answer a lawsuit, Appeal a ruling, Small claims, Work complaint, Housing complaint, Insurance claim, Claim against a government, Traffic ticket, Records request reply, Other]
+LimitTopic TEXT! [Sue over a contract, Sue over an injury, Collect a debt, Return a deposit, Answer a lawsuit, Appeal a ruling, Small claims, Work complaint, Housing complaint, Insurance claim, Claim against a government, Claims against an estate, Traffic ticket, Records request reply, Other]
 PlaceKey TEXT!
 LimitNumber INTEGER!
 LimitUnit TEXT! [Days, Business days, Months, Years]
@@ -1530,6 +1551,8 @@ CheckedDate DATE!
 unique PlaceKey, LimitTopic, Name
 
 table PublicComments | A comment you sent, or mean to send, on a proposed rule or a meeting item.
+@done Status = Skipped
+@done Status = Sent for DueDate
 @home E07
 @blur Side DraftText WhyItMattersText
 @also E04 E01
@@ -1578,6 +1601,7 @@ DocumentsURL TEXT
 ContractID -> Contracts | The covenants you agreed to.
 Notes TEXT
 table AssociationNotices | A letter, fine, vote or approval between you and your association, with its deadline and your reply.
+@done Status = Answered, Fixed, Paid, Dropped, Closed
 @home E07
 @also G01 H02
 @part HomeAssociations

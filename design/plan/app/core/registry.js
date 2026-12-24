@@ -26,8 +26,11 @@ export function titleOf(t, row, tables, lookup, parts = null, depth = 0) {
     const r = tables.get(c.references); const linked = depth < 3 && r ? lookup(c.references, v) : null;
     return linked ? titleOf(r, linked, tables, lookup, null, depth + 1) : null;
   }).filter(Boolean).join(' ').trim();
+  if (!out && !parts) for (const other of t.meta.titleElse ?? []) { const x = titleOf(t, row, tables, lookup, other, depth); if (x) return x; }
   return out || null;
 }
+/** A date stops needing you once the row says it's settled: paid, returned, canceled (the table's @done lines). */
+export const isDone = (t, row, col) => (t.meta.done ?? []).some((d) => (!d.dates || d.dates.includes(col)) && (d.is ? d.is.includes(row[d.col]) : row[d.col] !== null && row[d.col] !== undefined && row[d.col] !== 0 && row[d.col] !== ''));
 export function registryRows(t, row, tables, lookup) {
   const record = {
     EntityType: t.name, EntityKey: row.Key, Title: titleOf(t, row, tables, lookup),
@@ -38,7 +41,7 @@ export function registryRows(t, row, tables, lookup) {
   const live = !row.TrashedAt; const type = (n) => t.columns.find((c) => c.name === n)?.type;
   const dates = !live ? [] : t.meta.dates.flatMap((d) => {
     const v = day(row[d.col], type(d.col)); if (!v) return [];
-    return [{ EntityType: t.name, EntityKey: row.Key, DateField: d.col, DateKind: d.kind, Label: d.label || words(d.col), DateValue: v, MonthDay: YEARLY.has(d.kind) && v.length === 10 ? v.slice(5) : null, LeadDays: d.lead ?? null, ModuleCode: t.meta.home ?? null }];
+    return [{ EntityType: t.name, EntityKey: row.Key, DateField: d.col, DateKind: d.kind, Label: d.label || words(d.col), DateValue: v, MonthDay: YEARLY.has(d.kind) && v.length === 10 ? v.slice(5) : null, LeadDays: d.lead ?? null, IsDone: isDone(t, row, d.col) ? 1 : 0, ModuleCode: t.meta.home ?? null }];
   });
   const money = !live ? [] : t.meta.money.flatMap((m) => (row[m.col] === null || row[m.col] === undefined ? [] : [{ EntityType: t.name, EntityKey: row.Key, MoneyField: m.col, MoneyKind: m.kind, Amount: Number(row[m.col]), MoneyDate: m.date ? day(row[m.date], type(m.date)) : null, ModuleCode: t.meta.home ?? null }]));
   const search = live && !t.meta.partOf ? { Title: record.Title, Body: t.columns.filter((c) => c.type === 'TEXT' && !c.options && TEXTY.test(c.name) && row[c.name]).map((c) => row[c.name]).join(' ') } : null;

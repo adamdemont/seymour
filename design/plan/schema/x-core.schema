@@ -4,7 +4,7 @@
 use People | Everyone: you, family, contacts, doctors, authors, artists, officials. One row per person, however many roles they have.
 @home K07
 @also A03 G02 F05 E02 I04 C03 C04 C05
-@title Prefix, FirstName, MiddleName, LastName, Suffix
+@title Prefix, FirstName, MiddleName, LastName, Suffix | KnownBy | Description
 @subtitle PersonKind
 @date Birthdate | Birthday | 14 | Birthday
 @date DeathDate | Anniversary | 7 | Remembrance
@@ -22,6 +22,7 @@ use People | Everyone: you, family, contacts, doctors, authors, artists, officia
 +IsDeceased BOOLEAN! =false | For someone who has died when you don't know the date. Stops birthday and get-in-touch cards.
 
 use Contacts | A person in your address book: how you know them and how you stay in touch. Birthday, phones and addresses sit on the person.
+@done ArchivedAt
 @home K07
 @blur Boundaries LetGoReason WhatsNew HowWeMet
 @also A03
@@ -136,7 +137,7 @@ use Organizations | Every company, bank, school, clinic, agency, team, band, pub
 @subtitle OrganizationType, MyStatus
 ~WikipediaSlug TEXT | The end of its Wikipedia address, e.g. Solar_eclipse.
 ~YearFounded INTEGER | e.g. 1987.
-~OrganizationType TEXT [Company, Studio, Production company, TV Network, Streaming service, Record label, Band, Publisher, Sports team, Sports league, School, University, Government agency, Nonprofit, Bank or credit union, Insurance company, Medical practice or hospital, Utility, Landlord or property manager, Law firm, Court, News outlet, Union, Club or association, Store or restaurant, Other] | What kind of organization (Industries is the business sector).
+~OrganizationType TEXT [Company, Studio, Production company, TV Network, Streaming service, Record label, Band, Publisher, Sports team, Sports league, School, University, Government agency, Nonprofit, Bank or credit union, Insurance company, Medical practice or hospital, Utility, Landlord or property manager, Law firm, Court, News outlet, Union, Club or association, Store or restaurant, Theater company, Radio station, Other] | What kind of organization (Industries is the business sector).
 -EmployeeCountRange, Slug
 +Phone TEXT
 +Email TEXT
@@ -162,7 +163,7 @@ use Establishments | One real place you can go: a store, clinic, park office, th
 @also I03 F05 D08 C05 C09 C11 I01 B01 E04 E02
 @subtitle EstablishmentType, AddressID
 ~AdmissionCost TEXT [Free, Pay what you wish, Discounts, Paid] | For places to visit.
-~EstablishmentType TEXT! [Office, Store, Restaurant, Warehouse, Factory, Medical facility, Pharmacy, Dental office, Vet clinic, Gym, Government office, Polling place, Venue, Lodging, Airport, School, Library, Museum, Park, Trailhead, Beach, Campground, Cinema, Drive-in, Comedy club, Theater, Garage, Bank branch, Recycling center, Shelter, Zoo or aquarium, Garden, Market, Other]
+~EstablishmentType TEXT! [Office, Store, Restaurant, Warehouse, Factory, Medical facility, Pharmacy, Dental office, Vet clinic, Gym, Government office, Polling place, Venue, Lodging, Airport, School, Library, Museum, Park, Trailhead, Beach, Campground, Cinema, Drive-in, Comedy club, Theater, Garage, Bank branch, Recycling center, Shelter, Zoo or aquarium, Garden, Market, Courthouse, Funeral home, Cemetery, Kennel, Stadium or arena, Sports field, Ice rink, Pool, Community center, Other]
 ~OrganizationID -> Organizations
 +Latitude DECIMAL(9,6)
 +Longitude DECIMAL(9,6)
@@ -239,6 +240,8 @@ use Calendars
 +CalendarKind TEXT! =Mine [Mine, Subscribed, Module, Holidays]
 +ModuleCode TEXT | The module that fills it.
 use CalendarEvents | Anything on your calendar: appointments, interviews, classes, visits, deadlines you block time for. Modules add their details in their own tables.
+@done Status = Canceled
+@done CanceledAt
 @home K02
 @blur Description LocationText Notes OutcomeNotes ConfirmationNumber MeetingURL
 @title Title
@@ -280,6 +283,8 @@ use TaskTemplateItems
 +AppliesWhen TEXT | JSON condition, e.g. {"hasPets": true}. Steps that don't fit you are left out.
 +LinkURL TEXT
 use Goals
+@done Status = Completed, Canceled
+@done CompletedAt
 @home K03
 @also A01 B02 F03 C03 D02
 @subtitle Status, TargetDate
@@ -291,6 +296,8 @@ use Goals
 +CurrentValue DECIMAL(12,2) | Counted from your records when MeasureType allows, else typed.
 +LessonsLearned TEXT
 use Projects | One project engine: home repairs, crafts, job searches, school projects. Modules add supplies, contractors or files.
+@done Status = Completed, Canceled
+@done CompletedAt
 @home K03
 @also C02 G01 A01 B01
 @subtitle ProjectKind, Status
@@ -307,6 +314,8 @@ use Projects | One project engine: home repairs, crafts, job searches, school pr
 +PauseReason TEXT
 +NextStepText TEXT
 use Tasks | Everything to do, from every module, in one list. A rule or template says where it came from.
+@done Status = Completed, Canceled
+@done CompletedAt
 @home K03
 @also G01 G02 A04 F05 H02 L04
 @subtitle DueDate, Status, ProjectID
@@ -351,6 +360,7 @@ use TaskDependencies
 @home K03
 @part Tasks
 table RecordReminders | A reminder on any record and any of its dates: how early, how often, snoozed or done. The reminder center lists them all.
+@done DoneAt
 @home X
 @blur Label DetailText
 @also K02 K03
@@ -381,6 +391,7 @@ DetailText TEXT | What to have ready when it shows.
 
 # ------------------------------------------------------------ files, notes, links, tags
 use Attachments | Every file, once, attached to the record it belongs to. The bytes stay on your devices and in your own cloud.
+@done ShreddedDate
 @home K06
 @blur FullText Description PictureText Notes
 @also D09 F05 H01 G03
@@ -427,6 +438,7 @@ SortOrder INTEGER
 unique AttachmentID, EntityType, EntityKey
 @title AttachmentID, Role
 use Notes | A note on any record, or on its own.
+@done AnsweredAt
 @home K04
 @blur Content AnswerText
 @also X
@@ -524,6 +536,7 @@ use Lists | One list engine: groceries, packing, gifts, watchlists, rankings, an
 +Icon TEXT
 @date DueDate | Due | 1 | List needed by
 use ListItems
+@done IsChecked
 @home K05
 @part Lists
 @title Text
@@ -555,6 +568,7 @@ use Citations | Where a fact on a record came from, and when it was last checked
 @home X
 @title Publisher, Title
 use Highlights | A quote or a moment saved from an article, book, episode or video.
+@done ReviewStoppedAt
 @home K01
 @also C03 C07 B03
 @title Quote, Note
@@ -612,6 +626,8 @@ use StorageLocations
 @subtitle LocationType, RoomID
 @blur ContentsText
 use Trips
+@done Status = Completed, Canceled
+@done Status = Booked for DecideByDate
 @home I01
 @subtitle StartDate, Status
 @blur StartDate EndDate
@@ -966,6 +982,7 @@ HelpText TEXT | How to get it when it's missing.
 AppliesWhen TEXT | JSON condition, e.g. {"isSelfEmployed": true}. Parts that don't fit you are left out.
 CoversPrivate BOOLEAN! =false | Black out account and ID numbers on this part first.
 table SentDocuments | A letter or packet you made: the finished copy, who got it, how it went and when an answer is due.
+@done Status = Answered, Closed
 @home X
 @blur FinalText RecipientText TrackingNumber FilledValues ReplySummary
 @also H01 H02 D03 D06 K06
@@ -1004,6 +1021,7 @@ ReplyAttachmentID -> Attachments | Their answer.
 OutcomeAmount DECIMAL(12,2) | Money it got back or saved you.
 @money OutcomeAmount | Saved | RepliedDate
 table SentDocumentItems | What went into a packet, so you can prove it later.
+@done IsNotNeeded
 @home X
 @part SentDocuments
 @title Label
@@ -1020,8 +1038,11 @@ IsNotNeeded BOOLEAN! =false | This part doesn't apply to you.
 WhyMissing TEXT | e.g. Asked the bank for it on Monday.
 ExpectedDate DATE
 TaskID -> Tasks | The task to get it.
-@date ExpectedDate | FollowUp | 0 | Packet paper expected
+@date ExpectedDate | Expected | 0 | Packet paper expected
 table Appeals | One denial and your fight against it: insurance, benefits, school, loan, permit. Deadline first.
+@done Status = Won, Dropped
+@done Status = Filed for DeadlineDate
+@done FiledDate for DeadlineDate
 @home X
 @blur DenialReason Argument CaseNumberLastFour DecisionText
 @also D06 E06 F05 B01 H02
@@ -1029,7 +1050,7 @@ table Appeals | One denial and your fight against it: insurance, benefits, schoo
 @subtitle Status, DenialDate
 @date DeadlineDate | Deadline | 10 | Appeal deadline
 @date DenialDate | Happened
-@money AmountAtStake | Owed | DenialDate
+@money AmountAtStake | OwedToYou | DenialDate
 Name TEXT!
 EntityType TEXT | The claim, case or application that was denied. Empty until it has its own record.
 EntityKey TEXT
@@ -1092,10 +1113,10 @@ FixKind TEXT [Repaired, Replaced, Refunded, Thrown away, Kept using it]
 RefundAmount DECIMAL(10,2)
 NoticeSentDate DATE | When you told the maker.
 @date FixedDate | Happened
-@money RefundAmount | Saved | FixedDate
+@money RefundAmount | Refunded | FixedDate
 use ScamChecks | One check for any offer, call, listing, job or email that asks for money or details.
 @home X
-@blur SenderContact FromPhoneText AmountLost
+@blur SenderContact AmountLost
 @title Summary
 @also L04 A04 G04 E06 D04 D07 D08
 @subtitle OrganizationID, Verdict
@@ -1581,6 +1602,7 @@ LeavesOutPrivate BOOLEAN! =true | Private, hidden, locked and device-only record
 FromDate DATE
 UntilDate DATE | For a while only, such as a sitter's weekend.
 table ShareLinks | One encrypted link that ends by itself. Private and hidden records are never in it unless you tick them one by one.
+@done RevokedAt
 @home X
 @also D06 H02 I01 K06
 @title Name

@@ -35,7 +35,7 @@ export class Store {
     if (c.references) { const id = typeof v === 'object' ? v.ID : typeof v === 'string' && !/^\d+$/.test(v) ? this.byKey(c.references, v)?.ID : Number(v); if (!id || !this.get(c.references, id)) throw new Problem(c.name, `Pick a ${c.references} row that exists (${String(v)}).`); return id; }
     if (c.type === 'BOOLEAN') return v === true || v === 1 || v === '1' || v === 'true' || v === 'Yes' ? 1 : 0;
     if (c.type === 'DATETIME') { const n = typeof v === 'number' ? v : /^\d{4}-\d\d-\d\d$/.test(v) ? fromDay(v) : Date.parse(v); if (!Number.isFinite(n)) throw new Problem(c.name, 'Use a date and time.'); return n; }
-    if (c.type === 'DATE') { const s = typeof v === 'number' ? toDay(v) : String(v).trim(); if (!/^\d{4}(-\d\d(-\d\d)?)?$/.test(s)) throw new Problem(c.name, 'Use a year, a month or a day, such as 1985, 1985-09 or 1985-09-09.'); return s; }
+    if (c.type === 'DATE') { const s = typeof v === 'number' ? (v < 1e5 ? String(v) : toDay(v)) : String(v).trim(); if (!/^\d{4}(-\d\d(-\d\d)?)?$/.test(s)) throw new Problem(c.name, 'Use a year, a month or a day, such as 1985, 1985-09 or 1985-09-09.'); return s; }
     if (c.type === 'INTEGER' || c.type === 'REAL' || /^DECIMAL/.test(c.type)) { const n = Number(String(v).replace(/[$,\s]/g, '')); if (!Number.isFinite(n)) throw new Problem(c.name, 'Use a number.'); if (c.type === 'INTEGER') return Math.round(n); const d = /,\s*(\d+)\)/.exec(c.type); return d ? Number(n.toFixed(Number(d[1]))) : n; }
     const s = String(v);
     if (/LastFour$/.test(c.name) && s.length > 4) throw new Problem(c.name, 'Only the last four characters, never the whole number.');

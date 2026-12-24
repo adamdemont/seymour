@@ -47,6 +47,7 @@ check CheckEveryMinutes IS NULL OR CheckEveryMinutes >= 5
 index CategoryID, Name
 
 use Feeds | One address a source publishes at: its blog, podcast, channel, newsletter or calendar. Everything new comes in through a feed and takes its type. Empty choices follow the source.
+@done Status = Stopped
 @home K01
 @also C06 C10
 @title Name
@@ -638,6 +639,7 @@ use AvailabilityRules | The hours you're normally open for plans or calls, so "f
 +UntilDate DATE
 @date UntilDate | Ends | 7 | These hours end
 table TimeOffers | Open times you sent to someone, held on your calendar until they pick one.
+@done Status = Let go
 @home K02
 @also K07 A04
 @title Name
@@ -958,6 +960,7 @@ EndDate DATE | Empty = until you're ready.
 Reason TEXT [Illness, Travel, Rest, Injury, Busy, Other]
 Notes TEXT
 table PeriodReviews | A look back you kept: the ten-minute weekly review, the monthly money meeting or the year-end review, with what you decided. One row for each period.
+@done FinishedAt
 @home K03
 @blur WentWell WasHardText
 @also K04 X
@@ -993,6 +996,7 @@ FocusGoalID -> Goals | One goal for next month or year.
 @blur MoneyIn MoneyOut Saved DebtPaid NetWorth
 
 table ErrandRuns | One loop of errands, grouped by place and opening hours.
+@done Status = Done, Canceled
 @home K03
 @also D08 I01
 @title Name
@@ -1124,6 +1128,7 @@ LastShownDate DATE
 SortOrder INTEGER
 
 table LaterLetters | A letter or recording for yourself or someone else, sealed until a date or a moment you choose.
+@done OpenedAt
 @home K04
 @also H03 G02
 @title Name
@@ -1149,6 +1154,7 @@ ReplyText TEXT | What you'd say back now.
 check SealedAt IS NULL OR OpenOnDate IS NOT NULL OR OpenWhenText IS NOT NULL
 
 table LaterQuestions | A question about today that comes back in a month or a year, beside what you wrote then.
+@done AnsweredAt
 @home K04
 @blur QuestionText MyGuess AnswerText
 @title QuestionText
@@ -1189,6 +1195,8 @@ Status TEXT! =Not started [Not started, Writing, Done, Skipped]
 SortOrder INTEGER! =0
 
 table Decisions | A choice, before and after: the options, why you chose, what you expect, and a look back months later. Lists' decide helper uses the same page.
+@done Status = Dropped
+@done Status = Decided for DecideByDate
 @home K04
 @blur SituationText WhyText ExpectText WorstCaseText WhatHappenedText LessonText
 @also K05 A04 G04
@@ -1409,6 +1417,7 @@ CheckedDate DATE
 IsBuiltIn BOOLEAN! =true
 IsYourChange BOOLEAN! =false
 table FileCopies | Where each paper or file is kept: the original and every copy, on a drive, in a fireproof box, at a relative's house.
+@done ReturnedDate
 @home K06
 @blur PlaceText KeptWhere
 @also H03 I05
@@ -1417,7 +1426,7 @@ table FileCopies | Where each paper or file is kept: the original and every copy
 AttachmentID -> Attachments
 PersonDocumentID -> PersonDocuments
 LibraryExportID -> LibraryExports | A whole backup.
-KeptWhere TEXT! [Filing cabinet, Fireproof box, Safe-deposit box, USB drive, Computer, Cloud folder, With a person, With an office, Printed binder, Other]
+KeptWhere TEXT! [Filing cabinet, Fireproof box, Safe-deposit box, USB drive, Computer, Cloud folder, With a person, With an office, Printed binder, Don't know, Other]
 PlaceText TEXT
 StorageLocationID -> StorageLocations
 WithPersonID -> People
@@ -1429,6 +1438,7 @@ Notes TEXT
 check AttachmentID IS NOT NULL OR PersonDocumentID IS NOT NULL OR LibraryExportID IS NOT NULL
 
 table PaperDrawers | One drawer, box or pile you're turning digital, a little at a time.
+@done Status = Done
 @home K06
 @blur WhatIsInIt
 @title Name
@@ -1447,6 +1457,7 @@ MinutesSpent INTEGER! =0
 FinishedDate DATE
 SortOrder INTEGER
 table FilledForms | A PDF form you filled and signed here: the blank, the finished copy and where each answer came from.
+@done Status = Signed, Sent, Accepted for DueDate
 @home K06
 @also H01 E04 B01 F05
 @title Name
@@ -1484,6 +1495,7 @@ SortOrder INTEGER
 # ============================================================ K07 Contacts
 
 table PeopleGroups | Every group of people, once: a couple, household, team, club, book club, study group, neighborhood group, or friends splitting a trip. Who is in it, when it meets, dues, and how costs are shared.
+@done LeftDate
 @home K07
 @also A03 I03 G02
 @blur Phone Email Notes
@@ -1595,6 +1607,8 @@ index ValueText
 
 extend People
 +IsBirthYearKnown BOOLEAN! =true | Untick when you know the day but not the year: pick any year, and the age is never shown.
+~FirstName TEXT | Leave empty when you only know a last name or a nickname.
++check FirstName IS NOT NULL OR LastName IS NOT NULL OR KnownBy IS NOT NULL OR Description IS NOT NULL
 extend Contacts
 @date NextDetailsCheckDate | FollowUp | 0 | Ask for current details
 +MetPlaceName TEXT
@@ -1606,6 +1620,7 @@ extend Contacts
 +ArchivedAt DATETIME | Let go: kept, but out of lists, reminders and memories.
 +LetGoReason TEXT [Lost touch, By choice, Work ended, Died, Other]
 +IsPrivateContact BOOLEAN! =false | Hidden until the second check.
+-Circles, IsEmergencyContact
 table EmergencyContacts | Who to call first, for you, a child, a parent or a pet, in order, with what they may do.
 @home K07
 @also F05 G02 G06 B01 I05 X
@@ -1628,6 +1643,7 @@ unique? ForPetID, ContactPersonID
 unique ContactPersonID where ForPersonID IS NULL AND ForPetID IS NULL
 
 table PersonUpdates | News about someone: a new job, a baby, a loss, and the kind thing to do next.
+@done RespondedAt
 @home K07
 @blur Notes HeardFrom NextStepText
 @also A03 G02
@@ -1684,6 +1700,7 @@ WasReturned BOOLEAN! =false | Came back: ask for the new address.
 SortOrder INTEGER
 check PersonID IS NOT NULL OR PeopleGroupID IS NOT NULL
 table DetailChecks | One "is this still right?" you sent someone, and what they answered.
+@done Status = Answered
 @home K07
 @blur AnswerJSON
 @title PersonID
@@ -1700,6 +1717,7 @@ AnswerJSON TEXT | The details they gave, shown beside yours until you accept the
 AnsweredAt DATETIME
 ChangeBatchID -> ChangeBatches | What accepting it changed.
 use Dates | A date: who (a first name is enough), when, where, a friend who gets a safety check-in, and how it went.
+@done Status = Went
 @home K07
 @also L04
 @title PersonName, PlaceName
@@ -1726,13 +1744,16 @@ use Dates | A date: who (a first name is enough), when, where, a friend who gets
 @money Cost | Spent | StartAt
 
 use MailItems | Letters, cards and packages, sent or received.
+@done Status = Returned
+@done Status = Sent, Delivered for ClaimByDate
+@done SentDate for ExpectedDate
 @home K07
 @blur TrackingNumber OrderNumber Description
 @also G01 D08 K06
 @title MailType, Description, FromName
 @subtitle PersonID, Status, SentDate
 @date RespondByDate | Deadline | 3 | Answer this letter
-@date ExpectedDate | Due | 0 | Package expected
+@date ExpectedDate | Expected | 0 | Package expected
 @date SentDate | Happened
 @date DeliveredDate | Happened
 @money PostageCost | Spent | SentDate

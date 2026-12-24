@@ -23,6 +23,12 @@ use Vehicles | optional new description     start from commons' table (always lo
 @also D02 I01                               modules that show part of it
 @title ModelYear, VehicleModelID, Nickname  columns that name a row (links use the linked row's name; 'text' is literal)
 @subtitle LicensePlate
+@basic Nickname, ModelYear, MakeModelText        what a form shows first, in this order; the rest sits under More
+@list MakeModelText, Status, PurchaseDate      columns a list shows after the title
+@group Money: PurchasePrice PayoffAmount      a small heading under More
+@label MakeModelText | Make and model         when the column name reads badly
+@title A, B | C                               C is used when A and B are both empty
+@done Status = Sold, Returned                these dates stop needing you (also: @done PaidDate, @done PaidDate for DueDate)
 @date RegistrationEndDate | Expires | 45 | Registration ends     kind, days of notice, label
 @money PurchasePrice | Spent | PurchaseDate                      kind, and the date it counts on
 @blur VIN LicensePlate                      extra columns privacy mode blurs (money and health blur anyway)

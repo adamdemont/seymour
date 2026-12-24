@@ -18,6 +18,7 @@ source ssa-survivors | Social Security survivor benefits | https://www.ssa.gov |
 
 # ------------------------------------------------------------ H01 contracts
 use Contracts | Anything you agreed to or are about to: a lease, gym, phone plan, car, contractor, job, side work, waiver or a deal with a friend.
+@done Status = Ended, Canceled, Declined
 @home H01
 @blur Summary Notes EndConfirmation
 @money SetupFee | Planned | SignedDate
@@ -131,6 +132,8 @@ use ContractParties | Everyone on a contract beyond the main other side: roommat
 +check SharePercent IS NULL OR SharePercent BETWEEN 0 AND 100
 
 use ContractObligations | What each side promised, as a checklist: work, payments, repairs, things to return.
+@done Status = Done, Waived
+@done DoneDate for DueDate
 @home H01
 @money PaidAmount | Planned | DoneDate
 @also K03
@@ -186,6 +189,7 @@ use Signatures | Every signature: what you signed, where, when, how and who saw 
 +check SignerPersonID IS NOT NULL OR SignerText IS NOT NULL
 
 table ContractVersions | Each version of the words: draft, final, amendment, or new terms a company sent.
+@done DecidedDate
 @home H01
 @also K06 K01
 @part Contracts
@@ -240,6 +244,7 @@ Notes TEXT
 check EndPosition IS NULL OR StartPosition IS NULL OR EndPosition >= StartPosition
 
 table WaiverDetails | What a waiver or permission slip was for and what it gave up.
+@done ReturnedDate for ReturnFormByDate
 @home H01
 @also G02 I01 F03
 @part Contracts
@@ -395,6 +400,8 @@ InteractionID -> Interactions | The call or email where it happened.
 SentDocumentID -> SentDocuments
 
 table Warranties | A promise that comes with a thing or a job: the maker's warranty, a store or contractor's guarantee, a service agreement, a card's extra months. Paid protection plans are in Insurance.
+@done RegisteredDate for RegisterByDate
+@done StoppedDate for EndDate
 @home G03
 @also H01 D06 G01 G06 L01 D08
 @title Name
@@ -404,7 +411,7 @@ table Warranties | A promise that comes with a thing or a job: the maker's warra
 @date StoppedDate | Ends | 0 | Warranty stopped
 @money ServiceFee | Price
 Name TEXT! | e.g. Refrigerator compressor, 10 years. One item can have several.
-WarrantyType TEXT! =Maker's warranty [Maker's warranty, Store guarantee, Workmanship, Service agreement, Home builder's, Card protection, Dental or medical device, Other]
+WarrantyType TEXT! =Maker's warranty [Maker's warranty, Store guarantee, Workmanship, Service agreement, Home builder's, Card protection, Dental or medical device, Protection plan, Home warranty, Other]
 BelongingID -> Belongings | The item shows its nearest end date from here.
 VehicleID -> Vehicles
 EntityType TEXT | Anything else it covers: an appliance, a home project, a repair, a part, a dental crown.
@@ -436,6 +443,7 @@ Notes TEXT
 check EndDate IS NULL OR IsLifetime = 0
 
 table WarrantyClaims | One time you asked for a repair, replacement or refund under a warranty. Claims on a paid plan are insurance claims.
+@done Status = Fixed, Replaced, Refunded, Dropped
 @home G03
 @blur ClaimLastFour
 @also H01 D06
@@ -462,6 +470,9 @@ Notes TEXT
 
 # ------------------------------------------------------------ H02 legal matters
 use LegalMatters | Any problem with a legal side: a dispute, ticket, claim, divorce, injury, workplace or court case. One page holds its people, dates, papers and money.
+@done Status = Settled, Closed
+@done ClosedDate
+@done FiledDate for FileByDate
 @home H02
 @also E05 G02 D06
 @title Name
@@ -592,6 +603,7 @@ SortOrder INTEGER
 unique? LegalMatterID, EvidenceNumber
 
 use LegalMatterDocuments | The papers of a case: filings, orders, letters and forms, with who filed them and when.
+@done FiledDate
 @home H02
 @blur Name Notes
 @also K06
@@ -635,6 +647,7 @@ ProofFiledDate DATE
 Cost DECIMAL(8,2)
 
 use MatterDeadlines | A date you can't miss, how it was counted, and proof that you met it.
+@done Status = Done, Not needed
 @home H02
 @blur Name Notes
 @date DoneDate | Happened
@@ -706,6 +719,7 @@ NextCourtDateID -> CourtDates
 check LegalMatterID IS NOT NULL OR FineTicketID IS NOT NULL OR JuryServiceID IS NOT NULL OR ImmigrationCaseID IS NOT NULL OR EstateID IS NOT NULL
 
 table MatterOutcomes | How it ended, or part of it: a settlement, judgment, order or dismissal, and whether it was paid.
+@done PaidInFullDate for PaymentDueDate
 @home H02
 @blur Summary WhatItRequires
 @part LegalMatters
@@ -738,6 +752,8 @@ ContractID -> Contracts | The settlement agreement and its promises.
 AttachmentID -> Attachments
 
 table MatterMoney | Losses and money that could come back. What you spend is in costs on the matter; together they make the running total.
+@done Status = Counted, Paid
+@done Status = Approved for ApplyByDate
 @home H02
 @money HourlyRate | Price
 @also D02
@@ -833,6 +849,7 @@ check Minutes >= 0
 check LegalMatterID IS NOT NULL OR EstateID IS NOT NULL OR LegalFeeAgreementID IS NOT NULL
 
 table LegalHelpRequests | Places you asked for free or low-cost legal help, and what they said.
+@done Status = Not a fit, Done
 @home H02
 @blur WhatTheyNeed WhatTheySaid
 @also H01 D04 I03
@@ -860,6 +877,8 @@ SourceURL TEXT
 check OrganizationID IS NOT NULL OR NameText IS NOT NULL
 
 table FineTickets | A ticket, fine or violation notice: pay, fight or take a class, by when, and what it does to your points.
+@done Status = Paid, Dismissed, Closed
+@done PaidDate for PayByDate
 @home H02
 @blur TicketLastFour WhatItSays PlaceText Notes
 @money LateAmount | Planned | RespondByDate
@@ -910,6 +929,7 @@ Notes TEXT
 index VehicleID, IssuedDate
 
 table JuryServices | A jury summons: when, where, postponing, and what your job and the court pay.
+@done Status = Answered, Not needed, Not picked
 @home H02
 @blur JurorLastFour ExcuseReason
 @date PostponedToDate | Appointment | 7 | Jury duty, new date
@@ -965,6 +985,7 @@ ProofSentDate DATE
 unique JuryServiceID, PersonOrganizationID
 
 table ProtectiveOrders | A protective or no-contact order: who it protects, what it bars, and when it ends.
+@done Status = Ended, Renewed
 @home H02
 @blur OrderType DistanceText PlacesCoveredText WhatItBars Notes
 @also G02 F06
@@ -1003,6 +1024,7 @@ ReportNumber TEXT | The police report number, to ask for a copy.
 MatterEventID -> MatterEvents
 
 table NameChanges | A new name, a new gender marker or both, from the paperwork to the last account updated.
+@done Status = Done, Stopped
 @home H02
 @money CourtFee | Planned
 @also K07 E04
@@ -1063,6 +1085,8 @@ AttachmentID -> Attachments
 Notes TEXT
 
 use ImmigrationCases | One immigration application or petition: form, dates, status and who is helping. The full receipt number stays with you.
+@done Status = Withdrawn
+@done FiledDate for ResponseDueDate
 @home H02
 @blur FormType Status ReceiptNumberLastFour StatusText CategoryText StayExpiresDate TravelAdvice NextStep PriorityDate Notes
 @also E05 I01
@@ -1250,6 +1274,8 @@ IsStillEmployed BOOLEAN
 Notes TEXT
 
 use RecordsRequests | A request for public records, your own file, a court record or a birth, marriage or death certificate, with the reply date.
+@done Status = Closed
+@done Status = Sent, Received for DueDate
 @home E04
 @blur Subject AskedForText TrackingNumber Notes
 @money FeeLimit | Planned
@@ -1334,6 +1360,7 @@ AttorneyPersonID -> People
 Notes TEXT
 
 use EstateDocuments | Each paper in a plan: whether it is done, who it names and which state's rules it follows. Where the original and copies are is in its list of copies.
+@done Status = Replaced, Not needed
 @home H03
 @blur Notes LooseEndText
 @also F05 G05
@@ -1572,6 +1599,8 @@ extend LaterLetters
 +IsHandedOverNow BOOLEAN! =false | Meant to be given now, not later.
 
 table EstateItems | What someone owns and owes as an estate sees it, and how each part passes. A quick estimate while living; the working list when settling.
+@done Status = Found, Sold, Paid, Written off
+@done ClosedDate
 @home H03
 @blur Name WhereText Notes
 @also D07
@@ -1637,6 +1666,8 @@ CheckedDate DATE
 Notes TEXT
 
 table Estates | An estate you are settling or helping with: who died, the court path, and the dates that matter.
+@done Status = Closed
+@done ClosedDate
 @home H03
 @blur TaxIDLastFour Notes
 @money CourtLimitAmount | Planned

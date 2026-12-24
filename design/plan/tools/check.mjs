@@ -18,8 +18,13 @@ for (const t of tables.values()) {
   if (!t.meta.home) E(at, 'needs @home <module code>');
   for (const m of [t.meta.home, ...t.meta.also]) if (m && !mods.has(m)) E(at, `unknown module ${m}`);
   if (t.columns.length > 94) E(at, `${t.columns.length} columns (limit 94 plus the 5 standard ones)`);
-  for (const n of t.meta.title ?? []) if (!/^['"]/.test(n) && !col(n)) E(at, `@title names missing column ${n}`);
+  for (const n of [...(t.meta.title ?? []), ...(t.meta.titleElse ?? []).flat()]) if (!/^['"]/.test(n) && !col(n)) E(at, `@title names missing column ${n}`);
   if (!t.meta.title && !t.meta.partOf && !guessTitle(t).length) E(at, 'needs @title');
+  for (const g of t.meta.groups ?? []) for (const n of g.cols) if (!col(n)) E(at, `@group ${g.name} names missing column ${n}`);
+  for (const n of Object.keys(t.meta.labels ?? {})) if (!col(n)) E(at, `@label names missing column ${n}`);
+  for (const k of ['basic', 'list']) for (const n of t.meta[k] ?? []) if (!col(n)) E(at, `@${k} names missing column ${n}`);
+  if (t.meta.basic) for (const c of t.columns) if (c.required && c.default === undefined && !t.meta.basic.includes(c.name) && !/^Entity(Type|Key)$/.test(c.name)) E(at, `@basic leaves out ${c.name}, which is needed`);
+  for (const d of t.meta.done ?? []) { const c = col(d.col); if (!c) E(d.at, `@done names missing column ${t.name}.${d.col}`); else if (d.is && c.options) for (const o of d.is) if (!c.options.includes(o)) E(d.at, `@done: ${t.name}.${d.col} has no choice "${o}"`); for (const x of d.dates ?? []) if (!t.meta.dates.some((y) => y.col === x)) E(d.at, `@done: ${t.name}.${x} has no @date line`); }
   for (const d of t.meta.dates) { const c = col(d.col); if (!c) E(d.at, `@date names missing column ${t.name}.${d.col}`); else if (!/^DATE/.test(c.type)) E(d.at, `${t.name}.${d.col} isn't a date`); if (!DATE_KINDS.includes(d.kind)) E(d.at, `@date kind "${d.kind}" must be one of ${DATE_KINDS.join(', ')}`); }
   for (const d of t.meta.money) { if (!col(d.col)) E(d.at, `@money names missing column ${t.name}.${d.col}`); if (d.date && !col(d.date)) E(d.at, `@money date column ${d.date} missing`); if (!MONEY_KINDS.includes(d.kind)) E(d.at, `@money kind "${d.kind}" must be one of ${MONEY_KINDS.join(', ')}`); }
   for (const b of t.meta.blur) if (!col(b)) E(at, `@blur names missing column ${b}`);
@@ -40,7 +45,7 @@ const feats = loadFeatures(); errors.push(...feats.errors);
 const known = new Map(plan.features.map((f) => [f.id, f]));
 const used = new Map(); const usedCols = new Map();
 const STD = new Set(['ID', 'Key', 'TrashedAt', 'CreatedAt', 'UpdatedAt', '*']);
-const REG = { Records: 'EntityType EntityKey Title Subtitle ModuleCode TrashedAt CreatedAt UpdatedAt', RecordDates: 'EntityType EntityKey DateField DateKind Label DateValue MonthDay LeadDays ModuleCode', RecordMoney: 'EntityType EntityKey MoneyField MoneyKind Amount MoneyDate ModuleCode', RecordsSearch: 'EntityType EntityKey Title Body' };
+const REG = { Records: 'EntityType EntityKey Title Subtitle ModuleCode TrashedAt CreatedAt UpdatedAt', RecordDates: 'EntityType EntityKey DateField DateKind Label DateValue MonthDay LeadDays IsDone ModuleCode', RecordMoney: 'EntityType EntityKey MoneyField MoneyKind Amount MoneyDate ModuleCode', RecordsSearch: 'EntityType EntityKey Title Body' };
 for (const f of feats.out.values()) {
   if (!known.has(f.id)) E(f.at, `no such feature ${f.id}`);
   let n = 0;

@@ -54,6 +54,7 @@ use TripTravelers | Each person or pet on a trip, the days they join, and who to
 +Notes TEXT
 
 table TravelerHelp | One kind of help a traveler needs from an airline, hotel or station, asked for and confirmed one booking at a time: a wheelchair, a car seat, a pet in the cabin.
+@done Status = Refused, Not needed
 @home I01
 @also F05 G02 G05
 @part TripTravelers
@@ -94,6 +95,7 @@ use TripDestinations | Each stop on a trip, in order, with the dates you're ther
 +check DepartureDate IS NULL OR ArrivalDate IS NULL OR substr(DepartureDate, 1, length(ArrivalDate)) >= substr(ArrivalDate, 1, length(DepartureDate))
 
 table TripRequirements | One thing each traveler needs in order to go: a passport valid long enough, a visa, a permit, a vaccine, a pet certificate.
+@done Status = Not needed
 @home I01
 @also E05 F05 G05 K06
 @part Trips
@@ -137,6 +139,8 @@ use Airports | Airports, added the first time you use one.
 +SecurityNotes TEXT | Which checkpoint is quicker, where the quiet room is.
 
 use Reservations | Anything booked or being considered: flights, stays, cars, trains, tours, tables and waitlists. Compare choices, then mark the one you book.
+@done Status = Canceled, Completed, No-show
+@done CanceledDate
 @home I01
 @also I02 K02 D02 K06
 @title Name
@@ -279,6 +283,7 @@ use ReservationTravelers
 
 
 use FlightSegments | Each leg of a flight, with terminals, gates and what really happened. Delays and tight connections are worked out from it.
+@done Status = Arrived, Canceled
 @home I01
 @blur AirlineConfirmationCode
 @also K02
@@ -339,6 +344,9 @@ unique FlightSegmentID, PersonID
 
 
 table TravelDisruptions | A delay, cancellation, bumped seat or lost bag: what happened, what you're owed, what you asked for and what came back.
+@done Status = Paid, Refused, Closed
+@done Status = Filed for ClaimDeadlineDate
+@done FiledDate for ClaimDeadlineDate
 @home I01
 @blur ReportNumberText
 @also E05 D01 X
@@ -348,7 +356,7 @@ table TravelDisruptions | A delay, cancellation, bumped seat or lost bag: what h
 @date ClaimDeadlineDate | Deadline | 5 | Last day to claim
 @date ReplyDueDate | FollowUp | 0 | They should have answered
 @date CreditExpiresDate | Expires | 45 | Travel credit ends
-@money AmountOwed | Owed | HappenedAt
+@money AmountOwed | OwedToYou | HappenedAt
 @money AmountReceived | Saved | ReceivedDate
 ReservationID -> Reservations
 FlightSegmentID -> FlightSegments
@@ -381,6 +389,7 @@ atmostone ReservationID, FlightSegmentID
 check ReservationID IS NOT NULL OR FlightSegmentID IS NOT NULL OR TripID IS NOT NULL
 
 use ItineraryItems | One stop or activity in a trip or day out, in order, with travel time to it.
+@done Status = Done, Skipped
 @home I01
 @also I02 I04 K02
 @part Trips
@@ -467,6 +476,7 @@ extend ListItems
 +SuggestedBecause TEXT | Why Seymour added it, e.g. Rain on two days.
 
 table GroupPolls | A question for a group: which dates work, which cabin, where to eat, what to call the block party.
+@done Status = Dropped
 @home I01
 @also I02 I03 K02
 @title Question
@@ -554,6 +564,7 @@ Notes TEXT
 check Minutes IS NULL OR Minutes > 0
 
 use TransitPasses | Transit passes, bike share, toll tags and parking permits: balance, renewal, rides left.
+@done Status = Ended
 @home I01
 @blur CardLastFour
 @also D01 G06 A01
@@ -602,6 +613,7 @@ HasShelter BOOLEAN
 Notes TEXT
 
 table ParkingSessions | Where you parked and when the meter ends.
+@done LeftAt
 @home I01
 @blur PlaceText SpotText Latitude Longitude
 @also G06
@@ -788,6 +800,7 @@ Notes TEXT
 index EstablishmentID, Verdict
 
 table ActivityIdeas | Things to do, saved for the right day: rainy, free, with kids, on a date, when you're tired. With when you last did it.
+@done Status = Done
 @home I02
 @also G02 K05 F06
 @title Name
@@ -830,6 +843,7 @@ extend Tickets
 +TransferredToPersonID -> People | Who you sent it to.
 
 table CheckInPlans | Who knows where you are, when you should be back, and what to do if you don't check in: a night out, a first meeting, a hike or a day on the water (a float plan).
+@done Status = Canceled
 @home I02
 @blur RouteText WhatIfLate ContactPersonID
 @also F06 K07 C09
@@ -985,6 +999,7 @@ check SeasonFromMonth IS NULL OR SeasonFromMonth BETWEEN 1 AND 12
 check SeasonUntilMonth IS NULL OR SeasonUntilMonth BETWEEN 1 AND 12
 
 table LocalNotices | Something happening around you or at a park, trail or water you follow: road work, a closure, a boil-water notice, fire limits, a swim advisory, a flyer, a planned project. Typed, photographed or from an official feed.
+@done Status = Done, Dismissed
 @home I03
 @also I01 I04 G01 L03 E03 E07
 @title Title
@@ -1057,6 +1072,7 @@ Notes TEXT
 atmostone PetID, BelongingID
 
 table LostFoundPosts | Each place you posted or called about it, and each sighting reported back.
+@done TakenDownDate
 @home I03
 @blur Latitude Longitude
 @part LostFoundReports
@@ -1174,6 +1190,7 @@ use HistoryNotes | One piece of local history: a story, a street name, an old ne
 +index PlaceKey, NoteType
 
 table HistoryQuestions | One question you're looking into: what you think, what you found, what disagrees and what to try next.
+@done AnsweredDate
 @home I04
 @also B03 G01 G02
 @title Question
@@ -1334,6 +1351,7 @@ VisitID -> Visits | The day out it happened on.
 AnswerGiven TEXT | What they guessed.
 
 table GraveRecords | A grave you found or are looking for: whose it is, where in the cemetery, the words on it and its condition.
+@done Status = Found
 @home I04
 @also G02
 @title 'Grave', PersonID, NameOnStone
@@ -1446,6 +1464,7 @@ use WeatherForecasts | The latest forecast for each of your places, by hour and 
 +unique SavedPlaceID, Provider, PeriodType, ForecastFor
 
 use WeatherAlerts | Official watches, warnings and advisories.
+@done Status = Replaced, Canceled, Ended
 @home I05
 @also X
 @title Event, AreaDescription
@@ -1566,6 +1585,7 @@ unique PlaceKey, PeriodText, MonthNumber
 check MonthNumber BETWEEN 1 AND 12
 
 table Storms | A named storm or hurricane you're following.
+@done Status = Dismissed
 @home I05
 @also G01 D06
 @title Name, SeasonYear
@@ -1676,6 +1696,7 @@ SortOrder INTEGER
 check FromFeelsLikeF IS NULL OR UntilFeelsLikeF IS NULL OR UntilFeelsLikeF > FromFeelsLikeF
 
 table Outages | A power, water, gas or internet outage at home: when it started, food and medicine timers, and who said it would be back.
+@done EndedAt for ExpectedBackAt
 @home I05
 @blur ReferenceNumber
 @also G01 L03 F02 F05 D06
@@ -1707,6 +1728,7 @@ Notes TEXT
 check EndedAt IS NULL OR EndedAt >= StartedAt
 
 table DamageItems | One thing a storm, fire or flood damaged: photos before and after, cost to fix, and which claim or aid covers it.
+@done Status = Found, Fixed, Thrown out
 @home I05
 @also G01 G03 G06 D06 D09 E06
 @title Description
