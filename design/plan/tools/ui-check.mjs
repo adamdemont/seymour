@@ -9,17 +9,17 @@ let store = fresh(); const VIEWS = ['list', 'table', 'cards', 'board', 'calendar
 const SCREENS = ['home', 'search', 'calendar', 'reminders', 'money', 'year', 'timeline', 'people', 'places', 'rules', 'trash', 'settings', 'privacy', 'letters', 'files', 'tags', 'modules', 'history', 'backup', 'inbox', 'gaps', 'emergency', 'ai', 'import', 'themes', 'life', 'plan', 'testing', 'details', 'fields'];
 const STATUS = ['works', 'partly', 'link', 'net', 'phone', 'premium', 'ai'];
 const BANNED = /\b(church|bible|prayer|worship|mosque|synagogue|veteran|military|army|navy|gambl|fantasy league|betting|casino|lottery)/i;
-const icons = '/tmp/feat/luc/package/icons'; const count = {}; let bad = 0; let tabsN = 0; let toolsN = 0;
+const icons = '/tmp/feat/luc/package/icons'; const OWN_ICONS = new Set(['icons-own.json', '../tools/icon-names.json'].flatMap((f) => Object.keys(JSON.parse(readFileSync(new URL(`../app/${f}`, import.meta.url), 'utf8'))))); const count = {}; let bad = 0; let tabsN = 0; let toolsN = 0;
 const mods = {}; for (const f of readdirSync(new URL('app/modules/', dir)).filter((x) => /^([A-Z]\d\d|X)\.js$/.test(x))) try { mods[f.slice(0, -3)] = (await import(new URL(`app/modules/${f}`, dir))).default; } catch (e) { mods[f.slice(0, -3)] = { error: e.message }; }
 const tabOf = (c, id) => mods[c]?.tabs?.some((t) => t.id === id);
 for (const code of codes) {
   const errs = []; const E = (m) => errs.push(m); const m = mods[code]; if (!m) { console.log(`${code}: no file app/modules/${code}.js`); bad++; continue; } if (m.error) { console.log(`${code}: ${m.error}`); bad++; continue; }
   const text = JSON.stringify(m, (k, v) => (typeof v === 'function' ? v.toString() : v)); if (/[—–]/.test(text)) E('has a long dash; use a comma, a period or "to"'); const b = BANNED.exec(text); if (b) E(`says "${b[0]}"`);
-  if (code !== 'X') { if (m.code !== code) E('code is wrong'); if (!m.blurb) E('needs a blurb'); if (!m.icon || (existsSync(icons) && !existsSync(`${icons}/${m.icon}.js`) && !existsSync(`${icons}/${m.icon}.svg`))) E(`no Lucide icon "${m.icon}"`); if (!(m.glance?.length >= 2)) E('needs 2 to 4 glance numbers'); }
+  if (code !== 'X') { if (m.code !== code) E('code is wrong'); if (!m.blurb) E('needs a blurb'); if (!m.icon || (existsSync(icons) && !existsSync(`${icons}/${m.icon}.js`) && !existsSync(`${icons}/${m.icon}.svg`) && !OWN_ICONS.has(m.icon))) E(`no Lucide icon "${m.icon}"`); if (!(m.glance?.length >= 2)) E('needs 2 to 4 glance numbers'); }
   const tools = Object.fromEntries((m.tools ?? []).map((t) => [t.key, t]));
   const table = (n, w) => { const t = store.tables.get(n); if (!t) E(`${w}: no table ${n}`); return t; };
   const col = (t, c, w) => { let x = t; for (const p of String(c).split('.')) { const k = x?.byName.get(p); if (!k && !['ID', 'Key', 'CreatedAt', 'UpdatedAt', 'title'].includes(p)) return E(`${w}: ${x?.name ?? t.name} has no field ${p}`); x = k?.references ? store.tables.get(k.references) : null; } };
-  const where = (t, l, w) => { for (const c of l ?? []) if (Array.isArray(c)) { if (!['today', 'now', 'year'].includes(c[0])) col(t, c[0], w); const k = t.byName.get(c[0]); if (k?.options) for (const v of [c[2]].flat()) if (typeof v === 'string' && !v.includes('{') && ['is', 'isnt', 'in', 'notin'].includes(c[1]) && !k.options.includes(v)) E(`${w}: "${v}" isn't a choice of ${t.name}.${c[0]}`); } else if (c.any) for (const a of c.any) where(t, a, w); };
+  const where = (t, l0, w) => { const l = typeof l0 === 'function' ? l0({ store }) : l0; for (const c of l ?? []) if (Array.isArray(c)) { if (!['today', 'now', 'year'].includes(c[0])) col(t, c[0], w); const k = t.byName.get(c[0]); if (k?.options) for (const v of [c[2]].flat()) if (typeof v === 'string' && !v.includes('{') && ['is', 'isnt', 'in', 'notin'].includes(c[1]) && !k.options.includes(v)) E(`${w}: "${v}" isn't a choice of ${t.name}.${c[0]}`); } else if (c.any) for (const a of c.any) where(t, a, w); };
   const block = (b, w) => {
     if (b.tool) { if (!tools[b.tool]) E(`${w}: no tool ${b.tool}`); return; }
     const t = table(b.table, w); if (!t) return; if (!VIEWS.includes(b.view)) E(`${w}: view ${b.view}`);
@@ -33,8 +33,8 @@ for (const code of codes) {
   for (const t of m.tools ?? []) {
     toolsN++; const w = `tool ${t.key}`; if (!/^[a-z][a-z0-9-]*$/.test(t.key)) E(`${w}: key`); if (!t.name || !t.about) E(`${w}: needs name and about`); if (!t.features?.length) E(`${w}: needs features`);
     try {
-      for (const f of toolFields(store, t)) { if (!f.key || !f.label || !['text', 'textarea', 'number', 'money', 'date', 'select', 'checkbox', 'row'].includes(f.type)) E(`${w}: field ${f.key} ${f.type}`); if (f.type === 'row' && !f.rows.length) E(`${w}: ${f.key} has no rows to pick`); }
-      const r = runTool(store, t); if (!(r.headline || r.lines?.length || r.table?.rows?.length || r.text || r.chart?.items?.length || r.steps?.length)) E(`${w}: shows nothing with its first values`);
+      for (const f of toolFields(store, t)) { if (!f.key || !f.label || !['text', 'secret', 'textarea', 'number', 'money', 'date', 'select', 'checkbox', 'row'].includes(f.type)) E(`${w}: field ${f.key} ${f.type}`); if (f.type === 'row' && !f.rows.length) E(`${w}: ${f.key} has no rows to pick`); }
+      const r = runTool(store, t); if (!(r.headline || r.lines?.length || r.table?.rows?.length || r.text || r.picture || r.chart?.items?.length || r.steps?.length)) E(`${w}: shows nothing with its first values`);
       if (/undefined|NaN|\[object|null/.test(JSON.stringify([r.headline, r.lines?.map((l) => [l.label, l.value, l.note ?? '']), r.table, r.text, r.steps, r.chart], (k, v) => v ?? '').replace(/"[^"]*":/g, ''))) E(`${w}: shows undefined, NaN or null`);
       if (r.table) for (const x of r.table.rows) if (x.length !== r.table.cols.length) { E(`${w}: table row width`); break; }
       if (r.save) { const s = fresh.cached ??= fresh(); saveFrom(s, t, r.save.rows ?? [r.save]); s.undo(); if (!r.save.label) E(`${w}: save needs a label`); }

@@ -1,6 +1,7 @@
 // The thinking behind Dietary: amounts, nutrients, prices, the allergy check and the shipped food guides. Not a module.
 import { asDay, daysBetween, today } from '../core/dates.js';
 import { meId, mine, name, num, range } from './health.js';
+import { sourceLine, sourceLinks } from './facts.js';
 
 export const key = (t) => String(t ?? '').toLowerCase();
 export const one = (n) => Math.round(n * 10) / 10;
@@ -98,21 +99,34 @@ export const worst = (s, ids, x) => Math.max(0, ...ids.map((id) => check(s, id, 
 
 // ---- Pantry ----
 export const onHand = (s) => s.where('PantryItems', (p) => p.Status === 'On hand');
+/** Free to cook with: not saved for something, and not one person's own food unless the meal is only for them. */
+export const spare = (p, only = null) => !p.SavedForText && (!p.ForPersonID || p.ForPersonID === only);
 export const daysLeft = (p) => (p.ExpirationDate?.length === 10 ? daysBetween(today(), p.ExpirationDate) : null);
 /** The same food by link, or by the exact same name. */
 export const isFood = (p, f) => !!f && (p.FoodID === f.ID || (!p.FoodID && key(p.Name) === key(f.Name)));
-export const stockGrams = (s, foodId) => { let g = 0; let some = false; for (const p of onHand(s)) if (isFood(p, s.get('Foods', foodId))) { some = true; const x = grams(s.get('Foods', foodId), num(p.Quantity, 1), p.Unit); g += x ?? 0; } return some ? g : null; };
+export const stockGrams = (s, foodId) => { let g = 0; let some = false; for (const p of onHand(s)) if (!p.SavedForText && isFood(p, s.get('Foods', foodId))) { some = true; const x = grams(s.get('Foods', foodId), num(p.Quantity, 1), p.Unit); g += x ?? 0; } return some ? g : null; };
 /** How a recipe fits the kitchen today. */
-export function fits(s, r) { const l = s.where('RecipeIngredients', { RecipeID: r.ID }).filter((i) => !i.IsOptional); const missing = []; const soon = []; const pantry = onHand(s); for (const i of l) { const f = s.get('Foods', i.FoodID); const have = pantry.filter((p) => isFood(p, f) || (i.SwapFoodID && p.FoodID === i.SwapFoodID)); if (!have.length && !f?.IsStaple) missing.push(i.Name); const d = have.map(daysLeft).filter((x) => x !== null && x >= 0); if (d.length && Math.min(...d) <= 3) soon.push(f?.Name ?? i.Name); } return { missing, soon, total: l.length }; }
+export function fits(s, r, only = null) { const l = s.where('RecipeIngredients', { RecipeID: r.ID }).filter((i) => !i.IsOptional); const missing = []; const soon = []; const pantry = onHand(s).filter((p) => spare(p, only)); for (const i of l) { const f = s.get('Foods', i.FoodID); const have = pantry.filter((p) => isFood(p, f) || (i.SwapFoodID && p.FoodID === i.SwapFoodID)); if (!have.length && !f?.IsStaple) missing.push(i.Name); const d = have.map(daysLeft).filter((x) => x !== null && x >= 0); if (d.length && Math.min(...d) <= 3) soon.push(f?.Name ?? i.Name); } return { missing, soon, total: l.length }; }
 
-// ---- Shipped guides ----
-export const TEMPS = [['Chicken, turkey, any poultry', '165 °F', 'chicken turkey duck poultry thigh breast wing'], ['Ground beef, pork or lamb', '160 °F', 'ground beef hamburger burger meatloaf sausage pork'], ['Steaks, chops and roasts', '145 °F, then rest 3 minutes', 'steak chop roast beef pork lamb veal'], ['Fresh ham', '145 °F, then rest 3 minutes', 'ham'], ['Fish', '145 °F, or until it flakes and is not see-through', 'fish salmon cod tuna steelhead trout seafood'], ['Eggs', 'Until the yolk and white are firm', 'egg'], ['Egg dishes', '160 °F', 'egg quiche casserole frittata'], ['Leftovers and casseroles', '165 °F', 'leftover casserole soup chili stew rice pizza']];
-// Fridge and freezer times: the federal cold storage chart. [food, fridge days, fridge words, freezer words, search words, freezer months]
-export const KEEPS = [['Cooked meat or poultry', 4, '3 to 4 days', '2 to 6 months', 'roast chicken cooked turkey half a chicken leftover meat', 4], ['Soups and stews', 4, '3 to 4 days', '2 to 3 months', 'soup stew chili', 3], ['Pizza', 4, '3 to 4 days', '1 to 2 months', 'pizza', 2], ['Other leftovers', 4, '3 to 4 days', '2 to 3 months, for best taste', 'leftover rice pasta casserole beans vegetables bake', 3], ['Raw chicken or turkey, pieces', 2, '1 to 2 days', '9 months', 'raw chicken thighs breast wings turkey', 9], ['Raw ground meat', 2, '1 to 2 days', '3 to 4 months', 'ground beef turkey pork hamburger', 4], ['Raw steaks, chops and roasts', 5, '3 to 5 days', '4 to 12 months', 'steak chop roast beef pork lamb', 6], ['Bacon', 7, '1 week', '1 month', 'bacon', 1], ['Lunch meat, opened', 5, '3 to 5 days', '1 to 2 months', 'lunch deli meat ham turkey sandwich', 2], ['Hot dogs, opened', 7, '1 week', '1 to 2 months', 'hot dog frankfurter', 2], ['Egg, chicken, tuna or pasta salad', 4, '3 to 4 days', 'Does not freeze well', 'salad egg tuna macaroni', 0], ['Eggs in the shell', 35, '3 to 5 weeks', 'Do not freeze in the shell', 'egg', 0], ['Hard-cooked eggs', 7, '1 week', 'Do not freeze', 'egg boiled', 0], ['Raw fish', 3, '1 to 3 days', '2 to 8 months: fatty fish less, lean fish more', 'fish salmon cod tuna trout steelhead fillets', 3]];
-export const guideFor = (text) => { const w = key(text).split(/[^a-z]+/).filter((x) => x.length > 2).map((x) => x.replace(/s$/, '')); return KEEPS.map((k) => ({ k, n: w.filter((x) => key(`${k[0]} ${k[4]}`).includes(x)).length })).filter((x) => x.n).sort((a, b) => b.n - a.n).map((x) => x.k); };
+// ---- Guides, from the FoodKeeping, FoodSeasons, NutrientGuidelines and AllergenNames rows ----
+const wordsOf = (t) => key(t).split(/[^a-z]+/).filter((x) => x.length > 2).map((x) => (/ss$/.test(x) ? x : x.replace(/s$/, '')));
+/** The keeping rows that match what was typed, best first. */
+export const guideFor = (s, text) => { const w = wordsOf(text); return s.all('FoodKeeping').map((k) => { const own = new Set(wordsOf(`${k.FoodName} ${k.SearchWords ?? ''}`)); const phrases = String(k.SearchWords ?? '').split('\n').filter((x) => x.includes(' ') && key(text).includes(key(x))).length; return { k, n: w.filter((x) => own.has(x)).length + phrases * 2 }; }).filter((x) => x.n).sort((a, b) => b.n - a.n).map((x) => x.k); };
+/** What the guide says about one thing in the kitchen: by its food's own link first, then by its name. */
+export const keepingOf = (s, p) => s.get('FoodKeeping', s.get('Foods', p.FoodID)?.FoodKeepingID && !p.IsLeftover ? s.get('Foods', p.FoodID).FoodKeepingID : null) ?? (p.IsLeftover ? guideFor(s, p.Name).sort((a, b) => (/^Other/.test(a.FoodName) ? 1 : 0) - (/^Other/.test(b.FoodName) ? 1 : 0)).find((k) => k.FoodState === 'Cooked or leftover') ?? guideFor(s, 'leftover')[0] : guideFor(s, p.Name)[0]) ?? null;
+export const cookTo = (k) => [k.CookToF ? `${k.CookToF} °F${k.RestMinutes ? `, then rest ${k.RestMinutes} minutes` : ''}` : null, k.CookText?.replace(/\.$/, '')].filter(Boolean).join('. ');
 export const SAFE_LINKS = [{ label: 'Safe temperatures and storage times (FoodSafety.gov)', url: 'https://www.foodsafety.gov' }];
-// A general calendar for the Midwest and Northeast. Farms and weather move it a few weeks either way.
-const SEASON = { Asparagus: [5, 6], Apples: [8, 11], Beets: [6, 11], Blueberries: [7, 8], Broccoli: [6, 11], 'Brussels sprouts': [9, 12], 'Butternut squash': [9, 12], Cabbage: [6, 12], Carrots: [7, 12], Cauliflower: [8, 11], Cherries: [6, 7], Corn: [7, 9], Cucumbers: [7, 9], Garlic: [7, 10], Grapes: [8, 10], 'Green beans': [7, 9], Kale: [6, 12], Lettuce: [5, 10], Onions: [7, 11], Peaches: [7, 9], Pears: [8, 11], Peas: [6, 7], Peppers: [7, 10], Potatoes: [7, 11], Pumpkins: [9, 11], Radishes: [5, 10], Raspberries: [7, 9], Rhubarb: [4, 6], Spinach: [5, 10], Strawberries: [6, 6], Tomatoes: [7, 10], Zucchini: [6, 9] };
-const STORED = ['Apples', 'Beets', 'Butternut squash', 'Cabbage', 'Carrots', 'Garlic', 'Onions', 'Potatoes']; // keep in a cellar through March
-export const season = (m) => ({ fresh: Object.entries(SEASON).filter(([, [a, b]]) => m >= a && m <= b).map(([k]) => k), stored: m <= 3 || m === 12 ? STORED : [] });
-export { meId, range };
+export const keepSource = (l) => ({ line: sourceLine(l), links: [...sourceLinks(l, 2), ...SAFE_LINKS].filter((x, i, a) => a.findIndex((y) => y.url === x.url) === i) });
+// The one calendar on hand covers these states. A state's own rows win when there are some.
+const NEAR = ['OH', 'MI', 'IN', 'IL', 'WI', 'MN', 'IA', 'MO', 'KS', 'NE', 'SD', 'ND', 'PA', 'NY', 'NJ', 'CT', 'RI', 'MA', 'VT', 'NH', 'ME'];
+const inMonths = (m, a, b) => (a <= b ? m >= a && m <= b : m >= a || m <= b);
+export function season(s, m) {
+  const home = s.where('Homes', (h) => !h.MoveOutDate).sort((a) => (a.HomeUse === 'Main home' ? -1 : 1))[0]; const st = s.get('Addresses', home?.AddressID)?.StateKey ?? home?.StateKey ?? null; const mineRows = st ? s.where('FoodSeasons', { StateKey: st }) : []; const l = mineRows.length ? mineRows : s.where('FoodSeasons', (r) => !r.StateKey); const code = String(st ?? '').slice(-2);
+  return { fresh: l.filter((r) => inMonths(m, r.FromMonth, r.UntilMonth)).map((r) => r.FoodName), stored: l.filter((r) => r.KeepsUntilMonth && !inMonths(m, r.FromMonth, r.UntilMonth) && inMonths(m, r.UntilMonth, r.KeepsUntilMonth)).map((r) => r.FoodName), rows: l, region: l[0]?.RegionText ?? null, away: !mineRows.length && !!code && !NEAR.includes(code) };
+}
+/** The official amount for a person: by age, sex and whether they are pregnant. kind: Aim for or Stay under. */
+export function guidelineFor(s, id, nutrientId, kind = 'Aim for') {
+  const p = s.get('People', id ?? meId(s)); const age = p?.Birthdate ? Math.floor(daysBetween(p.Birthdate, today()) / 365.2425) : null; const sex = s.where('HealthProfiles', mine(s, id))[0]?.SexAtBirth ?? null; const preg = s.where('Pregnancies', (x) => mine(s, id)(x) && x.Status === 'Expecting').length > 0;
+  const l = s.where('NutrientGuidelines', (g) => g.NutrientID === nutrientId && g.GuidelineKind === kind && (age === null || (age >= g.FromAgeYears && age <= (g.ToAgeYears ?? 200))) && (g.AppliesToSex === 'Everyone' || g.AppliesToSex === sex) && (g.LifeStage === 'Any' || (preg && g.LifeStage === 'Pregnant')));
+  return l.sort((a, b) => (a.LifeStage === 'Any' ? 1 : 0) - (b.LifeStage === 'Any' ? 1 : 0) || (a.AppliesToSex === 'Everyone' ? 1 : 0) - (b.AppliesToSex === 'Everyone' ? 1 : 0))[0] ?? null;
+}export { meId, range };

@@ -105,7 +105,7 @@ export default {
   features: {
     'F06-01': { s: 'partly', go: 'tool:help-now', try: 'See 988, the text line and people you chose as one-tap links. Pick "Someone else may" and the words change to helping them.', gap: 'These links sit behind this module\'s extra lock. The Emergency page has 911 and 988 without it.' },
     'F06-02': { s: 'works', go: 'tool:check-in', try: 'Tap a mood, energy and stress, then save. Pick "2 Low" to see something small that helped and three older good things.' },
-    'F06-03': { s: 'works', go: 'tool:safety-plan', try: 'See the six steps filled in, with Tina\'s number in step 4. Pick step 2, type your own idea and add it to the plan.' },
+    'F06-03': { s: 'works', go: 'tool:safety-plan', try: 'See the six steps filled in, with Tina\'s number in step 4. Deanna\'s copy shows as older than the plan. Pick step 2, type your own idea and add it to the plan.' },
     'F06-04': { s: 'partly', go: 'tool:calm', try: 'Try "Five senses", then breathing with "No breath holding" on. Rate how much it helped, and your average changes.', gap: 'The steps are words on the screen. Spoken and felt pacing need the phone app.' },
     'F06-05': { s: 'link', go: 'tool:find-support', try: 'Free sessions through work come first, with the number left. Then the health center, the cost per visit and what to say on the phone.', gap: 'The official finders open on their own sites.' },
     'F06-06': { s: 'works', go: 'tool:what-helps', try: 'The walk with K-9 leads the list, because it helped twice. Call Tina scored higher, but only once. Add something of your own.' },

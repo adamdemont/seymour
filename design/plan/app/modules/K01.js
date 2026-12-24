@@ -39,7 +39,7 @@ function readOpml(text) {
 }
 
 const tools = [
-  { key: 'read', name: 'Reader', icon: 'book-open', about: 'One post at a time, in the shape it calls for. Press the button and the next one comes up.', features: ['K01-02', 'K01-32', 'K01-31', 'K01-23', 'K01-33', 'K01-10'],
+  { key: 'read', name: 'Reader', resultFirst: true, icon: 'book-open', about: 'One post at a time, in the shape it calls for. Press the button and the next one comes up.', features: ['K01-02', 'K01-32', 'K01-31', 'K01-23', 'K01-33', 'K01-10'],
     fields: [{ key: 'kind', label: 'Show me', type: 'select', options: ['Everything', 'Everything, newest first', ...Object.keys(GROUPS).slice(1)], default: 'Everything', help: 'Best first, unless you pick newest.' }, { key: 'post', label: 'Post', type: 'select', options: (c) => [{ value: null, label: 'The next one I have not read' }, ...everyPost(c)], default: null }, { key: 'press', label: 'When I press the button', type: 'select', options: ['Read it', 'Save it', 'Keep it new', 'Skip it'], default: 'Read it' }, { key: 'open', label: 'Open it anyway (content warnings)', type: 'checkbox' }],
     run(v, { store }) {
       const l = nextPost(store, v.kind ?? 'Everything'); if (v.kind !== 'Everything, newest first') { const n = new Map(l.map((p) => [p.ID, score(store, p)])); l.sort((a, b) => n.get(b.ID) - n.get(a.ID)); } const p = store.get('Posts', v.post) ?? l[0]; if (!p) return { headline: v.kind && v.kind !== 'Everything' ? 'Nothing new of this kind' : 'You are all caught up', steps: ['Pick a post by name to read it again, or look in Saved.'] };

@@ -278,7 +278,7 @@
     {"Key":"h-cal-talk","CalendarID":"cal-me","Title":"Call with Roderick, last try","StartAt":"today+1 17:00","EventKind":"Appointment","EntityType":"NegotiationPlans","EntityKey":"h2-np-roof","DateField":"TalkDate"},
     {"Key":"h-cal-aid","CalendarID":"cal-me","Title":"Legal aid clinic, 15 minutes about small claims","StartAt":"today-33 16:20","EventKind":"Appointment","EntityType":"LegalMatters","EntityKey":"h2-roof"},
     {"Key":"h-cal-oath","CalendarID":"cal-me","Title":"Lena's oath ceremony, if the interview goes well","StartAt":"today+95 10:00","EventKind":"Appointment","IsPrivate":true,"CoverTitle":"Helping Lena","ForPersonID":"h-p-lena"},
-    {"Key":"h-cal-dana-sign","CalendarID":"cal-me","Title":"Notary at the bank for the last estate form","StartAt":"today+6 12:30","EventKind":"Appointment","EntityType":"Estates","EntityKey":"h3-estate"},
+    {"Key":"h-cal-dana-sign","CalendarID":"cal-me","Title":"Notary at the bank for the last estate form","StartAt":"today+6 14:30","EventKind":"Appointment","EntityType":"Estates","EntityKey":"h3-estate"},
     {"Key":"h-cal-bemis","CalendarID":"cal-me","Title":"Drop off Henry's finished catalog","StartAt":"today+45 16:00","EventKind":"Appointment","EntityType":"Contracts","EntityKey":"h1-bemis"}
   ],
   "CourtDates": [

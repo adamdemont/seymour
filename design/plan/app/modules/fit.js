@@ -17,21 +17,35 @@ export const strong = (w) => ['Strength', 'Pilates', 'Climbing'].includes(w.Work
 export const load = (w) => num(w.TrainingLoad, null) ?? num(w.DurationMinutes) * num(w.EffortRating, { Light: 2, Moderate: 4, Vigorous: 7 }[w.Effort] ?? 3);
 
 /** The equipment at a place: Home, Gym, Work, Outdoors or Travel. */
-export const kit = (s, place) => new Set(s.where('MyFitnessEquipment', (m) => m.KeptWhere === place).map((m) => m.FitnessEquipmentID));
-export const needsOf = (s, ex) => s.where('ExerciseEquipment', { FitnessExerciseID: ex.ID }).filter((e) => e.IsRequired).map((e) => e.FitnessEquipmentID);
-export const missing = (s, ex, have) => needsOf(s, ex).filter((e) => !have.has(e)).map((e) => s.get('FitnessEquipment', e)?.Name.toLowerCase());
-export const dumbbells = (s) => [...new Set(s.where('MyFitnessEquipment', (m) => m.KeptWhere === 'Home' && m.WeightPounds && !m.IsPlate && !m.IsBar).map((m) => num(m.WeightPounds)))].sort((a, b) => a - b);
+export const kit = (s, place) => new Set(s.where('MyFitnessEquipment', (m) => m.KeptWhere === place && !m.IsOutOfOrder).map((m) => m.FitnessEquipmentID));
+/** Equipment an exercise needs, as groups: any one of a group will do. EitherOrText ties a dumbbell or a kettlebell into one group. */
+export const needGroups = (s, ex) => { const rows = s.where('ExerciseEquipment', { FitnessExerciseID: ex.ID }); const out = new Map(); for (const e of rows) { const k = e.EitherOrText || (e.IsRequired ? `one${e.ID}` : null); if (k) out.set(k, [...(out.get(k) ?? []), e.FitnessEquipmentID]); } return [...out.values()]; };
+export const missing = (s, ex, have) => needGroups(s, ex).filter((g) => !g.some((e) => have.has(e))).map((g) => g.map((e) => s.get('FitnessEquipment', e)?.Name.toLowerCase()).filter(Boolean).join(' or '));export const dumbbells = (s, ids = null) => [...new Set(s.where('MyFitnessEquipment', (m) => m.KeptWhere === 'Home' && m.WeightPounds && !m.IsPlate && !m.IsBar && !m.IsOutOfOrder && (!ids || ids.includes(m.FitnessEquipmentID))).flatMap(settingsOf))].sort((a, b) => a - b);
+/** Every weight one thing can be set to: one number, or steps up to its top. */
+const settingsOf = (m) => { const lo = num(m.WeightPounds); const top = num(m.MaxWeightPounds, 0); const step = num(m.StepPounds, 0); if (!(top > lo) || !(step > 0)) return [lo]; const out = []; for (let w = lo; w <= top + 0.01 && out.length < 200; w += step) out.push(Math.round(w * 100) / 100); return out; };
+/** What a machine or an adjustable set at home or the gym can be set to for an exercise, or nothing if you haven't said. */
+export const weightsFor = (s, ex) => { const ids = s.where('ExerciseEquipment', { FitnessExerciseID: ex.ID }).map((e) => e.FitnessEquipmentID); const own = dumbbells(s, ids); return own.length ? own : [...new Set(s.where('MyFitnessEquipment', (m) => ids.includes(m.FitnessEquipmentID) && m.MaxWeightPounds && m.StepPounds && !m.IsOutOfOrder).flatMap(settingsOf))].sort((a, b) => a - b); };
 
 /** Places that hurt now. */
 export const sore = (s, id) => s.where('BodyLimits', (b) => mine(s, id)(b) && b.IsActive && (b.SinceDate ?? '0') <= today());
-export const sheet = (s, id) => { const p = s.where('FitnessPrograms', (x) => mine(s, id)(x) && x.ProgramKind === 'Physical therapy' && x.Status === 'Active').map((x) => x.ID); const d = s.where('ProgramDays', (x) => p.includes(x.FitnessProgramID)).map((x) => x.ID); return s.where('ProgramExercises', (x) => d.includes(x.ProgramDayID)); };
+export const sheet = (s, id) => { const p = s.where('FitnessPrograms', (x) => mine(s, id)(x) && x.ProgramKind === 'Physical therapy' && x.Status === 'Active').map((x) => x.ID); const d = s.where('ProgramDays', (x) => p.includes(x.FitnessProgramID)).map((x) => x.ID); return s.where('ProgramExercises', (x) => d.includes(x.ProgramDayID) && onNow(x)); };
+/** An exercise that has started and hasn't been taken off the plan. */
+export const onNow = (x, day = today()) => (!x.FromDate || x.FromDate <= day) && (!x.UntilDate || x.UntilDate >= day);
+/** A doctor said no exercise at all, and hasn't cleared it yet. */
+export const stopped = (s, id) => sore(s, id).find((b) => b.StopsAllExercise && !(b.ClearedDate && b.ClearedDate <= today())) ?? null;
+/** The most someone may lift: the doctor's limit or the one set for this exercise, whichever is lower. */
+export const liftCap = (s, id, ex) => { const c = sore(s, id).flatMap((b) => [b.MaxLiftPounds, ...s.where('BodyLimitExercises', (x) => x.BodyLimitID === b.ID && x.FitnessExerciseID === ex?.ID).map((x) => x.MaxWeightPounds)]).filter((x) => num(x) > 0).map((x) => num(x)); return c.length ? Math.min(...c) : null; };
+/** Weeks into a pregnancy now, or null. */
+export const weeksPregnant = (s, id) => { const p = s.where('Pregnancies', (x) => mine(s, id)(x) && x.Status === 'Expecting' && (x.DueDate || x.LastPeriodDate))[0]; return p ? Math.floor(daysBetween(p.DueDate ? addTo(p.DueDate, -280, 'days') : p.LastPeriodDate, today()) / 7) : null; };
 /** Does an exercise fit someone's sore places? out, light or ok, with the reason. extra: places being tried out. */
 export function fitsBody(s, id, ex, extra = []) {
   const limits = [...sore(s, id), ...extra]; const parts = s.where('ExerciseAnatomy', { FitnessExerciseID: ex.ID });
+  const no = stopped(s, id); if (no) return { level: 'out', why: 'No exercise until your doctor clears it' };
+  if (ex.IsOnBack && num(weeksPregnant(s, id)) >= 14) return { level: 'out', why: 'Flat on your back, after the first three months of pregnancy' };
   for (const b of limits) {
     const place = (s.get('Anatomy', b.AnatomyID)?.Name ?? 'sore place').toLowerCase();
     const own = b.ID ? s.where('BodyLimitExercises', { BodyLimitID: b.ID }).find((x) => x.FitnessExerciseID === ex.ID) : null;
-    if (own) { if (own.Choice === 'Skip') return { level: 'out', why: `You said skip it for your ${place}`, swap: own.SwapExerciseID }; if (own.Choice === 'Lighter') return { level: 'light', why: `Keep it light for your ${place}` }; continue; }
+    if (own) { if (own.Choice === 'Skip') return { level: 'out', why: `You said skip it for your ${place}`, swap: own.SwapExerciseID }; if (own.Choice === 'Lighter') return { level: 'light', why: `Keep it light for your ${place}${num(own.MaxWeightPounds) ? `, ${own.MaxWeightPounds} lb or less` : ''}` }; continue; }
     if (sheet(s, id).some((x) => x.FitnessExerciseID === ex.ID)) return { level: 'ok', why: 'On your therapist\'s sheet' };
     const p = parts.find((x) => x.AnatomyID === b.AnatomyID); if (p) return { level: 'out', why: `${p.Role === 'Stresses' ? 'Loads' : 'Works'} your ${place}` };
   }

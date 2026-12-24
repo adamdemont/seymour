@@ -1146,7 +1146,7 @@ use Attachments | Every file, once, attached to the record it belongs to. The by
 @home K06
 @blur FullText Description PictureText Notes
 @also D09 F05 H01 G03
-@title Name, FileName
+@title Name | FileName
 @subtitle DocumentType, DocumentDate, PersonID
 @date ExpirationDate | Expires | 30 | File expires
 @date KeepUntilDate | Ends | 30 | Safe to shred

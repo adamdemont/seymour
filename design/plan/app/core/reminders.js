@@ -178,7 +178,7 @@ export function alerts(store) {
 // Finishing. A module's own button knows best (it keeps the log, moves the next date). Then the table's "done" field, then the repeat, then a plain mark.
 const NOPE = /\b(no|not|never|cancel(ed)?|skip|gave up|give up|turn(ed)? .*down|pause|pass on|withdraw|lost|avoid|rule|let it go|ask|remind|too|stop(ped)?)\b|n't|didn’t/i;
 const YES = /^(Done|Paid|Returned|Finished|Completed?|Sent|Received|Renewed|Filed|Submitted|Answered|Arrived|Delivered|Registered|Enrolled|Voted|Posted|Thanked|Kept|Picked up|Yes)$/;
-const OWN = { MaintenanceSchedules: { last: 'LastDoneDate', next: 'NextDueDate', every: (r) => (r.IntervalDays ? [r.IntervalDays, 'day'] : r.IntervalMonths ? [r.IntervalMonths, 'month'] : null) }, PetCareSchedules: { last: 'LastDoneAt', next: 'NextDueDate', every: (r) => [r.EveryDays || 1, 'day'] }, PlantCareSchedules: { last: 'LastDoneDate', next: 'NextDueDate', every: (r) => (r.IntervalDays ? [r.IntervalDays, 'day'] : null) }, Chores: { last: 'LastDoneAt', next: 'NextDueDate', every: (r) => (r.IntervalDays ? [r.IntervalDays, 'day'] : { Daily: [1, 'day'], Weekly: [7, 'day'], 'Every two weeks': [14, 'day'], Monthly: [1, 'month'], Quarterly: [3, 'month'], Yearly: [1, 'year'] }[r.Frequency] ?? null) } };
+const OWN = { MaintenanceSchedules: { last: 'LastDoneDate', next: 'NextDueDate', every: (r) => (r.IntervalDays ? [r.IntervalDays, 'day'] : r.IntervalMonths ? [r.IntervalMonths, 'month'] : null) }, PreventiveCare: { last: 'LastDoneDate', next: 'NextDueDate', every: (r) => (r.EveryMonths ? [r.EveryMonths, 'month'] : null) }, FermentationBatches: { last: 'LastFedAt', next: 'NextFeedDate', every: (r) => (r.FeedEveryDays ? [r.FeedEveryDays, 'day'] : null) }, PetCareSchedules: { last: 'LastDoneAt', next: 'NextDueDate', every: (r) => [r.EveryDays || 1, 'day'] }, PlantCareSchedules: { last: 'LastDoneDate', next: 'NextDueDate', every: (r) => (r.IntervalDays ? [r.IntervalDays, 'day'] : null) }, Chores: { last: 'LastDoneAt', next: 'NextDueDate', every: (r) => (r.IntervalDays ? [r.IntervalDays, 'day'] : { Daily: [1, 'day'], Weekly: [7, 'day'], 'Every two weeks': [14, 'day'], Monthly: [1, 'month'], Quarterly: [3, 'month'], Yearly: [1, 'year'] }[r.Frequency] ?? null) } };
 const liveDates = (t) => t.meta.dates.filter((d) => LIVE.has(d.kind)).length;
 /** The field that says this one date is settled. A status that settles the whole record counts only when this is its one date, or when it was a bill and you paid it. */
 const doneCol = (store, l) => {
@@ -198,12 +198,13 @@ export function finisher(store, l, actions = []) {
   const act = l.table === 'Tasks' ? null : actions.find((a) => !NOPE.test(a.label) && settles(a) && canDo(store, l.table, row, a)); const col = doneCol(store, l); const label = l.status === 'ask' ? (l.ask ?? askOf(l).slice(1))[1] : act?.label ?? (l.table === 'Tasks' ? 'Done' : rule?.RepeatEvery ? 'Checked' : typeof col?.value === 'string' && YES.test(col.value) && col.value !== 'Yes' ? col.value : /^(Returned|Paid|Sent|Received|Answered|Filed|Thanked|Submitted|Registered|Fixed)(?=Date|At|On)/.exec(col?.col ?? '')?.[0] ?? BUTTON[l.kind] ?? 'Done');
   if (!act && !col && !own && !rule?.RepeatEvery && !DO.has(l.kind) && !['Expected', 'FollowUp', 'Expires', 'Renews', 'CancelBy', 'ReturnBy', 'Birthday', 'Anniversary', 'Starts'].includes(l.kind) && !l.plain) return null;
   const run = () => store.group(`${label}: ${titleFor(store, l)}`, 'Edit', () => {
+    const dayNow = (m) => (store.dates.get(`${m.table}|${m.key}`) ?? []).find((x) => x.DateField === m.field)?.DateValue; const was = new Map((l.also ?? []).map((m) => [m, dayNow(m)]));
     const still = () => { const d = (store.dates.get(`${l.table}|${l.key}`) ?? []).find((x) => x.DateField === l.field); return d && !d.IsDone && d.DateValue === l.set; };
     if (l.table === 'RecordReminders') finishReminder(store, row); else if (l.table === 'Tasks') finishTask(store, row); else if (act) doAction(store, l.table, row, act);
     if (still() && l.table !== 'RecordReminders') { if (rule?.RepeatEvery) again(store, l, rule); else if (own?.every(row)) { let d = today(); d = addTo(d, ...own.every(row)); store.save(l.table, { [own.last]: t.byName.get(own.last).type === 'DATE' ? today() : clock.now(), [own.next]: d }, { id: row.ID }); } else if (col) { try { store.save(l.table, { [col.col]: col.value }, { id: row.ID }); } catch { /* the plain mark below settles it */ } } }
     if (still() && l.table !== 'RecordReminders') settle(store, l);
     for (const r of l.reminders) if (!r.DoneAt) finishReminder(store, store.get('RecordReminders', r.ID));
-    for (const m of l.also) if (m.table === 'Tasks') { const x = store.byKey('Tasks', m.key); if (x && x.Status !== 'Completed') finishTask(store, x); } else if (m.table === 'RecordReminders') { const x = store.byKey('RecordReminders', m.key); if (x) finishReminder(store, x); } else if (m.table !== 'CalendarEvents' && !(m.table === l.table && m.key === l.key)) { const d = (store.dates.get(`${m.table}|${m.key}`) ?? []).find((x) => x.DateField === m.field); const c = doneCol(store, m); if (d && !d.IsDone) { if (c) store.save(m.table, { [c.col]: c.value }, { id: store.byKey(m.table, m.key).ID }); else settle(store, m); } }
+    for (const m of l.also) if (m.table === 'Tasks') { const x = store.byKey('Tasks', m.key); if (x && x.Status !== 'Completed') finishTask(store, x, { record: l.table === 'Tasks' }); } else if (m.table === 'RecordReminders') { const x = store.byKey('RecordReminders', m.key); if (x) finishReminder(store, x); } else if (m.table !== 'CalendarEvents' && !(m.table === l.table && m.key === l.key)) { const d = (store.dates.get(`${m.table}|${m.key}`) ?? []).find((x) => x.DateField === m.field); const c = doneCol(store, m); if (d && !d.IsDone && d.DateValue === was.get(m)) { if (c) store.save(m.table, { [c.col]: c.value }, { id: store.byKey(m.table, m.key).ID }); else settle(store, m); } }
   });
   return { label, run };
 }
@@ -214,12 +215,27 @@ function again(store, l, rule) {
   store.save(l.table, { [l.field]: t.byName.get(l.field).type === 'DATETIME' ? store.byKey(l.table, l.key)[l.field] + daysBetween(l.set, d) * 864e5 : d, ...(last ? { [rule.LastDoneField]: last.type === 'DATETIME' ? clock.now() : today() } : {}) }, { id: l.row.ID });
 }
 const step = { Hourly: null, Daily: [1, 'day'], Weekly: [1, 'week'], Monthly: [1, 'month'], Quarterly: [3, 'month'], Yearly: [1, 'year'] };
-/** A task that repeats moves to its next day; any other is completed. */
-export function finishTask(store, row) {
-  const day = dayOf('Tasks', row, 'DueDate') ?? today(); const base = row.RepeatFrom === 'Completion' ? today() : day; let next = null;
+/** A task that repeats moves to its next day; any other is completed. Either way it keeps a line in the log, and the record it stands for (a filter, a checkup, a plant) moves to its own next date too. */
+export function finishTask(store, row, { record = true } = {}) {
+  return store.batch ? finish(store, row, record) : store.group(`Done: ${row.Name}`, 'Edit', () => finish(store, row, record));
+}
+function finish(store, row, record) {
+  const now = clock.now(); const day = dayOf('Tasks', row, 'DueDate') ?? today(); const base = row.RepeatFrom === 'Completion' ? today() : day; let next = null;
   if (row.RecurrenceRule) next = nextRepeat(row.RecurrenceRule, base, base > today() ? base : today()); else if (step[row.Frequency]) { next = base; do next = addTo(next, ...step[row.Frequency]); while (next <= today()); }
-  if (!next || (row.RepeatUntilDate && next > row.RepeatUntilDate)) return store.save('Tasks', { Status: 'Completed', CompletedAt: clock.now() }, { id: row.ID });
-  return store.save('Tasks', { LastCompletedAt: clock.now(), Status: 'Not started', DueDate: row.DueDate ? row.DueDate + daysBetween(day, next) * 864e5 : noonUTC(next) }, { id: row.ID });
+  if (store.tables.has('TaskCompletions')) store.save('TaskCompletions', { TaskID: row.ID, CompletedAt: now, CompletedByPersonID: store.me()?.ID ?? null, Result: 'Done', ForDueDate: row.DueDate ? day : null });
+  const over = !next || (row.RepeatUntilDate && next > row.RepeatUntilDate);
+  const out = store.save('Tasks', over ? { Status: 'Completed', CompletedAt: now } : { LastCompletedAt: now, Status: 'Not started', PostponedCount: 0, DueDate: row.DueDate ? row.DueDate + daysBetween(day, next) * 864e5 : noonUTC(next) }, { id: row.ID });
+  if (record) moveSchedule(store, row); return out;
+}
+/** Unchecking a finished task opens it again and takes its line out of the log. */
+export const reopenTask = (store, row) => store.group(`Back on the list: ${row.Name}`, 'Edit', () => { for (const c of store.where('TaskCompletions', { TaskID: row.ID, CompletedAt: row.CompletedAt })) store.trash('TaskCompletions', c.ID); return store.save('Tasks', { Status: 'Not started', CompletedAt: null }, { id: row.ID }); });
+/** The record a finished task stands for: its "last done" day is today, and its next date is counted from there. */
+function moveSchedule(store, task) {
+  const t = store.tables.get(task.EntityType); const row = t && store.byKey(task.EntityType, task.EntityKey); if (!row || row.TrashedAt) return;
+  const own = OWN[t.name]; const rules = dateRules(store).by; const mine = task.DateField ? rules.get(`${t.name}|${task.DateField}`) : null; const put = (col) => ({ [col]: t.byName.get(col).type === 'DATETIME' ? clock.now() : today() });
+  if (own && (!task.DateField || task.DateField === own.next)) { const every = own.every(row); store.save(t.name, { ...put(own.last), ...(every ? { [own.next]: addTo(today(), ...every) } : {}) }, { id: row.ID }); return; }
+  if (mine?.RepeatEvery && row[task.DateField]) { const l = { table: t.name, key: row.Key, field: task.DateField, set: dayOf(t.name, row, task.DateField), row }; if (l.set?.length === 10) again(store, l, mine); return; }
+  const last = ['LastDoneDate', 'LastDoneAt'].find((c) => t.byName.has(c)); if (last && !own && !task.DateField) store.save(t.name, put(last), { id: row.ID });
 }
 function finishReminder(store, r) {
   const day = r.RemindAt ? toDay(r.RemindAt) : today(); const next = r.RecurrenceRule && !r.DateField ? nextRepeat(r.RecurrenceRule, day, day > today() ? day : today()) : null;
@@ -238,7 +254,7 @@ export const titleFor = (store, l) => (l.hush ? 'Reminder' : l.title ?? (l.table
 export function watchDates(store) {
   let busy = false;
   const move = (table, row, field, from, to) => {
-    if (!row || row.TrashedAt || dayOf(table, row, field) !== from) return; const c = store.t(table).byName.get(field); const by = daysBetween(from, to); const set = { [field]: c.type === 'DATE' ? to : shift(table, row, field, by) }; if (table === 'CalendarEvents' && field === 'StartAt' && row.EndAt) set.EndAt = shift(table, row, 'EndAt', by); store.save(table, set, { id: row.ID });
+    if (!row || row.TrashedAt || (table === 'Tasks' && row.CompletedAt) || dayOf(table, row, field) !== from) return; const c = store.t(table).byName.get(field); const by = daysBetween(from, to); const set = { [field]: c.type === 'DATE' ? to : shift(table, row, field, by) }; if (table === 'CalendarEvents' && field === 'StartAt' && row.EndAt) set.EndAt = shift(table, row, 'EndAt', by); store.save(table, set, { id: row.ID });
   };
   const shift = (table, row, field, by) => (isDayOnly(table, field, row) ? row[field] + by * 864e5 : addTo(row[field], by, 'day'));
   store.after.push((n, row, old) => {

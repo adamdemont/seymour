@@ -6887,7 +6887,7 @@
    "LoggedAt": "today-3 10:55",
    "EntryType": "Visit",
    "ByPersonID": "g2-p-aide",
-   "Notes": "Read off her home cuff Reading: 142/84.",
+   "Notes": "Read off her home cuff. Reading: 142/84.",
    "IsForDoctor": true
   },
   {
@@ -10174,6 +10174,7 @@
   }
  ],
  "Vehicles": [
+    {"Key":"g6-v-scooter","Nickname":"The Wasp","ModelYear":2011,"MakeModelText":"49cc scooter","VehicleType":"Moped","FuelType":"Gasoline","HeldAs":"Own","Status":"Sold","PurchaseDate":"2024-04-20","PurchasePrice":900,"EndedDate":"today-6","EndedMileage":4120,"TellStateByDate":"today+4"},
   {
    "Key": "g6-v-boat",
    "Nickname": "The Orca II",
@@ -10441,6 +10442,7 @@
   }
  ],
  "ShopVisits": [
+    {"Key":"g6-sv-trailer","VehicleID":"g6-v-trailer","LocalServiceID":"g6-ls-garage","DroppedOffAt":"today-2 09:00","ConcernsText":"One hub gets hot. Grease or replace the bearing.","ApprovedText":"Both hubs. Call before anything else.","ApprovedLimit":180,"KeepOldParts":false,"EstimateTotal":140,"Status":"Ready for pickup"},
   {
    "Key": "g6-sv-oil",
    "VehicleID": "car-ecto",
@@ -12354,5 +12356,63 @@
    "IsActive": false,
    "Notes": "Lived with us the winter of 2021. Off the chore wheel, still owes one dishwasher."
   }
- ]
+ ],
+  "BuyingGuides": [
+    {"Key":"g3-bg-everyday-clothes","Name":"Everyday clothes and shoes","ProductType":"Clothing","BelongingCategory":"Clothing","BuyUsed":"Good used","UsualLifeYears":5,"MatchWords":"shoes, jeans, dress, suit, socks, pants, hat, tee, skirt","LosesValueHow":"Fast at first","SourceName":"Seymour's wording, not yet compared with a source"},
+    {"Key":"g3-bg-camping","Name":"Camping and outdoor gear","ProductType":"Sports gear","BelongingCategory":"Sports and outdoor","BuyUsed":"Good used","UsualLifeYears":10,"MatchWords":"tent, kayak, skis, sled, canopy, canoe, sleeping bag","CheckFirstText":"Set it up once before you pay.","LosesValueHow":"Evenly","SourceName":"Seymour's wording, not yet compared with a source"},
+    {"Key":"g3-bg-art","Name":"Art and prints","ProductType":"Other","BelongingCategory":"Art","BuyUsed":"Good used","MatchWords":"painting, print, poster","LosesValueHow":"Holds value","SourceName":"Seymour's wording, not yet compared with a source"}
+  ],
+  "TaskTemplates": [
+    {"Key":"g2-tt-job-loss","Name":"Losing a job: the first month","TemplateKind":"Life event","ModuleCode":"G02","ForChangeType":"Job loss","IsActive":1,"IsBuiltIn":1,"DateMeans":"Start date"}
+  ],
+  "TaskTemplateItems": [
+    {"Key":"g2-tt-job-loss-1","TaskTemplateID":"@g2-tt-job-loss","Name":"File for unemployment the first week","Description":"Most states count from the week you apply, not the week you lost the job.","Priority":"High","DueOffsetDays":0,"SortOrder":1,"ModuleCode":"E06"},
+    {"Key":"g2-tt-job-loss-2","TaskTemplateID":"@g2-tt-job-loss","Name":"Get the last day, last check and severance in writing","Priority":"High","DueOffsetDays":2,"SortOrder":2,"ModuleCode":"A03"},
+    {"Key":"g2-tt-job-loss-3","TaskTemplateID":"@g2-tt-job-loss","Name":"Switch to a bare budget, and call lenders before you miss a payment","Priority":"Medium","DueOffsetDays":7,"SortOrder":3,"ModuleCode":"D02"},
+    {"Key":"g2-tt-job-loss-4","TaskTemplateID":"@g2-tt-job-loss","Name":"Update your resume and tell 10 people","Priority":"Medium","DueOffsetDays":14,"SortOrder":4,"ModuleCode":"A04"},
+    {"Key":"g2-tt-job-loss-5","TaskTemplateID":"@g2-tt-job-loss","Name":"Decide about the old retirement plan","Description":"There is no rush. Cashing it out can cost taxes and a penalty.","Priority":"Low","DueOffsetDays":30,"SortOrder":5,"ModuleCode":"D07"}
+  ],
+  "PetSafetyItems": [
+    {"Key":"g5-psi-lily","ItemName":"Lily","OtherNames":"lilies, easter lily, tiger lily, daylily","ItemType":"Other","SignsText":"Cats: vomiting and drooling, then kidney failure. Pollen or vase water is enough.","FirstStepText":"A cat goes to the vet now. Do not wait for signs.","SourceName":"ASPCA Animal Poison Control","SourceURL":"https://www.aspca.org/pet-care/aspca-poison-control"},
+    {"Key":"g5-psi-sago-palm","ItemName":"Sago palm","OtherNames":"cycad","ItemType":"Other","SignsText":"Vomiting, then liver failure and bleeding.","FirstStepText":"Go to the vet or the emergency vet now.","SourceName":"ASPCA Animal Poison Control","SourceURL":"https://www.aspca.org/pet-care/aspca-poison-control"},
+    {"Key":"g5-psi-poinsettia","ItemName":"Poinsettia","ItemType":"Other","SignsText":"A sore mouth or a little vomiting. Its bad name is mostly undeserved.","FirstStepText":"Offer water. Call if vomiting goes on.","SourceName":"ASPCA Animal Poison Control","SourceURL":"https://www.aspca.org/pet-care/aspca-poison-control"},
+    {"Key":"g5-psi-azalea","ItemName":"Azalea","OtherNames":"rhododendron, oleander, foxglove, lily of the valley","ItemType":"Other","SignsText":"Drooling, vomiting, weak, slow or uneven heart.","FirstStepText":"Go to the vet or the emergency vet now.","SourceName":"ASPCA Animal Poison Control","SourceURL":"https://www.aspca.org/pet-care/aspca-poison-control"},
+    {"Key":"g5-psi-tulip-bulb","ItemName":"Tulip bulb","OtherNames":"daffodil bulb, daffodil, tulip","ItemType":"Other","SignsText":"Drooling, vomiting. Bulbs are the worst part.","FirstStepText":"Call the vet with the weight, the amount and the time.","SourceName":"ASPCA Animal Poison Control","SourceURL":"https://www.aspca.org/pet-care/aspca-poison-control"},
+    {"Key":"g5-psi-philodendron","ItemName":"Philodendron","OtherNames":"pothos, peace lily, dieffenbachia","ItemType":"Other","SignsText":"Sore mouth, drooling, vomiting.","FirstStepText":"Rinse the mouth, offer a little water, and call the vet.","SourceName":"ASPCA Animal Poison Control","SourceURL":"https://www.aspca.org/pet-care/aspca-poison-control"},
+    {"Key":"g5-psi-spider-plant","ItemName":"Spider plant","OtherNames":"african violet, christmas cactus, boston fern","ItemType":"Other","SignsText":"Not listed as poisonous. A big meal of leaves can still upset a stomach.","FirstStepText":"Nothing to do.","SourceName":"ASPCA Animal Poison Control","SourceURL":"https://www.aspca.org/pet-care/aspca-poison-control"},
+    {"Key":"g5-psi-mushroom","ItemName":"Mushroom","OtherNames":"wild mushroom","ItemType":"Other","SignsText":"Some do nothing for 6 to 12 hours, then the liver fails.","FirstStepText":"Go now, and bring a piece in a paper bag.","SourceName":"ASPCA Animal Poison Control","SourceURL":"https://www.aspca.org/pet-care/aspca-poison-control"},
+    {"Key":"g5-psi-blue-green-algae","ItemName":"Blue-green algae","OtherNames":"pond scum, algae","ItemType":"Other","SignsText":"Vomiting, stumbling, seizures, within an hour.","FirstStepText":"Rinse with clean water and go now.","SourceName":"ASPCA Animal Poison Control","SourceURL":"https://www.aspca.org/pet-care/aspca-poison-control"}
+  ],
+  "PetSafetyLevels": [
+    {"Key":"g5-psi-lily-d","PetSafetyItemID":"@g5-psi-lily","Species":"Dog","SafetyLevel":"Harmful"},
+    {"Key":"g5-psi-lily-c","PetSafetyItemID":"@g5-psi-lily","Species":"Cat","SafetyLevel":"Deadly"},
+    {"Key":"g5-psi-lily-x","PetSafetyItemID":"@g5-psi-lily","Species":"Any other animal","SafetyLevel":"Unknown"},
+    {"Key":"g5-psi-sago-palm-d","PetSafetyItemID":"@g5-psi-sago-palm","Species":"Dog","SafetyLevel":"Deadly"},
+    {"Key":"g5-psi-sago-palm-c","PetSafetyItemID":"@g5-psi-sago-palm","Species":"Cat","SafetyLevel":"Deadly"},
+    {"Key":"g5-psi-sago-palm-x","PetSafetyItemID":"@g5-psi-sago-palm","Species":"Any other animal","SafetyLevel":"Deadly"},
+    {"Key":"g5-psi-poinsettia-d","PetSafetyItemID":"@g5-psi-poinsettia","Species":"Dog","SafetyLevel":"Small amounts only"},
+    {"Key":"g5-psi-poinsettia-c","PetSafetyItemID":"@g5-psi-poinsettia","Species":"Cat","SafetyLevel":"Small amounts only"},
+    {"Key":"g5-psi-poinsettia-x","PetSafetyItemID":"@g5-psi-poinsettia","Species":"Any other animal","SafetyLevel":"Small amounts only"},
+    {"Key":"g5-psi-azalea-d","PetSafetyItemID":"@g5-psi-azalea","Species":"Dog","SafetyLevel":"Deadly"},
+    {"Key":"g5-psi-azalea-c","PetSafetyItemID":"@g5-psi-azalea","Species":"Cat","SafetyLevel":"Deadly"},
+    {"Key":"g5-psi-azalea-x","PetSafetyItemID":"@g5-psi-azalea","Species":"Any other animal","SafetyLevel":"Deadly"},
+    {"Key":"g5-psi-tulip-bulb-d","PetSafetyItemID":"@g5-psi-tulip-bulb","Species":"Dog","SafetyLevel":"Harmful"},
+    {"Key":"g5-psi-tulip-bulb-c","PetSafetyItemID":"@g5-psi-tulip-bulb","Species":"Cat","SafetyLevel":"Harmful"},
+    {"Key":"g5-psi-tulip-bulb-x","PetSafetyItemID":"@g5-psi-tulip-bulb","Species":"Any other animal","SafetyLevel":"Harmful"},
+    {"Key":"g5-psi-philodendron-d","PetSafetyItemID":"@g5-psi-philodendron","Species":"Dog","SafetyLevel":"Harmful"},
+    {"Key":"g5-psi-philodendron-c","PetSafetyItemID":"@g5-psi-philodendron","Species":"Cat","SafetyLevel":"Harmful"},
+    {"Key":"g5-psi-philodendron-x","PetSafetyItemID":"@g5-psi-philodendron","Species":"Any other animal","SafetyLevel":"Harmful"},
+    {"Key":"g5-psi-spider-plant-d","PetSafetyItemID":"@g5-psi-spider-plant","Species":"Dog","SafetyLevel":"Safe"},
+    {"Key":"g5-psi-spider-plant-c","PetSafetyItemID":"@g5-psi-spider-plant","Species":"Cat","SafetyLevel":"Safe"},
+    {"Key":"g5-psi-spider-plant-x","PetSafetyItemID":"@g5-psi-spider-plant","Species":"Any other animal","SafetyLevel":"Unknown"},
+    {"Key":"g5-psi-mushroom-d","PetSafetyItemID":"@g5-psi-mushroom","Species":"Dog","SafetyLevel":"Deadly"},
+    {"Key":"g5-psi-mushroom-c","PetSafetyItemID":"@g5-psi-mushroom","Species":"Cat","SafetyLevel":"Deadly"},
+    {"Key":"g5-psi-mushroom-x","PetSafetyItemID":"@g5-psi-mushroom","Species":"Any other animal","SafetyLevel":"Deadly"},
+    {"Key":"g5-psi-blue-green-algae-d","PetSafetyItemID":"@g5-psi-blue-green-algae","Species":"Dog","SafetyLevel":"Deadly"},
+    {"Key":"g5-psi-blue-green-algae-c","PetSafetyItemID":"@g5-psi-blue-green-algae","Species":"Cat","SafetyLevel":"Deadly"},
+    {"Key":"g5-psi-blue-green-algae-x","PetSafetyItemID":"@g5-psi-blue-green-algae","Species":"Any other animal","SafetyLevel":"Deadly"}
+  ],
+  "ItemSales": [
+    {"Key":"g6-sale-scooter","VehicleID":"g6-v-scooter","SaleDate":"today-6","SalePrice":650,"CurrencyCode":"USD","BuyerName":"A delivery driver in a hurry","OdometerAtSale":4120,"CostBasis":900}
+  ]
 }

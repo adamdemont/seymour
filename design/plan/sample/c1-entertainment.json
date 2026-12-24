@@ -593,6 +593,7 @@
     {"Key":"c1-ed-quiet","WorkID":"c1-w-quiet","Format":"Hardcover","PublisherOrganizationID":"c1-org-cayugafan","PublicationDate":"2019-04-02","PageCount":312,"LanguageCode":"en","Edition":"First","IllustratorName":"Iris Vance"},
     {"Key":"c1-ed-quietpb","WorkID":"c1-w-quiet","Format":"Paperback","Edition":"Film cover","PublisherOrganizationID":"c1-org-cayugafan","PublicationDate":"today+9","PageCount":328,"MyVerdict":"Avoid","Notes":"The one with the actors on it."},
     {"Key":"c1-ed-frank","WorkID":"c1-w-frankenstein","Format":"E-book","PublisherOrganizationID":"c1-org-gutenberg","ReadOnlineURL":"https://www.gutenberg.org","LanguageCode":"en"},
+    {"Key":"c1-ed-f451","WorkID":"b-w-f451","Format":"Paperback","Edition":"School copy","PageCount":158},
     {"Key":"c1-ed-wrinkle","WorkID":"c1-w-wrinkle","Format":"Paperback","LanguageCode":"en","ChapterCount":12},
     {"Key":"c1-ed-lefthand","WorkID":"c1-w-lefthand","Format":"Paperback","LanguageCode":"en","ChapterCount":20}
   ],
@@ -1369,7 +1370,7 @@
     {"Key":"c1-pp-ices-2","ProductID":"c1-pr-hollow","OrganizationID":"c1-org-steam","Price":8.99,"PriceDate":"today-90 08:00","PriceType":"Seen","IsOnSale":true}
   ],
   "CalendarEvents": [
-    {"Key":"c1-ev-filmnight","CalendarID":"cal-family","Title":"The Thing, with snacks nobody will eat","StartAt":"today+2 20:00","EndAt":"today+2 22:00","EventKind":"Social","EntityType":"Works","EntityKey":"c1-w-thing"},
+    {"Key":"c1-ev-filmnight","CalendarID":"cal-family","Title":"The Thing, with snacks nobody will eat","StartAt":"today+2 21:15","EndAt":"today+2 23:05","EventKind":"Social","EntityType":"Works","EntityKey":"c1-w-thing"},
     {"Key":"c1-ev-bookclub","CalendarID":"cal-family","Title":"Book club: The Left Hand of Darkness","StartAt":"today+13 19:00","EndAt":"today+13 21:00","EventKind":"Social","LocationText":"Tina's place","BringText":"Snacks for five","ForPersonID":"p-rowan"},
     {"Key":"c1-ev-lesson0","CalendarID":"cal-family","Title":"Guitar lesson","StartAt":"today-6 16:30","EndAt":"today-6 17:00","EventKind":"Class","EstablishmentID":"c1-est-music","ForPersonID":"p-elliott"},
     {"Key":"c1-ev-lesson1","CalendarID":"cal-family","Title":"Guitar lesson","StartAt":"today+1 16:30","EndAt":"today+1 17:00","EventKind":"Class","EstablishmentID":"c1-est-music","ForPersonID":"p-elliott","BringText":"Capo, the recording"},

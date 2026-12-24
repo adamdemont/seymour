@@ -2590,23 +2590,23 @@
 "Key": "k-ce-hold2",
 "CalendarID": "cal-me",
 "Title": "Hold: lunch with Tina",
-"StartAt": "today+6 12:30",
+"StartAt": "today+6 11:45",
 "EventKind": "Social",
 "Status": "Tentative",
 "IsHeld": true,
 "TimeOfferID": "k-offer-tina",
-"EndAt": "today+6 13:30"
+"EndAt": "today+6 12:30"
 },
 {
 "Key": "k-ce-eye2",
 "CalendarID": "cal-me",
 "Title": "Eye exam (moved)",
-"StartAt": "today+5 10:30",
+"StartAt": "today+8 10:30",
 "EventKind": "Appointment",
 "LifeArea": "Health",
 "CancelByAt": "today+4 10:30",
 "CancelFee": 35,
-"EndAt": "today+5 11:15",
+"EndAt": "today+8 11:15",
 "FileVersion": 1
 },
 {
@@ -2737,10 +2737,10 @@
 "Key": "k-ce-planetarium",
 "CalendarID": "cal-family",
 "Title": "Planetarium night with Elliott",
-"StartAt": "today+12 18:00",
+"StartAt": "today+14 18:00",
 "EventKind": "Family",
 "LifeArea": "Fun",
-"EndAt": "today+12 20:00"
+"EndAt": "today+14 20:00"
 },
 {
 "Key": "k-ce-party",

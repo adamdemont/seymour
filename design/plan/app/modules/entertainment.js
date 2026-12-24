@@ -45,4 +45,28 @@ export const stars = (r) => (r ? `${r1(r / 2)} of 5` : '');
 export const saidNo = (store, workId, pw) => !!pw?.IsHiddenFromPicks || store.where('WorkSuggestions', (s) => s.WorkID === workId && (!s.ForPersonID || s.ForPersonID === store.me()?.ID) && (s.Verdict === 'Never' || (s.Verdict === 'Not now' && daysBetween(asDay(s.AnsweredAt ?? s.SuggestedAt), today()) < 30))).length > 0;
 export const notNow = (workId, why) => ({ table: 'WorkSuggestions', set: { WorkID: workId, Source: 'From my shelf', Explanation: why, Verdict: 'Not now', AnsweredAt: Date.now() } });
 export const shelfOf = (store, types, personId = null) => store.where('PersonWorks', (p) => !p.PeopleGroupID && same(store, p.PersonID, personId) && types.includes(store.get('Works', p.WorkID)?.WorkType));
+/** Copies you no longer have. Everything else is still yours, even one you mean to let go. */
+export const GONE = ['Lost', 'Returned', 'Sold', 'Traded', 'Given away', 'Access ended'];
+export const OWNED = ['Have it', 'Letting go'];
+export const owned = (c) => OWNED.includes(c.Status);
+/** What a rating means, and the youngest age for it here: your own age for it first, then the age the rating names. */
+export function rating(store, system, code) {
+  const r = code ? store.one('ContentRatings', { RatingSystem: system, Code: code }) : null;
+  return { row: r, code: code ?? null, age: r ? r.OurAge ?? r.NamedAge ?? 0 : null, ours: !!r && r.OurAge !== null, order: r?.SortOrder ?? 99, says: r?.Meaning ?? null };
+}
+export const checked = (v) => (v ? `Checked ${nice(v, { short: true })}` : 'Not checked yet');
+/** The children at your house, for a "which child" field. */
+export const kidField = (extra = {}) => ({ type: 'row', table: 'People', where: ({ store }) => { const l = childIds(store); return [['PersonKind', 'is', 'Private'], ['ID', 'in', l.length ? l : [0]]]; }, ...extra });
+export const childIds = (store) => {
+  const fam = store.where('FamilyMembers', (f) => f.IsChild && f.IsActive !== 0).map((f) => f.PersonID); const mine = store.where('PersonRelationships', (r) => r.PersonID === store.me()?.ID && /^(Step-|Foster )?child$/i.test(r.RelationshipType)).map((r) => r.RelatedPersonID);
+  return [...new Set([...fam, ...mine])].filter((id) => { const n = age(store.get('People', id)); return n !== null && n < 18 && !store.get('People', id).DeathDate; });
+};
+/** Everyone in the family who is still around: you first, then the rest in their own order. */
+export const familyIds = (store) => [...new Set([store.me()?.ID, ...store.where('FamilyMembers', (f) => f.IsActive !== 0).sort(by((f) => f.SortOrder ?? 99)).map((f) => f.PersonID)])].filter((id) => id && !store.get('People', id)?.DeathDate);
+/** The store's rule for a kind of thing: how long to send it back, and for downloads how little you may have used it. */
+export function returnRule(store, orgId, kinds = []) {
+  const l = store.where('StorePolicies', (p) => p.OrganizationID === orgId); return l.find((p) => kinds.includes(p.AppliesTo)) ?? l.find((p) => p.AppliesTo === 'Everything') ?? null;
+}
 export { addTo, asDay, daysBetween, nice, today };
+/** A setting by its key, or what to use when nobody set one. */
+export const setting = (store, key, usual = null) => store.one('Settings', { SettingKey: key })?.SettingValue ?? usual;

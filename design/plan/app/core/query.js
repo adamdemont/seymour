@@ -51,7 +51,7 @@ export function runTool(store, tool, values = null) {
   const v = values ?? Object.fromEntries(toolFields(store, tool).map((f) => [f.key, f.default]));
   return tool.run(v, toolCtx(store)) ?? {};
 }
-export const canDo = (store, table, row, a) => !a.if || test({ store, vars: { row: { table, row } }, old: null }, a.if);
+export const canDo = (store, table, row, a) => !(store.hideLocked && store.isShut(table, row)) && (!a.if || test({ store, vars: { row: { table, row } }, old: null }, a.if));
 /** Runs a button on a record as one step that can be undone. */
 export function doAction(store, table, row, a) {
   const did = { rows: [], counts: {} };

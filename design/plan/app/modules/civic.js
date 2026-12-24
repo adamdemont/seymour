@@ -2,6 +2,8 @@
 import { addTo, asDay, daysBetween, nice, niceTime, today as now } from '../core/dates.js';
 import { mailing } from '../core/letters.js';
 import { STATES, placeName } from '../core/places.js';
+import { closedOn } from '../core/closed.js';
+import { hoursOn } from './community.js';
 
 export { addTo, asDay, daysBetween, nice, niceTime, mailing, STATES, placeName };
 export const num = (v) => (v === null || v === undefined || v === '' || Number.isNaN(Number(v)) ? 0 : Number(v));
@@ -41,7 +43,9 @@ export const hits = (asked, text) => { const t = new Set(plain(text).split(' ').
 export const best = (asked, l, textOf) => l.map((x) => [x, hits(asked, textOf(x))]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([x]) => x);
 
 // ---- Places ----------------------------------------------------------------------------------------------------
-export const stateOf = (store, placeKey) => { const k = String(placeKey ?? ''); if (/^state:/.test(k)) return k; const zip = /postal:US-(\d{5})/.exec(k)?.[1]; if (zip) { const z = Number(zip.slice(0, 3)); return z >= 430 && z <= 459 ? 'state:US-OH' : z >= 800 && z <= 816 ? 'state:US-CO' : z >= 100 && z <= 149 ? 'state:US-NY' : z >= 150 && z <= 196 ? 'state:US-PA' : z >= 480 && z <= 499 ? 'state:US-MI' : null; } const c = /county:US-(\d\d)/.exec(k)?.[1]; return { 39: 'state:US-OH', '08': 'state:US-CO', 36: 'state:US-NY', 42: 'state:US-PA', 26: 'state:US-MI' }[c] ?? null; };
+/** A ZIP you saved knows its state through its address or its county. */
+const STATE_OF_ZIP = (store, k) => { if (!/^postal:/.test(k)) return null; for (const p of store.where('SavedPlaces', { PlaceKey: k })) { const a = store.get('Addresses', p.AddressID); if (a?.StateKey) return a.StateKey; if (p.CountyKey) return stateOf(store, p.CountyKey); } return store.all('Addresses').find((a) => a.StateKey && k.endsWith(`-${a.PostalCodeText}`))?.StateKey ?? null; };
+export const stateOf = (store, placeKey) => { const k = String(placeKey ?? ''); if (/^state:/.test(k)) return k; const code = STATE_OF_ZIP(store, k); if (code) return code; const zip = /postal:US-(\d{5})/.exec(k)?.[1]; if (zip) { const z = Number(zip.slice(0, 3)); return z >= 430 && z <= 459 ? 'state:US-OH' : z >= 800 && z <= 816 ? 'state:US-CO' : z >= 100 && z <= 149 ? 'state:US-NY' : z >= 150 && z <= 196 ? 'state:US-PA' : z >= 480 && z <= 499 ? 'state:US-MI' : null; } const c = /county:US-(\d\d)/.exec(k)?.[1]; return { 39: 'state:US-OH', '08': 'state:US-CO', 36: 'state:US-NY', 42: 'state:US-PA', 26: 'state:US-MI' }[c] ?? null; };
 export const stateName = (k) => { if (!k) return 'Your state'; const c = String(k ?? '').split('-').at(-1); return k === 'state:CA-ON' ? 'Ontario' : STATES.find((s) => s.code === c)?.name ?? placeName(k) ?? c; };
 export const RULE_STATES = ['state:US-OH', 'state:US-CO', 'state:US-NY', 'state:US-PA', 'state:US-MI', 'state:CA-ON'];
 export const stateOptions = (keys = RULE_STATES) => keys.map((k) => ({ value: k, label: stateName(k) }));
@@ -55,20 +59,12 @@ export const seat = (store, h) => store.get('Offices', h?.OfficeID);
 export const who = (store, h) => (h ? person(store, h.PersonID) : '');
 export const party = (store, h) => { const p = store.get('PoliticalParties', h?.PoliticalPartyID); return p ? org(store, p.OrganizationID) || p.Abbreviation : 'No party'; };
 export const phoneOf = (store, h, casework = false) => { const l = store.where('OfficeHolderOffices', { OfficeHolderID: h?.ID }).filter((o) => o.Phone).sort(by((o) => (casework && o.TakesCasework ? 0 : 1) * 10 + num(o.SortOrder))); return l[0] ?? null; };
-/** What a kind of office does, for seats with no text of their own. */
-export const SEAT_GUIDE = [
-  [/U\.S\. House/, 'Votes on federal laws, taxes and spending, and helps people who are stuck with a federal agency.', 'Cannot change state law, city rules or a court decision.', 'The House can remove a member by a two-thirds vote. Voters decide every two years.', 'A special election.'],
-  [/State House/, 'Writes state law and the state budget: schools, roads, health rules, rent law and licenses.', 'Cannot fix a city street or change a federal benefit.', 'The chamber can remove a member. Voters decide every two years.', 'In Ohio, members of the same party in that chamber choose someone.'],
-  [/State Senate/, 'Writes state law and the state budget, and votes on some of the governor\'s picks.', 'Cannot fix a city street or change a federal benefit.', 'The chamber can remove a member. Voters decide every four years.', 'In Ohio, members of the same party in that chamber choose someone.'],
-  [/Mayor/, 'Runs the city day to day, proposes the budget and signs or vetoes ordinances.', 'Cannot change school rules, water rates or state law.', 'See the city charter.', 'See the city charter.'],
-  [/Council/, 'Votes on city ordinances, zoning and the final budget.', 'Cannot run a department or change state law.', 'See the city charter.', 'See the city charter.'],
-  [/Judge|Court/, 'Decides cases: small claims, evictions, traffic and minor crimes in a city court.', 'Cannot give you advice about your case or talk about it outside court.', 'A state process for judges. Voters decide at the end of a term.', 'The governor names someone until the next election.'],
-  [/School/, 'Sets school rules, lines and the budget, and hires the superintendent.', 'Cannot change state tests or handle one child\'s grade.', 'Voters decide at the end of a term.', 'The rest of the board chooses someone.'],
-  [/Water/, 'Sets water rates and decides which pipes get replaced.', 'Cannot change the city budget or sewer rules it does not own.', 'Whoever appoints the board decides.', 'Whoever appoints the board decides.'],
-  [/association/i, 'Runs a private association under its own rules.', 'It is not a government. It cannot change city law or ignore state and federal law.', 'The rules say how owners can call a vote.', 'The board usually chooses someone.'],
-  [/./, 'Advises or decides on one part of local government.', 'Ask the clerk what it can and cannot decide.', 'Ask the clerk.', 'Ask the clerk.'],
-];
-export const guideFor = (o) => { const g = SEAT_GUIDE.find(([re]) => re.test(o?.Name ?? '')); return { does: g[1], cannot: g[2], removed: g[3], vacancy: g[4] }; };
+/** What a kind of office does, for seats with no text of their own: the row for your state wins over the national one. */
+export const kindOf = (store, o) => {
+  const own = store.get('OfficeKinds', o?.OfficeKindID); const all = store.all('OfficeKinds'); const state = own && o.StateKey && all.find((k) => k.Name === own.Name && k.Level === own.Level && k.PlaceKey === o.StateKey); if (state || own) return state || own;
+  const t = plain(`${o?.Title ?? ''} ${o?.Name ?? ''}`); return all.filter((k) => lines(String(k.TitleWords ?? '').replace(/,/g, '\n')).some((w) => t.includes(plain(w).trim()))).sort((a, b) => (b.PlaceKey === o?.StateKey) - (a.PlaceKey === o?.StateKey))[0] ?? null;
+};
+export const guideFor = (store, o) => { const k = kindOf(store, o); const national = k && store.all('OfficeKinds').find((x) => x.Name === k.Name && x.Level === k.Level && x.PlaceKey === 'country:US'); const f = (c) => k?.[c] ?? national?.[c] ?? 'Ask the clerk.'; return { kind: k, does: f('WhatItDoes'), cannot: f('WhatItCannotDo'), removed: f('HowRemoved'), vacancy: f('HowVacancyFilled') }; };
 
 /** How an official's vote compares with your own position on the same bill. Raw votes, never a grade. */
 export const SIDE = { For: 'Yea', 'Leaning for': 'Yea', Against: 'Nay', 'Leaning against': 'Nay' };
@@ -82,20 +78,33 @@ const lastMon = (y, m) => { const days = new Date(y, m, 0).getDate(); const wd =
 const seen = (d) => { const [y, m, x] = d.split('-').map(Number); const wd = new Date(y, m - 1, x).getDay(); return wd === 6 ? addTo(d, -1, 'days') : wd === 0 ? addTo(d, 1, 'days') : d; };
 export const holidays = (y) => [
   [seen(`${y}-01-01`), 'New Year\'s Day'], [nth(y, 1, 1, 3), 'Martin Luther King Jr. Day'], [nth(y, 2, 1, 3), 'Presidents\' Day'], [lastMon(y, 5), 'Last Monday in May'], [seen(`${y}-06-19`), 'Juneteenth'], [seen(`${y}-07-04`), 'Independence Day'], [nth(y, 9, 1, 1), 'Labor Day'], [nth(y, 10, 1, 2), 'Columbus Day or Indigenous Peoples\' Day'], [seen(`${y}-11-11`), 'November 11 holiday'], [nth(y, 11, 4, 4), 'Thanksgiving'], [seen(`${y}-12-25`), 'Christmas Day']];
-export const holidayOn = (d) => { const y = Number(d.slice(0, 4)); return [...holidays(y), ...holidays(y + 1)].find(([x]) => x === d)?.[1] ?? null; };
+const computed = (d) => { const y = Number(d.slice(0, 4)); return [...holidays(y), ...holidays(y + 1)].find(([x]) => x === d)?.[1] ?? null; };
+/** The closed-days list decides where it reaches. Days outside it use the legal holidays worked out above. */
+const covered = (store, d) => { const l = store.where('ClosedDays', { WhoCloses: 'Federal offices' }).map((c) => c.ClosedDate ?? c.HolidayDate).filter(Boolean).sort(); return l.length > 0 && d >= l[0] && d <= l.at(-1); };
+export const holidayOn = (d, store = null, group = 'Federal offices') => { if (!store || !covered(store, d)) return computed(d); const why = closedOn(store, d, group); return why === 'a Saturday' || why === 'a Sunday' ? null : why; };
 export const weekdayOf = (d) => { const [y, m, x] = d.split('-').map(Number); return new Date(y, m - 1, x).getDay(); };
-export const isOpenDay = (d) => { const w = weekdayOf(d); return w !== 0 && w !== 6 && !holidayOn(d); };
-export const nextOpen = (d) => { let x = d; for (let i = 0; i < 14 && !isOpenDay(x); i++) x = addTo(x, 1, 'days'); return x; };
-export const lastOpen = (d) => { let x = d; for (let i = 0; i < 14 && !isOpenDay(x); i++) x = addTo(x, -1, 'days'); return x; };
-export const openDays = (d, n) => { let x = d; for (let left = n; left > 0;) { x = addTo(x, 1, 'days'); if (isOpenDay(x)) left--; } return x; };
-export const openDaysBetween = (a, b) => { let n = 0; for (let x = addTo(a, 1, 'days'); x <= b && n < 2000; x = addTo(x, 1, 'days')) if (isOpenDay(x)) n++; return n; };
-export const countFrom = (d, n, unit) => (unit === 'Business days' || unit === 'Working days' ? openDays(d, n) : addTo(d, n, unit === 'Years' ? 'years' : unit === 'Months' ? 'months' : 'days'));
+export const isOpenDay = (d, store = null, group) => { const w = weekdayOf(d); return w !== 0 && w !== 6 && !holidayOn(d, store, group); };
+export const nextOpen = (d, store = null, group) => { let x = d; for (let i = 0; i < 14 && !isOpenDay(x, store, group); i++) x = addTo(x, 1, 'days'); return x; };
+export const lastOpen = (d, store = null, group) => { let x = d; for (let i = 0; i < 14 && !isOpenDay(x, store, group); i++) x = addTo(x, -1, 'days'); return x; };
+export const openDays = (d, n, store = null, group) => { let x = d; for (let left = n; left > 0;) { x = addTo(x, 1, 'days'); if (isOpenDay(x, store, group)) left--; } return x; };
+export const openDaysBetween = (a, b, store = null, group) => { let n = 0; for (let x = addTo(a, 1, 'days'); x <= b && n < 2000; x = addTo(x, 1, 'days')) if (isOpenDay(x, store, group)) n++; return n; };
+export const countFrom = (d, n, unit, store = null) => (unit === 'Business days' || unit === 'Working days' ? openDays(d, n, store) : addTo(d, n, unit === 'Years' ? 'years' : unit === 'Months' ? 'months' : 'days'));
 
 // ---- Letters ---------------------------------------------------------------------------------------------------
 export const homeAddress = (store) => { const p = homePlace(store); return (p?.AddressID && mailing(store, p.AddressID)) || ''; };
 export const myPhone = (store) => { const me = store.me()?.ID; return store.where('PersonPhones', { PersonID: me })[0]?.Phone ?? ''; };
 export const signOff = (store, address = true) => flat(person(store, store.me()?.ID), address && homeAddress(store)).join('\n');
 export const letter = (store, { to, about, body, today, address = true }) => flat(nice(today), to, about && `About: ${about}`, lines(body), `Thank you,\n${signOff(store, address)}`).join('\n\n');
+/** Every fact row says when somebody last read its page. An empty date is never called checked. */
+export const seenOn = (r, f = 'CheckedDate') => (r?.[f] ? `Checked ${nice(r[f])}` : 'Not checked yet');
+export const source = (r, name = null) => { const n = name ?? r?.SourceName ?? (real(r?.SourceURL) ? site(r.SourceURL) : ''); return flat(n, seenOn(r)).join('. '); };
+/** A word in plain English: the word itself, then its other forms, then the closest meaning. */
+export const wordFor = (store, asked, topics = null) => { const q = trim(asked).toLowerCase(); if (!q) return null; const l = store.all('PlainWords').filter((w) => !topics || topics.includes(w.WordTopic)); const forms = (w) => String(w.OtherForms ?? '').toLowerCase().split(',').map((x) => x.trim()); return l.find((w) => w.Word.toLowerCase() === q || forms(w).includes(q)) ?? l.find((w) => w.Word.toLowerCase().includes(q)) ?? best(q, l, (w) => `${w.Word} ${w.OtherForms ?? ''} ${w.Meaning}`)[0] ?? null; };
+/** The steps of a ready-made list, in order. */
+export const stepsOf = (store, templateId) => (templateId ? store.where('TaskTemplateItems', { TaskTemplateID: templateId }).sort(by((x) => num(x.SortOrder))).map((x) => `${trim(x.Name)}.`) : []);
+export const townOf = (store) => { const p = homePlace(store); const a = store.get('Addresses', p?.AddressID); return a?.CityText ?? placeName(p?.PlaceKey) ?? ''; };
+/** Your city's own office, and the number that came from its official page. */
+export const cityHall = (store) => store.all('GovernmentBodies').find((g) => /City or town/.test(g.BodyType ?? '')) ?? null;
 export const yesNo = (v) => (v ? 'Yes' : 'No');
 export const when = (ms) => (typeof ms === 'number' ? `${nice(asDay(ms), { weekday: true })} at ${niceTime(ms)}` : ms ? nice(ms, { weekday: true }) : '');
 export const FAMILY = ['p-rowan', 'p-morgan', 'p-elliott', 'p-newt', 'p-agatha', 'p-ash'];
@@ -105,6 +114,38 @@ export const age = (p, today = now()) => { const b = p?.Birthdate; if (!b) retur
 /** Links from any record keep the ID as text, so compare as text. */
 export const same = (a, b) => a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b);
 /** How you open a letter to someone in a seat. */
-export const honor = (store, h) => { const t = store.get('Offices', h?.OfficeID)?.Title ?? ''; const last = who(store, h).split(' ').at(-1); return `${/representative/i.test(t) ? 'Representative' : /senator/i.test(t) ? 'Senator' : /mayor/i.test(t) ? 'Mayor' : /judge/i.test(t) ? 'Judge' : /council/i.test(t) ? 'Council Member' : /board|chair/i.test(t) ? 'Board Member' : 'President'} ${last}`; };
+export const honor = (store, h) => { const last = who(store, h).split(' ').at(-1); const o = store.get('Offices', h?.OfficeID); const t = h?.AddressAs ?? kindOf(store, o)?.LetterTitle ?? ''; return t.includes(last) ? t : `${t} ${t.trim().startsWith('The Honorable') ? who(store, h) : last}`.trim(); };
 /** The calendar new plans go on: yours first. */
 export const calOf = (store) => (store.byKey('Calendars', 'cal-me') ?? store.all('Calendars')[0])?.ID ?? null;
+
+// ---- Hours, closings and papers --------------------------------------------------------------------------------------
+const GROUP = { National: 'Federal offices', Federal: 'Federal offices', State: 'State offices', County: 'County offices', Local: 'City offices' };
+/** Whose holidays an office keeps. */
+export const closerOf = (store, g) => (/post office/i.test(g?.OfficeType ?? '') ? 'Mail' : /licens/i.test(g?.OfficeType ?? '') ? 'State offices' : GROUP[store.get('GovernmentBodies', g?.GovernmentBodyID)?.JurisdictionLevel] ?? 'Federal offices');
+/** One office on one day: { text, start, closed }. Its own closed days win, then the holidays its group keeps, then its hours. */
+export function officeDay(store, e, d, group) {
+  const own = e?.OrganizationID && store.where('ClosedDays', { WhoCloses: 'One office' }).find((c) => c.OrganizationID === e.OrganizationID && (c.ClosedDate ?? c.HolidayDate) === d); if (own && !own.ClosesEarlyAt) return { text: `Closed for ${low(own.Name)}`, closed: true };
+  const h = holidayOn(d, store, group); if (h) return { text: `Closed for ${h === 'Last Monday in May' ? 'the May holiday' : h}`, closed: true };
+  const x = hoursOn(store, e, d); if (x.unknown) return { text: '', closed: false }; if (!x.spans.length) return { text: 'Closed', closed: true };
+  const say = (m) => (m === 720 ? 'noon' : clock(m)); return { text: `${x.spans.map(([a, b]) => `${say(a)} to ${say(b)}`).join(', ')}${own?.ClosesEarlyAt ? `, closing early for ${low(own.Name)}` : ''}`, start: x.spans[0][0], closed: false };
+}
+const clock = (m) => { const h = Math.floor(m / 60) % 24; return `${h % 12 || 12}${m % 60 ? `:${String(m % 60).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`; };
+const ID_TYPES = ["Driver's license", 'State ID', 'REAL ID', 'Passport', 'Passport card'];
+/** Everything one person has on file that could answer a request for papers. */
+export function papersOnFile(store, who, caseKey = null) {
+  const me = store.me()?.ID; const mine = (id) => same(id ?? me, who); return [
+    ...store.where('PersonDocuments', (d) => mine(d.PersonID) && ['Active', 'Renewing'].includes(d.Status)).map((d) => ({ table: 'PersonDocuments', id: d.ID, key: d.Key, name: d.Name, type: d.DocumentType, words: d.Name ?? '', date: d.IssueDate ?? null, until: d.ExpirationDate ?? null })),
+    ...store.where('Attachments', (a) => (a.PersonID ? same(a.PersonID, who) : caseKey && a.EntityType === 'BenefitCases' && a.EntityKey === caseKey)).map((a) => ({ table: 'Attachments', id: a.ID, key: a.Key, name: a.Name || a.FileName, type: a.DocumentType, words: `${a.Name ?? ''} ${a.FileName ?? ''}`, date: a.DocumentDate ?? null, until: a.ExpirationDate ?? null })),
+    ...store.all('PayStubs').filter((p) => p.PayDate && mine(store.get('IncomeSources', p.IncomeSourceID)?.PersonID)).map((p) => ({ table: 'PayStubs', id: p.ID, key: p.Key, name: 'Pay stub', type: 'Statement', words: 'pay stub', date: p.PayDate }))];
+}
+/** What an errand or a program asks you to bring, each with what you already have: { label, state, hit, need, note, row }. Either-or papers count once. */
+export function papersFor(store, reqs, who, today = now(), caseKey = null) {
+  const have = papersOnFile(store, who, caseKey); const one = (r) => {
+    const w = String(r.MatchWords ?? '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean); const id = /photo id/i.test(`${r.Label} ${r.OneOfGroup ?? ''}`);
+    const l = r.RequirementType !== 'Document' ? [] : have.filter((d) => (id ? ID_TYPES.includes(d.type) : w.length ? w.some((x) => d.words.toLowerCase().includes(x)) && (d.table !== 'PersonDocuments' || d.type === r.DocumentType) : d.type === r.DocumentType)).sort(by((d) => d.date, true)); const hit = l[0] ?? null;
+    const old = hit && ((r.MaxAgeDays && hit.date && daysBetween(hit.date, today) > r.MaxAgeDays) || (hit.until && hit.until < today)); return { row: r, label: r.Label, need: !!r.IsRequired, hit, state: !hit ? 'Missing' : old ? 'Too old' : 'Ready' };
+  };
+  const out = []; const groups = new Set(); const rank = { Ready: 0, 'Too old': 1, Missing: 2 };
+  for (const r of reqs) { if (!r.OneOfGroup) { out.push(one(r)); continue; } if (groups.has(r.OneOfGroup)) continue; groups.add(r.OneOfGroup); const l = reqs.filter((x) => x.OneOfGroup === r.OneOfGroup).map(one).sort((a, b) => rank[a.state] - rank[b.state]); out.push(l.length > 1 && l[0].state === 'Missing' ? { ...l[0], label: `${r.OneOfGroup}: ${l.map((x) => low(x.label)).join(', or ')}` } : l[0]); }
+  return out.map((x) => ({ ...x, note: flat(x.row.MustBeOriginal && x.row.RequirementType === 'Document' && 'The original, not a copy', x.row.MaxAgeDays && `From the last ${x.row.MaxAgeDays >= 180 ? many(Math.round(x.row.MaxAgeDays / 30.4), 'month') : many(x.row.MaxAgeDays, 'day')}`, x.row.AppliesWhenText && `Only if: ${low(trim(x.row.AppliesWhenText))}`, x.row.Notes).join('. ') }));
+}

@@ -6248,9 +6248,10 @@
   {
    "Key": "d2-bg-small-appliance-or-vacuum",
    "Name": "Small appliance or vacuum",
+   "UsualLifeYears": 12,
    "ProductType": "Appliance",
    "BuyUsed": "With care",
-   "MatchWords": "vacuum, mixer, blender, toaster, coffee maker",
+   "MatchWords": "vacuum, mixer, blender, toaster, coffee maker, microwave, oven, stove",
    "SourceName": "Seymour's wording, not yet compared with a source",
    "BelongingCategory": "Appliance",
    "LosesValueHow": "Evenly",
@@ -6259,6 +6260,7 @@
   {
    "Key": "d2-bg-television",
    "Name": "Television",
+   "UsualLifeYears": 6,
    "ProductType": "Television",
    "BuyUsed": "With care",
    "MatchWords": "TV, television",
@@ -6272,6 +6274,7 @@
   {
    "Key": "d2-bg-computer-or-tablet",
    "Name": "Computer or tablet",
+   "UsualLifeYears": 6,
    "ProductType": "Computer",
    "BuyUsed": "With care",
    "MatchWords": "laptop, computer, tablet",
@@ -6285,6 +6288,8 @@
   {
    "Key": "d2-bg-phone",
    "Name": "Phone",
+   "UsualLifeYears": 6,
+   "MatchWords": "phone",
    "ProductType": "Phone",
    "BuyUsed": "With care",
    "SourceName": "Seymour's wording, not yet compared with a source",
@@ -6296,6 +6301,7 @@
   {
    "Key": "d2-bg-mattress",
    "Name": "Mattress",
+   "MatchWords": "mattress",
    "ProductType": "Mattress",
    "BuyUsed": "With care",
    "BuyUsedWhy": "Bugs and stains hide inside. Buy new, or from someone you know.",
@@ -6307,6 +6313,8 @@
   {
    "Key": "d2-bg-furniture",
    "Name": "Furniture",
+   "UsualLifeYears": 12,
+   "MatchWords": "sofa, couch, chair, table, desk, bed, dresser, shelf, bookcase, nightstand, stool, recliner",
    "ProductType": "Furniture",
    "BuyUsed": "Good used",
    "BuyUsedWhy": "Solid wood outlasts most new pieces.",
@@ -6325,6 +6333,8 @@
   {
    "Key": "d2-bg-winter-clothes",
    "Name": "Winter clothes",
+   "UsualLifeYears": 5,
+   "MatchWords": "coat, jacket, sweater, boots, gloves, scarf",
    "ProductType": "Clothing",
    "BuyUsed": "With care",
    "SourceName": "Seymour's wording, not yet compared with a source",
@@ -6334,6 +6344,8 @@
   {
    "Key": "d2-bg-summer-clothes",
    "Name": "Summer clothes",
+   "UsualLifeYears": 5,
+   "MatchWords": "shirt, shorts, sandals, swimsuit",
    "ProductType": "Clothing",
    "BuyUsed": "With care",
    "SourceName": "Seymour's wording, not yet compared with a source",
@@ -6343,6 +6355,9 @@
   {
    "Key": "d2-bg-grill-or-patio-set",
    "Name": "Grill or patio set",
+   "UsualLifeYears": 10,
+   "BelongingCategory": "Yard and garden",
+   "MatchWords": "grill, patio set",
    "ProductType": "Outdoor and garden",
    "BuyUsed": "With care",
    "SourceName": "Seymour's wording, not yet compared with a source"
@@ -6350,6 +6365,8 @@
   {
    "Key": "d2-bg-lawn-mower",
    "Name": "Lawn mower",
+   "UsualLifeYears": 10,
+   "MatchWords": "mower, rake, hose, planter, trimmer",
    "ProductType": "Outdoor and garden",
    "BuyUsed": "Good used",
    "CheckFirstText": "Start it cold before you pay.",
@@ -6360,6 +6377,8 @@
   {
    "Key": "d2-bg-air-conditioner",
    "Name": "Air conditioner",
+   "UsualLifeYears": 12,
+   "MatchWords": "air conditioner",
    "ProductType": "Appliance",
    "BuyUsed": "With care",
    "SourceName": "Seymour's wording, not yet compared with a source",
@@ -6371,6 +6390,9 @@
   {
    "Key": "d2-bg-snow-blower",
    "Name": "Snow blower",
+   "UsualLifeYears": 10,
+   "BelongingCategory": "Yard and garden",
+   "MatchWords": "snow blower",
    "ProductType": "Outdoor and garden",
    "BuyUsed": "With care",
    "SourceName": "Seymour's wording, not yet compared with a source"
@@ -6378,11 +6400,12 @@
   {
    "Key": "d2-bg-bicycle",
    "Name": "Bicycle",
+   "UsualLifeYears": 10,
    "ProductType": "Sports gear",
    "BuyUsed": "Good used",
    "BuyUsedWhy": "Old bikes ride fine after a tune-up.",
    "CheckFirstText": "Look up the serial number, in case it was stolen.",
-   "MatchWords": "bike",
+   "MatchWords": "bike, bicycle",
    "SourceName": "Seymour's wording, not yet compared with a source",
    "BelongingCategory": "Sports and outdoor",
    "LosesValueHow": "Evenly"
@@ -6390,6 +6413,8 @@
   {
    "Key": "d2-bg-toys",
    "Name": "Toys",
+   "UsualLifeYears": 6,
+   "MatchWords": "game, toy, puzzle, doll",
    "ProductType": "Toy",
    "BuyUsed": "With care",
    "SourceName": "Seymour's wording, not yet compared with a source",

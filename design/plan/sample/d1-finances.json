@@ -422,7 +422,7 @@
     {"Key":"d1-txn-preparer","AccountID":"d1-acct-cash","TransactionDate":"today-12","Amount":-60,"PayeeName":"Lamont Cranwell, tax help","CategoryID":"d1-cat-taxes","Notes":"Half now, half when it is filed."}
   ],
   "Reconciliations": [
-    {"Key":"d1-recon-4","AccountID":"acct-checking","StatementDate":"today-3","StatementStartDate":"today-23","StartingBalance":7168.23,"EndingBalance":8934.38,"Status":"Matching","Notes":"Off by $27 so far."},
+    {"Key":"d1-recon-4","AccountID":"acct-checking","StatementDate":"today-3","StatementStartDate":"today-23","StartingBalance":7168.23,"EndingBalance":8954.38,"Status":"Matching","Notes":"Off by $27 so far."},
     {"Key":"d1-recon-1","AccountID":"acct-checking","StatementDate":"today-54","StatementStartDate":"today-84","StartingBalance":8153.62,"EndingBalance":5594.93,"Status":"Locked","LockedAt":"today-50 20:15"},
     {"Key":"d1-recon-2","AccountID":"acct-checking","StatementDate":"today-24","StatementStartDate":"today-53","StartingBalance":5594.93,"EndingBalance":7168.23,"Status":"Locked","LockedAt":"today-19 21:05"},
     {"Key":"d1-recon-3","AccountID":"d1-acct-newt","StatementDate":"today-21","StatementStartDate":"today-51","StartingBalance":86.5,"EndingBalance":96.5,"Status":"Reopened","AdjustmentTransactionID":"d1-txn-recon","Notes":"Was off by $2. Fixed with one correction line."}

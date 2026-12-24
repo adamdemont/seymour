@@ -846,6 +846,8 @@
    "Name": "Mom's house",
    "AddressID": "addr-agatha",
    "HomeID": "home-agatha",
+   "Latitude": 41.6931,
+   "Longitude": -81.3396,
    "PlaceKey": "postal:US-44060",
    "PlaceType": "Family",
    "TimeZone": "America/New_York"

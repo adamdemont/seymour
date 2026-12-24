@@ -8619,6 +8619,15 @@
    "StepText": "Copy of the license page"
   },
   {
+   "Key": "a4-hs-cy-bg",
+   "JobApplicationID": "a4-app-cyberdyne",
+   "StepType": "Background check",
+   "StepText": "They ran it early. It lists a job I never had",
+   "Status": "Problem",
+   "CanStopOffer": 1,
+   "DisputeByDate": "today+5"
+  },
+  {
    "Key": "a4-hs-tb2",
    "JobApplicationID": "a4-app-morgan",
    "StepType": "Vaccine or TB proof",

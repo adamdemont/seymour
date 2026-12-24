@@ -20,6 +20,8 @@ export async function setup(password, code) { const lib = await crypto.subtle.ge
 export async function unlock(secret, stay = false) { const l = await get('lock'); for (const [w, s] of [[l.pass, secret], [l.code, tidy(secret)]]) { try { key = await unwrap(w, s); if (stay) await put('stay', { key, until: Date.now() + 8 * 36e5 }); return true; } catch { /* not this one */ } } return false; }
 export async function stayed() { const s = await get('stay'); if (s?.key && s.until > Date.now()) { key = s.key; return true; } return false; }
 export async function changePassword(old, next) { const l = await get('lock'); let lib; try { lib = await unwrap(l.pass, old, true); } catch { return false; } await put('lock', { ...l, pass: await wrap(lib, next) }); return true; }
+/** Locks without reloading: saves what's waiting, then forgets the key. */
+export async function shut() { await put('stay', null); try { await flush(); } finally { key = null; app.store = null; saved = {}; } }
 export async function lock() { await flush(); await put('stay', null); key = null; location.reload(); }
 export const strength = (p) => { if (!p) return [0, '']; let n = Math.log2((/[a-z]/.test(p) ? 26 : 0) + (/[A-Z]/.test(p) ? 26 : 0) + (/\d/.test(p) ? 10 : 0) + (/[^\w]/.test(p) ? 20 : 0) || 1) * new Set(p).size; if (/^(password|seymour|12345|qwerty|letmein)/i.test(p)) n = 5; return n < 35 ? [1, 'Too easy to guess'] : n < 55 ? [2, 'Fair. Longer is better'] : n < 75 ? [3, 'Good'] : [4, 'Strong']; };
 

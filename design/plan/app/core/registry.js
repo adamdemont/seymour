@@ -24,10 +24,25 @@ export function fieldLabel(t, col) {
   if (c?.type === 'DATE' && w.length > 2 && w.at(-1) === 'Date') w.pop();
   return w.map((x, i) => (SMALL.has(x) ? x : i ? x.toLowerCase() : x)).join(' ').replace(/ url$/i, ' link').replace(/^URL$/, 'Web link');
 }
-const MONEYISH = /(Amount|Cost|Costs|Price|Total|Balance|Fee|Fees|Value|Paid|Pay|Limit|Deposit|Rent|Premium|Deductible|Budget|Salary|Wage|Income|Tax|Owed|Payment|Refund|Tip|Spent|Earned|Estimate|Received|Worth|Proceeds|Interest|Principal|Monthly|Yearly)$/;
-const NOTMONEY = /(^Points.*|Percent|Percentage|Rate|Hours|Miles|Pounds|Gallons|Ounces|Score|Inches|Feet|Points|Quantity|Count|Days|Minutes|Number)$/;
-/** Is this column dollars? Hours, weights and scores have two decimals too. */
-export const moneyColumn = (t, c) => /^DECIMAL\(\d+,2\)$/.test(c.type) && !NOTMONEY.test(c.name) && (t.meta.money.some((m) => m.col === c.name) || MONEYISH.test(c.name));
+const MONEYISH = /(Amount|Cost|Costs|Price|Total|Balance|Fee|Fees|Value|Paid|Pay|Limit|Deposit|Rent|Premium|Deductible|Budget|Salary|Wage|Wages|Income|Tax|Owed|Payment|Payments|Refund|Tip|Tips|Spent|Earned|Estimate|Received|Worth|Proceeds|Interest|Principal|Monthly|Yearly|YearToDate|Expenses|Earnings|Savings?|Spending|Bonus|Commission|HourlyRate|PayRate|NightlyRate|DefaultRate|CostBasis|Copay|OutOfPocketMax|Offer|Discount|Credits?|Withheld|TaxHeld|Fare|Deductions|Contribution|EmployerMatch|Hourly\d\d|HourlyMedian|AnnualMedian|Income\w*Replace)$|^(PriceAfter|NetPrice|PriceOnce|PriceWithout|PriceGuess|Amount(Min|Max|Due|Off|Awarded|FromWork|Claimed|Left|Given|Reported|Shown)$|CostToRun|Salary(Min|Max)$|Equity\w*PerYear$)/;
+// Dollars whose names don't say so.
+const DOLLARS = new Set(('BudgetManaged ExpectedCommissionPerYear ExpectedTipsPerHour PayAsked ExpectedTips EmployerHSAPerYear OtherPerksPerYear OwnCostsPerYear TypicalDebt LateFeePerDay RoundUpTo BoxOffice DinnerEach LowBalanceAlert LowBalanceAt MostYouOwe MinimumDue LateFeeCharged CarriedIn MatchLimitPerMonth MonthlyAdd BalanceAfter OldMonthlyEscrow PropertyTaxExpected InsuranceExpected OtherExpected InterestIfLate SpendNeeded DepositNeeded ExtraPerMonth CashForPart CostUsed DisallowedLoss ContributionPerPaycheck DollarCap LowestMonth Gross HealthInsurance Overtime ExtraPerPaycheck SelfEmploymentProfit InterestAndDividends CapitalGains Adjustments HomeWriteOff WrittenOffSoFar PremiumShare CostEach FullPriceEach FinalExpenses ChildrenEducation CareForOthers SavingsAvailable DeductibleApplied DeductibleRecovered UsualFoodPerWeek Subtotal MaximumOff DeductiblePart MaximumPerItem CashOutMinimum ValueReceivedBack TotalRevenue TotalPromised IncomeUsed MinimumGift MaximumPerYear VolunteerRatePerHour RaisedSoFar FeesKept AmountPerUnit MostTheyGive PayoutWithoutProof LowerPriceSeen RangeFrom RangeTo TotalRaised SmallDonors LargerDonors PoliticalCommittees PartyCommittees SelfFunded OtherReceipts CashOnHand Debts OutsideFor OutsideAgainst IncomeReported PaidBack GrossEarnings FineByRules YouOwe InsurancePays SpentPerDay ExpectedValueAdded MonthlyBaseCharge HelpPaysWeekly EmployerPaysUpTo CostPerDay CoversLowAppraisalUpTo KeepInSavings CostInTheirCurrency PointsFees LowestPriceSeen FeeAtAirport CostPerPerson TypicalCostPerPerson EmployerPays ValueBefore SavedPerDay MoneyIn MoneyOut Saved ReplacementCharge BuyAtOrBelow PriceAfterPromo LowestPay TargetPay').split(' '));
+// Names that sound like dollars but count something else: a unit of its own, hours, packages, a score.
+const COUNTED = new Set(('JobSeparations.LeaveHoursOwed Achievements.MetricValue SupportPlanGoals.StartingValue SupportPlanGoals.TargetValue SupportGoalProgress.Value StudySessions.ResultValue ChallengeEntries.Amount MatchStats.StatValue SportRatings.RatingValue LocalRuleNumbers.NumberValue MedicationFills.QuantityOwed DietRules.LimitAmount NutritionTargets.Amount NutrientGuidelines.Amount FitnessBests.Value HousingScenarios.UpkeepPercentYearly PropertyListings.IncomeTimesRent PetFoods.PackageAmount PetFoodBags.PackageAmount Goals.TargetValue Goals.CurrentValue Goals.StartValue GoalCheckIns.Value Habits.TapAmount HabitCheckIns.Amount HabitTaps.Amount DashboardCards.GoalValue StockVests.TaxHeld').split(' '));
+// A few columns are dollars on one row and something else on the next; the row says which.
+const BY_ROW = { 'Discounts.Value': (r) => /Fixed/.test(r.DiscountType ?? ''), 'FreelanceTerms.Rate': (r) => r.RateType !== 'Percent' };
+// Amounts written in another country's money: the column that names the currency.
+const ABROAD = { 'Reservations.CostInTheirCurrency': 'CurrencyCode', 'WorkExpenses.PaidAmount': 'PaidCurrencyCode', 'RecordCosts.PaidAmount': 'PaidCurrencyCode', 'Transactions.ForeignAmount': 'ForeignCurrencyCode', 'PassengerRights.Amount': 'AmountCurrencyCode', 'PassengerRights.MostAmount': 'AmountCurrencyCode' };
+/** The currency of an amount that isn't in dollars, such as CAD; null when it is. */
+export const abroad = (t, c, row) => { const v = row?.[ABROAD[`${t.name}.${c.name}`]]; return v && v !== 'USD' ? v : null; };
+const NOTMONEY = /(^Points(?!Fees).*|Percent|Percentage|(?<!Hourly|Pay|Nightly|Default)Rate|Hours|Miles|Pounds|Gallons|Ounces|Score|Inches|Feet|Points|Quantity|Count|Days|Minutes|Number)$/;
+/** Is this column dollars? Hours, weights and scores have two decimals too. With a row, a column whose meaning is on the row (20 percent or $20) is read from it. */
+export const moneyColumn = (t, c, row = null) => {
+  if (!/^DECIMAL\(\d+,2\)$/.test(c.type)) return false; const id = `${t.name}.${c.name}`; if (row && BY_ROW[id]) return BY_ROW[id](row); if (COUNTED.has(id)) return id.startsWith('Goals.') && /^(\$|dollars?\b|USD)/i.test(row?.Unit ?? '');
+  return DOLLARS.has(c.name) || (!NOTMONEY.test(c.name) && (t.meta.money.some((m) => m.col === c.name) || MONEYISH.test(c.name)));
+};
+/** Words kept apart in a private passage never show: {{private:1}} reads as [private]. */
+export const plainText = (x) => (typeof x === 'string' && x.includes('{{private:') ? x.replace(/\{\{private:[^}]*\}\}/g, '[private]') : x);
 /** A day as stored text (1985, 1985-09, 1985-09-09) from a DATE or DATETIME value, in the person's own time zone. */
 export function day(v, type, whole = false) {
   if (v === null || v === undefined || v === '') return null;
@@ -42,7 +57,7 @@ export function titleOf(t, row, tables, lookup, parts = null, depth = 0) {
     if (/^['"]/.test(n)) return { x: n.slice(1, -1), said: true };
     const c = t.columns.find((x) => x.name === n); const v = row[n];
     if (!c || v === null || v === undefined || v === '') return null;
-    if (!c.references) return c.type === 'DATETIME' || c.type === 'DATE' ? { x: nice(day(v, c.type, isDayOnly(t.name, n, row)), { short: true }), apart: true } : { x: isPlaceKey(v) ? placeName(v) : /^DECIMAL\(\d+,2\)$/.test(c.type) && /(Price|Amount|Cost|Rent|Balance|Fee|Total)$/.test(n) ? `$${Number(v).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(v)) ? 0 : 2, maximumFractionDigits: 2 })}` : String(v) };
+    if (!c.references) return c.type === 'DATETIME' || c.type === 'DATE' ? { x: nice(day(v, c.type, isDayOnly(t.name, n, row)), { short: true }), apart: true } : { x: isPlaceKey(v) ? placeName(v) : /^DECIMAL\(\d+,2\)$/.test(c.type) && /(Price|Amount|Cost|Rent|Balance|Fee|Total)$/.test(n) ? `$${Number(v).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(v)) ? 0 : 2, maximumFractionDigits: 2 })}` : plainText(String(v)) };
     const r = tables.get(c.references); const linked = depth < 3 && r ? lookup(c.references, v) : null; const x = linked && titleOf(r, linked, tables, lookup, null, depth + 1);
     return x ? { x, apart: true } : null;
   }).filter((p) => p?.x);
@@ -77,6 +92,6 @@ export function registryRows(t, row, tables, lookup) {
     return [{ EntityType: t.name, EntityKey: row.Key, DateField: d.col, DateKind: d.kind, Label: d.label || fieldLabel(t, d.col), DateValue: v, MonthDay: YEARLY.has(d.kind) && v.length === 10 ? v.slice(5) : null, LeadDays: d.lead ?? null, IsDone: isDone(t, row, d.col, tables, lookup) ? 1 : 0, ModuleCode: t.meta.home ?? null }];
   });
   const money = !live ? [] : t.meta.money.flatMap((m) => (row[m.col] === null || row[m.col] === undefined || (m.if ?? []).some((c) => !meets(c, t, row, tables, lookup)) || (SETTLES.has(m.kind) && isDone(t, row, m.date, tables, lookup)) ? [] : [{ EntityType: t.name, EntityKey: row.Key, MoneyField: m.col, MoneyKind: m.kind, Amount: Number(row[m.col]), MoneyDate: m.date ? day(row[m.date], type(m.date)) : null, TransactionKey: payKey(t, row, m.col, lookup), ModuleCode: t.meta.home ?? null }]));
-  const search = live && !t.meta.partOf ? { Title: record.Title, Body: t.columns.filter((c) => c.type === 'TEXT' && !c.options && TEXTY.test(c.name) && row[c.name]).map((c) => row[c.name]).join(' ') } : null;
+  const search = live && !t.meta.partOf ? { Title: record.Title, Body: t.columns.filter((c) => c.type === 'TEXT' && !c.options && TEXTY.test(c.name) && row[c.name]).map((c) => plainText(row[c.name])).join(' ') } : null;
   return { record, dates, money, search };
 }

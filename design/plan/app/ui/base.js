@@ -2,7 +2,8 @@
 import { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } from '../vendor/preact.js';
 import { nice, niceTime, asDay, today, daysBetween, isDayOnly, utcDay } from '../core/dates.js';
 import { isPlaceKey, placeName } from '../core/places.js';
-import { fieldLabel, moneyColumn } from '../core/registry.js';
+import { fieldLabel, moneyColumn, abroad, plainText } from '../core/registry.js';
+import { tableName, oneOf, aOne } from '../core/names.js';
 export { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect };
 
 /** Everything the screens share. main.js fills it in. */
@@ -35,10 +36,7 @@ export const modIcon = (code) => app.mods[code]?.icon ?? 'circle';
 export const homeOf = (table) => app.store.t(table).meta.home;
 export const Badge = ({ code, size = 34 }) => html`<span class="mbadge" style=${{ '--c': colorVar(code), width: `${size}px`, height: `${size}px` }}><${Icon} name=${modIcon(code)} size=${Math.round(size * 0.56)} /></span>`;
 
-// Words for tables: "MaintenanceLogs" shows as "Maintenance logs"; one of them is a "maintenance log".
-const PLAIN = { PersonOrganizations: 'Jobs and roles', PersonEducation: 'Schooling', PersonPhones: 'Phone numbers', PersonEmails: 'Email addresses', PersonAddresses: 'Addresses of people', PersonEvents: 'Events you go to', PersonEstablishments: 'Your places', PersonWorks: 'Your shelf', Establishments: 'Places', RecordCosts: 'Costs', RecordLinks: 'Links', RecordReminders: 'Reminders', Attachments: 'Files', CreativeWorks: 'Works', PersonRelationships: 'Relationships', Interactions: 'Calls and messages', RecordPeople: 'People on it' };
-export const tableName = (n) => PLAIN[n] ?? n.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').split(' ').map((w, i) => (i && !/^[A-Z]{2,}$/.test(w) ? w.toLowerCase() : w)).join(' ');
-export const oneOf = (n) => { const s = tableName(n); const w = s.split(' '); const l = w.pop(); const one = /ies$/.test(l) ? `${l.slice(0, -3)}y` : /(ss|sh|ch|x|zz)es$/.test(l) ? l.slice(0, -2) : /^(.*[^s])s$/.test(l) && !/(us|is|ss)$/.test(l) ? l.slice(0, -1) : l; const x = { 'Jobs and roles': 'Job', People: 'Person', Movies: 'Movie', Places: 'Place' }[s] ?? [...w, one].join(' '); return /^[A-Z][a-z]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x; };
+export { tableName, oneOf, aOne, plainText };
 export const label = (t, c) => fieldLabel(typeof t === 'string' ? app.store.t(t) : t, c);
 
 export const isMoney = moneyColumn;
@@ -55,26 +53,43 @@ export function text(t, col, row) {
   if (c.type === 'DATE') return nice(v, { short: true });
   if (c.type === 'DATETIME') return isDayOnly(t.name, col, row) ? nice(utcDay(v), { short: true }) : `${nice(v, { short: true })}, ${niceTime(v)}`;
   if (/ModuleCodes$/.test(col)) return String(v).split(/\s*,\s*/).map((x) => app.plan.mods[x]?.name ?? x).join(', ');
-  if (isMoney(t, c)) return money(v, !Number.isInteger(Number(v))); if (/Seconds$/.test(col) && !/ThirtySeconds$/.test(col)) { const n = Math.round(Number(v)); const p = (x) => String(x).padStart(2, '0'); return n >= 3600 ? `${Math.floor(n / 3600)}:${p(Math.floor(n / 60) % 60)}:${p(n % 60)}` : `${Math.floor(n / 60)}:${p(n % 60)}`; } if (/Bytes$/.test(col)) return v > 1e9 ? `${num((v / 1e9).toFixed(1))} GB` : v > 1e6 ? `${num((v / 1e6).toFixed(1))} MB` : `${Math.ceil(v / 1e3)} KB`; if (/Percent/.test(col)) return `${num(v)}%`;
+  if (isMoney(t, c, row)) return abroad(t, c, row) ? `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${abroad(t, c, row)}` : money(v, !Number.isInteger(Number(v))); if (/Seconds$/.test(col) && !/ThirtySeconds$/.test(col)) { const n = Math.round(Number(v)); const p = (x) => String(x).padStart(2, '0'); return n >= 3600 ? `${Math.floor(n / 3600)}:${p(Math.floor(n / 60) % 60)}:${p(n % 60)}` : `${Math.floor(n / 60)}:${p(n % 60)}`; } if (/Bytes$/.test(col)) return v > 1e9 ? `${num((v / 1e9).toFixed(1))} GB` : v > 1e6 ? `${num((v / 1e6).toFixed(1))} MB` : `${Math.ceil(v / 1e3)} KB`; if (/Percent/.test(col)) return `${num(v)}%`;
   if (/^(DECIMAL|REAL|INTEGER)/.test(c.type)) return /^Year|Year$/.test(col) ? String(v) : num(v);
   if (/EntityType$/.test(col)) return app.store.tables.has(v) ? tableName(v) : v;
   if (/EntityKey$/.test(col)) { const ty = row[col.replace(/Key$/, 'Type')]; return ty ? app.store.titleByKey(ty, v) ?? '' : v; }
   if (col === 'ModuleCode') return app.plan.mods[v]?.name ?? v;
-  return isPlaceKey(v) ? placeName(v) : String(v);
+  if (/Key$/.test(col) && !isPlaceKey(v)) return keyName(t, col, row) ?? v;
+  return isPlaceKey(v) ? placeName(v) : plainText(String(v));
 }
+/** A stored short name in words: where a case stands ("demand-sent") reads as that step's own name. */
+export function keyName(t, col, row) {
+  const s = app.store; const v = row[col]; let hit = null;
+  if (t.name === 'LegalMatters' && col === 'StageKey') { hit = s.one('LegalPathSteps', { LegalPathID: row.LegalPathID, StepKey: v }) ?? s.one('LegalPathSteps', { StepKey: v }); return hit?.Name ?? sentence(v); }
+  if (/^(Guide|Symptom|IfYesStep|IfNoStep|Step)Key$/.test(col)) for (const n of ['TechGuides', 'NatureGuides', 'FirstAidGuides', 'CareGuides', 'VehicleTroubleGuides', 'TechGuideSteps', 'NatureGuideSteps']) { const g = s.tables.get(n)?.byName; const k = g?.has('GuideKey') && !/Step/.test(col) ? 'GuideKey' : g?.has('StepKey') && /Step/.test(col) ? 'StepKey' : null; hit = k && s.one(n, { [k]: v }); if (hit) return s.title(n, hit); }
+  return /^[a-z][a-z0-9]*(-[a-z0-9]+)+$/.test(v) || /^[a-z]+$/.test(v) ? sentence(v) : null;
+}
+const sentence = (v) => { const w = String(v).replace(/-/g, ' '); return w[0].toUpperCase() + w.slice(1); };
+// Public facts (guides, rules, prices anyone can look up) have nothing of yours in them, so Privacy mode leaves them alone. Where such a table also has a place for your own notes, only those are covered.
+const PUBLIC = new Set('SchoolDetails Courses Exams WorkReleases WorkAvailability LibraryLoanRules CinemaDetails EventBroadcasts VenueDetails TheaterProductions TicketDeals TicketTypes SecurityMixes SecuritySplits SecurityPrices ProductPrices MembershipPlans MemberBenefits StorePolicies CharityProfiles EmployerMatchPrograms CollegeOutcomes Offices OfficeHolders OfficialDisclosures CampaignFinanceSummaries BallotContests Candidacies Endorsements PoliticalMessages LobbyingEngagements GovernmentServices Laws LocalRules HouseRuleIdeas UtilityRates BagRules TransitFares OpeningHours NatureSeasons Trails TakingRules WaterStations PlantSpecies ServicePlanOptions MovieDetails MagazineDetails ComicDetails CollectionSetItems HardwareModels CardPerks'.split(' '));
+export const isPublic = (t, row = null) => !!t.meta.reference || PUBLIC.has(t.name) || (t.name === 'Templates' && !!row?.LibraryKey);
 /** Should this be covered? Fields marked private always are while Privacy mode is on; a module can ask for more. */
 export function isBlurred(t, col, row) {
   const mark = row?.Key ? markOf(t.name, row.Key) : null; if (mark?.BlurChoice === 'Always') return true;
   if (!app.ui.privacy || mark?.BlurChoice === 'Never') return false;
-  const level = app.store.one('ModuleSettings', { ModuleCode: t.meta.home })?.BlurLevel; const c = t.byName.get(col);
+  if (isPublic(t, row)) return !t.meta.reference && t.name !== 'Templates' && t.meta.blur.includes(col);
+  const level = levelOf(t.meta.home); const c = t.byName.get(col);
   if (level === 'Nothing') return false; if (level === 'Everything') return true;
-  return t.meta.blur.includes(col) || (c && isMoney(t, c)) || (level === 'Amounts and names' && (c?.references === 'People' || t.meta.title?.includes(col)));
+  return t.meta.blur.includes(col) || (c && isMoney(t, c, row)) || (level === 'Amounts and names' && (c?.references === 'People' || t.meta.title?.includes(col)));
 }
-export const markOf = (table, key) => app.store.one('RecordMarks', { EntityType: table, EntityKey: key });
+export const markOf = (table, key) => app.store.marks().by.get(`${table}|${key}`) ?? null;
+let levels = null; const levelOf = (code) => { if (levels?.rev !== app.store.rev) levels = { rev: app.store.rev, by: new Map(app.store.all('ModuleSettings').map((m) => [m.ModuleCode, m.BlurLevel])) }; return levels.by.get(code); };
 export function Blur({ on, children }) {
   const [open, set] = useState(false); useEffect(() => { if (!open) return undefined; const k = setTimeout(() => set(false), 6000); return () => clearTimeout(k); }, [open]);
   if (!on) return children; return html`<span class=${`blur ${open ? 'open' : ''}`} role="button" tabindex="0" aria-label=${open ? undefined : 'Private. Press to show for a few seconds.'} title="Press to show" onClick=${(e) => { e.preventDefault(); e.stopPropagation(); set(!open); }} onKeyDown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(!open); } }}>${children}</span>`;
 }
+/** Words a tool wrote: while Privacy mode is on, anything with a dollar amount in it is covered, or all of it when the module asks for that. */
+export const veiled = (x, code = null) => { if (!app.ui.privacy || x === null || x === undefined || typeof x === 'object' || x === '') return false; const level = levelOf(code); return level === 'Everything' || (level !== 'Nothing' && /\$\s?\d/.test(String(x))); };
+export const Veil = ({ x, code }) => html`<${Blur} on=${veiled(x, code)}>${typeof x === 'string' ? plainText(x) : x}<//>`;
 /** A field's value on screen: links go to the record, web addresses open, private ones are covered. */
 export function Val({ t, col, row, plain = false }) {
   const c = t.byName.get(col); const s = text(t, col, row); if (s === '') return html`<span class="none">Not set</span>`;
@@ -124,12 +139,12 @@ export const PageHead = ({ title, sub, code, icon, children, crumb, beside }) =>
 /** Bars that open the records behind them. */
 export function Bars({ items, money: m = false, onPick, unit = '' }) {
   const max = Math.max(1e-9, ...items.map((i) => Math.abs(i.value)));
-  return html`<div class="bars">${items.map((i) => { const B = onPick ? 'button' : 'div'; return html`<${B} class="bar" onClick=${onPick && (() => onPick(i))} style=${i.color ? { '--c': i.color } : {}}><span class="bl">${i.label}</span><span class="bt"><i class=${i.value < 0 ? 'neg' : ''} style=${{ width: `${(Math.abs(i.value) / max) * 100}%` }} /></span><span class="bv">${m ? money(i.value) : `${num(i.value)}${unit}`}</span><//>`; })}</div>`;
+  return html`<div class="bars">${items.map((i) => { const B = onPick ? 'button' : 'div'; return html`<${B} class="bar" onClick=${onPick && (() => onPick(i))} style=${i.color ? { '--c': i.color } : {}}><span class="bl">${i.label}</span><span class="bt"><i class=${i.value < 0 ? 'neg' : ''} style=${{ width: `${(Math.abs(i.value) / max) * 100}%` }} /></span><span class="bv"><${Blur} on=${m && app.ui.privacy}>${m ? money(i.value) : `${num(i.value)}${unit}`}<//></span><//>`; })}</div>`;
 }
 export function Line({ items, money: m = false }) {
   const w = 640; const h = 200; const vals = items.map((i) => i.value); const low = Math.min(...vals); const top = Math.max(...vals); const lo = low > 0 && low > top * 0.5 ? low - Math.max((top - low) * 0.4, top * 0.02) : Math.min(0, low); const hi = Math.max(...vals, lo + 1); const x = (i) => 8 + (i / Math.max(1, items.length - 1)) * (w - 16); const y = (v) => h - 26 - ((v - lo) / (hi - lo)) * (h - 50); const f = (v) => (m ? money(v) : num(v)); const [at, set] = useState(items.length - 1); const cur = items[Math.min(at, items.length - 1)]; const every = Math.ceil(items.length / 8);
   if (!items.length) return null;
-  return html`<figure class="line"><figcaption><b>${f(cur.value)}</b> ${cur.label}</figcaption><svg viewBox=${`0 0 ${w} ${h}`} role="img" aria-label=${items.map((i) => `${i.label} ${f(i.value)}`).join(', ')} onPointerMove=${(e) => { const r = e.currentTarget.getBoundingClientRect(); set(Math.max(0, Math.min(items.length - 1, Math.round(((e.clientX - r.left) / r.width) * (items.length - 1))))); }}><line x1="8" x2=${w - 8} y1=${y(lo)} y2=${y(lo)} class="axis" /><polyline points=${items.map((i, k) => `${x(k)},${y(i.value)}`).join(' ')} />${items.map((i, k) => html`<circle cx=${x(k)} cy=${y(i.value)} r=${k === at ? 6 : 3} />${k % every === 0 && html`<text x=${x(k)} y=${h - 6} text-anchor=${k === 0 ? 'start' : k === items.length - 1 ? 'end' : 'middle'}>${i.label}</text>`}`)}</svg></figure>`;
+  return html`<figure class="line"><figcaption><b><${Blur} on=${m && app.ui.privacy}>${f(cur.value)}<//></b> ${cur.label}</figcaption><svg viewBox=${`0 0 ${w} ${h}`} role="img" aria-label=${m && app.ui.privacy ? 'Private amounts' : items.map((i) => `${i.label} ${f(i.value)}`).join(', ')} onPointerMove=${(e) => { const r = e.currentTarget.getBoundingClientRect(); set(Math.max(0, Math.min(items.length - 1, Math.round(((e.clientX - r.left) / r.width) * (items.length - 1))))); }}><line x1="8" x2=${w - 8} y1=${y(lo)} y2=${y(lo)} class="axis" /><polyline points=${items.map((i, k) => `${x(k)},${y(i.value)}`).join(' ')} />${items.map((i, k) => html`<circle cx=${x(k)} cy=${y(i.value)} r=${k === at ? 6 : 3} />${k % every === 0 && html`<text x=${x(k)} y=${h - 6} text-anchor=${k === 0 ? 'start' : k === items.length - 1 ? 'end' : 'middle'}>${i.label}</text>`}`)}</svg></figure>`;
 }
 let qrMaker = null;
 /** A code a phone camera can read: a contact card, a guest Wi-Fi login. Made on the device. */

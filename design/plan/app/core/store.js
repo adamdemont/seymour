@@ -31,9 +31,25 @@ export class Store {
   all(n, { trashed = false } = {}) { const out = []; const hid = this.quiet || n === 'People' || n === 'Transactions' ? null : this.hidden(); for (const r of this.data.get(n).rows.values()) if ((trashed || !r.TrashedAt) && !(hid?.size && hid.has(`${n}|${r.Key}`))) out.push(r); return out; }
   where(n, f, o) { return this.all(n, o).filter(typeof f === 'function' ? f : (r) => Object.entries(f).every(([k, v]) => (r[k] ?? null) === (v ?? null))); }
   one(n, f) { return this.where(n, f)[0] ?? null; }
-  me() { return this.one('People', { IsMe: 1 }); }
-  title(n, row) { if (!row) return ''; const t = this.t(n); return titleOf(t, row, this.tables, (a, b) => this.get(a, b)) || `Untitled (${asDay(row.CreatedAt) ?? 'new'})`; }
-  titleByKey(type, key) { return this.records.get(`${type}|${key}`)?.Title ?? null; }
+  me() { if (this.loading) return this.one('People', { IsMe: 1 }); if (this.meRow?.rev !== this.rev) this.meRow = { rev: this.rev, row: this.one('People', { IsMe: 1 }) }; return this.meRow.row; }
+  title(n, row) { if (!row) return ''; const cover = this.hideLocked && this.cover(n, row); if (cover) return cover; const t = this.t(n); return titleOf(t, row, this.tables, (a, b) => this.get(a, b)) || `Untitled (${asDay(row.CreatedAt) ?? 'new'})`; }
+  titleByKey(type, key) { if (this.hideLocked && this.marks().locked.size) { const r = this.byKey(type, key); const cover = r && this.cover(type, r); if (cover) return cover; } return this.records.get(`${type}|${key}`)?.Title ?? null; }
+  /** Stars, pins, covers and locks by record, read once per change. */
+  marks() {
+    if (this.markMemo?.rev === this.rev) return this.markMemo; const by = new Map(); const locked = new Set(); const noSearch = new Set();
+    for (const m of this.data.get('RecordMarks')?.rows.values() ?? []) { if (m.TrashedAt) continue; const k = `${m.EntityType}|${m.EntityKey}`; by.set(k, m); if (m.IsLocked) locked.add(k); if (m.IsHiddenFromSearch) noSearch.add(k); }
+    return (this.markMemo = { rev: this.rev, by, locked, noSearch });
+  }
+  /** The locked record that covers this row: itself, or the legal matter it belongs to. Null when nothing locks it. */
+  lockOf(n, row) {
+    const { locked } = this.marks(); if (!row || !locked.size) return null; const own = `${n}|${row.Key}`; if (locked.has(own)) return own;
+    if (row.EntityType === 'LegalMatters' && locked.has(`LegalMatters|${row.EntityKey}`)) return `LegalMatters|${row.EntityKey}`;
+    const id = row.LegalMatterID ?? row.ParentMatterID; const m = id ? this.get('LegalMatters', id) : null; return m && locked.has(`LegalMatters|${m.Key}`) ? `LegalMatters|${m.Key}` : null;
+  }
+  /** Is it locked right now? Opening one with the password lasts a few minutes. */
+  isShut(n, row) { const k = this.lockOf(n, row); return !!k && !(this.opened?.[k] > clock.now()); }
+  /** What a locked record is called until it's opened: its own cover name, or nothing telling. */
+  cover(n, row) { return this.marks().locked.size && this.isShut(n, row) ? (this.lockOf(n, row) === `${n}|${row.Key}` && row.CoverName) || 'A locked record' : null; }
 
   /** Turns a typed-in value into what the column stores, or throws a Problem the form can show. */
   clean(t, c, v) {
@@ -167,8 +183,8 @@ export class Store {
   }
   find(text, limit = 60) {
     const ws = text.toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return [];
-    const out = []; const hid = this.hidden();
-    for (const [k, s] of this.search) if (ws.every((w) => s.includes(w))) { if (hid.has(k)) continue; const r = this.records.get(k); const ti = (r.Title || '').toLowerCase(); out.push({ ...r, score: (ti.startsWith(ws[0]) ? 4 : 0) + ws.filter((w) => ti.includes(w)).length * 2 }); }
+    const out = []; const hid = this.hidden(); const { noSearch, locked } = this.marks();
+    for (const [k, s] of this.search) if (ws.every((w) => s.includes(w))) { if (hid.has(k) || noSearch.has(k)) continue; if (locked.size) { const i = k.indexOf('|'); if (this.isShut(k.slice(0, i), this.byKey(k.slice(0, i), k.slice(i + 1)))) continue; } const r = this.records.get(k); const ti = (r.Title || '').toLowerCase(); out.push({ ...r, score: (ti.startsWith(ws[0]) ? 4 : 0) + ws.filter((w) => ti.includes(w)).length * 2 }); }
     return out.sort((a, b) => b.score - a.score || (b.UpdatedAt ?? 0) - (a.UpdatedAt ?? 0)).slice(0, limit);
   }
   /** A surprise someone is keeping from you (a gift another person already bought) stays out of sight until its day, with everything that would give it away. */
@@ -201,7 +217,9 @@ export class Store {
 }
 const taken = (rows, row, cols) => { for (const r of rows.values()) if (r.ID !== row.ID && cols.every((c) => r[c] === row[c])) return true; return false; };
 /** Loads sample rows: { Table: [{ Key, Field: value or "@key" }] }. Dates may be written as today+3, now-2h, year-1. */
-export function loadSample(store, files, onError = (m) => { throw new Error(m); }) {
+export function loadSample(store, files, onError) { for (const _ of sampleSteps(store, files, onError)); }
+/** The same in small steps, so a page can load it while someone types: stop at any yield and go on later. */
+export function* sampleSteps(store, files, onError = (m) => { throw new Error(m); }) {
   // Titles, dates and search words are worked out once, at the end, when every linked row is there.
   store.recording = false; store.quiet = true; store.loading = true;
   const rows = files.flatMap((f) => Object.entries(f).filter(([n]) => n[0] !== '_').flatMap(([n, l]) => l.map((r) => ({ n, r }))));
@@ -215,10 +233,11 @@ export function loadSample(store, files, onError = (m) => { throw new Error(m); 
     return v;
   };
   // Rows whose required links aren't loaded yet wait for the next pass.
-  let queue = rows;
+  let queue = rows; let n0 = 0;
   while (queue.length) {
     const next = [];
     for (const { n, r } of queue) {
+      if (++n0 % 100 === 0) yield;
       const t = store.tables.get(n); if (!t) { onError(`no table ${n}`, { n, r }); continue; }
       try {
         const { Key, ...rest } = r; const out = {}; const wait = {}; let missing = null;
@@ -231,6 +250,6 @@ export function loadSample(store, files, onError = (m) => { throw new Error(m); 
     queue = next;
   }
   for (const { n, row, wait } of later) for (const [k, kk] of Object.entries(wait)) { const hit = store.byKey(store.t(n).byName.get(k).references, kk); if (!hit) onError(`${n} ${row.Key}.${k}: no row "${kk}" in ${store.t(n).byName.get(k).references}`, { n, r: row }); else store.save(n, { [k]: hit.ID }, { id: row.ID }); }
-  store.loading = false; for (const [n, d] of store.data) for (const r of d.rows.values()) store.index(store.t(n), r);
+  store.loading = false; for (const [n, d] of store.data) for (const r of d.rows.values()) { store.index(store.t(n), r); if (++n0 % 100 === 0) yield; }
   store.recording = true; store.quiet = false;
 }

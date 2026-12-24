@@ -25,7 +25,7 @@ export default {
     { id: 'pantry', name: 'Pantry', blocks: [
       { tool: 'use-soon' },
       { name: 'Everything we have', table: 'PantryItems', view: 'list', group: 'Location', sort: 'ExpirationDate', where: [['Status', 'is', 'On hand']], show: ['Quantity', 'Unit', 'ServingsLeft', 'DateKind', 'LabelText'] },
-      { name: 'Bubbling away', table: 'FermentationBatches', view: 'cards', where: [['Status', 'in', ['Active', 'Fermenting', 'Resting']]], show: ['FermentType', 'KeptWhere', 'NextFeedDate', 'ReadyDate', 'Notes'] },
+      { name: 'Bubbling away', table: 'FermentationBatches', view: 'cards', where: [['Status', 'in', ['Active', 'Fermenting', 'Resting']]], show: ['FermentType', 'KeptWhere', 'NextFeedDate', 'ReadyDate', 'FermentGuideID', 'Notes'], note: 'Bad smell, pink or fuzzy? Open the guide on the card. It says when to throw a batch out.' },
       { name: 'What got thrown out', table: 'PantryItems', view: 'table', where: [['Status', 'is', 'Thrown out']], sort: 'FinishedDate down', show: ['WasteReason', 'Price', 'FinishedDate'], add: false, note: 'It shows what to buy less of.' },
     ] },
     { id: 'shop', name: 'Shopping', blocks: [
@@ -82,7 +82,10 @@ export default {
     PantryItems: [
       { label: 'Used it up', icon: 'circle-check', if: [['Status', 'is', 'On hand']], do: [{ change: 'row', set: { Status: 'Used up', FinishedDate: '{today}' } }] },
       { label: 'Used up, buy more', icon: 'shopping-cart', if: [['Status', 'is', 'On hand'], ['IsLeftover', 'isnt', 1]], do: [{ find: 'list', table: 'Lists', where: [['ListType', 'is', 'Groceries']], needed: true }, { change: 'row', set: { Status: 'Used up', FinishedDate: '{today}' } }, { add: 'ListItems', set: { ListID: '{list}', Text: '{Name}', FoodID: '{FoodID}', Purpose: 'Buy' } }] },
-      { label: 'Froze it', icon: 'snowflake', if: [['Status', 'is', 'On hand'], ['Location', 'isnt', 'Freezer']], do: [{ change: 'row', set: { Location: 'Freezer', FrozenDate: '{today}', ExpirationDate: '{today + 3 months}', DateKind: 'From the guide' } }] },
+      { label: 'Froze it', icon: 'snowflake', if: [['Status', 'is', 'On hand'], ['Location', 'isnt', 'Freezer']], do: [
+        { change: 'row', if: [['FoodID.FoodKeepingID.FreezerMonths', 'filled']], set: { Location: 'Freezer', FrozenDate: '{today}', ExpirationDate: '{today + FoodID.FoodKeepingID.FreezerMonths months}', DateKind: 'From the guide' } },
+        { change: 'row', if: [['Location', 'isnt', 'Freezer']], set: { Location: 'Freezer', FrozenDate: '{today}', ExpirationDate: '{today + 3 months}', DateKind: 'My guess' } },
+      ] },
       { label: 'Threw it out', icon: 'trash', if: [['Status', 'is', 'On hand']], do: [{ change: 'row', set: { Status: 'Thrown out', FinishedDate: '{today}', WasteReason: 'Went bad' } }] },
     ],
     FoodLog: [{ label: 'Same again today', icon: 'copy', do: [{ add: 'FoodLog', set: { PersonID: '{PersonID}', Name: '{Name}', FoodID: '{FoodID}', RecipeID: '{RecipeID}', Servings: '{Servings}', MealType: '{MealType}', DrinkType: '{DrinkType}', FluidOunces: '{FluidOunces}', CaffeineMg: '{CaffeineMg}', AmountText: '{AmountText}', EatenAt: '{today}', EntryMethod: 'Copied' } }] }],
@@ -107,12 +110,12 @@ export default {
     'F02-11': { s: 'partly', go: 'tool:cooking-mode', try: 'Pick step 3 of Black bean chili and type 5:40 as the start. It says done at 5:48. On step 4, finish it to log the dish and the leftovers.', gap: 'No ringing timers, no screen kept awake and no hands-free next in this prototype.' },
     'F02-12': { s: 'works', go: 'tool:meal-costs', try: 'See the cost per serving of each recipe, cheapest first, from your own prices. Change People at the table to 8.' },
     'F02-13': { s: 'net', go: 'tool:recall-check', try: 'It finds the canned stew by its lot number. Press the button: the stew leaves the pantry and a refund task is made.', gap: 'It checks sample recall notices. The real app reads the FDA and USDA lists once a day.' },
-    'F02-14': { s: 'works', go: 'tool:power-cut', try: 'It starts with the length of the last long power cut and sorts your own fridge into keep and throw out. Set 3 hours and everything is fine. Safe food guide has the temperatures.' },
+    'F02-14': { s: 'works', go: 'tool:power-cut', try: 'It starts with the ice storm. The fridge read 39 °F, so everything stays. Clear the outage, type 6 hours, and the chili, milk, chicken and spinach go while the carrots and cheddar stay. Safe food guide has the temperatures.' },
     'F02-15': { s: 'partly', go: 'tool:weight-trend', try: 'See one smooth line from 178 pounds down. Press Hide my weight and the page says only that it is hidden.', gap: 'Hiding covers the Dietary and Fitness tools. Search and single measurement records still show weight here.' },
     'F02-16': { s: 'works', go: 'tool:lunch-ideas', try: 'Newt gets five lunches with no peanuts, and broccoli or black beans as the tiny try. Pick Elliott and see his instead.' },
-    'F02-17': { s: 'works', go: 'tool:pregnancy-and-baby', try: 'Type grapes, then coffee. In the table, see that Newt had a rash with egg in 2017 and with peanut in 2018, and which allergens were never logged.' },
+    'F02-17': { s: 'works', go: 'tool:pregnancy-and-baby', try: 'Type grapes for a baby under 1, then coffee for Pregnancy. In the table, see that Newt had a rash with egg in 2017 and with peanut in 2018, and which allergens were never logged.' },
     'F02-18': { s: 'net', go: 'tool:in-season', try: 'Pick July and see blueberries, then October and see butternut squash with the soup beside it. The farmers market shows its hours.', gap: 'The calendar is a general one for the Midwest and Northeast. Live market listings come from the USDA in the real app.' },
-    'F02-19': { s: 'works', go: 'tool:goals', try: 'See Rowan\'s fiber, protein and caffeine against each goal. Pick Agatha and see sodium against the 1,500 mg her doctor set.' },
+    'F02-19': { s: 'works', go: 'tool:goals', try: 'See Rowan\'s fiber, protein and caffeine against each goal. Pick Agatha and see sodium against the 1,500 mg her doctor set. Choose Calcium under Start watching and she gets 1,200 mg, the number for her age.' },
     'F02-20': { s: 'works', go: 'tool:scale-and-swap', try: 'The cookies for 36 show 1 1/2 cups of sunflower seed butter and 384 grams. Flax and applesauce are offered for the egg.' },
     'F02-21': { s: 'works', go: 'tool:symptom-detective', try: 'Stomach ache after dinner points to pizza, with the count on ordinary evenings beside it. Switch to Migraine and it says it is too early to say.' },
     'F02-22': { s: 'works', go: 'tool:cheapest-store', try: 'See this week\'s list at Soylent Market and Big Trouble Warehouse Club, with the price for a pound. Then open Is that a good price and try eggs at $3.' },

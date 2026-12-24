@@ -1,7 +1,8 @@
 // "On this day": what is worth remembering from earlier years, said as a sentence. Routine rows (weather, bills, checkups, fines) stay out.
 import { today } from './dates.js';
+import { plainText } from './registry.js';
 
-const firstWords = (x, n = 90) => { const s = String(x ?? '').replace(/^#+\s*/gm, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`>]/g, '').replace(/\s+/g, ' ').trim(); const one = /^(.{12,}?[.?!])\s/.exec(`${s} `)?.[1] ?? s; return one.length > n ? `${one.slice(0, n).replace(/\s+\S*$/, '')}...` : one; };
+const firstWords = (x, n = 90) => { const s = plainText(String(x ?? '')).replace(/^#+\s*/gm, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`>]/g, '').replace(/\s+/g, ' ').trim(); const one = /^(.{12,}?[.?!])\s/.exec(`${s} `)?.[1] ?? s; return one.length > n ? `${one.slice(0, n).replace(/\s+\S*$/, '')}...` : one; };
 const name = (s, table, id) => s.title(table, s.get(table, id));
 /** "You", or the person's first name. */
 const who = (s, id) => { const p = id ? s.get('People', id) : null; return !p || p.IsMe ? 'You' : p.KnownBy || p.FirstName || s.title('People', p); };

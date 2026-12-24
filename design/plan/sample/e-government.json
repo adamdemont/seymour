@@ -256,6 +256,30 @@
    "Key": "e-org-metro",
    "Name": "County Parks District",
    "OrganizationType": "Government agency"
+  },
+  {
+   "Key": "e-org-leg-co",
+   "Name": "Colorado General Assembly",
+   "OrganizationType": "Government agency",
+   "WebsiteURL": "https://leg.colorado.gov"
+  },
+  {
+   "Key": "e-org-leg-ny",
+   "Name": "New York State Senate",
+   "OrganizationType": "Government agency",
+   "WebsiteURL": "https://www.nysenate.gov"
+  },
+  {
+   "Key": "e-org-leg-pa",
+   "Name": "Pennsylvania General Assembly",
+   "OrganizationType": "Government agency",
+   "WebsiteURL": "https://www.palegis.us"
+  },
+  {
+   "Key": "e-org-leg-mi",
+   "Name": "Michigan Legislature",
+   "OrganizationType": "Government agency",
+   "WebsiteURL": "https://www.legislature.mi.gov"
   }
  ],
  "Addresses": [
@@ -538,7 +562,8 @@
    "CountryKey": "country:US",
    "HolidaySchedule": "Federal",
    "WhatItDoes": "The three branches of the federal government: Congress, the President and the courts.",
-   "OfficialDomain": "usa.gov"
+   "OfficialDomain": "usa.gov",
+   "LawsURL": "https://www.congress.gov"
   },
   {
    "Key": "e4-body-ssa",
@@ -850,7 +875,8 @@
    "StateKey": "state:US-OH",
    "WhatItDoes": "State roads, driver licenses, state courts, public colleges and most rules for work, homes and insurance.",
    "OfficialDomain": "ohio.gov",
-   "HolidaySchedule": "State"
+   "HolidaySchedule": "State",
+   "LawsURL": "https://www.legislature.ohio.gov"
   },
   {
    "Key": "e4-body-lake",
@@ -862,6 +888,50 @@
    "CountyKey": "county:US-39085",
    "WhatItDoes": "Property records, elections, the jail, county roads, benefits offices and vital records.",
    "HolidaySchedule": "County"
+  },
+  {
+   "Key": "e4-body-leg-co",
+   "OrganizationID": "e-org-leg-co",
+   "BodyType": "Legislative chamber",
+   "Branch": "Legislative",
+   "JurisdictionLevel": "State",
+   "CountryKey": "country:US",
+   "StateKey": "state:US-CO",
+   "LawsURL": "https://leg.colorado.gov",
+   "WhatItDoes": "Passes the state's laws. Its site has the text of bills and laws."
+  },
+  {
+   "Key": "e4-body-leg-ny",
+   "OrganizationID": "e-org-leg-ny",
+   "BodyType": "Legislative chamber",
+   "Branch": "Legislative",
+   "JurisdictionLevel": "State",
+   "CountryKey": "country:US",
+   "StateKey": "state:US-NY",
+   "LawsURL": "https://www.nysenate.gov",
+   "WhatItDoes": "Passes the state's laws. Its site has the text of bills and laws."
+  },
+  {
+   "Key": "e4-body-leg-pa",
+   "OrganizationID": "e-org-leg-pa",
+   "BodyType": "Legislative chamber",
+   "Branch": "Legislative",
+   "JurisdictionLevel": "State",
+   "CountryKey": "country:US",
+   "StateKey": "state:US-PA",
+   "LawsURL": "https://www.palegis.us",
+   "WhatItDoes": "Passes the state's laws. Its site has the text of bills and laws."
+  },
+  {
+   "Key": "e4-body-leg-mi",
+   "OrganizationID": "e-org-leg-mi",
+   "BodyType": "Legislative chamber",
+   "Branch": "Legislative",
+   "JurisdictionLevel": "State",
+   "CountryKey": "country:US",
+   "StateKey": "state:US-MI",
+   "LawsURL": "https://www.legislature.mi.gov",
+   "WhatItDoes": "Passes the state's laws. Its site has the text of bills and laws."
   }
  ],
  "Offices": [
@@ -1888,7 +1958,8 @@
    "DriverPersonID": "p-rowan"
   },
   {
-   "Key": "e2-vote-5", "PollingPlaceEstablishmentID": "e-est-elections",
+   "Key": "e2-vote-5",
+   "PollingPlaceEstablishmentID": "e-est-elections",
    "ElectionID": "e2-el-special",
    "Status": "Planning",
    "Method": "Early in person",
@@ -1900,7 +1971,8 @@
    "PersonDocumentID": "e6-doc-license"
   },
   {
-   "Key": "e2-vote-6", "PollingPlaceEstablishmentID": "e-est-elections",
+   "Key": "e2-vote-6",
+   "PollingPlaceEstablishmentID": "e-est-elections",
    "ElectionID": "e2-el-special",
    "PersonID": "p-morgan",
    "Status": "Planning",
@@ -7127,6 +7199,17 @@
    "NotHandledByText": "No elected official may talk to a judge about your case."
   },
   {
+   "Key": "e4-svc-decide-federal",
+   "Task": "Push a federal agency for an answer",
+   "Level": "Federal",
+   "PlaceKey": "country:US",
+   "ServiceKind": "Decide a policy",
+   "DecidedByOfficeID": "e1-seat-ushouse",
+   "WhoDecidesText": "The agency decides. Your U.S. representative can ask it to answer you.",
+   "NotHandledByText": "A state office cannot speed up a federal case.",
+   "Keywords": "social security medicare visa immigration tax refund irs stuck passport waiting"
+  },
+  {
    "Key": "e4-svc-decide-assoc",
    "TemplateID": "tp-tpl-association",
    "Task": "Change an association rule",
@@ -7348,7 +7431,7 @@
    "CaseNumberLastFour": "2016",
    "RespondByDate": "today+8",
    "NextStepText": "They want the original 2016 W-2, not a photo.",
-   "AppointmentAt": "today+5 10:20",
+   "AppointmentAt": "today+5 13:20",
    "CalendarEventID": "e-cal-ssa"
   },
   {
@@ -9156,7 +9239,7 @@
    "RenewalDate": "today+18",
    "RenewalSentDate": "today-5",
    "PapersDueDate": "today+5",
-   "InterviewAt": "today+3 10:00",
+   "InterviewAt": "today+3 13:30",
    "InterviewCalendarEventID": "e-cal-interview",
    "InterviewResult": "Rescheduled",
    "CardLastFour": "6066",
@@ -9966,8 +10049,8 @@
    "Key": "e-cal-ssa",
    "CalendarID": "cal-me",
    "Title": "Social Security: 2016 earnings",
-   "StartAt": "today+5 10:20",
-   "EndAt": "today+5 11:00",
+   "StartAt": "today+5 13:20",
+   "EndAt": "today+5 14:00",
    "EventKind": "Appointment",
    "TimeZone": "America/New_York",
    "EstablishmentID": "e-est-ssa",
@@ -9992,8 +10075,8 @@
    "Key": "e-cal-interview",
    "CalendarID": "cal-me",
    "Title": "Phone interview with Ash",
-   "StartAt": "today+3 10:00",
-   "EndAt": "today+3 10:45",
+   "StartAt": "today+3 13:30",
+   "EndAt": "today+3 14:15",
    "EventKind": "Interview",
    "TimeZone": "America/New_York",
    "IsPrivate": true,
@@ -11349,6 +11432,32 @@
    "IDGroup": "Photo ID",
    "CanBeExpired": false,
    "SortOrder": 3
+  }
+ ],
+ "HelpLines": [
+  {
+   "Key": "e2-hl-voter",
+   "NumberKind": "Free expert",
+   "Label": "Election Protection",
+   "Phone": "866-687-8683",
+   "Topic": "Law",
+   "LanguagesText": "English",
+   "WhoAnswers": "Trained volunteers from a nonpartisan group",
+   "WhatFor": "Turned away, long lines or a question at the polls",
+   "IsFree": true,
+   "SourceURL": "https://866ourvote.org"
+  },
+  {
+   "Key": "e2-hl-voter-es",
+   "NumberKind": "Free expert",
+   "Label": "Ve y Vota",
+   "Phone": "888-839-8682",
+   "Topic": "Law",
+   "LanguagesText": "Spanish",
+   "WhoAnswers": "Trained volunteers from a nonpartisan group",
+   "WhatFor": "Voting help in Spanish and English",
+   "IsFree": true,
+   "SourceURL": "https://866ourvote.org"
   }
  ],
  "CommonClaims": [
@@ -13965,6 +14074,25 @@
    "SourceURL": "https://www.lifelinesupport.org",
    "CheckedDate": "2026-12-24",
    "BenefitProgramID": "e6-prog-lifeline"
+  },
+  {
+   "Key": "e6-of-homestead",
+   "FigureKey": "homestead-income",
+   "Name": "Homestead exemption, most income in a year",
+   "FigureGroup": "Help programs",
+   "FigureYear": 2026,
+   "PlaceKey": "state:US-OH",
+   "FilingStatus": "Any",
+   "AppliesTo": "The owner and spouse, Ohio adjusted gross income",
+   "LimitPeriod": "Year",
+   "Value": 41000,
+   "Unit": "Dollars",
+   "SourceName": "Lake County Auditor",
+   "SourceURL": "https://www.lakecountyohio.gov/auditor/homestead-exemption/",
+   "BenefitProgramID": "e6-prog-homestead",
+   "CheckedDate": "2026-12-24",
+   "FromDate": "2026-01-01",
+   "UntilDate": "2026-12-31"
   }
  ],
  "BenefitAmounts": [
@@ -14696,7 +14824,9 @@
  ],
  "TripDestinations": [
   {
-   "Key": "e7-dest-toronto", "TimeZone": "America/Toronto", "CurrencyCode": "CAD",
+   "Key": "e7-dest-toronto",
+   "TimeZone": "America/Toronto",
+   "CurrencyCode": "CAD",
    "TripID": "l-trip-toronto",
    "Name": "Toronto",
    "PlaceKey": "state:CA-ON",
@@ -14852,6 +14982,292 @@
    "MostAmount": 4700,
    "AmountCurrencyCode": "USD",
    "ExceptText": "Fair costs you can prove, such as clothes and toiletries. The airline may not set its own daily limit. The clock for a fee back stops when you get the bag."
+  },
+  {
+   "Key": "e5-prt-cancel",
+   "Name": "Flight canceled, and you don't take the new one",
+   "WhoseRule": "United States",
+   "TravelBy": "Flying",
+   "CauseRule": "Any reason",
+   "TemplateID": "tp-tpl-travel",
+   "SourceName": "U.S. Department of Transportation",
+   "SourceURL": "https://www.transportation.gov/airconsumer",
+   "DisruptionType": "Cancellation",
+   "RouteKind": "Any",
+   "RemedyType": "Refund",
+   "PercentOfFare": 100,
+   "PaidWithinText": "Seven business days to a card, 20 days otherwise.",
+   "ExceptText": "Even on a ticket that says no refunds. Only if you turn down the new flight and any credit.",
+   "RightID": "e5-r-flight"
+  },
+  {
+   "Key": "e5-prt-delay-abroad",
+   "Name": "Flight to or from another country 6 hours late, and you don't take it",
+   "WhoseRule": "United States",
+   "TravelBy": "Flying",
+   "CauseRule": "Any reason",
+   "TemplateID": "tp-tpl-travel",
+   "SourceName": "U.S. Department of Transportation",
+   "SourceURL": "https://www.transportation.gov/airconsumer",
+   "DisruptionType": "Delay",
+   "RouteKind": "Between countries",
+   "DelayFromMinutes": 360,
+   "RemedyType": "Refund",
+   "PercentOfFare": 100,
+   "PaidWithinText": "Seven business days to a card, 20 days otherwise.",
+   "ExceptText": "Only if you turn down the new flight and any credit.",
+   "RightID": "e5-r-flight"
+  },
+  {
+   "Key": "e5-prt-bag-treaty",
+   "Name": "What a late bag cost you on a trip abroad",
+   "WhoseRule": "Treaty for trips abroad",
+   "TravelBy": "Flying",
+   "CauseRule": "Any reason",
+   "TemplateID": "tp-tpl-travel",
+   "SourceName": "U.S. Department of Transportation",
+   "SourceURL": "https://www.transportation.gov/lost-delayed-or-damaged-baggage",
+   "RouteKind": "Between countries",
+   "RightID": "e5-r-flight",
+   "DisruptionType": "Late bag",
+   "RemedyType": "Bag expenses",
+   "AskWithinDays": 21,
+   "ExceptText": "Ask in writing within 21 days of getting the bag. The treaty sets a cap that changes every few years."
+  },
+  {
+   "Key": "e5-prt-damage-treaty",
+   "Name": "A bag damaged on a trip abroad",
+   "WhoseRule": "Treaty for trips abroad",
+   "TravelBy": "Flying",
+   "CauseRule": "Any reason",
+   "TemplateID": "tp-tpl-travel",
+   "SourceName": "U.S. Department of Transportation",
+   "SourceURL": "https://www.transportation.gov/lost-delayed-or-damaged-baggage",
+   "RouteKind": "Between countries",
+   "RightID": "e5-r-flight",
+   "DisruptionType": "Damaged bag",
+   "RemedyType": "Bag expenses",
+   "AskWithinDays": 7,
+   "ExceptText": "Ask in writing within 7 days of getting the bag."
+  },
+  {
+   "Key": "e5-prt-damage-us",
+   "Name": "A bag damaged inside the US",
+   "WhoseRule": "United States",
+   "TravelBy": "Flying",
+   "CauseRule": "Any reason",
+   "TemplateID": "tp-tpl-travel",
+   "SourceName": "U.S. Department of Transportation",
+   "SourceURL": "https://www.transportation.gov/lost-delayed-or-damaged-baggage",
+   "RouteKind": "Inside the country",
+   "RightID": "e5-r-flight",
+   "DisruptionType": "Damaged bag",
+   "RemedyType": "Bag expenses",
+   "ExceptText": "The airline must fix it or pay for it. Show it at the airport desk before you leave."
+  },
+  {
+   "Key": "e5-prt-access",
+   "Name": "Wheelchair help or care of a wheelchair that was not given",
+   "WhoseRule": "United States",
+   "TravelBy": "Flying",
+   "CauseRule": "Any reason",
+   "TemplateID": "tp-tpl-travel",
+   "SourceName": "U.S. Department of Transportation",
+   "SourceURL": "https://www.transportation.gov/airconsumer",
+   "DisruptionType": "Other",
+   "RouteKind": "Any",
+   "RemedyType": "Other",
+   "AskWithinDays": 45,
+   "ExceptText": "Write to the airline within 45 days so that it has to answer in writing. You can still file with the Department of Transportation later.",
+   "RightID": "e5-r-access"
+  }
+ ],
+ "OpeningHours": [
+  {
+   "Key": "e4-oh-cityhall-wee",
+   "EstablishmentID": "e-est-cityhall",
+   "HoursKind": "Open",
+   "DayOfWeek": "Weekdays",
+   "StartTime": "08:00",
+   "EndTime": "16:30",
+   "SetBy": "You"
+  },
+  {
+   "Key": "e4-oh-auditor-wee",
+   "EstablishmentID": "e-est-auditor",
+   "HoursKind": "Open",
+   "DayOfWeek": "Weekdays",
+   "StartTime": "08:00",
+   "EndTime": "16:30",
+   "SetBy": "You",
+   "CheckedDate": "2026-12-04"
+  },
+  {
+   "Key": "e4-oh-bmv-wee",
+   "EstablishmentID": "e-est-bmv",
+   "HoursKind": "Open",
+   "DayOfWeek": "Weekdays",
+   "StartTime": "08:00",
+   "EndTime": "17:00",
+   "SetBy": "You"
+  },
+  {
+   "Key": "e4-oh-bmv-sat",
+   "EstablishmentID": "e-est-bmv",
+   "HoursKind": "Open",
+   "DayOfWeek": "Saturday",
+   "StartTime": "08:00",
+   "EndTime": "12:00",
+   "SetBy": "You"
+  },
+  {
+   "Key": "e4-oh-ssa-mon",
+   "EstablishmentID": "e-est-ssa",
+   "HoursKind": "Open",
+   "DayOfWeek": "Monday",
+   "StartTime": "09:00",
+   "EndTime": "16:00",
+   "SetBy": "You",
+   "CheckedDate": "2026-12-04"
+  },
+  {
+   "Key": "e4-oh-ssa-tue",
+   "EstablishmentID": "e-est-ssa",
+   "HoursKind": "Open",
+   "DayOfWeek": "Tuesday",
+   "StartTime": "09:00",
+   "EndTime": "16:00",
+   "SetBy": "You",
+   "CheckedDate": "2026-12-04"
+  },
+  {
+   "Key": "e4-oh-ssa-wed",
+   "EstablishmentID": "e-est-ssa",
+   "HoursKind": "Open",
+   "DayOfWeek": "Wednesday",
+   "StartTime": "09:00",
+   "EndTime": "12:00",
+   "SetBy": "You",
+   "CheckedDate": "2026-12-04"
+  },
+  {
+   "Key": "e4-oh-ssa-thu",
+   "EstablishmentID": "e-est-ssa",
+   "HoursKind": "Open",
+   "DayOfWeek": "Thursday",
+   "StartTime": "09:00",
+   "EndTime": "16:00",
+   "SetBy": "You",
+   "CheckedDate": "2026-12-04"
+  },
+  {
+   "Key": "e4-oh-ssa-fri",
+   "EstablishmentID": "e-est-ssa",
+   "HoursKind": "Open",
+   "DayOfWeek": "Friday",
+   "StartTime": "09:00",
+   "EndTime": "16:00",
+   "SetBy": "You",
+   "CheckedDate": "2026-12-04"
+  },
+  {
+   "Key": "e4-oh-pantry-tue",
+   "EstablishmentID": "e-est-pantry",
+   "HoursKind": "Open",
+   "DayOfWeek": "Tuesday",
+   "StartTime": "16:00",
+   "EndTime": "19:00",
+   "SetBy": "You"
+  },
+  {
+   "Key": "e4-oh-pantry-thu",
+   "EstablishmentID": "e-est-pantry",
+   "HoursKind": "Open",
+   "DayOfWeek": "Thursday",
+   "StartTime": "16:00",
+   "EndTime": "19:00",
+   "SetBy": "You"
+  },
+  {
+   "Key": "e4-oh-legal-mon",
+   "EstablishmentID": "e-est-legal",
+   "HoursKind": "Open",
+   "DayOfWeek": "Monday",
+   "StartTime": "09:00",
+   "EndTime": "16:00",
+   "SetBy": "You"
+  },
+  {
+   "Key": "e4-oh-legal-tue",
+   "EstablishmentID": "e-est-legal",
+   "HoursKind": "Open",
+   "DayOfWeek": "Tuesday",
+   "StartTime": "09:00",
+   "EndTime": "16:00",
+   "SetBy": "You"
+  },
+  {
+   "Key": "e4-oh-legal-wed",
+   "EstablishmentID": "e-est-legal",
+   "HoursKind": "Open",
+   "DayOfWeek": "Wednesday",
+   "StartTime": "09:00",
+   "EndTime": "16:00",
+   "SetBy": "You"
+  },
+  {
+   "Key": "e4-oh-legal-thu",
+   "EstablishmentID": "e-est-legal",
+   "HoursKind": "Open",
+   "DayOfWeek": "Thursday",
+   "StartTime": "09:00",
+   "EndTime": "16:00",
+   "SetBy": "You"
+  },
+  {
+   "Key": "e4-oh-clinic-mon",
+   "EstablishmentID": "e-est-clinic",
+   "HoursKind": "Open",
+   "DayOfWeek": "Monday",
+   "StartTime": "10:00",
+   "EndTime": "18:00",
+   "SetBy": "You"
+  },
+  {
+   "Key": "e4-oh-clinic-wed",
+   "EstablishmentID": "e-est-clinic",
+   "HoursKind": "Open",
+   "DayOfWeek": "Wednesday",
+   "StartTime": "10:00",
+   "EndTime": "18:00",
+   "SetBy": "You"
+  },
+  {
+   "Key": "e4-oh-clinic-fri",
+   "EstablishmentID": "e-est-clinic",
+   "HoursKind": "Open",
+   "DayOfWeek": "Friday",
+   "StartTime": "10:00",
+   "EndTime": "18:00",
+   "SetBy": "You"
+  },
+  {
+   "Key": "e4-oh-post-wee",
+   "EstablishmentID": "k-est-post",
+   "HoursKind": "Open",
+   "DayOfWeek": "Weekdays",
+   "StartTime": "08:30",
+   "EndTime": "17:00",
+   "SetBy": "You"
+  },
+  {
+   "Key": "e4-oh-post-sat",
+   "EstablishmentID": "k-est-post",
+   "HoursKind": "Open",
+   "DayOfWeek": "Saturday",
+   "StartTime": "09:00",
+   "EndTime": "12:00",
+   "SetBy": "You"
   }
  ]
 }

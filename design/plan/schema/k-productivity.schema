@@ -2596,7 +2596,7 @@ EstablishmentID -> Establishments | For an order at one place, e.g. their usual 
 
 extend Attachments
 @also E03 K04 G02
-@title Name, FileName
+@title Name | FileName
 +ReceivedDate DATE
 +ReceivedFromPersonID -> People
 +ReceivedFromText TEXT

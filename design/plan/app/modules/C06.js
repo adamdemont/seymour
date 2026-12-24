@@ -1,4 +1,5 @@
 import { asDay, daysBetween, nice, today } from '../core/dates.js';
+import { childIds } from './entertainment.js';
 
 // Small helpers for sound: seconds in, words out.
 const len = (sec) => { const m = Math.round(Number(sec ?? 0) / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr ${m % 60 ? `${m % 60} min` : ''}`.trim(); };
@@ -17,14 +18,16 @@ const started = (store, workId) => heard(store, workId) || (shelf(store, workId)
 const episodes = (store) => store.all('PodcastEpisodeDetails').sort((a, b) => (b.PublishedAt ?? 0) - (a.PublishedAt ?? 0));
 const queueList = (store) => store.where('Playlists', { PlaylistKind: 'Queue' })[0] ?? null;
 const showOptions = ({ store }) => [{ value: '', label: 'Every show' }, ...store.all('PodcastSeriesDetails').map((s) => ({ value: s.WorkID, label: name(store, s.WorkID) })).sort((a, b) => (a.label < b.label ? -1 : 1))];
-const kids = ({ store }) => [...new Set(store.all('ChildApprovals').map((c) => c.PersonID))].map((id) => store.get('People', id)).filter(Boolean).sort((a, b) => ((a.Birthdate ?? '') > (b.Birthdate ?? '') ? -1 : 1)).map((p) => ({ value: p.ID, label: p.KnownBy ?? p.FirstName }));
+const kids = ({ store }) => childIds(store).map((id) => store.get('People', id)).filter(Boolean).sort((a, b) => ((a.Birthdate ?? '') > (b.Birthdate ?? '') ? -1 : 1)).map((p) => ({ value: p.ID, label: p.KnownBy ?? p.FirstName }));
 const notesOf = (store, workId) => store.where('Posts', { WorkID: workId }).map((p) => store.one('PostBodies', { PostID: p.ID })).filter(Boolean).map((b) => b.FullText || b.Content || '').join('\n');
 const timed = (tr) => { try { return JSON.parse(tr?.TimedJSON ?? '[]'); } catch { return []; } };
 const ago = (d) => { const n = daysBetween(asDay(d), today()); return n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; };
+/** A chapter you skip: marked by hand, or an ad on a show where you skip the ads. */
+const skips = (c, set) => !!c.IsSkipped || (c.ChapterKind === 'Ad' && !!set?.SkipsAds);
 /** Seconds of sound left: past what you've heard, without the chapters and ends you skip. */
 function leftIn(store, ep) {
   const at = shelf(store, ep.WorkID)?.ProgressSeconds ?? 0; const set = settingsOf(store, showOf(store, ep)); const all = ep.DurationSeconds ?? (store.one('PodcastSeriesDetails', { WorkID: showOf(store, ep) ?? -1 })?.TypicalMinutes ?? 0) * 60;
-  let left = Math.max(0, all - at); const cuts = store.where('WorkChapters', { WorkID: ep.WorkID }).filter((c) => c.IsSkipped).map((c) => [c.StartSeconds, c.EndSeconds ?? c.StartSeconds]);
+  let left = Math.max(0, all - at); const cuts = store.where('WorkChapters', { WorkID: ep.WorkID }).filter((c) => skips(c, set)).map((c) => [c.StartSeconds, c.EndSeconds ?? c.StartSeconds]);
   if (!cuts.length) { if (set?.SkipIntroSeconds) cuts.push([0, set.SkipIntroSeconds]); if (set?.SkipOutroSeconds) cuts.push([all - set.SkipOutroSeconds, all]); }
   for (const [a, b] of cuts) left -= Math.max(0, b - Math.max(a, at)); return Math.max(0, left);
 }
@@ -43,27 +46,27 @@ export default {
     { id: 'next', name: 'Up next', blocks: [
       { tool: 'queue' },
       { name: 'New this week', table: 'PodcastEpisodeDetails', view: 'list', sort: 'PublishedAt down', where: [['PublishedAt', 'within', [-7, 0]], ['DuplicateOfWorkID', 'empty']], show: ['SeriesWorkID', 'PublishedAt', 'EpisodeType'], add: false, note: 'Reruns you already heard are left out.' },
-      { name: 'Change the list', table: 'PlaylistItems', view: 'list', sort: 'SortOrder', where: [['PlaylistID.PlaylistKind', 'is', 'Queue']], show: ['AddedBy', 'PlayAs'], addName: 'thing to hear', note: 'Articles and videos you saved to hear can sit in the same line.' },
+      { name: 'Change the list', table: 'PlaylistItems', view: 'list', sort: 'SortOrder', where: [['PlaylistID.PlaylistKind', 'is', 'Queue']], show: ['AddedBy', 'PlayAs'], addName: 'a thing to hear', note: 'Articles and videos you saved to hear can sit in the same line.' },
     ] },
-    { id: 'shows', name: 'Shows', table: 'PodcastSeriesDetails', view: 'cards', addName: 'podcast', show: ['Status', 'ReleaseFrequency', 'TypicalMinutes', 'AgeGroup', 'NextEpisodeDate'], empty: 'Paste a show’s link in the tool "Follow or bring in shows".' },
-    { id: 'episodes', name: 'Episodes', table: 'PodcastEpisodeDetails', view: 'list', sort: 'PublishedAt down', group: 'SeriesWorkID', addName: 'episode', show: ['PublishedAt', 'EpisodeNumber', 'EpisodeType', 'DuplicateReason'] },
+    { id: 'shows', name: 'Shows', table: 'PodcastSeriesDetails', view: 'cards', addName: 'a podcast', show: ['Status', 'ReleaseFrequency', 'TypicalMinutes', 'AgeGroup', 'NextEpisodeDate'], empty: 'Paste a show’s link in the tool "Follow or bring in shows".' },
+    { id: 'episodes', name: 'Episodes', table: 'PodcastEpisodeDetails', view: 'list', sort: 'PublishedAt down', group: 'SeriesWorkID', addName: 'an episode', show: ['PublishedAt', 'EpisodeNumber', 'EpisodeType', 'DuplicateReason'] },
     { id: 'moments', name: 'Moments', blocks: [
-      { name: 'Bookmarks and clips', table: 'Highlights', view: 'list', addName: 'bookmark', where: [['EntityType', 'is', 'Works'], ['AtSeconds', 'filled']], show: ['EntityKey', 'HighlightKind'], note: 'A moment you marked, with where it is. Films and episodes share this list.', add: { EntityType: 'Works', HighlightKind: 'Bookmark' } },
-      { name: 'Chapters', table: 'WorkChapters', view: 'list', sort: 'StartSeconds', group: 'WorkID', show: ['Origin', 'IsSkipped'] },
-      { name: 'Transcripts', table: 'WorkTranscripts', view: 'list', show: ['Origin', 'LanguageCode', 'FullText'] },
+      { name: 'Bookmarks and clips', table: 'Highlights', view: 'list', addName: 'a bookmark', where: [['EntityType', 'is', 'Works'], ['AtSeconds', 'filled']], show: ['EntityKey', 'HighlightKind'], note: 'A moment you marked, with where it is. Films and episodes share this list.', add: { EntityType: 'Works', HighlightKind: 'Bookmark' } },
+      { name: 'Chapters', table: 'WorkChapters', addName: 'a chapter', view: 'list', sort: 'StartSeconds', group: 'WorkID', show: ['ChapterKind', 'Origin', 'IsSkipped'] },
+      { name: 'Transcripts', table: 'WorkTranscripts', addName: 'a transcript', view: 'list', show: ['Origin', 'LanguageCode', 'FullText'] },
     ] },
     { id: 'lists', name: 'Smart lists', blocks: [
-      { name: 'Lists that fill themselves', table: 'Playlists', view: 'cards', addName: 'smart list', where: [['IsSmart', 'is', 1]], show: ['Description', 'MaxMinutes', 'ForPersonID', 'AgeGroup', 'IsCleanOnly'], add: { IsSmart: 1, PlaylistKind: 'Playlist' } },
+      { name: 'Lists that fill themselves', table: 'Playlists', view: 'cards', addName: 'a smart list', where: [['IsSmart', 'is', 1]], show: ['Description', 'MaxMinutes', 'ForPersonID', 'AgeGroup', 'IsCleanOnly'], add: { IsSmart: 1, PlaylistKind: 'Playlist' } },
       { tool: 'smart-list' },
     ] },
-    { id: 'settings', name: 'Show settings', table: 'PodcastShowSettings', view: 'table', addName: "show’s settings", show: ['PlaybackSpeed', 'SkipIntroSeconds', 'TrimSilence', 'AddToQueue', 'AutoDownload', 'KeepDownloads', 'ShowOnly'], note: 'Anything left empty follows your usual setting.' },
+    { id: 'settings', name: 'Show settings', table: 'PodcastShowSettings', view: 'table', addName: "a show’s settings", show: ['PlaybackSpeed', 'SkipIntroSeconds', 'SkipsAds', 'TrimSilence', 'AddToQueue', 'AutoDownload', 'KeepDownloads', 'ShowOnly'], note: 'Anything left empty follows your usual setting.' },
     { id: 'history', name: 'History', blocks: [
       { name: 'What you heard', table: 'WorkRuns', view: 'timeline', date: 'StartedDate', where: [['WorkID.WorkType', 'is', 'Podcast episode']], show: ['Status', 'FinishedDate', 'Format'], add: false },
       { tool: 'listening-stats' },
       { name: 'Each sitting', table: 'WorkSittings', view: 'list', sort: 'SatAt down', where: [['WorkRunID.WorkID.WorkType', 'is', 'Podcast episode']], show: ['Minutes', 'PlaybackSpeed'], add: false },
     ] },
     { id: 'support', name: 'Support', blocks: [
-      { name: 'Ways to support shows', table: 'SupportOptions', view: 'board', group: 'MyStatus', where: [['WorkID', 'filled']], show: ['WorkID', 'Price', 'PricePer'] },
+      { name: 'Ways to support shows', table: 'SupportOptions', addName: 'a way to support a show', view: 'board', group: 'MyStatus', where: [['WorkID', 'filled']], show: ['WorkID', 'Price', 'PricePer'] },
       { tool: 'worth-it' },
     ] },
   ],
@@ -114,14 +117,14 @@ export default {
         const show = showOf(store, ep); const p = shelf(store, ep.WorkID); const typed = toSeconds(v.at); const at = Math.min(typed ?? p?.ProgressSeconds ?? 0, ep.DurationSeconds ?? 1e9); const sp = speedOf(store, show); const set = settingsOf(store, show);
         const ch = store.where('WorkChapters', { WorkID: ep.WorkID }).sort((a, b) => a.StartSeconds - b.StartSeconds); const now = ch.filter((c) => c.StartSeconds <= at).at(-1); const after = ch.filter((c) => c.StartSeconds > at);
         const tr = store.one('WorkTranscripts', { WorkID: ep.WorkID }); const said = timed(tr).filter((l) => l.at <= at).slice(-3); const back = set?.SkipBackSeconds ?? usual(store, 'podcast-skip-back', 15); const ahead = set?.SkipAheadSeconds ?? usual(store, 'podcast-skip-ahead', 30);
-        const cut = after.filter((c) => c.IsSkipped).reduce((s, c) => s + Math.max(0, (c.EndSeconds ?? c.StartSeconds) - c.StartSeconds), 0); const left = Math.max(0, (ep.DurationSeconds ?? 0) - at - cut) / sp; const done = ep.DurationSeconds && at / ep.DurationSeconds >= 0.95;
+        const cut = after.filter((c) => skips(c, set)).reduce((s, c) => s + Math.max(0, (c.EndSeconds ?? c.StartSeconds) - c.StartSeconds), 0); const left = Math.max(0, (ep.DurationSeconds ?? 0) - at - cut) / sp; const done = ep.DurationSeconds && at / ep.DurationSeconds >= 0.95;
         const rows = v.note ? [{ table: 'Highlights', set: { EntityType: 'Works', EntityKey: store.get('Works', ep.WorkID).Key, HighlightKind: 'Bookmark', AtSeconds: at, Note: v.note } }] : typed !== null ? [{ table: 'PersonWorks', id: p?.ID ?? null, set: { WorkID: ep.WorkID, Status: done ? 'Completed' : 'In progress', ProgressSeconds: at, ProgressAt: Date.now() } }] : null;
         return { headline: done ? `Finished: ${name(store, ep.WorkID)}` : `Resume at ${clockAt(at)}`, lines: [
           { label: name(store, show) || 'Show', value: name(store, ep.WorkID) }, { label: 'Left to hear', value: len(left), note: `At ${sp}x${cut ? `, skipping ${len(cut)} of chapters you skip` : ''}` },
-          ...(now ? [{ label: 'Chapter', value: now.Title, note: now.IsSkipped ? 'You skip this one' : undefined }] : []), ...(after[0] ? [{ label: 'Then', value: after.find((c) => !c.IsSkipped)?.Title ?? 'The end' }] : []),
+          ...(now ? [{ label: 'Chapter', value: now.Title, note: skips(now, set) ? 'You skip this one' : undefined }] : []), ...(after[0] ? [{ label: 'Then', value: after.find((c) => !skips(c, set))?.Title ?? 'The end' }] : []),
           { label: 'Back button', value: clockAt(Math.max(0, at - back)), note: `${back} seconds` }, { label: 'Ahead button', value: clockAt(Math.min(ep.DurationSeconds ?? 1e9, at + ahead)), note: `${ahead} seconds` },
           ...(v.sleep ? [{ label: 'Sleep timer stops at', value: clockAt(at + v.sleep * 60 * sp), note: 'The sound fades in the last minute' }] : [])],
-        ...(ch.length ? { table: { cols: ['Chapter', 'Starts', 'Length', 'Plays'], rows: ch.map((c) => [c.Title, clockAt(c.StartSeconds), c.EndSeconds ? len(c.EndSeconds - c.StartSeconds) : 'To the end', c.IsSkipped ? 'Skipped' : 'Yes']) } } : {}),
+        ...(ch.length ? { table: { cols: ['Chapter', 'Starts', 'Length', 'Plays'], rows: ch.map((c) => [c.Title, clockAt(c.StartSeconds), c.EndSeconds ? len(c.EndSeconds - c.StartSeconds) : 'To the end', skips(c, set) ? (c.IsSkipped ? 'Skipped' : 'Skipped, it is an ad') : 'Yes']) } } : {}),
         ...(said.length ? { text: said.map((l) => `${clockAt(l.at)}  ${l.who ? `${l.who}: ` : ''}${l.text}`).join('\n') } : {}), ...(!tr ? { steps: ['This episode has no transcript saved. If the show publishes one, Seymour reads it from the show’s feed.'] } : {}),
         ...(store.one('Posts', { WorkID: ep.WorkID })?.PostURL ? { links: [{ label: `The episode’s public page, near ${clockAt(at)}`, url: `${store.one('Posts', { WorkID: ep.WorkID }).PostURL}#t=${at}` }] } : {}), ...(rows ? { save: { label: v.note ? 'Save this bookmark' : 'Save my place', rows } } : {}) };
       } },
@@ -251,13 +254,13 @@ export default {
       run(v, { store }) {
         const id = Number(v.show); if (!v.show || !store.get('Works', id)) return { headline: 'Pick a show' }; const s = settingsOf(store, id); const base = usual(store, 'podcast-speed', 1); const ok = v.speed >= 0.5 && v.speed <= 4; const sp = ok ? Number(v.speed) : s?.PlaybackSpeed ?? base; const min = store.one('PodcastSeriesDetails', { WorkID: id })?.TypicalMinutes ?? 40; const cut = (s?.SkipIntroSeconds ?? 0) + (s?.SkipOutroSeconds ?? 0); const real = (min * 60 - cut) / sp;
         const row = (label, u, own) => [label, u, own ?? 'Same', own === null || own === undefined || String(own) === String(u) ? '' : 'Different']; const sset = store.one('Settings', { SettingKey: 'podcast-speed' });
-        return { headline: `${min} minutes takes ${len(real)}`, ...(v.speed && !ok ? { warn: 'Pick a speed from 0.5 to 4.' } : {}), table: { cols: ['Setting', 'Your usual', 'This show', ''], rows: [row('Speed', `${base}x`, s?.PlaybackSpeed ? `${s.PlaybackSpeed}x` : null), row('Skip the start', '0 seconds', s?.SkipIntroSeconds ? `${s.SkipIntroSeconds} seconds` : null), row('Skip the end', '0 seconds', s?.SkipOutroSeconds ? `${s.SkipOutroSeconds} seconds` : null), row('Shorten silences', 'Off', s?.TrimSilence), row('Even out the volume', 'No', s?.LevelVolume ? 'Yes' : null), row('Back button', `${usual(store, 'podcast-skip-back', 15)} seconds`, s?.SkipBackSeconds ? `${s.SkipBackSeconds} seconds` : null), row('Play order', 'Newest first', s?.PlayOrder)] }, ...(ok ? { save: v.where === 'Everywhere' && sset ? { label: `Use ${sp}x for every show`, rows: [{ table: 'Settings', id: sset.ID, set: { SettingValue: String(sp) } }] } : { label: `Use ${sp}x for this show`, rows: [{ table: 'PodcastShowSettings', id: s?.ID ?? null, set: { SeriesWorkID: id, PlaybackSpeed: sp } }] } } : {}) };
+        return { headline: `${min} minutes takes ${len(real)}`, ...(v.speed && !ok ? { warn: 'Pick a speed from 0.5 to 4.' } : {}), table: { cols: ['Setting', 'Your usual', 'This show', ''], rows: [row('Speed', `${base}x`, s?.PlaybackSpeed ? `${s.PlaybackSpeed}x` : null), row('Skip the start', '0 seconds', s?.SkipIntroSeconds ? `${s.SkipIntroSeconds} seconds` : null), row('Skip the end', '0 seconds', s?.SkipOutroSeconds ? `${s.SkipOutroSeconds} seconds` : null), row('Skip ads marked as chapters', 'No', s?.SkipsAds ? 'Yes' : null), row('Shorten silences', 'Off', s?.TrimSilence), row('Even out the volume', 'No', s?.LevelVolume ? 'Yes' : null), row('Back button', `${usual(store, 'podcast-skip-back', 15)} seconds`, s?.SkipBackSeconds ? `${s.SkipBackSeconds} seconds` : null), row('Play order', 'Newest first', s?.PlayOrder)] }, ...(ok ? { save: v.where === 'Everywhere' && sset ? { label: `Use ${sp}x for every show`, rows: [{ table: 'Settings', id: sset.ID, set: { SettingValue: String(sp) } }] } : { label: `Use ${sp}x for this show`, rows: [{ table: 'PodcastShowSettings', id: s?.ID ?? null, set: { SeriesWorkID: id, PlaybackSpeed: sp } }] } } : {}) };
       } },
     { key: 'worth-it', name: 'Is this support worth it?', icon: 'heart-handshake', about: 'What each paid show costs a year, against the hours you really listen.', features: ['C06-07'],
       fields: [],
       run(v, { store }) {
         const l = store.where('SupportOptions', (o) => o.WorkID && o.MyStatus !== 'Stopped' && o.Price).map((o) => { const yr = o.Price * ({ Month: 12, Year: 1, Once: 1 }[o.PricePer] ?? 1); const min = store.where('WorkSittings', (s) => { const r = store.get('WorkRuns', s.WorkRunID); const e = r ? store.one('PodcastEpisodeDetails', { WorkID: r.WorkID }) : null; return e && showOf(store, e) === o.WorkID && daysBetween(asDay(s.SatAt), today()) <= 365; }).reduce((s, x) => s + (x.Minutes ?? 0), 0); return { o, yr, min }; }).sort((a, b) => (b.o.MyStatus === 'Supporting') - (a.o.MyStatus === 'Supporting') || b.yr - a.yr);
-        const now = l.filter((x) => x.o.MyStatus === 'Supporting'); const usd = (n) => `$${n.toFixed(2).replace(/\.00$/, '')}`; const priv = store.where('Feeds', (f) => f.IsPrivate && f.FeedType === 'Podcast' && now.some((x) => store.get('Sources', f.SourceID)?.WorkID === x.o.WorkID));
+        const now = l.filter((x) => x.o.MyStatus === 'Supporting'); const usd = (n) => `$${n.toFixed(2).replace(/\.00$/, '')}`; const priv = store.where('Feeds', (f) => f.IsPrivate && f.FeedType === 'Podcast' && now.some((x) => x.o.FeedID === f.ID || store.get('Sources', f.SourceID)?.WorkID === x.o.WorkID));
         return { headline: `${usd(now.reduce((s, x) => s + x.yr, 0))} a year to ${now.length} ${now.length === 1 ? 'show' : 'shows'}`, table: { cols: ['Show', 'Level', 'A year', 'Heard, 12 months', 'Per hour', 'You'], rows: l.map((x) => [name(store, x.o.WorkID), x.o.Name, usd(x.yr), len(x.min * 60), x.min && x.o.MyStatus === 'Supporting' ? usd(x.yr / (x.min / 60)) : 'Not yet', x.o.MyStatus]) }, lines: now.filter((x) => x.o.PerksText).map((x) => ({ label: `${x.o.Name}: ${x.o.PerksText}`, value: x.o.PerksUsedText ?? 'Perks not used yet' })), ...(priv.length ? { steps: [`If you stop, this private feed goes quiet: ${priv.map((f) => f.Name).join(', ')}.`, 'A rating, or telling one friend, costs nothing and helps too.'] } : {}), links: now.filter((x) => /^https/.test(x.o.OfficialURL ?? '')).map((x) => ({ label: `${name(store, x.o.WorkID)}: official support page`, url: x.o.OfficialURL })) };
       } },
   ],

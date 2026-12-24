@@ -1,6 +1,6 @@
 // Every dollar is counted once, on the sample family.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
-import { Store, loadSample } from '../app/core/store.js'; import { costLines, costKeys, oddDates, sharedPayments, total, yearlyCost } from '../app/core/money.js'; import { addTo, today } from '../app/core/dates.js';
+import { runTool, toolFields } from '../app/core/query.js'; import { Store, loadSample } from '../app/core/store.js'; import { costLines, costKeys, oddDates, sharedPayments, total, yearlyCost } from '../app/core/money.js'; import { addTo, today } from '../app/core/dates.js';
 const at = (p) => new URL(`../${p}`, import.meta.url); const s = new Store(JSON.parse(readFileSync(at('out/tables.json'))));
 loadSample(s, readdirSync(at('sample/')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(at(`sample/${f}`)))));
 const car = s.byKey('Vehicles', 'car-ecto'); const cost = () => yearlyCost(s, 'Vehicles', car).total;
@@ -115,3 +115,19 @@ test('when a person starts sharing your money, what they paid is counted right a
   s.save('People', { SharesMyMoney: 1 }, { id: friend }); assert.deepEqual(real('RecordCosts', c.Key), ['Amount Spent 33']); s.undo(); assert.deepEqual(real('RecordCosts', c.Key), []); assert.equal(s.money.get('RecordCosts|h-cost-8').length, before);
 });
 test('amounts with no date or a day still to come are found', () => { const q = fresh(); const c = q.save('RecordCosts', { EntityType: 'Vehicles', EntityKey: car.Key, CostDate: addTo(today(), 9, 'days'), Amount: 5 }); assert.ok(oddDates(q).later.some((m) => m.EntityKey === c.Key)); assert.ok(!oddDates(q, addTo(today(), 9, 'days')).later.some((m) => m.EntityKey === c.Key)); });
+
+// ---- the finance tools, against sums worked out by hand
+const tool = async (code, key, over = {}, q = fresh()) => { const t = (await import(at(`app/modules/${code}.js`))).default.tools.find((x) => x.key === key); const v = Object.fromEntries(toolFields(q, t).map((f) => [f.key, f.default])); return runTool(q, t, { ...v, ...over }); };
+const has = (r, x) => assert.ok(JSON.stringify(r).includes(x), `expected ${x}`);
+test('the official figures come from their table, not from code', async () => {
+  const q = fresh(); const before = (await tool('D09', 'figures', { year: '2026', group: 'Deduction' }, q)).table.rows.find((r) => r[0] === 'Standard deduction' && r[1] === 'Married filing jointly'); assert.equal(before[2], '$32,200');
+  const f = q.one('OfficialFigures', (x) => x.Name === 'Standard deduction' && x.FigureYear === 2026 && x.FilingStatus === 'Married filing jointly'); q.save('OfficialFigures', { Value: 33000 }, { id: f.ID });
+  has(await tool('D09', 'deductions', {}, q), '$33,000 standard');
+});
+test('the refund counts pay stubs with no year-to-date total', async () => { has(await tool('D09', 'estimate'), 'Refund of about $5,588'); });
+test('both halves of a year with two mileage rates are shown with their days', async () => { const r = await tool('D09', 'figures', { year: '2026', group: 'Mileage' }); has(r, 'Business, Jan 1 to Jun 30'); has(r, 'Business, Jul 1 to Dec 31'); });
+test('a required withdrawal is the balance over the divisor, less what came out', async () => { assert.equal(Math.round((31880 / 25.5 - 800) * 100) / 100, 450.2); has(await tool('D07', 'must-take', { year: '2026' }), '$450.20'); });
+test('net worth is what is owned less what is owed', async () => { const r = await tool('D07', 'net-worth'); has(r, '$232,654.48'); assert.equal(Math.round((395428.82 - 162774.34) * 100), 23265448); has(r, '$395,428.82'); has(r, '$162,774.34'); });
+test('a coverage gap names the dollars the house is short', async () => { has(await tool('D06', 'gaps'), '$36,000'); });
+test('a name swap draws from this year\'s names only', async () => { const r = await tool('D08', 'swap', { again: 'Yes' }); assert.equal(r.warn, null); assert.equal(r.save.rows.length, 4); assert.equal(new Set(r.save.rows.map((x) => x.set.GivesToPersonID)).size, 4); });
+test('the bank statement is off by the swapped digits, then balances', async () => { assert.equal((await tool('D01', 'reconcile')).headline, 'Off by $27.00'); assert.equal((await tool('D01', 'reconcile', { ending: 8927.38 })).headline, 'It balances to the cent'); });

@@ -1246,7 +1246,7 @@
    "SortOrder": 1
   },
   {
-   "Key": "g1-art-fix-clogged-sink",
+   "Key": "g1-art-fix-clogged-sink", "NeedText": "sink drains slowly\nblocked drain",
    "Title": "Clogged sink",
    "ArticleType": "Troubleshooting",
    "GuideKey": "fix-clogged-sink",
@@ -1274,7 +1274,7 @@
    "SortOrder": 3
   },
   {
-   "Key": "g1-art-fix-dead-outlet",
+   "Key": "g1-art-fix-dead-outlet", "NeedText": "outlet has no power\nbathroom plug stopped working\nreset button", "SafetyText": "Dry hands. If the outlet is hot, burned or buzzing, leave it alone and call an electrician.",
    "Title": "Dead outlet",
    "ArticleType": "Troubleshooting",
    "GuideKey": "fix-dead-outlet",
@@ -1330,7 +1330,7 @@
    "SortOrder": 7
   },
   {
-   "Key": "g1-art-fix-frozen-pipe",
+   "Key": "g1-art-fix-frozen-pipe", "NeedText": "no water in the cold\nfaucet frozen", "SafetyText": "Never use a flame. If a pipe has split, turn off the water to the house first.",
    "Title": "Frozen pipe",
    "ArticleType": "Troubleshooting",
    "GuideKey": "fix-frozen-pipe",

@@ -24,5 +24,19 @@
  "frown": "face-slightly-frowning",
  "meh": "face-neutral",
  "angry": "face-angry",
- "annoyed": "face-expressionless"
+ "annoyed": "face-expressionless",
+ "pie-chart": "chart-pie",
+ "mail-warning": "mail-exclamation-point",
+ "fingerprint": "fingerprint-pattern",
+ "file-warning": "file-exclamation-point",
+ "file-signature": "file-pen-line",
+ "message-circle-warning": "message-circle-exclamation-point",
+ "plus-circle": "circle-plus",
+ "square-parking": "parking-meter",
+ "bike": "person-cycling",
+ "archive-restore": "archive-arrow-up",
+ "unlink": "link-broken",
+ "book-marked": "book-bookmark",
+ "search-heart": "search",
+ "clipboard-pulse": "heart-pulse"
 }
