@@ -92,7 +92,7 @@ export default steady({
     ],
   },
   tools: [
-    { key: 'queue', name: 'What fits in the time you have', icon: 'list-music', about: 'How long your Up next line really takes at your speeds, and which episodes fit the drive.', features: ['C06-03', 'C06-08'],
+    { key: 'queue', resultFirst: true, name: 'What fits in the time you have', icon: 'list-music', about: 'How long your Up next line really takes at your speeds, and which episodes fit the drive.', features: ['C06-03', 'C06-08'],
       fields: [
         { key: 'minutes', label: 'Minutes you have', type: 'number', default: 45, help: 'A commute, a walk, a sink full of dishes.' },
         { key: 'order', label: 'Put them in this order', type: 'select', options: ['My order', 'Finish what I started first', 'Shortest first', 'Newest first'] },

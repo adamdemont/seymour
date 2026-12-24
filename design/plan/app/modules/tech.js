@@ -9,7 +9,7 @@ import { Steps } from './steps.js';
 
 export { list, plural };
 export const sh = (v) => nice(v, { short: true });
-export const low = (t) => (t && !/^([A-Z][A-Z0-9]|I\b)/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
+export const low = (t) => (t && !/^([A-Z][A-Z0-9]|I\b|Wi-Fi)/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
 export const cap = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 /** "Kitchen table" goes in the middle of a sentence without its capital, but "HDMI" and "Slab" keep theirs. */
 export const n1 = (x, d = 0) => (Number(x) || 0).toLocaleString('en-US', { maximumFractionDigits: d });
@@ -33,9 +33,9 @@ export function systems(s, item) { const out = new Set(); for (const i of instal
 /** Where a step happens inside Seymour, in words a person can follow. */
 const OPENS = {
   accounts: 'Security, Accounts', access: 'Security, Who can get in', locks: 'Security, Locks and freezes', reused: 'Security, Accounts', number: 'Security, Protect a phone number', recovery: 'Security, Ways back in', close: 'Security, Close an account', 'family-plan': 'Security, Family safety plan',
-  backups: 'Hardware, Backups', devices: 'Hardware, Devices', readings: 'Hardware, Health', fit: 'Hardware, Will it fit', cables: 'Hardware, Cables and parts',
+  backups: 'Hardware, Backups', devices: 'Hardware, Devices', readings: 'Hardware, Health', fit: 'Hardware, Will it fit', cables: 'Hardware, Cables',
   unused: 'Software, Apps', platforms: 'Software, Move to a different system', reinstall: 'Software, Set up a new device in order', settings: 'Software, Settings I changed', licenses: 'Software, Licenses', permissions: 'Software, What each app can use', 'can-it': 'Software, Can it take the update', tickets: 'Software, Problems and bugs',
-  outages: 'Networks, Speed and outages', tests: 'Networks, Speed and outages', networks: 'Networks, Your networks', who: "Networks, Who is on my Wi-Fi", kids: 'Networks, Kids', data: 'Networks, Phones and data', credit: 'Networks, Getting what I pay for',
+  outages: 'Networks, The internet is out', tests: 'Networks, Your speed', networks: 'Networks, Your networks', who: "Networks, Who is on my Wi-Fi", kids: 'Networks, Kids', data: 'Networks, Phones', credit: 'Networks, Getting what I pay for',
 };
 const GOES = {
   accounts: 'm-L04--accounts', access: 't-L04--access', locks: 't-L04--freeze', reused: 't-L04--weakest', number: 't-L04--number', recovery: 't-L04--recovery', close: 't-L04--close', 'family-plan': 't-L04--family',

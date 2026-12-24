@@ -2485,7 +2485,7 @@
    "PointText": "Someone in your home works at a hospital.",
    "SortOrder": 7,
    "AffectsTable": "PersonOrganizations",
-   "AffectsFilters": "{\"JobTitle\": \"Registered nurse, night shift\"}"
+   "AffectsFilters": "{\"JobTitle\": \"Registered nurse\"}"
   },
   {
    "Key": "e3-pt-17",
@@ -5093,7 +5093,8 @@
    "Answer": "Yes with limits",
    "LimitsText": "$25,000 for one person hurt, $50,000 for everyone hurt, $25,000 for property.",
    "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-4509.51",
-   "Question": "How much car insurance do I need?"
+   "Question": "How much car insurance do I need?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-co-car-insurance-minimums",
@@ -5171,7 +5172,8 @@
    "Answer": "Yes with limits",
    "LimitsText": "One person on the call has to agree, and that can be you.",
    "SourceURL": "https://www.nysenate.gov/legislation/laws/PEN/250.00",
-   "Question": "Can I record a phone call?"
+   "Question": "Can I record a phone call?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-pa-recording-calls",
@@ -5416,8 +5418,9 @@
    "PlaceKey": "state:US-OH",
    "Answer": "Yes with limits",
    "LimitsText": "21 and over.",
-   "SourceURL": "https://com.ohio.gov",
-   "Question": "How old to buy alcohol?"
+   "SourceURL": "https://consumer.ftc.gov/articles/0388-alcohol-laws-state",
+   "Question": "How old to buy alcohol?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rule-shed",
@@ -5605,7 +5608,8 @@
    "Question": "How old to buy alcohol?",
    "Answer": "Yes with limits",
    "LimitsText": "21 and over.",
-   "SourceURL": "https://sbg.colorado.gov/liquor"
+   "SourceURL": "https://consumer.ftc.gov/articles/0388-alcohol-laws-state",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-ny-alcohol",
@@ -5616,7 +5620,8 @@
    "Question": "How old to buy alcohol?",
    "Answer": "Yes with limits",
    "LimitsText": "21 and over.",
-   "SourceURL": "https://sla.ny.gov"
+   "SourceURL": "https://consumer.ftc.gov/articles/0388-alcohol-laws-state",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-pa-alcohol",
@@ -5627,7 +5632,8 @@
    "Question": "How old to buy alcohol?",
    "Answer": "Yes with limits",
    "LimitsText": "21 and over.",
-   "SourceURL": "https://www.lcb.pa.gov"
+   "SourceURL": "https://consumer.ftc.gov/articles/0388-alcohol-laws-state",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-mi-alcohol",
@@ -5638,7 +5644,8 @@
    "Question": "How old to buy alcohol?",
    "Answer": "Yes with limits",
    "LimitsText": "21 and over.",
-   "SourceURL": "https://www.michigan.gov/lara"
+   "SourceURL": "https://consumer.ftc.gov/articles/0388-alcohol-laws-state",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-oh-driving",
@@ -5649,7 +5656,8 @@
    "Question": "What is the alcohol limit for drivers?",
    "Answer": "Yes with limits",
    "LimitsText": "Alcohol limit 0.08 for adults, 0.02 under 21.",
-   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-4511.19"
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-4511.19",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-co-driving",
@@ -5924,25 +5932,27 @@
    "LimitUnit": "Business days",
    "CountsFrom": "The day the right office gets your request",
    "LawCited": "5 U.S.C. 552(a)(6)",
-   "SourceURL": "https://www.foia.gov/faq.html",
+   "SourceURL": "https://www.law.cornell.edu/uscode/text/5/552",
    "WhoseClock": "Them",
    "GovernmentServiceID": "e4-svc-foia",
    "MoreTimeNumber": 10,
    "MoreTimeUnit": "Business days",
-   "MoreTimeWhen": "If they write to say why the case is unusual"
+   "MoreTimeWhen": "If they write to say why the case is unusual",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-co-return-a-deposit",
    "Name": "Return a security deposit",
    "LimitTopic": "Return a deposit",
    "PlaceKey": "state:US-CO",
-   "LimitNumber": 30,
-   "LimitUnit": "Days",
-   "CountsFrom": "The day you moved out",
+   "LimitNumber": 1,
+   "LimitUnit": "Months",
+   "CountsFrom": "The day the lease ended or you gave back the key, whichever is later",
    "LawCited": "Colo. Rev. Stat. 38-12-103",
-   "SourceURL": "https://leg.colorado.gov",
+   "SourceURL": "https://content.leg.colorado.gov/sites/default/files/renters_rights_-_colorado_law_summary.pdf",
    "ExceptionsText": "Up to 60 days if the lease says so.",
-   "WhoseClock": "Them"
+   "WhoseClock": "Them",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-ny-return-a-deposit",
@@ -5954,7 +5964,9 @@
    "CountsFrom": "The day you moved out",
    "LawCited": "N.Y. Gen. Oblig. Law 7-108",
    "SourceURL": "https://www.nysenate.gov/legislation/laws/GOB/7-108",
-   "WhoseClock": "Them"
+   "WhoseClock": "Them",
+   "ExceptionsText": "A list of anything kept is due by the same day. A landlord who misses it may not keep any of the deposit.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-pa-return-a-deposit",
@@ -5963,10 +5975,12 @@
    "PlaceKey": "state:US-PA",
    "LimitNumber": 30,
    "LimitUnit": "Days",
-   "CountsFrom": "The day you moved out",
+   "CountsFrom": "The day the lease ended or the landlord took the place back, whichever is first",
    "LawCited": "68 P.S. 250.512",
-   "SourceURL": "https://www.palegis.us",
-   "WhoseClock": "Them"
+   "SourceURL": "https://codes.findlaw.com/pa/title-68-ps-real-and-personal-property/pa-st-sect-68-250-512.html",
+   "WhoseClock": "Them",
+   "ExceptionsText": "Give your new address in writing, or the landlord is off the hook.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-mi-return-a-deposit",
@@ -5977,9 +5991,10 @@
    "LimitUnit": "Days",
    "CountsFrom": "The day you moved out",
    "LawCited": "Mich. Comp. Laws 554.609",
-   "SourceURL": "https://www.legislature.mi.gov",
-   "ExceptionsText": "You must give a new address within 4 days of moving out.",
-   "WhoseClock": "Them"
+   "SourceURL": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-554-609",
+   "ExceptionsText": "You must give a new address in writing within 4 days of moving out.",
+   "WhoseClock": "Them",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-co-sue-over-an-injury",
@@ -6025,7 +6040,9 @@
    "LimitUnit": "Years",
    "CountsFrom": "The day you were hurt",
    "LawCited": "Mich. Comp. Laws 600.5805",
-   "SourceURL": "https://www.legislature.mi.gov"
+   "SourceURL": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5805",
+   "ExceptionsText": "Some kinds of cases have their own limit.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-oh-answer",
@@ -6071,8 +6088,9 @@
    "LimitUnit": "Days",
    "CountsFrom": "The day you were handed the papers",
    "LawCited": "N.Y. CPLR 3012",
-   "SourceURL": "https://www.nycourts.gov",
-   "ExceptionsText": "30 days if they were not handed to you in person."
+   "SourceURL": "https://www.nysenate.gov/legislation/laws/CVP/3012",
+   "ExceptionsText": "Often 30 days if they were not handed to you in person.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-mi-answer",
@@ -6083,8 +6101,9 @@
    "LimitUnit": "Days",
    "CountsFrom": "The day you were handed the papers",
    "LawCited": "Mich. Ct. R. 2.108",
-   "SourceURL": "https://www.courts.michigan.gov",
-   "ExceptionsText": "28 days if served by mail or outside the state."
+   "SourceURL": "https://www.courts.michigan.gov/49b5d8/siteassets/publications/benchbooks/qrms/civil/pretrial-issues/filing-and-serving-responsive-pleadings-table.pdf",
+   "ExceptionsText": "28 days if served by registered mail or outside the state.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-oh-appeal",
@@ -6106,8 +6125,9 @@
    "LimitUnit": "Years",
    "CountsFrom": "The day you were hurt",
    "LawCited": "28 U.S.C. 2401(b)",
-   "SourceURL": "https://www.justice.gov/civil/documents-and-forms-0",
-   "ExceptionsText": "You must file a claim with the agency before any lawsuit."
+   "SourceURL": "https://www.law.cornell.edu/uscode/text/28/2401",
+   "ExceptionsText": "Send the claim in writing to the agency. If it says no, you have 6 months to sue.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-co-contract",
@@ -6130,7 +6150,9 @@
    "LimitUnit": "Years",
    "CountsFrom": "The day the contract was broken",
    "LawCited": "N.Y. CPLR 213",
-   "SourceURL": "https://www.nysenate.gov/legislation/laws/CVP/213"
+   "SourceURL": "https://www.nysenate.gov/legislation/laws/CVP/213",
+   "ExceptionsText": "Sales of goods and some other cases follow other sections.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-pa-contract",
@@ -6152,7 +6174,9 @@
    "LimitUnit": "Years",
    "CountsFrom": "The day the contract was broken",
    "LawCited": "Mich. Comp. Laws 600.5807",
-   "SourceURL": "https://www.legislature.mi.gov"
+   "SourceURL": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-5807",
+   "ExceptionsText": "Some kinds of contracts have their own limit.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-oh-records",
@@ -6294,7 +6318,8 @@
    "MoreTimeUnit": "Days",
    "MoreTimeWhen": "When a disability has to be shown",
    "LawCited": "42 CFR 435.912",
-   "SourceURL": "https://www.medicaid.gov"
+   "SourceURL": "https://www.law.cornell.edu/cfr/text/42/435.912",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-wic-answer",
@@ -6303,11 +6328,12 @@
    "PlaceKey": "country:US",
    "LimitNumber": 20,
    "LimitUnit": "Days",
-   "CountsFrom": "The day you asked in person",
+   "CountsFrom": "The day you visited the clinic to ask",
    "WhoseClock": "Them",
-   "ExceptionsText": "10 days for a pregnancy, a baby or a migrant farm worker.",
+   "ExceptionsText": "10 days for a pregnancy or a migrant farm worker about to move on. A state may add others.",
    "LawCited": "7 CFR 246.7",
-   "SourceURL": "https://www.fna.usda.gov/wic"
+   "SourceURL": "https://www.law.cornell.edu/cfr/text/7/246.7",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-fema-appeal",
@@ -6318,7 +6344,8 @@
    "LimitUnit": "Days",
    "CountsFrom": "The date on the letter",
    "WhoseClock": "You",
-   "SourceURL": "https://www.fema.gov/assistance/individual"
+   "SourceURL": "https://fema.gov/assistance/individual/after-applying/appeals",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-oh-ui-appeal",
@@ -6327,9 +6354,11 @@
    "PlaceKey": "state:US-OH",
    "LimitNumber": 21,
    "LimitUnit": "Days",
-   "CountsFrom": "The date on the notice",
+   "CountsFrom": "The day the notice was sent to you",
    "WhoseClock": "You",
-   "SourceURL": "https://unemployment.ohio.gov"
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-4141.281",
+   "LawCited": "Ohio Rev. Code 4141.281",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-hipaa",
@@ -6344,7 +6373,9 @@
    "MoreTimeNumber": 30,
    "MoreTimeUnit": "Days",
    "MoreTimeWhen": "If they write to say why",
-   "SourceURL": "https://www.hhs.gov/hipaa/for-individuals/index.html"
+   "SourceURL": "https://www.law.cornell.edu/cfr/text/45/164.524",
+   "LawCited": "45 CFR 164.524",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-hospital-aid",
@@ -6356,8 +6387,10 @@
    "CountsFrom": "The date on the first bill after you left",
    "WhoseClock": "You",
    "RightID": "e5-r-hospital",
-   "LawCited": "26 CFR 1.501(r)-6",
-   "SourceURL": "https://www.irs.gov"
+   "LawCited": "26 CFR 1.501(r)-1",
+   "SourceURL": "https://www.law.cornell.edu/cfr/text/26/1.501(r)-1",
+   "ExceptionsText": "In some cases the hospital must give you longer.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-cooling",
@@ -6369,8 +6402,9 @@
    "CountsFrom": "The day you signed",
    "WhoseClock": "You",
    "RightID": "e5-r-cooling",
-   "ExceptionsText": "Until midnight. Saturday counts, Sunday and federal holidays do not. Small sales, and sales by phone or online, are not covered.",
-   "SourceURL": "https://consumer.ftc.gov/articles/buyers-remorse-ftcs-cooling-rule-may-help"
+   "ExceptionsText": "Until midnight. Saturday counts, Sunday and federal holidays do not. Sales under $25 at home, and sales made only by phone, mail or online, are not covered.",
+   "SourceURL": "https://consumer.ftc.gov/articles/buyers-remorse-ftcs-cooling-rule-may-help",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-collector",
@@ -6382,7 +6416,10 @@
    "CountsFrom": "The day you get their notice",
    "WhoseClock": "You",
    "RightID": "e5-r-collector",
-   "SourceURL": "https://www.consumerfinance.gov"
+   "SourceURL": "https://www.law.cornell.edu/uscode/text/15/1692g",
+   "LawCited": "15 U.S.C. 1692g",
+   "ExceptionsText": "Do it in writing. Then they must stop collecting until they send proof.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-credit-fix",
@@ -6397,7 +6434,9 @@
    "MoreTimeNumber": 15,
    "MoreTimeUnit": "Days",
    "MoreTimeWhen": "If you send more papers partway through",
-   "SourceURL": "https://www.consumerfinance.gov"
+   "SourceURL": "https://www.consumerfinance.gov/ask-cfpb/how-long-does-it-take-to-repair-an-error-on-a-credit-report-en-1339/",
+   "ExceptionsText": "45 days if you dispute after getting your free yearly report.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-ferpa",
@@ -6409,8 +6448,10 @@
    "CountsFrom": "The day the school gets your request",
    "WhoseClock": "Them",
    "RightID": "e5-r-school-records",
-   "ExceptionsText": "Many states are faster. Look at the school rules for yours.",
-   "SourceURL": "https://studentprivacy.ed.gov"
+   "ExceptionsText": "45 days is the most. Your state or district may set a shorter time.",
+   "SourceURL": "https://www.law.cornell.edu/cfr/text/34/99.10",
+   "LawCited": "34 CFR 99.10",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-nlrb",
@@ -6422,7 +6463,9 @@
    "CountsFrom": "The day it happened",
    "WhoseClock": "You",
    "RightID": "e5-r-organize",
-   "SourceURL": "https://www.nlrb.gov"
+   "SourceURL": "https://www.law.cornell.edu/uscode/text/29/160",
+   "LawCited": "29 U.S.C. 160(b)",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-osha-inspect",
@@ -6434,7 +6477,9 @@
    "CountsFrom": "The day of the danger or injury",
    "WhoseClock": "You",
    "RightID": "e5-r-unsafe",
-   "SourceURL": "https://www.osha.gov/workers"
+   "SourceURL": "https://www.osha.gov/workers/file-complaint",
+   "ExceptionsText": "Ask as soon as you can. OSHA can't cite an employer for something more than 6 months old.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-hud",
@@ -6447,7 +6492,9 @@
    "WhoseClock": "You",
    "RightID": "e5-r-housing-fair",
    "GovernmentServiceID": "e4-svc-hud",
-   "SourceURL": "https://www.hud.gov/fairhousing"
+   "SourceURL": "https://www.law.cornell.edu/uscode/text/42/3610",
+   "LawCited": "42 U.S.C. 3610",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-co-data",
@@ -6463,7 +6510,8 @@
    "MoreTimeUnit": "Days",
    "MoreTimeWhen": "If they tell you why",
    "LawCited": "Colorado Privacy Act",
-   "SourceURL": "https://coag.gov/resources/colorado-privacy-act/"
+   "SourceURL": "https://coag.gov/resources/colorado-privacy-act/",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-lim-oh-provisional",
@@ -8367,14 +8415,15 @@
    "Name": "See your medical records",
    "Topic": "Health care",
    "PlaceKey": "country:US",
-   "Summary": "You can get a copy of your own records.",
-   "SourceURL": "https://www.hhs.gov",
+   "Summary": "You can get a copy of your own records, with a few exceptions.",
+   "SourceURL": "https://www.law.cornell.edu/cfr/text/45/164.524",
    "Situation": "Medical records",
-   "DeadlineText": "Usually within 30 days of asking",
+   "DeadlineText": "Within 30 days of asking, or 60 if they write to say why",
    "DoText": "Ask the records office in writing, or use the patient portal.\nSay which dates and whether you want paper or a file.\nNote the day you asked.",
    "SayText": "I would like a copy of my own records, sent to me as a file.",
    "AskForText": "The records, and the reason in writing if any part is held back.",
-   "AvoidText": "Do not pay a large search fee without asking what it is for. Only a fair copy cost is allowed."
+   "AvoidText": "Do not pay a fee for finding the records. Only copying, supplies, postage and a summary you agreed to can be charged.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-speech",
@@ -9222,7 +9271,7 @@
    "CaseProgram": "WIC",
    "AnswerDays": 20,
    "FastAnswerDays": 10,
-   "FastAnswerWho": "Someone pregnant, or a baby.",
+   "FastAnswerWho": "Someone pregnant, or a migrant farm worker about to move on. A state may add others.",
    "AgeUnder": 5,
    "UpToPovertyPercent": 185,
    "CountsSavings": false
@@ -15505,7 +15554,8 @@
    "RightID": "e5-r-flight",
    "DisruptionType": "Damaged bag",
    "RemedyType": "Bag expenses",
-   "ExceptText": "The airline must fix it or pay for it. Show it at the airport desk before you leave."
+   "ExceptText": "The airline must fix it or pay for it, up to $4,700 a person. File a claim as soon as you can. Damage from before the trip or from poor packing is not covered.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-prt-access",

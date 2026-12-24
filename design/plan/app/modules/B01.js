@@ -4,6 +4,7 @@ import { letterFor } from '../core/letters.js';
 import { costKeys, costLines } from '../core/money.js';
 import { placeName } from '../core/places.js';
 import { checked, homeState, sources } from './career.js';
+import { asPages } from './paper.js';
 
 // ---------- small helpers, also used by Learning (B02) and Knowledge (B03)
 export const usd = (n, cents = false) => (n < 0 ? '-' : '') + `$${Math.abs(Number(n) || 0).toLocaleString('en-US', cents ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 })}`;
@@ -177,14 +178,25 @@ const yearOf = (store, edu, today) => store.where('SchoolYears', { PersonEducati
 const contactName = (store, c) => (c?.PersonID ? store.title('People', store.get('People', c.PersonID)) : c?.NameText || c?.RoleName || '');
 const phoneOf = (store, id) => store.where('PersonPhones', { PersonID: id }).sort(by((p) => (p.IsPrimary ? 0 : 1)))[0]?.Phone ?? null;
 
-export default {
+/** "First Wednesday of the month, out at 1:30 PM" or "Every Wednesday, out at 2:00": is this that day? null when the words don't say. */
+const shortOn = (text, day) => {
+  const m = /\b(first|second|third|fourth|last|every|each)?\s*(sunday|monday|tuesday|wednesday|thursday|friday|saturday)s?\b/i.exec(text ?? ''); if (!m) return null; if (dayName(day).slice(0, 3).toLowerCase() !== m[2].slice(0, 3).toLowerCase()) return false;
+  const n = Math.ceil(Number(day.slice(8, 10)) / 7); const w = (m[1] ?? 'every').toLowerCase(); return w === 'every' || w === 'each' || (w === 'last' ? addTo(day, 7, 'days').slice(0, 7) !== day.slice(0, 7) : ['first', 'second', 'third', 'fourth'].indexOf(w) + 1 === n);
+};
+const nextShort = (text, day) => { for (let i = 1; i < 45; i++) { const d = addTo(day, i, 'days'); if (shortOn(text, d)) return d; } return null; };
+const GRADES = ['Preschool', 'Pre-K', 'Kindergarten', '1st grade', '2nd grade', '3rd grade', '4th grade', '5th grade', '6th grade', '7th grade', '8th grade', '9th grade', '10th grade', '11th grade', '12th grade'];
+const KIDS = [['EducationStatus', 'is', 'Attending'], ['SchoolType', 'in', ['Preschool', 'Elementary school', 'Middle school', 'High school', 'K-12 school']]];
+const childPick = (label = 'Child') => ({ key: 'child', label, type: 'select', buttons: true, options: ({ store }) => store.all('PersonEducation').filter((e) => e.EducationStatus === 'Attending' && KIDS[1][2].includes(e.SchoolType)).map((e) => ({ value: e.ID, label: first(store, e.PersonID) })), default: ({ store }) => idOf(store, 'PersonEducation', 'b-ed-newt') ?? store.all('PersonEducation').find((e) => e.EducationStatus === 'Attending' && KIDS[1][2].includes(e.SchoolType))?.ID ?? null });
+const newest = (store, e) => store.where('SchoolYears', { PersonEducationID: e?.ID ?? -1 }).sort(by((y) => y.StartDate ?? '', -1))[0] ?? null;
+
+const mod = {
   code: 'B01', icon: 'school',
   blurb: 'School days, forms, applications, degree progress and what college really costs, for you and your children.',
   glance: [
     { label: 'Next paper due', kind: 'next', table: 'SchoolForms', field: 'DueDate', where: [['Status', 'in', OPEN_FORM]] },
     { label: 'Next day off or short day', kind: 'next', table: 'CalendarEvents', field: 'StartAt', where: [['SchoolDayKind', 'in', OFF]] },
     { label: 'Next application deadline', kind: 'next', table: 'ApplicationRequirements', field: 'DueDate', where: [['Status', 'in', ['Not started', 'Working on it', 'Ready']]] },
-    { label: 'School fees still to pay', kind: 'sum', table: 'SchoolFees', field: 'Amount', where: [['Status', 'is', 'Due']] },
+    { label: 'School bills to pay', kind: 'tool', tool: 'school-bills', note: 'what is left, after anything paid so far' },
   ],
   tabs: [
     { id: 'kids', name: 'Children', blocks: [
@@ -193,7 +205,8 @@ export default {
       { name: 'Days missed', table: 'Attendance', view: 'timeline', date: 'SessionDate', where: [['Status', 'isnt', 'Present']], show: ['Status', 'Reason', 'ExcusedAs', 'WorkToMakeUp'], note: 'Late days, half days and why.' },
       { tool: 'absences' },
       { name: 'Meetings and what was agreed', table: 'SchoolMeetings', view: 'list', group: 'Status', sort: 'MeetingAt down', show: ['PersonEducationID', 'MeetingAt', 'OfficeContactID', 'AgreedText', 'FollowUpDate'], add: { Status: 'Planned', MeetingKind: 'Parent conference' } },
-      { name: 'This year and last', table: 'SchoolYears', view: 'cards', sort: 'YearLabel down', show: ['HomeroomTeacherPersonID', 'GettingHome', 'BusNumber', 'LunchBalance', 'EndDate'] },
+      { name: 'This year and last', table: 'SchoolYears', view: 'cards', sort: 'YearLabel down', show: ['HomeroomTeacherPersonID', 'GettingHome', 'BusNumber', 'LunchBalance', 'EndDate'], add: false },
+      { tool: 'new-year' },
       { name: 'Written down when it happened', table: 'IncidentReports', view: 'timeline', date: 'HappenedAt', where: [['PersonEducationID', 'filled']], show: ['LocationText', 'ReportedToText', 'ResponseText'], add: { IncidentType: 'School' } },
     ] },
     { id: 'calendar', name: 'School calendar', blocks: [
@@ -293,8 +306,8 @@ export default {
     ],
   },
   tools: [
-    { key: 'school-day', name: 'One child, one page', icon: 'backpack', about: 'Teacher, classes, bus, lunch money, papers, homework and missed days for one child.', features: ['B01-17', 'B01-05'],
-      fields: [{ key: 'child', label: 'Child', type: 'row', table: 'PersonEducation', where: [['EducationStatus', 'is', 'Attending'], ['SchoolType', 'in', ['Preschool', 'Elementary school', 'Middle school', 'High school', 'K-12 school']]], default: ({ store }) => idOf(store, 'PersonEducation', 'b-ed-newt') }, { key: 'day', label: 'Day', type: 'date', default: ({ today }) => today }],
+    { key: 'school-day', name: 'One child, one page', resultFirst: true, icon: 'backpack', about: 'Teacher, classes, bus, lunch money, papers, homework and missed days for one child.', features: ['B01-17', 'B01-05'],
+      fields: [childPick(), { key: 'day', label: 'Day', type: 'date', default: ({ today }) => today }],
       run(v, { store, today }) {
         const e = store.get('PersonEducation', v.child); if (!e) return { headline: 'Pick a child to see the school day.' };
         const day = v.day ?? today; const y = yearOf(store, e, day); const d = store.one('SchoolDetails', { OrganizationID: e.OrganizationID }); const who = first(store, e.PersonID); const person = (id) => store.title('People', store.get('People', id));
@@ -309,7 +322,8 @@ export default {
         return { headline: off ? `No school for ${who} ${day === today ? 'today' : 'that day'}` : `${who} has school ${day === today ? 'today' : 'that day'}`,
           warn: low ? `Lunch money is under ${usd(y.LunchLowAmount)}.` : y?.AbsencesAllowed && full.length >= y.AbsencesAllowed - 2 ? `${who} is close to the school's limit on missed days.` : undefined,
           lines: list(
-            { label: nice(day, { short: true, weekday: true }), value: on ? store.title('CalendarEvents', on) : weekend(day) ? 'Weekend' : d?.DayStartsAt ? `${clock12(d.DayStartsAt)}${d.DayEndsAt ? ` to ${clock12(d.DayEndsAt)}` : ''}` : 'School day', note: !off ? d?.ShortDaysText ?? undefined : undefined },
+            { label: nice(day, { short: true, weekday: true }), value: on ? store.title('CalendarEvents', on) : weekend(day) ? 'Weekend' : d?.DayStartsAt ? `${clock12(d.DayStartsAt)}${d.DayEndsAt ? ` to ${clock12(d.DayEndsAt)}` : ''}` : 'School day', note: !off && !on && shortOn(d?.ShortDaysText, day) ? `Short day. ${d.ShortDaysText}` : undefined },
+            !(!off && shortOn(d?.ShortDaysText, day)) && nextShort(d?.ShortDaysText, day) && { label: 'Next short day', value: nice(nextShort(d.ShortDaysText, day), { short: true, weekday: true }), note: `${d.ShortDaysText}. Check the school calendar: a break moves it.` },
             turn && !off && { label: 'Rotating day', value: turn }, y?.HomeroomTeacherPersonID && { label: 'Teacher', value: person(y.HomeroomTeacherPersonID), note: [y.GradeLevel, y.HomeroomText].filter(Boolean).join(', ') || undefined }, y?.CounselorPersonID && { label: 'Counselor', value: person(y.CounselorPersonID) },
             y?.GettingHome && { label: 'Getting home', value: `${y.GettingHome}${bus && y.BusNumber ? ` ${y.BusNumber}` : ''}`, note: [bus && y.BusStopText, bus && y.BusDropoffTime && `about ${clock12(y.BusDropoffTime)}`, y.AfterSchoolText].filter(Boolean).join('. ') || undefined },
             y && isNum(y.LunchBalance) && { label: 'Lunch money', value: usd(y.LunchBalance, true), note: list(y.LunchBalanceDate && `Seen ${nice(y.LunchBalanceDate, { short: true })}`, y.LunchPrice > 0 && (y.LunchBalance >= y.LunchPrice ? `Enough for ${many(Math.floor(y.LunchBalance / y.LunchPrice), 'more lunch', 'more lunches')} at ${usd(y.LunchPrice, true)}` : 'Not enough for one lunch')).join('. ') || undefined },
@@ -331,6 +345,28 @@ export default {
           table: rows.length ? { cols: ['When', 'What', 'Kind', 'Who works'], rows: rows.map(({ x, days, hits }) => [`${nice(x.from, { short: true })}${x.until && x.until !== x.from ? ` to ${nice(x.until, { short: true })}` : ''}`, x.title, `${x.kind}, ${many(days.length, 'weekday')}`, hits.length ? [...new Set(hits.map((h) => `${h.who}, ${h.night ? 'night shift' : `from ${h.at}`}, ${nice(h.day, { short: true })}`))].join('; ') : 'No shift on the calendar']) } : undefined,
           steps: bad.map((r) => `Plan care for ${r.x.title}, ${nice(r.x.from, { short: true, weekday: true })}`), links: d.ClosingsURL ? [{ label: 'School closings page', url: d.ClosingsURL }] : undefined,
           save: fresh.length ? { label: `Add ${many(fresh.length, 'day')} to the school calendar`, rows: fresh.map((p) => ({ table: 'CalendarEvents', set: { CalendarID: d.CalendarID, Title: p.title, StartAt: fromDay(p.from, 0), ...(p.until ? { EndAt: fromDay(p.until, 0) } : {}), IsAllDay: 1, SchoolDayKind: p.kind, OrganizationID: d.OrganizationID } })) } : undefined };
+      } },
+    { key: 'school-bills', name: 'School bills to pay', icon: 'wallet', about: 'Every fee still open, soonest first, with what is left and which ones to ask about.', features: ['B01-09'], fields: [],
+      run(v, { store, today }) {
+        const l = store.where('SchoolFees', (f) => ['Due', 'Partly paid'].includes(f.Status) && left0(f) > 0).sort(by((f) => f.DueDate ?? '9')); const fight = store.where('SchoolFees', (f) => f.Status === 'Disputed'); const whose = (f) => first(store, store.get('PersonEducation', f.PersonEducationID)?.PersonID);
+        if (!l.length) return { headline: '$0', lines: list({ label: 'School bills', value: 'Nothing to pay' }) };
+        const late = l.filter((f) => f.DueDate && f.DueDate < today);
+        return { headline: usd(sum(l, left0)), warn: late.length ? `${late.map((f) => f.Name).join(' and ')} ${late.length > 1 ? 'are' : 'is'} past the date.` : undefined, table: { cols: ['Bill', 'For', 'Left', 'Due', 'So far'], rows: l.map((f) => [f.Name, whose(f), usd(left0(f), true), f.DueDate ? nice(f.DueDate, { short: true }) : 'No date', f.AmountPaid ? `${usd(f.AmountPaid, true)} paid` : f.IsWaiverAsked ? 'Waiver asked' : 'Nothing yet']) }, lines: fight.map((f) => ({ label: `Not counted: ${f.Name}`, value: usd(f.Amount, true), note: 'You are disputing this one.' })), steps: ['Money tight? Ask the school office about a waiver or a payment plan before the date, not after.'], links: l.filter((f) => f.PayURL).map((f) => ({ label: `Pay: ${f.Name}`, url: f.PayURL })),
+          save: { label: `Paid: ${l[0].Name}`, rows: [{ table: 'SchoolFees', id: l[0].ID, set: { Status: 'Paid', AmountPaid: Number(l[0].Amount), PaidDate: today } }] } };
+      } },
+    { key: 'new-year', name: 'Start a school year', icon: 'school', about: 'One form for a new grade or a new school. It carries over the bus, lunch and contacts that stay the same.', features: ['B01-01', 'B01-17'],
+      fields: [childPick(), { key: 'school', label: 'New school, if it changes', type: 'text', optional: true }, { key: 'start', label: 'First day', type: 'date', optional: true, help: 'Blank: guessed from last year.' }, { key: 'teacher', label: 'Teacher', type: 'text', optional: true }, { key: 'reach', label: 'Teacher\'s email or phone', type: 'text', optional: true }, { key: 'room', label: 'Room', type: 'text', optional: true }, { key: 'home', label: 'Getting home', type: 'select', options: ['Same as before', 'Bus', 'Walk', 'Car line', 'Stays after school'], default: 'Same as before', buttons: true }, { key: 'bus', label: 'Bus number', type: 'text', optional: true }],
+      run(v, { store, today }) {
+        const e = store.get('PersonEducation', v.child); if (!e) return { headline: 'Pick a child to set up the year.' }; const old = newest(store, e); const who = first(store, e.PersonID); const i = GRADES.indexOf(old?.GradeLevel); const grade = GRADES[i + 1] ?? null; if (old && i === GRADES.length - 1) return { headline: `${who} finishes school this year`, steps: ['Open Applying for what comes next.'] };
+        const start = v.start ?? (old?.StartDate ? addTo(old.StartDate, 1, 'years') : today); const y = Number(start.slice(0, 4)) - (start.slice(5, 7) < '06' ? 1 : 0); const label = `${y}-${String(y + 1).slice(2)}`; const moved = String(v.school ?? '').trim(); const known = moved && store.where('Organizations', (o) => o.Name?.toLowerCase() === moved.toLowerCase())[0]; const n = moved ? (known ? 1 : 2) : 0; const edu = moved ? `@${n - 1}` : e.ID; const same = v.home === 'Same as before' || !v.home; const home = same ? old?.GettingHome : v.home; const level = /middle|junior/i.test(moved) ? 'Middle school' : /high/i.test(moved) ? 'High school' : i + 1 <= 2 ? 'Preschool' : i + 1 <= 7 ? 'Elementary school' : i + 1 <= 10 ? 'Middle school' : 'High school';
+        if (store.where('SchoolYears', (x) => x.PersonEducationID === e.ID && x.YearLabel === label).length) return { headline: `${label} is set up for ${who}`, steps: ['Use Fill in a school form for the first week\'s papers.', 'Add the bus time and bell times when the school sends them. Open the year under Children to change it.', 'Setting up a later year? Pick a later first day.'] };
+        const bus = /bus/i.test(home ?? '') ? v.bus || (moved ? null : old?.BusNumber) : null; const mail = /@/.test(v.reach ?? '');
+        const rows = [...(moved && !known ? [{ table: 'Organizations', set: { Name: moved, OrganizationType: 'School' } }] : []), ...(moved ? [{ table: 'PersonEducation', set: { PersonID: e.PersonID, OrganizationID: known ? known.ID : '@0', SchoolType: level, EducationStatus: start > today ? 'Admitted' : 'Attending', StartDate: start } }] : []), { table: 'SchoolYears', set: { PersonEducationID: edu, YearLabel: label, GradeLevel: grade, StartDate: start, HomeroomText: v.room || null, GettingThere: old?.GettingThere ?? null, GettingHome: home ?? null, BusNumber: bus, BusStopText: moved || !bus ? null : old?.BusStopText ?? null, LunchPlan: old?.LunchPlan ?? null, LunchLowAmount: old?.LunchLowAmount ?? null, LunchPayURL: moved ? null : old?.LunchPayURL ?? null, AbsencesAllowed: moved ? null : old?.AbsencesAllowed ?? null } }]; const at = rows.length - 1;
+        if (v.teacher) rows.push({ table: 'OfficeContacts', set: { OrganizationID: moved ? (known ? known.ID : '@0') : e.OrganizationID, RoleName: 'Teacher', NameText: v.teacher, SchoolYearID: `@${at}`, ...(v.reach ? { [mail ? 'Email' : 'Phone']: v.reach } : {}) } });
+        if (moved && start <= today) rows.push({ table: 'PersonEducation', id: e.ID, set: { EducationStatus: 'Attended', EndDate: old?.EndDate ?? addTo(start, -1, 'days') } });
+        rows.push({ table: 'Tasks', set: { Name: `New school papers for ${who}: emergency card, shots, pickup list`, DueDate: fromDay(addTo(start, -14, 'days') > today ? addTo(start, -14, 'days') : addTo(today, 7, 'days'), 17), ModuleCode: 'B01', RelatedPersonID: e.PersonID } });
+        const keep = [home && `${home}${bus ? ` ${bus}` : ''}`, old?.LunchPlan].filter(Boolean).join(', ');
+        return { headline: `${who}, ${grade ?? 'new year'}, ${label}`, lines: list({ label: 'School', value: moved || org(store, e.OrganizationID), note: moved ? (known ? 'Already in your places' : 'Added as a new school') : 'Same school' }, { label: 'First day', value: nice(start), note: v.start ? undefined : 'Guessed from last year. Change it when the school says.' }, keep && { label: 'Carried over', value: keep }, v.teacher && { label: 'Teacher', value: v.teacher, note: v.reach || undefined }), steps: ['Save, then use Fill in a school form for the first week\'s papers.', 'Add the bus time and the bell times when the school sends them.', 'A plan or services at school? Send this year\'s copy to the new teacher in the first week.'], save: { label: `Start ${label}`, rows } };
       } },
     { key: 'school-cost', name: 'What school costs in a year', icon: 'receipt', about: 'Fees, books, supplies and refunds for each person, counted once.', features: ['B01-09'],
       fields: [{ key: 'from', label: 'Since', type: 'date', default: ({ today }) => `${Number(today.slice(0, 4)) - (today.slice(5) >= '08-01' ? 0 : 1)}-08-01`, help: 'Starts with this school year.' }, { key: 'who', label: 'One school only', type: 'row', table: 'PersonEducation', where: [['EducationStatus', 'in', ['Attending', 'On leave']]], optional: true }],
@@ -564,7 +600,7 @@ export default {
           save: owed ? { label: 'Keep this letter with the plan', rows: [{ table: 'SentDocuments', set: { Name: `Make-up minutes for ${who}`, EntityType: 'SupportPlans', EntityKey: plan.Key, ...(plan.CaseManagerPersonID ? { RecipientPersonID: plan.CaseManagerPersonID } : {}), FinalText: text, Status: 'Ready' } }] } : undefined };
       } },
     { key: 'absences', name: 'Missed days and the state limit', icon: 'calendar-x', about: 'Adds up the hours missed, sets them against your state\'s limits and writes the note for one day.', features: ['B01-17'],
-      fields: [{ key: 'child', label: 'Child', type: 'row', table: 'PersonEducation', where: [['EducationStatus', 'is', 'Attending'], ['SchoolType', 'in', ['Preschool', 'Elementary school', 'Middle school', 'High school', 'K-12 school']]], default: ({ store }) => idOf(store, 'PersonEducation', 'b-ed-newt') }, { key: 'day', label: 'Write the note for', type: 'row', table: 'Attendance', where: [['Status', 'in', ['Absent', 'Late', 'Left early', 'Missed part of the day']]], default: ({ store }) => idOf(store, 'Attendance', 'b-at-2') }, { key: 'note', label: 'Paper that goes with it', type: 'text', placeholder: 'Doctor\'s note' }],
+      fields: [childPick(), { key: 'day', label: 'Write the note for', type: 'row', table: 'Attendance', where: [['Status', 'in', ['Absent', 'Late', 'Left early', 'Missed part of the day']]], default: ({ store }) => idOf(store, 'Attendance', 'b-at-2') }, { key: 'note', label: 'Paper that goes with it', type: 'text', placeholder: 'Doctor\'s note' }],
       run(v, { store, today }) {
         const e = store.get('PersonEducation', v.child); if (!e) return { headline: 'Pick a child to add up missed days.' }; const y = yearOf(store, e, today); const d = store.one('SchoolDetails', { OrganizationID: e.OrganizationID }); const who = first(store, e.PersonID); const start = minutes(d?.DayStartsAt); const end = minutes(d?.DayEndsAt); const full = start !== null && end !== null && end > start ? (end - start) / 60 : null;
         const out = store.where('Attendance', (a) => a.PersonEducationID === e.ID && !['Present', 'School activity'].includes(a.Status) && a.SessionDate <= today && (!y?.StartDate || a.SessionDate >= y.StartDate)).sort(by((a) => a.SessionDate));
@@ -599,7 +635,7 @@ lines: l.map((x) => ({ label: x.what, value: x.due ? nice(x.due) : 'Not known ye
           save: fresh ? { label: 'Save these dates on the plan', rows: [{ table: 'SupportPlans', id: p.ID, set: { ...(v.asked ? { RequestedDate: v.asked, AnswerDueDate: l.find((x) => x.what === 'Answer your request')?.due ?? null, AnsweredDate: null } : {}), ...(v.signed ? { ConsentDate: v.signed, EvaluationDueDate: l.find((x) => x.what === 'Finish the testing')?.due ?? null, EvaluationDoneDate: null } : {}) } }] } : next && !store.where('Tasks', (t) => t.EntityType === 'SupportPlans' && t.EntityKey === p.Key && t.DueDate === next.due).length ? { label: 'Remind me on that day', rows: [{ table: 'Tasks', set: { Name: `${next.what} for ${who}: check that the school did it`, DueDate: next.due, EntityType: 'SupportPlans', EntityKey: p.Key, ModuleCode: 'B01' } }] } : undefined };
       } },
     { key: 'ask-meeting', name: 'Ask for a meeting at school', icon: 'calendar-plus', about: 'Writes the note to a teacher or counselor and keeps what you want to say in one place.', features: ['B01-24'],
-      fields: [{ key: 'child', label: 'Child', type: 'row', table: 'PersonEducation', where: [['EducationStatus', 'is', 'Attending'], ['SchoolType', 'in', ['Preschool', 'Elementary school', 'Middle school', 'High school', 'K-12 school']]], default: ({ store }) => idOf(store, 'PersonEducation', 'b-ed-newt') }, { key: 'who', label: 'Send it to', type: 'row', table: 'OfficeContacts', where: [['OrganizationID', 'filled'], ['IsOutOfDate', 'is', 0]], default: ({ store }) => idOf(store, 'OfficeContacts', 'b-oc-5') }, { key: 'kind', label: 'What kind', type: 'select', options: ({ store }) => store.t('SchoolMeetings').byName.get('MeetingKind').options, default: 'Parent conference' }, { key: 'want', label: 'What you want to talk about', type: 'textarea', placeholder: 'Make up the missed reading minutes' }, { key: 'see', label: 'What you see at home', type: 'textarea' }, { key: 'times', label: 'Times that work for you', type: 'text', placeholder: 'Tuesdays after 3, any morning before 9' }],
+      fields: [childPick(), { key: 'who', label: 'Send it to', type: 'row', table: 'OfficeContacts', where: [['OrganizationID', 'filled'], ['IsOutOfDate', 'is', 0]], default: ({ store }) => idOf(store, 'OfficeContacts', 'b-oc-5') }, { key: 'kind', label: 'What kind', type: 'select', options: ({ store }) => store.t('SchoolMeetings').byName.get('MeetingKind').options, default: 'Parent conference' }, { key: 'want', label: 'What you want to talk about', type: 'textarea', placeholder: 'Make up the missed reading minutes' }, { key: 'see', label: 'What you see at home', type: 'textarea' }, { key: 'times', label: 'Times that work for you', type: 'text', placeholder: 'Tuesdays after 3, any morning before 9' }],
       run(v, { store, today }) {
         const e = store.get('PersonEducation', v.child); if (!e) return { headline: 'Pick a child first.' }; const c = store.get('OfficeContacts', v.who); const who = first(store, e.PersonID); const plan = store.where('SupportPlans', { PersonEducationID: e.ID }).find((p) => p.Status === 'Active') ?? null; const wrong = c && c.OrganizationID !== e.OrganizationID;
         const old = store.where('SchoolMeetings', { PersonEducationID: e.ID }); const coming = old.filter((m) => m.Status === 'Planned' && m.MeetingAt && asDay(m.MeetingAt) >= today).sort(by((m) => m.MeetingAt))[0]; const owed = old.filter((m) => m.Status === 'Held' && m.AgreedText && m.FollowUpDate && !m.FollowedUpDate).sort(by((m) => m.FollowUpDate));
@@ -633,7 +669,7 @@ lines: l.map((x) => ({ label: x.what, value: x.due ? nice(x.due) : 'Not known ye
     'B01-06': { s: 'net', go: 'tool:accredited', try: 'Type Solarus Technical Institute. It warns that the name is easy to confuse with Solaris Institute of Technology.', gap: 'Checks a small sample copy. The federal database loads in the real app and is linked here.' },
     'B01-07': { s: 'works', go: 'tool:transcript-request', try: 'Santa Mira High School is picked. It says the school closed, who has the records now, and writes the letter to them.' },
     'B01-08': { s: 'works', go: 'tool:alumni', try: 'Pick Miskatonic University and press Add them to check. The new rows show under Schools, What graduates still get.' },
-    'B01-09': { s: 'works', go: 'tool:school-cost', try: 'See this school year\'s total by person and by kind, with refunds taken off. The supply list is under Forms and fees.' },
+    'B01-09': { s: 'works', go: 'tool:school-cost', try: 'See this school year\'s total by person and by kind, with refunds taken off. School bills to pay lists what is still open, soonest first, and matches the number at the top of Schools.' },
     'B01-10': { s: 'works', go: 'record:CampusVisits:b-cv-1', try: 'Open Elliott\'s campus visit: the class he sat in, what he liked, his worry and the ratings. It also shows as a row in Compare colleges.' },
     'B01-11': { s: 'net', go: 'tool:compare-colleges', try: 'Change the family income to $48K to $75K and watch the yearly prices change. Then set the visit to Not at all and see the scores move.', gap: 'Uses a sample copy for made-up colleges. The real College Scorecard numbers load in the real app.' },
     'B01-12': { s: 'works', go: 'tool:aid-letter', try: 'Solaris Institute of Technology is picked. Grants count as free money, the loan does not, and you see what is left to pay.' },
@@ -652,3 +688,5 @@ lines: l.map((x) => ({ label: x.what, value: x.due ? nice(x.due) : 'Not known ye
     'B01-26': { s: 'works', go: 'tool:ask-recommendation', try: 'Pick Seth Brundle and The fact sheet. Elliott\'s activities and honors are already on it. Then switch to A thank-you.' },
   },
 };
+
+export default asPages(mod, { 'contact-sheet': 'School contacts', 'form-packet': 'School form answers', 'ask-recommendation': 'Recommendation', 'meeting-notes': 'Meeting notes', 'ask-meeting': 'Meeting request', 'aid-letter': 'Financial aid letter', 'transcript-request': 'Transcript request', 'school-clock': 'Letter to the school' });

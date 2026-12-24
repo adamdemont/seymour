@@ -1208,7 +1208,7 @@ RadioStationID -> RadioStations
 PlaylistID -> Playlists | Or a playlist.
 WorkID -> Works
 WakeTime TEXT | Local time, HH:MM.
-RepeatDays TEXT | Which days, by the two letters calendars use. Empty = once.
+RepeatDays TEXT | Which days. Empty = once.
 AfterMinutes INTEGER | For fade out: minutes from when you start it.
 FadeMinutes INTEGER! =5 | How slowly the sound rises or falls.
 VolumePercent INTEGER
@@ -1218,7 +1218,7 @@ IsOn BOOLEAN! =true
 LastRangAt DATETIME
 check AlarmKind <> 'Wake' OR WakeTime IS NOT NULL
 check AlarmKind <> 'Fade out' OR AfterMinutes IS NOT NULL
-@many RepeatDays | MO, TU, WE, TH, FR, SA, SU
+@many RepeatDays | Mon, Tue, Wed, Thu, Fri, Sat, Sun
 
 table RadioContacts | A radio hobbyist's log: who or what you heard, on which frequency and mode, with signal reports and confirmation cards.
 @home C07

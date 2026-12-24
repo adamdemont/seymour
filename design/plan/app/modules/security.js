@@ -251,11 +251,11 @@ export function aliases(v, { store: s }) {
 
 /* ---------- checkups, border, monthly, privacy ---------- */
 /** L04-01 */
-export function checkup(v, { store: s }) { const r = guideView(s, 'safety-checkup'); const w = r.w; delete r.w; return { ...r, headline: w.now ? `${w.done} of ${w.total} done. Next: ${low(w.now.t.StepText)}` : 'All ten are done. Come back in three months.' }; }
+export function checkup(v, { store: s }) { const r = guideView(s, 'safety-checkup'); const w = r.w; delete r.w; return { ...r, headline: !w ? 'The checkup guide is not in this library yet' : w.now ? `${w.done} of ${w.total} done. Next: ${low(w.now.t.StepText)}` : 'All ten are done. Come back in three months.' }; }
 /** L04-10 */
 export function privacy(v, { store: s }) {
   const h = s.get('HardwareItems', v.item); const key = { 'My phone': 'privacy-phone', 'My computer': 'privacy-computer' }[v.what] ?? 'privacy-accounts'; const acct = key === 'privacy-accounts'; const r = guideView(s, key, { about: key === 'privacy-computer' && h ? { table: 'HardwareItems', row: h } : null, item: acct ? null : h }); delete r.w; const kind = s.get('HardwareCategories', h?.HardwareCategoryID)?.KindGroup; const mism = !acct && h && kind !== (key === 'privacy-phone' ? 'Phone or tablet' : 'Computer'); const own = accounts(s).filter((a) => !a.OwnerPersonID && page(s, a, 'PrivacySettingsURL'));
-  return { ...(mism ? { headline: `${h.Name} is not a ${key === 'privacy-phone' ? 'phone or tablet' : 'computer'}. Pick another device` } : { ...r, lines: [...(acct ? own.map((a) => ({ label: a.Name, value: a.PrivacyCheckedDate ? `Checked ${sh(a.PrivacyCheckedDate)}` : 'Not looked at yet', note: 'Its own privacy page is below.' })) : []), ...r.lines], links: urls(acct ? own.map((a) => L(`${a.Name}: privacy page`, page(s, a, 'PrivacySettingsURL'))) : [], r.links ?? []) }) };
+  return { ...(mism ? { headline: `${h.Name} is not a ${key === 'privacy-phone' ? 'phone or tablet' : 'computer'}. Pick another device` } : { ...r, lines: [...(acct ? own.map((a) => ({ label: a.Name, value: a.PrivacyCheckedDate ? `Checked ${sh(a.PrivacyCheckedDate)}` : 'Not looked at yet', note: 'Its own privacy page is below.' })) : []), ...(r.lines ?? [])], links: urls(acct ? own.map((a) => L(`${a.Name}: privacy page`, page(s, a, 'PrivacySettingsURL'))) : [], r.links ?? []) }) };
 }
 /** L04-23 */
 export function border(v, { store: s }) {

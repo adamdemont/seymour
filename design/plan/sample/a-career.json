@@ -1064,7 +1064,7 @@
    "Key": "a2-job-arkham",
    "PersonID": "p-morgan",
    "OrganizationID": "a-org-arkham",
-   "JobTitle": "Registered nurse, night shift",
+   "JobTitle": "Registered nurse",
    "RoleKind": "Job",
    "EmploymentType": "Full-time",
    "PriorRoleID": "a2-job-aide",

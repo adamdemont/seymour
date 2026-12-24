@@ -596,9 +596,9 @@
     {"Key": "c2-slot-net", "RadioStationID": "c2-rs-rpt", "SlotKind": "Ham net", "ShowText": "Lake County check-in net", "DayOfWeek": "Wednesday", "WeekOfMonth": "Every week", "StartTime": "20:00", "EndTime": "20:30", "TimeZone": "America/New_York", "HostPersonID": "c2-p-elaine", "RemindMe": true, "MinutesBefore": 10, "CheckedDate": "today-8"}
   ],
   "RadioAlarms": [
-    {"Key": "c2-al-wake", "AlarmKind": "Wake", "RadioStationID": "c2-rs-pub", "WakeTime": "06:30", "RepeatDays": "MO, TU, WE, TH, FR", "VolumePercent": 45, "FadeMinutes": 3, "LastRangAt": "today-1 06:30"},
+    {"Key": "c2-al-wake", "AlarmKind": "Wake", "RadioStationID": "c2-rs-pub", "WakeTime": "06:30", "RepeatDays": "Mon, Tue, Wed, Thu, Fri", "VolumePercent": 45, "FadeMinutes": 3, "LastRangAt": "today-1 06:30"},
     {"Key": "c2-al-fade", "AlarmKind": "Fade out", "RadioStationID": "c2-rs-kab", "AfterMinutes": 40, "FadeMinutes": 10, "VolumePercent": 20},
-    {"Key": "c2-al-sat", "AlarmKind": "Wake", "RadioStationID": "c2-rs-kab", "WakeTime": "08:30", "RepeatDays": "SA", "FadeMinutes": 10, "VolumePercent": 30, "IsOn": false}
+    {"Key": "c2-al-sat", "AlarmKind": "Wake", "RadioStationID": "c2-rs-kab", "WakeTime": "08:30", "RepeatDays": "Sat", "FadeMinutes": 10, "VolumePercent": 30, "IsOn": false}
   ],
   "Belongings": [
     {"Key": "c2-b-ham", "Name": "Ham radio, 100-watt desktop", "Category": "Electronics", "HowIGotIt": "Inherited", "Status": "In use", "RoomID": "room-office", "Condition": "Good", "Story": "Dad's. His log stops mid-page.", "IsHeirloom": true},

@@ -1061,11 +1061,11 @@ table WorkFeedback | Something a manager, coworker or customer said about your w
 @home A01
 @blur Text MyResponse
 @also A02
-@title FeedbackType, Text
+@title Text
 @subtitle ReceivedDate
 @date ReceivedDate | Happened
 @basic PersonOrganizationID FeedbackType Text ReceivedDate FromPersonID FromText
-@list ReceivedDate FromPersonID Channel
+@list FeedbackType ReceivedDate FromPersonID Channel
 @label FromPersonID | From
 @label PersonOrganizationID | Job
 @label FeedbackType | Kind
@@ -1288,7 +1288,7 @@ use Achievements | Everything you did worth telling: a one-line win, an accompli
 @label MetricValue | Number
 @label MetricUnit | Counted in
 @label IsEstimate | An honest estimate
-@label Readiness | How finished it is
+@label Readiness | For a résumé
 @label ResumeWording | Résumé wording
 @label FromHobbyProject | From a hobby or personal project
 @label IsInPortfolio | Show in portfolio

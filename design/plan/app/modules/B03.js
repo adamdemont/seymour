@@ -1,5 +1,6 @@
 // Knowledge: look anything up, saved cards, questions, words, library cards, how-to pages, sources, claims, data and timelines.
 import { addTo, asDay, clock, daysBetween, nice, toDay } from '../core/dates.js';
+import { asPages } from './paper.js';
 import { html } from '../vendor/preact.js';
 import { siteLinks, siteList } from './B02.js';
 import { QuizPlayer } from './play.js';
@@ -393,7 +394,7 @@ const tools = [
 ];
 
 const QUESTION = ['NoteKind', 'is', 'Question']; const LEARNING_BENEFITS = ['Library card', 'School or alumni'];
-export default {
+const mod = {
   code: 'B03', icon: 'lightbulb', blurb: 'Look anything up, keep what is worth keeping, and always know where it came from.',
   glance: [
     { label: 'Saved cards', kind: 'count', table: 'KnowledgeCards', where: [['IsSaved', 'is', 1]] },
@@ -449,3 +450,5 @@ export default {
     'B03-23': { s: 'net', go: 'tool:source-check', try: 'Europa is marked as changed. Read what changed, then keep your copy or choose Take the new wording.', gap: 'The change is a sample. The real app compares saved cards with their pages a few at a time.' },
   },
 };
+
+export default asPages(mod, { 'works-cited': 'Works cited', timeline: 'Timeline', 'fact-check': 'Fact check' });

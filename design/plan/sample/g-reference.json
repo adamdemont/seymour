@@ -1336,11 +1336,12 @@
    "GuideKey": "fix-frozen-pipe",
    "MinutesNeeded": 60,
    "ToolsText": "Hair dryer, towels",
-   "StopIfText": "The pipe is split or leaking. Turn off the main water.",
+   "StopIfText": "The pipe is split or leaking: turn off the main water. Call too if you can't find, reach or thaw the frozen part.",
    "CallTrade": "Plumber",
    "Difficulty": "Easy",
    "IsBuiltIn": true,
-   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SourceName": "Frozen pipes, American Red Cross: all but the split pipe advice compared",
+   "SourceURL": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm/frozen-pipes.html",
    "SortOrder": 8
   },
   {
@@ -1744,25 +1745,25 @@
    "Key": "g1-art-fix-frozen-pipe-3",
    "ArticleID": "g1-art-fix-frozen-pipe",
    "SortOrder": 3,
-   "StepText": "Warm the pipe from the faucet end back, with a hair dryer or warm towels."
+   "StepText": "Warm the pipe with a hair dryer, a heating pad or towels soaked in hot water until the water runs full."
   },
   {
    "Key": "g1-art-fix-frozen-pipe-4",
    "ArticleID": "g1-art-fix-frozen-pipe",
    "SortOrder": 4,
-   "StepText": "Never use a torch or any flame."
+   "StepText": "Never use a torch or any open flame."
   },
   {
    "Key": "g1-art-fix-frozen-pipe-5",
    "ArticleID": "g1-art-fix-frozen-pipe",
    "SortOrder": 5,
-   "StepText": "Watch for leaks as it thaws."
+   "StepText": "Watch for leaks as it thaws, and check the other faucets. If one pipe froze, others may too."
   },
   {
    "Key": "g1-art-fix-chirping-alarm-1",
    "ArticleID": "g1-art-fix-chirping-alarm",
    "SortOrder": 1,
-   "StepText": "Read the made date on the back. Ten years or older: replace the whole alarm."
+   "StepText": "Read the made date on the back. Smoke alarm ten years or older: replace it. Some carbon monoxide alarms end at seven years and stop working."
   },
   {
    "Key": "g1-art-fix-chirping-alarm-2",

@@ -2,7 +2,7 @@
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, toDay } from '../core/dates.js';
 import { html } from '../vendor/preact.js';
 import { readIcs } from './events.js';
-import { pageButtons } from './paper.js';
+import { asPages } from './paper.js';
 import { CardPlayer, QuizPlayer } from './play.js';
 import { by, courseOrg, dayName, first, idOf, isNum, letterOf, many, num, org, readGrade, running, same, scaleOf, sum, usd, whose, wordCount } from './B01.js';
 
@@ -91,7 +91,7 @@ const priceOf = (c) => (c.IsFree && !c.Cost ? 'Free' : c.Cost ? `${usd(c.Cost)}$
 const wholePrice = (c) => (c.IsFree && !c.Cost ? 0 : EACH[c.CostPer] ? (c.CostPer === 'Hour' && c.DurationHours ? c.Cost * c.DurationHours : null) : Number(c.Cost ?? 0) + Number(c.CertificateCost ?? 0));
 const newestClass = (store) => mine(store, 'PersonCourses').filter((p) => p.Status === 'In progress').sort(by((p) => p.StartDate ?? '', -1)); const nowClass = (store) => newestClass(store).find((p) => p.PersonEducationID) ?? newestClass(store)[0] ?? null;
 
-export default {
+const mod = {
   code: 'B02', icon: 'book-open-check',
   blurb: 'Classes, grades, study cards, quizzes and plans, with a calm way back after a break.',
   glance: [
@@ -212,7 +212,7 @@ export default {
         const keep = Math.min(0.97, Math.max(0.7, Number(deck.RememberPercent ?? 90) / 100)); const later = (g) => { const r = schedule(c, g, today, keep); return deck.ReadyByDate && today < deck.ReadyByDate && r.due > deck.ReadyByDate ? { ...r, due: deck.ReadyByDate, days: daysBetween(today, deck.ReadyByDate) } : r; }; const isNew = c.State === 'New'; const home = store.get('FlashcardDecks', c.FlashcardDeckID);
         const open = { headline: hide(c.Front), lines: list({ label: 'Left today', value: `${p.queue.length} of ${p.queue.length + p.done}`, note: `${many(p.queue.filter((x) => x.State !== 'New').length, 'card')} to review, ${p.fresh.length} new${p.wait ? `. ${p.due.length} are due, so the rest wait for tomorrow` : ''}` }, home.ID !== deck.ID && { label: 'Deck', value: home.Name }, c.PartOfSpeech && { label: 'Kind of word', value: c.PartOfSpeech }, c.Hint && { label: 'Hint', value: c.Hint }) };
         const back = list({ label: 'Answer', value: answerOf(c) || shown(c.Front) }, answersOf(c).length > 1 && { label: 'Also right', value: answersOf(c).slice(1).join(', ') }, c.Example && { label: 'In a sentence', value: c.Example }, c.Pronunciation && { label: 'Say it', value: c.Pronunciation });
-        if (!GRADES.includes(pick)) { const soon = (g) => { const r = later(g); return r.days <= 1 ? 'tomorrow' : `in ${many(r.days, 'day')}`; }; const tool = this; return { headline: `${many(p.queue.length, 'card')} to go`, lines: open.lines.filter((x) => x.label === 'Left today' && p.wait), pictureName: 'Study card', pictureNote: 'Space turns the card. Keys 1 to 4 say how it went.', chart,
+        if (!GRADES.includes(pick)) { const soon = (g) => { const r = later(g); return r.days <= 1 ? 'tomorrow' : `in ${many(r.days, 'day')}`; }; const tool = this; const back1 = p.queue.filter((x) => x.State !== 'New').length; const new1 = p.queue.length - back1; return { headline: back1 && new1 ? `${back1} to review, ${new1} new` : `${many(p.queue.length, 'card')} to go`, lines: open.lines.filter((x) => x.label === 'Left today' && p.wait), pictureName: 'Study card', pictureNote: globalThis.matchMedia?.('(pointer: coarse)').matches ? undefined : 'Space turns the card. Keys 1 to 4 say how it went.', chart,
           picture: html`<${CardPlayer} tool=${tool} left=${p.queue.length} done=${p.done} rate=${(g) => tool.run({ ...v, answer: `${countOf(store, 'FlashcardReviews')}:${g}` }, { store, today }).save} card=${{ id: c.ID, front: hide(c.Front), hint: c.Hint, back: back[0].value, more: back.slice(1).map((x) => [x.label, x.value]), next: Object.fromEntries(GRADES.map((g) => [g, soon(g)])) }} />` }; }
         const r = later(pick); const laps = (c.LapseCount ?? 0) + (pick === 'Again' && !isNew ? 1 : 0); const leech = laps >= (p.set.ForgetsBeforePause ?? 8); const now = clock.now(); const ses = mine(store, 'StudySessions', deck.PersonID).filter((s) => s.Method === 'Flashcards' && s.EndedAt && now - s.EndedAt < 20 * 6e4).at(-1); const link = ses ? ses.ID : '@0';
         const session = ses ? { table: 'StudySessions', id: ses.ID, set: { EndedAt: now, get Minutes() { return Math.max(1, Math.round((clock.now() - ses.StartedAt) / 6e4)); } } } : { table: 'StudySessions', set: { StartedAt: now - 6e4, EndedAt: now, Minutes: 1, Method: 'Flashcards', ...(deck.PersonID ? { PersonID: deck.PersonID } : {}), ...(deck.LanguageID ? { LanguageID: deck.LanguageID } : {}), ...(deck.SubjectID ? { SubjectID: deck.SubjectID } : {}) } };
@@ -455,3 +455,5 @@ export default {
     'B02-25': { s: 'works', go: 'tool:worth-it', try: 'Spanish for Library Staff costs $89 and sits beside the free playlist, with the reason you dropped it and the refund.' },
   },
 };
+
+export default asPages(mod, { 'reading-sheet': 'Reading sheet', 'study-group': 'Study group plan', 'study-plan': 'Study plan', 'teach-back': 'In my own words' });
