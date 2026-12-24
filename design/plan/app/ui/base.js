@@ -113,7 +113,7 @@ export function Toast() {
 // Sheets: forms and pickers slide over the page. Several can stack.
 let sheets = []; let sheetSet = null;
 export const openSheet = (draw) => { sheets = [...sheets, { id: Math.random(), draw, from: document.activeElement }]; sheetSet?.(sheets); };
-export const closeSheet = () => { const s = sheets.at(-1); sheets = sheets.slice(0, -1); sheetSet?.(sheets); s?.from?.focus?.(); };
+export const closeSheet = () => { const s = sheets.at(-1); sheets = sheets.slice(0, -1); sheetSet?.(sheets); if (s) setTimeout(() => { if (!sheets.length && s.from?.isConnected && s.from !== document.body) s.from.focus(); else if (!sheets.length && document.activeElement === document.body) document.getElementById('main')?.focus({ preventScroll: true }); }, 0); };
 export const closeSheets = () => { sheets = []; sheetSet?.(sheets); };
 export function Sheets() {
   const [l, set] = useState(sheets); sheetSet = set;
@@ -121,7 +121,7 @@ export function Sheets() {
   return l.map((s) => html`<${SheetBox} key=${s.id} s=${s} />`);
 }
 function SheetBox({ s }) {
-  const ref = useRef(); useEffect(() => { const el = ref.current; (el.querySelector('[data-first]') ?? el.querySelector('input:not([type=checkbox]),select,textarea,button'))?.focus({ preventScroll: true }); }, []);
+  const ref = useRef(); useEffect(() => { const el = ref.current; const h = el.querySelector('.shead h2'); if (h) { h.id = `sheet-${String(s.id).slice(2)}`; el.setAttribute('aria-labelledby', h.id); } (el.querySelector('[data-first]') ?? el.querySelector('input:not([type=checkbox]),select,textarea,button'))?.focus({ preventScroll: true }); }, []);
   const trap = (e) => { if (e.key !== 'Tab') return; const f = [...ref.current.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,summary,[tabindex="0"]')].filter((x) => x.offsetParent); if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); } };
   return html`<div class="scrim" onMouseDown=${(e) => { if (e.target === e.currentTarget) closeSheet(); }}><div class="sheet" ref=${ref} role="dialog" aria-modal="true" onKeyDown=${trap}>${s.draw()}</div></div>`;
 }

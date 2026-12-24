@@ -77,6 +77,7 @@ export function check(s, id, { text = '', food = null, recipe = null, dish = nul
     const own = rowMarks.find((x) => x.AllergenID === al.ID);
     if (own?.Mark === 'Contains') { add(top, `Has ${label}.`); hit = true; } else if (own?.Mark === 'May contain' && a.MayContainRule !== 'OK') { add(2, `May have ${label}.`); hit = true; } else if (own?.Mark === 'Not sure') { add(2, `Nobody is sure about ${label}. Ask.`); hit = true; }
     if (!hit && words) { const x = w.find((y) => says(words, y)); if (x && !new RegExp(`(no|without|free of|not)\\s+${x}`, 'i').test(words) && !says(words, `${x}-free`)) { add(top, /may contain|made in|shared/i.test(words) ? `Mentions "${x}" (${label}).` : `Has ${label}: "${x}".`); hit = true; } }
+    if (!hit && dish && !recipe && !dish.ContainsText && !rowMarks.length && grave) add(2, 'Nobody has said what is in it. Ask.');
     const unread = []; const plain = [];
     for (const p of parts) {
       const mk = p.food ? marksOn(s, 'Foods', p.food.Key).find((x) => x.AllergenID === al.ID) : null; const tx = [p.food?.Name, p.food?.IngredientsText, p.label].filter(Boolean).join(', ');

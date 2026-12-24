@@ -1,9 +1,10 @@
 import { asDay, daysBetween, nice, today } from '../core/dates.js';
+import { steady, example, span } from './live-fun.js';
 import { childIds } from './entertainment.js';
 
 // Small helpers for sound: seconds in, words out.
 const len = (sec) => { const m = Math.round(Number(sec ?? 0) / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr ${m % 60 ? `${m % 60} min` : ''}`.trim(); };
-const clockAt = (sec) => { const s = Math.max(0, Math.round(Number(sec ?? 0))); const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); const r = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`; };
+const clockAt = (sec) => { const s = Math.max(0, Math.round(Number(sec ?? 0))); const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); const r = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}\u2060`; };
 const toSeconds = (t) => { const p = String(t ?? '').trim().split(':').map(Number); return !String(t ?? '').trim() || p.some((x) => !Number.isFinite(x)) ? null : p.length === 1 ? p[0] * 60 : p.reduce((a, x) => a * 60 + x, 0); };
 const mine = (store) => (r) => r.PersonID === null || r.PersonID === store.me()?.ID;
 const shelf = (store, workId) => store.where('PersonWorks', (r) => r.WorkID === workId && r.PeopleGroupID === null && mine(store)(r))[0] ?? null;
@@ -33,7 +34,7 @@ function leftIn(store, ep) {
 }
 const plainTitle = (s) => String(s ?? '').toLowerCase().replace(/^(from the archive|holiday rerun|rerun|encore|best of)[:,]?\s*/, '').replace(/^\d+[.:]\s*/, '').replace(/,? again$/, '').replace(/[^a-z0-9 ]/g, '').trim();
 
-export default {
+export default steady({
   code: 'C06', icon: 'mic',
   blurb: 'Every show you follow, what is next in your ears, and what you said you would do about it.',
   glance: [
@@ -128,8 +129,8 @@ export default {
         ...(said.length ? { text: said.map((l) => `${clockAt(l.at)}  ${l.who ? `${l.who}: ` : ''}${l.text}`).join('\n') } : {}), ...(!tr ? { steps: ['This episode has no transcript saved. If the show publishes one, Seymour reads it from the show’s feed.'] } : {}),
         ...(store.one('Posts', { WorkID: ep.WorkID })?.PostURL ? { links: [{ label: `The episode’s public page, near ${clockAt(at)}`, url: `${store.one('Posts', { WorkID: ep.WorkID }).PostURL}#t=${at}` }] } : {}), ...(rows ? { save: { label: v.note ? 'Save this bookmark' : 'Save my place', rows } } : {}) };
       } },
-    { key: 'bring-in', name: 'Follow or bring in shows', icon: 'import', about: 'Paste one show’s link, or the whole OPML file your old player exported. You see what is new before anything is saved.', features: ['C06-01', 'C06-05'],
-      fields: [{ key: 'text', label: 'A link, or the text of an OPML file', type: 'textarea', default: '<opml version="2.0"><body>\n<outline type="rss" text="Submitted for Approval" xmlUrl="https://sfa.example.com/feed.xml"/>\n<outline type="rss" text="The Night Shift Librarian" xmlUrl="https://nightshift.example.com/feed.xml" htmlUrl="https://nightshift.example.com"/>\n<outline type="rss" text="Ghost Town Dispatch" xmlUrl="ghosttown"/>\n</body></opml>' }, { key: 'private', label: 'This is a paid or private link', type: 'checkbox', help: 'It is blurred on screen and left out of exports.' }],
+    { key: 'bring-in', file: { field: 'text', accept: '.opml,.xml,.txt' }, name: 'Follow or bring in shows', icon: 'import', about: 'Paste one show’s link, or the whole OPML file your old player exported. You see what is new before anything is saved.', features: ['C06-01', 'C06-05'],
+      fields: [{ key: 'text', label: 'A link, or the text of an OPML file', type: 'textarea', default: example('<opml version="2.0"><body>\n<outline type="rss" text="Submitted for Approval" xmlUrl="https://sfa.example.com/feed.xml"/>\n<outline type="rss" text="The Night Shift Librarian" xmlUrl="https://nightshift.example.com/feed.xml" htmlUrl="https://nightshift.example.com"/>\n<outline type="rss" text="Ghost Town Dispatch" xmlUrl="ghosttown"/>\n</body></opml>') }, { key: 'private', label: 'This is a paid or private link', type: 'checkbox', help: 'It is blurred on screen and left out of exports.' }],
       run(v, { store }) {
         const t = String(v.text ?? '').trim(); if (!t) return { headline: 'Paste a link or an OPML file' };
         const un = (s) => s?.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
@@ -142,7 +143,7 @@ export default {
         for (const x of fresh) { const n = rows.length; rows.push({ table: 'Works', set: { WorkType: 'Podcast series', Name: x.nm, WebsiteURL: x.site ?? null } }, { table: 'PodcastSeriesDetails', set: { WorkID: `@${n}`, Status: 'Active' } }, { table: 'Sources', set: { Name: x.nm, SourceKind: 'Show', WorkID: `@${n}`, IsOn: 1, WebsiteURL: x.site ?? null } }, { table: 'Feeds', set: { FeedType: 'Podcast', Name: x.nm, FeedURL: x.url.replace(/^(feed|pcast):/i, 'https:'), SourceID: `@${n + 2}`, FoundBy: /<outline/i.test(t) ? 'Import' : 'You pasted it', IsPrivate: v.private ? 1 : 0 } }); }
         return { headline: `${fresh.length} new ${fresh.length === 1 ? 'show' : 'shows'} of ${out.length}`, table: { cols: ['Show', 'Address', 'What happens'], rows: out.map((x) => [x.nm ?? 'No name', v.private && x.state === 'New' ? 'Private address, hidden' : x.url || 'None', x.state]) }, ...(out.some((x) => x.state === 'Not a working address') ? { warn: 'Lines without a web address are left out. Ask the old player for its full link.' } : {}), links: [{ label: 'Search every show by name at Podcast Index', url: 'https://podcastindex.org/' }], ...(rows.length ? { save: { label: `Follow ${fresh.length === 1 ? 'it' : `these ${fresh.length}`}`, rows } } : {}) };
       } },
-    { key: 'take-out', name: 'Take my shows and history out', icon: 'share', about: 'An OPML file any player can read, or a spreadsheet of every episode you heard.', features: ['C06-05'],
+    { key: 'take-out', download: 'podcasts.opml', name: 'Take my shows and history out', icon: 'share', about: 'An OPML file any player can read, or a spreadsheet of every episode you heard.', features: ['C06-05'],
       fields: [{ key: 'what', label: 'What to export', type: 'select', options: ['Shows I follow (OPML)', 'Listening history (spreadsheet)'] }, { key: 'private', label: 'Include paid and private feeds', type: 'checkbox', help: 'A private link lets anyone listen as you. Leave this off if you will share the file.' }],
       run(v, { store }) {
         const x = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -217,7 +218,7 @@ export default {
         return { headline: `${pairs.length} ${pairs.length === 1 ? 'repeat' : 'repeats'}, ${story.length} shared ${story.length === 1 ? 'story' : 'stories'}`, lines: pairs.map((p) => ({ label: name(store, p.e.WorkID), value: p.d ? `You heard this on ${nice(p.d, { short: true })}` : 'Same as an older one', note: `Repeat of ${name(store, p.id)}` })), table: { cols: ['Same guest or story', 'Episode', 'Show', 'Length', 'Heard'], rows: story.flatMap((g) => [...g.l.values()].sort((a, b) => (b.DurationSeconds ?? 0) - (a.DurationSeconds ?? 0)).map((e) => [g.label, name(store, e.WorkID), name(store, showOf(store, e)), len(e.DurationSeconds), heard(store, e.WorkID) ? 'Yes' : started(store, e.WorkID) ? 'Part of it' : 'No'])) }, steps: ['Repeats need the same sound file, or the same title and a length within ten seconds. If Seymour is wrong, open the episode and press It is not a repeat.'], ...(fresh.length ? { save: { label: `Mark ${fresh.length} as ${fresh.length === 1 ? 'a repeat' : 'repeats'}`, rows: fresh.map((p) => ({ table: 'PodcastEpisodeDetails', id: p.e.ID, set: { DuplicateOfWorkID: p.id, DuplicateReason: 'Rerun' } })) } } : {}) };
       } },
     { key: 'search-shows', name: 'Search inside every show', icon: 'text-search', about: 'Titles, show notes and every word of the transcripts on this device, with the minute it was said.', features: ['C06-18', 'C06-12'],
-      fields: [{ key: 'q', label: 'Words to find', type: 'text', default: 'books' }, { key: 'show', label: 'Look in', type: 'select', options: showOptions }],
+      fields: [{ key: 'q', label: 'Words to find', type: 'text', default: example('books') }, { key: 'show', label: 'Look in', type: 'select', options: showOptions }],
       run(v, { store }) {
         const ws = String(v.q ?? '').toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return { headline: 'Type a word someone said' };
         const has = (s) => ws.every((w) => String(s ?? '').toLowerCase().includes(w)); const cut = (s) => { const i = Math.max(0, String(s).toLowerCase().indexOf(ws[0]) - 40); return `${i ? '... ' : ''}${String(s).slice(i, i + 110).trim()}${String(s).length > i + 110 ? ' ...' : ''}`; }; const rows = [];
@@ -287,4 +288,4 @@ export default {
     'C06-21': { s: 'works', go: 'tool:car-ride', try: 'For Newt and 40 minutes it picks Goodnight, Robot and says why the others stay home. Type 90 and The Signpost Up Ahead joins; say no grown-up listens and it drops out again.' },
     'C06-22': { s: 'works', go: 'tool:heard-it', try: 'Two shows had Ginny Grimdark as a guest. The table groups them, longest first, with what you already heard.' },
   },
-};
+});

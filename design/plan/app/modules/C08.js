@@ -1,4 +1,5 @@
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
+import { steady } from './live-fun.js';
 import { age, and, checked, familyIds, findPerson, pl } from './entertainment.js';
 
 const usd = (n) => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })}`;
@@ -69,7 +70,7 @@ const label = (store, a) => `${first(store, a.PersonID)}: ${a.ActivityName}`;
 const slotsOf = (store, a) => store.where('SignUpSlots', { EntityType: 'ActivitySignups', EntityKey: a.Key }).sort((x, y) => (x.NeededAt ?? 0) - (y.NeededAt ?? 0));
 const who = (store, s) => (s.TurnStatus === 'Swapped' || !s.PersonID ? s.PersonNameText ?? (s.PersonID ? first(store, s.PersonID) : 'Nobody yet') : first(store, s.PersonID));
 
-export default {
+export default steady({
   code: 'C08', icon: 'trophy',
   blurb: 'Your teams, your games and the kids’ seasons, with scores that stay hidden until you say so.',
   glance: [
@@ -347,4 +348,4 @@ export default {
     'C08-22': { s: 'works', go: 'tool:party-sheet', try: 'Pick Pale Harbor finale. It warns that the peanut brittle isn’t safe for Newt and offers to take it off the menu.' },
     'C08-23': { s: 'works', go: 'tool:rules', try: 'Pick Soccer and type offside. You see what happened, why it’s a foul and what comes next. Pick your league, type how it differs and save it. Clear the box to see every call.' },
   },
-};
+});

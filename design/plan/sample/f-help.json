@@ -1,44 +1,47 @@
 {
- "_about": "First aid cards. The steps are Seymour's wording; each names the official page to compare it with.",
+ "_about": "First aid cards, in Seymour's plain words, compared line by line with the MedlinePlus page each one names.",
  "FirstAidGuides": [
   {
    "Key": "f-aid-choking",
    "Name": "Choking",
    "BodyArea": "Breathing and choking",
    "ForWhom": "Adult",
-   "FirstLine": "Can't cough, cry or speak: call 911, or have someone call while you start.",
-   "CallNowText": "Can't cough, cry or speak: call 911, or have someone call while you start.",
+   "FirstLine": "Can't cough, cry or speak: have someone call 911 while you start. Alone: call 911 on speaker and start.",
+   "CallNowText": "Can't cough, cry or speak: have someone call 911 while you start. Alone: call 911 on speaker and start.",
    "IsFast": true,
    "SearchWords": "choke\nfood stuck\ncannot breathe",
    "GuideKey": "aid-choking",
-   "SourceName": "Seymour's wording, not yet compared with Red Cross",
-   "SourceURL": "https://www.redcross.org/take-a-class/learn-fa-adult-child-choking.html"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/000049.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-choking-child",
    "Name": "Choking",
    "BodyArea": "Breathing and choking",
    "ForWhom": "Child",
-   "FirstLine": "Can't cough, cry or speak: call 911, or have someone call while you start.",
-   "CallNowText": "Can't cough, cry or speak: call 911, or have someone call while you start.",
+   "FirstLine": "Can't cough, cry or speak: have someone call 911 while you start. Alone: call 911 on speaker and start.",
+   "CallNowText": "Can't cough, cry or speak: have someone call 911 while you start. Alone: call 911 on speaker and start.",
    "IsFast": true,
    "SearchWords": "choke\nfood stuck\ncannot breathe",
    "GuideKey": "aid-choking-child",
-   "SourceName": "Seymour's wording, not yet compared with Red Cross",
-   "SourceURL": "https://www.redcross.org/take-a-class/learn-fa-adult-child-choking.html"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/000049.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-choking-baby",
    "Name": "Choking",
    "BodyArea": "Breathing and choking",
    "ForWhom": "Baby under 1",
-   "FirstLine": "Can't cough, cry or speak: call 911, or have someone call while you start.",
-   "CallNowText": "Can't cough, cry or speak: call 911, or have someone call while you start.",
+   "FirstLine": "Can't cough or cry: have someone call 911 while you start. Alone: call 911 on speaker and start.",
+   "CallNowText": "Can't cough or cry: have someone call 911 while you start. Alone: call 911 on speaker and start.",
    "IsFast": true,
    "SearchWords": "choke\nfood stuck\ncannot breathe",
    "GuideKey": "aid-choking-baby",
-   "SourceName": "Seymour's wording, not yet compared with Red Cross",
-   "SourceURL": "https://www.redcross.org/take-a-class/learn-fa-adult-child-choking.html"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/000048.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-not-breathing-cpr",
@@ -50,8 +53,9 @@
    "IsFast": true,
    "SearchWords": "CPR\nAED\nno pulse\ncollapsed",
    "GuideKey": "aid-not-breathing-cpr",
-   "SourceName": "Seymour's wording, not yet compared with American Heart Association",
-   "SourceURL": "https://cpr.heart.org/en/cpr-courses-and-kits/hands-only-cpr"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/000013.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-not-breathing-cpr-child",
@@ -63,8 +67,9 @@
    "IsFast": true,
    "SearchWords": "CPR\nAED\nno pulse\ncollapsed",
    "GuideKey": "aid-not-breathing-cpr-child",
-   "SourceName": "Seymour's wording, not yet compared with American Heart Association",
-   "SourceURL": "https://cpr.heart.org/en/cpr-courses-and-kits/hands-only-cpr"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/000012.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-not-breathing-cpr-baby",
@@ -76,8 +81,9 @@
    "IsFast": true,
    "SearchWords": "CPR\nAED\nno pulse\ncollapsed",
    "GuideKey": "aid-not-breathing-cpr-baby",
-   "SourceName": "Seymour's wording, not yet compared with American Heart Association",
-   "SourceURL": "https://cpr.heart.org/en/cpr-courses-and-kits/hands-only-cpr"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/000011.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-severe-bleeding",
@@ -89,8 +95,9 @@
    "IsFast": true,
    "SearchWords": "cut\nblood\ntourniquet",
    "GuideKey": "aid-severe-bleeding",
-   "SourceName": "Seymour's wording, not yet compared with Stop the Bleed",
-   "SourceURL": "https://www.stopthebleed.org"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/000045.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-burns",
@@ -102,8 +109,9 @@
    "IsFast": true,
    "SearchWords": "burned\nscald",
    "GuideKey": "aid-burns",
-   "SourceName": "Seymour's wording, not yet compared with American Red Cross",
-   "SourceURL": "https://www.redcross.org/take-a-class/resources/learn-first-aid"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/000030.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-burns-baby",
@@ -115,8 +123,9 @@
    "IsFast": true,
    "SearchWords": "burned\nscald",
    "GuideKey": "aid-burns-baby",
-   "SourceName": "Seymour's wording, not yet compared with American Red Cross",
-   "SourceURL": "https://www.redcross.org/take-a-class/resources/learn-first-aid"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/000030.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-stroke",
@@ -128,8 +137,9 @@
    "IsFast": true,
    "SearchWords": "face drooping\nslurred speech",
    "GuideKey": "aid-stroke",
-   "SourceName": "Seymour's wording, not yet compared with CDC",
-   "SourceURL": "https://www.cdc.gov/stroke/signs-symptoms/index.html"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/000726.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-heart-attack",
@@ -141,8 +151,9 @@
    "IsFast": true,
    "SearchWords": "chest pain",
    "GuideKey": "aid-heart-attack",
-   "SourceName": "Seymour's wording, not yet compared with CDC",
-   "SourceURL": "https://www.cdc.gov/heart-disease/about/heart-attack.html"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/000063.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-seizure",
@@ -154,8 +165,9 @@
    "IsFast": true,
    "SearchWords": "epilepsy\nshaking",
    "GuideKey": "aid-seizure",
-   "SourceName": "Seymour's wording, not yet compared with CDC",
-   "SourceURL": "https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/003200.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-severe-allergic-reaction",
@@ -167,8 +179,9 @@
    "IsFast": true,
    "SearchWords": "anaphylaxis\nEpiPen\nhives",
    "GuideKey": "aid-severe-allergic-reaction",
-   "SourceName": "Seymour's wording, not yet compared with MedlinePlus",
-   "SourceURL": "https://medlineplus.gov/anaphylaxis.html"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/druginfo/meds/a603002.html",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-severe-allergic-reaction-child",
@@ -180,8 +193,9 @@
    "IsFast": true,
    "SearchWords": "anaphylaxis\nEpiPen\nhives",
    "GuideKey": "aid-severe-allergic-reaction-child",
-   "SourceName": "Seymour's wording, not yet compared with MedlinePlus",
-   "SourceURL": "https://medlineplus.gov/anaphylaxis.html"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/druginfo/meds/a603002.html",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-poisoning",
@@ -193,8 +207,9 @@
    "IsFast": true,
    "SearchWords": "swallowed\npills\nbattery",
    "GuideKey": "aid-poisoning",
-   "SourceName": "Seymour's wording, not yet compared with Poison Help",
-   "SourceURL": "https://poisonhelp.hrsa.gov"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/007579.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-overdose",
@@ -206,73 +221,79 @@
    "IsFast": true,
    "SearchWords": "naloxone\nNarcan\nopioid",
    "GuideKey": "aid-overdose",
-   "SourceName": "Seymour's wording, not yet compared with CDC",
-   "SourceURL": "https://www.cdc.gov/stop-overdose/index.html"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/druginfo/meds/a612022.html",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-low-blood-sugar",
    "Name": "Low blood sugar",
    "BodyArea": "Whole body",
    "ForWhom": "Anyone",
-   "FirstLine": "Passed out or can't swallow: 911. Nothing by mouth.",
-   "CallNowText": "Passed out or can't swallow: 911. Nothing by mouth.",
+   "FirstLine": "Won't wake or can't swallow: call 911. Nothing by mouth.",
+   "CallNowText": "Won't wake or can't swallow: call 911. Nothing by mouth.",
    "IsFast": true,
    "SearchWords": "diabetes\nshaky",
    "GuideKey": "aid-low-blood-sugar",
-   "SourceName": "Seymour's wording, not yet compared with CDC",
-   "SourceURL": "https://www.cdc.gov/diabetes/about/low-blood-sugar-hypoglycemia.html"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/patientinstructions/000085.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-heat-stroke",
    "Name": "Heat stroke",
    "BodyArea": "Heat and cold",
    "ForWhom": "Anyone",
-   "FirstLine": "Confused, passed out, or very hot after heat: call 911.",
-   "CallNowText": "Confused, passed out, or very hot after heat: call 911.",
+   "FirstLine": "Confused, passed out, a seizure, or a fever over 102 °F after heat: call 911.",
+   "CallNowText": "Confused, passed out, a seizure, or a fever over 102 °F after heat: call 911.",
    "IsFast": true,
    "SearchWords": "overheated",
    "GuideKey": "aid-heat-stroke",
-   "SourceName": "Seymour's wording, not yet compared with CDC",
-   "SourceURL": "https://www.cdc.gov/heat-health/about/index.html"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/000056.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-nosebleed",
    "Name": "Nosebleed",
    "BodyArea": "Head",
    "ForWhom": "Anyone",
-   "FirstLine": "Still bleeding after 20 minutes, or after a hard hit to the head: get care.",
-   "CallNowText": "Still bleeding after 20 minutes, or after a hard hit to the head: get care.",
+   "FirstLine": "Still bleeding after 20 minutes, or after a hard hit to the head: get emergency care.",
+   "CallNowText": "Still bleeding after 20 minutes, or after a hard hit to the head: get emergency care.",
    "IsFast": false,
    "SearchWords": "bloody nose",
    "GuideKey": "aid-nosebleed",
-   "SourceName": "Seymour's wording, not yet compared with MedlinePlus",
-   "SourceURL": "https://medlineplus.gov/ency/article/003106.htm"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/003106.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-hit-to-the-head",
    "Name": "Hit to the head",
    "BodyArea": "Head",
    "ForWhom": "Adult",
-   "FirstLine": "One pupil larger, repeated vomiting, a worsening headache, a seizure, confusion or can't be woken: 911.",
-   "CallNowText": "One pupil larger, repeated vomiting, a worsening headache, a seizure, confusion or can't be woken: 911.",
+   "FirstLine": "One pupil larger, more than one vomit, a worsening headache, a seizure, odd behavior, very sleepy, weak on one side, or passed out even briefly: call 911.",
+   "CallNowText": "One pupil larger, more than one vomit, a worsening headache, a seizure, odd behavior, very sleepy, weak on one side, or passed out even briefly: call 911.",
    "IsFast": true,
    "SearchWords": "concussion\nfell",
    "GuideKey": "aid-hit-to-the-head",
-   "SourceName": "Seymour's wording, not yet compared with CDC HEADS UP",
-   "SourceURL": "https://www.cdc.gov/heads-up/signs-symptoms/index.html"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/000028.htm",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "f-aid-hit-to-the-head-baby",
    "Name": "Hit to the head",
    "BodyArea": "Head",
    "ForWhom": "Baby under 1",
-   "FirstLine": "One pupil larger, repeated vomiting, a worsening headache, a seizure, confusion or can't be woken: 911.",
-   "CallNowText": "One pupil larger, repeated vomiting, a worsening headache, a seizure, confusion or can't be woken: 911.",
+   "FirstLine": "One pupil larger, more than one vomit, a seizure, limp, very sleepy, or passed out even briefly: call 911.",
+   "CallNowText": "One pupil larger, more than one vomit, a seizure, limp, very sleepy, or passed out even briefly: call 911.",
    "IsFast": true,
    "SearchWords": "concussion\nfell",
    "GuideKey": "aid-hit-to-the-head-baby",
-   "SourceName": "Seymour's wording, not yet compared with CDC HEADS UP",
-   "SourceURL": "https://www.cdc.gov/heads-up/signs-symptoms/index.html"
+   "SourceName": "MedlinePlus",
+   "SourceURL": "https://medlineplus.gov/ency/article/000028.htm",
+   "CheckedDate": "2026-12-24"
   }
  ],
  "FirstAidSteps": [
@@ -281,124 +302,208 @@
    "FirstAidGuideID": "f-aid-choking",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Stand behind them, a little to the side. Bend them forward at the waist."
+   "StepText": "Coughing hard or able to talk? Let them keep coughing, and stay close."
   },
   {
    "Key": "f-aid-choking-2",
    "FirstAidGuideID": "f-aid-choking",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "Give 5 firm back blows between the shoulder blades with the heel of your hand."
+   "StepText": "Can't? Stand behind them. Lean them well forward, with one arm across the chest to hold them up."
   },
   {
    "Key": "f-aid-choking-3",
    "FirstAidGuideID": "f-aid-choking",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "Give 5 quick belly thrusts: fist just above the navel, pull in and up. Use the chest instead if they are pregnant or too large to reach around."
+   "StepText": "Give 5 firm back blows between the shoulder blades with the heel of your hand."
   },
   {
    "Key": "f-aid-choking-4",
    "FirstAidGuideID": "f-aid-choking",
    "SortOrder": 4,
    "StepKind": "Do",
-   "StepText": "Keep switching, 5 and 5, until it comes out or they can cough or breathe."
+   "StepText": "Give 5 quick belly thrusts: fist just above the navel, pull in and up. If they are pregnant or too large to reach around, push on the middle of the breastbone instead."
   },
   {
    "Key": "f-aid-choking-5",
    "FirstAidGuideID": "f-aid-choking",
    "SortOrder": 5,
    "StepKind": "Do",
-   "StepText": "If they pass out, lower them to the floor and start CPR."
+   "StepText": "Keep switching, 5 and 5, until it comes out or they pass out."
+  },
+  {
+   "Key": "f-aid-choking-6",
+   "FirstAidGuideID": "f-aid-choking",
+   "SortOrder": 6,
+   "StepKind": "Do",
+   "StepText": "If they pass out, lay them down and start CPR. Look in the mouth before each breath, and take out only what you can see and is loose."
+  },
+  {
+   "Key": "f-aid-choking-7",
+   "FirstAidGuideID": "f-aid-choking",
+   "SortOrder": 7,
+   "StepKind": "Don't",
+   "StepText": "Don't reach blindly into the mouth. It can push the object deeper."
+  },
+  {
+   "Key": "f-aid-choking-8",
+   "FirstAidGuideID": "f-aid-choking",
+   "SortOrder": 8,
+   "StepKind": "Do",
+   "StepText": "Get them checked by a doctor afterward, even if it came out."
   },
   {
    "Key": "f-aid-choking-child-1",
    "FirstAidGuideID": "f-aid-choking-child",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Same as an adult, but kneel to their height and use less force."
+   "StepText": "Coughing hard or able to talk? Let them keep coughing, and stay close."
   },
   {
    "Key": "f-aid-choking-child-2",
    "FirstAidGuideID": "f-aid-choking-child",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "5 back blows, then 5 belly thrusts, and repeat."
+   "StepText": "Can't? Kneel behind them and lean them well forward. Use less force than on an adult."
   },
   {
    "Key": "f-aid-choking-child-3",
    "FirstAidGuideID": "f-aid-choking-child",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "If they pass out, start CPR."
+   "StepText": "Give 5 back blows between the shoulder blades, then 5 belly thrusts just above the navel."
+  },
+  {
+   "Key": "f-aid-choking-child-4",
+   "FirstAidGuideID": "f-aid-choking-child",
+   "SortOrder": 4,
+   "StepKind": "Do",
+   "StepText": "Keep switching, 5 and 5, until it comes out or they pass out."
+  },
+  {
+   "Key": "f-aid-choking-child-5",
+   "FirstAidGuideID": "f-aid-choking-child",
+   "SortOrder": 5,
+   "StepKind": "Do",
+   "StepText": "If they pass out, lay them down and start CPR. Look in the mouth before each breath, and take out only what you can see and is loose."
+  },
+  {
+   "Key": "f-aid-choking-child-6",
+   "FirstAidGuideID": "f-aid-choking-child",
+   "SortOrder": 6,
+   "StepKind": "Don't",
+   "StepText": "Don't reach blindly into the mouth. It can push the object deeper."
+  },
+  {
+   "Key": "f-aid-choking-child-7",
+   "FirstAidGuideID": "f-aid-choking-child",
+   "SortOrder": 7,
+   "StepKind": "Do",
+   "StepText": "Get them checked by a doctor afterward, even if it came out."
   },
   {
    "Key": "f-aid-choking-baby-1",
    "FirstAidGuideID": "f-aid-choking-baby",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Lay the baby face down along your forearm, head lower than chest. Hold the jaw."
+   "StepText": "Strong cough or a strong cry? Don't step in. Stay ready."
   },
   {
    "Key": "f-aid-choking-baby-2",
    "FirstAidGuideID": "f-aid-choking-baby",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "Give 5 back blows between the shoulder blades with the heel of your hand."
+   "StepText": "Lay the baby face down along your forearm, resting on your thigh, head lower than the body. Hold the jaw."
   },
   {
    "Key": "f-aid-choking-baby-3",
    "FirstAidGuideID": "f-aid-choking-baby",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "Turn the baby face up. Give 5 chest thrusts in the center of the chest, just below the nipple line."
+   "StepText": "Give 5 back blows between the shoulder blades with the heel of your hand."
   },
   {
    "Key": "f-aid-choking-baby-4",
    "FirstAidGuideID": "f-aid-choking-baby",
    "SortOrder": 4,
    "StepKind": "Do",
-   "StepText": "Repeat 5 and 5. Never do belly thrusts on a baby."
+   "StepText": "Turn the baby face up, head held. Give 5 chest thrusts with the heel of one hand on the breastbone, just below the nipples."
   },
   {
    "Key": "f-aid-choking-baby-5",
    "FirstAidGuideID": "f-aid-choking-baby",
    "SortOrder": 5,
    "StepKind": "Do",
-   "StepText": "If the baby goes limp, start baby CPR."
+   "StepText": "Repeat 5 and 5 until it comes out or the baby goes limp."
+  },
+  {
+   "Key": "f-aid-choking-baby-6",
+   "FirstAidGuideID": "f-aid-choking-baby",
+   "SortOrder": 6,
+   "StepKind": "Don't",
+   "StepText": "Never do belly thrusts on a baby. Take out only what you can see."
+  },
+  {
+   "Key": "f-aid-choking-baby-7",
+   "FirstAidGuideID": "f-aid-choking-baby",
+   "SortOrder": 7,
+   "StepKind": "Do",
+   "StepText": "If the baby goes limp, start baby CPR. Alone with no phone? Two minutes of CPR first, then call 911."
   },
   {
    "Key": "f-aid-not-breathing-cpr-1",
    "FirstAidGuideID": "f-aid-not-breathing-cpr",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Lay them flat on their back on something firm."
+   "StepText": "Tap and shout. No answer, and not breathing or only gasping? Start."
   },
   {
    "Key": "f-aid-not-breathing-cpr-2",
    "FirstAidGuideID": "f-aid-not-breathing-cpr",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "Put the heel of one hand in the center of the chest, the other hand on top."
+   "StepText": "Lay them flat on their back on something firm."
   },
   {
    "Key": "f-aid-not-breathing-cpr-3",
    "FirstAidGuideID": "f-aid-not-breathing-cpr",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "Push hard and fast: at least 2 inches deep, 100 to 120 times a minute. Let the chest come all the way back up."
+   "StepText": "Put the heel of one hand in the center of the chest, the other hand on top. Lock your elbows."
   },
   {
    "Key": "f-aid-not-breathing-cpr-4",
    "FirstAidGuideID": "f-aid-not-breathing-cpr",
    "SortOrder": 4,
    "StepKind": "Do",
-   "StepText": "Turn the AED on as soon as it arrives and do what it says."
+   "StepText": "Push hard and fast: about 2 inches deep, 100 to 120 times a minute. Let the chest come all the way back up."
   },
   {
    "Key": "f-aid-not-breathing-cpr-5",
    "FirstAidGuideID": "f-aid-not-breathing-cpr",
    "SortOrder": 5,
+   "StepKind": "Do",
+   "StepText": "Trained? Give 2 breaths after every 30 pushes. If not, keep pushing without stopping."
+  },
+  {
+   "Key": "f-aid-not-breathing-cpr-6",
+   "FirstAidGuideID": "f-aid-not-breathing-cpr",
+   "SortOrder": 6,
+   "StepKind": "Do",
+   "StepText": "Turn the AED on as soon as it arrives and do what it says."
+  },
+  {
+   "Key": "f-aid-not-breathing-cpr-7",
+   "FirstAidGuideID": "f-aid-not-breathing-cpr",
+   "SortOrder": 7,
+   "StepKind": "Do",
+   "StepText": "If you think it is an overdose, give naloxone too, without stopping CPR."
+  },
+  {
+   "Key": "f-aid-not-breathing-cpr-8",
+   "FirstAidGuideID": "f-aid-not-breathing-cpr",
+   "SortOrder": 8,
    "StepKind": "Don't",
    "StepText": "Don't stop until help takes over or they start to breathe."
   },
@@ -407,42 +512,84 @@
    "FirstAidGuideID": "f-aid-not-breathing-cpr-child",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Use one or two hands in the center of the chest, about 2 inches deep."
+   "StepText": "Tap and shout. No answer and not breathing? Start. Don't shake them."
   },
   {
    "Key": "f-aid-not-breathing-cpr-child-2",
    "FirstAidGuideID": "f-aid-not-breathing-cpr-child",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "If you know how, give 2 breaths after every 30 pushes. Breaths matter more for children."
+   "StepText": "Lay them flat on something firm. Push in the center of the chest with one or two hands, about 2 inches deep."
   },
   {
    "Key": "f-aid-not-breathing-cpr-child-3",
    "FirstAidGuideID": "f-aid-not-breathing-cpr-child",
    "SortOrder": 3,
    "StepKind": "Do",
+   "StepText": "Give 30 pushes, 100 to 120 a minute, then 2 breaths that make the chest rise. Breaths matter more for children."
+  },
+  {
+   "Key": "f-aid-not-breathing-cpr-child-4",
+   "FirstAidGuideID": "f-aid-not-breathing-cpr-child",
+   "SortOrder": 4,
+   "StepKind": "Do",
    "StepText": "Alone with no phone? Do two minutes of CPR, then go call."
+  },
+  {
+   "Key": "f-aid-not-breathing-cpr-child-5",
+   "FirstAidGuideID": "f-aid-not-breathing-cpr-child",
+   "SortOrder": 5,
+   "StepKind": "Do",
+   "StepText": "Use an AED as soon as one arrives."
+  },
+  {
+   "Key": "f-aid-not-breathing-cpr-child-6",
+   "FirstAidGuideID": "f-aid-not-breathing-cpr-child",
+   "SortOrder": 6,
+   "StepKind": "Don't",
+   "StepText": "Don't stop until help takes over or they start to breathe."
   },
   {
    "Key": "f-aid-not-breathing-cpr-baby-1",
    "FirstAidGuideID": "f-aid-not-breathing-cpr-baby",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Push in the center of the chest just below the nipple line, about 1.5 inches deep."
+   "StepText": "Tap the bottom of a foot and shout. No answer and not breathing? Start. Never shake a baby."
   },
   {
    "Key": "f-aid-not-breathing-cpr-baby-2",
    "FirstAidGuideID": "f-aid-not-breathing-cpr-baby",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "Give 2 small breaths over the mouth and nose after every 30 pushes, if you know how."
+   "StepText": "Lay the baby on something firm. Wrap both hands around the chest with your thumbs side by side in the center, just below the nipple line."
   },
   {
    "Key": "f-aid-not-breathing-cpr-baby-3",
    "FirstAidGuideID": "f-aid-not-breathing-cpr-baby",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "100 to 120 pushes a minute."
+   "StepText": "Push with both thumbs, about 1.5 inches deep, 100 to 120 times a minute. Can't reach or go deep enough? Use the heel of one hand."
+  },
+  {
+   "Key": "f-aid-not-breathing-cpr-baby-4",
+   "FirstAidGuideID": "f-aid-not-breathing-cpr-baby",
+   "SortOrder": 4,
+   "StepKind": "Do",
+   "StepText": "After every 30 pushes, give 2 small breaths over the mouth and nose, just enough to lift the chest."
+  },
+  {
+   "Key": "f-aid-not-breathing-cpr-baby-5",
+   "FirstAidGuideID": "f-aid-not-breathing-cpr-baby",
+   "SortOrder": 5,
+   "StepKind": "Do",
+   "StepText": "Alone with no phone? Do two minutes of CPR, then carry the baby with you to call."
+  },
+  {
+   "Key": "f-aid-not-breathing-cpr-baby-6",
+   "FirstAidGuideID": "f-aid-not-breathing-cpr-baby",
+   "SortOrder": 6,
+   "StepKind": "Don't",
+   "StepText": "Don't stop until help takes over or the baby starts to breathe."
   },
   {
    "Key": "f-aid-severe-bleeding-1",
@@ -484,33 +631,47 @@
    "FirstAidGuideID": "f-aid-burns",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Take them away from the heat. For electricity, turn the power off first."
+   "StepText": "Take them away from the heat. For electricity, turn the power off before you touch them."
   },
   {
    "Key": "f-aid-burns-2",
    "FirstAidGuideID": "f-aid-burns",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "Cool the burn under cool running water for at least 10 minutes. No ice, butter or creams."
+   "StepText": "A small burn: hold it under cool running water for at least 10 minutes."
   },
   {
    "Key": "f-aid-burns-3",
    "FirstAidGuideID": "f-aid-burns",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "Take off rings and tight things before it swells."
+   "StepText": "A burn bigger than their palm, or deep: call 911 first. Don't soak it in cold water. Cover it with a clean, dry cloth and keep them warm."
   },
   {
    "Key": "f-aid-burns-4",
    "FirstAidGuideID": "f-aid-burns",
    "SortOrder": 4,
    "StepKind": "Do",
-   "StepText": "Cover it loosely with a clean, dry, nonstick cloth. Don't pop blisters."
+   "StepText": "Take off rings and tight things before it swells. Leave clothing that is stuck."
   },
   {
    "Key": "f-aid-burns-5",
    "FirstAidGuideID": "f-aid-burns",
    "SortOrder": 5,
+   "StepKind": "Do",
+   "StepText": "Cover it loosely with a clean, dry, nonstick cloth."
+  },
+  {
+   "Key": "f-aid-burns-6",
+   "FirstAidGuideID": "f-aid-burns",
+   "SortOrder": 6,
+   "StepKind": "Don't",
+   "StepText": "No ice, butter, oil or creams on a serious burn. Don't pop blisters."
+  },
+  {
+   "Key": "f-aid-burns-7",
+   "FirstAidGuideID": "f-aid-burns",
+   "SortOrder": 7,
    "StepKind": "Do",
    "StepText": "See a doctor for burns on the face, hands, feet, groin or a joint, or any burn that looks white or charred."
   },
@@ -519,84 +680,84 @@
    "FirstAidGuideID": "f-aid-burns-baby",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Take them away from the heat. For electricity, turn the power off first."
+   "StepText": "Take them away from the heat. For electricity, turn the power off before you touch them."
   },
   {
    "Key": "f-aid-burns-baby-2",
    "FirstAidGuideID": "f-aid-burns-baby",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "Cool the burn under cool running water for at least 10 minutes. No ice, butter or creams."
+   "StepText": "Cool a small burn under cool running water for at least 10 minutes. Keep the rest of the baby warm."
   },
   {
    "Key": "f-aid-burns-baby-3",
    "FirstAidGuideID": "f-aid-burns-baby",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "Take off rings and tight things before it swells."
+   "StepText": "A burn bigger than the baby's palm, or deep: call 911 first. Don't soak it. Cover it with a clean, dry cloth."
   },
   {
    "Key": "f-aid-burns-baby-4",
    "FirstAidGuideID": "f-aid-burns-baby",
    "SortOrder": 4,
    "StepKind": "Do",
-   "StepText": "Cover it loosely with a clean, dry, nonstick cloth. Don't pop blisters."
+   "StepText": "Take off tight things before it swells. Leave clothing that is stuck."
   },
   {
    "Key": "f-aid-burns-baby-5",
    "FirstAidGuideID": "f-aid-burns-baby",
    "SortOrder": 5,
-   "StepKind": "Do",
-   "StepText": "See a doctor for burns on the face, hands, feet, groin or a joint, or any burn that looks white or charred."
+   "StepKind": "Don't",
+   "StepText": "No ice, butter, oil or creams. Don't pop blisters."
   },
   {
    "Key": "f-aid-burns-baby-6",
    "FirstAidGuideID": "f-aid-burns-baby",
    "SortOrder": 6,
    "StepKind": "Do",
-   "StepText": "Cool the burn, keep the rest of the baby warm, and get medical care for any burn on a baby."
+   "StepText": "Get medical care for any burn on a baby."
   },
   {
    "Key": "f-aid-stroke-1",
    "FirstAidGuideID": "f-aid-stroke",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Balance: sudden trouble walking or standing."
+   "StepText": "Face: ask them to smile. One side droops."
   },
   {
    "Key": "f-aid-stroke-2",
    "FirstAidGuideID": "f-aid-stroke",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "Eyes: sudden trouble seeing."
+   "StepText": "Arms: ask them to raise both. One drifts down."
   },
   {
    "Key": "f-aid-stroke-3",
    "FirstAidGuideID": "f-aid-stroke",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "Face: one side droops when they smile."
+   "StepText": "Speech: ask them to repeat a short sentence. It is slurred or strange."
   },
   {
    "Key": "f-aid-stroke-4",
    "FirstAidGuideID": "f-aid-stroke",
    "SortOrder": 4,
    "StepKind": "Do",
-   "StepText": "Arm: one drifts down when both are raised."
+   "StepText": "Also sudden: trouble seeing, trouble walking, or a severe headache."
   },
   {
    "Key": "f-aid-stroke-5",
    "FirstAidGuideID": "f-aid-stroke",
    "SortOrder": 5,
    "StepKind": "Do",
-   "StepText": "Speech: slurred or strange."
+   "StepText": "One sign is enough. Write down when they were last well and tell the crew."
   },
   {
    "Key": "f-aid-stroke-6",
    "FirstAidGuideID": "f-aid-stroke",
    "SortOrder": 6,
    "StepKind": "Don't",
-   "StepText": "Don't give food, drink or aspirin. Tell the crew when they were last well."
+   "StepText": "Don't give food, drink or aspirin. Don't let them sleep it off."
   },
   {
    "Key": "f-aid-heart-attack-1",
@@ -610,21 +771,28 @@
    "FirstAidGuideID": "f-aid-heart-attack",
    "SortOrder": 2,
    "StepKind": "Don't",
-   "StepText": "Don't drive them yourself if an ambulance can come."
+   "StepText": "Don't wait to see if it passes, and don't drive them yourself if an ambulance can come."
   },
   {
    "Key": "f-aid-heart-attack-3",
    "FirstAidGuideID": "f-aid-heart-attack",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "Follow what the 911 operator says about aspirin. Tell them about any allergy or bleeding problem."
+   "StepText": "Do they have their own nitroglycerin? Help them take it as prescribed."
   },
   {
    "Key": "f-aid-heart-attack-4",
    "FirstAidGuideID": "f-aid-heart-attack",
    "SortOrder": 4,
    "StepKind": "Do",
-   "StepText": "If they collapse and aren't breathing normally, start CPR."
+   "StepText": "Aspirin only if the 911 operator or their doctor says so. Tell them about any allergy or bleeding problem."
+  },
+  {
+   "Key": "f-aid-heart-attack-5",
+   "FirstAidGuideID": "f-aid-heart-attack",
+   "SortOrder": 5,
+   "StepKind": "Do",
+   "StepText": "If they collapse and aren't breathing normally, start CPR and send for an AED."
   },
   {
    "Key": "f-aid-seizure-1",
@@ -638,35 +806,42 @@
    "FirstAidGuideID": "f-aid-seizure",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "Ease them to the floor. Turn them on their side."
+   "StepText": "Ease them to the floor and move hard things away. Put something soft under the head."
   },
   {
    "Key": "f-aid-seizure-3",
    "FirstAidGuideID": "f-aid-seizure",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "Put something soft under the head. Move hard things away."
+   "StepText": "Turn them on their side. Loosen anything tight around the neck."
   },
   {
    "Key": "f-aid-seizure-4",
    "FirstAidGuideID": "f-aid-seizure",
    "SortOrder": 4,
    "StepKind": "Don't",
-   "StepText": "Never hold them down. Never put anything in the mouth."
+   "StepText": "Never hold them down. Never put anything in the mouth, not even your fingers."
   },
   {
    "Key": "f-aid-seizure-5",
    "FirstAidGuideID": "f-aid-seizure",
    "SortOrder": 5,
+   "StepKind": "Don't",
+   "StepText": "No food, drink or pills until they are fully awake."
+  },
+  {
+   "Key": "f-aid-seizure-6",
+   "FirstAidGuideID": "f-aid-seizure",
+   "SortOrder": 6,
    "StepKind": "Do",
-   "StepText": "Stay until they are fully awake. Tell them calmly what happened."
+   "StepText": "Stay until they are fully awake. Look for a medical ID, and tell them calmly what happened."
   },
   {
    "Key": "f-aid-severe-allergic-reaction-1",
    "FirstAidGuideID": "f-aid-severe-allergic-reaction",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Give the epinephrine pen in the outer thigh, through clothes if needed."
+   "StepText": "Give the epinephrine now. A pen goes in the middle of the outer thigh, through clothes if needed. A nose spray goes in one nostril."
   },
   {
    "Key": "f-aid-severe-allergic-reaction-2",
@@ -680,19 +855,26 @@
    "FirstAidGuideID": "f-aid-severe-allergic-reaction",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "Lay them down with legs up. Let them sit if breathing is hard. Don't let them stand or walk."
+   "StepText": "Lay them flat with legs up. Let them sit if breathing is hard, or lie on their side if they are vomiting. Don't let them stand or walk."
   },
   {
    "Key": "f-aid-severe-allergic-reaction-4",
    "FirstAidGuideID": "f-aid-severe-allergic-reaction",
    "SortOrder": 4,
    "StepKind": "Do",
-   "StepText": "Give a second pen in 5 to 15 minutes if they are no better."
+   "StepText": "No better, or worse again? Give a second dose when their own plan says, often after 5 minutes, or ask 911."
   },
   {
    "Key": "f-aid-severe-allergic-reaction-5",
    "FirstAidGuideID": "f-aid-severe-allergic-reaction",
    "SortOrder": 5,
+   "StepKind": "Don't",
+   "StepText": "Don't give an allergy pill or an inhaler instead. Nothing by mouth if breathing is hard."
+  },
+  {
+   "Key": "f-aid-severe-allergic-reaction-6",
+   "FirstAidGuideID": "f-aid-severe-allergic-reaction",
+   "SortOrder": 6,
    "StepKind": "Do",
    "StepText": "Go to the hospital even if they feel fine. It can come back."
   },
@@ -701,7 +883,7 @@
    "FirstAidGuideID": "f-aid-severe-allergic-reaction-child",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Give the epinephrine pen in the outer thigh, through clothes if needed."
+   "StepText": "Give the epinephrine now. Hold the leg still. A pen goes in the middle of the outer thigh, through clothes if needed."
   },
   {
    "Key": "f-aid-severe-allergic-reaction-child-2",
@@ -715,152 +897,187 @@
    "FirstAidGuideID": "f-aid-severe-allergic-reaction-child",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "Lay them down with legs up. Let them sit if breathing is hard. Don't let them stand or walk."
+   "StepText": "Lay them flat with legs up. Let them sit if breathing is hard, or lie on their side if they are vomiting. Don't let them stand or walk."
   },
   {
    "Key": "f-aid-severe-allergic-reaction-child-4",
    "FirstAidGuideID": "f-aid-severe-allergic-reaction-child",
    "SortOrder": 4,
    "StepKind": "Do",
-   "StepText": "Give a second pen in 5 to 15 minutes if they are no better."
+   "StepText": "No better, or worse again? Give a second dose when their own plan says, often after 5 minutes, or ask 911."
   },
   {
    "Key": "f-aid-severe-allergic-reaction-child-5",
    "FirstAidGuideID": "f-aid-severe-allergic-reaction-child",
    "SortOrder": 5,
-   "StepKind": "Do",
-   "StepText": "Go to the hospital even if they feel fine. It can come back."
+   "StepKind": "Don't",
+   "StepText": "Don't give an allergy pill or an inhaler instead. Nothing by mouth if breathing is hard."
   },
   {
    "Key": "f-aid-severe-allergic-reaction-child-6",
    "FirstAidGuideID": "f-aid-severe-allergic-reaction-child",
    "SortOrder": 6,
    "StepKind": "Do",
-   "StepText": "Hold the child's leg still while you give the pen."
+   "StepText": "Use the pen made for their weight. If the wrong one is all you have, ask 911."
   },
   {
    "Key": "f-aid-severe-allergic-reaction-child-7",
    "FirstAidGuideID": "f-aid-severe-allergic-reaction-child",
    "SortOrder": 7,
    "StepKind": "Do",
-   "StepText": "Use the pen made for their weight. If the wrong one is all you have, ask 911."
+   "StepText": "Go to the hospital even if they feel fine. It can come back."
   },
   {
    "Key": "f-aid-poisoning-1",
    "FirstAidGuideID": "f-aid-poisoning",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Swallowed: don't make them throw up. Have the bottle in your hand when you call."
+   "StepText": "Have the bottle, plant or package in your hand when you call Poison Help. Don't wait to feel sick."
   },
   {
    "Key": "f-aid-poisoning-2",
    "FirstAidGuideID": "f-aid-poisoning",
    "SortOrder": 2,
-   "StepKind": "Do",
-   "StepText": "On the skin: take off the clothes, rinse with running water for 15 to 20 minutes."
+   "StepKind": "Don't",
+   "StepText": "Don't make them throw up, and give nothing to eat or drink, unless Poison Help says to."
   },
   {
    "Key": "f-aid-poisoning-3",
    "FirstAidGuideID": "f-aid-poisoning",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "In the eye: rinse with lukewarm water for 15 to 20 minutes."
+   "StepText": "On the skin: take off the clothes and rinse with running water for 15 to 20 minutes."
   },
   {
    "Key": "f-aid-poisoning-4",
    "FirstAidGuideID": "f-aid-poisoning",
    "SortOrder": 4,
    "StepKind": "Do",
-   "StepText": "Breathed in: get to fresh air."
+   "StepText": "In the eye: rinse with lukewarm water for 15 to 20 minutes."
   },
   {
    "Key": "f-aid-poisoning-5",
    "FirstAidGuideID": "f-aid-poisoning",
    "SortOrder": 5,
    "StepKind": "Do",
-   "StepText": "Button battery swallowed: go to the emergency room now."
+   "StepText": "Breathed in: get to fresh air. Don't go into fumes alone."
+  },
+  {
+   "Key": "f-aid-poisoning-6",
+   "FirstAidGuideID": "f-aid-poisoning",
+   "SortOrder": 6,
+   "StepKind": "Do",
+   "StepText": "Button battery swallowed: go to the emergency room now, even if they seem fine. Battery hotline: 1-800-498-8666."
+  },
+  {
+   "Key": "f-aid-poisoning-7",
+   "FirstAidGuideID": "f-aid-poisoning",
+   "SortOrder": 7,
+   "StepKind": "Do",
+   "StepText": "Asleep or drowsy but breathing: roll them onto their left side."
   },
   {
    "Key": "f-aid-overdose-1",
    "FirstAidGuideID": "f-aid-overdose",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Slow or no breathing, blue lips, won't wake: give naloxone (Narcan) in one nostril."
+   "StepText": "Slow or no breathing, blue lips, or won't wake: give naloxone. The spray (Narcan) goes in one nostril."
   },
   {
    "Key": "f-aid-overdose-2",
    "FirstAidGuideID": "f-aid-overdose",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "Give rescue breaths or CPR as the 911 operator tells you."
+   "StepText": "Not breathing? Start CPR or do what the 911 operator says."
   },
   {
    "Key": "f-aid-overdose-3",
    "FirstAidGuideID": "f-aid-overdose",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "Give a second dose after 2 to 3 minutes if there is no change."
+   "StepText": "Give another dose every 2 to 3 minutes if they don't wake up or breathe normally."
   },
   {
    "Key": "f-aid-overdose-4",
    "FirstAidGuideID": "f-aid-overdose",
    "SortOrder": 4,
    "StepKind": "Do",
-   "StepText": "Turn them on their side and stay. Naloxone can wear off."
+   "StepText": "Breathing? Turn them on their side and stay. Naloxone can wear off before the drug does."
+  },
+  {
+   "Key": "f-aid-overdose-5",
+   "FirstAidGuideID": "f-aid-overdose",
+   "SortOrder": 5,
+   "StepKind": "Do",
+   "StepText": "Save the pills or bottles for the crew. Naloxone won't harm someone who took something else."
   },
   {
    "Key": "f-aid-low-blood-sugar-1",
    "FirstAidGuideID": "f-aid-low-blood-sugar",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Awake: give 15 grams of fast sugar, like half a cup of juice or 3 to 4 glucose tablets."
+   "StepText": "Awake and able to swallow: give about 15 grams of fast sugar, like half a cup of juice or regular soda, or glucose tablets."
   },
   {
    "Key": "f-aid-low-blood-sugar-2",
    "FirstAidGuideID": "f-aid-low-blood-sugar",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "Wait 15 minutes, then check again. Repeat if still under 70."
+   "StepText": "Wait 15 minutes, then check again. Repeat if still under 70 or no better."
   },
   {
    "Key": "f-aid-low-blood-sugar-3",
    "FirstAidGuideID": "f-aid-low-blood-sugar",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "Once it is up, give a snack."
+   "StepText": "Once it is up, give a snack if the next meal is more than an hour away."
   },
   {
    "Key": "f-aid-low-blood-sugar-4",
    "FirstAidGuideID": "f-aid-low-blood-sugar",
    "SortOrder": 4,
    "StepKind": "Do",
-   "StepText": "Passed out: use glucagon if they have it, and call 911."
+   "StepText": "Won't wake, or can't swallow: nothing by mouth. Call 911, and use glucagon if they have it."
+  },
+  {
+   "Key": "f-aid-low-blood-sugar-5",
+   "FirstAidGuideID": "f-aid-low-blood-sugar",
+   "SortOrder": 5,
+   "StepKind": "Do",
+   "StepText": "Tell their doctor about it. Doses may need a change."
   },
   {
    "Key": "f-aid-heat-stroke-1",
    "FirstAidGuideID": "f-aid-heat-stroke",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Move them somewhere cool. Take off extra clothes."
+   "StepText": "Move them somewhere cool and lay them down. Take off extra clothes."
   },
   {
    "Key": "f-aid-heat-stroke-2",
    "FirstAidGuideID": "f-aid-heat-stroke",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "Cool them fast: a cold bath, wet cloths, a hose, a fan. Ice on neck, armpits and groin."
+   "StepText": "Cool them fast: cold wet cloths or water on the skin, with a fan. Ice wrapped in cloth on the neck, armpits and groin."
   },
   {
    "Key": "f-aid-heat-stroke-3",
    "FirstAidGuideID": "f-aid-heat-stroke",
    "SortOrder": 3,
-   "StepKind": "Don't",
-   "StepText": "No drinks if they are confused or passed out."
+   "StepKind": "Do",
+   "StepText": "Fully awake and not vomiting? Small sips of cool water or a sports drink."
   },
   {
    "Key": "f-aid-heat-stroke-4",
    "FirstAidGuideID": "f-aid-heat-stroke",
    "SortOrder": 4,
+   "StepKind": "Don't",
+   "StepText": "No drinks if they are confused, vomiting or passed out. No fever medicine, and no rubbing alcohol on the skin."
+  },
+  {
+   "Key": "f-aid-heat-stroke-5",
+   "FirstAidGuideID": "f-aid-heat-stroke",
+   "SortOrder": 5,
    "StepKind": "Do",
    "StepText": "Keep cooling until help comes."
   },
@@ -869,21 +1086,35 @@
    "FirstAidGuideID": "f-aid-nosebleed",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Sit up and lean a little forward, not back."
+   "StepText": "Sit up and lean a little forward, not back. Don't lie down."
   },
   {
    "Key": "f-aid-nosebleed-2",
    "FirstAidGuideID": "f-aid-nosebleed",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "Pinch the soft part of the nose for 10 to 15 minutes without letting go. Breathe through the mouth."
+   "StepText": "Pinch the soft part of the nose for a full 10 minutes without checking. Breathe through the mouth."
   },
   {
    "Key": "f-aid-nosebleed-3",
    "FirstAidGuideID": "f-aid-nosebleed",
    "SortOrder": 3,
+   "StepKind": "Do",
+   "StepText": "Still bleeding? Pinch for 10 more."
+  },
+  {
+   "Key": "f-aid-nosebleed-4",
+   "FirstAidGuideID": "f-aid-nosebleed",
+   "SortOrder": 4,
+   "StepKind": "Do",
+   "StepText": "On a blood thinner? Get care now if it doesn't stop."
+  },
+  {
+   "Key": "f-aid-nosebleed-5",
+   "FirstAidGuideID": "f-aid-nosebleed",
+   "SortOrder": 5,
    "StepKind": "Don't",
-   "StepText": "Don't blow or pick for a few hours after."
+   "StepText": "Don't blow, pick or pack the nose for several hours after."
   },
   {
    "Key": "f-aid-hit-to-the-head-1",
@@ -897,21 +1128,42 @@
    "FirstAidGuideID": "f-aid-hit-to-the-head",
    "SortOrder": 2,
    "StepKind": "Do",
-   "StepText": "Watch closely for the first day or two."
+   "StepText": "Any bleeding: press gently with a clean cloth, unless the skull feels soft or dented. Then only cover it."
   },
   {
    "Key": "f-aid-hit-to-the-head-3",
    "FirstAidGuideID": "f-aid-hit-to-the-head",
    "SortOrder": 3,
    "StepKind": "Do",
+   "StepText": "A cold pack in a towel for swelling."
+  },
+  {
+   "Key": "f-aid-hit-to-the-head-4",
+   "FirstAidGuideID": "f-aid-hit-to-the-head",
+   "SortOrder": 4,
+   "StepKind": "Do",
+   "StepText": "Have someone stay with them and watch closely for the first day or two."
+  },
+  {
+   "Key": "f-aid-hit-to-the-head-5",
+   "FirstAidGuideID": "f-aid-hit-to-the-head",
+   "SortOrder": 5,
+   "StepKind": "Do",
    "StepText": "See a clinician to check for concussion."
+  },
+  {
+   "Key": "f-aid-hit-to-the-head-6",
+   "FirstAidGuideID": "f-aid-hit-to-the-head",
+   "SortOrder": 6,
+   "StepKind": "Don't",
+   "StepText": "Don't move them if the neck may be hurt. Don't take off a helmet."
   },
   {
    "Key": "f-aid-hit-to-the-head-baby-1",
    "FirstAidGuideID": "f-aid-hit-to-the-head-baby",
    "SortOrder": 1,
    "StepKind": "Do",
-   "StepText": "Stop the game or the work. No going back in the same day."
+   "StepText": "Call the doctor today for any hit to the head in a baby under 1, even if they seem fine."
   },
   {
    "Key": "f-aid-hit-to-the-head-baby-2",
@@ -925,14 +1177,14 @@
    "FirstAidGuideID": "f-aid-hit-to-the-head-baby",
    "SortOrder": 3,
    "StepKind": "Do",
-   "StepText": "See a clinician to check for concussion."
+   "StepText": "Get help right away for crying that won't stop, refusing to nurse or eat, or being hard to wake."
   },
   {
    "Key": "f-aid-hit-to-the-head-baby-4",
    "FirstAidGuideID": "f-aid-hit-to-the-head-baby",
    "SortOrder": 4,
-   "StepKind": "Do",
-   "StepText": "Babies: also get help for crying that won't stop or refusing to nurse or eat."
+   "StepKind": "Don't",
+   "StepText": "Don't shake the baby to wake them. Don't move them if the neck may be hurt."
   }
  ]
 }

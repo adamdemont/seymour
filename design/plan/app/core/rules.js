@@ -85,10 +85,10 @@ export function steps(ctx, list, did) {
   return true;
 }
 /** Turns a saved set of steps into real tasks dated from the day. */
-export function startChecklist(store, key, day, about = null) {
+export function startChecklist(store, key, day, about = null, notBefore = null) {
   const tpl = store.byKey('TaskTemplates', key); if (!tpl) throw new Error(`no checklist ${key}`);
   const proj = store.save('Projects', { Name: tpl.Name, Status: 'In progress', StartDate: day, ...(about ? { EntityType: about.table, EntityKey: about.row.Key } : {}) }); const out = [{ table: 'Projects', key: proj.Key }];
-  for (const i of store.where('TaskTemplateItems', { TaskTemplateID: tpl.ID }).sort((a, b) => (a.SortOrder ?? 0) - (b.SortOrder ?? 0))) { const r = store.save('Tasks', { Name: i.Name, Description: i.Description, Priority: i.Priority, ProjectID: proj.ID, TaskTemplateID: tpl.ID, ModuleCode: i.ModuleCode, RelatedURL: i.LinkURL, DueDate: i.DueOffsetDays === null ? null : addTo(day, i.DueOffsetDays, 'day'), ...(about ? { EntityType: about.table, EntityKey: about.row.Key } : {}) }); out.push({ table: 'Tasks', key: r.Key }); }
+  for (const i of store.where('TaskTemplateItems', { TaskTemplateID: tpl.ID }).sort((a, b) => (a.SortOrder ?? 0) - (b.SortOrder ?? 0))) { const r = store.save('Tasks', { Name: i.Name, Description: i.Description, Priority: i.Priority, ProjectID: proj.ID, TaskTemplateID: tpl.ID, ModuleCode: i.ModuleCode, RelatedURL: i.LinkURL, DueDate: i.DueOffsetDays === null ? null : [addTo(day, i.DueOffsetDays, 'day'), notBefore ?? ''].sort().at(-1), ...(about ? { EntityType: about.table, EntityKey: about.row.Key } : {}) }); out.push({ table: 'Tasks', key: r.Key }); }
   return out;
 }
 

@@ -1,9 +1,10 @@
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
+import { steady, span } from './live-fun.js';
 import { age, atTime, familyIds, findPerson, pl, same, setting } from './entertainment.js';
 
 const usd = (n) => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })}`;
 const r2 = (n) => Math.round(n * 100) / 100;
-const mmss = (s) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
+const mmss = (s) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}\u2060`;
 const hms = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : mmss(s));
 const person = (store, id) => store.title('People', store.get('People', id) ?? store.me());
 const first = (store, id) => { const p = store.get('People', id) ?? store.me(); return p?.KnownBy ?? p?.FirstName ?? 'You'; };
@@ -41,7 +42,7 @@ const MISSED = { Bumped: 'you were bumped', 'I canceled': 'you canceled', 'They 
 const tallyOf = (l) => [...new Set(l)].map((x) => `${pl(l.filter((y) => y === x).length, 'night')} ${x}`).join(', ').replace(/^./, (c) => c.toUpperCase());
 const mySpots = (store) => store.where('StagePerformances', (p) => isMe(store, p.PersonID)).sort((a, b) => ((b.PerformedAt ?? fromDay(b.PerformedDate ?? '1900')) - (a.PerformedAt ?? fromDay(a.PerformedDate ?? '1900'))));
 
-export default {
+export default steady({
   code: 'C09', icon: 'mic-vocal',
   blurb: 'Comics worth following, a night out that comes together, and a notebook for the jokes you write yourself.',
   glance: [
@@ -208,4 +209,4 @@ export default {
     'C09-12': { s: 'partly', go: 'tool:set-builder', try: 'Pick Library five. Each joke shows its start time and what it last got. Tick Put it in the best order, then save it.', gap: 'It can’t record your set here. You type what each joke got in I just got off stage.' },
     'C09-13': { s: 'works', go: 'tool:bring', try: 'Pick Ginny Grimdark and Rebecca Castle. It says it’s not a good match, because Ginny talks about dolls that talk, and suggests Pip Nightingale.' },
   },
-};
+});

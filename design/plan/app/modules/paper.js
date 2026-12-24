@@ -1,0 +1,36 @@
+// Clean pages from plain text: a look on the screen, a file for Word and a page to print. Used for résumés, letters, records and lists.
+import { html, copy, saveFile, toast, Icon } from '../ui/base.js';
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const isHead = (s) => s.length > 2 && s.length < 60 && s === s.toUpperCase() && /[A-Z]{3}/.test(s) && !/[|@]/.test(s);
+/** Reads our own plain text into parts: name, headings, lines, bullets. */
+export function parts(text) {
+  const out = []; const l = String(text ?? '').split('\n');
+  l.forEach((raw, i) => { const s = raw.trim(); if (!s) { out.push({ k: 'gap' }); return; } if (/^[-•] /.test(s)) { out.push({ k: 'li', s: s.slice(2) }); return; } if (isHead(s)) { out.push({ k: out.some((p) => p.k !== 'gap') ? 'h2' : 'h1', s }); return; } out.push({ k: 'p', s, first: !l[i - 1]?.trim() }); });
+  return out;
+}
+const CSS = 'body{font:11pt/1.4 Calibri,Arial,sans-serif;color:#000;max-width:7.2in;margin:0.6in auto}h1{font-size:20pt;margin:0 0 2pt}h2{font-size:11.5pt;border-bottom:1px solid #666;margin:12pt 0 4pt;letter-spacing:.04em}p{margin:0 0 2pt}ul{margin:2pt 0 4pt 18pt;padding:0}li{margin:0 0 2pt}.g{height:6pt}@page{margin:.6in}';
+/** The whole page as a file any browser or word processor opens. */
+export function pageFile(text, title = 'Page') {
+  let body = ''; let open = false; const l = parts(text); const heads = l.some((p) => p.k === 'h2');
+  l.forEach((p, i) => { if (p.k === 'li' && !open) { body += '<ul>'; open = true; } if (p.k !== 'li' && open) { body += '</ul>'; open = false; } if (p.k === 'gap') body += '<div class="g"></div>'; else if (p.k === 'li') body += `<li>${esc(p.s)}</li>`; else if (p.k === 'p') body += `<p>${heads && p.first && l[i + 1]?.k !== 'gap' && l[i + 1] ? `<strong>${esc(p.s)}</strong>` : esc(p.s)}</p>`; else body += `<${p.k}>${esc(p.s)}</${p.k}>`; });
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${CSS}</style></head><body>${body}${open ? '</ul>' : ''}</body></html>`;
+}
+/** Gives the person a file. Inside Claude the page asks first; anywhere else the browser saves it. */
+export async function give(name, data, type = 'text/plain') {
+  if (window.claude?.use) return saveFile(name, data);
+  try { const u = URL.createObjectURL(new Blob([data], { type })); const a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); toast(`Saved ${name}.`); return true; } catch { return copy(data); }
+}
+const file = (name, ext) => `${String(name).replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 60)}.${ext}`;
+const Buttons = ({ name, text, more }) => html`<div class="sugb"><button type="button" onClick=${() => give(file(name, 'doc'), pageFile(text, name), 'application/msword')}><${Icon} name="file-text" size=${16} />Save for Word</button><button type="button" onClick=${() => give(file(name, 'html'), pageFile(text, name), 'text/html')}><${Icon} name="printer" size=${16} />Save a page to print</button>${more}</div>`;
+/** Under a result that already shows its text: the two file buttons. */
+export const pageButtons = (name, text) => html`<${Buttons} name=${name} text=${text} />`;
+/** The finished page as it will look on paper, with copy and file buttons. */
+export function pageView(name, text) {
+  const l = parts(text); const heads = l.some((p) => p.k === 'h2');
+  return html`<div style=${{ padding: '.9rem' }}><${Buttons} name=${name} text=${text} more=${html`<button type="button" onClick=${() => copy(text)}><${Icon} name="copy" size=${16} />Copy the words</button>`} />
+    <div style=${{ background: '#fff', color: '#111', border: '1px solid var(--rule)', borderRadius: '4px', padding: 'clamp(1rem, 4vw, 2.2rem)', marginTop: '.8rem', maxWidth: '46rem', lineHeight: 1.42, overflowWrap: 'anywhere' }}>${l.map((p, i) => (p.k === 'gap' ? html`<div style=${{ height: '.5rem' }} />` : p.k === 'h1' ? html`<div style=${{ fontSize: '1.55rem', fontWeight: 700 }}>${p.s}</div>` : p.k === 'h2' ? html`<div style=${{ fontWeight: 700, letterSpacing: '.04em', borderBottom: '1px solid #777', margin: '.5rem 0 .3rem' }}>${p.s}</div>` : p.k === 'li' ? html`<div style=${{ display: 'flex', gap: '.5rem', paddingLeft: '.5rem' }}><span aria-hidden="true">•</span><span>${p.s}</span></div>` : html`<div style=${{ fontWeight: heads && p.first && l[i + 1] && l[i + 1].k !== 'gap' ? 700 : 400 }}>${p.s}</div>`))}</div></div>`;
+}
+/** One button that saves a contact file, a calendar file or a spreadsheet. */
+export const fileButton = (label, name, data, type) => html`<div class="sugb"><button type="button" onClick=${() => give(name, data, type)}><${Icon} name="download" size=${16} />${label}</button></div>`;
+export const csv = (cols, rows) => [cols, ...rows].map((r) => r.map((x) => { const s = String(x ?? ''); const t = /^[=+@]|^-(?![\d.])/.test(s) ? `'${s}` : s; return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }).join(',')).join('\r\n');

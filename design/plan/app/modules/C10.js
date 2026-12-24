@@ -1,4 +1,5 @@
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
+import { steady, example } from './live-fun.js';
 import { and, by, cap, familyIds, mins, pl, plain, r1, readCsv, setting, sum, tally } from './entertainment.js';
 
 const usd = (n) => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })}`;
@@ -91,7 +92,7 @@ function readTitle(row, cols) {
 }
 const SAMPLE = 'Title,Date\n"Pale Harbor: Season 3: Low Tide",12/20/2026\n"The Last Depot: Season 1: Return Fare",3/2/2025\n"The Last Depot: Season 2: Departures",12/19/2026\n"Holiday Special",12/18/2026';
 
-export default {
+export default steady({
   code: 'C10', icon: 'tv',
   blurb: 'Where you are in every show, who you promised to wait for, and whether the next one ends on a cliffhanger.',
   glance: [
@@ -223,8 +224,8 @@ export default {
         return { headline: big[0] ? `${big[0].nm}: ${big[0].what.toLowerCase()} ${d2(big[0].d)}` : l.length ? `${pl(l.length, 'episode')} in ${end} days` : `Nothing in the next ${end} days`, ...(l.length ? { table: { cols: ['Day', 'Show', 'What', 'Episode'], rows: l.map((x) => [d2(x.d), x.nm, x.what, x.note]) } } : {}),
           ...(pw && want !== null ? (Number(pw.WaitForAll) === want ? { steps: [`${name} is already set that way.` ]} : { steps: [want ? `${name} will stay out of Tonight${e ? ` until ${d2(e)}, when the last one airs` : ' until its last episode has a date and airs'}.` : `${name} will show up every week.`], save: { label: want ? 'Wait for the whole season' : 'Follow it every week', rows: [{ table: 'PersonWorks', id: pw.ID, set: { WaitForAll: want, RemindNew: 1 } }] } }) : {}) };
       } },
-    { key: 'import', name: 'Bring in my history', icon: 'file-up', about: 'Paste a viewing history or a spreadsheet. You see what matched before anything is saved.', features: ['C10-04'],
-      fields: [{ key: 'text', label: 'Paste the file here', type: 'textarea', default: SAMPLE, help: 'Works with Title and Date columns, or show, season, episode and date.' }, { key: 'who', label: 'Whose viewing is it?', type: 'select', options: ({ store }) => familyIds(store).map((id) => ({ value: id, label: first(store, id) })) }],
+    { key: 'import', file: { field: 'text' }, name: 'Bring in my history', icon: 'file-up', about: 'Paste a viewing history or a spreadsheet. You see what matched before anything is saved.', features: ['C10-04'],
+      fields: [{ key: 'text', label: 'Paste the file here', type: 'textarea', default: example(SAMPLE), help: 'Works with Title and Date columns, or show, season, episode and date.' }, { key: 'who', label: 'Whose viewing is it?', type: 'select', options: ({ store }) => familyIds(store).map((id) => ({ value: id, label: first(store, id) })) }],
       run(v, { store }) {
         const { cols, rows } = readCsv(v.text); if (!rows.length) return { headline: 'Paste a file to preview it' }; const who = Number(v.who) || store.me()?.ID; const list = store.where('Works', { WorkType: 'TV Series' }); const seen = new Set();
         const res = rows.map((r) => { const x = readTitle(r, cols); if (!x.raw) return { x, st: 'Can’t read it', why: 'No title in this row' }; const s = x.show && list.find((w) => plain(w.Name) === plain(x.show)); const all = s ? eps(store, s.ID) : []; const e = s ? all.find((y) => x.s && x.e && y.d.SeasonNumber === x.s && y.d.EpisodeNumber === x.e) ?? all.find((y) => x.ep && plain(y.name) === plain(x.ep) && (!x.s || y.d.SeasonNumber === x.s)) : null;
@@ -384,7 +385,7 @@ export default {
     'C10-20': { s: 'works', go: 'tool:pause', try: 'Nostromo Video has three places to save, and says Haunted, Utilities Included fits before the last day. Under Pauses and returns, open Second Sight Plus and press I’m back.' },
     'C10-21': { s: 'works', go: 'tool:stop', try: 'Pick a show and a reason, and it moves to the Quit list with your place kept. The Krell Machine is already there. Pick it to give it another chance.' },
   },
-};
+});
 
 /** Shows with a warning come first when deciding what to start. */
 function rank(store, id) { const p = myShows(store).find((x) => x.WorkID === Number(id)); return p?.Status === 'Want to' ? (info(store, Number(id)).EndsOnCliffhanger === 'Yes' ? 0 : 1) : 2; }
