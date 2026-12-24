@@ -283,7 +283,7 @@ use Tickets | Each ticket or pass you hold: whose it is, the seat, and whether i
 @label SoldDate | Sold on
 @date TransferByAt | Deadline | 1 | Transfer or return by
 @date ExpirationDate | Expires | 14 | Ticket expires
-@money PricePaid | Spent | BoughtDate
+@money PricePaid | Spent | BoughtDate | not PersonEventID.TotalPaid
 @money SoldForAmount | Refunded | SoldDate
 @money PaidBackAmount | Refunded | PaidBackDate
 @money RefundAmount | Refunded | RefundDate
@@ -314,7 +314,7 @@ use Tickets | Each ticket or pass you hold: whose it is, the seat, and whether i
 +AttachmentID -> Attachments | A picture or PDF of the ticket, for when there is no signal.
 +HeldInText TEXT | Which app or wallet has it.
 ~AttendeeName TEXT | Only if the ticket is in a name, as some venues check.
-
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table EventAccess | Accessibility offered at one performance, screening, game or meeting: captions, signing, audio description, relaxed.
 @done RequestStatus = Not needed, Asked, Confirmed, Not available
 @home I02
@@ -377,6 +377,7 @@ IsBlackedOut BOOLEAN! =false | On = your area can't see it here, even if you pay
 check OrganizationID IS NOT NULL OR TVChannelID IS NOT NULL OR RadioStationID IS NOT NULL OR NameText IS NOT NULL
 
 table RegularEvents | Something that happens on the same day every week or month: an open mic, open court, trivia night, jam session, family skate.
+@done IsActive = 0
 @home I02
 @also C09 C08 C05 C01 C11 I03 D04
 @title Name
@@ -2422,6 +2423,7 @@ PaidDate DATE | Leave empty until the money is in your hand.
 CalendarEventID -> CalendarEvents | For a spot that is still coming up, so it blocks your evening.
 ClipURL TEXT
 check PerformedAt IS NOT NULL OR PerformedDate IS NOT NULL
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table PerformanceJokes | How each joke did that night, in the order you told them.
 @home C09
 @part StagePerformances
@@ -3000,6 +3002,7 @@ DatesText TEXT | Rehearsals, filming or show dates, so you can check your calend
 HeadshotAttachmentID -> Attachments | So you look the same at the callback.
 TapeURL TEXT | An unlisted link you sent. The file itself can go with your files.
 check TheaterProductionID IS NOT NULL OR ProjectText IS NOT NULL OR RoleText IS NOT NULL
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table AuditionPieces | What you performed at an audition.
 @home C11
 @part Auditions
@@ -3125,7 +3128,7 @@ StorageLocationID -> StorageLocations
 SafetyText TEXT | e.g. Stage weapon: locked up between shows.
 TaskID -> Tasks
 Notes TEXT
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table ProductionCalls | One rehearsal, tech or show call: which scenes, and who needs to be there when.
 @home C11
 @also K02

@@ -152,7 +152,7 @@ use Appliances | What an appliance or built-in system needs beyond its Belonging
 @home G01
 @also G03
 @part Belongings
-@title ApplianceType, BelongingID
+@title BelongingID | ApplianceType
 @date InstalledDate | Happened
 @basic ApplianceType BelongingID HomeID InstalledDate PowerSource ServesText
 @list InstalledDate TypicalLifeYears PlannedReplaceYear HomeID
@@ -849,6 +849,7 @@ use RentCharges | Rent and fees as they come due, for a tenant or a landlord.
 +PaidDate DATE | Filled in when payments cover it all.
 
 use RentPayments | Rent paid or received. Kept in the lease's own history, so paid-to-date is always provable.
+@money Amount | Spent | PaidDate | RentChargeID.LeaseID.MyRole = Tenant, Subtenant
 @home G01
 @also D02
 @part Leases
@@ -870,7 +871,6 @@ use RentPayments | Rent paid or received. Kept in the lease's own history, so pa
 +HasReceipt BOOLEAN! =false | Ask for one when you pay cash.
 +Notes TEXT
 +PaymentStatus TEXT! =Received [Pending, Received, Bounced, Refunded] | Only received payments count toward the rent.
-
 use MaintenanceRequests | A repair you asked a landlord for, or a tenant asked you for, with proof and dates.
 @done Status = Completed, Refused, Canceled
 @done CompletedAt
@@ -980,7 +980,7 @@ use PropertyInspections | A dated record of a home's or vehicle's condition: mov
 +ResultNumber DECIMAL(10,2) | When the test gives a number, e.g. radon.
 +ResultUnit TEXT | e.g. pCi/L.
 +IsNextDone BOOLEAN! =false | Turned on by the next walk-through.
-
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table InspectionItems | One thing noted in an inspection or a walk-through: its condition, a photo, how urgent, and who fixes it.
 @home G04
 @also G01
@@ -2615,6 +2615,7 @@ HowIFeltAfter TEXT [Better, Same, Worse]
 Notes TEXT
 
 # ------------------------------------------------------------ family history
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 use FamilyTrees
 @home G02
 @also I04
@@ -3340,7 +3341,7 @@ ClaimPaidAmount DECIMAL(10,2)
 Status TEXT! =Planning [Planning, On hold, Packing, Moving, Unpacking, Done, Canceled]
 Notes TEXT
 check FromHomeID IS NULL OR ToHomeID IS NULL OR FromHomeID <> ToHomeID
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table PlannedCosts | What you plan to spend on one thing (a trip, a move, closing on a home, an occasion's gifts), line by line, next to what was really paid. Monthly budgets are in Budgets.
 @home D02
 @also D02
@@ -3819,7 +3820,7 @@ use RentalApplications | An application to rent: yours for a place, or one you r
 +PetsText TEXT
 +ReferencesText TEXT | Past landlords and work: who was asked and what they said.
 +ScreeningText TEXT | Landlords: what you checked and the result. Use the same steps for everyone. Never keep the report or ID numbers here.
-
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table HomeOffers | An offer to buy a home, yours or one made to you, with every deadline to closing.
 @done Status = Closed, Rejected, Fell through, Withdrawn
 @done Status = Countered, Accepted, Under contract for OfferEndsAt
@@ -4416,6 +4417,7 @@ SalesAmount DECIMAL(10,2)
 Cost DECIMAL(10,2)
 Notes TEXT
 check PetID IS NOT NULL OR PetHabitatID IS NOT NULL
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table HiveInspections | One look inside a hive: queen, brood, food, mites and honey.
 @home G05
 @also J02
@@ -4762,6 +4764,7 @@ use Vehicles | A car, truck, motorcycle, bike, scooter, boat, trailer or RV you 
 ~LicensePlate TEXT
 ~ModelYear INTEGER | e.g. 2019.
 ~PlateStateKey TEXT | The state on the plate.
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 use VehicleDrivers
 @home G06
 @also G02 D06
@@ -4928,6 +4931,7 @@ use VehicleRegistrations | Registration, inspection, emissions, permits and titl
 +AttachmentID -> Attachments
 +DocumentLastFour TEXT | Last four only. Never the full number.
 +LocalRuleID -> LocalRules | The state or county rule behind it: how often, what to bring, the late fee.
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 use VehicleTrips | A mileage log entry for work, medical care, a charity or your own use.
 @home G06
 @blur FromText ToText Notes ReasonText
@@ -4969,7 +4973,7 @@ use VehicleTrips | A mileage log entry for work, medical care, a charity or your
 +ParkingAndTolls DECIMAL(8,2) | Leave out parking you already saved in Parking.
 +IsReimbursed BOOLEAN! =false
 +ReimbursedAmount DECIMAL(8,2)
-
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table TireSets | A set of tires: size, age, miles and the right pressure.
 @done Status = Replaced, Sold
 @home G06
@@ -5178,7 +5182,7 @@ HasFuelStabilizer BOOLEAN
 InsuranceChangedText TEXT | e.g. Dropped to storage coverage. Change it back first.
 Odometer INTEGER | Miles.
 Notes TEXT
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table CarSeats | A child car seat: limits, and who it's fitted for. The seat itself, with its expiration date, is in Belongings.
 @home G06
 @also G02 G03

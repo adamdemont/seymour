@@ -9,6 +9,19 @@ export function guessTitle(t) {
 const YEARLY = new Set(['Birthday', 'Anniversary']);
 const TEXTY = /^(Name|Title|Description|Notes?|Content|Body|Summary|Text|Topic|Subject|Nickname|Brand|Reason|Outcome|Keywords|Symptoms|Ingredients|Instructions)$|(Name|Text|Notes)$/;
 export const words = (s) => String(s).replace(/(Date|At|On)$/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
+const SMALL = new Set(['ID', 'URL', 'IMEI', 'VIN', 'GPA', 'HSA', 'FSA', 'PIN', 'IP', 'MRI', 'DNS', 'HOA', 'ISBN', 'APR', 'APY', 'AI', 'TV', 'PDF', 'GPS', 'RV', 'ZIP', 'EIN', 'NPI', 'UV']);
+/** What a person sees above a field: the table's own @label, or the column name in plain words. */
+export function fieldLabel(t, col) {
+  if (t.meta?.labels?.[col]) return t.meta.labels[col];
+  const c = t.columns.find((x) => x.name === col); let s = col;
+  if (c?.references) s = s.replace(/ID$/, ''); else if (/EntityKey$/.test(s)) s = 'About';
+  if (c?.type === 'BOOLEAN') s = s.replace(/^(Is|Has)(?=[A-Z])/, (m) => (m === 'Has' ? 'Has' : ''));
+  s = s.replace(/(?<=[a-z])(Text|Key)$/, '');
+  const w = s.replace(/([a-z\d])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').split(' ');
+  if (c?.type === 'DATETIME' && w.length > 1 && w.at(-1) === 'At') w.pop();
+  if (c?.type === 'DATE' && w.length > 2 && w.at(-1) === 'Date') w.pop();
+  return w.map((x, i) => (SMALL.has(x) ? x : i ? x.toLowerCase() : x)).join(' ').replace(/ url$/i, ' link').replace(/^URL$/, 'Web link');
+}
 /** A day as stored text (1985, 1985-09, 1985-09-09) from a DATE or DATETIME value, in the person's own time zone. */
 export function day(v, type) {
   if (v === null || v === undefined || v === '') return null;
@@ -25,12 +38,19 @@ export function titleOf(t, row, tables, lookup, parts = null, depth = 0) {
     if (!c.references) return c.type === 'DATETIME' ? day(v, c.type) : String(v);
     const r = tables.get(c.references); const linked = depth < 3 && r ? lookup(c.references, v) : null;
     return linked ? titleOf(r, linked, tables, lookup, null, depth + 1) : null;
-  }).filter(Boolean).join(' ').trim();
+  }).filter(Boolean).filter((x, i, l) => !i || x.toLowerCase() !== l[i - 1].toLowerCase()).join(' ').trim();
   if (!out && !parts) for (const other of t.meta.titleElse ?? []) { const x = titleOf(t, row, tables, lookup, other, depth); if (x) return x; }
   return out || null;
 }
 /** A date stops needing you once the row says it's settled: paid, returned, canceled (the table's @done lines). */
-export const isDone = (t, row, col) => (t.meta.done ?? []).some((d) => (!d.dates || d.dates.includes(col)) && (d.is ? d.is.includes(row[d.col]) : row[d.col] !== null && row[d.col] !== undefined && row[d.col] !== 0 && row[d.col] !== ''));
+const read = (t, row, path, tables, lookup) => {
+  let v = row; let at = t;
+  for (const p of path.split('.')) { if (typeof v !== 'object' || v === null) { v = at ? lookup(at.name, v) : null; if (!v) return null; } const c = at?.columns.find((x) => x.name === p); v = v[p]; at = c?.references ? tables.get(c.references) : null; }
+  return v ?? null;
+};
+const meets = (d, t, row, tables, lookup) => { const v = read(t, row, d.col, tables, lookup); const yes = d.is ? d.is.includes(String(v)) : v !== null && v !== 0 && v !== ''; return d.not ? !yes : yes; };
+export const isDone = (t, row, col, tables, lookup) => (t.meta.done ?? []).some((d) => (!d.dates || d.dates.includes(col)) && meets(d, t, row, tables, lookup));
+const SETTLES = new Set(['Owed', 'OwedToYou', 'Planned']);
 export function registryRows(t, row, tables, lookup) {
   const record = {
     EntityType: t.name, EntityKey: row.Key, Title: titleOf(t, row, tables, lookup),
@@ -41,9 +61,9 @@ export function registryRows(t, row, tables, lookup) {
   const live = !row.TrashedAt; const type = (n) => t.columns.find((c) => c.name === n)?.type;
   const dates = !live ? [] : t.meta.dates.flatMap((d) => {
     const v = day(row[d.col], type(d.col)); if (!v) return [];
-    return [{ EntityType: t.name, EntityKey: row.Key, DateField: d.col, DateKind: d.kind, Label: d.label || words(d.col), DateValue: v, MonthDay: YEARLY.has(d.kind) && v.length === 10 ? v.slice(5) : null, LeadDays: d.lead ?? null, IsDone: isDone(t, row, d.col) ? 1 : 0, ModuleCode: t.meta.home ?? null }];
+    return [{ EntityType: t.name, EntityKey: row.Key, DateField: d.col, DateKind: d.kind, Label: d.label || fieldLabel(t, d.col), DateValue: v, MonthDay: YEARLY.has(d.kind) && v.length === 10 ? v.slice(5) : null, LeadDays: d.lead ?? null, IsDone: isDone(t, row, d.col, tables, lookup) ? 1 : 0, ModuleCode: t.meta.home ?? null }];
   });
-  const money = !live ? [] : t.meta.money.flatMap((m) => (row[m.col] === null || row[m.col] === undefined ? [] : [{ EntityType: t.name, EntityKey: row.Key, MoneyField: m.col, MoneyKind: m.kind, Amount: Number(row[m.col]), MoneyDate: m.date ? day(row[m.date], type(m.date)) : null, ModuleCode: t.meta.home ?? null }]));
+  const money = !live ? [] : t.meta.money.flatMap((m) => (row[m.col] === null || row[m.col] === undefined || (m.if && !meets(m.if, t, row, tables, lookup)) || (SETTLES.has(m.kind) && isDone(t, row, m.date, tables, lookup)) ? [] : [{ EntityType: t.name, EntityKey: row.Key, MoneyField: m.col, MoneyKind: m.kind, Amount: Number(row[m.col]), MoneyDate: m.date ? day(row[m.date], type(m.date)) : null, TransactionKey: row.TransactionID ? lookup('Transactions', row.TransactionID)?.Key ?? null : null, ModuleCode: t.meta.home ?? null }]));
   const search = live && !t.meta.partOf ? { Title: record.Title, Body: t.columns.filter((c) => c.type === 'TEXT' && !c.options && TEXTY.test(c.name) && row[c.name]).map((c) => row[c.name]).join(' ') } : null;
   return { record, dates, money, search };
 }

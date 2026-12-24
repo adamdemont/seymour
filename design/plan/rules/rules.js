@@ -259,10 +259,10 @@ export const rules = [
       { add: 'RecordReminders', if: [['MailBallotRequestDeadline', 'filled']], set: { Label: 'Last days to ask for a mail ballot', DateField: 'MailBallotRequestDeadline', RemindAt: '{MailBallotRequestDeadline - 7 days}' }, about: 'row' }] },
   { key: 'R-37', name: 'Your income changed', when: 'Your income changes', then: 'Rechecks benefits, tax withholding and the budget.', why: 'All three use income, and some benefits must be told.', modules: ['A01', 'E06', 'D09', 'D02'], mode: 'Ask first',
     trigger: { table: 'PayRates', event: 'added', if: [['PersonOrganizationID.PersonID.IsMe', 'is', 1], { exists: { table: 'PayRates', where: [['PersonOrganizationID', 'is', '{PersonOrganizationID}']], atLeast: 2 } }] },
-    look: [{ sum: 'cases', table: 'BenefitCases', where: [['Status', 'in', ['Active', 'Renewing']]], field: 'ID' }],
+    look: [{ sum: 'cases', table: 'BenefitCases', where: [['Status', 'in', ['Active', 'Renewing', 'Renewal sent']]], field: 'ID' }],
     say: 'Your pay changed. Recheck {cases.count} benefits, your tax withholding and the budget?',
     do: [
-      { each: 'benefit', table: 'BenefitCases', where: [['Status', 'in', ['Active', 'Renewing']]], do: [{ add: 'Tasks', set: { Name: 'Tell {benefit.Program} about your new pay', DueDate: '{today + 10 days}', ModuleCode: 'E06', IsPrivate: true, EntityType: 'BenefitCases', EntityKey: '{benefit.Key}' } }] },
+      { each: 'benefit', table: 'BenefitCases', where: [['Status', 'in', ['Active', 'Renewing', 'Renewal sent']]], do: [{ add: 'Tasks', set: { Name: 'Tell {benefit.Program} about your new pay', DueDate: '{today + 10 days}', ModuleCode: 'E06', IsPrivate: true, EntityType: 'BenefitCases', EntityKey: '{benefit.Key}' } }] },
       { add: 'Tasks', set: { Name: 'Check your tax withholding (W-4)', DueDate: '{today + 14 days}', RelatedURL: 'https://www.irs.gov/individuals/tax-withholding-estimator', ModuleCode: 'D09' } },
       { add: 'Tasks', set: { Name: 'Update the budget for your new pay', DueDate: '{today + 7 days}', ModuleCode: 'D02' } }] },
   { key: 'R-38', name: 'Updates are ending', when: 'A device or system is six months from losing updates', then: 'Adds it to the replace-or-keep list with the backup steps.', why: 'Unsupported devices are the easy way in for attackers.', modules: ['L01', 'L02', 'L04'], mode: 'By itself',

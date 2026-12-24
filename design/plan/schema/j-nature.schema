@@ -742,6 +742,7 @@ Result TEXT [Too soon to tell, Helped, No change, Made it worse]
 Notes TEXT
 
 # ============================================================ J01 Geography
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table Landforms | A natural place on land: a peak, cave, canyon, arch, dune, volcano or overlook, visited or on your list. Trails and waters have their own lists.
 @home J01
 @also I01 I02 J02
@@ -1053,7 +1054,7 @@ RigLengthFeet INTEGER | The longest RV or trailer that fits, as posted.
 CellSignal TEXT [Good, Spotty, None, Unknown]
 PetsAllowed BOOLEAN | Empty means not known.
 NoiseText TEXT | Road, trains, generators, neighbors.
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table PlaceConditions | What you found on a day: mud, ice, a bridge out, clear water, peak color. Your own reports show when a place is at its best.
 @home J01
 @also J02 J04 J06 I02
@@ -1948,7 +1949,7 @@ AddedText TEXT | What you put in and how much.
 Cost DECIMAL(8,2) | Lab fee or kit, once.
 Notes TEXT
 check TestedWaterID IS NOT NULL OR WaterPlaceID IS NOT NULL
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table WaterTestResults | Each number from a test, beside the range you aim for.
 @home J02
 @also G01 G05 J06
@@ -2484,7 +2485,7 @@ use Seeds | Your seed box: packets, saved seed and bulbs, with age, sprouting te
 +check SproutPercent IS NULL OR SproutPercent BETWEEN 0 AND 100
 +check SpeciesID IS NOT NULL OR Variety IS NOT NULL
 +IsOrganic BOOLEAN | Certified organic on the packet. Empty means it doesn't say.
-
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table Propagations | A batch of cuttings, divisions, layers or grafts: method, date and how many took.
 @home J04
 @title SpeciesID, Variety, Method, StartedDate
@@ -2652,7 +2653,7 @@ Cost DECIMAL(10,2) | What this visit cost you.
 AttachmentID -> Attachments | The written report.
 NextCheckDate DATE | Kept on the newest check only; a new check clears the old date.
 Notes TEXT
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table ForagingSpots | A place you pick something each year: what, when, whose land, which rule. Private by default.
 @home J04
 @also J05 F02
@@ -2764,7 +2765,7 @@ AttachmentID -> Attachments
 Cost DECIMAL(8,2)
 RetestDate DATE | Every three years is plenty for most yards. Kept on the newest test only.
 atmostone GardenID, GardenBedID, LawnID, CompostPileID
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table CompostPiles | A compost pile, tumbler, worm bin or leaf pile.
 @done Status = Used, Stopped
 @home J04
@@ -2971,6 +2972,7 @@ Notes TEXT
 ClearedDate DATE | You emptied the plot and gave back the key.
 
 # ============================================================ J05 Fungus
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table FungusFindDetails | What to write down about a mushroom, bracket or lichen so an expert can name it later. There is no "safe to eat" box, on purpose.
 @home J05
 @part Sightings
@@ -3127,7 +3129,7 @@ ExpectedHarvestDate DATE
 Cost DECIMAL(8,2) | What the kit or plugs cost.
 Notes TEXT
 GrowingOnPounds DECIMAL(6,1) | Dry weight of the straw or sawdust, to see how much you get for it.
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table MushroomGrowLogs | One look at a grow: stage, humidity, temperature, misted, trouble.
 @home J05
 @part MushroomGrows

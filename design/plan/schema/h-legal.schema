@@ -246,7 +246,7 @@ use ContractObligations | What each side promised, as a checklist: work, payment
 @label ProofAttachmentID | Proof
 @label SortOrder | Order in the list
 @home H01
-@money PaidAmount | Planned | DoneDate
+@money PaidAmount | Spent | DoneDate | ResponsibleParty = Me
 @also K03
 @part Contracts
 @title Description
@@ -1227,7 +1227,7 @@ Result TEXT! =Waiting [Waiting, Served, Not home, Refused, Wrong address, Return
 ProofAttachmentID -> Attachments | The signed form or green mail card.
 ProofFiledDate DATE | The case can stall until the court has it.
 Cost DECIMAL(8,2) | The sheriff's or server's fee, or postage.
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 use MatterDeadlines | A date you can't miss, how it was counted, and proof that you met it.
 @done Status = Done, Not needed, Moved, Missed
 @done DoneDate
@@ -1557,7 +1557,7 @@ EndDate DATE | When they finished or you let them go. Ask for your file.
 ContractID -> Contracts | The signed fee agreement.
 HowTheyUpdateMe TEXT | How often, and by phone, email or portal.
 check ContingencyPercent IS NULL OR ContingencyPercent BETWEEN 0 AND 100
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table LegalTimeEntries | Time spent on a matter or an estate: a lawyer's billed time, or your own hours.
 @basic WorkDate Minutes Description LegalMatterID EstateID WorkedByPersonID Amount
 @list Minutes WorkedByPersonID Amount IsPaid
@@ -1813,7 +1813,7 @@ AmountReceived DECIMAL(8,2) | The court's check.
 ProofAttachmentID -> Attachments | The clerk's proof of service for work.
 NextEligibleDate DATE | You can often say no to a new summons until then.
 Notes TEXT
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table JuryJobNotices | One job you told about jury duty and what it pays while you serve. Two jobs, two rows.
 @basic JuryServiceID PersonOrganizationID ToldDate PaidDays ProofSentDate
 @list ToldDate PaidDays MustTurnPayOver ProofSentDate
@@ -1967,7 +1967,7 @@ CertifiedCopiesOrdered INTEGER | Most people need three to five.
 AttachmentID -> Attachments | You'll show it everywhere.
 Status TEXT! =Planning [Planning, Filed, Approved, Updating, Done, Stopped] | Updating = working through the list of places to tell.
 Notes TEXT
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table RecordClearings | An old case you may be able to seal or clear: the facts, when you might qualify, and each step.
 @date MayTryAgainDate | Starts | 30 | You can ask again
 @date DecisionDate | Happened
@@ -2032,7 +2032,7 @@ RecordCheckedDate DATE | When you last looked at your own record to be sure.
 RemovedFromText TEXT | Background check companies you told, and what they said.
 AttachmentID -> Attachments | Keep it for good; you may need to show it.
 Notes TEXT
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 use ImmigrationCases | One immigration application or petition: form, dates, status and who is helping. The full receipt number stays with you.
 @blur AskAboutItDate NextFilingFromDate
 @date AskAboutItDate | FollowUp | 0 | You can ask about the case
@@ -2121,7 +2121,7 @@ use ImmigrationCases | One immigration application or petition: form, dates, sta
 ~FiledDate DATE | The date on the receipt notice.
 ~ServiceCenter TEXT | The office named on the receipt notice.
 ~AttorneyPersonID -> People | Only a lawyer or an accredited helper may give advice.
-
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table ImmigrationStatusUpdates | Each time an immigration case's official status changed, so you can see how long every step took.
 @home H02
 @blur StatusText WhatItMeans
@@ -2489,7 +2489,7 @@ use RecordsRequests | A request for public records, your own file, a court recor
 ~SentDate DATE | The reply clock starts when they get it.
 ~DueDate DATE | Federal offices get 20 working days, and can ask for more. States differ.
 ~Fee DECIMAL(10,2) | What you truly paid.
-
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table ShareLinkOpens | Each time a shared link was opened, and what was looked at.
 @basic ShareLinkID OpenedAt WhatWasOpened
 @list WhatWasOpened WasDownloaded DeviceText
@@ -2634,7 +2634,7 @@ use EstateDocuments | Each paper in a plan: whether it is done, who it names and
 ~AttorneyPersonID -> People | Who wrote it, if a lawyer did.
 ~SignedDate DATE | A year or month is fine for an old paper.
 ~Notes TEXT
-
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table EstateDocumentPeople | Who a document names or who signed it: executor, trustee, agents, backups, witnesses.
 @basic EstateDocumentID Role PersonID OrganizationID NameText ChoiceOrder Asked
 @list ChoiceOrder Asked HasCopy ActsWithOthers

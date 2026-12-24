@@ -247,7 +247,7 @@ check PlaceName IS NOT NULL OR OrganizationID IS NOT NULL
 check AccountID IS NOT NULL OR PaymentCardID IS NOT NULL
 index Status
 CheckByDate DATE | When to look that the next payment used the new card or account.
-
+OnlineAccountID -> OnlineAccounts | The sign-in that has this card saved.
 use Transactions | Every movement of money, once. In is positive, out is negative.
 @home D01
 @also D02 D03 D07 D08 D09 A04 K07
@@ -1214,6 +1214,7 @@ use LoanDetails | What a debt costs and how it is paid, for a card, loan or mort
 ~OriginalAmount DECIMAL(14,2) | What was borrowed at the start.
 ~StatementDate DATE | The day that balance was true.
 ~MinimumPayment DECIMAL(12,2) | The least you can pay this month.
++ContractID -> Contracts
 table LoanPayments | How one payment was divided: principal, interest, escrow and any extra. Interest saved is worked out from the extra.
 @home D03
 @also G01 G06 D09
@@ -2129,7 +2130,8 @@ table LostAccountSearches | An official place you searched for an old plan or fo
 @label PersonOrganizationID | Old job
 @label AmountText | Amount shown
 @label ClaimLastFour | Claim number, last four
-@done Result = Nothing found, Claimed, Not mine for FollowUpDate
+@done Result = Paid, Not mine
+@done Result = Nothing found for FollowUpDate
 SiteName TEXT! | e.g. Retirement Savings Lost and Found.
 SiteURL TEXT
 SearchType TEXT! =Old employer plan [Old employer plan, Pension, Unclaimed property, Savings bond, Bank account, Life insurance]

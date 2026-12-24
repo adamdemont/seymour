@@ -3976,6 +3976,7 @@ use CareProducts | One bottle, tube or brush: opened, replace-by, price, and wou
 +AmountLeft TEXT [Full, Half, Low, Empty] | Low puts it on your shopping list if you'd buy it again.
 ~Price DECIMAL(8,2) | Counts as spent on the day you bought it. For something you only want, leave it empty and put the price in notes.
 use CareRoutines | A routine for a person or the whole home: morning, after school, bedtime, weekly, seasonal, wind-down. The short version still counts. Sitters and the morning board show the same steps.
+@done IsActive = 0
 @basic Name Schedule PersonID RoutineKind TimeText DaysText
 @list Schedule TimeText NextDueDate IsActive
 @group Reminders: NextDueDate PromptText IsActive
@@ -4399,6 +4400,7 @@ EntityKey TEXT
 Notes TEXT
 check Helped IS NULL OR Helped BETWEEN 1 AND 5
 table CrisisPlans | A written plan for the hardest moments, best made with a counselor. Opens offline from every screen in Mental.
+@done IsActive = 0
 @basic Name MadeWithDoctorID MadeDate ReviewDueDate SharedWithText
 @list MadeDate ReviewDueDate IsActive
 @label SharedWithText | Who has a copy
@@ -4673,6 +4675,7 @@ extend Interactions
 +FeltAfter TEXT [Lifted up, Same, Drained] | For noticing who is good for you. Private to you.
 @also F06
 table LovedOneSupport | How to be there for someone who is struggling, and how to look after yourself doing it.
+@done IsActive = 0
 @basic PersonID SituationText HelpsText AvoidText NextCheckInDate CheckInEveryDays
 @list NextCheckInDate CheckInEveryDays
 @label SituationText | What's going on

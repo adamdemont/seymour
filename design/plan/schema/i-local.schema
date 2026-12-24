@@ -87,6 +87,7 @@ Status TEXT! =To ask [To ask, Asked, Confirmed, Refused, Not needed] | Get it in
 Notes TEXT | Who you talked to and what they said.
 
 use TripDestinations | Each stop on a trip, in order, with the dates you're there and its time zone.
+@done TripID.Status = Canceled
 @home I01
 @blur ArrivalDate DepartureDate Latitude Longitude
 @also I05 I04 J01
@@ -122,6 +123,7 @@ use TripDestinations | Each stop on a trip, in order, with the dates you're ther
 ~ArrivalDate DATE | A year alone is fine for an old trip.
 
 table TripRequirements | One thing each traveler needs in order to go: a passport valid long enough, a visa, a permit, a vaccine, a pet certificate.
+@done TripID.Status = Canceled
 @blur PersonMedicationID
 @home I01
 @also E05 F05 G05 K06
@@ -207,6 +209,7 @@ use Airports | Airports, added the first time you use one.
 +LoungeNotes TEXT | Lounges you can use, where they are and which card gets you in.
 
 use Reservations | Anything booked or being considered: flights, stays, cars, trains, tours, tables and waitlists. Compare choices, then mark the one you book.
+@done TripID.Status = Canceled
 @home I01
 @also I02 K02 D02 K06
 @title Name
@@ -330,7 +333,7 @@ use Reservations | Anything booked or being considered: flights, stays, cars, tr
 +PriceCheckedDate DATE | When you last looked at the price.
 +PointsExpected INTEGER | Miles or points this booking should bring.
 +PointsPostedDate DATE | Empty weeks after the trip = ask for the missing points.
-
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table LodgingDetails | A place to stay in full: every fee, the distance, beds, access and check-in, so choices compare fairly.
 @home I01
 @blur CheckInSteps RoomNumberText
@@ -627,8 +630,9 @@ Notes TEXT
 atmostone ReservationID, FlightSegmentID
 check ReservationID IS NOT NULL OR FlightSegmentID IS NOT NULL OR TripID IS NOT NULL
 AppealByDate DATE | After a no: the last day for a complaint, a card dispute or your insurer.
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 use ItineraryItems | One stop or activity in a trip or day out, in order, with travel time to it.
+@done TripID.Status = Canceled
 @blur AddressID Latitude Longitude
 @home I01
 @also I02 I04 K02
@@ -2959,7 +2963,7 @@ InsuranceClaimID -> InsuranceClaims | Some policies cover spoiled food.
 CreditAmount DECIMAL(8,2) | What the company took off the bill.
 Notes TEXT
 check EndedAt IS NULL OR EndedAt >= StartedAt
-
+StormID -> Storms | The storm that caused it.
 table DamageItems | One thing a storm, fire or flood damaged: photos before and after, cost to fix, and which claim or aid covers it.
 @home I05
 @also G01 G03 G06 D06 D09 E06

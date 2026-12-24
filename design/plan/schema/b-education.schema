@@ -678,7 +678,7 @@ Notes TEXT
 SortOrder INTEGER
 oneof SchoolApplicationID, PersonScholarshipID, AidFormID
 @money Cost | Spent | SentDate
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table ApplicationActivities | Your activities, jobs, family duties and honors, worded the way applications ask for them. Write each once and use it on every form.
 @home B01
 @also A02 G02
@@ -949,7 +949,7 @@ use PersonScholarships | A scholarship or grant you found, applied for or won, w
 ~IsRenewable BOOLEAN! =false | You can get it again another year.
 ~Eligibility TEXT | Who may apply, in their words.
 ~InfoURL TEXT | The page that describes it.
-
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table AidForms | One year's FAFSA, CSS Profile or state form: opens, due, signed, sent and what came back.
 @home B01
 @blur IncomeBand StudentAidIndex Notes
@@ -1273,7 +1273,7 @@ DecidedDate DATE | The day they answered.
 DecidedByPersonID -> People | Who decided. Useful if it goes missing later.
 Notes TEXT
 @money SavedAmount | Saved | DecidedDate
-
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table CourseMatches | A class at one school that counts as a class at another, who says so, and what it costs there.
 @home B01
 @title CourseID, MatchingCourseID

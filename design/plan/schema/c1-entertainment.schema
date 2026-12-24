@@ -81,7 +81,7 @@ use WorkRelations | How two works are connected: sequel, adaptation, cover, samp
 @label RelatedWorkID | Of this one
 @label SourceURL | Source link
 ~WorkID -> Works! | e.g. Aliens, when it is the sequel of Alien.
-~RelationType TEXT! [Sequel, Prequel, Adaptation, Novelization, Remake, Reboot, Spin-off, Expansion, Standalone expansion, Soundtrack, Translation, Cover, Remix, Live version, Different cut, Sample, Homage, Parody, Reference, Inspired by, Companion, Compared to, Easter Egg, Quotation, Lyric mention] | Read as "this work is the ... of the other one".
+~RelationType TEXT! [Sequel, Prequel, Adaptation, Novelization, Remake, Reboot, Spin-off, Expansion, Standalone expansion, Soundtrack, Translation, Cover, Remix, Live version, Different cut, Sample, Homage, Parody, Reference, Inspired by, Companion, Compared to, Easter Egg, Quotation, Lyric mention, Talks about] | Read as "this work is the ... of the other one".
 +AnnouncedDate DATE | For an adaptation on its way.
 +Note TEXT
 +SourceURL TEXT | Where you read about it.
@@ -964,7 +964,7 @@ use LibraryLoans | Something borrowed from a library or on hold: a book, film, g
 ~HoldDate DATE | The day you asked for it.
 +FeeStatus TEXT [Owed, Paid, Waived, Refunded] | Libraries often drop a fee, or give it back when a lost book turns up.
 +FromLibraryText TEXT | For a loan from another library: who sent it. It often can't be renewed.
-
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 use Playlists | Your playlists and listening queues as plain lists. They outlive any service, and export as a file.
 @home C05
 @also C06 C07 I01
@@ -1937,6 +1937,7 @@ ToolSizeText TEXT | The needles, hook, blade or machine it asks for, e.g. US 7, 
 CorrectionsURL TEXT | The designer's list of fixes. Check it before you start.
 TechniquesText TEXT | Skills it uses, e.g. lace, short rows, dovetails.
 check BelongingID IS NULL OR PricePaid IS NULL
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table PatternNeeds | A material or tool a pattern asks for. Compared with your stash and gear to answer "can I make this now?"
 @home C02
 @part Patterns
@@ -2188,7 +2189,7 @@ use PracticeSessions | Time practiced: what you worked on, how it went, and a re
 @money LessonCost | Spent | PracticeDate
 ~Rating INTEGER | 1 to 5.
 +CalendarEventID -> CalendarEvents | The lesson or rehearsal on your calendar.
-
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table Palettes | A set of colors, picked by hand or from a photo.
 @home C02
 @title Name
@@ -2317,6 +2318,7 @@ Notes TEXT
 check FramesShot IS NULL OR FramesShot >= 0
 
 # ------------------------------------------------------------ collections
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 use Collections | A collection of cards, coins, stamps, comics, records, figures or anything else.
 @home C02
 @also C05 C03 G03 D06 D07
@@ -2455,6 +2457,7 @@ use CollectibleItems | One collected item, or one you want: grade, set, and what
 +NumberedText TEXT | For a numbered piece, e.g. 12 of 99.
 +GradingSentDate DATE
 +GradingExpectedDate DATE | When the grader says it should be done.
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 use Listings | Something you have up for sale: a collectible, a belonging or a piece you made.
 @done Status = Ended, Sold, Canceled
 @basic Title CollectibleItemID BelongingID ListPrice MarketplaceOrganizationID Status ListingURL
@@ -3402,6 +3405,7 @@ DurationSeconds INTEGER | How long it runs, so a set list adds up.
 check BelongingID IS NULL OR PricePaid IS NULL
 
 # ------------------------------------------------------------ columns on tables others own
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 extend Establishments
 @also C01 C02 C03 C04
 +SpecialtyType TEXT [Arcade, Game café, Game store, Bookstore, Used bookstore, Comic shop, Record store, Instrument shop, Craft store, Yarn or fabric shop, Makerspace, Art studio, Camera shop, Hobby shop, Other]

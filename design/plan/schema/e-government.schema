@@ -1808,6 +1808,7 @@ ArrivalWindowText TEXT | Inspectors give a window, not a time, e.g. 8 AM to noon
 SomeoneMustBeHome BOOLEAN
 
 # ------------------------------------------------------------ rights and founding documents
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 use Rights | A right or a duty in plain words: where it applies, who enforces it, what to say, and its source. Cards open with no signal.
 @home E05
 @also A01 B01 D03 D08 F05 G01 H02 I01

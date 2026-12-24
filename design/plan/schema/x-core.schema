@@ -235,7 +235,7 @@ use Interactions | Every call, visit, email or letter with a person or an office
 -PersonID, JobApplicationID
 ~ContactPersonID -> People
 ~InteractionType TEXT! =Call [Call, Text, Email, Letter, Chat, Meeting, Visit, Coffee, Event, Informational interview, Video call, Other]
-~Outcome TEXT [Resolved, Waiting on them, Waiting on me, No answer, Refused, Advice, Intro, Referral, Job lead, Favor given, Favor received, Just caught up]
+~Outcome TEXT [Resolved, Waiting on them, Waiting on me, No answer, Left a message, Refused, Advice, Intro, Referral, Job lead, Favor given, Favor received, Just caught up]
 +EntityType TEXT | What it was about: a claim, a bill, an application.
 +EntityKey TEXT
 +StartedAt DATETIME
@@ -962,6 +962,7 @@ table RecordReminders | A reminder on any record and any of its dates: how early
 @group How it reaches you: ForPersonID Channel SentBy BundleKey
 @group Kept by Seymour: RuleID SnoozeCount LastShownAt
 @done DoneAt
+@done IsOn = 0
 @home X
 @blur Label DetailText
 @also K02 K03
@@ -1012,6 +1013,7 @@ DetailText TEXT | What to have ready when it shows.
 
 # ------------------------------------------------------------ files, notes, links, tags
 use Attachments | Every file, once, attached to the record it belongs to. The bytes stay on your devices and in your own cloud.
+@done ShreddedDate for KeepUntilDate
 @basic Name FileName DocumentType DocumentDate PersonID OrganizationID ExpirationDate Notes
 @list DocumentType DocumentDate PersonID OrganizationID ExpirationDate
 @group The paper original: OriginalKept OriginalLocation StorageLocationID PaperNumber PaperDrawerID KeepUntilDate RetentionRuleID ShreddedDate
@@ -3702,6 +3704,7 @@ MonthlyLimit INTEGER | Requests stop at this number, so a bill can't surprise yo
 @label MonthlyLimit | Most requests a month
 @label IsOn | On
 table AIRequests | Exactly what was sent, what came back, and what it cost. Nothing goes without you pressing Send.
+@device
 @basic AIConnectionID Purpose SentText Status
 @list SentAt Status CostText
 @home X

@@ -1083,6 +1083,7 @@ Notes TEXT
 ReferenceLetterReceivedDate DATE
 
 # ============================================================ accomplishments, skills, credentials
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 use Achievements | Everything you did worth telling: a one-line win, an accomplishment, a project, award, publication or talk. One entry feeds reviews, raises, résumés and interviews.
 @home A02
 @also A01 A04 C02 B03 K04
@@ -1952,6 +1953,7 @@ Notes TEXT
 @date MadeDate | Happened
 @also A03 K03 D03
 index Status, DueDate
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table Mentorships | A mentor, mentee or accountability partner: what you're working on and how often you meet. Goals, notes and tasks attach to it.
 @home A03
 @also B02 A01

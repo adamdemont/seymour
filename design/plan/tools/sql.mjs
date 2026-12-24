@@ -62,6 +62,7 @@ CREATE TABLE RecordMoney (
   MoneyKind TEXT NOT NULL,
   Amount REAL NOT NULL,
   MoneyDate TEXT,
+  TransactionKey TEXT, -- two rows naming the same transaction are one payment
   ModuleCode TEXT,
   PRIMARY KEY (EntityType, EntityKey, MoneyField),
   FOREIGN KEY (EntityType, EntityKey) REFERENCES Records (EntityType, EntityKey) ON DELETE CASCADE

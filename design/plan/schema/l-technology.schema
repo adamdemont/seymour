@@ -1120,6 +1120,7 @@ use SoftwareLicenses | What you bought and for how many devices. Where the key i
 ~Seats INTEGER | How many devices or people it allows at once.
 
 # ------------------------------------------------------------ L02 services, trials, data, status
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 use ITServices | Every online or connection service, once: streaming, storage, email, internet, AI. Your plan with it is in Subscriptions.
 @home L02
 @also D02 L03 L04

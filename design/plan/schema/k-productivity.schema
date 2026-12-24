@@ -930,6 +930,7 @@ HideAfterDays INTEGER! =1 | Days it stays on Home once the day has passed.
 IsYearly BOOLEAN! =false | Starts again for next year once the day passes, for a typed date such as the last day of school.
 
 table ShiftPatterns | A repeating schedule that fills the calendar: a plain week, four on three off, a six-week rotation, an on-call week, a custody pattern.
+@done IsActive = 0
 @home K02
 @also A01 G02 F07
 @title Name
@@ -2871,7 +2872,7 @@ use Dates | A date: who (a first name is enough), when, where, a friend who gets
 +Cost DECIMAL(8,2) | Your share.
 +check Rating IS NULL OR Rating BETWEEN 1 AND 5
 @money Cost | Spent | StartAt
-
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 use MailItems | Letters, cards and packages, sent or received.
 @done Status = Ready for pickup, Delivered, Missing, Damaged, Returned, Lost for ExpectedDate
 @done Status = Delivered, Returned, Lost for HoldUntilDate
@@ -2939,7 +2940,7 @@ use MailItems | Letters, cards and packages, sent or received.
 ~PostageCost DECIMAL(8,2) | What you paid to send it.
 ~RespondByDate DATE | For a bill, a notice or a friend. You get a nudge three days before.
 ~LetterType TEXT [Bill, Statement, Notice, Tax form, Check, Legal, Medical, Personal, Other] | Legal, tax and medical letters get a deadline check.
-
++TransactionID -> Transactions | The payment in your accounts, so it counts once.
 extend Interactions
 +Direction TEXT [I reached out, They did, Both] | Shows who usually calls first.
 +CalendarEventID -> CalendarEvents

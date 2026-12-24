@@ -23,6 +23,7 @@ use Vehicles | optional new description     start from commons' table (always lo
 @also D02 I01                               modules that show part of it
 @title ModelYear, VehicleModelID, Nickname  columns that name a row (links use the linked row's name; 'text' is literal)
 @subtitle LicensePlate
+@money Amount | Spent | PaidDate | LeaseID.MyRole = Tenant   counted only when this is true (also: not IsPlanned)
 @basic Nickname, ModelYear, MakeModelText        what a form shows first, in this order; the rest sits under More
 @list MakeModelText, Status, PurchaseDate      columns a list shows after the title
 @group Money: PurchasePrice PayoffAmount      a small heading under More
@@ -56,3 +57,15 @@ Appointment, Service, SupportEnds, Deadline. Money kinds: Spent, Earned, Owed, O
 `ID ~ reads ~ writes ~ outside sources ~ how it works ~ connected modules`, for example
 
 `G05-04 ~ Vehicles.ModelYear,VIN; Recalls.* ~ RecallMatches.*; Tasks.Name,DueDate ~ nhtsa ~ Checks each vehicle by model and year weekly; a new recall becomes a match, a Home card and a task. ~ K03 X`
+
+
+## Kinds
+Dates: Expires, Due, Renews, CancelBy, ReturnBy, Starts, Ends, Happened, Birthday, Anniversary, FollowUp, Appointment, Expected, Service, SupportEnds, Deadline.
+Money: Spent, Refunded (lowers what you spent), Earned, Owed, OwedToYou, Owned, Price (information only), Planned, Saved.
+Owed, OwedToYou and Planned amounts stop counting when the table's `@done` line says the row is settled. How every dollar is
+counted once is written at the top of `schema/d1-finances.schema`.
+
+## Records that stay on one device
+`@device` tables never sync. Four Settings keys let a person choose otherwise: `sync-cycle`, `sync-pregnancy`, `sync-recovery`,
+`sync-ballot-notes`. While a key is off, everything about those rows stays too: reminders, files, notes, tasks, history and rule
+runs. See `docs/security-and-sync.md`.

@@ -834,7 +834,7 @@ table ClaimPayments | Money paid on a claim, to you or straight to a shop, lende
 @part InsuranceClaims
 @title PaymentType, Amount
 @date PaidDate | Happened
-@money Amount | Refunded | PaidDate
+@money Amount | Refunded | PaidDate | not PaidTo = Repair shop, Doctor or hospital, Someone else
 @basic InsuranceClaimID Amount PaidDate PaymentType PaidTo
 @list PaidDate PaidTo CheckDepositByDate DepositedDate
 @label InsuranceClaimID | Claim
@@ -1543,6 +1543,7 @@ use Memberships | A club, pass or paid membership: warehouse store, auto club, m
 ~EndDate DATE | The last day it works. Empty while it keeps going.
 
 use MemberBenefits | A perk you have through a membership, library card, old school, insurance, your phone plan, your age, or being a student. Card and job perks live with those; one search covers them all.
+@done UsedOnReservationID for MustBookByDate
 @done Status = Not offered, Not worth it, Ended
 @home D04
 @also D08 A01 D03 I01 B03 C03 I02 D06 G03

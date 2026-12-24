@@ -19,6 +19,8 @@ export const SECRET = /password(?!less)|passcode|\bPIN\b|CVV|SSN|SocialSecurityN
 export const DATE_KINDS = ['Expires', 'Due', 'Renews', 'CancelBy', 'ReturnBy', 'Starts', 'Ends', 'Happened', 'Birthday', 'Anniversary', 'FollowUp', 'Appointment', 'Expected', 'Service', 'SupportEnds', 'Deadline'];
 export const MONEY_KINDS = ['Spent', 'Earned', 'Owed', 'OwedToYou', 'Owned', 'Price', 'Planned', 'Saved', 'Refunded'];
 
+// "MyRole = Tenant, Subtenant", "PaidDate" (filled in), "not IsPlanned"; a dot reads the linked row: "LeaseID.MyRole = Tenant".
+const moneyIf = (v) => { const m = /^(not\s+)?([\w.]+)(?:\s*=\s*(.+))?$/.exec(v.trim()); return { not: !!m[1], col: m[2], is: m[3] ? m[3].split(/\s*,\s*/) : null }; };
 const clone = (x) => structuredClone(x);
 function fromCommons(t) {
   const s = clone(t);
@@ -127,8 +129,8 @@ export function loadPlan({ dir = path.join(HERE, 'schema'), lenient = false } = 
           else if (k === 'basic' || k === 'list') t.meta[k] = v.split(/[\s,]+/).filter(Boolean); // the fields a form shows first; the columns a list shows
           else if (k === 'group') { const m = /^([^:]+):\s*(.+)$/.exec(v.trim()); if (!m) err(`can't read @group ${v}`); else (t.meta.groups ??= []).push({ name: m[1].trim(), cols: m[2].split(/[\s,]+/).filter(Boolean) }); }
           else if (k === 'label') (t.meta.labels ??= {})[p[0]] = p[1];
-          else if (k === 'done') { const m = /^(\w+)(?:\s*=\s*(.+?))?(?:\s+for\s+([A-Z]\w+(?:,\s*\w+)*))?$/.exec(v.trim()); if (!m) err(`can't read @done ${v}`); else (t.meta.done ??= []).push({ col: m[1], is: m[2] ? m[2].split(/\s*,\s*/) : null, dates: m[3] ? m[3].split(/\s*,\s*/) : null, at }); } // these dates stop needing you
-          else if (k === 'money') t.meta.money.push({ col: p[0], kind: p[1], date: p[2] || null, at });
+          else if (k === 'done') { const m = /^([\w.]+)(?:\s*=\s*(.+?))?(?:\s+for\s+([A-Z]\w+(?:,\s*\w+)*))?$/.exec(v.trim()); if (!m) err(`can't read @done ${v}`); else (t.meta.done ??= []).push({ col: m[1], is: m[2] ? m[2].split(/\s*,\s*/) : null, dates: m[3] ? m[3].split(/\s*,\s*/) : null, at }); } // these dates stop needing you
+          else if (k === 'money') t.meta.money.push({ col: p[0], kind: p[1], date: p[2] || null, if: p[3] ? moneyIf(p[3]) : null, at });
           else if (k === 'blur') t.meta.blur.push(...v.split(/[\s,]+/).filter(Boolean));
           else if (k === 'part') t.meta.partOf = v.trim(); // a row that only makes sense inside its parent
           else if (k === 'device') t.meta.device = true; // kept on this device, never synced
@@ -190,6 +192,11 @@ export function loadPlan({ dir = path.join(HERE, 'schema'), lenient = false } = 
     t.meta.also.push(...e.meta.also);
     for (const k of ['dates', 'money']) for (const x of e.meta[k]) if (!t.meta[k].some((y) => y.col === x.col)) t.meta[k].push(x);
     t.meta.blur.push(...e.meta.blur);
+    if (e.meta.done) (t.meta.done ??= []).push(...e.meta.done);
+    if (e.meta.labels) t.meta.labels = { ...e.meta.labels, ...t.meta.labels };
+    for (const g of e.meta.groups ?? []) { const have = (t.meta.groups ??= []).find((x) => x.name === g.name); if (have) have.cols.push(...g.cols.filter((c) => !have.cols.includes(c))); else t.meta.groups.push(g); }
+    for (const k of ['basic', 'list']) if (e.meta[k]) t.meta[k] = [...new Set([...(t.meta[k] ?? []), ...e.meta[k]])];
+    for (const k of ['title', 'subtitle']) if (e.meta[k] && !t.meta[k]) t.meta[k] = e.meta[k];
   }
   // Optional links from commons whose table isn't in the plan are left out (and reported); required ones are errors.
   const dropped = []; const waiting = [];
