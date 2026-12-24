@@ -3146,6 +3146,313 @@
    "PriceLevel": "$"
   }
  ],
+ "PlaceNames": [
+  {
+   "Key": "x-pn-c-us",
+   "PlaceKey": "country:US",
+   "Name": "United States",
+   "PlaceKind": "Country",
+   "ShortName": "US"
+  },
+  {
+   "Key": "x-pn-c-ca",
+   "PlaceKey": "country:CA",
+   "Name": "Canada",
+   "PlaceKind": "Country",
+   "ShortName": "CA"
+  },
+  {
+   "Key": "x-pn-c-gb",
+   "PlaceKey": "country:GB",
+   "Name": "United Kingdom",
+   "PlaceKind": "Country",
+   "ShortName": "GB"
+  },
+  {
+   "Key": "x-pn-c-pl",
+   "PlaceKey": "country:PL",
+   "Name": "Poland",
+   "PlaceKind": "Country",
+   "ShortName": "PL"
+  },
+  {
+   "Key": "x-pn-c-no",
+   "PlaceKey": "country:NO",
+   "Name": "Norway",
+   "PlaceKind": "Country",
+   "ShortName": "NO"
+  },
+  {
+   "Key": "x-pn-c-it",
+   "PlaceKey": "country:IT",
+   "Name": "Italy",
+   "PlaceKind": "Country",
+   "ShortName": "IT"
+  },
+  {
+   "Key": "x-pn-c-fi",
+   "PlaceKey": "country:FI",
+   "Name": "Finland",
+   "PlaceKind": "Country",
+   "ShortName": "FI"
+  },
+  {
+   "Key": "x-pn-c-es",
+   "PlaceKey": "country:ES",
+   "Name": "Spain",
+   "PlaceKind": "Country",
+   "ShortName": "ES"
+  },
+  {
+   "Key": "x-pn-c-de",
+   "PlaceKey": "country:DE",
+   "Name": "Germany",
+   "PlaceKind": "Country",
+   "ShortName": "DE"
+  },
+  {
+   "Key": "x-pn-s-oh",
+   "PlaceKey": "state:US-OH",
+   "Name": "Ohio",
+   "PlaceKind": "State or province",
+   "ShortName": "OH",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York"
+  },
+  {
+   "Key": "x-pn-s-co",
+   "PlaceKey": "state:US-CO",
+   "Name": "Colorado",
+   "PlaceKind": "State or province",
+   "ShortName": "CO",
+   "CountryKey": "country:US",
+   "TimeZone": "America/Denver"
+  },
+  {
+   "Key": "x-pn-s-ny",
+   "PlaceKey": "state:US-NY",
+   "Name": "New York",
+   "PlaceKind": "State or province",
+   "ShortName": "NY",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York"
+  },
+  {
+   "Key": "x-pn-s-mi",
+   "PlaceKey": "state:US-MI",
+   "Name": "Michigan",
+   "PlaceKind": "State or province",
+   "ShortName": "MI",
+   "CountryKey": "country:US"
+  },
+  {
+   "Key": "x-pn-s-pa",
+   "PlaceKey": "state:US-PA",
+   "Name": "Pennsylvania",
+   "PlaceKind": "State or province",
+   "ShortName": "PA",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York"
+  },
+  {
+   "Key": "x-pn-s-ca",
+   "PlaceKey": "state:US-CA",
+   "Name": "California",
+   "PlaceKind": "State or province",
+   "ShortName": "CA",
+   "CountryKey": "country:US",
+   "TimeZone": "America/Los_Angeles"
+  },
+  {
+   "Key": "x-pn-s-ma",
+   "PlaceKey": "state:US-MA",
+   "Name": "Massachusetts",
+   "PlaceKind": "State or province",
+   "ShortName": "MA",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York"
+  },
+  {
+   "Key": "x-pn-s-or",
+   "PlaceKey": "state:US-OR",
+   "Name": "Oregon",
+   "PlaceKind": "State or province",
+   "ShortName": "OR",
+   "CountryKey": "country:US"
+  },
+  {
+   "Key": "x-pn-s-ky",
+   "PlaceKey": "state:US-KY",
+   "Name": "Kentucky",
+   "PlaceKind": "State or province",
+   "ShortName": "KY",
+   "CountryKey": "country:US"
+  },
+  {
+   "Key": "x-pn-s-wy",
+   "PlaceKey": "state:US-WY",
+   "Name": "Wyoming",
+   "PlaceKind": "State or province",
+   "ShortName": "WY",
+   "CountryKey": "country:US",
+   "TimeZone": "America/Denver"
+  },
+  {
+   "Key": "x-pn-s-wa",
+   "PlaceKey": "state:US-WA",
+   "Name": "Washington",
+   "PlaceKind": "State or province",
+   "ShortName": "WA",
+   "CountryKey": "country:US",
+   "TimeZone": "America/Los_Angeles"
+  },
+  {
+   "Key": "x-pn-s-nm",
+   "PlaceKey": "state:US-NM",
+   "Name": "New Mexico",
+   "PlaceKind": "State or province",
+   "ShortName": "NM",
+   "CountryKey": "country:US",
+   "TimeZone": "America/Denver"
+  },
+  {
+   "Key": "x-pn-s-il",
+   "PlaceKey": "state:US-IL",
+   "Name": "Illinois",
+   "PlaceKind": "State or province",
+   "ShortName": "IL",
+   "CountryKey": "country:US",
+   "TimeZone": "America/Chicago"
+  },
+  {
+   "Key": "x-pn-s-on",
+   "PlaceKey": "state:CA-ON",
+   "Name": "Ontario",
+   "PlaceKind": "State or province",
+   "ShortName": "ON",
+   "CountryKey": "country:CA"
+  },
+  {
+   "Key": "x-pn-co-lake",
+   "PlaceKey": "county:US-39085",
+   "Name": "Lake County, Ohio",
+   "PlaceKind": "County",
+   "ShortName": "Lake County",
+   "MetroKey": "metro:cbsa-17410",
+   "StateKey": "state:US-OH",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York"
+  },
+  {
+   "Key": "x-pn-co-cuy",
+   "PlaceKey": "county:US-39035",
+   "Name": "Cuyahoga County, Ohio",
+   "PlaceKind": "County",
+   "ShortName": "Cuyahoga County",
+   "MetroKey": "metro:cbsa-17410",
+   "StateKey": "state:US-OH",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York"
+  },
+  {
+   "Key": "x-pn-m-cle",
+   "PlaceKey": "metro:cbsa-17410",
+   "Name": "Greater Cleveland",
+   "PlaceKind": "Metro area",
+   "StateKey": "state:US-OH",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York"
+  },
+  {
+   "Key": "x-pn-l-cle",
+   "PlaceKey": "locality:gn5150529",
+   "Name": "Cleveland, Ohio",
+   "PlaceKind": "City or town",
+   "ShortName": "Cleveland",
+   "CountyKey": "county:US-39035",
+   "MetroKey": "metro:cbsa-17410",
+   "StateKey": "state:US-OH",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York"
+  },
+  {
+   "Key": "x-pn-l-col",
+   "PlaceKey": "locality:gn4509177",
+   "Name": "Columbus, Ohio",
+   "PlaceKind": "City or town",
+   "ShortName": "Columbus",
+   "StateKey": "state:US-OH",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York"
+  },
+  {
+   "Key": "x-pn-z-44094",
+   "PlaceKey": "postal:US-44094",
+   "Name": "Willoughby, Ohio 44094",
+   "PlaceKind": "ZIP or postal code",
+   "ShortName": "44094",
+   "CountyKey": "county:US-39085",
+   "MetroKey": "metro:cbsa-17410",
+   "StateKey": "state:US-OH",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York",
+   "SourceName": "Seymour places data",
+   "FetchedDate": "today-3"
+  },
+  {
+   "Key": "x-pn-z-44060",
+   "PlaceKey": "postal:US-44060",
+   "Name": "Mentor, Ohio 44060",
+   "PlaceKind": "ZIP or postal code",
+   "ShortName": "44060",
+   "CountyKey": "county:US-39085",
+   "MetroKey": "metro:cbsa-17410",
+   "StateKey": "state:US-OH",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York"
+  },
+  {
+   "Key": "x-pn-z-44077",
+   "PlaceKey": "postal:US-44077",
+   "Name": "Painesville, Ohio 44077",
+   "PlaceKind": "ZIP or postal code",
+   "ShortName": "44077",
+   "CountyKey": "county:US-39085",
+   "MetroKey": "metro:cbsa-17410",
+   "StateKey": "state:US-OH",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York"
+  },
+  {
+   "Key": "x-pn-c-fr",
+   "PlaceKey": "country:FR",
+   "Name": "France",
+   "PlaceKind": "Country",
+   "ShortName": "FR"
+  },
+  {
+   "Key": "x-pn-c-mx",
+   "PlaceKey": "country:MX",
+   "Name": "Mexico",
+   "PlaceKind": "Country",
+   "ShortName": "MX"
+  },
+  {
+   "Key": "x-pn-s-fl",
+   "PlaceKey": "state:US-FL",
+   "Name": "Florida",
+   "PlaceKind": "State or province",
+   "ShortName": "FL",
+   "CountryKey": "country:US"
+  },
+  {
+   "Key": "x-pn-c-za",
+   "PlaceKey": "country:ZA",
+   "Name": "South Africa",
+   "PlaceKind": "Country",
+   "ShortName": "ZA"
+  }
+ ],
  "PersonAddresses": [
   {
    "Key": "x-pa-morgan",
@@ -3357,6 +3664,457 @@
    "LifeArea": "Fun"
   }
  ],
+ "ClosedDays": [
+  {
+   "Key": "x-cd-xmas26-fed",
+   "Name": "Christmas Day",
+   "WhoCloses": "Federal offices",
+   "HolidayDate": "2026-12-25",
+   "ClosedDate": "2026-12-25",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+  },
+  {
+   "Key": "x-cd-xmas26-bank",
+   "Name": "Christmas Day",
+   "WhoCloses": "Banks",
+   "HolidayDate": "2026-12-25",
+   "ClosedDate": "2026-12-25",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.frbservices.org/about/holiday-schedules/",
+   "CheckedDate": "2026-12-23"
+  },
+  {
+   "Key": "x-cd-xmas26-mail",
+   "Name": "Christmas Day",
+   "WhoCloses": "Mail",
+   "HolidayDate": "2026-12-25",
+   "ClosedDate": "2026-12-25",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://about.usps.com/newsroom/events/",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "x-cd-xmas26-mkt",
+   "Name": "Christmas Day",
+   "WhoCloses": "Stock markets",
+   "HolidayDate": "2026-12-25",
+   "ClosedDate": "2026-12-25",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.nyse.com/trade/hours-calendars"
+  },
+  {
+   "Key": "x-cd-ny27-fed",
+   "Name": "New Year's Day",
+   "WhoCloses": "Federal offices",
+   "HolidayDate": "2027-01-01",
+   "ClosedDate": "2027-01-01",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+  },
+  {
+   "Key": "x-cd-ny27-bank",
+   "Name": "New Year's Day",
+   "WhoCloses": "Banks",
+   "HolidayDate": "2027-01-01",
+   "ClosedDate": "2027-01-01",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.frbservices.org/about/holiday-schedules/",
+   "CheckedDate": "2026-12-23"
+  },
+  {
+   "Key": "x-cd-ny27-mail",
+   "Name": "New Year's Day",
+   "WhoCloses": "Mail",
+   "HolidayDate": "2027-01-01",
+   "ClosedDate": "2027-01-01",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://about.usps.com/newsroom/events/",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "x-cd-ny27-mkt",
+   "Name": "New Year's Day",
+   "WhoCloses": "Stock markets",
+   "HolidayDate": "2027-01-01",
+   "ClosedDate": "2027-01-01",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.nyse.com/trade/hours-calendars"
+  },
+  {
+   "Key": "x-cd-mlk27-fed",
+   "Name": "Martin Luther King Jr. Day",
+   "WhoCloses": "Federal offices",
+   "HolidayDate": "2027-01-18",
+   "ClosedDate": "2027-01-18",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+  },
+  {
+   "Key": "x-cd-mlk27-bank",
+   "Name": "Martin Luther King Jr. Day",
+   "WhoCloses": "Banks",
+   "HolidayDate": "2027-01-18",
+   "ClosedDate": "2027-01-18",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.frbservices.org/about/holiday-schedules/",
+   "CheckedDate": "2026-12-23"
+  },
+  {
+   "Key": "x-cd-mlk27-mail",
+   "Name": "Martin Luther King Jr. Day",
+   "WhoCloses": "Mail",
+   "HolidayDate": "2027-01-18",
+   "ClosedDate": "2027-01-18",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://about.usps.com/newsroom/events/",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "x-cd-mlk27-mkt",
+   "Name": "Martin Luther King Jr. Day",
+   "WhoCloses": "Stock markets",
+   "HolidayDate": "2027-01-18",
+   "ClosedDate": "2027-01-18",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.nyse.com/trade/hours-calendars"
+  },
+  {
+   "Key": "x-cd-pres27-fed",
+   "Name": "Presidents' Day",
+   "WhoCloses": "Federal offices",
+   "HolidayDate": "2027-02-15",
+   "ClosedDate": "2027-02-15",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+  },
+  {
+   "Key": "x-cd-pres27-bank",
+   "Name": "Presidents' Day",
+   "WhoCloses": "Banks",
+   "HolidayDate": "2027-02-15",
+   "ClosedDate": "2027-02-15",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.frbservices.org/about/holiday-schedules/",
+   "CheckedDate": "2026-12-23"
+  },
+  {
+   "Key": "x-cd-pres27-mail",
+   "Name": "Presidents' Day",
+   "WhoCloses": "Mail",
+   "HolidayDate": "2027-02-15",
+   "ClosedDate": "2027-02-15",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://about.usps.com/newsroom/events/",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "x-cd-pres27-mkt",
+   "Name": "Presidents' Day",
+   "WhoCloses": "Stock markets",
+   "HolidayDate": "2027-02-15",
+   "ClosedDate": "2027-02-15",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.nyse.com/trade/hours-calendars"
+  },
+  {
+   "Key": "x-cd-may27-fed",
+   "Name": "Last Monday in May",
+   "WhoCloses": "Federal offices",
+   "HolidayDate": "2027-05-31",
+   "ClosedDate": "2027-05-31",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+  },
+  {
+   "Key": "x-cd-may27-bank",
+   "Name": "Last Monday in May",
+   "WhoCloses": "Banks",
+   "HolidayDate": "2027-05-31",
+   "ClosedDate": "2027-05-31",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.frbservices.org/about/holiday-schedules/",
+   "CheckedDate": "2026-12-23"
+  },
+  {
+   "Key": "x-cd-may27-mail",
+   "Name": "Last Monday in May",
+   "WhoCloses": "Mail",
+   "HolidayDate": "2027-05-31",
+   "ClosedDate": "2027-05-31",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://about.usps.com/newsroom/events/",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "x-cd-may27-mkt",
+   "Name": "Last Monday in May",
+   "WhoCloses": "Stock markets",
+   "HolidayDate": "2027-05-31",
+   "ClosedDate": "2027-05-31",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.nyse.com/trade/hours-calendars"
+  },
+  {
+   "Key": "x-cd-june27-fed",
+   "Name": "Juneteenth",
+   "WhoCloses": "Federal offices",
+   "HolidayDate": "2027-06-19",
+   "ClosedDate": "2027-06-18",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+  },
+  {
+   "Key": "x-cd-june27-bank",
+   "Name": "Juneteenth",
+   "WhoCloses": "Banks",
+   "HolidayDate": "2027-06-19",
+   "ClosedDate": "2027-06-19",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.frbservices.org/about/holiday-schedules/",
+   "Notes": "Falls on a Saturday. Banks stay open the Friday before.",
+   "CheckedDate": "2026-12-23"
+  },
+  {
+   "Key": "x-cd-june27-mail",
+   "Name": "Juneteenth",
+   "WhoCloses": "Mail",
+   "HolidayDate": "2027-06-19",
+   "ClosedDate": "2027-06-19",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://about.usps.com/newsroom/events/",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "x-cd-june27-mkt",
+   "Name": "Juneteenth",
+   "WhoCloses": "Stock markets",
+   "HolidayDate": "2027-06-19",
+   "ClosedDate": "2027-06-18",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.nyse.com/trade/hours-calendars"
+  },
+  {
+   "Key": "x-cd-july27-fed",
+   "Name": "Independence Day",
+   "WhoCloses": "Federal offices",
+   "HolidayDate": "2027-07-04",
+   "ClosedDate": "2027-07-05",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+  },
+  {
+   "Key": "x-cd-july27-bank",
+   "Name": "Independence Day",
+   "WhoCloses": "Banks",
+   "HolidayDate": "2027-07-04",
+   "ClosedDate": "2027-07-05",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.frbservices.org/about/holiday-schedules/",
+   "CheckedDate": "2026-12-23"
+  },
+  {
+   "Key": "x-cd-july27-mail",
+   "Name": "Independence Day",
+   "WhoCloses": "Mail",
+   "HolidayDate": "2027-07-04",
+   "ClosedDate": "2027-07-05",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://about.usps.com/newsroom/events/",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "x-cd-july27-mkt",
+   "Name": "Independence Day",
+   "WhoCloses": "Stock markets",
+   "HolidayDate": "2027-07-04",
+   "ClosedDate": "2027-07-05",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.nyse.com/trade/hours-calendars"
+  },
+  {
+   "Key": "x-cd-labor27-fed",
+   "Name": "Labor Day",
+   "WhoCloses": "Federal offices",
+   "HolidayDate": "2027-09-06",
+   "ClosedDate": "2027-09-06",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+  },
+  {
+   "Key": "x-cd-labor27-bank",
+   "Name": "Labor Day",
+   "WhoCloses": "Banks",
+   "HolidayDate": "2027-09-06",
+   "ClosedDate": "2027-09-06",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.frbservices.org/about/holiday-schedules/",
+   "CheckedDate": "2026-12-23"
+  },
+  {
+   "Key": "x-cd-labor27-mail",
+   "Name": "Labor Day",
+   "WhoCloses": "Mail",
+   "HolidayDate": "2027-09-06",
+   "ClosedDate": "2027-09-06",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://about.usps.com/newsroom/events/",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "x-cd-labor27-mkt",
+   "Name": "Labor Day",
+   "WhoCloses": "Stock markets",
+   "HolidayDate": "2027-09-06",
+   "ClosedDate": "2027-09-06",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.nyse.com/trade/hours-calendars"
+  },
+  {
+   "Key": "x-cd-oct27-fed",
+   "Name": "Columbus Day or Indigenous Peoples' Day",
+   "WhoCloses": "Federal offices",
+   "HolidayDate": "2027-10-11",
+   "ClosedDate": "2027-10-11",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+  },
+  {
+   "Key": "x-cd-oct27-bank",
+   "Name": "Columbus Day or Indigenous Peoples' Day",
+   "WhoCloses": "Banks",
+   "HolidayDate": "2027-10-11",
+   "ClosedDate": "2027-10-11",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.frbservices.org/about/holiday-schedules/",
+   "CheckedDate": "2026-12-23"
+  },
+  {
+   "Key": "x-cd-oct27-mail",
+   "Name": "Columbus Day or Indigenous Peoples' Day",
+   "WhoCloses": "Mail",
+   "HolidayDate": "2027-10-11",
+   "ClosedDate": "2027-10-11",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://about.usps.com/newsroom/events/",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "x-cd-nov27-fed",
+   "Name": "November 11 holiday",
+   "WhoCloses": "Federal offices",
+   "HolidayDate": "2027-11-11",
+   "ClosedDate": "2027-11-11",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+  },
+  {
+   "Key": "x-cd-nov27-bank",
+   "Name": "November 11 holiday",
+   "WhoCloses": "Banks",
+   "HolidayDate": "2027-11-11",
+   "ClosedDate": "2027-11-11",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.frbservices.org/about/holiday-schedules/",
+   "CheckedDate": "2026-12-23"
+  },
+  {
+   "Key": "x-cd-nov27-mail",
+   "Name": "November 11 holiday",
+   "WhoCloses": "Mail",
+   "HolidayDate": "2027-11-11",
+   "ClosedDate": "2027-11-11",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://about.usps.com/newsroom/events/",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "x-cd-thx27-fed",
+   "Name": "Thanksgiving",
+   "WhoCloses": "Federal offices",
+   "HolidayDate": "2027-11-25",
+   "ClosedDate": "2027-11-25",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+  },
+  {
+   "Key": "x-cd-thx27-bank",
+   "Name": "Thanksgiving",
+   "WhoCloses": "Banks",
+   "HolidayDate": "2027-11-25",
+   "ClosedDate": "2027-11-25",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.frbservices.org/about/holiday-schedules/",
+   "CheckedDate": "2026-12-23"
+  },
+  {
+   "Key": "x-cd-thx27-mail",
+   "Name": "Thanksgiving",
+   "WhoCloses": "Mail",
+   "HolidayDate": "2027-11-25",
+   "ClosedDate": "2027-11-25",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://about.usps.com/newsroom/events/",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "x-cd-thx27-mkt",
+   "Name": "Thanksgiving",
+   "WhoCloses": "Stock markets",
+   "HolidayDate": "2027-11-25",
+   "ClosedDate": "2027-11-25",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.nyse.com/trade/hours-calendars"
+  },
+  {
+   "Key": "x-cd-xmas27-fed",
+   "Name": "Christmas Day",
+   "WhoCloses": "Federal offices",
+   "HolidayDate": "2027-12-25",
+   "ClosedDate": "2027-12-24",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+  },
+  {
+   "Key": "x-cd-xmas27-bank",
+   "Name": "Christmas Day",
+   "WhoCloses": "Banks",
+   "HolidayDate": "2027-12-25",
+   "ClosedDate": "2027-12-25",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.frbservices.org/about/holiday-schedules/",
+   "Notes": "Falls on a Saturday. Banks stay open the Friday before.",
+   "CheckedDate": "2026-12-23"
+  },
+  {
+   "Key": "x-cd-xmas27-mail",
+   "Name": "Christmas Day",
+   "WhoCloses": "Mail",
+   "HolidayDate": "2027-12-25",
+   "ClosedDate": "2027-12-25",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://about.usps.com/newsroom/events/",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "x-cd-xmas27-mkt",
+   "Name": "Christmas Day",
+   "WhoCloses": "Stock markets",
+   "HolidayDate": "2027-12-25",
+   "ClosedDate": "2027-12-24",
+   "PlaceKey": "country:US",
+   "SourceURL": "https://www.nyse.com/trade/hours-calendars"
+  },
+  {
+   "Key": "x-cd-hall",
+   "Name": "Boiler day",
+   "WhoCloses": "One office",
+   "HolidayDate": "today+7",
+   "ClosedDate": "today+7",
+   "OrganizationID": "org-city",
+   "Notes": "City Hall closes for the whole day so the boiler can be replaced."
+  }
+ ],
  "CalendarEvents": [
   {
    "Key": "x-ev-nightout",
@@ -3506,6 +4264,199 @@
    "IsOptional": true
   }
  ],
+ "FitQuestions": [
+  {
+   "Key": "x-fq-haspets",
+   "FitKey": "hasPets",
+   "QuestionText": "Do you have pets?",
+   "WhyText": "Adds the vet, the carrier and the new tag to your steps.",
+   "ReadFromTable": "Pets",
+   "SortOrder": 1
+  },
+  {
+   "Key": "x-fq-haschildren",
+   "FitKey": "hasChildren",
+   "QuestionText": "Are there children at home?",
+   "WhyText": "Adds school records, forms and rides.",
+   "ReadFromTable": "FamilyMembers",
+   "ReadFromFilters": "{\"IsChild\": 1}",
+   "SortOrder": 2
+  },
+  {
+   "Key": "x-fq-rentshome",
+   "FitKey": "rentsHome",
+   "QuestionText": "Do you rent?",
+   "WhyText": "Adds the notice to your landlord and the deposit.",
+   "ReadFromTable": "Homes",
+   "ReadFromFilters": "{\"Ownership\": \"Rent\", \"MoveOutDate\": null}",
+   "SortOrder": 3
+  },
+  {
+   "Key": "x-fq-hascar",
+   "FitKey": "hasCar",
+   "QuestionText": "Do you have a car?",
+   "WhyText": "Adds the license, title, plates and insurance.",
+   "ReadFromTable": "Vehicles",
+   "SortOrder": 4
+  },
+  {
+   "Key": "x-fq-isselfemployed",
+   "FitKey": "isSelfEmployed",
+   "QuestionText": "Do you work for yourself?",
+   "WhyText": "Asks for a profit and loss page in place of pay stubs.",
+   "ReadFromTable": "PersonOrganizations",
+   "ReadFromFilters": "{\"RoleKind\": \"Self-employment\", \"EndDate\": null}",
+   "SortOrder": 5
+  },
+  {
+   "Key": "x-fq-liveswithyou",
+   "FitKey": "livesWithYou",
+   "QuestionText": "Do they live with you?",
+   "WhyText": "Leaves out the steps for their own home.",
+   "SortOrder": 6,
+   "AsksAbout": "This record"
+  },
+  {
+   "Key": "x-fq-haspowerofattorney",
+   "FitKey": "hasPowerOfAttorney",
+   "QuestionText": "Is there a signed power of attorney?",
+   "WhyText": "Decides who can talk to the bank and the doctor.",
+   "ReadFromTable": "EstateDocuments",
+   "SortOrder": 7,
+   "AnswerKind": "One choice",
+   "ChoicesText": "Yes\nNo\nNot sure",
+   "AsksAbout": "This record"
+  },
+  {
+   "Key": "x-fq-drives",
+   "FitKey": "drives",
+   "QuestionText": "Do they still drive?",
+   "WhyText": "Adds rides, the license and the car.",
+   "SortOrder": 8,
+   "AsksAbout": "This record"
+  },
+  {
+   "Key": "x-fq-married",
+   "FitKey": "maritalStatus",
+   "QuestionText": "Are you married, single or something else?",
+   "AnswerKind": "One choice",
+   "ChoicesText": "Married\nSingle\nDivorced\nWidowed\nPrefer not to say",
+   "WhyText": "Decides which forms and benefits steps apply.",
+   "IsPrivate": true,
+   "SortOrder": 9
+  },
+  {
+   "Key": "x-fq-pregnant",
+   "FitKey": "isPregnant",
+   "QuestionText": "Is a baby on the way?",
+   "ReadFromTable": "Pregnancies",
+   "ReadFromFilters": "{\"Status\": \"Expecting\"}",
+   "IsAsked": false,
+   "IsPrivate": true,
+   "SortOrder": 10
+  },
+  {
+   "Key": "x-fq-policytype",
+   "FitKey": "policyType",
+   "QuestionText": "What kind of policy is it?",
+   "WhyText": "Picks the steps for a car, home, health or life policy.",
+   "AsksAbout": "This record",
+   "AnswerKind": "One choice",
+   "ReadFromTable": "InsurancePolicies",
+   "ReadFromField": "PolicyType",
+   "SortOrder": 11
+  },
+  {
+   "Key": "x-fq-haspolicy",
+   "FitKey": "hasPolicy",
+   "QuestionText": "Do you have any insurance?",
+   "WhyText": "Adds the call to change the address or the name on it.",
+   "AsksAbout": "You",
+   "ReadFromTable": "InsurancePolicies",
+   "ReadFromFilters": "{\"Status\": \"Active\"}",
+   "SortOrder": 12
+  },
+  {
+   "Key": "x-fq-moverhired",
+   "FitKey": "moverHired",
+   "QuestionText": "Are you hiring movers?",
+   "WhyText": "Adds the quotes and the written price.",
+   "AsksAbout": "This record",
+   "ReadFromTable": "Moves",
+   "ReadFromFilters": "{\"HowMoving\": \"Movers\"}",
+   "SortOrder": 13
+  },
+  {
+   "Key": "x-fq-farmove",
+   "FitKey": "farMove",
+   "QuestionText": "Is it too far to keep your doctor?",
+   "WhyText": "Adds a new doctor, pharmacy and library card.",
+   "AsksAbout": "This record",
+   "ReadFromTable": "Moves",
+   "ReadFromFilters": "{\"MoveType\": [\"Long distance\", \"To another country\"]}",
+   "SortOrder": 14
+  },
+  {
+   "Key": "x-fq-newstate",
+   "FitKey": "newState",
+   "QuestionText": "Are you moving to another state?",
+   "WhyText": "Adds the new license and plates.",
+   "AsksAbout": "This record",
+   "SortOrder": 15
+  },
+  {
+   "Key": "x-fq-rentsnewplace",
+   "FitKey": "rentsNewPlace",
+   "QuestionText": "Will you rent the new place?",
+   "WhyText": "Adds photos of any damage, sent to the landlord.",
+   "AsksAbout": "This record",
+   "ReadFromTable": "Moves",
+   "ReadFromFilters": "{\"ToHomeID.Ownership\": \"Rent\"}",
+   "SortOrder": 16
+  },
+  {
+   "Key": "x-fq-ownsnewplace",
+   "FitKey": "ownsNewPlace",
+   "QuestionText": "Did you buy the new place?",
+   "WhyText": "Adds the tax breaks for people who own.",
+   "AsksAbout": "This record",
+   "ReadFromTable": "Moves",
+   "ReadFromFilters": "{\"ToHomeID.Ownership\": \"Own\"}",
+   "SortOrder": 17
+  },
+  {
+   "Key": "x-fq-newplaceismine",
+   "FitKey": "newPlaceIsMine",
+   "QuestionText": "May you change the locks at the new place?",
+   "WhyText": "Adds new locks. A renter asks first.",
+   "AsksAbout": "This record",
+   "SortOrder": 18
+  },
+  {
+   "Key": "x-fq-petneedslicense",
+   "FitKey": "petNeedsLicense",
+   "QuestionText": "Does your county want a license for this pet?",
+   "WhyText": "Adds the license and its yearly date.",
+   "AsksAbout": "This record",
+   "SortOrder": 19
+  },
+  {
+   "Key": "x-fq-hasotherpets",
+   "FitKey": "hasOtherPets",
+   "QuestionText": "Do you have other pets already?",
+   "WhyText": "Adds the slow introduction.",
+   "AsksAbout": "This record",
+   "SortOrder": 20
+  },
+  {
+   "Key": "x-fq-iselectric",
+   "FitKey": "isElectric",
+   "QuestionText": "Is the bike electric?",
+   "WhyText": "Adds the battery steps for winter.",
+   "AsksAbout": "This record",
+   "SortOrder": 21
+  }
+ ],
  "Goals": [
   {
    "Key": "x-goal-ecto",
@@ -3557,7 +4508,8 @@
    "Priority": "High",
    "NextStepText": "Get the signed form back from the eye doctor",
    "LifeArea": "Family",
-   "OutcomeText": "Anyone in the family could find a paper in two minutes"
+   "OutcomeText": "Anyone in the family could find a paper in two minutes",
+   "ForPersonID": "p-agatha"
   },
   {
    "Key": "x-proj-basement",
@@ -3601,7 +4553,8 @@
    "WaitingOnOrganizationID": "org-gringotts",
    "NudgeOnDate": "today+2",
    "IfDayOff": "Day after",
-   "PhoneNumber": "440-555-0140"
+   "PhoneNumber": "440-555-0140",
+   "DayOffGroup": "Mail"
   },
   {
    "Key": "x-task-form",
@@ -4449,6 +5402,12 @@
    "EntityType": "Projects",
    "EntityKey": "x-proj-basement",
    "SnoozedUntil": "today+10 08:00"
+  },
+  {
+   "Key": "x-mk-8",
+   "EntityType": "Projects",
+   "EntityKey": "x-proj-comics",
+   "NoReminders": true
   }
  ],
  "Categories": [
@@ -4500,6 +5459,13 @@
    "Keywords": "water main, boil notice",
    "PlaceKey": "postal:US-44094",
    "IsFollowing": false
+  },
+  {
+   "Key": "x-int-newt",
+   "Name": "Dinosaurs and slime",
+   "PersonID": "p-newt",
+   "Keywords": "dinosaur, fossil, slime, bugs",
+   "Priority": "More"
   }
  ],
  "RecordTopics": [
@@ -4653,6 +5619,16 @@
    "ReviewedAt": "now-320d",
    "ComparedToEntityType": "Homes",
    "ComparedToEntityKey": "home-maple"
+  },
+  {
+   "Key": "x-rev-diner-newt",
+   "PersonID": "p-newt",
+   "EntityType": "Establishments",
+   "EntityKey": "est-diner",
+   "Rating": 5,
+   "Title": "The pie has a face",
+   "WouldRepeat": true,
+   "ReviewedAt": "today-11"
   }
  ],
  "ExternalLinks": [
@@ -4689,6 +5665,13 @@
    "Scheme": "IMDb",
    "Value": "tt0052520",
    "IsPrimary": true
+  },
+  {
+   "Key": "x-eid-3",
+   "EntityType": "People",
+   "EntityKey": "p-ash",
+   "Scheme": "Contact file",
+   "Value": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1"
   }
  ],
  "Citations": [
@@ -5169,6 +6152,18 @@
    "SectionName": "The box",
    "ShowInTable": true,
    "HelpText": "About how many more will fit."
+  },
+  {
+   "Key": "x-cf-lentfor",
+   "CustomModuleID": "x-mod-boxes",
+   "FieldName": "StillOwedToUs",
+   "Label": "Still owed to us",
+   "FieldType": "Money",
+   "SortOrder": 15,
+   "SectionName": "Money",
+   "MoneyMeaning": "Money owed to you",
+   "ShowInTable": false,
+   "HelpText": "When you sold a box and they are paying in parts."
   }
  ],
  "CustomValues": [
@@ -5649,6 +6644,14 @@
    "EntityType": "Organizations",
    "EntityKey": "x-org-gym",
    "CustomFieldOptionID": "x-cfo-org-friendly-3"
+  },
+  {
+   "Key": "x-cv-lentfor",
+   "CustomFieldID": "x-cf-lentfor",
+   "EntityType": "CustomRecords",
+   "EntityKey": "x-box-3",
+   "MoneyOwedToYou": 15,
+   "MoneyDate": "today-9"
   }
  ],
  "CustomFieldOptions": [
@@ -6101,7 +7104,10 @@
    "SoldFromDate": "2025-03",
    "SoldUntilDate": "today-6m",
    "FixText": "Refund of the full price. Stop using it now.",
-   "ContactPhone": "800-555-0126"
+   "ContactPhone": "800-555-0126",
+   "UrgencyLevel": "Stop using it now",
+   "WhatToStopText": "Take it away from children and take the batteries out.",
+   "SoldWhereText": "Toy stores in Ohio and online"
   },
   {
    "Key": "x-recall-soup",
@@ -6113,7 +7119,11 @@
    "Hazard": "Allergic reaction in people allergic to soy.",
    "RecallKind": "Food",
    "LotNumbers": "SG-1973",
-   "FixText": "Throw it away or return it for a refund."
+   "FixText": "Throw it away or return it for a refund.",
+   "UrgencyLevel": "Stop using it now",
+   "WhatToStopText": "Do not eat it if you are allergic to soy.",
+   "ClassText": "Class II",
+   "SoldWhereText": "Soylent Market stores in Ohio"
   }
  ],
  "RecallMatches": [
@@ -6242,6 +7252,30 @@
    "License": "CC BY-SA 4.0",
    "RouteType": "Direct",
    "IsOn": false
+  },
+  {
+   "Key": "x-os-osm",
+   "ServiceKey": "openstreetmap-search",
+   "Name": "OpenStreetMap",
+   "Purpose": "Finds a place on a map",
+   "WhatIsSent": "The words you typed, only when you tap it. The site also sees your internet address.",
+   "ServiceURL": "https://www.openstreetmap.org",
+   "SearchURL": "https://www.openstreetmap.org/search?query={words}",
+   "License": "ODbL",
+   "RouteType": "Link only",
+   "SortOrder": 2
+  },
+  {
+   "Key": "x-os-wikisearch",
+   "ServiceKey": "wikipedia-search",
+   "Name": "Wikipedia search",
+   "Purpose": "Looks something up",
+   "WhatIsSent": "The words you typed, only when you tap it. The site also sees your internet address.",
+   "ServiceURL": "https://en.wikipedia.org",
+   "SearchURL": "https://en.wikipedia.org/w/index.php?search={words}",
+   "License": "CC BY-SA 4.0",
+   "RouteType": "Link only",
+   "SortOrder": 1
   }
  ],
  "OutsideRequests": [
@@ -6398,7 +7432,8 @@
    "GuessTable": "Tasks",
    "GuessModuleCode": "K03",
    "GuessFields": "{\"Name\": \"Clean the gutters\", \"RelatedPersonID\": \"Ash Williams\"}",
-   "DeviceID": "x-dev-phone"
+   "DeviceID": "x-dev-phone",
+   "CaptureHintID": "x-ch-gutters"
   },
   {
    "Key": "x-cap-3",
@@ -6415,6 +7450,44 @@
    "RawText": "Akron convention tickets",
    "CapturedAt": "now-12d",
    "Status": "Dismissed"
+  }
+ ],
+ "CaptureHints": [
+  {
+   "Key": "x-ch-groc",
+   "Words": "milk\neggs\nbread\ncoffee",
+   "TargetTable": "ListItems",
+   "ListID": "k-list-groc",
+   "LearnedFrom": "Built in",
+   "TimesUsed": 31,
+   "LastUsedAt": "now-2d"
+  },
+  {
+   "Key": "x-ch-hw",
+   "Words": "heartworm\nvet\nflea pill",
+   "TargetTable": "PetHealthEvents",
+   "LearnedFrom": "Built in",
+   "TimesUsed": 4
+  },
+  {
+   "Key": "x-ch-gutters",
+   "Words": "gutters\nladder",
+   "TargetTable": "Tasks",
+   "LearnedFrom": "Your corrections",
+   "EntityType": "Homes",
+   "EntityKey": "home-maple",
+   "TimesUsed": 2,
+   "TimesCorrected": 1,
+   "LastUsedAt": "now-7h",
+   "FieldValues": "{\"HomeID\": \"home-maple\"}"
+  },
+  {
+   "Key": "x-ch-issue",
+   "Words": "back issue\nissue number",
+   "TargetTable": "ListItems",
+   "ListID": "x-list-want",
+   "LearnedFrom": "You",
+   "TimesUsed": 9
   }
  ],
  "RecentSearches": [
@@ -6505,6 +7578,16 @@
    "EndDateField": "DueDate",
    "ColorByField": "ProjectKind",
    "PeriodType": "This year"
+  },
+  {
+   "Key": "x-sv-soon",
+   "Name": "Trips in the next month",
+   "TableName": "Trips",
+   "ModuleCode": "I01",
+   "ViewType": "Timeline",
+   "DateField": "StartDate",
+   "EndDateField": "EndDate",
+   "PeriodType": "Next 30 days"
   }
  ],
  "Dashboards": [
@@ -6920,6 +8003,43 @@
    "SourceKind": "Nothing",
    "BodyText": "Nothing on this page has to be done well.",
    "SortOrder": 2
+  },
+  {
+   "Key": "x-dash-home-c7",
+   "DashboardID": "x-dash-home",
+   "Name": "Needs you",
+   "CardType": "Needs you",
+   "ColumnStart": 1,
+   "RowStart": 2,
+   "SourceKind": "Nothing",
+   "Width": "Wide",
+   "MaxItems": 5,
+   "SortOrder": 0
+  },
+  {
+   "Key": "x-dash-home-c8",
+   "DashboardID": "x-dash-home",
+   "Name": "Next two weeks",
+   "CardType": "Coming up",
+   "ColumnStart": 3,
+   "RowStart": 2,
+   "SourceKind": "Every date",
+   "PeriodType": "Next 14 days",
+   "DateKinds": "Due,Expires,Renews,CancelBy,Appointment,Birthday",
+   "Width": "Medium",
+   "SortOrder": 7
+  },
+  {
+   "Key": "x-dash-home-c9",
+   "DashboardID": "x-dash-home",
+   "Name": "Pinned",
+   "CardType": "Pinned",
+   "ColumnStart": 3,
+   "RowStart": 3,
+   "SourceKind": "Nothing",
+   "Width": "Medium",
+   "HidesWhenEmpty": true,
+   "SortOrder": 8
   }
  ],
  "DashboardCardSources": [
@@ -7094,6 +8214,18 @@
    "Confidence": "Too early",
    "Summary": "Only 22 paired days so far. Headaches and pressure need at least 30.",
    "FoundAt": "now-6d"
+  },
+  {
+   "Key": "x-pf-3",
+   "PersonID": "p-newt",
+   "SeriesA": "SleepLog.HoursSlept",
+   "SeriesB": "SymptomLog.Severity",
+   "LagDays": 1,
+   "SampleDays": 38,
+   "Confidence": "Weak",
+   "Strength": -0.24,
+   "Summary": "After short nights, Newt had a headache a little more often.",
+   "FoundAt": "now-4d"
   }
  ],
  "Rules": [
@@ -7111,7 +8243,8 @@
    "IsBuiltIn": false,
    "ModuleCodes": "K03",
    "AcceptedCount": 1,
-   "LastRanAt": "now-60d"
+   "LastRanAt": "now-60d",
+   "OncePer": "Record"
   },
   {
    "Key": "x-rule-ectotire",
@@ -7127,6 +8260,36 @@
    "RestDays": 150,
    "PausedUntilDate": "today+3m",
    "DeclinedCount": 1
+  },
+  {
+   "Key": "x-rule-card",
+   "RuleKey": "MY-3",
+   "Name": "A card is replaced",
+   "WhenText": "A saved card gets a new number",
+   "ThenText": "Lists every subscription and saved place still on the old card, one task each",
+   "WhyText": "The gym found out before I did.",
+   "TriggerTable": "PaymentCards",
+   "TriggerEvent": "Changed",
+   "TriggerField": "ReplacedByCardID",
+   "OncePer": "New value",
+   "OncePerField": "ReplacedByCardID",
+   "LookFirst": "[{\"sum\": \"still\", \"table\": \"PaymentPlaces\", \"field\": \"ID\"}]",
+   "IsBuiltIn": false,
+   "ModuleCodes": "D01,D02"
+  },
+  {
+   "Key": "x-rule-offer",
+   "RuleKey": "MY-4",
+   "Name": "Offer accepted, tell the sitter",
+   "WhenText": "A job offer becomes Accepted",
+   "ThenText": "Asks Casey about new hours",
+   "WhyText": "New hours change who is home at three.",
+   "TriggerTable": "JobOffers",
+   "TriggerEvent": "Changed",
+   "TriggerField": "Status",
+   "TriggerValue": "Accepted",
+   "IsBuiltIn": false,
+   "ModuleCodes": "A04,G02"
   }
  ],
  "RuleActions": [
@@ -7136,7 +8299,8 @@
    "SortOrder": 1,
    "ActionType": "Add record",
    "TargetTable": "Tasks",
-   "FieldValues": "{\"Name\": \"Print the label for {Name}\", \"DueDate\": \"{today + 7 days}\"}"
+   "FieldValues": "{\"Name\": \"Print the label for {Name}\", \"DueDate\": \"{today + 7 days}\"}",
+   "ActsOn": "A new record"
   },
   {
    "Key": "x-ra-2",
@@ -7153,6 +8317,38 @@
    "ActionType": "Ask a question",
    "MessageText": "Tire rotation time. Book it at Hill Valley Garage?",
    "DelayDays": 1
+  },
+  {
+   "Key": "x-ra-4",
+   "RuleID": "x-rule-card",
+   "SortOrder": 1,
+   "ActionType": "Add record",
+   "TargetTable": "Tasks",
+   "ActsOn": "Each matching record",
+   "MatchFilters": "{\"PaymentCardID\": \"{ID}\", \"Status\": \"Active\"}",
+   "UnlessFilters": "{\"Name\": \"Move {Name} to the new card\"}",
+   "FieldValues": "{\"Name\": \"Move {Name} to the new card\", \"DueDate\": \"{today + 7 days}\"}",
+   "MatchTable": "ServiceSubscriptions"
+  },
+  {
+   "Key": "x-ra-5",
+   "RuleID": "x-rule-offer",
+   "SortOrder": 1,
+   "ActionType": "Remind",
+   "MessageText": "Ask Casey about new hours",
+   "ActsOn": "The record that set it off"
+  },
+  {
+   "Key": "x-ra-6",
+   "RuleID": "x-rule-card",
+   "SortOrder": 2,
+   "ActionType": "Add record",
+   "TargetTable": "Tasks",
+   "ActsOn": "Each matching record",
+   "MatchTable": "PaymentPlaces",
+   "MatchFilters": "{\"PaymentCardID\": \"{ID}\", \"ServiceSubscriptionID\": null, \"Status\": [\"Current\", \"Needs update\"]}",
+   "UnlessFilters": "{\"Name\": \"Move {Name} to the new card\"}",
+   "FieldValues": "{\"Name\": \"Move {Name} to the new card\", \"DueDate\": \"{today + 7 days}\"}"
   }
  ],
  "RuleRuns": [
@@ -7342,6 +8538,15 @@
    "EntityType": "Vehicles",
    "EntityKey": "car-christine",
    "Reason": "The plate wore off in 1978."
+  },
+  {
+   "Key": "x-sm-3",
+   "SuggestionKind": "merge:People",
+   "Label": "Same name, different people",
+   "EntityType": "People",
+   "EntityKey": "p-gart",
+   "OtherEntityKey": "p-sam",
+   "Reason": "Two neighbors, one landline."
   }
  ],
  "LifeChanges": [
@@ -7442,40 +8647,176 @@
    "SettingKey": "trash-days",
    "SettingValue": "45",
    "DataType": "Number",
-   "Description": "How long deleted records wait before they go for good."
+   "Description": "How long deleted records wait before they go for good.",
+   "DefaultValue": "30"
   },
   {
    "Key": "x-st-2",
-   "SettingLabel": "Quiet hours",
-   "SettingKey": "quiet-hours",
-   "SettingValue": "21:30-07:00",
+   "SettingLabel": "Quiet from",
+   "SettingKey": "quiet-from",
+   "SettingValue": "21:30",
    "DataType": "Text",
-   "Description": "No reminders between these times unless they are Important."
+   "Description": "No reminders after this time unless they are Important.",
+   "DefaultValue": "22:00"
   },
   {
    "Key": "x-st-3",
    "SettingLabel": "Reminders a day, at most",
-   "SettingKey": "reminder-limit",
+   "SettingKey": "reminders-a-day",
    "SettingValue": "8",
    "DataType": "Number",
-   "Description": "The rest wait in one bundle."
+   "Description": "The rest wait in one bundle.",
+   "DefaultValue": "8"
   },
   {
    "Key": "x-st-4",
    "SettingLabel": "Text size",
    "SettingKey": "text-size",
-   "SettingValue": "Large",
-   "DataType": "Text",
+   "SettingValue": "16",
+   "DataType": "Number",
    "Description": "Size of the words on every screen.",
-   "Scope": "This device"
+   "Scope": "This device",
+   "ChoicesText": "15 = Small\n16 = Normal\n18 = Large\n21 = Largest",
+   "DefaultValue": "16"
   },
   {
    "Key": "x-st-5",
    "SettingLabel": "Simple mode",
-   "SettingKey": "simple-mode",
-   "SettingValue": "false",
-   "DataType": "Boolean",
-   "Description": "Bigger text and only the basic fields."
+   "SettingKey": "simple",
+   "SettingValue": "0",
+   "DataType": "Text",
+   "Description": "Bigger text, only your favorite modules in the menu, and fewer buttons.",
+   "DefaultValue": "0",
+   "ChoicesText": "0 = Off\n1 = On"
+  },
+  {
+   "Key": "x-st-6",
+   "SettingLabel": "Quiet until",
+   "SettingKey": "quiet-until",
+   "SettingValue": "07:00",
+   "DataType": "Text",
+   "DefaultValue": "07:00",
+   "Description": "Reminders start again at this time."
+  },
+  {
+   "Key": "x-st-7",
+   "SettingLabel": "Spacing",
+   "SettingKey": "density",
+   "SettingValue": "normal",
+   "DataType": "Text",
+   "DefaultValue": "normal",
+   "Description": "How close together rows sit.",
+   "Scope": "This device",
+   "ChoicesText": "tight = Tight\nnormal = Normal\nroomy = Roomy"
+  },
+  {
+   "Key": "x-st-8",
+   "SettingLabel": "Font",
+   "SettingKey": "font",
+   "SettingValue": "clear",
+   "DataType": "Text",
+   "ChoicesText": "clear = Easy to read\nsystem = My device's\nserif = Bookish",
+   "DefaultValue": "clear",
+   "Description": "The letters used on every screen."
+  },
+  {
+   "Key": "x-st-9",
+   "SettingLabel": "Movement",
+   "SettingKey": "motion",
+   "SettingValue": "on",
+   "DataType": "Text",
+   "ChoicesText": "on = Gentle\noff = None",
+   "DefaultValue": "on",
+   "Description": "None stops things from sliding and fading."
+  },
+  {
+   "Key": "x-st-10",
+   "SettingLabel": "Privacy mode",
+   "SettingKey": "privacy",
+   "SettingValue": "0",
+   "DataType": "Text",
+   "ChoicesText": "0 = Off\n1 = On",
+   "DefaultValue": "0",
+   "Description": "Blurs amounts, names and health details until you tap them.",
+   "Scope": "This device"
+  }
+ ],
+ "GapQuestions": [
+  {
+   "Key": "x-gq-policy",
+   "TableName": "InsurancePolicies",
+   "FieldName": "RenewalDate",
+   "QuestionText": "When does {name} renew?",
+   "WhyText": "So you can shop around in time.",
+   "Importance": 1,
+   "ModuleCode": "D06"
+  },
+  {
+   "Key": "x-gq-pet",
+   "TableName": "Pets",
+   "FieldName": "Birthdate",
+   "QuestionText": "When was {name} born? A year is fine.",
+   "WhyText": "Ages and vaccine dates use it.",
+   "Importance": 2,
+   "ModuleCode": "G05"
+  },
+  {
+   "Key": "x-gq-sub",
+   "TableName": "ServiceSubscriptions",
+   "FieldName": "RenewalDate",
+   "QuestionText": "When does {name} renew?",
+   "WhyText": "So a charge never surprises you.",
+   "Importance": 2,
+   "ModuleCode": "D02"
+  },
+  {
+   "Key": "x-gq-thing",
+   "TableName": "Belongings",
+   "FieldName": "PurchaseDate",
+   "QuestionText": "When did you get {name}?",
+   "WhyText": "Warranties count from this day.",
+   "Importance": 3,
+   "ModuleCode": "G03",
+   "Filters": "{\"PurchasePrice\": {\"over\": 100}}",
+   "MaxAgeDays": 730
+  },
+  {
+   "Key": "x-gq-bday",
+   "TableName": "People",
+   "FieldName": "Birthdate",
+   "QuestionText": "When is {name}'s birthday?",
+   "WhyText": "Seymour can remind you two weeks before.",
+   "Importance": 3,
+   "ModuleCode": "K07",
+   "Filters": "{\"PersonKind\": \"Private\", \"IsMe\": 0}"
+  },
+  {
+   "Key": "x-gq-dose",
+   "TableName": "PersonMedications",
+   "FieldName": "Dosage",
+   "QuestionText": "What is the dose of {name}?",
+   "WhyText": "Your medicine list goes to every doctor.",
+   "Importance": 1,
+   "ModuleCode": "F05"
+  },
+  {
+   "Key": "x-gq-vin",
+   "TableName": "Vehicles",
+   "FieldName": "VIN",
+   "QuestionText": "What is the VIN of {name}?",
+   "WhyText": "Recall checks are exact with it.",
+   "Importance": 1,
+   "ModuleCode": "G06"
+  },
+  {
+   "Key": "x-gq-movein",
+   "TableName": "Homes",
+   "FieldName": "MoveInDate",
+   "QuestionText": "When did you move into {name}?",
+   "WhyText": "Fills in your timeline. A year is fine.",
+   "Importance": 3,
+   "ModuleCode": "G01",
+   "IsOn": false
   }
  ],
  "GapChecks": [
@@ -7486,7 +8827,8 @@
    "FieldName": "VIN",
    "Question": "What is Ecto's VIN?",
    "WhyText": "Recall checks are exact with it.",
-   "Importance": 1
+   "Importance": 1,
+   "GapQuestionID": "x-gq-vin"
   },
   {
    "Key": "x-gap-2",
@@ -7497,7 +8839,8 @@
    "WhyText": "Fills in the family timeline. A year is fine.",
    "Importance": 3,
    "Status": "Later",
-   "AskAgainDate": "today+1m"
+   "AskAgainDate": "today+1m",
+   "GapQuestionID": "x-gq-movein"
   },
   {
    "Key": "x-gap-3",
@@ -7508,7 +8851,8 @@
    "WhyText": "You asked for birthday reminders for neighbors.",
    "Importance": 3,
    "Status": "Filled",
-   "AnsweredAt": "now-90d"
+   "AnsweredAt": "now-90d",
+   "GapQuestionID": "x-gq-bday"
   },
   {
    "Key": "x-gap-4",
@@ -7612,7 +8956,8 @@
    "TargetURL": "https://con.example.com/guests",
    "LastCheckedAt": "now-1d",
    "MissedChecks": 2,
-   "IgnoreText": "tickets left"
+   "IgnoreText": "tickets left",
+   "UntilDate": "today+18"
   }
  ],
  "WatchHits": [
@@ -7650,7 +8995,8 @@
    "IsStoragePersistent": true,
    "LibraryVersion": "12",
    "WaitingChanges": 14,
-   "FirstSeenAt": "now-500d"
+   "FirstSeenAt": "now-500d",
+   "OpensBlurred": true
   },
   {
    "Key": "x-dev-phone",
@@ -7767,6 +9113,181 @@
    "DeviceID": "x-dev-laptop"
   }
  ],
+ "ImportFormats": [
+  {
+   "Key": "x-if-sheet",
+   "FormatKey": "spreadsheet-csv",
+   "AppName": "Any spreadsheet",
+   "FileKind": "Spreadsheet (CSV)",
+   "TargetTables": "Belongings",
+   "SupportLevel": "Match the columns yourself",
+   "HowToGetText": "Open the sheet\nChoose File, then Download or Save as\nPick CSV",
+   "NotCarriedOver": "Colors, formulas and comments. Only the first sheet comes in.",
+   "MatchOnText": "Name",
+   "CanWriteBack": true
+  },
+  {
+   "Key": "x-if-vcard",
+   "FormatKey": "vcard",
+   "AppName": "Any contacts app",
+   "FileKind": "Contacts (vCard)",
+   "TargetTables": "People,Contacts,PersonPhones,PersonEmails,PersonAddresses",
+   "SupportLevel": "Ready",
+   "HowToGetText": "Select the contacts\nChoose Export or Share\nPick vCard, a file ending in .vcf",
+   "NotCarriedOver": "Ring tones and contact groups",
+   "MatchOnText": "The ID inside the card, then name with a phone or email",
+   "ModuleCode": "K07",
+   "CanWriteBack": true,
+   "SignatureText": "BEGIN:VCARD"
+  },
+  {
+   "Key": "x-if-ics",
+   "FormatKey": "ics",
+   "AppName": "Any calendar app",
+   "FileKind": "Calendar (ICS)",
+   "TargetTables": "CalendarEvents",
+   "SupportLevel": "Ready",
+   "HowToGetText": "Open the calendar's settings\nChoose Export",
+   "NotCarriedOver": "Colors and who else was invited",
+   "MatchOnText": "The ID inside the event",
+   "ModuleCode": "K02",
+   "CanWriteBack": true,
+   "SignatureText": "BEGIN:VCALENDAR"
+  },
+  {
+   "Key": "x-if-bankcsv",
+   "FormatKey": "bank-csv",
+   "AppName": "Your bank",
+   "FileKind": "Spreadsheet (CSV)",
+   "TargetTables": "Transactions",
+   "SupportLevel": "Match the columns yourself",
+   "HowToGetText": "Sign in at the bank\nOpen the account's activity\nChoose Download, then CSV",
+   "NotCarriedOver": "Pictures of checks",
+   "MatchOnText": "Date, amount and payee",
+   "ModuleCode": "D01"
+  },
+  {
+   "Key": "x-if-bankofx",
+   "FormatKey": "bank-ofx",
+   "AppName": "Your bank",
+   "FileKind": "Bank file (OFX or QFX)",
+   "TargetTables": "Transactions,Accounts",
+   "SupportLevel": "Ready",
+   "HowToGetText": "Sign in at the bank\nOpen the account's activity\nChoose Download, then Quicken or OFX",
+   "NotCarriedOver": "Pictures of checks. The account number is cut to its last four.",
+   "MatchOnText": "The bank's own ID for each line",
+   "ModuleCode": "D01",
+   "SignatureText": "OFXHEADER"
+  },
+  {
+   "Key": "x-if-goodreads",
+   "FormatKey": "goodreads-csv",
+   "AppName": "Goodreads",
+   "FileKind": "Spreadsheet (CSV)",
+   "TargetTables": "PersonWorks,Works,Reviews",
+   "SupportLevel": "Ready",
+   "HowToGetText": "Open My Books on the website\nUnder Tools, choose Import and export\nChoose Export Library",
+   "NotCarriedOver": "Friends, comments and updates",
+   "MatchOnText": "ISBN, then title and author",
+   "ModuleCode": "C03",
+   "CanWriteBack": true,
+   "ColumnMap": "{\"Title\": \"Works.Title\", \"ISBN13\": \"Works.ISBN\", \"My Rating\": \"Rating\", \"Date Read\": \"FinishedDate\"}",
+   "SignatureText": "Book Id,Title,Author",
+   "ExportURL": "https://www.goodreads.com/review/import",
+   "WaitText": "A few minutes for a long list"
+  },
+  {
+   "Key": "x-if-letterboxd",
+   "FormatKey": "letterboxd-zip",
+   "AppName": "Letterboxd",
+   "FileKind": "ZIP folder",
+   "TargetTables": "PersonWorks,Works,Reviews",
+   "SupportLevel": "Ready",
+   "HowToGetText": "Open Settings on the website\nChoose Data\nChoose Export your data",
+   "NotCarriedOver": "Likes, followers and comments",
+   "MatchOnText": "Title and year",
+   "ModuleCode": "C04",
+   "CanWriteBack": true
+  },
+  {
+   "Key": "x-if-netflix",
+   "FormatKey": "netflix-history",
+   "AppName": "Netflix",
+   "FileKind": "Spreadsheet (CSV)",
+   "TargetTables": "WorkRuns,PersonWorks",
+   "SupportLevel": "Ready",
+   "HowToGetText": "Open Account on the website\nOpen your profile, then Viewing activity\nChoose Download all",
+   "NotCarriedOver": "Whether you finished it: the file has only a title and a day",
+   "MatchOnText": "Title and day",
+   "ModuleCode": "C10",
+   "SignatureText": "Title,Date"
+  },
+  {
+   "Key": "x-if-spotify",
+   "FormatKey": "listens",
+   "AppName": "Spotify",
+   "FileKind": "JSON",
+   "TargetTables": "Listens",
+   "SupportLevel": "Ready",
+   "HowToGetText": "Open your account page on the website\nChoose Privacy settings\nAsk for your listening history",
+   "NotCarriedOver": "Songs you saved but never played",
+   "MatchOnText": "Song and start time",
+   "ModuleCode": "C05",
+   "WaitText": "Up to 30 days"
+  },
+  {
+   "Key": "x-if-apple-health",
+   "FormatKey": "apple-health-xml",
+   "AppName": "Apple Health",
+   "FileKind": "Health export",
+   "TargetTables": "DailyActivity,SleepLog,HealthMeasurements,Workouts",
+   "SupportLevel": "Not yet",
+   "HowToGetText": "Open the Health app\nTap your picture\nTap Export All Health Data",
+   "NotCarriedOver": "Records from apps you leave unticked",
+   "MatchOnText": "Source, kind and time",
+   "ModuleCode": "F03",
+   "WaitText": "A few minutes for many years"
+  },
+  {
+   "Key": "x-if-gedcom",
+   "FormatKey": "gedcom",
+   "AppName": "Any family tree program",
+   "FileKind": "Family tree (GEDCOM)",
+   "TargetTables": "People,PersonRelationships",
+   "SupportLevel": "Not yet",
+   "HowToGetText": "Open the tree's settings\nChoose Export tree or Download GEDCOM",
+   "NotCarriedOver": "Photos: most programs leave them out of this file",
+   "ModuleCode": "G02",
+   "SignatureText": "0 HEAD",
+   "CanWriteBack": true
+  },
+  {
+   "Key": "x-if-opml",
+   "FormatKey": "opml",
+   "AppName": "Any podcast or feed reader",
+   "FileKind": "Subscriptions (OPML)",
+   "TargetTables": "Feeds",
+   "SupportLevel": "Ready",
+   "HowToGetText": "Open the app's settings\nChoose Export OPML",
+   "NotCarriedOver": "What you already played or read",
+   "ModuleCode": "K01",
+   "CanWriteBack": true,
+   "SignatureText": "<opml"
+  },
+  {
+   "Key": "x-if-linkedin",
+   "FormatKey": "linkedin-zip",
+   "AppName": "LinkedIn",
+   "FileKind": "ZIP folder",
+   "TargetTables": "People,Contacts,PersonOrganizations,PersonEducation",
+   "SupportLevel": "Ready",
+   "HowToGetText": "Open Settings on the website\nChoose Data privacy\nChoose Get a copy of your data",
+   "NotCarriedOver": "Email addresses your connections keep hidden",
+   "ModuleCode": "A03",
+   "WaitText": "Minutes for connections, about a day for everything",
+   "MatchOnText": "Name and company"
+  }
+ ],
  "Imports": [
   {
    "Key": "x-im-1",
@@ -7785,7 +9306,8 @@
    "RowsSkipped": 3,
    "RepeatRule": "Fill in what is missing",
    "ChangeBatchID": "x-cb-import",
-   "Checksum": "sha256:7f1c"
+   "Checksum": "sha256:7f1c",
+   "ImportFormatID": "x-if-sheet"
   },
   {
    "Key": "x-im-2",
@@ -7796,7 +9318,8 @@
    "RowsRead": 44,
    "RowsMatched": 44,
    "NotCarriedOver": "Everything: this is the same file you brought in yesterday.",
-   "Checksum": "sha256:7f1c"
+   "Checksum": "sha256:7f1c",
+   "ImportFormatID": "x-if-sheet"
   },
   {
    "Key": "x-im-3",
@@ -7808,7 +9331,8 @@
    "TargetTable": "Contacts",
    "RowsRead": 212,
    "RowsAdded": 190,
-   "NotCarriedOver": "Ring tones and contact groups"
+   "NotCarriedOver": "Ring tones and contact groups",
+   "ImportFormatID": "x-if-vcard"
   }
  ],
  "ImportProblems": [
@@ -7945,7 +9469,8 @@
    "ReceivedText": "It means they compared the house with nearby houses that sold lately.",
    "SentAt": "now-40d",
    "Status": "Used",
-   "CostText": "Less than one cent"
+   "CostText": "Less than one cent",
+   "AttachmentID": "x-att-assess"
   }
  ]
 }

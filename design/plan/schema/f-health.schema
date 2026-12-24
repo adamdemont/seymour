@@ -1775,7 +1775,7 @@ use MedicalBills | One bill checked against the visit, the estimate and the insu
 @date DueDate | Due | 7 | Medical bill due
 @date DisputeByDate | Deadline | 14 | Last day to dispute
 @date ServiceDate | Happened
-@money LeftToPay | Owed | DueDate
+@money LeftToPay | Owed | DueDate | not PaidByPersonID
 -CurrencyCode
 ~BilledAmount DECIMAL(12,2) | Before any discount.
 ~AmountOwed DECIMAL(12,2) | Your share on this bill.
@@ -5086,7 +5086,7 @@ extend UtilityAccounts
 # The numbers health tools compare with (a dispute limit, days to answer a request, hours a plan wants) are rows here, never typed into a tool.
 extend OfficialFigures
 @also F07 F06
-~FigureGroup TEXT! [Income tax, Deduction, Credit, Self-employment, Investing, Retirement plan, Health savings, Social Security, Medicare, Mileage, Giving, Blood donation, Medical bills, Medical records, Health equipment, Caffeine and alcohol, Shopping, Help programs, Passes and fees, Other]
+~FigureGroup TEXT! [Income tax, Deduction, Credit, Self-employment, Investing, Retirement plan, Health savings, Social Security, Medicare, Mileage, Giving, Blood donation, Medical bills, Medical records, Health equipment, Caffeine and alcohol, Copyright, Shopping, Help programs, Passes and fees, Other]
 ~Unit TEXT! [Dollars, Percent, Cents a mile, Dollars a square foot, Dollars an hour, Square feet, Hours, Days, Nights, Weeks, Months, Years, Times a year, Pounds, Milligrams, Grams a deciliter, Divide by] | Divide by = the balance is divided by it.
 extend BenefitStatements
 +MedicalBillID -> MedicalBills | The bill it is checked against. A bill can have two when there are two plans.

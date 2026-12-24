@@ -66,6 +66,9 @@ extend Rooms
 +UsedByPersonID -> People | Whose room it is.
 +LastPhotoDate DATE | Last walk-through photo, for insurance.
 +SortOrder INTEGER
++DoorCount INTEGER | Counted once, so paint and trim add up every time.
++WindowCount INTEGER
++DoorWidthInches DECIMAL(5,1) | The narrowest way in. Furniture is checked against it.
 
 table HomeResidents | Who lives in each home and when, including roommates and children with two homes.
 @home G01
@@ -147,6 +150,25 @@ IsGFCI BOOLEAN | Has a test button.
 ResetWhereText TEXT | The outlet whose reset button brings this one back, e.g. Garage outlet by the door.
 Notes TEXT
 index HomeID, PanelName
+Volts INTEGER | 120 for most outlets, 240 for a range, dryer or car charger.
+IsArcFault BOOLEAN | Has a test button and trips on sparks (AFCI).
+IsOnBackup BOOLEAN! =false | Still works on the generator or home battery.
+LastTestedDate DATE | The day you pressed the test button and it clicked off.
+@label IsArcFault | Trips on sparks (AFCI)
+@label IsOnBackup | Works on backup power
+@label LastTestedDate | Test button last tried
+@date LastTestedDate | Happened
+
+extend Articles
+@group If it goes wrong: StopIfText CallTrade CallFirst HouseGuideTopic
+@label StopIfText | Stop and call a pro if
+@label CallTrade | Who to call then
+@label CallFirst | Call before anything else
+@label HouseGuideTopic | House guide page to show with it
++StopIfText TEXT | The line you don't cross, e.g. You smell gas.
++CallTrade TEXT [Plumber, Electrician, Heating and air, Handyman, General contractor, Roofer, Locksmith, Appliance repair, Pest control, Tree work, Mechanic, Computer help, Other] | Your saved pro of this kind shows up with the page.
++CallFirst TEXT [Emergency, Poison help, Gas leak, Power outage, Water problem, Police non-emergency] | For an emergency page. The number comes from your help lines.
++HouseGuideTopic TEXT [Water shutoff, Gas shutoff, Main power, Breaker reset, Smoke or CO alarm, Fire extinguisher, Thermostat, Trash and recycling, Wi-Fi and TV, Locks and keys, Parking, Kitchen, Laundry, Bathroom, Pool or yard, Pets, Children, Arriving and leaving, Places nearby, Quirk, House rule, Medical, Other] | e.g. Water shutoff. Shows where yours is, beside the steps.
 
 use Appliances | What an appliance or built-in system needs beyond its Belongings row: type, install date, life left. Brand, model, room and warranty are on the belonging; filters and parts are in the parts list.
 @home G01
@@ -192,6 +214,68 @@ extend PartsAndRefills
 @also G01 G03 G06
 +InventoryItemID -> InventoryItems | Your spares on the shelf, when one kind fits several things.
 
+table UpkeepIdeas | Ready-made upkeep and care jobs: what, when, how often, why, how, and which homes, machines or materials need them. The season plan and the care pages start here. Turn one off, or add your own.
+@home G01
+@also G03
+@title Name
+@subtitle Category, SourceName
+@basic Name Category DueMonth IntervalDays WhyText Instructions IsOn
+@list Category DueMonth IntervalDays WhoDoesIt IsOn
+@group Who needs it: HomeHas ApplianceType Material MaterialText IsFreezingWintersOnly BuiltBeforeYear
+@group Who and how long: WhoDoesIt DoneBy EstimateMinutes IntervalUses
+@group Doing it: NeverText ArticleID
+@group Where it came from: SourceName SourceURL CheckedDate IdeaKey IsBuiltIn SortOrder
+@label Name | Job
+@label DueMonth | Best month
+@label IntervalDays | Every how many days
+@label IntervalUses | Every how many uses
+@label EstimateMinutes | Minutes it takes
+@label WhyText | Why it matters
+@label Instructions | How to do it
+@label NeverText | Never do this
+@label HomeHas | Only for a home with
+@label ApplianceType | Only if you have
+@label Material | Made of
+@label MaterialText | Kind of thing
+@label IsFreezingWintersOnly | Only where it freezes
+@label BuiltBeforeYear | Only in homes built before
+@label WhoDoesIt | Whose job by the lease
+@label DoneBy | Me or a pro
+@label IsOn | Offer it to me
+@label IdeaKey | Short name in Seymour
+@label IsBuiltIn | Came with Seymour
+@label ArticleID | Full how-to page
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+IdeaKey TEXT | Never changes, e.g. test-alarms. A job you start keeps it, so it is offered once. Empty for your own.
+Name TEXT! | e.g. Clean the whole dryer vent.
+Category TEXT! [Safety, Heating and cooling, Plumbing, Electrical, Appliances, Exterior, Yard, Cleaning, Pests, Season prep, Set up or take down, Care, Other]
+DueMonth INTEGER | 1 to 12. Empty = any time of year.
+IntervalDays INTEGER | e.g. 90 for every three months, 365 for yearly.
+IntervalUses INTEGER | For things that wear by use, e.g. sharpen after 200 cuts.
+EstimateMinutes INTEGER | e.g. 45. Empty when a pro does it.
+WhyText TEXT | What goes wrong if it's skipped.
+Instructions TEXT | One step on each line.
+NeverText TEXT | What ruins it or hurts you, e.g. No dishwasher, no soaking.
+WhoDoesIt TEXT! =Either [Owner, Renter, Either, Landlord] | Renters don't see owner jobs, but can ask the landlord.
+DoneBy TEXT! =Me [Me, A pro, Either]
+HomeHas TEXT [Yard, Pool, Gas service, Septic tank, Private well, Basement, Crawl space, Wood heat, Central cooling, Central heat, Air ducts] | Compared with your home's page. Central cooling = central air or a heat pump. Air ducts = it has a filter to change. Empty = every home.
+ApplianceType TEXT [Refrigerator, Freezer, Dishwasher, Washer, Dryer, Oven, Cooktop, Range hood, Microwave, Garbage disposal, HVAC, Heat pump, Furnace, Boiler, Air handler, Window AC, Water heater, Water softener, Water filter, Well pump, Sump pump, Septic system, Garage door opener, Generator, Solar panels, Home battery, EV charger, Roof, Gutters, Windows, Smoke alarm, CO alarm, Fire extinguisher, Security system, Sprinkler system, Pool equipment, Fireplace, Dehumidifier, Electrical panel, Pipes, Thermostat, Toilet, Ceiling fan, Siding, Deck, Driveway, Other] | Offered only when one is on your list.
+Material TEXT [Wood, Leather, Cast iron, Carbon steel, Stainless steel, Nonstick, Copper, Silver, Glass, Stone, Cotton, Wool, Silk, Linen, Synthetic, Down, Suede, Plastic, Other] | For care jobs. Matches what your things are made of.
+MaterialText TEXT | When the material alone isn't enough, e.g. Kitchen knives, Cutting boards.
+IsFreezingWintersOnly BOOLEAN! =false | Uses the usual low temperatures where you live.
+BuiltBeforeYear INTEGER | e.g. 1978 for lead paint.
+ArticleID -> Articles
+IsOn BOOLEAN! =true | Off = never offer this one again.
+IsBuiltIn BOOLEAN! =true | Your own are kept when Seymour updates its list.
+SourceName TEXT | Who says so, e.g. U.S. Fire Administration.
+SourceURL TEXT
+CheckedDate DATE | The day it was last compared with the source. Empty = not yet.
+SortOrder INTEGER
+unique? IdeaKey
+check DueMonth IS NULL OR DueMonth BETWEEN 1 AND 12
+index Category
+
 use MaintenanceSchedules | Recurring upkeep for a home, an appliance, a vehicle, hobby gear or anything else you own: by date, miles, hours or uses. A car's lines come from its manual.
 @home G01
 @also G03 K03 I05
@@ -207,7 +291,7 @@ use MaintenanceSchedules | Recurring upkeep for a home, an appliance, a vehicle,
 @group Last time: LastDoneOdometer LastDoneEngineHours LastDoneUses
 @group Who and what it takes: WhoDoesIt DoneBy AssignedPersonID LocalServiceID EstimateMinutes EstimatedCost
 @group How and why: Instructions WhyText
-@group Where it came from: SourceName PageText SourceURL IsSuggested SuggestionKey
+@group Where it came from: SourceName PageText SourceURL IsSuggested SuggestionKey UpkeepIdeaID
 @label Name | Job
 @label IntervalDays | Every how many days
 @label IntervalMonths | Every how many months
@@ -266,6 +350,8 @@ use MaintenanceSchedules | Recurring upkeep for a home, an appliance, a vehicle,
 ~Instructions TEXT | Steps, or what to buy first.
 ~IsActive BOOLEAN! =true | Off = stop reminding me. The history stays.
 ~ApplianceID -> Appliances | The appliance or built-in system.
++UpkeepIdeaID -> UpkeepIdeas | The ready-made job it started from.
+@label UpkeepIdeaID | Started from
 
 use MaintenanceLogs | Service history for everything: what was done to the house, a vehicle, a device, gear or a thing, by whom, the cost, and the promise on the work. A shop visit can hold several jobs.
 @done DoneDate for ReadyByDate
@@ -388,7 +474,7 @@ table ServiceQuotes | One quote or estimate for a job, and the pro you picked: a
 @list Status TotalAmount QuotedDate ValidUntilDate
 @group What it's for: HomeID ProjectID VehicleID BelongingID HardwareItemID PetID MoveID EventID ShopVisitID
 @group The offer: TotalHighAmount QuoteType IncludesText DepositAmount StartsOnDate WorkDays WarrantyText IncludesPermits IncludesCleanup TermsText
-@group Check them first: IsWritten IsLicenseChecked IsInsuranceChecked WarningText ScamCheckID
+@group Check them first: IsWritten IsLicenseChecked IsInsuranceChecked WarningText ScamCheckID PaysBy
 @group Who to talk to: OrganizationID ContactPersonID VendorType
 @group Your decision: DecidedDate WhyText ContractID Rating
 @group Event vendors: ArriveAt LeaveAt MealsNeeded
@@ -423,7 +509,7 @@ OrganizationID -> Organizations
 ProviderName TEXT | When they aren't saved yet.
 QuotedDate DATE! =today
 ValidUntilDate DATE
-TotalAmount DECIMAL(12,2)
+TotalAmount DECIMAL(12,2) | As first quoted. Change orders you approve are added from the lines.
 TotalHighAmount DECIMAL(12,2) | When they give a range.
 QuoteType TEXT [Fixed price, Estimate, Time and materials, Binding, Non-binding, Binding not to exceed] | The last three are for movers.
 DepositAmount DECIMAL(12,2) | What they want before starting. A big deposit is a warning sign.
@@ -455,6 +541,8 @@ TermsText TEXT | Their cancellation terms, in short.
 Rating INTEGER
 Notes TEXT
 @also K02 D08 K07
+PaysBy TEXT [Any, Card, Check, Bank transfer, Payment app, Cash only, Financing] | Cash only, or a bank transfer to someone new, is a warning sign.
+@label PaysBy | How they want to be paid
 
 table ServiceQuoteLines | One line of a quote. Lines with the same match name sit side by side when you compare.
 @home G01
@@ -462,6 +550,7 @@ table ServiceQuoteLines | One line of a quote. Lines with the same match name si
 @title Description
 @basic Description LineType Quantity Unit UnitPrice Amount ServiceQuoteID
 @list LineType Quantity Amount IsIncluded
+@group Change orders: IsChangeOrder ApprovedDate DaysAdded
 @label MatchName | Line up with
 @label UnitPrice | Price for one
 @label IsIncluded | Included in the total
@@ -476,6 +565,12 @@ Amount DECIMAL(12,2)
 IsIncluded BOOLEAN! =true | No = they said it costs extra or left it out.
 Notes TEXT
 SortOrder INTEGER
+@label IsChangeOrder | Added after you said yes
+@label ApprovedDate | You approved it on
+@label DaysAdded | Days it adds
+IsChangeOrder BOOLEAN! =false | A change to the job after you signed. It is added to the quote total once you approve it, so the last bill holds no surprise.
+ApprovedDate DATE | The day you said yes in writing. Empty = not agreed yet: do not let the work start.
+DaysAdded INTEGER | e.g. 2. Moves the finish day.
 
 table ServiceQuotePayments | What you pay and when, tied to finished work, so you never pay far ahead.
 @done PaidDate
@@ -511,6 +606,7 @@ AttachmentID -> Attachments | Receipt.
 IsRefundable BOOLEAN
 Notes TEXT
 @also K02 D02
+@done ServiceQuoteID.Status = Considering, Asked, Never answered, Received, Declined, Canceled, Expired for DueDate
 
 use HomeProjects | The house side of a project: kind of work, contractor, value added. Name, budget, dates and steps are in Projects.
 @home G01
@@ -568,13 +664,14 @@ table SurfaceFinishes | Paint, stain, tile, flooring and other finishes by room 
 @basic SurfaceType RoomID FinishType BrandID ColorName ColorCode Sheen AttachmentID HomeID
 @list ColorCode BrandID Sheen AppliedDate IsCurrent
 @group Match it exactly: ProductLine MixFormulaText SizeText LotNumber ProductID
-@group What's left: AmountUsedText AmountLeftText StorageLocationID
-@group When and who: AppliedDate AppliedByServiceID StoreEstablishmentID ProjectID IsCurrent
+@group How much: AreaSquareFeet Coats QuantityUsed QuantityUnit AmountUsedText
+@group What's left: AmountLeftText StorageLocationID
+@group When and who: AppliedDate AppliedByServiceID StoreEstablishmentID ProjectID IsCurrent HasLeadRisk
 @label SurfaceType | Surface
 @label FinishType | Kind
 @label MixFormulaText | Mix formula
 @label SizeText | Size
-@label AmountUsedText | How much it took
+@label AmountUsedText | How much, in words
 @label AmountLeftText | How much is left
 @label StorageLocationID | Where the leftover is
 @label AttachmentID | Photo of the label
@@ -604,6 +701,16 @@ ProjectID -> Projects
 AttachmentID -> Attachments | Photo of the can lid or box label.
 IsCurrent BOOLEAN! =true
 Notes TEXT
+Coats INTEGER | e.g. 2.
+AreaSquareFeet INTEGER | The surface it covered, without doors and windows.
+QuantityUsed DECIMAL(8,2) | e.g. 2. With the area, it tells you how much to buy next time.
+QuantityUnit TEXT [Gallons, Quarts, Boxes, Square feet, Rolls, Bags, Tubes]
+HasLeadRisk BOOLEAN! =false | Under or over old paint from before 1978. Test before you sand.
+@label Coats | Coats
+@label AreaSquareFeet | Area covered (sq ft)
+@label QuantityUsed | How much it took
+@label QuantityUnit | Unit
+@label HasLeadRisk | Old paint under it may have lead
 
 table Problems | Anything going wrong at home, with a vehicle, or with a plant, lawn, tank or pond: a leak, a noise, a warning light, a pest, yellow leaves. When it began, how it changed and how it ended.
 @done Status = Fixed, Lost it
@@ -619,7 +726,7 @@ table Problems | Anything going wrong at home, with a vehicle, or with a plant, 
 @group Vehicle clues: LightKey TroubleCodeText Odometer ShopVisitID
 @group Watching and fixing: Status CheckAgainDate FixedDate WhatWorked
 @group Connected to: MaintenanceRequestID IncidentID ProjectID
-@group What it might be: LikelyCause Certainty SpreadText PestSpeciesID AskedWho WhenItHappens AnswersJSON
+@group What it might be: LikelyCause Certainty SpreadText PestSpeciesID AskedWho WhenItHappens AnswersJSON LocalServiceID DamageKind BeganHow
 @label Title | What's wrong
 @label ProblemType | Kind
 @label Severity | How serious
@@ -675,6 +782,12 @@ WhenItHappens TEXT | Cold start, braking, over 50 mph, turning left.
 AttachmentID -> Attachments | A recording of the noise.
 ShopVisitID -> ShopVisits
 @also G06
+LocalServiceID -> LocalServices | The pro who looked at it.
+@label LocalServiceID | Pro who looked
+DamageKind TEXT [Water, Fire or smoke, Wind or hail, Pest, Wear, Accident, Poor work, Not sure] | An insurer or landlord asks what caused it.
+BeganHow TEXT [Suddenly, Slowly, Not sure] | Home policies often pay for sudden damage and not for slow leaks.
+@label DamageKind | Caused by
+@label BeganHow | Sudden or slow
 
 table ProblemEntries | One dated look at a problem, with a photo and what changed.
 @home G01
@@ -718,14 +831,15 @@ use Leases | A lease: term, rent, deposit, notice and rules. Works when you rent
 @date RentChangeDate | Starts | 30 | Rent changes
 @date DepositDueBackDate | Deadline | 3 | Deposit due back
 @money MonthlyRent | Price | StartDate
-@money SecurityDeposit | OwedToYou | DepositDueBackDate
+@money SecurityDeposit | OwedToYou | DepositDueBackDate | MyRole = Tenant, Subtenant
+@money SecurityDeposit | Owed | DepositDueBackDate | MyRole = Landlord
 @basic HomeID MyRole StartDate EndDate MonthlyRent RentDueDay SecurityDeposit LandlordOrganizationID NoticeDays
 @list Status MonthlyRent EndDate NoticeByDate
 @group Landlord: LandlordPersonID LandlordName RentalUnitID ContractID
-@group Rent and fees: PaymentMethod GraceDays LateFee LastMonthRentPaid ParkingMonthlyCost PetRent NewRentAmount RentChangeDate CurrencyCode
+@group Rent and fees: PaymentMethod GraceDays LateFee LastMonthRentPaid ParkingMonthlyCost PetRent NewRentAmount RentChangeDate RentChangeToldDate CurrencyCode
 @group Leaving or renewing: DoesAutoRenew NoticeByDate NoticeGivenDate HowToGiveNotice RenewalDecision EarlyEndFee EarlyEndText PriorLeaseID
 @group Deposits: PetDeposit PetFeeOnce KeyDeposit DepositHeldAtText
-@group Getting the deposit back: KeysReturnedDate ForwardingAddressSentDate DepositDueBackDate DepositRuleText DepositReturnedDate DepositReturnedAmount DepositDeductionsText
+@group Getting the deposit back: KeysReturnedDate ForwardingAddressSentDate DepositDueBackDate DepositRuleText DepositReturnedDate DepositReturnedAmount DepositDeductionsText DepositTimeLimitID
 @group Terms: LeaseType Status Parking IsRentersInsuranceRequired
 @label MyRole | You are the
 @label RentDueDay | Rent due on day
@@ -785,6 +899,10 @@ use Leases | A lease: term, rent, deposit, notice and rules. Works when you rent
 +PriorLeaseID -> Leases | The lease this one renewed. Its deposit carries over.
 ~LateFee DECIMAL(10,2) | What a late payment costs.
 ~Parking TEXT | Which space, permit or garage.
++DepositTimeLimitID -> LegalTimeLimits | Your state's deadline, with its source.
+@label DepositTimeLimitID | State deadline used
+@label RentChangeToldDate | Told about it on
++RentChangeToldDate DATE | The day the notice reached you. Many places make a landlord give 30 days or more.
 
 table LeaseRules | What the lease says on one subject, in plain words, with the page.
 @home G01
@@ -836,20 +954,22 @@ use RentCharges | Rent and fees as they come due, for a tenant or a landlord.
 @part Leases
 @title ChargeType, DueDate
 @date DueDate | Due | 5 | Rent due
-@money Amount | Owed | DueDate
+@money Amount | Owed | DueDate | LeaseID.MyRole = Tenant, Subtenant
+@money Amount | OwedToYou | DueDate | LeaseID.MyRole = Landlord
 @basic ChargeType Amount DueDate PaidDate LeaseID
 @list Amount PaidDate PersonID IsWaived
 @label ChargeType | What for
 @label PersonID | Whose part
 @label IsWaived | Waived
 @label Description | Details
-~ChargeType TEXT! =Rent [Rent, Late fee, Utility, Deposit, Pet rent, Parking, Repair, Other]
+~ChargeType TEXT! =Rent [Rent, Late fee, Utility, Deposit, Pet rent, Parking, Repair, Credit, Other] | Credit = money off the rent, such as for a heater you bought. Type it with a minus sign.
 +PersonID -> People | One roommate's part, if it is split.
 +IsWaived BOOLEAN! =false
 +PaidDate DATE | Filled in when payments cover it all.
 
 use RentPayments | Rent paid or received. Kept in the lease's own history, so paid-to-date is always provable.
-@money Amount | Spent | PaidDate | RentChargeID.LeaseID.MyRole = Tenant, Subtenant
+@money Amount | Spent | PaidDate | LeaseID.MyRole = Tenant, Subtenant
+@money Amount | Earned | PaidDate | LeaseID.MyRole = Landlord
 @home G01
 @also D02
 @part Leases
@@ -886,7 +1006,7 @@ use MaintenanceRequests | A repair you asked a landlord for, or a tenant asked y
 @basic Description HomeID RoomID Priority RequestedDate SentHow ReplyDueDate Status
 @list Status Priority RequestedDate ReplyDueDate
 @group The item: BelongingID Category LeaseID RentalUnitID
-@group Their answer: RepliedDate ReplyText ReferenceText ScheduledAt VendorOrganizationID
+@group Their answer: RepliedDate ReplyText ReferenceText ScheduledAt VendorOrganizationID LegalTimeLimitID IsUnsafe RentStep
 @group How it ended: CompletedAt WasFixedWell Cost
 @group Proof: SentDocumentID ReportedByPersonID Direction
 @label Description | What needs fixing
@@ -920,6 +1040,12 @@ use MaintenanceRequests | A repair you asked a landlord for, or a tenant asked y
 +ReferenceText TEXT | Their work order or ticket number.
 ~Cost DECIMAL(10,2) | What the repair cost, whoever paid. If you paid, log the job in the service history, where it counts.
 ~VendorOrganizationID -> Organizations | Who came to fix it.
++LegalTimeLimitID -> LegalTimeLimits | How long your state gives a landlord to act. Sets the date the answer is due.
++IsUnsafe BOOLEAN! =false | No heat, no water, sewage, gas or no working lock. Many places give the landlord much less time.
++RentStep TEXT [None, Asked a lawyer, Paid rent to the court, Fixed it and took it off the rent, Reported to the city] | Get advice first. Holding rent back the wrong way can get you evicted.
+@label LegalTimeLimitID | State deadline used
+@label IsUnsafe | Not safe to live with
+@label RentStep | If they did nothing
 
 use PropertyInspections | A dated record of a home's or vehicle's condition: move-in, move-out, a buyer's inspection, or a photo walk-through for insurance before a storm or once a year.
 @home G04
@@ -930,10 +1056,11 @@ use PropertyInspections | A dated record of a home's or vehicle's condition: mov
 @money Cost | Spent | InspectionDate
 @basic InspectionType InspectionDate HomeID VehicleID PropertyListingID InspectorServiceID Outcome ReportAttachmentID Cost
 @list InspectionDate Outcome Condition InspectorServiceID
-@group Result: Condition ResultNumber ResultUnit
+@group Result: Condition ResultNumber ResultUnit ValidUntilDate
 @group Renting: LeaseID RentalUnitID LandlordSignedDate SentToLandlordDate ComparedToInspectionID MoveID
 @group Proof photos: Reason StartedAt FinishedAt BackedUpAt NextDate IsNextDone
 @group Insurance: InsurancePolicyID IncidentID WeatherAlertID
+@group Buying a vehicle: VehicleCandidateID
 @group Who and when: InspectorPersonID CalendarEventID
 @label InspectionType | Kind
 @label InspectionDate | Date
@@ -948,9 +1075,11 @@ use PropertyInspections | A dated record of a home's or vehicle's condition: mov
 @label BackedUpAt | Backed up
 @label NextDate | Do it again on
 @label IsNextDone | Next one is done
+@label ValidUntilDate | Counts until
+@label VehicleCandidateID | A vehicle you're looking at
 ~InspectionDate DATE! =today
 -PropertyID, ReportURL
-~InspectionType TEXT! [Move-in, Move-out, Photo proof, Buyer, Seller, Routine, Safety, Insurance, Four-point, Wind mitigation, Termite, Radon, Mold, Septic, Well, Sewer camera, Roof, Energy audit, Other] | Photo proof = a dated photo walk-through of a home or vehicle for insurance.
+~InspectionType TEXT! [Move-in, Move-out, Photo proof, Buyer, Seller, Before the last day, Routine, Safety, Insurance, Four-point, Wind mitigation, Termite, Radon, Mold, Lead paint, Asbestos, Septic, Well, Sewer camera, Roof, Foundation, Chimney, Electrical, Plumbing, Heating and cooling, Pool, Energy audit, Used vehicle, Boat survey, Other] | Photo proof = a dated photo walk-through of a home or vehicle for insurance. Before the last day = the landlord's look while you can still fix things.
 +HomeID -> Homes
 +PropertyListingID -> PropertyListings | For a place you haven't bought.
 +LeaseID -> Leases
@@ -962,7 +1091,7 @@ use PropertyInspections | A dated record of a home's or vehicle's condition: mov
 +LandlordSignedDate DATE | They agreed with the list.
 +SentToLandlordDate DATE
 +ComparedToInspectionID -> PropertyInspections | A move-out list points at its move-in list.
-+check HomeID IS NOT NULL OR PropertyListingID IS NOT NULL OR VehicleID IS NOT NULL
++check HomeID IS NOT NULL OR PropertyListingID IS NOT NULL OR VehicleID IS NOT NULL OR VehicleCandidateID IS NOT NULL
 +Reason TEXT [Before a storm, Yearly, Move in, Move out, After damage, New policy, Before a trip]
 +VehicleID -> Vehicles
 +WeatherAlertID -> WeatherAlerts
@@ -974,13 +1103,16 @@ use PropertyInspections | A dated record of a home's or vehicle's condition: mov
 +BackedUpAt DATETIME | A second copy exists off this device.
 @date StartedAt | Happened
 @date NextDate | FollowUp | 7 | Take new proof photos
-@done IsNextDone for NextDate
+@done IsNextDone for NextDate, ValidUntilDate
 @also G03 G06 I05
 +Outcome TEXT [Passed, Passed with notes, Failed, For information] | What the inspector said overall.
 +ResultNumber DECIMAL(10,2) | When the test gives a number, e.g. radon.
 +ResultUnit TEXT | e.g. pCi/L.
 +IsNextDone BOOLEAN! =false | Turned on by the next walk-through.
 +TransactionID -> Transactions | The payment in your accounts, so it counts once.
++ValidUntilDate DATE | The last day someone will accept the report, e.g. a wind report for an insurer, or a termite letter for a lender.
+@date ValidUntilDate | Expires | 45 | Inspection report runs out
++VehicleCandidateID -> VehicleCandidates | For a used car, boat or RV you haven't bought.
 table InspectionItems | One thing noted in an inspection or a walk-through: its condition, a photo, how urgent, and who fixes it.
 @home G04
 @also G01
@@ -989,9 +1121,9 @@ table InspectionItems | One thing noted in an inspection or a walk-through: its 
 @money EstimatedCost | Planned
 @basic ItemText RoomID Condition AttachmentID Urgency EstimatedCost PropertyInspectionID
 @list RoomID Condition Urgency EstimatedCost
-@group Buying: SellerAsk SellerAnswer CreditAmount
+@group Buying: SellerAsk SellerAnswer CreditAmount SellerAnswerDate
 @group Renting: IsOurDamage MatchesItemID
-@group Fixing it: TaskID MaintenanceLogID
+@group Fixing it: TaskID MaintenanceLogID FixedDate
 @group Walk-through: RoomName VehicleID PhotoTakenAt DoneAt IsSkipped SortOrder
 @label ItemText | What you see
 @label AttachmentID | Photo
@@ -1005,6 +1137,8 @@ table InspectionItems | One thing noted in an inspection or a walk-through: its 
 @label MaintenanceLogID | Repair record
 @label IsSkipped | Skipped
 @label DoneAt | Checked
+@label SellerAnswerDate | They answered on
+@label FixedDate | Fixed on
 PropertyInspectionID -> PropertyInspections!
 RoomID -> Rooms
 RoomName TEXT | Before the home has rooms saved.
@@ -1027,6 +1161,8 @@ VehicleID -> Vehicles
 DoneAt DATETIME
 IsSkipped BOOLEAN! =false
 @also D06 G03
+SellerAnswerDate DATE
+FixedDate DATE | Check it at the final walk-through. Ask for the receipt.
 
 use UtilityAccounts | Electric, gas, water, internet and other home services: provider, plan, rate, and start and stop dates.
 @home G01
@@ -1096,6 +1232,71 @@ use UtilityAccounts | Electric, gas, water, internet and other home services: pr
 ~OutageURL TEXT | The page that shows outages, or where you report one.
 ~HasBudgetBilling BOOLEAN | The same amount each month, evened out over the year.
 
+table UtilityRates | What a utility charges, by date, by hour or by how much you use, plus plans you were offered. A new price is a new row, so old bills still add up and two plans can be tried against a real year.
+@home G01
+@also D02
+@part UtilityAccounts
+@title RateName, FromDate
+@subtitle RateStatus, PricePerUnit
+@date UntilDate | Ends | 30 | Rate ends
+@date AnswerByDate | Deadline | 3 | Plan offer ends
+@done RateStatus = Turned down, Past
+@basic UtilityAccountID RateName RateStatus PricePerUnit PriceUnit FromDate UntilDate
+@list RateStatus PricePerUnit MonthlyBaseCharge FromDate UntilDate
+@group When this price counts: FromTime UntilTime DaysText FromMonth UntilMonth UsageFrom UsageUntil
+@group The rest of the price: SupplyPrice DeliveryPrice MonthlyBaseCharge CreditPerUnitSentBack
+@group The plan: PlanName SupplierOrganizationID TermMonths EarlyEndFee RenewablePercent AnswerByDate SourceText SourceURL
+@label RateName | Name of this price
+@label RateStatus | Mine or an offer
+@label PricePerUnit | Price per unit, all in
+@label PriceUnit | Unit
+@label SupplyPrice | Supply part
+@label DeliveryPrice | Delivery part
+@label MonthlyBaseCharge | Fixed monthly charge
+@label CreditPerUnitSentBack | Credit for solar sent back
+@label FromTime | Starts at
+@label UntilTime | Ends at
+@label DaysText | Days
+@label FromMonth | First month
+@label UntilMonth | Last month
+@label UsageFrom | From this much use
+@label UsageUntil | Up to this much use
+@label SupplierOrganizationID | Supplier, if not the utility
+@label TermMonths | Fixed for (months)
+@label RenewablePercent | From wind and sun (%)
+@label AnswerByDate | Answer by
+@label SourceText | Where you saw it
+UtilityAccountID -> UtilityAccounts!
+RateName TEXT! =Standard | e.g. Standard, Peak, Off-peak, First 500 kWh.
+RateStatus TEXT! =My rate [My rate, Offered, Turned down, Past]
+PlanName TEXT | As the company calls it. Prices with the same plan name belong together.
+FromDate DATE! =today | The first day it counts.
+UntilDate DATE | Empty while it still counts.
+PricePerUnit DECIMAL(10,5)! | Supply, delivery and per-unit fees together, e.g. 0.1618.
+PriceUnit TEXT! =kWh [kWh, therm, CCF, MCF, 1000 gallons, gallon, Month, Other]
+SupplyPrice DECIMAL(10,5) | The part a different supplier could change.
+DeliveryPrice DECIMAL(10,5)
+MonthlyBaseCharge DECIMAL(8,2) | Paid even when you use nothing.
+CreditPerUnitSentBack DECIMAL(10,5)
+FromTime TEXT | HH:MM, for a price that changes by the hour.
+UntilTime TEXT
+DaysText TEXT | e.g. Mon, Tue, Wed, Thu, Fri. Empty = every day.
+FromMonth INTEGER | 1 to 12, for summer and winter prices.
+UntilMonth INTEGER
+UsageFrom DECIMAL(12,2) | For prices in steps: this one starts after this many units in a month.
+UsageUntil DECIMAL(12,2)
+SupplierOrganizationID -> Organizations
+TermMonths INTEGER
+EarlyEndFee DECIMAL(8,2)
+RenewablePercent INTEGER
+AnswerByDate DATE
+SourceText TEXT | e.g. Page 3 of the November bill, or a call from a salesperson.
+SourceURL TEXT
+Notes TEXT
+index UtilityAccountID, FromDate
+check FromMonth IS NULL OR FromMonth BETWEEN 1 AND 12
+check UntilMonth IS NULL OR UntilMonth BETWEEN 1 AND 12
+
 table UtilityBills | One bill: the days it covers, how much was used and what it cost. Jumps are found by comparing use per day.
 @done PaidDate
 @home G01
@@ -1104,8 +1305,8 @@ table UtilityBills | One bill: the days it covers, how much was used and what it
 @title UtilityAccountID, PeriodEndDate
 @date DueDate | Due | 3 | Utility bill due
 @date PeriodEndDate | Happened
-@money Amount | Owed | DueDate
-@money PaidAmount | Spent | PaidDate
+@money Amount | Owed | DueDate | UtilityAccountID.PaidBy = Me
+@money PaidAmount | Spent | PaidDate | UtilityAccountID.PaidBy = Me
 @basic UtilityAccountID Amount DueDate PeriodStartDate PeriodEndDate Usage UsageUnit PaidDate AttachmentID
 @list Amount Usage DueDate PaidDate
 @group Paying: PaidAmount PriorBalance OriginalAmount TransactionID
@@ -1139,6 +1340,8 @@ AttachmentID -> Attachments
 JumpReason TEXT | What explained a high bill, e.g. Guests, toilet running.
 Notes TEXT
 unique UtilityAccountID, PeriodEndDate
+PeakUsage DECIMAL(14,3) | The part used at peak hours. The bill or the company's site shows it when you ask for a rate by time of day.
+@label PeakUsage | Used at peak hours
 use MeterReadings | Your own meter readings, to check a bill or find a leak.
 @home G01
 @part UtilityAccounts
@@ -1150,6 +1353,51 @@ use MeterReadings | Your own meter readings, to check a bill or find a leak.
 ~Unit TEXT | Filled from the utility account, e.g. kWh, therms, gallons, CCF.
 ~Reading DECIMAL(14,3)! | The number on the meter now.
 ~Cost DECIMAL(10,2) | Worked out from your price per unit, when you know it.
+
+table WaterLimits | What is safe in drinking water: the federal limit, the goal, the filter that takes it out, and whether boiling helps or makes it worse. Your test results are read against it.
+@home G01
+@also J05 F05
+@title Name
+@subtitle LimitKind, LimitText
+@basic Name Measure LimitKind LimitValue Unit GoalValue FilterText BoilingDoes SourceName SourceURL
+@list LimitKind LimitValue Unit BoilingDoes IsWorseForBabies
+@group In plain words: HealthText WhatToDoText IsWorseForBabies LimitText
+@group When it counts: FromDate UntilDate PlaceKey
+@group Where it came from: CheckedDate SortOrder
+@label Name | What's in the water
+@label Measure | Test result it goes with
+@label LimitKind | Kind of limit
+@label LimitValue | Limit
+@label GoalValue | Goal
+@label LimitText | Limit in words
+@label FilterText | Filter mark to look for
+@label BoilingDoes | Boiling it
+@label IsWorseForBabies | Worse for babies
+@label HealthText | What it can do
+@label WhatToDoText | What to do
+@label PlaceKey | Where it applies
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+Name TEXT! | e.g. Lead.
+Measure TEXT [pH, Nitrite, Nitrate, Free chlorine, Hardness, Dissolved solids, Iron, Lead, Copper, Arsenic, Coliform bacteria, E. coli, PFAS, Radon, Other] | The same words a water test uses.
+LimitKind TEXT! [Legal limit, Action level, Taste or color, Health advice, No limit set] | Action level = the water company must act. It is not a safe amount.
+LimitValue DECIMAL(12,4)
+Unit TEXT | e.g. ppb, ppm, pCi/L.
+LimitText TEXT | e.g. None may be found.
+GoalValue DECIMAL(12,4) | The level with no known risk. For lead it is zero.
+FilterText TEXT | The certification on the box, e.g. NSF/ANSI 53 for lead.
+BoilingDoes TEXT! =Not known [Makes it safe, Does nothing, Makes it worse, Not known]
+IsWorseForBabies BOOLEAN! =false | Do not mix formula with it.
+HealthText TEXT
+WhatToDoText TEXT
+PlaceKey TEXT! =country:US | A state can be stricter.
+FromDate DATE | A new limit can start years after it is announced.
+UntilDate DATE
+SourceName TEXT!
+SourceURL TEXT!
+CheckedDate DATE | The day it was last compared with the source. Empty = not yet.
+SortOrder INTEGER
+unique Name, PlaceKey, LimitKind, FromDate
 
 table MailRequests | A vacation hold or mail forwarding you asked the post office or a carrier for.
 @done Status = Ended
@@ -1196,6 +1444,8 @@ table SolarEstimates | What solar panels could make on your roof, and when they 
 @money CostBeforeHelp | Price | EstimatedDate
 @basic HomeID SystemSizeKW YearlyOutputKWh YearlyUseKWh CostBeforeHelp IncentivesAmount PricePerKWh
 @list YearlyOutputKWh CostBeforeHelp IncentivesAmount EstimatedDate
+@group Your guesses: UsedAtHomePercent PriceRisePercent YearlyLossPercent SystemLifeYears
+@group Battery and paying: BatteryKWh PayHow LoanCostTotal
 @label SystemSizeKW | Size (kW)
 @label YearlyOutputKWh | Makes in a year (kWh)
 @label YearlyUseKWh | You use in a year (kWh)
@@ -1220,6 +1470,20 @@ CostBeforeHelp DECIMAL(12,2) | The full price, before credits and rebates.
 IncentivesAmount DECIMAL(12,2) | Tax credits and rebates together.
 ServiceQuoteID -> ServiceQuotes
 Notes TEXT
+UsedAtHomePercent INTEGER | The share you use as it is made, often 30 to 50 without a battery. The rest is sent back for credit.
+PriceRisePercent DECIMAL(4,1) | How much you think power goes up each year. 0 is the careful guess.
+YearlyLossPercent DECIMAL(4,2) | Panels fade a little each year. The panel warranty says how much.
+BatteryKWh DECIMAL(6,1)
+PayHow TEXT [Cash, Loan, Lease, Pay per kWh, Not decided] | With a lease or pay per kWh, the company owns the panels and keeps the credits.
+LoanCostTotal DECIMAL(12,2) | All payments together. Low-rate loans often hide a dealer fee.
+SystemLifeYears INTEGER =25
+@label UsedAtHomePercent | Used at home (%)
+@label PriceRisePercent | Power price goes up (% a year)
+@label YearlyLossPercent | Panels fade (% a year)
+@label BatteryKWh | Battery size (kWh)
+@label PayHow | How you would pay
+@label LoanCostTotal | All loan payments together
+@label SystemLifeYears | Years to count
 
 table HomeHistoryEvents | What happened to a house before and during your time: owners, sales, permits, additions, photos.
 @home G01
@@ -1303,6 +1567,58 @@ HeightInches DECIMAL(6,1)
 RotationDegrees INTEGER! =0 | 0 to 359, clockwise.
 SwingsIn BOOLEAN | For doors.
 
+table ReadyChecks | The questions behind every ready-made checklist: season-ready checks, what to look at on a tour, what to ask a landlord, a seller or before you sign. Your answers are kept apart, one set for each home, tour or contract.
+@home G01
+@also G04 I05 H01
+@title CheckText
+@subtitle ListKind, Hazard
+@basic CheckText ListKind Hazard Weight WhyText HowToText IsOn
+@list ListKind Hazard RoomName Weight IsOn
+@group When to ask it: DealType ContractType HomeHas RoomName IsForOwnersOnly
+@group The job it starts: UpkeepIdeaID HouseGuideTopic
+@group Where it came from: SourceName SourceURL CheckedDate CheckKey IsBuiltIn SortOrder
+@label CheckText | Check or question
+@label ListKind | Which list
+@label Weight | How much it matters (1 to 3)
+@label WhyText | Why ask
+@label HowToText | How to check it
+@label RoomName | Where to look
+@label DealType | Renting or buying
+@label ContractType | Kind of contract
+@label HomeHas | Only for a home with
+@label IsForOwnersOnly | Only if you own it
+@label UpkeepIdeaID | Upkeep job that settles it
+@label HouseGuideTopic | House guide page it needs
+@label IsOn | Ask me this
+@label CheckKey | Short name in Seymour
+@label IsBuiltIn | Came with Seymour
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+CheckKey TEXT | Never changes, e.g. pipe-insulation. Your answer keeps it. Empty for your own.
+ListKind TEXT! [Season or hazard, Tour check, Question to ask, Before you sign, Before closing, First week in a home, Moving day, Not on the truck, Used vehicle, Selling a vehicle, Adopting an animal, Other]
+Hazard TEXT [Cold, Heat, Hurricane, Tornado, Flood, Wildfire, Winter storm, Power outage, Earthquake] | For season and hazard checks.
+CheckText TEXT! | e.g. Run the shower hot, and flush while it runs.
+HowToText TEXT | How to tell, in a line.
+WhyText TEXT | Why it is worth asking.
+Weight INTEGER! =1 | 3 = matters most.
+DealType TEXT! =Either [Renting, Buying, Either]
+ContractType TEXT | The kind of contract it is for, as in Contracts, e.g. Gym or club.
+RoomName TEXT | e.g. Kitchen, Outside.
+HomeHas TEXT [Yard, Pool, Gas service, Septic tank, Private well, Basement, Crawl space, Wood heat, Central cooling, Central heat, Air ducts] | Drops out of the score for a home without one.
+IsForOwnersOnly BOOLEAN! =false
+UpkeepIdeaID -> UpkeepIdeas | Marking that job done answers the check too.
+HouseGuideTopic TEXT [Water shutoff, Gas shutoff, Main power, Breaker reset, Smoke or CO alarm, Fire extinguisher, Thermostat, Trash and recycling, Wi-Fi and TV, Locks and keys, Parking, Kitchen, Laundry, Bathroom, Pool or yard, Pets, Children, Arriving and leaving, Places nearby, Quirk, House rule, Medical, Other] | e.g. Gas shutoff. Good once that page is filled in and tried.
+IsOn BOOLEAN! =true
+IsBuiltIn BOOLEAN! =true | Your own are kept when Seymour updates its list.
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE | The day it was last compared with the source. Empty = not yet.
+SortOrder INTEGER
+unique? ListKind, CheckKey
+check Weight BETWEEN 1 AND 3
+check ListKind <> 'Season or hazard' OR Hazard IS NOT NULL
+@also G05 G06
+
 table CheckAnswers | Your answers to a ready-made checklist: is the house ready for winter, what to look at on a tour, what to ask before you sign. The questions ship with Seymour; you can add your own.
 @done DoneDate for DueDate
 @done Status = Good, Does not apply for DueDate
@@ -1313,10 +1629,10 @@ table CheckAnswers | Your answers to a ready-made checklist: is the house ready 
 @date DueDate | Due | 7 | Get the house ready
 @basic CheckText Status AnswerText HomeID DueDate Notes
 @list Status DueDate Weight AnswerText
-@group What it's about: Hazard SeasonYear HomeTourID ContractID ContractClauseID RoomName
-@group The answer: AnsweredByText AskedDate IsInWriting AttachmentID DoneDate
+@group What it's about: Hazard SeasonYear HomeTourID ContractID ContractClauseID RoomName PropertyListingID MoveID VehicleCandidateID PetAdoptionID
+@group The answer: AnsweredByText AskedDate IsInWriting AttachmentID DoneDate AnsweredByPersonID
 @group The job it starts: TaskID MaintenanceScheduleID
-@group About the check: WhyText Weight CheckKey SortOrder
+@group About the check: WhyText Weight CheckKey SortOrder ReadyCheckID
 @label CheckText | Check or question
 @label AnswerText | Answer
 @label AnsweredByText | Who told you
@@ -1340,7 +1656,7 @@ Notes TEXT
 unique? HomeID, Hazard, SeasonYear, CheckKey
 unique? HomeTourID, CheckKey
 unique? ContractID, CheckKey
-check HomeID IS NOT NULL OR HomeTourID IS NOT NULL OR ContractID IS NOT NULL
+check HomeID IS NOT NULL OR HomeTourID IS NOT NULL OR ContractID IS NOT NULL OR PropertyListingID IS NOT NULL OR VehicleCandidateID IS NOT NULL OR PetAdoptionID IS NOT NULL OR MoveID IS NOT NULL
 HomeTourID -> HomeTours
 RoomName TEXT
 AttachmentID -> Attachments
@@ -1354,6 +1670,23 @@ AskedDate DATE
 AnsweredByText TEXT | Who told you.
 ContractClauseID -> ContractClauses
 @also H01
+ReadyCheckID -> ReadyChecks | The ready-made question this answers. Empty for your own.
+@label ReadyCheckID | From the ready-made list
+@label PropertyListingID | A place you're looking at
+@label MoveID | Move
+@label VehicleCandidateID | A vehicle you might buy
+@label PetAdoptionID | An animal you might adopt
+@label AnsweredByPersonID | Or a saved person
+PropertyListingID -> PropertyListings | For questions asked before, or without, a tour.
+MoveID -> Moves | For the last look and what must stay off the truck.
+VehicleCandidateID -> VehicleCandidates
+PetAdoptionID -> PetAdoptions
+AnsweredByPersonID -> People
+unique? PropertyListingID, CheckKey
+unique? MoveID, CheckKey
+unique? VehicleCandidateID, CheckKey
+unique? PetAdoptionID, CheckKey
+@also G05 G06
 
 use EmergencyPlans | Your household's emergency plan: where to meet, who to call, how to leave, and the pets.
 @home I05
@@ -1395,6 +1728,7 @@ table EvacuationPlaces | A place you would go: a shelter, a pet-friendly hotel, 
 @title PlaceType, PlaceName, EstablishmentID, PersonID
 @basic PlaceType PlaceName PersonID Phone MilesAway AcceptsPets EmergencyPlanID
 @list MilesAway AcceptsPets Phone CheckedDate
+@group Pets there: PetKindsText PetsMax PetFee NeedsCrate
 @label PlaceType | Kind
 @label PlaceName | Name
 @label PersonID | Whose place
@@ -1404,6 +1738,10 @@ table EvacuationPlaces | A place you would go: a shelter, a pet-friendly hotel, 
 @label AcceptsPets | Takes pets
 @label PetRulesText | Pet rules
 @label CheckedDate | Last confirmed
+@label PetKindsText | Kinds they take
+@label PetsMax | Most pets
+@label PetFee | Pet fee a night
+@label NeedsCrate | Crate needed
 EmergencyPlanID -> EmergencyPlans!
 PlaceType TEXT! [Meeting spot, Public shelter, Special needs shelter, Hotel, Family or friend, Vet or boarding, Barn, Other]
 EstablishmentID -> Establishments
@@ -1416,14 +1754,19 @@ AcceptsPets TEXT [Yes, With limits, No, Ask first]
 PetRulesText TEXT | e.g. Two dogs under 50 pounds, crate required.
 CheckedDate DATE | Call ahead each season.
 SortOrder INTEGER
+PetKindsText TEXT | e.g. Cats and dogs. No birds or reptiles.
+PetsMax INTEGER
+PetFee DECIMAL(8,2)
+NeedsCrate BOOLEAN
 table EmergencyKitItems | What's in the go-bag or the storm box for people and pets, with dates to swap it out.
 @home I05
 @also G01 G05 F05
 @title Name
 @subtitle PetID, ExpirationDate
 @date ExpirationDate | Expires | 30 | Swap out kit item
-@basic Name KitType QuantityNeeded QuantityHave ExpirationDate StorageLocationID
+@basic Name KitType QuantityNeeded QuantityHave ExpirationDate StorageLocationID ItemKind
 @list KitType QuantityHave QuantityNeeded ExpirationDate
+@group Keeping it fresh: SwapEveryMonths LastSwappedDate PersonMedicationID ListItemID
 @label KitType | Which kit
 @label QuantityNeeded | How many you need
 @label QuantityHave | How many you have
@@ -1432,6 +1775,11 @@ table EmergencyKitItems | What's in the go-bag or the storm box for people and p
 @label VehicleID | In which car
 @label BelongingID | Item in your belongings
 @label ExpirationDate | Swap out by
+@label SwapEveryMonths | Swap every (months)
+@label LastSwappedDate | Last swapped
+@label PersonMedicationID | Medicine
+@label ListItemID | On shopping list
+@label ItemKind | What it covers
 EmergencyPlanID -> EmergencyPlans
 Name TEXT!
 KitType TEXT! =Home kit [Home kit, Go-bag, Car kit, Pet kit, First aid kit, Work kit, Other]
@@ -1446,6 +1794,11 @@ StorageLocationID -> StorageLocations
 BelongingID -> Belongings
 LastCheckedDate DATE
 Notes TEXT
+ItemKind TEXT [Water, Food, Medicine, First aid, Light and power, Warmth, Clothing, Papers, Money, Tools, Carrier or leash, Litter and cleanup, Comfort, Other] | Lets Seymour count days of food and carriers against pets.
+SwapEveryMonths INTEGER | e.g. 6 for pet food. The next swap date is worked out from it.
+LastSwappedDate DATE
+PersonMedicationID -> PersonMedications | For a person or a pet.
+ListItemID -> ListItems
 
 use RentalUnits | A rentable space in a home you own: a whole house has one, a duplex has two.
 @home G01
@@ -1541,7 +1894,7 @@ table FamilyMembers | The household side of a person: role, color, comfort and w
 @basic PersonID FamilyRole Color IsChild PhotoAttachmentID ComfortText RulesText
 @list FamilyRole IsChild IsCaredFor Color
 @group For sitters and helpers: FearsText SwimLevel IsCaredFor
-@group Their own page: HasOwnPage PageShowsText SortOrder
+@group Their own page: HasOwnPage PageShowsText SortOrder IsActive
 @label FamilyRole | Role
 @label Color | Calendar color
 @label IsChild | A child
@@ -1566,6 +1919,8 @@ SwimLevel TEXT [Cannot swim, Learning, Swims with help, Swims well]
 PhotoAttachmentID -> Attachments
 SortOrder INTEGER
 Notes TEXT
+IsActive BOOLEAN! =true | Off = left off chore turns, pickers and the family page: moved out, or no longer with us. Their history stays.
+@label IsActive | On the family page
 
 use Chores | One list of the work behind a home, for the family, the house and the pets: who notices, who plans, who does it, fair turns and pay.
 @home G02
@@ -1801,6 +2156,37 @@ use ChildMilestones | A child's firsts and developmental milestones. Teeth are c
 +AttachmentID -> Attachments
 +KeepsakeBelongingID -> Belongings | First shoes, a drawing, the hospital band.
 ~AgeMonths INTEGER | Worked out from the birthday; type it when you know only the age.
++MilestoneGuideID -> MilestoneGuides | The line on the list it matches. Empty for a first of your own.
+@label MilestoneGuideID | On the list as
++AskedDoctorDate DATE | The day you brought it up. You can also call early intervention yourself, free.
+@label AskedDoctorDate | Asked the doctor on
+
+table MilestoneGuides | What most children do by an age, from the CDC list, or a skill you watch for yourself. A child's own dates are kept in milestones.
+@home G02
+@also F05
+@title MilestoneText
+@subtitle AgeMonths, Area
+@basic MilestoneText AgeMonths Area HowToHelpText SourceName SourceURL
+@list AgeMonths Area
+@group Where it came from: CheckedDate GuideKey SortOrder
+@label MilestoneText | What they do
+@label AgeMonths | By this age (months)
+@label Area | Kind
+@label HowToHelpText | A way to help
+@label GuideKey | Short name in Seymour
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+MilestoneText TEXT! | e.g. Waves bye-bye.
+AgeMonths INTEGER! | e.g. 12. Most children, 75 percent or more, do it by then.
+Area TEXT! [Social, Language, Thinking, Movement]
+HowToHelpText TEXT | A game or habit that gives them the chance, in Seymour's words, not the CDC's.
+GuideKey TEXT | Never changes, so a date you saved still matches if the words do.
+SourceName TEXT!
+SourceURL TEXT!
+CheckedDate DATE | The day it was last compared with the source. Empty = not yet.
+SortOrder INTEGER
+unique? GuideKey
+index AgeMonths
 
 table BabyLogs | One tap for a feed, diaper, sleep, pumping or medicine.
 @home G02
@@ -2047,7 +2433,7 @@ table BreakPlans | A summer or school break to cover: the dates and the children
 @title Name
 @subtitle StartDate, OrganizationID
 @date StartDate | Starts | 60 | Break starts
-@money BudgetAmount | Planned | StartDate
+@money BudgetAmount | Price | StartDate
 @basic Name StartDate EndDate OrganizationID BudgetAmount
 @list StartDate EndDate BudgetAmount
 @label OrganizationID | School
@@ -2056,7 +2442,7 @@ Name TEXT! | e.g. Summer 2027.
 StartDate DATE!
 EndDate DATE!
 OrganizationID -> Organizations | The school whose calendar it follows.
-BudgetAmount DECIMAL(10,2)
+BudgetAmount DECIMAL(10,2) | The most you want to spend. The weeks hold what each one costs.
 Notes TEXT
 check EndDate >= StartDate
 table BreakPlanWeeks | One child's week in a break: who or what covers it, the gaps and the cost.
@@ -2065,10 +2451,11 @@ table BreakPlanWeeks | One child's week in a break: who or what covers it, the g
 @title PersonID, WeekStartDate
 @date WeekStartDate | Starts | 14 | Child care week
 @done IsConfirmed
-@money Cost | Planned | WeekStartDate
+@money Cost | Planned | WeekStartDate | not ActivitySignupID
 @blur CoveredByType HoursText Notes
 @basic PersonID WeekStartDate CoveredByType ActivitySignupID CoveringPersonID HoursText Cost IsConfirmed BreakPlanID
 @list CoveredByType HoursText Cost IsConfirmed
+@group Which days and hours: DaysText FromTime UntilTime HasHoursGap
 @label PersonID | Child
 @label WeekStartDate | Week of
 @label CoveredByType | Covered by
@@ -2092,6 +2479,12 @@ IsConfirmed BOOLEAN! =false
 Cost DECIMAL(10,2)
 Notes TEXT
 index BreakPlanID, WeekStartDate
+DaysText TEXT | When it covers part of a week, e.g. Mon, Tue, Wed. Add a second row for the other days.
+FromTime TEXT | HH:MM.
+UntilTime TEXT | HH:MM. The gap before you are home shows by itself.
+@label DaysText | Days
+@label FromTime | From
+@label UntilTime | Until
 
 table SitterVisits | One time someone looks after your children, a relative, the house or the pets, with the sheet you gave them.
 @done Status = Done, Canceled
@@ -2156,10 +2549,11 @@ table CustodySchedules | The regular parenting schedule: which days a child is w
 @date EndDate | Ends | 30 | Parenting schedule ends
 @basic ChildPersonID OtherParentPersonID PatternType AnchorDate FirstParentPersonID ExchangeTime ExchangeText StartDate
 @list OtherParentPersonID ExchangeTime StartDate EndDate
-@group The pattern: PatternText EndDate
+@group The pattern: PatternText EndDate FollowsScheduleID
 @group Handoffs and holidays: ExchangeEstablishmentID HolidayRulesText
 @group Money and papers: MyCostSharePercent LegalMatterID AgreementAttachmentID
 @group Kept for someone else: ParentPersonID
+@group Summer: SummerPatternType SummerFromMonthDay SummerUntilMonthDay
 @label ChildPersonID | Child
 @label OtherParentPersonID | Other parent
 @label PatternType | Pattern
@@ -2192,6 +2586,14 @@ StartDate DATE
 EndDate DATE
 Notes TEXT
 check PatternType = 'As agreed' OR AnchorDate IS NOT NULL
+FollowsScheduleID -> CustodySchedules | For brothers and sisters on the same plan. Holidays, swaps and changed days are kept once, on that one.
+SummerPatternType TEXT [Same all year, Alternate weeks, Every other weekend, With me, With the other parent, Split in half, As agreed] | Many plans change when school is out.
+SummerFromMonthDay TEXT | MM-DD, e.g. 06-10. Empty = when school lets out.
+SummerUntilMonthDay TEXT | MM-DD, e.g. 08-20.
+@label FollowsScheduleID | Same as this child's schedule
+@label SummerPatternType | In summer
+@label SummerFromMonthDay | Summer starts
+@label SummerUntilMonthDay | Summer ends
 table CustodyDays | A day that differs from the schedule: a swap, a holiday, a missed visit. The rest of the calendar is worked out.
 @home G02
 @blur Reason Notes
@@ -2307,7 +2709,7 @@ table HouseholdAgreements | Rules everyone agreed to: house rules, screens, driv
 @basic Name AgreementType HomeID StartDate ReviewDate Status
 @list AgreementType Status StartDate ReviewDate
 @group Roommates: LeaseID PeopleGroupID NoticeDays LeavingText
-@group Versions and papers: ReplacesAgreementID ContractID EndDate
+@group Versions and papers: ReplacesAgreementID ContractID EndDate VersionNumber
 @label AgreementType | Kind
 @label ReviewDate | Look at it again
 @label PeopleGroupID | Bill-splitting group
@@ -2328,6 +2730,8 @@ LeavingText TEXT | Who finds a new roommate, the deposit, shared things.
 ReplacesAgreementID -> HouseholdAgreements
 Status TEXT! =Draft [Draft, Active, Replaced, Ended]
 Notes TEXT
+VersionNumber INTEGER! =1 | Goes up by one each time you change it. The old one is kept.
+@label VersionNumber | Version
 table HouseholdAgreementRules | One rule in an agreement, who it covers and what happens if it's broken.
 @home G02
 @blur RuleText IfBrokenText
@@ -2336,7 +2740,7 @@ table HouseholdAgreementRules | One rule in an agreement, who it covers and what
 @basic RuleText Topic AppliesToPersonID LimitNumber LimitUnit IfBrokenText HouseholdAgreementID
 @list Topic AppliesToPersonID LimitNumber LimitUnit
 @group Screen time: ScreenKind WorkID DayKind NotBeforeTime NotAfterTime FirstDoText MaxAgeRating ChildAccessRuleID
-@group More: IfKeptText SortOrder
+@group More: IfKeptText SortOrder HouseRuleIdeaID
 @label RuleText | Rule
 @label AppliesToPersonID | Who it covers
 @label LimitNumber | Limit
@@ -2369,6 +2773,48 @@ NotAfterTime TEXT
 FirstDoText TEXT | e.g. Homework and the dog's walk.
 MaxAgeRating TEXT | e.g. E10+ or PG.
 @also C01 C10 C04 L01
+HouseRuleIdeaID -> HouseRuleIdeas | The ready-made rule it started from, so it is offered once.
+@label HouseRuleIdeaID | Started from
+
+table HouseRuleIdeas | Ready-made rules to start an agreement: screens, curfew, safety, bills and guests, by age or for roommates. Add the ones you like, in your own words.
+@home G02
+@also C10 L02
+@title RuleText
+@subtitle ForWho, Topic
+@basic RuleText Topic ForWho FromAge UntilAge WhyText IsOn
+@list ForWho Topic IsOn
+@group A number to start from: LimitNumber LimitUnit DayKind NotAfterTime
+@group Where it came from: SourceName SourceURL CheckedDate IsBuiltIn SortOrder
+@label RuleText | Rule
+@label ForWho | Who it's for
+@label FromAge | From age
+@label UntilAge | Up to age
+@label WhyText | Why it helps
+@label LimitNumber | Limit
+@label LimitUnit | Counted in
+@label DayKind | Which days
+@label NotAfterTime | Not after
+@label IsOn | Offer it to me
+@label IsBuiltIn | Came with Seymour
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+RuleText TEXT! | e.g. Phones charge outside bedrooms at night.
+Topic TEXT! [Screens, Curfew, Driving, Homework, Chores, Guests, Noise, Food, Cleaning, Bills, Shared things, Pets, Parking, Money, Safety, Other]
+ForWho TEXT! =Children [Children, Roommates, Everyone]
+FromAge INTEGER | e.g. 9.
+UntilAge INTEGER | e.g. 12.
+WhyText TEXT | One line for the child who asks why.
+LimitNumber DECIMAL(8,2) | A place to start, not a law.
+LimitUnit TEXT [minutes a day, episodes a day, hours a week, PM, dollars, people, nights a month]
+DayKind TEXT [Every day, School day, Weekend, Holiday or vacation]
+NotAfterTime TEXT | HH:MM.
+IsOn BOOLEAN! =true
+IsBuiltIn BOOLEAN! =true | Your own are kept when Seymour updates its list.
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE | The day it was last compared with the source. Empty = not yet.
+SortOrder INTEGER
+check FromAge IS NULL OR UntilAge IS NULL OR FromAge <= UntilAge
 table MeetingItems | An agenda item, win, decision or plan from a family or group meeting.
 @home G02
 @part GroupMeetings
@@ -2421,6 +2867,8 @@ ListID -> Lists | What to buy or bring out.
 TaskTemplateID -> TaskTemplates
 IsActive BOOLEAN! =true
 Notes TEXT
+Repeats TEXT! =Every year [Every year, Every season, Every month, Every week, Now and then] | Moves the next date by itself.
+@label Repeats | How often
 table TraditionItems | Who brings or does what for a tradition, each year, with the recipe.
 @home G02
 @part Traditions
@@ -2489,6 +2937,20 @@ StartSeconds INTEGER | Where the answer starts in the recording.
 SortOrder INTEGER
 index QuestionKey
 oneof FamilyKeepsakeID, OralHistoryID
+JournalPromptID -> JournalPrompts | The question from the list. The same one lines up year after year.
+@label JournalPromptID | Question from the list
+
+extend JournalPrompts
+@also G02
+@label InterviewTopic | Interview topic
+@label QuestionKey | Short name in Seymour
++InterviewTopic TEXT [Birthday, Growing up, Love and family, Work and money, Hard times, Hand it down, Traditions, This house, Other] | For interview questions. Birthday ones are asked every year.
++QuestionKey TEXT | Never changes, e.g. favorite-food, so the answers line up by year even if the words change.
+
+extend PersonRelationships
+@also G02
+@label ParentageKind | By birth or adoption
++ParentageKind TEXT [Birth, Adoption, Donor or surrogate, Not sure] | For a parent or a child. Health history follows birth. A family tree file keeps it too.
 extend OralHistories
 @also G02
 extend LaterLetters
@@ -2553,11 +3015,11 @@ table CareTeamMembers | Everyone who helps someone you care for: family, aides, 
 @group Pay: PayRate PayPer
 @group What they may do: CanDecideHealth CanDecideMoney EstateDocumentID HasKey
 @group Dates: FromDate UntilDate
+@group Which days: DaysText FromTime UntilTime IsActive
 @label CaredForPersonID | Who they help
 @label PersonID | Helper
 @label OrganizationID | Or an agency
 @label HelpRole | Role
-@label WhenText | When they come
 @label PayPer | Per
 @label CanDecideHealth | May decide about health
 @label CanDecideMoney | May decide about money
@@ -2578,6 +3040,15 @@ FromDate DATE
 UntilDate DATE
 Notes TEXT
 check PersonID IS NOT NULL OR OrganizationID IS NOT NULL
+DaysText TEXT | e.g. Mon, Thu. Shows who is there today.
+FromTime TEXT | HH:MM.
+UntilTime TEXT | HH:MM.
+IsActive BOOLEAN! =true | Off = no longer helps. Their history stays.
+@label DaysText | Days
+@label FromTime | Comes at
+@label UntilTime | Leaves at
+@label WhenText | When they come, in words
+@label IsActive | Still helping
 table CaregiverBreaks | Time off for the caregiver: who covers, what it costs and who pays.
 @done Status = Taken, Canceled
 @home G02
@@ -2648,7 +3119,7 @@ use LifeEvents | A birth, marriage, move or other event in someone's life, with 
 @subtitle EventDate, EstablishmentID
 @basic PersonID EventType Name EventDate PlaceName SpousePersonID Description
 @list EventDate PersonID PlaceName IsMilestone
-@group Date: EndDate IsApproximate
+@group Date: EndDate IsApproximate DateKind LatestDate DateText
 @group Place: EstablishmentID HistoricPlaceID LocalityKey CountryKey
 @group Story: StoryText IsMilestone EntityType EntityKey
 @label EventType | What happened
@@ -2667,9 +3138,15 @@ use LifeEvents | A birth, marriage, move or other event in someone's life, with 
 -EventYear
 ~EventType TEXT! [Birth, Marriage, Divorce, Residence, Immigration, Emigration, Naturalization, Occupation, Education, Census, Death, Burial, Name change, Adoption, Engagement, Separation, Retirement, Travel, Milestone, Other]
 ~EventDate DATE | A year alone is fine.
-~IsApproximate BOOLEAN! =false | About that date.
+~IsApproximate BOOLEAN! =false | About that date. Ticked by itself unless the date is exact.
 +PlaceName TEXT | As it was written then.
 +HistoricPlaceID -> HistoricPlaces | e.g. the cemetery.
++DateKind TEXT! =Exact [Exact, About, Before, After, Between, Worked out, Family story] | Old records often say about or before. A family tree file keeps the same words.
++LatestDate DATE | For between: the later of the two dates.
++DateText TEXT | As the record wrote it, e.g. ABT 1889, or Late spring 1911.
+@label DateKind | How exact
+@label LatestDate | And no later than
+@label DateText | Date as written
 use GenealogySources | A record that proves facts: a certificate, census page, obituary, photo or letter.
 @home G02
 @also I04
@@ -2678,6 +3155,7 @@ use GenealogySources | A record that proves facts: a certificate, census page, o
 @date RecordDate | Happened
 @basic Title SourceType PersonID RecordDate Repository AttachmentID URL
 @list SourceType RecordDate Repository
+@group What it says: TranscriptText Citation PermissionText
 @label SourceType | Kind
 @label PersonID | Mainly about
 @label Repository | Where it's kept
@@ -2691,6 +3169,8 @@ use GenealogySources | A record that proves facts: a certificate, census page, o
 +AttachmentID -> Attachments
 +HistorySearchID -> HistorySearches | The search that found it.
 +PermissionText TEXT | Who owns the picture or record.
+@label TranscriptText | What it says
++TranscriptText TEXT | Copied as written, spelling mistakes too, e.g. Marsh, Barnabas, head, 28. Old handwriting only has to be read once.
 use EventCitations
 @home G02
 @part LifeEvents
@@ -2753,6 +3233,34 @@ use DNAMatches | A DNA match: shared amount, likely link and whether you wrote t
 ~SharedSegments INTEGER | How many separate pieces you share.
 ~PredictedRelationship TEXT | What the company guesses, e.g. 2nd to 3rd cousin.
 
+table DNARanges | How much DNA relatives usually share: lowest, average and highest, from real families. Turns a match's number into a short list of who they might be.
+@home G02
+@title Relationship
+@subtitle AverageCM
+@basic Relationship LowCM AverageCM HighCM GenerationsBack SourceName SourceURL
+@list LowCM AverageCM HighCM
+@group Where it came from: VersionText License CheckedDate SortOrder
+@label LowCM | Lowest (cM)
+@label AverageCM | Average (cM)
+@label HighCM | Highest (cM)
+@label GenerationsBack | Generations back to look
+@label VersionText | Version
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+Relationship TEXT! | e.g. Second cousin.
+LowCM INTEGER! | 0 means some share nothing at all.
+AverageCM INTEGER!
+HighCM INTEGER!
+GenerationsBack INTEGER | How far up the shared ancestor is: 1 = parents, 2 = grandparents, 3 = great-grandparents.
+SourceName TEXT!
+SourceURL TEXT!
+CheckedDate DATE | The day it was last compared with the source. Empty = not yet.
+VersionText TEXT | e.g. Version 4, March 2020.
+License TEXT | e.g. CC BY 4.0, with the maker's name.
+SortOrder INTEGER
+unique Relationship, SourceName
+check LowCM <= AverageCM AND AverageCM <= HighCM
+
 # ============================================================ BELONGINGS
 use Belongings | Every physical thing you own, borrow or keep for someone, once. Devices, games, instruments, gear, appliances, clothes and pots add their details in their own tables.
 @done Status = Sold, Given away, Donated, Recycled, Thrown away, Lost, Stolen, Returned
@@ -2766,11 +3274,11 @@ use Belongings | Every physical thing you own, borrow or keep for someone, once.
 @date PurchaseDate | Happened
 @date ReturnToOwnerDate | Due | 3 | Give it back
 @money PurchasePrice | Spent | PurchaseDate
-@money EstimatedValue | Owned | ValueAsOfDate
+@money EstimatedValue | Owned | ValueAsOfDate | Status = In use, Stored, Lent out, Being repaired, For sale
 @basic Name PhotoAttachmentID Category RoomID BrandID ModelNumber PurchaseDate PurchasePrice Status
 @list Category RoomID Status EstimatedValue
 @group Where it is: HomeID StorageLocationID LocationNote PartOfBelongingID VehicleID LabelText LabelPrintedAt
-@group Details: SerialNumber Quantity Condition Color Size Material WidthInches DepthInches HeightInches WeightPounds ProductID UPC CareNotes NeedsDetails StaysWithHome
+@group Details: SerialNumber Quantity Condition Color Size Material WidthInches DepthInches HeightInches WeightPounds ProductID UPC CareNotes NeedsDetails StaysWithHome BuyingGuideID
 @group What it's worth: EstimatedValue ValueAsOfDate ReplacementCost LosesValueHow UsefulLifeYears MySharePercent AssetID CurrencyCode
 @group Dates to watch: WarrantyEndDate ExpirationDate ManufacturedDate LastTestedDate StatusDate
 @group How you got it: HowIGotIt BoughtFromOrganizationID GotAtEstablishmentID GotAtEventID BoughtFromPersonID GiftID TransactionItemID
@@ -2872,6 +3380,37 @@ use Belongings | Every physical thing you own, borrow or keep for someone, once.
 +MySharePercent INTEGER | For something you own with someone else. Your totals count only your part.
 +check MySharePercent IS NULL OR MySharePercent BETWEEN 1 AND 100
 ~AssetID -> Assets | Send it to Finances to count it in what you own.
++BuyingGuideID -> BuyingGuides | The kind of thing it is: usual life, value over time, where its label hides, what to test before the warranty ends.
+@label BuyingGuideID | Kind of thing, for tips
+
+extend BuyingGuides
+@also G03 G01
+@group Owning one: BelongingCategory ApplianceType LifeFromYears LifeToYears LosesValueHow LabelPlaceText LastMonthTestText EraseFirst
+@label BelongingCategory | Kind of belonging
+@label ApplianceType | Kind of appliance
+@label LifeFromYears | Lasts at least (years)
+@label LifeToYears | Lasts at most (years)
+@label LosesValueHow | How it loses value
+@label LabelPlaceText | Where the model label is
+@label LastMonthTestText | Test before the warranty ends
+@label EraseFirst | Erase it before it leaves
++BelongingCategory TEXT [Furniture, Electronics, Appliance, Home system, Jewelry, Clothing, Kitchenware, Tools, Yard and garden, Art, Collectible, Book or media, Toys and games, Instrument, Sports and outdoor, Child gear, Pet gear, Vehicle gear, Health equipment, Decor, Seasonal, Keepsake, Office, Other] | Fills in the kind when you add a thing by name.
++ApplianceType TEXT [Refrigerator, Freezer, Dishwasher, Washer, Dryer, Oven, Cooktop, Range hood, Microwave, Garbage disposal, HVAC, Heat pump, Furnace, Boiler, Air handler, Window AC, Water heater, Water softener, Water filter, Well pump, Sump pump, Septic system, Garage door opener, Generator, Solar panels, Home battery, EV charger, Roof, Gutters, Windows, Smoke alarm, CO alarm, Fire extinguisher, Security system, Sprinkler system, Pool equipment, Fireplace, Dehumidifier, Electrical panel, Pipes, Thermostat, Toilet, Ceiling fan, Siding, Deck, Driveway, Other]
++LifeFromYears DECIMAL(5,1) | The short end of the usual range.
++LifeToYears DECIMAL(5,1) | The long end.
++LosesValueHow TEXT [Evenly, Fast at first, Holds value, Gains value, Worthless after] | For a rough value when you haven't looked one up.
++LabelPlaceText TEXT | e.g. Inside, on a side wall near the top drawer.
++LastMonthTestText TEXT | What to try while a repair is still free, one on each line.
++EraseFirst BOOLEAN! =false | It holds your sign-ins or files. Sign out and erase it before you sell, give or recycle it.
+
+extend PriceChanges
+@also G03 G01
+-check RecurringTransactionID IS NOT NULL OR ServiceSubscriptionID IS NOT NULL
+@label StorageUnitID | Storage unit
+@label LeaseID | Rent on this lease
++StorageUnitID -> StorageUnits | Each price it had, so the total so far is right.
++LeaseID -> Leases | A rent increase in the middle of a lease, or month to month.
++check RecurringTransactionID IS NOT NULL OR ServiceSubscriptionID IS NOT NULL OR StorageUnitID IS NOT NULL OR LeaseID IS NOT NULL
 
 extend AssetValuations
 @also G03 G01 G06
@@ -2983,19 +3522,22 @@ use InventoryItems | Supplies and general spares on the shelf: batteries, bulbs,
 ~ReorderQuantity DECIMAL(12,3) | How many to buy each time.
 
 table BelongingLoans | Something you lent or borrowed: who has it, since when, and its condition out and back.
-@done Status = Returned, Let it go, Lost
-@done ReturnedDate
+@done Status = Returned, Let it go, Lost for DueBackDate
+@done ReturnedDate for DueBackDate
+@done DamagePaidDate for DamagePaidDate
 @home G03
 @also K07 G02 I03
 @title 'Loan', BelongingID, ItemText, VehicleID, WorkID, PersonID
 @subtitle Status, LentDate
 @date DueBackDate | Due | 1 | Due back
 @date LentDate | Happened
+@date DamagePaidDate | Happened
 @basic Direction BelongingID ItemText PersonID LentDate DueBackDate Status
 @list Direction DueBackDate Status
 @group What else it could be: VehicleID WorkID OrganizationID
 @group Condition: ConditionOut ConditionBack OutAttachmentID BackAttachmentID MissingBack
 @group Getting it back: ReturnedDate LastAskedDate DepositAmount
+@group If it came back broken: DamageText DamageAmount DamagePaidDate DepositReturnedDate
 @label Direction | Lent or borrowed
 @label BelongingID | Your item
 @label ItemText | Or type what it is
@@ -3028,6 +3570,17 @@ Status TEXT! =Out [Out, Returned, Let it go, Lost]
 Notes TEXT
 check BelongingID IS NOT NULL OR VehicleID IS NOT NULL OR ItemText IS NOT NULL
 check PersonID IS NOT NULL OR OrganizationID IS NOT NULL
+DepositReturnedDate DATE
+DamageText TEXT | What broke while it was out.
+DamageAmount DECIMAL(10,2) | What the borrower owes, or what you owe, to make it right.
+DamagePaidDate DATE
+@label DepositReturnedDate | Deposit back on
+@label DamageText | What broke
+@label DamageAmount | Cost to make it right
+@label DamagePaidDate | Settled on
+@money DepositAmount | OwedToYou | DueBackDate | Direction = I borrowed it
+@money DamageAmount | OwedToYou | DamagePaidDate | Direction = I lent it
+@money DamageAmount | Owed | DamagePaidDate | Direction = I borrowed it
 
 table DeclutterItems | A thing, or a pile, you're deciding about: keep, sell, give, recycle or trash, and where it goes.
 @done DoneDate
@@ -3167,11 +3720,14 @@ table ClothingDetails | What a piece of clothing adds to its Belongings row: typ
 @also F03 I01
 @part Belongings
 @title ClothingType, BelongingID
+@date ReadyDate | Due | 1 | Clothes ready to pick up
+@done CareState = Clean, In the wash for ReadyDate
 @basic BelongingID ClothingType DressLevel FitsNow CareState WashHow DryHow
 @list DressLevel FitsNow CareState Warmth
 @group Seasons: WearSpring WearSummer WearFall WearWinter Warmth IsWaterproof
 @group Washing: Bleach IronHow SymbolsAttachmentID WashAfterWears LastWashedDate
 @group Fit and next owner: FitNotes PassDownToPersonID
+@group Out for care: MendText CareAtEstablishmentID ReadyDate
 @label BelongingID | The piece
 @label ClothingType | Kind
 @label DressLevel | How dressy
@@ -3210,6 +3766,44 @@ LastWashedDate DATE | Days worn since then are counted for you.
 CareState TEXT! =Clean [Clean, In the wash, At the cleaner, Needs mending, At the tailor] | What is not clean is left out of outfit ideas.
 PassDownToPersonID -> People | The younger child who gets it next.
 check Warmth IS NULL OR Warmth BETWEEN 1 AND 5
+@label MendText | What it needs
+@label CareAtEstablishmentID | Cleaner or tailor
+@label ReadyDate | Ready on
+MendText TEXT | e.g. Loose cuff button, small hole under the left arm.
+CareAtEstablishmentID -> Establishments | Where it is now.
+ReadyDate DATE | The day on the claim ticket. It stops reminding you once the piece is clean and home.
+
+table CareSymbols | What each mark on a clothing tag means, and which wash, dry, bleach or iron setting it is. Pick what you see and the garment's care fills in.
+@home G03
+@title LookText
+@subtitle MeaningText
+@basic LookText SymbolKind MeaningText SourceName SourceURL
+@list SymbolKind MeaningText MaxTemperatureF
+@group What it sets: WashHow Bleach DryHow IronHow MaxTemperatureF
+@group Where it came from: CheckedDate SortOrder
+@label LookText | What it looks like
+@label SymbolKind | About
+@label MeaningText | What it means
+@label MaxTemperatureF | No hotter than (°F)
+@label WashHow | Wash
+@label Bleach | Bleach
+@label DryHow | Dry
+@label IronHow | Iron
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+LookText TEXT! | e.g. Tub, 2 dots.
+SymbolKind TEXT! [Wash, Bleach, Dry, Iron, Dry clean]
+MeaningText TEXT! | e.g. Wash warm.
+MaxTemperatureF INTEGER
+WashHow TEXT [Machine cold, Machine warm, Machine hot, Gentle, Hand wash, Dry clean only, Do not wash]
+Bleach TEXT [Any, Non-chlorine only, Never]
+DryHow TEXT [Tumble low, Tumble medium, Tumble high, Hang, Lay flat, Do not tumble]
+IronHow TEXT [Low, Medium, High, Steam only, Never]
+SourceName TEXT!
+SourceURL TEXT!
+CheckedDate DATE | The day it was last compared with the source. Empty = not yet.
+SortOrder INTEGER
+unique LookText
 use Outfits | A set of clothes that works together.
 @home G03
 @also F03 I01
@@ -3254,13 +3848,56 @@ extend DamageItems
 +MovingBoxID -> MovingBoxes
 
 # ============================================================ MOVING
+table DepositDeductions | One thing a landlord took out of a deposit: what for, how much, and whether you agree. Works for a tenant and for a landlord.
+@home G04
+@also G01 H01
+@part Leases
+@title Description, AmountKept
+@subtitle MyAnswer
+@done AgreedDate for AnswerByDate
+@date AnswerByDate | Deadline | 5 | Answer the landlord about the deposit
+@money AmountKept | Price | ToldDate
+@basic Description AmountKept LeaseID MyAnswer AmountAgreed AnswerByDate
+@list AmountKept MyAnswer AmountAgreed HasProof
+@group The proof: InspectionItemID HasProof AttachmentID YearsOld UsualLifeYears
+@group Settling it: ToldDate SentDocumentID AgreedDate
+@label Description | What for
+@label AmountKept | They kept
+@label MyAnswer | Your answer
+@label AmountAgreed | Settled at
+@label AnswerByDate | Answer by
+@label InspectionItemID | From the walk-through
+@label HasProof | They sent a receipt or photo
+@label AttachmentID | Receipt or letter
+@label YearsOld | How old it was (years)
+@label UsualLifeYears | Usually lasts (years)
+@label ToldDate | They told you
+@label SentDocumentID | Your letter
+@label AgreedDate | Settled on
+LeaseID -> Leases!
+Description TEXT! | e.g. Carpet cleaning, or painting the bedroom.
+AmountKept DECIMAL(10,2)!
+MyAnswer TEXT! =Not answered [Not answered, Fair, Too much, Normal wear, It was like that, Never happened]
+AmountAgreed DECIMAL(10,2) | What you both settled on. The rest comes back.
+ToldDate DATE | The date on their list.
+AnswerByDate DATE | Some states give you a set time to object in writing.
+InspectionItemID -> InspectionItems | The same spot in your move-in or move-out list.
+HasProof BOOLEAN
+AttachmentID -> Attachments
+YearsOld DECIMAL(4,1) | An old carpet has little value left to charge for.
+UsualLifeYears DECIMAL(4,1)
+SentDocumentID -> SentDocuments
+AgreedDate DATE
+Notes TEXT
+
 table Moves | One move, from planning to the deposit back: homes, dates, truck, movers and money.
 @done Status = Done, Canceled for MoveOutDate, MoveInDate, TruckDueBackAt, DeliveryByDate
 @done DeliveredDate for DeliveryByDate
-@done Status = Canceled for ClaimByDate
+@done Status = Canceled for ClaimByDate, ClaimAnswerByDate, PayBackUntilDate
 @done ClaimStatus = Not needed, Sent, Offer made, Paid, Denied for ClaimByDate
+@done ClaimStatus = Not needed, Offer made, Paid, Denied for ClaimAnswerByDate
 @home G04
-@blur MoverShipmentNumber KeysText ReasonText Notes
+@blur MoverShipmentNumber KeysText ReasonText Notes DeclaredValue
 @also G01 K03 D02
 @title Name
 @subtitle Status, MoveOutDate
@@ -3269,6 +3906,10 @@ table Moves | One move, from planning to the deposit back: homes, dates, truck, 
 @date TruckDueBackAt | Deadline | 1 | Truck due back
 @date DeliveryByDate | Expected | 1 | Your things should arrive
 @date ClaimByDate | Deadline | 30 | Claim against the mover
+@date ClaimAnswerByDate | FollowUp | 0 | The mover owes you an answer on the claim
+@date KeysAt | Appointment | 1 | Get the keys
+@date ElevatorFromAt | Appointment | 1 | Elevator reserved
+@date PayBackUntilDate | Ends | 14 | Moving money from work is yours to keep
 @money BudgetAmount | Planned | MoveInDate
 @money ClaimPaidAmount | Refunded | DeliveredDate
 @basic Name FromHomeID ToHomeID MoveOutDate MoveInDate HowMoving MoverServiceID BudgetAmount Status
@@ -3276,8 +3917,10 @@ table Moves | One move, from planning to the deposit back: homes, dates, truck, 
 @group About the move: MoveType ReasonText MovingPersonID DestinationCountryKey LifeChangeID ProjectID EmployerPays
 @group Movers: MoverConfirmedDate MoverCoverage MoverShipmentNumber DeliveryFromDate DeliveryByDate DeliveredDate
 @group Truck: TruckOrganizationID TruckSizeText TruckArrivesAt TruckDueBackAt
-@group Moving day: KeysText ParkingText ElevatorText FirstNightText
-@group Claim for damage: ClaimByDate ClaimStatus ClaimSentDocumentID ClaimPaidAmount
+@group What the mover weighed and covers: BilledWeightPounds DistanceMiles DeclaredValue CoverageDeductible
+@group Money from work: EmployerPaysUpTo PayBackUntilDate PayBackText
+@group Moving day: KeysAt KeysText ParkingText ElevatorFromAt ElevatorUntilAt ElevatorText FirstNightText
+@group Claim for damage: ClaimByDate ClaimStatus ClaimAskedAmount ClaimSentDate ClaimReceivedDate ClaimAnswerByDate ClaimSentDocumentID ClaimPaidAmount
 @label FromHomeID | From
 @label ToHomeID | To
 @label HowMoving | How you're moving
@@ -3305,6 +3948,20 @@ table Moves | One move, from planning to the deposit back: homes, dates, truck, 
 @label ClaimPaidAmount | They paid
 @label LifeChangeID | Part of a bigger change
 @label ClaimStatus | Where the claim stands
+@label KeysAt | Keys at
+@label ElevatorFromAt | Elevator from
+@label ElevatorUntilAt | Elevator until
+@label BilledWeightPounds | Weight they billed (pounds)
+@label DistanceMiles | Distance (miles)
+@label DeclaredValue | What you said it is all worth
+@label CoverageDeductible | You pay first on a claim
+@label EmployerPaysUpTo | Work pays up to
+@label PayBackUntilDate | Yours to keep after
+@label PayBackText | If you leave the job sooner
+@label ClaimAskedAmount | You asked for
+@label ClaimSentDate | Claim sent
+@label ClaimReceivedDate | They said they got it
+@label ClaimAnswerByDate | Answer due
 Name TEXT! | e.g. Move to Tampa.
 FromHomeID -> Homes
 ToHomeID -> Homes
@@ -3342,6 +3999,20 @@ Status TEXT! =Planning [Planning, On hold, Packing, Moving, Unpacking, Done, Can
 Notes TEXT
 check FromHomeID IS NULL OR ToHomeID IS NULL OR FromHomeID <> ToHomeID
 TransactionID -> Transactions | The payment in your accounts, so it counts once.
+KeysAt DATETIME | When you meet someone for the keys.
+ElevatorFromAt DATETIME | The start of the time the building gave you.
+ElevatorUntilAt DATETIME
+BilledWeightPounds INTEGER | From the weight tickets. You may watch the truck being weighed.
+DistanceMiles INTEGER
+DeclaredValue DECIMAL(12,2) | For full value coverage: the most the mover could owe you.
+CoverageDeductible DECIMAL(10,2)
+EmployerPaysUpTo DECIMAL(10,2)
+PayBackUntilDate DATE | Leave the job before this day and you may owe the moving money back.
+PayBackText TEXT | e.g. All of it in the first year, half in the second.
+ClaimAskedAmount DECIMAL(10,2) | The total of the lost and broken things on this claim.
+ClaimSentDate DATE
+ClaimReceivedDate DATE | Between states a mover has 30 days to say it got your claim.
+ClaimAnswerByDate DATE | Between states, 120 days after they get it. They may ask for 60 more.
 table PlannedCosts | What you plan to spend on one thing (a trip, a move, closing on a home, an occasion's gifts), line by line, next to what was really paid. Monthly budgets are in Budgets.
 @home D02
 @also D02
@@ -3353,7 +4024,7 @@ table PlannedCosts | What you plan to spend on one thing (a trip, a move, closin
 @list PlannedAmount FinalAmount DueDate RecordCostID
 @group What it's part of: HomeOfferID PlanYear PersonID BudgetLineID
 @group Who really pays: IsRefundable IsPaidByEmployer PaidBy
-@group Amounts: PerDay FinalAmount SortOrder
+@group Amounts: PerDay FinalAmount SortOrder MayGoUp
 @label CostType | Kind
 @label PlannedAmount | Planned
 @label RecordCostID | What you paid
@@ -3365,6 +4036,7 @@ table PlannedCosts | What you plan to spend on one thing (a trip, a move, closin
 @label PaidBy | Buyer or seller pays
 @label PerDay | Each day
 @label FinalAmount | Final amount
+@label MayGoUp | May it go up?
 MoveID -> Moves
 CostType TEXT! =Other [Flights, Lodging, Car and fuel, Local transport, Food, Activities, Shopping, Documents and insurance, Pets and house, Truck or movers, Fuel, Packing supplies, New deposit, First rent, Last rent, Overlap rent, Application fee, Pet fee, Utility deposits, Cleaning, Repairs, Storage, Travel, Tips, Time off work, Furniture, License and registration, Shipping abroad, Visa, Loan fee, Appraisal, Inspection, Title, Escrow, Taxes, Insurance, Recording, Agent commission, HOA, Repair credit, Loan payoff, Transfer tax, Prorated tax, Moving, Gifts, Other] | The form shows only the kinds that fit.
 Description TEXT
@@ -3389,6 +4061,7 @@ BudgetLineID -> BudgetLines
 @also D08
 check MoveID IS NOT NULL OR TripID IS NOT NULL OR HomeOfferID IS NOT NULL OR PlanYear IS NOT NULL
 index PlanYear, OccasionID
+MayGoUp TEXT [Can't go up, Up to 10% as a group, Can change] | For closing costs, from the loan estimate. A fee that went up too much is the lender's to pay back.
 
 table PlacesToTell | One office, company or person to tell about a move, a new name or a death: what they need, whether you told them, and whether it is done.
 @done Status = Done, Not needed
@@ -3441,7 +4114,7 @@ Notes TEXT
 index Status, DoByDate
 check MoveID IS NOT NULL OR NameChangeID IS NOT NULL OR EstateID IS NOT NULL
 NameChangeID -> NameChanges
-PlaceType TEXT [Family or friend, Heir, Government ID, Government benefits, Bank or card, Credit bureau, Insurance, Work, Pension, School, Investments, Vehicle or license, Vote, Home and utilities, Subscription, Online account, Mail, Doctor or pharmacy, Landlord or lender, Known creditor, Club or membership, Travel, Other]
+PlaceType TEXT [Family or friend, Heir, Government ID, Government benefits, Bank or card, Credit bureau, Insurance, Work, Pension, School, Investments, Vehicle or license, Vote, Home and utilities, Subscription, Online account, Mail, Doctor or pharmacy, Landlord or lender, Known creditor, Club or membership, Travel, Pet chip or vet, Other]
 PersonDocumentID -> PersonDocuments
 SortOrder INTEGER | Social Security comes first; most others ask for it.
 CertificateNeeded BOOLEAN! =false
@@ -3474,8 +4147,8 @@ use MovingBoxes | Numbered boxes with their room, contents and where they are no
 @date PackedDate | Happened
 @basic BoxNumber ToRoomName Contents IsOpenFirst IsFragile Status PhotoAttachmentID MoveID
 @list ToRoomName Status IsOpenFirst IsFragile
-@group The box: BoxSize WeightPounds FromRoomID RoomID OwnerPersonID MoverTagNumber LabelPrintedAt
-@group Arriving: ArrivedDamaged UnpackedDate StorageLocationID PackedDate
+@group The box: BoxSize WeightPounds FromRoomID RoomID OwnerPersonID MoverTagNumber LabelPrintedAt PackedBy IsHighValue
+@group Arriving: ArrivedDamaged UnpackedDate StorageLocationID PackedDate StorageUnitID DamageText
 @label ToRoomName | Goes to
 @label RoomID | Room at the new home
 @label FromRoomID | Packed from
@@ -3487,13 +4160,17 @@ use MovingBoxes | Numbered boxes with their room, contents and where they are no
 @label MoverTagNumber | Mover's sticker number
 @label ArrivedDamaged | Arrived damaged
 @label StorageLocationID | Stored at
+@label PackedBy | Packed by
+@label IsHighValue | Worth a lot
+@label StorageUnitID | In this storage unit
+@label DamageText | What was damaged
 ~BoxNumber INTEGER! | Write the same number on the box.
 -HomeID
 +MoveID -> Moves!
 +unique? MoveID, BoxNumber
 +FromRoomID -> Rooms
 +BoxSize TEXT [Small, Medium, Large, Extra large, Wardrobe, Dish pack, Bin, Suitcase, Loose item]
-+Status TEXT! =Packing [Packing, Packed, On the truck, Arrived, Unpacked, Missing]
++Status TEXT! =Packing [Packing, Packed, On the truck, In storage, Arrived, Unpacked, Missing]
 +ArrivedDamaged BOOLEAN! =false
 +UnpackedDate DATE
 +StorageLocationID -> StorageLocations | If it goes to storage or stays packed.
@@ -3502,6 +4179,10 @@ use MovingBoxes | Numbered boxes with their room, contents and where they are no
 +LabelPrintedAt DATETIME
 +MoverTagNumber TEXT | The number on the sticker the movers put on it. A claim for a lost box needs it.
 ~IsOpenFirst BOOLEAN! =false | Needed the first night: sheets, chargers, coffee maker.
++PackedBy TEXT [Us, Movers, Friends] | Movers can refuse to pay for breaks inside a box you packed yourself.
++IsHighValue BOOLEAN! =false | Worth more than 100 dollars a pound, e.g. jewelry or a rare comic. List it in writing for the mover, or carry it yourself.
++StorageUnitID -> StorageUnits
++DamageText TEXT | e.g. Corner crushed, two plates broken. Write it on the mover's paper before you sign.
 table MovingBoxItems | What's in a box, so a search for the coffee maker finds it.
 @home G04
 @also G03
@@ -3533,7 +4214,7 @@ use HomeSearches | A search for a place to live: rent or buy, budget and what ma
 @list ListingType MaxPrice MoveByDate ChosenListingID
 @group What you need: MinBathrooms CommuteToEstablishmentID ForPersonID DecisionID
 @group Paying for it: MaxMonthlyPayment PreapprovedAmount PreapprovalEndDate LenderOrganizationID CurrencyCode
-@group People and result: AgentPersonID MoveID ChosenListingID IsActive
+@group People and result: AgentPersonID MoveID ChosenListingID IsActive AgentContractID
 @label ListingType | Rent or buy
 @label MaxPrice | Most you'd pay
 @label MinBedrooms | Bedrooms, at least
@@ -3549,6 +4230,7 @@ use HomeSearches | A search for a place to live: rent or buy, budget and what ma
 @label AgentPersonID | Agent
 @label ChosenListingID | The one you chose
 @label IsActive | Still looking
+@label AgentContractID | Agreement with the agent
 -PlaceKeys, MustHaves
 ~ListingType TEXT! [For rent, For sale, Either]
 +MoveID -> Moves
@@ -3564,6 +4246,7 @@ use HomeSearches | A search for a place to live: rent or buy, budget and what ma
 +ForPersonID -> People | Who will live there. Empty = you.
 ~MaxMonthlyPayment DECIMAL(10,2) | Everything together: loan, taxes, insurance, dues.
 ~MinBedrooms DECIMAL(3,1) | The fewest you can live with.
++AgentContractID -> Contracts | A buyer's agent asks you to sign one before touring: the fee, who pays it, and the day it ends.
 table PlacesConsidered | A city or neighborhood you're weighing against where you live now. Rents, climate, taxes and hazards come in as dated facts on the place.
 @blur SavedPlaceID NeighborhoodText PeopleIKnowText
 @home G04
@@ -3610,11 +4293,11 @@ use PropertyListings | A place for rent or sale: one you're considering, or your
 @basic AddressText ListingType Price Bedrooms Bathrooms ListingURL TourAt MyStatus Rating
 @list Bedrooms Bathrooms MyStatus TourAt AvailableDate
 @group Monthly cost: UtilitiesMonthly UtilitiesIncludedText RequiredFeesMonthly ParkingMonthly PetRentMonthly HOAFee PropertyTaxYearly InsuranceYearly FreeRentMonths CurrencyCode
-@group Renting: AvailableDate LeaseMonths SecurityDeposit ApplicationFee MoveInFees PetsAllowed PetPolicyText
-@group Who and where you saw it: ContactPersonID AgentName AgentPhone AgentOrganizationID ListedOnText SeenDate ListedDate LastSoldPrice LastSoldDate ScamCheckID
+@group Renting: AvailableDate LeaseMonths SecurityDeposit ApplicationFee MoveInFees PetsAllowed PetPolicyText IncomeTimesRent MinimumCreditScore TakesVouchers
+@group Who and where you saw it: ContactPersonID AgentName AgentPhone AgentOrganizationID ListedOnText SeenDate ListedDate LastSoldPrice LastSoldDate ScamCheckID ListingNumber
 @group Deciding: HomeSearchID PlacesConsideredID ReplyByDate RuledOutWhy
 @group Your own listing: MyRole HomeID RentalUnitID Status LowestPrice
-@group The place: PropertyType SquareFeet YearBuilt LotSizeAcres LaundryType CoolingType ParkingText IsFurnished AccessText InternetText FloodZone SchoolsText CommuteMinutes Description PlaceKey Latitude Longitude
+@group The place: PropertyType SquareFeet YearBuilt LotSizeAcres LaundryType CoolingType ParkingText IsFurnished AccessText InternetText FloodZone SchoolsText CommuteMinutes Description PlaceKey Latitude Longitude HeatingType
 @label AddressText | Address
 @label ListingType | Rent or sale
 @label ListingURL | Link
@@ -3654,6 +4337,11 @@ use PropertyListings | A place for rent or sale: one you're considering, or your
 @label IsFurnished | Comes furnished
 @label TourAt | Tour
 @label PetsAllowed | Pets allowed
+@label IncomeTimesRent | Income they want (times the rent)
+@label MinimumCreditScore | Lowest credit score they take
+@label TakesVouchers | Takes housing vouchers
+@label HeatingType | Heat
+@label ListingNumber | Listing number
 ~CurrencyCode TEXT! =USD | Three letters, e.g. USD.
 ~ListingType TEXT! [For rent, For sale]
 -PropertyID
@@ -3707,6 +4395,58 @@ use PropertyListings | A place for rent or sale: one you're considering, or your
 +Notes TEXT
 +AccessText TEXT | Steps to the door, elevator, which floor, grab bars, wide doorways.
 ~RentalUnitID -> RentalUnits | Your own unit, when you are the landlord.
++IncomeTimesRent DECIMAL(4,2) | e.g. 3 means income before taxes of three times the rent.
++MinimumCreditScore INTEGER | Ask before you pay to apply.
++TakesVouchers TEXT [Yes, No, Ask]
++HeatingType TEXT [Gas furnace, Electric, Heat pump, Boiler or radiators, Oil, Propane, Wood, None, Other]
++ListingNumber TEXT | The agents' number for the listing, so everyone means the same place.
+table CommuteChecks | How long it takes one person to get from a home, or a place you're looking at, to work, school or family. One row for each person and trip.
+@home G04
+@also I01 A04
+@title ToText, ToEstablishmentID, PersonID
+@subtitle Minutes, TravelMode
+@date CheckedDate | Happened
+@basic PropertyListingID PersonID ToEstablishmentID ToText TravelMode Minutes DaysPerWeek
+@list PersonID TravelMode Minutes MinutesOnBadDay
+@group Or for: PlacesConsideredID HomeID JobOfferID
+@group The trip: LeaveTime MinutesOnBadDay Miles CostPerDay
+@group How you know: CheckedDate CheckedHow
+@label PropertyListingID | From this place
+@label PlacesConsideredID | From this neighborhood
+@label HomeID | From this home
+@label JobOfferID | For a job you're weighing
+@label PersonID | Who travels
+@label ToEstablishmentID | To
+@label ToText | Or type where to
+@label TravelMode | How
+@label Minutes | Minutes, one way
+@label MinutesOnBadDay | Minutes on a bad day
+@label LeaveTime | Leaving at
+@label DaysPerWeek | Days a week
+@label CostPerDay | Cost a day
+@label CheckedDate | Checked on
+@label CheckedHow | How you know
+PropertyListingID -> PropertyListings
+PlacesConsideredID -> PlacesConsidered
+HomeID -> Homes
+JobOfferID -> JobOffers
+PersonID -> People | Empty = you.
+ToEstablishmentID -> Establishments
+ToText TEXT | e.g. Night shift at the hospital.
+TravelMode TEXT! =Drive [Drive, Bus or train, Bike, Walk, Ride with someone, Mix]
+Minutes INTEGER!
+MinutesOnBadDay INTEGER | Rain, snow or a stuck bridge.
+Miles DECIMAL(6,1)
+LeaveTime TEXT | Local time, HH:MM. Rush hour changes everything.
+DaysPerWeek DECIMAL(3,1)
+CostPerDay DECIMAL(8,2) | Fares, tolls and parking, there and back.
+CheckedDate DATE! =today
+CheckedHow TEXT [We tried it, Map, Bus schedule, Someone told us]
+Notes TEXT
+check PropertyListingID IS NOT NULL OR PlacesConsideredID IS NOT NULL OR HomeID IS NOT NULL
+check ToEstablishmentID IS NOT NULL OR ToText IS NOT NULL
+check Minutes > 0
+
 table HomeTours | One look at a place: a tour, a drive-by at night, an open house, or a showing of your own home.
 @home G04
 @also I03 K02
@@ -3765,7 +4505,10 @@ Notes TEXT
 check PropertyListingID IS NOT NULL OR PlacesConsideredID IS NOT NULL
 check OverallRating IS NULL OR OverallRating BETWEEN 1 AND 5
 use RentalApplications | An application to rent: yours for a place, or one you received as a landlord.
-@done Status = Approved, Denied, Withdrawn for AnswerDueDate
+@done Status = Approved, Approved with conditions, Denied, Withdrawn for AnswerDueDate
+@done FreeReportAskedDate for FreeReportByDate
+@done HoldingOutcome for HoldingUntilDate
+@done ReportSettledDate for ReportAnswerByDate
 @done Status = Denied, Withdrawn for DesiredMoveInDate
 @done LeaseID for DesiredMoveInDate
 @home G04
@@ -3778,10 +4521,11 @@ use RentalApplications | An application to rent: yours for a place, or one you r
 @money FeePaid | Spent | SubmittedAt
 @basic ApplicantPersonID PropertyListingID RentalUnitID Status SubmittedAt FeePaid AnswerDueDate DesiredMoveInDate
 @list Status SubmittedAt AnswerDueDate FeePaid
-@group Money: MonthlyIncome HoldingDeposit IsHoldingRefundable
+@group Money: MonthlyIncome HoldingDeposit IsHoldingRefundable HoldingUntilDate HoldingOutcome
 @group Who would live there: OccupantCount PetsText CoSignerPersonID
 @group Checking (landlords): Direction ReferencesText ScreeningText
-@group How it ended: DeniedReason LeaseID SentDocumentID
+@group How it ended: AnswerDate ConditionsText DeniedReason LeaseID SentDocumentID
+@group If a report was used against you: ReportCompanyName NoticeDate FreeReportByDate FreeReportAskedDate ReportErrorsText ReportAnswerByDate ReportSettledDate
 @label ApplicantPersonID | Applicant
 @label PropertyListingID | Place
 @label RentalUnitID | Your unit, for landlords
@@ -3798,8 +4542,19 @@ use RentalApplications | An application to rent: yours for a place, or one you r
 @label ScreeningText | What you checked
 @label SentDocumentID | Packet you sent
 @label HoldingDeposit | Holding deposit
+@label HoldingUntilDate | Holds the place until
+@label HoldingOutcome | What became of the deposit
+@label AnswerDate | They answered
+@label ConditionsText | What they asked for
+@label ReportCompanyName | Who made the report
+@label NoticeDate | Notice dated
+@label FreeReportByDate | Free report until
+@label FreeReportAskedDate | You asked for it
+@label ReportErrorsText | What was wrong in it
+@label ReportAnswerByDate | Answer due
+@label ReportSettledDate | Fixed or answered
 ~RentalUnitID -> RentalUnits
-~Status TEXT! =Preparing [Preparing, Submitted, Screening, Approved, Denied, Withdrawn]
+~Status TEXT! =Preparing [Preparing, Submitted, Screening, Waitlist, Approved, Approved with conditions, Denied, Withdrawn]
 ~SubmittedAt DATETIME
 -DesiredMoveIn
 +DesiredMoveInDate DATE
@@ -3821,6 +4576,20 @@ use RentalApplications | An application to rent: yours for a place, or one you r
 +ReferencesText TEXT | Past landlords and work: who was asked and what they said.
 +ScreeningText TEXT | Landlords: what you checked and the result. Use the same steps for everyone. Never keep the report or ID numbers here.
 +TransactionID -> Transactions | The payment in your accounts, so it counts once.
++HoldingUntilDate DATE
+@date HoldingUntilDate | Deadline | 2 | Sign, or lose the hold on the place
++HoldingOutcome TEXT [Went toward move-in, Returned, They kept it, Being argued]
++AnswerDate DATE
++ConditionsText TEXT | e.g. A bigger deposit or a cosigner. If a report is the reason, they owe you the same notice as a denial.
++ReportCompanyName TEXT | The screening company named in the notice. It didn't decide, but it must fix errors.
++NoticeDate DATE | For landlords too: the day you sent the notice.
++FreeReportByDate DATE | 60 days after the notice, the report is free.
+@date FreeReportByDate | Deadline | 14 | Last day to ask for the free tenant report
+@date ReportAnswerByDate | FollowUp | 0 | The report company owes you an answer
++FreeReportAskedDate DATE
++ReportErrorsText TEXT | e.g. Someone else's eviction. Send it to the report company in writing.
++ReportAnswerByDate DATE | They usually have 30 days to look into it.
++ReportSettledDate DATE
 table HomeOffers | An offer to buy a home, yours or one made to you, with every deadline to closing.
 @done Status = Closed, Rejected, Fell through, Withdrawn
 @done Status = Countered, Accepted, Under contract for OfferEndsAt
@@ -3829,6 +4598,7 @@ table HomeOffers | An offer to buy a home, yours or one made to you, with every 
 @done AppraisalClearedDate for AppraisalByDate
 @done FinancingClearedDate for FinancingByDate
 @done DocumentsClearedDate for DocumentsByDate
+@done SaleClearedDate for SaleByDate
 @home G04
 @also D03 H01 D06
 @title PropertyListingID, OfferPrice
@@ -3840,13 +4610,15 @@ table HomeOffers | An offer to buy a home, yours or one made to you, with every 
 @date InspectionByDate | Deadline | 3 | Inspection period ends
 @date AppraisalByDate | Deadline | 5 | Appraisal due
 @date FinancingByDate | Deadline | 7 | Loan approval due
+@date SaleByDate | Deadline | 7 | The other home must sell by
+@date WalkThroughAt | Appointment | 1 | Final walk-through
 @date ClosingDate | Appointment | 7 | Closing
 @money OfferPrice | Price | OfferDate
 @basic PropertyListingID OfferPrice OfferDate OfferEndsAt EarnestMoney DownPayment FinancingType ClosingDate Status
 @list Status OfferEndsAt ClosingDate EarnestMoney
-@group Earnest money and extras: EarnestDueDate EarnestPaidDate SellerCredit GoesUpToPrice IncludedText LoanQuoteID
-@group Ways out: HasInspectionContingency InspectionByDate InspectionClearedDate HasAppraisalContingency AppraisalByDate AppraisedValue AppraisalClearedDate HasFinancingContingency FinancingByDate FinancingClearedDate HasSaleContingency DocumentsByDate DocumentsClearedDate
-@group Closing: ClosingPlaceText KeysDate TitleOrganizationID WireCheckedByPhone ContractID
+@group Earnest money and extras: EarnestDueDate EarnestPaidDate EarnestHeldByOrganizationID EarnestOutcome EarnestReturnedDate SellerCredit GoesUpToPrice IncludedText LoanQuoteID IsAsIs
+@group Ways out: HasInspectionContingency InspectionByDate InspectionClearedDate HasAppraisalContingency AppraisalByDate AppraisedValue AppraisalClearedDate HasFinancingContingency FinancingByDate FinancingClearedDate HasSaleContingency SaleByDate SaleClearedDate CoversLowAppraisalUpTo DocumentsByDate DocumentsClearedDate
+@group Closing: CostsReceivedDate WalkThroughAt ClosingPlaceText KeysDate TitleOrganizationID WireCheckedByPhone ContractID
 @group The other side: Direction OtherSideName OtherAgentPersonID CountersOfferID WhyEndedText
 @label PropertyListingID | Home
 @label OfferPrice | Price offered
@@ -3878,6 +4650,15 @@ table HomeOffers | An offer to buy a home, yours or one made to you, with every 
 @label OtherAgentPersonID | Their agent
 @label CountersOfferID | Answers this offer
 @label WhyEndedText | Why it ended
+@label EarnestHeldByOrganizationID | Who holds it
+@label EarnestOutcome | What became of it
+@label EarnestReturnedDate | Money back on
+@label IsAsIs | Sold as it is
+@label CostsReceivedDate | Got the final costs
+@label WalkThroughAt | Final walk-through
+@label SaleByDate | Other home sold by
+@label SaleClearedDate | Other home settled
+@label CoversLowAppraisalUpTo | You cover a low appraisal up to
 PropertyListingID -> PropertyListings!
 Direction TEXT! =I offered [I offered, They offered me]
 OtherSideName TEXT
@@ -3917,6 +4698,50 @@ Status TEXT! =Draft [Draft, Sent, Countered, Accepted, Under contract, Closed, R
 WhyEndedText TEXT
 ContractID -> Contracts
 Notes TEXT
+EarnestHeldByOrganizationID -> Organizations | The title company, lawyer or broker. Never the seller.
+EarnestOutcome TEXT [Went toward closing, Returned, They kept it, Being argued]
+EarnestReturnedDate DATE
+IsAsIs BOOLEAN! =false | The seller won't fix anything. You can still inspect and walk away while that way out is open.
+CostsReceivedDate DATE | The lender must get you the closing disclosure three business days before you sign.
+WalkThroughAt DATETIME | Usually the day before: the repairs are done, and nothing left that should stay.
+SaleByDate DATE
+SaleClearedDate DATE
+CoversLowAppraisalUpTo DECIMAL(12,2) | If the home is valued under the price, the cash you promised to add.
+table StarterKitItems | What people usually need to start: a dorm room, a first apartment, a new dog or cat. Your own list hides what you already have.
+@home G04
+@also G05 D08
+@reference
+@title ItemText, StarterKit
+@subtitle Priority
+@basic StarterKit ItemText Priority PriceGuess GetItHow SectionName
+@list StarterKit Priority PriceGuess GetItHow
+@group Finding what you own: MatchWords CanShare BuyingGuideID
+@group Where it came from: SourceName SourceURL CheckedDate SortOrder
+@label StarterKit | For
+@label ItemText | What
+@label PriceGuess | Price, about
+@label GetItHow | Best way to get it
+@label SectionName | Room or group
+@label MatchWords | Words that find it
+@label CanShare | Roommates can share one
+@label BuyingGuideID | Buying tips
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+StarterKit TEXT! [Dorm room, First apartment, New dog, New cat, New small pet, New reptile or fish]
+ItemText TEXT! | e.g. Shower curtain and rings.
+Priority TEXT! =Must have [Must have, Soon, Later]
+PriceGuess DECIMAL(8,2) | A plain one, new. A guess, never counted in your money.
+GetItHow TEXT [Buy new, Buy used, Borrow, Often free, Ask first] | Ask first = the dorm or landlord may supply it or ban it.
+SectionName TEXT | e.g. Kitchen.
+MatchWords TEXT | With commas, e.g. crate, kennel. If one of your things matches, the list says you have it.
+CanShare BOOLEAN! =false
+BuyingGuideID -> BuyingGuides
+SortOrder INTEGER
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE | The day it was last compared with the source. Empty = not yet.
+unique StarterKit, ItemText
+
 table HousingScenarios | Your numbers for what you can afford, or for renting against buying. Change one and see the answer move.
 @home G04
 @blur IncomeMonthly TakeHomeMonthly SavingsAvailable
@@ -3988,9 +4813,51 @@ SavingsReturnPercent DECIMAL(5,2) =5 | What the down payment could earn instead.
 YearsStaying INTEGER
 Notes TEXT
 
+# ------------------------------------------------------------ comparing movers and storage
+extend StorageUnits
+@also G04
++FirstPrice DECIMAL(10,2) | The opening deal, e.g. 1 dollar.
++FirstPriceMonths INTEGER | How many months the deal lasts. After that the monthly cost starts.
++MoveInFee DECIMAL(8,2) | Paid once: admin fee, lock, key.
+@group The deal: FirstPrice FirstPriceMonths MoveInFee
+@label FirstPrice | Opening price a month
+@label FirstPriceMonths | For how many months
+@label MoveInFee | Fees to move in
+extend ServiceQuotes
+@also G04 G06
++SeenHow TEXT [In person, By video, By phone, Online form, Photos sent] | How they saw the job before pricing it. A price nobody looked for tends to grow.
++EstimatedWeightPounds INTEGER | Long moves are priced by weight and distance.
++HourlyRate DECIMAL(8,2) | For the whole crew, or for one mechanic.
++MinimumHours DECIMAL(4,1)
+@group How they worked it out: SeenHow EstimatedWeightPounds HourlyRate MinimumHours
+@label SeenHow | How they saw it
+@label EstimatedWeightPounds | Weight, estimated (pounds)
+@label HourlyRate | Rate an hour
+@label MinimumHours | Fewest hours they bill
+extend LocalServices
+@also G04 G05 G06
++HourlyRate DECIMAL(8,2) | e.g. 125 for a garage. Lets Seymour check a quote's labor.
++VisitFee DECIMAL(8,2) | What they charge to show up or look.
+@group What they charge: HourlyRate VisitFee
+@label HourlyRate | Rate an hour
+@label VisitFee | Fee to come out
+
+# ------------------------------------------------------------ the loan's deadlines to closing
+extend LoanQuotes
+@also G04
++RateLockedDate DATE
++RateLockUntilDate DATE | The rate is only yours until this day. Closing late can cost a fee to keep it.
++RateLockExtendFee DECIMAL(10,2) | What they charge to keep the rate longer, if closing slips.
+@group Rate lock: RateLockedDate RateLockUntilDate RateLockExtendFee
+@label RateLockedDate | Rate locked on
+@label RateLockUntilDate | Rate locked until
+@label RateLockExtendFee | Fee to keep it longer
+@date RateLockUntilDate | Expires | 10 | Rate lock ends
+@done Status = Denied, Taken, Passed for RateLockUntilDate
+
 # ============================================================ PETS
 use Pets | A pet, or a group you count together (a flock, a school of fish, a hive).
-@done Status = Rehomed, Died for Birthdate, AcquiredDate, ChipCheckDate
+@done Status = Rehomed, Died for Birthdate, AcquiredDate, ChipCheckDate, FosterUntilDate
 @home G05
 @also G02 K07
 @title Name
@@ -3999,13 +4866,13 @@ use Pets | A pet, or a group you count together (a flock, a school of fish, a hi
 @date DeathDate | Anniversary | 0 | Remembering
 @date AcquiredDate | Anniversary | 3 | Adoption day
 @date ChipCheckDate | FollowUp | 0 | Confirm the chip has your address
-@blur MicrochipID RemembranceText Birthdate
+@blur MicrochipID RemembranceText Birthdate TagNumber
 @basic Name PhotoAttachmentID Species Breed Sex Birthdate VetEstablishmentID MicrochipID
 @list Species Birthdate Status VetEstablishmentID
-@group About them: SpeciesText AnimalBreedID SecondBreedID IsBirthdateGuess IsSpayedNeutered GroupCount ColorText MarkingsText GearSizesText GoalWeightPounds RegisteredName HomeID PetHabitatID LivesWhere
-@group Chip and safety: ChipRegistryOrganizationID ChipRegistryURL ChipAddressCheckedDate ChipCheckDate NeedsLicense EscapeRiskText EmergencyVetEstablishmentID
+@group About them: SpeciesText AnimalBreedID SecondBreedID IsBirthdateGuess IsSpayedNeutered GroupCount ColorText MarkingsText GearSizesText GoalWeightPounds RegisteredName HomeID PetHabitatID LivesWhere PetRole SpayedNeuteredDate KeeperPersonID
+@group Chip and safety: ChipRegistryOrganizationID ChipRegistryURL ChipAddressCheckedDate ChipCheckDate NeedsLicense EscapeRiskText EmergencyVetEstablishmentID TagNumber
 @group For sitters: DietText QuirksText GoodWithText
-@group How they came to you: AcquiredDate AcquiredFromOrganizationID AcquiredFromPersonID
+@group How they came to you: AcquiredDate AcquiredFromOrganizationID AcquiredFromPersonID FosterUntilDate
 @group If they left: Status LeftDate WentToPersonID WentToOrganizationID
 @group Goodbye: DeathDate AftercareChoice AftercareOrganizationID RemembranceText
 @label PhotoAttachmentID | Photo
@@ -4042,6 +4909,11 @@ use Pets | A pet, or a group you count together (a flock, a school of fish, a hi
 @label AftercareChoice | After they died
 @label AftercareOrganizationID | Who took care of it
 @label RemembranceText | In memory
+@label PetRole | What they are to you
+@label SpayedNeuteredDate | Spayed or neutered on
+@label KeeperPersonID | Lives with
+@label TagNumber | Number on the tag
+@label FosterUntilDate | Foster stay ends
 ~Species TEXT! [Dog, Cat, Bird, Fish, Rabbit, Guinea pig, Hamster, Ferret, Reptile, Amphibian, Horse, Chicken, Duck, Goat, Sheep, Pig, Cow, Bees, Small mammal, Other]
 ~Birthdate DATE | A year or month is fine for a rescue.
 -PhotoImageURL, ChipRegistry
@@ -4050,7 +4922,7 @@ use Pets | A pet, or a group you count together (a flock, a school of fish, a hi
 +SecondBreedID -> AnimalBreeds
 +IsBirthdateGuess BOOLEAN! =false
 +GroupCount INTEGER | How many, for a flock, school or colony. Empty = one animal.
-+Status TEXT! =With us [With us, Fostering, Lost, Rehomed, Died]
++Status TEXT! =With us [With us, Fostering, Lives with someone else, Lost, Rehomed, Died]
 +HomeID -> Homes
 +PetHabitatID -> PetHabitats
 +PhotoAttachmentID -> Attachments
@@ -4081,18 +4953,31 @@ use Pets | A pet, or a group you count together (a flock, a school of fish, a hi
 +WentToPersonID -> People
 +WentToOrganizationID -> Organizations
 @date LeftDate | Happened
+@date FosterUntilDate | Ends | 7 | Foster stay ends
 +RegisteredName TEXT | The long name on breed papers, e.g. for dogs and horses.
 ~Breed TEXT | As you would say it. Mixes are fine.
++PetRole TEXT! =Pet [Pet, Service animal, Emotional support animal, Working animal, Farm animal, Class or work pet] | A service animal has rights a pet doesn't, in stores and in rentals.
++KeeperPersonID -> People | When they live with someone else, e.g. your mom's cat or a neighbor's hens. Empty = with you.
++FosterUntilDate DATE | The day a foster or a visiting pet goes back.
++SpayedNeuteredDate DATE
++TagNumber TEXT | The rabies or license number on the metal tag. A shelter can trace a pet by it.
 use PetOwners | Who looks after a pet, and who may decide for it.
 @home G05
 @part Pets
 @title PersonID, Role
-@basic PersonID Role CanApproveVetCare PetID
-@list CanApproveVetCare Notes
+@basic PersonID Role CanApproveVetCare PetID SpendingLimit
+@list CanApproveVetCare SpendingLimit
+@group When: FromDate UntilDate
 @label CanApproveVetCare | May approve vet care
-~Role TEXT! =Owner [Owner, Helper, Sitter, Emergency contact]
+@label SpendingLimit | Up to, without asking
+@label FromDate | From
+@label UntilDate | Until
+~Role TEXT! =Owner [Owner, Helper, Sitter, Emergency contact, Backup home]
 +CanApproveVetCare BOOLEAN! =false
 +Notes TEXT
++SpendingLimit DECIMAL(10,2) | e.g. 500. The most they may approve at the vet if nobody can reach you.
++FromDate DATE
++UntilDate DATE | e.g. a co-owner after a breakup, or a sitter for one summer.
 use AnimalBreeds
 @home G05
 @reference
@@ -4114,7 +4999,7 @@ table PetFoods | Food, treats and supplements a pet gets: portion, bag, lot numb
 @basic Name PetID PetHabitatID FoodType PortionAmount PortionUnit PortionsPerDay OpenedDate IsCurrent
 @list PetID FoodType PortionsPerDay RunsOutDate
 @group The bag: BrandID ProductID PackageAmount PackageUnit PortionsPerPackage LotNumber BestByDate RunsOutDate SharesBagWithPetFoodID
-@group Buying: LastPrice StoreEstablishmentID ListItemID
+@group Buying: LastPrice StoreEstablishmentID ListItemID ServiceSubscriptionID
 @group How it suits them: HowTheyLikeIt CaloriesPerPortion IsVetAdvised
 @group Switching foods: SwitchFromPetFoodID SwitchStartDate SwitchDays
 @label PetID | For
@@ -4136,6 +5021,7 @@ table PetFoods | Food, treats and supplements a pet gets: portion, bag, lot numb
 @label SwitchFromPetFoodID | Switching from
 @label SwitchStartDate | Switch starts
 @label SwitchDays | Days to switch
+@label ServiceSubscriptionID | Delivered by
 PetID -> Pets
 PetHabitatID -> PetHabitats
 Name TEXT!
@@ -4165,6 +5051,49 @@ HowTheyLikeIt TEXT [Loves it, Likes it, Picky, Refuses, Made them sick]
 IsVetAdvised BOOLEAN! =false
 Notes TEXT
 oneof PetID, PetHabitatID
+ServiceSubscriptionID -> ServiceSubscriptions | An automatic delivery. Its next date and price live there.
+
+table PetFoodBags | Each bag, case or tub you opened: dates, lot and price. A recall months later can still find the bag your pet ate from.
+@home G05
+@also D08
+@part PetFoods
+@title PetFoodID, OpenedDate
+@subtitle LotNumber
+@date OpenedDate | Happened
+@date BestByDate | Expires | 14 | Pet food best by
+@done FinishedDate
+@money Price | Price | OpenedDate
+@basic PetFoodID OpenedDate FinishedDate LotNumber BestByDate Price
+@list FinishedDate LotNumber BestByDate Price
+@group Buying: BoughtDate StoreEstablishmentID TransactionItemID PackageAmount PackageUnit
+@group More: AttachmentID WasThrownOut
+@label PetFoodID | Food
+@label OpenedDate | Opened
+@label FinishedDate | Finished
+@label LotNumber | Lot number
+@label BestByDate | Best by
+@label BoughtDate | Bought
+@label StoreEstablishmentID | Where
+@label TransactionItemID | Line on the receipt
+@label PackageAmount | Size
+@label PackageUnit | Size in
+@label AttachmentID | Photo of the bag
+@label WasThrownOut | Thrown out
+PetFoodID -> PetFoods!
+OpenedDate DATE! =today
+FinishedDate DATE | How long a bag really lasts is worked out from this.
+LotNumber TEXT | From the bag. Recalls name lots.
+BestByDate DATE
+Price DECIMAL(8,2) | What it cost. The store receipt is what counts in your spending.
+BoughtDate DATE
+StoreEstablishmentID -> Establishments
+TransactionItemID -> TransactionItems
+PackageAmount DECIMAL(8,2)
+PackageUnit TEXT [pounds, ounces, cans, pieces, kilograms]
+AttachmentID -> Attachments | The lot and date, before the bag goes in the trash.
+WasThrownOut BOOLEAN! =false | Spoiled, refused or recalled.
+Notes TEXT
+index LotNumber
 
 table PetCareSchedules | Care that repeats: feeding, walks, litter, tank and cage cleaning, nails, teeth, flea and heartworm.
 @home G05
@@ -4177,7 +5106,7 @@ table PetCareSchedules | Care that repeats: feeding, walks, litter, tank and cag
 @basic CareType PetID PetHabitatID EveryDays TimesPerDay TimesText AssignedPersonID NextDueDate Instructions
 @list NextDueDate TimesText AssignedPersonID LastDoneAt
 @group What to give: AmountText PetFoodID PersonMedicationID Name
-@group Dates: LastDoneAt EndDate IsActive
+@group Dates: LastDoneAt EndDate IsActive MinHoursBetween StartMonth EndMonth StartDate
 @group Sitters: ShowToSitters
 @label CareType | Care
 @label PetID | Pet
@@ -4192,9 +5121,13 @@ table PetCareSchedules | Care that repeats: feeding, walks, litter, tank and cag
 @label Name | Your name for it
 @label ShowToSitters | Show to sitters
 @label IsActive | Still doing this
+@label MinHoursBetween | Hours to wait between
+@label StartMonth | Only from month (1 to 12)
+@label EndMonth | Until month (1 to 12)
+@label StartDate | Starts
 PetID -> Pets
 PetHabitatID -> PetHabitats
-CareType TEXT! [Feed, Fresh water, Walk, Potty break, Litter, Clean cage or coop, Water change, Filter, Brush, Bath, Nails, Teeth, Ears, Flea and tick, Heartworm, Deworm, Other medicine, Weigh, Play, Training, Collect eggs, Hoof care, Other]
+CareType TEXT! [Feed, Fresh water, Walk, Potty break, Litter, Clean cage or coop, Water change, Filter, Brush, Bath, Nails, Teeth, Ears, Flea and tick, Heartworm, Deworm, Other medicine, Weigh, Play, Training, Collect eggs, Hoof care, Rest or keep apart, Other]
 Name TEXT
 EveryDays INTEGER! =1 | 1 = every day, 7 = every week, 30 = about monthly.
 TimesPerDay INTEGER! =1
@@ -4211,6 +5144,36 @@ ShowToSitters BOOLEAN! =true
 IsActive BOOLEAN! =true
 oneof PetID, PetHabitatID
 check EveryDays > 0 AND TimesPerDay > 0
+MinHoursBetween DECIMAL(5,1) | Warn if it's given again sooner, e.g. 5 for a meal, 20 for a daily pill.
+StartMonth INTEGER | For care that only runs part of the year, e.g. 4 for April ticks.
+EndMonth INTEGER
+check StartMonth IS NULL OR StartMonth BETWEEN 1 AND 12
+check EndMonth IS NULL OR EndMonth BETWEEN 1 AND 12
+StartDate DATE | For a job that hasn't begun, e.g. feeding a neighbor's hens from Friday.
+table PetCareTimes | One time of day in a repeating pet job: breakfast at 7 by Elliott, dinner at 6 by Morgan.
+@home G05
+@part PetCareSchedules
+@title TimeText, PersonID
+@subtitle AmountText
+@basic PetCareScheduleID TimeText PersonID AmountText OnDays
+@list PersonID AmountText OnDays
+@group More: Name IsOn
+@label PetCareScheduleID | Pet job
+@label TimeText | At
+@label PersonID | Who does it
+@label AmountText | How much
+@label OnDays | Which days
+@label Name | Your name for it
+@label IsOn | Still on
+PetCareScheduleID -> PetCareSchedules!
+TimeText TEXT! | Local time, HH:MM, e.g. 07:00.
+Name TEXT | e.g. Breakfast.
+PersonID -> People | Empty = whoever the job belongs to.
+AmountText TEXT | Only when it differs from the rest, e.g. a smaller dinner.
+OnDays TEXT! =Every day [Every day, Weekdays, Weekends, Odd days, Even days]
+IsOn BOOLEAN! =true
+unique? PetCareScheduleID, TimeText, OnDays
+
 table PetCareLogs | One time care was given, and by whom, so no one feeds twice.
 @home G05
 @title CareType, PetID, DoneAt
@@ -4219,7 +5182,7 @@ table PetCareLogs | One time care was given, and by whom, so no one feeds twice.
 @basic CareType PetID PetHabitatID DoneAt DoneByPersonID Status AmountText
 @list DoneByPersonID Status AmountText Minutes
 @group Walks and potty: Minutes Miles PottyResult StoolLook
-@group More: PetCareScheduleID MedicationDoseID
+@group More: PetCareScheduleID MedicationDoseID PetCareTimeID PetFoodID AttachmentID
 @label CareType | Care
 @label PetID | Pet
 @label PetHabitatID | Or a tank, coop or cage
@@ -4230,10 +5193,13 @@ table PetCareLogs | One time care was given, and by whom, so no one feeds twice.
 @label StoolLook | How the poop looked
 @label PetCareScheduleID | From the schedule
 @label MedicationDoseID | Medicine given
+@label PetCareTimeID | Which time of day
+@label PetFoodID | Which food
+@label AttachmentID | Photo
 PetCareScheduleID -> PetCareSchedules
 PetID -> Pets
 PetHabitatID -> PetHabitats
-CareType TEXT! [Feed, Fresh water, Walk, Potty break, Litter, Clean cage or coop, Water change, Filter, Tank additive, Brush, Bath, Nails, Teeth, Ears, Flea and tick, Heartworm, Deworm, Other medicine, Weigh, Play, Training, Collect eggs, Hoof care, Shed, In heat, Other]
+CareType TEXT! [Feed, Fresh water, Walk, Potty break, Litter, Clean cage or coop, Water change, Filter, Tank additive, Brush, Bath, Nails, Teeth, Ears, Flea and tick, Heartworm, Deworm, Other medicine, Weigh, Play, Training, Collect eggs, Hoof care, Shed, In heat, Rest or keep apart, Other]
 DoneAt DATETIME! =now
 DoneByPersonID -> People
 Status TEXT! =Done [Done, Partly, Skipped, Refused]
@@ -4246,13 +5212,17 @@ MedicationDoseID -> MedicationDoses
 Notes TEXT
 index PetCareScheduleID, DoneAt
 check PetID IS NOT NULL OR PetHabitatID IS NOT NULL
+PetCareTimeID -> PetCareTimes
+PetFoodID -> PetFoods
+AttachmentID -> Attachments | A sitter's photo, or the stool the vet will ask about.
 
 table PetBehaviorLogs | What happened before, during and after a behavior, for you or a trainer.
 @home G05
 @title Behavior, PetID, HappenedAt
 @date HappenedAt | Happened
-@basic Behavior PetID HappenedAt BeforeText AfterText Strength WhatHelped
-@list Strength MinutesLong WhatHelped
+@basic Behavior PetID HappenedAt TriggerKind BeforeText AfterText Strength WhatHelped
+@list TriggerKind Strength MinutesLong WhatHelped
+@group Who else: WithPersonID IncidentID
 @label Behavior | What they did
 @label HappenedAt | When
 @label BeforeText | Just before
@@ -4263,8 +5233,11 @@ table PetBehaviorLogs | What happened before, during and after a behavior, for y
 @label PlaceText | Where
 @label WithPetID | With another pet
 @label AttachmentID | Video or photo
+@label TriggerKind | What set it off
+@label WithPersonID | With this person
+@label IncidentID | If someone was hurt
 PetID -> Pets!
-Behavior TEXT! [Barking, Whining, Biting, Growling, Scratching, Chewing, Hiding, Spraying, Accident, Pulling, Jumping, Escaping, Fighting, Pacing, Pecking, Other]
+Behavior TEXT! [Barking, Whining, Biting, Growling, Scratching, Chewing, Hiding, Spraying, Accident, Pulling, Jumping, Escaping, Fighting, Pacing, Pecking, Lunging, Digging, Stealing food, Too much licking, Crying at night, Going outside the litter box, Other]
 HappenedAt DATETIME! =now
 BeforeText TEXT | Who was there, a noise, a visitor, time since a walk.
 DuringText TEXT
@@ -4276,6 +5249,9 @@ WithPetID -> Pets | The other pet involved.
 WhatHelped TEXT
 AttachmentID -> Attachments
 check Strength IS NULL OR Strength BETWEEN 1 AND 5
+TriggerKind TEXT [A noise, A visitor, Someone at the door, Another animal, Food or a toy, Left alone, Being touched, Storm or fireworks, Change at home, Bored, Nothing we could see, Other]
+WithPersonID -> People
+IncidentID -> Incidents | A bite: the report, the other person and the insurance live there.
 
 table PetWellbeingChecks | A quick look at an older or sick pet: moving, eating, comfort, and whether it was a good day.
 @home G05
@@ -4318,10 +5294,10 @@ table PetHabitats | A tank, terrarium, cage, coop, hive or pasture, and the cond
 @date SetUpDate | Happened
 @basic Name HabitatType HomeID RoomID SizeText LowTemperatureF HighTemperatureF
 @list HabitatType RoomID SizeText IsActive
-@group Heat, light and air: BaskingTemperatureF LowHumidityPercent HighHumidityPercent LightHours LightText
-@group Set-up: SetUpDate SubstrateText BelongingID OwnerPersonID IsActive
+@group Heat, light and air: BaskingTemperatureF LowHumidityPercent HighHumidityPercent LightHours LightText NightLowTemperatureF
+@group Set-up: SetUpDate SubstrateText BelongingID OwnerPersonID IsActive AnimalCount
 @group Water: WaterGallons TestedWaterID
-@group Bees: QueenYear QueenMarkText
+@group Bees: QueenYear QueenMarkText TreatAtMites
 @label HabitatType | Kind
 @label SizeText | Size
 @label LowTemperatureF | Coolest it should be (°F)
@@ -4338,6 +5314,9 @@ table PetHabitats | A tank, terrarium, cage, coop, hive or pasture, and the cond
 @label QueenYear | Queen's year
 @label QueenMarkText | Queen's mark
 @label IsActive | In use
+@label NightLowTemperatureF | Coolest at night (°F)
+@label TreatAtMites | Treat at (mites per 100 bees)
+@label AnimalCount | How many live there
 Name TEXT!
 HabitatType TEXT! [Freshwater tank, Saltwater tank, Pond, Terrarium, Cage, Aviary, Coop, Hive, Hutch, Barn or stall, Pasture, Other]
 OwnerPersonID -> People | Empty = you. For animals you look after for a neighbor or a classroom.
@@ -4360,6 +5339,9 @@ QueenYear INTEGER | Hives: the year the queen hatched.
 QueenMarkText TEXT | Hives: the color dot on her back, or how to know her.
 IsActive BOOLEAN! =true
 Notes TEXT
+NightLowTemperatureF DECIMAL(5,1)
+TreatAtMites DECIMAL(4,1) | Hives: your line for treating. Advice differs by season and state, so set the one you follow.
+AnimalCount INTEGER | For animals that aren't in your Pets, e.g. a neighbor's six hens. Eggs per hen are worked out from it.
 table PetHabitatReadings | A check of heat and humidity in a tank, cage or coop. Out-of-range numbers stand out. Water chemistry is a water test.
 @home G05
 @part PetHabitats
@@ -4388,11 +5370,17 @@ table FlockLogs | Eggs, feed, losses and sales for hens and small farm animals.
 @also F02 D09
 @title LogType, LogDate
 @subtitle PetHabitatID
+@done BornDate for ExpectedDate
 @date LogDate | Happened
+@date ExpectedDate | Expected | 3 | Hatch or birth due
+@date DontEatUntilDate | Ends | 0 | Eggs, milk or meat are all right again
 @money SalesAmount | Earned | LogDate
 @money Cost | Spent | LogDate
 @basic LogType PetHabitatID PetID LogDate EggCount CountChange Cost SalesAmount
 @list PetHabitatID EggCount Cost SalesAmount
+@group Hatching and births: ExpectedDate BornDate
+@group After medicine: MedicineText DontEatUntilDate
+@group Selling: SoldToPersonID IncomeSourceID
 @label LogType | What
 @label PetHabitatID | Coop or pasture
 @label PetID | Or one animal or flock
@@ -4403,10 +5391,16 @@ table FlockLogs | Eggs, feed, losses and sales for hens and small farm animals.
 @label CountChange | Animals added or lost
 @label CauseText | Cause
 @label SalesAmount | Sold for
+@label ExpectedDate | Due
+@label BornDate | Born or hatched
+@label MedicineText | Medicine
+@label DontEatUntilDate | Don't eat or sell until
+@label SoldToPersonID | Sold to
+@label IncomeSourceID | Side business
 PetID -> Pets
 PetHabitatID -> PetHabitats
 LogDate DATE! =today
-LogType TEXT! [Eggs, Feed bought, Health check, Loss, New animals, Sale, Birth or hatch, Milk, Wool, Other]
+LogType TEXT! [Eggs, Feed bought, Health check, Loss, New animals, Sale, Birth or hatch, Milk, Wool, Eggs set to hatch, Expecting, Medicine given, Other]
 EggCount INTEGER
 EggsBroken INTEGER
 AmountNumber DECIMAL(10,2)
@@ -4418,6 +5412,12 @@ Cost DECIMAL(10,2)
 Notes TEXT
 check PetID IS NOT NULL OR PetHabitatID IS NOT NULL
 TransactionID -> Transactions | The payment in your accounts, so it counts once.
+ExpectedDate DATE | e.g. 21 days after setting chicken eggs.
+BornDate DATE
+MedicineText TEXT
+DontEatUntilDate DATE | From the label or the vet: how long to throw out eggs, milk or meat.
+SoldToPersonID -> People
+IncomeSourceID -> IncomeSources
 table HiveInspections | One look inside a hive: queen, brood, food, mites and honey.
 @home G05
 @also J02
@@ -4425,12 +5425,15 @@ table HiveInspections | One look inside a hive: queen, brood, food, mites and ho
 @subtitle NextInspectionDate
 @date InspectedAt | Happened
 @date NextInspectionDate | Due | 1 | Inspect the hive
-@done IsNextDone
+@date TreatmentOutByDate | Due | 1 | Take the mite treatment out
+@done IsNextDone for NextInspectionDate
+@done TreatmentOutDate for TreatmentOutByDate
 @basic PetHabitatID InspectedAt QueenSeen QueenCells BroodPattern MitesPer100Bees NextInspectionDate
 @list QueenSeen MitesPer100Bees HoneyHarvestedPounds NextInspectionDate
 @group Inside: BoxesText FramesOfBees FramesOfBrood FramesOfHoney PestsText Temperament
-@group What you did: TreatmentText FedText HoneyHarvestedPounds
+@group What you did: TreatmentText FedText HoneyHarvestedPounds TreatmentInDate TreatmentOutByDate TreatmentOutDate
 @group More: WeatherText IsNextDone
+@group Mite count: MiteMethod MitesCounted BeesSampled
 @label PetHabitatID | Hive
 @label InspectedAt | When
 @label QueenSeen | Signs of the queen
@@ -4446,6 +5449,12 @@ table HiveInspections | One look inside a hive: queen, brood, food, mites and ho
 @label HoneyHarvestedPounds | Honey taken (pounds)
 @label WeatherText | Weather
 @label IsNextDone | Next look is done
+@label MiteMethod | How you counted
+@label MitesCounted | Mites counted
+@label BeesSampled | Bees in the sample
+@label TreatmentInDate | Treatment put in
+@label TreatmentOutByDate | Take it out by
+@label TreatmentOutDate | Taken out
 PetHabitatID -> PetHabitats!
 InspectedAt DATETIME! =now
 QueenSeen TEXT [Queen seen, Eggs seen, Neither]
@@ -4465,6 +5474,12 @@ WeatherText TEXT
 NextInspectionDate DATE
 IsNextDone BOOLEAN! =false | Turned on by the next look inside.
 Notes TEXT
+MiteMethod TEXT [Alcohol wash, Sugar roll, Sticky board, Looked only, Not counted] | Washes and rolls count mites per 100 bees. A sticky board counts mites a day, so don't mix them.
+MitesCounted INTEGER
+BeesSampled INTEGER | Half a cup is about 300 bees.
+TreatmentInDate DATE
+TreatmentOutByDate DATE | From the label. Honey meant for people usually comes off first.
+TreatmentOutDate DATE
 
 table PetTrainingSkills | One skill a pet is learning, with the exact word and hand signal everyone uses.
 @home G05
@@ -4526,7 +5541,8 @@ table PetServiceVisits | One visit from or to a groomer, walker, sitter, trainer
 @list EstablishmentID Cost Status PetLikedIt
 @group Who does it: LocalServiceID WithPersonID SitterVisitID
 @group Timing: EndAt CalendarEventID IsNextBooked
-@group Afterward: PetLikedIt TransactionID
+@group Afterward: PetLikedIt TransactionID TheirNoteText SharesBillWithVisitID
+@group What you sent: WhatWeSentText VaccinesNeededText
 @label ServiceType | Service
 @label EstablishmentID | Place
 @label LocalServiceID | Saved pro
@@ -4535,6 +5551,10 @@ table PetServiceVisits | One visit from or to a groomer, walker, sitter, trainer
 @label NextVisitDate | Next one by
 @label IsNextBooked | Next one is booked
 @label PetLikedIt | How the pet liked it
+@label WhatWeSentText | Came with them
+@label VaccinesNeededText | Shots they ask for
+@label TheirNoteText | What they told you
+@label SharesBillWithVisitID | On the same bill as
 PetID -> Pets!
 LocalServiceID -> LocalServices
 EstablishmentID -> Establishments
@@ -4553,6 +5573,10 @@ PetLikedIt TEXT [Loved it, Fine, Nervous, Hated it]
 NextVisitDate DATE
 IsNextBooked BOOLEAN! =false | Turned on when you book it.
 Notes TEXT
+WhatWeSentText TEXT | e.g. Food for four days, the blue blanket, ear drops.
+VaccinesNeededText TEXT | e.g. Rabies and kennel cough, given at least a week before.
+TheirNoteText TEXT | e.g. Ate half, scared of the dryer, matted behind one ear.
+SharesBillWithVisitID -> PetServiceVisits | Two pets on one bill: the price is on that visit, so it counts once.
 
 extend TripRequirements
 @also G05
@@ -4565,14 +5589,18 @@ table PetAdoptions | An animal you're thinking of adopting, from first look to h
 @title AnimalName, Species
 @subtitle PersonID, Status, MeetAt
 @date MeetAt | Appointment | 1 | Meet the animal
+@date HomeVisitAt | Appointment | 1 | The shelter visits your home
+@date TrialUntilDate | Deadline | 3 | Trial ends: keep them, or take them back
 @done Status = Adopted, Not this one
+@done DecidedDate for TrialUntilDate
 @money Fee | Price | FoundDate
 @basic AnimalName Species BreedText AgeText OrganizationID ListingURL Fee MeetAt Status
 @list Status MeetAt OrganizationID Fee
 @group About them: Sex SizeText GoodWithText HealthText
-@group Are we ready?: IsEveryoneOkay IsLandlordOkay HoursAlonePerDay YearlyCostEstimate
+@group Are we ready?: IsEveryoneOkay IsLandlordOkay HoursAlonePerDay YearlyCostEstimate MetOurPetsText
 @group The person giving them up: PersonID ScamCheckID FoundDate
 @group When they come home: PetID
+@group The adoption: AppliedDate HomeVisitAt TrialUntilDate DecidedDate ContractID ReturnRuleText
 @label AnimalName | Name
 @label BreedText | Breed
 @label AgeText | Age
@@ -4588,8 +5616,15 @@ table PetAdoptions | An animal you're thinking of adopting, from first look to h
 @label YearlyCostEstimate | Cost a year, about
 @label PersonID | Person rehoming
 @label PetID | Your pet now
+@label MetOurPetsText | How they met our pets
+@label AppliedDate | Applied
+@label HomeVisitAt | Home visit
+@label TrialUntilDate | Trial ends
+@label DecidedDate | Decided
+@label ContractID | Adoption paper
+@label ReturnRuleText | If it doesn't work out
 AnimalName TEXT!
-Species TEXT! [Dog, Cat, Bird, Rabbit, Reptile, Horse, Small mammal, Farm animal, Other]
+Species TEXT! [Dog, Cat, Bird, Rabbit, Reptile, Horse, Small mammal, Farm animal, Fish, Guinea pig, Hamster, Ferret, Amphibian, Other]
 BreedText TEXT
 AgeText TEXT
 Sex TEXT [Male, Female, Unknown]
@@ -4606,51 +5641,191 @@ YearlyCostEstimate DECIMAL(10,2)
 IsLandlordOkay BOOLEAN
 IsEveryoneOkay BOOLEAN | Allergies checked and everyone at home agrees.
 HoursAlonePerDay DECIMAL(4,1)
-Status TEXT! =Looking [Looking, Applied, Meeting, Approved, Adopted, Not this one]
+Status TEXT! =Looking [Looking, Applied, Meeting, Approved, On trial, Adopted, Not this one]
 PetID -> Pets | Once they come home.
 ScamCheckID -> ScamChecks
 Notes TEXT
+MetOurPetsText TEXT
+AppliedDate DATE
+HomeVisitAt DATETIME
+TrialUntilDate DATE | Some rescues let you take them home for a week or two first.
+DecidedDate DATE
+ContractID -> Contracts
+ReturnRuleText TEXT | Many rescues ask that the animal come back to them, never to someone else.
 
-# content PetSafetyFacts | Foods, medicines and household things that hurt animals: how bad, the signs and what to do first. Plants are in the plant hazard list. Ships as a content file, not a table.
-#   ItemName TEXT!
-#   OtherNames TEXT
-#   ItemType TEXT! [Food, Medicine, Cleaner, Household item, Pest poison, Other]
-#   Species TEXT! [Dog, Cat, Bird, Rabbit, Reptile, Horse, Fish, Any pet]
-#   SafetyLevel TEXT! [Safe, Small amounts only, Harmful, Deadly, Unknown]
-#   SignsText TEXT
-#   FirstStepText TEXT | What to do now. Never make them vomit unless a vet says so.
-#   FoodID -> Foods
-#   SourceName TEXT!
-#   SourceURL TEXT
-#   CheckedDate DATE
+table PetSafetyItems | A food, medicine or household thing and what it does to animals: the signs, the first step, and how strong it is. Plants are in the hazard list for each species.
+@home G05
+@also G01 F02
+@reference
+@title ItemName
+@subtitle ItemType
+@basic ItemName OtherNames ItemType SignsText FirstStepText SourceName
+@list ItemType SourceName CheckedDate
+@group How strong it is: ToxinText StrengthMgPerOunce
+@group If it happens: OnsetText IsNoVomiting FoodID
+@group Where it came from: SourceName SourceURL CheckedDate
+@label ItemName | Item
+@label OtherNames | Also called
+@label ItemType | Kind
+@label SignsText | Signs
+@label FirstStepText | What to do first
+@label ToxinText | What does the harm
+@label StrengthMgPerOunce | Strength (mg in an ounce)
+@label OnsetText | How fast
+@label IsNoVomiting | Never make them vomit
+@label FoodID | Same food in Food
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+ItemName TEXT! unique | e.g. Dark chocolate.
+OtherNames TEXT | Words that find it, with commas, e.g. raisins, currants, trail mix.
+ItemType TEXT! [Food, Medicine, Cleaner, Household item, Pest poison, Other]
+SignsText TEXT
+FirstStepText TEXT | What to do now.
+ToxinText TEXT | e.g. Theobromine and caffeine.
+StrengthMgPerOunce DECIMAL(8,2) | For things where the amount decides it. With your pet's weight, Seymour can work out how bad a dose is.
+OnsetText TEXT | e.g. Often 6 to 12 hours later.
+IsNoVomiting BOOLEAN! =false | Acids, bleach, batteries and fuel burn twice.
+FoodID -> Foods
+SourceName TEXT!
+SourceURL TEXT
+CheckedDate DATE | The day it was last compared with the source. Empty = not yet.
+table PetSafetyLevels | How bad one item is for one kind of animal, and the dose where trouble starts. No row means nobody has told us, which is not the same as safe.
+@home G05
+@reference
+@part PetSafetyItems
+@title PetSafetyItemID, Species
+@subtitle SafetyLevel
+@basic PetSafetyItemID Species SafetyLevel Detail
+@list Species SafetyLevel
+@group Dose, in mg for each kilogram of the animal: MildFromMgPerKg SevereFromMgPerKg SeizuresFromMgPerKg
+@label PetSafetyItemID | Item
+@label Species | Animal
+@label SafetyLevel | How safe
+@label Detail | For this animal
+@label MildFromMgPerKg | First signs from
+@label SevereFromMgPerKg | Serious from
+@label SeizuresFromMgPerKg | Seizures from
+PetSafetyItemID -> PetSafetyItems!
+Species TEXT! [Dog, Cat, Bird, Rabbit, Reptile, Horse, Fish, Any other animal]
+SafetyLevel TEXT! [Safe, Small amounts only, Harmful, Deadly, Unknown]
+Detail TEXT | e.g. One tablet can kill a cat.
+MildFromMgPerKg DECIMAL(8,2) | A kilogram is 2.2 pounds. Vets use kilograms, so the source is kept as written.
+SevereFromMgPerKg DECIMAL(8,2)
+SeizuresFromMgPerKg DECIMAL(8,2)
+unique PetSafetyItemID, Species
+
+table PetExposures | Something a pet ate, licked or breathed that may hurt it: what, how much, when, and what the poison line said. The first things a vet asks.
+@home G05
+@also F05
+@title ItemText, PetID
+@subtitle HappenedAt, Outcome
+@date HappenedAt | Happened
+@date WatchUntilAt | FollowUp | 0 | Pet is past the watch time
+@done Outcome = Fine, Treated and fine, Died for WatchUntilAt
+@basic PetID ItemText AmountText HappenedAt PetWeightPounds AdviceText WatchUntilAt Outcome
+@list PetID SafetyLevel Outcome HappenedAt
+@group How bad: PetSafetyItemID SpeciesID AmountOunces DoseMgPerKg SafetyLevel IsTimeGuessed
+@group Who you called: HelpLineID CaseNumber CalledAt
+@group Afterward: SignsText IncidentID AppointmentID AttachmentID
+@label ItemText | What it was
+@label AmountText | How much
+@label AmountOunces | Amount in ounces
+@label HappenedAt | When
+@label IsTimeGuessed | The time is a guess
+@label PetWeightPounds | Pet's weight that day (pounds)
+@label PetSafetyItemID | From the safety list
+@label SpeciesID | Or a plant
+@label DoseMgPerKg | Dose worked out (mg per kg)
+@label SafetyLevel | How bad, from the list
+@label HelpLineID | Poison line
+@label CaseNumber | Case number
+@label CalledAt | Called at
+@label AdviceText | What they said to do
+@label WatchUntilAt | Watch until
+@label SignsText | Signs you saw
+@label IncidentID | Insurance record
+@label AppointmentID | Vet visit
+@label AttachmentID | Photo of the package
+PetID -> Pets!
+ItemText TEXT! | e.g. Dark chocolate chips.
+PetSafetyItemID -> PetSafetyItems
+SpeciesID -> Species
+AmountText TEXT | e.g. Half the bag. Guess high.
+AmountOunces DECIMAL(8,2)
+HappenedAt DATETIME! =now
+IsTimeGuessed BOOLEAN! =false
+PetWeightPounds DECIMAL(7,2) | From the last weigh-in, kept here so the math can be checked later.
+DoseMgPerKg DECIMAL(8,1) | Strength times ounces, over the pet's weight.
+SafetyLevel TEXT [Safe, Small amounts only, Harmful, Deadly, Unknown]
+SignsText TEXT
+HelpLineID -> HelpLines
+CalledAt DATETIME
+CaseNumber TEXT | Give it to the vet. They can call the poison line back with it for free.
+AdviceText TEXT
+WatchUntilAt DATETIME
+Outcome TEXT [Watching, Fine, Treated and fine, Lasting harm, Died]
+IncidentID -> Incidents
+AppointmentID -> Appointments
+AttachmentID -> Attachments
+Notes TEXT
+
+table PetEmergencySigns | A sign to tick when a pet seems wrong: whether it can wait, and what to do on the way.
+@home G05
+@reference
+@title SignText
+@subtitle HowUrgent
+@basic SignText HowUrgent FirstStepText OnlySpecies SourceName SignKey
+@list HowUrgent OnlySpecies
+@group Where it came from: SourceName SourceURL CheckedDate SignKey SortOrder
+@label SignText | What you see
+@label HowUrgent | Can it wait?
+@label FirstStepText | On the way
+@label OnlySpecies | Only for, or worse for
+@label SignKey | Short name in Seymour
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+SignKey TEXT! unique
+SignText TEXT! | e.g. Straining to pee with little or none coming out.
+HowUrgent TEXT! [Go now, Call the vet today, Watch for a day]
+FirstStepText TEXT
+OnlySpecies TEXT | e.g. Male cats. Empty = any animal.
+SortOrder INTEGER
+SourceName TEXT!
+SourceURL TEXT
+CheckedDate DATE | The day it was last compared with the source. Empty = not yet.
 
 table PhotoTimelines | The same picture over the years: a pet's birthday pose, a child on the first day of school, a house or a tree.
 @home G05
 @also G02 K04 J05 G01
 @title Name
 @subtitle NextPhotoDate
+@done IsActive = 0
 @date NextPhotoDate | Due | 0 | Take the next photo
-@basic EntityType EntityKey Name PoseText NextPhotoDate RepeatEvery
+@basic EntityType EntityKey Name PoseText NextPhotoDate RepeatEvery IsActive
 @list NextPhotoDate RepeatEvery
 @label PoseText | How to take it
 @label RepeatEvery | Every
 @label EntityType | Of a
 @label EntityKey | Which one
+@label IsActive | Still taking these
 EntityType TEXT!
 EntityKey TEXT!
 Name TEXT! | e.g. Birthday on the blue chair.
 PoseText TEXT | Same spot, same toy, same distance.
 NextPhotoDate DATE
 RepeatEvery TEXT! =Year [Month, Season, Year]
+IsActive BOOLEAN! =true | Turn off to stop the reminder. The photos stay.
 # ============================================================ VEHICLES
 use VehicleMakes
 @home G06
 @reference
 @title Name
 @basic Name
-@list OrganizationID
+@list OrganizationID VINStarts
 @label OrganizationID | Company
 @label VPICMakeID | Federal make number
+@label VINStarts | VIN starts with
++VINStarts TEXT | The first two or three characters, with commas, e.g. JF1, JF2, 4S3, 4S4. Names the maker with no signal.
 use VehicleModels
 @home G06
 @reference
@@ -4663,7 +5838,8 @@ use VehicleModels
 @label VPICModelID | Federal model number
 ~VehicleType TEXT! [Car, SUV, Truck, Van, MPV, Motorcycle, RV, Boat, Trailer, ATV, Personal watercraft, Golf cart, Other] | MPV is the federal class for SUVs, minivans and crossovers.
 use Vehicles | A car, truck, motorcycle, bike, scooter, boat, trailer or RV you own, lease or drive.
-@done Status = Sold, Totaled, Stolen, Returned
+@done Status = Sold, Totaled, Stolen, Returned for LeaseEndDate
+@done ToldStateDate for TellStateByDate
 @home G06
 @also D06 I01 D02
 @title Nickname, ModelYear, VehicleModelID, MakeModelText
@@ -4671,15 +5847,18 @@ use Vehicles | A car, truck, motorcycle, bike, scooter, boat, trailer or RV you 
 @blur VIN LicensePlate SerialNumber RoadsideMemberLastFour
 @date LeaseEndDate | Ends | 90 | Vehicle lease ends
 @date PurchaseDate | Happened
+@date TellStateByDate | Deadline | 3 | Tell the state it isn't yours anymore
 @money PurchasePrice | Spent | PurchaseDate
 @basic VehicleType ModelYear VehicleModelID MakeModelText Nickname LicensePlate VIN PhotoAttachmentID
 @list LicensePlate Status OwnerPersonID HeldAs
 @group Plate and location: PlateStateKey PlateType HomeID OwnerPersonID Status KeyCount
 @group Buying, loan or lease: HeldAs PurchaseDate PurchasePrice PurchaseMileage BoughtFromOrganizationID BoughtFromPersonID FirstSoldDate LoanAccountID LeaseEndDate LeaseMilesAllowed LeaseExtraMileFee AssetID EndedDate
-@group Specs: Trim Color BodyText EngineText FuelType DriveType Transmission Seats RatedMPG TankGallons TowCapacityPounds
+@group Specs: Trim Color BodyText EngineText FuelType DriveType Transmission Seats RatedMPG TankGallons TowCapacityPounds HeightFeet WeightPounds
 @group Electric: BatteryKWh PlugType RatedRangeMiles
 @group Roadside help: RoadsideName RoadsidePhone RoadsideMemberLastFour HasSpareTire
 @group Bikes, boats, trailers and old cars: SerialNumber LockText IsRegisteredForTheft LengthFeet TrailerVehicleID OdometerNote MilesToAdd
+@group Lease end: LeaseBuyoutPrice LeaseEndPlan
+@group When it left you: EndedMileage TellStateByDate ToldStateDate
 @label VehicleType | Kind
 @label ModelYear | Year
 @label VehicleModelID | Make and model
@@ -4716,12 +5895,19 @@ use Vehicles | A car, truck, motorcycle, bike, scooter, boat, trailer or RV you 
 @label OdometerNote | Is the odometer right?
 @label TankGallons | Tank (gallons)
 @label LengthFeet | Length (feet)
+@label LeaseBuyoutPrice | Price to keep it
+@label LeaseEndPlan | Plan when the lease ends
+@label EndedMileage | Miles when it left
+@label TellStateByDate | Tell the state by
+@label ToldStateDate | Told the state
+@label HeightFeet | Height (feet)
+@label WeightPounds | Weight (pounds)
 ~PurchaseMileage INTEGER | Miles when you got it.
 ~Trim TEXT | e.g. EX, Limited.
 ~VIN TEXT unique? | On the dash by the windshield. Fills in year, make, model and engine.
 ~FuelType TEXT [Gasoline, Diesel, Hybrid, Plug-in hybrid, Electric, Hydrogen, Propane, Natural gas, Pedal only, None, Other]
 ~Status TEXT! =Active [Active, Stored, Not running, For sale, Sold, Totaled, Stolen, Returned]
-+VehicleType TEXT! =Car [Car, SUV, Truck, Van, Motorcycle, RV, Boat, Personal watercraft, Trailer, ATV, Golf cart, Bicycle, Electric bike, Scooter, Other]
++VehicleType TEXT! =Car [Car, SUV, Truck, Van, Motorcycle, RV, Boat, Personal watercraft, Trailer, ATV, Golf cart, Bicycle, Electric bike, Scooter, Moped, Snowmobile, Kayak or canoe, Tractor or mower, Other]
 +MakeModelText TEXT | When it isn't in the list, e.g. Trek FX 3.
 +HeldAs TEXT! =Own [Own, Paying it off, Leased, Company vehicle, Borrowed]
 +OwnerPersonID -> People | Empty = you.
@@ -4765,22 +5951,36 @@ use Vehicles | A car, truck, motorcycle, bike, scooter, boat, trailer or RV you 
 ~ModelYear INTEGER | e.g. 2019.
 ~PlateStateKey TEXT | The state on the plate.
 +TransactionID -> Transactions | The payment in your accounts, so it counts once.
++LeaseBuyoutPrice DECIMAL(12,2) | In the lease. Compare it with what the car sells for now.
++LeaseEndPlan TEXT [Undecided, Return it, Buy it, Trade it in, Extend it]
++EndedMileage INTEGER | Miles written on the title or the lease return.
++TellStateByDate DATE | Most states want a notice of sale. Until it's in, tolls and tickets can come to you.
++ToldStateDate DATE
++HeightFeet DECIMAL(4,1) | With the rack or box on. For garages, car washes and drive-throughs.
++WeightPounds INTEGER | For trailers and RVs, loaded. The tow vehicle's limit is in Tow capacity.
 use VehicleDrivers
 @home G06
 @also G02 D06
 @part Vehicles
 @title PersonID
-@basic PersonID VehicleID IsPrimary IsOnInsurance HasKey
+@basic PersonID VehicleID IsPrimary IsOnInsurance HasKey IsLeftOutOfPolicy
 @list IsPrimary IsOnInsurance HasKey
+@group When: FromDate UntilDate
 @label PersonID | Driver
 @label IsPrimary | Main driver
 @label IsOnTitle | On the title
 @label IsOnInsurance | On the insurance
 @label HasKey | Has a key
+@label IsLeftOutOfPolicy | Not covered to drive it
+@label FromDate | From
+@label UntilDate | Until
 +IsOnTitle BOOLEAN! =false | This person is an owner on the title, for a car owned by two people.
 +IsOnInsurance BOOLEAN! =false
 +HasKey BOOLEAN! =true
 ~IsPrimary BOOLEAN! =false | Drives it the most. Insurers ask.
++IsLeftOutOfPolicy BOOLEAN! =false | The insurer named this person as not covered. If they drive it and crash, nobody pays.
++FromDate DATE
++UntilDate DATE | e.g. a visiting relative, or a child who moved out.
 use FuelLogs | A fill-up or a charge. Miles per gallon and cost per mile come from full tanks.
 @home G06
 @also D02 I01
@@ -4793,6 +5993,7 @@ use FuelLogs | A fill-up or a charge. Miles per gallon and cost per mile come fr
 @group Charging: EnergyKWh StartPercent EndPercent EndedAt ChargerKW
 @group Mileage math: MissedOneBefore CityPercent FuelGrade
 @group Connected to: TransactionID TripID PersonID PlaceText
+@group Boats and other engines: EngineHours
 @label Odometer | Miles on the car
 @label PricePerUnit | Price per gallon or kWh
 @label TotalCost | Total
@@ -4810,6 +6011,7 @@ use FuelLogs | A fill-up or a charge. Miles per gallon and cost per mile come fr
 @label CityPercent | City driving (%)
 @label FuelGrade | Grade
 @label PersonID | Who filled it
+@label EngineHours | Engine hours
 ~Odometer INTEGER | Miles.
 ~Gallons DECIMAL(7,3)
 ~EnergyKWh DECIMAL(8,3) | For a charge.
@@ -4828,6 +6030,7 @@ use FuelLogs | A fill-up or a charge. Miles per gallon and cost per mile come fr
 ~PricePerUnit DECIMAL(7,3) | Per gallon, or per kWh for a charge.
 ~IsFullTank BOOLEAN! =true | Miles per gallon is worked out between full tanks.
 +check CityPercent IS NULL OR CityPercent BETWEEN 0 AND 100
++EngineHours DECIMAL(9,1) | Boats and generators: gallons an hour are worked out from it.
 use OdometerReadings | Miles or engine hours on a day. Every fill-up, service and trip adds one.
 @home G06
 @part Vehicles
@@ -4855,7 +6058,7 @@ table ShopVisits | One trip to the shop: what you asked for, what you approved, 
 @list Status PromisedAt FinalTotal EstablishmentID
 @group What you agreed to: ApprovedText ApprovedLimit KeepOldParts
 @group At the shop: LocalServiceID AdvisorName LoanerText Odometer CalendarEventID
-@group Picking it up: PickedUpAt DifferenceText TransactionID
+@group Picking it up: PickedUpAt DifferenceText TransactionID TaxAndFees FixedIt
 @label EstablishmentID | Shop
 @label LocalServiceID | Saved mechanic
 @label DroppedOffAt | Drop-off
@@ -4870,6 +6073,9 @@ table ShopVisits | One trip to the shop: what you asked for, what you approved, 
 @label LoanerText | Loaner car
 @label Odometer | Miles
 @label DifferenceText | Why the bill changed
+@label TaxAndFees | Tax and shop fees
+@label FixedIt | Did it fix it?
+@label TripID | Broke down on this trip
 VehicleID -> Vehicles!
 LocalServiceID -> LocalServices
 EstablishmentID -> Establishments
@@ -4888,8 +6094,11 @@ DifferenceText TEXT | Why the bill was not the estimate.
 AdvisorName TEXT
 LoanerText TEXT | The car they lent you, its fuel level, and what it costs.
 TransactionID -> Transactions
-Status TEXT! =Planned [Planned, At the shop, Waiting on parts, Done, Canceled]
+Status TEXT! =Planned [Planned, At the shop, Waiting on parts, Ready for pickup, Done, Canceled]
 Notes TEXT
+TaxAndFees DECIMAL(10,2) | Tax, supplies and disposal. Why the bill is more than the jobs added up.
+FixedIt TEXT [Yes, Partly, No, Too soon to tell] | Go back while the work is under guarantee.
+TripID -> Trips | Fixed away from home. The cost can then count toward the trip.
 use VehicleRegistrations | Registration, inspection, emissions, permits and title, each with its dates.
 @done Status = Replaced, Not needed
 @home G06
@@ -4919,7 +6128,7 @@ use VehicleRegistrations | Registration, inspection, emissions, permits and titl
 @label PapersKeptText | Where the paper is
 @label DocumentLastFour | Number (last four)
 -DocumentURL
-~RegistrationType TEXT! =Registration [Registration, Inspection, Emissions, Parking permit, Toll tag, Trailer permit, Title, Boat registration, Launch or slip permit, Other]
+~RegistrationType TEXT! =Registration [Registration, Inspection, Emissions, Parking permit, Toll tag, Trailer permit, Title, Boat registration, Launch or slip permit, Temporary tag, Trail or off-road permit, Other]
 +Status TEXT! =Current [Current, Renewing, Expired, Replaced, Not needed] | Replaced = a newer one took over, so this date stops asking.
 +IssuerOrganizationID -> Organizations
 +EstablishmentID -> Establishments | The inspection station.
@@ -5061,6 +6270,185 @@ extend ParkingSessions
 @also G06
 +AttachmentID -> Attachments | A photo of the sign or the spot.
 
+# ------------------------------------------------------------ vehicle facts that ship with Seymour
+table VehicleRatings | What the government publishes about one year and model: crash stars, miles per gallon, owner complaints and recalls. The number of complaints says little without how many were sold.
+@home G06
+@also D08
+@reference
+@title ModelYear, ModelText
+@subtitle OverallStars, CombinedMPG
+@basic ModelYear ModelText VehicleModelID OverallStars CombinedMPG ComplaintCount RecallCount SourceName
+@list OverallStars CombinedMPG ComplaintCount RecallCount CheckedDate
+@group Crash tests: FrontStars SideStars RolloverStars RolloverPercent WasTested HasAutoBraking HasForwardWarning
+@group Fuel: FuelType CityMPG HighwayMPG RatedRangeMiles YearlyFuelCost
+@group Where it came from: SourceName SourceURL CheckedDate FederalVehicleID
+@label ModelText | Make and model
+@label VehicleModelID | From the model list
+@label OverallStars | Crash stars (1 to 5)
+@label FrontStars | Front crash
+@label SideStars | Side crash
+@label RolloverStars | Rollover
+@label RolloverPercent | Chance of rolling over in a crash (%)
+@label WasTested | Crash tested
+@label HasAutoBraking | Brakes by itself
+@label HasForwardWarning | Warns before a crash
+@label CityMPG | City miles per gallon
+@label HighwayMPG | Highway miles per gallon
+@label CombinedMPG | Miles per gallon
+@label RatedRangeMiles | Electric range (miles)
+@label YearlyFuelCost | Fuel a year, by their math
+@label ComplaintCount | Owner complaints
+@label RecallCount | Recalls
+@label FederalVehicleID | Federal record number
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+VehicleModelID -> VehicleModels
+ModelText TEXT! | e.g. Subaru Outback wagon.
+ModelYear INTEGER!
+FuelType TEXT [Gasoline, Diesel, Hybrid, Plug-in hybrid, Electric, Hydrogen, Other]
+WasTested BOOLEAN! =true | No = nobody has crashed one, which is not a bad score.
+OverallStars INTEGER
+FrontStars INTEGER
+SideStars INTEGER
+RolloverStars INTEGER
+RolloverPercent DECIMAL(5,2)
+HasAutoBraking TEXT [Standard, Costs extra, No]
+HasForwardWarning TEXT [Standard, Costs extra, No]
+CityMPG INTEGER
+HighwayMPG INTEGER
+CombinedMPG INTEGER | MPGe for electric.
+RatedRangeMiles INTEGER
+YearlyFuelCost DECIMAL(8,2) | At 15,000 miles and their fuel price. Seymour works out yours from your own.
+ComplaintCount INTEGER
+RecallCount INTEGER
+FederalVehicleID TEXT
+SourceName TEXT!
+SourceURL TEXT
+CheckedDate DATE
+check OverallStars IS NULL OR OverallStars BETWEEN 1 AND 5
+unique? ModelText, ModelYear, FuelType
+table VehicleComplaintParts | How many owners complained about one part of a year and model.
+@home G06
+@reference
+@part VehicleRatings
+@title PartText, ComplaintCount
+@basic VehicleRatingID PartText ComplaintCount CrashCount TypicalText
+@list ComplaintCount CrashCount
+@label VehicleRatingID | Which car
+@label PartText | Part
+@label ComplaintCount | Complaints
+@label CrashCount | With a crash
+@label TypicalText | What owners say
+VehicleRatingID -> VehicleRatings!
+PartText TEXT! | e.g. Windshield, Battery.
+ComplaintCount INTEGER!
+CrashCount INTEGER
+TypicalText TEXT | In a few words. Have your mechanic look at this part.
+unique VehicleRatingID, PartText
+
+table VehicleTroubleGuides | What a warning light means, or what to do in a breakdown. Works with no signal.
+@home G06
+@also I05
+@reference
+@title Name
+@subtitle HowUrgent
+@basic Name GuideKind HowUrgent FirstLineText LookText SourceName GuideKey
+@list GuideKind HowUrgent LightColor
+@group Finding it: LightColor SearchWords ProblemType VehicleType OnlyFuelType
+@group Where it came from: SourceName SourceURL CheckedDate SortOrder
+@label GuideKind | Kind
+@label HowUrgent | How soon
+@label FirstLineText | First of all
+@label LookText | What it looks like
+@label LightColor | Color
+@label SearchWords | Words that find it
+@label ProblemType | Saved as
+@label VehicleType | For
+@label OnlyFuelType | Only for
+@label GuideKey | Short name in Seymour
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+GuideKey TEXT! unique | e.g. oil-pressure. A saved problem keeps it as its light.
+GuideKind TEXT! [Warning light, On the road]
+Name TEXT! | e.g. Red oil can.
+LookText TEXT
+LightColor TEXT [Red, Amber, Green or blue, Flashing]
+HowUrgent TEXT! [Stop now, Within days, When you can]
+FirstLineText TEXT!
+ProblemType TEXT | The kind of problem it becomes, as in Problems.
+VehicleType TEXT | Empty = cars, trucks and vans.
+OnlyFuelType TEXT | e.g. Electric.
+SearchWords TEXT
+SortOrder INTEGER
+SourceName TEXT!
+SourceURL TEXT
+CheckedDate DATE | The day it was last compared with the source. Empty = not yet.
+table VehicleTroubleSteps | One step in a warning light or breakdown guide, in order.
+@home G06
+@reference
+@part VehicleTroubleGuides
+@title StepText
+@basic VehicleTroubleGuideID StepText SortOrder NeedsFact
+@list SortOrder NeedsFact
+@label VehicleTroubleGuideID | Guide
+@label StepText | Step
+@label SortOrder | Order
+@label NeedsFact | Adds from your car
+VehicleTroubleGuideID -> VehicleTroubleGuides!
+StepText TEXT!
+SortOrder INTEGER! =1
+NeedsFact TEXT [Spare tire, Jack points, Lug nut torque, Who has a key] | Seymour puts your own car's answer in this step.
+
+table VehicleServiceIdeas | How often a car, boat, bike or trailer usually needs a job, for when you don't have the manual. Your manual always wins.
+@home G06
+@reference
+@title ServiceType, VehicleType
+@subtitle IntervalMiles, IntervalMonths
+@basic ServiceType VehicleType IntervalMiles IntervalMonths IntervalHours WhyText SourceName
+@list VehicleType IntervalMiles IntervalMonths IntervalHours
+@group Which ones: NotForFuelType DrivingType NoteText
+@group Where it came from: SourceName SourceURL CheckedDate SortOrder
+@label ServiceType | Job
+@label VehicleType | For
+@label IntervalMiles | Every (miles)
+@label IntervalMonths | Or every (months)
+@label IntervalHours | Or every (engine hours)
+@label WhyText | Why
+@label NotForFuelType | Not for
+@label DrivingType | Kind of driving
+@label NoteText | Good to know
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+ServiceType TEXT! | The job, as in Maintenance, e.g. Oil change.
+VehicleType TEXT! [Car or truck, Motorcycle, Boat, RV, Trailer, Bicycle, ATV]
+IntervalMiles INTEGER
+IntervalMonths INTEGER
+IntervalHours INTEGER
+DrivingType TEXT! =Normal [Normal, Severe] | Severe = short trips, towing, dust, heat or bitter cold.
+NotForFuelType TEXT | e.g. Electric.
+WhyText TEXT
+NoteText TEXT
+SortOrder INTEGER
+SourceName TEXT!
+SourceURL TEXT
+CheckedDate DATE | The day it was last compared with the source. Empty = not yet.
+check IntervalMiles IS NOT NULL OR IntervalMonths IS NOT NULL OR IntervalHours IS NOT NULL
+unique ServiceType, VehicleType, DrivingType
+
+# ------------------------------------------------------------ facts a tool asks for by name
+extend QuickFacts
+@also G06
++FactKey TEXT [Lug nut torque, Spare tire, Jack points, Engine oil, Coolant, Wiper sizes, Battery size, Key fob battery, Tire size, Hitch ball size, Paint code] | So the roadside steps can find it whatever you called it.
+@group For your car: FactKey
+@label FactKey | What it is, for the car pages
+extend ItemSales
+@also G06
++VehicleID -> Vehicles | The car, boat or bike you sold.
++OdometerAtSale INTEGER | As written on the title.
+@group A vehicle: VehicleID OdometerAtSale
+@label VehicleID | Vehicle
+@label OdometerAtSale | Miles at sale
+
 table VehicleCandidates | A vehicle you might buy: price, miles, title, test drive, ratings and recalls.
 @done Status = Bought, Ruled out, Sold to someone else
 @home G06
@@ -5072,11 +6460,12 @@ table VehicleCandidates | A vehicle you might buy: price, miles, title, test dri
 @money AskingPrice | Price | FoundDate
 @basic ModelYear MakeModelText AskingPrice Miles SellerType ListingURL SeenAt TitleStatus Status
 @list AskingPrice Miles Status MyRating
-@group The car: VehicleModelID Trim VIN HistoryReportText RatedMPG
-@group Price: OfferPrice OutTheDoorPrice DealerExtrasText TradeInVehicleID TradeInOffer InsuranceYearly LoanQuoteID
+@group The car: VehicleModelID VehicleRatingID VehicleType FuelType Trim VIN RatedMPG RatedRangeMiles
+@group Its past: OwnerCount AccidentCount HasServiceRecords TitleStateKey HistoryReportText
+@group Price: OfferPrice OutTheDoorPrice DealerExtrasText TradeInVehicleID TradeInOffer InsuranceYearly LoanQuoteID TaxPercent FeesAmount
 @group Seller: SellerOrganizationID SellerPersonID SellerName IsNameOnTitle FoundDate
 @group Looking at it: TestDriveText InspectedByServiceID InspectionText WarningText ScamCheckID
-@group Deciding: MyRating RuledOutWhy VehicleID
+@group Deciding: MyRating RuledOutWhy VehicleID ForPersonID
 @label ModelYear | Year
 @label MakeModelText | Make and model
 @label VehicleModelID | Or pick from the list
@@ -5103,6 +6492,17 @@ table VehicleCandidates | A vehicle you might buy: price, miles, title, test dri
 @label MyRating | Your rating (1 to 5)
 @label RuledOutWhy | Why not
 @label VehicleID | The one you bought
+@label VehicleRatingID | Ratings for this car
+@label VehicleType | Kind
+@label FuelType | Fuel
+@label RatedRangeMiles | Rated range (miles)
+@label OwnerCount | Owners before you
+@label AccidentCount | Accidents reported
+@label HasServiceRecords | Has service records
+@label TitleStateKey | State on the title
+@label TaxPercent | Sales tax (%)
+@label FeesAmount | Title, plate and dealer fees
+@label ForPersonID | Who would drive it
 VehicleModelID -> VehicleModels
 MakeModelText TEXT
 ModelYear INTEGER
@@ -5139,6 +6539,17 @@ RuledOutWhy TEXT
 VehicleID -> Vehicles | What it became when you bought it.
 Notes TEXT
 check MyRating IS NULL OR MyRating BETWEEN 1 AND 5
+ForPersonID -> People | e.g. a first car for a teen. Empty = you.
+VehicleRatingID -> VehicleRatings
+VehicleType TEXT! =Car [Car, SUV, Truck, Van, Motorcycle, RV, Boat, Personal watercraft, Trailer, ATV, Golf cart, Bicycle, Electric bike, Scooter, Other]
+FuelType TEXT [Gasoline, Diesel, Hybrid, Plug-in hybrid, Electric, Hydrogen, Other]
+RatedRangeMiles INTEGER | Electric cars. Ask for the battery's health too.
+OwnerCount INTEGER
+AccidentCount INTEGER | From the history report. None reported is not the same as none.
+HasServiceRecords BOOLEAN
+TitleStateKey TEXT | A title that moved states can hide an old flood or salvage mark.
+TaxPercent DECIMAL(5,3) | Where you'll register it, state and local together. Used when there is no full price yet.
+FeesAmount DECIMAL(10,2)
 
 table VehicleStorageSeasons | A season a boat, motorcycle, RV or summer car sleeps: when, where, and the steps.
 @home G06
@@ -5191,10 +6602,10 @@ table CarSeats | A child car seat: limits, and who it's fitted for. The seat its
 @date LastCheckedDate | Happened
 @basic BelongingID SeatType PersonID VehicleID FacingNow SeatPosition
 @list SeatType VehicleID FacingNow LastCheckedDate
-@group Rear-facing limits: RearMaxPounds RearMaxInches
+@group Rear-facing limits: RearMaxPounds RearMaxInches RearMinPounds
 @group Forward-facing limits: ForwardMinPounds ForwardMaxPounds ForwardMaxInches
-@group Booster limits: BoosterMaxPounds BoosterMaxInches
-@group Safe to use: InstalledDate AttachedWith LastCheckedDate CheckedAtEstablishmentID WasInCrash IsHistoryKnown
+@group Booster limits: BoosterMaxPounds BoosterMaxInches BoosterMinPounds BoosterMinInches
+@group Safe to use: InstalledDate AttachedWith LastCheckedDate CheckedAtEstablishmentID WasInCrash IsHistoryKnown LatchMaxPounds HasTopTether IsAirplaneApproved MakerToldDate LocalRuleID IncidentID AfterCrash
 @label BelongingID | The seat
 @label SeatType | Kind
 @label PersonID | Child
@@ -5212,6 +6623,16 @@ table CarSeats | A child car seat: limits, and who it's fitted for. The seat its
 @label CheckedAtEstablishmentID | Checked at
 @label WasInCrash | Was in a crash
 @label IsHistoryKnown | You know its whole history
+@label RearMinPounds | Rear facing from (pounds)
+@label BoosterMinPounds | Booster from (pounds)
+@label BoosterMinInches | Booster from (inches)
+@label LatchMaxPounds | LATCH only up to (pounds)
+@label HasTopTether | Top strap hooked
+@label IsAirplaneApproved | OK on a plane
+@label MakerToldDate | Registered with the maker
+@label LocalRuleID | The law here
+@label IncidentID | The crash
+@label AfterCrash | After the crash
 BelongingID -> Belongings! unique
 PersonID -> People | The child.
 VehicleID -> Vehicles
@@ -5232,6 +6653,16 @@ CheckedAtEstablishmentID -> Establishments
 WasInCrash BOOLEAN! =false | Replace after a moderate or severe crash.
 IsHistoryKnown BOOLEAN! =true | Never use a used seat with an unknown past.
 Notes TEXT
+RearMinPounds DECIMAL(5,1)
+BoosterMinPounds DECIMAL(5,1)
+BoosterMinInches DECIMAL(5,1)
+LatchMaxPounds DECIMAL(5,1) | The child's weight where the metal anchors stop being enough. Then use the seat belt.
+HasTopTether BOOLEAN | Forward facing: the strap from the top of the seat to the anchor behind.
+IsAirplaneApproved BOOLEAN | The label says it is certified for aircraft. Boosters aren't.
+MakerToldDate DATE | So a recall notice reaches you.
+LocalRuleID -> LocalRules | Your state's ages and sizes.
+IncidentID -> Incidents | Which crash. Insurance often pays for a new seat, so keep the link.
+AfterCrash TEXT [Ask the maker, Fine to keep using, Replace it, Replaced] | The seat's manual says which. Many makers say replace it after any crash.
 
 table LearnerDriverPlans | A new driver's road to a license: permit, hours, tests and insurance.
 @home G06
@@ -5249,8 +6680,8 @@ table LearnerDriverPlans | A new driver's road to a license: permit, hours, test
 @basic PersonID StateKey PermitDate PermitExpiresDate TestReadyDate HoursRequired NightHoursRequired Status
 @list Status PermitDate TestReadyDate LicenseDate
 @group Classes and lessons: CourseOrganizationID ClassHoursRequired ClassHoursDone LessonHoursRequired LessonHoursDone CourseFinishedDate
-@group The test: RoadTestEventID RoadTestTries LicenseDate
-@group Rules: RestrictionsText RestrictionsEndDate RuleURL HouseholdAgreementID InsuranceToldDate
+@group The test: RoadTestEventID RoadTestTries LicenseDate WrittenTestDate WrittenTestTries VehicleID
+@group Rules: RestrictionsText RestrictionsEndDate RuleURL HouseholdAgreementID InsuranceToldDate LocalRuleID PersonDocumentID
 @label PersonID | New driver
 @label StateKey | State
 @label PermitDate | Got the permit
@@ -5269,6 +6700,11 @@ table LearnerDriverPlans | A new driver's road to a license: permit, hours, test
 @label RuleURL | State rule page
 @label HouseholdAgreementID | Family driving rules
 @label InsuranceToldDate | Told the insurer
+@label WrittenTestDate | Passed the written test
+@label WrittenTestTries | Written test tries
+@label VehicleID | Car for the road test
+@label LocalRuleID | The state's rule
+@label PersonDocumentID | The permit or license
 PersonID -> People!
 StateKey TEXT | Sets the hours, holding time and limits.
 PermitDate DATE
@@ -5292,6 +6728,11 @@ HouseholdAgreementID -> HouseholdAgreements | The driving rules you both signed.
 RuleURL TEXT
 Status TEXT! =Learning [Not started, Learning, Ready to test, Licensed, Paused]
 Notes TEXT
+LocalRuleID -> LocalRules | Fills in the hours, holding time and limits, with the date it was checked.
+WrittenTestDate DATE
+WrittenTestTries INTEGER
+VehicleID -> Vehicles | It needs current papers, and working lights and horn.
+PersonDocumentID -> PersonDocuments
 table PracticeDrives | One supervised drive. Day and night hours add up for the state form.
 @home G06
 @part LearnerDriverPlans
@@ -5324,6 +6765,11 @@ WorkOnNextText TEXT
 check DayMinutes >= 0 AND NightMinutes >= 0
 
 # ------------------------------------------------------------ papers that belong to a pet
+extend Outings
+@also G06
++VehicleID -> Vehicles | The boat, bike, kayak or off-road vehicle you took. Its miles or hours go on its own page.
+@group What you rode: VehicleID
+@label VehicleID | Boat, bike or vehicle
 extend PersonDocuments
 @also G05
 +PetID -> Pets | For a dog or cat license, a pedigree or a permit for a pet. Then the person stays empty.

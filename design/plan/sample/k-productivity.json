@@ -99,13 +99,13 @@
 {
 "Key": "k-est-post",
 "Name": "Willoughby Post Office",
-"EstablishmentType": "Office",
+"EstablishmentType": "Post office",
 "HoursText": "Mon to Fri 8:30 to 5, Sat 9 to noon"
 },
 {
 "Key": "k-est-piano",
 "Name": "Raigan Piano Studio",
-"EstablishmentType": "Other",
+"EstablishmentType": "Studio or workshop",
 "OrganizationID": "k-org-piano",
 "Phone": "440-555-0121",
 "ParkingNotes": "Two spots behind the building"
@@ -463,7 +463,8 @@
 "FeedURL": "https://gazette.example.com/rss",
 "FoundBy": "Listed on the page",
 "FetchIntervalMinutes": 60,
-"OpenAs": "Full article"
+"OpenAs": "Full article",
+"LanguageCode": "en"
 },
 {
 "Key": "k-feed-gazette-mail",
@@ -483,7 +484,8 @@
 "FeedType": "Podcast",
 "FeedURL": "https://signpost.example.com/feed.xml",
 "FoundBy": "Directory",
-"NotifyMode": "Each new post"
+"NotifyMode": "Each new post",
+"LanguageCode": "en"
 },
 {
 "Key": "k-feed-signpost-extra",
@@ -787,6 +789,21 @@
 "PostType": "Job",
 "MatchCount": 1,
 "SortOrder": 3
+},
+{
+"Key": "k-rule-price",
+"Name": "Anything under $25 at Acme",
+"FeedID": "k-feed-acme",
+"PostType": "Product",
+"MatchCount": 1,
+"LastMatchedAt": "now-3d",
+"SortOrder": 4
+},
+{
+"Key": "k-rule-shorts",
+"Name": "Short videos stay out of the way",
+"PostType": "Short video",
+"SortOrder": 5
 }
 ],
 "FeedRuleConditions": [
@@ -819,6 +836,20 @@
 "MatchType": "Contains",
 "Pattern": "librar",
 "IsWholeWord": false
+},
+{
+"Key": "k-rc-5",
+"FeedRuleID": "k-rule-price",
+"MatchField": "Price",
+"MatchType": "Less than",
+"Pattern": "25"
+},
+{
+"Key": "k-rc-6",
+"FeedRuleID": "k-rule-shorts",
+"MatchField": "Length in minutes",
+"MatchType": "Less than",
+"Pattern": "1"
 }
 ],
 "FeedRuleActions": [
@@ -844,6 +875,22 @@
 "FeedRuleID": "k-rule-jobs",
 "Action": "Send to a module",
 "ModuleCode": "A04"
+},
+{
+"Key": "k-ra-5",
+"FeedRuleID": "k-rule-price",
+"Action": "Tell me"
+},
+{
+"Key": "k-ra-6",
+"FeedRuleID": "k-rule-shorts",
+"Action": "Mark read"
+},
+{
+"Key": "k-ra-7",
+"FeedRuleID": "k-rule-bridge",
+"Action": "Keep offline",
+"SortOrder": 3
 }
 ],
 "Posts": [
@@ -1692,6 +1739,15 @@
 "Phrase": "finale",
 "FeedID": "k-feed-signpost",
 "HowToHide": "Hide"
+},
+{
+"Key": "k-mute-5",
+"MuteType": "Record",
+"EntityType": "Homes",
+"EntityKey": "home-maple",
+"AppliesTo": "Memories",
+"HowToHide": "Hide",
+"UntilDate": "today+20"
 }
 ],
 "Interests": [
@@ -2058,7 +2114,8 @@
 "CalendarKind": "Subscribed",
 "OrganizationID": "org-sunnydale",
 "SourceURL": "https://hillvalley.example.org/calendar.ics",
-"CountsAsBusy": false
+"CountsAsBusy": false,
+"Description": "Days off, early closings and concerts, from the school"
 },
 {
 "Key": "k-cal-agatha",
@@ -2294,6 +2351,7 @@
 "RepeatUntilDate": "today+5m",
 "SeriesKey": "piano",
 "SkipHolidays": "Skip it",
+"DayOffGroup": "Schools",
 "TravelMinutes": 10,
 "TravelMode": "Drive",
 "BringText": "Blue binder",
@@ -2392,7 +2450,8 @@
 "LifeArea": "Health",
 "CancelByAt": "today+4 10:30",
 "CancelFee": 35,
-"EndAt": "today+5 11:15"
+"EndAt": "today+5 11:15",
+"FileVersion": 1
 },
 {
 "Key": "k-ce-furnace2",
@@ -2493,7 +2552,8 @@
 "EventID": "k-ev-hearing",
 "LocationText": "City Hall, council chamber",
 "LifeArea": "Volunteering",
-"EndAt": "today+11 21:00"
+"EndAt": "today+11 21:00",
+"InfoURL": "https://city.example.org/hearings/depot-street"
 },
 {
 "Key": "k-ce-friends",
@@ -2632,6 +2692,14 @@
 "ChangeType": "Went as planned",
 "ActualMinutes": 60,
 "Notes": "Floated on her back without help"
+},
+{
+"Key": "k-chg-7",
+"CalendarEventID": "k-ce-swimclass",
+"OriginalStartAt": "today+5 09:00",
+"ChangeType": "Changed",
+"NewTitle": "Swim class: badge day",
+"Notes": "Families may watch from the deck"
 }
 ],
 "CalendarEventRepeats": [
@@ -3101,6 +3169,18 @@
 "FromDate": "today-50",
 "Status": "None worked",
 "AnswerByDate": "today-40"
+},
+{
+"Key": "k-offer-cabin",
+"Name": "Next cabin weekend",
+"PeopleGroupID": "k-grp-cabin",
+"DurationMinutes": 2880,
+"FromDate": "today+20",
+"UntilDate": "today+60",
+"SlotsText": "First or third weekend next month?",
+"SentAt": "now-1d",
+"AnswerByDate": "today+5",
+"Status": "Sent"
 }
 ],
 "Recipes": [
@@ -3458,7 +3538,8 @@
 "AdultCount": 1,
 "ChildCount": 1,
 "InvitedAt": "now-3d",
-"InvitedBy": "Email"
+"InvitedBy": "Email",
+"Email": "zelda@example.com"
 },
 {
 "Key": "k-gg-5",
@@ -3652,13 +3733,15 @@
 "MeasureType": "Books",
 "TargetValue": 24,
 "CurrentValue": 17,
-"CountTable": "PersonWorks",
+"CountTable": "WorkRuns",
 "CountMethod": "Count",
-"CountFilters": "{\"Status\":\"Completed\"}",
+"CountFilters": "{\"Status\":\"Finished\",\"WorkID.WorkType\":\"Book\"}",
 "Unit": "books",
 "LifeArea": "Learning",
 "CheckInEvery": "Monthly",
-"NextCheckInDate": "today+3"
+"NextCheckInDate": "today+3",
+"CountKindID": "k-ck-books",
+"CountDateField": "FinishedDate"
 },
 {
 "Key": "k-goal-walk",
@@ -3673,7 +3756,8 @@
 "CurrentValue": 2.2,
 "LifeArea": "Health",
 "CheckInEvery": "Weekly",
-"NextCheckInDate": "today-1"
+"NextCheckInDate": "today-1",
+"CountKindID": "k-ck-farthest"
 },
 {
 "Key": "k-goal-paper",
@@ -3695,6 +3779,32 @@
 "Name": "Learn one song on Dad's harmonica",
 "Status": "On hold",
 "LifeArea": "Fun"
+},
+{
+"Key": "k-goal-newtbooks",
+"Name": "Newt reads ten chapter books",
+"PersonID": "p-newt",
+"CountKindID": "k-ck-books",
+"Status": "In progress",
+"StartDate": "today-3m",
+"TargetDate": "today+6m",
+"MeasureType": "Books",
+"TargetValue": 10,
+"CurrentValue": 3,
+"Unit": "books",
+"LifeArea": "Learning"
+},
+{
+"Key": "k-goal-soda",
+"Name": "No more than two sodas a week",
+"TargetMeans": "At most",
+"TargetPer": "Each week",
+"TargetValue": 2,
+"CurrentValue": 1,
+"Unit": "sodas",
+"Status": "In progress",
+"StartDate": "today-11",
+"LifeArea": "Health"
 }
 ],
 "GoalCheckIns": [
@@ -4591,7 +4701,8 @@
 "CountTable": "Workouts",
 "CountFilters": "{\"WorkoutType\":\"Walking\"}",
 "SupportPersonID": "p-morgan",
-"Color": "#15803d"
+"Color": "#15803d",
+"CountKindID": "k-ck-active"
 },
 {
 "Key": "k-hab-read",
@@ -4645,6 +4756,28 @@
 "Unit": "birds",
 "ShowStreak": false,
 "ShowOnHome": false
+},
+{
+"Key": "k-hab-sleep",
+"Name": "Seven hours of sleep",
+"HabitType": "Build",
+"Frequency": "Daily",
+"TargetPerPeriod": 7,
+"Unit": "hours",
+"CountKindID": "k-ck-sleep",
+"LifeArea": "Rest",
+"StartDate": "today-1m"
+},
+{
+"Key": "k-hab-morganwalk",
+"Name": "Walk before dinner",
+"PersonID": "p-morgan",
+"HabitType": "Build",
+"Frequency": "Times a week",
+"TargetPerPeriod": 3,
+"WorkDays": "Days off only",
+"StartDate": "today-1m",
+"LifeArea": "Health"
 }
 ],
 "HabitCheckIns": [
@@ -5556,6 +5689,17 @@
 "ReviewType": "Money: weekly",
 "LoadFeeling": "Light",
 "Decisions": "Cook the freezer before shopping"
+},
+{
+"Key": "k-pr-5",
+"PeriodStartDate": "today-3m",
+"PeriodEndDate": "today-1",
+"ReviewType": "Quarterly",
+"WentWell": "Mom's papers have a home",
+"NextFocusText": "Sleep, the party, the archivist job",
+"LoadFeeling": "About right",
+"FocusGoalID": "k-goal-walk",
+"FinishedAt": "now-1d"
 }
 ],
 "RecordReminders": [
@@ -5784,7 +5928,8 @@
 "SortOrder": 1,
 "FromDate": "1971",
 "UntilDate": "1984",
-"Status": "Writing"
+"Status": "Writing",
+"LifeStage": "Childhood"
 },
 {
 "Key": "k-sc-2",
@@ -5792,7 +5937,8 @@
 "Name": "Meeting William",
 "SortOrder": 2,
 "FromDate": "1970",
-"Status": "Done"
+"Status": "Done",
+"LifeStage": "Love and marriage"
 },
 {
 "Key": "k-sc-3",
@@ -5800,7 +5946,8 @@
 "Name": "Work and children",
 "SortOrder": 3,
 "FromDate": "1984",
-"Status": "Not started"
+"Status": "Not started",
+"LifeStage": "Working life"
 },
 {
 "Key": "k-sc-4",
@@ -5842,7 +5989,8 @@
 "PromptKind": "Interview",
 "ForAge": "Older relatives",
 "StoryChapterID": "k-sc-1",
-"IsBuiltIn": false
+"IsBuiltIn": false,
+"LifeStage": "Childhood"
 },
 {
 "Key": "k-jp-4",
@@ -5851,13 +5999,27 @@
 "ForAge": "Older relatives",
 "StoryChapterID": "k-sc-2",
 "IsBuiltIn": false,
-"TimesUsed": 1
+"TimesUsed": 1,
+"LifeStage": "Love and marriage"
 },
 {
 "Key": "k-jp-5",
 "PromptText": "Name three things that went right.",
 "PromptKind": "Gratitude",
 "IsOn": false
+},
+{
+"Key": "k-jp-6",
+"PromptText": "What was your first paycheck, and what did you buy?",
+"PromptKind": "Interview",
+"ForAge": "Older relatives",
+"LifeStage": "First jobs"
+},
+{
+"Key": "k-jp-7",
+"PromptText": "What did today smell like?",
+"PromptKind": "Reflective",
+"ForJournalType": "Travel"
 }
 ],
 "JournalEntries": [
@@ -6091,7 +6253,9 @@
 "QuestionText": "Is the library still the right job?",
 "AskOnDate": "today",
 "AskedDate": "today-1y",
-"MyGuess": "Yes, but fewer nights"
+"MyGuess": "Yes, but fewer nights",
+"PriorQuestionID": "k-lq-0",
+"AskAgainInMonths": 12
 },
 {
 "Key": "k-lq-3",
@@ -6101,6 +6265,16 @@
 "AnswerText": "Not yet. Next month, they say.",
 "AnsweredAt": "now-20d",
 "JournalEntryID": "k-je-week"
+},
+{
+"Key": "k-lq-0",
+"QuestionText": "Is the library still the right job?",
+"AskedDate": "today-2y",
+"AskOnDate": "today-1y",
+"MyGuess": "Yes",
+"AnswerText": "Yes. I know where every ladder is.",
+"AnsweredAt": "now-365d",
+"AskAgainInMonths": 12
 }
 ],
 "Decisions": [
@@ -6447,6 +6621,15 @@
 "ListType": "Reading list",
 "SavedViewID": "k-sv-short",
 "MaxItems": 10
+},
+{
+"Key": "k-list-newpet",
+"Name": "Before a pet comes home",
+"ListType": "Checklist",
+"IsTemplate": true,
+"LibraryKey": "new-pet",
+"IsBuiltIn": true,
+"Description": "A plain starter list to copy and change"
 }
 ],
 "SavedViews": [
@@ -6729,7 +6912,8 @@
 "Text": "Small refractor",
 "SortOrder": 2,
 "EntityType": "DecisionOptions",
-"EntityKey": "k-do-t2"
+"EntityKey": "k-do-t2",
+"SuggestedByPersonID": "p-sam"
 },
 {
 "Key": "k-li-s3",
@@ -6738,6 +6922,29 @@
 "SortOrder": 3,
 "EntityType": "DecisionOptions",
 "EntityKey": "k-do-t3"
+},
+{
+"Key": "k-li-np-1",
+"ListID": "k-list-newpet",
+"Text": "Pick a vet and book a first visit",
+"SortOrder": 1,
+"Purpose": "Do"
+},
+{
+"Key": "k-li-np-2",
+"ListID": "k-list-newpet",
+"Text": "Move cleaning supplies above a child's reach too",
+"SortOrder": 2,
+"Purpose": "Do",
+"AppliesWhen": "{\"hasChildren\": true}"
+},
+{
+"Key": "k-li-np-3",
+"ListID": "k-list-newpet",
+"Text": "Ask the landlord in writing",
+"SortOrder": 3,
+"Purpose": "Ask",
+"AppliesWhen": "{\"rentsHome\": true}"
 }
 ],
 "ListComparisons": [
@@ -6807,6 +7014,13 @@
 "ColumnType": "Choice",
 "SortOrder": 6,
 "ChoicesText": "Moon and planets\nBirds and stars\nEverything"
+},
+{
+"Key": "k-lcol-photo",
+"ListID": "k-list-scopes",
+"Name": "In the box",
+"ColumnType": "Photo",
+"SortOrder": 9
 }
 ],
 "ListItemValues": [
@@ -6857,6 +7071,12 @@
 "ListItemID": "k-li-s3",
 "ListColumnID": "k-lc-kind",
 "ValueText": "Birds and stars"
+},
+{
+"Key": "k-liv-photo",
+"ListItemID": "k-li-s1",
+"ListColumnID": "k-lcol-photo",
+"AttachmentID": "k-att-snowdoor"
 }
 ],
 "QuickFacts": [
@@ -6881,7 +7101,7 @@
 "IsPinned": true
 },
 {
-"Key": "k-qf-lug",
+"Key": "k-qf-lug", "FactKey": "Lug nut torque",
 "Label": "Lug nuts",
 "FactKind": "Torque",
 "ValueText": "89",
@@ -6984,7 +7204,7 @@
 "CountsFrom": "Tax filing date",
 "PublisherName": "IRS",
 "SourceURL": "https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records",
-"CheckedDate": "today-3m"
+"CheckedDate": "2026-12-24"
 },
 {
 "Key": "k-ret-home",
@@ -6995,7 +7215,7 @@
 "CountsFrom": "When sold or paid off",
 "PublisherName": "IRS",
 "SourceURL": "https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records",
-"CheckedDate": "today-3m"
+"CheckedDate": "2026-12-24"
 },
 {
 "Key": "k-ret-birth",
@@ -7019,6 +7239,62 @@
 "WhyText": "Useless once the thing is gone",
 "DocumentType": "Manual",
 "CountsFrom": "Until replaced"
+},
+{
+"Key": "k-ret-tax6",
+"DocumentKind": "Tax return and proof",
+"OnlyWhenText": "You left out income you should have reported, more than 25% of what the return shows",
+"WhyText": "The IRS has longer to look",
+"KeepYears": 6,
+"CountsFrom": "Tax filing date",
+"PublisherName": "IRS",
+"SourceURL": "https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records",
+"CheckedDate": "2026-12-24",
+"DocumentType": "Tax form"
+},
+{
+"Key": "k-ret-tax7",
+"DocumentKind": "Tax return and proof",
+"OnlyWhenText": "You claimed a loss from worthless stock or a bad debt",
+"WhyText": "You have longer to claim it, so keep the proof longer",
+"KeepYears": 7,
+"CountsFrom": "Tax filing date",
+"PublisherName": "IRS",
+"SourceURL": "https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records",
+"CheckedDate": "2026-12-24",
+"DocumentType": "Tax form"
+},
+{
+"Key": "k-ret-taxnone",
+"DocumentKind": "Tax records for a year with no return",
+"OnlyWhenText": "No return was filed, or a false one was",
+"WhyText": "The IRS clock never starts",
+"CountsFrom": "Keep for good",
+"PublisherName": "IRS",
+"SourceURL": "https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records",
+"CheckedDate": "2026-12-24",
+"DocumentType": "Tax form"
+},
+{
+"Key": "k-ret-hire",
+"DocumentKind": "Tax records for someone you hired",
+"WhyText": "The IRS asks for at least four years after the tax was due or paid, whichever is later",
+"KeepYears": 4,
+"CountsFrom": "Tax filing date",
+"PublisherName": "IRS",
+"SourceURL": "https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records",
+"CheckedDate": "2026-12-24",
+"DocumentType": "Tax form"
+},
+{
+"Key": "k-ret-bill",
+"DocumentKind": "Bills already paid",
+"WhyText": "Our own choice: once the next bill shows it was paid",
+"DocumentType": "Bill",
+"KeepYears": 0,
+"KeepMonths": 2,
+"IsBuiltIn": false,
+"IsYourChange": true
 }
 ],
 "PaperDrawers": [
@@ -7076,7 +7352,9 @@
 "ReceivedBy": "Email",
 "ReceivedDate": "today-11m",
 "ReplacesAttachmentID": "k-att-policyold",
-"VersionNumber": 2
+"VersionNumber": 2,
+"HoldReason": "Open claim",
+"HoldUntilDate": "today+2m"
 },
 {
 "Key": "k-att-birth",
@@ -7192,7 +7470,9 @@
 "PictureText": "A door shape carved in a snowbank, slightly open",
 "HasPhotoLocation": false,
 "EntityType": "JournalEntries",
-"EntityKey": "k-je-snow"
+"EntityKey": "k-je-snow",
+"FileModifiedAt": "now-2d",
+"PlaceKey": "postal:US-44094"
 },
 {
 "Key": "k-att-momvoice",
@@ -7319,7 +7599,8 @@
 "Status": "Sent back to fix",
 "SignedDate": "today-9",
 "SignedByPersonID": "p-morgan",
-"SentBackWhy": "Needs the date of the last tetanus shot"
+"SentBackWhy": "Needs the date of the last tetanus shot",
+"LastTimeFormID": "k-form-camplast"
 },
 {
 "Key": "k-form-gym",
@@ -7331,6 +7612,17 @@
 "Status": "Accepted",
 "SignedDate": "today-31",
 "SignedByPersonID": "p-rowan"
+},
+{
+"Key": "k-form-camplast",
+"Name": "Camp Crystal Pond health form, last summer",
+"PersonID": "p-elliott",
+"OrganizationID": "k-org-camp",
+"Status": "Accepted",
+"SignedDate": "today-10m",
+"SignedByPersonID": "p-morgan",
+"SentDate": "today-10m",
+"SentHow": "Email"
 }
 ],
 "FilledFormFields": [
@@ -7342,7 +7634,8 @@
 "PageNumber": 1,
 "FillsFromTable": "People",
 "FillsFromField": "FirstName",
-"ValueText": "Rebecca Castle"
+"ValueText": "Rebecca Castle",
+"FileFieldName": "child_name"
 },
 {
 "Key": "k-ff-2",
@@ -7360,7 +7653,12 @@
 "FieldLabel": "Parent signature",
 "SortOrder": 3,
 "PageNumber": 1,
-"IsMissing": true
+"IsMissing": true,
+"FieldType": "Signature",
+"LeftPercent": 12.5,
+"TopPercent": 81,
+"WidthPercent": 45,
+"HeightPercent": 5
 },
 {
 "Key": "k-ff-4",
@@ -7376,7 +7674,18 @@
 "FieldLabel": "Last tetanus shot",
 "SortOrder": 2,
 "PageNumber": 1,
-"IsMissing": true
+"IsMissing": true,
+"FieldType": "Date"
+},
+{
+"Key": "k-ff-6",
+"FilledFormID": "k-form-trip",
+"FieldLabel": "Lunch",
+"FieldType": "Pick one",
+"OptionsText": "Bringing one\nBuying one\nNeeds one",
+"ValueText": "Bringing one",
+"SortOrder": 4,
+"PageNumber": 2
 }
 ],
 "Captures": [
@@ -7764,7 +8073,9 @@
 "ReturnAddressID": "addr-maple",
 "MessageText": "Another year in another dimension. Love, the Castles",
 "LabelFormat": "30 per sheet",
-"CopiedFromCardListID": "k-cl-last"
+"CopiedFromCardListID": "k-cl-last",
+"LabelSheetID": "k-ls30",
+"StartAtLabel": 7
 },
 {
 "Key": "k-cl-last",
@@ -7927,6 +8238,731 @@
 "Status": "Promised",
 "DueDate": "today+1",
 "InteractionID": "k-int-ev-2"
+}
+],
+"StarterPacks": [
+{
+"Key": "k-sp-safety",
+"PackKey": "safety",
+"Name": "Recalls and storms",
+"Description": "Unsafe products and Atlantic storms, from the offices that track them",
+"CheckedDate": "2026-12-24",
+"SortOrder": 1
+},
+{
+"Key": "k-sp-cook",
+"PackKey": "cooking",
+"Name": "Weeknight cooking",
+"Description": "Low-cost recipes that work on a tired Tuesday",
+"CheckedDate": "2026-12-24",
+"SortOrder": 2
+},
+{
+"Key": "k-sp-fix",
+"PackKey": "home-repair",
+"Name": "Fixing things in Willoughby",
+"Description": "The stores and people we trust, to share with new neighbors",
+"PlaceKey": "postal:US-44094",
+"IsBuiltIn": false,
+"SortOrder": 3
+}
+],
+"StarterPackSources": [
+{
+"Key": "k-sps-cpsc",
+"StarterPackID": "k-sp-safety",
+"Name": "Consumer Product Safety Commission recalls",
+"SourceKind": "Government office",
+"WebsiteURL": "https://www.cpsc.gov/Recalls",
+"FeedURL": "https://www.cpsc.gov/Newsroom/CPSC-RSS-Feed/Recalls-RSS",
+"FeedType": "Government",
+"LanguageCode": "en",
+"WhyText": "Product recalls, from the office that announces them",
+"CheckedDate": "2026-12-24",
+"SortOrder": 1
+},
+{
+"Key": "k-sps-nhc",
+"StarterPackID": "k-sp-safety",
+"Name": "National Hurricane Center, Atlantic",
+"SourceKind": "Government office",
+"WebsiteURL": "https://www.nhc.noaa.gov",
+"FeedURL": "https://www.nhc.noaa.gov/index-at.xml",
+"FeedType": "Weather",
+"LanguageCode": "en",
+"WhyText": "Atlantic storm advisories; quiet most of the winter",
+"CheckedDate": "2026-12-24",
+"SortOrder": 2
+},
+{
+"Key": "k-sps-budget",
+"StarterPackID": "k-sp-cook",
+"Name": "Budget Bytes",
+"SourceKind": "Site",
+"WebsiteURL": "https://www.budgetbytes.com",
+"FeedURL": "https://www.budgetbytes.com/feed/",
+"FeedType": "Articles",
+"LanguageCode": "en",
+"WhyText": "Recipes with the cost worked out",
+"CheckedDate": "2026-12-24",
+"SortOrder": 1
+},
+{
+"Key": "k-sps-acme",
+"StarterPackID": "k-sp-fix",
+"Name": "Acme Hardware",
+"SourceKind": "Store",
+"WebsiteURL": "https://acme.example.com",
+"FeedURL": "https://acme.example.com/deals.rss",
+"FeedType": "Products",
+"WhyText": "Ask for Hank in plumbing",
+"PostsPerWeek": 3,
+"SortOrder": 1
+},
+{
+"Key": "k-sps-forum",
+"StarterPackID": "k-sp-fix",
+"Name": "Slow Repair Forum",
+"SourceKind": "Community",
+"WebsiteURL": "https://slowrepair.example.org",
+"FeedURL": "https://slowrepair.example.org/c/kitchen.json",
+"FeedType": "Forum",
+"WhyText": "Patient people, good photos",
+"SortOrder": 2
+}
+],
+"EventDefaults": [
+{
+"Key": "k-ed-appt",
+"Name": "Any appointment",
+"EventKind": "Appointment",
+"DurationMinutes": 60,
+"GetReadyMinutes": 10,
+"ArriveEarlyMinutes": 15,
+"RecoverMinutes": 0,
+"ReminderMinutes": 1440,
+"BringText": "Insurance card, list of medicines",
+"QuestionsText": "What should we watch for?\nWhen do we come back?",
+"AfterText": "What was said, and when is the next one?",
+"LifeArea": "Health",
+"IsBuiltIn": true
+},
+{
+"Key": "k-ed-eye",
+"Name": "Eye exams",
+"EventKind": "Appointment",
+"MatchWords": "eye, cataract",
+"DurationMinutes": 75,
+"RecoverMinutes": 120,
+"BringText": "Sunglasses for the ride home, current glasses",
+"AfterText": "New prescription? Save a photo of it."
+},
+{
+"Key": "k-ed-mom",
+"Name": "Mom's appointments",
+"EventKind": "Appointment",
+"ForPersonID": "p-agatha",
+"GetReadyMinutes": 30,
+"ArriveEarlyMinutes": 20,
+"BringText": "Her cane, the pill list, the green folder"
+},
+{
+"Key": "k-ed-counsel",
+"Name": "Counseling",
+"EventKind": "Appointment",
+"MatchWords": "counseling, therapy",
+"DurationMinutes": 50,
+"RecoverMinutes": 30,
+"IsPrivate": true,
+"CoverTitle": "Busy"
+},
+{
+"Key": "k-ed-interview",
+"Name": "Interviews",
+"EventKind": "Interview",
+"DurationMinutes": 45,
+"GetReadyMinutes": 45,
+"ArriveEarlyMinutes": 10,
+"ReminderMinutes": 1440,
+"QuestionsText": "What would the first month look like?",
+"AfterText": "Thank-you note sent?",
+"LifeArea": "Work",
+"IsBuiltIn": true
+},
+{
+"Key": "k-ed-trip",
+"Name": "Leaving on a trip",
+"EventKind": "Travel",
+"GetReadyMinutes": 60,
+"ReminderMinutes": 1440,
+"TaskTemplateID": "k-tt-trip",
+"ShowAs": "Away",
+"LifeArea": "Travel"
+}
+],
+"ImportExtras": [
+{
+"Key": "k-ix-1",
+"EntityType": "People",
+"EntityKey": "p-tina",
+"FormatName": "Contact file",
+"PropertyName": "X-PHONETIC-LAST-NAME",
+"ValueText": "vee-JAY",
+"SortOrder": 1
+},
+{
+"Key": "k-ix-2",
+"EntityType": "CalendarEvents",
+"EntityKey": "k-ce-late",
+"FormatName": "Calendar file",
+"PropertyName": "X-SCHOOL-CODE",
+"ParametersText": "VALUE=TEXT",
+"ValueText": "HVE-DELAY-2",
+"SortOrder": 1
+}
+],
+"ExternalIDs": [
+{
+"Key": "k-xid-1",
+"EntityType": "Tasks",
+"EntityKey": "k-t-receipts",
+"Scheme": "Task app",
+"AppName": "Todoist",
+"Value": "8812004417"
+},
+{
+"Key": "k-xid-2",
+"EntityType": "People",
+"EntityKey": "p-tina",
+"Scheme": "Contact file",
+"Value": "urn:uuid:0f3b2c5e-0000-4000-8000-000000000012"
+}
+],
+"CountKinds": [
+{
+"Key": "k-ck-books",
+"Name": "Books finished",
+"CountTable": "WorkRuns",
+"CountMethod": "Count",
+"CountDateField": "FinishedDate",
+"CountPersonField": "PersonID",
+"CountFilters": "{\"Status\":\"Finished\",\"WorkID.WorkType\":\"Book\"}",
+"Unit": "books",
+"UsedFor": "Goals",
+"ModuleCode": "C03",
+"SuggestedTarget": 12,
+"SortOrder": 1
+},
+{
+"Key": "k-ck-miles",
+"Name": "Miles walked",
+"CountTable": "Workouts",
+"CountMethod": "Sum",
+"CountField": "DistanceMiles",
+"CountDateField": "StartedAt",
+"CountPersonField": "PersonID",
+"CountFilters": "{\"WorkoutType\":\"Walking\"}",
+"Unit": "miles",
+"ModuleCode": "F03",
+"SortOrder": 2
+},
+{
+"Key": "k-ck-farthest",
+"Name": "Miles in the latest walk or run",
+"CountTable": "Workouts",
+"CountMethod": "Latest",
+"CountField": "DistanceMiles",
+"CountDateField": "StartedAt",
+"CountPersonField": "PersonID",
+"Unit": "miles",
+"UsedFor": "Goals",
+"ModuleCode": "F03",
+"SortOrder": 3
+},
+{
+"Key": "k-ck-active",
+"Name": "Active minutes",
+"CountTable": "Workouts",
+"CountMethod": "Sum",
+"CountField": "DurationMinutes",
+"CountDateField": "StartedAt",
+"CountPersonField": "PersonID",
+"Unit": "minutes",
+"ModuleCode": "F03",
+"SortOrder": 4
+},
+{
+"Key": "k-ck-steps",
+"Name": "Steps",
+"CountTable": "DailyActivity",
+"CountMethod": "Sum",
+"CountField": "Steps",
+"CountDateField": "ActivityDate",
+"CountPersonField": "PersonID",
+"Unit": "steps",
+"UsedFor": "Habits",
+"ModuleCode": "F03",
+"SortOrder": 5
+},
+{
+"Key": "k-ck-sleep",
+"Name": "Hours slept",
+"CountTable": "SleepLog",
+"CountMethod": "Sum",
+"CountField": "HoursSlept",
+"CountDateField": "SleepDate",
+"CountPersonField": "PersonID",
+"Unit": "hours",
+"UsedFor": "Habits",
+"ModuleCode": "F04",
+"SortOrder": 6
+},
+{
+"Key": "k-ck-service",
+"Name": "Service hours",
+"CountTable": "VolunteerShifts",
+"CountMethod": "Sum",
+"CountField": "Hours",
+"CountDateField": "ShiftDate",
+"CountPersonField": "PersonID",
+"CountFilters": "{\"Status\":\"Attended\"}",
+"Unit": "hours",
+"UsedFor": "Goals",
+"ModuleCode": "D05",
+"SortOrder": 7
+},
+{
+"Key": "k-ck-applied",
+"Name": "Jobs applied for",
+"CountTable": "JobApplications",
+"CountMethod": "Count",
+"CountDateField": "AppliedDate",
+"CountPersonField": "PersonID",
+"Unit": "applications",
+"ModuleCode": "A04",
+"SortOrder": 8
+},
+{
+"Key": "k-ck-places",
+"Name": "New places visited",
+"CountTable": "Visits",
+"CountMethod": "Count different",
+"CountField": "EstablishmentID",
+"CountDateField": "VisitDate",
+"Unit": "places",
+"UsedFor": "Goals",
+"ModuleCode": "I03",
+"SortOrder": 9
+},
+{
+"Key": "k-ck-study",
+"Name": "Minutes studied",
+"CountTable": "StudySessions",
+"CountMethod": "Sum",
+"CountField": "Minutes",
+"CountDateField": "StartedAt",
+"CountPersonField": "PersonID",
+"Unit": "minutes",
+"ModuleCode": "B02",
+"SortOrder": 10
+},
+{
+"Key": "k-ck-reach",
+"Name": "Friends I reached out to",
+"CountTable": "Interactions",
+"CountMethod": "Count different",
+"CountField": "ContactPersonID",
+"CountDateField": "InteractionDate",
+"CountFilters": "{\"Direction\":\"I reached out\"}",
+"Unit": "people",
+"ModuleCode": "K07",
+"IsBuiltIn": false,
+"SortOrder": 11
+}
+],
+"HabitTargets": [
+{
+"Key": "k-hgt-1",
+"HabitID": "k-hab-walk",
+"FromDate": "today-3m",
+"TargetPerPeriod": 3,
+"Frequency": "Times a week"
+},
+{
+"Key": "k-hgt-2",
+"HabitID": "k-hab-walk",
+"FromDate": "today-1m",
+"TargetPerPeriod": 4,
+"Frequency": "Times a week",
+"WhyText": "Three got easy once the clocks changed"
+},
+{
+"Key": "k-hgt-3",
+"HabitID": "k-hab-water",
+"FromDate": "today-2m",
+"TargetPerPeriod": 8,
+"Frequency": "Daily"
+}
+],
+"ErrandStopItems": [
+{
+"Key": "k-esi-1",
+"ErrandStopID": "k-stop-1",
+"WhatToDo": "Mail",
+"Name": "Certified letter to the insurer",
+"BringText": "The green card",
+"SortOrder": 1
+},
+{
+"Key": "k-esi-2",
+"ErrandStopID": "k-stop-2",
+"WhatToDo": "Buy",
+"Name": "Furnace filter, 16 x 25 x 1",
+"EntityType": "QuickFacts",
+"EntityKey": "k-qf-filter",
+"SortOrder": 1
+},
+{
+"Key": "k-esi-3",
+"ErrandStopID": "k-stop-4",
+"WhatToDo": "Pick up",
+"Name": "Mom's eye drops",
+"ForPersonID": "p-agatha",
+"DoneAt": "now-4d",
+"SortOrder": 1
+}
+],
+"StoryQuestions": [
+{
+"Key": "k-sq-1",
+"LifeStoryID": "k-ls-mom",
+"StoryChapterID": "k-sc-2",
+"JournalPromptID": "k-jp-4",
+"QuestionText": "How did you and Dad meet?",
+"Status": "Answered",
+"AskedDate": "today-40",
+"AskedHow": "In person"
+},
+{
+"Key": "k-sq-2",
+"LifeStoryID": "k-ls-mom",
+"StoryChapterID": "k-sc-1",
+"JournalPromptID": "k-jp-3",
+"QuestionText": "What was in your kitchen when you were ten?",
+"Status": "Asked",
+"AskedDate": "today-5",
+"AskedHow": "Call"
+},
+{
+"Key": "k-sq-3",
+"LifeStoryID": "k-ls-mom",
+"StoryChapterID": "k-sc-3",
+"JournalPromptID": "k-jp-6",
+"QuestionText": "What was your first paycheck, and what did you buy?"
+}
+],
+"AttachmentPages": [
+{
+"Key": "k-pg-1",
+"AttachmentID": "k-att-insurance",
+"PageNumber": 1,
+"FullText": "Homeowners policy declarations. Dwelling, other structures, personal property.",
+"ReadQuality": "Clear",
+"ReadBy": "Came with the file"
+},
+{
+"Key": "k-pg-2",
+"AttachmentID": "k-att-insurance",
+"PageNumber": 2,
+"ReadQuality": "No words",
+"IsBlank": true
+},
+{
+"Key": "k-pg-3",
+"AttachmentID": "k-att-blankform",
+"PageNumber": 1,
+"FullText": "Permission to attend: science center. Child's name. Emergency phone.",
+"ReadQuality": "Some words unsure",
+"ReadBy": "This device",
+"CorrectedAt": "now-1d",
+"SheetNumberText": "1 of 2"
+},
+{
+"Key": "k-pg-4",
+"AttachmentID": "k-att-birth",
+"PageNumber": 1,
+"ReadQuality": "Hard to read",
+"ReadBy": "This device"
+}
+],
+"FilingHints": [
+{
+"Key": "k-fh-1",
+"Words": "amount due\nplease pay by\nautopay",
+"DocumentType": "Bill",
+"ModuleCode": "D02",
+"LearnedFrom": "Built in",
+"TimesUsed": 14
+},
+{
+"Key": "k-fh-2",
+"Words": "expires\nvalid through\ngood until",
+"DateMeans": "Expires",
+"LearnedFrom": "Built in",
+"TimesUsed": 9
+},
+{
+"Key": "k-fh-3",
+"Words": "permission slip\nfield trip",
+"DocumentType": "School",
+"PersonID": "p-newt",
+"OrganizationID": "org-sunnydale",
+"FolderID": "k-fold-school",
+"LearnedFrom": "Your corrections",
+"TimesUsed": 3,
+"TimesCorrected": 1,
+"LastUsedAt": "now-3d"
+},
+{
+"Key": "k-fh-4",
+"Words": "statement-",
+"LookIn": "File name",
+"DocumentType": "Statement",
+"RetentionRuleID": "k-ret-bank"
+}
+],
+"KindSteps": [
+{
+"Key": "k-ks-1",
+"UpdateType": "Loss",
+"StepText": "Call, and mostly listen",
+"HowToReach": "Call",
+"DaysAfter": 0,
+"SampleWords": "I'm so sorry about your dad. I don't need anything. I just wanted to hear your voice.",
+"AvoidText": "At least...",
+"SortOrder": 1
+},
+{
+"Key": "k-ks-2",
+"UpdateType": "Loss",
+"StepText": "Bring one meal, in a dish you don't need back",
+"HowToReach": "Meal",
+"DaysAfter": 4,
+"OnlyForText": "People who live nearby",
+"SortOrder": 2
+},
+{
+"Key": "k-ks-3",
+"UpdateType": "Loss",
+"StepText": "Check in again, and say their name",
+"HowToReach": "Text",
+"DaysAfter": 30,
+"SampleWords": "Thinking about William today. How are you doing this week?",
+"SortOrder": 3
+},
+{
+"Key": "k-ks-4",
+"UpdateType": "Baby",
+"StepText": "Offer one exact chore, not \"anything\"",
+"HowToReach": "Help with a chore",
+"DaysAfter": 7,
+"SampleWords": "I'm at the store Saturday. Send me five things.",
+"SortOrder": 1
+},
+{
+"Key": "k-ks-5",
+"UpdateType": "Lost a job",
+"StepText": "Ask before giving advice",
+"HowToReach": "Call",
+"DaysAfter": 1,
+"SampleWords": "Do you want ideas, or do you want tacos?",
+"IsBuiltIn": false,
+"SortOrder": 1
+},
+{
+"Key": "k-ks-6",
+"UpdateType": "Moved",
+"StepText": "Send a card to the new address, which also tests it",
+"HowToReach": "Card",
+"DaysAfter": 14,
+"SortOrder": 1
+}
+],
+"LabelSheets": [
+{
+"Key": "k-ls30",
+"Name": "Address labels, 30 to a sheet",
+"ProductNumbers": "5160",
+"LabelsAcross": 3,
+"LabelsDown": 10,
+"LabelWidthInches": 2.625,
+"LabelHeightInches": 1,
+"NudgeDownInches": 0.03,
+"SourceName": "Microsoft, Avery label list",
+"SourceURL": "https://techshelps.github.io/MSDN/KB/Source/word/q81937.htm",
+"CheckedDate": "2026-12-24"
+},
+{
+"Key": "k-ls20",
+"Name": "Address labels, 20 to a sheet",
+"ProductNumbers": "5161",
+"LabelsAcross": 2,
+"LabelsDown": 10,
+"LabelWidthInches": 4,
+"LabelHeightInches": 1,
+"SourceName": "Microsoft, Avery label list",
+"SourceURL": "https://techshelps.github.io/MSDN/KB/Source/word/q81937.htm",
+"CheckedDate": "2026-12-24"
+},
+{
+"Key": "k-ls14",
+"Name": "Address labels, 14 to a sheet",
+"ProductNumbers": "5162",
+"LabelsAcross": 2,
+"LabelsDown": 7,
+"LabelWidthInches": 4,
+"LabelHeightInches": 1.3333,
+"SourceName": "Microsoft, Avery label list",
+"SourceURL": "https://techshelps.github.io/MSDN/KB/Source/word/q81937.htm",
+"CheckedDate": "2026-12-24"
+},
+{
+"Key": "k-ls10",
+"Name": "Shipping labels, 10 to a sheet",
+"ProductNumbers": "5163",
+"LabelsAcross": 2,
+"LabelsDown": 5,
+"LabelWidthInches": 4,
+"LabelHeightInches": 2,
+"SourceName": "Microsoft, Avery label list",
+"SourceURL": "https://techshelps.github.io/MSDN/KB/Source/word/q81937.htm",
+"CheckedDate": "2026-12-24"
+}
+],
+"FeedPatterns": [
+{
+"Key": "k-fp-wp",
+"Name": "Any site made with WordPress",
+"MatchText": "*",
+"FeedPattern": "{site}/feed/",
+"NoteText": "Tried when the page lists no feed of its own",
+"CheckedDate": "2026-12-24",
+"SortOrder": 50
+},
+{
+"Key": "k-fp-gh",
+"Name": "A project on GitHub",
+"MatchText": "github.com/*/*",
+"FeedPattern": "{page}/releases.atom",
+"FeedType": "Releases",
+"Platform": "GitHub",
+"SortOrder": 1
+},
+{
+"Key": "k-fp-yt",
+"Name": "A YouTube channel",
+"MatchText": "youtube.com/*",
+"FeedPattern": "https://www.youtube.com/feeds/videos.xml?channel_id={id}",
+"FeedType": "Videos",
+"Platform": "YouTube",
+"SortOrder": 2
+},
+{
+"Key": "k-fp-mast",
+"Name": "A Mastodon account",
+"MatchText": "*/@*",
+"FeedPattern": "{page}.rss",
+"FeedType": "Social",
+"Platform": "Mastodon",
+"SortOrder": 3
+},
+{
+"Key": "k-fp-ig",
+"Name": "Instagram",
+"MatchText": "instagram.com/*",
+"FeedType": "Social",
+"Platform": "Instagram",
+"HasPublicFeed": false,
+"NoteText": "No public feed. Keep a link, or save single posts by hand.",
+"SortOrder": 4
+}
+],
+"PaperNeeds": [
+{
+"Key": "k-pn-birth",
+"Name": "Certified birth certificate",
+"DocumentTypes": "Birth certificate",
+"WhyText": "Many offices ask for it before they replace any other ID",
+"OfficeText": "Vital records office of the state or territory of birth",
+"GetURL": "https://www.usa.gov/birth-certificate",
+"NeedToBringText": "The city and county of birth",
+"SortOrder": 1,
+"SourceName": "USA.gov",
+"CheckedDate": "2026-12-24"
+},
+{
+"Key": "k-pn-ssn",
+"Name": "Social Security card",
+"DocumentTypes": "Social Security card",
+"WhyText": "Used to get a job or collect benefits. Keep it at home, not in a wallet",
+"OfficeText": "Social Security Administration",
+"GetURL": "https://www.usa.gov/social-security-card",
+"FeeText": "Free to replace",
+"SortOrder": 2,
+"SourceName": "USA.gov",
+"CheckedDate": "2026-12-24"
+},
+{
+"Key": "k-pn-id",
+"Name": "Driver's license or state ID",
+"DocumentTypes": "Driver's license\nState ID\nREAL ID",
+"FromAge": 18,
+"WhyText": "The one you are asked for most",
+"OfficeText": "State motor vehicle agency",
+"GetURL": "https://www.usa.gov/replace-vital-documents",
+"SortOrder": 3,
+"SourceName": "USA.gov",
+"CheckedDate": "2026-12-24"
+},
+{
+"Key": "k-pn-marriage",
+"Name": "Certified marriage certificate",
+"DocumentTypes": "Marriage certificate",
+"AppliesWhen": "{\"maritalStatus\": \"Married\"}",
+"WhyText": "Proves you are married; a license only lets you marry",
+"OfficeText": "Vital records office of the state where you married",
+"GetURL": "https://www.usa.gov/marriage-certificate",
+"SortOrder": 4,
+"SourceName": "USA.gov",
+"CheckedDate": "2026-12-24"
+},
+{
+"Key": "k-pn-hcpoa",
+"Name": "Health care power of attorney",
+"DocumentTypes": "Health care power of attorney",
+"LooksIn": "EstateDocuments",
+"FromAge": 18,
+"WhyText": "Names who speaks for you when you can't. Parents can't sign for a grown child without it",
+"SortOrder": 5
+}
+],
+"FitQuestions": [
+{
+"Key": "k-fq-going",
+"FitKey": "howGoing",
+"QuestionText": "How are you getting there?",
+"AnswerKind": "One choice",
+"ChoicesText": "Drive\nFly\nTrain or bus",
+"WhyText": "Airport steps, or a tire check",
+"SortOrder": 40
+},
+{
+"Key": "k-fq-abroad",
+"FitKey": "leavesCountry",
+"QuestionText": "Are you leaving the country?",
+"WhyText": "Passports take weeks, not days",
+"AskWhen": "{\"howGoing\":\"Fly\"}",
+"SortOrder": 41
 }
 ]
 }

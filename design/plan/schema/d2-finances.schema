@@ -1387,7 +1387,7 @@ table PurchaseProblems | A purchase that went wrong and your steps with the sell
 @label TransactionItemID | Which item
 @label TransactionID | Charge
 @label MoneyDisputeID | Card dispute
-ProblemType TEXT! [Never came, Arrived damaged, Defective, Wrong item, Not as described, Refund refused, Charged twice, Wrong amount, Charged after canceling, Warranty refused, Bad service, Fake store, Other]
+ProblemType TEXT! [Never came, Arrived damaged, Defective, Wrong item, Not as described, Refund refused, Charged twice, Wrong amount, Charged after canceling, Warranty refused, Bad service, Fake store, A child bought it, Other]
 OrderID -> Orders
 TransactionItemID -> TransactionItems
 TransactionID -> Transactions | The charge in question.

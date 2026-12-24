@@ -66,7 +66,7 @@
     {"Key": "c2-e-funny", "Name": "The Punchline Morgue", "EstablishmentType": "Comedy club", "AddressText": "40 Gallows Lane, Columbus, OH", "Latitude": 39.961, "Longitude": -82.999, "Phone": "614-555-0152"},
     {"Key": "c2-e-blackbox", "Name": "Miskatonic Black Box", "EstablishmentType": "Theater", "OrganizationID": "org-miskatonic", "AddressText": "3 Armitage Hall, Painesville, OH", "Phone": "440-555-0161", "Latitude": 41.72, "Longitude": -81.24, "ParkingNotes": "Lot C is free after 6."},
     {"Key": "c2-e-youth", "Name": "Carousel Youth Stage", "EstablishmentType": "Theater", "AddressText": "88 Calliope Street, Mentor, OH", "Phone": "440-555-0177", "Latitude": 41.67, "Longitude": -81.34},
-    {"Key": "c2-e-bushwood", "Name": "Bushwood Municipal Golf Course", "EstablishmentType": "Sports field", "OrganizationID": "org-city", "AddressText": "1 Gopher Hole Rd, Willoughby, OH", "Phone": "440-555-0172"}
+    {"Key": "c2-e-bushwood", "Name": "Bushwood Municipal Golf Course", "EstablishmentType": "Golf course", "OrganizationID": "org-city", "AddressText": "1 Gopher Hole Rd, Willoughby, OH", "Phone": "440-555-0172"}
   ],
   "Works": [
     {"Key": "c2-w-tz-walking", "WorkType": "TV Episode", "Name": "Walking Distance", "ReleaseDate": "1959-10-30", "Description": "A tired ad man walks back into the town, and the summer, where he was a boy.", "LanguageCode": "en", "CountryKey": "country:US", "WikipediaSlug": "Walking_Distance"},
@@ -1622,10 +1622,10 @@
     {"Key": "c2-rl-stacks-night", "FromEntityType": "Works", "FromEntityKey": "c2-w-stacks", "ToEntityType": "Works", "ToEntityKey": "c2-w-night", "RelationType": "Mentions", "Note": "On the hosts' own list of shows for a long night at the desk."}
   ],
   "Settings": [
-    {"Key": "c2-set-podcast-speed", "SettingKey": "podcast-speed", "SettingLabel": "Podcast speed", "SettingValue": "1.1", "DataType": "Number", "Description": "Your usual speed. A show can have its own."},
-    {"Key": "c2-set-podcast-skip-back", "SettingKey": "podcast-skip-back", "SettingLabel": "Skip back, seconds", "SettingValue": "15", "DataType": "Number", "Description": "The back button in the player."},
-    {"Key": "c2-set-podcast-skip-ahead", "SettingKey": "podcast-skip-ahead", "SettingLabel": "Skip ahead, seconds", "SettingValue": "30", "DataType": "Number", "Description": "The ahead button in the player."},
-    {"Key": "c2-set-podcast-storage-gb", "SettingKey": "podcast-storage-gb", "SettingLabel": "Room for downloads, GB", "SettingValue": "2", "DataType": "Number", "Description": "Finished downloads are removed first when this runs out."},
+    {"Key": "c2-set-podcast-speed", "SettingKey": "podcast-speed", "ModuleCode": "C06", "SettingLabel": "Podcast speed", "SettingValue": "1.1", "DataType": "Number", "Description": "Your usual speed. A show can have its own."},
+    {"Key": "c2-set-podcast-skip-back", "SettingKey": "podcast-skip-back", "ModuleCode": "C06", "SettingLabel": "Skip back, seconds", "SettingValue": "15", "DataType": "Number", "Description": "The back button in the player."},
+    {"Key": "c2-set-podcast-skip-ahead", "SettingKey": "podcast-skip-ahead", "ModuleCode": "C06", "SettingLabel": "Skip ahead, seconds", "SettingValue": "30", "DataType": "Number", "Description": "The ahead button in the player."},
+    {"Key": "c2-set-podcast-storage-gb", "SettingKey": "podcast-storage-gb", "ModuleCode": "C06", "SettingLabel": "Room for downloads, GB", "SettingValue": "2", "DataType": "Number", "Description": "Finished downloads are removed first when this runs out."},
     {"Key": "c2-set-tv-minutes", "SettingKey": "tv-minutes-a-night", "SettingLabel": "TV time on a usual night, minutes", "SettingValue": "90", "DataType": "Number", "Description": "Used to work out how long a show will take you, and what you can finish before it leaves."},
     {"Key": "c2-set-words", "SettingKey": "speaking-words-per-minute", "SettingLabel": "Words you say in a minute", "SettingValue": "130", "DataType": "Number", "Description": "Used to time jokes, monologues and speeches you have not timed yet."}
   ],

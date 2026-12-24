@@ -1,0 +1,4075 @@
+{
+ "_about": "Outside facts and ready-made lists that come with Residence, Family and Belongings. Rows with no CheckedDate have not been compared with their source yet: this list was typed in app/modules (house.js, moving.js, kin.js, things-do.js) until December 24, 2026.",
+ "UpkeepIdeas": [
+  {
+   "Key": "g1-ui-test-alarms",
+   "IdeaKey": "test-alarms",
+   "Name": "Test smoke and carbon monoxide alarms",
+   "Category": "Safety",
+   "DueMonth": 1,
+   "IntervalDays": 30,
+   "EstimateMinutes": 10,
+   "WhyText": "Press the button on each one. An alarm older than 10 years needs replacing.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "SourceName": "U.S. Fire Administration",
+   "SourceURL": "https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/",
+   "SortOrder": 1
+  },
+  {
+   "Key": "g1-ui-alarm-dates",
+   "IdeaKey": "alarm-dates",
+   "Name": "Read the made date on every alarm",
+   "Category": "Safety",
+   "DueMonth": 1,
+   "IntervalDays": 365,
+   "EstimateMinutes": 15,
+   "WhyText": "Smoke alarms wear out at 10 years. Many CO alarms last 5 to 10. The date is on the back.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "SourceName": "U.S. Fire Administration",
+   "SourceURL": "https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/",
+   "SortOrder": 2
+  },
+  {
+   "Key": "g1-ui-extinguisher",
+   "IdeaKey": "extinguisher",
+   "Name": "Check the fire extinguisher needle",
+   "Category": "Safety",
+   "DueMonth": 1,
+   "IntervalDays": 180,
+   "EstimateMinutes": 5,
+   "WhyText": "The needle belongs in the green.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 3
+  },
+  {
+   "Key": "g1-ui-radon",
+   "IdeaKey": "radon",
+   "Name": "Test for radon",
+   "Category": "Safety",
+   "DueMonth": 1,
+   "IntervalDays": 730,
+   "EstimateMinutes": 15,
+   "WhyText": "You cannot smell it, and it is worst in closed-up winter houses. EPA says fix at 4.0 pCi/L.",
+   "WhoDoesIt": "Owner",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 4
+  },
+  {
+   "Key": "g1-ui-gfci",
+   "IdeaKey": "gfci",
+   "Name": "Press test on outlets near water",
+   "Category": "Electrical",
+   "DueMonth": 2,
+   "IntervalDays": 90,
+   "EstimateMinutes": 10,
+   "WhyText": "Bathroom, kitchen, garage and outside. They should click off, then reset.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 5
+  },
+  {
+   "Key": "g1-ui-washer-hoses",
+   "IdeaKey": "washer-hoses",
+   "Name": "Look at the washer hoses",
+   "Category": "Plumbing",
+   "DueMonth": 2,
+   "IntervalDays": 365,
+   "EstimateMinutes": 10,
+   "WhyText": "A burst hose is one of the most common floods at home. Replace any that bulge or crack.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 6,
+   "ApplianceType": "Washer"
+  },
+  {
+   "Key": "g1-ui-dryer-vent",
+   "IdeaKey": "dryer-vent",
+   "Name": "Clean the whole dryer vent",
+   "Category": "Safety",
+   "DueMonth": 3,
+   "IntervalDays": 365,
+   "EstimateMinutes": 45,
+   "WhyText": "Lint in the pipe is a fire risk, not only the lint in the screen.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 7,
+   "ApplianceType": "Dryer"
+  },
+  {
+   "Key": "g1-ui-roof-look",
+   "IdeaKey": "roof-look",
+   "Name": "Look at the roof from the ground",
+   "Category": "Exterior",
+   "DueMonth": 4,
+   "IntervalDays": 365,
+   "EstimateMinutes": 15,
+   "WhyText": "Use binoculars. Look for missing or curled shingles after winter.",
+   "WhoDoesIt": "Owner",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 8
+  },
+  {
+   "Key": "g1-ui-ac-coil",
+   "IdeaKey": "ac-coil",
+   "Name": "Rinse the outside air conditioner",
+   "Category": "Heating and cooling",
+   "DueMonth": 4,
+   "IntervalDays": 365,
+   "EstimateMinutes": 30,
+   "WhyText": "Power off first. Clear leaves two feet around it.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "HomeHas": "Central cooling",
+   "SourceName": "ENERGY STAR maintenance checklist",
+   "SourceURL": "https://www.energystar.gov/saveathome/heating-cooling/maintenance-checklist",
+   "SortOrder": 9
+  },
+  {
+   "Key": "g1-ui-ac-check",
+   "IdeaKey": "ac-check",
+   "Name": "Air conditioner checkup",
+   "Category": "Heating and cooling",
+   "DueMonth": 4,
+   "IntervalDays": 365,
+   "WhyText": "Book before the first hot week, when everyone calls.",
+   "WhoDoesIt": "Owner",
+   "DoneBy": "A pro",
+   "HomeHas": "Central cooling",
+   "SourceName": "ENERGY STAR maintenance checklist",
+   "SourceURL": "https://www.energystar.gov/saveathome/heating-cooling/maintenance-checklist",
+   "SortOrder": 10
+  },
+  {
+   "Key": "g1-ui-gutter-spring",
+   "IdeaKey": "gutter-spring",
+   "Name": "Clear gutters and check downspouts",
+   "Category": "Exterior",
+   "DueMonth": 5,
+   "IntervalDays": 365,
+   "EstimateMinutes": 90,
+   "WhyText": "Water should land at least four feet from the wall. This keeps basements dry.",
+   "WhoDoesIt": "Owner",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 11
+  },
+  {
+   "Key": "g1-ui-deck",
+   "IdeaKey": "deck",
+   "Name": "Check the deck rail and stairs",
+   "Category": "Exterior",
+   "DueMonth": 5,
+   "IntervalDays": 365,
+   "EstimateMinutes": 20,
+   "WhyText": "Push hard on the rail. Look for soft wood where the deck meets the house.",
+   "WhoDoesIt": "Owner",
+   "DoneBy": "Me",
+   "HomeHas": "Yard",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 12
+  },
+  {
+   "Key": "g1-ui-caulk",
+   "IdeaKey": "caulk",
+   "Name": "Fix gaps in tub and window caulk",
+   "Category": "Plumbing",
+   "DueMonth": 6,
+   "IntervalDays": 365,
+   "EstimateMinutes": 60,
+   "WhyText": "Water behind tile does its damage quietly.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 13
+  },
+  {
+   "Key": "g1-ui-septic",
+   "IdeaKey": "septic",
+   "Name": "Have the septic tank checked",
+   "Category": "Plumbing",
+   "DueMonth": 6,
+   "IntervalDays": 365,
+   "WhyText": "EPA suggests a look every 1 to 3 years and pumping about every 3 to 5.",
+   "WhoDoesIt": "Owner",
+   "DoneBy": "A pro",
+   "HomeHas": "Septic tank",
+   "SourceName": "EPA: How to care for your septic system",
+   "SourceURL": "https://www.epa.gov/septic/how-care-your-septic-system",
+   "SortOrder": 14
+  },
+  {
+   "Key": "g1-ui-well",
+   "IdeaKey": "well",
+   "Name": "Test the well water",
+   "Category": "Plumbing",
+   "DueMonth": 6,
+   "IntervalDays": 365,
+   "EstimateMinutes": 20,
+   "WhyText": "CDC suggests a yearly test for bacteria and nitrate.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "HomeHas": "Private well",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 15
+  },
+  {
+   "Key": "g1-ui-pool-close",
+   "IdeaKey": "pool-close",
+   "Name": "Close the pool",
+   "Category": "Season prep",
+   "DueMonth": 9,
+   "IntervalDays": 365,
+   "EstimateMinutes": 180,
+   "WhyText": "Before the leaves and the first freeze.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "HomeHas": "Pool",
+   "IsFreezingWintersOnly": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 16
+  },
+  {
+   "Key": "g1-ui-flush-heater",
+   "IdeaKey": "flush-heater",
+   "Name": "Flush the water heater",
+   "Category": "Appliances",
+   "DueMonth": 9,
+   "IntervalDays": 365,
+   "EstimateMinutes": 45,
+   "WhyText": "Sediment makes it rumble and wear out. Turn off its gas or power first.",
+   "WhoDoesIt": "Owner",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 17,
+   "ApplianceType": "Water heater"
+  },
+  {
+   "Key": "g1-ui-furnace-check",
+   "IdeaKey": "furnace-check",
+   "Name": "Furnace or boiler checkup",
+   "Category": "Heating and cooling",
+   "DueMonth": 10,
+   "IntervalDays": 365,
+   "WhyText": "Fall is easier to book than the first cold night. Ask them to check for carbon monoxide.",
+   "WhoDoesIt": "Owner",
+   "DoneBy": "A pro",
+   "HomeHas": "Central heat",
+   "SourceName": "ENERGY STAR maintenance checklist",
+   "SourceURL": "https://www.energystar.gov/saveathome/heating-cooling/maintenance-checklist",
+   "SortOrder": 18,
+   "ArticleID": "g1-art-fix-furnace-will-not-start"
+  },
+  {
+   "Key": "g1-ui-chimney",
+   "IdeaKey": "chimney",
+   "Name": "Chimney looked at and swept",
+   "Category": "Safety",
+   "DueMonth": 9,
+   "IntervalDays": 365,
+   "WhyText": "Once a year if you burn wood.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "A pro",
+   "HomeHas": "Wood heat",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 19
+  },
+  {
+   "Key": "g1-ui-drafts",
+   "IdeaKey": "drafts",
+   "Name": "Find and seal drafts",
+   "Category": "Heating and cooling",
+   "DueMonth": 10,
+   "IntervalDays": 365,
+   "EstimateMinutes": 60,
+   "WhyText": "Hold a strip of tissue by doors and windows on a windy day.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "IsFreezingWintersOnly": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 20
+  },
+  {
+   "Key": "g1-ui-hose-off",
+   "IdeaKey": "hose-off",
+   "Name": "Hoses off, outside tap drained",
+   "Category": "Plumbing",
+   "DueMonth": 10,
+   "IntervalDays": 365,
+   "EstimateMinutes": 15,
+   "WhyText": "A hose left on can split the pipe inside your wall.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "IsFreezingWintersOnly": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 21
+  },
+  {
+   "Key": "g1-ui-pipes",
+   "IdeaKey": "pipes",
+   "Name": "Wrap pipes on outside walls",
+   "Category": "Plumbing",
+   "DueMonth": 11,
+   "IntervalDays": 365,
+   "EstimateMinutes": 60,
+   "WhyText": "Garages and crawl spaces freeze first.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "IsFreezingWintersOnly": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 22,
+   "ArticleID": "g1-art-fix-frozen-pipe"
+  },
+  {
+   "Key": "g1-ui-gutter-fall",
+   "IdeaKey": "gutter-fall",
+   "Name": "Clean the gutters after the leaves",
+   "Category": "Exterior",
+   "DueMonth": 11,
+   "IntervalDays": 365,
+   "EstimateMinutes": 90,
+   "WhyText": "Full gutters freeze and push water under the shingles.",
+   "WhoDoesIt": "Owner",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 23
+  },
+  {
+   "Key": "g1-ui-snow",
+   "IdeaKey": "snow",
+   "Name": "Snow blower, shovels and ice melt ready",
+   "Category": "Season prep",
+   "DueMonth": 11,
+   "IntervalDays": 365,
+   "EstimateMinutes": 30,
+   "WhyText": "Start it before the first storm. Fresh gas.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "IsFreezingWintersOnly": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 24
+  },
+  {
+   "Key": "g1-ui-sump",
+   "IdeaKey": "sump",
+   "Name": "Pour a bucket in the sump pump",
+   "Category": "Plumbing",
+   "DueMonth": 3,
+   "IntervalDays": 90,
+   "EstimateMinutes": 10,
+   "WhyText": "It only fails when the basement is already wet.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "HomeHas": "Basement",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 25
+  },
+  {
+   "Key": "g1-ui-fridge-coil",
+   "IdeaKey": "fridge-coil",
+   "Name": "Vacuum behind the refrigerator",
+   "Category": "Appliances",
+   "DueMonth": 7,
+   "IntervalDays": 365,
+   "EstimateMinutes": 20,
+   "WhyText": "Dusty coils make it work harder.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 26
+  },
+  {
+   "Key": "g1-ui-ac-filter",
+   "IdeaKey": "ac-filter",
+   "Name": "Change the furnace and air filter",
+   "Category": "Heating and cooling",
+   "DueMonth": 1,
+   "IntervalDays": 90,
+   "EstimateMinutes": 5,
+   "WhyText": "Every 1 to 3 months for a thin filter. Sooner with pets.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "HomeHas": "Air ducts",
+   "SourceName": "ENERGY STAR maintenance checklist",
+   "SourceURL": "https://www.energystar.gov/saveathome/heating-cooling/maintenance-checklist",
+   "SortOrder": 27
+  },
+  {
+   "Key": "g1-ui-termites",
+   "IdeaKey": "termites",
+   "Name": "Look for termite tubes",
+   "Category": "Pests",
+   "DueMonth": 5,
+   "IntervalDays": 365,
+   "EstimateMinutes": 20,
+   "WhyText": "Pencil-wide mud lines on the foundation.",
+   "WhoDoesIt": "Owner",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 28
+  },
+  {
+   "Key": "g1-ui-photos",
+   "IdeaKey": "photos",
+   "Name": "Walk the house with a camera",
+   "Category": "Safety",
+   "DueMonth": 1,
+   "IntervalDays": 365,
+   "EstimateMinutes": 30,
+   "WhyText": "Open drawers and closets. It is your proof if you ever file a claim.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 29
+  },
+  {
+   "Key": "g3-ui-cast-iron",
+   "IdeaKey": "care-cast-iron",
+   "Name": "Season the cast iron",
+   "Category": "Care",
+   "IntervalDays": 90,
+   "Instructions": "Wash with hot water and a brush. A little dish soap is fine.\nDry it on a warm burner until no water is left.\nRub in a drop of oil, then wipe it off as if it were a mistake.\nTo season: rub on a very thin coat of oil, bake upside down at 450 °F for an hour, let it cool in the oven.\nRust? Scrub it with steel wool, wash, dry, then season.",
+   "NeverText": "No dishwasher, no soaking, and no long tomato sauces until it is well seasoned.",
+   "Material": "Cast iron",
+   "MaterialText": "Cast iron",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 30
+  },
+  {
+   "Key": "g3-ui-cutting-boards-and-wooden-spoons",
+   "IdeaKey": "care-cutting-boards-and-wooden-spoons",
+   "Name": "Oil the cutting boards and wooden spoons",
+   "Category": "Care",
+   "IntervalDays": 30,
+   "Instructions": "Wash by hand and dry standing up, so both sides get air.\nRub in food-grade mineral oil. Wait a few hours, wipe off the rest.\nRub coarse salt and half a lemon on stains and smells.\nReplace a board with deep cuts you cannot clean.",
+   "NeverText": "No dishwasher. No olive or vegetable oil, which turns sour.",
+   "MaterialText": "Cutting boards and wooden spoons",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 31
+  },
+  {
+   "Key": "g3-ui-wood-furniture",
+   "IdeaKey": "care-wood-furniture",
+   "Name": "Wax the wood furniture",
+   "Category": "Care",
+   "IntervalDays": 365,
+   "Instructions": "Dust with a soft, slightly damp cloth, then a dry one.\nOnce a year, rub on paste wax, wait, and buff.\nWhite water ring? Try a cool, dry iron over a towel for a few seconds at a time.\nKeep it out of strong sun and away from heat vents.",
+   "NeverText": "Rags wet with linseed, tung or Danish oil can catch fire on their own. Dry them flat outside, one layer thick, before you throw them out.",
+   "Material": "Wood",
+   "MaterialText": "Wood furniture",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 32
+  },
+  {
+   "Key": "g3-ui-leather",
+   "IdeaKey": "care-leather",
+   "Name": "Condition the leather",
+   "Category": "Care",
+   "IntervalDays": 180,
+   "Instructions": "Wipe off dust and salt with a damp cloth. Let it dry away from heat.\nTest leather conditioner on a hidden spot.\nRub in a small amount, wait an hour, and buff.\nStuff boots with paper so they dry in shape.",
+   "NeverText": "No hair dryer, no radiator, no soaking. Suede needs a brush, not cream.",
+   "Material": "Leather",
+   "MaterialText": "Leather",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 33
+  },
+  {
+   "Key": "g3-ui-kitchen-knives",
+   "IdeaKey": "care-kitchen-knives",
+   "Name": "Hone the kitchen knives",
+   "Category": "Care",
+   "IntervalDays": 14,
+   "Instructions": "Wash and dry by hand right after use.\nHone with a steel: about 15 to 20 degrees, 5 light strokes a side.\nSharpen when honing stops helping. For most homes that is once or twice a year.\nPaper test: a sharp knife slices a sheet without tearing.",
+   "NeverText": "No dishwasher and no loose drawer. A dull knife slips, and a slip cuts you.",
+   "MaterialText": "Kitchen knives",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 34
+  },
+  {
+   "Key": "g3-ui-wool-and-cashmere",
+   "IdeaKey": "care-wool-and-cashmere",
+   "Name": "Check for moths in the wool and cashmere",
+   "Category": "Care",
+   "IntervalDays": 180,
+   "Instructions": "Air it between wears. It needs washing less than you think.\nWash in cool water with wool soap. Press, never wring.\nRoll it in a towel, then dry it flat.\nStore it clean, in a sealed bin. Moths eat the dirty ones first.",
+   "NeverText": "No dryer. Heat and rubbing shrink it for good.",
+   "Material": "Wool",
+   "MaterialText": "Wool and cashmere",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 35
+  },
+  {
+   "Key": "g3-ui-down-coats-and-comforters",
+   "IdeaKey": "care-down-coats-and-comforters",
+   "Name": "Wash the down coats and comforters",
+   "Category": "Care",
+   "IntervalDays": 365,
+   "Instructions": "Use a front loader and a small amount of down soap.\nRinse twice.\nDry on low with two clean tennis balls until no clumps are left. It can take 3 hours.\nStore it loose, not squeezed.",
+   "NeverText": "Never put it away damp. It will smell and grow mold.",
+   "Material": "Down",
+   "MaterialText": "Down coats and comforters",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 36
+  },
+  {
+   "Key": "g3-ui-silver",
+   "IdeaKey": "care-silver",
+   "Name": "Polish the silver",
+   "Category": "Care",
+   "IntervalDays": 180,
+   "Instructions": "Use it. Silver in use stays bright.\nWash and dry by hand.\nRub on silver polish with a soft cloth, along the length.\nStore it in anti-tarnish cloth.",
+   "NeverText": "No rubber bands, no newspaper, no dishwasher. Do not polish old plate too often. The silver wears off.",
+   "Material": "Silver",
+   "MaterialText": "Silver",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 37
+  },
+  {
+   "Key": "g3-ui-stone-counters",
+   "IdeaKey": "care-stone-counters",
+   "Name": "Test the seal on the stone counters",
+   "Category": "Care",
+   "IntervalDays": 365,
+   "Instructions": "Wipe spills at once, most of all wine, lemon and oil.\nClean with dish soap and water.\nTest the seal: leave a few drops of water 10 minutes. A dark spot means seal it.",
+   "NeverText": "No vinegar, lemon or bathroom cleaner on marble. They eat the surface.",
+   "Material": "Stone",
+   "MaterialText": "Stone counters",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 38
+  },
+  {
+   "Key": "g3-ui-nonstick",
+   "IdeaKey": "care-nonstick",
+   "Name": "Care for nonstick",
+   "Category": "Care",
+   "Instructions": "Low to medium heat only.\nWood, nylon or silicone tools.\nWash by hand with a soft sponge.\nReplace it when it flakes or food sticks.",
+   "NeverText": "Never heat it empty. Past about 500 °F the coating breaks down, and the fumes can kill pet birds.",
+   "Material": "Nonstick",
+   "MaterialText": "Nonstick",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 39
+  },
+  {
+   "Key": "g1-ui-lead-paint",
+   "IdeaKey": "lead-paint",
+   "Name": "Look for chipping old paint at windows and doors",
+   "Category": "Safety",
+   "IntervalDays": 365,
+   "EstimateMinutes": 20,
+   "BuiltBeforeYear": 1978,
+   "WhyText": "Paint from before 1978 may have lead. The dust is what hurts small children.",
+   "Instructions": "Look where windows and doors rub.\nWipe up chips and dust with a wet towel and throw the towel away.\nTest before any sanding.",
+   "NeverText": "Never dry sand or scrape it.",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 41
+  },
+  {
+   "Key": "g1-ui-saw-blade",
+   "IdeaKey": "saw-blade",
+   "Name": "Clean or change the saw blade",
+   "Category": "Care",
+   "IntervalUses": 200,
+   "EstimateMinutes": 15,
+   "WhyText": "A dull blade burns the wood and can kick back.",
+   "Instructions": "Unplug the saw.\nClean off the pitch, then look at each tooth.\nChange it if teeth are chipped or cuts burn.",
+   "MaterialText": "Table saws, miter saws",
+   "WhoDoesIt": "Either",
+   "DoneBy": "Me",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 42
+  }
+ ],
+ "ReadyChecks": [
+  {
+   "Key": "g1-rc-pipe-insulation",
+   "CheckKey": "pipe-insulation",
+   "ListKind": "Season or hazard",
+   "Hazard": "Cold",
+   "CheckText": "Pipes on outside walls are wrapped",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 1,
+   "UpkeepIdeaID": "g1-ui-pipes"
+  },
+  {
+   "Key": "g1-rc-hose-off",
+   "CheckKey": "hose-off",
+   "ListKind": "Season or hazard",
+   "Hazard": "Cold",
+   "CheckText": "Garden hose off and outside tap drained",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 2,
+   "UpkeepIdeaID": "g1-ui-hose-off"
+  },
+  {
+   "Key": "g1-rc-furnace-check",
+   "CheckKey": "furnace-check",
+   "ListKind": "Season or hazard",
+   "Hazard": "Cold",
+   "CheckText": "Furnace checked this fall",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 3,
+   "UpkeepIdeaID": "g1-ui-furnace-check"
+  },
+  {
+   "Key": "g1-rc-car-winter",
+   "CheckKey": "car-winter",
+   "ListKind": "Season or hazard",
+   "Hazard": "Cold",
+   "CheckText": "Car has a scraper, blanket and shovel",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 4
+  },
+  {
+   "Key": "g1-rc-drafts",
+   "CheckKey": "drafts",
+   "ListKind": "Season or hazard",
+   "Hazard": "Cold",
+   "CheckText": "Doors and windows do not leak",
+   "Weight": 1,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 5,
+   "UpkeepIdeaID": "g1-ui-drafts"
+  },
+  {
+   "Key": "g1-rc-heat-backup",
+   "CheckKey": "heat-backup",
+   "ListKind": "Season or hazard",
+   "Hazard": "Winter storm",
+   "CheckText": "A safe way to stay warm without power",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 6
+  },
+  {
+   "Key": "g1-rc-co-alarm",
+   "CheckKey": "co-alarm",
+   "ListKind": "Season or hazard",
+   "Hazard": "Winter storm",
+   "CheckText": "Carbon monoxide alarm on every floor",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 7
+  },
+  {
+   "Key": "g1-rc-water-3",
+   "CheckKey": "water-3",
+   "ListKind": "Season or hazard",
+   "Hazard": "Winter storm",
+   "CheckText": "Three days of water, a gallon a person a day",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 8
+  },
+  {
+   "Key": "g1-rc-ice-melt",
+   "CheckKey": "ice-melt",
+   "ListKind": "Season or hazard",
+   "Hazard": "Winter storm",
+   "CheckText": "Shovel and ice melt by the door",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 9
+  },
+  {
+   "Key": "g1-rc-meds-week",
+   "CheckKey": "meds-week",
+   "ListKind": "Season or hazard",
+   "Hazard": "Winter storm",
+   "CheckText": "A week of medicines",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 10
+  },
+  {
+   "Key": "g1-rc-flashlights",
+   "CheckKey": "flashlights",
+   "ListKind": "Season or hazard",
+   "Hazard": "Power outage",
+   "CheckText": "A flashlight for everyone",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 11
+  },
+  {
+   "Key": "g1-rc-phone-power",
+   "CheckKey": "phone-power",
+   "ListKind": "Season or hazard",
+   "Hazard": "Power outage",
+   "CheckText": "A charged battery for phones",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 12
+  },
+  {
+   "Key": "g1-rc-generator-out",
+   "CheckKey": "generator-out",
+   "ListKind": "Season or hazard",
+   "Hazard": "Power outage",
+   "CheckText": "Generator runs outside only, 20 feet away",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 13
+  },
+  {
+   "Key": "g1-rc-garage-hand",
+   "CheckKey": "garage-hand",
+   "ListKind": "Season or hazard",
+   "Hazard": "Power outage",
+   "CheckText": "Everyone can open the garage by hand",
+   "Weight": 1,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 14
+  },
+  {
+   "Key": "g1-rc-medical-power",
+   "CheckKey": "medical-power",
+   "ListKind": "Season or hazard",
+   "Hazard": "Power outage",
+   "CheckText": "A plan for medical equipment or cold medicine",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 15
+  },
+  {
+   "Key": "g1-rc-cool-room",
+   "CheckKey": "cool-room",
+   "ListKind": "Season or hazard",
+   "Hazard": "Heat",
+   "CheckText": "One room that stays cool",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 16
+  },
+  {
+   "Key": "g1-rc-ac-ready",
+   "CheckKey": "ac-ready",
+   "ListKind": "Season or hazard",
+   "Hazard": "Heat",
+   "CheckText": "Air conditioner tested",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 17
+  },
+  {
+   "Key": "g1-rc-check-on",
+   "CheckKey": "check-on",
+   "ListKind": "Season or hazard",
+   "Hazard": "Heat",
+   "CheckText": "Someone older to call each hot day",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 18
+  },
+  {
+   "Key": "g1-rc-shades",
+   "CheckKey": "shades",
+   "ListKind": "Season or hazard",
+   "Hazard": "Heat",
+   "CheckText": "Shades on the sunny side",
+   "Weight": 1,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 19
+  },
+  {
+   "Key": "g1-rc-safe-room",
+   "CheckKey": "safe-room",
+   "ListKind": "Season or hazard",
+   "Hazard": "Tornado",
+   "CheckText": "Everyone knows the lowest inside room",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 20
+  },
+  {
+   "Key": "g1-rc-alerts",
+   "CheckKey": "alerts",
+   "ListKind": "Season or hazard",
+   "Hazard": "Tornado",
+   "CheckText": "Phone alerts are on",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 21
+  },
+  {
+   "Key": "g1-rc-shoes",
+   "CheckKey": "shoes",
+   "ListKind": "Season or hazard",
+   "Hazard": "Tornado",
+   "CheckText": "Shoes and a flashlight by each bed",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 22
+  },
+  {
+   "Key": "g1-rc-flood-policy",
+   "CheckKey": "flood-policy",
+   "ListKind": "Season or hazard",
+   "Hazard": "Flood",
+   "CheckText": "Flood insurance checked. Home policies rarely cover it",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 23
+  },
+  {
+   "Key": "g1-rc-sump-ready",
+   "CheckKey": "sump-ready",
+   "ListKind": "Season or hazard",
+   "Hazard": "Flood",
+   "CheckText": "Sump pump tested, with a backup",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 24,
+   "UpkeepIdeaID": "g1-ui-sump",
+   "HomeHas": "Basement"
+  },
+  {
+   "Key": "g1-rc-high-papers",
+   "CheckKey": "high-papers",
+   "ListKind": "Season or hazard",
+   "Hazard": "Flood",
+   "CheckText": "Papers and keepsakes off the floor",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 25
+  },
+  {
+   "Key": "g1-rc-drains",
+   "CheckKey": "drains",
+   "ListKind": "Season or hazard",
+   "Hazard": "Flood",
+   "CheckText": "Street and yard drains clear",
+   "Weight": 1,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 26
+  },
+  {
+   "Key": "g1-rc-shutters",
+   "CheckKey": "shutters",
+   "ListKind": "Season or hazard",
+   "Hazard": "Hurricane",
+   "CheckText": "Shutters or plywood cut and labeled",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 27
+  },
+  {
+   "Key": "g1-rc-zone",
+   "CheckKey": "zone",
+   "ListKind": "Season or hazard",
+   "Hazard": "Hurricane",
+   "CheckText": "Evacuation zone and route known",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 28
+  },
+  {
+   "Key": "g1-rc-yard-loose",
+   "CheckKey": "yard-loose",
+   "ListKind": "Season or hazard",
+   "Hazard": "Hurricane",
+   "CheckText": "Loose things outside have a place to go",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 29
+  },
+  {
+   "Key": "g1-rc-roof-straps",
+   "CheckKey": "roof-straps",
+   "ListKind": "Season or hazard",
+   "Hazard": "Hurricane",
+   "CheckText": "Roof looked at this year",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 30,
+   "IsForOwnersOnly": true
+  },
+  {
+   "Key": "g1-rc-five-feet",
+   "CheckKey": "five-feet",
+   "ListKind": "Season or hazard",
+   "Hazard": "Wildfire",
+   "CheckText": "Nothing that burns within 5 feet of the walls",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 31
+  },
+  {
+   "Key": "g1-rc-gutters-dry",
+   "CheckKey": "gutters-dry",
+   "ListKind": "Season or hazard",
+   "Hazard": "Wildfire",
+   "CheckText": "Roof and gutters clear of dry leaves",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 32
+  },
+  {
+   "Key": "g1-rc-go-bag",
+   "CheckKey": "go-bag",
+   "ListKind": "Season or hazard",
+   "Hazard": "Wildfire",
+   "CheckText": "Go-bags packed",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 33
+  },
+  {
+   "Key": "g1-rc-two-roads",
+   "CheckKey": "two-roads",
+   "ListKind": "Season or hazard",
+   "Hazard": "Wildfire",
+   "CheckText": "Two ways out by car",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 34
+  },
+  {
+   "Key": "g1-rc-anchor",
+   "CheckKey": "anchor",
+   "ListKind": "Season or hazard",
+   "Hazard": "Earthquake",
+   "CheckText": "Tall furniture and water heater strapped",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 35
+  },
+  {
+   "Key": "g1-rc-drop",
+   "CheckKey": "drop",
+   "ListKind": "Season or hazard",
+   "Hazard": "Earthquake",
+   "CheckText": "Everyone has practiced drop, cover and hold on",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 36
+  },
+  {
+   "Key": "g1-rc-gas-wrench",
+   "CheckKey": "gas-wrench",
+   "ListKind": "Season or hazard",
+   "Hazard": "Earthquake",
+   "CheckText": "Wrench at the gas meter",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 37,
+   "HouseGuideTopic": "Gas shutoff",
+   "HomeHas": "Gas service"
+  },
+  {
+   "Key": "g4-rc-tour-count-the-steps-and-try-",
+   "CheckKey": "tour-count-the-steps-and-try-",
+   "ListKind": "Tour check",
+   "RoomName": "Doors and steps",
+   "CheckText": "Count the steps, and try the locks",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 38
+  },
+  {
+   "Key": "g4-rc-tour-run-every-burner-the-ove",
+   "CheckKey": "tour-run-every-burner-the-ove",
+   "ListKind": "Tour check",
+   "RoomName": "Kitchen",
+   "CheckText": "Run every burner, the oven and the disposal",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 39
+  },
+  {
+   "Key": "g4-rc-tour-look-under-the-sink-for-",
+   "CheckKey": "tour-look-under-the-sink-for-",
+   "ListKind": "Tour check",
+   "RoomName": "Kitchen",
+   "CheckText": "Look under the sink for damp",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 40
+  },
+  {
+   "Key": "g4-rc-tour-run-the-shower-hot-and-f",
+   "CheckKey": "tour-run-the-shower-hot-and-f",
+   "ListKind": "Tour check",
+   "RoomName": "Bathroom",
+   "CheckText": "Run the shower hot, and flush while it runs",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 41
+  },
+  {
+   "Key": "g4-rc-tour-plug-a-charger-into-the-",
+   "CheckKey": "tour-plug-a-charger-into-the-",
+   "ListKind": "Tour check",
+   "RoomName": "Every room",
+   "CheckText": "Plug a charger into the outlets",
+   "Weight": 1,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 42
+  },
+  {
+   "Key": "g4-rc-tour-open-and-lock-each-windo",
+   "CheckKey": "tour-open-and-lock-each-windo",
+   "ListKind": "Tour check",
+   "RoomName": "Every room",
+   "CheckText": "Open and lock each window",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 43
+  },
+  {
+   "Key": "g4-rc-tour-check-the-seams-and-corn",
+   "CheckKey": "tour-check-the-seams-and-corn",
+   "ListKind": "Tour check",
+   "RoomName": "Bedroom",
+   "CheckText": "Check the seams and corners for bugs",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 44
+  },
+  {
+   "Key": "g4-rc-tour-smell-for-mold-look-at-t",
+   "CheckKey": "tour-smell-for-mold-look-at-t",
+   "ListKind": "Tour check",
+   "RoomName": "Closets",
+   "CheckText": "Smell for mold. Look at the ceiling for stains",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 45
+  },
+  {
+   "Key": "g4-rc-tour-read-the-signal-bars-on-",
+   "CheckKey": "tour-read-the-signal-bars-on-",
+   "ListKind": "Tour check",
+   "RoomName": "Everywhere",
+   "CheckText": "Read the signal bars on your phone",
+   "Weight": 1,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 46
+  },
+  {
+   "Key": "g4-rc-tour-knock-on-a-neighbor-s-do",
+   "CheckKey": "tour-knock-on-a-neighbor-s-do",
+   "ListKind": "Tour check",
+   "RoomName": "Outside",
+   "CheckText": "Knock on a neighbor's door and ask what it is like",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 47
+  },
+  {
+   "Key": "g4-rc-tour-find-a-smoke-alarm-and-a",
+   "CheckKey": "tour-find-a-smoke-alarm-and-a",
+   "ListKind": "Tour check",
+   "RoomName": "Safety",
+   "CheckText": "Find a smoke alarm and a carbon monoxide alarm",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 48
+  },
+  {
+   "Key": "g4-rc-tour-turn-it-on-and-wait-for-",
+   "CheckKey": "tour-turn-it-on-and-wait-for-",
+   "ListKind": "Tour check",
+   "RoomName": "Heat and air",
+   "CheckText": "Turn it on and wait for it to change",
+   "Weight": 3,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 49
+  },
+  {
+   "Key": "g4-rc-ask-who-pays-for-heat-water-tras",
+   "CheckKey": "ask-who-pays-for-heat-water-tras",
+   "ListKind": "Question to ask",
+   "DealType": "Renting",
+   "CheckText": "Who pays for heat, water, trash and internet?",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 50
+  },
+  {
+   "Key": "g4-rc-ask-can-the-rent-go-up-during-th",
+   "CheckKey": "ask-can-the-rent-go-up-during-th",
+   "ListKind": "Question to ask",
+   "DealType": "Renting",
+   "CheckText": "Can the rent go up during the lease?",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 51
+  },
+  {
+   "Key": "g4-rc-ask-who-fixes-things-at-night-an",
+   "CheckKey": "ask-who-fixes-things-at-night-an",
+   "ListKind": "Question to ask",
+   "DealType": "Renting",
+   "CheckText": "Who fixes things at night, and how fast?",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 52
+  },
+  {
+   "Key": "g4-rc-ask-what-did-the-last-tenant-pay",
+   "CheckKey": "ask-what-did-the-last-tenant-pay",
+   "ListKind": "Question to ask",
+   "DealType": "Renting",
+   "CheckText": "What did the last tenant pay for electric in winter?",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 53
+  },
+  {
+   "Key": "g4-rc-ask-what-does-the-deposit-cover-",
+   "CheckKey": "ask-what-does-the-deposit-cover-",
+   "ListKind": "Question to ask",
+   "DealType": "Renting",
+   "CheckText": "What does the deposit cover, and when do I get it back?",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 54
+  },
+  {
+   "Key": "g4-rc-ask-what-is-the-rule-for-pets-gu",
+   "CheckKey": "ask-what-is-the-rule-for-pets-gu",
+   "ListKind": "Question to ask",
+   "DealType": "Renting",
+   "CheckText": "What is the rule for pets, guests and painting?",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 55
+  },
+  {
+   "Key": "g4-rc-ask-how-many-days-of-notice-to-l",
+   "CheckKey": "ask-how-many-days-of-notice-to-l",
+   "ListKind": "Question to ask",
+   "DealType": "Renting",
+   "CheckText": "How many days of notice to leave, and what if I leave early?",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 56
+  },
+  {
+   "Key": "g4-rc-ask-has-it-had-bugs-mold-or-a-fl",
+   "CheckKey": "ask-has-it-had-bugs-mold-or-a-fl",
+   "ListKind": "Question to ask",
+   "DealType": "Renting",
+   "CheckText": "Has it had bugs, mold or a flood in five years?",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 57
+  },
+  {
+   "Key": "g4-rc-ask-how-old-are-the-roof-the-fur",
+   "CheckKey": "ask-how-old-are-the-roof-the-fur",
+   "ListKind": "Question to ask",
+   "DealType": "Buying",
+   "CheckText": "How old are the roof, the furnace and the water heater?",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 58
+  },
+  {
+   "Key": "g4-rc-ask-any-water-in-the-basement-ev",
+   "CheckKey": "ask-any-water-in-the-basement-ev",
+   "ListKind": "Question to ask",
+   "DealType": "Buying",
+   "CheckText": "Any water in the basement, ever?",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 59
+  },
+  {
+   "Key": "g4-rc-ask-what-did-you-pay-in-taxes-an",
+   "CheckKey": "ask-what-did-you-pay-in-taxes-an",
+   "ListKind": "Question to ask",
+   "DealType": "Buying",
+   "CheckText": "What did you pay in taxes and utilities last year?",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 60
+  },
+  {
+   "Key": "g4-rc-ask-why-are-you-selling-and-when",
+   "CheckKey": "ask-why-are-you-selling-and-when",
+   "ListKind": "Question to ask",
+   "DealType": "Buying",
+   "CheckText": "Why are you selling, and when must you be out?",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 61
+  },
+  {
+   "Key": "g4-rc-ask-what-stays-with-the-house",
+   "CheckKey": "ask-what-stays-with-the-house",
+   "ListKind": "Question to ask",
+   "DealType": "Buying",
+   "CheckText": "What stays with the house?",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 62
+  },
+  {
+   "Key": "g4-rc-ask-were-there-permits-for-the-w",
+   "CheckKey": "ask-were-there-permits-for-the-w",
+   "ListKind": "Question to ask",
+   "DealType": "Buying",
+   "CheckText": "Were there permits for the work that was done?",
+   "Weight": 2,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 63
+  }
+ ],
+ "Articles": [
+  {
+   "Key": "g1-art-fix-toilet-keeps-running",
+   "Title": "Toilet keeps running",
+   "ArticleType": "Troubleshooting",
+   "GuideKey": "fix-toilet-keeps-running",
+   "MinutesNeeded": 20,
+   "ToolsText": "None, maybe a new flapper",
+   "StopIfText": "Water on the floor at the base, or sewage backing up in the tub.",
+   "CallTrade": "Plumber",
+   "Difficulty": "Easy",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 1
+  },
+  {
+   "Key": "g1-art-fix-clogged-sink",
+   "Title": "Clogged sink",
+   "ArticleType": "Troubleshooting",
+   "GuideKey": "fix-clogged-sink",
+   "MinutesNeeded": 30,
+   "ToolsText": "Bucket, plunger, plastic drain strip",
+   "StopIfText": "More than one drain is slow at the same time. That is the main line.",
+   "CallTrade": "Plumber",
+   "Difficulty": "Easy",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 2
+  },
+  {
+   "Key": "g1-art-fix-breaker-keeps-tripping",
+   "Title": "Breaker keeps tripping",
+   "ArticleType": "Troubleshooting",
+   "GuideKey": "fix-breaker-keeps-tripping",
+   "MinutesNeeded": 10,
+   "ToolsText": "Flashlight",
+   "StopIfText": "It trips again right away, the panel is warm, buzzing or wet, or you smell burning. Leave it off and call.",
+   "CallTrade": "Electrician",
+   "Difficulty": "Easy",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 3
+  },
+  {
+   "Key": "g1-art-fix-dead-outlet",
+   "Title": "Dead outlet",
+   "ArticleType": "Troubleshooting",
+   "GuideKey": "fix-dead-outlet",
+   "MinutesNeeded": 5,
+   "ToolsText": "A lamp to test with",
+   "StopIfText": "The outlet is warm, brown, cracked or sparks. Turn off the breaker and call.",
+   "CallTrade": "Electrician",
+   "Difficulty": "Easy",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 4
+  },
+  {
+   "Key": "g1-art-fix-furnace-will-not-start",
+   "Title": "Furnace will not start",
+   "ArticleType": "Troubleshooting",
+   "GuideKey": "fix-furnace-will-not-start",
+   "MinutesNeeded": 15,
+   "ToolsText": "New filter",
+   "StopIfText": "You smell gas, the carbon monoxide alarm sounds, or the flame is yellow instead of blue. Leave and call from outside.",
+   "CallTrade": "Heating and air",
+   "Difficulty": "Easy",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 5
+  },
+  {
+   "Key": "g1-art-fix-dishwasher-leaks",
+   "Title": "Dishwasher leaks",
+   "ArticleType": "Troubleshooting",
+   "GuideKey": "fix-dishwasher-leaks",
+   "MinutesNeeded": 30,
+   "ToolsText": "Towel, flashlight",
+   "StopIfText": "Water is under the floor, or you would have to open the wiring.",
+   "CallTrade": "Appliance repair",
+   "Difficulty": "Easy",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 6
+  },
+  {
+   "Key": "g1-art-fix-hole-in-the-wall",
+   "Title": "Hole in the wall",
+   "ArticleType": "Troubleshooting",
+   "GuideKey": "fix-hole-in-the-wall",
+   "MinutesNeeded": 40,
+   "ToolsText": "Patch, putty knife, joint compound, sandpaper",
+   "StopIfText": "The house was built before 1978 and you would sand old paint. Test for lead first.",
+   "CallTrade": "Handyman",
+   "Difficulty": "Easy",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 7
+  },
+  {
+   "Key": "g1-art-fix-frozen-pipe",
+   "Title": "Frozen pipe",
+   "ArticleType": "Troubleshooting",
+   "GuideKey": "fix-frozen-pipe",
+   "MinutesNeeded": 60,
+   "ToolsText": "Hair dryer, towels",
+   "StopIfText": "The pipe is split or leaking. Turn off the main water.",
+   "CallTrade": "Plumber",
+   "Difficulty": "Easy",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 8
+  },
+  {
+   "Key": "g1-art-fix-chirping-alarm",
+   "Title": "Chirping alarm",
+   "ArticleType": "Troubleshooting",
+   "GuideKey": "fix-chirping-alarm",
+   "MinutesNeeded": 10,
+   "ToolsText": "New battery, step stool",
+   "StopIfText": "It is four loud beeps, or anyone feels sick. That is not a low battery. Get out and call 911.",
+   "CallTrade": "Electrician",
+   "Difficulty": "Easy",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 9
+  },
+  {
+   "Key": "g1-art-fix-garage-door-will-not-close",
+   "Title": "Garage door will not close",
+   "ArticleType": "Troubleshooting",
+   "GuideKey": "fix-garage-door-will-not-close",
+   "MinutesNeeded": 10,
+   "ToolsText": "Soft cloth",
+   "StopIfText": "A spring or cable looks broken. Never touch them. They can kill.",
+   "CallTrade": "Handyman",
+   "Difficulty": "Easy",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 10
+  },
+  {
+   "Key": "g1-art-now-i-smell-gas",
+   "Title": "I smell gas",
+   "Summary": "What to do right now",
+   "ArticleType": "How-to",
+   "GuideKey": "now-i-smell-gas",
+   "SafetyText": "Leave now. Do not touch a light switch, a phone, a lighter or the stove inside.",
+   "CallFirst": "Emergency",
+   "CallTrade": "Heating and air",
+   "HouseGuideTopic": "Gas shutoff",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 11
+  },
+  {
+   "Key": "g1-art-now-carbon-monoxide-alarm",
+   "Title": "Carbon monoxide alarm",
+   "Summary": "What to do right now",
+   "ArticleType": "How-to",
+   "GuideKey": "now-carbon-monoxide-alarm",
+   "SafetyText": "Get everyone outside now, then call 911. You cannot see or smell carbon monoxide.",
+   "CallFirst": "Emergency",
+   "CallTrade": "Heating and air",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 12
+  },
+  {
+   "Key": "g1-art-now-fire-or-smoke",
+   "Title": "Fire or smoke",
+   "Summary": "What to do right now",
+   "ArticleType": "How-to",
+   "GuideKey": "now-fire-or-smoke",
+   "SafetyText": "Get out, stay out and call 911 from outside.",
+   "CallFirst": "Emergency",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 13
+  },
+  {
+   "Key": "g1-art-now-someone-got-a-shock",
+   "Title": "Someone got a shock",
+   "Summary": "What to do right now",
+   "ArticleType": "How-to",
+   "GuideKey": "now-someone-got-a-shock",
+   "SafetyText": "Do not touch them while they are still touching the power.",
+   "CallFirst": "Emergency",
+   "CallTrade": "Electrician",
+   "HouseGuideTopic": "Main power",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 14
+  },
+  {
+   "Key": "g1-art-now-sparks-or-a-hot-outlet",
+   "Title": "Sparks or a hot outlet",
+   "Summary": "What to do right now",
+   "ArticleType": "How-to",
+   "GuideKey": "now-sparks-or-a-hot-outlet",
+   "SafetyText": "If you see smoke or flames, or a wall feels hot, get out and call 911.",
+   "CallFirst": "Emergency",
+   "CallTrade": "Electrician",
+   "HouseGuideTopic": "Main power",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 15
+  },
+  {
+   "Key": "g1-art-now-water-is-pouring-in",
+   "Title": "Water is pouring in",
+   "Summary": "What to do right now",
+   "ArticleType": "How-to",
+   "GuideKey": "now-water-is-pouring-in",
+   "SafetyText": "Stay out of standing water if it could reach an outlet, a cord or the panel.",
+   "CallTrade": "Plumber",
+   "HouseGuideTopic": "Water shutoff",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 16
+  },
+  {
+   "Key": "g1-art-now-water-near-electricity",
+   "Title": "Water near electricity",
+   "Summary": "What to do right now",
+   "ArticleType": "How-to",
+   "GuideKey": "now-water-near-electricity",
+   "SafetyText": "Do not step in the water. Do not touch the panel if you or the floor are wet.",
+   "CallFirst": "Emergency",
+   "CallTrade": "Electrician",
+   "HouseGuideTopic": "Water shutoff",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 17
+  },
+  {
+   "Key": "g1-art-now-wire-down-outside",
+   "Title": "Wire down outside",
+   "Summary": "What to do right now",
+   "ArticleType": "How-to",
+   "GuideKey": "now-wire-down-outside",
+   "SafetyText": "Stay at least 35 feet away. Every wire on the ground could kill, even a quiet one.",
+   "CallFirst": "Emergency",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 18
+  },
+  {
+   "Key": "g1-art-now-the-power-is-out",
+   "Title": "The power is out",
+   "Summary": "What to do right now",
+   "ArticleType": "How-to",
+   "GuideKey": "now-the-power-is-out",
+   "SafetyText": "Never run a generator, grill or camp stove inside or in a garage, even with the door open.",
+   "CallFirst": "Power outage",
+   "CallTrade": "Electrician",
+   "HouseGuideTopic": "Main power",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 19
+  },
+  {
+   "Key": "g1-art-now-no-heat-in-the-cold",
+   "Title": "No heat in the cold",
+   "Summary": "What to do right now",
+   "ArticleType": "How-to",
+   "GuideKey": "now-no-heat-in-the-cold",
+   "SafetyText": "Never heat a house with an oven, a grill or a camp stove.",
+   "CallTrade": "Heating and air",
+   "HouseGuideTopic": "Thermostat",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 20
+  }
+ ],
+ "ArticleSteps": [
+  {
+   "Key": "g1-art-fix-toilet-keeps-running-1",
+   "ArticleID": "g1-art-fix-toilet-keeps-running",
+   "SortOrder": 1,
+   "StepText": "Lift the tank lid and set it somewhere flat."
+  },
+  {
+   "Key": "g1-art-fix-toilet-keeps-running-2",
+   "ArticleID": "g1-art-fix-toilet-keeps-running",
+   "SortOrder": 2,
+   "StepText": "Push down on the rubber flapper. If the sound stops, that is the leak."
+  },
+  {
+   "Key": "g1-art-fix-toilet-keeps-running-3",
+   "ArticleID": "g1-art-fix-toilet-keeps-running",
+   "SortOrder": 3,
+   "StepText": "Turn off the valve behind the toilet and flush."
+  },
+  {
+   "Key": "g1-art-fix-toilet-keeps-running-4",
+   "ArticleID": "g1-art-fix-toilet-keeps-running",
+   "SortOrder": 4,
+   "StepText": "Unhook the old flapper and take it to the store to match."
+  },
+  {
+   "Key": "g1-art-fix-toilet-keeps-running-5",
+   "ArticleID": "g1-art-fix-toilet-keeps-running",
+   "SortOrder": 5,
+   "StepText": "Clip on the new one. Leave about half an inch of slack in the chain."
+  },
+  {
+   "Key": "g1-art-fix-toilet-keeps-running-6",
+   "ArticleID": "g1-art-fix-toilet-keeps-running",
+   "SortOrder": 6,
+   "StepText": "If water runs into the tall tube, lower the float a little."
+  },
+  {
+   "Key": "g1-art-fix-clogged-sink-1",
+   "ArticleID": "g1-art-fix-clogged-sink",
+   "SortOrder": 1,
+   "StepText": "Never mix drain cleaners, and do not plunge a drain that has cleaner in it."
+  },
+  {
+   "Key": "g1-art-fix-clogged-sink-2",
+   "ArticleID": "g1-art-fix-clogged-sink",
+   "SortOrder": 2,
+   "StepText": "Pull out the stopper and the hair with a plastic strip."
+  },
+  {
+   "Key": "g1-art-fix-clogged-sink-3",
+   "ArticleID": "g1-art-fix-clogged-sink",
+   "SortOrder": 3,
+   "StepText": "Cover the overflow hole with a wet rag. Plunge ten times with some water in the sink."
+  },
+  {
+   "Key": "g1-art-fix-clogged-sink-4",
+   "ArticleID": "g1-art-fix-clogged-sink",
+   "SortOrder": 4,
+   "StepText": "Put a bucket under the curved pipe. Unscrew both nuts by hand and empty it."
+  },
+  {
+   "Key": "g1-art-fix-clogged-sink-5",
+   "ArticleID": "g1-art-fix-clogged-sink",
+   "SortOrder": 5,
+   "StepText": "Put it back, run warm water, and feel each joint for drips."
+  },
+  {
+   "Key": "g1-art-fix-breaker-keeps-tripping-1",
+   "ArticleID": "g1-art-fix-breaker-keeps-tripping",
+   "SortOrder": 1,
+   "StepText": "Dry hands, dry floor."
+  },
+  {
+   "Key": "g1-art-fix-breaker-keeps-tripping-2",
+   "ArticleID": "g1-art-fix-breaker-keeps-tripping",
+   "SortOrder": 2,
+   "StepText": "Unplug everything on that circuit."
+  },
+  {
+   "Key": "g1-art-fix-breaker-keeps-tripping-3",
+   "ArticleID": "g1-art-fix-breaker-keeps-tripping",
+   "SortOrder": 3,
+   "StepText": "Push the breaker firmly to Off, then to On."
+  },
+  {
+   "Key": "g1-art-fix-breaker-keeps-tripping-4",
+   "ArticleID": "g1-art-fix-breaker-keeps-tripping",
+   "SortOrder": 4,
+   "StepText": "Plug things in one at a time. The one that trips it is the trouble, or it is one thing too many."
+  },
+  {
+   "Key": "g1-art-fix-breaker-keeps-tripping-5",
+   "ArticleID": "g1-art-fix-breaker-keeps-tripping",
+   "SortOrder": 5,
+   "StepText": "Heaters, hair dryers and microwaves each want their own circuit."
+  },
+  {
+   "Key": "g1-art-fix-dead-outlet-1",
+   "ArticleID": "g1-art-fix-dead-outlet",
+   "SortOrder": 1,
+   "StepText": "Look for a tripped reset button on another outlet: bathroom, garage, kitchen, outside. One can control several."
+  },
+  {
+   "Key": "g1-art-fix-dead-outlet-2",
+   "ArticleID": "g1-art-fix-dead-outlet",
+   "SortOrder": 2,
+   "StepText": "Press Reset until it clicks."
+  },
+  {
+   "Key": "g1-art-fix-dead-outlet-3",
+   "ArticleID": "g1-art-fix-dead-outlet",
+   "SortOrder": 3,
+   "StepText": "Check the panel for a breaker in the middle."
+  },
+  {
+   "Key": "g1-art-fix-dead-outlet-4",
+   "ArticleID": "g1-art-fix-dead-outlet",
+   "SortOrder": 4,
+   "StepText": "Try the lamp again. If nothing, stop here."
+  },
+  {
+   "Key": "g1-art-fix-furnace-will-not-start-1",
+   "ArticleID": "g1-art-fix-furnace-will-not-start",
+   "SortOrder": 1,
+   "StepText": "Thermostat on Heat, set five degrees up, fresh batteries."
+  },
+  {
+   "Key": "g1-art-fix-furnace-will-not-start-2",
+   "ArticleID": "g1-art-fix-furnace-will-not-start",
+   "SortOrder": 2,
+   "StepText": "Find the switch on or near the furnace. It looks like a light switch."
+  },
+  {
+   "Key": "g1-art-fix-furnace-will-not-start-3",
+   "ArticleID": "g1-art-fix-furnace-will-not-start",
+   "SortOrder": 3,
+   "StepText": "Check its breaker."
+  },
+  {
+   "Key": "g1-art-fix-furnace-will-not-start-4",
+   "ArticleID": "g1-art-fix-furnace-will-not-start",
+   "SortOrder": 4,
+   "StepText": "Change the filter. A clogged one can shut it down."
+  },
+  {
+   "Key": "g1-art-fix-furnace-will-not-start-5",
+   "ArticleID": "g1-art-fix-furnace-will-not-start",
+   "SortOrder": 5,
+   "StepText": "Close the front panel until it clicks."
+  },
+  {
+   "Key": "g1-art-fix-furnace-will-not-start-6",
+   "ArticleID": "g1-art-fix-furnace-will-not-start",
+   "SortOrder": 6,
+   "StepText": "Count the blinks of the small light and write them down for the pro."
+  },
+  {
+   "Key": "g1-art-fix-dishwasher-leaks-1",
+   "ArticleID": "g1-art-fix-dishwasher-leaks",
+   "SortOrder": 1,
+   "StepText": "Turn off its breaker."
+  },
+  {
+   "Key": "g1-art-fix-dishwasher-leaks-2",
+   "ArticleID": "g1-art-fix-dishwasher-leaks",
+   "SortOrder": 2,
+   "StepText": "Clean the rubber seal and the bottom edge of the door."
+  },
+  {
+   "Key": "g1-art-fix-dishwasher-leaks-3",
+   "ArticleID": "g1-art-fix-dishwasher-leaks",
+   "SortOrder": 3,
+   "StepText": "Clean the filter at the bottom."
+  },
+  {
+   "Key": "g1-art-fix-dishwasher-leaks-4",
+   "ArticleID": "g1-art-fix-dishwasher-leaks",
+   "SortOrder": 4,
+   "StepText": "Check that it sits level. If it leans forward, water walks out."
+  },
+  {
+   "Key": "g1-art-fix-dishwasher-leaks-5",
+   "ArticleID": "g1-art-fix-dishwasher-leaks",
+   "SortOrder": 5,
+   "StepText": "Use dishwasher soap only. Dish soap makes foam that leaks."
+  },
+  {
+   "Key": "g1-art-fix-dishwasher-leaks-6",
+   "ArticleID": "g1-art-fix-dishwasher-leaks",
+   "SortOrder": 6,
+   "StepText": "Run it empty and watch where the water starts."
+  },
+  {
+   "Key": "g1-art-fix-hole-in-the-wall-1",
+   "ArticleID": "g1-art-fix-hole-in-the-wall",
+   "SortOrder": 1,
+   "StepText": "Cut away loose paper. Press the edges flat."
+  },
+  {
+   "Key": "g1-art-fix-hole-in-the-wall-2",
+   "ArticleID": "g1-art-fix-hole-in-the-wall",
+   "SortOrder": 2,
+   "StepText": "Up to half an inch: fill it. Bigger: stick on a mesh patch first."
+  },
+  {
+   "Key": "g1-art-fix-hole-in-the-wall-3",
+   "ArticleID": "g1-art-fix-hole-in-the-wall",
+   "SortOrder": 3,
+   "StepText": "Spread a thin coat, wider than the hole. Let it dry."
+  },
+  {
+   "Key": "g1-art-fix-hole-in-the-wall-4",
+   "ArticleID": "g1-art-fix-hole-in-the-wall",
+   "SortOrder": 4,
+   "StepText": "Sand lightly, then a second thin coat, wider again."
+  },
+  {
+   "Key": "g1-art-fix-hole-in-the-wall-5",
+   "ArticleID": "g1-art-fix-hole-in-the-wall",
+   "SortOrder": 5,
+   "StepText": "Prime the spot or it will show through the paint."
+  },
+  {
+   "Key": "g1-art-fix-frozen-pipe-1",
+   "ArticleID": "g1-art-fix-frozen-pipe",
+   "SortOrder": 1,
+   "StepText": "Find the main shutoff before you start."
+  },
+  {
+   "Key": "g1-art-fix-frozen-pipe-2",
+   "ArticleID": "g1-art-fix-frozen-pipe",
+   "SortOrder": 2,
+   "StepText": "Open the faucet so water can move."
+  },
+  {
+   "Key": "g1-art-fix-frozen-pipe-3",
+   "ArticleID": "g1-art-fix-frozen-pipe",
+   "SortOrder": 3,
+   "StepText": "Warm the pipe from the faucet end back, with a hair dryer or warm towels."
+  },
+  {
+   "Key": "g1-art-fix-frozen-pipe-4",
+   "ArticleID": "g1-art-fix-frozen-pipe",
+   "SortOrder": 4,
+   "StepText": "Never use a torch or any flame."
+  },
+  {
+   "Key": "g1-art-fix-frozen-pipe-5",
+   "ArticleID": "g1-art-fix-frozen-pipe",
+   "SortOrder": 5,
+   "StepText": "Watch for leaks as it thaws."
+  },
+  {
+   "Key": "g1-art-fix-chirping-alarm-1",
+   "ArticleID": "g1-art-fix-chirping-alarm",
+   "SortOrder": 1,
+   "StepText": "Read the made date on the back. Ten years or older: replace the whole alarm."
+  },
+  {
+   "Key": "g1-art-fix-chirping-alarm-2",
+   "ArticleID": "g1-art-fix-chirping-alarm",
+   "SortOrder": 2,
+   "StepText": "Change the battery."
+  },
+  {
+   "Key": "g1-art-fix-chirping-alarm-3",
+   "ArticleID": "g1-art-fix-chirping-alarm",
+   "SortOrder": 3,
+   "StepText": "Hold Test for 15 seconds to clear it."
+  },
+  {
+   "Key": "g1-art-fix-chirping-alarm-4",
+   "ArticleID": "g1-art-fix-chirping-alarm",
+   "SortOrder": 4,
+   "StepText": "Still chirping: check the other alarms. Sound travels."
+  },
+  {
+   "Key": "g1-art-fix-garage-door-will-not-close-1",
+   "ArticleID": "g1-art-fix-garage-door-will-not-close",
+   "SortOrder": 1,
+   "StepText": "Look for something in the way."
+  },
+  {
+   "Key": "g1-art-fix-garage-door-will-not-close-2",
+   "ArticleID": "g1-art-fix-garage-door-will-not-close",
+   "SortOrder": 2,
+   "StepText": "Wipe the two small sensors near the floor on each side."
+  },
+  {
+   "Key": "g1-art-fix-garage-door-will-not-close-3",
+   "ArticleID": "g1-art-fix-garage-door-will-not-close",
+   "SortOrder": 3,
+   "StepText": "Their lights should be steady. Nudge them until they face each other."
+  },
+  {
+   "Key": "g1-art-fix-garage-door-will-not-close-4",
+   "ArticleID": "g1-art-fix-garage-door-will-not-close",
+   "SortOrder": 4,
+   "StepText": "Hold the wall button down to close it once while you wait for help."
+  },
+  {
+   "Key": "g1-art-now-i-smell-gas-1",
+   "ArticleID": "g1-art-now-i-smell-gas",
+   "SortOrder": 1,
+   "StepText": "Get everyone and the pets out. Leave the door open behind you."
+  },
+  {
+   "Key": "g1-art-now-i-smell-gas-2",
+   "ArticleID": "g1-art-now-i-smell-gas",
+   "SortOrder": 2,
+   "StepText": "Go well away from the house before you use a phone."
+  },
+  {
+   "Key": "g1-art-now-i-smell-gas-3",
+   "ArticleID": "g1-art-now-i-smell-gas",
+   "SortOrder": 3,
+   "StepText": "Call 911 or the gas company from outside."
+  },
+  {
+   "Key": "g1-art-now-i-smell-gas-4",
+   "ArticleID": "g1-art-now-i-smell-gas",
+   "SortOrder": 4,
+   "StepText": "Do not go back in, start a car in the garage, or hunt for the leak."
+  },
+  {
+   "Key": "g1-art-now-i-smell-gas-5",
+   "ArticleID": "g1-art-now-i-smell-gas",
+   "SortOrder": 5,
+   "StepText": "Stay out until the gas company says it is safe."
+  },
+  {
+   "Key": "g1-art-now-i-smell-gas-6",
+   "ArticleID": "g1-art-now-i-smell-gas",
+   "SortOrder": 6,
+   "StepText": "Only the gas company turns the gas back on and relights pilots."
+  },
+  {
+   "Key": "g1-art-now-carbon-monoxide-alarm-1",
+   "ArticleID": "g1-art-now-carbon-monoxide-alarm",
+   "SortOrder": 1,
+   "StepText": "Walk out right away. Take the pets if you can do it fast."
+  },
+  {
+   "Key": "g1-art-now-carbon-monoxide-alarm-2",
+   "ArticleID": "g1-art-now-carbon-monoxide-alarm",
+   "SortOrder": 2,
+   "StepText": "Count heads outside."
+  },
+  {
+   "Key": "g1-art-now-carbon-monoxide-alarm-3",
+   "ArticleID": "g1-art-now-carbon-monoxide-alarm",
+   "SortOrder": 3,
+   "StepText": "Call 911. Say the carbon monoxide alarm is going off and if anyone has a headache, feels dizzy, sick or sleepy."
+  },
+  {
+   "Key": "g1-art-now-carbon-monoxide-alarm-4",
+   "ArticleID": "g1-art-now-carbon-monoxide-alarm",
+   "SortOrder": 4,
+   "StepText": "Do not go back in to open windows or to look for the cause."
+  },
+  {
+   "Key": "g1-art-now-carbon-monoxide-alarm-5",
+   "ArticleID": "g1-art-now-carbon-monoxide-alarm",
+   "SortOrder": 5,
+   "StepText": "Go back only when the fire department says so."
+  },
+  {
+   "Key": "g1-art-now-carbon-monoxide-alarm-6",
+   "ArticleID": "g1-art-now-carbon-monoxide-alarm",
+   "SortOrder": 6,
+   "StepText": "Have the furnace, water heater, dryer and chimney checked before you use them again."
+  },
+  {
+   "Key": "g1-art-now-carbon-monoxide-alarm-7",
+   "ArticleID": "g1-art-now-carbon-monoxide-alarm",
+   "SortOrder": 7,
+   "StepText": "A short chirp about once a minute usually means a low battery or an old alarm. Four beeps in a row is the real thing."
+  },
+  {
+   "Key": "g1-art-now-fire-or-smoke-1",
+   "ArticleID": "g1-art-now-fire-or-smoke",
+   "SortOrder": 1,
+   "StepText": "Shout so everyone hears. Get out and close doors behind you."
+  },
+  {
+   "Key": "g1-art-now-fire-or-smoke-2",
+   "ArticleID": "g1-art-now-fire-or-smoke",
+   "SortOrder": 2,
+   "StepText": "If there is smoke, get low and go under it."
+  },
+  {
+   "Key": "g1-art-now-fire-or-smoke-3",
+   "ArticleID": "g1-art-now-fire-or-smoke",
+   "SortOrder": 3,
+   "StepText": "If a door is hot, use another way out."
+  },
+  {
+   "Key": "g1-art-now-fire-or-smoke-4",
+   "ArticleID": "g1-art-now-fire-or-smoke",
+   "SortOrder": 4,
+   "StepText": "Meet at your meeting place and count heads."
+  },
+  {
+   "Key": "g1-art-now-fire-or-smoke-5",
+   "ArticleID": "g1-art-now-fire-or-smoke",
+   "SortOrder": 5,
+   "StepText": "Never go back in for things or pets. Tell the firefighters who is missing."
+  },
+  {
+   "Key": "g1-art-now-fire-or-smoke-6",
+   "ArticleID": "g1-art-now-fire-or-smoke",
+   "SortOrder": 6,
+   "StepText": "A small pan fire: slide a lid over it and turn off the burner. Never use water on grease."
+  },
+  {
+   "Key": "g1-art-now-someone-got-a-shock-1",
+   "ArticleID": "g1-art-now-someone-got-a-shock",
+   "SortOrder": 1,
+   "StepText": "Turn off the power at the breaker or pull the plug if you can do it safely."
+  },
+  {
+   "Key": "g1-art-now-someone-got-a-shock-2",
+   "ArticleID": "g1-art-now-someone-got-a-shock",
+   "SortOrder": 2,
+   "StepText": "Call 911."
+  },
+  {
+   "Key": "g1-art-now-someone-got-a-shock-3",
+   "ArticleID": "g1-art-now-someone-got-a-shock",
+   "SortOrder": 3,
+   "StepText": "If you cannot cut the power, stay back and wait for help. Outside wires: stay at least 35 feet away."
+  },
+  {
+   "Key": "g1-art-now-someone-got-a-shock-4",
+   "ArticleID": "g1-art-now-someone-got-a-shock",
+   "SortOrder": 4,
+   "StepText": "Once the power is off, check for breathing. If there is none, start CPR. The 911 operator will talk you through it."
+  },
+  {
+   "Key": "g1-art-now-someone-got-a-shock-5",
+   "ArticleID": "g1-art-now-someone-got-a-shock",
+   "SortOrder": 5,
+   "StepText": "Even if they feel fine, have a doctor look. A shock can hurt the heart."
+  },
+  {
+   "Key": "g1-art-now-sparks-or-a-hot-outlet-1",
+   "ArticleID": "g1-art-now-sparks-or-a-hot-outlet",
+   "SortOrder": 1,
+   "StepText": "Do not touch the outlet or the plug."
+  },
+  {
+   "Key": "g1-art-now-sparks-or-a-hot-outlet-2",
+   "ArticleID": "g1-art-now-sparks-or-a-hot-outlet",
+   "SortOrder": 2,
+   "StepText": "With dry hands, turn off that breaker. If you do not know which one, turn off the main."
+  },
+  {
+   "Key": "g1-art-now-sparks-or-a-hot-outlet-3",
+   "ArticleID": "g1-art-now-sparks-or-a-hot-outlet",
+   "SortOrder": 3,
+   "StepText": "Keep it off. Do not reset it to see if it happens again."
+  },
+  {
+   "Key": "g1-art-now-sparks-or-a-hot-outlet-4",
+   "ArticleID": "g1-art-now-sparks-or-a-hot-outlet",
+   "SortOrder": 4,
+   "StepText": "Never put water on it."
+  },
+  {
+   "Key": "g1-art-now-sparks-or-a-hot-outlet-5",
+   "ArticleID": "g1-art-now-sparks-or-a-hot-outlet",
+   "SortOrder": 5,
+   "StepText": "Call an electrician today, not next week."
+  },
+  {
+   "Key": "g1-art-now-water-is-pouring-in-1",
+   "ArticleID": "g1-art-now-water-is-pouring-in",
+   "SortOrder": 1,
+   "StepText": "Turn off the main water."
+  },
+  {
+   "Key": "g1-art-now-water-is-pouring-in-2",
+   "ArticleID": "g1-art-now-water-is-pouring-in",
+   "SortOrder": 2,
+   "StepText": "Open the lowest faucet to drain the pipes."
+  },
+  {
+   "Key": "g1-art-now-water-is-pouring-in-3",
+   "ArticleID": "g1-art-now-water-is-pouring-in",
+   "SortOrder": 3,
+   "StepText": "If it is the water heater, turn off its gas or its breaker too."
+  },
+  {
+   "Key": "g1-art-now-water-is-pouring-in-4",
+   "ArticleID": "g1-art-now-water-is-pouring-in",
+   "SortOrder": 4,
+   "StepText": "If a ceiling is bulging, keep people out from under it."
+  },
+  {
+   "Key": "g1-art-now-water-is-pouring-in-5",
+   "ArticleID": "g1-art-now-water-is-pouring-in",
+   "SortOrder": 5,
+   "StepText": "Take photos and video before you clean up. Your insurer will ask."
+  },
+  {
+   "Key": "g1-art-now-water-is-pouring-in-6",
+   "ArticleID": "g1-art-now-water-is-pouring-in",
+   "SortOrder": 6,
+   "StepText": "Call a plumber. Then start drying: mold can start within 24 to 48 hours."
+  },
+  {
+   "Key": "g1-art-now-water-near-electricity-1",
+   "ArticleID": "g1-art-now-water-near-electricity",
+   "SortOrder": 1,
+   "StepText": "Keep everyone out of that room or basement."
+  },
+  {
+   "Key": "g1-art-now-water-near-electricity-2",
+   "ArticleID": "g1-art-now-water-near-electricity",
+   "SortOrder": 2,
+   "StepText": "If you cannot reach the main power without touching water, call the power company to cut it at the street."
+  },
+  {
+   "Key": "g1-art-now-water-near-electricity-3",
+   "ArticleID": "g1-art-now-water-near-electricity",
+   "SortOrder": 3,
+   "StepText": "Turn off the main water if you can do it from a dry spot."
+  },
+  {
+   "Key": "g1-art-now-water-near-electricity-4",
+   "ArticleID": "g1-art-now-water-near-electricity",
+   "SortOrder": 4,
+   "StepText": "Have an electrician check before you turn anything back on."
+  },
+  {
+   "Key": "g1-art-now-wire-down-outside-1",
+   "ArticleID": "g1-art-now-wire-down-outside",
+   "SortOrder": 1,
+   "StepText": "Keep children and pets inside."
+  },
+  {
+   "Key": "g1-art-now-wire-down-outside-2",
+   "ArticleID": "g1-art-now-wire-down-outside",
+   "SortOrder": 2,
+   "StepText": "Call 911, then the power company."
+  },
+  {
+   "Key": "g1-art-now-wire-down-outside-3",
+   "ArticleID": "g1-art-now-wire-down-outside",
+   "SortOrder": 3,
+   "StepText": "Do not touch anything the wire touches: a fence, a tree, a puddle or a car."
+  },
+  {
+   "Key": "g1-art-now-wire-down-outside-4",
+   "ArticleID": "g1-art-now-wire-down-outside",
+   "SortOrder": 4,
+   "StepText": "If it is on your car and you are in it, stay in and call 911. If the car is on fire, jump clear with both feet together, then shuffle away."
+  },
+  {
+   "Key": "g1-art-now-the-power-is-out-1",
+   "ArticleID": "g1-art-now-the-power-is-out",
+   "SortOrder": 1,
+   "StepText": "Look outside. If the neighbors are dark too, report it."
+  },
+  {
+   "Key": "g1-art-now-the-power-is-out-2",
+   "ArticleID": "g1-art-now-the-power-is-out",
+   "SortOrder": 2,
+   "StepText": "If it is only you, check the main breaker. If it trips again, stop and call an electrician."
+  },
+  {
+   "Key": "g1-art-now-the-power-is-out-3",
+   "ArticleID": "g1-art-now-the-power-is-out",
+   "SortOrder": 3,
+   "StepText": "Keep the refrigerator shut. Food is safe about 4 hours. A full freezer holds about 48 hours, half full about 24."
+  },
+  {
+   "Key": "g1-art-now-the-power-is-out-4",
+   "ArticleID": "g1-art-now-the-power-is-out",
+   "SortOrder": 4,
+   "StepText": "Use flashlights, not candles."
+  },
+  {
+   "Key": "g1-art-now-the-power-is-out-5",
+   "ArticleID": "g1-art-now-the-power-is-out",
+   "SortOrder": 5,
+   "StepText": "Unplug computers and TVs."
+  },
+  {
+   "Key": "g1-art-now-the-power-is-out-6",
+   "ArticleID": "g1-art-now-the-power-is-out",
+   "SortOrder": 6,
+   "StepText": "If anyone runs medical equipment or keeps medicine cold, call the power company and your doctor."
+  },
+  {
+   "Key": "g1-art-now-the-power-is-out-7",
+   "ArticleID": "g1-art-now-the-power-is-out",
+   "SortOrder": 7,
+   "StepText": "Run a generator outside only, at least 20 feet from doors and windows."
+  },
+  {
+   "Key": "g1-art-now-no-heat-in-the-cold-1",
+   "ArticleID": "g1-art-now-no-heat-in-the-cold",
+   "SortOrder": 1,
+   "StepText": "Check that the thermostat says Heat and has fresh batteries."
+  },
+  {
+   "Key": "g1-art-now-no-heat-in-the-cold-2",
+   "ArticleID": "g1-art-now-no-heat-in-the-cold",
+   "SortOrder": 2,
+   "StepText": "Check the furnace switch, its breaker and the filter. Close the furnace door all the way."
+  },
+  {
+   "Key": "g1-art-now-no-heat-in-the-cold-3",
+   "ArticleID": "g1-art-now-no-heat-in-the-cold",
+   "SortOrder": 3,
+   "StepText": "If you smell gas at any point, leave and call from outside."
+  },
+  {
+   "Key": "g1-art-now-no-heat-in-the-cold-4",
+   "ArticleID": "g1-art-now-no-heat-in-the-cold",
+   "SortOrder": 4,
+   "StepText": "Let faucets drip and open cabinet doors under sinks on outside walls."
+  },
+  {
+   "Key": "g1-art-now-no-heat-in-the-cold-5",
+   "ArticleID": "g1-art-now-no-heat-in-the-cold",
+   "SortOrder": 5,
+   "StepText": "Keep a space heater 3 feet from anything that burns, plugged into the wall and off while you sleep."
+  },
+  {
+   "Key": "g1-art-now-no-heat-in-the-cold-6",
+   "ArticleID": "g1-art-now-no-heat-in-the-cold",
+   "SortOrder": 6,
+   "StepText": "Babies and older people get cold first. Move them somewhere warm early."
+  }
+ ],
+ "WaterLimits": [
+  {
+   "Key": "g1-wl-lead",
+   "Name": "Lead",
+   "Measure": "Lead",
+   "LimitKind": "Action level",
+   "LimitValue": 15,
+   "Unit": "ppb",
+   "GoalValue": 0,
+   "LimitText": "No amount is known to be safe. A newer rule lowers this to 10.",
+   "FilterText": "NSF/ANSI 53 for lead, or reverse osmosis (NSF/ANSI 58)",
+   "BoilingDoes": "Does nothing",
+   "IsWorseForBabies": true,
+   "HealthText": "Slows learning and growth in children. Hard on adult kidneys and blood pressure.",
+   "WhatToDoText": "Use cold water for cooking and formula. Run it if it sat all night. Ask what your service line is made of.",
+   "SourceName": "EPA: National Primary Drinking Water Regulations",
+   "SourceURL": "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations",
+   "SortOrder": 1,
+   "UntilDate": "2027-10-31"
+  },
+  {
+   "Key": "g1-wl-copper",
+   "Name": "Copper",
+   "Measure": "Copper",
+   "LimitKind": "Action level",
+   "LimitValue": 1.3,
+   "Unit": "ppm",
+   "GoalValue": 1.3,
+   "BoilingDoes": "Does nothing",
+   "HealthText": "Upset stomach at first, liver or kidney trouble over years.",
+   "SourceName": "EPA: National Primary Drinking Water Regulations",
+   "SourceURL": "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations",
+   "SortOrder": 2
+  },
+  {
+   "Key": "g1-wl-nitrate",
+   "Name": "Nitrate",
+   "Measure": "Nitrate",
+   "LimitKind": "Legal limit",
+   "LimitValue": 10,
+   "Unit": "ppm",
+   "GoalValue": 10,
+   "LimitText": "Measured as nitrogen.",
+   "FilterText": "Reverse osmosis (NSF/ANSI 58)",
+   "BoilingDoes": "Makes it worse",
+   "IsWorseForBabies": true,
+   "HealthText": "Can keep a baby under 6 months from getting enough oxygen.",
+   "WhatToDoText": "Use bottled water for formula until a new test is clean.",
+   "SourceName": "EPA: National Primary Drinking Water Regulations",
+   "SourceURL": "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations",
+   "SortOrder": 3
+  },
+  {
+   "Key": "g1-wl-nitrite",
+   "Name": "Nitrite",
+   "Measure": "Nitrite",
+   "LimitKind": "Legal limit",
+   "LimitValue": 1,
+   "Unit": "ppm",
+   "GoalValue": 1,
+   "LimitText": "Measured as nitrogen.",
+   "BoilingDoes": "Makes it worse",
+   "IsWorseForBabies": true,
+   "SourceName": "EPA: National Primary Drinking Water Regulations",
+   "SourceURL": "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations",
+   "SortOrder": 4
+  },
+  {
+   "Key": "g1-wl-arsenic",
+   "Name": "Arsenic",
+   "Measure": "Arsenic",
+   "LimitKind": "Legal limit",
+   "LimitValue": 10,
+   "Unit": "ppb",
+   "GoalValue": 0,
+   "BoilingDoes": "Does nothing",
+   "HealthText": "Raises the risk of cancer over many years.",
+   "SourceName": "EPA: National Primary Drinking Water Regulations",
+   "SourceURL": "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations",
+   "SortOrder": 5
+  },
+  {
+   "Key": "g1-wl-ecoli",
+   "Name": "E. coli",
+   "Measure": "E. coli",
+   "LimitKind": "Legal limit",
+   "LimitText": "None may be found.",
+   "GoalValue": 0,
+   "BoilingDoes": "Makes it safe",
+   "IsWorseForBabies": true,
+   "HealthText": "A sign of sewage or animal waste.",
+   "WhatToDoText": "Stop drinking it. Boil it one full minute, or use bottled water, and call the health department.",
+   "SourceName": "EPA: National Primary Drinking Water Regulations",
+   "SourceURL": "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations",
+   "SortOrder": 6
+  },
+  {
+   "Key": "g1-wl-pfas",
+   "Name": "PFAS",
+   "Measure": "PFAS",
+   "LimitKind": "Legal limit",
+   "LimitText": "The limits are set one chemical at a time, in parts per trillion, and start years after they are announced. Look up the current list.",
+   "GoalValue": 0,
+   "FilterText": "NSF/ANSI 53 or 58, with PFAS named on the box",
+   "BoilingDoes": "Does nothing",
+   "SourceName": "EPA: Reducing PFAS with a home filter",
+   "SourceURL": "https://www.epa.gov/system/files/documents/2024-04/water-filter-fact-sheet.pdf",
+   "SortOrder": 7
+  },
+  {
+   "Key": "g1-wl-hard",
+   "Name": "Hardness",
+   "Measure": "Hardness",
+   "LimitKind": "No limit set",
+   "LimitText": "Not a health limit. It is scale and soap.",
+   "FilterText": "A softener. It changes scale, not safety.",
+   "BoilingDoes": "Does nothing",
+   "SourceName": "EPA: Choose the water filter that is right for you",
+   "SourceURL": "https://www.epa.gov/system/files/documents/2025-08/choose-the-water-filter-thats-right-for-you.pdf",
+   "SortOrder": 8
+  },
+  {
+   "Key": "g1-wl-chlorine",
+   "Name": "Chlorine",
+   "Measure": "Free chlorine",
+   "LimitKind": "Legal limit",
+   "LimitValue": 4,
+   "Unit": "ppm",
+   "GoalValue": 4,
+   "FilterText": "NSF/ANSI 42 for taste and smell",
+   "BoilingDoes": "Not known",
+   "HealthText": "Kills germs. Too much bothers eyes and stomach.",
+   "SourceName": "EPA: National Primary Drinking Water Regulations",
+   "SourceURL": "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations",
+   "SortOrder": 9
+  },
+  {
+   "Key": "g1-wl-lead-2027",
+   "Name": "Lead",
+   "Measure": "Lead",
+   "LimitKind": "Action level",
+   "LimitValue": 10,
+   "Unit": "ppb",
+   "GoalValue": 0,
+   "LimitText": "No amount is known to be safe. Check that this date has not moved.",
+   "FilterText": "NSF/ANSI 53 for lead, or reverse osmosis (NSF/ANSI 58)",
+   "BoilingDoes": "Does nothing",
+   "IsWorseForBabies": true,
+   "HealthText": "Slows learning and growth in children. Hard on adult kidneys and blood pressure.",
+   "WhatToDoText": "Use cold water for cooking and formula. Run it if it sat all night. Ask what your service line is made of.",
+   "SourceName": "EPA: Lead and Copper Rule Improvements",
+   "SourceURL": "https://www.federalregister.gov/documents/2024/10/30/2024-23549/national-primary-drinking-water-regulations-for-lead-and-copper-improvements-lcri",
+   "SortOrder": 10,
+   "FromDate": "2027-11-01"
+  }
+ ],
+ "MilestoneGuides": [
+  {
+   "Key": "g2-mg-2-calms-down-when-you-talk-or-pick-them-up",
+   "GuideKey": "2-calms-down-when-you-talk-or-pick-them-up",
+   "MilestoneText": "Calms down when you talk or pick them up",
+   "AgeMonths": 2,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 1
+  },
+  {
+   "Key": "g2-mg-2-smiles-when-you-talk-or-smile",
+   "GuideKey": "2-smiles-when-you-talk-or-smile",
+   "MilestoneText": "Smiles when you talk or smile",
+   "AgeMonths": 2,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 2
+  },
+  {
+   "Key": "g2-mg-2-reacts-to-loud-sounds",
+   "GuideKey": "2-reacts-to-loud-sounds",
+   "MilestoneText": "Reacts to loud sounds",
+   "AgeMonths": 2,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 3
+  },
+  {
+   "Key": "g2-mg-2-watches-you-as-you-move",
+   "GuideKey": "2-watches-you-as-you-move",
+   "MilestoneText": "Watches you as you move",
+   "AgeMonths": 2,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 4
+  },
+  {
+   "Key": "g2-mg-2-holds-head-up-on-tummy",
+   "GuideKey": "2-holds-head-up-on-tummy",
+   "MilestoneText": "Holds head up on tummy",
+   "AgeMonths": 2,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 5
+  },
+  {
+   "Key": "g2-mg-2-opens-hands-briefly",
+   "GuideKey": "2-opens-hands-briefly",
+   "MilestoneText": "Opens hands briefly",
+   "AgeMonths": 2,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 6
+  },
+  {
+   "Key": "g2-mg-4-smiles-on-their-own-to-get-your-attentio",
+   "GuideKey": "4-smiles-on-their-own-to-get-your-attentio",
+   "MilestoneText": "Smiles on their own to get your attention",
+   "AgeMonths": 4,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 7
+  },
+  {
+   "Key": "g2-mg-4-makes-cooing-sounds",
+   "GuideKey": "4-makes-cooing-sounds",
+   "MilestoneText": "Makes cooing sounds",
+   "AgeMonths": 4,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 8
+  },
+  {
+   "Key": "g2-mg-4-turns-head-toward-your-voice",
+   "GuideKey": "4-turns-head-toward-your-voice",
+   "MilestoneText": "Turns head toward your voice",
+   "AgeMonths": 4,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 9
+  },
+  {
+   "Key": "g2-mg-4-looks-at-their-hands-with-interest",
+   "GuideKey": "4-looks-at-their-hands-with-interest",
+   "MilestoneText": "Looks at their hands with interest",
+   "AgeMonths": 4,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 10
+  },
+  {
+   "Key": "g2-mg-4-holds-head-steady-when-you-hold-them",
+   "GuideKey": "4-holds-head-steady-when-you-hold-them",
+   "MilestoneText": "Holds head steady when you hold them",
+   "AgeMonths": 4,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 11
+  },
+  {
+   "Key": "g2-mg-4-brings-hands-to-mouth",
+   "GuideKey": "4-brings-hands-to-mouth",
+   "MilestoneText": "Brings hands to mouth",
+   "AgeMonths": 4,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 12
+  },
+  {
+   "Key": "g2-mg-6-knows-familiar-people",
+   "GuideKey": "6-knows-familiar-people",
+   "MilestoneText": "Knows familiar people",
+   "AgeMonths": 6,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 13
+  },
+  {
+   "Key": "g2-mg-6-laughs",
+   "GuideKey": "6-laughs",
+   "MilestoneText": "Laughs",
+   "AgeMonths": 6,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 14
+  },
+  {
+   "Key": "g2-mg-6-blows-raspberries",
+   "GuideKey": "6-blows-raspberries",
+   "MilestoneText": "Blows raspberries",
+   "AgeMonths": 6,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 15
+  },
+  {
+   "Key": "g2-mg-6-reaches-to-grab-a-toy",
+   "GuideKey": "6-reaches-to-grab-a-toy",
+   "MilestoneText": "Reaches to grab a toy",
+   "AgeMonths": 6,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 16
+  },
+  {
+   "Key": "g2-mg-6-rolls-from-tummy-to-back",
+   "GuideKey": "6-rolls-from-tummy-to-back",
+   "MilestoneText": "Rolls from tummy to back",
+   "AgeMonths": 6,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 17
+  },
+  {
+   "Key": "g2-mg-6-leans-on-hands-for-support-when-sitting",
+   "GuideKey": "6-leans-on-hands-for-support-when-sitting",
+   "MilestoneText": "Leans on hands for support when sitting",
+   "AgeMonths": 6,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 18
+  },
+  {
+   "Key": "g2-mg-9-looks-when-you-call-their-name",
+   "GuideKey": "9-looks-when-you-call-their-name",
+   "MilestoneText": "Looks when you call their name",
+   "AgeMonths": 9,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 19
+  },
+  {
+   "Key": "g2-mg-9-smiles-or-laughs-at-peek-a-boo",
+   "GuideKey": "9-smiles-or-laughs-at-peek-a-boo",
+   "MilestoneText": "Smiles or laughs at peek-a-boo",
+   "AgeMonths": 9,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 20
+  },
+  {
+   "Key": "g2-mg-9-makes-sounds-like-mamama-and-bababa",
+   "GuideKey": "9-makes-sounds-like-mamama-and-bababa",
+   "MilestoneText": "Makes sounds like mamama and bababa",
+   "AgeMonths": 9,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 21
+  },
+  {
+   "Key": "g2-mg-9-looks-for-things-dropped-out-of-sight",
+   "GuideKey": "9-looks-for-things-dropped-out-of-sight",
+   "MilestoneText": "Looks for things dropped out of sight",
+   "AgeMonths": 9,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 22
+  },
+  {
+   "Key": "g2-mg-9-sits-without-support",
+   "GuideKey": "9-sits-without-support",
+   "MilestoneText": "Sits without support",
+   "AgeMonths": 9,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 23
+  },
+  {
+   "Key": "g2-mg-9-moves-things-from-one-hand-to-the-other",
+   "GuideKey": "9-moves-things-from-one-hand-to-the-other",
+   "MilestoneText": "Moves things from one hand to the other",
+   "AgeMonths": 9,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 24
+  },
+  {
+   "Key": "g2-mg-12-plays-games-like-pat-a-cake",
+   "GuideKey": "12-plays-games-like-pat-a-cake",
+   "MilestoneText": "Plays games like pat-a-cake",
+   "AgeMonths": 12,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 25
+  },
+  {
+   "Key": "g2-mg-12-waves-bye-bye",
+   "GuideKey": "12-waves-bye-bye",
+   "MilestoneText": "Waves bye-bye",
+   "AgeMonths": 12,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 26,
+   "HowToHelpText": "Wave every time someone leaves, then wait a moment for a wave back."
+  },
+  {
+   "Key": "g2-mg-12-calls-a-parent-mama-dada-or-a-special-na",
+   "GuideKey": "12-calls-a-parent-mama-dada-or-a-special-na",
+   "MilestoneText": "Calls a parent mama, dada or a special name",
+   "AgeMonths": 12,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 27
+  },
+  {
+   "Key": "g2-mg-12-puts-something-in-a-container",
+   "GuideKey": "12-puts-something-in-a-container",
+   "MilestoneText": "Puts something in a container",
+   "AgeMonths": 12,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 28
+  },
+  {
+   "Key": "g2-mg-12-pulls-up-to-stand",
+   "GuideKey": "12-pulls-up-to-stand",
+   "MilestoneText": "Pulls up to stand",
+   "AgeMonths": 12,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 29
+  },
+  {
+   "Key": "g2-mg-12-walks-holding-on-to-furniture",
+   "GuideKey": "12-walks-holding-on-to-furniture",
+   "MilestoneText": "Walks holding on to furniture",
+   "AgeMonths": 12,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 30
+  },
+  {
+   "Key": "g2-mg-15-claps-when-excited",
+   "GuideKey": "15-claps-when-excited",
+   "MilestoneText": "Claps when excited",
+   "AgeMonths": 15,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 31
+  },
+  {
+   "Key": "g2-mg-15-tries-one-or-two-words-besides-mama-or-d",
+   "GuideKey": "15-tries-one-or-two-words-besides-mama-or-d",
+   "MilestoneText": "Tries one or two words besides mama or dada",
+   "AgeMonths": 15,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 32
+  },
+  {
+   "Key": "g2-mg-15-points-to-ask-for-something",
+   "GuideKey": "15-points-to-ask-for-something",
+   "MilestoneText": "Points to ask for something",
+   "AgeMonths": 15,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 33
+  },
+  {
+   "Key": "g2-mg-15-stacks-two-small-things",
+   "GuideKey": "15-stacks-two-small-things",
+   "MilestoneText": "Stacks two small things",
+   "AgeMonths": 15,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 34
+  },
+  {
+   "Key": "g2-mg-15-takes-a-few-steps-alone",
+   "GuideKey": "15-takes-a-few-steps-alone",
+   "MilestoneText": "Takes a few steps alone",
+   "AgeMonths": 15,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 35
+  },
+  {
+   "Key": "g2-mg-15-feeds-themself-with-fingers",
+   "GuideKey": "15-feeds-themself-with-fingers",
+   "MilestoneText": "Feeds themself with fingers",
+   "AgeMonths": 15,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 36
+  },
+  {
+   "Key": "g2-mg-18-points-to-show-you-something-interesting",
+   "GuideKey": "18-points-to-show-you-something-interesting",
+   "MilestoneText": "Points to show you something interesting",
+   "AgeMonths": 18,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 37
+  },
+  {
+   "Key": "g2-mg-18-tries-three-or-more-words-besides-mama-o",
+   "GuideKey": "18-tries-three-or-more-words-besides-mama-o",
+   "MilestoneText": "Tries three or more words besides mama or dada",
+   "AgeMonths": 18,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 38
+  },
+  {
+   "Key": "g2-mg-18-copies-you-doing-chores",
+   "GuideKey": "18-copies-you-doing-chores",
+   "MilestoneText": "Copies you doing chores",
+   "AgeMonths": 18,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 39
+  },
+  {
+   "Key": "g2-mg-18-walks-without-holding-on",
+   "GuideKey": "18-walks-without-holding-on",
+   "MilestoneText": "Walks without holding on",
+   "AgeMonths": 18,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 40
+  },
+  {
+   "Key": "g2-mg-18-scribbles",
+   "GuideKey": "18-scribbles",
+   "MilestoneText": "Scribbles",
+   "AgeMonths": 18,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 41
+  },
+  {
+   "Key": "g2-mg-18-climbs-on-and-off-a-couch",
+   "GuideKey": "18-climbs-on-and-off-a-couch",
+   "MilestoneText": "Climbs on and off a couch",
+   "AgeMonths": 18,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 42
+  },
+  {
+   "Key": "g2-mg-24-notices-when-others-are-hurt-or-upset",
+   "GuideKey": "24-notices-when-others-are-hurt-or-upset",
+   "MilestoneText": "Notices when others are hurt or upset",
+   "AgeMonths": 24,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 43
+  },
+  {
+   "Key": "g2-mg-24-says-two-words-together-like-more-milk",
+   "GuideKey": "24-says-two-words-together-like-more-milk",
+   "MilestoneText": "Says two words together, like more milk",
+   "AgeMonths": 24,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 44
+  },
+  {
+   "Key": "g2-mg-24-points-to-two-body-parts-when-asked",
+   "GuideKey": "24-points-to-two-body-parts-when-asked",
+   "MilestoneText": "Points to two body parts when asked",
+   "AgeMonths": 24,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 45
+  },
+  {
+   "Key": "g2-mg-24-plays-with-more-than-one-toy-at-once",
+   "GuideKey": "24-plays-with-more-than-one-toy-at-once",
+   "MilestoneText": "Plays with more than one toy at once",
+   "AgeMonths": 24,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 46
+  },
+  {
+   "Key": "g2-mg-24-kicks-a-ball",
+   "GuideKey": "24-kicks-a-ball",
+   "MilestoneText": "Kicks a ball",
+   "AgeMonths": 24,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 47,
+   "HowToHelpText": "Roll a big soft ball back and forth, then show a small kick."
+  },
+  {
+   "Key": "g2-mg-24-runs",
+   "GuideKey": "24-runs",
+   "MilestoneText": "Runs",
+   "AgeMonths": 24,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 48
+  },
+  {
+   "Key": "g2-mg-30-plays-next-to-other-children-sometimes-w",
+   "GuideKey": "30-plays-next-to-other-children-sometimes-w",
+   "MilestoneText": "Plays next to other children, sometimes with them",
+   "AgeMonths": 30,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 49
+  },
+  {
+   "Key": "g2-mg-30-says-about-50-words",
+   "GuideKey": "30-says-about-50-words",
+   "MilestoneText": "Says about 50 words",
+   "AgeMonths": 30,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 50
+  },
+  {
+   "Key": "g2-mg-30-follows-two-step-directions",
+   "GuideKey": "30-follows-two-step-directions",
+   "MilestoneText": "Follows two-step directions",
+   "AgeMonths": 30,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 51
+  },
+  {
+   "Key": "g2-mg-30-knows-at-least-one-color",
+   "GuideKey": "30-knows-at-least-one-color",
+   "MilestoneText": "Knows at least one color",
+   "AgeMonths": 30,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 52
+  },
+  {
+   "Key": "g2-mg-30-jumps-with-both-feet",
+   "GuideKey": "30-jumps-with-both-feet",
+   "MilestoneText": "Jumps with both feet",
+   "AgeMonths": 30,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 53
+  },
+  {
+   "Key": "g2-mg-30-turns-book-pages-one-at-a-time",
+   "GuideKey": "30-turns-book-pages-one-at-a-time",
+   "MilestoneText": "Turns book pages one at a time",
+   "AgeMonths": 30,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 54
+  },
+  {
+   "Key": "g2-mg-36-calms-down-within-10-minutes-after-you-l",
+   "GuideKey": "36-calms-down-within-10-minutes-after-you-l",
+   "MilestoneText": "Calms down within 10 minutes after you leave",
+   "AgeMonths": 36,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 55
+  },
+  {
+   "Key": "g2-mg-36-talks-well-enough-for-others-to-understa",
+   "GuideKey": "36-talks-well-enough-for-others-to-understa",
+   "MilestoneText": "Talks well enough for others to understand, most of the time",
+   "AgeMonths": 36,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 56
+  },
+  {
+   "Key": "g2-mg-36-asks-who-what-where-or-why",
+   "GuideKey": "36-asks-who-what-where-or-why",
+   "MilestoneText": "Asks who, what, where or why",
+   "AgeMonths": 36,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 57
+  },
+  {
+   "Key": "g2-mg-36-draws-a-circle-when-you-show-how",
+   "GuideKey": "36-draws-a-circle-when-you-show-how",
+   "MilestoneText": "Draws a circle when you show how",
+   "AgeMonths": 36,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 58
+  },
+  {
+   "Key": "g2-mg-36-strings-large-beads",
+   "GuideKey": "36-strings-large-beads",
+   "MilestoneText": "Strings large beads",
+   "AgeMonths": 36,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 59
+  },
+  {
+   "Key": "g2-mg-36-uses-a-fork",
+   "GuideKey": "36-uses-a-fork",
+   "MilestoneText": "Uses a fork",
+   "AgeMonths": 36,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 60
+  },
+  {
+   "Key": "g2-mg-48-comforts-others-who-are-hurt-or-sad",
+   "GuideKey": "48-comforts-others-who-are-hurt-or-sad",
+   "MilestoneText": "Comforts others who are hurt or sad",
+   "AgeMonths": 48,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 61
+  },
+  {
+   "Key": "g2-mg-48-says-sentences-with-four-or-more-words",
+   "GuideKey": "48-says-sentences-with-four-or-more-words",
+   "MilestoneText": "Says sentences with four or more words",
+   "AgeMonths": 48,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 62
+  },
+  {
+   "Key": "g2-mg-48-names-a-few-colors",
+   "GuideKey": "48-names-a-few-colors",
+   "MilestoneText": "Names a few colors",
+   "AgeMonths": 48,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 63
+  },
+  {
+   "Key": "g2-mg-48-draws-a-person-with-three-or-more-parts",
+   "GuideKey": "48-draws-a-person-with-three-or-more-parts",
+   "MilestoneText": "Draws a person with three or more parts",
+   "AgeMonths": 48,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 64
+  },
+  {
+   "Key": "g2-mg-48-catches-a-large-ball-most-of-the-time",
+   "GuideKey": "48-catches-a-large-ball-most-of-the-time",
+   "MilestoneText": "Catches a large ball most of the time",
+   "AgeMonths": 48,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 65
+  },
+  {
+   "Key": "g2-mg-48-unbuttons-some-buttons",
+   "GuideKey": "48-unbuttons-some-buttons",
+   "MilestoneText": "Unbuttons some buttons",
+   "AgeMonths": 48,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 66
+  },
+  {
+   "Key": "g2-mg-60-follows-rules-or-takes-turns-in-games",
+   "GuideKey": "60-follows-rules-or-takes-turns-in-games",
+   "MilestoneText": "Follows rules or takes turns in games",
+   "AgeMonths": 60,
+   "Area": "Social",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 67
+  },
+  {
+   "Key": "g2-mg-60-tells-a-story-with-at-least-two-events",
+   "GuideKey": "60-tells-a-story-with-at-least-two-events",
+   "MilestoneText": "Tells a story with at least two events",
+   "AgeMonths": 60,
+   "Area": "Language",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 68
+  },
+  {
+   "Key": "g2-mg-60-counts-to-10",
+   "GuideKey": "60-counts-to-10",
+   "MilestoneText": "Counts to 10",
+   "AgeMonths": 60,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 69
+  },
+  {
+   "Key": "g2-mg-60-writes-some-letters-in-their-name",
+   "GuideKey": "60-writes-some-letters-in-their-name",
+   "MilestoneText": "Writes some letters in their name",
+   "AgeMonths": 60,
+   "Area": "Thinking",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 70
+  },
+  {
+   "Key": "g2-mg-60-buttons-some-buttons",
+   "GuideKey": "60-buttons-some-buttons",
+   "MilestoneText": "Buttons some buttons",
+   "AgeMonths": 60,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 71
+  },
+  {
+   "Key": "g2-mg-60-hops-on-one-foot",
+   "GuideKey": "60-hops-on-one-foot",
+   "MilestoneText": "Hops on one foot",
+   "AgeMonths": 60,
+   "Area": "Movement",
+   "SourceName": "CDC: Learn the Signs. Act Early.",
+   "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
+   "SortOrder": 72
+  }
+ ],
+ "DNARanges": [
+  {
+   "Key": "g2-dr-parent-or-child",
+   "Relationship": "Parent or child",
+   "LowCM": 2376,
+   "AverageCM": 3485,
+   "HighCM": 3720,
+   "GenerationsBack": 1,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 1
+  },
+  {
+   "Key": "g2-dr-full-brother-or-sister",
+   "Relationship": "Full brother or sister",
+   "LowCM": 1613,
+   "AverageCM": 2613,
+   "HighCM": 3488,
+   "GenerationsBack": 1,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 2
+  },
+  {
+   "Key": "g2-dr-grandparent-or-grandchild",
+   "Relationship": "Grandparent or grandchild",
+   "LowCM": 984,
+   "AverageCM": 1754,
+   "HighCM": 2462,
+   "GenerationsBack": 2,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 3
+  },
+  {
+   "Key": "g2-dr-aunt-uncle-niece-or-nephew",
+   "Relationship": "Aunt, uncle, niece or nephew",
+   "LowCM": 1201,
+   "AverageCM": 1741,
+   "HighCM": 2282,
+   "GenerationsBack": 2,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 4
+  },
+  {
+   "Key": "g2-dr-half-brother-or-sister",
+   "Relationship": "Half brother or sister",
+   "LowCM": 1160,
+   "AverageCM": 1759,
+   "HighCM": 2436,
+   "GenerationsBack": 1,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 5
+  },
+  {
+   "Key": "g2-dr-great-grandparent",
+   "Relationship": "Great-grandparent",
+   "LowCM": 485,
+   "AverageCM": 887,
+   "HighCM": 1486,
+   "GenerationsBack": 3,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 6
+  },
+  {
+   "Key": "g2-dr-first-cousin",
+   "Relationship": "First cousin",
+   "LowCM": 396,
+   "AverageCM": 866,
+   "HighCM": 1397,
+   "GenerationsBack": 2,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 7
+  },
+  {
+   "Key": "g2-dr-great-aunt-or-great-uncle",
+   "Relationship": "Great-aunt or great-uncle",
+   "LowCM": 330,
+   "AverageCM": 850,
+   "HighCM": 1467,
+   "GenerationsBack": 3,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 8
+  },
+  {
+   "Key": "g2-dr-half-aunt-or-uncle",
+   "Relationship": "Half aunt or uncle",
+   "LowCM": 492,
+   "AverageCM": 871,
+   "HighCM": 1315,
+   "GenerationsBack": 2,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 9
+  },
+  {
+   "Key": "g2-dr-first-cousin-once-removed",
+   "Relationship": "First cousin once removed",
+   "LowCM": 102,
+   "AverageCM": 433,
+   "HighCM": 980,
+   "GenerationsBack": 3,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 10
+  },
+  {
+   "Key": "g2-dr-half-first-cousin",
+   "Relationship": "Half first cousin",
+   "LowCM": 156,
+   "AverageCM": 449,
+   "HighCM": 979,
+   "GenerationsBack": 2,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 11
+  },
+  {
+   "Key": "g2-dr-second-cousin",
+   "Relationship": "Second cousin",
+   "LowCM": 41,
+   "AverageCM": 229,
+   "HighCM": 592,
+   "GenerationsBack": 3,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 12
+  },
+  {
+   "Key": "g2-dr-second-cousin-once-removed",
+   "Relationship": "Second cousin once removed",
+   "LowCM": 14,
+   "AverageCM": 122,
+   "HighCM": 353,
+   "GenerationsBack": 4,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 13
+  },
+  {
+   "Key": "g2-dr-third-cousin",
+   "Relationship": "Third cousin",
+   "LowCM": 0,
+   "AverageCM": 73,
+   "HighCM": 234,
+   "GenerationsBack": 4,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 14
+  },
+  {
+   "Key": "g2-dr-fourth-cousin",
+   "Relationship": "Fourth cousin",
+   "LowCM": 0,
+   "AverageCM": 35,
+   "HighCM": 139,
+   "GenerationsBack": 5,
+   "SourceName": "Shared cM Project",
+   "SourceURL": "https://dnapainter.com/tools/sharedcmv4-beta",
+   "VersionText": "Version 4, March 2020",
+   "License": "CC BY 4.0, Blaine T. Bettinger",
+   "SortOrder": 15
+  }
+ ],
+ "JournalPrompts": [
+  {
+   "Key": "g2-jp-favorite-food",
+   "PromptText": "What is your favorite food?",
+   "PromptKind": "Interview",
+   "ForAge": "Kids",
+   "InterviewTopic": "Birthday",
+   "QuestionKey": "favorite-food",
+   "SortOrder": 101
+  },
+  {
+   "Key": "g2-jp-best-friend",
+   "PromptText": "Who is your best friend?",
+   "PromptKind": "Interview",
+   "ForAge": "Kids",
+   "InterviewTopic": "Birthday",
+   "QuestionKey": "best-friend",
+   "SortOrder": 102
+  },
+  {
+   "Key": "g2-jp-scared-of",
+   "PromptText": "What are you scared of?",
+   "PromptKind": "Interview",
+   "ForAge": "Kids",
+   "InterviewTopic": "Birthday",
+   "QuestionKey": "scared-of",
+   "SortOrder": 103
+  },
+  {
+   "Key": "g2-jp-grow-up",
+   "PromptText": "What will you be when you grow up?",
+   "PromptKind": "Interview",
+   "ForAge": "Kids",
+   "InterviewTopic": "Birthday",
+   "QuestionKey": "grow-up",
+   "SortOrder": 104
+  },
+  {
+   "Key": "g2-jp-grown-ups",
+   "PromptText": "What do grown-ups do all day?",
+   "PromptKind": "Interview",
+   "ForAge": "Kids",
+   "InterviewTopic": "Birthday",
+   "QuestionKey": "grown-ups",
+   "SortOrder": 105
+  },
+  {
+   "Key": "g2-jp-proud",
+   "PromptText": "What are you proud of this year?",
+   "PromptKind": "Interview",
+   "ForAge": "Kids",
+   "InterviewTopic": "Birthday",
+   "QuestionKey": "proud",
+   "SortOrder": 106
+  },
+  {
+   "Key": "g2-jp-wish",
+   "PromptText": "If you could change one rule, which one?",
+   "PromptKind": "Interview",
+   "ForAge": "Kids",
+   "InterviewTopic": "Birthday",
+   "QuestionKey": "wish",
+   "SortOrder": 107
+  },
+  {
+   "Key": "g2-jp-where-did-you-live-as-a-little-k",
+   "PromptText": "Where did you live as a little kid? What could you hear at night?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Growing up",
+   "QuestionKey": "where-did-you-live-as-a-little-k",
+   "SortOrder": 108
+  },
+  {
+   "Key": "g2-jp-what-did-you-do-when-you-were-si",
+   "PromptText": "What did you do when you were sick and home from school?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Growing up",
+   "QuestionKey": "what-did-you-do-when-you-were-si",
+   "SortOrder": 109
+  },
+  {
+   "Key": "g2-jp-who-was-the-funniest-person-in-t",
+   "PromptText": "Who was the funniest person in the family?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Growing up",
+   "QuestionKey": "who-was-the-funniest-person-in-t",
+   "SortOrder": 110
+  },
+  {
+   "Key": "g2-jp-what-got-you-in-trouble",
+   "PromptText": "What got you in trouble?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Growing up",
+   "QuestionKey": "what-got-you-in-trouble",
+   "SortOrder": 111
+  },
+  {
+   "Key": "g2-jp-how-did-you-two-meet-what-did-yo",
+   "PromptText": "How did you two meet? What did you think at first?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Love and family",
+   "QuestionKey": "how-did-you-two-meet-what-did-yo",
+   "SortOrder": 112
+  },
+  {
+   "Key": "g2-jp-what-do-you-remember-about-the-d",
+   "PromptText": "What do you remember about the day your first child was born?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Love and family",
+   "QuestionKey": "what-do-you-remember-about-the-d",
+   "SortOrder": 113
+  },
+  {
+   "Key": "g2-jp-what-did-your-parents-worry-abou",
+   "PromptText": "What did your parents worry about?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Love and family",
+   "QuestionKey": "what-did-your-parents-worry-abou",
+   "SortOrder": 114
+  },
+  {
+   "Key": "g2-jp-what-do-you-wish-you-had-asked-y",
+   "PromptText": "What do you wish you had asked your mother?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Love and family",
+   "QuestionKey": "what-do-you-wish-you-had-asked-y",
+   "SortOrder": 115
+  },
+  {
+   "Key": "g2-jp-what-was-your-first-job-what-did",
+   "PromptText": "What was your first job? What did it pay?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Work and money",
+   "QuestionKey": "what-was-your-first-job-what-did",
+   "SortOrder": 116
+  },
+  {
+   "Key": "g2-jp-what-did-a-big-grocery-trip-cost",
+   "PromptText": "What did a big grocery trip cost?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Work and money",
+   "QuestionKey": "what-did-a-big-grocery-trip-cost",
+   "SortOrder": 117
+  },
+  {
+   "Key": "g2-jp-what-work-were-you-best-at",
+   "PromptText": "What work were you best at?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Work and money",
+   "QuestionKey": "what-work-were-you-best-at",
+   "SortOrder": 118
+  },
+  {
+   "Key": "g2-jp-when-were-you-broke-and-what-did",
+   "PromptText": "When were you broke, and what did you do?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Work and money",
+   "QuestionKey": "when-were-you-broke-and-what-did",
+   "SortOrder": 119
+  },
+  {
+   "Key": "g2-jp-what-was-the-hardest-year-what-g",
+   "PromptText": "What was the hardest year? What got you through it?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Hard times",
+   "QuestionKey": "what-was-the-hardest-year-what-g",
+   "SortOrder": 120
+  },
+  {
+   "Key": "g2-jp-what-do-you-miss-most",
+   "PromptText": "What do you miss most?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Hard times",
+   "QuestionKey": "what-do-you-miss-most",
+   "SortOrder": 121
+  },
+  {
+   "Key": "g2-jp-what-would-you-tell-yourself-at",
+   "PromptText": "What would you tell yourself at 20?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Hard times",
+   "QuestionKey": "what-would-you-tell-yourself-at",
+   "SortOrder": 122
+  },
+  {
+   "Key": "g2-jp-what-should-never-be-thrown-away",
+   "PromptText": "What should never be thrown away, and why?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Hand it down",
+   "QuestionKey": "what-should-never-be-thrown-away",
+   "SortOrder": 123
+  },
+  {
+   "Key": "g2-jp-what-recipe-only-you-know",
+   "PromptText": "What recipe only you know?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Hand it down",
+   "QuestionKey": "what-recipe-only-you-know",
+   "SortOrder": 124
+  },
+  {
+   "Key": "g2-jp-how-do-you-want-to-be-remembered",
+   "PromptText": "How do you want to be remembered?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Hand it down",
+   "QuestionKey": "how-do-you-want-to-be-remembered",
+   "SortOrder": 125
+  },
+  {
+   "Key": "g2-jp-what-do-you-hope-we-keep-doing",
+   "PromptText": "What do you hope we keep doing?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Hand it down",
+   "QuestionKey": "what-do-you-hope-we-keep-doing",
+   "SortOrder": 126
+  },
+  {
+   "Key": "g2-jp-first-home",
+   "PromptText": "Where did you live as a little girl?",
+   "PromptKind": "Interview",
+   "ForAge": "Older relatives",
+   "InterviewTopic": "Growing up",
+   "QuestionKey": "first-home",
+   "IsBuiltIn": false,
+   "SortOrder": 127
+  }
+ ],
+ "HouseRuleIdeas": [
+  {
+   "Key": "g2-ri-screens-stay-in-shared-rooms",
+   "RuleText": "Screens stay in shared rooms",
+   "Topic": "Screens",
+   "ForWho": "Children",
+   "FromAge": 5,
+   "UntilAge": 8,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 1
+  },
+  {
+   "Key": "g2-ri-all-screens-off-an-hour-before-bed",
+   "RuleText": "All screens off an hour before bed",
+   "Topic": "Screens",
+   "ForWho": "Children",
+   "FromAge": 5,
+   "UntilAge": 8,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 2,
+   "WhyText": "It is easier to fall asleep when your eyes and head have slowed down."
+  },
+  {
+   "Key": "g2-ri-a-grown-up-knows-where-you-are-always",
+   "RuleText": "A grown-up knows where you are, always",
+   "Topic": "Safety",
+   "ForWho": "Children",
+   "FromAge": 5,
+   "UntilAge": 8,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 3
+  },
+  {
+   "Key": "g2-ri-make-your-bed-and-put-your-plate-in-the-",
+   "RuleText": "Make your bed and put your plate in the sink",
+   "Topic": "Chores",
+   "ForWho": "Children",
+   "FromAge": 5,
+   "UntilAge": 8,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 4
+  },
+  {
+   "Key": "g2-ri-we-try-one-bite",
+   "RuleText": "We try one bite",
+   "Topic": "Food",
+   "ForWho": "Children",
+   "FromAge": 5,
+   "UntilAge": 8,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 5
+  },
+  {
+   "Key": "g2-ri-homework-and-one-chore-before-games",
+   "RuleText": "Homework and one chore before games",
+   "Topic": "Screens",
+   "ForWho": "Children",
+   "FromAge": 9,
+   "UntilAge": 12,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 6
+  },
+  {
+   "Key": "g2-ri-new-apps-get-a-yes-from-a-parent-first",
+   "RuleText": "New apps get a yes from a parent first",
+   "Topic": "Screens",
+   "ForWho": "Children",
+   "FromAge": 9,
+   "UntilAge": 12,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 7
+  },
+  {
+   "Key": "g2-ri-never-share-your-address-school-or-photo",
+   "RuleText": "Never share your address, school or photos with someone you only know online",
+   "Topic": "Safety",
+   "ForWho": "Children",
+   "FromAge": 9,
+   "UntilAge": 12,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 8
+  },
+  {
+   "Key": "g2-ri-one-daily-job-and-one-weekly-job",
+   "RuleText": "One daily job and one weekly job",
+   "Topic": "Chores",
+   "ForWho": "Children",
+   "FromAge": 9,
+   "UntilAge": 12,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 9
+  },
+  {
+   "Key": "g2-ri-friends-over-when-an-adult-is-home",
+   "RuleText": "Friends over when an adult is home",
+   "Topic": "Guests",
+   "ForWho": "Children",
+   "FromAge": 9,
+   "UntilAge": 12,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 10
+  },
+  {
+   "Key": "g2-ri-text-when-plans-change-before-they-chang",
+   "RuleText": "Text when plans change, before they change",
+   "Topic": "Curfew",
+   "ForWho": "Children",
+   "FromAge": 13,
+   "UntilAge": 17,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 11
+  },
+  {
+   "Key": "g2-ri-phones-charge-outside-bedrooms-at-night",
+   "RuleText": "Phones charge outside bedrooms at night",
+   "Topic": "Screens",
+   "ForWho": "Children",
+   "FromAge": 13,
+   "UntilAge": 17,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 12
+  },
+  {
+   "Key": "g2-ri-call-for-a-ride-any-time-no-questions-un",
+   "RuleText": "Call for a ride any time, no questions until morning",
+   "Topic": "Safety",
+   "ForWho": "Children",
+   "FromAge": 13,
+   "UntilAge": 17,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 13
+  },
+  {
+   "Key": "g2-ri-no-phone-while-driving-ever",
+   "RuleText": "No phone while driving, ever",
+   "Topic": "Driving",
+   "ForWho": "Children",
+   "FromAge": 13,
+   "UntilAge": 17,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 14
+  },
+  {
+   "Key": "g2-ri-you-pay-for-extras-we-pay-for-needs",
+   "RuleText": "You pay for extras, we pay for needs",
+   "Topic": "Money",
+   "ForWho": "Children",
+   "FromAge": 13,
+   "UntilAge": 17,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 15
+  },
+  {
+   "Key": "g2-ri-bills-are-split-and-paid-by-the-1st",
+   "RuleText": "Bills are split and paid by the 1st",
+   "Topic": "Bills",
+   "ForWho": "Roommates",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 16
+  },
+  {
+   "Key": "g2-ri-kitchen-clean-before-bed",
+   "RuleText": "Kitchen clean before bed",
+   "Topic": "Cleaning",
+   "ForWho": "Roommates",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 17
+  },
+  {
+   "Key": "g2-ri-ask-before-someone-stays-more-than-two-n",
+   "RuleText": "Ask before someone stays more than two nights",
+   "Topic": "Guests",
+   "ForWho": "Roommates",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 18
+  },
+  {
+   "Key": "g2-ri-quiet-after-10-on-weeknights",
+   "RuleText": "Quiet after 10 on weeknights",
+   "Topic": "Noise",
+   "ForWho": "Roommates",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 19,
+   "NotAfterTime": "22:00"
+  },
+  {
+   "Key": "g2-ri-replace-what-you-finish",
+   "RuleText": "Replace what you finish",
+   "Topic": "Shared things",
+   "ForWho": "Roommates",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 20
+  },
+  {
+   "Key": "g2-ri-one-hour-of-games-on-a-school-day",
+   "RuleText": "One hour of games on a school day",
+   "Topic": "Screens",
+   "ForWho": "Children",
+   "FromAge": 9,
+   "UntilAge": 12,
+   "LimitNumber": 60,
+   "LimitUnit": "minutes a day",
+   "DayKind": "School day",
+   "WhyText": "So there is time left for friends, sleep and being bored.",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 21
+  },
+  {
+   "Key": "g2-ri-home-by-9-on-a-school-night",
+   "RuleText": "Home by 9 on a school night",
+   "Topic": "Curfew",
+   "ForWho": "Children",
+   "FromAge": 13,
+   "UntilAge": 17,
+   "NotAfterTime": "21:00",
+   "DayKind": "School day",
+   "WhyText": "Morning comes at the same time either way.",
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 22
+  }
+ ],
+ "CareSymbols": [
+  {
+   "Key": "g3-cs-tub-1-dot",
+   "LookText": "Tub, 1 dot",
+   "SymbolKind": "Wash",
+   "MeaningText": "Wash cold, up to about 85 °F",
+   "MaxTemperatureF": 85,
+   "WashHow": "Machine cold",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 1
+  },
+  {
+   "Key": "g3-cs-tub-2-dots",
+   "LookText": "Tub, 2 dots",
+   "SymbolKind": "Wash",
+   "MeaningText": "Wash warm, up to about 105 °F",
+   "MaxTemperatureF": 105,
+   "WashHow": "Machine warm",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 2
+  },
+  {
+   "Key": "g3-cs-tub-3-dots",
+   "LookText": "Tub, 3 dots",
+   "SymbolKind": "Wash",
+   "MeaningText": "Wash hot, up to about 120 °F",
+   "MaxTemperatureF": 120,
+   "WashHow": "Machine hot",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 3
+  },
+  {
+   "Key": "g3-cs-tub-line-under-it",
+   "LookText": "Tub, line under it",
+   "SymbolKind": "Wash",
+   "MeaningText": "Use the permanent press cycle. It spins slower and cools before the spin, so fewer wrinkles",
+   "WashHow": "Machine warm",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 4
+  },
+  {
+   "Key": "g3-cs-tub-2-lines-under-it",
+   "LookText": "Tub, 2 lines under it",
+   "SymbolKind": "Wash",
+   "MeaningText": "Use the gentle cycle",
+   "WashHow": "Gentle",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 5
+  },
+  {
+   "Key": "g3-cs-tub-with-a-hand",
+   "LookText": "Tub with a hand",
+   "SymbolKind": "Wash",
+   "MeaningText": "Wash by hand in cool water. Press the water out, never wring",
+   "WashHow": "Hand wash",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 6
+  },
+  {
+   "Key": "g3-cs-tub-crossed-out",
+   "LookText": "Tub crossed out",
+   "SymbolKind": "Wash",
+   "MeaningText": "Do not wash",
+   "WashHow": "Do not wash",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 7
+  },
+  {
+   "Key": "g3-cs-empty-triangle",
+   "LookText": "Empty triangle",
+   "SymbolKind": "Bleach",
+   "MeaningText": "Any bleach is fine",
+   "Bleach": "Any",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 8
+  },
+  {
+   "Key": "g3-cs-triangle-with-2-lines",
+   "LookText": "Triangle with 2 lines",
+   "SymbolKind": "Bleach",
+   "MeaningText": "Only oxygen bleach, never chlorine",
+   "Bleach": "Non-chlorine only",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 9
+  },
+  {
+   "Key": "g3-cs-triangle-crossed-out",
+   "LookText": "Triangle crossed out",
+   "SymbolKind": "Bleach",
+   "MeaningText": "No bleach at all",
+   "Bleach": "Never",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 10
+  },
+  {
+   "Key": "g3-cs-circle-in-square-1-dot",
+   "LookText": "Circle in square, 1 dot",
+   "SymbolKind": "Dry",
+   "MeaningText": "Tumble dry on low",
+   "DryHow": "Tumble low",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 11
+  },
+  {
+   "Key": "g3-cs-circle-in-square-2-dots",
+   "LookText": "Circle in square, 2 dots",
+   "SymbolKind": "Dry",
+   "MeaningText": "Tumble dry on medium",
+   "DryHow": "Tumble medium",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 12
+  },
+  {
+   "Key": "g3-cs-circle-in-square-3-dots",
+   "LookText": "Circle in square, 3 dots",
+   "SymbolKind": "Dry",
+   "MeaningText": "Tumble dry on high",
+   "DryHow": "Tumble high",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 13
+  },
+  {
+   "Key": "g3-cs-circle-in-square-crossed-out",
+   "LookText": "Circle in square, crossed out",
+   "SymbolKind": "Dry",
+   "MeaningText": "Keep it out of the dryer",
+   "DryHow": "Do not tumble",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 14
+  },
+  {
+   "Key": "g3-cs-square-curve-at-the-top",
+   "LookText": "Square, curve at the top",
+   "SymbolKind": "Dry",
+   "MeaningText": "Hang it on a line to dry",
+   "DryHow": "Hang",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 15
+  },
+  {
+   "Key": "g3-cs-square-3-lines-down",
+   "LookText": "Square, 3 lines down",
+   "SymbolKind": "Dry",
+   "MeaningText": "Hang it dripping wet. Do not spin or wring",
+   "DryHow": "Hang",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 16
+  },
+  {
+   "Key": "g3-cs-square-1-line-across",
+   "LookText": "Square, 1 line across",
+   "SymbolKind": "Dry",
+   "MeaningText": "Dry it flat on a towel",
+   "DryHow": "Lay flat",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 17
+  },
+  {
+   "Key": "g3-cs-iron-1-dot",
+   "LookText": "Iron, 1 dot",
+   "SymbolKind": "Iron",
+   "MeaningText": "Iron on low, about 230 °F. For nylon and other synthetics",
+   "MaxTemperatureF": 230,
+   "IronHow": "Low",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 18
+  },
+  {
+   "Key": "g3-cs-iron-2-dots",
+   "LookText": "Iron, 2 dots",
+   "SymbolKind": "Iron",
+   "MeaningText": "Iron on medium, about 300 °F. For wool, silk and polyester",
+   "MaxTemperatureF": 300,
+   "IronHow": "Medium",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 19
+  },
+  {
+   "Key": "g3-cs-iron-3-dots",
+   "LookText": "Iron, 3 dots",
+   "SymbolKind": "Iron",
+   "MeaningText": "Iron on high, about 390 °F. For cotton and linen",
+   "MaxTemperatureF": 390,
+   "IronHow": "High",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 20
+  },
+  {
+   "Key": "g3-cs-iron-crossed-out",
+   "LookText": "Iron crossed out",
+   "SymbolKind": "Iron",
+   "MeaningText": "Do not iron",
+   "IronHow": "Never",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 21
+  },
+  {
+   "Key": "g3-cs-empty-circle",
+   "LookText": "Empty circle",
+   "SymbolKind": "Dry clean",
+   "MeaningText": "Take it to a dry cleaner. A letter in the circle is for them, not you",
+   "WashHow": "Dry clean only",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 22
+  },
+  {
+   "Key": "g3-cs-circle-crossed-out",
+   "LookText": "Circle crossed out",
+   "SymbolKind": "Dry clean",
+   "MeaningText": "Do not dry clean",
+   "SourceName": "FTC: Clothes Captioning, the care label rule",
+   "SourceURL": "https://www.ftc.gov/business-guidance/resources/clothes-captioning-complying-care-labeling-rule",
+   "SortOrder": 23
+  }
+ ],
+ "BuyingGuides": [
+  {
+   "Key": "g3-bg-furnace",
+   "Name": "Furnace or boiler",
+   "ProductType": "Appliance",
+   "BelongingCategory": "Home system",
+   "ApplianceType": "Furnace",
+   "BuyUsed": "New only",
+   "UsualLifeYears": 18,
+   "MatchWords": "furnace, boiler",
+   "LosesValueHow": "Evenly",
+   "LabelPlaceText": "Behind the front panel. Turn it off first.",
+   "LastMonthTestText": "Run it hard for 20 minutes: full heat, full cold or full flow.\nListen for new noises and look for rust or water.\nPhotograph the gauge or the display.",
+   "SourceName": "Seymour's wording, not yet compared with a source"
+  },
+  {
+   "Key": "g3-bg-water-heater",
+   "Name": "Water heater",
+   "ProductType": "Appliance",
+   "BelongingCategory": "Home system",
+   "ApplianceType": "Water heater",
+   "BuyUsed": "New only",
+   "UsualLifeYears": 11,
+   "LifeFromYears": 8,
+   "LifeToYears": 12,
+   "MatchWords": "water heater, hot water tank",
+   "LosesValueHow": "Evenly",
+   "LabelPlaceText": "Big sticker on the side.",
+   "LastMonthTestText": "Run it hard for 20 minutes: full heat, full cold or full flow.\nListen for new noises and look for rust or water.\nPhotograph the gauge or the display.",
+   "SourceName": "Seymour's wording, not yet compared with a source"
+  },
+  {
+   "Key": "g3-bg-alarm",
+   "Name": "Smoke or carbon monoxide alarm",
+   "ProductType": "Other",
+   "BelongingCategory": "Home system",
+   "ApplianceType": "Smoke alarm",
+   "BuyUsed": "New only",
+   "BuyUsedWhy": "They wear out by date, not by use.",
+   "UsualLifeYears": 10,
+   "MatchWords": "smoke alarm, CO alarm, detector",
+   "LosesValueHow": "Worthless after",
+   "LabelPlaceText": "On the back. Twist it off the ceiling.",
+   "SourceName": "Seymour's wording, not yet compared with a source"
+  },
+  {
+   "Key": "g3-bg-tools",
+   "Name": "Hand and power tools",
+   "ProductType": "Tool",
+   "BelongingCategory": "Tools",
+   "BuyUsed": "Good used",
+   "UsualLifeYears": 15,
+   "MatchWords": "drill, saw, sander, hammer, wrench, ladder, screwdriver, level",
+   "LosesValueHow": "Evenly",
+   "SourceName": "Seymour's wording, not yet compared with a source"
+  },
+  {
+   "Key": "g3-bg-cookware",
+   "Name": "Pots, pans and knives",
+   "ProductType": "Kitchen",
+   "BelongingCategory": "Kitchenware",
+   "BuyUsed": "Good used",
+   "UsualLifeYears": 15,
+   "MatchWords": "pan, pot, skillet, knife, knives, dishes, kettle",
+   "LosesValueHow": "Evenly",
+   "SourceName": "Seymour's wording, not yet compared with a source"
+  },
+  {
+   "Key": "g3-bg-instrument",
+   "Name": "Musical instrument",
+   "ProductType": "Other",
+   "BelongingCategory": "Instrument",
+   "BuyUsed": "Good used",
+   "UsualLifeYears": 25,
+   "MatchWords": "guitar, piano, drum, violin, cello",
+   "LosesValueHow": "Holds value",
+   "SourceName": "Seymour's wording, not yet compared with a source"
+  },
+  {
+   "Key": "g3-bg-books",
+   "Name": "Books, records and discs",
+   "ProductType": "Book",
+   "BelongingCategory": "Book or media",
+   "BuyUsed": "Good used",
+   "UsualLifeYears": 15,
+   "MatchWords": "book, record, dvd, blu-ray",
+   "LosesValueHow": "Evenly",
+   "SourceName": "Seymour's wording, not yet compared with a source"
+  },
+  {
+   "Key": "g3-bg-jewelry",
+   "Name": "Jewelry and watches",
+   "ProductType": "Jewelry",
+   "BelongingCategory": "Jewelry",
+   "BuyUsed": "With care",
+   "MatchWords": "ring, necklace, watch, bracelet",
+   "LosesValueHow": "Holds value",
+   "SourceName": "Seymour's wording, not yet compared with a source"
+  },
+  {
+   "Key": "g3-bg-decor",
+   "Name": "Lamps, rugs and decor",
+   "ProductType": "Other",
+   "BelongingCategory": "Decor",
+   "BuyUsed": "Good used",
+   "UsualLifeYears": 10,
+   "MatchWords": "lamp, rug, mirror, vase, curtain, clock",
+   "LosesValueHow": "Evenly",
+   "SourceName": "Seymour's wording, not yet compared with a source"
+  },
+  {
+   "Key": "g3-bg-camera",
+   "Name": "Camera, speaker or game console",
+   "ProductType": "Electronics",
+   "BelongingCategory": "Electronics",
+   "BuyUsed": "With care",
+   "UsualLifeYears": 6,
+   "MatchWords": "camera, speaker, console, monitor, printer, router, radio",
+   "LosesValueHow": "Fast at first",
+   "LabelPlaceText": "On the bottom or the back.",
+   "LastMonthTestText": "Look at the screen on a plain white picture and a plain black one.\nTry every port, the speakers and the remote.\nCheck that the battery still lasts.",
+   "EraseFirst": true,
+   "SourceName": "Seymour's wording, not yet compared with a source"
+  },
+  {
+   "Key": "g3-bg-stroller",
+   "Name": "Stroller or high chair",
+   "ProductType": "Baby gear",
+   "BelongingCategory": "Child gear",
+   "BuyUsed": "With care",
+   "BuyUsedWhy": "Look up the model for a recall first.",
+   "UsualLifeYears": 7,
+   "MatchWords": "stroller, high chair",
+   "LosesValueHow": "Fast at first",
+   "SourceName": "Seymour's wording, not yet compared with a source"
+  },
+  {
+   "Key": "g3-bg-health",
+   "Name": "Walker, scale or blood pressure cuff",
+   "ProductType": "Other",
+   "BelongingCategory": "Health equipment",
+   "BuyUsed": "With care",
+   "UsualLifeYears": 8,
+   "MatchWords": "walker, cane, scale, blood pressure cuff",
+   "LosesValueHow": "Fast at first",
+   "SourceName": "Seymour's wording, not yet compared with a source"
+  }
+ ]
+}

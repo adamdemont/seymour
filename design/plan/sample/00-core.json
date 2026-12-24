@@ -157,6 +157,7 @@
    "Key": "addr-agatha",
    "AddressLine1": "10 Peaksville Road",
    "CityText": "Mentor",
+   "CountyKey": "county:US-39085",
    "StateKey": "state:US-OH",
    "PostalCodeKey": "postal:US-44060",
    "PostalCodeText": "44060",
@@ -561,7 +562,9 @@
    "Key": "c-ripley",
    "PersonID": "p-ripley",
    "Relationship": "Coworker",
-   "HowWeMet": "Freight dispatch"
+   "HowWeMet": "Freight dispatch",
+   "BestTimeText": "After 7, off shift",
+   "SharedInterests": "Cats, old science fiction films"
   },
   {
    "Key": "c-ash",
@@ -923,6 +926,7 @@
    "Name": "Legal holidays",
    "Color": "#64748b",
    "CalendarKind": "Holidays",
+   "DayOffGroup": "Federal offices",
    "IsVisible": true
   }
  ],

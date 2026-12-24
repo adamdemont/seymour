@@ -27,13 +27,13 @@
     {"Key":"f-est-sleep","Name":"Morpheus Sleep Center","EstablishmentType":"Medical facility","Phone":"440-555-0129"},
     {"Key":"f-est-pt","Name":"Body Electric Physical Therapy","EstablishmentType":"Medical facility","Phone":"440-555-0130"},
     {"Key":"f-est-gym","Name":"Fortress Fitness","EstablishmentType":"Gym","Phone":"440-555-0131"},
-    {"Key":"f-est-salon","Name":"Avon Calling Salon","EstablishmentType":"Store","Phone":"440-555-0132"},
+    {"Key":"f-est-salon","Name":"Avon Calling Salon","EstablishmentType":"Salon or barber","Phone":"440-555-0132"},
     {"Key":"f-est-health-center","Name":"Lake Shore Community Health Center","EstablishmentType":"Medical facility","Phone":"440-555-0133"},
     {"Key":"f-est-levy","Name":"Dr. Levy Dental Group","EstablishmentType":"Dental office","Phone":"440-555-0134"},
     {"Key":"f-est-urgent","Name":"Prompt Critical Urgent Care","EstablishmentType":"Medical facility","Phone":"440-555-0135"},
     {"Key":"f-est-heart","Name":"Tin Man Cardiology","EstablishmentType":"Medical facility","Phone":"440-555-0136"},
     {"Key":"f-est-dental-school","Name":"Miskatonic School of Dentistry Clinic","EstablishmentType":"Dental office","Phone":"440-555-0138","HoursText":"Weekdays 9 to 4 during the school year"},
-    {"Key":"f-est-reccenter","Name":"Lantern Street Recreation Center","EstablishmentType":"Other","Phone":"440-555-0139","HoursText":"Showers weekdays 6 to 9 AM"}
+    {"Key":"f-est-reccenter","Name":"Lantern Street Recreation Center","EstablishmentType":"Community center","Phone":"440-555-0139","HoursText":"Showers weekdays 6 to 9 AM"}
   ],
   "Organizations": [
     {"Key":"f-org-hospital","Name":"Elsewhere Health System","OrganizationType":"Nonprofit","Phone":"440-555-0124","MyStatus":"Using","PhoneTreeNotes":"Billing is 3, then 1, then wait."},
@@ -3898,7 +3898,7 @@
     {"Key":"f2-bcd-f2","BodyClockPlanID":"f2-bcp-fall","PlanDate":"2026-10-30","BedAt":"2026-10-30T21:15:00","WakeAt":"2026-10-31T07:40:00","WasFollowed":"Partly","TimeZone":"America/New_York"}
   ],
   "Projects": [
-    {"Key":"f-pj-cataract","Name":"Mom's eye surgery","ProjectKind":"General","Status":"In progress","DueDate":"today+31","EntityType":"Surgeries","EntityKey":"f-su-agatha-cataract","NextStepText":"Who feeds her cat-shaped cookie jar? Ask Lois."}
+    {"Key":"f-pj-cataract","ForPersonID":"p-agatha","Name":"Mom's eye surgery","ProjectKind":"General","Status":"In progress","DueDate":"today+31","EntityType":"Surgeries","EntityKey":"f-su-agatha-cataract","NextStepText":"Who feeds her cat-shaped cookie jar? Ask Lois."}
   ],
   "Tasks": [
     {"Key":"f-tk-heart-book","Name":"Book Mom's six-month visit with Dr. Pretorius","DueDate":"today+4 09:00","LifeArea":"Health","EntityType":"Appointments","EntityKey":"f-ap-agatha-heart","RelatedPersonID":"p-agatha","ModuleCode":"F05"},
@@ -4039,8 +4039,8 @@
     {"Key":"f-pp-egg-old","ProductID":"f-prod-egg","EstablishmentID":"est-grocer","Price":4.49,"PriceDate":"today-270 18:00","PriceType":"Paid","PackageQuantity":12,"PackageUnit":"count"}
   ],
   "Settings": [
-    {"Key":"f-set-nonum","SettingKey":"food-no-numbers","SettingLabel":"Food without numbers","SettingValue":"false","DataType":"Boolean","Description":"Hides calories, grams, weight and targets everywhere."},
-    {"Key":"f-set-weight","SettingKey":"hide-weight","SettingLabel":"Hide weight","SettingValue":"false","DataType":"Boolean","Description":"Hides weight in Dietary, Fitness, search and reports."}
+    {"Key":"f-set-nonum","SettingKey":"food-no-numbers","ModuleCode":"F02","SettingLabel":"Food without numbers","SettingValue":"false","DataType":"Boolean","Description":"Hides calories, grams, weight and targets everywhere."},
+    {"Key":"f-set-weight","SettingKey":"hide-weight","ModuleCode":"F02","SettingLabel":"Hide weight","SettingValue":"false","DataType":"Boolean","Description":"Hides weight in Dietary, Fitness, search and reports."}
   ],
   "Memberships": [
     {"Key":"f-mem-gym","Name":"Fortress Fitness","MembershipType":"Gym","Status":"Active","StartDate":"today-90","AutoRenew":true,"PricePaid":34,"BillingInterval":"Monthly","RenewalDate":"today+12","CancelByDate":"today+5","HowToCancel":"Tell the front desk in person and get it on paper. They want 7 days before the bill.","PriceWithoutIt":12,"Notes":"Joined for the leg press. A day pass is 12."}

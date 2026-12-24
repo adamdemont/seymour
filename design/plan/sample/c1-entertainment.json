@@ -1612,6 +1612,6 @@
     {"Key":"c1-as-f451","ClassID":"b-cl-eng10","Title":"Finish Fahrenheit 451","AssignmentType":"Reading","DueAt":"today+19 12:06","WorkID":"b-w-f451","DueThroughValue":100,"DueThroughUnit":"Percent"}
   ],
   "OfficialFigures": [
-    {"Key":"c1-of-copyright-95","FigureKey":"copyright-term-published","Name":"Years a work published in the U.S. before 1978 stays in copyright","FigureGroup":"Other","AppliesTo":"Published in the U.S. before 1978, not sound recordings","Value":95,"Unit":"Years","SourceName":"Cornell University Library, Copyright Term and the Public Domain","SourceURL":"https://guides.library.cornell.edu/copyright/publicdomain","CheckedDate":"2026-12-22","WhatItMeans":"Counted from the year it came out, to the end of the 95th year. In 2026, anything published before 1931 is free to use. Some later works are free too, if they were never renewed."}
+    {"Key":"c1-of-copyright-95","FigureKey":"copyright-term-published","Name":"Years a work published in the U.S. before 1978 stays in copyright","FigureGroup":"Copyright","AppliesTo":"Published in the U.S. before 1978, not sound recordings","Value":95,"Unit":"Years","SourceName":"Cornell University Library, Copyright Term and the Public Domain","SourceURL":"https://guides.library.cornell.edu/copyright/publicdomain","CheckedDate":"2026-12-22","WhatItMeans":"Counted from the year it came out, to the end of the 95th year. In 2026, anything published before 1931 is free to use. Some later works are free too, if they were never renewed."}
   ]
 }

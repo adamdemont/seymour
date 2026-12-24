@@ -1,0 +1,124 @@
+{
+  "PropertyInspections": [
+    {"Key":"g4-pi-mom-termite","InspectionType":"Termite","InspectionDate":"today-25","HomeID":"home-agatha","PropertyListingID":"g4-pl-moms","Cost":85,"Outcome":"Passed","ValidUntilDate":"today+65","Notes":"The buyers' lender will want one this fresh. If Mom waits, we pay for another."},
+    {"Key":"g6-pi-mazda","InspectionType":"Used vehicle","InspectionDate":"today+9","VehicleCandidateID":"g6-ca-3","InspectorServiceID":"g6-ls-garage","Cost":120,"Notes":"Booked. The dealer says we can take it over for an hour."}
+  ],
+  "InspectionItems": [
+    {"Key":"g1-ii-carpet","PropertyInspectionID":"g1-pi-out","ItemText":"Bedroom carpet, flat by the door","Condition":"Worn","RoomID":"g1-room-elm-bed","IsOurDamage":false}
+  ],
+  "PropertyListings": [
+    {"Key":"g4-pl-2013","ListingType":"For rent","Price":760,"AddressText":"Second floor on Center Street, Mentor","Status":"Closed","MyStatus":"Ruled out","RuledOutWhy":"They wanted a double deposit over a mix-up","Bedrooms":2,"Bathrooms":1,"SeenDate":"2013-07-14","PropertyType":"Apartment"}
+  ],
+  "DepositDeductions": [
+    {"Key":"g4-dd-door","LeaseID":"g1-le-elm2","Description":"Bedroom door, claw marks","AmountKept":685,"MyAnswer":"It was like that","InspectionItemID":"g1-ii-3","HasProof":false,"ToldDate":"2019-07-15","AmountAgreed":0,"AgreedDate":"2020-06-12","Notes":"Four scratches going in, four coming out. The judge counted them too."},
+    {"Key":"g4-dd-clean","LeaseID":"g1-le-elm2","Description":"Pet cleaning","AmountKept":240,"MyAnswer":"Too much","HasProof":false,"ToldDate":"2019-07-15","AmountAgreed":0,"AgreedDate":"2020-06-12","InspectionItemID":"g1-ii-carpet","YearsOld":9,"UsualLifeYears":7}
+  ],
+  "Moves": [
+    {"Key":"g4-move-desk2","Name":"The piano goes to Mom","FromHomeID":"home-maple","ToHomeID":"home-agatha","MoveType":"Local","HowMoving":"Movers","MoverServiceID":"g4-ls-prancing","MoveOutDate":"2023-03-04","MoverCoverage":"Full value","DeclaredValue":3000,"CoverageDeductible":250,"KeysAt":"2023-03-04T08:30:00","KeysText":"Mom, at the front door","ElevatorFromAt":"2023-03-04T09:00:00","ElevatorUntilAt":"2023-03-04T11:00:00","ElevatorText":"At the piano shop, 40 dollar deposit","DeliveredDate":"2023-03-05","ClaimStatus":"Paid","ClaimByDate":"2023-12-05","ClaimAskedAmount":180,"ClaimSentDate":"2023-03-20","ClaimReceivedDate":"2023-04-02","ClaimAnswerByDate":"2023-07-31","ClaimPaidAmount":150,"Status":"Done","Notes":"It went. It has not stopped playing at night since."}
+  ],
+  "CommuteChecks": [
+    {"Key":"g4-cc-1","PropertyListingID":"g4-pl-senior","PersonID":"p-rowan","ToEstablishmentID":"est-library","TravelMode":"Drive","Minutes":9,"MinutesOnBadDay":16,"Miles":3.4,"LeaveTime":"08:20","DaysPerWeek":5,"CheckedDate":"today-4","CheckedHow":"We tried it","Notes":"From work to Mom. The light by the school is the bad part."},
+    {"Key":"g4-cc-2","PropertyListingID":"g4-pl-senior","PersonID":"p-agatha","ToEstablishmentID":"g2-est-kickcan","TravelMode":"Walk","Minutes":14,"Miles":0.6,"DaysPerWeek":2,"CheckedDate":"today-6","CheckedHow":"We tried it"},
+    {"Key":"g4-cc-3","HomeID":"home-maple","PersonID":"p-morgan","ToEstablishmentID":"a-est-arkham","TravelMode":"Drive","Minutes":22,"MinutesOnBadDay":55,"Miles":13.5,"LeaveTime":"18:15","DaysPerWeek":3,"CostPerDay":0,"CheckedDate":"today-2m","CheckedHow":"We tried it","Notes":"Against traffic. Nights have one good thing."},
+    {"Key":"g4-cc-4","JobOfferID":"a4-offer-misk-3","HomeID":"home-maple","ToEstablishmentID":"a-est-miskatonic","TravelMode":"Drive","Minutes":38,"MinutesOnBadDay":60,"Miles":27,"LeaveTime":"07:45","DaysPerWeek":4,"CostPerDay":6,"CheckedDate":"today-3","CheckedHow":"Map"}
+  ],
+  "HomeOffers": [
+    {"Key":"g4-ho-6","PropertyListingID":"g4-pl-moms","Direction":"They offered me","OtherSideName":"A family with a house to sell","OfferDate":"today-2","OfferPrice":192000,"OfferEndsAt":"today+3 17:00","FinancingType":"Conventional","HasSaleContingency":true,"SaleByDate":"today+90","CoversLowAppraisalUpTo":3000,"ClosingDate":"today+4m","Status":"Sent","Notes":"More money, but only if their own house sells first."}
+  ],
+  "RentalApplications": [
+    {"Key":"g4-ra-first","PropertyListingID":"g4-pl-2013","ApplicantPersonID":"p-rowan","Status":"Approved with conditions","SubmittedAt":"2013-07-20T09:00:00","FeePaid":45,"AnswerDate":"2013-07-24","ConditionsText":"Double deposit, because of a report with somebody else's address on it","ReportCompanyName":"Panopticon Tenant Reports","NoticeDate":"2013-07-24","FreeReportByDate":"2013-09-22","FreeReportAskedDate":"2013-07-26","HoldingDeposit":200,"IsHoldingRefundable":true,"HoldingUntilDate":"2013-07-31","HoldingOutcome":"Returned","Notes":"Before Elm Street. We asked for the report and it was a different Castle.","ReportErrorsText":"Somebody else's eviction, from a town we never lived in","ReportAnswerByDate":"2013-09-01","ReportSettledDate":"2013-08-20"}
+  ],
+  "LoanQuotes": [
+    {"Key":"g4-lq-2019","Name":"Our first mortgage","QuoteType":"Mortgage","OrganizationID":"org-bedford","Price":189000,"DownPayment":18900,"AmountBorrowed":170100,"RatePercent":4.125,"APRPercent":4.31,"TermMonths":360,"QuotedDate":"2019-04-26","RateLockedDate":"2019-04-30","RateLockUntilDate":"2019-06-29","RateLockExtendFee":190,"Status":"Taken","PersonID":"p-rowan","CoBorrowerPersonID":"p-morgan","IsHardCheck":true}
+  ],
+  "Contracts": [
+    {"Key":"g4-con-agent","Name":"Buyer's agent agreement","ContractType":"Service","Status":"Ended","PersonID":"p-rowan","OtherPartyPersonID":"g4-p-dana","OtherPartyOrganizationID":"g4-org-realty","EffectiveDate":"2019-03-01","ExpirationDate":"2019-08-31","EndedDate":"2019-06-14","EndReason":"Finished","MoneyDirection":"No money","Summary":"Dana shows us houses for six months. The seller pays the fee."}
+  ],
+  "CheckAnswers": [
+    {"Key":"g4-ca-vine-1","PropertyListingID":"g4-pl-vine","CheckText":"Is the other side of the duplex rented, and to whom?","Weight":2,"Status":"Good","AnswerText":"Yes. A retired piano teacher","AnsweredByText":"Sam Loomis, by phone","AskedDate":"today-2","IsInWriting":false},
+    {"Key":"g4-ca-move-1","MoveID":"g4-move-2019","CheckText":"Look in the dishwasher, the attic and behind every door","Weight":2,"Status":"Partly","RoomName":"Whole home","DoneDate":"2019-06-28","Notes":"One shoe was found later, in box 12."},
+    {"Key":"g6-ca-mazda-1","VehicleCandidateID":"g6-ca-3","CheckText":"Start it cold, and listen","Weight":3,"Status":"Not checked","DueDate":"today+9"},
+    {"Key":"g5-ca-binx-1","PetAdoptionID":"g5-ad-binx","CheckText":"Has he lived with a dog, and how did it go?","Weight":3,"Status":"Good","AnswerText":"Two years with a beagle. The beagle moved out","AnsweredByText":"The foster family","AskedDate":"today-4"}
+  ],
+  "PetCareTimes": [
+    {"Key":"g5-pt-k9-am","PetCareScheduleID":"g5-ps-k9feed","TimeText":"07:00","Name":"Breakfast","PersonID":"p-elliott","OnDays":"Weekdays"},
+    {"Key":"g5-pt-k9-am2","PetCareScheduleID":"g5-ps-k9feed","TimeText":"08:30","Name":"Breakfast","PersonID":"p-rowan","OnDays":"Weekends"},
+    {"Key":"g5-pt-k9-pm","PetCareScheduleID":"g5-ps-k9feed","TimeText":"18:00","Name":"Dinner","PersonID":"p-morgan"},
+    {"Key":"g5-pt-cat-am","PetCareScheduleID":"g5-ps-catfeed","TimeText":"06:30","Name":"First breakfast","PersonID":"p-rowan"},
+    {"Key":"g5-pt-cat-pm","PetCareScheduleID":"g5-ps-catfeed","TimeText":"17:30","Name":"Dinner","PersonID":"p-newt"},
+    {"Key":"g5-pt-walk-1","PetCareScheduleID":"g5-ps-walk","TimeText":"06:45","PersonID":"p-elliott"},
+    {"Key":"g5-pt-walk-2","PetCareScheduleID":"g5-ps-walk","TimeText":"15:45","PersonID":"p-newt","AmountText":"To the corner and back"},
+    {"Key":"g5-pt-walk-3","PetCareScheduleID":"g5-ps-walk","TimeText":"20:30","PersonID":"p-elliott"}
+  ],
+  "PetFoodBags": [
+    {"Key":"g5-fb-k9-1","PetFoodID":"g5-pf-k9","OpenedDate":"today-140","FinishedDate":"today-93","LotNumber":"AR-1125-F","BestByDate":"today+2m","Price":54.99,"PackageAmount":30,"PackageUnit":"pounds"},
+    {"Key":"g5-fb-k9-2","PetFoodID":"g5-pf-k9","OpenedDate":"today-93","FinishedDate":"today-43","LotNumber":"AR-0126-C","BestByDate":"today+3m","Price":56.99,"PackageAmount":30,"PackageUnit":"pounds"},
+    {"Key":"g5-fb-k9-3","PetFoodID":"g5-pf-k9","OpenedDate":"today-43","LotNumber":"AR-0426-B","BestByDate":"today+5m","Price":58.99,"PackageAmount":30,"PackageUnit":"pounds","Notes":"Four dollars more than last summer"},
+    {"Key":"g5-fb-cat-1","PetFoodID":"g5-pf-jonesy","OpenedDate":"today-27","LotNumber":"LV-1122","Price":34.5,"PackageAmount":12,"PackageUnit":"pounds"}
+  ],
+  "Pets": [
+    {"Key":"g5-pet-hens","Name":"Sam's hens","Species":"Chicken","SpeciesText":"Buff Orpingtons","GroupCount":5,"PetHabitatID":"g5-ha-coop","KeeperPersonID":"p-sam","PetRole":"Farm animal","LivesWhere":"Barn or coop","Notes":"Ours when Sam travels. They know the sound of the feed lid.","Status":"Lives with someone else"},
+    {"Key":"g5-pet-mimsy","Name":"Bathsheba","Species":"Cat","Breed":"Gray longhair","Sex":"Female","IsSpayedNeutered":true,"Birthdate":"2014","IsBirthdateGuess":true,"KeeperPersonID":"p-agatha","HomeID":"home-agatha","LivesWhere":"Indoors","VetEstablishmentID":"est-vet","Notes":"Mom's cat. She comes too, or Mom doesn't.","Status":"Lives with someone else"}
+  ],
+  "PetOwners": [
+    {"Key":"g5-po-9","PetID":"g5-pet-mimsy","PersonID":"p-agatha","Role":"Owner","CanApproveVetCare":true},
+    {"Key":"g5-po-10","PetID":"g5-pet-mimsy","PersonID":"p-rowan","Role":"Backup home","CanApproveVetCare":true,"SpendingLimit":800,"FromDate":"today-3m"}
+  ],
+  "FlockLogs": [
+    {"Key":"g5-fl-6","PetHabitatID":"g5-ha-coop","PetID":"g5-pet-hens","LogDate":"today-9","LogType":"Eggs set to hatch","EggCount":6,"ExpectedDate":"today+12","Notes":"Newt has named all six. We have asked her to wait."},
+    {"Key":"g5-fl-7","PetHabitatID":"g5-ha-coop","PetID":"g5-pet-hens","LogDate":"today-3","LogType":"Medicine given","MedicineText":"Dewormer in the water, five days","DontEatUntilDate":"today+16","Notes":"Vet gave the date."},
+    {"Key":"g5-fl-8","PetHabitatID":"g5-ha-coop","LogDate":"today-24","LogType":"Sale","EggCount":12,"SalesAmount":4,"SoldToPersonID":"p-bemis"}
+  ],
+  "PetBehaviorLogs": [
+    {"Key":"g5-be-6","PetID":"pet-k9","Behavior":"Lunging","HappenedAt":"today-21 17:10","TriggerKind":"Someone at the door","BeforeText":"Costume, very tall hat","WithPersonID":"p-sam","DuringText":"Pulled the leash out of Newt's hand","AfterText":"Sam took the hat off. All was forgiven","MinutesLong":2,"Strength":3,"WhatHelped":"Standing still and saying \"leave it\""}
+  ],
+  "PetServiceVisits": [
+    {"Key":"g5-vi-5","PetID":"g5-pet-mimsy","ServiceType":"Grooming","StartAt":"today-33 10:15","Status":"Done","LocalServiceID":"g5-ls-groom","EstablishmentID":"g5-est-groom","PetLikedIt":"Hated it","SharesBillWithVisitID":"g5-vi-1","TheirNoteText":"Two mats behind the ears. We do not speak of the bath."}
+  ],
+  "PhotoTimelines": [
+    {"Key":"g5-pt-old","EntityType":"Pets","EntityKey":"g5-pet-spot","Name":"Spot on the windowsill","RepeatEvery":"Month","IsActive":false,"PoseText":"Same sill, morning light"}
+  ],
+  "EmergencyKitItems": [
+    {"Key":"g5-ek-meds","EmergencyPlanID":"g1-ep-maple","Name":"A week of K-9's ear drops","ItemKind":"Medicine","KitType":"Pet kit","QuantityNeeded":1,"QuantityHave":0,"PetID":"pet-k9","SwapEveryMonths":12}
+  ],
+  "Vehicles": [
+    {"Key":"g6-v-kayak","Nickname":"Lapras","MakeModelText":"Ten-foot sit-in kayak","VehicleType":"Kayak or canoe","FuelType":"None","Color":"Blue","PurchaseDate":"2024-06-08","PurchasePrice":180,"HeldAs":"Own","Status":"Stored","OwnerPersonID":"p-elliott","HomeID":"home-maple","LengthFeet":10,"WeightPounds":44,"PlateType":"None","Notes":"Used. The last owner said it \"takes you across\". It does."}
+  ],
+  "VehicleDrivers": [
+    {"Key":"g6-dr-5","VehicleID":"car-christine","PersonID":"p-elliott","IsOnInsurance":false,"IsLeftOutOfPolicy":true,"HasKey":false},
+    {"Key":"g6-dr-6","VehicleID":"car-ecto","PersonID":"p-ripley","IsOnInsurance":false,"HasKey":false,"FromDate":"2024-07-01","UntilDate":"2024-07-15"}
+  ],
+  "FuelLogs": [
+    {"Key":"g6-fu-boat","VehicleID":"g6-v-boat","FilledAt":"today-110 08:30","Gallons":5.5,"PricePerUnit":3.59,"TotalCost":19.75,"FuelGrade":"Regular","EstablishmentID":"g6-est-fuel","IsFullTank":true,"EngineHours":212.4,"Notes":"We are going to need a bigger tank."}
+  ],
+  "ShopVisits": [
+    {"Key":"g6-sv-fury","VehicleID":"car-christine","LocalServiceID":"g6-ls-garage","EstablishmentID":"est-garage","DroppedOffAt":"today-80 09:00","PickedUpAt":"today-79 16:00","ConcernsText":"Dent in the left fender","FinalTotal":0,"Status":"Done","FixedIt":"Yes","DifferenceText":"No charge. Marty says it was gone when he came in.","AdvisorName":"Marty"},
+    {"Key":"g6-sv-trip","VehicleID":"car-ecto","TripID": "i-trip-binghamton", "DroppedOffAt": "today-182 15:40","PickedUpAt": "today-182 17:05","ConcernsText":"Nail in the left rear tire, on the way to the lake","ApprovedText":"Patch it","FinalTotal":28,"FixedIt":"Yes","Status":"Done","AdvisorName":"Large Marge"}
+  ],
+  "ItemSales": [
+    {"Key":"g6-sale-falcon","VehicleID":"g6-v-old","SaleDate":"2020-08-20","SalePrice":900,"BuyerName":"A kid with a loan from his uncle","OdometerAtSale":141006,"CostBasis":4600,"Notes":"Cash, counted twice."}
+  ],
+  "VehicleCandidates": [
+    {"Key":"g6-ca-4","ModelYear":1983,"MakeModelText":"Family Truckster wagon","AskingPrice":2900,"Miles":101500,"SellerType":"Private","SellerName":"A Mr. Griswold","FoundDate":"today-30","TitleStatus":"Clean","VehicleRatingID":"g2-vr-trucksterr","Status":"Ruled out","RuledOutWhy":"Metallic pea green","MyRating":1}
+  ],
+  "PetExposures": [
+    {"Key":"g5-ex-1","PetID":"pet-k9","ItemText":"Dark chocolate chips","PetSafetyItemID":"g2-ps-dark-or-semisweet-ch","AmountText":"About a third of a bag, off the counter","AmountOunces":4,"HappenedAt":"today-25 19:40","PetWeightPounds":36.8,"DoseMgPerKg":35.9,"SafetyLevel":"Deadly","AppointmentID": "g5-ap-choc", "HelpLineID":"g5-hl-aspca","CalledAt":"today-25 19:55","CaseNumber":"Ends 1973","AdviceText":"Go in now. They gave him something to bring it up.","SignsText":"Pacing, and very pleased with himself","WatchUntilAt":"today-24 20:00","Outcome":"Treated and fine","Notes":"The baking drawer has a latch now. He has been seen looking at it."},
+    {"Key":"g5-ex-2","PetID":"pet-jonesy","ItemText":"Spider plant leaf","AmountText":"One leaf","HappenedAt":"today-70 08:15","SafetyLevel":"Safe","SignsText":"Threw up once, on the good rug","Outcome":"Fine"}
+  ],
+  "Outings": [
+    {"Key":"g6-out-orca","Name":"Out on The Orca II, last warm Saturday","OutingType":"Fish","OutingDate":"today-96","Status":"Done","VehicleID":"g6-v-boat","WaterPlaceID":"j-wp-innsmouth","StartTime":"06:30","DurationMinutes":260,"HowIFelt":"Great","Notes":"Something bumped the hull. We came in early."}
+  ],
+  "OdometerReadings": [
+    {"Key":"g6-od-orca","VehicleID":"g6-v-boat","EngineHours":216.1,"ReadingDate":"today-96","Source":"Trip"}
+  ],
+  "PetCareSchedules": [
+    {"Key":"g5-ps-hens","PetHabitatID":"g5-ha-coop","CareType":"Feed","Name":"Sam's hens: feed, water, eggs, count beaks","EveryDays":1,"TimesPerDay":2,"AssignedPersonID":"p-newt","StartDate":"today+9","EndDate":"today+14","NextDueDate":"today+9","AmountText":"Two scoops","Instructions":"Close the door at dark. Count five. Always count."},
+    {"Key":"g5-ps-rest","PetID":"pet-jonesy","CareType":"Rest or keep apart","Name":"Quiet after the dental work","StartDate":"today-8m","EndDate":"today-235","NextDueDate":"today-235","IsActive":false,"ShowToSitters":true,"Instructions":"Soft food. No jumping. He jumped."}
+  ],
+  "Appointments": [
+    {"Key":"g5-ap-choc","PetID":"pet-k9","AppointmentType":"Vet visit","Status":"Completed","Reason":"Ate dark chocolate","VisitDate":"today-25","WhatTheySaid":"Brought it up, charcoal, home by one in the morning. Quiet day, lots of water."}
+  ],
+  "PlacesToTell": [
+    {"Key":"g4-pt-chip","MoveID":"g4-move-mom","Name":"Bathsheba's chip company","PlaceType":"Pet chip or vet","EntityType":"Pets","EntityKey":"g5-pet-mimsy","Importance":"Soon","HowTo":"Online","WhyText":"A found cat goes to the address on the chip.","Status":"To do","DoByDate":"today+4m"}
+  ]
+}

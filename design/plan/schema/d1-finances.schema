@@ -1842,7 +1842,7 @@ table DebtCollections | A debt someone is collecting: whether it's really yours,
 @date TimeLimitDate | Ends | 0 | May be too old to sue on
 @date SettlementByDate | Due | 5 | Settlement payment
 @money AmountClaimed | Price | FirstContactDate
-@money AmountYouAgree | Owed | FirstContactDate
+@money AmountYouAgree | Owed | FirstContactDate | not WhoseDebt = Not mine
 @basic CollectorOrganizationID OriginalCreditorText AmountClaimed WhoseDebt NoticeReceivedDate DisputeByDate Status
 @list AmountClaimed Status DisputeByDate WhoseDebt
 @group The debt: OriginalCreditorOrganizationID AccountID MedicalBillID PersonID FirstContactDate LastPaymentDate IsOnCreditReport FirstMissedDate ReferenceLastFour

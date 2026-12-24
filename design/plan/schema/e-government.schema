@@ -89,6 +89,51 @@ EndDate DATE | Empty while they still serve on it.
 SourceURL TEXT | The page this came from, so you can check it.
 unique OfficeHolderID, GovernmentBodyID, StartDate
 
+table OfficeKinds | Each kind of elected or appointed seat in general: what it does, what it can't do, how one is removed or replaced, and where to look yours up. A seat with no text of its own shows this.
+@home E01
+@also E02 E03 E07
+@reference
+@title Name
+@subtitle Level
+@basic Name Level WhatItDoes WhatItCannotDo TermYears SeatsForYou
+@list Level TermYears SeatsForYou HelpsWithAgencies
+@group If someone leaves: HowRemoved HowVacancyFilled
+@group Writing to one: LetterTitle HelpsWithAgencies
+@group Finding yours: TitleWords FindURL PlaceKey SortOrder
+@group Where this came from: SourceURL CheckedDate
+@label Level | Which government
+@label WhatItDoes | What it does
+@label WhatItCannotDo | What it can't do
+@label TermYears | Usual term in years
+@label SeatsForYou | How many speak for one address
+@label HowRemoved | How one is removed
+@label HowVacancyFilled | If the seat opens early
+@label LetterTitle | Open a letter with
+@label HelpsWithAgencies | Helps people stuck with an agency
+@label TitleWords | Words in the seat's title
+@label FindURL | Look yours up
+@label PlaceKey | Where it applies
+@label SortOrder | Order
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+Name TEXT! | e.g. U.S. representative.
+Level TEXT! [Federal, State, County, City, School district, Special district, Court, Private association] | A private association is not a government, but it can fine you.
+WhatItDoes TEXT! | In plain words, for any seat of this kind.
+WhatItCannotDo TEXT | What people often ask that belongs to someone else.
+TermYears INTEGER | The usual length. Empty when it differs from place to place.
+SeatsForYou INTEGER | e.g. 2 for U.S. senators, 1 for a mayor. Empty when it differs. The lookup shows a seat as missing when fewer are found.
+HowRemoved TEXT
+HowVacancyFilled TEXT
+LetterTitle TEXT | The word before the last name, e.g. Senator, Council Member.
+HelpsWithAgencies BOOLEAN! =false | Has staff who ask an agency about your case.
+TitleWords TEXT | Matches a seat to its kind, e.g. mayor, village president.
+FindURL TEXT | The official page where you type an address or a ZIP code.
+PlaceKey TEXT! =country:US | A state's row beats the national one, such as how Ohio fills an empty seat.
+SortOrder INTEGER | From the nation down to your street.
+SourceURL TEXT | The page this came from, so you can check it.
+CheckedDate DATE | When this was last compared with the source. Empty = nobody has yet.
+unique Name, PlaceKey
+
 use Offices | One elected or appointed seat, whoever holds it: what it does, its term and pay, and how it is filled or removed.
 @home E01
 @also E02 E04
@@ -96,7 +141,7 @@ use Offices | One elected or appointed seat, whoever holds it: what it does, its
 @subtitle GovernmentBodyID
 @basic Name Title GovernmentBodyID WhatItControls WhatItDoes TermLengthYears HowFilled
 @list GovernmentBodyID HowFilled TermLengthYears IsVacant
-@group Where it is: StateKey CountyKey PlaceKey DistrictKey SeatNumber
+@group Where it is: OfficeKindID StateKey CountyKey PlaceKey DistrictKey SeatNumber
 @group Term and vacancies: IsElected TermLimit TermStartsText IsVacant HowRemoved HowVacancyFilled
 @group Pay: PayAmount PayPer PayAsOfDate
 @group What it can't do: WhatItCannotDo
@@ -143,6 +188,8 @@ use Offices | One elected or appointed seat, whoever holds it: what it does, its
 ~StateKey TEXT | The state, e.g. Ohio.
 ~IsElected BOOLEAN! =true | Off means someone appoints this person.
 ~TermLengthYears INTEGER | How long one term lasts, e.g. 4.
++OfficeKindID -> OfficeKinds | The general page for a seat like this one. Your seat's own words come first.
+@label OfficeKindID | Kind of seat
 
 use OfficeHolders | A person in a seat, with dates. Phones and email sit on the person; past holders stay for the record.
 @done EndDate
@@ -157,7 +204,7 @@ use OfficeHolders | A person in a seat, with dates. Phones and email sit on the 
 @list PoliticalPartyID TermEndsDate LeadershipRole IsFollowing
 @group How they got the seat: HowObtained CandidacyID AppointedByPersonID LeadershipRole
 @group Leaving and the next vote: NextElectionID EndDate EndReason
-@group Asking for help: ContactFormURL CaseworkURL PrivacyFormURL
+@group Asking for help: AddressAs ContactFormURL CaseworkURL PrivacyFormURL
 @group What they say and file: StatementsFeedID DisclosuresURL
 @group Sources: IsTypedByMe SourceURL CheckedDate
 @label OfficeID | Seat
@@ -198,6 +245,8 @@ use OfficeHolders | A person in a seat, with dates. Phones and email sit on the 
 ~OfficeID -> Offices! | The seat they hold, e.g. Ward 2 council member.
 ~PersonID -> People! | Their phones, email and photo sit on this page.
 ~CandidacyID -> Candidacies | Filled when you follow a winner after an election.
++AddressAs TEXT | How they want a letter to open, e.g. Dr. Radin. Empty uses the seat's own title.
+@label AddressAs | Open a letter with
 
 table OfficeHolderOffices | Each place an official works from: the Capitol office and the local ones, with a phone.
 @home E01
@@ -280,6 +329,11 @@ DocumentURL TEXT! | The filing on the official site.
 SourceName TEXT | e.g. Clerk of the House.
 Notes TEXT
 @date DueDate | Happened
+ReadDate DATE | The day you read it, so a new filing stands out.
+WhatINoticed TEXT | Your own words. Only you see them.
+@label ReadDate | I read it on
+@label WhatINoticed | What I noticed
+@blur WhatINoticed
 
 table CampaignFinanceSummaries | Campaign money for one candidate and election cycle, by kind of donor, as the filing states it.
 @home E01
@@ -351,19 +405,38 @@ use PoliticalParties | A party: its platform in its own words, with links.
 ~Color TEXT | A color code for charts, e.g. #7A5C99.
 ~DissolvedYear INTEGER | Empty while it still exists.
 ~PlatformURL TEXT | The platform itself, on the party's site.
-# content Ideologies | A movement or school of political thought, described neutrally. Ships as a content file, not a table.
-#   ParentID -> Ideologies
-#   Name TEXT!
-#   Description TEXT | Neutral.
-#   WikipediaSlug TEXT | The end of its Wikipedia address, e.g. Solar_eclipse.
-#   SourceURL TEXT
-#   CheckedDate DATE
+@label PoliticalMovementID | Main movement it names
++PoliticalMovementID -> PoliticalMovements | Only one the party itself claims in its platform. Others stay in the text.
 
-# content PartyIdeologies | Which parties hold which ideologies. Ships as a content file, not a table.
-#   PoliticalPartyID -> PoliticalParties!
-#   IdeologyID -> Ideologies!
-#   SourceURL TEXT
-#   unique PoliticalPartyID, IdeologyID
+table PoliticalMovements | A school of political thought, in words its supporters would accept, with the main objection in words its critics would accept. Listed by the alphabet, never ranked.
+@home E03
+@also B03
+@reference
+@title Name
+@subtitle SupportersSay
+@basic Name SupportersSay CriticsSay WikipediaSlug
+@list SupportersSay CriticsSay
+@group More: OtherNames NotTheSameAs PlaceKey
+@group Where this came from: WikipediaSlug SourceURL CheckedDate
+@label SupportersSay | What its supporters say
+@label CriticsSay | What its critics say
+@label OtherNames | Also called
+@label NotTheSameAs | Often mixed up with
+@label PlaceKey | Where the word means this
+@label WikipediaSlug | Wikipedia article
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+Name TEXT!
+SupportersSay TEXT! | One sentence, as someone who holds it would put it.
+CriticsSay TEXT! | One sentence of about the same length, as someone who disagrees would put it.
+OtherNames TEXT
+NotTheSameAs TEXT | e.g. In Europe, liberal usually means favoring smaller government.
+PlaceKey TEXT! =country:US | The same word can mean different things in another country.
+WikipediaSlug TEXT | The end of its Wikipedia address, e.g. Localism_(politics).
+SourceURL TEXT
+CheckedDate DATE
+unique Name, PlaceKey
+check SourceURL IS NOT NULL OR WikipediaSlug IS NOT NULL
 
 extend Interactions
 +OfficeHolderID -> OfficeHolders | The official whose office you contacted.
@@ -392,10 +465,10 @@ use Elections | One election, with every deadline that applies to your address.
 @list ElectionDate RegistrationDeadline EarlyVotingStart ResultsStatus
 @group Registering: RegistrationReceivedByDate RegistrationMailRule HasSameDayRegistration
 @group Voting by mail: MailBallotRequestDeadline MailBallotReturnTime MailBallotRule MailBallotNeedsText CureDeadline OverseasBallotReturnDeadline
-@group Voting in person: EarlyVotingEnd PollsOpenTime PollsCloseTime
+@group Voting in person: EarlyVotingEnd PollsOpenTime PollsCloseTime ProvisionalFixDate
 @group Which voters: CountryKey StateKey CountyKey LocalityKey AppliesToDistrictKey PrimaryPoliticalPartyID FollowsElectionID
 @group Results: ResultsStatus ResultsURL CertificationDate NextStepText
-@group The official page: OfficeOrganizationID InfoURL OriginalElectionDate SourceURL CheckedDate WikidataID
+@group The official page: OfficeOrganizationID InfoURL OriginalElectionDate IsTypedByMe SourceURL CheckedDate WikidataID
 @label WikidataID | Wikidata code
 @label JurisdictionLevel | Level
 @label LocalityKey | City or town
@@ -462,47 +535,159 @@ use Elections | One election, with every deadline that applies to your address.
 ~CountyKey TEXT | The county, when it matters.
 ~LocalityKey TEXT | The city or town.
 ~ResultsURL TEXT | The official results page.
++IsTypedByMe BOOLEAN! =false | Its dates are yours, not from an official page. Seymour marks them until they are confirmed.
++ProvisionalFixDate DATE | Last day to bring your ID or proof for a provisional ballot. Not the same as fixing a mail ballot.
+@label IsTypedByMe | I typed these dates
+@label ProvisionalFixDate | Last day to prove a provisional ballot
+@date ProvisionalFixDate | Deadline | 3 | Last day to prove a provisional ballot
+@done ResultsStatus = Certified for ProvisionalFixDate
 
-# content VotingRules | How voting works in one state: registration, ID, primaries, mail ballots, phones in the booth. Each row names its official source. Ships as a content file, not a table.
-#   StateKey TEXT!
-#   CheckRegistrationURL TEXT | The state's own lookup.
-#   RegisterURL TEXT
-#   RegistrationNeeded BOOLEAN! =true
-#   SameDayRegistration TEXT [Yes, Early voting only, Election day only, No, Unknown]
-#   PrimaryType TEXT [Open, Closed, Partly open, Partly closed, All candidates on one ballot, Caucus, Varies, Unknown]
-#   PartyChangeDaysBefore INTEGER | Days before a primary by which you must pick or change party.
-#   VotingMethodText TEXT | Ranked choice, runoff or most votes wins, and for which seats.
-#   RunoffRuleText TEXT | e.g. Runoff if no one passes 50%.
-#   IDRuleType TEXT [Photo ID required, Photo ID asked for, ID required, ID asked for, No ID for most voters, Unknown]
-#   IDRuleText TEXT
-#   WithoutIDText TEXT | What you can do if you have none.
-#   FreeVoterIDURL TEXT
-#   MailVotingText TEXT | Who may vote by mail.
-#   MailRequestURL TEXT
-#   MailTrackingURL TEXT
-#   CureText TEXT | How to fix a signature problem.
-#   PhoneInBoothRule TEXT [Allowed, Not allowed, Allowed for notes only, Up to the poll worker, Unknown]
-#   PaperNotesAllowed BOOLEAN
-#   AccessibleVotingText TEXT | Accessible machines, curbside voting, a helper of your choice.
-#   LanguageHelpText TEXT
-#   TimeOffText TEXT | Time off work to vote, paid or not.
-#   TurnedAwayText TEXT | Ask for a provisional ballot, and what makes it count.
-#   HelpPhone TEXT | The state's voter help line.
-#   StudentText TEXT | Where a student may register.
-#   PollWorkerURL TEXT
-#   PollWorkerPayText TEXT
-#   RumorPageURL TEXT | The state's own election-facts page.
-#   RestoreVotingRightsText TEXT | After a conviction.
-#   SourceURL TEXT!
-#   CheckedDate DATE!
+table StateVotingRules | How voting works in one state: registering, primaries, how votes are counted, mail ballots, ID and time off. Election dates sit on each election; this holds what stays the same.
+@home E02
+@also E05 G04
+@reference
+@title StateKey
+@subtitle PrimaryType
+@basic StateKey SiteURL RegisterText SameDayRegistration PrimaryType IDRuleType WhoVotesByMail SourceURL
+@list RegisterDaysBefore SameDayRegistration PrimaryType IDRuleType WhoVotesByMail CheckedDate
+@group Registering: RegisterDaysBefore RegisterURL CheckRegistrationURL PreregisterAge StudentText AfterConvictionText
+@group Choosing in a primary: PrimaryText PartyChangeDaysBefore
+@group How votes are counted: VotingMethodText
+@group Voting by mail: MailVotingText MailRequestURL MailTrackingURL MailFixDays MailFixText
+@group At the polls: PollingPlaceURL IDRuleText WithoutIDText ProvisionalFixDays FreeVoterIDURL PhoneInBoothRule
+@group Help and time off: TimeOffHours IsTimeOffPaid TimeOffText AccessText LanguageHelpText HelpPhone
+@group Working the polls: PollWorkerURL PollWorkerMinimumAge
+@group Checking what you hear: FactsPageURL CheckedDate
+@label StateKey | State
+@label SiteURL | State elections office
+@label RegisterText | Registering, in short
+@label RegisterDaysBefore | Register this many days before
+@label SameDayRegistration | Register and vote the same day
+@label RegisterURL | Register here
+@label CheckRegistrationURL | Check your registration
+@label PreregisterAge | Can sign up early from age
+@label StudentText | Students
+@label AfterConvictionText | After a conviction
+@label PrimaryType | Kind of primary
+@label PrimaryText | Primaries, in plain words
+@label PartyChangeDaysBefore | Change party this many days before
+@label VotingMethodText | Who wins
+@label WhoVotesByMail | Who can vote by mail
+@label MailVotingText | Voting by mail, in plain words
+@label MailRequestURL | Ask for a mail ballot
+@label MailTrackingURL | Track a ballot
+@label MailFixDays | Days after election day to fix a mail ballot
+@label MailFixText | Fixing a mail ballot
+@label PollingPlaceURL | Find your polling place
+@label IDRuleType | ID at the polls
+@label IDRuleText | The ID rule, in plain words
+@label WithoutIDText | If you have no ID that day
+@label ProvisionalFixDays | Days after election day to bring your ID
+@label FreeVoterIDURL | Free ID for voters
+@label PhoneInBoothRule | Phone in the booth
+@label TimeOffHours | Hours off work to vote
+@label IsTimeOffPaid | Paid time off
+@label TimeOffText | Time off, in plain words
+@label AccessText | Access and helpers
+@label LanguageHelpText | Help in other languages
+@label HelpPhone | Voter help line
+@label PollWorkerURL | Work at the polls
+@label PollWorkerMinimumAge | Poll workers from age
+@label FactsPageURL | The state's own page on rumors
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+StateKey TEXT! | One row for each state.
+SiteURL TEXT! | The state's official elections page.
+RegisterText TEXT | One or two sentences, e.g. Register 30 days before.
+RegisterDaysBefore INTEGER | e.g. 30. Each election's own date wins when both are known.
+SameDayRegistration TEXT! =Unknown [Yes, Early voting only, Election day only, No, Not needed, Unknown] | Not needed is for a state with no registration.
+RegisterURL TEXT
+CheckRegistrationURL TEXT | The state's own lookup.
+PreregisterAge INTEGER | e.g. 16. They vote from 18.
+StudentText TEXT | Where a student away at school may register.
+AfterConvictionText TEXT | When voting comes back, and what to do.
+PrimaryType TEXT! =Unknown [Open, Closed, Partly open, Partly closed, All candidates on one ballot, Caucus, Varies, Unknown]
+PrimaryText TEXT
+PartyChangeDaysBefore INTEGER | Where you have to join a party ahead of time.
+VotingMethodText TEXT | Most votes, a runoff or ranked choice, and for which seats.
+WhoVotesByMail TEXT! =Unknown [Everyone is sent one, Anyone may ask, Only with a reason, Unknown]
+MailVotingText TEXT
+MailRequestURL TEXT
+MailTrackingURL TEXT
+MailFixDays INTEGER | e.g. 4.
+MailFixText TEXT | How to fix a missing or mismatched signature.
+PollingPlaceURL TEXT
+IDRuleType TEXT! =Unknown [Photo ID required, Photo ID asked for, ID required, ID asked for, First time only, No ID for most voters, Unknown] | Asked for means you can still vote without it.
+IDRuleText TEXT
+WithoutIDText TEXT | What to ask for, and what makes that ballot count.
+ProvisionalFixDays INTEGER | e.g. 4. Empty when you don't have to come back.
+FreeVoterIDURL TEXT
+PhoneInBoothRule TEXT! =Unknown [Allowed, Not allowed, For notes only, Up to the poll worker, Unknown] | Paper notes are the safe choice.
+TimeOffHours DECIMAL(4,1) | e.g. 2.
+IsTimeOffPaid BOOLEAN | Empty when the law doesn't say.
+TimeOffText TEXT
+AccessText TEXT | Machines you can use on your own, curbside voting, a helper of your choice.
+LanguageHelpText TEXT
+HelpPhone TEXT
+PollWorkerURL TEXT
+PollWorkerMinimumAge INTEGER | Many states take high school students.
+FactsPageURL TEXT
+SourceURL TEXT! | The page most of this came from.
+CheckedDate DATE | When this was last compared with the source. Empty = nobody has yet.
+unique StateKey
 
-# content VotingIDOptions | An ID one state accepts at the polls. Compared with the papers you have. Ships as a content file, not a table.
-#   VotingRuleID -> VotingRules!
-#   DocumentType TEXT! | Same values as PersonDocuments.DocumentType; Utility bill, Bank statement and the like for others.
-#   IDGroup TEXT! [Photo ID, ID without photo, Proof of address]
-#   CanBeExpired BOOLEAN
-#   ExpiredUpToYears INTEGER
-#   Conditions TEXT | e.g. Student ID from a state school only.
+table VotingIDOptions | One ID a state accepts at the polls. Checked against the papers each voter has, with their dates.
+@home E02
+@also K06
+@reference
+@part StateVotingRules
+@title DocumentType, StateVotingRuleID
+@subtitle IDGroup
+@basic StateVotingRuleID DocumentType IDGroup CanBeExpired Conditions
+@list IDGroup CanBeExpired Conditions
+@label StateVotingRuleID | State
+@label DocumentType | ID
+@label IDGroup | Counts as
+@label CanBeExpired | Works after it expires
+@label ExpiredUpToYears | Expired up to this many years
+@label Conditions | Only if
+@label SortOrder | Order
+StateVotingRuleID -> StateVotingRules!
+DocumentType TEXT! | The same words as on your own papers, e.g. Driver's license. Others: Utility bill, Bank statement, Pay stub.
+IDGroup TEXT! =Photo ID [Photo ID, ID without a photo, Proof of address]
+CanBeExpired BOOLEAN! =false
+ExpiredUpToYears INTEGER | e.g. 4. Empty = no limit is given.
+Conditions TEXT | e.g. Student ID from a college in the state only.
+SortOrder INTEGER
+unique StateVotingRuleID, DocumentType
+
+table CommonClaims | Something people often hear about voting, benefits, taxes or agencies, beside what the official office says. It never says who is right in politics.
+@home E02
+@also E03 E05 E06 L04
+@reference
+@title ClaimText
+@subtitle ClaimTopic
+@basic ClaimText ClaimTopic WhatOfficialsSay PlaceKey SourceName SourceURL CheckedDate
+@list ClaimTopic PlaceKey CheckedDate
+@label ClaimText | What people say
+@label ClaimTopic | About
+@label WhatOfficialsSay | What the office says
+@label MatchWords | Words that find it
+@label PlaceKey | Where it applies
+@label SourceName | Who says so
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+@label SortOrder | Order
+ClaimText TEXT! | In the words people use, e.g. The count changed overnight, so something is wrong.
+ClaimTopic TEXT! [Voting, Benefits, Taxes, Jury duty, IDs and papers, Rights, Laws, Other]
+WhatOfficialsSay TEXT! | What is done and why, in one or two sentences. No side is taken.
+MatchWords TEXT | Other words that should find it, e.g. overnight, still counting.
+PlaceKey TEXT! =country:US | A state's own answer beats the national one.
+SourceName TEXT! | The office that says so, e.g. U.S. Election Assistance Commission.
+SourceURL TEXT!
+CheckedDate DATE | When this was last compared with the source. Empty = nobody has yet.
+SortOrder INTEGER
+unique ClaimText, PlaceKey
 
 table VoterRegistrations | Your voter registration, or a family member's: where, what the state's lookup said, and when you last checked.
 @home E02
@@ -516,6 +701,7 @@ table VoterRegistrations | Your voter registration, or a family member's: where,
 @basic PersonID StateKey Status AddressID LastCheckedDate NextCheckDate PartyEnrollment
 @list Status AddressID LastCheckedDate NextCheckDate
 @group Where you vote: CountyKey PrecinctText VotesFrom OfficeOrganizationID
+@group A new form or a change: SubmittedDate SubmittedHow ShouldShowByDate
 @group Mail ballots: OnMailList MailListEndsDate
 @group Letter from the office: NoticeRespondByDate NoticeAnsweredDate
 @group Papers and notes: RegisteredDate PersonDocumentID Notes
@@ -550,6 +736,14 @@ OfficeOrganizationID -> Organizations | The election office.
 Notes TEXT
 @date MailListEndsDate | Renews | 30 | Mail ballot request runs out
 NoticeAnsweredDate DATE | When you sent the card back or confirmed online.
+SubmittedDate DATE | The day you sent a new registration or a change.
+SubmittedHow TEXT [Online, Mail, In person, License office, With a helper, A sign-up drive]
+ShouldShowByDate DATE | Look it up again by this day. If it still isn't there, call the office while there is time.
+@label SubmittedDate | Sent the form
+@label SubmittedHow | Sent it by
+@label ShouldShowByDate | Should show by
+@date ShouldShowByDate | FollowUp | 0 | See if your registration went through
+@done Status = Active for ShouldShowByDate
 
 table VotingSites | A place to vote or drop off a ballot in one election, with its own days and hours.
 @home E02
@@ -597,7 +791,7 @@ use VotingHistory | One person and one election: the plan, the mail ballot's pro
 @date MailBallotSentBackDate | Happened
 @basic ElectionID PersonID Status Method PlannedAt PollingPlaceEstablishmentID BallotStatus VotedDate
 @list Status Method PlannedAt BallotStatus
-@group Getting there: CalendarEventID GettingThere DriverPersonID ChildCarePersonID NeedsText TimeOffAsked WaitMinutes
+@group Getting there: PersonDocumentID CalendarEventID GettingThere DriverPersonID ChildCarePersonID NeedsText TimeOffAsked WaitMinutes
 @group Your mail ballot: MailToAddressID MailBallotRequestedDate MailBallotSentToMeDate MailBallotExpectedDate MailBallotReceivedByMeDate ReturnMethod MailBallotSentBackDate MailBallotReceivedByOfficeDate TrackingURL
 @group If something is wrong: ProblemText FixByDate FixedDate
 @group Private: PartyBallotText PrivateNotes
@@ -662,6 +856,8 @@ use VotingHistory | One person and one election: the plan, the mail ballot's pro
 ~PersonID -> People | Empty means you.
 ~VotedDate DATE | The day you voted or handed the ballot in.
 ~PollingPlaceEstablishmentID -> Establishments | Where you go. It can change between elections, so check each time.
++PersonDocumentID -> PersonDocuments | The ID you'll bring. If it runs out before the day, you hear about it now.
+@label PersonDocumentID | ID to bring
 
 table BallotContests | One line on a ballot: a race, a judge's retention or a measure, in ballot order.
 @home E02
@@ -672,7 +868,7 @@ table BallotContests | One line on a ballot: a race, a judge's retention or a me
 @list ContestType OfficeID Outcome ResultText
 @group Who gets to vote on it: IsOnMyBallot DistrictKey PrimaryPoliticalPartyID
 @group How votes are counted: VotingMethod MaxRankings PassPercent
-@group How it came out: Outcome ResultText YesPercent TakesOfficeDate ResultsURL
+@group How it came out: Outcome ResultText YesPercent PercentCounted ResultsCheckedAt TakesOfficeDate ResultsURL
 @group Sources: SourceURL
 @label ContestType | Kind of contest
 @label OfficeID | Seat
@@ -684,6 +880,8 @@ table BallotContests | One line on a ballot: a race, a judge's retention or a me
 @label IsOnMyBallot | On my ballot
 @label TakesOfficeDate | Winner starts
 @label ResultText | Result
+@label PercentCounted | Percent counted so far
+@label ResultsCheckedAt | Results as of
 @label PassPercent | Needs this percent
 @label ResultsURL | Results link
 @label SourceURL | Source link
@@ -701,6 +899,8 @@ MaxRankings INTEGER | Ranked choice only, e.g. 5.
 IsOnMyBallot BOOLEAN! =true
 TakesOfficeDate DATE | When the winner starts.
 ResultText TEXT | e.g. Shaw won with 54 percent.
+PercentCounted DECIMAL(5,2) | How much of the vote was counted when you looked, e.g. 62.
+ResultsCheckedAt DATETIME | Counts change for days. This says how old yours is.
 YesPercent DECIMAL(5,2) | Measures and retention.
 PassPercent DECIMAL(5,2) | What it needs to pass, e.g. 60.
 Outcome TEXT! =Pending [Pending, Decided, Passed, Failed, Retained, Not retained, Runoff, Recount, Taken off the ballot]
@@ -965,8 +1165,8 @@ table CivicOpenings | A way to take part: an open board seat, a petition, a poll
 @basic Name OpeningType DeadlineDate MyStatus WhoMayApply TimeText HowToApply InfoURL
 @list MyStatus OpeningType PayAmount TimeText
 @group Who and where: PersonID GovernmentBodyID OrganizationID OfficeID ElectionID IssueID PlaceKey
-@group Applying: OpensDate AppliedDate FilingFee SignaturesNeeded SignaturesCollected
-@group Once you're in: TrainingEventID ServingFromDate ServingUntilDate PayAmount PayPer
+@group Applying: TaskTemplateID OpensDate AppliedDate FilingFee SignaturesNeeded SignaturesCollected
+@group Once you're in: DayHours TrainingHours TrainingEventID ServingFromDate ServingUntilDate PayAmount PayPer
 @group Notes: SourceCheckedDate Notes
 @label OpeningType | Kind of opening
 @label PersonID | Who it is for
@@ -1015,6 +1215,14 @@ SourceCheckedDate DATE
 Notes TEXT
 ServingFromDate DATE | The first day of your term or job.
 ServingUntilDate DATE | When your term ends, so you can decide about another.
+DayHours DECIMAL(4,1) | How long the day itself is, e.g. 15 for a poll worker. Pay per hour is worked out from it.
+TrainingHours DECIMAL(4,1) | e.g. 2.
+TaskTemplateID -> TaskTemplates | The steps for this kind of opening, ready to become to-dos.
+@label DayHours | Hours that day
+@label TrainingHours | Hours of class
+@label TaskTemplateID | Steps to follow
+@label IncomeSourceID | Pay, in Money
+IncomeSourceID -> IncomeSources | The pay as income, once you have done the work.
 
 table OpinionPolls | A poll taken apart before you trust it: who asked, whom, how, in what words, and how close is too close.
 @home E03
@@ -1143,6 +1351,62 @@ use LobbyingEngagements | Who paid whom to lobby on what, from public filings.
 ~Issues TEXT | In the filing's words.
 ~Amount DECIMAL(14,2) | For the whole period, as reported.
 
+table PlainWords | A word from politics, law, benefits or voting, in plain English with an example. Words you add yourself are in Glossary terms.
+@home E03
+@also E02 E06 E07 H02 B03
+@reference
+@title Word
+@subtitle WordTopic
+@basic Word WordTopic Meaning ExampleText
+@list WordTopic Meaning
+@label WordTopic | From
+@label OtherForms | Other ways it is written
+@label Meaning | What it means
+@label ExampleText | Example
+@label MixedUpWithText | Often mixed up with
+@label SubjectID | Subject
+@label PlaceKey | Where it applies
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+Word TEXT! | e.g. Filibuster.
+WordTopic TEXT! [Politics, Law, Voting, Benefits, Taxes, Courts, Housing papers] | The kind of paper or news you meet it in.
+OtherForms TEXT | e.g. filibustered, filibustering. A word in a bill is found by any of these.
+Meaning TEXT! | One or two sentences. Never for or against anything.
+ExampleText TEXT
+MixedUpWithText TEXT | e.g. Debt is all of it. The deficit is one year.
+SubjectID -> Subjects
+PlaceKey TEXT | Only when the word means something else there, e.g. homestead.
+SourceURL TEXT
+CheckedDate DATE | When this was last compared with the source. Empty = nobody has yet.
+unique Word, WordTopic
+
+table ValueQuestions | One question of the private values quiz: its words, which pair of ideas it is about and which way agreeing points. Each pair has the same number of questions each way.
+@home E03
+@reference
+@title QuestionText
+@subtitle Dimension
+@basic QuestionText QuestionKey Dimension Direction LowMeans HighMeans QuizVersion
+@list Dimension Direction QuizVersion
+@label QuestionText | Question
+@label QuestionKey | Seymour's own name for it
+@label Dimension | The pair of ideas
+@label Direction | Agreeing points
+@label LowMeans | One end
+@label HighMeans | The other end
+@label QuizVersion | Version
+@label SortOrder | Order
+@label IsRetired | No longer asked
+QuestionKey TEXT! | Stays the same if the words change.
+QuestionText TEXT! | Something people of any party could agree or disagree with.
+Dimension TEXT! | e.g. Pace of change.
+Direction TEXT! [Toward the first end, Toward the second end]
+LowMeans TEXT! | The first end, in fair words, e.g. faster change.
+HighMeans TEXT! | The second end, in equally fair words, e.g. slower change.
+QuizVersion TEXT! =1 | Answers are only compared within one version.
+SortOrder INTEGER
+IsRetired BOOLEAN! =false
+unique QuestionKey, QuizVersion
+
 table PrivateQuizzes | One time you took a quiz that stays on your device: a values quiz or a benefits check.
 @home E03
 @also E06
@@ -1190,6 +1454,8 @@ Dimension TEXT | For values quizzes: the scale this question moves.
 Direction INTEGER | 1 or -1 on that scale.
 IsImportantToMe BOOLEAN | Counts more on its scale.
 unique PrivateQuizID, QuestionKey
+ValueQuestionID -> ValueQuestions | The question as it was asked.
+@label ValueQuestionID | Question on file
 
 table PublicBudgetLines | Where one government's money comes from and goes, by year and category, as its report states it.
 @home E03
@@ -1227,10 +1493,10 @@ use GovernmentServices | One government errand or problem: who handles it, what 
 @subtitle Level
 @basic Task GovernmentBodyID Level TaskURL Phone Fee WhatToBring NormalWaitDays
 @list GovernmentBodyID Fee NormalWaitDays CanDoOnline
-@group What it is: ServiceKind Keywords PlaceKey DocumentType ComplaintAbout
+@group What it is: ServiceKind ProblemKind Keywords PlaceKey DocumentType ComplaintAbout
 @group Forms and photo: FormName FormURL PhotoRules TemplateID SignInWith
 @group Visiting or applying: CanDoOnline AppointmentRule AppointmentURL
-@group Cost and reply time: FeeNotes CurrencyCode ReplyLimitDays ReplyLimitKind
+@group Cost and reply time: RushFee RushWaitDays MailDays FeeNotes CurrencyCode ReplyLimitDays ReplyLimitKind
 @group Who decides: DecidedByOfficeID WhoDecidesText NotHandledByText
 @group Safety and sources: LookAlikeWarning SourceURL CheckedDate
 @label Task | What you need done
@@ -1289,27 +1555,88 @@ use GovernmentServices | One government errand or problem: who handles it, what 
 ~CanDoOnline BOOLEAN! =false | The whole errand, start to finish.
 ~Fee DECIMAL(10,2) | The standard price. Free services are 0.
 ~CheckedDate DATE | When this was last compared with the source.
++ProblemKind TEXT [Pothole or street, Streetlight or signal, Trash or dumping, Water or sewer, Tree, Noise, Parking or abandoned car, Animal, Sidewalk or crosswalk, Building or property, Park, Snow or ice, Graffiti, Other] | For reports. Picking the problem finds the office.
++RushFee DECIMAL(10,2) | Extra for faster service, on top of the price.
++RushWaitDays INTEGER | The usual wait when you pay for it.
++MailDays INTEGER | Days to add for the mail both ways, when the posted wait leaves it out.
+@label ProblemKind | Problem it fixes
+@label RushFee | Extra for rush service
+@label RushWaitDays | Rush wait in days
+@label MailDays | Add for the mail, in days
+@money RushFee | Price
 
-# content ServiceRequirements | Something you must bring or send for an errand or a benefit. Checked against the papers you already have. Ships as a content file, not a table.
-#   GovernmentServiceID -> GovernmentServices
-#   BenefitProgramID -> BenefitPrograms
-#   Label TEXT! | e.g. Two proofs of address.
-#   RequirementType TEXT! =Document [Document, Photo, Fee, Form, Appointment, Information, Copy]
-#   DocumentType TEXT | Matches PersonDocuments or Attachments.
-#   OneOfGroup TEXT | Papers with the same word here can stand in for each other.
-#   MaxAgeDays INTEGER | e.g. A bill from the last 60 days.
-#   MustBeOriginal BOOLEAN! =false
-#   AppliesWhen TEXT | JSON, e.g. {"nameChanged": true}.
-#   Notes TEXT
-#   SourceURL TEXT
-#   SortOrder INTEGER
+table ServiceRequirements | One thing to bring or send for an errand or a help program. Checked against the papers you already have, their age and their dates.
+@home E04
+@also E06 K06 G05
+@reference
+@title Label
+@subtitle RequirementType
+@basic Label RequirementType GovernmentServiceID BenefitProgramID DocumentType MaxAgeDays IsRequired
+@list RequirementType DocumentType MaxAgeDays IsRequired
+@group Which paper will do: OneOfGroup MatchWords MustBeOriginal Copies
+@group When you need it: AppliesWhenText Notes SortOrder
+@group Where this came from: SourceURL CheckedDate
+@label GovernmentServiceID | For this errand
+@label BenefitProgramID | For this program
+@label Label | What to bring
+@label RequirementType | Kind of thing
+@label DocumentType | Paper it matches
+@label MatchWords | Words in a file's name that match
+@label MaxAgeDays | No older than (days)
+@label IsRequired | You can't do without it
+@label OneOfGroup | Any one of
+@label MustBeOriginal | Must be the original
+@label Copies | How many
+@label AppliesWhenText | Only if
+@label SortOrder | Order
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+GovernmentServiceID -> GovernmentServices
+BenefitProgramID -> BenefitPrograms
+Label TEXT! | e.g. A power, gas or water bill.
+RequirementType TEXT! =Document [Document, Photo, Payment, Form, Appointment, Information, Person] | Person = someone who has to come along, such as both parents.
+DocumentType TEXT | The same words as on your own papers or files, e.g. Birth certificate or Bill.
+MatchWords TEXT | e.g. power, gas, water, electric.
+MaxAgeDays INTEGER | e.g. 30 for pay stubs. Empty = any age.
+IsRequired BOOLEAN! =true
+OneOfGroup TEXT | Papers with the same words here can stand in for each other, e.g. Proof of address.
+MustBeOriginal BOOLEAN! =false | A photocopy or a phone photo is turned away.
+Copies INTEGER! =1 | e.g. 2 for two proofs of address.
+AppliesWhenText TEXT | e.g. Your name changed since the last one.
+Notes TEXT
+SortOrder INTEGER
+SourceURL TEXT
+CheckedDate DATE | When this was last compared with the source. Empty = nobody has yet.
+oneof GovernmentServiceID, BenefitProgramID
+
+table OfficialDomains | A web address that belongs to a real office or a service named in law, though it doesn't end in .gov. A link that looks like one of these but isn't gets a warning.
+@home E04
+@also L04 D03
+@reference
+@title DomainName
+@subtitle WhatItIs
+@basic DomainName WhatItIs OrganizationID IncludesSubdomains SourceURL
+@list WhatItIs IncludesSubdomains CheckedDate
+@label DomainName | Web address ends in
+@label WhatItIs | What it is
+@label OrganizationID | Whose it is
+@label IncludesSubdomains | Also counts names in front of it
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+DomainName TEXT! | e.g. usps.com. No https and no slash.
+WhatItIs TEXT! | e.g. The Postal Service.
+OrganizationID -> Organizations
+IncludesSubdomains BOOLEAN! =true | So tools.usps.com counts, but usps-refund.com does not.
+SourceURL TEXT | A .gov page that links to it.
+CheckedDate DATE | When this was last compared with the source. Empty = nobody has yet.
+unique DomainName
 
 table ProcessingTimes | A posted wait time on one day, so you can see it grow or shrink.
 @home E04
 @also H02
 @part GovernmentServices
 @title OfficeName, AsOfDate
-@basic GovernmentServiceID LowDays HighDays AsOfDate OfficeName
+@basic GovernmentServiceID SpeedKind LowDays HighDays AsOfDate OfficeName
 @list LowDays HighDays
 @label GovernmentServiceID | Errand
 @label OfficeName | Office
@@ -1323,7 +1650,9 @@ AsOfDate DATE! =today
 LowDays INTEGER | Turn weeks into days, e.g. 4 weeks is 28.
 HighDays INTEGER | Plan around this one.
 SourceURL TEXT | The page this came from, so you can check it.
-unique GovernmentServiceID, OfficeName, AsOfDate
+unique GovernmentServiceID, OfficeName, AsOfDate, SpeedKind
+SpeedKind TEXT! =Routine [Routine, Rush, Online, In person] | Rush and routine waits are posted apart and move apart.
+@label SpeedKind | Kind of service
 
 table GovernmentOffices | What to know before you go to one government office. Address, hours and parking sit on the place itself.
 @home E04
@@ -1381,6 +1710,8 @@ extend Establishments
 +HasBenefitMatch BOOLEAN | Markets that double benefit dollars on produce.
 +WhatToBringText TEXT | e.g. ID and proof of address for a food pantry.
 @also E06
++FreeHelpKind TEXT [Food pantry, Food bank, Hot meals, Health clinic, Dental clinic, Legal aid, Medicare counselor, Benefits office, Tax help, Housing counselor, Shelter, Diapers and baby things, Clothing, Senior center, Other] | For places that help at no or low cost, so "near me" can find them.
+@label FreeHelpKind | Free help here
 
 table GovernmentCases | Anything you sent a government office and are waiting on: an application, form, request, complaint or a pothole report. Calls about it are Interactions.
 @home E04
@@ -1449,7 +1780,7 @@ table GovernmentCases | Anything you sent a government office and are waiting on
 @money AmountExpected | OwedToYou | PromisedByDate
 @money AmountReceived | Refunded | AmountReceivedDate
 Name TEXT! | e.g. Renew my passport.
-CaseType TEXT! [Application, Renewal, Mailed form, Correction, Report a problem, Complaint, Help from an official, Payment or refund, Request, Other] | Pick the closest one.
+CaseType TEXT! [Application, Renewal, Mailed form, Correction, Report a problem, Complaint, Help from an official, Payment or refund, Claim for damage, Request, Other] | Pick the closest one.
 GovernmentServiceID -> GovernmentServices | Links the forms, the fee and the usual wait.
 GovernmentBodyID -> GovernmentBodies
 AgencyText TEXT | When you only know the name.
@@ -1498,6 +1829,18 @@ PromisedByDate DATE | The day they said it would be fixed, mailed or paid. A dat
 RespondedDate DATE | When you sent what they asked for. Empty it if they ask again.
 AmountReceived DECIMAL(12,2) | What came back. Tax refunds stay on the tax return.
 AmountReceivedDate DATE
+SpeedPaidFor TEXT [Routine, Rush, Rush and fast mail] | Which posted wait to hold them to.
+LegalTimeLimitID -> LegalTimeLimits | The rule that says how long they have, when there is one.
+@label SpeedPaidFor | Service you paid for
+@label LegalTimeLimitID | Their deadline in law
+@group When you need it: NeededByDate TripID
+@label NeededByDate | You need it by
+@label TripID | For this trip
+@date NeededByDate | Deadline | 45 | You need this in hand
+@done Status = Approved, Closed, Withdrawn for NeededByDate
+NeededByDate DATE | e.g. The day you fly. Seymour counts the usual wait and the mail days back from it.
+TripID -> Trips | Fills the day you need it. What the trip itself asks for sits in its papers list.
+index TripID
 
 table GovernmentCaseUpdates | Each time a case moved: what their status page, letter or clerk said that day. Read top to bottom, it shows how long every step took.
 @home E04
@@ -1522,6 +1865,11 @@ HeardFrom TEXT [Their website, Letter, Email, Text, Phone, In person, App, Other
 ReopenedIt BOOLEAN! =false | You told them it wasn't fixed and they opened it again.
 AttachmentID -> Attachments | The letter, or a picture of the screen.
 index GovernmentCaseID, UpdateDate
+
+extend RecordsRequests
+@also E04
++LegalTimeLimitID -> LegalTimeLimits | The law that sets when they must answer. Some states set no number of days.
+@label LegalTimeLimitID | Their deadline in law
 
 use GovernmentMeetings | The public side of a council, school board, zoning or town hall event: agenda, how to speak and the comment deadline. The time and place are its Events row; whether you go is PersonEvents.
 @home E04
@@ -1631,7 +1979,7 @@ use PersonDocuments | IDs, licenses, certificates and vital records: when each e
 @basic DocumentType PersonID Name ExpirationDate Status DocumentLastFour CarriedIn StorageLocationID
 @list ExpirationDate Status CarriedIn
 @group What it says: Category NameOnDocument IssueDate IssuingPlaceKey IssuerOrganizationID OrganizationMemberID ClassText CallSign AddressID IsRealID BlankPagesLeft
-@group Renewing it: StartRenewalDate RenewalLeadDays RenewalURL RenewalRuleKey TaskID
+@group Renewing it: StartRenewalDate RenewalLeadDays RenewalURL DocumentRenewalRuleID RenewalRuleKey TaskID
 @group Getting one or a copy: IssuingOffice OrderCopyURL Fee RequestedDate ExpectedDate ReceivedDate
 @group Where the paper is: KeptAt HasOriginal CertifiedCopies
 @group Lost or replaced: LostReportedDate ReplacesPersonDocumentID
@@ -1702,22 +2050,33 @@ use PersonDocuments | IDs, licenses, certificates and vital records: when each e
 ~RenewalURL TEXT | The issuer's official page. Paid look-alikes charge for free forms.
 ~StorageLocationID -> StorageLocations | The safe, drawer or binder.
 ~KeptAt TEXT | When the spot isn't on your storage list, e.g. Mom's hall closet.
-# content DocumentRenewalRules | Standard list: how long a document lasts and how to renew it, per document type, issuer and program. Starter rows from official pages only (each row names its source); unknown stays empty. Ships as a content file, not a table.
-#   DocumentType TEXT! | Same values as PersonDocuments.DocumentType.
-#   IssuingPlaceKey TEXT! | country:US for federal documents, state:US-FL for state ones.
-#   Variant TEXT! =Standard | The program or kind, when one document type has several with different rules (Global Entry, NEXUS, SENTRI, FAST, TSA PreCheck); Standard otherwise.
-#   ValidYears INTEGER | Usual validity for an adult. Empty when it varies or the source doesn't say.
-#   RenewEarliestMonths INTEGER | How early renewal is allowed, in months, as the issuer states it. Empty when the issuer sets no limit.
-#   SuggestedLeadDays INTEGER | When to start: the issuer's published processing time (plus stated mailing time). Empty when no time is published.
-#   CanRenewOnline BOOLEAN
-#   RenewalURL TEXT | The issuer's official renewal page.
-#   SourceURL TEXT! | The official page these facts came from.
-#   CheckedAt DATE! | When the source was last read and still said this.
-#   Notes TEXT | Exceptions and conditions from the source (age limits, every-other-renewal rules).
-#   FeeAmount DECIMAL(8,2)
-#   FeeCheckedDate DATE
-#   GovernmentServiceID -> GovernmentServices | The errand with forms, photo rules and proof.
-#   GracePeriodText TEXT | What still works after it expires.
++DocumentRenewalRuleID -> DocumentRenewalRules | How long this kind lasts and when to start.
+@label DocumentRenewalRuleID | Renewal rule
+
+use DocumentRenewalRules | How long one kind of ID or paper lasts and how early to start the next one, by who issues it. It fills the lead time on your own papers. The rows come from commons, each read from the issuer's own page.
+@home K06
+@also E04 I01 G05
+@reference
+@title DocumentType, Variant
+@subtitle IssuingPlaceKey
+@basic DocumentType Variant IssuingPlaceKey ValidYears SuggestedLeadDays RenewalURL SourceURL CheckedAt
+@list IssuingPlaceKey ValidYears SuggestedLeadDays CanRenewOnline CheckedAt
+@group When: RenewEarliestMonths GracePeriodText Notes
+@group How: CanRenewOnline GovernmentServiceID
+@label DocumentType | Paper
+@label IssuingPlaceKey | State or country that issues it
+@label Variant | Kind
+@label ValidYears | Good for (years)
+@label RenewEarliestMonths | Can renew this many months early
+@label SuggestedLeadDays | Start this many days before
+@label CanRenewOnline | Can renew online
+@label RenewalURL | Renewal page
+@label GovernmentServiceID | The errand
+@label GracePeriodText | After it expires
+@label SourceURL | Source link
+@label CheckedAt | Last checked
++GovernmentServiceID -> GovernmentServices | Forms, price, photo rules and what to bring.
++GracePeriodText TEXT | What still works after it expires, and what doesn't.
 
 use Permits | A permit tied to a home, project, vehicle, pet, event or business. Personal licenses and IDs are in PersonDocuments.
 @home E07
@@ -1775,6 +2134,13 @@ use Permits | A permit tied to a home, project, vehicle, pet, event or business.
 ~ExpiresDate DATE | Many lapse if no work starts within six months. Ask before it runs out.
 ~Fee DECIMAL(10,2) | What you paid for it.
 ~InfoURL TEXT | The office's page or permit portal.
+@date ExpectedByDate | Expected | 0 | Permit answer expected
+@done IssuedDate for ExpectedByDate
+@label ExpectedByDate | Answer expected by
+@label ChangesNeededText | What they asked you to change
++ExpectedByDate DATE | The day the office said, or the date you applied plus their usual wait.
++ChangesNeededText TEXT | From the plan review, e.g. Show the distance to the back fence.
+
 table PermitInspections | One inspection a permit needs, in order, and how it went.
 @home E07
 @also G01
@@ -1806,9 +2172,52 @@ FixText TEXT | What they asked for.
 Fee DECIMAL(8,2) | Often only for a second look.
 ArrivalWindowText TEXT | Inspectors give a window, not a time, e.g. 8 AM to noon.
 SomeoneMustBeHome BOOLEAN
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
+
+table PermitGuides | One kind of home project: which permit it usually needs, the inspections in order, what to leave uncovered and what to draw. Your city's own rule always wins.
+@home E07
+@also G01 G03 K03
+@reference
+@title ProjectName
+@subtitle UsuallyNeeded
+@basic ProjectName PermitType UsuallyNeeded InspectionsText CoverUpWarning PlansNeeded
+@list PermitType UsuallyNeeded InspectionsText
+@group Your place: PlaceKey RuleTopic LocalRuleID
+@group Worth knowing: WhoUsuallyPulls SafetyText CallBeforeDigging MatchWords
+@group Where this came from: SourceURL CheckedDate
+@label ProjectName | Project
+@label PermitType | Kind of permit
+@label UsuallyNeeded | Do you need one?
+@label InspectionsText | Inspections, in order
+@label CoverUpWarning | Leave uncovered
+@label PlansNeeded | What to draw or bring
+@label PlaceKey | Where it applies
+@label RuleTopic | Local rule to read
+@label LocalRuleID | Your city's rule
+@label WhoUsuallyPulls | Who usually gets it
+@label SafetyText | Before you start
+@label CallBeforeDigging | Call 811 first
+@label MatchWords | Words in a project's name
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+ProjectName TEXT! | e.g. Deck.
+PermitType TEXT | The same words as on a permit, e.g. Building. Empty when none is usual.
+UsuallyNeeded TEXT! [Nearly always, Often, Above a size, Only in some places, Rarely, No] | A guess until you've read your city's rule.
+InspectionsText TEXT | One per line, e.g. Footing. They become the permit's inspections.
+CoverUpWarning TEXT | e.g. No drywall until the rough inspections pass.
+PlansNeeded TEXT
+PlaceKey TEXT! =country:US | A city's row beats the general one.
+RuleTopic TEXT | The topic in local rules, e.g. Fences and sheds.
+LocalRuleID -> LocalRules
+WhoUsuallyPulls TEXT [You, The contractor, Either]
+SafetyText TEXT | e.g. Homes built before 1978 may have lead paint.
+CallBeforeDigging BOOLEAN! =false
+MatchWords TEXT | e.g. patio, porch.
+SourceURL TEXT
+CheckedDate DATE | When this was last compared with the source. Empty = nobody has yet.
+unique ProjectName, PlaceKey
 
 # ------------------------------------------------------------ rights and founding documents
-TransactionID -> Transactions | The payment in your accounts, so it counts once.
 use Rights | A right or a duty in plain words: where it applies, who enforces it, what to say, and its source. Cards open with no signal.
 @home E05
 @also A01 B01 D03 D08 F05 G01 H02 I01
@@ -1819,6 +2228,7 @@ use Rights | A right or a duty in plain words: where it applies, who enforces it
 @group Who enforces it: EnforcedByGovernmentBodyID ComplaintServiceID WhereToComplainURL HelpText
 @group In the moment: DoText SayText AskForText AvoidText
 @group Acting on it: TemplateID LegalTimeLimitID LawID
+@group If it is a duty: DueFrom DueMonthDay DueRecordType
 @group About this card: RightKind GeneralRightID IsQuickCard SourceURL CheckedDate
 @label Name | The right, in a few words
 @label PlaceKey | Where it applies
@@ -1864,6 +2274,12 @@ use Rights | A right or a duty in plain words: where it applies, who enforces it
 ~PlaceKey TEXT | Where it applies. Empty means the whole country.
 ~Summary TEXT | What it means for you, in plain words.
 ~CheckedDate DATE | When this was last compared with the source.
++DueMonthDay TEXT | Month and day, MM-DD, for a duty due the same day every year, e.g. 04-15 for income tax.
++DueFrom TEXT [Same day each year, The date on the paper, After something happens, No set day] | Where the date comes from. The date on the paper reads your own IDs, tags and summons.
++DueRecordType TEXT | The list that holds your own date, e.g. JuryServices or Vehicles.
+@label DueMonthDay | Due each year on
+@label DueFrom | Where the date comes from
+@label DueRecordType | List with your date
 
 table RightTranslations | The agency's own version of a rights card in another language. The link opens the official text, not a machine translation.
 @home E05
@@ -1907,33 +2323,8 @@ LawID -> Laws
 CourtCaseID -> CourtCases
 SourceURL TEXT
 
-# content RightSteps | One line on a rights card: do, say, ask for, avoid, write down. Ships as a content file, not a table.
-#   RightID -> Rights!
-#   StepType TEXT! [What you can do, What to say, What to ask for, What to avoid, What to write down, What happens next, Who to call]
-#   StepText TEXT!
-#   Phone TEXT
-#   LinkURL TEXT
-#   SourceURL TEXT
-#   SortOrder INTEGER
 
-# content RightMilestones | A step in how a right came to be or changed: an amendment, a law or a decision. Ships as a content file, not a table.
-#   RightID -> Rights!
-#   MilestoneDate DATE!
-#   Title TEXT!
-#   WhatChanged TEXT! | Neutral, one or two sentences.
-#   MilestoneType TEXT [Amendment, Law, Court decision, Order, Other]
-#   LawID -> Laws
-#   CourtCaseID -> CourtCases
-#   SourceURL TEXT!
 
-# content RightTranslations | An official translation of a rights page. Ships as a content file, not a table.
-#   RightID -> Rights!
-#   LanguageCode TEXT! | e.g. es.
-#   LanguageName TEXT! | In that language.
-#   PublisherText TEXT
-#   URL TEXT!
-#   CheckedDate DATE
-#   unique RightID, LanguageCode, URL
 
 table IncidentReports | What happened, written down while it is fresh: names, times and exact words, for a complaint, a claim or a lawyer.
 @home E05
@@ -2000,6 +2391,10 @@ IncidentID -> Incidents | The crash, theft or damage behind an insurance claim, 
 ReportByDate DATE | Some limits are very short: often 180 days for unfair treatment at work, and only months for a claim against a city.
 LegalMatterID -> LegalMatters
 Notes TEXT
+LegalTimeLimitID -> LegalTimeLimits | The rule behind the last day to act.
+@label LegalTimeLimitID | Rule for the last day
+@label FineTicketID | Ticket or warning
+FineTicketID -> FineTickets | The ticket or written warning you were handed. Its dates live there.
 
 table LegalTextCoverage | Whether a place's charter, constitution or rules can be read in Seymour, only linked, or not found. Shown honestly on the coverage map.
 @home E07
@@ -2038,7 +2433,8 @@ table BenefitPrograms | One help program: what it gives, who it is for, how to a
 @basic Name ProgramType WhatItGives WhoQualifies ApplyURL ApplyHow
 @list ProgramType StateKey SeasonText HasWaitlist
 @group Where it runs: StateProgramName StateKey PlaceKey GovernmentBodyID
-@group Applying: SeasonText HasWaitlist InterviewText MissedInterviewText QualifyRules
+@group Who it fits: AgeFrom AgeUnder HousingFit OpensOtherHelp CaseProgram
+@group Applying: AnswerDays FastAnswerDays FastAnswerWho GovernmentServiceID SeasonText HasWaitlist InterviewText MissedInterviewText QualifyRules
 @group Keeping it: RenewEveryMonths ReportWithinDays ReportWhat WorkRulesText
 @group If they say no: AppealDays KeepBenefitsDays
 @group Free help: FreeHelpText FreeHelpURL
@@ -2077,7 +2473,7 @@ IsTypedByMe BOOLEAN! =false | A local program you added.
 GovernmentBodyID -> GovernmentBodies
 WhatItGives TEXT | e.g. Money each month for groceries on a card.
 WhoQualifies TEXT | In plain words.
-QualifyRules TEXT | JSON the quiz uses, e.g. {"incomePercentOfPoverty": 130}.
+QualifyRules TEXT | JSON for a rule that is not a number, e.g. {"openedBy": ["SNAP"]}. Income and savings limits are Official figures.
 ApplyURL TEXT | The official page. Applying is always free.
 ApplyHow TEXT | Online, phone, office, and what each needs.
 RenewEveryMonths INTEGER | How often they make you prove it again, e.g. 12.
@@ -2094,22 +2490,46 @@ FreeHelpURL TEXT
 SourceURL TEXT | The page this came from, so you can check it.
 CheckedDate DATE | When this was last compared with the source.
 index ProgramType, StateKey
+CaseProgram TEXT | The same words as Program on a benefit you track, e.g. SNAP, so a new application is filed under the right name.
+AnswerDays INTEGER | How long they have to answer after you apply, e.g. 30.
+FastAnswerDays INTEGER | The faster track, e.g. 7.
+FastAnswerWho TEXT | Who gets it, e.g. Homes with almost no money this month.
+AgeFrom INTEGER | Youngest age it covers. Empty = no lower limit.
+AgeUnder INTEGER | Covers people younger than this, e.g. 5 for WIC.
+HousingFit TEXT! =Anyone [Anyone, Renters, Owners, Renters and owners, Home buyers] | Sorts the housing page.
+OpensOtherHelp TEXT | Help that comes with it without another income check, e.g. School meals.
+GovernmentServiceID -> GovernmentServices | The errand: form, office and what to bring.
+@label CaseProgram | Filed under
+@label AnswerDays | Days they have to answer
+@label FastAnswerDays | Days on the fast track
+@label FastAnswerWho | Who gets the fast track
+@label AgeFrom | From age
+@label AgeUnder | Under age
+@label HousingFit | Which homes
+@label OpensOtherHelp | What it opens for you
+@label GovernmentServiceID | The errand
 
-# content BenefitLimits | An income or savings limit for one program and household size, and how the help shrinks as income grows. Ships as a content file, not a table.
-#   BenefitProgramID -> BenefitPrograms!
-#   StateKey TEXT
-#   HouseholdSize INTEGER! | How many people live and eat together.
-#   LimitKind TEXT! [Income before deductions, Income after deductions, Savings, Earnings from work]
-#   LimitPeriod TEXT! =Month [Month, Year, Any time]
-#   LimitAmount DECIMAL(12,2)!
-#   EachExtraPerson DECIMAL(12,2) | Added for each person past the largest size listed.
-#   AppliesTo TEXT [Everyone, Children, Pregnant, Age 65 and up, Disabled]
-#   MaxBenefit DECIMAL(12,2)
-#   ShrinksPercent DECIMAL(5,2) | Cents lost for each extra dollar, e.g. 30.
-#   EndsHow TEXT [Fades out, Stops at once]
-#   EffectiveDate DATE
-#   UntilDate DATE
-#   SourceURL TEXT!
+# Income limits, deductions, payments and savings limits for help programs are rows of OfficialFigures (group Help programs):
+# one row for each home size and period, dated, with a source. "Each extra person" is its own row.
+@group Who qualifies by money: UpToPovertyPercent ReducedUpToPercent CountsSavings
+@label UpToPovertyPercent | Income up to this percent of the poverty line
+@label ReducedUpToPercent | A smaller benefit up to this percent
+@label CountsSavings | Looks at savings
+UpToPovertyPercent DECIMAL(5,1) | e.g. 130 for SNAP. Seymour multiplies it by the poverty line for your household in Official figures. Empty when the limit is set in dollars.
+ReducedUpToPercent DECIMAL(5,1) | e.g. 185 for reduced-price school meals.
+CountsSavings BOOLEAN | Empty when it depends on the state.
+check UpToPovertyPercent IS NULL OR UpToPovertyPercent > 0
+
+extend OfficialFigures
+@also E06
++BenefitProgramID -> BenefitPrograms | For a help program's limit or payment.
++HouseholdSize INTEGER | People in the home, for limits that grow with it, e.g. 4. Empty = the same for everyone.
++IsEachExtraPerson BOOLEAN! =false | Added for each person past the largest home listed.
++LimitPeriod TEXT [Week, Month, Year, Any time] | What the amount is counted over. Savings limits are Any time.
+@label BenefitProgramID | Help program
+@label HouseholdSize | People in the home
+@label IsEachExtraPerson | For each extra person
+@label LimitPeriod | Counted by
 
 extend EnrollmentPeriods
 +BenefitProgramID -> BenefitPrograms | The program this window belongs to, for its rules and free counselors.
@@ -2260,7 +2680,7 @@ use BenefitCases | One help program for you or someone you help: application, am
 +DepositDayOfMonth INTEGER | Day of the month, 1 to 31.
 +NextDepositDate DATE | Worked out from the deposit day or pattern.
 +CardLastFour TEXT | Last four only. Never the full number.
-+CardBalance DECIMAL(10,2) | As you last checked it.
++CardBalance DECIMAL(10,2) | The newest one. Each older balance is a card entry.
 +BalanceCheckedDate DATE | When you last looked it up.
 +DepositAccountID -> Accounts | When it goes to a bank, not a card.
 +BalanceMustSpendByDate DATE | Unused food benefits can expire.
@@ -2298,6 +2718,47 @@ use BenefitCases | One help program for you or someone you help: application, am
 ~CaseworkerPhone TEXT | Their direct line, if they gave you one.
 ~ApprovedDate DATE | The date on the approval letter.
 
+table BenefitAmounts | What one benefit paid from one date: the first award, a yearly raise, a cut after a change. The letter that said so sits beside it.
+@home E06
+@also D02 G02 D09
+@part BenefitCases
+@title BenefitCaseID, FromDate
+@subtitle Amount
+@date FromDate | Starts | 14 | Benefit amount changes
+@basic BenefitCaseID FromDate Amount GrossAmount WhyItChanged
+@list FromDate GrossAmount Amount WhyItChanged
+@group What they took out: DeductionsText MedicarePremium TaxWithheld PaidBack
+@group The letter: LetterDate AttachmentID BenefitChangeReportID Notes
+@money Amount | Price
+@money GrossAmount | Price
+@blur DeductionsText Notes
+@label BenefitCaseID | Benefit
+@label FromDate | From
+@label Amount | What reaches you
+@label GrossAmount | Before anything is taken out
+@label WhyItChanged | Why
+@label DeductionsText | Taken out, in words
+@label MedicarePremium | Medicare premium
+@label TaxWithheld | Income tax
+@label PaidBack | Kept to repay them
+@label LetterDate | Date on the letter
+@label AttachmentID | Letter
+@label BenefitChangeReportID | The change you reported
+BenefitCaseID -> BenefitCases!
+FromDate DATE! | The first payment at this amount, e.g. 2027-01-01 for the yearly raise.
+Amount DECIMAL(10,2) | Each payment, after deductions. The deposits themselves are in Banking, so nothing is counted twice.
+GrossAmount DECIMAL(10,2) | As the letter says.
+WhyItChanged TEXT! =First amount [First amount, Yearly raise, Income changed, People in the home changed, Costs changed, Deduction changed, Paying back, Rules changed, Mistake fixed, Other]
+DeductionsText TEXT
+MedicarePremium DECIMAL(10,2)
+TaxWithheld DECIMAL(10,2)
+PaidBack DECIMAL(10,2) | Held back each time for an overpayment.
+LetterDate DATE | An appeal is counted from here.
+AttachmentID -> Attachments
+BenefitChangeReportID -> BenefitChangeReports
+Notes TEXT
+unique BenefitCaseID, FromDate
+
 table BenefitFoods | What a food package gives this month, item by item: milk, eggs, formula. For WIC and other programs that give foods, not dollars.
 @home E06
 @also F02 D08
@@ -2329,6 +2790,43 @@ check AmountGiven IS NULL OR AmountGiven >= 0
 check AmountLeft IS NULL OR AmountLeft >= 0
 index BenefitCaseID, UseByDate
 IsUsedUp BOOLEAN! =false | Turn it on when nothing is left.
+
+table BenefitCardEntries | One thing that happened on a food or cash benefit card: a deposit, a shopping trip, a balance you checked, or money taken by a thief.
+@home E06
+@also F02 L04
+@title EntryKind, EntryDate
+@subtitle Amount
+@blur Amount BalanceAfter Notes
+@basic BenefitCaseID EntryDate EntryKind Amount BalanceAfter EstablishmentID
+@list EntryDate EntryKind Amount BalanceAfter
+@group If it was stolen: ReportedDate ReportNumberLastFour ReplacedAmount ScamCheckID
+@date ReportedDate | Happened
+@label BenefitCaseID | Benefit
+@label EntryDate | Date
+@label EntryKind | What happened
+@label BalanceAfter | Balance after
+@label EstablishmentID | Store
+@label PersonID | Who used it
+@label AttachmentID | Receipt
+@label ReportedDate | Reported to the card company
+@label ReportNumberLastFour | Report number, last four
+@label ReplacedAmount | Amount given back
+@label ScamCheckID | Scam it came from
+BenefitCaseID -> BenefitCases!
+EntryDate DATE!
+EntryKind TEXT! =Balance check [Deposit, Shopping, Balance check, Stolen, Given back, Fee, Other] | Food money never counts as cash in your budget.
+Amount DECIMAL(10,2) | The size of it, never negative. Empty for a balance check.
+BalanceAfter DECIMAL(10,2) | Printed at the bottom of most receipts.
+EstablishmentID -> Establishments | Where it was used.
+PersonID -> People | Empty means you.
+AttachmentID -> Attachments
+ReportedDate DATE | Call the number on the back of the card the same day, and change the PIN.
+ReportNumberLastFour TEXT
+ReplacedAmount DECIMAL(10,2) | Not every state gives stolen food money back.
+ScamCheckID -> ScamChecks
+Notes TEXT
+index BenefitCaseID, EntryDate
+check Amount IS NULL OR Amount >= 0
 
 table BenefitCertifications | One week you certified for unemployment: hours, earnings, job contacts and whether it paid.
 @blur JobContacts Notes
@@ -2411,7 +2909,7 @@ ReportedDate DATE
 ReportedHow TEXT [Online, Phone, Mail, Office, Fax]
 ConfirmationText TEXT | Name, date or confirmation number.
 AttachmentID -> Attachments | Copy of what you sent.
-NewBenefitAmount DECIMAL(10,2) | What they set it to.
+NewBenefitAmount DECIMAL(10,2) | What they set it to. Saving it adds a row to Benefit amounts.
 NewAmountFromDate DATE
 
 table HelperPermissions | Who may act for whom with an office: the form, what it allows and when it ends. For helping a parent, or letting an official's office ask about your case.
@@ -2455,11 +2953,12 @@ table SocialSecurityEarnings | One year on your Social Security earnings record 
 @also D07 A02
 @title EarningsYear, PersonID
 @subtitle Status
-@blur RecordedEarnings MyEarnings Notes
+@blur RecordedEarnings RecordedMedicareEarnings MyEarnings Notes
 @basic EarningsYear PersonID RecordedEarnings MyEarnings Status
 @list RecordedEarnings MyEarnings Status
 @label EarningsYear | Year
 @label RecordedEarnings | What Social Security shows
+@label RecordedMedicareEarnings | Taxed for Medicare
 @label MyEarnings | What your papers show
 @label StatementDate | Statement dated
 @label GovernmentCaseID | Correction request
@@ -2467,6 +2966,7 @@ table SocialSecurityEarnings | One year on your Social Security earnings record 
 PersonID -> People | Empty means you.
 EarningsYear INTEGER!
 RecordedEarnings DECIMAL(12,2) | From your statement.
+RecordedMedicareEarnings DECIMAL(12,2) | The second column on the statement. It has no yearly cap, so it can be larger. e.g. 74000.
 MyEarnings DECIMAL(12,2) | From your W-2s and tax return.
 StatementDate DATE | Printed at the top of the statement.
 Status TEXT! =Not checked [Not checked, Matches, Looks wrong, Fix requested, Fixed] | A last year that shows zero is often just not posted yet.
@@ -2684,6 +3184,42 @@ use LawSponsors
 @label WithdrawnDate | Took their name off
 ~Role TEXT! [Sponsor, Joint sponsor, Cosponsor] | The sponsor wrote or leads it; cosponsors signed on.
 +WithdrawnDate DATE | When they took their name off.
+table LawSteps | Each step a bill or ordinance goes through in one place, how long it usually has, and what you can do at that step.
+@home E07
+@also E01 E03
+@reference
+@title StepName, PlaceKey
+@subtitle LawLevel
+@basic LawLevel PlaceKey StepNumber StepName WhatHappens WhatYouCanDo
+@list LawLevel StepNumber WhatYouCanDo
+@group How long: LimitNumber LimitUnit LimitText MatchesStatus
+@group Where this came from: SourceURL CheckedDate
+@label LawLevel | Whose law
+@label PlaceKey | Where
+@label StepNumber | Step
+@label StepName | What it's called
+@label WhatHappens | What happens
+@label WhatYouCanDo | What you can do now
+@label LimitNumber | Time limit
+@label LimitUnit | Limit is in
+@label LimitText | The limit, in words
+@label MatchesStatus | Bill status at this step
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+LawLevel TEXT! [Federal bill, State bill, City or county ordinance, Agency rule, Ballot measure]
+PlaceKey TEXT! =country:US | A state's own steps beat the general ones.
+StepNumber INTEGER!
+StepName TEXT! | e.g. A committee holds hearings.
+WhatHappens TEXT
+WhatYouCanDo TEXT | e.g. Anyone may testify, in person or in writing.
+LimitNumber INTEGER | e.g. 10.
+LimitUnit TEXT [Days, Days not counting Sundays, Working days, Months]
+LimitText TEXT | e.g. The governor has 10 days, not counting Sundays, to sign or veto.
+MatchesStatus TEXT | The status on a bill you follow, e.g. In committee, so "you are here" is right.
+SourceURL TEXT
+CheckedDate DATE | When this was last compared with the source. Empty = nobody has yet.
+unique LawLevel, PlaceKey, StepNumber
+
 use Votes | One recorded vote in a chamber, in plain words.
 @home E01
 @also E07
@@ -2846,6 +3382,84 @@ use LocalRules | A quick, sourced answer to "Can I?" for one place, from an asso
 ~Name TEXT! | e.g. Backyard chickens.
 ~PlaceKey TEXT | The city, county or state it covers.
 
+table LocalRuleNumbers | One number inside a rule that has several: car insurance per person, per crash and for property, or the ages and heights for car seats. Tools compare your own numbers with these.
+@home E07
+@also D06 G06 G02
+@reference
+@part LocalRules
+@title Label, LocalRuleID
+@subtitle NumberValue, NumberUnit
+@basic LocalRuleID Label NumberValue NumberUnit NumberKey
+@list NumberValue NumberUnit Meaning
+@label LocalRuleID | Rule
+@label Label | What it is
+@label NumberKey | Seymour's own name for it
+@label NumberValue | Number
+@label NumberUnit | Counted in
+@label Meaning | At least or at most
+@label SortOrder | Order
+LocalRuleID -> LocalRules!
+Label TEXT! | e.g. One person hurt.
+NumberKey TEXT! | The same in every state, e.g. liability-per-person, so two states can sit side by side.
+NumberValue DECIMAL(12,2)!
+NumberUnit TEXT! | e.g. dollars, years old, pounds, inches, days.
+Meaning TEXT! =At least [At least, At most, Exactly]
+SortOrder INTEGER
+unique LocalRuleID, NumberKey
+
+table LearnerDriverRules | What one state asks of a new teen driver: age for a permit, how long to hold it, practice hours, classes and the limits after the test.
+@home E07
+@also G06 G02
+@reference
+@title StateKey, StepName
+@basic StateKey StepName PermitAgeMonths HoldMonths PracticeHours NightHours SourceURL
+@list PermitAgeMonths HoldMonths PracticeHours NightHours CheckedDate
+@group Classes: ClassText ClassHours LessonHours
+@group After the test: FullLicenseAgeMonths NightLimitText PassengerLimitText PhoneRuleText AppliesUnderAge
+@group Where this came from: LocalRuleID LawCited CheckedDate
+@label StateKey | State
+@label StepName | License
+@label PermitAgeMonths | Age for the permit, in months
+@label HoldMonths | Months to hold it
+@label PracticeHours | Hours to practice
+@label NightHours | Of those, at night
+@label ClassText | Classes, in plain words
+@label ClassHours | Class hours
+@label LessonHours | Hours with an instructor
+@label FullLicenseAgeMonths | Age for a full license, in months
+@label NightLimitText | Night limits
+@label PassengerLimitText | Passenger limits
+@label PhoneRuleText | Phones
+@label AppliesUnderAge | For drivers under
+@label LocalRuleID | Rule on file
+@label LawCited | Law it comes from
+@label SourceURL | Source link
+@label CheckedDate | Last checked
+StateKey TEXT!
+StepName TEXT! =Car license [Car license, Motorcycle, Moped or scooter, Farm permit] | Each kind has its own row.
+PermitAgeMonths INTEGER | e.g. 186 for 15 years and 6 months. A birthday plus this many months is the first day.
+HoldMonths INTEGER
+PracticeHours INTEGER
+NightHours INTEGER
+ClassText TEXT
+ClassHours INTEGER
+LessonHours INTEGER
+FullLicenseAgeMonths INTEGER
+NightLimitText TEXT | e.g. Not from midnight to 6 AM without a parent.
+PassengerLimitText TEXT
+PhoneRuleText TEXT
+AppliesUnderAge INTEGER | e.g. 18. Older learners often have fewer steps.
+LocalRuleID -> LocalRules
+LawCited TEXT
+SourceURL TEXT!
+CheckedDate DATE | When this was last compared with the source. Empty = nobody has yet.
+unique StateKey, StepName
+
+extend LearnerDriverPlans
+@also E07
++LearnerDriverRuleID -> LearnerDriverRules | The state's rule that filled in the hours and dates.
+@label LearnerDriverRuleID | State rule
+
 table LegalTimeLimits | A typical time limit to sue, appeal, answer or return a deposit, by state. Always confirm with a lawyer.
 @home E07
 @also H02 D03 G04 E05
@@ -2854,6 +3468,8 @@ table LegalTimeLimits | A typical time limit to sue, appeal, answer or return a 
 @subtitle PlaceKey
 @basic Name LimitTopic PlaceKey LimitNumber LimitUnit CountsFrom SourceURL CheckedDate
 @list LimitNumber LimitUnit CountsFrom
+@group More time: MoreTimeNumber MoreTimeUnit MoreTimeWhen ExceptionsText
+@group Acting on it: WhoseClock RightID GovernmentServiceID LawCited
 @label LimitTopic | What it limits
 @label PlaceKey | Where it applies
 @label LimitNumber | How long
@@ -2864,7 +3480,7 @@ table LegalTimeLimits | A typical time limit to sue, appeal, answer or return a 
 @label SourceURL | Source link
 @label CheckedDate | Last checked
 Name TEXT! | e.g. Return a security deposit.
-LimitTopic TEXT! [Sue over a contract, Sue over an injury, Collect a debt, Return a deposit, Answer a lawsuit, Appeal a ruling, Small claims, Work complaint, Housing complaint, Insurance claim, Claim against a government, Claims against an estate, Traffic ticket, Records request reply, Other]
+LimitTopic TEXT! [Sue over a contract, Sue over an injury, Collect a debt, Return a deposit, Answer a lawsuit, Appeal a ruling, Small claims, Work complaint, Housing complaint, Repairs by a landlord, Eviction notice, Insurance claim, Hospital bill help, Medical records reply, Card or billing dispute, Cancel a sale, Refund from a company, Travel refund or bag, Credit report or debt collector, Benefits appeal, Benefits answer, School records reply, Data request reply, Claim against a government, Claims against an estate, Traffic ticket, Records request reply, Sealing a record, Election office, Other]
 PlaceKey TEXT! | The city, county or state it is for.
 LimitNumber INTEGER!
 LimitUnit TEXT! [Days, Business days, Months, Years] | Business days skip weekends and holidays.
@@ -2872,8 +3488,21 @@ CountsFrom TEXT! | e.g. The day you moved out.
 ExceptionsText TEXT | What can stop or shorten the clock, e.g. being under 18.
 LawCited TEXT | The section number, so you can look it up.
 SourceURL TEXT! | The page this came from, so you can check it.
-CheckedDate DATE! | When this was last compared with the source.
+CheckedDate DATE | When this was last compared with the source. Empty = nobody has yet, so the tool says to confirm it.
 unique PlaceKey, LimitTopic, Name
+WhoseClock TEXT! =You [You, Them] | You = act by then or lose the chance. Them = how long a landlord, agency or company has to answer you.
+MoreTimeNumber INTEGER | How much longer they may take, or you may get, e.g. 30.
+MoreTimeUnit TEXT [Days, Business days, Months, Years]
+MoreTimeWhen TEXT | e.g. If they tell you in writing why.
+RightID -> Rights | The plain-language card it goes with. One card can have several clocks.
+GovernmentServiceID -> GovernmentServices | Where you file, when you do.
+@label WhoseClock | Whose clock
+@label MoreTimeNumber | Extra time
+@label MoreTimeUnit | Extra time is in
+@label MoreTimeWhen | Extra time when
+@label RightID | Rights card
+@label GovernmentServiceID | Where to file
+index LimitTopic, PlaceKey
 
 table PublicComments | A comment you sent, or mean to send, on a proposed rule or a meeting item.
 @home E07
@@ -2885,9 +3514,10 @@ table PublicComments | A comment you sent, or mean to send, on a proposed rule o
 @date SentDate | Happened
 @basic Name LawID DueDate Status Side WhyItMattersText DraftText
 @list Status DueDate SentDate Side
-@group Where it goes: GovernmentMeetingID MeetingAgendaItemID SuggestedChange IsPublicName
+@group Where it goes: PersonID GovernmentMeetingID MeetingAgendaItemID SuggestedChange IsPublicName
 @group After you send it: SentDate ReceiptText SentDocumentID OutcomeText
 @label Name | What it is about
+@label PersonID | From
 @label LawID | Proposed rule
 @label GovernmentMeetingID | Or a meeting
 @label MeetingAgendaItemID | Agenda item
@@ -2903,6 +3533,7 @@ table PublicComments | A comment you sent, or mean to send, on a proposed rule o
 @done Status = Skipped, Sent, Posted
 @done SentDate for DueDate
 Name TEXT! | e.g. Hen limits near fences.
+PersonID -> People | Who it is from. Empty means you. Two adults at home can each send one.
 LawID -> Laws | The proposed rule.
 GovernmentMeetingID -> GovernmentMeetings | For a comment to a council or board.
 MeetingAgendaItemID -> MeetingAgendaItems
@@ -2948,7 +3579,7 @@ table HomeAssociations | Your HOA or condo association: dues, who runs it, how t
 OrganizationID -> Organizations!
 HomeID -> Homes!
 ManagementOrganizationID -> Organizations | The company that manages it.
-DuesAmount DECIMAL(10,2) | Each payment. The real payments are in Banking.
+DuesAmount DECIMAL(10,2) | Today's amount for each payment. Older and coming amounts sit in Association dues, and the real payments are in Banking.
 DuesFrequency TEXT [Monthly, Quarterly, Twice a year, Yearly]
 NextDuesDate DATE | Move it on after you pay, or link the repeating bill.
 RecurringTransactionID -> RecurringTransactions | The repeating bill, so it is counted once.
@@ -2963,6 +3594,41 @@ ContractID -> Contracts | The covenants you agreed to.
 Notes TEXT
 MasterPolicyText TEXT | What the association's insurance covers and its deductible. Your own policy has to pick up where it stops.
 AmenitiesText TEXT | Pool hours, booking the clubhouse, guest parking.
+table AssociationDues | What the association charges from one date, and what was voted. A new amount is a new row, so you can see how fast dues climb.
+@home E07
+@also G01 D02 G04
+@part HomeAssociations
+@title FromDate, Amount
+@subtitle DuesKind
+@date FromDate | Starts | 30 | New association dues
+@basic HomeAssociationID DuesKind Amount FromDate Frequency
+@list DuesKind Amount Frequency FromDate
+@group Why: VotedDate WhyText ToReserveAmount AssociationNoticeID AttachmentID
+@money Amount | Price
+@label HomeAssociationID | Association
+@label DuesKind | Kind of charge
+@label Amount | Each payment
+@label FromDate | From
+@label UntilDate | Until
+@label Frequency | How often
+@label VotedDate | Voted on
+@label WhyText | Reason given
+@label ToReserveAmount | Part that goes to savings for repairs
+@label AssociationNoticeID | The notice
+@label AttachmentID | Budget or letter
+HomeAssociationID -> HomeAssociations!
+DuesKind TEXT! =Regular dues [Regular dues, One-time assessment, Transfer fee, Other]
+Amount DECIMAL(10,2)! | What you really pay is in Banking, so nothing is counted twice.
+FromDate DATE!
+UntilDate DATE | Empty until a new amount takes over.
+Frequency TEXT [Monthly, Quarterly, Twice a year, Yearly, Once]
+VotedDate DATE
+WhyText TEXT | e.g. Insurance on the shared roofs went up.
+ToReserveAmount DECIMAL(10,2)
+AssociationNoticeID -> AssociationNotices
+AttachmentID -> Attachments
+unique HomeAssociationID, DuesKind, FromDate
+
 table AssociationNotices | A letter, fine, vote or approval between you and your association, with its deadline and your reply.
 @blur MyVote
 @home E07
@@ -2974,7 +3640,8 @@ table AssociationNotices | A letter, fine, vote or approval between you and your
 @money FineAmount | Owed | RespondByDate
 @basic HomeAssociationID NoticeType Summary NoticeDate RespondByDate Status FineAmount
 @list Status RespondByDate FineAmount
-@group Your side: HearingAt SentDocumentID LocalRuleID ProjectID Notes AttachmentID
+@group Their letter: LetterNumber RuleQuotedText FineByRules FixByDate
+@group Your side: AnswerDueDate HearingAt SentDocumentID LocalRuleID ProjectID Notes AttachmentID
 @group Paying: AmountPaid PaidDate TransactionID
 @group Voting: MyVote ProxyPersonID VoteResult
 @label HomeAssociationID | Association
@@ -3017,6 +3684,19 @@ Notes TEXT
 @date HearingAt | Appointment | 3 | Association hearing
 AmountPaid DECIMAL(10,2) | What you paid so far, even under protest.
 PaidDate DATE
+LetterNumber INTEGER | 1 for the first letter. Many rules allow a fine only after the second.
+RuleQuotedText TEXT | The rule as their letter words it, so you can hold it beside the real one.
+FixByDate DATE | The day the thing itself must be fixed. Often not the day to answer.
+FineByRules DECIMAL(10,2) | What the written rules allow for this letter.
+AnswerDueDate DATE | The day they must answer you, e.g. 30 days after an approval request.
+@label LetterNumber | Which letter
+@label RuleQuotedText | Rule they quote
+@label FixByDate | Fix it by
+@label FineByRules | Fine the rules allow
+@label AnswerDueDate | They must answer by
+@date FixByDate | Deadline | 7 | Fix it for the association by
+@date AnswerDueDate | FollowUp | 0 | The association should have answered
+@done Status = Fixed, Approved, Denied for FixByDate, AnswerDueDate
 
 # ------------------------------------------------------------ sources
 source congress | Congress.gov API | https://api.congress.gov/v3 | free key | Public domain (checked Dec 24, 2026) | free | A bill number, topic or member

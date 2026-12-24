@@ -177,7 +177,8 @@ use PersonRelationships | How two people are related. The family tree, guardians
 @label RelationshipText | In your words
 @label IsUnsure | Not proven
 ~StartDate DATE | For a couple, the wedding day or the day they got together. It comes around each year until there is an end date.
-~EndDate DATE | When it ended. Stops the yearly reminder.
+~EndDate DATE | When it ended, by a divorce or a death. Stops the yearly reminder.
+@done RelationshipType = Ex-spouse or ex-partner, Parent, Step-parent, Foster parent, Parent-in-law, Child, Step-child, Foster child, Child-in-law, Sibling, Half-sibling, Step-sibling, Sibling-in-law, Grandparent, Grandchild, Aunt or uncle, Niece or nephew, Cousin, Guardian, Child under guardianship, Friend, Coworker, Manager, Other for StartDate
 table RecordPeople | Who was part of any record: who came along, who paid, who is covered, who said it. Replaces typed-in name lists, so the person page finds everything.
 @basic PersonID Role RoleText Note
 @list RoleText ShareAmount IsSettled
@@ -295,7 +296,7 @@ use Organizations | Every company, bank, school, clinic, agency, team, band, pub
 @subtitle OrganizationType, MyStatus
 ~WikipediaSlug TEXT | The end of its Wikipedia address, e.g. Solar_eclipse.
 ~YearFounded INTEGER | e.g. 1987.
-~OrganizationType TEXT [Company, Studio, Production company, TV Network, Streaming service, Record label, Band, Publisher, Sports team, Sports league, School, University, Government agency, Nonprofit, Bank or credit union, Insurance company, Medical practice or hospital, Utility, Landlord or property manager, Law firm, Court, News outlet, Union, Club or association, Store or restaurant, Theater company, Radio station, Other] | What kind of organization (Industries is the business sector).
+~OrganizationType TEXT [Company, Studio, Production company, TV Network, Streaming service, Record label, Band, Publisher, Sports team, Sports league, School, University, Government agency, Nonprofit, Bank or credit union, Insurance company, Medical practice or hospital, Utility, Landlord or property manager, Law firm, Court, News outlet, Union, Club or association, Store or restaurant, Theater company, Radio station, Transportation, Other] | What kind of organization (Industries is the business sector).
 -EmployeeCountRange, Slug
 +Phone TEXT
 +Email TEXT
@@ -363,7 +364,7 @@ use Establishments | One real place you can go: a store, clinic, park office, th
 @also I03 F05 D08 C05 C09 C11 I01 B01 E04 E02
 @subtitle EstablishmentType, AddressID
 ~AdmissionCost TEXT [Free, Pay what you wish, Discounts, Paid] | For places to visit.
-~EstablishmentType TEXT! [Office, Store, Restaurant, Warehouse, Factory, Medical facility, Pharmacy, Dental office, Vet clinic, Gym, Government office, Polling place, Venue, Lodging, Airport, School, Library, Museum, Park, Trailhead, Beach, Campground, Cinema, Drive-in, Comedy club, Theater, Garage, Bank branch, Recycling center, Shelter, Zoo or aquarium, Garden, Market, Courthouse, Funeral home, Cemetery, Kennel, Stadium or arena, Sports field, Ice rink, Pool, Community center, Other]
+~EstablishmentType TEXT! [Office, Store, Restaurant, Warehouse, Factory, Medical facility, Pharmacy, Dental office, Vet clinic, Gym, Government office, Polling place, Venue, Lodging, Airport, School, Library, Museum, Park, Trailhead, Beach, Campground, Cinema, Drive-in, Comedy club, Theater, Garage, Bank branch, Recycling center, Shelter, Zoo or aquarium, Garden, Market, Courthouse, Funeral home, Cemetery, Kennel, Stadium or arena, Sports field, Ice rink, Pool, Community center, Golf course, Bowling alley, Playground, Marina, Farm, Bar or club, Gas or charging station, Salon or barber, Pet groomer, Laundromat, Post office, Police or fire station, Child care, Senior center, Food pantry, Self-storage, Train or bus station, Ferry terminal, Rest area, Dry cleaner, Studio or workshop, Other]
 ~OrganizationID -> Organizations | The company, hospital or city it belongs to.
 +Latitude DECIMAL(9,6) | Filled in from the map.
 +Longitude DECIMAL(9,6) | Filled in from the map.
@@ -480,6 +481,42 @@ use Addresses | A street address, written once and used by homes, people and off
 ~PostalCodeKey TEXT | Matched from the ZIP code.
 ~Latitude DECIMAL(9,6) | Filled in from the map.
 ~Longitude DECIMAL(9,6) | Filled in from the map.
+table PlaceNames | The plain name of every place your records point to, and what it sits inside, so a town finds its county's and state's rules with no internet.
+@reference
+@basic PlaceKey Name PlaceKind StateKey
+@list PlaceKind StateKey TimeZone
+@group What it sits inside: LocalityKey CountyKey MetroKey CountryKey CrossesCounties
+@group On the map: Latitude Longitude TimeZone
+@group Where this came from: SourceName FetchedDate
+@home X
+@also I01 E07 A01 G04
+@title Name
+@subtitle PlaceKind
+PlaceKey TEXT! unique | The key other lists keep, e.g. postal:US-44094.
+Name TEXT! | As people say it, e.g. Lake County, Ohio.
+ShortName TEXT | For small spaces, e.g. OH.
+PlaceKind TEXT! [Country, State or province, County, City or town, ZIP or postal code, Metro area]
+LocalityKey TEXT | For a ZIP code, its main town.
+CountyKey TEXT | The county it is in, or mostly in.
+StateKey TEXT | The state or province it is in.
+MetroKey TEXT | The metro area it belongs to.
+CountryKey TEXT
+CrossesCounties BOOLEAN | Part of it is in another county, so check the address before you trust a county tax or office. Empty = not known.
+TimeZone TEXT | e.g. America/New_York.
+Latitude DECIMAL(9,6) | The middle of it, not your address.
+Longitude DECIMAL(9,6) | The middle of it, not your address.
+SourceName TEXT | e.g. Seymour places data.
+FetchedDate DATE | When it was last looked up. Empty = came with Seymour.
+index StateKey
+@label PlaceKey | Seymour's key for it
+@label ShortName | Short name
+@label PlaceKind | Kind of place
+@label LocalityKey | Main town
+@label CountyKey | County
+@label StateKey | State or province
+@label MetroKey | Metro area
+@label CountryKey | Country
+@label CrossesCounties | Is in more than one county
 use SavedPlaces | Places you name (Home, Work, Mom's, the lake cabin). Weather, alerts, officials, local rules and "near me" work from these.
 @basic Name PlaceType AddressID PlaceKey AlertsOn
 @list PlaceType PlaceKey AlertsOn UntilDate
@@ -572,6 +609,35 @@ check Rating IS NULL OR Rating BETWEEN 1 AND 5
 @label LeftAt | Left
 
 # ------------------------------------------------------------ time and tasks
+table ClosedDays | A day a whole group closes: federal offices, banks, the mail, courts, schools. One row for each group, because they don't all close on the same day.
+@reference
+@basic Name WhoCloses ClosedDate HolidayDate PlaceKey
+@list ClosedDate WhoCloses ClosesEarlyAt
+@group Only some places: PlaceKey OrganizationID
+@group Where this came from: SourceURL CheckedDate Notes
+@home K02
+@also E04 E01 D01 A01 G01 H02 X
+@title Name, WhoCloses
+@subtitle ClosedDate
+Name TEXT! | e.g. Labor Day.
+WhoCloses TEXT! [Federal offices, State offices, County offices, City offices, Courts, Schools, Banks, Mail, Stock markets, Trash pickup, One office] | One office is for a single place with its own list, such as your water board.
+HolidayDate DATE! | The day itself.
+ClosedDate DATE! | The day they really close. A Saturday holiday closes federal offices on Friday, but banks stay open that Friday.
+ClosesEarlyAt TEXT | Open, but only until this time, e.g. 13:00.
+PlaceKey TEXT | The country, state or town it covers.
+OrganizationID -> Organizations | For One office.
+SourceURL TEXT | The official list.
+CheckedDate DATE | When it was compared with that list. Empty = worked out from the rule, not compared yet.
+Notes TEXT
+index ClosedDate, WhoCloses
+unique WhoCloses, ClosedDate, PlaceKey where OrganizationID IS NULL
+check WhoCloses <> 'One office' OR OrganizationID IS NOT NULL
+@label WhoCloses | Who is closed
+@label HolidayDate | The holiday
+@label ClosedDate | Closed on
+@label ClosesEarlyAt | Closes early at
+@label PlaceKey | Where
+@label OrganizationID | Which office
 use Calendars
 @basic Name Color CalendarKind PersonID
 @list CalendarKind PersonID IsVisible CountsAsBusy
@@ -599,12 +665,14 @@ use Calendars
 @label ModuleCode | Module
 @label LifeArea | Part of life
 @label SortOrder | Order
++DayOffGroup TEXT [Federal offices, State offices, County offices, City offices, Courts, Schools, Banks, Mail, Stock markets, Trash pickup] | For a holiday calendar: whose closings it shows, from Closed days. Empty = federal offices.
+@label DayOffGroup | Whose holidays
 use CalendarEvents | Anything on your calendar: appointments, interviews, classes, visits, deadlines you block time for. Modules add their details in their own tables.
 @basic Title StartAt EndAt IsAllDay CalendarID EventKind EstablishmentID LocationText Notes
 @list StartAt LocationText EventKind Status
 @group Getting there: HowItHappens AddressID MeetingURL CallInText TravelMode TravelMinutes TravelTimeFrom ArriveEarlyMinutes GetReadyMinutes RecoverMinutes FromSavedPlaceID LeaveByAt
 @group Who and what for: ForPersonID CoveredByPersonID OrganizationID EntityType EntityKey EventID TripID MyAnswer AnswerByDate BringText PrepareURL ConfirmationNumber
-@group Repeats and time: RecurrenceRule RepeatUntilDate SkipHolidays SeriesKey IsTimeSet ArriveUntilAt TimeZone EndTimeZone SchoolDayKind
+@group Repeats and time: RecurrenceRule RepeatUntilDate SkipHolidays DayOffGroup SeriesKey IsTimeSet ArriveUntilAt TimeZone EndTimeZone SchoolDayKind
 @group Canceling or moving it: Status CancelByAt CancelFee WhoCanceled CanceledAt MovedToEventID IsFlexible IsHeld TimeOfferID
 @group How it shows: ShowAs Color IsPrivate CoverTitle LifeArea IsTimeBlock Description ExternalID
 @group Afterward: DidHappen ArrivedAt ActualMinutes OutcomeNotes
@@ -619,7 +687,7 @@ use CalendarEvents | Anything on your calendar: appointments, interviews, classe
 ~Status TEXT! =Confirmed [Tentative, Confirmed, Canceled]
 -WithPeople, PrepTasks, ShootType
 ~EndAt DATETIME | Leave empty when you don't know.
-+EventKind TEXT! =Other [Appointment, Interview, Class, Work, Family, Social, Travel, Show, Game, Deadline, Service visit, Birthday, Meeting, Volunteer, Other] | Decides what Seymour asks for, e.g. questions for an appointment.
++EventKind TEXT! =Other [Appointment, Interview, Class, Work, Family, Social, Travel, Show, Game, Deadline, Service visit, Birthday, Meeting, Volunteer, Holiday, Other] | Decides what Seymour asks for, e.g. questions for an appointment.
 +EstablishmentID -> Establishments
 +EntityType TEXT | The record this is about: a pet, a car, a claim.
 +EntityKey TEXT
@@ -667,6 +735,8 @@ use CalendarEvents | Anything on your calendar: appointments, interviews, classe
 @label PrepareURL | Check-in or forms
 @label RecurrenceRule | Repeats
 @label SkipHolidays | When it lands on a holiday
++DayOffGroup TEXT [Federal offices, State offices, County offices, City offices, Courts, Schools, Banks, Mail, Stock markets, Trash pickup] | Whose days off count, e.g. Schools for a piano lesson at school. Empty = federal offices.
+@label DayOffGroup | Whose holidays
 @label IsTimeSet | The time is set
 @label ArriveUntilAt | Or any time until
 @label CancelByAt | Cancel by
@@ -723,7 +793,7 @@ use TaskTemplateItems
 @part TaskTemplates
 +ModuleCode TEXT | The module whose tools the step opens.
 +GuideKey TEXT | A how-to page that explains the step.
-+AppliesWhen TEXT | JSON condition, e.g. {"hasPets": true}. Steps that don't fit you are left out.
++AppliesWhen TEXT | JSON condition, e.g. {"hasPets": true}. The names are in Fit questions. Steps that don't fit you are left out.
 +LinkURL TEXT
 @label TaskTemplateID | Checklist
 @label ParentItemID | Part of
@@ -739,6 +809,39 @@ use TaskTemplateItems
 @label ModuleCode | Module
 @label LinkURL | Link
 @label IsOptional | Nice to do
+table FitQuestions | The questions behind "only if it fits you": do you have pets, do you rent, are you self-employed. Checklists, packets and life changes leave out what doesn't fit, and ask only what Seymour can't see for itself.
+@reference
+@basic FitKey QuestionText AnswerKind ReadFromTable IsAsked
+@list QuestionText AnswerKind ReadFromTable
+@group Reading the answer from your records: ReadFromTable ReadFromFilters ReadFromField
+@group Asking: AsksAbout AnswerKind ChoicesText WhyText IsAsked IsPrivate SortOrder
+@home X
+@also K03 K05 K06 D06
+@title QuestionText
+@subtitle FitKey
+FitKey TEXT! unique | The short name steps and packets use, e.g. hasPets.
+QuestionText TEXT! | e.g. Do you have pets?
+AsksAbout TEXT! =You [You, This record] | This record: the move, policy or pet the list was started for. Each one gets its own answer, so a yes for one move is not a yes for the next.
+AnswerKind TEXT! =Yes or no [Yes or no, One choice, Number, Date]
+ChoicesText TEXT | One per line, for One choice, e.g. Own and Rent.
+WhyText TEXT | e.g. Adds the vet, the carrier and the new tag to your steps.
+ReadFromTable TEXT | Where your own records already answer it, e.g. Pets. Empty = it has to be asked.
+ReadFromFilters TEXT | JSON, as in SavedViews: which of those records count, e.g. pets you still have.
+ReadFromField TEXT | For a choice, number or date: the field that holds it, e.g. Ownership. Empty = any record means yes.
+IsAsked BOOLEAN! =true | Off = never asked, only read. Used when a question could hurt at the wrong time.
+IsPrivate BOOLEAN! =false | Blurred, and left out of anything you share.
+SortOrder INTEGER! =0
+@label FitKey | Seymour's name for it
+@label QuestionText | The question
+@label AsksAbout | Asks about
+@label AnswerKind | Kind of answer
+@label ChoicesText | Choices
+@label WhyText | What it changes
+@label ReadFromTable | Read from this list
+@label ReadFromFilters | Which records count
+@label ReadFromField | Which field
+@label IsAsked | May ask
+@label SortOrder | Order
 use Goals
 @basic Name Why TargetDate MeasureType TargetValue Unit Status
 @list Status TargetDate CurrentValue TargetValue
@@ -785,7 +888,7 @@ use Projects | One project engine: home repairs, crafts, job searches, school pr
 @basic Name ProjectKind DueDate Status NextStepText Budget Description
 @list Status DueDate NextStepText Budget
 @group Plan: OutcomeText StartDate PlanDirection StepsInOrder ViewType Priority ReviewEveryDays NextReviewDate PauseReason CompletedAt
-@group Where it belongs: GoalID ParentProjectID LifeArea OrganizationID EventID HomeID RoomID EntityType EntityKey RelatedURL TaskTemplateID
+@group Where it belongs: ForPersonID GoalID ParentProjectID LifeArea OrganizationID EventID HomeID RoomID EntityType EntityKey RelatedURL TaskTemplateID
 @group Someday: IsSomeday SomedayReviewDate
 @group Looks: Color Icon SortOrder
 @done Status = Completed, Canceled
@@ -829,10 +932,12 @@ use Projects | One project engine: home repairs, crafts, job searches, school pr
 @label ReviewEveryDays | Look it over every (days)
 @label NextReviewDate | Next look on
 @label TaskTemplateID | Started from
++ForPersonID -> People | Who it is for, when it isn't you: a parent's move, a child's science fair, a baby quilt. It shows on their page.
+@label ForPersonID | For
 use Tasks | Everything to do, from every module, in one list. A rule or template says where it came from.
 @basic Name DueDate Priority ProjectID Frequency AssignedToPersonID Description Status
 @list DueDate Status Priority AssignedToPersonID
-@group When: HasDueTime StartDate DoOnDate TimeOfDay IsDateFixed DueOffsetDays IfDayOff IsSomeday SomedayReviewDate
+@group When: HasDueTime StartDate DoOnDate TimeOfDay IsDateFixed DueOffsetDays IfDayOff DayOffGroup IsSomeday SomedayReviewDate
 @group Repeats: RecurrenceRule RepeatFrom RepeatUntilDate LastCompletedAt
 @group Doing it: EstimateMinutes EnergyLevel MinimumText Contexts EstablishmentID SavedPlaceID HomeID PhoneNumber RelatedURL Reference CanWait IsFavorite IsPrivate
 @group Waiting for someone: WaitingFor WaitingOnID WaitingOnOrganizationID WaitingSinceDate NudgeOnDate AssignmentStatus AssignedAt
@@ -886,6 +991,8 @@ use Tasks | Everything to do, from every module, in one list. A rule or template
 @label RepeatFrom | Count the next one from
 @label RepeatUntilDate | Repeats until
 @label IfDayOff | On a weekend or holiday
++DayOffGroup TEXT [Federal offices, State offices, County offices, City offices, Courts, Schools, Banks, Mail, Stock markets, Trash pickup] | Whose days off count, e.g. Banks for a payment, County offices for the tax counter. They don't all close on the same day. Empty = federal offices.
+@label DayOffGroup | Closed when these are closed
 @label DoOnDate | Day you'll do it
 @label StartDate | Hide until
 @label HasDueTime | Due at a set time
@@ -1225,7 +1332,7 @@ table RecordMarks | What you did to any record: star it, pin it to Home until a 
 @list IsStarred IsPinned PinnedUntilDate
 @group Privacy: BlurChoice IsLeftOut StaysOnDevice IsQuiet IsHiddenFromSearch IsHiddenFromHome
 @group Which record: EntityType EntityKey
-@group Tidy: SnoozedUntil IsArchived Color
+@group Tidy: SnoozedUntil NoReminders IsArchived Color
 @group Kept by Seymour: StarredAt LastOpenedAt OpenCount
 @home X
 @title 'Marks on', EntityType
@@ -1268,6 +1375,8 @@ PinNote TEXT | Why it is pinned, e.g. "Ask about this Thursday".
 @label EntityKey | Which one
 @label IsArchived | Archived
 @label StarredAt | Starred on
+NoReminders BOOLEAN! =false | Seymour stops bringing this up: no reminders, no Home cards, no questions about blanks. A reminder you set yourself still comes. Undo it here any time.
+@label NoReminders | Stop reminding me about this
 use Categories
 @basic Name CategoryLevel ParentID Color
 @list CategoryLevel ParentID ModuleCode
@@ -1308,7 +1417,7 @@ use Topics
 use Interests | Subjects you follow. Feeds, free classes, events, jobs, books and laws all match against the same list.
 @basic Name Keywords Priority IsFollowing PicksPerDay
 @list Priority IsFollowing PicksPerDay
-@group Where it applies: TopicID CategoryID PlaceKey ShowInDigest SortOrder
+@group Where it applies: PersonID TopicID CategoryID PlaceKey ShowInDigest SortOrder
 @group For public issues: IssueID MyView ExplainerURL CostEstimateURL
 @home K01
 @also B02 B03 I03 D04 C03
@@ -1324,6 +1433,8 @@ use Interests | Subjects you follow. Feeds, free classes, events, jobs, books an
 ~Name TEXT! | e.g. Bread baking, or Local school board.
 ~TopicID -> Topics | The standard topic, so more posts match.
 @label SortOrder | Order
++PersonID -> People | Whose interest; empty = yours. A child's finds camps, classes, books and gifts for them, and stays out of your daily page.
+@label PersonID | Whose
 use RecordTopics
 @basic TopicID CategoryID IsPrimary
 @list EntityType IsPrimary
@@ -1453,7 +1564,7 @@ use Reviews | Your rating of anything: a book, a restaurant, a doctor, a tool.
 @basic Rating Title Body WouldRepeat ReviewedAt
 @list ReviewedAt WouldRepeat
 @group What you rated: EntityType EntityKey
-@group More about that time: Occasion TotalSpent IsRewatch IsVerified
+@group More about that time: PersonID Occasion TotalSpent IsRewatch IsVerified
 @group Compared with: ComparedToEntityType ComparedToEntityKey
 @blur Body
 @home X
@@ -1479,6 +1590,8 @@ use Reviews | Your rating of anything: a book, a restaurant, a doctor, a tool.
 @label EntityKey | Which one
 @label ComparedToEntityType | Compared with this kind
 @label ComparedToEntityKey | Compared with
++PersonID -> People | Whose opinion; empty = yours. Two people can rate the same diner, so "who liked it" has an answer.
+@label PersonID | Whose
 use ExternalLinks
 @basic Label URL LinkType
 @list LinkType LastUpdatedDate
@@ -1780,7 +1893,7 @@ use Trips
 table Rules | "When this, then that." Ready-made rules and your own, each with its reason and what it will change.
 @basic Name TriggerEvent TriggerTable WhenText ThenText Mode IsOn
 @list WhenText Mode IsOn LastRanAt
-@group When exactly: TriggerField LeadDays ScheduleRule Condition EntityType EntityKey
+@group When exactly: TriggerField TriggerValue LeadDays ScheduleRule Condition OncePer OncePerField LookFirst EntityType EntityKey
 @group Keeping it quiet: RestDays PausedUntilDate ModuleCodes
 @group About this rule: WhyText IsBuiltIn CopiedFromRuleID RuleKey
 @group Kept by Seymour: AcceptedCount DeclinedCount LastRanAt
@@ -1795,7 +1908,11 @@ WhyText TEXT! ="You made this rule." | The reason shown each time it speaks.
 TriggerTable TEXT | The table whose change starts it; empty for a scheduled check.
 TriggerEvent TEXT! [Added, Changed, Date near, Daily check, Outside news, Moved to Trash, On a schedule]
 TriggerField TEXT | For Changed and Date near.
+TriggerValue TEXT | For Changed: what the field becomes, e.g. Accepted. Empty = any change.
 LeadDays INTEGER | For Date near.
+OncePer TEXT! =Record [Record, New value, Day, Every time] | Record speaks up once about each record. New value speaks up again when the field below changes, such as a renewed contract's new end date.
+OncePerField TEXT | For New value, e.g. ExpirationDate.
+LookFirst TEXT | JSON: what it counts or finds before it speaks, e.g. how many shows you still watch on a service. A rule you copy keeps it.
 Condition TEXT | JSON the changed row must match.
 Mode TEXT! =Ask first [Ask first, By itself] | By itself makes the change and shows an undo. Ask first waits for your yes.
 IsOn BOOLEAN! =true
@@ -1833,10 +1950,15 @@ CopiedFromRuleID -> Rules | The ready-made rule yours started from.
 @label IsOn | On
 @label IsBuiltIn | Comes with Seymour
 @label LastRanAt | Last ran
+@label TriggerValue | When it becomes
+@label OncePer | Speak up once for each
+@label OncePerField | Which field
+@label LookFirst | What it checks first
 table RuleActions | What a rule does, in order.
 @basic RuleID ActionType TargetTable MessageText IsOptional
 @list MessageText IsOptional DelayDays
-@group What it fills in: FieldValues Condition DelayDays SortOrder
+@group What it fills in: FieldValues Condition UnlessFilters DelayDays SortOrder
+@group Which records it changes: ActsOn MatchTable MatchFilters
 @group What it uses: TaskTemplateID TemplateID TagID ListID
 @home X
 @part Rules
@@ -1864,6 +1986,14 @@ DelayDays INTEGER | Wait this long before the step.
 @label TemplateID | Letter
 @label Condition | Only if
 @label SortOrder | Order
+ActsOn TEXT! =The record that set it off [The record that set it off, Each matching record, First matching record, A new record] | "End every subscription paid from this card" is Each matching record.
+MatchTable TEXT | The list to look through when it isn't the one above, e.g. ServiceSubscriptions, to add a task for each.
+MatchFilters TEXT | JSON, as in SavedViews: which of those records, e.g. the accounts still open.
+UnlessFilters TEXT | JSON: skip this step when a record like this is already there, so nothing is added twice.
+@label ActsOn | On which records
+@label MatchFilters | Matching
+@label UnlessFilters | Unless there is already
+@label MatchTable | Look through
 table RuleRuns | Each time a rule spoke up or acted, why, and what you said. Undo works from here.
 @basic RuleID Status Explanation AnswerReason
 @list Status RanAt EntityType
@@ -1974,6 +2104,7 @@ index SyncedAt
 @label ChangedBy | Who
 table SuggestionMutes | Kinds of suggestion you told Seymour to stop, everywhere or for one record.
 @basic SuggestionKind Label MutedUntilDate Reason
+@group Only for: EntityType EntityKey OtherEntityKey
 @list MutedUntilDate Reason EntityType
 @blur Label Reason
 @home X
@@ -1981,6 +2112,8 @@ table SuggestionMutes | Kinds of suggestion you told Seymour to stop, everywhere
 SuggestionKind TEXT! | A rule key, a gap check or a card type.
 EntityType TEXT
 EntityKey TEXT
+OtherEntityKey TEXT | For "these are two different people" (or files, or companies): the second one, so the pair isn't offered for merging again.
+@label OtherEntityKey | And this one
 MutedUntilDate DATE | Empty = for good.
 Reason TEXT | Why you stopped it, if you want to remember.
 Label TEXT | In plain words, e.g. Gift cards for coworkers.
@@ -2010,7 +2143,7 @@ StartedAt DATETIME! =now
 Status TEXT! =Underway [Planning, Underway, Paused, Done]
 TaskTemplateID -> TaskTemplates
 ProjectID -> Projects | Holds the steps, files and costs.
-AnswersJSON TEXT | The few questions that decide which steps apply.
+AnswersJSON TEXT | Your answers to the few questions that decide which steps apply, by their name in Fit questions.
 Notes TEXT
 EndDate DATE | When it felt finished, if it has an end.
 EntityType TEXT | The job, home, pet or trip it is about.
@@ -2042,7 +2175,7 @@ table Dashboards | A page of cards: Home, yearly cost of one thing, year in revi
 Name TEXT!
 DashboardType TEXT! =Custom [Home, Slow day, Yearly cost, Year in review, Life timeline, Module, Custom]
 ModuleCode TEXT
-PeriodType TEXT [This week, This month, This year, Last 12 months, Year, Custom, All time] | Every card follows it unless a card says otherwise.
+PeriodType TEXT [Today, This week, This month, This year, Last 30 days, Last 12 months, Next 14 days, Next 30 days, Next 12 months, Year, Custom, All time] | Every card follows it unless a card says otherwise.
 FromDate DATE | For a custom period.
 UntilDate DATE
 IsBuiltIn BOOLEAN! =false
@@ -2085,7 +2218,7 @@ table DashboardCards | One card: what it counts, how it looks, where it sits. Ta
 @title Name
 DashboardID -> Dashboards!
 Name TEXT!
-CardType TEXT! [Today, List, Number, Bar chart, Line chart, Calendar heat map, Timeline, Map, Progress, Quote, Shortcut, Weather, Suggestions, On this day, Table, Pie chart, Stacked bar chart, Text, Photo] | Start with Number or Bar chart. You can change it any time.
+CardType TEXT! [Today, List, Number, Bar chart, Line chart, Calendar heat map, Timeline, Map, Progress, Quote, Shortcut, Weather, Suggestions, On this day, Table, Pie chart, Stacked bar chart, Text, Photo, Needs you, Pinned, Favorite modules, Coming up, Questions] | Start with Number or Bar chart. You can change it any time.
 SourceTable TEXT | e.g. Fuel logs.
 MeasureField TEXT | What to add up, e.g. Cost. Your own field is Custom.FieldName. Empty = count the rows.
 MeasureType TEXT [Count, Sum, Average, Minimum, Maximum, Latest, Change] | Change = last minus first, for an odometer, a meter or a weight.
@@ -2109,7 +2242,7 @@ DateField TEXT | Which date puts a record in the period, e.g. DoneDate.
 EndDateField TEXT | For Timeline: where the bar ends. Empty on a record = still going.
 GroupByPeriod TEXT [Day, Week, Month, Quarter, Year, Decade]
 SplitByField TEXT | Colors inside each bar, e.g. CostKind. Source = one color for each list.
-PeriodType TEXT [Same as the page, This week, This month, This year, Last 12 months, Year, Custom, All time]
+PeriodType TEXT [Same as the page, Today, This week, This month, This year, Last 30 days, Last 12 months, Next 14 days, Next 30 days, Next 12 months, Year, Custom, All time]
 FromDate DATE
 UntilDate DATE
 CompareWith TEXT [Same as the page, Nothing, Period before, Same time last year, A goal]
@@ -2214,7 +2347,7 @@ use SavedViews
 +DateField TEXT | The date that places a row on a calendar, a line or in the period.
 +GroupByPeriod TEXT [Day, Week, Month, Quarter, Year, Decade]
 +SplitByField TEXT | A second grouping: colors inside each bar.
-+PeriodType TEXT [This week, This month, This year, Last 12 months, Custom, All time]
++PeriodType TEXT [Today, This week, This month, This year, Last 30 days, Last 12 months, Next 14 days, Next 30 days, Next 12 months, Custom, All time]
 +FromDate DATE
 +UntilDate DATE
 +CustomModuleID -> CustomModules | When the list is one of your own modules.
@@ -2272,6 +2405,8 @@ check SampleDays >= 0
 @label Confidence | How sure
 @label UserVerdict | What you think
 @label FoundAt | Noticed on
+PersonID -> People | Whose numbers these are, when they aren't yours, e.g. a child's sleep and headaches.
+@label PersonID | Whose numbers
 
 # ------------------------------------------------------------ letters, packets, appeals
 table Templates | Letters, packets, pages and wallet cards you can copy, change and save. Each fills in from your records, and is offered on every kind of record its blanks know how to read.
@@ -2413,7 +2548,7 @@ HowMany INTEGER | e.g. 2 for the last two pay stubs. Empty = all that match.
 MonthsBack INTEGER | How old it may be, e.g. 3. Older ones count as missing.
 ColumnsText TEXT | For List: the fields to print, comma-separated.
 HelpText TEXT | How to get it when it's missing.
-AppliesWhen TEXT | JSON condition, e.g. {"isSelfEmployed": true}. Parts that don't fit you are left out.
+AppliesWhen TEXT | JSON condition, e.g. {"isSelfEmployed": true}. The names are in Fit questions. Parts that don't fit you are left out.
 CoversPrivate BOOLEAN! =false | Black out account and ID numbers on this part first.
 @label TemplateID | Packet
 @label Label | What it is
@@ -2616,7 +2751,8 @@ use Recalls | An official recall or safety alert, for products, food, medicine, 
 @basic RecallKind Component Summary IssuedDate Hazard FixText URL
 @list IssuedDate RecallKind FixText Source
 @group What is covered: ProductID VehicleModelID LotNumbers SoldFromDate SoldUntilDate
-@group Official notice: Source CampaignNumber ContactPhone
+@group How serious: UrgencyLevel WhatToStopText ClassText
+@group Official notice: Source CampaignNumber ContactPhone SoldWhereText
 @home X
 @title 'Recall', Component, Summary
 @also G03 G05 G06 F02 F05 D08
@@ -2645,6 +2781,14 @@ use Recalls | An official recall or safety alert, for products, food, medicine, 
 @label VehicleModelID | Car model
 ~Component TEXT | The part or product, e.g. Passenger airbag, or Canned stew.
 ~Summary TEXT | In a sentence.
++UrgencyLevel TEXT [Stop using it now, Get it fixed soon, Low risk, Not said] | Stop now: don't drive it, eat it, charge it or let a child near it. It goes to the top of Home.
++WhatToStopText TEXT | In the notice's words, e.g. Park it outside and away from the house until it is fixed.
++ClassText TEXT | The agency's own grade, e.g. Class I for food and medicine.
++SoldWhereText TEXT | Stores and states in the notice, e.g. Ohio and Pennsylvania, May to July.
+@label UrgencyLevel | How serious
+@label WhatToStopText | Until it's fixed
+@label ClassText | The agency's grade
+@label SoldWhereText | Where it was sold
 table RecallMatches | A recall that may cover something you have, and what you did about it.
 @basic RecallID EntityType EntityKey MatchedOn Status MyLotText
 @list Status Confidence FixedDate
@@ -2741,6 +2885,7 @@ use ScamChecks | One check for any offer, call, listing, job or email that asks 
 table OutsideServices | Every service Seymour can ask, what it is for, exactly what is sent, and your switch for it.
 @basic ServiceKey Name Purpose WhatIsSent RouteType IsOn
 @list WhatIsSent IsOn LastUsedAt
+@group Searching it: SearchURL SortOrder License ServiceURL
 @home X
 @also L04
 @title Name
@@ -2751,6 +2896,10 @@ Purpose TEXT! | e.g. Weather alerts for your places.
 WhatIsSent TEXT! | e.g. Your ZIP code. Never your name. A site asked directly also sees your internet address, like any website you visit.
 ServiceURL TEXT
 License TEXT | e.g. CC BY 4.0.
+SearchURL TEXT | For a site you search from Seymour: its address with {words} where your words go, e.g. https://www.openstreetmap.org/search?query={words}. Opens in your browser when you tap.
+SortOrder INTEGER! =0 | Where it sits in the search page's web list.
+@label SearchURL | Its search page
+@label SortOrder | Order
 RouteType TEXT! [Direct, Through Seymour, Link only] | Link only sends nothing until you tap.
 IsOn BOOLEAN! =true | Turn off and Seymour stops asking. What you have stays.
 LastUsedAt DATETIME
@@ -2882,7 +3031,7 @@ StepText TEXT | The step in words, as it read when you did it.
 table Captures | The Add anything inbox: what you typed, spoke, scanned or dropped, and where it ended up.
 @basic CaptureType RawText AttachmentID Status
 @list Status CapturedAt GuessTable
-@group What Seymour made of it: GuessTable GuessModuleCode GuessFields ProblemText
+@group What Seymour made of it: GuessTable GuessModuleCode GuessFields CaptureHintID ProblemText
 @group Where it went: EntityType EntityKey FiledAt ChangeBatchID
 @group Where it came from: CapturedAt SourceURL DeviceID
 @home X
@@ -2920,6 +3069,38 @@ DeviceID -> AppDevices
 @label SourceURL | Page it came from
 @label EntityType | Kind of record
 @label EntityKey | Which one
+CaptureHintID -> CaptureHints | The hint that decided. Moving it somewhere else corrects the hint.
+@label CaptureHintID | Why it guessed that
+table CaptureHints | Words that tell Add anything where something goes: "milk" is groceries, "heartworm" is the dog. Some come with Seymour; the rest it learns when you move something it got wrong.
+@basic Words TargetTable FieldValues LearnedFrom IsOn
+@list TargetTable LearnedFrom TimesUsed
+@group What it fills in: ListID EntityType EntityKey CategoryID FieldValues
+@group Kept by Seymour: TimesUsed TimesCorrected LastUsedAt
+@home X
+@blur Words
+@title Words
+@subtitle TargetTable
+Words TEXT! | One word or phrase to a line. Any of them is a match, e.g. heartworm.
+TargetTable TEXT! | Where it goes, e.g. PetHealthEvents.
+ListID -> Lists | For a list, which one, e.g. Groceries.
+EntityType TEXT | The record it is usually about, e.g. the dog.
+EntityKey TEXT
+CategoryID -> Categories
+FieldValues TEXT | JSON: what to fill in, e.g. {"TaskKind": "Errand"}.
+LearnedFrom TEXT! =You [Built in, You, Your corrections]
+TimesUsed INTEGER! =0
+TimesCorrected INTEGER! =0 | Times you moved it somewhere else. After three, Seymour asks before it uses the hint again.
+LastUsedAt DATETIME
+IsOn BOOLEAN! =true
+@label TargetTable | Goes into
+@label ListID | On this list
+@label EntityType | Kind of record
+@label EntityKey | About
+@label FieldValues | Fill in
+@label LearnedFrom | Where it came from
+@label TimesUsed | Times used
+@label TimesCorrected | Times you changed it
+@label IsOn | On
 table RecentSearches | Searches and look-ups on this device, with the answer: a word, a sum, a conversion, a record of yours. One tap brings it back; one switch turns it off.
 @basic QueryText Scope LookupKind
 @list ResultText SearchedAt LookupKind
@@ -3021,7 +3202,7 @@ LinkCustomModuleID -> CustomModules | When it points to one of your own modules.
 AllowsSeveral BOOLEAN! =false | More than one person, link, choice or file.
 DateMeaning TEXT [Just a date, Something coming up, Comes around every year] | Coming up and yearly dates show on Home, the calendar and the reminder center.
 RemindDaysBefore INTEGER | Sets a reminder on each record this many days before.
-MoneyMeaning TEXT [Just an amount, Money spent, Money earned, What it's worth, Money owed] | Spent counts in yearly cost; worth counts in what you own.
+MoneyMeaning TEXT [Just an amount, Money spent, Money earned, What it's worth, Money owed, Money owed to you] | Spent counts in yearly cost; worth counts in what you own.
 Unit TEXT | e.g. inches, issues.
 SectionName TEXT | A heading on the form.
 DefaultText TEXT | What a new record starts with.
@@ -3092,7 +3273,7 @@ table CustomValues | The value of your own field on one record. The kind of fiel
 @basic CustomFieldID EntityType EntityKey ValueText ValueNumber
 @list EntityType ValueNumber ValueDate
 @group Dates: ValueDate ValueDueDate ValueYearlyDate ValueAt DoneAt
-@group Money: MoneySpent MoneyEarned MoneyOwned MoneyOwed MoneyDate
+@group Money: MoneySpent MoneyEarned MoneyOwned MoneyOwed MoneyOwedToYou MoneyDate
 @group Links and choices: CustomFieldOptionID ValuePersonID ValueEntityType ValueEntityKey ValuePlaceKey AttachmentID SortOrder
 @home X
 @blur ValueText ValueNumber ValueDate ValueDueDate ValueYearlyDate ValueAt ValuePlaceKey
@@ -3120,6 +3301,9 @@ MoneySpent DECIMAL(12,2) | For a field that means money spent.
 MoneyEarned DECIMAL(12,2) | For a field that means money earned.
 MoneyOwned DECIMAL(12,2) | For a field that says what something is worth.
 MoneyOwed DECIMAL(12,2) | For a field that means money you owe.
+MoneyOwedToYou DECIMAL(12,2) | For a field that means money someone owes you.
+@money MoneyOwedToYou | OwedToYou | MoneyDate
+@label MoneyOwedToYou | Answer (money owed to you)
 MoneyDate DATE | The date the amount counts on; filled from the record's own date.
 @date ValueDueDate | Due | 7 | Your date is coming up
 @date ValueYearlyDate | Anniversary | 7 | Your yearly date
@@ -3208,6 +3392,7 @@ IsInMemories BOOLEAN! =true | May appear in On this day, year in review and the 
 use Settings | Your choices: theme, density, text size, quiet hours, units, Trash days, privacy mode. One row each. Private lists stay on this device until you turn on their own setting: sync-cycle, sync-pregnancy, sync-recovery, sync-ballot-notes. All start off, and the reminders, files, notes and history of those records stay with them.
 @basic SettingLabel SettingKey SettingValue DataType Description
 @list SettingValue Scope
+@group More: Scope IsUserOverridable ChoicesText DefaultValue ModuleCode
 @home X
 @title SettingLabel
 @subtitle DataType
@@ -3220,8 +3405,41 @@ use Settings | Your choices: theme, density, text size, quiet hours, units, Tras
 @label IsUserOverridable | You can change it
 @label Scope | Applies to
 ~Description TEXT! | What it changes, in a sentence.
++ChoicesText TEXT | What it may be, one per line: the saved value, an equals sign, then the words you see, e.g. 18 = Large. Empty = type your own.
++DefaultValue TEXT | What it goes back to when you press Reset.
++ModuleCode TEXT | Shown on that module's own page too, e.g. C06 for how far a podcast skips. Empty = the main Settings page.
+@label ChoicesText | Choices
+@label DefaultValue | Starts as
+@label ModuleCode | Module
+table GapQuestions | The blanks worth asking about, and why: when a policy renews, a pet's birthday, the dose of a medicine. Turn off any you don't want.
+@basic TableName FieldName QuestionText WhyText Importance IsOn
+@list WhyText Importance IsOn
+@group Only when: Filters MaxAgeDays ModuleCode
+@home X
+@title QuestionText
+@subtitle TableName
+TableName TEXT! | The list it asks about, e.g. InsurancePolicies.
+FieldName TEXT! | The field your answer goes in, e.g. RenewalDate.
+QuestionText TEXT! | {name} is the record's name, e.g. When does {name} renew?
+WhyText TEXT! | One line on what the answer is for, e.g. So you can shop around in time.
+Importance INTEGER! =2 | 1 = safety or money at risk, 3 = nice to have.
+Filters TEXT | JSON, as in SavedViews: only ask about these, e.g. things that cost over $100.
+MaxAgeDays INTEGER | Stop asking about records older than this. Empty = always ask.
+ModuleCode TEXT | Sleeps when this module is off, e.g. D06.
+IsOn BOOLEAN! =true
+unique TableName, FieldName
+@label TableName | About this list
+@label FieldName | Field to fill
+@label QuestionText | What it asks
+@label WhyText | Why it matters
+@label Importance | How much it matters
+@label Filters | Only for
+@label MaxAgeDays | Not for records older than (days)
+@label ModuleCode | Module
+@label IsOn | On
 table GapChecks | A gap Seymour found that matters (a car with no insurance date), and whether you filled it or it doesn't apply.
 @basic Question WhyText FieldName Status AskAgainDate
+@group Where it came from: GapQuestionID Importance FoundAt AnsweredAt
 @list Status Importance FoundAt
 @home X
 @blur Question
@@ -3246,6 +3464,9 @@ AskAgainDate DATE | For Later: when to ask next.
 @label AnsweredAt | Answered on
 @label EntityType | Kind of record
 @label EntityKey | Which one
+GapQuestionID -> GapQuestions | The ready-made question it came from.
+@label GapQuestionID | Asked by
+
 table DayPlans | How a day is set up: normal, slow, sick or travel, and what Seymour did about it.
 @basic PlanDate DayMode TopThree TaskLimit
 @list PlanDate TaskLimit TopThree
@@ -3345,6 +3566,9 @@ use Watches | "Tell me when": a price, page, search, job, ticket or status that 
 @label LastCheckedAt | Last checked
 @label NextCheckAt | Next check
 @label IsActive | Watching
++UntilDate DATE | Stop checking after this day, e.g. the night of the show or the day you move.
+@label UntilDate | Check until
+@date UntilDate | Ends | 0 | Stops checking
 use WatchHits
 @basic WatchID Summary Value URL FoundAt
 @list FoundAt Value IsDismissed
@@ -3413,6 +3637,8 @@ WaitingChanges INTEGER | Kept by Seymour: changes not yet sent from this device.
 @label BelongingID | In Belongings
 @label LastSyncedAt | Last synced
 @label KeyNumber | Library key number
+OpensBlurred BOOLEAN! =false | Privacy mode is on each time Seymour opens here: a work laptop, a shared screen, a tablet in the kitchen.
+@label OpensBlurred | Always start in privacy mode
 table LibraryLock | How the library is locked: the public settings needed to check a password. Never the password, the key or the recovery code. The lock file beside the library is what opens it; each device fills this list from that file to show it.
 @basic UnlockMethod Label KeyMethod
 @list Label LastUsedAt IsActive
@@ -3527,11 +3753,54 @@ ReplacedByExportID -> LibraryExports | The newer backup that took over. Clears t
 @label ModuleCode | Module
 @label EntityType | Kind of record
 @label EntityKey | Which one
+table ImportFormats | Each kind of file Seymour can read: how to get it out of the other app, where it goes, and what will not come across.
+@basic FormatKey AppName FileKind TargetTables HowToGetText NotCarriedOver
+@list AppName TargetTables SupportLevel
+@group Reading it: SupportLevel ColumnMap SignatureText MatchOnText CanWriteBack ModuleCode
+@group Getting the file: ITServiceID HowToGetText ExportURL WaitText
+@group Where this came from: SourceURL CheckedDate
+@home X
+@also L02
+@title AppName, FileKind
+@subtitle TargetTables
+@done SupportLevel = Not yet
+FormatKey TEXT! unique | Seymour's name for it, e.g. goodreads-csv.
+AppName TEXT! | e.g. Goodreads, or Any calendar app.
+FileKind TEXT! [Spreadsheet (CSV), Calendar (ICS), Contacts (vCard), Bank file (OFX or QFX), Family tree (GEDCOM), Subscriptions (OPML), Playlist, Workout or track (FIT or TCX or GPX), Health export, Flashcards, Citations (BibTeX or RIS), Recipes, JSON, ZIP folder, Text, Other]
+TargetTables TEXT! | Where its rows go, comma-separated, the main one first, e.g. PersonWorks,Works.
+SupportLevel TEXT! =Not yet [Ready, Match the columns yourself, Not yet] | Not yet is listed so you know it's coming.
+HowToGetText TEXT | One step per line, in the other app's own words.
+ExportURL TEXT | The page where you ask for it.
+WaitText TEXT | e.g. Ready in a few minutes, or up to 30 days.
+ColumnMap TEXT | JSON: their column to Seymour's, so nothing needs matching by hand.
+SignatureText TEXT | Words in its first line that give it away, so dropping the file is enough.
+MatchOnText TEXT | How a repeat is spotted, e.g. ISBN, then title and author.
+NotCarriedOver TEXT | Said before you start, e.g. Private notes and friends stay behind.
+CanWriteBack BOOLEAN! =false | Seymour can also save your records as this kind of file.
+ModuleCode TEXT | e.g. C03.
+ITServiceID -> ITServices | The service it comes from. Its page also keeps your yearly copy of everything you have there.
+@label ITServiceID | Service
+SourceURL TEXT | The other app's own help page.
+CheckedDate DATE | When the steps were last tried. Empty = not checked yet.
+@label FormatKey | Seymour's name for it
+@label AppName | App
+@label FileKind | Kind of file
+@label TargetTables | Goes into
+@label SupportLevel | Can Seymour read it?
+@label HowToGetText | How to get the file
+@label ExportURL | Where to ask for it
+@label WaitText | How long it takes
+@label ColumnMap | Which column goes where
+@label SignatureText | How Seymour knows it
+@label MatchOnText | How repeats are found
+@label NotCarriedOver | What won't come across
+@label CanWriteBack | Can save this kind too
+@label ModuleCode | Module
 table Imports | A file you brought in: what matched, what didn't, and one undo.
 @basic FileName FormatKey SourceApp TargetTable RepeatRule
 @list Status ImportedAt RowsAdded SourceApp
 @group What came in: RowsRead RowsAdded RowsChanged RowsMatched RowsSkipped NotCarriedOver FromDate UntilDate
-@group How it was matched: ColumnMap BankFileLayoutID AccountID ModuleCode
+@group How it was matched: ImportFormatID ColumnMap BankFileLayoutID AccountID ModuleCode
 @group The file: Status ImportedAt AttachmentID Checksum ChangeBatchID
 @blur FileName
 @home X
@@ -3573,6 +3842,8 @@ RowsChanged INTEGER | Rows of yours it filled in or updated.
 @label FromDate | First day in the file
 @label UntilDate | Last day in the file
 @label ModuleCode | Module
+ImportFormatID -> ImportFormats | What Seymour knows about this kind of file.
+@label ImportFormatID | How it was read
 table ImportProblems | Rows that could not be read, kept so you can fix them.
 @basic ImportID RowNumber ProblemText SuggestedValue Status
 @list RowNumber ProblemKind Status
@@ -3728,6 +3999,8 @@ CostText TEXT | As the service reports it, e.g. less than 1 cent.
 @label CostText | What it cost
 @label EntityType | Kind of record
 @label EntityKey | Which one
+AttachmentID -> Attachments | A photo or file that went with the words, so the log is the whole truth.
+@label AttachmentID | File that was sent
 
 # ------------------------------------------------------------ shared outside sources
 source places | Seymour places data | https://data.adamdemont.com | none | Public domain and open licenses | free | A ZIP, city or place key

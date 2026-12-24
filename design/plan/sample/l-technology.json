@@ -198,7 +198,15 @@
    "TypicalStandbyWatts": 2,
    "Icon": "laptop",
    "SortOrder": 1,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Computer",
+   "HasBattery": true,
+   "HoldsPersonalData": true,
+   "HasLockAndFind": true,
+   "DisposalText": "Has a lithium battery. Never in the trash or the recycling bin: it can start a fire. Take it to a battery or electronics drop-off.",
+   "SourceName": "Battery wear bands from Microsoft; the rest are our own round figures",
+   "SourceURL": "https://learn.microsoft.com/intune/advanced-analytics/battery-health",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-cat-desktop",
@@ -208,7 +216,11 @@
    "TypicalStandbyWatts": 3,
    "Icon": "desktop",
    "SortOrder": 2,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Computer",
+   "HasBattery": false,
+   "HoldsPersonalData": true,
+   "HasLockAndFind": true
   },
   {
    "Key": "l-cat-phone",
@@ -218,7 +230,12 @@
    "TypicalStandbyWatts": 0.5,
    "Icon": "phone",
    "SortOrder": 3,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Phone or tablet",
+   "HasBattery": true,
+   "HoldsPersonalData": true,
+   "HasLockAndFind": true,
+   "DisposalText": "Has a lithium battery. Never in the trash or the recycling bin: it can start a fire. Take it to a battery or electronics drop-off."
   },
   {
    "Key": "l-cat-tablet",
@@ -228,7 +245,12 @@
    "TypicalStandbyWatts": 1,
    "Icon": "tablet",
    "SortOrder": 4,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Phone or tablet",
+   "HasBattery": true,
+   "HoldsPersonalData": true,
+   "HasLockAndFind": true,
+   "DisposalText": "Has a lithium battery. Never in the trash or the recycling bin: it can start a fire. Take it to a battery or electronics drop-off."
   },
   {
    "Key": "l-cat-printer",
@@ -238,7 +260,12 @@
    "TypicalStandbyWatts": 3,
    "Icon": "printer",
    "SortOrder": 5,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Printer or scanner",
+   "HasBattery": false,
+   "HoldsPersonalData": true,
+   "HasLockAndFind": false,
+   "DisposalText": "Office printers can keep copies of what they printed. Reset it first. Stores that sell ink often take empties."
   },
   {
    "Key": "l-cat-router",
@@ -248,7 +275,12 @@
    "TypicalStandbyWatts": 10,
    "Icon": "router",
    "SortOrder": 6,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Network",
+   "HasBattery": false,
+   "HoldsPersonalData": true,
+   "HasLockAndFind": false,
+   "DisposalText": "Reset it first; it remembers your Wi-Fi. Rented ones go back to the company."
   },
   {
    "Key": "l-cat-switch",
@@ -258,7 +290,11 @@
    "TypicalStandbyWatts": 5,
    "Icon": "switch",
    "SortOrder": 7,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Network",
+   "HasBattery": false,
+   "HoldsPersonalData": false,
+   "HasLockAndFind": false
   },
   {
    "Key": "l-cat-server",
@@ -268,7 +304,11 @@
    "TypicalStandbyWatts": 40,
    "Icon": "server",
    "SortOrder": 8,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Computer",
+   "HasBattery": false,
+   "HoldsPersonalData": true,
+   "HasLockAndFind": false
   },
   {
    "Key": "l-cat-drive",
@@ -278,7 +318,11 @@
    "TypicalStandbyWatts": 1,
    "Icon": "drive",
    "SortOrder": 9,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Storage",
+   "HasBattery": false,
+   "HoldsPersonalData": true,
+   "HasLockAndFind": false
   },
   {
    "Key": "l-cat-tv",
@@ -288,7 +332,12 @@
    "TypicalStandbyWatts": 0.5,
    "Icon": "tv",
    "SortOrder": 10,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Screen or TV",
+   "HasBattery": false,
+   "HoldsPersonalData": true,
+   "HasLockAndFind": false,
+   "DisposalText": "Many places will not take TVs with the trash. Sign out of the apps and reset it first."
   },
   {
    "Key": "l-cat-smart",
@@ -298,7 +347,11 @@
    "TypicalStandbyWatts": 1,
    "Icon": "home",
    "SortOrder": 11,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Smart home",
+   "HasBattery": true,
+   "HoldsPersonalData": true,
+   "HasLockAndFind": false
   },
   {
    "Key": "l-cat-watch",
@@ -308,7 +361,12 @@
    "TypicalStandbyWatts": 0.1,
    "Icon": "watch",
    "SortOrder": 12,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Wearable",
+   "HasBattery": true,
+   "HoldsPersonalData": true,
+   "HasLockAndFind": true,
+   "DisposalText": "Has a lithium battery. Never in the trash or the recycling bin: it can start a fire. Take it to a battery or electronics drop-off."
   },
   {
    "Key": "l-cat-console",
@@ -318,7 +376,11 @@
    "TypicalStandbyWatts": 1,
    "Icon": "gamepad",
    "SortOrder": 13,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Game console",
+   "HasBattery": false,
+   "HoldsPersonalData": true,
+   "HasLockAndFind": false
   },
   {
    "Key": "l-cat-ups",
@@ -328,7 +390,12 @@
    "TypicalStandbyWatts": 10,
    "Icon": "battery",
    "SortOrder": 14,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Power",
+   "HasBattery": true,
+   "HoldsPersonalData": false,
+   "HasLockAndFind": false,
+   "DisposalText": "Usually a sealed lead battery. The shop that sells the new one often takes the old one."
   },
   {
    "Key": "l-cat-memory",
@@ -338,7 +405,11 @@
    "TypicalStandbyWatts": 0,
    "Icon": "memory",
    "SortOrder": 15,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Computer part",
+   "HasBattery": false,
+   "HoldsPersonalData": false,
+   "HasLockAndFind": false
   },
   {
    "Key": "l-cat-graphics",
@@ -348,7 +419,11 @@
    "TypicalStandbyWatts": 10,
    "Icon": "gpu",
    "SortOrder": 16,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Computer part",
+   "HasBattery": false,
+   "HoldsPersonalData": false,
+   "HasLockAndFind": false
   },
   {
    "Key": "l-cat-case",
@@ -358,7 +433,11 @@
    "TypicalStandbyWatts": 0,
    "Icon": "box",
    "SortOrder": 17,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Computer part",
+   "HasBattery": false,
+   "HoldsPersonalData": false,
+   "HasLockAndFind": false
   },
   {
    "Key": "l-cat-dock",
@@ -368,7 +447,24 @@
    "TypicalStandbyWatts": 0.5,
    "Icon": "plug",
    "SortOrder": 18,
-   "Description": "Typical life and watts are our own round figures. Your own reading replaces them."
+   "Description": "Typical life and watts are our own round figures. Your own reading replaces them.",
+   "KindGroup": "Power",
+   "HasBattery": false,
+   "HoldsPersonalData": false,
+   "HasLockAndFind": false
+  },
+  {
+   "Key": "l-cat-monitor",
+   "Name": "Monitor",
+   "KindGroup": "Screen or TV",
+   "HasBattery": false,
+   "HoldsPersonalData": false,
+   "HasLockAndFind": false,
+   "TypicalLifeYears": 8,
+   "Icon": "monitor",
+   "SortOrder": 19,
+   "SourceName": "Our own round figures",
+   "Description": "Typical life is our own round figure."
   }
  ],
  "HardwareModels": [
@@ -392,7 +488,8 @@
    "WattsInUse": 165,
    "WattsStandby": 4,
    "ResetSteps": "1. Hold the front button for 10 seconds.\n2. Unplug for 30 seconds.\n3. Hold F9 while it starts for the recovery menu. It will ask if you are sure. You are.",
-   "MakerResetURL": "https://discovery.example.com/support/9000/reset"
+   "MakerResetURL": "https://discovery.example.com/support/9000/reset",
+   "WarrantyMonths": 36
   },
   {
    "Key": "l-mod-wopr",
@@ -440,7 +537,9 @@
    "LaunchPrice": 799,
    "WattsInUse": 6,
    "RepairScore": 5,
-   "BatterySwap": "A shop can"
+   "BatterySwap": "A shop can",
+   "WarrantyMonths": 12,
+   "SupportListName": "knight-two"
   },
   {
    "Key": "l-mod-knightlite",
@@ -643,7 +742,9 @@
    "CompareRule": "Must match",
    "WhereToFind": "Printed on the stick, or the maker's page",
    "IsForFitCheck": true,
-   "SortOrder": 2
+   "SortOrder": 2,
+   "ForPartKind": "Memory",
+   "ChoicesText": "DDR3\nDDR4\nDDR5\nLPDDR4\nLPDDR5\nSoldered in"
   },
   {
    "Key": "l-spec-slots",
@@ -652,7 +753,8 @@
    "CompareRule": "Same or higher",
    "WhereToFind": "Inside the case, or the maker's page",
    "IsForFitCheck": true,
-   "SortOrder": 3
+   "SortOrder": 3,
+   "ForPartKind": "Memory"
   },
   {
    "Key": "l-spec-storage",
@@ -691,7 +793,8 @@
    "CompareRule": "Same or higher",
    "WhereToFind": "Small print on the original charger",
    "IsForFitCheck": true,
-   "SortOrder": 7
+   "SortOrder": 7,
+   "ForPartKind": "Charger"
   },
   {
    "Key": "l-spec-gpulen",
@@ -702,7 +805,8 @@
    "CompareRule": "Same or lower",
    "WhereToFind": "Case page, under Clearance",
    "IsForFitCheck": true,
-   "SortOrder": 8
+   "SortOrder": 8,
+   "ForPartKind": "Graphics card"
   },
   {
    "Key": "l-spec-usbc",
@@ -712,6 +816,25 @@
    "WhereToFind": "A small screen mark beside the port",
    "IsForFitCheck": true,
    "SortOrder": 9
+  },
+  {
+   "Key": "l-spec-secureboot",
+   "Name": "Secure Boot",
+   "DataType": "Yes or no",
+   "CompareRule": "Must be included",
+   "WhereToFind": "Windows: System Information, under Secure Boot State",
+   "IsForFitCheck": true,
+   "ForPartKind": "Game or app",
+   "SortOrder": 10
+  },
+  {
+   "Key": "l-spec-cores",
+   "Name": "Processor cores",
+   "DataType": "Number",
+   "CompareRule": "Same or higher",
+   "WhereToFind": "Windows: Task Manager, Performance, CPU",
+   "IsForFitCheck": true,
+   "SortOrder": 11
   }
  ],
  "ModelSpecs": [
@@ -1223,7 +1346,8 @@
    "StorageEncrypted": "Yes",
    "ScreenLock": "Face or fingerprint",
    "AutoUpdates": "On",
-   "Notes": "Rowan's phone. Lives in the car mount and has opinions about the route."
+   "Notes": "Rowan's phone. Lives in the car mount and has opinions about the route.",
+   "CarrierUnlocked": "Yes"
   },
   {
    "Key": "l-dev-ziggy",
@@ -1237,7 +1361,9 @@
    "FindDevice": "On",
    "StorageEncrypted": "Yes",
    "ScreenLock": "Face or fingerprint",
-   "AutoUpdates": "On"
+   "AutoUpdates": "On",
+   "CarrierUnlocked": "No",
+   "UnlockFromDate": "today+26m"
   },
   {
    "Key": "l-dev-elphone",
@@ -1252,7 +1378,8 @@
    "FindDevice": "On",
    "StorageEncrypted": "Yes",
    "ScreenLock": "Face or fingerprint",
-   "AutoUpdates": "On"
+   "AutoUpdates": "On",
+   "CarrierUnlocked": "Yes"
   },
   {
    "Key": "l-dev-tars",
@@ -1602,7 +1729,10 @@
    "IsSafetyDevice": true,
    "IfItFails": "It still beeps by itself; no message reaches a phone.",
    "LowAtPercent": 25,
-   "SetupCodeWhere": "On the device"
+   "SetupCodeWhere": "On the device",
+   "BatteryPartID": "l-part-cr2032",
+   "EntityType": "Rooms",
+   "EntityKey": "room-basement"
   },
   {
    "Key": "l-smart-door",
@@ -1624,7 +1754,8 @@
    "NextBatteryDate": "today+11m",
    "LastSeenAt": "now-2h",
    "WorksWithoutInternet": "Yes",
-   "IfItFails": "Look at the door."
+   "IfItFails": "Look at the door.",
+   "BatteryPartID": "l-part-cr2032"
   },
   {
    "Key": "l-smart-thermo",
@@ -1656,7 +1787,9 @@
    "WorksWithoutInternet": "Partly",
    "IfItFails": "The chime still rings; no picture.",
    "ServiceSubscriptionID": "l-sub-video",
-   "SetupCodeWhere": "Lost"
+   "SetupCodeWhere": "Lost",
+   "RecordsWhere": "On the company's servers",
+   "KeepsRecordingsDays": 30
   },
   {
    "Key": "l-smart-feeder",
@@ -1709,7 +1842,8 @@
    "IsEncrypted": true,
    "LastCheckedDate": "today-20",
    "NextCheckDate": "today+70",
-   "ContentsText": "Photos, movies, computer backups"
+   "ContentsText": "Photos, movies, computer backups",
+   "FileSystem": "ZFS"
   },
   {
    "Key": "l-drv-2",
@@ -1735,7 +1869,8 @@
    "IsEncrypted": true,
    "LastCheckedDate": "today-1m",
    "NextCheckDate": "today+2m",
-   "ContentsText": "Unplugged copy of photos and papers"
+   "ContentsText": "Unplugged copy of photos and papers",
+   "FileSystem": "exFAT"
   }
  ],
  "DevicePorts": [
@@ -1970,6 +2105,16 @@
    "ForHardwareItemID": "l-dev-deep",
    "Condition": "Worn",
    "LabelText": "MOM'S LAPTOP SPARE"
+  },
+  {
+   "Key": "l-spare-console",
+   "Name": "Game console power cord",
+   "SpareKind": "Cable",
+   "StorageLocationID": "l-sto-cable",
+   "Quantity": 1,
+   "ConnectorOne": "Wall power",
+   "LengthFeet": 6,
+   "ForHardwareItemID": "l-dev-grid"
   }
  ],
  "PartsAndRefills": [
@@ -2169,6 +2314,16 @@
    "Unit": "minutes",
    "ReadAt": "today-60 11:00",
    "Notes": "Pulled the plug on purpose. Was 22 when new."
+  },
+  {
+   "Key": "l-read-joshua-fps",
+   "HardwareItemID": "l-dev-joshua",
+   "ReadingType": "Frame rate",
+   "Value": 58,
+   "Unit": "frames a second",
+   "ReadAt": "today-28 19:00",
+   "Conditions": "Full load",
+   "TestName": "Blockhaven, medium settings"
   }
  ],
  "DeviceRetirements": [
@@ -2183,7 +2338,8 @@
    "ErasedDate": "2025-01-04",
    "EraseMethod": "Factory reset",
    "LeftDate": "2025-01-10",
-   "Notes": "Traded by mail. Offer dropped $20 for a scratch they found."
+   "Notes": "Traded by mail. Offer dropped $20 for a scratch they found.",
+   "LocatorOffDate": "2025-01-04"
   },
   {
    "Key": "l-ret-bishop",
@@ -2438,6 +2594,35 @@
    "ReasonText": "Parts need about 330 watts; it gives 650.",
    "MissingText": "Which plug the graphics card uses",
    "CheckedDate": "today-5"
+  },
+  {
+   "Key": "l-fit-cable",
+   "CablesAndSpareID": "l-spare-c-charge",
+   "HardwareItemID": "l-dev-joshua",
+   "PartKind": "Cable",
+   "Verdict": "Partly works",
+   "ReasonText": "It charges, slowly: the cable carries 60 watts and the laptop likes 100. It will never carry a picture.",
+   "CheckedDate": "today-4"
+  },
+  {
+   "Key": "l-fit-formom",
+   "PartName": "Mom's old dock",
+   "ForModelID": "l-mod-wopr",
+   "PartKind": "Dock or hub",
+   "Verdict": "Not sure",
+   "MissingText": "Whether the dock sends video over USB-C",
+   "CheckedDate": "today-1"
+  },
+  {
+   "Key": "l-fit-momnew",
+   "PartName": "19.5 volt barrel charger",
+   "CablesAndSpareID": "l-spare-barrel",
+   "ForModelID": "l-mod-wopr",
+   "PlannedPurchaseID": "l-pp-momlaptop",
+   "PartKind": "Charger",
+   "Verdict": "Does not fit",
+   "ReasonText": "The new one charges by USB-C. The spare can go with the old laptop.",
+   "CheckedDate": "today-2"
   }
  ],
  "Works": [
@@ -2496,7 +2681,8 @@
    "GuideType": "My own steps",
    "HardwareModelID": "l-mod-paranoid",
    "IsOfficial": false,
-   "Notes": "1. Papers face up.\n2. Scan, Folder, \"mother\".\n3. Wait for the sigh.\n4. Check the first and last page."
+   "Notes": "1. Papers face up.\n2. Scan, Folder, \"mother\".\n3. Wait for the sigh.\n4. Check the first and last page.",
+   "TechGuideID": "l-tg-scan"
   },
   {
    "Key": "l-guide-furnace",
@@ -2507,6 +2693,16 @@
    "GuideURL": "https://stepford.example.com/thermostat/wiring",
    "LinkStatus": "Works",
    "CheckedDate": "today-3m"
+  },
+  {
+   "Key": "l-guide-desk",
+   "Name": "Bay Harbor desk assembly",
+   "GuideType": "Assembly instructions",
+   "PageCount": 24,
+   "PaperCopyLocationID": "l-sto-cable",
+   "Notes": "Two bolts left over. The desk has not said why.",
+   "EntityType": "Rooms",
+   "EntityKey": "room-office"
   }
  ],
  "Attachments": [
@@ -2586,6 +2782,27 @@
    "EstablishmentID": "l-est-repair",
    "WasErasedFirst": false,
    "DidFixIt": "Yes"
+  },
+  {
+   "Key": "l-ml-leakbat1",
+   "HardwareItemID": "l-dev-leak",
+   "BelongingID": "l-bel-leak",
+   "Description": "New battery in the basement leak sensor",
+   "DoneDate": "today-26m",
+   "WorkType": "Replacement",
+   "DoneByPersonID": "p-rowan",
+   "MinutesTaken": 5
+  },
+  {
+   "Key": "l-ml-leakbat2",
+   "HardwareItemID": "l-dev-leak",
+   "BelongingID": "l-bel-leak",
+   "Description": "New battery in the basement leak sensor",
+   "DoneDate": "today-13m",
+   "WorkType": "Replacement",
+   "DoneByPersonID": "p-elliott",
+   "MinutesTaken": 5,
+   "Notes": "Thirteen months again. It likes the number."
   }
  ],
  "ServiceQuotes": [
@@ -2626,7 +2843,8 @@
    "Decision": "Replace",
    "DecidedDate": "today-20",
    "WhyText": "She banks on it.",
-   "ReplaceByDate": "today+1m"
+   "ReplaceByDate": "today+1m",
+   "PlannedPurchaseID": "l-pp-momlaptop"
   }
  ],
  "SoftwareProducts": [
@@ -2811,7 +3029,8 @@
    "HasInAppPurchases": false,
    "HasAds": true,
    "FactsCheckedDate": "today-15",
-   "ForWhat": "Elliott asked for it. You never know who else is looking."
+   "ForWhat": "Elliott asked for it. You never know who else is looking.",
+   "MinimumAge": 13
   },
   {
    "Key": "l-sw-craft",
@@ -2823,7 +3042,8 @@
    "AgeRating": "9+",
    "HasStrangerChat": false,
    "HasInAppPurchases": true,
-   "ForWhat": "Newt and Elliott, separate worlds"
+   "ForWhat": "Newt and Elliott, separate worlds",
+   "MinimumAge": 9
   },
   {
    "Key": "l-sw-social",
@@ -2833,7 +3053,8 @@
    "MyStatus": "Using",
    "HasAds": true,
    "SharesDataWithOthers": "Yes",
-   "AgeRating": "17+"
+   "AgeRating": "17+",
+   "MinimumAge": 17
   },
   {
    "Key": "l-sw-backup",
@@ -2871,6 +3092,52 @@
    "LicenseModel": "Open source",
    "OpenSourceLicense": "Apache-2.0",
    "MyStatus": "Reference only"
+  },
+  {
+   "Key": "l-sw-android",
+   "Name": "Android",
+   "SoftwareType": "Operating system",
+   "LicenseModel": "Open source",
+   "MyStatus": "Reference only",
+   "WebsiteURL": "https://www.android.com",
+   "ShippedKey": "android"
+  },
+  {
+   "Key": "l-sw-ios",
+   "Name": "iOS",
+   "SoftwareType": "Operating system",
+   "LicenseModel": "Proprietary",
+   "MyStatus": "Reference only",
+   "WebsiteURL": "https://www.apple.com/os/ios/",
+   "ShippedKey": "ios"
+  },
+  {
+   "Key": "l-sw-macos",
+   "Name": "macOS",
+   "SoftwareType": "Operating system",
+   "LicenseModel": "Proprietary",
+   "MyStatus": "Reference only",
+   "WebsiteURL": "https://www.apple.com/os/macos/",
+   "ShippedKey": "macos"
+  },
+  {
+   "Key": "l-sw-tamagotchi",
+   "Name": "Tribble Counter",
+   "SoftwareType": "Application",
+   "LicenseModel": "Freeware",
+   "MyStatus": "Using",
+   "ForWhat": "Elliott's streaks",
+   "EndsDate": "today+38",
+   "DataKeptWhere": "On their servers"
+  },
+  {
+   "Key": "l-sw-starbase",
+   "Name": "Blue Box phone system",
+   "SoftwareType": "Operating system",
+   "LicenseModel": "Proprietary",
+   "MyStatus": "Reference only",
+   "BasedOnProductID": "l-sw-android",
+   "ForWhat": "Henry's phone"
   }
  ],
  "SoftwareVersions": [
@@ -2975,6 +3242,12 @@
    "SoftwareProductID": "l-sw-log4j",
    "VersionNumber": "2.14.1",
    "ReleaseDate": "2021-03"
+  },
+  {
+   "Key": "l-ver-wp65",
+   "SoftwareProductID": "l-sw-wordpress",
+   "VersionNumber": "6.5",
+   "ReleaseDate": "2024-04-02"
   }
  ],
  "SoftwareCompatibility": [
@@ -3017,6 +3290,13 @@
    "SoftwareVersionID": "l-ver-win10",
    "Relationship": "Last supported",
    "CheckedDate": "today-30"
+  },
+  {
+   "Key": "l-mos-4",
+   "HardwareModelID": "l-mod-prose",
+   "SoftwareVersionID": "l-ver-win11",
+   "Relationship": "Not supported",
+   "CheckedDate": "today-30"
   }
  ],
  "SoftwareRequirements": [
@@ -3026,7 +3306,8 @@
    "SpecDefinitionID": "l-spec-ram",
    "RequirementText": "4 GB memory",
    "MinimumNumber": 4,
-   "CheckedDate": "today-30"
+   "CheckedDate": "2026-12-24",
+   "SourceURL": "https://learn.microsoft.com/windows/whats-new/windows-11-requirements"
   },
   {
    "Key": "l-req-w11-disk",
@@ -3034,7 +3315,8 @@
    "SpecDefinitionID": "l-spec-storage",
    "RequirementText": "64 GB storage",
    "MinimumNumber": 64,
-   "CheckedDate": "today-30"
+   "CheckedDate": "2026-12-24",
+   "SourceURL": "https://learn.microsoft.com/windows/whats-new/windows-11-requirements"
   },
   {
    "Key": "l-req-w11-tpm",
@@ -3042,7 +3324,8 @@
    "SpecDefinitionID": "l-spec-tpm",
    "RequirementText": "TPM version 2.0",
    "MinimumNumber": 2,
-   "CheckedDate": "today-30"
+   "CheckedDate": "2026-12-24",
+   "SourceURL": "https://learn.microsoft.com/windows/whats-new/windows-11-requirements"
   },
   {
    "Key": "l-req-h10-ram",
@@ -3052,6 +3335,24 @@
    "MinimumNumber": 8,
    "RecommendedNumber": 16,
    "CheckedDate": "today-30"
+  },
+  {
+   "Key": "l-req-w11-boot",
+   "SoftwareVersionID": "l-ver-win11",
+   "SpecDefinitionID": "l-spec-secureboot",
+   "RequirementText": "Able to use Secure Boot",
+   "NeededValue": "Yes",
+   "SourceURL": "https://learn.microsoft.com/windows/whats-new/windows-11-requirements",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-req-w11-cores",
+   "SoftwareVersionID": "l-ver-win11",
+   "SpecDefinitionID": "l-spec-cores",
+   "RequirementText": "2 or more cores at 1 GHz, on the supported list",
+   "MinimumNumber": 2,
+   "SourceURL": "https://learn.microsoft.com/windows/whats-new/windows-11-requirements",
+   "CheckedDate": "2026-12-24"
   }
  ],
  "SoftwareIdentifiers": [
@@ -3081,6 +3382,18 @@
    "SoftwareProductID": "l-sw-python",
    "Scheme": "Homebrew",
    "Value": "python@3.12"
+  },
+  {
+   "Key": "l-sid-win-eol",
+   "SoftwareProductID": "l-sw-win",
+   "Scheme": "Support-date list",
+   "Value": "windows"
+  },
+  {
+   "Key": "l-sid-log4j-kev",
+   "SoftwareProductID": "l-sw-log4j",
+   "Scheme": "Flaw list",
+   "Value": "Apache Log4j2"
   }
  ],
  "SoftwareAlternatives": [
@@ -3095,7 +3408,8 @@
    "OpensYourFiles": "With an export first",
    "MyVerdict": "Switched",
    "TriedDate": "today-8m",
-   "CheckedDate": "today-8m"
+   "CheckedDate": "today-8m",
+   "MoveSteps": "Export each album as full-size JPG first. Edits you can still undo do not come along."
   },
   {
    "Key": "l-alt-2",
@@ -3197,7 +3511,9 @@
    "SoftwareProductID": "l-sw-win",
    "SoftwareVersionID": "l-ver-win11",
    "InstalledDate": "2025-08-02",
-   "IsAutoUpdate": true
+   "IsAutoUpdate": true,
+   "BuildText": "26100.4349",
+   "SizeGB": 38.2
   },
   {
    "Key": "l-ins-kitt-os",
@@ -3206,7 +3522,8 @@
    "SoftwareVersionID": "l-ver-kos18",
    "UpdatedDate": "today-20",
    "IsAutoUpdate": true,
-   "SupportEndsDate": "2027-10"
+   "SupportEndsDate": "2027-10",
+   "SecurityPatchDate": "today-25"
   },
   {
    "Key": "l-ins-kitt-auth",
@@ -3237,7 +3554,8 @@
    "HardwareItemID": "l-dev-tars",
    "SoftwareProductID": "l-sw-craft",
    "UsedByPersonID": "p-elliott",
-   "LastUsedDate": "today-5"
+   "LastUsedDate": "today-5",
+   "SizeGB": 6.4
   },
   {
    "Key": "l-ins-mother-os",
@@ -3320,10 +3638,12 @@
   {
    "Key": "l-lic-win",
    "SoftwareProductID": "l-sw-win",
-   "LicenseType": "Bought once",
+   "LicenseType": "Came with a device",
    "Notes": "Came with the laptop; tied to it.",
    "MovesToNewDevice": "No",
-   "KeyKeptWhere": "On the device"
+   "KeyKeptWhere": "On the device",
+   "HardwareItemID": "l-dev-joshua",
+   "OwnerPersonID": "p-elliott"
   },
   {
    "Key": "l-lic-work",
@@ -3360,7 +3680,25 @@
    "ExportURL": "https://memex.example.com/takeout",
    "ExportSteps": "Settings, Your data, Export. Pick 10 GB pieces.",
    "StatusURL": "https://status.memex.example.com",
-   "StatusPageFormat": "Standard status page"
+   "StatusPageFormat": "Standard status page",
+   "DomainName": "memex.example.com",
+   "OffersTwoStep": "Yes",
+   "OffersPasskey": true,
+   "SignInHelpURL": "https://memex.example.com/security",
+   "RecoveryURL": "https://memex.example.com/recover",
+   "DevicesURL": "https://memex.example.com/devices",
+   "ConnectedAppsURL": "https://memex.example.com/connected",
+   "PrivacySettingsURL": "https://memex.example.com/privacy",
+   "PasswordChangeURL": "https://memex.example.com/password",
+   "CloseAccountURL": "https://memex.example.com/close",
+   "CloseDifficulty": "Medium",
+   "CloseNotes": "Deletes the email address for good. Move every login off it first.",
+   "SignInEveryMonths": 24,
+   "LegacyURL": "https://memex.example.com/legacy",
+   "LegacyText": "You can name someone now. Without that, family needs a death certificate and proof of who they are.",
+   "FactsSourceURL": "https://memex.example.com/help",
+   "FactsCheckedDate": "today-20",
+   "ShippedKey": "sample-memex"
   },
   {
    "Key": "l-svc-rekall",
@@ -3368,7 +3706,13 @@
    "Name": "Rekall Photos",
    "ServiceType": "Photos",
    "ExportURL": "https://rekall.example.com/export",
-   "CancelURL": "https://rekall.example.com/close"
+   "CancelURL": "https://rekall.example.com/close",
+   "DomainName": "rekall.example.com",
+   "OffersTwoStep": "Yes",
+   "CloseAccountURL": "https://rekall.example.com/close",
+   "CloseDifficulty": "Medium",
+   "CloseNotes": "Asks twice, then waits 14 days.",
+   "EndsDate": "today+3m"
   },
   {
    "Key": "l-svc-orac",
@@ -3376,7 +3720,10 @@
    "Name": "Orac",
    "ServiceType": "AI assistant",
    "SoftwareProductID": "l-sw-orac",
-   "URL": "https://orac.example.com"
+   "URL": "https://orac.example.com",
+   "DomainName": "orac.example.com",
+   "OffersPasskey": false,
+   "CloseDifficulty": "Easy"
   },
   {
    "Key": "l-svc-host",
@@ -3392,6 +3739,16 @@
    "Name": "Geoplanet Pages",
    "ServiceType": "Messaging and social",
    "Description": "Free home pages. Closed for good."
+  },
+  {
+   "Key": "l-svc-shop",
+   "Name": "Jawa Trade-In market",
+   "ServiceType": "Shopping",
+   "DomainName": "market.example.com",
+   "OffersTwoStep": "Text codes only",
+   "CloseDifficulty": "Hard",
+   "CloseNotes": "Only by chat, on weekdays.",
+   "ProviderOrganizationID": "l-org-osbuyer"
   }
  ],
  "ServiceSubscriptions": [
@@ -3540,7 +3897,8 @@
    "CauseText": "They said squirrels. They always say squirrels.",
    "CreditAsked": 5,
    "CreditExpectedDate": "today+3",
-   "Notes": "Whole street went dark one house at a time. Nobody blamed the neighbors."
+   "Notes": "Whole street went dark one house at a time. Nobody blamed the neighbors.",
+   "CreditStatus": "Promised"
   },
   {
    "Key": "l-out-slow",
@@ -3552,7 +3910,10 @@
    "ServiceSubscriptionID": "d1-sub-internet",
    "NetworkID": "l-net-home",
    "WhoseProblem": "Unknown",
-   "FoundBy": "You"
+   "FoundBy": "You",
+   "CreditAsked": 4,
+   "CreditExpectedDate": "today-1",
+   "CreditStatus": "Refused"
   },
   {
    "Key": "l-out-memex",
@@ -3644,7 +4005,8 @@
    "SizeGB": 61.4,
    "LastExportDate": "today-370",
    "NextExportDate": "today-5",
-   "ExpectedDate": "today-1"
+   "ExpectedDate": "today-1",
+   "RepeatEveryMonths": 12
   },
   {
    "Key": "l-exp-rekall",
@@ -3660,6 +4022,14 @@
    "StoredWhere": "Pod Bay drive, Exports folder",
    "OpenedDate": "today-7",
    "IncludesText": "Photos and dates. Captions did not come through."
+  },
+  {
+   "Key": "l-exp-tribble",
+   "Platform": "Tribble Counter",
+   "SoftwareProductID": "l-sw-tamagotchi",
+   "Status": "To do",
+   "NextExportDate": "today+14",
+   "IncludesText": "Elliott's streaks. They multiply."
   }
  ],
  "SupportTickets": [
@@ -3687,7 +4057,9 @@
    "Status": "Resolved",
    "OpenedAt": "today-55 10:00",
    "ResolvedAt": "today-55 10:40",
-   "Resolution": "Wrong driver after an update. Picked the maker's driver again."
+   "Resolution": "Wrong driver after an update. Picked the maker's driver again.",
+   "CauseText": "A Windows update swapped the printer driver.",
+   "MinutesSpent": 40
   },
   {
    "Key": "l-tix-slug",
@@ -3744,7 +4116,9 @@
    "Keys": "Ctrl+Enter",
    "GroupName": "Editing",
    "IsMine": false,
-   "IsLearning": false
+   "IsLearning": false,
+   "SourceURL": "https://help.libreoffice.org",
+   "CheckedDate": "today-30"
   },
   {
    "Key": "l-key-4",
@@ -3867,6 +4241,15 @@
    "Explanation": "Deletes for good. Run it without -delete first to see the list.",
    "IsRisky": true,
    "IsFromLibrary": true
+  },
+  {
+   "Key": "l-snip-4",
+   "Title": "Find a book by its number",
+   "SnippetType": "Spreadsheet formula",
+   "Body": "=XLOOKUP({number}, Books[ISBN], Books[Title], \"Not found\")",
+   "Explanation": "Looks for the number in one column and gives back the title beside it.",
+   "UseCount": 6,
+   "LastUsedAt": "now-3d"
   }
  ],
  "AITools": [
@@ -4106,7 +4489,9 @@
    "ForOrganizationID": "org-pequod",
    "LastStatus": "Up",
    "LastCheckedAt": "today-1 08:00",
-   "OnlineAccountID": "l-acc-planet"
+   "OnlineAccountID": "l-acc-planet",
+   "BuiltWithVersionID": "l-ver-wp65",
+   "UpdatedDate": "today-4m"
   },
   {
    "Key": "l-web-castle",
@@ -4243,7 +4628,8 @@
    "NextRestoreTestDate": "today+3",
    "LastProblem": "Overdue. The drive is still in the safe.",
    "SizeGB": 1480,
-   "RestoreSteps": "Plug in, open Lazarus, Restore, pick the date."
+   "RestoreSteps": "Plug in, open Lazarus, Restore, pick the date.",
+   "WarnAfterDays": 40
   },
   {
    "Key": "l-bak-cloud",
@@ -4284,7 +4670,8 @@
    "CopyType": "Export file",
    "LastSuccessAt": "2026-04-12T18:00:00Z",
    "LastProblem": "USB stick not found since spring",
-   "NextCheckDate": "today+2"
+   "NextCheckDate": "today+2",
+   "WarnAfterDays": 30
   }
  ],
  "BackupContents": [
@@ -4328,6 +4715,13 @@
    "BackupJobID": "l-bak-mom",
    "ContentType": "Documents",
    "Description": "Tax papers and recipes"
+  },
+  {
+   "Key": "l-bc-k1",
+   "BackupJobID": "l-bak-kitt",
+   "ContentType": "Sign-in codes app",
+   "IsIncluded": false,
+   "Description": "The codes do not copy. Move them by hand before a new phone."
   }
  ],
  "Networks": [
@@ -4351,7 +4745,9 @@
    "PasswordManagerEntry": "Home Wi-Fi",
    "PasswordChangedDate": "today-14m",
    "JoinedDate": "2019-06-18",
-   "LastUsedDate": "today"
+   "LastUsedDate": "today",
+   "WiFiBands": "2.4 and 5 GHz",
+   "OutsideAddressKind": "Changes now and then"
   },
   {
    "Key": "l-net-guest",
@@ -4381,7 +4777,8 @@
    "Subnet": "192.168.30.0/24",
    "IsIsolated": true,
    "HomeID": "home-maple",
-   "Notes": "The feeder and doorbell only do 2.4 GHz."
+   "Notes": "The feeder and doorbell only do 2.4 GHz.",
+   "WiFiBands": "2.4 GHz only"
   },
   {
    "Key": "l-net-zig",
@@ -4398,7 +4795,8 @@
    "NetworkType": "Mobile",
    "ConnectsBy": "Mobile",
    "ServiceSubscriptionID": "d1-sub-phone",
-   "OrganizationID": "d1-org-mobile"
+   "OrganizationID": "d1-org-mobile",
+   "OutsideAddressKind": "Shared with other customers"
   },
   {
    "Key": "l-net-bt",
@@ -4501,7 +4899,8 @@
    "WiFiGeneration": "Wi-Fi 6",
    "MaxMbps": 2400,
    "PlacementNotes": "Second floor office covers all but the garage and the far yard.",
-   "LightsText": "Blue = fine. Amber = the modem has no internet."
+   "LightsText": "Blue = fine. Amber = the modem has no internet.",
+   "PasswordManagerEntry": "Narcissus router settings"
   },
   {
    "Key": "l-eq-modem",
@@ -4938,6 +5337,20 @@
    "Bars": 3,
    "CallQuality": "Clear",
    "Indoors": true
+  },
+  {
+   "Key": "l-test-9",
+   "TestedAt": "today-1 07:35",
+   "ConnectedBy": "Wi-Fi 5 GHz",
+   "NetworkID": "l-net-home",
+   "ServiceSubscriptionID": "d1-sub-internet",
+   "TestTool": "speed.example.com",
+   "HardwareItemID": "l-dev-kitt",
+   "RoomID": "room-garage",
+   "DownloadMbps": 64,
+   "UploadMbps": 14,
+   "SignalDBM": -71,
+   "ChangeText": "Moved the router off the floor and onto the bookcase"
   }
  ],
  "PhoneLines": [
@@ -5012,6 +5425,18 @@
    "PersonOrganizationID": "job-weyland",
    "Status": "Canceled",
    "LineType": "Mobile"
+  },
+  {
+   "Key": "l-line-spare",
+   "LineName": "Emergency car phone",
+   "LineType": "Prepaid",
+   "SIMType": "Physical",
+   "CarrierOrganizationID": "l-org-tardis",
+   "AccessPointName": "bluebox.home",
+   "PhoneUnlocked": "Yes",
+   "DataAllowanceGB": 1,
+   "LineCost": 5,
+   "EmergencyAddress": "Not needed"
   }
  ],
  "DataUse": [
@@ -5079,7 +5504,8 @@
    "Verdict": "Best so far",
    "ReplacesSubscriptionID": "d1-sub-internet",
    "NeedsAutoPay": true,
-   "SignUpReward": "$100 gift card after 90 days"
+   "SignUpReward": "$100 gift card after 90 days",
+   "PriceLockMonths": 24
   },
   {
    "Key": "l-plan-5g",
@@ -5227,7 +5653,7 @@
    "HardwareItemID": "l-dev-joshua",
    "FromTime": "21:30",
    "UntilTime": "06:30",
-   "DaysText": "Sun-Thu",
+   "DaysText": "Sun, Mon, Tue, Wed, Thu",
    "IsOn": true,
    "SetDate": "today-4m",
    "ReviewDate": "today+5",
@@ -5309,7 +5735,10 @@
    "Status": "Bought",
    "Notes": "Codes still come to the home number by text.",
    "StartsCounting": "When first used there",
-   "CanTopUp": true
+   "CanTopUp": true,
+   "PaidDate": "today-6",
+   "AccessPointName": "bluebox.travel",
+   "TransactionID": "l-txn-esim"
   },
   {
    "Key": "l-tc-roam",
@@ -5591,6 +6020,16 @@
    "CloseDifficulty": "Easy",
    "PasswordReuse": "Used elsewhere too",
    "SignInByDate": "today+50"
+  },
+  {
+   "Key": "l-acc-forum",
+   "Name": "Starfleet fan forum",
+   "AccountKind": "Forum or community",
+   "Username": "rowan_at_the_stop",
+   "PersonEmailID": "em-1",
+   "DomainName": "forum.example.org",
+   "PasswordReuse": "Not sure",
+   "OpenedDate": "2006"
   }
  ],
  "AccountSignInMethods": [
@@ -5845,7 +6284,8 @@
    "SeesText": "Front door camera while we travel",
    "GivenDate": "today-5m",
    "ReviewDate": "today+2",
-   "Decision": "Not reviewed"
+   "Decision": "Not reviewed",
+   "UntilDate": "today+61"
   },
   {
    "Key": "l-ag-morgan",
@@ -5945,7 +6385,32 @@
    "TookPasswords": true,
    "Summary": "Someone copied an old customer database. Photos were not taken, the company says.",
    "SourceName": "Letter from the company",
-   "SourceURL": "https://rekall.example.com/notice"
+   "SourceURL": "https://rekall.example.com/notice",
+   "TookBirthdates": true
+  },
+  {
+   "Key": "l-breach-dating",
+   "Name": "The Love Boat singles site",
+   "DomainName": "loveboat.example.com",
+   "BreachDate": "2016",
+   "ListedDate": "today-40",
+   "IsSensitive": true,
+   "TookPhoneNumbers": true,
+   "TakenText": "Email addresses, phone numbers",
+   "SourceName": "Public breach list"
+  },
+  {
+   "Key": "l-breach-clinic",
+   "Name": "Moreau Walk-in Clinic",
+   "DomainName": "moreau.example.com",
+   "BreachDate": "today-9m",
+   "ListedDate": "today-6m",
+   "TookBirthdates": true,
+   "TookHealthInfo": true,
+   "TookSecurityAnswers": true,
+   "TakenText": "Names, birthdates, visit notes, security questions",
+   "Summary": "A billing company was copied, not the clinic.",
+   "SourceName": "Letter from the clinic"
   }
  ],
  "BreachMatches": [
@@ -5962,7 +6427,8 @@
    "TaskID": "l-task-breach",
    "MonitoringOffer": "One year, from the company",
    "MonitoringSignedUpDate": "today-6",
-   "MonitoringEndDate": "today+12m"
+   "MonitoringEndDate": "today+12m",
+   "FreeOpportunityID": "l-free-rekall"
   },
   {
    "Key": "l-bm-mom",
@@ -6061,7 +6527,8 @@
    "ReportedAt": "today-5 10:00",
    "Status": "Waiting on others",
    "FollowUpDate": "today+1",
-   "Lesson": "Hang up and call the family number first. She did, second."
+   "Lesson": "Hang up and call the family number first. She did, second.",
+   "GovernmentCaseID": "l-case-virus"
   },
   {
    "Key": "l-inc-tablet",
@@ -6089,6 +6556,17 @@
    "Status": "Resolved",
    "ResolvedDate": "today-74",
    "Lesson": "It was in the freezer with the lunch."
+  },
+  {
+   "Key": "l-inc-copycat",
+   "IncidentType": "Someone copied your profile",
+   "Name": "A second Rowan asking friends for money",
+   "NoticedAt": "today-120 18:00",
+   "WhatHappened": "A new account with my photo messaged old classmates.",
+   "WhatTheyGot": "Nothing. Marty asked me in person.",
+   "Status": "Resolved",
+   "ResolvedDate": "today-118",
+   "Lesson": "Ask friends to report it too. It came down faster."
   }
  ],
  "IdentityLocks": [
@@ -6100,7 +6578,8 @@
    "Bureau": "Equifax",
    "SetDate": "2024-06-02",
    "CodeKeptItemID": "l-ri-freeze",
-   "NextCheckDate": "today+5m"
+   "NextCheckDate": "today+5m",
+   "PrivacyPlaceID": "l-pp-equifax"
   },
   {
    "Key": "l-lock-r-experian",
@@ -6112,7 +6591,8 @@
    "CodeKeptItemID": "l-ri-freeze",
    "LiftedUntilDate": "today+2",
    "LiftedForText": "Fiber company credit check",
-   "NextCheckDate": "today+5m"
+   "NextCheckDate": "today+5m",
+   "PrivacyPlaceID": "l-pp-experian"
   },
   {
    "Key": "l-lock-r-transunion",
@@ -6122,7 +6602,8 @@
    "Bureau": "TransUnion",
    "SetDate": "2024-06-02",
    "CodeKeptItemID": "l-ri-freeze",
-   "NextCheckDate": "today+5m"
+   "NextCheckDate": "today+5m",
+   "PrivacyPlaceID": "l-pp-transunion"
   },
   {
    "Key": "l-lock-newt",
@@ -6131,7 +6612,8 @@
    "Status": "To do",
    "Bureau": "Equifax",
    "PersonID": "p-newt",
-   "Notes": "By mail, with copies of papers"
+   "Notes": "By mail, with copies of papers",
+   "PrivacyPlaceID": "l-pp-equifax"
   },
   {
    "Key": "l-lock-mom",
@@ -6141,7 +6623,8 @@
    "Bureau": "Experian",
    "PersonID": "p-agatha",
    "SetDate": "today-1",
-   "NextCheckDate": "today+6"
+   "NextCheckDate": "today+6",
+   "PrivacyPlaceID": "l-pp-experian"
   },
   {
    "Key": "l-lock-tax",
@@ -6150,7 +6633,8 @@
    "Status": "On",
    "RenewsYearly": true,
    "NextCheckDate": "today+20",
-   "SetDate": "2025-01-20"
+   "SetDate": "2025-01-20",
+   "PrivacyPlaceID": "l-pp-irs-pin"
   },
   {
    "Key": "l-lock-phone",
@@ -6159,13 +6643,15 @@
    "Status": "On",
    "PhoneLineID": "l-line-rowan",
    "OrganizationID": "d1-org-mobile",
-   "SetDate": "today-70"
+   "SetDate": "today-70",
+   "PrivacyPlaceID": "l-pp-tricorder"
   },
   {
    "Key": "l-lock-house",
    "LockName": "County deed alerts",
    "LockKind": "Property records alert",
-   "Status": "To do"
+   "Status": "To do",
+   "PrivacyPlaceID": "l-pp-deed"
   }
  ],
  "FamilySafetyPlans": [
@@ -6181,7 +6667,9 @@
    "HelperPersonID": "p-rowan",
    "AgreedDate": "today-3m",
    "NextPracticeDate": "today+4",
-   "Notes": "Agatha thinks the word is too silly. That is why it works."
+   "Notes": "Agatha thinks the word is too silly. That is why it works.",
+   "LastPracticeDate": "today-4m",
+   "PracticeResult": "Stayed on too long"
   }
  ],
  "OptOuts": [
@@ -6197,7 +6685,8 @@
    "URL": "https://stalker.example.com/remove",
    "ListingURL": "https://stalker.example.com/castle-willoughby",
    "EmailAliasID": "l-alias-optout",
-   "AsksFor": "Name, city and an email. Black out anything else."
+   "AsksFor": "Name, city and an email. Black out anything else.",
+   "PrivacyPlaceID": "l-pp-stalker"
   },
   {
    "Key": "l-opt-2",
@@ -6217,7 +6706,8 @@
    "OptOutType": "Phone calls",
    "Status": "Done",
    "DoneDate": "2020-01-06",
-   "URL": "https://www.donotcall.gov"
+   "URL": "https://www.donotcall.gov",
+   "PrivacyPlaceID": "l-pp-donotcall"
   },
   {
    "Key": "l-opt-4",
@@ -6225,7 +6715,8 @@
    "OptOutType": "Credit offers",
    "Status": "To do",
    "PersonID": "p-agatha",
-   "URL": "https://www.optoutprescreen.com"
+   "URL": "https://www.optoutprescreen.com",
+   "PrivacyPlaceID": "l-pp-prescreen"
   },
   {
    "Key": "l-opt-5",
@@ -6261,7 +6752,8 @@
    "VendorName": "Nostromo",
    "ProductName": "Narcissus AX",
    "WhatToDo": "Install 2.8.2. Until then keep remote settings off.",
-   "AdvisoryURL": "https://nostromo.example.com/security"
+   "AdvisoryURL": "https://nostromo.example.com/security",
+   "FixByDate": "today+10"
   },
   {
    "Key": "l-adv-form",
@@ -6277,7 +6769,14 @@
    "Key": "l-aav-1",
    "SecurityAdvisoryID": "l-adv-log4",
    "SoftwareVersionID": "l-ver-log214",
-   "FixedInVersionID": "l-ver-log215"
+   "FixedInVersionID": "l-ver-log215",
+   "IncludesOlder": false
+  },
+  {
+   "Key": "l-aav-2",
+   "SecurityAdvisoryID": "l-adv-form",
+   "SoftwareVersionID": "l-ver-wp65",
+   "IncludesOlder": true
   }
  ],
  "AdvisoryMatches": [
@@ -6574,6 +7073,2340 @@
    "DoneAt": "today-6 14:35",
    "EntityType": "SecurityIncidents",
    "EntityKey": "l-inc-mom"
+  }
+ ],
+ "FreeOpportunities": [
+  {
+   "Key": "l-free-rekall",
+   "Name": "Rekall breach settlement",
+   "OpportunityType": "Settlement",
+   "OrganizationID": "l-org-rekall",
+   "EndDate": "today+75",
+   "Status": "Found",
+   "EstimatedValue": 60,
+   "ProofNeeded": "The breach letter, or the email it went to",
+   "FoundThrough": "Notice from the court"
+  }
+ ],
+ "GovernmentCases": [
+  {
+   "Key": "l-case-virus",
+   "Name": "Report about the 'virus' caller",
+   "CaseType": "Complaint",
+   "AgencyText": "Federal Trade Commission",
+   "PersonID": "p-agatha",
+   "Status": "Sent",
+   "SentDate": "today-5",
+   "SentMethod": "Online",
+   "StatusURL": "https://reportfraud.ftc.gov",
+   "OutcomeText": "They do not answer one by one; reports are added up to catch callers."
+  }
+ ],
+ "TechGuides": [
+  {
+   "Key": "l-tg-slow",
+   "GuideKey": "slow",
+   "Name": "My computer is slow",
+   "GuideKind": "Fix a problem",
+   "FirstLine": "A restart fixes more slow computers than anything else.",
+   "MinutesNeeded": 20,
+   "SearchWords": "slow\nsluggish\ntakes forever\nfreezing\nhangs",
+   "SortOrder": 10,
+   "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-hot",
+   "GuideKey": "hot",
+   "Name": "Too hot or too loud",
+   "GuideKind": "Fix a problem",
+   "FirstLine": "Heat usually means dust or a blocked vent.",
+   "MinutesNeeded": 15,
+   "SearchWords": "fan\nloud\noverheating\nburning\nnoise",
+   "SortOrder": 20,
+   "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-no-sound",
+   "GuideKey": "no-sound",
+   "Name": "There is no sound",
+   "GuideKind": "Fix a problem",
+   "FirstLine": "It is usually playing somewhere else, like headphones in a drawer.",
+   "MinutesNeeded": 5,
+   "SearchWords": "mute\nquiet\nspeakers\naudio\ncan't hear",
+   "SortOrder": 30,
+   "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-wont-charge",
+   "GuideKey": "wont-charge",
+   "Name": "It won't charge",
+   "GuideKind": "Fix a problem",
+   "FirstLine": "Try another cable first. Cables fail far more often than devices.",
+   "MinutesNeeded": 10,
+   "SearchWords": "battery\ncharging\ndead\nwon't turn on\nplug",
+   "SortOrder": 40,
+   "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-wifi-bad",
+   "GuideKey": "wifi-bad",
+   "Name": "The Wi-Fi is slow or drops",
+   "GuideKind": "Fix a problem",
+   "FirstLine": "Find out first if it's the Wi-Fi or the internet. A wired test tells you.",
+   "MinutesNeeded": 20,
+   "SearchWords": "internet\nwifi\nbuffering\ndisconnects\nrouter",
+   "SortOrder": 50,
+   "AboutTable": "Networks"
+  },
+  {
+   "Key": "l-tg-battery-number",
+   "GuideKey": "battery-number",
+   "Name": "Read how worn a laptop battery is",
+   "GuideKind": "Find a reading",
+   "FirstLine": "Two numbers: what it held when new, and what it holds now.",
+   "MinutesNeeded": 5,
+   "SearchWords": "battery report\nbattery health\ncycles",
+   "SortOrder": 60,
+   "SourceName": "Microsoft Learn",
+   "SourceURL": "https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options",
+   "CheckedDate": "2026-12-24",
+   "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-erase-computer",
+   "GuideKey": "erase-computer",
+   "Name": "Before a computer leaves you",
+   "GuideKind": "Before it leaves you",
+   "FirstLine": "Copy, sign out, then erase. In that order, or the next owner can't use it.",
+   "MinutesNeeded": 90,
+   "SearchWords": "sell\ngive away\nrecycle\nwipe\nreset\nfactory",
+   "SortOrder": 70,
+   "AboutTable": "DeviceRetirements"
+  },
+  {
+   "Key": "l-tg-erase-phone",
+   "GuideKey": "erase-phone",
+   "Name": "Before a phone leaves you",
+   "GuideKind": "Before it leaves you",
+   "FirstLine": "Your sign-in codes live on it. Move those before anything else.",
+   "MinutesNeeded": 45,
+   "SearchWords": "sell phone\ntrade in\nold phone\nwipe",
+   "SortOrder": 80,
+   "AboutTable": "DeviceRetirements"
+  },
+  {
+   "Key": "l-tg-lost-device",
+   "GuideKey": "lost-device",
+   "Name": "My phone or computer is lost or stolen",
+   "GuideKind": "Something went wrong",
+   "FirstLine": "Lock it first. Erase it last, because an erased phone may not show on the map.",
+   "MinutesNeeded": 15,
+   "SearchWords": "lost\nstolen\nmissing\nphone gone\nleft it",
+   "SortOrder": 90,
+   "AboutTable": "SecurityIncidents"
+  },
+  {
+   "Key": "l-tg-clicked",
+   "GuideKey": "clicked",
+   "Name": "I clicked a bad link or gave something away",
+   "GuideKind": "Something went wrong",
+   "FirstLine": "It happens to careful people. The next ten minutes matter most.",
+   "MinutesNeeded": 20,
+   "SearchWords": "phishing\nscam\nclicked\ngave password\nhacked\nremote access",
+   "SortOrder": 100,
+   "AboutTable": "SecurityIncidents",
+   "SourceName": "FTC, What to do if you were scammed",
+   "SourceURL": "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
+   "CheckedDate": "2026-12-17"
+  },
+  {
+   "Key": "l-tg-sim-swap",
+   "GuideKey": "sim-swap",
+   "Name": "My phone suddenly has no service",
+   "GuideKind": "Something went wrong",
+   "FirstLine": "If your phone is fine but the line is dead, someone may have moved your number.",
+   "MinutesNeeded": 10,
+   "SearchWords": "sim swap\nno signal\nnumber stolen\nsos",
+   "SortOrder": 110,
+   "AboutTable": "SecurityIncidents"
+  },
+  {
+   "Key": "l-tg-safety-checkup",
+   "GuideKey": "safety-checkup",
+   "Name": "Safety checkup",
+   "GuideKind": "Safety checkup",
+   "FirstLine": "Fix the account that opens the others first.",
+   "MinutesNeeded": 30,
+   "SearchWords": "security\npasswords\nsafe",
+   "SortOrder": 120
+  },
+  {
+   "Key": "l-tg-five-minutes",
+   "GuideKey": "five-minutes",
+   "Name": "Five minutes for a healthy computer",
+   "GuideKind": "Five-minute check",
+   "FirstLine": "Once a month, while the coffee drips.",
+   "MinutesNeeded": 5,
+   "SearchWords": "maintenance\nmonthly\ncheckup",
+   "SortOrder": 130,
+   "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-new-router",
+   "GuideKey": "new-router",
+   "Name": "Set up a router safely",
+   "GuideKind": "Set up",
+   "FirstLine": "Change the sign-in on the box first. Everything else can wait.",
+   "MinutesNeeded": 30,
+   "SearchWords": "router\nwifi setup\nnew internet",
+   "SortOrder": 140,
+   "AboutTable": "NetworkEquipment"
+  },
+  {
+   "Key": "l-tg-switch-phones",
+   "GuideKey": "switch-phones",
+   "Name": "Move to a different kind of phone",
+   "GuideKind": "Switch systems",
+   "FirstLine": "See what won't come with you before you buy.",
+   "MinutesNeeded": 60,
+   "SearchWords": "iphone to android\nandroid to iphone\nswitch",
+   "SortOrder": 150
+  },
+  {
+   "Key": "l-tg-get-data",
+   "GuideKey": "get-data",
+   "Name": "Get my photos and mail out of a big service",
+   "GuideKind": "Get my data",
+   "FirstLine": "Ask on a weekday. Big ones take days, and the link runs out.",
+   "MinutesNeeded": 10,
+   "SearchWords": "takeout\nexport\ndownload my data",
+   "SortOrder": 160,
+   "AboutTable": "DataExports"
+  },
+  {
+   "Key": "l-tg-bigger-text",
+   "GuideKey": "bigger-text",
+   "Name": "Make the words bigger",
+   "GuideKind": "Accessibility",
+   "FirstLine": "You don't have to squint. Two taps.",
+   "MinutesNeeded": 3,
+   "SearchWords": "large print\ncan't read\neyes\nsmall text",
+   "SortOrder": 170,
+   "HelpsWith": "Seeing"
+  },
+  {
+   "Key": "l-tg-privacy-phone",
+   "GuideKey": "privacy-phone",
+   "Name": "A privacy tour of your phone",
+   "GuideKind": "Privacy tour",
+   "FirstLine": "Most apps never need to know where you are.",
+   "MinutesNeeded": 15,
+   "SearchWords": "tracking\nlocation\npermissions\nads",
+   "SortOrder": 180
+  },
+  {
+   "Key": "l-tg-scan",
+   "GuideKey": "scan",
+   "Name": "Scan a stack of paper",
+   "GuideKind": "How do I",
+   "FirstLine": "Straighten the stack and take out the staples first.",
+   "MinutesNeeded": 10,
+   "SearchWords": "scanner\npdf\ncopy",
+   "SortOrder": 190
+  },
+  {
+   "Key": "l-tg-screenshot",
+   "GuideKey": "screenshot",
+   "Name": "Take a picture of the screen",
+   "GuideKind": "How do I",
+   "FirstLine": "Send it with a question and you get a better answer.",
+   "MinutesNeeded": 1,
+   "SearchWords": "screenshot\nprint screen\ncapture",
+   "SortOrder": 200
+  }
+ ],
+ "TechGuideSteps": [
+  {
+   "Key": "l-ts-slow-restart",
+   "TechGuideID": "l-tg-slow",
+   "SortOrder": 1,
+   "StepKey": "restart",
+   "StepText": "Save your work and restart it. Restart, not shut down.",
+   "Minutes": 5
+  },
+  {
+   "Key": "l-ts-slow-full",
+   "TechGuideID": "l-tg-slow",
+   "SortOrder": 2,
+   "StepKey": "full",
+   "StepText": "Is less than a tenth of the storage free?",
+   "StepKind": "Ask",
+   "IfYesStepKey": "space",
+   "IfNoStepKey": "startup",
+   "DetailText": "Under Storage in settings. A full drive slows everything."
+  },
+  {
+   "Key": "l-ts-slow-space",
+   "TechGuideID": "l-tg-slow",
+   "SortOrder": 3,
+   "StepKey": "space",
+   "StepText": "Free some space: empty the trash, then move big videos to another drive.",
+   "WarningText": "Look in the trash before you empty it. It can't come back.",
+   "CanLoseData": true,
+   "Minutes": 15
+  },
+  {
+   "Key": "l-ts-slow-startup",
+   "TechGuideID": "l-tg-slow",
+   "SortOrder": 4,
+   "StepKey": "startup",
+   "StepText": "Turn off apps that start by themselves and you don't need right away.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > Apps > Startup",
+   "Minutes": 5
+  },
+  {
+   "Key": "l-ts-slow-hot",
+   "TechGuideID": "l-tg-slow",
+   "SortOrder": 5,
+   "StepKey": "hot",
+   "StepText": "Is the fan loud or the case hot?",
+   "StepKind": "Ask",
+   "IfYesStepKey": "hotguide",
+   "IfNoStepKey": "update"
+  },
+  {
+   "Key": "l-ts-slow-hotguide",
+   "TechGuideID": "l-tg-slow",
+   "SortOrder": 6,
+   "StepKey": "hotguide",
+   "StepText": "Follow \"Too hot or too loud\" next.",
+   "OpensScreen": "guide:hot"
+  },
+  {
+   "Key": "l-ts-slow-update",
+   "TechGuideID": "l-tg-slow",
+   "SortOrder": 7,
+   "StepKey": "update",
+   "StepText": "Install the updates that are waiting, then restart once more.",
+   "Minutes": 20
+  },
+  {
+   "Key": "l-ts-slow-stop",
+   "TechGuideID": "l-tg-slow",
+   "SortOrder": 8,
+   "StepKey": "stop",
+   "StepText": "Clicking or grinding sounds, or files going missing? Stop using it and copy what matters first.",
+   "StepKind": "Stop and get help",
+   "WarningText": "A failing drive can stop for good at any moment."
+  },
+  {
+   "Key": "l-ts-hot-swollen",
+   "TechGuideID": "l-tg-hot",
+   "SortOrder": 1,
+   "StepKey": "swollen",
+   "StepText": "Is the battery bulging, or is there a sweet or burning smell?",
+   "StepKind": "Ask",
+   "IfYesStepKey": "stop",
+   "IfNoStepKey": "vent"
+  },
+  {
+   "Key": "l-ts-hot-stop",
+   "TechGuideID": "l-tg-hot",
+   "SortOrder": 2,
+   "StepKey": "stop",
+   "StepText": "Turn it off, unplug it, and put it somewhere that can't burn. Don't charge it or press on it.",
+   "StepKind": "Stop and get help",
+   "WarningText": "A swollen battery can catch fire."
+  },
+  {
+   "Key": "l-ts-hot-vent",
+   "TechGuideID": "l-tg-hot",
+   "SortOrder": 3,
+   "StepKey": "vent",
+   "StepText": "Put it on a hard, flat surface with room around the vents.",
+   "Minutes": 1
+  },
+  {
+   "Key": "l-ts-hot-dust",
+   "TechGuideID": "l-tg-hot",
+   "SortOrder": 4,
+   "StepKey": "dust",
+   "StepText": "Turn it off and blow the dust out of the vents in short bursts.",
+   "Minutes": 10
+  },
+  {
+   "Key": "l-ts-hot-nospin",
+   "TechGuideID": "l-tg-hot",
+   "SortOrder": 5,
+   "StepKey": "nospin",
+   "StepText": "Don't open a power supply, ever, even unplugged.",
+   "StepKind": "Don't"
+  },
+  {
+   "Key": "l-ts-hot-log",
+   "TechGuideID": "l-tg-hot",
+   "SortOrder": 6,
+   "StepKey": "log",
+   "StepText": "Write down the temperature before and after.",
+   "StepKind": "Check a number",
+   "OpensScreen": "readings"
+  },
+  {
+   "Key": "l-ts-no-sound-volume",
+   "TechGuideID": "l-tg-no-sound",
+   "SortOrder": 1,
+   "StepKey": "volume",
+   "StepText": "Turn the volume up on the device and in the app. Look for a mute switch on the side."
+  },
+  {
+   "Key": "l-ts-no-sound-where",
+   "TechGuideID": "l-tg-no-sound",
+   "SortOrder": 2,
+   "StepKey": "where",
+   "StepText": "Check where the sound is going. Pick the speaker you want.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > System > Sound"
+  },
+  {
+   "Key": "l-ts-no-sound-bluetooth",
+   "TechGuideID": "l-tg-no-sound",
+   "SortOrder": 3,
+   "StepKey": "bluetooth",
+   "StepText": "Turn Bluetooth off for a moment. If sound comes back, it was playing in your earbuds."
+  },
+  {
+   "Key": "l-ts-no-sound-restart",
+   "TechGuideID": "l-tg-no-sound",
+   "SortOrder": 4,
+   "StepKey": "restart",
+   "StepText": "Restart it.",
+   "Minutes": 5
+  },
+  {
+   "Key": "l-ts-wont-charge-cable",
+   "TechGuideID": "l-tg-wont-charge",
+   "SortOrder": 1,
+   "StepKey": "cable",
+   "StepText": "Try another cable, then another charger, then another outlet."
+  },
+  {
+   "Key": "l-ts-wont-charge-lint",
+   "TechGuideID": "l-tg-wont-charge",
+   "SortOrder": 2,
+   "StepKey": "lint",
+   "StepText": "Look in the charging port with a light. Lift lint out with a wooden toothpick, with the device off.",
+   "WarningText": "No metal, and no liquid."
+  },
+  {
+   "Key": "l-ts-wont-charge-watts",
+   "TechGuideID": "l-tg-wont-charge",
+   "SortOrder": 3,
+   "StepKey": "watts",
+   "StepText": "Check the charger is strong enough for this device.",
+   "StepKind": "Check a number",
+   "OpensScreen": "fit",
+   "DetailText": "The watts are in small print on the charger."
+  },
+  {
+   "Key": "l-ts-wont-charge-wait",
+   "TechGuideID": "l-tg-wont-charge",
+   "SortOrder": 4,
+   "StepKey": "wait",
+   "StepText": "Leave it plugged in for 30 minutes. An empty battery can take that long to show anything.",
+   "Minutes": 30
+  },
+  {
+   "Key": "l-ts-wont-charge-health",
+   "TechGuideID": "l-tg-wont-charge",
+   "SortOrder": 5,
+   "StepKey": "health",
+   "StepText": "See how worn the battery is.",
+   "StepKind": "Check a number",
+   "OpensScreen": "guide:battery-number"
+  },
+  {
+   "Key": "l-ts-wifi-bad-down",
+   "TechGuideID": "l-tg-wifi-bad",
+   "SortOrder": 1,
+   "StepKey": "down",
+   "StepText": "Is it out for everyone? Look at the lights on the modem and the company's status page.",
+   "StepKind": "Ask",
+   "IfYesStepKey": "logout",
+   "IfNoStepKey": "restart"
+  },
+  {
+   "Key": "l-ts-wifi-bad-logout",
+   "TechGuideID": "l-tg-wifi-bad",
+   "SortOrder": 2,
+   "StepKey": "logout",
+   "StepText": "Log the outage, so you can ask for a credit.",
+   "OpensScreen": "outages"
+  },
+  {
+   "Key": "l-ts-wifi-bad-restart",
+   "TechGuideID": "l-tg-wifi-bad",
+   "SortOrder": 3,
+   "StepKey": "restart",
+   "StepText": "Unplug the modem and router for a minute. Plug in the modem, wait for its lights, then the router.",
+   "Minutes": 7,
+   "WarningText": "Everyone in the house loses the internet, and internet phones stop working."
+  },
+  {
+   "Key": "l-ts-wifi-bad-wired",
+   "TechGuideID": "l-tg-wifi-bad",
+   "SortOrder": 4,
+   "StepKey": "wired",
+   "StepText": "Run one speed test by cable at the router, then one on Wi-Fi.",
+   "StepKind": "Check a number",
+   "OpensScreen": "tests",
+   "Minutes": 5
+  },
+  {
+   "Key": "l-ts-wifi-bad-move",
+   "TechGuideID": "l-tg-wifi-bad",
+   "SortOrder": 5,
+   "StepKey": "move",
+   "StepText": "Wired is fine but Wi-Fi is slow? Move the router up high and into the open. Test again and write what you changed.",
+   "DetailText": "Fish tanks, metal and brick block it."
+  },
+  {
+   "Key": "l-ts-wifi-bad-call",
+   "TechGuideID": "l-tg-wifi-bad",
+   "SortOrder": 6,
+   "StepKey": "call",
+   "StepText": "Wired is slow too? Call the company with your test dates and times.",
+   "OpensScreen": "tickets"
+  },
+  {
+   "Key": "l-ts-battery-number-report",
+   "TechGuideID": "l-tg-battery-number",
+   "SortOrder": 1,
+   "StepKey": "report",
+   "StepText": "Open Command Prompt, type powercfg /batteryreport and press Enter.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "DetailText": "It writes a file and shows you where.",
+   "SourceURL": "https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-ts-battery-number-read",
+   "TechGuideID": "l-tg-battery-number",
+   "SortOrder": 2,
+   "StepKey": "read",
+   "StepText": "Open the file. Divide Full Charge Capacity by Design Capacity.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "StepKind": "Check a number",
+   "DetailText": "42 divided by 60 is 0.70, so 70 percent.",
+   "SourceURL": "https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-ts-battery-number-save",
+   "TechGuideID": "l-tg-battery-number",
+   "SortOrder": 3,
+   "StepKey": "save",
+   "StepText": "Save the percent as Battery health.",
+   "OpensScreen": "readings"
+  },
+  {
+   "Key": "l-ts-erase-computer-backup",
+   "TechGuideID": "l-tg-erase-computer",
+   "SortOrder": 1,
+   "StepKey": "backup",
+   "StepText": "Copy your files off and open a few from the copy.",
+   "Minutes": 45,
+   "DoneWhen": "[[\"BackedUpDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-erase-computer-codes",
+   "TechGuideID": "l-tg-erase-computer",
+   "SortOrder": 2,
+   "StepKey": "codes",
+   "StepText": "Move your sign-in codes and passkeys to the device you're keeping.",
+   "DoneWhen": "[[\"CodesMovedDate\",\"filled\"]]",
+   "WarningText": "Erase first and you can be locked out of everything."
+  },
+  {
+   "Key": "l-ts-erase-computer-signout",
+   "TechGuideID": "l-tg-erase-computer",
+   "SortOrder": 3,
+   "StepKey": "signout",
+   "StepText": "Sign out of your account and turn off find my device.",
+   "DoneWhen": "[[\"LocatorOffDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-erase-computer-cards",
+   "TechGuideID": "l-tg-erase-computer",
+   "SortOrder": 4,
+   "StepKey": "cards",
+   "StepText": "Take out cards, drives and USB sticks.",
+   "DoneWhen": "[[\"CardsRemovedDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-erase-computer-erase",
+   "TechGuideID": "l-tg-erase-computer",
+   "SortOrder": 5,
+   "StepKey": "erase",
+   "StepText": "Reset it, choosing \"Remove everything\" and clean the drive.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > System > Recovery > Reset this PC",
+   "CanLoseData": true,
+   "WarningText": "Everything on it is gone for good.",
+   "Minutes": 60,
+   "DoneWhen": "[[\"ErasedDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-erase-computer-work",
+   "TechGuideID": "l-tg-erase-computer",
+   "SortOrder": 6,
+   "StepKey": "work",
+   "StepText": "Is it your employer's? Don't erase it. Ask them first.",
+   "StepKind": "Don't",
+   "OnlyWhen": "[[\"HardwareItemID.PersonOrganizationID\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-erase-computer-proof",
+   "TechGuideID": "l-tg-erase-computer",
+   "SortOrder": 7,
+   "StepKey": "proof",
+   "StepText": "Take a photo of the welcome screen and keep the receipt."
+  },
+  {
+   "Key": "l-ts-erase-phone-backup",
+   "TechGuideID": "l-tg-erase-phone",
+   "SortOrder": 1,
+   "StepKey": "backup",
+   "StepText": "Back it up and see your photos somewhere else.",
+   "Minutes": 30,
+   "DoneWhen": "[[\"BackedUpDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-erase-phone-codes",
+   "TechGuideID": "l-tg-erase-phone",
+   "SortOrder": 2,
+   "StepKey": "codes",
+   "StepText": "Move the sign-in codes app to your new phone and sign in to one account with it.",
+   "DoneWhen": "[[\"CodesMovedDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-erase-phone-watch",
+   "TechGuideID": "l-tg-erase-phone",
+   "SortOrder": 3,
+   "StepKey": "watch",
+   "StepText": "Unpair your watch."
+  },
+  {
+   "Key": "l-ts-erase-phone-locator",
+   "TechGuideID": "l-tg-erase-phone",
+   "SortOrder": 4,
+   "StepKey": "locator",
+   "StepText": "Turn off find my phone.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > your name > Find My",
+   "DoneWhen": "[[\"LocatorOffDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-erase-phone-erase",
+   "TechGuideID": "l-tg-erase-phone",
+   "SortOrder": 5,
+   "StepKey": "erase",
+   "StepText": "Erase everything on it.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > General > Transfer or Reset iPhone > Erase All Content and Settings",
+   "CanLoseData": true,
+   "WarningText": "Photos that aren't backed up are gone for good. Say yes to removing the eSIM only if your number already works on the new phone.",
+   "DoneWhen": "[[\"ErasedDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-erase-phone-eraseand",
+   "TechGuideID": "l-tg-erase-phone",
+   "SortOrder": 6,
+   "StepKey": "eraseand",
+   "StepText": "Erase everything on it.",
+   "SoftwareProductID": "l-sw-android",
+   "SettingPath": "Settings > System > Reset options",
+   "DetailText": "The words differ a little by maker.",
+   "CanLoseData": true,
+   "WarningText": "Photos that aren't backed up are gone for good.",
+   "DoneWhen": "[[\"ErasedDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-erase-phone-sim",
+   "TechGuideID": "l-tg-erase-phone",
+   "SortOrder": 7,
+   "StepKey": "sim",
+   "StepText": "Take out the SIM card and memory card.",
+   "DoneWhen": "[[\"CardsRemovedDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-lost-device-ring",
+   "TechGuideID": "l-tg-lost-device",
+   "SortOrder": 1,
+   "StepKey": "ring",
+   "StepText": "Ring it and look at the map from another device.",
+   "SoftwareProductID": "l-sw-ios",
+   "PageURL": "https://www.icloud.com/find"
+  },
+  {
+   "Key": "l-ts-lost-device-lock",
+   "TechGuideID": "l-tg-lost-device",
+   "SortOrder": 4,
+   "StepKey": "lock",
+   "StepText": "Mark it lost. That locks it and shows a number to call.",
+   "DoneWhen": "[[\"LockedAt\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-lost-device-chase",
+   "TechGuideID": "l-tg-lost-device",
+   "SortOrder": 5,
+   "StepKey": "chase",
+   "StepText": "Don't go and get it back from a stranger. Give the police the map.",
+   "StepKind": "Don't"
+  },
+  {
+   "Key": "l-ts-lost-device-carrier",
+   "TechGuideID": "l-tg-lost-device",
+   "SortOrder": 6,
+   "StepKey": "carrier",
+   "StepText": "Call the carrier and stop the line.",
+   "DetailText": "Their fraud number is on your phone line.",
+   "DoneWhen": "[[\"CarrierToldAt\",\"filled\"]]",
+   "OnlyWhen": "[[\"HardwareItemID.HardwareCategoryID.KindGroup\",\"is\",\"Phone or tablet\"]]"
+  },
+  {
+   "Key": "l-ts-lost-device-accounts",
+   "TechGuideID": "l-tg-lost-device",
+   "SortOrder": 7,
+   "StepKey": "accounts",
+   "StepText": "Sign it out of your email and bank, then change those passwords.",
+   "DoneWhen": "[{\"missing\":{\"table\":\"AccountDevices\",\"where\":[[\"HardwareItemID\",\"is\",\"{HardwareItemID}\"],[\"IsSignedIn\",\"is\",true]]}}]"
+  },
+  {
+   "Key": "l-ts-lost-device-report",
+   "TechGuideID": "l-tg-lost-device",
+   "SortOrder": 8,
+   "StepKey": "report",
+   "StepText": "Report it: police for a theft, and your insurance.",
+   "DoneWhen": "[[\"ReportedAt\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-lost-device-erase",
+   "TechGuideID": "l-tg-lost-device",
+   "SortOrder": 9,
+   "StepKey": "erase",
+   "StepText": "Sure it's gone? Erase it from afar.",
+   "CanLoseData": true,
+   "WarningText": "After this it may not show on the map.",
+   "DoneWhen": "[[\"ErasedAt\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-clicked-access",
+   "TechGuideID": "l-tg-clicked",
+   "SortOrder": 1,
+   "StepKey": "access",
+   "StepText": "Did you let someone control your computer?",
+   "StepKind": "Ask",
+   "IfYesStepKey": "unplug",
+   "IfNoStepKey": "password"
+  },
+  {
+   "Key": "l-ts-clicked-unplug",
+   "TechGuideID": "l-tg-clicked",
+   "SortOrder": 2,
+   "StepKey": "unplug",
+   "StepText": "Turn off its Wi-Fi or pull the cable, then remove the app they had you install."
+  },
+  {
+   "Key": "l-ts-clicked-password",
+   "TechGuideID": "l-tg-clicked",
+   "SortOrder": 4,
+   "StepKey": "password",
+   "StepText": "Did you type a password?",
+   "StepKind": "Ask",
+   "IfYesStepKey": "change",
+   "IfNoStepKey": "card"
+  },
+  {
+   "Key": "l-ts-clicked-change",
+   "TechGuideID": "l-tg-clicked",
+   "SortOrder": 5,
+   "StepKey": "change",
+   "StepText": "From another device, change it there and everywhere you used the same one. Email first.",
+   "OpensScreen": "reused",
+   "SourceURL": "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
+   "CheckedDate": "2026-12-17"
+  },
+  {
+   "Key": "l-ts-clicked-card",
+   "TechGuideID": "l-tg-clicked",
+   "SortOrder": 6,
+   "StepKey": "card",
+   "StepText": "Did you give a card or bank number, or pay?",
+   "StepKind": "Ask",
+   "IfYesStepKey": "bank",
+   "IfNoStepKey": "number"
+  },
+  {
+   "Key": "l-ts-clicked-bank",
+   "TechGuideID": "l-tg-clicked",
+   "SortOrder": 7,
+   "StepKey": "bank",
+   "StepText": "Call the number on the back of the card now. Say it was fraud and ask to undo it.",
+   "DetailText": "Ask them to take the charge back. The number on the card is the right one, not one from a message.",
+   "SourceURL": "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
+   "CheckedDate": "2026-12-17"
+  },
+  {
+   "Key": "l-ts-clicked-number",
+   "TechGuideID": "l-tg-clicked",
+   "SortOrder": 13,
+   "StepKey": "number",
+   "StepText": "Did you give your Social Security number?",
+   "StepKind": "Ask",
+   "IfYesStepKey": "freeze",
+   "IfNoStepKey": "report"
+  },
+  {
+   "Key": "l-ts-clicked-freeze",
+   "TechGuideID": "l-tg-clicked",
+   "SortOrder": 14,
+   "StepKey": "freeze",
+   "StepText": "Freeze your credit at all three bureaus. It's free.",
+   "OpensScreen": "locks",
+   "DoneWhen": "[{\"exists\":{\"table\":\"IdentityLocks\",\"where\":[[\"LockKind\",\"is\",\"Credit bureau\"],[\"Status\",\"is\",\"On\"],[\"PersonID\",\"is\",\"{PersonID}\"]],\"atLeast\":3}}]"
+  },
+  {
+   "Key": "l-ts-clicked-report",
+   "TechGuideID": "l-tg-clicked",
+   "SortOrder": 16,
+   "StepKey": "report",
+   "StepText": "Report it and keep the number.",
+   "PageURL": "https://reportfraud.ftc.gov",
+   "DoneWhen": "[[\"GovernmentCaseID\",\"filled\"]]",
+   "SourceURL": "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
+   "CheckedDate": "2026-12-17"
+  },
+  {
+   "Key": "l-ts-clicked-recovery",
+   "TechGuideID": "l-tg-clicked",
+   "SortOrder": 17,
+   "StepKey": "recovery",
+   "StepText": "Someone calls and offers to get your money back for a fee? That's the same crowd.",
+   "StepKind": "Don't"
+  },
+  {
+   "Key": "l-ts-sim-swap-restart",
+   "TechGuideID": "l-tg-sim-swap",
+   "SortOrder": 1,
+   "StepKey": "restart",
+   "StepText": "Restart it and step outside. Does anyone else on your carrier have service?",
+   "StepKind": "Ask",
+   "IfYesStepKey": "fraud",
+   "IfNoStepKey": "wait"
+  },
+  {
+   "Key": "l-ts-sim-swap-wait",
+   "TechGuideID": "l-tg-sim-swap",
+   "SortOrder": 2,
+   "StepKey": "wait",
+   "StepText": "It's probably an outage. Log it.",
+   "OpensScreen": "outages"
+  },
+  {
+   "Key": "l-ts-sim-swap-fraud",
+   "TechGuideID": "l-tg-sim-swap",
+   "SortOrder": 3,
+   "StepKey": "fraud",
+   "StepText": "From another phone, call the carrier's fraud line and say your number was moved without you."
+  },
+  {
+   "Key": "l-ts-sim-swap-email",
+   "TechGuideID": "l-tg-sim-swap",
+   "SortOrder": 4,
+   "StepKey": "email",
+   "StepText": "Change your main email and bank passwords from a computer."
+  },
+  {
+   "Key": "l-ts-sim-swap-lock",
+   "TechGuideID": "l-tg-sim-swap",
+   "SortOrder": 5,
+   "StepKey": "lock",
+   "StepText": "When it's back, turn on the transfer lock.",
+   "DoneWhen": "[{\"missing\":{\"table\":\"PhoneLines\",\"where\":[[\"Status\",\"is\",\"Active\"],[\"TransferLock\",\"is\",\"Off\"]]}}]"
+  },
+  {
+   "Key": "l-ts-safety-checkup-two",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 1,
+   "StepKey": "two",
+   "StepText": "Turn on a second step for your main email.",
+   "LookAgainMonths": 12,
+   "DoneWhen": "[{\"missing\":{\"table\":\"OnlineAccounts\",\"where\":[[\"Importance\",\"is\",\"Unlocks others\"],[\"MFAEnabled\",\"is\",false],[\"Status\",\"isnt\",\"Closed\"]]}}]"
+  },
+  {
+   "Key": "l-ts-safety-checkup-back",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 2,
+   "StepKey": "back",
+   "StepText": "Make sure you could get back in to it: a current phone and email.",
+   "LookAgainMonths": 12,
+   "DoneWhen": "[{\"missing\":{\"table\":\"OnlineAccounts\",\"where\":[[\"Importance\",\"is\",\"Unlocks others\"],[\"IsRecoverySet\",\"isnt\",\"Yes\"]]}}]"
+  },
+  {
+   "Key": "l-ts-safety-checkup-reused",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 3,
+   "StepKey": "reused",
+   "StepText": "Change passwords you used in more than one place, money first.",
+   "LookAgainMonths": 6,
+   "DoneWhen": "[{\"missing\":{\"table\":\"OnlineAccounts\",\"where\":[[\"PasswordReuse\",\"is\",\"Used elsewhere too\"],[\"Status\",\"isnt\",\"Closed\"]]}}]"
+  },
+  {
+   "Key": "l-ts-safety-checkup-updates",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 4,
+   "StepKey": "updates",
+   "StepText": "Turn on updates on every device.",
+   "LookAgainMonths": 6,
+   "DoneWhen": "[{\"missing\":{\"table\":\"HardwareItems\",\"where\":[[\"Status\",\"is\",\"In use\"],[\"AutoUpdates\",\"is\",\"Off\"]]}}]"
+  },
+  {
+   "Key": "l-ts-safety-checkup-freeze",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 5,
+   "StepKey": "freeze",
+   "StepText": "Freeze your credit at all three bureaus.",
+   "LookAgainMonths": 12,
+   "PageURL": "https://www.usa.gov/credit-freeze"
+  },
+  {
+   "Key": "l-ts-safety-checkup-number",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 6,
+   "StepKey": "number",
+   "StepText": "Lock your phone number against transfer.",
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-safety-checkup-share",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 7,
+   "StepKey": "share",
+   "StepText": "Look over who else can get in.",
+   "LookAgainMonths": 6,
+   "OpensScreen": "access"
+  },
+  {
+   "Key": "l-ts-safety-checkup-family",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 8,
+   "StepKey": "family",
+   "StepText": "Agree on a code word with your family.",
+   "OpensScreen": "family-plan"
+  },
+  {
+   "Key": "l-ts-five-minutes-restart",
+   "TechGuideID": "l-tg-five-minutes",
+   "SortOrder": 1,
+   "StepKey": "restart",
+   "StepText": "Restart it.",
+   "LookAgainMonths": 1
+  },
+  {
+   "Key": "l-ts-five-minutes-updates",
+   "TechGuideID": "l-tg-five-minutes",
+   "SortOrder": 2,
+   "StepKey": "updates",
+   "StepText": "Install what's waiting.",
+   "LookAgainMonths": 1
+  },
+  {
+   "Key": "l-ts-five-minutes-space",
+   "TechGuideID": "l-tg-five-minutes",
+   "SortOrder": 3,
+   "StepKey": "space",
+   "StepText": "Look at free space and write it down.",
+   "StepKind": "Check a number",
+   "LookAgainMonths": 1,
+   "OpensScreen": "readings"
+  },
+  {
+   "Key": "l-ts-five-minutes-backup",
+   "TechGuideID": "l-tg-five-minutes",
+   "SortOrder": 4,
+   "StepKey": "backup",
+   "StepText": "Check that the last backup worked.",
+   "LookAgainMonths": 1,
+   "DoneWhen": "[{\"exists\":{\"table\":\"BackupJobs\",\"where\":[[\"SourceItemID\",\"is\",\"{ID}\"],[\"Status\",\"is\",\"OK\"]]}}]"
+  },
+  {
+   "Key": "l-ts-new-router-signin",
+   "TechGuideID": "l-tg-new-router",
+   "SortOrder": 1,
+   "StepKey": "signin",
+   "StepText": "Change the settings password that came on the sticker. Keep it in your password manager.",
+   "DoneWhen": "[[\"AdminSignInChanged\",\"is\",\"Yes\"]]"
+  },
+  {
+   "Key": "l-ts-new-router-update",
+   "TechGuideID": "l-tg-new-router",
+   "SortOrder": 2,
+   "StepKey": "update",
+   "StepText": "Install its update and turn on automatic updates.",
+   "DoneWhen": "[[\"UpdatesItself\",\"is\",\"Yes\"]]"
+  },
+  {
+   "Key": "l-ts-new-router-wpa",
+   "TechGuideID": "l-tg-new-router",
+   "SortOrder": 3,
+   "StepKey": "wpa",
+   "StepText": "Choose WPA3, or WPA2 if something old won't join.",
+   "SuggestedValue": "WPA3, or WPA2 and WPA3 together"
+  },
+  {
+   "Key": "l-ts-new-router-guest",
+   "TechGuideID": "l-tg-new-router",
+   "SortOrder": 4,
+   "StepKey": "guest",
+   "StepText": "Turn on a guest network for visitors and smart things.",
+   "DoneWhen": "[[\"GuestNetwork\",\"is\",\"On\"]]"
+  },
+  {
+   "Key": "l-ts-new-router-remote",
+   "TechGuideID": "l-tg-new-router",
+   "SortOrder": 5,
+   "StepKey": "remote",
+   "StepText": "Turn off settings from outside, push-button joining and automatic port opening.",
+   "SuggestedValue": "Off",
+   "DoneWhen": "[[\"RemoteAdmin\",\"is\",\"Off\"],[\"PushButtonJoin\",\"is\",\"Off\"],[\"AutomaticPortOpening\",\"is\",\"Off\"]]"
+  },
+  {
+   "Key": "l-ts-switch-phones-apps",
+   "TechGuideID": "l-tg-switch-phones",
+   "SortOrder": 1,
+   "StepKey": "apps",
+   "StepText": "Look at the apps that don't work on the new one, or lose something.",
+   "OpensScreen": "platforms"
+  },
+  {
+   "Key": "l-ts-switch-phones-bought",
+   "TechGuideID": "l-tg-switch-phones",
+   "SortOrder": 2,
+   "StepKey": "bought",
+   "StepText": "Apps you bought don't move. Plan to buy them again."
+  },
+  {
+   "Key": "l-ts-switch-phones-codes",
+   "TechGuideID": "l-tg-switch-phones",
+   "SortOrder": 3,
+   "StepKey": "codes",
+   "StepText": "Move sign-in codes and passkeys while you still have both phones."
+  },
+  {
+   "Key": "l-ts-switch-phones-messages",
+   "TechGuideID": "l-tg-switch-phones",
+   "SortOrder": 4,
+   "StepKey": "messages",
+   "StepText": "Turn off iMessage before you move the SIM, so texts don't go missing.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > Apps > Messages"
+  },
+  {
+   "Key": "l-ts-switch-phones-keep",
+   "TechGuideID": "l-tg-switch-phones",
+   "SortOrder": 5,
+   "StepKey": "keep",
+   "StepText": "Keep the old phone charged for two weeks."
+  },
+  {
+   "Key": "l-ts-get-data-ask",
+   "TechGuideID": "l-tg-get-data",
+   "SortOrder": 1,
+   "StepKey": "ask",
+   "StepText": "Open the service's download page and pick everything you want.",
+   "ITServiceID": "l-svc-memex",
+   "PageURL": "https://memex.example.com/takeout",
+   "DetailText": "Pick 10 GB pieces."
+  },
+  {
+   "Key": "l-ts-get-data-save",
+   "TechGuideID": "l-tg-get-data",
+   "SortOrder": 2,
+   "StepKey": "save",
+   "StepText": "Download it before the link runs out, onto a drive you own.",
+   "WarningText": "The link stops working, often after a week.",
+   "DoneWhen": "[[\"LastExportDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-get-data-open",
+   "TechGuideID": "l-tg-get-data",
+   "SortOrder": 3,
+   "StepKey": "open",
+   "StepText": "Open a few files. A copy you never opened isn't a copy.",
+   "DoneWhen": "[[\"OpenedDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-bigger-text-iphone",
+   "TechGuideID": "l-tg-bigger-text",
+   "SortOrder": 1,
+   "StepKey": "iphone",
+   "StepText": "Drag the slider until it's easy.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > Accessibility > Display & Text Size > Larger Text"
+  },
+  {
+   "Key": "l-ts-bigger-text-windows",
+   "TechGuideID": "l-tg-bigger-text",
+   "SortOrder": 2,
+   "StepKey": "windows",
+   "StepText": "Drag the slider, then choose Apply.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > Accessibility > Text size"
+  },
+  {
+   "Key": "l-ts-bigger-text-android",
+   "TechGuideID": "l-tg-bigger-text",
+   "SortOrder": 3,
+   "StepKey": "android",
+   "StepText": "Choose a font size and a display size.",
+   "SoftwareProductID": "l-sw-android",
+   "SettingPath": "Settings > Accessibility"
+  },
+  {
+   "Key": "l-ts-privacy-phone-location",
+   "TechGuideID": "l-tg-privacy-phone",
+   "SortOrder": 1,
+   "StepKey": "location",
+   "StepText": "Set location to \"While using\" for all but maps.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > Privacy & Security > Location Services",
+   "SuggestedValue": "While Using the App",
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-privacy-phone-tracking",
+   "TechGuideID": "l-tg-privacy-phone",
+   "SortOrder": 2,
+   "StepKey": "tracking",
+   "StepText": "Turn off tracking requests.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > Privacy & Security > Tracking",
+   "SuggestedValue": "Off"
+  },
+  {
+   "Key": "l-ts-privacy-phone-unused",
+   "TechGuideID": "l-tg-privacy-phone",
+   "SortOrder": 3,
+   "StepKey": "unused",
+   "StepText": "Remove apps you haven't opened in three months.",
+   "OpensScreen": "unused",
+   "DoneWhen": "[{\"missing\":{\"table\":\"SoftwareInstallations\",\"where\":[[\"Status\",\"isnt\",\"Removed\"],[\"LastUsedDate\",\"filled\"],[\"LastUsedDate\",\"before\",\"{today - 90 days}\"]]}}]"
+  },
+  {
+   "Key": "l-ts-scan-load",
+   "TechGuideID": "l-tg-scan",
+   "SortOrder": 1,
+   "StepKey": "load",
+   "StepText": "Put the pages in the top feeder."
+  },
+  {
+   "Key": "l-ts-scan-send",
+   "TechGuideID": "l-tg-scan",
+   "SortOrder": 2,
+   "StepKey": "send",
+   "StepText": "Choose scan to folder."
+  },
+  {
+   "Key": "l-ts-scan-check",
+   "TechGuideID": "l-tg-scan",
+   "SortOrder": 3,
+   "StepKey": "check",
+   "StepText": "Open the file and look at the first and last page."
+  },
+  {
+   "Key": "l-ts-screenshot-windows",
+   "TechGuideID": "l-tg-screenshot",
+   "SortOrder": 1,
+   "StepKey": "windows",
+   "StepText": "Press the Windows key, Shift and S, then drag a box.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11"
+  },
+  {
+   "Key": "l-ts-screenshot-mac",
+   "TechGuideID": "l-tg-screenshot",
+   "SortOrder": 2,
+   "StepKey": "mac",
+   "StepText": "Press Shift, Command and 4, then drag a box.",
+   "SoftwareProductID": "l-sw-macos"
+  },
+  {
+   "Key": "l-ts-screenshot-iphone",
+   "TechGuideID": "l-tg-screenshot",
+   "SortOrder": 3,
+   "StepKey": "iphone",
+   "StepText": "Press the side button and volume up together, then let go.",
+   "SoftwareProductID": "l-sw-ios",
+   "DetailText": "With a Home button: the side or top button and Home."
+  },
+  {
+   "Key": "l-ts-screenshot-android",
+   "TechGuideID": "l-tg-screenshot",
+   "SortOrder": 4,
+   "StepKey": "android",
+   "StepText": "Press power and volume down together.",
+   "SoftwareProductID": "l-sw-android"
+  },
+  {
+   "Key": "l-ts-lost-device-ringandroid",
+   "TechGuideID": "l-tg-lost-device",
+   "SortOrder": 2,
+   "StepKey": "ringandroid",
+   "StepText": "Ring it and look at the map from another device.",
+   "SoftwareProductID": "l-sw-android",
+   "PageURL": "https://www.google.com/android/find"
+  },
+  {
+   "Key": "l-ts-lost-device-ringwindows",
+   "TechGuideID": "l-tg-lost-device",
+   "SortOrder": 3,
+   "StepKey": "ringwindows",
+   "StepText": "Ring it and look at the map from another device.",
+   "SoftwareProductID": "l-sw-win",
+   "PageURL": "https://account.microsoft.com/devices"
+  },
+  {
+   "Key": "l-ts-slow-hdd",
+   "TechGuideID": "l-tg-slow",
+   "SortOrder": 9,
+   "StepKey": "paper",
+   "StepKind": "Don't",
+   "StepText": "Pay a pop-up that says it can speed your computer up.",
+   "HardwareCategoryID": "l-cat-laptop",
+   "DetailText": "Those are sales pages, or worse."
+  },
+  {
+   "Key": "l-ts-sim-swap-tricorder",
+   "TechGuideID": "l-tg-sim-swap",
+   "SortOrder": 6,
+   "StepKey": "tricorder",
+   "StepText": "Ask for \"port fraud\". They can pull the number back within a day.",
+   "OrganizationID": "d1-org-mobile"
+  },
+  {
+   "SortOrder": 3,
+   "Key": "l-ts-clicked-scan",
+   "TechGuideID": "l-tg-clicked",
+   "StepKey": "scan",
+   "StepText": "Update your security software, run a full scan and remove what it finds.",
+   "Minutes": 40,
+   "SourceURL": "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
+   "CheckedDate": "2026-12-17"
+  },
+  {
+   "SortOrder": 8,
+   "Key": "l-ts-clicked-giftcard",
+   "TechGuideID": "l-tg-clicked",
+   "StepKey": "giftcard",
+   "StepText": "Call the company on the gift card now. Say a scammer has the number and ask for the money back.",
+   "DetailText": "Keep the card and the receipt.",
+   "OnlyWhen": "[[\"ScamCheckID.PaymentAsked\",\"is\",\"Gift cards\"]]",
+   "SourceURL": "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
+   "CheckedDate": "2026-12-17"
+  },
+  {
+   "SortOrder": 9,
+   "Key": "l-ts-clicked-wire",
+   "TechGuideID": "l-tg-clicked",
+   "StepKey": "wire",
+   "StepText": "Call the wire company or your bank now and ask them to undo it.",
+   "OnlyWhen": "[[\"ScamCheckID.PaymentAsked\",\"is\",\"Wire transfer\"]]",
+   "SourceURL": "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
+   "CheckedDate": "2026-12-17"
+  },
+  {
+   "SortOrder": 10,
+   "Key": "l-ts-clicked-app",
+   "TechGuideID": "l-tg-clicked",
+   "StepKey": "app",
+   "StepText": "Report it in the payment app and ask for the money back.",
+   "DetailText": "If a bank or card was behind it, tell them too.",
+   "OnlyWhen": "[[\"ScamCheckID.PaymentAsked\",\"is\",\"Cash app\"]]",
+   "SourceURL": "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
+   "CheckedDate": "2026-12-17"
+  },
+  {
+   "SortOrder": 11,
+   "Key": "l-ts-clicked-crypto",
+   "TechGuideID": "l-tg-clicked",
+   "StepKey": "crypto",
+   "StepText": "Tell the exchange or machine's owner it was fraud and ask them to undo it.",
+   "DetailText": "It's hard to get back, but ask.",
+   "OnlyWhen": "[[\"ScamCheckID.PaymentAsked\",\"is\",\"Crypto\"]]",
+   "SourceURL": "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
+   "CheckedDate": "2026-12-17"
+  },
+  {
+   "SortOrder": 12,
+   "Key": "l-ts-clicked-mail",
+   "TechGuideID": "l-tg-clicked",
+   "StepKey": "mail",
+   "StepText": "Mailed cash? Call the Postal Inspection Service at 877-876-2455. A package can sometimes be stopped.",
+   "SourceURL": "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
+   "CheckedDate": "2026-12-17"
+  },
+  {
+   "SortOrder": 15,
+   "Key": "l-ts-clicked-identity",
+   "TechGuideID": "l-tg-clicked",
+   "StepKey": "identity",
+   "StepText": "Someone used your Social Security number? Get a recovery plan.",
+   "PageURL": "https://www.identitytheft.gov",
+   "SourceURL": "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
+   "CheckedDate": "2026-12-17"
+  }
+ ],
+ "ReadingRanges": [
+  {
+   "Key": "l-rr-battery-laptop",
+   "ShippedKey": "battery-laptop",
+   "Measure": "Battery health",
+   "Unit": "percent",
+   "BetterIs": "Higher",
+   "GoodAt": 80,
+   "BadAt": 60,
+   "PlainText": "How much it holds next to when it was new.",
+   "AdviceText": "Below 60, a new battery is usually worth it if the laptop still gets updates.",
+   "HardwareCategoryID": "l-cat-laptop",
+   "TechGuideID": "l-tg-battery-number",
+   "SourceName": "Microsoft battery health report bands",
+   "SourceURL": "https://learn.microsoft.com/intune/advanced-analytics/battery-health",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-rr-battery-phone",
+   "ShippedKey": "battery-phone",
+   "Measure": "Battery health",
+   "Unit": "percent",
+   "BetterIs": "Higher",
+   "GoodAt": 85,
+   "BadAt": 80,
+   "PlainText": "How much it holds next to when it was new.",
+   "AdviceText": "Around 80, many makers call it worn and will replace it.",
+   "HardwareCategoryID": "l-cat-phone",
+   "SourceName": "Our own rule of thumb"
+  },
+  {
+   "Key": "l-rr-free-share",
+   "ShippedKey": "free-share",
+   "Measure": "Free storage share",
+   "Unit": "percent",
+   "BetterIs": "Higher",
+   "GoodAt": 20,
+   "BadAt": 10,
+   "PlainText": "How much of the drive is empty.",
+   "AdviceText": "Move videos off, then empty the trash.",
+   "SourceName": "Our own rule of thumb"
+  },
+  {
+   "Key": "l-rr-ping-game",
+   "ShippedKey": "ping-game",
+   "Measure": "Ping",
+   "Unit": "ms",
+   "BetterIs": "Lower",
+   "GoodAt": 50,
+   "BadAt": 100,
+   "PlainText": "How long an answer takes. Lower feels quicker.",
+   "AdviceText": "Use a cable, and stop big downloads.",
+   "UseText": "Games",
+   "SourceName": "Our own rule of thumb"
+  },
+  {
+   "Key": "l-rr-ping-call",
+   "ShippedKey": "ping-call",
+   "Measure": "Ping",
+   "Unit": "ms",
+   "BetterIs": "Lower",
+   "GoodAt": 100,
+   "BadAt": 300,
+   "PlainText": "Over this, people talk over each other.",
+   "AdviceText": "Move closer to the router or turn off video.",
+   "UseText": "Calls and video",
+   "SourceName": "Microsoft, network needs for live voice",
+   "SourceURL": "https://learn.microsoft.com/microsoftteams/walkie-talkie",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-rr-jitter",
+   "ShippedKey": "jitter",
+   "Measure": "Jitter",
+   "Unit": "ms",
+   "BetterIs": "Lower",
+   "GoodAt": 20,
+   "BadAt": 30,
+   "PlainText": "How uneven the answers are. High makes voices choppy.",
+   "AdviceText": "Use a cable for calls.",
+   "UseText": "Calls and video",
+   "SourceName": "Microsoft, network needs for live voice",
+   "SourceURL": "https://learn.microsoft.com/microsoftteams/walkie-talkie",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-rr-lost",
+   "ShippedKey": "lost",
+   "Measure": "Lost packets",
+   "Unit": "percent",
+   "BetterIs": "Lower",
+   "GoodAt": 0.1,
+   "BadAt": 1,
+   "PlainText": "Pieces that never arrived.",
+   "AdviceText": "Check the cable first, then call the company with the number.",
+   "SourceName": "Microsoft, network needs for live voice",
+   "SourceURL": "https://learn.microsoft.com/microsoftteams/walkie-talkie",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-rr-signal",
+   "ShippedKey": "signal",
+   "Measure": "Wi-Fi signal",
+   "Unit": "dBm",
+   "BetterIs": "Higher",
+   "GoodAt": -60,
+   "BadAt": -75,
+   "PlainText": "Closer to zero is stronger. Minus 60 beats minus 75.",
+   "AdviceText": "Move the router up and out, or add a point nearer.",
+   "SourceName": "Our own rule of thumb"
+  },
+  {
+   "Key": "l-rr-hal-heat",
+   "ShippedKey": "hal-heat",
+   "Measure": "Processor temperature",
+   "Unit": "°F",
+   "BetterIs": "Lower",
+   "GoodAt": 185,
+   "BadAt": 203,
+   "PlainText": "How hot it gets when working hard.",
+   "AdviceText": "Clean out the dust. If it still climbs, new paste.",
+   "UseText": "Full load",
+   "HardwareCategoryID": "l-cat-desktop",
+   "SourceName": "Our own rule of thumb"
+  }
+ ],
+ "CableTypes": [
+  {
+   "Key": "l-ct-cat5",
+   "ShippedKey": "cat5",
+   "Name": "Cat 5",
+   "CableKind": "Network",
+   "TopMbps": 100,
+   "MaxFeet": 328,
+   "PlainText": "Too slow for most plans now. Replace it.",
+   "PrintedText": "CAT.5 in small print along the cable.",
+   "SourceName": "ETC cable comparison",
+   "SourceURL": "https://support.etcconnect.com/ETC/FAQ/Category_cable_comparison",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-ct-cat5e",
+   "ShippedKey": "cat5e",
+   "Name": "Cat 5e",
+   "CableKind": "Network",
+   "TopMbps": 1000,
+   "MaxFeet": 328,
+   "PlainText": "Fine for plans up to a gigabit.",
+   "PrintedText": "CAT.5E along the cable. The E matters.",
+   "SourceName": "ETC cable comparison",
+   "SourceURL": "https://support.etcconnect.com/ETC/FAQ/Category_cable_comparison",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-ct-cat6",
+   "ShippedKey": "cat6",
+   "Name": "Cat 6",
+   "CableKind": "Network",
+   "TopMbps": 1000,
+   "MaxFeet": 328,
+   "ShortRunMbps": 10000,
+   "ShortRunFeet": 180,
+   "PlainText": "The one to buy for a house.",
+   "SourceName": "ETC cable comparison",
+   "SourceURL": "https://support.etcconnect.com/ETC/FAQ/Category_cable_comparison",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-ct-cat6a",
+   "ShippedKey": "cat6a",
+   "Name": "Cat 6A",
+   "CableKind": "Network",
+   "TopMbps": 10000,
+   "MaxFeet": 328,
+   "PlainText": "For putting in a wall and forgetting.",
+   "SourceName": "ETC cable comparison",
+   "SourceURL": "https://support.etcconnect.com/ETC/FAQ/Category_cable_comparison",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-ct-cat8",
+   "ShippedKey": "cat8",
+   "Name": "Cat 8",
+   "CableKind": "Network",
+   "TopMbps": 25000,
+   "MaxFeet": 98,
+   "PlainText": "For server rooms. A house can't tell the difference.",
+   "SourceName": "ETC cable comparison",
+   "SourceURL": "https://support.etcconnect.com/ETC/FAQ/Category_cable_comparison",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-ct-usb2",
+   "ShippedKey": "usb2",
+   "Name": "USB 2.0",
+   "CableKind": "Data and charging",
+   "TopMbps": 480,
+   "PlainText": "Many USB-C charging cables are only this fast. Fine for charging, slow for moving photos."
+  },
+  {
+   "Key": "l-ct-usb4",
+   "ShippedKey": "usb4",
+   "Name": "USB4",
+   "CableKind": "Data and charging",
+   "TopMbps": 40000,
+   "VideoText": "Carries a picture",
+   "PlainText": "Does everything: charge, copy and screen.",
+   "PrintedText": "A 40 or 80 by the plug.",
+   "MaxWatts": 240
+  },
+  {
+   "Key": "l-ct-hdmi20",
+   "ShippedKey": "hdmi20",
+   "Name": "HDMI 2.0",
+   "CableKind": "Video",
+   "TopMbps": 18000,
+   "VideoText": "4K at 60 pictures a second",
+   "PlainText": "Fine for movies and most TVs."
+  }
+ ],
+ "SoftwarePlatforms": [
+  {
+   "Key": "l-sp-jelly-win",
+   "SoftwareProductID": "l-sw-jelly",
+   "PlatformProductID": "l-sw-win",
+   "WorksAs": "Full app"
+  },
+  {
+   "Key": "l-sp-libre-ios",
+   "SoftwareProductID": "l-sw-libre",
+   "PlatformProductID": "l-sw-ios",
+   "WorksAs": "Not at all",
+   "Notes": "Send it as a PDF instead.",
+   "CheckedDate": "today-30"
+  },
+  {
+   "Key": "l-sp-slug-knight",
+   "SoftwareProductID": "l-sw-daybook",
+   "PlatformProductID": "l-sw-knightos",
+   "WorksAs": "Basic app",
+   "Notes": "You can read and mark up, not write.",
+   "CheckedDate": "today-9",
+   "SourceURL": "https://slugline.example.com/platforms"
+  },
+  {
+   "Key": "l-sp-slug-win",
+   "SoftwareProductID": "l-sw-daybook",
+   "PlatformProductID": "l-sw-win",
+   "WorksAs": "Full app",
+   "OldestVersionID": "l-ver-win10"
+  },
+  {
+   "Key": "l-sp-stepford-heur",
+   "SoftwareProductID": "l-sw-stepford",
+   "PlatformProductID": "l-sw-heur",
+   "WorksAs": "In the browser only"
+  }
+ ],
+ "SpeedNeeds": [
+  {
+   "Key": "l-need-email",
+   "ShippedKey": "email",
+   "Activity": "Email and reading the web",
+   "DownloadMbps": 1,
+   "GBPerHour": 0.1,
+   "SortOrder": 1,
+   "SourceName": "Usual figures, rounded up; to be checked against the FCC speed guide"
+  },
+  {
+   "Key": "l-need-music",
+   "ShippedKey": "music",
+   "Activity": "Music or radio",
+   "DownloadMbps": 0.5,
+   "GBPerHour": 0.15,
+   "SortOrder": 2,
+   "SourceName": "Usual figures, rounded up; to be checked against the FCC speed guide"
+  },
+  {
+   "Key": "l-need-hd",
+   "ShippedKey": "hd",
+   "Activity": "Watching in HD",
+   "DownloadMbps": 8,
+   "GBPerHour": 3,
+   "SortOrder": 3,
+   "SourceName": "Usual figures, rounded up; to be checked against the FCC speed guide"
+  },
+  {
+   "Key": "l-need-4k",
+   "ShippedKey": "4k",
+   "Activity": "Watching in 4K",
+   "DownloadMbps": 25,
+   "GBPerHour": 7,
+   "SortOrder": 4,
+   "SourceName": "Usual figures, rounded up; to be checked against the FCC speed guide",
+   "PlainText": "For each TV that is on. Two TVs, double it."
+  },
+  {
+   "Key": "l-need-call",
+   "ShippedKey": "call",
+   "Activity": "Video call, one person",
+   "DownloadMbps": 4,
+   "UploadMbps": 4,
+   "MaxPingMs": 300,
+   "GBPerHour": 1.8,
+   "SortOrder": 5,
+   "SourceName": "Microsoft Teams network guide",
+   "PlainText": "1.5 each way works; 4 looks its best.",
+   "SourceURL": "https://learn.microsoft.com/microsoftteams/prepare-network",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-need-group",
+   "ShippedKey": "group",
+   "Activity": "Group video call",
+   "DownloadMbps": 4,
+   "UploadMbps": 2.5,
+   "MaxPingMs": 300,
+   "GBPerHour": 2.4,
+   "SortOrder": 6,
+   "SourceName": "Microsoft Teams network guide",
+   "PlainText": "4 down and 2.5 up works well.",
+   "SourceURL": "https://learn.microsoft.com/microsoftteams/prepare-network",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-need-work",
+   "ShippedKey": "work",
+   "Activity": "Working from home",
+   "DownloadMbps": 25,
+   "UploadMbps": 5,
+   "MaxPingMs": 150,
+   "SortOrder": 7,
+   "SourceName": "Usual figures, rounded up; to be checked against the FCC speed guide"
+  },
+  {
+   "Key": "l-need-class",
+   "ShippedKey": "class",
+   "Activity": "Online class",
+   "DownloadMbps": 8,
+   "UploadMbps": 3,
+   "MaxPingMs": 150,
+   "GBPerHour": 1.8,
+   "SortOrder": 8,
+   "SourceName": "Usual figures, rounded up; to be checked against the FCC speed guide"
+  },
+  {
+   "Key": "l-need-game",
+   "ShippedKey": "game",
+   "Activity": "Playing online",
+   "DownloadMbps": 4,
+   "UploadMbps": 1,
+   "MaxPingMs": 100,
+   "GBPerHour": 0.1,
+   "SortOrder": 9,
+   "SourceName": "Usual figures, rounded up; to be checked against the FCC speed guide"
+  },
+  {
+   "Key": "l-need-cam",
+   "ShippedKey": "cam",
+   "Activity": "One home camera sending video",
+   "DownloadMbps": 1,
+   "UploadMbps": 3,
+   "GBPerHour": 1.3,
+   "SortOrder": 10,
+   "SourceName": "Usual figures, rounded up; to be checked against the FCC speed guide"
+  }
+ ],
+ "MobileCarriers": [
+  {
+   "Key": "l-car-tricorder",
+   "OrganizationID": "d1-org-mobile",
+   "UsesTowersOf": "Its own",
+   "FraudPhone": "800-555-0148",
+   "LockURL": "https://tricorder.example.com/lock",
+   "LockSteps": "Account, Line settings, Number lock. Each line by itself.",
+   "TransferPinSteps": "In the app only. It lasts seven days.",
+   "UnlockAfterDays": 60,
+   "UnlockRule": "Paid in full and 60 days of service",
+   "UnlockURL": "https://tricorder.example.com/unlock",
+   "CoverageMapURL": "https://tricorder.example.com/map",
+   "RoamingURL": "https://tricorder.example.com/abroad",
+   "SourceURL": "https://tricorder.example.com/help",
+   "CheckedDate": "today-25",
+   "ShippedKey": "sample-tricorder"
+  },
+  {
+   "Key": "l-car-bluebox",
+   "OrganizationID": "l-org-tardis",
+   "UsesTowersOf": "More than one",
+   "CoverageMapURL": "https://bluebox.example.com/map",
+   "BringPhoneURL": "https://bluebox.example.com/bring",
+   "AccessPointName": "bluebox.home"
+  }
+ ],
+ "TechTerms": [
+  {
+   "Key": "l-term-port-22",
+   "ShippedKey": "port-22",
+   "TermKind": "Port",
+   "Term": "22",
+   "PlainText": "Typing commands on a computer from far away.",
+   "FullName": "SSH",
+   "PortNumber": 22,
+   "Protocol": "TCP",
+   "Verdict": "Careful",
+   "RiskText": "People try passwords on it all day.",
+   "InsteadText": "Reach it through your VPN."
+  },
+  {
+   "Key": "l-term-port-80",
+   "ShippedKey": "port-80",
+   "TermKind": "Port",
+   "Term": "80",
+   "PlainText": "Web pages with no lock.",
+   "FullName": "HTTP",
+   "PortNumber": 80,
+   "Protocol": "TCP",
+   "Verdict": "Careful",
+   "RiskText": "Anyone in between can read it.",
+   "InsteadText": "Port 443",
+   "SourceName": "Microsoft, ports used by Windows",
+   "SourceURL": "https://learn.microsoft.com/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-term-port-443",
+   "ShippedKey": "port-443",
+   "TermKind": "Port",
+   "Term": "443",
+   "PlainText": "Web pages with a lock.",
+   "FullName": "HTTPS",
+   "PortNumber": 443,
+   "Protocol": "TCP",
+   "Verdict": "Fine",
+   "SourceName": "Microsoft, ports used by Windows",
+   "SourceURL": "https://learn.microsoft.com/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-term-port-445",
+   "ShippedKey": "port-445",
+   "TermKind": "Port",
+   "Term": "445",
+   "PlainText": "Windows file sharing.",
+   "FullName": "SMB",
+   "PortNumber": 445,
+   "Protocol": "TCP",
+   "Verdict": "Avoid",
+   "RiskText": "Never open it to the internet. Big break-ins spread through it.",
+   "InsteadText": "A VPN to your home",
+   "SourceName": "Microsoft, ports used by Windows",
+   "SourceURL": "https://learn.microsoft.com/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-term-port-3389",
+   "ShippedKey": "port-3389",
+   "TermKind": "Port",
+   "Term": "3389",
+   "PlainText": "Windows remote desktop.",
+   "FullName": "RDP",
+   "PortNumber": 3389,
+   "Protocol": "Both",
+   "Verdict": "Avoid",
+   "RiskText": "A favorite way in for people who lock files for money.",
+   "InsteadText": "A VPN, or a remote help app",
+   "SourceName": "Microsoft, ports used by Windows",
+   "SourceURL": "https://learn.microsoft.com/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-term-port-8096",
+   "ShippedKey": "port-8096",
+   "TermKind": "Port",
+   "Term": "8096",
+   "PlainText": "Where Jellyfin answers by default.",
+   "PortNumber": 8096,
+   "Protocol": "TCP",
+   "Verdict": "Careful",
+   "RiskText": "Fine at home; think before opening it."
+  },
+  {
+   "Key": "l-term-port-51820",
+   "ShippedKey": "port-51820",
+   "TermKind": "Port",
+   "Term": "51820",
+   "PlainText": "Where a WireGuard VPN answers by default.",
+   "FullName": "WireGuard",
+   "PortNumber": 51820,
+   "Protocol": "UDP",
+   "Verdict": "Good"
+  },
+  {
+   "Key": "l-term-mx",
+   "ShippedKey": "mx",
+   "TermKind": "Domain record",
+   "Term": "MX",
+   "PlainText": "Says where mail for this address goes.",
+   "FullName": "Mail exchange",
+   "RiskText": "If it changes and you didn't do it, someone may be reading your mail."
+  },
+  {
+   "Key": "l-term-a",
+   "ShippedKey": "a",
+   "TermKind": "Domain record",
+   "Term": "A",
+   "PlainText": "Points the name at a computer's address."
+  },
+  {
+   "Key": "l-term-spf",
+   "ShippedKey": "spf",
+   "TermKind": "Domain record",
+   "Term": "SPF",
+   "PlainText": "A list of who may send mail in your name.",
+   "FullName": "Sender Policy Framework"
+  },
+  {
+   "Key": "l-term-dmarc",
+   "ShippedKey": "dmarc",
+   "TermKind": "Domain record",
+   "Term": "DMARC",
+   "PlainText": "Tells others what to do with mail that fakes your name."
+  },
+  {
+   "Key": "l-term-wep",
+   "ShippedKey": "wep",
+   "TermKind": "Wi-Fi protection",
+   "Term": "WEP",
+   "PlainText": "A very old lock. Windows warns about it now.",
+   "Verdict": "Avoid",
+   "RiskText": "It can be opened in minutes.",
+   "InsteadText": "WPA2 or WPA3",
+   "SourceName": "Microsoft, features being retired",
+   "SourceURL": "https://learn.microsoft.com/windows/whats-new/deprecated-features",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-term-wpa2",
+   "ShippedKey": "wpa2",
+   "TermKind": "Wi-Fi protection",
+   "Term": "WPA2",
+   "PlainText": "A good lock with a long password.",
+   "Verdict": "Fine"
+  },
+  {
+   "Key": "l-term-wpa3",
+   "ShippedKey": "wpa3",
+   "TermKind": "Wi-Fi protection",
+   "Term": "WPA3",
+   "PlainText": "The newest lock. Harder to guess your password.",
+   "Verdict": "Good"
+  },
+  {
+   "Key": "l-term-open",
+   "ShippedKey": "open",
+   "TermKind": "Wi-Fi protection",
+   "Term": "Open",
+   "PlainText": "No lock at all.",
+   "Verdict": "Careful",
+   "RiskText": "Sites with a lock are still safe. Skip anything your browser warns about."
+  },
+  {
+   "Key": "l-term-wifi6",
+   "ShippedKey": "wifi6",
+   "TermKind": "Wi-Fi generation",
+   "Term": "Wi-Fi 6",
+   "PlainText": "Handles many devices at once better than Wi-Fi 5.",
+   "FullName": "802.11ax",
+   "Verdict": "Good"
+  },
+  {
+   "Key": "l-term-passkey",
+   "ShippedKey": "passkey",
+   "TermKind": "Sign-in method",
+   "Term": "Passkey",
+   "PlainText": "Signs you in with your face, finger or device code. Nothing to type, so nothing to steal.",
+   "Verdict": "Good"
+  },
+  {
+   "Key": "l-term-textcode",
+   "ShippedKey": "textcode",
+   "TermKind": "Sign-in method",
+   "Term": "Text code",
+   "PlainText": "A code sent to your phone.",
+   "Verdict": "Fine",
+   "RiskText": "Someone who takes your number gets the codes.",
+   "InsteadText": "A passkey or a codes app"
+  }
+ ],
+ "PrivacyPlaces": [
+  {
+   "Key": "l-pp-equifax",
+   "ShippedKey": "equifax",
+   "Name": "Equifax credit freeze",
+   "PlaceKind": "Credit bureau",
+   "WhatItDoes": "Nobody can open a loan or card in your name until you lift it.",
+   "PageURL": "https://www.equifax.com/personal/credit-report-services/credit-freeze/",
+   "Phone": "800-685-1111",
+   "CostText": "Free by law",
+   "AnswersInDays": 1,
+   "LiftText": "By phone or online, lifted within an hour. By mail, three days.",
+   "AsksFor": "Name, addresses, birth date, Social Security number",
+   "ForChildrenText": "A parent sends the child's name, address and birth date, a copy of the Social Security card or birth certificate, and proof they are the parent or guardian.",
+   "Priority": "Do this first",
+   "SourceName": "Wisconsin consumer protection, credit freeze page",
+   "SourceURL": "https://datcp.wi.gov/Pages/Publications/IDTheftCreditReportFreeze632.aspx",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-pp-experian",
+   "ShippedKey": "experian",
+   "Name": "Experian credit freeze",
+   "PlaceKind": "Credit bureau",
+   "WhatItDoes": "Nobody can open a loan or card in your name until you lift it.",
+   "PageURL": "https://www.experian.com/freeze",
+   "Phone": "888-397-3742",
+   "CostText": "Free by law",
+   "AnswersInDays": 1,
+   "LiftText": "By phone or online, lifted within an hour. By mail, three days.",
+   "ForChildrenText": "A parent sends the child's name, address and birth date, a copy of the Social Security card or birth certificate, and proof they are the parent or guardian.",
+   "Priority": "Do this first",
+   "SourceName": "Wisconsin consumer protection, credit freeze page",
+   "SourceURL": "https://datcp.wi.gov/Pages/Publications/IDTheftCreditReportFreeze632.aspx",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-pp-transunion",
+   "ShippedKey": "transunion",
+   "Name": "TransUnion credit freeze",
+   "PlaceKind": "Credit bureau",
+   "WhatItDoes": "Nobody can open a loan or card in your name until you lift it.",
+   "PageURL": "https://www.transunion.com/credit-freeze",
+   "Phone": "888-909-8872",
+   "CostText": "Free by law",
+   "AnswersInDays": 1,
+   "LiftText": "By phone or online, lifted within an hour. By mail, three days.",
+   "ForChildrenText": "A parent sends the child's name, address and birth date, a copy of the Social Security card or birth certificate, and proof they are the parent or guardian.",
+   "Priority": "Do this first",
+   "SourceName": "Wisconsin consumer protection, credit freeze page",
+   "SourceURL": "https://datcp.wi.gov/Pages/Publications/IDTheftCreditReportFreeze632.aspx",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-pp-chexsystems",
+   "ShippedKey": "chexsystems",
+   "Name": "ChexSystems freeze",
+   "PlaceKind": "Bank account screening",
+   "WhatItDoes": "Stops a thief from opening a checking account in your name.",
+   "PageURL": "https://www.chexsystems.com",
+   "Phone": "800-887-7652",
+   "Priority": "Worth doing",
+   "SourceName": "Wisconsin consumer protection, credit freeze page",
+   "SourceURL": "https://datcp.wi.gov/Pages/Publications/IDTheftCreditReportFreeze632.aspx",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-pp-irs-pin",
+   "ShippedKey": "irs-pin",
+   "Name": "IRS identity protection PIN",
+   "PlaceKind": "Tax or benefits identity",
+   "WhatItDoes": "A new number every year. Without it nobody can file a tax return as you.",
+   "PageURL": "https://www.irs.gov/ippin",
+   "CostText": "Free",
+   "LastsMonths": 12,
+   "AsksFor": "An IRS online account",
+   "Priority": "Worth doing"
+  },
+  {
+   "Key": "l-pp-ssa",
+   "ShippedKey": "ssa",
+   "Name": "my Social Security account",
+   "PlaceKind": "Tax or benefits identity",
+   "WhatItDoes": "Opening your own stops someone else from opening it for you.",
+   "PageURL": "https://www.ssa.gov/myaccount/",
+   "CostText": "Free",
+   "Priority": "Worth doing"
+  },
+  {
+   "Key": "l-pp-prescreen",
+   "ShippedKey": "prescreen",
+   "Name": "Stop card and insurance offers",
+   "PlaceKind": "Credit offers",
+   "WhatItDoes": "Ends the \"you're pre-approved\" mail that thieves fish out of mailboxes.",
+   "PageURL": "https://www.optoutprescreen.com",
+   "Phone": "888-567-8688",
+   "CostText": "Free",
+   "LastsMonths": 60,
+   "AsksFor": "Name, address, birth date, Social Security number",
+   "LiftText": "Mail in a form to make it last for good.",
+   "Priority": "Worth doing"
+  },
+  {
+   "Key": "l-pp-donotcall",
+   "ShippedKey": "donotcall",
+   "Name": "National Do Not Call list",
+   "PlaceKind": "Sales calls",
+   "WhatItDoes": "Honest companies stop calling. Scammers don't, so a sales call after this is a warning sign.",
+   "PageURL": "https://www.donotcall.gov",
+   "Phone": "888-382-1222",
+   "CostText": "Free",
+   "AnswersInDays": 31,
+   "Priority": "Worth doing"
+  },
+  {
+   "Key": "l-pp-stalker",
+   "ShippedKey": "stalker",
+   "Name": "Stalker People Finder (sample)",
+   "PlaceKind": "People search site",
+   "WhatItDoes": "Takes down the page with your address and relatives.",
+   "PageURL": "https://stalker.example.com/remove",
+   "AsksFor": "Name, city and an email. Never a full ID.",
+   "AnswersInDays": 45,
+   "RecheckDays": 90,
+   "ComplainText": "Your state attorney general",
+   "Priority": "Worth doing",
+   "SourceName": "Made up for the sample family",
+   "MailingAddress": "1 Fatal Way, Sunnydale"
+  },
+  {
+   "Key": "l-pp-deed",
+   "ShippedKey": "deed",
+   "Name": "County deed alerts",
+   "PlaceKind": "Home title alert",
+   "WhatItDoes": "Emails you if anyone files a paper on your house.",
+   "CostText": "Usually free",
+   "Priority": "If you have time",
+   "AsksFor": "Your name as it is on the deed"
+  },
+  {
+   "Key": "l-pp-ca-drop",
+   "ShippedKey": "ca-drop",
+   "Name": "California one request to every data broker",
+   "PlaceKind": "Data broker",
+   "WhatItDoes": "One form asks every registered broker to delete you.",
+   "StateKey": "state:US-CA",
+   "PageURL": "https://privacy.ca.gov/drop/",
+   "CostText": "Free",
+   "Priority": "Do this first"
+  },
+  {
+   "Key": "l-pp-tricorder",
+   "Name": "Tricorder Mobile number lock",
+   "PlaceKind": "Phone number",
+   "WhatItDoes": "Nobody can move your number to another phone company.",
+   "OrganizationID": "d1-org-mobile",
+   "PageURL": "https://tricorder.example.com/lock",
+   "Phone": "800-555-0148",
+   "Priority": "Do this first",
+   "SourceName": "Made up for the sample family"
+  }
+ ],
+ "ScamSigns": [
+  {
+   "Key": "l-sign-gift",
+   "ShippedKey": "gift",
+   "Situation": "Any",
+   "Weight": "Stop now",
+   "SignText": "Wants gift cards, crypto, a wire or a payment app",
+   "AskText": "Do they want gift cards, crypto, a wire or a payment app?",
+   "LookFor": "gift card\nbitcoin\ncrypto\nwire transfer\nzelle\ncash app\nvenmo\nsteam card",
+   "WhyText": "Money sent this way is almost impossible to get back. That's why they ask for it.",
+   "WhatToDo": "Don't pay. Real companies and agencies let you choose how.",
+   "SortOrder": 1,
+   "SourceName": "FTC, How to avoid a scam",
+   "SourceURL": "https://consumer.ftc.gov/articles/how-avoid-scam",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-sign-pretend",
+   "ShippedKey": "pretend",
+   "Situation": "Any",
+   "Weight": "Warning sign",
+   "SignText": "Says they're someone you know or trust",
+   "AskText": "Did they call you and say they're a bank, an agency, a company or family?",
+   "LookFor": "this is your bank\nsocial security administration\nfraud department\nmedicare",
+   "WhyText": "The name and number on your phone can be faked.",
+   "WhatToDo": "Hang up. Call the number on your card or an old bill.",
+   "SortOrder": 2,
+   "SourceName": "FTC, How to avoid a scam",
+   "SourceURL": "https://consumer.ftc.gov/articles/how-avoid-scam",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-sign-rush",
+   "ShippedKey": "rush",
+   "Situation": "Any",
+   "Weight": "Warning sign",
+   "SignText": "Rushes you",
+   "AskText": "Do they say you must act right now?",
+   "LookFor": "right now\nimmediately\ntoday only\nfinal notice\nact now\nwithin the hour",
+   "WhyText": "A hurry keeps you from checking.",
+   "WhatToDo": "Take a day. Anything real will still be there.",
+   "SortOrder": 3,
+   "SourceName": "FTC, How to avoid a scam",
+   "SourceURL": "https://consumer.ftc.gov/articles/how-avoid-scam",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-sign-arrest",
+   "ShippedKey": "arrest",
+   "Situation": "Any",
+   "Weight": "Stop now",
+   "SignText": "Threatens arrest or losing something",
+   "AskText": "Did they threaten arrest, court or cutting you off?",
+   "LookFor": "arrest\nwarrant\nlawsuit\nsuspended\ndeport",
+   "WhyText": "No agency calls to arrest you or fixes it for a fee.",
+   "SortOrder": 4,
+   "SourceName": "FTC, How to avoid a scam",
+   "SourceURL": "https://consumer.ftc.gov/articles/how-avoid-scam",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-sign-problem",
+   "ShippedKey": "problem",
+   "Situation": "Any",
+   "Weight": "Warning sign",
+   "SignText": "Says there's a problem or a prize",
+   "AskText": "Did it start with a problem or a prize you didn't expect?",
+   "LookFor": "you have won\nunusual activity\nyour account has been\nvirus",
+   "WhyText": "It gets you to answer before you think.",
+   "SortOrder": 5,
+   "SourceName": "FTC, How to avoid a scam",
+   "SourceURL": "https://consumer.ftc.gov/articles/how-avoid-scam",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-sign-check",
+   "ShippedKey": "check",
+   "Situation": "Any",
+   "Weight": "Stop now",
+   "SignText": "Sends a check and wants some back",
+   "AskText": "Did they send a check and ask you to send part of it on?",
+   "LookFor": "deposit the check\ncashier's check\nsend the difference\nextra for the",
+   "WhyText": "The check bounces after your money is gone. You owe the bank.",
+   "SortOrder": 6,
+   "SourceName": "FTC, How to avoid a scam",
+   "SourceURL": "https://consumer.ftc.gov/articles/how-avoid-scam",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-sign-secret",
+   "ShippedKey": "secret",
+   "Situation": "Any",
+   "Weight": "Stop now",
+   "SignText": "Tells you to keep it secret",
+   "AskText": "Did they say not to tell family or the bank?",
+   "LookFor": "do not tell\ndon't tell\nkeep this between\nsecret",
+   "WhyText": "They know family would stop it.",
+   "SortOrder": 7
+  },
+  {
+   "Key": "l-sign-number",
+   "ShippedKey": "number",
+   "Situation": "Any",
+   "Weight": "Warning sign",
+   "SignText": "Asks for a password, code or full number",
+   "AskText": "Did they ask for a password, a code you were sent, a PIN or a full number?",
+   "LookFor": "verify your\none-time code\npassword\npin\nsocial security number",
+   "WhyText": "Nobody real needs a code that was sent to you.",
+   "SortOrder": 8
+  },
+  {
+   "Key": "l-sign-remote",
+   "ShippedKey": "remote",
+   "Situation": "Tech support",
+   "Weight": "Stop now",
+   "SignText": "Wants to control your computer",
+   "AskText": "Did they call you and ask you to install something?",
+   "LookFor": "anydesk\nteamviewer\nremote\ninstall this app\nyour computer is sending",
+   "WhyText": "No company calls because of an error on your computer.",
+   "WhatToDo": "Hang up. If they got in, follow \"I clicked a bad link\"."
+  },
+  {
+   "Key": "l-sign-jobfee",
+   "ShippedKey": "jobfee",
+   "Situation": "Job",
+   "Weight": "Stop now",
+   "SignText": "You pay to get the job",
+   "AskText": "Do they want money for training, a kit or a background check?",
+   "LookFor": "application fee\ntraining fee\nstarter kit",
+   "WhyText": "A real employer pays you."
+  },
+  {
+   "Key": "l-sign-jobchat",
+   "ShippedKey": "jobchat",
+   "Situation": "Job",
+   "Weight": "Warning sign",
+   "SignText": "Interview only by chat",
+   "AskText": "Was the whole interview by text or chat?",
+   "LookFor": "telegram\nwhatsapp\ntext interview\ninterview by chat",
+   "WhyText": "No voice and no face. Call the company's main number."
+  },
+  {
+   "Key": "l-sign-unseen",
+   "ShippedKey": "unseen",
+   "Situation": "Rental",
+   "Weight": "Stop now",
+   "SignText": "Won't let you see it first",
+   "AskText": "Do they want a deposit before you've been inside?",
+   "LookFor": "out of the country\nmail the keys\ndeposit to hold",
+   "WhyText": "People rent out homes they don't own."
+  },
+  {
+   "Key": "l-sign-title",
+   "ShippedKey": "title",
+   "Situation": "Vehicle",
+   "Weight": "Stop now",
+   "SignText": "The title isn't in the seller's name",
+   "AskText": "Is a different name on the title?",
+   "WhyText": "You could pay for a car you can't own."
+  },
+  {
+   "Key": "l-sign-collect",
+   "ShippedKey": "collect",
+   "Situation": "Selling",
+   "Weight": "Stop now",
+   "SignText": "A buyer pays too much",
+   "AskText": "Did a buyer offer more than you asked, or send a mover?",
+   "LookFor": "my cousin will pick up\nextra for shipping\noverpay",
+   "WhyText": "The extra comes out of your pocket when the check bounces."
+  },
+  {
+   "Key": "l-sign-fee",
+   "ShippedKey": "fee",
+   "Situation": "Prize or free money",
+   "Weight": "Stop now",
+   "SignText": "Pay to get a prize",
+   "AskText": "Is there a fee, tax or shipping to get it?",
+   "LookFor": "processing fee\nsmall fee\nrelease your\nclaim your prize",
+   "WhyText": "A real prize is free.",
+   "WhatToDo": "Don't pay. Look for official rules."
+  },
+  {
+   "Key": "l-sign-never",
+   "ShippedKey": "never",
+   "Situation": "Prize or free money",
+   "Weight": "Warning sign",
+   "SignText": "You never entered",
+   "AskText": "Did you win something you never entered?",
+   "WhyText": "You can't win a drawing you weren't in."
+  },
+  {
+   "Key": "l-sign-benefitfee",
+   "ShippedKey": "benefitfee",
+   "Situation": "Benefits or government",
+   "Weight": "Stop now",
+   "SignText": "Charges to apply for benefits",
+   "AskText": "Do they charge to apply or to release money?",
+   "LookFor": "processing fee\nrelease your benefits\ngrant approved",
+   "WhyText": "Applying is free. Every time."
+  },
+  {
+   "Key": "l-sign-grand",
+   "ShippedKey": "grand",
+   "Situation": "Family emergency",
+   "Weight": "Stop now",
+   "SignText": "A relative in trouble who can't talk long",
+   "AskText": "Is someone in the family hurt or in jail and begging you not to tell?",
+   "LookFor": "bail\nin jail\naccident\ndon't tell mom",
+   "WhyText": "A voice can be copied from a video.",
+   "WhatToDo": "Ask for the family code word. Then call them back on the number you have."
+  },
+  {
+   "Key": "l-sign-love",
+   "ShippedKey": "love",
+   "Situation": "Romance",
+   "Weight": "Stop now",
+   "SignText": "You've never met and they need money",
+   "AskText": "Have you never met in person, and now they need money?",
+   "LookFor": "stuck overseas\noil rig\ncustoms fee",
+   "WhyText": "It's a story told to many people at once."
+  },
+  {
+   "Key": "l-sign-sure",
+   "ShippedKey": "sure",
+   "Situation": "Investment",
+   "Weight": "Stop now",
+   "SignText": "Promises you can't lose",
+   "AskText": "Do they promise big gains with no risk?",
+   "LookFor": "guaranteed returns\nrisk free\ndouble your",
+   "WhyText": "Nobody can promise that."
+  },
+  {
+   "Key": "l-sign-grant",
+   "ShippedKey": "grant",
+   "Situation": "School or grants",
+   "Weight": "Stop now",
+   "SignText": "Pay to apply for a scholarship",
+   "AskText": "Is there a fee, or is the money \"guaranteed\"?",
+   "LookFor": "holding fee\nguaranteed scholarship\nprocessing fee",
+   "WhyText": "Real ones are free to apply for and never sure."
+  },
+  {
+   "Key": "l-sign-charity",
+   "ShippedKey": "charity",
+   "Situation": "Charity",
+   "Weight": "Warning sign",
+   "SignText": "A charity you can't look up",
+   "AskText": "Do they dodge questions about where the money goes?",
+   "WhyText": "Look up the exact name. Copies use nearly the same one."
+  },
+  {
+   "Key": "l-sign-cashdown",
+   "ShippedKey": "cashdown",
+   "Situation": "Home repair",
+   "Weight": "Warning sign",
+   "SignText": "Wants most of the money before starting",
+   "AskText": "Did they knock on your door, or want more than a third up front?",
+   "LookFor": "in the neighborhood\nleftover materials\ncash today",
+   "WhyText": "They leave with the money."
+  }
+ ],
+ "PlannedPurchases": [
+  {
+   "Key": "l-pp-momlaptop",
+   "Name": "A laptop for Mom that still gets updates",
+   "ForPersonID": "p-agatha",
+   "Priority": "High",
+   "EstimatedCost": 420,
+   "WhyText": "She banks on it.",
+   "WantedByDate": "today+1m",
+   "Status": "Ready to buy",
+   "UsedIsOK": true
+  }
+ ],
+ "Transactions": [
+  {
+   "Key": "l-txn-esim",
+   "AccountID": "acct-card",
+   "TransactionDate": "today-6",
+   "Amount": -19,
+   "PayeeName": "Blue Box Wireless",
+   "PayeeOrganizationID": "l-org-tardis",
+   "Notes": "Canada data for the Toronto trip"
   }
  ]
 }

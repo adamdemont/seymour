@@ -11,7 +11,7 @@ use Species | Every living thing in your library, once: animals, plants, fungi, 
 @basic CommonName Kingdom TaxonGroup ScientificName OtherNames IsWanted Notes
 @list ScientificName TaxonGroup ConservationStatus IsWanted
 @group How to recognize it: Appearance SoundText TrackText WhatItTellsYou
-@group Family tree: TaxonRank ParentSpeciesID FamilyName
+@group Family tree: TaxonRank ParentSpeciesID FamilyName OtherScientificNames TaxonOrder
 @group Status and warnings: ConservationStatus HazardCheckedDate
 @group Links to nature databases: INaturalistTaxonID GBIFTaxonID EBirdSpeciesCode InfoURL
 @label CommonName | Name
@@ -37,8 +37,8 @@ use Species | Every living thing in your library, once: animals, plants, fungi, 
 +TaxonRank TEXT! =Species [Group, Family, Genus, Species, Variety] | "Some kind of oak" is a genus. That still counts on a life list.
 +ParentSpeciesID -> Species | The genus or group it belongs to. Warnings on the parent (all true lilies) also apply to this one.
 +FamilyName TEXT | Scientific family, e.g. Solanaceae. Used for crop rotation and look-alikes.
-+OtherNames TEXT | Other common names, so searching any of them finds it.
-+IsWanted BOOLEAN! =false | On your want-to-see list. Seen comes from your sightings.
++OtherNames TEXT | Other common names, one per line, so searching any of them finds it.
++IsWanted BOOLEAN! =false | On your want-to-see list. Seen comes from your sightings. A child's own wish list is a list in Lists with these as its items.
 +Appearance TEXT | What to look for: size, color, shape, marks.
 +SoundText TEXT | What it sounds like.
 +TrackText TEXT | Tracks, droppings, feathers, nests, webs or other signs.
@@ -50,6 +50,10 @@ use Species | Every living thing in your library, once: animals, plants, fungi, 
 +check ParentSpeciesID IS NULL OR ParentSpeciesID <> ID
 -unique? ScientificName
 +unique? ScientificName, CommonName
++TaxonOrder INTEGER | Its place in the usual bird or plant checklist order, so a printed list runs the way field guides do.
++OtherScientificNames TEXT | Older scientific names, so an import or a book that uses one still finds it.
+@label TaxonOrder | Place in the checklist
+@label OtherScientificNames | Older scientific names
 
 table SpeciesPlaces | Where a species lives: native, invasive or protected there, how common, and what to do if you find it.
 @home J03
@@ -58,8 +62,8 @@ table SpeciesPlaces | Where a species lives: native, invasive or protected there
 @title SpeciesID, PlaceKey
 @basic SpeciesID PlaceKey OriginStatus Abundance MonthsPresent SourceName
 @list OriginStatus Abundance ProtectionStatus
-@group Protection: ProtectionStatus ProtectionReason
-@group If you find it: ReportTo ReportURL RemovalText
+@group Protection: ProtectionStatus ProtectionReason HowToHelpText KeepAwayFeet KeepAwayText
+@group If you find it: ReportTo ReportURL RemovalText LegalStatus
 @group Where this comes from: SourceURL CheckedDate
 @label PlaceKey | Town, county or state
 @label OriginStatus | Native or invasive here
@@ -75,7 +79,7 @@ PlaceKey TEXT! | A places key: country, state, county or city.
 OriginStatus TEXT [Native, Introduced, Invasive, Not present, Unknown] | Introduced means people brought it; invasive means it also does harm.
 Abundance TEXT [Common, Uncommon, Rare, Passing through, Unknown]
 ProtectionStatus TEXT [None listed, Endangered, Threatened, Special concern, Candidate] | Under federal or state law.
-ProtectionReason TEXT | Why it is in trouble and how people help.
+ProtectionReason TEXT | Why it is in trouble, e.g. lost wetlands, a disease, cars.
 MonthsPresent TEXT | e.g. 03-10 for March to October; empty means all year.
 ReportTo TEXT | Who wants to hear about it, e.g. a state invasive species line.
 ReportURL TEXT
@@ -85,6 +89,14 @@ SourceURL TEXT
 CheckedDate DATE
 unique SpeciesID, PlaceKey
 index PlaceKey, OriginStatus
+HowToHelpText TEXT | One or two things that help, e.g. leave dead trees standing, keep the cat in.
+KeepAwayFeet INTEGER | The closest you may come, by law or official advice, e.g. 300 for a bear in many national parks. Empty means we have not looked it up.
+KeepAwayText TEXT | Who says so, and how it is worded.
+LegalStatus TEXT [Nothing found, Must be reported, Must be removed, May not be sold or planted, May not be kept or moved] | What the law here says about having it. Nothing found is not the same as allowed.
+@label HowToHelpText | How to help
+@label KeepAwayFeet | Stay back (feet)
+@label KeepAwayText | Who sets that distance
+@label LegalStatus | Rules about having it
 
 table SpeciesHazards | How a living thing can hurt a person, a child or a kind of pet. Checked against your household the moment you add a plant, a pet or a child.
 @home J03
@@ -103,8 +115,8 @@ table SpeciesHazards | How a living thing can hurt a person, a child or a kind o
 @label CheckedDate | Last checked
 SpeciesID -> Species!
 Affects TEXT! [People, Children, All pets, Dog, Cat, Bird, Fish, Rabbit, Guinea pig, Hamster, Ferret, Reptile, Amphibian, Horse, Chicken, Duck, Goat, Sheep, Pig, Cow, Bees, Small mammal, Livestock] | Same words as a pet's kind, so the check is exact.
-HazardType TEXT! [Poisonous if eaten, Irritates mouth or stomach, Poisonous to touch, Venomous bite, Stings, Bites, Attacks, Carries disease, Allergy or pollen, Harmful to breathe, Harmful bloom, Thorns or choking, None listed by this source]
-Severity TEXT! =Unknown [Mild, Moderate, Severe, Can kill, Unknown] | As the source rates it. Unknown stays unknown.
+HazardType TEXT! [Poisonous if eaten, Irritates mouth or stomach, Poisonous to touch, Venomous bite, Stings, Bites, Attacks, Carries disease, Allergy or pollen, Harmful to breathe, Harmful bloom, Taints shellfish, Thorns or choking, None listed by this source]
+Severity TEXT! =Unknown [Mild, Moderate, Severe, Can kill, Unknown] | As the source rates it. Unknown stays unknown, and is never read as mild.
 HarmfulParts TEXT | e.g. Leaves, seeds, bulb, pollen, vase water.
 SymptomText TEXT | What you would notice, and how soon.
 FirstStepText TEXT | What to do first, in one or two sentences.
@@ -114,6 +126,13 @@ SourceURL TEXT
 CheckedDate DATE
 unique SpeciesID, Affects, HazardType
 index Affects, Severity
+ToxinText TEXT | The poison or germ behind it, e.g. microcystin, calcium oxalate crystals. A doctor or vet may ask.
+IfYouMeetText TEXT | A larger animal: what to do if you meet one, e.g. back away slowly, never run.
+FirstAidGuideID -> FirstAidGuides | The steps to open, with no signal needed.
+@label ToxinText | Poison or germ
+@label IfYouMeetText | If you meet one
+@label FirstAidGuideID | First aid steps
+@group More to know: ToxinText IfYouMeetText AvoidText FirstAidGuideID SourceURL CheckedDate
 
 table SpeciesLookAlikes | Two living things people mix up, and how to tell them apart. Dangerous pairs show first, from both sides.
 @home J03
@@ -136,6 +155,157 @@ SourceName TEXT
 SourceURL TEXT
 unique SpeciesID, LookAlikeSpeciesID
 check SpeciesID <> LookAlikeSpeciesID
+CheckedDate DATE
+@label CheckedDate | Last checked
+
+table SpeciesTraits | One thing you can notice about a living thing: its size, color, leaf, track, call, gills or the way it moves. Every "what is this?" guide narrows by these rows.
+@home J03
+@also J04 J05 J06 J02
+@reference
+@part Species
+@title SpeciesID, TraitKind, TraitValue
+@basic SpeciesID TraitKind TraitValue HowOften FromNumber ToNumber Unit AppliesTo SourceName
+@list TraitValue HowOften AppliesTo SourceName
+@group Where this comes from: SourceURL CheckedDate
+@label TraitKind | What you look at
+@label TraitValue | What you see
+@label HowOften | How reliable
+@label AppliesTo | Only for
+@label FromNumber | From
+@label ToNumber | To
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+SpeciesID -> Species!
+TraitKind TEXT! [Size, Main color, Second color, Shape, Legs or wings, Room in the house, Kind of place, Time of day, Track, Walk pattern, Droppings, Feather, Nest or den, Web or other sign, Call, Plant height, Leaf shape, Leaf edge, Leaves along the stem, Flower color, Fruit or seed, Bark, Cap color, Cap shape, Under the cap, Ring on the stem, Base of the stem, Spore print, Color when cut, Smell, Grows on, Nearby tree, Lichen form, Air it lives in, How it moves, Shape under a lens, Color under a lens, Size under a lens, Shore level, Shell] | One thing per row, so a guide can ask about each on its own.
+TraitValue TEXT! | In the same words the guide offers, e.g. Gills, White, Four toes and claws.
+HowOften TEXT! =Usually [Always, Usually, Sometimes, Never] | Never is the strongest clue: a true morel never has cotton inside.
+FromNumber DECIMAL(10,2) | For sizes: the small end.
+ToNumber DECIMAL(10,2) | The large end.
+Unit TEXT [Inches, Feet, Microns, Minutes, Pounds]
+AppliesTo TEXT | e.g. Adult males in spring. Empty means all of them.
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE
+unique SpeciesID, TraitKind, TraitValue, AppliesTo
+index TraitKind, TraitValue
+check lower(TraitValue) NOT LIKE '%edible%' AND lower(TraitValue) NOT LIKE '%safe to eat%' AND lower(TraitValue) NOT LIKE '%good to eat%'
+check FromNumber IS NULL OR ToNumber IS NULL OR ToNumber >= FromNumber
+
+table SpeciesRelations | How two living things depend on each other: a caterpillar's plant, a mushroom's tree, a beetle that eats aphids, a tick that spreads a germ.
+@home J03
+@also J04 J05 J06
+@reference
+@part Species
+@title SpeciesID, Relation, OtherSpeciesID
+@basic SpeciesID Relation OtherSpeciesID Notes SourceName
+@list Notes SourceName
+@label Relation | What it does
+@label OtherSpeciesID | For or to
+@label SourceName | Source
+@label SourceURL | Source page
+SpeciesID -> Species!
+Relation TEXT! [Is the caterpillar plant for, Feeds, Shelters, Pollinates, Eats, Lives with the roots of, Grows on, Makes sick, Spreads] | Read it as a sentence: Common Milkweed / is the caterpillar plant for / Monarch.
+OtherSpeciesID -> Species!
+Notes TEXT | e.g. Only the young leaves.
+SourceName TEXT
+SourceURL TEXT
+unique SpeciesID, Relation, OtherSpeciesID
+index OtherSpeciesID, Relation
+check SpeciesID <> OtherSpeciesID
+
+table CarriedIllnesses | An illness you can get from a bite, an animal or water: who carries it, how many days until it shows, what to watch for and when to call. A logged bite takes its watch dates from here.
+@home J06
+@also J03 F05 G05 I01 J02
+@reference
+@title Name
+@subtitle HowYouGetIt, CarriedBySpeciesID
+@basic Name HowYouGetIt CarriedBySpeciesID SymptomsFromDays SymptomsToDays SymptomText CallWhenText SourceName
+@list HowYouGetIt CarriedBySpeciesID SymptomsFromDays SymptomsToDays
+@group Act in time: TreatWithinHours AttachedHoursThatMatter TreatText
+@group Who and where: WhoGetsIt WhereText MonthsText CauseSpeciesID CountFactKey
+@group Before it happens: PreventText HasVaccine
+@group Where this comes from: SourceURL CheckedDate
+@label HowYouGetIt | How you get it
+@label CarriedBySpeciesID | Carried by
+@label CauseSpeciesID | Caused by
+@label SymptomsFromDays | Can show after (days)
+@label SymptomsToDays | Watch for (days)
+@label SymptomText | What to watch for
+@label CallWhenText | When to call
+@label TreatWithinHours | Early treatment only works within (hours)
+@label AttachedHoursThatMatter | A tick matters after (hours attached)
+@label TreatText | What may be done early
+@label WhereText | Where it is found
+@label MonthsText | When
+@label PreventText | How to avoid it
+@label HasVaccine | There is a vaccine
+@label CountFactKey | Yearly count to show
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+Name TEXT! unique | e.g. Lyme disease.
+HowYouGetIt TEXT! [Tick bite, Mosquito bite, Other insect bite, Animal bite or scratch, Bat contact, Swallowed water, Water up the nose, Skin in water, Droppings or dust, Soil, Other]
+CarriedBySpeciesID -> Species | The tick, mosquito or animal. A genus is fine.
+CauseSpeciesID -> Species | The germ, when it is in your list. Malaria is a protist.
+WhoGetsIt TEXT [People, People and pets, Mostly pets]
+SymptomsFromDays INTEGER | The earliest it usually shows.
+SymptomsToDays INTEGER | How long to keep watching. A bite you log is watched this long.
+SymptomText TEXT!
+CallWhenText TEXT | Plain signs that mean call today, or go now.
+AttachedHoursThatMatter INTEGER | Ticks: how long it usually must be attached.
+TreatWithinHours INTEGER | e.g. 72 hours after a tick comes off, for the one preventive dose a doctor may offer.
+TreatText TEXT | What a doctor or vet may do before symptoms. They decide.
+WhereText TEXT | In words. The counts by state and year are fetched facts.
+MonthsText TEXT | e.g. April to November; any warm day in winter.
+PreventText TEXT
+HasVaccine BOOLEAN | Empty means not known. There may be one for dogs and none for people.
+CountFactKey TEXT | The name of its yearly count in Facts, e.g. lyme-cases, so the map can find it for your county.
+SourceName TEXT!
+SourceURL TEXT
+CheckedDate DATE
+check SymptomsFromDays IS NULL OR SymptomsToDays IS NULL OR SymptomsToDays >= SymptomsFromDays
+
+table WildlifeHelpGuides | What to do when an animal looks hurt, stuck or left alone: leave it, watch it or call now. Most babies found alone are fine.
+@home J03
+@also J02 I03 G01
+@reference
+@title Name
+@subtitle FirstMove, WhoToCall
+@basic Name AnimalGroup Situation FirstMove WaitHours WhatToDoText CallWhenText DontText WhoToCall
+@list Situation FirstMove WaitHours WhoToCall
+@group More: MonthsText IsDangerousToTouch SearchWords FirstAidGuideID
+@group Where this comes from: SourceName SourceURL CheckedDate
+@label AnimalGroup | Kind of animal
+@label FirstMove | First move
+@label WaitHours | Watch it for up to (hours)
+@label WhatToDoText | What to do
+@label CallWhenText | Call when
+@label DontText | Never
+@label WhoToCall | Who to call
+@label MonthsText | When it happens
+@label IsDangerousToTouch | Never touch it bare-handed
+@label SearchWords | Other words for it
+@label FirstAidGuideID | If it bit someone
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+Name TEXT! unique | e.g. Fawn lying alone.
+AnimalGroup TEXT! [Baby bird, Grown bird, Hawk or owl, Duck or goose, Deer, Rabbit, Squirrel, Raccoon skunk or fox, Bat, Turtle, Snake, Seal or sea lion, Whale or dolphin, Sea turtle, Any animal] | The closest fit.
+Situation TEXT! [Baby alone, Hurt, Hit by a car, Hit a window, Caught by a cat or dog, Tangled or oiled, Acting strange, On the road, On the beach, Inside the house, Many dead]
+FirstMove TEXT! [Leave it alone, Watch from far away, Help it back, Call now]
+WaitHours INTEGER | How long to watch before you call.
+WhatToDoText TEXT!
+CallWhenText TEXT | The signs that turn waiting into calling.
+DontText TEXT | e.g. No food, no water, no selfie.
+WhoToCall TEXT! =Wildlife rescuer [Wildlife rescuer, State wildlife agency, Animal control, Marine mammal line, Health department, Vet, Nobody] | Your state's list of licensed rescuers opens from here.
+MonthsText TEXT | e.g. May and June.
+IsDangerousToTouch BOOLEAN! =false | Bats, raccoons, skunks, foxes, hawks: disease or claws.
+SearchWords TEXT
+FirstAidGuideID -> FirstAidGuides
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE
 
 table NatureSeasons | When something happens in nature near a place: migration, nesting, spawning, bloom, leaf color, fruiting, pollen, glowing water. Repeats every year.
 @home J03
@@ -183,6 +353,50 @@ SourceURL TEXT
 CheckedDate DATE
 index PlaceKey, SeasonKind
 check length(StartMonthDay) = 5 AND length(EndMonthDay) = 5
+RainInchesNeeded DECIMAL(4,2) | What sets it off, as a number the weather can be checked against: rain in a few days, e.g. 1.
+NightsAboveF INTEGER | Nights must stay above this.
+SoilTempF INTEGER | e.g. 50 for morels.
+DaysAfterRainFrom INTEGER | It usually shows this many days after that rain.
+DaysAfterRainTo INTEGER
+NeedsDarkMoon BOOLEAN! =false | Best with no moon, like glowing water.
+ElevationFromFeet INTEGER | Leaf color and flowers climb and drop with height: this row is for ground from here
+ElevationToFeet INTEGER | up to here.
+@label RainInchesNeeded | After rain of (inches)
+@label NightsAboveF | Nights above (°F)
+@label SoilTempF | Soil at (°F)
+@label DaysAfterRainFrom | Days after rain, from
+@label DaysAfterRainTo | Days after rain, to
+@label NeedsDarkMoon | Needs a dark moon
+@label ElevationFromFeet | Elevation from (feet)
+@label ElevationToFeet | Elevation to (feet)
+@group What sets it off: RainInchesNeeded DaysAfterRainFrom DaysAfterRainTo NightsAboveF SoilTempF NeedsDarkMoon ElevationFromFeet ElevationToFeet
+
+table NatureSeasonYears | When a season really happened, one row a year: first peeper, peak leaves, last hummingbird. After a few years your own dates beat the book's.
+@home J03
+@also J04 J05 J02 K04
+@part NatureSeasons
+@title NatureSeasonID, SeasonYear
+@date StartedDate | Happened
+@date PeakDate | Happened
+@basic NatureSeasonID SeasonYear StartedDate PeakDate EndedDate HowGood Notes
+@list StartedDate PeakDate EndedDate HowGood
+@label SeasonYear | Year
+@label StartedDate | First seen
+@label PeakDate | Best day
+@label EndedDate | Last seen
+@label HowGood | How good a year (1 to 5)
+@label RainDaysBefore | Days after the rain
+NatureSeasonID -> NatureSeasons!
+SeasonYear INTEGER! | The year it began in.
+StartedDate DATE
+PeakDate DATE
+EndedDate DATE
+RainDaysBefore INTEGER | Mushrooms: how many days after the soaking rain.
+HowGood INTEGER
+SightingID -> Sightings | The first one.
+Notes TEXT
+unique NatureSeasonID, SeasonYear
+check HowGood IS NULL OR HowGood BETWEEN 1 AND 5
 
 use Sightings | One time you saw, heard, caught or found something living, even if you don't know what it was. Life lists, checklists, catches, finds and trail cameras are all made of these.
 @home J03
@@ -193,12 +407,12 @@ use Sightings | One time you saw, heard, caught or found something living, even 
 @blur Latitude Longitude PlaceName
 @basic SpeciesID WorkingName Count SightingDate PlaceName HowNoticed Certainty Notes
 @list SightingDate Count Certainty HowNoticed
-@group What it was like: CountIsMinimum LifeStage Sex Behavior NestingSign FoundOnSpeciesID IsWild BandOrTagText KnownAnimalID IsFavorite
+@group What it was like: CountIsMinimum LifeStage Sex Behavior NestingSign FoundOnSpeciesID IsWild BandOrTagText KnownAnimalID IsFavorite Condition PhotographedShows
 @group When and where: SightingTime PlaceKey EstablishmentID TrailID WaterPlaceID HomeID Latitude Longitude LocationAccuracyFeet IsSpotPrivate
 @group Who: PersonID ConfirmedByPersonID ConfirmedBy
 @group Part of: OutingID VisitID FieldChecklistID DiveID HabitatFeatureID TrailCameraID PlantingID ForagingSpotID
 @group If you took some: WasTaken AmountTakenText TakingRuleID
-@group Public databases: ObservationURL ExportedAt
+@group Public databases: ObservationURL ExportedAt ImportID
 @label SpeciesID | What it was
 @label PlaceKey | Town, county or state
 @label PlaceName | Where
@@ -234,7 +448,7 @@ use Sightings | One time you saw, heard, caught or found something living, even 
 +Certainty TEXT! =Likely [Guess, Likely, Certain, Confirmed by an expert] | Certain: you know it well, like a robin. For fungi, only an expert's word counts as confirmed.
 +ConfirmedByPersonID -> People
 +ConfirmedBy TEXT | A club, an online community or a museum, when it isn't a person in your contacts.
-+PersonID -> People | Who saw it; empty means you. Keeps each child's life list separate.
++PersonID -> People | Who saw it; empty means you. Add everyone else who saw it under "who was there" and it joins their life lists too.
 +HowNoticed TEXT! =Seen [Seen, Heard, Track, Droppings, Feather or fur, Nest or den, Web, Shell or bone, Trail camera, Caught, Found, Under a lens] | Heard counts. So does a track.
 +CountIsMinimum BOOLEAN! =false | At least this many.
 +Behavior TEXT | What it was doing.
@@ -265,9 +479,14 @@ use Sightings | One time you saw, heard, caught or found something living, even 
 +index OutingID
 +check SpeciesID IS NOT NULL OR WorkingName IS NOT NULL
 +check Certainty <> 'Confirmed by an expert' OR ConfirmedByPersonID IS NOT NULL OR ConfirmedBy IS NOT NULL
-+NestingSign TEXT [Singing in one spot, Pair together, Courting, Carrying nest material, Building a nest, On a nest, Carrying food, Nest with eggs, Nest with young, Just out of the nest] | The strongest sign of nesting you saw. Bird surveys ask for it.
++NestingSign TEXT [Singing in one spot, Singing there again a week later, Pair together, Courting, Visiting a likely nest place, Upset near a nest, Carrying nest material, Building a nest, Pretending to be hurt, Used nest, On a nest, Carrying food, Feeding young, Nest with eggs, Nest with young, Just out of the nest] | The strongest sign of nesting you saw. Bird surveys ask for it.
 +IsFavorite BOOLEAN! =false | One of your best ones.
 +LocationAccuracyFeet INTEGER | How close the map point is, filled in by the phone. A wide circle is fine for an old memory.
++Condition TEXT [Alive, Hurt or sick, Dead, Not sure] | Dead on the road still counts, and public databases ask.
++PhotographedShows TEXT | What your pictures show, e.g. cap, gills, base. Missing parts are why experts say "can't tell".
++ImportID -> Imports | The file it came in with.
+@label PhotographedShows | Parts photographed
+@label ImportID | Came in with
 
 table IdentificationGuesses | One opinion on what something is: from a key, a book, an expert, an online community or your own AI account. Several can disagree.
 @home J03
@@ -321,8 +540,8 @@ table FieldChecklists | One counting session: birds, butterflies, frogs, plants 
 @basic ChecklistKind ChecklistDate StartTime DurationMinutes PlaceName CountMethod DistanceMiles ObserverCount IsComplete
 @list DurationMinutes DistanceMiles CountMethod IsComplete
 @group Where: EstablishmentID TrailID WaterPlaceID SavedPlaceID HomeID PlaceKey Latitude Longitude AreaAcres
-@group Part of: OutingID ScienceProjectID
-@group Public databases: SubmittedURL ExportedAt
+@group Part of: OutingID ScienceProjectID PersonID WeatherText VolunteerShiftID
+@group Public databases: SubmittedURL ExportedAt ImportID
 @label ChecklistKind | Counting
 @label ChecklistDate | Date
 @label DurationMinutes | Time (minutes)
@@ -341,7 +560,7 @@ ChecklistDate DATE! =today
 StartTime TEXT | Local time, HH:MM.
 DurationMinutes INTEGER
 DistanceMiles DECIMAL(6,2) | How far you walked while counting, one way over the same path.
-CountMethod TEXT! =Traveling [Staying put, Traveling, By chance, Feeder watch, Area search] | Staying put: within 100 feet. By chance: you weren't really counting. Area search: all over one patch.
+CountMethod TEXT! =Traveling [Staying put, Traveling, By chance, Feeder watch, Area search, Night flight calls, From a boat, Old notes] | Staying put: within 100 feet. By chance: you weren't really counting. Area search: all over one patch. Old notes: from a diary, effort unknown.
 IsComplete BOOLEAN! =true | You listed every kind you could identify. Bird databases ask this.
 ObserverCount INTEGER! =1 | Everyone who was looking, you included.
 OutingID -> Outings
@@ -360,6 +579,14 @@ ExportedAt DATETIME
 Notes TEXT
 check ObserverCount >= 1
 AreaAcres DECIMAL(7,1) | Only for an area search: how big a patch.
+PersonID -> People | Whose checklist it is; empty means you.
+WeatherText TEXT | e.g. 34 °F, light wind, snow on the ground.
+ImportID -> Imports | The file it came in with.
+@label PersonID | Whose checklist
+@label WeatherText | Weather
+@label ImportID | Came in with
+VolunteerShiftID -> VolunteerShifts | A count day in your volunteer hours, so the time counts once.
+@label VolunteerShiftID | Volunteer hours
 
 table KnownAnimals | A wild regular you recognize: the fox with the torn ear, the hummingbird that comes at six. Not a pet.
 @home J03
@@ -383,6 +610,10 @@ MotherKnownAnimalID -> KnownAnimals | Families that come back.
 MateKnownAnimalID -> KnownAnimals | The partner you see it with.
 Status TEXT! =Regular [Regular, Not seen lately, Moved on, Died]
 Notes TEXT
+BornYear INTEGER | If you saw it as a kit, cub or chick.
+EndedDate DATE | When it moved on or died, if you know.
+@label BornYear | Born in
+@label EndedDate | Last chapter on
 
 table HabitatFeatures | Something you put out for wildlife: feeder, bath, nest box, bat house, bee hotel, brush pile, native bed.
 @done Status = Gone, Put away
@@ -397,7 +628,7 @@ table HabitatFeatures | Something you put out for wildlife: feeder, bath, nest b
 @date TakeDownDate | Due | 3 | Take it down
 @basic Name FeatureType HomeID LocationText FoodText CleanEveryDays RefillEveryDays NextCleanDate Status
 @list FeatureType Status NextCleanDate NextRefillDate
-@group Set up: PlacedDate TakeDownDate HeightFeet EntranceInches FacesText ForSpeciesID GardenID TestedWaterID
+@group Set up: PlacedDate TakeDownDate HeightFeet EntranceInches FacesText ForSpeciesID GardenID TestedWaterID CleanEveryDaysInHeat HabitatGuideID
 @group Look in on it: NextRefillDate CheckEveryDays NextCheckDate
 @group What you bought: BelongingID ProductID
 @label FeatureType | Kind
@@ -435,6 +666,73 @@ TakeDownDate DATE | Bears, sick birds, or the end of a season.
 Status TEXT! =In use [In use, Put away, Needs repair, Gone]
 Notes TEXT
 FacesText TEXT [North, Northeast, East, Southeast, South, Southwest, West, Northwest, Not sure] | Which way the hole or front faces. Away from afternoon sun and wind is best for nest boxes.
+CleanEveryDaysInHeat INTEGER | Sooner when it is hot. Sugar water spoils in a day or two.
+HabitatGuideID -> HabitatGuides | The advice it was set up from.
+@label CleanEveryDaysInHeat | Clean in hot weather every (days)
+@label HabitatGuideID | Set up by this guide
+
+table HabitatGuides | How to set up one kind of feeder, box, bath or bee hotel, for one kind of guest: hole size, height, which way it faces, how often to clean and when to look in.
+@home J03
+@also J04 G01
+@reference
+@title FeatureType, ForSpeciesID, GuestText
+@basic FeatureType GuestText ForSpeciesID EntranceInches HeightFromFeet HeightToFeet FacesText CleanEveryDays SourceName
+@list ForSpeciesID EntranceInches HeightFromFeet HeightToFeet CleanEveryDays
+@group Care: CleanEveryDaysInHeat HotAboveF RefillEveryDays CheckEveryDays HowToCleanText FoodText
+@group When: PutUpMonthDay TakeDownMonthDay EggsText DaysToHatch DaysToFledge
+@group Good to know: ApartFeet PlaceText AvoidText
+@group Where this comes from: SourceURL CheckedDate
+@label FeatureType | Kind
+@label ForSpeciesID | Meant for
+@label GuestText | Meant for, in words
+@label EntranceInches | Entrance hole (inches)
+@label HeightFromFeet | Height from (feet)
+@label HeightToFeet | Height to (feet)
+@label FacesText | Faces
+@label ApartFeet | Distance to the next one (feet)
+@label PlaceText | Where to put it
+@label AvoidText | What to avoid
+@label CleanEveryDays | Clean every (days)
+@label CleanEveryDaysInHeat | Clean in hot weather every (days)
+@label HotAboveF | Hot weather starts at (°F)
+@label RefillEveryDays | Refill every (days)
+@label CheckEveryDays | Look in every (days)
+@label HowToCleanText | How to clean it
+@label FoodText | What goes in it
+@label PutUpMonthDay | Up by about
+@label TakeDownMonthDay | Down by about
+@label EggsText | Eggs
+@label DaysToHatch | Hatch after (days)
+@label DaysToFledge | Leave the nest after (days)
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+FeatureType TEXT! [Seed feeder, Hummingbird feeder, Suet feeder, Fruit or mealworm feeder, Bird bath, Nest box, Bat house, Bee hotel, Butterfly host plants, Native bed, Brush pile, Pond, Toad house, Other]
+ForSpeciesID -> Species
+GuestText TEXT | e.g. Any seed-eating bird.
+EntranceInches DECIMAL(4,2)
+HeightFromFeet DECIMAL(5,1)
+HeightToFeet DECIMAL(5,1)
+FacesText TEXT | e.g. East, over open grass.
+ApartFeet INTEGER
+PlaceText TEXT | e.g. Open lawn with a low fence nearby.
+AvoidText TEXT | e.g. No perch: it helps house sparrows, not bluebirds.
+FoodText TEXT | e.g. 1 part white sugar to 4 parts water. No dye, no honey.
+CleanEveryDays INTEGER
+CleanEveryDaysInHeat INTEGER
+HotAboveF INTEGER
+RefillEveryDays INTEGER
+CheckEveryDays INTEGER
+HowToCleanText TEXT
+PutUpMonthDay TEXT | MM-DD. Move it for your place.
+TakeDownMonthDay TEXT | MM-DD.
+EggsText TEXT | e.g. 3 to 7 pale blue eggs.
+DaysToHatch INTEGER
+DaysToFledge INTEGER | Stay away for the last few days, or they jump early.
+SourceName TEXT!
+SourceURL TEXT
+CheckedDate DATE
+check ForSpeciesID IS NOT NULL OR GuestText IS NOT NULL
 
 table HabitatLogs | What happened at a feeder, box or bath: filled, cleaned, eggs, chicks, fledged.
 @home J03
@@ -459,6 +757,10 @@ AmountText TEXT | e.g. 4 cups of seed.
 DoneByPersonID -> People
 Notes TEXT
 LostCount INTEGER | Eggs that didn't hatch or young that died since the last look.
+BroodNumber INTEGER | First, second or third family in this box this year.
+@label BroodNumber | Which brood this year
+@label LostCount | Eggs or young lost
+@group The nest: BroodNumber LostCount AmountText
 
 table TrailCameras | A wildlife camera: where it hangs, its batteries and card, and when to check it.
 @home J03
@@ -471,7 +773,7 @@ table TrailCameras | A wildlife camera: where it hangs, its batteries and card, 
 @basic Name LocationText Status NextCheckDate CheckEveryDays BatteryChangedDate Notes
 @list Status LocationText NextCheckDate BatteryChangedDate
 @group Where: HomeID SavedPlaceID Latitude Longitude PermissionText PlacedDate
-@group The camera: BelongingID BatteryText ClockOffsetMinutes ServiceSubscriptionID
+@group The camera: BelongingID BatteryText ClockOffsetMinutes ServiceSubscriptionID SettingsText CardText
 @label BelongingID | The camera itself
 @label LocationText | Where it hangs
 @label CheckEveryDays | Check every (days)
@@ -496,6 +798,10 @@ Status TEXT! =Out [Out, Put away, Lost or stolen, Broken] | Only a camera that i
 BatteryText TEXT | What it takes, so you bring the right ones, e.g. 8 AA lithium.
 ServiceSubscriptionID -> ServiceSubscriptions | The monthly plan, for a camera that sends pictures to your phone.
 Notes TEXT
+SettingsText TEXT | e.g. 3 pictures, 30 seconds apart, high sensitivity.
+CardText TEXT | The card it takes, e.g. SD, up to 32 GB.
+@label SettingsText | Settings
+@label CardText | Memory card
 
 table TrailCameraChecks | One trip to a camera: card swapped, batteries changed, moved, stolen. Shows how long batteries last and where it hung when.
 @home J03
@@ -539,6 +845,8 @@ SightingID -> Sightings | Many pictures of one visit share a sighting.
 IsFavorite BOOLEAN! =false
 unique TrailCameraID, AttachmentID
 index TrailCameraID, TakenAt
+SortedBy TEXT! =Not yet [Not yet, Me, Seymour guessed] | A guess is shown lighter until you agree.
+@label SortedBy | Sorted by
 
 table NatureIncidents | Someone or a pet was bitten, stung, or ate, touched or breathed something from nature: what, when, what you did, who you called and what to watch for.
 @home J03
@@ -552,11 +860,12 @@ table NatureIncidents | Someone or a pet was bitten, stung, or ate, touched or b
 @blur IncidentKind WhatText SymptomText FirstAidText OutcomeText BodyPartText AllergyReactionID
 @basic IncidentKind HappenedAt PersonID PetID WhatText AmountText SymptomText CalledWho Status
 @list Status HappenedAt PersonID PetID
-@group Who and what: WhoText SpeciesID PlantingID SightingID BodyPartText WeightPoundsAtTime AttachedHours AnimalOwnerText IsTimeEstimated
+@group Who and what: WhoText SpeciesID PlantingID SightingID BodyPartText WeightPoundsAtTime IsTimeEstimated
 @group What you did: FirstAidText SampleKeptText CalledAt InteractionID CalendarEventID
-@group What to watch for: SymptomsStartedAt WatchForText WatchUntilDate FollowUpDate OutcomeText
+@group What to watch for: SymptomsStartedAt WatchForText WatchUntilDate FollowUpDate OutcomeText CarriedIllnessID FirstAidGuideID
 @group Where: WaterPlaceID OutingID PlaceKey
-@group Related records: IncidentID AllergyReactionID
+@group Related records: IncidentID AllergyReactionID AppointmentID
+@group A bite or a tick: AttachedHours RemovedAt TickLooked TestedText AnimalOwnerText AnimalWatchUntilDate ReportedToHealthDepartment
 @label IncidentKind | What happened
 @label HappenedAt | When
 @label IsTimeEstimated | The time is a guess
@@ -601,7 +910,7 @@ WeightPoundsAtTime DECIMAL(6,1) | Poison control asks for weight.
 AttachedHours INTEGER | Ticks: about how long it was attached.
 AnimalOwnerText TEXT | A bite: whose animal it was and its rabies shot date, or that it was wild and got away.
 SampleKeptText TEXT | Where the plant, mushroom, tick or vomit sample is (paper bag in the fridge, not plastic).
-SymptomText TEXT
+SymptomText TEXT | The first or main one. Each later look, with its time, is a symptom entry on this page.
 SymptomsStartedAt DATETIME
 FirstAidText TEXT
 CalledAt DATETIME
@@ -611,13 +920,31 @@ IncidentID -> Incidents | When it also needs a report or an insurance claim, suc
 AllergyReactionID -> AllergyReactions | When it was an allergic reaction.
 CalendarEventID -> CalendarEvents | The doctor or vet visit.
 WatchUntilDate DATE | e.g. 30 days after a tick bite.
-WatchForText TEXT
+WatchForText TEXT | Filled from the illness you picked; add what the doctor or vet said.
 FollowUpDate DATE | A call or check you promised to make.
 Status TEXT! =Watching [Happening now, Watching, Over, Still affected]
 OutcomeText TEXT
 check PersonID IS NULL OR PetID IS NULL
 index PersonID, HappenedAt
 index PetID, HappenedAt
+RemovedAt DATETIME | Ticks: when it came off. A doctor may offer one preventive dose, but only for a short time after this.
+TickLooked TEXT [Flat, A little swollen, Full of blood, Not sure]
+TestedText TEXT | What a lab said about the tick, bat, mushroom or animal, and when.
+AnimalWatchUntilDate DATE | The dog or cat that bit you is watched for 10 days. A sick animal means call the doctor back at once.
+ReportedToHealthDepartment BOOLEAN | Many places want every animal bite reported.
+CarriedIllnessID -> CarriedIllnesses | What you are watching for. Its days set the watch date.
+FirstAidGuideID -> FirstAidGuides | The steps you followed.
+@label RemovedAt | Tick came off at
+@label TickLooked | How the tick looked
+@label TestedText | Lab result
+@label AnimalWatchUntilDate | Watch the animal until
+@label ReportedToHealthDepartment | Reported to the health department
+@label CarriedIllnessID | Illness to watch for
+@label FirstAidGuideID | First aid steps
+@date AnimalWatchUntilDate | Ends | 0 | The animal that bit is cleared
+@blur TestedText CarriedIllnessID
+AppointmentID -> Appointments | The doctor or vet visit. Its bill, notes and shots hang off the visit.
+@label AppointmentID | The visit
 
 table ScienceProjects | A count, survey or reporting project you can help: when it runs, how to join, and whether you have.
 @done Status = Done, Not for me
@@ -646,6 +973,82 @@ MinimumAge INTEGER
 JoinURL TEXT
 Status TEXT! =Interested [Interested, Joined, Done, Not for me]
 Notes TEXT
+TrainingText TEXT | e.g. One free evening online, or a bird list you should know first.
+KitText TEXT | What you need: a feeder, a plankton net, a clarity disk.
+PlaceKey TEXT | Where it runs. Empty means anywhere in the country.
+JoinedDate DATE
+@label TrainingText | Training
+@label KitText | What you need
+@label PlaceKey | Where it runs
+@label JoinedDate | Joined on
+@group To take part: MinimumAge TrainingText KitText CostText PlaceKey JoinedDate OrganizationID
+
+table NatureGuides | A short plain page about nature: how to photograph a mushroom so an expert can name it, how to make a spore print, how to clean gear between caves, what lives in rotting wood. Reads with no signal.
+@home J03
+@also J01 J02 J04 J05 J06 B03
+@reference
+@title Name
+@subtitle GuideKind, MinutesLong
+@basic Name GuideKey GuideKind Topic FirstLine MinutesLong SearchWords
+@list GuideKind Topic MinutesLong
+@group Used with: SpeciesID SafetyText SuppliesText
+@group Where this comes from: SourceName SourceURL CheckedDate
+@label GuideKind | Kind of page
+@label FirstLine | The one thing to know
+@label MinutesLong | Takes (minutes)
+@label SearchWords | Other words for it
+@label GuideKey | Page it opens
+@label SpeciesID | About this kind of life
+@label SafetyText | Stay safe
+@label SuppliesText | What you need
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+Name TEXT!
+GuideKey TEXT! unique | e.g. mushroom-photos. Your place in the steps is kept under it.
+GuideKind TEXT! [Steps to follow, Something to read, Questions that narrow it down, Clean your gear, Stay safe]
+Topic TEXT! [Land, Water, Animals, Plants, Fungi, Tiny life, Any]
+FirstLine TEXT! | One sentence, so the page helps even if you read nothing else.
+MinutesLong INTEGER
+SafetyText TEXT
+SuppliesText TEXT
+SearchWords TEXT
+SpeciesID -> Species
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE
+
+table NatureGuideSteps | One step of a nature page: do this, don't do that, take this picture, wait this long, or a question that picks the next step.
+@home J03
+@also J01 J04 J05 J06
+@reference
+@part NatureGuides
+@title StepText
+@basic NatureGuideID SortOrder StepKind StepText WhyText WaitMinutes
+@list StepKind WaitMinutes
+@group If it is a question: YesGoesToStep NoGoesToStep
+@group More: MustHave StepKey
+@label NatureGuideID | Page
+@label SortOrder | Step
+@label StepKind | Kind of step
+@label StepText | What to do
+@label WhyText | Why
+@label WaitMinutes | Then wait (minutes)
+@label YesGoesToStep | Yes goes to step
+@label NoGoesToStep | No goes to step
+@label MustHave | Don't skip this one
+@label StepKey | Step's own name
+NatureGuideID -> NatureGuides!
+SortOrder INTEGER!
+StepKind TEXT! =Do [Do, Don't, Take a picture, Wait, Question, Good to know]
+StepText TEXT!
+WhyText TEXT
+StepKey TEXT | e.g. base. A photo or tick is kept under it.
+MustHave BOOLEAN! =false | Without it an expert may not be able to say, e.g. the dug-up base.
+WaitMinutes INTEGER | Seymour offers a timer.
+YesGoesToStep INTEGER
+NoGoesToStep INTEGER
+unique NatureGuideID, SortOrder
 
 table NatureReports | A report you sent about nature: a banded bird, an invasive plant, a bloom, a fish kill, a hurt animal, a count. With who got it and what came back.
 @done Status = Answered, Closed
@@ -660,7 +1063,7 @@ table NatureReports | A report you sent about nature: a banded bird, an invasive
 @list Status ReportedDate OrganizationID PlaceName
 @group About: SpeciesID SightingID FieldChecklistID ScienceProjectID ExternalEventID
 @group Where: WaterPlaceID TrailID PlaceKey Latitude Longitude EstablishmentID
-@group After you sent it: ReferenceNumber ReportURL InteractionID FollowUpDate OutcomeText MinutesSpent
+@group After you sent it: ReferenceNumber ReportURL InteractionID FollowUpDate OutcomeText MinutesSpent HelpLineID ReportedByPersonID VolunteerShiftID
 @label ReportKind | Kind of report
 @label SubjectText | About what
 @label PlaceKey | Town, county or state
@@ -696,10 +1099,110 @@ Status TEXT! =To send [To send, Sent, Answered, Closed]
 ReferenceNumber TEXT | Their public report number.
 ReportURL TEXT
 ConditionText TEXT | What you saw or felt: hurt wing, odor, color, how many, how long the shaking lasted and where you were.
-MinutesSpent INTEGER | Counts as volunteer time.
+MinutesSpent INTEGER | Counts as volunteer time, unless a volunteer shift is linked.
 FollowUpDate DATE | When to ask what happened.
 OutcomeText TEXT | e.g. Released June 4; banded in Ontario in 2021.
 check Status = 'To send' OR ReportedDate IS NOT NULL
+HelpLineID -> HelpLines | The number or form you used.
+ReportedByPersonID -> People | Who sent it. Empty means you.
+@label HelpLineID | Number you called
+@label ReportedByPersonID | Sent by
+VolunteerShiftID -> VolunteerShifts | If the time is already in your volunteer hours, so it counts once.
+@label VolunteerShiftID | Volunteer hours
+
+table ProblemCauses | One likely cause of trouble with a plant, lawn, tree, tank, pond or a bug in the house: its signs, how sure you can be, how worried to be and what stops it. The "what is wrong?" guides rank these.
+@home J04
+@also J03 J05 J06 G01 G05
+@reference
+@title Name, HitsKind
+@subtitle CauseKind, HowWorried
+@basic Name HitsKind CauseKind HowWorried SignText HowToBeSureText GetHelpText SourceName
+@list CauseKind HowWorried SignText SourceName
+@group What it hits: PestSpeciesID HitsSpeciesID ProblemType MonthsText
+@group More: SpreadsText PreventText SearchWords
+@group Where this comes from: SourceURL CheckedDate
+@label HitsKind | What has the trouble
+@label CauseKind | Kind of cause
+@label HowWorried | How worried to be
+@label SignText | What you see
+@label HowToBeSureText | How to be sure
+@label GetHelpText | When to get help
+@label PestSpeciesID | The bug, fungus or weed
+@label HitsSpeciesID | Mostly on
+@label ProblemType | Kind of problem
+@label MonthsText | When
+@label SpreadsText | How it spreads
+@label PreventText | How to keep it away
+@label SearchWords | Other words for it
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+Name TEXT! | e.g. Too much water.
+HitsKind TEXT! [Houseplant, Garden plant, Seedling, Tree or shrub, Lawn, Aquarium, Pond, Pool, Room in the house, Compost, Mushroom kit]
+CauseKind TEXT! [Water, Light, Food, Heat or cold, Soil or pot, Insect or mite, Fungus, Germ or virus, Animal, Weed, Algae, New tank, Normal, Other]
+HowWorried TEXT! =Watch it [Harmless, Watch it, Act this week, Act today]
+SignText TEXT! | In a sentence, e.g. Limp leaves over wet soil.
+HowToBeSureText TEXT | The one test that settles it, e.g. slide it out of the pot and look for brown roots.
+GetHelpText TEXT | e.g. Bed bugs, termites: call a licensed company, or the landlord first.
+PestSpeciesID -> Species
+HitsSpeciesID -> Species | A plant, genus or group it likes best. Empty means many.
+ProblemType TEXT [Insects or pests, Fungus or disease, Too much water, Too little water, Light, Nutrients, Cold or heat damage, Animal damage, Algae, Weeds, Mold, Pest, Other] | Fills in the kind on your own problem.
+MonthsText TEXT | e.g. June to August, warm wet nights.
+SpreadsText TEXT
+PreventText TEXT
+SearchWords TEXT
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE
+unique Name, HitsKind
+
+table ProblemCauseSigns | One answer that points to a cause, or away from it. The guide adds these up; no answer is ever a dead end.
+@home J04
+@also J03 J05 J06
+@reference
+@part ProblemCauses
+@title Question, AnswerText
+@basic ProblemCauseID Question AnswerText Weight
+@list Weight
+@label ProblemCauseID | Cause
+@label Question | The guide asks
+@label AnswerText | If you answer
+@label Weight | How much it counts (-3 to 3)
+ProblemCauseID -> ProblemCauses!
+Question TEXT! [What do you see?, Where on it?, Old or new growth?, How fast?, How wet is the soil?, How much light?, What time of year?, Any bugs?, What color?, How does it feel?, What size?, Which room?, How old is the tank?, After a treatment or a move?]
+AnswerText TEXT!
+Weight INTEGER! =1 | 3 points straight at it, 1 fits, -3 nearly rules it out.
+unique ProblemCauseID, Question, AnswerText
+check Weight BETWEEN -3 AND 3
+
+table ProblemCauseSteps | What to try for a cause, gentlest first, and when to look again.
+@home J04
+@also J03 J05 J06
+@reference
+@part ProblemCauses
+@title StepText
+@basic ProblemCauseID SortOrder Gentleness StepText LookAgainDays WarnText
+@list Gentleness LookAgainDays RepeatEveryDays WarnText
+@group More: RepeatEveryDays TimesToRepeat HelperSpeciesID
+@label ProblemCauseID | Cause
+@label SortOrder | Step
+@label Gentleness | How gentle
+@label StepText | What to do
+@label LookAgainDays | Look again after (days)
+@label RepeatEveryDays | Repeat every (days)
+@label TimesToRepeat | How many times
+@label HelperSpeciesID | Living helper
+@label WarnText | Careful
+ProblemCauseID -> ProblemCauses!
+SortOrder INTEGER!
+Gentleness TEXT! =Change its care [Wait and watch, Change its care, By hand or trap, Living helpers, Soap or oil, Chemical] | The same words as on a treatment.
+StepText TEXT!
+LookAgainDays INTEGER
+RepeatEveryDays INTEGER
+TimesToRepeat INTEGER
+HelperSpeciesID -> Species | e.g. lady beetles.
+WarnText TEXT | Bees, fish, shrimp, pets, sun on wet leaves. The product label always wins.
+unique ProblemCauseID, SortOrder
 
 table ProblemTreatments | One thing you tried, gentlest first, with how long to keep pets and kids off and when it is all right to harvest.
 @home J04
@@ -714,7 +1217,8 @@ table ProblemTreatments | One thing you tried, gentlest first, with how long to 
 @money Cost | Spent | TreatedAt
 @basic ProblemID TreatmentText Gentleness TreatedAt ProductID KeepOffUntilAt HarvestAfterDate RepeatDate Result
 @list Result Gentleness RepeatDate Cost
-@group Details: AmountText BelongingID LabelWarning LocalServiceID Cost
+@group Details: BelongingID LocalServiceID TreatedByPersonID ProblemCauseStepID Cost TransactionID
+@group From the label: ActiveIngredientText AmountText KeepOffHours DaysBeforeHarvest SeasonTotalText LabelWarning
 @label Gentleness | How gentle
 @label TreatmentText | What you did
 @label ProductID | Product used
@@ -740,9 +1244,116 @@ LocalServiceID -> LocalServices | If a company did it.
 Cost DECIMAL(10,2) | What this one treatment cost. Skip it if you already counted the bottle somewhere else.
 Result TEXT [Too soon to tell, Helped, No change, Made it worse]
 Notes TEXT
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
+ProblemCauseStepID -> ProblemCauseSteps | The step of the guide it came from.
+KeepOffHours INTEGER | From the label, if it gives hours. Fills in the time pets and kids can go back.
+DaysBeforeHarvest INTEGER | From the label. Fills in the first day you may pick.
+ActiveIngredientText TEXT | From the front of the label, e.g. Insecticidal soap 1%. Two brands can be the same thing.
+SeasonTotalText TEXT | The most you may use in a year, from the label.
+TreatedByPersonID -> People | Empty means you.
+@label ProblemCauseStepID | Step of the guide
+@label KeepOffHours | Keep off for (hours)
+@label DaysBeforeHarvest | Wait before harvest (days)
+@label ActiveIngredientText | Active ingredient
+@label SeasonTotalText | Most in one year
+@label TreatedByPersonID | Who did it
 
 # ============================================================ J01 Geography
-TransactionID -> Transactions | The payment in your accounts, so it counts once.
+table GeologicTimes | The named ages of the earth, with their years and what lived then, so a rock's or fossil's age reads as a story and not as a word.
+@home J01
+@reference
+@title Name
+@subtitle Level, StartMillionYears
+@basic Name Level StartMillionYears EndMillionYears PartOfGeologicTimeID WhatLivedText SourceName
+@list Level StartMillionYears EndMillionYears WhatLivedText
+@label StartMillionYears | Began (million years ago)
+@label EndMillionYears | Ended (million years ago)
+@label PartOfGeologicTimeID | Part of
+@label WhatLivedText | What was going on
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+Name TEXT! unique | e.g. Devonian. The map service uses the same names.
+Level TEXT! [Eon, Era, Period, Epoch]
+StartMillionYears DECIMAL(8,4)!
+EndMillionYears DECIMAL(8,4)! | 0 means it is still going on.
+PartOfGeologicTimeID -> GeologicTimes
+WhatLivedText TEXT | One plain sentence, e.g. Ohio lay under a warm shallow sea.
+SourceName TEXT!
+SourceURL TEXT
+CheckedDate DATE
+check StartMillionYears > EndMillionYears
+
+table LandformGuides | How one kind of landform comes to be, what to look for, what it is mixed up with and how to visit it kindly.
+@home J01
+@also B03 I02
+@reference
+@title LandformType
+@basic LandformType HowItFormsText LookForText MixedUpWithText DangerText ExampleText SourceName
+@list HowItFormsText ExampleText
+@group Finding one: MapClassText RockText TimeText
+@group Where this comes from: SourceURL CheckedDate
+@label LandformType | Kind of place
+@label HowItFormsText | How it forms
+@label LookForText | What to look for
+@label MixedUpWithText | Often mixed up with
+@label DangerText | Watch out for
+@label ExampleText | A famous one
+@label MapClassText | Class in the place-name list
+@label RockText | Usual rock
+@label TimeText | How long it takes
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+LandformType TEXT! unique [Peak, Mountain range, Volcano, Cave, Canyon or gorge, Valley, Arch or bridge, Dunes, Mesa or butte, Cliff, Rock formation, Glacier, Moraine, Sinkhole or karst, Hot spring or geyser field, Desert, Island, Barrier island, Plain or prairie, Forest, Fossil bed, Impact crater, Overlook, State high point, Other]
+HowItFormsText TEXT!
+LookForText TEXT
+MixedUpWithText TEXT | e.g. A mesa is wider than it is tall; a butte is taller than it is wide.
+DangerText TEXT | e.g. Loose edges, sudden drops, thin crust near hot springs.
+ExampleText TEXT
+MapClassText TEXT | The federal place-name class that finds nearby ones, e.g. Arch, Summit, Valley.
+RockText TEXT
+TimeText TEXT
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE
+
+table PlaceHabits | A small habit or rule for one kind of place: keep off the desert crust, touch tide pool animals with one wet finger, lights out on turtle beaches. Five lines at most for any visit.
+@home J01
+@also J02 J03 I02 I01 D05
+@reference
+@title HabitText
+@subtitle PlaceKind
+@basic PlaceKind HabitText WhyText SortOrder IsLaw SourceName
+@list PlaceKind WhyText IsLaw
+@group Only here: PlaceKey EstablishmentID LocalRuleID MonthsText
+@group Where this comes from: SourceURL CheckedDate
+@label PlaceKind | Kind of place
+@label HabitText | What to do
+@label WhyText | Why
+@label SortOrder | Order
+@label IsLaw | It is the law here
+@label PlaceKey | Town, county or state
+@label EstablishmentID | One park
+@label LocalRuleID | The rule behind it
+@label MonthsText | Only in
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+PlaceKind TEXT! [Anywhere outdoors, Trail, Forest, Desert, Mountain top, Dunes, Cave, Canyon, Beach, Turtle beach, Tide pool, River or lake, Coral reef, Wetland, Campsite, Climbing wall, Rock or fossil site, Ruins or old sites, Snow, Dark-sky place, Hot spring] | Matched from the outing, landform or water you pick.
+HabitText TEXT! | One short sentence.
+WhyText TEXT
+SortOrder INTEGER! =0 | The most important first.
+IsLaw BOOLEAN! =false
+PlaceKey TEXT | Empty means anywhere.
+EstablishmentID -> Establishments
+LocalRuleID -> LocalRules
+MonthsText TEXT
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE
+index PlaceKind, SortOrder
+
 table Landforms | A natural place on land: a peak, cave, canyon, arch, dune, volcano or overlook, visited or on your list. Trails and waters have their own lists.
 @home J01
 @also I01 I02 J02
@@ -753,8 +1364,8 @@ table Landforms | A natural place on land: a peak, cave, canyon, arch, dune, vol
 @list LandformType ElevationFeet EstablishmentID IsWanted
 @group Where: PlaceKey Latitude Longitude SavedPlaceID IsLocationSensitive
 @group Size: ProminenceFeet LengthFeet
-@group How it formed: RockText AgeText FormedByText
-@group Official numbers: GNISID WikidataID VolcanoNumber
+@group How it formed: RockText AgeText FormedByText GeologicTimeID
+@group Official numbers: GNISID WikidataID VolcanoNumber ReadyListText
 @label LandformType | Kind of place
 @label EstablishmentID | Park it is in
 @label PlaceKey | Town, county or state
@@ -790,6 +1401,10 @@ IsLocationSensitive BOOLEAN! =false | Caves and fossil beds are damaged by crowd
 InfoURL TEXT
 Notes TEXT
 unique? GNISID
+GeologicTimeID -> GeologicTimes | The age of the rock, picked from the list.
+ReadyListText TEXT | The well-known list it belongs to, e.g. State high points.
+@label GeologicTimeID | Age of the rock
+@label ReadyListText | On the list
 
 table Trails | A trail or path: length, climb, shade, dogs, access and where to park. Yours to add or saved from a public list.
 @home J01
@@ -798,9 +1413,9 @@ table Trails | A trail or path: length, climb, shade, dogs, access and where to 
 @subtitle EstablishmentID, Difficulty, LengthMiles
 @basic Name EstablishmentID LengthMiles RouteShape ElevationGainFeet Difficulty DogRule IsWanted Notes
 @list LengthMiles ElevationGainFeet Difficulty EstablishmentID
-@group The walk: TypicalMinutes HighestFeet Surface Shade BlazeText BestMonths CrowdText LandformID WaterPlaceID PartOfTrailID
-@group Who can use it: GoodForKids IsWheelchairFriendly AccessText BikesAllowed HorsesAllowed SkiingAllowed
-@group Getting there: ParkingNotes FeeText PermitText PlaceKey Latitude Longitude
+@group The walk: TypicalMinutes HighestFeet Surface Shade BlazeText BestMonths CrowdText LandformID WaterPlaceID PartOfTrailID RouteAttachmentID
+@group Who can use it: GoodForKids IsWheelchairFriendly AccessText BikesAllowed HorsesAllowed SkiingAllowed MotorsAllowed SteepestPercent NarrowestInches SideSlopePercent BenchCount
+@group Getting there: ParkingNotes FeeText PermitText PlaceKey Latitude Longitude OpenMonthsText
 @group On the way: HasDrinkingWater HasRestroom CellSignal
 @group Where this comes from: SourceName SourceURL CheckedDate
 @label EstablishmentID | Park or trailhead
@@ -860,6 +1475,20 @@ CheckedDate DATE
 Notes TEXT
 GoodForKids TEXT [Any age, School age, Older kids, Not for kids, Unknown] | Drop-offs, distance and boredom all count.
 PartOfTrailID -> Trails | The long trail this is a section of, so finished sections add up.
+SteepestPercent DECIMAL(4,1) | The steepest part, e.g. 8 means it rises 8 feet in 100. Over 5 is hard in a wheelchair.
+NarrowestInches INTEGER | A wheelchair needs about 36.
+SideSlopePercent DECIMAL(4,1) | How much it tilts sideways.
+BenchCount INTEGER
+OpenMonthsText TEXT | If it closes part of the year, e.g. Closed February to July for nesting eagles.
+MotorsAllowed BOOLEAN | Dirt bikes or four-wheelers. Empty means not known.
+RouteAttachmentID -> Attachments | The trail's own line, as a GPX file.
+@label SteepestPercent | Steepest part (percent)
+@label NarrowestInches | Narrowest part (inches)
+@label SideSlopePercent | Side tilt (percent)
+@label BenchCount | Benches
+@label OpenMonthsText | When it is open
+@label MotorsAllowed | Motors allowed
+@label RouteAttachmentID | Trail line file
 
 table TrailPoints | A point along a trail or a day out: water, camp, junction, view, bail-out, parking. With how reliable it was and when you last saw it.
 @home J01
@@ -881,10 +1510,14 @@ Name TEXT | e.g. Piped spring by the bridge.
 MileMark DECIMAL(6,1) | From the start of the trail.
 Latitude DECIMAL(9,6)
 Longitude DECIMAL(9,6)
-StatusText TEXT | e.g. Good flow, or Dry in August.
+StatusText TEXT | What it was like when you last saw it, e.g. Good flow. Each visit can also leave its own dated report under Conditions.
 CheckedDate DATE =today | A spring that ran in May may be dust by fall.
 Notes TEXT
 check TrailID IS NOT NULL OR OutingID IS NOT NULL
+Reliability TEXT [Always there, Most of the year, Only in wet months, Can't count on it, Not sure] | Water most of all. Plan a dry day around it.
+ElevationFeet INTEGER
+@label ElevationFeet | Elevation (feet)
+@group Details: Reliability ElevationFeet OutingID
 
 use Outings | A hike, paddle, ride, climb, dive, fishing or camping day, planned or done. Who came, what you saw, what it cost and how it was hang on it.
 @done Status = Done, Canceled
@@ -896,11 +1529,11 @@ use Outings | A hike, paddle, ride, climb, dive, fishing or camping day, planned
 @blur Latitude Longitude
 @basic Name OutingType OutingDate TrailID EstablishmentID Miles DurationMinutes HowIFelt Notes
 @list OutingDate OutingType Miles EstablishmentID Status
-@group Plan: Status EndDate StartTime TripID CalendarEventID CalledOffReason
+@group Plan: Status EndDate StartTime TripID CalendarEventID CalledOffReason PartySize PlannedMiles
 @group Where: PlaceKey LandformID WaterPlaceID PaddleRouteID SavedPlaceID Latitude Longitude
 @group How far and how hard: ElevationGainFeet DescentFeet HighestFeet MovingMinutes Difficulty PackPounds RunCount
-@group Who and what came along: PetID BikeOrVehicleBelongingID
-@group Afterward: LearnedText VisitID
+@group Who and what came along: PetID BikeOrVehicleBelongingID PersonID
+@group Afterward: LearnedText VisitID ImportID
 @label OutingType | What you did
 @label OutingDate | Date
 @label EstablishmentID | Park or place
@@ -950,6 +1583,14 @@ use Outings | A hike, paddle, ride, climb, dive, fishing or camping day, planned
 +PaddleRouteID -> PaddleRoutes | The run you paddled.
 +DescentFeet INTEGER | Feet down: skiing, or a one-way hike.
 +RunCount INTEGER | Ski or sled runs, waves caught, or laps.
++PersonID -> People | Whose outing it was, when you stayed home, e.g. Elliott's climbing club day. Empty means you were there.
++PartySize INTEGER | Everyone, you included. Permits and float plans ask.
++PlannedMiles DECIMAL(6,2) | What you meant to do; Miles is what you did.
++ImportID -> Imports | The file it came in with.
+@label PersonID | Whose outing
+@label PartySize | How many went
+@label PlannedMiles | Planned (miles)
+@label ImportID | Came in with
 
 table OutingTracks | A recorded or imported track of where you went, from a GPX file or the future phone app.
 @home J01
@@ -976,6 +1617,61 @@ ElevationGainFeet INTEGER
 SimplifiedLine TEXT | A lighter copy of the line for the map.
 IsPlannedRoute BOOLEAN! =false | The route to follow, not where you went. Turn alerts use it.
 StartHiddenFeet INTEGER | How much of each end to leave out of exports, so home isn't shown.
+ImportID -> Imports
+MovingMinutes INTEGER | Without the stops.
+@label MovingMinutes | Moving time (minutes)
+@label ImportID | Came in with
+
+table RouteSights | What to look for out the window on a drive or a trail, in order by mile: where the rock changes, what it means, which side to look. Saved with the trip so it works with no signal.
+@home J01
+@also I01 I04
+@title MileMark, Headline
+@subtitle TripID, LookWhere
+@basic TripID MileMark Headline LookForText LookWhere RockText GeologicTimeID
+@list MileMark LookWhere RockText GeologicTimeID WasSeen
+@group The spot: PlaceName Latitude Longitude LandformID EstablishmentID ItineraryItemID UntilMile
+@group Or on: SavedRouteID TrailID OutingID
+@group Where this comes from: SourceName SourceURL FetchedDate
+@label MileMark | Miles from the start
+@label UntilMile | Until mile
+@label Headline | What changes
+@label LookForText | What to look for
+@label LookWhere | Which side
+@label RockText | Rock
+@label GeologicTimeID | Age of the rock
+@label PlaceName | Near
+@label LandformID | Natural place
+@label EstablishmentID | Park or overlook
+@label ItineraryItemID | Stop on the trip
+@label SavedRouteID | Or a route you drive
+@label TrailID | Or a trail
+@label OutingID | Or one day out
+@label WasSeen | We saw it
+@label SourceName | Source
+@label SourceURL | Source page
+@label FetchedDate | Looked up on
+TripID -> Trips
+SavedRouteID -> SavedRoutes
+TrailID -> Trails
+OutingID -> Outings
+MileMark DECIMAL(7,1)!
+UntilMile DECIMAL(7,1) | Repeats are joined, so one line can cover 40 miles.
+Headline TEXT! | e.g. The flat land ends here: the ice stopped.
+LookForText TEXT | e.g. Red layers in the road cuts, tilted to the south.
+LookWhere TEXT [Left, Right, Both sides, Straight ahead, Under you]
+RockText TEXT
+GeologicTimeID -> GeologicTimes
+LandformID -> Landforms
+EstablishmentID -> Establishments
+ItineraryItemID -> ItineraryItems
+PlaceName TEXT
+Latitude DECIMAL(9,6)
+Longitude DECIMAL(9,6)
+WasSeen BOOLEAN! =false
+SourceName TEXT
+SourceURL TEXT
+FetchedDate DATE
+oneof TripID, SavedRouteID, TrailID, OutingID
 
 table CampStays | A campsite booked, wanted or stayed at: site, dates, rules, water and fire, and which site you'd ask for again.
 @done Status = Stayed
@@ -996,10 +1692,10 @@ table CampStays | A campsite booked, wanted or stayed at: site, dates, rules, wa
 @money RefundAmount | Refunded | RefundedDate
 @basic EstablishmentID CampType SiteText Status ArriveDate LeaveDate TotalCost ConfirmationNumber Notes
 @list Status CampType LeaveDate WouldReturn
-@group Booking: BookingOpensAt BookingURL CancelByDate PermitID PaidDate RefundAmount RefundExpectedDate RefundedDate
+@group Booking: BookingOpensAt BookingURL CancelByDate PermitID PaidDate RefundAmount RefundExpectedDate RefundedDate BookedByPersonID
 @group When and with what trip: CheckInTime CheckOutTime OutingID TripID CalendarEventID PlaceName
 @group Water, fire and food: HasDrinkingWater WaterPlanText WaterTreatment FireRule FoodStorageRule ToiletText
-@group The site: HookupText RigLengthFeet CellSignal PetsAllowed NoiseText SitePros
+@group The site: HookupText RigLengthFeet CellSignal PetsAllowed NoiseText SitePros MaxPeople MaxCars QuietHoursText
 @group For next time: BestSitesText WouldReturn
 @label EstablishmentID | Campground
 @label PlaceName | Backcountry spot
@@ -1055,6 +1751,56 @@ CellSignal TEXT [Good, Spotty, None, Unknown]
 PetsAllowed BOOLEAN | Empty means not known.
 NoiseText TEXT | Road, trains, generators, neighbors.
 TransactionID -> Transactions | The payment in your accounts, so it counts once.
+BookedByPersonID -> People | Whose name it is under. Many parks ask for that person at the gate.
+MaxPeople INTEGER | Most people the site allows.
+MaxCars INTEGER
+QuietHoursText TEXT | e.g. 10 PM to 6 AM; generators 8 to 8.
+@label BookedByPersonID | Booked by
+@label MaxPeople | Most people
+@label MaxCars | Most cars
+@label QuietHoursText | Quiet hours
+
+table WaterTreatmentMethods | What each way of treating wild water stops, and what it misses. No single one stops everything, and none of them removes chemicals or algae poisons.
+@home J06
+@also J01 I01 F05
+@reference
+@title Name
+@basic Name KillsBacteria KillsViruses KillsGiardia KillsCrypto RemovesChemicals HowToText CautionText SourceName
+@list KillsBacteria KillsViruses KillsGiardia KillsCrypto RemovesChemicals
+@group Time and heat: Minutes HighMinutes HighAboveFeet
+@group Matches: CampChoice BestWithText
+@group Where this comes from: SourceURL CheckedDate
+@label KillsBacteria | Bacteria
+@label KillsViruses | Viruses
+@label KillsGiardia | Giardia
+@label KillsCrypto | Cryptosporidium
+@label RemovesChemicals | Chemicals and algae poisons
+@label HowToText | How to do it
+@label CautionText | Careful
+@label Minutes | Minutes
+@label HighMinutes | Minutes up high
+@label HighAboveFeet | Up high starts at (feet)
+@label CampChoice | On a campsite's plan
+@label BestWithText | Best paired with
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+Name TEXT! unique | e.g. Boiling.
+CampChoice TEXT [Boil, Filter, Ultraviolet, Tablets or drops, Filter and tablets, Bring all water] | The choice on a camping plan it explains.
+KillsBacteria TEXT! [Yes, Partly, No, Not stated]
+KillsViruses TEXT! [Yes, Partly, No, Not stated]
+KillsGiardia TEXT! [Yes, Partly, No, Not stated]
+KillsCrypto TEXT! [Yes, Partly, No, Not stated]
+RemovesChemicals TEXT! =No [Yes, Partly, No, Not stated]
+Minutes DECIMAL(5,1) | e.g. 1 minute at a rolling boil.
+HighMinutes DECIMAL(5,1)
+HighAboveFeet INTEGER
+HowToText TEXT!
+BestWithText TEXT
+CautionText TEXT | e.g. No iodine for someone pregnant or with thyroid trouble.
+SourceName TEXT!
+SourceURL TEXT
+CheckedDate DATE
 table PlaceConditions | What you found on a day: mud, ice, a bridge out, clear water, peak color. Your own reports show when a place is at its best.
 @home J01
 @also J02 J04 J06 I02
@@ -1063,10 +1809,10 @@ table PlaceConditions | What you found on a day: mud, ice, a bridge out, clear w
 @date ReportDate | Happened
 @basic ConditionType HowMuch ReportDate TrailID WaterPlaceID LandformID EstablishmentID WouldGoAgainLikeThis Notes
 @list HowMuch TrailID WaterPlaceID WouldGoAgainLikeThis
-@group Water: WaterTempF ClarityFeet FlowCfs TideStage IceInches IceKind
+@group Water: WaterTempF ClarityFeet FlowCfs TideStage IceInches IceKind FlowIs
 @group Waves and wind: WaveFeet WavePeriodSeconds SwellFromText WindMph WindFromText
 @group Sky: SkyDarkness
-@group Part of: SavedPlaceID OutingID ReportTime
+@group Part of: SavedPlaceID OutingID ReportTime TrailPointID AirTempF
 @label ReportDate | Date
 @label ReportTime | Time
 @label EstablishmentID | Park or place
@@ -1090,7 +1836,7 @@ WaterPlaceID -> WaterPlaces
 EstablishmentID -> Establishments
 SavedPlaceID -> SavedPlaces
 OutingID -> Outings
-ConditionType TEXT! [Great, Nothing unusual, Dry, Mud, Snow, Ice, Flooded, Trees down, Bridge out, Road closed, Trail damaged, Bugs, Smoke, Crowded, Quiet, Clear water, Murky water, Algae or scum, Rough water, Low water, High water, Trash, Bloom, Leaf color, Dark sky, Wildlife active, Other] | One row for each thing you noticed.
+ConditionType TEXT! [Great, Nothing unusual, Dry, Mud, Snow, Ice, Flooded, Trees down, Bridge out, Road closed, Trail damaged, Bugs, Smoke, Crowded, Quiet, Clear water, Murky water, Algae or scum, Rough water, Low water, High water, Trash, Bloom, Leaf color, Dark sky, Wildlife active, Fog, Strong wind, Washed out, Burned, Jellyfish, Bad smell, Parking full, Hunters about, Work going on, Other] | One row for each thing you noticed.
 HowMuch INTEGER | 1 a little to 5 a lot.
 WaterTempF DECIMAL(4,1)
 ClarityFeet DECIMAL(5,1) | How far down you could see.
@@ -1102,13 +1848,54 @@ IceKind TEXT [Clear, White or snow ice, Slush, Mixed]
 SkyDarkness INTEGER | 1 darkest to 9 city center.
 Notes TEXT
 WouldGoAgainLikeThis BOOLEAN
-oneof TrailID, LandformID, WaterPlaceID, EstablishmentID, SavedPlaceID
+oneof TrailID, LandformID, WaterPlaceID, EstablishmentID, SavedPlaceID, TrailPointID
 check HowMuch IS NULL OR HowMuch BETWEEN 1 AND 5
 check SkyDarkness IS NULL OR SkyDarkness BETWEEN 1 AND 9
 WavePeriodSeconds INTEGER | Seconds between waves. Longer means more power.
 SwellFromText TEXT [North, Northeast, East, Southeast, South, Southwest, West, Northwest] | Where the waves came from.
 WindFromText TEXT [North, Northeast, East, Southeast, South, Southwest, West, Northwest, Changing] | Where the wind came from.
 TideStage TEXT [Rising, High, Falling, Low, Not tidal]
+TrailPointID -> TrailPoints | One spring, camp or crossing on a trail.
+FlowIs TEXT [Dry, A trickle, Good, Strong, Too high to cross] | A spring, falls or crossing.
+AirTempF DECIMAL(4,1)
+@label TrailPointID | Point on a trail
+@label FlowIs | How it was flowing
+@label AirTempF | Air temperature (°F)
+
+table OutdoorLimits | A published number for staying safe outside: inches of ice, hours to wait before flying after a dive, minutes to wait after thunder, wind that is too much for a small boat. No number makes ice or water certain.
+@home J01
+@also J02 I05 F03
+@reference
+@title Topic, ForWhat
+@subtitle AtLeast, AtMost, Unit
+@basic Topic ForWhat AtLeast AtMost Unit AdviceText SourceName
+@list ForWhat AtLeast AtMost Unit
+@group More: WhenText WarningText SortOrder
+@group Where this comes from: SourceURL CheckedDate
+@label ForWhat | For
+@label AtLeast | At least
+@label AtMost | At most
+@label WhenText | When it counts
+@label AdviceText | What to do
+@label WarningText | Remember
+@label SortOrder | Order
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+Topic TEXT! [Ice thickness, Flying after a dive, Depth by oxygen, Thunder, Wind on the water, Waves, Cold water, Heat, Distance from animals, Radon in air, Campfire, Food storage, Other]
+ForWhat TEXT! | e.g. One person walking, One dive without stops, Canoe or kayak.
+AtLeast DECIMAL(9,2) | e.g. 4 inches of clear ice.
+AtMost DECIMAL(9,2)
+Unit TEXT! [Inches, Feet, Yards, Miles an hour, Degrees F, Minutes, Hours, Percent, pCi/L]
+WhenText TEXT | e.g. New clear ice only. White ice: double it.
+AdviceText TEXT
+WarningText TEXT | e.g. Ice is never a sure thing. Check it as you go.
+SortOrder INTEGER! =0
+SourceName TEXT!
+SourceURL TEXT
+CheckedDate DATE | Empty means not compared with the source yet, and Seymour says so.
+unique Topic, ForWhat, WhenText
+check AtLeast IS NOT NULL OR AtMost IS NOT NULL
 
 table MineralTypes | Rocks, minerals, gems and fossil kinds, with the tests that tell them apart.
 @home J01
@@ -1117,9 +1904,9 @@ table MineralTypes | Rocks, minerals, gems and fossil kinds, with the tests that
 @subtitle TypeKind
 @basic Name TypeKind HardnessLow HardnessHigh StreakColor Luster ColorsText HazardText
 @list TypeKind HardnessLow HardnessHigh StreakColor
-@group Tests: ReactsToAcid IsMagnetic FeelsHeavy SpecificGravity
-@group How it looks: BreakText CrystalText GrainText LookAlikeText
-@group More about it: FormulaText SourceName InfoURL
+@group Tests: ReactsToAcid IsMagnetic FeelsHeavy SpecificGravity GlowsUnderUV
+@group How it looks: BreakText CrystalText GrainText LookAlikeText SeeThrough
+@group More about it: FormulaText SourceName InfoURL PlainText OtherNames PartOfMineralTypeID FoundInText CheckedDate
 @label TypeKind | Kind
 @label HardnessLow | Hardness, softest
 @label HardnessHigh | Hardness, hardest
@@ -1155,6 +1942,20 @@ SourceName TEXT
 InfoURL TEXT
 FormulaText TEXT | e.g. SiO2 for quartz.
 SpecificGravity DECIMAL(4,2) | Weight compared with water: quartz is 2.65, galena 7.5.
+PlainText TEXT | What it is and how it was made, in a sentence or two. The "what am I standing on?" card shows this.
+OtherNames TEXT | Other names, one per line, as geology maps and old books write them.
+PartOfMineralTypeID -> MineralTypes | e.g. Amethyst is a kind of quartz.
+GlowsUnderUV TEXT [No, Yes, Sometimes, Not stated]
+SeeThrough TEXT [Clear, Lets light through, Blocks light, Varies]
+FoundInText TEXT | Where it usually turns up, e.g. holes in limestone, stream gravel.
+CheckedDate DATE
+@label PlainText | In plain words
+@label OtherNames | Other names
+@label PartOfMineralTypeID | A kind of
+@label GlowsUnderUV | Glows under black light
+@label SeeThrough | See-through
+@label FoundInText | Where it is found
+@label CheckedDate | Last checked
 
 table SpecimenDetails | The nature side of a collected thing: a rock, fossil, shell or beach find, with where, whose permission and the tests you did. The item itself is in Collections.
 @home J01
@@ -1168,8 +1969,8 @@ table SpecimenDetails | The nature side of a collected thing: a rock, fossil, sh
 @group Where it was found: PlaceKey EstablishmentID LandformID WaterPlaceID OutingID Latitude Longitude FoundByPersonID
 @group Allowed to take it: PermitID TakingRuleID IsAliveCheckDone
 @group Size and weight: LengthInches WidthInches HeightInches WeightOunces
-@group Tests: Hardness StreakColor Luster ColorText GrainText ReactsToAcid IsMagnetic GlowsUnderUV
-@group Age and care: FormationText AgeText OtherMineralsText PreparationText
+@group Tests: Hardness StreakColor Luster ColorText GrainText ReactsToAcid IsMagnetic GlowsUnderUV SeeThrough
+@group Age and care: FormationText AgeText OtherMineralsText PreparationText GeologicTimeID FossilKind
 @label CollectibleItemID | The collected item
 @label SpecimenKind | Kind of find
 @label MineralTypeID | Which rock or mineral
@@ -1232,6 +2033,12 @@ GlowsUnderUV TEXT [No, Yes, Not tested]
 PreparationText TEXT | Cleaning, gluing, polishing.
 check Hardness IS NULL OR Hardness BETWEEN 1 AND 10
 OtherMineralsText TEXT | What else is in it or on it, e.g. pyrite specks.
+GeologicTimeID -> GeologicTimes | How old, picked from the list, so your drawer sorts by age.
+FossilKind TEXT [Body part, Shell or cast, Track or burrow, Petrified wood, Leaf print, In amber, Not sure]
+SeeThrough TEXT [Clear, Lets light through, Blocks light, Varies]
+@label GeologicTimeID | Age, from the list
+@label FossilKind | Kind of fossil
+@label SeeThrough | See-through
 
 table TakingRules | The exact limits behind a rule on what you may take, catch or pick: how many, what size, which months, on what land. One row per kind of thing. The rule itself, its answer, source and penalty are in Laws.
 @home J01
@@ -1243,7 +2050,7 @@ table TakingRules | The exact limits behind a rule on what you may take, catch o
 @basic LocalRuleID SubjectKind SpeciesID Allowed LandType LimitText OpensDate ClosesDate
 @list Allowed LimitText LandType ClosesDate
 @group Where: AreaText EstablishmentID WaterPlaceID
-@group Limits: DailyLimit PossessionLimit MinimumInches MaximumInches MeasureText AllowedGearText PermitText
+@group Limits: DailyLimit PossessionLimit MinimumInches MaximumInches MeasureText AllowedGearText PermitText YearlyLimit LimitUnit LimitPer LimitCoversText SizeRule OversizeAllowed WhichOnesText
 @label LocalRuleID | The law or rule
 @label SubjectKind | What you want to take
 @label EstablishmentID | Park or forest
@@ -1258,14 +2065,14 @@ table TakingRules | The exact limits behind a rule on what you may take, catch o
 @label PermitText | Permit
 @label AllowedGearText | Gear allowed
 LocalRuleID -> LocalRules! | Where it applies, the official page, and when it was last checked.
-SubjectKind TEXT! [Rocks and minerals, Fossils, Artifacts, Shells, Driftwood, Fish, Shellfish, Seaweed, Mushrooms, Berries and nuts, Plants, Seeds, Firewood, Antlers or bones, Other]
+SubjectKind TEXT! [Rocks and minerals, Fossils, Artifacts, Shells, Driftwood, Fish, Shellfish, Frogs and turtles, Deer and big game, Birds, Small game, Seaweed, Mushrooms, Berries and nuts, Plants, Seeds, Firewood, Antlers or bones, Other]
 SpeciesID -> Species | Empty means the whole kind.
 EstablishmentID -> Establishments | One park or forest, when it differs from the rest.
 WaterPlaceID -> WaterPlaces
 AreaText TEXT | e.g. Gulf waters, or the ranger district.
 LandType TEXT [National park, National forest, Bureau of Land Management, National wildlife refuge, State park, State forest, State waters, Federal waters, County or city, Beach, Private, Tribal land, All]
 Allowed TEXT! [Yes, With limits, Permit needed, No, Ask first]
-DailyLimit INTEGER
+DailyLimit INTEGER | Copied from the official page. Empty means look it up, never "no limit".
 PossessionLimit INTEGER | Counts what is in your freezer too.
 LimitText TEXT | e.g. 1 gallon per person per day.
 MinimumInches DECIMAL(6,2)
@@ -1277,6 +2084,38 @@ PermitText TEXT
 AllowedGearText TEXT
 index SubjectKind, LandType
 index LocalRuleID
+SeasonName TEXT | When one kind has several, e.g. Archery, Youth weekend, Summer flounder.
+IsOpenAllYear BOOLEAN | Empty means we have not checked.
+YearlyLimit INTEGER
+LimitUnit TEXT =Each [Each, Pounds, Ounces, Quarts, Gallons, Bushels, Cords, Cubic feet, One basket] | What the daily and total numbers count.
+LimitPer TEXT =Person [Person, Boat, Vehicle, Household]
+LimitCoversText TEXT | Kinds counted together in one limit, e.g. All trout and salmon.
+SizeRule TEXT [Keep this size or bigger, Keep this size or smaller, Keep only between the two, Let go between the two] | How to read the two sizes.
+OversizeAllowed INTEGER | How many over the largest size you may still keep.
+WhichOnesText TEXT | e.g. Males only, no egg-bearing females, antlers of 3 points or more on one side.
+HoursText TEXT | e.g. Half an hour before sunrise to sunset.
+ReportText TEXT | Tag it, check it in, or call it in, and how soon.
+SourceURL TEXT | The official page or booklet with this exact number.
+SourcePageText TEXT | e.g. 2026-27 booklet, page 14.
+CheckedDate DATE | The day you read it there. Numbers with no official page are not kept.
+@label SeasonName | Season
+@label IsOpenAllYear | Open all year
+@label YearlyLimit | Most in one year
+@label LimitUnit | Counted in
+@label LimitPer | For each
+@label LimitCoversText | Counted together with
+@label SizeRule | How sizes work
+@label OversizeAllowed | Bigger ones allowed
+@label WhichOnesText | Which ones
+@label HoursText | Hours
+@label ReportText | Tag or report it
+@label SourceURL | Official page
+@label SourcePageText | Page or section
+@label CheckedDate | Last checked
+@group Season and hours: SeasonName IsOpenAllYear HoursText ReportText
+@group Where this comes from: SourceURL SourcePageText CheckedDate
+check SourceURL IS NOT NULL OR (DailyLimit IS NULL AND PossessionLimit IS NULL AND YearlyLimit IS NULL AND MinimumInches IS NULL AND MaximumInches IS NULL AND OversizeAllowed IS NULL)
+check MinimumInches IS NULL OR MaximumInches IS NULL OR MaximumInches >= MinimumInches
 
 table ClimbingRoutes | A climb or boulder problem: grade, length, gear and where it is. Each try is its own row.
 @home J01
@@ -1284,7 +2123,7 @@ table ClimbingRoutes | A climb or boulder problem: grade, length, gear and where
 @subtitle EstablishmentID, ClimbKind
 @basic Name ClimbKind Grade GradeSystem EstablishmentID WallText IsProject Notes
 @list ClimbKind EstablishmentID IsProject SetUntilDate
-@group The climb: LengthFeet PitchCount BoltCount SteepnessText SafetyRating RackText DescentText
+@group The climb: LengthFeet PitchCount BoltCount SteepnessText SafetyRating RackText DescentText ClimbGradeID GradeNumber
 @group In a gym: IsIndoor HoldColorText SetUntilDate
 @group Outdoors: LandformID InfoURL
 @label ClimbKind | Kind of climb
@@ -1306,7 +2145,7 @@ Name TEXT!
 ClimbKind TEXT! [Boulder, Sport, Trad, Top rope, Auto belay, Alpine, Ice, Mixed, Via ferrata]
 Grade TEXT | As posted.
 GradeSystem TEXT [Yosemite (5.10a), V scale, French, Font, UIAA, Water ice, Gym colors, Other]
-GradeNumber INTEGER | For sorting: worked out from the grade and system.
+GradeNumber INTEGER | Filled from the grade's place in the grade list, so 5.9 sorts before 5.10a.
 EstablishmentID -> Establishments | Gym or crag.
 LandformID -> Landforms
 LengthFeet INTEGER
@@ -1324,6 +2163,8 @@ WallText TEXT | Wall, sector or boulder it is on, e.g. Left cave.
 HoldColorText TEXT | Gyms: the hold or tape color.
 SteepnessText TEXT [Slab, Straight up, Slightly steep, Overhang, Roof, Mixed] | How steep it is.
 SafetyRating TEXT [Well protected, PG-13, R, X, Unknown] | R: a fall could injure you badly. X: a fall could kill you.
+ClimbGradeID -> ClimbGrades | The grade, picked from the list. Fills in the sort number.
+@label ClimbGradeID | Grade, from the list
 
 table ClimbAttempts | One go at a route: style, falls, partner and how it went.
 @home J01
@@ -1358,6 +2199,31 @@ Rating INTEGER | 1 to 5: how much you liked it.
 Notes TEXT | Moves that worked.
 check TryCount >= 1
 check Rating IS NULL OR Rating BETWEEN 1 AND 5
+ImportID -> Imports | The file it came in with.
+@label ImportID | Came in with
+
+table ClimbGrades | The climbing grades in order, one row for each step of each system, with about what it is in the others. So 5.9 sorts before 5.10a, and a trip abroad makes sense.
+@home J01
+@reference
+@title Grade, GradeSystem
+@subtitle SortNumber
+@basic GradeSystem Grade SortNumber ClimbKind AboutText
+@list SortNumber AboutText
+@label GradeSystem | System
+@label SortNumber | Order
+@label ClimbKind | For
+@label AboutText | About the same as
+@label SourceName | Source
+GradeSystem TEXT! [Yosemite (5.10a), V scale, French, Font, UIAA, Water ice, Gym colors, Other]
+Grade TEXT! | As written, e.g. 5.10a, V3, 6b+.
+SortNumber INTEGER! | The same number means about the same difficulty, across the systems for ropes. Boulder grades have their own run of numbers.
+ClimbKind TEXT! =Rope [Rope, Boulder, Ice]
+AboutText TEXT | In the other systems. Charts disagree by a step.
+EstablishmentID -> Establishments | A gym's own colors.
+SourceName TEXT
+unique GradeSystem, Grade, EstablishmentID
+index GradeSystem, SortNumber
+@label EstablishmentID | One gym
 
 table CaveVisitDetails | The cave side of an outing: permit, lights, cleaning before and after to protect bats, and what you noticed.
 @done CleanedAfterDate
@@ -1383,7 +2249,7 @@ table CaveVisitDetails | The cave side of an outing: permit, lights, cleaning be
 @label MinutesUnderground | Time underground (minutes)
 @label AirAndWaterText | Air and water
 @label BatCount | Bats seen
-OutingID -> Outings! unique
+OutingID -> Outings! | Two caves in one day are two of these, with cleaning in between.
 LandformID -> Landforms
 CaveKind TEXT [Show cave, Wild cave, Lava tube, Sea cave, Mine]
 PermitID -> Permits
@@ -1401,6 +2267,7 @@ AirAndWaterText TEXT | Bad air, water level, rain forecast.
 BatCount INTEGER | Count without waking them. Never handle one.
 Notes TEXT
 check LightSourceCount IS NULL OR LightSourceCount >= 0
+unique OutingID, LandformID
 
 table OfflineMaps | A map kept on this device: topographic, historic, geologic, trail or chart, by area and year.
 @home J01
@@ -1502,9 +2369,9 @@ table WaterPlaces | A natural or public water you visit, follow or want to: beac
 @blur Latitude Longitude
 @basic Name WaterType EstablishmentID SwimmingAllowed DogRule HazardText IsWanted IsSpotPrivate Notes
 @list WaterType SwimmingAllowed IsWanted
-@group Where: PlaceKey Latitude Longitude SavedPlaceID PartOfWaterPlaceID
-@group Before you go: LifeguardText ParkingNotes WalkMiles HasShade AccessText InfoURL
-@group About the water: IsSaltwater FallHeightFeet FlowMonths FullLevelFeet RampLowestFeet
+@group Where: PlaceKey Latitude Longitude SavedPlaceID PartOfWaterPlaceID FlowsIntoWaterPlaceID
+@group Before you go: LifeguardText ParkingNotes WalkMiles HasShade AccessText InfoURL FeeText HoursText
+@group About the water: IsSaltwater FallHeightFeet FlowMonths FullLevelFeet RampLowestFeet AverageDepthFeet DeepestFeet MotorRule CleanBoatText
 @group Who looks after it: OrganizationID ProtectedByText EPABeachID WatershedCode WaterFeatureID
 @label WaterType | Kind of water
 @label EstablishmentID | Park it is in
@@ -1533,7 +2400,7 @@ Name TEXT!
 WaterType TEXT! [Ocean beach, Bay beach, Lake beach, Bay or sound, Lake, Reservoir, River, Creek, Spring, Hot spring, Waterfall, Swimming hole, Pond, Wetland, Tide pool, Reef or dive site, Surf break, Boat ramp or launch, Pier, Public pool, Other]
 EstablishmentID -> Establishments | The park or facility, with hours and fees.
 SavedPlaceID -> SavedPlaces
-PartOfWaterPlaceID -> WaterPlaces | The ramp on this lake, the spring on this river.
+PartOfWaterPlaceID -> WaterPlaces | The bigger water it is on: the ramp on this lake, the beach on this bay. Where a creek runs to goes under Flows into.
 PlaceKey TEXT
 Latitude DECIMAL(9,6)
 Longitude DECIMAL(9,6)
@@ -1559,6 +2426,20 @@ IsWanted BOOLEAN! =false
 IsSpotPrivate BOOLEAN! =false | Your fishing hole. Left out of exports.
 InfoURL TEXT
 Notes TEXT
+FlowsIntoWaterPlaceID -> WaterPlaces | Where its water goes next: creek to river to lake. This is how your watershed is drawn.
+FeeText TEXT | e.g. $5 a car, $10 to launch.
+HoursText TEXT | When it is open, if it has no park page.
+MotorRule TEXT [Any motor, No wake, Small motors only, Electric only, No motors, Unknown]
+CleanBoatText TEXT | Inspection or clean, drain and dry rules at the ramp.
+AverageDepthFeet DECIMAL(6,1)
+DeepestFeet DECIMAL(7,1)
+@label FlowsIntoWaterPlaceID | Flows into
+@label FeeText | Fees
+@label HoursText | Hours
+@label MotorRule | Motors
+@label CleanBoatText | Boat cleaning rules
+@label AverageDepthFeet | Average depth (feet)
+@label DeepestFeet | Deepest (feet)
 
 table PaddleRoutes | A stretch of water you paddle or float: where you get on, where you get off, how long, how hard and what to carry around.
 @home J01
@@ -1628,6 +2509,17 @@ FloodStageFeet DECIMAL(7,2) | Above this the river leaves its banks.
 SourceURL TEXT
 IsActive BOOLEAN! =true
 unique Agency, StationCode
+ActionStageFeet DECIMAL(7,2) | Time to get ready.
+ModerateFloodFeet DECIMAL(7,2) | Some buildings and roads near the river flood.
+MajorFloodFeet DECIMAL(7,2) | Many do, and people may have to leave.
+RecordHighFeet DECIMAL(7,2) | The highest ever measured, for scale.
+CheckedDate DATE
+@label ActionStageFeet | Get-ready level (feet)
+@label ModerateFloodFeet | Moderate flood level (feet)
+@label MajorFloodFeet | Major flood level (feet)
+@label RecordHighFeet | Highest ever (feet)
+@label CheckedDate | Last checked
+@group Flood levels: ActionStageFeet FloodStageFeet ModerateFloodFeet MajorFloodFeet RecordHighFeet CheckedDate
 
 table WaterPlaceStations | Which station speaks for which water, and how far to trust it.
 @home J02
@@ -1715,9 +2607,9 @@ table CatchDetails | The fishing side of a sighting: length, weight, bait, water
 @title SightingID, LengthInches
 @basic SightingID LengthInches WeightPounds WhatHappened BaitOrLureText Method FishedFrom Notes
 @list WeightPounds WhatHappened BaitOrLureText
-@group The fish: GirthInches IsWeightEstimated KeptCount TagReported PantryItemID MealsPerMonthAtTime
+@group The fish: GirthInches IsWeightEstimated KeptCount TagReported PantryItemID MealsPerMonthAtTime FishAdvisoryID MeasuredHow
 @group The spot and the water: WaterDepthFeet WaterTempF TideStage SkyText
-@group Gear and license: RodBelongingID PersonDocumentID
+@group Gear and license: RodBelongingID PersonDocumentID LineAndHookText
 @label SightingID | The catch
 @label LengthInches | Length (inches)
 @label WeightPounds | Weight (pounds)
@@ -1757,6 +2649,12 @@ check LengthInches IS NULL OR LengthInches >= 0
 check WeightPounds IS NULL OR WeightPounds >= 0
 GirthInches DECIMAL(6,2) | Around the thickest part. With the length it gives a fair weight without a scale.
 FishedFrom TEXT [Shore, Pier or dock, Wading, Kayak or canoe, Boat, On the ice, Other]
+FishAdvisoryID -> FishAdvisories | The state's advice that day.
+MeasuredHow TEXT [Nose to tail tip, Nose to fork, Shell width, Not sure] | Rules name one. Fork length reads shorter.
+LineAndHookText TEXT | e.g. 6 lb line, size 8 hook.
+@label FishAdvisoryID | State's eating advice
+@label MeasuredHow | Measured from
+@label LineAndHookText | Line and hook
 
 table FishAdvisories | A state's published advice on how often to eat a fish from a water, by who is eating. No row means no advice was found, not that it is fine.
 @home J02
@@ -1765,7 +2663,7 @@ table FishAdvisories | A state's published advice on how often to eat a fish fro
 @basic SpeciesID WaterPlaceID Audience DoNotEat MealsPerMonth Contaminant SourceName CheckedDate
 @list DoNotEat MealsPerMonth Contaminant CheckedDate
 @group Which fish and where: PlaceKey AreaText OverInches
-@group Eating it: MealSizeOunces PrepText
+@group Eating it: MealSizeOunces PrepText AudienceText UnderAge AdviceText
 @group Where this comes from: SourceURL IssuedDate
 @label PlaceKey | Town, county or state
 @label AreaText | Area
@@ -1793,8 +2691,14 @@ PrepText TEXT | Trimming that lowers some chemicals. It does nothing for mercury
 SourceName TEXT! | The state agency that published it.
 SourceURL TEXT
 IssuedDate DATE
-CheckedDate DATE! =today
+CheckedDate DATE! =today | The day you read it on the state's page.
 check WaterPlaceID IS NOT NULL OR PlaceKey IS NOT NULL
+AudienceText TEXT | Who it covers in the state's own words, e.g. Women of childbearing age and children under 15.
+UnderAge INTEGER | For children: up to this age.
+AdviceText TEXT | The state's sentence, word for word.
+@label AudienceText | Who, in their words
+@label UnderAge | Children under
+@label AdviceText | The advice, word for word
 
 table Dives | One dive or snorkel: depth, time, visibility, gas, gear and buddy. What you saw is in sightings.
 @home J02
@@ -1871,6 +2775,8 @@ OxygenPercent INTEGER | Nitrox: the number on the tank, e.g. 32. It sets how dee
 ComputerBelongingID -> Belongings | The dive computer you wore.
 ProfileAttachmentID -> Attachments | The file saved from your dive computer.
 check OxygenPercent IS NULL OR OxygenPercent BETWEEN 1 AND 100
+ImportID -> Imports | The file it came in with.
+@label ImportID | Came in with
 
 table TestedWaters | Water you look after and test: a well, tap, pond, pool, hot tub, aquarium or rain barrel.
 @done Status = Gone, Closed for season
@@ -1945,11 +2851,16 @@ LabOrganizationID -> Organizations
 AttachmentID -> Attachments | The lab report.
 ReasonText TEXT | Yearly check, after a flood, new baby, taste or smell.
 PercentWaterChanged DECIMAL(5,1) | e.g. 25 for a quarter of the tank.
-AddedText TEXT | What you put in and how much.
+AddedText TEXT | What you put in and how much, e.g. 1 lb of shock at dusk.
 Cost DECIMAL(8,2) | Lab fee or kit, once.
 Notes TEXT
 check TestedWaterID IS NOT NULL OR WaterPlaceID IS NOT NULL
 TransactionID -> Transactions | The payment in your accounts, so it counts once.
+ProductID -> Products | What you added.
+DoneByPersonID -> People | Empty means you.
+@label ProductID | Product added
+@label DoneByPersonID | Who did it
+@group Who and what: ProductID DoneByPersonID
 table WaterTestResults | Each number from a test, beside the range you aim for.
 @home J02
 @also G01 G05 J06
@@ -1957,6 +2868,7 @@ table WaterTestResults | Each number from a test, beside the range you aim for.
 @title Measure, Value
 @basic WaterTestID Measure Value Unit ResultText TargetLow TargetHigh
 @list TargetLow TargetHigh Unit
+@group Read against: WaterTargetID WaterLimitID TargetSource Compared
 @label WaterTestID | Test
 @label OtherMeasure | What you measured
 @label Value | Result
@@ -1970,10 +2882,59 @@ OtherMeasure TEXT | Fill this in when you picked Other.
 Value DECIMAL(12,4)
 ResultText TEXT | e.g. Not found, or Present.
 Unit TEXT | ppm, ppb, °F, dKH.
-TargetLow DECIMAL(12,4) | Filled for this kind of water; change it for your fish or your doctor's advice.
+TargetLow DECIMAL(12,4) | Filled from the guide for this kind of water; change it for your fish or your doctor's advice.
 TargetHigh DECIMAL(12,4)
 TargetSource TEXT
 check Value IS NOT NULL OR ResultText IS NOT NULL
+Compared TEXT! =Exactly [Exactly, Less than, More than] | Labs write "less than 1" when they can't measure any lower.
+WaterTargetID -> WaterTargets | The guide the range came from.
+@label Compared | Exactly, or less than
+@label WaterTargetID | Range from this guide
+WaterLimitID -> WaterLimits | For drinking water: the limit it was read against.
+@label WaterLimitID | Drinking water limit
+atmostone WaterTargetID, WaterLimitID
+
+table WaterTargets | The range to aim for in a pool, hot tub, fish tank, pond or bird bath. Each test result is set beside its row. Drinking water limits are kept with your home, under Water limits.
+@home J02
+@also G05 J06
+@reference
+@title Measure, WaterKind, ForText
+@basic WaterKind Measure ForText LowValue HighValue Unit LimitKind WhatToDoText SourceName
+@list ForText LowValue HighValue Unit LimitKind
+@group More: SpeciesID ActAboveValue TestEveryDays WhyText HowOftenText
+@group Where this comes from: SourceURL CheckedDate
+@label WaterKind | Kind of water
+@label ForText | For
+@label SpeciesID | For this animal
+@label LowValue | Good from
+@label HighValue | Good to
+@label LimitKind | What kind of number
+@label ActAboveValue | Act at once above
+@label TestEveryDays | Usually tested every (days)
+@label WhyText | Why it matters
+@label WhatToDoText | First thing to do when it is off
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+WaterKind TEXT! [Pond, Pool, Hot tub, Freshwater aquarium, Saltwater aquarium, Reptile water, Rain barrel, Fountain, Lake or river] | The same words your tested water uses.
+Measure TEXT! [pH, Ammonia, Nitrite, Nitrate, Free chlorine, Combined chlorine, Bromine, Alkalinity, Hardness, Cyanuric acid, Salinity, Phosphate, Calcium, Magnesium, Dissolved solids, Oxygen, Temperature, Filter pressure, Iron, Lead, Copper, Arsenic, Coliform bacteria, E. coli, PFAS, Radon, Clarity, Other]
+ForText TEXT | e.g. Most tropical fish, Goldfish, Pools using cyanuric acid. Empty means all of them.
+SpeciesID -> Species
+LowValue DECIMAL(12,4)
+HighValue DECIMAL(12,4)
+Unit TEXT | ppm, ppb, °F, dKH. The same unit as on the strip.
+LimitKind TEXT! =Range to aim for [Range to aim for, Health advice, State or local rule]
+ActAboveValue DECIMAL(12,4) | e.g. 1 ppm ammonia: change water now.
+TestEveryDays INTEGER | e.g. 1 for a hot tub in use, 7 for a fish tank.
+WhyText TEXT
+WhatToDoText TEXT | e.g. Change a quarter of the water, then test again.
+SourceName TEXT!
+SourceURL TEXT
+CheckedDate DATE
+unique WaterKind, Measure, ForText, LimitKind
+check LowValue IS NOT NULL OR HighValue IS NOT NULL
+HowOftenText TEXT | e.g. Twice a day while people are using it.
+@label HowOftenText | How often to test
 
 # ============================================================ J04 Plants
 use PlantSpecies | How to grow one kind of plant: sun, water, spacing, timing. Its name and warnings are on its species page.
@@ -1982,12 +2943,12 @@ use PlantSpecies | How to grow one kind of plant: sun, water, spacing, timing. I
 @title SpeciesID
 @basic SpeciesID PlantType Sunlight WaterNeeds HardinessZones DaysToMaturity SpacingInches WaterEveryDays Notes
 @list PlantType Sunlight WaterNeeds HardinessZones
-@group When to plant: SowIndoorsWeeks SowOutdoorsWeeks PlantOutWeeks FallPlantWeeks DaysToSprout SeedPrepText ColdWeeks SeedDepthInches
-@group Size and space: HeightInches SpreadInches RowSpacingInches RotationYears
-@group Care: WinterWaterEveryDays FertilizeEveryDays HumidityText SoilText SoilPHLow SoilPHHigh LightFootCandlesLow LightFootCandlesHigh
+@group When to plant: SowIndoorsWeeks SowOutdoorsWeeks PlantOutWeeks FallPlantWeeks DaysToSprout SeedPrepText ColdWeeks SeedDepthInches SowAgainEveryDays SeedKeepsYears HarvestSignText
+@group Size and space: HeightInches SpreadInches RowSpacingInches RotationYears PotGallons LivesYears TreeGrowthFactor
+@group Care: WinterWaterEveryDays FertilizeEveryDays HumidityText SoilText SoilPHLow SoilPHHigh LightFootCandlesLow LightFootCandlesHigh WaterInchesPerWeek PruneMonths PruneText
 @group Cold and heat: LowestZone HighestZone LowestTempF HighestTempF ChillHours IsPerennial
 @group Flowers and more plants: BloomMonths PollinationText GoodForWildlife PropagationText IsProtectedByPatent
-@group Where this comes from: SourceName SourceURL
+@group Where this comes from: SourceName SourceURL CheckedDate
 @label PlantType | Kind of plant
 @label WaterNeeds | Water
 @label DaysToMaturity | Days to harvest or bloom
@@ -2064,6 +3025,26 @@ use PlantSpecies | How to grow one kind of plant: sun, water, spacing, timing. I
 +SeedPrepText TEXT | What the seed needs first: soak overnight, nick the coat, leave uncovered for light.
 +ColdWeeks INTEGER | Weeks of damp cold before the seed will sprout, as many native flowers need.
 +ChillHours INTEGER | Fruit trees: hours below 45 °F each winter to set fruit. Too few here means no apples.
++HarvestSignText TEXT | Garden crops: how to tell it is ready, e.g. firm and fully colored; garlic when half the leaves are brown.
++SeedKeepsYears INTEGER | How long seed of this kind usually keeps in a cool dry place.
++SowAgainEveryDays INTEGER | For a steady supply, e.g. 14 for lettuce. Empty if you sow it once.
++PruneMonths TEXT | e.g. 2,3. Month numbers.
++PruneText TEXT | How to prune it, and what not to cut, e.g. blooms on last year's wood: cut right after flowers fade.
++TreeGrowthFactor DECIMAL(3,1) | Trees: inches across the trunk times this is a rough age.
++LivesYears INTEGER | How long it usually lives.
++PotGallons DECIMAL(5,1) | Smallest pot it is happy in, full grown.
++WaterInchesPerWeek DECIMAL(3,1) | Garden crops in summer; rain counts.
++CheckedDate DATE
+@label HarvestSignText | How to tell it is ready
+@label SeedKeepsYears | Seed keeps (years)
+@label SowAgainEveryDays | Sow again every (days)
+@label PruneMonths | Prune in (months)
+@label PruneText | How to prune
+@label TreeGrowthFactor | Tree age factor
+@label LivesYears | Usually lives (years)
+@label PotGallons | Smallest pot (gallons)
+@label WaterInchesPerWeek | Water a week (inches)
+@label CheckedDate | Last checked
 
 table PlantCompanions | Plants that do well, or badly, side by side.
 @home J04
@@ -2082,6 +3063,38 @@ Reason TEXT
 Evidence TEXT! =Tradition [Studied, Tradition] | Tradition means gardeners say so and nobody has proved it.
 SourceURL TEXT
 unique PlantSpeciesID, OtherPlantSpeciesID
+
+table PlantingWindows | When a state's own calendar says to sow or set out one crop, by area. In hot-winter places, counting from frost gives the wrong answer, so these dates win.
+@home J04
+@reference
+@part PlantSpecies
+@title PlantSpeciesID, ActionType, AreaText
+@basic PlantSpeciesID ActionType PlaceKey AreaText StartMonthDay EndMonthDay SourceName
+@list AreaText StartMonthDay EndMonthDay SourceName
+@group More: SeasonText Notes SourceURL CheckedDate
+@label PlantSpeciesID | Plant
+@label ActionType | What to do
+@label PlaceKey | State or county
+@label AreaText | Part of the state
+@label StartMonthDay | From
+@label EndMonthDay | To
+@label SeasonText | Which crop
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+PlantSpeciesID -> PlantSpecies!
+ActionType TEXT! [Start seed inside, Sow outside, Plant out, Harvest]
+PlaceKey TEXT!
+AreaText TEXT | e.g. North, Central, South; or zone 9.
+SeasonText TEXT [Spring crop, Fall crop, Winter crop, All year]
+StartMonthDay TEXT! | MM-DD. A start later than the end runs past New Year.
+EndMonthDay TEXT! | MM-DD.
+Notes TEXT
+SourceName TEXT! | e.g. the state extension planting guide.
+SourceURL TEXT
+CheckedDate DATE
+unique PlantSpeciesID, ActionType, PlaceKey, AreaText, StartMonthDay
+check length(StartMonthDay) = 5 AND length(EndMonthDay) = 5
 
 use Gardens | A garden, greenhouse, balcony, community plot or indoor collection.
 @home J04
@@ -2144,6 +3157,13 @@ use GardenBeds | A bed, row, trellis or group of pots, placed on the garden's gr
 +HasLeadConcern BOOLEAN! =false | Near old paint or a busy road: test before growing food.
 +RemovedDate DATE | You took the bed out; what grew there stays.
 +Notes TEXT
++FrostExposure TEXT [Average, Frosts first, Sheltered] | Cold air sinks: a low corner frosts first, a bed by a south wall last.
++CoverKind TEXT [Open, Row cover, Cold frame, Low tunnel, Greenhouse] | What is over it right now. Tonight's frost list leaves out what is already covered.
++WaterAccessText TEXT | e.g. Hose reaches; can only.
+@label FrostExposure | Frost here
+@label CoverKind | Covered by
+@label WaterAccessText | Water
+@group Cold and water: FrostExposure CoverKind WaterAccessText
 
 table LightSpots | A spot indoors where plants live: which window, how far, what blocks it. Seymour estimates the light; a reading beats the estimate.
 @home J04
@@ -2169,13 +3189,37 @@ WindowSize TEXT [Small, Medium, Large, Floor to ceiling]
 BlockedBy TEXT [Nothing, Sheer curtain, Trees, Building close by, Porch roof, Tinted glass]
 GrowLightHours DECIMAL(4,1)
 GrowLightBelongingID -> Belongings
-MeasuredFootCandles INTEGER | From a light meter or phone app.
+MeasuredFootCandles INTEGER | The newest reading. Each one is kept with its date under Light readings.
 MeasuredDate DATE
 HasColdDraft BOOLEAN! =false
 HasHeatVent BOOLEAN! =false
 PetsCanReach TEXT! =Yes [Yes, No] | A cat on a shelf counts.
 KidsCanReach TEXT! =Yes [Yes, No]
 Notes TEXT
+
+table LightReadings | One light reading at a spot, by meter, phone or shadow test. Winter and summer differ more than you think, so keep one of each.
+@home J04
+@part LightSpots
+@title LightSpotID, ReadDate
+@date ReadDate | Happened
+@basic LightSpotID ReadDate ReadTime FootCandles HowMeasured SkyWas SunHours
+@list FootCandles HowMeasured SkyWas SunHours
+@label LightSpotID | Light spot
+@label ReadDate | Date
+@label ReadTime | Time
+@label FootCandles | Light (foot-candles)
+@label HowMeasured | Measured with
+@label SkyWas | Sky
+@label SunHours | Hours of direct sun
+LightSpotID -> LightSpots!
+ReadDate DATE! =today
+ReadTime TEXT | Local time, HH:MM. Noon is best.
+FootCandles INTEGER | Lux divided by 10.8.
+HowMeasured TEXT! =Phone app [Light meter, Phone app, Phone camera, Shadow test]
+SkyWas TEXT [Clear, Some clouds, Overcast, Lights on]
+SunHours DECIMAL(4,1) | Sun right on the leaves that day.
+Notes TEXT
+check FootCandles IS NOT NULL OR SunHours IS NOT NULL
 
 use Plantings | Every plant you grow: a houseplant, a tree, a row of beans, a pot on the porch. Its care, problems, pictures and harvests hang on it.
 @done Status = Done, Died, Given away for ExpectedHarvestDate, BringInByDate, PlanToSowDate, PlanToPlantDate
@@ -2197,8 +3241,8 @@ use Plantings | Every plant you grow: a houseplant, a tree, a row of beans, a po
 @date PlanToPlantDate | Due | 3 | Plant it out
 @basic SpeciesID Nickname Variety LocationText PlantedDate Status Health PetsCanReach Notes
 @list Status Health LocationText PlantedDate
-@group Where it lives: HomeID RoomID LightSpotID GardenID GardenBedID IsOutsideNow LivesOutsideInSummer BringInByDate KidsCanReach HazardSeenAt
-@group This season: Quantity SeasonYear StartMethod PlanToSowDate SownDate PlanToPlantDate ExpectedHarvestDate SowAgainEveryDays LostCount
+@group Where it lives: HomeID RoomID LightSpotID GardenID GardenBedID IsOutsideNow LivesOutsideInSummer BringInByDate KidsCanReach HazardSeenAt FrostExposure CoverKind
+@group This season: Quantity SeasonYear StartMethod PlanToSowDate SownDate PlanToPlantDate ExpectedHarvestDate SowAgainEveryDays LostCount ExpectedAmountText
 @group Pot and soil: PotInches PotKind HasDrainHole SoilMixText
 @group Where it came from: AcquiredDate AcquiredFrom SellerOrganizationID GiftFromPersonID Cost TransactionID ProductID ReceiptAttachmentID GuaranteeEndDate GuaranteeUsedDate SeedID PropagationID ReplacesPlantingID
 @group On the bed plan: LeftInches TopInches SpreadInches
@@ -2291,6 +3335,12 @@ use Plantings | Every plant you grow: a houseplant, a tree, a row of beans, a po
 +PlanToPlantDate DATE | When to move it outside or into its bed. Filled from your frost dates.
 +SowAgainEveryDays INTEGER | For a steady supply: sow a little more every so many days, e.g. 14 for lettuce.
 +GuaranteeUsedDate DATE | The day they replaced or refunded it.
++FrostExposure TEXT [Average, Frosts first, Sheltered] | For a pot on the porch, or a plant with no bed.
++CoverKind TEXT [None, Cloth or frost cover, Cold frame, Greenhouse, Mulched for winter] | What protects it now.
++ExpectedAmountText TEXT | What you hope to pick, e.g. 40 pounds, two for the freezer.
+@label FrostExposure | Frost here
+@label CoverKind | Protected by
+@label ExpectedAmountText | Hoping for
 
 use PlantCareSchedules | What a plant, bed or lawn needs and how often. The date moves with season, rain and heat.
 @home J04
@@ -2347,6 +3397,7 @@ use PlantCareSchedules | What a plant, bed or lawn needs and how often. The date
 +SitterOrder INTEGER
 +SitterNote TEXT | e.g. 1 cup, only if the top inch is dry. Shut the door: toxic to cats.
 ~NextDueDate DATE | Move it any time. It moves on by itself when you log the care.
+@done PlantingID.Status = Done, Died, Given away
 
 use PlantCareLogs | What was done or noticed, and by whom. Skipped for rain counts too.
 @home J04
@@ -2355,7 +3406,7 @@ use PlantCareLogs | What was done or noticed, and by whom. Skipped for rain coun
 @basic PlantingID CareType DoneAt AmountText WasSkipped DoneByPersonID Notes
 @list DoneByPersonID AmountText WasSkipped
 @group For a bed or lawn: GardenBedID LawnID
-@group Measurements: WaterGallons HeightInches LeafCount MinutesSpent
+@group Measurements: WaterGallons HeightInches LeafCount MinutesSpent SoilWas Health PotInches
 @group Moved to: MovedToLightSpotID MovedToGardenBedID
 @group More: SkipReason ProductID PlantCareScheduleID SitterVisitID
 @label PlantingID | Plant
@@ -2394,6 +3445,12 @@ use PlantCareLogs | What was done or noticed, and by whom. Skipped for rain coun
 +SitterVisitID -> SitterVisits | Done by a sitter while you were away.
 +oneof PlantingID, GardenBedID, LawnID
 +index PlantingID, DoneAt
++Health TEXT [Thriving, Fine, Struggling, Resting] | How it looked that day. The plant's page shows the newest; this keeps the story.
++PotInches DECIMAL(4,1) | After a repotting: the new pot, across the top.
++SoilWas TEXT [Dry, Damp, Wet] | An inch or two down, before you watered. This is what teaches the schedule.
+@label Health | How it looked
+@label PotInches | New pot (inches)
+@label SoilWas | Soil was
 
 use Harvests | What you picked, how much, what it would have cost, and where it went. Garden, trees and mushroom kits.
 @home J04
@@ -2404,8 +3461,8 @@ use Harvests | What you picked, how much, what it would have cost, and where it 
 @money SoldFor | Earned | HarvestDate
 @basic PlantingID HarvestDate Quantity Unit Pounds WentTo TasteRating Notes
 @list Quantity Unit WentTo StoreValue
-@group Worth: StorePrice StoreValue SoldFor
-@group Where it went: PantryItemID FoodID GivenToPersonID
+@group Worth: StorePrice StoreValue SoldFor PriceFrom TransactionID
+@group Where it went: PantryItemID FoodID GivenToPersonID GivenToOrganizationID
 @group Mushrooms: MushroomGrowID FlushNumber
 @group More: PickedByPersonID
 @label PlantingID | Plant
@@ -2437,6 +3494,12 @@ use Harvests | What you picked, how much, what it would have cost, and where it 
 +check TasteRating IS NULL OR TasteRating BETWEEN 1 AND 5
 +oneof PlantingID, MushroomGrowID
 +check SoldFor IS NULL OR StoreValue IS NULL
++TransactionID -> Transactions | The money in your accounts when you sold it, so it counts once.
++GivenToOrganizationID -> Organizations | A food pantry or school you gave it to.
++PriceFrom TEXT [Store shelf, Farmers market, My receipt, Last time, My guess] | Where the store price came from.
+@label TransactionID | Money in the bank
+@label GivenToOrganizationID | Given to (group)
+@label PriceFrom | Price from
 
 use Seeds | Your seed box: packets, saved seed and bulbs, with age, sprouting tests and what you can trade.
 @home J04
@@ -2477,7 +3540,7 @@ use Seeds | Your seed box: packets, saved seed and bulbs, with age, sprouting te
 +DaysToMaturity INTEGER | From the packet; beats the species page.
 +GoodForYears INTEGER | How long this kind usually keeps. Old seed isn't bad seed, it just sprouts less.
 +SproutTestedDate DATE
-+SproutPercent INTEGER | Ten seeds in a damp paper towel: seven up is 70.
++SproutPercent INTEGER | From your newest sprouting test: seven of ten up is 70.
 +StorageLocationID -> StorageLocations
 +SeedType TEXT [Open-pollinated, Hybrid, Heirloom, Unknown] | Saved hybrid seed doesn't come true.
 +IsTreated BOOLEAN! =false | Coated with fungicide: gloves on, away from children and birds.
@@ -2486,6 +3549,33 @@ use Seeds | Your seed box: packets, saved seed and bulbs, with age, sprouting te
 +check SpeciesID IS NOT NULL OR Variety IS NOT NULL
 +IsOrganic BOOLEAN | Certified organic on the packet. Empty means it doesn't say.
 +TransactionID -> Transactions | The payment in your accounts, so it counts once.
+
+table SeedTests | One sprouting test: how many seeds you laid in a damp towel and how many came up. Old seed gets one each winter.
+@home J04
+@part Seeds
+@title SeedID, StartedDate
+@done CountedDate
+@date StartedDate | Happened
+@date CountOnDate | Due | 0 | Count the sprouts
+@basic SeedID StartedDate SeedsTested CountOnDate SeedsSprouted CountedDate Notes
+@list SeedsTested SeedsSprouted CountOnDate CountedDate
+@label SeedID | Seed packet
+@label StartedDate | Started on
+@label SeedsTested | Seeds tested
+@label SeedsSprouted | Sprouted
+@label CountOnDate | Count on
+@label CountedDate | Counted on
+@label TemperatureF | Temperature (°F)
+SeedID -> Seeds!
+StartedDate DATE! =today
+SeedsTested INTEGER! =10
+CountOnDate DATE | Filled from how many days this kind takes to sprout.
+SeedsSprouted INTEGER | The packet's percent is worked out from the newest test.
+CountedDate DATE
+TemperatureF INTEGER
+Notes TEXT
+check SeedsTested > 0
+check SeedsSprouted IS NULL OR SeedsSprouted BETWEEN 0 AND SeedsTested
 table Propagations | A batch of cuttings, divisions, layers or grafts: method, date and how many took.
 @home J04
 @title SpeciesID, Variety, Method, StartedDate
@@ -2560,6 +3650,53 @@ LocalServiceID -> LocalServices | Who mows it.
 MowerBelongingID -> Belongings
 IsBeingReplaced BOOLEAN! =false | Turning lawn into natives.
 Notes TEXT
+SoilTestID -> SoilTests | The test its feeding plan follows.
+ServiceDayText TEXT | When they come, e.g. Every other Thursday.
+@label SoilTestID | Soil test
+@label ServiceDayText | Mowing day
+
+table LawnGuides | What one kind of grass needs in one part of the country: when to mow, feed, seed and aerate, how high and how much for 1,000 square feet.
+@home J04
+@also G01
+@reference
+@title CareType, GrassType, AreaText
+@basic GrassType CareType AreaText StartMonthDay EndMonthDay AmountPer1000 AmountOf SourceName
+@list AreaText StartMonthDay EndMonthDay AmountPer1000 AmountOf
+@group More: PlaceKey MowLowInches MowHighInches TimesAYear HowToText AvoidText
+@group Where this comes from: SourceURL CheckedDate
+@label CareType | What to do
+@label GrassType | Grass
+@label PlaceKey | State
+@label AreaText | Area
+@label StartMonthDay | From
+@label EndMonthDay | To
+@label AmountPer1000 | Pounds for 1,000 square feet
+@label AmountOf | Pounds of
+@label MowLowInches | Mow at least (inches)
+@label MowHighInches | Mow at most (inches)
+@label TimesAYear | Times a year
+@label HowToText | How
+@label AvoidText | Never
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+GrassType TEXT! [St. Augustine, Bermuda, Zoysia, Bahia, Centipede, Buffalo, Tall fescue, Fine fescue, Kentucky bluegrass, Ryegrass, Clover or low meadow, Mixed]
+CareType TEXT! [Mow, Fertilize, Overseed, Aerate, Lime, Dethatch, Water, Weed]
+PlaceKey TEXT | The state whose extension office says so.
+AreaText TEXT | e.g. Cool-season north, or Central Florida.
+StartMonthDay TEXT | MM-DD. The best time to do it.
+EndMonthDay TEXT | MM-DD.
+AmountPer1000 DECIMAL(6,2) | Seymour multiplies by the size of your lawn.
+AmountOf TEXT [Nitrogen, Seed, Lime]
+MowLowInches DECIMAL(3,1)
+MowHighInches DECIMAL(3,1)
+TimesAYear INTEGER
+HowToText TEXT
+AvoidText TEXT | e.g. No feeding in July heat. A local fertilizer ban beats this page.
+SourceName TEXT!
+SourceURL TEXT
+CheckedDate DATE
+unique GrassType, CareType, PlaceKey, AreaText, StartMonthDay
 
 table TreeDetails | What a tree adds to its plant page: size, age, distance to the house, protection and what it shades.
 @home J04
@@ -2570,7 +3707,7 @@ table TreeDetails | What a tree adds to its plant page: size, age, distance to t
 @list TrunkInches HeightFeet FeetFromHouse OwnedBy
 @group Rules: IsProtected PermitID NeighborPersonID
 @group Worth: ShadesText YearlySavings AppraisedValue AppraisedDate
-@group Size: CrownFeet AgeAsOfYear
+@group Size: CrownFeet AgeAsOfYear AgeFrom
 @label PlantingID | Tree
 @label AgeYears | Age (years)
 @label AgeAsOfYear | Age written down in
@@ -2598,10 +3735,12 @@ IsProtected BOOLEAN! =false | Some cities need a permit to cut it.
 PermitID -> Permits
 ShadesText TEXT | e.g. West windows after 2 PM.
 YearlySavings DECIMAL(8,2) | Shade and energy value, from the federal tree calculator.
-AppraisedValue DECIMAL(10,2) | For an insurance or damage claim.
+AppraisedValue DECIMAL(10,2) | For an insurance or damage claim. It is already part of what your home is worth, so it isn't added again.
 AppraisedDate DATE
-@money AppraisedValue | Owned | AppraisedDate
+@money AppraisedValue | Price | AppraisedDate
 @money YearlySavings | Saved
+AgeFrom TEXT [Planted it, Old records, Counted rings, Worked out from the trunk, A guess]
+@label AgeFrom | How you know its age
 
 table TreeChecks | One look at a tree, by you or an arborist: risk signs, what was cut and what to do next.
 @home J04
@@ -2615,7 +3754,7 @@ table TreeChecks | One look at a tree, by you or an arborist: risk signs, what w
 @list CheckedBy RiskLevel WorkAdvised NextCheckDate Cost
 @group More signs: HasFungusAtBase HasHollow HasThinCrown RiskLevel
 @group Size: TrunkInches HeightFeet
-@group The visit: LocalServiceID OrganizationID CalendarEventID IsInsuredChecked WorkDone Cost AttachmentID
+@group The visit: LocalServiceID OrganizationID CalendarEventID IsInsuredChecked WorkDone Cost AttachmentID WorkKind
 @label PlantingID | Tree
 @label OrganizationID | City or power company
 @label CalendarEventID | Calendar entry
@@ -2654,6 +3793,10 @@ AttachmentID -> Attachments | The written report.
 NextCheckDate DATE | Kept on the newest check only; a new check clears the old date.
 Notes TEXT
 TransactionID -> Transactions | The payment in your accounts, so it counts once.
+@done PlantingID.Status = Done, Died, Given away
+WorkKind TEXT [Just a look, Pruned, Cabled or braced, Treated, Cut down, Stump ground] | What was done that day.
+@label WorkKind | Kind of work
+@label WorkDone | What was done
 table ForagingSpots | A place you pick something each year: what, when, whose land, which rule. Private by default.
 @home J04
 @also J05 F02
@@ -2700,9 +3843,40 @@ SeasonEndMonthDay TEXT
 NextLookDate DATE
 SprayOrPollutionText TEXT | Roads, railways, sprayed fields, old industry.
 LeaveText TEXT | How much you leave so it comes back.
-LastYearText TEXT | e.g. Peak May 3, about two pounds.
+LastYearText TEXT | Filled from your newest look, e.g. Peak May 3, about two pounds.
 Notes TEXT
 IsGone BOOLEAN! =false | Built on, mowed or picked out. Its notes stay and the reminders end.
+
+table ForagingLooks | One look at a spot: too early, just right, all gone, somebody beat you to it. The years line up and tell you when to go back.
+@home J04
+@also J05
+@part ForagingSpots
+@title ForagingSpotID, LookDate, WasIt
+@date LookDate | Happened
+@blur ForagingSpotID Notes
+@basic ForagingSpotID LookDate WasIt AmountTakenText AmountLeftText Notes
+@list WasIt AmountTakenText AmountLeftText DaysAfterRain
+@group More: DaysAfterRain RainInches SightingID OutingID PersonID
+@label ForagingSpotID | Which spot
+@label LookDate | Date
+@label WasIt | How it was
+@label AmountTakenText | How much you took
+@label AmountLeftText | How much you left
+@label DaysAfterRain | Days since a good rain
+@label RainInches | That rain (inches)
+@label SightingID | What you found
+@label PersonID | Who went
+ForagingSpotID -> ForagingSpots!
+LookDate DATE! =today
+WasIt TEXT! [Nothing yet, Just starting, At its best, Going over, Finished, Already picked, Spot damaged]
+AmountTakenText TEXT | e.g. 1 quart.
+AmountLeftText TEXT | e.g. Left about two thirds.
+DaysAfterRain INTEGER
+RainInches DECIMAL(4,2)
+SightingID -> Sightings
+OutingID -> Outings
+PersonID -> People | Empty means you.
+Notes TEXT
 
 table SoilTests | A soil test result for a bed, garden or lawn, and what the lab says to add.
 @home J04
@@ -2719,7 +3893,6 @@ table SoilTests | A soil test result for a bed, garden or lawn, and what the lab
 @group Salt and lead: SaltLevel LeadPPM
 @group Texture and drainage: SoilTexture DrainInchesPerHour
 @group The lab: LabOrganizationID LabText AttachmentID Cost
-@group What you did: AmendedDate
 @label SampleText | What you sampled
 @label LabText | Lab, by name
 @label LabOrganizationID | Lab
@@ -2766,6 +3939,34 @@ Cost DECIMAL(8,2)
 RetestDate DATE | Every three years is plenty for most yards. Kept on the newest test only.
 atmostone GardenID, GardenBedID, LawnID, CompostPileID
 TransactionID -> Transactions | The payment in your accounts, so it counts once.
+CropText TEXT | What you told the lab you want to grow. Their advice is for that.
+CEC DECIMAL(5,1) | How well the soil holds food, from a lab report.
+SulfurPPM DECIMAL(7,1)
+IronPPM DECIMAL(7,1)
+ManganesePPM DECIMAL(7,1)
+ZincPPM DECIMAL(7,1)
+CopperPPM DECIMAL(7,1)
+BoronPPM DECIMAL(7,1)
+ArsenicPPM DECIMAL(7,1)
+LimePoundsPer1000 DECIMAL(6,1) | The lab's advice as numbers, for 1,000 square feet, so Seymour can multiply by your bed or lawn.
+NitrogenPoundsPer1000 DECIMAL(6,2)
+PhosphatePoundsPer1000 DECIMAL(6,2)
+PotashPoundsPer1000 DECIMAL(6,2)
+@label CropText | Tested for
+@label CEC | Holding power (CEC)
+@label SulfurPPM | Sulfur (ppm)
+@label IronPPM | Iron (ppm)
+@label ManganesePPM | Manganese (ppm)
+@label ZincPPM | Zinc (ppm)
+@label CopperPPM | Copper (ppm)
+@label BoronPPM | Boron (ppm)
+@label ArsenicPPM | Arsenic (ppm)
+@label LimePoundsPer1000 | Add lime (pounds for 1,000 sq ft)
+@label NitrogenPoundsPer1000 | Add nitrogen (pounds for 1,000 sq ft)
+@label PhosphatePoundsPer1000 | Add phosphate (pounds for 1,000 sq ft)
+@label PotashPoundsPer1000 | Add potash (pounds for 1,000 sq ft)
+@group What to add: CropText LimePoundsPer1000 NitrogenPoundsPer1000 PhosphatePoundsPer1000 PotashPoundsPer1000 AmendedDate
+@group More from a lab: CEC SulfurPPM IronPPM ManganesePPM ZincPPM CopperPPM BoronPPM ArsenicPPM
 table CompostPiles | A compost pile, tumbler, worm bin or leaf pile.
 @done Status = Used, Stopped
 @home J04
@@ -2825,6 +4026,33 @@ HarvestedGallons DECIMAL(6,1)
 UsedOnGardenBedID -> GardenBeds
 Notes TEXT
 
+table CompostMaterials | Whether something is a green, a brown or stays out, with its carbon and whether worms like it. "Can I compost this?" looks here.
+@home J04
+@also F02 J06
+@reference
+@title Name
+@subtitle MaterialKind
+@basic Name MaterialKind CarbonToNitrogen GoodForWorms WhyText SearchWords
+@list MaterialKind CarbonToNitrogen GoodForWorms
+@group Where this comes from: SourceName SourceURL CheckedDate
+@label MaterialKind | Green, brown or out
+@label CarbonToNitrogen | Carbon for each part nitrogen
+@label GoodForWorms | In a worm bin
+@label WhyText | Good to know
+@label SearchWords | Other words for it
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+Name TEXT! unique | e.g. Coffee grounds.
+MaterialKind TEXT! [Green, Brown, Neither, Keep out of a home pile]
+CarbonToNitrogen DECIMAL(6,1) | e.g. 20 for coffee grounds. A pile works best near 30.
+GoodForWorms TEXT [Yes, A little, No]
+WhyText TEXT | e.g. Meat and dairy bring rats.
+SearchWords TEXT
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE
+
 table IrrigationZones | One watering zone: sprinklers, drip or a hose, when it runs, and the rain that skips it.
 @home J04
 @also G01
@@ -2835,9 +4063,9 @@ table IrrigationZones | One watering zone: sprinklers, drip or a hose, when it r
 @basic Name ZoneKind HomeID LawnID GardenBedID RunMinutes RunDays StartTime IsOn
 @list ZoneKind RunDays RunMinutes IsOn
 @group What it waters: GardenID ZoneNumber ControllerBelongingID
-@group Water: WaterSource TestedWaterID GallonsPerMinute InchesPerHour
+@group Water: WaterSource TestedWaterID GallonsPerMinute InchesPerHour HeadCount
 @group Rain and rules: RainSkipInches LocalRuleID
-@group Yearly jobs: WinterizeDate BackflowTestDate
+@group Yearly jobs: WinterizeDate BackflowTestDate WinterizedDate BackflowTestedDate BackflowLocalServiceID
 @label ZoneKind | Kind
 @label ControllerBelongingID | Timer or controller
 @label RunMinutes | Runs for (minutes)
@@ -2869,6 +4097,14 @@ IsOn BOOLEAN! =true
 WinterizeDate DATE
 BackflowTestDate DATE | Many water companies want a yearly test so yard water can't get into the tap.
 Notes TEXT
+WinterizedDate DATE | The last time you did it. The date above then moves on a year.
+BackflowTestedDate DATE | Last passed.
+BackflowLocalServiceID -> LocalServices | Who tests it. Many places want a licensed tester and a form sent in.
+HeadCount INTEGER
+@label WinterizedDate | Last drained
+@label BackflowTestedDate | Last backflow test
+@label BackflowLocalServiceID | Backflow tester
+@label HeadCount | Sprinkler heads
 
 table IrrigationRuns | Each time a zone ran or was skipped, and the water it used.
 @home J04
@@ -2931,12 +4167,12 @@ table CommunityPlots | Your plot or waitlist spot in a community garden: fee, re
 @date RenewalDate | Renews | 30 | Renew the plot
 @date OfferExpiresDate | Deadline | 3 | Answer the plot offer
 @date ClearByDate | Deadline | 14 | Clear the plot
-@money YearlyFee | Spent | PaidDate
+@money YearlyFee | Price
 @basic EstablishmentID PlotText Status YearlyFee PaidDate RenewalDate WorkHoursNeeded ContactPersonID Notes
 @list Status YearlyFee RenewalDate WaitlistPosition
 @group Waitlist: WaitlistJoinedDate WaitlistPosition OfferExpiresDate
 @group Who runs it: OrganizationID PeopleGroupID
-@group How it works: RulesText WaterText SharedToolsText GardenID
+@group How it works: RulesText WaterText SharedToolsText GardenID PlotSizeText
 @group Giving it up: ClearByDate ClearedDate
 @label PeopleGroupID | Garden group
 @label EstablishmentID | Which garden
@@ -2960,7 +4196,7 @@ WaitlistJoinedDate DATE
 WaitlistPosition INTEGER
 OfferExpiresDate DATE
 YearlyFee DECIMAL(8,2)
-PaidDate DATE | The fee counts as spent on this day.
+PaidDate DATE | When you last paid. Each year's payment is its own row under Plot years, and that is what counts as spent.
 RenewalDate DATE
 WorkHoursNeeded DECIMAL(5,1) | Hours of shared work you owe each year. Your workdays count toward it.
 SharedToolsText TEXT | What is in the shed and how to sign it out.
@@ -2970,18 +4206,52 @@ ClearByDate DATE
 ContactPersonID -> People
 Notes TEXT
 ClearedDate DATE | You emptied the plot and gave back the key.
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
+PlotSizeText TEXT | e.g. 10 by 20 feet.
+@label PlotSizeText | Size
+
+table CommunityPlotYears | One year of a plot: the fee you paid, the work hours you owed and which plot you had. Hours done are counted from your volunteer hours.
+@home J04
+@also I03 D05
+@part CommunityPlots
+@title CommunityPlotID, SeasonYear
+@date PaidDate | Happened
+@money FeePaid | Spent | PaidDate
+@money DepositBack | Refunded | DepositBackDate
+@date DepositBackDate | Happened
+@basic CommunityPlotID SeasonYear FeePaid PaidDate WorkHoursNeeded PlotText Notes
+@list FeePaid PaidDate WorkHoursNeeded PlotText
+@group Money: TransactionID DepositBack DepositBackDate
+@label CommunityPlotID | Garden plot
+@label SeasonYear | Year
+@label FeePaid | Paid, with any deposit
+@label WorkHoursNeeded | Work hours owed
+@label PlotText | Plot
+@label TransactionID | Bank record
+@label DepositBack | Deposit back
+@label DepositBackDate | Deposit came back on
+CommunityPlotID -> CommunityPlots!
+SeasonYear INTEGER!
+FeePaid DECIMAL(8,2)
+PaidDate DATE
+TransactionID -> Transactions | The payment in your accounts, so it counts once.
+WorkHoursNeeded DECIMAL(5,1)
+PlotText TEXT
+DepositBack DECIMAL(8,2) | A key or clean-up deposit they returned.
+DepositBackDate DATE
+Notes TEXT
+unique CommunityPlotID, SeasonYear
 
 # ============================================================ J05 Fungus
-TransactionID -> Transactions | The payment in your accounts, so it counts once.
 table FungusFindDetails | What to write down about a mushroom, bracket or lichen so an expert can name it later. There is no "safe to eat" box, on purpose.
 @home J05
 @part Sightings
 @title SightingID
 @basic SightingID GrewOn GrowthPattern CapInches CapColorText Underside SmellText SporePrintColor Notes
 @list GrewOn Underside SporePrintColor SpecimenKept
-@group Cap and gills: CapShapeText CapTextureText GillAttachment GillColorText
+@group Cap and gills: CapShapeText CapTextureText GillAttachment GillColorText CapColorGroup
 @group Stem and base: StemInches StemText RingOnStem CupAtBase
-@group Tests: BruiseText LiquidText ChemicalTestText SporePrintAttachmentID SporeSizeText
+@group Tests: BruiseText LiquidText ChemicalTestText SporePrintAttachmentID SporeSizeText BruisesColor BruiseMinutes
 @group Around it: NearTreeSpeciesID NearTreeText RainLastWeekInches AirTempF
 @group Lichens: LichenForm
 @group Kept for an expert: SpecimenKept LabelNumber DNAResultURL
@@ -3040,6 +4310,12 @@ Notes TEXT
 ChemicalTestText TEXT | Drops and black light, e.g. KOH turns the cap yellow; glows blue.
 SporeSizeText TEXT | Under a microscope, e.g. 8 to 10 by 5 to 6 microns, smooth.
 LabelNumber TEXT | The number on the bag, so the photos and the specimen stay together.
+CapColorGroup TEXT [White, Cream, Yellow, Orange, Red, Pink, Purple, Blue, Green, Brown, Gray, Black, Mixed] | The nearest one. Your own words go in cap color.
+BruisesColor TEXT [None, Blue, Red, Yellow, Black, Brown, Green, Not tried]
+BruiseMinutes INTEGER
+@label CapColorGroup | Cap color, nearest
+@label BruisesColor | Bruise color, nearest
+@label BruiseMinutes | Took (minutes)
 
 table MoldDetails | Mold at home: how big, what keeps it wet and who should clean it. Dates and follow-ups are on the home problem; the landlord's repair is a maintenance request.
 @home J05
@@ -3048,9 +4324,9 @@ table MoldDetails | Mold at home: how big, what keeps it wet and who should clea
 @title ProblemID
 @basic ProblemID SurfaceText AreaSquareFeet MoistureSource IsSourceFixed CleanedBy HumidityPercent
 @list AreaSquareFeet MoistureSource IsSourceFixed CleanedBy
-@group The water: WetSinceDate SourceFixedDate IsSewageOrFlood
+@group The water: WetSinceDate SourceFixedDate IsSewageOrFlood IsHiddenOrInDucts OutdoorHumidityPercent
 @group Health: SomeoneHasSymptoms SymptomText
-@group Cleaning and cost: ProtectionText LocalServiceID ClaimText
+@group Cleaning and cost: ProtectionText LocalServiceID ClaimText CleanedDate
 @label ProblemID | The problem
 @label SurfaceText | What it is growing on
 @label AreaSquareFeet | Size (square feet)
@@ -3081,6 +4357,12 @@ CleanedBy TEXT [Me, Landlord, Company, Not yet]
 LocalServiceID -> LocalServices
 ProtectionText TEXT | Gloves, goggles, N95. Never mix bleach and ammonia.
 ClaimText TEXT | What the insurer said about coverage.
+OutdoorHumidityPercent INTEGER
+CleanedDate DATE | Two weeks later, look again. If it is back, the water is too.
+IsHiddenOrInDucts BOOLEAN! =false | In walls, under floors or in air ducts: hire help.
+@label OutdoorHumidityPercent | Humidity outside (percent)
+@label CleanedDate | Cleaned on
+@label IsHiddenOrInDucts | In walls or ducts
 
 table MushroomGrows | A mushroom kit, log or bucket you are growing, from a labeled kit or culture.
 @home J05
@@ -3095,7 +4377,7 @@ table MushroomGrows | A mushroom kit, log or bucket you are growing, from a labe
 @basic Name SpeciesID GrowKind Stage StartedDate NextCareDate ExpectedHarvestDate RoomID Notes
 @list GrowKind Stage NextCareDate ExpectedHarvestDate
 @group What it is: LabelText GrowingOnText GrowingOnPounds
-@group Air it likes: TargetHumidityLow TargetHumidityHigh TargetTempLowF TargetTempHighF CareEveryHours
+@group Air it likes: TargetHumidityLow TargetHumidityHigh TargetTempLowF TargetTempHighF CareEveryHours SoakedDate
 @group Where it came from: SupplierOrganizationID ProductID Cost HomeID
 @label GrowKind | Kind
 @label LabelText | Name on the label
@@ -3130,6 +4412,8 @@ Cost DECIMAL(8,2) | What the kit or plugs cost.
 Notes TEXT
 GrowingOnPounds DECIMAL(6,1) | Dry weight of the straw or sawdust, to see how much you get for it.
 TransactionID -> Transactions | The payment in your accounts, so it counts once.
+SoakedDate DATE | Logs and spent kits: the last soak, to start a new round.
+@label SoakedDate | Last soaked
 table MushroomGrowLogs | One look at a grow: stage, humidity, temperature, misted, trouble.
 @home J05
 @part MushroomGrows
@@ -3154,6 +4438,46 @@ WasFanned BOOLEAN! =false | Fresh air: long thin stems mean they need more.
 OddColorText TEXT | Green, black, pink or orange spots mean another mold got in. Take it outside.
 Notes TEXT
 
+table MushroomGrowGuides | What one kind of growing mushroom likes at each stage: dampness, warmth, light and fresh air, and how long it takes. For labeled kits and cultures only.
+@home J05
+@also F02
+@reference
+@title SpeciesID, Stage, GrowKind
+@basic SpeciesID GrowKind Stage HumidityLow HumidityHigh TempLowF TempHighF SourceName
+@list GrowKind Stage HumidityLow HumidityHigh TempLowF TempHighF
+@group More: DaysFrom DaysTo LightText AirText PickWhenText
+@group Where this comes from: SourceURL CheckedDate
+@label SpeciesID | Mushroom
+@label GrowKind | Grown in
+@label HumidityLow | Humidity from (percent)
+@label HumidityHigh | Humidity to (percent)
+@label TempLowF | Temperature from (°F)
+@label TempHighF | Temperature to (°F)
+@label DaysFrom | Days, at least
+@label DaysTo | Days, at most
+@label LightText | Light
+@label AirText | Fresh air
+@label PickWhenText | Pick when
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+SpeciesID -> Species!
+GrowKind TEXT [Kit, Log, Bucket or bag, Bed, Jar] | Empty means any.
+Stage TEXT! [Spreading, Pinning, Fruiting, Resting]
+HumidityLow INTEGER
+HumidityHigh INTEGER
+TempLowF INTEGER
+TempHighF INTEGER
+DaysFrom INTEGER
+DaysTo INTEGER | A log can take a year or more.
+LightText TEXT
+AirText TEXT | e.g. Fan twice a day; long stems mean more.
+PickWhenText TEXT | e.g. Just before the cap edges turn up.
+SourceName TEXT!
+SourceURL TEXT
+CheckedDate DATE
+unique SpeciesID, GrowKind, Stage
+
 table FermentReadings | One feeding, reading, taste or step for a starter, brew or ferment.
 @home J05
 @also F02
@@ -3163,7 +4487,7 @@ table FermentReadings | One feeding, reading, taste or step for a starter, brew 
 @basic FermentationBatchID StepType DoneAt TemperatureF SmellAndTasteText LooksWrong Rating Notes
 @list SmellAndTasteText Rating LooksWrong
 @group Sourdough: StarterGrams FlourGrams WaterGrams FlourText RisePercent HoursToPeak
-@group Beer, wine and cider: Gravity Brix
+@group Beer, wine and cider: Gravity Brix BottleCount PrimingSugarGrams
 @group Pickles and kombucha: PH SaltPercent AddedText
 @label FermentationBatchID | Batch
 @label DoneAt | When
@@ -3201,6 +4525,10 @@ LooksWrong BOOLEAN! =false | Fuzzy, pink, orange or black growth. The guide says
 Rating INTEGER
 Notes TEXT
 check Rating IS NULL OR Rating BETWEEN 1 AND 5
+BottleCount INTEGER | How many you filled.
+PrimingSugarGrams INTEGER | Sugar added at bottling for the fizz.
+@label BottleCount | Bottles filled
+@label PrimingSugarGrams | Bottling sugar (grams)
 
 table BreadBakes | One bake: dough numbers, a schedule that works back from when you want to eat, and how the loaf came out.
 @home J05
@@ -3209,7 +4537,7 @@ table BreadBakes | One bake: dough numbers, a schedule that works back from when
 @date BakeDate | Happened
 @basic Name BakeDate ReadyByAt FlourGrams WaterGrams StarterGrams SaltGrams Rating ChangeNextTime
 @list Rating FlourGrams WaterGrams
-@group Dough: YeastGrams FlourText AddInsText LoafCount LoafShape FermentationBatchID RecipeID
+@group Dough: YeastGrams FlourText AddInsText LoafCount LoafShape FermentationBatchID RecipeID CopiedFromBreadBakeID
 @group Kitchen and oven: KitchenTempF OvenTempF InsideTempF
 @group How it came out: CrumbText CrustText
 @label FermentationBatchID | Starter
@@ -3248,6 +4576,13 @@ ChangeNextTime TEXT
 check Rating IS NULL OR Rating BETWEEN 1 AND 5
 AddInsText TEXT | Seeds, cheese, olives, and how much.
 LoafShape TEXT [Round, Oval, Loaf pan, Flat, Rolls, Baguette, Pizza, Other]
+CopiedFromBreadBakeID -> BreadBakes | Same dough again: what you changed shows side by side.
+@label CopiedFromBreadBakeID | Repeat of
+PlannedMealID -> PlannedMeals | The dinner it is for. The steps work back from when you eat.
+PantryItemID -> PantryItems | Loaves put away in the freezer.
+@label PlannedMealID | For this meal
+@label PantryItemID | Put away as
+@group Goes to: PlannedMealID PantryItemID
 
 table BreadBakeSteps | Each step of a bake with its planned and real time.
 @done DoneAt
@@ -3270,6 +4605,63 @@ PlannedMinutes INTEGER
 PlannedAt DATETIME
 DoneAt DATETIME
 Notes TEXT
+RecipeStepID -> RecipeSteps | If the plan came from a recipe.
+DoughTempF INTEGER
+RisePercent INTEGER | 50 means half again as big.
+@label RecipeStepID | Recipe step
+@label DoughTempF | Dough (°F)
+@label RisePercent | How much it rose (percent)
+@group Readings: DoughTempF RisePercent RecipeStepID
+
+table FermentGuides | How one kind of ferment is usually made: salt, warmth, days, how you know it is ready and when to throw it out. The recipe you follow still wins.
+@home J05
+@also F02
+@reference
+@title Name
+@subtitle FermentType
+@basic Name FermentType SaltPercentLow SaltPercentHigh TempLowF TempHighF DaysFrom DaysTo ReadyText ThrowOutText SourceName
+@list FermentType SaltPercentLow SaltPercentHigh TempLowF TempHighF DaysFrom DaysTo
+@group More: SaltText PHAtMost SteadyDays FeedEveryDays StoreText SafetyText HasAlcohol
+@group Where this comes from: SourceURL CheckedDate
+@label FermentType | What it is
+@label SaltPercentLow | Salt from (percent)
+@label SaltPercentHigh | Salt to (percent)
+@label SaltText | Salt, in kitchen measures
+@label TempLowF | Temperature from (°F)
+@label TempHighF | Temperature to (°F)
+@label DaysFrom | Days, at least
+@label DaysTo | Days, at most
+@label PHAtMost | Sour enough at pH
+@label SteadyDays | Gravity steady for (days)
+@label FeedEveryDays | Feed every (days)
+@label ReadyText | Ready when
+@label ThrowOutText | Throw it out if
+@label StoreText | Keeping it
+@label SafetyText | Stay safe
+@label HasAlcohol | Has alcohol
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+Name TEXT! unique | e.g. Sauerkraut, Sourdough starter on the counter.
+FermentType TEXT! [Sourdough starter, Kombucha, Yogurt, Sauerkraut, Kimchi, Pickles, Kefir, Water kefir, Hot sauce, Vinegar, Koji, Miso, Tempeh, Cheese, Beer, Wine, Cider, Mead, Sake, Other]
+SaltPercentLow DECIMAL(4,1)
+SaltPercentHigh DECIMAL(4,1)
+SaltText TEXT | e.g. 3 tablespoons of canning salt for 5 pounds of cabbage.
+TempLowF INTEGER
+TempHighF INTEGER
+DaysFrom INTEGER
+DaysTo INTEGER
+PHAtMost DECIMAL(3,1)
+SteadyDays INTEGER | Beer, wine and cider: the same reading this many days running before it goes in bottles, or they can burst.
+FeedEveryDays INTEGER
+ReadyText TEXT
+ThrowOutText TEXT | e.g. Pink, soft or slimy, or a bad smell.
+StoreText TEXT
+SafetyText TEXT
+HasAlcohol BOOLEAN! =false
+SourceName TEXT!
+SourceURL TEXT
+CheckedDate DATE
 
 extend FermentationBatches
 @also J05
@@ -3282,6 +4674,11 @@ extend FermentationBatches
 +ParentFermentationBatchID -> FermentationBatches | The mother, or the starter it was split from.
 +HasAlcohol BOOLEAN! =false
 @date ReadyDate | Due | 1 | Ready to taste
++FermentGuideID -> FermentGuides | Its usual salt, warmth, days and throw-out signs sit beside your readings.
++CopiedFromFermentationBatchID -> FermentationBatches | The good batch you are repeating.
+@label FermentGuideID | Guide for this kind
+@label CopiedFromFermentationBatchID | Repeat of
+~FermentType TEXT! [Sourdough starter, Kombucha, Yogurt, Sauerkraut, Kimchi, Pickles, Kefir, Water kefir, Hot sauce, Vinegar, Koji, Miso, Tempeh, Cheese, Beer, Wine, Cider, Mead, Sake, Other]
 
 # ============================================================ J06 Protists
 table MicroscopeSamples | A drop of pond, a pinch of moss or compost, collected to look at under a lens.
@@ -3329,14 +4726,33 @@ Notes TEXT
 @date KeptUntilDate | Ends | 0 | Throw out the sample
 ThrownOutDate DATE | Poured back where it came from, or down the drain.
 
+table MicroscopeLenses | How wide your view is at each magnification, measured once with a ruler or a stage scale. Sizes are worked out from it.
+@home J06
+@title MicroscopeBelongingID, Magnification
+@basic MicroscopeBelongingID Magnification ViewWidthMicrons HowMeasured MeasuredDate Notes
+@list Magnification ViewWidthMicrons HowMeasured
+@date MeasuredDate | Happened
+@label MicroscopeBelongingID | Microscope
+@label ViewWidthMicrons | View is this wide (microns)
+@label HowMeasured | How you know
+@label MeasuredDate | Measured on
+MicroscopeBelongingID -> Belongings!
+Magnification INTEGER! | Total: eyepiece times lens, e.g. 100.
+ViewWidthMicrons INTEGER! | 1 millimeter is 1,000 microns. Look at a clear ruler at the lowest power, then divide as you go up.
+HowMeasured TEXT [Clear ruler, Stage scale, Worked out from a lower power, From the maker]
+MeasuredDate DATE
+Notes TEXT
+unique MicroscopeBelongingID, Magnification
+check Magnification > 0 AND ViewWidthMicrons > 0
+
 table MicroscopeViews | One thing you saw in a sample: magnification, how it moved, shape, size, and your best guess.
 @home J06
 @part MicroscopeSamples
 @title SightingID, ShapeText, HowItMoves, Magnification
 @basic MicroscopeSampleID SightingID AttachmentID Magnification HowItMoves ShapeText ColorText Notes
 @list ColorText SizeMicrons CountInView
-@group Size: SizeMicrons SizeFrom CountInView
-@group Light: Lighting
+@group Size: SizeMicrons SizeFrom CountInView MicroscopeLensID PercentOfView
+@group Light: Lighting StainText SpeedText
 @label MicroscopeSampleID | Sample
 @label SightingID | What you think it is
 @label AttachmentID | Photo, video or drawing
@@ -3355,9 +4771,75 @@ ShapeText TEXT [Round, Oval, Slipper, Trumpet, Bell on a stalk, Rod, Thread, Sta
 ColorText TEXT [Clear, Green, Golden brown, Blue-green, Red, Other]
 SizeMicrons INTEGER | Thousandths of a millimeter; a hair is about 70.
 SizeFrom TEXT [Measured, Estimated from the view]
+MicroscopeLensID -> MicroscopeLenses | The view width the size is worked out from.
+PercentOfView DECIMAL(5,1) | How much of the view it stretches across, e.g. 20. Seymour multiplies it by the view width.
+StainText TEXT | e.g. Iodine, methylene blue, or none.
+SpeedText TEXT | e.g. Crosses the view in 2 seconds.
 CountInView INTEGER | In one look, without moving the slide.
 Notes TEXT
 check Magnification IS NULL OR Magnification > 0
+@label MicroscopeLensID | Lens
+@label PercentOfView | Fills this much of the view (percent)
+@label StainText | Stain
+@label SpeedText | How fast
+check PercentOfView IS NULL OR PercentOfView > 0
+
+table NatureActivities | A nature project ready to run with a child or a class: ages, group size, minutes, days, supplies, what could go wrong and who should skip it.
+@home J06
+@also B02 G02 J03 J04 J05
+@reference
+@title Name
+@subtitle ExperimentKind, AgeFrom, AgeTo
+@basic Name ExperimentKind QuestionText AgeFrom AgeTo MinutesHandsOn DaysToRun SupplyText SafetyText
+@list ExperimentKind AgeFrom AgeTo MinutesHandsOn DaysToRun
+@group For whom: GroupSizeMost NeedsAdult AllergyText CanDoIndoors SeasonMonths
+@group How: StepsText LookEveryHours WhatToExpect WhatItShows ThrowAwayText NatureGuideID
+@group Where this comes from: SourceName SourceURL CheckedDate
+@label ExperimentKind | Kind of project
+@label QuestionText | The question
+@label AgeFrom | Ages from
+@label AgeTo | Ages to
+@label MinutesHandsOn | Hands-on time (minutes)
+@label DaysToRun | Runs for (days)
+@label GroupSizeMost | Most children at once
+@label NeedsAdult | An adult stays close
+@label AllergyText | Not for anyone with
+@label CanDoIndoors | Works indoors
+@label SeasonMonths | Best in (months)
+@label SupplyText | Supplies
+@label StepsText | Steps
+@label LookEveryHours | Look every (hours)
+@label WhatToExpect | What usually happens
+@label WhatItShows | What it teaches
+@label SafetyText | Stay safe
+@label ThrowAwayText | Throwing it away
+@label NatureGuideID | Step-by-step page
+@label SourceName | Source
+@label SourceURL | Source page
+@label CheckedDate | Last checked
+Name TEXT! unique
+ExperimentKind TEXT! [Slime mold grow, Slime mold maze, Pond in a jar, Column of mud and algae, Yeast balloon, Mold on bread, Seed sprouting, Soil jar, Leaf print, Tide pool visit, Microscope lesson, Other]
+QuestionText TEXT
+AgeFrom INTEGER
+AgeTo INTEGER
+MinutesHandsOn INTEGER
+DaysToRun INTEGER | 0 if it is done in one sitting.
+GroupSizeMost INTEGER
+NeedsAdult BOOLEAN! =true
+AllergyText TEXT | e.g. Mold, latex, asthma, oats. Checked against the allergies you keep.
+CanDoIndoors BOOLEAN! =true
+SeasonMonths TEXT | e.g. 4,5,6. Empty means any time.
+SupplyText TEXT | One per line, so they can go on a list.
+StepsText TEXT
+LookEveryHours INTEGER
+WhatToExpect TEXT
+WhatItShows TEXT
+SafetyText TEXT! | e.g. Keep the lid taped. Wash hands. Nothing from this goes in a mouth.
+ThrowAwayText TEXT
+NatureGuideID -> NatureGuides
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE
 
 table NatureExperiments | A home or classroom nature project: grow slime mold, race it through a maze, a pond in a jar, a soil jar. Question, steps, safety and result.
 @done Status = Done, Failed
@@ -3370,8 +4852,8 @@ table NatureExperiments | A home or classroom nature project: grow slime mold, r
 @date NextCheckDate | Due | 0 | Look at the experiment
 @basic Name ExperimentKind Question StartedDate NextCheckDate Status ForPersonID SafetyText
 @list ExperimentKind Status StartedDate ForPersonID
-@group Plan: Prediction SupplyText SpeciesID GuideKey ShotEveryMinutes
-@group For a class or fair: CourseID ProjectID CalendarEventID AgeFrom AgeTo GroupSize
+@group Plan: Prediction SupplyText SpeciesID GuideKey ShotEveryMinutes NatureActivityID CopiedFromNatureExperimentID WhatChangedText
+@group For a class or fair: CourseID ProjectID CalendarEventID AgeFrom AgeTo GroupSize AllergyCheckedDate
 @group What happened: EndedDate ResultText WhatWeLearned
 @label ExperimentKind | Kind of project
 @label SpeciesID | Living thing
@@ -3410,6 +4892,14 @@ Status TEXT! =Idea [Idea, Ready, Running, Done, Failed]
 ResultText TEXT
 WhatWeLearned TEXT
 ShotEveryMinutes INTEGER | Time-lapse spacing.
+NatureActivityID -> NatureActivities | Its supplies, steps and safety lines are copied in; change yours freely.
+CopiedFromNatureExperimentID -> NatureExperiments | An earlier run, to compare.
+WhatChangedText TEXT | The one thing that is different, e.g. No light.
+AllergyCheckedDate DATE | The day you checked who can take part.
+@label NatureActivityID | Activity
+@label CopiedFromNatureExperimentID | Run again from
+@label WhatChangedText | The one change
+@label AllergyCheckedDate | Allergies checked on
 
 table NatureExperimentLogs | One look at the experiment, with a picture for the time-lapse.
 @home J06
@@ -3431,6 +4921,21 @@ SizeInches DECIMAL(6,2) | How far it spread.
 RouteText TEXT | Which way through the maze.
 TemperatureF INTEGER
 Notes TEXT
+SetName TEXT | When you compare two: e.g. In the dark, With sugar.
+TrialNumber INTEGER
+MeasuredWhat TEXT | e.g. Sprouts, bubbles, balloon width.
+MeasuredValue DECIMAL(12,3)
+MeasuredUnit TEXT | e.g. inches, count, minutes.
+MinutesTaken INTEGER | A maze run or a race.
+LoggedByPersonID -> People
+@label SetName | Which set
+@label TrialNumber | Try number
+@label MeasuredWhat | What you measured
+@label MeasuredValue | Result
+@label MeasuredUnit | Unit
+@label MinutesTaken | Took (minutes)
+@label LoggedByPersonID | Written by
+@group Numbers: SetName TrialNumber MeasuredWhat MeasuredValue MeasuredUnit MinutesTaken LoggedByPersonID
 
 # ============================================================ links from other areas' tables
 extend Visits
@@ -3465,6 +4970,16 @@ extend HazardEvents
 extend ListItems
 +BelongingID -> Belongings | Gear on a packing list keeps its weight and condition.
 +PackedAs TEXT [In the pack, Worn, Eaten or used up] | So the weight you carry leaves out your boots and shows what gets lighter each day.
+
+extend Establishments
+@also J03 J04
++AnimalsTakenText TEXT | Wildlife rescues: which animals they are licensed for, e.g. Songbirds, ducks and bats; no deer.
+@label AnimalsTakenText | Wild animals they take
+
+extend PeopleGroups
+@also J03 J04 J05
++InPersonHelpText TEXT | What the group will look at for you, and when, e.g. Names mushrooms you bring, second Tuesday at 7.
+@label InPersonHelpText | Helps in person with
 extend Permits
 @also J01 J02 J04 J05
 +OutingID -> Outings
@@ -3473,6 +4988,21 @@ extend Problems
 @also J03 J05
 +PestSpeciesID -> Species | The bug, rodent or mold behind it.
 +AnswersJSON TEXT | Your answers in the step-by-step bug or mold guide.
++ProblemCauseID -> ProblemCauses | The likely cause from the guide, with its fixes, gentlest first.
+@label ProblemCauseID | Cause from the guide
+
+extend SymptomLog
+@also J05 J03
++NatureIncidentID -> NatureIncidents | The bite, sting or swallowed plant it came after, so the times read in order for poison help.
+@label NatureIncidentID | After this bite or poisoning
+extend FirstAidGuides
+@also J03 J05 J06
++NatureIncidentKind TEXT [Tick bite, Insect or spider bite, Sting, Snake bite, Animal bite or scratch, Bat contact, Jellyfish or marine sting, Ate a plant, Ate a mushroom, Skin contact, Thorn or spine, Breathed it in, Swallowed or swam in bad water, Other] | Opens this page when you log one.
+@label NatureIncidentKind | For this kind of nature trouble
+extend HelpLines
+@also J01 J03 J04 J05
++NatureReportKind TEXT [Survey or count, Invasive species, Hurt or stranded animal, Sick or dead wildlife, Banded or tagged animal, Harmful bloom, Fish kill, Pollution or dumping, Trail or park damage, Earthquake felt, Landslide or sinkhole, Volcano activity, Poaching, Other] | The right number for this kind of nature report where you are.
+@label NatureReportKind | Takes nature reports of
 extend SitterVisits
 @also J04
 +WaterFromText TEXT | For plants: which can, which tap, how to tell if soil is dry.
@@ -3509,3 +5039,4 @@ source poison-control | Poison Control, 1-800-222-1222 | https://www.poison.org 
 source cdc-data | CDC tick and mosquito illness counts | https://data.cdc.gov | none | Public domain (not confirmed) | free | A state or county
 source extension | County extension offices | | none | | free, link only | Nothing until you tap it
 source my-ai | Your own AI account | | your own key | | your account's price | The picture and words you approve, and nothing else
+

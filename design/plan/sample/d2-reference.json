@@ -6224,7 +6224,12 @@
    "CheckFirstText": "Measure the space and every door it has to fit through.",
    "UsualLifeYears": 12,
    "MatchWords": "fridge, freezer",
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "BelongingCategory": "Appliance",
+   "ApplianceType": "Refrigerator",
+   "LosesValueHow": "Evenly",
+   "LabelPlaceText": "Inside, on a side wall near the top drawer.",
+   "LastMonthTestText": "Run the longest cycle and stay to listen.\nLook underneath with a flashlight for drips.\nTest every button, the door seal and the light."
   },
   {
    "Key": "d2-bg-washer-dryer-or-dishwasher",
@@ -6233,7 +6238,12 @@
    "BuyUsed": "With care",
    "UsualLifeYears": 10,
    "MatchWords": "washer, dryer, dishwasher",
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "BelongingCategory": "Appliance",
+   "ApplianceType": "Washer",
+   "LosesValueHow": "Evenly",
+   "LabelPlaceText": "Under the lid or inside the door frame. On a dishwasher, the inside edge of the door.",
+   "LastMonthTestText": "Run the longest cycle and stay to listen.\nLook underneath with a flashlight for drips.\nTest every button, the door seal and the light."
   },
   {
    "Key": "d2-bg-small-appliance-or-vacuum",
@@ -6241,7 +6251,10 @@
    "ProductType": "Appliance",
    "BuyUsed": "With care",
    "MatchWords": "vacuum, mixer, blender, toaster, coffee maker",
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "BelongingCategory": "Appliance",
+   "LosesValueHow": "Evenly",
+   "LabelPlaceText": "On the bottom or near the cord."
   },
   {
    "Key": "d2-bg-television",
@@ -6249,7 +6262,12 @@
    "ProductType": "Television",
    "BuyUsed": "With care",
    "MatchWords": "TV, television",
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "BelongingCategory": "Electronics",
+   "LosesValueHow": "Fast at first",
+   "LabelPlaceText": "On the back, near the plugs.",
+   "LastMonthTestText": "Look at the screen on a plain white picture and a plain black one.\nTry every port, the speakers and the remote.\nCheck that the battery still lasts.",
+   "EraseFirst": true
   },
   {
    "Key": "d2-bg-computer-or-tablet",
@@ -6257,14 +6275,23 @@
    "ProductType": "Computer",
    "BuyUsed": "With care",
    "MatchWords": "laptop, computer, tablet",
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "BelongingCategory": "Electronics",
+   "LosesValueHow": "Fast at first",
+   "LabelPlaceText": "On the bottom, or in About this device.",
+   "LastMonthTestText": "Look at the screen on a plain white picture and a plain black one.\nTry every port, the speakers and the remote.\nCheck that the battery still lasts.",
+   "EraseFirst": true
   },
   {
    "Key": "d2-bg-phone",
    "Name": "Phone",
    "ProductType": "Phone",
    "BuyUsed": "With care",
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "BelongingCategory": "Electronics",
+   "LosesValueHow": "Fast at first",
+   "LastMonthTestText": "Look at the screen on a plain white picture and a plain black one.\nTry every port, the speakers and the remote.\nCheck that the battery still lasts.",
+   "EraseFirst": true
   },
   {
    "Key": "d2-bg-mattress",
@@ -6273,7 +6300,9 @@
    "BuyUsed": "With care",
    "BuyUsedWhy": "Bugs and stains hide inside. Buy new, or from someone you know.",
    "UsualLifeYears": 8,
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "BelongingCategory": "Furniture",
+   "LosesValueHow": "Worthless after"
   },
   {
    "Key": "d2-bg-furniture",
@@ -6282,7 +6311,9 @@
    "BuyUsed": "Good used",
    "BuyUsedWhy": "Solid wood outlasts most new pieces.",
    "CheckFirstText": "Check seams and drawers for bugs.",
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "BelongingCategory": "Furniture",
+   "LosesValueHow": "Evenly"
   },
   {
    "Key": "d2-bg-sheets-and-towels",
@@ -6296,14 +6327,18 @@
    "Name": "Winter clothes",
    "ProductType": "Clothing",
    "BuyUsed": "With care",
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "BelongingCategory": "Clothing",
+   "LosesValueHow": "Fast at first"
   },
   {
    "Key": "d2-bg-summer-clothes",
    "Name": "Summer clothes",
    "ProductType": "Clothing",
    "BuyUsed": "With care",
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "BelongingCategory": "Clothing",
+   "LosesValueHow": "Fast at first"
   },
   {
    "Key": "d2-bg-grill-or-patio-set",
@@ -6318,14 +6353,20 @@
    "ProductType": "Outdoor and garden",
    "BuyUsed": "Good used",
    "CheckFirstText": "Start it cold before you pay.",
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "BelongingCategory": "Yard and garden",
+   "LosesValueHow": "Evenly"
   },
   {
    "Key": "d2-bg-air-conditioner",
    "Name": "Air conditioner",
    "ProductType": "Appliance",
    "BuyUsed": "With care",
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "BelongingCategory": "Appliance",
+   "ApplianceType": "Window AC",
+   "LosesValueHow": "Evenly",
+   "LabelPlaceText": "Metal plate on the outside unit."
   },
   {
    "Key": "d2-bg-snow-blower",
@@ -6342,14 +6383,18 @@
    "BuyUsedWhy": "Old bikes ride fine after a tune-up.",
    "CheckFirstText": "Look up the serial number, in case it was stolen.",
    "MatchWords": "bike",
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "BelongingCategory": "Sports and outdoor",
+   "LosesValueHow": "Evenly"
   },
   {
    "Key": "d2-bg-toys",
    "Name": "Toys",
    "ProductType": "Toy",
    "BuyUsed": "With care",
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "BelongingCategory": "Toys and games",
+   "LosesValueHow": "Fast at first"
   },
   {
    "Key": "d2-bg-exercise-gear",
@@ -6368,7 +6413,10 @@
    "MatchWords": "car seat, booster",
    "SourceName": "Consumer Product Safety Commission",
    "SourceURL": "https://www.cpsc.gov/Safety-Education/Safety-Guides",
-   "CheckedDate": "2026-12-24"
+   "CheckedDate": "2026-12-24",
+   "BelongingCategory": "Child gear",
+   "LosesValueHow": "Worthless after",
+   "LabelPlaceText": "On the side or the bottom of the shell, with the date it stops being safe."
   },
   {
    "Key": "d2-bg-bike-helmet",
@@ -6379,7 +6427,9 @@
    "MatchWords": "helmet",
    "SourceName": "Consumer Product Safety Commission",
    "SourceURL": "https://www.cpsc.gov/Safety-Education/Safety-Guides",
-   "CheckedDate": "2026-12-24"
+   "CheckedDate": "2026-12-24",
+   "BelongingCategory": "Sports and outdoor",
+   "LosesValueHow": "Worthless after"
   },
   {
    "Key": "d2-bg-crib",
@@ -6390,7 +6440,9 @@
    "MatchWords": "crib",
    "SourceName": "Consumer Product Safety Commission",
    "SourceURL": "https://www.cpsc.gov/Safety-Education/Safety-Guides",
-   "CheckedDate": "2026-12-24"
+   "CheckedDate": "2026-12-24",
+   "BelongingCategory": "Child gear",
+   "LosesValueHow": "Fast at first"
   },
   {
    "Key": "d2-bg-telescope",
@@ -6767,7 +6819,7 @@
   {
    "Key": "d2-ltl-card-dispute",
    "Name": "Dispute a credit card charge in writing",
-   "LimitTopic": "Other",
+   "LimitTopic": "Card or billing dispute",
    "PlaceKey": "country:US",
    "LimitNumber": 60,
    "LimitUnit": "Days",
@@ -6778,7 +6830,7 @@
   {
    "Key": "d2-ltl-ship-30",
    "Name": "A store must ship or offer your money back",
-   "LimitTopic": "Other",
+   "LimitTopic": "Refund from a company",
    "PlaceKey": "country:US",
    "LimitNumber": 30,
    "LimitUnit": "Days",

@@ -2928,7 +2928,7 @@ use ItemSales | Something you sold: price, fees, shipping and what you cleared.
 +RefundedAmount DECIMAL(10,2) | What you gave back, all or part, often weeks later.
 +RefundedDate DATE
 +WasReturned BOOLEAN! =false | The buyer sent it back.
-+check CollectibleItemID IS NOT NULL OR BelongingID IS NOT NULL OR ProjectID IS NOT NULL OR SupplyStashID IS NOT NULL
++check CollectibleItemID IS NOT NULL OR BelongingID IS NOT NULL OR ProjectID IS NOT NULL OR SupplyStashID IS NOT NULL OR VehicleID IS NOT NULL
 +MarketplaceOrganizationID -> Organizations
 +ShipByDate DATE | The site's deadline. Late shipping hurts your rating.
 +ShippedDate DATE
